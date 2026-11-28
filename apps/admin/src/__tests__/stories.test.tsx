@@ -42,6 +42,7 @@ import * as routesLoginPage from "@/routes/auth/__stories__/login-page.stories";
 import * as routesDeployTokensPage from "@/routes/deploy-tokens/__stories__/deploy-tokens-page.stories";
 import * as routesFixedPageEditor from "@/routes/fixed-pages/__stories__/fixed-page-editor.stories";
 import * as routesFixedPagesPage from "@/routes/fixed-pages/__stories__/fixed-pages-page.stories";
+import * as routesImageTagLibrary from "@/routes/images/__stories__/image-tag-library.stories";
 import * as routesImagesPage from "@/routes/images/__stories__/images-page.stories";
 import * as routesImageTagsPage from "@/routes/images/tags/__stories__/image-tags-page.stories";
 import * as routesImageViewerPage from "@/routes/images/viewer/__stories__/image-viewer-page.stories";
@@ -94,6 +95,8 @@ import * as specimensColors from "@/ui/specimens/__stories__/colors.stories";
 import * as specimensTypography from "@/ui/specimens/__stories__/typography.stories";
 
 const MODULES = {
+  "routes/images/__stories__/image-tag-library.stories.ts":
+    routesImageTagLibrary,
   "routes/images/tags/__stories__/image-tags-page.stories.ts":
     routesImageTagsPage,
   "features/images/ui/tags/__stories__/assigned-tag.stories.ts": assignedTag,
