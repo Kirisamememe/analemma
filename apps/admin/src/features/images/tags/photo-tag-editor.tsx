@@ -1,0 +1,179 @@
+import { type ReactNode, useRef } from "react";
+
+import {
+  changePhotoTag,
+  DRAFT_TAG_KEY,
+  type PhotoTag,
+} from "./queries/change-photo-tag";
+import { TagPicker } from "./tag-picker";
+
+import { useAppContext } from "@/api/app-context";
+import {
+  useApiCache,
+  useApiMutation,
+  useApiQuery,
+} from "@/api/server-state/server-state";
+import { QueryContent } from "@/components/query-content";
+import { AssignedTag } from "@/features/images/ui/tags/assigned-tag";
+import { useTranslate } from "@/i18n/use-translate";
+import {
+  createImageTag,
+  imageTagsQueryKey,
+  invalidateImageTags,
+  loadImageTags,
+} from "@/queries/image-tags-query";
+import { Cluster, Stack, Text } from "@/ui/layout";
+import { TagPopover } from "@/ui/primitives/collections/tag-popover";
+import { useFailureToast } from "@/ui/primitives/overlays";
+
+type Target =
+  | Readonly<Record<"imageId", string>>
+  | Readonly<Record<"changeDraft", (tag: PhotoTag, assigned: boolean) => void>>;
+
+/** 写真のタグを選ぶ欄に渡す値。 */
+type EditorProps = {
+  /** 変更する画像か、アップロード中の入力の保管先。 */
+  target: Target;
+  /** この写真のタグ。 */
+  selected: readonly PhotoTag[];
+  /** 入力を保っている間、変更を止めるか。 */
+  isReadOnly?: boolean;
+};
+
+type Action =
+  | Pick<PhotoTag, "name">
+  | {
+      /** 変更するタグ。 */
+      readonly tag: PhotoTag;
+      /** この画像に付けるか。 */
+      readonly assigned: boolean;
+    };
+
+/** タグを付ける入口と、付けたタグを管理順に表示する。 */
+export const PhotoTagEditor = ({
+  target,
+  selected,
+  isReadOnly = false,
+}: EditorProps): ReactNode => {
+  const t = useTranslate();
+  const add = useRef<HTMLButtonElement>(null);
+  const { api } = useAppContext();
+  const cache = useApiCache();
+  const failure = useFailureToast();
+
+  const query = useApiQuery({
+    key: imageTagsQueryKey(),
+    load: () => loadImageTags(api),
+  });
+
+  const catalog = query._tag === "Loaded" ? query.data.tags : [];
+  const ids = new Set(selected.map((tag) => tag.id));
+
+  const assigned = [
+    ...catalog.filter((tag) => ids.has(tag.id)),
+    ...selected.filter((tag) => !catalog.some(({ id }) => id === tag.id)),
+  ];
+
+  const edit = useApiMutation({
+    key:
+      "imageId" in target
+        ? ["admin", "images", "tags", target.imageId]
+        : DRAFT_TAG_KEY,
+    ...("imageId" in target && { scope: `image:${target.imageId}` }),
+    send: async (action: Action) => {
+      let tag: PhotoTag;
+
+      if ("tag" in action) tag = action.tag;
+      else {
+        const created = await createImageTag(api, action.name);
+
+        if (created._tag === "Failed") return "photoTags.nameTaken" as const;
+
+        tag = created.data;
+      }
+
+      const attach = "assigned" in action ? action.assigned : true;
+
+      if ("changeDraft" in target) target.changeDraft(tag, attach);
+      else {
+        const changed = await changePhotoTag(api, {
+          id: target.imageId,
+          tagId: tag.id,
+          assigned: attach,
+        });
+
+        if (changed._tag === "Failed") return "photoTags.gone" as const;
+      }
+
+      return undefined;
+    },
+    onSuccess: async (error, action) => {
+      if (error !== undefined) failure.show(t(error));
+
+      if ("imageId" in target || "name" in action) {
+        await invalidateImageTags(cache);
+      }
+    },
+    onError: () => {
+      failure.show(t("photoTags.changeFailed"));
+      void invalidateImageTags(cache);
+    },
+  });
+
+  const change = (tag: PhotoTag, attach: boolean): void => {
+    failure.close();
+
+    if ("changeDraft" in target) target.changeDraft(tag, attach);
+    else edit.mutate({ tag, assigned: attach });
+  };
+
+  const disabled = isReadOnly || edit.isPending;
+
+  return (
+    <Stack gap={2}>
+      <Text variant="label">{t("photoTags.label")}</Text>
+      <Cluster align="start" gap={2}>
+        <TagPopover
+          dark={"imageId" in target}
+          isDisabled={isReadOnly}
+          triggerRef={add}
+          label={t("photoTags.add")}
+          title={t("photoTags.title")}
+          trigger="add"
+        >
+          <QueryContent
+            query={query}
+            loading="list"
+            failedTitle={t("photoTags.loadFailed")}
+            level={3}
+          >
+            {({ tags }) => (
+              <TagPicker
+                tags={tags}
+                selected={assigned}
+                isDisabled={disabled}
+                onChange={change}
+                onCreate={(name) => {
+                  failure.close();
+                  edit.mutate({ name });
+                }}
+              />
+            )}
+          </QueryContent>
+        </TagPopover>
+        {assigned.map((tag) => (
+          <AssignedTag
+            key={tag.id}
+            name={tag.name}
+            isDisabled={disabled}
+            removeLabel={t("photoTags.remove", { name: tag.name })}
+            onRemove={() => {
+              add.current?.focus();
+              change(tag, false);
+            }}
+          />
+        ))}
+      </Cluster>
+    </Stack>
+  );
+};

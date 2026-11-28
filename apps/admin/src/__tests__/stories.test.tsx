@@ -25,6 +25,7 @@ import * as imageFieldPanel from "@/features/fixed-pages/ui/__stories__/image-fi
 import * as fixedPageKindGuide from "@/features/fixed-pages/ui/__stories__/kind-guide.stories";
 import * as featuresImagesImageDetail from "@/features/images/detail/__stories__/image-detail.stories";
 import * as featuresImagesInfoList from "@/features/images/ui/__stories__/info-list.stories";
+import * as assignedTag from "@/features/images/ui/tags/__stories__/assigned-tag.stories";
 import * as tagControls from "@/features/images/ui/tags/__stories__/tag-controls.stories";
 import * as tagSuggestions from "@/features/images/ui/tags/__stories__/tag-suggestion.stories";
 import * as featuresImagesPhotoCarousel from "@/features/images/ui/upload/__stories__/photo-carousel.stories";
@@ -95,6 +96,7 @@ import * as specimensTypography from "@/ui/specimens/__stories__/typography.stor
 const MODULES = {
   "routes/images/tags/__stories__/image-tags-page.stories.ts":
     routesImageTagsPage,
+  "features/images/ui/tags/__stories__/assigned-tag.stories.ts": assignedTag,
   "ui/primitives/navigation/scroll/__stories__/scroll-view.stories.tsx":
     primitivesScrollView,
   "ui/primitives/collections/__stories__/tag-popover.stories.tsx": tagPopover,
