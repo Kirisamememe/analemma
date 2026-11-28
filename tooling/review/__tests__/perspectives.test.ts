@@ -11,7 +11,7 @@ describe("観点とモデルの割り当て", () => {
     expect(PERSPECTIVES.map(({ id, reviewer }) => ({ id, reviewer }))).toEqual([
       {
         id: "logic",
-        reviewer: { runner: "codex", model: "gpt-6.2-sol", effort: "xhigh" },
+        reviewer: { runner: "agy", model: "gemini-4-neon-high" },
       },
       {
         id: "security",
@@ -23,14 +23,11 @@ describe("観点とモデルの割り当て", () => {
       },
       {
         id: "conventions",
-        reviewer: {
-          runner: "cursor",
-          models: ["grok-4.7-xhigh", "composer-2.5"],
-        },
+        reviewer: { runner: "codex", model: "gpt-6.2-sol", effort: "xhigh" },
       },
       {
         id: "wording",
-        reviewer: { runner: "cursor", models: ["grok-4.7-xhigh"] },
+        reviewer: { runner: "agy", model: "gemini-4-hydrogen-high" },
       },
       {
         id: "coherence",

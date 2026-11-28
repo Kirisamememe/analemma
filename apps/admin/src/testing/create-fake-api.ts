@@ -3,7 +3,7 @@ import { RPCHandler } from "@orpc/server/fetch";
 
 import { contract } from "@analemma/contract";
 
-import type { ApiClient } from "@/api/api-types";
+import type { ApiClient, UploadProgressCallback } from "@/api/api-types";
 import {
   type ApiClientOptions,
   createApiClient,
@@ -24,7 +24,7 @@ type Reply<Output, Code extends string> =
     }
   | {
       /** contract に定義していない失敗の code。 */
-      readonly error: "INTERNAL_SERVER_ERROR";
+      readonly error: "INTERNAL_SERVER_ERROR" | "SERVICE_UNAVAILABLE";
       /** contract に定義した失敗か。 */
       readonly defined: false;
     };
@@ -138,6 +138,8 @@ const sendEarlyReply = api.middleware(
 
 const deployTokens = api.admin.deployTokens.use(sendEarlyReply);
 const fixedPages = api.admin.fixedPages.use(sendEarlyReply);
+const imageTags = api.admin.imageTags.use(sendEarlyReply);
+const images = api.admin.images.use(sendEarlyReply);
 const kinds = api.admin.kinds.use(sendEarlyReply);
 const passkeys = api.admin.passkeys.use(sendEarlyReply);
 const session = api.admin.session.use(sendEarlyReply);
@@ -154,6 +156,23 @@ const procedures = {
   "admin/fixedPages/reorder": bindReply(fixedPages.reorder),
   "admin/fixedPages/unpublish": bindReply(fixedPages.unpublish),
   "admin/fixedPages/update": bindReply(fixedPages.update),
+  "admin/imageTags/list": bindReply(imageTags.list),
+  "admin/imageTags/create": bindReply(imageTags.create),
+  "admin/imageTags/rename": bindReply(imageTags.rename),
+  "admin/imageTags/reorder": bindReply(imageTags.reorder),
+  "admin/imageTags/delete": bindReply(imageTags.delete),
+  "admin/images/addTag": bindReply(images.addTag),
+  "admin/images/removeTag": bindReply(images.removeTag),
+  "admin/images/counts": bindReply(images.counts),
+  "admin/images/browseNeighbors": bindReply(images.browseNeighbors),
+  "admin/images/delete": bindReply(images.delete),
+  "admin/images/get": bindReply(images.get),
+  "admin/images/list": bindReply(images.list),
+  "admin/images/neighbors": bindReply(images.neighbors),
+  "admin/images/publish": bindReply(images.publish),
+  "admin/images/unpublish": bindReply(images.unpublish),
+  "admin/images/update": bindReply(images.update),
+  "admin/images/upload": bindReply(images.upload),
   "admin/kinds/get": bindReply(kinds.get),
   "admin/kinds/list": bindReply(kinds.list),
   "admin/passkeys/delete": bindReply(passkeys.delete),
@@ -173,41 +192,40 @@ const procedures = {
   "auth/login/verify": bindReply(api.auth.login.verify),
 };
 
-type RoutePath = keyof typeof procedures;
-type FakeProcedure = NonNullable<ReturnType<(typeof procedures)[RoutePath]>>;
+type Href = keyof typeof procedures;
+type FakeProcedure = NonNullable<ReturnType<(typeof procedures)[Href]>>;
 
 /** 作り物の server が返す procedure ごとの応答。 */
 export type FakeRoutes = {
-  readonly [Path in RoutePath]?: Parameters<(typeof procedures)[Path]>[0];
+  readonly [Path in Href]?: Parameters<(typeof procedures)[Path]>[0];
 };
 
 /** 作り物の server の procedure が受け取る入力。 */
-export type FakeInput<Path extends RoutePath> = Parameters<
+export type FakeInput<Path extends Href> = Parameters<
   NonNullable<FakeRoutes[Path]>
 >[0];
 
 /** 作り物の server の procedure が返す応答。 */
-export type FakeReply<Path extends RoutePath> = Awaited<
+export type FakeReply<Path extends Href> = Awaited<
   ReturnType<NonNullable<FakeRoutes[Path]>>
 >;
 
 /** 作り物の server の procedure が返す成功の出力。 */
-export type FakeOutput<Path extends RoutePath> = Extract<
+export type FakeOutput<Path extends Href> = Extract<
   FakeReply<Path>,
   Record<"output", unknown>
 >["output"];
 
 const mount: {
-  [Path in RoutePath]: (reply: FakeRoutes[Path]) => FakeProcedure | undefined;
+  [Path in Href]: (reply: FakeRoutes[Path]) => FakeProcedure | undefined;
 } = procedures;
 
-const mountProcedure = <Path extends RoutePath>(
+const mountProcedure = <Path extends Href>(
   path: Path,
   routes: Pick<FakeRoutes, Path>,
 ): FakeProcedure | undefined => mount[path](routes[path]);
 
-const isRoutePath = (path: string): path is RoutePath =>
-  Object.hasOwn(procedures, path);
+const isHref = (path: string): path is Href => Object.hasOwn(procedures, path);
 
 type FakeRouter = Record<string, Record<string, Record<string, FakeProcedure>>>;
 
@@ -216,7 +234,7 @@ const createFakeRouter = (routes: FakeRoutes) => {
   const router: FakeRouter = {};
 
   for (const path of Object.keys(routes)) {
-    if (!isRoutePath(path)) {
+    if (!isHref(path)) {
       continue;
     }
 
@@ -246,16 +264,26 @@ export type FakeApi = {
   readonly fetch: ApiClientOptions["fetch"];
 };
 
+/** 作り物の送信が進むごとに割合を通知する関数。 */
+export type FakeUploadProgress = (
+  report: UploadProgressCallback,
+) => void | Promise<void>;
+
 /** procedure ごとの応答を決めた、作り物の server につないだ client を作る。 */
-export const createFakeApi = (routes: FakeRoutes): FakeApi => {
+export const createFakeApi = (
+  routes: FakeRoutes,
+  uploadProgress?: FakeUploadProgress,
+): FakeApi => {
   const handler = new RPCHandler(createFakeRouter(routes));
   const calls: string[] = [];
 
   const replyBeforeInput = (path: string) =>
-    isRoutePath(path) ? routes[path]?.replyBeforeInput?.() : undefined;
+    isHref(path) ? routes[path]?.replyBeforeInput?.() : undefined;
 
-  const fetch: ApiClientOptions["fetch"] = async (request) => {
+  const fetch: ApiClientOptions["fetch"] = async (request, init) => {
     calls.push(new URL(request.url).pathname.replace(/^\/api\//v, ""));
+
+    if (init.upload && uploadProgress) await uploadProgress(init.upload.report);
 
     const result = await handler.handle(request, {
       prefix: "/api",

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
+import { REPEAT_MAX_ITEMS } from "../content-values";
 import { fieldDefinitions } from "../field-definition";
 import { kindDefinition } from "../kind-definition";
 import { toContentSchema } from "../to-content-schema";
@@ -10,6 +11,7 @@ const { fields } = kindDefinition.parse({
   fields: [
     { key: "headline", label: "見出し", type: "text" },
     { key: "bio", label: "本文", type: "longText", optional: true },
+    { key: "photo", label: "写真", type: "image", optional: true },
     { key: "age", label: "年", type: "number", optional: true },
     { key: "open", label: "受付中", type: "boolean", default: true },
     { key: "born", label: "生まれた日", type: "date", optional: true },
@@ -46,6 +48,7 @@ const strip = toContentSchema({ fields, unknownKeys: "strip" });
 
 const fullContent = {
   headline: "こんにちは",
+  photo: "019b0000-0000-7000-8000-000000000001",
   bio: "1行目\n2行目\tタブ",
   age: 30,
   open: false,
@@ -55,6 +58,11 @@ const fullContent = {
   profile: { role: "デザイナー" },
   links: [{ url: "http://example.org" }],
 };
+
+const links = (count: number) => ({
+  headline: "a",
+  links: Array.from({ length: count }, () => ({ url: "http://example.org" })),
+});
 
 const issuesOf = (value: unknown): string[] =>
   keep.safeParse(value).error?.issues.map(({ path }) => path.join(".")) ?? [];
@@ -70,6 +78,12 @@ describe("中身の検査", () => {
       headline: "a",
       open: true,
     });
+  });
+
+  test("repeat の要素は100件まで受け付け、101件は断ること", () => {
+    expect(keep.safeParse(links(REPEAT_MAX_ITEMS)).success).toBe(true);
+    expect(issuesOf(links(REPEAT_MAX_ITEMS + 1))).toEqual(["links"]);
+    expect(REPEAT_MAX_ITEMS).toBe(100);
   });
 
   test("値の無い真偽値の項目は、項目の既定値として読むこと", () => {
@@ -99,6 +113,16 @@ describe("中身の検査", () => {
   });
 
   test.each([
+    {
+      title: "ID の形に合わない画像",
+      value: { headline: "a", photo: "海" },
+      path: "photo",
+    },
+    {
+      title: "画像の配列",
+      value: { headline: "a", photo: [fullContent.photo] },
+      path: "photo",
+    },
     { title: "空のテキスト", value: { headline: "" }, path: "headline" },
     {
       title: "改行のあるテキスト",

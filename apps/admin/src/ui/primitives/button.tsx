@@ -1,6 +1,5 @@
 import type { ReactNode, Ref } from "react";
 import { Button as AriaButton, ProgressBar } from "react-aria-components";
-import { useTranslation } from "react-i18next";
 
 import { Icon, type IconName, Spinner } from "@/ui/primitives/graphics";
 import { tv } from "@/ui/tv";
@@ -9,11 +8,11 @@ import { typography } from "@/ui/typography";
 const button = tv({
   slots: {
     base: [
-      "inline-grid place-items-center",
-      "rounded-control border outline-hidden transition",
+      "inline-grid min-h-min place-items-center",
+      "border outline-hidden transition",
       "is-hovered:state-hover is-focus-shown:focus-ring is-pressed:state-pressed is-pending:cursor-wait is-disabled:state-disabled",
     ],
-    face: "col-start-1 row-start-1 flex items-center gap-2",
+    face: "col-start-1 row-start-1 flex items-center gap-2 py-1",
     progress: "col-start-1 row-start-1",
   },
   variants: {
@@ -21,20 +20,53 @@ const button = tv({
       primary: "border-transparent bg-primary text-on-primary shadow-control",
       secondary: "bg-surface text-fg shadow-control",
       quiet: "border-transparent text-fg",
+      muted: "border-transparent bg-surface-muted text-fg",
+      option: {
+        base: "w-full justify-items-stretch border-transparent text-fg",
+        face: "min-w-0",
+      },
+      dashed:
+        "w-full justify-items-start border-dashed border-line-strong text-start text-fg",
       danger:
         "border-transparent bg-danger-strong text-on-danger-strong shadow-control",
     },
     size: {
       md: "h-control px-4",
       sm: "h-control-sm px-3",
+      "sm-to-md": [
+        "relative h-control-sm px-3 whitespace-nowrap md:h-control md:px-4",
+        "max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-2",
+      ],
+      row: "min-h-11 px-3 md:min-h-10",
+      card: "min-h-11 px-3 py-2 md:min-h-16",
     },
     iconOnly: {
       true: "aspect-square px-0",
+      false: {
+        base: "@max-3xs/nested-form:max-w-full @max-3xs/nested-form:px-1",
+        face: "@max-3xs/nested-form:wrap-anywhere",
+      },
+    },
+    rounded: {
+      control: "rounded-control",
+      xs: "rounded-xs",
+      end: "shrink-0 rounded-e-full",
+      full: {
+        base: "relative max-w-full min-w-0 rounded-full pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:after:rounded-full",
+        face: "max-w-full min-w-0",
+      },
     },
     isPending: {
       true: { face: "opacity-0" },
     },
   },
+  compoundVariants: [
+    {
+      size: "sm-to-md",
+      iconOnly: true,
+      class: { base: "max-md:after:-inset-x-2 md:px-0" },
+    },
+  ],
 });
 
 /** ボタンの中身(文言か、アクセシブルな名前を付けたアイコン)。 */
@@ -56,40 +88,98 @@ type ButtonContent =
       "aria-label": string;
     };
 
+/** 送信中の状態と、それを伝える名前。 */
+export type PendingState =
+  | {
+      /** 送信中か。 */
+      isPending?: undefined;
+      /** 送信中であることを伝える、アクセシブルな名前。 */
+      pendingLabel?: undefined;
+    }
+  | {
+      /** 送信中か(押せなくし、待っていることを示す)。 */
+      isPending: boolean;
+      /** 送信中であることを伝える、アクセシブルな名前。 */
+      pendingLabel: string;
+    };
+
 /** ボタンに渡す値。 */
-type ButtonProps = ButtonContent & {
-  /** 見た目の用途。 */
-  tone?: "primary" | "secondary" | "quiet" | "danger";
-  /** 高さ。 */
-  size?: "md" | "sm";
-  /** フォームを送るボタンか。 */
-  type?: "button" | "submit";
-  /** 送信中か(押せなくし、待っていることを示す)。 */
-  isPending?: boolean;
-  /** 押せないか。 */
-  isDisabled?: boolean;
-  /** 押したときに呼ぶ関数。 */
-  onPress?: () => void;
-  /** ボタンの要素(focus を移すときに使う)。 */
-  ref?: Ref<HTMLButtonElement>;
-};
+type ButtonProps = ButtonContent &
+  PendingState & {
+    /** 見た目の用途。 */
+    tone?:
+      | "primary"
+      | "secondary"
+      | "quiet"
+      | "danger"
+      | "dashed"
+      | "muted"
+      | "option";
+    /** 高さ(`sm-to-md` は画面の幅で変わる)。 */
+    size?: "row" | "card" | "md" | "sm" | "sm-to-md";
+    /** `icon` で指定したアイコンの線の太さ。 */
+    iconWeight?: "regular" | "bold";
+    /** 角の丸み。 */
+    rounded?: "control" | "xs" | "full" | "end";
+    /** 送信先のフォームの ID。 */
+    form?: string | undefined;
+    /** フォームを送るボタンか。 */
+    type?: "button" | "submit";
+    /** 押せないか。 */
+    isDisabled?: boolean;
+    /** 押したときに呼ぶ関数。 */
+    onPress?: () => void;
+    /** ボタンの要素(focus を移すときに使う)。 */
+    ref?: Ref<HTMLButtonElement> | undefined;
+    /** 切り替えボタンの選択状態。 */
+    "aria-pressed"?: boolean | undefined;
+    /** 開閉する領域の ID。 */
+    "aria-controls"?: string;
+    /** 領域が展開されているか。 */
+    "aria-expanded"?: boolean;
+    /** ボタンを説明する要素の ID。 */
+    "aria-describedby"?: string | undefined;
+  };
 
 /** 操作のボタン。 */
 export const Button = ({
   tone = "secondary",
   size = "md",
   type = "button",
+  form,
   isPending = false,
+  pendingLabel,
   isDisabled = false,
   onPress,
   ref,
   icon,
+  iconWeight = "regular",
+  rounded = "control",
   "aria-label": ariaLabel,
+  "aria-pressed": pressed,
+  "aria-controls": controls,
+  "aria-expanded": expanded,
+  "aria-describedby": describedBy,
   children,
 }: ButtonProps): ReactNode => {
-  const { t } = useTranslation();
-  const labelling = ariaLabel === undefined ? {} : { "aria-label": ariaLabel };
-  const style = button({ tone, size, iconOnly: icon !== undefined, isPending });
+  const shownPendingLabel = isPending ? pendingLabel : undefined;
+
+  const attributes = {
+    ...(pressed === undefined ? {} : { "aria-pressed": pressed }),
+    ...(expanded === undefined ? {} : { "aria-expanded": expanded }),
+    ...(controls === undefined ? {} : { "aria-controls": controls }),
+    ...(ariaLabel === undefined ? {} : { "aria-label": ariaLabel }),
+    ...(describedBy === undefined ? {} : { "aria-describedby": describedBy }),
+    ...(form === undefined ? {} : { form }),
+  };
+
+  const style = button({
+    tone,
+    size,
+    iconOnly: icon !== undefined,
+    isPending,
+    rounded,
+  });
 
   return (
     <AriaButton
@@ -99,12 +189,11 @@ export const Button = ({
       onPress={() => onPress?.()}
       ref={ref}
       type={type}
-      // oxlint-disable-next-line project/styling-boundary -- アクセシブルな名前が無いときに属性を省く。見た目の props は含まない。
-      {...labelling}
+      {...attributes}
     >
-      {isPending && (
+      {shownPendingLabel !== undefined && (
         <ProgressBar
-          aria-label={t("ui.pending")}
+          aria-label={shownPendingLabel}
           className={style.progress()}
           isIndeterminate
         >
@@ -112,7 +201,11 @@ export const Button = ({
         </ProgressBar>
       )}
       <span className={style.face()}>
-        {icon === undefined ? children : <Icon name={icon} />}
+        {icon === undefined ? (
+          children
+        ) : (
+          <Icon name={icon} weight={iconWeight} />
+        )}
       </span>
     </AriaButton>
   );

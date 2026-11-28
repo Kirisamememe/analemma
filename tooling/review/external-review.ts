@@ -7,8 +7,13 @@ import {
   type CursorCall,
   type ReviewPaths,
 } from "./commands";
-import type { CodexReviewer, CursorReviewer } from "./perspectives";
-import { readVerdict } from "./results";
+import type {
+  AgyReviewer,
+  CodexReviewer,
+  CursorReviewer,
+} from "./perspectives";
+import { readVerdict } from "./records/results";
+import type { TrialEnd } from "./records/trials";
 
 const MAX_BUFFER = 256 * 1024 * 1024;
 
@@ -19,17 +24,24 @@ type Invocation = {
   /** 引数。 */
   readonly args: readonly string[];
   /** 標準入力に渡す文字列。 */
-  readonly input?: string;
+  readonly input?: string | undefined;
+  /** 流すフォルダ。 */
+  readonly cwd?: string | undefined;
 };
 
-const execute = ({ args, command, input }: Invocation) =>
-  spawnSync(command, args, { encoding: "utf8", maxBuffer: MAX_BUFFER, input });
+const execute = ({ args, command, cwd, input }: Invocation) =>
+  spawnSync(command, args, {
+    cwd,
+    encoding: "utf8",
+    maxBuffer: MAX_BUFFER,
+    input,
+  });
 
 /** 観点に割り当てたモデルのうち、使えるものを選ぶ。 */
 export const chooseReviewer = (
-  reviewer: CodexReviewer | CursorReviewer,
-): CodexReviewer | CursorCall | string => {
-  if (reviewer.runner === "codex") {
+  reviewer: CodexReviewer | CursorReviewer | AgyReviewer,
+): CodexReviewer | CursorCall | AgyReviewer | string => {
+  if (reviewer.runner !== "cursor") {
     return reviewer;
   }
 
@@ -52,7 +64,7 @@ export const chooseReviewer = (
 /** 外の CLI で流すレビュー。 */
 type ExternalReview = {
   /** レビューを流すものとモデル。 */
-  readonly reviewer: CodexReviewer | CursorCall;
+  readonly reviewer: CodexReviewer | CursorCall | AgyReviewer;
   /** 外の CLI に渡す場所。 */
   readonly paths: ReviewPaths;
   /** 外の CLI の出力を書くファイル。 */
@@ -65,25 +77,34 @@ const report = (message: string): void => {
   process.stderr.write(`${message}\n`);
 };
 
-/** 外の CLI でレビューを流し、結果を書いて、終了コードを返す。 */
+/** 外の CLI でレビューを流し、結果を書いて、試行が終わった理由を返す。 */
 export const runExternalReview = ({
   log,
   paths,
   prompt,
   reviewer,
-}: ExternalReview): number => {
+}: ExternalReview): Pick<TrialEnd, "reason" | "exitStatus"> => {
   const command = buildReviewCommand({ reviewer, paths });
-  const executed = execute({ ...command, input: prompt });
+
+  const executed = execute(
+    command.promptFlag === undefined
+      ? { ...command, input: prompt }
+      : {
+          ...command,
+          args: [...command.args, `${command.promptFlag}${prompt}`],
+        },
+  );
 
   if (executed.error !== undefined) {
+    writeFileSync(log, executed.error.message);
     report(`${command.command} を流せなかった:${executed.error.message}`);
 
-    return 1;
+    return { reason: "failed", exitStatus: null };
   }
 
   writeFileSync(
     log,
-    command.output === "stdout"
+    command.output === "stdout" && executed.status === 0
       ? executed.stderr
       : `${executed.stdout}\n${executed.stderr}`,
   );
@@ -100,7 +121,7 @@ export const runExternalReview = ({
     rmSync(paths.result, { force: true });
     report(`レビューが失敗した。出力は ${log} にある。`);
 
-    return 1;
+    return { reason: "failed", exitStatus: executed.status };
   }
 
   const verdict = readVerdict(text);
@@ -112,7 +133,7 @@ export const runExternalReview = ({
       "結果の最後の行が VERDICT: LGTM でも VERDICT: CHANGES_REQUESTED でもない。結果を読んで判断してください。",
     );
 
-    return 1;
+    return { reason: "unreadable-verdict", exitStatus: executed.status };
   }
 
   process.stdout.write(
@@ -121,5 +142,5 @@ export const runExternalReview = ({
       : "判定:直してほしいことがある\n",
   );
 
-  return 0;
+  return { reason: verdict, exitStatus: executed.status };
 };

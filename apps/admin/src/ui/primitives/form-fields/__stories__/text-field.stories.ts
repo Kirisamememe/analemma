@@ -9,7 +9,8 @@ const meta = {
   args: {
     name: "name",
     label: "パスキーの名前",
-    description: "端末の名前など、パスキーを見分けられる名前。",
+    placeholder: "例：仕事用のノートPC",
+    description: "端末の名前など、パスキーを見分けられる名前",
   },
 } satisfies Meta<typeof TextField>;
 
@@ -21,15 +22,17 @@ export const Default: Story = {};
 
 export const Filled: Story = { args: { defaultValue: "MacBook Air" } };
 
-export const Required: Story = { args: { isRequired: true } };
+export const Required: Story = { args: { requiredLabel: "必須" } };
+
+export const Optional: Story = { args: { optionalLabel: "任意" } };
 
 export const RequiredInvalid: Story = {
-  args: { isRequired: true, errorMessage: "名前を入力してください" },
+  args: { requiredLabel: "必須", errorMessage: "名前を入力してください" },
 };
 
 export const RequiredLongLabel: Story = {
   args: {
-    isRequired: true,
+    requiredLabel: "必須",
     label: "公開サイトのフッターに表示する、問い合わせ先のメールアドレス",
   },
 };

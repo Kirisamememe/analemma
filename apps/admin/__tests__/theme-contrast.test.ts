@@ -7,7 +7,7 @@ const theme = await readFile(
 );
 
 const FORCED_COLORS =
-  /@media \(forced-colors: active\) \{(?<block>[^@]*?)\n {2}\}/v;
+  /@media \(forced-colors: active\) \{\s*:root \{(?<block>[^\}]*)\}/v;
 
 const source = theme.replaceAll(/\/\*[\s\S]*?\*\//gv, "");
 const forcedColors = FORCED_COLORS.exec(source)?.groups?.["block"] ?? "";
@@ -21,6 +21,8 @@ const SURFACES = [
   "surface",
   "surface-sunken",
   "surface-muted",
+  "surface-inset",
+  "surface-raised",
 ] as const;
 
 const MEANINGS = ["info", "success", "warning", "danger"] as const;

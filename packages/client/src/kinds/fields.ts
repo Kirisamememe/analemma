@@ -2,10 +2,14 @@ import { z } from "zod";
 
 import {
   type FieldDefinition,
+  type PublishedImageValue,
+  publishedImageValue,
+  imageId,
   booleanValue,
   dateValue,
   longTextValue,
   numberValue,
+  REPEAT_MAX_ITEMS,
   textValue,
   urlValue,
 } from "@analemma/contract";
@@ -61,6 +65,14 @@ export const date = defineScalar("date", dateValue);
 
 /** http か https の URL の項目。 */
 export const url = defineScalar("url", urlValue);
+
+/** 画像1枚の項目。 */
+export const image = defineScalar(
+  "image",
+  publishedImageValue.or(
+    imageId.transform((): PublishedImageValue => ({ available: false })),
+  ),
+);
 
 /** 選択肢の1つ。 */
 export type SelectOption<Value extends string> = {
@@ -123,7 +135,7 @@ export const repeat = <const Shape extends FieldShape>({
 }: NestedOptions<Shape>) => {
   const shape = { ...fields };
 
-  return registerField(z.array(z.object(shape)), {
+  return registerField(z.array(z.object(shape)).max(REPEAT_MAX_ITEMS), {
     type: "repeat",
     label,
     optional: false,

@@ -98,7 +98,7 @@ export const AddPasskeyDialog = ({
             {(field) => (
               <field.TextField
                 autoComplete="off"
-                description={t("enroll.nameDescription")}
+                description={t("enroll.guide.name")}
                 isRequired
                 label={t("enroll.name")}
               />
@@ -108,7 +108,12 @@ export const AddPasskeyDialog = ({
             <Button isDisabled={adding.isPending} onPress={close}>
               {t("passkeys.cancel")}
             </Button>
-            <Button isPending={adding.isPending} tone="primary" type="submit">
+            <Button
+              pendingLabel={t("ui.pending")}
+              isPending={adding.isPending}
+              tone="primary"
+              type="submit"
+            >
               {t("passkeys.add")}
             </Button>
           </Cluster>

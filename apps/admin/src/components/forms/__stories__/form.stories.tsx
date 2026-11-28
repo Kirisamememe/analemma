@@ -40,13 +40,17 @@ const FormExample = (): ReactNode => {
             >
               {(field) => (
                 <field.TextField
-                  description="「お知らせ」は使用済みのタイトルです。"
+                  description="「お知らせ」は使用済みのタイトルです"
                   isRequired
                   label="タイトル"
                 />
               )}
             </form.AppField>
-            <Button isPending={isSubmitting} type="submit">
+            <Button
+              pendingLabel="処理中"
+              isPending={isSubmitting}
+              type="submit"
+            >
               保存
             </Button>
             {savedTitle !== undefined && (

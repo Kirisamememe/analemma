@@ -1,14 +1,11 @@
-import { safe } from "@orpc/client";
 import type { QueryClient } from "@tanstack/react-query";
 import {
   createRootRouteWithContext,
   createRoute,
   createRouter,
-  redirect,
   type RouterHistory,
 } from "@tanstack/react-router";
 
-import { isUnauthorized } from "@/api/api-errors";
 import type { ApiClient } from "@/api/api-types";
 import { createQueryClient } from "@/api/create-query-client";
 import type { AuthGate } from "@/features/auth/create-auth-gate";
@@ -17,29 +14,51 @@ import {
   toLoginSearch,
 } from "@/features/auth/logic/login-search";
 import type { Authenticator } from "@/features/auth/webauthn";
+import { FIXED_PAGE_KINDS_KEY } from "@/features/fixed-pages/queries/fixed-pages-query";
+import { IMAGES_QUERY_KEY } from "@/queries/images-query";
+import { EnrollPage } from "@/routes/auth/enroll-page";
+import { LoginPage } from "@/routes/auth/login-page";
 import { DeployTokensPage } from "@/routes/deploy-tokens/deploy-tokens-page";
-import { EnrollPage } from "@/routes/enroll-page";
-import {
-  EditFixedPage,
-  NewFixedPage,
-} from "@/routes/fixed-pages/fixed-page-routes";
+import { EditFixedPage } from "@/routes/fixed-pages/edit-fixed-page";
 import { FixedPagesPage } from "@/routes/fixed-pages/fixed-pages-page";
+import { NewFixedPage } from "@/routes/fixed-pages/new-fixed-page";
 import { HomePage } from "@/routes/home-page";
-import { LoginPage } from "@/routes/login-page";
+import { ImagesPage } from "@/routes/images/images-page";
+import { imageSearch } from "@/routes/images/logic/image-search";
+import { ImageTagsPage } from "@/routes/images/tags/image-tags-page";
+import { ImageViewerPage } from "@/routes/images/viewer/image-viewer-page";
+import { RootLayout } from "@/routes/layout/root-layout";
+import { SignedInLayout } from "@/routes/layout/signed-in-layout";
 import { NotFoundPage } from "@/routes/not-found-page";
-import { RootLayout } from "@/routes/root-layout";
 import { SecurityPage } from "@/routes/security-page";
 import { SessionErrorPage } from "@/routes/session-error-page";
-import { SignedInLayout } from "@/routes/signed-in-layout";
 
-/** 画面が route から受け取る、server と認証器の窓口。 */
-export type RouterContext = {
+/** 画面が使う、server と認証器の窓口。 */
+export type AppContext = {
   /** server の API。 */
   readonly api: ApiClient;
   /** パスキーの認証器。 */
   readonly authenticator: Authenticator;
   /** ログインの最中に、管理用 API を送らせない gate。 */
   readonly gate: AuthGate;
+};
+
+/** route が受け取る値。 */
+type RouterContext = AppContext & {
+  /** server の状態を持つ query client。 */
+  readonly queryClient: QueryClient;
+  /** 画像一覧で開いた写真と、開く前のスクロール位置。 */
+  readonly imageListPosition: {
+    /** 一覧に戻ったときの表示位置。 */
+    current?: {
+      /** 開いた写真へのリンク。 */
+      href: string;
+      /** 絞り込みと並び順を適用した一覧での位置。 */
+      index?: number;
+      /** 開く前の縦方向のスクロール位置。 */
+      top: number;
+    };
+  };
 };
 
 const rootRoute = createRootRouteWithContext<RouterContext>()({
@@ -60,26 +79,30 @@ const enrollRoute = createRoute({
   component: EnrollPage,
 });
 
+/** セッションを確かめる route が受け取る値。 */
+type SessionCheck = {
+  /** route の context。 */
+  readonly context: RouterContext;
+};
+
+const checkSession = ({
+  context: { api, queryClient },
+}: SessionCheck): void => {
+  void queryClient
+    .query({
+      queryKey: ["admin", "session", crypto.randomUUID()],
+      queryFn: () => api.admin.session.get(),
+      retry: false,
+    })
+    .catch(() => undefined); // 401 は query client がログインの画面へ移す
+};
+
 const signedInRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "signed-in",
   component: SignedInLayout,
   errorComponent: SessionErrorPage,
-  beforeLoad: async ({ context, location }) => {
-    const [error] = await safe(context.api.admin.session.get());
-
-    if (error !== null && isUnauthorized(error)) {
-      redirect({
-        to: "/login",
-        search: toLoginSearch({ redirect: location.href }),
-        throw: true,
-      });
-    }
-
-    if (error !== null) {
-      throw error;
-    }
-  },
+  beforeLoad: checkSession,
 });
 
 const homeRoute = createRoute({
@@ -88,9 +111,17 @@ const homeRoute = createRoute({
   component: HomePage,
 });
 
-const fixedPagesRoute = createRoute({
+const fixedPagesTab = createRoute({
   getParentRoute: () => signedInRoute,
   path: "/fixed-pages",
+  onLeave: ({ context }) => {
+    context.queryClient.removeQueries({ queryKey: FIXED_PAGE_KINDS_KEY });
+  },
+});
+
+const fixedPagesRoute = createRoute({
+  getParentRoute: () => fixedPagesTab,
+  path: "/",
   component: FixedPagesPage,
 });
 
@@ -106,8 +137,8 @@ type NewFixedPageSearch = {
 };
 
 const newFixedPageRoute = createRoute({
-  getParentRoute: () => signedInRoute,
-  path: "/fixed-pages/new",
+  getParentRoute: () => fixedPagesTab,
+  path: "new",
   validateSearch: ({ kind }): NewFixedPageSearch => {
     if (typeof kind === "string") return { kind };
 
@@ -121,9 +152,31 @@ const newFixedPageRoute = createRoute({
 });
 
 const editFixedPageRoute = createRoute({
-  getParentRoute: () => signedInRoute,
-  path: "/fixed-pages/$id",
+  getParentRoute: () => fixedPagesTab,
+  path: "$id",
   component: EditFixedPage,
+});
+
+const imagesRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: "/images",
+  validateSearch: imageSearch,
+  component: ImagesPage,
+});
+
+const imageTagsRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: "/images/tags",
+  component: ImageTagsPage,
+});
+
+const imageViewerRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/images/$id",
+  validateSearch: imageSearch,
+  component: ImageViewerPage,
+  errorComponent: SessionErrorPage,
+  beforeLoad: checkSession, // 写真を大きく見せるため、ナビの骨組みの外に置く
 });
 
 const deployTokensRoute = createRoute({
@@ -135,29 +188,33 @@ const deployTokensRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   loginRoute,
   enrollRoute,
+  imageViewerRoute,
   signedInRoute.addChildren([
     homeRoute,
-    fixedPagesRoute,
-    newFixedPageRoute,
-    editFixedPageRoute,
+    fixedPagesTab.addChildren([
+      fixedPagesRoute,
+      newFixedPageRoute,
+      editFixedPageRoute,
+    ]),
+    imagesRoute,
+    imageTagsRoute,
     securityRoute,
     deployTokensRoute,
   ]),
 ]);
 
 /** 管理画面を組み立てるときに渡す値。 */
-export type AppDependencies = RouterContext & {
+export type AppDependencies = AppContext & {
   /** 画面の履歴。 */
   readonly history: RouterHistory;
 };
 
 const createAppRouter = ({
   history,
-  api,
-  authenticator,
-  gate,
-}: AppDependencies) =>
-  createRouter({ routeTree, history, context: { api, authenticator, gate } });
+  ...context
+}: AppDependencies &
+  Pick<RouterContext, "queryClient" | "imageListPosition">) =>
+  createRouter({ routeTree, history, context });
 
 /** 管理画面の router。 */
 export type AppRouter = ReturnType<typeof createAppRouter>;
@@ -170,10 +227,14 @@ export type AppParts = {
   readonly queryClient: QueryClient;
 };
 
+const imagePath = (pathname: string): string =>
+  pathname.toLowerCase().replace(/\/+$/v, "");
+
+const inImages = (pathname: string): boolean =>
+  pathname === "/images" || pathname.startsWith("/images/");
+
 /** router と、セッションが切れたらログインの画面に移す query client を組み立てる。 */
 export const createApp = (dependencies: AppDependencies): AppParts => {
-  const router = createAppRouter(dependencies);
-
   const queryClient = createQueryClient({
     onUnauthorized: (client) => {
       client.clear();
@@ -185,15 +246,65 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
       void router.navigate({
         to: "/login",
         search: toLoginSearch({ redirect: router.state.location.href }),
+        replace: true, // 「戻る」で、セッションの切れた画面に戻らない
       });
     },
+  });
+
+  const imageListPosition: RouterContext["imageListPosition"] = {};
+
+  const router = createAppRouter({
+    ...dependencies,
+    queryClient,
+    imageListPosition,
+  });
+
+  queryClient.setQueryDefaults(IMAGES_QUERY_KEY, {
+    staleTime: Infinity,
+    refetchOnMount: (query) =>
+      query.state.status !== "error" ||
+      query.state.fetchMeta?.fetchMore?.direction !== "forward",
+    gcTime: Infinity,
+  });
+  router.subscribe("onBeforeNavigate", ({ fromLocation, toLocation }) => {
+    const target = imagePath(toLocation.pathname);
+
+    if (
+      fromLocation !== undefined &&
+      imagePath(fromLocation.pathname) === "/images" &&
+      target !== "/images/tags" &&
+      target.startsWith("/images/")
+    ) {
+      const links = document.querySelectorAll<HTMLAnchorElement>(
+        'li a[href^="/images/"]',
+      );
+
+      const index = Array.from(links).findIndex(
+        (link) => imagePath(link.pathname) === target,
+      );
+
+      imageListPosition.current = {
+        href: target,
+        index: Math.max(index, 0),
+        top: window.scrollY,
+      };
+    }
+  });
+  router.subscribe("onResolved", ({ fromLocation, toLocation }) => {
+    if (
+      fromLocation !== undefined &&
+      inImages(imagePath(fromLocation.pathname)) &&
+      !inImages(imagePath(toLocation.pathname))
+    ) {
+      delete imageListPosition.current;
+      queryClient.removeQueries({ queryKey: IMAGES_QUERY_KEY });
+    }
   });
 
   return { router, queryClient };
 };
 
 declare module "@tanstack/react-router" {
-  // oxlint-disable-next-line typescript/consistent-type-definitions -- TanStack Router の型の登録は、interface の宣言のマージでしか書けない
   interface Register {
     /** 管理画面の router。 */
     router: AppRouter;

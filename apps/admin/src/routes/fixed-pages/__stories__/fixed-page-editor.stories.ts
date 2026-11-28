@@ -1,11 +1,28 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { AppPreview } from "@/testing/app-preview";
-import type {
-  FakeOutput,
-  FakeReply,
-  FakeRoutes,
-} from "@/testing/create-fake-api";
+import type { FakeOutput, FakeRoutes } from "@/testing/create-fake-api";
+import { createFixedPageRoutes } from "@/testing/fake-routes/create-fixed-page-routes";
+import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
+import { failedReply } from "@/testing/fake-routes/fake-replies";
+import { SAMPLE_IMAGES } from "@/testing/sample-photos";
+
+// --------------------
+// 編集画面の見本のデータと作り物の server
+// --------------------
+
+const library = createImageRoutes(SAMPLE_IMAGES);
+const [cover] = library.images();
+
+const privateCover = library
+  .images()
+  .find((image) => image.status !== "published");
+
+const portrait = library.images().find((image) => image.title === "細い路地");
+
+if (!cover || !privateCover || !portrait) {
+  throw new Error("見本の画像がありません");
+}
 
 const DATE = "2026-03-01T09:00:00.000Z";
 const PAGE_ID = "019a0000-0000-7000-8000-000000000001";
@@ -16,6 +33,7 @@ const ABOUT = {
   createdAt: DATE,
   updatedAt: DATE,
   fields: [
+    { key: "cover", type: "image", label: "表紙", optional: false },
     { key: "lead", type: "text", label: "リード文", optional: false },
     { key: "body", type: "longText", label: "本文", optional: false },
     { key: "website", type: "url", label: "Web サイト", optional: true },
@@ -45,6 +63,21 @@ const ABOUT = {
       fields: [
         { key: "name", type: "text", label: "名前", optional: false },
         { key: "role", type: "text", label: "肩書き", optional: true },
+        {
+          key: "accounts",
+          type: "repeat",
+          label: "アカウント",
+          optional: true,
+          fields: [
+            {
+              key: "service",
+              type: "text",
+              label: "サービス",
+              optional: false,
+            },
+            { key: "url", type: "url", label: "URL", optional: false },
+          ],
+        },
       ],
     },
     {
@@ -54,6 +87,7 @@ const ABOUT = {
       optional: true,
       fields: [
         { key: "label", type: "text", label: "表示名", optional: false },
+        { key: "photo", type: "image", label: "写真", optional: true },
         { key: "url", type: "url", label: "URL", optional: false },
       ],
     },
@@ -73,6 +107,7 @@ const PAGE = {
   createdAt: DATE,
   updatedAt: DATE,
   content: {
+    cover: cover.id,
     lead: "写真と文章を置いている個人サイトです。",
     body: "撮った写真と、旅の記録を置いています。\n更新はゆっくりです。",
     website: "https://example.com",
@@ -80,9 +115,19 @@ const PAGE = {
     showContact: true,
     updated: "2026-02-28",
     layout: "narrow",
-    profile: { name: "Aoi", role: "写真を撮る人" },
+    profile: {
+      name: "Aoi",
+      role: "写真を撮る人",
+      accounts: [
+        { service: "写真の置き場", url: "https://example.com/photos" },
+      ],
+    },
     links: [
-      { label: "写真", url: "https://example.com/photos" },
+      {
+        label: "写真",
+        url: "https://example.com/photos",
+        photo: privateCover.id,
+      },
       { label: "日記", url: "https://example.com/notes" },
       { label: "連絡先", url: "https://example.com/contact" },
     ],
@@ -90,6 +135,7 @@ const PAGE = {
 } satisfies FakeOutput<"admin/fixedPages/get">;
 
 const signedIn = {
+  ...library.routes,
   "admin/session/get": () => ({
     output: { expiresAt: "2026-03-02T09:00:00Z" },
   }),
@@ -129,6 +175,42 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Edit: Story = {};
+
+// --------------------
+// 画像の項目
+// --------------------
+
+const imageArgs = (coverId?: string, optional = false) => ({
+  /** 表紙を指定した状態で開き、保存時に定義で中身を確かめる server。 */
+  createRoutes: () => {
+    const { cover: _, ...rest } = PAGE.content;
+    const content = coverId === undefined ? rest : { ...rest, cover: coverId };
+
+    const fields = ABOUT.fields.map((field) =>
+      field.type === "image" ? { ...field, optional } : field,
+    );
+
+    const server = createFixedPageRoutes({
+      kinds: [{ name: ABOUT.name, label: ABOUT.label, fields }],
+      pages: [{ ...PAGE, content }],
+    });
+
+    return { ...library.routes, ...server.routes };
+  },
+});
+
+export const SelectedImage: Story = { args: imageArgs(cover.id, true) };
+
+export const PortraitImage: Story = { args: imageArgs(portrait.id, true) };
+
+export const EmptyImage: Story = { args: imageArgs(undefined, true) };
+export const UnpublishedImage: Story = { args: imageArgs(privateCover.id) };
+export const MissingImage: Story = { args: imageArgs(PAGE_ID) };
+export const RequiredImageError: Story = { args: imageArgs() };
+
+// --------------------
+// 固定ページの作成・保存・削除
+// --------------------
 
 export const ChooseKind: Story = {
   args: { path: "/fixed-pages/new" },
@@ -181,6 +263,7 @@ export const InvalidContent: Story = {
           issues: [
             { path: ["lead"], code: "too_big", message: "Too big" },
             { path: ["profile", "name"], code: "invalid_type", message: "" },
+            { path: ["profile", "accounts", 0], code: "custom", message: "" },
             { path: ["links"], code: "custom", message: "Invalid" },
             { path: ["links", 1, "url"], code: "invalid_format", message: "" },
             { path: ["retired"], code: "invalid_type", message: "" },
@@ -191,13 +274,35 @@ export const InvalidContent: Story = {
   },
 };
 
-export const Saving: Story = {
+export const InvalidRepeatItem: Story = {
   args: {
-    /** 保存に答えない server(保存を押すと、送信中のまま残る)。 */
+    /** 保存すると最初のアカウントに誤りを返す server。 */
     createRoutes: () => ({
       ...signedIn,
-      "admin/fixedPages/update": async () =>
-        Promise.withResolvers<FakeReply<"admin/fixedPages/update">>().promise,
+      "admin/fixedPages/update": () => ({
+        error: "INVALID_CONTENT",
+        data: {
+          issues: [
+            { path: ["profile", "accounts", 0], code: "custom", message: "" },
+          ],
+        },
+      }),
+    }),
+  },
+};
+
+export const Saving: Story = {
+  args: {
+    /** 保存に少し時間がかかる server。 */
+    createRoutes: () => ({
+      ...signedIn,
+      "admin/fixedPages/update": async (input) => {
+        await new Promise<void>((resolve) => {
+          setTimeout(resolve, 2500);
+        });
+
+        return signedIn["admin/fixedPages/update"](input);
+      },
     }),
   },
 };
@@ -207,10 +312,7 @@ export const SaveFailed: Story = {
     /** 保存すると想定外の失敗を返す server。 */
     createRoutes: () => ({
       ...signedIn,
-      "admin/fixedPages/update": () => ({
-        error: "INTERNAL_SERVER_ERROR",
-        defined: false,
-      }),
+      "admin/fixedPages/update": failedReply,
     }),
   },
 };
@@ -220,23 +322,21 @@ export const DeleteFailed: Story = {
     /** 削除すると想定外の失敗を返す server。 */
     createRoutes: () => ({
       ...signedIn,
-      "admin/fixedPages/delete": () => ({
-        error: "INTERNAL_SERVER_ERROR",
-        defined: false,
-      }),
+      "admin/fixedPages/delete": failedReply,
     }),
   },
 };
+
+// --------------------
+// 読み込みの失敗
+// --------------------
 
 export const KindLoadFailed: Story = {
   args: {
     /** 固定ページを取得でき、種類の取得だけが失敗する server。 */
     createRoutes: () => ({
       ...signedIn,
-      "admin/kinds/get": () => ({
-        error: "INTERNAL_SERVER_ERROR",
-        defined: false,
-      }),
+      "admin/kinds/get": failedReply,
     }),
   },
 };
@@ -246,10 +346,7 @@ export const PageLoadFailed: Story = {
     /** 固定ページを取得できない server。 */
     createRoutes: () => ({
       ...signedIn,
-      "admin/fixedPages/get": () => ({
-        error: "INTERNAL_SERVER_ERROR",
-        defined: false,
-      }),
+      "admin/fixedPages/get": failedReply,
     }),
   },
 };
@@ -260,10 +357,7 @@ export const KindsLoadFailed: Story = {
     /** 選べる種類の一覧を取得できない server。 */
     createRoutes: () => ({
       ...signedIn,
-      "admin/kinds/list": () => ({
-        error: "INTERNAL_SERVER_ERROR",
-        defined: false,
-      }),
+      "admin/kinds/list": failedReply,
     }),
   },
 };
@@ -274,10 +368,7 @@ export const NewKindLoadFailed: Story = {
     /** 選んだ種類の定義を取得できない server。 */
     createRoutes: () => ({
       ...signedIn,
-      "admin/kinds/get": () => ({
-        error: "INTERNAL_SERVER_ERROR",
-        defined: false,
-      }),
+      "admin/kinds/get": failedReply,
     }),
   },
 };

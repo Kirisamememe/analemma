@@ -38,5 +38,11 @@ export const RestrictedClasses = () => (
     <span className="bg-on-danger-strong" />
     <span className="border-fg-muted" />
     <span className="bg-red-500" />
+    <span className="gap-y-5" />
+    <span className="gap-panel" />
+    <span className="ps-panel" />
+    <span className="mt-panel" />
+    <span className="scroll-my-panel" />
+    <span className="text-2xl/3xl" />
   </>
 );

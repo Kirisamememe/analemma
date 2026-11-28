@@ -6,8 +6,10 @@
     "@analemma/contract": "workspace:*",
     "@orpc/server": "1.16.4",
     "drizzle-orm": "1.0.0-rc.6",
+    "exifreader": "4.55.1",
     "hono": "4.13.19",
     "postgres": "4.1.1",
+    "sharp": "0.35.5",
     "zod": "4.6.7"
   },
   "devDependencies": {

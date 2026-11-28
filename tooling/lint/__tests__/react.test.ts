@@ -84,3 +84,176 @@ describe("React の import", () => {
     },
   );
 });
+
+const multipleComponentsIn = (file: string): number =>
+  lintFixture(file).diagnostics.filter(
+    ({ code }) => code === "react(no-multi-comp)",
+  ).length;
+
+describe("1ファイルに component を1つ", () => {
+  test.each(["patterns", "primitives/overlays", "layout"])(
+    "ルールを掛けた ui/%s の .tsx に、export しない補助の component があれば診断を出すこと",
+    (folder) => {
+      expect(
+        multipleComponentsIn(
+          `invalid/apps/admin/src/ui/${folder}/two-components.tsx`,
+        ),
+      ).toBe(1);
+    },
+  );
+
+  test.each(["features/pages", "routes", "components"])(
+    "管理画面の %s の .tsx にも、補助の component があれば診断を出すこと",
+    (folder) => {
+      expect(
+        multipleComponentsIn(
+          `invalid/apps/admin/src/${folder}/two-components.tsx`,
+        ),
+      ).toBe(1);
+    },
+  );
+
+  test.each([
+    "invalid/apps/admin/src/testing/two-wrappers.tsx",
+    "invalid/apps/admin/src/ui/patterns/__stories__/two-components.stories.tsx",
+    "valid/apps/admin/src/ui/patterns/__tests__/one-component.test.tsx",
+    "valid/apps/admin/src/ui/patterns/one-component.tsx",
+  ])("%s には診断を出さないこと", (file) => {
+    expect(multipleComponentsIn(file)).toBe(0);
+  });
+});
+
+test("React の書き方をそろえるルールが、当たる書き方ごとに診断を出すこと", () => {
+  const { diagnostics } = lintFixture(
+    "invalid/apps/admin/src/ui/patterns/strict-react.tsx",
+  );
+
+  const codes = new Set(diagnostics.map(({ code }) => code));
+
+  expect(
+    [
+      "function-component-definition",
+      "jsx-boolean-value",
+      "jsx-curly-brace-presence",
+      "jsx-fragments",
+      "jsx-max-depth",
+      "jsx-no-literals",
+      "no-clone-element",
+      "no-react-children",
+      "no-unknown-property",
+      "prefer-function-component",
+      "self-closing-comp",
+    ].filter((rule) => !codes.has(`react(${rule})`)),
+  ).toEqual([]);
+});
+
+const literalsIn = (file: string): readonly number[] =>
+  lintFixture(file)
+    .diagnostics.filter(({ code }) => code === "react(jsx-no-literals)")
+    .map(({ line }) => line);
+
+test("文言を受け取る属性に直接書いた文言を止め、class や空の alt は止めないこと", () => {
+  expect(
+    literalsIn("invalid/apps/admin/src/ui/patterns/strict-react.tsx"),
+  ).toEqual([31, 32]);
+  expect(
+    literalsIn("valid/apps/admin/src/ui/patterns/one-component.tsx"),
+  ).toEqual([]);
+});
+
+test("閉じるボタンや送信中の名前を受ける props に直接書いた文言を止めること", () => {
+  expect(
+    literalsIn("invalid/apps/admin/src/routes/literal-labels.tsx"),
+  ).toEqual([11, 12, 13, 14, 15, 16, 17]);
+});
+
+const tooDeepIn = (file: string): number =>
+  lintFixture(`invalid/apps/admin/src/${file}`).diagnostics.filter(
+    ({ code }) => code === "react(jsx-max-depth)",
+  ).length;
+
+test("JSX の深さは、部品を組むだけの場所では4段、feature の ui では5段、共通の ui では6段までにすること", () => {
+  expect(tooDeepIn("features/depth/five-deep.tsx")).toBe(1);
+  expect(tooDeepIn("features/depth/ui/five-deep.tsx")).toBe(0);
+  expect(tooDeepIn("features/depth/ui/six-deep.tsx")).toBe(1);
+  expect(tooDeepIn("ui/layout/six-deep.tsx")).toBe(0);
+});
+
+test("components の部品でも、JSX の深さは、ui の外では4段、ui では5段までにすること", () => {
+  expect(tooDeepIn("components/depth/five-deep.tsx")).toBe(1);
+  expect(tooDeepIn("components/depth/ui/five-deep.tsx")).toBe(0);
+  expect(tooDeepIn("components/depth/ui/six-deep.tsx")).toBe(1);
+});
+
+const COMPLEX = "JSX の中の出し分けの条件に";
+const NESTED = "JSX の中で、出し分けを入れ子に";
+const LONG = "JSX の中の関数に";
+
+const logicIn = (file: string): readonly (readonly [number, string])[] =>
+  lintFixture(file)
+    .diagnostics.filter(({ code }) => code === "project(no-jsx-logic)")
+    .map(
+      ({ line, message }) =>
+        [
+          line,
+          [COMPLEX, NESTED, LONG].find((start) => message.startsWith(start)) ??
+            message,
+        ] as const,
+    )
+    .toSorted(([left], [right]) => left - right);
+
+describe("JSX の中のロジック", () => {
+  test("演算子が2つ以上の条件に、JSX を出す出し分けでも、文字列を出す出し分けでも、三項でも診断を出すこと", () => {
+    expect(
+      logicIn("invalid/apps/admin/src/routes/logic-in-jsx.tsx").slice(0, 3),
+    ).toEqual([
+      [15, COMPLEX],
+      [16, COMPLEX],
+      [17, COMPLEX],
+    ]);
+  });
+
+  test("出し分けの入れ子に、内側が JSX でも文字列でも診断を出すこと", () => {
+    expect(
+      logicIn("invalid/apps/admin/src/routes/logic-in-jsx.tsx").slice(3, 7),
+    ).toEqual([
+      [18, NESTED],
+      [19, NESTED],
+      [20, NESTED],
+      [21, NESTED],
+    ]);
+  });
+
+  test("文が3つ以上の関数に、if の中の文も数えて診断を出し、spread に書いた込み入った条件にも診断を出すこと", () => {
+    expect(
+      logicIn("invalid/apps/admin/src/routes/logic-in-jsx.tsx").slice(7),
+    ).toEqual([
+      [24, LONG],
+      [34, LONG],
+      [43, COMPLEX],
+    ]);
+  });
+
+  test("演算子1つの条件(算術の演算子は数えない)・名前を付けた値・2文までの関数は止めないこと", () => {
+    expect(logicIn("valid/apps/admin/src/routes/plain-jsx.tsx")).toEqual([]);
+  });
+});
+
+const redundantRolesIn = (file: string): number =>
+  lintFixture(file).diagnostics.filter(
+    ({ code }) => code === "jsx-a11y(no-redundant-roles)",
+  ).length;
+
+describe("要素が元から持つ role", () => {
+  test('ol に書いた role="list" に診断を出すこと', () => {
+    expect(
+      redundantRolesIn("invalid/apps/admin/src/ui/layout/redundant-role.tsx"),
+    ).toBe(1);
+  });
+
+  test('ul に書いた role="list" には診断を出さないこと', () => {
+    expect(
+      redundantRolesIn("valid/apps/admin/src/ui/layout/plain-list.tsx"),
+    ).toBe(0);
+  });
+});

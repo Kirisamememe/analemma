@@ -17,3 +17,9 @@ export const Default: Story = {};
 export const Back: Story = {
   args: { href: "/fixed-pages", variant: "back", children: "固定ページの一覧" },
 };
+
+export const Forward: Story = { args: { variant: "forward" } };
+
+export const Block: Story = {
+  args: { href: "/", variant: "block", children: "写真と文字を包む中身" },
+};

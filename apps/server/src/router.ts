@@ -27,6 +27,15 @@ import {
   revokeDeployToken,
 } from "@/features/deploy-tokens";
 import {
+  authorizeDropbox,
+  connectDropbox,
+  disconnectDropbox,
+  getDropboxConnection,
+  getDropboxImport,
+  listDropboxPhotos,
+  startDropboxImport,
+} from "@/features/dropbox";
+import {
   createFixedPage,
   deleteFixedPage,
   updateFixedPage,
@@ -39,7 +48,43 @@ import {
   unpublishFixedPage,
 } from "@/features/fixed-pages";
 import { getHealth } from "@/features/health/get-health";
+import {
+  createImageTag,
+  deleteImageTag,
+  listImageTags,
+  renameImageTag,
+  reorderImageTags,
+} from "@/features/image-tags";
+import {
+  addImageTag,
+  removeImageTag,
+  deleteImage,
+  getPublishedImage,
+  getImage,
+  getImageNeighbors,
+  getBrowseNeighbors,
+  countImages,
+  listImages,
+  publishImage,
+  unpublishImage,
+  updateImage,
+  uploadImage,
+} from "@/features/images";
 import { getKind, listKinds, pushKinds } from "@/features/kinds";
+import {
+  getPublishedSeries,
+  listPublishedSeries,
+  getSeries,
+  listSeries,
+  createSeries,
+  updateSeries,
+  deleteSeries,
+  publishSeries,
+  unpublishSeries,
+  addSeriesImages,
+  removeSeriesImages,
+  reorderSeriesImages,
+} from "@/features/series";
 import {
   adminProcedures,
   authProcedures,
@@ -56,6 +101,15 @@ export const router = implement(contract)
         issue: issueDeployToken,
         revoke: revokeDeployToken,
       },
+      dropbox: {
+        get: getDropboxConnection,
+        authorize: authorizeDropbox,
+        connect: connectDropbox,
+        disconnect: disconnectDropbox,
+        photos: listDropboxPhotos,
+        startImport: startDropboxImport,
+        getImport: getDropboxImport,
+      },
       fixedPages: {
         list: listFixedPages,
         get: getFixedPage,
@@ -66,6 +120,27 @@ export const router = implement(contract)
         reorder: reorderFixedPages,
         delete: deleteFixedPage,
       },
+      images: {
+        list: listImages,
+        get: getImage,
+        upload: uploadImage,
+        neighbors: getImageNeighbors,
+        browseNeighbors: getBrowseNeighbors,
+        counts: countImages,
+        update: updateImage,
+        publish: publishImage,
+        unpublish: unpublishImage,
+        addTag: addImageTag,
+        removeTag: removeImageTag,
+        delete: deleteImage,
+      },
+      imageTags: {
+        list: listImageTags,
+        create: createImageTag,
+        rename: renameImageTag,
+        reorder: reorderImageTags,
+        delete: deleteImageTag,
+      },
       kinds: { list: listKinds, get: getKind },
       passkeys: {
         list: listPasskeys,
@@ -73,6 +148,18 @@ export const router = implement(contract)
         register: addPasskey,
         rename: renamePasskey,
         delete: deletePasskey,
+      },
+      series: {
+        get: getSeries,
+        list: listSeries,
+        create: createSeries,
+        update: updateSeries,
+        delete: deleteSeries,
+        publish: publishSeries,
+        unpublish: unpublishSeries,
+        addImages: addSeriesImages,
+        removeImages: removeSeriesImages,
+        reorder: reorderSeriesImages,
       },
       session: {
         get: getSession,
@@ -92,5 +179,7 @@ export const router = implement(contract)
         get: getPublishedFixedPage,
       },
       health: { get: getHealth },
+      images: { get: getPublishedImage },
+      series: { get: getPublishedSeries, list: listPublishedSeries },
     },
   });

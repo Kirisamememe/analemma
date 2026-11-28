@@ -27,8 +27,8 @@ export const PasskeyNameField = ({
     <TextField
       autoComplete="off"
       defaultValue={defaultValue}
-      description={showDescription ? t("enroll.nameDescription") : undefined}
-      isRequired
+      description={showDescription ? t("enroll.guide.name") : undefined}
+      requiredLabel={t("ui.required")}
       label={t("enroll.name")}
       maxLength={maxLength}
       name="name"

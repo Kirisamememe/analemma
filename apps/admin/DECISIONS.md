@@ -14,10 +14,24 @@
 | route          | TanStack Router                                              | path params と search params に型が付く。                                                                                              |
 | server の状態  | TanStack Query                                               | 取得・再取得・送信中の状態を、画面ごとに書かずに済む。                                                                                 |
 | ビルド         | Vite 8                                                       | SPA の静的ファイルを作るだけなら、設定が一番少ない。                                                                                   |
+| memo 化        | React Compiler(`oxc-transform-react`)                        | ユーザーが決めた。理由は「React Compiler」。                                                                                           |
 | 見た目         | Tailwind CSS v4 + tailwind-variants                          | 理由は `src/ui/DECISIONS.md`。                                                                                                         |
 | 部品の振る舞い | React Aria Components                                        | キーボードの操作・focus・ARIA を、部品ごとに自分で書かずに済む。shadcn/ui は使わない(ユーザーが決めた。見た目は自分たちの規則で持つ)。 |
 | テストの DOM   | happy-dom(`@happy-dom/global-registrator`)と Testing Library | Bun の公式の案内にある組み合わせ。                                                                                                     |
 | i18n           | i18next 27 + react-i18next                                   | ユーザーが決めた。理由は「i18n」。                                                                                                     |
+
+## React Compiler
+
+- 部品と hook の memo 化は、React Compiler に任せる(ユーザーが決めた)。handler や値を props に渡すたびに `useCallback`・`useMemo`・`memo` を手で書かなくても、関係の無い再レンダリングを減らせる。lint の React Compiler の診断(`tooling/DECISIONS.md` の「React の書き方をそろえるルール」)が、コンパイラの扱えない書き方を止める。
+- ビルドには、Rust に移植したコンパイラ(`oxc-transform-react`)を、`@vitejs/plugin-react` の `compiler` の指定で入れる。
+  - Babel の plugin(`babel-plugin-react-compiler` 1.0.0)は、`@babel/core` 8 の下では、props の分割代入に既定値を書いた部品と hook(`Button`・`Modal`・`Stack` など51ファイル)を、知らせずに変換しない。Rust に移植したコンパイラは、同じファイルを変換する。
+  - コンパイラが変換を諦めたファイルは、ビルドでは知らされない。製品のコードと Storybook の設定(テスト・story・`src/testing/` を除く `src/` と、`.storybook/`)のどのファイルも、診断なしで変換できることを、テストで確かめる(`__tests__/react-compiler.test.ts`)。コンパイラが扱えない書き方(`??=` などの論理代入)は、扱える書き方に直す。
+  - 変換が速い(全ファイルで、1.7秒が0.2秒になる)。
+  - `@vitejs/plugin-react` は、この指定を experimental としている。`oxc-transform-react` のバージョンは、plugin の peer の範囲に入るものに固定し、plugin を上げるときに一緒に上げる。変換の結果に食い違いが見つかったら、Babel の plugin に戻す(戻すのは、`vite.config.ts`・依存と、テストの前に読み込む plugin)。
+- Storybook は同じ Vite の設定を読むので、story も同じ変換を通る。Bun のテストは Vite を通らないので、テストの前に読み込む plugin(`test-setup/compile-react.ts`)が、製品のコードに同じコンパイラを通す。テストも、ブラウザで動くのと同じ、変換した後のコードを確かめる。変換していないコードを確かめると、コンパイラが memo 化して初めて起きる違い(ref の callback が呼び直されない、親からの再レンダリングが届かない)を検出できない。
+- どこを再レンダリングしないかは、今までどおり設計で決め、「再レンダリングの期待」に書いてテストで守る。コンパイラは、state の置き場所や購読の範囲までは決めない。
+- 手で書く memo 化(`useCallback`・`useMemo`・`memo`)は、まず書かない(ユーザーが決めた)。「再レンダリングの期待」や、関数の identity を確かめるテストを先に書き、テストが落ちたときにだけ、その境界に書く。テストは変換した後のコードを確かめるので、コンパイラだけで保てる境界かどうかは、テストで分かる。コンパイラの memo 化は、手で書くより粒度が粗いことがあり、保てない境界がある。今ある手書きのうち、外すとテストが落ちるのは、3つの境界(画像を選ぶ Dialog のタイル、送る写真を扱う関数の identity、転送率のリングとプレビュー)。今ある手書きは、そのまま残す(コンパイラは手で書いた memo 化を保つ)。TODO: 要らない手書きを削り、テストが守っていない境界にテストを足す(ユーザーが決めた。余裕のあるときに進める)。
+- ref の callback が、再レンダリングのたびに呼び直されることに頼らない。コンパイラは inline の callback も memo 化するので、callback が読む値が変わらない再レンダリングでは、React は呼び直さない。描いた後に毎回確かめたい処理(写真のビューアで、再試行の後に focus を戻す処理)は、結果を決める値(何が出ているか)を callback に渡して読ませ、その値が変わったときに呼び直されるようにする。テストは変換した後のコードを確かめるので、この違いを検出できる。
 
 ## import の別名
 
@@ -35,13 +49,24 @@ Vite は `resolve.tsconfigPaths` で `paths` を読み、本番のビルド・�
 
 複数の feature から使う、管理画面に固有の部品は `src/components/` に置き、`@/components/...` から import する。パスキーの名前の入力欄のように、管理画面の訳と contract の検査を持つ部品を、ラベルや検査を呼び出し元から受け取る `src/ui/` の部品と分ける。`components/` は features を import しない。利用する feature 同士が、部品を通じて依存し合わずに済む。
 
+その部品だけの見た目(class を書く部品)は、`components/<名前>/ui/` に置く(ユーザーが決めた)。feature の `ui/` と同じ決まりで class を書ける。写真の一覧のタイルと行(`components/images/ui/`)は、配信用の画像・変換を待つ状態・選択のような、管理画面の写真の言葉でできていて、使うのも `components/images` だけなので、デザインシステム(`src/ui/`)には置かない。
+
+## 業務の知識を足す層
+
+`src/ui/` の部品は、値を props で受けるだけにし、管理画面の業務と配線を知らない(ユーザーが決めた)。部品に業務の知識を足すときは、`ui/` の部品を包む部品を、`ui/` の外に置く。
+
+- 包む部品を置くのは、足す処理があるときだけ。アプリのライブラリの状態や型につなぐ(フォーム・query・router)、API の形を読む、決まった文面を持つ、など。文字列を1つ渡せば済むもの(閉じるボタンの名前など)は、包まずに、呼ぶ側が `ui/` の部品に props で渡す。
+- 置き場所は、使う範囲で決める。1つの feature だけが使うなら、その feature に置く。複数の feature が使うなら `src/components/`、`routes/` だけが使うなら `src/routes/` に置く。
+- `ui/` の部品を直に使うことは止めない。知識を持ち込む場所だけが、包む部品を通る。
+- **行き先**:`ui/` の `Link` は、行き先を文字列で受ける。route のパスを知っているのは `routes/` なので、`routes/` が型付きで作る。画面に直に書くリンクは `RouteLink`(`src/routes/navigation/`。TanStack Router の `createLink` で、`to` と `params` を route の型で受ける)を使い、値として下へ渡す行き先は `router.buildLocation(…).href` で作る。無い route と、`params` の書き漏れは、型検査で落ちる。features は、行き先を props で受け取り、`ui/` の部品にそのまま渡す。`RouteLink` は、router が作った `href` だけを `ui/` の `Link` に渡す。移る処理は、今までどおり `UiProvider` に渡した関数が受け持つ(router のクリックの処理は使わない)。
+
 ## hook・純粋な関数・server の API を呼ぶ処理の置き場所
 
 `features/`・`components/`・`ui/` では、ファイルを役割ごとのフォルダに分ける(ユーザーが決めた。`project/admin-module-location` で止まる)。部品と、それと一緒に変わる処理を同じ場所からたどれ、フォルダの名前で、React なしでテストできるものと server を呼ぶものが分かる。
 
 - hook は、使う部品に近い `hooks/` に置く。
 - 純粋な関数(値の検証・変換・知らせの選び分けなど)は、使う部品に近い `logic/` に置く。
-- server の API を呼ぶ処理(読み込み・書き込み・query のキー)は、feature の中の、使う部品に近い `queries/` に置く。feature の中の複数の部品が使うときだけ、どの部品からも近い `queries/` に上げる。複数の feature が使う再認証(パスキーとデプロイ用のトークンが使う)だけは、`src/queries/` に置く。
+- server の API を呼ぶ処理(読み込み・書き込み・query のキー)は、feature の中の、使う部品に近い `queries/` に置く。feature の中の複数の部品が使うときだけ、どの部品からも近い `queries/` に上げる。複数の feature が使う再認証と画像一覧の読み込みは、`src/queries/` に置く。
 - 純粋な関数でも server の API を呼ぶ処理でもない `.ts`(ログインの gate・WebAuthn のブラウザでの処理・クリップボードへの書き込み・固定ページの repeat の要素に ID を振ってフォームの最初の値を作る処理、最初の誤りの欄までスクロールして focus を移す処理)は、今の場所に置き、lint の設定の `effectfulModules` に足す。どれも、呼び出しのあいだ状態を持つ・ブラウザの API を呼ぶ・渡された関数で外に書き込む・`crypto.randomUUID()` で ID を作るのどれかで、同じ入力に同じ値を返すとは限らない。`logic/` に入れると、純粋な関数だけを置く約束が崩れる。
 - `src/queries/` を足すと `src/` の中身が10件を超えるので、React を描き始める入口(`main.tsx`)を `src/app/` に移した。`App` と `createApp` と同じく、組み立てに関わるコードを `src/app/` にまとめる(「フォルダを指定する import」)。
 
@@ -51,11 +76,11 @@ TanStack Router の、ファイルから route を作る仕組み(`routeTree.gen
 
 - 生成するファイルは、整形・lint・用語集の検査から外す設定が要り、生成し忘れると型が古いまま残る。
 - ファイルの名前に `__root.tsx`・`$id.tsx`・`_layout.tsx` のような形を求めるので、kebab-case の検査とぶつかり、route が増えると1つのフォルダに10件を超えて並ぶ。
-- route の型(`Link` の `to` など)は、コードで組んでも同じように付く。型を登録する `declare module` の `interface Register` は、宣言のマージでしか書けないので、`consistent-type-definitions` をその1行だけ抑制している。
+- route の型(`Link` の `to` など)は、コードで組んでも同じように付く。型を登録する `declare module` の `interface Register` は、宣言のマージでしか書けないので、`consistent-type-definitions` を、そのファイルで外している(ルールを外すファイルの一覧)。
 
 ## code splitting はしない
 
-route ごとの `lazy(() => import(…))` は使わない。管理画面を使うのは管理者1人で、全部を1つの bundle にしても大きくない(i18next を足した今の bundle で約 710 KB、gzip で約 224 KB)。分ける得が無い間は、分けない。エディタのような大きなライブラリを入れるときに、決め直す。そのときは、`import()` を書く場所(route を組むファイル)を決め、`no-dynamic-import` をそこでだけ理由付きで抑制する。
+route ごとの `lazy(() => import(…))` は使わない。管理画面を使うのは管理者1人で、全部を1つの bundle にしても大きくない(i18next を足した今の bundle で約 710 KB、gzip で約 224 KB)。分ける得が無い間は、分けない。エディタのような大きなライブラリを入れるときに、決め直す。そのときは、`import()` を書く場所(route を組むファイル)を決め、`no-dynamic-import` を、そのファイルで外す(ルールを外すファイルの一覧に足す)。
 
 ## 対応するブラウザ
 
@@ -95,11 +120,14 @@ html の `lang` と `data-theme` は、React が描き始める前に、`index.h
 
 ## i18n
 
-`en`・`ja`・`zh-Hans` を、フェーズ1から持つ(ユーザーが決めた)。繁体字などを足すときは、`LOCALES` と `RESOURCES`(`src/i18n/resources.ts`)と、React Aria Components に渡す地域を付けた言語(`src/ui/primitives/ui-provider.tsx` の `ARIA_LOCALES`)に足し、`messages/` にファイルを置くだけにする。
+- 写真の撮影日時は時差を含まない撮影地の日時なので、読み取りと表示の間だけ UTC として扱う。見る場所のタイムゾーンによって日付や時刻がずれるのを防ぐ。
+
+`en`・`ja`・`zh-Hans` を、フェーズ1から持つ(ユーザーが決めた)。繁体字などを足すときは、`LOCALES` と `RESOURCES`(`src/i18n/resources.ts`)と、部品に渡す地域を付けた言語(`src/i18n/locales.ts` の `REGIONAL_LOCALES`)に足し、`messages/` にファイルを置くだけにする。
 
 訳を引くのは、i18next 27 と react-i18next にする(ユーザーが決めた)。コードの生成も、訳を取りに行く通信も要らず、v27 からキーと引数に厳しく型が付き(`strictInterpolationChecks` が既定で有効)、複数形と fallback を扱える。公開サイトの i18n は、公開サイトを作るときに決める。
 
 - 訳は言語ごとに1ファイルの TypeScript で書き、英語の訳(`en.ts`)は `as const` で書く。JSON を import すると、TypeScript が訳を `string` に広げるので、i18next の型が引数の名前を読めない。英語の訳を `CustomTypeOptions` の `resources` に登録し(`resources.ts`)、キーと引数の型の出どころにする。`strictKeyChecks` も有効にし、`t` に `defaultValue` を渡したときも、キーと引数を確かめる(既定では、`defaultValue` を渡すと確かめない)。訳に無いキーと引数の渡し忘れが型の誤りになることは、`@ts-expect-error` を書いたテスト(`create-i18n.test.ts`)で確かめる。型の登録が外れると、`@ts-expect-error` の方が型検査で落ちる。ほかの言語は、英語のキーだけを持てる形(`Translation`)にし、訳していないキーは省ける。省けないと、キーを英語に足した時点で、ほかの言語を訳すまで型検査が通らない。
+- 英語・日本語・簡体字中国語の辞書ファイルでは、コードの行数を制限するルールを外す。1言語につき1ファイルを保つと、同じキーの訳を辞書同士で照合しやすい。
 - キーは `"notFound.title"` のような1段のキーにし、`keySeparator` と `nsSeparator` を、実行時と型の両方で `false` にする。`.` を入れ子の区切りとして読まないので、キーの一覧と型をそのまま比べられる。namespace は既定の1つだけを使う。
 - 引数は i18next の既定の `{{name}}` で書く。全部の言語が英語と同じキーと同じ引数を持ち、空の訳を持たないことを、テスト(`src/i18n/__tests__/messages.test.ts`)で確かめる。型で省けても、check を通る前に訳がそろう。訳の中の `{` と `}` は、英字で始まる名前の引数 `{{name}}` にだけ使えることも確かめる。`{name}` のような書き損じは、i18next にも型にも引数と読まれず、そのまま画面に出る。
 - 複数形は、`key_one`・`key_other` のキーに分け、`count` を渡す(i18next が `Intl.PluralRules` で選ぶ)。言語ごとに複数形の分け方(CLDR の plural category)が違う(日本語は `other` だけ)ので、複数形の訳を足すときは、キーを比べるテストを、その言語の分け方に合わせて直す。
@@ -133,10 +161,10 @@ effect でないと書けない処理は、次のとおり。
 | ---------------------------------- | ------------------------------------------------------- |
 | DOM の要素に結びつく準備と後片付け | cleanup を返す ref callback                             |
 | 外の store の値の読み取り          | `useSyncExternalStore`                                  |
-| props や state から計算できる値    | 描くときに計算し、重ければ `useMemo`                    |
+| props や state から計算できる値    | 描くときに計算する(memo 化は React Compiler に任せる)   |
 | 操作がきっかけの処理               | event handler や mutation の `onSuccess`                |
 | 子の state を作り直す              | `key`                                                   |
-| データの読み込み                   | TanStack Query と Router の loader                      |
+| データの読み込み                   | 画面の中で TanStack Query を使う                        |
 | 初期化                             | `main.tsx` か module の一番外                           |
 | effect の中で最新の値を読む        | `useEffectEvent`                                        |
 | URL の履歴を画面の値に合わせる     | Router の `Navigate`(登録用 URL の画面)                 |
@@ -145,31 +173,40 @@ effect でないと書けない処理は、次のとおり。
 
 effect を使う hook の表は、次のとおり。
 
-| hook                 | 置き場所                             | 処理                                                                          |
-| -------------------- | ------------------------------------ | ----------------------------------------------------------------------------- |
-| `useHtmlPreferences` | `.storybook/use-html-preferences.ts` | (4) ブラウザが描く前に html の `lang` と `data-theme` を story の値に合わせる |
+| hook                     | 置き場所                                                   | 処理                                                                                               |
+| ------------------------ | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `usePhotoDrop`           | `src/features/images/upload/hooks/use-photo-drop.ts`       | (1) 画像一覧とその Dialog でブラウザからファイルのドロップを受け取り、一覧を離れたら購読を解除する |
+| `useHtmlPreferences`     | `.storybook/use-html-preferences.ts`                       | (4) ブラウザが描く前に html の `lang` と `data-theme` を story の値に合わせる                      |
+| `useLoadingAnnouncement` | `src/ui/patterns/states/hooks/use-loading-announcement.ts` | (2) 空の通知欄を先に置き、150ms 続いた読み込みを伝える。欄が消えたら timer を止める。              |
 
-表の hook は `tooling/lint/config/admin-overrides.ts` の `ADMIN_EFFECT_HOOKS` にも足す。どうしても避けられない呼び出しを表の hook の外に書く場合は、`// oxlint-disable-next-line project/no-effect-outside-allowed-hook -- 理由` で抑制する。
+表の hook は `tooling/lint/config/admin-overrides.ts` の `ADMIN_EFFECT_HOOKS` にも足す。表の hook の外には書かない。どうしても要るなら、目的の分かる名前の hook にして、表に足す。
 
 ## 開発のときの API
 
-開発では、Vite の開発のサーバー(`http://localhost:5173`)が、`/api/` で始まるパスを server の外部用のポート(`http://localhost:8787`)へ流す。
+開発では、Vite の開発のサーバー(`http://localhost:5173`)が、`/api/` と `/media/`(配信用の画像)で始まるパスを server の外部用のポート(`http://localhost:8787`)へ流す。
 
 - ブラウザから見ると、管理画面と API は同じ origin になる。server は、`admin` と `auth` の procedure で、次を確かめる(`apps/server/DECISIONS.md` の「入口の守り」)。GET 以外では、Origin が `AUTH_ORIGIN` と完全に一致すること。GET も含め、`Sec-Fetch-Site` が `same-origin` であること(無いリクエストも断る)。Vite は Origin・`Sec-Fetch-Site`・Host をそのまま流し、server の `Set-Cookie` もそのまま返すので、server の `.env.example` の `AUTH_ORIGIN`(`http://localhost:5173`)のままで通る。`changeOrigin` は使わない。この振る舞いは、作り物の server を立てたテスト(`__tests__/vite-config.test.ts`)で確かめる。
-- 流すのは `/api/` で始まるパスだけにする(`^/api/`)。Vite は文字列のキーを前方一致で比べるので、`/api` と書くと `/api-guide` のような画面のパスまで server へ流れる。
+- 流すのは `/api/` と `/media/` で始まるパスだけにする(`^/(?:api|media)/`)。Vite は文字列のキーを前方一致で比べるので、`/api` と書くと `/api-guide` のような画面のパスまで server へ流れる。
 - 開発のサーバーの origin が `AUTH_ORIGIN` と食い違うと、すべてのログインが 403 になるので、`vite.config.ts` の origin と server の `.env.example` の `AUTH_ORIGIN` が同じことを、テストで確かめる。ポートが空いていなければ、別のポートに移らずに止まる(`strictPort`)。
 - `127.0.0.1` で開くと、origin が `AUTH_ORIGIN` と食い違い、RP ID(`localhost`)ともずれるので、`localhost` で開く。
+- 手元の開発環境でタグを試すため、保存済みのパスキーを使える DB に見本を追加した。生成写真は実際の変換処理で AVIF にし、公開・非公開の写真と変換失敗の例を用意した。タグ無しの写真、一部のタグだけが重なる写真、未使用のタグも含めると、同じデータで絞り込み・件数・削除を実際の API で確かめられる。
 - 本番のビルドを確かめる `vite preview` も、開発のサーバーと同じ origin(`http://localhost:5173`)とプロキシにする。preview は既定では別のポート(4173)で開くのに、開発のプロキシをそのまま引き継ぐ。origin が `AUTH_ORIGIN` と食い違うと POST は断られる一方、Cookie はポートを区別しないので、開発でログインした Cookie で GET は通ってしまう(Codex のレビューで見つかった)。2つは同時には動かせない。
 - 公開 API とデプロイ用 API は、管理画面からは呼ばない。server が内部用のポートを持ったら(server の PR で足す)、そちらで受けるので、開発のプロキシからも届かなくなる。
 
 ## server の API の呼び方
 
+- 写真の転送中は、oRPC の client context に1回の送信の通知先を渡す。送信の割合を取得する場合だけ、認証の gate を通った後で XMLHttpRequest の upload progress を使う。oRPC が組み立てた FormData をそのまま送り、multipart の boundary は送信するブラウザに任せる。送信が100%に達しても画像の処理は続くため、API が応答するまで成功とは扱わない。
+
 - server の API は、contract の型を付けた oRPC の client(`src/api/create-api-client.ts`)で、同じ origin の `/api` に、oRPC のプロトコルで呼ぶ。応答の型を手で書かない。
 - server の状態は TanStack Query で持つ。query client(`src/api/create-query-client.ts`)は、取得と送信のどちらかがセッションの無いこと(`UNAUTHORIZED`)を返したら、持っている状態を消して、ログインの画面に、今のパスを持たせて移す。セッションの無い失敗は、やり直さない。
 - 画面に focus が戻っても、取り直さない(`refetchOnWindowFocus: false`)。パスキーの操作は OS の画面を開くので、ログインの最中に focus が出入りし、取り直すと、ログインの最中にほかの管理用 API を呼ぶことになる(「server の認証に合わせること」)。
-- 取得したデータは、使う画面が無くなっても、TanStack Query の既定どおり5分は持ち、画面を開き直したときにまず描く。固定ページの編集のように、開いたときの値からフォームを作る画面では、`useApiQuery` の `discardWhenUnused` で、使う画面が無くなったらすぐに捨てる。持っていた古い値からフォームを作ると、ほかのタブで書き換えた中身を、保存で古い値に戻してしまう。送った操作の応答に新しい値があるときは、`useApiCache` の `replace` で、送っている取得を中断してから差し替える。
-- `useApiCache` の `refresh` は、使う画面の無い取得も取り直す(`refetchType: "all"`)。TanStack Query の既定では、使う画面の無い取得は stale にするだけで、画面を開いたときに古い値をまず描いてから取り直す。編集の画面で固定ページを削除してから一覧に戻ると、削除したページが一瞬出た。取り直しが届くまで、送った操作は送信中のままになる。
+- server のデータ(取得と送信の結果)は原則として、使う画面が無くなったらすぐに捨て、画面をまたいでメモリに持たない(ユーザーが決めた)。query client の既定の `gcTime` を 0 にし、取得の途中で使う画面が無くなったときも、query cache から取り除いて取得を取り消す。TanStack Query は、取得の途中のデータを捨てないので、前の値を持ったまま取り直している一覧を、開き直したときに前の値で描いてしまう。取り除くのは次の tick で、まだ使う画面が無いことを確かめてからにする。開発のときの React の StrictMode は、購読を外してすぐ付け直すので、すぐ取り除くと使っている取得を捨てる。server のデータは画面ごとの状態で、全体で持ち回る状態ではない。前は TanStack Query の既定どおり5分持ち、画面を開き直したときにまず描いていたので、ほかの端末ですべてのセッションからログアウトした後も、開き直した一覧が、セッションの確認が届くまで前のデータで出た。送信の結果(`useApiMutation` の `data`)も、画面を閉じた後に5分残っていた。この既定を使う画面を開き直したときは、読み直す。送った操作の応答に新しい値があるときは、`useApiCache` の `replace` で、送っている取得を中断してから差し替える。
+- 固定ページのタブでは、種類の一覧と定義をタブを離れるまで再利用する(ユーザーが決めた。`src/features/fixed-pages/DECISIONS.md` の「一覧」)。
+- 画像一覧は画像タブを離れるまで、読み込んだ全ページを保持する。一覧と写真の間を往復するたびに取得し直すのを防ぐ。保持の範囲と表示位置は `src/features/images/DECISIONS.md` の「一覧」にある。
+- [ ] 後日の作業として、ほかの管理画面でも、戻ったときに取得済みのデータをすぐ表示し、通信できない間は参照できるようにする。セッション失効の応答が届いたら消す。すでに端末に届いた情報は再表示を遅らせても回収できないので、戻る操作の速さを優先する。保持期間と破棄のタイミングは画面ごとに決める。
+- `useApiCache` の `refresh` は、使う画面の無い取得も取り直す(`refetchType: "all"`)。使う画面の無い取得は捨てるので、取り直すのは、終わっていない取得と、送った操作の後に同じ画面が描き続ける取得になる。取り直しが届くまで、送った操作は送信中のままになる。
 - 送信の失敗は、やり直さない。登録やログインを2回送ると、使い切った challenge で失敗する。
+- TanStack Query が読む側に変化を知らせるのは、microtask にする(`notifyManager.setScheduler(queueMicrotask)`)。既定は 0ms の timer で、キャッシュの更新を待ってから続ける処理(一覧を取り直してから Dialog を閉じる)が、一覧の再レンダリングより先に描かれうる。React Compiler が親からの再レンダリングを止めるので、一覧は、自分への知らせでしか再レンダリングしない。消した行が Dialog を閉じた後まで残ると、focus が、消える行に戻って失われる(パスキーの削除・デプロイ用のトークンの取り消し)。実際のブラウザでは、Dialog を閉じる animation の間に知らせが届くが、順序を timer に頼らない。
 - 送信と取得は、オフラインでも保留せずに送り、失敗をその場で返す(`networkMode: "always"`)。TanStack Query の既定では、オフラインのときの送信を保留し、つながったときに確かめずに送る(すべてのセッションからのログアウトなどが、利用者の知らないうちに送られる。Codex のレビューで見つかった)。取得も保留すると、送信の後に一覧を取り直す処理が待ったままになり、送信が終わらない(Copilot のレビューで見つかった)。
 
 ## features の依存
@@ -177,19 +214,21 @@ effect を使う hook の表は、次のとおり。
 features のビジネスロジックを外のライブラリから独立させるため、features の外部依存を減らす(ユーザーが決めた)。ライブラリを差し替えるときに調べて直す場所を限るために、外のライブラリへの依存を `src/i18n/` と `src/api/` に集める。差し替えへの備えは、抽象化の層を増やすのではなく、依存の場所を限ることで担保する。
 
 - features に渡すのは、今使う操作と値に絞る。ライブラリの型を返したり、名前を変えて出し直したりすると、呼び出し側もライブラリの型や振る舞いに依存するため。
-- query のキーと、server の API を呼ぶ操作の中身は features が持つ。複数の feature が使うもの(再認証)だけは `src/queries/` に置く(「hook・純粋な関数・server の API を呼ぶ処理の置き場所」)。パスキーなど、feature 専用の hook を `src/api/` に置くと、feature のロジックを呼ぶために `src/api/` が features を import し、依存の向きが逆になる。`src/queries/reauthenticate.ts` は、認証器の型だけを `@/features/auth/webauthn` から `import type` する。型だけなので、実行時には features に依存しない。
-- ナビには、今いる画面へのリンクかを返す関数を渡す。`SignedInLayout` が既存の route の組み立てと一緒に `useMatchRoute` を使うので、ナビのリンクは同じ照合を使える。
+- query のキーと、server の API を呼ぶ操作の中身は features が持つ。複数の feature が使うもの(再認証と画像一覧の読み込み)は `src/queries/` に置く(「hook・純粋な関数・server の API を呼ぶ処理の置き場所」)。パスキーなど、feature 専用の hook を `src/api/` に置くと、feature のロジックを呼ぶために `src/api/` が features を import し、依存の向きが逆になる。`src/queries/reauthenticate.ts` は、認証器の型だけを `@/features/auth/webauthn` から `import type` する。型だけなので、実行時には features に依存しない。
 - `callApi` は呼び出し側が扱う code だけを `Failed` で返し、ほかの失敗は元の error を throw する。セッション切れを表す `UNAUTHORIZED` を query client に届け、ログインの画面への移動を query client に任せるため。
 - `useApiMutation` は、送信か送信後の処理が想定外の失敗で終わったら `onError` を呼ぶ。操作の失敗を、Dialog の中で送ったものも外で送ったものも、Toast で知らせるため。セッション切れ(`UNAUTHORIZED`)では呼ばない。query client がログインの画面に移すので、閉じるまで残る失敗の Toast を、ログインの画面に持ち越さない。
-- `useApiMutation` は `send` の Promise が resolve したら `onSuccess` を呼ぶ。もう無いパスキーを操作したときの `NotFound` など、操作が断られた結果も `onSuccess` に渡り、その処理が完了すると `data` に入る。`send` や `onSuccess` が error で終わると `isError` が立つ。同じ操作を続けて送らせないよう、`onSuccess` の処理が終わるまで `isPending` を保つ。
-- 取得に失敗したら、`useApiQuery` の `Failed` が返す `retry` で取り直す。TanStack Query は、データの無い取得を取り直すと pending に戻すが、前に失敗していたら(`errorUpdateCount`)、取り直している間も `Failed` を返し、`isRetrying` を立てる。`isRetrying` は、取得が終わるまで(`fetchStatus` が `idle` に戻るまで)立てる。TanStack Query は、画面が隠れている間の次の試行を一時停止し(`paused`)、その間は `isFetching` が false になるので、`isFetching` で見ると一時停止を失敗と取り違える。Loading に戻すと、読み込めなかった欄が「読み込んでいます」に替わり、押したボタンと送信中の表示が消える。画面を開き直したとき、キャッシュに取得の失敗が残っていれば、読み込めなかった欄を出したまま取り直す。`discardWhenUnused` で画面を離れたときにキャッシュを捨てた取得は、読み込み中から始まる。
-- 再取得に失敗したときは `useApiQuery` が `Failed` を返す。前のデータを表示すると、再取得できたように見えるため。
+- `useApiMutation` は `send` の Promise が resolve したら `onSuccess` を呼ぶ。もう無いパスキーを操作したときの `NotFound` など、操作が断られた結果も `onSuccess` に渡り、その処理が完了すると `data` に入る。`send` や `onSuccess` が error で終わると `isError` が立つ。同じ操作を続けて送らせないよう、`onSuccess` の処理が終わるまで `isPending` を保つ。 部品を保ったまま対象が替わるときは操作名と画像IDを変更のキーにし、結果を送信時の対象に適用する。
+- 取得に失敗したら、`useApiQuery` の `Failed` が返す `retry` で取り直す。TanStack Query は、データの無い取得を取り直すと pending に戻すが、前に失敗していたら(`errorUpdateCount`)、取り直している間も `Failed` を返し、`isRetrying` を立てる。`isRetrying` は、取得が終わるまで(`fetchStatus` が `idle` に戻るまで)立てる。TanStack Query は、画面が隠れている間の次の試行を一時停止し(`paused`)、その間は `isFetching` が false になるので、`isFetching` で見ると一時停止を失敗と取り違える。Loading に戻すと、読み込めなかった欄が「読み込んでいます」に替わり、押したボタンと送信中の表示が消える。取得結果を保持しない画面は、開き直すと読み込み中から始まる。
+- 通常の取得では、再取得に失敗したときも `useApiQuery` が `Failed` を返す。前のデータを表示すると、再取得できたように見えるため。タブ内で使い回す種類の一覧と定義は、取得済みの一覧か、保存した値を表せる定義があれば、期限後の更新に一時的に失敗しても `Loaded` で前の値を返す。前の定義で保存した値を表せないときは、更新できるまで編集を待つ。401 ではキャッシュを消す。
+- `useApiQuery` は、取得中かどうか(`isFetching`)を、取り直しを読み込み中として出す取得でだけ読む。TanStack Query は、読んだ値の変化だけを知らせるので、取得済みのデータを取り直して同じ内容が届いたときは、読む側を再レンダリングしない。送った操作の後の取り直しで、一覧や Dialog を巻き込まないため(`api/server-state/__tests__/use-api-query-refetch.test.ts`)。
+- 一定の間隔での取り直しは、`useApiPolling`(`src/api/server-state/use-api-polling.ts`)で、結果を読む取得とは別のキーに分ける。この hook は結果を返さず、TanStack Query に何も知らせさせない(`notifyOnChangeProps: []`)ので、最初の応答・内容の変化・失敗のどれでも、呼ぶ側を再レンダリングしない。取得する関数が、変わった結果だけを、読む取得のキャッシュに当てる。同じキーで取り直すと、取り直しの失敗が読む取得の失敗になり、読む側は、取得済みの内容を出せているのに、取り直すたびに再レンダリングされ、読み込めなかった表示に替わる。失敗しても retry せず、次の取り直しを待つ。呼ぶ側が、読んだばかりのデータを `seed` に渡したら、同じ取得を続けて送らず、最初の取り直しを1回分の間隔だけ待つ(`api/server-state/__tests__/use-api-polling.test.ts`)。
+- cursor で続きを読む一覧(画像)は、`useApiInfiniteQuery`(`src/api/server-state/use-api-infinite-query.ts`)で TanStack Query の infinite query を包む。features は TanStack Query を直に使えないため。最初の取得の失敗は `Failed` で返す。読んだページがあるときは写真を残し、全体の更新の失敗は `refreshFailure`、続きの失敗は `next` で返す。その場で失敗した取得だけをやり直せる。取り直すときは、TanStack Query が、読み直したページから次の cursor を求め直すので、途中の画像が消えても、同じ画像が重ねて出ない。一覧を取り直している間は続きの取得を待たせる。続きの取得が取り直しを中断すると、消した画像を含む古いページに続きが足される。
 - 画面を離れる前の確かめは、TanStack Router の `useBlocker` を `useLeaveConfirmation`(`src/api/leave-confirmation.ts`)で包む。features は確かめが要るかを返す関数を渡し、確かめの状態(`Idle`・`Asking`)と、離れる・残る操作だけを受け取る。管理画面の中の移動は管理画面の Dialog で確かめ、タブを閉じる・読み込み直すときはブラウザに確かめさせる。確かめが要るかは移るときに関数を呼んで決め、state に持たないので、入力のたびに state を更新せず、effect も要らない。
 - 今回の適用範囲は `src/features/`。route ごとの画面を置く `src/routes/` は今は外のライブラリを直接 import する。
 
 ## ログインとセッション
 
-- route を、ログインの前の画面(`/login`・`/enroll`)と、ログインした後の画面(`signed-in` の下)に分ける。ログインした後の画面は、開く前に `admin.session.get` でセッションを確かめ、無ければログインの画面に、元のパスを `redirect` に持たせて移る。移るたびに確かめるのは、管理者が1人で数が少なく、切れたことにすぐ気づけるため。
+- route を、ログインの前の画面(`/login`・`/enroll`)と、ログインした後の画面(ナビを持つ `signed-in` の下と、写真を大きく表示する `/images/$id`)に分ける。ログインした後の画面へ移るたびに、`admin.session.get` でセッションを確かめる。管理者が1人で数が少なく、切れたことにすぐ気づけるため。確かめる応答は待たずに画面を描き、確かめるのは query client の取得として裏で流す(「画面の遷移と読み込み」)。前の画面の取得が続いていても新しく確かめるため、セッション確認の query のキーは毎回変える。セッションが無ければ(401)、query client が状態を消し、ログインの画面に、今のパスを `redirect` に持たせて移る。移るときは、今の履歴をログインの画面で置き換える。足すと、「戻る」で、セッションの切れた画面に戻ってまたログインの画面へ送られ、前の画面にたどり着けない。ログインしていない人が URL で開くと、ログインの画面へ移るまでの間(普段は数十ミリ秒)、移動先の画面の枠が見える。初めての取得は server が 401 で断る。画像タブの一覧と、固定ページのタブで取得済みの種類の一覧や定義は確認を待たずに表示し、通信できない間も参照できる。401 が届いたらキャッシュを消す(ユーザーと決めた)。
 - ログインした後は、まだログインの画面にいるときだけ、`redirect` のパスに戻る(応答を待つ間に履歴でほかの画面へ移っていたら、そこから動かさない)。ログインの画面にいるかは、パスを比べずに、router が今の route として選んだかで確かめる。router は大文字と小文字を区別せず、末尾の `/` も受け付けるので、パスを比べると `/LOGIN` や `/login/` で食い違った(Copilot のレビューで見つかった)。登録用 URL の画面も同じ。管理画面の中の、ログインした後の画面のパス(`/` で始まり、`//`・`/\` で始まらず、ログインと登録用 URL の画面でないもの。大文字と小文字は区別しない。router が区別せずに照らし合わせるので)だけを受け付け、ほかは捨てる(外のサイトに移させない)。
 - セッションが無いという応答(401)が、ログインの前の画面(`/login`・`/enroll`)を開いているときに届いたら(前の画面から遅れて届いた 401)、状態を消すだけで、ログインの画面には移らない。登録用 URL の画面から移ると、`redirect` に URL の `#` の後ろの token まで入り、URL の search params として server に届いてしまう(Codex のレビューで見つかった)。
 - ログインと登録の流れ(`src/features/auth/queries/log-in.ts`・`enroll.ts`)は、server の API と認証器を受け取る関数にし、作り物で単体テストする。server の失敗のうち、利用者に伝えるもの(期限切れ・登録されていないパスキーなど)は `_tag` の結果にし、origin の食い違いのような設定の誤りは throw する(失敗の Toast に「ログインできませんでした」と出る)。
@@ -197,9 +236,17 @@ features のビジネスロジックを外のライブラリから独立させ�
 - **登録用 URL の形**:`{AUTH_ORIGIN}/enroll#{token}` に決めた(server のコマンドが出す形のまま)。
 - 登録用 URL の画面は、開いたらすぐに token をメモリに移し、URL と履歴から `#` の後ろを消す(`<Navigate replace to="/enroll" />`)。登録の最中に履歴を移ってから成功の `replace` が走ると、移った先の履歴を書き換えてしまうので、成功したときは、登録の画面にいるときだけホームに移る。開き直すと token は無いので、コマンドで出し直す。開いたまま新しい登録用 URL を開いたときは(`#` の後ろだけが変わるので、ブラウザは読み込み直さない)、新しい token に替え、画面に残した前の登録の知らせ(`Notice`)を消す。期限切れの URL の後に出し直した URL を同じタブに貼ると、こうなる。
 - パスキーの名前は、認証器でパスキーを作る前に、contract と同じスキーマ(`passkeyName`)で確かめ、入力欄に誤りを出す。作った後で server に名前を断られると、認証器に、ログインに使えないパスキーが残る。
-- ログインした後の画面で、セッションを確かめる API が 401 以外で失敗したら(server が落ちているなど)、訳した知らせと、やり直すボタンを出す(router の既定の画面は英語で、やり直せない)。
+- セッションを確かめる API が 401 以外で失敗しても(server が落ちているなど)、何も知らせず、画面は止めない。server が落ちていれば、各画面が読むデータ(固定ページやパスキーの一覧など)の取得も失敗するので、その欄(`ErrorState`)が読み込めなかったことを知らせ、その場で取り直せる。訳した知らせとやり直すボタンの画面(`SessionErrorPage`)は、ログインした後の画面で想定外の失敗が throw されたときに出す(router の既定の画面は英語で、やり直せない)。
 - ログアウトしたら、持っている状態を消して、ログインの画面に移る。
-- ナビは `signed-in` の骨組みに置き、セッションを確かめられた画面だけに出す。今いる画面は `useMatchRoute` で決める。`/` のリンクはホームを開いているときだけ、ほかのリンクは配下の画面を開いているときも、今いる画面として示す。ログアウトの送信状態は `AppNavigation` が1つだけ持ち、広い画面のナビと引き出したナビで共有する(drawer を開き直しても、続けて送れないように)。
+- ナビは `signed-in` の骨組みに置き、ログインした後の画面にだけ出す。セッションの確認の応答は待たずに描く。ナビの項目(行き先の route・文言・アイコン)は、どの画面があるかの知識なので、`routes/layout/app-navigation.tsx` に置き、行き先と今いる画面を router から作る(`buildLocation`・`useMatchRoute`)。`/` のリンクはホームを開いているときだけ、ほかのリンクは配下の画面を開いているときも、今いる画面として示す。ログアウトの送信状態は `AppNavigation` が1つだけ持ち、広い画面のナビと引き出したナビで共有する(drawer を開き直しても、続けて送れないように)。
+
+## 画面の遷移と読み込み
+
+- 画面を移るのを、通信で待たせない(ユーザーが決めた)。route の `beforeLoad`・`loader` で応答を待つと、待つ間は前の画面のまま何も出ず、固まって見える。前は移るたびにセッションの確認を待っていて、開発のサーバーで CPU が重いと、固定ページの「編集」を押してからフォームが出るまで 0.7〜0.9 秒かかり、その間ずっと前の画面だった。データは画面の中で読み、待つ間は読み込み中の表示を出す。
+- 画面を移る間と、移った先の画面がまだデータの無い取得を待つ間は、画面の上端に帯(`NavigationProgress`)を流す。データのある取得の取り直しは数えない(`useIsLoadingFirstData`)。`RootLayout` に置き、ログインの前と後で同じ形にする。帯の状態は小さな部品(`RouteProgress`)が読み、状態が変わっても画面全体を描き直さない。
+- 画面の中身は、移り終えた画面のパスが変わるたびに、下から浮かび上がらせる(`PageTransition`。`AppShell` が中で使う。ナビの無い骨組みも、同じ部品で包めば同じ動きになる)。URL は移り始めたときに替わるので、パスは router が選んだ最後の match から取る。パスをキーにして中身を作り直すので、同じ route でもパスが変われば state を捨てる(固定ページの A から B へ移るときなど)。search params だけが変わるときは作り直さない(種類を選んだ作成の画面が、選んだことを覚えていられる)。画像のビューアは写真を送っても一覧へのリンクと上の帯を保つため、画面の枠にはパスのキーを渡さない。
+- 読み込み中は、画面ごとの文ではなく、中身の形をなぞる骨組み(`LoadingState`)を、どの画面でも出す(ユーザーが決めた)。前は「固定ページを読み込んでいます。」のような文を画面ごとに出していて、読み込み中の見せ方が足りなかった。1つの取得を出し分けるだけの欄は、`QueryContent`(`src/components/`)で、読み込み中の骨組み・読み込めなかった欄・中身のどれかを出す。取得の結果で画面の見出しや操作まで替わる場合(固定ページの作成)と、取得を組み合わせる場合(固定ページの一覧・編集)は、同じ部品を画面に合わせて並べる。
+- 読み込みの途中で、読み込み中の表示を作り直さない。読み込み中の欄は 150ms 経ってから浮かび上がるので、作り直すと、骨組みが一度消えてから出直す。続けて読む取得は、最後まで同じ欄を出し続ける(編集の画面。`src/features/fixed-pages/DECISIONS.md`)。
 
 ## パスキーとセッションの管理
 
@@ -224,7 +271,7 @@ features のビジネスロジックを外のライブラリから独立させ�
 - Dialog の中で送った操作の失敗も、Toast で知らせ、Dialog は開いたままにする。画面の上で送った操作の失敗と、出し方をそろえる。送り直せるように、Dialog は閉じない。
 - 失敗の Toast は、同じ操作を送り直すときと、その Dialog を閉じるときに閉じる(`useFailureToast`)。閉じないと、送り直して成功したとき、失敗と成功の Toast が並ぶ。Dialog の中で送った操作の失敗は、Dialog を閉じれば用が済む。引き出したナビからのログアウトに失敗したときも、広い画面と同じく Toast で知らせる。ログアウトを送り直すときも、前の失敗の Toast を閉じる(Toast の queue はログインの前と後で共通なので、閉じないと、ログインの画面に失敗の Toast が残る)。
 - 再認証をキャンセルしたときは、何も知らせない。利用者が自分で OS の画面を閉じたもので、Dialog は送る前のまま開いている。Toast には `success` と `danger` しかなく、キャンセルは失敗ではない。
-- 操作の成功は Toast で知らせる。固定ページの公開を切り替えたときや、並び順を保存したときに表示する。
+- 固定ページの作成と更新では、送信中の Dialog でそのまま成功を知らせる(`src/features/fixed-pages/DECISIONS.md` の「編集の画面」)。ほかの操作の成功は Toast で知らせる。固定ページの公開を切り替えたときや、並び順を保存したときに表示する。
 - 画面の状態は、その場の `Notice` で知らせる。もう無いページや種類のように、直すか見直すまで続くもの。
 - 読み込めなかったことは、中身の代わりに読み込めなかった欄(`ErrorState`)を出し、その中で取り直せるようにする(ユーザーが決めた)。`Notice` の1行では、次にすることも、取り直す手段も無かった。
 - 押したボタンだけにかかわる結果(トークンのコピー)は、ボタンの文言とアイコンで返す(`src/features/deploy-tokens/DECISIONS.md`)。
@@ -248,7 +295,7 @@ features のビジネスロジックを外のライブラリから独立させ�
 
 - ロジックはできる限りマークアップから分けて `.ts` に置き、テストを必ず書く。hook にもテストを書く(「`.ts` と `.tsx`」)。
 - ロジックに切り出しにくい出し分けは、コンポーネントのテストで確かめる。要素は role・label・text など利用者に見えるもので探し、利用者に見える結果を確かめる。test id、DOM のたどり方、クラス名、スナップショットのように、マークアップの作りに依存する探し方と確かめ方は使わない。
-- 出し分けの無いコンポーネントには、テストを求めない。
+- コンポーネントには、lint でテストを求めない(求めるのは、関数を export する `.ts` と hook)。出し分けのある部品にテストを求めると、lint を通すためだけのテストが書かれる。飾りのように、利用者に見える違いの無い出し分けには、テストを書かない。
 - 決まった文言を描画して確かめるだけのテストは lint を通ってしまうので、セルフレビューで見る。
 - 管理画面の `src/` のテストは、リポジトリの直下の `bun test` から外し(直下の `bunfig.toml`)、`apps/admin` で別に流す(`apps/admin/bunfig.toml` の `root` を `src` にする)。DOM(happy-dom)を用意する preload を、画面のコードのテストにだけ掛けるため。happy-dom は `fetch`・`Request`・`Response`・`setTimeout` などのグローバルを置き換えるので、直下で掛けると server のテストまで happy-dom の上で流れる。`bunfig.toml` は、`bun test` を流すフォルダのものだけが読まれる(手元で確かめた)。
 - Vite の設定とビルドのテスト(`apps/admin/__tests__/`)は、直下の `bun test` で、DOM なしで流す。Vite は Node の `setTimeout` を前提にしていて(`unref()` を呼ぶ)、happy-dom の上では開発のサーバーが起動しない。
@@ -264,15 +311,21 @@ features のビジネスロジックを外のライブラリから独立させ�
 
 - story は CSF 3 で書く。Storybook の文書が勧める形で、CSF Next(factories)は preview の扱いで API が変わりうる。
 - story は、部品の隣の `__stories__` に `<名前>.stories.ts`(JSX を書くなら `.stories.tsx`)で置く。title は `primitives/Button` のように書き、フォルダの名前(`__stories__`)を入れない。story の中の文は、見本の文なので訳を通さずに書く。
+- サイドバーの分類はソースの置き場所にそろえる。`src/ui/` の `primitives`・`patterns`・`layout` は同名のルート、`specimens` は `theme`。`src/components` は `components`、`src/routes` は `screens`、`src/features/<名前>` は `features/<名前>` に置く。親フォルダは kebab-case、末尾の部品・画面のグループ名と各 story の export 名は PascalCase にする。たとえば `features/fixed-pages/KindRefreshNotice` に `Retrying` を置く。
+- 同じ親に、英字の大文字・小文字、ハイフン、アンダースコア、空白の使い方だけが違う別名を置くと、サイドバーで同じものが複数に分かれて見える。Storybook の CSF パーサーで各階層の名前を読み、重なったら両方の名前とファイルをエラーに出す。個別の story はサイドバーに表示する名前で比べる。別の親なら `Form` や `Default` を共有できる。開発起動・story ファイルの編集・index の出力・ビルド・CI のテストで同じ規則を使う。 開発サーバーの `/index.json` は Vite の更新とは別に作られる。Storybook が返す index の各 entry も検査し、直るまで同じ分類の重複をサイドバーへ返さない。
 - Storybook の Vite は `vite.config.ts` を読むが、`build` は `target` しか引き継がず、`server` は上書きする(10.6.8 の配布物で確かめた)。`viteFinal` で `build.target` と `build.cssTarget` を `vite.config.ts` と同じ `BROWSER_TARGET` に入れ直す。入れないと、`storybook build` で `light-dark()` が書き換えられ、`scheme-dark` が効かなくなる(`src/ui/DECISIONS.md` の「light と dark」)。開発のサーバーの port・`strictPort`・`/api` の proxy は Storybook が上書きするので、ぶつからない。
 - head に script を書き込む plugin は、Storybook では外す(`withoutVitePlugins`)。言語と配色はツールバーで選ぶ(既定は light と日本語)。story を包む枠(`.storybook/story-frame.tsx`)は、ツールバーの言語で i18next の instance を作り、React Aria Components の `I18nProvider` もその言語を読む。言語が変わったら `useMemo` で新しい instance を作り、Provider の値を差し替えるので、story の state は残る。`useHtmlPreferences` は、ブラウザが描く前に html の `lang` に story に見える文の言語を、`data-theme` に配色を入れる。
 - 部品の story の見本の文は日本語なので、html の `lang` を `ja` にする(`parameters.contentLang`)。ツールバーの言語を `lang` にすると、zh-Hans で、かなが中国語の字体で描かれた(ユーザーが見つけた)。画面の story は訳を出すので、`contentLang: null` にして、ツールバーの言語を `lang` にする(`contentLang` を書かないと、既定の `ja` を引き継ぐ)。文字の見本は、見本の文ごとに `lang` を付ける。言語を付けないと、日本語の字体に無い簡体字だけが別の字体に替わり、1つの文の中で字体が混ざった。
-- 部品の story は、既定で、Storybook の真ん中に置いた展示用の枠(`src/ui/specimens/story-stage.tsx`。面の色と、地の上に重ねる半透明の線)の中に描く(`parameters.stage`)。小さい部品は枠を中身の大きさにし、幅で見え方が変わる部品(`Notice`・入力欄・`Form`・`Text`・`Stack` など)は決めた幅(`w-lg`)にする。画面全体の story(画面・`AppShell`・`Center`)と色・文字の見本は、枠を付けない。枠も寄せも無いと、小さい部品が左上の隅に集まって見えにくかった(ユーザーの指摘)。
+- 部品の story は、既定で、Storybook の真ん中に置いた展示用の枠(`src/ui/specimens/story-stage.tsx`。面の色と、地の上に重ねる半透明の線)の中に描く(`parameters.stage`)。小さい部品は枠を中身の大きさにし、幅で見え方が変わる部品(`Notice`・入力欄・`Form`・`Text`・`Stack` など)は決めた幅(`w-story-stage`。32rem か、画面の幅から左右の余白を引いた幅の、小さい方)にする。狭い画面では、枠の中の余白も詰める。Storybook を SP の幅にしても、部品を実際の幅で見られるようにするため(ユーザーの指摘。固定の 32rem では、375px の画面で枠が横にはみ出した)。画面全体の story(画面・`AppShell`・`Center`)と色・文字の見本は、枠を付けない。枠も寄せも無いと、小さい部品が左上の隅に集まって見えにくかった(ユーザーの指摘)。
 - 枠は TanStack Router の route を描かず、`Link` が読む router だけを `RouterContextProvider` で渡す(router は枠ごとに作り、story のあいだで履歴を持ち越さない)。route を描くと、route の境界が story の想定外の失敗を受け止め、Storybook にもテストにも上がらない。
 - a11y は `@storybook/addon-a11y` の panel で見る(コントラストを含む)。Vitest を入れていないので、a11y の誤りで落とすテストにはしない。
 - 全部の story を `composeStories` で happy-dom の上に描き、想定外の失敗も `console.error` も出さないことを、テスト(`src/__tests__/stories.test.tsx`)で確かめる。ツールバーの値が html の `lang`・`data-theme` と部品の訳に届くことと、`viteFinal` が `cssTarget` を入れて head の script の plugin を外すことも、テストで確かめる。CI では Storybook を起動もビルドもしないので、壊れた story に気づけるのはこのテストだけ。手間は、story のファイルを足すたびに import を1行足すことで、足し忘れると、一覧と `__stories__` のファイルを比べるテストで落ちる。happy-dom は配置を計算しないので、見た目(並び・中心・余白)は Storybook をブラウザで開いて測る(セルフレビューの観点)。
 - 画面の story(`src/routes/` の下の `__stories__`)は、`src/testing/app-preview.tsx` で、作り物の server と作り物の認証器につないだ管理画面の全体を描く。テストと同じ作り物なので、ボタンを押せば、作り物の server の答えで画面が進む。server の状態は、story を開いたときに作る(`createRoutes`。Controls で変えても作り直さないので、`path` などは Controls から外す)。ログインと登録の story は、成功した後にパスキーの画面まで進めるよう、パスキーの作り物の server もつなぐ。ボタンを押してから出る状態(登録していないパスキーでのログイン・使えない登録用 URL など)は、story ごとに作り物の server と認証器の答えを決めておき、story を開いて押すと見られるようにする。play で押させると、Storybook が操作を React の `act` の中で流し、router の suspend とぶつかって、入力した名前が消えた画面に描き直された。そのため play は使わない。押した後の状態は、画面のテストが確かめている。
 - 画面の story は訳を出すので、html の `lang` をツールバーの言語にする(`contentLang: null`)。
+- 写真を出す画面の story は、共通の生成写真(`.storybook/sample-photos/` の WebP)を、Storybook の静的なファイルとして `/media/samples/` で配る(`staticDirs`)。配信用の画像の URL は `/` で始まる path なので、見本の応答も同じ形にする。画像一覧・表紙・ビューア・写真追加は同じカタログの URL と実寸を使い、画面を移っても同じ写真を確認できる。画像一覧ではカタログのタグで写真を絞り込める。ビューアと写真追加では、同じ候補から未使用のタグも選べ、新しいタグの作成や写真への付け外しを試せる。本番のビルドには入らない。
+- カタログには横長・縦長を含む生成写真29枚と、使用中・未使用を含む24個のタグを用意する。通常の12枚は写真順・撮影情報・公開状態を保つ。60枚や96枚の一覧はこの12枚から始め、配信用の画像がある29枚を一巡してから繰り返す。タグで絞り込める画像一覧の見本には配信用の画像を持たない変換中・変換失敗の写真も含め、状態別の枚数を試せるようにする。
+- ビューアの `WithTags` は、タグが5件付いた写真で候補を開いて始める。付け外し・検索と、次の写真に移ったときのタグの違いをその場で確かめられる。`TagCreateRetry` は新規作成の最初の1回だけ失敗し、同じ名前での再試行を試せる。写真追加はタグを付ける前の写真から始める。カタログの WebP を読み込んで作った File をドロップし、送信前のプレビューと送信後の写真を同じ絵柄で見比べられるようにする。
+- タグを切り替えた直後の story は、最初の一覧を読み終えてから条件を切り替え、該当する API の応答だけを保留する。手元に条件に合う写真がある場合、該当写真がない場合、一致条件だけを変えて枚数を再利用する場合を、応答時間に左右されず見比べられる。
 - telemetry は切る(`core.disableTelemetry`)。
 
 ## server の認証に合わせること
@@ -283,12 +336,27 @@ server の判断は `apps/server/src/features/auth/DECISIONS.md` にある。
 - **ログインの最中に、ほかの管理用 API を呼ばない**:期限を延ばした応答と、ログインし直した応答が逆の順で届くと、新しい Cookie が古い token で上書きされうる。server では防がないので、ログインの最中に、期限を延ばしうるリクエストを送らない。管理画面では、gate(`src/features/auth/create-auth-gate.ts`)が守る。ログインと登録用 URL からの登録は、送っている管理用 API が終わるのを待ってから始め、その最中の管理用 API(`/api/admin/` へのリクエスト)は、終わるまで待ってから送る。ログインの画面で履歴を進めて、ログインした後の画面のセッションの確認が走っても、ログインを追い越さない(Codex のレビューで見つかった)。
 - **登録用 URL の画面**:最初の登録と復旧は、server のコマンドが出す登録用 URL で行う。token を `#` の後ろに置くのは、server のアクセスログや Referer に残さないため。画面は、token を読んで options を取り、パスキーを作らせて登録する。
 
+## 再レンダリングの期待
+
+- 再レンダリングが害になるのは、頻繁に変わる state(入力・進捗・pointer の動きなど)か、件数に比例して増える部品が、関係の無い範囲を巻き込むとき。小さな子孫を操作しただけで祖先や兄弟まで再レンダリングすると、件数が増えた画面で入力が遅れる。
+- どこを巻き込まないかは設計で決まり、コードからは読み取れない。state を持つ feature・`components/` の部品・`routes/` の画面のフォルダごとに、頻繁に変わる state と、件数に比例して増える部品と、再レンダリングしない範囲を、この見出しの下に書く。フォルダに `DECISIONS.md` があればそこに、無ければこの文書に、フォルダのパスを添えて書く。state を持つかは、製品のコードが `useState`・`useReducer`・`useSyncExternalStore` を import しているかで決め、見出しがあるかを `tooling/structure/` のテストが確かめる。
+- 書いた期待は、テストで守る。入口の部品を `Profiler` で包むと、操作した子孫の正当な再レンダリングも数えるので、再レンダリングしない範囲だけを `Profiler` で包むか、その部品や hook の呼び出しを数える。回数を決めて確かめると、React やライブラリの内部の変更で落ちるので、操作の前後で増えないことだけを確かめる。
+- 頻繁に変わる state も、件数に比例して増える部品も無いフォルダには、無いことと理由だけを書き、テストを求めない。数件の一覧と Dialog の開閉だけの画面で再レンダリングを縛ると、`memo` や store が増えるだけになる。
+- 期待が妥当か、state を足した変更がこの見出しとテストを見直したかは、テストでは止められないので、レビューのビジネスロジックの観点で見る。
+
+`DECISIONS.md` を持たないフォルダの期待は、次のとおり。どれも、頻繁に変わる state も、件数に比例して増える部品も無い。
+
+- `src/features/passkeys/`:state は、開いている Dialog と、選んだパスキーだけ。Dialog を開け閉めしたときに変わり、一覧は数件。
+- `src/features/session/`:state は、確認の Dialog の開閉だけ。
+- `src/routes/auth/`:state は、登録用 URL から読んだ token だけ。URL の `#` の後ろが替わったときに変わる。
+- `src/routes/fixed-pages/`:state は、種類を選んだかどうかだけ。選んだときに1回変わる。
+- `src/routes/images/`:state は、表示している写真と、切り替えの向きと、前後の写真へのリンクだけ。写真を替えたときに変わる。
+
 ## 割り切ったこと
 
 - **画面の story の作り物の server の状態**:ログインと登録の story は、ログインの作り物とパスキーの作り物をつないだだけなので、ログインの状態とパスキーの一覧の状態が別々に動く(すべてのセッションからログアウトした後の再ログインや、登録した名前の一覧への反映が合わない)。story は画面を見るためのもので、流れのつながりは画面のテストが確かめる(Codex のレビューで見つかった)。
 - **secure context でない origin**:`main.tsx` は起動のときに `PublicKeyCredential` を読むので、`localhost` 以外の HTTP で開くと、描く前に止まる。管理画面は HTTPS と `localhost` でだけ使う(Codex のレビューで見つかった)。
-- **全部の story を描くテストが確かめないこと**:このテストは、story が誤り(throw と `console.error`)を出さずに描けることだけを確かめる。story が何も描かなくても、展示用の枠を数えて通り、一覧を読めない story は、知らせが出る前の、読み込み中の画面で通る。それぞれの状態は画面のテストが確かめ、部品の見た目は Storybook で見る。
-- **Storybook の狭い画面**:幅を決めた展示用の枠は、Storybook の画面が 544px より狭いと、横にはみ出す。Storybook はデスクトップのブラウザで見るので、受け入れる。
+- **全部の story を描くテストが確かめないこと**:このテストでは、story が誤り(throw と `console.error`)を出さずに描けることと、表示された入力ガイドの末尾を確かめる。story が何も描かなくても、展示用の枠を数えて通り、一覧を読めない story は、知らせが出る前の、読み込み中の画面で通る。それぞれの状態は画面のテストが確かめ、部品の見た目は Storybook で見る。
 - **開発のときの head の script**:開発のサーバーは、HTML を返すたびに、head の script を Vite の lib のビルドでまとめ直す(数十ミリ秒)。まとめた結果を使い回すと、`src/preferences/boot.ts` と、それが読むファイルを直したときに開発のサーバーを起動し直す必要がある。待ち時間が気になったら、依存が変わったときだけまとめ直す形にする。
 - **`localStorage` が使えない設定**:head の script は、`localStorage` を読めないと(ストレージを切った設定など)throw し、言語と配色を当てずに終わる。React は html の `lang` が無ければ英語にするので、画面は英語で出る。言語を切り替えたときも、`languageChanged` の event の中で `localStorage` に置けずに throw し、後に登録した listener(画面の描き直し)まで event が届かない。管理者が自分のブラウザで使うだけなので、受け入れる。
 - **言語の切り替えのつなぎ**:`main.tsx` が `syncLocale` を呼ぶことは、テストで確かめていない(Codex のレビューで挙がった)。`main.tsx` は、ほかのつなぎ(認証の gate・認証器など)と同じく、入口として確かめない。`syncLocale` と、切り替えで画面の訳と React Aria Components が出す文言が変わることは、それぞれのテストで確かめている。
@@ -296,7 +364,7 @@ server の判断は `apps/server/src/features/auth/DECISIONS.md` にある。
 - **ほかのタブの管理用 API**:ログインの最中に管理用 API を送らせない gate は、タブごとにある。ほかのタブが同じ時に管理用 API を送ると、その応答の `Set-Cookie`(期限を延ばした古い token、または切れたセッションを消す指示)が、ログインした応答の後に届き、新しい Cookie を上書きしうる。起きても、次の操作が 401 になってログインし直すだけで、管理者は1人で、ログインの最中にほかのタブを操作することは少ない。タブをまたいで止めるには、Web Locks API などで管理用 API を全部くるむ必要があり、手間に見合わないので受け入れる。
 - **ログアウトを送っている間のほかの操作**:ナビのログアウトを送ってから応答が届くまでの間も、セキュリティ画面のパスキーの追加と、すべてのセッションからのログアウトを始められる。ログアウトの応答が、パスキーの追加で、再認証とパスキーの作成の OS の画面を済ませるまで遅れると、登録が 401 になり、認証器にログインに使えないパスキーが残る。すべてのセッションからのログアウトを確定するまで遅れると、それが 401 になり、ほかのセッションが残ったまま、知らせずにログインの画面に移る。ログアウトの応答は普段は数十ミリ秒で届き、その間にこれらの操作を進めることは、通信がひどく遅いときにしか起きないので受け入れる(ユーザーが決めた)。
 - **画面を移ったときの focus**:引き出したナビのリンクで画面を移ると、閉じ終えた後の focus は開くボタンに戻る。広い画面のナビで移ると、focus はリンクに残る。どちらも、スクリーンリーダーには画面が移ったことが読まれない(見た目には影響しない)。画面を移るたびに見出しへ focus を移すか、画面の名前を読ませるかは、管理画面の全体の扱いとして別に決める(ユーザーが決めた)。
-- **ナビを描き直した後のログアウトの失敗の Toast**:ログアウトを送り直すときに前の失敗の Toast を閉じる関数は、ナビ(`useLogOut`)が持つ。失敗の Toast を閉じずに画面を移り、その画面のセッションの確認も失敗してナビが取り除かれると、閉じる関数を失う。やり直してナビが戻り、ログアウトを送り直して成功すると、ログインの画面に前の失敗の Toast が残る。ログアウトとセッションの確認が続けて失敗し、その間に画面を移ったときだけ起き、残るのは閉じるボタンで消せる Toast 1つ。閉じる関数を Toast の queue と同じ寿命で持つ仕組みは、手間に見合わないので受け入れる。 ログアウトの応答を待つ間にほかの画面でセッション切れが分かり、ログインの画面へ移った後にログアウトが 500 を返したときも、失敗の Toast が出る。これを防ぐには応答を受けた時点のセッションも確かめる必要があり、どちらも表示された Toast を閉じれば済む。
+- **ナビを描き直した後のログアウトの失敗の Toast**:ログアウトを送り直すときに前の失敗の Toast を閉じる関数は、ナビ(`useLogOut`)が持つ。失敗の Toast を閉じずに画面を移り、その画面で想定外の失敗が throw されてナビが取り除かれると(`SessionErrorPage` に替わる)、閉じる関数を失う。やり直してナビが戻り、ログアウトを送り直して成功すると、ログインの画面に前の失敗の Toast が残る。ログアウトが失敗した後に、移った画面で想定外の失敗が起きたときだけ起き、残るのは閉じるボタンで消せる Toast 1つ。閉じる関数を Toast の queue と同じ寿命で持つ仕組みは、手間に見合わないので受け入れる。 ログアウトの応答を待つ間にほかの画面でセッション切れが分かり、ログインの画面へ移った後にログアウトが 500 を返したときも、失敗の Toast が出る。これを防ぐには応答を受けた時点のセッションも確かめる必要があり、どちらも表示された Toast を閉じれば済む。
 - **画面を離れた Dialog の失敗の Toast**:Dialog の中の送信が失敗して失敗の Toast が出たまま、Dialog を閉じずに履歴で画面を離れると、Toast を閉じる関数(`useFailureToast`)が Dialog と一緒に無くなる。戻って同じ操作を送り直し、成功すると、前の失敗と成功の Toast が並ぶ。Dialog を開いたまま履歴で移り、戻って送り直したときだけ起き、残るのは閉じるボタンで消せる Toast 1つ。上のログアウトと同じく、閉じる関数を Toast の queue と同じ寿命で持つか、部品が取り除かれるときに閉じる effect が要るので受け入れる。
 - **引き出したナビの上のログアウトの失敗の Toast**:狭い画面で、引き出したナビからログアウトに失敗すると、Toast はナビを開いたまま画面の上の中央に出て、ナビの最初のリンクに重なる。重なりは Toast を閉じるか、ログアウトを送り直すまで続く。Toast は閉じるボタンで消せ、ナビの閉じるボタンは覆わない。ナビを開いているときだけ Toast の位置を変えるには、Toast の位置の決まり(`src/ui/DECISIONS.md` の「Toast の位置」)をナビと一緒に組み直す必要があり、ログアウトの失敗のときだけなので受け入れる。
 - **Zod の設定を当てる順**:`main.tsx` の最初の import で Zod の設定を当てることは、テストで確かめていない。順が崩れると、CSP の違反が console に1件戻るだけで、検査の結果は変わらない。確かめるには、CSP を掛けたブラウザでビルドを開くテストが要り、手間に見合わない。

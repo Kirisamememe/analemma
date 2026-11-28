@@ -76,6 +76,12 @@ describe("管理画面の部品の class", () => {
       [37, "danger-strong は bg"],
       [38, "on-danger-strong は text"],
       [39, "fg-muted は text"],
+      [41, "余白は"],
+      [42, "余白は"],
+      [43, "余白は"],
+      [44, "余白は"],
+      [45, "余白は"],
+      [46, "文字の大きさと太さは"],
     ];
 
     expect(diagnosticsOf({ file, rule: RESTRICTED }, expected)).toEqual(
@@ -115,6 +121,28 @@ describe("管理画面の部品の class", () => {
     ).toEqual(expected);
   });
 
+  test.each([
+    ["ui/primitives/overlays/dialog.tsx", [3, 3, 4, 5, 5, 6, 6, 7, 7, 8]],
+    ["ui/primitives/navigation/scroll/scroll-view.tsx", [4]],
+    ["components/images/ui/image-radio.tsx", [4]],
+    ["features/images/ui/upload/photo-drop-hint.tsx", [3, 3, 4, 4, 4]],
+    ["ui/primitives/form-fields/choices/checkbox-control.tsx", [3]],
+    ["ui/layout/media-layout.ts", [2, 2, 5, 9, 9]],
+  ] as const)(
+    "装飾の枠や許可した状態以外の線を %s で止めること",
+    (path, lines) => {
+      const result = lintFixture(`invalid/apps/admin/src/${path}`);
+      expect(
+        result.diagnostics
+          .filter(({ message }) =>
+            message.startsWith("線は、写真や色の面と色が喧嘩しない"),
+          )
+          .map(({ line }) => line)
+          .toSorted((a, b) => a - b),
+      ).toEqual([...lines]);
+    },
+  );
+
   test("theme.css に無い class に診断を出すこと", () => {
     expect(ruleIdsOf(lintFixture(file))).toContain(
       "better-tailwindcss(no-unknown-classes)",
@@ -126,6 +154,7 @@ describe("管理画面の部品の class", () => {
       [7, "文字の大きさと行間の組は"],
       [8, "文字の大きさと行間の組は"],
       [9, "文字の太さは"],
+      [10, "文字の大きさと行間の組は"],
     ];
 
     expect(
@@ -136,13 +165,53 @@ describe("管理画面の部品の class", () => {
     ).toEqual(expected);
   });
 
+  test.each([
+    { label: "受け取った props", line: 33 },
+    { label: "受け取った props の残り", line: 34 },
+    { label: "ほかのファイルの値", line: 35 },
+    { label: "React Aria 以外の hook の戻り値", line: 36 },
+    { label: "let で宣言した変数", line: 37 },
+    { label: "見た目の props を返しうる React Aria の hook の値", line: 38 },
+    { label: "ほかの関数に渡した React Aria の hook の値", line: 39 },
+    { label: "受け取った props を中に spread したオブジェクト", line: 40 },
+    { label: "プロパティを後から書き換えた const のオブジェクト", line: 41 },
+    { label: "style を含むオブジェクト", line: 42 },
+    { label: "…ClassName を含むオブジェクト", line: 43 },
+    { label: "キーを読めない計算プロパティ", line: 44 },
+    { label: "片方の枝に className がある条件", line: 45 },
+  ])("$label の spread に診断を出すこと", ({ line }) => {
+    const found = diagnosticsOf(
+      {
+        file: "invalid/apps/admin/src/ui/primitives/forwarded-props.tsx",
+        rule: BOUNDARY,
+      },
+      [[line, "JSX の props に spread できるのは"]],
+    );
+
+    expect(found.filter(([at]) => at === line)).toEqual([
+      [line, "JSX の props に spread できるのは"],
+    ]);
+  });
+
+  test("同じファイルの const に書いた、className と style を含まないオブジェクトと、確かめてある React Aria の hook の値の spread は止めないこと", () => {
+    expect(
+      diagnosticsOf(
+        {
+          file: "valid/apps/admin/src/ui/primitives/plain-spread.tsx",
+          rule: BOUNDARY,
+        },
+        [],
+      ),
+    ).toEqual([]);
+  });
+
   test("style と className と spread の、検査できない形に診断を出すこと", () => {
     const expected: Expected[] = [
       [8, "style に書けるのは"],
       [9, "style には、その場に"],
       [10, "部品の className には"],
       [11, "部品の className には"],
-      [12, "JSX の props は spread"],
+      [12, "JSX の props に spread できるのは"],
     ];
 
     expect(
@@ -224,7 +293,7 @@ describe("管理画面の画面のコードの class", () => {
     const expected: Expected[] = [
       [6, "画面のコードの className"],
       [7, "style は ui/ の部品"],
-      [8, "JSX の props は spread"],
+      [8, "JSX の props に spread できるのは"],
     ];
 
     expect(diagnosticsOf({ file, rule: BOUNDARY }, expected)).toEqual(expected);
@@ -282,6 +351,31 @@ describe("管理画面の画面のコードの class", () => {
         expected,
       ),
     ).toEqual(expected);
+  });
+
+  test("components の部品の ui/ の外では、部品の class に診断を出すこと", () => {
+    const expected: Expected[] = [
+      [2, "画面のコードは"],
+      [2, "画面のコードは"],
+      [2, "画面のコードは"],
+    ];
+
+    expect(
+      diagnosticsOf(
+        {
+          file: "invalid/apps/admin/src/components/images/styled-section.tsx",
+          rule: RESTRICTED,
+        },
+        expected,
+      ),
+    ).toEqual(expected);
+  });
+
+  test("components の部品の ui/ では、部品の class に診断を出さないこと", () => {
+    expect(
+      lintFixture("valid/apps/admin/src/components/images/ui/photo-frame.tsx")
+        .diagnostics,
+    ).toEqual([]);
   });
 });
 
@@ -343,10 +437,12 @@ describe("1つの文字列の class の数", () => {
   });
 
   test("配列に分けた8個までの文字列と、class でない文字列には診断を出さないこと", () => {
-    expect(
-      ruleIdsOf(
-        lintFixture("valid/apps/admin/src/ui/primitives/split-classes.tsx"),
-      ),
-    ).toEqual([]);
+    for (const name of ["split", "default", "spread"]) {
+      expect(
+        ruleIdsOf(
+          lintFixture(`valid/apps/admin/src/ui/primitives/${name}-classes.tsx`),
+        ),
+      ).toEqual([]);
+    }
   });
 });
