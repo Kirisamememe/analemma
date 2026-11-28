@@ -11,16 +11,18 @@ import { Cluster, Heading, Stack, Text } from "@/ui/layout";
 import { Badge } from "@/ui/primitives/badge";
 
 /** 画像の情報の欄に渡す値。 */
-type ImageInfoProps = {
-  /** 前後の写真の取得に失敗したときの案内。 */
-  navigationError?: ReactNode;
-  /** 見る画像。 */
-  image: ApiOutputs["admin"]["images"]["get"];
-};
+type ImageInfoProps = Pick<
+  ApiOutputs["admin"]["images"]["get"],
+  "title" | "description" | "alt" | "status" | "createdAt"
+> &
+  Parameters<typeof toShotInfo>[0] & {
+    /** 前後の写真の取得に失敗したときの案内。 */
+    navigationError?: ReactNode;
+  };
 
 const ImageInfoContent = ({
-  image,
   navigationError,
+  ...image
 }: ImageInfoProps): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();

@@ -7,12 +7,14 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, expect, spyOn, test } from "bun:test";
 import { Profiler } from "react";
 
 import * as carousel from "../selected-photo/upload-carousel";
 
 import { ImagesSection } from "@/components/images/images-section";
+import * as assignedTags from "@/features/images/ui/tags/assigned-tag";
 import * as controls from "@/features/images/upload/hooks/use-upload-dialog";
 import { PhotoUploads } from "@/features/images/upload/photo-uploads";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
@@ -240,3 +242,60 @@ test("変換の結果を取り直している間は、Dialog もカルーセル�
 
   expect([dialog.mock.calls.length, rail.mock.calls.length]).toEqual(rendered);
 }, 10_000);
+
+test("写真追加でタグを付け外ししても他のカプセルと入力欄、カルーセルを保つ", async () => {
+  const tags = ["森", "海"].map((name) => ({ id: crypto.randomUUID(), name }));
+  const server = createImageRoutes({ tags, images: [] });
+  const app = createTestApp({ path: "/images", routes: server.routes });
+  await app.router.load();
+  using rail = spyOn(carousel, "UploadCarousel");
+  using capsule = spyOn(assignedTags, "AssignedTag");
+  using description = spyOn(formFields, "TextArea");
+
+  const forest = () =>
+    capsule.mock.calls.filter(
+      ([props]) => props.removeLabel === "森をこの写真から外す",
+    ).length;
+
+  const user = userEvent.setup();
+  render(
+    <main>
+      <PhotoUploads
+        manageHref="/images/tags"
+        imageHref={(id) => `/images/${id}`}
+      />
+    </main>,
+    { wrapper: withAppProviders(app) },
+  );
+  await dropPhotos("a.jpg", "b.jpg");
+  await screen.findByText("2枚アップロード完了");
+  await user.click(screen.getByRole("button", { name: "タグを付ける" }));
+
+  const picker = within(
+    await screen.findByRole("dialog", { name: "写真に付けるタグ" }),
+  );
+
+  await user.click(await picker.findByRole("button", { name: "森" }));
+
+  const before = [
+    forest(),
+    description.mock.calls.length,
+    rail.mock.calls.length,
+  ];
+
+  expect(before.every((count) => count > 0)).toBe(true);
+  await user.click(picker.getByRole("button", { name: "海" }));
+  await user.keyboard("{Escape}");
+  await user.click(
+    screen.getByRole("button", { name: "海をこの写真から外す" }),
+  );
+  expect(
+    screen.queryByRole("button", { name: "海をこの写真から外す" }),
+  ).toBeNull();
+  await user.type(screen.getByRole("textbox", { name: "タイトル" }), "森の道");
+  expect([
+    forest(),
+    description.mock.calls.length,
+    rail.mock.calls.length,
+  ]).toEqual(before);
+});

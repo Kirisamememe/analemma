@@ -5,6 +5,7 @@ import {
   DRAFT_TAG_KEY,
   type PhotoTag,
 } from "./queries/change-photo-tag";
+import { RemovableTag } from "./removable-tag";
 import { TagPicker } from "./tag-picker";
 
 import { useAppContext } from "@/api/app-context";
@@ -14,7 +15,6 @@ import {
   useApiQuery,
 } from "@/api/server-state/server-state";
 import { QueryContent } from "@/components/query-content";
-import { AssignedTag } from "@/features/images/ui/tags/assigned-tag";
 import { LibraryBand } from "@/features/images/ui/tags/library-band";
 import { useTranslate } from "@/i18n/use-translate";
 import {
@@ -125,11 +125,15 @@ export const PhotoTagEditor = ({
     },
   });
 
-  const change = (tag: PhotoTag, attach: boolean): void => {
-    failure.close();
+  const { close } = failure;
+  const { mutate } = edit;
+  const changeDraft = "changeDraft" in target ? target.changeDraft : undefined;
 
-    if ("changeDraft" in target) target.changeDraft(tag, attach);
-    else edit.mutate({ tag, assigned: attach });
+  const change = (tag: PhotoTag, attach: boolean): void => {
+    close();
+
+    if (changeDraft) changeDraft(tag, attach);
+    else mutate({ tag, assigned: attach });
   };
 
   const disabled = isReadOnly || edit.isPending;
@@ -167,15 +171,14 @@ export const PhotoTagEditor = ({
           </QueryContent>
         </TagPopover>
         {assigned.map((tag) => (
-          <AssignedTag
+          <RemovableTag
             key={tag.id}
+            id={tag.id}
             name={tag.name}
             isDisabled={disabled}
             removeLabel={t("photoTags.remove", { name: tag.name })}
-            onRemove={() => {
-              add.current?.focus();
-              change(tag, false);
-            }}
+            focusRef={add}
+            onRemove={change}
           />
         ))}
       </LibraryBand>

@@ -3,11 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, spyOn, test } from "bun:test";
 
 import * as tagList from "@/features/image-tags/tag-list";
+import * as prints from "@/features/images/ui/tags/tag-prints";
 import type { FakeReply } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply } from "@/testing/fake-routes/fake-replies";
 import { renderApp } from "@/testing/render-app";
 import { samplePhoto } from "@/testing/sample-photos";
+import * as buttons from "@/ui/primitives/button";
 
 afterEach(cleanup);
 
@@ -32,12 +34,28 @@ const rows = () =>
   screen.getAllByRole("row").map((row) => row.getAttribute("aria-label"));
 
 test("名前が重複している間は保存を止めて、作成・改名・削除の結果を表示する", async () => {
+  using controls = spyOn(buttons, "Button");
+
+  const otherRename = () =>
+    controls.mock.calls.filter(
+      ([props]) => props["aria-label"] === "プリント候補の名前を変更",
+    ).length;
+
+  using thumbnails = spyOn(prints, "TagPrints");
+
+  const mountainRenders = () =>
+    thumbnails.mock.calls.filter(([{ sources }]) => sources.length > 0).length;
+
   const user = userEvent.setup();
   const rendered = spyOn(tagList, "TagList");
 
   try {
     renderApp({ path: "/images/tags", routes: createServer().routes });
     await screen.findByRole("row", { name: "山" });
+    const initial = mountainRenders();
+    expect(initial).toBeGreaterThan(0);
+    const other = otherRename();
+    expect(other).toBeGreaterThan(0);
     await user.click(button("タグを追加"));
     const name = screen.getByRole("textbox", { name: /タグ名/v });
     const before = rendered.mock.calls.length;
@@ -49,6 +67,7 @@ test("名前が重複している間は保存を止めて、作成・改名・�
     expect(rendered.mock.calls.length).toBe(before);
     await user.click(button("保存"));
     await screen.findByRole("row", { name: "海" });
+    expect(mountainRenders()).toBe(initial);
     await user.click(button("山の名前を変更"));
     const rename = screen.getByRole("textbox", { name: /タグ名/v });
     await user.clear(rename);
@@ -66,6 +85,8 @@ test("名前が重複している間は保存を止めて、作成・改名・�
       expect(screen.queryByRole("row", { name: "海" })).toBeNull();
     });
     expect(rows()).toEqual(["山並み", unused.name]);
+    expect(otherRename()).toBe(other);
+    expect(mountainRenders()).toBe(initial);
   } finally {
     rendered.mockRestore();
   }
@@ -75,12 +96,16 @@ test("キーボードでタグを並べ替えると、一覧を開き直して�
   const user = userEvent.setup();
   const routes = createServer().routes;
   const { calls } = renderApp({ path: "/images/tags", routes });
-  await user.click(await screen.findByRole("row", { name: "山" }));
+  const first = await screen.findByRole("row", { name: "山" });
+  using thumbnails = spyOn(prints, "TagPrints");
+  await user.click(first);
   await user.keyboard("{Tab}{Enter}{ArrowDown}{Enter}");
   await waitFor(() => {
     expect(rows()).toEqual([unused.name, "山"]);
   });
   expect(calls).toContain("admin/imageTags/reorder");
+  expect(screen.getByRole("row", { name: "山" })).toBe(first);
+  expect(thumbnails).not.toHaveBeenCalled();
   await user.click(screen.getByRole("link", { name: "一覧へ" }));
   await user.click(await screen.findByRole("link", { name: "タグ管理" }));
   await screen.findByRole("row", { name: "山" });

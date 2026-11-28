@@ -10,7 +10,7 @@ import { ManageTagsLink } from "@/features/image-tags/ui/manage-tags-link";
 import { PhotoDropHint } from "@/features/images/ui/upload/photo-drop-hint";
 import { UploadNotice } from "@/features/images/ui/upload/upload-notice";
 import { useTranslate } from "@/i18n/use-translate";
-import { Stack } from "@/ui/layout";
+import { Cluster, Stack } from "@/ui/layout";
 import { PageHeader } from "@/ui/patterns";
 import { Button } from "@/ui/primitives/button";
 import { Icon } from "@/ui/primitives/graphics";
@@ -49,13 +49,13 @@ export const PhotoUploads = ({
         title={t("images.title")}
         description={t("images.description")}
         actions={
-          <>
+          <Cluster gap={3}>
             <ManageTagsLink href={manageHref} label={t("tagManager.title")} />
             <Button tone="primary" ref={addButton} onPress={dialog.open}>
               <Icon name="plus" />
               {t("imageUpload.add")}
             </Button>
-          </>
+          </Cluster>
         }
       />
       {dropPage && <PhotoDropHint page={dropPage} />}

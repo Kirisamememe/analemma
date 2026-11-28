@@ -1,5 +1,7 @@
 import { type ReactNode, useState } from "react";
 
+import { TagRow } from "./tag-row";
+
 import { useAppContext } from "@/api/app-context";
 import { useApiMutation, useApiCache } from "@/api/server-state/server-state";
 import { orderByIds } from "@/components/logic/order-by-ids";
@@ -7,12 +9,9 @@ import {
   reorderImageTags,
   type TagEdit,
 } from "@/features/image-tags/queries/manage-image-tags";
-import { TagPrints } from "@/features/images/ui/tags/tag-prints";
 import { useTranslate } from "@/i18n/use-translate";
 import { type ImageTag, invalidateImageTags } from "@/queries/image-tags-query";
-import { Cluster, Stack, Text } from "@/ui/layout";
-import { Button } from "@/ui/primitives/button";
-import { ActionListRow, ReorderableList } from "@/ui/primitives/collections";
+import { ReorderableList } from "@/ui/primitives/collections";
 import { useFailureToast } from "@/ui/primitives/overlays";
 
 type Props = {
@@ -60,39 +59,14 @@ export const TagList = ({ tags, onEdit }: Props): ReactNode => {
         id: tag.id,
         textValue: tag.name,
         children: (
-          <ActionListRow card>
-            <Cluster gap={3}>
-              <TagPrints sources={tag.thumbnailUrls} />
-              <Stack gap={0}>
-                <Text variant="label">{tag.name}</Text>
-                <Text variant="caption" tone="muted">
-                  {t("tagManager.images", { count: tag.imageCount })}
-                </Text>
-              </Stack>
-            </Cluster>
-            <Cluster gap={1}>
-              <Button
-                size="sm"
-                tone="quiet"
-                icon="pencil"
-                aria-label={t("tagManager.renameTag", { name: tag.name })}
-                onPress={() => {
-                  onEdit({ kind: "rename", name: tag.name, id: tag.id });
-                }}
-              />
-              {tag.imageCount === 0 && (
-                <Button
-                  size="sm"
-                  tone="quiet"
-                  icon="trash-2"
-                  aria-label={t("tagManager.deleteTag", { name: tag.name })}
-                  onPress={() => {
-                    onEdit({ kind: "delete", name: tag.name, id: tag.id });
-                  }}
-                />
-              )}
-            </Cluster>
-          </ActionListRow>
+          <TagRow
+            id={tag.id}
+            name={tag.name}
+            imageCount={tag.imageCount}
+            first={tag.thumbnailUrls[0]}
+            second={tag.thumbnailUrls[1]}
+            onEdit={onEdit}
+          />
         ),
       }))}
     />

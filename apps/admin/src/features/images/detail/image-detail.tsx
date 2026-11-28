@@ -87,7 +87,22 @@ export const ImageDetail = ({
       onSwipe={swipe}
       previous={previous}
     >
-      <ImageInfo image={image} navigationError={navigationError} />
+      <ImageInfo
+        navigationError={navigationError}
+        title={image.title}
+        description={image.description}
+        alt={image.alt}
+        status={image.status}
+        createdAt={image.createdAt}
+        takenAt={image.takenAt}
+        takenAtOffset={image.takenAtOffset}
+        camera={image.camera}
+        lens={image.lens}
+        focalLength={image.focalLength}
+        fNumber={image.fNumber}
+        exposureTime={image.exposureTime}
+        iso={image.iso}
+      />
       {tags}
       {error}
     </ImageViewer>
