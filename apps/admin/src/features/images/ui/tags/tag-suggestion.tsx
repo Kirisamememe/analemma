@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 
 import { Text } from "@/ui/layout";
 import { Button } from "@/ui/primitives/button";
@@ -24,23 +24,27 @@ export const TagSuggestion = ({
   selected,
   isDisabled = false,
   onPick,
-}: Props): ReactNode => (
-  <Button
-    aria-label={name}
-    isDisabled={isDisabled}
-    aria-pressed={selected}
-    size="row"
-    tone="option"
-    onPress={onPick}
-  >
-    <Icon name={selected === true ? "check" : "tag"} size="sm" />
-    <span className="min-w-0 grow truncate text-start">
-      <Text as="span" variant="label">
-        {name}
+}: Props): ReactNode => {
+  const description = useId();
+  return (
+    <Button
+      aria-label={name}
+      aria-describedby={detail === undefined ? undefined : description}
+      isDisabled={isDisabled}
+      aria-pressed={selected}
+      size="row"
+      tone="option"
+      onPress={onPick}
+    >
+      <Icon name={selected === true ? "check" : "tag"} size="sm" />
+      <span className="min-w-0 grow truncate text-start">
+        <Text as="span" variant="label">
+          {name}
+        </Text>
+      </span>
+      <Text as="span" id={description} variant="caption" tone="muted">
+        {detail}
       </Text>
-    </span>
-    <Text as="span" variant="caption" tone="muted">
-      {detail}
-    </Text>
-  </Button>
-);
+    </Button>
+  );
+};
