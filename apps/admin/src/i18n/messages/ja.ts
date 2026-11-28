@@ -155,6 +155,30 @@ export const ja = {
   "security.title": "セキュリティ",
   "security.description":
     "この管理画面へのログインに使う、パスキーとセッション。",
+  "tagManager.title": "タグ管理",
+  "tagManager.tags": "タグ",
+  "tagManager.count": "{{count}}件",
+  "tagManager.images": "{{count}}枚",
+  "tagManager.add": "タグを追加",
+  "tagManager.name": "タグ名",
+  "tagManager.rename": "タグの名前を変更",
+  "tagManager.renameTag": "{{name}}の名前を変更",
+  "tagManager.deleteTag": "{{name}}を削除",
+  "tagManager.deleteTitle": "「{{name}}」を削除しますか？",
+  "tagManager.unused": "このタグが付いた画像はありません。",
+  "tagManager.confirmDelete": "削除する",
+  "tagManager.duplicate": "同じ名前のタグがあります",
+  "tagManager.invalidName":
+    "タグ名は制御文字を含まない200文字以内で入力してください。",
+  "tagManager.gone": "このタグはもうありません。",
+  "tagManager.inUse": "このタグが付いた画像があるため、削除できません。",
+  "tagManager.editFailed":
+    "タグの変更を保存できませんでした。もう一度試してください。",
+  "tagManager.loadFailed": "タグを読み込めませんでした",
+  "tagManager.orderMismatch":
+    "タグが増減しました。新しい一覧でもう一度並べ替えてください。",
+  "tagManager.reorderFailed":
+    "タグの並び順を保存できませんでした。もう一度試してください。",
   "passkeys.title": "パスキー",
   "passkeys.add": "パスキーを追加",
   "passkeys.addDescription":

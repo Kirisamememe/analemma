@@ -150,6 +150,28 @@ export const en = {
   "security.title": "Security",
   "security.description":
     "Passkeys and sessions used to sign in to this admin panel.",
+  "tagManager.title": "Manage tags",
+  "tagManager.tags": "Tags",
+  "tagManager.count": "Tags: {{count}}",
+  "tagManager.images": "Photos: {{count}}",
+  "tagManager.add": "Add tag",
+  "tagManager.name": "Tag name",
+  "tagManager.rename": "Rename tag",
+  "tagManager.renameTag": "Rename {{name}}",
+  "tagManager.deleteTag": "Delete {{name}}",
+  "tagManager.deleteTitle": "Delete “{{name}}”?",
+  "tagManager.unused": "No photos use this tag.",
+  "tagManager.confirmDelete": "Delete",
+  "tagManager.duplicate": "A tag with this name already exists.",
+  "tagManager.invalidName":
+    "Enter a tag name of up to 200 characters without control characters.",
+  "tagManager.gone": "This tag no longer exists.",
+  "tagManager.inUse": "This tag is in use and cannot be deleted.",
+  "tagManager.editFailed": "Could not save the tag change. Please try again.",
+  "tagManager.loadFailed": "Could not load tags",
+  "tagManager.orderMismatch":
+    "The list of tags has changed. Reorder the updated list.",
+  "tagManager.reorderFailed": "Could not save the tag order. Please try again.",
   "passkeys.title": "Passkeys",
   "passkeys.add": "Add a passkey",
   "passkeys.addDescription":
