@@ -6,7 +6,7 @@ import { paginatedPhotos, SAMPLE_IMAGES } from "../index";
 test("ページ送りの見本は、元の12枚の状態を保ち、全種類の写真を使ってから繰り返す", () => {
   const images = paginatedPhotos(96);
   expect(images).toHaveLength(96);
-  expect(images.slice(0, SAMPLE_IMAGES.length)).toEqual(SAMPLE_IMAGES);
+  expect(images.slice(0, SAMPLE_IMAGES.length)).toEqual([...SAMPLE_IMAGES]);
 
   const urls = images.flatMap(
     (image) => image.deliveryImages?.map(({ url }) => url) ?? [],
