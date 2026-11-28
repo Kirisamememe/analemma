@@ -78,6 +78,7 @@ import * as primitivesNumberField from "@/ui/primitives/form-fields/number/__sto
 import * as primitivesAppLogo from "@/ui/primitives/graphics/__stories__/app-logo.stories";
 import * as countBadge from "@/ui/primitives/graphics/__stories__/count-badge.stories";
 import * as primitivesIcon from "@/ui/primitives/graphics/__stories__/icon.stories";
+import * as mediaLabel from "@/ui/primitives/graphics/__stories__/media-label.stories";
 import * as primitivesSkeleton from "@/ui/primitives/graphics/__stories__/skeleton.stories";
 import * as primitivesSpinner from "@/ui/primitives/graphics/__stories__/spinner.stories";
 import * as primitivesLink from "@/ui/primitives/navigation/__stories__/link.stories";
@@ -108,6 +109,7 @@ const MODULES = {
     primitivesScrollView,
   "ui/primitives/collections/__stories__/tag-popover.stories.tsx": tagPopover,
   "ui/primitives/graphics/__stories__/count-badge.stories.ts": countBadge,
+  "ui/primitives/graphics/__stories__/media-label.stories.ts": mediaLabel,
   "features/fixed-pages/ui/__stories__/image-field-panel.stories.ts":
     imageFieldPanel,
   "components/forms/__stories__/form.stories.tsx": componentsForm,
