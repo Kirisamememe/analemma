@@ -272,6 +272,45 @@ describe("feature の import", () => {
   });
 });
 
+describe("管理画面の ui/ の import", () => {
+  test.each([
+    { file: "patterns/outside-imports.ts", lines: [1, 2, 4, 6, 7, 8, 10, 13] },
+    { file: "layout/outside-imports.ts", lines: [2, 4] },
+    { file: "primitives/outside-imports.ts", lines: [2, 5] },
+    { file: "primitives/graphics/icon.tsx", lines: [2] },
+    { file: "tv.ts", lines: [1] },
+  ])(
+    "$file の、React と ui/ の中とその場所のライブラリのほかの import に、import ごとに診断を1件ずつ出すこと",
+    ({ file, lines }) => {
+      const { diagnostics } = lintFixture(`invalid/apps/admin/src/ui/${file}`);
+
+      const restrictedImports = diagnostics.filter(
+        ({ code }) => code === "eslint(no-restricted-imports)",
+      );
+
+      expect(
+        restrictedImports
+          .map(({ line }) => line)
+          .toSorted((left, right) => left - right),
+      ).toEqual([...lines]);
+    },
+  );
+  test.each([
+    "primitives/graphics/icon.tsx",
+    "primitives/press-button.tsx",
+    "primitives/plain-spread.tsx",
+    "tv.ts",
+  ])("%s の、その場所のライブラリの import を通すこと", (file) => {
+    const { diagnostics } = lintFixture(`valid/apps/admin/src/ui/${file}`);
+
+    expect(
+      diagnostics.filter(
+        ({ code }) => code === "eslint(no-restricted-imports)",
+      ),
+    ).toEqual([]);
+  });
+});
+
 describe("失敗を受け止める場所", () => {
   test("server の feature での try/catch と `.catch()` に、1件ずつ診断を出すこと", () => {
     const result = lintFixture(

@@ -1,4 +1,4 @@
-import { merge, tv } from "../tv";
+import { merge, tv } from "@/ui/tv";
 
 const pressable = tv({
   base: "flex size-10 shrink-0 items-center justify-center rounded-control text-fg outline-hidden transition",

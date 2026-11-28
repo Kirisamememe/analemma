@@ -1,4 +1,4 @@
-import { tv } from "../../tv";
+import { tv } from "@/ui/tv";
 
 /** 不透明な面を持つ入力欄の枠。 */
 export const fieldControl = tv({

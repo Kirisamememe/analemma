@@ -8,6 +8,7 @@ import {
   WORKSPACE_RUNTIME_PATTERNS,
   restrictApis,
   type RestrictedApis,
+  type RestrictedPattern,
 } from "./restricted-apis.ts";
 
 const ADMIN_EFFECT_HOOKS = [
@@ -24,36 +25,41 @@ const layerPatterns = (layers: readonly string[], message: string) => [
   },
 ];
 
-const LAYOUT_LAYERS = layerPatterns(
-  ["primitives", "patterns"],
-  "ui/layout/ は primitives と patterns を import しません(並べ方と文字だけを持つ層)。",
-);
+const REACT = ["react", "react-dom"];
 
-const PRIMITIVE_LAYERS = layerPatterns(
-  ["patterns"],
-  "ui/primitives/ は patterns を import しません(patterns が primitives を組み合わせる)。",
-);
-
-const UI_OUTSIDE = [
-  "api",
-  "app",
-  "components",
-  "features",
-  "preferences",
-  "queries",
-  "routes",
+const REACT_ARIA = [
+  "react-aria-components",
+  "react-aria",
+  "@internationalized/date",
 ];
 
-const UI_BOUNDARY = [
+const LAYOUT_LAYERS = {
+  layers: ["primitives", "patterns"],
+  note: "ui/layout/ は primitives と patterns を import しません(並べ方と文字だけを持つ層)。",
+};
+
+const PRIMITIVE_LAYERS = {
+  layers: ["patterns"],
+  note: "ui/primitives/ は patterns を import しません(patterns が primitives を組み合わせる)。",
+};
+
+const NO_LAYERS = { layers: [], note: "" };
+
+/** `ui/` の中のモジュール(挙げた層を除く)と、挙げたライブラリだけを import させるパスの形。 */
+const uiImports = (
+  libraries: readonly string[],
+  { layers, note }: typeof LAYOUT_LAYERS = NO_LAYERS,
+): readonly RestrictedPattern[] => [
   {
     group: [
-      ...UI_OUTSIDE.flatMap((folder) => [`**/${folder}`, `**/${folder}/**`]),
-      "@analemma/**",
-      "@orpc/**",
-      "@tanstack/**",
+      "**",
+      ...libraries.map((name) => `!${name}`),
+      ...libraries.map((name) => `*/**/${name}`),
+      "!@/ui/**",
+      "!./**",
+      ...layers.flatMap((layer) => [`@/ui/${layer}`, `@/ui/${layer}/**`]),
     ],
-    message:
-      "ui/ は、管理画面の業務と配線(API・router・features)を知りません。値は props で受けます。",
+    message: `ui/ で import できるのは、React と、\`@/ui/\` か \`./\` で書く ui/ の中のモジュールだけです(React Aria は ui/primitives/、lucide-react は Icon の部品、tailwind-variants は ui/tv.ts だけ)。業務と配線の値は props で受けます。${note}`,
   },
 ];
 
@@ -79,6 +85,17 @@ const inDirectory = (
     `**/apps/admin/src/${directory}*.tsx`,
   ],
   rules: restrictApis(adminApis(apis)),
+});
+
+const inUi = (
+  files: string,
+  patterns: readonly RestrictedPattern[],
+): OxlintOverride => ({
+  files: [`**/apps/admin/src/ui/${files}`],
+  rules: restrictApis({
+    imports: { patterns },
+    globals: WORKSPACE_BUN_GLOBALS,
+  }),
 });
 
 const TRANSLATED_ATTRIBUTES = [
@@ -151,46 +168,17 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
     },
     globals: [],
   }),
-  inDirectory("ui/**/", {
-    imports: {
-      patterns: [
-        ...VARIANT_LIBRARY_PATTERNS,
-        ...UI_LIBRARY_PATTERNS,
-        ...UI_BOUNDARY,
-      ],
-    },
-    globals: [],
-  }),
-  inDirectory("ui/primitives/**/", {
-    imports: {
-      patterns: [
-        ...VARIANT_LIBRARY_PATTERNS,
-        ...PRIMITIVE_LAYERS,
-        ...UI_BOUNDARY,
-      ],
-    },
-    globals: [],
-  }),
-  inDirectory("ui/layout/**/", {
-    imports: {
-      patterns: [
-        ...VARIANT_LIBRARY_PATTERNS,
-        ...UI_LIBRARY_PATTERNS,
-        ...LAYOUT_LAYERS,
-        ...UI_BOUNDARY,
-      ],
-    },
-    globals: [],
-  }),
-  {
-    files: ["**/apps/admin/src/ui/tv.ts"],
-    rules: restrictApis(
-      adminApis({
-        imports: { patterns: [...UI_LIBRARY_PATTERNS, ...UI_BOUNDARY] },
-        globals: [],
-      }),
-    ),
-  },
+  inUi("**/*.{ts,tsx}", uiImports(REACT)),
+  inUi(
+    "primitives/**/*.{ts,tsx}",
+    uiImports([...REACT, ...REACT_ARIA], PRIMITIVE_LAYERS),
+  ),
+  inUi(
+    "primitives/graphics/icon.tsx",
+    uiImports([...REACT, ...REACT_ARIA, "lucide-react"], PRIMITIVE_LAYERS),
+  ),
+  inUi("layout/**/*.{ts,tsx}", uiImports(REACT, LAYOUT_LAYERS)),
+  inUi("tv.ts", uiImports([...REACT, "tailwind-variants/config"])),
   {
     files: ["**/apps/admin/src/{features,components,ui}/**/*.{ts,tsx}"],
     excludeFiles: ["**/__tests__/**", "**/__stories__/**"],

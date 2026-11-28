@@ -1,10 +1,9 @@
 import { type ReactNode, useCallback } from "react";
 import { Dialog as AriaDialog, Heading } from "react-aria-components";
 
-import { OverlayFrame } from "../overlay-frame";
-
 import { Button } from "@/ui/primitives/button";
 import { Icon } from "@/ui/primitives/graphics";
+import { OverlayFrame } from "@/ui/primitives/overlays/overlay-frame";
 import { tv } from "@/ui/tv";
 import { typography } from "@/ui/typography";
 

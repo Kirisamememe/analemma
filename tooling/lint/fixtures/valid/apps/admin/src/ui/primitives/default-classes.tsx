@@ -1,4 +1,4 @@
-import { merge, tv } from "../tv";
+import { merge, tv } from "@/ui/tv";
 
 const pressable = tv({
   base: [
