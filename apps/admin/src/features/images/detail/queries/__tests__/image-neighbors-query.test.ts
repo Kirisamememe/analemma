@@ -19,8 +19,8 @@ test("ID の大文字・小文字によらず、同じ画像の前後を取得�
   const { api } = createFakeApi(server.routes);
   const id = first.id.toUpperCase();
   expect(imageNeighborsQueryKey(id)).toEqual(imageNeighborsQueryKey(first.id));
-  expect(await loadImageNeighbors(api, id)).toEqual({
+  expect(await loadImageNeighbors(api, { id })).toEqual({
     _tag: "Succeeded",
-    data: { newer: null, older: next.id },
+    data: { previous: null, next: next.id },
   });
 });

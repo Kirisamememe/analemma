@@ -6,7 +6,9 @@ export const typography = tv({
     role: {
       body: "text-sm/xl font-normal",
       "body-long": "text-sm/2xl font-normal",
+      count: "text-2xs/base font-normal",
       caption: "text-xs/lg font-normal",
+      "caption-bold": "text-xs/lg font-bold",
       label: "text-sm/xl font-semibold",
       section: "text-base/2xl font-semibold",
       dialog: "text-lg/2xl font-bold",

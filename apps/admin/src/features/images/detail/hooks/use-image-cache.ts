@@ -2,11 +2,13 @@ import { mergeImageChange } from "../logic/merge-image-change";
 import { IMAGE_NEIGHBORS_QUERY_KEY } from "../queries/image-neighbors-query";
 
 import { useApiCache } from "@/api/server-state/server-state";
+import { IMAGE_COUNTS_KEY } from "@/queries/image-counts-query";
 import {
   type AdminImage,
   imageQueryKey,
   type LoadedImage,
 } from "@/queries/image-query";
+import { imageTagsQueryKey } from "@/queries/image-tags-query";
 import { IMAGES_QUERY_KEY, updateImagePage } from "@/queries/images-query";
 
 /** 画像を変えた応答を、写真を見る画面と一覧のキャッシュに当てる関数を返す。 */
@@ -27,12 +29,21 @@ export const useImageCache = () => {
             ? { ...current, data: apply(current.data) }
             : current,
         ),
-        updatePages(IMAGES_QUERY_KEY, updateImagePage(result.id, apply)),
+        updatePages(
+          { prefix: IMAGES_QUERY_KEY },
+          updateImagePage(result.id, apply),
+        ),
+        refresh(IMAGE_COUNTS_KEY, "active"),
       ]);
     },
     /** 無くなった画像を、読み込んだ一覧から外す。 */
-    dropFromList: (id: string): Promise<void> =>
-      updatePages(IMAGES_QUERY_KEY, updateImagePage(id)),
+    dropFromList: async (id: string): Promise<void> => {
+      await Promise.all([
+        updatePages({ prefix: IMAGES_QUERY_KEY }, updateImagePage(id)),
+        refresh(IMAGE_COUNTS_KEY, "active"),
+        refresh(imageTagsQueryKey(), "active"),
+      ]);
+    },
     /** 画像の詳細を、server が返した「無い」という結果に替える。 */
     replaceImage: (
       id: string,

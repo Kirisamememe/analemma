@@ -13,6 +13,10 @@ import { Icon, Spinner } from "@/ui/primitives/graphics";
 
 /** 写真のタイルの中身に渡す値。 */
 export type ImageTileBodyProps = {
+  /** 写真の左上に出すタグの名前。 */
+  tagNames?: readonly string[] | undefined;
+  /** タグの名前をリンクの説明に使うための ID。 */
+  tagsId?: string | undefined;
   /** 1枚の選択用に写真全体を見せるか。 */
   singleChoice: boolean;
   /** 配信用の画像(幅の昇順)。 */
@@ -39,6 +43,8 @@ export type ImageTileBodyProps = {
 
 /** 写真のタイルの、写真の枠と、タイトル・バッジ・日付。 */
 export const ImageTileBody = ({
+  tagNames,
+  tagsId,
   singleChoice,
   images,
   aspect,
@@ -89,6 +95,15 @@ export const ImageTileBody = ({
           />
         )}
         <span className={style.shade()} />
+        {tagsId !== undefined && (
+          <span id={tagsId} aria-hidden="true" className={style.tags()}>
+            {tagNames?.map((name) => (
+              <span className={style.tag()} key={name}>
+                {name}
+              </span>
+            ))}
+          </span>
+        )}
       </span>
       <span className={style.caption()}>
         <span className={style.heading()}>

@@ -50,7 +50,7 @@ describe("useImageNeighbors", () => {
     const [id = "", next] = ids;
 
     app.queryClient.setDefaultOptions({ queries: { retry: false } });
-    server.replyNext("admin/images/neighbors", () => ({
+    server.replyNext("admin/images/browseNeighbors", () => ({
       error: "INTERNAL_SERVER_ERROR",
       defined: false,
     }));

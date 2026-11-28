@@ -140,7 +140,84 @@ test("追加できた写真の変更を保存し、途中で失敗したら入�
     expect(done).toHaveBeenCalledTimes(1);
   });
   expect(updates).toEqual([first.id, second.id, second.id]);
-  expect(result.current.draft(1)).toEqual({ title: "", description: "" });
+  expect(result.current.draft(1)).toEqual({
+    title: "",
+    description: "",
+    tags: [],
+  });
   expect(result.current.isDirty()).toBe(false);
-  expect(result.current.draft(4)).toEqual({ title: "", description: "" });
+  expect(result.current.draft(4)).toEqual({
+    title: "",
+    description: "",
+    tags: [],
+  });
+});
+
+test("タグの保存中に応答を受け取れなくても、入力を直して完了すると変更したタグだけをそろえる", async () => {
+  const first = { id: crypto.randomUUID(), name: "森" };
+  const second = { id: crypto.randomUUID(), name: "川" };
+  const other = { id: crypto.randomUUID(), name: "他の画面で付けたタグ" };
+
+  const server = createImageRoutes({
+    tags: [first, second, other],
+    images: [{ tags: [other] }],
+  });
+
+  const imageId = server.images()[0]?.id ?? "";
+  let lost = true;
+
+  const app = createTestApp({
+    path: "/images",
+    routes: {
+      ...server.routes,
+      "admin/images/addTag": (input) => {
+        const reply = server.routes["admin/images/addTag"](input);
+
+        if (lost && input.tagId === second.id) {
+          lost = false;
+          return { error: "INTERNAL_SERVER_ERROR", defined: false } as const;
+        }
+
+        return reply;
+      },
+    },
+  });
+
+  await app.router.load();
+  const done = mock(() => undefined);
+
+  const { result } = renderHook(
+    () =>
+      useUploadMetadata(
+        [
+          {
+            id: 1,
+            imageId,
+            file: new File(["x"], "photo.jpg"),
+            status: "added",
+          },
+        ],
+        { isActive: () => true, onComplete: done },
+      ),
+    { wrapper: withAppProviders(app) },
+  );
+
+  act(() => {
+    result.current.change(1, { tags: [first, second] });
+    result.current.finish();
+  });
+  await waitFor(() => {
+    expect(result.current.error?.reason).toBe("failed");
+  });
+  act(() => {
+    result.current.change(1, { tags: [second] });
+    result.current.finish();
+  });
+  await waitFor(() => {
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+  expect(server.images()[0]?.tags).toEqual([second, other]);
+  expect(app.calls.filter((path) => path === "admin/images/update")).toEqual(
+    [],
+  );
 });

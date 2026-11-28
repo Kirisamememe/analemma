@@ -17,6 +17,7 @@ type ListFocus = {
 /** 読み込みの後、操作した場所から結果へ focus を移す。 */
 export const useImagePageFocus = (
   fallback?: RefObject<HTMLButtonElement | null>,
+  isPreview = false,
 ) => {
   const pendingFocus = useRef<PendingFocus>(undefined);
 
@@ -29,6 +30,7 @@ export const useImagePageFocus = (
       const pending = pendingFocus.current;
 
       if (
+        isPreview ||
         element === null ||
         pending?.page !== page ||
         element === pending.from
@@ -46,7 +48,7 @@ export const useImagePageFocus = (
         element.focus();
       }
     },
-    [],
+    [isPreview],
   );
 
   const focusList = (

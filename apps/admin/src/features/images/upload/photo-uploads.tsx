@@ -6,10 +6,11 @@ import { SelectedPhoto } from "./selected-photo/selected-photo";
 import { UploadFileInput } from "./upload-file-input";
 import { UploadLeaveDialog } from "./upload-leave-dialog";
 
+import { ManageTagsLink } from "@/features/image-tags/ui/manage-tags-link";
 import { PhotoDropHint } from "@/features/images/ui/upload/photo-drop-hint";
 import { UploadNotice } from "@/features/images/ui/upload/upload-notice";
 import { useTranslate } from "@/i18n/use-translate";
-import { Stack } from "@/ui/layout";
+import { Cluster, Stack } from "@/ui/layout";
 import { PageHeader } from "@/ui/patterns";
 import { Button } from "@/ui/primitives/button";
 import { Icon } from "@/ui/primitives/graphics";
@@ -18,10 +19,15 @@ import { Modal, ModalActions, ModalSection } from "@/ui/primitives/overlays";
 type PhotoUploadsProps = {
   /** 画像を見る画面への行き先を返す関数。 */
   imageHref: (id: string) => string;
+  /** タグ管理画面の行き先。 */
+  manageHref: string;
 };
 
 /** 画像一覧の見出しと、写真を追加する Dialog。 */
-export const PhotoUploads = ({ imageHref }: PhotoUploadsProps): ReactNode => {
+export const PhotoUploads = ({
+  imageHref,
+  manageHref,
+}: PhotoUploadsProps): ReactNode => {
   const t = useTranslate();
 
   const dialog = useUploadDialog();
@@ -43,10 +49,13 @@ export const PhotoUploads = ({ imageHref }: PhotoUploadsProps): ReactNode => {
         title={t("images.title")}
         description={t("images.description")}
         actions={
-          <Button tone="primary" ref={addButton} onPress={dialog.open}>
-            <Icon name="plus" />
-            {t("imageUpload.add")}
-          </Button>
+          <Cluster gap={3}>
+            <ManageTagsLink href={manageHref} label={t("tagManager.title")} />
+            <Button tone="primary" ref={addButton} onPress={dialog.open}>
+              <Icon name="plus" />
+              {t("imageUpload.add")}
+            </Button>
+          </Cluster>
         }
       />
       {dropPage && <PhotoDropHint page={dropPage} />}

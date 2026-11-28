@@ -7,6 +7,7 @@ export const text = tv({
       body: "text-sm/5",
       lead: "text-lg/lg",
       medium: "font-500",
+      count: "text-2xs/5xl",
     },
   },
 });

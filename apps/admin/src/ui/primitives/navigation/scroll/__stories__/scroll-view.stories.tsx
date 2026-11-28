@@ -69,4 +69,8 @@ export const DialogInset: Story = {
   args: { ...Horizontal.args, inset: "modal" },
 };
 
+export const PopoverInset: Story = {
+  args: { ...Vertical.args, inset: "popover" },
+};
+
 export const Fits: Story = { args: { children: <Text>1月の写真</Text> } };

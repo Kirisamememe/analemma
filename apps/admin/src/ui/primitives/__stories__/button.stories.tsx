@@ -19,6 +19,16 @@ export const Primary: Story = { args: { tone: "primary" } };
 
 export const Secondary: Story = { args: { tone: "secondary" } };
 
+export const MutedIcon: Story = {
+  args: {
+    tone: "muted",
+    size: "sm",
+    children: undefined,
+    icon: "funnel-x",
+    "aria-label": "絞り込みを解除",
+  },
+};
+
 export const Quiet: Story = { args: { tone: "quiet" } };
 
 export const Danger: Story = { args: { tone: "danger", children: "削除する" } };

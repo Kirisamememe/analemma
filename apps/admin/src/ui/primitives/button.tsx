@@ -20,6 +20,11 @@ const button = tv({
       primary: "border-transparent bg-primary text-on-primary shadow-control",
       secondary: "bg-surface text-fg shadow-control",
       quiet: "border-transparent text-fg",
+      muted: "border-transparent bg-surface-muted text-fg",
+      option: {
+        base: "w-full justify-items-stretch border-transparent text-fg",
+        face: "min-w-0",
+      },
       dashed:
         "w-full justify-items-start border-dashed border-line-strong text-start text-fg",
       danger:
@@ -45,7 +50,11 @@ const button = tv({
     rounded: {
       control: "rounded-control",
       xs: "rounded-xs",
-      full: "relative rounded-full pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:after:rounded-full",
+      end: "shrink-0 rounded-e-full",
+      full: {
+        base: "relative max-w-full min-w-0 rounded-full pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:after:rounded-full",
+        face: "max-w-full min-w-0",
+      },
     },
     isPending: {
       true: { face: "opacity-0" },
@@ -98,13 +107,20 @@ export type PendingState =
 type ButtonProps = ButtonContent &
   PendingState & {
     /** 見た目の用途。 */
-    tone?: "primary" | "secondary" | "quiet" | "danger" | "dashed";
+    tone?:
+      | "primary"
+      | "secondary"
+      | "quiet"
+      | "danger"
+      | "dashed"
+      | "muted"
+      | "option";
     /** 高さ(`sm-to-md` は画面の幅で変わる)。 */
     size?: "row" | "card" | "md" | "sm" | "sm-to-md";
     /** `icon` で指定したアイコンの線の太さ。 */
     iconWeight?: "regular" | "bold";
     /** 角の丸み。 */
-    rounded?: "control" | "xs" | "full";
+    rounded?: "control" | "xs" | "full" | "end";
     /** 送信先のフォームの ID。 */
     form?: string | undefined;
     /** フォームを送るボタンか。 */
@@ -115,6 +131,12 @@ type ButtonProps = ButtonContent &
     onPress?: () => void;
     /** ボタンの要素(focus を移すときに使う)。 */
     ref?: Ref<HTMLButtonElement> | undefined;
+    /** 切り替えボタンの選択状態。 */
+    "aria-pressed"?: boolean | undefined;
+    /** 開閉する領域の ID。 */
+    "aria-controls"?: string;
+    /** 領域が展開されているか。 */
+    "aria-expanded"?: boolean;
     /** ボタンを説明する要素の ID。 */
     "aria-describedby"?: string | undefined;
   };
@@ -134,12 +156,18 @@ export const Button = ({
   iconWeight = "regular",
   rounded = "control",
   "aria-label": ariaLabel,
+  "aria-pressed": pressed,
+  "aria-controls": controls,
+  "aria-expanded": expanded,
   "aria-describedby": describedBy,
   children,
 }: ButtonProps): ReactNode => {
   const shownPendingLabel = isPending ? pendingLabel : undefined;
 
   const attributes = {
+    ...(pressed === undefined ? {} : { "aria-pressed": pressed }),
+    ...(expanded === undefined ? {} : { "aria-expanded": expanded }),
+    ...(controls === undefined ? {} : { "aria-controls": controls }),
     ...(ariaLabel === undefined ? {} : { "aria-label": ariaLabel }),
     ...(describedBy === undefined ? {} : { "aria-describedby": describedBy }),
     ...(form === undefined ? {} : { form }),

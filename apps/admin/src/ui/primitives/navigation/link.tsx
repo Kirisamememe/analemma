@@ -23,6 +23,8 @@ const chevron = tv({
 
 /** リンクに渡す値。 */
 export type LinkProps = {
+  /** リンクの説明を持つ要素の ID。 */
+  "aria-describedby"?: string | undefined;
   /** 行き先。 */
   href: string;
   /** 取得を待つ間も focus を保つリンクの移動方法。 */
@@ -44,6 +46,7 @@ export type LinkProps = {
 export const Link = ({
   href,
   navigation,
+  "aria-describedby": describedBy,
   variant = "inline",
   children,
   ref,
@@ -67,6 +70,7 @@ export const Link = ({
 
     return (
       <a
+        aria-describedby={describedBy}
         aria-disabled={navigation.disabled || undefined}
         className={link({
           variant,
@@ -85,8 +89,16 @@ export const Link = ({
     );
   }
 
+  const description =
+    describedBy === undefined ? {} : { "aria-describedby": describedBy };
+
   return (
-    <AriaLink className={link({ variant })} href={href} ref={ref}>
+    <AriaLink
+      {...description}
+      className={link({ variant })}
+      href={href}
+      ref={ref}
+    >
       {variant === "back" && (
         <span className={chevron()}>
           <Icon name="chevron-left" />

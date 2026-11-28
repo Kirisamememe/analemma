@@ -12,11 +12,11 @@ import type { FakeReply } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
-import { SAMPLE_IMAGES } from "@/testing/sample-photos";
+import { paginatedPhotos } from "@/testing/sample-photos";
 import { AppShell } from "@/ui/layout";
 import { Button } from "@/ui/primitives/button";
 
-const MANY = Array.from({ length: 5 }, () => SAMPLE_IMAGES).flat();
+const MANY = paginatedPhotos(60);
 
 type ListProps = {
   /** Story の状態。 */

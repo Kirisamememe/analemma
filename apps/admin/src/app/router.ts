@@ -24,6 +24,8 @@ import { FixedPagesPage } from "@/routes/fixed-pages/fixed-pages-page";
 import { NewFixedPage } from "@/routes/fixed-pages/new-fixed-page";
 import { HomePage } from "@/routes/home-page";
 import { ImagesPage } from "@/routes/images/images-page";
+import { imageSearch } from "@/routes/images/logic/image-search";
+import { ImageTagsPage } from "@/routes/images/tags/image-tags-page";
 import { ImageViewerPage } from "@/routes/images/viewer/image-viewer-page";
 import { RootLayout } from "@/routes/layout/root-layout";
 import { SignedInLayout } from "@/routes/layout/signed-in-layout";
@@ -51,6 +53,8 @@ type RouterContext = AppContext & {
     current?: {
       /** 開いた写真へのリンク。 */
       href: string;
+      /** 絞り込みと並び順を適用した一覧での位置。 */
+      index?: number;
       /** 開く前の縦方向のスクロール位置。 */
       top: number;
     };
@@ -156,12 +160,20 @@ const editFixedPageRoute = createRoute({
 const imagesRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: "/images",
+  validateSearch: imageSearch,
   component: ImagesPage,
+});
+
+const imageTagsRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: "/images/tags",
+  component: ImageTagsPage,
 });
 
 const imageViewerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/images/$id",
+  validateSearch: imageSearch,
   component: ImageViewerPage,
   errorComponent: SessionErrorPage,
   beforeLoad: checkSession, // 写真を大きく見せるため、ナビの骨組みの外に置く
@@ -185,6 +197,7 @@ const routeTree = rootRoute.addChildren([
       editFixedPageRoute,
     ]),
     imagesRoute,
+    imageTagsRoute,
     securityRoute,
     deployTokensRoute,
   ]),
@@ -259,10 +272,20 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
     if (
       fromLocation !== undefined &&
       imagePath(fromLocation.pathname) === "/images" &&
+      target !== "/images/tags" &&
       target.startsWith("/images/")
     ) {
+      const links = document.querySelectorAll<HTMLAnchorElement>(
+        'li a[href^="/images/"]',
+      );
+
+      const index = Array.from(links).findIndex(
+        (link) => imagePath(link.pathname) === target,
+      );
+
       imageListPosition.current = {
         href: target,
+        index: Math.max(index, 0),
         top: window.scrollY,
       };
     }
@@ -274,7 +297,7 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
       !inImages(imagePath(toLocation.pathname))
     ) {
       delete imageListPosition.current;
-      queryClient.removeQueries({ queryKey: IMAGES_QUERY_KEY, exact: true });
+      queryClient.removeQueries({ queryKey: IMAGES_QUERY_KEY });
     }
   });
 

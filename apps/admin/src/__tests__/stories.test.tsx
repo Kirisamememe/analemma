@@ -24,7 +24,12 @@ import * as featuresFixedPagesContentGroup from "@/features/fixed-pages/ui/__sto
 import * as imageFieldPanel from "@/features/fixed-pages/ui/__stories__/image-field-panel.stories";
 import * as fixedPageKindGuide from "@/features/fixed-pages/ui/__stories__/kind-guide.stories";
 import * as featuresImagesImageDetail from "@/features/images/detail/__stories__/image-detail.stories";
+import * as tagSearchField from "@/features/images/tags/__stories__/tag-search-field.stories";
+import * as imageStatusCounts from "@/features/images/ui/__stories__/image-status-counts.stories";
 import * as featuresImagesInfoList from "@/features/images/ui/__stories__/info-list.stories";
+import * as assignedTag from "@/features/images/ui/tags/__stories__/assigned-tag.stories";
+import * as tagControls from "@/features/images/ui/tags/__stories__/tag-controls.stories";
+import * as tagSuggestions from "@/features/images/ui/tags/__stories__/tag-suggestion.stories";
 import * as featuresImagesPhotoCarousel from "@/features/images/ui/upload/__stories__/photo-carousel.stories";
 import * as featuresImagesUploadNotice from "@/features/images/ui/upload/__stories__/upload-notice.stories";
 import * as featuresImagesImageViewer from "@/features/images/ui/viewer/__stories__/image-viewer.stories";
@@ -39,7 +44,9 @@ import * as routesLoginPage from "@/routes/auth/__stories__/login-page.stories";
 import * as routesDeployTokensPage from "@/routes/deploy-tokens/__stories__/deploy-tokens-page.stories";
 import * as routesFixedPageEditor from "@/routes/fixed-pages/__stories__/fixed-page-editor.stories";
 import * as routesFixedPagesPage from "@/routes/fixed-pages/__stories__/fixed-pages-page.stories";
+import * as routesImageTagLibrary from "@/routes/images/__stories__/image-tag-library.stories";
 import * as routesImagesPage from "@/routes/images/__stories__/images-page.stories";
+import * as routesImageTagsPage from "@/routes/images/tags/__stories__/image-tags-page.stories";
 import * as routesImageViewerPage from "@/routes/images/viewer/__stories__/image-viewer-page.stories";
 import * as layoutAppShell from "@/ui/layout/__stories__/app-shell.stories";
 import * as layoutCenter from "@/ui/layout/__stories__/center.stories";
@@ -60,6 +67,7 @@ import * as primitivesNotice from "@/ui/primitives/__stories__/notice.stories";
 import * as collectionsActionList from "@/ui/primitives/collections/__stories__/action-list.stories";
 import * as collectionsFileDropButton from "@/ui/primitives/collections/__stories__/file-drop-button.stories";
 import * as primitivesReorderableList from "@/ui/primitives/collections/__stories__/reorderable-list.stories";
+import * as tagPopover from "@/ui/primitives/collections/__stories__/tag-popover.stories";
 import * as primitivesTextArea from "@/ui/primitives/form-fields/__stories__/text-area.stories";
 import * as primitivesTextField from "@/ui/primitives/form-fields/__stories__/text-field.stories";
 import * as primitivesTextInput from "@/ui/primitives/form-fields/__stories__/text-input.stories";
@@ -68,6 +76,7 @@ import * as primitivesSelect from "@/ui/primitives/form-fields/choices/__stories
 import * as primitivesDateField from "@/ui/primitives/form-fields/date/__stories__/date-field.stories";
 import * as primitivesNumberField from "@/ui/primitives/form-fields/number/__stories__/number-field.stories";
 import * as primitivesAppMark from "@/ui/primitives/graphics/__stories__/app-mark.stories";
+import * as countBadge from "@/ui/primitives/graphics/__stories__/count-badge.stories";
 import * as primitivesIcon from "@/ui/primitives/graphics/__stories__/icon.stories";
 import * as primitivesSkeleton from "@/ui/primitives/graphics/__stories__/skeleton.stories";
 import * as primitivesSpinner from "@/ui/primitives/graphics/__stories__/spinner.stories";
@@ -88,8 +97,17 @@ import * as specimensColors from "@/ui/specimens/__stories__/colors.stories";
 import * as specimensTypography from "@/ui/specimens/__stories__/typography.stories";
 
 const MODULES = {
+  "features/images/tags/__stories__/tag-search-field.stories.tsx":
+    tagSearchField,
+  "routes/images/__stories__/image-tag-library.stories.ts":
+    routesImageTagLibrary,
+  "routes/images/tags/__stories__/image-tags-page.stories.ts":
+    routesImageTagsPage,
+  "features/images/ui/tags/__stories__/assigned-tag.stories.ts": assignedTag,
   "ui/primitives/navigation/scroll/__stories__/scroll-view.stories.tsx":
     primitivesScrollView,
+  "ui/primitives/collections/__stories__/tag-popover.stories.tsx": tagPopover,
+  "ui/primitives/graphics/__stories__/count-badge.stories.ts": countBadge,
   "features/fixed-pages/ui/__stories__/image-field-panel.stories.ts":
     imageFieldPanel,
   "components/forms/__stories__/form.stories.tsx": componentsForm,
@@ -124,6 +142,11 @@ const MODULES = {
     featuresImagesImageRows,
   "features/images/ui/viewer/__stories__/image-viewer.stories.tsx":
     featuresImagesImageViewer,
+  "features/images/ui/tags/__stories__/tag-suggestion.stories.tsx":
+    tagSuggestions,
+  "features/images/ui/tags/__stories__/tag-controls.stories.tsx": tagControls,
+  "features/images/ui/__stories__/image-status-counts.stories.ts":
+    imageStatusCounts,
   "features/images/ui/__stories__/info-list.stories.ts": featuresImagesInfoList,
   "features/images/upload/__stories__/upload-file-input.stories.ts":
     UploadFileInputStories,

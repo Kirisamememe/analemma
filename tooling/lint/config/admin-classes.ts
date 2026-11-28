@@ -18,7 +18,7 @@ type RestrictOptions = {
 };
 
 const VARIANTS = "^(?:[^:]+:)*";
-const SCALE = "xs|sm|base|lg|xl|2xl|3xl|4xl|5xl";
+const SCALE = "2xs|xs|sm|base|lg|xl|2xl|3xl|4xl|5xl";
 const SPACING = ["0", "0\\.5", "1", "1\\.5", "2", "3", "4", "6", "8", "12"];
 const OPACITY = ["5", "10", "15", "20", "30", "40", "60", "80"];
 const SIDES = "(?:[xytrblse]|bs|be)?";
@@ -28,6 +28,7 @@ const MODIFIER = "(?:/[^/]+)?";
 
 /** 管理画面の文字の役割で使う、文字の大きさと行間の組。 */
 export const TEXT_PAIRS = [
+  "2xs/base",
   "xs/lg",
   "sm/xl",
   "sm/2xl",

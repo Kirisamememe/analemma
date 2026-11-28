@@ -107,6 +107,41 @@ test("待機中の写真を選んでも、送信率は転送中の写真にだ�
   expect(dialog.queryByRole("progressbar")).toBeNull();
 });
 
+test("送信中に付けたタグを写真ごとに保ち、失敗した写真も送り直して完了すると保存する", async () => {
+  const tag = { id: crypto.randomUUID(), name: "森" };
+  const held = holdUploads({ tags: [tag] });
+  renderApp({ path: "/images", routes: held.routes });
+  await dropPhotos("woods.jpg", "lake.jpg");
+  const outer = within(await uploadsRegion());
+  const user = userEvent.setup();
+  await user.click(outer.getByRole("button", { name: "タグを付ける" }));
+
+  const picker = await screen.findByRole("dialog", {
+    name: "写真に付けるタグ",
+  });
+
+  await user.click(await within(picker).findByRole("button", { name: "森" }));
+  await user.keyboard("{Escape}");
+  const capsule = { name: "森をこの写真から外す" };
+  expect(outer.getByRole("button", capsule)).toBeDefined();
+  await user.click(outer.getByRole("button", { name: "lake.jpg" }));
+  expect(outer.queryByRole("button", capsule)).toBeNull();
+  await held.answer({ error: "INTERNAL_SERVER_ERROR", defined: false });
+  await held.answer();
+  await user.click(outer.getByRole("button", { name: "woods.jpg" }));
+  await user.click(
+    await outer.findByRole("button", { name: "woods.jpg を送り直す" }),
+  );
+  expect(outer.getByRole("button", capsule)).toBeDefined();
+  await held.answer();
+  await outer.findByText("2枚アップロード完了");
+  await user.click(outer.getByRole("button", { name: "完了" }));
+  await waitFor(() => {
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+  expect(held.server.images().map(({ tags }) => tags)).toEqual([[tag], []]);
+});
+
 test("画像一覧に落とした写真の形式と結果を確かめ、完了すると追加した写真が一覧に残る", async () => {
   const server = createImageRoutes([{ title: "前からある写真" }]);
   renderApp({ path: "/images", routes: server.routes });

@@ -27,12 +27,14 @@ describe("loadImagesPage", () => {
     );
 
     const { api } = createFakeApi(server.routes);
-    const first = await loadImagesPage(api, undefined);
+    const first = await loadImagesPage(api, {});
 
     expect(first.images).toHaveLength(50);
     expect(first.nextCursor).not.toBeNull();
 
-    const rest = await loadImagesPage(api, first.nextCursor ?? undefined);
+    const rest = await loadImagesPage(api, {
+      cursor: first.nextCursor ?? undefined,
+    });
 
     expect(rest.images.map(({ title }) => title)).toEqual(["写真 51"]);
     expect(rest.nextCursor).toBeNull();
@@ -52,7 +54,7 @@ describe("prependImage", () => {
       photo: new File(["x"], "newer.jpg", { type: "image/jpeg" }),
     });
 
-    const page = await loadImagesPage(api, undefined);
+    const page = await loadImagesPage(api, {});
 
     const withoutOlder = {
       ...page,

@@ -4,10 +4,20 @@ import {
   toImageText,
 } from "@/features/images/detail/logic/image-text";
 import { saveImage } from "@/features/images/detail/queries/image-actions";
+import {
+  changePhotoTag,
+  type PhotoTag,
+} from "@/features/images/tags/queries/change-photo-tag";
 import { loadImage } from "@/queries/image-query";
 
 /** 写真を送った後に入力するタイトルと説明。 */
-export type UploadMetadata = Pick<ImageText, "title" | "description">;
+export type UploadText = Pick<ImageText, "title" | "description">;
+
+/** 写真追加の入力。 */
+export type UploadMetadata = UploadText & {
+  /** この写真に付けるタグ。 */
+  readonly tags: readonly PhotoTag[];
+};
 
 type MetadataChange = {
   /** 画像の ID。 */
@@ -15,19 +25,45 @@ type MetadataChange = {
   /** 画面で残りの保存を続けるか。 */
   readonly isActive: () => boolean;
   /** 変更した欄。 */
-  readonly changes: Partial<UploadMetadata>;
+  readonly changes: Partial<UploadText>;
+  /** 入力で変更したタグと保存する状態。 */
+  readonly tagChanges?: ReadonlyMap<string, boolean>;
 };
 
 /** 最新の画像に、送り終えた写真のフォームで変更した欄を反映する。 */
 export const saveUploadMetadata = async (
   api: ApiClient,
-  { imageId: id, changes, isActive }: MetadataChange,
+  { imageId: id, changes, tagChanges, isActive }: MetadataChange,
 ) => {
   const latest = await loadImage(api, id);
 
   if (latest._tag === "Failed") return { _tag: "NotFound" } as const;
 
   if (!isActive()) return { _tag: "Stopped" } as const;
+
+  const existing = new Set(latest.data.tags.map((tag) => tag.id));
+
+  const writes = [...(tagChanges ?? [])].filter(
+    ([tagId, assigned]) => existing.has(tagId) !== assigned,
+  );
+
+  const results = await Promise.allSettled(
+    writes.map(([tagId, assigned]) =>
+      changePhotoTag(api, { id, tagId, assigned }),
+    ),
+  );
+
+  for (const result of results) {
+    if (result.status === "rejected") throw result.reason;
+
+    if (result.value._tag === "Failed") return { _tag: "TagGone" } as const;
+  }
+
+  if (!isActive()) return { _tag: "Stopped" } as const;
+
+  if (Object.keys(changes).length === 0) {
+    return { _tag: "Saved", image: latest.data } as const;
+  }
 
   return saveImage(api, {
     id,

@@ -10,7 +10,7 @@ import { typography } from "@/ui/typography";
 const listBoxPopover = tv({
   slots: {
     popover: [
-      "z-overlay w-(--trigger-width) overflow-y-auto overscroll-contain",
+      "z-overlay overflow-y-auto overscroll-contain",
       "rounded-control",
       overlayPanel({ animated: true }),
     ],
@@ -21,6 +21,12 @@ const listBoxPopover = tv({
       "is-hovered:state-hover is-focus-shown:focus-ring-inset is-pressed:state-pressed is-selected:bg-fg/10",
     ],
     mark: "flex h-5 shrink-0 items-center",
+  },
+  variants: {
+    width: {
+      trigger: { popover: "w-(--trigger-width)" },
+      content: { popover: "w-max max-w-full min-w-(--trigger-width)" },
+    },
   },
 });
 
@@ -40,6 +46,8 @@ export type ListBoxOption = {
 
 /** 選択肢の一覧に渡す値。 */
 type ListBoxPopoverProps = {
+  /** 一覧の幅をボタンか選択肢の文言に合わせる。 */
+  width?: "trigger" | "content";
   /** 選択肢。 */
   options: readonly ListBoxOption[];
   /** 開くボタンのどちら側に出すか。 */
@@ -54,10 +62,11 @@ type ListBoxPopoverProps = {
 export const ListBoxPopover = ({
   options,
   placement = "bottom",
+  width = "trigger",
   heading,
   onOptionPress,
 }: ListBoxPopoverProps): ReactNode => (
-  <Popover className={popover()} offset={4} placement={placement}>
+  <Popover className={popover({ width })} offset={4} placement={placement}>
     {({ isExiting }) => (
       <>
         {heading !== undefined && (

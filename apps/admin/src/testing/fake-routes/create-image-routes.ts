@@ -1,3 +1,6 @@
+import { createImageTagRoutes, type TagSeed } from "./create-image-tag-routes";
+import { imagePage, browseNeighbors, imageCounts } from "./image-browse";
+
 import type {
   FakeInput,
   FakeOutput,
@@ -19,6 +22,8 @@ export type FakeImageSeed = Partial<
 };
 
 type ImagePath =
+  | "admin/images/browseNeighbors"
+  | "admin/images/counts"
   | "admin/images/delete"
   | "admin/images/get"
   | "admin/images/list"
@@ -69,9 +74,17 @@ const isPhoto = ({ name, type }: File): boolean =>
 
 /** 画像の procedure を、状態ごと真似る作り物の server の応答を作る。 */
 export const createImageRoutes = (
-  seeds: readonly FakeImageSeed[] = [],
+  library:
+    | readonly FakeImageSeed[]
+    | {
+        /** 未使用のものも含む、管理順のタグ。 */
+        readonly tags: readonly TagSeed[];
+        /** 最初に登録してある画像。 */
+        readonly images?: readonly FakeImageSeed[];
+      } = [],
   uploaded: FakeImageSeed = {},
 ) => {
+  const seeds = "tags" in library ? (library.images ?? []) : library;
   let ticks = 0;
 
   const now = (): string => {
@@ -110,6 +123,16 @@ export const createImageRoutes = (
     .toReversed() // 古いものから作り、ID を作った順に大きくする
     .map((seed) => create(seed))
     .toReversed();
+
+  const tagRoutes = createImageTagRoutes(
+    "tags" in library ? library.tags : [],
+    {
+      images: () => images,
+      update: (apply) => {
+        images = images.map((image) => apply(image));
+      },
+    },
+  );
 
   const overrides: ReplyOverrides = {};
 
@@ -154,24 +177,20 @@ export const createImageRoutes = (
 
   return {
     routes: {
+      ...tagRoutes,
       "admin/session/get": handle("admin/session/get", () => ({
         output: { expiresAt: SESSION_EXPIRES_AT },
       })),
-      "admin/images/list": handle("admin/images/list", ({ cursor, limit }) => {
-        const after =
-          cursor === undefined
-            ? images
-            : images.filter(({ id }) => id < cursor.toLowerCase());
-
-        const page = after.slice(0, limit);
-
-        return {
-          output: {
-            images: page,
-            nextCursor: after.length > limit ? (page.at(-1)?.id ?? null) : null,
-          },
-        };
-      }),
+      "admin/images/list": handle("admin/images/list", (input) => ({
+        output: imagePage(images, input),
+      })),
+      "admin/images/counts": handle("admin/images/counts", (input) => ({
+        output: imageCounts(images, input),
+      })),
+      "admin/images/browseNeighbors": handle(
+        "admin/images/browseNeighbors",
+        (input) => browseNeighbors(images, input),
+      ),
       "admin/images/get": handle("admin/images/get", ({ id }) => {
         const image = findImage(id);
 

@@ -3,6 +3,7 @@ import { type RefObject, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Neighbor } from "@/features/images/ui/viewer/image-viewer";
+import type { ImageListOptions } from "@/queries/images-query";
 
 type PhotoSide = "previous" | "next";
 
@@ -19,10 +20,17 @@ type FocusTargets = Record<PhotoSide, boolean> & {
   retry: boolean;
 };
 
+type NavigationOptions = {
+  /** 前後への移動を今は受け付けないか。 */
+  readonly disabled: boolean;
+  /** 一覧から引き継ぐ条件。 */
+  readonly search: ImageListOptions;
+};
+
 /** キーボードで開いた写真で、同じ向きのリンクへ focus を戻す。 */
 export const useViewerNavigation = (
   back: RefObject<HTMLAnchorElement | null>,
-  disabled: boolean,
+  { disabled, search }: NavigationOptions,
 ) => {
   const { t } = useTranslation();
   const router = useRouter();
@@ -39,8 +47,11 @@ export const useViewerNavigation = (
     id === undefined
       ? undefined
       : {
-          href: router.buildLocation({ to: "/images/$id", params: { id } })
-            .href,
+          href: router.buildLocation({
+            to: "/images/$id",
+            params: { id },
+            search,
+          }).href,
           disabled,
           label: t(
             side === "next" ? "imageDetail.next" : "imageDetail.previous",

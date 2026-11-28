@@ -2,10 +2,7 @@ import { useState } from "react";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
-import {
-  type Identified,
-  orderPages,
-} from "@/features/fixed-pages/list/logic/order-pages";
+import { type Identified, orderByIds } from "@/components/logic/order-by-ids";
 import { reorderFixedPages } from "@/features/fixed-pages/list/queries/fixed-page-actions";
 import { FIXED_PAGES_QUERY_KEY } from "@/features/fixed-pages/queries/fixed-pages-query";
 import { useTranslate } from "@/i18n/use-translate";
@@ -51,7 +48,7 @@ export const useReorderFixedPages = (): FixedPagesReordering => {
 
   return {
     isSaving: reordering.isPending,
-    arrange: (pages) => orderPages(pages, order),
+    arrange: (pages) => orderByIds(pages, order),
     reorder: (ids) => {
       setOrder(ids);
       reordering.mutate(ids);

@@ -7,6 +7,8 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import type { ApiCache, PageKey, PageUpdate } from "./api-cache";
+
 import { isUnauthorized } from "@/api/api-errors";
 
 type QueryOptions<Data> = {
@@ -68,30 +70,6 @@ type MutationResult<Input, Data> = {
   readonly isError: boolean;
   /** `send` が返した操作の結果。 */
   readonly data: Data | undefined;
-};
-
-type PageUpdate<Page> = (page: Page, index: number) => Page;
-
-type ApiCache = {
-  /** 取得を中断してから、使う画面の無い取得も含めて取り直す関数。 */
-  readonly refresh: (
-    key: readonly unknown[],
-    refetchType?: "all" | "active",
-  ) => Promise<void>;
-  /** 取得を中断し、取り直さずにデータを差し替える関数。 */
-  readonly replace: (key: readonly unknown[], data: unknown) => Promise<void>;
-  /** 取得済みのデータに変更を反映する関数。 */
-  readonly update: <Data>(
-    key: readonly unknown[],
-    apply: (data: Data) => Data,
-  ) => Promise<void>;
-  /** 取得済みの一覧のページを、server の書き換えの結果に合わせる関数。 */
-  readonly updatePages: <Page>(
-    key: readonly unknown[],
-    update: PageUpdate<Page>,
-  ) => Promise<void>;
-  /** 取得と送信のキャッシュを消す関数。 */
-  readonly clear: () => void;
 };
 
 /** server のデータを読み、取得の状態を返す。 */
@@ -236,11 +214,24 @@ export const useApiCache = (): ApiCache => {
       client.setQueryData(key, data);
     },
     update,
-    updatePages: <Page>(key: readonly unknown[], apply: PageUpdate<Page>) =>
-      update<InfiniteData<Page>>(key, (data) => ({
-        ...data,
-        pages: data.pages.map(apply),
-      })),
+    updatePages: async <Page>(key: PageKey, apply: PageUpdate<Page>) => {
+      const matches = client
+        .getQueryCache()
+        .findAll(
+          "prefix" in key
+            ? { queryKey: key.prefix }
+            : { queryKey: key, exact: true },
+        );
+
+      await Promise.all(
+        matches.map((query) =>
+          update<InfiniteData<Page>>(query.queryKey, (data) => ({
+            ...data,
+            pages: data.pages.map(apply),
+          })),
+        ),
+      );
+    },
     clear: () => {
       client.clear();
     },

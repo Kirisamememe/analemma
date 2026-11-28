@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { imagePageKey, lastPageIndex } from "../image-pages";
+import { lastPageIndex } from "../image-pages";
 
 const page = (...ids: string[]) => ({ images: ids.map((id) => ({ id })) });
 
@@ -19,16 +19,5 @@ describe("lastPageIndex", () => {
 
   test("続きがあると返っても、最後に読んだページが空なら、そのページを最後とする", () => {
     expect(lastPageIndex([page("3"), page()], true)).toBe(1);
-  });
-});
-
-describe("imagePageKey", () => {
-  test("最初のページは、先頭の画像が替わっても同じ key にする", () => {
-    expect(imagePageKey(page("9").images, 0)).toBe("first");
-    expect(imagePageKey(page("10", "9").images, 0)).toBe("first");
-  });
-
-  test("続きのページは、先頭の画像の ID を key にする", () => {
-    expect(imagePageKey(page("5", "4").images, 1)).toBe("5");
   });
 });

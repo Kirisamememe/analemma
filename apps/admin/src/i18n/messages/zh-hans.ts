@@ -2,6 +2,9 @@ import type { Translation } from "@/i18n/translation";
 
 /** 簡体字中国語の訳。 */
 export const zhHans = {
+  // ---------------------------------------------
+  // 写真の画面と、固定ページの編集
+  // ---------------------------------------------
   "imageViewer.info": "照片信息",
   "imageViewer.loading": "正在加载照片。",
   "imageViewer.loadFailed": "无法加载照片",
@@ -71,6 +74,9 @@ export const zhHans = {
   "fixedPageEditor.editReady": "编辑表单已就绪。",
   "fixedPageEditor.formReady": "新建页面表单已就绪。",
   "fixedPageEditor.chooseAgain": "重新选择类型",
+  // ---------------------------------------------
+  // 共通の部品と、画面の枠
+  // ---------------------------------------------
   "app.name": "Stilus",
   "home.title": "首页",
   "navigation.main": "主要",
@@ -105,6 +111,9 @@ export const zhHans = {
   "ui.errorState.failedAgain": "仍然无法加载。",
   "ui.errorState.retryLater": "请稍后再试。",
   "ui.errorState.retry": "重试",
+  // ---------------------------------------------
+  // ログインとセキュリティ
+  // ---------------------------------------------
   "login.title": "登录 Stilus",
   "login.description": "使用为此管理后台注册的通行密钥。",
   "login.submit": "使用通行密钥登录",
@@ -134,6 +143,26 @@ export const zhHans = {
   "passkeyName.invalid": "请使用 1～64 个字符，不要包含换行等。",
   "security.title": "安全",
   "security.description": "用于登录此管理后台的通行密钥与会话。",
+  "tagManager.title": "管理标签",
+  "tagManager.tags": "标签",
+  "tagManager.count": "{{count}} 个标签",
+  "tagManager.images": "{{count}} 张照片",
+  "tagManager.add": "添加标签",
+  "tagManager.name": "标签名称",
+  "tagManager.rename": "更改标签名称",
+  "tagManager.renameTag": "更改“{{name}}”的名称",
+  "tagManager.deleteTag": "删除“{{name}}”",
+  "tagManager.deleteTitle": "要删除“{{name}}”吗？",
+  "tagManager.unused": "没有照片使用此标签。",
+  "tagManager.confirmDelete": "删除",
+  "tagManager.duplicate": "已存在同名标签。",
+  "tagManager.invalidName": "标签名称不能超过 200 个字符，也不能包含控制字符。",
+  "tagManager.gone": "此标签已不存在。",
+  "tagManager.inUse": "此标签已被照片使用，无法删除。",
+  "tagManager.editFailed": "未能保存标签更改，请重试。",
+  "tagManager.loadFailed": "未能加载标签",
+  "tagManager.orderMismatch": "标签列表已更改，请重新排序。",
+  "tagManager.reorderFailed": "未能保存标签顺序，请重试。",
   "passkeys.title": "通行密钥",
   "passkeys.add": "添加通行密钥",
   "passkeys.addDescription": "将先用当前的通行密钥确认，再创建新的通行密钥。",
@@ -165,6 +194,9 @@ export const zhHans = {
   "sessions.logOutAllTitle": "要退出所有会话吗？",
   "sessions.logOutAllFailed": "无法退出登录，请重试。",
   "passkeys.renamed": "已重命名通行密钥。",
+  // ---------------------------------------------
+  // デプロイ用のトークン
+  // ---------------------------------------------
   "deployTokens.title": "部署令牌",
   "deployTokens.description":
     "公开站点部署时用于发送种类定义的令牌。令牌的值仅在签发后显示一次。",
@@ -199,6 +231,9 @@ export const zhHans = {
   "deployTokens.reauthenticationFailed": "无法用当前的通行密钥确认。",
   "deployTokens.notFound": "此令牌已不存在。",
   "deployTokens.failed": "出现问题，请稍后重试。",
+  // ---------------------------------------------
+  // 固定ページ
+  // ---------------------------------------------
   "fixedPages.title": "固定页面",
   "fixedPages.description": "公开网站上的 About 等页面。",
   "fixedPages.loadFailed": "无法加载固定页面",
@@ -236,11 +271,27 @@ export const zhHans = {
   "fixedPageEditor.replaceImage": "更换",
   "fixedPageEditor.removeImage": "移除",
   "fixedPageEditor.missingImage": "图片已不存在",
+  // ---------------------------------------------
+  // 画像
+  // ---------------------------------------------
   "imagePicker.title": "选择图片",
   "imagePicker.none": "未选择图片",
   "imagePicker.selected": "已选 {{count}} 张",
   "imagePicker.confirm": "确认选择",
   "imagePicker.included": "已添加",
+  "photoTags.label": "标签",
+  "photoTags.add": "添加标签",
+  "photoTags.title": "这张照片的标签",
+  "photoTags.search": "搜索标签",
+  "photoTags.placeholder": "输入标签名称",
+  "photoTags.noChoices": "没有可选的标签",
+  "photoTags.create": "创建并添加“{{name}}”",
+  "photoTags.unselect": "取消选择{{name}}",
+  "photoTags.remove": "从这张照片中移除{{name}}",
+  "photoTags.loadFailed": "无法加载标签",
+  "photoTags.nameTaken": "已有同名标签，请从列表中选择。",
+  "photoTags.gone": "找不到图片或标签。",
+  "photoTags.changeFailed": "无法更改标签。",
   "imageUpload.title": "添加照片",
   "imageUpload.add": "添加照片",
   "imageUpload.selectPhoto": "要编辑的照片",
@@ -261,6 +312,30 @@ export const zhHans = {
     "已上传 {{added}}/{{total}} 张 · {{failed}} 张失败",
   "imageUpload.uploadingFile": "正在上传“{{name}}”",
   "imageUpload.dropHere": "松开即可上传并公开照片",
+  "imageFilter.all": "全部",
+  "imageFilter.untagged": "无标签",
+  "imageFilter.count": "{{count}} 张",
+  "imageFilter.matchAny": "包含任一标签",
+  "imageFilter.matchAll": "包含全部标签",
+  "imageFilter.shortAny": "任一",
+  "imageFilter.shortAll": "全部",
+  "imageFilter.match": "标签匹配条件",
+  "imageFilter.clear": "清除筛选",
+  "imageFilter.order": "排序",
+  "imageFilter.added": "添加顺序",
+  "imageFilter.title": "标题顺序",
+  "imageFilter.more": "更多标签",
+  "imageFilter.expand": "展开全部标签",
+  "imageFilter.collapse": "收起标签",
+  "imageFilter.tags": "按标签筛选",
+  "imageFilter.noTags": "没有匹配的标签",
+  "imageFilter.public": "已公开",
+  "imageFilter.private": "未公开",
+  "imageFilter.conversionFailed": "转换失败",
+  "imageFilter.statusCounts": "各状态的照片数量",
+  "imageFilter.failed": "无法读取标签筛选条件",
+  "imageFilter.empty": "没有符合条件的图片",
+  "imageFilter.showAll": "显示所有图片",
   "images.title": "图片",
   "images.description": "图片内容列表，支持拖放上传",
   "images.loading": "正在加载图片。",

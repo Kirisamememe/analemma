@@ -51,6 +51,40 @@ describe("ImageViewerPage", () => {
     session.resolve({ output: { expiresAt: "2026-01-08T00:00:00.000Z" } });
   });
 
+  test("撮影の情報の下でタグを作って付け、名前をクリックしても保ち、右端のボタンで外せる", async () => {
+    const server = createImageRoutes([{ title: "山の風景" }]);
+    renderApp({
+      path: `/images/${server.images()[0]?.id ?? ""}`,
+      routes: server.routes,
+    });
+    const user = userEvent.setup();
+    const add = await screen.findByRole("button", { name: "タグを付ける" });
+    const shot = screen.getByRole("heading", { name: "撮影の情報" });
+    expect(
+      shot.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    await user.click(add);
+    const search = await screen.findByRole("textbox", { name: "タグを検索" });
+    await user.type(search, "冬");
+    await user.click(
+      screen.getByRole("button", { name: "「冬」を作成して付ける" }),
+    );
+    await screen.findByRole("button", { name: "冬を選択から外す" });
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByText("冬"));
+    expect(server.images()[0]?.tags.map(({ name }) => name)).toEqual(["冬"]);
+    await user.click(
+      screen.getByRole("button", { name: "冬をこの写真から外す" }),
+    );
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("button", { name: "冬をこの写真から外す" }),
+      ).toBeNull();
+    });
+    expect(server.images()[0]?.tags).toEqual([]);
+    expect(document.activeElement).toBe(add);
+  });
+
   test("一覧から写真を開き、キーボードで前後に移って同じ方向のリンクに戻れる", async () => {
     const { history, ids } = setUp("/images");
 
@@ -83,10 +117,10 @@ describe("ImageViewerPage", () => {
       path: `/images/${server.images()[2]?.id ?? ""}`,
       routes: {
         ...server.routes,
-        "admin/images/neighbors": (input) =>
+        "admin/images/browseNeighbors": (input) =>
           offline
             ? { error: "INTERNAL_SERVER_ERROR", defined: false }
-            : server.routes["admin/images/neighbors"](input),
+            : server.routes["admin/images/browseNeighbors"](input),
       },
     });
 
@@ -183,10 +217,10 @@ describe("ImageViewerPage", () => {
     const get = Promise.withResolvers<FakeReply<"admin/images/get">>();
 
     const neighbors =
-      Promise.withResolvers<FakeReply<"admin/images/neighbors">>();
+      Promise.withResolvers<FakeReply<"admin/images/browseNeighbors">>();
 
     server.replyNext("admin/images/get", () => get.promise);
-    server.replyNext("admin/images/neighbors", () => neighbors.promise);
+    server.replyNext("admin/images/browseNeighbors", () => neighbors.promise);
     next.focus();
     await userEvent.keyboard("{Enter}");
     await waitFor(() => {
@@ -203,7 +237,7 @@ describe("ImageViewerPage", () => {
 
     get.resolve({ output: second });
     await heading("港の灯り");
-    neighbors.resolve({ output: { newer: first.id, older: last.id } });
+    neighbors.resolve({ output: { previous: first.id, next: last.id } });
     await waitFor(() => {
       expect(document.activeElement).toBe(
         screen.getByRole("link", { name: "次の画像" }),

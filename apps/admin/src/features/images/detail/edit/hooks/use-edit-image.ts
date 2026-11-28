@@ -7,6 +7,7 @@ import {
 } from "../../logic/image-text";
 import { mergeImageChange } from "../../logic/merge-image-change";
 import { imageSaveKey, saveImage } from "../../queries/image-actions";
+import { IMAGE_NEIGHBORS_QUERY_KEY } from "../../queries/image-neighbors-query";
 
 import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
@@ -15,7 +16,11 @@ import { useLeaveConfirmation } from "@/api/use-leave-confirmation";
 import { checkAfterSubmit, useAppForm } from "@/components/forms";
 import { type MessageKey, useTranslate } from "@/i18n/use-translate";
 import { imageQueryKey, type LoadedImage } from "@/queries/image-query";
-import { IMAGES_QUERY_KEY, updateImagePage } from "@/queries/images-query";
+import {
+  FILTERED_IMAGES_KEY,
+  IMAGES_QUERY_KEY,
+  updateImagePage,
+} from "@/queries/images-query";
 import { useFailureToast, useShowToast } from "@/ui/primitives/overlays";
 
 const INVALID: Readonly<Record<"title" | "description" | "alt", MessageKey>> = {
@@ -68,6 +73,8 @@ export const useEditImage = ({ image, onClose }: EditImageDialogProps) => {
             IMAGES_QUERY_KEY,
             updateImagePage(result.image.id, apply),
           ),
+          refresh(FILTERED_IMAGES_KEY, "active"),
+          refresh(IMAGE_NEIGHBORS_QUERY_KEY, "active"),
         ]);
         leaving.leave();
         onClose();
@@ -78,7 +85,7 @@ export const useEditImage = ({ image, onClose }: EditImageDialogProps) => {
         onClose();
         await Promise.all([
           refresh(imageQueryKey(id)),
-          updatePages(IMAGES_QUERY_KEY, updateImagePage(id)),
+          updatePages({ prefix: IMAGES_QUERY_KEY }, updateImagePage(id)),
         ]);
       }
     },
@@ -86,6 +93,7 @@ export const useEditImage = ({ image, onClose }: EditImageDialogProps) => {
       failure.show(t("imageDetail.saveFailed"));
       void refresh(imageQueryKey(image.id), "active");
       void refresh(IMAGES_QUERY_KEY, "active");
+      void refresh(IMAGE_NEIGHBORS_QUERY_KEY, "active");
     },
   });
 
