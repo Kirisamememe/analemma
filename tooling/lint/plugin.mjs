@@ -1,5 +1,5 @@
+import noLintSuppression from "./rules/comments/no-lint-suppression.mjs";
 import noStandaloneComment from "./rules/comments/no-standalone-comment.mjs";
-import requireDisableReason from "./rules/comments/require-disable-reason.mjs";
 import tsdocRoleOnly from "./rules/comments/tsdoc-role-only.mjs";
 import noCatchOutsideEntry from "./rules/errors/no-catch-outside-entry.mjs";
 import adminModuleLocation from "./rules/modules/admin-module-location.mjs";
@@ -10,6 +10,7 @@ import noDynamicImport from "./rules/modules/no-dynamic-import.mjs";
 import noInlineParameterType from "./rules/modules/no-inline-parameter-type.mjs";
 import requireJsxInTsx from "./rules/modules/require-jsx-in-tsx.mjs";
 import noEffectOutsideAllowedHook from "./rules/react/no-effect-outside-allowed-hook.mjs";
+import noJsxLogic from "./rules/react/no-jsx-logic.mjs";
 import noReactInLogic from "./rules/react/no-react-in-logic.mjs";
 import maxClassesPerString from "./rules/styles/max-classes-per-string.mjs";
 import stylingBoundary from "./rules/styles/styling-boundary.mjs";
@@ -34,10 +35,11 @@ const plugin = {
     "no-effect-outside-allowed-hook": noEffectOutsideAllowedHook,
     "no-focused-test": noFocusedTest,
     "no-inline-parameter-type": noInlineParameterType,
+    "no-jsx-logic": noJsxLogic,
+    "no-lint-suppression": noLintSuppression,
     "no-markup-test": noMarkupTest,
     "no-react-in-logic": noReactInLogic,
     "no-standalone-comment": noStandaloneComment,
-    "require-disable-reason": requireDisableReason,
     "require-jsx-in-tsx": requireJsxInTsx,
     "require-sibling-test": requireSiblingTest,
     "styling-boundary": stylingBoundary,

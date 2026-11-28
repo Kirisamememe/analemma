@@ -1,32 +1,53 @@
 /** 英語の訳で、ほかの言語のキーと引数の出どころ。 */
 export const en = {
+  // ---------------------------------------------
+  // 写真の画面と、固定ページの編集
+  // ---------------------------------------------
+  "imageViewer.info": "Photo information",
+  "imageViewer.loading": "Loading photo…",
+  "imageViewer.loadFailed": "Could not load the photo",
   "fixedPageEditor.new": "New fixed page",
   "fixedPageEditor.edit": "Edit fixed page",
   "fixedPageEditor.chooseKind": "Choose a kind",
+  "fixedPageEditor.addKindTitle": "How to add a fixed page kind",
+  "fixedPageEditor.addKindSummary":
+    "Add the kind to the public site’s definitions file and send it to the CMS during deployment.",
+  "fixedPageEditor.addKindExample": "Definition and example command",
+  "fixedPageEditor.defineKind":
+    "In the public site’s definitions file, use defineKind from @analemma/client to define the kind and add it to the file’s default export array.",
+  "fixedPageEditor.refreshAfterDeploy":
+    "After the command succeeds, reload this page to select the new kind.",
+  "fixedPageEditor.deployKind":
+    "During deployment, set ANALEMMA_URL to the internal CMS URL and ANALEMMA_DEPLOY_TOKEN to your deploy token. Run the command with the path to your definitions file, as in this example.",
   "fixedPageEditor.emptyKinds": "No kinds yet",
   "fixedPageEditor.kindGone": "This kind no longer exists.",
   "fixedPageEditor.pageGone": "This fixed page no longer exists.",
-  "fixedPageEditor.loading": "Loading…",
   "fixedPageEditor.loadFailed": "Could not load the fixed page",
+  "fixedPageEditor.kindRefreshFailed": "Could not refresh the kind definition.",
+  "fixedPageEditor.kindsRefreshFailed": "Could not refresh the list of kinds.",
+  "fixedPageEditor.reloadKinds": "Reload",
   "fixedPageEditor.kindsLoadFailed": "Could not load kinds",
   "fixedPageEditor.kindLoadFailed": "Could not load the kind definition",
   "fixedPageEditor.kindLoadFailedDescription":
     "The content fields come from the kind definition. Check your connection, then try again.",
   "fixedPageEditor.slug": "Slug",
   "fixedPageEditor.title": "Title",
-  "fixedPageEditor.slugHint":
+  "fixedPageEditor.guide.slug":
     "Use up to 100 lowercase letters and digits, with single hyphens between words.",
   "fixedPageEditor.invalidSlug": "Check the characters and length of the slug.",
   "fixedPageEditor.invalidTitle":
     "Enter a title of 1–200 characters without line breaks.",
   "fixedPageEditor.slugTaken": "Another fixed page already uses this slug.",
   "fixedPageEditor.save": "Save",
+  "fixedPageEditor.saving": "Saving fixed page",
   "fixedPageEditor.saved": "Fixed page updated.",
   "fixedPageEditor.created": "Fixed page created.",
   "fixedPageEditor.saveFailed":
     "Could not save the fixed page. Please try again.",
   "fixedPageEditor.invalidContent":
     "Some values could not be saved. Fix the fields marked with errors.",
+  "fixedPageEditor.updatedFields":
+    "The fields have changed. Copy your unsaved changes before reloading the page.",
   "fixedPageEditor.changedKind":
     "The kind definition may have changed. Reload the page to check the fields.",
   "fixedPageEditor.issue.type": "Enter a value.",
@@ -40,6 +61,7 @@ export const en = {
   "fixedPageEditor.down": "Move {{label}} {{position}} down",
   "fixedPageEditor.remove": "Remove {{label}} {{position}}",
   "fixedPageEditor.add": "Add {{label}}",
+  "fixedPageEditor.addLimit": "You can add up to {{limit}}.",
   "fixedPageEditor.backToList": "Fixed pages",
   "fixedPageEditor.delete": "Delete fixed page",
   "fixedPageEditor.leaveTitle": "You have unsaved changes",
@@ -47,17 +69,17 @@ export const en = {
     "If you leave this page, your unsaved changes will be lost.",
   "fixedPageEditor.stay": "Keep editing",
   "fixedPageEditor.leave": "Discard changes",
-  "fixedPageEditor.urlHint": "Enter a URL starting with http:// or https://.",
+  "fixedPageEditor.guide.url": "Enter a URL starting with http:// or https://.",
   "fixedPageEditor.unboundIssue": "{{path}}: {{message}}",
-  "fixedPageEditor.moveUp": "Up",
-  "fixedPageEditor.moveDown": "Down",
-  "fixedPageEditor.removeItem": "Remove",
   "fixedPageEditor.newDescription":
     "Choose a kind, then enter the slug, title, and content.",
   "fixedPageEditor.kindOf": "Kind: {{kind}}",
-  "fixedPageEditor.emptyKindsDescription":
-    "Kinds appear here after the public site sends its kind definitions during deployment.",
+  "fixedPageEditor.editReady": "The edit form is ready.",
+  "fixedPageEditor.formReady": "The new page form is ready.",
   "fixedPageEditor.chooseAgain": "Choose another kind",
+  // ---------------------------------------------
+  // 共通の部品と、画面の枠
+  // ---------------------------------------------
   "app.name": "Stilus",
   "home.title": "Home",
   "navigation.main": "Main",
@@ -73,6 +95,7 @@ export const en = {
   "notFound.description": "There is no page at {{path}}.",
   "notFound.backHome": "Back to home",
   "ui.pending": "Working",
+  "ui.loading": "Loading",
   "ui.dateField.incomplete": "Enter the year, month, and day.",
   "ui.numberField.decrease": "Decrease {{label}}",
   "ui.numberField.increase": "Increase {{label}}",
@@ -81,11 +104,19 @@ export const en = {
   "ui.openNav": "Open navigation",
   "ui.closeNav": "Close navigation",
   "ui.close": "Close",
+  "ui.guide.withHint": "{{hint}} {{length}}",
+  "ui.guide.characterLimit": "Enter up to {{max}} characters.",
+  "ui.guide.characterMinimum": "Enter at least {{min}} characters.",
+  "ui.guide.characterRange": "Enter {{min}}–{{max}} characters.",
+  "ui.optional": "Optional",
   "ui.required": "Required",
   "ui.errorState.description": "Check your connection, then try again.",
   "ui.errorState.failedAgain": "Still could not load.",
   "ui.errorState.retryLater": "Wait a moment, then try again.",
   "ui.errorState.retry": "Try again",
+  // ---------------------------------------------
+  // ログインとセキュリティ
+  // ---------------------------------------------
   "login.title": "Sign in to Stilus",
   "login.description": "Use a passkey you registered for this admin panel.",
   "login.submit": "Sign in with a passkey",
@@ -97,7 +128,7 @@ export const en = {
   "enroll.title": "Register a passkey",
   "enroll.description": "Create a passkey to sign in to this admin panel.",
   "enroll.name": "Passkey name",
-  "enroll.nameDescription":
+  "enroll.guide.name":
     "A name to tell your passkeys apart, such as the device.",
   "enroll.submit": "Register the passkey",
   "enroll.missingToken":
@@ -119,6 +150,28 @@ export const en = {
   "security.title": "Security",
   "security.description":
     "Passkeys and sessions used to sign in to this admin panel.",
+  "tagManager.title": "Manage tags",
+  "tagManager.tags": "Tags",
+  "tagManager.count": "Tags: {{count}}",
+  "tagManager.images": "Photos: {{count}}",
+  "tagManager.add": "Add tag",
+  "tagManager.name": "Tag name",
+  "tagManager.rename": "Rename tag",
+  "tagManager.renameTag": "Rename {{name}}",
+  "tagManager.deleteTag": "Delete {{name}}",
+  "tagManager.deleteTitle": "Delete “{{name}}”?",
+  "tagManager.unused": "No photos use this tag.",
+  "tagManager.confirmDelete": "Delete",
+  "tagManager.duplicate": "A tag with this name already exists.",
+  "tagManager.invalidName":
+    "Enter a tag name of up to 200 characters without control characters.",
+  "tagManager.gone": "This tag no longer exists.",
+  "tagManager.inUse": "This tag is in use and cannot be deleted.",
+  "tagManager.editFailed": "Could not save the tag change. Please try again.",
+  "tagManager.loadFailed": "Could not load tags",
+  "tagManager.orderMismatch":
+    "The list of tags has changed. Reorder the updated list.",
+  "tagManager.reorderFailed": "Could not save the tag order. Please try again.",
   "passkeys.title": "Passkeys",
   "passkeys.add": "Add a passkey",
   "passkeys.addDescription":
@@ -135,7 +188,6 @@ export const en = {
     "You will confirm with a current passkey. Other browsers will be signed out.",
   "passkeys.cancel": "Cancel",
   "passkeys.save": "Save",
-  "passkeys.loading": "Loading passkeys.",
   "passkeys.loadFailed": "Could not load passkeys",
   "passkeys.added": "The passkey was added.",
   "passkeys.deleted":
@@ -155,6 +207,9 @@ export const en = {
   "sessions.logOutAllTitle": "Sign out everywhere?",
   "sessions.logOutAllFailed": "Could not sign out. Please try again.",
   "passkeys.renamed": "The passkey was renamed.",
+  // ---------------------------------------------
+  // デプロイ用のトークン
+  // ---------------------------------------------
   "deployTokens.title": "Deploy tokens",
   "deployTokens.description":
     "Your site's deploy uses these tokens to send kind definitions. A token is shown only once, right after it is issued.",
@@ -163,7 +218,7 @@ export const en = {
   "deployTokens.issueDescription":
     "You will confirm with a current passkey before the token is issued.",
   "deployTokens.name": "Token name",
-  "deployTokens.nameDescription":
+  "deployTokens.guide.name":
     "A name that tells where it is used (such as Production deploy).",
   "deployTokens.invalidName": "Use 1 to 64 characters, without line breaks.",
   "deployTokens.cancel": "Cancel",
@@ -181,7 +236,6 @@ export const en = {
   "deployTokens.close": "Close",
   "deployTokens.dates": "Issued {{created}} · Last used {{lastUsed}}",
   "deployTokens.datesUnused": "Issued {{created}} · Never used",
-  "deployTokens.loading": "Loading tokens.",
   "deployTokens.loadFailed": "Could not load tokens",
   "deployTokens.emptyTitle": "No tokens yet",
   "deployTokens.emptyDescription": "Issue a token for your site's deploy.",
@@ -195,9 +249,11 @@ export const en = {
     "Could not confirm with a current passkey.",
   "deployTokens.notFound": "This token no longer exists.",
   "deployTokens.failed": "Something went wrong. Please try again later.",
+  // ---------------------------------------------
+  // 固定ページ
+  // ---------------------------------------------
   "fixedPages.title": "Fixed pages",
   "fixedPages.description": "Pages such as About on the public site.",
-  "fixedPages.loading": "Loading fixed pages.",
   "fixedPages.loadFailed": "Could not load fixed pages",
   "fixedPages.emptyTitle": "No fixed pages yet",
   "fixedPages.emptyDescription": "Fixed pages you create will be listed here.",
@@ -230,4 +286,198 @@ export const en = {
   "fixedPages.deleted": "“{{title}}” was deleted.",
   "fixedPages.deleteFailed":
     "Could not delete the fixed page. Please try again.",
+  "fixedPageEditor.imageAction": "{{action}} ({{target}})",
+  "fixedPageEditor.chooseImage": "Choose from library",
+  "fixedPageEditor.replaceImage": "Replace",
+  "fixedPageEditor.removeImage": "Remove",
+  "fixedPageEditor.missingImage": "Image no longer exists",
+  // ---------------------------------------------
+  // 画像
+  // ---------------------------------------------
+  "imagePicker.title": "Choose images",
+  "imagePicker.none": "No image selected",
+  "imagePicker.selected": "Images selected: {{count}}",
+  "imagePicker.confirm": "Confirm selection",
+  "imagePicker.included": "Already added",
+  "photoTags.label": "Tags",
+  "photoTags.add": "Add a tag",
+  "photoTags.title": "Tags for this photo",
+  "photoTags.search": "Search tags",
+  "photoTags.placeholder": "Enter a tag name",
+  "photoTags.noChoices": "No tags available",
+  "photoTags.create": "Create and add “{{name}}”",
+  "photoTags.unselect": "Deselect {{name}}",
+  "photoTags.remove": "Remove {{name}} from this photo",
+  "photoTags.loadFailed": "Could not load tags",
+  "photoTags.nameTaken":
+    "A tag with this name already exists. Select it from the list.",
+  "photoTags.gone": "The image or tag could not be found.",
+  "photoTags.changeFailed": "Could not change tags.",
+  "imageUpload.title": "Add photos",
+  "imageUpload.add": "Add photos",
+  "imageUpload.selectPhoto": "Photo to edit",
+  "imageUpload.previousPhoto": "Previous photo",
+  "imageUpload.nextPhoto": "Next photo",
+  "imageUpload.noPreview": "Preview unavailable",
+  "imageUpload.position": "{{current}} / {{total}}",
+  "imageUpload.editPhoto": "Show photo to edit",
+  "imageUpload.finish": "Done",
+  "imageUpload.notice.converting":
+    "Converting: {{count}}. Conversion continues after you close this.",
+  "imageUpload.notice.unreadable":
+    "Unreadable: {{count}}. Add different files.",
+  "imageUpload.notice.retryable": "Can be sent again: {{count}}.",
+  "imageUpload.notice.rejected": "Unsupported format or size: {{count}}.",
+  "imageUpload.notice.allFailed": "All {{total}} failed",
+  "imageUpload.notice.sending": "{{added}} of {{total}} uploaded",
+  "imageUpload.notice.done": "{{total}} uploaded",
+  "imageUpload.notice.failed":
+    "{{added}}/{{total}} uploaded · {{failed}} failed",
+  "imageUpload.uploadingFile": "Uploading {{name}}",
+  "imageUpload.dropHere": "Drop photos to upload and publish",
+  "imageFilter.all": "All",
+  "imageFilter.untagged": "Untagged",
+  "imageFilter.count": "Photos: {{count}}",
+  "imageFilter.matchAny": "Match any",
+  "imageFilter.matchAll": "Match all",
+  "imageFilter.shortAny": "Any",
+  "imageFilter.shortAll": "All",
+  "imageFilter.match": "Tag matching",
+  "imageFilter.clear": "Clear tag filters",
+  "imageFilter.order": "Sort photos",
+  "imageFilter.added": "Date added",
+  "imageFilter.title": "Title",
+  "imageFilter.more": "More tags",
+  "imageFilter.expand": "Show all tags",
+  "imageFilter.collapse": "Collapse tags",
+  "imageFilter.tags": "Filter by tag",
+  "imageFilter.noTags": "No matching tags",
+  "imageFilter.public": "Public",
+  "imageFilter.private": "Private",
+  "imageFilter.conversionFailed": "Failed",
+  "imageFilter.loadingStatus": "Loading statuses…",
+  "imageFilter.statusCounts": "Photos by status",
+  "imageFilter.failed": "Could not load tag filters",
+  "imageFilter.empty": "No photos match these filters",
+  "imageFilter.showAll": "Show all photos",
+  "images.title": "Images",
+  "images.description":
+    "Your image library. Drag and drop photos here to upload them.",
+  "images.loading": "Loading images.",
+  "images.loadFailed": "Could not load images",
+  "images.refreshFailed": "Could not refresh the image list",
+  "images.moreFailed": "Could not load more images",
+  "images.emptyTitle": "No images yet",
+  "images.emptyDescription":
+    "Images you upload or import from Dropbox will be listed here.",
+  "images.announceConverted": "“{{title}}” finished converting.",
+  "images.announceUnconverted": "“{{title}}” could not be converted.",
+  "images.untitled": "Untitled",
+  "images.unpublished": "Unpublished",
+  "images.noDeliveryImage": "No image to show yet",
+  "images.converting": "Converting",
+  "images.conversionFailed": "Conversion failed",
+  "images.convertingImage": "Creating the display image",
+  "images.unreadable": "Unreadable photo",
+  "images.unreadableDetail":
+    "This photo could not be read. The file is damaged or in an unsupported format. Delete it and add another file.",
+  "images.interrupted": "Conversion interrupted",
+  "images.interruptedDetail":
+    "A server problem stopped the conversion. Delete it and add the photo again.",
+  "images.loadMore": "Load more",
+  "imageUpload.choose": "Choose photos",
+  "imageUpload.showPhoto": "View photo",
+  "imageUpload.guide.file":
+    "Select or drop photos to publish immediately. Use JPEG, PNG, WebP, AVIF or HEIC, up to {{limit}} each.",
+  "imageUpload.status.waiting": "Queued",
+  "imageUpload.status.sending": "Uploading",
+  "imageUpload.status.added": "Added",
+  "imageUpload.status.converting": "Converting",
+  "imageUpload.retryFailed":
+    "Could not delete the failed image, so the photo was not sent again.",
+  "imageUpload.status.too-large": "Too large",
+  "imageUpload.status.unsupported": "Unsupported",
+  "imageUpload.status.failed": "Not sent",
+  "imageUpload.status.interrupted": "Not converted",
+  "imageUpload.status.unreadable": "Unreadable",
+  "imageUpload.problem": "{{name}}: {{message}}",
+  "imageUpload.retry": "Retry",
+  "imageUpload.retryPhoto": "Retry {{name}}",
+  "imageUpload.leaveTitle": "Leave photo upload?",
+  "imageUpload.leaveDescription":
+    "Leaving discards queued photos and unsaved titles and descriptions. A photo already uploading will appear in the list when its upload finishes.",
+  "imageUpload.stay": "Stay on this page",
+  "imageUpload.leave": "Leave this page",
+  "imageUpload.discardTitle": "Discard photos that were not added?",
+  "imageUpload.discardDescription":
+    "Photos that were not added: {{count}}. If you finish now, you can no longer retry them, and anything you entered for them is lost.",
+  "imageUpload.keep": "Go back",
+  "imageUpload.discard": "Discard and finish",
+  "imageDetail.backToList": "Back to list",
+  "imageDetail.untitled": "Untitled image",
+  "imageDetail.loading": "Loading the image.",
+  "imageDetail.loadingInfo": "Loading photo details…",
+  "imageDetail.loadingNeighbors": "Checking the previous and next images…",
+  "imageDetail.neighborsFailed": "Could not load the previous and next images",
+  "imageDetail.loadFailed": "Could not load the image",
+  "imageDetail.gone": "This image no longer exists.",
+  "imageDetail.published": "Published",
+  "imageDetail.unpublished": "Unpublished",
+  "imageDetail.added": "Added {{date}}",
+  "imageDetail.title": "Title",
+  "imageDetail.description": "Description",
+  "imageDetail.alt": "Alt text",
+  "imageDetail.guide.alt":
+    "Text that tells people who can’t see the photo what it shows.",
+  "imageDetail.titlePlaceholder": "Example: Morning mist on the lake",
+  "imageDetail.descriptionPlaceholder":
+    "Example: I waited by the lake at dawn for the mist to lift.",
+  "imageDetail.edit": "Edit",
+  "imageDetail.leavingWhileSaving": "Saving the image",
+  "imageDetail.savingWillContinue":
+    "Saving will continue if you leave. If the save fails, your changes will be lost.",
+  "imageDetail.waitForSave": "Wait for the result",
+  "imageDetail.leaveDuringSave": "Leave this page",
+  "imageDetail.discardTitle": "You have unsaved changes",
+  "imageDetail.discardDescription":
+    "If you close the editor, your unsaved changes will be lost.",
+  "imageDetail.continueEditing": "Keep editing",
+  "imageDetail.discard": "Discard changes",
+  "imageDetail.editTitle": "Edit title and description",
+  "imageDetail.save": "Save",
+  "imageDetail.cancel": "Cancel",
+  "imageDetail.saved": "The image was updated.",
+  "imageDetail.saveFailed": "Could not save the image. Please try again.",
+  "imageDetail.invalidTitle":
+    "Enter a title of up to 200 characters, without line breaks.",
+  "imageDetail.invalidDescription":
+    "Enter a description of up to 5,000 characters.",
+  "imageDetail.invalidAlt":
+    "Enter alt text of up to 1,000 characters, without line breaks.",
+  "imageDetail.publish": "Publish",
+  "imageDetail.unpublish": "Unpublish",
+  "imageDetail.publishDone": "The image was published.",
+  "imageDetail.unpublishTitle": "Unpublish “{{title}}”?",
+  "imageDetail.unpublishDone": "The image was unpublished.",
+  "imageDetail.publicationFailed":
+    "Could not change whether the image is published. Please try again.",
+  "imageDetail.delete": "Delete image",
+  "imageDetail.deleteTitle": "Delete “{{title}}”?",
+  "imageDetail.deleteDescription":
+    "A deleted image cannot be restored. It will also disappear from the public site.",
+  "imageDetail.confirmDelete": "Delete",
+  "imageDetail.deleted": "“{{title}}” was deleted.",
+  "imageDetail.deleteFailed": "Could not delete the image. Please try again.",
+  "imageDetail.previous": "Previous image",
+  "imageDetail.next": "Next image",
+  "imageDetail.shotHeading": "Shot details",
+  "imageDetail.noShotInfo": "No shot details.",
+  "imageDetail.takenAt": "Taken",
+  "imageDetail.takenAtWithOffset": "{{dateTime}} (UTC{{offset}})",
+  "imageDetail.camera": "Camera",
+  "imageDetail.lens": "Lens",
+  "imageDetail.focalLength": "Focal length",
+  "imageDetail.fNumber": "Aperture",
+  "imageDetail.exposureTime": "Shutter speed",
+  "imageDetail.iso": "ISO",
 } as const satisfies Readonly<Record<string, string>>;

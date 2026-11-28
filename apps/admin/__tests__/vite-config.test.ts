@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { Script, createContext } from "node:vm";
 import { build, createServer } from "vite";
 
-import { DEV_API_PATH, DEV_ORIGIN } from "../vite.config";
+import { DEV_ORIGIN, DEV_PROXY_PATH } from "../vite.config";
 
 const ADMIN_ROOT = fileURLToPath(new URL("../", import.meta.url));
 
@@ -21,6 +21,8 @@ type Built = {
   readonly html: string;
   /** CSS のファイルをつないだ中身。 */
   readonly css: string;
+  /** JS の chunk をつないだ中身。 */
+  readonly js: string;
 };
 
 const buildAdmin = async (): Promise<Built> => {
@@ -46,7 +48,11 @@ const buildAdmin = async (): Promise<Built> => {
       )
       .join("\n");
 
-  return { html: sourceOf(/^index\.html$/v), css: sourceOf(/\.css$/v) };
+  const js = files
+    .flatMap((file) => (file.type === "chunk" ? [file.code] : []))
+    .join("\n");
+
+  return { html: sourceOf(/^index\.html$/v), css: sourceOf(/\.css$/v), js };
 };
 
 /** head の script を流す、作り物のブラウザ。 */
@@ -87,11 +93,19 @@ const runBootScript = (
 
 let built: Built;
 
+const BUILD_TIMEOUT_MS = 60_000; // コンパイラの変換を含むビルドは、遅い環境では hook の既定の5秒を超える
+
 beforeAll(async () => {
   built = await buildAdmin();
-});
+}, BUILD_TIMEOUT_MS);
 
 describe("本番のビルド", () => {
+  test("部品と hook を、React Compiler のキャッシュを使う形に変換すること", () => {
+    expect(built.js.split("react.memo_cache_sentinel").length).toBeGreaterThan(
+      10,
+    );
+  });
+
   test("CSS の light-dark() を、Lightning CSS の変数に書き換えない", () => {
     expect(built.css).toContain("light-dark(");
     expect(built.css).not.toContain("--lightningcss-");
@@ -138,7 +152,7 @@ describe("開発のときの origin", () => {
 });
 
 describe("開発のときの import", () => {
-  test.each(["../src/routes/login-page.tsx", "../.storybook/story-frame.tsx"])(
+  test.each(["../src/routes/home-page.tsx", "../.storybook/story-frame.tsx"])(
     "%s から別名で src/ のモジュールを解決すること",
     async (path) => {
       const server = await createServer({
@@ -180,7 +194,7 @@ type Received = {
 };
 
 describe("開発のときのプロキシ", () => {
-  test("/api/ で始まるパスを server へ流し、Origin・Sec-Fetch-Site・Set-Cookie をそのまま渡す", async () => {
+  test("/api/ と /media/ で始まるパスを server へ流し、Origin・Sec-Fetch-Site・Set-Cookie をそのまま渡す", async () => {
     using upstream = Bun.serve({
       port: 0,
       fetch: (request) =>
@@ -206,7 +220,7 @@ describe("開発のときのプロキシ", () => {
       server: {
         port: 0,
         strictPort: false,
-        proxy: { [DEV_API_PATH]: { target: upstream.url.origin } },
+        proxy: { [DEV_PROXY_PATH]: { target: upstream.url.origin } },
       },
     });
 
@@ -220,7 +234,12 @@ describe("開発のときのプロキシ", () => {
         headers: { Origin: DEV_ORIGIN, "Sec-Fetch-Site": "same-origin" },
       });
 
+      const media = await fetch(new URL("/media/abc/640.avif", base), {
+        headers: { "Sec-Fetch-Site": "same-origin" },
+      });
+
       const page = await fetch(new URL("/api-guide", base));
+      const mediaPage = await fetch(new URL("/media-kit", base));
 
       expect(await api.json()).toEqual({
         path: "/api/auth/login/options",
@@ -230,7 +249,13 @@ describe("開発のときのプロキシ", () => {
       expect(api.headers.get("set-cookie")).toBe(
         "analemma_session=token; HttpOnly; SameSite=Strict; Path=/",
       );
+      expect(await media.json()).toEqual({
+        path: "/media/abc/640.avif",
+        origin: null,
+        site: "same-origin",
+      });
       expect(page.headers.get("content-type")).toStartWith("text/html");
+      expect(mediaPage.headers.get("content-type")).toStartWith("text/html");
     } finally {
       await server.close();
     }

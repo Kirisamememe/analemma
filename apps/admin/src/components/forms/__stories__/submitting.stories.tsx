@@ -70,7 +70,7 @@ const SubmittingForm = ({
             <form.AppField name="title">
               {(field) => (
                 <field.TextField
-                  description="保存を押すと、検証が終わるまで入力を止めます。"
+                  description="保存を押すと、検証が終わるまで入力を止めます"
                   label="タイトル"
                 />
               )}
@@ -90,7 +90,11 @@ const SubmittingForm = ({
             <form.AppField name="season">
               {(field) => <field.Select label="季節" options={OPTIONS} />}
             </form.AppField>
-            <Button isPending={isSubmitting} type="submit">
+            <Button
+              pendingLabel="処理中"
+              isPending={isSubmitting}
+              type="submit"
+            >
               保存
             </Button>
             {saved !== undefined && (

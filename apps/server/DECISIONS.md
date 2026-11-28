@@ -16,6 +16,7 @@ feature ごとにフォルダを分け、中を controller / service / repositor
 - **共通の概念も feature にする**:公開状態の判定や slug の履歴のように、複数のコンテンツの型が使う概念も `features/` に置く。`shared/`・`common/` のような置き場を作ると、何でも入る場所になる。
 - **ファイル**:1ファイルに、1つの procedure を置く。関係する小さな関数(同じテーブルの query、同じ概念の小さな純粋関数)は、コードの行数が200行以下なら、1つのファイルにまとめてよい(ユーザーの依頼で、エージェントが決めた)。関数ごとにファイルを分けると、小さなファイルで feature のフォルダの10件がすぐに埋まる。200行は、export できる関数の数を問わない境目(`tooling/DECISIONS.md` の `max-exported-functions`)と同じ。名前は、procedure と1つの関数だけのファイルは動詞から始まる kebab-case(`get-post.ts`、`decide-publish.ts`、`to-post-detail.ts`)、まとめたファイルはテーブルか概念の名前(`session.query.ts`、`secret-token.ts`)にする。
 - **DB に触れるファイルは用途ごとの `queries/` に置く**:同じ用途の procedure や判断に近い場所に置き、DB を操作するファイルを見つけやすくする(ユーザーが決めた)。feature の外で Drizzle と DB のドライバを値として import できるのは、`*.query.ts`・`src/db/`・`src/platform/`(DB の接続を作る場所)だけにする。`src/main.ts` は Bun の API は使えるが、DB には触れない。DB を差し替えるときに直す場所が、名前で分かる。
+- **server とコマンドの起動**:環境変数の検証・待ち受ける順・管理画面のビルドの読み込みを `src/platform/startup/` にまとめる。環境変数の検証は、migration と登録用 URL のコマンドも起動時に使う。DB の接続・clock・logger はリクエストの処理でも使うので、platform の直下に置く。
 - **Bun 専用の API は `src/platform/` と `src/main.ts` だけ**:それ以外は Web 標準で書き、実行環境を替えても直す場所を限る。
 - **feature の外部依存**:procedure と mapper は `@analemma/contract` から入出力の型を取る。contract の定義から推論した型を使うと、API の形が変わったときに型検査でわかる。HTTP のライブラリは、リクエストを受けるコードと `src/platform/` に集める。Drizzle は feature の用途ごとの `queries/` にある `*.query.ts` で直接使う。テーブル定義からの型推論を保ったまま DB の読み書きを1つのファイルで読めるようにするため。
 - **テーブルに書き込めるのは、持ち主の feature だけ**:読むのはどこからでもよい。トップページの集約のような、読むだけの feature が他のテーブルを join できるようにする。
@@ -33,7 +34,7 @@ feature ごとにフォルダを分け、中を controller / service / repositor
 
 ## エラーと依存(Effect から取り入れた考え方)
 
-- 想定内の失敗は `_tag` 付きの判別共用体で返し、想定外の失敗は throw して入口で 500 とログにする。どの失敗かが型に出るので、扱い忘れを `switch` の網羅性の検査で見つけられる。try/catch と `.catch()` は、入口と dispatcher の外では lint で止める(入口に数える場所は `tooling/DECISIONS.md`)。
+- 想定内の失敗は `_tag` 付きの判別共用体で返し、想定外の失敗は throw して入口でログにする(HTTP の入口は 500 を返し、リクエストの外で流す処理は1件ごとの進み具合に書く)。どの失敗かが型に出るので、扱い忘れを `switch` の網羅性の検査で見つけられる。try/catch と `.catch()` は、入口と dispatcher の外では lint で止める(入口に数える場所は `tooling/DECISIONS.md`)。
 - 依存は oRPC の context で明示的に渡す。グローバルなシングルトンは、テストで差し替えられず、どこで使われているかも追えない。
 - 入力は入口でデコードしてブランド型にし、内側では検証し直さない。
 - リソースの後始末は `await using` で保証し、リクエストの `AbortSignal` を、DB や外部への呼び出しの渡せるところまで渡す。渡す手段の無いところは、「割り切ったこと」に書く。
@@ -44,18 +45,29 @@ feature ごとにフォルダを分け、中を controller / service / repositor
 
 - **Hono を使う**:API の仕事(ルーティング、入力と出力の検証、型付きのエラー、認可の middleware)は oRPC が持つ。その外側の HTTP のルーティングは Hono が受け持ち、セキュリティのヘッダー、CSRF の確認、リクエストの本文の大きさの上限には Hono の middleware を使う。Hono は Web 標準で書かれていて Bun 以外でも動くので、「Web 標準で書く」方針に合う。Elysia は Bun 専用なので使わない。NestJS のような大きなフレームワークは、この規模には重い。
 - oRPC の handler は、Hono の `/api/*` のルートとしてつなぐ。oRPC のプロトコル(`RPCHandler`)だけを出す。公開サイトも、client(oRPC の client)で公開 API を呼ぶので、contract から作る OpenAPI の handler は、今は足さない。
-- 外部用のポートでは、静的ファイルを含むすべての応答に `secureHeaders` を掛ける。API には `csrf` と `bodyLimit`(1 MB)も掛ける。内部用のポートの middleware は `bodyLimit` だけとする。
+- 外部用のポートでは、静的ファイルを含むすべての応答に `secureHeaders` を掛ける。API には `csrf` と `bodyLimit`(1 MB)も掛ける。写真を送る procedure へのファイルを含む本文だけは、ログイン中なら上限を大きくする(`src/features/images/DECISIONS.md` の「直接アップロード」)。内部用のポートの middleware は `bodyLimit` だけとする。
 - `ADMIN_DIST_DIR` に管理画面のビルドの出力先を指定する。相対パスの起点は server プロセスの cwd。未設定なら、server は管理画面を配信しない(開発では Vite の開発のサーバーが配る)。設定したときは起動時にファイルを読み込み、フォルダや `index.html` が読めなければ、ポートを開く前に止まる。
 - 配信するのは、起動時に読んだ通常のファイルだけ。ドットで始まる名前とシンボリックリンクを除く。管理画面のビルドがメモリに収まるので、リクエストのパスでファイルシステムを開く必要がなく、HTML と CSP も同じビルドのものになる。ビルドを入れ替えたら server を再起動する。
-- `/api` と `/api/` 以下は oRPC に渡す。それ以外は GET・HEAD で静的ファイルを返し、ほかのメソッドには 405 を返す。ファイルに当たらない画面の URL には SPA の入口の `index.html` を返す。`/assets/` 以下の欠落は 404 にし、JS や CSS のリクエストに HTML が返るのを防ぐ。
+- `/api` と `/api/` 以下は oRPC に渡し、`/media/` 以下は配信用の画像の経路に渡す(次の項目)。それ以外は GET・HEAD で静的ファイルを返し、ほかのメソッドには 405 を返す。ファイルに当たらない画面の URL には SPA の入口の `index.html` を返す。`/assets/` 以下の欠落は 404 にし、JS や CSS のリクエストに HTML が返るのを防ぐ。
+- `/media/` 以下は、配信用の画像を返す経路にする(`src/features/images/DECISIONS.md` の「配信」)。管理画面を配る設定でも、静的ファイルより先に受け、形の違う path も `index.html` にせずに 404 を返す。GET・HEAD のほかは 405。管理画面に画像の画面を作るときの route(`/images`)とぶつけないため、`/images/` にしない。
+- `/media/` 以下の応答だけは、`Cross-Origin-Resource-Policy` を `cross-origin` にする。公開サイト(別の origin)のページが、公開の画像を `<img>` で読めるようにするため。`secureHeaders` は既定で `same-origin` を付け、handler が付けた値を上書きするので、`secureHeaders` より先に登録した middleware で、後から付け直す。非公開の画像は、Cookie と `Sec-Fetch-Site` で守り、別の origin からのリクエストには 404 を返す。
 - `index.html` は、ビルドを入れ替えると新しいファイルを指し、応答ごとに nonce も変わるので `no-store` とする。Vite がファイル名に hash を含める `/assets/` は `public, max-age=31536000, immutable`、同じ名前のまま差し替わる favicon などは毎回確かめるよう `no-cache` とする。
 - バージョンは安定版で始める(Hono 4、oRPC 1)。Hono 5 と oRPC 2 は、まだ RC と beta。
+
+## 配信用の画像の置き場所
+
+- 配信用の画像のファイルは、環境変数 `MEDIA_DIR` のフォルダに置く(ユーザーと決めた。本番の環境と一緒に見直す)。相対パスの起点は server プロセスの cwd。server は起動時にフォルダを開き、無いかフォルダでなければ、ポートを開く前に止まる。名前を書き誤ったフォルダに、黙ってファイルを書き始めないため。
+- `MEDIA_DIR` は、server だけが `readServerEnv` で読む。登録用 URL のコマンドは `readEnv` で読み、`MEDIA_DIR` を求めない。
+- ファイルを書き、読み、消す処理は `src/platform/file-storage/` に置く。画像の feature(直接アップロードと配信)と、Dropbox からの取り込み(別の feature にする)が使い、実行環境を替えたときに直す場所だから。feature の lint に、ファイルシステムを使う例外は作らない。
+- ファイルは、置き場所の中の名前(`a/b.avif` の形。小文字・数字・`-`・`_` の部分を `/` でつなぎ、拡張子を付ける)で指す。ほかの形の名前は、読む・書く・消すのどれでも、ファイルに触れずに throw する。`..` や絶対パスで、置き場所の外のファイルに届かないようにするため。名前は server が作るので、合わない名前は想定外の失敗にする。
+- 書くときは、一時ファイルを経ずに、その名前のファイルに直接書く。書く途中で止まると、途中までのファイルが残る。配信用の画像の行はすべてのファイルを書き終えてから確定するため、書きかけのファイルを指す行はできない。登録と失敗時の後始末は画像の `DECISIONS.md` の「写真の登録」にある。
+- テストは、`createTestClient` ごとに一時的なフォルダを作り、抜けると消す。
 
 ## 2つのポート
 
 CMS のプロセスが、外部用のポート(`PORT`、既定は 8787)と内部用のポート(`INTERNAL_PORT`、既定は 8788)の2つで待ち受ける(ユーザーと決めた)。
 
-- 外部用のポートでは、管理用 API と認証用 API を受け、設定に応じて管理画面の静的ファイルを配信する。リクエストは、リバースプロキシを通って、ブラウザから届く。
+- 外部用のポートでは、管理用 API と認証用 API を受け、配信用の画像を返し、設定に応じて管理画面の静的ファイルを配信する。リクエストは、リバースプロキシを通って、ブラウザから届く。
 - 内部用のポートでは、公開 API とデプロイ用 API を受ける。同じサーバーで動く公開サイト(Amayadori)のサーバーと、デプロイのときの CLI だけが呼ぶ。サーバーの外からは届かない。`INTERNAL_HOST`(既定は 127.0.0.1)で、待ち受けるアドレスを決める。公開サイトを別のコンテナで動かすときは、コンテナの内部のネットワークのアドレスにし、ホストのポートに結び付けない(Compose の `ports:` に書かない)。
 - リバースプロキシのパスの設定で分けない。設定を一つ誤ると、公開 API やデプロイ用 API が外から届く。待ち受けるポートで分ければ、外から届かないようにする約束は「内部用のポートで、サーバーの外から届く場所を待ち受けない」だけになる。
 - 公開 API をサーバーの外から届かないようにすることは、ユーザーと決めた。読む API が外から届かない方が安全で、サーバーの処理を CMS と同じサーバーで動かすサイトしか、公開 API を使えないことは受け入れた。
@@ -84,12 +96,13 @@ contract を4つのアクセス区分に分け、server ではそれぞれの ba
 - `admin` と `auth` の procedure は、GET でなければ、Origin ヘッダーが管理画面の origin(`AUTH_ORIGIN`)と完全に一致するときだけ受け付け、ほかは 403 と `FORBIDDEN` にする(Origin が無いときも)。Hono の `csrf()` はフォームの形の Content-Type だけを見て、JSON の POST はブラウザの CORS の preflight に任せている。CORS の設定や、ブラウザが preflight を送らない Content-Type に頼らないよう、Cookie で認証するアクセス区分では自分で確かめる。確かめるのは oRPC の middleware で、パスではなく contract のアクセス区分で掛ける。パーセントエンコードしたパスのような、Hono と oRPC でパスの読み方が食い違う抜け道を作らない。GET は読むだけの procedure にしか届かない(oRPC の既定で、route を GET にした procedure 以外は GET で呼べない)。同じ origin の GET に、ブラウザは Origin を付けない。代わりに、`Sec-Fetch-Site` が `same-origin` でないリクエストは、GET を含めて断る(`Sec-Fetch-Site` が無いときも。対応するブラウザはどれも付ける)。同じサイトの別の origin のページに、Cookie 付きの GET を送らせないため(理由は `src/features/auth/DECISIONS.md`)。
 - Hono の `csrf()` の許す origin は、リクエストの URL からではなく `AUTH_ORIGIN` から決める。TLS を終端するリバースプロキシの後ろでは、リクエストの URL の scheme やホストが、ブラウザから見た origin と食い違う。
 - 外部用のポートのすべての応答に、`Permissions-Policy: publickey-credentials-create=(self), publickey-credentials-get=(self)` と `X-Frame-Options: DENY` を付け、CSP に `frame-ancestors 'none'` を含める。ほかのサイトが管理画面を iframe に入れ、パスキーの操作を任せる(`allow` 属性)ことを、ブラウザに断らせる。Hono の `secureHeaders` には `publickey-credentials-create` の項目が無いので、Permissions-Policy は自分で書く。静的ファイルは Cookie を使わないので、別のサイトのリンクやブックマークからも開ける。Origin と `Sec-Fetch-Site` の確認は管理用 API と認証用 API に掛ける。
-- 管理画面を配るときは、外部用のポートの API にも、静的ファイルと同じ次の CSP を付ける。API はリソースを読み込む文書を返さないため、応答ごとにポリシーを切り替える必要がない。`default-src`・`base-uri`・`form-action`・`frame-ancestors`・`object-src` は `'none'`。画像と API への接続は同じ origin に限る。ビルドは外部のフォント、manifest、data URL の画像を読まない。
+- 管理画面を配るときは、外部用のポートの API にも、静的ファイルと同じ次の CSP を付ける。API はリソースを読み込む文書を返さないため、応答ごとにポリシーを切り替える必要がない。`default-src`・`base-uri`・`form-action`・`frame-ancestors`・`object-src` は `'none'`。配信用の画像と API への接続は同じ origin に限る。写真の追加時に、選んだ端末上のファイルを送信前から表示するため、画像には blob URL も許可する。ビルドは外部のフォント、manifest、data URL の画像を読まない。
 - `script-src` は同じ origin の JS と、起動時に `index.html` の src の無い script の本文から Web Crypto で求めた SHA-256 の hash を許す。ビルド時に hash を別ファイルに書く方法では、配信する HTML とそのファイルをそろえる必要がある。Zod は `Function` が使えない環境でも検証できるので、`unsafe-eval` は許さない。
 - `style-src` は同じ origin の CSS と、応答ごとの nonce を許す。React Aria は、press の操作の間と、スクロールを止めるときに、style 要素を head に足し、`<meta name="csp-nonce">` の値を nonce として付ける。server は、`index.html` を返すたびに Hono の `secureHeaders` の `NONCE` で nonce を作り、`<head>` の直後にその meta を差し込む。style 要素の本文の hash を書く方法では、React Aria を上げて本文が変わると、黙って style が効かなくなる。
 - 認可の middleware は、`adminProcedures` に付けるのに加えて、`router.ts` で管理用のルーター全体にも掛ける(oRPC は同じ middleware の重複を1つにまとめる)。管理用の procedure を `adminProcedures` 以外から作る抜け道ができても、認可が外れない。
 - 認可のテストは、server のルーターではなく contract の `admin` を列挙する。ルーターに遅延読み込みの枝が入っても、contract にある procedure は必ず検査される。
-- 想定外の失敗のログは、procedure を呼ぶ段階(`clientInterceptors`)で取る。リクエストを読む段階で取ると、壊れた JSON のような利用者の誤りまで、server の障害として記録されてしまう。
+- procedure の外(本文の上限を決める middleware や、配信用の画像の経路)の想定外の失敗は、Hono の `onError` で logger に書いて、本文の無い 500 を返す。Hono の既定は `console.error` に出すだけで、ほかのログと同じ形で追えない。本文の上限などの `HTTPException` は、そのまま返す。
+- 想定外の失敗のログは、procedure を呼ぶ段階(`clientInterceptors`)で取る。リクエストを読む段階で取ると、壊れた JSON のような利用者の誤りまで、server の障害として記録されてしまう。リクエストの signal が中断された(利用者が待つのをやめた)後の失敗も、同じ理由で書かない。
 - ログには、Error の名前・メッセージ・スタックと、Error である cause だけを書く。Error でない cause には Cookie などの任意の値が入りうるので書かない。BigInt や循環する値があってもログが消えないようにする。
 
 ## セッション
@@ -102,7 +115,7 @@ contract を4つのアクセス区分に分け、server ではそれぞれの ba
 ## DB の接続
 
 - postgres.js の接続を開いて Drizzle で包むのは `src/platform/database.ts` だけにする。`main.ts` が起動時に1つ開き、context の `db` で渡す。
-- 接続先は環境変数 `DATABASE_URL` で受け、起動時に zod で検証する。migration のコマンドは `readDatabaseEnv` で `DATABASE_URL` だけを読み、server と登録用 URL のコマンドは `readEnv` で `AUTH_ORIGIN`・`AUTH_RP_ID` も読む。migration を流す場所に、認証の設定を置かなくて済む。既定値は持たない。本番で設定し忘れたときに、手元の DB を探しに行かないようにする。開発では `apps/server/.env` に書く(`.env.example` を写す)。
+- 接続先は環境変数 `DATABASE_URL` で受け、起動時に zod で検証する。migration のコマンドは `readDatabaseEnv` で `DATABASE_URL` だけを読み、登録用 URL のコマンドは `readEnv` で `AUTH_ORIGIN`・`AUTH_RP_ID` も読み、server は `readServerEnv` でさらに `MEDIA_DIR` も読む。migration を流す場所に、認証の設定を置かなくて済む。既定値は持たない。本番で設定し忘れたときに、手元の DB を探しに行かないようにする。開発では `apps/server/.env` に書く(`.env.example` を写す)。
 - `DATABASE_URL` は、起動時に1回だけ URL として読み、ホスト・ポート・DB の名前・ロール・パスワードに分ける。分けた値を、postgres.js に option で1つずつ渡す。URL のまま渡すと、postgres.js は `?host=`・`?port=` を URL の本体より優先し、省かれた部分を `PGHOST`・`PGPORT`・`PGPASSWORD` などの環境変数で埋める。検証した接続先と、実際につなぐ先が食い違いうる(`?host=` で別の DB に migration が適用されるのを実測した)。
   - ホスト・DB の名前・ロール・パスワードは必ず書かせる。ポートを省いたら 5432 にし、`PGPORT` は見ない。ポートの `0` は拒む(postgres.js は `0` を「指定なし」と見なし、`PGPORT` を使う)。
   - `PG` で始まる環境変数があっても、渡した接続先だけが postgres.js に届くことをテストで確かめる。
@@ -123,7 +136,7 @@ contract を4つのアクセス区分に分け、server ではそれぞれの ba
 - `migrate()` は、migration が空でも、`drizzle` という PostgreSQL のスキーマと `__drizzle_migrations` テーブルを作る。DB への CREATE 権限が要るので、ロールは DB の持ち主にする。開発とテストでは、server も同じロールでつなぐ。本番で実行用のロールを DML だけに絞るかは、本番の置き場所と一緒に決める。
 - migration は drizzle-kit(`bun run db:generate`)で `src/db/migrations/` に書き出す。Drizzle の `migrate()` は、フォルダが無いと失敗する。
 - テーブル定義を変えて migration を生成し忘れると、テストの DB にも本番にも新しい形が入らない。`src/db/__tests__/schema-drift.test.ts` が、migration のフォルダを一時的なフォルダに写して `drizzle-kit generate` を流し、差分が出ないこと(新しい migration が書かれないこと)を確かめる。リポジトリの migration のフォルダには書かない。drizzle-kit の設定は `drizzle.config.ts` を読み込んで `out` だけを差し替え、設定を写さない。
-- bytea の列は、Drizzle の `bytea` ではなく `src/db/schema/bytes.ts` の型で読み書きする。Drizzle の `bytea` は Node の `Buffer` の型を持つ。feature のコードは Web 標準の `Uint8Array` で書くので、読むときに `Uint8Array` に写す。
+- bytea の列は、Drizzle の `bytea` ではなく `src/db/bytes.ts` の型で読み書きする。Drizzle の `bytea` は Node の `Buffer` の型を持つ。feature のコードは Web 標準の `Uint8Array` で書くので、読むときに `Uint8Array` に写す。
 - `src/db/migrations/` は生成物なので、フォルダの名前と数の検査と、oxfmt の整形から外している(理由は `tooling/DECISIONS.md` の「フォルダの整理」)。このフォルダは、`drizzle.config.ts` の `out`・`MIGRATIONS_FOLDER`・structure の検査の除外・`.oxfmtrc.json` の4か所に書くので、そろっていることをテストで確かめる。
 
 ## テストの DB

@@ -3,8 +3,8 @@ import type { ReactElement } from "react";
 import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
 
-import { Center, Cluster, Heading, Text } from "@/ui/layout";
-import { AppMark } from "@/ui/primitives/graphics";
+import { Center, Text } from "@/ui/layout";
+import { AppLogo } from "@/ui/primitives/graphics";
 import {
   NavDrawer,
   type NavDrawerProps,
@@ -12,6 +12,8 @@ import {
 
 const DrawerPreview = ({
   label,
+  openLabel,
+  closeLabel,
   heading,
   children,
   isOpen,
@@ -21,6 +23,8 @@ const DrawerPreview = ({
 
   return (
     <NavDrawer
+      closeLabel={closeLabel}
+      openLabel={openLabel}
       heading={heading}
       isOpen={isOpen}
       label={label}
@@ -39,12 +43,9 @@ const meta = {
   component: NavDrawer,
   args: {
     label: "ナビ",
-    heading: (
-      <Cluster>
-        <AppMark />
-        <Heading level={2}>Stilus</Heading>
-      </Cluster>
-    ),
+    openLabel: "ナビを開く",
+    closeLabel: "ナビを閉じる",
+    heading: <AppLogo />,
     children: (
       <Center width="sm">
         <Text>ナビの中身の見本です。</Text>

@@ -1,10 +1,12 @@
 import { z } from "zod";
 
+import { imageId } from "../images/image-values";
 import {
   booleanValue,
   dateValue,
   longTextValue,
   numberValue,
+  REPEAT_MAX_ITEMS,
   textValue,
   urlValue,
 } from "./content-values";
@@ -36,6 +38,8 @@ const toValueSchema = (
       return booleanValue.default(field.default);
     case "date":
       return dateValue;
+    case "image":
+      return imageId;
     case "url":
       return urlValue;
     case "select":
@@ -43,7 +47,9 @@ const toValueSchema = (
     case "group":
       return toContentSchema({ fields: field.fields, unknownKeys });
     case "repeat":
-      return z.array(toContentSchema({ fields: field.fields, unknownKeys }));
+      return z
+        .array(toContentSchema({ fields: field.fields, unknownKeys }))
+        .max(REPEAT_MAX_ITEMS);
   }
 };
 

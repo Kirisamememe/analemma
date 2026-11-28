@@ -2,33 +2,54 @@ import type { Translation } from "@/i18n/translation";
 
 /** 日本語の訳。 */
 export const ja = {
+  // ---------------------------------------------
+  // 写真の画面と、固定ページの編集
+  // ---------------------------------------------
+  "imageViewer.info": "写真の情報",
+  "imageViewer.loading": "写真を読み込んでいます。",
+  "imageViewer.loadFailed": "写真を読み込めませんでした",
   "fixedPageEditor.new": "新しい固定ページ",
   "fixedPageEditor.edit": "固定ページを編集",
   "fixedPageEditor.chooseKind": "種類を選択",
+  "fixedPageEditor.addKindTitle": "固定ページの種類を追加するには",
+  "fixedPageEditor.addKindSummary":
+    "公開サイトの定義ファイルに種類を追加し、デプロイ時に CMS へ送ります。",
+  "fixedPageEditor.addKindExample": "定義の書き方とコマンド例",
+  "fixedPageEditor.defineKind":
+    "公開サイトの定義ファイルで、@analemma/client の defineKind を使って種類を定義し、default export の配列に加えます。",
+  "fixedPageEditor.refreshAfterDeploy":
+    "送信に成功したら、この画面を再読み込みして追加した種類を選びます。",
+  "fixedPageEditor.deployKind":
+    "公開サイトのデプロイ時に、ANALEMMA_URL に CMS の内部 URL、ANALEMMA_DEPLOY_TOKEN にデプロイ用のトークンを設定して、定義を送ります。次の例のパスは、定義ファイルに合わせてください。",
   "fixedPageEditor.emptyKinds": "選べる種類がありません",
   "fixedPageEditor.kindGone": "この種類はもうありません。",
   "fixedPageEditor.pageGone": "この固定ページはもうありません。",
-  "fixedPageEditor.loading": "読み込んでいます。",
   "fixedPageEditor.loadFailed": "固定ページを読み込めませんでした",
+  "fixedPageEditor.kindRefreshFailed": "種類の定義を更新できませんでした。",
+  "fixedPageEditor.kindsRefreshFailed": "種類の一覧を更新できませんでした。",
+  "fixedPageEditor.reloadKinds": "再読み込み",
   "fixedPageEditor.kindsLoadFailed": "種類を読み込めませんでした",
   "fixedPageEditor.kindLoadFailed": "種類の定義を読み込めませんでした",
   "fixedPageEditor.kindLoadFailedDescription":
     "中身の項目は、種類の定義から作ります。接続を確かめてから、もう一度試してください。",
   "fixedPageEditor.slug": "slug",
   "fixedPageEditor.title": "タイトル",
-  "fixedPageEditor.slugHint":
-    "半角の英小文字と数字を使い、語の間はハイフン1つでつなげます。100文字までです。",
+  "fixedPageEditor.guide.slug":
+    "半角の英小文字と数字を使い、語の間はハイフン1つでつなげます。100文字までです",
   "fixedPageEditor.invalidSlug": "slug の文字と長さを確認してください。",
   "fixedPageEditor.invalidTitle":
     "タイトルは1〜200文字で、改行を使わずに入力してください。",
   "fixedPageEditor.slugTaken": "この slug は、ほかの固定ページが使っています。",
   "fixedPageEditor.save": "保存",
+  "fixedPageEditor.saving": "固定ページを保存しています",
   "fixedPageEditor.saved": "固定ページを更新しました。",
   "fixedPageEditor.created": "固定ページを作成しました。",
   "fixedPageEditor.saveFailed":
     "固定ページを保存できませんでした。もう一度試してください。",
   "fixedPageEditor.invalidContent":
     "保存できない値があります。誤りの出た欄を直してください。",
+  "fixedPageEditor.updatedFields":
+    "項目が更新されました。入力を手元に控えてから、ページを読み込み直してください。",
   "fixedPageEditor.changedKind":
     "種類の定義が変わった可能性があります。読み込み直して項目を確認してください。",
   "fixedPageEditor.issue.type": "入力してください。",
@@ -42,6 +63,7 @@ export const ja = {
   "fixedPageEditor.down": "{{label}} {{position}} を下へ",
   "fixedPageEditor.remove": "{{label}} {{position}} を削除",
   "fixedPageEditor.add": "{{label}}を追加",
+  "fixedPageEditor.addLimit": "追加できるのは{{limit}}件までです",
   "fixedPageEditor.backToList": "固定ページの一覧",
   "fixedPageEditor.delete": "固定ページを削除",
   "fixedPageEditor.leaveTitle": "保存していない変更があります",
@@ -49,17 +71,17 @@ export const ja = {
     "この画面を離れると、保存していない変更は失われます。",
   "fixedPageEditor.stay": "編集を続ける",
   "fixedPageEditor.leave": "変更を破棄",
-  "fixedPageEditor.urlHint": "http:// か https:// で始まる URL を入力します。",
+  "fixedPageEditor.guide.url": "http:// か https:// で始まる URL を入力します",
   "fixedPageEditor.unboundIssue": "({{path}}:{{message}})",
-  "fixedPageEditor.moveUp": "上へ",
-  "fixedPageEditor.moveDown": "下へ",
-  "fixedPageEditor.removeItem": "削除",
   "fixedPageEditor.newDescription":
     "種類を選び、slug・タイトル・中身を入力します。",
   "fixedPageEditor.kindOf": "種類:{{kind}}",
-  "fixedPageEditor.emptyKindsDescription":
-    "公開サイトのデプロイで種類の定義を送ると、ここに並びます。",
+  "fixedPageEditor.editReady": "編集フォームを表示しました。",
+  "fixedPageEditor.formReady": "作成フォームを表示しました。",
   "fixedPageEditor.chooseAgain": "種類を選び直す",
+  // ---------------------------------------------
+  // 共通の部品と、画面の枠
+  // ---------------------------------------------
   "app.name": "Stilus",
   "home.title": "ホーム",
   "navigation.main": "メイン",
@@ -75,6 +97,7 @@ export const ja = {
   "notFound.description": "{{path}} にページはありません。",
   "notFound.backHome": "ホームに戻る",
   "ui.pending": "処理中",
+  "ui.loading": "読み込んでいます",
   "ui.dateField.incomplete": "年・月・日を入力してください。",
   "ui.numberField.decrease": "{{label}}の値を減らす",
   "ui.numberField.increase": "{{label}}の値を増やす",
@@ -83,11 +106,19 @@ export const ja = {
   "ui.openNav": "ナビを開く",
   "ui.closeNav": "ナビを閉じる",
   "ui.close": "閉じる",
+  "ui.guide.withHint": "{{hint}}（{{length}}）",
+  "ui.guide.characterLimit": "{{max}}文字まで",
+  "ui.guide.characterMinimum": "{{min}}文字以上",
+  "ui.guide.characterRange": "{{min}}〜{{max}}文字",
+  "ui.optional": "任意",
   "ui.required": "必須",
   "ui.errorState.description": "接続を確かめてから、もう一度試してください。",
   "ui.errorState.failedAgain": "まだ読み込めません。",
   "ui.errorState.retryLater": "時間をおいて試してください。",
   "ui.errorState.retry": "もう一度試す",
+  // ---------------------------------------------
+  // ログインとセキュリティ
+  // ---------------------------------------------
   "login.title": "Stilus にログイン",
   "login.description": "この管理画面に登録したパスキーを使います。",
   "login.submit": "パスキーでログイン",
@@ -100,7 +131,7 @@ export const ja = {
   "enroll.title": "パスキーを登録",
   "enroll.description": "この管理画面にログインするためのパスキーを作ります。",
   "enroll.name": "パスキーの名前",
-  "enroll.nameDescription": "パスキーを見分けるための名前(端末の名前など)。",
+  "enroll.guide.name": "パスキーを見分けるための名前(端末の名前など)",
   "enroll.submit": "パスキーを登録",
   "enroll.missingToken":
     "登録用 URL が不完全です。サーバーのコマンドで発行し直してください。",
@@ -124,6 +155,30 @@ export const ja = {
   "security.title": "セキュリティ",
   "security.description":
     "この管理画面へのログインに使う、パスキーとセッション。",
+  "tagManager.title": "タグ管理",
+  "tagManager.tags": "タグ",
+  "tagManager.count": "{{count}}件",
+  "tagManager.images": "{{count}}枚",
+  "tagManager.add": "タグを追加",
+  "tagManager.name": "タグ名",
+  "tagManager.rename": "タグの名前を変更",
+  "tagManager.renameTag": "{{name}}の名前を変更",
+  "tagManager.deleteTag": "{{name}}を削除",
+  "tagManager.deleteTitle": "「{{name}}」を削除しますか？",
+  "tagManager.unused": "このタグが付いた画像はありません。",
+  "tagManager.confirmDelete": "削除する",
+  "tagManager.duplicate": "同じ名前のタグがあります",
+  "tagManager.invalidName":
+    "タグ名は制御文字を含まない200文字以内で入力してください。",
+  "tagManager.gone": "このタグはもうありません。",
+  "tagManager.inUse": "このタグが付いた画像があるため、削除できません。",
+  "tagManager.editFailed":
+    "タグの変更を保存できませんでした。もう一度試してください。",
+  "tagManager.loadFailed": "タグを読み込めませんでした",
+  "tagManager.orderMismatch":
+    "タグが増減しました。新しい一覧でもう一度並べ替えてください。",
+  "tagManager.reorderFailed":
+    "タグの並び順を保存できませんでした。もう一度試してください。",
   "passkeys.title": "パスキー",
   "passkeys.add": "パスキーを追加",
   "passkeys.addDescription":
@@ -140,7 +195,6 @@ export const ja = {
     "登録済みのパスキーで本人確認をしてから削除します。ほかのブラウザからはログアウトします。",
   "passkeys.cancel": "キャンセル",
   "passkeys.save": "保存",
-  "passkeys.loading": "パスキーを読み込んでいます。",
   "passkeys.loadFailed": "パスキーを読み込めませんでした",
   "passkeys.added": "パスキーを追加しました。",
   "passkeys.deleted":
@@ -162,6 +216,9 @@ export const ja = {
   "sessions.logOutAllFailed":
     "ログアウトできませんでした。もう一度試してください。",
   "passkeys.renamed": "パスキーの名前を変更しました。",
+  // ---------------------------------------------
+  // デプロイ用のトークン
+  // ---------------------------------------------
   "deployTokens.title": "デプロイ用のトークン",
   "deployTokens.description":
     "公開サイトのデプロイで、種類の定義を送るときに使うトークン。トークンの値は、発行した直後に一度だけ表示します。",
@@ -170,8 +227,7 @@ export const ja = {
   "deployTokens.issueDescription":
     "発行の前に、登録済みのパスキーで本人確認をします。",
   "deployTokens.name": "トークンの名前",
-  "deployTokens.nameDescription":
-    "どこで使うかが分かる名前(本番のデプロイなど)。",
+  "deployTokens.guide.name": "どこで使うかが分かる名前(本番のデプロイなど)",
   "deployTokens.invalidName": "1〜64文字で、改行などを使わずに付けてください。",
   "deployTokens.cancel": "キャンセル",
   "deployTokens.issued": "「{{name}}」を発行しました。",
@@ -188,7 +244,6 @@ export const ja = {
   "deployTokens.close": "閉じる",
   "deployTokens.dates": "発行 {{created}}・最終使用 {{lastUsed}}",
   "deployTokens.datesUnused": "発行 {{created}}・未使用",
-  "deployTokens.loading": "トークンを読み込んでいます。",
   "deployTokens.loadFailed": "トークンを読み込めませんでした",
   "deployTokens.emptyTitle": "トークンはまだありません",
   "deployTokens.emptyDescription":
@@ -203,9 +258,11 @@ export const ja = {
   "deployTokens.notFound": "このトークンはもうありません。",
   "deployTokens.failed":
     "操作できませんでした。時間をおいて、もう一度試してください。",
+  // ---------------------------------------------
+  // 固定ページ
+  // ---------------------------------------------
   "fixedPages.title": "固定ページ",
   "fixedPages.description": "About など、公開サイトに置くページ。",
-  "fixedPages.loading": "固定ページを読み込んでいます。",
   "fixedPages.loadFailed": "固定ページを読み込めませんでした",
   "fixedPages.emptyTitle": "固定ページはまだありません",
   "fixedPages.emptyDescription": "作った固定ページは、ここに並びます。",
@@ -241,4 +298,197 @@ export const ja = {
   "fixedPages.deleted": "「{{title}}」を削除しました。",
   "fixedPages.deleteFailed":
     "固定ページを削除できませんでした。もう一度試してください。",
+  "fixedPageEditor.imageAction": "{{action}}（{{target}}）",
+  "fixedPageEditor.chooseImage": "画像一覧から選ぶ",
+  "fixedPageEditor.replaceImage": "差し替える",
+  "fixedPageEditor.removeImage": "外す",
+  "fixedPageEditor.missingImage": "画像がありません",
+  // ---------------------------------------------
+  // 画像
+  // ---------------------------------------------
+  "imagePicker.title": "画像を選ぶ",
+  "imagePicker.none": "未選択",
+  "imagePicker.selected": "選択中の画像 {{count}} 枚",
+  "imagePicker.confirm": "選択を確定",
+  "imagePicker.included": "追加済み",
+  "photoTags.label": "タグ",
+  "photoTags.add": "タグを付ける",
+  "photoTags.title": "写真に付けるタグ",
+  "photoTags.search": "タグを検索",
+  "photoTags.placeholder": "タグ名を入力",
+  "photoTags.noChoices": "選べるタグがありません",
+  "photoTags.create": "「{{name}}」を作成して付ける",
+  "photoTags.unselect": "{{name}}を選択から外す",
+  "photoTags.remove": "{{name}}をこの写真から外す",
+  "photoTags.loadFailed": "タグを読み込めませんでした",
+  "photoTags.nameTaken":
+    "同じ名前のタグが既にあります。候補から選んでください。",
+  "photoTags.gone": "画像またはタグが見つかりません。",
+  "photoTags.changeFailed": "タグを変更できませんでした。",
+  "imageUpload.title": "写真を追加",
+  "imageUpload.add": "写真を追加",
+  "imageUpload.selectPhoto": "編集する写真",
+  "imageUpload.previousPhoto": "前の写真",
+  "imageUpload.nextPhoto": "次の写真",
+  "imageUpload.noPreview": "プレビューなし",
+  "imageUpload.position": "{{current}} / {{total}}",
+  "imageUpload.editPhoto": "編集する写真を表示",
+  "imageUpload.finish": "完了",
+  "imageUpload.notice.converting":
+    "{{count}}枚を変換中。閉じても変換は続きます",
+  "imageUpload.notice.unreadable":
+    "{{count}}枚は読み取れませんでした。別のファイルを追加してください",
+  "imageUpload.notice.retryable": "{{count}}枚は送り直せます",
+  "imageUpload.notice.rejected":
+    "{{count}}枚は、形式か大きさが対応していません",
+  "imageUpload.notice.allFailed": "{{total}}枚すべて失敗",
+  "imageUpload.notice.sending": "{{total}}枚中{{added}}枚完了",
+  "imageUpload.notice.done": "{{total}}枚アップロード完了",
+  "imageUpload.notice.failed": "{{total}}枚中{{added}}枚完了・{{failed}}枚失敗",
+  "imageUpload.uploadingFile": "「{{name}}」をアップロード中",
+  "imageUpload.dropHere": "ドロップすると写真をアップロードして公開します",
+  "imageFilter.all": "すべて",
+  "imageFilter.untagged": "タグ無し",
+  "imageFilter.count": "{{count}}枚",
+  "imageFilter.matchAny": "いずれかを含む",
+  "imageFilter.matchAll": "すべて含む",
+  "imageFilter.shortAny": "いずれか",
+  "imageFilter.shortAll": "すべて",
+  "imageFilter.match": "タグの絞り込み条件",
+  "imageFilter.clear": "絞り込みを解除",
+  "imageFilter.order": "並べ替え",
+  "imageFilter.added": "追加順",
+  "imageFilter.title": "タイトル順",
+  "imageFilter.more": "その他のタグ",
+  "imageFilter.expand": "タグをすべて表示",
+  "imageFilter.collapse": "タグを折りたたむ",
+  "imageFilter.tags": "タグで絞り込み",
+  "imageFilter.noTags": "該当するタグがありません",
+  "imageFilter.public": "公開中",
+  "imageFilter.private": "非公開",
+  "imageFilter.conversionFailed": "変換失敗",
+  "imageFilter.loadingStatus": "状態を取得中…",
+  "imageFilter.statusCounts": "画像の状態別枚数",
+  "imageFilter.failed": "タグの絞り込みを読み込めませんでした",
+  "imageFilter.empty": "条件に合う画像がありません",
+  "imageFilter.showAll": "すべての画像を表示",
+  "images.title": "画像",
+  "images.description":
+    "画像コンテンツの一覧、ドラッグ&ドロップでアップロード可能",
+  "images.loading": "画像を読み込んでいます。",
+  "images.loadFailed": "画像を読み込めませんでした",
+  "images.refreshFailed": "画像の一覧を更新できませんでした",
+  "images.moreFailed": "続きの画像を読み込めませんでした",
+  "images.emptyTitle": "画像はまだありません",
+  "images.emptyDescription":
+    "アップロードした画像や Dropbox から取り込んだ画像が、ここに並びます。",
+  "images.announceConverted": "「{{title}}」の変換が終わりました",
+  "images.announceUnconverted": "「{{title}}」を変換できませんでした",
+  "images.untitled": "無題",
+  "images.unpublished": "非公開",
+  "images.noDeliveryImage": "表示用の画像がまだありません",
+  "images.converting": "変換中",
+  "images.conversionFailed": "変換失敗",
+  "images.convertingImage": "表示用の画像を作っています",
+  "images.unreadable": "読み取れませんでした",
+  "images.unreadableDetail":
+    "写真を読み取れませんでした。ファイルが壊れているか、対応していない形式です。削除して、別のファイルを追加してください。",
+  "images.interrupted": "変換できませんでした",
+  "images.interruptedDetail":
+    "サーバーの問題で変換できませんでした。削除して、もう一度追加してください。",
+  "images.loadMore": "さらに読み込む",
+  "imageUpload.choose": "写真を選ぶ",
+  "imageUpload.showPhoto": "写真を見る",
+  "imageUpload.guide.file":
+    "選択またはドロップですぐにアップロードして公開（JPEG・PNG・WebP・AVIF・HEIC、1枚 {{limit}} まで）",
+  "imageUpload.status.waiting": "待機中",
+  "imageUpload.status.sending": "送信中",
+  "imageUpload.status.added": "追加済み",
+  "imageUpload.status.converting": "変換中",
+  "imageUpload.retryFailed": "前の画像を消せず、送り直せませんでした",
+  "imageUpload.status.too-large": "サイズ超過",
+  "imageUpload.status.unsupported": "非対応の形式",
+  "imageUpload.status.failed": "送信失敗",
+  "imageUpload.status.interrupted": "変換失敗",
+  "imageUpload.status.unreadable": "読み取り不可",
+  "imageUpload.problem": "{{name}} · {{message}}",
+  "imageUpload.retry": "送り直す",
+  "imageUpload.retryPhoto": "{{name}} を送り直す",
+  "imageUpload.leaveTitle": "写真の追加を終了しますか？",
+  "imageUpload.leaveDescription":
+    "画面を離れると、未送信の写真と、まだ保存していないタイトル・説明は失われます。送信中の写真は、送信が完了すると一覧に表示されます。",
+  "imageUpload.stay": "この画面に残る",
+  "imageUpload.leave": "画面を離れる",
+  "imageUpload.discardTitle": "追加できなかった写真を破棄しますか？",
+  "imageUpload.discardDescription":
+    "追加できなかった写真が{{count}}枚あります。完了すると、送り直せなくなり、その写真に入力した内容も失われます。",
+  "imageUpload.keep": "戻る",
+  "imageUpload.discard": "破棄して完了",
+  "imageDetail.backToList": "一覧へ",
+  "imageDetail.untitled": "無題の画像",
+  "imageDetail.loading": "画像を読み込んでいます。",
+  "imageDetail.loadingInfo": "写真の情報を読み込んでいます。",
+  "imageDetail.loadingNeighbors": "前後の画像を確認しています。",
+  "imageDetail.neighborsFailed": "前後の画像を読み込めませんでした",
+  "imageDetail.loadFailed": "画像を読み込めませんでした",
+  "imageDetail.gone": "この画像はもうありません。",
+  "imageDetail.published": "公開中",
+  "imageDetail.unpublished": "非公開",
+  "imageDetail.added": "{{date}} に追加",
+  "imageDetail.title": "タイトル",
+  "imageDetail.description": "説明",
+  "imageDetail.alt": "alt",
+  "imageDetail.guide.alt": "写真を見られない人に、写っているものを伝える文",
+  "imageDetail.titlePlaceholder": "例：朝霧の湖",
+  "imageDetail.descriptionPlaceholder":
+    "例：夜明けの湖畔で、霧が晴れるのを待って撮影しました。",
+  "imageDetail.edit": "編集",
+  "imageDetail.leavingWhileSaving": "画像を保存しています",
+  "imageDetail.savingWillContinue":
+    "画面を離れても保存は続きます。保存に失敗した場合、入力した内容は失われます。",
+  "imageDetail.waitForSave": "保存の結果を待つ",
+  "imageDetail.leaveDuringSave": "画面を離れる",
+  "imageDetail.discardTitle": "保存していない変更があります",
+  "imageDetail.discardDescription":
+    "編集を終了すると、保存していない変更は失われます。",
+  "imageDetail.continueEditing": "編集を続ける",
+  "imageDetail.discard": "変更を破棄",
+  "imageDetail.editTitle": "タイトルと説明を編集",
+  "imageDetail.save": "保存",
+  "imageDetail.cancel": "キャンセル",
+  "imageDetail.saved": "画像を更新しました。",
+  "imageDetail.saveFailed":
+    "画像を保存できませんでした。もう一度試してください。",
+  "imageDetail.invalidTitle":
+    "タイトルは200文字までで、改行を使わずに入力してください。",
+  "imageDetail.invalidDescription": "説明は5,000文字までで入力してください。",
+  "imageDetail.invalidAlt":
+    "alt は1000文字までで、改行を使わずに入力してください。",
+  "imageDetail.publish": "公開する",
+  "imageDetail.unpublish": "非公開にする",
+  "imageDetail.publishDone": "画像を公開しました。",
+  "imageDetail.unpublishTitle": "「{{title}}」を非公開にしますか？",
+  "imageDetail.unpublishDone": "画像を非公開にしました。",
+  "imageDetail.publicationFailed":
+    "画像の公開状態を変えられませんでした。もう一度試してください。",
+  "imageDetail.delete": "画像を削除",
+  "imageDetail.deleteTitle": "「{{title}}」を削除しますか?",
+  "imageDetail.deleteDescription":
+    "削除した画像は元に戻せません。公開サイトからも見えなくなります。",
+  "imageDetail.confirmDelete": "削除",
+  "imageDetail.deleted": "「{{title}}」を削除しました。",
+  "imageDetail.deleteFailed":
+    "画像を削除できませんでした。もう一度試してください。",
+  "imageDetail.previous": "前の画像",
+  "imageDetail.next": "次の画像",
+  "imageDetail.shotHeading": "撮影の情報",
+  "imageDetail.noShotInfo": "撮影の情報はありません。",
+  "imageDetail.takenAt": "撮影日時",
+  "imageDetail.takenAtWithOffset": "{{dateTime}}(UTC{{offset}})",
+  "imageDetail.camera": "カメラ",
+  "imageDetail.lens": "レンズ",
+  "imageDetail.focalLength": "焦点距離",
+  "imageDetail.fNumber": "絞り",
+  "imageDetail.exposureTime": "シャッター速度",
+  "imageDetail.iso": "ISO",
 } satisfies Translation;

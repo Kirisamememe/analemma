@@ -5,14 +5,20 @@ import {
   CHALLENGE_LIFETIME_MS,
   createChallengeStore,
 } from "@/features/auth/challenge/create-challenge-store";
-import { chooseFirstListener } from "@/platform/choose-first-listener";
+import { createDropboxContext } from "@/features/dropbox/dropbox-context";
+import { createPendingPhotos } from "@/features/images/creating/pending-photos";
+import { resumePendingImages } from "@/features/images/creating/resume-pending-images";
+import { createConversionQueue } from "@/features/images/processing/conversion-queue";
 import { systemClock } from "@/platform/clock";
 import { openDatabase } from "@/platform/database";
-import { readEnv } from "@/platform/env";
-import { loadAdminDist } from "@/platform/load-admin-dist";
+import { createDropboxApi } from "@/platform/dropbox/create-dropbox-api";
+import { openFileStorage } from "@/platform/file-storage/open-file-storage";
 import { stdoutLogger } from "@/platform/logger";
+import { chooseFirstListener } from "@/platform/startup/choose-first-listener";
+import { readServerEnv } from "@/platform/startup/env";
+import { loadAdminDist } from "@/platform/startup/load-admin-dist";
 
-const env = readEnv();
+const env = readServerEnv();
 
 const prepareAdminDist = async (directory: string) => {
   try {
@@ -29,6 +35,21 @@ const adminDist =
     ? undefined
     : await prepareAdminDist(env.adminDistDir);
 
+const prepareStorage = async (directory: string) => {
+  try {
+    return await openFileStorage(directory);
+  } catch (cause) {
+    throw new Error(
+      "MEDIA_DIR のフォルダを、配信用の画像の置き場所として開けなかった。",
+      {
+        cause,
+      },
+    );
+  }
+};
+
+const storage = await prepareStorage(env.mediaDir);
+
 await using resources = new AsyncDisposableStack();
 
 const database = resources.use(
@@ -40,11 +61,27 @@ const context: AppContext = {
   db: database.db,
   logger: stdoutLogger,
   relyingParty: env.relyingParty,
+  storage,
   challenges: createChallengeStore({
     capacity: CHALLENGE_CAPACITY,
     lifetimeMs: CHALLENGE_LIFETIME_MS,
   }),
+  conversions: createConversionQueue(),
+  pending: createPendingPhotos(storage),
+  dropbox: createDropboxContext(
+    env.dropbox === undefined ? undefined : createDropboxApi(env.dropbox),
+  ),
 };
+
+resources.defer(async () => {
+  await context.dropbox.imports.stop(); // HTTP を止めた後、DB を閉じる前に、取り込んでいる途中の1枚を終える
+});
+
+resources.defer(async () => {
+  await context.pending.stop(); // 変換している1枚を終え、残りは次の起動で続ける
+});
+
+await resumePendingImages(context);
 
 const internalOptions = {
   fetch: createInternalApp(context).fetch,
@@ -53,7 +90,7 @@ const internalOptions = {
 };
 
 const externalOptions = {
-  fetch: createExternalApp(context, adminDist).fetch,
+  fetch: createExternalApp(context, { dist: adminDist }).fetch,
   port: env.port,
 };
 

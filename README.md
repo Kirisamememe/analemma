@@ -16,13 +16,13 @@
 
 - フォルダの名前とパッケージ名は役割の名前にする。Analemma・Stilus は愛称で、README・ログ・画面の表示に使う。
 - 公開サイト(Amayadori)は別のリポジトリで、`@analemma/client` だけを使う。
-- 本番は server のプロセス1つで、外部用のポートから `/api` と管理画面の静的ファイルを同じ origin で配信する(`ADMIN_DIST_DIR` に管理画面のビルドを指定する)。公開 API は、サーバーの外から届かない内部用のポートで、公開サイトのサーバーにだけ返す。本番の置き場所は、まだ決めていない。手元で本番の形を試す手順は、下の「本番の形で試す」にある。
+- 本番は server のプロセス1つで、外部用のポートから `/api`・配信用の画像(`/media/`)・管理画面の静的ファイルを同じ origin で配信する(`ADMIN_DIST_DIR` に管理画面のビルドを指定する)。公開 API は、サーバーの外から届かない内部用のポートで、公開サイトのサーバーにだけ返す。本番の置き場所は、まだ決めていない。手元で本番の形を試す手順は、下の「本番の形で試す」にある。
 
 決めたことの理由は、関係するコードに一番近いフォルダの `DECISIONS.md` にある(リポジトリ全体は [DECISIONS.md](DECISIONS.md))。エージェント向けの指示は `AGENTS.md`。
 
 ## 開発
 
-[Bun](https://bun.com) と Docker(Docker Compose)と Node.js 24.15 以上を使う。server のテストを流すときは、Docker でテスト用の PostgreSQL を起動するので、Docker が動いていないと `bun run check` は失敗する。Oxlint は Node で動き、TypeScript で書いた設定(`oxlint.config.ts`)を Node の type stripping で読む。エディタの Oxc の拡張が別の Node を使うときは、拡張の設定 `oxc.path.node` で Node を指定する。
+[Bun](https://bun.com) と Docker(Docker Compose)と Node.js 24.15 以上と libheif のコマンド(`heif-dec`)と FFmpeg 8 以上を使う。server のテストを流すときは、Docker でテスト用の PostgreSQL を起動するので、Docker が動いていないと `bun run check` は失敗する。Oxlint は Node で動き、TypeScript で書いた設定(`oxlint.config.ts`)を Node の type stripping で読む。エディタの Oxc の拡張が別の Node を使うときは、拡張の設定 `oxc.path.node` で Node を指定する。
 
 ```bash
 bun install
@@ -30,18 +30,26 @@ bun install
 
 `bun install` は、コミットのときに検査を流す git の hook も入れる(git の `core.hooksPath` を `tooling/git-hooks` にする)。
 
+server は、HEIC の写真を `heif-dec` で PNG にしてから変換する。ICC の無い AVIF と、cICP で色を指定した PNG は、FFmpeg で写真が指定した色域から Display P3 に変換する。server のテストも両方のコマンドを使うので、入っていないと `bun run check` は失敗する。Mac では Homebrew で入れる(CI では workflow が入れる)。
+
+```bash
+brew install libheif ffmpeg
+```
+
 ```bash
 bun run check
 ```
 
-| コマンド            | 中身                                                                                                                                                                                                      |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bun run check`     | 整形の確認・lint・型検査・テストを順に流す。server のテストが読む場所(`apps/server/`・`packages/`・直下の共有のファイル)に触れていない変更では、server のテストを流さない。`--all` を付けると全部流す(CI) |
-| `bun run format`    | oxfmt で整形する                                                                                                                                                                                          |
-| `bun run lint:fix`  | Oxlint で自動で直せるものを直す                                                                                                                                                                           |
-| `bun run typecheck` | リポジトリの直下の tsconfig と、各ワークスペースの tsconfig を検査する                                                                                                                                    |
-| `bun run test`      | テスト用の PostgreSQL を Docker Compose で起動し、migration を適用したテンプレートの DB を用意してから、`bun test` を流す。管理画面のテストは、続けて `apps/admin` で流す                                 |
-| `bun run review`    | ブランチを、観点を1つ選んでレビューする(Codex・Cursor の CLI で流す。進め方は `AGENTS.md` の「ブランチとレビュー」)                                                                                       |
+| コマンド             | 中身                                                                                                                                                                                                                                          |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run check`      | 整形の確認・lint・型検査・テストを順に流す。server のテストが読む場所(`apps/server/`・`packages/`・直下の共有のファイル)に触れていない変更では、server のテストを流さない。`--all` を付けると全部流す(CI は、同じ中身を job に分けて全部流す) |
+| `bun run format`     | oxfmt で整形する                                                                                                                                                                                                                              |
+| `bun run lint:fix`   | Oxlint で自動で直せるものを直す                                                                                                                                                                                                               |
+| `bun run typecheck`  | リポジトリの直下の tsconfig と、各ワークスペースの tsconfig を検査する                                                                                                                                                                        |
+| `bun run test`       | `bun run test:root` と `bun run test:admin` を順に流す                                                                                                                                                                                        |
+| `bun run test:root`  | テスト用の PostgreSQL を Docker Compose で起動し、migration を適用したテンプレートの DB を用意してから、`bun test` を流す(server・`packages/`・tooling と、管理画面の `__tests__/` のテスト)                                                  |
+| `bun run test:admin` | 管理画面の `src/` のテストを、`apps/admin` で流す                                                                                                                                                                                             |
+| `bun run review`     | ブランチを、観点を1つ選んでレビューする(観点ごとに、Codex CLI か Antigravity の CLI で流す。進め方は `AGENTS.md` の「ブランチとレビュー」)                                                                                                    |
 
 server を手元で動かすときは、開発用の PostgreSQL を起動し、migration を適用してから起動する。
 
@@ -51,6 +59,12 @@ docker compose up -d --wait postgres
 
 ```bash
 cp apps/server/.env.example apps/server/.env
+```
+
+配信用の画像は、`MEDIA_DIR` のフォルダに置く。server は、フォルダが無いと起動しない。
+
+```bash
+mkdir -p apps/server/media
 ```
 
 ```bash
@@ -72,9 +86,16 @@ bun --cwd=apps/server run passkey:enroll
 | `bun run db:migrate`           | まだ適用していない migration を適用する。server の起動とは別に、1回だけ流す |
 | `bun run db:generate`          | テーブルの定義(`src/db/schema/`)から migration を作る(drizzle-kit)          |
 | `bun run passkey:enroll`       | 管理者のパスキーを登録するための、1回きりで10分だけ使える登録用 URL を出す  |
-| `bun run test:prepare`         | `bun run test` が `bun test` の前に流すもの                                 |
+| `bun run test:prepare`         | `bun run test:root` が `bun test` の前に流すもの                            |
 
-管理画面(Stilus)は、Vite の開発のサーバーで動かす。`/api` は server へ流すので、server も起動しておく。ブラウザでは `http://localhost:5173` を開く(`127.0.0.1` ではパスキーが使えない)。
+Dropbox につなぐときは、Dropbox の App Console(https://www.dropbox.com/developers/apps)でアプリを作り、app key と app secret を `apps/server/.env` の `DROPBOX_APP_KEY`・`DROPBOX_APP_SECRET` に書く。書かなければ、server は Dropbox につながない設定で起動する。
+
+- access type は App folder にする。後から変えられない。
+- Permissions で `account_info.read`・`files.metadata.read`・`files.content.read` を有効にする。
+- Settings の OAuth 2 の Redirect URIs に、`AUTH_ORIGIN` に、Dropbox から戻る管理画面の path(`/images/dropbox/callback`)を付けた URL(開発では `http://localhost:5173/images/dropbox/callback`)を足す。
+- 「Allow public clients」は有効にしない(server は app secret で認可する)。
+
+管理画面(Stilus)は、Vite の開発のサーバーで動かす。`/api` と `/media`(配信用の画像)は server へ流すので、server も起動しておく。ブラウザでは `http://localhost:5173` を開く(`127.0.0.1` ではパスキーが使えない)。
 
 ```bash
 bun --cwd=apps/admin run dev
@@ -106,7 +127,7 @@ bun --cwd=apps/admin run dev
    シェルに同じ名前の環境変数があると、`--env-file` のファイルより優先され、別の DB に migration を流しうる。次のコマンドが何も出さないことを確かめる(出たら `unset` する)。
 
    ```bash
-   env | grep -E '^(DATABASE_URL|AUTH_ORIGIN|AUTH_RP_ID|PORT|INTERNAL_PORT|INTERNAL_HOST|ADMIN_DIST_DIR|ANALEMMA_INTERNAL_URL|ANALEMMA_URL|HOST)='
+   env | grep -E '^(DATABASE_URL|AUTH_ORIGIN|AUTH_RP_ID|PORT|INTERNAL_PORT|INTERNAL_HOST|ADMIN_DIST_DIR|MEDIA_DIR|ANALEMMA_INTERNAL_URL|ANALEMMA_URL|HOST)='
    ```
 
 2. PostgreSQL を起動する。migration は superuser でないロールで適用するので、DB の持ち主のロールを最初に作る。
@@ -119,7 +140,11 @@ bun --cwd=apps/admin run dev
    docker run -d --name analemma-trial-postgres -e POSTGRES_PASSWORD=postgres -p 127.0.0.1:55442:5432 --tmpfs /var/lib/postgresql -v ~/analemma-trial/create-app-role.sql:/docker-entrypoint-initdb.d/create-app-role.sql:ro postgres:18.7-trixie
    ```
 
-3. server の環境変数を `~/analemma-trial/analemma.env` に書く。`ADMIN_DIST_DIR` は、このリポジトリの `apps/admin/dist` の絶対パスにする。パスキーは `127.0.0.1` では使えないので、`AUTH_ORIGIN` は `localhost` にする。
+3. server の環境変数を `~/analemma-trial/analemma.env` に書く。`ADMIN_DIST_DIR` は、このリポジトリの `apps/admin/dist` の絶対パスにする。`MEDIA_DIR`(配信用の画像のフォルダ)は、`~/analemma-trial/media` の絶対パスにする。パスキーは `127.0.0.1` では使えないので、`AUTH_ORIGIN` は `localhost` にする。
+
+   ```bash
+   mkdir -p ~/analemma-trial/media
+   ```
 
    ```text
    DATABASE_URL=postgres://analemma:analemma-trial@127.0.0.1:55442/analemma
@@ -128,6 +153,7 @@ bun --cwd=apps/admin run dev
    PORT=18787
    INTERNAL_PORT=18788
    ADMIN_DIST_DIR=/path/to/analemma/apps/admin/dist
+   MEDIA_DIR=/path/to/home/analemma-trial/media
    ```
 
 4. 管理画面をビルドし、migration を適用して、server を起動する(起動したままにする)。

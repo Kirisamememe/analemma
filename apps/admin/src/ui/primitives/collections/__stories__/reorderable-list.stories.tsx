@@ -42,7 +42,7 @@ const SampleList = ({ rows, isDisabled }: SampleListProps): ReactNode => {
         textValue: title,
         children: (
           <Cluster align="center" gap={3} justify="between">
-            <Stack gap={0.5}>
+            <Stack gap={1}>
               <Cluster gap={2}>
                 <Text as="span" variant="label">
                   {title}

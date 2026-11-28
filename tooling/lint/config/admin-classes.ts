@@ -1,6 +1,8 @@
 import { getDefaultSelectors } from "eslint-plugin-better-tailwindcss/api/defaults";
 import type { AllowWarnDeny, OxlintOverride } from "oxlint";
 
+import { BORDER_CLASSES, borderRestriction } from "./admin-borders.ts";
+
 /** `no-restricted-classes` で止める class の形。 */
 type Restriction = {
   /** class に当てる正規表現。 */
@@ -16,21 +18,24 @@ type RestrictOptions = {
 };
 
 const VARIANTS = "^(?:[^:]+:)*";
-const SCALE = "xs|sm|base|lg|xl|2xl|3xl|4xl|5xl";
+const SCALE = "2xs|xs|sm|base|lg|xl|2xl|3xl|4xl|5xl";
 const SPACING = ["0", "0\\.5", "1", "1\\.5", "2", "3", "4", "6", "8", "12"];
 const OPACITY = ["5", "10", "15", "20", "30", "40", "60", "80"];
 const SIDES = "(?:[xytrblse]|bs|be)?";
-const SPACING_UTILITIES = `gap(?:-[xy])?|p${SIDES}|m${SIDES}|scroll-p${SIDES}|scroll-m${SIDES}`;
+const SPACING_UTILITIES = `gap-[xy]|gap(?!-[xy]-)|p${SIDES}|m${SIDES}|scroll-p${SIDES}|scroll-m${SIDES}`; // gap-x-3 の x-3 を値と読まない
 const BORDER = "border(?:-[xytrblse]|-bs|-be)?";
 const MODIFIER = "(?:/[^/]+)?";
 
 /** 管理画面の文字の役割で使う、文字の大きさと行間の組。 */
 export const TEXT_PAIRS = [
+  "2xs/base",
   "xs/lg",
   "sm/xl",
   "sm/2xl",
   "base/2xl",
+  "lg/2xl",
   "xl/3xl",
+  "2xl/3xl",
   "3xl/5xl",
 ] as const;
 
@@ -40,6 +45,8 @@ export const COLOR_USAGE: Readonly<Record<string, readonly string[]>> = {
   surface: ["bg"],
   "surface-sunken": ["bg"],
   "surface-muted": ["bg"],
+  "surface-inset": ["bg"],
+  "surface-raised": ["bg"],
   fg: ["text", "fill", "stroke", "bg", "outline"],
   "fg-muted": ["text", "fill", "stroke"],
   line: ["border", "divide", "outline"],
@@ -62,7 +69,14 @@ export const COLOR_USAGE: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** 不透明度を付けない、面の色。 */
-const OPAQUE_COLORS = ["canvas", "surface", "surface-sunken", "surface-muted"];
+const OPAQUE_COLORS = [
+  "canvas",
+  "surface",
+  "surface-sunken",
+  "surface-muted",
+  "surface-inset",
+  "surface-raised",
+];
 
 /** 部品が読んでよい、実行時に決まる CSS 変数。 */
 export const READABLE_VARIABLES = [
@@ -73,6 +87,9 @@ export const READABLE_VARIABLES = [
   "--media-color",
   "--focal-x",
   "--focal-y",
+  "--scroll-thumb-size",
+  "--scroll-thumb-position",
+  "--scroll-view-limit",
 ] as const;
 
 /** 画面のコード(ui/ の外)が書いてよい class。 */
@@ -102,7 +119,7 @@ const colorRestriction = (color: string): Restriction => {
     longer.length === 0 ? "" : `(?!.*-(?:${longer.join("|")})${MODIFIER}$)`;
 
   return {
-    pattern: `${VARIANTS}(?!${usage}-${color}${MODIFIER}$)(?!rounded(?:-[a-z]{1,2})?-)${notLonger}[a-z\\-]+-${color}${MODIFIER}$`,
+    pattern: `${VARIANTS}(?!${usage}-${color}${MODIFIER}$)(?!rounded(?:-[a-z]{1,2})?-)(?!whitespace-)${notLonger}[a-z\\-]+-${color}${MODIFIER}$`,
     message:
       allowed.length === 0
         ? `${color} は class にせず、theme.css の utility の中でだけ使います。`
@@ -140,11 +157,11 @@ const UI_RESTRICTIONS: readonly Restriction[] = [
       "outline-none の代わりに outline-hidden を使います(forced-colors で線が残る)。",
   },
   {
-    pattern: `${VARIANTS}-?(?:${SPACING_UTILITIES})-(?!(?:${SPACING.join("|")}|auto)$)`,
-    message: `余白は ${SPACING.join("・").replaceAll("\\", "")} の目盛りだけを使います。`,
+    pattern: `${VARIANTS}(?!(?:[pm]|scroll-p)[xy]-panel$)-?(?:${SPACING_UTILITIES})-(?!(?:${SPACING.join("|")}|auto)$)`,
+    message: `余白は ${SPACING.join("・").replaceAll("\\", "")} の目盛りを使います。パネルの両端には、padding・margin・scroll-padding の x・y に panel も使えます。`,
   },
   {
-    pattern: `${VARIANTS}(?:m|my|mt|mb|mbs|mbe)-(?!(?:0|auto)$)`,
+    pattern: `${VARIANTS}(?!my-panel$)(?:m|my|mt|mb|mbs|mbe)-(?!(?:0|auto)$)`,
     message: "上下の正の margin は使わず、親の gap で空けます。",
   },
   {
@@ -175,7 +192,7 @@ const UI_RESTRICTIONS: readonly Restriction[] = [
   {
     pattern: `${VARIANTS}[a-z\\-]+-(?:${OPAQUE_COLORS.join("|")})/`,
     message:
-      "面の色(canvas・surface・surface-sunken・surface-muted)には不透明度を付けません。",
+      "面の色(canvas・surface・surface-sunken・surface-muted・surface-inset・surface-raised)には不透明度を付けません。",
   },
   {
     pattern: `${VARIANTS}(?!text-(?:${SCALE})/)[a-z\\-]+-(?:${COLORS.join("|")}|current|transparent|inherit|\\([^)]*\\))/(?!(?:${OPACITY.join("|")})$)[^/]+$`,
@@ -211,6 +228,19 @@ const restrictClasses = (
   restrict: readonly Restriction[],
 ): [AllowWarnDeny, RestrictOptions] => ["error", { restrict }];
 
+const uiClassRestrictions = (file: string): readonly Restriction[] => [
+  ...UI_RESTRICTIONS,
+  ...(file === "ui/specimens/color-specimen.tsx"
+    ? []
+    : COLOR_USAGE_RESTRICTIONS),
+  TYPOGRAPHY_OUTSIDE_ROLES,
+  ...(file.startsWith("ui/primitives/") ||
+  file === "ui/specimens/color-specimen.tsx"
+    ? []
+    : [LINE_STRONG_OUTSIDE_PRIMITIVES]),
+  borderRestriction(BORDER_CLASSES[file]),
+];
+
 const ADMIN_SOURCES = ["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs"];
 
 /** 管理画面の、Tailwind CSS の class の検査(後に書いたものが勝つ)。 */
@@ -240,14 +270,15 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
     },
   },
   {
-    files: ["**/apps/admin/src/ui/**", "**/apps/admin/src/features/*/ui/**"],
+    files: [
+      "**/apps/admin/src/ui/**",
+      "**/apps/admin/src/features/*/ui/**",
+      "**/apps/admin/src/components/*/ui/**",
+    ],
     rules: {
-      "better-tailwindcss/no-restricted-classes": restrictClasses([
-        ...UI_RESTRICTIONS,
-        ...COLOR_USAGE_RESTRICTIONS,
-        TYPOGRAPHY_OUTSIDE_ROLES,
-        LINE_STRONG_OUTSIDE_PRIMITIVES,
-      ]),
+      "better-tailwindcss/no-restricted-classes": restrictClasses(
+        uiClassRestrictions("ui/"),
+      ),
       "project/styling-boundary": ["error", { area: "ui" }],
       "project/max-classes-per-string": ["error", { max: 8 }],
     },
@@ -255,22 +286,19 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
   {
     files: ["**/apps/admin/src/ui/primitives/**"],
     rules: {
-      "better-tailwindcss/no-restricted-classes": restrictClasses([
-        ...UI_RESTRICTIONS,
-        ...COLOR_USAGE_RESTRICTIONS,
-        TYPOGRAPHY_OUTSIDE_ROLES,
-      ]),
+      "better-tailwindcss/no-restricted-classes": restrictClasses(
+        uiClassRestrictions("ui/primitives/"),
+      ),
     },
   },
-  {
-    files: ["**/apps/admin/src/ui/specimens/color-specimen.tsx"],
+  ...Object.keys(BORDER_CLASSES).map((file) => ({
+    files: [`**/apps/admin/src/${file}`],
     rules: {
-      "better-tailwindcss/no-restricted-classes": restrictClasses([
-        ...UI_RESTRICTIONS,
-        TYPOGRAPHY_OUTSIDE_ROLES,
-      ]),
+      "better-tailwindcss/no-restricted-classes": restrictClasses(
+        uiClassRestrictions(file),
+      ),
     },
-  },
+  })),
   {
     files: ["**/apps/admin/src/ui/typography.ts"],
     rules: {
@@ -279,6 +307,7 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
         ...COLOR_USAGE_RESTRICTIONS,
         UNLISTED_TEXT_PAIR,
         LINE_STRONG_OUTSIDE_PRIMITIVES,
+        borderRestriction(),
       ]),
     },
   },

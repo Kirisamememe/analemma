@@ -46,6 +46,36 @@ describe("使える API と書き方", () => {
       rule: "eslint(no-restricted-imports)",
     },
     {
+      label: "管理画面の ui/patterns/ からの features の import",
+      file: "apps/admin/src/ui/patterns/uses-feature.ts",
+      rule: "eslint(no-restricted-imports)",
+    },
+    {
+      label: "管理画面の ui/primitives/ からの router の型の import",
+      file: "apps/admin/src/ui/primitives/uses-router.ts",
+      rule: "eslint(no-restricted-imports)",
+    },
+    {
+      label: "管理画面の ui/layout/ からの API の型の import",
+      file: "apps/admin/src/ui/layout/uses-api.ts",
+      rule: "eslint(no-restricted-imports)",
+    },
+    {
+      label: "管理画面の ui/patterns/ からの、相対パスでの features の import",
+      file: "apps/admin/src/ui/patterns/uses-relative-feature.ts",
+      rule: "eslint(no-restricted-imports)",
+    },
+    {
+      label: "管理画面の ui/primitives/ からの oRPC のサブパスの import",
+      file: "apps/admin/src/ui/primitives/uses-orpc-subpath.ts",
+      rule: "eslint(no-restricted-imports)",
+    },
+    {
+      label: "管理画面の ui/tv.ts からの API の型の import",
+      file: "apps/admin/src/ui/tv.ts",
+      rule: "eslint(no-restricted-imports)",
+    },
+    {
       label: "管理画面の ui/layout/ からの primitives の import",
       file: "apps/admin/src/ui/layout/uses-primitive.tsx",
       rule: "eslint(no-restricted-imports)",
@@ -239,6 +269,45 @@ describe("feature の import", () => {
     );
 
     expect(ruleIdsOf(result)).toContain("typescript(consistent-type-imports)");
+  });
+});
+
+describe("管理画面の ui/ の import", () => {
+  test.each([
+    { file: "patterns/outside-imports.ts", lines: [1, 2, 4, 6, 7, 8, 10, 13] },
+    { file: "layout/outside-imports.ts", lines: [2, 4] },
+    { file: "primitives/outside-imports.ts", lines: [2, 5] },
+    { file: "primitives/graphics/icon.tsx", lines: [2] },
+    { file: "tv.ts", lines: [1] },
+  ])(
+    "$file の、React・`@/ui/` か `./` で書く ui/ の中・その場所のライブラリ以外の import に、import ごとに診断を1件ずつ出すこと",
+    ({ file, lines }) => {
+      const { diagnostics } = lintFixture(`invalid/apps/admin/src/ui/${file}`);
+
+      const restrictedImports = diagnostics.filter(
+        ({ code }) => code === "eslint(no-restricted-imports)",
+      );
+
+      expect(
+        restrictedImports
+          .map(({ line }) => line)
+          .toSorted((left, right) => left - right),
+      ).toEqual([...lines]);
+    },
+  );
+  test.each([
+    "primitives/graphics/icon.tsx",
+    "primitives/press-button.tsx",
+    "primitives/plain-spread.tsx",
+    "tv.ts",
+  ])("%s の、その場所のライブラリの import を通すこと", (file) => {
+    const { diagnostics } = lintFixture(`valid/apps/admin/src/ui/${file}`);
+
+    expect(
+      diagnostics.filter(
+        ({ code }) => code === "eslint(no-restricted-imports)",
+      ),
+    ).toEqual([]);
   });
 });
 

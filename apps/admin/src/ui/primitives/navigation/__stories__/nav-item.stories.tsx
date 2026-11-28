@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { Stack } from "@/ui/layout";
-import { NavButton, NavLink } from "@/ui/primitives/navigation/nav-item";
+import { NavButton } from "@/ui/primitives/navigation/nav-button";
+import { NavLink } from "@/ui/primitives/navigation/nav-link";
 
 const meta = {
   title: "primitives/NavItem",
@@ -38,7 +39,7 @@ export const Button: Story = {
 export const PendingButton: Story = {
   /** 送信中のボタンの見本。 */
   render: () => (
-    <NavButton icon="log-out" isPending>
+    <NavButton icon="log-out" pendingLabel="処理中" isPending>
       ログアウト
     </NavButton>
   ),
@@ -55,7 +56,7 @@ export const Comparison: Story = {
         セキュリティ
       </NavLink>
       <NavButton icon="log-out">ログアウト</NavButton>
-      <NavButton icon="log-out" isPending>
+      <NavButton icon="log-out" pendingLabel="処理中" isPending>
         ログアウト
       </NavButton>
     </Stack>

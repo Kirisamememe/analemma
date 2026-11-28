@@ -1,0 +1,41 @@
+import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+
+import { RouteLink } from "@/routes/navigation/route-link";
+import { Center, Stack, Text } from "@/ui/layout";
+
+/** 作成と編集の画面の枠に渡す値。 */
+type EditorFrameProps = {
+  /** 編集フォームを表示できたか。 */
+  ready?: boolean;
+  /** 一覧へ戻るリンクの下に置く、見出しと中身。 */
+  children: ReactNode;
+};
+
+/** 一覧へ戻るリンクと、その下の見出しと中身を置く、作成と編集の画面の枠。 */
+export const EditorFrame = ({
+  children,
+  ready,
+}: EditorFrameProps): ReactNode => {
+  const { t } = useTranslation();
+
+  const readyText = ready === true && t("fixedPageEditor.editReady");
+
+  return (
+    <Center width="nestedForm">
+      <Stack gap={3}>
+        <Text variant="caption">
+          <RouteLink to="/fixed-pages" variant="back">
+            {t("fixedPageEditor.backToList")}
+          </RouteLink>
+        </Text>
+        {ready !== undefined && (
+          <span aria-live="polite" className="sr-only">
+            {readyText}
+          </span>
+        )}
+        {children}
+      </Stack>
+    </Center>
+  );
+};

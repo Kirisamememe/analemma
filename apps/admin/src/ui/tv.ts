@@ -4,11 +4,23 @@ import {
   type TWMergeConfig,
 } from "tailwind-variants/config";
 
-const SCALE = ["xs", "sm", "base", "lg", "xl", "2xl", "3xl", "4xl", "5xl"];
+const SCALE = [
+  "2xs",
+  "xs",
+  "sm",
+  "base",
+  "lg",
+  "xl",
+  "2xl",
+  "3xl",
+  "4xl",
+  "5xl",
+];
 
 const MERGE_CONFIG: TWMergeConfig = {
   extend: {
     theme: {
+      blur: ["media"],
       color: [
         "canvas",
         "surface",
@@ -36,6 +48,7 @@ const MERGE_CONFIG: TWMergeConfig = {
       ],
       text: SCALE,
       leading: SCALE,
+      spacing: ["panel"],
       radius: ["xs", "control", "surface"],
       shadow: ["control", "overlay"],
       container: ["sm", "md", "lg", "form", "page"],
@@ -43,7 +56,10 @@ const MERGE_CONFIG: TWMergeConfig = {
       animate: ["spin", "pulse"],
     },
     classGroups: {
-      h: ["h-control", "h-control-sm", "h-nav-bar"],
+      h: ["h-control", "h-control-sm", "h-nav-bar", "h-photo-preview"],
+      "bg-image": ["photo-caption-background"],
+      "max-h": ["max-h-field-photo", "max-h-viewer-photo"],
+      "min-h": ["min-h-nav-bar"],
       top: ["top-toast"],
       size: [
         "size-icon-xs",
@@ -53,14 +69,16 @@ const MERGE_CONFIG: TWMergeConfig = {
         "size-icon-xl",
         "size-control",
       ],
-      w: ["w-sidebar"],
+      w: ["w-sidebar", "w-story-stage"],
       "object-position": ["object-focal"],
       z: [{ z: ["sticky", "overlay", "toast"] }],
       "grid-cols": [{ "grid-cols": ["thumbnails"] }],
       aspect: [{ aspect: ["photo"] }],
+      delay: ["loading-delay"],
       duration: [{ duration: ["fast", "normal"] }],
       translate: ["state-pressed"],
       "focus-ring": ["focus-ring", "focus-ring-inset", "focus-ring-current"],
+      separator: ["separator-t", "separator-b", "separator-s", "separator-e"],
       "color-scheme": ["scheme-dark", "scheme-light", "scheme-inverse"],
     },
   },

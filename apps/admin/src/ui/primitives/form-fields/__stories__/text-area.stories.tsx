@@ -11,7 +11,8 @@ const meta = {
   args: {
     name: "body",
     label: "本文",
-    description: "公開するページの本文を入力してください。",
+    placeholder: "例：雨の日は窓を開けて、通りの音を聞く。",
+    description: "公開するページの本文を入力してください",
   },
 } satisfies Meta<typeof TextArea>;
 
@@ -25,7 +26,7 @@ export const Default: Story = {};
 
 export const Filled: Story = { args: { defaultValue: BODY } };
 
-export const Required: Story = { args: { isRequired: true } };
+export const Required: Story = { args: { requiredLabel: "必須" } };
 
 export const ReadOnly: Story = {
   args: { defaultValue: BODY, isReadOnly: true },

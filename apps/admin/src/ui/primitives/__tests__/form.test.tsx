@@ -52,8 +52,12 @@ const renderForm = (
       onSubmit={submissions.onSubmit}
       validationErrors={validationErrors ?? NO_ERRORS}
     >
-      <TextField isRequired={isRequired} label="パスキーの名前" name="name" />
-      <Button isPending={isPending} type="submit">
+      <TextField
+        requiredLabel={isRequired ? "必須" : undefined}
+        label="パスキーの名前"
+        name="name"
+      />
+      <Button pendingLabel="処理中" isPending={isPending} type="submit">
         登録
       </Button>
     </Form>,
@@ -133,7 +137,7 @@ describe("Form", () => {
     rerender(
       <Form isPending={false} onSubmit={submissions.onSubmit}>
         <TextField label="パスキーの名前" name="name" />
-        <Button isPending={false} type="submit">
+        <Button pendingLabel="処理中" isPending={false} type="submit">
           登録
         </Button>
       </Form>,

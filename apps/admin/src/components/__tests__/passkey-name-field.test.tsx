@@ -12,10 +12,20 @@ describe("PasskeyNameField", () => {
 
     const field = screen.getByRole("textbox", {
       name: "パスキーの名前",
-      description: "パスキーを見分けるための名前(端末の名前など)。",
+      description: "パスキーを見分けるための名前(端末の名前など)",
     });
 
     expect(field.getAttribute("maxlength")).toBe("64");
+  });
+
+  test("名前は必須で、訳の「必須」を添えること", () => {
+    renderWithI18n(<PasskeyNameField />, "ja");
+
+    expect(
+      screen.getByRole<HTMLInputElement>("textbox", { name: "パスキーの名前" })
+        .required,
+    ).toBe(true);
+    expect(screen.getByText("必須")).toBeDefined();
   });
 
   test("名前の変更では今の名前を表示し、補足や入力できる文字数の上限を持たないこと", () => {

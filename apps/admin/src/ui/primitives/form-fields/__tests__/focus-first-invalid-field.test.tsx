@@ -3,7 +3,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 
 import { renderWithI18n } from "@/testing/render-with-i18n";
 import { focusFirstInvalidField } from "@/ui/primitives/form-fields/focus-first-invalid-field";
-import { NumberField } from "@/ui/primitives/form-fields/number-field";
+import { NumberField } from "@/ui/primitives/form-fields/number/number-field";
 import { TextField } from "@/ui/primitives/form-fields/text-field";
 
 afterEach(cleanup);
@@ -21,6 +21,8 @@ describe("focusFirstInvalidField", () => {
       <>
         <TextField label="タイトル" name="title" />
         <NumberField
+          decrementLabel="値を減らす"
+          incrementLabel="値を増やす"
           errorMessage="件数を入力してください"
           label="件数"
           name="count"

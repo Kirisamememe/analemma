@@ -12,7 +12,7 @@ const meta = {
   args: {
     name: "pinned",
     label: "先頭に表示する",
-    description: "一覧でこのページを先頭に表示します。",
+    description: "一覧でこのページを先頭に表示します",
   },
 } satisfies Meta<typeof Checkbox>;
 
@@ -29,7 +29,7 @@ export const InputOnly: Story = {
 
 export const Checked: Story = { args: { defaultSelected: true } };
 
-export const Required: Story = { args: { isRequired: true } };
+export const Required: Story = { args: { requiredLabel: "必須" } };
 
 export const ReadOnly: Story = {
   args: { defaultSelected: true, isReadOnly: true },

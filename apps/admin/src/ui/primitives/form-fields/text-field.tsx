@@ -2,7 +2,9 @@ import type { ReactNode, Ref } from "react";
 import { TextField as AriaTextField } from "react-aria-components";
 
 import { fieldRoot } from "./field-control";
-import { FieldDescription, FieldErrorMessage, FieldLabel } from "./field-parts";
+import { FieldDescription } from "./parts/field-description";
+import { FieldErrorMessage } from "./parts/field-error-message";
+import { FieldLabel } from "./parts/field-label";
 import { TextInput } from "./text-input";
 
 /** 1行の入力欄に渡す値。 */
@@ -15,10 +17,14 @@ export type TextFieldProps = {
   description?: string | undefined;
   /** 入力欄の検証の伝え方。 */
   validationBehavior?: "aria" | "native";
-  /** 入力が要るか。 */
-  isRequired?: boolean | undefined;
+  /** 入力が要ることを示す文言。 */
+  requiredLabel?: string | undefined;
+  /** 入力が任意であることを示す文言。 */
+  optionalLabel?: string | undefined;
   /** 読み取り専用か。 */
   isReadOnly?: boolean | undefined;
+  /** 空欄のときに表示する入力例。 */
+  placeholder?: string | undefined;
   /** 文字の数の上限。 */
   maxLength?: number | undefined;
   /** ブラウザの自動入力の種類。 */
@@ -45,9 +51,11 @@ export const TextField = ({
   label,
   description,
   validationBehavior,
-  isRequired = false,
+  requiredLabel,
+  optionalLabel,
   isReadOnly = false,
   maxLength,
+  placeholder,
   autoComplete,
   inputRef,
   defaultValue = "",
@@ -68,7 +76,7 @@ export const TextField = ({
       className={fieldRoot()}
       defaultValue={defaultValue}
       isReadOnly={isReadOnly}
-      isRequired={isRequired}
+      isRequired={requiredLabel !== undefined}
       name={name}
       onBlur={() => {
         onBlur?.();
@@ -77,13 +85,15 @@ export const TextField = ({
         onChange?.(next);
       }}
       validate={(next) => validate?.(next)}
-      // oxlint-disable-next-line project/styling-boundary -- React Aria の未指定の props を省く。見た目の props は含まない。
       {...fieldState}
     >
-      <FieldLabel isRequired={isRequired}>{label}</FieldLabel>
+      <FieldLabel optionalLabel={optionalLabel} requiredLabel={requiredLabel}>
+        {label}
+      </FieldLabel>
       <TextInput
         autoComplete={autoComplete}
         maxLength={maxLength}
+        placeholder={placeholder}
         ref={inputRef}
       />
       {description !== undefined && (

@@ -16,8 +16,16 @@ export type CursorReviewer = {
   readonly models: readonly string[];
 };
 
+/** Antigravity の CLI(`agy`)で流すレビュー。 */
+export type AgyReviewer = {
+  /** レビューを流すもの。 */
+  readonly runner: "agy";
+  /** モデルの ID(reasoning effort を含む)。 */
+  readonly model: string;
+};
+
 /** レビューを流すものとモデル。 */
-export type Reviewer = CodexReviewer | CursorReviewer;
+export type Reviewer = CodexReviewer | CursorReviewer | AgyReviewer;
 
 /** レビューの観点。 */
 export type Perspective = {
@@ -31,7 +39,7 @@ export type Perspective = {
   readonly maxRounds: number;
 };
 
-const CODEX: CodexReviewer = {
+const SOL: CodexReviewer = {
   runner: "codex",
   model: "gpt-6.2-sol",
   effort: "xhigh",
@@ -44,37 +52,37 @@ export const PERSPECTIVES: readonly Perspective[] = [
   {
     id: "logic",
     label: "ビジネスロジック",
-    reviewer: CODEX,
+    reviewer: { runner: "agy", model: "gemini-4-neon-high" },
     maxRounds: CHILD_BRANCH_ROUNDS,
   },
   {
     id: "security",
     label: "セキュリティ",
-    reviewer: CODEX,
+    reviewer: SOL,
     maxRounds: CHILD_BRANCH_ROUNDS,
   },
   {
     id: "ui",
     label: "UI/UX とアクセシビリティ",
-    reviewer: CODEX,
+    reviewer: SOL,
     maxRounds: CHILD_BRANCH_ROUNDS,
   },
   {
     id: "conventions",
     label: "規約やルールの遵守",
-    reviewer: { runner: "cursor", models: ["grok-4.7-xhigh", "composer-2.5"] },
+    reviewer: SOL,
     maxRounds: CHILD_BRANCH_ROUNDS,
   },
   {
     id: "wording",
     label: "言葉",
-    reviewer: { runner: "cursor", models: ["grok-4.7-xhigh"] },
+    reviewer: { runner: "agy", model: "gemini-4-hydrogen-high" },
     maxRounds: CHILD_BRANCH_ROUNDS,
   },
   {
     id: "coherence",
     label: "つながりと一貫性",
-    reviewer: CODEX,
+    reviewer: SOL,
     maxRounds: PHASE_BRANCH_ROUNDS,
   },
 ];

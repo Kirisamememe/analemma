@@ -8,11 +8,9 @@ import {
   fieldControl,
   fieldRoot,
 } from "@/ui/primitives/form-fields/field-control";
-import {
-  FieldDescription,
-  FieldErrorMessage,
-  FieldLabel,
-} from "@/ui/primitives/form-fields/field-parts";
+import { FieldDescription } from "@/ui/primitives/form-fields/parts/field-description";
+import { FieldErrorMessage } from "@/ui/primitives/form-fields/parts/field-error-message";
+import { FieldLabel } from "@/ui/primitives/form-fields/parts/field-label";
 import { typography } from "@/ui/typography";
 
 /** 長いテキストの入力欄に渡す値。 */
@@ -25,10 +23,14 @@ export type TextAreaProps = {
   description?: string | undefined;
   /** 最初に入れておく値。 */
   defaultValue?: string;
+  /** 空欄のときに表示する入力例。 */
+  placeholder?: string | undefined;
   /** 文字の数の上限。 */
   maxLength?: number | undefined;
-  /** 入力が要るか。 */
-  isRequired?: boolean | undefined;
+  /** 入力が要ることを示す文言。 */
+  requiredLabel?: string | undefined;
+  /** 入力が任意であることを示す文言。 */
+  optionalLabel?: string | undefined;
   /** 入力欄が無効か。 */
   isDisabled?: boolean | undefined;
   /** 読み取り専用か。 */
@@ -54,7 +56,9 @@ export const TextArea = ({
   description,
   defaultValue = "",
   maxLength,
-  isRequired = false,
+  placeholder,
+  requiredLabel,
+  optionalLabel,
   isDisabled = false,
   isReadOnly = false,
   validationBehavior,
@@ -76,7 +80,7 @@ export const TextArea = ({
       defaultValue={defaultValue}
       isDisabled={isDisabled}
       isReadOnly={isReadOnly}
-      isRequired={isRequired}
+      isRequired={requiredLabel !== undefined}
       name={name}
       onBlur={() => {
         onBlur?.();
@@ -85,15 +89,20 @@ export const TextArea = ({
         onChange?.(next);
       }}
       validate={(next) => validate?.(next)}
-      // oxlint-disable-next-line project/styling-boundary -- React Aria の未指定の props を省く。見た目の props は含まない。
       {...fieldState}
     >
-      <FieldLabel isRequired={isRequired}>{label}</FieldLabel>
+      <FieldLabel optionalLabel={optionalLabel} requiredLabel={requiredLabel}>
+        {label}
+      </FieldLabel>
       <AriaTextArea
         className={fieldControl({
-          className: ["resize-y px-3 py-2", typography({ role: "body-long" })],
+          className: [
+            "resize-y px-3 @max-3xs/nested-form:px-1 py-2",
+            typography({ role: "body-long" }),
+          ],
         })}
         maxLength={maxLength}
+        placeholder={placeholder}
         rows={4}
       />
       {description !== undefined && (

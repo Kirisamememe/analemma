@@ -1,8 +1,12 @@
 import type { ChallengeStore } from "@/features/auth/challenge/create-challenge-store";
+import type { DropboxContext } from "@/features/dropbox/dropbox-context";
+import type { PendingPhotos } from "@/features/images/creating/pending-photos";
+import type { ConversionQueue } from "@/features/images/processing/conversion-queue";
 import type { Clock } from "@/platform/clock";
 import type { Database } from "@/platform/database";
+import type { FileStorage } from "@/platform/file-storage/open-file-storage";
 import type { Logger } from "@/platform/logger";
-import type { RelyingParty } from "@/platform/parse-relying-party";
+import type { RelyingParty } from "@/platform/startup/parse-relying-party";
 
 /** 起動時に組み立て、すべてのリクエストで共有する依存。 */
 export type AppContext = {
@@ -14,8 +18,16 @@ export type AppContext = {
   readonly logger: Logger;
   /** 管理画面の origin と RP ID。 */
   readonly relyingParty: RelyingParty;
+  /** 配信用の画像のファイルの置き場所。 */
+  readonly storage: FileStorage;
   /** 出した challenge を1回きりで覚えておく表。 */
   readonly challenges: ChallengeStore;
+  /** 写真の変換を、プロセスの中で1つずつ順に流すキュー。 */
+  readonly conversions: ConversionQueue;
+  /** 変換を待つ原本の置き場所と、リクエストの外で進める変換の見張り。 */
+  readonly pending: PendingPhotos;
+  /** Dropbox につなぎ、写真を取り込むための依存。 */
+  readonly dropbox: DropboxContext;
 };
 
 /** 1つのリクエストを処理するあいだの依存。 */
