@@ -145,13 +145,28 @@ const tags = [...tagNames].map((name, index) => ({
   name,
 }));
 
+const converting = new Map<string, NonNullable<FakeImageSeed["status"]>>([
+  ["tag-sets/seasons/tea-fields", "processing"],
+  ["tag-sets/seasons/rain-alley", "unreadable"],
+  ["tag-sets/seasons/starlit-road", "interrupted"],
+]);
+
 const images = scenes.map(
-  ([file, title, width, height, names], index): FakeImageSeed => ({
-    title,
-    published: index % 5 !== 2,
-    deliveryImages: [{ url: `/media/samples/${file}.webp`, width, height }],
-    tags: tags.filter((tag) => names.includes(tag.name)),
-  }),
+  ([file, title, width, height, names], index): FakeImageSeed => {
+    const status = converting.get(file);
+    return {
+      title,
+      ...(status
+        ? { status, deliveryImages: [] }
+        : {
+            published: index % 5 !== 2,
+            deliveryImages: [
+              { url: `/media/samples/${file}.webp`, width, height },
+            ],
+          }),
+      tags: tags.filter((tag) => names.includes(tag.name)),
+    };
+  },
 );
 
 /** 一覧、ビューア、タグ管理の間を行き来する story の写真とタグ。 */
