@@ -13,7 +13,7 @@ const loading = tv({
     base: "loading-state-animation",
     rows: "flex flex-col gap-4",
     row: "flex items-center justify-between gap-4",
-    lines: "flex min-w-0 grow flex-col gap-0.5",
+    lines: "flex min-w-0 grow flex-col gap-1",
     field: "flex flex-col gap-1.5",
   },
 });
