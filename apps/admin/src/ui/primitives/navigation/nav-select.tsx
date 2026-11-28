@@ -6,6 +6,7 @@ import {
 } from "react-aria-components";
 
 import { Icon, type IconName } from "@/ui/primitives/graphics";
+import { useNavSelectHover } from "@/ui/primitives/navigation/hooks/use-nav-select-hover";
 import { navItem } from "@/ui/primitives/navigation/nav-item-style";
 import { ListBoxPopover } from "@/ui/primitives/overlays";
 import { typography } from "@/ui/typography";
@@ -45,6 +46,7 @@ export const NavSelect = <Value extends string>({
   onChange,
 }: NavSelectProps<Value>): ReactNode => {
   const selected = options.find((option) => option.value === value);
+  const { attach, hovered, clear, setOpen } = useNavSelectHover();
 
   const select = (key: string | number | null): void => {
     const next = options.find((option) => option.value === key);
@@ -53,10 +55,18 @@ export const NavSelect = <Value extends string>({
   };
 
   return (
-    <AriaSelect aria-label={label} onChange={select} value={value}>
+    <AriaSelect
+      aria-label={label}
+      onChange={select}
+      onOpenChange={setOpen}
+      value={value}
+    >
       <AriaButton
+        ref={attach}
+        onHoverStart={clear}
         className={navItem({
           opensList: true,
+          hovered,
           className: typography({ role: "body" }),
         })}
       >

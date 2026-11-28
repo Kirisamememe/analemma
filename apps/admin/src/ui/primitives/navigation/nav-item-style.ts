@@ -7,6 +7,7 @@ export const navItem = tv({
     "is-hovered:state-hover is-hovered:text-fg is-focus-shown:focus-ring",
   ],
   variants: {
+    hovered: { true: "state-hover text-fg" },
     current: {
       true: [
         "bg-surface text-fg shadow-control",
