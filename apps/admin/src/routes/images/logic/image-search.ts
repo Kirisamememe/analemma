@@ -18,7 +18,7 @@ export const imageSearch = (
 
   return {
     ...(tags.length > 0 && { tags }),
-    ...(unique.length > 1 && search.match === "all" && { match: "all" }),
+    ...(tags !== "untagged" && search.match === "all" && { match: "all" }),
     ...(search.order === "title" && { order: "title" }),
   };
 };

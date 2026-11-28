@@ -71,3 +71,30 @@ test("チップには全画像の枚数、複数選んだ一致条件には各�
   expect(screen.queryByRole("link", { name: /未整理/v })).toBeNull();
   expect(sea.getAttribute("aria-pressed")).toBe("true");
 });
+
+test("タグを個別に外す間は一致条件を保ち、解除またはタグ無しを選ぶと「いずれかを含む」に戻る", async () => {
+  const server = createImageRoutes({
+    tags: [shore, dusk],
+    images: [{ tags: [shore, dusk] }, { tags: [dusk] }, {}],
+  });
+
+  renderApp({ path: "/images", routes: server.routes });
+  const user = userEvent.setup();
+  const sea = await screen.findByRole("button", { name: shore.name });
+  const evening = screen.getByRole("button", { name: dusk.name });
+  await user.click(sea);
+  await user.click(evening);
+  await user.click(await screen.findByRole("radio", { name: "すべて含む" }));
+  await user.click(evening);
+  expect(screen.queryByRole("radio", { name: "すべて含む" })).toBeNull();
+  await user.click(evening);
+  await screen.findByRole("radio", { name: "すべて含む", checked: true });
+
+  for (const name of ["絞り込みを解除", "タグ無し", "すべて"]) {
+    await user.click(screen.getByRole("button", { name }));
+    await user.click(sea);
+    await user.click(evening);
+    await screen.findByRole("radio", { name: "いずれかを含む", checked: true });
+    await user.click(screen.getByRole("radio", { name: "すべて含む" }));
+  }
+});
