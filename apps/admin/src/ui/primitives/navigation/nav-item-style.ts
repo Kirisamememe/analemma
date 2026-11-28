@@ -14,7 +14,10 @@ export const navItem = tv({
       ],
     },
     opensList: {
-      true: "is-expanded:state-hover is-expanded:text-fg", // 開いている間も押した状態が続くので、沈めない
+      true: [
+        "is-expanded:state-hover is-expanded:text-fg",
+        "group-hover/nav-select:state-hover group-hover/nav-select:text-fg",
+      ],
       false: "is-pressed:state-pressed",
     },
   },

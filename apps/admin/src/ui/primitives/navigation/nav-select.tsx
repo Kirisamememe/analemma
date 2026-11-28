@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
+import { UNSAFE_PortalProvider as UnsafePortalProvider } from "react-aria";
 import {
   Button as AriaButton,
   Select as AriaSelect,
@@ -44,6 +45,7 @@ export const NavSelect = <Value extends string>({
   value,
   onChange,
 }: NavSelectProps<Value>): ReactNode => {
+  const selectRef = useRef<HTMLDivElement>(null);
   const selected = options.find((option) => option.value === value);
 
   const select = (key: string | number | null): void => {
@@ -53,7 +55,13 @@ export const NavSelect = <Value extends string>({
   };
 
   return (
-    <AriaSelect aria-label={label} onChange={select} value={value}>
+    <AriaSelect
+      ref={selectRef}
+      className="group/nav-select"
+      aria-label={label}
+      onChange={select}
+      value={value}
+    >
       <AriaButton
         className={navItem({
           opensList: true,
@@ -68,16 +76,18 @@ export const NavSelect = <Value extends string>({
           <Icon name="chevrons-up-down" />
         </span>
       </AriaButton>
-      <ListBoxPopover
-        heading={label}
-        onOptionPress={(key) => {
-          if (key === value) {
-            onChange(value);
-          }
-        }}
-        options={options}
-        placement="top"
-      />
+      <UnsafePortalProvider getContainer={() => selectRef.current}>
+        <ListBoxPopover
+          heading={label}
+          onOptionPress={(key) => {
+            if (key === value) {
+              onChange(value);
+            }
+          }}
+          options={options}
+          placement="top"
+        />
+      </UnsafePortalProvider>
     </AriaSelect>
   );
 };
