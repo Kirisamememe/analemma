@@ -113,3 +113,41 @@ test("初回の集計を再試行する間も同じボタンに focus を保ち�
   expect(screen.getByRole("button", { name: "もう一度試す" })).toBe(retry);
   expect(screen.queryByText(statusMessage)).toBeNull();
 });
+
+test("複数タグのURLを直接開いたらタグ列が揃ってから解除でき、解除後は「すべて」に focus が戻る", async () => {
+  const sky = { id: "019b0000-0000-7000-8000-00000000000b", name: "空" };
+
+  const library = createImageRoutes({
+    tags: [...tags, sky],
+    images: [{ tags: [...tags, sky] }],
+  });
+
+  const pending = Promise.withResolvers<FakeReply<"admin/images/counts">>();
+  library.replyNext("admin/images/counts", () => pending.promise);
+
+  const search = new URLSearchParams({
+    tags: JSON.stringify([...tags, sky].map((tag) => tag.id)),
+  });
+
+  renderApp({ path: "/images?" + search.toString(), routes: library.routes });
+  await screen.findByRole("list", { name: "画像", busy: false });
+  expect(
+    screen.queryByRole("button", { name: "絞り込みを解除" }) === null,
+  ).toBe(true);
+  expect(screen.queryByRole("radio", { name: "いずれかを含む" })).toBeNull();
+  act(() => {
+    pending.resolve({
+      output: {
+        total: 1,
+        untagged: 0,
+        any: 1,
+        all: 1,
+        byStatus: [{ status: "published", count: 1 }],
+      },
+    });
+  });
+  const reset = await screen.findByRole("button", { name: "絞り込みを解除" });
+  const all = screen.getByRole("button", { name: "すべて" });
+  await userEvent.setup().click(reset);
+  expect(document.activeElement).toBe(all);
+});

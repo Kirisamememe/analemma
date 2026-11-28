@@ -154,11 +154,24 @@ export const ImageFilters = ({
     );
   }
 
-  const showFilters =
-    tags._tag !== "Failed" && (lastCounts !== undefined || waitingForCounts);
+  const showFilters = multiple
+    ? tags._tag === "Loaded" && total !== undefined
+    : tags._tag !== "Failed" && (lastCounts !== undefined || waitingForCounts);
 
   const statuses =
     multiple || query._tag === "Failed" ? undefined : lastCounts?.byStatus;
+
+  const conditions = (
+    <FilterConditions
+      multiple={multiple}
+      match={options.match}
+      order={options.order}
+      statuses={statuses}
+      loadingStatuses={!multiple && waitingForCounts}
+      onClear={onClear}
+      onChange={onChange}
+    />
+  );
 
   return (
     <LibraryBand variant="toolbar">
@@ -168,15 +181,7 @@ export const ImageFilters = ({
           <MatchCountsContext
             value={total === undefined ? undefined : { counts, total }}
           >
-            <FilterConditions
-              multiple={multiple}
-              match={options.match}
-              order={options.order}
-              statuses={statuses}
-              loadingStatuses={!multiple && waitingForCounts}
-              onClear={onClear}
-              onChange={onChange}
-            />
+            {conditions}
           </MatchCountsContext>
         </>
       )}
