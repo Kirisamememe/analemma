@@ -12,7 +12,7 @@ const group = tv({
   base: "inline-flex shrink-0 items-center",
   variants: {
     variant: {
-      match: "h-control-sm rounded-full bg-surface-muted p-0.5",
+      match: "h-control-sm rounded-full bg-surface-inset p-0.5",
       order: "ms-auto gap-4 md:gap-2 @max-sm/library:hidden",
     },
   },

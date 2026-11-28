@@ -11,6 +11,8 @@ const swatch = tv({
       surface: "bg-surface",
       "surface-sunken": "bg-surface-sunken",
       "surface-muted": "bg-surface-muted",
+      "surface-inset": "bg-surface-inset",
+      "surface-raised": "bg-surface-raised",
       fg: "bg-fg",
       "fg-muted": "bg-fg-muted",
       line: "bg-line",
@@ -58,7 +60,14 @@ type ColorGroup = {
 const GROUPS: readonly ColorGroup[] = [
   {
     name: "面",
-    colors: ["canvas", "surface", "surface-sunken", "surface-muted"],
+    colors: [
+      "canvas",
+      "surface",
+      "surface-sunken",
+      "surface-muted",
+      "surface-inset",
+      "surface-raised",
+    ],
   },
   {
     name: "文字と線",

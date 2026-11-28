@@ -31,17 +31,18 @@
 
 ## 色
 
-不透明な色を23個だけ持つ。
+不透明な色を25個だけ持つ。
 
-| 種類                       | 名前                                                                                                                                       |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| 面                         | `canvas`(画面の地)・`surface`(カード・ダイアログ・入力欄)・`surface-sunken`(サイドバー・表の見出し)・`surface-muted`(面の上の控えめな塗り) |
-| 文字と線                   | `fg`・`fg-muted`(補足と placeholder)・`line`(線の既定)・`line-strong`(入力を受ける部品の枠)・`focus`                                       |
-| 塗り                       | `primary`・`on-primary`・`danger-strong`・`on-danger-strong`(取り消せない操作のボタンと失敗の Toast)                                       |
-| 意味                       | `info`・`success`・`warning`・`danger` と、その塗りの上の文字の `on-info`・`on-success`・`on-warning`・`on-danger`                         |
-| light と dark で変わらない | `scrim`(写真や画面の上に重ねて暗くする色)・`on-media`(写真の上の文字)                                                                      |
+| 種類                       | 名前                                                                                                                                                                                                                                |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 面                         | `canvas`(画面の地)・`surface`(カード・ダイアログ・入力欄)・`surface-sunken`(サイドバー・表の見出し)・`surface-muted`(面の上の控えめな塗り)・`surface-inset`(面の上に一段沈めた下地)・`surface-raised`(その下地の上に一段浮かせた面) |
+| 文字と線                   | `fg`・`fg-muted`(補足と placeholder)・`line`(線の既定)・`line-strong`(入力を受ける部品の枠)・`focus`                                                                                                                                |
+| 塗り                       | `primary`・`on-primary`・`danger-strong`・`on-danger-strong`(取り消せない操作のボタンと失敗の Toast)                                                                                                                                |
+| 意味                       | `info`・`success`・`warning`・`danger` と、その塗りの上の文字の `on-info`・`on-success`・`on-warning`・`on-danger`                                                                                                                  |
+| light と dark で変わらない | `scrim`(写真や画面の上に重ねて暗くする色)・`on-media`(写真の上の文字)                                                                                                                                                               |
 
 - `surface-muted` は、面の中に置く内容の下地(トークンの値の欄、中身の無い欄のアイコンの丸など)に使う。light で neutral-100、dark で neutral-800 にする(dark では `surface` より一段明るい、浮いた下地になる)。ナビの地やドラッグしている行のような、くぼみには `surface-sunken` を使う。この下地の上にも、ほかの面と同じく `fg` と `fg-muted` の文字を載せられる。`surface-sunken` は light で neutral-50 なので、白い面の上ではほとんど見えなかった(ユーザーが見つけた)。`fg` は前景(文字・アイコン)の色なので、薄めて面の塗りに使わない(ユーザーが決めた)。
+- `surface-inset` と `surface-raised` は組で使う。`surface-inset` は面の上に一段沈めた下地、`surface-raised` はその上に一段浮かせて載せる面で、切り替えやタブのように、下地の上に選んだものを載せる部品に使う(ユーザーが決めた。今は画像の一覧の「いずれか・すべて」)。light は下地が neutral-100、載せる面が白で、`surface-muted` と `surface` と同じ。dark は下地を neutral-950 に沈め、載せる面を neutral-800 に浮かせる。`surface-muted` と `surface` の組のままだと、dark では載せる面の方が下地より暗く、へこんで見えた。載せる面をもっと明るくすると、その上の件数のバッジ(`fg-muted` の文字と、同じ色の 15% の面)のコントラストが下がる(neutral-700 で 3.19:1)。`surface-sunken` は画面の中のくぼみ(ナビの地・表の見出し)で、部品の下地には使わない。
 - 透明度付きの色の変数は作らない。薄い色は、部品の中で Tailwind の不透明度の修飾(`bg-danger/10` など)で作る。透明度付きの変数を足していくと、同じような色の変数が増える。
 - 面の色は不透明にする。`surface-sunken` は sticky の見出しにも使うので、下が透けない。
 - 意味の色の塗りの上の文字は、色ごとの `on-*`(`on-info` など)にする。今の値はどれも `canvas` と同じ(light では白、dark では黒)。dark の意味の色は明るく、白い文字では読めないため。色ごとに名前を分けておき、塗りによって文字の色を変えたくなったときに、部品を書き換えずに済むようにする(ユーザーが決めた)。
@@ -49,7 +50,7 @@
 - `black`・`white` という名前は使わず、用途の名前(`scrim`・`on-media`)にする。`bg-white` をカードに、`text-white` を塗りの上に、と書かれやすく、dark の意味の色の塗りの上の白い文字は、コントラストが 1.7〜2.9:1 しかない。
 - パレットの無彩色は、Tailwind CSS の neutral と同じ値にする。管理画面の `primary` は白と黒。役割の名前は、自分たちの名前(`canvas`・`surface`・`fg` など)を使う。
 - light の意味の色は、薄い面の上の文字でも 4.5:1(WCAG の AA)に届く段にする(red-700・green-800・amber-800・blue-700)。
-- コントラストは、theme.css を読むテスト(`apps/admin/__tests__/theme-contrast.test.ts`)で確かめる。塗りと、その上の文字の組(`on-*`)は、hover の重ねも含めて 4.5:1 に届く。意味の色は、面(`canvas`・`surface`・`surface-sunken`・`surface-muted`)と、その上の `/10` の薄い面の上の文字として、light でも dark でも 4.5:1 に届く。OKLCH を sRGB に直し、sRGB に入らない色は 0〜1 に clamp して計算する。計算は役割の色の定義を読むので、同じテストで、役割の色をほかの場所で上書きしないこと(forced-colors のシステムの色を除く)、`on-*` が、`on-` を除いた名前の塗りと組になること(写真の上の `on-media` を除く)、hover の重ねが文字の色を透明と混ぜたものであることも確かめる。上書きは forced-colors の中だけに許し、そこでは塗りを `Highlight` に、その上の文字を `HighlightText` に差し替えること、パレットの色も1か所だけで定義すること、hover の utility が1か所だけであることも確かめる(CSS のコメントは除いて読む)。どれかが崩れると、計算した色と実際の色が食い違う(Codex と Cursor のレビューで見つかった)。
+- コントラストは、theme.css を読むテスト(`apps/admin/__tests__/theme-contrast.test.ts`)で確かめる。塗りと、その上の文字の組(`on-*`)は、hover の重ねも含めて 4.5:1 に届く。意味の色は、面(`canvas`・`surface`・`surface-sunken`・`surface-muted`・`surface-inset`・`surface-raised`)と、その上の `/10` の薄い面の上の文字として、light でも dark でも 4.5:1 に届く。OKLCH を sRGB に直し、sRGB に入らない色は 0〜1 に clamp して計算する。計算は役割の色の定義を読むので、同じテストで、役割の色をほかの場所で上書きしないこと(forced-colors のシステムの色を除く)、`on-*` が、`on-` を除いた名前の塗りと組になること(写真の上の `on-media` を除く)、hover の重ねが文字の色を透明と混ぜたものであることも確かめる。上書きは forced-colors の中だけに許し、そこでは塗りを `Highlight` に、その上の文字を `HighlightText` に差し替えること、パレットの色も1か所だけで定義すること、hover の utility が1か所だけであることも確かめる(CSS のコメントは除いて読む)。どれかが崩れると、計算した色と実際の色が食い違う(Codex と Cursor のレビューで見つかった)。
 - dark の `surface-sunken` は、`surface` と別の段(neutral-950)にする。同じ色だと、dark のサイドバーで、今いる場所が見分けられない。
 - light の `fg-muted` は neutral-600 にする(ユーザーが決めた)。neutral-500 では、`surface-muted` の上の文字が約 4.35:1 で、4.5:1 に届かなかった。`fg` と `fg-muted` の文字が、どの面の上でも light と dark で 4.5:1 に届くことを、コントラストのテストで確かめる。
 - light の `focus` は neutral-500 にする。白に対して 3:1 に届く。
@@ -202,9 +203,9 @@
 - 余白(gap・padding・margin・scroll の padding と margin)の値は 0・0.5・1・1.5・2・3・4・6・8・12(margin は `auto` も)。パネルの見出し・本文・操作とスクロール領域の両端をそろえるときは、padding・margin・scroll-padding の x・y に共通の `panel` を使える。正の上と下の margin(`mt-*`・`mb-*`・`my-*` と、上下にも付く `m-*`)と `space-x/y` は使わず、親の gap で空ける。`0` と `auto` は空きを作らないので許す。子の側で空けると、並べ替えや出し分けのたびに空きが崩れる。縦のスクロールバーを内容と同じ位置から始め、同じ位置で終える `my-panel` は例外。負の margin は、はみ出させるために許す。
 - `leading-*` と、行間を付けない `text-*`(文字の大きさ)。文字の大きさと太さ(`text-sm/xl`・`font-semibold` など)は、`ui/typography.ts` の文字の役割の対応にだけ書く。対応の中で使える組は、上の「文字の役割と組」で使うものだけ。`text-sm/5` のような数の行間は、`--spacing` の倍数として通ってしまうので止める。
 - `--*: initial` の後も Tailwind CSS が作る class(`duration-150`・`delay-*`・`ease-linear`・`ring-2`・`opacity-50`・`bg-linear-*`・`from-*` など)。`opacity-0` と `opacity-100` は、出入りの動きに使うので許す。
-- 色の不透明度の修飾は 5・10・15・20・30・40・60・80 だけ(theme.css の色のほか、`current`・`transparent`・CSS 変数の色にも)。面の色(`canvas`・`surface`・`surface-sunken`・`surface-muted`)には付けない。面は不透明にすると決めているため。
+- 色の不透明度の修飾は 5・10・15・20・30・40・60・80 だけ(theme.css の色のほか、`current`・`transparent`・CSS 変数の色にも)。面の色(`canvas`・`surface`・`surface-sunken`・`surface-muted`・`surface-inset`・`surface-raised`)には付けない。面は不透明にすると決めているため。
 - 色の見本(`specimens/color-specimen.tsx`)だけは、色ごとに使ってよい utility の決まりと、`line-strong` を `primitives/` の外で止める決まりを外す。どの色も `bg-` で塗って並べるため。見本の正方形の縁は、外周の border でなく、塗りの上に重ねる半透明の線(内側に1px の `outline`、`fg` の 10%)で描く。不透明な `line` の border だと、塗りの外に枠が足されて見えた(ユーザーが決めた)。見本が theme.css の色をすべて並べることを、テスト(`specimens/__tests__/color-specimen.test.tsx`)で確かめる。
-- 色ごとに、使ってよい utility を決める。`canvas`・`surface`・`surface-sunken`・`surface-muted`・`scrim`・`danger-strong` は `bg-` だけ、`line` は `border-`・`divide-`・`outline-` だけ、`line-strong` は `border-` だけ、`danger` は invalid の focus の ring のために `outline-` も、`fg` は面の縁の半透明の線のために `outline-` も、`focus` は `focus-ring` の中だけ、など(一覧は `admin-classes.ts` の `COLOR_USAGE`)。色を取る utility を列挙すると漏れる(`ring-offset-*`・`text-shadow-*` など)ので、末尾が色の名前の class をすべて見て、決めた utility の外を止める。角丸の `rounded-surface` と、空白の扱いの `whitespace-pre-line` は、色でないので除く。色を足したら、ここにも決まりを足す(テストで止まる)。
+- 色ごとに、使ってよい utility を決める。`canvas`・`surface`・`surface-sunken`・`surface-muted`・`surface-inset`・`surface-raised`・`scrim`・`danger-strong` は `bg-` だけ、`line` は `border-`・`divide-`・`outline-` だけ、`line-strong` は `border-` だけ、`danger` は invalid の focus の ring のために `outline-` も、`fg` は面の縁の半透明の線のために `outline-` も、`focus` は `focus-ring` の中だけ、など(一覧は `admin-classes.ts` の `COLOR_USAGE`)。色を取る utility を列挙すると漏れる(`ring-offset-*`・`text-shadow-*` など)ので、末尾が色の名前の class をすべて見て、決めた utility の外を止める。角丸の `rounded-surface` と、空白の扱いの `whitespace-pre-line` は、色でないので除く。色を足したら、ここにも決まりを足す(テストで止まる)。
 - `className` には、文字列のリテラルか、`tv` などで作った関数の呼び出しを渡す。React Aria Components の render props で値を持つ属性を渡すときは、呼び出しを返す関数(`({ placement }) => popover({ placement })`)にする。変数や条件の式を渡すと、class の検査が中身を読めない。
 - 1つの文字列に書ける class は8個まで(ユーザーが決めた。`project/max-classes-per-string` で止まる)。長い文字列は、どこからどこまでが並べ方で、どこからが状態かを読み分けにくい。`tv` の設定(`base`・`slots`・`variants`・`compoundVariants`)と、`tv` の関数に渡す `className` の文字列は、配列にし、意味のまとまり(並べ方・箱・色・状態など)ごとの文字列に分ける。整形が、配列の要素を1行ずつに折り返す。JSX の `className` の文字列は、React が配列を受けないので、`tv` に移す。入れている tailwind-variants(4.0)は、`base` や `className` に配列を受け、つないでから merge する。分ける前と後で、全部の story を描いた要素の class の組が変わらないことを確かめた。
 - `style` には、その場で書いたオブジェクトだけを渡し、キーは `--` で始まる CSS 変数だけにする。見た目は class で書き、`style` は実行時に決まる値を CSS 変数として渡すためだけに使う。画像の縦横比は `width`・`height` の属性で付ける。
@@ -233,4 +234,5 @@
 - **桁区切りを含む数の貼り付け**:数値の入力欄は桁区切りを入れないので、React Aria Components は桁区切りを含む値を数として読まない。欄の値を全部選んで `1,234.5` のような値を貼り付けると、入力欄は直前に確定した値に戻り、知らせは出ない(React Aria Components の仕様。Chrome で確かめた)。戻った値は入力欄に見え、送られるのもその値なので、画面と保存した値はずれない。桁区切りの無い値を貼り付け直せば入る。表示に桁区切りを入れずに、貼り付けた桁区切りだけを読むには、React Aria Components の貼り付けの処理に逆らって値を読み直す作りが要るので、受け入れる。
 - **長いテキストの改行コード**:`CRLF` や `CR` を含む保存済みの本文を `TextArea` の `defaultValue` に渡すと、ブラウザの textarea が改行を `LF` にそろえるので、編集せずに送っても `LF` の本文が送られる(Chrome と WebKit で確かめた)。管理画面で入力した本文は `LF` だけなので、`CRLF` や `CR` が入るのは API で直に保存した本文に限り、文字は変わらず、改行の表し方だけが変わる。元の文字列を持って比べる作りは、textarea の仕様に逆らうので、受け入れる。
 - **dark の `surface-muted` の上の `neutral` の `soft`**:この組では、`fg-muted` の文字と薄い面のコントラストが 4.30:1 で、4.5:1 に届かない(ほかの面の上では 5.25:1 以上)。今はこのバッジを `surface-muted` の上に置く画面が無い。部品をどの面の上に置くかはテストで確かめられず、確かめる仕組みを足す手間に見合わないので、直さない。
+- **dark の切り替えの、選んだ側の件数**:画像の一覧の「いずれか・すべて」で、選んだ側(dark で neutral-800)の上の件数のバッジは 4.49:1 で、4.5:1 にわずかに届かない。今までの dark でも、選ばれていない側(`surface-muted`、同じ neutral-800)の件数が同じ値だった。件数は名前の横の補足で、読めないほどの差ではなく、届かせるには選んだ側を下地とほぼ同じ暗さにするか、件数の文字の色を選んだ側だけ変える仕組みが要るので、直さない。
 - **Windows の和文の太さ**:Windows の和文の字体には 600 が無いものがあり、600 と 700 の区別がつかないことがある(実機では確かめていない)。管理画面は管理者1人が Mac で使うので、受け入れる(ユーザーが決めた)。公開サイトは、作るときに決める。

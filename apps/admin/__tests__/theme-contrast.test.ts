@@ -21,6 +21,8 @@ const SURFACES = [
   "surface",
   "surface-sunken",
   "surface-muted",
+  "surface-inset",
+  "surface-raised",
 ] as const;
 
 const MEANINGS = ["info", "success", "warning", "danger"] as const;
