@@ -71,10 +71,12 @@ export const LoadingWithMatchingPhotos: Story = {
   /** 夕景に山を加え、読み込み済みの写真と未確定の枚数を表示する。 */
   play: async ({ canvas, canvasElement }) => {
     const text = labels(canvasElement);
+
     const list = await canvas.findByRole("list", {
       busy: false,
       name: text["images.title"],
     });
+
     const photos = within(list).getAllByRole("link");
 
     if (!canvas.queryByRole("button", { name: "山" })) {
