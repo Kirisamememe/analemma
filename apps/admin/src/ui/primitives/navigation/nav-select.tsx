@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
+import { UNSAFE_PortalProvider as UnsafePortalProvider } from "react-aria";
 import {
   Button as AriaButton,
   Select as AriaSelect,
@@ -6,7 +7,6 @@ import {
 } from "react-aria-components";
 
 import { Icon, type IconName } from "@/ui/primitives/graphics";
-import { useNavSelectHover } from "@/ui/primitives/navigation/hooks/use-nav-select-hover";
 import { navItem } from "@/ui/primitives/navigation/nav-item-style";
 import { ListBoxPopover } from "@/ui/primitives/overlays";
 import { typography } from "@/ui/typography";
@@ -45,8 +45,8 @@ export const NavSelect = <Value extends string>({
   value,
   onChange,
 }: NavSelectProps<Value>): ReactNode => {
+  const selectRef = useRef<HTMLDivElement>(null);
   const selected = options.find((option) => option.value === value);
-  const { attach, hovered, clear, setOpen } = useNavSelectHover();
 
   const select = (key: string | number | null): void => {
     const next = options.find((option) => option.value === key);
@@ -56,17 +56,15 @@ export const NavSelect = <Value extends string>({
 
   return (
     <AriaSelect
+      ref={selectRef}
+      className="group/nav-select"
       aria-label={label}
       onChange={select}
-      onOpenChange={setOpen}
       value={value}
     >
       <AriaButton
-        ref={attach}
-        onHoverStart={clear}
         className={navItem({
           opensList: true,
-          hovered,
           className: typography({ role: "body" }),
         })}
       >
@@ -78,16 +76,18 @@ export const NavSelect = <Value extends string>({
           <Icon name="chevrons-up-down" />
         </span>
       </AriaButton>
-      <ListBoxPopover
-        heading={label}
-        onOptionPress={(key) => {
-          if (key === value) {
-            onChange(value);
-          }
-        }}
-        options={options}
-        placement="top"
-      />
+      <UnsafePortalProvider getContainer={() => selectRef.current}>
+        <ListBoxPopover
+          heading={label}
+          onOptionPress={(key) => {
+            if (key === value) {
+              onChange(value);
+            }
+          }}
+          options={options}
+          placement="top"
+        />
+      </UnsafePortalProvider>
     </AriaSelect>
   );
 };
