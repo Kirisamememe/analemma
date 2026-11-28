@@ -47,7 +47,7 @@ describe("画像のタグ", () => {
     expect(page.find((row) => row.id === id)?.tags).toEqual(expected);
     expect(page.find((row) => row.id === other)?.tags).toEqual([]);
     expect(
-      (await images.update({ id, title: "京都", description: null, alt: null }))
+      (await images.update({ id, title: "旅2", description: null, alt: null }))
         .tags,
     ).toEqual(expected);
     expect((await images.unpublish({ id })).tags).toEqual(expected);
@@ -70,7 +70,39 @@ describe("画像のタグ", () => {
 
     const renamed = await imageTags.rename({ id: second.id, name: "雨の日" });
     await imageTags.reorder({ tagIds: [second.id, first.id] });
-    expect((await images.get({ id })).tags).toEqual([renamed, first]);
+    await images.update({
+      id: other,
+      title: "旅10",
+      description: null,
+      alt: null,
+    });
+    await images.addTag({ id: other, tagId: renamed.id });
+    const tags = [renamed.id];
+    const filter = { tags, order: "title" } as const;
+
+    expect(await images.list(filter)).toMatchObject({
+      images: [
+        { id, tags: [renamed, first] },
+        { id: other, tags: [renamed] },
+      ],
+      nextCursor: null,
+    });
+    expect((await images.counts({ tags })).any).toBe(2);
+    expect(await images.browseNeighbors({ id, ...filter })).toEqual({
+      previous: null,
+      next: other,
+    });
+
+    await images.removeTag({ id, tagId: renamed.id });
+    expect(await images.list(filter)).toMatchObject({
+      images: [{ id: other, tags: [renamed] }],
+    });
+    expect((await images.get({ id })).tags).toEqual([first]);
+    expect((await images.counts({ tags })).any).toBe(1);
+    expect(await images.browseNeighbors({ id, ...filter })).toEqual({
+      previous: null,
+      next: null,
+    });
   });
 
   test("同じタグを同時に付けても1つだけ残り、続けて外してもほかの画像のタグを保つこと", async () => {
