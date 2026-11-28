@@ -54,7 +54,7 @@ describe("useNavSelectHover", () => {
     expect(state.textContent).toBe("背景なし");
   });
 
-  test("一覧の外をクリックしたときとタッチで閉じたときは、ボタンに背景を残さない", () => {
+  test("ボタンの外でマウスを離したときと、ボタン上でタッチを終えたときは背景を残さない", () => {
     openList();
     const state = screen.getByRole("status");
     fireEvent.pointerUp(document.body, {
