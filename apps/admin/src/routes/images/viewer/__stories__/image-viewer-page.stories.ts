@@ -53,6 +53,28 @@ export const WithTags: Story = {
   },
 };
 
+export const TagCreateRetry: Story = {
+  args: {
+    /** タグの作成が初回だけ失敗する server。 */
+    createRoutes: () => {
+      const { routes } = createImageRoutes(SAMPLE_IMAGES);
+      let fail = true;
+
+      return {
+        ...routes,
+        "admin/imageTags/create": (input) => {
+          if (fail) {
+            fail = false;
+            return failedReply();
+          }
+
+          return routes["admin/imageTags/create"](input);
+        },
+      };
+    },
+  },
+};
+
 const waitForPhoto = (id: string, milliseconds: number) =>
   id === IDS[0]
     ? undefined
