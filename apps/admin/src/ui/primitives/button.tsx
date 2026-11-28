@@ -12,7 +12,7 @@ const button = tv({
       "border outline-hidden transition",
       "is-hovered:state-hover is-focus-shown:focus-ring is-pressed:state-pressed is-pending:cursor-wait is-disabled:state-disabled",
     ],
-    face: "col-start-1 row-start-1 flex items-center gap-2 py-0.5",
+    face: "col-start-1 row-start-1 flex items-center gap-2 py-1",
     progress: "col-start-1 row-start-1",
   },
   variants: {
