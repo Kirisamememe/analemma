@@ -45,9 +45,6 @@ export const ImagesSection = ({
   const t = useTranslate();
   const { api } = useAppContext();
 
-  const { rememberFocus, focusResult, focusList } =
-    useImagePageFocus(fallbackFocus);
-
   const query = useApiInfiniteQuery({
     key:
       renderChoice === undefined
@@ -63,6 +60,11 @@ export const ImagesSection = ({
         : undefined,
     next: ({ nextCursor }) => nextCursor ?? undefined,
   });
+
+  const { rememberFocus, focusResult, focusList } = useImagePageFocus(
+    fallbackFocus,
+    query._tag === "Loaded" && query.isPreview === true,
+  );
 
   if (query._tag === "Loading") {
     return <ImageRowsPlaceholder label={t("images.loading")} />;
