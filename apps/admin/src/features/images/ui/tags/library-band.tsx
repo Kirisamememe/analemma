@@ -9,7 +9,7 @@ const band = tv({
       conditions:
         "@container/library flex min-h-8 items-center gap-2 @max-xs:gap-1",
       filterStatus:
-        "flex min-h-8 min-w-0 items-center gap-1 @max-sm/library:gap-0.5",
+        "@container/status flex min-h-8 min-w-0 flex-1 items-center gap-1 @max-sm/library:gap-0.5",
       suggestions: "flex max-h-64 flex-col overflow-y-auto overscroll-contain",
       editor: "flex flex-col gap-3 separator-t pt-4",
       tagControls: "flex min-w-0 flex-wrap items-start gap-2",
