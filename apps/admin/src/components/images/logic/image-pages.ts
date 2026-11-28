@@ -34,12 +34,35 @@ export const matchesImageTags = (
 
 type ImagesPage = ApiOutputs["admin"]["images"]["list"];
 
+/** ページをまたいで重複した写真を、後のページの位置と内容で返す。 */
+export const uniqueImagePages = (
+  pages: readonly ImagesPage[],
+): readonly ImagesPage[] => {
+  if (pages.length < 2) return pages;
+
+  const lastPage = new Map<string, number>();
+  let count = 0;
+
+  for (const [index, { images }] of pages.entries()) {
+    count += images.length;
+
+    for (const { id } of images) lastPage.set(id, index);
+  }
+
+  if (lastPage.size === count) return pages;
+
+  return pages.map((page, index) => {
+    const images = page.images.filter(({ id }) => lastPage.get(id) === index);
+    return images.length === page.images.length ? page : { ...page, images };
+  });
+};
+
 /** 読んだ写真のうち新しい条件に合うものを、先頭の1ページ分まで返す。 */
 export const previewImagesPage = (
   pages: readonly ImagesPage[],
   options: ImageListOptions,
 ): ImagesPage | undefined => {
-  const images = pages
+  const images = uniqueImagePages(pages)
     .flatMap((page) =>
       page.images.filter((image) => matchesImageTags(image, options)),
     )

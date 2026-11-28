@@ -5,7 +5,11 @@ import { ConversionWatch } from "./list/conversion-watch";
 import { GalleryImage } from "./list/gallery-image";
 import type { GalleryOptions } from "./list/gallery-options";
 import { MoreImages } from "./list/more-images";
-import { lastPageIndex, previewImagesPage } from "./logic/image-pages";
+import {
+  lastPageIndex,
+  previewImagesPage,
+  uniqueImagePages,
+} from "./logic/image-pages";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiInfiniteQuery } from "@/api/server-state/use-api-infinite-query";
@@ -85,10 +89,12 @@ export const ImagesSection = ({
     );
   }
 
+  const pages = uniqueImagePages(query.pages);
+
   if (
     query.refreshFailure === undefined &&
     query.next._tag === "None" &&
-    !query.pages.some((page) => page.images.length > 0)
+    !pages.some((page) => page.images.length > 0)
   ) {
     const title = t(
       onClearFilters === undefined ? "images.emptyTitle" : "imageFilter.empty",
@@ -124,18 +130,18 @@ export const ImagesSection = ({
 
   return (
     <Stack gap={8}>
-      {query.isPreview !== true && <ConversionWatch pages={query.pages} />}
+      {query.isPreview !== true && <ConversionWatch pages={pages} />}
       <ImageRows
         busy={query.isPreview}
         label={t("images.title")}
         listRef={(list) => {
           focusList(list, {
             first: query.refreshFailure === undefined,
-            lastPage: lastPageIndex(query.pages, query.next._tag !== "None"),
+            lastPage: lastPageIndex(pages, query.next._tag !== "None"),
           });
         }}
       >
-        {query.pages.flatMap(({ images }, pageIndex) =>
+        {pages.flatMap(({ images }, pageIndex) =>
           images.map((image, index) => (
             <GalleryImage
               key={image.id}
@@ -165,10 +171,10 @@ export const ImagesSection = ({
       <MoreImages
         next={query.next}
         retryRef={(button) => {
-          focusResult(query.pages.length, button);
+          focusResult(pages.length, button);
         }}
         onLoad={() => {
-          rememberFocus(query.pages.length);
+          rememberFocus(pages.length);
         }}
       />
     </Stack>
