@@ -19,7 +19,7 @@ const badge = tv({
     },
   },
   compoundVariants: [
-    { tone: "neutral", variant: "soft", className: "bg-fg/10 text-fg" },
+    { tone: "neutral", variant: "soft", className: "bg-fg/10" },
   ],
 });
 
