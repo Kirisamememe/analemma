@@ -25,6 +25,7 @@ import * as imageFieldPanel from "@/features/fixed-pages/ui/__stories__/image-fi
 import * as fixedPageKindGuide from "@/features/fixed-pages/ui/__stories__/kind-guide.stories";
 import * as featuresImagesImageDetail from "@/features/images/detail/__stories__/image-detail.stories";
 import * as featuresImagesInfoList from "@/features/images/ui/__stories__/info-list.stories";
+import * as tagControls from "@/features/images/ui/tags/__stories__/tag-controls.stories";
 import * as tagSuggestions from "@/features/images/ui/tags/__stories__/tag-suggestion.stories";
 import * as featuresImagesPhotoCarousel from "@/features/images/ui/upload/__stories__/photo-carousel.stories";
 import * as featuresImagesUploadNotice from "@/features/images/ui/upload/__stories__/upload-notice.stories";
@@ -131,6 +132,7 @@ const MODULES = {
     featuresImagesImageViewer,
   "features/images/ui/tags/__stories__/tag-suggestion.stories.tsx":
     tagSuggestions,
+  "features/images/ui/tags/__stories__/tag-controls.stories.tsx": tagControls,
   "features/images/ui/__stories__/info-list.stories.ts": featuresImagesInfoList,
   "features/images/upload/__stories__/upload-file-input.stories.ts":
     UploadFileInputStories,
