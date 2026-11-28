@@ -154,17 +154,15 @@ const converting = new Map<string, NonNullable<FakeImageSeed["status"]>>([
 const images = scenes.map(
   ([file, title, width, height, names], index): FakeImageSeed => {
     const status = converting.get(file);
+    const assigned = tags.filter((tag) => names.includes(tag.name));
+
+    if (status) return { title, tags: assigned, status };
+
     return {
       title,
-      ...(status
-        ? { status, deliveryImages: [] }
-        : {
-            published: index % 5 !== 2,
-            deliveryImages: [
-              { url: `/media/samples/${file}.webp`, width, height },
-            ],
-          }),
-      tags: tags.filter((tag) => names.includes(tag.name)),
+      tags: assigned,
+      published: index % 5 !== 2,
+      deliveryImages: [{ url: `/media/samples/${file}.webp`, width, height }],
     };
   },
 );
