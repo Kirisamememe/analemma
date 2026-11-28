@@ -1,4 +1,4 @@
-import { listDeliveryImages } from "@/features/images/queries/delivery-images.query";
+import { readImageRelations } from "@/features/images/queries/image-relations.query";
 import { listImageRows } from "@/features/images/reading/queries/image-list.query";
 import { toAdminImage } from "@/features/images/to-image";
 import { adminProcedures } from "@/procedures";
@@ -23,18 +23,13 @@ export const listImages = adminProcedures.images.list.handler(
               ? `${last.id}:${last.title ?? ""}`
               : last.id;
 
-        const deliveryImages = Map.groupBy(
-          await listDeliveryImages(
-            tx,
-            page.map(({ id }) => id),
-          ),
-          ({ imageId }) => imageId,
+        const relations = await readImageRelations(
+          tx,
+          page.map(({ id }) => id),
         );
 
         return {
-          images: page.map((row) =>
-            toAdminImage(row, deliveryImages.get(row.id) ?? []),
-          ),
+          images: page.map((row) => toAdminImage(row, relations.get(row.id))),
           nextCursor,
         };
       },
