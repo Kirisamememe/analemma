@@ -74,13 +74,6 @@ export const ImageFilters = ({
   const waitingForCounts =
     query._tag === "Loading" || (query._tag === "Failed" && query.isRetrying);
 
-  if (
-    tags._tag === "Failed" ||
-    (!lastCounts && query._tag === "Failed" && !waitingForCounts)
-  ) {
-    return error;
-  }
-
   const pickTag = (id: string) => {
     onChange((current) => {
       if (id === "untagged") {
@@ -161,25 +154,32 @@ export const ImageFilters = ({
     );
   }
 
+  const showFilters =
+    tags._tag !== "Failed" && (lastCounts !== undefined || waitingForCounts);
+
   const statuses =
     multiple || query._tag === "Failed" ? undefined : lastCounts?.byStatus;
 
   return (
     <LibraryBand variant="toolbar">
-      <LibraryBand variant="tagRailSlot">{rail}</LibraryBand>
-      <MatchCountsContext
-        value={total === undefined ? undefined : { counts, total }}
-      >
-        <FilterConditions
-          multiple={multiple}
-          match={options.match}
-          order={options.order}
-          statuses={statuses}
-          loadingStatuses={!multiple && waitingForCounts}
-          onClear={onClear}
-          onChange={onChange}
-        />
-      </MatchCountsContext>
+      {showFilters && (
+        <>
+          <LibraryBand variant="tagRailSlot">{rail}</LibraryBand>
+          <MatchCountsContext
+            value={total === undefined ? undefined : { counts, total }}
+          >
+            <FilterConditions
+              multiple={multiple}
+              match={options.match}
+              order={options.order}
+              statuses={statuses}
+              loadingStatuses={!multiple && waitingForCounts}
+              onClear={onClear}
+              onChange={onChange}
+            />
+          </MatchCountsContext>
+        </>
+      )}
       {error}
     </LibraryBand>
   );

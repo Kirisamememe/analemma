@@ -92,3 +92,24 @@ test("写真だけの読み込みでは状態別の枚数を保ち、集計に�
   expect(screen.queryByText(statusMessage)).toBeNull();
   expect(screen.queryByRole("term")).toBeNull();
 });
+
+test("初回の集計を再試行する間も同じボタンに focus を保ち、再び失敗したらやり直せる", async () => {
+  const server = createImageRoutes();
+  const failure = { error: "SERVICE_UNAVAILABLE", defined: false } as const;
+  server.replyNext("admin/images/counts", () => failure);
+  const { queryClient } = renderApp({ path: "/images", routes: server.routes });
+  queryClient.setDefaultOptions({ queries: { retry: false } });
+  const retry = await screen.findByRole("button", { name: "もう一度試す" });
+  const user = userEvent.setup();
+  const pending = Promise.withResolvers<FakeReply<"admin/images/counts">>();
+  server.replyNext("admin/images/counts", () => pending.promise);
+  await user.click(retry);
+  await screen.findByText(statusMessage);
+  expect(document.activeElement === retry).toBe(true);
+  act(() => {
+    pending.resolve(failure);
+  });
+  await screen.findByText("まだ読み込めません。");
+  expect(screen.getByRole("button", { name: "もう一度試す" })).toBe(retry);
+  expect(screen.queryByText(statusMessage)).toBeNull();
+});
