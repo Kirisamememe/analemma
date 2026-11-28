@@ -1,3 +1,5 @@
+import { createImageTagRoutes, type TagSeed } from "./create-image-tag-routes";
+
 import type {
   FakeInput,
   FakeOutput,
@@ -69,9 +71,17 @@ const isPhoto = ({ name, type }: File): boolean =>
 
 /** 画像の procedure を、状態ごと真似る作り物の server の応答を作る。 */
 export const createImageRoutes = (
-  seeds: readonly FakeImageSeed[] = [],
+  library:
+    | readonly FakeImageSeed[]
+    | {
+        /** 未使用のものも含む、管理順のタグ。 */
+        readonly tags: readonly TagSeed[];
+        /** 最初に登録してある画像。 */
+        readonly images?: readonly FakeImageSeed[];
+      } = [],
   uploaded: FakeImageSeed = {},
 ) => {
+  const seeds = "tags" in library ? (library.images ?? []) : library;
   let ticks = 0;
 
   const now = (): string => {
@@ -110,6 +120,16 @@ export const createImageRoutes = (
     .toReversed() // 古いものから作り、ID を作った順に大きくする
     .map((seed) => create(seed))
     .toReversed();
+
+  const tagRoutes = createImageTagRoutes(
+    "tags" in library ? library.tags : [],
+    {
+      images: () => images,
+      update: (apply) => {
+        images = images.map((image) => apply(image));
+      },
+    },
+  );
 
   const overrides: ReplyOverrides = {};
 
@@ -154,6 +174,7 @@ export const createImageRoutes = (
 
   return {
     routes: {
+      ...tagRoutes,
       "admin/session/get": handle("admin/session/get", () => ({
         output: { expiresAt: SESSION_EXPIRES_AT },
       })),

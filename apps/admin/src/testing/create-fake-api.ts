@@ -138,6 +138,7 @@ const sendEarlyReply = api.middleware(
 
 const deployTokens = api.admin.deployTokens.use(sendEarlyReply);
 const fixedPages = api.admin.fixedPages.use(sendEarlyReply);
+const imageTags = api.admin.imageTags.use(sendEarlyReply);
 const images = api.admin.images.use(sendEarlyReply);
 const kinds = api.admin.kinds.use(sendEarlyReply);
 const passkeys = api.admin.passkeys.use(sendEarlyReply);
@@ -155,6 +156,15 @@ const procedures = {
   "admin/fixedPages/reorder": bindReply(fixedPages.reorder),
   "admin/fixedPages/unpublish": bindReply(fixedPages.unpublish),
   "admin/fixedPages/update": bindReply(fixedPages.update),
+  "admin/imageTags/list": bindReply(imageTags.list),
+  "admin/imageTags/create": bindReply(imageTags.create),
+  "admin/imageTags/rename": bindReply(imageTags.rename),
+  "admin/imageTags/reorder": bindReply(imageTags.reorder),
+  "admin/imageTags/delete": bindReply(imageTags.delete),
+  "admin/images/addTag": bindReply(images.addTag),
+  "admin/images/removeTag": bindReply(images.removeTag),
+  "admin/images/counts": bindReply(images.counts),
+  "admin/images/browseNeighbors": bindReply(images.browseNeighbors),
   "admin/images/delete": bindReply(images.delete),
   "admin/images/get": bindReply(images.get),
   "admin/images/list": bindReply(images.list),
