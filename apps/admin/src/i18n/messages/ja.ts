@@ -367,6 +367,7 @@ export const ja = {
   "imageFilter.public": "公開中",
   "imageFilter.private": "非公開",
   "imageFilter.conversionFailed": "変換失敗",
+  "imageFilter.loadingStatus": "状態を取得中…",
   "imageFilter.statusCounts": "画像の状態別枚数",
   "imageFilter.failed": "タグの絞り込みを読み込めませんでした",
   "imageFilter.empty": "条件に合う画像がありません",

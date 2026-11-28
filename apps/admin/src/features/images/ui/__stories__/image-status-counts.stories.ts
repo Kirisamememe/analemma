@@ -24,3 +24,5 @@ export const AllStatuses: Story = {};
 export const PublishedOnly: Story = {
   args: { entries: [{ status: "published", count: 5 }] },
 };
+
+export const Loading: Story = { args: { loading: true } };

@@ -27,7 +27,9 @@ type Props = {
   onChange: ChangeImageFilter;
   /** すべてのタグの選択を解除する操作。 */
   onClear: () => void;
-  /** 現在の条件で集計した枚数。 */
+  /** 状態別の枚数を待っているか。 */
+  loadingStatuses: boolean;
+  /** 最後に集計した状態別の枚数。 */
   statuses: ApiOutputs["admin"]["images"]["counts"]["byStatus"] | undefined;
 };
 
@@ -39,6 +41,7 @@ export const FilterConditions = ({
   onChange,
   onClear,
   statuses,
+  loadingStatuses,
 }: Props): ReactNode => {
   const t = useTranslate();
 
@@ -59,6 +62,8 @@ export const FilterConditions = ({
     { value: "added", label: t("imageFilter.added") },
     { value: "title", label: t("imageFilter.title") },
   ] as const;
+
+  const showStatuses = statuses !== undefined || loadingStatuses;
 
   return (
     <LibraryBand variant="conditions">
@@ -87,7 +92,12 @@ export const FilterConditions = ({
             </Tooltip>
           </>
         )}
-        {statuses && <ImageStatusCounts entries={statuses} />}
+        {showStatuses && (
+          <ImageStatusCounts
+            entries={statuses ?? []}
+            loading={loadingStatuses}
+          />
+        )}
       </LibraryBand>
       <LibraryChoices
         variant="order"

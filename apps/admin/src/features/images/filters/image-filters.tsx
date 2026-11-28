@@ -54,17 +54,10 @@ export const ImageFilters = ({
 
   const counts = query._tag === "Loaded" ? query.data : undefined;
 
-  const [totals, setTotals] =
-    useState<
-      Pick<ApiOutputs["admin"]["images"]["counts"], "total" | "untagged">
-    >();
+  const [lastCounts, setLastCounts] =
+    useState<ApiOutputs["admin"]["images"]["counts"]>();
 
-  if (
-    counts &&
-    (counts.total !== totals?.total || counts.untagged !== totals.untagged)
-  ) {
-    setTotals({ total: counts.total, untagged: counts.untagged });
-  }
+  if (counts && counts !== lastCounts) setLastCounts(counts);
 
   const failed = tags._tag === "Failed" ? tags : query;
 
@@ -78,7 +71,8 @@ export const ImageFilters = ({
     />
   );
 
-  if (tags._tag !== "Loaded" || totals === undefined) return error;
+  const waitingForCounts =
+    query._tag === "Loading" || (query._tag === "Failed" && query.isRetrying);
 
   const pickTag = (id: string) => {
     onChange((current) => {
@@ -102,33 +96,37 @@ export const ImageFilters = ({
   const selected = Array.isArray(options.tags) ? options.tags : [];
   const multiple = selected.length > 1;
 
-  const choices: FilterChoice[] = [
-    {
-      id: "untagged",
-      name: t("imageFilter.untagged"),
-      count: totals.untagged,
-      selected: options.tags === "untagged",
-    },
-    ...tags.data.tags.map(({ id, name, imageCount }) => ({
-      id,
-      name,
-      count: imageCount,
-      selected: selected.includes(id),
-    })),
-  ];
+  const total = lastCounts?.total;
+  const untagged = lastCounts?.untagged;
+  let rail: ReactNode;
 
-  const chips = [
-    {
-      id: "all",
-      name: t("imageFilter.all"),
-      count: totals.total,
-      selected: options.tags === undefined,
-    },
-    ...choices,
-  ];
+  if (tags._tag === "Loaded" && total !== undefined && untagged !== undefined) {
+    const choices: FilterChoice[] = [
+      {
+        id: "untagged",
+        name: t("imageFilter.untagged"),
+        count: untagged,
+        selected: options.tags === "untagged",
+      },
+      ...tags.data.tags.map(({ id, name, imageCount }) => ({
+        id,
+        name,
+        count: imageCount,
+        selected: selected.includes(id),
+      })),
+    ];
 
-  return (
-    <LibraryBand variant="toolbar">
+    const chips = [
+      {
+        id: "all",
+        name: t("imageFilter.all"),
+        count: total,
+        selected: options.tags === undefined,
+      },
+      ...choices,
+    ];
+
+    rail = (
       <TagRail
         title={t("imageFilter.tags")}
         moreLabel={t("imageFilter.more")}
@@ -153,16 +151,40 @@ export const ImageFilters = ({
           />
         ))}
       />
-      <MatchCountsContext value={{ counts, total: totals.total }}>
-        <FilterConditions
-          multiple={multiple}
-          match={options.match}
-          order={options.order}
-          statuses={multiple ? undefined : counts?.byStatus}
-          onClear={onClear}
-          onChange={onChange}
-        />
-      </MatchCountsContext>
+    );
+  }
+
+  const showFilters = multiple
+    ? tags._tag === "Loaded" && total !== undefined
+    : tags._tag !== "Failed" && (lastCounts !== undefined || waitingForCounts);
+
+  const statuses =
+    multiple || query._tag === "Failed" ? undefined : lastCounts?.byStatus;
+
+  const matchCounts = total === undefined ? undefined : { counts, total };
+
+  const conditions = (
+    <FilterConditions
+      multiple={multiple}
+      match={options.match}
+      order={options.order}
+      statuses={statuses}
+      loadingStatuses={!multiple && waitingForCounts}
+      onClear={onClear}
+      onChange={onChange}
+    />
+  );
+
+  return (
+    <LibraryBand variant="toolbar">
+      {showFilters && (
+        <>
+          <LibraryBand variant="tagRailSlot">{rail}</LibraryBand>
+          <MatchCountsContext value={matchCounts}>
+            {conditions}
+          </MatchCountsContext>
+        </>
+      )}
       {error}
     </LibraryBand>
   );

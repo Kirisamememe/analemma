@@ -6,6 +6,7 @@ const band = tv({
   variants: {
     variant: {
       toolbar: "flex flex-col gap-2",
+      tagRailSlot: "min-h-10",
       conditions:
         "@container/library flex min-h-8 items-center gap-2 @max-xs:gap-1",
       filterStatus:

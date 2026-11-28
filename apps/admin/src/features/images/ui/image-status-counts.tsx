@@ -5,6 +5,8 @@ import { useTranslate } from "@/i18n/use-translate";
 import { typography } from "@/ui/typography";
 
 type Props = {
+  /** 次の集計を待っているか。 */
+  loading?: boolean;
   /** 条件に合うすべての画像を server で数えた、状態別の枚数。 */
   entries: ApiOutputs["admin"]["images"]["counts"]["byStatus"];
 };
@@ -17,10 +19,11 @@ const labels = {
 } as const;
 
 /** 1枚以上ある状態の名前と枚数。 */
-export const ImageStatusCounts = ({ entries }: Props): ReactNode => {
+export const ImageStatusCounts = ({
+  entries,
+  loading = false,
+}: Props): ReactNode => {
   const t = useTranslate();
-
-  if (entries.length === 0) return null;
 
   const terms = entries.map(({ status, count }) => {
     const [labelKey, compactKey] = labels[status];
@@ -53,15 +56,30 @@ export const ImageStatusCounts = ({ entries }: Props): ReactNode => {
   });
 
   return (
-    <dl
-      aria-label={t("imageFilter.statusCounts")}
-      className={typography({
-        role: "caption",
-        className:
-          "flex min-w-0 items-center gap-3 text-fg-muted @max-sm/library:gap-2 @max-xs/library:gap-1",
-      })}
-    >
-      {terms}
-    </dl>
+    <>
+      {loading && (
+        <output
+          className={typography({
+            role: "caption",
+            className: "truncate text-fg-muted",
+          })}
+        >
+          {t("imageFilter.loadingStatus")}
+        </output>
+      )}
+      {entries.length > 0 && (
+        <dl
+          hidden={loading}
+          aria-label={t("imageFilter.statusCounts")}
+          className={typography({
+            role: "caption",
+            className:
+              "flex min-w-0 items-center gap-3 text-fg-muted @max-sm/library:gap-2 @max-xs/library:gap-1",
+          })}
+        >
+          {terms}
+        </dl>
+      )}
+    </>
   );
 };
