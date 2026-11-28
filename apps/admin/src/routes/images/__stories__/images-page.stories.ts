@@ -45,21 +45,11 @@ const withServer = (createRoutes: () => FakeRoutes): Story => ({
 
 export const SeveralImages: Story = {};
 
-const tags = taggedLibrary.tags.slice(0, 12);
+const { tags, images } = taggedLibrary;
 
-/** タグの条件を切り替えられる一覧。 */
+/** タグを付けた12枚の写真を返す。 */
 const tagged = () =>
-  createImageRoutes({
-    tags,
-    images: IMAGES.map((image, index) => ({
-      ...image,
-      tags: tags.filter(
-        (_, i) =>
-          index % 4 !== 3 &&
-          (i === index || i === index % 3 || (index % 3 === 0 && i === 1)),
-      ),
-    })),
-  }).routes;
+  createImageRoutes({ tags, images: images.slice(0, 12) }).routes;
 
 export const TagFilters = withServer(tagged);
 
