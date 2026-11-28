@@ -328,7 +328,6 @@ export const zhHans = {
   "imageFilter.expand": "展开全部标签",
   "imageFilter.collapse": "收起标签",
   "imageFilter.tags": "按标签筛选",
-  "imageFilter.search": "搜索标签",
   "imageFilter.noTags": "没有匹配的标签",
   "imageFilter.public": "已公开",
   "imageFilter.private": "未公开",

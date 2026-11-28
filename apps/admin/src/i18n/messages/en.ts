@@ -351,7 +351,6 @@ export const en = {
   "imageFilter.expand": "Show all tags",
   "imageFilter.collapse": "Collapse tags",
   "imageFilter.tags": "Filter by tag",
-  "imageFilter.search": "Search tags",
   "imageFilter.noTags": "No matching tags",
   "imageFilter.public": "Public",
   "imageFilter.private": "Private",

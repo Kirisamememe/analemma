@@ -363,7 +363,6 @@ export const ja = {
   "imageFilter.expand": "タグをすべて表示",
   "imageFilter.collapse": "タグを折りたたむ",
   "imageFilter.tags": "タグで絞り込み",
-  "imageFilter.search": "タグを検索",
   "imageFilter.noTags": "該当するタグがありません",
   "imageFilter.public": "公開中",
   "imageFilter.private": "非公開",

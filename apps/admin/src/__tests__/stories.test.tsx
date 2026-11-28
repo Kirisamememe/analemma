@@ -24,6 +24,7 @@ import * as featuresFixedPagesContentGroup from "@/features/fixed-pages/ui/__sto
 import * as imageFieldPanel from "@/features/fixed-pages/ui/__stories__/image-field-panel.stories";
 import * as fixedPageKindGuide from "@/features/fixed-pages/ui/__stories__/kind-guide.stories";
 import * as featuresImagesImageDetail from "@/features/images/detail/__stories__/image-detail.stories";
+import * as tagSearchField from "@/features/images/tags/__stories__/tag-search-field.stories";
 import * as imageStatusCounts from "@/features/images/ui/__stories__/image-status-counts.stories";
 import * as featuresImagesInfoList from "@/features/images/ui/__stories__/info-list.stories";
 import * as assignedTag from "@/features/images/ui/tags/__stories__/assigned-tag.stories";
@@ -96,6 +97,8 @@ import * as specimensColors from "@/ui/specimens/__stories__/colors.stories";
 import * as specimensTypography from "@/ui/specimens/__stories__/typography.stories";
 
 const MODULES = {
+  "features/images/tags/__stories__/tag-search-field.stories.tsx":
+    tagSearchField,
   "routes/images/__stories__/image-tag-library.stories.ts":
     routesImageTagLibrary,
   "routes/images/tags/__stories__/image-tags-page.stories.ts":

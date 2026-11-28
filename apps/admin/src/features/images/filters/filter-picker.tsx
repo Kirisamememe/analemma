@@ -1,10 +1,10 @@
 import { type ReactNode, useState } from "react";
 
+import { TagSearchField } from "@/features/images/tags/tag-search-field";
 import { LibraryBand } from "@/features/images/ui/tags/library-band";
 import { TagSuggestion } from "@/features/images/ui/tags/tag-suggestion";
 import { useTranslate } from "@/i18n/use-translate";
 import { Text } from "@/ui/layout";
-import { TextField } from "@/ui/primitives/form-fields";
 import { ScrollView } from "@/ui/primitives/navigation";
 
 /** チップと Popover が共有する絞り込みの選択肢。 */
@@ -42,12 +42,7 @@ export const FilterPicker = ({
     <>
       {searchable && (
         <LibraryBand variant="search">
-          <TextField
-            label={t("imageFilter.search")}
-            name="tag-filter-query"
-            value={query}
-            onChange={setQuery}
-          />
+          <TagSearchField value={query} onChange={setQuery} />
         </LibraryBand>
       )}
       <ScrollView

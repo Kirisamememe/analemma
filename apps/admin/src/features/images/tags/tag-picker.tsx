@@ -2,12 +2,12 @@ import { type ReactNode, useRef, useState } from "react";
 
 import type { PhotoTag } from "./queries/change-photo-tag";
 import { RemovableTag } from "./removable-tag";
+import { TagSearchField } from "./tag-search-field";
 
 import { TagSuggestion } from "@/features/images/ui/tags/tag-suggestion";
 import { useTranslate } from "@/i18n/use-translate";
 import { Cluster, Stack, Text } from "@/ui/layout";
 import { Button } from "@/ui/primitives/button";
-import { TextField } from "@/ui/primitives/form-fields";
 import { Icon } from "@/ui/primitives/graphics";
 
 /** 写真に付けるタグの候補と操作。 */
@@ -61,12 +61,9 @@ export const TagPicker = ({
 
   return (
     <Stack gap={3}>
-      <TextField
-        label={t("photoTags.search")}
-        name="tag-query"
+      <TagSearchField
         inputRef={search}
         maxLength={200}
-        placeholder={t("photoTags.placeholder")}
         value={query}
         onChange={setQuery}
       />

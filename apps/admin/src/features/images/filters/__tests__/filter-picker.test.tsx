@@ -29,6 +29,7 @@ test("タグ名で候補を絞って選び、一致する候補が無ければ�
   );
   const user = userEvent.setup();
   const search = screen.getByRole("textbox", { name: "タグを検索" });
+  expect(screen.getByPlaceholderText("タグ名を入力")).toBe(search);
   await user.type(search, "海");
   expect(screen.queryByRole("button", { name: "タグ無し" })).toBeNull();
   await user.click(screen.getByRole("button", { name: "海岸" }));
