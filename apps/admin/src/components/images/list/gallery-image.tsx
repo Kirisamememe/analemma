@@ -43,6 +43,9 @@ const GalleryImageContent = ({
           : formatLocalDate(locale, image.takenAt)
       }
       href={imageHref?.(image.id)}
+      tagNames={
+        imageHref === undefined ? undefined : image.tags.map((tag) => tag.name)
+      }
       choice={renderChoice?.(image, focusFirst)}
       images={image.deliveryImages}
       linkRef={first ? focusFirst : undefined}

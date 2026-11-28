@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import { type ReactNode, type Ref, useId } from "react";
 
 import { type DeliveryImages, toTileAspect } from "../logic/delivery-image";
 import { rows } from "./image-rows-style";
@@ -10,6 +10,8 @@ import { Link } from "@/ui/primitives/navigation";
 type ImageTileProps = {
   /** 1枚の選択用に写真全体を見せるか。 */
   singleChoice?: boolean | undefined;
+  /** リンクの説明と写真の左上に出すタグの名前。 */
+  tagNames?: readonly string[] | undefined;
   /** 開く画面。 */
   href?: string | undefined;
   /** 写真を選ぶ入力欄。 */
@@ -40,6 +42,7 @@ type ImageTileProps = {
 export const ImageTile = ({
   href,
   singleChoice = false,
+  tagNames,
   choice,
   images,
   title,
@@ -52,6 +55,7 @@ export const ImageTile = ({
   date,
   linkRef,
 }: ImageTileProps): ReactNode => {
+  const description = useId();
   const [smallest] = images;
 
   const aspect =
@@ -61,8 +65,22 @@ export const ImageTile = ({
 
   const style = rows({ selectable: singleChoice });
 
+  const hasTags = tagNames !== undefined && tagNames.length > 0;
+  const describedBy = hasTags ? description : undefined;
+
   const body = (
     <ImageTileBody
+      tagOverlay={
+        hasTags && (
+          <span id={description} aria-hidden="true" className={style.tags()}>
+            {tagNames.map((name) => (
+              <span className={style.tag()} key={name}>
+                {name}
+              </span>
+            ))}
+          </span>
+        )
+      }
       alt={alt}
       aspect={aspect}
       badge={badge}
@@ -85,7 +103,12 @@ export const ImageTile = ({
           {choice}
         </label>
       ) : (
-        <Link href={href} ref={linkRef} variant="block">
+        <Link
+          aria-describedby={describedBy}
+          href={href}
+          ref={linkRef}
+          variant="block"
+        >
           {body}
         </Link>
       )}

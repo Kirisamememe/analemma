@@ -13,6 +13,8 @@ import { Icon, Spinner } from "@/ui/primitives/graphics";
 
 /** 写真のタイルの中身に渡す値。 */
 export type ImageTileBodyProps = {
+  /** 写真の左上に出すタグ。 */
+  tagOverlay?: ReactNode;
   /** 1枚の選択用に写真全体を見せるか。 */
   singleChoice: boolean;
   /** 配信用の画像(幅の昇順)。 */
@@ -39,6 +41,7 @@ export type ImageTileBodyProps = {
 
 /** 写真のタイルの、写真の枠と、タイトル・バッジ・日付。 */
 export const ImageTileBody = ({
+  tagOverlay,
   singleChoice,
   images,
   aspect,
@@ -89,6 +92,7 @@ export const ImageTileBody = ({
           />
         )}
         <span className={style.shade()} />
+        {tagOverlay}
       </span>
       <span className={style.caption()}>
         <span className={style.heading()}>

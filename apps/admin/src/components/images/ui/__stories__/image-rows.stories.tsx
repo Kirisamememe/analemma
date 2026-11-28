@@ -33,6 +33,7 @@ export const Tiles: Story = {
           href="/"
           images={samplePhoto("dusk-ridge")}
           missing="表示用の画像がまだありません"
+          tagNames={["山", "夕景"]}
           title="夕暮れの稜線"
           untitled="無題"
         />

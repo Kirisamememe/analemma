@@ -15,7 +15,7 @@ const IMAGES = [
 type TileOptions = Partial<
   Pick<
     Parameters<typeof ImageTile>[0],
-    "alt" | "badge" | "date" | "images" | "title"
+    "alt" | "badge" | "date" | "images" | "title" | "tagNames"
   >
 >;
 
@@ -23,6 +23,7 @@ const tile = ({
   alt = null,
   badge,
   date,
+  tagNames,
   images = IMAGES,
   title = "夕暮れの稜線",
 }: TileOptions) => (
@@ -30,6 +31,7 @@ const tile = ({
     <ImageTile
       alt={alt}
       badge={badge}
+      tagNames={tagNames}
       date={date}
       href="/fixed-pages/selected-photo"
       images={images}
@@ -41,6 +43,16 @@ const tile = ({
 );
 
 describe("ImageTile", () => {
+  test("タグを管理順にリンクの説明として伝え、写真の名前を保つ", () => {
+    renderWithI18n(tile({ tagNames: ["山", "夕景"] }));
+    expect(
+      screen.getByRole("link", {
+        name: "夕暮れの稜線",
+        description: "山 夕景",
+      }),
+    ).toBeDefined();
+  });
+
   test("タイトル・バッジ・日付を、開くリンクの中に出す", () => {
     renderWithI18n(tile({ badge: "非公開", date: "2025/05/01" }));
 

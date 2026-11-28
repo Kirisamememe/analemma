@@ -1,8 +1,17 @@
 import { tv } from "@/ui/tv";
+import { typography } from "@/ui/typography";
 
 /** 写真の一覧の行とタイルの見た目。 */
 export const rows = tv({
   slots: {
+    tags: [
+      "pointer-events-none absolute inset-x-2 top-2 flex flex-wrap gap-1",
+      "opacity-0 group-is-hovered:opacity-100 group-is-focus-shown:opacity-100 motion-safe:transition-opacity",
+    ],
+    tag: [
+      "max-w-full truncate rounded-control bg-scrim/80 px-2 py-0.5 text-on-media",
+      typography({ role: "caption" }),
+    ],
     list: ["flex flex-wrap gap-x-3 gap-y-6", "after:grow-999"],
     item: "flex min-w-0 grow-(--media-aspect) flex-col",
     body: "flex flex-col gap-2",
