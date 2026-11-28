@@ -3,8 +3,8 @@ import type { ReactElement } from "react";
 import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
 
-import { Center, Cluster, Heading, Text } from "@/ui/layout";
-import { AppMark } from "@/ui/primitives/graphics";
+import { Center, Text } from "@/ui/layout";
+import { AppLogo } from "@/ui/primitives/graphics";
 import {
   NavDrawer,
   type NavDrawerProps,
@@ -45,12 +45,7 @@ const meta = {
     label: "ナビ",
     openLabel: "ナビを開く",
     closeLabel: "ナビを閉じる",
-    heading: (
-      <Cluster>
-        <AppMark />
-        <Heading level={2}>Stilus</Heading>
-      </Cluster>
-    ),
+    heading: <AppLogo />,
     children: (
       <Center width="sm">
         <Text>ナビの中身の見本です。</Text>

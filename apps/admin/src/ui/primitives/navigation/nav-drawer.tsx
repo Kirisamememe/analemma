@@ -79,7 +79,8 @@ export const NavDrawer = ({
           className="flex min-h-full flex-col outline-hidden"
           inert={!isOpen}
         >
-          <div className="flex h-nav-bar shrink-0 items-center gap-2 px-3">
+          <div className="flex h-nav-bar shrink-0 items-center justify-between ps-4 pe-3">
+            {heading}
             <AriaButton
               aria-label={closeLabel}
               className={iconButton()}
@@ -88,7 +89,6 @@ export const NavDrawer = ({
             >
               <Icon name="x" />
             </AriaButton>
-            {heading}
           </div>
           {children}
         </Dialog>

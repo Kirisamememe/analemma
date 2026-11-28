@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { AppMark } from "@/ui/primitives/graphics/app-mark";
+import { AppLogo } from "@/ui/primitives/graphics/app-logo";
 
 const meta = {
-  title: "primitives/AppMark",
-  component: AppMark,
-} satisfies Meta<typeof AppMark>;
+  title: "primitives/AppLogo",
+  component: AppLogo,
+} satisfies Meta<typeof AppLogo>;
 
 export default meta;
 

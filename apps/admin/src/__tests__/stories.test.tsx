@@ -75,7 +75,7 @@ import * as primitivesCheckbox from "@/ui/primitives/form-fields/choices/__stori
 import * as primitivesSelect from "@/ui/primitives/form-fields/choices/__stories__/select.stories";
 import * as primitivesDateField from "@/ui/primitives/form-fields/date/__stories__/date-field.stories";
 import * as primitivesNumberField from "@/ui/primitives/form-fields/number/__stories__/number-field.stories";
-import * as primitivesAppMark from "@/ui/primitives/graphics/__stories__/app-mark.stories";
+import * as primitivesAppLogo from "@/ui/primitives/graphics/__stories__/app-logo.stories";
 import * as countBadge from "@/ui/primitives/graphics/__stories__/count-badge.stories";
 import * as primitivesIcon from "@/ui/primitives/graphics/__stories__/icon.stories";
 import * as primitivesSkeleton from "@/ui/primitives/graphics/__stories__/skeleton.stories";
@@ -208,7 +208,7 @@ const MODULES = {
     primitivesTextField,
   "ui/primitives/form-fields/__stories__/text-input.stories.ts":
     primitivesTextInput,
-  "ui/primitives/graphics/__stories__/app-mark.stories.ts": primitivesAppMark,
+  "ui/primitives/graphics/__stories__/app-logo.stories.ts": primitivesAppLogo,
   "ui/primitives/graphics/__stories__/icon.stories.tsx": primitivesIcon,
   "ui/primitives/graphics/__stories__/skeleton.stories.ts": primitivesSkeleton,
   "ui/primitives/graphics/__stories__/spinner.stories.ts": primitivesSpinner,

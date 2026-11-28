@@ -2,10 +2,9 @@ import { type ReactNode, useState } from "react";
 
 import { SideNavContent, type SideNavContentProps } from "./side-nav-content";
 
-import { AppMark } from "@/ui/primitives/graphics";
+import { AppLogo } from "@/ui/primitives/graphics";
 import { NavDrawer } from "@/ui/primitives/navigation";
 import { tv } from "@/ui/tv";
-import { typography } from "@/ui/typography";
 
 const sideNav = tv({
   slots: {
@@ -26,7 +25,7 @@ const { sidebar, topBar } = sideNav();
 
 /** ナビに渡す値。 */
 type SideNavProps = Pick<SideNavContentProps, "label" | "groups" | "footer"> & {
-  /** アプリの名前。 */
+  /** ロゴの代わりに読み上げる、アプリの名前。 */
   appName: string;
   /** drawer の Dialog の名前。 */
   drawerLabel: string;
@@ -52,21 +51,16 @@ export const SideNav = ({
   const [isOpen, setIsOpen] = useState(false);
 
   const heading = (
-    <p
-      className={typography({
-        role: "section",
-        className: "flex min-w-0 items-center gap-2",
-      })}
-    >
-      <AppMark />
-      <span className="truncate">{appName}</span>
+    <p className="flex min-w-0 items-center">
+      <AppLogo />
+      <span className="sr-only">{appName}</span>
     </p>
   );
 
   return (
     <>
       <aside className={sidebar()}>
-        <div className="flex h-nav-bar shrink-0 items-center px-6">
+        <div className="flex h-nav-bar shrink-0 items-center px-4">
           {heading}
         </div>
         <SideNavContent footer={footer} groups={groups} label={label} />
