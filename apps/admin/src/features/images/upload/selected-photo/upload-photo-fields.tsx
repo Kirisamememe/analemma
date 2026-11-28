@@ -3,13 +3,15 @@ import type { ReactNode } from "react";
 import { PhotoField } from "./photo-field";
 
 import type { ImageText } from "@/features/images/detail/logic/image-text";
-import { Stack } from "@/ui/layout";
+import { LibraryBand } from "@/features/images/ui/tags/library-band";
 
 type Values = Pick<ImageText, "title" | "description">;
 
 type UploadPhotoFieldsProps = {
   /** 選択した写真の現在の入力値。 */
   values: Values;
+  /** タイトルの下に置くタグの選択欄。 */
+  tags?: ReactNode;
   /** 保存中で入力を保つか。 */
   isReadOnly: boolean;
   /** 管理者が書き換えた欄の新しい値を渡す先。 */
@@ -19,21 +21,23 @@ type UploadPhotoFieldsProps = {
 /** 選択した写真のタイトルと説明の入力欄。 */
 export const UploadPhotoFields = ({
   values,
+  tags,
   isReadOnly,
   onChange,
 }: UploadPhotoFieldsProps): ReactNode => (
-  <Stack gap={3}>
+  <LibraryBand variant="editor">
     <PhotoField
       name="title"
       value={values.title}
       isReadOnly={isReadOnly}
       onChange={onChange}
     />
+    {tags}
     <PhotoField
       name="description"
       value={values.description}
       isReadOnly={isReadOnly}
       onChange={onChange}
     />
-  </Stack>
+  </LibraryBand>
 );

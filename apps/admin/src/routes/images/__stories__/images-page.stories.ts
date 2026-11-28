@@ -160,9 +160,16 @@ const uploadStory = ({
     createRoutes: () => {
       const failOnce = new Set(failures);
 
-      const { routes, convert } = createImageRoutes(IMAGES, {
-        status: "processing",
-      });
+      const { routes, convert } = createImageRoutes(
+        {
+          images: IMAGES,
+          tags: [
+            { id: "019b0000-0000-7000-8000-000000000101", name: "山" },
+            { id: "019b0000-0000-7000-8000-000000000102", name: "冬" },
+          ],
+        },
+        { status: "processing" },
+      );
 
       return {
         ...routes,

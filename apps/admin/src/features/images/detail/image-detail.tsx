@@ -16,6 +16,8 @@ type Image = ApiOutputs["admin"]["images"]["get"];
 type ImageDetailProps = {
   /** 前後の写真の取得に失敗したときの案内。 */
   navigationError?: ReactNode;
+  /** 撮影の情報の下に置くタグの選択欄。 */
+  tags?: ReactNode;
   /** 画像を取り直せなかったときの表示。 */
   error?: ReactNode;
   /** 見る画像。 */
@@ -40,6 +42,7 @@ type ImageDetailProps = {
 export const ImageDetail = ({
   image,
   navigationError,
+  tags,
   error,
   pending,
   waiting,
@@ -85,6 +88,7 @@ export const ImageDetail = ({
       previous={previous}
     >
       <ImageInfo image={image} navigationError={navigationError} />
+      {tags}
       {error}
     </ImageViewer>
   );

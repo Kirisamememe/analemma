@@ -33,6 +33,26 @@ type Story = StoryObj<typeof meta>;
 
 export const WithAllDetails: Story = {};
 
+export const WithTags: Story = {
+  args: {
+    /** 使用中のタグと追加候補を持つ server。 */
+    createRoutes: () => {
+      const mountain = {
+        id: "019b0000-0000-7000-8000-000000000101",
+        name: "山",
+      };
+
+      const winter = { id: "019b0000-0000-7000-8000-000000000102", name: "冬" };
+      const [first, ...others] = SAMPLE_IMAGES;
+
+      return createImageRoutes({
+        tags: [mountain, winter],
+        images: [{ ...first, tags: [mountain] }, ...others],
+      }).routes;
+    },
+  },
+};
+
 const waitForPhoto = (id: string, milliseconds: number) =>
   id === IDS[0]
     ? undefined

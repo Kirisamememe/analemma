@@ -15,6 +15,7 @@ import {
 } from "@/api/server-state/server-state";
 import { QueryContent } from "@/components/query-content";
 import { AssignedTag } from "@/features/images/ui/tags/assigned-tag";
+import { LibraryBand } from "@/features/images/ui/tags/library-band";
 import { useTranslate } from "@/i18n/use-translate";
 import {
   createImageTag,
@@ -22,7 +23,7 @@ import {
   invalidateImageTags,
   loadImageTags,
 } from "@/queries/image-tags-query";
-import { Cluster, Stack, Text } from "@/ui/layout";
+import { Stack, Text } from "@/ui/layout";
 import { TagPopover } from "@/ui/primitives/collections/tag-popover";
 import { useFailureToast } from "@/ui/primitives/overlays";
 
@@ -132,7 +133,7 @@ export const PhotoTagEditor = ({
   return (
     <Stack gap={2}>
       <Text variant="label">{t("photoTags.label")}</Text>
-      <Cluster align="start" gap={2}>
+      <LibraryBand variant="tagControls">
         <TagPopover
           dark={"imageId" in target}
           isDisabled={isReadOnly}
@@ -173,7 +174,7 @@ export const PhotoTagEditor = ({
             }}
           />
         ))}
-      </Cluster>
+      </LibraryBand>
     </Stack>
   );
 };

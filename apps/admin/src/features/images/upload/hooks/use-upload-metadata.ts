@@ -3,25 +3,30 @@ import { useCallback, useRef, useState } from "react";
 import { createUploadValue } from "../upload-value";
 
 import { useAppContext } from "@/api/app-context";
+import { useIsApiMutationPending } from "@/api/server-state/pending-state";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { isValidImageText } from "@/features/images/detail/logic/image-text";
 import { mergeImageChange } from "@/features/images/detail/logic/merge-image-change";
+import { DRAFT_TAG_KEY } from "@/features/images/tags/queries/change-photo-tag";
 import {
   isUploading,
   type PhotoUpload,
 } from "@/features/images/upload/logic/photo-uploads";
+import { uploadTagChanges } from "@/features/images/upload/logic/upload-tags";
 import {
   saveUploadMetadata,
   type UploadMetadata,
+  type UploadText,
 } from "@/features/images/upload/queries/save-upload-metadata";
 import { imageQueryKey, type LoadedImage } from "@/queries/image-query";
+import { invalidateImageTags } from "@/queries/image-tags-query";
 import {
   FILTERED_IMAGES_KEY,
   IMAGES_QUERY_KEY,
   updateImagePage,
 } from "@/queries/images-query";
 
-const EMPTY = { title: "", description: "" };
+const EMPTY: UploadMetadata = { title: "", description: "", tags: [] };
 const FIELDS = ["title", "description"] as const;
 
 type Entry = {
@@ -29,6 +34,8 @@ type Entry = {
   readonly values: UploadMetadata;
   /** 保存できた値。 */
   readonly saved: UploadMetadata;
+  /** 保存の成否を次の送信で確かめるタグ。 */
+  readonly retry: readonly string[];
 };
 
 type Save = {
@@ -37,14 +44,16 @@ type Save = {
   /** server の画像 ID。 */
   readonly imageId: string;
   /** 変更した欄の値。 */
-  readonly changes: Partial<UploadMetadata>;
+  readonly changes: Partial<UploadText>;
+  /** 入力で変更したタグ。 */
+  readonly tagChanges: ReadonlyMap<string, boolean>;
 };
 
 type SaveError = {
   /** 保存できない写真の番号。 */
   readonly id: number;
   /** 誤りがある欄か、送信の失敗。 */
-  readonly reason: keyof UploadMetadata | "failed" | "gone";
+  readonly reason: keyof UploadText | "failed" | "gone" | "tagGone";
 };
 
 type SaveCallbacks = {
@@ -54,8 +63,11 @@ type SaveCallbacks = {
   readonly onComplete: () => void;
 };
 
-const changed = (entry: Entry, field: keyof UploadMetadata): boolean =>
+const changed = (entry: Entry, field: keyof UploadText): boolean =>
   entry.values[field].trim() !== entry.saved[field].trim();
+
+const tagChangesOf = ({ values, saved, retry }: Entry) =>
+  uploadTagChanges({ selected: values.tags, saved: saved.tags, retry });
 
 /** 送る写真ごとに入力を保ち、完了時に追加できた写真の変更を保存する。 */
 export const useUploadMetadata = (
@@ -63,7 +75,9 @@ export const useUploadMetadata = (
   { isActive, onComplete }: SaveCallbacks,
 ) => {
   const { api } = useAppContext();
-  const { update, updatePages, refresh } = useApiCache();
+  const cache = useApiCache();
+  const { update, updatePages, refresh } = cache;
+  const creatingTag = useIsApiMutationPending(DRAFT_TAG_KEY);
 
   const [entries] = useState(() =>
     createUploadValue<ReadonlyMap<number, Entry>>(new Map()),
@@ -83,7 +97,9 @@ export const useUploadMetadata = (
       const entry = current.get(id);
 
       if (entry) {
-        entries.set(new Map(current).set(id, { ...entry, saved: EMPTY }));
+        entries.set(
+          new Map(current).set(id, { ...entry, saved: EMPTY, retry: [] }),
+        );
       }
     },
     [entries],
@@ -91,7 +107,11 @@ export const useUploadMetadata = (
 
   const hasChanges = (id: number): boolean => {
     const entry = entries.read().get(id);
-    return entry !== undefined && FIELDS.some((field) => changed(entry, field));
+    return (
+      entry !== undefined &&
+      (FIELDS.some((field) => changed(entry, field)) ||
+        tagChangesOf(entry).size > 0)
+    );
   };
 
   const complete = () => {
@@ -106,10 +126,33 @@ export const useUploadMetadata = (
     if (isActive()) setError({ id, reason });
   };
 
+  const rememberAttempt = (item: Save) => {
+    const current = entries.read();
+    const entry = current.get(item.id);
+
+    if (entry && item.tagChanges.size > 0) {
+      entries.set(
+        new Map(current).set(item.id, {
+          ...entry,
+          retry: [...item.tagChanges.keys()],
+        }),
+      );
+    }
+  };
+
   const saving = useApiMutation({
     send: (item: Save) => saveUploadMetadata(api, { ...item, isActive }),
     onSuccess: async (result, item) => {
+      if (item.tagChanges.size > 0) await invalidateImageTags(cache);
+
       if (result._tag === "Stopped") return;
+
+      if (result._tag === "TagGone") {
+        rememberAttempt(item);
+        fail(item.id, "tagGone");
+
+        return;
+      }
 
       const detail = imageQueryKey(item.imageId);
 
@@ -128,15 +171,17 @@ export const useUploadMetadata = (
 
       const apply = mergeImageChange(result.image, "text");
 
-      await Promise.all([
-        update<LoadedImage>(detail, (current) =>
-          current._tag === "Succeeded"
-            ? { ...current, data: apply(current.data) }
-            : current,
-        ),
-        updatePages(IMAGES_QUERY_KEY, updateImagePage(item.imageId, apply)),
-        refresh(FILTERED_IMAGES_KEY, "active"),
-      ]);
+      if (Object.keys(item.changes).length > 0) {
+        await Promise.all([
+          update<LoadedImage>(detail, (current) =>
+            current._tag === "Succeeded"
+              ? { ...current, data: apply(current.data) }
+              : current,
+          ),
+          updatePages(IMAGES_QUERY_KEY, updateImagePage(item.imageId, apply)),
+          refresh(FILTERED_IMAGES_KEY, "active"),
+        ]);
+      }
 
       if (!isActive()) return;
 
@@ -145,7 +190,11 @@ export const useUploadMetadata = (
 
       if (entry) {
         entries.set(
-          new Map(current).set(item.id, { ...entry, saved: entry.values }),
+          new Map(current).set(item.id, {
+            ...entry,
+            saved: entry.values,
+            retry: [],
+          }),
         );
       }
 
@@ -157,6 +206,10 @@ export const useUploadMetadata = (
       } else saving.mutate(next);
     },
     onError: (item) => {
+      rememberAttempt(item);
+
+      if (item.tagChanges.size > 0) void invalidateImageTags(cache);
+
       fail(item.id, "failed");
       void refresh(imageQueryKey(item.imageId), "active");
       void refresh(IMAGES_QUERY_KEY, "active");
@@ -164,7 +217,9 @@ export const useUploadMetadata = (
   });
 
   const finish = () => {
-    if (pending.current !== undefined || isUploading(uploads)) return;
+    if (pending.current !== undefined || creatingTag || isUploading(uploads)) {
+      return;
+    }
 
     const queue: Save[] = [];
 
@@ -177,7 +232,7 @@ export const useUploadMetadata = (
         continue;
       }
 
-      const changes: Partial<UploadMetadata> = {};
+      const changes: Partial<UploadText> = {};
 
       for (const field of FIELDS) {
         if (!changed(entry, field)) continue;
@@ -191,7 +246,11 @@ export const useUploadMetadata = (
         changes[field] = entry.values[field];
       }
 
-      if (Object.keys(changes).length > 0) queue.push({ id, imageId, changes });
+      const tagChanges = tagChangesOf(entry);
+
+      if (Object.keys(changes).length > 0 || tagChanges.size > 0) {
+        queue.push({ id, imageId, changes, tagChanges });
+      }
     }
 
     const first = queue.shift();
@@ -210,7 +269,7 @@ export const useUploadMetadata = (
     if (error?.id === id) setError(undefined);
 
     const current = entries.read();
-    const entry = current.get(id) ?? { values: EMPTY, saved: EMPTY };
+    const entry = current.get(id) ?? { values: EMPTY, saved: EMPTY, retry: [] };
 
     entries.set(
       new Map(current).set(id, {
@@ -229,7 +288,7 @@ export const useUploadMetadata = (
     hasChanges,
     isDirty: () => uploads.some(({ id }) => hasChanges(id)),
     error,
-    isSaving: saving.isPending,
+    isSaving: saving.isPending || creatingTag,
     reset,
   };
 };

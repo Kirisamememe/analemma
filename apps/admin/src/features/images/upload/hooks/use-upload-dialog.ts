@@ -10,6 +10,7 @@ const ERROR_MESSAGES = {
   description: "imageDetail.invalidDescription",
   failed: "imageDetail.saveFailed",
   gone: "imageDetail.gone",
+  tagGone: "photoTags.gone",
 } as const;
 
 /** 写真を追加する Dialog の開閉、選択中の写真、送信・保存の表示をまとめる。 */
