@@ -111,6 +111,7 @@ const UTILITY_PARTNERS: Readonly<Record<string, string | null>> = {
   "modal-scroller": null,
   "nav-drawer-panel-animation": null,
   "toast-animation": null,
+  "image-tile-enter-animation": null,
   "page-enter-animation": null,
   "scroll-thumb-animation": null,
   "scroll-focus-inset": null,
