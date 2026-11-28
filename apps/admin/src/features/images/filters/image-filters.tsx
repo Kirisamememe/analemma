@@ -1,14 +1,15 @@
 import { type ReactNode, type RefObject, useState } from "react";
 
-import { FilterConditions } from "./filter-conditions";
+import { FilterChip } from "./filter-chip";
+import { FilterConditions, type ChangeImageFilter } from "./filter-conditions";
 import { type FilterChoice, FilterPicker } from "./filter-picker";
+import { MatchCountsContext } from "./match-counts-context";
 
 import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { ErrorState } from "@/components/states/ui/error-state";
 import { LibraryBand } from "@/features/images/ui/tags/library-band";
-import { TagChoice } from "@/features/images/ui/tags/tag-choice";
 import { TagRail } from "@/features/images/ui/tags/tag-rail";
 import { useTranslate } from "@/i18n/use-translate";
 import {
@@ -22,7 +23,7 @@ type Props = {
   /** 一覧に表示する条件。 */
   options: ImageListOptions;
   /** 一覧の条件を変える操作。 */
-  onChange: (options: ImageListOptions) => void;
+  onChange: ChangeImageFilter;
   /** タグの条件を解除して先頭のチップに戻る操作。 */
   onClear: () => void;
   /** 条件の解除後に focus を戻すボタン。 */
@@ -44,7 +45,7 @@ export const ImageFilters = ({
     load: () => loadImageTags(api),
   });
 
-  const filter = { tags: options.tags, match: options.match };
+  const filter = { tags: options.tags };
 
   const query = useApiQuery({
     key: [...IMAGE_COUNTS_KEY, filter],
@@ -79,31 +80,40 @@ export const ImageFilters = ({
 
   if (tags._tag !== "Loaded" || totals === undefined) return error;
 
+  const pickTag = (id: string) => {
+    onChange((current) => {
+      if (id === "untagged") {
+        return {
+          ...current,
+          tags: current.tags === "untagged" ? [] : "untagged",
+        };
+      }
+
+      const ids = Array.isArray(current.tags) ? current.tags : [];
+
+      const nextTags = ids.includes(id)
+        ? ids.filter((tag) => tag !== id)
+        : [...ids, id];
+
+      return { ...current, tags: nextTags };
+    });
+  };
+
   const selected = Array.isArray(options.tags) ? options.tags : [];
-  const untagged = options.tags === "untagged";
+  const multiple = selected.length > 1;
 
   const choices: FilterChoice[] = [
     {
       id: "untagged",
       name: t("imageFilter.untagged"),
       count: totals.untagged,
-      selected: untagged,
-      onPick: () => {
-        onChange({ ...options, tags: untagged ? [] : "untagged" });
-      },
+      selected: options.tags === "untagged",
     },
     ...tags.data.tags.map(({ id, name, imageCount }) => ({
       id,
       name,
       count: imageCount,
       selected: selected.includes(id),
-      onPick: () => {
-        const ids = selected.includes(id)
-          ? selected.filter((tag) => tag !== id)
-          : [...selected, id];
-
-        onChange({ ...options, tags: ids });
-      },
     })),
   ];
 
@@ -113,7 +123,6 @@ export const ImageFilters = ({
       name: t("imageFilter.all"),
       count: totals.total,
       selected: options.tags === undefined,
-      onPick: onClear,
     },
     ...choices,
   ];
@@ -129,26 +138,31 @@ export const ImageFilters = ({
           <FilterPicker
             choices={choices}
             searchable={tags.data.tags.length >= 7}
+            onPick={pickTag}
           />
         }
-        chips={chips.map(({ id, name, count, selected: pressed, onPick }) => (
-          <TagChoice
-            key={id}
-            ref={id === "all" ? all : null}
-            name={name}
-            count={count}
-            selected={pressed}
-            description={t("imageFilter.count", { count })}
-            onChange={onPick}
+        chips={chips.map((chip) => (
+          <FilterChip
+            key={chip.id}
+            id={chip.id}
+            name={chip.name}
+            count={chip.count}
+            selected={chip.selected}
+            ref={chip.id === "all" ? all : null}
+            onPick={chip.id === "all" ? onClear : pickTag}
           />
         ))}
       />
-      <FilterConditions
-        options={options}
-        counts={counts}
-        onClear={onClear}
-        onChange={onChange}
-      />
+      <MatchCountsContext value={{ counts, total: totals.total }}>
+        <FilterConditions
+          multiple={multiple}
+          match={options.match}
+          order={options.order}
+          statuses={multiple ? undefined : counts?.byStatus}
+          onClear={onClear}
+          onChange={onChange}
+        />
+      </MatchCountsContext>
       {error}
     </LibraryBand>
   );

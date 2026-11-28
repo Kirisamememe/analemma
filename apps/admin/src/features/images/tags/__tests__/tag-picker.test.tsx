@@ -1,10 +1,11 @@
 import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, mock, test } from "bun:test";
+import { afterEach, expect, mock, spyOn, test } from "bun:test";
 
 import { TagPicker } from "../tag-picker";
 
 import { renderWithI18n } from "@/testing/render-with-i18n";
+import * as buttons from "@/ui/primitives/button";
 
 afterEach(cleanup);
 
@@ -63,4 +64,37 @@ test("タグ名を押しても外れず、右端のボタンで外すと検索�
   expect(document.activeElement).toBe(
     screen.getByRole("textbox", { name: "タグを検索" }),
   );
+});
+
+test("検索結果に残る候補と写真に付けたタグを入力のたびに描き直さない", async () => {
+  using button = spyOn(buttons, "Button");
+  const forest = { id: "forest", name: "森" };
+
+  const tags = [
+    forest,
+    { id: "sea", name: "海" },
+    { id: "dawn", name: "山の朝" },
+  ];
+
+  renderWithI18n(
+    <TagPicker
+      tags={tags}
+      selected={[forest]}
+      isDisabled={false}
+      onChange={() => undefined}
+      onCreate={() => undefined}
+    />,
+    "ja",
+  );
+
+  const renders = (label: string) =>
+    button.mock.calls.filter(([props]) => props["aria-label"] === label).length;
+
+  const before = [renders("山の朝"), renders("森を選択から外す")];
+  expect(before.every((count) => count > 0)).toBe(true);
+  const user = userEvent.setup();
+  await user.type(screen.getByRole("textbox", { name: "タグを検索" }), "山の");
+  expect(screen.queryByRole("button", { name: "海" })).toBeNull();
+  expect(screen.getByRole("button", { name: "山の朝" })).toBeDefined();
+  expect([renders("山の朝"), renders("森を選択から外す")]).toEqual(before);
 });

@@ -3,12 +3,13 @@ import { Dialog, DialogTrigger, Popover } from "react-aria-components";
 
 import { Button } from "@/ui/primitives/button";
 import { Icon } from "@/ui/primitives/graphics";
+import { ScrollView } from "@/ui/primitives/navigation";
 import { overlayPanel } from "@/ui/primitives/overlays/overlay-panel-style";
 import { tv } from "@/ui/tv";
 
 const panel = tv({
   base: [
-    "z-overlay w-72 max-w-full overflow-y-auto overscroll-contain",
+    "z-overlay flex w-72 max-w-full flex-col overflow-clip",
     "rounded-surface",
     overlayPanel({ animated: true }),
   ],
@@ -28,6 +29,8 @@ type Props = {
   title: string;
   /** 絞り込み、ビューア、アップロードで使う入口。 */
   trigger: "overflow" | "add";
+  /** 全体をスクロールするか、中身でスクロール領域を決めるか。 */
+  scroll?: "panel" | "content";
   /** 候補と選択中のタグ。 */
   children: ReactNode;
 };
@@ -40,6 +43,7 @@ export const TagPopover = ({
   triggerRef,
   title,
   trigger,
+  scroll = "panel",
   children,
 }: Props): ReactNode => {
   return (
@@ -75,9 +79,15 @@ export const TagPopover = ({
           <Dialog
             inert={isExiting}
             aria-label={title}
-            className="p-3 outline-hidden"
+            className="flex min-h-0 flex-col outline-hidden"
           >
-            {children}
+            {scroll === "panel" ? (
+              <ScrollView orientation="vertical" label={title}>
+                <div className="p-3">{children}</div>
+              </ScrollView>
+            ) : (
+              children
+            )}
           </Dialog>
         )}
       </Popover>

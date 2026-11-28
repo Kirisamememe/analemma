@@ -1,8 +1,8 @@
 import { type ReactNode, useRef, useState } from "react";
 
 import type { PhotoTag } from "./queries/change-photo-tag";
+import { RemovableTag } from "./removable-tag";
 
-import { AssignedTag } from "@/features/images/ui/tags/assigned-tag";
 import { TagSuggestion } from "@/features/images/ui/tags/tag-suggestion";
 import { useTranslate } from "@/i18n/use-translate";
 import { Cluster, Stack, Text } from "@/ui/layout";
@@ -46,9 +46,10 @@ export const TagPicker = ({
 
   const empty = choices.length === 0 && !canCreate;
 
-  const resetSearch = (): void => {
+  const choose = (id: string, tagName: string): void => {
     search.current?.focus();
     setQuery("");
+    onChange({ id, name: tagName }, true);
   };
 
   const create = () => {
@@ -73,13 +74,11 @@ export const TagPicker = ({
         {choices.map((tag) => (
           <TagSuggestion
             key={tag.id}
+            id={tag.id}
             name={tag.name}
             detail={undefined}
             isDisabled={isDisabled}
-            onPick={() => {
-              resetSearch();
-              onChange(tag, true);
-            }}
+            onPick={choose}
           />
         ))}
         {empty && (
@@ -97,15 +96,14 @@ export const TagPicker = ({
       {selected.length > 0 && (
         <Cluster gap={1}>
           {selected.map((tag) => (
-            <AssignedTag
+            <RemovableTag
               key={tag.id}
+              id={tag.id}
               name={tag.name}
               isDisabled={isDisabled}
               removeLabel={t("photoTags.unselect", { name: tag.name })}
-              onRemove={() => {
-                search.current?.focus();
-                onChange(tag, false);
-              }}
+              focusRef={search}
+              onRemove={onChange}
             />
           ))}
         </Cluster>

@@ -22,7 +22,9 @@ type CountBadgeProps = {
   /** 読み上げの説明からバッジを参照する ID。 */
   id: string;
   /** 表示する件数。 */
-  count: number;
+  count: number | undefined;
+  /** 件数の増減に備えて幅を取る最大値。 */
+  maximum?: number | undefined;
   /** 単位を含む読み上げ用の件数。 */
   description: string;
   /** 濃い色の選択面に重ねるか。 */
@@ -36,12 +38,20 @@ export const CountBadge = ({
   id,
   count,
   description,
+  maximum,
   inverted = false,
   compact = false,
 }: CountBadgeProps): ReactNode => (
   <>
     <span aria-hidden="true" className={badge({ selected: inverted, compact })}>
-      {count}
+      {maximum === undefined ? (
+        (count ?? "–")
+      ) : (
+        <span className="inline-grid justify-items-center">
+          <span className="invisible col-start-1 row-start-1">{maximum}</span>
+          <span className="col-start-1 row-start-1">{count ?? "–"}</span>
+        </span>
+      )}
     </span>
     <span id={id} className="sr-only">
       {description}

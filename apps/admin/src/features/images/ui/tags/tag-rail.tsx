@@ -128,7 +128,12 @@ export const TagRail = ({
         inert={limit === null}
         aria-hidden={limit === null || undefined}
       >
-        <TagPopover trigger="overflow" label={moreLabel} title={title}>
+        <TagPopover
+          trigger="overflow"
+          scroll="content"
+          label={moreLabel}
+          title={title}
+        >
           {options}
         </TagPopover>
         <Tooltip label={toggleLabel}>

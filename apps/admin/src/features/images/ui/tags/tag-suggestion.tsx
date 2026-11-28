@@ -1,10 +1,12 @@
-import { type ReactNode, useId } from "react";
+import { memo, type ReactNode, useId } from "react";
 
 import { Text } from "@/ui/layout";
 import { Button } from "@/ui/primitives/button";
 import { Icon } from "@/ui/primitives/graphics";
 
 type Props = {
+  /** 候補のタグの ID。 */
+  id: string;
   /** 候補に表示するタグ名。 */
   name: string;
   /** タグを使っている写真の枚数。 */
@@ -14,11 +16,11 @@ type Props = {
   /** タグの変更ができないか。 */
   isDisabled?: boolean | undefined;
   /** このタグを選ぶ操作。 */
-  onPick: () => void;
+  onPick: (id: string, name: string) => void;
 };
 
-/** タグ名と使用枚数で候補を選ぶ行。 */
-export const TagSuggestion = ({
+const SuggestionContent = ({
+  id,
   name,
   detail,
   selected,
@@ -34,7 +36,9 @@ export const TagSuggestion = ({
       aria-pressed={selected}
       size="row"
       tone="option"
-      onPress={onPick}
+      onPress={() => {
+        onPick(id, name);
+      }}
     >
       <Icon name={selected === true ? "check" : "tag"} size="sm" />
       <span className="min-w-0 grow truncate text-start">
@@ -48,3 +52,6 @@ export const TagSuggestion = ({
     </Button>
   );
 };
+
+/** タグ名と使用枚数で候補を選ぶ行。 */
+export const TagSuggestion = memo(SuggestionContent);

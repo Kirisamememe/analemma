@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { MatchCount } from "./match-count";
+
 import type { ApiOutputs } from "@/api/api-types";
 import { ImageStatusCounts } from "@/features/images/ui/image-status-counts";
 import { LibraryBand } from "@/features/images/ui/tags/library-band";
@@ -9,49 +11,49 @@ import type { ImageListOptions } from "@/queries/images-query";
 import { Button } from "@/ui/primitives/button";
 import { Tooltip } from "@/ui/primitives/overlays";
 
+/** 現在の一覧の条件をもとに絞り込みと並び順を選び直す操作。 */
+export type ChangeImageFilter = (
+  update: (current: ImageListOptions) => ImageListOptions,
+) => void;
+
 type Props = {
-  /** 一覧の絞り込みと並び順。 */
-  options: ImageListOptions;
+  /** タグを2つ以上選んでいるか。 */
+  multiple: boolean;
+  /** 選択中の一致条件。 */
+  match: ImageListOptions["match"];
+  /** 選択中の並び順。 */
+  order: ImageListOptions["order"];
   /** 絞り込みと並び順を選び直す操作。 */
-  onChange: (options: ImageListOptions) => void;
+  onChange: ChangeImageFilter;
   /** すべてのタグの選択を解除する操作。 */
   onClear: () => void;
   /** 現在の条件で集計した枚数。 */
-  counts: ApiOutputs["admin"]["images"]["counts"] | undefined;
+  statuses: ApiOutputs["admin"]["images"]["counts"]["byStatus"] | undefined;
 };
 
 /** タグの一致条件または状態別の枚数と、一覧の並び順。 */
 export const FilterConditions = ({
-  options,
+  multiple,
+  match,
+  order,
   onChange,
   onClear,
-  counts,
+  statuses,
 }: Props): ReactNode => {
   const t = useTranslate();
-  const multiple = Array.isArray(options.tags) && options.tags.length > 1;
 
-  const matchChoice = (value: "any" | "all") => {
-    const choice = {
-      value,
-      label: t(
-        value === "any" ? "imageFilter.matchAny" : "imageFilter.matchAll",
-      ),
-      shortLabel: t(
-        value === "any" ? "imageFilter.shortAny" : "imageFilter.shortAll",
-      ),
-    };
-
-    return counts === undefined
-      ? choice
-      : {
-          ...choice,
-          count: counts[value],
-          countDescription: t("imageFilter.count", { count: counts[value] }),
-        };
-  };
-
-  const matches = [matchChoice("any"), matchChoice("all")];
-  const statuses = multiple ? undefined : counts?.byStatus;
+  const matches = [
+    {
+      value: "any",
+      label: t("imageFilter.matchAny"),
+      shortLabel: t("imageFilter.shortAny"),
+    },
+    {
+      value: "all",
+      label: t("imageFilter.matchAll"),
+      shortLabel: t("imageFilter.shortAll"),
+    },
+  ] as const;
 
   const orders = [
     { value: "added", label: t("imageFilter.added") },
@@ -67,9 +69,10 @@ export const FilterConditions = ({
               variant="match"
               label={t("imageFilter.match")}
               options={matches}
-              value={options.match ?? "any"}
-              onChange={(match) => {
-                onChange({ ...options, match });
+              value={match ?? "any"}
+              renderCount={(value, id) => <MatchCount id={id} match={value} />}
+              onChange={(value) => {
+                onChange((current) => ({ ...current, match: value }));
               }}
             />
             <Tooltip label={t("imageFilter.clear")}>
@@ -90,9 +93,9 @@ export const FilterConditions = ({
         variant="order"
         label={t("imageFilter.order")}
         options={orders}
-        value={options.order ?? "added"}
-        onChange={(order) => {
-          onChange({ ...options, order });
+        value={order ?? "added"}
+        onChange={(value) => {
+          onChange((current) => ({ ...current, order: value }));
         }}
       />
     </LibraryBand>

@@ -7,6 +7,8 @@ import { TagChoice } from "../tag-choice";
 import { TagRail } from "../tag-rail";
 import { TagSuggestion } from "../tag-suggestion";
 
+import { CountBadge } from "@/ui/primitives/graphics";
+
 const meta = { title: "features/images/TagControls" } satisfies Meta;
 export default meta;
 
@@ -37,6 +39,7 @@ export const Filter: StoryObj = {
           ]}
           options={
             <TagSuggestion
+              id="sea"
               name="海"
               detail="12枚"
               selected={selected}
@@ -52,20 +55,27 @@ export const Filter: StoryObj = {
             variant="match"
             value={match}
             onChange={setMatch}
+            renderCount={(value, id) => {
+              const count = value === "any" ? 12 : 3;
+              return (
+                <CountBadge
+                  compact
+                  count={count}
+                  id={id}
+                  description={`${count}枚`}
+                />
+              );
+            }}
             options={[
               {
                 value: "any",
                 label: "いずれかを含む",
                 shortLabel: "いずれか",
-                count: 12,
-                countDescription: "12枚",
               },
               {
                 value: "all",
                 label: "すべて含む",
                 shortLabel: "すべて",
-                count: 3,
-                countDescription: "3枚",
               },
             ]}
           />

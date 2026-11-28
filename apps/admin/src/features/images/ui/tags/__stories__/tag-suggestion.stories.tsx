@@ -8,7 +8,7 @@ import { samplePhoto } from "@/testing/sample-photos";
 const meta = {
   title: "features/images/TagSuggestion",
   component: TagSuggestion,
-  args: { name: "海", detail: "12枚", onPick: () => undefined },
+  args: { id: "sea", name: "海", detail: "12枚", onPick: () => undefined },
 } satisfies Meta<typeof TagSuggestion>;
 
 export default meta;

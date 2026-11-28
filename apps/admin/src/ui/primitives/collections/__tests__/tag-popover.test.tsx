@@ -1,6 +1,6 @@
 import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, expect, spyOn, test } from "bun:test";
 
 import { TagPopover } from "../tag-popover";
 
@@ -23,4 +23,30 @@ test("その他のタグを開いて Escape で閉じ、入口から操作を続
   ).toBeDefined();
   await user.keyboard("{Escape}");
   expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("候補が収まらないときは、タグのスクロールバーから末尾へ移動できる", async () => {
+  using observe = spyOn(ResizeObserver.prototype, "observe").mockImplementation(
+    (element) => {
+      Object.defineProperties(element, {
+        clientHeight: { configurable: true, value: 180 },
+        scrollHeight: { configurable: true, value: 500 },
+      });
+    },
+  );
+  const user = userEvent.setup();
+  renderWithI18n(
+    <TagPopover trigger="add" label="タグを付ける" title="写真に付けるタグ">
+      夕景
+    </TagPopover>,
+  );
+  await user.click(screen.getByRole("button", { name: "タグを付ける" }));
+
+  const bar = await screen.findByRole("scrollbar", {
+    name: "写真に付けるタグ",
+  });
+
+  bar.focus();
+  await user.keyboard("{End}");
+  expect(bar.getAttribute("aria-valuenow")).toBe("100");
 });

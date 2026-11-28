@@ -18,17 +18,18 @@ export const ImagesPage = (): ReactNode => {
   const navigate = useNavigate();
   const router = useRouter();
 
-  const change = (next: ImageListOptions) => {
+  const change = (update: (current: ImageListOptions) => ImageListOptions) => {
     void navigate({
+      from: "/images",
       to: "/images",
-      search: imageSearch(next),
+      search: (current) => imageSearch(update(current)),
       replace: true,
       resetScroll: false,
     });
   };
 
   const clear = () => {
-    change({ order: search.order });
+    change(({ order }) => ({ order }));
     all.current?.focus();
   };
 
