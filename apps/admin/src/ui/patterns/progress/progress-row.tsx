@@ -75,7 +75,7 @@ export const ProgressRow = ({
   return (
     <li ref={ref}>
       <ActionListRow>
-        <Stack gap={0.5}>
+        <Stack gap={1}>
           <Text variant="label">
             {href === undefined ? name : <Link href={href}>{name}</Link>}
           </Text>

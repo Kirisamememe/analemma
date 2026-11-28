@@ -42,7 +42,7 @@ export const DeployTokenRows = ({
         return (
           <li key={token.id}>
             <ActionListRow>
-              <Stack gap={0.5}>
+              <Stack gap={1}>
                 <Text as="span" variant="label">
                   {token.name}
                 </Text>

@@ -13,8 +13,8 @@ const item = tv({
     variant: {
       match: [
         "h-full gap-1 rounded-full px-3",
-        "has-checked:bg-surface has-checked:text-fg has-checked:shadow-control",
-        "@max-md/library:px-1.5 @max-xs/library:gap-0.5 @max-xs/library:px-0.5",
+        "has-checked:bg-surface-raised has-checked:text-fg has-checked:shadow-control",
+        "@max-md/library:px-2",
       ],
       order: [
         "min-h-8 rounded-xs px-1 @max-md/library:px-0",

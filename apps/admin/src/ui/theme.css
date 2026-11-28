@@ -60,6 +60,14 @@
     var(--palette-neutral-100),
     var(--palette-neutral-800)
   );
+  --color-surface-inset: light-dark(
+    var(--palette-neutral-100),
+    var(--palette-neutral-950)
+  );
+  --color-surface-raised: light-dark(
+    var(--palette-neutral-0),
+    var(--palette-neutral-800)
+  );
   --color-fg: light-dark(var(--palette-neutral-950), var(--palette-neutral-50));
   --color-fg-muted: light-dark(
     var(--palette-neutral-600),

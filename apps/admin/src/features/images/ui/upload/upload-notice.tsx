@@ -20,7 +20,7 @@ export const UploadNotice = ({ uploads }: UploadNoticeProps): ReactNode => {
 
   return (
     <Notice icon={notice.icon} tone={notice.tone}>
-      <Stack gap={0.5}>
+      <Stack gap={1}>
         <Text variant="label">{t(notice.key, notice.counts)}</Text>
         {notice.details.map(({ key, count }) => (
           <Text key={key} variant="caption">

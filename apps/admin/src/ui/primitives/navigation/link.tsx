@@ -18,7 +18,7 @@ const link = tv({
 });
 
 const chevron = tv({
-  base: "-ml-1.5 flex",
+  base: "-ml-1 flex",
 });
 
 /** リンクに渡す値。 */

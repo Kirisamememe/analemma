@@ -9,7 +9,7 @@ import { rows } from "./image-rows-style";
 
 import { Text } from "@/ui/layout";
 import { Badge } from "@/ui/primitives/badge";
-import { Icon, Spinner } from "@/ui/primitives/graphics";
+import { Icon, MediaLabel, Spinner } from "@/ui/primitives/graphics";
 
 /** 写真のタイルの中身に渡す値。 */
 export type ImageTileBodyProps = {
@@ -98,9 +98,7 @@ export const ImageTileBody = ({
         {tagsId !== undefined && (
           <span id={tagsId} aria-hidden="true" className={style.tags()}>
             {tagNames?.map((name) => (
-              <span className={style.tag()} key={name}>
-                {name}
-              </span>
+              <MediaLabel key={name}>{name}</MediaLabel>
             ))}
           </span>
         )}

@@ -10,7 +10,7 @@ import { Cluster, Stack, Text } from "@/ui/layout";
 import { Badge } from "@/ui/primitives/badge";
 import { Button } from "@/ui/primitives/button";
 import { NecessityBadge } from "@/ui/primitives/form-fields";
-import { Icon, Spinner } from "@/ui/primitives/graphics";
+import { Icon, MediaLabel, Spinner } from "@/ui/primitives/graphics";
 import { tv } from "@/ui/tv";
 
 const preview = tv({
@@ -169,16 +169,20 @@ export const ImageFieldPanel = ({
   const missingIcon =
     missing?.isPending === true ? <Spinner /> : <Icon name="image-off" />;
 
+  const statusLabel =
+    view?.badge !== undefined &&
+    (photo === undefined ? (
+      <Badge tone={view.tone}>{t(view.badge)}</Badge>
+    ) : (
+      <MediaLabel>{t(view.badge)}</MediaLabel>
+    ));
+
   const caption = image && (
     <div className={style.caption()}>
       <div className="line-clamp-2 min-w-0" title={name}>
         <Text variant="label">{name}</Text>
       </div>
-      {view?.badge !== undefined && (
-        <Badge tone={view.tone} variant="soft">
-          {t(view.badge)}
-        </Badge>
-      )}
+      {statusLabel}
     </div>
   );
 
