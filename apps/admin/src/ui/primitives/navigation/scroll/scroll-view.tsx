@@ -71,9 +71,8 @@ const scroll = tv({
       orientation: "vertical",
       inset: "popover",
       class: {
-        root: "ps-4.5",
-        viewport: "me-1.5 last:me-4.5",
-        track: "w-3",
+        root: "relative px-4.5",
+        track: "absolute inset-y-0 end-0 w-3",
       },
     },
   ],
