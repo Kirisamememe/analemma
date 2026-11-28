@@ -28,11 +28,14 @@ export const imagesListKey = (options: ImageListOptions) =>
 export type ImageSummary =
   ApiOutputs["admin"]["images"]["list"]["images"][number];
 
+/** 画像の一覧を一度に読む枚数。 */
+export const IMAGE_PAGE_SIZE = 50;
+
 /** 画像の一覧の1ページを読む。 */
 export const loadImagesPage = (
   api: ApiClient,
   input: ApiInputs["admin"]["images"]["list"],
-) => api.admin.images.list(input);
+) => api.admin.images.list({ limit: IMAGE_PAGE_SIZE, ...input });
 
 /** 読み込んだページの画像を更新し、削除済みなら一覧から外す。 */
 export const updateImagePage =

@@ -4,6 +4,15 @@ import { useState } from "react";
 type InfiniteQueryOptions<Page> = {
   /** query のキー。 */
   readonly key: readonly unknown[];
+  /** 同じ並びの取得済みのページから、応答を待つ間に出せる先頭のページを選ぶ。 */
+  readonly preview?:
+    | {
+        /** 取得した順を引き継げる一覧の組。 */
+        readonly group: string;
+        /** 画面に出す先頭のページを選ぶ関数。 */
+        readonly firstPage: (pages: readonly Page[]) => Page | undefined;
+      }
+    | undefined;
   /** cursor の後ろの1ページを取得する関数(最初のページでは cursor が無い)。 */
   readonly load: (cursor: string | undefined) => Promise<Page>;
   /** 次のページの cursor を返す関数(次が無ければ undefined)。 */
@@ -51,6 +60,8 @@ type InfiniteQueryResult<Page> =
       readonly _tag: "Loaded";
       /** 取得したページの並び。 */
       readonly pages: readonly Page[];
+      /** 応答を待つ間に、前回の取得から選んだ結果を出しているか。 */
+      readonly isPreview?: boolean;
       /** 一覧全体を更新できなかったときの再試行。 */
       readonly refreshFailure?: {
         /** 更新をやり直しているか。 */
@@ -67,6 +78,7 @@ const pagesOf = <Page>(data: InfiniteData<Page>): Page[] => data.pages;
 /** cursor で続きを読む server のデータを読み、取得の状態を返す。 */
 export const useApiInfiniteQuery = <Page>({
   key,
+  preview,
   load,
   next,
 }: InfiniteQueryOptions<Page>): InfiniteQueryResult<Page> => {
@@ -80,6 +92,24 @@ export const useApiInfiniteQuery = <Page>({
     queryKey: key,
     queryFn: ({ pageParam }) => load(pageParam),
     select: pagesOf<Page>,
+    meta: { previewGroup: preview?.group },
+    placeholderData: (previous, source) => {
+      if (
+        preview === undefined ||
+        previous === undefined ||
+        source?.meta?.["previewGroup"] !== preview.group ||
+        source.state.isInvalidated ||
+        source.state.status !== "success"
+      ) {
+        return undefined;
+      }
+
+      const page = preview.firstPage(previous.pages);
+
+      return page === undefined
+        ? undefined
+        : { pages: [page], pageParams: [undefined] };
+    },
     initialPageParam: undefined,
     getNextPageParam: (page) => next(page),
   });
@@ -104,6 +134,15 @@ export const useApiInfiniteQuery = <Page>({
       retry: () => {
         void query.refetch();
       },
+    };
+  }
+
+  if (query.isPlaceholderData) {
+    return {
+      _tag: "Loaded",
+      pages: query.data,
+      next: { _tag: "None" },
+      isPreview: true,
     };
   }
 

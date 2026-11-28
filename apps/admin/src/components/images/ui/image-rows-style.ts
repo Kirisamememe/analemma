@@ -34,6 +34,9 @@ export const rows = tv({
     badge: "flex max-w-full min-w-0 wrap-anywhere",
   },
   variants: {
+    linked: {
+      true: { item: "motion-safe:image-tile-enter-animation" },
+    },
     selectable: {
       true: {
         photo: "object-contain",

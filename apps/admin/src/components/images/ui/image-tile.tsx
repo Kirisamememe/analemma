@@ -63,24 +63,15 @@ export const ImageTile = ({
       ? smallest.width / smallest.height
       : toTileAspect(images);
 
-  const style = rows({ selectable: singleChoice });
+  const style = rows({ selectable: singleChoice, linked: href !== undefined });
 
   const hasTags = tagNames !== undefined && tagNames.length > 0;
   const describedBy = hasTags ? description : undefined;
 
   const body = (
     <ImageTileBody
-      tagOverlay={
-        hasTags && (
-          <span id={description} aria-hidden="true" className={style.tags()}>
-            {tagNames.map((name) => (
-              <span className={style.tag()} key={name}>
-                {name}
-              </span>
-            ))}
-          </span>
-        )
-      }
+      tagNames={tagNames}
+      tagsId={describedBy}
       alt={alt}
       aspect={aspect}
       badge={badge}

@@ -2,10 +2,10 @@ import type { ReactNode, RefObject } from "react";
 
 import { useImagePageFocus } from "./hooks/use-image-page-focus";
 import { ConversionWatch } from "./list/conversion-watch";
+import { GalleryImage } from "./list/gallery-image";
 import type { GalleryOptions } from "./list/gallery-options";
-import { ImagePage } from "./list/image-page";
 import { MoreImages } from "./list/more-images";
-import { imagePageKey, lastPageIndex } from "./logic/image-pages";
+import { lastPageIndex, previewImagesPage } from "./logic/image-pages";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiInfiniteQuery } from "@/api/server-state/use-api-infinite-query";
@@ -54,6 +54,13 @@ export const ImagesSection = ({
         ? imagesListKey(options ?? {})
         : IMAGE_PICKER_KEY,
     load: (cursor) => loadImagesPage(api, { ...options, cursor }),
+    preview:
+      renderChoice === undefined
+        ? {
+            group: options?.order ?? "added",
+            firstPage: (pages) => previewImagesPage(pages, options ?? {}),
+          }
+        : undefined,
     next: ({ nextCursor }) => nextCursor ?? undefined,
   });
 
@@ -115,8 +122,9 @@ export const ImagesSection = ({
 
   return (
     <Stack gap={8}>
-      <ConversionWatch pages={query.pages} />
+      {query.isPreview !== true && <ConversionWatch pages={query.pages} />}
       <ImageRows
+        busy={query.isPreview}
         label={t("images.title")}
         listRef={(list) => {
           focusList(list, {
@@ -125,19 +133,19 @@ export const ImagesSection = ({
           });
         }}
       >
-        {query.pages.map(
-          ({ images }, pageIndex) =>
-            images.length > 0 && (
-              <ImagePage
-                imageHref={imageHref}
-                renderChoice={renderChoice}
-                singleChoice={singleChoice}
-                images={images}
-                key={imagePageKey(images, pageIndex)} // 送った写真を先頭に足しても、最初のページを作り直さない
-                onFirstLink={focusResult}
-                pageIndex={pageIndex}
-              />
-            ),
+        {query.pages.flatMap(({ images }, pageIndex) =>
+          images.map((image, index) => (
+            <GalleryImage
+              key={image.id}
+              image={image}
+              first={index === 0}
+              pageIndex={pageIndex}
+              onFirstLink={focusResult}
+              imageHref={imageHref}
+              renderChoice={renderChoice}
+              singleChoice={singleChoice}
+            />
+          )),
         )}
       </ImageRows>
       {query.refreshFailure !== undefined && (

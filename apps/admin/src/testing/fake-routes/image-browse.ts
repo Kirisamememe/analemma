@@ -3,6 +3,7 @@ import { readImageCursor } from "@analemma/contract";
 import type { FakeImage } from "./create-image-routes";
 
 import type { ApiInputs, ApiOutputs } from "@/api/api-types";
+import { matchesImageTags } from "@/components/images/logic/image-pages";
 
 type ImageInputs = ApiInputs["admin"]["images"];
 type Options = ImageInputs["counts"];
@@ -20,21 +21,9 @@ const compare =
     return title || b.id.localeCompare(a.id);
   };
 
-const matches = (image: FakeImage, { tags, match }: Options) => {
-  if (tags === undefined || tags.length === 0) return true;
-
-  if (tags === "untagged") return image.tags.length === 0;
-
-  const has = (id: string) => image.tags.some((tag) => tag.id === id);
-
-  return match === "all"
-    ? tags.every((id) => has(id))
-    : tags.some((id) => has(id));
-};
-
 const ordered = (images: readonly FakeImage[], options: ImageInputs["list"]) =>
   images
-    .filter((image) => matches(image, options))
+    .filter((image) => matchesImageTags(image, options))
     .toSorted((a, b) => compare(options.order)(a, b));
 
 /** タグ・並び順と cursor に対応する作り物の一覧。 */
@@ -97,7 +86,9 @@ export const imageCounts = (
     "failed",
   ] as const;
 
-  for (const image of images.filter((item) => matches(item, options))) {
+  for (const image of images.filter((item) =>
+    matchesImageTags(item, options),
+  )) {
     const status =
       image.status === "unreadable" || image.status === "interrupted"
         ? "failed"
@@ -109,10 +100,12 @@ export const imageCounts = (
   return {
     total: images.length,
     untagged: images.filter((image) => image.tags.length === 0).length,
-    any: images.filter((image) => matches(image, { ...options, match: "any" }))
-      .length,
-    all: images.filter((image) => matches(image, { ...options, match: "all" }))
-      .length,
+    any: images.filter((image) =>
+      matchesImageTags(image, { ...options, match: "any" }),
+    ).length,
+    all: images.filter((image) =>
+      matchesImageTags(image, { ...options, match: "all" }),
+    ).length,
     byStatus: statuses.flatMap((status) =>
       counts[status] > 0 ? [{ status, count: counts[status] }] : [],
     ),
