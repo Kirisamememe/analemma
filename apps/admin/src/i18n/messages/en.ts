@@ -355,6 +355,7 @@ export const en = {
   "imageFilter.public": "Public",
   "imageFilter.private": "Private",
   "imageFilter.conversionFailed": "Failed",
+  "imageFilter.loadingStatus": "Loading statuses…",
   "imageFilter.statusCounts": "Photos by status",
   "imageFilter.failed": "Could not load tag filters",
   "imageFilter.empty": "No photos match these filters",

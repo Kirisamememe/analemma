@@ -332,6 +332,7 @@ export const zhHans = {
   "imageFilter.public": "已公开",
   "imageFilter.private": "未公开",
   "imageFilter.conversionFailed": "转换失败",
+  "imageFilter.loadingStatus": "正在获取状态…",
   "imageFilter.statusCounts": "各状态的照片数量",
   "imageFilter.failed": "无法读取标签筛选条件",
   "imageFilter.empty": "没有符合条件的图片",

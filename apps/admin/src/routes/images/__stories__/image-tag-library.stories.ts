@@ -118,6 +118,10 @@ export const LoadingWithoutMatchingPhotos: Story = {
     ).click();
     await canvas.findByText(text["images.loading"]);
     await expect(
+      await canvas.findByText(text["imageFilter.loadingStatus"]),
+    ).toBeVisible();
+    await expect(canvas.queryByRole("term")).toBeNull();
+    await expect(
       canvas.queryByRole("list", { name: text["images.title"] }),
     ).toBeNull();
   },
