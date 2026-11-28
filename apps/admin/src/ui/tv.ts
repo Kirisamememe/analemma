@@ -4,7 +4,18 @@ import {
   type TWMergeConfig,
 } from "tailwind-variants/config";
 
-const SCALE = ["xs", "sm", "base", "lg", "xl", "2xl", "3xl", "4xl", "5xl"];
+const SCALE = [
+  "2xs",
+  "xs",
+  "sm",
+  "base",
+  "lg",
+  "xl",
+  "2xl",
+  "3xl",
+  "4xl",
+  "5xl",
+];
 
 const MERGE_CONFIG: TWMergeConfig = {
   extend: {
