@@ -3,22 +3,17 @@ import { expect, waitFor, within } from "storybook/test";
 
 import { AppPreview } from "@/testing/app-preview";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
-import {
-  createImageRoutes,
-  type FakeImageSeed,
-} from "@/testing/fake-routes/create-image-routes";
+import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
 import { taggedLibrary } from "@/testing/fake-routes/samples/tagged-images";
 import {
   SAMPLE_IMAGES as IMAGES,
+  paginatedPhotos,
   type SamplePhotoName,
   samplePhoto,
 } from "@/testing/sample-photos";
 
-const MANY: readonly FakeImageSeed[] = Array.from(
-  { length: 8 },
-  () => IMAGES,
-).flat();
+const MANY = paginatedPhotos(96);
 
 const meta = {
   title: "screens/Images",
@@ -132,27 +127,15 @@ const UPLOAD_SAMPLES: readonly SamplePhotoName[] = [
 ];
 
 const sampleFile = async (name: SamplePhotoName): Promise<File> => {
-  const image = new Image();
-  image.src = `/media/samples/${name}.svg`;
-  await image.decode();
+  const response = await fetch(samplePhoto(name)[0].url);
 
-  const canvas = document.createElement("canvas");
+  if (!response.ok) {
+    throw new Error(`見本の写真を読み込めませんでした: ${name}`);
+  }
 
-  canvas.width = image.naturalWidth;
-  canvas.height = image.naturalHeight;
-  const context = canvas.getContext("2d");
+  const blob = await response.blob();
 
-  if (context === null) throw new Error("写真を描けません");
-
-  context.drawImage(image, 0, 0);
-
-  const blob = await new Promise<Blob | null>((resolve) => {
-    canvas.toBlob(resolve, "image/jpeg");
-  });
-
-  if (blob === null) throw new Error("写真を JPEG にできません");
-
-  return new File([blob], `${name}.jpg`, { type: blob.type });
+  return new File([blob], `${name}.webp`, { type: blob.type });
 };
 
 type UploadExample = {
@@ -197,7 +180,7 @@ const uploadStory = ({
         ...routes,
         "admin/images/upload": (input) => {
           const name = UPLOAD_SAMPLES.find(
-            (sample) => input.photo.name === `${sample}.jpg`,
+            (sample) => input.photo.name === `${sample}.webp`,
           );
 
           if (name !== undefined && failOnce.delete(name)) return failedReply();
@@ -259,7 +242,7 @@ const uploadStory = ({
       pending[0] ?? failures[0] ?? unconvertedName ?? converting[0];
 
     if (selected) {
-      dialog.getByRole("button", { name: `${selected}.jpg` }).click();
+      dialog.getByRole("button", { name: `${selected}.webp` }).click();
     }
 
     if (pending.length > 0) {
@@ -280,9 +263,7 @@ export const DraggingPhotos: Story = {
     const main = await canvas.findByRole("main");
     const list = await within(main).findByRole("list", { name: /.+/v });
     const dataTransfer = new DataTransfer();
-    dataTransfer.items.add(
-      new File(["photo"], "lake.jpg", { type: "image/jpeg" }),
-    );
+    dataTransfer.items.add(await sampleFile("morning-lake"));
     list.dispatchEvent(
       new DragEvent("dragenter", { bubbles: true, dataTransfer }),
     );

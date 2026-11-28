@@ -16,8 +16,8 @@ const names: readonly SamplePhotoName[] = [
 
 const photos = names.map((name, id) => ({
   id,
-  name: `${name}.jpg`,
-  source: samplePhoto(name)[0]?.url ?? "",
+  name: `${name}.webp`,
+  source: samplePhoto(name)[0].url,
 }));
 
 const meta = {
