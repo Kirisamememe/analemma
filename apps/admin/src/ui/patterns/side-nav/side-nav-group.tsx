@@ -34,11 +34,11 @@ export const SideNavGroup = ({
   const headingId = useId();
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-2">
       {heading !== undefined && (
         <p
           className={typography({
-            role: "caption",
+            role: "caption-bold",
             className: "px-3 text-fg-muted",
           })}
           id={headingId}
