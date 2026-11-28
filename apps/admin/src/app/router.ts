@@ -24,6 +24,7 @@ import { FixedPagesPage } from "@/routes/fixed-pages/fixed-pages-page";
 import { NewFixedPage } from "@/routes/fixed-pages/new-fixed-page";
 import { HomePage } from "@/routes/home-page";
 import { ImagesPage } from "@/routes/images/images-page";
+import { ImageTagsPage } from "@/routes/images/tags/image-tags-page";
 import { ImageViewerPage } from "@/routes/images/viewer/image-viewer-page";
 import { RootLayout } from "@/routes/layout/root-layout";
 import { SignedInLayout } from "@/routes/layout/signed-in-layout";
@@ -159,6 +160,12 @@ const imagesRoute = createRoute({
   component: ImagesPage,
 });
 
+const imageTagsRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: "/images/tags",
+  component: ImageTagsPage,
+});
+
 const imageViewerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/images/$id",
@@ -185,6 +192,7 @@ const routeTree = rootRoute.addChildren([
       editFixedPageRoute,
     ]),
     imagesRoute,
+    imageTagsRoute,
     securityRoute,
     deployTokensRoute,
   ]),
@@ -259,6 +267,7 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
     if (
       fromLocation !== undefined &&
       imagePath(fromLocation.pathname) === "/images" &&
+      target !== "/images/tags" &&
       target.startsWith("/images/")
     ) {
       imageListPosition.current = {

@@ -42,6 +42,7 @@ import * as routesDeployTokensPage from "@/routes/deploy-tokens/__stories__/depl
 import * as routesFixedPageEditor from "@/routes/fixed-pages/__stories__/fixed-page-editor.stories";
 import * as routesFixedPagesPage from "@/routes/fixed-pages/__stories__/fixed-pages-page.stories";
 import * as routesImagesPage from "@/routes/images/__stories__/images-page.stories";
+import * as routesImageTagsPage from "@/routes/images/tags/__stories__/image-tags-page.stories";
 import * as routesImageViewerPage from "@/routes/images/viewer/__stories__/image-viewer-page.stories";
 import * as layoutAppShell from "@/ui/layout/__stories__/app-shell.stories";
 import * as layoutCenter from "@/ui/layout/__stories__/center.stories";
@@ -92,6 +93,8 @@ import * as specimensColors from "@/ui/specimens/__stories__/colors.stories";
 import * as specimensTypography from "@/ui/specimens/__stories__/typography.stories";
 
 const MODULES = {
+  "routes/images/tags/__stories__/image-tags-page.stories.ts":
+    routesImageTagsPage,
   "ui/primitives/navigation/scroll/__stories__/scroll-view.stories.tsx":
     primitivesScrollView,
   "ui/primitives/collections/__stories__/tag-popover.stories.tsx": tagPopover,

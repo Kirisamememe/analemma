@@ -7,10 +7,10 @@ import { Text } from "@/ui/layout";
 /** 一覧へ戻るリンクを受け取る部品に渡す値。 */
 type BackProps = {
   /** 一覧へ戻るリンク。 */
-  back: RefObject<HTMLAnchorElement | null>;
+  back?: RefObject<HTMLAnchorElement | null>;
 };
 
-/** ビューアの帯に置く、一覧へ戻るリンク。 */
+/** 画像一覧へ戻るリンク。 */
 export const ViewerBack = ({ back }: BackProps): ReactNode => {
   const { t } = useTranslation();
 

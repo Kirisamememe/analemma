@@ -81,7 +81,10 @@ test("選択していない写真が送信に失敗しても入力欄を保ち�
 
   render(
     <main>
-      <PhotoUploads imageHref={(id) => `/images/${id}`} />
+      <PhotoUploads
+        manageHref="/images/tags"
+        imageHref={(id) => `/images/${id}`}
+      />
       <Profiler
         id="images"
         onRender={(id) => {
@@ -127,7 +130,10 @@ test("原稿に1文字入力してもDialog全体を描き直さず、次に選�
   using description = spyOn(formFields, "TextArea");
   render(
     <main>
-      <PhotoUploads imageHref={(id) => `/images/${id}`} />
+      <PhotoUploads
+        manageHref="/images/tags"
+        imageHref={(id) => `/images/${id}`}
+      />
     </main>,
     {
       wrapper: withAppProviders(app),
@@ -172,7 +178,10 @@ test("転送率の通知が届いても、Dialog とカルーセルを再レン�
   using rail = spyOn(carousel, "UploadCarousel");
   render(
     <main>
-      <PhotoUploads imageHref={(id) => `/images/${id}`} />
+      <PhotoUploads
+        manageHref="/images/tags"
+        imageHref={(id) => `/images/${id}`}
+      />
     </main>,
     { wrapper: withAppProviders(app) },
   );
@@ -208,7 +217,10 @@ test("変換の結果を取り直している間は、Dialog もカルーセル�
   using rail = spyOn(carousel, "UploadCarousel");
   render(
     <main>
-      <PhotoUploads imageHref={(id) => `/images/${id}`} />
+      <PhotoUploads
+        manageHref="/images/tags"
+        imageHref={(id) => `/images/${id}`}
+      />
     </main>,
     { wrapper: withAppProviders(app) },
   );

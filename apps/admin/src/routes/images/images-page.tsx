@@ -18,7 +18,10 @@ export const ImagesPage = (): ReactNode => {
   return (
     <Center width="page">
       <Stack gap={8}>
-        <PhotoUploads imageHref={imageHref} />
+        <PhotoUploads
+          imageHref={imageHref}
+          manageHref={router.buildLocation({ to: "/images/tags" }).href}
+        />
         <div ref={restorePosition}>
           <ImagesSection imageHref={imageHref} />
         </div>

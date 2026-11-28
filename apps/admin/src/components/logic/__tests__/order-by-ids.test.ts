@@ -1,20 +1,20 @@
 import { describe, expect, test } from "bun:test";
 
-import { orderPages } from "@/features/fixed-pages/list/logic/order-pages";
+import { orderByIds } from "@/components/logic/order-by-ids";
 
-const page = (id: string) => ({ id });
+const item = (id: string) => ({ id });
 
-describe("orderPages", () => {
+describe("orderByIds", () => {
   test("送っている並びが無ければ、server の並びのまま返す", () => {
-    const pages = [page("a"), page("b")];
+    const items = [item("a"), item("b")];
 
-    expect(orderPages(pages, undefined)).toBe(pages);
+    expect(orderByIds(items, undefined)).toBe(items);
   });
 
   test("送っている並びの順に並べ、後から増えた行は server の順で後ろに付ける", () => {
     expect(
-      orderPages(
-        [page("a"), page("x"), page("b"), page("y"), page("c")],
+      orderByIds(
+        [item("a"), item("x"), item("b"), item("y"), item("c")],
         ["c", "a", "b"],
       ).map(({ id }) => id),
     ).toEqual(["c", "a", "b", "x", "y"]);
@@ -22,7 +22,7 @@ describe("orderPages", () => {
 
   test("送った後に消えた行は飛ばす", () => {
     expect(
-      orderPages([page("a"), page("c")], ["c", "b", "a"]).map(({ id }) => id),
+      orderByIds([item("a"), item("c")], ["c", "b", "a"]).map(({ id }) => id),
     ).toEqual(["c", "a"]);
   });
 });
