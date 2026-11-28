@@ -280,7 +280,7 @@ describe("管理画面の ui/ の import", () => {
     { file: "primitives/graphics/icon.tsx", lines: [2] },
     { file: "tv.ts", lines: [1] },
   ])(
-    "$file の、React と ui/ の中とその場所のライブラリのほかの import に、import ごとに診断を1件ずつ出すこと",
+    "$file の、React・`@/ui/` か `./` で書く ui/ の中・その場所のライブラリ以外の import に、import ごとに診断を1件ずつ出すこと",
     ({ file, lines }) => {
       const { diagnostics } = lintFixture(`invalid/apps/admin/src/ui/${file}`);
 
