@@ -161,6 +161,8 @@ export const ImageFilters = ({
   const statuses =
     multiple || query._tag === "Failed" ? undefined : lastCounts?.byStatus;
 
+  const matchCounts = total === undefined ? undefined : { counts, total };
+
   const conditions = (
     <FilterConditions
       multiple={multiple}
@@ -178,9 +180,7 @@ export const ImageFilters = ({
       {showFilters && (
         <>
           <LibraryBand variant="tagRailSlot">{rail}</LibraryBand>
-          <MatchCountsContext
-            value={total === undefined ? undefined : { counts, total }}
-          >
+          <MatchCountsContext value={matchCounts}>
             {conditions}
           </MatchCountsContext>
         </>
