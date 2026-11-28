@@ -42,7 +42,10 @@ type EditorProps = {
 };
 
 type Action =
-  | Pick<PhotoTag, "name">
+  | (Pick<PhotoTag, "name"> & {
+      /** 作成したタグを写真に付けたことを知らせる。 */
+      readonly onAssigned: () => void;
+    })
   | {
       /** 変更するタグ。 */
       readonly tag: PhotoTag;
@@ -110,6 +113,7 @@ export const PhotoTagEditor = ({
     },
     onSuccess: async (error, action) => {
       if (error !== undefined) failure.show(t(error));
+      else if ("name" in action) action.onAssigned();
 
       if ("imageId" in target || "name" in action) {
         await invalidateImageTags(cache);
@@ -154,9 +158,9 @@ export const PhotoTagEditor = ({
                 selected={assigned}
                 isDisabled={disabled}
                 onChange={change}
-                onCreate={(name) => {
+                onCreate={(name, onAssigned) => {
                   failure.close();
-                  edit.mutate({ name });
+                  edit.mutate({ name, onAssigned });
                 }}
               />
             )}

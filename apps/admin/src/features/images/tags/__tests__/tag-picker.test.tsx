@@ -10,7 +10,11 @@ afterEach(cleanup);
 
 test("同名のタグは作らず既存の候補を選び、選択後も検索を続けられる", async () => {
   const choose = mock(() => undefined);
-  const create = mock(() => undefined);
+
+  const create = mock((_name: string, assigned: () => void) => {
+    assigned();
+  });
+
   const sea = { id: "sea", name: "海" };
   const tags = [sea, { id: "day", name: "昼" }];
   const user = userEvent.setup();
@@ -34,7 +38,8 @@ test("同名のタグは作らず既存の候補を選び、選択後も検索�
   await user.click(
     screen.getByRole("button", { name: "「夕空」を作成して付ける" }),
   );
-  expect(create).toHaveBeenCalledWith("夕空");
+  expect(create.mock.calls[0]?.[0]).toBe("夕空");
+  expect(screen.getByDisplayValue("")).toBe(search);
 });
 
 test("タグ名を押しても外れず、右端のボタンで外すと検索欄に戻る", async () => {

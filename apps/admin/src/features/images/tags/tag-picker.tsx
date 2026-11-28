@@ -21,7 +21,7 @@ type TagPickerProps = {
   /** 選択したタグを付けるか外す。 */
   onChange: (tag: PhotoTag, assigned: boolean) => void;
   /** 新しいタグを作り、この写真に付ける。 */
-  onCreate: (name: string) => void;
+  onCreate: (name: string, onAssigned: () => void) => void;
 };
 
 /** 上に開いた候補からタグを探して付ける欄。 */
@@ -49,6 +49,13 @@ export const TagPicker = ({
   const resetSearch = (): void => {
     search.current?.focus();
     setQuery("");
+  };
+
+  const create = () => {
+    search.current?.focus();
+    onCreate(name, () => {
+      setQuery((current) => (current.trim() === name ? "" : current));
+    });
   };
 
   return (
@@ -81,14 +88,7 @@ export const TagPicker = ({
           </Text>
         )}
         {canCreate && (
-          <Button
-            size="sm"
-            isDisabled={isDisabled}
-            onPress={() => {
-              resetSearch();
-              onCreate(name);
-            }}
-          >
+          <Button size="sm" isDisabled={isDisabled} onPress={create}>
             <Icon name="plus" size="sm" />
             {t("photoTags.create", { name })}
           </Button>
