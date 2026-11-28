@@ -1,12 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { within } from "storybook/test";
 
+import { toLocale } from "@/i18n/locales";
+import { RESOURCES } from "@/i18n/resources";
 import { AppPreview } from "@/testing/app-preview";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
-import { SAMPLE_IMAGES } from "@/testing/sample-photos";
+import { sampleImageLibrary } from "@/testing/sample-photos";
 
-const IDS = createImageRoutes(SAMPLE_IMAGES)
+const IDS = createImageRoutes(sampleImageLibrary)
   .images()
   .map(({ id }) => id); // 作り物の server は、作るたびに同じ ID を振る
 
@@ -18,7 +21,8 @@ const meta = {
   args: {
     path: pathOf(0),
     /** 画像が12枚ある server。 */
-    createRoutes: (): FakeRoutes => createImageRoutes(SAMPLE_IMAGES).routes,
+    createRoutes: (): FakeRoutes =>
+      createImageRoutes(sampleImageLibrary).routes,
   },
   argTypes: {
     path: { control: false },
@@ -34,22 +38,19 @@ type Story = StoryObj<typeof meta>;
 export const WithAllDetails: Story = {};
 
 export const WithTags: Story = {
-  args: {
-    /** 使用中のタグと追加候補を持つ server。 */
-    createRoutes: () => {
-      const mountain = {
-        id: "019b0000-0000-7000-8000-000000000101",
-        name: "山",
-      };
+  /** 写真のタグを付け外しできる候補を開く。 */
+  play: async ({ canvas, canvasElement }) => {
+    const { ownerDocument } = canvasElement;
 
-      const winter = { id: "019b0000-0000-7000-8000-000000000102", name: "冬" };
-      const [first, ...others] = SAMPLE_IMAGES;
+    const text =
+      RESOURCES[toLocale(ownerDocument.documentElement.lang)].translation;
 
-      return createImageRoutes({
-        tags: [mountain, winter],
-        images: [{ ...first, tags: [mountain] }, ...others],
-      }).routes;
-    },
+    (
+      await canvas.findByRole("button", { name: text["photoTags.add"] })
+    ).click();
+    await within(ownerDocument.body).findByRole("textbox", {
+      name: text["photoTags.search"],
+    });
   },
 };
 
@@ -57,7 +58,7 @@ export const TagCreateRetry: Story = {
   args: {
     /** タグの作成が初回だけ失敗する server。 */
     createRoutes: () => {
-      const { routes } = createImageRoutes(SAMPLE_IMAGES);
+      const { routes } = createImageRoutes(sampleImageLibrary);
       let fail = true;
 
       return {
@@ -86,7 +87,7 @@ export const DelayedNavigation: Story = {
   args: {
     /** 次の写真と前後の行き先を時間を分けて返す server。 */
     createRoutes: () => {
-      const { routes } = createImageRoutes(SAMPLE_IMAGES);
+      const { routes } = createImageRoutes(sampleImageLibrary);
       return {
         ...routes,
         "admin/images/get": async (input) => {
@@ -114,11 +115,12 @@ const withStatus = (
   args: {
     path: pathOf(7),
     createRoutes: () =>
-      createImageRoutes(
-        SAMPLE_IMAGES.map((seed, index) =>
+      createImageRoutes({
+        ...sampleImageLibrary,
+        images: sampleImageLibrary.images.map((seed, index) =>
           index === 7 ? { ...seed, status } : seed,
         ),
-      ).routes,
+      }).routes,
   },
 });
 
@@ -129,7 +131,7 @@ export const Interrupted = withStatus("interrupted");
 const withReplies = (overrides: FakeRoutes): Story => ({
   args: {
     createRoutes: () => ({
-      ...createImageRoutes(SAMPLE_IMAGES).routes,
+      ...createImageRoutes(sampleImageLibrary).routes,
       ...overrides,
     }),
   },

@@ -4,7 +4,7 @@ import { AppPreview } from "@/testing/app-preview";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
-import { samplePhoto } from "@/testing/sample-photos";
+import { sampleImageLibrary, samplePhoto } from "@/testing/sample-photos";
 
 const withSampleTags = (): FakeRoutes => {
   const mountain = { id: crypto.randomUUID(), name: "山" };
@@ -38,7 +38,18 @@ const withServer = (createRoutes: () => FakeRoutes): Story => ({
 
 export const Manage: Story = {};
 
-export const FromImages: Story = { args: { path: "/images" } };
+export const FromImages: Story = {
+  args: {
+    path: "/images",
+    /** タグ管理へ移る前の写真2枚とタグ候補を返す server。 */
+    createRoutes: () =>
+      createImageRoutes({
+        ...sampleImageLibrary,
+        images: sampleImageLibrary.images.slice(0, 2),
+      }).routes,
+  },
+};
+
 export const Empty = withServer(() => createImageRoutes().routes);
 
 export const Loading = withServer(() => ({

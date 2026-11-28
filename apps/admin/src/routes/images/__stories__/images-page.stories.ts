@@ -7,13 +7,14 @@ import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
 import { taggedLibrary } from "@/testing/fake-routes/samples/tagged-images";
 import {
-  SAMPLE_IMAGES as IMAGES,
+  sampleImageLibrary,
   paginatedPhotos,
   type SamplePhotoName,
   samplePhoto,
 } from "@/testing/sample-photos";
 
-const MANY = paginatedPhotos(96);
+const IMAGES = sampleImageLibrary.images;
+const MANY = { ...sampleImageLibrary, images: paginatedPhotos(96) };
 
 const meta = {
   title: "screens/Images",
@@ -21,7 +22,8 @@ const meta = {
   args: {
     path: "/images",
     /** 画像が12枚ある server。 */
-    createRoutes: (): FakeRoutes => createImageRoutes(IMAGES).routes,
+    createRoutes: (): FakeRoutes =>
+      createImageRoutes(sampleImageLibrary).routes,
   },
   argTypes: {
     path: { control: false },
@@ -65,25 +67,28 @@ export const MatchingAllTags: Story = {
 export const ConvertingImages = withServer(() => {
   const [first, second, third, ...rest] = IMAGES;
 
-  return createImageRoutes([
-    { ...first, status: "processing", deliveryImages: [] },
-    { ...second, status: "unreadable", deliveryImages: [] },
-    { ...third, status: "interrupted", deliveryImages: [] },
-    ...rest,
-  ]).routes;
+  return createImageRoutes({
+    ...sampleImageLibrary,
+    images: [
+      { ...first, status: "processing", deliveryImages: [] },
+      { ...second, status: "unreadable", deliveryImages: [] },
+      { ...third, status: "interrupted", deliveryImages: [] },
+      ...rest,
+    ],
+  }).routes;
 });
 
 export const ManyImages = withServer(() => createImageRoutes(MANY).routes);
 export const Empty = withServer(() => createImageRoutes([]).routes);
 
 export const Loading = withServer(() => ({
-  ...createImageRoutes(IMAGES).routes,
+  ...createImageRoutes(sampleImageLibrary).routes,
   "admin/images/list": async () =>
     pendingReply<FakeReply<"admin/images/list">>(),
 }));
 
 export const LoadFailed = withServer(() => ({
-  ...createImageRoutes(IMAGES).routes,
+  ...createImageRoutes(sampleImageLibrary).routes,
   "admin/images/list": failedReply,
 }));
 
@@ -100,7 +105,7 @@ export const MoreFailed = withServer(() => {
 });
 
 export const Uploading = withServer(() => {
-  const { routes } = createImageRoutes(IMAGES, {
+  const { routes } = createImageRoutes(sampleImageLibrary, {
     deliveryImages: samplePhoto("blossom"),
   });
 
@@ -165,16 +170,9 @@ const uploadStory = ({
     createRoutes: () => {
       const failOnce = new Set(failures);
 
-      const { routes, convert } = createImageRoutes(
-        {
-          images: IMAGES,
-          tags: [
-            { id: "019b0000-0000-7000-8000-000000000101", name: "山" },
-            { id: "019b0000-0000-7000-8000-000000000102", name: "冬" },
-          ],
-        },
-        { status: "processing" },
-      );
+      const { routes, convert } = createImageRoutes(sampleImageLibrary, {
+        status: "processing",
+      });
 
       return {
         ...routes,

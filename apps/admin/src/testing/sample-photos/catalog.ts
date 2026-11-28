@@ -171,23 +171,42 @@ const scenes = {
 /** Storybook で使う生成写真の名前。 */
 export type SamplePhotoName = keyof typeof scenes;
 
+const tagNames = new Set([
+  "山",
+  "夕景",
+  "水辺",
+  "旅",
+  "冬",
+  "プリント候補",
+  ...Object.values(scenes).flatMap(([, , , , names]) => names),
+]);
+
+/** 画像の story で選べる、未使用のものを含む管理順のタグ。 */
+export const SAMPLE_TAGS = [...tagNames].map((name, index) => ({
+  id: `019b0001-0000-7000-8000-${String(index + 1).padStart(12, "0")}`,
+  name,
+}));
+
 const photo = (
   name: string,
-  [directory, title, width, height, tags]: Scene,
+  [directory, title, width, height, names]: Scene,
 ) => ({
   name,
   title,
-  tags,
+  tags: SAMPLE_TAGS.filter((tag) => names.includes(tag.name)),
   deliveryImages: [
     { url: `/media/samples/${directory}/${name}.webp`, width, height },
   ] satisfies [DeliveryImage],
 });
 
+/** 写真の名前から見本の画像とタグを返す。 */
+export const sampleScene = (name: SamplePhotoName) => photo(name, scenes[name]);
+
 /** 写真の名前から実寸と配信用 URL を返す。 */
 export const samplePhoto = (name: SamplePhotoName) =>
-  photo(name, scenes[name]).deliveryImages;
+  sampleScene(name).deliveryImages;
 
-/** 見本の写真と、それぞれに付けるタグ名。 */
+/** 見本の写真と、それぞれに付けるタグ。 */
 export const photoCatalog = Object.entries(scenes).map(([name, scene]) =>
   photo(name, scene),
 );

@@ -1,4 +1,9 @@
-import { photoCatalog, samplePhoto, type SamplePhotoName } from "./catalog";
+import {
+  SAMPLE_TAGS,
+  photoCatalog,
+  sampleScene,
+  type SamplePhotoName,
+} from "./catalog";
 
 import type { FakeImageSeed } from "@/testing/fake-routes/create-image-routes";
 
@@ -7,7 +12,10 @@ export { samplePhoto, type SamplePhotoName } from "./catalog";
 const photo = (
   name: SamplePhotoName,
   seed: FakeImageSeed = {},
-): FakeImageSeed => ({ ...seed, deliveryImages: samplePhoto(name) });
+): FakeImageSeed => {
+  const { tags, deliveryImages } = sampleScene(name);
+  return { ...seed, tags, deliveryImages };
+};
 
 /** 一覧とビューアの story に置く、12枚の画像(新しく足した順)。 */
 export const SAMPLE_IMAGES: readonly FakeImageSeed[] = [
@@ -49,6 +57,9 @@ export const SAMPLE_IMAGES: readonly FakeImageSeed[] = [
   photo("harbor-boats", { takenAt: "2023-12-29T22:15:00" }),
 ];
 
+/** 一覧・写真の追加・ビューアで共有する写真とタグ。 */
+export const sampleImageLibrary = { tags: SAMPLE_TAGS, images: SAMPLE_IMAGES };
+
 /** 複数ページにわたる一覧に、カタログを順に並べた写真を置く。 */
 export const paginatedPhotos = (count: number): FakeImageSeed[] => {
   const used = new Set(
@@ -59,7 +70,11 @@ export const paginatedPhotos = (count: number): FakeImageSeed[] => {
 
   const remaining = photoCatalog
     .filter(({ deliveryImages }) => !used.has(deliveryImages[0].url))
-    .map(({ title, deliveryImages }) => ({ title, deliveryImages }));
+    .map(({ title, tags, deliveryImages }) => ({
+      title,
+      tags,
+      deliveryImages,
+    }));
 
   const cycle = [...SAMPLE_IMAGES, ...remaining];
 
