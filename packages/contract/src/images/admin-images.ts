@@ -2,6 +2,13 @@ import { z } from "zod";
 
 import { adminAccess } from "../access-errors";
 import {
+  imageListCursor,
+  imageListFilter,
+  imageListOptions,
+  imageListPage,
+} from "./image-list";
+import { imageTagId } from "./image-tag-values";
+import {
   adminImage,
   imageAlt,
   imageDescription,
@@ -11,6 +18,8 @@ import {
 } from "./image-values";
 
 const byId = z.object({ id: imageId });
+const tagSelection = byId.extend({ tagId: imageTagId });
+const existingTag = adminAccess.errors({ NOT_FOUND: { status: 404 } });
 
 /** 管理画面で画像を扱う procedure の contract。 */
 export const images = {
@@ -18,22 +27,61 @@ export const images = {
     .route({
       method: "GET",
       path: "/admin/images",
-      summary: "画像の一覧(新しく足した順)",
+      summary: "タグで絞り込み、追加順かタイトル順で読む画像の一覧",
     })
-    .input(
-      z.object({
-        cursor: imageId
-          .optional()
-          .describe("前のページの nextCursor。省くと最初のページ。"),
-        limit: z.int().min(1).max(100).default(50).describe("1ページの件数。"),
-      }),
-    )
+    .input(imageListPage)
     .output(
       z.object({
         images: z.array(adminImage),
-        nextCursor: imageId
+        nextCursor: imageListCursor
           .nullable()
           .describe("次のページを読むときの cursor。次が無ければ null。"),
+      }),
+    ),
+  counts: adminAccess
+    .route({
+      method: "GET",
+      path: "/admin/images/counts",
+      summary: "画像の総枚数、タグ無しの枚数、タグの条件と状態ごとの枚数",
+    })
+    .input(imageListFilter)
+    .output(
+      z.object({
+        total: z.int().nonnegative(),
+        untagged: z.int().nonnegative(),
+        any: z.int().nonnegative(),
+        all: z.int().nonnegative(),
+        byStatus: z
+          .array(
+            z.object({
+              status: z.enum([
+                "published",
+                "unpublished",
+                "processing",
+                "failed",
+              ]),
+              count: z.int().positive(),
+            }),
+          )
+          .describe("絞り込み結果にある状態。変換の失敗はまとめる。"),
+      }),
+    ),
+  browseNeighbors: adminAccess
+    .errors({ NOT_FOUND: { status: 404 } })
+    .route({
+      method: "GET",
+      path: "/admin/images/{id}/browse-neighbors",
+      summary: "一覧の絞り込みと並び順に従って前後の画像の ID を返す",
+    })
+    .input(imageListOptions.extend({ id: imageId }))
+    .output(
+      z.object({
+        previous: imageId
+          .nullable()
+          .describe("一覧で一つ手前の画像の ID。追加順では一つ新しい画像。"),
+        next: imageId
+          .nullable()
+          .describe("一覧で一つ先の画像の ID。追加順では一つ古い画像。"),
       }),
     ),
   get: adminAccess
@@ -112,6 +160,22 @@ export const images = {
     })
     .input(byId)
     .output(adminImage),
+  addTag: existingTag
+    .route({
+      method: "POST",
+      path: "/admin/images/add-tag",
+      summary: "画像にタグを付ける",
+    })
+    .input(tagSelection)
+    .output(z.void()),
+  removeTag: existingTag
+    .route({
+      method: "POST",
+      path: "/admin/images/remove-tag",
+      summary: "画像からタグを外す",
+    })
+    .input(tagSelection)
+    .output(z.void()),
   delete: adminAccess
     .errors({ NOT_FOUND: { status: 404 } })
     .route({

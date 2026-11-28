@@ -56,10 +56,14 @@ import {
   reorderImageTags,
 } from "@/features/image-tags";
 import {
+  addImageTag,
+  removeImageTag,
   deleteImage,
   getPublishedImage,
   getImage,
   getImageNeighbors,
+  getBrowseNeighbors,
+  countImages,
   listImages,
   publishImage,
   unpublishImage,
@@ -121,9 +125,13 @@ export const router = implement(contract)
         get: getImage,
         upload: uploadImage,
         neighbors: getImageNeighbors,
+        browseNeighbors: getBrowseNeighbors,
+        counts: countImages,
         update: updateImage,
         publish: publishImage,
         unpublish: unpublishImage,
+        addTag: addImageTag,
+        removeTag: removeImageTag,
         delete: deleteImage,
       },
       imageTags: {

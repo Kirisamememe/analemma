@@ -1,35 +1,36 @@
-import { listDeliveryImages } from "@/features/images/queries/delivery-images.query";
-import { listImages as listImageRows } from "@/features/images/queries/images.query";
+import { readImageRelations } from "@/features/images/queries/read-image-relations.query";
+import { listImageRows } from "@/features/images/reading/queries/image-list.query";
 import { toAdminImage } from "@/features/images/to-image";
 import { adminProcedures } from "@/procedures";
 
-/** 公開しているかによらず、画像を新しく足した順に、1ページずつ返す procedure。 */
+/** 公開しているかによらず、画像を指定の条件で1ページずつ返す procedure。 */
 export const listImages = adminProcedures.images.list.handler(
   async ({ context, input }) =>
     context.db.transaction(
       async (tx) => {
         const rows = await listImageRows(tx, {
-          before: input.cursor,
+          ...input,
           limit: input.limit + 1,
         });
 
         const page = rows.slice(0, input.limit);
         const last = page.at(-1);
 
-        const deliveryImages = Map.groupBy(
-          await listDeliveryImages(
-            tx,
-            page.map(({ id }) => id),
-          ),
-          ({ imageId }) => imageId,
+        const nextCursor =
+          last === undefined || rows.length <= input.limit
+            ? null
+            : input.order === "title"
+              ? `${last.id}:${last.title ?? ""}`
+              : last.id;
+
+        const relations = await readImageRelations(
+          tx,
+          page.map(({ id }) => id),
         );
 
         return {
-          images: page.map((row) =>
-            toAdminImage(row, deliveryImages.get(row.id) ?? []),
-          ),
-          nextCursor:
-            rows.length > input.limit && last !== undefined ? last.id : null,
+          images: page.map((row) => toAdminImage(row, relations.get(row.id))),
+          nextCursor,
         };
       },
       { isolationLevel: "repeatable read", accessMode: "read only" },
