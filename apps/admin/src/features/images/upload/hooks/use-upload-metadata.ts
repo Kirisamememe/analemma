@@ -15,7 +15,11 @@ import {
   type UploadMetadata,
 } from "@/features/images/upload/queries/save-upload-metadata";
 import { imageQueryKey, type LoadedImage } from "@/queries/image-query";
-import { IMAGES_QUERY_KEY, updateImagePage } from "@/queries/images-query";
+import {
+  FILTERED_IMAGES_KEY,
+  IMAGES_QUERY_KEY,
+  updateImagePage,
+} from "@/queries/images-query";
 
 const EMPTY = { title: "", description: "" };
 const FIELDS = ["title", "description"] as const;
@@ -113,7 +117,10 @@ export const useUploadMetadata = (
         fail(item.id, "gone");
         await Promise.all([
           refresh(detail),
-          updatePages(IMAGES_QUERY_KEY, updateImagePage(item.imageId)),
+          updatePages(
+            { prefix: IMAGES_QUERY_KEY },
+            updateImagePage(item.imageId),
+          ),
         ]);
 
         return;
@@ -128,6 +135,7 @@ export const useUploadMetadata = (
             : current,
         ),
         updatePages(IMAGES_QUERY_KEY, updateImagePage(item.imageId, apply)),
+        refresh(FILTERED_IMAGES_KEY, "active"),
       ]);
 
       if (!isActive()) return;

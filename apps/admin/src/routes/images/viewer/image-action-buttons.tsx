@@ -42,7 +42,7 @@ const ImageActionButtonsContent = ({
               .toLowerCase()
               .replace(/\/+$/v, "") === `/images/${deletedId}`
           ) {
-            void navigate({ to: "/images" });
+            void navigate({ to: "/images", search: true });
           }
         }}
       />

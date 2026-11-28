@@ -16,7 +16,7 @@ export const ViewerBack = ({ back }: BackProps): ReactNode => {
 
   return (
     <Text variant="caption">
-      <RouteLink ref={back} to="/images" variant="back">
+      <RouteLink ref={back} to="/images" search variant="back">
         {t("imageDetail.backToList")}
       </RouteLink>
     </Text>

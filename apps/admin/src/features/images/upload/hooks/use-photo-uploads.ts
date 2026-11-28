@@ -28,8 +28,10 @@ import {
 } from "@/features/images/upload/logic/photo-uploads";
 import { uploadPhoto } from "@/features/images/upload/queries/upload-photo";
 import { useTranslate } from "@/i18n/use-translate";
+import { IMAGE_COUNTS_KEY } from "@/queries/image-counts-query";
 import {
   IMAGES_QUERY_KEY,
+  FILTERED_IMAGES_KEY,
   prependImage,
   updateImagePage,
 } from "@/queries/images-query";
@@ -141,12 +143,19 @@ export const usePhotoUploads = ({
 
       if (result._tag !== "Added") return;
 
-      await (active.current && upload.retried !== true
-        ? updatePages(IMAGES_QUERY_KEY, prependImage(result.image))
-        : refresh(IMAGES_QUERY_KEY)); // 送り直した写真は、前の送信で登録されていることがある
+      await Promise.all([
+        refresh(IMAGE_COUNTS_KEY, "active"),
+        active.current && upload.retried !== true
+          ? Promise.all([
+              updatePages(IMAGES_QUERY_KEY, prependImage(result.image)),
+              refresh(FILTERED_IMAGES_KEY, "active"),
+            ])
+          : refresh(IMAGES_QUERY_KEY),
+      ]); // 送り直した写真は、前の送信で登録されていることがある
     },
     onError: (upload) => {
       apply(withStatus(upload.id, "failed"));
+      void refresh(IMAGE_COUNTS_KEY, "active");
       void refresh(IMAGES_QUERY_KEY); // 登録できたかが分からないので、一覧を server に合わせる
       sendNext("freed");
     },
@@ -208,7 +217,13 @@ export const usePhotoUploads = ({
     send: ({ imageId }: Pick<ConversionResult, "id" | "imageId">) =>
       deleteImage(api, imageId),
     onSuccess: async (_removed, replaced) => {
-      await updatePages(IMAGES_QUERY_KEY, updateImagePage(replaced.imageId));
+      await Promise.all([
+        updatePages(
+          { prefix: IMAGES_QUERY_KEY },
+          updateImagePage(replaced.imageId),
+        ),
+        refresh(IMAGE_COUNTS_KEY, "active"),
+      ]);
 
       if (isReplacing(latest.current, replaced)) resend(replaced.id);
     },

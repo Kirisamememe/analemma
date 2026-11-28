@@ -8,8 +8,6 @@ type Image = ApiOutputs["admin"]["images"]["get"];
 type Visit = {
   /** 現在の URL の画像。 */
   id: string;
-  /** 写真が切り替わるときの向き。 */
-  direction?: "previous" | "next";
   /** 現在、情報と一緒に表示している写真。 */
   shown?: Image;
 };
@@ -25,7 +23,7 @@ export const useImageVisit = (id: string) => {
       : undefined;
 
   if (visit.id !== id) {
-    setVisit({ ...visit, id, direction: id < visit.id ? "next" : "previous" });
+    setVisit({ ...visit, id });
   } else if (
     current !== undefined &&
     current !== visit.shown &&
@@ -54,5 +52,5 @@ export const useImageVisit = (id: string) => {
     );
   };
 
-  return { id, direction: visit.direction, shown, pending, query, settle };
+  return { id, shown, pending, query, settle };
 };

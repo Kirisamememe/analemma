@@ -51,9 +51,9 @@ export const DelayedNavigation: Story = {
           await waitForPhoto(input.id, 500);
           return routes["admin/images/get"](input);
         },
-        "admin/images/neighbors": async (input) => {
+        "admin/images/browseNeighbors": async (input) => {
           await waitForPhoto(input.id, 850);
-          return routes["admin/images/neighbors"](input);
+          return routes["admin/images/browseNeighbors"](input);
         },
       };
     },
@@ -100,7 +100,7 @@ export const Loading = withReplies({
 export const LoadFailed = withReplies({ "admin/images/get": failedReply });
 
 export const NeighborsFailed = withReplies({
-  "admin/images/neighbors": failedReply,
+  "admin/images/browseNeighbors": failedReply,
 });
 
 export const Gone = atPath("/images/019b0000-0000-7000-8000-0000000000ff");

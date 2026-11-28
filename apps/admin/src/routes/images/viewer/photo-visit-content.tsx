@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { type ReactNode, type RefObject, use, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -34,31 +34,48 @@ export const PhotoVisitContent = ({ back }: BackProps): ReactNode => {
 
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const currentNeighbors = useImageNeighbors(id);
+  const search = useSearch({ from: "/images/$id" });
+  const currentNeighbors = useImageNeighbors(id, search);
 
   const canMove =
     state?.shown?.id === id &&
     state.query._tag === "Loaded" &&
     currentNeighbors !== undefined;
 
-  const navigation = useViewerNavigation(back, !canMove);
+  const navigation = useViewerNavigation(back, { disabled: !canMove, search });
 
-  const [lastLinks, setLastLinks] =
-    useState<Pick<ImageNeighbors, "previous" | "next">>();
+  const [lastLinks, setLastLinks] = useState<
+    Pick<ImageNeighbors, "previous" | "next"> & {
+      /** 前後の行き先を読んだ画像。 */
+      id: string;
+      /** この画像を開いたときの向き。 */
+      direction: "previous" | "next" | undefined;
+    }
+  >();
+
+  const sides = ["previous", "next"] as const;
+
+  const direction =
+    lastLinks?.id === id
+      ? lastLinks.direction
+      : sides.find((side) => lastLinks?.[side] === id);
 
   if (state === undefined) return null;
 
-  const { shown, pending, query, direction, settle } = state;
+  const { shown, pending, query, settle } = state;
 
   const neighbors = canMove ? currentNeighbors : lastLinks;
   const failure = canMove ? currentNeighbors.failure : undefined;
 
   if (
     canMove &&
-    (currentNeighbors.next !== lastLinks?.next ||
-      currentNeighbors.previous !== lastLinks?.previous)
+    (lastLinks?.id !== id ||
+      currentNeighbors.next !== lastLinks.next ||
+      currentNeighbors.previous !== lastLinks.previous)
   ) {
     setLastLinks({
+      id,
+      direction,
       next: currentNeighbors.next,
       previous: currentNeighbors.previous,
     });

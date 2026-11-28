@@ -18,8 +18,8 @@ test("移った写真の前後とも無いときは、一覧へのリンクに f
     routes: server.routes,
   });
   await screen.findByRole("heading", { name: "夕暮れの稜線" });
-  server.replyNext("admin/images/neighbors", () => ({
-    output: { newer: null, older: null },
+  server.replyNext("admin/images/browseNeighbors", () => ({
+    output: { previous: null, next: null },
   }));
   const next = await screen.findByRole("link", { name: "次の画像" });
   next.focus();

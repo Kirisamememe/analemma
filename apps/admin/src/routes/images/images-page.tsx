@@ -1,4 +1,4 @@
-import { useRouter } from "@tanstack/react-router";
+import { useRouter, useSearch } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import { useImageListPosition } from "./use-image-list-position";
@@ -10,10 +10,11 @@ import { Center, Stack } from "@/ui/layout";
 /** 画像を、写真の縦横比を保って並べる画面。 */
 export const ImagesPage = (): ReactNode => {
   const restorePosition = useImageListPosition();
+  const search = useSearch({ from: "/signed-in/images" });
   const router = useRouter();
 
   const imageHref = (id: string): string =>
-    router.buildLocation({ to: "/images/$id", params: { id } }).href;
+    router.buildLocation({ to: "/images/$id", params: { id }, search }).href;
 
   return (
     <Center width="page">
@@ -23,7 +24,7 @@ export const ImagesPage = (): ReactNode => {
           manageHref={router.buildLocation({ to: "/images/tags" }).href}
         />
         <div ref={restorePosition}>
-          <ImagesSection imageHref={imageHref} />
+          <ImagesSection options={search} imageHref={imageHref} />
         </div>
       </Stack>
     </Center>

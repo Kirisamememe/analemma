@@ -1,4 +1,5 @@
 import { createImageTagRoutes, type TagSeed } from "./create-image-tag-routes";
+import { imagePage, browseNeighbors, imageCounts } from "./image-browse";
 
 import type {
   FakeInput,
@@ -21,6 +22,8 @@ export type FakeImageSeed = Partial<
 };
 
 type ImagePath =
+  | "admin/images/browseNeighbors"
+  | "admin/images/counts"
   | "admin/images/delete"
   | "admin/images/get"
   | "admin/images/list"
@@ -178,21 +181,16 @@ export const createImageRoutes = (
       "admin/session/get": handle("admin/session/get", () => ({
         output: { expiresAt: SESSION_EXPIRES_AT },
       })),
-      "admin/images/list": handle("admin/images/list", ({ cursor, limit }) => {
-        const after =
-          cursor === undefined
-            ? images
-            : images.filter(({ id }) => id < cursor.toLowerCase());
-
-        const page = after.slice(0, limit);
-
-        return {
-          output: {
-            images: page,
-            nextCursor: after.length > limit ? (page.at(-1)?.id ?? null) : null,
-          },
-        };
-      }),
+      "admin/images/list": handle("admin/images/list", (input) => ({
+        output: imagePage(images, input),
+      })),
+      "admin/images/counts": handle("admin/images/counts", (input) => ({
+        output: imageCounts(images, input),
+      })),
+      "admin/images/browseNeighbors": handle(
+        "admin/images/browseNeighbors",
+        (input) => browseNeighbors(images, input),
+      ),
       "admin/images/get": handle("admin/images/get", ({ id }) => {
         const image = findImage(id);
 

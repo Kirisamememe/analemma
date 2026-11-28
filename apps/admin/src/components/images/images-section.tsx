@@ -14,7 +14,8 @@ import { ImageRowsPlaceholder } from "@/components/images/ui/image-rows-placehol
 import { ErrorState } from "@/components/states/ui/error-state";
 import { useTranslate } from "@/i18n/use-translate";
 import {
-  IMAGES_QUERY_KEY,
+  imagesListKey,
+  type ImageListOptions,
   IMAGE_PICKER_KEY,
   loadImagesPage,
 } from "@/queries/images-query";
@@ -23,12 +24,15 @@ import { EmptyState } from "@/ui/patterns";
 
 /** 画像の一覧に渡す値。 */
 type ImagesSectionProps = GalleryOptions & {
+  /** 一覧を絞り込む条件と並び順。 */
+  options?: ImageListOptions;
   /** 選べる画像が無いときの focus の戻り先。 */
   fallbackFocus?: RefObject<HTMLButtonElement | null>;
 };
 
 /** 画像の一覧と、続きを読む操作。 */
 export const ImagesSection = ({
+  options,
   fallbackFocus,
   imageHref,
   singleChoice,
@@ -41,8 +45,11 @@ export const ImagesSection = ({
     useImagePageFocus(fallbackFocus);
 
   const query = useApiInfiniteQuery({
-    key: renderChoice === undefined ? IMAGES_QUERY_KEY : IMAGE_PICKER_KEY,
-    load: (cursor) => loadImagesPage(api, cursor),
+    key:
+      renderChoice === undefined
+        ? imagesListKey(options ?? {})
+        : IMAGE_PICKER_KEY,
+    load: (cursor) => loadImagesPage(api, { ...options, cursor }),
     next: ({ nextCursor }) => nextCursor ?? undefined,
   });
 

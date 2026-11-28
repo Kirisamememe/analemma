@@ -24,6 +24,7 @@ import { FixedPagesPage } from "@/routes/fixed-pages/fixed-pages-page";
 import { NewFixedPage } from "@/routes/fixed-pages/new-fixed-page";
 import { HomePage } from "@/routes/home-page";
 import { ImagesPage } from "@/routes/images/images-page";
+import { imageSearch } from "@/routes/images/logic/image-search";
 import { ImageTagsPage } from "@/routes/images/tags/image-tags-page";
 import { ImageViewerPage } from "@/routes/images/viewer/image-viewer-page";
 import { RootLayout } from "@/routes/layout/root-layout";
@@ -157,6 +158,7 @@ const editFixedPageRoute = createRoute({
 const imagesRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: "/images",
+  validateSearch: imageSearch,
   component: ImagesPage,
 });
 
@@ -169,6 +171,7 @@ const imageTagsRoute = createRoute({
 const imageViewerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/images/$id",
+  validateSearch: imageSearch,
   component: ImageViewerPage,
   errorComponent: SessionErrorPage,
   beforeLoad: checkSession, // 写真を大きく見せるため、ナビの骨組みの外に置く
@@ -283,7 +286,7 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
       !inImages(imagePath(toLocation.pathname))
     ) {
       delete imageListPosition.current;
-      queryClient.removeQueries({ queryKey: IMAGES_QUERY_KEY, exact: true });
+      queryClient.removeQueries({ queryKey: IMAGES_QUERY_KEY });
     }
   });
 

@@ -83,10 +83,10 @@ describe("ImageViewerPage", () => {
       path: `/images/${server.images()[2]?.id ?? ""}`,
       routes: {
         ...server.routes,
-        "admin/images/neighbors": (input) =>
+        "admin/images/browseNeighbors": (input) =>
           offline
             ? { error: "INTERNAL_SERVER_ERROR", defined: false }
-            : server.routes["admin/images/neighbors"](input),
+            : server.routes["admin/images/browseNeighbors"](input),
       },
     });
 
@@ -183,10 +183,10 @@ describe("ImageViewerPage", () => {
     const get = Promise.withResolvers<FakeReply<"admin/images/get">>();
 
     const neighbors =
-      Promise.withResolvers<FakeReply<"admin/images/neighbors">>();
+      Promise.withResolvers<FakeReply<"admin/images/browseNeighbors">>();
 
     server.replyNext("admin/images/get", () => get.promise);
-    server.replyNext("admin/images/neighbors", () => neighbors.promise);
+    server.replyNext("admin/images/browseNeighbors", () => neighbors.promise);
     next.focus();
     await userEvent.keyboard("{Enter}");
     await waitFor(() => {
@@ -203,7 +203,7 @@ describe("ImageViewerPage", () => {
 
     get.resolve({ output: second });
     await heading("港の灯り");
-    neighbors.resolve({ output: { newer: first.id, older: last.id } });
+    neighbors.resolve({ output: { previous: first.id, next: last.id } });
     await waitFor(() => {
       expect(document.activeElement).toBe(
         screen.getByRole("link", { name: "次の画像" }),
