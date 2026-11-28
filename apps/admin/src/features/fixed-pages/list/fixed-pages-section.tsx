@@ -135,23 +135,28 @@ export const FixedPagesSection = ({
     kinds._tag === "Loaded" ? kinds.refreshFailure : undefined;
 
   return (
-    <Stack gap={2}>
+    <Stack gap={6}>
       <Button size="card" tone="dashed" onPress={onCreate}>
         <Icon name="plus" />
         {t("fixedPages.create")}
       </Button>
-      {canReorder && (
-        <Cluster align="center" gap={2} justify="between">
-          <Text tone="muted" variant="caption">
-            {t("fixedPages.reorderHint")}
-          </Text>
-          <output>{savingOrder}</output>
-        </Cluster>
-      )}
-      {kindRefreshFailure !== undefined && (
-        <KindRefreshNotice source="list" refreshFailure={kindRefreshFailure} />
-      )}
-      {content()}
+      <Stack gap={2}>
+        {canReorder && (
+          <Cluster align="center" gap={2} justify="between">
+            <Text tone="muted" variant="caption">
+              {t("fixedPages.reorderHint")}
+            </Text>
+            <output>{savingOrder}</output>
+          </Cluster>
+        )}
+        {kindRefreshFailure !== undefined && (
+          <KindRefreshNotice
+            source="list"
+            refreshFailure={kindRefreshFailure}
+          />
+        )}
+        {content()}
+      </Stack>
     </Stack>
   );
 };
