@@ -13,7 +13,7 @@ type RestrictedPath = {
 };
 
 /** `no-restricted-imports` で止める、モジュールの名前の形。 */
-type RestrictedPattern = {
+export type RestrictedPattern = {
   /** gitignore の書き方の、モジュールの名前の形。 */
   readonly group: readonly string[];
   /** 型だけの import を許すか。 */
@@ -127,7 +127,7 @@ export const UI_LIBRARY_PATTERNS: readonly RestrictedPattern[] = [
   {
     group: ["lucide-react", "lucide-react/*"],
     message:
-      "lucide-react は ui/primitives/ の中でだけ使います。ほかの場所は Icon を使います。",
+      "lucide-react は Icon の部品(ui/primitives/graphics/icon.tsx)の中でだけ使います。ほかの場所は Icon を使います。",
   },
 ];
 

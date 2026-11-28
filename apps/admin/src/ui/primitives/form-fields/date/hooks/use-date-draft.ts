@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { DateInputProps } from "../date-root";
+import type { DateInputProps } from "@/ui/primitives/form-fields/date/date-root";
 
 type DateDraftOptions = Pick<DateInputProps, "value" | "onBlur" | "onChange">;
 

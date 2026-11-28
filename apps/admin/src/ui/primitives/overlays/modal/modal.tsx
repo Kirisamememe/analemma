@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { Dialog as AriaDialog, Heading } from "react-aria-components";
 
-import { OverlayFrame } from "../overlay-frame";
 import { useModalScrollInsets } from "./hooks/use-modal-scroll-insets";
 import { ModalFooter, type ModalFooterSlots } from "./modal-footer";
 
 import { Button } from "@/ui/primitives/button";
+import { OverlayFrame } from "@/ui/primitives/overlays/overlay-frame";
 import { tv } from "@/ui/tv";
 import { typography } from "@/ui/typography";
 
