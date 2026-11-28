@@ -1,0 +1,46 @@
+import type { ReactNode } from "react";
+
+import { Text } from "@/ui/layout";
+import { Button } from "@/ui/primitives/button";
+import { Icon } from "@/ui/primitives/graphics";
+
+type Props = {
+  /** 候補に表示するタグ名。 */
+  name: string;
+  /** タグを使っている写真の枚数。 */
+  detail: ReactNode;
+  /** 絞り込みでの選択状態。 */
+  selected?: boolean;
+  /** タグの変更ができないか。 */
+  isDisabled?: boolean | undefined;
+  /** このタグを選ぶ操作。 */
+  onPick: () => void;
+};
+
+/** タグ名と使用枚数で候補を選ぶ行。 */
+export const TagSuggestion = ({
+  name,
+  detail,
+  selected,
+  isDisabled = false,
+  onPick,
+}: Props): ReactNode => (
+  <Button
+    aria-label={name}
+    isDisabled={isDisabled}
+    aria-pressed={selected}
+    size="row"
+    tone="option"
+    onPress={onPick}
+  >
+    <Icon name={selected === true ? "check" : "tag"} size="sm" />
+    <span className="min-w-0 grow truncate text-start">
+      <Text as="span" variant="label">
+        {name}
+      </Text>
+    </span>
+    <Text as="span" variant="caption" tone="muted">
+      {detail}
+    </Text>
+  </Button>
+);
