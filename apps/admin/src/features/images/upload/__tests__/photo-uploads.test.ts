@@ -115,7 +115,10 @@ test("送信中に付けたタグを写真ごとに保ち、失敗した写真�
   const outer = within(await uploadsRegion());
   const user = userEvent.setup();
   await user.click(outer.getByRole("button", { name: "タグを付ける" }));
-  await user.click(await screen.findByRole("button", { name: "森" }));
+  const picker = await screen.findByRole("dialog", {
+    name: "写真に付けるタグ",
+  });
+  await user.click(await within(picker).findByRole("button", { name: "森" }));
   await user.keyboard("{Escape}");
   const capsule = { name: "森をこの写真から外す" };
   expect(outer.getByRole("button", capsule)).toBeDefined();
