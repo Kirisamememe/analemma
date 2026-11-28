@@ -53,6 +53,8 @@ type RouterContext = AppContext & {
     current?: {
       /** 開いた写真へのリンク。 */
       href: string;
+      /** 絞り込みと並び順を適用した一覧での位置。 */
+      index?: number;
       /** 開く前の縦方向のスクロール位置。 */
       top: number;
     };
@@ -273,8 +275,17 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
       target !== "/images/tags" &&
       target.startsWith("/images/")
     ) {
+      const links = document.querySelectorAll<HTMLAnchorElement>(
+        'li a[href^="/images/"]',
+      );
+
+      const index = Array.from(links).findIndex(
+        (link) => imagePath(link.pathname) === target,
+      );
+
       imageListPosition.current = {
         href: target,
+        index: Math.max(index, 0),
         top: window.scrollY,
       };
     }
