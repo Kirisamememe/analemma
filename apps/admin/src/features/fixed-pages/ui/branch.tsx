@@ -35,7 +35,7 @@ export const Branch = ({
   const lines = branchLines({ parent, target, isLast });
 
   const noteLine = note !== undefined && (
-    <span className="block ps-3 pt-1.5 @max-3xs/nested-form:ps-1">
+    <span className="block ps-3 pt-1 @max-3xs/nested-form:ps-1">
       <Text as="span" tone="muted" variant="caption">
         {note}
       </Text>
