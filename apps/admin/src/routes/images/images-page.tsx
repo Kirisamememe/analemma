@@ -1,17 +1,36 @@
-import { useRouter, useSearch } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
+import { type ReactNode, useRef } from "react";
 
+import { imageSearch } from "./logic/image-search";
 import { useImageListPosition } from "./use-image-list-position";
 
 import { ImagesSection } from "@/components/images/images-section";
+import { ImageFilters } from "@/features/images/filters/image-filters";
 import { PhotoUploads } from "@/features/images/upload/photo-uploads";
+import type { ImageListOptions } from "@/queries/images-query";
 import { Center, Stack } from "@/ui/layout";
 
 /** 画像を、写真の縦横比を保って並べる画面。 */
 export const ImagesPage = (): ReactNode => {
   const restorePosition = useImageListPosition();
   const search = useSearch({ from: "/signed-in/images" });
+  const all = useRef<HTMLButtonElement>(null);
+  const navigate = useNavigate();
   const router = useRouter();
+
+  const change = (next: ImageListOptions) => {
+    void navigate({
+      to: "/images",
+      search: imageSearch(next),
+      replace: true,
+      resetScroll: false,
+    });
+  };
+
+  const clear = () => {
+    change({ order: search.order });
+    all.current?.focus();
+  };
 
   const imageHref = (id: string): string =>
     router.buildLocation({ to: "/images/$id", params: { id }, search }).href;
@@ -24,7 +43,19 @@ export const ImagesPage = (): ReactNode => {
           manageHref={router.buildLocation({ to: "/images/tags" }).href}
         />
         <div ref={restorePosition}>
-          <ImagesSection options={search} imageHref={imageHref} />
+          <Stack gap={4}>
+            <ImageFilters
+              all={all}
+              options={search}
+              onClear={clear}
+              onChange={change}
+            />
+            <ImagesSection
+              options={search}
+              imageHref={imageHref}
+              onClearFilters={search.tags === undefined ? undefined : clear}
+            />
+          </Stack>
         </div>
       </Stack>
     </Center>

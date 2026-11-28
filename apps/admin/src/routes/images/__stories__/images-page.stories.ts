@@ -44,6 +44,53 @@ const withServer = (createRoutes: () => FakeRoutes): Story => ({
 
 export const SeveralImages: Story = {};
 
+const tags = [
+  "山",
+  "夕景",
+  "水辺",
+  "旅",
+  "冬",
+  "プリント候補",
+  "稜線",
+  "夕焼け",
+  "遠景",
+  "湖",
+  "夜景",
+  "港町",
+].map((name, index) => ({
+  name,
+  id: `019b0000-0000-7000-8000-${String(index + 1).padStart(12, "0")}`,
+}));
+
+/** タグの条件を切り替えられる一覧。 */
+const tagged = () =>
+  createImageRoutes({
+    tags,
+    images: IMAGES.map((image, index) => ({
+      ...image,
+      tags: tags.filter(
+        (_, i) =>
+          index % 4 !== 3 &&
+          (i === index || i === index % 3 || (index % 3 === 0 && i === 1)),
+      ),
+    })),
+  }).routes;
+
+export const TagFilters = withServer(tagged);
+
+export const MatchingAllTags: Story = {
+  args: {
+    path:
+      "/images?" +
+      new URLSearchParams({
+        tags: JSON.stringify(tags.slice(0, 2).map(({ id }) => id)),
+        match: "all",
+        order: "title",
+      }).toString(),
+    createRoutes: tagged,
+  },
+};
+
 /** 変換中の画像と、変換できなかった画像が並ぶ一覧。 */
 export const ConvertingImages = withServer(() => {
   const [first, second, third, ...rest] = IMAGES;

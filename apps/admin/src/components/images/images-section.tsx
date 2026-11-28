@@ -21,9 +21,12 @@ import {
 } from "@/queries/images-query";
 import { Stack } from "@/ui/layout";
 import { EmptyState } from "@/ui/patterns";
+import { Button } from "@/ui/primitives/button";
 
 /** 画像の一覧に渡す値。 */
 type ImagesSectionProps = GalleryOptions & {
+  /** 空の一覧から絞り込みを解除する操作。 */
+  onClearFilters?: (() => void) | undefined;
   /** 一覧を絞り込む条件と並び順。 */
   options?: ImageListOptions;
   /** 選べる画像が無いときの focus の戻り先。 */
@@ -33,6 +36,7 @@ type ImagesSectionProps = GalleryOptions & {
 /** 画像の一覧と、続きを読む操作。 */
 export const ImagesSection = ({
   options,
+  onClearFilters,
   fallbackFocus,
   imageHref,
   singleChoice,
@@ -77,18 +81,33 @@ export const ImagesSection = ({
     query.next._tag === "None" &&
     !query.pages.some((page) => page.images.length > 0)
   ) {
+    const title = t(
+      onClearFilters === undefined ? "images.emptyTitle" : "imageFilter.empty",
+    );
+
     return (
       <section
-        aria-label={t("images.emptyTitle")}
+        aria-label={title}
         ref={(element) => {
           focusResult(0, element);
         }}
         tabIndex={-1}
       >
         <EmptyState
-          description={t("images.emptyDescription")}
+          actions={
+            onClearFilters && (
+              <Button size="sm" onPress={onClearFilters}>
+                {t("imageFilter.showAll")}
+              </Button>
+            )
+          }
+          description={
+            onClearFilters === undefined
+              ? t("images.emptyDescription")
+              : undefined
+          }
           icon="image"
-          title={t("images.emptyTitle")}
+          title={title}
         />
       </section>
     );
