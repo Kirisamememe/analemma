@@ -8,6 +8,7 @@ import {
   type FakeImageSeed,
 } from "@/testing/fake-routes/create-image-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
+import { taggedLibrary } from "@/testing/fake-routes/samples/tagged-images";
 import {
   SAMPLE_IMAGES as IMAGES,
   type SamplePhotoName,
@@ -44,23 +45,7 @@ const withServer = (createRoutes: () => FakeRoutes): Story => ({
 
 export const SeveralImages: Story = {};
 
-const tags = [
-  "山",
-  "夕景",
-  "水辺",
-  "旅",
-  "冬",
-  "プリント候補",
-  "稜線",
-  "夕焼け",
-  "遠景",
-  "湖",
-  "夜景",
-  "港町",
-].map((name, index) => ({
-  name,
-  id: `019b0000-0000-7000-8000-${String(index + 1).padStart(12, "0")}`,
-}));
+const tags = taggedLibrary.tags.slice(0, 12);
 
 /** タグの条件を切り替えられる一覧。 */
 const tagged = () =>
