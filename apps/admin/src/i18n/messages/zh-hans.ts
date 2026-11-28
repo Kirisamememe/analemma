@@ -2,6 +2,9 @@ import type { Translation } from "@/i18n/translation";
 
 /** 簡体字中国語の訳。 */
 export const zhHans = {
+  // ---------------------------------------------
+  // 写真の画面と、固定ページの編集
+  // ---------------------------------------------
   "imageViewer.info": "照片信息",
   "imageViewer.loading": "正在加载照片。",
   "imageViewer.loadFailed": "无法加载照片",
@@ -71,6 +74,9 @@ export const zhHans = {
   "fixedPageEditor.editReady": "编辑表单已就绪。",
   "fixedPageEditor.formReady": "新建页面表单已就绪。",
   "fixedPageEditor.chooseAgain": "重新选择类型",
+  // ---------------------------------------------
+  // 共通の部品と、画面の枠
+  // ---------------------------------------------
   "app.name": "Stilus",
   "home.title": "首页",
   "navigation.main": "主要",
@@ -105,6 +111,9 @@ export const zhHans = {
   "ui.errorState.failedAgain": "仍然无法加载。",
   "ui.errorState.retryLater": "请稍后再试。",
   "ui.errorState.retry": "重试",
+  // ---------------------------------------------
+  // ログインとセキュリティ
+  // ---------------------------------------------
   "login.title": "登录 Stilus",
   "login.description": "使用为此管理后台注册的通行密钥。",
   "login.submit": "使用通行密钥登录",
@@ -185,6 +194,9 @@ export const zhHans = {
   "sessions.logOutAllTitle": "要退出所有会话吗？",
   "sessions.logOutAllFailed": "无法退出登录，请重试。",
   "passkeys.renamed": "已重命名通行密钥。",
+  // ---------------------------------------------
+  // デプロイ用のトークン
+  // ---------------------------------------------
   "deployTokens.title": "部署令牌",
   "deployTokens.description":
     "公开站点部署时用于发送种类定义的令牌。令牌的值仅在签发后显示一次。",
@@ -219,6 +231,9 @@ export const zhHans = {
   "deployTokens.reauthenticationFailed": "无法用当前的通行密钥确认。",
   "deployTokens.notFound": "此令牌已不存在。",
   "deployTokens.failed": "出现问题，请稍后重试。",
+  // ---------------------------------------------
+  // 固定ページ
+  // ---------------------------------------------
   "fixedPages.title": "固定页面",
   "fixedPages.description": "公开网站上的 About 等页面。",
   "fixedPages.loadFailed": "无法加载固定页面",
@@ -256,6 +271,9 @@ export const zhHans = {
   "fixedPageEditor.replaceImage": "更换",
   "fixedPageEditor.removeImage": "移除",
   "fixedPageEditor.missingImage": "图片已不存在",
+  // ---------------------------------------------
+  // 画像
+  // ---------------------------------------------
   "imagePicker.title": "选择图片",
   "imagePicker.none": "未选择图片",
   "imagePicker.selected": "已选 {{count}} 张",

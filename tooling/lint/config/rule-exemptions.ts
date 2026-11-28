@@ -19,6 +19,7 @@ export const RULE_EXEMPTIONS: readonly RuleExemption[] = [
     files: [
       "apps/admin/src/i18n/messages/en.ts",
       "apps/admin/src/i18n/messages/ja.ts",
+      "apps/admin/src/i18n/messages/zh-hans.ts",
     ],
   },
   {
