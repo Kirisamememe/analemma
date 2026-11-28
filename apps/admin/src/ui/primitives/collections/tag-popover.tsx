@@ -82,8 +82,8 @@ export const TagPopover = ({
             className="flex min-h-0 flex-col outline-hidden"
           >
             {scroll === "panel" ? (
-              <ScrollView orientation="vertical" label={title}>
-                <div className="p-3">{children}</div>
+              <ScrollView orientation="vertical" inset="popover" label={title}>
+                <div className="py-3">{children}</div>
               </ScrollView>
             ) : (
               children

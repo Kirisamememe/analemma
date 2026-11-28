@@ -52,6 +52,7 @@ export const FilterPicker = ({
       )}
       <ScrollView
         orientation="vertical"
+        inset="popover"
         label={t("imageFilter.tags")}
         maxHeight={256}
       >

@@ -11,8 +11,8 @@ const band = tv({
       filterStatus:
         "@container/status flex min-h-8 min-w-0 flex-1 items-center gap-1 @max-sm/library:gap-0.5",
       search: "shrink-0 px-3 pt-3 pb-2",
-      suggestions: "flex flex-col p-3",
-      searchResults: "flex flex-col px-3 pb-3",
+      suggestions: "flex flex-col py-3",
+      searchResults: "flex flex-col pb-3",
       editor: "flex flex-col gap-3 separator-t pt-4",
       tagControls: "flex min-w-0 flex-wrap items-start gap-2",
     },
