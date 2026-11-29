@@ -45,8 +45,9 @@
 理由は `DECISIONS.md` の「ブランチとレビュー」にある。
 
 - フェーズや大きなリリースごとに、main からフェーズのブランチ(`phase/<番号>`)を切る。小さな課題は、フェーズのブランチから切った子のブランチで進め、PR の base をフェーズのブランチにする。
-- `main` と `staging<番号>` は環境用のブランチ。フェーズのブランチから PR で入れる。環境用のブランチどうしを PR でつながず、環境用のブランチを PR の head にしない(merge した PR の head のブランチは、自動で消える)。
-- 子の PR は追加500行を目安にし、800行までとする。テスト・story・文書も数える。削除行、内容を変えずに移動した行、生成物(`bun.lock` と DB の migration)、フェーズのブランチに main を取り込む PR の main の分は数えない。フェーズのブランチを環境用のブランチに入れる PR は、行数を数えない。
+- `main` と `staging<番号>` は環境用のブランチ。フェーズのブランチか hotfix のブランチから PR で入れる。子のブランチの PR を、環境用のブランチに直接出さない。環境用のブランチどうしを PR でつながず、環境用のブランチを PR の head にしない(merge した PR の head のブランチは、自動で消える)。
+- フェーズを待てない直しは、main から hotfix のブランチ(`hotfix/<日付>`。日付は `20261129` の形)を切り、子のブランチの PR をそこへ入れる。レビューと merge は、フェーズのブランチへの子の PR と同じに進める(base は hotfix のブランチ)。hotfix のブランチから main への merge は、ユーザーが判断する。
+- 子の PR は追加500行を目安にし、800行までとする。テスト・story・文書も数える。削除行、内容を変えずに移動した行、生成物(`bun.lock` と DB の migration)、フェーズのブランチに main を取り込む PR の main の分は数えない。フェーズか hotfix のブランチを環境用のブランチに入れる PR は、行数を数えない。
 - PR を作る前に必ず `git fetch` し、予定している PR の base を指定して、追加行数とタイトルを手元で `tooling/ci/check-pull-request-messages.ts` に通す(CI は、ほかのリポジトリの名前を探さない。流し方は `tooling/AGENTS.md`)。PR の本文は、どの検査も読まないので、名前が無いかを自分で見る。
 - PR を積み重ねる(stack)なら、PR が2〜3件の軽い stack は手で管理してよい。それより大きな stack は、GitHub の stacked PR(`gh stack`。公式の拡張 `github/gh-stack`)で管理する。stack の中は rebase で履歴を一直線に保ち(linear history。push は `--force-with-lease`)、merge commit を作らない。
 - コミットの粒度が消える merge はしない(複数のコミットを持つ PR を squash で1つにする、フェーズを1つのコミットに潰す、など)。
