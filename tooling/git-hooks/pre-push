@@ -29,7 +29,7 @@ base_candidates() {
 nearest_base() {
   local head=$1 branch=$2 base="" fewest="" candidate ahead
   while read -r candidate; do
-    ahead=$(git rev-list --count "$candidate..$head")
+    ahead=$(git rev-list --count --first-parent "$candidate..$head")
     if [[ -z $fewest ]] || (( ahead < fewest )); then
       base=$candidate
       fewest=$ahead

@@ -58,7 +58,10 @@ type Branch = {
 
 const addBranch = ({ from, lines, name, root }: Branch): void => {
   git(root, "checkout", "--quiet", "-B", name, from);
-  writeFileSync(join(root, `${name}.ts`), "追加\n".repeat(lines));
+  writeFileSync(
+    join(root, `${name.replaceAll("/", "-")}.ts`),
+    "追加\n".repeat(lines),
+  );
   git(root, "add", ".");
   git(root, "commit", "--quiet", "--message", "feat: 足す");
 };
@@ -134,6 +137,25 @@ describe("初めての push のときの追加行数", () => {
       expect(remoteBranches(root)).toEqual(branches);
     },
   );
+
+  test("フェーズのブランチに main を取り込むブランチは、main が何コミット進んでいても、取り込みに足した分だけを数えること", () => {
+    const root = makeRepository("main-sync");
+
+    git(root, "push", "origin", "main:phase/3");
+    addBranch({ root, name: "phase/3", from: "main", lines: 600 });
+    git(root, "push", "origin", "phase/3");
+    addBranch({ root, name: "hotfix-1", from: "main", lines: 10 });
+    addBranch({ root, name: "main", from: "hotfix-1", lines: 10 });
+    git(root, "push", "origin", "main");
+    git(root, "checkout", "--quiet", "-B", "sync", "phase/3");
+    git(root, "merge", "--quiet", "--no-edit", "main");
+
+    const result = git(root, "push", "origin", "sync");
+
+    expect(result.stdout).toContain("origin/phase/3 からの追加行数");
+    expect(result.stdout).toContain("main から取り込んだ分は数えません。");
+    expect(result.status).toBe(0);
+  });
 
   test("ブランチを消す push は、確かめないこと", () => {
     const root = makeRepository("delete");
