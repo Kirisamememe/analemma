@@ -13,7 +13,7 @@ import { join } from "node:path";
 
 const hooksDirectory = join(import.meta.dirname, "..");
 const temporaryRoot = mkdtempSync(join(tmpdir(), "analemma-hooks-"));
-const HOOKS = ["pre-commit", "pre-merge-commit", "commit-msg"];
+const HOOKS = ["pre-commit", "pre-merge-commit", "commit-msg", "pre-push"];
 
 afterAll(() => {
   rmSync(temporaryRoot, { recursive: true, force: true });
