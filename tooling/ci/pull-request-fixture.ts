@@ -151,7 +151,7 @@ export const checkPullRequest = async ({
     ],
     {
       cwd: root,
-      env: { ...Bun.env, ...env },
+      env: { ...Bun.env, GITHUB_ACTIONS: "", ...env },
       stdin: new Response(title),
       stdout: "pipe",
       stderr: "pipe",

@@ -42,12 +42,19 @@ if [[ -n $main_in_head ]] && ! git merge-base --is-ancestor "$main_in_head" "$ba
 fi
 
 added=$(git diff --numstat --find-renames "${counted_from[@]}" -- ':/' \
-  ':(top,exclude)bun.lock' ':(top,exclude)apps/server/src/db/migrations' |
+  ':(top,exclude)bun.lock' ':(top,exclude)apps/server/src/db/migrations' \
+  ':(top,exclude,glob)**/__tests__/**' ':(top,exclude,glob)**/__stories__/**' \
+  ':(top,exclude,glob)**/*.md' ':(top,exclude)tooling/lint/fixtures' |
   awk '{ total += $1 } END { print total + 0 }')
-echo "追加 ${added} 行（目安500行・上限800行）"
-if (( added > 800 )); then
-  echo "${GITHUB_ACTIONS:+::error::}800行以下になるように PR を分けてください。" >&2
-  exit 1
+echo "製品のコードの追加 ${added} 行（PR を作る前は500行まで・CI は800行まで）"
+if [[ -n ${GITHUB_ACTIONS:-} ]]; then
+  if (( added > 800 )); then
+    echo "::error::800行以下になるように PR を分けてください。" >&2
+    exit 1
+  elif (( added > 500 )); then
+    echo "::notice::PR を作る前の上限の500行を超えています。"
+  fi
 elif (( added > 500 )); then
-  echo "${GITHUB_ACTIONS:+::notice::}目安の500行を超えています。"
+  echo "PR を作る前は、500行以下になるように PR を分けてください。PR を作った後の直しで増える分は、CI が800行まで通します。" >&2
+  exit 1
 fi

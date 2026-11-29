@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 
 import {
   checkPullRequest,
@@ -35,6 +35,7 @@ const commitFiles = ({
   git(root, "read-tree", "--empty");
 
   for (const [name, lines] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, name)), { recursive: true });
     writeFileSync(join(root, name), "追加\n".repeat(lines));
     git(root, "add", name);
   }
@@ -93,7 +94,7 @@ const makePhaseWithHotfix = (name: string): PhaseWithHotfix => {
   return { root, base, hotfix };
 };
 
-describe("PR 作成前の追加行数", () => {
+describe("PR の追加行数", () => {
   test("main を取り込む PR では、main から取り込んだ分を数えないこと", async () => {
     const { root, base, hotfix } = makePhaseWithHotfix("size-main-sync");
 
@@ -269,6 +270,7 @@ describe("PR 作成前の追加行数", () => {
         pullRequest: { root, base: branchPoint, commits: [tip] },
         title: "feat: 変更を入れる",
         env: {
+          GITHUB_ACTIONS: "true",
           PR_HEAD_REPO: repository,
           GITHUB_REPOSITORY: "owner/analemma",
           GITHUB_BASE_REF: base,
@@ -282,38 +284,67 @@ describe("PR 作成前の追加行数", () => {
   );
 
   test.each([
-    { lines: 500, status: 0, notice: false },
-    { lines: 501, status: 0, notice: true },
-    { lines: 800, status: 0, notice: true },
-    { lines: 801, status: 1, notice: false },
+    { path: "apps/server/src/images/__tests__/upload.test.ts", added: 10 },
+    { path: "apps/admin/src/ui/__stories__/button.stories.tsx", added: 10 },
+    { path: "apps/server/DECISIONS.md", added: 10 },
+    { path: "tooling/lint/fixtures/invalid/files/long.ts", added: 10 },
+    { path: "bun.lock", added: 10 },
+    { path: "apps/server/src/db/migrations/0001_images.sql", added: 10 },
+    { path: "apps/admin/src/testing/render.tsx", added: 610 },
   ])(
-    "追加 $lines 行なら終了コード $status を返すこと",
-    async ({ lines, status, notice }) => {
-      const { root, base } = makePullRequest(`size-${lines}`, {
+    "$path に600行、製品のコードに10行を足した PR の追加を、$added 行と数えること",
+    async ({ path, added }) => {
+      const { root, base } = makePullRequest(
+        `size-path-${path.replaceAll("/", "-")}`,
+        { base: [], pullRequest: [] },
+      );
+
+      const head = commitFiles({
+        root,
+        parents: [base],
+        files: { [path]: 600, "apps/server/src/images/upload.ts": 10 },
+      });
+
+      const result = await checkPullRequest({
+        pullRequest: { root, base, commits: [head] },
+        title: "feat: 画像を送る",
+        env: { GITHUB_ACTIONS: "true" },
+      });
+
+      expect(result.stdout).toContain(`追加 ${String(added)} 行`);
+      expect(result.status).toBe(0);
+    },
+  );
+
+  test.each([
+    { lines: 500, where: "手元", status: 0, notice: false },
+    { lines: 501, where: "手元", status: 1, notice: false },
+    { lines: 500, where: "CI", status: 0, notice: false },
+    { lines: 501, where: "CI", status: 0, notice: true },
+    { lines: 800, where: "CI", status: 0, notice: true },
+    { lines: 801, where: "CI", status: 1, notice: false },
+  ])(
+    "$where では、追加 $lines 行なら終了コード $status を返すこと",
+    async ({ lines, where, status, notice }) => {
+      const { root, base } = makePullRequest(`size-${where}-${String(lines)}`, {
         base: [],
         pullRequest: [],
       });
 
-      writeFileSync(join(root, "changes.txt"), "追加\n".repeat(lines));
-      git(root, "add", "changes.txt");
-
-      const head = git(
+      const head = commitFiles({
         root,
-        "commit-tree",
-        git(root, "write-tree"),
-        "-p",
-        base,
-        "-m",
-        "docs: 説明を足す",
-      );
+        parents: [base],
+        files: { "changes.txt": lines },
+      });
 
       const result = await checkPullRequest({
         pullRequest: { root, base, commits: [head] },
         title: "docs: 説明を足す",
+        env: where === "CI" ? { GITHUB_ACTIONS: "true" } : {},
       });
 
-      expect(result.stdout).toContain(`追加 ${lines} 行`);
-      expect(result.stdout.includes("目安の500行を超えています")).toBe(notice);
+      expect(result.stdout).toContain(`追加 ${String(lines)} 行`);
+      expect(result.stdout.includes("上限の500行を超えています")).toBe(notice);
       expect(result.status).toBe(status);
     },
   );
