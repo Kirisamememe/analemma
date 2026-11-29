@@ -196,7 +196,8 @@ describe("PR 作成前の追加行数", () => {
   test.each([
     { head: "phase/3", base: "main", status: 0 },
     { head: "phase/3", base: "staging1", status: 0 },
-    { head: "hotfix", base: "staging1", status: 1 },
+    { head: "hotfix/20261129", base: "main", status: 0 },
+    { head: "claude/child", base: "staging1", status: 1 },
   ])(
     "上限を超える $head を $base に入れる PR は、終了コード $status を返すこと",
     async ({ head, base, status }) => {
@@ -234,8 +235,14 @@ describe("PR 作成前の追加行数", () => {
     },
     {
       repository: "owner/analemma",
-      head: "hotfix",
-      base: "staging1",
+      head: "hotfix/20261129",
+      base: "main",
+      status: 0,
+    },
+    {
+      repository: "owner/analemma",
+      head: "claude/child",
+      base: "main",
       status: 1,
     },
     {
@@ -248,7 +255,7 @@ describe("PR 作成前の追加行数", () => {
     "CI では、$repository の $head を $base に入れる上限を超える PR に、終了コード $status を返すこと",
     async ({ repository, head, base, status }) => {
       const { root, base: branchPoint } = makePullRequest(
-        `size-ci-${repository.replace("/", "-")}-${head.replace("/", "-")}-into-${base}`,
+        `size-ci-${repository}-${head}-into-${base}`.replaceAll("/", "-"),
         { base: [], pullRequest: [] },
       );
 
