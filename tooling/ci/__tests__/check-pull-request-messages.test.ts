@@ -436,6 +436,37 @@ describe("PR 作成前の追加行数", () => {
   });
 
   test.each([
+    { head: "phase/3", base: "main", status: 0 },
+    { head: "phase/3", base: "staging1", status: 0 },
+    { head: "hotfix", base: "staging1", status: 1 },
+  ])(
+    "上限を超える $head を $base に入れる PR は、終了コード $status を返すこと",
+    async ({ head, base, status }) => {
+      const { root, base: branchPoint } = makePullRequest(
+        `size-${head.replace("/", "-")}-into-${base}`,
+        { base: [], pullRequest: [] },
+      );
+
+      const tip = commitFiles({
+        root,
+        parents: [branchPoint],
+        files: { "changes.txt": 801 },
+      });
+
+      git(root, "update-ref", `refs/heads/${base}`, branchPoint);
+      git(root, "update-ref", `refs/heads/${head}`, tip);
+
+      const result = await checkPullRequest({
+        pullRequest: { root, base, commits: [head] },
+        title: "feat: 変更を入れる",
+      });
+
+      expect(result.stdout.includes("行数制限の対象外です")).toBe(status === 0);
+      expect(result.status).toBe(status);
+    },
+  );
+
+  test.each([
     { lines: 500, status: 0, notice: false },
     { lines: 501, status: 0, notice: true },
     { lines: 800, status: 0, notice: true },

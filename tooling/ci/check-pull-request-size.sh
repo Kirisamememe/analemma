@@ -6,18 +6,18 @@ head=$2
 
 is_phase_pull_request() {
   if [[ -n ${PR_HEAD_REPO:-} ]]; then
-    [[ "$PR_HEAD_REPO" == "$GITHUB_REPOSITORY" && "$GITHUB_BASE_REF" == main && "$GITHUB_HEAD_REF" =~ ^phase/[0-9]+$ ]]
+    [[ "$PR_HEAD_REPO" == "$GITHUB_REPOSITORY" && "$GITHUB_BASE_REF" =~ ^(main|staging[0-9]+)$ && "$GITHUB_HEAD_REF" =~ ^phase/[0-9]+$ ]]
     return
   fi
 
   local base_ref head_ref
   base_ref=$(git rev-parse --symbolic-full-name --verify "$base")
   head_ref=$(git rev-parse --symbolic-full-name --verify "$head")
-  [[ "$base_ref" =~ ^refs/(heads|remotes/origin)/main$ && "$head_ref" =~ ^refs/(heads|remotes/origin)/phase/[0-9]+$ ]]
+  [[ "$base_ref" =~ ^refs/(heads|remotes/origin)/(main|staging[0-9]+)$ && "$head_ref" =~ ^refs/(heads|remotes/origin)/phase/[0-9]+$ ]]
 }
 
 if is_phase_pull_request; then
-  echo "フェーズ全体を main に入れる PR は行数制限の対象外です。"
+  echo "フェーズのブランチを環境用のブランチに入れる PR は行数制限の対象外です。"
   exit 0
 fi
 
