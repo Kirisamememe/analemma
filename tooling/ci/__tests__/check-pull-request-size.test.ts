@@ -199,7 +199,7 @@ describe("PR 作成前の追加行数", () => {
     { head: "hotfix/20261129", base: "main", status: 0 },
     { head: "claude/child", base: "staging1", status: 1 },
   ])(
-    "上限を超える $head を $base に入れる PR は、終了コード $status を返すこと",
+    "$head を $base に入れる上限を超える PR は、終了コード $status を返すこと",
     async ({ head, base, status }) => {
       const { root, base: branchPoint } = makePullRequest(
         `size-${head.replace("/", "-")}-into-${base}`,
