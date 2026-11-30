@@ -59,19 +59,40 @@ describe("テストだけのフォルダからの import", () => {
 
   test("本番のコードは、色と文字の見本と Storybook のアプリを import できないこと", () => {
     const text = [
-      'import { ColorSpecimen } from "../ui/specimens/color-specimen";',
+      'import { ColorSpecimen } from "@/ui/specimens/color-specimen";',
       'import * as stories from "../../../storybook/src/ui/primitives/button.stories";',
     ].join("\n");
 
     expect(
       findTestOnlyImports({ path: "apps/admin/src/routes/page.tsx", text }),
     ).toEqual([
-      "apps/admin/src/ui/specimens/color-specimen",
+      "packages/ui/src/specimens/color-specimen",
       "apps/storybook/src/ui/primitives/button.stories",
     ]);
     expect(
       findTestOnlyImports({
         path: "apps/storybook/.storybook/preview.tsx",
+        text,
+      }),
+    ).toEqual([]);
+  });
+
+  test("デザインシステムの package の本番のコードが、見本を相対パスと `@/ui/` で import すると見つけること", () => {
+    const text = [
+      'import { ColorSpecimen } from "../specimens/color-specimen";',
+      'import { TypeSpecimen } from "@/ui/specimens/type-specimen";',
+      'import { Button } from "@/ui/primitives/button";',
+    ].join("\n");
+
+    expect(
+      findTestOnlyImports({ path: "packages/ui/src/patterns/page.tsx", text }),
+    ).toEqual([
+      "packages/ui/src/specimens/color-specimen",
+      "packages/ui/src/specimens/type-specimen",
+    ]);
+    expect(
+      findTestOnlyImports({
+        path: "packages/ui/src/specimens/__tests__/color-specimen.test.tsx",
         text,
       }),
     ).toEqual([]);
@@ -108,7 +129,7 @@ describe("テストだけのフォルダからの import", () => {
       }),
     ).toEqual([
       "apps/admin/src/testing/app-preview",
-      "apps/admin/src/ui/specimens/color-specimen",
+      "packages/ui/src/specimens/color-specimen",
     ]);
   });
 

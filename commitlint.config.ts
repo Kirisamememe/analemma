@@ -19,6 +19,7 @@ const SCOPES = [
   "server",
   "admin",
   "storybook",
+  "ui",
   "contract",
   "client",
   "tooling",

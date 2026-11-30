@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@import "@/ui/theme.css";
+@import "@/ui/animation.css";
+@source "../";

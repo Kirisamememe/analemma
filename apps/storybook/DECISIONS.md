@@ -1,17 +1,17 @@
 # 決めたことと理由(Storybook のアプリ)
 
-管理画面と `ui/` の部品の判断は、`apps/admin/DECISIONS.md` と `apps/admin/src/ui/DECISIONS.md` にある。
+管理画面の判断は `apps/admin/DECISIONS.md`、デザインシステム(`packages/ui`)の部品の判断は `packages/ui/DECISIONS.md` にある。
 
 ## アプリに切り出す
 
 story と Storybook の設定は、管理画面から切り出し、`apps/storybook` に置く(ユーザーが決めた)。story を部品の隣の `__stories__` に置くと、コードの見通しが悪く、PR でも story のコードが実装と混ざってレビューしにくい。
 
-- 依存の向きは、このアプリ → 管理画面だけ。管理画面と `packages/` は、このアプリを import できない。相対 import は lint の `no-cross-workspace-import` が止める。パッケージ名での import は、package.json に依存を書かない限り解決できず、型検査が止める。ほかのワークスペースがこのアプリを依存に書くことは、`tooling/structure/` のテストが止める。
-- `src/` には、story とテストだけを置く。story は、管理画面の `src/` と同じ相対パスに置き、`__stories__` の段は入れない(`ui/primitives/button.tsx` の story は `src/ui/primitives/button.stories.tsx`)。置き場所は `tooling/structure/` のテストが止める。story を描くテストは `src/__tests__/`、DOM を使わない設定のテストは `__tests__/` に置く。
+- 依存の向きは、このアプリ → 管理画面・ui だけ。管理画面と `packages/` は、このアプリを import できない。相対 import は lint の `no-cross-workspace-import` が止める。パッケージ名での import は、package.json に依存を書かない限り解決できず、型検査が止める。ほかのワークスペースがこのアプリを依存に書くことは、`tooling/structure/` のテストが止める。
+- `src/` には、story とテストだけを置く。story は、管理画面の `src/` と同じ相対パス(`packages/ui/src/` の部品は、その相対パスに `ui/` を付けたパス)に置き、`__stories__` の段は入れない(`packages/ui/src/primitives/button.tsx` の story は `src/ui/primitives/button.stories.tsx`)。置き場所は `tooling/structure/` のテストが止める。story を描くテストは `src/__tests__/`、DOM を使わない設定のテストは `__tests__/` に置く。
 - `@/` は、このアプリでも管理画面の `src/` を指す(`tsconfig.json` の `paths`)。ワークスペースの外はパッケージ名で import する決まり(直下の `DECISIONS.md`)の例外で、story の import(`@/ui/...`・`@/features/...` など)を、切り出す前と同じ書き方のまま保つため。依存の向きは、このアプリ → 管理画面だけで、`package.json` に書いてある。
 - Vite の設定は、管理画面の `vite.config.ts` を builder の `viteConfigPath` で読み、写さない。Tailwind・React Compiler・`resolve` が管理画面と同じになる。`build` は `target` しか引き継がれないので、`viteFinal` で入れ直す(「Storybook」)。
-- CSS は、`.storybook/app.css` が、管理画面の `src/ui/app.css` を import して使う。Tailwind は Vite の root(このアプリ)から class を探すので、`app.css` に管理画面のフォルダ全体の `@source` を足す。管理画面を Vite でビルドしたときと同じ範囲を探すので、Storybook の CSS は、切り出す前と同じ規則になる。
-- 管理画面の `src/` の外のファイルのうち、このアプリが import するもの(`vite.config.ts` と、テストの `test-setup/field-guide.ts`)は、管理画面の `package.json` の `exports` に挙げ、`@analemma/admin/...` で import する(ワークスペースの外は、パッケージ名で import する決まり)。`.storybook/` は Node が読むので import に拡張子を付け、テストは付けない(lint)。そのため `vite.config` は、拡張子の有る書き方と無い書き方の両方で挙げる。テストの前処理(`test-setup/compile-react.ts`・`register-dom.ts`)は、`bunfig.toml` の `preload` が相対パスで読む。
+- CSS は、`.storybook/app.css` が、ui の package の `src/app.css`(ui のフォルダの class を拾う `@source` を持つ)を import して使う。Tailwind は Vite の root(このアプリ)から class を探すので、`app.css` に管理画面のフォルダ全体の `@source` を足す。管理画面を Vite でビルドしたときと同じ範囲(管理画面と ui)を探すので、Storybook の CSS は、切り出す前と同じ規則になる。
+- 管理画面の `src/` の外のファイルのうち、このアプリが import するもの(`vite.config.ts` と、テストの `test-setup/field-guide.ts`)は、管理画面の `package.json` の `exports` に挙げ、`@analemma/admin/...` で import する(ワークスペースの外は、パッケージ名で import する決まり)。`.storybook/` は Node が読むので import に拡張子を付け、テストは付けない(lint)。そのため `vite.config` は、拡張子の有る書き方と無い書き方の両方で挙げる。テストの前処理は、ui の package の `test-setup/`(`compile-react.ts`・`register-dom.ts`)を、`bunfig.toml` の `preload` が相対パスで読む。
 - 見本の写真(`apps/admin/sample-photos/`)は、目録(`src/testing/sample-photos/`)と同じ管理画面の側に置き、`staticDirs` が指す。目録は管理画面のテストも使うので、管理画面のコードが、このアプリのファイルを参照しない。`src/` には、`.ts`・`.tsx`・`.css`・`.md` だけを置く決まり(`apps/admin/__tests__/theme.test.ts`)なので、`src/` の外に置く。
 
 ## Storybook
@@ -20,12 +20,12 @@ story と Storybook の設定は、管理画面から切り出し、`apps/storyb
 
 - story は CSF 3 で書く。Storybook の文書が勧める形で、CSF Next(factories)は preview の扱いで API が変わりうる。
 - story は、管理画面の部品と同じ相対パスに、`<名前>.stories.ts`(JSX を書くなら `.stories.tsx`)で置く(「アプリに切り出す」)。title は `primitives/Button` のように書く。story の中の文は、見本の文なので訳を通さずに書く。
-- サイドバーの分類は story の置き場所(管理画面の `src/` と同じ相対パス)にそろえる。`ui/` の `primitives`・`patterns`・`layout` は同名のルート、`specimens` は `theme`。`components` は `components`、`routes` は `screens`、`features/<名前>` は `features/<名前>` に置く。親フォルダは kebab-case、末尾の部品・画面のグループ名と各 story の export 名は PascalCase にする。たとえば `features/fixed-pages/KindRefreshNotice` に `Retrying` を置く。
+- サイドバーの分類は story の置き場所(管理画面の `src/` と同じ相対パス。ui の package の部品は `ui/` を付けたパス)にそろえる。ui の package の `primitives`・`patterns`・`layout` は同名のルート、`specimens` は `theme`。`components` は `components`、`routes` は `screens`、`features/<名前>` は `features/<名前>` に置く。親フォルダは kebab-case、末尾の部品・画面のグループ名と各 story の export 名は PascalCase にする。たとえば `features/fixed-pages/KindRefreshNotice` に `Retrying` を置く。
 - 同じ親に、英字の大文字・小文字、ハイフン、アンダースコア、空白の使い方だけが違う別名を置くと、サイドバーで同じものが複数に分かれて見える。Storybook の CSF パーサーで各階層の名前を読み、重なったら両方の名前とファイルをエラーに出す。個別の story はサイドバーに表示する名前で比べる。別の親なら `Form` や `Default` を共有できる。開発起動・story ファイルの編集・index の出力・ビルド・CI のテストで同じ規則を使う。 開発サーバーの `/index.json` は Vite の更新とは別に作られる。Storybook が返す index の各 entry も検査し、直るまで同じ分類の重複をサイドバーへ返さない。
-- Storybook の Vite は、管理画面の `vite.config.ts` を `viteConfigPath` で読むが、`build` は `target` しか引き継がず、`server` は上書きする(10.6.8 の配布物で確かめた)。`viteFinal` で `build.target` と `build.cssTarget` を `vite.config.ts` と同じ `BROWSER_TARGET` に入れ直す。入れないと、`storybook build` で `light-dark()` が書き換えられ、`scheme-dark` が効かなくなる(`apps/admin/src/ui/DECISIONS.md` の「light と dark」)。開発のサーバーの port・`strictPort`・`/api` の proxy は Storybook が上書きするので、ぶつからない。
+- Storybook の Vite は、管理画面の `vite.config.ts` を `viteConfigPath` で読むが、`build` は `target` しか引き継がず、`server` は上書きする(10.6.8 の配布物で確かめた)。`viteFinal` で `build.target` と `build.cssTarget` を `vite.config.ts` と同じ `BROWSER_TARGET` に入れ直す。入れないと、`storybook build` で `light-dark()` が書き換えられ、`scheme-dark` が効かなくなる(`packages/ui/DECISIONS.md` の「light と dark」)。開発のサーバーの port・`strictPort`・`/api` の proxy は Storybook が上書きするので、ぶつからない。
 - head に script を書き込む plugin は、Storybook では外す(`withoutVitePlugins`)。言語と配色はツールバーで選ぶ(既定は light と日本語)。story を包む枠(`.storybook/story-frame.tsx`)は、ツールバーの言語で i18next の instance を作り、React Aria Components の `I18nProvider` もその言語を読む。言語が変わったら `useMemo` で新しい instance を作り、Provider の値を差し替えるので、story の state は残る。`useHtmlPreferences` は、ブラウザが描く前に html の `lang` に story に見える文の言語を、`data-theme` に配色を入れる。
 - 部品の story の見本の文は日本語なので、html の `lang` を `ja` にする(`parameters.contentLang`)。ツールバーの言語を `lang` にすると、zh-Hans で、かなが中国語の字体で描かれた(ユーザーが見つけた)。画面の story は訳を出すので、`contentLang: null` にして、ツールバーの言語を `lang` にする(`contentLang` を書かないと、既定の `ja` を引き継ぐ)。文字の見本は、見本の文ごとに `lang` を付ける。言語を付けないと、日本語の字体に無い簡体字だけが別の字体に替わり、1つの文の中で字体が混ざった。
-- 部品の story は、既定で、Storybook の真ん中に置いた展示用の枠(管理画面の `src/ui/specimens/story-stage.tsx`。面の色と、地の上に重ねる半透明の線)の中に描く(`parameters.stage`)。小さい部品は枠を中身の大きさにし、幅で見え方が変わる部品(`Notice`・入力欄・`Form`・`Text`・`Stack` など)は決めた幅(`w-story-stage`。32rem か、画面の幅から左右の余白を引いた幅の、小さい方)にする。狭い画面では、枠の中の余白も詰める。Storybook を SP の幅にしても、部品を実際の幅で見られるようにするため(ユーザーの指摘。固定の 32rem では、375px の画面で枠が横にはみ出した)。画面全体の story(画面・`AppShell`・`Center`)と色・文字の見本は、枠を付けない。枠も寄せも無いと、小さい部品が左上の隅に集まって見えにくかった(ユーザーの指摘)。
+- 部品の story は、既定で、Storybook の真ん中に置いた展示用の枠(ui の package の `src/specimens/story-stage.tsx`。面の色と、地の上に重ねる半透明の線)の中に描く(`parameters.stage`)。小さい部品は枠を中身の大きさにし、幅で見え方が変わる部品(`Notice`・入力欄・`Form`・`Text`・`Stack` など)は決めた幅(`w-story-stage`。32rem か、画面の幅から左右の余白を引いた幅の、小さい方)にする。狭い画面では、枠の中の余白も詰める。Storybook を SP の幅にしても、部品を実際の幅で見られるようにするため(ユーザーの指摘。固定の 32rem では、375px の画面で枠が横にはみ出した)。画面全体の story(画面・`AppShell`・`Center`)と色・文字の見本は、枠を付けない。枠も寄せも無いと、小さい部品が左上の隅に集まって見えにくかった(ユーザーの指摘)。
 - 枠は TanStack Router の route を描かず、`Link` が読む router だけを `RouterContextProvider` で渡す(router は枠ごとに作り、story のあいだで履歴を持ち越さない)。route を描くと、route の境界が story の想定外の失敗を受け止め、Storybook にもテストにも上がらない。
 - a11y は `@storybook/addon-a11y` の panel で見る(コントラストを含む)。Vitest を入れていないので、a11y の誤りで落とすテストにはしない。
 - Storybook の設定(`.storybook/`)は、管理画面の製品のコードと同じく、React Compiler が診断を出さずに変換できることを、テスト(`__tests__/react-compiler.test.ts`)で確かめる(理由は `apps/admin/DECISIONS.md` の「React Compiler」)。story とテストは対象にしない。
