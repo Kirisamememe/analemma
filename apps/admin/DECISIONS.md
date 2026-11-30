@@ -28,7 +28,7 @@
   - コンパイラが変換を諦めたファイルは、ビルドでは知らされない。製品のコード(テストと `src/testing/` を除く `src/`)のどのファイルも、診断なしで変換できることを、テストで確かめる(`__tests__/react-compiler.test.ts`)。Storybook の設定(`apps/storybook/.storybook/`)は、アプリの `__tests__/react-compiler.test.ts` で確かめる(`apps/storybook/DECISIONS.md`)。コンパイラが扱えない書き方(`??=` などの論理代入)は、扱える書き方に直す。
   - 変換が速い(全ファイルで、1.7秒が0.2秒になる)。
   - `@vitejs/plugin-react` は、この指定を experimental としている。`oxc-transform-react` のバージョンは、plugin の peer の範囲に入るものに固定し、plugin を上げるときに一緒に上げる。変換の結果に食い違いが見つかったら、Babel の plugin に戻す(戻すのは、`vite.config.ts`・依存と、テストの前に読み込む plugin)。
-- Storybook のアプリ(`apps/storybook`)は同じ Vite の設定を読むので、story も同じ変換を通る。Bun のテストは Vite を通らないので、テストの前に読み込む plugin(`test-setup/compile-react.ts`)が、製品のコードに同じコンパイラを通す。テストも、ブラウザで動くのと同じ、変換した後のコードを確かめる。変換していないコードを確かめると、コンパイラが memo 化して初めて起きる違い(ref の callback が呼び直されない、親からの再レンダリングが届かない)を検出できない。
+- Storybook のアプリ(`apps/storybook`)は同じ Vite の設定を読むので、story も同じ変換を通る。Bun のテストは Vite を通らないので、テストの前に読み込む plugin(`packages/ui/test-setup/compile-react.ts`)が、製品のコードに同じコンパイラを通す。テストも、ブラウザで動くのと同じ、変換した後のコードを確かめる。変換していないコードを確かめると、コンパイラが memo 化して初めて起きる違い(ref の callback が呼び直されない、親からの再レンダリングが届かない)を検出できない。
 - どこを再レンダリングしないかは、今までどおり設計で決め、「再レンダリングの期待」に書いてテストで守る。コンパイラは、state の置き場所や購読の範囲までは決めない。
 - 手で書く memo 化(`useCallback`・`useMemo`・`memo`)は、まず書かない(ユーザーが決めた)。「再レンダリングの期待」や、関数の identity を確かめるテストを先に書き、テストが落ちたときにだけ、その境界に書く。テストは変換した後のコードを確かめるので、コンパイラだけで保てる境界かどうかは、テストで分かる。コンパイラの memo 化は、手で書くより粒度が粗いことがあり、保てない境界がある。今ある手書きのうち、外すとテストが落ちるのは、3つの境界(画像を選ぶ Dialog のタイル、送る写真を扱う関数の identity、転送率のリングとプレビュー)。今ある手書きは、そのまま残す(コンパイラは手で書いた memo 化を保つ)。TODO: 要らない手書きを削り、テストが守っていない境界にテストを足す(ユーザーが決めた。余裕のあるときに進める)。
 - ref の callback が、再レンダリングのたびに呼び直されることに頼らない。コンパイラは inline の callback も memo 化するので、callback が読む値が変わらない再レンダリングでは、React は呼び直さない。描いた後に毎回確かめたい処理(写真のビューアで、再試行の後に focus を戻す処理)は、結果を決める値(何が出ているか)を callback に渡して読ませ、その値が変わったときに呼び直されるようにする。テストは変換した後のコードを確かめるので、この違いを検出できる。
@@ -47,22 +47,22 @@ Vite は `resolve.tsconfigPaths` で `paths` を読み、本番のビルド・�
 
 ## 複数の feature から使う部品
 
-複数の feature から使う、管理画面に固有の部品は `src/components/` に置き、`@/components/...` から import する。パスキーの名前の入力欄のように、管理画面の訳と contract の検査を持つ部品を、ラベルや検査を呼び出し元から受け取る `src/ui/` の部品と分ける。`components/` は features を import しない。利用する feature 同士が、部品を通じて依存し合わずに済む。
+複数の feature から使う、管理画面に固有の部品は `src/components/` に置き、`@/components/...` から import する。パスキーの名前の入力欄のように、管理画面の訳と contract の検査を持つ部品を、ラベルや検査を呼び出し元から受け取るデザインシステム(`packages/ui`)の部品と分ける。`components/` は features を import しない。利用する feature 同士が、部品を通じて依存し合わずに済む。
 
-その部品だけの見た目(class を書く部品)は、`components/<名前>/ui/` に置く(ユーザーが決めた)。feature の `ui/` と同じ決まりで class を書ける。写真の一覧のタイルと行(`components/images/ui/`)は、配信用の画像・変換を待つ状態・選択のような、管理画面の写真の言葉でできていて、使うのも `components/images` だけなので、デザインシステム(`src/ui/`)には置かない。
+その部品だけの見た目(class を書く部品)は、`components/<名前>/ui/` に置く(ユーザーが決めた)。feature の `ui/` と同じ決まりで class を書ける。写真の一覧のタイルと行(`components/images/ui/`)は、配信用の画像・変換を待つ状態・選択のような、管理画面の写真の言葉でできていて、使うのも `components/images` だけなので、デザインシステム(`packages/ui`)には置かない。
 
 ## 業務の知識を足す層
 
-`packages/ui/` の部品は、値を props で受けるだけにし、管理画面の業務と配線を知らない(ユーザーが決めた)。部品に業務の知識を足すときは、`ui/` の部品を包む部品を、`ui/` の外に置く。
+`packages/ui/` の部品は、値を props で受けるだけにし、管理画面の業務と配線を知らない(ユーザーが決めた)。部品に業務の知識を足すときは、デザインシステムの部品を包む部品を、`packages/ui/` の外に置く。
 
-- 包む部品を置くのは、足す処理があるときだけ。アプリのライブラリの状態や型につなぐ(フォーム・query・router)、API の形を読む、決まった文面を持つ、など。文字列を1つ渡せば済むもの(閉じるボタンの名前など)は、包まずに、呼ぶ側が `ui/` の部品に props で渡す。
+- 包む部品を置くのは、足す処理があるときだけ。アプリのライブラリの状態や型につなぐ(フォーム・query・router)、API の形を読む、決まった文面を持つ、など。文字列を1つ渡せば済むもの(閉じるボタンの名前など)は、包まずに、呼ぶ側がデザインシステムの部品に props で渡す。
 - 置き場所は、使う範囲で決める。1つの feature だけが使うなら、その feature に置く。複数の feature が使うなら `src/components/`、`routes/` だけが使うなら `src/routes/` に置く。
-- `ui/` の部品を直に使うことは止めない。知識を持ち込む場所だけが、包む部品を通る。
-- **行き先**:`ui/` の `Link` は、行き先を文字列で受ける。route のパスを知っているのは `routes/` なので、`routes/` が型付きで作る。画面に直に書くリンクは `RouteLink`(`src/routes/navigation/`。TanStack Router の `createLink` で、`to` と `params` を route の型で受ける)を使い、値として下へ渡す行き先は `router.buildLocation(…).href` で作る。無い route と、`params` の書き漏れは、型検査で落ちる。features は、行き先を props で受け取り、`ui/` の部品にそのまま渡す。`RouteLink` は、router が作った `href` だけを `ui/` の `Link` に渡す。移る処理は、今までどおり `UiProvider` に渡した関数が受け持つ(router のクリックの処理は使わない)。
+- デザインシステムの部品を直に使うことは止めない。知識を持ち込む場所だけが、包む部品を通る。
+- **行き先**:デザインシステムの `Link` は、行き先を文字列で受ける。route のパスを知っているのは `routes/` なので、`routes/` が型付きで作る。画面に直に書くリンクは `RouteLink`(`src/routes/navigation/`。TanStack Router の `createLink` で、`to` と `params` を route の型で受ける)を使い、値として下へ渡す行き先は `router.buildLocation(…).href` で作る。無い route と、`params` の書き漏れは、型検査で落ちる。features は、行き先を props で受け取り、デザインシステムの部品にそのまま渡す。`RouteLink` は、router が作った `href` だけをデザインシステムの `Link` に渡す。移る処理は、今までどおり `UiProvider` に渡した関数が受け持つ(router のクリックの処理は使わない)。
 
 ## hook・純粋な関数・server の API を呼ぶ処理の置き場所
 
-`features/`・`components/`・`ui/` では、ファイルを役割ごとのフォルダに分ける(ユーザーが決めた。`project/admin-module-location` で止まる)。部品と、それと一緒に変わる処理を同じ場所からたどれ、フォルダの名前で、React なしでテストできるものと server を呼ぶものが分かる。
+`features/`・`components/` と `packages/ui/` では、ファイルを役割ごとのフォルダに分ける(ユーザーが決めた。`project/admin-module-location` で止まる)。部品と、それと一緒に変わる処理を同じ場所からたどれ、フォルダの名前で、React なしでテストできるものと server を呼ぶものが分かる。
 
 - hook は、使う部品に近い `hooks/` に置く。
 - 純粋な関数(値の検証・変換・知らせの選び分けなど)は、使う部品に近い `logic/` に置く。
