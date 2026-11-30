@@ -3,6 +3,8 @@ import { type ReactNode, useState } from "react";
 import { Text } from "@analemma/ui/layout";
 import { ScrollView } from "@analemma/ui/primitives/navigation";
 
+import { searchChoices } from "./logic/search-choices";
+
 import { TagSearchField } from "@/features/images/tags/tag-search-field";
 import { LibraryBand } from "@/features/images/ui/tags/library-band";
 import { TagSuggestion } from "@/features/images/ui/tags/tag-suggestion";
@@ -37,7 +39,7 @@ export const FilterPicker = ({
 }: Props): ReactNode => {
   const t = useTranslate();
   const [query, setQuery] = useState("");
-  const filtered = choices.filter(({ name }) => name.includes(query.trim()));
+  const filtered = searchChoices(choices, { query, searchable });
 
   return (
     <>

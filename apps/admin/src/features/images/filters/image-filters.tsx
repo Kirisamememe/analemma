@@ -3,7 +3,7 @@ import { type ReactNode, type RefObject, useState } from "react";
 import { FilterChip } from "./filter-chip";
 import { FilterConditions, type ChangeImageFilter } from "./filter-conditions";
 import { type FilterChoice, FilterPicker } from "./filter-picker";
-import { filterableTags } from "./logic/filterable-tags";
+import { filterableTags, vanishingTagIds } from "./logic/filterable-tags";
 import { MatchCountsContext } from "./match-counts-context";
 
 import type { ApiOutputs } from "@/api/api-types";
@@ -94,6 +94,11 @@ export const ImageFilters = ({
     });
   };
 
+  const pickVanishingTag = (id: string) => {
+    pickTag(id);
+    all.current?.focus();
+  };
+
   const selected = Array.isArray(options.tags) ? options.tags : [];
   const multiple = selected.length > 1;
 
@@ -103,6 +108,13 @@ export const ImageFilters = ({
 
   if (tags._tag === "Loaded" && total !== undefined && untagged !== undefined) {
     const shown = filterableTags(tags.data.tags, selected);
+    const vanishing = vanishingTagIds(shown, selected);
+
+    const pickerOf = (id: string) => {
+      if (id === "all") return onClear;
+
+      return vanishing.has(id) ? pickVanishingTag : pickTag;
+    };
 
     const choices: FilterChoice[] = [
       {
@@ -150,7 +162,7 @@ export const ImageFilters = ({
             count={chip.count}
             selected={chip.selected}
             ref={chip.id === "all" ? all : null}
-            onPick={chip.id === "all" ? onClear : pickTag}
+            onPick={pickerOf(chip.id)}
           />
         ))}
       />

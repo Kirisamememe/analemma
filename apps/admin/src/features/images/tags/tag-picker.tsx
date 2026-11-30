@@ -13,7 +13,7 @@ import { useTranslate } from "@/i18n/use-translate";
 
 /** 画像に付けるタグの候補と操作。 */
 type TagPickerProps = {
-  /** 管理者が決めた順に並べた候補。 */
+  /** server が返す順に並べた候補。 */
   tags: readonly PhotoTag[];
   /** 画像に付いているタグ。 */
   selected: readonly PhotoTag[];

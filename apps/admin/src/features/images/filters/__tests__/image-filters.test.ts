@@ -122,3 +122,36 @@ test("画像が付いていないタグは絞り込みに出さず、選んで�
   expect(screen.getByRole("button", { name: shore.name })).toBeDefined();
   expect(screen.queryByRole("button", { name: print.name })).toBeNull();
 });
+
+test("選んでいる画像の付いていないタグをキーボードで外してチップが消えるときは「すべて」に、残るタグのチップは自分に focus を保つ", async () => {
+  const server = createImageRoutes({
+    tags: [shore, dusk, print],
+    images: [{ title: "港", tags: [shore, dusk] }],
+  });
+
+  const tags = encodeURIComponent(JSON.stringify([print.id, shore.id]));
+  renderApp({ path: `/images?tags=${tags}`, routes: server.routes });
+  const user = userEvent.setup();
+
+  const unused = await screen.findByRole("button", {
+    name: print.name,
+    pressed: true,
+  });
+
+  unused.focus();
+  await user.keyboard("{Enter}");
+
+  await waitFor(() => {
+    expect(screen.queryByRole("button", { name: print.name })).toBeNull();
+  });
+
+  expect(document.activeElement).toBe(
+    screen.getByRole("button", { name: "すべて" }),
+  );
+
+  const used = screen.getByRole("button", { name: shore.name, pressed: true });
+  used.focus();
+  await user.keyboard("{Enter}");
+  await screen.findByRole("button", { name: shore.name, pressed: false });
+  expect(document.activeElement).toBe(used);
+});
