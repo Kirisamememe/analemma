@@ -20,7 +20,6 @@ export const page = {
   content: {},
   published: false,
   publishedAt: null,
-  position: 0,
   createdAt: date,
   updatedAt: date,
 } satisfies ApiOutputs["admin"]["fixedPages"]["get"];

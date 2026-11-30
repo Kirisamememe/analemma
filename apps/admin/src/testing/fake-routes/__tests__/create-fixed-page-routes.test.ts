@@ -6,7 +6,6 @@ import { createFixedPageRoutes } from "@/testing/fake-routes/create-fixed-page-r
 
 const ABOUT_ID = "019a0000-0000-7000-8000-000000000001";
 const COLOPHON_ID = "019a0000-0000-7000-8000-000000000002";
-const MISSING_ID = "019a0000-0000-7000-8000-0000000000ff";
 
 const setUp = () => {
   const server = createFixedPageRoutes({
@@ -39,7 +38,7 @@ const titles = async (api: ReturnType<typeof setUp>["api"]) =>
   (await api.admin.fixedPages.list()).pages.map(({ title }) => title);
 
 describe("createFixedPageRoutes", () => {
-  test("一覧は並び順で返し、種類のラベルと定義も返す", async () => {
+  test("一覧は作った順に返し、種類のラベルと定義も返す", async () => {
     const { api } = setUp();
 
     expect(await titles(api)).toEqual(["About", "Colophon"]);
@@ -207,37 +206,6 @@ describe("createFixedPageRoutes", () => {
     ).toMatchObject({ published: false, publishedAt: null });
   });
 
-  test("並べ直しは渡した順に振り直し、ID が食い違えば ORDER_MISMATCH で断る", async () => {
-    const { api } = setUp();
-
-    expect(
-      (
-        await api.admin.fixedPages.reorder({
-          ids: [COLOPHON_ID.toUpperCase(), ABOUT_ID],
-        })
-      ).pages.map(({ title }) => title),
-    ).toEqual(["Colophon", "About"]);
-    expect(
-      (await safe(api.admin.fixedPages.reorder({ ids: [ABOUT_ID] }))).error,
-    ).toMatchObject({ code: "ORDER_MISMATCH" });
-    expect(
-      (
-        await safe(
-          api.admin.fixedPages.reorder({ ids: [ABOUT_ID, MISSING_ID] }),
-        )
-      ).error,
-    ).toMatchObject({ code: "ORDER_MISMATCH" });
-    expect(
-      (
-        await safe(
-          api.admin.fixedPages.reorder({
-            ids: [ABOUT_ID, ABOUT_ID.toUpperCase()],
-          }),
-        )
-      ).error,
-    ).toMatchObject({ code: "ORDER_MISMATCH" });
-  });
-
   test("削除したページは一覧から消え、無いページの操作は NOT_FOUND にする", async () => {
     const { api } = setUp();
 
@@ -261,23 +229,19 @@ describe("createFixedPageRoutes", () => {
   test("次の1回だけ、決めた応答を返す", async () => {
     const { api, server } = setUp();
 
-    server.replyNext("admin/fixedPages/reorder", () => ({
-      error: "ORDER_MISMATCH",
+    server.replyNext("admin/fixedPages/publish", () => ({
+      error: "NOT_FOUND",
     }));
 
     expect(
-      (
-        await safe(
-          api.admin.fixedPages.reorder({ ids: [COLOPHON_ID, ABOUT_ID] }),
-        )
-      ).error,
-    ).toMatchObject({ code: "ORDER_MISMATCH" });
+      (await safe(api.admin.fixedPages.publish({ id: COLOPHON_ID }))).error,
+    ).toMatchObject({ code: "NOT_FOUND" });
     expect(
-      await api.admin.fixedPages.reorder({ ids: [COLOPHON_ID, ABOUT_ID] }),
-    ).toMatchObject({ pages: [{ id: COLOPHON_ID }, { id: ABOUT_ID }] });
-    expect(server.pages().map(({ slug }) => slug)).toEqual([
-      "colophon",
-      "about",
+      await api.admin.fixedPages.publish({ id: COLOPHON_ID }),
+    ).toMatchObject({ id: COLOPHON_ID, published: true });
+    expect(server.pages().map(({ published }) => published)).toEqual([
+      true,
+      true,
     ]);
   });
 });

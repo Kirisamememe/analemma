@@ -1,0 +1,1 @@
+ALTER TABLE "fixed_page" DROP COLUMN "position";

@@ -56,7 +56,7 @@ export type AnalemmaClient = {
       kind: K,
       slug: string,
     ) => Promise<FixedPage<K> | undefined>;
-    /** 公開している固定ページを、並び順に並べる。 */
+    /** 公開している固定ページを、作った順に並べる。 */
     readonly list: (filter?: FixedPageFilter) => Promise<FixedPageSummary[]>;
   };
 };

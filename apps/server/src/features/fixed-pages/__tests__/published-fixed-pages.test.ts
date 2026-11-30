@@ -110,26 +110,12 @@ describe("固定ページの公開", () => {
     ).toBe("NOT_FOUND");
   });
 
-  test("一覧は、公開しているページだけを並び順に返し、種類で絞れること", async () => {
+  test("一覧は、公開しているページだけを作った順に返し、種類で絞れること", async () => {
     await using server = await createTestClient();
 
     await prepareTestKinds(server, [profile, colophon]);
 
     const admin = server.client.admin.fixedPages;
-
-    const about = await admin.create({
-      kind: "profile",
-      slug: "about",
-      title: "自己紹介",
-      content: { headline: "こんにちは" },
-    });
-
-    const draft = await admin.create({
-      kind: "profile",
-      slug: "draft",
-      title: "下書き",
-      content: { headline: "まだ" },
-    });
 
     const site = await admin.create({
       kind: "colophon",
@@ -138,9 +124,22 @@ describe("固定ページの公開", () => {
       content: { body: "Bun で動く。" },
     });
 
+    const about = await admin.create({
+      kind: "profile",
+      slug: "about",
+      title: "自己紹介",
+      content: { headline: "こんにちは" },
+    });
+
+    await admin.create({
+      kind: "profile",
+      slug: "draft",
+      title: "下書き",
+      content: { headline: "まだ" },
+    });
+
     await admin.publish({ id: about.id });
     await admin.publish({ id: site.id });
-    await admin.reorder({ ids: [site.id, draft.id, about.id] });
 
     const list = server.internal().public.fixedPages.list;
 

@@ -1,7 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
   index,
-  integer,
   jsonb,
   pgTable,
   text,
@@ -24,7 +23,6 @@ export const fixedPage = pgTable(
     slug: text("slug").notNull().unique(),
     title: text("title").notNull(),
     content: jsonb("content").notNull(),
-    position: integer("position").notNull(),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),

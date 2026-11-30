@@ -15,12 +15,6 @@ export type PublicationChange = {
   readonly published: boolean;
 };
 
-/** 固定ページを並べ直した結果。 */
-export type ReorderFixedPagesResult = {
-  /** どの結果か。 */
-  readonly _tag: "Reordered" | "OrderMismatch";
-};
-
 /** 固定ページを公開するか、非公開に戻す。 */
 export const setPublication = async (
   api: ApiClient,
@@ -38,17 +32,4 @@ export const setPublication = async (
   }
 
   return { _tag: result.data.published ? "Published" : "Unpublished" };
-};
-
-/** すべての固定ページの ID を、並べたい順に送る。 */
-export const reorderFixedPages = async (
-  api: ApiClient,
-  ids: readonly string[],
-): Promise<ReorderFixedPagesResult> => {
-  const result = await callApi(
-    api.admin.fixedPages.reorder({ ids: [...ids] }),
-    ["ORDER_MISMATCH"],
-  );
-
-  return { _tag: result._tag === "Succeeded" ? "Reordered" : "OrderMismatch" };
 };

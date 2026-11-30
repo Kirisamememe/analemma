@@ -45,7 +45,6 @@ export const fixedPageSummary = z.object({
     .datetime({ offset: true })
     .nullable()
     .describe("公開した日時。公開していなければ null。"),
-  position: z.int().describe("並び順。小さいほど前。"),
   createdAt: z.iso.datetime({ offset: true }).describe("作った日時。"),
   updatedAt: z.iso
     .datetime({ offset: true })

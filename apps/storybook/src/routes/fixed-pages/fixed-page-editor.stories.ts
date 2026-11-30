@@ -103,7 +103,6 @@ const PAGE = {
   title: "このサイトについて",
   published: true,
   publishedAt: DATE,
-  position: 0,
   createdAt: DATE,
   updatedAt: DATE,
   content: {

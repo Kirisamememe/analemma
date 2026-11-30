@@ -1,9 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import {
-  reorderFixedPages,
-  setPublication,
-} from "@/features/fixed-pages/list/queries/fixed-page-actions";
+import { setPublication } from "@/features/fixed-pages/list/queries/fixed-page-actions";
 import { createFakeApi } from "@/testing/create-fake-api";
 import { createFixedPageRoutes } from "@/testing/fake-routes/create-fixed-page-routes";
 
@@ -48,31 +45,6 @@ describe("setPublication", () => {
       await setPublication(api, { id: MISSING_ID, published: true }),
     ).toEqual({
       _tag: "NotFound",
-    });
-  });
-});
-
-describe("reorderFixedPages", () => {
-  test("並べ直し、ほかで増えたページがあれば OrderMismatch にする", async () => {
-    const { api, server, about, colophon } = setUp();
-
-    expect(await reorderFixedPages(api, [colophon, about])).toEqual({
-      _tag: "Reordered",
-    });
-    expect(server.pages().map(({ slug }) => slug)).toEqual([
-      "colophon",
-      "about",
-    ]);
-
-    await api.admin.fixedPages.create({
-      kind: "page",
-      slug: "contact",
-      title: "Contact",
-      content: {},
-    });
-
-    expect(await reorderFixedPages(api, [about, colophon])).toEqual({
-      _tag: "OrderMismatch",
     });
   });
 });

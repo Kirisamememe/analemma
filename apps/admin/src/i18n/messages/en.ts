@@ -257,12 +257,6 @@ export const en = {
   "fixedPages.loadFailed": "Could not load fixed pages",
   "fixedPages.emptyTitle": "No fixed pages yet",
   "fixedPages.emptyDescription": "Fixed pages you create will be listed here.",
-  "fixedPages.reorderHint": "Drag a handle on the left to change the order.",
-  "fixedPages.savingOrder": "Saving the order",
-  "fixedPages.reordered": "The order was saved.",
-  "fixedPages.orderMismatch":
-    "The order could not be saved because fixed pages were added or deleted elsewhere. The list was reloaded, so please reorder again.",
-  "fixedPages.reorderFailed": "Could not save the order. Please try again.",
   "fixedPages.published": "Published",
   "fixedPages.unpublished": "Unpublished",
   "fixedPages.details": "{{slug}} · {{kind}} · Updated {{updated}}",

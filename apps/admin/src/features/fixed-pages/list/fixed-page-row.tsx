@@ -65,7 +65,7 @@ export const FixedPageRow = ({
   });
 
   return (
-    <ActionListRow card>
+    <ActionListRow>
       <Stack gap={1}>
         <Cluster gap={2}>
           <Text as="span" variant="label">

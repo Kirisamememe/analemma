@@ -32,7 +32,7 @@ export type FakeFixedPageSeed = {
 export type FakeFixedPageState = {
   /** 種類の定義。 */
   readonly kinds?: readonly KindDefinitionInput[];
-  /** 並び順に並べた固定ページ。 */
+  /** 作った順に並べた固定ページ。 */
   readonly pages?: readonly FakeFixedPageSeed[];
 };
 
@@ -45,7 +45,6 @@ type FixedPagePath =
   | "admin/fixedPages/get"
   | "admin/fixedPages/list"
   | "admin/fixedPages/publish"
-  | "admin/fixedPages/reorder"
   | "admin/fixedPages/unpublish"
   | "admin/fixedPages/update"
   | "admin/kinds/get"
@@ -152,7 +151,7 @@ export const createFixedPageRoutes = ({
 
   const kindsCreatedAt = now();
   const kinds = kindSeeds.map((seed) => kindDefinition.parse(seed));
-  let pages: FakeFixedPage[] = pageSeeds.map((seed, position) => {
+  let pages: FakeFixedPage[] = pageSeeds.map((seed) => {
     const moment = now();
 
     return {
@@ -162,7 +161,6 @@ export const createFixedPageRoutes = ({
       title: seed.title,
       published: seed.published ?? false,
       publishedAt: seed.published === true ? moment : null,
-      position,
       createdAt: moment,
       updatedAt: moment,
       content: seed.content ?? {},
@@ -205,9 +203,7 @@ export const createFixedPageRoutes = ({
   const sorted = (): FakeFixedPage[] =>
     pages.toSorted(
       (a, b) =>
-        a.position - b.position ||
-        a.createdAt.localeCompare(b.createdAt) ||
-        a.id.localeCompare(b.id),
+        a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id),
     );
 
   const kindSummaryOf = ({ name, label }: KindDefinition) => ({
@@ -266,7 +262,6 @@ export const createFixedPageRoutes = ({
           title: input.title,
           published: false,
           publishedAt: null,
-          position: Math.max(-1, ...pages.map(({ position }) => position)) + 1,
           createdAt: moment,
           updatedAt: moment,
           content: input.content,
@@ -341,29 +336,6 @@ export const createFixedPageRoutes = ({
                   replacePage({ ...page, published: false, publishedAt: null }),
                 ),
               };
-        },
-      ),
-      "admin/fixedPages/reorder": handle(
-        "admin/fixedPages/reorder",
-        (input) => {
-          const ids = input.ids.map((id) => id.toLowerCase());
-
-          if (
-            ids.length !== pages.length ||
-            new Set(ids).size !== ids.length ||
-            ids.some((id) => findPage(id) === undefined)
-          ) {
-            return { error: "ORDER_MISMATCH" };
-          }
-
-          pages = pages.map((page) => ({
-            ...page,
-            position: ids.indexOf(page.id),
-          }));
-
-          return {
-            output: { pages: sorted().map((page) => summaryOf(page)) },
-          };
         },
       ),
       "admin/fixedPages/delete": handle("admin/fixedPages/delete", (input) => {

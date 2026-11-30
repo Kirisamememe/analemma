@@ -91,24 +91,3 @@ export const LoadFailed: Story = {
     }),
   },
 };
-
-export const SavingOrder: Story = {
-  args: {
-    /** 並べ直しに答えない server(並べ直すと、送っている間の画面のまま止まる)。 */
-    createRoutes: () => ({
-      ...createFixedPageRoutes(STATE).routes,
-      "admin/fixedPages/reorder": async () =>
-        pendingReply<FakeReply<"admin/fixedPages/reorder">>(),
-    }),
-  },
-};
-
-export const OrderMismatch: Story = {
-  args: {
-    /** 並べ直しを ORDER_MISMATCH で断る server。 */
-    createRoutes: () => ({
-      ...createFixedPageRoutes(STATE).routes,
-      "admin/fixedPages/reorder": () => ({ error: "ORDER_MISMATCH" }),
-    }),
-  },
-};
