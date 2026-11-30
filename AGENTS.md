@@ -1,6 +1,6 @@
 # Analemma
 
-個人サイトのためのヘッドレス CMS。ワークスペースの役割は `README.md`、決めたことの理由は `DECISIONS.md` にある。
+個人サイトのためのヘッドレス CMS。ワークスペースの役割は `README.md`、決めたことの理由は `DECISIONS.md`、これから作るものを含む全体の設計は `docs/design/` にある。
 
 - 手元に `AGENTS.local.md` があれば、必ず読む(コミットしないファイル。手元の環境だけの約束がある)。
 - `apps/server`・`apps/admin`・`packages/ui`・`tooling` のファイルを触るときは、そのフォルダの `AGENTS.md` と `DECISIONS.md` も読む。
@@ -118,7 +118,7 @@ Next.js、Better Auth、Effect(考え方だけを取り入れる)、ESLint と t
 
 ユーザーと話して決める。実装の都合で勝手に決めない。
 
-- コンテンツモデル(最初から持つ型、何を主役にするか)。
+- コンテンツモデルのうち、`docs/design/content-model.md` の「まだ決めていないこと」に挙げたもの。
 - 和文の全文検索(pg_bigm・PGroonga など)。
 - 本番の Postgres の置き場所とバックアップ。実行用のロールを DML だけに絞るか。
 - ライセンス。
