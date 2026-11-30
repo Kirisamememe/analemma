@@ -8,7 +8,7 @@ type SizedImage = {
   readonly height: number;
 };
 
-/** 同じ写真の、幅の違う候補(幅の昇順)。 */
+/** 同じ画像の、幅の違う候補(幅の昇順)。 */
 export type DeliveryImages = readonly SizedImage[];
 
 const MIN_TILE_ASPECT = 1 / 2;

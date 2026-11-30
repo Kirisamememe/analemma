@@ -34,14 +34,14 @@ test("候補が収まらないときは、タグのスクロールバーから�
   );
   const user = userEvent.setup();
   render(
-    <TagPopover trigger="add" label="タグを付ける" title="写真に付けるタグ">
+    <TagPopover trigger="add" label="タグを付ける" title="画像に付けるタグ">
       夕景
     </TagPopover>,
   );
   await user.click(screen.getByRole("button", { name: "タグを付ける" }));
 
   const bar = await screen.findByRole("scrollbar", {
-    name: "写真に付けるタグ",
+    name: "画像に付けるタグ",
   });
 
   bar.focus();

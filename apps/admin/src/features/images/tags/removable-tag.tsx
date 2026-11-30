@@ -7,7 +7,7 @@ import { AssignedTag } from "@/features/images/ui/tags/assigned-tag";
 type Props = PhotoTag & {
   /** 外すボタンの読み上げ名。 */
   removeLabel: string;
-  /** 写真の編集中に取り外しを止めるか。 */
+  /** 画像の編集中に取り外しを止めるか。 */
   isDisabled: boolean;
   /** タグを外すときに focus を戻す先。 */
   focusRef?: RefObject<HTMLElement | null>;
@@ -15,7 +15,7 @@ type Props = PhotoTag & {
   onRemove: (tag: PhotoTag, assigned: false) => void;
 };
 
-/** 写真に付けたタグを、そのタグのIDで外す。 */
+/** 画像に付けたタグを、そのタグのIDで外す。 */
 export const RemovableTag = ({
   id,
   name,

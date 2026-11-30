@@ -13,7 +13,7 @@ const mountain = { name: "山", id: "019b0000-0000-7000-8000-00000000000a" };
 const sea = { name: "海", id: "019b0000-0000-7000-8000-00000000000b" };
 
 test.each([
-  { moved: false, expected: "確定した先頭の写真に focus を移す" },
+  { moved: false, expected: "確定した先頭の画像に focus を移す" },
   { moved: true, expected: "管理者が移ったボタンに focus を残す" },
 ])("絞り込みを再試行したとき、$expected", async ({ moved }) => {
   const { routes } = createImageRoutes({

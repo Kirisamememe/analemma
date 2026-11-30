@@ -8,7 +8,7 @@ import { LibraryBand } from "@/features/images/ui/tags/library-band";
 type Values = Pick<ImageText, "title" | "description">;
 
 type UploadPhotoFieldsProps = {
-  /** 選択した写真の現在の入力値。 */
+  /** 選択した画像の現在の入力値。 */
   values: Values;
   /** タイトルの下に置くタグの選択欄。 */
   tags?: ReactNode;
@@ -18,7 +18,7 @@ type UploadPhotoFieldsProps = {
   onChange: (changes: Partial<Values>) => void;
 };
 
-/** 選択した写真のタイトルと説明の入力欄。 */
+/** 選択した画像のタイトルと説明の入力欄。 */
 export const UploadPhotoFields = ({
   values,
   tags,

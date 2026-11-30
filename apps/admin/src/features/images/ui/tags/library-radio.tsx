@@ -48,7 +48,7 @@ export type LibraryOption<Value extends string> = {
 };
 
 type Props<Value extends string> = {
-  /** タグの条件か、写真の並び順か。 */
+  /** タグの条件か、画像の並び順か。 */
   variant: "match" | "order";
   /** 同じ条件を選ぶ radio の名前。 */
   name: string;

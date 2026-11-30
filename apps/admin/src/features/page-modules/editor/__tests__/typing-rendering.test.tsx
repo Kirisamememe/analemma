@@ -51,7 +51,7 @@ test("repeat の要素に文字を入力しても、ほかの入力欄とほか�
     pageModules: [
       {
         ...page,
-        content: { caption: "写真", rows: [{ body: "1" }, { body: "2" }] },
+        content: { caption: "画像", rows: [{ body: "1" }, { body: "2" }] },
       },
     ],
   });

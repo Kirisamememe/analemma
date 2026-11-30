@@ -10,12 +10,12 @@ afterEach(cleanup);
 
 const paged = () =>
   createImageRoutes(
-    Array.from({ length: 52 }, (_, index) => ({ title: `写真 ${index + 1}` })),
+    Array.from({ length: 52 }, (_, index) => ({ title: `画像 ${index + 1}` })),
   );
 
 const more = () => screen.findByRole("button", { name: "さらに読み込む" });
 
-test("写真から戻ると、続きを読み直さずに元の写真へ戻り、別のタブへ出た後は最初から読む", async () => {
+test("画像から戻ると、続きを読み直さずに元の画像へ戻り、別のタブへ出た後は最初から読む", async () => {
   const server = paged();
 
   const { calls, history } = renderApp({
@@ -29,8 +29,8 @@ test("写真から戻ると、続きを読み直さずに元の写真へ戻り�
   const user = userEvent.setup();
 
   await user.click(await more());
-  await user.click(await screen.findByRole("link", { name: /写真 52/v }));
-  await screen.findByRole("heading", { name: "写真 52" });
+  await user.click(await screen.findByRole("link", { name: /画像 52/v }));
+  await screen.findByRole("heading", { name: "画像 52" });
   await user.click(screen.getByRole("button", { name: "非公開にする" }));
   await user.click(
     within(await screen.findByRole("dialog")).getByRole("button", {
@@ -41,7 +41,7 @@ test("写真から戻ると、続きを読み直さずに元の写真へ戻り�
   await user.click(screen.getByRole("link", { name: "一覧へ" }));
 
   const selected = await screen.findByRole("link", {
-    name: /写真 52.*非公開/v,
+    name: /画像 52.*非公開/v,
   });
 
   await waitFor(() => {
@@ -55,11 +55,11 @@ test("写真から戻ると、続きを読み直さずに元の写真へ戻り�
   await user.click(screen.getByRole("link", { name: "ホーム" }));
   await user.click(await screen.findByRole("link", { name: "画像" }));
   await more();
-  expect(screen.queryByRole("link", { name: /写真 52/v })).toBeNull();
+  expect(screen.queryByRole("link", { name: /画像 52/v })).toBeNull();
   expect(lists()).toBe(3);
 });
 
-test("続きを読めなかった後に写真から戻っても、元の50枚を見ながら続きを取り直せる", async () => {
+test("続きを読めなかった後に画像から戻っても、元の50枚を見ながら続きを取り直せる", async () => {
   const server = paged();
 
   let disconnected = true;
@@ -80,16 +80,16 @@ test("続きを読めなかった後に写真から戻っても、元の50枚を
     { name: "続きの画像を読み込めませんでした" },
     { timeout: 8000 },
   );
-  await user.click(screen.getByRole("link", { name: /写真 50/v }));
-  await screen.findByRole("heading", { name: "写真 50" });
+  await user.click(screen.getByRole("link", { name: /画像 50/v }));
+  await screen.findByRole("heading", { name: "画像 50" });
   await user.click(screen.getByRole("link", { name: "一覧へ" }));
-  await screen.findByRole("link", { name: /写真 50/v });
+  await screen.findByRole("link", { name: /画像 50/v });
   disconnected = false;
   await user.click(await screen.findByRole("button", { name: "もう一度試す" }));
-  await screen.findByRole("link", { name: /写真 52/v });
+  await screen.findByRole("link", { name: /画像 52/v });
 }, 15_000);
 
-test("画像一覧を裏で更新できなくても、写真を残してその場で取り直せる", async () => {
+test("画像一覧を裏で更新できなくても、画像を残してその場で取り直せる", async () => {
   const server = createImageRoutes([{ title: "山の朝" }]);
   let offline = false;
 

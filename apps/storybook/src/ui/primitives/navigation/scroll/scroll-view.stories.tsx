@@ -7,14 +7,14 @@ import { SnapItem } from "@analemma/ui/primitives/navigation/scroll/snap-item";
 
 const months = Array.from(
   { length: 12 },
-  (_, index) => `${String(index + 1)}月の写真`,
+  (_, index) => `${String(index + 1)}月の画像`,
 );
 
 const meta = {
   title: "primitives/ScrollView",
   component: ScrollView,
   parameters: { stage: "fill" },
-  args: { label: "月ごとの写真", orientation: "horizontal", children: null },
+  args: { label: "月ごとの画像", orientation: "horizontal", children: null },
 } satisfies Meta<typeof ScrollView>;
 
 export default meta;
@@ -72,4 +72,4 @@ export const PopoverInset: Story = {
   args: { ...Vertical.args, inset: "popover" },
 };
 
-export const Fits: Story = { args: { children: <Text>1月の写真</Text> } };
+export const Fits: Story = { args: { children: <Text>1月の画像</Text> } };

@@ -5,7 +5,7 @@ import { useImagePageFocus } from "../use-image-page-focus";
 
 afterEach(cleanup);
 
-test("待っている間に別のページが届いても focus を移さず、対象ページに選べる写真がなければキャンセルへ移す", () => {
+test("待っている間に別のページが届いても focus を移さず、対象ページに選べる画像がなければキャンセルへ移す", () => {
   const trigger = document.createElement("button");
   const cancel = document.createElement("button");
   const list = document.createElement("ul");

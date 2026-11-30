@@ -8,7 +8,7 @@ type ViewerActionsProps = {
   children: ReactNode;
 };
 
-/** 写真を送る間、見た目を保って画像の変更を止める操作。 */
+/** 画像を送る間、見た目を保って画像の変更を止める操作。 */
 export const ViewerActions = ({
   disabled,
   children,

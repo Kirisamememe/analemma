@@ -1,7 +1,7 @@
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
-/** カルーセルの写真・重ねる表示・操作の見た目。 */
+/** カルーセルの画像・重ねる表示・操作の見た目。 */
 export const carouselStyle = tv({
   slots: {
     strip: "flex items-center gap-2 py-1",

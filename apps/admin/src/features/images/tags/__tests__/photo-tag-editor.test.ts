@@ -11,7 +11,7 @@ import { samplePhoto } from "@/testing/sample-photos";
 
 afterEach(cleanup);
 
-test("タグ名の入力では写真とそのタグ欄を描き直さず、作成に失敗しても名前を保って再試行できる", async () => {
+test("タグ名の入力では画像とそのタグ欄を描き直さず、作成に失敗しても名前を保って再試行できる", async () => {
   const tag = { id: crypto.randomUUID(), name: "森" };
 
   const server = createImageRoutes([
@@ -25,7 +25,7 @@ test("タグ名の入力では写真とそのタグ欄を描き直さず、作�
 
   const visibleCapsules = () =>
     capsuleRenders.mock.calls.filter(
-      ([{ removeLabel }]) => removeLabel === "森をこの写真から外す",
+      ([{ removeLabel }]) => removeLabel === "森をこの画像から外す",
     ).length;
 
   renderApp({

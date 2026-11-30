@@ -14,7 +14,7 @@ import { withAppProviders } from "@/testing/hook-wrappers";
 
 afterEach(cleanup);
 
-test("1枚を選択・解除すると、その写真の選択状態と枚数が更新され、ほかのタイルと Dialog は再描画されない", async () => {
+test("1枚を選択・解除すると、その画像の選択状態と枚数が更新され、ほかのタイルと Dialog は再描画されない", async () => {
   const { routes } = createImageRoutes([
     { title: "海" },
     { title: "山" },

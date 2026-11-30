@@ -1,6 +1,6 @@
 import type { ApiClientOptions } from "../create-api-client";
 
-/** 管理画面から送り、写真の転送中はブラウザが報告する進み具合を渡す。 */
+/** 管理画面から送り、画像の転送中はブラウザが報告する進み具合を渡す。 */
 export const sendBrowserRequest: ApiClientOptions["fetch"] = async (
   request,
   init,

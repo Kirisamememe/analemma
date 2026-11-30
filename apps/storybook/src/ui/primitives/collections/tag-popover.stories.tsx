@@ -19,5 +19,5 @@ export default meta;
 export const Filter: StoryObj<typeof meta> = {};
 
 export const Assign: StoryObj<typeof meta> = {
-  args: { trigger: "add", label: "タグを付ける", title: "写真に付けるタグ" },
+  args: { trigger: "add", label: "タグを付ける", title: "画像に付けるタグ" },
 };

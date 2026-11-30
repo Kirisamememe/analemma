@@ -25,7 +25,7 @@ const send = async (
   }
 };
 
-/** 写真1枚を送り、作った画像か、受けない形式だったか、受付が埋まっていたか、セッションが切れたことを返す。 */
+/** 画像1枚を送り、server が作った画像か、受けない形式だったか、受付が埋まっていたか、セッションが切れたことを返す。 */
 export const uploadPhoto = async (api: ApiClient, request: PhotoRequest) => {
   const result = await send(api, request);
 
@@ -40,6 +40,6 @@ export const uploadPhoto = async (api: ApiClient, request: PhotoRequest) => {
     : ({ _tag: "Unsupported" } as const);
 };
 
-/** 送った写真の変換の結果を取り直す、query のキー。 */
+/** 送った画像の変換の結果を取り直す、query のキー。 */
 export const uploadConversionKey = (imageId: string | null) =>
   ["admin", "images", "upload-conversion", imageId] as const;

@@ -8,7 +8,7 @@ type Props = {
   name: string;
   /** このタグを選んでいるか。 */
   selected: boolean;
-  /** このタグが付いている写真の枚数。 */
+  /** このタグが付いている画像の枚数。 */
   count: number;
   /** 単位を含む読み上げ用の枚数。 */
   description: string;

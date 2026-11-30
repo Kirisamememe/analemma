@@ -19,7 +19,7 @@ type TagRowProps = Pick<ImageTag, "id" | "name" | "imageCount"> & {
   second: string | undefined;
 };
 
-/** タグの使用枚数と写真を、名前の変更・削除の操作と並べる。 */
+/** タグの使用枚数と画像を、名前の変更・削除の操作と並べる。 */
 export const TagRow = ({
   id,
   name,

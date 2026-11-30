@@ -25,7 +25,7 @@ type BackProps = {
   back: RefObject<HTMLAnchorElement | null>;
 };
 
-/** 表示中の写真と情報、前後へのリンク、読み込みと失敗の知らせ。 */
+/** 表示中の画像と情報、前後へのリンク、読み込みと失敗の知らせ。 */
 export const PhotoVisitContent = ({ back }: BackProps): ReactNode => {
   const state = use(ImageViewerContext);
 
@@ -136,7 +136,7 @@ export const PhotoVisitContent = ({ back }: BackProps): ReactNode => {
   );
 
   const shownDirection = shown?.id === id ? direction : undefined;
-  const empty = shown === undefined ? query._tag : undefined; // 写真を出せていないときの、取得の状態
+  const empty = shown === undefined ? query._tag : undefined; // 画像を出せていないときの、取得の状態
 
   return (
     <ViewerVisit

@@ -17,7 +17,7 @@ type ImageInfoProps = Pick<
   "title" | "description" | "alt" | "status" | "createdAt"
 > &
   Parameters<typeof toShotInfo>[0] & {
-    /** 前後の写真の取得に失敗したときの案内。 */
+    /** 前後の画像の取得に失敗したときの案内。 */
     navigationError?: ReactNode;
   };
 

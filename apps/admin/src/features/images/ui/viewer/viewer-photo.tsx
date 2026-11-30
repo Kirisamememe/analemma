@@ -12,7 +12,7 @@ import {
 import { ErrorState } from "@/components/states/ui/error-state";
 import { useTranslate } from "@/i18n/use-translate";
 
-const ENTER_FROM = { next: "right", previous: "left" } as const; // 次の写真は右から、前の写真は左から入る
+const ENTER_FROM = { next: "right", previous: "left" } as const; // 次の画像は右から、前の画像は左から入る
 
 const photo = tv({
   slots: {
@@ -48,17 +48,17 @@ type ViewerPhotoProps = {
   smallest: DeliveryImages[number];
   /** 最大の画像。 */
   largest: DeliveryImages[number];
-  /** 写真の代替テキスト。 */
+  /** 画像の代替テキスト。 */
   alt: string;
-  /** 読み込みを待っている次の写真か。 */
+  /** 読み込みを待っている次の画像か。 */
   pending?: boolean;
-  /** 写真を送った向き。 */
+  /** 画像を送った向き。 */
   direction?: "previous" | "next" | undefined;
-  /** 写真の読み込みが成功または失敗したときに呼ぶ関数。 */
+  /** 画像の読み込みが成功または失敗したときに呼ぶ関数。 */
   onSettled?: (() => void) | undefined;
 };
 
-/** 写真と配信中・配信失敗のお知らせ。 */
+/** 画像と配信中・配信失敗のお知らせ。 */
 export const ViewerPhoto = ({
   images,
   smallest,

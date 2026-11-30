@@ -17,7 +17,7 @@ import { useTranslate } from "@/i18n/use-translate";
 export type Neighbor = {
   /** 移る先。 */
   readonly href: string;
-  /** 次の写真を待っていて、この向きの移動を受け付けないか。 */
+  /** 次の画像を待っていて、この向きの移動を受け付けないか。 */
   readonly disabled?: boolean;
   /** リンクのアクセシブルな名前。 */
   readonly label: string;
@@ -27,31 +27,31 @@ export type Neighbor = {
   readonly onKeyboardNavigate?: (() => void) | undefined;
 };
 
-/** 情報と一緒に表示する前に、読み込んでおく写真。 */
+/** 情報と一緒に表示する前に、読み込んでおく画像。 */
 export type PendingPhoto = {
   /** 画像の ID。 */
   id: string;
   /** 配信用の画像の候補。 */
   images: DeliveryImages;
-  /** 写真の代替テキスト。 */
+  /** 画像の代替テキスト。 */
   alt: string;
 };
 
-/** 写真を見る画面に渡す値。 */
+/** 画像を見る画面に渡す値。 */
 type ImageViewerProps = {
   /** 表示している画像の ID。 */
   photoId?: string;
-  /** 読み込みを待っている写真。 */
+  /** 読み込みを待っている画像。 */
   pending?: PendingPhoto | undefined;
-  /** 写真や情報の取得を待つ間の案内。 */
+  /** 画像や情報の取得を待つ間の案内。 */
   waiting?: string | undefined;
-  /** 写真を送った向き。 */
+  /** 画像を送った向き。 */
   direction?: "previous" | "next" | undefined;
   /** 画像を切り替えられるときに呼ぶ関数。 */
   onSettled?: ((id: string) => void) | undefined;
   /** 配信用の画像(幅の昇順)。 */
   images: DeliveryImages;
-  /** 写真の alt。 */
+  /** 画像の alt。 */
   alt: string;
   /** 配信用の画像が無いときに出す文言。 */
   missing: string;
@@ -67,7 +67,7 @@ type ImageViewerProps = {
   children: ReactNode;
 };
 
-/** 写真を大きく表示し、写真の情報を添える画面。 */
+/** 画像を大きく表示し、画像の情報を添える画面。 */
 export const ImageViewer = ({
   photoId,
   pending,

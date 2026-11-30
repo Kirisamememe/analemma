@@ -1,6 +1,6 @@
 import { tv } from "@analemma/ui/tv";
 
-/** 写真と情報を並べ、狭い画面では情報を写真の下に置く。 */
+/** 画像と情報を並べ、狭い画面では情報を画像の下に置く。 */
 export const mediaLayout = tv({
   slots: {
     body: "flex grow flex-col md:min-h-0 md:flex-row",

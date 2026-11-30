@@ -51,7 +51,7 @@ export const updateImagePage =
     return { ...page, images };
   };
 
-/** 送った写真から作った画像を、一覧の最初のページに、新しく足した順を保って足す。 */
+/** 送ったファイルから作った画像を、一覧の最初のページに、新しく足した順を保って足す。 */
 export const prependImage =
   (image: ImageSummary) =>
   (page: ApiOutputs["admin"]["images"]["list"], index: number): typeof page => {

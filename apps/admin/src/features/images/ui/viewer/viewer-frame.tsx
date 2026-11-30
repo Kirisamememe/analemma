@@ -23,7 +23,7 @@ const observeBar = (header: HTMLElement | null) => {
   };
 };
 
-/** 写真を見る画面の骨組みに渡す値。 */
+/** 画像を見る画面の骨組みに渡す値。 */
 type ViewerFrameProps = {
   /** 帯の左に置く、一覧へ戻るリンク。 */
   back: ReactNode;
@@ -33,7 +33,7 @@ type ViewerFrameProps = {
   children: ReactNode;
 };
 
-/** 写真を見る画面の、暗い地と上の帯。 */
+/** 画像を見る画面の、暗い地と上の帯。 */
 export const ViewerFrame = ({
   back,
   actions,

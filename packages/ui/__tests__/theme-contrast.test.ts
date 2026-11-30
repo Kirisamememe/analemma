@@ -178,7 +178,7 @@ describe("theme.css の色の定義", () => {
     );
   });
 
-  test("on-X の色は、どれも X の塗りの色と組になる(写真の上の文字の on-media を除く)", () => {
+  test("on-X の色は、どれも X の塗りの色と組になる(画像の上の文字の on-media を除く)", () => {
     expect(FILLS.length).toBeGreaterThan(0);
     expect(
       TEXTS_ON_FILLS.filter((text) => !colors.has(text.replace(/^on-/v, ""))),

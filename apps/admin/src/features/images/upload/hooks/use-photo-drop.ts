@@ -5,7 +5,7 @@ const carriesFiles = (data: DataTransfer | null): data is DataTransfer =>
   (data.types.includes("Files") ||
     Array.from(data.items).some((item) => item.kind === "file"));
 
-/** 画像の一覧と、その上に開いた Dialog のどこに落とした写真も受け取る。 */
+/** 画像の一覧と、その上に開いた Dialog のどこに落とした画像も受け取る。 */
 export const usePhotoDrop = (
   target: HTMLElement | null,
   onFiles: (files: readonly File[]) => void,

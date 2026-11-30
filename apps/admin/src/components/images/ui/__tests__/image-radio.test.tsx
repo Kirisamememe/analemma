@@ -6,7 +6,7 @@ import { ImageRadio } from "../image-radio";
 
 afterEach(cleanup);
 
-test("写真のタイトルを押すと選べ、選択済みの写真をラジオボタンで判別できる", async () => {
+test("画像のタイトルを押すと選べ、選択済みの画像をラジオボタンで判別できる", async () => {
   const change = mock((): void => undefined);
 
   const photo = (checked: boolean) => (

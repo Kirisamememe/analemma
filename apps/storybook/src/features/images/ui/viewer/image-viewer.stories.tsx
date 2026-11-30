@@ -22,7 +22,7 @@ const back = (
 type ViewerStoryContext = {
   /** 待機中の操作ボタンを表示する設定。 */
   parameters: {
-    /** 次の写真を待っているか。 */
+    /** 次の画像を待っているか。 */
     waitingForNext?: boolean;
   };
 };
@@ -86,12 +86,12 @@ export const NoDeliveryImage: Story = {
 };
 
 export const Loading: Story = {
-  /** 写真の代わりに、読み込んでいることを出す骨組み。 */
+  /** 画像の代わりに、読み込んでいることを出す骨組み。 */
   render: () => <LoadingState label="読み込んでいます" layout="media" />,
 };
 
 export const WaitingForNext: Story = {
-  args: { waiting: "写真を読み込んでいます。" },
+  args: { waiting: "画像を読み込んでいます。" },
   parameters: { waitingForNext: true },
 };
 
@@ -107,6 +107,6 @@ export const ConversionFailed: Story = {
   args: {
     images: [],
     missing:
-      "写真を読み取れませんでした。ファイルが壊れているか、対応していない形式です。削除して、別のファイルを追加してください。",
+      "画像を読み取れませんでした。ファイルが壊れているか、対応していない形式です。削除して、別のファイルを追加してください。",
   },
 };

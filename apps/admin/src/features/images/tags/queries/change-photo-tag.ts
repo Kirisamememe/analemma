@@ -2,13 +2,13 @@ import type { ApiClient } from "@/api/api-types";
 import { callApi } from "@/api/call-api";
 import type { AdminImage } from "@/queries/image-query";
 
-/** 写真に付けるタグ。 */
+/** 画像に付けるタグ。 */
 export type PhotoTag = AdminImage["tags"][number];
 
-/** 写真追加中に送ったタグの作成を識別するキー。 */
+/** 画像追加中に送ったタグの作成を識別するキー。 */
 export const DRAFT_TAG_KEY = ["admin", "image-tags", "upload-draft"] as const;
 
-/** タグを付けるか外す写真。 */
+/** タグを付けるか外す画像。 */
 type Assignment = {
   /** 画像の ID。 */
   readonly id: string;

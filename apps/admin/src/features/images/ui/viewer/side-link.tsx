@@ -6,11 +6,11 @@ import { Link } from "@analemma/ui/primitives/navigation";
 import type { Neighbor } from "./image-viewer";
 import { viewerStyle as style } from "./viewer-styles";
 
-/** 写真の左右に重ねる、前後の画像へのリンクに渡す値。 */
+/** 画像の左右に重ねる、前後の画像へのリンクに渡す値。 */
 type SideLinkProps = {
   /** 移る先。 */
   neighbor: Neighbor;
-  /** 表示している写真からこの向きに移る。 */
+  /** 表示している画像からこの向きに移る。 */
   onMove: () => void;
   /** 向きのアイコン。 */
   icon: "chevron-left" | "chevron-right";
@@ -20,7 +20,7 @@ type SideLinkProps = {
   controlsVisible: boolean;
 };
 
-/** 写真の左右に重ねる、前後の画像へのリンク。 */
+/** 画像の左右に重ねる、前後の画像へのリンク。 */
 export const SideLink = ({
   neighbor: { href, label, attach, onKeyboardNavigate, disabled },
   onMove,

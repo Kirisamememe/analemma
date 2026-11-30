@@ -13,7 +13,7 @@ const setUp = async () => {
   const server = createImageRoutes([{ title: "港" }]);
   const [image] = server.images();
 
-  if (image === undefined) throw new Error("写真がありません");
+  if (image === undefined) throw new Error("画像がありません");
 
   const app = createTestApp({ path: "/", routes: server.routes });
 

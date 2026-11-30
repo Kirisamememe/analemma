@@ -38,7 +38,7 @@ const viewer = tv({
     next: "right-0",
     control: [
       "flex size-control items-center justify-center rounded-full",
-      "bg-scrim/60 text-on-media outline outline-fg/20", // 暗い地の上でも写真の上でも、縁が見える
+      "bg-scrim/60 text-on-media outline outline-fg/20", // 暗い地の上でも画像の上でも、縁が見える
       "transition group-hover:bg-scrim",
       "group-focus-visible:bg-scrim group-focus-visible:outline-2 group-focus-visible:-outline-offset-2 group-focus-visible:outline-current",
     ],

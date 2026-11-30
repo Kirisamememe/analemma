@@ -11,7 +11,7 @@ import { ImageFilters } from "@/features/images/filters/image-filters";
 import { PhotoUploads } from "@/features/images/upload/photo-uploads";
 import type { ImageListOptions } from "@/queries/images-query";
 
-/** 画像を、写真の縦横比を保って並べる画面。 */
+/** 画像を、画像の縦横比を保って並べる画面。 */
 export const ImagesPage = (): ReactNode => {
   const restorePosition = useImageListPosition();
   const search = useSearch({ from: "/signed-in/images" });

@@ -15,7 +15,7 @@ import { createFakeApi } from "@/testing/create-fake-api";
 test.each([
   { screen: "画像一覧", createRoutes: images.args.createRoutes, count: 12 },
   {
-    screen: "写真追加",
+    screen: "画像追加",
     createRoutes: UploadCarousel.args?.createRoutes,
     count: 12,
   },
@@ -41,7 +41,7 @@ test.each([
     count: 96,
   },
 ])(
-  "$screen の story で撮影情報と写真ごとのタグを保ち、使用中と未使用のタグを選べる",
+  "$screen の story で撮影情報と画像ごとのタグを保ち、使用中と未使用のタグを選べる",
   async ({ createRoutes, count }) => {
     if (createRoutes === undefined) {
       throw new Error("story の server が必要です");
@@ -53,7 +53,7 @@ test.each([
     expect(library).toHaveLength(count);
     const [ridge, lake] = library;
 
-    if (!ridge || !lake) throw new Error("稜線と湖の写真が必要です");
+    if (!ridge || !lake) throw new Error("稜線と湖の画像が必要です");
 
     const detail = await api.admin.images.get({ id: ridge.id });
     expect(detail.camera).toBe("FUJIFILM X-T5");

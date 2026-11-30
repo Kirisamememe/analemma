@@ -24,7 +24,7 @@ type LoadingStateProps = {
   label: string;
 } & (
   | {
-      /** 読み込む中身の形(一覧・フォーム・写真と情報)。 */
+      /** 読み込む中身の形(一覧・フォーム・画像と情報)。 */
       layout: "list" | "form" | "media";
     }
   | {

@@ -23,7 +23,7 @@ const setup = async (library = server) => {
   return { wrapper: withAppProviders(app) };
 };
 
-test("追加済みの写真を除き、キーボードで複数枚を選んで確定できる", async () => {
+test("追加済みの画像を除き、キーボードで複数枚を選んで確定できる", async () => {
   const confirm = mock((_value: unknown): void => undefined);
   render(
     <ImagePicker

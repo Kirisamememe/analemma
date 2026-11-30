@@ -6,19 +6,19 @@ import { PhotoCarousel } from "@/features/images/ui/upload/photo-carousel";
 import type { PhotoUpload } from "@/features/images/upload/logic/photo-uploads";
 import { useTranslate } from "@/i18n/use-translate";
 
-/** 送る写真のカルーセルに渡す値。 */
+/** 送る画像のカルーセルに渡す値。 */
 type UploadCarouselProps = {
-  /** 選択中の写真の状態と操作。 */
+  /** 選択中の画像の状態と操作。 */
   children?: ReactNode;
-  /** 送る写真の一覧。 */
+  /** 送る画像の一覧。 */
   uploads: readonly PhotoUpload[];
-  /** 編集中の写真の番号。 */
+  /** 編集中の画像の番号。 */
   selectedId: number;
-  /** 編集する写真を選ぶ関数。 */
+  /** 編集する画像を選ぶ関数。 */
   onSelect: (id: number) => void;
 };
 
-/** まとめて送る写真から編集する1枚を選ぶ欄。 */
+/** まとめて送る画像から編集する1枚を選ぶ欄。 */
 export const UploadCarousel = ({
   children,
   uploads,

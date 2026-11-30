@@ -43,7 +43,7 @@ const tile = ({
 );
 
 describe("ImageTile", () => {
-  test("タグを管理順にリンクの説明として伝え、写真の名前を保つ", () => {
+  test("タグを管理順にリンクの説明として伝え、画像の名前を保つ", () => {
     renderWithI18n(tile({ tagNames: ["山", "夕景"] }));
     expect(
       screen.getByRole("link", {
@@ -72,7 +72,7 @@ describe("ImageTile", () => {
     expect(screen.getByRole("link").textContent).toBe("無題");
   });
 
-  test("無題の画像に alt があれば、写真の内容でもリンクを見分けられる", () => {
+  test("無題の画像に alt があれば、画像の内容でもリンクを見分けられる", () => {
     renderWithI18n(tile({ title: null, alt: "朝もやの湖" }));
 
     const link = screen.getByRole("link", { name: "朝もやの湖 無題" });
@@ -84,7 +84,7 @@ describe("ImageTile", () => {
     );
   });
 
-  test("配信用の画像が無い無題の写真を、保存済みの alt で見分けられる", () => {
+  test("配信用の画像が無い無題の画像を、保存済みの alt で見分けられる", () => {
     renderWithI18n(tile({ images: [], title: null, alt: "霧の湖" }));
     expect(
       screen.getByRole("link", {
@@ -93,7 +93,7 @@ describe("ImageTile", () => {
     ).toBeDefined();
   });
 
-  test("配信用の画像が無ければ、写真の代わりに知らせを出す", () => {
+  test("配信用の画像が無ければ、画像の代わりに知らせを出す", () => {
     renderWithI18n(tile({ images: [] }));
 
     expect(

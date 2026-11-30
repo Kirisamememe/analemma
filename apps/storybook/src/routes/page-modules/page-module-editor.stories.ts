@@ -87,7 +87,7 @@ const ABOUT = {
       optional: true,
       fields: [
         { key: "label", type: "text", label: "表示名", optional: false },
-        { key: "photo", type: "image", label: "写真", optional: true },
+        { key: "photo", type: "image", label: "画像", optional: true },
         { key: "url", type: "url", label: "URL", optional: false },
       ],
     },
@@ -107,8 +107,8 @@ const PAGE = {
   updatedAt: DATE,
   content: {
     cover: cover.id,
-    lead: "写真と文章を置いている個人サイトです。",
-    body: "撮った写真と、旅の記録を置いています。\n更新はゆっくりです。",
+    lead: "画像と文章を置いている個人サイトです。",
+    body: "撮った画像と、旅の記録を置いています。\n更新はゆっくりです。",
     website: "https://example.com",
     since: 2014,
     showContact: true,
@@ -116,14 +116,14 @@ const PAGE = {
     layout: "narrow",
     profile: {
       name: "Aoi",
-      role: "写真を撮る人",
+      role: "画像を撮る人",
       accounts: [
-        { service: "写真の置き場", url: "https://example.com/photos" },
+        { service: "画像の置き場", url: "https://example.com/photos" },
       ],
     },
     links: [
       {
-        label: "写真",
+        label: "画像",
         url: "https://example.com/photos",
         photo: privateCover.id,
       },

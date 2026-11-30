@@ -33,17 +33,17 @@ const TONES = {
   failed: "danger",
 } as const satisfies Record<UploadStatus, ProgressTone>;
 
-/** 写真の状態を、一覧の行の見せ方にする。 */
+/** 画像の状態を、一覧の行の見せ方にする。 */
 export const toProgressTone = (status: UploadStatus): ProgressTone =>
   TONES[status];
 
-/** 写真の状態を伝える文言のキーを返す。 */
+/** 画像の状態を伝える文言のキーを返す。 */
 export const toStatusLabel = (status: UploadStatus): MessageKey =>
   status === "replacing"
     ? "imageUpload.status.waiting"
     : `imageUpload.status.${status}`;
 
-/** 写真の行の送り直しの操作(出さない・押せる・送っている最中)。 */
+/** 画像の行の送り直しの操作(出さない・押せる・送っている最中)。 */
 export const retryAction = ({
   status,
   retried,
@@ -57,7 +57,7 @@ export const retryAction = ({
     : "none";
 };
 
-/** 送り直しが済んだ写真の行で、focus を引き継ぐ先(まだ済んでいなければ無し)。 */
+/** 送り直しが済んだ画像の行で、focus を引き継ぐ先(まだ済んでいなければ無し)。 */
 export const focusAfterRetry = ({
   status,
   imageId,

@@ -77,7 +77,7 @@ const setup = async () => {
   return { first, second, result, updates, done, queryClient };
 };
 
-test("写真ごとの入力を残し、全ての欄が正しくなるまで保存しない", async () => {
+test("画像ごとの入力を残し、全ての欄が正しくなるまで保存しない", async () => {
   const { result, updates, done } = await setup();
 
   act(() => {
@@ -103,13 +103,13 @@ test("写真ごとの入力を残し、全ての欄が正しくなるまで保�
   expect(updates).toEqual([]);
 });
 
-test("追加できた写真の変更を保存し、途中で失敗したら入力を直して残りだけを送り直せる", async () => {
+test("追加できた画像の変更を保存し、途中で失敗したら入力を直して残りだけを送り直せる", async () => {
   const { first, second, result, updates, done, queryClient } = await setup();
 
   act(() => {
     result.current.change(1, { title: "海" });
     result.current.change(2, { description: "夕暮れ" });
-    result.current.change(4, { title: "送れなかった写真" });
+    result.current.change(4, { title: "送れなかった画像" });
   });
   act(() => {
     result.current.finish();

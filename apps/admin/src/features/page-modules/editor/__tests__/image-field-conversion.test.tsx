@@ -19,7 +19,7 @@ const deliveryImages = samplePhoto("dusk-ridge");
 
 test("変換中の画像を選んだまま画像を選ぶ Dialog を開いていても、取り直している間は Dialog もタイルも描き直さず、変換を終えたらその画像のタイルだけを描き直す", async () => {
   const server = createImageRoutes([
-    { title: "新しい写真", status: "processing" },
+    { title: "新しい画像", status: "processing" },
     { title: "海", deliveryImages },
     { title: "山", deliveryImages },
   ]);
@@ -66,7 +66,7 @@ test("変換中の画像を選んだまま画像を選ぶ Dialog を開いてい
   await userEvent.click(
     await screen.findByRole("button", { name: "差し替える（表紙）" }),
   );
-  await screen.findByRole("radio", { name: /新しい写真/v, checked: true });
+  await screen.findByRole("radio", { name: /新しい画像/v, checked: true });
   await screen.findByRole("radio", { name: /山/v });
   expect(tiles).toHaveBeenCalled();
 
@@ -93,8 +93,8 @@ test("変換中の画像を選んだまま画像を選ぶ Dialog を開いてい
     },
     { timeout: 4000 },
   );
-  expect(new Set(commits)).toEqual(new Set(["新しい写真"]));
+  expect(new Set(commits)).toEqual(new Set(["新しい画像"]));
   expect(
-    screen.getByRole("radio", { name: /新しい写真/v, checked: true }),
+    screen.getByRole("radio", { name: /新しい画像/v, checked: true }),
   ).toBeDefined();
 }, 20_000);

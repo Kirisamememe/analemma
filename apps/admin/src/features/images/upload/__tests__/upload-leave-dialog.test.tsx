@@ -8,7 +8,7 @@ import { renderWithI18n } from "@/testing/render-with-i18n";
 
 afterEach(cleanup);
 
-test("画面を離れる操作だけが未送信の写真と未保存の入力を破棄し、Escape では同じ画面に残る", async () => {
+test("画面を離れる操作だけが未送信の画像と未保存の入力を破棄し、Escape では同じ画面に残る", async () => {
   const stay = mock(() => undefined);
   const leave = mock(() => undefined);
 
@@ -21,7 +21,7 @@ test("画面を離れる操作だけが未送信の写真と未保存の入力�
   rerender(<UploadLeaveDialog leaving={{ _tag: "Asking", stay, leave }} />);
   expect(
     await screen.findByRole("dialog", {
-      name: "写真の追加を終了しますか？",
+      name: "画像の追加を終了しますか？",
       description: /まだ保存していないタイトル・説明/v,
     }),
   ).toBeDefined();
@@ -33,7 +33,7 @@ test("画面を離れる操作だけが未送信の写真と未保存の入力�
   expect(leave).toHaveBeenCalledTimes(1);
 });
 
-test("追加できなかった写真の枚数を伝え、破棄して完了を選んだときだけ先へ進む", async () => {
+test("追加できなかった画像の枚数を伝え、破棄して完了を選んだときだけ先へ進む", async () => {
   const stay = mock(() => undefined);
   const leave = mock(() => undefined);
 
@@ -47,8 +47,8 @@ test("追加できなかった写真の枚数を伝え、破棄して完了を�
 
   expect(
     await screen.findByRole("dialog", {
-      name: "追加できなかった写真を破棄しますか？",
-      description: /追加できなかった写真が2枚あります/v,
+      name: "追加できなかった画像を破棄しますか？",
+      description: /追加できなかった画像が2枚あります/v,
     }),
   ).toBeDefined();
   await userEvent.click(screen.getByRole("button", { name: "戻る" }));

@@ -5,7 +5,7 @@ import { findImageReturnLink } from "./logic/find-image-return-link";
 
 import { imagesListKey } from "@/queries/images-query";
 
-/** 写真から一覧へ戻ったときの focus と表示位置を復元する。 */
+/** 画像から一覧へ戻ったときの focus と表示位置を復元する。 */
 export const useImageListPosition = () => {
   const { imageListPosition: position, queryClient } = useRouteContext({
     from: "/signed-in/images",

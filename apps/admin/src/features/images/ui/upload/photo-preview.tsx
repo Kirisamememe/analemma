@@ -6,9 +6,9 @@ import { Icon } from "@analemma/ui/primitives/graphics";
 import { carouselStyle } from "./carousel-styles";
 import { usePhotoPreview } from "./hooks/use-photo-preview";
 
-/** 写真のプレビューに渡す値。 */
+/** 画像のプレビューに渡す値。 */
 type PhotoPreviewProps = {
-  /** 写真のファイルか配信用の URL。 */
+  /** 画像のファイルか配信用の URL。 */
   source: File | string;
   /** 元のファイルを表示できないときに使う配信用の URL。 */
   previewUrl?: string | undefined;
@@ -47,5 +47,5 @@ const PreviewContent = ({
   );
 };
 
-/** カルーセルに並べる写真の、プレビューか、表示できないときの文言。 */
+/** カルーセルに並べる画像の、プレビューか、表示できないときの文言。 */
 export const PhotoPreview = memo(PreviewContent);

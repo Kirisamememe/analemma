@@ -7,7 +7,7 @@ import { UploadLeaveDialog } from "@/features/images/upload/upload-leave-dialog"
 import { useTranslate } from "@/i18n/use-translate";
 
 type LeavePhotoUploadProps = {
-  /** 「完了」で破棄する、追加できなかった写真の枚数。 */
+  /** 「完了」で破棄する、追加できなかった画像の枚数。 */
   discarded?: number | undefined;
 };
 

@@ -10,7 +10,7 @@ import { SAMPLE_IMAGES } from "@/testing/sample-photos";
 
 afterEach(cleanup);
 
-test("途中の写真より先に次の写真を開くと、遅く届いた写真で表示を上書きしない", async () => {
+test("途中の画像より先に次の画像を開くと、遅く届いた画像で表示を上書きしない", async () => {
   const server = createImageRoutes(SAMPLE_IMAGES);
   const [first, second, third] = server.images();
 

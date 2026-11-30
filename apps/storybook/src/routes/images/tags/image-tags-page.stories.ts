@@ -41,7 +41,7 @@ export const Manage: Story = {};
 export const FromImages: Story = {
   args: {
     path: "/images",
-    /** タグ管理へ移る前の写真2枚とタグ候補を返す server。 */
+    /** タグ管理へ移る前の画像2枚とタグ候補を返す server。 */
     createRoutes: () =>
       createImageRoutes({
         ...sampleImageLibrary,

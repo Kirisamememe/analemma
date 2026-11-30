@@ -9,7 +9,7 @@ const MISSING_ID = "019b0000-0000-7000-8000-0000000000ff";
 const setUp = (count = 3) => {
   const server = createImageRoutes(
     Array.from({ length: count }, (_, index) => ({
-      title: `写真 ${index + 1}`,
+      title: `画像 ${index + 1}`,
       published: index !== 1,
     })),
   );
@@ -23,9 +23,9 @@ describe("createImageRoutes", () => {
     const { images, nextCursor } = await api.admin.images.list({});
 
     expect(images.map(({ title }) => title)).toEqual([
-      "写真 1",
-      "写真 2",
-      "写真 3",
+      "画像 1",
+      "画像 2",
+      "画像 3",
     ]);
     expect(images.map(({ status }) => status)).toEqual([
       "published",
@@ -59,8 +59,8 @@ describe("createImageRoutes", () => {
     const first = await api.admin.images.list({ limit: 2 });
 
     expect(first.images.map(({ title }) => title)).toEqual([
-      "写真 1",
-      "写真 2",
+      "画像 1",
+      "画像 2",
     ]);
 
     const second = await api.admin.images.list({
@@ -69,8 +69,8 @@ describe("createImageRoutes", () => {
     });
 
     expect(second.images.map(({ title }) => title)).toEqual([
-      "写真 3",
-      "写真 4",
+      "画像 3",
+      "画像 4",
     ]);
 
     const last = await api.admin.images.list({
@@ -78,7 +78,7 @@ describe("createImageRoutes", () => {
       cursor: second.nextCursor ?? undefined,
     });
 
-    expect(last.images.map(({ title }) => title)).toEqual(["写真 5"]);
+    expect(last.images.map(({ title }) => title)).toEqual(["画像 5"]);
     expect(last.nextCursor).toBeNull();
   });
 
@@ -168,7 +168,7 @@ describe("createImageRoutes", () => {
     ]);
   });
 
-  test("送った写真は、MIME type か拡張子が写真なら先頭に足し、ほかは UNSUPPORTED_FORMAT で断る", async () => {
+  test("送った画像は、MIME type か拡張子が画像なら先頭に足し、ほかは UNSUPPORTED_FORMAT で断る", async () => {
     const { api } = setUp(1);
 
     const photo = (name: string, type: string) =>

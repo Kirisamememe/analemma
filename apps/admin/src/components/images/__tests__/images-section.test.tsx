@@ -28,12 +28,12 @@ const IMAGES: readonly FakeImageSeed[] = [
   { title: "夕暮れの稜線", takenAt: "2025-05-01T18:42:07", deliveryImages },
   { title: "港の灯り", published: false, deliveryImages },
   { alt: "霧に包まれた湖", deliveryImages },
-  { title: "変換を待つ写真" },
+  { title: "変換を待つ画像" },
 ];
 
 const many = (count: number): FakeImageSeed[] =>
   Array.from({ length: count }, (_, index) => ({
-    title: `写真 ${String(index + 1)}`,
+    title: `画像 ${String(index + 1)}`,
     deliveryImages,
   }));
 
@@ -104,7 +104,7 @@ describe("ImagesSection", () => {
       "夕暮れの稜線2025/05/01",
       "港の灯り非公開",
       "無題",
-      "表示用の画像がまだありません変換を待つ写真",
+      "表示用の画像がまだありません変換を待つ画像",
     ]);
     expect(
       screen.getByRole("link", { name: "霧に包まれた湖 無題" }),
@@ -113,8 +113,8 @@ describe("ImagesSection", () => {
 
   test("変換中と変換できなかった画像を見分けて出し、変換を終えたら、その画像のタイルだけを描き直す", async () => {
     const server = createImageRoutes([
-      { title: "新しい写真", status: "processing" },
-      { title: "壊れた写真", status: "unreadable" },
+      { title: "新しい画像", status: "processing" },
+      { title: "壊れた画像", status: "unreadable" },
       { title: "夕暮れの稜線", deliveryImages },
     ]);
 
@@ -123,8 +123,8 @@ describe("ImagesSection", () => {
     const app = await renderSection(server.routes);
     const names = await linkNames();
 
-    expect(names[0]).toBe("表示用の画像を作っています新しい写真変換中");
-    expect(names[1]).toBe("読み取れませんでした壊れた写真変換失敗");
+    expect(names[0]).toBe("表示用の画像を作っています新しい画像変換中");
+    expect(names[1]).toBe("読み取れませんでした壊れた画像変換失敗");
     expect(names[2]).toBe("夕暮れの稜線");
 
     expect(tiles.commits).not.toEqual([]);
@@ -144,17 +144,17 @@ describe("ImagesSection", () => {
     });
     await waitFor(
       async () => {
-        expect((await linkNames())[0]).toBe("新しい写真");
+        expect((await linkNames())[0]).toBe("新しい画像");
       },
       { timeout: 4000 },
     );
 
-    expect(new Set(tiles.commits)).toEqual(new Set(["新しい写真"]));
+    expect(new Set(tiles.commits)).toEqual(new Set(["新しい画像"]));
   });
 
   test("変換を終えたことと、変換できなかったことを、読み上げに知らせる", async () => {
     const server = createImageRoutes([
-      { title: "新しい写真", status: "processing" },
+      { title: "新しい画像", status: "processing" },
       { status: "processing" },
     ]);
 
@@ -170,7 +170,7 @@ describe("ImagesSection", () => {
     );
 
     server.convert(newer?.id ?? "", { status: "published", deliveryImages });
-    await announced("「新しい写真」の変換が終わりました");
+    await announced("「新しい画像」の変換が終わりました");
   }, 15_000);
 
   test("同じ文言になる画像が続けて変換を終えても、そのたびに知らせを作り直す", async () => {
@@ -276,15 +276,15 @@ describe("ImagesSection", () => {
       expect(await linkNames()).toHaveLength(55);
     });
     await waitFor(() => {
-      expect(document.activeElement?.textContent).toBe("写真 51");
+      expect(document.activeElement?.textContent).toBe("画像 51");
     });
     expect(screen.queryByRole("button", { name: "さらに読み込む" })).toBeNull();
     expect(new Set(tiles.commits)).toEqual(
-      new Set(["写真 51", "写真 52", "写真 53", "写真 54", "写真 55"]),
+      new Set(["画像 51", "画像 52", "画像 53", "画像 54", "画像 55"]),
     );
   });
 
-  test("続きを待つ間に表示済みの写真へ戻ったら、読み終えてもその写真に focus を残す", async () => {
+  test("続きを待つ間に表示済みの画像へ戻ったら、読み終えてもその画像に focus を残す", async () => {
     const gate = Promise.withResolvers<undefined>();
     const { routes } = createImageRoutes(many(55));
 
@@ -299,14 +299,14 @@ describe("ImagesSection", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "さらに読み込む" }),
     );
-    const previous = screen.getByRole("link", { name: "写真 50" });
+    const previous = screen.getByRole("link", { name: "画像 50" });
     previous.focus();
     gate.resolve(undefined);
-    await screen.findByRole("link", { name: "写真 51" });
+    await screen.findByRole("link", { name: "画像 51" });
     expect(document.activeElement).toBe(previous);
   });
 
-  test("続きを押す前に残りが削除されていたら、表示済みの最後の写真に focus を移す", async () => {
+  test("続きを押す前に残りが削除されていたら、表示済みの最後の画像に focus を移す", async () => {
     const server = createImageRoutes(many(51));
     await renderSection(server.routes);
     expect(await linkNames()).toHaveLength(50);
@@ -319,11 +319,11 @@ describe("ImagesSection", () => {
       screen.getByRole("button", { name: "さらに読み込む" }),
     );
     await waitFor(() => {
-      expect(document.activeElement?.textContent).toBe("写真 50");
+      expect(document.activeElement?.textContent).toBe("画像 50");
     });
   });
 
-  test("続きを読めなければ50枚を残し、通信が戻れば残りを読んで最初の新しい写真に focus を移す", async () => {
+  test("続きを読めなければ50枚を残し、通信が戻れば残りを読んで最初の新しい画像に focus を移す", async () => {
     const { routes } = createImageRoutes(many(55));
     let broken = true;
     await renderSection({
@@ -355,6 +355,6 @@ describe("ImagesSection", () => {
     await waitFor(async () => {
       expect(await linkNames()).toHaveLength(55);
     });
-    expect(document.activeElement?.textContent).toBe("写真 51");
+    expect(document.activeElement?.textContent).toBe("画像 51");
   }, 15_000);
 });

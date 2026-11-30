@@ -8,7 +8,7 @@ import type {
 } from "@/api/api-types";
 
 type LinkContext = ApiClientContext & {
-  /** oRPC が写真の送信用に組み立てた本文。 */
+  /** oRPC が画像の送信用に組み立てた本文。 */
   readonly formData?: FormData;
 };
 
@@ -16,7 +16,7 @@ type LinkContext = ApiClientContext & {
 type SendInit = {
   /** リダイレクトの扱い。 */
   readonly redirect?: RequestRedirect;
-  /** 進み具合を計測する写真の本文と通知先。 */
+  /** 進み具合を計測する画像の本文と通知先。 */
   readonly upload?: {
     /** oRPC が組み立てた本文。 */
     readonly body: FormData;

@@ -12,13 +12,13 @@ const ACCEPTED_TYPES =
   "image/jpeg,image/heic,image/heif,image/png,image/webp,image/avif,.heic,.heif";
 
 type UploadFileInputProps = {
-  /** 選んだ写真を受け取る関数。 */
+  /** 選んだ画像を受け取る関数。 */
   onFiles: (files: readonly File[]) => void;
-  /** 写真を選べない状態か。 */
+  /** 画像を選べない状態か。 */
   isDisabled?: boolean;
 };
 
-/** 写真を選ぶボタンと、選べる形式・大きさの説明。 */
+/** 画像を選ぶボタンと、選べる形式・大きさの説明。 */
 export const UploadFileInput = ({
   onFiles,
   isDisabled = false,

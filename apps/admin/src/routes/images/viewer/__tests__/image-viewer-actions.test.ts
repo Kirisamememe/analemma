@@ -49,7 +49,7 @@ describe("表示中の画像への操作", () => {
     },
   );
 
-  test("前の公開の応答が届いても、戻った写真で開いた非公開の確認を残す", async () => {
+  test("前の公開の応答が届いても、戻った画像で開いた非公開の確認を残す", async () => {
     const { server, first, second, history } = open(false);
     const response = Promise.withResolvers<FakeReply<"admin/images/publish">>();
     server.replyNext("admin/images/publish", () => {
@@ -84,7 +84,7 @@ describe("表示中の画像への操作", () => {
     expect(server.images()[0]?.status).toBe("unpublished");
   });
 
-  test("削除の応答を待つ間に写真を往復しても、削除をもう一度送れない", async () => {
+  test("削除の応答を待つ間に画像を往復しても、削除をもう一度送れない", async () => {
     const { server, first, second, history, calls } = open();
     const response = Promise.withResolvers<FakeReply<"admin/images/delete">>();
     server.replyNext("admin/images/delete", () => response.promise);
@@ -140,7 +140,7 @@ describe("表示中の画像への操作", () => {
     });
     expect(screen.queryByRole("dialog")).toBeNull();
   });
-  test("写真を待つ間は変更を受け付けず、届いた後は同じ3つのボタンから新しい画像だけを変更する", async () => {
+  test("画像を待つ間は変更を受け付けず、届いた後は同じ3つのボタンから新しい画像だけを変更する", async () => {
     const { server, first, second } = open();
     await screen.findByRole("heading", { name: "港" });
 

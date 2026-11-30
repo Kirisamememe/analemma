@@ -31,13 +31,13 @@ const received = (id: number, status: "processing" | "published") =>
         : [],
   });
 
-describe("受け取られた写真の変換", () => {
+describe("受け取られた画像の変換", () => {
   const queued = queuePhotos([], {
     files: [file("a.jpg", 1), file("b.jpg", 1), file("c.jpg", 1)],
     maxBytes: 10,
   });
 
-  test("受け取られた写真は、画像が変換中なら変換中に、変換を終えていれば足せた写真にすること", () => {
+  test("受け取られた画像は、server の画像が変換中なら変換中に、変換を終えていれば足せた画像にすること", () => {
     const uploads = received(2, "published")(received(1, "processing")(queued));
 
     expect(statuses(uploads)).toEqual(["converting", "added", "waiting"]);
@@ -45,7 +45,7 @@ describe("受け取られた写真の変換", () => {
     expect(uploads[1]?.previewUrl).toBe("/media/photo.avif");
   });
 
-  test("変換の結果を待つ写真のうち、いちばん先に受け取られた写真を選ぶこと", () => {
+  test("変換の結果を待つ画像のうち、いちばん先に受け取られた画像を選ぶこと", () => {
     const uploads = received(
       1,
       "processing",
@@ -55,7 +55,7 @@ describe("受け取られた写真の変換", () => {
     expect(nextConverting(queued)).toBeUndefined();
   });
 
-  test("変換を終えられなかった写真は、画像の ID を外して送り直せ、読めなかった写真は送り直せないこと", () => {
+  test("変換を終えられなかった画像は、作られた画像の ID を外して送り直せ、読めなかった画像は送り直せないこと", () => {
     const failed = [
       withAdded(1, {
         id: "019b0000-0000-7000-8000-000000000001",
@@ -77,7 +77,7 @@ describe("受け取られた写真の変換", () => {
     expect(hasUnsentPhotos(failed.slice(1, 2))).toBe(false);
   });
 
-  test("取り直した結果は、同じ画像を今も待っている写真にだけ当て、無くなった画像は送り直せる状態にすること", () => {
+  test("取り直した結果は、同じ server の画像を今も待っている画像にだけ当て、server から無くなった画像は送り直せる状態にすること", () => {
     const waiting = received(1, "processing")(queued);
     const imageId = waiting[0]?.imageId ?? "";
 
@@ -112,7 +112,7 @@ describe("受け取られた写真の変換", () => {
     ).toEqual(converted);
   });
 
-  test("送り直しの準備を始めた写真は、前の画像を消している状態にして完了を止め、取りやめたら押せる状態に戻すこと", () => {
+  test("送り直しの準備を始めた画像は、前の画像を消している状態にして完了を止め、取りやめたら押せる状態に戻すこと", () => {
     const imageId = "019b0000-0000-7000-8000-000000000001";
 
     const interrupted = withAdded(1, {
@@ -130,7 +130,7 @@ describe("受け取られた写真の変換", () => {
     expect(withRetryStarted(2, true)(interrupted)).toEqual(interrupted);
   });
 
-  test("前の画像を消している間に一覧から外れた写真と、同じ番号の別の写真は、消している写真としないこと", () => {
+  test("前の画像を消している間に一覧から外れた画像と、同じ番号の別の画像は、消している画像としないこと", () => {
     const imageId = "019b0000-0000-7000-8000-000000000001";
     const other = queuePhotos([], { files: [file("d.jpg", 1)], maxBytes: 10 });
 
@@ -153,7 +153,7 @@ describe("受け取られた写真の変換", () => {
     ).toBe(false);
   });
 
-  test("変換中の写真は、追加できなかった写真に数えず、変換を終えられなかった写真は数えること", () => {
+  test("変換中の画像は、追加できなかった画像に数えず、変換を終えられなかった画像は数えること", () => {
     const converting = received(1, "processing")(queued).slice(0, 1);
 
     const interrupted = withAdded(1, {

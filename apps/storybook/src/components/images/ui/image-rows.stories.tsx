@@ -66,7 +66,7 @@ export const Tiles: Story = {
           href="/"
           images={[]}
           missing="表示用の画像がまだありません"
-          title="変換を待っている写真"
+          title="変換を待っている画像"
           untitled="無題"
         />
       </>
@@ -75,7 +75,7 @@ export const Tiles: Story = {
 };
 
 export const Placeholder: Story = {
-  /** 読み込む間の、写真の形の灰色の枠。 */
+  /** 読み込む間の、画像の形の灰色の枠。 */
   render: () => <ImageRowsPlaceholder label="画像を読み込んでいます。" />,
 };
 

@@ -34,7 +34,7 @@ export const matchesImageTags = (
 
 type ImagesPage = ApiOutputs["admin"]["images"]["list"];
 
-/** ページをまたいで重複した写真を、後のページの位置と内容で返す。 */
+/** ページをまたいで重複した画像を、後のページの位置と内容で返す。 */
 export const uniqueImagePages = (
   pages: readonly ImagesPage[],
 ): readonly ImagesPage[] => {
@@ -57,7 +57,7 @@ export const uniqueImagePages = (
   });
 };
 
-/** 読んだ写真のうち新しい条件に合うものを、先頭の1ページ分まで返す。 */
+/** 読んだ画像のうち新しい条件に合うものを、先頭の1ページ分まで返す。 */
 export const previewImagesPage = (
   pages: readonly ImagesPage[],
   options: ImageListOptions,

@@ -8,13 +8,13 @@ import { PhotoTagEditor } from "@/features/images/tags/photo-tag-editor";
 import type { PhotoTag } from "@/features/images/tags/queries/change-photo-tag";
 
 type SelectedFieldsProps = {
-  /** 入力中の写真。 */
+  /** 入力中の画像。 */
   upload: PhotoUpload;
   /** 原稿を読み書きする先。 */
   metadata: ReturnType<typeof useUploadDialog>["metadata"];
 };
 
-/** 選択中の写真のタイトルと説明の入力欄。 */
+/** 選択中の画像のタイトルと説明の入力欄。 */
 export const SelectedFields = ({
   upload,
   metadata,

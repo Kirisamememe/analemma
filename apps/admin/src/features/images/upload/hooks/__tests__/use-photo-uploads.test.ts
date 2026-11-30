@@ -82,7 +82,7 @@ const statuses = (
   uploads: ReturnType<typeof usePhotoUploads>["uploads"],
 ): string[] => uploads.map(({ file, status }) => `${file.name}: ${status}`);
 
-test("2枚ずつ送り、後に選んだ写真が先に応答しても空いた枠で続け、送れなかった写真を送り直せる", async () => {
+test("2枚ずつ送り、後に選んだ画像が先に応答しても空いた枠で続け、送れなかった画像を送り直せる", async () => {
   const held = holdUploads();
   const { result } = await render(held.routes);
 
@@ -131,7 +131,7 @@ test("2枚ずつ送り、後に選んだ写真が先に応答しても空いた�
   expect(result.current.uploads).toEqual([]);
 });
 
-test("server の受付が埋まっていた写真は失敗にせず、待つ間は送り終えて空いた枠でだけ送り、待ち時間の後に2枚で送り直す", async () => {
+test("server の受付が埋まっていた画像は失敗にせず、待つ間は送り終えて空いた枠でだけ送り、待ち時間の後に2枚で送り直す", async () => {
   const held = holdUploads();
   const { result } = await render(held.routes, { busyWait: 300 });
 
@@ -184,7 +184,7 @@ test("server の受付が埋まっていた写真は失敗にせず、待つ間�
   expect(held.server.images()).toHaveLength(4);
 });
 
-test("先に登録した写真の応答が最後に届いても、一覧を server と同じ順に保つ", async () => {
+test("先に登録した画像の応答が最後に届いても、一覧を server と同じ順に保つ", async () => {
   const server = createImageRoutes();
   const resume = Promise.withResolvers<undefined>();
 
@@ -221,7 +221,7 @@ test("先に登録した写真の応答が最後に届いても、一覧を serv
   });
 });
 
-test("画面を離れたら、送信済みの2枚が完了しても待機中の写真を送らない", async () => {
+test("画面を離れたら、送信済みの2枚が完了しても待機中の画像を送らない", async () => {
   const held = holdUploads();
   const { result } = await render(held.routes);
   const stopTracking = result.current.track(document.createElement("section"));
@@ -241,7 +241,7 @@ test("画面を離れたら、送信済みの2枚が完了しても待機中の�
   });
 });
 
-test("並行して送った写真の1枚が401なら、もう1枚の成功後も待機中の写真を送らない", async () => {
+test("並行して送った画像の1枚が401なら、もう1枚の成功後も待機中の画像を送らない", async () => {
   const held = holdUploads();
   const { result, history } = await render(held.routes);
 
@@ -260,7 +260,7 @@ test("並行して送った写真の1枚が401なら、もう1枚の成功後も
   expect(result.current.uploads[2]?.status).toBe("waiting");
 });
 
-test("描き直しても、写真を足す・送り直す・閉じる関数は変わらない", async () => {
+test("描き直しても、画像を足す・送り直す・閉じる関数は変わらない", async () => {
   const held = holdUploads();
   const { result, rerender } = await render(held.routes);
   const { add, retry, clear, track } = result.current;
@@ -313,7 +313,7 @@ test("送っている間の入力は送信後も残り、保存せずに画面�
   expect(held.server.images()[0]?.title).toBe("朝の海");
 });
 
-test("保存中に離脱を確定したら、送信済みの写真をキャッシュに反映し、残りの変更を送らない", async () => {
+test("保存中に離脱を確定したら、送信済みの画像をキャッシュに反映し、残りの変更を送らない", async () => {
   const server = createImageRoutes();
   const sent = Promise.withResolvers<string>();
   const resume = Promise.withResolvers<undefined>();
@@ -377,7 +377,7 @@ test("保存中に離脱を確定したら、送信済みの写真をキャッ�
   expect(done).not.toHaveBeenCalled();
 });
 
-test("変換を終えられなかった写真は、前の画像を消してから送り直し、消せなければ押せる状態に戻して、もう一度送り直せる", async () => {
+test("変換を終えられなかった画像は、前の画像を消してから送り直し、消せなければ押せる状態に戻して、もう一度送り直せる", async () => {
   const server = createImageRoutes([], { status: "processing" });
   const { result } = await render(server.routes);
 

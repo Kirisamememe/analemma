@@ -23,5 +23,5 @@ const images = photoCatalog.map(
   },
 );
 
-/** 一覧、ビューア、タグ管理の間を行き来する story の写真とタグ。 */
+/** 一覧、ビューア、タグ管理の間を行き来する story の画像とタグ。 */
 export const taggedLibrary = { tags: SAMPLE_TAGS, images };

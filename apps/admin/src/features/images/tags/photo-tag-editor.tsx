@@ -32,11 +32,11 @@ type Target =
   | Readonly<Record<"imageId", string>>
   | Readonly<Record<"changeDraft", (tag: PhotoTag, assigned: boolean) => void>>;
 
-/** 写真のタグを選ぶ欄に渡す値。 */
+/** 画像のタグを選ぶ欄に渡す値。 */
 type EditorProps = {
   /** 変更する画像か、アップロード中の入力の保管先。 */
   target: Target;
-  /** この写真のタグ。 */
+  /** この画像のタグ。 */
   selected: readonly PhotoTag[];
   /** 入力を保っている間、変更を止めるか。 */
   isReadOnly?: boolean;
@@ -44,7 +44,7 @@ type EditorProps = {
 
 type Action =
   | (Pick<PhotoTag, "name"> & {
-      /** 作成したタグを写真に付けたことを知らせる。 */
+      /** 作成したタグを画像に付けたことを知らせる。 */
       readonly onAssigned: () => void;
     })
   | {

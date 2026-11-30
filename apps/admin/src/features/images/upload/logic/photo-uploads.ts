@@ -1,6 +1,6 @@
 import type { UploadValue } from "../upload-value";
 
-/** 送る写真1枚の状態。 */
+/** 送る画像1枚の状態。 */
 export type UploadStatus =
   | "waiting"
   | "sending"
@@ -13,19 +13,19 @@ export type UploadStatus =
   | "replacing"
   | "failed";
 
-/** 管理画面から送る写真1枚。 */
+/** 管理画面から送る画像1枚。 */
 export type PhotoUpload = {
-  /** 一覧の中で写真を見分ける番号。 */
+  /** 一覧の中で画像を見分ける番号。 */
   readonly id: number;
   /** 選んだファイル。 */
   readonly file: File;
-  /** 送る写真の状態。 */
+  /** 送る画像の状態。 */
   readonly status: UploadStatus;
   /** このファイルの送信済みの割合（%）。 */
   readonly progress?: UploadValue<number> | undefined;
   /** 足せたときの、画像の ID。 */
   readonly imageId?: string | undefined;
-  /** 元の写真を表示できないときに使う配信用の URL。 */
+  /** 元の画像を表示できないときに使う配信用の URL。 */
   readonly previewUrl?: string | undefined;
   /** 送れなかった後に、送り直したか。 */
   readonly retried?: boolean | undefined;
@@ -33,7 +33,7 @@ export type PhotoUpload = {
   readonly deferrals?: number | undefined;
 };
 
-/** 送る写真の一覧に足すファイルと、1枚の大きさの上限。 */
+/** 送る画像の一覧に足すファイルと、1枚の大きさの上限。 */
 export type QueuedFiles = {
   /** 選んだファイル。 */
   readonly files: readonly File[];
@@ -41,7 +41,7 @@ export type QueuedFiles = {
   readonly maxBytes: number;
 };
 
-/** 選んだファイルを、送る写真の一覧の後ろに足す。 */
+/** 選んだファイルを、送る画像の一覧の後ろに足す。 */
 export const queuePhotos = (
   uploads: readonly PhotoUpload[],
   { files, maxBytes }: QueuedFiles,
@@ -65,7 +65,7 @@ export const queuePhotos = (
 
 const MAX_DEFERRALS = 12; // 待ち時間と合わせて約2分。server が1枚の変換を待つ時間と同じ
 
-/** 送信中の写真と合わせて上限まで、待機中の写真を選んだ順に返す。 */
+/** 送信中の画像と合わせて上限まで、待機中の画像を選んだ順に返す。 */
 export const nextUploads = (
   uploads: readonly PhotoUpload[],
   limit: number,
@@ -78,7 +78,7 @@ export const nextUploads = (
     .slice(0, Math.max(0, available));
 };
 
-/** 写真の状態を変える。 */
+/** 画像の状態を変える。 */
 export const withStatus =
   (id: number, status: UploadStatus) =>
   (uploads: readonly PhotoUpload[]): readonly PhotoUpload[] =>
@@ -86,7 +86,7 @@ export const withStatus =
       upload.id === id ? { ...upload, status, progress: undefined } : upload,
     );
 
-/** server の受付が埋まっていた写真の状態を変える。 */
+/** server の受付が埋まっていた画像の状態を変える。 */
 export const deferUpload =
   (id: number) =>
   (uploads: readonly PhotoUpload[]): readonly PhotoUpload[] =>
@@ -105,7 +105,7 @@ export const deferUpload =
           };
     });
 
-/** 送れなかった写真を、送り直す写真として待たせる。 */
+/** 送れなかった画像を、送り直す画像として待たせる。 */
 export const retryUpload =
   (id: number) =>
   (uploads: readonly PhotoUpload[]): readonly PhotoUpload[] =>
@@ -124,7 +124,7 @@ export const retryUpload =
         : upload,
     );
 
-/** 送るか送り直せる写真が残っているか。 */
+/** 送るか送り直せる画像が残っているか。 */
 export const hasUnsentPhotos = (uploads: readonly PhotoUpload[]): boolean =>
   uploads.some(
     ({ status }) =>
@@ -135,14 +135,14 @@ export const hasUnsentPhotos = (uploads: readonly PhotoUpload[]): boolean =>
       status === "replacing",
   );
 
-/** まだ送り終えていない写真があるか。 */
+/** まだ送り終えていない画像があるか。 */
 export const isUploading = (uploads: readonly PhotoUpload[]): boolean =>
   uploads.some(
     ({ status }) =>
       status === "waiting" || status === "sending" || status === "replacing",
   );
 
-/** 「完了」の前に確かめる、破棄する写真の枚数。 */
+/** 「完了」の前に確かめる、破棄する画像の枚数。 */
 export const countDiscarded = (
   uploads: readonly PhotoUpload[],
   hasChanges: (id: number) => boolean,
@@ -159,7 +159,7 @@ export const countDiscarded = (
     : 0;
 };
 
-/** 送り終えた写真の結果を閉じる。 */
+/** 送り終えた画像の結果を閉じる。 */
 export const clearFinished = (
   uploads: readonly PhotoUpload[],
 ): readonly PhotoUpload[] =>

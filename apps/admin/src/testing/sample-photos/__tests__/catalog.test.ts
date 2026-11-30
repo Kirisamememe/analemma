@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { photoCatalog, samplePhoto } from "../catalog";
 
-test("カタログの各URLが、Storybookで配るWebP写真と一対一で対応する", async () => {
+test("カタログの各URLが、Storybookで配るWebP画像と一対一で対応する", async () => {
   const cwd = fileURLToPath(
     new URL("../../../../sample-photos/", import.meta.url),
   );
@@ -16,7 +16,7 @@ test("カタログの各URLが、Storybookで配るWebP写真と一対一で対�
   ).toEqual(expected);
 });
 
-test("横長・縦長の写真を、そのWebPの幅と高さで返す", () => {
+test("横長・縦長の画像を、そのWebPの幅と高さで返す", () => {
   expect(samplePhoto("dusk-ridge")).toEqual([
     {
       url: "/media/samples/tag-gallery/dusk-ridge.webp",

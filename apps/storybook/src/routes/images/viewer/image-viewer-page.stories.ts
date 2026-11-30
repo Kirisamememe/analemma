@@ -38,7 +38,7 @@ type Story = StoryObj<typeof meta>;
 export const WithAllDetails: Story = {};
 
 export const WithTags: Story = {
-  /** 写真のタグを付け外しできる候補を開く。 */
+  /** 画像のタグを付け外しできる候補を開く。 */
   play: async ({ canvas, canvasElement }) => {
     const { ownerDocument } = canvasElement;
 
@@ -85,7 +85,7 @@ const waitForPhoto = (id: string, milliseconds: number) =>
 
 export const DelayedNavigation: Story = {
   args: {
-    /** 次の写真と前後の行き先を時間を分けて返す server。 */
+    /** 次の画像と前後の行き先を時間を分けて返す server。 */
     createRoutes: () => {
       const { routes } = createImageRoutes(sampleImageLibrary);
       return {

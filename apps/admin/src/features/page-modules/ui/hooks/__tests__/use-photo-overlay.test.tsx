@@ -9,7 +9,7 @@ import { SAMPLE_IMAGES } from "@/testing/sample-photos";
 
 afterEach(cleanup);
 
-test("タッチで最初にボタンの位置を押すと写真の操作を表示し、もう一度押すと実行する", () => {
+test("タッチで最初にボタンの位置を押すと画像の操作を表示し、もう一度押すと実行する", () => {
   const choose = mock(() => undefined);
   const [image] = createImageRoutes(SAMPLE_IMAGES).images();
 

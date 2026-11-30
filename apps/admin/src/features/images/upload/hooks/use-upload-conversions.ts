@@ -12,17 +12,17 @@ import { settleImageLists } from "@/queries/images-query";
 
 const CONVERSION_POLL_MS = 2000;
 
-/** 送った写真の一覧と、変換の結果を受け取る関数。 */
+/** 送った画像の一覧と、変換の結果を受け取る関数。 */
 type UploadConversions = {
-  /** 送る写真の一覧。 */
+  /** 送る画像の一覧。 */
   readonly uploads: readonly PhotoUpload[];
-  /** 取り直した変換の結果を、写真に当てる関数。 */
+  /** 取り直した変換の結果を、画像に当てる関数。 */
   readonly onSettled: (result: ConversionResult) => void;
   /** 変換中の画像を取り直す間隔(ms)。 */
   readonly pollMs?: number;
 };
 
-/** 送った写真のうち、いちばん先に受け取られた変換中の1枚の結果を取り直す。 */
+/** 送った画像のうち、いちばん先に受け取られた変換中の1枚の結果を取り直す。 */
 export const useUploadConversions = ({
   uploads,
   onSettled,

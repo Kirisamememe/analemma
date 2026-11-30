@@ -21,7 +21,7 @@ const MANY = paginatedPhotos(60);
 type ListProps = {
   /** Story の状態。 */
   state: State;
-  /** 選び直す写真。 */
+  /** 選び直す画像。 */
   initial?: ImageSummary | undefined;
 };
 

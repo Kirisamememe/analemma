@@ -50,7 +50,7 @@ type Save = {
 };
 
 type SaveError = {
-  /** 保存できない写真の番号。 */
+  /** 保存できない画像の番号。 */
   readonly id: number;
   /** 誤りがある欄か、送信の失敗。 */
   readonly reason: keyof UploadText | "failed" | "gone" | "tagGone";
@@ -69,7 +69,7 @@ const changed = (entry: Entry, field: keyof UploadText): boolean =>
 const tagChangesOf = ({ values, saved, retry }: Entry) =>
   uploadTagChanges({ selected: values.tags, saved: saved.tags, retry });
 
-/** 送る写真ごとに入力を保ち、完了時に追加できた写真の変更を保存する。 */
+/** 送る画像ごとに入力を保ち、完了時に追加できた画像の変更を保存する。 */
 export const useUploadMetadata = (
   uploads: readonly PhotoUpload[],
   { isActive, onComplete }: SaveCallbacks,

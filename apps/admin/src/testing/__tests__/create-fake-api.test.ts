@@ -123,7 +123,7 @@ describe("createFakeApi", () => {
   });
 });
 
-test("写真の進み具合を作り物の送信から通知し、ほかの procedure では通知しない", async () => {
+test("画像の進み具合を作り物の送信から通知し、ほかの procedure では通知しない", async () => {
   const progress: number[] = [];
 
   const { api } = createFakeApi({}, (report) => {
