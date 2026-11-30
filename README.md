@@ -20,7 +20,7 @@
 - 公開サイト(Amayadori)は別のリポジトリで、`@analemma/client` だけを使う。
 - 本番は server のプロセス1つで、外部用のポートから `/api`・配信用の画像(`/media/`)・管理画面の静的ファイルを同じ origin で配信する(`ADMIN_DIST_DIR` に管理画面のビルドを指定する)。公開 API は、サーバーの外から届かない内部用のポートで、公開サイトのサーバーにだけ返す。本番の置き場所は、まだ決めていない。手元で本番の形を試す手順は、下の「本番の形で試す」にある。
 
-決めたことの理由は、関係するコードに一番近いフォルダの `DECISIONS.md` にある(リポジトリ全体は [DECISIONS.md](DECISIONS.md))。エージェント向けの指示は `AGENTS.md`。
+決めたことの理由は、関係するコードに一番近いフォルダの `DECISIONS.md` にある(リポジトリ全体は [DECISIONS.md](DECISIONS.md))。これから作るものを含む全体の設計は `docs/design/` にある(コンテンツモデルは [content-model.md](docs/design/content-model.md))。エージェント向けの指示は `AGENTS.md`。
 
 ## 開発
 
