@@ -91,7 +91,10 @@ describe("Storybook の import", () => {
 
         expect(resolved?.id).toBe(
           fileURLToPath(
-            new URL("../../admin/src/ui/layout/center.tsx", import.meta.url),
+            new URL(
+              "../../../packages/ui/src/layout/center.tsx",
+              import.meta.url,
+            ),
           ),
         );
       } finally {

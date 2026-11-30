@@ -5,7 +5,16 @@
     "types": ["bun", "vite/client"],
     "jsx": "react-jsx",
     "allowImportingTsExtensions": true,
-    "paths": { "@/*": ["./src/*"] }
+    "paths": {
+      "@/ui/*": ["../../packages/ui/src/*"],
+      "@/*": ["./src/*"]
+    }
   },
-  "include": ["src", "__tests__", "test-setup", "vite.config.ts"]
+  "include": [
+    "src",
+    "__tests__",
+    "test-setup",
+    "vite.config.ts",
+    "../../packages/ui/src/css-variables.ts"
+  ]
 }

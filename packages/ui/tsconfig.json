@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["bun"],
+    "jsx": "react-jsx",
+    "allowImportingTsExtensions": true,
+    "paths": { "@/ui/*": ["./src/*"] }
+  },
+  "include": ["src", "__tests__", "test-setup"]
+}

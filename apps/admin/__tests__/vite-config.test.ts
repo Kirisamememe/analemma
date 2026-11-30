@@ -173,7 +173,10 @@ describe("開発のときの import", () => {
 
         expect(resolved?.id).toBe(
           fileURLToPath(
-            new URL("../src/ui/layout/center.tsx", import.meta.url),
+            new URL(
+              "../../../packages/ui/src/layout/center.tsx",
+              import.meta.url,
+            ),
           ),
         );
       } finally {

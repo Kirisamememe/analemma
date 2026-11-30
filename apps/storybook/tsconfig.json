@@ -5,12 +5,15 @@
     "types": ["bun", "vite/client"],
     "jsx": "react-jsx",
     "allowImportingTsExtensions": true,
-    "paths": { "@/*": ["../admin/src/*"] }
+    "paths": {
+      "@/ui/*": ["../../packages/ui/src/*"],
+      "@/*": ["../admin/src/*"]
+    }
   },
   "include": [
     "src",
     "__tests__",
     ".storybook/**/*",
-    "../admin/src/ui/css-variables.ts"
+    "../../packages/ui/src/css-variables.ts"
   ]
 }

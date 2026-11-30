@@ -24,7 +24,7 @@
       "name": "@analemma/admin",
       "dependencies": {
         "@analemma/contract": "workspace:*",
-        "@internationalized/date": "3.12.4",
+        "@analemma/ui": "workspace:*",
         "@orpc/client": "1.16.4",
         "@orpc/contract": "1.16.4",
         "@orpc/tanstack-query": "1.16.4",
@@ -32,17 +32,12 @@
         "@tanstack/react-query": "5.108.2",
         "@tanstack/react-router": "1.170.46",
         "i18next": "27.2.3",
-        "lucide-react": "1.77.0",
         "react": "19.3.1",
-        "react-aria": "3.53.1",
-        "react-aria-components": "1.22.1",
         "react-dom": "19.3.1",
         "react-i18next": "18.0.3",
-        "tailwind-variants": "4.0.2",
         "zod": "4.6.7",
       },
       "devDependencies": {
-        "@happy-dom/global-registrator": "21.0.4",
         "@orpc/server": "1.16.4",
         "@tailwindcss/vite": "4.3.5",
         "@testing-library/dom": "10.4.2",
@@ -53,7 +48,6 @@
         "@types/react-dom": "19.3.0",
         "@vitejs/plugin-react": "6.3.0",
         "oxc-transform-react": "0.156.0",
-        "postcss": "8.5.33",
         "tailwindcss": "4.3.5",
         "vite": "8.3.8",
       },
@@ -80,6 +74,7 @@
       "name": "@analemma/storybook",
       "dependencies": {
         "@analemma/admin": "workspace:*",
+        "@analemma/ui": "workspace:*",
         "@tanstack/react-query": "5.108.2",
         "@tanstack/react-router": "1.170.46",
         "react": "19.3.1",
@@ -126,6 +121,30 @@
         "@types/bun": "1.4.5",
       },
     },
+    "packages/ui": {
+      "name": "@analemma/ui",
+      "dependencies": {
+        "@internationalized/date": "3.12.4",
+        "lucide-react": "1.77.0",
+        "react": "19.3.1",
+        "react-aria": "3.53.1",
+        "react-aria-components": "1.22.1",
+        "react-dom": "19.3.1",
+        "tailwind-variants": "4.0.2",
+      },
+      "devDependencies": {
+        "@happy-dom/global-registrator": "21.0.4",
+        "@testing-library/dom": "10.4.2",
+        "@testing-library/react": "16.3.3",
+        "@testing-library/user-event": "14.6.13",
+        "@types/bun": "1.4.5",
+        "@types/react": "19.3.0",
+        "@types/react-dom": "19.3.0",
+        "oxc-transform-react": "0.156.0",
+        "postcss": "8.5.33",
+        "tailwindcss": "4.3.5",
+      },
+    },
   },
   "packages": {
     "@adobe/css-tools": ["@adobe/css-tools@4.5.0", "", {}, "sha512-6OzddxPio9UiWTCemp4N8cYLV2ZN1ncRnV1cVGtve7dhPOtRkleRyx32GQCYSwDYgaHU3USMm84tNsvKzRCa1Q=="],
@@ -139,6 +158,8 @@
     "@analemma/server": ["@analemma/server@workspace:apps/server"],
 
     "@analemma/storybook": ["@analemma/storybook@workspace:apps/storybook"],
+
+    "@analemma/ui": ["@analemma/ui@workspace:packages/ui"],
 
     "@babel/code-frame": ["@babel/code-frame@7.29.7", "", { "dependencies": { "@babel/helper-validator-identifier": "^7.29.7", "js-tokens": "^4.0.0", "picocolors": "^1.1.1" } }, "sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw=="],
 

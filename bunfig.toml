@@ -7,4 +7,5 @@ pathIgnorePatterns = [
   "tooling/lint/fixtures/**",
   "apps/admin/src/**",
   "apps/storybook/src/**",
+  "packages/ui/src/**",
 ]
