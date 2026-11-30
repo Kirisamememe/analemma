@@ -44,11 +44,11 @@ export const useImageVisit = (id: string) => {
   const pending =
     current !== undefined && current.id !== shown?.id ? current : undefined;
 
-  const settle = (photoId: string) => {
-    if (current?.id !== photoId) return;
+  const settle = (imageId: string) => {
+    if (current?.id !== imageId) return;
 
     setVisit((latest) =>
-      latest.id === photoId ? { ...latest, shown: current } : latest,
+      latest.id === imageId ? { ...latest, shown: current } : latest,
     );
   };
 

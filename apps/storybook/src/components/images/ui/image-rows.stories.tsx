@@ -5,7 +5,7 @@ import { AppShell } from "@analemma/ui/layout";
 import { ImageRows } from "@/components/images/ui/image-rows";
 import { ImageRowsPlaceholder } from "@/components/images/ui/image-rows-placeholder";
 import { ImageTile } from "@/components/images/ui/image-tile";
-import { samplePhoto } from "@/testing/sample-photos";
+import { sampleImage } from "@/testing/sample-images";
 
 const meta = {
   title: "components/images/ImageRows",
@@ -32,7 +32,7 @@ export const Tiles: Story = {
         <ImageTile
           date="2025/05/01"
           href="/"
-          images={samplePhoto("dusk-ridge")}
+          images={sampleImage("dusk-ridge")}
           missing="表示用の画像がまだありません"
           tagNames={["山", "夕景"]}
           title="夕暮れの稜線"
@@ -41,7 +41,7 @@ export const Tiles: Story = {
         <ImageTile
           alt="朝もやの中で山を映す湖"
           href="/"
-          images={samplePhoto("morning-lake")}
+          images={sampleImage("morning-lake")}
           missing="表示用の画像がまだありません"
           title={null}
           untitled="無題"
@@ -50,14 +50,14 @@ export const Tiles: Story = {
           badge="非公開"
           date="2024/04/02"
           href="/"
-          images={samplePhoto("blossom")}
+          images={sampleImage("blossom")}
           missing="表示用の画像がまだありません"
           title="Sakura at Kiyosumi-shirakawa, early morning"
           untitled="無題"
         />
         <ImageTile
           href="/"
-          images={samplePhoto("sea-mist")}
+          images={sampleImage("sea-mist")}
           missing="表示用の画像がまだありません"
           title="海霧のパノラマ"
           untitled="無題"
@@ -85,7 +85,7 @@ export const UnpublishedPortrait: Story = {
       <ImageTile
         badge="非公開"
         href="/"
-        images={samplePhoto("snow-path")}
+        images={sampleImage("snow-path")}
         missing="表示用の画像がまだありません"
         title="雪の参道"
         untitled="無題"

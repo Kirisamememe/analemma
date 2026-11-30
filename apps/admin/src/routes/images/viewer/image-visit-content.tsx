@@ -26,7 +26,7 @@ type BackProps = {
 };
 
 /** 表示中の画像と情報、前後へのリンク、読み込みと失敗の知らせ。 */
-export const PhotoVisitContent = ({ back }: BackProps): ReactNode => {
+export const ImageVisitContent = ({ back }: BackProps): ReactNode => {
   const state = use(ImageViewerContext);
 
   const id = useParams({

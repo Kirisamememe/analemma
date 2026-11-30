@@ -3,11 +3,11 @@ import { fn } from "storybook/test";
 
 import { ImageFieldPanel } from "@/features/page-modules/ui/image-field-panel";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
-import { SAMPLE_IMAGES } from "@/testing/sample-photos";
+import { SAMPLE_IMAGES } from "@/testing/sample-images";
 
 const images = createImageRoutes(SAMPLE_IMAGES).images();
 const [image] = images;
-const unpublished = images.find((photo) => photo.status !== "published");
+const unpublished = images.find(({ status }) => status !== "published");
 
 const meta = {
   title: "features/page-modules/ImageFieldPanel",
@@ -61,7 +61,7 @@ export const Interrupted: Story = {
   },
 };
 
-const panorama = images.find((photo) => photo.title === "海霧のパノラマ");
+const panorama = images.find(({ title }) => title === "海霧のパノラマ");
 
 export const Panorama: Story = {
   args: {

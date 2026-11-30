@@ -61,7 +61,7 @@ const holdResponses =
     };
   };
 
-export const LoadingWithMatchingPhotos: Story = {
+export const LoadingWithMatchingImages: Story = {
   args: {
     path: pathWithTags("夕景"),
     createRoutes: holdResponses(
@@ -77,7 +77,7 @@ export const LoadingWithMatchingPhotos: Story = {
       name: text["images.title"],
     });
 
-    const photos = within(list).getAllByRole("link");
+    const images = within(list).getAllByRole("link");
 
     if (!canvas.queryByRole("button", { name: "山" })) {
       (
@@ -93,14 +93,14 @@ export const LoadingWithMatchingPhotos: Story = {
     });
 
     await expect(within(preview).getAllByRole("link")).toHaveLength(
-      photos.length,
+      images.length,
     );
-    await expect(photos.every((photo) => preview.contains(photo))).toBe(true);
+    await expect(images.every((image) => preview.contains(image))).toBe(true);
     await expect(await canvas.findAllByText("–")).toHaveLength(2);
   },
 };
 
-export const LoadingWithoutMatchingPhotos: Story = {
+export const LoadingWithoutMatchingImages: Story = {
   args: {
     path: pathWithTags("山"),
     createRoutes: holdResponses(({ tags }) => tags === "untagged"),

@@ -4,10 +4,10 @@ import { afterEach, expect, spyOn, test } from "bun:test";
 
 import * as shot from "@/features/images/detail/logic/shot-info";
 import * as assignedTags from "@/features/images/ui/tags/assigned-tag";
-import * as photo from "@/features/images/ui/viewer/viewer-photo";
+import * as image from "@/features/images/ui/viewer/viewer-image";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { renderApp } from "@/testing/render-app";
-import { samplePhoto } from "@/testing/sample-photos";
+import { sampleImage } from "@/testing/sample-images";
 
 afterEach(cleanup);
 
@@ -15,12 +15,12 @@ test("タグ名の入力では画像とそのタグ欄を描き直さず、作�
   const tag = { id: crypto.randomUUID(), name: "森" };
 
   const server = createImageRoutes([
-    { tags: [tag], deliveryImages: samplePhoto("morning-lake") },
+    { tags: [tag], deliveryImages: sampleImage("morning-lake") },
   ]);
 
   let fail = true;
   using shotRenders = spyOn(shot, "toShotInfo");
-  using photoRenders = spyOn(photo, "ViewerPhoto");
+  using imageRenders = spyOn(image, "ViewerImage");
   using capsuleRenders = spyOn(assignedTags, "AssignedTag");
 
   const visibleCapsules = () =>
@@ -45,13 +45,13 @@ test("タグ名の入力では画像とそのタグ欄を描き直さず、作�
   const user = userEvent.setup();
   await user.click(await screen.findByRole("button", { name: "タグを付ける" }));
   const search = await screen.findByRole("textbox", { name: "タグを検索" });
-  const photos = photoRenders.mock.calls.length;
-  const before = [photos, visibleCapsules()];
+  const images = imageRenders.mock.calls.length;
+  const before = [images, visibleCapsules()];
   expect(before.every((count) => count > 0)).toBe(true);
   const info = shotRenders.mock.calls.length;
   expect(info).toBeGreaterThan(0);
   await user.type(search, "朝の散歩");
-  expect([photoRenders.mock.calls.length, visibleCapsules()]).toEqual(before);
+  expect([imageRenders.mock.calls.length, visibleCapsules()]).toEqual(before);
 
   const create = screen.getByRole("button", {
     name: "「朝の散歩」を作成して付ける",
@@ -66,15 +66,15 @@ test("タグ名の入力では画像とそのタグ欄を描き直さず、作�
     expect(screen.getByDisplayValue("")).toBe(search);
   });
   expect([
-    photoRenders.mock.calls.length,
+    imageRenders.mock.calls.length,
     shotRenders.mock.calls.length,
-  ]).toEqual([photos, info]);
+  ]).toEqual([images, info]);
   await user.click(
     screen.getByRole("button", { name: "朝の散歩を選択から外す" }),
   );
   await screen.findByRole("button", { name: "朝の散歩" });
   expect([
-    photoRenders.mock.calls.length,
+    imageRenders.mock.calls.length,
     shotRenders.mock.calls.length,
-  ]).toEqual([photos, info]);
+  ]).toEqual([images, info]);
 });

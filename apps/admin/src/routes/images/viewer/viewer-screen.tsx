@@ -3,7 +3,7 @@ import { memo, type ReactNode, useRef } from "react";
 import { PageTransition } from "@analemma/ui/layout";
 
 import { ImageViewerActions } from "./image-viewer-actions";
-import { PhotoVisitContent } from "./photo-visit-content";
+import { ImageVisitContent } from "./image-visit-content";
 import { ViewerBack } from "./viewer-back";
 
 import { ViewerFrame } from "@/features/images/ui/viewer/viewer-frame";
@@ -16,7 +16,7 @@ const ViewerScreenContent = (): ReactNode => {
         back={<ViewerBack back={back} />}
         actions={<ImageViewerActions />}
       >
-        <PhotoVisitContent back={back} />
+        <ImageVisitContent back={back} />
       </ViewerFrame>
     </PageTransition>
   );

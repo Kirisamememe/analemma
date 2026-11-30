@@ -7,7 +7,7 @@ import { AppPreview } from "@/testing/app-preview";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
-import { sampleImageLibrary } from "@/testing/sample-photos";
+import { sampleImageLibrary } from "@/testing/sample-images";
 
 const IDS = createImageRoutes(sampleImageLibrary)
   .images()
@@ -76,7 +76,7 @@ export const TagCreateRetry: Story = {
   },
 };
 
-const waitForPhoto = (id: string, milliseconds: number) =>
+const waitForImage = (id: string, milliseconds: number) =>
   id === IDS[0]
     ? undefined
     : new Promise<void>((resolve) => {
@@ -91,11 +91,11 @@ export const DelayedNavigation: Story = {
       return {
         ...routes,
         "admin/images/get": async (input) => {
-          await waitForPhoto(input.id, 500);
+          await waitForImage(input.id, 500);
           return routes["admin/images/get"](input);
         },
         "admin/images/browseNeighbors": async (input) => {
-          await waitForPhoto(input.id, 850);
+          await waitForImage(input.id, 850);
           return routes["admin/images/browseNeighbors"](input);
         },
       };

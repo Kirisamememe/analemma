@@ -8,7 +8,7 @@ import {
   type FakeImageSeed,
 } from "@/testing/fake-routes/create-image-routes";
 import { renderWithI18n } from "@/testing/render-with-i18n";
-import { samplePhoto } from "@/testing/sample-photos";
+import { sampleImage } from "@/testing/sample-images";
 
 afterEach(cleanup);
 
@@ -39,7 +39,7 @@ describe("ImageDetail", () => {
       alt: "山並み",
       camera: "FUJIFILM X-T5",
       iso: 200,
-      deliveryImages: samplePhoto("dusk-ridge"),
+      deliveryImages: sampleImage("dusk-ridge"),
     });
 
     const panel = await screen.findByRole("complementary");
@@ -64,7 +64,7 @@ describe("ImageDetail", () => {
     ["山あいの湖", "山あいの湖"],
     [null, "無題の画像"],
   ])("alt がない画像も名前で探せる (%s)", (title, name) => {
-    open({ title, deliveryImages: samplePhoto("morning-lake") });
+    open({ title, deliveryImages: sampleImage("morning-lake") });
     expect(screen.getByRole("img", { name })).toBeDefined();
   });
 

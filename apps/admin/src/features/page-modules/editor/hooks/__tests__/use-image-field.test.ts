@@ -9,7 +9,7 @@ test("キャンセルと同じ画像の確定では値を変えず、取り外�
   const change = mock((_value: string | null): void => undefined);
 
   const { result } = renderHook(() =>
-    useImageField({ value: "photo", onChange: change }),
+    useImageField({ value: "image", onChange: change }),
   );
 
   act(result.current.choose);
@@ -18,7 +18,7 @@ test("キャンセルと同じ画像の確定では値を変えず、取り外�
   expect(result.current.open).toBe(false);
   act(result.current.choose);
   act(() => {
-    result.current.confirm({ id: "photo" });
+    result.current.confirm({ id: "image" });
   });
   expect(result.current.open).toBe(false);
   expect(change).not.toHaveBeenCalled();

@@ -11,11 +11,11 @@ import * as imageTile from "@/components/images/ui/image-tile";
 import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { withAppProviders } from "@/testing/hook-wrappers";
-import { samplePhoto } from "@/testing/sample-photos";
+import { sampleImage } from "@/testing/sample-images";
 
 afterEach(cleanup);
 
-const deliveryImages = samplePhoto("dusk-ridge");
+const deliveryImages = sampleImage("dusk-ridge");
 
 test("変換中の画像を選んだまま画像を選ぶ Dialog を開いていても、取り直している間は Dialog もタイルも描き直さず、変換を終えたらその画像のタイルだけを描き直す", async () => {
   const server = createImageRoutes([

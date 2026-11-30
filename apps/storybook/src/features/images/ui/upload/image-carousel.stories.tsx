@@ -3,9 +3,9 @@ import { type ComponentProps, useState } from "react";
 
 import { ImageCarousel } from "@/features/images/ui/upload/image-carousel";
 import { TransferProgress } from "@/features/images/ui/upload/transfer-progress";
-import { type SamplePhotoName, samplePhoto } from "@/testing/sample-photos";
+import { type SampleImageName, sampleImage } from "@/testing/sample-images";
 
-const names: readonly SamplePhotoName[] = [
+const names: readonly SampleImageName[] = [
   "dusk-ridge",
   "morning-lake",
   "sea-mist",
@@ -16,7 +16,7 @@ const names: readonly SamplePhotoName[] = [
 const images = names.map((name, id) => ({
   id,
   name: `${name}.webp`,
-  source: samplePhoto(name)[0].url,
+  source: sampleImage(name)[0].url,
 }));
 
 const meta = {

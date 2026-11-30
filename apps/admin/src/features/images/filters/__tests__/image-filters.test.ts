@@ -49,12 +49,12 @@ test("チップには全画像の枚数、複数選んだ一致条件には各�
     screen.getByRole("radio", { name: "すべて含む", description: "1枚" }),
   );
 
-  const photo = await screen.findByRole("link", {
+  const image = await screen.findByRole("link", {
     name: /港$/v,
     description: /夕景.*海/v,
   });
 
-  expect(photo).toBeDefined();
+  expect(image).toBeDefined();
   await user.click(screen.getByRole("button", { name: "プリント" }));
   await screen.findByRole("heading", { name: "条件に合う画像がありません" });
   await user.click(screen.getByRole("button", { name: "絞り込みを解除" }));

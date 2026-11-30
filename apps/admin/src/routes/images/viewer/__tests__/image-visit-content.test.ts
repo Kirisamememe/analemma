@@ -13,7 +13,7 @@ import { imageQueryKey } from "@/queries/image-query";
 import type { FakeReply } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { renderApp } from "@/testing/render-app";
-import { SAMPLE_IMAGES } from "@/testing/sample-photos";
+import { SAMPLE_IMAGES } from "@/testing/sample-images";
 
 afterEach(cleanup);
 

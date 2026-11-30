@@ -5,7 +5,7 @@ import type { FakeOutput, FakeRoutes } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
 import { failedReply } from "@/testing/fake-routes/fake-replies";
-import { SAMPLE_IMAGES } from "@/testing/sample-photos";
+import { SAMPLE_IMAGES } from "@/testing/sample-images";
 
 // --------------------
 // 編集画面の見本のデータと作り物の server
@@ -87,7 +87,7 @@ const ABOUT = {
       optional: true,
       fields: [
         { key: "label", type: "text", label: "表示名", optional: false },
-        { key: "photo", type: "image", label: "画像", optional: true },
+        { key: "image", type: "image", label: "画像", optional: true },
         { key: "url", type: "url", label: "URL", optional: false },
       ],
     },
@@ -118,14 +118,14 @@ const PAGE = {
       name: "Aoi",
       role: "写真を撮る人",
       accounts: [
-        { service: "画像の置き場", url: "https://example.com/photos" },
+        { service: "画像の置き場", url: "https://example.com/images" },
       ],
     },
     links: [
       {
         label: "画像",
-        url: "https://example.com/photos",
-        photo: privateCover.id,
+        url: "https://example.com/images",
+        image: privateCover.id,
       },
       { label: "日記", url: "https://example.com/notes" },
       { label: "連絡先", url: "https://example.com/contact" },

@@ -3,10 +3,10 @@ import { type ReactNode, useRef } from "react";
 import { Text } from "@analemma/ui/layout";
 import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
 
-import { usePhotoGestures } from "../hooks/use-photo-gestures";
-import { photoEnds } from "../logic/photo-ends";
+import { useImageGestures } from "../hooks/use-image-gestures";
+import { imageEnds } from "../logic/image-ends";
 import { SideLink } from "./side-link";
-import { ViewerPhoto } from "./viewer-photo";
+import { ViewerImage } from "./viewer-image";
 import { ViewerProgress } from "./viewer-progress";
 import { viewerStyle as style } from "./viewer-styles";
 
@@ -28,7 +28,7 @@ export type Neighbor = {
 };
 
 /** 情報と一緒に表示する前に、読み込んでおく画像。 */
-export type PendingPhoto = {
+export type PendingImage = {
   /** 画像の ID。 */
   id: string;
   /** 配信用の画像の候補。 */
@@ -40,9 +40,9 @@ export type PendingPhoto = {
 /** 画像を見る画面に渡す値。 */
 type ImageViewerProps = {
   /** 表示している画像の ID。 */
-  photoId?: string;
+  imageId?: string;
   /** 読み込みを待っている画像。 */
-  pending?: PendingPhoto | undefined;
+  pending?: PendingImage | undefined;
   /** 画像や情報の取得を待つ間の案内。 */
   waiting?: string | undefined;
   /** 画像を送った向き。 */
@@ -69,7 +69,7 @@ type ImageViewerProps = {
 
 /** 画像を大きく表示し、画像の情報を添える画面。 */
 export const ImageViewer = ({
-  photoId,
+  imageId,
   pending,
   waiting,
   direction,
@@ -85,14 +85,14 @@ export const ImageViewer = ({
 }: ImageViewerProps): ReactNode => {
   const t = useTranslate();
 
-  const { controlsVisible, handlers } = usePhotoGestures(onSwipe, {
-    photoId,
+  const { controlsVisible, handlers } = useImageGestures(onSwipe, {
+    imageId,
     disabled: waiting !== undefined,
   });
 
-  const panelPhoto = useRef<string>(undefined);
-  const shown = photoEnds(images);
-  const upcoming = pending && photoEnds(pending.images);
+  const panelImage = useRef<string>(undefined);
+  const shown = imageEnds(images);
+  const upcoming = pending && imageEnds(pending.images);
 
   const missingIcon = isPending ? (
     <Spinner />
@@ -101,9 +101,9 @@ export const ImageViewer = ({
   );
 
   const resetScroll = (panel: HTMLElement | null): void => {
-    if (panel === null || panelPhoto.current === photoId) return;
+    if (panel === null || panelImage.current === imageId) return;
 
-    panelPhoto.current = photoId;
+    panelImage.current = imageId;
     panel.scrollTo({ top: 0, behavior: "instant" });
   };
 
@@ -121,17 +121,17 @@ export const ImageViewer = ({
             <Text as="span">{missing}</Text>
           </output>
         ) : (
-          <ViewerPhoto
+          <ViewerImage
             alt={alt}
             images={images}
-            key={photoId ?? shown.smallest.url}
+            key={imageId ?? shown.smallest.url}
             direction={direction}
             largest={shown.largest}
             smallest={shown.smallest}
           />
         )}
         {pending && upcoming && (
-          <ViewerPhoto
+          <ViewerImage
             key={pending.id}
             alt={pending.alt}
             images={pending.images}

@@ -382,7 +382,7 @@ describe("管理画面の画面のコードの class", () => {
 
   test("components の部品の ui/ では、部品の class に診断を出さないこと", () => {
     expect(
-      lintFixture("valid/apps/admin/src/components/images/ui/photo-frame.tsx")
+      lintFixture("valid/apps/admin/src/components/images/ui/image-frame.tsx")
         .diagnostics,
     ).toEqual([]);
   });

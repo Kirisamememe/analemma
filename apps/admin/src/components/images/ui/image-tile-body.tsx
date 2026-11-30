@@ -68,7 +68,7 @@ export const ImageTileBody = ({
   );
 
   const hiddenAlt = isUntitled && alt && <span className="sr-only">{alt}</span>;
-  const photoAlt = isUntitled ? (alt ?? "") : "";
+  const imageAlt = isUntitled ? (alt ?? "") : "";
 
   return (
     <span className={style.body()}>
@@ -83,8 +83,8 @@ export const ImageTileBody = ({
           </span>
         ) : (
           <img
-            alt={photoAlt}
-            className={style.photo()}
+            alt={imageAlt}
+            className={style.image()}
             decoding="async"
             height={smallest.height}
             loading="lazy"

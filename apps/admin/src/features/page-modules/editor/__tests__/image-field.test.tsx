@@ -21,7 +21,7 @@ import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module
 import { withAppProviders } from "@/testing/hook-wrappers";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
-import { SAMPLE_IMAGES } from "@/testing/sample-photos";
+import { SAMPLE_IMAGES } from "@/testing/sample-images";
 
 afterEach(cleanup);
 
@@ -55,11 +55,11 @@ const fields = fieldDefinitions.parse([
 const missing = "019affff-0000-7000-8000-0000000000ff";
 
 const imageId = (title: string) => {
-  const image = library.images().find((photo) => photo.title === title);
+  const found = library.images().find((image) => image.title === title);
 
-  if (image === undefined) throw new Error(title);
+  if (found === undefined) throw new Error(title);
 
-  return image.id;
+  return found.id;
 };
 
 const content = {

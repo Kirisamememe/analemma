@@ -9,7 +9,7 @@ import { Link } from "@analemma/ui/primitives/navigation";
 import { ImageViewer } from "@/features/images/ui/viewer/image-viewer";
 import { ViewerActions } from "@/features/images/ui/viewer/viewer-actions";
 import { ViewerFrame } from "@/features/images/ui/viewer/viewer-frame";
-import { samplePhoto } from "@/testing/sample-photos";
+import { sampleImage } from "@/testing/sample-images";
 
 const back = (
   <Text variant="caption">
@@ -50,7 +50,7 @@ const meta = {
     ),
   ],
   args: {
-    images: samplePhoto("dusk-ridge"),
+    images: sampleImage("dusk-ridge"),
     alt: "夕日の残る空の下に、山並みが二重に重なる",
     missing: "表示用の画像がまだありません",
     previous: { href: "/", label: "前の画像" },
@@ -70,12 +70,12 @@ export const Landscape: Story = {};
 export const Portrait: Story = {
   args: {
     alt: "朝もやの中で山を映す湖",
-    images: samplePhoto("morning-lake"),
+    images: sampleImage("morning-lake"),
     previous: undefined,
   },
 };
 
-export const FailedPhoto: Story = {
+export const FailedImage: Story = {
   args: {
     images: [{ width: 640, height: 427, url: "/media/samples/missing.avif" }],
   },

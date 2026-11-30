@@ -4,7 +4,7 @@ import { AppPreview } from "@/testing/app-preview";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
-import { sampleImageLibrary, samplePhoto } from "@/testing/sample-photos";
+import { sampleImageLibrary, sampleImage } from "@/testing/sample-images";
 
 const withSampleTags = (): FakeRoutes => {
   const mountain = { id: crypto.randomUUID(), name: "山" };
@@ -14,8 +14,8 @@ const withSampleTags = (): FakeRoutes => {
   return createImageRoutes({
     tags: [mountain, water, unused],
     images: [
-      { tags: [mountain], deliveryImages: samplePhoto("dusk-ridge") },
-      { tags: [mountain, water], deliveryImages: samplePhoto("morning-lake") },
+      { tags: [mountain], deliveryImages: sampleImage("dusk-ridge") },
+      { tags: [mountain, water], deliveryImages: sampleImage("morning-lake") },
     ],
   }).routes;
 };

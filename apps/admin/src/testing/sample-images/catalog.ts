@@ -169,7 +169,7 @@ const scenes = {
 } satisfies Record<string, Scene>;
 
 /** Storybook で使う生成画像の名前。 */
-export type SamplePhotoName = keyof typeof scenes;
+export type SampleImageName = keyof typeof scenes;
 
 const tagNames = new Set([
   "山",
@@ -187,7 +187,7 @@ export const SAMPLE_TAGS = [...tagNames].map((name, index) => ({
   name,
 }));
 
-const photo = (
+const image = (
   name: string,
   [directory, title, width, height, names]: Scene,
 ) => ({
@@ -200,13 +200,13 @@ const photo = (
 });
 
 /** 画像の名前から見本の画像とタグを返す。 */
-export const sampleScene = (name: SamplePhotoName) => photo(name, scenes[name]);
+export const sampleScene = (name: SampleImageName) => image(name, scenes[name]);
 
 /** 画像の名前から実寸と配信用 URL を返す。 */
-export const samplePhoto = (name: SamplePhotoName) =>
+export const sampleImage = (name: SampleImageName) =>
   sampleScene(name).deliveryImages;
 
 /** 見本の画像と、それぞれに付けるタグ。 */
-export const photoCatalog = Object.entries(scenes).map(([name, scene]) =>
-  photo(name, scene),
+export const imageCatalog = Object.entries(scenes).map(([name, scene]) =>
+  image(name, scene),
 );

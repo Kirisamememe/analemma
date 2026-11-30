@@ -18,11 +18,11 @@ import {
   type FakeImageSeed,
 } from "@/testing/fake-routes/create-image-routes";
 import { withAppProviders } from "@/testing/hook-wrappers";
-import { samplePhoto } from "@/testing/sample-photos";
+import { sampleImage } from "@/testing/sample-images";
 
 afterEach(cleanup);
 
-const deliveryImages = samplePhoto("dusk-ridge");
+const deliveryImages = sampleImage("dusk-ridge");
 
 const IMAGES: readonly FakeImageSeed[] = [
   { title: "夕暮れの稜線", takenAt: "2025-05-01T18:42:07", deliveryImages },

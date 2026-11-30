@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { ImageThumbnail } from "@/components/images/ui/image-thumbnail";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
-import { SAMPLE_IMAGES } from "@/testing/sample-photos";
+import { SAMPLE_IMAGES } from "@/testing/sample-images";
 
 const [image] = createImageRoutes(SAMPLE_IMAGES).images();
 

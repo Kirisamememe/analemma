@@ -14,7 +14,7 @@ import { useTranslate } from "@/i18n/use-translate";
 
 const ENTER_FROM = { next: "right", previous: "left" } as const; // 次の画像は右から、前の画像は左から入る
 
-const photo = tv({
+const imageStyle = tv({
   slots: {
     frame: [
       "grid w-full place-items-center overflow-clip",
@@ -22,7 +22,7 @@ const photo = tv({
     ],
     image: [
       "col-start-1 row-start-1 block",
-      "max-h-viewer-photo w-full object-contain short-viewport:max-h-dvh",
+      "max-h-viewer-image w-full object-contain short-viewport:max-h-dvh",
       "md:size-full md:max-h-none md:min-h-0 md:min-w-0",
     ],
     error: "col-start-1 row-start-1 max-h-full overflow-y-auto",
@@ -41,7 +41,7 @@ const photo = tv({
   },
 });
 
-type ViewerPhotoProps = {
+type ViewerImageProps = {
   /** 配信する画像の候補。 */
   images: DeliveryImages;
   /** 最小の画像。 */
@@ -59,7 +59,7 @@ type ViewerPhotoProps = {
 };
 
 /** 画像と配信中・配信失敗のお知らせ。 */
-export const ViewerPhoto = ({
+export const ViewerImage = ({
   images,
   smallest,
   largest,
@@ -67,7 +67,7 @@ export const ViewerPhoto = ({
   pending = false,
   direction,
   onSettled,
-}: ViewerPhotoProps): ReactNode => {
+}: ViewerImageProps): ReactNode => {
   const t = useTranslate();
 
   const [status, setStatus] = useState<
@@ -76,7 +76,7 @@ export const ViewerPhoto = ({
 
   const [attempt, setAttempt] = useState(0);
   const retrySource = useRef<Element | null>(null);
-  const style = photo({ visible: status === "loaded", pending });
+  const style = imageStyle({ visible: status === "loaded", pending });
   const hasFailed = status === "failed" || status === "retrying";
 
   const focusAfterRetry = (image: HTMLImageElement | null): void => {

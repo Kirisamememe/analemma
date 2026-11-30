@@ -13,7 +13,7 @@ type Library = {
   /** ライブラリに現在ある画像。 */
   readonly images: () => readonly FakeImage[];
   /** タグ編集後の画像を反映する操作。 */
-  readonly update: (apply: (photo: FakeImage) => FakeImage) => void;
+  readonly update: (apply: (image: FakeImage) => FakeImage) => void;
 };
 
 /** 管理用のタグと画像への割り当てを保持する、テストと story 用の応答。 */
@@ -33,7 +33,7 @@ export const createImageTagRoutes = (
   const usedBy = (tagId: string) =>
     library
       .images()
-      .filter((photo) => photo.tags.some(({ id }) => id === tagId));
+      .filter((image) => image.tags.some(({ id }) => id === tagId));
 
   const ordered = () =>
     [...tags.values()]
@@ -54,9 +54,9 @@ export const createImageTagRoutes = (
   const sync = () => {
     const order = ordered().map(({ tag }) => tag);
 
-    library.update((photo) => ({
-      ...photo,
-      tags: order.filter((tag) => photo.tags.some(({ id }) => id === tag.id)),
+    library.update((image) => ({
+      ...image,
+      tags: order.filter((tag) => image.tags.some(({ id }) => id === tag.id)),
     }));
   };
 
@@ -67,20 +67,20 @@ export const createImageTagRoutes = (
     ({ id, tagId }: FakeInput<"admin/images/addTag">) => {
       const tag = tags.get(tagId);
 
-      if (!tag || !library.images().some((photo) => photo.id === id)) {
+      if (!tag || !library.images().some((image) => image.id === id)) {
         return { error: "NOT_FOUND" } as const;
       }
 
-      library.update((photo) =>
-        photo.id === id
+      library.update((image) =>
+        image.id === id
           ? {
-              ...photo,
+              ...image,
               tags: [
-                ...photo.tags.filter((assigned) => assigned.id !== tagId),
+                ...image.tags.filter((assigned) => assigned.id !== tagId),
                 ...(adding ? [tag] : []),
               ],
             }
-          : photo,
+          : image,
       );
       sync();
 
@@ -96,8 +96,8 @@ export const createImageTagRoutes = (
           pinned: pin >= 0,
           imageCount: count,
           thumbnailUrls: usedBy(tag.id)
-            .flatMap((photo) =>
-              photo.deliveryImages.slice(0, 1).map((item) => item.url),
+            .flatMap((image) =>
+              image.deliveryImages.slice(0, 1).map((item) => item.url),
             )
             .slice(0, 2),
         })),

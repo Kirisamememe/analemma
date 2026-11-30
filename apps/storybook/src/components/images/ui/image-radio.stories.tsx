@@ -7,9 +7,9 @@ import { ImageRadio } from "@/components/images/ui/image-radio";
 import { ImageRows } from "@/components/images/ui/image-rows";
 import { ImageSelectionStatus } from "@/components/images/ui/image-selection-status";
 import { ImageTile } from "@/components/images/ui/image-tile";
-import { samplePhoto } from "@/testing/sample-photos";
+import { sampleImage } from "@/testing/sample-images";
 
-const photos = [
+const images = [
   { name: "dusk-ridge", title: "夕暮れの稜線" },
   { name: "morning-lake", title: "朝の湖" },
 ] as const;
@@ -21,11 +21,11 @@ const Gallery = ({ disabled = false }) => {
   return (
     <Stack>
       <ImageRows label="画像を選ぶ">
-        {photos.map(({ name, title }) => (
+        {images.map(({ name, title }) => (
           <ImageTile
             key={name}
             singleChoice
-            images={samplePhoto(name)}
+            images={sampleImage(name)}
             title={title}
             missing="表示用の画像がまだありません"
             untitled="無題"
@@ -56,5 +56,5 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const SelectPhoto: Story = {};
+export const SelectImage: Story = {};
 export const Disabled: Story = { args: { disabled: true } };

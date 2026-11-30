@@ -5,7 +5,7 @@ import { ImageFieldPanel } from "../../image-field-panel";
 
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { renderWithI18n } from "@/testing/render-with-i18n";
-import { SAMPLE_IMAGES } from "@/testing/sample-photos";
+import { SAMPLE_IMAGES } from "@/testing/sample-images";
 
 afterEach(cleanup);
 

@@ -2,7 +2,7 @@ import { type PointerEvent, useRef, useState } from "react";
 
 import { toSwipe } from "../logic/swipe";
 
-type PhotoPointer = Pick<
+type ImagePointer = Pick<
   PointerEvent,
   | "isPrimary"
   | "pointerType"
@@ -15,26 +15,26 @@ type PhotoPointer = Pick<
 
 type GestureOptions = {
   /** スワイプを始める画像の ID。 */
-  photoId?: string | undefined;
+  imageId?: string | undefined;
   /** 画像や情報を取得しているか。 */
   disabled?: boolean;
 };
 
 /** 画像のタップとスワイプを扱う。 */
-export const usePhotoGestures = (
+export const useImageGestures = (
   onSwipe: (direction: "previous" | "next") => void,
-  { photoId, disabled = false }: GestureOptions = {},
+  { imageId, disabled = false }: GestureOptions = {},
 ) => {
   const touch = useRef<{
     /** 指を置いたときのイベント。 */
-    event: PhotoPointer;
+    event: ImagePointer;
     /** 指を置いた画像の ID。 */
-    photoId: string | undefined;
+    imageId: string | undefined;
   }>(undefined);
 
   const [controlsVisible, setControlsVisible] = useState(false);
 
-  const onPointerDown = (event: PhotoPointer) => {
+  const onPointerDown = (event: ImagePointer) => {
     touch.current = undefined;
 
     if (
@@ -46,14 +46,14 @@ export const usePhotoGestures = (
       return;
     }
 
-    touch.current = { event, photoId };
+    touch.current = { event, imageId };
   };
 
   const onPointerCancel = () => {
     touch.current = undefined;
   };
 
-  const onPointerUp = (event: PhotoPointer) => {
+  const onPointerUp = (event: ImagePointer) => {
     const origin = touch.current;
     const start = origin?.event;
 
@@ -61,7 +61,7 @@ export const usePhotoGestures = (
 
     if (
       disabled ||
-      origin?.photoId !== photoId ||
+      origin?.imageId !== imageId ||
       start?.pointerId !== event.pointerId
     ) {
       return;

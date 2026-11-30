@@ -1,17 +1,17 @@
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { ViewerPhoto } from "../viewer-photo";
+import { ViewerImage } from "../viewer-image";
 
 import { renderWithI18n } from "@/testing/render-with-i18n";
 
 afterEach(cleanup);
 
-const photo = (id: string) => {
+const viewerImage = (id: string) => {
   const image = { width: 640, height: 420, url: `/media/${id}/640.avif` };
 
   return (
-    <ViewerPhoto
+    <ViewerImage
       alt="山並み"
       images={[image]}
       key={image.url}
@@ -21,9 +21,9 @@ const photo = (id: string) => {
   );
 };
 
-describe("ViewerPhoto", () => {
+describe("ViewerImage", () => {
   test("配信に失敗した画像は手動で取り直し、失敗を繰り返したときは知らせる", async () => {
-    renderWithI18n(photo("a"), "ja");
+    renderWithI18n(viewerImage("a"), "ja");
     const status = screen.getByRole("status");
     expect(status.textContent).toBe("");
     await waitFor(() => {

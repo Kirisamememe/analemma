@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, mock, test } from "bun:test";
 
-import { usePhotoGestures } from "../use-photo-gestures";
+import { useImageGestures } from "../use-image-gestures";
 
 const touch = {
   isPrimary: true,
@@ -13,9 +13,9 @@ const touch = {
   timeStamp: 100,
 } as const;
 
-describe("usePhotoGestures", () => {
+describe("useImageGestures", () => {
   test("画像をタップするたびに矢印の表示を切り替え、リンクのタップはそのまま通す", () => {
-    const { result } = renderHook(() => usePhotoGestures(() => undefined));
+    const { result } = renderHook(() => useImageGestures(() => undefined));
 
     const tap = (target: Element) => {
       act(() => {
@@ -37,7 +37,7 @@ describe("usePhotoGestures", () => {
 
     const { result, rerender } = renderHook(
       ({ id, disabled }) =>
-        usePhotoGestures(onSwipe, { photoId: id, disabled }),
+        useImageGestures(onSwipe, { imageId: id, disabled }),
       { initialProps: { id: "a", disabled: true } },
     );
 
@@ -52,7 +52,7 @@ describe("usePhotoGestures", () => {
 
   test("タッチの左右スワイプだけを通知し、2本の指・縦スクロール・マウスの動きは通す", () => {
     const onSwipe = mock((_: "next" | "previous"): void => undefined);
-    const { result } = renderHook(() => usePhotoGestures(onSwipe));
+    const { result } = renderHook(() => useImageGestures(onSwipe));
 
     const { onPointerUp, onPointerDown, onPointerCancel } =
       result.current.handlers;
