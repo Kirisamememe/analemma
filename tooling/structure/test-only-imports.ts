@@ -18,9 +18,12 @@ const SOURCE_EXTENSION = /\.(?:[cm]?[jt]s|[jt]sx)$/v;
 const SOURCE_ALIAS = "@/";
 
 const SOURCE_ALIAS_WORKSPACES = ["apps/admin", "apps/server"];
+const UI_ALIAS = "@/ui/";
+const UI_SOURCE = "packages/ui/src";
+const UI_ALIAS_WORKSPACES = ["apps/admin", "packages/ui"];
 
 /** テストの側・Storybook のアプリだけが import できるもの。 */
-const STORY_ONLY = ["apps/admin/src/ui/specimens/", `${STORYBOOK_APP}/`];
+const STORY_ONLY = [`${UI_SOURCE}/specimens/`, `${STORYBOOK_APP}/`];
 
 const isInside = (path: string): boolean =>
   TEST_ONLY_DIRECTORIES.some((directory) => `${path}/`.startsWith(directory));
@@ -39,6 +42,13 @@ const resolveLocalPath = (
 ): string | undefined => {
   if (request.startsWith(".")) {
     return posix.join(posix.dirname(path), request);
+  }
+
+  if (
+    request.startsWith(UI_ALIAS) &&
+    UI_ALIAS_WORKSPACES.some((root) => path.startsWith(`${root}/`))
+  ) {
+    return posix.join(UI_SOURCE, request.slice(UI_ALIAS.length));
   }
 
   if (request.startsWith(SOURCE_ALIAS)) {

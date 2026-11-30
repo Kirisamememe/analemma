@@ -35,7 +35,7 @@ export const RULE_EXEMPTIONS: readonly RuleExemption[] = [
     files: [
       "apps/admin/src/app/router.ts",
       "apps/admin/src/i18n/resources.ts",
-      "apps/admin/src/ui/css-variables.ts",
+      "packages/ui/src/css-variables.ts",
     ],
   },
   {

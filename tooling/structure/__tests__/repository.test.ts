@@ -123,6 +123,23 @@ const sourcePaths = paths.filter((path) => SOURCE_FILE.test(path));
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
 
+test("ui の package は、ほかのワークスペースに依存しないこと", () => {
+  const manifest: unknown = JSON.parse(
+    readFileSync(join(repoRoot, "packages/ui/package.json"), "utf8"),
+  );
+
+  const names = ["dependencies", "devDependencies", "peerDependencies"].flatMap(
+    (field) => {
+      const section = isRecord(manifest) ? manifest[field] : undefined;
+
+      return isRecord(section) ? Object.keys(section) : [];
+    },
+  );
+
+  expect(names.length).toBeGreaterThan(0);
+  expect(names.filter((name) => name.startsWith("@analemma/"))).toEqual([]);
+});
+
 const severityOf = (value: unknown): unknown =>
   Array.isArray(value) ? value[0] : value;
 

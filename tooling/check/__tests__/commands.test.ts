@@ -35,7 +35,7 @@ describe("buildCommands", () => {
     expect(buildCommands("all", []).slice(3)).toEqual([["bun", "run", "test"]]);
   });
 
-  test("server を除くときは、bunfig.toml で外したテストも、apps/server のテストも流さず、ほかのテストと管理画面と Storybook のテストを流す", () => {
+  test("server を除くときは、bunfig.toml で外したテストも、apps/server のテストも流さず、ほかのテストと管理画面と ui の package と Storybook のテストを流す", () => {
     write("bunfig.toml", '[test]\npathIgnorePatterns = ["fixtures/**"]\n');
     write("fixtures/fixture.test.ts", FAILING);
     write("apps/server/src/server.test.ts", FAILING);
@@ -45,7 +45,7 @@ describe("buildCommands", () => {
       '[test]\npathIgnorePatterns = ["fixtures/**"]\n',
     );
 
-    const [rootTests, adminTests, storybookTests] = buildCommands(
+    const [rootTests, adminTests, uiTests, storybookTests] = buildCommands(
       "without-server",
       readIgnorePatterns(bunfig),
     ).slice(3);
@@ -58,6 +58,7 @@ describe("buildCommands", () => {
     expect(result.stderr).toContain("1 pass");
     expect(result.status).toBe(0);
     expect(adminTests).toEqual(["bun", "--cwd=apps/admin", "run", "test"]);
+    expect(uiTests).toEqual(["bun", "--cwd=packages/ui", "run", "test"]);
     expect(storybookTests).toEqual([
       "bun",
       "--cwd=apps/storybook",

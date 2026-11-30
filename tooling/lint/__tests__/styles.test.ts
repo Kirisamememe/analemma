@@ -36,7 +36,7 @@ const diagnosticsOf = (
 };
 
 describe("管理画面の部品の class", () => {
-  const file = "invalid/apps/admin/src/ui/restricted-classes.tsx";
+  const file = "invalid/packages/ui/src/restricted-classes.tsx";
 
   test("決まりに合わない class ごとに、決まりの文言で1件ずつ診断を出すこと", () => {
     const expected: Expected[] = [
@@ -91,7 +91,7 @@ describe("管理画面の部品の class", () => {
 
   test("入力を受ける部品の枠の色(line-strong)は、ui/primitives/ の外の部品で使うと診断を出すこと", () => {
     const outside = [
-      "invalid/apps/admin/src/ui/layout/framed.tsx",
+      "invalid/packages/ui/src/layout/framed.tsx",
       "invalid/apps/admin/src/features/pages/ui/framed-row.tsx",
     ];
 
@@ -113,7 +113,7 @@ describe("管理画面の部品の class", () => {
     expect(
       diagnosticsOf(
         {
-          file: "invalid/apps/admin/src/ui/primitives/strong-fill.tsx",
+          file: "invalid/packages/ui/src/primitives/strong-fill.tsx",
           rule: RESTRICTED,
         },
         expected,
@@ -122,16 +122,25 @@ describe("管理画面の部品の class", () => {
   });
 
   test.each([
-    ["ui/primitives/overlays/dialog.tsx", [3, 3, 4, 5, 5, 6, 6, 7, 7, 8]],
-    ["ui/primitives/navigation/scroll/scroll-view.tsx", [4]],
-    ["components/images/ui/image-radio.tsx", [4]],
-    ["features/images/ui/upload/photo-drop-hint.tsx", [3, 3, 4, 4, 4]],
-    ["ui/primitives/form-fields/choices/checkbox-control.tsx", [3]],
-    ["ui/layout/media-layout.ts", [2, 2, 5, 9, 9]],
+    [
+      "packages/ui/src/primitives/overlays/dialog.tsx",
+      [3, 3, 4, 5, 5, 6, 6, 7, 7, 8],
+    ],
+    ["packages/ui/src/primitives/navigation/scroll/scroll-view.tsx", [4]],
+    ["apps/admin/src/components/images/ui/image-radio.tsx", [4]],
+    [
+      "apps/admin/src/features/images/ui/upload/photo-drop-hint.tsx",
+      [3, 3, 4, 4, 4],
+    ],
+    [
+      "packages/ui/src/primitives/form-fields/choices/checkbox-control.tsx",
+      [3],
+    ],
+    ["packages/ui/src/layout/media-layout.ts", [2, 2, 5, 9, 9]],
   ] as const)(
     "装飾の枠や許可した状態以外の線を %s で止めること",
     (path, lines) => {
-      const result = lintFixture(`invalid/apps/admin/src/${path}`);
+      const result = lintFixture(`invalid/${path}`);
       expect(
         result.diagnostics
           .filter(({ message }) =>
@@ -159,7 +168,7 @@ describe("管理画面の部品の class", () => {
 
     expect(
       diagnosticsOf(
-        { file: "invalid/apps/admin/src/ui/typography.ts", rule: RESTRICTED },
+        { file: "invalid/packages/ui/src/typography.ts", rule: RESTRICTED },
         expected,
       ),
     ).toEqual(expected);
@@ -182,7 +191,7 @@ describe("管理画面の部品の class", () => {
   ])("$label の spread に診断を出すこと", ({ line }) => {
     const found = diagnosticsOf(
       {
-        file: "invalid/apps/admin/src/ui/primitives/forwarded-props.tsx",
+        file: "invalid/packages/ui/src/primitives/forwarded-props.tsx",
         rule: BOUNDARY,
       },
       [[line, "JSX の props に spread できるのは"]],
@@ -197,7 +206,7 @@ describe("管理画面の部品の class", () => {
     expect(
       diagnosticsOf(
         {
-          file: "valid/apps/admin/src/ui/primitives/plain-spread.tsx",
+          file: "valid/packages/ui/src/primitives/plain-spread.tsx",
           rule: BOUNDARY,
         },
         [],
@@ -216,7 +225,7 @@ describe("管理画面の部品の class", () => {
 
     expect(
       diagnosticsOf(
-        { file: "invalid/apps/admin/src/ui/styled.tsx", rule: BOUNDARY },
+        { file: "invalid/packages/ui/src/styled.tsx", rule: BOUNDARY },
         expected,
       ),
     ).toEqual(expected);
@@ -226,7 +235,7 @@ describe("管理画面の部品の class", () => {
 describe("プラグインの、制限のほかのルール", () => {
   test("効き目のぶつかり・重なり・古い class・余分な空白・canonical でない class・並びに診断を出すこと", () => {
     const rules = new Set(
-      ruleIdsOf(lintFixture("invalid/apps/admin/src/ui/plugin-rules.tsx")),
+      ruleIdsOf(lintFixture("invalid/packages/ui/src/plugin-rules.tsx")),
     );
 
     expect(
@@ -252,7 +261,7 @@ describe("class を探す場所", () => {
     expect(
       diagnosticsOf(
         {
-          file: "invalid/apps/admin/src/ui/selector-classes.ts",
+          file: "invalid/packages/ui/src/selector-classes.ts",
           rule: RESTRICTED,
         },
         expected,
@@ -266,7 +275,7 @@ describe("class を探す場所", () => {
     expect(
       diagnosticsOf(
         {
-          file: "invalid/apps/admin/src/ui/selector-attribute.tsx",
+          file: "invalid/packages/ui/src/selector-attribute.tsx",
           rule: RESTRICTED,
         },
         expected,
@@ -327,7 +336,7 @@ describe("管理画面の画面のコードの class", () => {
     expect(
       diagnosticsOf(
         {
-          file: "invalid/apps/admin/src/ui/specimens/loose.tsx",
+          file: "invalid/packages/ui/src/specimens/loose.tsx",
           rule: RESTRICTED,
         },
         expected,
@@ -381,7 +390,7 @@ describe("管理画面の画面のコードの class", () => {
 
 describe("検査の設定と theme.css", () => {
   const theme = readFileSync(
-    join(import.meta.dirname, "../../../apps/admin/src/ui/theme.css"),
+    join(import.meta.dirname, "../../../packages/ui/src/theme.css"),
     "utf8",
   );
 
@@ -430,7 +439,7 @@ describe("1つの文字列の class の数", () => {
 
     expect(
       diagnosticsOf(
-        { file: "invalid/apps/admin/src/ui/primitives/long-classes.tsx", rule },
+        { file: "invalid/packages/ui/src/primitives/long-classes.tsx", rule },
         expected,
       ),
     ).toEqual(expected);
@@ -440,7 +449,7 @@ describe("1つの文字列の class の数", () => {
     for (const name of ["split", "default", "spread"]) {
       expect(
         ruleIdsOf(
-          lintFixture(`valid/apps/admin/src/ui/primitives/${name}-classes.tsx`),
+          lintFixture(`valid/packages/ui/src/primitives/${name}-classes.tsx`),
         ),
       ).toEqual([]);
     }

@@ -42,92 +42,92 @@ describe("使える API と書き方", () => {
     },
     {
       label: "管理画面の、tailwind-variants の merge の入口の import",
-      file: "apps/admin/src/ui/primitives/uses-merge-entry.ts",
+      file: "packages/ui/src/primitives/uses-merge-entry.ts",
       rule: "eslint(no-restricted-imports)",
     },
     {
       label: "管理画面の ui/patterns/ からの features の import",
-      file: "apps/admin/src/ui/patterns/uses-feature.ts",
+      file: "packages/ui/src/patterns/uses-feature.ts",
       rule: "eslint(no-restricted-imports)",
     },
     {
       label: "管理画面の ui/primitives/ からの router の型の import",
-      file: "apps/admin/src/ui/primitives/uses-router.ts",
+      file: "packages/ui/src/primitives/uses-router.ts",
       rule: "eslint(no-restricted-imports)",
     },
     {
       label: "管理画面の ui/layout/ からの API の型の import",
-      file: "apps/admin/src/ui/layout/uses-api.ts",
+      file: "packages/ui/src/layout/uses-api.ts",
       rule: "eslint(no-restricted-imports)",
     },
     {
       label: "管理画面の ui/patterns/ からの、相対パスでの features の import",
-      file: "apps/admin/src/ui/patterns/uses-relative-feature.ts",
+      file: "packages/ui/src/patterns/uses-relative-feature.ts",
       rule: "eslint(no-restricted-imports)",
     },
     {
       label: "管理画面の ui/primitives/ からの oRPC のサブパスの import",
-      file: "apps/admin/src/ui/primitives/uses-orpc-subpath.ts",
+      file: "packages/ui/src/primitives/uses-orpc-subpath.ts",
       rule: "eslint(no-restricted-imports)",
     },
     {
       label: "管理画面の ui/tv.ts からの API の型の import",
-      file: "apps/admin/src/ui/tv.ts",
+      file: "packages/ui/src/tv.ts",
       rule: "eslint(no-restricted-imports)",
     },
     {
       label: "管理画面の ui/layout/ からの primitives の import",
-      file: "apps/admin/src/ui/layout/uses-primitive.tsx",
+      file: "packages/ui/src/layout/uses-primitive.tsx",
       rule: "eslint(no-restricted-imports)",
     },
     {
       label: "管理画面の ui/primitives/ からの patterns の import",
-      file: "apps/admin/src/ui/primitives/uses-pattern.tsx",
+      file: "packages/ui/src/primitives/uses-pattern.tsx",
       rule: "eslint(no-restricted-imports)",
     },
     {
       label: "管理画面の ui/layout/ から `@/` で書いた primitives の import",
-      file: "apps/admin/src/ui/layout/uses-aliased-primitive.tsx",
+      file: "packages/ui/src/layout/uses-aliased-primitive.tsx",
       rule: "eslint(no-restricted-imports)",
     },
     {
       label: "管理画面の ui/layout/ から `@/` で書いた patterns の import",
-      file: "apps/admin/src/ui/layout/uses-aliased-pattern.tsx",
+      file: "packages/ui/src/layout/uses-aliased-pattern.tsx",
       rule: "eslint(no-restricted-imports)",
     },
     {
       label: "管理画面の ui/primitives/ から `@/` で書いた patterns の import",
-      file: "apps/admin/src/ui/primitives/uses-aliased-pattern.tsx",
+      file: "packages/ui/src/primitives/uses-aliased-pattern.tsx",
       rule: "eslint(no-restricted-imports)",
     },
     {
       label:
         "管理画面の ui/layout/ から primitives のフォルダを指定した import",
-      file: "apps/admin/src/ui/layout/uses-primitive-entry.ts",
+      file: "packages/ui/src/layout/uses-primitive-entry.ts",
       rule: "eslint(no-restricted-imports)",
     },
     {
       label:
         "管理画面の ui/layout/ から patterns のフォルダを相対パスで指定した import",
-      file: "apps/admin/src/ui/layout/uses-pattern-entry.ts",
+      file: "packages/ui/src/layout/uses-pattern-entry.ts",
       rule: "eslint(no-restricted-imports)",
     },
     {
       label:
         "管理画面の ui/layout/ から primitives の下のフォルダを指定した import",
-      file: "apps/admin/src/ui/layout/uses-primitive-group-entry.ts",
+      file: "packages/ui/src/layout/uses-primitive-group-entry.ts",
       rule: "eslint(no-restricted-imports)",
     },
     {
       label:
         "管理画面の ui/primitives/ から patterns のフォルダを指定した import",
-      file: "apps/admin/src/ui/primitives/uses-pattern-entry.ts",
+      file: "packages/ui/src/primitives/uses-pattern-entry.ts",
       rule: "eslint(no-restricted-imports)",
     },
     {
       label:
         "管理画面の、merge の設定を入れていない tailwind-variants の import",
-      file: "apps/admin/src/ui/primitives/uses-default-tv.ts",
+      file: "packages/ui/src/primitives/uses-default-tv.ts",
       rule: "eslint(no-restricted-imports)",
     },
     {
@@ -282,7 +282,7 @@ describe("管理画面の ui/ の import", () => {
   ])(
     "$file の、React・`@/ui/` か `./` で書く ui/ の中・その場所のライブラリ以外の import に、import ごとに診断を1件ずつ出すこと",
     ({ file, lines }) => {
-      const { diagnostics } = lintFixture(`invalid/apps/admin/src/ui/${file}`);
+      const { diagnostics } = lintFixture(`invalid/packages/ui/src/${file}`);
 
       const restrictedImports = diagnostics.filter(
         ({ code }) => code === "eslint(no-restricted-imports)",
@@ -301,7 +301,7 @@ describe("管理画面の ui/ の import", () => {
     "primitives/plain-spread.tsx",
     "tv.ts",
   ])("%s の、その場所のライブラリの import を通すこと", (file) => {
-    const { diagnostics } = lintFixture(`valid/apps/admin/src/ui/${file}`);
+    const { diagnostics } = lintFixture(`valid/packages/ui/src/${file}`);
 
     expect(
       diagnostics.filter(

@@ -75,13 +75,13 @@ describe("フォルダの名前", () => {
 describe("story の置き場所", () => {
   test("部品の隣の __stories__ は、どこにあっても返すこと", () => {
     const paths = [
-      "apps/admin/src/ui/__stories__/a.stories.tsx",
+      "packages/ui/src/__stories__/a.stories.tsx",
       "apps/storybook/src/ui/__stories__/a.stories.tsx",
     ];
 
     expect(findBadDirectories(paths)).toEqual([
-      "apps/admin/src/ui/__stories__",
       "apps/storybook/src/ui/__stories__",
+      "packages/ui/src/__stories__",
     ]);
   });
 
@@ -104,14 +104,14 @@ describe("story の置き場所", () => {
       "apps/storybook/src/ui/b.stories.ts",
       "apps/storybook/src/ui/helper.ts",
       "apps/storybook/src/__tests__/a.test.tsx",
-      "apps/admin/src/ui/a.stories.tsx",
-      "apps/admin/src/ui/b.stories.ts",
+      "packages/ui/src/a.stories.tsx",
+      "packages/ui/src/b.stories.ts",
     ];
 
     expect(findStrayStoryFiles(paths)).toEqual([
-      "apps/admin/src/ui/a.stories.tsx",
-      "apps/admin/src/ui/b.stories.ts",
       "apps/storybook/src/ui/helper.ts",
+      "packages/ui/src/a.stories.tsx",
+      "packages/ui/src/b.stories.ts",
     ]);
   });
 });

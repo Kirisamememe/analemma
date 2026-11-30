@@ -25,6 +25,12 @@ const layerPatterns = (layers: readonly string[], message: string) => [
   },
 ];
 
+/** 管理画面と、デザインシステムの package(ui)の `src/` の中の、パスの形。 */
+const adminSources = (...patterns: readonly string[]): string[] =>
+  ["apps/admin", "packages/ui"].flatMap((root) =>
+    patterns.map((pattern) => `**/${root}/src/${pattern}`),
+  );
+
 const REACT = ["react", "react-dom"];
 
 const REACT_ARIA = [
@@ -96,7 +102,7 @@ const inUi = (
   files: string,
   patterns: readonly RestrictedPattern[],
 ): OxlintOverride => ({
-  files: [`**/apps/admin/src/ui/${files}`],
+  files: [`**/packages/ui/src/${files}`],
   rules: restrictApis({
     imports: { patterns },
     globals: WORKSPACE_BUN_GLOBALS,
@@ -141,15 +147,18 @@ const FEATURE_UI_JSX_DEPTH = 5; // feature や components の見た目を組む�
 const COMPOSED_JSX_DEPTH = 4; // 部品を組むだけの場所
 
 const SINGLE_COMPONENT_FILES = [
-  "**/apps/admin/src/**/*.tsx",
+  ...adminSources("**/*.tsx"),
   "**/apps/storybook/.storybook/**/*.tsx",
 ];
 
 /** 管理画面の境界を守る設定(後に書いたものが勝つ)。 */
 export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
-  { files: ["apps/admin/**", "apps/storybook/**"], env: { browser: true } },
   {
-    files: ["**/apps/admin/**", "**/apps/storybook/**"],
+    files: ["apps/admin/**", "apps/storybook/**", "packages/ui/**"],
+    env: { browser: true },
+  },
+  {
+    files: ["**/apps/admin/**", "**/apps/storybook/**", "**/packages/ui/**"],
     rules: {
       "project/no-effect-outside-allowed-hook": [
         "error",
@@ -184,7 +193,10 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
   inUi("layout/**/*.{ts,tsx}", uiImports(REACT, LAYOUT_LAYERS)),
   inUi("tv.ts", uiImports([...REACT, "tailwind-variants/config"])),
   {
-    files: ["**/apps/admin/src/{features,components,ui}/**/*.{ts,tsx}"],
+    files: [
+      "**/apps/admin/src/{features,components}/**/*.{ts,tsx}",
+      "**/packages/ui/src/**/*.{ts,tsx}",
+    ],
     excludeFiles: ["**/__tests__/**"],
     rules: {
       "project/admin-module-location": [
@@ -205,7 +217,7 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
     },
   },
   {
-    files: ["**/apps/admin/src/**/*.ts"],
+    files: adminSources("**/*.ts"),
     rules: {
       "project/no-react-in-logic": "error",
       "project/require-sibling-test": "error",
@@ -220,12 +232,12 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
     rules: { "react/no-multi-comp": "error" },
   },
   {
-    files: ["**/apps/admin/src/**/*.tsx"],
+    files: adminSources("**/*.tsx"),
     excludeFiles: ["**/__tests__/**", "**/apps/admin/src/testing/**"],
     rules: { "project/no-jsx-logic": "error" },
   },
   {
-    files: ["**/apps/admin/src/**/*.tsx"],
+    files: adminSources("**/*.tsx"),
     rules: {
       "react/jsx-no-literals": [
         "error",
@@ -238,7 +250,7 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
     rules: { "react/jsx-no-literals": "off", "react/no-multi-comp": "off" },
   },
   {
-    files: ["**/apps/admin/src/**/*.tsx"],
+    files: adminSources("**/*.tsx"),
     rules: { "react/jsx-max-depth": ["error", { max: COMPOSED_JSX_DEPTH }] },
   },
   {
@@ -250,8 +262,8 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
   },
   {
     files: [
-      "**/apps/admin/src/ui/**/*.tsx",
-      "**/apps/admin/src/**/__tests__/**",
+      "**/packages/ui/src/**/*.tsx",
+      ...adminSources("**/__tests__/**"),
       "**/apps/admin/src/testing/**",
       "**/apps/storybook/src/**/*.tsx",
     ],
@@ -269,8 +281,7 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
   },
   {
     files: [
-      "**/apps/admin/src/**/__tests__/*.ts",
-      "**/apps/admin/src/**/__tests__/*.tsx",
+      ...adminSources("**/__tests__/*.ts", "**/__tests__/*.tsx"),
       "**/apps/storybook/src/**/__tests__/*.ts",
       "**/apps/storybook/src/**/__tests__/*.tsx",
     ],

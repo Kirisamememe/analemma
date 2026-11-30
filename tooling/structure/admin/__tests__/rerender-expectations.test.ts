@@ -91,7 +91,7 @@ test("state を持たないフォルダと、テストだけが state を持つ�
           text: STATEFUL,
         },
         { path: "apps/admin/src/routes/home-page.tsx", text: STATEFUL },
-        { path: "apps/admin/src/ui/primitives/button.tsx", text: STATEFUL },
+        { path: "packages/ui/src/primitives/button.tsx", text: STATEFUL },
       ],
       documents: [],
     }),

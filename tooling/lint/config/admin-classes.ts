@@ -228,14 +228,14 @@ const restrictClasses = (
   restrict: readonly Restriction[],
 ): [AllowWarnDeny, RestrictOptions] => ["error", { restrict }];
 
+const UI_SOURCE = "packages/ui/src/";
+const COLOR_SPECIMEN = `${UI_SOURCE}specimens/color-specimen.tsx`;
+
 const uiClassRestrictions = (file: string): readonly Restriction[] => [
   ...UI_RESTRICTIONS,
-  ...(file === "ui/specimens/color-specimen.tsx"
-    ? []
-    : COLOR_USAGE_RESTRICTIONS),
+  ...(file === COLOR_SPECIMEN ? [] : COLOR_USAGE_RESTRICTIONS),
   TYPOGRAPHY_OUTSIDE_ROLES,
-  ...(file.startsWith("ui/primitives/") ||
-  file === "ui/specimens/color-specimen.tsx"
+  ...(file.startsWith(`${UI_SOURCE}primitives/`) || file === COLOR_SPECIMEN
     ? []
     : [LINE_STRONG_OUTSIDE_PRIMITIVES]),
   borderRestriction(BORDER_CLASSES[file]),
@@ -246,8 +246,8 @@ const ADMIN_SOURCES = ["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs"];
 /** 管理画面の、Tailwind CSS の class の検査(後に書いたものが勝つ)。 */
 export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
   {
-    files: ["admin", "storybook"].flatMap((app) =>
-      ADMIN_SOURCES.map((extension) => `**/apps/${app}/src/**/*.${extension}`),
+    files: ["apps/admin", "apps/storybook", "packages/ui"].flatMap((root) =>
+      ADMIN_SOURCES.map((extension) => `**/${root}/src/**/*.${extension}`),
     ),
     jsPlugins: [
       {
@@ -271,28 +271,28 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
   },
   {
     files: [
-      "**/apps/admin/src/ui/**",
+      "**/packages/ui/src/**",
       "**/apps/admin/src/features/*/ui/**",
       "**/apps/admin/src/components/*/ui/**",
     ],
     rules: {
       "better-tailwindcss/no-restricted-classes": restrictClasses(
-        uiClassRestrictions("ui/"),
+        uiClassRestrictions(UI_SOURCE),
       ),
       "project/styling-boundary": ["error", { area: "ui" }],
       "project/max-classes-per-string": ["error", { max: 8 }],
     },
   },
   {
-    files: ["**/apps/admin/src/ui/primitives/**"],
+    files: ["**/packages/ui/src/primitives/**"],
     rules: {
       "better-tailwindcss/no-restricted-classes": restrictClasses(
-        uiClassRestrictions("ui/primitives/"),
+        uiClassRestrictions(`${UI_SOURCE}primitives/`),
       ),
     },
   },
   ...Object.keys(BORDER_CLASSES).map((file) => ({
-    files: [`**/apps/admin/src/${file}`],
+    files: [`**/${file}`],
     rules: {
       "better-tailwindcss/no-restricted-classes": restrictClasses(
         uiClassRestrictions(file),
@@ -300,7 +300,7 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
     },
   })),
   {
-    files: ["**/apps/admin/src/ui/typography.ts"],
+    files: ["**/packages/ui/src/typography.ts"],
     rules: {
       "better-tailwindcss/no-restricted-classes": restrictClasses([
         ...UI_RESTRICTIONS,
@@ -317,8 +317,8 @@ const UNRELATED_VARIABLES = new Set(["^classes$", "^styles?$"]);
 
 /** class を検査するプラグインの設定。 */
 export const ADMIN_CLASS_SETTINGS = {
-  entryPoint: "src/ui/app.css",
-  cwd: "apps/admin",
+  entryPoint: "src/app.css",
+  cwd: "packages/ui",
   selectors: [
     ...getDefaultSelectors().filter(
       (selector) =>

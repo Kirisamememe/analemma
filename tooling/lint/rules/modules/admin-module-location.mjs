@@ -5,6 +5,15 @@ import { collectExportedFunctions } from "./exported-functions.mjs";
 const HOOK_NAME = /^use[A-Z]/v;
 const API_GROUPS = new Set(["admin", "auth", "deploy", "public"]);
 
+/** 管理画面の `src/` から数えたパスで、ui の package は `ui/` から始める。 */
+const adminRelativePath = (filename) => {
+  const inUi = filename.split("/packages/ui/src/");
+
+  return inUi.length > 1
+    ? `ui/${inUi.at(-1)}`
+    : filename.split("/apps/admin/src/").at(-1);
+};
+
 const memberName = (node) => {
   if (node.type !== "MemberExpression") return undefined;
 
@@ -88,7 +97,7 @@ const adminModuleLocation = {
   },
   /** export する関数の名前と、server の API の参照から、置き場所を確かめる。 */
   create(context) {
-    const path = context.filename.split("/apps/admin/src/").at(-1);
+    const path = adminRelativePath(context.filename);
     const directory = basename(dirname(path));
     const inQueries = directory === "queries";
     const inFeature = path.startsWith("features/");

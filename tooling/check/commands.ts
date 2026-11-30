@@ -28,6 +28,7 @@ const testCommands = (
           ),
         ],
         ["bun", "--cwd=apps/admin", "run", "test"],
+        ["bun", "--cwd=packages/ui", "run", "test"],
         ["bun", "--cwd=apps/storybook", "run", "test"],
       ];
 
