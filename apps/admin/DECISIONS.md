@@ -25,10 +25,10 @@
 - 部品と hook の memo 化は、React Compiler に任せる(ユーザーが決めた)。handler や値を props に渡すたびに `useCallback`・`useMemo`・`memo` を手で書かなくても、関係の無い再レンダリングを減らせる。lint の React Compiler の診断(`tooling/DECISIONS.md` の「React の書き方をそろえるルール」)が、コンパイラの扱えない書き方を止める。
 - ビルドには、Rust に移植したコンパイラ(`oxc-transform-react`)を、`@vitejs/plugin-react` の `compiler` の指定で入れる。
   - Babel の plugin(`babel-plugin-react-compiler` 1.0.0)は、`@babel/core` 8 の下では、props の分割代入に既定値を書いた部品と hook(`Button`・`Modal`・`Stack` など51ファイル)を、知らせずに変換しない。Rust に移植したコンパイラは、同じファイルを変換する。
-  - コンパイラが変換を諦めたファイルは、ビルドでは知らされない。製品のコードと Storybook の設定(テスト・story・`src/testing/` を除く `src/` と、`.storybook/`)のどのファイルも、診断なしで変換できることを、テストで確かめる(`__tests__/react-compiler.test.ts`)。コンパイラが扱えない書き方(`??=` などの論理代入)は、扱える書き方に直す。
+  - コンパイラが変換を諦めたファイルは、ビルドでは知らされない。製品のコード(テストと `src/testing/` を除く `src/`)のどのファイルも、診断なしで変換できることを、テストで確かめる(`__tests__/react-compiler.test.ts`)。Storybook の設定(`apps/storybook/.storybook/`)も同じテストで確かめる(`apps/storybook/DECISIONS.md`)。コンパイラが扱えない書き方(`??=` などの論理代入)は、扱える書き方に直す。
   - 変換が速い(全ファイルで、1.7秒が0.2秒になる)。
   - `@vitejs/plugin-react` は、この指定を experimental としている。`oxc-transform-react` のバージョンは、plugin の peer の範囲に入るものに固定し、plugin を上げるときに一緒に上げる。変換の結果に食い違いが見つかったら、Babel の plugin に戻す(戻すのは、`vite.config.ts`・依存と、テストの前に読み込む plugin)。
-- Storybook は同じ Vite の設定を読むので、story も同じ変換を通る。Bun のテストは Vite を通らないので、テストの前に読み込む plugin(`test-setup/compile-react.ts`)が、製品のコードに同じコンパイラを通す。テストも、ブラウザで動くのと同じ、変換した後のコードを確かめる。変換していないコードを確かめると、コンパイラが memo 化して初めて起きる違い(ref の callback が呼び直されない、親からの再レンダリングが届かない)を検出できない。
+- Storybook のアプリ(`apps/storybook`)は同じ Vite の設定を読むので、story も同じ変換を通る。Bun のテストは Vite を通らないので、テストの前に読み込む plugin(`test-setup/compile-react.ts`)が、製品のコードに同じコンパイラを通す。テストも、ブラウザで動くのと同じ、変換した後のコードを確かめる。変換していないコードを確かめると、コンパイラが memo 化して初めて起きる違い(ref の callback が呼び直されない、親からの再レンダリングが届かない)を検出できない。
 - どこを再レンダリングしないかは、今までどおり設計で決め、「再レンダリングの期待」に書いてテストで守る。コンパイラは、state の置き場所や購読の範囲までは決めない。
 - 手で書く memo 化(`useCallback`・`useMemo`・`memo`)は、まず書かない(ユーザーが決めた)。「再レンダリングの期待」や、関数の identity を確かめるテストを先に書き、テストが落ちたときにだけ、その境界に書く。テストは変換した後のコードを確かめるので、コンパイラだけで保てる境界かどうかは、テストで分かる。コンパイラの memo 化は、手で書くより粒度が粗いことがあり、保てない境界がある。今ある手書きのうち、外すとテストが落ちるのは、3つの境界(画像を選ぶ Dialog のタイル、送る写真を扱う関数の identity、転送率のリングとプレビュー)。今ある手書きは、そのまま残す(コンパイラは手で書いた memo 化を保つ)。TODO: 要らない手書きを削り、テストが守っていない境界にテストを足す(ユーザーが決めた。余裕のあるときに進める)。
 - ref の callback が、再レンダリングのたびに呼び直されることに頼らない。コンパイラは inline の callback も memo 化するので、callback が読む値が変わらない再レンダリングでは、React は呼び直さない。描いた後に毎回確かめたい処理(写真のビューアで、再試行の後に focus を戻す処理)は、結果を決める値(何が出ているか)を callback に渡して読ませ、その値が変わったときに呼び直されるようにする。テストは変換した後のコードを確かめるので、この違いを検出できる。
@@ -37,7 +37,7 @@
 
 管理画面では `@/ui/...` のように、`@/` を `src/` の起点として使う。離れたフォルダを参照する import でも、ファイルを移すたびに `../` の段数を直さずに済む。別名は `tsconfig.json`(テストを含め、Bun の型で検査する。Bun のテストもこの `paths` で解決する)と `tsconfig.app.json`(テストを除き、ブラウザ向けに検査する)の `paths` の両方に置き、どちらでも同じ import を書けるようにする(ユーザーが決めた)。
 
-Vite は `resolve.tsconfigPaths` で `paths` を読み、本番のビルド・開発のサーバー・head の script をまとめるビルドで同じ別名を解決する。Storybook は管理画面の Vite の設定から `resolve` を引き継ぐ。Vite は `include` に当たるファイルにだけ `paths` を効かせる。Storybook の preview とその部品からも別名を使えるよう、`tsconfig.json` の `include` には、フォルダ名の `.storybook` ではなく `.storybook/**/*` を書く(フォルダ名だけでは、`story-frame.tsx` から別名を解決できなかった)。
+Vite は `resolve.tsconfigPaths` で `paths` を読み、本番のビルド・開発のサーバー・head の script をまとめるビルドで同じ別名を解決する。Storybook のアプリは管理画面の Vite の設定から `resolve` を引き継ぎ、アプリの `tsconfig.json` の `paths` で、`@/` を管理画面の `src/` に向ける(`apps/storybook/DECISIONS.md`)。
 
 ## フォルダを指定する import
 
@@ -87,7 +87,7 @@ route ごとの `lazy(() => import(…))` は使わない。管理画面を使�
 最新の Chrome と WebKit だけで動けばよい。古いブラウザには対応せず、Firefox にも必要以上に合わせない(ユーザーが決めた)。新しい CSS・HTML・JS の API は、出てから日が浅くても、UI/UX に役立つなら使う。
 
 - Vite の `build.target` と `build.cssTarget` を `esnext` にし、古いブラウザのための書き換えをさせない(最初の描画の前に流す script のビルドも同じ)。`modulePreload` の polyfill も入れない。
-- Storybook の Vite にも、同じ対象を入れる(`.storybook/adapt-vite-config.ts`。Storybook は `vite.config.ts` の `build` を `target` しか引き継がない)。
+- Storybook の Vite にも、同じ対象を入れる(`apps/storybook/.storybook/adapt-vite-config.ts`。Storybook は `vite.config.ts` の `build` を `target` しか引き継がない)。
 
 ## 言語と配色を最初の描画の前に当てる
 
@@ -176,7 +176,7 @@ effect を使う hook の表は、次のとおり。
 | hook                     | 置き場所                                                   | 処理                                                                                               |
 | ------------------------ | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `usePhotoDrop`           | `src/features/images/upload/hooks/use-photo-drop.ts`       | (1) 画像一覧とその Dialog でブラウザからファイルのドロップを受け取り、一覧を離れたら購読を解除する |
-| `useHtmlPreferences`     | `.storybook/use-html-preferences.ts`                       | (4) ブラウザが描く前に html の `lang` と `data-theme` を story の値に合わせる                      |
+| `useHtmlPreferences`     | `apps/storybook/.storybook/use-html-preferences.ts`        | (4) ブラウザが描く前に html の `lang` と `data-theme` を story の値に合わせる                      |
 | `useLoadingAnnouncement` | `src/ui/patterns/states/hooks/use-loading-announcement.ts` | (2) 空の通知欄を先に置き、150ms 続いた読み込みを伝える。欄が消えたら timer を止める。              |
 
 表の hook は `tooling/lint/config/admin-overrides.ts` の `ADMIN_EFFECT_HOOKS` にも足す。表の hook の外には書かない。どうしても要るなら、目的の分かる名前の hook にして、表に足す。
@@ -287,7 +287,7 @@ features のビジネスロジックを外のライブラリから独立させ�
   - hook のファイル:名前が `use-` で始まり、export する関数が、名前が `use` で始まる1つだけ。
   - context のファイル:名前が `-context.ts` で終わり、`createContext` の結果(1つ以上)と型だけを export する。context を読む hook は、hook のファイルに分ける(`hooks/use-show-toast.ts`)。
 - 前は `.ts` から React を一切 import させなかった。そのため、hook と context が `.tsx` に置かれ、JSX の無い `.tsx` を生んでいた。
-- `src/` の hook のファイルにも、関数を export する `.ts` と同じく、隣のテストを求める(`project/require-sibling-test`)。`.storybook/` の `useHtmlPreferences` は、全部の story を描くテスト(`src/__tests__/stories.test.tsx`)で確かめる(`tooling/DECISIONS.md` の `require-sibling-test`)。hook が呼び出し側に約束する振る舞い(`useShowToast` は Provider の外で呼ぶと throw する、`useLogOut` はログアウトを送ってログインの画面へ移る、など)を、`renderHook` で確かめる。テストのファイルの拡張子も JSX の有無で決まるので、`.test.ts` と `.test.tsx` のどちらでも数える。
+- `src/` の hook のファイルにも、関数を export する `.ts` と同じく、隣のテストを求める(`project/require-sibling-test`)。Storybook のアプリの `.storybook/` の `useHtmlPreferences` は、全部の story を描くテスト(`apps/storybook/src/__tests__/stories.test.tsx`)で確かめる(`tooling/DECISIONS.md` の `require-sibling-test`)。hook が呼び出し側に約束する振る舞い(`useShowToast` は Provider の外で呼ぶと throw する、`useLogOut` はログアウトを送ってログインの画面へ移る、など)を、`renderHook` で確かめる。テストのファイルの拡張子も JSX の有無で決まるので、`.test.ts` と `.test.tsx` のどちらでも数える。
 
 ## テスト
 
@@ -304,29 +304,6 @@ features のビジネスロジックを外のライブラリから独立させ�
 - 固定ページの画面のテストと story には、固定ページと種類の procedure を状態ごと真似る作り物(`fake-routes/create-fixed-page-routes.ts`)を使う。server の決まりのうち、slug の重複は `SLUG_TAKEN`、無い種類は `UNKNOWN_KIND`、定義に合わない中身は `INVALID_CONTENT`(contract の `toContentSchema` で確かめる)、ID の食い違い(大文字と小文字だけ違う ID の重なりも)は `ORDER_MISMATCH`、無いページは `NOT_FOUND`、新しいページは非公開で最後に付く、更新は中身を丸ごと置き換え、slug・タイトル・中身が変わったときだけ `updatedAt` を進める、公開し直しても公開した日時を変えない、を真似る。同時のリクエストのような、テストで起こさない状況は作り込まない。セッションは確かめず、ログインした後の画面を開ける答えを返す。`replyNext` で次の1回の応答を決め、ほかで消えたページや増えたページは、`routes` の handler を直に呼んで作る。
 - パスキーの状態を真似る作り物の server では、入力の検証より先にセッションを確かめる。ログアウト後に不正な入力を送っても、本物の server と同じく `UNAUTHORIZED` を返す。テストが次の1回の応答を決めているときは、セッションや入力にかかわらず指定した応答を返し、出力は contract で検証する。次の応答の指定は入力の検証前に一度だけ取り出す。通常の handler ではセッションを再確認し、入力を検証している間にログアウトした場合は処理を行わない。別の関数で包むときは、`wrapFakeRoute` で指定した応答とセッションの確認を引き継ぎ、入力の検証より先に適用する。ログインと登録の作り物は、成功の出力が contract を満たす場合だけセッションを成立させる。
 - tsconfig を2つに分ける。`tsconfig.app.json` は、テストを除いた `src/` を、Bun の型なしで検査する(画面のコードが Bun の API の型を読めないように)。`tsconfig.json` は、テスト・`vite.config.ts`・`test-setup/` を含めて Bun の型で検査し、型付きの lint もこちらを使う。
-
-## Storybook
-
-部品と画面を、light と dark、言語ごとに見比べるために使う(ユーザーが決めた)。Storybook 10.6(`storybook`・`@storybook/react-vite`・`@storybook/addon-a11y`)で、`bun run storybook` で `http://localhost:6006` に起動する。
-
-- story は CSF 3 で書く。Storybook の文書が勧める形で、CSF Next(factories)は preview の扱いで API が変わりうる。
-- story は、部品の隣の `__stories__` に `<名前>.stories.ts`(JSX を書くなら `.stories.tsx`)で置く。title は `primitives/Button` のように書き、フォルダの名前(`__stories__`)を入れない。story の中の文は、見本の文なので訳を通さずに書く。
-- サイドバーの分類はソースの置き場所にそろえる。`src/ui/` の `primitives`・`patterns`・`layout` は同名のルート、`specimens` は `theme`。`src/components` は `components`、`src/routes` は `screens`、`src/features/<名前>` は `features/<名前>` に置く。親フォルダは kebab-case、末尾の部品・画面のグループ名と各 story の export 名は PascalCase にする。たとえば `features/fixed-pages/KindRefreshNotice` に `Retrying` を置く。
-- 同じ親に、英字の大文字・小文字、ハイフン、アンダースコア、空白の使い方だけが違う別名を置くと、サイドバーで同じものが複数に分かれて見える。Storybook の CSF パーサーで各階層の名前を読み、重なったら両方の名前とファイルをエラーに出す。個別の story はサイドバーに表示する名前で比べる。別の親なら `Form` や `Default` を共有できる。開発起動・story ファイルの編集・index の出力・ビルド・CI のテストで同じ規則を使う。 開発サーバーの `/index.json` は Vite の更新とは別に作られる。Storybook が返す index の各 entry も検査し、直るまで同じ分類の重複をサイドバーへ返さない。
-- Storybook の Vite は `vite.config.ts` を読むが、`build` は `target` しか引き継がず、`server` は上書きする(10.6.8 の配布物で確かめた)。`viteFinal` で `build.target` と `build.cssTarget` を `vite.config.ts` と同じ `BROWSER_TARGET` に入れ直す。入れないと、`storybook build` で `light-dark()` が書き換えられ、`scheme-dark` が効かなくなる(`src/ui/DECISIONS.md` の「light と dark」)。開発のサーバーの port・`strictPort`・`/api` の proxy は Storybook が上書きするので、ぶつからない。
-- head に script を書き込む plugin は、Storybook では外す(`withoutVitePlugins`)。言語と配色はツールバーで選ぶ(既定は light と日本語)。story を包む枠(`.storybook/story-frame.tsx`)は、ツールバーの言語で i18next の instance を作り、React Aria Components の `I18nProvider` もその言語を読む。言語が変わったら `useMemo` で新しい instance を作り、Provider の値を差し替えるので、story の state は残る。`useHtmlPreferences` は、ブラウザが描く前に html の `lang` に story に見える文の言語を、`data-theme` に配色を入れる。
-- 部品の story の見本の文は日本語なので、html の `lang` を `ja` にする(`parameters.contentLang`)。ツールバーの言語を `lang` にすると、zh-Hans で、かなが中国語の字体で描かれた(ユーザーが見つけた)。画面の story は訳を出すので、`contentLang: null` にして、ツールバーの言語を `lang` にする(`contentLang` を書かないと、既定の `ja` を引き継ぐ)。文字の見本は、見本の文ごとに `lang` を付ける。言語を付けないと、日本語の字体に無い簡体字だけが別の字体に替わり、1つの文の中で字体が混ざった。
-- 部品の story は、既定で、Storybook の真ん中に置いた展示用の枠(`src/ui/specimens/story-stage.tsx`。面の色と、地の上に重ねる半透明の線)の中に描く(`parameters.stage`)。小さい部品は枠を中身の大きさにし、幅で見え方が変わる部品(`Notice`・入力欄・`Form`・`Text`・`Stack` など)は決めた幅(`w-story-stage`。32rem か、画面の幅から左右の余白を引いた幅の、小さい方)にする。狭い画面では、枠の中の余白も詰める。Storybook を SP の幅にしても、部品を実際の幅で見られるようにするため(ユーザーの指摘。固定の 32rem では、375px の画面で枠が横にはみ出した)。画面全体の story(画面・`AppShell`・`Center`)と色・文字の見本は、枠を付けない。枠も寄せも無いと、小さい部品が左上の隅に集まって見えにくかった(ユーザーの指摘)。
-- 枠は TanStack Router の route を描かず、`Link` が読む router だけを `RouterContextProvider` で渡す(router は枠ごとに作り、story のあいだで履歴を持ち越さない)。route を描くと、route の境界が story の想定外の失敗を受け止め、Storybook にもテストにも上がらない。
-- a11y は `@storybook/addon-a11y` の panel で見る(コントラストを含む)。Vitest を入れていないので、a11y の誤りで落とすテストにはしない。
-- 全部の story を `composeStories` で happy-dom の上に描き、想定外の失敗も `console.error` も出さないことを、テスト(`src/__tests__/stories.test.tsx`)で確かめる。ツールバーの値が html の `lang`・`data-theme` と部品の訳に届くことと、`viteFinal` が `cssTarget` を入れて head の script の plugin を外すことも、テストで確かめる。CI では Storybook を起動もビルドもしないので、壊れた story に気づけるのはこのテストだけ。手間は、story のファイルを足すたびに import を1行足すことで、足し忘れると、一覧と `__stories__` のファイルを比べるテストで落ちる。happy-dom は配置を計算しないので、見た目(並び・中心・余白)は Storybook をブラウザで開いて測る(セルフレビューの観点)。
-- 画面の story(`src/routes/` の下の `__stories__`)は、`src/testing/app-preview.tsx` で、作り物の server と作り物の認証器につないだ管理画面の全体を描く。テストと同じ作り物なので、ボタンを押せば、作り物の server の答えで画面が進む。server の状態は、story を開いたときに作る(`createRoutes`。Controls で変えても作り直さないので、`path` などは Controls から外す)。ログインと登録の story は、成功した後にパスキーの画面まで進めるよう、パスキーの作り物の server もつなぐ。ボタンを押してから出る状態(登録していないパスキーでのログイン・使えない登録用 URL など)は、story ごとに作り物の server と認証器の答えを決めておき、story を開いて押すと見られるようにする。play で押させると、Storybook が操作を React の `act` の中で流し、router の suspend とぶつかって、入力した名前が消えた画面に描き直された。そのため play は使わない。押した後の状態は、画面のテストが確かめている。
-- 画面の story は訳を出すので、html の `lang` をツールバーの言語にする(`contentLang: null`)。
-- 写真を出す画面の story は、共通の生成写真(`.storybook/sample-photos/` の WebP)を、Storybook の静的なファイルとして `/media/samples/` で配る(`staticDirs`)。配信用の画像の URL は `/` で始まる path なので、見本の応答も同じ形にする。画像一覧・表紙・ビューア・写真追加は同じカタログの URL と実寸を使い、画面を移っても同じ写真を確認できる。画像一覧ではカタログのタグで写真を絞り込める。ビューアと写真追加では、同じ候補から未使用のタグも選べ、新しいタグの作成や写真への付け外しを試せる。本番のビルドには入らない。
-- カタログには横長・縦長を含む生成写真29枚と、使用中・未使用を含む24個のタグを用意する。通常の12枚は写真順・撮影情報・公開状態を保つ。60枚や96枚の一覧はこの12枚から始め、配信用の画像がある29枚を一巡してから繰り返す。タグで絞り込める画像一覧の見本には配信用の画像を持たない変換中・変換失敗の写真も含め、状態別の枚数を試せるようにする。
-- ビューアの `WithTags` は、タグが5件付いた写真で候補を開いて始める。付け外し・検索と、次の写真に移ったときのタグの違いをその場で確かめられる。`TagCreateRetry` は新規作成の最初の1回だけ失敗し、同じ名前での再試行を試せる。写真追加はタグを付ける前の写真から始める。カタログの WebP を読み込んで作った File をドロップし、送信前のプレビューと送信後の写真を同じ絵柄で見比べられるようにする。
-- タグを切り替えた直後の story は、最初の一覧を読み終えてから条件を切り替え、該当する API の応答だけを保留する。手元に条件に合う写真がある場合、該当写真がない場合、一致条件だけを変えて枚数を再利用する場合を、応答時間に左右されず見比べられる。
-- telemetry は切る(`core.disableTelemetry`)。
 
 ## server の認証に合わせること
 
@@ -354,9 +331,7 @@ server の判断は `apps/server/src/features/auth/DECISIONS.md` にある。
 
 ## 割り切ったこと
 
-- **画面の story の作り物の server の状態**:ログインと登録の story は、ログインの作り物とパスキーの作り物をつないだだけなので、ログインの状態とパスキーの一覧の状態が別々に動く(すべてのセッションからログアウトした後の再ログインや、登録した名前の一覧への反映が合わない)。story は画面を見るためのもので、流れのつながりは画面のテストが確かめる(Codex のレビューで見つかった)。
 - **secure context でない origin**:`main.tsx` は起動のときに `PublicKeyCredential` を読むので、`localhost` 以外の HTTP で開くと、描く前に止まる。管理画面は HTTPS と `localhost` でだけ使う(Codex のレビューで見つかった)。
-- **全部の story を描くテストが確かめないこと**:このテストでは、story が誤り(throw と `console.error`)を出さずに描けることと、表示された入力ガイドの末尾を確かめる。story が何も描かなくても、展示用の枠を数えて通り、一覧を読めない story は、知らせが出る前の、読み込み中の画面で通る。それぞれの状態は画面のテストが確かめ、部品の見た目は Storybook で見る。
 - **開発のときの head の script**:開発のサーバーは、HTML を返すたびに、head の script を Vite の lib のビルドでまとめ直す(数十ミリ秒)。まとめた結果を使い回すと、`src/preferences/boot.ts` と、それが読むファイルを直したときに開発のサーバーを起動し直す必要がある。待ち時間が気になったら、依存が変わったときだけまとめ直す形にする。
 - **`localStorage` が使えない設定**:head の script は、`localStorage` を読めないと(ストレージを切った設定など)throw し、言語と配色を当てずに終わる。React は html の `lang` が無ければ英語にするので、画面は英語で出る。言語を切り替えたときも、`languageChanged` の event の中で `localStorage` に置けずに throw し、後に登録した listener(画面の描き直し)まで event が届かない。管理者が自分のブラウザで使うだけなので、受け入れる。
 - **言語の切り替えのつなぎ**:`main.tsx` が `syncLocale` を呼ぶことは、テストで確かめていない(Codex のレビューで挙がった)。`main.tsx` は、ほかのつなぎ(認証の gate・認証器など)と同じく、入口として確かめない。`syncLocale` と、切り替えで画面の訳と React Aria Components が出す文言が変わることは、それぞれのテストで確かめている。

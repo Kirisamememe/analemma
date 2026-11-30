@@ -10,6 +10,7 @@
 | -------- | ------------------------------------------------------------------- | ------------------------------------- |
 | Analemma | CMS の本体。Bun で動く                                              | `apps/server`                         |
 | Stilus   | 管理画面。React の SPA                                              | `apps/admin`                          |
+| —        | Storybook。管理画面の部品と画面を、配色と言語ごとに見比べる         | `apps/storybook`                      |
 | —        | API の contract(zod のスキーマと型)                                 | `packages/contract`                   |
 | —        | 公開サイト向けの型付き SDK と、種類の定義を送る CLI(npm で公開する) | `packages/client`(`@analemma/client`) |
 | —        | 開発のツール(lint の自作のルール、git の hook)                      | `tooling`                             |
@@ -40,16 +41,18 @@ brew install libheif ffmpeg
 bun run check
 ```
 
-| コマンド             | 中身                                                                                                                                                                                                                                          |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bun run check`      | 整形の確認・lint・型検査・テストを順に流す。server のテストが読む場所(`apps/server/`・`packages/`・直下の共有のファイル)に触れていない変更では、server のテストを流さない。`--all` を付けると全部流す(CI は、同じ中身を job に分けて全部流す) |
-| `bun run format`     | oxfmt で整形する                                                                                                                                                                                                                              |
-| `bun run lint:fix`   | Oxlint で自動で直せるものを直す                                                                                                                                                                                                               |
-| `bun run typecheck`  | リポジトリの直下の tsconfig と、各ワークスペースの tsconfig を検査する                                                                                                                                                                        |
-| `bun run test`       | `bun run test:root` と `bun run test:admin` を順に流す                                                                                                                                                                                        |
-| `bun run test:root`  | テスト用の PostgreSQL を Docker Compose で起動し、migration を適用したテンプレートの DB を用意してから、`bun test` を流す(server・`packages/`・tooling と、管理画面の `__tests__/` のテスト)                                                  |
-| `bun run test:admin` | 管理画面の `src/` のテストを、`apps/admin` で流す                                                                                                                                                                                             |
-| `bun run review`     | ブランチを、観点を1つ選んでレビューする(観点ごとに、Codex CLI か Antigravity の CLI で流す。進め方は `AGENTS.md` の「ブランチとレビュー」)                                                                                                    |
+| コマンド                 | 中身                                                                                                                                                                                                                                          |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run check`          | 整形の確認・lint・型検査・テストを順に流す。server のテストが読む場所(`apps/server/`・`packages/`・直下の共有のファイル)に触れていない変更では、server のテストを流さない。`--all` を付けると全部流す(CI は、同じ中身を job に分けて全部流す) |
+| `bun run format`         | oxfmt で整形する                                                                                                                                                                                                                              |
+| `bun run lint:fix`       | Oxlint で自動で直せるものを直す                                                                                                                                                                                                               |
+| `bun run typecheck`      | リポジトリの直下の tsconfig と、各ワークスペースの tsconfig を検査する                                                                                                                                                                        |
+| `bun run test`           | `bun run test:root`・`bun run test:admin`・`bun run test:storybook` を順に流す                                                                                                                                                                |
+| `bun run test:root`      | テスト用の PostgreSQL を Docker Compose で起動し、migration を適用したテンプレートの DB を用意してから、`bun test` を流す(server・`packages/`・tooling と、管理画面と Storybook のアプリの `__tests__/` のテスト)                             |
+| `bun run test:storybook` | Storybook のアプリの `src/` のテストを、`apps/storybook` で流す                                                                                                                                                                               |
+| `bun run test:admin`     | 管理画面の `src/` のテストを、`apps/admin` で流す                                                                                                                                                                                             |
+| `bun run storybook`      | Storybook を `http://localhost:6006` で起動する                                                                                                                                                                                               |
+| `bun run review`         | ブランチを、観点を1つ選んでレビューする(観点ごとに、Codex CLI か Antigravity の CLI で流す。進め方は `AGENTS.md` の「ブランチとレビュー」)                                                                                                    |
 
 server を手元で動かすときは、開発用の PostgreSQL を起動し、migration を適用してから起動する。
 
