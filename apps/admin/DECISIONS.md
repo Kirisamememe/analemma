@@ -1,6 +1,6 @@
 # 決めたことと理由(管理画面)
 
-デザインシステムの判断は `src/ui/DECISIONS.md` にある。
+デザインシステムの判断は `packages/ui/DECISIONS.md` にある。
 
 ## SPA にする
 
@@ -15,7 +15,7 @@
 | server の状態  | TanStack Query                                               | 取得・再取得・送信中の状態を、画面ごとに書かずに済む。                                                                                 |
 | ビルド         | Vite 8                                                       | SPA の静的ファイルを作るだけなら、設定が一番少ない。                                                                                   |
 | memo 化        | React Compiler(`oxc-transform-react`)                        | ユーザーが決めた。理由は「React Compiler」。                                                                                           |
-| 見た目         | Tailwind CSS v4 + tailwind-variants                          | 理由は `src/ui/DECISIONS.md`。                                                                                                         |
+| 見た目         | Tailwind CSS v4 + tailwind-variants                          | 理由は `packages/ui/DECISIONS.md`。                                                                                                    |
 | 部品の振る舞い | React Aria Components                                        | キーボードの操作・focus・ARIA を、部品ごとに自分で書かずに済む。shadcn/ui は使わない(ユーザーが決めた。見た目は自分たちの規則で持つ)。 |
 | テストの DOM   | happy-dom(`@happy-dom/global-registrator`)と Testing Library | Bun の公式の案内にある組み合わせ。                                                                                                     |
 | i18n           | i18next 27 + react-i18next                                   | ユーザーが決めた。理由は「i18n」。                                                                                                     |
@@ -35,7 +35,7 @@
 
 ## import の別名
 
-管理画面では `@/ui/...` のように、`@/` を `src/` の起点として使う。離れたフォルダを参照する import でも、ファイルを移すたびに `../` の段数を直さずに済む。別名は `tsconfig.json`(テストを含め、Bun の型で検査する。Bun のテストもこの `paths` で解決する)と `tsconfig.app.json`(テストを除き、ブラウザ向けに検査する)の `paths` の両方に置き、どちらでも同じ import を書けるようにする(ユーザーが決めた)。
+管理画面では `@/components/...` のように、`@/` を `src/` の起点として使う。離れたフォルダを参照する import でも、ファイルを移すたびに `../` の段数を直さずに済む。別名は `tsconfig.json`(テストを含め、Bun の型で検査する。Bun のテストもこの `paths` で解決する)と `tsconfig.app.json`(テストを除き、ブラウザ向けに検査する)の `paths` の両方に置き、どちらでも同じ import を書けるようにする(ユーザーが決めた)。
 
 Vite は `resolve.tsconfigPaths` で `paths` を読み、本番のビルド・開発のサーバー・head の script をまとめるビルドで同じ別名を解決する。Storybook のアプリは管理画面の Vite の設定から `resolve` を引き継ぎ、アプリの `tsconfig.json` の `paths` で、`@/` を管理画面の `src/` に向ける(`apps/storybook/DECISIONS.md`)。
 
@@ -53,7 +53,7 @@ Vite は `resolve.tsconfigPaths` で `paths` を読み、本番のビルド・�
 
 ## 業務の知識を足す層
 
-`src/ui/` の部品は、値を props で受けるだけにし、管理画面の業務と配線を知らない(ユーザーが決めた)。部品に業務の知識を足すときは、`ui/` の部品を包む部品を、`ui/` の外に置く。
+`packages/ui/` の部品は、値を props で受けるだけにし、管理画面の業務と配線を知らない(ユーザーが決めた)。部品に業務の知識を足すときは、`ui/` の部品を包む部品を、`ui/` の外に置く。
 
 - 包む部品を置くのは、足す処理があるときだけ。アプリのライブラリの状態や型につなぐ(フォーム・query・router)、API の形を読む、決まった文面を持つ、など。文字列を1つ渡せば済むもの(閉じるボタンの名前など)は、包まずに、呼ぶ側が `ui/` の部品に props で渡す。
 - 置き場所は、使う範囲で決める。1つの feature だけが使うなら、その feature に置く。複数の feature が使うなら `src/components/`、`routes/` だけが使うなら `src/routes/` に置く。
@@ -102,7 +102,7 @@ html の `lang` と `data-theme` は、React が描き始める前に、`index.h
 
 ## 言語と配色の切り替え
 
-利用者は、ナビの下の段(ログアウトの上)で、言語と配色を切り替える。広い画面のナビと、狭い画面の引き出したナビの両方に置く。部品の形と見た目の理由は `src/ui/DECISIONS.md` の「ナビの選択」にある。
+利用者は、ナビの下の段(ログアウトの上)で、言語と配色を切り替える。広い画面のナビと、狭い画面の引き出したナビの両方に置く。部品の形と見た目の理由は `packages/ui/DECISIONS.md` の「ナビの選択」にある。
 
 - 言語の選択肢は、それぞれの言語で書いた名前(English・日本語・简体中文)にする。画面の言語が読めなくても、自分の言語を見つけられる。名前は、ブラウザの `Intl.DisplayNames` で、その言語自身の名前を引く(`src/i18n/locales.ts` の `localeName`)。訳に書くと、どの言語の訳にも同じ名前を写すことになり、言語を足すたびに3か所を直す。
 - 言語は、i18next の `changeLanguage` で切り替える(`src/i18n/use-change-locale.ts`)。html の `lang` と `localStorage` は、今までどおり `syncLocale` がそろえる。features は i18next を直接 import できないので、hook で包む。
@@ -173,11 +173,11 @@ effect でないと書けない処理は、次のとおり。
 
 effect を使う hook の表は、次のとおり。
 
-| hook                     | 置き場所                                                   | 処理                                                                                               |
-| ------------------------ | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `usePhotoDrop`           | `src/features/images/upload/hooks/use-photo-drop.ts`       | (1) 画像一覧とその Dialog でブラウザからファイルのドロップを受け取り、一覧を離れたら購読を解除する |
-| `useHtmlPreferences`     | `apps/storybook/.storybook/use-html-preferences.ts`        | (4) ブラウザが描く前に html の `lang` と `data-theme` を story の値に合わせる                      |
-| `useLoadingAnnouncement` | `src/ui/patterns/states/hooks/use-loading-announcement.ts` | (2) 空の通知欄を先に置き、150ms 続いた読み込みを伝える。欄が消えたら timer を止める。              |
+| hook                     | 置き場所                                                            | 処理                                                                                               |
+| ------------------------ | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `usePhotoDrop`           | `src/features/images/upload/hooks/use-photo-drop.ts`                | (1) 画像一覧とその Dialog でブラウザからファイルのドロップを受け取り、一覧を離れたら購読を解除する |
+| `useHtmlPreferences`     | `apps/storybook/.storybook/use-html-preferences.ts`                 | (4) ブラウザが描く前に html の `lang` と `data-theme` を story の値に合わせる                      |
+| `useLoadingAnnouncement` | `packages/ui/src/patterns/states/hooks/use-loading-announcement.ts` | (2) 空の通知欄を先に置き、150ms 続いた読み込みを伝える。欄が消えたら timer を止める。              |
 
 表の hook は `tooling/lint/config/admin-overrides.ts` の `ADMIN_EFFECT_HOOKS` にも足す。表の hook の外には書かない。どうしても要るなら、目的の分かる名前の hook にして、表に足す。
 
@@ -341,6 +341,6 @@ server の判断は `apps/server/src/features/auth/DECISIONS.md` にある。
 - **画面を移ったときの focus**:引き出したナビのリンクで画面を移ると、閉じ終えた後の focus は開くボタンに戻る。広い画面のナビで移ると、focus はリンクに残る。どちらも、スクリーンリーダーには画面が移ったことが読まれない(見た目には影響しない)。画面を移るたびに見出しへ focus を移すか、画面の名前を読ませるかは、管理画面の全体の扱いとして別に決める(ユーザーが決めた)。
 - **ナビを描き直した後のログアウトの失敗の Toast**:ログアウトを送り直すときに前の失敗の Toast を閉じる関数は、ナビ(`useLogOut`)が持つ。失敗の Toast を閉じずに画面を移り、その画面で想定外の失敗が throw されてナビが取り除かれると(`SessionErrorPage` に替わる)、閉じる関数を失う。やり直してナビが戻り、ログアウトを送り直して成功すると、ログインの画面に前の失敗の Toast が残る。ログアウトが失敗した後に、移った画面で想定外の失敗が起きたときだけ起き、残るのは閉じるボタンで消せる Toast 1つ。閉じる関数を Toast の queue と同じ寿命で持つ仕組みは、手間に見合わないので受け入れる。 ログアウトの応答を待つ間にほかの画面でセッション切れが分かり、ログインの画面へ移った後にログアウトが 500 を返したときも、失敗の Toast が出る。これを防ぐには応答を受けた時点のセッションも確かめる必要があり、どちらも表示された Toast を閉じれば済む。
 - **画面を離れた Dialog の失敗の Toast**:Dialog の中の送信が失敗して失敗の Toast が出たまま、Dialog を閉じずに履歴で画面を離れると、Toast を閉じる関数(`useFailureToast`)が Dialog と一緒に無くなる。戻って同じ操作を送り直し、成功すると、前の失敗と成功の Toast が並ぶ。Dialog を開いたまま履歴で移り、戻って送り直したときだけ起き、残るのは閉じるボタンで消せる Toast 1つ。上のログアウトと同じく、閉じる関数を Toast の queue と同じ寿命で持つか、部品が取り除かれるときに閉じる effect が要るので受け入れる。
-- **引き出したナビの上のログアウトの失敗の Toast**:狭い画面で、引き出したナビからログアウトに失敗すると、Toast はナビを開いたまま画面の上の中央に出て、ナビの最初のリンクに重なる。重なりは Toast を閉じるか、ログアウトを送り直すまで続く。Toast は閉じるボタンで消せ、ナビの閉じるボタンは覆わない。ナビを開いているときだけ Toast の位置を変えるには、Toast の位置の決まり(`src/ui/DECISIONS.md` の「Toast の位置」)をナビと一緒に組み直す必要があり、ログアウトの失敗のときだけなので受け入れる。
+- **引き出したナビの上のログアウトの失敗の Toast**:狭い画面で、引き出したナビからログアウトに失敗すると、Toast はナビを開いたまま画面の上の中央に出て、ナビの最初のリンクに重なる。重なりは Toast を閉じるか、ログアウトを送り直すまで続く。Toast は閉じるボタンで消せ、ナビの閉じるボタンは覆わない。ナビを開いているときだけ Toast の位置を変えるには、Toast の位置の決まり(`packages/ui/DECISIONS.md` の「Toast の位置」)をナビと一緒に組み直す必要があり、ログアウトの失敗のときだけなので受け入れる。
 - **Zod の設定を当てる順**:`main.tsx` の最初の import で Zod の設定を当てることは、テストで確かめていない。順が崩れると、CSP の違反が console に1件戻るだけで、検査の結果は変わらない。確かめるには、CSP を掛けたブラウザでビルドを開くテストが要り、手間に見合わない。
 - **言語を切り替えたときに出ている知らせ**:入力欄の誤りの知らせか、失敗の Toast を出したまま、ナビで言語を切り替えると、その文は前の言語のまま残る(固定ページの編集で、タイトルを空にして保存し、English に替えて確かめた)。フォームの部品と、固定ページ・パスキー・デプロイ用のトークンの検証は、確かめたときに訳した文字列を持ち、React Aria Components もその文字列を持ち続ける。Toast も、出したときに訳した文字列を queue に持つ。誤りの知らせは、次に確かめたとき(送り直す・入力を直す)か、Dialog や画面を開き直したときに、今の言語になる。Toast は閉じれば消える。出るのは、知らせを出したまま言語を替えたときだけで、中身は正しい。直すには、誤りと Toast を訳のキーと引数で持ち、描くときに訳す形に、フォームの部品・Toast・各 feature をそろえて替える必要があり、手間に見合わないので受け入れる。

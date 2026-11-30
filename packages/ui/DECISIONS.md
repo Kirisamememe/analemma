@@ -2,6 +2,16 @@
 
 管理画面と公開サイト(Amayadori)で、同じデザインシステムを使う(ユーザーが決めた)。色や文字などの役割は `theme.css`、animation の class と keyframes は `animation.css` に置く。アプリごとに変えるのは1層目のパレットだけで、2層目から下(役割の名前・文字の目盛り・状態・規則)はそろえる。公開サイトへの配り方は、まだ決めていない(リポジトリの `AGENTS.md` の「まだ決めていないこと」)。
 
+## package に切り出す
+
+デザインシステムは、管理画面(`apps/admin/src/ui/`)から切り出し、`packages/ui`(`@analemma/ui`。private)に置く(ユーザーが決めた)。コードが増えてきたので、見通しを良くし、境界をはっきりさせるため。
+
+- 依存の向きは、管理画面 → ui、Storybook のアプリ → ui・管理画面だけ。ui は、管理画面・Storybook のアプリ・contract を import せず、`package.json` にも書かない。相対パスの import は lint の `no-cross-workspace-import`、管理画面の別名やパッケージ名の import は、製品のコードでは lint の `no-restricted-imports`、テストでは型検査が止める。`package.json` に書かないことは、`tooling/structure/` のテストが止める。
+- ビルドしない(`dist` を作らない)。管理画面と Storybook のアプリが、ソースのまま読む。npm には出さない。
+- `app.css`(Tailwind の入口)は、このフォルダを指す `@source` を持つ。Tailwind は Vite の root(管理画面か Storybook のアプリ)から class を探すので、root の外にある ui の class は、`@source` で足さないと CSS に出ない。
+- テストの前処理(`test-setup/`)は ui が持ち、管理画面と Storybook のアプリの `bunfig.toml` が読む。管理画面の `test-setup/` には、管理画面の訳と画面のテストが使う `field-guide.ts` だけが残る。
+- ui のテストは、i18next を使わない。ui の製品のコードが訳を引かないため(下の「層」の、管理画面の業務と配線を知らない決まり)。
+
 ## 一覧の先頭から追加する操作
 
 トークン・パスキー・固定ページの追加は、一覧の先頭にある行全体を押せる。固定ページでは取っ手のある行だけを並べ直せる。広い画面では追加の行の高さを一覧の1行に合わせ、狭い画面では44px以上の1行にして一覧を広く使う。トークンとパスキーは、情報と操作が折り返してもほかの行と読み違えないよう、狭い画面で行間を広くする。固定ページはカード間の間隔を保ち、情報と操作の縦の間隔をカードの上下の padding より小さくする。固定ページの追加ボタンの下は 24px 空け、並び順の案内と一覧の間(8px)より広くする(ユーザーが決めた)。
@@ -50,7 +60,7 @@
 - `black`・`white` という名前は使わず、用途の名前(`scrim`・`on-media`)にする。`bg-white` をカードに、`text-white` を塗りの上に、と書かれやすく、dark の意味の色の塗りの上の白い文字は、コントラストが 1.7〜2.9:1 しかない。
 - パレットの無彩色は、Tailwind CSS の neutral と同じ値にする。管理画面の `primary` は白と黒。役割の名前は、自分たちの名前(`canvas`・`surface`・`fg` など)を使う。
 - light の意味の色は、薄い面の上の文字でも 4.5:1(WCAG の AA)に届く段にする(red-700・green-800・amber-800・blue-700)。
-- コントラストは、theme.css を読むテスト(`apps/admin/__tests__/theme-contrast.test.ts`)で確かめる。塗りと、その上の文字の組(`on-*`)は、hover の重ねも含めて 4.5:1 に届く。意味の色は、面(`canvas`・`surface`・`surface-sunken`・`surface-muted`・`surface-inset`・`surface-raised`)と、その上の `/10` の薄い面の上の文字として、light でも dark でも 4.5:1 に届く。OKLCH を sRGB に直し、sRGB に入らない色は 0〜1 に clamp して計算する。計算は役割の色の定義を読むので、同じテストで、役割の色をほかの場所で上書きしないこと(forced-colors のシステムの色を除く)、`on-*` が、`on-` を除いた名前の塗りと組になること(写真の上の `on-media` を除く)、hover の重ねが文字の色を透明と混ぜたものであることも確かめる。上書きは forced-colors の中だけに許し、そこでは塗りを `Highlight` に、その上の文字を `HighlightText` に差し替えること、パレットの色も1か所だけで定義すること、hover の utility が1か所だけであることも確かめる(CSS のコメントは除いて読む)。どれかが崩れると、計算した色と実際の色が食い違う(Codex と Cursor のレビューで見つかった)。
+- コントラストは、theme.css を読むテスト(`packages/ui/__tests__/theme-contrast.test.ts`)で確かめる。塗りと、その上の文字の組(`on-*`)は、hover の重ねも含めて 4.5:1 に届く。意味の色は、面(`canvas`・`surface`・`surface-sunken`・`surface-muted`・`surface-inset`・`surface-raised`)と、その上の `/10` の薄い面の上の文字として、light でも dark でも 4.5:1 に届く。OKLCH を sRGB に直し、sRGB に入らない色は 0〜1 に clamp して計算する。計算は役割の色の定義を読むので、同じテストで、役割の色をほかの場所で上書きしないこと(forced-colors のシステムの色を除く)、`on-*` が、`on-` を除いた名前の塗りと組になること(写真の上の `on-media` を除く)、hover の重ねが文字の色を透明と混ぜたものであることも確かめる。上書きは forced-colors の中だけに許し、そこでは塗りを `Highlight` に、その上の文字を `HighlightText` に差し替えること、パレットの色も1か所だけで定義すること、hover の utility が1か所だけであることも確かめる(CSS のコメントは除いて読む)。どれかが崩れると、計算した色と実際の色が食い違う(Codex と Cursor のレビューで見つかった)。
 - dark の `surface-sunken` は、`surface` と別の段(neutral-950)にする。同じ色だと、dark のサイドバーで、今いる場所が見分けられない。
 - light の `fg-muted` は neutral-600 にする(ユーザーが決めた)。neutral-500 では、`surface-muted` の上の文字が約 4.35:1 で、4.5:1 に届かなかった。`fg` と `fg-muted` の文字が、どの面の上でも light と dark で 4.5:1 に届くことを、コントラストのテストで確かめる。
 - light の `focus` は neutral-500 にする。白に対して 3:1 に届く。
@@ -115,7 +125,7 @@
 - React Aria Components(`react-aria`・`@internationalized/date` と、型だけの import も)を import できるのは `primitives/` だけ。primitives は、React Aria Components の props の型を extends せず、自分の props の型を持つ。画面のコードに、ライブラリの props(`className` の関数や、`data-*` の render props など)を見せない。ライブラリを替えるときに直すのは primitives だけになる。
 - UI の外部ライブラリは、`ui/` の部品で包む。lucide-react を import できるのは `Icon` の部品(`primitives/graphics/icon.tsx`)だけで、ほかは `Icon` に名前を渡す(ユーザーが決めた)。
 - `tailwind-variants` は `tv.ts` だけが import し、ほかは `tv.ts` の `tv` と `merge` を使う(lint で止まる)。既定の入口の `tv` は theme.css の名前を知らず、`z-sticky z-overlay` のような theme.css の名前の組を merge できずに両方残す(後から渡した class で上書きできない)。
-- merge の設定には、`theme.css` と `animation.css` の名前を入れる。名前ごとに「同じ組の2つを渡すと後だけが残る」ことと、`@utility` ごとに組の相手を決めてあることを、CSS を読むテスト(`apps/admin/__tests__/tailwind-merge.test.ts`)で確かめる。名前が1つしかない組(`grid-cols-thumbnails`・`aspect-photo`)は、Tailwind CSS の既定の class を相手にする。`tv` の variant を通しても merge が効くことを確かめる。`state-pressed` は `translate` の組に入れ、`state-hover` と一緒に渡しても両方残す。`state-disabled` は透明度と押せるかどうかを変えるだけなので、hover や pressed とは組にしない(組にすると、`state-hover state-disabled` で hover の見た目が消える)。
+- merge の設定には、`theme.css` と `animation.css` の名前を入れる。名前ごとに「同じ組の2つを渡すと後だけが残る」ことと、`@utility` ごとに組の相手を決めてあることを、CSS を読むテスト(`packages/ui/__tests__/tailwind-merge.test.ts`)で確かめる。名前が1つしかない組(`grid-cols-thumbnails`・`aspect-photo`)は、Tailwind CSS の既定の class を相手にする。`tv` の variant を通しても merge が効くことを確かめる。`state-pressed` は `translate` の組に入れ、`state-hover` と一緒に渡しても両方残す。`state-disabled` は透明度と押せるかどうかを変えるだけなので、hover や pressed とは組にしない(組にすると、`state-hover state-disabled` で hover の見た目が消える)。
 - 文字の役割と組:`body`(`text-sm/xl`・400)・`body-long`(`text-sm/2xl`・400。長い文)・`count`(`text-2xs/base`・400。チップに添える枚数)・`caption`(`text-xs/lg`・400)・`caption-bold`(`text-xs/lg`・700。選択中の並び順・ナビのまとまりの見出し)・`label`(`text-sm/xl`・600)・`section`(`text-base/2xl`・600)・`dialog`(`text-lg/2xl`・700)・`page`(`text-xl/3xl`・700)・`page-header`(`text-2xl/3xl`・700)・`display`(`text-3xl/5xl`・700)。`Text` と `Heading` は、文字の役割を `variant` で受ける(`role` にすると、ARIA の `role` と取り違える)。`Heading` は見出しのレベル(h1〜h3)から役割の既定を決め(レベル 1 は `page`、2 と 3 は `section`)、見た目とレベルを別々に選べる。
 - `ui/` は、管理画面の業務と配線を知らない(ユーザーが決めた)。`ui/` の製品のコードが import できるのは、React(`react`・`react-dom`)と、`ui/` の中のモジュールと、上に挙げた場所ごとのライブラリ(React Aria Components・lucide-react・`tailwind-variants`)だけ(ユーザーが決めた。lint で止まる)。`ui/` の中のモジュールは、`@/ui/` か `./` で書く(`../` は、`ui/` の外へ出るかを lint が見分けられないので使わない)。値は props で受ける。部品に業務の知識(アプリのライブラリの状態や型、API の形、決まった文面)を足すのは、`ui/` の外の層(`apps/admin/DECISIONS.md` の「業務の知識を足す層」)。画面の名前も持たない(CSS は、属性と変数の約束だけを持つ)。部品が出す文言(閉じるボタンの名前、送信中や読み込み中を伝える名前、「必須」など)も、`ui/` が訳から引かず、呼ぶ側が props で渡す(ユーザーが決めた)。Toast を閉じるボタンの名前は、`UiProvider` が受ける。文面を自分で持つ部品は、`ui/` に置かない(読み込めなかった欄の `ErrorState` は、`components/states/` にある)。
 - `UiProvider`(`primitives/ui-provider.tsx`)は、React Aria Components に、言語(`I18nProvider`)と、行き先へ移る関数(`RouterProvider`)を渡す。言語と関数は props で受け、対応する言語の一覧も、router も知らない。Toast を閉じるボタンの名前も、props(`toastCloseLabel`)で受けて `ToastProvider` に渡す。今の言語と TanStack Router につなぐのは、アプリの側(`src/app/connected-ui-provider.tsx`)。部品が言語を要るのは、React Aria Components が、内蔵の文言(並べ直しの取っ手、Toast の region)と、日付や数の並びを、言語で決めるため。リンクの行き先(`href`)は、文字列で受ける。どんなパスがあるかは、アプリの知識なので、`ui/` の型に持ち込まない(React Aria Components に、アプリの route の型を登録しない)。route を知っている `routes/` が、行き先を型付きで作って渡す(`apps/admin/DECISIONS.md` の「業務の知識を足す層」)。React Aria Components は行き先を文字列で渡すので、アプリは `href` として TanStack Router に渡し、path を読ませる。
@@ -214,7 +224,7 @@
 
 ### ファイル
 
-- CSS のファイルは `src/ui/` にだけ置き、パレットの変数(`--palette-*`)を読めるのは `theme.css` だけ(`apps/admin/__tests__/theme.test.ts`)。
+- CSS のファイルは `packages/ui/src/` にだけ置き、パレットの変数(`--palette-*`)を読めるのは `theme.css` だけ(`packages/ui/__tests__/theme.test.ts`。管理画面の側は `apps/admin/__tests__/theme.test.ts`)。
 - `--color-*` と `--text-*` の名前は重ねない。重ねると、`text-<名前>` が色か大きさかを Tailwind CSS が取り違える。文字の大きさと行間は、同じ名前の目盛りにする(同じテスト)。
 
 ## 割り切ったこと
