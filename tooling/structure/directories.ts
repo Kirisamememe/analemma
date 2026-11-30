@@ -72,9 +72,8 @@ export const findCrowdedDirectories = ({
     .filter(([directory]) => isChecked(directory))
     .map(([directory, entries]) => ({
       directory,
-      entries: [...entries].filter(
-        (entry) => !UNCOUNTED_ENTRIES.has(entry) && !STORY_FILE.test(entry),
-      ).length,
+      entries: [...entries].filter((entry) => !UNCOUNTED_ENTRIES.has(entry))
+        .length,
     }))
     .filter(({ entries }) => entries > limit)
     .toSorted((left, right) => (left.directory < right.directory ? -1 : 1));

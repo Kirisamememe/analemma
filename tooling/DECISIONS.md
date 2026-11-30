@@ -207,7 +207,7 @@ lint のルールは、書いているときにすぐ気づくための早めの
 
 `tooling/structure/` のテストが、リポジトリの全ファイル(`git ls-files` で一覧にしたもの)を見て検査する。フォルダの中身を数えるには全体を見る必要があり、1ファイルずつ見る lint には向かない。
 
-- 1つのフォルダに置けるのは10件まで。`__tests__` と、story(`*.stories.ts`・`*.stories.tsx`)と、`AGENTS.md`・`CLAUDE.md`・`DECISIONS.md`・`README.md` は数えない。story は、管理画面の `src/` と同じ相対パスで `apps/storybook/src/` に置くので、部品が多いフォルダほど story も多く、数えると、story のために管理画面のフォルダを分けることになる。`apps/storybook/src/` に置けるのは story と `__tests__` だけで、story を別の場所に置くと、Storybook にもテストにも載らないので、それも止める。リポジトリの直下と、`.` で始まるフォルダの中は検査しない(設定ファイルの置き場所がツールで決まっているため)。`.` で始まるフォルダも、親のフォルダでは1件と数える。
+- 1つのフォルダに置けるのは10件まで。`__tests__` と、`AGENTS.md`・`CLAUDE.md`・`DECISIONS.md`・`README.md` は数えない。story のファイルは、置いたフォルダの件数に数える。story は、管理画面の `src/` と同じ相対パスで `apps/storybook/src/` に置く。`apps/storybook/src/` に置けるのは story と `__tests__` だけで、story を別の場所に置くと、Storybook にもテストにも載らないので、それも止める。リポジトリの直下と、`.` で始まるフォルダの中は検査しない(設定ファイルの置き場所がツールで決まっているため)。`.` で始まるフォルダも、親のフォルダでは1件と数える。
 - フォルダの名前は kebab-case(`__tests__` は除く)。`__tests__` の中にフォルダは作れない。部品の隣の `__stories__` は置けない(story は `apps/storybook/src/` に置く)。
 - 一覧は `git ls-files -z` で取る。日本語のファイル名が引用符付きで返ってくるのを避けるため。作業ツリーから消したファイルは数えない。
 - わざと約束を破る fixture を置く `tooling/lint/fixtures/invalid/` は、この検査から外す。

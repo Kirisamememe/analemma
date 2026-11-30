@@ -85,7 +85,7 @@ describe("story の置き場所", () => {
     ]);
   });
 
-  test("story は数えないこと", () => {
+  test("story も件数に数えること", () => {
     const paths = [
       "apps/storybook/src/ui/a.stories.tsx",
       "apps/storybook/src/ui/b.stories.ts",
@@ -93,7 +93,9 @@ describe("story の置き場所", () => {
       "apps/storybook/src/ui/panel/a.stories.ts",
     ];
 
-    expect(findCrowdedDirectories({ limit: 1, paths })).toEqual([]);
+    expect(findCrowdedDirectories({ limit: 2, paths })).toEqual([
+      { directory: "apps/storybook/src/ui", entries: 3 },
+    ]);
   });
 
   test("apps/storybook/src の外の story と、その中の story でもテストでもないファイルを返すこと", () => {
