@@ -17,7 +17,8 @@ import {
   createBrowserWebAuthn,
 } from "@/features/auth/webauthn";
 import { createI18n } from "@/i18n/create-i18n";
-import "@/ui/app.css";
+import "@analemma/ui/app.css";
+
 import { toLocale } from "@/i18n/locales";
 import { syncLocale } from "@/preferences/sync-locale";
 

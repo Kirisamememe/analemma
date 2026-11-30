@@ -8,15 +8,16 @@ import {
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { AppShell, Center, Stack } from "@analemma/ui/layout";
+import { PageHeader } from "@analemma/ui/patterns";
+import { Notice } from "@analemma/ui/primitives/notice";
+import { useFailureToast } from "@analemma/ui/primitives/overlays";
+
 import { EnrollForm } from "./enroll-form";
 
 import { readEnrollmentToken } from "@/features/auth/logic/read-enrollment-token";
 import { toEnrollNotice } from "@/features/auth/logic/to-auth-notice";
 import { type EnrollInput, enroll } from "@/features/auth/queries/enroll";
-import { AppShell, Center, Stack } from "@/ui/layout";
-import { PageHeader } from "@/ui/patterns";
-import { Notice } from "@/ui/primitives/notice";
-import { useFailureToast } from "@/ui/primitives/overlays";
 
 /** 登録用 URL から、最初のパスキーを登録する画面。 */
 export const EnrollPage = (): ReactNode => {

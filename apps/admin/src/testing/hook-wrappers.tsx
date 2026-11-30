@@ -2,10 +2,11 @@ import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { RouterContextProvider } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
+import { ToastProvider } from "@analemma/ui/primitives/overlays";
+
 import type { AppParts, AppRouter } from "@/app";
 import { createI18n } from "@/i18n/create-i18n";
 import { withI18n } from "@/testing/render-with-i18n";
-import { ToastProvider } from "@/ui/primitives/overlays";
 
 type WrapperProps = {
   /** 描く部品。 */

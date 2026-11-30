@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Center, Stack, Text } from "@analemma/ui/layout";
+
 import { RouteLink } from "@/routes/navigation/route-link";
-import { Center, Stack, Text } from "@/ui/layout";
 
 /** 作成と編集の画面の枠に渡す値。 */
 type EditorFrameProps = {

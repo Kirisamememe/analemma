@@ -1,5 +1,11 @@
 import type { ReactNode } from "react";
 
+import { Cluster, Text } from "@analemma/ui/layout";
+import { Badge } from "@analemma/ui/primitives/badge";
+import { Button } from "@analemma/ui/primitives/button";
+import { Link } from "@analemma/ui/primitives/navigation";
+import { Tooltip } from "@analemma/ui/primitives/overlays";
+
 import type { PhotoUpload } from "../logic/photo-uploads";
 import {
   retryAction,
@@ -8,11 +14,6 @@ import {
 } from "../logic/upload-view";
 
 import { useTranslate } from "@/i18n/use-translate";
-import { Cluster, Text } from "@/ui/layout";
-import { Badge } from "@/ui/primitives/badge";
-import { Button } from "@/ui/primitives/button";
-import { Link } from "@/ui/primitives/navigation";
-import { Tooltip } from "@/ui/primitives/overlays";
 
 type UploadPhotoStatusProps = {
   /** 選択中の写真。 */

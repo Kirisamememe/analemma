@@ -1,5 +1,11 @@
 import type { ReactNode } from "react";
 
+import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { EmptyState, LoadingState } from "@analemma/ui/patterns";
+import { Button } from "@analemma/ui/primitives/button";
+import { ReorderableList } from "@analemma/ui/primitives/collections";
+import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
+
 import { KindRefreshNotice } from "./kind-refresh-notice";
 
 import { useAppContext } from "@/api/app-context";
@@ -15,11 +21,6 @@ import {
   loadKinds,
 } from "@/features/fixed-pages/queries/fixed-pages-query";
 import { useTranslate } from "@/i18n/use-translate";
-import { Cluster, Stack, Text } from "@/ui/layout";
-import { EmptyState, LoadingState } from "@/ui/patterns";
-import { Button } from "@/ui/primitives/button";
-import { ReorderableList } from "@/ui/primitives/collections";
-import { Icon, Spinner } from "@/ui/primitives/graphics";
 
 /** 固定ページの一覧に渡す値。 */
 type FixedPagesSectionProps = {

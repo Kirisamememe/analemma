@@ -1,7 +1,7 @@
 import { type ReactNode, type Ref, useId } from "react";
 
-import { Button } from "@/ui/primitives/button";
-import { CountBadge } from "@/ui/primitives/graphics";
+import { Button } from "@analemma/ui/primitives/button";
+import { CountBadge } from "@analemma/ui/primitives/graphics";
 
 type Props = {
   /** タグの名前。 */

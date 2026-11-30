@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { Icon } from "@/ui/primitives/graphics";
-import { tv } from "@/ui/tv";
+import { Icon } from "@analemma/ui/primitives/graphics";
+import { tv } from "@analemma/ui/tv";
 
 const prints = tv({
   slots: {

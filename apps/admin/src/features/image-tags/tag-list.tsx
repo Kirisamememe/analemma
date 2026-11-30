@@ -1,5 +1,8 @@
 import { type ReactNode, useState } from "react";
 
+import { ReorderableList } from "@analemma/ui/primitives/collections";
+import { useFailureToast } from "@analemma/ui/primitives/overlays";
+
 import { TagRow } from "./tag-row";
 
 import { useAppContext } from "@/api/app-context";
@@ -11,8 +14,6 @@ import {
 } from "@/features/image-tags/queries/manage-image-tags";
 import { useTranslate } from "@/i18n/use-translate";
 import { type ImageTag, invalidateImageTags } from "@/queries/image-tags-query";
-import { ReorderableList } from "@/ui/primitives/collections";
-import { useFailureToast } from "@/ui/primitives/overlays";
 
 type Props = {
   /** 管理順のタグ。 */

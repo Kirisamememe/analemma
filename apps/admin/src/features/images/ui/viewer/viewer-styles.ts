@@ -1,5 +1,5 @@
-import { mediaLayout } from "@/ui/layout/media-layout";
-import { tv } from "@/ui/tv";
+import { mediaLayout } from "@analemma/ui/layout/media-layout";
+import { tv } from "@analemma/ui/tv";
 
 const viewer = tv({
   slots: {

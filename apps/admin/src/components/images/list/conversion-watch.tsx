@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 
+import { Announcement } from "@analemma/ui/patterns";
+
 import { useConversionWatch } from "../hooks/use-conversion-watch";
 import { isConverted } from "../logic/conversion-results";
 
 import { useTranslate } from "@/i18n/use-translate";
-import { Announcement } from "@/ui/patterns";
 
 /** 変換の終わりを見張る部品に渡す値。 */
 type ConversionWatchProps = {

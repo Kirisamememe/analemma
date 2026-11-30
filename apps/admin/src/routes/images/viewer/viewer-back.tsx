@@ -1,8 +1,9 @@
 import type { ReactNode, RefObject } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Text } from "@analemma/ui/layout";
+
 import { RouteLink } from "@/routes/navigation/route-link";
-import { Text } from "@/ui/layout";
 
 /** 一覧へ戻るリンクを受け取る部品に渡す値。 */
 type BackProps = {

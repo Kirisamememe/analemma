@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 
+import { PageHeader } from "@analemma/ui/patterns";
+
 import type { FixedPageEditorProps } from "../hooks/use-editor-form";
 import { DeleteFixedPage } from "./delete-fixed-page";
 
 import { useTranslate } from "@/i18n/use-translate";
-import { PageHeader } from "@/ui/patterns";
 
 /** 編集画面の見出しに渡す値。 */
 type EditorHeaderProps = {

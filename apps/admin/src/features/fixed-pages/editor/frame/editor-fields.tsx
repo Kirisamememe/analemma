@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
+import { Cluster, Stack } from "@analemma/ui/layout";
+
 import { ContentFields } from "../content-fields";
 import type { useEditorForm } from "../hooks/use-editor-form";
 import { PageFields } from "./page-fields";
-
-import { Cluster, Stack } from "@/ui/layout";
 
 type Editor = ReturnType<typeof useEditorForm>;
 

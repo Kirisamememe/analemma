@@ -6,10 +6,10 @@ import {
   useState,
 } from "react";
 
-import { Button } from "@/ui/primitives/button";
-import { TagPopover } from "@/ui/primitives/collections/tag-popover";
-import { Tooltip } from "@/ui/primitives/overlays";
-import { tv } from "@/ui/tv";
+import { Button } from "@analemma/ui/primitives/button";
+import { TagPopover } from "@analemma/ui/primitives/collections/tag-popover";
+import { Tooltip } from "@analemma/ui/primitives/overlays";
+import { tv } from "@analemma/ui/tv";
 
 const chip = tv({
   base: "inline-flex max-w-full min-w-0 shrink-0 *:max-w-full @max-sm:*:px-2",

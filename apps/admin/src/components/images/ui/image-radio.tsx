@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 
-import { Icon } from "@/ui/primitives/graphics";
-import { tv } from "@/ui/tv";
+import { Icon } from "@analemma/ui/primitives/graphics";
+import { tv } from "@analemma/ui/tv";
 
 const radio = tv({
   slots: {

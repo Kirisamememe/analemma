@@ -1,12 +1,16 @@
 import { useSelector } from "@tanstack/react-form";
 import type { ReactNode } from "react";
 
+import {
+  TextField,
+  type TextFieldProps,
+} from "@analemma/ui/primitives/form-fields";
+
 import { useFieldContext } from "./hooks/use-field-context";
 import { useFieldError } from "./hooks/use-field-error";
 import { useIsSubmitting } from "./hooks/use-is-submitting";
 
 import { useTranslate } from "@/i18n/use-translate";
-import { TextField, type TextFieldProps } from "@/ui/primitives/form-fields";
 
 type AppTextFieldProps = Pick<
   TextFieldProps,

@@ -1,11 +1,11 @@
 import { memo, type ReactNode } from "react";
 
 import { imageDescription, imageTitle } from "@analemma/contract";
+import { TextField, TextArea } from "@analemma/ui/primitives/form-fields";
 
 import { createFieldGuide } from "@/components/forms/logic/field-guide";
 import type { ImageText } from "@/features/images/detail/logic/image-text";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
-import { TextField, TextArea } from "@/ui/primitives/form-fields";
 
 type Values = Pick<ImageText, "title" | "description">;
 

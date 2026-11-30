@@ -1,9 +1,10 @@
 import { type ReactNode, use } from "react";
 
+import { CountBadge } from "@analemma/ui/primitives/graphics";
+
 import { MatchCountsContext } from "./match-counts-context";
 
 import { useTranslate } from "@/i18n/use-translate";
-import { CountBadge } from "@/ui/primitives/graphics";
 
 type Props = {
   /** radio から読み上げる件数の ID。 */

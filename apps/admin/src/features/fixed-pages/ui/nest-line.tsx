@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-import type { NestShape } from "./logic/branch-lines";
+import { tv } from "@analemma/ui/tv";
 
-import { tv } from "@/ui/tv";
+import type { NestShape } from "./logic/branch-lines";
 
 const PARENT_COLUMN = [
   "-inset-s-4.75",

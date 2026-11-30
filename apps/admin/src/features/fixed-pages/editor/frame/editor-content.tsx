@@ -1,5 +1,9 @@
 import { memo, type ReactNode } from "react";
 
+import { Stack } from "@analemma/ui/layout";
+import { Button } from "@analemma/ui/primitives/button";
+import { Notice } from "@analemma/ui/primitives/notice";
+
 import {
   type FixedPageEditorProps,
   useEditorForm,
@@ -10,9 +14,6 @@ import { LeaveDialog } from "./leave-dialog";
 
 import { KindRefreshNotice } from "@/features/fixed-pages/list/kind-refresh-notice";
 import { useTranslate } from "@/i18n/use-translate";
-import { Stack } from "@/ui/layout";
-import { Button } from "@/ui/primitives/button";
-import { Notice } from "@/ui/primitives/notice";
 
 /** 作成と編集のフォームの全体に渡す値。 */
 type EditorContentProps = {

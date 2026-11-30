@@ -1,12 +1,12 @@
 import { type ReactNode, useId } from "react";
 
-import { LibraryRadio, type LibraryOption } from "./library-radio";
+import { Button } from "@analemma/ui/primitives/button";
+import { SelectRoot } from "@analemma/ui/primitives/form-fields/choices/select-root";
+import { Icon } from "@analemma/ui/primitives/graphics";
+import { ListBoxPopover } from "@analemma/ui/primitives/overlays";
+import { tv } from "@analemma/ui/tv";
 
-import { Button } from "@/ui/primitives/button";
-import { SelectRoot } from "@/ui/primitives/form-fields/choices/select-root";
-import { Icon } from "@/ui/primitives/graphics";
-import { ListBoxPopover } from "@/ui/primitives/overlays";
-import { tv } from "@/ui/tv";
+import { LibraryRadio, type LibraryOption } from "./library-radio";
 
 const group = tv({
   base: "inline-flex shrink-0 items-center",

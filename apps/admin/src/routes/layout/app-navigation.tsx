@@ -2,11 +2,12 @@ import { useMatchRoute, useRouter } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { SideNav } from "@analemma/ui/patterns";
+import type { NavLinkProps } from "@analemma/ui/primitives/navigation";
+
 import { LocaleSelect, ThemeSelect } from "@/features/preferences";
 import { LogOutButton, useLogOut } from "@/features/session";
 import type { MessageKey } from "@/i18n/use-translate";
-import { SideNav } from "@/ui/patterns";
-import type { NavLinkProps } from "@/ui/primitives/navigation";
 
 /** 管理画面のナビのリンクの定義。 */
 type NavigationLink = Pick<NavLinkProps, "icon"> & {

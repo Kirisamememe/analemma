@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { ActionList } from "@analemma/ui/primitives/collections";
+
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { QueryContent } from "@/components/query-content";
@@ -12,7 +14,6 @@ import {
   loadPasskeys,
 } from "@/features/passkeys/queries/passkeys-query";
 import { useTranslate } from "@/i18n/use-translate";
-import { ActionList } from "@/ui/primitives/collections";
 
 /** パスキーの一覧に渡す値。 */
 type PasskeyListProps = {

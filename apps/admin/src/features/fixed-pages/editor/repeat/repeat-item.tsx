@@ -1,11 +1,12 @@
 import { memo, type ReactNode } from "react";
 
+import { Button } from "@analemma/ui/primitives/button";
+
 import { Branch } from "../../ui/branch";
 import { ContentGroup } from "../../ui/content-group";
 import type { RepeatFocus } from "../logic/repeat-items";
 
 import { useTranslate } from "@/i18n/use-translate";
-import { Button } from "@/ui/primitives/button";
 
 /** repeat の1つの要素に渡す値。 */
 type RepeatItemProps = {

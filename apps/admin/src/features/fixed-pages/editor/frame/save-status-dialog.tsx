@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 
+import { StatusDialog } from "@analemma/ui/primitives/overlays";
+
 import type { SaveStatus } from "../hooks/save-status-context";
 
 import { useTranslate } from "@/i18n/use-translate";
-import { StatusDialog } from "@/ui/primitives/overlays";
 
 /** 保存の Dialog に渡す値。 */
 type SaveStatusDialogProps = {

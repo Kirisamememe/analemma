@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 
+import { NavSelect } from "@analemma/ui/primitives/navigation";
+
 import { LOCALES, localeName } from "@/i18n/locales";
 import { useChangeLocale } from "@/i18n/use-change-locale";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
-import { NavSelect } from "@/ui/primitives/navigation";
 
 const OPTIONS = LOCALES.map((locale) => ({
   value: locale,

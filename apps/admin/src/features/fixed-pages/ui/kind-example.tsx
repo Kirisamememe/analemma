@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
+import { Stack, Text } from "@analemma/ui/layout";
+import { tv } from "@analemma/ui/tv";
+
 import { useTranslate } from "@/i18n/use-translate";
-import { Stack, Text } from "@/ui/layout";
-import { tv } from "@/ui/tv";
 
 const PUSH_KINDS_COMMAND = "analemma push-kinds ./src/lib/kinds.ts";
 

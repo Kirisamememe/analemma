@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Link, type LinkProps } from "@/ui/primitives/navigation";
+import { Link, type LinkProps } from "@analemma/ui/primitives/navigation";
 
 /** router が行き先を入れて渡す、リンクの値。 */
 type RoutedLinkProps = Pick<LinkProps, "children" | "ref" | "variant"> & {

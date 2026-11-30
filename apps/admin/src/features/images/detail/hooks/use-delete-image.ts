@@ -1,3 +1,8 @@
+import {
+  useFailureToast,
+  useShowToast,
+} from "@analemma/ui/primitives/overlays";
+
 import { useImageCache } from "./use-image-cache";
 import { useImageDialog } from "./use-image-dialog";
 
@@ -6,7 +11,6 @@ import { useIsApiMutationPending } from "@/api/server-state/pending-state";
 import { useApiMutation } from "@/api/server-state/server-state";
 import { deleteImage } from "@/features/images/queries/delete-image";
 import { useTranslate } from "@/i18n/use-translate";
-import { useFailureToast, useShowToast } from "@/ui/primitives/overlays";
 
 /** 削除する画像と、確かめに見せる名前。 */
 type DeleteTarget = {

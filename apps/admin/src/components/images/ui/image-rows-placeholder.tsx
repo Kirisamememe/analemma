@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 
-import { rows } from "./image-rows-style";
+import { LoadingState } from "@analemma/ui/patterns";
+import { Skeleton } from "@analemma/ui/primitives/graphics";
 
-import { LoadingState } from "@/ui/patterns";
-import { Skeleton } from "@/ui/primitives/graphics";
+import { rows } from "./image-rows-style";
 
 const PLACEHOLDERS = [
   { key: "a", aspect: 1.5 },

@@ -1,15 +1,16 @@
 import { type ReactNode, useRef, useState } from "react";
 
+import { Text } from "@analemma/ui/layout";
+import { LoadingStatus } from "@analemma/ui/patterns";
+import { Spinner } from "@analemma/ui/primitives/graphics";
+import { tv } from "@analemma/ui/tv";
+
 import {
   type DeliveryImages,
   toSrcSet,
 } from "@/components/images/logic/delivery-image";
 import { ErrorState } from "@/components/states/ui/error-state";
 import { useTranslate } from "@/i18n/use-translate";
-import { Text } from "@/ui/layout";
-import { LoadingStatus } from "@/ui/patterns";
-import { Spinner } from "@/ui/primitives/graphics";
-import { tv } from "@/ui/tv";
 
 const ENTER_FROM = { next: "right", previous: "left" } as const; // 次の写真は右から、前の写真は左から入る
 

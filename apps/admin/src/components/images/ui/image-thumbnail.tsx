@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Icon } from "@/ui/primitives/graphics";
+import { Icon } from "@analemma/ui/primitives/graphics";
 
 type ImageThumbnailProps = {
   /** 表示する写真の URL。 */

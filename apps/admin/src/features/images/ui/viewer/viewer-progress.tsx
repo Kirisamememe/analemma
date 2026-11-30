@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
-import { viewerStyle as style } from "./viewer-styles";
+import { Text } from "@analemma/ui/layout";
+import { LoadingStatus } from "@analemma/ui/patterns";
+import { Spinner } from "@analemma/ui/primitives/graphics";
 
-import { Text } from "@/ui/layout";
-import { LoadingStatus } from "@/ui/patterns";
-import { Spinner } from "@/ui/primitives/graphics";
+import { viewerStyle as style } from "./viewer-styles";
 
 /** 読み込み中の案内に渡す値。 */
 type ViewerProgressProps = {

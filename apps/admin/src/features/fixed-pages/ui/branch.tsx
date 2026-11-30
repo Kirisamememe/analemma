@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
+import { Text } from "@analemma/ui/layout";
+import { tv } from "@analemma/ui/tv";
+
 import { branchLines } from "./logic/branch-lines";
 import { NestLine } from "./nest-line";
-
-import { Text } from "@/ui/layout";
-import { tv } from "@/ui/tv";
 
 const branch = tv({
   base: "relative",

@@ -2,9 +2,10 @@ import { useLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { AppShell, Center, Stack, Text } from "@analemma/ui/layout";
+import { PageHeader } from "@analemma/ui/patterns";
+
 import { RouteLink } from "@/routes/navigation/route-link";
-import { AppShell, Center, Stack, Text } from "@/ui/layout";
-import { PageHeader } from "@/ui/patterns";
 
 /** 無いパスを開いたときの画面。 */
 export const NotFoundPage = (): ReactNode => {

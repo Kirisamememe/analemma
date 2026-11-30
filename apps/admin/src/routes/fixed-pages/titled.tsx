@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@/ui/layout";
-import { PageHeader } from "@/ui/patterns";
+import { Stack } from "@analemma/ui/layout";
+import { PageHeader } from "@analemma/ui/patterns";
 
 /** 見出しと中身に渡す値。 */
 type TitledProps = {

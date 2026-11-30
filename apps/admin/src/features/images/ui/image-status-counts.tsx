@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
+import { typography } from "@analemma/ui/typography";
+
 import type { ApiOutputs } from "@/api/api-types";
 import { useTranslate } from "@/i18n/use-translate";
-import { typography } from "@/ui/typography";
 
 type Props = {
   /** 次の集計を待っているか。 */

@@ -1,6 +1,8 @@
 import { type ReactNode, useCallback, useRef } from "react";
 
 import { type FieldDefinition, REPEAT_MAX_ITEMS } from "@analemma/contract";
+import { Button } from "@analemma/ui/primitives/button";
+import { Icon } from "@analemma/ui/primitives/graphics";
 
 import { createContentForm } from "../../content-form";
 import { Branch } from "../../ui/branch";
@@ -18,8 +20,6 @@ import {
 import { RepeatItem } from "./repeat-item";
 
 import { useTranslate } from "@/i18n/use-translate";
-import { Button } from "@/ui/primitives/button";
-import { Icon } from "@/ui/primitives/graphics";
 
 type RepeatFieldProps = Pick<
   ContentFieldsProps,

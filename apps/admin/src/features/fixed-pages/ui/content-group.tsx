@@ -1,11 +1,11 @@
 import { useId, type ReactNode } from "react";
 
+import { Text } from "@analemma/ui/layout";
+import { tv } from "@analemma/ui/tv";
+import { typography } from "@analemma/ui/typography";
+
 import { Branch } from "./branch";
 import { GroupMarker } from "./group-marker";
-
-import { Text } from "@/ui/layout";
-import { tv } from "@/ui/tv";
-import { typography } from "@/ui/typography";
 
 const group = tv({
   base: "self-center wrap-anywhere",

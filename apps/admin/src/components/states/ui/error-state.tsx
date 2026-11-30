@@ -1,12 +1,13 @@
 import type { ReactNode, Ref } from "react";
 
+import { Heading, Stack, Text } from "@analemma/ui/layout";
+import { Button } from "@analemma/ui/primitives/button";
+import { Icon } from "@analemma/ui/primitives/graphics";
+import { tv } from "@analemma/ui/tv";
+
 import { useFailedRetries } from "../hooks/use-failed-retries";
 
 import { useTranslate } from "@/i18n/use-translate";
-import { Heading, Stack, Text } from "@/ui/layout";
-import { Button } from "@/ui/primitives/button";
-import { Icon } from "@/ui/primitives/graphics";
-import { tv } from "@/ui/tv";
 
 const errorState = tv({
   base: "flex flex-col items-center gap-4 text-center",

@@ -167,7 +167,7 @@ describe("開発のときの import", () => {
 
         const resolved =
           await server.environments.client.pluginContainer.resolveId(
-            "@/ui/layout/center",
+            "@analemma/ui/layout/center",
             importer,
           );
 

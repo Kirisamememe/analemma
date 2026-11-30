@@ -2,10 +2,11 @@ import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, mock, spyOn, test } from "bun:test";
 
+import * as buttons from "@analemma/ui/primitives/button";
+
 import { TagPicker } from "../tag-picker";
 
 import { renderWithI18n } from "@/testing/render-with-i18n";
-import * as buttons from "@/ui/primitives/button";
 
 afterEach(cleanup);
 
