@@ -104,7 +104,7 @@ test("キーボードでタグを並べ替えると、一覧を開き直して�
   await waitFor(() => {
     expect(rows()).toEqual([unused.name, "山"]);
   });
-  expect(calls).toContain("admin/imageTags/reorder");
+  expect(calls).toContain("admin/tags/reorder");
   expect(screen.getByRole("row", { name: "山" })).toBe(first);
   expect(thumbnails).not.toHaveBeenCalled();
   await user.click(screen.getByRole("link", { name: "一覧へ" }));
@@ -122,10 +122,10 @@ test("一覧の読み込みをやり直し、保存に失敗した名前を同�
     path: "/images/tags",
     routes: {
       ...routes,
-      "admin/imageTags/list": () =>
-        offline ? failedReply() : routes["admin/imageTags/list"](),
-      "admin/imageTags/create": (input) =>
-        cannotSave ? failedReply() : routes["admin/imageTags/create"](input),
+      "admin/tags/list": () =>
+        offline ? failedReply() : routes["admin/tags/list"](),
+      "admin/tags/create": (input) =>
+        cannotSave ? failedReply() : routes["admin/tags/create"](input),
     },
   });
   await screen.findByRole(
@@ -151,10 +151,10 @@ test("削除を確認する間にタグが使われたら、理由を知らせ�
   const user = userEvent.setup();
   const server = createServer();
   const { routes } = server;
-  const held = Promise.withResolvers<FakeReply<"admin/imageTags/delete">>();
+  const held = Promise.withResolvers<FakeReply<"admin/tags/delete">>();
   renderApp({
     path: "/images/tags",
-    routes: { ...routes, "admin/imageTags/delete": () => held.promise },
+    routes: { ...routes, "admin/tags/delete": () => held.promise },
   });
   await user.click(
     await screen.findByRole("button", { name: "プリント候補を削除" }),

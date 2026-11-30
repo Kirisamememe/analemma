@@ -37,13 +37,6 @@ import {
 } from "@/features/dropbox";
 import { getHealth } from "@/features/health/get-health";
 import {
-  createImageTag,
-  deleteImageTag,
-  listImageTags,
-  renameImageTag,
-  reorderImageTags,
-} from "@/features/image-tags";
-import {
   addImageTag,
   removeImageTag,
   deleteImage,
@@ -70,6 +63,13 @@ import {
   publishPageModule,
   unpublishPageModule,
 } from "@/features/page-modules";
+import {
+  createTag,
+  deleteTag,
+  listTags,
+  renameTag,
+  reorderTags,
+} from "@/features/tags";
 import {
   adminProcedures,
   authProcedures,
@@ -118,13 +118,6 @@ export const router = implement(contract)
         removeTag: removeImageTag,
         delete: deleteImage,
       },
-      imageTags: {
-        list: listImageTags,
-        create: createImageTag,
-        rename: renameImageTag,
-        reorder: reorderImageTags,
-        delete: deleteImageTag,
-      },
       kinds: { list: listKinds, get: getKind },
       passkeys: {
         list: listPasskeys,
@@ -138,6 +131,13 @@ export const router = implement(contract)
         reauthenticationOptions: getReauthenticationOptions,
         logOut,
         logOutAll: logOutAllSessions,
+      },
+      tags: {
+        list: listTags,
+        create: createTag,
+        rename: renameTag,
+        reorder: reorderTags,
+        delete: deleteTag,
       },
     }),
     auth: authProcedures.router({

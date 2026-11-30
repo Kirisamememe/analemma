@@ -29,7 +29,7 @@ describe("画像一覧の絞り込みと並び順", () => {
 
     await using connection = openTestDatabase(server);
 
-    const { create } = server.client.admin.imageTags;
+    const { create } = server.client.admin.tags;
     const peak = await create({ name: "山" });
     const dusk = await create({ name: "夕方" });
 

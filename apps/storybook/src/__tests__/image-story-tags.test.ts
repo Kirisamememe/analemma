@@ -48,7 +48,7 @@ test.each([
     }
 
     const { api } = createFakeApi(createRoutes());
-    const { tags } = await api.admin.imageTags.list({});
+    const { tags } = await api.admin.tags.list({});
     const { images: library } = await api.admin.images.list({ limit: 100 });
     expect(library).toHaveLength(count);
     const [ridge, lake] = library;

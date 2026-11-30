@@ -32,13 +32,13 @@ test("タグ名の入力では写真とそのタグ欄を描き直さず、作�
     path: `/images/${server.images()[0]?.id ?? ""}`,
     routes: {
       ...server.routes,
-      "admin/imageTags/create": (input) => {
+      "admin/tags/create": (input) => {
         if (fail) {
           fail = false;
           return { error: "INTERNAL_SERVER_ERROR", defined: false } as const;
         }
 
-        return server.routes["admin/imageTags/create"](input);
+        return server.routes["admin/tags/create"](input);
       },
     },
   });

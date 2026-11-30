@@ -1,4 +1,4 @@
-import { imageTagId } from "@analemma/contract";
+import { tagId } from "@analemma/contract";
 
 import type { ImageListOptions } from "@/queries/images-query";
 
@@ -9,7 +9,7 @@ export const imageSearch = (
   const source = Array.isArray(search.tags) ? search.tags : [search.tags];
 
   const ids = source.flatMap((value: unknown) => {
-    const id = imageTagId.safeParse(value);
+    const id = tagId.safeParse(value);
     return id.success ? [id.data.toLowerCase()] : [];
   });
 

@@ -9,7 +9,6 @@ import { passkeys } from "./auth/passkeys";
 import { session } from "./auth/session";
 import { dropbox } from "./dropbox/admin-dropbox";
 import { health } from "./health";
-import { imageTags } from "./images/admin-image-tags";
 import { images } from "./images/admin-images";
 import { publicImages } from "./images/public-images";
 import { kinds } from "./kinds/admin-kinds";
@@ -17,6 +16,7 @@ import { deployKinds } from "./kinds/deploy-kinds";
 import { deployTokens } from "./kinds/deploy-tokens";
 import { pageModules } from "./page-modules/admin-page-modules";
 import { publicPageModules } from "./page-modules/public-page-modules";
+import { tags } from "./tags/admin-tags";
 
 export {
   type PageModuleContent,
@@ -50,7 +50,7 @@ export {
   imageStatus,
   imageTitle,
 } from "./images/image-values";
-export { imageTagId, imageTagSummary } from "./images/image-tag-values";
+export { tagId, tagSummary } from "./tags/tag-values";
 export { readImageCursor } from "./images/image-list";
 export { deployTokenName } from "./kinds/deploy-tokens";
 export {
@@ -83,10 +83,10 @@ export const contract = {
     dropbox,
     pageModules,
     images,
-    imageTags,
     kinds,
     passkeys,
     session,
+    tags,
   },
   auth: { enrollment, login },
   deploy: { kinds: deployKinds },

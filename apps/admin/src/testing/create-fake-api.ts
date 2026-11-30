@@ -138,7 +138,7 @@ const sendEarlyReply = api.middleware(
 
 const deployTokens = api.admin.deployTokens.use(sendEarlyReply);
 const pageModules = api.admin.pageModules.use(sendEarlyReply);
-const imageTags = api.admin.imageTags.use(sendEarlyReply);
+const tags = api.admin.tags.use(sendEarlyReply);
 const images = api.admin.images.use(sendEarlyReply);
 const kinds = api.admin.kinds.use(sendEarlyReply);
 const passkeys = api.admin.passkeys.use(sendEarlyReply);
@@ -155,11 +155,11 @@ const procedures = {
   "admin/pageModules/publish": bindReply(pageModules.publish),
   "admin/pageModules/unpublish": bindReply(pageModules.unpublish),
   "admin/pageModules/update": bindReply(pageModules.update),
-  "admin/imageTags/list": bindReply(imageTags.list),
-  "admin/imageTags/create": bindReply(imageTags.create),
-  "admin/imageTags/rename": bindReply(imageTags.rename),
-  "admin/imageTags/reorder": bindReply(imageTags.reorder),
-  "admin/imageTags/delete": bindReply(imageTags.delete),
+  "admin/tags/list": bindReply(tags.list),
+  "admin/tags/create": bindReply(tags.create),
+  "admin/tags/rename": bindReply(tags.rename),
+  "admin/tags/reorder": bindReply(tags.reorder),
+  "admin/tags/delete": bindReply(tags.delete),
   "admin/images/addTag": bindReply(images.addTag),
   "admin/images/removeTag": bindReply(images.removeTag),
   "admin/images/counts": bindReply(images.counts),

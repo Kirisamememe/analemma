@@ -7,7 +7,7 @@ import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 
 test("画像が消えた後にタグを付けると NOT_FOUND を呼び出し元に返す", async () => {
   const { api } = createFakeApi(createImageRoutes().routes);
-  const tag = await api.admin.imageTags.create({ name: "湖" });
+  const tag = await api.admin.tags.create({ name: "湖" });
   expect(
     await changePhotoTag(api, {
       id: crypto.randomUUID(),

@@ -1,8 +1,8 @@
-import { deleteUnusedTag } from "@/features/image-tags/queries/image-tags.query";
+import { deleteUnusedTag } from "@/features/tags/queries/tags.query";
 import { adminProcedures } from "@/procedures";
 
 /** 画像に付いていないタグを消す procedure。 */
-export const deleteImageTag = adminProcedures.imageTags.delete.handler(
+export const deleteTag = adminProcedures.tags.delete.handler(
   async ({ context, errors, input }) => {
     const result = await deleteUnusedTag(context.db, input.id);
 
@@ -12,7 +12,7 @@ export const deleteImageTag = adminProcedures.imageTags.delete.handler(
 
     context.logger.write({
       level: "info",
-      message: "画像のタグを消した",
+      message: "タグを消した",
       details: { tagId: input.id },
     });
   },
