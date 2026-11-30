@@ -1,0 +1,91 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "2488d3db-4696-44cb-a42c-586fe875f50e",
+  "prevIds": [
+    "21e33ba0-aa1c-42e3-be7f-38a42e15b79e"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "fixed_page"
+      ],
+      "writes": [
+        "s|tbl|public.fixed_page",
+        "n|tbl|public.fixed_page",
+        "n|rel|public.fixed_page",
+        "n|type|public.fixed_page",
+        "s|tbl|public.page_module",
+        "n|tbl|public.page_module",
+        "n|rel|public.page_module",
+        "n|type|public.page_module"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "page_module",
+        "fixed_page_kind_idx"
+      ],
+      "writes": [
+        "s|idx|public.fixed_page_kind_idx",
+        "n|idx|public.fixed_page_kind_idx",
+        "n|rel|public.fixed_page_kind_idx",
+        "s|idx|public.page_module_kind_idx",
+        "n|idx|public.page_module_kind_idx",
+        "n|rel|public.page_module_kind_idx"
+      ],
+      "reads": [
+        "e|tbl|public.page_module",
+        "n|sch|public",
+        "e|col|public.page_module.kind"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"fixed_page\"]",
+      "set": {
+        "name": "page_module"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"fixed_page_kind_idx\"]",
+      "set": {
+        "name": "page_module_kind_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "pks\u0000[\"public\",\"page_module\",\"fixed_page_pkey\"]",
+      "set": {
+        "name": "page_module_pkey"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "uniques\u0000[\"public\",\"page_module\",\"fixed_page_slug_key\"]",
+      "set": {
+        "name": "page_module_slug_key"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "fks\u0000[\"public\",\"page_module\",\"fixed_page_kind_kind_name_fkey\"]",
+      "set": {
+        "name": "page_module_kind_kind_name_fkey"
+      }
+    }
+  ]
+}

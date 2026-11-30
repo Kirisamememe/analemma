@@ -1,6 +1,6 @@
 import {
   type FieldDefinition,
-  type FixedPageContent,
+  type PageModuleContent,
   toContentSchema,
 } from "@analemma/contract";
 
@@ -24,7 +24,7 @@ type StoredPage = {
   /** タイトル。 */
   readonly title: string;
   /** 中身。 */
-  readonly content: FixedPageContent;
+  readonly content: PageModuleContent;
 };
 
 /** 種類の定義と保存した固定ページ(作成なら無し)から、フォームの最初の値を作る。 */
@@ -49,7 +49,7 @@ export const createEditorValues = (
 };
 
 /** 取得済みの定義で保存した中身を編集できるかを確かめる。 */
-export const storedContentCheck = (content?: FixedPageContent) => {
+export const storedContentCheck = (content?: PageModuleContent) => {
   const checked = new WeakMap<readonly FieldDefinition[], boolean>();
   return (fields: readonly FieldDefinition[]): boolean => {
     if (content === undefined) return true;

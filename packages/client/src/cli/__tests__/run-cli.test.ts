@@ -65,9 +65,9 @@ const serveFakeCms = (answer: Answer, inbox?: Inbox) => {
                   })),
                 };
               case "incompatible":
-                throw errors.INCOMPATIBLE_PAGES({
+                throw errors.INCOMPATIBLE_PAGE_MODULES({
                   data: {
-                    pages: [
+                    pageModules: [
                       {
                         kind: "about",
                         id: "0190b5e0-0000-7000-8000-000000000000",
@@ -149,7 +149,7 @@ describe("種類の定義を送る CLI", () => {
 
     expect(result.code).toBe(1);
     expect(result.stderr).toEqual([
-      "種類の定義を断られた。次の固定ページの中身が、新しい定義に合わない。",
+      "種類の定義を断られた。次のページモジュールの中身が、新しい定義に合わない。",
       "- about / about(自己紹介)",
       "  - headline: Invalid input",
     ]);

@@ -137,7 +137,7 @@ const sendEarlyReply = api.middleware(
 );
 
 const deployTokens = api.admin.deployTokens.use(sendEarlyReply);
-const fixedPages = api.admin.fixedPages.use(sendEarlyReply);
+const fixedPages = api.admin.pageModules.use(sendEarlyReply);
 const imageTags = api.admin.imageTags.use(sendEarlyReply);
 const images = api.admin.images.use(sendEarlyReply);
 const kinds = api.admin.kinds.use(sendEarlyReply);
@@ -148,13 +148,13 @@ const procedures = {
   "admin/deployTokens/issue": bindReply(deployTokens.issue),
   "admin/deployTokens/list": bindReply(deployTokens.list),
   "admin/deployTokens/revoke": bindReply(deployTokens.revoke),
-  "admin/fixedPages/create": bindReply(fixedPages.create),
-  "admin/fixedPages/delete": bindReply(fixedPages.delete),
-  "admin/fixedPages/get": bindReply(fixedPages.get),
-  "admin/fixedPages/list": bindReply(fixedPages.list),
-  "admin/fixedPages/publish": bindReply(fixedPages.publish),
-  "admin/fixedPages/unpublish": bindReply(fixedPages.unpublish),
-  "admin/fixedPages/update": bindReply(fixedPages.update),
+  "admin/pageModules/create": bindReply(fixedPages.create),
+  "admin/pageModules/delete": bindReply(fixedPages.delete),
+  "admin/pageModules/get": bindReply(fixedPages.get),
+  "admin/pageModules/list": bindReply(fixedPages.list),
+  "admin/pageModules/publish": bindReply(fixedPages.publish),
+  "admin/pageModules/unpublish": bindReply(fixedPages.unpublish),
+  "admin/pageModules/update": bindReply(fixedPages.update),
   "admin/imageTags/list": bindReply(imageTags.list),
   "admin/imageTags/create": bindReply(imageTags.create),
   "admin/imageTags/rename": bindReply(imageTags.rename),

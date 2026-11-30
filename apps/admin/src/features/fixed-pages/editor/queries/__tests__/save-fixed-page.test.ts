@@ -30,7 +30,7 @@ test("編集時の issue の添え字を、送った時点の要素の ID に結
   };
 
   const { api } = createFakeApi({
-    "admin/fixedPages/update": () => ({
+    "admin/pageModules/update": () => ({
       error: "INVALID_CONTENT",
       data: { issues: [issue] },
     }),

@@ -11,7 +11,7 @@ export const kind = {
   fields: [],
 } satisfies ApiOutputs["admin"]["kinds"]["get"];
 
-/** 中身の無い固定ページ(fixedPages.get の出力)。 */
+/** 中身の無い固定ページ(pageModules.get の出力)。 */
 export const page = {
   id: "019affff-0000-7000-8000-000000000001",
   kind: kind.name,
@@ -22,4 +22,4 @@ export const page = {
   publishedAt: null,
   createdAt: date,
   updatedAt: date,
-} satisfies ApiOutputs["admin"]["fixedPages"]["get"];
+} satisfies ApiOutputs["admin"]["pageModules"]["get"];

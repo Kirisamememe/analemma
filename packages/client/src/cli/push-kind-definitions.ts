@@ -12,7 +12,7 @@ import type { KindDefinition, contract } from "@analemma/contract";
 type DeployRouter = Pick<typeof contract, "deploy">;
 
 type IncompatibleData = InferSchemaOutput<
-  InferContractRouterErrorMap<DeployRouter>["INCOMPATIBLE_PAGES"]["data"]
+  InferContractRouterErrorMap<DeployRouter>["INCOMPATIBLE_PAGE_MODULES"]["data"]
 >;
 
 /** 種類ごとの、送った定義での変わり方。 */
@@ -27,12 +27,12 @@ export type AcceptedKinds = {
   readonly kinds: KindChange[];
 };
 
-/** 既存の固定ページに合わず、CMS が定義を断ったこと。 */
+/** 既存のページモジュールに合わず、CMS が定義を断ったこと。 */
 export type IncompatibleKinds = {
   /** どの結果か。 */
   readonly _tag: "Incompatible";
-  /** 新しい定義に合わない固定ページ。 */
-  readonly pages: IncompatibleData["pages"];
+  /** 新しい定義に合わないページモジュール。 */
+  readonly pageModules: IncompatibleData["pageModules"];
 };
 
 /** デプロイ用のトークンを、CMS が受け付けなかったこと。 */
@@ -77,8 +77,8 @@ export const pushKindDefinitions = async ({
 
   if (isDefinedError(error)) {
     switch (error.code) {
-      case "INCOMPATIBLE_PAGES":
-        return { _tag: "Incompatible", pages: error.data.pages };
+      case "INCOMPATIBLE_PAGE_MODULES":
+        return { _tag: "Incompatible", pageModules: error.data.pageModules };
       case "UNAUTHORIZED":
         return { _tag: "Unauthorized" };
     }

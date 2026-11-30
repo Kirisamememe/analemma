@@ -22,8 +22,8 @@ export const setPublication = async (
 ): Promise<PublicationResult> => {
   const result = await callApi(
     published
-      ? api.admin.fixedPages.publish({ id })
-      : api.admin.fixedPages.unpublish({ id }),
+      ? api.admin.pageModules.publish({ id })
+      : api.admin.pageModules.unpublish({ id }),
     ["NOT_FOUND"],
   );
 

@@ -33,10 +33,10 @@ test("各型の入力、変更した slug とタイトルを送り、任意の�
     routes: {
       "admin/session/get": () => ({ output: { expiresAt: page.createdAt } }),
       "admin/kinds/get": () => ({ output: { ...kind, fields } }),
-      "admin/fixedPages/get": () => ({
+      "admin/pageModules/get": () => ({
         output: { ...page, content: { day: "2026-11-23" } },
       }),
-      "admin/fixedPages/update": (input) => {
+      "admin/pageModules/update": (input) => {
         sent = input;
         return { output: { ...page, ...input } };
       },
@@ -109,7 +109,7 @@ test("各型の入力、変更した slug とタイトルを送り、任意の�
       color: "red",
     },
   });
-  expect(calls.filter((path) => path === "admin/fixedPages/get")).toHaveLength(
+  expect(calls.filter((path) => path === "admin/pageModules/get")).toHaveLength(
     1,
   );
 });
@@ -131,7 +131,7 @@ test.each(["入力中", "別の欄に移った後"])(
             ]),
           },
         }),
-        "admin/fixedPages/get": () => ({
+        "admin/pageModules/get": () => ({
           output: page,
         }),
       },
@@ -181,7 +181,7 @@ test("空の日付に年だけ入れてから、ナビで言語を替えても�
           ]),
         },
       }),
-      "admin/fixedPages/get": () => ({ output: page }),
+      "admin/pageModules/get": () => ({ output: page }),
     },
   });
 
@@ -225,7 +225,7 @@ test("数値を入力した欄から focus を移さずに離れるときも確�
           ]),
         },
       }),
-      "admin/fixedPages/get": () => ({
+      "admin/pageModules/get": () => ({
         output: { ...page, content: { count: 7 } },
       }),
     },

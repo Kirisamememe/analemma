@@ -1,6 +1,6 @@
 import {
   type FieldDefinition,
-  type FixedPageContent,
+  type PageModuleContent,
   imageId,
   booleanValue,
   dateValue,
@@ -32,19 +32,19 @@ export type ContentForm = {
   /** 項目のキーと、項目のフォームの値の組。 */
   readonly values: Readonly<Record<string, ContentFormValue>>;
   /** この段の定義に無いキーと、保存したキーの値の組。 */
-  readonly unknownKeys: FixedPageContent;
+  readonly unknownKeys: PageModuleContent;
 };
 
 const groupContent = (
-  value: FixedPageContent[string] | undefined,
-): FixedPageContent =>
+  value: PageModuleContent[string] | undefined,
+): PageModuleContent =>
   typeof value === "object" && value !== null && !Array.isArray(value)
     ? value
     : {};
 
 const readField = (
   field: FieldDefinition,
-  content: FixedPageContent | undefined,
+  content: PageModuleContent | undefined,
 ): ContentFormValue => {
   const value = content?.[field.key];
 
@@ -87,7 +87,7 @@ const readField = (
 /** 項目の定義と保存した中身からフォームを作る。 */
 export const createContentForm = (
   fields: readonly FieldDefinition[],
-  content?: FixedPageContent,
+  content?: PageModuleContent,
 ): ContentForm => {
   const keys = new Set(fields.map(({ key }) => key));
 

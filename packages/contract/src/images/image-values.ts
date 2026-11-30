@@ -110,7 +110,7 @@ export const publishedImage = imageDetails.extend({
     .describe("配信用の画像。幅の昇順。まだ作っていなければ空。"),
 });
 
-/** 固定ページの画像の項目を公開サイトに返す形。 */
+/** ページモジュールの画像の項目を公開サイトに返す形。 */
 export const publishedImageValue = z.discriminatedUnion("available", [
   z.object({ available: z.literal(true), image: publishedImage }),
   z.object({ available: z.literal(false) }),

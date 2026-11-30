@@ -12,7 +12,7 @@ export const deleteFixedPage = async (
   api: ApiClient,
   id: string,
 ): Promise<DeleteFixedPageResult> => {
-  const result = await callApi(api.admin.fixedPages.delete({ id }), [
+  const result = await callApi(api.admin.pageModules.delete({ id }), [
     "NOT_FOUND",
   ]);
 

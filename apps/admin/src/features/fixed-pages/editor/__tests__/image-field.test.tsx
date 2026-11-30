@@ -9,7 +9,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, spyOn, test } from "bun:test";
 import { Profiler } from "react";
 
-import { fieldDefinitions, type FixedPageContent } from "@analemma/contract";
+import { fieldDefinitions, type PageModuleContent } from "@analemma/contract";
 import * as inputs from "@analemma/ui/primitives/form-fields";
 
 import * as groups from "../../ui/content-group";
@@ -68,7 +68,7 @@ const content = {
   rows: [{ portrait: imageId("港の灯り") }, { portrait: missing }],
 };
 
-const edit = (saved: FixedPageContent = content, definitions = fields) => {
+const edit = (saved: PageModuleContent = content, definitions = fields) => {
   const server = createFixedPageRoutes({
     kinds: [{ name: kind.name, label: kind.label, fields: definitions }],
     pages: [{ ...page, content: saved }],

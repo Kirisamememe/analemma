@@ -1,4 +1,4 @@
-import type { FieldDefinition, FixedPageContent } from "@analemma/contract";
+import type { FieldDefinition, PageModuleContent } from "@analemma/contract";
 
 import type { ContentForm, ContentFormValue } from "../../content-form";
 import { isFormGroup } from "../../logic/is-form-group";
@@ -11,7 +11,7 @@ export type FlatContent = {
   items: Record<string, string[]>;
 };
 
-type UnknownKeys = Map<string, FixedPageContent>;
+type UnknownKeys = Map<string, PageModuleContent>;
 
 /** フォームの値(slug・タイトルと、項目の値と repeat の並び)。 */
 export type EditorValues = FlatContent & {

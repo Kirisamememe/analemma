@@ -3,29 +3,29 @@ import type { ContentIssue, KindDefinition } from "@analemma/contract";
 import { createContentCheck } from "@/features/kinds/check-content";
 import type { KindPage } from "@/features/kinds/push/queries/list-kind-pages.query";
 
-/** 新しい定義に合わない固定ページと、その理由。 */
+/** 新しい定義に合わないページモジュールと、その理由。 */
 export type IncompatiblePage = {
-  /** 固定ページの種類の名前。 */
+  /** ページモジュールの種類の名前。 */
   readonly kind: string;
-  /** 固定ページの ID。 */
+  /** ページモジュールの ID。 */
   readonly id: string;
-  /** 固定ページの slug。 */
+  /** ページモジュールの slug。 */
   readonly slug: string;
-  /** 固定ページのタイトル。 */
+  /** ページモジュールのタイトル。 */
   readonly title: string;
   /** 合わない理由。 */
   readonly issues: ContentIssue[];
 };
 
-/** 確かめる固定ページと、送られた種類の定義。 */
+/** 確かめるページモジュールと、送られた種類の定義。 */
 export type CompatibilityCheck = {
-  /** すでにある固定ページ。 */
+  /** すでにあるページモジュール。 */
   readonly pages: readonly KindPage[];
   /** 送られた種類の定義。 */
   readonly definitions: readonly KindDefinition[];
 };
 
-/** すでにある固定ページのうち、送られた定義に合わないものを選ぶ。 */
+/** すでにあるページモジュールのうち、送られた定義に合わないものを選ぶ。 */
 export const findIncompatiblePages = ({
   definitions,
   pages,

@@ -19,7 +19,7 @@ test("読み込む間に一覧へ戻るリンクへ移した focus を、編集�
     path: "/fixed-pages/" + page.id,
     routes: {
       ...session,
-      "admin/fixedPages/get": () => ({ output: page }),
+      "admin/pageModules/get": () => ({ output: page }),
       "admin/kinds/get": async () => {
         await loading.promise;
 

@@ -131,7 +131,7 @@ const PAGE = {
       { label: "連絡先", url: "https://example.com/contact" },
     ],
   },
-} satisfies FakeOutput<"admin/fixedPages/get">;
+} satisfies FakeOutput<"admin/pageModules/get">;
 
 const signedIn = {
   ...library.routes,
@@ -143,15 +143,15 @@ const signedIn = {
   }),
   "admin/kinds/get": ({ name }) =>
     name === COLOPHON.name ? { output: COLOPHON } : { output: ABOUT },
-  "admin/fixedPages/get": () => ({ output: PAGE }),
-  "admin/fixedPages/create": ({ slug, title, content }) => ({
+  "admin/pageModules/get": () => ({ output: PAGE }),
+  "admin/pageModules/create": ({ slug, title, content }) => ({
     output: { ...PAGE, slug, title, content },
   }),
-  "admin/fixedPages/update": ({ slug, title, content }) => ({
+  "admin/pageModules/update": ({ slug, title, content }) => ({
     output: { ...PAGE, slug, title, content },
   }),
-  "admin/fixedPages/delete": () => ({ output: undefined }),
-  "admin/fixedPages/list": () => ({ output: { pages: [] } }),
+  "admin/pageModules/delete": () => ({ output: undefined }),
+  "admin/pageModules/list": () => ({ output: { pageModules: [] } }),
 } satisfies FakeRoutes;
 
 const meta = {
@@ -246,7 +246,7 @@ export const SlugTaken: Story = {
     /** 保存すると slug の重複で断る server。 */
     createRoutes: () => ({
       ...signedIn,
-      "admin/fixedPages/update": () => ({ error: "SLUG_TAKEN" }),
+      "admin/pageModules/update": () => ({ error: "SLUG_TAKEN" }),
     }),
   },
 };
@@ -256,7 +256,7 @@ export const InvalidContent: Story = {
     /** 保存すると中身の issue を返す server。 */
     createRoutes: () => ({
       ...signedIn,
-      "admin/fixedPages/update": () => ({
+      "admin/pageModules/update": () => ({
         error: "INVALID_CONTENT",
         data: {
           issues: [
@@ -278,7 +278,7 @@ export const InvalidRepeatItem: Story = {
     /** 保存すると最初のアカウントに誤りを返す server。 */
     createRoutes: () => ({
       ...signedIn,
-      "admin/fixedPages/update": () => ({
+      "admin/pageModules/update": () => ({
         error: "INVALID_CONTENT",
         data: {
           issues: [
@@ -295,12 +295,12 @@ export const Saving: Story = {
     /** 保存に少し時間がかかる server。 */
     createRoutes: () => ({
       ...signedIn,
-      "admin/fixedPages/update": async (input) => {
+      "admin/pageModules/update": async (input) => {
         await new Promise<void>((resolve) => {
           setTimeout(resolve, 2500);
         });
 
-        return signedIn["admin/fixedPages/update"](input);
+        return signedIn["admin/pageModules/update"](input);
       },
     }),
   },
@@ -311,7 +311,7 @@ export const SaveFailed: Story = {
     /** 保存すると想定外の失敗を返す server。 */
     createRoutes: () => ({
       ...signedIn,
-      "admin/fixedPages/update": failedReply,
+      "admin/pageModules/update": failedReply,
     }),
   },
 };
@@ -321,7 +321,7 @@ export const DeleteFailed: Story = {
     /** 削除すると想定外の失敗を返す server。 */
     createRoutes: () => ({
       ...signedIn,
-      "admin/fixedPages/delete": failedReply,
+      "admin/pageModules/delete": failedReply,
     }),
   },
 };
@@ -345,7 +345,7 @@ export const PageLoadFailed: Story = {
     /** 固定ページを取得できない server。 */
     createRoutes: () => ({
       ...signedIn,
-      "admin/fixedPages/get": failedReply,
+      "admin/pageModules/get": failedReply,
     }),
   },
 };
@@ -377,7 +377,7 @@ export const DeletedElsewhere: Story = {
     /** 削除するとページが無いと答える server(ほかで消えていたときの Dialog)。 */
     createRoutes: () => ({
       ...signedIn,
-      "admin/fixedPages/delete": () => ({ error: "NOT_FOUND" }),
+      "admin/pageModules/delete": () => ({ error: "NOT_FOUND" }),
     }),
   },
 };
@@ -387,7 +387,7 @@ export const PageGone: Story = {
     /** 固定ページが無い server。 */
     createRoutes: () => ({
       ...signedIn,
-      "admin/fixedPages/get": () => ({ error: "NOT_FOUND" }),
+      "admin/pageModules/get": () => ({ error: "NOT_FOUND" }),
     }),
   },
 };

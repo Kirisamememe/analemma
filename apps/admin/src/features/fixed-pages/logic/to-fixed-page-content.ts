@@ -1,4 +1,4 @@
-import type { FieldDefinition, FixedPageContent } from "@analemma/contract";
+import type { FieldDefinition, PageModuleContent } from "@analemma/contract";
 
 import { isFormGroup } from "./is-form-group";
 
@@ -6,7 +6,7 @@ import type { ContentForm } from "@/features/fixed-pages/content-form";
 
 type GroupContent = {
   /** この段から送る中身。 */
-  readonly content: FixedPageContent;
+  readonly content: PageModuleContent;
   /** この段か内側に、入力した値・repeat の要素・定義に無いキーがあるか。 */
   readonly hasInput: boolean;
 };
@@ -55,4 +55,4 @@ const writeGroup = (
 export const toFixedPageContent = (
   fields: readonly FieldDefinition[],
   form: ContentForm,
-): FixedPageContent => writeGroup(fields, form).content;
+): PageModuleContent => writeGroup(fields, form).content;

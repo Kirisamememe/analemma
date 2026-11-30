@@ -1,6 +1,6 @@
 import { useCallback, useContext, useRef, useState } from "react";
 
-import { fixedPageSlug, fixedPageTitle } from "@analemma/contract";
+import { pageModuleSlug, pageModuleTitle } from "@analemma/contract";
 import { focusFirstInvalidField } from "@analemma/ui/primitives/form-fields";
 import { useFailureToast } from "@analemma/ui/primitives/overlays";
 
@@ -32,7 +32,7 @@ import { useAppForm } from "@/components/forms";
 import { FIXED_PAGES_QUERY_KEY } from "@/features/fixed-pages/queries/fixed-pages-query";
 import { useTranslate } from "@/i18n/use-translate";
 
-type Page = ApiOutputs["admin"]["fixedPages"]["get"];
+type Page = ApiOutputs["admin"]["pageModules"]["get"];
 /** 固定ページのフォームに渡す値。 */
 export type FixedPageEditorProps = {
   /** 種類の定義。 */
@@ -57,7 +57,7 @@ export type FixedPageEditorProps = {
       onDeleted: () => void;
     }
 );
-const SCHEMAS = { slug: fixedPageSlug, title: fixedPageTitle };
+const SCHEMAS = { slug: pageModuleSlug, title: pageModuleTitle };
 
 /** 固定ページの入力と保存の状態と、保存していない変更を残して離れるときの確かめを持つ。 */
 export const useEditorForm = (

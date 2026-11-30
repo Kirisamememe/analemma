@@ -35,7 +35,7 @@ const setUp = () => {
 };
 
 const titles = async (api: ReturnType<typeof setUp>["api"]) =>
-  (await api.admin.fixedPages.list()).pages.map(({ title }) => title);
+  (await api.admin.pageModules.list()).pageModules.map(({ title }) => title);
 
 describe("createFixedPageRoutes", () => {
   test("一覧は作った順に返し、種類のラベルと定義も返す", async () => {
@@ -56,7 +56,7 @@ describe("createFixedPageRoutes", () => {
   test("作ったページは非公開で最後に付き、取得で中身を返す", async () => {
     const { api } = setUp();
 
-    const created = await api.admin.fixedPages.create({
+    const created = await api.admin.pageModules.create({
       kind: "page",
       slug: "contact",
       title: "Contact",
@@ -66,7 +66,7 @@ describe("createFixedPageRoutes", () => {
     expect(created).toMatchObject({ published: false, publishedAt: null });
     expect(await titles(api)).toEqual(["About", "Colophon", "Contact"]);
     expect(
-      (await api.admin.fixedPages.get({ id: created.id })).content,
+      (await api.admin.pageModules.get({ id: created.id })).content,
     ).toEqual({ body: "連絡先", extra: [1, 2] });
   });
 
@@ -77,7 +77,7 @@ describe("createFixedPageRoutes", () => {
     expect(
       (
         await safe(
-          api.admin.fixedPages.create({
+          api.admin.pageModules.create({
             kind: "page",
             slug: "about",
             title: "About 2",
@@ -89,7 +89,7 @@ describe("createFixedPageRoutes", () => {
     expect(
       (
         await safe(
-          api.admin.fixedPages.update({
+          api.admin.pageModules.update({
             id: COLOPHON_ID,
             slug: "about",
             title: "Colophon",
@@ -106,7 +106,7 @@ describe("createFixedPageRoutes", () => {
     expect(
       (
         await safe(
-          api.admin.fixedPages.create({
+          api.admin.pageModules.create({
             kind: "page",
             slug: "contact",
             title: "Contact",
@@ -121,7 +121,7 @@ describe("createFixedPageRoutes", () => {
     expect(
       (
         await safe(
-          api.admin.fixedPages.create({
+          api.admin.pageModules.create({
             kind: "post",
             slug: "contact",
             title: "Contact",
@@ -134,16 +134,16 @@ describe("createFixedPageRoutes", () => {
 
   test("更新は中身を丸ごと置き換え、変わったときだけ updatedAt を進める", async () => {
     const { api } = setUp();
-    const before = await api.admin.fixedPages.get({ id: ABOUT_ID });
+    const before = await api.admin.pageModules.get({ id: ABOUT_ID });
 
-    const same = await api.admin.fixedPages.update({
+    const same = await api.admin.pageModules.update({
       id: ABOUT_ID,
       slug: "about",
       title: "About",
       content: { body: "自己紹介" },
     });
 
-    const changed = await api.admin.fixedPages.update({
+    const changed = await api.admin.pageModules.update({
       id: ABOUT_ID,
       slug: "about-me",
       title: "About me",
@@ -162,14 +162,14 @@ describe("createFixedPageRoutes", () => {
   test("オブジェクトのキーの順だけが違う中身では、updatedAt を進めない", async () => {
     const { api } = setUp();
 
-    const first = await api.admin.fixedPages.update({
+    const first = await api.admin.pageModules.update({
       id: ABOUT_ID,
       slug: "about",
       title: "About",
       content: { body: "自己紹介", note: "補足" },
     });
 
-    const reordered = await api.admin.fixedPages.update({
+    const reordered = await api.admin.pageModules.update({
       id: ABOUT_ID,
       slug: "about",
       title: "About",
@@ -184,40 +184,42 @@ describe("createFixedPageRoutes", () => {
     const input = { slug: "colophon", title: "About", content: {} };
 
     expect(
-      (await safe(api.admin.fixedPages.create({ kind: "page", ...input })))
+      (await safe(api.admin.pageModules.create({ kind: "page", ...input })))
         .error,
     ).toMatchObject({ code: "INVALID_CONTENT" });
     expect(
-      (await safe(api.admin.fixedPages.update({ id: ABOUT_ID, ...input })))
+      (await safe(api.admin.pageModules.update({ id: ABOUT_ID, ...input })))
         .error,
     ).toMatchObject({ code: "INVALID_CONTENT" });
   });
 
   test("公開し直しても公開した日時を変えず、非公開に戻すと消す", async () => {
     const { api } = setUp();
-    const before = await api.admin.fixedPages.get({ id: ABOUT_ID });
+    const before = await api.admin.pageModules.get({ id: ABOUT_ID });
 
-    expect(await api.admin.fixedPages.publish({ id: ABOUT_ID })).toMatchObject({
-      published: true,
-      publishedAt: before.publishedAt,
-    });
+    expect(await api.admin.pageModules.publish({ id: ABOUT_ID })).toMatchObject(
+      {
+        published: true,
+        publishedAt: before.publishedAt,
+      },
+    );
     expect(
-      await api.admin.fixedPages.unpublish({ id: ABOUT_ID }),
+      await api.admin.pageModules.unpublish({ id: ABOUT_ID }),
     ).toMatchObject({ published: false, publishedAt: null });
   });
 
   test("削除したページは一覧から消え、無いページの操作は NOT_FOUND にする", async () => {
     const { api } = setUp();
 
-    await api.admin.fixedPages.delete({ id: ABOUT_ID });
+    await api.admin.pageModules.delete({ id: ABOUT_ID });
 
     expect(await titles(api)).toEqual(["Colophon"]);
 
     const results = await Promise.all([
-      safe(api.admin.fixedPages.get({ id: ABOUT_ID })),
-      safe(api.admin.fixedPages.publish({ id: ABOUT_ID })),
-      safe(api.admin.fixedPages.unpublish({ id: ABOUT_ID })),
-      safe(api.admin.fixedPages.delete({ id: ABOUT_ID })),
+      safe(api.admin.pageModules.get({ id: ABOUT_ID })),
+      safe(api.admin.pageModules.publish({ id: ABOUT_ID })),
+      safe(api.admin.pageModules.unpublish({ id: ABOUT_ID })),
+      safe(api.admin.pageModules.delete({ id: ABOUT_ID })),
       safe(api.admin.kinds.get({ name: "post" })),
     ]);
 
@@ -229,15 +231,15 @@ describe("createFixedPageRoutes", () => {
   test("次の1回だけ、決めた応答を返す", async () => {
     const { api, server } = setUp();
 
-    server.replyNext("admin/fixedPages/publish", () => ({
+    server.replyNext("admin/pageModules/publish", () => ({
       error: "NOT_FOUND",
     }));
 
     expect(
-      (await safe(api.admin.fixedPages.publish({ id: COLOPHON_ID }))).error,
+      (await safe(api.admin.pageModules.publish({ id: COLOPHON_ID }))).error,
     ).toMatchObject({ code: "NOT_FOUND" });
     expect(
-      await api.admin.fixedPages.publish({ id: COLOPHON_ID }),
+      await api.admin.pageModules.publish({ id: COLOPHON_ID }),
     ).toMatchObject({ id: COLOPHON_ID, published: true });
     expect(server.pages().map(({ published }) => published)).toEqual([
       true,

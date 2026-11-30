@@ -13,7 +13,7 @@ afterEach(cleanup);
 const routes = {
   "admin/session/get": () => ({ output: { expiresAt: page.createdAt } }),
   "admin/kinds/get": () => ({ output: kind }),
-  "admin/fixedPages/get": () => ({ output: page }),
+  "admin/pageModules/get": () => ({ output: page }),
 } satisfies FakeRoutes;
 
 const edit = (overrides: FakeRoutes) =>
@@ -40,7 +40,7 @@ test("種類を選ぶと slug の欄に focus を移し、作成の送信中の�
     routes: {
       ...routes,
       "admin/kinds/list": () => ({ output: { kinds: [kind] } }),
-      "admin/fixedPages/create": async (input) => {
+      "admin/pageModules/create": async (input) => {
         sent = input;
         await pending.promise;
 
@@ -68,7 +68,7 @@ test("種類を選ぶと slug の欄に focus を移し、作成の送信中の�
 
   await userEvent.keyboard("{Enter}");
   expect(
-    calls.filter((path) => path === "admin/fixedPages/create"),
+    calls.filter((path) => path === "admin/pageModules/create"),
   ).toHaveLength(1);
   expect(sent).toEqual({
     kind: "profile",
@@ -96,7 +96,7 @@ test("行を動かし、追加・削除して保存しても各段の定義に�
   let sent: unknown;
   edit({
     "admin/kinds/get": () => ({ output: { ...kind, fields } }),
-    "admin/fixedPages/get": () => ({
+    "admin/pageModules/get": () => ({
       output: {
         ...page,
         content: {
@@ -110,7 +110,7 @@ test("行を動かし、追加・削除して保存しても各段の定義に�
         },
       },
     }),
-    "admin/fixedPages/update": (input) => {
+    "admin/pageModules/update": (input) => {
       sent = input;
       return {
         error: "INVALID_CONTENT",
@@ -188,7 +188,7 @@ test("行を動かし、追加・削除して保存しても各段の定義に�
 });
 
 test("更新時の NOT_FOUND は、失敗の Toast で知らせる", async () => {
-  edit({ "admin/fixedPages/update": () => ({ error: "NOT_FOUND" }) });
+  edit({ "admin/pageModules/update": () => ({ error: "NOT_FOUND" }) });
   await save();
 
   const toast = await within(
@@ -201,7 +201,7 @@ test("更新時の NOT_FOUND は、失敗の Toast で知らせる", async () =>
 test("保存の失敗を Toast で知らせ、送り直して成功したら失敗の知らせが消える", async () => {
   let failed = false;
   edit({
-    "admin/fixedPages/update": () => {
+    "admin/pageModules/update": () => {
       if (failed) return { output: page };
 
       failed = true;
@@ -227,7 +227,7 @@ test("保存の失敗を Toast で知らせ、送り直して成功したら失�
 });
 
 test("slug の重複は Toast と入力欄で知らせて入力欄に focus を移し、変更すると入力欄の知らせを消す", async () => {
-  edit({ "admin/fixedPages/update": () => ({ error: "SLUG_TAKEN" }) });
+  edit({ "admin/pageModules/update": () => ({ error: "SLUG_TAKEN" }) });
   await save();
   const taken = "この slug は、ほかの固定ページが使っています。";
 
@@ -259,7 +259,7 @@ test("slug は blur、空のタイトルは送信時に知らせてタイトル�
     path: "/fixed-pages/new?kind=profile",
     routes: {
       ...routes,
-      "admin/fixedPages/create": () => ({ error: "UNKNOWN_KIND" }),
+      "admin/pageModules/create": () => ({ error: "UNKNOWN_KIND" }),
     },
   });
 
@@ -282,7 +282,7 @@ test("slug は blur、空のタイトルは送信時に知らせてタイトル�
       screen.getByRole("textbox", { name: "タイトル" }),
     );
   });
-  expect(calls).not.toContain("admin/fixedPages/create");
+  expect(calls).not.toContain("admin/pageModules/create");
   await userEvent.type(
     screen.getByRole("textbox", { name: "タイトル" }),
     "紹介",
@@ -330,7 +330,7 @@ test("値を変えたまま一覧へ移ろうとすると確かめ、編集を�
 
 test("値を変えていないときと、変えた値を保存した後は、確かめずに移る", async () => {
   const { history } = edit({
-    "admin/fixedPages/update": (input) => ({ output: { ...page, ...input } }),
+    "admin/pageModules/update": (input) => ({ output: { ...page, ...input } }),
   });
 
   const title = await screen.findByRole("textbox", { name: "タイトル" });
