@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Link as AriaLink } from "react-aria-components";
 
-import { Icon, type IconName } from "@/ui/primitives/graphics";
-import { navItem } from "@/ui/primitives/navigation/nav-item-style";
-import { typography } from "@/ui/typography";
+import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
+import { navItem } from "@analemma/ui/primitives/navigation/nav-item-style";
+import { typography } from "@analemma/ui/typography";
 
 /** ナビのリンクに渡す値。 */
 export type NavLinkProps = {

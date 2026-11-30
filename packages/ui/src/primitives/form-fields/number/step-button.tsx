@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Button } from "react-aria-components";
 
-import { tv } from "@/ui/tv";
+import { tv } from "@analemma/ui/tv";
 
 const stepButton = tv({
   base: [

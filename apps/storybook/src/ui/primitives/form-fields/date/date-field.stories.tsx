@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 
-import { Button } from "@/ui/primitives/button";
-import { Form } from "@/ui/primitives/form";
-import { DateField } from "@/ui/primitives/form-fields/date/date-field";
-import { DateInput } from "@/ui/primitives/form-fields/date/date-input";
+import { Button } from "@analemma/ui/primitives/button";
+import { Form } from "@analemma/ui/primitives/form";
+import { DateField } from "@analemma/ui/primitives/form-fields/date/date-field";
+import { DateInput } from "@analemma/ui/primitives/form-fields/date/date-input";
 
 const meta = {
   title: "primitives/DateField",

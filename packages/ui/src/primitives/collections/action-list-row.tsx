@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { tv } from "@/ui/tv";
+import { tv } from "@analemma/ui/tv";
 
 const row = tv({
   base: "flex flex-wrap items-center justify-between",

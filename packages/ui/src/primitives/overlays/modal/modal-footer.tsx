@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from "react";
 
-import { tv } from "@/ui/tv";
+import { tv } from "@analemma/ui/tv";
 
 const footer = tv({
   slots: {

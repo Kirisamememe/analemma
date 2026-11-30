@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Badge } from "@/ui/primitives/badge";
+import { Badge } from "@analemma/ui/primitives/badge";
 
 /** 入力が要るかを示すラベルに渡す値。 */
 type NecessityBadgeProps = {

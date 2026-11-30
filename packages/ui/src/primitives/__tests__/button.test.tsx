@@ -2,7 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { Button } from "@/ui/primitives/button";
+import { Button } from "@analemma/ui/primitives/button";
 
 afterEach(cleanup);
 

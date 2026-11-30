@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { moveIds } from "@/ui/primitives/collections/logic/move-ids";
+import { moveIds } from "@analemma/ui/primitives/collections/logic/move-ids";
 
 const IDS = ["a", "b", "c", "d"];
 

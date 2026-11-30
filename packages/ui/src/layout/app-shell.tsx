@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-import { PageTransition } from "./page-transition";
+import { tv } from "@analemma/ui/tv";
 
-import { tv } from "@/ui/tv";
+import { PageTransition } from "./page-transition";
 
 const shell = tv({
   slots: {

@@ -2,7 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { ReorderableList } from "@/ui/primitives/collections/reorderable-list";
+import { ReorderableList } from "@analemma/ui/primitives/collections/reorderable-list";
 
 afterEach(cleanup);
 

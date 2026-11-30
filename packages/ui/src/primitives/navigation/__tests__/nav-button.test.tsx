@@ -2,7 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, mock, test } from "bun:test";
 
-import { NavButton } from "@/ui/primitives/navigation/nav-button";
+import { NavButton } from "@analemma/ui/primitives/navigation/nav-button";
 
 afterEach(cleanup);
 

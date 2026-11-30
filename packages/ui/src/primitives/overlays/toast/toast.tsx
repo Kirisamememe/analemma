@@ -9,13 +9,13 @@ import {
 } from "react-aria-components";
 import { flushSync } from "react-dom";
 
-import { Icon } from "@/ui/primitives/graphics";
+import { Icon } from "@analemma/ui/primitives/graphics";
 import {
   ShowToastContext,
   type ToastMessage,
-} from "@/ui/primitives/overlays/toast/toast-context";
-import { tv } from "@/ui/tv";
-import { typography } from "@/ui/typography";
+} from "@analemma/ui/primitives/overlays/toast/toast-context";
+import { tv } from "@analemma/ui/tv";
+import { typography } from "@analemma/ui/typography";
 
 const TONE_ICONS = { success: "circle-check", danger: "circle-alert" } as const;
 

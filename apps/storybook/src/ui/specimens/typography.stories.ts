@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { TypeSpecimen } from "@/ui/specimens/type-specimen";
+import { TypeSpecimen } from "@analemma/ui/specimens/type-specimen";
 
 const meta = {
   title: "theme/Typography",

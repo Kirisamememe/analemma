@@ -1,9 +1,9 @@
 import type { ReactNode, Ref } from "react";
 import { Input } from "react-aria-components";
 
-import { fieldControl } from "./field-control";
+import { typography } from "@analemma/ui/typography";
 
-import { typography } from "@/ui/typography";
+import { fieldControl } from "./field-control";
 
 type TextInputProps = {
   /** 入力欄の ID。 */

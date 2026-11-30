@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { PageHeader } from "@/ui/patterns/page-header";
-import { Button } from "@/ui/primitives/button";
+import { PageHeader } from "@analemma/ui/patterns/page-header";
+import { Button } from "@analemma/ui/primitives/button";
 
 const meta = {
   title: "patterns/PageHeader",

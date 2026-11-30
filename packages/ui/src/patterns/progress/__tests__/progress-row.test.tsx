@@ -2,8 +2,8 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, mock, test } from "bun:test";
 
-import { ProgressList } from "@/ui/patterns/progress/progress-list";
-import { ProgressRow } from "@/ui/patterns/progress/progress-row";
+import { ProgressList } from "@analemma/ui/patterns/progress/progress-list";
+import { ProgressRow } from "@analemma/ui/patterns/progress/progress-row";
 
 afterEach(cleanup);
 

@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Center } from "@/ui/layout/center";
-import { Heading } from "@/ui/layout/heading";
-import { PageTransition } from "@/ui/layout/page-transition";
-import { Stack } from "@/ui/layout/stack";
-import { Text } from "@/ui/layout/text";
+import { Center } from "@analemma/ui/layout/center";
+import { Heading } from "@analemma/ui/layout/heading";
+import { PageTransition } from "@analemma/ui/layout/page-transition";
+import { Stack } from "@analemma/ui/layout/stack";
+import { Text } from "@analemma/ui/layout/text";
 
 const meta = {
   title: "layout/PageTransition",

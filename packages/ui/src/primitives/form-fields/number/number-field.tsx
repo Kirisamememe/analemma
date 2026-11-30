@@ -1,16 +1,16 @@
 import type { ReactNode } from "react";
 import { Group, NumberField as AriaNumberField } from "react-aria-components";
 
-import { NumberInput } from "./number-input";
-import { StepButton } from "./step-button";
-
 import {
   fieldControl,
   fieldRoot,
-} from "@/ui/primitives/form-fields/field-control";
-import { FieldDescription } from "@/ui/primitives/form-fields/parts/field-description";
-import { FieldErrorMessage } from "@/ui/primitives/form-fields/parts/field-error-message";
-import { FieldLabel } from "@/ui/primitives/form-fields/parts/field-label";
+} from "@analemma/ui/primitives/form-fields/field-control";
+import { FieldDescription } from "@analemma/ui/primitives/form-fields/parts/field-description";
+import { FieldErrorMessage } from "@analemma/ui/primitives/form-fields/parts/field-error-message";
+import { FieldLabel } from "@analemma/ui/primitives/form-fields/parts/field-label";
+
+import { NumberInput } from "./number-input";
+import { StepButton } from "./step-button";
 
 const FORMAT_OPTIONS: Intl.NumberFormatOptions = {
   maximumSignificantDigits: 17,

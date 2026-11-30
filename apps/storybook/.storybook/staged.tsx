@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { StoryStage } from "@/ui/specimens/story-stage";
+import { StoryStage } from "@analemma/ui/specimens/story-stage";
 
 /** `Staged` に渡す値。 */
 type StagedProps = {

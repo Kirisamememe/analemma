@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 
-import { Form } from "@/ui/primitives/form";
-import { Checkbox } from "@/ui/primitives/form-fields/choices/checkbox";
-import { CheckboxInput } from "@/ui/primitives/form-fields/choices/checkbox-input";
+import { Form } from "@analemma/ui/primitives/form";
+import { Checkbox } from "@analemma/ui/primitives/form-fields/choices/checkbox";
+import { CheckboxInput } from "@analemma/ui/primitives/form-fields/choices/checkbox-input";
 
 const meta = {
   title: "primitives/Checkbox",

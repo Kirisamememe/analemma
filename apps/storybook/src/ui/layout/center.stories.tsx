@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Center } from "@/ui/layout/center";
-import { Text } from "@/ui/layout/text";
+import { Center } from "@analemma/ui/layout/center";
+import { Text } from "@analemma/ui/layout/text";
 
 const meta = {
   title: "layout/Center",

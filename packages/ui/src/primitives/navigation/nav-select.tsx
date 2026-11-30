@@ -6,10 +6,10 @@ import {
   SelectValue,
 } from "react-aria-components";
 
-import { Icon, type IconName } from "@/ui/primitives/graphics";
-import { navItem } from "@/ui/primitives/navigation/nav-item-style";
-import { ListBoxPopover } from "@/ui/primitives/overlays";
-import { typography } from "@/ui/typography";
+import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
+import { navItem } from "@analemma/ui/primitives/navigation/nav-item-style";
+import { ListBoxPopover } from "@analemma/ui/primitives/overlays";
+import { typography } from "@analemma/ui/typography";
 
 /** ナビの選択肢の1つ。 */
 export type NavSelectOption<Value extends string> = {

@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test } from "bun:test";
 
-import { SideNavGroup } from "@/ui/patterns/side-nav/side-nav-group";
+import { SideNavGroup } from "@analemma/ui/patterns/side-nav/side-nav-group";
 
 afterEach(cleanup);
 

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Heading } from "@/ui/layout/heading";
+import { Heading } from "@analemma/ui/layout/heading";
 
 const meta = {
   title: "layout/Heading",

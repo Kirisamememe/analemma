@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { NavigationProgress } from "@/ui/primitives/navigation/navigation-progress";
+import { NavigationProgress } from "@analemma/ui/primitives/navigation/navigation-progress";
 
 const meta = {
   title: "primitives/NavigationProgress",

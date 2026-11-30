@@ -1,4 +1,4 @@
-import { tv } from "@/ui/tv";
+import { tv } from "@analemma/ui/tv";
 
 export const navItem = tv({
   base: [

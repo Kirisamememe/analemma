@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Modal, ModalOverlay } from "react-aria-components";
 
-import { overlayPanel } from "./overlay-panel-style";
+import { tv } from "@analemma/ui/tv";
 
-import { tv } from "@/ui/tv";
+import { overlayPanel } from "./overlay-panel-style";
 
 const frame = tv({
   slots: {

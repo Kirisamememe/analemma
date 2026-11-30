@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 
+import { Button } from "@analemma/ui/primitives/button";
+
 import { UploadLeaveDialog } from "@/features/images/upload/upload-leave-dialog";
 import { useTranslate } from "@/i18n/use-translate";
-import { Button } from "@/ui/primitives/button";
 
 type LeavePhotoUploadProps = {
   /** 「完了」で破棄する、追加できなかった写真の枚数。 */

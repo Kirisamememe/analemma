@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Cluster, Stack, Text } from "@/ui/layout";
-import { Button } from "@/ui/primitives/button";
-import { ScrollView } from "@/ui/primitives/navigation/scroll/scroll-view";
-import { SnapItem } from "@/ui/primitives/navigation/scroll/snap-item";
+import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { Button } from "@analemma/ui/primitives/button";
+import { ScrollView } from "@analemma/ui/primitives/navigation/scroll/scroll-view";
+import { SnapItem } from "@analemma/ui/primitives/navigation/scroll/snap-item";
 
 const months = Array.from(
   { length: 12 },

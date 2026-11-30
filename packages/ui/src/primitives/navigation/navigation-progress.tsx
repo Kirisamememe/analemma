@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ProgressBar } from "react-aria-components";
 
-import { tv } from "@/ui/tv";
+import { tv } from "@analemma/ui/tv";
 
 const progress = tv({
   slots: {

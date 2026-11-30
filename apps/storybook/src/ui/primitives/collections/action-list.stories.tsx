@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Text } from "@/ui/layout/text";
-import { Button } from "@/ui/primitives/button";
-import { ActionList } from "@/ui/primitives/collections/action-list";
-import { ActionListRow } from "@/ui/primitives/collections/action-list-row";
+import { Text } from "@analemma/ui/layout/text";
+import { Button } from "@analemma/ui/primitives/button";
+import { ActionList } from "@analemma/ui/primitives/collections/action-list";
+import { ActionListRow } from "@analemma/ui/primitives/collections/action-list-row";
 
 const rows = (card: boolean) =>
   ["MacBook Air", "iPhone"].map((name) => (

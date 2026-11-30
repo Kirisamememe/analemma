@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { NavLink } from "@/ui/primitives/navigation/nav-link";
+import { NavLink } from "@analemma/ui/primitives/navigation/nav-link";
 
 afterEach(cleanup);
 

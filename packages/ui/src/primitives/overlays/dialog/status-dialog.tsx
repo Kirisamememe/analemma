@@ -1,11 +1,11 @@
 import { type ReactNode, useCallback } from "react";
 import { Dialog as AriaDialog, Heading } from "react-aria-components";
 
-import { Button } from "@/ui/primitives/button";
-import { Icon } from "@/ui/primitives/graphics";
-import { OverlayFrame } from "@/ui/primitives/overlays/overlay-frame";
-import { tv } from "@/ui/tv";
-import { typography } from "@/ui/typography";
+import { Button } from "@analemma/ui/primitives/button";
+import { Icon } from "@analemma/ui/primitives/graphics";
+import { OverlayFrame } from "@analemma/ui/primitives/overlays/overlay-frame";
+import { tv } from "@analemma/ui/tv";
+import { typography } from "@analemma/ui/typography";
 
 const statusDialog = tv({
   slots: {

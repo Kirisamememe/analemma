@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { TextInput } from "@/ui/primitives/form-fields/text-input";
+import { TextInput } from "@analemma/ui/primitives/form-fields/text-input";
 
 const meta = {
   title: "primitives/TextInput",

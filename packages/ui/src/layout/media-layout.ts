@@ -1,4 +1,4 @@
-import { tv } from "@/ui/tv";
+import { tv } from "@analemma/ui/tv";
 
 /** 写真と情報を並べ、狭い画面では情報を写真の下に置く。 */
 export const mediaLayout = tv({

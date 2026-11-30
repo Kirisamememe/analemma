@@ -2,7 +2,7 @@ import { parseDate, type CalendarDate } from "@internationalized/date";
 import { useMemo, type ReactNode } from "react";
 import { DateField as AriaDateField } from "react-aria-components";
 
-import { fieldRoot } from "@/ui/primitives/form-fields/field-control";
+import { fieldRoot } from "@analemma/ui/primitives/form-fields/field-control";
 
 /** 日付の入力に渡す値。 */
 export type DateInputProps = {

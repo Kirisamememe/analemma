@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { LoadingState } from "@/ui/patterns/states/loading-state";
+import { LoadingState } from "@analemma/ui/patterns/states/loading-state";
 
 const meta = {
   title: "patterns/LoadingState",

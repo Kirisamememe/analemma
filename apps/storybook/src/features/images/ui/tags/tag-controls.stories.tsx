@@ -1,12 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 
+import { CountBadge } from "@analemma/ui/primitives/graphics";
+
 import { LibraryBand } from "@/features/images/ui/tags/library-band";
 import { LibraryChoices } from "@/features/images/ui/tags/library-choices";
 import { TagChoice } from "@/features/images/ui/tags/tag-choice";
 import { TagRail } from "@/features/images/ui/tags/tag-rail";
 import { TagSuggestion } from "@/features/images/ui/tags/tag-suggestion";
-import { CountBadge } from "@/ui/primitives/graphics";
 
 const meta = { title: "features/images/TagControls" } satisfies Meta;
 export default meta;

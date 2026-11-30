@@ -1,9 +1,9 @@
 import { type ReactNode, useId } from "react";
 
+import { tv } from "@analemma/ui/tv";
+
 import { useScrollThumbVisibility } from "./hooks/use-scroll-thumb-visibility";
 import { type ScrollOrientation, useScrollView } from "./hooks/use-scroll-view";
-
-import { tv } from "@/ui/tv";
 
 const scroll = tv({
   slots: {

@@ -8,7 +8,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, mock, test } from "bun:test";
 
-import { NavSelect } from "@/ui/primitives/navigation/nav-select";
+import { NavSelect } from "@analemma/ui/primitives/navigation/nav-select";
 
 afterEach(cleanup);
 

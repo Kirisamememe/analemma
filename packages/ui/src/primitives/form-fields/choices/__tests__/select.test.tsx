@@ -2,8 +2,8 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { Form } from "@/ui/primitives/form";
-import { Select } from "@/ui/primitives/form-fields/choices/select";
+import { Form } from "@analemma/ui/primitives/form";
+import { Select } from "@analemma/ui/primitives/form-fields/choices/select";
 
 afterEach(cleanup);
 

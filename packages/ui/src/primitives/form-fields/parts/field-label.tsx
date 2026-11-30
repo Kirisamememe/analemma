@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Label } from "react-aria-components";
 
-import { NecessityBadge } from "./necessity-badge";
+import { typography } from "@analemma/ui/typography";
 
-import { typography } from "@/ui/typography";
+import { NecessityBadge } from "./necessity-badge";
 
 /** 入力欄のラベルに渡す値。 */
 type FieldLabelProps = {

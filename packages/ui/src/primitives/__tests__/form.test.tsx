@@ -2,9 +2,9 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { Button } from "@/ui/primitives/button";
-import { Form } from "@/ui/primitives/form";
-import { TextField } from "@/ui/primitives/form-fields";
+import { Button } from "@analemma/ui/primitives/button";
+import { Form } from "@analemma/ui/primitives/form";
+import { TextField } from "@analemma/ui/primitives/form-fields";
 
 afterEach(cleanup);
 

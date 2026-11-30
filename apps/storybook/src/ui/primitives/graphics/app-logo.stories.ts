@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { AppLogo } from "@/ui/primitives/graphics/app-logo";
+import { AppLogo } from "@analemma/ui/primitives/graphics/app-logo";
 
 const meta = {
   title: "primitives/AppLogo",

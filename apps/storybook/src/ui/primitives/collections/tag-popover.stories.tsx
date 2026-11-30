@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { TagPopover } from "@/ui/primitives/collections/tag-popover";
-import { TextField } from "@/ui/primitives/form-fields";
+import { TagPopover } from "@analemma/ui/primitives/collections/tag-popover";
+import { TextField } from "@analemma/ui/primitives/form-fields";
 
 const meta = {
   title: "primitives/TagPopover",

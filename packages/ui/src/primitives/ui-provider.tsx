@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { I18nProvider, RouterProvider } from "react-aria-components";
 
-import { ToastProvider } from "@/ui/primitives/overlays";
+import { ToastProvider } from "@analemma/ui/primitives/overlays";
 
 /** `UiProvider` に渡す値。 */
 type UiProviderProps = {

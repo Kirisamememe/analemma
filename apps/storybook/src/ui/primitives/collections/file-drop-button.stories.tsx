@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 
-import { Stack } from "@/ui/layout";
-import { FileDropButton } from "@/ui/primitives/collections";
+import { Stack } from "@analemma/ui/layout";
+import { FileDropButton } from "@analemma/ui/primitives/collections";
 
 const meta = {
   title: "primitives/FileDropButton",

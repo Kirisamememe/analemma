@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Heading, Stack, Text } from "@/ui/layout";
+import { Cluster, Heading, Stack, Text } from "@analemma/ui/layout";
 
 /** 画面の見出しに渡す値。 */
 type PageHeaderProps = {

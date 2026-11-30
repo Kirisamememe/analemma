@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { Link } from "@analemma/ui/primitives/navigation";
+
 import { ImageDetail } from "@/features/images/detail/image-detail";
 import { ViewerFrame } from "@/features/images/ui/viewer/viewer-frame";
 import {
@@ -7,7 +9,6 @@ import {
   type FakeImageSeed,
 } from "@/testing/fake-routes/create-image-routes";
 import { samplePhoto } from "@/testing/sample-photos";
-import { Link } from "@/ui/primitives/navigation";
 
 const photo = (seed: FakeImageSeed) => {
   const [image] = createImageRoutes([seed]).images();

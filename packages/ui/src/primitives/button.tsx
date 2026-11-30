@@ -1,9 +1,9 @@
 import type { ReactNode, Ref } from "react";
 import { Button as AriaButton, ProgressBar } from "react-aria-components";
 
-import { Icon, type IconName, Spinner } from "@/ui/primitives/graphics";
-import { tv } from "@/ui/tv";
-import { typography } from "@/ui/typography";
+import { Icon, type IconName, Spinner } from "@analemma/ui/primitives/graphics";
+import { tv } from "@analemma/ui/tv";
+import { typography } from "@analemma/ui/typography";
 
 const button = tv({
   slots: {

@@ -3,6 +3,9 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterContextProvider, useRouterState } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 
+import { AppShell } from "@analemma/ui/layout";
+import { Button } from "@analemma/ui/primitives/button";
+
 import { ImagePicker } from "@/components/images/image-picker";
 import { ImagesSection } from "@/components/images/images-section";
 import { useTranslate } from "@/i18n/use-translate";
@@ -12,8 +15,6 @@ import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
 import { paginatedPhotos } from "@/testing/sample-photos";
-import { AppShell } from "@/ui/layout";
-import { Button } from "@/ui/primitives/button";
 
 const MANY = paginatedPhotos(60);
 

@@ -3,12 +3,12 @@ import type { ReactElement } from "react";
 import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
 
-import { Center, Text } from "@/ui/layout";
-import { AppLogo } from "@/ui/primitives/graphics";
+import { Center, Text } from "@analemma/ui/layout";
+import { AppLogo } from "@analemma/ui/primitives/graphics";
 import {
   NavDrawer,
   type NavDrawerProps,
-} from "@/ui/primitives/navigation/nav-drawer";
+} from "@analemma/ui/primitives/navigation/nav-drawer";
 
 const DrawerPreview = ({
   label,

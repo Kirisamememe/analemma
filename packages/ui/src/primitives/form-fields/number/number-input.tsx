@@ -1,7 +1,7 @@
 import { type ReactNode, useContext } from "react";
 import { Input, NumberFieldStateContext } from "react-aria-components";
 
-import { typography } from "@/ui/typography";
+import { typography } from "@analemma/ui/typography";
 
 /** 数値を打ち込む入力欄に渡す値。 */
 type NumberInputProps = {

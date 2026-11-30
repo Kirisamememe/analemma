@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { Tooltip as AriaTooltip, TooltipTrigger } from "react-aria-components";
 
-import { overlayPanel } from "./overlay-panel-style";
+import { tv } from "@analemma/ui/tv";
+import { typography } from "@analemma/ui/typography";
 
-import { tv } from "@/ui/tv";
-import { typography } from "@/ui/typography";
+import { overlayPanel } from "./overlay-panel-style";
 
 const tooltip = tv({
   base: [

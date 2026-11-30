@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 
-import { Cluster, Text } from "@/ui/layout";
-import { Button } from "@/ui/primitives/button";
-import { Dialog } from "@/ui/primitives/overlays";
+import { Cluster, Text } from "@analemma/ui/layout";
+import { Button } from "@analemma/ui/primitives/button";
+import { Dialog } from "@analemma/ui/primitives/overlays";
 
 /** `DeleteDialog` に渡す値。 */
 type DeleteDialogProps = {

@@ -85,7 +85,7 @@ describe("Storybook の import", () => {
       try {
         const resolved =
           await server.environments.client.pluginContainer.resolveId(
-            "@/ui/layout/center",
+            "@analemma/ui/layout/center",
             `${STORYBOOK_ROOT}${path}`,
           );
 

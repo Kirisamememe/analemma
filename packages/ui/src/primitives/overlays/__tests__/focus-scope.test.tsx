@@ -3,9 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "bun:test";
 import { type ReactNode, useState } from "react";
 
-import { Button } from "@/ui/primitives/button";
-import { Dialog } from "@/ui/primitives/overlays";
-import { FocusScope } from "@/ui/primitives/overlays/focus-scope";
+import { Button } from "@analemma/ui/primitives/button";
+import { Dialog } from "@analemma/ui/primitives/overlays";
+import { FocusScope } from "@analemma/ui/primitives/overlays/focus-scope";
 
 afterEach(cleanup);
 

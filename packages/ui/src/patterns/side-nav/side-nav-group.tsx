@@ -1,7 +1,7 @@
 import { type ReactNode, useId } from "react";
 
-import { NavLink, type NavLinkProps } from "@/ui/primitives/navigation";
-import { typography } from "@/ui/typography";
+import { NavLink, type NavLinkProps } from "@analemma/ui/primitives/navigation";
+import { typography } from "@analemma/ui/typography";
 
 /** ナビのリンクの行き先と文言。 */
 type SideNavItem = {

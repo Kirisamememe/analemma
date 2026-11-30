@@ -1,10 +1,10 @@
 import { type ReactNode, useState } from "react";
 
-import { SideNavContent, type SideNavContentProps } from "./side-nav-content";
+import { AppLogo } from "@analemma/ui/primitives/graphics";
+import { NavDrawer } from "@analemma/ui/primitives/navigation";
+import { tv } from "@analemma/ui/tv";
 
-import { AppLogo } from "@/ui/primitives/graphics";
-import { NavDrawer } from "@/ui/primitives/navigation";
-import { tv } from "@/ui/tv";
+import { SideNavContent, type SideNavContentProps } from "./side-nav-content";
 
 const sideNav = tv({
   slots: {

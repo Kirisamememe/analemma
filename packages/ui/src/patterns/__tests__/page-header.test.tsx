@@ -1,8 +1,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { PageHeader } from "@/ui/patterns/page-header";
-import { Button } from "@/ui/primitives/button";
+import { PageHeader } from "@analemma/ui/patterns/page-header";
+import { Button } from "@analemma/ui/primitives/button";
 
 afterEach(cleanup);
 
