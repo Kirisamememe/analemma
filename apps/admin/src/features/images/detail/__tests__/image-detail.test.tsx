@@ -63,7 +63,7 @@ describe("ImageDetail", () => {
   test.each([
     ["山あいの湖", "山あいの湖"],
     [null, "無題の画像"],
-  ])("alt がない写真も名前で探せる (%s)", (title, name) => {
+  ])("alt がない画像も名前で探せる (%s)", (title, name) => {
     open({ title, deliveryImages: samplePhoto("morning-lake") });
     expect(screen.getByRole("img", { name })).toBeDefined();
   });

@@ -12,7 +12,7 @@ import { renderWithI18n } from "@/testing/render-with-i18n";
 
 afterEach(cleanup);
 
-test("1枚の転送率を知らせても別のリングとプレビューを描き直さず、写真を切り替えてもそのまま保つ", () => {
+test("1枚の転送率を知らせても別のリングとプレビューを描き直さず、画像を切り替えてもそのまま保つ", () => {
   const first = createUploadValue(0);
   const second = createUploadValue(0);
 

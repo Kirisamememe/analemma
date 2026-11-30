@@ -68,7 +68,7 @@ export const LoadingWithMatchingPhotos: Story = {
       ({ tags }) => Array.isArray(tags) && tags.length === 2,
     ),
   },
-  /** 夕景に山を加え、読み込み済みの写真と未確定の枚数を表示する。 */
+  /** 夕景に山を加え、読み込み済みの画像と未確定の枚数を表示する。 */
   play: async ({ canvas, canvasElement }) => {
     const text = labels(canvasElement);
 
@@ -105,7 +105,7 @@ export const LoadingWithoutMatchingPhotos: Story = {
     path: pathWithTags("山"),
     createRoutes: holdResponses(({ tags }) => tags === "untagged"),
   },
-  /** 山からタグ無しに切り替え、取得済みの写真では該当がない間の表示を開く。 */
+  /** 山からタグ無しに切り替え、取得済みの画像では該当がない間の表示を開く。 */
   play: async ({ canvas, canvasElement }) => {
     const text = labels(canvasElement);
     await canvas.findByRole("list", {
@@ -132,7 +132,7 @@ export const LoadingMatchMode: Story = {
     path: pathWithTags("山", "夕景"),
     createRoutes: holdResponses(({ match }) => match === "all"),
   },
-  /** すべて含むに切り替え、写真の応答を待つ間も両方の枚数を表示する。 */
+  /** すべて含むに切り替え、画像の応答を待つ間も両方の枚数を表示する。 */
   play: async ({ canvas, canvasElement }) => {
     const text = labels(canvasElement);
     await canvas.findByRole("list", {

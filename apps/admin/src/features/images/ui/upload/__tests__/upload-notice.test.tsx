@@ -18,7 +18,7 @@ const uploads = (...statuses: UploadStatus[]): PhotoUpload[] =>
     status,
   }));
 
-test("写真が無ければ何も出さず、変換中や追加できなかった写真があれば、見出しの下に補足を出す", () => {
+test("画像が無ければ何も出さず、変換中や追加できなかった画像があれば、見出しの下に補足を出す", () => {
   const { rerender } = renderWithI18n(<UploadNotice uploads={[]} />, "ja");
 
   expect(screen.queryByRole("status")).toBeNull();

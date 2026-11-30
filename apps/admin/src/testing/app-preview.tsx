@@ -12,7 +12,7 @@ type AppPreviewProps = {
   path: string;
   /** 作り物の server の応答を作る関数(story を開いたときに1回だけ呼ぶ)。 */
   createRoutes: () => FakeRoutes;
-  /** 写真の送信中に作り物の進み具合を通知する。 */
+  /** 画像の送信中に作り物の進み具合を通知する。 */
   uploadProgress?: TestAppOptions["uploadProgress"];
   /** 作り物の認証器。 */
   authenticator?: Authenticator;

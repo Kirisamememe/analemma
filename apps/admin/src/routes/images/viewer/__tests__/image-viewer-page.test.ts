@@ -37,7 +37,7 @@ const heading = async (name: string) =>
   screen.findByRole("heading", { level: 1, name });
 
 describe("ImageViewerPage", () => {
-  test("画像の URL を直接開くと、セッション確認の応答を待たずに写真を見る画面を描く", async () => {
+  test("画像の URL を直接開くと、セッション確認の応答を待たずに画像を見る画面を描く", async () => {
     const server = createImageRoutes(IMAGES);
     const session = Promise.withResolvers<FakeReply<"admin/session/get">>();
 
@@ -74,18 +74,18 @@ describe("ImageViewerPage", () => {
     await user.click(screen.getByText("冬"));
     expect(server.images()[0]?.tags.map(({ name }) => name)).toEqual(["冬"]);
     await user.click(
-      screen.getByRole("button", { name: "冬をこの写真から外す" }),
+      screen.getByRole("button", { name: "冬をこの画像から外す" }),
     );
     await waitFor(() => {
       expect(
-        screen.queryByRole("button", { name: "冬をこの写真から外す" }),
+        screen.queryByRole("button", { name: "冬をこの画像から外す" }),
       ).toBeNull();
     });
     expect(server.images()[0]?.tags).toEqual([]);
     expect(document.activeElement).toBe(add);
   });
 
-  test("一覧から写真を開き、キーボードで前後に移って同じ方向のリンクに戻れる", async () => {
+  test("一覧から画像を開き、キーボードで前後に移って同じ方向のリンクに戻れる", async () => {
     const { history, ids } = setUp("/images");
 
     await userEvent.click(
@@ -109,7 +109,7 @@ describe("ImageViewerPage", () => {
     await expectLinkFocus("前の画像");
   });
 
-  test("前後の取得に失敗しても写真を表示し、取り直した後は同じ向きのリンクへ focus を戻す", async () => {
+  test("前後の取得に失敗しても画像を表示し、取り直した後は同じ向きのリンクへ focus を戻す", async () => {
     const server = createImageRoutes(IMAGES);
     let offline = false;
 
@@ -253,7 +253,7 @@ describe("ImageViewerPage", () => {
     expect(screen.getByRole("link", { name: "一覧へ" })).toBe(back);
   });
 
-  test("履歴で移ったら、次の写真を待つ間も前の写真の削除の確認を閉じる", async () => {
+  test("履歴で移ったら、次の画像を待つ間も前の画像の削除の確認を閉じる", async () => {
     const { server, history, ids } = setUp(0);
     await userEvent.click(
       await screen.findByRole("button", { name: "画像を削除" }),
@@ -325,7 +325,7 @@ describe("ImageViewerPage", () => {
     expect(server.images()[0]?.status).toBe("unpublished");
   });
 
-  test("読み込んだ最後の写真を削除すると、一覧に戻って削除を知らせ、続きを読める", async () => {
+  test("読み込んだ最後の画像を削除すると、一覧に戻って削除を知らせ、続きを読める", async () => {
     const server = createImageRoutes(IMAGES);
 
     const { history } = renderApp({

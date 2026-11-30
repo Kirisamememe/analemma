@@ -44,7 +44,7 @@ export const SeveralImages: Story = {};
 
 const { tags, images } = taggedLibrary;
 
-/** タグを付けた12枚の写真を返す。 */
+/** タグを付けた12枚の画像を返す。 */
 const tagged = () =>
   createImageRoutes({ tags, images: images.slice(0, 12) }).routes;
 
@@ -135,7 +135,7 @@ const sampleFile = async (name: SamplePhotoName): Promise<File> => {
   const response = await fetch(samplePhoto(name)[0].url);
 
   if (!response.ok) {
-    throw new Error(`見本の写真を読み込めませんでした: ${name}`);
+    throw new Error(`見本の画像を読み込めませんでした: ${name}`);
   }
 
   const blob = await response.blob();
@@ -144,13 +144,13 @@ const sampleFile = async (name: SamplePhotoName): Promise<File> => {
 };
 
 type UploadExample = {
-  /** 転送中にしておく写真。 */
+  /** 転送中にしておく画像。 */
   pending?: readonly SamplePhotoName[];
-  /** 初回の送信が失敗する写真。 */
+  /** 初回の送信が失敗する画像。 */
   failures?: readonly SamplePhotoName[];
-  /** 受け取った後、変換を終えない写真。 */
+  /** 受け取った後、変換を終えない画像。 */
   converting?: readonly SamplePhotoName[];
-  /** 変換できなかった写真と、その状態。 */
+  /** 変換できなかった画像と、その状態。 */
   unconverted?: Partial<Record<SamplePhotoName, "unreadable" | "interrupted">>;
 };
 
@@ -166,7 +166,7 @@ const uploadStory = ({
         report(0.64);
       },
     }),
-    /** 写真を変換中の画像として受け取り、変換の結果を一覧と詳細に返す server。 */
+    /** ファイルを変換中の画像として受け取り、変換の結果を一覧と詳細に返す server。 */
     createRoutes: () => {
       const failOnce = new Set(failures);
 
@@ -207,7 +207,7 @@ const uploadStory = ({
       };
     },
   },
-  /** 画像一覧に見本の写真をまとめて落とし、指定した枚数がアップロードされるまで待つ。 */
+  /** 画像一覧に見本の画像をまとめて落とし、指定した枚数がアップロードされるまで待つ。 */
   play: async ({ canvas }) => {
     const main = await canvas.findByRole("main");
     const list = await within(main).findByRole("list", { name: /.+/v });
@@ -256,7 +256,7 @@ const uploadStory = ({
 });
 
 export const DraggingPhotos: Story = {
-  /** 画像一覧に写真を重ね、落とす前の案内を表示する。 */
+  /** 画像一覧に画像を重ね、落とす前の案内を表示する。 */
   play: async ({ canvas }) => {
     const main = await canvas.findByRole("main");
     const list = await within(main).findByRole("list", { name: /.+/v });

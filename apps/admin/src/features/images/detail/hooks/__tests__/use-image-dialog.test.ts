@@ -5,7 +5,7 @@ import { useImageDialog } from "../use-image-dialog";
 
 afterEach(cleanup);
 
-test("別の写真を開いてから元に戻っても、前の Dialog は開かない", () => {
+test("別の画像を開いてから元に戻っても、前の Dialog は開かない", () => {
   const { result, rerender } = renderHook(
     ({ id, disabled }) => useImageDialog(id, disabled),
     { initialProps: { id: "a", disabled: false } },

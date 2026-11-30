@@ -13,7 +13,7 @@ const setup = (saveDelay?: Promise<undefined>) => {
   const [image, next] = server.images();
 
   if (image === undefined || next === undefined) {
-    throw new Error("写真が足りません");
+    throw new Error("画像が足りません");
   }
 
   const app = renderApp({
@@ -64,7 +64,7 @@ describe("EditImage", () => {
     expect(
       editor.getByRole("textbox", {
         name: "alt",
-        description: /写真を見られない人.*1,000文字まで/v,
+        description: /画像を見られない人.*1,000文字まで/v,
       }),
     ).toBeDefined();
   });
@@ -115,7 +115,7 @@ describe("EditImage", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  test("別の写真に移る前に確かめ、破棄した入力を移動先の写真に送らない", async () => {
+  test("別の画像に移る前に確かめ、破棄した入力を移動先の画像に送らない", async () => {
     const { image, history, server } = setup();
     await userEvent.click(
       await screen.findByRole("link", { name: "次の画像" }),
@@ -137,7 +137,7 @@ describe("EditImage", () => {
   });
 
   test.each(["先に離れる", "保存が先に完了", "先に削除された"] as const)(
-    "保存中に別の写真へ移動しても URL と表示が一致する（%s）",
+    "保存中に別の画像へ移動しても URL と表示が一致する（%s）",
     async (order) => {
       const deferred = Promise.withResolvers<undefined>();
       const { history, image, next, server } = setup(deferred.promise);

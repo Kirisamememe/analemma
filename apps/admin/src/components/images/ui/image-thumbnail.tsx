@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
 type ImageThumbnailProps = {
-  /** 表示する写真の URL。 */
+  /** 表示する画像の URL。 */
   src: string | undefined;
-  /** 写真の alt。 */
+  /** 画像の alt。 */
   alt: string | null | undefined;
 };
 
-/** 一覧で写真を見分けるための小さな画像。 */
+/** 一覧で画像を見分けるための小さな画像。 */
 export const ImageThumbnail = ({
   src,
   alt,

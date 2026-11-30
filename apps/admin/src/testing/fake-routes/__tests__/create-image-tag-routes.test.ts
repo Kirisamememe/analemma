@@ -6,7 +6,7 @@ import { createImageRoutes } from "../create-image-routes";
 import { createFakeApi } from "@/testing/create-fake-api";
 
 test("タグの付け外しと管理順を画像・使用枚数に反映する", async () => {
-  const library = createImageRoutes([{ title: "写真" }]);
+  const library = createImageRoutes([{ title: "画像" }]);
   const { api } = createFakeApi(library.routes);
   const { tags, images } = api.admin;
   const id = library.images()[0]?.id ?? "";

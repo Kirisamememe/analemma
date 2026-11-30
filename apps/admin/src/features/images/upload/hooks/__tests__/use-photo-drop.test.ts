@@ -5,7 +5,7 @@ import { usePhotoDrop } from "@/features/images/upload/hooks/use-photo-drop";
 
 afterEach(cleanup);
 
-test("子要素に重ね直しても写真を落とせることを示し、画面を出ると消す", () => {
+test("子要素に重ね直しても画像を落とせることを示し、画面を出ると消す", () => {
   const receive = mock<(files: readonly File[]) => void>();
   const { result } = renderHook(() => usePhotoDrop(document.body, receive));
   const child = document.createElement("span");
@@ -23,7 +23,7 @@ test("子要素に重ね直しても写真を落とせることを示し、画�
   child.remove();
 });
 
-test("落とした写真をまとめて渡し、続けて落とした写真もそのときの受け取り先に渡す", () => {
+test("落とした画像をまとめて渡し、続けて落とした画像もそのときの受け取り先に渡す", () => {
   const first = mock<(files: readonly File[]) => void>();
   const next = mock<(files: readonly File[]) => void>();
 
@@ -64,7 +64,7 @@ test("テキストを移す操作はブラウザに任せる", () => {
   const { result } = renderHook(() => usePhotoDrop(document.body, receive));
   const data = new DataTransfer();
 
-  data.setData("text/plain", "写真の説明");
+  data.setData("text/plain", "画像の説明");
   const drag = { dataTransfer: data };
 
   expect(fireEvent.dragEnter(document.body, drag)).toBe(true);
@@ -74,7 +74,7 @@ test("テキストを移す操作はブラウザに任せる", () => {
   expect(receive).not.toHaveBeenCalled();
 });
 
-test("写真をナビや Dialog の背景に落としても公開せず、ファイルへの移動も防ぐ", () => {
+test("画像をナビや Dialog の背景に落としても公開せず、ファイルへの移動も防ぐ", () => {
   const main = document.createElement("main");
   const panel = document.createElement("section");
   const nav = document.createElement("nav");

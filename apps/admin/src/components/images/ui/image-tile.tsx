@@ -6,21 +6,21 @@ import { type DeliveryImages, toTileAspect } from "../logic/delivery-image";
 import { rows } from "./image-rows-style";
 import { ImageTileBody } from "./image-tile-body";
 
-/** 写真のタイルに渡す値。 */
+/** 画像のタイルに渡す値。 */
 type ImageTileProps = {
-  /** 1枚の選択用に写真全体を見せるか。 */
+  /** 1枚の選択用に画像全体を見せるか。 */
   singleChoice?: boolean | undefined;
-  /** リンクの説明と写真の左上に出すタグの名前。 */
+  /** リンクの説明と画像の左上に出すタグの名前。 */
   tagNames?: readonly string[] | undefined;
   /** 開く画面。 */
   href?: string | undefined;
-  /** 写真を選ぶ入力欄。 */
+  /** 画像を選ぶ入力欄。 */
   choice?: ReactNode;
   /** 配信用の画像(幅の昇順)。 */
   images: DeliveryImages;
   /** タイトル(無ければ null)。 */
   title: string | null;
-  /** 写真の alt。 */
+  /** 画像の alt。 */
   alt?: string | null;
   /** タイトルが無いときに出す文言。 */
   untitled: string;
@@ -38,7 +38,7 @@ type ImageTileProps = {
   linkRef?: Ref<HTMLAnchorElement> | undefined;
 };
 
-/** 写真と、タイトル・バッジ・日付を出し、押すと開くタイル。 */
+/** 画像と、タイトル・バッジ・日付を出し、押すと開くタイル。 */
 export const ImageTile = ({
   href,
   singleChoice = false,

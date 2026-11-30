@@ -10,12 +10,12 @@ import {
 } from "@/features/images/tags/queries/change-photo-tag";
 import { loadImage } from "@/queries/image-query";
 
-/** 写真を送った後に入力するタイトルと説明。 */
+/** 画像を送った後に入力するタイトルと説明。 */
 export type UploadText = Pick<ImageText, "title" | "description">;
 
-/** 写真追加の入力。 */
+/** 画像追加の入力。 */
 export type UploadMetadata = UploadText & {
-  /** この写真に付けるタグ。 */
+  /** この画像に付けるタグ。 */
   readonly tags: readonly PhotoTag[];
 };
 
@@ -30,7 +30,7 @@ type MetadataChange = {
   readonly tagChanges?: ReadonlyMap<string, boolean>;
 };
 
-/** 最新の画像に、送り終えた写真のフォームで変更した欄を反映する。 */
+/** 最新の画像に、送り終えた画像のフォームで変更した欄を反映する。 */
 export const saveUploadMetadata = async (
   api: ApiClient,
   { imageId: id, changes, tagChanges, isActive }: MetadataChange,

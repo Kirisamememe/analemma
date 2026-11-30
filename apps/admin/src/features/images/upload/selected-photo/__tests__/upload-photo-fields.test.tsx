@@ -9,7 +9,7 @@ import { renderWithI18n } from "@/testing/render-with-i18n";
 
 afterEach(cleanup);
 
-test("写真に入力できる上限と例を示し、保存中は値を読めても書き換えられない", async () => {
+test("画像に入力できる上限と例を示し、保存中は値を読めても書き換えられない", async () => {
   const change = mock<ComponentProps<typeof UploadPhotoFields>["onChange"]>(
     () => undefined,
   );

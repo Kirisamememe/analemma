@@ -14,7 +14,7 @@ const touch = {
 } as const;
 
 describe("usePhotoGestures", () => {
-  test("写真をタップするたびに矢印の表示を切り替え、リンクのタップはそのまま通す", () => {
+  test("画像をタップするたびに矢印の表示を切り替え、リンクのタップはそのまま通す", () => {
     const { result } = renderHook(() => usePhotoGestures(() => undefined));
 
     const tap = (target: Element) => {
@@ -32,7 +32,7 @@ describe("usePhotoGestures", () => {
     expect(result.current.controlsVisible).toBe(false);
   });
 
-  test("待っている間に始めたスワイプと写真をまたいだスワイプは次の写真に送らない", () => {
+  test("待っている間に始めたスワイプと画像をまたいだスワイプは次の画像に送らない", () => {
     const onSwipe = mock((_: "next" | "previous"): void => undefined);
 
     const { result, rerender } = renderHook(

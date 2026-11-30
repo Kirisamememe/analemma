@@ -8,43 +8,43 @@ import { carouselStyle } from "./carousel-styles";
 import { useCarouselSelection } from "./hooks/use-carousel-selection";
 import { PhotoPreview } from "./photo-preview";
 
-/** カルーセルに並べる写真。 */
+/** カルーセルに並べる画像。 */
 type CarouselPhoto = {
-  /** 写真を見分ける番号。 */
+  /** 画像を見分ける番号。 */
   id: number;
-  /** 写真を選ぶボタンの名前。 */
+  /** 画像を選ぶボタンの名前。 */
   name: string;
-  /** 写真のファイルか配信用の URL。 */
+  /** 画像のファイルか配信用の URL。 */
   source: File | string;
-  /** 写真の上に重ねる内容。 */
+  /** 画像の上に重ねる内容。 */
   overlay?: ReactNode;
   /** 元のファイルを表示できないときに使う配信用の URL。 */
   previewUrl?: string | undefined;
 };
 
-/** 写真と選択を受け取るカルーセル。 */
+/** 画像と選択を受け取るカルーセル。 */
 type PhotoCarouselProps = {
   /** 選択中のファイル名に添える状態や操作。 */
   children?: ReactNode;
-  /** 並べる写真。 */
+  /** 並べる画像。 */
   photos: readonly CarouselPhoto[];
-  /** 選択中の写真の番号。 */
+  /** 選択中の画像の番号。 */
   selectedId: number;
-  /** 写真を選んだときに呼ぶ関数。 */
+  /** 画像を選んだときに呼ぶ関数。 */
   onSelect: (id: number) => void;
-  /** 写真の列のアクセシブルな名前。 */
+  /** 画像の列のアクセシブルな名前。 */
   label: string;
-  /** 前の写真を選ぶボタンの名前。 */
+  /** 前の画像を選ぶボタンの名前。 */
   previous: string;
-  /** 次の写真を選ぶボタンの名前。 */
+  /** 次の画像を選ぶボタンの名前。 */
   next: string;
-  /** 写真を表示できないときの文言。 */
+  /** 画像を表示できないときの文言。 */
   missing: string;
   /** 選択中の位置と枚数を表す文言。 */
   position: (current: number, total: number) => string;
 };
 
-/** 元の縦横比で並んだ写真から1枚を選ぶカルーセル。 */
+/** 元の縦横比で並んだ画像から1枚を選ぶカルーセル。 */
 export const PhotoCarousel = ({
   children,
   photos,

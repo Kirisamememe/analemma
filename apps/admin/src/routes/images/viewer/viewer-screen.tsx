@@ -22,5 +22,5 @@ const ViewerScreenContent = (): ReactNode => {
   );
 };
 
-/** 帯と一覧へのリンクを保ったまま、写真だけを切り替える画面。 */
+/** 帯と一覧へのリンクを保ったまま、画像だけを切り替える画面。 */
 export const ViewerScreen = memo(ViewerScreenContent);

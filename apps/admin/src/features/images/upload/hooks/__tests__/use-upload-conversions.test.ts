@@ -57,7 +57,7 @@ const render = (
     { initialProps: props.uploads, wrapper: withAppProviders(app) },
   );
 
-test("変換中の写真が無ければ、何も取り直さない", async () => {
+test("変換中の画像が無ければ、何も取り直さない", async () => {
   const { app, onSettled, gets } = await setUp();
 
   render(app, { uploads: [], onSettled, pollMs: POLL_MS });
@@ -66,7 +66,7 @@ test("変換中の写真が無ければ、何も取り直さない", async () =>
   expect(gets()).toEqual([]);
 });
 
-test("いちばん先に受け取られた変換中の写真を取り直し、変換を終えたら結果を渡す", async () => {
+test("いちばん先に受け取られた変換中の画像を取り直し、変換を終えたら結果を渡す", async () => {
   const { server, app, earlier, uploads, onSettled, gets } = await setUp();
 
   render(app, { uploads, onSettled, pollMs: POLL_MS });

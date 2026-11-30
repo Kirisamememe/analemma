@@ -32,7 +32,7 @@ const setUp = () => {
   return { result, retry, clear, addButton, row, link };
 };
 
-test("送り直した写真が足せたら、その行のリンクに focus を移し、まだ送っている間は動かさない", () => {
+test("送り直した画像が足せたら、その行のリンクに focus を移し、まだ送っている間は動かさない", () => {
   const { result, retry, row, link } = setUp();
 
   act(() => {
@@ -47,7 +47,7 @@ test("送り直した写真が足せたら、その行のリンクに focus を�
   expect(document.activeElement).toBe(link);
 });
 
-test("送り直した写真が足せなければ追加のボタンへ移し、自分で動かした focus と、ほかの写真の行では動かさない", () => {
+test("送り直した画像が足せなければ追加のボタンへ移し、自分で動かした focus と、ほかの画像の行では動かさない", () => {
   const { result, addButton, row } = setUp();
   const other = document.createElement("button");
 

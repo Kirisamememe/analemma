@@ -68,7 +68,7 @@ test("タグ名を押しても外れず、右端のボタンで外すと検索�
   );
 });
 
-test("検索結果に残る候補と写真に付けたタグを入力のたびに描き直さない", async () => {
+test("検索結果に残る候補と画像に付けたタグを入力のたびに描き直さない", async () => {
   using button = spyOn(buttons, "Button");
   const forest = { id: "forest", name: "森" };
 

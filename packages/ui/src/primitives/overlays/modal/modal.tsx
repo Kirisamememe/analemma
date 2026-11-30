@@ -42,7 +42,7 @@ type ModalProps = {
   closeLabel: string;
   /** 送信中か。 */
   isPending?: boolean;
-  /** 本文の最大幅(フォームか、写真などの一覧か)。 */
+  /** 本文の最大幅(フォームか、画像などの一覧か)。 */
   width?: "form" | "page";
   /** 本文。 */
   children: ReactNode;

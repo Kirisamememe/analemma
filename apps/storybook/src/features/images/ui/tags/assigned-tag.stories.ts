@@ -7,7 +7,7 @@ const meta = {
   component: AssignedTag,
   args: {
     name: "朝の散歩",
-    removeLabel: "朝の散歩をこの写真から外す",
+    removeLabel: "朝の散歩をこの画像から外す",
     onRemove: () => undefined,
   },
 } satisfies Meta<typeof AssignedTag>;

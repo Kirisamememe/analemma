@@ -16,19 +16,19 @@ import {
 import { useTranslate } from "@/i18n/use-translate";
 
 type UploadPhotoStatusProps = {
-  /** 選択中の写真。 */
+  /** 選択中の画像。 */
   upload: PhotoUpload;
   /** 原稿の保存中は再送を止める。 */
   isSaving?: boolean;
-  /** 失敗した写真の送信を再開する操作。 */
+  /** 失敗した画像の送信を再開する操作。 */
   retry: (id: number) => void;
   /** 送り直した後に focus を戻す操作。 */
   restore: (element: HTMLElement | null, upload: PhotoUpload) => void;
-  /** 写真の詳細画面の行き先。 */
+  /** 画像の詳細画面の行き先。 */
   imageHref: (id: string) => string;
 };
 
-/** 選択した写真の送信状態と、その写真に対する操作。 */
+/** 選択した画像の送信状態と、その画像に対する操作。 */
 export const UploadPhotoStatus = ({
   upload,
   isSaving = false,

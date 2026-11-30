@@ -12,7 +12,7 @@ type ViewerProgressProps = {
   label: string;
 };
 
-/** 写真の上に出す、読み込み中の案内。 */
+/** 画像の上に出す、読み込み中の案内。 */
 export const ViewerProgress = ({ label }: ViewerProgressProps): ReactNode => {
   return (
     <>

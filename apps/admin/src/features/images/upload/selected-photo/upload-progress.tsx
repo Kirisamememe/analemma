@@ -4,11 +4,11 @@ import type { UploadValue } from "../upload-value";
 
 import { TransferProgress } from "@/features/images/ui/upload/transfer-progress";
 
-/** 送信中の写真の転送率に渡す値。 */
+/** 送信中の画像の転送率に渡す値。 */
 type UploadProgressProps = {
   /** 送信試行ごとの転送率。 */
   progress: UploadValue<number>;
-  /** 送信している写真の名前。 */
+  /** 送信している画像の名前。 */
   label: string;
 };
 
@@ -21,5 +21,5 @@ const UploadProgressContent = ({
   return <TransferProgress percent={percent} label={label} />;
 };
 
-/** 送信の試行ごとの転送率を購読して、写真の上に示す。 */
+/** 送信の試行ごとの転送率を購読して、画像の上に示す。 */
 export const UploadProgress = memo(UploadProgressContent);

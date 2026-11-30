@@ -64,7 +64,7 @@ test("タグの集計だけを待つ間は内訳を取得中の一文に替え�
   expect(value.textContent).toBe("1");
 });
 
-test("写真だけの読み込みでは状態別の枚数を保ち、集計に失敗したときは取得中の表示を終える", async () => {
+test("画像だけの読み込みでは状態別の枚数を保ち、集計に失敗したときは取得中の表示を終える", async () => {
   const server = createImageRoutes({ tags, images: [{ tags }, {}] });
   const { queryClient } = renderApp({ path: "/images", routes: server.routes });
   queryClient.setDefaultOptions({ queries: { retry: false } });

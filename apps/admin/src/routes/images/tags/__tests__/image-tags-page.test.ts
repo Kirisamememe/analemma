@@ -33,7 +33,7 @@ test("画像一覧からタグ管理を開き、使用枚数を確かめて画�
   ).toBeDefined();
   await user.click(screen.getByRole("link", { name: "一覧へ" }));
   expect(
-    await screen.findByRole("button", { name: "写真を追加" }),
+    await screen.findByRole("button", { name: "画像を追加" }),
   ).toBeDefined();
   expect(history.location.pathname).toBe("/images");
 });

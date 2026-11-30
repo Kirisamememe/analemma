@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 
-/** 写真のプレビューに使うファイルと配信用の URL。 */
+/** 画像のプレビューに使うファイルと配信用の URL。 */
 export const usePhotoPreview = (source: File | string, previewUrl?: string) => {
   const [failedSource, setFailedSource] = useState<File | string>();
   const [failedUrl, setFailedUrl] = useState<string>();

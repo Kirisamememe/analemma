@@ -15,7 +15,7 @@ export const Default: StoryObj<typeof meta> = {};
 export const Selected: StoryObj<typeof meta> = { args: { selected: true } };
 
 export const Thumbnails: StoryObj<typeof meta> = {
-  /** 使用中の写真を2枚表示する見本。 */
+  /** 使用中の画像を2枚表示する見本。 */
   render: () => (
     <TagPrints
       sources={[

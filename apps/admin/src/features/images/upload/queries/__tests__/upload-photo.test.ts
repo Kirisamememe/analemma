@@ -12,7 +12,7 @@ const reply = (error: "SERVICE_UNAVAILABLE" | "INTERNAL_SERVER_ERROR") =>
   }).api;
 
 describe("uploadPhoto", () => {
-  test("写真から作った画像を返し、受けない形式は Unsupported にする", async () => {
+  test("ファイルから作った画像を返し、受けない形式は Unsupported にする", async () => {
     const { api } = createFakeApi(createImageRoutes([]).routes);
 
     const added = await uploadPhoto(api, {

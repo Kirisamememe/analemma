@@ -8,7 +8,7 @@ import type { ImageListOptions } from "@/queries/images-query";
 type PhotoSide = "previous" | "next";
 
 type PendingFocus = {
-  /** キーボードで開く写真の ID。 */
+  /** キーボードで開く画像の ID。 */
   id: string;
   /** 押したリンクの向き。 */
   side: PhotoSide;
@@ -27,7 +27,7 @@ type NavigationOptions = {
   readonly search: ImageListOptions;
 };
 
-/** キーボードで開いた写真で、同じ向きのリンクへ focus を戻す。 */
+/** キーボードで開いた画像で、同じ向きのリンクへ focus を戻す。 */
 export const useViewerNavigation = (
   back: RefObject<HTMLAnchorElement | null>,
   { disabled, search }: NavigationOptions,

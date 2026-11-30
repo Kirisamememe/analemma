@@ -47,11 +47,11 @@ export type AppContext = {
 type RouterContext = AppContext & {
   /** server の状態を持つ query client。 */
   readonly queryClient: QueryClient;
-  /** 画像一覧で開いた写真と、開く前のスクロール位置。 */
+  /** 画像一覧で開いた画像と、開く前のスクロール位置。 */
   readonly imageListPosition: {
     /** 一覧に戻ったときの表示位置。 */
     current?: {
-      /** 開いた写真へのリンク。 */
+      /** 開いた画像へのリンク。 */
       href: string;
       /** 絞り込みと並び順を適用した一覧での位置。 */
       index?: number;
@@ -176,7 +176,7 @@ const imageViewerRoute = createRoute({
   validateSearch: imageSearch,
   component: ImageViewerPage,
   errorComponent: SessionErrorPage,
-  beforeLoad: checkSession, // 写真を大きく見せるため、ナビの骨組みの外に置く
+  beforeLoad: checkSession, // 画像を大きく見せるため、ナビの骨組みの外に置く
 });
 
 const deployTokensRoute = createRoute({

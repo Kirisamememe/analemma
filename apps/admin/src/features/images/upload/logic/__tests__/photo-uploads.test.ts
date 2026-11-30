@@ -34,8 +34,8 @@ const oneSending = withStatus(
   }),
 );
 
-describe("受付が埋まっていた写真", () => {
-  test("受付が埋まっていた写真を待機に戻し、12回続いたら送れなかったことにすること", () => {
+describe("受付が埋まっていた画像", () => {
+  test("受付が埋まっていた画像を待機に戻し、12回続いたら送れなかったことにすること", () => {
     expect(statuses(defer(oneSending, 1))).toEqual(["waiting", "waiting"]);
     expect(statuses(defer(oneSending, 11))).toEqual(["waiting", "waiting"]);
     expect(statuses(defer(oneSending, 12))).toEqual(["failed", "waiting"]);
@@ -45,7 +45,7 @@ describe("受付が埋まっていた写真", () => {
     ]);
   });
 
-  test("受付が埋まっていた後に送れなかった写真を送り直すと、待たされた回数を数え直すこと", () => {
+  test("受付が埋まっていた後に送れなかった画像を送り直すと、待たされた回数を数え直すこと", () => {
     const lost = withStatus(1, "failed")(defer(oneSending, 11));
 
     expect(statuses(defer(retryUpload(1)(lost), 11))).toEqual([
@@ -55,8 +55,8 @@ describe("受付が埋まっていた写真", () => {
   });
 });
 
-describe("送る写真の一覧", () => {
-  test("選んだ順に後ろへ足し、上限を超える写真は大きすぎる、空のファイルは対応していない形式として送らないこと", () => {
+describe("送る画像の一覧", () => {
+  test("選んだ順に後ろへ足し、上限を超える画像は大きすぎる、空のファイルは対応していない形式として送らないこと", () => {
     const first = queuePhotos([], { files: [file("a.jpg", 10)], maxBytes: 10 });
 
     const uploads = queuePhotos(first, {
@@ -74,7 +74,7 @@ describe("送る写真の一覧", () => {
     ]);
   });
 
-  test("空いた枠に合わせ、待機中の写真を選択順に上限まで返すこと", () => {
+  test("空いた枠に合わせ、待機中の画像を選択順に上限まで返すこと", () => {
     const uploads = queuePhotos([], {
       files: [file("a.jpg", 1), file("b.jpg", 1), file("c.jpg", 1)],
       maxBytes: 10,
@@ -91,7 +91,7 @@ describe("送る写真の一覧", () => {
     ).toEqual([3]);
   });
 
-  test("上限を1枚に絞ると、送信中の写真があるあいだは次を返さないこと", () => {
+  test("上限を1枚に絞ると、送信中の画像があるあいだは次を返さないこと", () => {
     const uploads = queuePhotos([], {
       files: [file("a.jpg", 1), file("b.jpg", 1)],
       maxBytes: 10,
@@ -101,7 +101,7 @@ describe("送る写真の一覧", () => {
     expect(nextUploads(withStatus(1, "sending")(uploads), 1)).toEqual([]);
   });
 
-  test("待っているか送っている写真があるあいだだけ、送り終えていないとすること", () => {
+  test("待っているか送っている画像があるあいだだけ、送り終えていないとすること", () => {
     const uploads = queuePhotos([], {
       files: [file("a.jpg", 1)],
       maxBytes: 10,
@@ -112,7 +112,7 @@ describe("送る写真の一覧", () => {
     expect(isUploading(withStatus(1, "failed")(uploads))).toBe(false);
   });
 
-  test("結果を閉じると、送り終えた写真を外し、まだ送っていない写真を残すこと", () => {
+  test("結果を閉じると、送り終えた画像を外し、まだ送っていない画像を残すこと", () => {
     const uploads = [
       withStatus(1, "added"),
       withStatus(2, "unsupported"),
@@ -133,7 +133,7 @@ describe("送る写真の一覧", () => {
     expect(clearFinished(uploads).map(({ id }) => id)).toEqual([3, 4]);
   });
 
-  test("結果を閉じた後に足した写真にも、前と重ならない番号を振ること", () => {
+  test("結果を閉じた後に足した画像にも、前と重ならない番号を振ること", () => {
     const sending = withStatus(
       2,
       "sending",
@@ -153,7 +153,7 @@ describe("送る写真の一覧", () => {
   });
 });
 
-describe("完了の前に確かめる写真", () => {
+describe("完了の前に確かめる画像", () => {
   const uploads = withStatus(
     3,
     "unsupported",
@@ -169,24 +169,24 @@ describe("完了の前に確かめる写真", () => {
     ),
   );
 
-  test("送り直せる写真も入力のある写真も無ければ、確かめる写真は無いこと", () => {
+  test("送り直せる画像も入力のある画像も無ければ、確かめる画像は無いこと", () => {
     expect(countDiscarded(uploads, () => false)).toBe(0);
   });
 
-  test("追加できなかった写真に入力があれば、追加できなかった写真をすべて数えること", () => {
+  test("追加できなかった画像に入力があれば、追加できなかった画像をすべて数えること", () => {
     expect(countDiscarded(uploads, (id) => id === 3)).toBe(2);
     expect(countDiscarded(uploads, (id) => id === 2)).toBe(0);
   });
 
-  test("送り直せる写真があれば、入力が無くても追加できなかった写真をすべて数えること", () => {
+  test("送り直せる画像があれば、入力が無くても追加できなかった画像をすべて数えること", () => {
     const failed = withStatus(3, "failed")(uploads);
 
     expect(countDiscarded(failed, () => false)).toBe(2);
   });
 });
 
-describe("足せた写真と送り直し", () => {
-  test("足せた写真に画像の ID を持たせ、送れなかった写真だけを送り直す写真として待たせること", () => {
+describe("足せた画像と送り直し", () => {
+  test("足せた画像に作られた画像の ID を持たせ、送れなかった画像だけを送り直す画像として待たせること", () => {
     const uploads = [
       withAdded(1, {
         id: "019b0000-0000-7000-8000-000000000001",

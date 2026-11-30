@@ -19,11 +19,11 @@ const prints = tv({
 });
 
 type Props = {
-  /** タグを付けた写真のプレビュー。 */
+  /** タグを付けた画像のプレビュー。 */
   sources: string[];
 };
 
-/** タグの名前に添える写真の見本。 */
+/** タグの名前に添える画像の見本。 */
 export const TagPrints = ({ sources }: Props): ReactNode => (
   <span aria-hidden="true" className={prints().stack()}>
     {sources.length === 0 && (

@@ -26,9 +26,9 @@ const Editor = ({ uploads }: Record<"uploads", Photos>) => {
       photos={uploads}
       selectedId={selected}
       onSelect={select}
-      label="編集する写真"
-      previous="前の写真"
-      next="次の写真"
+      label="編集する画像"
+      previous="前の画像"
+      next="次の画像"
       missing="プレビューなし"
       position={(current, total) => `${String(current)} / ${String(total)}`}
     />
@@ -37,22 +37,22 @@ const Editor = ({ uploads }: Record<"uploads", Photos>) => {
 
 const button = (name: string) => screen.getByRole("button", { name });
 
-describe("送る写真のカルーセル", () => {
-  test("前後のボタンと矢印・Home・End で写真を選び、先頭と末尾で止まる", () => {
+describe("送る画像のカルーセル", () => {
+  test("前後のボタンと矢印・Home・End で画像を選び、先頭と末尾で止まる", () => {
     renderWithI18n(<Editor uploads={photos} />, "ja");
     const first = button("lake.jpg");
     const middle = button("mountain.heic");
     const last = button("sea.jpg");
-    expect(button("前の写真").hasAttribute("disabled")).toBe(true);
+    expect(button("前の画像").hasAttribute("disabled")).toBe(true);
     expect(first.tabIndex).toBe(0);
     expect(middle.tabIndex).toBe(-1);
-    fireEvent.click(button("次の写真"));
+    fireEvent.click(button("次の画像"));
     expect(document.activeElement).toBe(middle);
     expect(middle.getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByText("2 / 3")).toBeDefined();
     fireEvent.keyDown(middle, { key: "End" });
     expect(document.activeElement).toBe(last);
-    expect(button("次の写真").hasAttribute("disabled")).toBe(true);
+    expect(button("次の画像").hasAttribute("disabled")).toBe(true);
     fireEvent.keyDown(last, { key: "ArrowRight" });
     expect(last.getAttribute("aria-pressed")).toBe("true");
     fireEvent.keyDown(last, { key: "ArrowLeft" });
@@ -61,11 +61,11 @@ describe("送る写真のカルーセル", () => {
     expect(document.activeElement).toBe(first);
     fireEvent.keyDown(first, { key: "ArrowRight" });
     expect(document.activeElement).toBe(middle);
-    fireEvent.click(button("前の写真"));
+    fireEvent.click(button("前の画像"));
     expect(document.activeElement).toBe(first);
   });
 
-  test("写真を加えても選択を保ち、表示を終えた写真の Blob URL を解放する", () => {
+  test("画像を加えても選択を保ち、表示を終えた画像の Blob URL を解放する", () => {
     using created = spyOn(URL, "createObjectURL");
     using revoked = spyOn(URL, "revokeObjectURL");
     const view = renderWithI18n(<Editor uploads={photos.slice(0, 2)} />, "ja");
@@ -85,7 +85,7 @@ describe("送る写真のカルーセル", () => {
     expect(revoked).toHaveBeenCalledTimes(3);
   });
 
-  test("手元で読めない写真は配信用の画像が届いたら表示し、配信にも失敗したら文言に戻す", () => {
+  test("手元で読めない画像は配信用の画像が届いたら表示し、配信にも失敗したら文言に戻す", () => {
     const view = renderWithI18n(<Editor uploads={photos} />, "ja");
     const tile = within(button("mountain.heic"));
     fireEvent.error(tile.getByAltText(""));
@@ -111,7 +111,7 @@ describe("送る写真のカルーセル", () => {
   });
 });
 
-test("別の写真を選んでも転送中の2枚の進捗が読め、転送が終わった写真から消える", () => {
+test("別の画像を選んでも転送中の2枚の進捗が読め、転送が終わった画像から消える", () => {
   const transferring = photos.map((photo, index) => ({
     ...photo,
     overlay: index < 2 && (

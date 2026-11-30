@@ -10,7 +10,7 @@ type TransferProgressProps = {
   label: string;
 };
 
-/** 写真の上に送信済みの割合を示す。 */
+/** 画像の上に送信済みの割合を示す。 */
 export const TransferProgress = ({
   percent,
   label,

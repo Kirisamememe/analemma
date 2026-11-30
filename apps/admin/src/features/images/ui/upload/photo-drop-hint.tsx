@@ -18,11 +18,11 @@ const frame = tv({
 });
 
 type PhotoDropHintProps = {
-  /** 写真を重ねるページの本文。 */
+  /** 画像を重ねるページの本文。 */
   page?: HTMLElement;
 };
 
-/** 写真を画面に重ねている間、落とすと追加できることを伝える。 */
+/** 画像を画面に重ねている間、落とすと追加できることを伝える。 */
 export const PhotoDropHint = ({ page }: PhotoDropHintProps): ReactNode => {
   const t = useTranslate();
 

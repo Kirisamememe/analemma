@@ -11,17 +11,17 @@ import { TagSearchField } from "./tag-search-field";
 import { TagSuggestion } from "@/features/images/ui/tags/tag-suggestion";
 import { useTranslate } from "@/i18n/use-translate";
 
-/** 写真に付けるタグの候補と操作。 */
+/** 画像に付けるタグの候補と操作。 */
 type TagPickerProps = {
   /** 管理者が決めた順に並べた候補。 */
   tags: readonly PhotoTag[];
-  /** 写真に付いているタグ。 */
+  /** 画像に付いているタグ。 */
   selected: readonly PhotoTag[];
   /** タグの変更を送っているか。 */
   isDisabled: boolean;
   /** 選択したタグを付けるか外す。 */
   onChange: (tag: PhotoTag, assigned: boolean) => void;
-  /** 新しいタグを作り、この写真に付ける。 */
+  /** 新しいタグを作り、この画像に付ける。 */
   onCreate: (name: string, onAssigned: () => void) => void;
 };
 

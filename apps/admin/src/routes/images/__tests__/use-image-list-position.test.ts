@@ -38,7 +38,7 @@ const nextFrame = () =>
     requestAnimationFrame(resolve);
   });
 
-test("一覧の描画後に写真へ focus と表示位置を戻し、使った位置を消す", async () => {
+test("一覧の描画後に画像へ focus と表示位置を戻し、使った位置を消す", async () => {
   const { root, photo, position, restore } = await openList();
   using scroll = spyOn(window, "scrollTo").mockImplementation(() => undefined);
   using intoView = spyOn(photo, "scrollIntoView");

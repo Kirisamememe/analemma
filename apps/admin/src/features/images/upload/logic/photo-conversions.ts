@@ -13,7 +13,7 @@ const STATUS_OF_IMAGE = {
   UploadStatus
 >;
 
-/** 受け取られた写真に、作った画像の ID と、その画像の状態に合う状態を持たせる。 */
+/** 受け取られた画像に、server が作った画像の ID と、その画像の状態に合う状態を持たせる。 */
 export const withAdded =
   (
     id: number,
@@ -35,9 +35,9 @@ export const withAdded =
         : upload,
     );
 
-/** 取り直した変換の結果と、それを待っていた写真。 */
+/** 取り直した変換の結果と、それを待っていた画像。 */
 export type ConversionResult = {
-  /** 一覧の中で写真を見分ける番号。 */
+  /** 一覧の中で画像を見分ける番号。 */
   readonly id: number;
   /** 結果を待っていた画像の ID。 */
   readonly imageId: string;
@@ -47,7 +47,7 @@ export type ConversionResult = {
     | undefined;
 };
 
-/** 同じ画像の変換の結果を今も待っている写真にだけ、取り直した結果を当てる。 */
+/** 同じ server の画像の変換の結果を今も待っているアップロードにだけ、取り直した結果を当てる。 */
 export const withConverted =
   ({ id, imageId, image }: ConversionResult) =>
   (uploads: readonly PhotoUpload[]): readonly PhotoUpload[] =>
@@ -68,7 +68,7 @@ export const withConverted =
           };
     });
 
-/** 変換を終えられなかった写真を、前の画像を消している状態にするか、その状態から戻す。 */
+/** 変換を終えられなかった画像を、前の画像を消している状態にするか、その状態から戻す。 */
 export const withRetryStarted =
   (id: number, started: boolean) =>
   (uploads: readonly PhotoUpload[]): readonly PhotoUpload[] =>
@@ -79,7 +79,7 @@ export const withRetryStarted =
         : upload,
     );
 
-/** 前の画像を消している写真が、その画像のまま一覧に残っているか。 */
+/** 前の画像を消しているアップロードが、同じ server の画像(`imageId`)のまま一覧に残っているか。 */
 export const isReplacing = (
   uploads: readonly PhotoUpload[],
   { id, imageId }: Pick<ConversionResult, "id" | "imageId">,
@@ -91,7 +91,7 @@ export const isReplacing = (
       upload.status === "replacing",
   );
 
-/** 変換の結果を待っている写真のうち、いちばん先に受け取られた写真を返す。 */
+/** 変換の結果を待っている画像のうち、いちばん先に受け取られた画像を返す。 */
 export const nextConverting = (
   uploads: readonly PhotoUpload[],
 ): (PhotoUpload & Record<"imageId", string>) | undefined =>

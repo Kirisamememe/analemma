@@ -28,7 +28,7 @@ type Props = {
   children: ReactNode;
 };
 
-/** 写真の間に置く操作欄と情報欄。 */
+/** 画像の間に置く操作欄と情報欄。 */
 export const LibraryBand = ({ variant, children }: Props): ReactNode => (
   <div className={band({ variant })}>{children}</div>
 );

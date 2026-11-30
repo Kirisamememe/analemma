@@ -9,7 +9,7 @@ const meta = {
   component: FileDropButton,
   args: {
     acceptedTypes: ["image/jpeg", "image/heic"],
-    children: "写真を追加",
+    children: "画像を追加",
     descriptionId: "file-drop-hint",
     onFiles: fn<(files: readonly File[]) => void>(),
   },
@@ -18,7 +18,7 @@ const meta = {
       <Stack gap={1.5}>
         <Story />
         <span id="file-drop-hint">
-          JPEG・HEIC。ここに写真を落としても追加できます。
+          JPEG・HEIC。ここに画像を落としても追加できます。
         </span>
       </Stack>
     ),

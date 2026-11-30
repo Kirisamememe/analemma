@@ -15,13 +15,13 @@ const capsule = tv({
 });
 
 type Props = {
-  /** 写真に付けたタグの名前。 */
+  /** 画像に付けたタグの名前。 */
   name: string;
   /** タグを外すボタンの名前。 */
   removeLabel: string;
   /** 変更を送っている間、外す操作を止めるか。 */
   isDisabled?: boolean;
-  /** この写真からタグを外す操作。 */
+  /** この画像からタグを外す操作。 */
   onRemove: () => void;
 };
 

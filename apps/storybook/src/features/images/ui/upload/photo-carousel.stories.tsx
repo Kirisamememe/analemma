@@ -25,9 +25,9 @@ const meta = {
   args: {
     photos,
     selectedId: 0,
-    label: "編集する写真",
-    previous: "前の写真",
-    next: "次の写真",
+    label: "編集する画像",
+    previous: "前の画像",
+    next: "次の画像",
     missing: "プレビューなし",
     position: (current, total) => `${String(current)} / ${String(total)}`,
     onSelect: () => {},
@@ -39,7 +39,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** 写真を選び直せるカルーセルの見本。 */
+/** 画像を選び直せるカルーセルの見本。 */
 const CarouselStory = (args: ComponentProps<typeof PhotoCarousel>) => {
   const [selected, select] = useState(args.selectedId);
   return (

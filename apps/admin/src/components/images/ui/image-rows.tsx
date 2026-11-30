@@ -2,9 +2,9 @@ import type { ReactNode, Ref } from "react";
 
 import { rows } from "./image-rows-style";
 
-/** 写真の行に渡す値。 */
+/** 画像の行に渡す値。 */
 type ImageRowsProps = {
-  /** 条件に合う写真を読み込んでいるか。 */
+  /** 条件に合う画像を読み込んでいるか。 */
   busy?: boolean | undefined;
   /** 一覧のアクセシブルな名前。 */
   label: string;
@@ -14,7 +14,7 @@ type ImageRowsProps = {
   children: ReactNode;
 };
 
-/** 写真の縦横比を保ったまま、高さをそろえて行の幅いっぱいに並べる一覧。 */
+/** 画像の縦横比を保ったまま、高さをそろえて行の幅いっぱいに並べる一覧。 */
 export const ImageRows = ({
   busy = false,
   label,

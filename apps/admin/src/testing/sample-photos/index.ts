@@ -50,17 +50,17 @@ export const SAMPLE_IMAGES: readonly FakeImageSeed[] = [
     takenAt: "2024-04-02T05:55:00",
     published: false,
   }),
-  { title: "変換を待っている写真", takenAt: "2024-03-18T15:00:00" },
+  { title: "変換を待っている画像", takenAt: "2024-03-18T15:00:00" },
   photo("rain-alley", { title: "細い路地", takenAt: "2024-03-17T16:20:00" }),
   photo("evening-hut", { title: "残照", takenAt: "2023-12-31T16:41:00" }),
   photo("river-bridge", { title: "川面", takenAt: "2023-12-30T08:00:00" }),
   photo("harbor-boats", { takenAt: "2023-12-29T22:15:00" }),
 ];
 
-/** 一覧・写真の追加・ビューアで共有する写真とタグ。 */
+/** 一覧・画像の追加・ビューアで共有する画像とタグ。 */
 export const sampleImageLibrary = { tags: SAMPLE_TAGS, images: SAMPLE_IMAGES };
 
-/** 複数ページにわたる一覧に、カタログを順に並べた写真を置く。 */
+/** 複数ページにわたる一覧に、カタログを順に並べた画像を置く。 */
 export const paginatedPhotos = (count: number): FakeImageSeed[] => {
   const used = new Set(
     SAMPLE_IMAGES.flatMap(

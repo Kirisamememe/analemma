@@ -40,7 +40,7 @@ const showGallery = (unread = 0) => {
   return gate;
 };
 
-test("条件に合う写真は応答を待つ間も開けて、ページをまたいで先頭に移っても同じリンクを保つ", async () => {
+test("条件に合う画像は応答を待つ間も開けて、ページをまたいで先頭に移っても同じリンクを保つ", async () => {
   const gate = showGallery();
   const user = userEvent.setup();
   await user.click(
@@ -59,7 +59,7 @@ test("条件に合う写真は応答を待つ間も開けて、ページをま�
   expect(screen.getByRole("link", { name: /港$/v })).toBe(photo);
 });
 
-test("読み込んだ範囲に該当する写真が無くても、応答が届くまで空の結果を出さない", async () => {
+test("読み込んだ範囲に該当する画像が無くても、応答が届くまで空の結果を出さない", async () => {
   const gate = showGallery(100);
   const user = userEvent.setup();
   await screen.findByRole("button", { name: "さらに読み込む" });
@@ -78,7 +78,7 @@ test("読み込んだ範囲に該当する写真が無くても、応答が届�
   expect(screen.queryByRole("button", { name: "さらに読み込む" })).toBeNull();
 });
 
-test("条件を広げても位置の変わる写真の中身を保ち、新たに届いた写真とタグを表示する", async () => {
+test("条件を広げても位置の変わる画像の中身を保ち、新たに届いた画像とタグを表示する", async () => {
   using body = spyOn(tiles, "ImageTileBody");
   const sky = { id: "019b0000-0000-7000-8000-00000000000b", name: "空" };
 
@@ -134,7 +134,7 @@ test("条件を広げても位置の変わる写真の中身を保ち、新た�
   expect(photo.getAttribute("href")).toContain(sky.id);
   const edited = images().find(({ title }) => title === "岸");
 
-  if (edited === undefined) throw new Error("岸の写真が必要です");
+  if (edited === undefined) throw new Error("岸の画像が必要です");
 
   routes["admin/images/addTag"]({ id: edited.id, tagId: sky.id });
   gate.resolve(undefined);

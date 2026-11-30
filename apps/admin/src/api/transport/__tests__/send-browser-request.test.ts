@@ -10,7 +10,7 @@ import {
 
 const origin = "http://localhost:5173";
 
-test("送信中の割合をその写真の呼び出しへ渡し、通信が途切れたら失敗する", async () => {
+test("送信中の割合をその画像の呼び出しへ渡し、通信が途切れたら失敗する", async () => {
   const sent = Promise.withResolvers<XMLHttpRequest>();
   using send = spyOn(XMLHttpRequest.prototype, "send").mockImplementation(
     function (this: XMLHttpRequest) {
@@ -54,7 +54,7 @@ test("送信中の割合をその写真の呼び出しへ渡し、通信が途�
   );
 });
 
-test("ログインが終わるまで送らず、待っている間に中断した写真を送らない", async () => {
+test("ログインが終わるまで送らず、待っている間に中断した画像を送らない", async () => {
   using send = spyOn(XMLHttpRequest.prototype, "send");
   const gate = createAuthGate();
   const login = Promise.withResolvers<undefined>();

@@ -47,5 +47,5 @@ const PhotoFieldContent = ({
   );
 };
 
-/** 選択した写真のタイトルか説明の、1つの入力欄。 */
+/** 選択した画像のタイトルか説明の、1つの入力欄。 */
 export const PhotoField = memo(PhotoFieldContent);

@@ -55,7 +55,7 @@ type PhotoUploadsOptions = {
   readonly busyWait?: number;
 };
 
-/** 送る写真の一覧と、写真を足す・送り直す・結果を閉じる操作。 */
+/** 送る画像の一覧と、画像を足す・送り直す・結果を閉じる操作。 */
 export const usePhotoUploads = ({
   onComplete,
   busyWait = BUSY_WAIT,
@@ -65,8 +65,8 @@ export const usePhotoUploads = ({
   const { show: showFailure, close: closeFailure } = useFailureToast();
   const { refresh, updatePages } = useApiCache();
   const [uploads, setUploads] = useState<readonly PhotoUpload[]>([]);
-  const latest = useRef(uploads); // 送り終えたときに、次に送る写真を選ぶ
-  const active = useRef(true); // 画面を離れたら、次の写真を送らない
+  const latest = useRef(uploads); // 送り終えたときに、次に送る画像を選ぶ
+  const active = useRef(true); // 画面を離れたら、次の画像を送らない
   const expired = useRef(false); // セッションが切れたら、ログインの画面へ移るのを止めない
   const busy = useRef<ReturnType<typeof setTimeout>>(undefined); // server の受付が空くのを待つ間は、送り終えて空いた枠でだけ送る
 
@@ -86,7 +86,7 @@ export const usePhotoUploads = ({
 
   const leaving = useLeaveConfirmation((destination) => {
     if (destination === LOGIN_PATH) {
-      active.current = false; // ログインの画面へ移るなら、確かめずに残りの写真を送らない
+      active.current = false; // ログインの画面へ移るなら、確かめずに残りの画像を送らない
 
       return false;
     }
@@ -151,7 +151,7 @@ export const usePhotoUploads = ({
               refresh(FILTERED_IMAGES_KEY, "active"),
             ])
           : refresh(IMAGES_QUERY_KEY),
-      ]); // 送り直した写真は、前の送信で登録されていることがある
+      ]); // 送り直した画像は、前の送信で登録されていることがある
     },
     onError: (upload) => {
       apply(withStatus(upload.id, "failed"));
@@ -245,7 +245,7 @@ export const usePhotoUploads = ({
 
       if (failed?.status === "interrupted" && failed.imageId !== undefined) {
         apply(withRetryStarted(id, true));
-        removeFailed({ id, imageId: failed.imageId }); // 変換できなかった画像を消してから、同じ写真を送り直す
+        removeFailed({ id, imageId: failed.imageId }); // 変換できなかった画像を消してから、同じファイルを送り直す
 
         return;
       }

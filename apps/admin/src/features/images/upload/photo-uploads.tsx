@@ -28,7 +28,7 @@ type PhotoUploadsProps = {
   manageHref: string;
 };
 
-/** 画像一覧の見出しと、写真を追加する Dialog。 */
+/** 画像一覧の見出しと、画像を追加する Dialog。 */
 export const PhotoUploads = ({
   imageHref,
   manageHref,

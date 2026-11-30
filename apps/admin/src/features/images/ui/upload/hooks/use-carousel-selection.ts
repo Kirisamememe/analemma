@@ -21,13 +21,13 @@ const offsetFromStart = (rail: HTMLElement, tile: Element): number => {
 };
 
 type SelectionOptions = {
-  /** 選択中の写真の番号。 */
+  /** 選択中の画像の番号。 */
   selectedId: number;
-  /** 写真を選ぶ関数。 */
+  /** 画像を選ぶ関数。 */
   onSelect: (id: number) => void;
 };
 
-/** カルーセルの選択・focus・写真の列のスクロールをそろえる。 */
+/** カルーセルの選択・focus・画像の列のスクロールをそろえる。 */
 export const useCarouselSelection = <T extends Record<"id", number>>(
   photos: readonly T[],
   { selectedId, onSelect }: SelectionOptions,
@@ -39,9 +39,9 @@ export const useCarouselSelection = <T extends Record<"id", number>>(
   const frameRefs = useRef(new Map<number, FrameRef>());
   const resizes = useRef<ResizeObserver | undefined>(undefined);
   const detachRail = useRef<(() => void) | undefined>(undefined);
-  const settling = useRef(true); // 選択中の写真へ寄せている間は、止まった場所の写真を選ばない
-  const scrolledTo = useRef<number | undefined>(undefined); // スクロールで選んだ写真は、寄せ直さない
-  const current = useRef({ selectedId, onSelect }); // 選択中の写真の要素を付け替えるたびに、新しい値を入れる
+  const settling = useRef(true); // 選択中の画像へ寄せている間は、止まった場所の画像を選ばない
+  const scrolledTo = useRef<number | undefined>(undefined); // スクロールで選んだ画像は、寄せ直さない
+  const current = useRef({ selectedId, onSelect }); // 選択中の画像の要素を付け替えるたびに、新しい値を入れる
   const index = photos.findIndex(({ id }) => id === selectedId);
 
   const align = useCallback((behavior: ScrollBehavior): void => {
@@ -69,7 +69,7 @@ export const useCarouselSelection = <T extends Record<"id", number>>(
       return;
     }
 
-    if (viewport.contains(document.activeElement)) focusId.current = nearest[1]; // 写真にあった focus は、選び直した写真へ連れていく
+    if (viewport.contains(document.activeElement)) focusId.current = nearest[1]; // 画像にあった focus は、選び直した画像へ連れていく
 
     [, scrolledTo.current] = nearest;
     current.current.onSelect(nearest[1]);
@@ -88,12 +88,12 @@ export const useCarouselSelection = <T extends Record<"id", number>>(
       };
 
       const arrive = (): void => {
-        if (settling.current) align("instant"); // 途中で止まったら、選んだ写真へ寄せ直す
+        if (settling.current) align("instant"); // 途中で止まったら、選んだ画像へ寄せ直す
         else selectAligned();
       };
 
       const resized = new ResizeObserver(() => {
-        align("instant"); // 写真の幅が変わっても、選択中の写真を左端に保つ
+        align("instant"); // 画像の幅が変わっても、選択中の画像を左端に保つ
       });
 
       resizes.current = resized;

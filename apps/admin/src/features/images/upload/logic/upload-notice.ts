@@ -22,7 +22,7 @@ const HEADLINES = {
   sending: { tone: "info", icon: "cloud-upload" },
 } as const;
 
-/** 写真の転送と登録の全体を伝える、見出しの件数と、状態ごとの補足。 */
+/** 画像の転送と登録の全体を伝える、見出しの件数と、状態ごとの補足。 */
 export const uploadNotice = (uploads: readonly PhotoUpload[]) => {
   if (uploads.length === 0) return undefined;
 

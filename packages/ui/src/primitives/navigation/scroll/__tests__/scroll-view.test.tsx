@@ -35,7 +35,7 @@ describe("ScrollView", () => {
     render(
       <ScrollView
         orientation="horizontal"
-        label="月ごとの写真"
+        label="月ごとの画像"
         viewportRef={viewport.attach}
       >
         <span>12月</span>
@@ -44,7 +44,7 @@ describe("ScrollView", () => {
     expect(screen.queryByRole("scrollbar")).toBeNull();
     length = 800;
     fireEvent.scroll(viewport.element());
-    const bar = screen.getByRole("scrollbar", { name: "月ごとの写真" });
+    const bar = screen.getByRole("scrollbar", { name: "月ごとの画像" });
     expect(bar.getAttribute("aria-controls")).toBe(viewport.element().id);
     fireEvent.keyDown(bar, { key: "ArrowRight" });
     expect(viewport.element().scrollLeft).toBe(40);
@@ -75,13 +75,13 @@ describe("ScrollView", () => {
     render(
       <ScrollView
         orientation="horizontal"
-        label="写真"
+        label="画像"
         viewportRef={viewport.attach}
       >
-        写真
+        画像
       </ScrollView>,
     );
-    const bar = screen.getByRole("scrollbar", { name: "写真" });
+    const bar = screen.getByRole("scrollbar", { name: "画像" });
     using thumbBox = spyOn(
       HTMLElement.prototype,
       "getBoundingClientRect",

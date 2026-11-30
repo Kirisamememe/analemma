@@ -87,7 +87,7 @@ type ImageFieldPanelProps = {
   onRemove: () => void;
 };
 
-/** 写真と、その写真に対する操作を示す入力欄。 */
+/** 画像と、その画像に対する操作を示す入力欄。 */
 export const ImageFieldPanel = ({
   label,
   required,

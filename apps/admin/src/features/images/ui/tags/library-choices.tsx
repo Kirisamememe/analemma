@@ -19,7 +19,7 @@ const group = tv({
 });
 
 type Props<Value extends string> = {
-  /** タグの条件か、写真の並び順か。 */
+  /** タグの条件か、画像の並び順か。 */
   variant: "match" | "order";
   /** 選択肢のまとまりの名前。 */
   label: string;

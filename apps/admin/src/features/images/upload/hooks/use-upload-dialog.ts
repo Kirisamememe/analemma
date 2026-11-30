@@ -13,7 +13,7 @@ const ERROR_MESSAGES = {
   tagGone: "photoTags.gone",
 } as const;
 
-/** 写真を追加する Dialog の開閉、選択中の写真、送信・保存の表示をまとめる。 */
+/** 画像を追加する Dialog の開閉、選択中の画像、送信・保存の表示をまとめる。 */
 export const useUploadDialog = () => {
   const [isOpen, setOpen] = useState(false);
   const [page, setPage] = useState<HTMLElement | null>(null);

@@ -20,7 +20,7 @@ const Gallery = ({ disabled = false }) => {
 
   return (
     <Stack>
-      <ImageRows label="写真を選ぶ">
+      <ImageRows label="画像を選ぶ">
         {photos.map(({ name, title }) => (
           <ImageTile
             key={name}

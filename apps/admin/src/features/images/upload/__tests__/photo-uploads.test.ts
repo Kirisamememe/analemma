@@ -35,9 +35,9 @@ const dropPhotos = async (...names: readonly string[]): Promise<void> => {
   fireEvent.drop(target, { dataTransfer: data });
 };
 
-const uploadsRegion = () => screen.findByRole("dialog", { name: "写真を追加" });
+const uploadsRegion = () => screen.findByRole("dialog", { name: "画像を追加" });
 
-/** 写真を送る procedure の応答を、テストから返させる作り物。 */
+/** 画像を送る procedure の応答を、テストから返させる作り物。 */
 const holdUploads = (seeds: Parameters<typeof createImageRoutes>[0] = []) => {
   const server = createImageRoutes(seeds);
   const upload = server.routes["admin/images/upload"];
@@ -68,7 +68,7 @@ const holdUploads = (seeds: Parameters<typeof createImageRoutes>[0] = []) => {
   };
 };
 
-test("待機中の写真を選んでも、送信率は転送中の写真にだけ表示し、終わると取り除く", async () => {
+test("待機中の画像を選んでも、送信率は転送中の画像にだけ表示し、終わると取り除く", async () => {
   const held = holdUploads();
   const fractions = [0.64, 0.28, 0.13];
   renderApp({
@@ -107,7 +107,7 @@ test("待機中の写真を選んでも、送信率は転送中の写真にだ�
   expect(dialog.queryByRole("progressbar")).toBeNull();
 });
 
-test("送信中に付けたタグを写真ごとに保ち、失敗した写真も送り直して完了すると保存する", async () => {
+test("送信中に付けたタグを画像ごとに保ち、失敗した画像も送り直して完了すると保存する", async () => {
   const tag = { id: crypto.randomUUID(), name: "森" };
   const held = holdUploads({ tags: [tag] });
   renderApp({ path: "/images", routes: held.routes });
@@ -117,12 +117,12 @@ test("送信中に付けたタグを写真ごとに保ち、失敗した写真�
   await user.click(outer.getByRole("button", { name: "タグを付ける" }));
 
   const picker = await screen.findByRole("dialog", {
-    name: "写真に付けるタグ",
+    name: "画像に付けるタグ",
   });
 
   await user.click(await within(picker).findByRole("button", { name: "森" }));
   await user.keyboard("{Escape}");
-  const capsule = { name: "森をこの写真から外す" };
+  const capsule = { name: "森をこの画像から外す" };
   expect(outer.getByRole("button", capsule)).toBeDefined();
   await user.click(outer.getByRole("button", { name: "lake.jpg" }));
   expect(outer.queryByRole("button", capsule)).toBeNull();
@@ -142,15 +142,15 @@ test("送信中に付けたタグを写真ごとに保ち、失敗した写真�
   expect(held.server.images().map(({ tags }) => tags)).toEqual([[tag], []]);
 });
 
-test("画像一覧に落とした写真の形式と結果を確かめ、完了すると追加した写真が一覧に残る", async () => {
-  const server = createImageRoutes([{ title: "前からある写真" }]);
+test("画像一覧に落とした画像の形式と結果を確かめ、完了すると追加した画像が一覧に残る", async () => {
+  const server = createImageRoutes([{ title: "前からある画像" }]);
   renderApp({ path: "/images", routes: server.routes });
   await dropPhotos("dusk.jpg", "scan.bmp");
   const uploads = await uploadsRegion();
   await within(uploads).findByText("追加済み");
   expect(
     within(uploads)
-      .getByRole("link", { name: /写真を見る/v })
+      .getByRole("link", { name: /画像を見る/v })
       .getAttribute("href"),
   ).toBe(`/images/${server.images()[0]?.id ?? ""}`);
   await userEvent.click(
@@ -160,7 +160,7 @@ test("画像一覧に落とした写真の形式と結果を確かめ、完了�
   await userEvent.click(within(uploads).getByRole("button", { name: "完了" }));
   await waitFor(() => {
     expect(document.activeElement).toBe(
-      screen.getByRole("button", { name: "写真を追加" }),
+      screen.getByRole("button", { name: "画像を追加" }),
     );
   });
   expect(
@@ -170,7 +170,7 @@ test("画像一覧に落とした写真の形式と結果を確かめ、完了�
   ).toHaveLength(2);
 });
 
-test("失敗した送信や完了した送信の通知は、送り直した写真や次に追加した写真の転送率に混ざらない", async () => {
+test("失敗した送信や完了した送信の通知は、送り直した画像や次に追加した画像の転送率に混ざらない", async () => {
   const held = holdUploads();
   const reports: ((fraction: number) => void)[] = [];
   renderApp({
@@ -196,7 +196,7 @@ test("失敗した送信や完了した送信の通知は、送り直した写�
   });
   expect(retried.getAttribute("value")).toBe("37");
   await held.answer();
-  await screen.findByRole("link", { name: /写真を見る/v });
+  await screen.findByRole("link", { name: /画像を見る/v });
   await userEvent.click(screen.getByRole("button", { name: "完了" }));
   await waitFor(() => {
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -213,10 +213,10 @@ test("失敗した送信や完了した送信の通知は、送り直した写�
   });
   expect(next.getAttribute("value")).toBe("29");
   await held.answer();
-  await screen.findByRole("link", { name: /写真を見る/v });
+  await screen.findByRole("link", { name: /画像を見る/v });
 });
 
-test("写真を追加で落としても入力中の写真と説明を保ち、完了するとタイトルと説明を保存する", async () => {
+test("画像を追加で落としても入力中の画像と説明を保ち、完了するとタイトルと説明を保存する", async () => {
   const server = createImageRoutes([]);
   renderApp({ path: "/images", routes: server.routes });
   await dropPhotos("dusk.jpg", "lake.jpg");
@@ -253,7 +253,7 @@ test("写真を追加で落としても入力中の写真と説明を保ち、�
   ]);
 });
 
-test("送れなかった写真があると完了の前に確かめ、戻ると入力を保ち、破棄して完了を選ぶと片付ける", async () => {
+test("送れなかった画像があると完了の前に確かめ、戻ると入力を保ち、破棄して完了を選ぶと片付ける", async () => {
   const held = holdUploads();
   renderApp({ path: "/images", routes: held.routes });
   await dropPhotos("dusk.jpg", "lost.jpg");
@@ -271,8 +271,8 @@ test("送れなかった写真があると完了の前に確かめ、戻ると�
   await userEvent.click(within(uploads).getByRole("button", { name: "完了" }));
 
   const confirmation = await screen.findByRole("dialog", {
-    name: "追加できなかった写真を破棄しますか？",
-    description: /追加できなかった写真が1枚あります/v,
+    name: "追加できなかった画像を破棄しますか？",
+    description: /追加できなかった画像が1枚あります/v,
   });
 
   await userEvent.click(
@@ -294,13 +294,13 @@ test("送れなかった写真があると完了の前に確かめ、戻ると�
     expect(screen.queryByRole("dialog")).toBeNull();
   });
   expect(held.server.images()).toHaveLength(1);
-  await userEvent.click(screen.getByRole("button", { name: "写真を追加" }));
+  await userEvent.click(screen.getByRole("button", { name: "画像を追加" }));
   expect(
     within(await uploadsRegion()).queryByRole("button", { name: "lost.jpg" }),
   ).toBeNull();
 });
 
-test("受け取られた写真は変換中と出して完了を押せ、変換を終えると追加済みに変わる", async () => {
+test("受け取られた画像は変換中と出して完了を押せ、変換を終えると追加済みに変わる", async () => {
   const server = createImageRoutes([], { status: "processing" });
   renderApp({ path: "/images", routes: server.routes });
   await dropPhotos("dusk.jpg");
@@ -324,7 +324,7 @@ test("受け取られた写真は変換中と出して完了を押せ、変換�
   expect(uploads.getByText("1枚アップロード完了")).toBeDefined();
 }, 10_000);
 
-test("server の都合で変換を終えられなかった写真は送り直せ、変換できなかった画像を残さない", async () => {
+test("server の都合で変換を終えられなかった画像は送り直せ、変換できなかった画像を server に残さない", async () => {
   const server = createImageRoutes([], { status: "processing" });
   renderApp({ path: "/images", routes: server.routes });
   await dropPhotos("lake.jpg");
@@ -351,7 +351,7 @@ test("server の都合で変換を終えられなかった写真は送り直せ�
   expect(server.images()).toHaveLength(1);
 }, 10_000);
 
-test("写真を送っている間に Dialog を閉じて画面を離れようとすると確かめ、残ると同じ写真を再び開ける", async () => {
+test("画像を送っている間に Dialog を閉じて画面を離れようとすると確かめ、残ると同じ画像を再び開ける", async () => {
   const held = holdUploads();
   renderApp({ path: "/images", routes: held.routes });
   await dropPhotos("dusk.jpg");
@@ -361,7 +361,7 @@ test("写真を送っている間に Dialog を閉じて画面を離れようと
   await userEvent.click(within(upload).getByRole("button", { name: "閉じる" }));
   await waitFor(() => {
     expect(document.activeElement).toBe(
-      screen.getByRole("button", { name: "写真を追加" }),
+      screen.getByRole("button", { name: "画像を追加" }),
     );
   });
   await userEvent.click(
@@ -371,20 +371,20 @@ test("写真を送っている間に Dialog を閉じて画面を離れようと
   );
 
   const dialog = await screen.findByRole("dialog", {
-    name: "写真の追加を終了しますか？",
+    name: "画像の追加を終了しますか？",
   });
 
   await userEvent.click(
     within(dialog).getByRole("button", { name: "この画面に残る" }),
   );
   await held.answer();
-  await userEvent.click(screen.getByRole("button", { name: "写真を追加" }));
+  await userEvent.click(screen.getByRole("button", { name: "画像を追加" }));
   expect(
-    await screen.findByRole("link", { name: /写真を見る/v }),
+    await screen.findByRole("link", { name: /画像を見る/v }),
   ).toBeDefined();
 });
 
-test("セッションが切れたら、確かめずにログインの画面へ移り、残りの写真を送らない", async () => {
+test("セッションが切れたら、確かめずにログインの画面へ移り、残りの画像を送らない", async () => {
   const held = holdUploads();
 
   const { calls } = renderApp({ path: "/images", routes: held.routes });

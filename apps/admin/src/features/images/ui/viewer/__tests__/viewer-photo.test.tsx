@@ -22,16 +22,16 @@ const photo = (id: string) => {
 };
 
 describe("ViewerPhoto", () => {
-  test("配信に失敗した写真は手動で取り直し、失敗を繰り返したときは知らせる", async () => {
+  test("配信に失敗した画像は手動で取り直し、失敗を繰り返したときは知らせる", async () => {
     renderWithI18n(photo("a"), "ja");
     const status = screen.getByRole("status");
     expect(status.textContent).toBe("");
     await waitFor(() => {
-      expect(status.textContent).toContain("写真を読み込んでいます");
+      expect(status.textContent).toContain("画像を読み込んでいます");
     });
     fireEvent.error(screen.getByAltText("山並み"));
     expect(screen.getByRole("alert").textContent).toContain(
-      "写真を読み込めませんでした",
+      "画像を読み込めませんでした",
     );
     const firstAttempt = screen.getByAltText("山並み");
     fireEvent.click(screen.getByRole("button", { name: "もう一度試す" }));

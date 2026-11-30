@@ -25,5 +25,5 @@ export const Back: Story = {
 export const Forward: Story = { args: { variant: "forward" } };
 
 export const Block: Story = {
-  args: { href: "/", variant: "block", children: "写真と文字を包む中身" },
+  args: { href: "/", variant: "block", children: "画像と文字を包む中身" },
 };

@@ -5,16 +5,16 @@ import { focusAfterRetry } from "@/features/images/upload/logic/upload-view";
 
 /** 送り直しと結果を閉じる操作と、その後に focus を引き継ぐ先。 */
 type RetryFocusOptions = {
-  /** 写真を送り直す関数。 */
+  /** 画像を送り直す関数。 */
   readonly retry: (id: number) => void;
-  /** 送り終えた写真の結果を閉じる関数。 */
+  /** 送り終えた画像の結果を閉じる関数。 */
   readonly clear: () => void;
 };
 
 /** 送り直しや結果を閉じる操作で押したボタンが消えても、focus を次の操作へ引き継ぐ。 */
 export const useRetryFocus = ({ retry, clear }: RetryFocusOptions) => {
   const addButton = useRef<HTMLButtonElement>(null);
-  const retrying = useRef<number>(undefined); // 送り直しが済んだら focus を移す写真
+  const retrying = useRef<number>(undefined); // 送り直しが済んだら focus を移す画像
 
   const retryWithFocus = useCallback(
     (id: number): void => {

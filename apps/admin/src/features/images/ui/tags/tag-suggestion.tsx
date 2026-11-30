@@ -9,7 +9,7 @@ type Props = {
   id: string;
   /** 候補に表示するタグ名。 */
   name: string;
-  /** タグを使っている写真の枚数。 */
+  /** タグを使っている画像の枚数。 */
   detail: ReactNode;
   /** 絞り込みでの選択状態。 */
   selected?: boolean;

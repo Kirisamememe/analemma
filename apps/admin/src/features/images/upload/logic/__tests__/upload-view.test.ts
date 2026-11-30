@@ -8,7 +8,7 @@ import {
   toStatusLabel,
 } from "@/features/images/upload/logic/upload-view";
 
-describe("送る写真の一覧の見せ方", () => {
+describe("送る画像の一覧の見せ方", () => {
   test("状態ごとの見せ方を決めること", () => {
     expect(
       (["waiting", "sending", "added", "failed"] as const).map((status) =>
@@ -17,14 +17,14 @@ describe("送る写真の一覧の見せ方", () => {
     ).toEqual(["neutral", "info", "success", "danger"]);
   });
 
-  test("送り直しは、送れなかった写真で押せ、送り直している間は送信中にし、ほかでは出さないこと", () => {
+  test("送り直しは、送れなかった画像で押せ、送り直している間は送信中にし、ほかでは出さないこと", () => {
     expect(retryAction({ status: "failed" })).toBe("ready");
     expect(retryAction({ status: "sending", retried: true })).toBe("pending");
     expect(retryAction({ status: "unsupported", retried: true })).toBe("none");
     expect(retryAction({ status: "sending" })).toBe("none");
   });
 
-  test("変換中は進んでいる見せ方に、変換できなかった写真は失敗の見せ方にし、server の都合の失敗だけ送り直せること", () => {
+  test("変換中は進んでいる見せ方に、変換できなかった画像は失敗の見せ方にし、server の都合の失敗だけ送り直せること", () => {
     expect(
       (["converting", "unreadable", "interrupted"] as const).map((status) =>
         toProgressTone(status),
@@ -42,7 +42,7 @@ describe("送る写真の一覧の見せ方", () => {
     expect(retryAction({ status: "converting" })).toBe("none");
   });
 
-  test("送り直しが済んだら、足せた写真は結果へ、ほかは追加のボタンへ focus を引き継ぐこと", () => {
+  test("送り直しが済んだら、足せた画像は結果へ、ほかは追加のボタンへ focus を引き継ぐこと", () => {
     expect(focusAfterRetry({ status: "sending" })).toBeUndefined();
     expect(focusAfterRetry({ status: "replacing" })).toBeUndefined();
     expect(focusAfterRetry({ status: "added", imageId: "x" })).toBe("result");

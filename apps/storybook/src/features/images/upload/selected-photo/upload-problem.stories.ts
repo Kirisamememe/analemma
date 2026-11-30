@@ -8,7 +8,7 @@ const problem = {
   show: undefined,
 } as const;
 
-/** 見本では、写真を開かない。 */
+/** 見本では、画像を開かない。 */
 const show = (): void => undefined;
 
 const meta = {

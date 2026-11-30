@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 
-/** 写真の上の操作を、マウスとタッチそれぞれの入力で開閉する。 */
+/** 画像の上の操作を、マウスとタッチそれぞれの入力で開閉する。 */
 export const usePhotoOverlay = () => {
   const firstTap = useRef(false);
   const [input, setInput] = useState<"mouse" | "touch" | null>(null);

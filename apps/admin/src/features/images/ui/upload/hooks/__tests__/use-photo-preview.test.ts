@@ -4,7 +4,7 @@ import { describe, expect, test } from "bun:test";
 import { usePhotoPreview } from "../use-photo-preview";
 
 describe("usePhotoPreview", () => {
-  test("写真を差し替えると、それまでの読み込み失敗を引き継がない", () => {
+  test("画像を差し替えると、それまでの読み込み失敗を引き継がない", () => {
     const { result, rerender } = renderHook(
       ({ source }) => usePhotoPreview(source, "/media/preview.avif"),
       { initialProps: { source: "/media/one.avif" } },

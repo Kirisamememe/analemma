@@ -14,13 +14,13 @@ type PhotoPointer = Pick<
 >;
 
 type GestureOptions = {
-  /** スワイプを始める写真の ID。 */
+  /** スワイプを始める画像の ID。 */
   photoId?: string | undefined;
-  /** 写真や情報を取得しているか。 */
+  /** 画像や情報を取得しているか。 */
   disabled?: boolean;
 };
 
-/** 写真のタップとスワイプを扱う。 */
+/** 画像のタップとスワイプを扱う。 */
 export const usePhotoGestures = (
   onSwipe: (direction: "previous" | "next") => void,
   { photoId, disabled = false }: GestureOptions = {},
@@ -28,7 +28,7 @@ export const usePhotoGestures = (
   const touch = useRef<{
     /** 指を置いたときのイベント。 */
     event: PhotoPointer;
-    /** 指を置いた写真の ID。 */
+    /** 指を置いた画像の ID。 */
     photoId: string | undefined;
   }>(undefined);
 

@@ -10,7 +10,7 @@ import { renderWithI18n } from "@/testing/render-with-i18n";
 
 afterEach(cleanup);
 
-test("送り直した写真の名前・状態・リンクを切り替え、消えた再送ボタンから写真のリンクへ focus を移す", async () => {
+test("送り直した画像の名前・状態・リンクを切り替え、消えた再送ボタンから画像のリンクへ focus を移す", async () => {
   const photo = { id: 3, file: new File(["photo"], "lake.jpg") };
   const retry = mock<(id: number) => void>();
 
@@ -42,7 +42,7 @@ test("送り直した写真の名前・状態・リンクを切り替え、消�
   view.rerender(
     <Status upload={{ ...photo, status: "added", imageId: "lake" }} />,
   );
-  const link = screen.getByRole("link", { name: /lake\.jpg.*写真を見る/v });
+  const link = screen.getByRole("link", { name: /lake\.jpg.*画像を見る/v });
   expect(link.getAttribute("href")).toBe("/images/lake");
   expect(screen.getByText("追加済み")).toBeDefined();
   expect(document.activeElement).toBe(link);

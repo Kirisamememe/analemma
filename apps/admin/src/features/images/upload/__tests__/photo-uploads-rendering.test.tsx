@@ -27,7 +27,7 @@ import { withAppProviders } from "@/testing/hook-wrappers";
 afterEach(cleanup);
 
 const holdUploads = () => {
-  const server = createImageRoutes([{ title: "前からある写真" }]);
+  const server = createImageRoutes([{ title: "前からある画像" }]);
   const upload = server.routes["admin/images/upload"];
   const waiting: ((reply?: FakeReply<"admin/images/upload">) => void)[] = [];
 
@@ -67,14 +67,14 @@ const dropPhotos = async (...names: readonly string[]): Promise<void> => {
     );
   }
 
-  const target = await screen.findByRole("button", { name: "写真を追加" });
+  const target = await screen.findByRole("button", { name: "画像を追加" });
 
   fireEvent.dragEnter(target, { dataTransfer: data });
   fireEvent.dragOver(target, { dataTransfer: data });
   fireEvent.drop(target, { dataTransfer: data });
 };
 
-test("選択していない写真が送信に失敗しても入力欄を保ち、画像の一覧を描き直さない", async () => {
+test("選択していない画像が送信に失敗しても入力欄を保ち、画像の一覧を描き直さない", async () => {
   const held = holdUploads();
   const app = createTestApp({ path: "/images", routes: held.routes });
 
@@ -104,7 +104,7 @@ test("選択していない写真が送信に失敗しても入力欄を保ち�
 
   await dropPhotos("a.jpg", "b.jpg", "c.jpg");
   await held.answer();
-  await screen.findByRole("link", { name: /写真を見る/v });
+  await screen.findByRole("link", { name: /画像を見る/v });
   await held.answer();
 
   await waitFor(() => {
@@ -123,7 +123,7 @@ test("選択していない写真が送信に失敗しても入力欄を保ち�
   expect(listCommits).toHaveLength(committed);
 });
 
-test("原稿に1文字入力してもDialog全体を描き直さず、次に選んだ写真とは別々の値を保つ", async () => {
+test("原稿に1文字入力してもDialog全体を描き直さず、次に選んだ画像とは別々の値を保つ", async () => {
   const held = holdUploads();
   const app = createTestApp({ path: "/images", routes: held.routes });
   await app.router.load();
@@ -244,7 +244,7 @@ test("変換の結果を取り直している間は、Dialog もカルーセル�
   expect([dialog.mock.calls.length, rail.mock.calls.length]).toEqual(rendered);
 }, 10_000);
 
-test("写真追加でタグを付け外ししても他のカプセルと入力欄、カルーセルを保つ", async () => {
+test("画像追加でタグを付け外ししても他のカプセルと入力欄、カルーセルを保つ", async () => {
   const tags = ["森", "海"].map((name) => ({ id: crypto.randomUUID(), name }));
   const server = createImageRoutes({ tags, images: [] });
   const app = createTestApp({ path: "/images", routes: server.routes });
@@ -255,7 +255,7 @@ test("写真追加でタグを付け外ししても他のカプセルと入力�
 
   const forest = () =>
     capsule.mock.calls.filter(
-      ([props]) => props.removeLabel === "森をこの写真から外す",
+      ([props]) => props.removeLabel === "森をこの画像から外す",
     ).length;
 
   const user = userEvent.setup();
@@ -273,7 +273,7 @@ test("写真追加でタグを付け外ししても他のカプセルと入力�
   await user.click(screen.getByRole("button", { name: "タグを付ける" }));
 
   const picker = within(
-    await screen.findByRole("dialog", { name: "写真に付けるタグ" }),
+    await screen.findByRole("dialog", { name: "画像に付けるタグ" }),
   );
 
   await user.click(await picker.findByRole("button", { name: "森" }));
@@ -288,10 +288,10 @@ test("写真追加でタグを付け外ししても他のカプセルと入力�
   await user.click(picker.getByRole("button", { name: "海" }));
   await user.keyboard("{Escape}");
   await user.click(
-    screen.getByRole("button", { name: "海をこの写真から外す" }),
+    screen.getByRole("button", { name: "海をこの画像から外す" }),
   );
   expect(
-    screen.queryByRole("button", { name: "海をこの写真から外す" }),
+    screen.queryByRole("button", { name: "海をこの画像から外す" }),
   ).toBeNull();
   await user.type(screen.getByRole("textbox", { name: "タイトル" }), "森の道");
   expect([

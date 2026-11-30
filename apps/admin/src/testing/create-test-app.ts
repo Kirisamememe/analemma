@@ -22,7 +22,7 @@ export type TestAppOptions = {
   readonly path: string;
   /** 作り物の server の応答。 */
   readonly routes: FakeRoutes;
-  /** 写真の送信中に作り物の進み具合を通知する。 */
+  /** 画像の送信中に作り物の進み具合を通知する。 */
   readonly uploadProgress?: FakeUploadProgress | undefined;
   /** 作り物の認証器。 */
   readonly authenticator?: Authenticator;

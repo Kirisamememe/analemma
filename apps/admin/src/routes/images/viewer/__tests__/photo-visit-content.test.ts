@@ -30,8 +30,8 @@ const open = () => {
   return { server, first, second, ...app };
 };
 
-describe("写真を送るときの表示", () => {
-  test("次の写真を読み込むまで元の写真と情報を保ち、読み終えた img をそのまま表示する", async () => {
+describe("画像を送るときの表示", () => {
+  test("次の画像を読み込むまで元の画像と情報を保ち、読み終えた img をそのまま表示する", async () => {
     const { first, second, history } = open();
     const panel = await screen.findByRole("complementary");
     const old = screen.getByRole("img", { name: first.alt ?? "" });
@@ -91,7 +91,7 @@ describe("写真を送るときの表示", () => {
       ).toBe("fetching");
     });
     expect(
-      screen.getByText("写真の情報を読み込んでいます。", {
+      screen.getByText("画像の情報を読み込んでいます。", {
         selector: "span:not(.sr-only)",
       }),
     ).toBeDefined();

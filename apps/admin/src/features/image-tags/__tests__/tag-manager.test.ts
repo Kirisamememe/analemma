@@ -162,7 +162,7 @@ test("削除を確認する間にタグが使われたら、理由を知らせ�
   await user.click(button("削除する"));
   const photo = server.images()[0];
 
-  if (!photo) throw new Error("タグを付ける写真がありません");
+  if (!photo) throw new Error("タグを付ける画像がありません");
 
   routes["admin/images/addTag"]({ id: photo.id, tagId: unused.id });
   await act(async () => {

@@ -63,8 +63,8 @@ const imageId = (title: string) => {
 };
 
 const content = {
-  caption: "写真",
-  profile: { note: "写真" },
+  caption: "画像",
+  profile: { note: "画像" },
   rows: [{ portrait: imageId("港の灯り") }, { portrait: missing }],
 };
 

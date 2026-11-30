@@ -21,7 +21,7 @@ const radio = tv({
   },
 });
 
-/** 写真の上に選択状態を表示する radio。 */
+/** 画像の上に選択状態を表示する radio。 */
 export const ImageRadio = ({
   checked = false,
   disabled,

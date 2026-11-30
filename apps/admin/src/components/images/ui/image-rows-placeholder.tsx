@@ -18,13 +18,13 @@ const PLACEHOLDERS = [
   { key: "j", aspect: 1.5 },
 ] as const;
 
-/** 写真の骨組みに渡す値。 */
+/** 画像の骨組みに渡す値。 */
 type ImageRowsPlaceholderProps = {
   /** 読み込んでいることを伝える文言。 */
   label: string;
 };
 
-/** 一覧を読み込む間に、写真の形の灰色の枠を並べる骨組み。 */
+/** 一覧を読み込む間に、画像の形の灰色の枠を並べる骨組み。 */
 export const ImageRowsPlaceholder = ({
   label,
 }: ImageRowsPlaceholderProps): ReactNode => {

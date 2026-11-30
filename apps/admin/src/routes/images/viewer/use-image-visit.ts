@@ -8,11 +8,11 @@ type Image = ApiOutputs["admin"]["images"]["get"];
 type Visit = {
   /** 現在の URL の画像。 */
   id: string;
-  /** 現在、情報と一緒に表示している写真。 */
+  /** 現在、情報と一緒に表示している画像。 */
   shown?: Image;
 };
 
-/** URL と表示中の写真を照らし合わせ、次の写真の準備を待つ。 */
+/** URL と表示中の画像を照らし合わせ、次の画像の準備を待つ。 */
 export const useImageVisit = (id: string) => {
   const query = useImage(id, { keepDataOnRefreshError: true });
   const [visit, setVisit] = useState<Visit>({ id });
