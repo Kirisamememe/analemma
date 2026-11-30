@@ -4,12 +4,12 @@ import { ActionList } from "@analemma/ui/primitives/collections";
 
 import { TagRow } from "./tag-row";
 
-import type { TagEdit } from "@/features/image-tags/queries/manage-image-tags";
-import type { ImageTag } from "@/queries/image-tags-query";
+import type { TagEdit } from "@/features/tags/queries/manage-tags";
+import type { Tag } from "@/queries/tags-query";
 
 type Props = {
   /** server が返す順のタグ。 */
-  tags: readonly ImageTag[];
+  tags: readonly Tag[];
   /** タグの編集を始める関数。 */
   onEdit: (edit: TagEdit) => void;
 };

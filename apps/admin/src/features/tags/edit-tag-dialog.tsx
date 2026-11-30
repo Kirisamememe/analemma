@@ -10,13 +10,10 @@ import {
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
-import {
-  editImageTag,
-  type TagEdit,
-} from "@/features/image-tags/queries/manage-image-tags";
-import { TagNameForm } from "@/features/image-tags/tag-name-form";
+import { editTag, type TagEdit } from "@/features/tags/queries/manage-tags";
+import { TagNameForm } from "@/features/tags/tag-name-form";
 import { useTranslate } from "@/i18n/use-translate";
-import { type ImageTag, invalidateImageTags } from "@/queries/image-tags-query";
+import { type Tag, invalidateTags } from "@/queries/tags-query";
 
 const FAILURES = {
   NAME_TAKEN: "tagManager.duplicate",
@@ -28,7 +25,7 @@ type Props = {
   /** 操作の種類と対象。 */
   edit: TagEdit;
   /** 現在登録されているタグ。 */
-  tags: readonly ImageTag[];
+  tags: readonly Tag[];
   /** Dialog を開いているか。 */
   isOpen: boolean;
   /** Dialog を閉じる関数。 */
@@ -54,9 +51,9 @@ export const EditTagDialog = ({
   };
 
   const saving = useApiMutation({
-    send: async (change: TagEdit) => editImageTag(api, change),
+    send: async (change: TagEdit) => editTag(api, change),
     onSuccess: async (result) => {
-      await invalidateImageTags(cache);
+      await invalidateTags(cache);
 
       if (result._tag === "Succeeded") {
         close();
@@ -68,7 +65,7 @@ export const EditTagDialog = ({
       }
     },
     onError: () => {
-      void invalidateImageTags(cache);
+      void invalidateTags(cache);
       failure.show(t("tagManager.editFailed"));
     },
   });

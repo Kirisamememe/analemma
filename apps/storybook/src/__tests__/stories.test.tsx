@@ -43,11 +43,11 @@ import * as routesLoginPage from "../routes/auth/login-page.stories";
 import * as routesDeployTokensPage from "../routes/deploy-tokens/deploy-tokens-page.stories";
 import * as routesImageTagLibrary from "../routes/images/image-tag-library.stories";
 import * as routesImagesPage from "../routes/images/images-page.stories";
-import * as routesImageTagsPage from "../routes/images/tags/image-tags-page.stories";
 import * as routesImageViewerPage from "../routes/images/viewer/image-viewer-page.stories";
 import * as routesPageModuleEditor from "../routes/page-modules/page-module-editor.stories";
 import * as routesPageModulesPage from "../routes/page-modules/page-modules-page.stories";
 import * as routesSecurityPage from "../routes/security-page.stories";
+import * as routesTagsPage from "../routes/tags/tags-page.stories";
 import * as layoutAppShell from "../ui/layout/app-shell.stories";
 import * as layoutCenter from "../ui/layout/center.stories";
 import * as layoutCluster from "../ui/layout/cluster.stories";
@@ -100,7 +100,7 @@ import * as specimensTypography from "../ui/specimens/typography.stories";
 const MODULES = {
   "features/images/tags/tag-search-field.stories.tsx": tagSearchField,
   "routes/images/image-tag-library.stories.ts": routesImageTagLibrary,
-  "routes/images/tags/image-tags-page.stories.ts": routesImageTagsPage,
+  "routes/tags/tags-page.stories.ts": routesTagsPage,
   "features/images/ui/tags/assigned-tag.stories.ts": assignedTag,
   "ui/primitives/navigation/scroll/scroll-view.stories.tsx":
     primitivesScrollView,

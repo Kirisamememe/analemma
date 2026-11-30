@@ -1,6 +1,6 @@
 import type { ApiClient, ApiInputs } from "@/api/api-types";
 import { callApi } from "@/api/call-api";
-import { createImageTag } from "@/queries/image-tags-query";
+import { createTag } from "@/queries/tags-query";
 
 /** タグの作成、改名、削除で使用する操作と入力。 */
 export type TagEdit =
@@ -9,10 +9,10 @@ export type TagEdit =
       ApiInputs["admin"]["tags"]["rename"]);
 
 /** タグを作成し、名前を変え、または未使用のタグを削除する。 */
-export const editImageTag = (api: ApiClient, edit: TagEdit) => {
+export const editTag = (api: ApiClient, edit: TagEdit) => {
   switch (edit.kind) {
     case "create":
-      return createImageTag(api, edit.name);
+      return createTag(api, edit.name);
     case "rename":
       return callApi(api.admin.tags.rename({ id: edit.id, name: edit.name }), [
         "NAME_TAKEN",

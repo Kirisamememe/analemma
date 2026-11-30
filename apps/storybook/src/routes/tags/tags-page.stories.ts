@@ -21,9 +21,9 @@ const withSampleTags = (): FakeRoutes => {
 };
 
 const meta = {
-  title: "screens/ImageTags",
+  title: "screens/Tags",
   component: AppPreview,
-  args: { path: "/images/tags", createRoutes: withSampleTags },
+  args: { path: "/tags", createRoutes: withSampleTags },
   argTypes: { path: { control: false }, createRoutes: { control: false } },
   parameters: { layout: "fullscreen", contentLang: null, stage: null },
 } satisfies Meta<typeof AppPreview>;

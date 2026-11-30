@@ -42,7 +42,7 @@ export const ImagesPage = (): ReactNode => {
       <Stack gap={8}>
         <ImageUploads
           imageHref={imageHref}
-          manageHref={router.buildLocation({ to: "/images/tags" }).href}
+          manageHref={router.buildLocation({ to: "/tags" }).href}
         />
         <div ref={restorePosition}>
           <Stack gap={4}>

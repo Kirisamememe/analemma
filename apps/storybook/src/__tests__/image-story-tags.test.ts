@@ -4,11 +4,11 @@ import images, {
   ManyImages,
   UploadCarousel,
 } from "../routes/images/images-page.stories";
-import { FromImages } from "../routes/images/tags/image-tags-page.stories";
 import viewer, {
   DelayedNavigation,
   TagCreateRetry,
 } from "../routes/images/viewer/image-viewer-page.stories";
+import { FromImages } from "../routes/tags/tags-page.stories";
 
 import { createFakeApi } from "@/testing/create-fake-api";
 

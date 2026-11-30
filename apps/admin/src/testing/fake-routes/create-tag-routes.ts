@@ -17,7 +17,7 @@ type Library = {
 };
 
 /** 管理用のタグと画像への割り当てを保持する、テストと story 用の応答。 */
-export const createImageTagRoutes = (
+export const createTagRoutes = (
   initialTags: readonly TagSeed[],
   library: Library,
 ) => {

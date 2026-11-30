@@ -22,11 +22,11 @@ import { QueryContent } from "@/components/query-content";
 import { LibraryBand } from "@/features/images/ui/tags/library-band";
 import { useTranslate } from "@/i18n/use-translate";
 import {
-  createImageTag,
-  imageTagsQueryKey,
-  invalidateImageTags,
-  loadImageTags,
-} from "@/queries/image-tags-query";
+  createTag,
+  tagsQueryKey,
+  invalidateTags,
+  loadTags,
+} from "@/queries/tags-query";
 
 type Target =
   | Readonly<Record<"imageId", string>>
@@ -69,8 +69,8 @@ export const ImageTagEditor = ({
   const failure = useFailureToast();
 
   const query = useApiQuery({
-    key: imageTagsQueryKey(),
-    load: () => loadImageTags(api),
+    key: tagsQueryKey(),
+    load: () => loadTags(api),
   });
 
   const catalog = query._tag === "Loaded" ? query.data.tags : [];
@@ -92,7 +92,7 @@ export const ImageTagEditor = ({
 
       if ("tag" in action) tag = action.tag;
       else {
-        const created = await createImageTag(api, action.name);
+        const created = await createTag(api, action.name);
 
         if (created._tag === "Failed") {
           return "imageTagEditor.nameTaken" as const;
@@ -121,12 +121,12 @@ export const ImageTagEditor = ({
       else if ("name" in action) action.onAssigned();
 
       if ("imageId" in target || "name" in action) {
-        await invalidateImageTags(cache);
+        await invalidateTags(cache);
       }
     },
     onError: () => {
       failure.show(t("imageTagEditor.changeFailed"));
-      void invalidateImageTags(cache);
+      void invalidateTags(cache);
     },
   });
 

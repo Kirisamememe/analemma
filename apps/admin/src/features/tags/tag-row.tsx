@@ -4,13 +4,13 @@ import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { ActionListRow } from "@analemma/ui/primitives/collections";
 
-import type { TagEdit } from "./queries/manage-image-tags";
+import type { TagEdit } from "./queries/manage-tags";
 
 import { TagPrints } from "@/features/images/ui/tags/tag-prints";
 import { useTranslate } from "@/i18n/use-translate";
-import type { ImageTag } from "@/queries/image-tags-query";
+import type { Tag } from "@/queries/tags-query";
 
-type TagRowProps = Pick<ImageTag, "id" | "name" | "imageCount"> & {
+type TagRowProps = Pick<Tag, "id" | "name" | "imageCount"> & {
   /** この行の編集を始める操作。 */
   onEdit: (edit: TagEdit) => void;
   /** 1枚目のサムネイルのURL。 */

@@ -4,8 +4,8 @@ import { afterEach, expect, spyOn, test } from "bun:test";
 
 import * as buttons from "@analemma/ui/primitives/button";
 
-import * as tagList from "@/features/image-tags/tag-list";
 import * as prints from "@/features/images/ui/tags/tag-prints";
+import * as tagList from "@/features/tags/tag-list";
 import type { FakeReply } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply } from "@/testing/fake-routes/fake-replies";
@@ -64,7 +64,7 @@ test("名前が重複している間は保存を止めて、作成・改名・�
   const rendered = spyOn(tagList, "TagList");
 
   try {
-    renderApp({ path: "/images/tags", routes: createServer().routes });
+    renderApp({ path: "/tags", routes: createServer().routes });
     await findRow("山");
     const initial = mountainRenders();
     expect(initial).toBeGreaterThan(0);
@@ -115,7 +115,7 @@ test("server が返す順のまま並べ、行には名前の変更と、使っ�
     images: [{ title: "稜線", tags: [mountain] }],
   }).routes;
 
-  renderApp({ path: "/images/tags", routes });
+  renderApp({ path: "/tags", routes });
   const row = await findRow("山");
   expect(rows()).toEqual(["山1枚", `${unused.name}0枚`]);
   expect(
@@ -136,7 +136,7 @@ test("一覧の読み込みをやり直し、保存に失敗した名前を同�
   let offline = true;
   let cannotSave = true;
   renderApp({
-    path: "/images/tags",
+    path: "/tags",
     routes: {
       ...routes,
       "admin/tags/list": () =>
@@ -170,7 +170,7 @@ test("削除を確認する間にタグが使われたら、理由を知らせ�
   const { routes } = server;
   const held = Promise.withResolvers<FakeReply<"admin/tags/delete">>();
   renderApp({
-    path: "/images/tags",
+    path: "/tags",
     routes: { ...routes, "admin/tags/delete": () => held.promise },
   });
   await user.click(
@@ -191,4 +191,19 @@ test("削除を確認する間にタグが使われたら、理由を知らせ�
     screen.queryByRole("button", { name: "プリント候補を削除" }),
   ).toBeNull();
   expect(within(await findRow(unused.name)).getByText("1枚")).toBeDefined();
+});
+
+test("タグが無ければ、一覧の代わりにまだ無いことを出し、作ると一覧に替える", async () => {
+  const user = userEvent.setup();
+  renderApp({ path: "/tags", routes: createImageRoutes().routes });
+
+  expect(await screen.findByText("タグはまだありません")).toBeDefined();
+  expect(within(screen.getByRole("main")).queryByRole("list")).toBeNull();
+
+  await user.click(button("タグを追加"));
+  await user.type(screen.getByRole("textbox", { name: /タグ名/v }), "山");
+  await user.click(button("保存"));
+
+  await findRow("山");
+  expect(screen.queryByText("タグはまだありません")).toBeNull();
 });

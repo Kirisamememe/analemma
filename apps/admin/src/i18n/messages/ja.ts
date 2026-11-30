@@ -156,8 +156,10 @@ export const ja = {
   "security.title": "セキュリティ",
   "security.description":
     "この管理画面へのログインに使う、パスキーとセッション。",
-  "tagManager.title": "タグ管理",
-  "tagManager.count": "{{count}}件",
+  "tagManager.title": "タグ",
+  "tagManager.description":
+    "画像などを整理するためのタグ。名前の変更と、使っていないタグの削除ができます。",
+  "tagManager.manage": "タグ管理",
   "tagManager.images": "{{count}}枚",
   "tagManager.add": "タグを追加",
   "tagManager.name": "タグ名",
@@ -175,6 +177,8 @@ export const ja = {
   "tagManager.editFailed":
     "タグの変更を保存できませんでした。もう一度試してください。",
   "tagManager.loadFailed": "タグを読み込めませんでした",
+  "tagManager.emptyTitle": "タグはまだありません",
+  "tagManager.emptyDescription": "作ったタグは、ここに並びます。",
   "passkeys.title": "パスキー",
   "passkeys.add": "パスキーを追加",
   "passkeys.addDescription":

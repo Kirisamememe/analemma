@@ -29,7 +29,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Library: Story = {};
-export const Management: Story = { args: { path: "/images/tags" } };
+export const Management: Story = { args: { path: "/tags" } };
 
 const pathWithTags = (...names: string[]) => {
   const ids = taggedLibrary.tags

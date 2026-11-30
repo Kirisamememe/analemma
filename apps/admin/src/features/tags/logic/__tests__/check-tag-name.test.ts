@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { checkTagName } from "@/features/image-tags/logic/check-tag-name";
+import { checkTagName } from "@/features/tags/logic/check-tag-name";
 
 describe("タグ名", () => {
   test("前後の空白を取り除いて既存の名前との重複を確かめる", () => {

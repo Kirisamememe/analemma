@@ -153,8 +153,10 @@ export const en = {
   "security.title": "Security",
   "security.description":
     "Passkeys and sessions used to sign in to this admin panel.",
-  "tagManager.title": "Manage tags",
-  "tagManager.count": "Tags: {{count}}",
+  "tagManager.title": "Tags",
+  "tagManager.description":
+    "Tags for organizing your images and other content. Rename them, or delete the ones you no longer use.",
+  "tagManager.manage": "Manage tags",
   "tagManager.images": "Images: {{count}}",
   "tagManager.add": "Add tag",
   "tagManager.name": "Tag name",
@@ -171,6 +173,8 @@ export const en = {
   "tagManager.inUse": "This tag is in use and cannot be deleted.",
   "tagManager.editFailed": "Could not save the tag change. Please try again.",
   "tagManager.loadFailed": "Could not load tags",
+  "tagManager.emptyTitle": "No tags yet",
+  "tagManager.emptyDescription": "Tags you create will be listed here.",
   "passkeys.title": "Passkeys",
   "passkeys.add": "Add a passkey",
   "passkeys.addDescription":
