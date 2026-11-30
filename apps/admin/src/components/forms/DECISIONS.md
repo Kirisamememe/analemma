@@ -10,8 +10,9 @@
 フォームは `form.AppForm` の中に `form.Form` を置いて組む。`form.Form` は、送ったときに `form.handleSubmit` を呼び、送信の検証と `onSubmit` の間は Enter で送り直させない。`onSubmit` が応答を待たずに終わるときは、送っている間を `isPending` で渡す。server が断った入力は `validationErrors` で渡す。`field.TextField` は React Aria Components の `validationBehavior="aria"` を指定する。必須の状態を伝えながら、ブラウザが送信を先に止めるのを防ぎ、TanStack Form の validator が出す誤りの知らせを入力欄に結び付ける。blur で出た誤りを直した直後の Enter でも、現在の値を検証して送れるように `canSubmitWhenInvalid` を使う。
 
 ```tsx
+import { Button } from "@analemma/ui/primitives/button";
+
 import { useAppForm } from "@/components/forms";
-import { Button } from "@/ui/primitives/button";
 
 const form = useAppForm({
   canSubmitWhenInvalid: true,

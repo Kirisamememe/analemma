@@ -66,10 +66,10 @@
   - 足さなかったもの:`react-perf` の4つ(JSX の props に、その場で作った関数・オブジェクト・配列・JSX を渡さない)は、React Compiler が memo 化するので要らない(`apps/admin/DECISIONS.md` の「React Compiler」)。`hook-use-state` は、setter を使わない `const [store] = useState(create)`(1回だけ作る値)も止めるので足さない。`jsx-handler-names` は、handler の名前を `handle…` に限り、hook が返す操作の名前(`retry`・`finish`)と合わない。`jsx-props-no-spreading` と `forbid-*` は、`project/styling-boundary` が同じことをより狭く止めている。class の中身のルール(`no-set-state` など)は、class を書けないので要らない。
   - fixture で確かめるのは、書き方・誤り・深さ・文言の11個。React Compiler の診断と、`jsx-pascal-case`・`jsx-filename-extension` は fixture を置いていない。
 - **1ファイルに component を1つ**(`react/no-multi-comp`。ユーザーが決めた):`restriction` の category は有効にしていないので、名前を書いて足す。export しない補助の component も数える。`max-exported-functions` は、コードが200行以下のファイルを数えないので、`.tsx` に component を幾つでも並べられた。管理画面と ui の package の `src/` と、Storybook のアプリの `.storybook/` に掛ける。story とテストは、見せるためや確かめるための包む component を同じファイルに書くので外す。テストの補助(`src/testing/`)も外す。渡された client や router を閉じ込めた包みを作る関数を、1つのファイルに並べるため。
-- **`ui/` の import**(ユーザーが決めた):`ui/` の製品のコードで import できるものを、許可の一覧で書く。`react`・`react-dom` と、`ui/` の中のモジュール(`@/ui/` か `./` で書く)だけを通し、場所ごとに、その場所のライブラリを足す(`ui/primitives/` は `react-aria-components`・`react-aria`・`@internationalized/date`、`Icon` の部品は、それに加えて `lucide-react`、`ui/tv.ts` は `tailwind-variants/config`)。
+- **`ui/` の import**(ユーザーが決めた):`ui/` の製品のコードで import できるものを、許可の一覧で書く。`react`・`react-dom` と、`ui/` の中のモジュール(`@analemma/ui/` か `./` で書く)だけを通し、場所ごとに、その場所のライブラリを足す(`ui/primitives/` は `react-aria-components`・`react-aria`・`@internationalized/date`、`Icon` の部品は、それに加えて `lucide-react`、`ui/tv.ts` は `tailwind-variants/config`)。
   - 禁止の一覧(業務と配線のフォルダと、contract・oRPC・TanStack のライブラリを挙げる)では、挙げ忘れたフォルダ(`@/i18n`)や、新しく入れたライブラリが通る。デザインシステムが、対応する言語の一覧・router・API の型・訳を知っていた。
-  - `../` で始まる相対パスは通さない。パスの形だけでは、`ui/` の外へ出るかを見分けられない。親のフォルダのモジュールは `@/ui/` で書く。
-  - features の import と同じ、`eslint/no-restricted-imports` の否定の pattern で書く(下の「管理画面の feature の import」)。Oxlint は、否定の pattern で通した import を、同じ設定のほかの pattern でも止めない。層の向き(`@/ui/patterns` など)は、同じ pattern の、否定の後ろに書いて止め直す。
+  - `../` で始まる相対パスは通さない。パスの形だけでは、`ui/` の外へ出るかを見分けられない。親のフォルダのモジュールは `@analemma/ui/` で書く。
+  - features の import と同じ、`eslint/no-restricted-imports` の否定の pattern で書く(下の「管理画面の feature の import」)。Oxlint は、否定の pattern で通した import を、同じ設定のほかの pattern でも止めない。層の向き(`@analemma/ui/patterns` など)は、同じ pattern の、否定の後ろに書いて止め直す。
   - 後の `overrides` がルールごと置き換えるので、`ui/` の全体・`primitives/`・`Icon` の部品・`layout/`・`tv.ts` のそれぞれに、同じ部品から組み立てた設定を書く。Storybook のアプリの story は画面のコードと同じ決まり、テストは管理画面のテストの決まりのまま(どちらも、この許可の一覧を掛けない)。
 - **JSX の中にロジックを書かない**(`project/no-jsx-logic`。ユーザーが決めた):管理画面と ui の package の `src/` の `.tsx`(テスト・`src/testing/` を除く)で、JSX の式の中の、(1) 演算子(`&&`・`||`・`??`・比較・`!`。算術の演算子は数えない)が2つ以上ある出し分けの条件、(2) 出し分けの入れ子(JSX の要素をまたいでも数える)、(3) 3文以上の関数を止める。出し分けに数えるのは、三項と、右辺に JSX を書いた `&&`・`||`・`??` と、JSX の子や三項の枝に直に書いた `&&`(文字列や、名前を付けた値を出すもの)。属性に渡す真偽の式(`isDisabled={a && b}`)と、既定値の `??`・`||` は数えない。props の spread に書いた式も、JSX の式として見る。関数の文は、`if`・`switch`・ループ・`try` の中の文も数える(中の関数の文は数えない)。条件が JSX に埋まると、どの場合に何を描くかを読み取りにくく、テストもできない。込み入った条件は、名前を付けた値か `logic/` の純粋な関数にし、長い処理は、名前を付けた関数か hook にする。lint が止めるのは、JSX の中に書くことまで。条件を部品の本体に移しただけでも通るので、純粋な関数に切り出してテストを書くかは、セルフレビューで見る(`apps/admin/AGENTS.md`)。出し分けの数そのものには上限を置かない(JSX の深さの上限が、部品を分けさせる)。
   - `typescript/return-await`(`in-try-catch`):`try`・`finally` の中と `await using` の後で、`await` を省いた `return` に診断を出す。省くと、返した処理が終わる前に後始末が走り、使っている最中の接続が閉じる。Postgres の用意で実際にこの誤りがあった。型は同じ `Promise` なので型検査では止まらない。ほかの場所の `return` には診断を出さない。テストでも外さない(テストで出るのも同じ誤り)。型付きのルールなので fixture では確かめられない。
@@ -123,7 +123,7 @@ feature が使う外のライブラリは `src/i18n/` と `src/api/` のモジ�
 ライブラリを差し替えるときに調べて直す場所を限るため、feature に渡す形は今使うものに絞る。
 差し替えへの備えは、抽象化の層を増やさず、依存する場所を限ることで担保する。
 
-`eslint/no-restricted-imports` の否定の pattern で、`@analemma/contract`・管理画面内の相対パスと `@/`・`react` を通す。`!react` は `@storybook/react` のように最後の path segment が `react` の import にも一致するので、`*/**/react` でその例外を取り消す。
+`eslint/no-restricted-imports` の否定の pattern で、`@analemma/contract`・`@analemma/ui`・管理画面内の相対パスと `@/`・`react` を通す。`!react` は `@storybook/react` のように最後の path segment が `react` の import にも一致するので、`*/**/react` でその例外を取り消す。
 既存のルールで書けるので、自作のルールは足さない。
 features の import には、この pattern を使う。React Aria Components・lucide-react・tailwind-variants・Node・Bun の import も `**` が止めるため、同じ import への診断は1件で済む。
 テストと story は、描画や作り物の server の組み立てに外のライブラリを使える。
@@ -213,7 +213,7 @@ lint のルールは、書いているときにすぐ気づくための早めの
 - わざと約束を破る fixture を置く `tooling/lint/fixtures/invalid/` は、この検査から外す。
 - 色と文字の見本(`packages/ui/src/specimens/`)と Storybook のアプリ(`apps/storybook/`。story・テスト・設定)は、テストの側(テストとテストの部品)と Storybook のアプリだけが import できる(本番のコードから読むと、色ごとの utility の決まりの外の部品や、Storybook の依存が本番に入る)。テストの部品(`src/testing/`)と同じ検査で止める。管理画面のテストがアプリを import することは、この検査ではなく、lint の `no-cross-workspace-import` と、書いていない依存を import できない lint が止める。
 - テストの部品(`apps/admin/src/testing/` など)を import できるのは、テストと、Storybook のアプリの story だけ。画面の story は、テストと同じ作り物の server と認証器で動かす。story は本番のビルドに入らない(Storybook だけが読む)。
-- server と管理画面の `@/` で始まる import と re-export は、それぞれの `src/` からのパスに直して検査する。相対パスと同じ場所を指せるので、同じ制限をかける。
+- server と管理画面の `@/` で始まる import と re-export は、それぞれの `src/` からのパスに直して検査する。`@analemma/ui/` で始まるものは、ui の `src/` からのパスに直す。どちらも相対パスと同じ場所を指せるので、同じ制限をかける。
 - drizzle-kit が migration を書き出す `apps/server/src/db/migrations/` と、その下のフォルダは、名前と数の検査から外す。drizzle-kit は migration を1件ごとに `20261121073110_create-notes/` のようなフォルダに書き、名前と数はこちらで変えられない。名前の先頭の日時が適用する順番を表すので、kebab-case にもそろえられず、migration は増える一方なので10件にも収まらない。外すのはこのフォルダの下だけで、親の `apps/server/src/db/` では、ほかと同じく1件と数える。
 - 同じ理由で、migration のフォルダは oxfmt の整形からも外す(`.oxfmtrc.json` の `ignorePatterns`)。drizzle-kit が書く `snapshot.json` の配列の折り返しが oxfmt と違い、`bun run check` の整形の確認で落ちた(使い捨ての migration で確かめた)。生成物を整形し直すと、生成し直すたびに差分が出る。SQL と JSON は Oxlint の対象ではないので、lint の設定は変えない。
 - 並べ替えでは `localeCompare` を使わない。テストを書いている途中で、`localeCompare` が実行環境のロケールで順番を変え、テストの期待と食い違った。文字コードの順で並べる。
