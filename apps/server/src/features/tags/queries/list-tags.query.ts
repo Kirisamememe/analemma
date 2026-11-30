@@ -9,6 +9,9 @@ import {
 } from "@/features/tags/queries/tag-order.query";
 import type { DatabaseExecutor } from "@/platform/database";
 
+/** タグの一覧の行。 */
+export type TagListRow = Awaited<ReturnType<typeof listTagRows>>[number];
+
 /** タグを並べる順に、使用枚数と、配信用の画像がある新しい2枚の最小幅を読む。 */
 export const listTagRows = (db: DatabaseExecutor) => {
   const smallest = db
