@@ -32,12 +32,19 @@ const setUp = (state: FakeFixedPageState = STATE) => {
 const rows = (): HTMLElement[] =>
   within(screen.getByRole("main")).getAllByRole("listitem");
 
-const rowTitles = (): string[] =>
-  rows().map(
-    (row) =>
-      within(row).getAllByText(/./v, { selector: "span" }).at(0)?.textContent ??
-      "",
-  );
+const expectRowOrder = (titles: readonly string[]): void => {
+  const editButtons = within(screen.getByRole("main")).getAllByRole("button", {
+    name: /^「.+」を編集$/v,
+  });
+
+  expect(editButtons).toHaveLength(titles.length);
+
+  for (const [index, title] of titles.entries()) {
+    expect(editButtons[index]).toBe(
+      screen.getByRole("button", { name: `「${title}」を編集` }),
+    );
+  }
+};
 
 const findRow = async (title: string): Promise<HTMLElement> =>
   waitFor(() => {
@@ -62,7 +69,7 @@ describe("FixedPagesSection", () => {
         { name: "新しい固定ページ" },
       ),
     ).toBeNull();
-    expect(rowTitles()).toEqual(["About", "Colophon", "連絡先"]);
+    expectRowOrder(["About", "Colophon", "連絡先"]);
     expect(within(about).getByText("公開中")).toBeDefined();
     expect(within(about).getByText(/^about・基本のページ・.+ に更新$/v));
     expect(within(await findRow("Colophon")).getByText("非公開")).toBeDefined();
@@ -282,7 +289,7 @@ describe("FixedPagesSection", () => {
     expect((await screen.findByRole("alert")).textContent).toBe(
       "「About」はもうありません。一覧を読み込み直しました。",
     );
-    expect(rowTitles()).toEqual(["Colophon", "連絡先"]);
+    expectRowOrder(["Colophon", "連絡先"]);
   });
 
   test("公開状態を変えられなければ、Toast で知らせる", async () => {
