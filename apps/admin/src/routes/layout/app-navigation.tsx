@@ -33,7 +33,7 @@ const GROUPS = [
   {
     heading: "navigation.content",
     items: [
-      { to: "/fixed-pages", label: "fixedPages.title", icon: "file-text" },
+      { to: "/page-modules", label: "fixedPages.title", icon: "file-text" },
       { to: "/images", label: "images.title", icon: "image" },
     ],
   },

@@ -84,7 +84,7 @@ const profileTiles = () => {
 
 const renderSection = async (
   routes: FakeRoutes,
-  imageHref = (_id: string): "/fixed-pages" => "/fixed-pages",
+  imageHref = (_id: string): "/page-modules" => "/page-modules",
 ) => {
   const app = createTestApp({ path: "/", routes });
 
