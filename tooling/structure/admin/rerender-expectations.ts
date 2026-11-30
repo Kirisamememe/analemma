@@ -10,7 +10,7 @@ const ADMIN_DECISIONS = "apps/admin/DECISIONS.md";
 const UNIT =
   /^apps\/admin\/src\/(?:features|components|routes)\/(?!__)[^\/]+\//v;
 
-const TEST_SIDE = /\/(?:__tests__|__stories__)\//v;
+const TEST_SIDE = /\/__tests__\//v;
 const SOURCE_EXTENSION = /\.tsx?$/v;
 const STATE_HOOKS = new Set(["useState", "useReducer", "useSyncExternalStore"]);
 const NEXT_HEADING = /^## /mv;

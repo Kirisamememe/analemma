@@ -57,29 +57,32 @@ describe("テストだけのフォルダからの import", () => {
     }
   });
 
-  test("本番のコードは、色と文字の見本と story を import できないこと", () => {
+  test("本番のコードは、色と文字の見本と Storybook のアプリを import できないこと", () => {
     const text = [
       'import { ColorSpecimen } from "../ui/specimens/color-specimen";',
-      'import * as stories from "../ui/__stories__/button.stories";',
+      'import * as stories from "../../../storybook/src/ui/primitives/button.stories";',
     ].join("\n");
 
     expect(
       findTestOnlyImports({ path: "apps/admin/src/routes/page.tsx", text }),
     ).toEqual([
       "apps/admin/src/ui/specimens/color-specimen",
-      "apps/admin/src/ui/__stories__/button.stories",
+      "apps/storybook/src/ui/primitives/button.stories",
     ]);
     expect(
-      findTestOnlyImports({ path: "apps/admin/.storybook/preview.tsx", text }),
+      findTestOnlyImports({
+        path: "apps/storybook/.storybook/preview.tsx",
+        text,
+      }),
     ).toEqual([]);
   });
 
-  test("管理画面の story は、テストの部品を import できること", () => {
-    const text = 'import { AppPreview } from "../../testing/app-preview";';
+  test("Storybook のアプリの story は、テストの部品を import できること", () => {
+    const text = 'import { AppPreview } from "@/testing/app-preview";';
 
     expect(
       findTestOnlyImports({
-        path: "apps/admin/src/routes/__stories__/login-page.stories.tsx",
+        path: "apps/storybook/src/routes/login-page.stories.tsx",
         text,
       }),
     ).toEqual([]);
@@ -94,7 +97,6 @@ describe("テストだけのフォルダからの import", () => {
   const aliasedText = [
     'import { AppPreview } from "@/testing/app-preview";',
     'export { ColorSpecimen } from "@/ui/specimens/color-specimen.tsx";',
-    'import * as stories from "@/ui/__stories__/colors.stories";',
     'import { Button } from "@/ui/primitives/button";',
   ].join("\n");
 
@@ -106,7 +108,6 @@ describe("テストだけのフォルダからの import", () => {
       }),
     ).toEqual([
       "apps/admin/src/testing/app-preview",
-      "apps/admin/src/ui/__stories__/colors.stories",
       "apps/admin/src/ui/specimens/color-specimen",
     ]);
   });
@@ -130,8 +131,8 @@ describe("テストだけのフォルダからの import", () => {
   test("テストの側からの、`@/` での import を数えないこと", () => {
     for (const path of [
       "apps/admin/src/routes/__tests__/page.test.tsx",
-      "apps/admin/src/routes/__stories__/page.stories.tsx",
-      "apps/admin/.storybook/preview.tsx",
+      "apps/storybook/src/routes/page.stories.tsx",
+      "apps/storybook/.storybook/preview.tsx",
       "apps/server/src/__tests__/app.test.ts",
     ]) {
       expect(findTestOnlyImports({ path, text: aliasedText })).toEqual([]);

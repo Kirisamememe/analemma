@@ -246,8 +246,8 @@ const ADMIN_SOURCES = ["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs"];
 /** 管理画面の、Tailwind CSS の class の検査(後に書いたものが勝つ)。 */
 export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
   {
-    files: ADMIN_SOURCES.map(
-      (extension) => `**/apps/admin/src/**/*.${extension}`,
+    files: ["admin", "storybook"].flatMap((app) =>
+      ADMIN_SOURCES.map((extension) => `**/apps/${app}/src/**/*.${extension}`),
     ),
     jsPlugins: [
       {
@@ -309,15 +309,6 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
         LINE_STRONG_OUTSIDE_PRIMITIVES,
         borderRestriction(),
       ]),
-    },
-  },
-  {
-    files: ["**/apps/admin/src/**/__stories__/**"],
-    rules: {
-      "better-tailwindcss/no-restricted-classes": restrictClasses([
-        SCREEN_RESTRICTION,
-      ]),
-      "project/styling-boundary": ["error", { area: "screen" }],
     },
   },
 ];

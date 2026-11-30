@@ -43,7 +43,8 @@ fi
 
 added=$(git diff --numstat --find-renames "${counted_from[@]}" -- ':/' \
   ':(top,exclude)bun.lock' ':(top,exclude)apps/server/src/db/migrations' \
-  ':(top,exclude,glob)**/__tests__/**' ':(top,exclude,glob)**/__stories__/**' \
+  ':(top,exclude,glob)**/__tests__/**' \
+  ':(top,exclude,glob)**/*.stories.ts' ':(top,exclude,glob)**/*.stories.tsx' \
   ':(top,exclude,glob)**/*.md' ':(top,exclude)tooling/lint/fixtures' |
   awk '{ total += $1 } END { print total + 0 }')
 echo "製品のコードの追加 ${added} 行（PR を作る前は500行まで・CI は800行まで）"

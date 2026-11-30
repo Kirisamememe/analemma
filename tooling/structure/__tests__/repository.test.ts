@@ -9,11 +9,11 @@ import {
   RULE_EXEMPTIONS,
 } from "../../lint/config/rule-exemptions";
 import { findMissingRerenderExpectations } from "../admin/rerender-expectations";
-import { findStrayStoryFiles } from "../admin/story-files";
 import {
   DIRECTORY_ENTRY_LIMIT,
   findBadDirectories,
   findCrowdedDirectories,
+  findStrayStoryFiles,
 } from "../directories";
 import { readGlossary } from "../glossary";
 import { findBannedTerms } from "../glossary-search";
@@ -74,8 +74,23 @@ test("server の `*.query.ts` は用途ごとの `queries/` に置くこと", ()
   ).toEqual([]);
 });
 
-test("__stories__ には story のファイルだけを置くこと", () => {
+test("story のファイルは apps/storybook/src にだけ置き、そこには story とテストだけを置くこと", () => {
   expect(findStrayStoryFiles(paths)).toEqual([]);
+});
+
+const WORKSPACE_PACKAGE_JSON = /^(?:apps|packages)\/[^\/]+\/package\.json$/v;
+
+test("Storybook のアプリは、ほかのワークスペースの依存に入れないこと", () => {
+  const dependents = paths.filter(
+    (path) =>
+      WORKSPACE_PACKAGE_JSON.test(path) &&
+      path !== "apps/storybook/package.json" &&
+      readFileSync(join(repoRoot, path), "utf8").includes(
+        '"@analemma/storybook"',
+      ),
+  );
+
+  expect(dependents).toEqual([]);
 });
 
 const DECISIONS_FILE = /(?:^|\/)DECISIONS\.md$/v;

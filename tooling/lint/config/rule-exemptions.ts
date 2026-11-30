@@ -42,7 +42,7 @@ export const RULE_EXEMPTIONS: readonly RuleExemption[] = [
     rule: "typescript/dot-notation",
     reason:
       ".storybook/ では、型付きの lint が noPropertyAccessFromIndexSignature を読まず、tsc が求める dataset の添字の書き方を止める。",
-    files: ["apps/admin/.storybook/use-html-preferences.ts"],
+    files: ["apps/storybook/.storybook/use-html-preferences.ts"],
   },
   {
     rule: "jsx-a11y/no-noninteractive-tabindex",
