@@ -5,7 +5,7 @@ import { toPublishedPageModule } from "@/features/page-modules/published/to-publ
 import { publicProcedures } from "@/procedures";
 
 /** 公開しているページモジュールを、種類と slug で返す procedure。 */
-export const getPublishedPageModule = publicProcedures.fixedPages.get.handler(
+export const getPublishedPageModule = publicProcedures.pageModules.get.handler(
   async ({ context, errors, input }) => {
     const row = await findPublishedPageModule(context.db, input);
 

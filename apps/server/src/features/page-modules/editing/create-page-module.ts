@@ -13,7 +13,7 @@ type UnknownKind = {
 const UNKNOWN_KIND: UnknownKind = { _tag: "UnknownKind" };
 
 /** 種類を選んで、公開していないページモジュールを作る procedure。 */
-export const createPageModule = adminProcedures.fixedPages.create.handler(
+export const createPageModule = adminProcedures.pageModules.create.handler(
   async ({ context, errors, input }) => {
     const result = await context.db.transaction(async (tx) => {
       const fields = await lockKindFields(tx, input.kind);

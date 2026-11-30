@@ -72,7 +72,9 @@ export const pushKinds = deployProcedures.kinds.push.handler(
         },
       });
 
-      throw errors.INCOMPATIBLE_PAGES({ data: { pages: result.pages } });
+      throw errors.INCOMPATIBLE_PAGE_MODULES({
+        data: { pageModules: result.pages },
+      });
     }
 
     context.logger.write({

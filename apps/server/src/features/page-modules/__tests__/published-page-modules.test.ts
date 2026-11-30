@@ -34,7 +34,7 @@ describe("ページモジュールの公開", () => {
 
     await prepareTestKinds(server, [profile]);
 
-    const admin = server.client.admin.fixedPages;
+    const admin = server.client.admin.pageModules;
 
     const page = await admin.create({
       kind: "profile",
@@ -47,7 +47,7 @@ describe("ページモジュールの公開", () => {
       catchErrorCode(
         server
           .internal()
-          .public.fixedPages.get({ kind: "profile", slug: "about" }),
+          .public.pageModules.get({ kind: "profile", slug: "about" }),
       );
 
     now = new Date(TEST_NOW.getTime() + 60_000);
@@ -59,7 +59,7 @@ describe("ページモジュールの公開", () => {
     expect(
       await server
         .internal()
-        .public.fixedPages.get({ kind: "profile", slug: "about" }),
+        .public.pageModules.get({ kind: "profile", slug: "about" }),
     ).toEqual({
       kind: "profile",
       slug: "about",
@@ -93,7 +93,7 @@ describe("ページモジュールの公開", () => {
 
     await prepareTestKinds(server, [profile, colophon]);
 
-    const admin = server.client.admin.fixedPages;
+    const admin = server.client.admin.pageModules;
 
     const page = await admin.create({
       kind: "profile",
@@ -108,7 +108,7 @@ describe("ページモジュールの公開", () => {
       await catchErrorCode(
         server
           .internal()
-          .public.fixedPages.get({ kind: "colophon", slug: "about" }),
+          .public.pageModules.get({ kind: "colophon", slug: "about" }),
       ),
     ).toBe("NOT_FOUND");
   });
@@ -119,7 +119,7 @@ describe("ページモジュールの公開", () => {
 
     await prepareTestKinds(server, [profile, colophon]);
 
-    const admin = server.client.admin.fixedPages;
+    const admin = server.client.admin.pageModules;
 
     now = minutesLater(2);
 
@@ -162,15 +162,15 @@ describe("ページモジュールの公開", () => {
     now = minutesLater(7);
     await admin.publish({ id: site.id });
 
-    const list = server.internal().public.fixedPages.list;
+    const list = server.internal().public.pageModules.list;
 
-    expect((await list({})).pages.map(({ slug }) => slug)).toEqual([
+    expect((await list({})).pageModules.map(({ slug }) => slug)).toEqual([
       "colophon",
       "guide",
       "about",
     ]);
     expect(await list({ kind: "profile" })).toEqual({
-      pages: [
+      pageModules: [
         {
           kind: "profile",
           slug: "guide",
@@ -192,7 +192,7 @@ describe("ページモジュールの公開", () => {
   test("必須の項目を消した定義を送っても、公開 API は保存した中身をそのまま返すこと", async () => {
     await using server = await createTestClient();
     const token = await prepareTestKinds(server, [profile]);
-    const admin = server.client.admin.fixedPages;
+    const admin = server.client.admin.pageModules;
 
     const page = await admin.create({
       kind: "profile",
@@ -210,7 +210,7 @@ describe("ページモジュールの公開", () => {
       (
         await server
           .internal()
-          .public.fixedPages.get({ kind: "profile", slug: "about" })
+          .public.pageModules.get({ kind: "profile", slug: "about" })
       ).content,
     ).toEqual({ headline: "こんにちは", note: "メモ" });
   });

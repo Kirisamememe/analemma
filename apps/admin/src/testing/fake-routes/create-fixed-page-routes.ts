@@ -1,6 +1,6 @@
 import {
   type ContentIssue,
-  type FixedPageContent,
+  type PageModuleContent,
   type KindDefinition,
   type KindDefinitionInput,
   kindDefinition,
@@ -25,7 +25,7 @@ export type FakeFixedPageSeed = {
   /** 公開しているか。 */
   readonly published?: boolean;
   /** 中身。 */
-  readonly content?: FixedPageContent;
+  readonly content?: PageModuleContent;
 };
 
 /** 作り物の server に置く固定ページと種類。 */
@@ -37,16 +37,16 @@ export type FakeFixedPageState = {
 };
 
 /** 作り物の server が持つ、1つの固定ページ。 */
-export type FakeFixedPage = FakeOutput<"admin/fixedPages/get">;
+export type FakeFixedPage = FakeOutput<"admin/pageModules/get">;
 
 type FixedPagePath =
-  | "admin/fixedPages/create"
-  | "admin/fixedPages/delete"
-  | "admin/fixedPages/get"
-  | "admin/fixedPages/list"
-  | "admin/fixedPages/publish"
-  | "admin/fixedPages/unpublish"
-  | "admin/fixedPages/update"
+  | "admin/pageModules/create"
+  | "admin/pageModules/delete"
+  | "admin/pageModules/get"
+  | "admin/pageModules/list"
+  | "admin/pageModules/publish"
+  | "admin/pageModules/unpublish"
+  | "admin/pageModules/update"
   | "admin/kinds/get"
   | "admin/kinds/list"
   | "admin/session/get";
@@ -67,7 +67,7 @@ const MAX_ISSUES = 20;
 const summaryOf = ({
   content: _content,
   ...summary
-}: FakeFixedPage): FakeOutput<"admin/fixedPages/list">["pages"][number] =>
+}: FakeFixedPage): FakeOutput<"admin/pageModules/list">["pageModules"][number] =>
   summary;
 
 const withSortedKeys = (value: unknown): unknown => {
@@ -86,7 +86,7 @@ const withSortedKeys = (value: unknown): unknown => {
   );
 };
 
-const sameContent = (a: FixedPageContent, b: FixedPageContent): boolean =>
+const sameContent = (a: PageModuleContent, b: PageModuleContent): boolean =>
   JSON.stringify(withSortedKeys(a)) === JSON.stringify(withSortedKeys(b));
 
 type InvalidContent = {
@@ -101,7 +101,7 @@ type InvalidContent = {
 
 const checkContent = (
   kind: KindDefinition,
-  content: FixedPageContent,
+  content: PageModuleContent,
 ): InvalidContent | undefined => {
   const result = toContentSchema({
     fields: kind.fields,
@@ -228,86 +228,92 @@ export const createFixedPageRoutes = ({
           ? { error: "NOT_FOUND" }
           : { output: { ...kindSummaryOf(kind), fields: kind.fields } };
       }),
-      "admin/fixedPages/list": handle("admin/fixedPages/list", () => ({
-        output: { pages: sorted().map((page) => summaryOf(page)) },
+      "admin/pageModules/list": handle("admin/pageModules/list", () => ({
+        output: { pageModules: sorted().map((page) => summaryOf(page)) },
       })),
-      "admin/fixedPages/get": handle("admin/fixedPages/get", (input) => {
+      "admin/pageModules/get": handle("admin/pageModules/get", (input) => {
         const page = findPage(input.id);
 
         return page === undefined ? { error: "NOT_FOUND" } : { output: page };
       }),
-      "admin/fixedPages/create": handle("admin/fixedPages/create", (input) => {
-        const kind = kinds.find(({ name }) => name === input.kind);
+      "admin/pageModules/create": handle(
+        "admin/pageModules/create",
+        (input) => {
+          const kind = kinds.find(({ name }) => name === input.kind);
 
-        if (kind === undefined) {
-          return { error: "UNKNOWN_KIND" };
-        }
+          if (kind === undefined) {
+            return { error: "UNKNOWN_KIND" };
+          }
 
-        const invalid = checkContent(kind, input.content);
+          const invalid = checkContent(kind, input.content);
 
-        if (invalid !== undefined) {
-          return invalid;
-        }
+          if (invalid !== undefined) {
+            return invalid;
+          }
 
-        if (isSlugTaken(input.slug)) {
-          return { error: "SLUG_TAKEN" };
-        }
+          if (isSlugTaken(input.slug)) {
+            return { error: "SLUG_TAKEN" };
+          }
 
-        const moment = now();
+          const moment = now();
 
-        const page: FakeFixedPage = {
-          id: nextId(),
-          kind: input.kind,
-          slug: input.slug,
-          title: input.title,
-          published: false,
-          publishedAt: null,
-          createdAt: moment,
-          updatedAt: moment,
-          content: input.content,
-        };
-
-        pages = [...pages, page];
-
-        return { output: page };
-      }),
-      "admin/fixedPages/update": handle("admin/fixedPages/update", (input) => {
-        const page = findPage(input.id);
-
-        if (page === undefined) {
-          return { error: "NOT_FOUND" };
-        }
-
-        const kind = kinds.find(({ name }) => name === page.kind);
-
-        const invalid =
-          kind === undefined ? undefined : checkContent(kind, input.content);
-
-        if (invalid !== undefined) {
-          return invalid;
-        }
-
-        if (isSlugTaken(input.slug, page.id)) {
-          return { error: "SLUG_TAKEN" };
-        }
-
-        const changed =
-          page.slug !== input.slug ||
-          page.title !== input.title ||
-          !sameContent(page.content, input.content);
-
-        return {
-          output: replacePage({
-            ...page,
+          const page: FakeFixedPage = {
+            id: nextId(),
+            kind: input.kind,
             slug: input.slug,
             title: input.title,
+            published: false,
+            publishedAt: null,
+            createdAt: moment,
+            updatedAt: moment,
             content: input.content,
-            updatedAt: changed ? now() : page.updatedAt,
-          }),
-        };
-      }),
-      "admin/fixedPages/publish": handle(
-        "admin/fixedPages/publish",
+          };
+
+          pages = [...pages, page];
+
+          return { output: page };
+        },
+      ),
+      "admin/pageModules/update": handle(
+        "admin/pageModules/update",
+        (input) => {
+          const page = findPage(input.id);
+
+          if (page === undefined) {
+            return { error: "NOT_FOUND" };
+          }
+
+          const kind = kinds.find(({ name }) => name === page.kind);
+
+          const invalid =
+            kind === undefined ? undefined : checkContent(kind, input.content);
+
+          if (invalid !== undefined) {
+            return invalid;
+          }
+
+          if (isSlugTaken(input.slug, page.id)) {
+            return { error: "SLUG_TAKEN" };
+          }
+
+          const changed =
+            page.slug !== input.slug ||
+            page.title !== input.title ||
+            !sameContent(page.content, input.content);
+
+          return {
+            output: replacePage({
+              ...page,
+              slug: input.slug,
+              title: input.title,
+              content: input.content,
+              updatedAt: changed ? now() : page.updatedAt,
+            }),
+          };
+        },
+      ),
+      "admin/pageModules/publish": handle(
+        "admin/pageModules/publish",
         (input) => {
           const page = findPage(input.id);
 
@@ -324,8 +330,8 @@ export const createFixedPageRoutes = ({
               };
         },
       ),
-      "admin/fixedPages/unpublish": handle(
-        "admin/fixedPages/unpublish",
+      "admin/pageModules/unpublish": handle(
+        "admin/pageModules/unpublish",
         (input) => {
           const page = findPage(input.id);
 
@@ -338,17 +344,20 @@ export const createFixedPageRoutes = ({
               };
         },
       ),
-      "admin/fixedPages/delete": handle("admin/fixedPages/delete", (input) => {
-        const page = findPage(input.id);
+      "admin/pageModules/delete": handle(
+        "admin/pageModules/delete",
+        (input) => {
+          const page = findPage(input.id);
 
-        if (page === undefined) {
-          return { error: "NOT_FOUND" };
-        }
+          if (page === undefined) {
+            return { error: "NOT_FOUND" };
+          }
 
-        pages = pages.filter(({ id }) => id !== page.id);
+          pages = pages.filter(({ id }) => id !== page.id);
 
-        return { output: undefined };
-      }),
+          return { output: undefined };
+        },
+      ),
     } satisfies FakeRoutes,
     pages: (): readonly FakeFixedPage[] => sorted(),
     replyNext: <Path extends FixedPagePath>(

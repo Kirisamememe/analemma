@@ -24,7 +24,7 @@ const session = {
 };
 
 test("固定ページと種類の定義を読み終えるまで、種類の名前を出さずに読み込み中のままにする", async () => {
-  const pageReply = Promise.withResolvers<FakeReply<"admin/fixedPages/get">>();
+  const pageReply = Promise.withResolvers<FakeReply<"admin/pageModules/get">>();
   const kindReply = Promise.withResolvers<FakeReply<"admin/kinds/get">>();
 
   const { calls } = renderApp({
@@ -33,7 +33,7 @@ test("固定ページと種類の定義を読み終えるまで、種類の名�
       "admin/session/get": () => ({
         output: { expiresAt: "2026-11-23T00:00:00.000Z" },
       }),
-      "admin/fixedPages/get": () => pageReply.promise,
+      "admin/pageModules/get": () => pageReply.promise,
       "admin/kinds/get": () => kindReply.promise,
     },
   });
@@ -41,7 +41,7 @@ test("固定ページと種類の定義を読み終えるまで、種類の名�
   const loading = await screen.findByRole("status");
 
   await waitFor(() => {
-    expect(calls).toContain("admin/fixedPages/get");
+    expect(calls).toContain("admin/pageModules/get");
   });
   expect(calls).not.toContain("admin/kinds/get");
   pageReply.resolve({ output: page });
@@ -63,7 +63,7 @@ test("編集する固定ページが無いときは種類を取得しない", as
     path: "/fixed-pages/019affff-0000-7000-8000-000000000001",
     routes: {
       ...session,
-      "admin/fixedPages/get": () => ({ error: "NOT_FOUND" }),
+      "admin/pageModules/get": () => ({ error: "NOT_FOUND" }),
     },
   });
 
@@ -154,7 +154,7 @@ test("編集する固定ページを読み込めないときは失敗を知ら�
     path: "/fixed-pages/019affff-0000-7000-8000-000000000001",
     routes: {
       ...session,
-      "admin/fixedPages/get": () => ({
+      "admin/pageModules/get": () => ({
         error: "INTERNAL_SERVER_ERROR",
         defined: false,
       }),
@@ -178,7 +178,7 @@ test("ほかの画面から戻ると、前に読んだ値ではなく、読み�
     routes: {
       ...session,
       "admin/kinds/get": () => ({ output: kind }),
-      "admin/fixedPages/get": () => ({ output: { ...page, title } }),
+      "admin/pageModules/get": () => ({ output: { ...page, title } }),
     },
   });
 
@@ -240,22 +240,22 @@ test("保存の応答を待つ間に画面を離れたら、届いた応答を�
 
   const [stored] = server.pages();
   const id = String(stored?.id);
-  const update = server.routes["admin/fixedPages/update"];
-  const get = server.routes["admin/fixedPages/get"];
+  const update = server.routes["admin/pageModules/update"];
+  const get = server.routes["admin/pageModules/get"];
   let gets = 0;
 
   const { history } = renderApp({
     path: "/fixed-pages/" + id,
     routes: {
       ...server.routes,
-      "admin/fixedPages/get": async (input) => {
+      "admin/pageModules/get": async (input) => {
         gets += 1;
 
         if (gets > 1) await reloading.promise;
 
         return get(input);
       },
-      "admin/fixedPages/update": async (input) => {
+      "admin/pageModules/update": async (input) => {
         await saving.promise;
 
         return update(input);

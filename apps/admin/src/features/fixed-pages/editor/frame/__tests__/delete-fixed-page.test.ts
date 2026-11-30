@@ -73,10 +73,10 @@ describe("DeleteFixedPage", () => {
     history.push("/fixed-pages/" + id);
     const dialog = await openDelete();
 
-    server.replyNext("admin/fixedPages/list", async () => {
+    server.replyNext("admin/pageModules/list", async () => {
       await listing.promise;
 
-      return server.routes["admin/fixedPages/list"](undefined);
+      return server.routes["admin/pageModules/list"](undefined);
     });
     await userEvent.click(within(dialog).getByRole("button", { name: "削除" }));
     await waitFor(() => {
@@ -119,10 +119,10 @@ describe("DeleteFixedPage", () => {
     const deleting = Promise.withResolvers<undefined>();
     const dialog = await openDelete();
 
-    server.replyNext("admin/fixedPages/delete", async () => {
+    server.replyNext("admin/pageModules/delete", async () => {
       await deleting.promise;
 
-      return server.routes["admin/fixedPages/delete"]({ id });
+      return server.routes["admin/pageModules/delete"]({ id });
     });
     await userEvent.click(within(dialog).getByRole("button", { name: "削除" }));
     history.push("/");
@@ -146,7 +146,7 @@ describe("DeleteFixedPage", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
-    expect(calls).not.toContain("admin/fixedPages/delete");
+    expect(calls).not.toContain("admin/pageModules/delete");
     expect(server.pages()).toHaveLength(2);
     expect(history.location.pathname).toBe("/fixed-pages/" + id);
   });
@@ -155,7 +155,7 @@ describe("DeleteFixedPage", () => {
     const { server, id } = setUp("editor");
     const dialog = await openDelete();
 
-    server.routes["admin/fixedPages/delete"]({ id });
+    server.routes["admin/pageModules/delete"]({ id });
     await userEvent.click(within(dialog).getByRole("button", { name: "削除" }));
 
     expect((await screen.findByRole("alert")).textContent).toBe(
@@ -173,7 +173,7 @@ describe("DeleteFixedPage", () => {
     const { server } = setUp("editor");
     const dialog = await openDelete();
 
-    server.replyNext("admin/fixedPages/delete", () => ({
+    server.replyNext("admin/pageModules/delete", () => ({
       error: "INTERNAL_SERVER_ERROR",
       defined: false,
     }));

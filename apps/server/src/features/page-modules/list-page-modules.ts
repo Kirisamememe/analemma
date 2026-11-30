@@ -3,9 +3,9 @@ import { toPageModuleSummary } from "@/features/page-modules/to-page-module-deta
 import { adminProcedures } from "@/procedures";
 
 /** すべてのページモジュールを、作った順に返す procedure。 */
-export const listPageModules = adminProcedures.fixedPages.list.handler(
+export const listPageModules = adminProcedures.pageModules.list.handler(
   async ({ context }) => ({
-    pages: (await listPageModuleRows(context.db)).map((row) =>
+    pageModules: (await listPageModuleRows(context.db)).map((row) =>
       toPageModuleSummary(row),
     ),
   }),

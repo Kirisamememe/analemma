@@ -7,7 +7,7 @@
 
 ## 種類を定義する
 
-固定ページの種類は、公開サイトのコードで定義する。中身の型は、定義から推論される。
+ページモジュールの種類は、公開サイトのコードで定義する。中身の型は、定義から推論される。
 
 ```ts
 import {
@@ -56,7 +56,7 @@ export type AboutContent = KindContent<typeof about>;
 import { createAnalemmaClient } from "@analemma/client";
 
 const cms = createAnalemmaClient({ url: "http://127.0.0.1:8788" });
-const page = await cms.fixedPages.get(about, "about");
+const page = await cms.pageModules.get(about, "about");
 ```
 
 公開していないページと、無いページは、どちらも `undefined` になる。slug の形(英小文字と数字の kebab-case、100文字まで)に合わない名前も、公開 API を呼ばずに `undefined` を返すので、URL の一部をそのまま渡し、`undefined` なら 404 にすればよい。

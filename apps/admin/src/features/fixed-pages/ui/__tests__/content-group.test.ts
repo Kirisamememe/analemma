@@ -23,10 +23,10 @@ test("要素の誤りをまとまりの説明にしてまとまりに focus を�
     routes: {
       "admin/session/get": () => ({ output: { expiresAt: page.createdAt } }),
       "admin/kinds/get": () => ({ output: { ...kind, fields } }),
-      "admin/fixedPages/get": () => ({
+      "admin/pageModules/get": () => ({
         output: { ...page, content: { rows: [{}] } },
       }),
-      "admin/fixedPages/update": () => ({
+      "admin/pageModules/update": () => ({
         error: "INVALID_CONTENT",
         data: {
           issues: [

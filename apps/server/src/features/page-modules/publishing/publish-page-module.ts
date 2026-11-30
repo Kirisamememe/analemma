@@ -3,7 +3,7 @@ import { toPageModuleSummary } from "@/features/page-modules/to-page-module-deta
 import { adminProcedures } from "@/procedures";
 
 /** ページモジュールを公開する procedure。 */
-export const publishPageModule = adminProcedures.fixedPages.publish.handler(
+export const publishPageModule = adminProcedures.pageModules.publish.handler(
   async ({ context, errors, input }) => {
     const row = await setPublished(context.db, {
       id: input.id,

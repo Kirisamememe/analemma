@@ -1,7 +1,7 @@
 import type { ApiOutputs } from "@/api/api-types";
 
 type Fields = ApiOutputs["admin"]["kinds"]["get"]["fields"];
-type Page = ApiOutputs["admin"]["fixedPages"]["get"];
+type Page = ApiOutputs["admin"]["pageModules"]["get"];
 
 /** 編集の画面が、種類の定義の替わりと保存をまたいで保つもの。 */
 export type EditorHold = {

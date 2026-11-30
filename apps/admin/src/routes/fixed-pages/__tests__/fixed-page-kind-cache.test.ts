@@ -219,9 +219,9 @@ test("削除を送っている間に新しい項目が届いても確認を保�
   const { server, pending } = await reopenWithPendingDefinition();
 
   const deletion =
-    Promise.withResolvers<FakeReply<"admin/fixedPages/delete">>();
+    Promise.withResolvers<FakeReply<"admin/pageModules/delete">>();
 
-  server.replyNext("admin/fixedPages/delete", () => deletion.promise);
+  server.replyNext("admin/pageModules/delete", () => deletion.promise);
   await userEvent.click(button("固定ページを削除"));
   const dialog = await screen.findByRole("dialog");
   await userEvent.click(within(dialog).getByRole("button", { name: "削除" }));
@@ -267,14 +267,17 @@ test("保存後に新しい項目へ切り替わっても、直前に保存し�
 
 test("未編集のまま保存を送った後に新しい定義が届いても、保存中は重ねて送れない", async () => {
   const { server, calls, pending } = await reopenWithPendingDefinition();
-  const sending = Promise.withResolvers<FakeReply<"admin/fixedPages/update">>();
-  server.replyNext("admin/fixedPages/update", () => sending.promise);
+
+  const sending =
+    Promise.withResolvers<FakeReply<"admin/pageModules/update">>();
+
+  server.replyNext("admin/pageModules/update", () => sending.promise);
   await save();
   await screen.findByRole("dialog", { name: "固定ページを保存しています" });
   pending.resolve({ output: updatedKind });
   await userEvent.keyboard("{Enter}");
   expect(
-    calls.filter((path) => path === "admin/fixedPages/update"),
+    calls.filter((path) => path === "admin/pageModules/update"),
   ).toHaveLength(1);
   expect(screen.queryByRole("textbox", { name: "リード文" })).toBeNull();
   sending.resolve({ output: page });

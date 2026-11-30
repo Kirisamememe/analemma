@@ -1,4 +1,4 @@
-import { type ContractOutputs, fixedPageContent } from "@analemma/contract";
+import { type ContractOutputs, pageModuleContent } from "@analemma/contract";
 
 import { isPublished } from "@/features/page-modules/published/queries/published-page-modules.query";
 import type {
@@ -6,10 +6,11 @@ import type {
   PageModuleSummaryRow,
 } from "@/features/page-modules/queries/page-modules.query";
 
-type PageModuleOutputs = ContractOutputs["admin"]["fixedPages"];
+type PageModuleOutputs = ContractOutputs["admin"]["pageModules"];
 
 /** 管理画面に返す、ページモジュールの一覧の1件。 */
-export type PageModuleSummary = PageModuleOutputs["list"]["pages"][number];
+export type PageModuleSummary =
+  PageModuleOutputs["list"]["pageModules"][number];
 
 /** 管理画面に返す、中身を含むページモジュール。 */
 export type PageModuleDetail = PageModuleOutputs["get"];
@@ -31,5 +32,5 @@ export const toPageModuleSummary = (
 /** ページモジュールの行を、中身を含む形にする。 */
 export const toPageModuleDetail = (row: PageModuleRow): PageModuleDetail => ({
   ...toPageModuleSummary(row),
-  content: fixedPageContent.parse(row.content),
+  content: pageModuleContent.parse(row.content),
 });

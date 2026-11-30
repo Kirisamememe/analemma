@@ -4,8 +4,8 @@ import { publicProcedures } from "@/procedures";
 
 /** 公開しているページモジュールの一覧を、作った順に返す procedure。 */
 export const listPublishedPageModules =
-  publicProcedures.fixedPages.list.handler(async ({ context, input }) => ({
-    pages: (await listPublishedRows(context.db, input.kind)).map((row) =>
+  publicProcedures.pageModules.list.handler(async ({ context, input }) => ({
+    pageModules: (await listPublishedRows(context.db, input.kind)).map((row) =>
       toPublishedSummary(row),
     ),
   }));

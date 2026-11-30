@@ -8,11 +8,11 @@ import { createFakeApi } from "@/testing/create-fake-api";
 
 test("固定ページの一覧を server から読むこと", async () => {
   const { api, calls } = createFakeApi({
-    "admin/fixedPages/list": () => ({ output: { pages: [] } }),
+    "admin/pageModules/list": () => ({ output: { pageModules: [] } }),
   });
 
-  expect(await loadFixedPages(api)).toEqual({ pages: [] });
-  expect(calls).toEqual(["admin/fixedPages/list"]);
+  expect(await loadFixedPages(api)).toEqual({ pageModules: [] });
+  expect(calls).toEqual(["admin/pageModules/list"]);
 });
 
 test("種類の一覧を server から読むこと", async () => {

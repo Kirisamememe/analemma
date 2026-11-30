@@ -95,7 +95,7 @@ export const router = implement(contract)
         startImport: startDropboxImport,
         getImport: getDropboxImport,
       },
-      fixedPages: {
+      pageModules: {
         list: listPageModules,
         get: getPageModule,
         create: createPageModule,
@@ -146,7 +146,7 @@ export const router = implement(contract)
     }),
     deploy: deployProcedures.router({ kinds: { push: pushKinds } }),
     public: {
-      fixedPages: {
+      pageModules: {
         list: listPublishedPageModules,
         get: getPublishedPageModule,
       },

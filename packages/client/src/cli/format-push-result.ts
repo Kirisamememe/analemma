@@ -24,8 +24,8 @@ export const formatPushResult = (
       ];
     case "Incompatible":
       return [
-        "種類の定義を断られた。次の固定ページの中身が、新しい定義に合わない。",
-        ...result.pages.flatMap(({ issues, kind, slug, title }) => [
+        "種類の定義を断られた。次のページモジュールの中身が、新しい定義に合わない。",
+        ...result.pageModules.flatMap(({ issues, kind, slug, title }) => [
           `- ${kind} / ${slug}(${title})`,
           ...issues.map(
             ({ message, path }) =>

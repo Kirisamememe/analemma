@@ -50,7 +50,7 @@ export const FixedPagesSection = ({
 
   const kindsRetrying = kinds._tag === "Failed" && kinds.isRetrying;
 
-  const rows = pages._tag === "Loaded" ? pages.data.pages : [];
+  const rows = pages._tag === "Loaded" ? pages.data.pageModules : [];
 
   const labels = new Map(
     kinds._tag === "Loaded"

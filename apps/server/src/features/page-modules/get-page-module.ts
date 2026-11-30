@@ -3,7 +3,7 @@ import { toPageModuleDetail } from "@/features/page-modules/to-page-module-detai
 import { adminProcedures } from "@/procedures";
 
 /** 公開しているかによらず、中身を含むページモジュールを返す procedure。 */
-export const getPageModule = adminProcedures.fixedPages.get.handler(
+export const getPageModule = adminProcedures.pageModules.get.handler(
   async ({ context, errors, input }) => {
     const row = await findPageModule(context.db, input.id);
 

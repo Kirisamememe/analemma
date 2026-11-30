@@ -18,10 +18,10 @@ export const kindQueryKey = (name: string | undefined) =>
 
 /** 一覧に出す、1つの固定ページ。 */
 export type FixedPageSummary =
-  ApiOutputs["admin"]["fixedPages"]["list"]["pages"][number];
+  ApiOutputs["admin"]["pageModules"]["list"]["pageModules"][number];
 
 /** 固定ページの一覧を読む。 */
-export const loadFixedPages = (api: ApiClient) => api.admin.fixedPages.list();
+export const loadFixedPages = (api: ApiClient) => api.admin.pageModules.list();
 
 /** 種類の一覧を読む。 */
 export const loadKinds = (api: ApiClient) => api.admin.kinds.list();

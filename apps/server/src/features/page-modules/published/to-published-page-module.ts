@@ -1,6 +1,6 @@
 import {
   type ContractOutputs,
-  fixedPageContent,
+  pageModuleContent,
   type PublishedImageValue,
 } from "@analemma/contract";
 
@@ -10,10 +10,10 @@ import { findContentImages } from "@/features/page-modules/published/find-conten
 import type { findPublishedPageModule } from "@/features/page-modules/published/queries/published-page-modules.query";
 import type { PageModuleSummaryRow } from "@/features/page-modules/queries/page-modules.query";
 
-type PublicOutputs = ContractOutputs["public"]["fixedPages"];
+type PublicOutputs = ContractOutputs["public"]["pageModules"];
 
 /** 公開サイトに返す、公開しているページモジュールの一覧の1件。 */
-export type PublishedSummary = PublicOutputs["list"]["pages"][number];
+export type PublishedSummary = PublicOutputs["list"]["pageModules"][number];
 
 /** 公開サイトに返す、公開しているページモジュール。 */
 export type PublishedPageModule = PublicOutputs["get"];
@@ -51,7 +51,7 @@ export const toPublishedPageModule = (
   }: NonNullable<Awaited<ReturnType<typeof findPublishedPageModule>>>,
   { images, origin }: PageImages,
 ): PublishedPageModule => {
-  const content = fixedPageContent.parse(page.content);
+  const content = pageModuleContent.parse(page.content);
   const references = findContentImages(fields, content);
   const imageRows = Map.groupBy(images, ({ image }) => image.id);
 

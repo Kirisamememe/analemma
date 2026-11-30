@@ -8,8 +8,6 @@ import { login } from "./auth/login";
 import { passkeys } from "./auth/passkeys";
 import { session } from "./auth/session";
 import { dropbox } from "./dropbox/admin-dropbox";
-import { fixedPages } from "./fixed-pages/admin-fixed-pages";
-import { publicFixedPages } from "./fixed-pages/public-fixed-pages";
 import { health } from "./health";
 import { imageTags } from "./images/admin-image-tags";
 import { images } from "./images/admin-images";
@@ -17,13 +15,15 @@ import { publicImages } from "./images/public-images";
 import { kinds } from "./kinds/admin-kinds";
 import { deployKinds } from "./kinds/deploy-kinds";
 import { deployTokens } from "./kinds/deploy-tokens";
+import { pageModules } from "./page-modules/admin-page-modules";
+import { publicPageModules } from "./page-modules/public-page-modules";
 
 export {
-  type FixedPageContent,
-  fixedPageContent,
-  fixedPageSlug,
-  fixedPageTitle,
-} from "./fixed-pages/fixed-page-values";
+  type PageModuleContent,
+  pageModuleContent,
+  pageModuleSlug,
+  pageModuleTitle,
+} from "./page-modules/page-module-values";
 export {
   DROPBOX_IMPORT_MAX_PHOTOS,
   DROPBOX_REDIRECT_PATH,
@@ -81,7 +81,7 @@ export const contract = {
   admin: {
     deployTokens,
     dropbox,
-    fixedPages,
+    pageModules,
     images,
     imageTags,
     kinds,
@@ -91,7 +91,7 @@ export const contract = {
   auth: { enrollment, login },
   deploy: { kinds: deployKinds },
   public: {
-    fixedPages: publicFixedPages,
+    pageModules: publicPageModules,
     health,
     images: publicImages,
   },

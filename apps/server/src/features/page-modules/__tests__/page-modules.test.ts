@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
-import type { FixedPageContent, KindDefinitionInput } from "@analemma/contract";
+import type {
+  PageModuleContent,
+  KindDefinitionInput,
+} from "@analemma/contract";
 
 import {
   SUCCEEDED,
@@ -32,7 +35,7 @@ type PageChange = {
   /** 送る slug。 */
   readonly slug?: string;
   /** 送る中身。 */
-  readonly content?: FixedPageContent;
+  readonly content?: PageModuleContent;
 };
 
 describe("ページモジュールを作る", () => {
@@ -41,7 +44,7 @@ describe("ページモジュールを作る", () => {
 
     await prepareTestKinds(server, [profile]);
 
-    const admin = server.client.admin.fixedPages;
+    const admin = server.client.admin.pageModules;
 
     const first = await admin.create({
       kind: "profile",
@@ -69,7 +72,7 @@ describe("ページモジュールを作る", () => {
       content,
     });
     expect(await admin.get({ id: second.id })).toEqual(second);
-    expect((await admin.list()).pages.map(({ slug }) => slug)).toEqual([
+    expect((await admin.list()).pageModules.map(({ slug }) => slug)).toEqual([
       "about",
       "now",
     ]);
@@ -77,7 +80,7 @@ describe("ページモジュールを作る", () => {
       await catchErrorCode(
         server
           .internal()
-          .public.fixedPages.get({ kind: "profile", slug: "about" }),
+          .public.pageModules.get({ kind: "profile", slug: "about" }),
       ),
     ).toBe("NOT_FOUND");
   });
@@ -87,7 +90,7 @@ describe("ページモジュールを作る", () => {
 
     await prepareTestKinds(server, [profile]);
 
-    const error = await server.client.admin.fixedPages
+    const error = await server.client.admin.pageModules
       .create({
         kind: "profile",
         slug: "about",
@@ -105,7 +108,9 @@ describe("ページモジュールを作る", () => {
         ],
       },
     });
-    expect((await server.client.admin.fixedPages.list()).pages).toEqual([]);
+    expect((await server.client.admin.pageModules.list()).pageModules).toEqual(
+      [],
+    );
   });
 
   test("無い種類は UNKNOWN_KIND、使われている slug は SLUG_TAKEN で断ること", async () => {
@@ -115,7 +120,7 @@ describe("ページモジュールを作る", () => {
 
     const create = async (kind: string, slug: string): Promise<string> =>
       catchErrorCode(
-        server.client.admin.fixedPages.create({
+        server.client.admin.pageModules.create({
           kind,
           slug,
           title: "タイトル",
@@ -137,7 +142,7 @@ describe("ページモジュールを書き換える", () => {
 
     await prepareTestKinds(server, [profile]);
 
-    const admin = server.client.admin.fixedPages;
+    const admin = server.client.admin.pageModules;
 
     const page = await admin.create({
       kind: "profile",
@@ -170,7 +175,7 @@ describe("ページモジュールを書き換える", () => {
 
     await prepareTestKinds(server, [profile]);
 
-    const admin = server.client.admin.fixedPages;
+    const admin = server.client.admin.pageModules;
 
     const page = await admin.create({
       kind: "profile",
@@ -196,7 +201,7 @@ describe("ページモジュールを書き換える", () => {
 
     await prepareTestKinds(server, [profile]);
 
-    const admin = server.client.admin.fixedPages;
+    const admin = server.client.admin.pageModules;
 
     const about = await admin.create({
       kind: "profile",
@@ -239,7 +244,7 @@ describe("ページモジュールを消す", () => {
 
     await prepareTestKinds(server, [profile]);
 
-    const admin = server.client.admin.fixedPages;
+    const admin = server.client.admin.pageModules;
 
     const page = await admin.create({
       kind: "profile",
@@ -250,7 +255,7 @@ describe("ページモジュールを消す", () => {
 
     await admin.delete({ id: page.id });
 
-    expect((await admin.list()).pages).toEqual([]);
+    expect((await admin.list()).pageModules).toEqual([]);
     expect(await catchErrorCode(admin.delete({ id: page.id }))).toBe(
       "NOT_FOUND",
     );
@@ -264,7 +269,7 @@ describe("ページモジュールの一覧の並び", () => {
 
     await prepareTestKinds(server, [profile]);
 
-    const admin = server.client.admin.fixedPages;
+    const admin = server.client.admin.pageModules;
 
     const create = async (slug: string, at: Date): Promise<void> => {
       now = at;
@@ -278,7 +283,7 @@ describe("ページモジュールの一覧の並び", () => {
     await create("b", later);
     await create("d", TEST_NOW);
 
-    expect((await admin.list()).pages.map(({ slug }) => slug)).toEqual([
+    expect((await admin.list()).pageModules.map(({ slug }) => slug)).toEqual([
       "c",
       "d",
       "a",

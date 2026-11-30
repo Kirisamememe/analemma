@@ -65,7 +65,7 @@ test("以前の真偽値の定義が残った公開ページを、定義を送�
 
   const result = await server
     .internal()
-    .public.fixedPages.get({ kind: page.kind, slug: page.slug });
+    .public.pageModules.get({ kind: page.kind, slug: page.slug });
 
   expect(result.content).toEqual(content);
 });
@@ -74,7 +74,7 @@ test("必須の画像の未入力と入れ子の画像の ID の形式を検査�
   await using server = await createTestClient();
   await prepareTestKinds(server, [gallery]);
 
-  const create = server.client.admin.fixedPages.create;
+  const create = server.client.admin.pageModules.create;
   expect(
     await create({ ...page, content: { album: { pages: [] } } }).catch(
       (error: unknown) => error,
@@ -104,7 +104,7 @@ test("必須の画像の未入力と入れ子の画像の ID の形式を検査�
 test("無い画像の ID も保存でき、公開 API では取れない画像として返すこと", async () => {
   await using server = await createTestClient();
   await prepareTestKinds(server, [gallery]);
-  const pages = server.client.admin.fixedPages;
+  const pages = server.client.admin.pageModules;
   const missing = crypto.randomUUID();
   const content = { photo: missing, album: { pages: [{ photo: missing }] } };
   const saved = await pages.create({ ...page, content });
@@ -113,7 +113,7 @@ test("無い画像の ID も保存でき、公開 API では取れない画像�
 
   const published = await server
     .internal()
-    .public.fixedPages.get({ kind: page.kind, slug: page.slug });
+    .public.pageModules.get({ kind: page.kind, slug: page.slug });
 
   expect(published.content).toEqual({
     photo: { available: false },
@@ -151,10 +151,10 @@ test("公開 API は画像を配信用の絶対 URL と一緒に返し、必須�
     note: id,
   };
 
-  const saved = await admin.fixedPages.create({ ...page, content });
+  const saved = await admin.pageModules.create({ ...page, content });
   expect(saved.content).toEqual(content);
-  await admin.fixedPages.publish({ id: saved.id });
-  const get = () => api.fixedPages.get({ kind: page.kind, slug: page.slug });
+  await admin.pageModules.publish({ id: saved.id });
+  const get = () => api.pageModules.get({ kind: page.kind, slug: page.slug });
 
   const other = {
     available: true,
@@ -183,12 +183,12 @@ test("公開 API は画像を配信用の絶対 URL と一緒に返し、必須�
   await admin.images.delete({ id });
   expect((await get()).content).toEqual(expected(unavailable));
   const caption = "夏の海";
-  await admin.fixedPages.update({
+  await admin.pageModules.update({
     ...page,
     id: saved.id,
     content: { ...content, caption },
   });
-  expect((await admin.fixedPages.get({ id: saved.id })).content).toEqual({
+  expect((await admin.pageModules.get({ id: saved.id })).content).toEqual({
     ...content,
     caption,
   });

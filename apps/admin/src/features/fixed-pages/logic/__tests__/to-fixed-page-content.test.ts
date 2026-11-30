@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
 import {
-  type FixedPageContent,
+  type PageModuleContent,
   fieldDefinitions,
-  fixedPageContent,
+  pageModuleContent,
   kindDefinition,
   toContentSchema,
 } from "@analemma/contract";
@@ -17,8 +17,8 @@ const flag = { key: "flag", type: "boolean", label: "表示" };
 const group = { key: "details", type: "group", label: "詳細", fields: [title] };
 const repeat = { key: "rows", type: "repeat", label: "行", fields: [title] };
 
-const isContent = (value: unknown): value is FixedPageContent =>
-  fixedPageContent.safeParse(value).success;
+const isContent = (value: unknown): value is PageModuleContent =>
+  pageModuleContent.safeParse(value).success;
 
 describe("toFixedPageContent", () => {
   test("空にした任意の項目をキーごと省く", () => {
@@ -147,7 +147,7 @@ describe("toFixedPageContent", () => {
       },
     ]);
 
-    const send = (content: FixedPageContent) =>
+    const send = (content: PageModuleContent) =>
       toFixedPageContent(fields, createContentForm(fields, content));
 
     expect(send({ details: { details: {}, rows: [] } })).toEqual({});

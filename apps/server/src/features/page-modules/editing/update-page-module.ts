@@ -14,7 +14,7 @@ type MissingPage = {
 const MISSING: MissingPage = { _tag: "Missing" };
 
 /** ページモジュールのタイトル・slug・中身を書き換える procedure。 */
-export const updatePageModule = adminProcedures.fixedPages.update.handler(
+export const updatePageModule = adminProcedures.pageModules.update.handler(
   async ({ context, errors, input }) => {
     const result = await context.db.transaction(async (tx) => {
       const page = await lockPageModule(tx, input.id);

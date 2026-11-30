@@ -99,7 +99,7 @@ describe("FixedPagesSection", () => {
     "固定ページの一覧が%sでも、作成ボタンから種類を選べる",
     async (state) => {
       const server = createFixedPageRoutes(STATE);
-      const held = Promise.withResolvers<FakeReply<"admin/fixedPages/list">>();
+      const held = Promise.withResolvers<FakeReply<"admin/pageModules/list">>();
 
       if (state === "読み込み失敗") {
         held.resolve({ error: "INTERNAL_SERVER_ERROR", defined: false });
@@ -109,7 +109,7 @@ describe("FixedPagesSection", () => {
         path: "/fixed-pages",
         routes: {
           ...server.routes,
-          "admin/fixedPages/list": () => held.promise,
+          "admin/pageModules/list": () => held.promise,
         },
       });
 
@@ -123,14 +123,14 @@ describe("FixedPagesSection", () => {
       expect(
         await screen.findByRole("button", { name: "基本のページ" }),
       ).toBeDefined();
-      held.resolve({ output: { pages: [] } });
+      held.resolve({ output: { pageModules: [] } });
     },
   );
 
   test("一覧も種類も読み込めなければ、知らせ、もう一度試すと、両方を取り直して一覧を出す", async () => {
     const server = createFixedPageRoutes(STATE);
 
-    const { "admin/fixedPages/list": list, "admin/kinds/list": kinds } =
+    const { "admin/pageModules/list": list, "admin/kinds/list": kinds } =
       server.routes;
 
     let isBroken = true;
@@ -139,7 +139,7 @@ describe("FixedPagesSection", () => {
       path: "/fixed-pages",
       routes: {
         ...server.routes,
-        "admin/fixedPages/list": wrapFakeRoute(list, (input) =>
+        "admin/pageModules/list": wrapFakeRoute(list, (input) =>
           isBroken
             ? { error: "INTERNAL_SERVER_ERROR", defined: false }
             : list(input),
@@ -172,7 +172,7 @@ describe("FixedPagesSection", () => {
   test("両方を取り直したとき、種類の一覧が届くまで一覧を出さず、固定ページが先に失敗してもボタンを送信中のままにする", async () => {
     const server = createFixedPageRoutes(STATE);
 
-    const { "admin/fixedPages/list": list, "admin/kinds/list": kinds } =
+    const { "admin/pageModules/list": list, "admin/kinds/list": kinds } =
       server.routes;
 
     let arePagesBroken = true;
@@ -183,7 +183,7 @@ describe("FixedPagesSection", () => {
       path: "/fixed-pages",
       routes: {
         ...server.routes,
-        "admin/fixedPages/list": wrapFakeRoute(list, (input) =>
+        "admin/pageModules/list": wrapFakeRoute(list, (input) =>
           arePagesBroken
             ? { error: "INTERNAL_SERVER_ERROR", defined: false }
             : list(input),
@@ -202,7 +202,7 @@ describe("FixedPagesSection", () => {
     await waitFor(
       () => {
         expect(
-          calls.filter((call) => call === "admin/fixedPages/list"),
+          calls.filter((call) => call === "admin/pageModules/list"),
         ).toHaveLength(6);
       },
       { timeout: 5000 },
@@ -281,7 +281,7 @@ describe("FixedPagesSection", () => {
     const about = await findRow("About");
     const [page] = server.pages();
 
-    server.routes["admin/fixedPages/delete"]({ id: page?.id ?? "" });
+    server.routes["admin/pageModules/delete"]({ id: page?.id ?? "" });
     await userEvent.click(
       within(about).getByRole("button", { name: "「About」を非公開にする" }),
     );
@@ -295,7 +295,7 @@ describe("FixedPagesSection", () => {
   test("公開状態を変えられなければ、Toast で知らせる", async () => {
     const { server } = setUp();
 
-    server.replyNext("admin/fixedPages/unpublish", () => ({
+    server.replyNext("admin/pageModules/unpublish", () => ({
       error: "INTERNAL_SERVER_ERROR",
       defined: false,
     }));
@@ -314,8 +314,8 @@ describe("FixedPagesSection", () => {
     const { server } = setUp();
     const [about] = server.pages();
 
-    server.replyNext("admin/fixedPages/unpublish", () => {
-      server.routes["admin/fixedPages/unpublish"]({ id: about?.id ?? "" });
+    server.replyNext("admin/pageModules/unpublish", () => {
+      server.routes["admin/pageModules/unpublish"]({ id: about?.id ?? "" });
 
       return { error: "INTERNAL_SERVER_ERROR", defined: false };
     });

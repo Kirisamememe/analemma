@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import type {
   FieldDefinitionInput,
-  FixedPageContent,
+  PageModuleContent,
   KindDefinitionInput,
 } from "@analemma/contract";
 
@@ -55,11 +55,11 @@ type Prepared = {
 
 const preparePage = async (
   server: TestClient,
-  content: FixedPageContent,
+  content: PageModuleContent,
 ): Promise<Prepared> => {
   const token = await prepareTestKinds(server, [profile]);
 
-  const page = await server.client.admin.fixedPages.create({
+  const page = await server.client.admin.pageModules.create({
     kind: "profile",
     slug: "about",
     title: "自己紹介",
@@ -94,9 +94,9 @@ describe("既存のページモジュールに合わない定義", () => {
       .catch((error_: unknown) => error_);
 
     expect(error).toMatchObject({
-      code: "INCOMPATIBLE_PAGES",
+      code: "INCOMPATIBLE_PAGE_MODULES",
       data: {
-        pages: [
+        pageModules: [
           {
             kind: "profile",
             id: prepared.pageId,
@@ -145,7 +145,7 @@ describe("既存のページモジュールに合わない定義", () => {
           { key: "bio", label: "本文", type: "longText" },
         ]),
       ]),
-    ).toBe("INCOMPATIBLE_PAGES");
+    ).toBe("INCOMPATIBLE_PAGE_MODULES");
     expect(
       await push(prepared, [
         withFields([
@@ -175,13 +175,13 @@ describe("既存のページモジュールに合わない定義", () => {
       ]),
     ).toBe(SUCCEEDED);
 
-    const page = await server.client.admin.fixedPages.get({
+    const page = await server.client.admin.pageModules.get({
       id: prepared.pageId,
     });
 
     expect(page.content).toEqual({ headline: "やあ" });
 
-    await server.client.admin.fixedPages.update({
+    await server.client.admin.pageModules.update({
       id: page.id,
       slug: page.slug,
       title: page.title,
@@ -189,7 +189,7 @@ describe("既存のページモジュールに合わない定義", () => {
     });
 
     expect(
-      (await server.client.admin.fixedPages.get({ id: prepared.pageId }))
+      (await server.client.admin.pageModules.get({ id: prepared.pageId }))
         .content,
     ).toEqual({ headline: "やあ", toc: false, showContact: true });
   });
@@ -215,7 +215,7 @@ describe("既存のページモジュールに合わない定義", () => {
           },
         ]),
       ]),
-    ).toBe("INCOMPATIBLE_PAGES");
+    ).toBe("INCOMPATIBLE_PAGE_MODULES");
   });
 
   test("項目を消しても断らず、データは残るので、元の定義に戻せること", async () => {
@@ -229,11 +229,11 @@ describe("既存のページモジュールに合わない定義", () => {
 
     expect(await push(prepared, [withFields([headline])])).toBe(SUCCEEDED);
 
-    const page = await server.client.admin.fixedPages.get({
+    const page = await server.client.admin.pageModules.get({
       id: prepared.pageId,
     });
 
-    await server.client.admin.fixedPages.update({
+    await server.client.admin.pageModules.update({
       id: page.id,
       slug: page.slug,
       title: page.title,
@@ -242,7 +242,7 @@ describe("既存のページモジュールに合わない定義", () => {
 
     expect(await push(prepared, [profile])).toBe(SUCCEEDED);
     expect(
-      (await server.client.admin.fixedPages.get({ id: prepared.pageId }))
+      (await server.client.admin.pageModules.get({ id: prepared.pageId }))
         .content,
     ).toEqual({ headline: "やあ", age: 30, theme: "dark" });
   });

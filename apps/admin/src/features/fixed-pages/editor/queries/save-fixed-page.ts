@@ -5,8 +5,8 @@ import { toSaveInput } from "../logic/save-input";
 import type { ApiClient, ApiInputs } from "@/api/api-types";
 import { callApi } from "@/api/call-api";
 
-type Create = ApiInputs["admin"]["fixedPages"]["create"];
-type Update = ApiInputs["admin"]["fixedPages"]["update"];
+type Create = ApiInputs["admin"]["pageModules"]["create"];
+type Update = ApiInputs["admin"]["pageModules"]["update"];
 type Submission = EditorBase & {
   /** 作成する種類か、編集する固定ページの ID。 */
   target: Pick<Create, "kind"> | Pick<Update, "id">;
@@ -23,12 +23,12 @@ export const saveFixedPage = async (
 
   const result =
     "id" in target
-      ? await callApi(api.admin.fixedPages.update({ ...target, ...input }), [
+      ? await callApi(api.admin.pageModules.update({ ...target, ...input }), [
           "SLUG_TAKEN",
           "INVALID_CONTENT",
           "NOT_FOUND",
         ])
-      : await callApi(api.admin.fixedPages.create({ ...target, ...input }), [
+      : await callApi(api.admin.pageModules.create({ ...target, ...input }), [
           "SLUG_TAKEN",
           "INVALID_CONTENT",
           "UNKNOWN_KIND",

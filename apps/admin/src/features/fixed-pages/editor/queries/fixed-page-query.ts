@@ -7,7 +7,7 @@ export const fixedPageQueryKey = (id: string) =>
 
 /** 編集する固定ページを読む(無ければ NOT_FOUND の結果を返す)。 */
 export const loadFixedPage = (api: ApiClient, id: string) =>
-  callApi(api.admin.fixedPages.get({ id }), ["NOT_FOUND"]);
+  callApi(api.admin.pageModules.get({ id }), ["NOT_FOUND"]);
 
 /** 編集する固定ページを読んだ結果。 */
 export type LoadedFixedPage = Awaited<ReturnType<typeof loadFixedPage>>;

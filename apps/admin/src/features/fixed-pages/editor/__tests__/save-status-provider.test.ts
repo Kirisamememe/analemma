@@ -15,10 +15,10 @@ const titleInput = () =>
 const button = (name: string) => screen.findByRole("button", { name });
 const dialog = (name: string) => screen.findByRole("dialog", { name });
 
-const edit = (update: NonNullable<FakeRoutes["admin/fixedPages/update"]>) => {
+const edit = (update: NonNullable<FakeRoutes["admin/pageModules/update"]>) => {
   const server = createFixedPageRoutes({ kinds: [kind], pages: [page] });
   const path = "/fixed-pages/" + String(server.pages()[0]?.id);
-  const routes = { ...server.routes, "admin/fixedPages/update": update };
+  const routes = { ...server.routes, "admin/pageModules/update": update };
 
   return renderApp({ path, routes });
 };
@@ -43,7 +43,7 @@ test("編集を送ったら背景の操作を止め、成功の表示に切り�
   await userEvent.click(document.body);
   expect(within(saving).queryByRole("button")).toBeNull();
   expect(
-    calls.filter((path) => path === "admin/fixedPages/update"),
+    calls.filter((path) => path === "admin/pageModules/update"),
   ).toHaveLength(1);
 
   pending.resolve(undefined);
@@ -73,7 +73,7 @@ test("保存中に履歴で種類を選ぶ画面に移ったら、前の応答�
   const pending = Promise.withResolvers<undefined>();
 
   const server = createFixedPageRoutes({ kinds: [kind] });
-  server.replyNext("admin/fixedPages/create", async () => {
+  server.replyNext("admin/pageModules/create", async () => {
     await pending.promise;
     return { output: page };
   });

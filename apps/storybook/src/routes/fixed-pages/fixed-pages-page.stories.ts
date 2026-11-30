@@ -76,8 +76,8 @@ export const Loading: Story = {
     /** 固定ページの一覧を返さない server。 */
     createRoutes: () => ({
       ...createFixedPageRoutes(STATE).routes,
-      "admin/fixedPages/list": async () =>
-        pendingReply<FakeReply<"admin/fixedPages/list">>(),
+      "admin/pageModules/list": async () =>
+        pendingReply<FakeReply<"admin/pageModules/list">>(),
     }),
   },
 };
@@ -87,7 +87,7 @@ export const LoadFailed: Story = {
     /** 固定ページの一覧を読めない server。 */
     createRoutes: () => ({
       ...createFixedPageRoutes(STATE).routes,
-      "admin/fixedPages/list": failedReply,
+      "admin/pageModules/list": failedReply,
     }),
   },
 };

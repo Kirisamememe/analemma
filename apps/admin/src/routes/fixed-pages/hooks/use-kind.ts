@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import type { FixedPageContent } from "@analemma/contract";
+import type { PageModuleContent } from "@analemma/contract";
 
 import { useAppContext } from "@/api/app-context";
 import { callApi } from "@/api/call-api";
@@ -14,7 +14,7 @@ import {
 /** 種類の定義を読み、保存済みの中身を編集できる定義だけを使い回す。 */
 export const useKind = (
   name: string | undefined,
-  content?: FixedPageContent,
+  content?: PageModuleContent,
 ) => {
   const { api } = useAppContext();
   const fits = useMemo(() => storedContentCheck(content), [content]);
