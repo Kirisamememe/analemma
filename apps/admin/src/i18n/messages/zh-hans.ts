@@ -162,6 +162,8 @@ export const zhHans = {
   "tagManager.inUse": "此标签已被图片使用，无法删除。",
   "tagManager.editFailed": "未能保存标签更改，请重试。",
   "tagManager.loadFailed": "未能加载标签",
+  "tagManager.emptyTitle": "还没有标签",
+  "tagManager.emptyDescription": "创建的标签会列在这里。",
   "passkeys.title": "通行密钥",
   "passkeys.add": "添加通行密钥",
   "passkeys.addDescription": "将先用当前的通行密钥确认，再创建新的通行密钥。",

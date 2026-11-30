@@ -177,6 +177,8 @@ export const ja = {
   "tagManager.editFailed":
     "タグの変更を保存できませんでした。もう一度試してください。",
   "tagManager.loadFailed": "タグを読み込めませんでした",
+  "tagManager.emptyTitle": "タグはまだありません",
+  "tagManager.emptyDescription": "作ったタグは、ここに並びます。",
   "passkeys.title": "パスキー",
   "passkeys.add": "パスキーを追加",
   "passkeys.addDescription":

@@ -192,3 +192,18 @@ test("削除を確認する間にタグが使われたら、理由を知らせ�
   ).toBeNull();
   expect(within(await findRow(unused.name)).getByText("1枚")).toBeDefined();
 });
+
+test("タグが無ければ、一覧の代わりにまだ無いことを出し、作ると一覧に替える", async () => {
+  const user = userEvent.setup();
+  renderApp({ path: "/tags", routes: createImageRoutes().routes });
+
+  expect(await screen.findByText("タグはまだありません")).toBeDefined();
+  expect(within(screen.getByRole("main")).queryByRole("list")).toBeNull();
+
+  await user.click(button("タグを追加"));
+  await user.type(screen.getByRole("textbox", { name: /タグ名/v }), "山");
+  await user.click(button("保存"));
+
+  await findRow("山");
+  expect(screen.queryByText("タグはまだありません")).toBeNull();
+});

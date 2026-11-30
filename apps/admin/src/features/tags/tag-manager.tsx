@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from "react";
 
 import { Stack } from "@analemma/ui/layout";
+import { EmptyState } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
 import { ActionList } from "@analemma/ui/primitives/collections";
 import { Icon } from "@analemma/ui/primitives/graphics";
@@ -15,7 +16,7 @@ import { TagList } from "@/features/tags/tag-list";
 import { useTranslate } from "@/i18n/use-translate";
 import { tagsQueryKey, loadTags } from "@/queries/tags-query";
 
-/** タグの一覧と件数、編集の Dialog。 */
+/** タグの一覧と、編集の Dialog。 */
 export const TagManager = (): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
@@ -58,7 +59,15 @@ export const TagManager = (): ReactNode => {
             failedTitle={t("tagManager.loadFailed")}
           >
             {(data) =>
-              data.tags.length > 0 && <TagList tags={data.tags} onEdit={open} />
+              data.tags.length === 0 ? (
+                <EmptyState
+                  description={t("tagManager.emptyDescription")}
+                  icon="tag"
+                  title={t("tagManager.emptyTitle")}
+                />
+              ) : (
+                <TagList tags={data.tags} onEdit={open} />
+              )
             }
           </QueryContent>
         </ActionList>

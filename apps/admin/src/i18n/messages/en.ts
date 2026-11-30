@@ -173,6 +173,8 @@ export const en = {
   "tagManager.inUse": "This tag is in use and cannot be deleted.",
   "tagManager.editFailed": "Could not save the tag change. Please try again.",
   "tagManager.loadFailed": "Could not load tags",
+  "tagManager.emptyTitle": "No tags yet",
+  "tagManager.emptyDescription": "Tags you create will be listed here.",
   "passkeys.title": "Passkeys",
   "passkeys.add": "Add a passkey",
   "passkeys.addDescription":
