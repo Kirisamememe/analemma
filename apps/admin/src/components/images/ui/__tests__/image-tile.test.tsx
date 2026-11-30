@@ -43,7 +43,7 @@ const tile = ({
 );
 
 describe("ImageTile", () => {
-  test("タグを管理順にリンクの説明として伝え、画像の名前を保つ", () => {
+  test("タグを渡した順にリンクの説明として伝え、画像の名前を保つ", () => {
     renderWithI18n(tile({ tagNames: ["山", "夕景"] }));
     expect(
       screen.getByRole("link", {

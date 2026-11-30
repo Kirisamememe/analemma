@@ -1,4 +1,4 @@
-import { eq, ne, and, max, notExists, sql } from "drizzle-orm";
+import { eq, ne, and, notExists, sql } from "drizzle-orm";
 
 import type { ContractInputs } from "@analemma/contract";
 
@@ -8,20 +8,18 @@ import type { Database, DatabaseExecutor } from "@/platform/database";
 
 const summary = { id: tag.id, name: tag.name };
 
-const lockCatalog = (db: DatabaseExecutor) =>
+/** タグのテーブルをロックする。 */
+export const lockTags = (db: DatabaseExecutor) =>
   db.execute(sql`lock table ${tag} in share row exclusive mode`);
 
-/** 新しいタグを末尾に追加する。 */
-export const appendTag = (db: Database, name: string) =>
+/** 普通のタグを作る。 */
+export const insertTag = (db: Database, name: string) =>
   db.transaction(async (tx) => {
-    await lockCatalog(tx);
+    await lockTags(tx);
 
     const [row] = await tx
       .insert(tag)
-      .values({
-        name,
-        position: sql`(select coalesce(${max(tag.position)}, -1) + 1 from ${tag})`,
-      })
+      .values({ name })
       .onConflictDoNothing({ target: tag.name })
       .returning(summary);
 
@@ -34,7 +32,7 @@ export const changeTagName = (
   { id, name }: ContractInputs["admin"]["tags"]["rename"],
 ) =>
   db.transaction(async (tx) => {
-    await lockCatalog(tx);
+    await lockTags(tx);
 
     const duplicate = tx
       .select({ id: tag.id })
@@ -57,33 +55,10 @@ export const changeTagName = (
     return { _tag: "Renamed", row } as const;
   });
 
-/** すべてのタグを一度ずつ含む並びを保存する。 */
-export const saveTagOrder = (db: Database, requested: readonly string[]) =>
-  db.transaction(async (tx) => {
-    await lockCatalog(tx);
-    const existing = await tx.select({ id: tag.id }).from(tag);
-    const ids = new Set(requested.map((id) => id.toLowerCase()));
-
-    if (
-      existing.length !== requested.length ||
-      !existing.every(({ id }) => ids.has(id))
-    ) {
-      return false;
-    }
-
-    await tx.execute(sql`
-      update ${tag} set position = ordered.position - 1
-      from jsonb_array_elements_text(${JSON.stringify(requested)}::text::jsonb) with ordinality as ordered(id, position)
-      where ${tag.id} = ordered.id::uuid
-    `);
-
-    return true;
-  });
-
 /** 画像に付いていないタグを消す。 */
 export const deleteUnusedTag = (db: Database, id: string) =>
   db.transaction(async (tx) => {
-    await lockCatalog(tx);
+    await lockTags(tx);
 
     const [row] = await tx
       .select({ id: tag.id })

@@ -30,7 +30,7 @@ const addImage = async (server: TestClient) => {
 };
 
 describe("画像のタグ", () => {
-  test("一覧・取得・書き換え・公開の切り替えで、付けた順によらず管理順のタグを返すこと", async () => {
+  test("一覧・取得・書き換え・公開の切り替えで、付けた順によらず、タグの一覧と同じ順のタグを返すこと", async () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);
     const { images, tags } = server.client.admin;
@@ -57,7 +57,6 @@ describe("画像のタグ", () => {
     ).not.toHaveProperty("tags");
 
     const renamed = await tags.rename({ id: second.id, name: "雨の日" });
-    await tags.reorder({ tagIds: [second.id, first.id] });
     await images.update({
       id: other,
       title: "旅10",

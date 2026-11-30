@@ -1,4 +1,4 @@
-import { cleanup, screen, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test } from "bun:test";
 
@@ -6,6 +6,17 @@ import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { renderApp } from "@/testing/render-app";
 
 afterEach(cleanup);
+
+const findRow = (name: string) =>
+  waitFor(() => {
+    const row = within(screen.getByRole("main"))
+      .getAllByRole("listitem")
+      .find((item) => within(item).queryByText(name) !== null);
+
+    if (row === undefined) throw new Error(`「${name}」の行がまだ無い`);
+
+    return row;
+  });
 
 test("画像一覧からタグ管理を開き、使用枚数を確かめて画像一覧に戻る", async () => {
   const user = userEvent.setup();
@@ -23,14 +34,12 @@ test("画像一覧からタグ管理を開き、使用枚数を確かめて画�
   });
 
   await user.click(await screen.findByRole("link", { name: "タグ管理" }));
-  const row = await screen.findByRole("row", { name: "山" });
+  const row = await findRow("山");
   expect(history.location.pathname).toBe("/images/tags");
   expect(screen.getByText("2件")).toBeDefined();
   expect(within(row).getByText("1枚")).toBeDefined();
   expect(screen.queryByRole("button", { name: "山を削除" })).toBeNull();
-  expect(
-    within(screen.getByRole("row", { name: unused.name })).getByText("0枚"),
-  ).toBeDefined();
+  expect(within(await findRow(unused.name)).getByText("0枚")).toBeDefined();
   await user.click(screen.getByRole("link", { name: "一覧へ" }));
   expect(
     await screen.findByRole("button", { name: "画像を追加" }),

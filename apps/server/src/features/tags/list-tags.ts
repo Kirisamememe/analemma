@@ -6,18 +6,23 @@ import { adminProcedures } from "@/procedures";
 
 type Tag = ContractOutputs["admin"]["tags"]["list"]["tags"][number];
 
-/** タグを管理画面の並び順で返す procedure。 */
+/** 固定タグを先に、普通のタグを画像の件数の多い順に並べてタグを返す procedure。 */
 export const listTags = adminProcedures.tags.list.handler(
   async ({ context }) => {
     const tags = new Map<string, Tag>();
 
-    for (const { id, name, imageCount, imageId, width } of await listTagRows(
-      context.db,
-    )) {
+    for (const row of await listTagRows(context.db)) {
+      const { id, imageId, width } = row;
       let tag = tags.get(id);
 
       if (!tag) {
-        tag = { id, name, imageCount, thumbnailUrls: [] };
+        tag = {
+          id,
+          name: row.name,
+          pinned: row.pinnedPosition !== null,
+          imageCount: row.imageCount,
+          thumbnailUrls: [],
+        };
         tags.set(id, tag);
       }
 

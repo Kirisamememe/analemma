@@ -77,7 +77,7 @@ export const createImageRoutes = (
   library:
     | readonly FakeImageSeed[]
     | {
-        /** 未使用のものも含む、管理順のタグ。 */
+        /** 未使用のものも含む、作った順のタグ。 */
         readonly tags: readonly TagSeed[];
         /** 最初に登録してある画像。 */
         readonly images?: readonly FakeImageSeed[];
@@ -177,7 +177,7 @@ export const createImageRoutes = (
 
   return {
     routes: {
-      ...tagRoutes,
+      ...tagRoutes.routes,
       "admin/session/get": handle("admin/session/get", () => ({
         output: { expiresAt: SESSION_EXPIRES_AT },
       })),
@@ -261,6 +261,7 @@ export const createImageRoutes = (
         }
 
         images = images.filter((other) => other.id !== image.id);
+        tagRoutes.sync(); // 件数が変わると、ほかの画像のタグの並びも変わる
 
         return { output: undefined };
       }),

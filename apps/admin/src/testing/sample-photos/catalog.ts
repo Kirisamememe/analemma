@@ -181,7 +181,7 @@ const tagNames = new Set([
   ...Object.values(scenes).flatMap(([, , , , names]) => names),
 ]);
 
-/** 画像の story で選べる、未使用のものを含む管理順のタグ。 */
+/** 画像の story で選べる、未使用のものを含む、作った順のタグ。 */
 export const SAMPLE_TAGS = [...tagNames].map((name, index) => ({
   id: `019b0001-0000-7000-8000-${String(index + 1).padStart(12, "0")}`,
   name,

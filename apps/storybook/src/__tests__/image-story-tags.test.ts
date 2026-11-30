@@ -57,13 +57,13 @@ test.each([
 
     const detail = await api.admin.images.get({ id: ridge.id });
     expect(detail.camera).toBe("FUJIFILM X-T5");
-    expect(ridge.tags.map(({ name }) => name)).toEqual([
-      "山",
-      "夕景",
-      "旅",
-      "稜線",
-      "夕焼け",
-    ]);
+    const names = ridge.tags.map(({ name }) => name);
+    expect(names.toSorted()).toEqual(
+      ["山", "夕景", "旅", "稜線", "夕焼け"].toSorted(),
+    );
+    expect(names).toEqual(
+      tags.flatMap(({ name }) => (names.includes(name) ? [name] : [])),
+    );
     expect(lake.tags.map(({ name }) => name)).toContain("湖");
     expect(
       tags.find(({ name }) => name === "山")?.imageCount ?? 0,

@@ -21,7 +21,7 @@ export type FilterChoice = {
 };
 
 type Props = {
-  /** タグ無しに続いて管理順に並べたタグ。 */
+  /** タグ無しに続いて、server が返す順に並べたタグ。 */
   choices: readonly FilterChoice[];
   /** タグ名での検索ができるか。 */
   searchable: boolean;

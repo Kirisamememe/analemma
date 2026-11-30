@@ -3,6 +3,7 @@ import { type ReactNode, type RefObject, useState } from "react";
 import { FilterChip } from "./filter-chip";
 import { FilterConditions, type ChangeImageFilter } from "./filter-conditions";
 import { type FilterChoice, FilterPicker } from "./filter-picker";
+import { filterableTags } from "./logic/filterable-tags";
 import { MatchCountsContext } from "./match-counts-context";
 
 import type { ApiOutputs } from "@/api/api-types";
@@ -101,6 +102,8 @@ export const ImageFilters = ({
   let rail: ReactNode;
 
   if (tags._tag === "Loaded" && total !== undefined && untagged !== undefined) {
+    const shown = filterableTags(tags.data.tags, selected);
+
     const choices: FilterChoice[] = [
       {
         id: "untagged",
@@ -108,7 +111,7 @@ export const ImageFilters = ({
         count: untagged,
         selected: options.tags === "untagged",
       },
-      ...tags.data.tags.map(({ id, name, imageCount }) => ({
+      ...shown.map(({ id, name, imageCount }) => ({
         id,
         name,
         count: imageCount,
@@ -135,7 +138,7 @@ export const ImageFilters = ({
         options={
           <FilterPicker
             choices={choices}
-            searchable={tags.data.tags.length >= 7}
+            searchable={shown.length >= 7}
             onPick={pickTag}
           />
         }

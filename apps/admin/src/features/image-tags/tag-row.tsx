@@ -32,7 +32,7 @@ export const TagRow = ({
   const previews = [first, second].filter((url) => url !== undefined);
 
   return (
-    <ActionListRow card>
+    <ActionListRow>
       <Cluster gap={3}>
         <TagPrints sources={previews} />
         <Stack gap={0}>

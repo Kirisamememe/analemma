@@ -26,23 +26,41 @@ export const createImageTagRoutes = (
       ...initialTags,
       ...library.images().flatMap(({ tags: assigned }) => assigned),
     ].map((tag) => [tag.id, tag]),
-  );
+  ); // 作った順
 
-  const sync = () => {
-    library.update((photo) => ({
-      ...photo,
-      tags: [...tags.values()].filter((tag) =>
-        photo.tags.some(({ id }) => id === tag.id),
-      ),
-    }));
-  };
-
-  sync();
+  let pinned: readonly string[] = [];
 
   const usedBy = (tagId: string) =>
     library
       .images()
       .filter((photo) => photo.tags.some(({ id }) => id === tagId));
+
+  const ordered = () =>
+    [...tags.values()]
+      .map((tag, created) => ({
+        tag,
+        created,
+        pin: pinned.indexOf(tag.id),
+        count: usedBy(tag.id).length,
+      }))
+      .toSorted(
+        (a, b) =>
+          Number(b.pin >= 0) - Number(a.pin >= 0) ||
+          a.pin - b.pin ||
+          b.count - a.count ||
+          a.created - b.created,
+      );
+
+  const sync = () => {
+    const order = ordered().map(({ tag }) => tag);
+
+    library.update((photo) => ({
+      ...photo,
+      tags: order.filter((tag) => photo.tags.some(({ id }) => id === tag.id)),
+    }));
+  };
+
+  sync();
 
   const assign =
     (adding: boolean) =>
@@ -57,34 +75,32 @@ export const createImageTagRoutes = (
         photo.id === id
           ? {
               ...photo,
-              tags: [...tags.values()].filter((item) =>
-                item.id === tagId
-                  ? adding
-                  : photo.tags.some((assigned) => assigned.id === item.id),
-              ),
+              tags: [
+                ...photo.tags.filter((assigned) => assigned.id !== tagId),
+                ...(adding ? [tag] : []),
+              ],
             }
           : photo,
       );
+      sync();
 
       return { output: undefined };
     };
 
-  return {
+  const routes = {
     "admin/tags/list": () => ({
       output: {
-        tags: [...tags.values()].map((tag) => {
-          const used = usedBy(tag.id);
-          return {
-            id: tag.id,
-            name: tag.name,
-            imageCount: used.length,
-            thumbnailUrls: used
-              .flatMap((photo) =>
-                photo.deliveryImages.slice(0, 1).map((item) => item.url),
-              )
-              .slice(0, 2),
-          };
-        }),
+        tags: ordered().map(({ tag, pin, count }) => ({
+          id: tag.id,
+          name: tag.name,
+          pinned: pin >= 0,
+          imageCount: count,
+          thumbnailUrls: usedBy(tag.id)
+            .flatMap((photo) =>
+              photo.deliveryImages.slice(0, 1).map((item) => item.url),
+            )
+            .slice(0, 2),
+        })),
       },
     }),
     "admin/tags/create": ({ name }) => {
@@ -112,24 +128,33 @@ export const createImageTagRoutes = (
 
       return { output: tag };
     },
-    "admin/tags/reorder": ({ tagIds }) => {
+    "admin/tags/pin": ({ id }) => {
+      if (!tags.has(id)) return { error: "NOT_FOUND" };
+
+      if (!pinned.includes(id)) pinned = [...pinned, id];
+
+      sync();
+
+      return { output: undefined };
+    },
+    "admin/tags/unpin": ({ id }) => {
+      if (!tags.has(id)) return { error: "NOT_FOUND" };
+
+      pinned = pinned.filter((other) => other !== id);
+      sync();
+
+      return { output: undefined };
+    },
+    "admin/tags/reorderPinned": ({ tagIds }) => {
       if (
-        tagIds.length !== tags.size ||
-        new Set(tagIds).size !== tags.size ||
-        tagIds.some((id) => !tags.has(id))
+        tagIds.length !== pinned.length ||
+        new Set(tagIds).size !== pinned.length ||
+        tagIds.some((id) => !pinned.includes(id))
       ) {
         return { error: "ORDER_MISMATCH" };
       }
 
-      for (const id of tagIds) {
-        const tag = tags.get(id);
-
-        if (tag) {
-          tags.delete(id);
-          tags.set(id, tag);
-        }
-      }
-
+      pinned = tagIds;
       sync();
 
       return { output: undefined };
@@ -140,10 +165,13 @@ export const createImageTagRoutes = (
       if (usedBy(id).length > 0) return { error: "TAG_IN_USE" };
 
       tags.delete(id);
+      pinned = pinned.filter((other) => other !== id);
 
       return { output: undefined };
     },
     "admin/images/addTag": assign(true),
     "admin/images/removeTag": assign(false),
   } satisfies FakeRoutes;
+
+  return { routes, sync };
 };

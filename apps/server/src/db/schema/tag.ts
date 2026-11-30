@@ -7,5 +7,5 @@ export const tag = pgTable("tag", {
     .primaryKey()
     .default(sql`uuidv7()`),
   name: text("name").notNull().unique(),
-  position: integer("position").notNull(),
+  pinnedPosition: integer("pinned_position"),
 });
