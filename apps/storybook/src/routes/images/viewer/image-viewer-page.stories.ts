@@ -63,13 +63,13 @@ export const TagCreateRetry: Story = {
 
       return {
         ...routes,
-        "admin/imageTags/create": (input) => {
+        "admin/tags/create": (input) => {
           if (fail) {
             fail = false;
             return failedReply();
           }
 
-          return routes["admin/imageTags/create"](input);
+          return routes["admin/tags/create"](input);
         },
       };
     },

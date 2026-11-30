@@ -54,10 +54,10 @@ export const Empty = withServer(() => createImageRoutes().routes);
 
 export const Loading = withServer(() => ({
   ...withSampleTags(),
-  "admin/imageTags/list": () => pendingReply(),
+  "admin/tags/list": () => pendingReply(),
 }));
 
 export const LoadFailed = withServer(() => ({
   ...withSampleTags(),
-  "admin/imageTags/list": failedReply,
+  "admin/tags/list": failedReply,
 }));

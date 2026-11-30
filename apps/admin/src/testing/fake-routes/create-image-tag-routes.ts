@@ -7,7 +7,7 @@ import type {
 } from "@/testing/create-fake-api";
 
 /** テストや story の画像に割り当てるタグ。 */
-export type TagSeed = FakeOutput<"admin/imageTags/create">;
+export type TagSeed = FakeOutput<"admin/tags/create">;
 
 type Library = {
   /** ライブラリに現在ある画像。 */
@@ -70,7 +70,7 @@ export const createImageTagRoutes = (
     };
 
   return {
-    "admin/imageTags/list": () => ({
+    "admin/tags/list": () => ({
       output: {
         tags: [...tags.values()].map((tag) => {
           const used = usedBy(tag.id);
@@ -87,7 +87,7 @@ export const createImageTagRoutes = (
         }),
       },
     }),
-    "admin/imageTags/create": ({ name }) => {
+    "admin/tags/create": ({ name }) => {
       if ([...tags.values()].some((tag) => name === tag.name)) {
         return { error: "NAME_TAKEN" };
       }
@@ -97,7 +97,7 @@ export const createImageTagRoutes = (
 
       return { output: tag };
     },
-    "admin/imageTags/rename": ({ id, name }) => {
+    "admin/tags/rename": ({ id, name }) => {
       if (!tags.has(id)) return { error: "NOT_FOUND" };
 
       if (
@@ -112,7 +112,7 @@ export const createImageTagRoutes = (
 
       return { output: tag };
     },
-    "admin/imageTags/reorder": ({ tagIds }) => {
+    "admin/tags/reorder": ({ tagIds }) => {
       if (
         tagIds.length !== tags.size ||
         new Set(tagIds).size !== tags.size ||
@@ -134,7 +134,7 @@ export const createImageTagRoutes = (
 
       return { output: undefined };
     },
-    "admin/imageTags/delete": ({ id }) => {
+    "admin/tags/delete": ({ id }) => {
       if (!tags.has(id)) return { error: "NOT_FOUND" };
 
       if (usedBy(id).length > 0) return { error: "TAG_IN_USE" };

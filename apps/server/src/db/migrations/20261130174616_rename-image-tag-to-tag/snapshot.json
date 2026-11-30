@@ -1,0 +1,62 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "cfa6edec-a7c6-4fba-826e-d27e7466bff6",
+  "prevIds": [
+    "2488d3db-4696-44cb-a42c-586fe875f50e"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "image_tag"
+      ],
+      "writes": [
+        "s|tbl|public.image_tag",
+        "n|tbl|public.image_tag",
+        "n|rel|public.image_tag",
+        "n|type|public.image_tag",
+        "s|tbl|public.tag",
+        "n|tbl|public.tag",
+        "n|rel|public.tag",
+        "n|type|public.tag"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"image_tag\"]",
+      "set": {
+        "name": "tag"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "pks\u0000[\"public\",\"tag\",\"image_tag_pkey\"]",
+      "set": {
+        "name": "tag_pkey"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "uniques\u0000[\"public\",\"tag\",\"image_tag_name_key\"]",
+      "set": {
+        "name": "tag_name_key"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "fks\u0000[\"public\",\"image_tag_assignment\",\"image_tag_assignment_tag_id_image_tag_id_fkey\"]",
+      "set": {
+        "name": "image_tag_assignment_tag_id_tag_id_fkey"
+      }
+    }
+  ]
+}

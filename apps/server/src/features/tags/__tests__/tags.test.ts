@@ -17,7 +17,7 @@ const missing = "019b0000-0000-7000-8000-000000000000";
 
 test("タグ名の前後の空白を除いて重複を断り、大小文字は区別すること", async () => {
   await using server = await createTestClient();
-  const api = server.client.admin.imageTags;
+  const api = server.client.admin.tags;
   expect(await catchErrorCode(api.list())).toBe("UNAUTHORIZED");
   await signInAsAdmin(server);
   const first = await api.create({ name: "　Sea " });
@@ -48,7 +48,7 @@ test("タグ名の前後の空白を除いて重複を断り、大小文字は�
 test("タグを末尾に追加し、全タグを一度ずつ含む並びだけを保存すること", async () => {
   await using server = await createTestClient();
   await signInAsAdmin(server);
-  const api = server.client.admin.imageTags;
+  const api = server.client.admin.tags;
   await api.reorder({ tagIds: [] });
   const first = await api.create({ name: "山" });
   const second = await api.create({ name: "海" });
@@ -84,7 +84,7 @@ test("タグを末尾に追加し、全タグを一度ずつ含む並びだけ�
 test("作成が並べ直しと重なっても、新しく作ったタグは最後に残ること", async () => {
   await using server = await createTestClient();
   await signInAsAdmin(server);
-  const api = server.client.admin.imageTags;
+  const api = server.client.admin.tags;
   const first = await api.create({ name: "朝" });
   const second = await api.create({ name: "夜" });
 
@@ -106,7 +106,7 @@ test("作成が並べ直しと重なっても、新しく作ったタグは最�
 test("タグの使用枚数には変換中の画像も含め、サムネイルは変換済みの新しい2枚から最小幅を返すこと", async () => {
   await using server = await createTestClient();
   await signInAsAdmin(server);
-  const api = server.client.admin.imageTags;
+  const api = server.client.admin.tags;
   const tag = await api.create({ name: "朝" });
   const other = await api.create({ name: "夏" });
   await using connection = openDatabase({

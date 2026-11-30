@@ -1,7 +1,8 @@
 import { desc, eq, sql } from "drizzle-orm";
 
 import { deliveryImage } from "@/db/schema/delivery-image";
-import { imageTag, imageTagAssignment } from "@/db/schema/image-tags";
+import { imageTagAssignment } from "@/db/schema/image-tags";
+import { tag } from "@/db/schema/tag";
 import type { DatabaseExecutor } from "@/platform/database";
 
 /** タグごとの使用枚数と、配信用の画像がある新しい2枚の最小幅を読む。 */
@@ -14,7 +15,7 @@ export const listTagRows = (db: DatabaseExecutor) => {
     .limit(1)
     .as("smallest");
 
-  const assigned = eq(imageTagAssignment.tagId, imageTag.id);
+  const assigned = eq(imageTagAssignment.tagId, tag.id);
 
   const recent = db
     .select({ imageId: imageTagAssignment.imageId, width: smallest.width })
@@ -27,13 +28,13 @@ export const listTagRows = (db: DatabaseExecutor) => {
 
   return db
     .select({
-      id: imageTag.id,
-      name: imageTag.name,
+      id: tag.id,
+      name: tag.name,
       imageCount: db.$count(imageTagAssignment, assigned),
       imageId: recent.imageId,
       width: recent.width,
     })
-    .from(imageTag)
+    .from(tag)
     .leftJoinLateral(recent, sql`true`)
-    .orderBy(imageTag.position, desc(recent.imageId));
+    .orderBy(tag.position, desc(recent.imageId));
 };
