@@ -1,0 +1,6 @@
+[test]
+root = "src"
+preload = [
+  "../admin/test-setup/compile-react.ts",
+  "../admin/test-setup/register-dom.ts",
+]

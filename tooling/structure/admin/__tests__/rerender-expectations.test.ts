@@ -81,15 +81,11 @@ test("DECISIONS.md の無いフォルダは、管理画面の DECISIONS.md の�
   ).toEqual(["apps/admin/src/features/passkeys/"]);
 });
 
-test("state を持たないフォルダと、テストと story だけが state を持つフォルダは返さないこと", () => {
+test("state を持たないフォルダと、テストだけが state を持つフォルダは返さないこと", () => {
   expect(
     findMissingRerenderExpectations({
       sources: [
         { path: "apps/admin/src/features/auth/gate.tsx", text: STATELESS },
-        {
-          path: "apps/admin/src/components/forms/__stories__/form.stories.tsx",
-          text: STATEFUL,
-        },
         {
           path: "apps/admin/src/features/session/__tests__/log-out.test.tsx",
           text: STATEFUL,

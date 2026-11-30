@@ -3,11 +3,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import drizzleConfig from "../../../apps/server/drizzle.config";
-import { findStrayStoryFiles } from "../admin/story-files";
 import {
   GENERATED_DIRECTORIES,
   findBadDirectories,
   findCrowdedDirectories,
+  findStrayStoryFiles,
 } from "../directories";
 
 describe("中身が多すぎるフォルダ", () => {
@@ -25,11 +25,10 @@ describe("中身が多すぎるフォルダ", () => {
     ]);
   });
 
-  test("__tests__・__stories__ と文書は数えないこと", () => {
+  test("__tests__ と文書は数えないこと", () => {
     const paths = [
       "src/a.ts",
       "src/__tests__/a.test.ts",
-      "src/__stories__/a.stories.tsx",
       "src/AGENTS.md",
       "src/CLAUDE.md",
       "src/DECISIONS.md",
@@ -60,53 +59,59 @@ describe("フォルダの名前", () => {
     ]);
   });
 
-  test("__tests__ と __stories__ の中のフォルダを返すこと", () => {
-    const paths = [
-      "src/__tests__/deep/a.test.ts",
-      "src/__tests__/b.test.ts",
-      "apps/admin/src/__stories__/deep/a.stories.tsx",
-    ];
+  test("__tests__ の中のフォルダを返すこと", () => {
+    const paths = ["src/__tests__/deep/a.test.ts", "src/__tests__/b.test.ts"];
 
-    expect(findBadDirectories(paths)).toEqual([
-      "apps/admin/src/__stories__/deep",
-      "src/__tests__/deep",
-    ]);
+    expect(findBadDirectories(paths)).toEqual(["src/__tests__/deep"]);
   });
 
-  test("__tests__・__stories__ と、. で始まるフォルダは受け入れること", () => {
-    const paths = [
-      "src/__tests__/a.test.ts",
-      "apps/admin/src/__stories__/a.stories.tsx",
-      ".claude/settings.json",
-    ];
+  test("__tests__ と、. で始まるフォルダは受け入れること", () => {
+    const paths = ["src/__tests__/a.test.ts", ".claude/settings.json"];
 
     expect(findBadDirectories(paths)).toEqual([]);
   });
 });
 
 describe("story の置き場所", () => {
-  test("管理画面の src の外の __stories__ を返すこと", () => {
+  test("部品の隣の __stories__ は、どこにあっても返すこと", () => {
     const paths = [
       "apps/admin/src/ui/__stories__/a.stories.tsx",
-      "apps/server/src/__stories__/a.stories.tsx",
+      "apps/storybook/src/ui/__stories__/a.stories.tsx",
     ];
 
-    expect(findBadDirectories(paths)).toEqual(["apps/server/src/__stories__"]);
+    expect(findBadDirectories(paths)).toEqual([
+      "apps/admin/src/ui/__stories__",
+      "apps/storybook/src/ui/__stories__",
+    ]);
   });
 
-  test("__stories__ の中の story でないファイルと、__stories__ の外の story を返すこと", () => {
+  test("story も件数に数えること", () => {
     const paths = [
-      "apps/admin/src/ui/__stories__/a.stories.tsx",
-      "apps/admin/src/ui/__stories__/b.stories.ts",
-      "apps/admin/src/ui/__stories__/helper.ts",
+      "apps/storybook/src/ui/a.stories.tsx",
+      "apps/storybook/src/ui/b.stories.ts",
+      "apps/storybook/src/ui/__tests__/a.test.ts",
+      "apps/storybook/src/ui/panel/a.stories.ts",
+    ];
+
+    expect(findCrowdedDirectories({ limit: 2, paths })).toEqual([
+      { directory: "apps/storybook/src/ui", entries: 3 },
+    ]);
+  });
+
+  test("apps/storybook/src の外の story と、その中の story でもテストでもないファイルを返すこと", () => {
+    const paths = [
+      "apps/storybook/src/ui/a.stories.tsx",
+      "apps/storybook/src/ui/b.stories.ts",
+      "apps/storybook/src/ui/helper.ts",
+      "apps/storybook/src/__tests__/a.test.tsx",
       "apps/admin/src/ui/a.stories.tsx",
       "apps/admin/src/ui/b.stories.ts",
     ];
 
     expect(findStrayStoryFiles(paths)).toEqual([
-      "apps/admin/src/ui/__stories__/helper.ts",
       "apps/admin/src/ui/a.stories.tsx",
       "apps/admin/src/ui/b.stories.ts",
+      "apps/storybook/src/ui/helper.ts",
     ]);
   });
 });

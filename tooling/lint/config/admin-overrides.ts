@@ -87,6 +87,11 @@ const inDirectory = (
   rules: restrictApis(adminApis(apis)),
 });
 
+const LIBRARY_IMPORTS: RestrictedApis = {
+  imports: { patterns: [...VARIANT_LIBRARY_PATTERNS, ...UI_LIBRARY_PATTERNS] },
+  globals: [],
+};
+
 const inUi = (
   files: string,
   patterns: readonly RestrictedPattern[],
@@ -137,14 +142,14 @@ const COMPOSED_JSX_DEPTH = 4; // 部品を組むだけの場所
 
 const SINGLE_COMPONENT_FILES = [
   "**/apps/admin/src/**/*.tsx",
-  "**/apps/admin/.storybook/**/*.tsx",
+  "**/apps/storybook/.storybook/**/*.tsx",
 ];
 
 /** 管理画面の境界を守る設定(後に書いたものが勝つ)。 */
 export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
-  { files: ["apps/admin/**"], env: { browser: true } },
+  { files: ["apps/admin/**", "apps/storybook/**"], env: { browser: true } },
   {
-    files: ["**/apps/admin/**"],
+    files: ["**/apps/admin/**", "**/apps/storybook/**"],
     rules: {
       "project/no-effect-outside-allowed-hook": [
         "error",
@@ -152,12 +157,11 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
       ],
     },
   },
-  inDirectory("**/", {
-    imports: {
-      patterns: [...VARIANT_LIBRARY_PATTERNS, ...UI_LIBRARY_PATTERNS],
-    },
-    globals: [],
-  }),
+  inDirectory("**/", LIBRARY_IMPORTS),
+  {
+    files: ["**/apps/storybook/src/**/*.ts", "**/apps/storybook/src/**/*.tsx"],
+    rules: restrictApis(adminApis(LIBRARY_IMPORTS)),
+  },
   inDirectory("components/**/", {
     imports: {
       patterns: [
@@ -181,7 +185,7 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
   inUi("tv.ts", uiImports([...REACT, "tailwind-variants/config"])),
   {
     files: ["**/apps/admin/src/{features,components,ui}/**/*.{ts,tsx}"],
-    excludeFiles: ["**/__tests__/**", "**/__stories__/**"],
+    excludeFiles: ["**/__tests__/**"],
     rules: {
       "project/admin-module-location": [
         "error",
@@ -208,16 +212,16 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
     },
   },
   {
+    files: ["**/apps/storybook/src/**/*.ts"],
+    rules: { "project/no-react-in-logic": "error" },
+  },
+  {
     files: SINGLE_COMPONENT_FILES,
     rules: { "react/no-multi-comp": "error" },
   },
   {
     files: ["**/apps/admin/src/**/*.tsx"],
-    excludeFiles: [
-      "**/__tests__/**",
-      "**/__stories__/**",
-      "**/apps/admin/src/testing/**",
-    ],
+    excludeFiles: ["**/__tests__/**", "**/apps/admin/src/testing/**"],
     rules: { "project/no-jsx-logic": "error" },
   },
   {
@@ -247,9 +251,9 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
   {
     files: [
       "**/apps/admin/src/ui/**/*.tsx",
-      "**/apps/admin/src/**/__stories__/**",
       "**/apps/admin/src/**/__tests__/**",
       "**/apps/admin/src/testing/**",
+      "**/apps/storybook/src/**/*.tsx",
     ],
     rules: { "react/jsx-max-depth": ["error", { max: SHARED_UI_JSX_DEPTH }] },
   },
@@ -263,32 +267,15 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
       globals: WORKSPACE_BUN_GLOBALS,
     }),
   },
-  inDirectory("**/__stories__/", {
-    imports: {
-      patterns: [...VARIANT_LIBRARY_PATTERNS, ...UI_LIBRARY_PATTERNS],
-    },
-    globals: [],
-  }),
-  {
-    files: ["**/apps/admin/src/**/__stories__/**"],
-    rules: {
-      "project/require-sibling-test": "off",
-      "react/jsx-no-literals": "off",
-      "react/no-multi-comp": "off",
-    },
-  },
   {
     files: [
       "**/apps/admin/src/**/__tests__/*.ts",
       "**/apps/admin/src/**/__tests__/*.tsx",
+      "**/apps/storybook/src/**/__tests__/*.ts",
+      "**/apps/storybook/src/**/__tests__/*.tsx",
     ],
     rules: {
-      ...restrictApis({
-        imports: {
-          patterns: [...VARIANT_LIBRARY_PATTERNS, ...UI_LIBRARY_PATTERNS],
-        },
-        globals: [],
-      }),
+      ...restrictApis(LIBRARY_IMPORTS),
       "react/jsx-no-literals": "off",
       "react/no-multi-comp": "off",
     },

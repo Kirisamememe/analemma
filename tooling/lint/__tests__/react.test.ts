@@ -6,21 +6,21 @@ test.each([
   {
     label:
       "React から名前や別名で import した effect と、default import した React から呼ぶ effect",
-    file: "src/raw-effects.ts",
+    file: "admin/src/raw-effects.ts",
     lines: [10, 11, 12, 13, 19],
   },
   {
     label: "一覧にある hook の中の、入れ子の関数にある effect",
-    file: "src/nested-effect.ts",
+    file: "admin/src/nested-effect.ts",
     lines: [8],
   },
   {
     label: ".storybook で namespace import から呼ぶ effect",
-    file: ".storybook/story-hook.ts",
+    file: "storybook/.storybook/story-hook.ts",
     lines: [5],
   },
 ])("$label に診断を出すこと", ({ file, lines }) => {
-  const { diagnostics } = lintFixture(`invalid/apps/admin/${file}`);
+  const { diagnostics } = lintFixture(`invalid/apps/${file}`);
 
   expect<readonly number[]>(
     diagnostics
@@ -115,7 +115,7 @@ describe("1ファイルに component を1つ", () => {
 
   test.each([
     "invalid/apps/admin/src/testing/two-wrappers.tsx",
-    "invalid/apps/admin/src/ui/patterns/__stories__/two-components.stories.tsx",
+    "invalid/apps/storybook/src/ui/patterns/two-components.stories.tsx",
     "valid/apps/admin/src/ui/patterns/__tests__/one-component.test.tsx",
     "valid/apps/admin/src/ui/patterns/one-component.tsx",
   ])("%s には診断を出さないこと", (file) => {

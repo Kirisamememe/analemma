@@ -299,8 +299,8 @@ describe("管理画面の画面のコードの class", () => {
     expect(diagnosticsOf({ file, rule: BOUNDARY }, expected)).toEqual(expected);
   });
 
-  test("部品の __stories__ でも、画面のコードと同じく、決めた class の外と style に診断を出すこと", () => {
-    const stories = "invalid/apps/admin/src/ui/__stories__/styled.stories.tsx";
+  test("部品の story でも、画面のコードと同じく、決めた class の外と style に診断を出すこと", () => {
+    const stories = "invalid/apps/storybook/src/ui/styled.stories.tsx";
 
     const classes: Expected[] = [
       [3, "画面のコードは"],

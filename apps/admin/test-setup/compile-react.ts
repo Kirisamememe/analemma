@@ -2,7 +2,7 @@ import { plugin } from "bun";
 import { transformSync } from "oxc-transform-react";
 
 const PRODUCT_CODE =
-  /apps\/admin\/src\/(?!testing\/)(?!.*__(?:tests|stories)__\/).*\.tsx?$/v;
+  /apps\/admin\/src\/(?!testing\/)(?!.*__tests__\/).*\.tsx?$/v;
 
 plugin({
   name: "analemma:react-compiler",

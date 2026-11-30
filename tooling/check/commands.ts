@@ -28,6 +28,7 @@ const testCommands = (
           ),
         ],
         ["bun", "--cwd=apps/admin", "run", "test"],
+        ["bun", "--cwd=apps/storybook", "run", "test"],
       ];
 
 /** check で順に流すコマンドを組み立てる。 */

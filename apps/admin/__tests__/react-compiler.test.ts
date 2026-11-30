@@ -4,14 +4,11 @@ import { fileURLToPath } from "node:url";
 import { transformSync } from "oxc-transform-react";
 
 const ADMIN_ROOT = fileURLToPath(new URL("../", import.meta.url));
-const NOT_PRODUCT = /__(?:tests|stories)__\/|^src\/testing\//v;
+const NOT_PRODUCT = /__tests__\/|^src\/testing\//v;
 
-test("管理画面の製品のコードと Storybook の設定は、どのファイルも、React Compiler が診断を出さずに変換できる", async () => {
+test("管理画面の製品のコードは、どのファイルも、React Compiler が診断を出さずに変換できる", async () => {
   const found = await Array.fromAsync(
-    new Glob("{src,.storybook}/**/*.{ts,tsx}").scan({
-      cwd: ADMIN_ROOT,
-      dot: true,
-    }),
+    new Glob("src/**/*.{ts,tsx}").scan({ cwd: ADMIN_ROOT }),
   );
 
   const paths = found.filter((path) => !NOT_PRODUCT.test(path));

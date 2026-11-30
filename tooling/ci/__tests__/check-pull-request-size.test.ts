@@ -285,7 +285,8 @@ describe("PR の追加行数", () => {
 
   test.each([
     { path: "apps/server/src/images/__tests__/upload.test.ts", added: 10 },
-    { path: "apps/admin/src/ui/__stories__/button.stories.tsx", added: 10 },
+    { path: "apps/storybook/src/ui/primitives/button.stories.tsx", added: 10 },
+    { path: "apps/storybook/src/ui/primitives/badge.stories.ts", added: 10 },
     { path: "apps/server/DECISIONS.md", added: 10 },
     { path: "tooling/lint/fixtures/invalid/files/long.ts", added: 10 },
     { path: "bun.lock", added: 10 },
