@@ -47,7 +47,7 @@ export type ConversionResult = {
     | undefined;
 };
 
-/** 同じ画像の変換の結果を今も待っている画像にだけ、取り直した結果を当てる。 */
+/** 同じ server の画像の変換の結果を今も待っているアップロードにだけ、取り直した結果を当てる。 */
 export const withConverted =
   ({ id, imageId, image }: ConversionResult) =>
   (uploads: readonly PhotoUpload[]): readonly PhotoUpload[] =>
@@ -79,7 +79,7 @@ export const withRetryStarted =
         : upload,
     );
 
-/** 前の画像を消している画像が、その画像のまま一覧に残っているか。 */
+/** 前の画像を消しているアップロードが、同じ server の画像(`imageId`)のまま一覧に残っているか。 */
 export const isReplacing = (
   uploads: readonly PhotoUpload[],
   { id, imageId }: Pick<ConversionResult, "id" | "imageId">,

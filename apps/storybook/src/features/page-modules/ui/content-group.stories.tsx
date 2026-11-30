@@ -74,7 +74,7 @@ const meta = {
           {accounts()}
         </Branch>
         <Branch parent="group" isLast>
-          <TextField name="role" label="肩書き" defaultValue="画像を撮る人" />
+          <TextField name="role" label="肩書き" defaultValue="写真を撮る人" />
         </Branch>
       </>
     ),

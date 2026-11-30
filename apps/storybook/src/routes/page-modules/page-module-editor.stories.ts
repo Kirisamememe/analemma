@@ -108,7 +108,7 @@ const PAGE = {
   content: {
     cover: cover.id,
     lead: "画像と文章を置いている個人サイトです。",
-    body: "撮った画像と、旅の記録を置いています。\n更新はゆっくりです。",
+    body: "撮った写真と、旅の記録を置いています。\n更新はゆっくりです。",
     website: "https://example.com",
     since: 2014,
     showContact: true,
@@ -116,7 +116,7 @@ const PAGE = {
     layout: "narrow",
     profile: {
       name: "Aoi",
-      role: "画像を撮る人",
+      role: "写真を撮る人",
       accounts: [
         { service: "画像の置き場", url: "https://example.com/photos" },
       ],
