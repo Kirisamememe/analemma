@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { CheckboxButton } from "react-aria-components";
 
-import { CheckMark } from "./check-mark";
+import { NecessityBadge } from "@analemma/ui/primitives/form-fields/parts/necessity-badge";
+import { tv } from "@analemma/ui/tv";
+import { typography } from "@analemma/ui/typography";
 
-import { NecessityBadge } from "@/ui/primitives/form-fields/parts/necessity-badge";
-import { tv } from "@/ui/tv";
-import { typography } from "@/ui/typography";
+import { CheckMark } from "./check-mark";
 
 const checkboxBox = tv({
   base: [

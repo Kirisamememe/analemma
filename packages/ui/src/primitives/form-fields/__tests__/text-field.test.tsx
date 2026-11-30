@@ -1,8 +1,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { Form } from "@/ui/primitives/form";
-import { TextField } from "@/ui/primitives/form-fields/text-field";
+import { Form } from "@analemma/ui/primitives/form";
+import { TextField } from "@analemma/ui/primitives/form-fields/text-field";
 
 afterEach(cleanup);
 

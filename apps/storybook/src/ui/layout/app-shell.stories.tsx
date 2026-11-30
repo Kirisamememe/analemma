@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { AppShell } from "@/ui/layout/app-shell";
-import { Center } from "@/ui/layout/center";
-import { Heading } from "@/ui/layout/heading";
-import { Stack } from "@/ui/layout/stack";
-import { Text } from "@/ui/layout/text";
+import { AppShell } from "@analemma/ui/layout/app-shell";
+import { Center } from "@analemma/ui/layout/center";
+import { Heading } from "@analemma/ui/layout/heading";
+import { Stack } from "@analemma/ui/layout/stack";
+import { Text } from "@analemma/ui/layout/text";
 
 const meta = {
   title: "layout/AppShell",

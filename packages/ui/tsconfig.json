@@ -5,7 +5,7 @@
     "types": ["bun"],
     "jsx": "react-jsx",
     "allowImportingTsExtensions": true,
-    "paths": { "@/ui/*": ["./src/*"] }
+    "paths": { "@analemma/ui/*": ["./src/*"] }
   },
   "include": ["src", "__tests__", "test-setup"]
 }

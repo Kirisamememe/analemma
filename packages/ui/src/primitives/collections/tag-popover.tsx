@@ -1,11 +1,11 @@
 import type { ReactNode, Ref } from "react";
 import { Dialog, DialogTrigger, Popover } from "react-aria-components";
 
-import { Button } from "@/ui/primitives/button";
-import { Icon } from "@/ui/primitives/graphics";
-import { ScrollView } from "@/ui/primitives/navigation";
-import { overlayPanel } from "@/ui/primitives/overlays/overlay-panel-style";
-import { tv } from "@/ui/tv";
+import { Button } from "@analemma/ui/primitives/button";
+import { Icon } from "@analemma/ui/primitives/graphics";
+import { ScrollView } from "@analemma/ui/primitives/navigation";
+import { overlayPanel } from "@analemma/ui/primitives/overlays/overlay-panel-style";
+import { tv } from "@analemma/ui/tv";
 
 const panel = tv({
   base: [

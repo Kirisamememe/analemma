@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { LoadingState } from "@/ui/patterns/states/loading-state";
+import { LoadingState } from "@analemma/ui/patterns/states/loading-state";
 
 afterEach(cleanup);
 

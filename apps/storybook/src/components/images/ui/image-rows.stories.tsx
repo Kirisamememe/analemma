@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { AppShell } from "@analemma/ui/layout";
+
 import { ImageRows } from "@/components/images/ui/image-rows";
 import { ImageRowsPlaceholder } from "@/components/images/ui/image-rows-placeholder";
 import { ImageTile } from "@/components/images/ui/image-tile";
 import { samplePhoto } from "@/testing/sample-photos";
-import { AppShell } from "@/ui/layout";
 
 const meta = {
   title: "components/images/ImageRows",

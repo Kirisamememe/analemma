@@ -11,8 +11,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, jest, test } from "bun:test";
 import type { ReactNode } from "react";
 
-import { useShowToast } from "@/ui/primitives/overlays/toast/hooks/use-show-toast";
-import { ToastProvider } from "@/ui/primitives/overlays/toast/toast";
+import { useShowToast } from "@analemma/ui/primitives/overlays/toast/hooks/use-show-toast";
+import { ToastProvider } from "@analemma/ui/primitives/overlays/toast/toast";
 
 const ToastControls = (): ReactNode => {
   const showToast = useShowToast();

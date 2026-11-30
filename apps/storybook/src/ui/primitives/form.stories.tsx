@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 
-import { Button } from "@/ui/primitives/button";
-import { Form } from "@/ui/primitives/form";
-import { TextField } from "@/ui/primitives/form-fields";
+import { Button } from "@analemma/ui/primitives/button";
+import { Form } from "@analemma/ui/primitives/form";
+import { TextField } from "@analemma/ui/primitives/form-fields";
 
 const meta = {
   title: "primitives/Form",

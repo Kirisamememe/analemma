@@ -6,8 +6,8 @@ import {
   DateSegment,
 } from "react-aria-components";
 
-import { fieldControl } from "@/ui/primitives/form-fields/field-control";
-import { typography } from "@/ui/typography";
+import { fieldControl } from "@analemma/ui/primitives/form-fields/field-control";
+import { typography } from "@analemma/ui/typography";
 
 type DateSegmentsProps = {
   /** focus が外れたときに呼ぶ関数。 */

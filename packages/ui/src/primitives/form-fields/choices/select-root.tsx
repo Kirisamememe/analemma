@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Select as AriaSelect } from "react-aria-components";
 
-import { toSelectedValue } from "./logic/selected-value";
+import { fieldRoot } from "@analemma/ui/primitives/form-fields/field-control";
 
-import { fieldRoot } from "@/ui/primitives/form-fields/field-control";
+import { toSelectedValue } from "./logic/selected-value";
 
 /** Select の選択肢。 */
 export type SelectOption = {

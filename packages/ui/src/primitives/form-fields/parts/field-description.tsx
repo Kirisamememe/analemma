@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Text } from "react-aria-components";
 
-import { typography } from "@/ui/typography";
+import { typography } from "@analemma/ui/typography";
 
 /** 入力欄の補足に渡す値。 */
 type FieldDescriptionProps = {

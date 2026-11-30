@@ -87,18 +87,20 @@ describe("使える API と書き方", () => {
       rule: "eslint(no-restricted-imports)",
     },
     {
-      label: "ui の package の layout/ から `@/` で書いた primitives の import",
+      label:
+        "ui の package の layout/ から `@analemma/ui/` で書いた primitives の import",
       file: "packages/ui/src/layout/uses-aliased-primitive.tsx",
       rule: "eslint(no-restricted-imports)",
     },
     {
-      label: "ui の package の layout/ から `@/` で書いた patterns の import",
+      label:
+        "ui の package の layout/ から `@analemma/ui/` で書いた patterns の import",
       file: "packages/ui/src/layout/uses-aliased-pattern.tsx",
       rule: "eslint(no-restricted-imports)",
     },
     {
       label:
-        "ui の package の primitives/ から `@/` で書いた patterns の import",
+        "ui の package の primitives/ から `@analemma/ui/` で書いた patterns の import",
       file: "packages/ui/src/primitives/uses-aliased-pattern.tsx",
       rule: "eslint(no-restricted-imports)",
     },
@@ -274,7 +276,7 @@ describe("feature の import", () => {
   });
 });
 
-describe("ui の package の  の import", () => {
+describe("ui の package の import", () => {
   test.each([
     { file: "patterns/outside-imports.ts", lines: [1, 2, 4, 6, 7, 8, 10, 13] },
     { file: "layout/outside-imports.ts", lines: [2, 4] },
@@ -282,7 +284,7 @@ describe("ui の package の  の import", () => {
     { file: "primitives/graphics/icon.tsx", lines: [2] },
     { file: "tv.ts", lines: [1] },
   ])(
-    "$file の、React・`@/ui/` か `./` で書く ui/ の中・その場所のライブラリ以外の import に、import ごとに診断を1件ずつ出すこと",
+    "$file の、React・`@analemma/ui/` か `./` で書く ui/ の中・その場所のライブラリ以外の import に、import ごとに診断を1件ずつ出すこと",
     ({ file, lines }) => {
       const { diagnostics } = lintFixture(`invalid/packages/ui/src/${file}`);
 

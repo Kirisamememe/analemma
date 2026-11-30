@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import type { Space } from "@/ui/layout/space";
-import { tv } from "@/ui/tv";
+import type { Space } from "@analemma/ui/layout/space";
+import { tv } from "@analemma/ui/tv";
 
 const cluster = tv({
   base: "flex",

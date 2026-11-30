@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 
+import { FieldDescription } from "@analemma/ui/primitives/form-fields/parts/field-description";
+import { FieldErrorMessage } from "@analemma/ui/primitives/form-fields/parts/field-error-message";
+import { FieldLabel } from "@analemma/ui/primitives/form-fields/parts/field-label";
+
 import { type DateInputProps, DateRoot } from "./date-root";
 import { DateSegments } from "./date-segments";
 import { useDateDraft } from "./hooks/use-date-draft";
-
-import { FieldDescription } from "@/ui/primitives/form-fields/parts/field-description";
-import { FieldErrorMessage } from "@/ui/primitives/form-fields/parts/field-error-message";
-import { FieldLabel } from "@/ui/primitives/form-fields/parts/field-label";
 
 /** ラベル付きの日付の入力欄に渡す値。 */
 export type DateFieldProps = Omit<

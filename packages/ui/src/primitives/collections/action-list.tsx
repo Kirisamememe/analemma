@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { tv } from "@/ui/tv";
+import { tv } from "@analemma/ui/tv";
 
 const list = tv({ base: "flex flex-col gap-8 md:gap-4" });
 

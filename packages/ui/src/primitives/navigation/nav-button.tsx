@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { Button as AriaButton, ProgressBar } from "react-aria-components";
 
-import type { PendingState } from "@/ui/primitives/button";
-import { Icon, type IconName, Spinner } from "@/ui/primitives/graphics";
-import { navItem } from "@/ui/primitives/navigation/nav-item-style";
-import { typography } from "@/ui/typography";
+import type { PendingState } from "@analemma/ui/primitives/button";
+import { Icon, type IconName, Spinner } from "@analemma/ui/primitives/graphics";
+import { navItem } from "@analemma/ui/primitives/navigation/nav-item-style";
+import { typography } from "@analemma/ui/typography";
 
 /** ナビのボタンに渡す値。 */
 type NavButtonProps = PendingState & {

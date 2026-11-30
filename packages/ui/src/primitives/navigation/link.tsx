@@ -1,8 +1,8 @@
 import type { MouseEvent, ReactNode, Ref } from "react";
 import { Link as AriaLink } from "react-aria-components";
 
-import { Icon } from "@/ui/primitives/graphics";
-import { tv } from "@/ui/tv";
+import { Icon } from "@analemma/ui/primitives/graphics";
+import { tv } from "@analemma/ui/tv";
 
 const link = tv({
   base: "rounded-xs outline-hidden is-focus-shown:focus-ring",

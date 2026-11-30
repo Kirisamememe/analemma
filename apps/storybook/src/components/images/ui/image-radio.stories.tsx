@@ -1,12 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useId, useState } from "react";
 
+import { Stack } from "@analemma/ui/layout";
+
 import { ImageRadio } from "@/components/images/ui/image-radio";
 import { ImageRows } from "@/components/images/ui/image-rows";
 import { ImageSelectionStatus } from "@/components/images/ui/image-selection-status";
 import { ImageTile } from "@/components/images/ui/image-tile";
 import { samplePhoto } from "@/testing/sample-photos";
-import { Stack } from "@/ui/layout";
 
 const photos = [
   { name: "dusk-ridge", title: "夕暮れの稜線" },

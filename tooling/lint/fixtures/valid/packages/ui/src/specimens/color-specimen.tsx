@@ -1,4 +1,4 @@
-import { tv } from "@/ui/tv";
+import { tv } from "@analemma/ui/tv";
 
 const swatch = tv({
   base: "size-control rounded-control outline -outline-offset-1 outline-fg/10",

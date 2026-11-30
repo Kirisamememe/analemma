@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 
-import { Cluster, Stack, Text } from "@/ui/layout";
-import { Button } from "@/ui/primitives/button";
-import { Dialog } from "@/ui/primitives/overlays";
-import { FocusScope } from "@/ui/primitives/overlays/focus-scope";
+import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { Button } from "@analemma/ui/primitives/button";
+import { Dialog } from "@analemma/ui/primitives/overlays";
+import { FocusScope } from "@analemma/ui/primitives/overlays/focus-scope";
 
 const PASSKEYS = ["MacBook Air", "iPhone", "iPad"];
 

@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 
-import { Stack } from "@/ui/layout";
-import type { IconName } from "@/ui/primitives/graphics";
-import { NavButton } from "@/ui/primitives/navigation/nav-button";
+import { Stack } from "@analemma/ui/layout";
+import type { IconName } from "@analemma/ui/primitives/graphics";
+import { NavButton } from "@analemma/ui/primitives/navigation/nav-button";
 import {
   NavSelect,
   type NavSelectOption,
-} from "@/ui/primitives/navigation/nav-select";
+} from "@analemma/ui/primitives/navigation/nav-select";
 
 const LANGUAGES: readonly NavSelectOption<string>[] = [
   { value: "en", label: "English", lang: "en" },

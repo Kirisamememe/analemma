@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 import { Dialog as AriaDialog, Heading } from "react-aria-components";
 
+import { Button } from "@analemma/ui/primitives/button";
+import { OverlayFrame } from "@analemma/ui/primitives/overlays/overlay-frame";
+import { tv } from "@analemma/ui/tv";
+import { typography } from "@analemma/ui/typography";
+
 import { useModalScrollInsets } from "./hooks/use-modal-scroll-insets";
 import { ModalFooter, type ModalFooterSlots } from "./modal-footer";
-
-import { Button } from "@/ui/primitives/button";
-import { OverlayFrame } from "@/ui/primitives/overlays/overlay-frame";
-import { tv } from "@/ui/tv";
-import { typography } from "@/ui/typography";
 
 const modal = tv({
   slots: {

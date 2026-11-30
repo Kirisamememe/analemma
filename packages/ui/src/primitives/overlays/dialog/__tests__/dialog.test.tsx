@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "bun:test";
 import { type ReactNode, useState } from "react";
 
-import { Dialog } from "@/ui/primitives/overlays/dialog/dialog";
+import { Dialog } from "@analemma/ui/primitives/overlays/dialog/dialog";
 
 afterEach(cleanup);
 

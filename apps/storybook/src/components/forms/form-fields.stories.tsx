@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type ReactNode } from "react";
 
+import { Button } from "@analemma/ui/primitives/button";
+import { Notice } from "@analemma/ui/primitives/notice";
+
 import { useAppForm } from "@/components/forms";
-import { Button } from "@/ui/primitives/button";
-import { Notice } from "@/ui/primitives/notice";
 
 type Values = {
   /** 公開日。 */

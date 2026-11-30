@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
-import { LoadingStatus } from "./loading-status";
+import { mediaLayout } from "@analemma/ui/layout/media-layout";
+import { Skeleton } from "@analemma/ui/primitives/graphics";
+import { tv } from "@analemma/ui/tv";
 
-import { mediaLayout } from "@/ui/layout/media-layout";
-import { Skeleton } from "@/ui/primitives/graphics";
-import { tv } from "@/ui/tv";
+import { LoadingStatus } from "./loading-status";
 
 const ROWS = [0, 1, 2] as const;
 

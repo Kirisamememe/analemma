@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 
-import { Cluster, Stack, Text } from "@/ui/layout";
-import { Badge } from "@/ui/primitives/badge";
-import { Button } from "@/ui/primitives/button";
-import { ReorderableList } from "@/ui/primitives/collections/reorderable-list";
+import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { Badge } from "@analemma/ui/primitives/badge";
+import { Button } from "@analemma/ui/primitives/button";
+import { ReorderableList } from "@analemma/ui/primitives/collections/reorderable-list";
 
 /** 見本の1行。 */
 type SampleRow = {

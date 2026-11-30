@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { MediaLabel } from "@/ui/primitives/graphics/media-label";
+import { MediaLabel } from "@analemma/ui/primitives/graphics/media-label";
 
 const meta = {
   title: "primitives/MediaLabel",

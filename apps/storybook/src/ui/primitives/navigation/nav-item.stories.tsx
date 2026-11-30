@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Stack } from "@/ui/layout";
-import { NavButton } from "@/ui/primitives/navigation/nav-button";
-import { NavLink } from "@/ui/primitives/navigation/nav-link";
+import { Stack } from "@analemma/ui/layout";
+import { NavButton } from "@analemma/ui/primitives/navigation/nav-button";
+import { NavLink } from "@analemma/ui/primitives/navigation/nav-link";
 
 const meta = {
   title: "primitives/NavItem",

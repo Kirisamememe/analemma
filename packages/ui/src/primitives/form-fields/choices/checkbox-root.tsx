@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { CheckboxField } from "react-aria-components";
 
-import { fieldRoot } from "@/ui/primitives/form-fields/field-control";
+import { fieldRoot } from "@analemma/ui/primitives/form-fields/field-control";
 
 /** チェックの切り替えに渡す値。 */
 export type CheckboxInputProps = {

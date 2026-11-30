@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Link } from "@/ui/primitives/navigation/link";
+import { Link } from "@analemma/ui/primitives/navigation/link";
 
 const meta = {
   title: "primitives/Link",

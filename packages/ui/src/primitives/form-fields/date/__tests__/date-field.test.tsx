@@ -10,9 +10,9 @@ import {
   test,
 } from "bun:test";
 
-import { Form } from "@/ui/primitives/form";
-import { DateField } from "@/ui/primitives/form-fields/date/date-field";
-import { DateInput } from "@/ui/primitives/form-fields/date/date-input";
+import { Form } from "@analemma/ui/primitives/form";
+import { DateField } from "@analemma/ui/primitives/form-fields/date/date-field";
+import { DateInput } from "@analemma/ui/primitives/form-fields/date/date-input";
 
 afterEach(cleanup);
 

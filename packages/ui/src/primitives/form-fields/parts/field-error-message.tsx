@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { FieldError } from "react-aria-components";
 
-import { typography } from "@/ui/typography";
+import { typography } from "@analemma/ui/typography";
 
 /** 入力欄の誤りの知らせに渡す値。 */
 type FieldErrorMessageProps = {

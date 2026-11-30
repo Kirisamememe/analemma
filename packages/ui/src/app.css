@@ -1,4 +1,4 @@
 @import "tailwindcss";
-@import "@/ui/theme.css";
-@import "@/ui/animation.css";
+@import "./theme.css";
+@import "./animation.css";
 @source "../";

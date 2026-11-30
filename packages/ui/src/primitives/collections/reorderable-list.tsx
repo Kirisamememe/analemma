@@ -7,9 +7,9 @@ import {
   useDragAndDrop,
 } from "react-aria-components";
 
-import { moveIds } from "@/ui/primitives/collections/logic/move-ids";
-import { Icon } from "@/ui/primitives/graphics";
-import { tv } from "@/ui/tv";
+import { moveIds } from "@analemma/ui/primitives/collections/logic/move-ids";
+import { Icon } from "@analemma/ui/primitives/graphics";
+import { tv } from "@analemma/ui/tv";
 
 const list = tv({ base: "flex flex-col gap-2 outline-hidden" });
 

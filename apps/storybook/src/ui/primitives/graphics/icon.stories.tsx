@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 
-import { Cluster, Stack, Text } from "@/ui/layout";
-import { Icon, type IconName } from "@/ui/primitives/graphics/icon";
+import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { Icon, type IconName } from "@analemma/ui/primitives/graphics/icon";
 
 const NAMES: readonly IconName[] = [
   "arrow-down",

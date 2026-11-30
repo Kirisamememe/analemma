@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { useLoadingAnnouncement } from "@/ui/patterns/states/hooks/use-loading-announcement";
+import { useLoadingAnnouncement } from "@analemma/ui/patterns/states/hooks/use-loading-announcement";
 
 /** 読み込み中の通知に渡す値。 */
 type LoadingStatusProps = {

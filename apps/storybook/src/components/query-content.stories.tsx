@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { Text } from "@analemma/ui/layout";
+
 import { QueryContent } from "@/components/query-content";
-import { Text } from "@/ui/layout";
 
 const ListContent = QueryContent<readonly string[]>;
 

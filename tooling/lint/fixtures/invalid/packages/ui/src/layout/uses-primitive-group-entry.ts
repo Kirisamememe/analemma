@@ -1,3 +1,3 @@
-import { Dialog } from "@/ui/primitives/overlays";
+import { Dialog } from "@analemma/ui/primitives/overlays";
 
 export { Dialog };

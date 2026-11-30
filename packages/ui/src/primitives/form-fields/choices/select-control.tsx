@@ -1,12 +1,12 @@
 import { useContext, type ReactNode } from "react";
 import { Button, SelectStateContext, SelectValue } from "react-aria-components";
 
-import type { SelectInputProps } from "./select-root";
+import { fieldControl } from "@analemma/ui/primitives/form-fields/field-control";
+import { Icon } from "@analemma/ui/primitives/graphics";
+import { ListBoxPopover } from "@analemma/ui/primitives/overlays";
+import { typography } from "@analemma/ui/typography";
 
-import { fieldControl } from "@/ui/primitives/form-fields/field-control";
-import { Icon } from "@/ui/primitives/graphics";
-import { ListBoxPopover } from "@/ui/primitives/overlays";
-import { typography } from "@/ui/typography";
+import type { SelectInputProps } from "./select-root";
 
 type SelectControlProps = Pick<
   SelectInputProps,

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Heading, Stack, Text } from "@/ui/layout";
-import { Icon, type IconName } from "@/ui/primitives/graphics";
-import { tv } from "@/ui/tv";
+import { Cluster, Heading, Stack, Text } from "@analemma/ui/layout";
+import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
+import { tv } from "@analemma/ui/tv";
 
 const emptyState = tv({
   base: [

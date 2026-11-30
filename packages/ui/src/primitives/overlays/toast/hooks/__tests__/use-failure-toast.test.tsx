@@ -2,8 +2,8 @@ import { act, cleanup, renderHook, screen } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "bun:test";
 import type { ReactNode } from "react";
 
-import { useFailureToast } from "@/ui/primitives/overlays/toast/hooks/use-failure-toast";
-import { ToastProvider } from "@/ui/primitives/overlays/toast/toast";
+import { useFailureToast } from "@analemma/ui/primitives/overlays/toast/hooks/use-failure-toast";
+import { ToastProvider } from "@analemma/ui/primitives/overlays/toast/toast";
 
 type WrapperProps = {
   /** 描く部品。 */

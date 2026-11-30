@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import type { ReactNode } from "react";
 
-import { Button } from "@/ui/primitives/button";
-import { useDateDraft } from "@/ui/primitives/form-fields/date/hooks/use-date-draft";
+import { Button } from "@analemma/ui/primitives/button";
+import { useDateDraft } from "@analemma/ui/primitives/form-fields/date/hooks/use-date-draft";
 
 const usesCompilerCache = (code: unknown): boolean =>
   /\b_c\(\d+\)/v.test(String(code)); // コンパイラが関数の先頭に足す、キャッシュの確保

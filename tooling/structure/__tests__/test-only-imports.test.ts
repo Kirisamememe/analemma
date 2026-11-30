@@ -98,6 +98,23 @@ describe("テストだけのフォルダからの import", () => {
     ).toEqual([]);
   });
 
+  test("デザインシステムの見本を、パッケージ名の `@analemma/ui/` で import しても見つけること", () => {
+    const text = [
+      'import { ColorSpecimen } from "@analemma/ui/specimens/color-specimen";',
+      'import { Button } from "@analemma/ui/primitives/button";',
+    ].join("\n");
+
+    expect(
+      findTestOnlyImports({ path: "apps/admin/src/routes/page.tsx", text }),
+    ).toEqual(["packages/ui/src/specimens/color-specimen"]);
+    expect(
+      findTestOnlyImports({
+        path: "apps/storybook/src/routes/page.stories.tsx",
+        text,
+      }),
+    ).toEqual([]);
+  });
+
   test("Storybook のアプリの story は、テストの部品を import できること", () => {
     const text = 'import { AppPreview } from "@/testing/app-preview";';
 

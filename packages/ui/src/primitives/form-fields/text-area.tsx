@@ -7,11 +7,11 @@ import {
 import {
   fieldControl,
   fieldRoot,
-} from "@/ui/primitives/form-fields/field-control";
-import { FieldDescription } from "@/ui/primitives/form-fields/parts/field-description";
-import { FieldErrorMessage } from "@/ui/primitives/form-fields/parts/field-error-message";
-import { FieldLabel } from "@/ui/primitives/form-fields/parts/field-label";
-import { typography } from "@/ui/typography";
+} from "@analemma/ui/primitives/form-fields/field-control";
+import { FieldDescription } from "@analemma/ui/primitives/form-fields/parts/field-description";
+import { FieldErrorMessage } from "@analemma/ui/primitives/form-fields/parts/field-error-message";
+import { FieldLabel } from "@analemma/ui/primitives/form-fields/parts/field-label";
+import { typography } from "@analemma/ui/typography";
 
 /** 長いテキストの入力欄に渡す値。 */
 export type TextAreaProps = {

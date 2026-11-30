@@ -43,7 +43,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { tv } from "@/ui/tv";
+import { tv } from "@analemma/ui/tv";
 
 const ICONS = {
   "arrow-down": ArrowDown,

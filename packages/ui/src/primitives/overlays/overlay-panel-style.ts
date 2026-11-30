@@ -1,4 +1,4 @@
-import { tv } from "@/ui/tv";
+import { tv } from "@analemma/ui/tv";
 
 /** 背後の画面の上に浮かぶパネルの面、影、輪郭。 */
 export const overlayPanel = tv({

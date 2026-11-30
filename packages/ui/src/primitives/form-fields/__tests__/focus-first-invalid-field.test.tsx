@@ -1,9 +1,9 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { focusFirstInvalidField } from "@/ui/primitives/form-fields/focus-first-invalid-field";
-import { NumberField } from "@/ui/primitives/form-fields/number/number-field";
-import { TextField } from "@/ui/primitives/form-fields/text-field";
+import { focusFirstInvalidField } from "@analemma/ui/primitives/form-fields/focus-first-invalid-field";
+import { NumberField } from "@analemma/ui/primitives/form-fields/number/number-field";
+import { TextField } from "@analemma/ui/primitives/form-fields/text-field";
 
 afterEach(cleanup);
 

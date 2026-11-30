@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 
-import { Form } from "@/ui/primitives/form";
-import { TextArea } from "@/ui/primitives/form-fields/text-area";
+import { Form } from "@analemma/ui/primitives/form";
+import { TextArea } from "@analemma/ui/primitives/form-fields/text-area";
 
 const meta = {
   title: "primitives/TextArea",

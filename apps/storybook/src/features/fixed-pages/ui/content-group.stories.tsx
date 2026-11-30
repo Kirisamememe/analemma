@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { Button } from "@analemma/ui/primitives/button";
+import { TextField } from "@analemma/ui/primitives/form-fields";
+import { Icon } from "@analemma/ui/primitives/graphics";
+
 import { Branch } from "@/features/fixed-pages/ui/branch";
 import { ContentGroup } from "@/features/fixed-pages/ui/content-group";
-import { Button } from "@/ui/primitives/button";
-import { TextField } from "@/ui/primitives/form-fields";
-import { Icon } from "@/ui/primitives/graphics";
 
 const actions = (label: string) => (
   <>

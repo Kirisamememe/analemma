@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { AppShell, Center, Stack, Text } from "@/ui/layout";
-import { PageHeader } from "@/ui/patterns/page-header";
-import { SideNav } from "@/ui/patterns/side-nav/side-nav";
-import { NavButton, NavSelect } from "@/ui/primitives/navigation";
+import { AppShell, Center, Stack, Text } from "@analemma/ui/layout";
+import { PageHeader } from "@analemma/ui/patterns/page-header";
+import { SideNav } from "@analemma/ui/patterns/side-nav/side-nav";
+import { NavButton, NavSelect } from "@analemma/ui/primitives/navigation";
 
 const meta = {
   title: "patterns/SideNav",

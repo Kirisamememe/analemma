@@ -6,9 +6,9 @@ import {
   FileTrigger,
 } from "react-aria-components";
 
-import { Button } from "@/ui/primitives/button";
-import { Icon } from "@/ui/primitives/graphics";
-import { tv } from "@/ui/tv";
+import { Button } from "@analemma/ui/primitives/button";
+import { Icon } from "@analemma/ui/primitives/graphics";
+import { tv } from "@analemma/ui/tv";
 
 const fileDrop = tv({
   base: "rounded-control transition is-drop-target:bg-surface-sunken is-drop-target:state-hover",

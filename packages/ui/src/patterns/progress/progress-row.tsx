@@ -1,11 +1,11 @@
 import type { ReactNode, Ref } from "react";
 
-import { Cluster, Stack, Text } from "@/ui/layout";
-import { Badge } from "@/ui/primitives/badge";
-import { Button } from "@/ui/primitives/button";
-import { ActionListRow } from "@/ui/primitives/collections";
-import { Spinner } from "@/ui/primitives/graphics";
-import { Link } from "@/ui/primitives/navigation";
+import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { Badge } from "@analemma/ui/primitives/badge";
+import { Button } from "@analemma/ui/primitives/button";
+import { ActionListRow } from "@analemma/ui/primitives/collections";
+import { Spinner } from "@analemma/ui/primitives/graphics";
+import { Link } from "@analemma/ui/primitives/navigation";
 
 /** 作業の1件の、状態の見せ方。 */
 export type ProgressTone = "neutral" | "info" | "success" | "danger";

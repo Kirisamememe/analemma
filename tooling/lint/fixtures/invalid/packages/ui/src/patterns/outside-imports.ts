@@ -11,7 +11,6 @@ import { tv as parentTv } from "../tv";
 import { part } from "./part";
 
 import { translate } from "@/i18n/translate";
-import { tv } from "@/ui/tv";
 
 /** patterns が import するもの。 */
 export const imports = [
@@ -25,7 +24,6 @@ export const imports = [
   part,
   parentTv,
   translate,
-  tv,
 ];
 /** patterns が受ける子。 */
 export type Children = ReactNode;

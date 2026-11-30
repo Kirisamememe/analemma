@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 
-import { StatusDialog } from "@/ui/primitives/overlays";
+import { StatusDialog } from "@analemma/ui/primitives/overlays";
 
 /** `OpenStatusDialog` に渡す値。 */
 type OpenStatusDialogProps = {

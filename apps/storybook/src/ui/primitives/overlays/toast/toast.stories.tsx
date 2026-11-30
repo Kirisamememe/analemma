@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useCallback } from "react";
 
-import { Button } from "@/ui/primitives/button";
-import { useShowToast } from "@/ui/primitives/overlays/toast/hooks/use-show-toast";
-import type { ToastMessage } from "@/ui/primitives/overlays/toast/toast-context";
+import { Button } from "@analemma/ui/primitives/button";
+import { useShowToast } from "@analemma/ui/primitives/overlays/toast/hooks/use-show-toast";
+import type { ToastMessage } from "@analemma/ui/primitives/overlays/toast/toast-context";
 
 type ToastPreviewProps = {
   /** 見本の知らせ。 */

@@ -19,6 +19,7 @@ const SOURCE_ALIAS = "@/";
 
 const SOURCE_ALIAS_WORKSPACES = ["apps/admin", "apps/server"];
 const UI_ALIAS = "@/ui/";
+const UI_PACKAGE = "@analemma/ui/";
 const UI_SOURCE = "packages/ui/src";
 const UI_ALIAS_WORKSPACES = ["apps/admin", "packages/ui"];
 
@@ -42,6 +43,10 @@ const resolveLocalPath = (
 ): string | undefined => {
   if (request.startsWith(".")) {
     return posix.join(posix.dirname(path), request);
+  }
+
+  if (request.startsWith(UI_PACKAGE)) {
+    return posix.join(UI_SOURCE, request.slice(UI_PACKAGE.length));
   }
 
   if (

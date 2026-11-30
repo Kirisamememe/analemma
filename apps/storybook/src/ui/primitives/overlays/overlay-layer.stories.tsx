@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Center, Text } from "@/ui/layout";
-import { OverlayLayer } from "@/ui/primitives/overlays";
+import { Center, Text } from "@analemma/ui/layout";
+import { OverlayLayer } from "@analemma/ui/primitives/overlays";
 
 const meta = {
   title: "primitives/OverlayLayer",
