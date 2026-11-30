@@ -79,7 +79,7 @@ const createQueue = (): AriaToastQueue<ToastMessage> => {
 type ToastProviderProps = {
   /** 知らせを閉じるボタンの、アクセシブルな名前。 */
   closeLabel: string;
-  /** 管理画面の中身。 */
+  /** Provider の下に描く中身。 */
   children: ReactNode;
 };
 

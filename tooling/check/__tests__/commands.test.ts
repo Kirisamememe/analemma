@@ -80,12 +80,13 @@ describe("readIgnorePatterns", () => {
     expect(readIgnorePatterns({ test: {} })).toEqual([]);
   });
 
-  test("リポジトリの bunfig.toml から、管理画面と Storybook の src の除外を読む", async () => {
+  test("リポジトリの bunfig.toml から、管理画面・ui の package・Storybook の src の除外を読む", async () => {
     const bunfig: unknown = Bun.TOML.parse(
       await Bun.file(join(import.meta.dirname, "../../../bunfig.toml")).text(),
     );
 
     expect(readIgnorePatterns(bunfig)).toContain("apps/admin/src/**");
+    expect(readIgnorePatterns(bunfig)).toContain("packages/ui/src/**");
     expect(readIgnorePatterns(bunfig)).toContain("apps/storybook/src/**");
   });
 });

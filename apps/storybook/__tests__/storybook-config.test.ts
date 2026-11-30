@@ -58,7 +58,7 @@ const buildStorybookCss = async (): Promise<string> => {
 };
 
 describe("Storybook の CSS", () => {
-  test("管理画面の theme.css の宣言と、@source で管理画面の部品から拾う class を、ビルドした CSS に出力すること", async () => {
+  test("ui の package の theme.css の宣言と、@source で管理画面と ui の部品から拾う class を、ビルドした CSS に出力すること", async () => {
     const css = await buildStorybookCss();
 
     expect(css).toContain("--color-canvas:light-dark(");
@@ -72,7 +72,7 @@ describe("Storybook の import", () => {
     ".storybook/story-frame.tsx",
     "src/ui/primitives/button.stories.tsx",
   ])(
-    "%s から別名で管理画面の src/ のモジュールを解決すること",
+    "%s から別名で、管理画面の src/ のモジュールと ui の package のモジュールを解決すること",
     async (path) => {
       const server = await createServer({
         root: STORYBOOK_ROOT,

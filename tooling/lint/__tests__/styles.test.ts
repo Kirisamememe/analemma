@@ -35,7 +35,7 @@ const diagnosticsOf = (
     .toSorted(([left], [right]) => left - right);
 };
 
-describe("管理画面の部品の class", () => {
+describe("デザインシステムの部品の class", () => {
   const file = "invalid/packages/ui/src/restricted-classes.tsx";
 
   test("決まりに合わない class ごとに、決まりの文言で1件ずつ診断を出すこと", () => {

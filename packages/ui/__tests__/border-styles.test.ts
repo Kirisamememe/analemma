@@ -125,7 +125,7 @@ const violations = (source: string, file: string): string[] => {
   return invalid;
 };
 
-test("管理画面の CSS で枠を個別に描かず、共通の色と用途に限る", async () => {
+test("デザインシステムの CSS で枠を個別に描かず、共通の色と用途に限る", async () => {
   const invalid: string[] = [];
 
   for await (const file of new Bun.Glob("src/**/*.css").scan({

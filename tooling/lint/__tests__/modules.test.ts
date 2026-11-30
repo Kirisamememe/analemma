@@ -119,7 +119,7 @@ describe("import の形", () => {
   );
 });
 
-describe("管理画面のモジュールの置き場所", () => {
+describe("管理画面と ui の package のモジュールの置き場所", () => {
   test.each([
     {
       label: "hooks の外で export した hook",

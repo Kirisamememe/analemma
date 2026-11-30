@@ -42,7 +42,7 @@ export type LinkProps = {
   ref?: Ref<HTMLAnchorElement> | undefined;
 };
 
-/** 管理画面の中を移るリンク。 */
+/** アプリの中を移るリンク。 */
 export const Link = ({
   href,
   navigation,

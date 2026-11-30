@@ -5,7 +5,7 @@ import { typography } from "@/ui/typography";
 
 /** ナビのリンクの行き先と文言。 */
 type SideNavItem = {
-  /** 管理画面の中の行き先。 */
+  /** アプリの中の行き先。 */
   readonly href: NavLinkProps["href"];
   /** リンクの文言。 */
   readonly label: string;

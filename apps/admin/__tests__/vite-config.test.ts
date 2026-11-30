@@ -153,7 +153,7 @@ describe("開発のときの origin", () => {
 
 describe("開発のときの import", () => {
   test.each(["../src/routes/home-page.tsx"])(
-    "%s から別名で src/ のモジュールを解決すること",
+    "%s から別名で、管理画面の src/ のモジュールと ui の package のモジュールを解決すること",
     async (path) => {
       const server = await createServer({
         root: ADMIN_ROOT,

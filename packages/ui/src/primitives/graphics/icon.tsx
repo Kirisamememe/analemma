@@ -89,7 +89,7 @@ const ICONS = {
   x: X,
 };
 
-/** 管理画面で使うアイコンの名前。 */
+/** 使えるアイコンの名前。 */
 export type IconName = keyof typeof ICONS;
 
 const icon = tv({
