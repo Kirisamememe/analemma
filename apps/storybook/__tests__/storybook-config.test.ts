@@ -64,15 +64,27 @@ describe("Storybook の CSS", () => {
     expect(css).toContain("--color-canvas:light-dark(");
     expect(css).toContain("max-width:var(--max-width-form)");
     expect(css).toContain("container-type:inline-size");
+    expect(css).toContain("container:library/inline-size"); // 管理画面の部品だけが使う class
   });
 });
+
+const ALIASED_MODULES = [
+  {
+    request: "@/i18n/locales",
+    file: "../../admin/src/i18n/locales.ts",
+  },
+  {
+    request: "@analemma/ui/layout/center",
+    file: "../../../packages/ui/src/layout/center.tsx",
+  },
+] as const;
 
 describe("Storybook の import", () => {
   test.each([
     ".storybook/story-frame.tsx",
     "src/ui/primitives/button.stories.tsx",
   ])(
-    "%s から別名で、管理画面の src/ のモジュールと ui の package のモジュールを解決すること",
+    "%s から別名で、管理画面の src/ のモジュール(`@/`)と ui の package のモジュール(`@analemma/ui/`)を解決すること",
     async (path) => {
       const server = await createServer({
         root: STORYBOOK_ROOT,
@@ -83,18 +95,18 @@ describe("Storybook の import", () => {
       });
 
       try {
-        const resolved =
-          await server.environments.client.pluginContainer.resolveId(
-            "@analemma/ui/layout/center",
-            `${STORYBOOK_ROOT}${path}`,
-          );
-
-        expect(resolved?.id).toBe(
-          fileURLToPath(
-            new URL(
-              "../../../packages/ui/src/layout/center.tsx",
-              import.meta.url,
+        const resolved = await Promise.all(
+          ALIASED_MODULES.map(({ request }) =>
+            server.environments.client.pluginContainer.resolveId(
+              request,
+              `${STORYBOOK_ROOT}${path}`,
             ),
+          ),
+        );
+
+        expect(resolved.map((module) => module?.id)).toEqual(
+          ALIASED_MODULES.map(({ file }) =>
+            fileURLToPath(new URL(file, import.meta.url)),
           ),
         );
       } finally {
