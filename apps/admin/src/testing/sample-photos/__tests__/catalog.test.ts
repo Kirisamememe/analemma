@@ -6,7 +6,7 @@ import { photoCatalog, samplePhoto } from "../catalog";
 
 test("カタログの各URLが、Storybookで配るWebP写真と一対一で対応する", async () => {
   const cwd = fileURLToPath(
-    new URL("../../../../.storybook/sample-photos/", import.meta.url),
+    new URL("../../../../sample-photos/", import.meta.url),
   );
 
   const files = await Array.fromAsync(glob("**/*.webp", { cwd }));
