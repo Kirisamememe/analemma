@@ -1,6 +1,10 @@
 import { spawnSync } from "node:child_process";
 
-const BASE_REFS = ["refs/remotes/origin/main", "refs/remotes/origin/phase"];
+const BASE_REFS = [
+  "refs/remotes/origin/main",
+  "refs/remotes/origin/phase",
+  "refs/remotes/origin/hotfix",
+];
 
 const git = (cwd: string, args: readonly string[]): string | undefined => {
   const result = spawnSync("git", args, {
@@ -33,7 +37,7 @@ const findNearestBase = (cwd: string): string | undefined =>
     })
     .toSorted((left, right) => left.ahead - right.ahead)[0]?.ref;
 
-/** 一番近いフェーズのブランチか main から分かれた後に、変えたファイル。 */
+/** 一番近いフェーズか hotfix のブランチか main から分かれた後に、変えたファイル。 */
 export const findChangedFiles = (
   cwd: string,
 ): readonly string[] | undefined => {

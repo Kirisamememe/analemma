@@ -145,7 +145,7 @@ features の import には、この pattern を使う。React Aria Components・
 
 - **server のテストを流すか**(ユーザーが決めた):`apps/server/`・`packages/` と、直下の `compose.yaml`・`bun.lock`・`bunfig.toml`・`tsconfig.base.json` のどれかに触れた変更でだけ、server のテスト(DB を使うものを含む)を流す。直下の4つは、テストの DB を動かすか、全部のワークスペースが読むファイルで、lock だけが変わる更新(間接の依存が上がる)でも、server の振る舞いは変わりうる。管理画面や tooling だけのブランチで、毎回 server のテストを待たないため。流さないときは、そのことを1行出す。CI は、いつも全部流す(`check.yml` が、同じ中身を job に分けて流す。手元で全部流すには `--all` を付ける)。
 - **server のテストをまとめて外す**:server のテストには、DB を使うものと使わないものが混ざっていて、パスでは分けられない。どちらも `apps/server/` と、それが import する `packages/` と、直下の共有のファイルしか読まないので、そこに触れていなければ、DB を使わないテストの結果も変わらない。
-- **変えたファイル**:一番近いフェーズのブランチか main(`origin/phase/*` と `origin/main` のうち、HEAD にあってそこに無いコミットが一番少ないもの)から分かれた点と、今の作業ツリーとで中身が違うファイル(コミット・ステージ・作業ツリーのどこで変えたかは問わない)と、untracked のファイル(`.gitignore` で外したものは除く)。check が確かめるのは作業ツリーの中身なので、コミットした変更を、作業ツリーで分かれた点の中身に戻したファイルは数えない(Codex のレビューで挙がった。push したコミットは CI が全部流す)。stack で、ほかのブランチの上に積んだブランチでは、下のブランチの変更も数える。移したファイルは、移す前のパスも数える(server から外へ移したときも流す)。パスは `-z` で読む(既定では、日本語のパスを引用符で囲んで出し、前方一致で比べられない)。比べる元が見つからないときは、全部流す。
+- **変えたファイル**:一番近いフェーズか hotfix のブランチか main(`origin/phase/*`・`origin/hotfix/*`・`origin/main` のうち、HEAD にあってそこに無いコミットが一番少ないもの)から分かれた点と、今の作業ツリーとで中身が違うファイル(コミット・ステージ・作業ツリーのどこで変えたかは問わない)と、untracked のファイル(`.gitignore` で外したものは除く)。check が確かめるのは作業ツリーの中身なので、コミットした変更を、作業ツリーで分かれた点の中身に戻したファイルは数えない(push したコミットは CI が全部流す)。stack で、ほかのブランチの上に積んだブランチでは、下のブランチの変更も数える。移したファイルは、移す前のパスも数える(server から外へ移したときも流す)。パスは `-z` で読む(既定では、日本語のパスを引用符で囲んで出し、前方一致で比べられない)。比べる元が見つからないときは、全部流す。
 - **bunfig.toml の除外を引き継ぐ**:`bun test` の `--path-ignore-patterns` は、bunfig.toml の `pathIgnorePatterns` に足されず、置き換わる(確かめた)。server を外すときは、bunfig.toml を読み、その除外に `apps/server/**` を足して渡す。除外を2か所に書かないため。
 - **段を同時に流さない**:整形の確認・lint・型検査・テストを同時に流すことは、短くなるなら入れると決めていた(ユーザーが決めた)が、測るとほとんど縮まなかったので、入れなかった。時間のほとんどはテストの段で、lint と型検査は合わせて4秒ほどしかない。段ごとの時間は、整形の確認 0.1 秒・lint 2.5 秒・型検査 1.4 秒・server を除く直下の `bun test` 64.6 秒(うち `tooling/lint` の fixture のテストが 53.2 秒)・管理画面のテスト 8.5 秒・server のテスト 23.2 秒(DB の用意を含む)。fixture をまとめて lint するようにしてから測ると、server を除く直下の `bun test` は 12.2・14.9 秒(うち fixture のテストが 1.6〜1.7 秒)になった。
 
@@ -176,7 +176,7 @@ lint のルールは、書いているときにすぐ気づくための早めの
 
 ## 用語集の検査
 
-`tooling/structure/` のテストが、`GLOSSARY.md` の「機械で探す語」に挙げた表記を、リポジトリの文書・コメント・文字列から探す。`glossary.ts` が用語集を読み、`prose.ts` がファイルから文を取り出し、`glossary-search.ts` が探す。コミットのメッセージからは、commit-msg の hook が探す(下の「コミットのときの検査」)。
+`tooling/structure/` のテストが、`GLOSSARY.md` の「機械で探す語」に挙げた表記を、リポジトリの文書・コメント・文字列から探す。`glossary.ts` が用語集を読み、`prose.ts` がファイルから文を取り出し、`glossary-search.ts` が探す。コミットのメッセージからは、commit-msg の hook が探す(下の「コミットと push のときの検査」)。
 
 - 探すのは、「機械で探す語」に挙げた表記だけ。避けたい語の多くは、別の概念を指す正しい文にも現れる(「データベース」の中の「ベース」、「DNS のレコード」「CSRF トークン」「イベントハンドラ」「消印」など)。文字だけでは意味を見分けられないので、ほかの意味ではまず使わない表記と、エージェントが書きがちな言い回し(「印を付け」「版を上げ」「指摘すること」)だけを挙げる。最初は広く探していて、Codex のレビューで巻き添えの多さが分かった。
 - 本物の用語集が、別の概念を指す正しい文を落とさないことを、`repository.test.ts` で確かめる。広く使う語を「機械で探す語」に足すと、このテストが落ちる。
@@ -228,13 +228,23 @@ lint のルールは、書いているときにすぐ気づくための早めの
 - 確かめるのは、書いてあるかまで。期待が妥当か、テストが期待を守っているかは、レビューで見る。
 - 管理画面だけに掛かる検査(この検査と、`__stories__` に置くファイルの検査)は、`tooling/structure/admin/` にまとめる。
 
-## コミットのときの検査
+## コミットと push のときの検査
 
-コミットのときに、git の hook(`tooling/git-hooks/`)が、`bun run check` では確かめられないものを確かめる。
+コミットと push のときに、git の hook(`tooling/git-hooks/`)が、`bun run check` では確かめられないものを確かめる。
 
 - pre-commit(と、merge のときの pre-merge-commit)は、ステージしたファイルのパスと中身から、ほかのリポジトリの名前を探す。名前の一覧は手元にしか無く、CI では探せないため。作業ツリーでなく、ステージした中身を読む。
 - commit-msg は、commitlint でメッセージの形を確かめ、メッセージから、ほかのリポジトリの名前と、用語集の「機械で探す語」に挙げた表記を探す。メッセージは、check の時点ではまだ無い。PR では、CI も同じ検査を、PR のコミットのメッセージとタイトルに掛ける(下の「CI」)。
 - 整形・lint・型検査・テスト(ファイルの中の「機械で探す語」の検索を含む)は、コミットのときには流さない。CI と役割が重なるため(ユーザーが決めた)。時間の問題ではない。測ったときは、ステージした32ファイルで、整形0.1秒・lint 0.4秒・型検査0.5〜0.8秒と速かった。
+
+### 初めての push のときの検査
+
+pre-push は、リモートにまだ無いブランチを push するときにだけ、PR の追加行数を、PR を作る前の上限(500行)で確かめる。数えるのは、下の「CI」の「子の PR の追加行数」と同じスクリプト。
+
+- 手元のコマンドを流すかは、エージェントが覚えているかで決まり、流さずに作った PR が CI で落ちていた。初めての push は PR を作る直前に当たり、どのエージェントでも人でも通る。
+- push のたびには確かめない(ユーザーが決めた)。PR を作った後の直しで増える分は、CI の上限(800行)が止める。
+- hook は PR の base を知らない。リモートのブランチと、同じ push で送るほかのブランチのうち、push するブランチにしか無いコミットが一番少ないものを、base と見なす。コミットは、push するブランチの first-parent の履歴で数える(フェーズのブランチに main を取り込むブランチで、取り込んだ main のコミットまで数えると、main が base に選ばれ、フェーズの変更の全体を数えてしまう)。stack では、下のブランチを先に push するか、同じ push で送れば、上のブランチは自分で足した分だけを数える。
+- 同じ push で送るブランチのうち、push するブランチを含むもの(stack の上のブランチ)は、base の候補にしない。候補にすると、下のブランチの追加が0行になる。
+- 行数のスクリプト(bash)を呼ぶだけなので、bash で書く。
 
 ### hook の入れ方
 
@@ -267,13 +277,13 @@ git の `core.hooksPath` を、コミットしたフォルダ `tooling/git-hooks
 
 ## CI
 
-GitHub Actions の workflow を、`.github/workflows/` に2つ置く。job の名前(`check`・`commit-messages`)は、main とフェーズのブランチの ruleset で、通ることを必須にする check として登録した名前なので、変えるときは ruleset も直す。
+GitHub Actions の workflow を、`.github/workflows/` に2つ置く。job の名前(`check`・`commit-messages`)は、main・フェーズのブランチ・hotfix のブランチの ruleset で、通ることを必須にする check として登録した名前なので、変えるときは ruleset も直す。
 
-- **`check`**(`check.yml`):PR と、main とフェーズのブランチへの push で、`bun run check --all` と同じ中身(整形の確認・lint・型検査・テスト)を流し、client をビルドして CLI を1回流す(`packages/client/DECISIONS.md`)。
+- **`check`**(`check.yml`):PR と、main・フェーズのブランチ・hotfix のブランチへの push で、`bun run check --all` と同じ中身(整形の確認・lint・型検査・テスト)を流し、client をビルドして CLI を1回流す(`packages/client/DECISIONS.md`)。
 - **job を分けて並べる**(ユーザーが決めた):1つの job で順に流すと、4分20秒のうち、テストが約220秒(server と tooling が約70秒、管理画面が約150秒)を占めた。`static`(整形の確認・lint・型検査・CLI)・`test-server`(`bun run test:root`。直下の `bun test` が流す、server・`packages/`・tooling と、管理画面の `__tests__/` のテスト)・`test-admin`(`bun run test:admin`。管理画面の `src/` のテスト)の3つの job に分けて並べ、全体を、一番遅い管理画面のテストの時間にする。lint や型の誤りも、テストを待たずに分かる。整形・lint・型検査は合わせて約17秒なので、3つに分けても速くならず、1つの job にまとめる。HEIC と AVIF のコマンドは、server のテストだけが使うので、`test-server` にだけ入れる。
-- **必須にする check の名前を変えない**:ruleset が必須にしているのは `check` という名前の job なので、3つの job の結果をまとめる job を `check` の名前で置く。前の job が落ちても飛ばされないよう `if: always()` を付け、3つの結果がどれも `success` のときだけ通す(飛ばされた job は、通ったものとして扱われるため)。PR の CI は、その時点の base に merge した中身で流れるので、ある PR の最後の CI が、別の PR が入る前に流れていると、2つを合わせた中身はどこでも流れない。そこで ruleset で、PR の branch が base の先端を含む中身で CI に通っていることを、merge の条件にする(必須にする check に付ける、ruleset の strict required status checks。ユーザーが決めた)。それぞれ通った2つの PR が、合わせると落ちてフェーズのブランチを壊すのを、入る前に止める。先端を取り込むときは、「Update branch」で merge commit を作らず、rebase で合わせる(stack の linear history と同じ考え方)。ruleset で守るブランチへの push でも流し、入れた後の中身を確かめる。手元と違い、変えたファイルにかかわらず server のテストも流す(「手元の検査」)。テスト用の PostgreSQL は、手元と同じく `bun run test:root`(`test:prepare`)が Docker Compose で起動する(直下の `DECISIONS.md` の「PostgreSQL の用意」)。
+- **必須にする check の名前を変えない**:ruleset が必須にしているのは `check` という名前の job なので、3つの job の結果をまとめる job を `check` の名前で置く。前の job が落ちても飛ばされないよう `if: always()` を付け、3つの結果がどれも `success` のときだけ通す(飛ばされた job は、通ったものとして扱われるため)。PR の CI は、その時点の base に merge した中身で流れるので、ある PR の最後の CI が、別の PR が入る前に流れていると、2つを合わせた中身はどこでも流れない。そこで ruleset で、PR の branch が base の先端を含む中身で CI に通っていることを、merge の条件にする(必須にする check に付ける、ruleset の strict required status checks。ユーザーが決めた)。それぞれ通った2つの PR が、合わせると落ちてフェーズのブランチを壊すのを、入る前に止める。先端を取り込むときは、「Update branch」で merge commit を作らず、rebase で合わせる(stack の linear history と同じ考え方)。main・フェーズのブランチ・hotfix のブランチへの push でも流し、入れた後の中身を確かめる。手元と違い、変えたファイルにかかわらず server のテストも流す(「手元の検査」)。テスト用の PostgreSQL は、手元と同じく `bun run test:root`(`test:prepare`)が Docker Compose で起動する(直下の `DECISIONS.md` の「PostgreSQL の用意」)。
 - **`commit-messages`**(`commit-messages.yml`):PR で、PR のコミットのメッセージと、PR のタイトルを確かめる。merge の方法は、merge commit・squash・rebase のどれも許す(直下の `DECISIONS.md` の「ブランチとレビュー」)。merge commit と squash では PR のタイトルが入れた先に残るコミットの1行目になり、merge commit と rebase では PR のコミットもそのまま残るため。
-- **子の PR の追加行数**:PR を作る前に上限超過に気づけるよう、必須のタイトル検査で追加行数も確かめる。手元と CI で同じスクリプトを使い、数え方をそろえる。stack では、その PR で増えた分だけを読むので、base と head の共通の祖先からの差分を使う。フェーズのブランチに main を取り込む PR(head が、base に無い main のコミットを含む)では、base の first-parent の履歴で head が含む一番新しいコミットに、取り込んだ main を merge した中身からの差分を使う(取り込んだ後に base が進んでも、進んだ分を数えないため。base と head の共通の祖先は、取り込みの PR が重なると main の側のコミットになりうるので使わない)。main の hotfix は main に入るときに数えてあるので、取り込みで数え直すと、ぶつかりの直しが無くても上限を超える。ぶつかりを直した行や、取り込みに足した行は数える。
+- **子の PR の追加行数**:PR を作る前に上限超過に気づけるよう、必須のタイトル検査で追加行数も確かめる。手元と CI で同じスクリプトを使い、数え方をそろえる。上限だけを分け、環境変数 `GITHUB_ACTIONS` があれば CI の上限(800行)、無ければ PR を作る前の上限(500行)で止める。製品のコードでないものは、パスで見分けられるものだけを外す(`__tests__`・`__stories__` のフォルダ、`.md`、`tooling/lint/fixtures`)。`__tests__` の外に置いたテスト用のコード(テストの DB の用意など)は、パスの決まりが無いので数える。stack では、その PR で増えた分だけを読むので、base と head の共通の祖先からの差分を使う。フェーズのブランチに main を取り込む PR(head が、base に無い main のコミットを含む)では、base の first-parent の履歴で head が含む一番新しいコミットに、取り込んだ main を merge した中身からの差分を使う(取り込んだ後に base が進んでも、進んだ分を数えないため。base と head の共通の祖先は、取り込みの PR が重なると main の側のコミットになりうるので使わない)。main の hotfix は main に入るときに数えてあるので、取り込みで数え直すと、ぶつかりの直しが無くても上限を超える。ぶつかりを直した行や、取り込みに足した行は数える。フェーズか hotfix のブランチを環境用のブランチ(`main`・`staging<番号>`)に入れる PR は、子の PR で数えた変更を運ぶので、数えずに通す(同じリポジトリの中の PR だけ)。
 - **workflow を分ける**:`commit-messages` は、PR のタイトルを直したとき(`edited`)にも流す必要がある。`check` を同じ workflow に置くと、タイトルや本文を直すたびに `check` も流れる。job の `if` で `check` を飛ばすと、飛ばした job は通ったものとして扱われ、落ちていた `check` が、タイトルを直しただけで通ったことになる。同じ理由で、本文だけを直したときも `commit-messages` を飛ばさない。
 
 ### メッセージの検査
@@ -291,7 +301,7 @@ GitHub Actions の workflow を、`.github/workflows/` に2つ置く。job の�
 - **`permissions` は `contents: read` だけ**:どちらの job も、リポジトリを読むだけで何も書かない。既定の権限はリポジトリの設定で決まり、書き込みを含む設定にもできる。最上位で決めていることを、`tooling/structure/` のテストが確かめる。
 - **checkout の `persist-credentials: false`**:token を `.git/config` に残さない。後の step(依存の install で流れる script を含む)から token を読めないようにする。
 - **actions はコミットの SHA で固定する**:タグは付け替えられるので、同じタグでも別のコードが流れうる。SHA だけでは何のバージョンか読めないので、行末のコメントにバージョンを書く(設定ファイルにコメントを書かない約束の例外。直下の `DECISIONS.md`)。形は `tooling/structure/` のテストが確かめる。上げるときは、SHA とコメントを一緒に直す。
-- **`concurrency`**:PR は番号ごとにまとめ、新しい実行が古い実行を止める。main とフェーズのブランチへの push の実行は SHA ごとに分け、新しい実行で古い実行を止めない。どのコミットにも結果を残すため。
+- **`concurrency`**:PR は番号ごとにまとめ、新しい実行が古い実行を止める。main・フェーズのブランチ・hotfix のブランチへの push の実行は SHA ごとに分け、新しい実行で古い実行を止めない。どのコミットにも結果を残すため。
 - **runner を `ubuntu-26.04` に固定する**:`ubuntu-latest` は GitHub が切り替えるので、Docker や Compose のバージョンが知らないうちに変わる。
 - **`timeout-minutes`**:既定の6時間は長すぎる。テストの job は15分、`static` は10分、結果をまとめる `check` と `commit-messages` は5分にする。
 - **依存を cache しない**:`bun install` は CI で1秒かからない(810ms。実測)。cache の action を足すほどではない。
@@ -353,3 +363,4 @@ GitHub Actions の workflow を、`.github/workflows/` に2つ置く。job の�
 - **Cursor の `--trust`**:書き出したコミットの中身を、Cursor に信頼させて読ませる(`--trust` が無いと、信頼するかを尋ねて止まる)。中身に Cursor の hook の設定があれば、Cursor が流しうる。レビューするのは、このリポジトリでエージェントとユーザーが作ったブランチのコミットで、同じ中身を `bun run check` と CI も流すので、受け入れる。MCP の server は、`--approve-mcps` を渡さないので動かない。外から来た PR をレビューするなら、`.cursor/`・`.claude/` などの設定のフォルダを除いてから渡す。
 - **別の名前で受け直した server の client**:`admin-module-location` は、`const client = api` のように受け直した client からの呼び出しを見ない。管理画面では、client を `useAppContext()` から分割代入で受けるか、`ApiClient` の型を付けた引数で受けるので、受け直す書き方は普通は現れない。値の流れまで追う手間に見合わない。
 - **`@/` の、区切りを細工した import**:`no-cross-workspace-import` と `tooling/structure/` のテストは、`@/` の後ろの文字列をそのまま `src/` に足して行き先を決める。`@//preferences/…` のように `/` を重ねた指定は、ワークスペースの中を指すのに lint が外と見なして止める。`\` を区切りに使った指定は、Bun では外のファイルを指せるが、macOS の lint は診断を出さない。人が書かない形で、ルールは絶対パスの import も見ないので、直さない。
+- **初めての push の後に増えた行**:pre-push は、ブランチを初めて push するときにだけ行数を確かめる。小さいうちに push したブランチを、後から大きくして PR を作ると、PR を作る前の上限(500行)では止まらない。push のたびに確かめるのは、やりすぎと決めた(ユーザーが決めた)。800行を超えた分は CI が止め、500行は、PR を作る前に手元のコマンドで確かめる。

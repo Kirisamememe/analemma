@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+remote=$1
+size_check="$(dirname "$0")/../ci/check-pull-request-size.sh"
+
+pushed=()
+while read -r _ local_sha remote_ref remote_sha; do
+  pushed+=("$local_sha $remote_ref $remote_sha")
+done
+
+is_missing() {
+  [[ $1 =~ ^0+$ ]]
+}
+
+base_candidates() {
+  local head=$1 branch=$2 line other_sha other_ref
+  git for-each-ref --format='%(refname)' "refs/remotes/$remote" |
+    grep --invert-match --line-regexp --fixed-strings "refs/remotes/$remote/$branch" || true
+  for line in "${pushed[@]}"; do
+    read -r other_sha other_ref _ <<<"$line"
+    if [[ $other_ref != "refs/heads/$branch" ]] && ! is_missing "$other_sha" &&
+      ! git merge-base --is-ancestor "$head" "$other_sha"; then
+      echo "$other_sha"
+    fi
+  done
+}
+
+nearest_base() {
+  local head=$1 branch=$2 base="" fewest="" candidate ahead
+  while read -r candidate; do
+    ahead=$(git rev-list --count --first-parent "$candidate..$head")
+    if [[ -z $fewest ]] || (( ahead < fewest )); then
+      base=$candidate
+      fewest=$ahead
+    fi
+  done < <(base_candidates "$head" "$branch")
+  echo "$base"
+}
+
+for line in ${pushed[@]+"${pushed[@]}"}; do
+  read -r local_sha remote_ref remote_sha <<<"$line"
+  if [[ $remote_ref != refs/heads/* ]] || is_missing "$local_sha" || ! is_missing "$remote_sha"; then
+    continue
+  fi
+
+  branch=${remote_ref#refs/heads/}
+  base=$(nearest_base "$local_sha" "$branch")
+  if [[ -z $base ]]; then
+    continue
+  fi
+
+  echo "$branch を初めて push するので、${base#refs/remotes/} からの追加行数を確かめます。"
+  if ! GITHUB_ACTIONS="" bash "$size_check" "$base" "$local_sha"; then
+    echo "$branch の push を止めました。" >&2
+    exit 1
+  fi
+done
