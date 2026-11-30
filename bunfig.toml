@@ -3,4 +3,8 @@ exact = true
 linker = "isolated"
 
 [test]
-pathIgnorePatterns = ["tooling/lint/fixtures/**", "apps/admin/src/**"]
+pathIgnorePatterns = [
+  "tooling/lint/fixtures/**",
+  "apps/admin/src/**",
+  "apps/storybook/src/**",
+]
