@@ -17,8 +17,6 @@ import { publicImages } from "./images/public-images";
 import { kinds } from "./kinds/admin-kinds";
 import { deployKinds } from "./kinds/deploy-kinds";
 import { deployTokens } from "./kinds/deploy-tokens";
-import { series } from "./series/admin-series";
-import { publicSeries } from "./series/public-series";
 
 export {
   type FixedPageContent,
@@ -88,7 +86,6 @@ export const contract = {
     imageTags,
     kinds,
     passkeys,
-    series,
     session,
   },
   auth: { enrollment, login },
@@ -97,7 +94,6 @@ export const contract = {
     fixedPages: publicFixedPages,
     health,
     images: publicImages,
-    series: publicSeries,
   },
 };
 

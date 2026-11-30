@@ -17,10 +17,6 @@ type FixedPageOutputs = PublicOutputs["fixedPages"];
 
 /** 公開している画像。 */
 export type PublishedImage = PublicOutputs["images"]["get"];
-/** 公開しているシリーズと、その画像。 */
-export type PublishedSeries = PublicOutputs["series"]["get"];
-/** 公開しているシリーズの一覧の1件。 */
-export type SeriesSummary = PublicOutputs["series"]["list"]["series"][number];
 
 /** 公開している固定ページの一覧の1件。 */
 export type FixedPageSummary = FixedPageOutputs["list"]["pages"][number];
@@ -52,13 +48,6 @@ export type AnalemmaClient = {
   readonly images: {
     /** ID で画像を引く。 */
     readonly get: (id: string) => Promise<PublishedImage | undefined>;
-  };
-  /** 公開しているシリーズを読む関数。 */
-  readonly series: {
-    /** slug でシリーズを引く。 */
-    readonly get: (slug: string) => Promise<PublishedSeries | undefined>;
-    /** シリーズを新しく作った順に並べる。 */
-    readonly list: () => Promise<SeriesSummary[]>;
   };
   /** 公開している固定ページを読む関数。 */
   readonly fixedPages: {
@@ -109,13 +98,6 @@ export const createAnalemmaClient = ({
         imageId.safeParse(id).success
           ? getOrUndefined(client.public.images.get({ id }))
           : undefined,
-    },
-    series: {
-      get: async (slug) =>
-        fixedPageSlug.safeParse(slug).success
-          ? getOrUndefined(client.public.series.get({ slug }))
-          : undefined,
-      list: async () => (await client.public.series.list()).series,
     },
     fixedPages: {
       get: async <K extends AnyKind>(

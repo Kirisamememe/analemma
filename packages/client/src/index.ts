@@ -30,7 +30,5 @@ export {
   type FixedPageFilter,
   type FixedPageSummary,
   type PublishedImage,
-  type PublishedSeries,
-  type SeriesSummary,
   createAnalemmaClient,
 } from "./public-api/create-analemma-client";
