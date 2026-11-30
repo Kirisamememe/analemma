@@ -25,7 +25,7 @@
 - 部品と hook の memo 化は、React Compiler に任せる(ユーザーが決めた)。handler や値を props に渡すたびに `useCallback`・`useMemo`・`memo` を手で書かなくても、関係の無い再レンダリングを減らせる。lint の React Compiler の診断(`tooling/DECISIONS.md` の「React の書き方をそろえるルール」)が、コンパイラの扱えない書き方を止める。
 - ビルドには、Rust に移植したコンパイラ(`oxc-transform-react`)を、`@vitejs/plugin-react` の `compiler` の指定で入れる。
   - Babel の plugin(`babel-plugin-react-compiler` 1.0.0)は、`@babel/core` 8 の下では、props の分割代入に既定値を書いた部品と hook(`Button`・`Modal`・`Stack` など51ファイル)を、知らせずに変換しない。Rust に移植したコンパイラは、同じファイルを変換する。
-  - コンパイラが変換を諦めたファイルは、ビルドでは知らされない。製品のコード(テストと `src/testing/` を除く `src/`)のどのファイルも、診断なしで変換できることを、テストで確かめる(`__tests__/react-compiler.test.ts`)。Storybook の設定(`apps/storybook/.storybook/`)も同じテストで確かめる(`apps/storybook/DECISIONS.md`)。コンパイラが扱えない書き方(`??=` などの論理代入)は、扱える書き方に直す。
+  - コンパイラが変換を諦めたファイルは、ビルドでは知らされない。製品のコード(テストと `src/testing/` を除く `src/`)のどのファイルも、診断なしで変換できることを、テストで確かめる(`__tests__/react-compiler.test.ts`)。Storybook の設定(`apps/storybook/.storybook/`)は、アプリの `__tests__/react-compiler.test.ts` で確かめる(`apps/storybook/DECISIONS.md`)。コンパイラが扱えない書き方(`??=` などの論理代入)は、扱える書き方に直す。
   - 変換が速い(全ファイルで、1.7秒が0.2秒になる)。
   - `@vitejs/plugin-react` は、この指定を experimental としている。`oxc-transform-react` のバージョンは、plugin の peer の範囲に入るものに固定し、plugin を上げるときに一緒に上げる。変換の結果に食い違いが見つかったら、Babel の plugin に戻す(戻すのは、`vite.config.ts`・依存と、テストの前に読み込む plugin)。
 - Storybook のアプリ(`apps/storybook`)は同じ Vite の設定を読むので、story も同じ変換を通る。Bun のテストは Vite を通らないので、テストの前に読み込む plugin(`test-setup/compile-react.ts`)が、製品のコードに同じコンパイラを通す。テストも、ブラウザで動くのと同じ、変換した後のコードを確かめる。変換していないコードを確かめると、コンパイラが memo 化して初めて起きる違い(ref の callback が呼び直されない、親からの再レンダリングが届かない)を検出できない。
