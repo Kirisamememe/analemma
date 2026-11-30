@@ -153,12 +153,13 @@ export const ADMIN_FEATURE_PATTERNS: readonly RestrictedPattern[] = [
       "!react",
       "*/**/react",
       "!@analemma/contract",
+      "!@analemma/ui/**",
       "!./**",
       "!../**",
       "!@/**",
     ],
     message:
-      "管理画面の features で import できるのは、React・@analemma/contract・相対パスか @/ で指定する管理画面内のモジュールだけです。訳・API・認証器・server の状態は src/i18n/ と src/api/ の部品を、画面の部品は ui/ の部品を通して使います。Node と Bun の API は使いません。",
+      "管理画面の features で import できるのは、React・@analemma/contract・@analemma/ui・相対パスか @/ で指定する管理画面内のモジュールだけです。訳・API・認証器・server の状態は src/i18n/ と src/api/ の部品を、画面の部品は @analemma/ui の部品を通して使います。Node と Bun の API は使いません。",
   },
 ];
 

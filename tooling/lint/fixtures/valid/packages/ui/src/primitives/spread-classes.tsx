@@ -1,4 +1,4 @@
-import { merge } from "@/ui/tv";
+import { merge } from "@analemma/ui/tv";
 
 const spreadClasses = (active: boolean) =>
   merge([

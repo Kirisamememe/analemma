@@ -61,11 +61,14 @@ const uiImports = (
       "**",
       ...libraries.map((name) => `!${name}`),
       ...libraries.map((name) => `*/**/${name}`),
-      "!@/ui/**",
+      "!@analemma/ui/**",
       "!./**",
-      ...layers.flatMap((layer) => [`@/ui/${layer}`, `@/ui/${layer}/**`]),
+      ...layers.flatMap((layer) => [
+        `@analemma/ui/${layer}`,
+        `@analemma/ui/${layer}/**`,
+      ]),
     ],
-    message: `ui/ で import できるのは、React と、\`@/ui/\` か \`./\` で書く ui/ の中のモジュールと、場所ごとに決めたライブラリだけです(ui/primitives/ は react-aria-components・react-aria・@internationalized/date、Icon の部品は lucide-react、ui/tv.ts は tailwind-variants/config。サブパスは通しません)。業務と配線の値は props で受けます。${note}`,
+    message: `ui/ で import できるのは、React と、\`@analemma/ui/\` か \`./\` で書く ui/ の中のモジュールと、場所ごとに決めたライブラリだけです(ui/primitives/ は react-aria-components・react-aria・@internationalized/date、Icon の部品は lucide-react、ui/tv.ts は tailwind-variants/config。サブパスは通しません)。業務と配線の値は props で受けます。${note}`,
   },
 ];
 
