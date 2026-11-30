@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { build, createServer } from "vite";
 
 import {
   BOOT_SCRIPT_PLUGIN,
@@ -33,6 +33,37 @@ describe("Storybook の Vite の設定", () => {
       target: BROWSER_TARGET,
       cssTarget: BROWSER_TARGET,
     });
+  });
+});
+
+const buildStorybookCss = async (): Promise<string> => {
+  const output = await build({
+    root: STORYBOOK_ROOT,
+    configFile: ADMIN_VITE_CONFIG,
+    logLevel: "silent",
+    build: { write: false, rolldownOptions: { input: ".storybook/app.css" } },
+  });
+
+  return (Array.isArray(output) ? output : [output])
+    .flatMap((result) => ("output" in result ? result.output : []))
+    .flatMap((file) =>
+      file.type === "asset" && file.fileName.endsWith(".css")
+        ? [file.source]
+        : [],
+    )
+    .map((source) =>
+      typeof source === "string" ? source : new TextDecoder().decode(source),
+    )
+    .join("\n");
+};
+
+describe("Storybook の CSS", () => {
+  test("管理画面の theme.css の宣言と、@source で管理画面の部品から拾う class を、ビルドした CSS に出力すること", async () => {
+    const css = await buildStorybookCss();
+
+    expect(css).toContain("--color-canvas:light-dark(");
+    expect(css).toContain("max-width:var(--max-width-form)");
+    expect(css).toContain("container-type:inline-size");
   });
 });
 
