@@ -1,10 +1,10 @@
 import type { ReactNode, RefObject } from "react";
 
-import type { PhotoTag } from "./queries/change-photo-tag";
+import type { AttachedTag } from "./queries/change-image-tag";
 
 import { AssignedTag } from "@/features/images/ui/tags/assigned-tag";
 
-type Props = PhotoTag & {
+type Props = AttachedTag & {
   /** 外すボタンの読み上げ名。 */
   removeLabel: string;
   /** 画像の編集中に取り外しを止めるか。 */
@@ -12,7 +12,7 @@ type Props = PhotoTag & {
   /** タグを外すときに focus を戻す先。 */
   focusRef?: RefObject<HTMLElement | null>;
   /** 外したタグを入力欄に反映する操作。 */
-  onRemove: (tag: PhotoTag, assigned: false) => void;
+  onRemove: (tag: AttachedTag, assigned: false) => void;
 };
 
 /** 画像に付けたタグを、そのタグのIDで外す。 */

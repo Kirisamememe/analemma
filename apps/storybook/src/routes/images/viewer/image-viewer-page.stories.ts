@@ -46,10 +46,10 @@ export const WithTags: Story = {
       RESOURCES[toLocale(ownerDocument.documentElement.lang)].translation;
 
     (
-      await canvas.findByRole("button", { name: text["photoTags.add"] })
+      await canvas.findByRole("button", { name: text["imageTagEditor.add"] })
     ).click();
     await within(ownerDocument.body).findByRole("textbox", {
-      name: text["photoTags.search"],
+      name: text["imageTagEditor.search"],
     });
   },
 };

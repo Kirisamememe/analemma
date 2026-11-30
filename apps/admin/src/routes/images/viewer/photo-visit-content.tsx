@@ -15,7 +15,7 @@ import {
   useImageNeighbors,
 } from "@/features/images/detail/hooks/use-image-neighbors";
 import { ImageDetail } from "@/features/images/detail/image-detail";
-import { PhotoTagEditor } from "@/features/images/tags/photo-tag-editor";
+import { ImageTagEditor } from "@/features/images/tags/image-tag-editor";
 import { ViewerMessage } from "@/features/images/ui/viewer/viewer-message";
 import { ViewerVisit } from "@/features/images/ui/viewer/viewer-visit";
 
@@ -149,7 +149,7 @@ export const PhotoVisitContent = ({ back }: BackProps): ReactNode => {
           navigationError={navigationError}
           image={shown}
           tags={
-            <PhotoTagEditor
+            <ImageTagEditor
               key={shown.id}
               target={{ imageId: shown.id }}
               selected={shown.tags}

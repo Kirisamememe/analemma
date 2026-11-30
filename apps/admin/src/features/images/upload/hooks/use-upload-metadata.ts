@@ -7,7 +7,7 @@ import { useIsApiMutationPending } from "@/api/server-state/pending-state";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { isValidImageText } from "@/features/images/detail/logic/image-text";
 import { mergeImageChange } from "@/features/images/detail/logic/merge-image-change";
-import { DRAFT_TAG_KEY } from "@/features/images/tags/queries/change-photo-tag";
+import { DRAFT_TAG_KEY } from "@/features/images/tags/queries/change-image-tag";
 import {
   isUploading,
   type PhotoUpload,
