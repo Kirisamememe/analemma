@@ -77,7 +77,7 @@ export const PageModulesSection = ({
           layout="inline"
           level={2}
           onRetry={retryAll}
-          title={t("fixedPages.loadFailed")}
+          title={t("pageModules.loadFailed")}
         />
       );
     }
@@ -89,9 +89,9 @@ export const PageModulesSection = ({
     if (rows.length === 0) {
       return (
         <EmptyState
-          description={t("fixedPages.emptyDescription")}
+          description={t("pageModules.emptyDescription")}
           icon="file-text"
-          title={t("fixedPages.emptyTitle")}
+          title={t("pageModules.emptyTitle")}
         />
       );
     }
@@ -118,7 +118,7 @@ export const PageModulesSection = ({
     <Stack gap={6}>
       <Button size="card" tone="dashed" onPress={onCreate}>
         <Icon name="plus" />
-        {t("fixedPages.create")}
+        {t("pageModules.create")}
       </Button>
       <Stack gap={2}>
         {kindRefreshFailure !== undefined && (

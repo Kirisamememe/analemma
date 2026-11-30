@@ -57,7 +57,7 @@ const SampleList = ({ rows, isDisabled }: SampleListProps): ReactNode => {
           </Cluster>
         ),
       }))}
-      label="固定ページ"
+      label="ページモジュール"
       onReorder={(ids) => {
         setOrder(
           ids.flatMap((id) => order.filter((sample) => sample.id === id)),

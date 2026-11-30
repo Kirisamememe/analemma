@@ -35,7 +35,7 @@ test("編集を送ったら背景の操作を止め、成功の表示に切り�
 
   await userEvent.type(title, "X{Enter}");
 
-  const saving = await dialog("固定ページを保存しています");
+  const saving = await dialog("ページモジュールを保存しています");
 
   await userEvent.keyboard("追記");
   expect(title.value).toBe(page.title + "X");
@@ -48,7 +48,7 @@ test("編集を送ったら背景の操作を止め、成功の表示に切り�
 
   pending.resolve(undefined);
 
-  const saved = await dialog("固定ページを更新しました。");
+  const saved = await dialog("ページモジュールを更新しました。");
 
   expect(saved).toBe(saving);
   expect(screen.queryByRole("alert")).toBeNull();
@@ -92,7 +92,7 @@ test("保存中に履歴で種類を選ぶ画面に移ったら、前の応答�
     screen.getByRole("textbox", { name: "タイトル" }),
     "紹介{Enter}",
   );
-  await dialog("固定ページを保存しています");
+  await dialog("ページモジュールを保存しています");
   history.push("/page-modules/new");
   await userEvent.click(await button("変更を破棄"));
   const choice = await button(kind.label);

@@ -170,4 +170,4 @@ const createAction = (size: "row" | "card", label: string): Story => ({
 });
 
 export const CreateRow = createAction("row", "トークンを発行");
-export const CreateCard = createAction("card", "新しい固定ページ");
+export const CreateCard = createAction("card", "新しいページモジュール");

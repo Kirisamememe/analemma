@@ -68,7 +68,7 @@ test("編集するページモジュールが無いときは種類を取得し�
   });
 
   expect(
-    await screen.findByText("この固定ページはもうありません。"),
+    await screen.findByText("このページモジュールはもうありません。"),
   ).toBeDefined();
   expect(calls).not.toContain("admin/kinds/get");
 });
@@ -101,7 +101,7 @@ test("種類の読み込みに失敗しても、取得したページモジュ�
     ),
   ).toBeDefined();
   await userEvent.click(
-    screen.getByRole("button", { name: "固定ページを削除" }),
+    screen.getByRole("button", { name: "ページモジュールを削除" }),
   );
 
   const dialog = await screen.findByRole("dialog", {
@@ -109,7 +109,9 @@ test("種類の読み込みに失敗しても、取得したページモジュ�
   });
 
   await userEvent.click(within(dialog).getByRole("button", { name: "削除" }));
-  await screen.findByRole("heading", { name: "固定ページはまだありません" });
+  await screen.findByRole("heading", {
+    name: "ページモジュールはまだありません",
+  });
   expect(server.pageModules()).toHaveLength(0);
 }, 10000);
 test("種類の定義を読み込めなければ、もう一度試すと、取り直す間は削除を止め、取れたら編集のフォームを出す", async () => {
@@ -138,7 +140,7 @@ test("種類の定義を読み込めなければ、もう一度試すと、取�
 
   expect(
     screen
-      .getByRole("button", { name: "固定ページを削除" })
+      .getByRole("button", { name: "ページモジュールを削除" })
       .hasAttribute("disabled"),
   ).toBe(true);
 
@@ -163,7 +165,7 @@ test("編集するページモジュールを読み込めないときは失敗�
   expect(
     await screen.findByRole(
       "heading",
-      { level: 2, name: "固定ページを読み込めませんでした" },
+      { level: 2, name: "ページモジュールを読み込めませんでした" },
       { timeout: 5000 },
     ),
   ).toBeDefined();
@@ -217,7 +219,7 @@ test("保存した直後にほかの画面へ移って戻っても、保存し�
   await user.clear(title);
   await user.type(title, "New title");
   await clickSave(user);
-  await screen.findByText("固定ページを更新しました。");
+  await screen.findByText("ページモジュールを更新しました。");
   history.push("/");
   await screen.findByRole("heading", { name: "ホーム" });
   history.push("/page-modules/" + String(stored?.id));

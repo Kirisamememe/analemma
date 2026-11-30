@@ -66,7 +66,7 @@ describe("PageModulesSection", () => {
     expect(
       within(within(screen.getByRole("main")).getByRole("list")).queryByRole(
         "button",
-        { name: "新しい固定ページ" },
+        { name: "新しいページモジュール" },
       ),
     ).toBeNull();
     expectRowOrder(["About", "Colophon", "連絡先"]);
@@ -83,12 +83,12 @@ describe("PageModulesSection", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "固定ページはまだありません",
+        name: "ページモジュールはまだありません",
       }),
     ).toBeDefined();
     expect(within(screen.getByRole("main")).queryByRole("list")).toBeNull();
     await userEvent.click(
-      screen.getByRole("button", { name: "新しい固定ページ" }),
+      screen.getByRole("button", { name: "新しいページモジュール" }),
     );
     expect(
       await screen.findByRole("button", { name: "基本のページ" }),
@@ -118,7 +118,7 @@ describe("PageModulesSection", () => {
       } else await screen.findByText("読み込んでいます");
 
       await userEvent.click(
-        screen.getByRole("button", { name: "新しい固定ページ" }),
+        screen.getByRole("button", { name: "新しいページモジュール" }),
       );
       expect(
         await screen.findByRole("button", { name: "基本のページ" }),
@@ -157,7 +157,7 @@ describe("PageModulesSection", () => {
     expect(
       within(alert).getByRole("heading", {
         level: 2,
-        name: "固定ページを読み込めませんでした",
+        name: "ページモジュールを読み込めませんでした",
       }),
     ).toBeDefined();
 

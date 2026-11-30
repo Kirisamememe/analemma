@@ -42,7 +42,7 @@ export const SaveStatusDialog = ({
       closeLabel={t("ui.close")}
       isOpen
       title={t(
-        isPending ? "fixedPageEditor.saving" : `fixedPageEditor.${status}`,
+        isPending ? "pageModuleEditor.saving" : `pageModuleEditor.${status}`,
       )}
       status={isPending ? "pending" : "success"}
       onOpenChange={close}

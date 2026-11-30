@@ -62,7 +62,9 @@ test("種類を選ぶと slug の欄に focus を移し、作成の送信中の�
   const length = history.length;
   const create = screen.getByRole("button", { name: "保存" });
   await userEvent.keyboard("{Enter}");
-  await screen.findByRole("dialog", { name: "固定ページを保存しています" });
+  await screen.findByRole("dialog", {
+    name: "ページモジュールを保存しています",
+  });
 
   await userEvent.click(create);
 
@@ -77,9 +79,11 @@ test("種類を選ぶと slug の欄に focus を移し、作成の送信中の�
     content: {},
   });
   pending.resolve(undefined);
-  await screen.findByRole("dialog", { name: "固定ページを作成しました。" });
+  await screen.findByRole("dialog", {
+    name: "ページモジュールを作成しました。",
+  });
   await userEvent.keyboard("{Escape}");
-  await screen.findByRole("heading", { name: "固定ページを編集" });
+  await screen.findByRole("heading", { name: "ページモジュールを編集" });
   expect(history.location.pathname).toBe("/page-modules/" + page.id);
   expect(history.length).toBe(length);
   expect(screen.queryByRole("dialog")).toBeNull();
@@ -195,7 +199,7 @@ test("更新時の NOT_FOUND は、失敗の Toast で知らせる", async () =>
     await screen.findByRole("region", { name: /通知/v }),
   ).findByRole("alert");
 
-  expect(toast.textContent).toBe("この固定ページはもうありません。");
+  expect(toast.textContent).toBe("このページモジュールはもうありません。");
 });
 
 test("保存の失敗を Toast で知らせ、送り直して成功したら失敗の知らせが消える", async () => {
@@ -216,11 +220,11 @@ test("保存の失敗を Toast で知らせ、送り直して成功したら失�
   ).findByRole("alert");
 
   expect(toast.textContent).toBe(
-    "固定ページを保存できませんでした。もう一度試してください。",
+    "ページモジュールを保存できませんでした。もう一度試してください。",
   );
   expect(screen.getAllByRole("alert")).toEqual([toast]);
   await save("bottom");
-  await screen.findByText("固定ページを更新しました。");
+  await screen.findByText("ページモジュールを更新しました。");
   await waitFor(() => {
     expect(toast.isConnected).toBe(false);
   });
@@ -229,7 +233,7 @@ test("保存の失敗を Toast で知らせ、送り直して成功したら失�
 test("slug の重複は Toast と入力欄で知らせて入力欄に focus を移し、変更すると入力欄の知らせを消す", async () => {
   edit({ "admin/pageModules/update": () => ({ error: "SLUG_TAKEN" }) });
   await save();
-  const taken = "この slug は、ほかの固定ページが使っています。";
+  const taken = "この slug は、ほかのページモジュールが使っています。";
 
   const input = await screen.findByRole("textbox", {
     name: "slug",
@@ -298,7 +302,9 @@ test("値を変えたまま一覧へ移ろうとすると確かめ、編集を�
   const title = await screen.findByRole("textbox", { name: "タイトル" });
 
   await userEvent.type(title, "の続き");
-  await userEvent.click(screen.getByRole("link", { name: "固定ページの一覧" }));
+  await userEvent.click(
+    screen.getByRole("link", { name: "ページモジュールの一覧" }),
+  );
 
   const dialog = await screen.findByRole("dialog", {
     name: "保存していない変更があります",
@@ -315,7 +321,9 @@ test("値を変えたまま一覧へ移ろうとすると確かめ、編集を�
     screen.getByRole<HTMLInputElement>("textbox", { name: "タイトル" }).value,
   ).toBe("紹介の続き");
 
-  await userEvent.click(screen.getByRole("link", { name: "固定ページの一覧" }));
+  await userEvent.click(
+    screen.getByRole("link", { name: "ページモジュールの一覧" }),
+  );
   await userEvent.click(
     within(
       await screen.findByRole("dialog", {
@@ -347,7 +355,7 @@ test("値を変えていないときと、変えた値を保存した後は、�
     "の続き",
   );
   await save();
-  await screen.findByText("固定ページを更新しました。");
+  await screen.findByText("ページモジュールを更新しました。");
   history.push("/");
 
   expect(await screen.findByRole("heading", { name: "ホーム" })).toBeDefined();

@@ -18,7 +18,7 @@ export const Back: Story = {
   args: {
     href: "/page-modules",
     variant: "back",
-    children: "固定ページの一覧",
+    children: "ページモジュールの一覧",
   },
 };
 

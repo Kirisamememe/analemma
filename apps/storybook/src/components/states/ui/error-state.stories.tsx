@@ -61,7 +61,7 @@ export const Inline: Story = {};
 
 export const Screen: Story = {
   args: {
-    title: "固定ページを読み込めませんでした",
+    title: "ページモジュールを読み込めませんでした",
     level: 2,
     layout: "screen",
   },

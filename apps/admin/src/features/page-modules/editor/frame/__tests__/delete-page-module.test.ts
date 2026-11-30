@@ -29,7 +29,7 @@ const setUp = (opens: "list" | "editor") => {
 
 const openDelete = async (): Promise<HTMLElement> => {
   await userEvent.click(
-    await screen.findByRole("button", { name: "固定ページを削除" }),
+    await screen.findByRole("button", { name: "ページモジュールを削除" }),
   );
 
   return screen.findByRole("dialog", { name: "「About」を削除しますか?" });
@@ -159,7 +159,7 @@ describe("DeletePageModule", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "削除" }));
 
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "この固定ページはもうありません。",
+      "このページモジュールはもうありません。",
     );
     expect(screen.getByRole("dialog")).toBe(dialog);
     expect(
@@ -180,7 +180,7 @@ describe("DeletePageModule", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "削除" }));
 
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "固定ページを削除できませんでした。もう一度試してください。",
+      "ページモジュールを削除できませんでした。もう一度試してください。",
     );
     expect(server.pageModules()).toHaveLength(2);
 

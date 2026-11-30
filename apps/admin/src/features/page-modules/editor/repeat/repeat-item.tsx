@@ -47,7 +47,7 @@ const RepeatItemContent = ({
   const t = useTranslate();
   const item = path + "/" + id;
   const name = { label, position };
-  const itemLabel = t("fixedPageEditor.item", name);
+  const itemLabel = t("pageModuleEditor.item", name);
 
   return (
     <Branch parent="repeat" target="item">
@@ -55,7 +55,7 @@ const RepeatItemContent = ({
         actions={
           <>
             <Button
-              aria-label={t("fixedPageEditor.up", name)}
+              aria-label={t("pageModuleEditor.up", name)}
               icon="arrow-up"
               iconWeight="bold"
               rounded="xs"
@@ -68,7 +68,7 @@ const RepeatItemContent = ({
               }}
             />
             <Button
-              aria-label={t("fixedPageEditor.down", name)}
+              aria-label={t("pageModuleEditor.down", name)}
               icon="arrow-down"
               iconWeight="bold"
               rounded="xs"
@@ -81,7 +81,7 @@ const RepeatItemContent = ({
               }}
             />
             <Button
-              aria-label={t("fixedPageEditor.remove", name)}
+              aria-label={t("pageModuleEditor.remove", name)}
               icon="trash-2"
               iconWeight="bold"
               rounded="xs"

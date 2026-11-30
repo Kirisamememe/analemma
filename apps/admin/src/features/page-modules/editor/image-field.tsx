@@ -59,7 +59,7 @@ export const ImageField = (props: ImageFieldProps): ReactNode => {
               {() => (
                 <Cluster gap={2}>
                   <Icon name="image-off" />
-                  <Text>{t("fixedPageEditor.missingImage")}</Text>
+                  <Text>{t("pageModuleEditor.missingImage")}</Text>
                 </Cluster>
               )}
             </QueryContent>

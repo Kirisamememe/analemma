@@ -1,82 +1,85 @@
 /** 英語の訳で、ほかの言語のキーと引数の出どころ。 */
 export const en = {
   // ---------------------------------------------
-  // 写真の画面と、固定ページの編集
+  // 写真の画面と、ページモジュールの編集
   // ---------------------------------------------
   "imageViewer.info": "Photo information",
   "imageViewer.loading": "Loading photo…",
   "imageViewer.loadFailed": "Could not load the photo",
-  "fixedPageEditor.new": "New fixed page",
-  "fixedPageEditor.edit": "Edit fixed page",
-  "fixedPageEditor.chooseKind": "Choose a kind",
-  "fixedPageEditor.addKindTitle": "How to add a fixed page kind",
-  "fixedPageEditor.addKindSummary":
+  "pageModuleEditor.new": "New page module",
+  "pageModuleEditor.edit": "Edit page module",
+  "pageModuleEditor.chooseKind": "Choose a kind",
+  "pageModuleEditor.addKindTitle": "How to add a page module kind",
+  "pageModuleEditor.addKindSummary":
     "Add the kind to the public site’s definitions file and send it to the CMS during deployment.",
-  "fixedPageEditor.addKindExample": "Definition and example command",
-  "fixedPageEditor.defineKind":
+  "pageModuleEditor.addKindExample": "Definition and example command",
+  "pageModuleEditor.defineKind":
     "In the public site’s definitions file, use defineKind from @analemma/client to define the kind and add it to the file’s default export array.",
-  "fixedPageEditor.refreshAfterDeploy":
+  "pageModuleEditor.refreshAfterDeploy":
     "After the command succeeds, reload this page to select the new kind.",
-  "fixedPageEditor.deployKind":
+  "pageModuleEditor.deployKind":
     "During deployment, set ANALEMMA_URL to the internal CMS URL and ANALEMMA_DEPLOY_TOKEN to your deploy token. Run the command with the path to your definitions file, as in this example.",
-  "fixedPageEditor.emptyKinds": "No kinds yet",
-  "fixedPageEditor.kindGone": "This kind no longer exists.",
-  "fixedPageEditor.pageGone": "This fixed page no longer exists.",
-  "fixedPageEditor.loadFailed": "Could not load the fixed page",
-  "fixedPageEditor.kindRefreshFailed": "Could not refresh the kind definition.",
-  "fixedPageEditor.kindsRefreshFailed": "Could not refresh the list of kinds.",
-  "fixedPageEditor.reloadKinds": "Reload",
-  "fixedPageEditor.kindsLoadFailed": "Could not load kinds",
-  "fixedPageEditor.kindLoadFailed": "Could not load the kind definition",
-  "fixedPageEditor.kindLoadFailedDescription":
+  "pageModuleEditor.emptyKinds": "No kinds yet",
+  "pageModuleEditor.kindGone": "This kind no longer exists.",
+  "pageModuleEditor.pageGone": "This page module no longer exists.",
+  "pageModuleEditor.loadFailed": "Could not load the page module",
+  "pageModuleEditor.kindRefreshFailed":
+    "Could not refresh the kind definition.",
+  "pageModuleEditor.kindsRefreshFailed": "Could not refresh the list of kinds.",
+  "pageModuleEditor.reloadKinds": "Reload",
+  "pageModuleEditor.kindsLoadFailed": "Could not load kinds",
+  "pageModuleEditor.kindLoadFailed": "Could not load the kind definition",
+  "pageModuleEditor.kindLoadFailedDescription":
     "The content fields come from the kind definition. Check your connection, then try again.",
-  "fixedPageEditor.slug": "Slug",
-  "fixedPageEditor.title": "Title",
-  "fixedPageEditor.guide.slug":
+  "pageModuleEditor.slug": "Slug",
+  "pageModuleEditor.title": "Title",
+  "pageModuleEditor.guide.slug":
     "Use up to 100 lowercase letters and digits, with single hyphens between words.",
-  "fixedPageEditor.invalidSlug": "Check the characters and length of the slug.",
-  "fixedPageEditor.invalidTitle":
+  "pageModuleEditor.invalidSlug":
+    "Check the characters and length of the slug.",
+  "pageModuleEditor.invalidTitle":
     "Enter a title of 1–200 characters without line breaks.",
-  "fixedPageEditor.slugTaken": "Another fixed page already uses this slug.",
-  "fixedPageEditor.save": "Save",
-  "fixedPageEditor.saving": "Saving fixed page",
-  "fixedPageEditor.saved": "Fixed page updated.",
-  "fixedPageEditor.created": "Fixed page created.",
-  "fixedPageEditor.saveFailed":
-    "Could not save the fixed page. Please try again.",
-  "fixedPageEditor.invalidContent":
+  "pageModuleEditor.slugTaken": "Another page module already uses this slug.",
+  "pageModuleEditor.save": "Save",
+  "pageModuleEditor.saving": "Saving page module",
+  "pageModuleEditor.saved": "Page module updated.",
+  "pageModuleEditor.created": "Page module created.",
+  "pageModuleEditor.saveFailed":
+    "Could not save the page module. Please try again.",
+  "pageModuleEditor.invalidContent":
     "Some values could not be saved. Fix the fields marked with errors.",
-  "fixedPageEditor.updatedFields":
+  "pageModuleEditor.updatedFields":
     "The fields have changed. Copy your unsaved changes before reloading the page.",
-  "fixedPageEditor.changedKind":
+  "pageModuleEditor.changedKind":
     "The kind definition may have changed. Reload the page to check the fields.",
-  "fixedPageEditor.issue.type": "Enter a value.",
-  "fixedPageEditor.issue.format": "Check the format.",
-  "fixedPageEditor.issue.choice": "Choose one of the available options.",
-  "fixedPageEditor.issue.large": "This is too long.",
-  "fixedPageEditor.issue.small": "This is too short.",
-  "fixedPageEditor.issue.other": "Check the value.",
-  "fixedPageEditor.item": "{{label}} {{position}}",
-  "fixedPageEditor.up": "Move {{label}} {{position}} up",
-  "fixedPageEditor.down": "Move {{label}} {{position}} down",
-  "fixedPageEditor.remove": "Remove {{label}} {{position}}",
-  "fixedPageEditor.add": "Add {{label}}",
-  "fixedPageEditor.addLimit": "You can add up to {{limit}}.",
-  "fixedPageEditor.backToList": "Fixed pages",
-  "fixedPageEditor.delete": "Delete fixed page",
-  "fixedPageEditor.leaveTitle": "You have unsaved changes",
-  "fixedPageEditor.leaveDescription":
+  "pageModuleEditor.issue.type": "Enter a value.",
+  "pageModuleEditor.issue.format": "Check the format.",
+  "pageModuleEditor.issue.choice": "Choose one of the available options.",
+  "pageModuleEditor.issue.large": "This is too long.",
+  "pageModuleEditor.issue.small": "This is too short.",
+  "pageModuleEditor.issue.other": "Check the value.",
+  "pageModuleEditor.item": "{{label}} {{position}}",
+  "pageModuleEditor.up": "Move {{label}} {{position}} up",
+  "pageModuleEditor.down": "Move {{label}} {{position}} down",
+  "pageModuleEditor.remove": "Remove {{label}} {{position}}",
+  "pageModuleEditor.add": "Add {{label}}",
+  "pageModuleEditor.addLimit": "You can add up to {{limit}}.",
+  "pageModuleEditor.backToList": "Page modules",
+  "pageModuleEditor.delete": "Delete page module",
+  "pageModuleEditor.leaveTitle": "You have unsaved changes",
+  "pageModuleEditor.leaveDescription":
     "If you leave this page, your unsaved changes will be lost.",
-  "fixedPageEditor.stay": "Keep editing",
-  "fixedPageEditor.leave": "Discard changes",
-  "fixedPageEditor.guide.url": "Enter a URL starting with http:// or https://.",
-  "fixedPageEditor.unboundIssue": "{{path}}: {{message}}",
-  "fixedPageEditor.newDescription":
+  "pageModuleEditor.stay": "Keep editing",
+  "pageModuleEditor.leave": "Discard changes",
+  "pageModuleEditor.guide.url":
+    "Enter a URL starting with http:// or https://.",
+  "pageModuleEditor.unboundIssue": "{{path}}: {{message}}",
+  "pageModuleEditor.newDescription":
     "Choose a kind, then enter the slug, title, and content.",
-  "fixedPageEditor.kindOf": "Kind: {{kind}}",
-  "fixedPageEditor.editReady": "The edit form is ready.",
-  "fixedPageEditor.formReady": "The new page form is ready.",
-  "fixedPageEditor.chooseAgain": "Choose another kind",
+  "pageModuleEditor.kindOf": "Kind: {{kind}}",
+  "pageModuleEditor.editReady": "The edit form is ready.",
+  "pageModuleEditor.formReady": "The new page module form is ready.",
+  "pageModuleEditor.chooseAgain": "Choose another kind",
   // ---------------------------------------------
   // 共通の部品と、画面の枠
   // ---------------------------------------------
@@ -250,41 +253,43 @@ export const en = {
   "deployTokens.notFound": "This token no longer exists.",
   "deployTokens.failed": "Something went wrong. Please try again later.",
   // ---------------------------------------------
-  // 固定ページ
+  // ページモジュール
   // ---------------------------------------------
-  "fixedPages.title": "Fixed pages",
-  "fixedPages.description": "Pages such as About on the public site.",
-  "fixedPages.loadFailed": "Could not load fixed pages",
-  "fixedPages.emptyTitle": "No fixed pages yet",
-  "fixedPages.emptyDescription": "Fixed pages you create will be listed here.",
-  "fixedPages.published": "Published",
-  "fixedPages.unpublished": "Unpublished",
-  "fixedPages.details": "{{slug}} · {{kind}} · Updated {{updated}}",
-  "fixedPages.publish": "Publish",
-  "fixedPages.unpublish": "Unpublish",
-  "fixedPages.publishPage": "Publish “{{title}}”",
-  "fixedPages.unpublishPage": "Unpublish “{{title}}”",
-  "fixedPages.publishDone": "“{{title}}” was published.",
-  "fixedPages.unpublishDone": "“{{title}}” was unpublished.",
-  "fixedPages.gone": "“{{title}}” no longer exists. The list was reloaded.",
-  "fixedPages.publicationFailed":
+  "pageModules.title": "Page modules",
+  "pageModules.description":
+    "Content for pages on the public site, or for parts of them.",
+  "pageModules.loadFailed": "Could not load page modules",
+  "pageModules.emptyTitle": "No page modules yet",
+  "pageModules.emptyDescription":
+    "Page modules you create will be listed here.",
+  "pageModules.published": "Published",
+  "pageModules.unpublished": "Unpublished",
+  "pageModules.details": "{{slug}} · {{kind}} · Updated {{updated}}",
+  "pageModules.publish": "Publish",
+  "pageModules.unpublish": "Unpublish",
+  "pageModules.publishPage": "Publish “{{title}}”",
+  "pageModules.unpublishPage": "Unpublish “{{title}}”",
+  "pageModules.publishDone": "“{{title}}” was published.",
+  "pageModules.unpublishDone": "“{{title}}” was unpublished.",
+  "pageModules.gone": "“{{title}}” no longer exists. The list was reloaded.",
+  "pageModules.publicationFailed":
     "Could not change whether “{{title}}” is published. Please try again.",
-  "fixedPages.edit": "Edit",
-  "fixedPages.editPage": "Edit “{{title}}”",
-  "fixedPages.create": "New fixed page",
-  "fixedPages.delete": "Delete",
-  "fixedPages.deleteTitle": "Delete “{{title}}”?",
-  "fixedPages.deleteDescription":
-    "A deleted fixed page cannot be restored. It will also disappear from the public site.",
-  "fixedPages.cancel": "Cancel",
-  "fixedPages.deleted": "“{{title}}” was deleted.",
-  "fixedPages.deleteFailed":
-    "Could not delete the fixed page. Please try again.",
-  "fixedPageEditor.imageAction": "{{action}} ({{target}})",
-  "fixedPageEditor.chooseImage": "Choose from library",
-  "fixedPageEditor.replaceImage": "Replace",
-  "fixedPageEditor.removeImage": "Remove",
-  "fixedPageEditor.missingImage": "Image no longer exists",
+  "pageModules.edit": "Edit",
+  "pageModules.editPage": "Edit “{{title}}”",
+  "pageModules.create": "New page module",
+  "pageModules.delete": "Delete",
+  "pageModules.deleteTitle": "Delete “{{title}}”?",
+  "pageModules.deleteDescription":
+    "A deleted page module cannot be restored. It will also disappear from the public site.",
+  "pageModules.cancel": "Cancel",
+  "pageModules.deleted": "“{{title}}” was deleted.",
+  "pageModules.deleteFailed":
+    "Could not delete the page module. Please try again.",
+  "pageModuleEditor.imageAction": "{{action}} ({{target}})",
+  "pageModuleEditor.chooseImage": "Choose from library",
+  "pageModuleEditor.replaceImage": "Replace",
+  "pageModuleEditor.removeImage": "Remove",
+  "pageModuleEditor.missingImage": "Image no longer exists",
   // ---------------------------------------------
   // 画像
   // ---------------------------------------------

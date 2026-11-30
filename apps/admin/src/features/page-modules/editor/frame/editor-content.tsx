@@ -47,7 +47,7 @@ const Content = ({
       type="submit"
       tone="primary"
     >
-      {t("fixedPageEditor.save")}
+      {t("pageModuleEditor.save")}
     </Button>
   );
 
@@ -69,7 +69,7 @@ const Content = ({
             )}
             {fieldsChanged && (
               <Notice tone="warning">
-                {t("fixedPageEditor.updatedFields")}
+                {t("pageModuleEditor.updatedFields")}
               </Notice>
             )}
             <EditorFields

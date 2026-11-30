@@ -31,7 +31,7 @@ const OpenStatusDialog = ({
 const meta = {
   title: "primitives/StatusDialog",
   component: OpenStatusDialog,
-  args: { title: "固定ページを保存しています", status: "pending" },
+  args: { title: "ページモジュールを保存しています", status: "pending" },
 } satisfies Meta<typeof OpenStatusDialog>;
 
 export default meta;
@@ -41,5 +41,5 @@ type Story = StoryObj<typeof meta>;
 export const Saving: Story = {};
 
 export const Saved: Story = {
-  args: { title: "固定ページを更新しました。", status: "success" },
+  args: { title: "ページモジュールを更新しました。", status: "success" },
 };

@@ -20,8 +20,8 @@ export const PageModulesPage = (): ReactNode => {
     <Center width="form">
       <Stack gap={8}>
         <PageHeader
-          description={t("fixedPages.description")}
-          title={t("fixedPages.title")}
+          description={t("pageModules.description")}
+          title={t("pageModules.title")}
         />
         <PageModulesSection
           onCreate={create}

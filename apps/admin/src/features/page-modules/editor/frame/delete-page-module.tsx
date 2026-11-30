@@ -52,16 +52,16 @@ export const DeletePageModule = ({
       if (_tag === "Deleted") {
         showToast({
           tone: "success",
-          message: t("fixedPages.deleted", { title: page.title }),
+          message: t("pageModules.deleted", { title: page.title }),
         });
 
         if (trigger.current !== null) onDeleted(); // 画面を閉じていたら、移った先の画面から動かさない
       } else {
-        failure.show(t("fixedPageEditor.pageGone"));
+        failure.show(t("pageModuleEditor.pageGone"));
       }
     },
     onError: () => {
-      failure.show(t("fixedPages.deleteFailed"));
+      failure.show(t("pageModules.deleteFailed"));
       void refresh(PAGE_MODULES_QUERY_KEY); // 削除できてから応答だけが失敗したときも、一覧を合わせる
     },
   });
@@ -88,7 +88,7 @@ export const DeletePageModule = ({
   return (
     <>
       <Button
-        aria-label={t("fixedPageEditor.delete")}
+        aria-label={t("pageModuleEditor.delete")}
         icon="trash-2"
         isDisabled={isDisabled}
         ref={trigger}
@@ -100,12 +100,12 @@ export const DeletePageModule = ({
         onOpenChange={(isShown) => {
           if (!isShown) close();
         }}
-        title={t("fixedPages.deleteTitle", { title: page.title })}
+        title={t("pageModules.deleteTitle", { title: page.title })}
       >
-        <Text>{t("fixedPages.deleteDescription")}</Text>
+        <Text>{t("pageModules.deleteDescription")}</Text>
         <Cluster gap={2} justify="end">
           <Button isDisabled={deleting.isPending} onPress={close}>
-            {t("fixedPages.cancel")}
+            {t("pageModules.cancel")}
           </Button>
           <Button
             isDisabled={deleting.data?._tag === "NotFound"}
@@ -114,7 +114,7 @@ export const DeletePageModule = ({
             onPress={submit}
             tone="danger"
           >
-            {t("fixedPages.delete")}
+            {t("pageModules.delete")}
           </Button>
         </Cluster>
       </Dialog>

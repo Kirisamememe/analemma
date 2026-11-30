@@ -43,7 +43,7 @@ export const KindPicker = ({ onPick }: KindPickerProps): ReactNode => {
         <KindRefreshNotice source="list" refreshFailure={refreshFailure} />
       )}
       <QueryContent
-        failedTitle={t("fixedPageEditor.kindsLoadFailed")}
+        failedTitle={t("pageModuleEditor.kindsLoadFailed")}
         level={2}
         loading="list"
         query={query}
@@ -52,11 +52,11 @@ export const KindPicker = ({ onPick }: KindPickerProps): ReactNode => {
           kinds.length === 0 ? (
             <EmptyState
               icon="file-text"
-              title={t("fixedPageEditor.emptyKinds")}
+              title={t("pageModuleEditor.emptyKinds")}
             />
           ) : (
             <Stack gap={3}>
-              <Heading level={2}>{t("fixedPageEditor.chooseKind")}</Heading>
+              <Heading level={2}>{t("pageModuleEditor.chooseKind")}</Heading>
               <Cluster gap={2}>
                 {kinds.map((kind) => (
                   <Button

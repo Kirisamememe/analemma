@@ -105,13 +105,13 @@ export const ImageFieldPanel = ({
   const [photo] = image?.deliveryImages ?? [];
 
   const chooseLabel = t(
-    selected ? "fixedPageEditor.replaceImage" : "fixedPageEditor.chooseImage",
+    selected ? "pageModuleEditor.replaceImage" : "pageModuleEditor.chooseImage",
   );
 
-  const removeLabel = t("fixedPageEditor.removeImage");
+  const removeLabel = t("pageModuleEditor.removeImage");
 
   const actionName = (action: string) =>
-    t("fixedPageEditor.imageAction", { action, target });
+    t("pageModuleEditor.imageAction", { action, target });
 
   const name = image?.title ?? image?.alt ?? t("imageDetail.untitled");
   const { frame, hover, leave, press, reveal, blur, open } = usePhotoOverlay();

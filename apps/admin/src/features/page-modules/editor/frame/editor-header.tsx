@@ -39,11 +39,11 @@ export const EditorHeader = ({
           </>
         )
       }
-      description={t("fixedPageEditor.kindOf", { kind: props.kind.label })}
+      description={t("pageModuleEditor.kindOf", { kind: props.kind.label })}
       title={t(
         props.page === undefined
-          ? "fixedPageEditor.new"
-          : "fixedPageEditor.edit",
+          ? "pageModuleEditor.new"
+          : "pageModuleEditor.edit",
       )}
     />
   );

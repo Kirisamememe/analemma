@@ -17,9 +17,9 @@ import { formatDateTime } from "@/i18n/format-date-time";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 const DONE = {
-  Published: "fixedPages.publishDone",
-  Unpublished: "fixedPages.unpublishDone",
-  NotFound: "fixedPages.gone",
+  Published: "pageModules.publishDone",
+  Unpublished: "pageModules.unpublishDone",
+  NotFound: "pageModules.gone",
 } as const;
 
 /** ページモジュールの一覧の1行に渡す値。 */
@@ -59,7 +59,7 @@ export const PageModuleRow = ({
       void refresh(PAGE_MODULES_QUERY_KEY); // 変えられてから応答だけが失敗したときも、一覧を合わせる
       showToast({
         tone: "danger",
-        message: t("fixedPages.publicationFailed", { title }),
+        message: t("pageModules.publicationFailed", { title }),
       });
     },
   });
@@ -74,13 +74,13 @@ export const PageModuleRow = ({
           <Badge tone={page.published ? "success" : "neutral"}>
             {t(
               page.published
-                ? "fixedPages.published"
-                : "fixedPages.unpublished",
+                ? "pageModules.published"
+                : "pageModules.unpublished",
             )}
           </Badge>
         </Cluster>
         <Text tone="muted" variant="caption">
-          {t("fixedPages.details", {
+          {t("pageModules.details", {
             slug: page.slug,
             kind: kindLabel,
             updated: formatDateTime(locale, page.updatedAt),
@@ -89,19 +89,19 @@ export const PageModuleRow = ({
       </Stack>
       <Cluster gap={2}>
         <Button
-          aria-label={t("fixedPages.editPage", { title })}
+          aria-label={t("pageModules.editPage", { title })}
           onPress={() => {
             onEdit(page.id);
           }}
           size="sm"
         >
-          {t("fixedPages.edit")}
+          {t("pageModules.edit")}
         </Button>
         <Button
           aria-label={t(
             page.published
-              ? "fixedPages.unpublishPage"
-              : "fixedPages.publishPage",
+              ? "pageModules.unpublishPage"
+              : "pageModules.publishPage",
             { title },
           )}
           pendingLabel={t("ui.pending")}
@@ -112,7 +112,7 @@ export const PageModuleRow = ({
           size="sm"
           tone={page.published ? "secondary" : "primary"}
         >
-          {t(page.published ? "fixedPages.unpublish" : "fixedPages.publish")}
+          {t(page.published ? "pageModules.unpublish" : "pageModules.publish")}
         </Button>
       </Cluster>
     </ActionListRow>

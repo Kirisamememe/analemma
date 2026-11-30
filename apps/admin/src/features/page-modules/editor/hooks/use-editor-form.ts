@@ -145,7 +145,7 @@ export const useEditorForm = (
       finishSaving();
     },
     onError: () => {
-      failure.show(t("fixedPageEditor.saveFailed"));
+      failure.show(t("pageModuleEditor.saveFailed"));
       finishSaving();
     },
   });
@@ -210,8 +210,8 @@ export const useEditorForm = (
         ? undefined
         : t(
             key === "slug"
-              ? "fixedPageEditor.invalidSlug"
-              : "fixedPageEditor.invalidTitle",
+              ? "pageModuleEditor.invalidSlug"
+              : "pageModuleEditor.invalidTitle",
           );
 
   const changed = useCallback(

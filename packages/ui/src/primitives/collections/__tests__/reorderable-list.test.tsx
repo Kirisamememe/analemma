@@ -25,7 +25,7 @@ describe("ReorderableList", () => {
     render(
       <ReorderableList
         items={ITEMS}
-        label="固定ページ"
+        label="ページモジュール"
         onReorder={onReorder}
       />,
     );
@@ -54,7 +54,7 @@ describe("ReorderableList", () => {
     render(
       <ReorderableList
         items={ITEMS}
-        label="固定ページ"
+        label="ページモジュール"
         onReorder={onReorder}
       />,
     );
@@ -78,7 +78,7 @@ describe("ReorderableList", () => {
       <ReorderableList
         isDisabled
         items={ITEMS}
-        label="固定ページ"
+        label="ページモジュール"
         onReorder={onReorder}
       />,
     );

@@ -29,7 +29,7 @@ test("読み込む間に一覧へ戻るリンクへ移した focus を、編集�
   });
 
   await screen.findByText("読み込んでいます");
-  const back = screen.getByRole("link", { name: "固定ページの一覧" });
+  const back = screen.getByRole("link", { name: "ページモジュールの一覧" });
 
   act(() => {
     back.focus();

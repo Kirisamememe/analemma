@@ -9,7 +9,7 @@ afterEach(cleanup);
 describe("PageTransition", () => {
   test("画面を見分ける値が同じ間は中身の入力を残し、変わると中身を作り直す", async () => {
     const { rerender } = render(
-      <PageTransition pageKey="/fixed-pages/a">
+      <PageTransition pageKey="/page-modules/a">
         <input aria-label="タイトル" />
       </PageTransition>,
     );
@@ -17,14 +17,14 @@ describe("PageTransition", () => {
     await userEvent.type(screen.getByRole("textbox"), "紹介");
 
     rerender(
-      <PageTransition pageKey="/fixed-pages/a">
+      <PageTransition pageKey="/page-modules/a">
         <input aria-label="タイトル" />
       </PageTransition>,
     );
     expect(screen.getByRole<HTMLInputElement>("textbox").value).toBe("紹介");
 
     rerender(
-      <PageTransition pageKey="/fixed-pages/b">
+      <PageTransition pageKey="/page-modules/b">
         <input aria-label="タイトル" />
       </PageTransition>,
     );

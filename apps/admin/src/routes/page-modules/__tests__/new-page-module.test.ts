@@ -60,7 +60,7 @@ test("一覧から種類を選んで作り、編集の画面から一覧に戻�
   });
 
   await user.click(
-    await screen.findByRole("button", { name: "新しい固定ページ" }),
+    await screen.findByRole("button", { name: "新しいページモジュール" }),
   );
   await user.click(await screen.findByRole("button", { name: "About" }));
   await user.type(
@@ -75,18 +75,20 @@ test("一覧から種類を選んで作り、編集の画面から一覧に戻�
   await clickSave(user);
 
   const saved = await screen.findByRole("dialog", {
-    name: "固定ページを作成しました。",
+    name: "ページモジュールを作成しました。",
   });
 
   await user.click(within(saved).getByRole("button", { name: "閉じる" }));
   const [created] = server.pageModules();
   expect(created?.content).toEqual({ lead: "こんにちは" });
-  await screen.findByRole("heading", { name: "固定ページを編集" });
+  await screen.findByRole("heading", { name: "ページモジュールを編集" });
   expect(history.location.pathname).toBe(
     "/page-modules/" + String(created?.id),
   );
 
-  await user.click(screen.getByRole("link", { name: "固定ページの一覧" }));
+  await user.click(
+    screen.getByRole("link", { name: "ページモジュールの一覧" }),
+  );
   await user.click(
     await screen.findByRole("button", { name: "「紹介」を編集" }),
   );
@@ -121,7 +123,7 @@ test("種類を選んだ後、読み込む間にほかへ移した focus は、�
     .find((status) => status.textContent === "");
 
   expect(ready).toBeDefined();
-  const back = screen.getByRole("link", { name: "固定ページの一覧" });
+  const back = screen.getByRole("link", { name: "ページモジュールの一覧" });
 
   act(() => {
     back.focus();

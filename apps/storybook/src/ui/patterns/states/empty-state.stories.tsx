@@ -8,8 +8,8 @@ const meta = {
   component: EmptyState,
   args: {
     icon: "file-text",
-    title: "固定ページはまだありません",
-    description: "作った固定ページは、ここに並びます。",
+    title: "ページモジュールはまだありません",
+    description: "作ったページモジュールは、ここに並びます。",
   },
   parameters: { stage: "fill" },
 } satisfies Meta<typeof EmptyState>;
@@ -21,7 +21,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const WithActions: Story = {
-  args: { actions: <Button tone="primary">固定ページを作る</Button> },
+  args: { actions: <Button tone="primary">ページモジュールを作る</Button> },
 };
 
 export const TitleOnly: Story = { args: { description: undefined } };

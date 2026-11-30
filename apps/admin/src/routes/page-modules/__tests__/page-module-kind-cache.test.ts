@@ -78,7 +78,7 @@ const pressFirst = async (name: string | RegExp) => {
 };
 
 const openPicker = async () => {
-  await pressFirst("新しい固定ページ");
+  await pressFirst("新しいページモジュール");
   return findButton(kind.label);
 };
 
@@ -86,7 +86,7 @@ const save = () => pressFirst(/保存/v);
 
 const closeSaved = async () => {
   const saved = await screen.findByRole("dialog", {
-    name: "固定ページを更新しました。",
+    name: "ページモジュールを更新しました。",
   });
 
   await userEvent.click(within(saved).getByRole("button", { name: "閉じる" }));
@@ -98,7 +98,9 @@ const edit = async () => {
 };
 
 const backToList = async () => {
-  await userEvent.click(screen.getByRole("link", { name: "固定ページの一覧" }));
+  await userEvent.click(
+    screen.getByRole("link", { name: "ページモジュールの一覧" }),
+  );
   await listRow();
 };
 
@@ -137,7 +139,7 @@ test("ページモジュール内では一度開いた種類の定義だけを�
     queryClient.getQueriesData({ queryKey: PAGE_MODULE_KINDS_KEY }),
   ).toEqual([]);
 
-  await userEvent.click(nav.getByRole("link", { name: "固定ページ" }));
+  await userEvent.click(nav.getByRole("link", { name: "ページモジュール" }));
   await edit();
   expect(calls.filter((path) => path === "admin/kinds/list")).toHaveLength(2);
   expect(calls.filter((path) => path === "admin/kinds/get")).toHaveLength(2);
@@ -184,8 +186,10 @@ test("期限後に必須項目が増えたとき、未編集の作成フォー�
 
   await userEvent.click(await findButton(kind.label));
   await findTitle();
-  await userEvent.click(screen.getByRole("link", { name: "固定ページの一覧" }));
-  await screen.findByRole("heading", { name: "固定ページ" });
+  await userEvent.click(
+    screen.getByRole("link", { name: "ページモジュールの一覧" }),
+  );
+  await screen.findByRole("heading", { name: "ページモジュール" });
 
   const held = holdDefinition(server);
   setSystemTime(Date.now() + 16 * 60_000);
@@ -203,7 +207,7 @@ test("期限後に必須項目が増えたとき、未編集の作成フォー�
   await userEvent.type(screen.getByRole("textbox", { name: "slug" }), "intro");
   await userEvent.type(titleField(), "はじめに");
   await save();
-  await screen.findByText("固定ページを作成しました。");
+  await screen.findByText("ページモジュールを作成しました。");
   expect(server.pageModules()[0]?.content).toEqual({ lead: "更新後の項目" });
 });
 
@@ -225,7 +229,7 @@ test("削除を送っている間に新しい項目が届いても確認を保�
     Promise.withResolvers<FakeReply<"admin/pageModules/delete">>();
 
   server.replyNext("admin/pageModules/delete", () => deletion.promise);
-  await userEvent.click(button("固定ページを削除"));
+  await userEvent.click(button("ページモジュールを削除"));
   const dialog = await screen.findByRole("dialog");
   await userEvent.click(within(dialog).getByRole("button", { name: "削除" }));
   pending.resolve({ output: { ...updatedKind, label: "更新後の種類" } });
@@ -233,7 +237,7 @@ test("削除を送っている間に新しい項目が届いても確認を保�
   expect(screen.getByRole("dialog") === dialog).toBe(true);
 
   deletion.resolve({ output: undefined });
-  await screen.findByRole("heading", { name: "固定ページ" });
+  await screen.findByRole("heading", { name: "ページモジュール" });
 });
 
 test("種類の一覧を更新できなかったときだけ、前の種類を選べるまま再読み込みできる", async () => {
@@ -276,7 +280,9 @@ test("未編集のまま保存を送った後に新しい定義が届いても�
 
   server.replyNext("admin/pageModules/update", () => sending.promise);
   await save();
-  await screen.findByRole("dialog", { name: "固定ページを保存しています" });
+  await screen.findByRole("dialog", {
+    name: "ページモジュールを保存しています",
+  });
   pending.resolve({ output: updatedKind });
   await userEvent.keyboard("{Enter}");
   expect(
