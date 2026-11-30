@@ -19,10 +19,6 @@ import * as componentsQueryContent from "../components/query-content.stories";
 import * as patternsErrorState from "../components/states/ui/error-state.stories";
 import * as featuresDeployTokensCopyButton from "../features/deploy-tokens/ui/copy-button.stories";
 import * as featuresDeployTokensTokenValue from "../features/deploy-tokens/ui/token-value.stories";
-import * as kindRefreshNotice from "../features/fixed-pages/list/kind-refresh-notice.stories";
-import * as featuresFixedPagesContentGroup from "../features/fixed-pages/ui/content-group.stories";
-import * as imageFieldPanel from "../features/fixed-pages/ui/image-field-panel.stories";
-import * as fixedPageKindGuide from "../features/fixed-pages/ui/kind-guide.stories";
 import * as featuresImagesImageDetail from "../features/images/detail/image-detail.stories";
 import * as tagSearchField from "../features/images/tags/tag-search-field.stories";
 import * as imageStatusCounts from "../features/images/ui/image-status-counts.stories";
@@ -38,15 +34,19 @@ import * as UploadPhotoStatusStories from "../features/images/upload/selected-ph
 import * as UploadProblemStories from "../features/images/upload/selected-photo/upload-problem.stories";
 import * as UploadFileInputStories from "../features/images/upload/upload-file-input.stories";
 import * as uploadLeaveDialog from "../features/images/upload/upload-leave-dialog.stories";
+import * as kindRefreshNotice from "../features/page-modules/list/kind-refresh-notice.stories";
+import * as featuresPageModulesContentGroup from "../features/page-modules/ui/content-group.stories";
+import * as imageFieldPanel from "../features/page-modules/ui/image-field-panel.stories";
+import * as pageModuleKindGuide from "../features/page-modules/ui/kind-guide.stories";
 import * as routesEnrollPage from "../routes/auth/enroll-page.stories";
 import * as routesLoginPage from "../routes/auth/login-page.stories";
 import * as routesDeployTokensPage from "../routes/deploy-tokens/deploy-tokens-page.stories";
-import * as routesFixedPageEditor from "../routes/fixed-pages/fixed-page-editor.stories";
-import * as routesFixedPagesPage from "../routes/fixed-pages/fixed-pages-page.stories";
 import * as routesImageTagLibrary from "../routes/images/image-tag-library.stories";
 import * as routesImagesPage from "../routes/images/images-page.stories";
 import * as routesImageTagsPage from "../routes/images/tags/image-tags-page.stories";
 import * as routesImageViewerPage from "../routes/images/viewer/image-viewer-page.stories";
+import * as routesPageModuleEditor from "../routes/page-modules/page-module-editor.stories";
+import * as routesPageModulesPage from "../routes/page-modules/page-modules-page.stories";
 import * as routesSecurityPage from "../routes/security-page.stories";
 import * as layoutAppShell from "../ui/layout/app-shell.stories";
 import * as layoutCenter from "../ui/layout/center.stories";
@@ -107,7 +107,7 @@ const MODULES = {
   "ui/primitives/collections/tag-popover.stories.tsx": tagPopover,
   "ui/primitives/graphics/count-badge.stories.ts": countBadge,
   "ui/primitives/graphics/media-label.stories.ts": mediaLabel,
-  "features/fixed-pages/ui/image-field-panel.stories.ts": imageFieldPanel,
+  "features/page-modules/ui/image-field-panel.stories.ts": imageFieldPanel,
   "components/forms/form.stories.tsx": componentsForm,
   "components/forms/form-fields.stories.tsx": componentsFormFields,
   "components/forms/submitting.stories.tsx": componentsSubmitting,
@@ -117,9 +117,10 @@ const MODULES = {
     featuresDeployTokensCopyButton,
   "features/deploy-tokens/ui/token-value.stories.ts":
     featuresDeployTokensTokenValue,
-  "features/fixed-pages/list/kind-refresh-notice.stories.ts": kindRefreshNotice,
-  "features/fixed-pages/ui/content-group.stories.tsx":
-    featuresFixedPagesContentGroup,
+  "features/page-modules/list/kind-refresh-notice.stories.ts":
+    kindRefreshNotice,
+  "features/page-modules/ui/content-group.stories.tsx":
+    featuresPageModulesContentGroup,
   "features/images/upload/selected-photo/upload-photo-fields.stories.tsx":
     uploadPhotoFields,
   "features/images/upload/upload-leave-dialog.stories.tsx": uploadLeaveDialog,
@@ -147,8 +148,8 @@ const MODULES = {
   "routes/auth/login-page.stories.ts": routesLoginPage,
   "routes/security-page.stories.ts": routesSecurityPage,
   "routes/deploy-tokens/deploy-tokens-page.stories.ts": routesDeployTokensPage,
-  "routes/fixed-pages/fixed-page-editor.stories.ts": routesFixedPageEditor,
-  "routes/fixed-pages/fixed-pages-page.stories.ts": routesFixedPagesPage,
+  "routes/page-modules/page-module-editor.stories.ts": routesPageModuleEditor,
+  "routes/page-modules/page-modules-page.stories.ts": routesPageModulesPage,
   "routes/images/viewer/image-viewer-page.stories.ts": routesImageViewerPage,
   "routes/images/images-page.stories.ts": routesImagesPage,
   "ui/layout/app-shell.stories.tsx": layoutAppShell,
@@ -156,7 +157,7 @@ const MODULES = {
   "ui/layout/cluster.stories.tsx": layoutCluster,
   "ui/layout/heading.stories.ts": layoutHeading,
   "ui/layout/page-transition.stories.tsx": layoutPageTransition,
-  "features/fixed-pages/ui/kind-guide.stories.ts": fixedPageKindGuide,
+  "features/page-modules/ui/kind-guide.stories.ts": pageModuleKindGuide,
   "ui/primitives/collections/action-list.stories.tsx": collectionsActionList,
   "ui/primitives/collections/file-drop-button.stories.tsx":
     collectionsFileDropButton,

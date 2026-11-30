@@ -6,7 +6,7 @@ import { checkStoryNames } from "../.storybook/story-names";
 
 const file = (
   title: string,
-  path = "features/fixed-pages/page.stories.ts",
+  path = "features/page-modules/page.stories.ts",
 ) => ({
   file: path,
   title,
@@ -18,20 +18,20 @@ describe("Storybook のサイドバーの名前", () => {
     await checkStoryCatalog();
   });
 
-  test.each(["FixedPages", "fixedPages", "fixed_pages", "Fixed Pages"])(
-    "同じ親に fixed-pages と %s があれば両方のファイルを知らせる",
+  test.each(["PageModules", "pageModules", "page_modules", "Page Modules"])(
+    "同じ親に page-modules と %s があれば両方のファイルを知らせる",
     (alias) => {
-      const one = file("features/fixed-pages/ContentGroup");
+      const one = file("features/page-modules/ContentGroup");
 
       const two = file(
         `features/${alias}/KindRefreshNotice`,
-        "features/fixed-pages/notice.stories.ts",
+        "features/page-modules/notice.stories.ts",
       );
 
       expect(() => {
         checkStoryNames([one, two]);
       }).toThrow(
-        `features/fixed-pages (${one.file}) / features/${alias} (${two.file})`,
+        `features/page-modules (${one.file}) / features/${alias} (${two.file})`,
       );
     },
   );
@@ -39,14 +39,14 @@ describe("Storybook のサイドバーの名前", () => {
   test("どちらも PascalCase でも、同じ親のグループに別表記があれば断る", () => {
     expect(() => {
       checkStoryNames([
-        file("features/fixed-pages/URLField"),
-        file("features/fixed-pages/UrlField"),
+        file("features/page-modules/URLField"),
+        file("features/page-modules/UrlField"),
       ]);
     }).toThrow("表記の違う名前");
   });
 
   test("個別の story は export 由来の表示名と、指定した表示名を突き合わせる", () => {
-    const group = file("features/fixed-pages/Editor");
+    const group = file("features/page-modules/Editor");
     expect(() => {
       checkStoryNames([
         {
@@ -63,7 +63,7 @@ describe("Storybook のサイドバーの名前", () => {
   test("別の親に同名の部品や状態があっても、同じ階層の重複には数えない", () => {
     expect(() => {
       checkStoryNames([
-        file("features/fixed-pages/Form"),
+        file("features/page-modules/Form"),
         file("features/images/Form", "features/images/form.stories.ts"),
         file("components/Form", "components/forms/form.stories.ts"),
       ]);
@@ -71,12 +71,12 @@ describe("Storybook のサイドバーの名前", () => {
   });
 
   test.each([
-    ["features/FixedPages/Example", "feature のフォルダ名"],
+    ["features/PageModules/Example", "feature のフォルダ名"],
     ["features/images/Example", "feature のフォルダ名"],
-    ["features/fixed-pages/PhotoDetails/Example", "kebab-case"],
-    ["features/fixed-pages/example-group", "PascalCase"],
+    ["features/page-modules/PhotoDetails/Example", "kebab-case"],
+    ["features/page-modules/example-group", "PascalCase"],
     ["screens/Example", "features/"],
-    ["features/fixed-pages//Example", "kebab-case"],
+    ["features/page-modules//Example", "kebab-case"],
   ])("単独の title %s でも規則に合わなければ断る", (title, expected) => {
     expect(() => {
       checkStoryNames([file(title)]);
@@ -87,7 +87,7 @@ describe("Storybook のサイドバーの名前", () => {
     expect(() => {
       checkStoryNames([
         {
-          ...file("features/fixed-pages/Editor"),
+          ...file("features/page-modules/Editor"),
           stories: [{ exportName: "readOnly" }],
         },
       ]);
@@ -99,9 +99,9 @@ test("開発中の index は編集後の表記揺れを返さず、訂正後は�
   const entry = {
     type: "story",
     subtype: "story",
-    id: "features-fixed-pages--default",
-    importPath: "./src/features/fixed-pages/list/notice.stories.ts",
-    title: "features/fixed-pages/KindRefreshNotice",
+    id: "features-page-modules--default",
+    importPath: "./src/features/page-modules/list/notice.stories.ts",
+    title: "features/page-modules/KindRefreshNotice",
     exportName: "Default",
     name: "Default",
   } as const;
@@ -119,8 +119,8 @@ test("開発中の index は編集後の表記揺れを返さず、訂正後は�
   expect((await generator.getIndex()).entries[entry.id].title).toBe(
     entry.title,
   );
-  title = "features/FixedPages/KindRefreshNotice";
-  expect(generator.getIndex()).rejects.toThrow("fixed-pages");
+  title = "features/PageModules/KindRefreshNotice";
+  expect(generator.getIndex()).rejects.toThrow("page-modules");
   title = entry.title;
   expect((await generator.getIndex()).entries[entry.id].title).toBe(
     entry.title,

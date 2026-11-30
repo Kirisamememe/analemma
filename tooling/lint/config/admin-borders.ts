@@ -47,12 +47,12 @@ export const BORDER_CLASSES: Readonly<Record<string, readonly string[]>> = {
     "border-dashed",
   ],
   "apps/admin/src/components/states/ui/error-state.tsx": ["border"],
-  "apps/admin/src/features/fixed-pages/ui/group-marker.tsx": [
+  "apps/admin/src/features/page-modules/ui/group-marker.tsx": [
     "border-2",
     "border-s-2",
     "border-danger",
   ],
-  "apps/admin/src/features/fixed-pages/ui/nest-line.tsx": [
+  "apps/admin/src/features/page-modules/ui/nest-line.tsx": [
     "border-s-2",
     "border-b-2",
   ],

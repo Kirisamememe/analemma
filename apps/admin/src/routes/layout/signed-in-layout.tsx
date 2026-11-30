@@ -5,7 +5,7 @@ import { AppShell } from "@analemma/ui/layout";
 
 import { AppNavigation } from "./app-navigation";
 
-import { SaveStatusProvider } from "@/features/fixed-pages/editor/save-status-provider";
+import { SaveStatusProvider } from "@/features/page-modules/editor/save-status-provider";
 
 /** ログインした後の画面をナビと一緒に置く骨組み。 */
 export const SignedInLayout = (): ReactNode => {
@@ -15,7 +15,7 @@ export const SignedInLayout = (): ReactNode => {
 
   const editorLocation = useRouterState({
     select: ({ resolvedLocation }) =>
-      resolvedLocation?.pathname.startsWith("/fixed-pages/") === true
+      resolvedLocation?.pathname.startsWith("/page-modules/") === true
         ? resolvedLocation.href
         : undefined,
   });

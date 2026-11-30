@@ -52,7 +52,7 @@ blur で出る誤りと、送信時に受け取る誤りと、入力すると送
 - 誤りの欄を探して focus を移すのは、primitives の `focusFirstInvalidField`。誤りの欄の外枠に React Aria Components が付ける `data-invalid` を読むので、primitives に置く。欄の中の、Tab で届く要素(Select のボタン、日付の最初の欄など)に移し、Select の隠れた `select` や、数値の入力欄の増減のボタンには移さない。
 - TanStack Form の状態が変わってから、React が誤りを描き終えるのを待つため、次の描画の前(`requestAnimationFrame`)に探す。
 - scroll は、欄の外枠(ラベルから誤りの知らせまで)が見えるだけ動かす(`block: "nearest"`)。見えている欄では動かさない。focus を移すときの scroll は止める(`preventScroll`)。入力欄だけが見える位置で止まり、ラベルが画面の外に残るため。
-- 送ってから server が断った誤りは、送信の検証ではないので、`form.Form` は focus を移さない。`form.Form` の `validationErrors` で欄に出し、応答を受けた画面が `focusFirstInvalidField` を呼ぶ(固定ページの編集の画面)。どう知らせるかは `apps/admin/DECISIONS.md` の「知らせの出し分け」。
+- 送ってから server が断った誤りは、送信の検証ではないので、`form.Form` は focus を移さない。`form.Form` の `validationErrors` で欄に出し、応答を受けた画面が `focusFirstInvalidField` を呼ぶ(ページモジュールの編集の画面)。どう知らせるかは `apps/admin/DECISIONS.md` の「知らせの出し分け」。
 
 ## 送った後に始める検証
 
@@ -70,7 +70,7 @@ Dialog の名前の入力(パスキーの追加と名前の変更、トークン
 
 `CheckboxInput`・`SelectInput`・`DateInput` は、単独で使うときのアクセシブルな名前を呼び出し元から受け取る。ラベル付きの部品も同じ React Aria Components の root と入力の部品を組み合わせる。Checkbox のラベルはクリックして切り替えられるように CheckboxButton の中に置く。
 
-`field.Checkbox` はチェックを外した値を `false` として渡す。値は boolean だけを受け取る(固定ページの真偽値の項目は、いつも値を持つ)。`field.Select` は選択を解除した値を `null` で渡す。任意の Select では `null` のときも「選択なし」を選択中として表示し、その選択肢から矢印キーで移れるようにする。`field.DateField` は入力した日付を `YYYY-MM-DD` で渡す。
+`field.Checkbox` はチェックを外した値を `false` として渡す。値は boolean だけを受け取る(ページモジュールの真偽値の項目は、いつも値を持つ)。`field.Select` は選択を解除した値を `null` で渡す。任意の Select では `null` のときも「選択なし」を選択中として表示し、その選択肢から矢印キーで移れるようにする。`field.DateField` は入力した日付を `YYYY-MM-DD` で渡す。
 
 日付が未完の間は、React Aria Components の確定値に直前の日付が残る。単独の DateInput とラベル付きの DateField は、focus が外れた時点で同じ処理で年・月・日の状態を調べ、未完のときだけ React Aria Components の native の検証で送信を止める。TanStack Form が受け取った誤りは、ほかの入力と同じように表示する。呼び出し元が別の日付を渡したら、前の日付の未完の状態は引き継がない。
 

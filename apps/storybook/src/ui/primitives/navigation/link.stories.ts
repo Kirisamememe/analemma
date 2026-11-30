@@ -15,7 +15,11 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Back: Story = {
-  args: { href: "/fixed-pages", variant: "back", children: "固定ページの一覧" },
+  args: {
+    href: "/page-modules",
+    variant: "back",
+    children: "固定ページの一覧",
+  },
 };
 
 export const Forward: Story = { args: { variant: "forward" } };

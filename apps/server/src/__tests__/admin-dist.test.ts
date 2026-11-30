@@ -81,7 +81,7 @@ afterAll(async () => {
 });
 
 describe("管理画面の静的ファイル", () => {
-  test.each(["/", "/index.html", "/fixed-pages/abc?edit=1", "/apiary"])(
+  test.each(["/", "/index.html", "/page-modules/abc?edit=1", "/apiary"])(
     "%s を別のサイトのリンクから開いても、管理画面とその CSP を返すこと",
     async (path) => {
       const response = await app.request(path, {
@@ -159,7 +159,7 @@ describe("管理画面の静的ファイル", () => {
     },
   );
 
-  test.each(["/assets/index-abc.js", "/fixed-pages/abc"])(
+  test.each(["/assets/index-abc.js", "/page-modules/abc"])(
     "HEAD %s には、CSP の nonce のほかは GET と同じヘッダーが付き、本文は空になること",
     async (path) => {
       const get = await app.request(path);
@@ -210,7 +210,7 @@ describe("管理画面の静的ファイル", () => {
   test.each(["POST", "PATCH", "OPTIONS"])(
     "%s では、Origin や Content-Type を問わず 405 を返すこと",
     async (method) => {
-      const response = await app.request("/fixed-pages/abc", {
+      const response = await app.request("/page-modules/abc", {
         method,
         headers: {
           origin: "https://other.example",

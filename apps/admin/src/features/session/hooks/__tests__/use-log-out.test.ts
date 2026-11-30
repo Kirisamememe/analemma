@@ -1,7 +1,7 @@
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { KINDS_QUERY_KEY } from "@/features/fixed-pages/queries/fixed-pages-query";
+import { KINDS_QUERY_KEY } from "@/features/page-modules/queries/page-modules-query";
 import { useLogOut } from "@/features/session/hooks/use-log-out";
 import { createTestApp } from "@/testing/create-test-app";
 import { withAppProviders } from "@/testing/hook-wrappers";
