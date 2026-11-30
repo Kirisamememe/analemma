@@ -2,14 +2,14 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, mock, test } from "bun:test";
 
 import { useRetryFocus } from "@/features/images/upload/hooks/use-retry-focus";
-import type { PhotoUpload } from "@/features/images/upload/logic/photo-uploads";
+import type { ImageUpload } from "@/features/images/upload/logic/image-uploads";
 
 afterEach(() => {
   cleanup();
   document.body.replaceChildren();
 });
 
-const upload = (values: Partial<PhotoUpload>): PhotoUpload => ({
+const upload = (values: Partial<ImageUpload>): ImageUpload => ({
   id: 1,
   file: new File(["x"], "a.jpg"),
   status: "waiting",

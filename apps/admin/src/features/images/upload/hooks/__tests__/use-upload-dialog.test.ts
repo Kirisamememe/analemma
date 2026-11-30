@@ -21,12 +21,12 @@ test("閉じても選んだ画像を保ち、別の画像に入力の誤りが�
     wrapper: withAppProviders(app),
   });
 
-  const photos = ["a.jpg", "b.jpg"].map(
+  const images = ["a.jpg", "b.jpg"].map(
     (name) => new File(["a"], name, { type: "image/jpeg" }),
   );
 
   act(() => {
-    result.current.receive(photos);
+    result.current.receive(images);
   });
   expect(result.current.isOpen).toBe(true);
   expect(result.current.isUploading).toBe(true);

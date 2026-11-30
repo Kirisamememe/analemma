@@ -6,12 +6,12 @@ import { Button } from "@analemma/ui/primitives/button";
 import { UploadLeaveDialog } from "@/features/images/upload/upload-leave-dialog";
 import { useTranslate } from "@/i18n/use-translate";
 
-type LeavePhotoUploadProps = {
+type LeaveImageUploadProps = {
   /** 「完了」で破棄する、追加できなかった画像の枚数。 */
   discarded?: number | undefined;
 };
 
-const LeavePhotoUpload = ({ discarded }: LeavePhotoUploadProps): ReactNode => {
+const LeaveImageUpload = ({ discarded }: LeaveImageUploadProps): ReactNode => {
   const t = useTranslate();
   const [isOpen, setOpen] = useState(true);
 
@@ -44,9 +44,9 @@ const LeavePhotoUpload = ({ discarded }: LeavePhotoUploadProps): ReactNode => {
 
 const meta = {
   title: "features/images/UploadLeaveDialog",
-  component: LeavePhotoUpload,
+  component: LeaveImageUpload,
   parameters: { contentLang: null },
-} satisfies Meta<typeof LeavePhotoUpload>;
+} satisfies Meta<typeof LeaveImageUpload>;
 
 export default meta;
 

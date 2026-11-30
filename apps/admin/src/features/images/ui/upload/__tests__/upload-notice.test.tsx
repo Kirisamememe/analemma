@@ -4,14 +4,14 @@ import { afterEach, expect, test } from "bun:test";
 import { UploadNotice } from "../upload-notice";
 
 import type {
-  PhotoUpload,
+  ImageUpload,
   UploadStatus,
-} from "@/features/images/upload/logic/photo-uploads";
+} from "@/features/images/upload/logic/image-uploads";
 import { renderWithI18n } from "@/testing/render-with-i18n";
 
 afterEach(cleanup);
 
-const uploads = (...statuses: UploadStatus[]): PhotoUpload[] =>
+const uploads = (...statuses: UploadStatus[]): ImageUpload[] =>
   statuses.map((status, index) => ({
     id: index + 1,
     file: new File(["x"], `${String(index + 1)}.jpg`),

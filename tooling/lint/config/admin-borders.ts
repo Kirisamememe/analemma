@@ -7,7 +7,7 @@ const STATE_BORDER_COLORS = [
 
 /** 部品ごとに許可する border と outline の class。 */
 export const BORDER_CLASSES: Readonly<Record<string, readonly string[]>> = {
-  "apps/admin/src/features/images/ui/upload/photo-drop-hint.tsx": [
+  "apps/admin/src/features/images/ui/upload/image-drop-hint.tsx": [
     "drop-target",
   ],
   "packages/ui/src/primitives/form-fields/field-control.ts": [

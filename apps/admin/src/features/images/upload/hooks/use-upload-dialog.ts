@@ -1,8 +1,8 @@
 import { useCallback, useState } from "react";
 
-import { countDiscarded, isUploading } from "../logic/photo-uploads";
-import { usePhotoDrop } from "./use-photo-drop";
-import { usePhotoUploads } from "./use-photo-uploads";
+import { countDiscarded, isUploading } from "../logic/image-uploads";
+import { useImageDrop } from "./use-image-drop";
+import { useImageUploads } from "./use-image-uploads";
 import { useRetryFocus } from "./use-retry-focus";
 
 const ERROR_MESSAGES = {
@@ -35,7 +35,7 @@ export const useUploadDialog = () => {
     leaving,
     metadata,
     settle,
-  } = usePhotoUploads({
+  } = useImageUploads({
     onComplete: () => {
       setOpen(false);
       select(undefined);
@@ -66,7 +66,7 @@ export const useUploadDialog = () => {
     add(files);
   };
 
-  const isDragging = usePhotoDrop(
+  const isDragging = useImageDrop(
     metadata.isSaving ? null : isOpen ? panel : page,
     receive,
   );

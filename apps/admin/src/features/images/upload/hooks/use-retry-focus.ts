@@ -1,6 +1,6 @@
 import { useCallback, useRef } from "react";
 
-import type { PhotoUpload } from "@/features/images/upload/logic/photo-uploads";
+import type { ImageUpload } from "@/features/images/upload/logic/image-uploads";
 import { focusAfterRetry } from "@/features/images/upload/logic/upload-view";
 
 /** 送り直しと結果を閉じる操作と、その後に focus を引き継ぐ先。 */
@@ -30,7 +30,7 @@ export const useRetryFocus = ({ retry, clear }: RetryFocusOptions) => {
   }, [clear]);
 
   const restore = useCallback(
-    (row: HTMLElement | null, upload: PhotoUpload): void => {
+    (row: HTMLElement | null, upload: ImageUpload): void => {
       const target = focusAfterRetry(upload);
 
       if (

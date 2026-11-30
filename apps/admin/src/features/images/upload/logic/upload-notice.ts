@@ -1,4 +1,4 @@
-import type { PhotoUpload, UploadStatus } from "./photo-uploads";
+import type { ImageUpload, UploadStatus } from "./image-uploads";
 
 const DETAILS = [
   ["imageUpload.notice.converting", ["converting"]],
@@ -23,7 +23,7 @@ const HEADLINES = {
 } as const;
 
 /** 画像の転送と登録の全体を伝える、見出しの件数と、状態ごとの補足。 */
-export const uploadNotice = (uploads: readonly PhotoUpload[]) => {
+export const uploadNotice = (uploads: readonly ImageUpload[]) => {
   if (uploads.length === 0) return undefined;
 
   const count = (statuses: readonly UploadStatus[]): number =>

@@ -129,7 +129,7 @@ describe("デザインシステムの部品の class", () => {
     ["packages/ui/src/primitives/navigation/scroll/scroll-view.tsx", [4]],
     ["apps/admin/src/components/images/ui/image-radio.tsx", [4]],
     [
-      "apps/admin/src/features/images/ui/upload/photo-drop-hint.tsx",
+      "apps/admin/src/features/images/ui/upload/image-drop-hint.tsx",
       [3, 3, 4, 4, 4],
     ],
     [

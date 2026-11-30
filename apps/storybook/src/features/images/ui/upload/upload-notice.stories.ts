@@ -2,14 +2,14 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { UploadNotice } from "@/features/images/ui/upload/upload-notice";
 import type {
-  PhotoUpload,
+  ImageUpload,
   UploadStatus,
-} from "@/features/images/upload/logic/photo-uploads";
+} from "@/features/images/upload/logic/image-uploads";
 
-const uploads = (...statuses: UploadStatus[]): PhotoUpload[] =>
+const uploads = (...statuses: UploadStatus[]): ImageUpload[] =>
   statuses.map((status, index) => ({
     id: index + 1,
-    file: new File(["photo"], `${String(index + 1)}.jpg`),
+    file: new File(["image"], `${String(index + 1)}.jpg`),
     status,
   }));
 

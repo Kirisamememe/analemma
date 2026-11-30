@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
 import type {
-  PhotoUpload,
+  ImageUpload,
   UploadStatus,
-} from "@/features/images/upload/logic/photo-uploads";
+} from "@/features/images/upload/logic/image-uploads";
 import { uploadNotice } from "@/features/images/upload/logic/upload-notice";
 
-const uploads = (...statuses: UploadStatus[]): PhotoUpload[] =>
+const uploads = (...statuses: UploadStatus[]): ImageUpload[] =>
   statuses.map((status, index) => ({
     id: index + 1,
     file: new File(["x"], `${String(index + 1)}.jpg`),
