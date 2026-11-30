@@ -40,6 +40,7 @@ const GROUPS = [
   {
     heading: "navigation.settings",
     items: [
+      { to: "/tags", label: "tagManager.title", icon: "tag" },
       { to: "/security", label: "security.title", icon: "shield-check" },
       { to: "/deploy-tokens", label: "deployTokens.title", icon: "key-round" },
     ],

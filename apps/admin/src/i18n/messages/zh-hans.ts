@@ -143,7 +143,10 @@ export const zhHans = {
   "passkeyName.invalid": "请使用 1～64 个字符，不要包含换行等。",
   "security.title": "安全",
   "security.description": "用于登录此管理后台的通行密钥与会话。",
-  "tagManager.title": "管理标签",
+  "tagManager.title": "标签",
+  "tagManager.description":
+    "用于整理图片等内容的标签。可以更改名称，也可以删除不再使用的标签。",
+  "tagManager.manage": "管理标签",
   "tagManager.count": "{{count}} 个标签",
   "tagManager.images": "{{count}} 张图片",
   "tagManager.add": "添加标签",

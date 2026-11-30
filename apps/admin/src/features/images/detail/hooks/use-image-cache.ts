@@ -8,8 +8,8 @@ import {
   imageQueryKey,
   type LoadedImage,
 } from "@/queries/image-query";
-import { imageTagsQueryKey } from "@/queries/image-tags-query";
 import { IMAGES_QUERY_KEY, updateImagePage } from "@/queries/images-query";
+import { tagsQueryKey } from "@/queries/tags-query";
 
 /** 画像を変えた応答を、画像を見る画面と一覧のキャッシュに当てる関数を返す。 */
 export const useImageCache = () => {
@@ -41,7 +41,7 @@ export const useImageCache = () => {
       await Promise.all([
         updatePages({ prefix: IMAGES_QUERY_KEY }, updateImagePage(id)),
         refresh(IMAGE_COUNTS_KEY, "active"),
-        refresh(imageTagsQueryKey(), "active"),
+        refresh(tagsQueryKey(), "active"),
       ]);
     },
     /** 画像の詳細を、server が返した「無い」という結果に替える。 */

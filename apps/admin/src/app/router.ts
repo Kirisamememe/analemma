@@ -19,19 +19,19 @@ import { IMAGES_QUERY_KEY } from "@/queries/images-query";
 import { EnrollPage } from "@/routes/auth/enroll-page";
 import { LoginPage } from "@/routes/auth/login-page";
 import { DeployTokensPage } from "@/routes/deploy-tokens/deploy-tokens-page";
+import { NotFoundPage } from "@/routes/errors/not-found-page";
+import { SessionErrorPage } from "@/routes/errors/session-error-page";
 import { HomePage } from "@/routes/home-page";
 import { ImagesPage } from "@/routes/images/images-page";
 import { imageSearch } from "@/routes/images/logic/image-search";
-import { ImageTagsPage } from "@/routes/images/tags/image-tags-page";
 import { ImageViewerPage } from "@/routes/images/viewer/image-viewer-page";
 import { RootLayout } from "@/routes/layout/root-layout";
 import { SignedInLayout } from "@/routes/layout/signed-in-layout";
-import { NotFoundPage } from "@/routes/not-found-page";
 import { EditPageModule } from "@/routes/page-modules/edit-page-module";
 import { NewPageModule } from "@/routes/page-modules/new-page-module";
 import { PageModulesPage } from "@/routes/page-modules/page-modules-page";
 import { SecurityPage } from "@/routes/security-page";
-import { SessionErrorPage } from "@/routes/session-error-page";
+import { TagsPage } from "@/routes/tags/tags-page";
 
 /** 画面が使う、server と認証器の窓口。 */
 export type AppContext = {
@@ -164,10 +164,10 @@ const imagesRoute = createRoute({
   component: ImagesPage,
 });
 
-const imageTagsRoute = createRoute({
+const tagsRoute = createRoute({
   getParentRoute: () => signedInRoute,
-  path: "/images/tags",
-  component: ImageTagsPage,
+  path: "/tags",
+  component: TagsPage,
 });
 
 const imageViewerRoute = createRoute({
@@ -197,7 +197,7 @@ const routeTree = rootRoute.addChildren([
       editPageModuleRoute,
     ]),
     imagesRoute,
-    imageTagsRoute,
+    tagsRoute,
     securityRoute,
     deployTokensRoute,
   ]),
@@ -272,7 +272,6 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
     if (
       fromLocation !== undefined &&
       imagePath(fromLocation.pathname) === "/images" &&
-      target !== "/images/tags" &&
       target.startsWith("/images/")
     ) {
       const links = document.querySelectorAll<HTMLAnchorElement>(

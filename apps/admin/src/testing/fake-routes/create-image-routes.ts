@@ -1,4 +1,4 @@
-import { createImageTagRoutes, type TagSeed } from "./create-image-tag-routes";
+import { createTagRoutes, type TagSeed } from "./create-tag-routes";
 import { imagePage, browseNeighbors, imageCounts } from "./image-browse";
 
 import type {
@@ -124,15 +124,12 @@ export const createImageRoutes = (
     .map((seed) => create(seed))
     .toReversed();
 
-  const tagRoutes = createImageTagRoutes(
-    "tags" in library ? library.tags : [],
-    {
-      images: () => images,
-      update: (apply) => {
-        images = images.map((image) => apply(image));
-      },
+  const tagRoutes = createTagRoutes("tags" in library ? library.tags : [], {
+    images: () => images,
+    update: (apply) => {
+      images = images.map((image) => apply(image));
     },
-  );
+  });
 
   const overrides: ReplyOverrides = {};
 

@@ -16,9 +16,9 @@ import { SelectedImage } from "./selected-image/selected-image";
 import { UploadFileInput } from "./upload-file-input";
 import { UploadLeaveDialog } from "./upload-leave-dialog";
 
-import { ManageTagsLink } from "@/features/image-tags/ui/manage-tags-link";
 import { ImageDropHint } from "@/features/images/ui/upload/image-drop-hint";
 import { UploadNotice } from "@/features/images/ui/upload/upload-notice";
+import { ManageTagsLink } from "@/features/tags/ui/manage-tags-link";
 import { useTranslate } from "@/i18n/use-translate";
 
 type ImageUploadsProps = {
@@ -55,7 +55,7 @@ export const ImageUploads = ({
         description={t("images.description")}
         actions={
           <Cluster gap={3}>
-            <ManageTagsLink href={manageHref} label={t("tagManager.title")} />
+            <ManageTagsLink href={manageHref} label={t("tagManager.manage")} />
             <Button tone="primary" ref={addButton} onPress={dialog.open}>
               <Icon name="plus" />
               {t("imageUpload.add")}

@@ -17,8 +17,8 @@ import {
   IMAGE_COUNTS_KEY,
   loadImageCounts,
 } from "@/queries/image-counts-query";
-import { imageTagsQueryKey, loadImageTags } from "@/queries/image-tags-query";
 import type { ImageListOptions } from "@/queries/images-query";
+import { tagsQueryKey, loadTags } from "@/queries/tags-query";
 
 type Props = {
   /** 一覧に表示する条件。 */
@@ -42,8 +42,8 @@ export const ImageFilters = ({
   const { api } = useAppContext();
 
   const tags = useApiQuery({
-    key: imageTagsQueryKey(),
-    load: () => loadImageTags(api),
+    key: tagsQueryKey(),
+    load: () => loadTags(api),
   });
 
   const filter = { tags: options.tags };

@@ -19,12 +19,12 @@ import {
   type UploadText,
 } from "@/features/images/upload/queries/save-upload-metadata";
 import { imageQueryKey, type LoadedImage } from "@/queries/image-query";
-import { invalidateImageTags } from "@/queries/image-tags-query";
 import {
   FILTERED_IMAGES_KEY,
   IMAGES_QUERY_KEY,
   updateImagePage,
 } from "@/queries/images-query";
+import { invalidateTags } from "@/queries/tags-query";
 
 const EMPTY: UploadMetadata = { title: "", description: "", tags: [] };
 const FIELDS = ["title", "description"] as const;
@@ -143,7 +143,7 @@ export const useUploadMetadata = (
   const saving = useApiMutation({
     send: (item: Save) => saveUploadMetadata(api, { ...item, isActive }),
     onSuccess: async (result, item) => {
-      if (item.tagChanges.size > 0) await invalidateImageTags(cache);
+      if (item.tagChanges.size > 0) await invalidateTags(cache);
 
       if (result._tag === "Stopped") return;
 
@@ -208,7 +208,7 @@ export const useUploadMetadata = (
     onError: (item) => {
       rememberAttempt(item);
 
-      if (item.tagChanges.size > 0) void invalidateImageTags(cache);
+      if (item.tagChanges.size > 0) void invalidateTags(cache);
 
       fail(item.id, "failed");
       void refresh(imageQueryKey(item.imageId), "active");

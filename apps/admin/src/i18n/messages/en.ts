@@ -153,7 +153,10 @@ export const en = {
   "security.title": "Security",
   "security.description":
     "Passkeys and sessions used to sign in to this admin panel.",
-  "tagManager.title": "Manage tags",
+  "tagManager.title": "Tags",
+  "tagManager.description":
+    "Tags for organizing your images and other content. Rename them, or delete the ones you no longer use.",
+  "tagManager.manage": "Manage tags",
   "tagManager.count": "Tags: {{count}}",
   "tagManager.images": "Images: {{count}}",
   "tagManager.add": "Add tag",

@@ -4,16 +4,16 @@ import { Cluster } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { useAppForm } from "@/components/forms";
-import { checkTagName } from "@/features/image-tags/logic/check-tag-name";
-import type { TagEdit } from "@/features/image-tags/queries/manage-image-tags";
+import { checkTagName } from "@/features/tags/logic/check-tag-name";
+import type { TagEdit } from "@/features/tags/queries/manage-tags";
 import { useTranslate } from "@/i18n/use-translate";
-import type { ImageTag } from "@/queries/image-tags-query";
+import type { Tag } from "@/queries/tags-query";
 
 type Props = {
   /** 名前を入力する操作。 */
   edit: TagEdit;
   /** 現在登録されているタグ。 */
-  tags: readonly ImageTag[];
+  tags: readonly Tag[];
   /** 送信中か。 */
   isPending: boolean;
   /** 入力した名前を保存する関数。 */
