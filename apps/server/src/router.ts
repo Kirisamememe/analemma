@@ -35,17 +35,6 @@ import {
   listDropboxPhotos,
   startDropboxImport,
 } from "@/features/dropbox";
-import {
-  createFixedPage,
-  deleteFixedPage,
-  updateFixedPage,
-  getFixedPage,
-  listFixedPages,
-  getPublishedFixedPage,
-  listPublishedFixedPages,
-  publishFixedPage,
-  unpublishFixedPage,
-} from "@/features/fixed-pages";
 import { getHealth } from "@/features/health/get-health";
 import {
   createImageTag,
@@ -70,6 +59,17 @@ import {
   uploadImage,
 } from "@/features/images";
 import { getKind, listKinds, pushKinds } from "@/features/kinds";
+import {
+  createPageModule,
+  deletePageModule,
+  updatePageModule,
+  getPageModule,
+  listPageModules,
+  getPublishedPageModule,
+  listPublishedPageModules,
+  publishPageModule,
+  unpublishPageModule,
+} from "@/features/page-modules";
 import {
   adminProcedures,
   authProcedures,
@@ -96,13 +96,13 @@ export const router = implement(contract)
         getImport: getDropboxImport,
       },
       fixedPages: {
-        list: listFixedPages,
-        get: getFixedPage,
-        create: createFixedPage,
-        update: updateFixedPage,
-        publish: publishFixedPage,
-        unpublish: unpublishFixedPage,
-        delete: deleteFixedPage,
+        list: listPageModules,
+        get: getPageModule,
+        create: createPageModule,
+        update: updatePageModule,
+        publish: publishPageModule,
+        unpublish: unpublishPageModule,
+        delete: deletePageModule,
       },
       images: {
         list: listImages,
@@ -147,8 +147,8 @@ export const router = implement(contract)
     deploy: deployProcedures.router({ kinds: { push: pushKinds } }),
     public: {
       fixedPages: {
-        list: listPublishedFixedPages,
-        get: getPublishedFixedPage,
+        list: listPublishedPageModules,
+        get: getPublishedPageModule,
       },
       health: { get: getHealth },
       images: { get: getPublishedImage },

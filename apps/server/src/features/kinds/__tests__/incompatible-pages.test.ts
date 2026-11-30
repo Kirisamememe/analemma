@@ -75,7 +75,7 @@ const push = async (
 ): Promise<string> =>
   catchErrorCode(server.internal(token).deploy.kinds.push({ kinds }));
 
-describe("既存の固定ページに合わない定義", () => {
+describe("既存のページモジュールに合わない定義", () => {
   test("データの入った項目の型を変えると、合わないページの一覧を添えて断り、何も変えないこと", async () => {
     await using server = await createTestClient();
     const prepared = await preparePage(server, { headline: "やあ", age: 30 });
@@ -115,7 +115,7 @@ describe("既存の固定ページに合わない定義", () => {
     ).toHaveLength(3);
     expect(server.logs.at(-1)).toMatchObject({
       level: "warn",
-      message: "既存の固定ページに合わない種類の定義を断った",
+      message: "既存のページモジュールに合わない種類の定義を断った",
       details: { pages: [{ id: prepared.pageId, kind: "profile" }] },
     });
   });

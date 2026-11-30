@@ -25,7 +25,7 @@ type PushOutcome =
   | {
       /** どの結果か。 */
       readonly _tag: "Incompatible";
-      /** 送られた定義に合わない固定ページ。 */
+      /** 送られた定義に合わないページモジュール。 */
       readonly pages: IncompatiblePage[];
     };
 
@@ -65,7 +65,7 @@ export const pushKinds = deployProcedures.kinds.push.handler(
     if (result._tag === "Incompatible") {
       context.logger.write({
         level: "warn",
-        message: "既存の固定ページに合わない種類の定義を断った",
+        message: "既存のページモジュールに合わない種類の定義を断った",
         details: {
           deployTokenId: context.deployToken.id,
           pages: result.pages.map(({ id, kind }) => ({ id, kind })),
