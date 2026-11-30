@@ -160,7 +160,6 @@ export const ja = {
   "tagManager.description":
     "画像などを整理するためのタグ。名前の変更と、使っていないタグの削除ができます。",
   "tagManager.manage": "タグ管理",
-  "tagManager.count": "{{count}}件",
   "tagManager.images": "{{count}}枚",
   "tagManager.add": "タグを追加",
   "tagManager.name": "タグ名",

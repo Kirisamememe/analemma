@@ -157,7 +157,6 @@ export const en = {
   "tagManager.description":
     "Tags for organizing your images and other content. Rename them, or delete the ones you no longer use.",
   "tagManager.manage": "Manage tags",
-  "tagManager.count": "Tags: {{count}}",
   "tagManager.images": "Images: {{count}}",
   "tagManager.add": "Add tag",
   "tagManager.name": "Tag name",

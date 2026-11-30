@@ -43,7 +43,6 @@ test("画像一覧からタグ管理を開き、使用枚数を確かめてナ�
     }),
   ).toBeDefined();
   expect(screen.queryByRole("link", { name: "一覧へ" })).toBeNull();
-  expect(screen.getByText("2件")).toBeDefined();
   expect(within(row).getByText("1枚")).toBeDefined();
   expect(screen.queryByRole("button", { name: "山を削除" })).toBeNull();
   expect(within(await findRow(unused.name)).getByText("0枚")).toBeDefined();

@@ -147,7 +147,6 @@ export const zhHans = {
   "tagManager.description":
     "用于整理图片等内容的标签。可以更改名称，也可以删除不再使用的标签。",
   "tagManager.manage": "管理标签",
-  "tagManager.count": "{{count}} 个标签",
   "tagManager.images": "{{count}} 张图片",
   "tagManager.add": "添加标签",
   "tagManager.name": "标签名称",

@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 
-import { Stack, Text } from "@analemma/ui/layout";
+import { Stack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { ActionList } from "@analemma/ui/primitives/collections";
 import { Icon } from "@analemma/ui/primitives/graphics";
@@ -62,11 +62,6 @@ export const TagManager = (): ReactNode => {
             }
           </QueryContent>
         </ActionList>
-        {query._tag === "Loaded" && (
-          <Text variant="caption" tone="muted">
-            {t("tagManager.count", { count: tags.length })}
-          </Text>
-        )}
         {edit && (
           <EditTagDialog
             key={visit}
