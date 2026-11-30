@@ -15,13 +15,12 @@ export const loadImageTags = (api: ApiClient) => api.admin.imageTags.list();
 export const createImageTag = (api: ApiClient, name: string) =>
   callApi(api.admin.imageTags.create({ name }), ["NAME_TAKEN"]);
 
-/** タグの編集をタグ一覧・画像・シリーズの取得結果に反映する。 */
+/** タグの編集をタグ一覧・画像の取得結果に反映する。 */
 export const invalidateImageTags = async (
   cache: ReturnType<typeof useApiCache>,
 ) => {
   await Promise.all([
     cache.refresh(imageTagsQueryKey(), "active"),
     cache.refresh(["admin", "images"], "active"),
-    cache.refresh(["admin", "series"], "active"),
   ]);
 };

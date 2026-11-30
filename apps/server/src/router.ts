@@ -72,20 +72,6 @@ import {
 } from "@/features/images";
 import { getKind, listKinds, pushKinds } from "@/features/kinds";
 import {
-  getPublishedSeries,
-  listPublishedSeries,
-  getSeries,
-  listSeries,
-  createSeries,
-  updateSeries,
-  deleteSeries,
-  publishSeries,
-  unpublishSeries,
-  addSeriesImages,
-  removeSeriesImages,
-  reorderSeriesImages,
-} from "@/features/series";
-import {
   adminProcedures,
   authProcedures,
   deployProcedures,
@@ -149,18 +135,6 @@ export const router = implement(contract)
         rename: renamePasskey,
         delete: deletePasskey,
       },
-      series: {
-        get: getSeries,
-        list: listSeries,
-        create: createSeries,
-        update: updateSeries,
-        delete: deleteSeries,
-        publish: publishSeries,
-        unpublish: unpublishSeries,
-        addImages: addSeriesImages,
-        removeImages: removeSeriesImages,
-        reorder: reorderSeriesImages,
-      },
       session: {
         get: getSession,
         reauthenticationOptions: getReauthenticationOptions,
@@ -180,6 +154,5 @@ export const router = implement(contract)
       },
       health: { get: getHealth },
       images: { get: getPublishedImage },
-      series: { get: getPublishedSeries, list: listPublishedSeries },
     },
   });

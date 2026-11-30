@@ -30,10 +30,10 @@ const addImage = async (server: TestClient) => {
 };
 
 describe("画像のタグ", () => {
-  test("一覧・取得・書き換え・公開の切り替え・シリーズ内の画像で、付けた順によらず管理順のタグを返すこと", async () => {
+  test("一覧・取得・書き換え・公開の切り替えで、付けた順によらず管理順のタグを返すこと", async () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);
-    const { images, imageTags, series } = server.client.admin;
+    const { images, imageTags } = server.client.admin;
     const id = await addImage(server);
     const other = await addImage(server);
     const first = await imageTags.create({ name: "旅行" });
@@ -55,18 +55,6 @@ describe("画像のタグ", () => {
     expect(
       await server.internal().public.images.get({ id }),
     ).not.toHaveProperty("tags");
-
-    const collection = await series.create({
-      name: "遠出",
-      slug: "travel",
-      description: null,
-    });
-
-    await series.addImages({ id: collection.id, imageIds: [id, other] });
-    expect(
-      (await series.get({ id: collection.id })).images.map((row) => row.tags),
-    ).toEqual([expected, []]);
-    expect((await series.list()).series[0]?.coverImage?.tags).toEqual(expected);
 
     const renamed = await imageTags.rename({ id: second.id, name: "雨の日" });
     await imageTags.reorder({ tagIds: [second.id, first.id] });
