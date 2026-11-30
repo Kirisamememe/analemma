@@ -8,13 +8,13 @@ import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
 import { taggedLibrary } from "@/testing/fake-routes/samples/tagged-images";
 import {
   sampleImageLibrary,
-  paginatedPhotos,
-  type SamplePhotoName,
-  samplePhoto,
-} from "@/testing/sample-photos";
+  paginatedImages,
+  type SampleImageName,
+  sampleImage,
+} from "@/testing/sample-images";
 
 const IMAGES = sampleImageLibrary.images;
-const MANY = { ...sampleImageLibrary, images: paginatedPhotos(96) };
+const MANY = { ...sampleImageLibrary, images: paginatedImages(96) };
 
 const meta = {
   title: "screens/Images",
@@ -106,7 +106,7 @@ export const MoreFailed = withServer(() => {
 
 export const Uploading = withServer(() => {
   const { routes } = createImageRoutes(sampleImageLibrary, {
-    deliveryImages: samplePhoto("blossom"),
+    deliveryImages: sampleImage("blossom"),
   });
 
   return {
@@ -123,7 +123,7 @@ export const Uploading = withServer(() => {
   };
 });
 
-const UPLOAD_SAMPLES: readonly SamplePhotoName[] = [
+const UPLOAD_SAMPLES: readonly SampleImageName[] = [
   "dusk-ridge",
   "morning-lake",
   "sea-mist",
@@ -131,8 +131,8 @@ const UPLOAD_SAMPLES: readonly SamplePhotoName[] = [
   "night-harbor",
 ];
 
-const sampleFile = async (name: SamplePhotoName): Promise<File> => {
-  const response = await fetch(samplePhoto(name)[0].url);
+const sampleFile = async (name: SampleImageName): Promise<File> => {
+  const response = await fetch(sampleImage(name)[0].url);
 
   if (!response.ok) {
     throw new Error(`見本の画像を読み込めませんでした: ${name}`);
@@ -145,13 +145,13 @@ const sampleFile = async (name: SamplePhotoName): Promise<File> => {
 
 type UploadExample = {
   /** 転送中にしておく画像。 */
-  pending?: readonly SamplePhotoName[];
+  pending?: readonly SampleImageName[];
   /** 初回の送信が失敗する画像。 */
-  failures?: readonly SamplePhotoName[];
+  failures?: readonly SampleImageName[];
   /** 受け取った後、変換を終えない画像。 */
-  converting?: readonly SamplePhotoName[];
+  converting?: readonly SampleImageName[];
   /** 変換できなかった画像と、その状態。 */
-  unconverted?: Partial<Record<SamplePhotoName, "unreadable" | "interrupted">>;
+  unconverted?: Partial<Record<SampleImageName, "unreadable" | "interrupted">>;
 };
 
 const uploadStory = ({
@@ -197,7 +197,7 @@ const uploadStory = ({
             convert(
               reply.output.id,
               failure === undefined
-                ? { status: "published", deliveryImages: samplePhoto(name) }
+                ? { status: "published", deliveryImages: sampleImage(name) }
                 : { status: failure },
             );
           }
@@ -255,7 +255,7 @@ const uploadStory = ({
   },
 });
 
-export const DraggingPhotos: Story = {
+export const DraggingImages: Story = {
   /** 画像一覧に画像を重ね、落とす前の案内を表示する。 */
   play: async ({ canvas }) => {
     const main = await canvas.findByRole("main");

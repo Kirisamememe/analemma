@@ -10,7 +10,7 @@ test("使用中のタグには2枚まで画像を添え、未使用のタグは�
   expect(
     view
       .getAllByRole("presentation", { hidden: true })
-      .map((photo) => photo.getAttribute("src")),
+      .map((image) => image.getAttribute("src")),
   ).toEqual(["a", "b"]);
   view.rerender(<TagPrints sources={[]} />);
   expect(view.queryAllByRole("presentation", { hidden: true })).toHaveLength(0);

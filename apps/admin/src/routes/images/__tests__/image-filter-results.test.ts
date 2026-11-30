@@ -5,7 +5,7 @@ import { afterEach, expect, spyOn, test } from "bun:test";
 import * as tiles from "@/components/images/ui/image-tile-body";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { renderApp } from "@/testing/render-app";
-import { samplePhoto } from "@/testing/sample-photos";
+import { sampleImage } from "@/testing/sample-images";
 
 afterEach(cleanup);
 
@@ -46,17 +46,17 @@ test("条件に合う画像は応答を待つ間も開けて、ページをま�
   await user.click(
     await screen.findByRole("button", { name: "さらに読み込む" }),
   );
-  const photo = await screen.findByRole("link", { name: /港$/v });
+  const image = await screen.findByRole("link", { name: /港$/v });
   await user.click(screen.getByRole("button", { name: tag.name }));
   await waitFor(() => {
     expect(screen.queryAllByRole("link", { name: /町$/v })).toHaveLength(0);
   });
-  expect(screen.getByRole("link", { name: /港$/v })).toBe(photo);
-  expect(photo.getAttribute("href")).toContain(tag.id);
+  expect(screen.getByRole("link", { name: /港$/v })).toBe(image);
+  expect(image.getAttribute("href")).toContain(tag.id);
   expect(screen.getByRole("list", { name: "画像", busy: true })).toBeDefined();
   gate.resolve(undefined);
   await screen.findByRole("list", { name: "画像", busy: false });
-  expect(screen.getByRole("link", { name: /港$/v })).toBe(photo);
+  expect(screen.getByRole("link", { name: /港$/v })).toBe(image);
 });
 
 test("読み込んだ範囲に該当する画像が無くても、応答が届くまで空の結果を出さない", async () => {
@@ -86,7 +86,7 @@ test("条件を広げても位置の変わる画像の中身を保ち、新た�
     tags: [tag, sky],
     images: [
       { title: "雲", tags: [sky] },
-      { title: "港", tags: [tag], deliveryImages: samplePhoto("night-harbor") },
+      { title: "港", tags: [tag], deliveryImages: sampleImage("night-harbor") },
       { title: "岸", tags: [tag] },
       ...Array.from({ length: 50 }, (_, i) => ({
         title: `海 ${i + 1}`,
@@ -111,7 +111,7 @@ test("条件を広げても位置の変わる画像の中身を保ち、新た�
   });
   const user = userEvent.setup();
 
-  const photo = await screen.findByRole("link", {
+  const image = await screen.findByRole("link", {
     name: "港",
     description: "海",
   });
@@ -131,7 +131,7 @@ test("条件を広げても位置の変わる画像の中身を保ち、新た�
   await user.click(screen.getByRole("button", { name: "空" }));
   await screen.findByRole("list", { name: "画像", busy: true });
   const preview = rendered();
-  expect(photo.getAttribute("href")).toContain(sky.id);
+  expect(image.getAttribute("href")).toContain(sky.id);
   const edited = images().find(({ title }) => title === "岸");
 
   if (edited === undefined) throw new Error("岸の画像が必要です");

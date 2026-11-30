@@ -33,7 +33,7 @@ const tile = ({
       badge={badge}
       tagNames={tagNames}
       date={date}
-      href="/page-modules/selected-photo"
+      href="/page-modules/selected-image"
       images={images}
       missing="表示用の画像がまだありません"
       title={title}
@@ -59,7 +59,7 @@ describe("ImageTile", () => {
     const list = screen.getByRole("list", { name: "画像" });
     const link = within(list).getByRole("link");
 
-    expect(link.getAttribute("href")).toBe("/page-modules/selected-photo");
+    expect(link.getAttribute("href")).toBe("/page-modules/selected-image");
     expect(within(link).getByText("夕暮れの稜線")).toBeDefined();
     expect(within(link).getByText("非公開")).toBeDefined();
     expect(within(link).getByText("2025/05/01")).toBeDefined();
@@ -76,10 +76,10 @@ describe("ImageTile", () => {
     renderWithI18n(tile({ title: null, alt: "朝もやの湖" }));
 
     const link = screen.getByRole("link", { name: "朝もやの湖 無題" });
-    const photo = within(link).getByRole("img", { name: "朝もやの湖" });
+    const image = within(link).getByRole("img", { name: "朝もやの湖" });
 
-    expect(photo.getAttribute("src")).toBe("/media/a/640.avif");
-    expect(photo.getAttribute("srcset")).toBe(
+    expect(image.getAttribute("src")).toBe("/media/a/640.avif");
+    expect(image.getAttribute("srcset")).toBe(
       "/media/a/640.avif 640w, /media/a/1280.avif 1280w",
     );
   });

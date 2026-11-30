@@ -28,8 +28,8 @@ export const TagSearchField = ({
       inputRef={inputRef}
       maxLength={maxLength}
       name="tag-query"
-      label={t("photoTags.search")}
-      placeholder={t("photoTags.placeholder")}
+      label={t("imageTagEditor.search")}
+      placeholder={t("imageTagEditor.placeholder")}
       value={value}
       onChange={onChange}
     />

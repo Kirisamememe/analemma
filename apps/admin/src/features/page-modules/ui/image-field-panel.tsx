@@ -7,7 +7,7 @@ import { NecessityBadge } from "@analemma/ui/primitives/form-fields";
 import { Icon, MediaLabel, Spinner } from "@analemma/ui/primitives/graphics";
 import { tv } from "@analemma/ui/tv";
 
-import { usePhotoOverlay } from "./hooks/use-photo-overlay";
+import { useImageOverlay } from "./hooks/use-image-overlay";
 
 import { toSrcSet } from "@/components/images/logic/delivery-image";
 import { toImageStatusView } from "@/components/images/logic/image-status";
@@ -19,7 +19,7 @@ const preview = tv({
     frame: "grid w-full min-w-0",
     image: [
       "col-start-1 row-start-1 block h-auto min-h-full",
-      "max-h-field-photo w-full object-cover",
+      "max-h-field-image w-full object-cover",
     ],
     overlay: "flex min-w-0 gap-2",
     controls: "flex items-center gap-2",
@@ -27,7 +27,7 @@ const preview = tv({
     caption: "flex max-w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1",
   },
   variants: {
-    overPhoto: {
+    overImage: {
       false: {
         frame: "gap-1.5",
         overlay: "flex-wrap items-center",
@@ -47,7 +47,7 @@ const preview = tv({
           "has-focus-visible:bg-scrim/80 has-focus-visible:focus-ring-inset",
         ],
         caption: [
-          "w-full photo-caption-background px-3 pt-4 pb-2 text-on-media",
+          "w-full image-caption-background px-3 pt-4 pb-2 text-on-media",
           "motion-safe:translate-y-1 motion-safe:transition-transform motion-safe:duration-normal motion-safe:ease-standard",
           "motion-safe:group-has-focus-visible:translate-y-0",
         ],
@@ -102,7 +102,7 @@ export const ImageFieldPanel = ({
   onRemove,
 }: ImageFieldPanelProps): ReactNode => {
   const t = useTranslate();
-  const [photo] = image?.deliveryImages ?? [];
+  const [smallest] = image?.deliveryImages ?? [];
 
   const chooseLabel = t(
     selected ? "pageModuleEditor.replaceImage" : "pageModuleEditor.chooseImage",
@@ -114,8 +114,8 @@ export const ImageFieldPanel = ({
     t("pageModuleEditor.imageAction", { action, target });
 
   const name = image?.title ?? image?.alt ?? t("imageDetail.untitled");
-  const { frame, hover, leave, press, reveal, blur, open } = usePhotoOverlay();
-  const style = preview({ overPhoto: photo !== undefined, open });
+  const { frame, hover, leave, press, reveal, blur, open } = useImageOverlay();
+  const style = preview({ overImage: smallest !== undefined, open });
 
   const chooseButton = selected ? (
     <Button
@@ -165,14 +165,14 @@ export const ImageFieldPanel = ({
 
   const view = image && toImageStatusView(image.status);
 
-  const missing = photo === undefined ? view : undefined;
+  const missing = smallest === undefined ? view : undefined;
 
   const missingIcon =
     missing?.isPending === true ? <Spinner /> : <Icon name="image-off" />;
 
   const statusLabel =
     view?.badge !== undefined &&
-    (photo === undefined ? (
+    (smallest === undefined ? (
       <Badge tone={view.tone}>{t(view.badge)}</Badge>
     ) : (
       <MediaLabel>{t(view.badge)}</MediaLabel>
@@ -209,22 +209,22 @@ export const ImageFieldPanel = ({
         <div
           className={style.frame()}
           ref={frame}
-          onPointerEnter={photo && hover}
-          onPointerLeave={photo && leave}
-          onPointerDownCapture={photo && press}
-          onClickCapture={photo && reveal}
-          onBlur={photo && blur}
+          onPointerEnter={smallest && hover}
+          onPointerLeave={smallest && leave}
+          onPointerDownCapture={smallest && press}
+          onClickCapture={smallest && reveal}
+          onBlur={smallest && blur}
         >
-          {photo && image && (
+          {smallest && image && (
             <img
               alt={image.alt ?? ""}
               className={style.image()}
               decoding="async"
-              height={photo.height}
+              height={smallest.height}
               sizes="(min-width: 48rem) 20rem, 100vw"
-              src={photo.url}
+              src={smallest.url}
               srcSet={toSrcSet(image.deliveryImages)}
-              width={photo.width}
+              width={smallest.width}
             />
           )}
           {missing && (
@@ -235,7 +235,7 @@ export const ImageFieldPanel = ({
               </Text>
             </Cluster>
           )}
-          {!photo && status}
+          {!smallest && status}
           <div className={style.overlay()}>
             {buttons}
             {caption}

@@ -30,7 +30,7 @@ test("別のタブでタイトル順とタグが変わった画像を、後の�
       },
     },
   });
-  const photo = await screen.findByRole("link", { name: /A00$/v });
+  const image = await screen.findByRole("link", { name: /A00$/v });
   const [changed] = server.images();
 
   if (changed === undefined) throw new Error("タイトルを変える画像が必要です");
@@ -50,7 +50,7 @@ test("別のタブでタイトル順とタグが変わった画像を、後の�
   const links = within(list).getAllByRole("link");
   expect(links).toHaveLength(52);
   expect(links.at(-1)).toBe(renamed);
-  expect(renamed).toBe(photo);
+  expect(renamed).toBe(image);
   expect(document.activeElement).toBe(
     within(list).getByRole("link", { name: /A50$/v }),
   );

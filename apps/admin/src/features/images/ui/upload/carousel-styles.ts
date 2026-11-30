@@ -9,11 +9,11 @@ export const carouselStyle = tv({
       "pointer-events-none absolute inset-0 grid place-items-center rounded-xs",
       "bg-scrim/60 text-on-media",
     ],
-    tile: ["group block h-photo-preview rounded-xs", "outline-hidden"],
+    tile: ["group block h-image-preview rounded-xs", "outline-hidden"],
     image:
       "block h-full w-auto max-w-none rounded-xs group-focus-visible:focus-ring-inset",
     missing: [
-      "flex aspect-photo h-full items-center justify-center gap-2",
+      "flex aspect-image h-full items-center justify-center gap-2",
       "rounded-xs bg-surface-muted px-2 group-focus-visible:focus-ring-inset",
     ],
     details: "flex items-center justify-between gap-3 px-panel",

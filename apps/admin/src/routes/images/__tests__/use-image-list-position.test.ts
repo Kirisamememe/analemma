@@ -26,11 +26,11 @@ const openList = async () => {
 
   const position = router.options.context.imageListPosition;
   position.current = { href: "/images/5", top: 380 };
-  const photo = document.createElement("a");
-  photo.href = "/images/5";
-  root.append(photo);
+  const image = document.createElement("a");
+  image.href = "/images/5";
+  root.append(image);
 
-  return { root, photo, position, restore: result.current };
+  return { root, image, position, restore: result.current };
 };
 
 const nextFrame = () =>
@@ -39,12 +39,12 @@ const nextFrame = () =>
   });
 
 test("一覧の描画後に画像へ focus と表示位置を戻し、使った位置を消す", async () => {
-  const { root, photo, position, restore } = await openList();
+  const { root, image, position, restore } = await openList();
   using scroll = spyOn(window, "scrollTo").mockImplementation(() => undefined);
-  using intoView = spyOn(photo, "scrollIntoView");
+  using intoView = spyOn(image, "scrollIntoView");
   restore(root);
   await nextFrame();
-  expect(document.activeElement).toBe(photo);
+  expect(document.activeElement).toBe(image);
   expect(scroll).toHaveBeenCalledWith({ top: 380, behavior: "instant" });
   expect(intoView).toHaveBeenCalledWith({
     block: "nearest",
@@ -54,11 +54,11 @@ test("一覧の描画後に画像へ focus と表示位置を戻し、使った�
 });
 
 test("一覧を離れたときや待つ間に別の操作へ focus を移したときは、保存した位置に戻さない", async () => {
-  const { root, photo, position, restore } = await openList();
+  const { root, image, position, restore } = await openList();
   const cancel = restore(root);
   cancel?.();
   await nextFrame();
-  expect(document.activeElement).not.toBe(photo);
+  expect(document.activeElement).not.toBe(image);
   expect(position.current?.top).toBe(380);
 
   const button = document.createElement("button");

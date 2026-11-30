@@ -5,7 +5,7 @@ import { CountBadge } from "@analemma/ui/primitives/graphics/count-badge";
 const meta = {
   title: "primitives/CountBadge",
   component: CountBadge,
-  args: { id: "photo-count", count: 12, description: "12枚" },
+  args: { id: "image-count", count: 12, description: "12枚" },
 } satisfies Meta<typeof CountBadge>;
 
 export default meta;

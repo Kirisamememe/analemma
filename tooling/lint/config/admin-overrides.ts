@@ -13,7 +13,7 @@ import {
 
 const ADMIN_EFFECT_HOOKS = [
   "useHtmlPreferences",
-  "usePhotoDrop",
+  "useImageDrop",
   "useLoadingAnnouncement",
 ];
 

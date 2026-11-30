@@ -171,16 +171,16 @@ describe("createImageRoutes", () => {
   test("送った画像は、MIME type か拡張子が画像なら先頭に足し、ほかは UNSUPPORTED_FORMAT で断る", async () => {
     const { api } = setUp(1);
 
-    const photo = (name: string, type: string) =>
+    const uploadFile = (name: string, type: string) =>
       api.admin.images.upload({ photo: new File(["x"], name, { type }) });
 
-    const jpeg = await photo("a.jpg", "image/jpeg");
-    const heic = await photo("b.heic", "");
+    const jpeg = await uploadFile("a.jpg", "image/jpeg");
+    const heic = await uploadFile("b.heic", "");
 
     expect(
       (await api.admin.images.list({})).images.map(({ id }) => id).slice(0, 2),
     ).toEqual([heic.id, jpeg.id]);
-    expect((await safe(photo("c.bmp", "image/bmp"))).error).toMatchObject({
+    expect((await safe(uploadFile("c.bmp", "image/bmp"))).error).toMatchObject({
       code: "UNSUPPORTED_FORMAT",
     });
   });

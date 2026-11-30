@@ -10,7 +10,7 @@ import type { FakeReply } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply } from "@/testing/fake-routes/fake-replies";
 import { renderApp } from "@/testing/render-app";
-import { samplePhoto } from "@/testing/sample-photos";
+import { sampleImage } from "@/testing/sample-images";
 
 afterEach(cleanup);
 
@@ -23,7 +23,7 @@ const createServer = () =>
     images: [
       {
         title: "稜線",
-        deliveryImages: samplePhoto("dusk-ridge"),
+        deliveryImages: sampleImage("dusk-ridge"),
         tags: [mountain],
       },
     ],
@@ -177,11 +177,11 @@ test("削除を確認する間にタグが使われたら、理由を知らせ�
     await screen.findByRole("button", { name: "プリント候補を削除" }),
   );
   await user.click(button("削除する"));
-  const photo = server.images()[0];
+  const image = server.images()[0];
 
-  if (!photo) throw new Error("タグを付ける画像がありません");
+  if (!image) throw new Error("タグを付ける画像がありません");
 
-  routes["admin/images/addTag"]({ id: photo.id, tagId: unused.id });
+  routes["admin/images/addTag"]({ id: image.id, tagId: unused.id });
   await act(async () => {
     held.resolve({ error: "TAG_IN_USE" });
     await held.promise;

@@ -4,9 +4,9 @@ import { useApiPolling } from "@/api/server-state/use-api-polling";
 import {
   type ConversionResult,
   nextConverting,
-} from "@/features/images/upload/logic/photo-conversions";
-import type { PhotoUpload } from "@/features/images/upload/logic/photo-uploads";
-import { uploadConversionKey } from "@/features/images/upload/queries/upload-photo";
+} from "@/features/images/upload/logic/image-conversions";
+import type { ImageUpload } from "@/features/images/upload/logic/image-uploads";
+import { uploadConversionKey } from "@/features/images/upload/queries/upload-image";
 import { isConverting, loadImage } from "@/queries/image-query";
 import { settleImageLists } from "@/queries/images-query";
 
@@ -15,7 +15,7 @@ const CONVERSION_POLL_MS = 2000;
 /** 送った画像の一覧と、変換の結果を受け取る関数。 */
 type UploadConversions = {
   /** 送る画像の一覧。 */
-  readonly uploads: readonly PhotoUpload[];
+  readonly uploads: readonly ImageUpload[];
   /** 取り直した変換の結果を、画像に当てる関数。 */
   readonly onSettled: (result: ConversionResult) => void;
   /** 変換中の画像を取り直す間隔(ms)。 */

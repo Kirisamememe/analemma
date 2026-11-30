@@ -73,7 +73,7 @@ describe("Storybook のサイドバーの名前", () => {
   test.each([
     ["features/PageModules/Example", "feature のフォルダ名"],
     ["features/images/Example", "feature のフォルダ名"],
-    ["features/page-modules/PhotoDetails/Example", "kebab-case"],
+    ["features/page-modules/ImageDetails/Example", "kebab-case"],
     ["features/page-modules/example-group", "PascalCase"],
     ["screens/Example", "features/"],
     ["features/page-modules//Example", "kebab-case"],

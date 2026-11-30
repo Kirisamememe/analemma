@@ -52,7 +52,7 @@ export const LoadingState = (props: LoadingStateProps): ReactNode => {
         ) : (
           <>
             <div aria-hidden="true" className={mediaLayout.stage()}>
-              <span className="relative aspect-photo max-h-full w-full overflow-hidden rounded-control">
+              <span className="relative aspect-image max-h-full w-full overflow-hidden rounded-control">
                 <Skeleton shape="media" width="full" />
               </span>
             </div>

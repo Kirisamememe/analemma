@@ -69,14 +69,14 @@ const SINGLE_NAME_GROUPS: readonly SingleNameGroup[] = [
 ];
 
 const UTILITY_PARTNERS: Readonly<Record<string, string | null>> = {
-  "h-photo-preview": "h-full",
+  "h-image-preview": "h-full",
   "trim-cap-height": null,
   "h-control": "h-full",
   "h-control-sm": "h-full",
   "h-nav-bar": "h-full",
-  "max-h-field-photo": "max-h-80",
-  "photo-caption-background": "bg-none",
-  "max-h-viewer-photo": "max-h-dvh",
+  "max-h-field-image": "max-h-80",
+  "image-caption-background": "bg-none",
+  "max-h-viewer-image": "max-h-dvh",
   "min-h-nav-bar": "min-h-full",
   "top-toast": "top-0",
   "size-icon-xs": "size-full",

@@ -8,7 +8,7 @@ import { useImageListPosition } from "./use-image-list-position";
 
 import { ImagesSection } from "@/components/images/images-section";
 import { ImageFilters } from "@/features/images/filters/image-filters";
-import { PhotoUploads } from "@/features/images/upload/photo-uploads";
+import { ImageUploads } from "@/features/images/upload/image-uploads";
 import type { ImageListOptions } from "@/queries/images-query";
 
 /** 画像を、画像の縦横比を保って並べる画面。 */
@@ -40,7 +40,7 @@ export const ImagesPage = (): ReactNode => {
   return (
     <Center width="page">
       <Stack gap={8}>
-        <PhotoUploads
+        <ImageUploads
           imageHref={imageHref}
           manageHref={router.buildLocation({ to: "/images/tags" }).href}
         />

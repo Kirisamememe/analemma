@@ -29,7 +29,7 @@ type SelectionOptions = {
 
 /** カルーセルの選択・focus・画像の列のスクロールをそろえる。 */
 export const useCarouselSelection = <T extends Record<"id", number>>(
-  photos: readonly T[],
+  images: readonly T[],
   { selectedId, onSelect }: SelectionOptions,
 ) => {
   const rail = useRef<HTMLElement | null>(null);
@@ -42,7 +42,7 @@ export const useCarouselSelection = <T extends Record<"id", number>>(
   const settling = useRef(true); // 選択中の画像へ寄せている間は、止まった場所の画像を選ばない
   const scrolledTo = useRef<number | undefined>(undefined); // スクロールで選んだ画像は、寄せ直さない
   const current = useRef({ selectedId, onSelect }); // 選択中の画像の要素を付け替えるたびに、新しい値を入れる
-  const index = photos.findIndex(({ id }) => id === selectedId);
+  const index = images.findIndex(({ id }) => id === selectedId);
 
   const align = useCallback((behavior: ScrollBehavior): void => {
     if (!rail.current || !selected.current) return;
@@ -169,12 +169,12 @@ export const useCarouselSelection = <T extends Record<"id", number>>(
   );
 
   const selectAt = (target: number): void => {
-    const photo = photos[target];
+    const image = images[target];
 
-    if (!photo || photo.id === selectedId) return;
+    if (!image || image.id === selectedId) return;
 
-    focusId.current = photo.id;
-    onSelect(photo.id);
+    focusId.current = image.id;
+    onSelect(image.id);
   };
 
   const move = (event: Pick<KeyboardEvent, "key" | "preventDefault">): void => {
@@ -182,7 +182,7 @@ export const useCarouselSelection = <T extends Record<"id", number>>(
       ArrowLeft: index - 1,
       ArrowRight: index + 1,
       Home: 0,
-      End: photos.length - 1,
+      End: images.length - 1,
     };
 
     const target = targets[event.key];
@@ -194,7 +194,7 @@ export const useCarouselSelection = <T extends Record<"id", number>>(
   };
 
   return {
-    selectedPhoto: photos[index],
+    selectedImage: images[index],
     index,
     attachRail,
     attachFrame,

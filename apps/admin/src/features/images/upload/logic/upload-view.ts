@@ -1,6 +1,6 @@
 import type { ProgressTone } from "@analemma/ui/patterns";
 
-import type { PhotoUpload, UploadStatus } from "./photo-uploads";
+import type { ImageUpload, UploadStatus } from "./image-uploads";
 
 import type { MessageKey } from "@/i18n/use-translate";
 
@@ -47,7 +47,7 @@ export const toStatusLabel = (status: UploadStatus): MessageKey =>
 export const retryAction = ({
   status,
   retried,
-}: Pick<PhotoUpload, "status" | "retried">): "none" | "ready" | "pending" => {
+}: Pick<ImageUpload, "status" | "retried">): "none" | "ready" | "pending" => {
   if (status === "interrupted" || status === "failed") return "ready";
 
   if (status === "replacing") return "pending";
@@ -61,7 +61,7 @@ export const retryAction = ({
 export const focusAfterRetry = ({
   status,
   imageId,
-}: Pick<PhotoUpload, "status" | "imageId">):
+}: Pick<ImageUpload, "status" | "imageId">):
   | "result"
   | "add-button"
   | undefined => {

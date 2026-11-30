@@ -8,9 +8,9 @@ import {
   createImageRoutes,
   type FakeImageSeed,
 } from "@/testing/fake-routes/create-image-routes";
-import { samplePhoto } from "@/testing/sample-photos";
+import { sampleImage } from "@/testing/sample-images";
 
-const photo = (seed: FakeImageSeed) => {
+const fakeImage = (seed: FakeImageSeed) => {
   const [image] = createImageRoutes([seed]).images();
 
   if (image === undefined) throw new Error("画像がありません");
@@ -35,12 +35,12 @@ const meta = {
     ),
   ],
   args: {
-    image: photo({
+    image: fakeImage({
       title: "夕暮れの稜線",
       alt: "山並みに残る夕日",
       camera: "FUJIFILM X-T5",
       iso: 200,
-      deliveryImages: samplePhoto("dusk-ridge"),
+      deliveryImages: sampleImage("dusk-ridge"),
     }),
     next: { href: "/", label: "次の画像" },
     previous: undefined,
@@ -56,9 +56,9 @@ export const WithShotInfo: Story = {};
 
 export const WithoutShotInfo: Story = {
   args: {
-    image: photo({
+    image: fakeImage({
       published: false,
-      deliveryImages: samplePhoto("morning-lake"),
+      deliveryImages: sampleImage("morning-lake"),
     }),
   },
 };

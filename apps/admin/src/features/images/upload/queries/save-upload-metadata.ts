@@ -5,9 +5,9 @@ import {
 } from "@/features/images/detail/logic/image-text";
 import { saveImage } from "@/features/images/detail/queries/image-actions";
 import {
-  changePhotoTag,
-  type PhotoTag,
-} from "@/features/images/tags/queries/change-photo-tag";
+  changeImageTag,
+  type AttachedTag,
+} from "@/features/images/tags/queries/change-image-tag";
 import { loadImage } from "@/queries/image-query";
 
 /** 画像を送った後に入力するタイトルと説明。 */
@@ -16,7 +16,7 @@ export type UploadText = Pick<ImageText, "title" | "description">;
 /** 画像追加の入力。 */
 export type UploadMetadata = UploadText & {
   /** この画像に付けるタグ。 */
-  readonly tags: readonly PhotoTag[];
+  readonly tags: readonly AttachedTag[];
 };
 
 type MetadataChange = {
@@ -49,7 +49,7 @@ export const saveUploadMetadata = async (
 
   const results = await Promise.allSettled(
     writes.map(([tagId, assigned]) =>
-      changePhotoTag(api, { id, tagId, assigned }),
+      changeImageTag(api, { id, tagId, assigned }),
     ),
   );
 

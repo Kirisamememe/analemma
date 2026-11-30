@@ -30,7 +30,7 @@ const config: StorybookConfig & {
   addons: ["@storybook/addon-a11y"],
   staticDirs: [
     {
-      from: "../../admin/sample-photos",
+      from: "../../admin/sample-images",
       to: "/media/samples",
     },
   ],

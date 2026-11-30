@@ -129,7 +129,7 @@ describe("デザインシステムの部品の class", () => {
     ["packages/ui/src/primitives/navigation/scroll/scroll-view.tsx", [4]],
     ["apps/admin/src/components/images/ui/image-radio.tsx", [4]],
     [
-      "apps/admin/src/features/images/ui/upload/photo-drop-hint.tsx",
+      "apps/admin/src/features/images/ui/upload/image-drop-hint.tsx",
       [3, 3, 4, 4, 4],
     ],
     [
@@ -382,7 +382,7 @@ describe("管理画面の画面のコードの class", () => {
 
   test("components の部品の ui/ では、部品の class に診断を出さないこと", () => {
     expect(
-      lintFixture("valid/apps/admin/src/components/images/ui/photo-frame.tsx")
+      lintFixture("valid/apps/admin/src/components/images/ui/image-frame.tsx")
         .diagnostics,
     ).toEqual([]);
   });

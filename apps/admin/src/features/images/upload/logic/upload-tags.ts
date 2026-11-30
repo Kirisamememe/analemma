@@ -1,11 +1,11 @@
-import type { PhotoTag } from "@/features/images/tags/queries/change-photo-tag";
+import type { AttachedTag } from "@/features/images/tags/queries/change-image-tag";
 
 /** タグの編集前後の差と、前の保存の成否が分からなかったタグ。 */
 type Selection = {
   /** 入力中のタグ。 */
-  readonly selected: readonly PhotoTag[];
+  readonly selected: readonly AttachedTag[];
   /** 保存できたタグ。 */
-  readonly saved: readonly PhotoTag[];
+  readonly saved: readonly AttachedTag[];
   /** 前に書き換えを試みたタグの ID。 */
   readonly retry: readonly string[];
 };

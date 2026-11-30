@@ -7,11 +7,11 @@ import { useIsApiMutationPending } from "@/api/server-state/pending-state";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { isValidImageText } from "@/features/images/detail/logic/image-text";
 import { mergeImageChange } from "@/features/images/detail/logic/merge-image-change";
-import { DRAFT_TAG_KEY } from "@/features/images/tags/queries/change-photo-tag";
+import { DRAFT_TAG_KEY } from "@/features/images/tags/queries/change-image-tag";
 import {
   isUploading,
-  type PhotoUpload,
-} from "@/features/images/upload/logic/photo-uploads";
+  type ImageUpload,
+} from "@/features/images/upload/logic/image-uploads";
 import { uploadTagChanges } from "@/features/images/upload/logic/upload-tags";
 import {
   saveUploadMetadata,
@@ -71,7 +71,7 @@ const tagChangesOf = ({ values, saved, retry }: Entry) =>
 
 /** 送る画像ごとに入力を保ち、完了時に追加できた画像の変更を保存する。 */
 export const useUploadMetadata = (
-  uploads: readonly PhotoUpload[],
+  uploads: readonly ImageUpload[],
   { isActive, onComplete }: SaveCallbacks,
 ) => {
   const { api } = useAppContext();

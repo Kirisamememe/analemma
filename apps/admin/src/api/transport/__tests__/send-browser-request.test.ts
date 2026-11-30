@@ -19,10 +19,10 @@ test("送信中の割合をその画像の呼び出しへ渡し、通信が途�
   );
   const report = mock<(fraction: number) => void>();
   const api = createApiClient({ origin, fetch: sendBrowserRequest });
-  const photo = new File(["picture"], "lake.jpg", { type: "image/jpeg" });
+  const file = new File(["picture"], "lake.jpg", { type: "image/jpeg" });
 
   const uploading = api.admin.images.upload(
-    { photo },
+    { photo: file },
     { context: { onUploadProgress: report } },
   );
 
@@ -31,7 +31,7 @@ test("送信中の割合をその画像の呼び出しへ渡し、通信が途�
 
   if (!(form instanceof FormData)) throw new Error("FormData がありません");
 
-  expect(form.get("0")).toMatchObject({ name: "lake.jpg", size: photo.size });
+  expect(form.get("0")).toMatchObject({ name: "lake.jpg", size: file.size });
 
   xhr.upload.dispatchEvent(
     new ProgressEvent("progress", {
@@ -66,10 +66,10 @@ test("ログインが終わるまで送らず、待っている間に中断し�
     fetch: gateAdminRequests(gate, sendBrowserRequest),
   });
 
-  const photo = new File(["picture"], "lake.jpg");
+  const file = new File(["picture"], "lake.jpg");
 
   const uploading = api.admin.images.upload(
-    { photo },
+    { photo: file },
     { signal: controller.signal, context: { onUploadProgress: () => {} } },
   );
 
@@ -91,10 +91,10 @@ test("送信中に中断したらブラウザの送信を止め、待ってい�
   );
   const controller = new AbortController();
   const api = createApiClient({ origin, fetch: sendBrowserRequest });
-  const photo = new File(["picture"], "lake.jpg");
+  const file = new File(["picture"], "lake.jpg");
 
   const uploading = api.admin.images.upload(
-    { photo },
+    { photo: file },
     { signal: controller.signal, context: { onUploadProgress: () => {} } },
   );
 

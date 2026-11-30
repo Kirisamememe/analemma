@@ -121,10 +121,10 @@
 
 頻繁に変わる state は、画像の転送率と、送る画像のタイトルと説明の入力と、変換中の画像の取り直し(2秒おき)。件数に比例して増える部品は、一覧の画像と、カルーセルの画像。
 
-- 一覧は画像ごとに `memo` で包む。続きを読み込む間や、足した画像に focus を移すときに、表示済みの画像と日付を再レンダリングしない。画像を送っている間も、一覧を再レンダリングしない(`upload/__tests__/photo-uploads-rendering.test.tsx`)。
-- 転送率は送信試行ごとに持ち、その画像のリングだけが購読する。並列で送っても、別の画像のリングとプレビューを再レンダリングしない。再送の後に前の試行の通知が届いても、新しいリングの値は変わらない。キューは、送信の開始・成否など、画像の状態が変わったときにだけ更新するので、転送率の通知では Dialog とカルーセルを再レンダリングしない(`upload/selected-photo/__tests__/upload-carousel.test.tsx`・`upload/__tests__/photo-uploads-rendering.test.tsx`)。
-- 入力は選択中の入力欄だけが購読し、完了や画面を離れる操作では、その時点の入力を読む。1文字入力しても、Dialog・カルーセル・もう一方の入力欄を再レンダリングしない。選び直しても、画像ごとの未保存の入力を保つ(`upload/__tests__/photo-uploads-rendering.test.tsx`)。
-- 変換の結果の取り直しは、呼ぶ側に何も知らせない(`useApiPolling`)。取り直している間は、Dialog もカルーセルも再レンダリングしない(`upload/__tests__/photo-uploads-rendering.test.tsx`)。取り直しの最初の応答が届いたときと、取り直しが失敗し続ける間も、呼ぶ側を再レンダリングしない(`upload/hooks/__tests__/use-upload-conversions.test.ts`)。変換を終えたときは、送る画像の一覧の state を1回だけ書き換える。
+- 一覧は画像ごとに `memo` で包む。続きを読み込む間や、足した画像に focus を移すときに、表示済みの画像と日付を再レンダリングしない。画像を送っている間も、一覧を再レンダリングしない(`upload/__tests__/image-uploads-rendering.test.tsx`)。
+- 転送率は送信試行ごとに持ち、その画像のリングだけが購読する。並列で送っても、別の画像のリングとプレビューを再レンダリングしない。再送の後に前の試行の通知が届いても、新しいリングの値は変わらない。キューは、送信の開始・成否など、画像の状態が変わったときにだけ更新するので、転送率の通知では Dialog とカルーセルを再レンダリングしない(`upload/selected-image/__tests__/upload-carousel.test.tsx`・`upload/__tests__/image-uploads-rendering.test.tsx`)。
+- 入力は選択中の入力欄だけが購読し、完了や画面を離れる操作では、その時点の入力を読む。1文字入力しても、Dialog・カルーセル・もう一方の入力欄を再レンダリングしない。選び直しても、画像ごとの未保存の入力を保つ(`upload/__tests__/image-uploads-rendering.test.tsx`)。
+- 変換の結果の取り直しは、呼ぶ側に何も知らせない(`useApiPolling`)。取り直している間は、Dialog もカルーセルも再レンダリングしない(`upload/__tests__/image-uploads-rendering.test.tsx`)。取り直しの最初の応答が届いたときと、取り直しが失敗し続ける間も、呼ぶ側を再レンダリングしない(`upload/hooks/__tests__/use-upload-conversions.test.ts`)。変換を終えたときは、送る画像の一覧の state を1回だけ書き換える。
 - 画像を編集する Dialog の入力は、TanStack Form が欄ごとに購読する。ビューアの state(操作の表示、画像の読み込み)は、画像1枚の中で閉じ、件数に比例しないので、テストを求めない。
 
 ## 割り切ったこと

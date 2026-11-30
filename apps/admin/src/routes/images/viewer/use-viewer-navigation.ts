@@ -5,17 +5,17 @@ import { useTranslation } from "react-i18next";
 import type { Neighbor } from "@/features/images/ui/viewer/image-viewer";
 import type { ImageListOptions } from "@/queries/images-query";
 
-type PhotoSide = "previous" | "next";
+type ImageSide = "previous" | "next";
 
 type PendingFocus = {
   /** キーボードで開く画像の ID。 */
   id: string;
   /** 押したリンクの向き。 */
-  side: PhotoSide;
+  side: ImageSide;
 };
 
 /** 画面に出ている、focus を戻せる先。 */
-type FocusTargets = Record<PhotoSide, boolean> & {
+type FocusTargets = Record<ImageSide, boolean> & {
   /** 「もう一度試す」のボタンが出ているか。 */
   retry: boolean;
 };
@@ -41,7 +41,7 @@ export const useViewerNavigation = (
   const links = { previous, next };
 
   const neighbor = (
-    side: PhotoSide,
+    side: ImageSide,
     id: string | undefined,
   ): Neighbor | undefined =>
     id === undefined

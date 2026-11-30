@@ -14,7 +14,7 @@ export const rows = tv({
       "relative aspect-(--media-aspect) w-full overflow-hidden rounded-control bg-surface-muted",
       "min-h-28 @md:max-h-66 @md:min-h-44",
     ],
-    photo: "absolute inset-0 size-full object-cover object-focal",
+    image: "absolute inset-0 size-full object-cover object-focal",
     shade: [
       "pointer-events-none absolute inset-0 bg-scrim/10 opacity-0 transition",
       "group-is-hovered:opacity-100",
@@ -34,7 +34,7 @@ export const rows = tv({
     },
     selectable: {
       true: {
-        photo: "object-contain",
+        image: "object-contain",
         shade: "group-hover:opacity-100",
         title: "group-has-checked:text-success",
       },

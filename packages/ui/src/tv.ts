@@ -56,9 +56,9 @@ const MERGE_CONFIG: TWMergeConfig = {
       animate: ["spin", "pulse"],
     },
     classGroups: {
-      h: ["h-control", "h-control-sm", "h-nav-bar", "h-photo-preview"],
-      "bg-image": ["photo-caption-background"],
-      "max-h": ["max-h-field-photo", "max-h-viewer-photo"],
+      h: ["h-control", "h-control-sm", "h-nav-bar", "h-image-preview"],
+      "bg-image": ["image-caption-background"],
+      "max-h": ["max-h-field-image", "max-h-viewer-image"],
       "min-h": ["min-h-nav-bar"],
       top: ["top-toast"],
       size: [
@@ -73,7 +73,7 @@ const MERGE_CONFIG: TWMergeConfig = {
       "object-position": ["object-focal"],
       z: [{ z: ["sticky", "overlay", "toast"] }],
       "grid-cols": [{ "grid-cols": ["thumbnails"] }],
-      aspect: [{ aspect: ["photo"] }],
+      aspect: [{ aspect: ["image"] }],
       delay: ["loading-delay"],
       duration: [{ duration: ["fast", "normal"] }],
       translate: ["state-pressed"],

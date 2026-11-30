@@ -14,9 +14,9 @@ import type { FakeReply } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
-import { paginatedPhotos } from "@/testing/sample-photos";
+import { paginatedImages } from "@/testing/sample-images";
 
-const MANY = paginatedPhotos(60);
+const MANY = paginatedImages(60);
 
 type ListProps = {
   /** Story の状態。 */

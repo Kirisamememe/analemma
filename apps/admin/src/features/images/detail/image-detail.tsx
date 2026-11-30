@@ -55,8 +55,8 @@ export const ImageDetail = ({
   const t = useTranslate();
   const status = toImageStatusView(image.status);
 
-  const altFor = (photo: Image) =>
-    photo.alt ?? photo.title ?? t("imageDetail.untitled");
+  const altFor = ({ alt, title }: Image) =>
+    alt ?? title ?? t("imageDetail.untitled");
 
   const swipe = (side: "previous" | "next"): void => {
     const target = side === "previous" ? previous : next;
@@ -66,7 +66,7 @@ export const ImageDetail = ({
 
   return (
     <ImageViewer
-      photoId={image.id}
+      imageId={image.id}
       alt={altFor(image)}
       pending={
         pending === undefined

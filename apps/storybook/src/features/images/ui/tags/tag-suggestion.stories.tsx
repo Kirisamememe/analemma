@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { TagPrints } from "@/features/images/ui/tags/tag-prints";
 import { TagSuggestion } from "@/features/images/ui/tags/tag-suggestion";
-import { samplePhoto } from "@/testing/sample-photos";
+import { sampleImage } from "@/testing/sample-images";
 
 const meta = {
   title: "features/images/TagSuggestion",
@@ -19,8 +19,8 @@ export const Thumbnails: StoryObj<typeof meta> = {
   render: () => (
     <TagPrints
       sources={[
-        samplePhoto("morning-lake")[0].url,
-        samplePhoto("dusk-ridge")[0].url,
+        sampleImage("morning-lake")[0].url,
+        sampleImage("dusk-ridge")[0].url,
       ]}
     />
   ),

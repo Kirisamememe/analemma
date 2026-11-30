@@ -145,13 +145,13 @@ describe("ImageViewerPage", () => {
     await heading("夕暮れの稜線");
   }, 15_000);
 
-  test.each(["loading", "failed", "gone", "photo"] as const)(
+  test.each(["loading", "failed", "gone", "image"] as const)(
     "画像の画面には %s のときも main が1つある",
     async (state) => {
       const server = createImageRoutes([{ title: "夕暮れの稜線" }]);
-      const [photo] = server.images();
+      const [image] = server.images();
 
-      if (photo === undefined) throw new Error("画像が必要です");
+      if (image === undefined) throw new Error("画像が必要です");
 
       if (state === "loading") {
         server.replyNext(
@@ -168,14 +168,14 @@ describe("ImageViewerPage", () => {
       }
 
       const id =
-        state === "gone" ? "019b0000-0000-7000-8000-0000000000ff" : photo.id;
+        state === "gone" ? "019b0000-0000-7000-8000-0000000000ff" : image.id;
 
       const app = renderApp({ path: "/images/" + id, routes: server.routes });
       app.queryClient.setDefaultOptions({ queries: { retry: false } });
       const main = await screen.findByRole("main");
       const page = within(main);
 
-      if (state === "photo") {
+      if (state === "image") {
         await page.findByRole("heading", { name: "夕暮れの稜線" });
       }
 

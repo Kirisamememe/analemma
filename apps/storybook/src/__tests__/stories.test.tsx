@@ -26,12 +26,12 @@ import * as featuresImagesInfoList from "../features/images/ui/info-list.stories
 import * as assignedTag from "../features/images/ui/tags/assigned-tag.stories";
 import * as tagControls from "../features/images/ui/tags/tag-controls.stories";
 import * as tagSuggestions from "../features/images/ui/tags/tag-suggestion.stories";
-import * as featuresImagesPhotoCarousel from "../features/images/ui/upload/photo-carousel.stories";
+import * as featuresImagesImageCarousel from "../features/images/ui/upload/image-carousel.stories";
 import * as featuresImagesUploadNotice from "../features/images/ui/upload/upload-notice.stories";
 import * as featuresImagesImageViewer from "../features/images/ui/viewer/image-viewer.stories";
-import * as uploadPhotoFields from "../features/images/upload/selected-photo/upload-photo-fields.stories";
-import * as UploadPhotoStatusStories from "../features/images/upload/selected-photo/upload-photo-status.stories";
-import * as UploadProblemStories from "../features/images/upload/selected-photo/upload-problem.stories";
+import * as uploadImageFields from "../features/images/upload/selected-image/upload-image-fields.stories";
+import * as UploadImageStatusStories from "../features/images/upload/selected-image/upload-image-status.stories";
+import * as UploadProblemStories from "../features/images/upload/selected-image/upload-problem.stories";
 import * as UploadFileInputStories from "../features/images/upload/upload-file-input.stories";
 import * as uploadLeaveDialog from "../features/images/upload/upload-leave-dialog.stories";
 import * as kindRefreshNotice from "../features/page-modules/list/kind-refresh-notice.stories";
@@ -121,15 +121,15 @@ const MODULES = {
     kindRefreshNotice,
   "features/page-modules/ui/content-group.stories.tsx":
     featuresPageModulesContentGroup,
-  "features/images/upload/selected-photo/upload-photo-fields.stories.tsx":
-    uploadPhotoFields,
+  "features/images/upload/selected-image/upload-image-fields.stories.tsx":
+    uploadImageFields,
   "features/images/upload/upload-leave-dialog.stories.tsx": uploadLeaveDialog,
   "features/images/detail/image-detail.stories.tsx": featuresImagesImageDetail,
   "components/images/images-section.stories.tsx": featuresImagesSection,
   "features/images/ui/upload/upload-notice.stories.ts":
     featuresImagesUploadNotice,
-  "features/images/ui/upload/photo-carousel.stories.tsx":
-    featuresImagesPhotoCarousel,
+  "features/images/ui/upload/image-carousel.stories.tsx":
+    featuresImagesImageCarousel,
   "components/images/ui/image-radio.stories.tsx": imageRadio,
   "components/images/ui/image-thumbnail.stories.ts": imageThumbnail,
   "components/images/ui/image-rows.stories.tsx": featuresImagesImageRows,
@@ -140,9 +140,9 @@ const MODULES = {
   "features/images/ui/image-status-counts.stories.ts": imageStatusCounts,
   "features/images/ui/info-list.stories.ts": featuresImagesInfoList,
   "features/images/upload/upload-file-input.stories.ts": UploadFileInputStories,
-  "features/images/upload/selected-photo/upload-photo-status.stories.ts":
-    UploadPhotoStatusStories,
-  "features/images/upload/selected-photo/upload-problem.stories.ts":
+  "features/images/upload/selected-image/upload-image-status.stories.ts":
+    UploadImageStatusStories,
+  "features/images/upload/selected-image/upload-problem.stories.ts":
     UploadProblemStories,
   "routes/auth/enroll-page.stories.ts": routesEnrollPage,
   "routes/auth/login-page.stories.ts": routesLoginPage,
