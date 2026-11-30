@@ -60,7 +60,6 @@ test("以前の真偽値の定義が残った公開ページを、定義を送�
     ...dates,
     ...page,
     content,
-    position: 0,
     publishedAt: TEST_NOW,
   });
 

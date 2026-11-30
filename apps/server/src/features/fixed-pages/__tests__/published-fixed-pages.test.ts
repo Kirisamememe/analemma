@@ -24,6 +24,9 @@ const colophon: KindDefinitionInput = {
   fields: [{ key: "body", label: "本文", type: "longText" }],
 };
 
+const minutesLater = (minutes: number): Date =>
+  new Date(TEST_NOW.getTime() + minutes * 60_000);
+
 describe("固定ページの公開", () => {
   test("公開すると公開 API から読め、非公開に戻すと無いものになること", async () => {
     let now = TEST_NOW;
@@ -110,12 +113,15 @@ describe("固定ページの公開", () => {
     ).toBe("NOT_FOUND");
   });
 
-  test("一覧は、公開しているページだけを並び順に返し、種類で絞れること", async () => {
-    await using server = await createTestClient();
+  test("一覧は、公開しているページだけを作った日時の順に返し、種類で絞れること", async () => {
+    let now = TEST_NOW;
+    await using server = await createTestClient({ clock: { now: () => now } });
 
     await prepareTestKinds(server, [profile, colophon]);
 
     const admin = server.client.admin.fixedPages;
+
+    now = minutesLater(2);
 
     const about = await admin.create({
       kind: "profile",
@@ -124,12 +130,7 @@ describe("固定ページの公開", () => {
       content: { headline: "こんにちは" },
     });
 
-    const draft = await admin.create({
-      kind: "profile",
-      slug: "draft",
-      title: "下書き",
-      content: { headline: "まだ" },
-    });
+    now = minutesLater(0);
 
     const site = await admin.create({
       kind: "colophon",
@@ -138,24 +139,51 @@ describe("固定ページの公開", () => {
       content: { body: "Bun で動く。" },
     });
 
+    now = minutesLater(1);
+
+    const guide = await admin.create({
+      kind: "profile",
+      slug: "guide",
+      title: "案内",
+      content: { headline: "ようこそ" },
+    });
+
+    await admin.create({
+      kind: "profile",
+      slug: "draft",
+      title: "下書き",
+      content: { headline: "まだ" },
+    });
+
+    now = minutesLater(5);
+    await admin.publish({ id: guide.id });
+    now = minutesLater(6);
     await admin.publish({ id: about.id });
+    now = minutesLater(7);
     await admin.publish({ id: site.id });
-    await admin.reorder({ ids: [site.id, draft.id, about.id] });
 
     const list = server.internal().public.fixedPages.list;
 
     expect((await list({})).pages.map(({ slug }) => slug)).toEqual([
       "colophon",
+      "guide",
       "about",
     ]);
     expect(await list({ kind: "profile" })).toEqual({
       pages: [
         {
           kind: "profile",
+          slug: "guide",
+          title: "案内",
+          publishedAt: minutesLater(5).toISOString(),
+          updatedAt: minutesLater(1).toISOString(),
+        },
+        {
+          kind: "profile",
           slug: "about",
           title: "自己紹介",
-          publishedAt: TEST_NOW.toISOString(),
-          updatedAt: TEST_NOW.toISOString(),
+          publishedAt: minutesLater(6).toISOString(),
+          updatedAt: minutesLater(2).toISOString(),
         },
       ],
     });

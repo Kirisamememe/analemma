@@ -41,7 +41,6 @@ import {
   updateFixedPage,
   getFixedPage,
   listFixedPages,
-  reorderFixedPages,
   getPublishedFixedPage,
   listPublishedFixedPages,
   publishFixedPage,
@@ -103,7 +102,6 @@ export const router = implement(contract)
         update: updateFixedPage,
         publish: publishFixedPage,
         unpublish: unpublishFixedPage,
-        reorder: reorderFixedPages,
         delete: deleteFixedPage,
       },
       images: {

@@ -7,7 +7,7 @@ import { PageHeader } from "@analemma/ui/patterns";
 
 import { FixedPagesSection } from "@/features/fixed-pages/list/fixed-pages-section";
 
-/** 固定ページを一覧し、並べ直す画面。 */
+/** 固定ページを一覧する画面。 */
 export const FixedPagesPage = (): ReactNode => {
   const { t } = useTranslation();
   const navigate = useNavigate();

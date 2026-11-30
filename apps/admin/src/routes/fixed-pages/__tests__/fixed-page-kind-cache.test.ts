@@ -63,7 +63,8 @@ const expectSavedDraft = (
     expect(server.pages()[0]).toMatchObject({ title: "紹介の下書き", content });
   });
 
-const listRow = () => screen.findByRole("row", { name: page.title });
+const listRow = () =>
+  screen.findByRole("button", { name: `「${page.title}」を編集` });
 
 const pressFirst = async (name: string | RegExp) => {
   const [first] = screen.getAllByRole("button", { name });

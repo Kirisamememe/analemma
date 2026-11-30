@@ -36,5 +36,5 @@ export const listKindPages = async (
     })
     .from(fixedPage)
     .where(inArray(fixedPage.kind, [...kinds]))
-    .orderBy(asc(fixedPage.kind), asc(fixedPage.position), asc(fixedPage.id));
+    .orderBy(asc(fixedPage.kind), asc(fixedPage.createdAt), asc(fixedPage.id));
 };

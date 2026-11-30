@@ -153,7 +153,6 @@ const procedures = {
   "admin/fixedPages/get": bindReply(fixedPages.get),
   "admin/fixedPages/list": bindReply(fixedPages.list),
   "admin/fixedPages/publish": bindReply(fixedPages.publish),
-  "admin/fixedPages/reorder": bindReply(fixedPages.reorder),
   "admin/fixedPages/unpublish": bindReply(fixedPages.unpublish),
   "admin/fixedPages/update": bindReply(fixedPages.update),
   "admin/imageTags/list": bindReply(imageTags.list),

@@ -266,14 +266,6 @@ export const ja = {
   "fixedPages.loadFailed": "固定ページを読み込めませんでした",
   "fixedPages.emptyTitle": "固定ページはまだありません",
   "fixedPages.emptyDescription": "作った固定ページは、ここに並びます。",
-  "fixedPages.reorderHint":
-    "左の取っ手をドラッグすると、並び順を変えられます。",
-  "fixedPages.savingOrder": "並び順を保存しています",
-  "fixedPages.reordered": "並び順を保存しました。",
-  "fixedPages.orderMismatch":
-    "ほかで固定ページが増えたか減ったため、並び順を保存できませんでした。一覧を読み込み直したので、もう一度並べ直してください。",
-  "fixedPages.reorderFailed":
-    "並び順を保存できませんでした。もう一度試してください。",
   "fixedPages.published": "公開中",
   "fixedPages.unpublished": "非公開",
   "fixedPages.details": "{{slug}}・{{kind}}・{{updated}} に更新",

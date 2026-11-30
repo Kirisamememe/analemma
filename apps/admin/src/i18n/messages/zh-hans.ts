@@ -239,12 +239,6 @@ export const zhHans = {
   "fixedPages.loadFailed": "无法加载固定页面",
   "fixedPages.emptyTitle": "还没有固定页面",
   "fixedPages.emptyDescription": "创建的固定页面会列在这里。",
-  "fixedPages.reorderHint": "拖动左侧的手柄即可调整顺序。",
-  "fixedPages.savingOrder": "正在保存顺序",
-  "fixedPages.reordered": "已保存顺序。",
-  "fixedPages.orderMismatch":
-    "其他地方增加或删除了固定页面，无法保存顺序。已重新加载列表，请重新排序。",
-  "fixedPages.reorderFailed": "无法保存顺序，请重试。",
   "fixedPages.published": "已公开",
   "fixedPages.unpublished": "未公开",
   "fixedPages.details": "{{slug}} · {{kind}} · 更新于 {{updated}}",

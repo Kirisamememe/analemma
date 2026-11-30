@@ -69,7 +69,6 @@ const insertPage = async (
       slug,
       title,
       content,
-      position: sql`(select coalesce(max(${fixedPage.position}), -1) + 1 from ${fixedPage})`,
       createdAt: now,
       updatedAt: now,
     })

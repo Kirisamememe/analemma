@@ -25,21 +25,16 @@ export const fixedPageSummaryColumns = {
   kind: fixedPage.kind,
   slug: fixedPage.slug,
   title: fixedPage.title,
-  position: fixedPage.position,
   publishedAt: fixedPage.publishedAt,
   createdAt: fixedPage.createdAt,
   updatedAt: fixedPage.updatedAt,
 };
 
-/** すべての固定ページを、中身を除いて、並び順に並べる。 */
+/** すべての固定ページを、中身を除いて、作った順に並べる。 */
 export const listFixedPages = async (
   db: DatabaseExecutor,
 ): Promise<FixedPageSummaryRow[]> =>
   db
     .select(fixedPageSummaryColumns)
     .from(fixedPage)
-    .orderBy(
-      asc(fixedPage.position),
-      asc(fixedPage.createdAt),
-      asc(fixedPage.id),
-    );
+    .orderBy(asc(fixedPage.createdAt), asc(fixedPage.id));

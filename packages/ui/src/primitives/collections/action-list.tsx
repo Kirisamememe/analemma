@@ -15,6 +15,12 @@ type ActionListProps = {
 export const ActionList = ({
   as: Element = "ul",
   children,
-}: ActionListProps): ReactNode => (
-  <Element className={list()}>{children}</Element>
-);
+}: ActionListProps): ReactNode => {
+  const role = Element === "ul" ? "list" : undefined;
+
+  return (
+    <Element className={list()} role={role}>
+      {children}
+    </Element>
+  );
+};

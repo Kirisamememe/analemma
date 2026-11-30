@@ -24,7 +24,7 @@ export const publicFixedPages = {
     .route({
       method: "GET",
       path: "/fixed-pages",
-      summary: "公開している固定ページの一覧(並び順)",
+      summary: "公開している固定ページの一覧(作った順)",
     })
     .input(z.object({ kind: kindName.optional() }))
     .output(z.object({ pages: z.array(publishedSummary) })),

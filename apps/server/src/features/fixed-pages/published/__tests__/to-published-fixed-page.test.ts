@@ -12,7 +12,6 @@ test("入れ子の画像だけを公開用の値に置き換え、固定ペー�
     kind: "gallery",
     slug: "sea",
     title: "海",
-    position: 0,
     createdAt: now,
     updatedAt: now,
     publishedAt: now,

@@ -39,9 +39,9 @@ describe("DeleteFixedPage", () => {
   test("一覧の行には削除を置かず、編集の画面にだけ置く", async () => {
     setUp("list");
 
-    const row = await screen.findByRole("row", { name: "About" });
+    await screen.findByRole("button", { name: "「About」を編集" });
 
-    expect(within(row).queryByRole("button", { name: /削除/v })).toBeNull();
+    expect(screen.queryByRole("button", { name: /削除/v })).toBeNull();
   });
 
   test("タイトルを見せて確かめ、削除したら一覧に戻り、Toast で知らせる", async () => {
@@ -56,8 +56,12 @@ describe("DeleteFixedPage", () => {
     await waitFor(() => {
       expect(history.location.pathname).toBe("/fixed-pages");
     });
-    expect(await screen.findByRole("row", { name: "Colophon" })).toBeDefined();
-    expect(screen.queryByRole("row", { name: "About" })).toBeNull();
+    expect(
+      await screen.findByRole("button", { name: "「Colophon」を編集" }),
+    ).toBeDefined();
+    expect(
+      screen.queryByRole("button", { name: "「About」を編集" }),
+    ).toBeNull();
     expect(server.pages().map(({ slug }) => slug)).toEqual(["colophon"]);
   });
 
@@ -65,7 +69,7 @@ describe("DeleteFixedPage", () => {
     const { server, history, id } = setUp("list");
     const listing = Promise.withResolvers<undefined>();
 
-    await screen.findByRole("row", { name: "About" });
+    await screen.findByRole("button", { name: "「About」を編集" });
     history.push("/fixed-pages/" + id);
     const dialog = await openDelete();
 
@@ -79,10 +83,16 @@ describe("DeleteFixedPage", () => {
       expect(server.pages()).toHaveLength(1);
     });
 
-    expect(screen.queryByRole("row", { name: "About" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "「About」を編集" }),
+    ).toBeNull();
     listing.resolve(undefined);
-    expect(await screen.findByRole("row", { name: "Colophon" })).toBeDefined();
-    expect(screen.queryByRole("row", { name: "About" })).toBeNull();
+    expect(
+      await screen.findByRole("button", { name: "「Colophon」を編集" }),
+    ).toBeDefined();
+    expect(
+      screen.queryByRole("button", { name: "「About」を編集" }),
+    ).toBeNull();
   });
 
   test("値を変えたままでも、削除したら確かめずに一覧に戻る", async () => {

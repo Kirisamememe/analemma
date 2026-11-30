@@ -24,7 +24,6 @@ export const toFixedPageSummary = (
   title: row.title,
   published: isPublished(row),
   publishedAt: row.publishedAt?.toISOString() ?? null,
-  position: row.position,
   createdAt: row.createdAt.toISOString(),
   updatedAt: row.updatedAt.toISOString(),
 });
