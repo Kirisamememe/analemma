@@ -25,7 +25,3 @@ export const editImageTag = (api: ApiClient, edit: TagEdit) => {
       ]);
   }
 };
-
-/** 管理順を、すべてのタグの ID の並びで保存する。 */
-export const reorderImageTags = (api: ApiClient, ids: readonly string[]) =>
-  callApi(api.admin.tags.reorder({ tagIds: [...ids] }), ["ORDER_MISMATCH"]);

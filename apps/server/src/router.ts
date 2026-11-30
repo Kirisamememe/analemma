@@ -67,8 +67,10 @@ import {
   createTag,
   deleteTag,
   listTags,
+  pinTag,
   renameTag,
-  reorderTags,
+  reorderPinnedTags,
+  unpinTag,
 } from "@/features/tags";
 import {
   adminProcedures,
@@ -136,7 +138,9 @@ export const router = implement(contract)
         list: listTags,
         create: createTag,
         rename: renameTag,
-        reorder: reorderTags,
+        pin: pinTag,
+        unpin: unpinTag,
+        reorderPinned: reorderPinnedTags,
         delete: deleteTag,
       },
     }),

@@ -17,7 +17,8 @@ test("チップには全画像の枚数、複数選んだ一致条件には各�
     images: [
       { title: "港", tags: [shore, dusk] },
       { title: "浜", tags: [shore], published: false },
-      ...Array.from({ length: 50 }, () => ({ title: "夕焼け", tags: [dusk] })),
+      { title: "夕焼け", tags: [dusk, print] },
+      ...Array.from({ length: 49 }, () => ({ title: "夕焼け", tags: [dusk] })),
       { title: "未整理", status: "interrupted" },
     ],
   });
@@ -97,4 +98,60 @@ test("タグを個別に外す間は一致条件を保ち、解除またはタ�
     await screen.findByRole("radio", { name: "いずれかを含む", checked: true });
     await user.click(screen.getByRole("radio", { name: "すべて含む" }));
   }
+});
+
+test("画像が付いていないタグは絞り込みに出さず、選んでいる間だけ外せるように残す", async () => {
+  const server = createImageRoutes({
+    tags: [shore, dusk, print],
+    images: [{ title: "港", tags: [shore] }],
+  });
+
+  const tags = encodeURIComponent(JSON.stringify([print.id]));
+  renderApp({ path: `/images?tags=${tags}`, routes: server.routes });
+  const user = userEvent.setup();
+  await screen.findByRole("heading", { name: "条件に合う画像がありません" });
+
+  const chip = await screen.findByRole("button", {
+    name: print.name,
+    pressed: true,
+  });
+
+  expect(screen.queryByRole("button", { name: dusk.name })).toBeNull();
+  await user.click(chip);
+  await screen.findByRole("link", { name: /港$/v });
+  expect(screen.getByRole("button", { name: shore.name })).toBeDefined();
+  expect(screen.queryByRole("button", { name: print.name })).toBeNull();
+});
+
+test("選んでいる画像の付いていないタグをキーボードで外してチップが消えるときは「すべて」に、残るタグのチップは自分に focus を保つ", async () => {
+  const server = createImageRoutes({
+    tags: [shore, dusk, print],
+    images: [{ title: "港", tags: [shore, dusk] }],
+  });
+
+  const tags = encodeURIComponent(JSON.stringify([print.id, shore.id]));
+  renderApp({ path: `/images?tags=${tags}`, routes: server.routes });
+  const user = userEvent.setup();
+
+  const unused = await screen.findByRole("button", {
+    name: print.name,
+    pressed: true,
+  });
+
+  unused.focus();
+  await user.keyboard("{Enter}");
+
+  await waitFor(() => {
+    expect(screen.queryByRole("button", { name: print.name })).toBeNull();
+  });
+
+  expect(document.activeElement).toBe(
+    screen.getByRole("button", { name: "すべて" }),
+  );
+
+  const used = screen.getByRole("button", { name: shore.name, pressed: true });
+  used.focus();
+  await user.keyboard("{Enter}");
+  await screen.findByRole("button", { name: shore.name, pressed: false });
+  expect(document.activeElement).toBe(used);
 });

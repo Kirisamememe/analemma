@@ -131,7 +131,7 @@ export type ImageStatus = z.output<typeof imageStatus>;
 
 /** 管理画面に返す画像。 */
 export const adminImage = imageDetails.extend({
-  tags: z.array(tagSummary).describe("画像に付けたタグ。管理画面で決めた順。"),
+  tags: z.array(tagSummary).describe("画像に付けたタグ。タグの一覧と同じ順。"),
   status: imageStatus,
   publishedAt: z.iso
     .datetime({ offset: true })

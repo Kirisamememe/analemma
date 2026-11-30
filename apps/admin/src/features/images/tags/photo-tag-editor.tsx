@@ -54,7 +54,7 @@ type Action =
       readonly assigned: boolean;
     };
 
-/** タグを付ける入口と、付けたタグを管理順に表示する。 */
+/** タグを付ける入口と、付けたタグを server が返す順に表示する。 */
 export const PhotoTagEditor = ({
   target,
   selected,

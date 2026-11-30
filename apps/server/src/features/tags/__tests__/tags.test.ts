@@ -8,9 +8,9 @@ import { toTestDatabaseTarget } from "@/platform/test-database/to-test-database-
 import {
   catchErrorCode,
   createTestClient,
+  insertImages,
   signInAsAdmin,
   TEST_NOW,
-  SUCCEEDED,
 } from "@/test-client";
 
 const missing = "019b0000-0000-7000-8000-000000000000";
@@ -45,62 +45,35 @@ test("タグ名の前後の空白を除いて重複を断り、大小文字は�
   );
 });
 
-test("タグを末尾に追加し、全タグを一度ずつ含む並びだけを保存すること", async () => {
+test("作ったタグは普通のタグになり、画像の件数の多い順、同じ件数なら作った順に並ぶこと", async () => {
   await using server = await createTestClient();
   await signInAsAdmin(server);
-  const api = server.client.admin.tags;
-  await api.reorder({ tagIds: [] });
-  const first = await api.create({ name: "山" });
-  const second = await api.create({ name: "海" });
-  await api.reorder({ tagIds: [second.id.toUpperCase(), first.id] });
+  const { images, tags } = server.client.admin;
+  const sea = await tags.create({ name: "海" });
+  const sky = await tags.create({ name: "空" });
+  const moon = await tags.create({ name: "月" });
+  const star = await tags.create({ name: "星" });
+  const [x = "", y = "", z = ""] = await insertImages(server, [{}, {}, {}]);
+  await images.addTag({ id: x, tagId: star.id });
+  await images.addTag({ id: x, tagId: moon.id });
+  await images.addTag({ id: y, tagId: moon.id });
+  await images.addTag({ id: z, tagId: sky.id });
 
-  for (const tagIds of [
-    [second.id],
-    [first.id, first.id],
-    [first.id, missing],
-  ]) {
-    expect(await catchErrorCode(api.reorder({ tagIds }))).toBe(
-      "ORDER_MISMATCH",
-    );
-  }
+  const unpinned = { pinned: false, thumbnailUrls: [] };
 
-  const third = await api.create({ name: "川" });
-  expect((await api.list()).tags).toEqual(
-    [second, first, third].map(({ id, name }) => ({
-      id,
-      name,
-      imageCount: 0,
-      thumbnailUrls: [],
-    })),
-  );
-  await api.delete({ id: first.id });
-  expect((await api.list()).tags.map(({ id }) => id)).toEqual([
-    second.id,
-    third.id,
+  expect((await tags.list()).tags).toEqual([
+    { ...moon, ...unpinned, imageCount: 2 },
+    { ...sky, ...unpinned, imageCount: 1 },
+    { ...star, ...unpinned, imageCount: 1 },
+    { ...sea, ...unpinned, imageCount: 0 },
   ]);
-  expect(await catchErrorCode(api.delete({ id: first.id }))).toBe("NOT_FOUND");
-});
-
-test("作成が並べ直しと重なっても、新しく作ったタグは最後に残ること", async () => {
-  await using server = await createTestClient();
-  await signInAsAdmin(server);
-  const api = server.client.admin.tags;
-  const first = await api.create({ name: "朝" });
-  const second = await api.create({ name: "夜" });
-
-  const [reordered, third] = await Promise.all([
-    catchErrorCode(api.reorder({ tagIds: [second.id, first.id] })),
-    api.create({ name: "昼" }),
+  await tags.delete({ id: sea.id });
+  expect((await tags.list()).tags.map(({ id }) => id)).toEqual([
+    moon.id,
+    sky.id,
+    star.id,
   ]);
-
-  const ids = (await api.list()).tags.map(({ id }) => id);
-
-  if (reordered === "ORDER_MISMATCH") {
-    expect(ids).toEqual([first.id, second.id, third.id]);
-  } else {
-    expect(reordered).toBe(SUCCEEDED);
-    expect(ids).toEqual([second.id, first.id, third.id]);
-  }
+  expect(await catchErrorCode(tags.delete({ id: sea.id }))).toBe("NOT_FOUND");
 });
 
 test("タグの使用枚数には変換中の画像も含め、サムネイルは変換済みの新しい2枚から最小幅を返すこと", async () => {
@@ -149,10 +122,16 @@ test("タグの使用枚数には変換中の画像も含め、サムネイル�
   expect((await api.list()).tags).toEqual([
     {
       ...tag,
+      pinned: false,
       imageCount: 4,
       thumbnailUrls: [`/media/${third}/640.avif`, `/media/${second}/640.avif`],
     },
-    { ...other, imageCount: 1, thumbnailUrls: [`/media/${first}/640.avif`] },
+    {
+      ...other,
+      pinned: false,
+      imageCount: 1,
+      thumbnailUrls: [`/media/${first}/640.avif`],
+    },
   ]);
   expect(await catchErrorCode(api.delete({ id: tag.id }))).toBe("TAG_IN_USE");
   await server.client.admin.images.delete({ id: first });

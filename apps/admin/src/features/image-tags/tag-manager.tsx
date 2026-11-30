@@ -3,6 +3,7 @@ import { type ReactNode, useState } from "react";
 import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { PageHeader } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
+import { ActionList } from "@analemma/ui/primitives/collections";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { FocusScope } from "@analemma/ui/primitives/overlays";
 
@@ -48,7 +49,7 @@ export const TagManager = (): ReactNode => {
             </Text>
           )}
         </Cluster>
-        <Stack gap={2}>
+        <ActionList as="div">
           <Button
             size="row"
             tone="dashed"
@@ -69,7 +70,7 @@ export const TagManager = (): ReactNode => {
               data.tags.length > 0 && <TagList tags={data.tags} onEdit={open} />
             }
           </QueryContent>
-        </Stack>
+        </ActionList>
         {edit && (
           <EditTagDialog
             key={visit}

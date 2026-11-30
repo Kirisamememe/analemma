@@ -32,7 +32,20 @@ const createServer = () =>
 const button = (name: string) => screen.getByRole("button", { name });
 
 const rows = () =>
-  screen.getAllByRole("row").map((row) => row.getAttribute("aria-label"));
+  within(screen.getByRole("main"))
+    .getAllByRole("listitem")
+    .map((row) => row.textContent);
+
+const findRow = (name: string) =>
+  waitFor(() => {
+    const row = within(screen.getByRole("main"))
+      .getAllByRole("listitem")
+      .find((item) => within(item).queryByText(name) !== null);
+
+    if (row === undefined) throw new Error(`「${name}」の行がまだ無い`);
+
+    return row;
+  });
 
 test("名前が重複している間は保存を止めて、作成・改名・削除の結果を表示する", async () => {
   using controls = spyOn(buttons, "Button");
@@ -52,7 +65,7 @@ test("名前が重複している間は保存を止めて、作成・改名・�
 
   try {
     renderApp({ path: "/images/tags", routes: createServer().routes });
-    await screen.findByRole("row", { name: "山" });
+    await findRow("山");
     const initial = mountainRenders();
     expect(initial).toBeGreaterThan(0);
     const other = otherRename();
@@ -67,14 +80,14 @@ test("名前が重複している間は保存を止めて、作成・改名・�
     await user.type(name, "  海  ");
     expect(rendered.mock.calls.length).toBe(before);
     await user.click(button("保存"));
-    await screen.findByRole("row", { name: "海" });
+    await findRow("海");
     expect(mountainRenders()).toBe(initial);
     await user.click(button("山の名前を変更"));
     const rename = screen.getByRole("textbox", { name: /タグ名/v });
     await user.clear(rename);
     await user.type(rename, "山並み");
     await user.click(button("保存"));
-    await screen.findByRole("row", { name: "山並み" });
+    await findRow("山並み");
     await user.click(button("海を削除"));
     expect(
       screen.getByRole("dialog", { name: "「海」を削除しますか？" }),
@@ -83,9 +96,12 @@ test("名前が重複している間は保存を止めて、作成・改名・�
     await user.click(button("海を削除"));
     await user.click(button("削除する"));
     await waitFor(() => {
-      expect(screen.queryByRole("row", { name: "海" })).toBeNull();
+      expect(screen.queryByText("海")).toBeNull();
     });
-    expect(rows()).toEqual(["山並み", unused.name]);
+    await waitFor(() => {
+      expect(document.activeElement).toBe(button("タグを追加"));
+    });
+    expect(rows()).toEqual(["山並み1枚", `${unused.name}0枚`]);
     expect(otherRename()).toBe(other);
     expect(mountainRenders()).toBe(initial);
   } finally {
@@ -93,24 +109,25 @@ test("名前が重複している間は保存を止めて、作成・改名・�
   }
 });
 
-test("キーボードでタグを並べ替えると、一覧を開き直しても保存した順に並ぶ", async () => {
-  const user = userEvent.setup();
-  const routes = createServer().routes;
-  const { calls } = renderApp({ path: "/images/tags", routes });
-  const first = await screen.findByRole("row", { name: "山" });
-  using thumbnails = spyOn(prints, "TagPrints");
-  await user.click(first);
-  await user.keyboard("{Tab}{Enter}{ArrowDown}{Enter}");
-  await waitFor(() => {
-    expect(rows()).toEqual([unused.name, "山"]);
-  });
-  expect(calls).toContain("admin/tags/reorder");
-  expect(screen.getByRole("row", { name: "山" })).toBe(first);
-  expect(thumbnails).not.toHaveBeenCalled();
-  await user.click(screen.getByRole("link", { name: "一覧へ" }));
-  await user.click(await screen.findByRole("link", { name: "タグ管理" }));
-  await screen.findByRole("row", { name: "山" });
-  expect(rows()).toEqual([unused.name, "山"]);
+test("server が返す順のまま並べ、行には名前の変更と、使っていないタグの削除だけを置く", async () => {
+  const routes = createImageRoutes({
+    tags: [unused, mountain],
+    images: [{ title: "稜線", tags: [mountain] }],
+  }).routes;
+
+  renderApp({ path: "/images/tags", routes });
+  const row = await findRow("山");
+  expect(rows()).toEqual(["山1枚", `${unused.name}0枚`]);
+  expect(
+    within(row)
+      .getAllByRole("button")
+      .map((control) => control.getAttribute("aria-label")),
+  ).toEqual(["山の名前を変更"]);
+  expect(
+    within(await findRow(unused.name))
+      .getAllByRole("button")
+      .map((control) => control.getAttribute("aria-label")),
+  ).toEqual([`${unused.name}の名前を変更`, `${unused.name}を削除`]);
 });
 
 test("一覧の読み込みをやり直し、保存に失敗した名前を同じ Dialog で送り直せる", async () => {
@@ -135,7 +152,7 @@ test("一覧の読み込みをやり直し、保存に失敗した名前を同�
   );
   offline = false;
   await user.click(button("もう一度試す"));
-  await screen.findByRole("row", { name: "山" });
+  await findRow("山");
   await user.click(button("タグを追加"));
   await user.type(screen.getByRole("textbox", { name: /タグ名/v }), "街角");
   await user.click(button("保存"));
@@ -144,7 +161,7 @@ test("一覧の読み込みをやり直し、保存に失敗した名前を同�
   );
   cannotSave = false;
   await user.click(button("保存"));
-  expect(await screen.findByRole("row", { name: "街角" })).toBeDefined();
+  expect(await findRow("街角")).toBeDefined();
 }, 10000);
 
 test("削除を確認する間にタグが使われたら、理由を知らせて最新の枚数を出す", async () => {
@@ -173,7 +190,5 @@ test("削除を確認する間にタグが使われたら、理由を知らせ�
   expect(
     screen.queryByRole("button", { name: "プリント候補を削除" }),
   ).toBeNull();
-  expect(
-    within(screen.getByRole("row", { name: unused.name })).getByText("1枚"),
-  ).toBeDefined();
+  expect(within(await findRow(unused.name)).getByText("1枚")).toBeDefined();
 });

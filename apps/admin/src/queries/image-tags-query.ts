@@ -2,7 +2,7 @@ import type { ApiClient, ApiOutputs } from "@/api/api-types";
 import { callApi } from "@/api/call-api";
 import type { useApiCache } from "@/api/server-state/server-state";
 
-/** 管理順と画像の使用枚数を持つタグ。 */
+/** 固定タグかどうかと、画像の使用枚数を持つタグ。 */
 export type ImageTag = ApiOutputs["admin"]["tags"]["list"]["tags"][number];
 
 /** 画像タグの一覧の query キー。 */

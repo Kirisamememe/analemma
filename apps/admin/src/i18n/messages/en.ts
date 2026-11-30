@@ -154,7 +154,6 @@ export const en = {
   "security.description":
     "Passkeys and sessions used to sign in to this admin panel.",
   "tagManager.title": "Manage tags",
-  "tagManager.tags": "Tags",
   "tagManager.count": "Tags: {{count}}",
   "tagManager.images": "Images: {{count}}",
   "tagManager.add": "Add tag",
@@ -172,9 +171,6 @@ export const en = {
   "tagManager.inUse": "This tag is in use and cannot be deleted.",
   "tagManager.editFailed": "Could not save the tag change. Please try again.",
   "tagManager.loadFailed": "Could not load tags",
-  "tagManager.orderMismatch":
-    "The list of tags has changed. Reorder the updated list.",
-  "tagManager.reorderFailed": "Could not save the tag order. Please try again.",
   "passkeys.title": "Passkeys",
   "passkeys.add": "Add a passkey",
   "passkeys.addDescription":
