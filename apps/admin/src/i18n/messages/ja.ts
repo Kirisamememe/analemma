@@ -263,7 +263,8 @@ export const ja = {
   // ページモジュール
   // ---------------------------------------------
   "pageModules.title": "ページモジュール",
-  "pageModules.description": "公開サイトのページや、ページの部品になる中身。",
+  "pageModules.description":
+    "公開サイトのページや、ページの部品になるコンテンツ。",
   "pageModules.loadFailed": "ページモジュールを読み込めませんでした",
   "pageModules.emptyTitle": "ページモジュールはまだありません",
   "pageModules.emptyDescription": "作ったページモジュールは、ここに並びます。",
