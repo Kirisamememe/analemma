@@ -11,30 +11,32 @@ describe("PageHeader", () => {
     render(
       <PageHeader
         actions={<Button>新しいページ</Button>}
-        description="公開サイトの固定ページ"
-        title="固定ページ"
+        description="公開サイトのページモジュール"
+        title="ページモジュール"
       />,
     );
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "固定ページ" }),
+      screen.getByRole("heading", { level: 1, name: "ページモジュール" }),
     ).toBeDefined();
-    expect(screen.getByText("公開サイトの固定ページ")).toBeDefined();
+    expect(screen.getByText("公開サイトのページモジュール")).toBeDefined();
     expect(screen.getByRole("button", { name: "新しいページ" })).toBeDefined();
   });
 
   test("条件で出さない操作(false)と空の補足は、無いものとして扱う", () => {
-    render(<PageHeader actions={false} description="" title="固定ページ" />);
+    render(
+      <PageHeader actions={false} description="" title="ページモジュール" />,
+    );
 
     expect(screen.queryByRole("paragraph")).toBeNull();
     expect(screen.queryByRole("button")).toBeNull();
   });
 
   test("補足と操作が無ければ、見出しだけを出す", () => {
-    render(<PageHeader title="固定ページ" />);
+    render(<PageHeader title="ページモジュール" />);
 
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
-      "固定ページ",
+      "ページモジュール",
     );
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByRole("paragraph")).toBeNull();

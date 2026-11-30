@@ -25,17 +25,17 @@ export const KindExample = (): ReactNode => {
     <details>
       <summary className={summary()}>
         <Text as="span" variant="label">
-          {t("fixedPageEditor.addKindExample")}
+          {t("pageModuleEditor.addKindExample")}
         </Text>
       </summary>
       <div className={instructions()}>
         <Stack gap={2}>
-          <Text tone="muted">{t("fixedPageEditor.defineKind")}</Text>
-          <Text tone="muted">{t("fixedPageEditor.deployKind")}</Text>
+          <Text tone="muted">{t("pageModuleEditor.defineKind")}</Text>
+          <Text tone="muted">{t("pageModuleEditor.deployKind")}</Text>
           <Text>
             <code>{PUSH_KINDS_COMMAND}</code>
           </Text>
-          <Text tone="muted">{t("fixedPageEditor.refreshAfterDeploy")}</Text>
+          <Text tone="muted">{t("pageModuleEditor.refreshAfterDeploy")}</Text>
         </Stack>
       </div>
     </details>

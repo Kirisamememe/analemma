@@ -8,17 +8,17 @@ import type { MessageKey, useTranslate } from "@/i18n/use-translate";
 const issueMessage = (code: string): MessageKey => {
   switch (code) {
     case "invalid_type":
-      return "fixedPageEditor.issue.type";
+      return "pageModuleEditor.issue.type";
     case "invalid_format":
-      return "fixedPageEditor.issue.format";
+      return "pageModuleEditor.issue.format";
     case "invalid_value":
-      return "fixedPageEditor.issue.choice";
+      return "pageModuleEditor.issue.choice";
     case "too_big":
-      return "fixedPageEditor.issue.large";
+      return "pageModuleEditor.issue.large";
     case "too_small":
-      return "fixedPageEditor.issue.small";
+      return "pageModuleEditor.issue.small";
     default:
-      return "fixedPageEditor.issue.other";
+      return "pageModuleEditor.issue.other";
   }
 };
 
@@ -59,11 +59,11 @@ export const contentErrors = (
   }
 
   if (issues.unbound.length === 0 && issues.bound.length > 0) {
-    return { fields, images, message: t("fixedPageEditor.invalidContent") };
+    return { fields, images, message: t("pageModuleEditor.invalidContent") };
   }
 
   const messages = issues.unbound.map((issue) =>
-    t("fixedPageEditor.unboundIssue", {
+    t("pageModuleEditor.unboundIssue", {
       path: issue.path.join("/"),
       message: translate(issue),
     }),
@@ -72,7 +72,7 @@ export const contentErrors = (
   return {
     fields,
     images,
-    message: [t("fixedPageEditor.changedKind"), ...messages].join(" "),
+    message: [t("pageModuleEditor.changedKind"), ...messages].join(" "),
   };
 };
 
@@ -93,15 +93,15 @@ export const refusedSaveErrors = (
   switch (result._tag) {
     case "SLUG_TAKEN":
       return {
-        fields: { slug: t("fixedPageEditor.slugTaken") },
-        message: t("fixedPageEditor.slugTaken"),
+        fields: { slug: t("pageModuleEditor.slugTaken") },
+        message: t("pageModuleEditor.slugTaken"),
       };
     case "InvalidContent":
       return contentErrors(result.issues, t);
     case "NOT_FOUND":
-      return { fields: {}, message: t("fixedPageEditor.pageGone") };
+      return { fields: {}, message: t("pageModuleEditor.pageGone") };
     case "UNKNOWN_KIND":
-      return { fields: {}, message: t("fixedPageEditor.kindGone") };
+      return { fields: {}, message: t("pageModuleEditor.kindGone") };
   }
 };
 

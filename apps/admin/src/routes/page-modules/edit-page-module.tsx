@@ -69,13 +69,13 @@ export const EditPageModule = (): ReactNode => {
           layout="screen"
           level={2}
           onRetry={query.retry}
-          title={t("fixedPageEditor.loadFailed")}
+          title={t("pageModuleEditor.loadFailed")}
         />
       );
     }
 
     return query._tag === "Loaded" && page === undefined ? (
-      <Notice tone="warning">{t("fixedPageEditor.pageGone")}</Notice>
+      <Notice tone="warning">{t("pageModuleEditor.pageGone")}</Notice>
     ) : (
       <LoadingState label={t("ui.loading")} layout="form" />
     );
@@ -84,7 +84,7 @@ export const EditPageModule = (): ReactNode => {
   if (page === undefined || kind._tag === "Loading") {
     return (
       <EditorFrame ready={false}>
-        <Titled title={t("fixedPageEditor.edit")}>{unloaded()}</Titled>
+        <Titled title={t("pageModuleEditor.edit")}>{unloaded()}</Titled>
       </EditorFrame>
     );
   }
@@ -99,20 +99,20 @@ export const EditPageModule = (): ReactNode => {
             page={page}
           />
         }
-        description={t("fixedPageEditor.kindOf", { kind: page.kind })}
-        title={t("fixedPageEditor.edit")}
+        description={t("pageModuleEditor.kindOf", { kind: page.kind })}
+        title={t("pageModuleEditor.edit")}
       >
         {kind._tag === "Failed" ? (
           <ErrorState
-            description={t("fixedPageEditor.kindLoadFailedDescription")}
+            description={t("pageModuleEditor.kindLoadFailedDescription")}
             isRetrying={kind.isRetrying}
             layout="screen"
             level={2}
             onRetry={kind.retry}
-            title={t("fixedPageEditor.kindLoadFailed")}
+            title={t("pageModuleEditor.kindLoadFailed")}
           />
         ) : (
-          <Notice tone="warning">{t("fixedPageEditor.kindGone")}</Notice>
+          <Notice tone="warning">{t("pageModuleEditor.kindGone")}</Notice>
         )}
       </Titled>
     </EditorFrame>

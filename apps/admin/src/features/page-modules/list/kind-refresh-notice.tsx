@@ -45,8 +45,8 @@ export const KindRefreshNotice = ({
 
   const message =
     source === "list"
-      ? "fixedPageEditor.kindsRefreshFailed"
-      : "fixedPageEditor.kindRefreshFailed";
+      ? "pageModuleEditor.kindsRefreshFailed"
+      : "pageModuleEditor.kindRefreshFailed";
 
   return (
     <div ref={restoreAfterRetry}>
@@ -58,7 +58,7 @@ export const KindRefreshNotice = ({
             isPending={isRetrying}
             onPress={retry}
           >
-            {t("fixedPageEditor.reloadKinds")}
+            {t("pageModuleEditor.reloadKinds")}
           </Button>
         </Cluster>
       </Notice>

@@ -23,15 +23,15 @@ export const KindGuide = (): ReactNode => {
   const t = useTranslate();
 
   return (
-    <aside aria-label={t("fixedPageEditor.addKindTitle")} className={panel()}>
+    <aside aria-label={t("pageModuleEditor.addKindTitle")} className={panel()}>
       <Stack gap={2}>
         <div className={title()}>
           <span className={icon()}>
             <Icon name="info" />
           </span>
-          <Heading level={2}>{t("fixedPageEditor.addKindTitle")}</Heading>
+          <Heading level={2}>{t("pageModuleEditor.addKindTitle")}</Heading>
         </div>
-        <Text>{t("fixedPageEditor.addKindSummary")}</Text>
+        <Text>{t("pageModuleEditor.addKindSummary")}</Text>
         <KindExample />
       </Stack>
     </aside>

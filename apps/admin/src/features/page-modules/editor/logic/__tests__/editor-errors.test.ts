@@ -31,14 +31,14 @@ test("同じ項目の issue をまとめ、結べない issue を Toast の文�
   );
 
   expect(errors.fields["content.hero/name"]).toBe(
-    "fixedPageEditor.issue.format fixedPageEditor.issue.large",
+    "pageModuleEditor.issue.format pageModuleEditor.issue.large",
   );
-  expect(errors.fields["content.hero"]).toBe("fixedPageEditor.issue.format");
+  expect(errors.fields["content.hero"]).toBe("pageModuleEditor.issue.format");
   expect(errors.message).toBe(
-    "fixedPageEditor.changedKind fixedPageEditor.unboundIssue(hero/name,fixedPageEditor.issue.format)",
+    "pageModuleEditor.changedKind pageModuleEditor.unboundIssue(hero/name,pageModuleEditor.issue.format)",
   );
   expect(clearChangedErrors(errors.fields, "content.hero/name")).toEqual({
-    "content.hero/link": "fixedPageEditor.issue.format",
+    "content.hero/link": "pageModuleEditor.issue.format",
   });
 });
 
@@ -46,14 +46,14 @@ test.each<[Parameters<typeof refusedSaveErrors>[0], RefusedSave]>([
   [
     { _tag: "SLUG_TAKEN" },
     {
-      fields: { slug: "fixedPageEditor.slugTaken" },
-      message: "fixedPageEditor.slugTaken",
+      fields: { slug: "pageModuleEditor.slugTaken" },
+      message: "pageModuleEditor.slugTaken",
     },
   ],
-  [{ _tag: "NOT_FOUND" }, { fields: {}, message: "fixedPageEditor.pageGone" }],
+  [{ _tag: "NOT_FOUND" }, { fields: {}, message: "pageModuleEditor.pageGone" }],
   [
     { _tag: "UNKNOWN_KIND" },
-    { fields: {}, message: "fixedPageEditor.kindGone" },
+    { fields: {}, message: "pageModuleEditor.kindGone" },
   ],
   [
     {
@@ -70,8 +70,8 @@ test.each<[Parameters<typeof refusedSaveErrors>[0], RefusedSave]>([
     },
     {
       images: {},
-      fields: { "content.lead": "fixedPageEditor.issue.large" },
-      message: "fixedPageEditor.invalidContent",
+      fields: { "content.lead": "pageModuleEditor.issue.large" },
+      message: "pageModuleEditor.invalidContent",
     },
   ],
 ])(

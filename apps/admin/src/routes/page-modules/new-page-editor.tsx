@@ -41,7 +41,7 @@ export const NewPageEditor = ({
 
   const ready = (
     <output className="sr-only">
-      {definition !== undefined && t("fixedPageEditor.formReady")}
+      {definition !== undefined && t("pageModuleEditor.formReady")}
     </output>
   );
 
@@ -49,25 +49,25 @@ export const NewPageEditor = ({
     return (
       <>
         {ready}
-        <Titled title={t("fixedPageEditor.new")}>
+        <Titled title={t("pageModuleEditor.new")}>
           {kind._tag === "Loading" && (
             <LoadingState label={t("ui.loading")} layout="form" />
           )}
           {kind._tag === "Failed" && (
             <ErrorState
-              description={t("fixedPageEditor.kindLoadFailedDescription")}
+              description={t("pageModuleEditor.kindLoadFailedDescription")}
               isRetrying={kind.isRetrying}
               layout="screen"
               level={2}
               onRetry={kind.retry}
-              title={t("fixedPageEditor.kindLoadFailed")}
+              title={t("pageModuleEditor.kindLoadFailed")}
             />
           )}
           {kind._tag === "Loaded" && (
             <Stack align="start" gap={3}>
-              <Notice tone="warning">{t("fixedPageEditor.kindGone")}</Notice>
+              <Notice tone="warning">{t("pageModuleEditor.kindGone")}</Notice>
               <Button onPress={choose}>
-                {t("fixedPageEditor.chooseAgain")}
+                {t("pageModuleEditor.chooseAgain")}
               </Button>
             </Stack>
           )}

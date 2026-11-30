@@ -137,7 +137,7 @@ export const RepeatField = ({
               isLast
               note={
                 isRepeatFull(ids)
-                  ? t("fixedPageEditor.addLimit", { limit: REPEAT_MAX_ITEMS })
+                  ? t("pageModuleEditor.addLimit", { limit: REPEAT_MAX_ITEMS })
                   : undefined
               }
             >
@@ -151,7 +151,7 @@ export const RepeatField = ({
                 }}
               >
                 <Icon name="plus" size="md" weight="bold" />
-                {t("fixedPageEditor.add", { label: definition.label })}
+                {t("pageModuleEditor.add", { label: definition.label })}
               </Button>
             </Branch>
           </>

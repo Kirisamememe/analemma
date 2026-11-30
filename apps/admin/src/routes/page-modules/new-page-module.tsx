@@ -19,8 +19,8 @@ export const NewPageModule = (): ReactNode => {
     <EditorFrame>
       {kind === undefined ? (
         <Titled
-          description={t("fixedPageEditor.newDescription")}
-          title={t("fixedPageEditor.new")}
+          description={t("pageModuleEditor.newDescription")}
+          title={t("pageModuleEditor.new")}
         >
           <KindPicker
             onPick={() => {

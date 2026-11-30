@@ -42,10 +42,12 @@ export const PageFields = ({
       {(field) => (
         <field.TextField
           label={t(
-            name === "slug" ? "fixedPageEditor.slug" : "fixedPageEditor.title",
+            name === "slug"
+              ? "pageModuleEditor.slug"
+              : "pageModuleEditor.title",
           )}
           description={
-            name === "slug" ? t("fixedPageEditor.guide.slug") : undefined
+            name === "slug" ? t("pageModuleEditor.guide.slug") : undefined
           }
           inputRef={name === "slug" ? slugRef : undefined}
           isRequired

@@ -27,18 +27,18 @@ export const LeaveDialog = ({ leaving }: LeaveDialogProps): ReactNode => {
       onOpenChange={(open) => {
         if (!open) stay();
       }}
-      title={t("fixedPageEditor.leaveTitle")}
+      title={t("pageModuleEditor.leaveTitle")}
     >
-      <Text>{t("fixedPageEditor.leaveDescription")}</Text>
+      <Text>{t("pageModuleEditor.leaveDescription")}</Text>
       <Cluster gap={2} justify="end">
-        <Button onPress={stay}>{t("fixedPageEditor.stay")}</Button>
+        <Button onPress={stay}>{t("pageModuleEditor.stay")}</Button>
         <Button
           onPress={() => {
             if (leaving._tag === "Asking") leaving.leave();
           }}
           tone="danger"
         >
-          {t("fixedPageEditor.leave")}
+          {t("pageModuleEditor.leave")}
         </Button>
       </Cluster>
     </Dialog>

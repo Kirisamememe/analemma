@@ -366,7 +366,7 @@ test("写真を送っている間に Dialog を閉じて画面を離れようと
   });
   await userEvent.click(
     within(screen.getByRole("navigation")).getByRole("link", {
-      name: "固定ページ",
+      name: "ページモジュール",
     }),
   );
 

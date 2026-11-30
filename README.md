@@ -212,7 +212,7 @@ bun --cwd=apps/admin run dev
    bun --env-file="$HOME/analemma-trial/amayadori.env" run start
    ```
 
-9. 管理画面の「固定ページ」で、送った種類のページを作って公開する。`http://127.0.0.1:13000` の一覧に出て、開くとページが描かれる。
+9. 管理画面の「ページモジュール」で、送った種類のページモジュールを作って公開する。`http://127.0.0.1:13000` の一覧に出て、開くとページが描かれる。
 10. 試し終えたら、server と Amayadori を止め(Ctrl-C)、PostgreSQL のコンテナを消す。
 
     ```bash

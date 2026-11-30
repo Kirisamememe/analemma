@@ -20,14 +20,14 @@ export const EditorFrame = ({
 }: EditorFrameProps): ReactNode => {
   const { t } = useTranslation();
 
-  const readyText = ready === true && t("fixedPageEditor.editReady");
+  const readyText = ready === true && t("pageModuleEditor.editReady");
 
   return (
     <Center width="nestedForm">
       <Stack gap={3}>
         <Text variant="caption">
           <RouteLink to="/page-modules" variant="back">
-            {t("fixedPageEditor.backToList")}
+            {t("pageModuleEditor.backToList")}
           </RouteLink>
         </Text>
         {ready !== undefined && (

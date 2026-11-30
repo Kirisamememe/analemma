@@ -101,10 +101,11 @@ describe("Button", () => {
   });
 
   test("アイコンだけのボタンは、文言を出さず、アクセシブルな名前で探せる", () => {
-    render(<Button aria-label="固定ページを削除" icon="trash-2" />);
+    render(<Button aria-label="ページモジュールを削除" icon="trash-2" />);
 
     expect(
-      screen.getByRole("button", { name: "固定ページを削除" }).textContent,
+      screen.getByRole("button", { name: "ページモジュールを削除" })
+        .textContent,
     ).toBe("");
   });
 });

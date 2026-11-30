@@ -171,7 +171,7 @@ const ContentFieldsContent = ({
             definition,
             target: target(label),
             issue: imageErrors?.[name],
-            urlGuide: t("fixedPageEditor.guide.url"),
+            urlGuide: t("pageModuleEditor.guide.url"),
           })
         }
       </form.AppField>

@@ -180,7 +180,7 @@ test.each(["group の未入力", "必須の誤り", "repeat の画像"])(
     }
 
     await userEvent.click(
-      screen.getByRole("link", { name: "固定ページの一覧" }),
+      screen.getByRole("link", { name: "ページモジュールの一覧" }),
     );
     await screen.findByRole("dialog", { name: "保存していない変更があります" });
   },
@@ -210,7 +210,7 @@ test("表紙の差し替えを取り消すと、次に開いたときも保存�
   await screen.findByRole("radio", ridge);
   await userEvent.click(button("キャンセル"));
   await save();
-  await screen.findByText("固定ページを更新しました。");
+  await screen.findByText("ページモジュールを更新しました。");
   expect(server.pageModules()[0]?.content).toEqual(saved);
 });
 
@@ -222,7 +222,7 @@ test("非公開と削除済みの画像を保って保存でき、取り替え�
   await first.findByText("非公開");
   await second.findByText("画像がありません");
   await save();
-  await screen.findByText("固定ページを更新しました。");
+  await screen.findByText("ページモジュールを更新しました。");
   expect(server.pageModules()[0]?.content).toEqual(saved);
   await userEvent.keyboard("{Escape}");
   await pickRidge(button("差し替える（行 2 / 肖像）"), "キャンセル");
@@ -250,7 +250,7 @@ test("必須画像の誤りが出た後、任意の group を空に戻して保�
   await screen.findByText("入力してください。");
   await userEvent.clear(note);
   await save();
-  await screen.findByText("固定ページを更新しました。");
+  await screen.findByText("ページモジュールを更新しました。");
   expect(server.pageModules()[0]?.content).toEqual({
     caption: content.caption,
     rows: content.rows,
