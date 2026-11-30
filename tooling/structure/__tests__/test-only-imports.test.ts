@@ -59,7 +59,7 @@ describe("テストだけのフォルダからの import", () => {
 
   test("本番のコードは、色と文字の見本と Storybook のアプリを import できないこと", () => {
     const text = [
-      'import { ColorSpecimen } from "@/ui/specimens/color-specimen";',
+      'import { ColorSpecimen } from "@analemma/ui/specimens/color-specimen";',
       'import * as stories from "../../../storybook/src/ui/primitives/button.stories";',
     ].join("\n");
 
@@ -77,11 +77,11 @@ describe("テストだけのフォルダからの import", () => {
     ).toEqual([]);
   });
 
-  test("デザインシステムの package の本番のコードが、見本を相対パスと `@/ui/` で import すると見つけること", () => {
+  test("デザインシステムの package の本番のコードが、見本を相対パスと `@analemma/ui/` で import すると見つけること", () => {
     const text = [
       'import { ColorSpecimen } from "../specimens/color-specimen";',
-      'import { TypeSpecimen } from "@/ui/specimens/type-specimen";',
-      'import { Button } from "@/ui/primitives/button";',
+      'import { TypeSpecimen } from "@analemma/ui/specimens/type-specimen";',
+      'import { Button } from "@analemma/ui/primitives/button";',
     ].join("\n");
 
     expect(
@@ -93,23 +93,6 @@ describe("テストだけのフォルダからの import", () => {
     expect(
       findTestOnlyImports({
         path: "packages/ui/src/specimens/__tests__/color-specimen.test.tsx",
-        text,
-      }),
-    ).toEqual([]);
-  });
-
-  test("デザインシステムの見本を、パッケージ名の `@analemma/ui/` で import しても見つけること", () => {
-    const text = [
-      'import { ColorSpecimen } from "@analemma/ui/specimens/color-specimen";',
-      'import { Button } from "@analemma/ui/primitives/button";',
-    ].join("\n");
-
-    expect(
-      findTestOnlyImports({ path: "apps/admin/src/routes/page.tsx", text }),
-    ).toEqual(["packages/ui/src/specimens/color-specimen"]);
-    expect(
-      findTestOnlyImports({
-        path: "apps/storybook/src/routes/page.stories.tsx",
         text,
       }),
     ).toEqual([]);
@@ -134,11 +117,11 @@ describe("テストだけのフォルダからの import", () => {
 
   const aliasedText = [
     'import { AppPreview } from "@/testing/app-preview";',
-    'export { ColorSpecimen } from "@/ui/specimens/color-specimen.tsx";',
-    'import { Button } from "@/ui/primitives/button";',
+    'export { ColorSpecimen } from "@analemma/ui/specimens/color-specimen.tsx";',
+    'import { Button } from "@analemma/ui/primitives/button";',
   ].join("\n");
 
-  test("管理画面の本番のコードからの、`@/` での import と re-export を見つけること", () => {
+  test("管理画面の本番のコードからの、`@/` と `@analemma/ui/` での import と re-export を見つけること", () => {
     expect(
       findTestOnlyImports({
         path: "apps/admin/src/routes/page.tsx",

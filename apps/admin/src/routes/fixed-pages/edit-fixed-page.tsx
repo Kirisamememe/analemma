@@ -2,6 +2,9 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { LoadingState } from "@analemma/ui/patterns";
+import { Notice } from "@analemma/ui/primitives/notice";
+
 import { EditorFrame } from "./editor-frame";
 import { useKind } from "./hooks/use-kind";
 import { Titled } from "./titled";
@@ -15,8 +18,6 @@ import {
   fixedPageQueryKey,
   loadFixedPage,
 } from "@/features/fixed-pages/editor/queries/fixed-page-query";
-import { LoadingState } from "@/ui/patterns";
-import { Notice } from "@/ui/primitives/notice";
 
 /** 固定ページと種類の定義を読んで編集する画面。 */
 export const EditFixedPage = (): ReactNode => {

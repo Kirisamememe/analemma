@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 
+import type { IconName } from "@analemma/ui/primitives/graphics";
+import { NavSelect } from "@analemma/ui/primitives/navigation";
+
 import { type MessageKey, useTranslate } from "@/i18n/use-translate";
 import { type Theme, THEMES } from "@/preferences/theme";
 import { useTheme } from "@/preferences/use-theme";
-import type { IconName } from "@/ui/primitives/graphics";
-import { NavSelect } from "@/ui/primitives/navigation";
 
 /** 配色の選択肢の文言とアイコン。 */
 type ThemeChoice = {

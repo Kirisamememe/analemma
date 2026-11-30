@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, spyOn, test } from "bun:test";
 import { Profiler } from "react";
 
+import * as overlays from "@analemma/ui/primitives/overlays";
+
 import { ImageField } from "../image-field";
 
 import * as imageTile from "@/components/images/ui/image-tile";
@@ -10,7 +12,6 @@ import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { withAppProviders } from "@/testing/hook-wrappers";
 import { samplePhoto } from "@/testing/sample-photos";
-import * as overlays from "@/ui/primitives/overlays";
 
 afterEach(cleanup);
 

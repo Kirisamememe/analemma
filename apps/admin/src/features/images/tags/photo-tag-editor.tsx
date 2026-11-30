@@ -1,5 +1,9 @@
 import { type ReactNode, useRef } from "react";
 
+import { Stack, Text } from "@analemma/ui/layout";
+import { TagPopover } from "@analemma/ui/primitives/collections/tag-popover";
+import { useFailureToast } from "@analemma/ui/primitives/overlays";
+
 import {
   changePhotoTag,
   DRAFT_TAG_KEY,
@@ -23,9 +27,6 @@ import {
   invalidateImageTags,
   loadImageTags,
 } from "@/queries/image-tags-query";
-import { Stack, Text } from "@/ui/layout";
-import { TagPopover } from "@/ui/primitives/collections/tag-popover";
-import { useFailureToast } from "@/ui/primitives/overlays";
 
 type Target =
   | Readonly<Record<"imageId", string>>

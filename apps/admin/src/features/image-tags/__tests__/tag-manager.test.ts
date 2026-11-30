@@ -2,6 +2,8 @@ import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, spyOn, test } from "bun:test";
 
+import * as buttons from "@analemma/ui/primitives/button";
+
 import * as tagList from "@/features/image-tags/tag-list";
 import * as prints from "@/features/images/ui/tags/tag-prints";
 import type { FakeReply } from "@/testing/create-fake-api";
@@ -9,7 +11,6 @@ import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply } from "@/testing/fake-routes/fake-replies";
 import { renderApp } from "@/testing/render-app";
 import { samplePhoto } from "@/testing/sample-photos";
-import * as buttons from "@/ui/primitives/button";
 
 afterEach(cleanup);
 

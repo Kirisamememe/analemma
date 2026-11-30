@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 
-import { NestLine } from "./nest-line";
+import { Icon } from "@analemma/ui/primitives/graphics";
+import { tv } from "@analemma/ui/tv";
 
-import { Icon } from "@/ui/primitives/graphics";
-import { tv } from "@/ui/tv";
+import { NestLine } from "./nest-line";
 
 const marker = tv({
   base: [

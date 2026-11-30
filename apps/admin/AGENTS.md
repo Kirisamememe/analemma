@@ -17,7 +17,7 @@
 - `src/preferences/`:利用者が選ぶ言語と配色の、置き場所と値と、最初の描画の前に流す script(`boot.ts`)。言語の切り替えに html の `lang` と置き場所をそろえる関数(`sync-locale.ts`)。今の配色を読んで切り替える hook(`use-theme.ts`)と、html の `data-theme` に配色を当てる関数(`apply-theme.ts`。head の script と共有する)。
 - `src/features/<名前>/`:画面をまたぐ、ひとまとまりの事柄(ログインと登録の判断、WebAuthn の変換など)。1つの画面だけの部品は `features/<名前>/ui/`。
 - `src/testing/`:テストの部品(contract で型を付けた作り物の server と、管理画面の全体を描く関数と、部品を i18next の instance の下で描く関数)。テストと Storybook のアプリ(`apps/storybook`)だけが import できる(`tooling/structure/` のテストが止める)。
-- `packages/ui`(`@analemma/ui`):デザインシステム。管理画面と Storybook のアプリが、ソースのまま読む(`packages/ui/AGENTS.md`)。
+- `packages/ui`(`@analemma/ui`):デザインシステム。管理画面と Storybook のアプリが、ソースのまま読む。`@analemma/ui/primitives/button` のように、パッケージ名で import する(`packages/ui/AGENTS.md`)。
 - `test-setup/`:テストの補助(CJK のガイドの末尾の句点を探す `field-guide.ts`)。テストの前に読み込む、DOM の用意(happy-dom)と、製品のコードに React Compiler を通す plugin は、`packages/ui/test-setup/` にある(`bunfig.toml` が読む)。
 
 ## 書き方
@@ -34,7 +34,7 @@
 - memo 化は React Compiler に任せる。`useCallback`・`useMemo`・`memo` は、まず書かない。「再レンダリングの期待」や、関数の identity を確かめるテスト(変換した後のコードを確かめる)が落ちたときにだけ、その境界に手で書く(理由は `DECISIONS.md` の「React Compiler」)。
 - React の effect は、ほかの手段で書けない処理だけを、目的が分かる名前の hook の直下で使う。hook は `tooling/lint/config/admin-overrides.ts` の `ADMIN_EFFECT_HOOKS` と、`DECISIONS.md` の「React の effect」の hook の表に足す。この決まりは `packages/ui/`・テスト・Storybook のアプリ(story・`.storybook/`)にも掛かる(lint で止まる)。
 - server との通信には contract の型を使い、応答の型を手で書かない。
-- features の製品のコードから import できるのは、`react`(`.ts` では hook と context のファイルだけ)・`@analemma/contract`・管理画面の中のモジュールだけ。外のライブラリは `src/i18n/` と `src/api/` の部品を通して使う(lint で止まる)。`src/routes/` は今は対象外。
+- features の製品のコードから import できるのは、`react`(`.ts` では hook と context のファイルだけ)・`@analemma/contract`・`@analemma/ui`・管理画面の中のモジュールだけ。外のライブラリは `src/i18n/` と `src/api/` の部品を通して使う(lint で止まる)。`src/routes/` は今は対象外。
 - features で API の失敗を仕分けるときは `callApi` を使う。
 - state を持つ feature・`components/` の部品・`routes/` の画面のフォルダは、`DECISIONS.md` の「再レンダリングの期待」に、頻繁に変わる state(入力・進捗・pointer の動きなど)と、件数に比例して増える部品と、その state が変わっても再レンダリングしない範囲を書く。どちらも無ければ、無いことと理由を書く。フォルダに `DECISIONS.md` が無ければ、`apps/admin/DECISIONS.md` の同じ見出しの下に、フォルダのパスを添えて書く(見出しが無いと、テストで止まる)。
 - 書いた期待は、同じフォルダの `__tests__` で確かめる。再レンダリングしない範囲だけを `Profiler` で包むか、その部品や hook の呼び出しを数え、操作の前後で増えないことを確かめる。回数は決めない。
@@ -49,7 +49,7 @@
 - 言語を足すときは、`src/i18n/locales.ts` の `LOCALES` と、`src/i18n/resources.ts` の `RESOURCES` と、`src/i18n/locales.ts` の `REGIONAL_LOCALES`(部品に渡す、地域を付けた言語)に足し、`messages/` にファイルを置く。
 - 言語は i18next の `changeLanguage` で切り替える。html の `lang` と `localStorage` は、`sync-locale.ts` がそろえる。
 - route の code splitting(`import()`)は使わない。`no-dynamic-import` は、今はそのまま効かせる。
-- 画面のコード(`packages/ui/src/`・`src/features/*/ui/`・`src/components/*/ui/` の外)には、見た目の class を書かない。書けるのは `grow`・`shrink-0`・`min-w-0`・`truncate`・`sr-only` だけで、`className` は文字列のリテラルにし、`style` は書かない。並べ方・文字・色は `ui/` の部品の props で決める(lint で止まる)。
+- 画面のコード(`packages/ui/src/`・`src/features/*/ui/`・`src/components/*/ui/` の外)には、見た目の class を書かない。書けるのは `grow`・`shrink-0`・`min-w-0`・`truncate`・`sr-only` だけで、`className` は文字列のリテラルにし、`style` は書かない。並べ方・文字・色は `packages/ui/` の部品の props で決める(lint で止まる)。
 - `packages/ui/` の部品は、値を props で受ける。業務の知識(フォーム・query・router の状態や型、API の形、決まった文面)を足すときは、`packages/ui/` の外に包む部品を置く。置き場所は使う範囲で決める(1つの feature だけならその feature、複数の feature なら `components/`、`routes/` だけなら `routes/`)。文字列を1つ渡せば済むなら、包まずに props で渡す(理由は `DECISIONS.md` の「業務の知識を足す層」)。
 - 管理画面の中の行き先は、`routes/` が route の型から作る。画面に直に書くリンクは `RouteLink`、値で渡す行き先は `router.buildLocation(…).href`。`href` に、パスの文字列を直に書かない(lint では止まらないので、セルフレビューで見る)。
 - 文字の役割は `Text`・`Heading` の `variant` で選ぶ。

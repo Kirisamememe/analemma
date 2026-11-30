@@ -35,9 +35,9 @@
 
 ## import の別名
 
-管理画面では `@/components/...` のように、`@/` を `src/` の起点として使う。離れたフォルダを参照する import でも、ファイルを移すたびに `../` の段数を直さずに済む。別名は `tsconfig.json`(テストを含め、Bun の型で検査する。Bun のテストもこの `paths` で解決する)と `tsconfig.app.json`(テストを除き、ブラウザ向けに検査する)の `paths` の両方に置き、どちらでも同じ import を書けるようにする(ユーザーが決めた)。
+管理画面では `@/components/...` のように、`@/` を `src/` の起点として使う。離れたフォルダを参照する import でも、ファイルを移すたびに `../` の段数を直さずに済む。別名は `tsconfig.json`(テストを含め、Bun の型で検査する。Bun のテストもこの `paths` で解決する)と `tsconfig.app.json`(テストを除き、ブラウザ向けに検査する)の `paths` の両方に置き、どちらでも同じ import を書けるようにする(ユーザーが決めた)。デザインシステムは `@analemma/ui/...`(例:`@analemma/ui/primitives/button`)で import し、解決先は、同じ `paths` で `packages/ui/src/` に向ける(`packages/ui/DECISIONS.md` の「package に切り出す」)。
 
-Vite は `resolve.tsconfigPaths` で `paths` を読み、本番のビルド・開発のサーバー・head の script をまとめるビルドで同じ別名を解決する。Storybook のアプリは管理画面の Vite の設定から `resolve` を引き継ぎ、アプリの `tsconfig.json` の `paths` で、`@/` を管理画面の `src/` に向ける(`apps/storybook/DECISIONS.md`)。
+Vite は `resolve.tsconfigPaths` で `paths` を読み、本番のビルド・開発のサーバー・head の script をまとめるビルドで同じ別名を解決する。Storybook のアプリは管理画面の Vite の設定から `resolve` を引き継ぎ、アプリの `tsconfig.json` の `paths` で、`@/` を管理画面の `src/` に、`@analemma/ui/` を ui の `src/` に向ける(`apps/storybook/DECISIONS.md`)。
 
 ## フォルダを指定する import
 

@@ -1,17 +1,18 @@
 import type { ReactNode, Ref } from "react";
 
+import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { Badge } from "@analemma/ui/primitives/badge";
+import { Button } from "@analemma/ui/primitives/button";
+import { NecessityBadge } from "@analemma/ui/primitives/form-fields";
+import { Icon, MediaLabel, Spinner } from "@analemma/ui/primitives/graphics";
+import { tv } from "@analemma/ui/tv";
+
 import { usePhotoOverlay } from "./hooks/use-photo-overlay";
 
 import { toSrcSet } from "@/components/images/logic/delivery-image";
 import { toImageStatusView } from "@/components/images/logic/image-status";
 import { useTranslate } from "@/i18n/use-translate";
 import type { ImageSummary } from "@/queries/images-query";
-import { Cluster, Stack, Text } from "@/ui/layout";
-import { Badge } from "@/ui/primitives/badge";
-import { Button } from "@/ui/primitives/button";
-import { NecessityBadge } from "@/ui/primitives/form-fields";
-import { Icon, MediaLabel, Spinner } from "@/ui/primitives/graphics";
-import { tv } from "@/ui/tv";
 
 const preview = tv({
   slots: {

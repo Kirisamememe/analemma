@@ -1,10 +1,10 @@
 import { memo, type ReactNode } from "react";
 
+import { Text } from "@analemma/ui/layout";
+import { Icon } from "@analemma/ui/primitives/graphics";
+
 import { carouselStyle } from "./carousel-styles";
 import { usePhotoPreview } from "./hooks/use-photo-preview";
-
-import { Text } from "@/ui/layout";
-import { Icon } from "@/ui/primitives/graphics";
 
 /** 写真のプレビューに渡す値。 */
 type PhotoPreviewProps = {

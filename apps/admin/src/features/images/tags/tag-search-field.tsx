@@ -1,7 +1,11 @@
 import type { ReactNode } from "react";
 
+import {
+  TextField,
+  type TextFieldProps,
+} from "@analemma/ui/primitives/form-fields";
+
 import { useTranslate } from "@/i18n/use-translate";
-import { TextField, type TextFieldProps } from "@/ui/primitives/form-fields";
 
 type Props = Pick<TextFieldProps, "inputRef" | "maxLength"> & {
   /** 入力中のタグ名。 */

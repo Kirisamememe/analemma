@@ -1,5 +1,5 @@
-import { tv } from "@/ui/tv";
-import { typography } from "@/ui/typography";
+import { tv } from "@analemma/ui/tv";
+import { typography } from "@analemma/ui/typography";
 
 /** カルーセルの写真・重ねる表示・操作の見た目。 */
 export const carouselStyle = tv({

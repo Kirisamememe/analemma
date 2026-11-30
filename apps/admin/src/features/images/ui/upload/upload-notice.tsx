@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 
+import { Stack, Text } from "@analemma/ui/layout";
+import { Notice } from "@analemma/ui/primitives/notice";
+
 import type { PhotoUpload } from "@/features/images/upload/logic/photo-uploads";
 import { uploadNotice } from "@/features/images/upload/logic/upload-notice";
 import { useTranslate } from "@/i18n/use-translate";
-import { Stack, Text } from "@/ui/layout";
-import { Notice } from "@/ui/primitives/notice";
 
 type UploadNoticeProps = {
   /** 送る写真の一覧。 */

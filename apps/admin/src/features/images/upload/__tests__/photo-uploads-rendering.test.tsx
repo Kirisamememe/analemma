@@ -11,6 +11,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, spyOn, test } from "bun:test";
 import { Profiler } from "react";
 
+import * as formFields from "@analemma/ui/primitives/form-fields";
+
 import * as carousel from "../selected-photo/upload-carousel";
 
 import { ImagesSection } from "@/components/images/images-section";
@@ -21,7 +23,6 @@ import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { withAppProviders } from "@/testing/hook-wrappers";
-import * as formFields from "@/ui/primitives/form-fields";
 
 afterEach(cleanup);
 

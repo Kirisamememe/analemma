@@ -4,13 +4,13 @@ import { afterEach, expect, spyOn, test } from "bun:test";
 import { Profiler } from "react";
 
 import { fieldDefinitions } from "@analemma/contract";
+import * as inputs from "@analemma/ui/primitives/form-fields";
 
 import * as groups from "../../ui/content-group";
 
 import { createFixedPageRoutes } from "@/testing/fake-routes/create-fixed-page-routes";
 import { kind, page } from "@/testing/fixed-page-samples";
 import { renderApp } from "@/testing/render-app";
-import * as inputs from "@/ui/primitives/form-fields";
 
 afterEach(cleanup);
 

@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 
+import { Text } from "@analemma/ui/layout";
+import { Button } from "@analemma/ui/primitives/button";
+import { ScrollView, SnapItem } from "@analemma/ui/primitives/navigation";
+
 import { carouselStyle } from "./carousel-styles";
 import { useCarouselSelection } from "./hooks/use-carousel-selection";
 import { PhotoPreview } from "./photo-preview";
-
-import { Text } from "@/ui/layout";
-import { Button } from "@/ui/primitives/button";
-import { ScrollView, SnapItem } from "@/ui/primitives/navigation";
 
 /** カルーセルに並べる写真。 */
 type CarouselPhoto = {

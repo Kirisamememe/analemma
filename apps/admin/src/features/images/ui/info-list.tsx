@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { Text } from "@/ui/layout";
-import { tv } from "@/ui/tv";
+import { Text } from "@analemma/ui/layout";
+import { tv } from "@analemma/ui/tv";
 
 const infoList = tv({
   slots: {

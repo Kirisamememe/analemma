@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 
 import { PHOTO_MAX_BYTES } from "@analemma/contract";
+import { useFailureToast } from "@analemma/ui/primitives/overlays";
 
 import { createUploadValue } from "../upload-value";
 
@@ -35,7 +36,6 @@ import {
   prependImage,
   updateImagePage,
 } from "@/queries/images-query";
-import { useFailureToast } from "@/ui/primitives/overlays";
 
 type Transfer = PhotoUpload & {
   /** この送信試行で受け取った転送率を記録する。 */

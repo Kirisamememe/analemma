@@ -1,10 +1,11 @@
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
+import { AppShell } from "@analemma/ui/layout";
+
 import { AppNavigation } from "./app-navigation";
 
 import { SaveStatusProvider } from "@/features/fixed-pages/editor/save-status-provider";
-import { AppShell } from "@/ui/layout";
 
 /** ログインした後の画面をナビと一緒に置く骨組み。 */
 export const SignedInLayout = (): ReactNode => {

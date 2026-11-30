@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 
+import { Cluster } from "@analemma/ui/layout";
+import { Button } from "@analemma/ui/primitives/button";
+
 import { useAppForm } from "@/components/forms";
 import { checkTagName } from "@/features/image-tags/logic/check-tag-name";
 import type { TagEdit } from "@/features/image-tags/queries/manage-image-tags";
 import { useTranslate } from "@/i18n/use-translate";
 import type { ImageTag } from "@/queries/image-tags-query";
-import { Cluster } from "@/ui/layout";
-import { Button } from "@/ui/primitives/button";
 
 type Props = {
   /** 名前を入力する操作。 */

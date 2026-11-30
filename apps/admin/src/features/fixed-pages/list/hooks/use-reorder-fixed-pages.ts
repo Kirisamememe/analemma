@@ -1,12 +1,13 @@
 import { useState } from "react";
 
+import { useShowToast } from "@analemma/ui/primitives/overlays";
+
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { type Identified, orderByIds } from "@/components/logic/order-by-ids";
 import { reorderFixedPages } from "@/features/fixed-pages/list/queries/fixed-page-actions";
 import { FIXED_PAGES_QUERY_KEY } from "@/features/fixed-pages/queries/fixed-pages-query";
 import { useTranslate } from "@/i18n/use-translate";
-import { useShowToast } from "@/ui/primitives/overlays";
 
 /** 固定ページの並べ直しの状態と操作。 */
 type FixedPagesReordering = {

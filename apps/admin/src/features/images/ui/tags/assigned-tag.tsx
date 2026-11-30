@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-import { Button } from "@/ui/primitives/button";
-import { tv } from "@/ui/tv";
-import { typography } from "@/ui/typography";
+import { Button } from "@analemma/ui/primitives/button";
+import { tv } from "@analemma/ui/tv";
+import { typography } from "@analemma/ui/typography";
 
 const capsule = tv({
   slots: {

@@ -1,15 +1,15 @@
 import type { ReactNode } from "react";
 
+import { Text } from "@analemma/ui/layout";
+import { Badge } from "@analemma/ui/primitives/badge";
+import { Icon, MediaLabel, Spinner } from "@analemma/ui/primitives/graphics";
+
 import {
   type DeliveryImages,
   toSrcSet,
   toTileSizes,
 } from "../logic/delivery-image";
 import { rows } from "./image-rows-style";
-
-import { Text } from "@/ui/layout";
-import { Badge } from "@/ui/primitives/badge";
-import { Icon, MediaLabel, Spinner } from "@/ui/primitives/graphics";
 
 /** 写真のタイルの中身に渡す値。 */
 export type ImageTileBodyProps = {

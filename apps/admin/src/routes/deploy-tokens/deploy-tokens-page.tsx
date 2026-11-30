@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Center, Stack } from "@analemma/ui/layout";
+import { PageHeader } from "@analemma/ui/patterns";
+
 import { DeployTokensSection } from "@/features/deploy-tokens/deploy-tokens-section";
-import { Center, Stack } from "@/ui/layout";
-import { PageHeader } from "@/ui/patterns";
 
 /** デプロイ用のトークンを発行し、取り消す画面。 */
 export const DeployTokensPage = (): ReactNode => {

@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 
+import { Text } from "@analemma/ui/layout";
+import { Button } from "@analemma/ui/primitives/button";
+
 import type { useUploadDialog } from "../hooks/use-upload-dialog";
 
 import { useTranslate } from "@/i18n/use-translate";
-import { Text } from "@/ui/layout";
-import { Button } from "@/ui/primitives/button";
 
 type UploadProblemProps = {
   /** 保存できなかった写真と、その理由(無ければ何も出さない)。 */

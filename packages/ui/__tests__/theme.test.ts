@@ -17,7 +17,7 @@ const namesOf = (prefix: string): string[] =>
   ].map(({ groups }) => groups?.["name"] ?? "");
 
 describe("CSS の置き場所", () => {
-  test("src/ のソースは .ts と .tsx だけにする(lint の設定が見る拡張子)", async () => {
+  test("src/ に置くファイルは .ts・.tsx・.css・.md だけにする(lint の設定が見る拡張子)", async () => {
     const all = await Array.fromAsync(
       new Bun.Glob("src/**/*").scan({ cwd: UI_ROOT }),
     );

@@ -1,10 +1,11 @@
 import { type ReactNode, type Ref, useSyncExternalStore } from "react";
 
+import { Button } from "@analemma/ui/primitives/button";
+import { ModalActions } from "@analemma/ui/primitives/overlays";
+
 import type { useImageSelection } from "../hooks/use-image-selection";
 
 import { useTranslate } from "@/i18n/use-translate";
-import { Button } from "@/ui/primitives/button";
-import { ModalActions } from "@/ui/primitives/overlays";
 
 type Selection = ReturnType<typeof useImageSelection>;
 

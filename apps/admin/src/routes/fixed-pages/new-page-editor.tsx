@@ -2,15 +2,16 @@ import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Stack } from "@analemma/ui/layout";
+import { LoadingState } from "@analemma/ui/patterns";
+import { Button } from "@analemma/ui/primitives/button";
+import { Notice } from "@analemma/ui/primitives/notice";
+
 import { useKind } from "./hooks/use-kind";
 import { Titled } from "./titled";
 
 import { ErrorState } from "@/components/states/ui/error-state";
 import { FixedPageEditor } from "@/features/fixed-pages/editor/fixed-page-editor";
-import { Stack } from "@/ui/layout";
-import { LoadingState } from "@/ui/patterns";
-import { Button } from "@/ui/primitives/button";
-import { Notice } from "@/ui/primitives/notice";
 
 /** 作成のフォームに渡す値。 */
 type NewPageEditorProps = {

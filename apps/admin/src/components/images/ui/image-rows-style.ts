@@ -1,4 +1,4 @@
-import { tv } from "@/ui/tv";
+import { tv } from "@analemma/ui/tv";
 
 /** 写真の一覧の行とタイルの見た目。 */
 export const rows = tv({

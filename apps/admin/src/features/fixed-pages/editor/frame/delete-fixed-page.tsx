@@ -1,5 +1,13 @@
 import { type ReactNode, useRef, useState } from "react";
 
+import { Cluster, Text } from "@analemma/ui/layout";
+import { Button } from "@analemma/ui/primitives/button";
+import {
+  Dialog,
+  useFailureToast,
+  useShowToast,
+} from "@analemma/ui/primitives/overlays";
+
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { deleteFixedPage } from "@/features/fixed-pages/editor/queries/delete-fixed-page";
@@ -8,13 +16,6 @@ import {
   type FixedPageSummary,
 } from "@/features/fixed-pages/queries/fixed-pages-query";
 import { useTranslate } from "@/i18n/use-translate";
-import { Cluster, Text } from "@/ui/layout";
-import { Button } from "@/ui/primitives/button";
-import {
-  Dialog,
-  useFailureToast,
-  useShowToast,
-} from "@/ui/primitives/overlays";
 
 /** 固定ページを削除するボタンに渡す値。 */
 type DeleteFixedPageProps = {

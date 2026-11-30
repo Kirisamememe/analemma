@@ -1,12 +1,12 @@
 import { type ChangeEvent, type ReactNode, useId, useRef } from "react";
 
 import { PHOTO_MAX_BYTES } from "@analemma/contract";
+import { Stack, Text } from "@analemma/ui/layout";
+import { Button } from "@analemma/ui/primitives/button";
+import { Icon } from "@analemma/ui/primitives/graphics";
 
 import { formatFileSize } from "@/features/images/upload/logic/upload-view";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
-import { Stack, Text } from "@/ui/layout";
-import { Button } from "@/ui/primitives/button";
-import { Icon } from "@/ui/primitives/graphics";
 
 const ACCEPTED_TYPES =
   "image/jpeg,image/heic,image/heif,image/png,image/webp,image/avif,.heic,.heif";

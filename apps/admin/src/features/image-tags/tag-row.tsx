@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
 
+import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { Button } from "@analemma/ui/primitives/button";
+import { ActionListRow } from "@analemma/ui/primitives/collections";
+
 import type { TagEdit } from "./queries/manage-image-tags";
 
 import { TagPrints } from "@/features/images/ui/tags/tag-prints";
 import { useTranslate } from "@/i18n/use-translate";
 import type { ImageTag } from "@/queries/image-tags-query";
-import { Cluster, Stack, Text } from "@/ui/layout";
-import { Button } from "@/ui/primitives/button";
-import { ActionListRow } from "@/ui/primitives/collections";
 
 type TagRowProps = Pick<ImageTag, "id" | "name" | "imageCount"> & {
   /** この行の編集を始める操作。 */

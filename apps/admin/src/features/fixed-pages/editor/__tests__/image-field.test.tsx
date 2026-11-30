@@ -10,6 +10,7 @@ import { afterEach, expect, spyOn, test } from "bun:test";
 import { Profiler } from "react";
 
 import { fieldDefinitions, type FixedPageContent } from "@analemma/contract";
+import * as inputs from "@analemma/ui/primitives/form-fields";
 
 import * as groups from "../../ui/content-group";
 import { ImageField } from "../image-field";
@@ -21,7 +22,6 @@ import { kind, page } from "@/testing/fixed-page-samples";
 import { withAppProviders } from "@/testing/hook-wrappers";
 import { renderApp } from "@/testing/render-app";
 import { SAMPLE_IMAGES } from "@/testing/sample-photos";
-import * as inputs from "@/ui/primitives/form-fields";
 
 afterEach(cleanup);
 

@@ -1,10 +1,10 @@
 import { type ReactNode, type Ref, useId } from "react";
 
+import { Link } from "@analemma/ui/primitives/navigation";
+
 import { type DeliveryImages, toTileAspect } from "../logic/delivery-image";
 import { rows } from "./image-rows-style";
 import { ImageTileBody } from "./image-tile-body";
-
-import { Link } from "@/ui/primitives/navigation";
 
 /** 写真のタイルに渡す値。 */
 type ImageTileProps = {

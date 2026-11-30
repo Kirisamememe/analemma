@@ -2,6 +2,9 @@ import { act, cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, spyOn, test } from "bun:test";
 
+import * as buttons from "@analemma/ui/primitives/button";
+import * as badges from "@analemma/ui/primitives/graphics/count-badge";
+
 import * as conditions from "../filter-conditions";
 
 import * as statuses from "@/features/images/ui/image-status-counts";
@@ -11,8 +14,6 @@ import * as tagChoices from "@/features/images/ui/tags/tag-choice";
 import { IMAGE_COUNTS_KEY } from "@/queries/image-counts-query";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { renderApp } from "@/testing/render-app";
-import * as buttons from "@/ui/primitives/button";
-import * as badges from "@/ui/primitives/graphics/count-badge";
 
 afterEach(cleanup);
 

@@ -10,12 +10,13 @@
 - `src/specimens/`:色と文字の見本と、story の展示用の枠 `story-stage.tsx`。本番のコードからは import できない(`tooling/structure/` のテストが止める)。story は `apps/storybook` に置く。
 - `__tests__/`:`theme.css` などの CSS を読むテストと、React Compiler のテスト(DOM を使わない。直下の `bun test` が流す)。
 - `test-setup/`:テストの前に読み込む、DOM の用意(happy-dom)と、製品のコードに React Compiler を通す plugin。管理画面と Storybook のアプリの `bunfig.toml` も、ここを読む(写さない)。
+- import は、パッケージ名で書く(`@analemma/ui/primitives/button`、フォルダの入口は `@analemma/ui/layout`)。管理画面・Storybook のアプリ・ui のそれぞれの tsconfig の `paths` が、`@analemma/ui/*` を `packages/ui/src/*` に向ける。`app.css` の中の import は、相対パス(`./theme.css`)で書く。
 - 依存の向きは、管理画面 → ui、Storybook のアプリ → ui・管理画面だけ。ui は、管理画面・Storybook のアプリ・contract を import せず、`package.json` にも書かない(止める仕組みは `DECISIONS.md` の「package に切り出す」)。
 - 層と決まりは `DECISIONS.md`。文書で `ui/` と書くのは、この package の `src/` を指す。`features/*/ui/`・`components/*/ui/` は、管理画面の中の別の場所。
 
 ## 書き方
 
-- 部品は、層の向き(patterns → primitives・layout)を守る。ui の製品のコードが import できるのは、`react`・`react-dom` と、ui の中のモジュール(`@/ui/` か `./` で書く。`../` は使わない)と、場所ごとに決めたライブラリだけ。`primitives/` は React Aria Components(`react-aria-components`・`react-aria`・`@internationalized/date`)、`Icon` の部品は lucide-react、`tv.ts` は `tailwind-variants/config`。ほかは `Icon` を使い、`tv` は `tv.ts` から import する(ここまでは lint で止まる)。primitives は自分の props の型を持ち、ライブラリの props の型を extends しない(lint では止まらないので、セルフレビューで見る)。
+- 部品は、層の向き(patterns → primitives・layout)を守る。ui の製品のコードが import できるのは、`react`・`react-dom` と、ui の中のモジュール(`@analemma/ui/` か `./` で書く。`../` は使わない)と、場所ごとに決めたライブラリだけ。`primitives/` は React Aria Components(`react-aria-components`・`react-aria`・`@internationalized/date`)、`Icon` の部品は lucide-react、`tv.ts` は `tailwind-variants/config`。ほかは `Icon` を使い、`tv` は `tv.ts` から import する(ここまでは lint で止まる)。primitives は自分の props の型を持ち、ライブラリの props の型を extends しない(lint では止まらないので、セルフレビューで見る)。
 - 部品は、値を props で受ける。業務の知識(フォーム・query・router の状態や型、API の形、決まった文面)を足すときは、ui の外(管理画面の側)に包む部品を置く(`apps/admin/AGENTS.md`)。
 - 部品の class は、`theme.css` の役割と `animation.css` の animation の class だけで書く。止める class と理由は `DECISIONS.md` の「検査」。止められたら、部品や役割を足すかを考え、`[…]` や抑制で逃げない。1つの文字列に書ける class は8個まで(`apps/admin/AGENTS.md` と同じ決まり)。
 - 部品を足したら、Storybook のアプリに story を足す(`apps/storybook/AGENTS.md`)。story は `apps/storybook/src/ui/` に、`src/` と同じ相対パスで置く(`src/primitives/button.tsx` の story は `apps/storybook/src/ui/primitives/button.stories.tsx`)。

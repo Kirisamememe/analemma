@@ -1,16 +1,17 @@
 import { type ReactNode, useState } from "react";
 
+import { Heading, Stack } from "@analemma/ui/layout";
+import { Button } from "@analemma/ui/primitives/button";
+import { ActionList } from "@analemma/ui/primitives/collections";
+import { Icon } from "@analemma/ui/primitives/graphics";
+import { FocusScope } from "@analemma/ui/primitives/overlays";
+
 import { AddPasskeyDialog } from "@/features/passkeys/add-passkey-dialog";
 import { DeletePasskeyDialog } from "@/features/passkeys/delete-passkey-dialog";
 import { PasskeyList } from "@/features/passkeys/passkey-list";
 import type { PasskeySummary } from "@/features/passkeys/passkey-row";
 import { RenamePasskeyDialog } from "@/features/passkeys/rename-passkey-dialog";
 import { useTranslate } from "@/i18n/use-translate";
-import { Heading, Stack } from "@/ui/layout";
-import { Button } from "@/ui/primitives/button";
-import { ActionList } from "@/ui/primitives/collections";
-import { Icon } from "@/ui/primitives/graphics";
-import { FocusScope } from "@/ui/primitives/overlays";
 
 type PasskeyDialog = "add" | "rename" | "delete";
 

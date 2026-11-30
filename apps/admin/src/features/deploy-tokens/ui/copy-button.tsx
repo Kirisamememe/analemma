@@ -1,9 +1,10 @@
 import type { ReactNode, Ref } from "react";
 
+import { Button } from "@analemma/ui/primitives/button";
+import { Icon } from "@analemma/ui/primitives/graphics";
+import { tv } from "@analemma/ui/tv";
+
 import { useTranslate } from "@/i18n/use-translate";
-import { Button } from "@/ui/primitives/button";
-import { Icon } from "@/ui/primitives/graphics";
-import { tv } from "@/ui/tv";
 
 const face = tv({
   base: "col-start-1 row-start-1 flex items-center justify-center gap-2",

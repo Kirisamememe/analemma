@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 
+import { Heading, Stack, Text } from "@analemma/ui/layout";
+import { Icon } from "@analemma/ui/primitives/graphics";
+import { tv } from "@analemma/ui/tv";
+
 import { KindExample } from "./kind-example";
 
 import { useTranslate } from "@/i18n/use-translate";
-import { Heading, Stack, Text } from "@/ui/layout";
-import { Icon } from "@/ui/primitives/graphics";
-import { tv } from "@/ui/tv";
 
 const guide = tv({
   slots: {

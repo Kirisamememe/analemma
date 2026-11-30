@@ -1,11 +1,12 @@
 import { cleanup } from "@testing-library/react";
 import { afterEach, expect, test } from "bun:test";
 
+import { TextArea } from "@analemma/ui/primitives/form-fields/text-area";
+import { TextField } from "@analemma/ui/primitives/form-fields/text-field";
+
 import { findFieldGuidesWithPeriods } from "../../../../test-setup/field-guide";
 
 import { renderWithI18n } from "@/testing/render-with-i18n";
-import { TextArea } from "@/ui/primitives/form-fields/text-area";
-import { TextField } from "@/ui/primitives/form-fields/text-field";
 
 afterEach(cleanup);
 

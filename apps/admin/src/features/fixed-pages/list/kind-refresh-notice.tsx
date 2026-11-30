@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 
+import { Cluster, Text } from "@analemma/ui/layout";
+import { Button } from "@analemma/ui/primitives/button";
+import { Notice } from "@analemma/ui/primitives/notice";
+
 import type { QueryRetry } from "@/api/server-state/server-state";
 import { useTranslate } from "@/i18n/use-translate";
-import { Cluster, Text } from "@/ui/layout";
-import { Button } from "@/ui/primitives/button";
-import { Notice } from "@/ui/primitives/notice";
 
 const restoreAfterRetry = (notice: HTMLDivElement | null) => {
   if (notice === null) return;

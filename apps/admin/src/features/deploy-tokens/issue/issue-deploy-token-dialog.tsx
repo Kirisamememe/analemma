@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 
+import { Text } from "@analemma/ui/layout";
+import { Dialog } from "@analemma/ui/primitives/overlays";
+
 import { useIssueDeployToken } from "@/features/deploy-tokens/issue/hooks/use-issue-deploy-token";
 import { IssueForm } from "@/features/deploy-tokens/issue/issue-form";
 import { IssuedTokenContent } from "@/features/deploy-tokens/issue/issued-token-content";
 import { useTranslate } from "@/i18n/use-translate";
-import { Text } from "@/ui/layout";
-import { Dialog } from "@/ui/primitives/overlays";
 
 /** デプロイ用のトークンを発行する Dialog に渡す値。 */
 type IssueDeployTokenDialogProps = {

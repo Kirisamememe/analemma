@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
+import { Icon } from "@analemma/ui/primitives/graphics";
+import { Link } from "@analemma/ui/primitives/navigation";
+
 import type { Neighbor } from "./image-viewer";
 import { viewerStyle as style } from "./viewer-styles";
-
-import { Icon } from "@/ui/primitives/graphics";
-import { Link } from "@/ui/primitives/navigation";
 
 /** 写真の左右に重ねる、前後の画像へのリンクに渡す値。 */
 type SideLinkProps = {

@@ -1,5 +1,8 @@
 import { type ReactNode, useRef } from "react";
 
+import { Text } from "@analemma/ui/layout";
+import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
+
 import { usePhotoGestures } from "../hooks/use-photo-gestures";
 import { photoEnds } from "../logic/photo-ends";
 import { SideLink } from "./side-link";
@@ -9,8 +12,6 @@ import { viewerStyle as style } from "./viewer-styles";
 
 import type { DeliveryImages } from "@/components/images/logic/delivery-image";
 import { useTranslate } from "@/i18n/use-translate";
-import { Text } from "@/ui/layout";
-import { Icon, Spinner } from "@/ui/primitives/graphics";
 
 /** 前後の画像へ移るリンク。 */
 export type Neighbor = {

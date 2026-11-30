@@ -1,10 +1,10 @@
 import { useSelector } from "@tanstack/react-form";
 import { type ReactNode, useRef } from "react";
 
-import { useFormContext } from "./hooks/use-field-context";
+import { Form } from "@analemma/ui/primitives/form";
+import { focusFirstInvalidField } from "@analemma/ui/primitives/form-fields";
 
-import { Form } from "@/ui/primitives/form";
-import { focusFirstInvalidField } from "@/ui/primitives/form-fields";
+import { useFormContext } from "./hooks/use-field-context";
 
 /** TanStack Form につないだフォームに渡す値。 */
 type BoundFormProps = {

@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 
+import { Stack } from "@analemma/ui/layout";
+import { ModalSection } from "@analemma/ui/primitives/overlays";
+
 import type { useUploadDialog } from "../hooks/use-upload-dialog";
 import type { PhotoUpload } from "../logic/photo-uploads";
 import { SelectedFields } from "./selected-fields";
 import { UploadCarousel } from "./upload-carousel";
 import { UploadPhotoStatus } from "./upload-photo-status";
 import { UploadProblem } from "./upload-problem";
-
-import { Stack } from "@/ui/layout";
-import { ModalSection } from "@/ui/primitives/overlays";
 
 type SelectedPhotoProps = {
   /** 写真を追加する Dialog の状態と操作。 */

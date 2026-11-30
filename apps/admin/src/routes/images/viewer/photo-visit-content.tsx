@@ -2,6 +2,10 @@ import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { type ReactNode, type RefObject, use, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Heading } from "@analemma/ui/layout";
+import { LoadingState } from "@analemma/ui/patterns";
+import { Notice } from "@analemma/ui/primitives/notice";
+
 import { ImageViewerContext } from "./image-viewer-context";
 import { useViewerNavigation } from "./use-viewer-navigation";
 
@@ -14,9 +18,6 @@ import { ImageDetail } from "@/features/images/detail/image-detail";
 import { PhotoTagEditor } from "@/features/images/tags/photo-tag-editor";
 import { ViewerMessage } from "@/features/images/ui/viewer/viewer-message";
 import { ViewerVisit } from "@/features/images/ui/viewer/viewer-visit";
-import { Heading } from "@/ui/layout";
-import { LoadingState } from "@/ui/patterns";
-import { Notice } from "@/ui/primitives/notice";
 
 /** 一覧へ戻るリンクを受け取る部品に渡す値。 */
 type BackProps = {

@@ -2,8 +2,9 @@ import { useRouter } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { UiProvider } from "@analemma/ui/primitives/ui-provider";
+
 import { toRegionalLocale } from "@/i18n/locales";
-import { UiProvider } from "@/ui/primitives/ui-provider";
 
 /** 部品につなぐ Provider に渡す値。 */
 type ConnectedUiProviderProps = {

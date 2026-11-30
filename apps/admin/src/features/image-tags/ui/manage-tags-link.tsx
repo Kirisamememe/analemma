@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-import { Icon } from "@/ui/primitives/graphics";
-import { Link } from "@/ui/primitives/navigation";
-import { tv } from "@/ui/tv";
+import { Icon } from "@analemma/ui/primitives/graphics";
+import { Link } from "@analemma/ui/primitives/navigation";
+import { tv } from "@analemma/ui/tv";
 
 const face = tv({
   base: [
