@@ -27,15 +27,21 @@ type PublishedNode = {
   readonly children?: readonly PublishedNode[] | undefined;
 };
 
-const published = createMarkdownParser();
+const published = createMarkdownParser({ directives: [{ name: "image" }] });
 
 const EDITOR_KINDS: Readonly<Record<string, string>> = {
   FootnoteReference: "footnote",
   Link: "link",
   Image: "image",
+  Emphasis: "emphasis",
+  StrongEmphasis: "strong",
+  Strikethrough: "delete",
 };
 
 const PUBLISHED_KINDS: Readonly<Record<string, string>> = {
+  emphasis: "emphasis",
+  strong: "strong",
+  delete: "delete",
   footnoteReference: "footnote",
   link: "link",
   linkReference: "link",
@@ -135,6 +141,122 @@ describe("公開サイトと同じ解析器との、行の中の記法の見比�
   }
 });
 
+describe("公開サイトと同じ解析器との、強調と打ち消し線の見比べ", () => {
+  for (const source of [
+    "**「強調」**する",
+    "これは**「強調」**です",
+    "**強調**する",
+    "*強調*と*強調*",
+    "**[リンク](https://example.com)**も",
+    "**a。**b",
+    "**a.**あ",
+    "**a.**b",
+    "**(a)**b",
+    "**한국어**는",
+    `**"인용"**는`,
+    "**発売決定🎉**2026年春",
+    "**発売決定🎉** 2026年春",
+    "**葛\u{E0100}**城",
+    "「**〰\uFE0E**」",
+    "**強調**\u3000次",
+    "これは__強調__です",
+    "__強調__ です",
+    "あ _い_ う",
+    "あ_い_う",
+    "「_強調_」",
+    "foo_bar_baz と __init__",
+    "2*3*4 と a * b * c",
+    "~~「消す」~~する",
+    "あ~~消す~~い",
+    "~~ 消す ~~",
+    "10~20人、30~40人",
+    "~~~3つ~~~の後",
+    String.raw`\~~~消す~~`,
+    "**_a_** と *__b__*",
+    "**~~a~~** と ~~**b**~~",
+    "*a**b* と **a*b**c*",
+    "***a*** と ***a**b*",
+    "あ**い*う*え**お",
+    "あ***い**う*え",
+    "*あ~~い*う~~",
+    "**a**\n**b** と *c\nd*",
+    String.raw`\*a\* と *b\*c*`,
+    "`*a*` と *`b`*",
+    "<b>*a*</b> と *a<br>b*",
+    "[*a*](https://example.com) と *[b](https://example.com)*",
+    "*[a*](https://example.com) と [b*](https://example.com)*",
+    "[**a**][ref] と **[b][ref]**",
+    "| **a** | *b* |\n| - | - |\n| ~~c~~ | d |",
+    "# **見出し** と *強調*",
+    "- **項目** と *a*\n\n> **引用** の ~~b~~",
+    "::image[**強調**「a」と *b*]{#a}",
+    "[^3]: **強調** と *a*",
+  ]) {
+    test(`${JSON.stringify(source)} を、同じ範囲に読むこと`, () => {
+      const body = `${source}${DEFINITIONS}`;
+
+      expect(readByEditor(body)).toEqual(readByPublished(body));
+    });
+  }
+});
+
+describe("公開サイトと同じ解析器との、記号の前後の文字の見比べ", () => {
+  const OUTSIDE = [
+    "",
+    " ",
+    "\u3000",
+    "a",
+    "1",
+    "あ",
+    "漢",
+    "한",
+    "ｱ",
+    "ａ",
+    "。",
+    "「",
+    "」",
+    ".",
+    "(",
+    ")",
+    `"`,
+    "‘",
+    "©",
+    "🎉",
+    "葛\u{E0100}",
+    "〰\uFE0E",
+    "a\uFE0E",
+    "“\uFE01",
+  ];
+
+  const INSIDE = ["x", "あ", "「", "」", "(", ")", "。", ".", "🎉", "한", " "];
+
+  for (const mark of ["*", "**", "_", "__", "~~"]) {
+    test(`\`${mark}\` の外側の文字を替えても、同じ範囲に読むこと`, () => {
+      const sources = OUTSIDE.flatMap((before) =>
+        OUTSIDE.map((after) => `${before}${mark}中${mark}${after}`),
+      ).filter((source) => !source.startsWith("* "));
+
+      expect(sources.map((source) => readByEditor(source))).toEqual(
+        sources.map((source) => readByPublished(source)),
+      );
+    });
+
+    test(`\`${mark}\` の内側の文字を替えても、同じ範囲に読むこと`, () => {
+      const sources = INSIDE.flatMap((first) =>
+        INSIDE.flatMap((last) => [
+          `あ${mark}${first}中${last}${mark}い`,
+          `a${mark}${first}中${last}${mark}b`,
+          `「${mark}${first}中${last}${mark}。`,
+        ]),
+      );
+
+      expect(sources.map((source) => readByEditor(source))).toEqual(
+        sources.map((source) => readByPublished(source)),
+      );
+    });
+  }
+});
+
 describe("公開サイトと同じ解析器と違う、行の中の記法の読み方", () => {
   test("定義の無い名前でも、脚注の参照として読むこと", () => {
     const source = "定義の無い[^missing]参照";
@@ -169,5 +291,15 @@ describe("公開サイトと同じ解析器と違う、行の中の記法の読�
 
     expect(readByEditor(source)).toEqual(["image:![^1][無い名前]"]);
     expect(readByPublished(source)).toEqual(["footnote:[^1]"]);
+  });
+
+  test("数の合わない `*` の並びでは、残った `*` も、強調の記号として読むこと", () => {
+    const source = "あ***い****";
+
+    expect(readByEditor(source)).toEqual([
+      "emphasis:***い***",
+      "strong:**い**",
+    ]);
+    expect(readByPublished(source)).toEqual(["strong:**い**"]);
   });
 });

@@ -152,6 +152,7 @@
       "dependencies": {
         "@lezer/common": "1.5.7",
         "@lezer/markdown": "1.8.3",
+        "micromark-extension-cjk-friendly-util": "3.0.1",
       },
       "devDependencies": {
         "@analemma/markdown": "workspace:*",
