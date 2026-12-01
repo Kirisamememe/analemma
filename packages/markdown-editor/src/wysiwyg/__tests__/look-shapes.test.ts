@@ -56,7 +56,7 @@ const isAtLineStart = (look: Look, doc: string): boolean =>
 
 describe("エディタに渡せる形", () => {
   for (const doc of DOCS) {
-    test(`${JSON.stringify(doc)} の見た目が、どの位置にカーソルがあっても、空の範囲と、行をまたいで隠す範囲を持たないこと`, () => {
+    test(`${JSON.stringify(doc)} の見た目が、どの位置にカーソルがあっても、空の範囲・行をまたいで隠すか置き換える範囲・行の途中から始まる行の見た目を持たないこと`, () => {
       const looks = looksAtEveryCursor(doc);
 
       expect(

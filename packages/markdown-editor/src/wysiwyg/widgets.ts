@@ -66,5 +66,5 @@ class LookWidget extends WidgetType {
   }
 }
 
-/** 見た目の一覧の部品を、エディタに置く部品にする。 */
+/** `Look` の部品を、CodeMirror の `WidgetType` にする。 */
 export const widgetOf = (widget: Widget): WidgetType => new LookWidget(widget);
