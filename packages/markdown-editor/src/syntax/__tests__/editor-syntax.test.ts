@@ -126,6 +126,34 @@ const readByEditor = (source: string): string[] =>
 const readByPublished = (source: string): string[] =>
   published.parse(source).tree.children.map((node) => publishedOutline(node));
 
+const TABLE = "| a | b |\n| --- | --- |\n| 1 | 2 |";
+
+const namesIn = (source: string): string[] => {
+  const names: string[] = [];
+
+  editorSyntax.parse(source).iterate({
+    enter: ({ name }) => {
+      names.push(name);
+    },
+  });
+
+  return names;
+};
+
+const textsOf = (source: string, wanted: string): string[] => {
+  const texts: string[] = [];
+
+  editorSyntax.parse(source).iterate({
+    enter: ({ from, name, to }) => {
+      if (name === wanted) {
+        texts.push(source.slice(from, to));
+      }
+    },
+  });
+
+  return texts;
+};
+
 describe("公開サイトと同じ解析器との見比べ", () => {
   for (const [label, source] of [
     ["見出しと段落", "# 見出し\n\n本文の段落。\n続きの行。\n\n## 次\n本文"],
@@ -165,18 +193,54 @@ describe("公開サイトと同じ解析器との見比べ", () => {
       "参照リンクの定義",
       '[a]: https://example.com "題"\n[b]: <https://example.com/b>\n\n本文 [a] と [b]',
     ],
-    ["行き先の無い、定義に似た行", "[a]: \n本文"],
+    ["行き先を次の行に書いた参照リンクの定義", "[a]: \n本文"],
     ["frontmatter", "---\ntitle: 夏\n---\n\n本文"],
-    ["空行だけの行", "\n\n本文\n\n\n"],
+    ["先頭と末尾に空行がある本文", "\n\n本文\n\n\n"],
     [
       "URL と和文",
       "詳細は https://example.com/a を参照。\n\nwww.example.com も。",
     ],
     ["改行が CRLF の本文", "# 見出し\r\n\r\n本文\r\n- a\r\n- b\r\n"],
     ["数式に似たブロック", "$$\na^2\n$$"],
+    ["表の直後の水平線", `${TABLE}\n---`],
+    ["表の直後の、記号だけの箇条書き", `${TABLE}\n-`],
+    ["表の直後の箇条書き", `${TABLE}\n- 項`],
+    ["表の直後の見出し", `${TABLE}\n# 見出し`],
+    ["表の直後の引用", `${TABLE}\n> 引用`],
+    ["表の直後の、縦線の無い行", `${TABLE}\n文字`],
+    ["表の直後のフェンスのコード", `${TABLE}\n\`\`\`\ncode\n\`\`\``],
+    ["中身の行が無い表の直後の水平線", "| a | b |\n| --- | --- |\n---"],
+    [
+      "引用の中の表の直後の水平線",
+      "> | a | b |\n> | --- | --- |\n> | 1 | 2 |\n> ---",
+    ],
+    ["縦線のある段落の下線", "a | b\n---"],
+    ["先頭に BOM がある見出し", "\uFEFF# 見出し\n\n本文"],
+    ["先頭に BOM がある箇条書き", "\uFEFF- a\n- b"],
+    ["先頭に BOM がある段落", "\uFEFF本文"],
+    ["BOM だけの本文", "\uFEFF"],
   ] as const) {
     test(`「${label}」を、同じブロックとして読むこと`, () => {
       expect(readByEditor(source)).toEqual(readByPublished(source));
     });
   }
+});
+
+describe("公開サイトと同じ解析器と違う読み方", () => {
+  test("表の直後の `=` だけの行を、表の行ではなく、段落として読むこと", () => {
+    const source = `${TABLE}\n===`;
+
+    expect(readByEditor(source)).toEqual(["table@1-3", "paragraph@4-4"]);
+    expect(readByPublished(source)).toEqual(["table@1-4"]);
+  });
+
+  test("箇条書きの2つ目の段落の初めの `[x]` も、タスクリストの記号として読むこと", () => {
+    expect(namesIn("- 書き方\n\n  [x] は完了を表す。")).toContain("Task");
+  });
+
+  test("URL の自動リンクを、ドメインの直後の `?` と `#` の手前で終えること", () => {
+    expect(
+      textsOf("https://example.com?x=1 と https://example.com#intro", "URL"),
+    ).toEqual(["https://example.com", "https://example.com"]);
+  });
 });
