@@ -65,6 +65,19 @@ const parserFor = (
   }),
 });
 
+const recheck = (
+  { issues, source, tree }: MarkdownDocument,
+  definitions: ReadonlyMap<string, DirectiveSyntax>,
+): MarkdownDocument => {
+  const reverted = revertInvalidDirectives({ definitions, source, tree });
+
+  return {
+    source,
+    tree: reverted.tree,
+    issues: [...issues, ...reverted.issues],
+  };
+};
+
 /** 本文の解析器を作る。 */
 export const createMarkdownParser = ({
   directives = [],
@@ -79,6 +92,11 @@ export const createMarkdown = ({
 
   return {
     ...parserFor(definitions),
-    render: (document) => renderDocument({ definitions, document, footnotes }),
+    render: (document) =>
+      renderDocument({
+        definitions,
+        document: recheck(document, definitions),
+        footnotes,
+      }),
   };
 };

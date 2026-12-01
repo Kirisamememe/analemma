@@ -62,19 +62,20 @@ test("書き方だけを渡して、解析だけをする解析器を作れる�
   expect(issues.map(({ values }) => values)).toEqual([{ name: "video" }]);
 });
 
-test("同じ名前の directive を2つ渡すと、例外を投げること", () => {
+test("同じ名前の directive を2つ渡すと、throw すること", () => {
   expect(() => createMarkdown({ directives: [image, image] })).toThrow("image");
   expect(() =>
     createMarkdownParser({ directives: [{ name: "image" }, image] }),
   ).toThrow("image");
 });
 
-test("別の設定で解析した本文の、定義に無い directive を、何も置かずに誤りにすること", () => {
+test("別の設定で解析した本文の、定義に無い directive を、解析のときと同じに、書いた文字に戻して誤りにすること", () => {
   const source = "前\n\n::image{#a}";
   const document = createMarkdownParser({ directives: [image] }).parse(source);
-  const { issues, tree } = createMarkdown().render(document);
+  const markdown = createMarkdown();
+  const { issues, tree } = markdown.render(document);
 
-  expect(toHtml(tree)).toBe("<p>前</p>");
+  expect(toHtml(tree)).toBe("<p>前</p>\n<p>::image{#a}</p>");
   expect(issues).toEqual([
     {
       code: UNKNOWN_DIRECTIVE,
@@ -83,4 +84,27 @@ test("別の設定で解析した本文の、定義に無い directive を、何
       values: { name: "image" },
     },
   ]);
+  expect(markdown.render(markdown.parse(source))).toEqual({ issues, tree });
+});
+
+test("別の設定で解析した本文の、どこからも引かれていない脚注の中の、定義に無い directive も、誤りにすること", () => {
+  const document = createMarkdownParser({ directives: [image] }).parse(
+    "本文\n\n[^a]: 脚注\n\n    ::image{#a}",
+  );
+
+  expect(
+    createMarkdown()
+      .render(document)
+      .issues.map(({ code, values }) => [code, values]),
+  ).toEqual([[UNKNOWN_DIRECTIVE, { name: "image" }]]);
+});
+
+test("同じ設定で解析した本文の誤りを、2回数えないこと", () => {
+  const markdown = createMarkdown({ directives: [image] });
+
+  expect(
+    markdown
+      .render(markdown.parse("::video{#v}"))
+      .issues.map(({ code }) => code),
+  ).toEqual([UNKNOWN_DIRECTIVE]);
 });
