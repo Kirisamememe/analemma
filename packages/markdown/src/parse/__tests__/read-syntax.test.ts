@@ -1,0 +1,126 @@
+import { describe, expect, test } from "bun:test";
+
+import { readSyntax } from "../read-syntax";
+
+const blocksOf = (source: string): string[] =>
+  readSyntax(source).children.map((node) => node.type);
+
+const phrasesOf = (source: string): string[] => {
+  const [first] = readSyntax(source).children;
+
+  return first?.type === "paragraph"
+    ? first.children.map((node) =>
+        "value" in node ? `${node.type}:${node.value}` : node.type,
+      )
+    : [];
+};
+
+describe("GFM", () => {
+  test("表を読むこと", () => {
+    expect(blocksOf("| 名前 | 値 |\n| --- | --- |\n| a | 1 |")).toEqual([
+      "table",
+    ]);
+  });
+
+  test("脚注の参照と定義を読むこと", () => {
+    const source = "本文[^1]。\n\n[^1]: 脚注の中身。";
+
+    expect(blocksOf(source)).toEqual(["paragraph", "footnoteDefinition"]);
+    expect(phrasesOf(source)).toEqual([
+      "text:本文",
+      "footnoteReference",
+      "text:。",
+    ]);
+  });
+
+  test("タスクリストの項目の、済みと未済を読むこと", () => {
+    const [list] = readSyntax("- [x] 済\n- [ ] 未").children;
+
+    expect(
+      list?.type === "list" ? list.children.map((item) => item.checked) : [],
+    ).toEqual([true, false]);
+  });
+
+  test("`~~` で囲んだ文字を、打ち消し線として読むこと", () => {
+    expect(phrasesOf("これは~~消す~~文")).toEqual([
+      "text:これは",
+      "delete",
+      "text:文",
+    ]);
+  });
+
+  test("`~` 1つで挟まれた文字を、打ち消し線にしないこと", () => {
+    const source = "10~20人、30~40人";
+
+    expect(phrasesOf(source)).toEqual([`text:${source}`]);
+  });
+
+  test("URL を、山括弧が無くてもリンクとして読むこと", () => {
+    expect(phrasesOf("出典は https://example.com/a です")).toEqual([
+      "text:出典は ",
+      "link",
+      "text: です",
+    ]);
+  });
+});
+
+describe("文の途中の directive", () => {
+  test.each([
+    "Note:this は directive ではない。",
+    "時刻は 12:30pm から 13:00 まで。",
+    "原因:設定の誤り",
+    "うれしい :smile: です",
+    '本文に :abbr[HTML]{title="HyperText"} を置く。',
+    "前 ::image{#a} 後",
+  ])("「%s」を、書いた文字のまま読むこと", (source) => {
+    expect(phrasesOf(source)).toEqual([`text:${source}`]);
+  });
+});
+
+describe("ブロックの directive", () => {
+  test("行の初めの `::名前` を、leaf の directive として読むこと", () => {
+    const [directive] = readSyntax("::image{#a}").children;
+
+    expect(directive).toMatchObject({
+      type: "leafDirective",
+      name: "image",
+      attributes: { id: "a" },
+    });
+  });
+
+  test("leaf の directive の `[ ]` の中を、Markdown として読むこと", () => {
+    const [directive] = readSyntax("::image[港の**朝**]{#a}").children;
+
+    expect(
+      directive?.type === "leafDirective"
+        ? directive.children.map((node) => node.type)
+        : [],
+    ).toEqual(["text", "strong"]);
+  });
+
+  test("`:::名前` から `:::` までを、container の directive として読むこと", () => {
+    const [directive] = readSyntax(":::note\n本文\n:::").children;
+
+    expect(directive).toMatchObject({
+      type: "containerDirective",
+      name: "note",
+      children: [{ type: "paragraph" }],
+    });
+  });
+
+  test("`:::` の後ろに空白がある行を、directive として読まないこと", () => {
+    expect(blocksOf("::: tip\n本文\n:::")).toEqual(["paragraph"]);
+  });
+});
+
+describe("読まない記法", () => {
+  test("frontmatter を、メタデータとして読まないこと", () => {
+    expect(blocksOf("---\ntitle: 夏\n---\n\n本文")).not.toContain("yaml");
+  });
+
+  test("数式とハイライトを、書いた文字のまま読むこと", () => {
+    const source = "$a^2$ と ==大事== と H~2~O";
+
+    expect(phrasesOf(source)).toEqual([`text:${source}`]);
+  });
+});
