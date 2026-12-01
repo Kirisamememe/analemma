@@ -15,6 +15,7 @@ import { EditorView, type KeyBinding, keymap } from "@codemirror/view";
 
 import { wysiwygLooks } from "../wysiwyg/wysiwyg-looks";
 import { wysiwygTheme } from "../wysiwyg/wysiwyg-theme";
+import { indentListItem, outdentListItem } from "./list-indent";
 import { markdownLanguage } from "./markdown-language";
 import { relayOf, relayToOwner } from "./text-relay";
 
@@ -46,7 +47,14 @@ type Pair = {
   readonly follower: EditorView;
 };
 
-const shared: Extension = [markdownLanguage.extension, EditorView.lineWrapping];
+const shared: Extension = [
+  markdownLanguage.extension,
+  EditorView.lineWrapping,
+  keymap.of([
+    { key: "Tab", run: indentListItem },
+    { key: "Shift-Tab", run: outdentListItem },
+  ]),
+];
 
 const dispatchAll = (
   specs: readonly TransactionSpec[],
