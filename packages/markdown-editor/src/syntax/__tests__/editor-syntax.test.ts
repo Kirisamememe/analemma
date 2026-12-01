@@ -40,7 +40,11 @@ type Block = {
   readonly inner: readonly string[];
 };
 
-const published = createMarkdownParser();
+const KNOWN_DIRECTIVE = "image";
+
+const published = createMarkdownParser({
+  directives: [{ name: KNOWN_DIRECTIVE }],
+});
 
 const EDITOR_KINDS: Readonly<Record<string, string>> = {
   Paragraph: "paragraph",
@@ -66,6 +70,7 @@ const EDITOR_KINDS: Readonly<Record<string, string>> = {
   LinkReference: "definition",
   Table: "table",
   FootnoteDefinition: "footnote",
+  DirectiveFence: "paragraph",
 };
 
 const PUBLISHED_KINDS: Readonly<Record<string, string>> = {
@@ -87,8 +92,19 @@ const outlineOf = ({ first, inner, kind, last }: Block): string =>
 const siblingsFrom = (node: SyntaxNode | null): SyntaxNode[] =>
   node === null ? [] : [node, ...siblingsFrom(node.nextSibling)];
 
+const leafDirectiveKind = (node: SyntaxNode, source: string): string => {
+  const name = node.getChild("DirectiveName");
+
+  return name !== null && source.slice(name.from, name.to) === KNOWN_DIRECTIVE
+    ? "leafDirective"
+    : "paragraph";
+};
+
 const editorOutline = (node: SyntaxNode, source: string): string[] => {
-  const kind = EDITOR_KINDS[node.name];
+  const kind =
+    node.name === "LeafDirective"
+      ? leafDirectiveKind(node, source)
+      : EDITOR_KINDS[node.name];
 
   if (kind === undefined) {
     return [];
@@ -279,6 +295,42 @@ describe("公開サイトと同じ解析器との見比べ", () => {
     ["名前に全角の空白がある脚注", "[^注\u3000釈]: 中身"],
     ["名前に `[` がある、脚注に似た行", "[^a[b]: 中身"],
     ["名前がバックスラッシュで終わる、脚注に似た行", "[^a\\]: 中身"],
+    ["画像の directive", "前\n\n::image[説明 **強調**]{#a}\n\n後"],
+    ["段落に続く directive", "本文\n::image{#a}\n続き"],
+    ["2つ続く directive", "::image{#a}\n::image{#b}"],
+    ["知らない名前の directive", "本文\n::video{#v}\n続き"],
+    ["3つ字下げした directive", "   ::image{#a}"],
+    ["4つ字下げした、directive に似た行", "    ::image{#a}"],
+    ["引用の中の directive", "> ::image{#a}"],
+    ["箇条書きの中の directive", "- ::image{#a}\n- a\n  ::image{#b}"],
+    ["箇条書きの次の行の directive", "- a\n::image{#a}"],
+    ["脚注の定義の中の directive", "[^1]: ::image{#a}"],
+    ["表の次の行の directive", `${TABLE}\n::image{#a}`],
+    ["directive の次の行の水平線", "::image{#a}\n---"],
+    ["引用の次の行の directive", "> 本文\n::image{#a}"],
+    ["HTML のブロックの中の、directive に似た行", "<div>\n::image{#a}\n</div>"],
+    ["フェンスのコードの中の、directive に似た行", "```\n::image{#a}\n```"],
+    ["container の directive", ":::note\n中身\n:::\n\n後"],
+    ["閉じていない container の directive", ":::note\n中身"],
+    ["段落に続く container の directive", "本文\n:::note\n中身\n:::\n後"],
+    ["container の directive の中の箇条書き", ":::note\n- a\n- b\n:::"],
+    ["入れ子の container の directive", ":::note\n:::inner\nx\n:::\n:::"],
+    ["コロンが多い閉じる行", ":::note\n中身\n::::::"],
+    [
+      "箇条書きの中の container の directive",
+      "- 項目\n\n  :::note\n  中\n  :::",
+    ],
+    [
+      "`[ ]` と `{ }` がある container の directive",
+      ":::note[題]{.x}\n中身\n:::",
+    ],
+    ["container の directive の中の字下げのコード", ":::note\n    code\n:::"],
+    ["開く行の次の行の水平線", ":::note\n---"],
+    ["閉じる行の次の行の水平線", ":::note\n中\n:::\n---"],
+    ["4つ字下げした閉じる行", ":::note\n中\n    :::"],
+    ["後ろに文字がある閉じる行", ":::note\n中身\n::: 後"],
+    ["後ろに文字がある開く行", ":::note 後ろ\n中身"],
+    ["引用の中の container の directive", "> :::note\n> 中\n> :::"],
   ] as const) {
     test(`「${label}」を、同じブロックとして読むこと`, () => {
       expect(readByEditor(source)).toEqual(readByPublished(source));
@@ -318,6 +370,44 @@ describe("公開サイトと同じ解析器と違う読み方", () => {
       "list@1[item@1[paragraph@1-1 list@2[item@2[paragraph@2-2]]]]",
     ]);
     expect(readByPublished(source)).toEqual(["list@1[item@1[paragraph@1-2]]"]);
+  });
+  test("開いている container の directive が無くても、`:::` だけの行を、1つのブロックとして読むこと", () => {
+    const source = "本文\n:::";
+
+    expect(readByEditor(source)).toEqual(["paragraph@1-1", "paragraph@2-2"]);
+    expect(readByPublished(source)).toEqual(["paragraph@1-2"]);
+  });
+
+  test("開く行よりコロンが少ない `:::` だけの行も、1つのブロックとして読むこと", () => {
+    const source = "::::note\n:::\nx\n::::";
+
+    expect(readByEditor(source)).toEqual([
+      "paragraph@1-1",
+      "paragraph@2-2",
+      "paragraph@3-3",
+      "paragraph@4-4",
+    ]);
+    expect(readByPublished(source)).toEqual([
+      "paragraph@1-1",
+      "paragraph@2-3",
+      "paragraph@4-4",
+    ]);
+  });
+
+  test("フェンスのコードの中の `:::` だけの行では、container の directive を閉じないこと", () => {
+    const source = ":::note\n```\n:::\n```\n:::";
+
+    expect(readByEditor(source)).toEqual([
+      "paragraph@1-1",
+      "code@2-4",
+      "paragraph@5-5",
+    ]);
+    expect(readByPublished(source)).toEqual([
+      "paragraph@1-1",
+      "code@2-3",
+      "paragraph@3-3",
+      "code@4-5",
+    ]);
   });
 });
 
