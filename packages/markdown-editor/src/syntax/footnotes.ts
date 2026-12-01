@@ -3,13 +3,16 @@ import type { Line, MarkdownConfig } from "@lezer/markdown";
 import { inlineParser } from "./inline-parser";
 
 const LABEL = /^\[\^(?:\\[\[\\\]]|\\(?![\[\\\]])|[^\t\n\r \[\\\]])+\]/v;
+const LINK_TAIL = /^(?:\(|\[(?!\]))/v;
 const CONTINUATION_INDENT = 4;
 const EXCLAMATION_MARK = 33;
-const OPENING_PARENTHESIS = 40;
 const OPENING_BRACKET = 91;
 const CARET = 94;
 
 const labelIn = (text: string): string | undefined => LABEL.exec(text)?.[0];
+
+const mayContinueImage = (tail: string): boolean =>
+  LINK_TAIL.test(tail) && labelIn(tail) === undefined;
 
 const markerLengthAt = (line: Line): number | undefined => {
   if (
@@ -87,14 +90,11 @@ export const footnotes: MarkdownConfig = {
           return -1;
         }
 
-        const after = cx.char(start + label.length);
+        const end = start + label.length;
 
-        return start > pos &&
-          (after === OPENING_PARENTHESIS || after === OPENING_BRACKET)
+        return start > pos && mayContinueImage(cx.slice(end, cx.end))
           ? -1
-          : cx.addElement(
-              cx.elt("FootnoteReference", start, start + label.length),
-            );
+          : cx.addElement(cx.elt("FootnoteReference", start, end));
       },
     }),
   ],

@@ -97,6 +97,8 @@ describe("公開サイトと同じ解析器との、行の中の記法の見比�
     ["半角の感嘆符の直後の脚注の参照", "要確認![^1]"],
     ["2つの半角の感嘆符の直後の脚注の参照", "要確認!![^1]"],
     ["半角の感嘆符の直後の脚注の参照が、2つ続くもの", "![^1]![^2]"],
+    ["半角の感嘆符の直後に、隣り合う脚注の参照が続くもの", "要確認![^1][^2]"],
+    ["半角の感嘆符と、脚注の参照と、空の角括弧", "要確認![^1][]"],
     ["全角の感嘆符の直後の脚注の参照", "要確認！[^1]"],
     ["alt が脚注の名前の形の画像", "![^1](https://example.com/a.png)"],
     ["半角の感嘆符と、脚注の名前の形と、定義のある名前", "![^1][ref]"],
@@ -152,6 +154,20 @@ describe("公開サイトと同じ解析器と違う、行の中の記法の読�
     const source = `要確認![^1](補足 説明)${DEFINITIONS}`;
 
     expect(readByEditor(source)).toEqual(["image:![^1]"]);
+    expect(readByPublished(source)).toEqual(["footnote:[^1]"]);
+  });
+
+  test("`![^名前]` の直後の `[名前]` に定義が無くても、画像として読むこと", () => {
+    const source = `要確認![^1][無い名前]${DEFINITIONS}`;
+
+    expect(readByEditor(source)).toEqual(["image:![^1][無い名前]"]);
+    expect(readByPublished(source)).toEqual(["footnote:[^1]"]);
+  });
+
+  test("`[文字]` の直後の脚注の参照を、参照リンクの名前として読むこと", () => {
+    const source = `配列[0][^1]${DEFINITIONS}`;
+
+    expect(readByEditor(source)).toEqual(["link:[0][^1]"]);
     expect(readByPublished(source)).toEqual(["footnote:[^1]"]);
   });
 });
