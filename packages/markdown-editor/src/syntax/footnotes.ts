@@ -1,4 +1,4 @@
-import type { Line, MarkdownConfig } from "@lezer/markdown";
+import type { InlineContext, Line, MarkdownConfig } from "@lezer/markdown";
 
 import { inlineParser } from "./inline-parser";
 
@@ -7,12 +7,18 @@ const LINK_TAIL = /^(?:\(|\[(?!\]))/v;
 const CONTINUATION_INDENT = 4;
 const EXCLAMATION_MARK = 33;
 const OPENING_BRACKET = 91;
+const CLOSING_BRACKET = 93;
 const CARET = 94;
 
 const labelIn = (text: string): string | undefined => LABEL.exec(text)?.[0];
 
 const mayContinueImage = (tail: string): boolean =>
   LINK_TAIL.test(tail) && labelIn(tail) === undefined;
+
+const isBeforeLabel = (cx: InlineContext, pos: number): boolean =>
+  cx.char(pos + 1) === OPENING_BRACKET &&
+  cx.char(pos + 2) === CARET &&
+  labelIn(cx.slice(pos + 1, cx.end)) !== undefined;
 
 const markerLengthAt = (line: Line): number | undefined => {
   if (
@@ -97,6 +103,12 @@ export const footnotes: MarkdownConfig = {
           ? -1
           : cx.addElement(cx.elt("FootnoteReference", start, end));
       },
+    }),
+    inlineParser({
+      name: "BracketBeforeFootnote",
+      before: "LinkEnd",
+      starts: [CLOSING_BRACKET],
+      read: ({ cx, pos }) => (isBeforeLabel(cx, pos) ? pos + 1 : -1),
     }),
   ],
 };
