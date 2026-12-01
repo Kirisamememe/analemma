@@ -176,6 +176,12 @@ export const ja = {
   "tagManager.inUse": "このタグが付いた画像があるため、削除できません。",
   "tagManager.editFailed":
     "タグの変更を保存できませんでした。もう一度試してください。",
+  "tagManager.pinFailed":
+    "タグの固定状態を変えられませんでした。もう一度試してください。",
+  "tagManager.orderMismatch":
+    "固定タグがほかで変わったため、最新の一覧を読み込み直しました。",
+  "tagManager.reorderFailed":
+    "固定タグの並びを保存できませんでした。もう一度試してください。",
   "tagManager.loadFailed": "タグを読み込めませんでした",
   "tagManager.emptyTitle": "タグはまだありません",
   "tagManager.emptyDescription": "作ったタグは、ここに並びます。",

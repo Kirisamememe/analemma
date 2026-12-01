@@ -79,6 +79,8 @@ export const createImageRoutes = (
     | {
         /** 未使用のものも含む、作った順のタグ。 */
         readonly tags: readonly TagSeed[];
+        /** 最初に固定しておくタグの ID の並び。 */
+        readonly pinned?: readonly string[];
         /** 最初に登録してある画像。 */
         readonly images?: readonly FakeImageSeed[];
       } = [],
@@ -129,6 +131,7 @@ export const createImageRoutes = (
     update: (apply) => {
       images = images.map((image) => apply(image));
     },
+    pinned: "tags" in library ? (library.pinned ?? []) : [],
   });
 
   const overrides: ReplyOverrides = {};

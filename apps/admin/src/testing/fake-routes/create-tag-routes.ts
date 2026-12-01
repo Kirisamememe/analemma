@@ -14,6 +14,8 @@ type Library = {
   readonly images: () => readonly FakeImage[];
   /** タグ編集後の画像を反映する操作。 */
   readonly update: (apply: (image: FakeImage) => FakeImage) => void;
+  /** 最初に固定しておくタグの ID の並び。 */
+  readonly pinned?: readonly string[];
 };
 
 /** 管理用のタグと画像への割り当てを保持する、テストと story 用の応答。 */
@@ -28,7 +30,9 @@ export const createTagRoutes = (
     ].map((tag) => [tag.id, tag]),
   ); // 作った順
 
-  let pinned: readonly string[] = [];
+  let pinned: readonly string[] = (library.pinned ?? []).filter((id) =>
+    tags.has(id),
+  );
 
   const usedBy = (tagId: string) =>
     library
