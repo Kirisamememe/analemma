@@ -122,7 +122,7 @@ describe("定義に無い leaf の directive", () => {
 
   test.each([
     ["引用", "> ::video{#v}"],
-    ["箇条書き", "- 項目\n\n  ::video{#v}"],
+    ["箇条書き", "- 一つ目\n\n  ::video{#v}"],
     ["脚注の定義", "本文[^1]\n\n[^1]: 脚注\n\n    ::video{#v}"],
   ])("%sの中でも、誤りにすること", (_place, source) => {
     const { issues } = resolve(source);

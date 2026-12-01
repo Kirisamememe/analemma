@@ -1,4 +1,4 @@
-/** 知らない名前のブロックの directive を表す、誤りのコード。 */
+/** 対応する定義が無い、ブロックの directive を表す、誤りのコード。 */
 export const UNKNOWN_DIRECTIVE = "unknown-directive";
 
 /** 本文の誤り。 */

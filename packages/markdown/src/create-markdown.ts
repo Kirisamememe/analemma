@@ -7,7 +7,7 @@ import { resolveDirectives } from "./parse/resolve-directives";
 
 /** `createMarkdown` に渡す設定。 */
 export type MarkdownOptions = {
-  /** 本文で使える、ブロックの directive の定義。 */
+  /** 本文で使える、leaf の directive の定義。 */
   readonly directives?: readonly DirectiveDefinition[];
 };
 

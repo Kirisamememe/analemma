@@ -33,7 +33,7 @@ describe("GFM", () => {
     ]);
   });
 
-  test("タスクリストの項目の、済みと未済を読むこと", () => {
+  test("タスクリストのチェックの有無を読むこと", () => {
     const [list] = readSyntax("- [x] 済\n- [ ] 未").children;
 
     expect(
@@ -108,14 +108,18 @@ describe("ブロックの directive", () => {
     });
   });
 
-  test("`:::` の後ろに空白がある行を、directive として読まないこと", () => {
+  test("最初の行の `:::` と名前の間に空白があると、directive として読まないこと", () => {
     expect(blocksOf("::: tip\n本文\n:::")).toEqual(["paragraph"]);
   });
 });
 
 describe("読まない記法", () => {
-  test("frontmatter を、メタデータとして読まないこと", () => {
-    expect(blocksOf("---\ntitle: 夏\n---\n\n本文")).not.toContain("yaml");
+  test("frontmatter を、メタデータとして読まず、水平線と見出しとして読むこと", () => {
+    expect(blocksOf("---\ntitle: 夏\n---\n\n本文")).toEqual([
+      "thematicBreak",
+      "heading",
+      "paragraph",
+    ]);
   });
 
   test("数式とハイライトを、書いた文字のまま読むこと", () => {

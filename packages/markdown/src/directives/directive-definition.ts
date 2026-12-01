@@ -14,7 +14,7 @@ export type DirectiveFault = {
   readonly values?: Readonly<Record<string, string>>;
 };
 
-/** ブロックの directive の定義。 */
+/** leaf の directive(`::名前`)の定義。 */
 export type DirectiveDefinition = {
   /** directive の名前。 */
   readonly name: string;
