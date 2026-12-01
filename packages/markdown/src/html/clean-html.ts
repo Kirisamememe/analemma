@@ -1,0 +1,48 @@
+import type { Nodes, Root, RootContent } from "hast";
+import { raw } from "hast-util-raw";
+import { type Schema, defaultSchema, sanitize } from "hast-util-sanitize";
+import type { VFile } from "vfile";
+
+import { SLOT_INDEX } from "./directive-slots";
+
+/** 許可の一覧を通すのに使うもの。 */
+export type CleanContext = {
+  /** 本文の文字列を持つファイル。 */
+  readonly file: VFile;
+  /** 許可の一覧。 */
+  readonly schema: Schema;
+};
+
+/** 許可の一覧を通す前と、通した後の構文木。 */
+export type Cleaned = {
+  /** 本文の HTML を要素にした、通す前の構文木。 */
+  readonly before: Root;
+  /** 許可した要素と属性だけを残した構文木。 */
+  readonly after: Root;
+};
+
+/** id と name の前に付く文字列。 */
+export const CLOBBER_PREFIX = defaultSchema.clobberPrefix ?? "";
+
+const rootOf = (node: Nodes): Root =>
+  node.type === "root" ? node : { type: "root", children: [node] };
+
+/** 本文の HTML に使う許可の一覧に、場所取りの要素を足す。 */
+export const schemaFor = (slotTag: string): Schema => ({
+  ...defaultSchema,
+  attributes: { ...defaultSchema.attributes, [slotTag]: [SLOT_INDEX] },
+  strip: [...(defaultSchema.strip ?? []), "style"],
+  tagNames: [...(defaultSchema.tagNames ?? []), slotTag],
+});
+
+/** 本文の HTML を要素にし、許可した要素と属性だけを残す。 */
+export const cleanHtml = (
+  children: readonly RootContent[],
+  { file, schema }: CleanContext,
+): Cleaned => {
+  const before = rootOf(
+    raw({ type: "root", children: [...children] }, { file }),
+  );
+
+  return { before, after: rootOf(sanitize(before, schema)) };
+};

@@ -1,0 +1,161 @@
+import { describe, expect, test } from "bun:test";
+
+import { createMarkdown } from "../../create-markdown";
+import type { MarkdownIssue } from "../../markdown-issue";
+import {
+  DISALLOWED_HTML_ATTRIBUTE,
+  DISALLOWED_HTML_ELEMENT,
+} from "../disallowed-html";
+import { toHtml } from "../to-html";
+
+const markdown = createMarkdown();
+
+const htmlOf = (source: string): string =>
+  toHtml(markdown.render(markdown.parse(source)).tree);
+
+const issuesOf = (source: string): readonly MarkdownIssue[] =>
+  markdown.render(markdown.parse(source)).issues;
+
+describe("許可した HTML", () => {
+  for (const { html, source } of [
+    { source: "1行目<br>2行目", html: "<p>1行目<br>2行目</p>" },
+    {
+      source: "<kbd>Ctrl</kbd> + <kbd>C</kbd>",
+      html: "<p><kbd>Ctrl</kbd> + <kbd>C</kbd></p>",
+    },
+    {
+      source: "<ruby>漢字<rt>かんじ</rt></ruby>",
+      html: "<p><ruby>漢字<rt>かんじ</rt></ruby></p>",
+    },
+    {
+      source: "<details><summary>詳細</summary>\n\n本文\n\n</details>",
+      html: "<details><summary>詳細</summary>\n<p>本文</p>\n</details>",
+    },
+    {
+      source: "<div align=center>中央</div>",
+      html: '<div align="center">中央</div>',
+    },
+    {
+      source: '<img src="https://example.com/a.png" width="300" alt="海">',
+      html: '<img src="https://example.com/a.png" width="300" alt="海">',
+    },
+  ]) {
+    test(`「${source}」を通し、誤りにしないこと`, () => {
+      expect(htmlOf(source)).toBe(html);
+      expect(issuesOf(source)).toEqual([]);
+    });
+  }
+});
+
+describe("許可していない要素", () => {
+  for (const { element, html, source } of [
+    {
+      source: "前<script>alert(1)</script>後",
+      html: "<p>前後</p>",
+      element: "script",
+    },
+    { source: "<style>p{color:red}</style>", html: "", element: "style" },
+    {
+      source: '<iframe src="https://example.com"></iframe>',
+      html: "",
+      element: "iframe",
+    },
+    { source: "<form>送信</form>", html: "送信", element: "form" },
+    { source: "<blink>点滅</blink>", html: "<p>点滅</p>", element: "blink" },
+  ]) {
+    test(`「${source}」の要素を消し、誤りにすること`, () => {
+      expect(htmlOf(source)).toBe(html);
+      expect(issuesOf(source)).toEqual([
+        {
+          code: DISALLOWED_HTML_ELEMENT,
+          start: source.indexOf("<"),
+          end: source.lastIndexOf(">") + 1,
+          values: { element },
+        },
+      ]);
+    });
+  }
+
+  test("型の山括弧を要素として読んだときも、誤りにすること", () => {
+    const source = "Vec<String> を返す関数";
+
+    expect(htmlOf(source)).toBe("<p>Vec を返す関数</p>");
+    expect(issuesOf(source).map(({ values }) => values)).toEqual([
+      { element: "string" },
+    ]);
+  });
+
+  test("HTML のコメントを消し、誤りにしないこと", () => {
+    const source = "前\n\n<!-- more -->\n\n後";
+
+    expect(htmlOf(source)).toBe("<p>前</p>\n\n<p>後</p>");
+    expect(issuesOf(source)).toEqual([]);
+  });
+});
+
+describe("許可していない属性", () => {
+  for (const { html, source, values } of [
+    {
+      source: '<div onclick="x()">a</div>',
+      html: "<div>a</div>",
+      values: { element: "div", attribute: "onclick" },
+    },
+    {
+      source: '<span style="color:red">a</span>',
+      html: "<p><span>a</span></p>",
+      values: { element: "span", attribute: "style" },
+    },
+    {
+      source: '<span class="c">a</span>',
+      html: "<p><span>a</span></p>",
+      values: { element: "span", attribute: "class" },
+    },
+    {
+      source: '<code class="language-ts x">a</code>',
+      html: '<p><code class="language-ts">a</code></p>',
+      values: { element: "code", attribute: "class" },
+    },
+    {
+      source: "[x](javascript:alert(1))",
+      html: "<p><a>x</a></p>",
+      values: { element: "a", attribute: "href" },
+    },
+    {
+      source: '<img src="https://example.com/a.png" srcset="a 1x">',
+      html: '<img src="https://example.com/a.png">',
+      values: { element: "img", attribute: "srcset" },
+    },
+  ]) {
+    test(`「${source}」の属性を消し、誤りにすること`, () => {
+      expect(htmlOf(source)).toBe(html);
+      expect(issuesOf(source)).toEqual([
+        {
+          code: DISALLOWED_HTML_ATTRIBUTE,
+          start: 0,
+          end: source.length,
+          values,
+        },
+      ]);
+    });
+  }
+
+  test("id の前に、決まった文字列を付け、誤りにしないこと", () => {
+    const source = '<h2 id="top">見出し</h2>';
+
+    expect(htmlOf(source)).toBe('<h2 id="user-content-top">見出し</h2>');
+    expect(issuesOf(source)).toEqual([]);
+  });
+});
+
+describe("誤りの位置", () => {
+  test("本文の文字列の中の、要素の始まりから終わりまでを指すこと", () => {
+    const source =
+      '前の段落\n\n中 <span class="c">s</span> と <blink>b</blink>';
+
+    const slices = issuesOf(source).map(({ end, start }) =>
+      source.slice(start, end),
+    );
+
+    expect(slices).toEqual(['<span class="c">s</span>', "<blink>b</blink>"]);
+  });
+});

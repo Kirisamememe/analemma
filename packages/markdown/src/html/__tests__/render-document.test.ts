@@ -1,0 +1,192 @@
+import { describe, expect, test } from "bun:test";
+
+import { type MarkdownOptions, createMarkdown } from "../../create-markdown";
+import type { DirectiveDefinition } from "../../directives/directive-definition";
+import { toHtml } from "../to-html";
+
+const NOT_FOUND = "not-found";
+
+const figure: DirectiveDefinition = {
+  name: "figure",
+  render: ({ attributes, children }) =>
+    attributes["id"] === "missing"
+      ? { fault: { code: NOT_FOUND, values: { id: "missing" } } }
+      : {
+          nodes: [
+            {
+              type: "element",
+              tagName: "figure",
+              properties: { className: ["wide"], dataId: attributes["id"] },
+              children: [...children],
+            },
+          ],
+        },
+};
+
+const DEFAULTS: MarkdownOptions = { directives: [figure] };
+
+/** 描いた結果のうち、テストで確かめるもの。 */
+type Outcome = {
+  /** HTML の文字列。 */
+  readonly html: string;
+  /** 誤りのコード。 */
+  readonly codes: readonly string[];
+};
+
+const render = (source: string, options = DEFAULTS): Outcome => {
+  const markdown = createMarkdown(options);
+  const { issues, tree } = markdown.render(markdown.parse(source));
+
+  return { html: toHtml(tree), codes: issues.map(({ code }) => code) };
+};
+
+describe("Markdown の記法", () => {
+  test("見出し・強調・リンクを、HTML の要素にすること", () => {
+    expect(render("# 夏の**記録**\n\n[港](/harbor)に着いた。").html).toBe(
+      '<h1>夏の<strong>記録</strong></h1>\n<p><a href="/harbor">港</a>に着いた。</p>',
+    );
+  });
+
+  test("コードブロックの言語を、class に残すこと", () => {
+    expect(render("```ts\nconst a = 1;\n```").html).toBe(
+      '<pre><code class="language-ts">const a = 1;\n</code></pre>',
+    );
+  });
+
+  test("表のそろえ方を、セルの属性に残すこと", () => {
+    expect(render("| 名前 | 値 |\n| :--- | ---: |\n| a | 1 |").html).toContain(
+      '<td align="right">1</td>',
+    );
+  });
+
+  test("参照リンクを、定義の URL へのリンクにすること", () => {
+    expect(render("着いたのは[港][map]。\n\n[map]: /summer").html).toBe(
+      '<p>着いたのは<a href="/summer">港</a>。</p>',
+    );
+  });
+});
+
+describe("脚注", () => {
+  const source = "本文[^a]と、もう一度[^a]。\n\n[^a]: 脚注の中身。";
+
+  test("参照のリンク先と、脚注の id が一致すること", () => {
+    const { html } = render(source);
+
+    expect(html).toContain('href="#user-content-fn-a"');
+    expect(html).toContain('<li id="user-content-fn-a">');
+  });
+
+  test("本文へ戻るリンク先と、参照の id が一致すること", () => {
+    const { html } = render(source);
+
+    expect(html).toContain('href="#user-content-fnref-a"');
+    expect(html).toContain('id="user-content-fnref-a"');
+    expect(html).toContain('href="#user-content-fnref-a-2"');
+    expect(html).toContain('id="user-content-fnref-a-2"');
+  });
+
+  test("渡した見出しと、戻るリンクの名前を使うこと", () => {
+    const { html } = render(source, {
+      footnotes: {
+        heading: "脚注",
+        back: (footnote, reference) =>
+          `脚注 ${String(footnote)} の参照 ${String(reference)} へ戻る`,
+      },
+    });
+
+    expect(html).toContain(">脚注</h2>");
+    expect(html).toContain('aria-label="脚注 1 の参照 1 へ戻る"');
+    expect(html).toContain('aria-label="脚注 1 の参照 2 へ戻る"');
+  });
+});
+
+describe("directive", () => {
+  test("定義が描いた要素を、directive の場所に置くこと", () => {
+    expect(render("前\n\n::figure[港の**朝**]{#a}\n\n後").html).toBe(
+      '<p>前</p>\n<figure class="wide" data-id="a">港の<strong>朝</strong></figure>\n<p>後</p>',
+    );
+  });
+
+  test("許可した HTML の要素の中でも、directive を描くこと", () => {
+    expect(
+      render("<details><summary>詳細</summary>\n\n::figure{#a}\n\n</details>")
+        .html,
+    ).toBe(
+      '<details><summary>詳細</summary>\n<figure class="wide" data-id="a"></figure>\n</details>',
+    );
+  });
+
+  test("`[ ]` の中の、許可していない HTML を消してから、定義に渡すこと", () => {
+    const { codes, html } = render(
+      "::figure[<script>alert(1)</script><b onclick=x>太字</b>]{#a}",
+    );
+
+    expect(html).toBe('<figure class="wide" data-id="a"><b>太字</b></figure>');
+    expect(codes).toEqual([
+      "disallowed-html-element",
+      "disallowed-html-attribute",
+    ]);
+  });
+
+  test("`[ ]` の中で閉じていない要素が、後ろの本文を巻き込まないこと", () => {
+    expect(render("::figure[<div>閉じない]{#a}\n\n後ろの段落").html).toBe(
+      '<figure class="wide" data-id="a"><div>閉じない</div></figure>\n<p>後ろの段落</p>',
+    );
+  });
+
+  test("`[ ]` の中の参照リンクと脚注を、本文の定義から引くこと", () => {
+    const { html } = render(
+      "::figure[出典[^1]と[地図][map]]{#a}\n\n[^1]: 中身。\n\n[map]: /map",
+    );
+
+    expect(html).toContain('<a href="/map">地図</a>');
+    expect(html).toContain('href="#user-content-fn-1"');
+  });
+
+  test("描けなかった directive を誤りにし、何も置かないこと", () => {
+    const directive = "::figure[説明]{#missing}";
+    const source = `前\n\n${directive}\n\n後`;
+    const markdown = createMarkdown({ directives: [figure] });
+    const { issues, tree } = markdown.render(markdown.parse(source));
+
+    expect(toHtml(tree)).toBe("<p>前</p>\n\n<p>後</p>");
+    expect(issues).toEqual([
+      {
+        code: NOT_FOUND,
+        start: source.indexOf(directive),
+        end: source.indexOf(directive) + directive.length,
+        values: { id: "missing" },
+      },
+    ]);
+  });
+
+  test("描き方の無い定義の directive は、何も置かないこと", () => {
+    expect(
+      render("前\n\n::figure{#a}", { directives: [{ name: "figure" }] }),
+    ).toEqual({ html: "<p>前</p>\n", codes: [] });
+  });
+
+  test("本文に書いた、場所取りと同じ名前の要素を、directive として描かないこと", () => {
+    const { codes, html } = render(
+      '<markdown-directive data-slot="0">偽</markdown-directive>\n\n::figure{#a}',
+    );
+
+    expect(html).toBe('<p>偽</p>\n<figure class="wide" data-id="a"></figure>');
+    expect(codes).toEqual(["disallowed-html-element"]);
+  });
+});
+
+describe("誤りの一覧", () => {
+  test("解析で見つけた誤りと、変換で見つけた誤りを、本文の順に並べること", () => {
+    const { codes } = render(
+      "<blink>a</blink>\n\n::video{#v}\n\n::figure{#missing}\n\n<font>b</font>",
+    );
+
+    expect(codes).toEqual([
+      "disallowed-html-element",
+      "unknown-directive",
+      NOT_FOUND,
+      "disallowed-html-element",
+    ]);
+  });
+});
