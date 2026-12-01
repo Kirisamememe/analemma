@@ -11,6 +11,8 @@ import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { QueryContent } from "@/components/query-content";
 import { EditTagDialog } from "@/features/tags/edit-tag-dialog";
+import { useTagPin } from "@/features/tags/hooks/use-tag-pin";
+import { applyTagChange } from "@/features/tags/logic/apply-tag-change";
 import type { TagEdit } from "@/features/tags/queries/manage-tags";
 import { TagList } from "@/features/tags/tag-list";
 import { useTranslate } from "@/i18n/use-translate";
@@ -29,6 +31,7 @@ export const TagManager = (): ReactNode => {
   const [edit, setEdit] = useState<TagEdit>();
   const [opened, setOpened] = useState(false);
   const [visit, setVisit] = useState(0);
+  const { pending, isUpdating, pin, reorder } = useTagPin();
 
   const open = (next: TagEdit): void => {
     setEdit(next);
@@ -37,6 +40,7 @@ export const TagManager = (): ReactNode => {
   };
 
   const tags = query._tag === "Loaded" ? query.data.tags : [];
+  const displayed = applyTagChange(tags, pending);
 
   return (
     <FocusScope>
@@ -58,15 +62,21 @@ export const TagManager = (): ReactNode => {
             query={query}
             failedTitle={t("tagManager.loadFailed")}
           >
-            {(data) =>
-              data.tags.length === 0 ? (
+            {() =>
+              displayed.length === 0 ? (
                 <EmptyState
                   description={t("tagManager.emptyDescription")}
                   icon="tag"
                   title={t("tagManager.emptyTitle")}
                 />
               ) : (
-                <TagList tags={data.tags} onEdit={open} />
+                <TagList
+                  isPinDisabled={isUpdating}
+                  onEdit={open}
+                  onPin={pin}
+                  onReorder={reorder}
+                  tags={displayed}
+                />
               )
             }
           </QueryContent>

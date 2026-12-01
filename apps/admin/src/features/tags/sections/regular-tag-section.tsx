@@ -1,0 +1,62 @@
+import type { ReactNode } from "react";
+
+import { Heading, Stack } from "@analemma/ui/layout";
+import {
+  ActionList,
+  TransitionItem,
+} from "@analemma/ui/primitives/collections";
+
+import { tagTransitionName } from "@/features/tags/logic/apply-tag-change";
+import type { TagEdit } from "@/features/tags/queries/manage-tags";
+import { TagRow } from "@/features/tags/tag-row";
+import { useTranslate } from "@/i18n/use-translate";
+import type { Tag } from "@/queries/tags-query";
+
+type Props = {
+  /** 使用枚数の多い順に並べた普通のタグ。 */
+  tags: readonly Tag[];
+  /** 見出しを出すか(固定タグがあるときだけ出す)。 */
+  showHeading: boolean;
+  /** 固定・解除の操作を止めているか。 */
+  isPinDisabled: boolean;
+  /** タグの編集・確認を始める関数。 */
+  onEdit: (edit: TagEdit) => void;
+  /** タグを固定する関数。 */
+  onPin: (id: string) => void;
+};
+
+/** 普通のタグの一覧。 */
+export const RegularTagSection = ({
+  tags,
+  showHeading,
+  isPinDisabled,
+  onEdit,
+  onPin,
+}: Props): ReactNode => {
+  const t = useTranslate();
+
+  return (
+    <Stack as="section" gap={4}>
+      {showHeading && (
+        <TransitionItem name="tag-section-regular">
+          <Heading level={2}>{t("tagManager.regularTitle")}</Heading>
+        </TransitionItem>
+      )}
+      <ActionList>
+        {tags.map((tag) => (
+          <TransitionItem as="li" key={tag.id} name={tagTransitionName(tag.id)}>
+            <TagRow
+              id={tag.id}
+              name={tag.name}
+              pinned={tag.pinned}
+              imageCount={tag.imageCount}
+              isPinDisabled={isPinDisabled}
+              onEdit={onEdit}
+              onPin={onPin}
+            />
+          </TransitionItem>
+        ))}
+      </ActionList>
+    </Stack>
+  );
+};

@@ -4,7 +4,6 @@ import { afterEach, expect, spyOn, test } from "bun:test";
 
 import * as buttons from "@analemma/ui/primitives/button";
 
-import * as prints from "@/features/images/ui/tags/tag-prints";
 import * as tagList from "@/features/tags/tag-list";
 import type { FakeReply } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
@@ -15,11 +14,13 @@ import { sampleImage } from "@/testing/sample-images";
 afterEach(cleanup);
 
 const mountain = { id: crypto.randomUUID(), name: "山" };
+const water = { id: crypto.randomUUID(), name: "水辺" };
 const unused = { id: crypto.randomUUID(), name: "プリント候補" };
 
-const createServer = () =>
+const createServer = (pinned: readonly string[] = []) =>
   createImageRoutes({
     tags: [mountain, unused],
+    pinned,
     images: [
       {
         title: "稜線",
@@ -34,6 +35,11 @@ const button = (name: string) => screen.getByRole("button", { name });
 const rows = () =>
   within(screen.getByRole("main"))
     .getAllByRole("listitem")
+    .map((row) => row.textContent);
+
+const pinnedRows = () =>
+  within(screen.getByRole("grid", { name: "固定タグ" }))
+    .getAllByRole("row")
     .map((row) => row.textContent);
 
 const findRow = (name: string) =>
@@ -55,19 +61,12 @@ test("名前が重複している間は保存を止めて、作成・改名・�
       ([props]) => props["aria-label"] === "プリント候補の名前を変更",
     ).length;
 
-  using thumbnails = spyOn(prints, "TagPrints");
-
-  const mountainRenders = () =>
-    thumbnails.mock.calls.filter(([{ sources }]) => sources.length > 0).length;
-
   const user = userEvent.setup();
   const rendered = spyOn(tagList, "TagList");
 
   try {
     renderApp({ path: "/tags", routes: createServer().routes });
     await findRow("山");
-    const initial = mountainRenders();
-    expect(initial).toBeGreaterThan(0);
     const other = otherRename();
     expect(other).toBeGreaterThan(0);
     await user.click(button("タグを追加"));
@@ -81,13 +80,14 @@ test("名前が重複している間は保存を止めて、作成・改名・�
     expect(rendered.mock.calls.length).toBe(before);
     await user.click(button("保存"));
     await findRow("海");
-    expect(mountainRenders()).toBe(initial);
+    expect(screen.getByText("「海」を追加しました。")).toBeDefined();
     await user.click(button("山の名前を変更"));
     const rename = screen.getByRole("textbox", { name: /タグ名/v });
     await user.clear(rename);
     await user.type(rename, "山並み");
     await user.click(button("保存"));
     await findRow("山並み");
+    expect(screen.getByText("「山並み」に名前を変更しました。")).toBeDefined();
     await user.click(button("海を削除"));
     expect(
       screen.getByRole("dialog", { name: "「海」を削除しますか？" }),
@@ -98,18 +98,21 @@ test("名前が重複している間は保存を止めて、作成・改名・�
     await waitFor(() => {
       expect(screen.queryByText("海")).toBeNull();
     });
+    expect(screen.getByText("「海」を削除しました。")).toBeDefined();
     await waitFor(() => {
       expect(document.activeElement).toBe(button("タグを追加"));
     });
-    expect(rows()).toEqual(["山並み1枚", `${unused.name}0枚`]);
+    expect(rows()).toEqual([
+      "山並み画像 1固定名前を変更",
+      `${unused.name}未使用固定名前を変更削除`,
+    ]);
     expect(otherRename()).toBe(other);
-    expect(mountainRenders()).toBe(initial);
   } finally {
     rendered.mockRestore();
   }
 });
 
-test("server が返す順のまま並べ、行には名前の変更と、使っていないタグの削除だけを置く", async () => {
+test("固定タグが無ければ固定タグの欄を出さず、行に固定・改名・未使用の削除を置く", async () => {
   const routes = createImageRoutes({
     tags: [unused, mountain],
     images: [{ title: "稜線", tags: [mountain] }],
@@ -117,17 +120,170 @@ test("server が返す順のまま並べ、行には名前の変更と、使っ�
 
   renderApp({ path: "/tags", routes });
   const row = await findRow("山");
-  expect(rows()).toEqual(["山1枚", `${unused.name}0枚`]);
+  expect(screen.queryByRole("heading", { name: "固定タグ" })).toBeNull();
+  expect(screen.queryByRole("heading", { name: "普通のタグ" })).toBeNull();
+  expect(rows()).toEqual([
+    "山画像 1固定名前を変更",
+    `${unused.name}未使用固定名前を変更削除`,
+  ]);
   expect(
     within(row)
       .getAllByRole("button")
       .map((control) => control.getAttribute("aria-label")),
-  ).toEqual(["山の名前を変更"]);
+  ).toEqual(["山を固定", "山の名前を変更"]);
   expect(
     within(await findRow(unused.name))
       .getAllByRole("button")
       .map((control) => control.getAttribute("aria-label")),
-  ).toEqual([`${unused.name}の名前を変更`, `${unused.name}を削除`]);
+  ).toEqual([
+    `${unused.name}を固定`,
+    `${unused.name}の名前を変更`,
+    `${unused.name}を削除`,
+  ]);
+});
+
+test("普通のタグが無ければ、追加ボタンと固定タグの欄だけを出す", async () => {
+  const routes = createImageRoutes({
+    tags: [mountain, water],
+    pinned: [mountain.id, water.id],
+    images: [{ title: "稜線", tags: [mountain] }],
+  }).routes;
+
+  renderApp({ path: "/tags", routes });
+  await screen.findByRole("heading", { name: "固定タグ" });
+  expect(screen.queryByRole("heading", { name: "普通のタグ" })).toBeNull();
+  expect(screen.queryByText("タグはまだありません")).toBeNull();
+  expect(button("タグを追加")).toBeDefined();
+  expect(pinnedRows()).toEqual([
+    "山画像 1外す名前を変更",
+    "水辺未使用外す名前を変更削除",
+  ]);
+});
+
+test("固定は即時に移り、固定を外す操作は確認 Dialog を経て Toast で知らせる", async () => {
+  const user = userEvent.setup();
+  const server = createServer();
+  const held = Promise.withResolvers<FakeReply<"admin/tags/pin">>();
+
+  renderApp({
+    path: "/tags",
+    routes: {
+      ...server.routes,
+      "admin/tags/pin": () => held.promise,
+    },
+  });
+
+  await findRow("山");
+  await user.click(button("山を固定"));
+
+  expect(screen.getByRole("heading", { name: "固定タグ" })).toBeDefined();
+  expect(screen.getByRole("heading", { name: "普通のタグ" })).toBeDefined();
+  expect(pinnedRows()).toEqual(["山画像 1外す名前を変更"]);
+  expect(button("山の固定を外す").hasAttribute("disabled")).toBe(true);
+  expect(button(`${unused.name}を固定`).hasAttribute("disabled")).toBe(true);
+
+  await act(async () => {
+    server.routes["admin/tags/pin"]({ id: mountain.id });
+    held.resolve({ output: undefined });
+    await held.promise;
+  });
+
+  await waitFor(() => {
+    expect(button("山の固定を外す").hasAttribute("disabled")).toBe(false);
+  });
+  expect(screen.queryByRole("alert")).toBeNull();
+
+  await user.click(button("山の固定を外す"));
+  expect(
+    screen.getByRole("dialog", { name: "「山」の固定を外しますか？" }),
+  ).toBeDefined();
+  await user.click(button("キャンセル"));
+  expect(pinnedRows()).toEqual(["山画像 1外す名前を変更"]);
+
+  await user.click(button("山の固定を外す"));
+
+  const dialog = screen.getByRole("dialog", {
+    name: "「山」の固定を外しますか？",
+  });
+
+  await user.click(within(dialog).getByRole("button", { name: "外す" }));
+
+  await waitFor(() => {
+    expect(screen.queryByRole("heading", { name: "固定タグ" })).toBeNull();
+  });
+  expect(screen.getByText("「山」の固定を外しました。")).toBeDefined();
+  expect(rows()).toEqual([
+    "山画像 1固定名前を変更",
+    `${unused.name}未使用固定名前を変更削除`,
+  ]);
+});
+
+test("固定タグが1件だけのときは並べ替えできず、2件以上ならキーボードで並べ替えられる", async () => {
+  const user = userEvent.setup();
+
+  const server = createImageRoutes({
+    tags: [mountain, water, unused],
+    pinned: [mountain.id],
+    images: [{ title: "稜線", tags: [mountain, water] }],
+  });
+
+  renderApp({ path: "/tags", routes: server.routes });
+  await screen.findByRole("heading", { name: "固定タグ" });
+  const singleHandle = screen.getAllByRole("button", { name: /山/v })[0];
+  expect(singleHandle?.hasAttribute("disabled")).toBe(true);
+
+  await user.click(button("水辺を固定"));
+  await waitFor(() => {
+    expect(pinnedRows()).toEqual([
+      "山画像 1外す名前を変更",
+      "水辺画像 1外す名前を変更",
+    ]);
+  });
+
+  const handle = screen.getAllByRole("button", { name: /山/v })[0];
+  expect(handle?.hasAttribute("disabled")).toBe(false);
+  await user.click(screen.getByRole("row", { name: "山" }));
+  await user.keyboard("{Tab}{Enter}{ArrowDown}{Enter}");
+
+  await waitFor(() => {
+    expect(pinnedRows()).toEqual([
+      "水辺画像 1外す名前を変更",
+      "山画像 1外す名前を変更",
+    ]);
+  });
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("並べ替えが ORDER_MISMATCH で失敗したら、理由を知らせて最新の並びに戻す", async () => {
+  const user = userEvent.setup();
+
+  const server = createImageRoutes({
+    tags: [mountain, water],
+    pinned: [mountain.id, water.id],
+    images: [{ title: "稜線", tags: [mountain, water] }],
+  });
+
+  renderApp({
+    path: "/tags",
+    routes: {
+      ...server.routes,
+      "admin/tags/reorderPinned": () => ({ error: "ORDER_MISMATCH" }),
+    },
+  });
+
+  await screen.findByRole("heading", { name: "固定タグ" });
+  await user.click(screen.getByRole("row", { name: "山" }));
+  await user.keyboard("{Tab}{Enter}{ArrowDown}{Enter}");
+
+  await screen.findByText(
+    "固定タグがほかで変わったため、最新の一覧を読み込み直しました。",
+  );
+  await waitFor(() => {
+    expect(pinnedRows()).toEqual([
+      "山画像 1外す名前を変更",
+      "水辺画像 1外す名前を変更",
+    ]);
+  });
 });
 
 test("一覧の読み込みをやり直し、保存に失敗した名前を同じ Dialog で送り直せる", async () => {
@@ -164,7 +320,7 @@ test("一覧の読み込みをやり直し、保存に失敗した名前を同�
   expect(await findRow("街角")).toBeDefined();
 }, 10000);
 
-test("削除を確認する間にタグが使われたら、理由を知らせて最新の枚数を出す", async () => {
+test("削除を確認する間にタグが使われたら、理由を知らせて最新の件数を出す", async () => {
   const user = userEvent.setup();
   const server = createServer();
   const { routes } = server;
@@ -190,7 +346,7 @@ test("削除を確認する間にタグが使われたら、理由を知らせ�
   expect(
     screen.queryByRole("button", { name: "プリント候補を削除" }),
   ).toBeNull();
-  expect(within(await findRow(unused.name)).getByText("1枚")).toBeDefined();
+  expect(within(await findRow(unused.name)).getByText("画像 1")).toBeDefined();
 });
 
 test("タグが無ければ、一覧の代わりにまだ無いことを出し、作ると一覧に替える", async () => {

@@ -41,7 +41,6 @@ import * as pageModuleKindGuide from "../features/page-modules/ui/kind-guide.sto
 import * as routesEnrollPage from "../routes/auth/enroll-page.stories";
 import * as routesLoginPage from "../routes/auth/login-page.stories";
 import * as routesDeployTokensPage from "../routes/deploy-tokens/deploy-tokens-page.stories";
-import * as routesImageTagLibrary from "../routes/images/image-tag-library.stories";
 import * as routesImagesPage from "../routes/images/images-page.stories";
 import * as routesImageViewerPage from "../routes/images/viewer/image-viewer-page.stories";
 import * as routesPageModuleEditor from "../routes/page-modules/page-module-editor.stories";
@@ -100,7 +99,6 @@ import * as specimensTypography from "../ui/specimens/typography.stories";
 
 const MODULES = {
   "features/images/tags/tag-search-field.stories.tsx": tagSearchField,
-  "routes/images/image-tag-library.stories.ts": routesImageTagLibrary,
   "routes/tags/tags-page.stories.ts": routesTagsPage,
   "features/images/ui/tags/assigned-tag.stories.ts": assignedTag,
   "ui/primitives/navigation/scroll/scroll-view.stories.tsx":
@@ -136,7 +134,7 @@ const MODULES = {
   "components/images/ui/image-rows.stories.tsx": featuresImagesImageRows,
   "features/images/ui/viewer/image-viewer.stories.tsx":
     featuresImagesImageViewer,
-  "features/images/ui/tags/tag-suggestion.stories.tsx": tagSuggestions,
+  "features/images/ui/tags/tag-suggestion.stories.ts": tagSuggestions,
   "features/images/ui/tags/tag-controls.stories.tsx": tagControls,
   "features/images/ui/image-status-counts.stories.ts": imageStatusCounts,
   "features/images/ui/info-list.stories.ts": featuresImagesInfoList,

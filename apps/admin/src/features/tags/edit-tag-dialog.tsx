@@ -21,6 +21,13 @@ const FAILURES = {
   NOT_FOUND: "tagManager.gone",
 } as const;
 
+const SUCCEEDED = {
+  create: "tagManager.added",
+  rename: "tagManager.renamed",
+  unpin: "tagManager.unpinned",
+  delete: "tagManager.deleted",
+} as const;
+
 type Props = {
   /** 操作の種類と対象。 */
   edit: TagEdit;
@@ -32,7 +39,7 @@ type Props = {
   onClose: () => void;
 };
 
-/** タグを作成し、名前を変え、または未使用のタグの削除を確かめる Dialog。 */
+/** タグの作成・改名と、固定の解除・未使用タグの削除を確かめる Dialog。 */
 export const EditTagDialog = ({
   edit,
   tags,
@@ -52,11 +59,15 @@ export const EditTagDialog = ({
 
   const saving = useApiMutation({
     send: async (change: TagEdit) => editTag(api, change),
-    onSuccess: async (result) => {
+    onSuccess: async (result, change) => {
       await invalidateTags(cache);
 
       if (result._tag === "Succeeded") {
         close();
+        showToast({
+          tone: "success",
+          message: t(SUCCEEDED[change.kind], { name: change.name }),
+        });
       } else if (result.code === "NAME_TAKEN") {
         failure.show(t(FAILURES[result.code]));
       } else {
@@ -64,9 +75,15 @@ export const EditTagDialog = ({
         showToast({ tone: "danger", message: t(FAILURES[result.code]) });
       }
     },
-    onError: () => {
+    onError: (change) => {
       void invalidateTags(cache);
-      failure.show(t("tagManager.editFailed"));
+      failure.show(
+        t(
+          change.kind === "unpin"
+            ? "tagManager.pinFailed"
+            : "tagManager.editFailed",
+        ),
+      );
     },
   });
 
@@ -75,10 +92,26 @@ export const EditTagDialog = ({
     saving.mutate(change);
   };
 
+  const isConfirm = edit.kind === "delete" || edit.kind === "unpin";
+
   const title =
     edit.kind === "delete"
       ? t("tagManager.deleteTitle", { name: edit.name })
-      : t(edit.kind === "create" ? "tagManager.add" : "tagManager.rename");
+      : edit.kind === "unpin"
+        ? t("tagManager.unpinTitle", { name: edit.name })
+        : t(edit.kind === "create" ? "tagManager.add" : "tagManager.rename");
+
+  const confirmBody =
+    edit.kind === "unpin"
+      ? t("tagManager.unpinDescription")
+      : t("tagManager.unused");
+
+  const confirmLabel =
+    edit.kind === "unpin"
+      ? t("tagManager.confirmUnpin")
+      : t("tagManager.confirmDelete");
+
+  const confirmTone = edit.kind === "delete" ? "danger" : "primary";
 
   return (
     <Dialog
@@ -89,22 +122,22 @@ export const EditTagDialog = ({
         if (!open) close();
       }}
     >
-      {edit.kind === "delete" ? (
+      {isConfirm ? (
         <>
-          <Text>{t("tagManager.unused")}</Text>
+          <Text>{confirmBody}</Text>
           <Cluster gap={2} justify="end">
             <Button isDisabled={saving.isPending} onPress={close}>
               {t("imageDetail.cancel")}
             </Button>
             <Button
-              tone="danger"
+              tone={confirmTone}
               isPending={saving.isPending}
               pendingLabel={t("ui.pending")}
               onPress={() => {
                 save(edit);
               }}
             >
-              {t("tagManager.confirmDelete")}
+              {confirmLabel}
             </Button>
           </Cluster>
         </>
