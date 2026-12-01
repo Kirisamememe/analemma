@@ -7,17 +7,30 @@ import {
   type MarkdownIssue,
 } from "../markdown-issue";
 import type { Cleaned } from "./clean-html";
+import { writtenRangeOf, writtenRangesOf } from "./written-ranges";
 
 /** 本文の中の位置が分かる要素。 */
 type Located = {
   /** 要素。 */
   readonly element: Element;
-  /** 本文の文字列の中の、要素の始まりの位置。 */
-  readonly start: number;
-  /** 本文の文字列の中の、要素の終わりの位置。 */
-  readonly end: number;
   /** 通す前と後で、同じ要素を引き当てるキー。 */
   readonly key: string;
+};
+
+/** 要素と、その要素から消えたもの。 */
+type Loss = {
+  /** 要素。 */
+  readonly element: Element;
+  /** 消えた要素か、消えた属性。 */
+  readonly lost: readonly Lost[];
+};
+
+/** 消えた要素か、消えた属性。 */
+type Lost = {
+  /** どの誤りかを表すコード。 */
+  readonly code: string;
+  /** 誤りに付随する値。 */
+  readonly values: Readonly<Record<string, string>>;
 };
 
 const elementsOf = (node: Nodes): Element[] => {
@@ -39,8 +52,6 @@ const locatedOf = (node: Nodes): Located[] =>
       : [
           {
             element,
-            start,
-            end,
             key: `${String(start)}:${String(end)}:${element.tagName}`,
           },
         ];
@@ -54,23 +65,11 @@ const lostProperties = (before: Properties, after: Properties): string[] =>
     (name) => !(name in after) || sizeOf(after[name]) < sizeOf(before[name]),
   );
 
-const issuesOf = (
-  { element, end, start }: Located,
-  after: Properties | undefined,
-): MarkdownIssue[] =>
+const lostOf = (element: Element, after: Properties | undefined): Lost[] =>
   after === undefined
-    ? [
-        {
-          code: DISALLOWED_HTML_ELEMENT,
-          start,
-          end,
-          values: { element: element.tagName },
-        },
-      ]
+    ? [{ code: DISALLOWED_HTML_ELEMENT, values: { element: element.tagName } }]
     : lostProperties(element.properties, after).map((name) => ({
         code: DISALLOWED_HTML_ATTRIBUTE,
-        start,
-        end,
         values: {
           element: element.tagName,
           attribute: find(html, name).attribute,
@@ -81,12 +80,31 @@ const issuesOf = (
 export const findDisallowedHtml = ({
   after,
   before,
+  written,
 }: Cleaned): MarkdownIssue[] => {
   const kept = new Map(
     locatedOf(after).map(({ element, key }) => [key, element.properties]),
   );
 
-  return locatedOf(before).flatMap((located) =>
-    issuesOf(located, kept.get(located.key)),
-  );
+  const losses = locatedOf(before).flatMap(({ element, key }): Loss[] => {
+    const lost = lostOf(element, kept.get(key));
+
+    return lost.length === 0 ? [] : [{ element, lost }];
+  });
+
+  const ranges = losses.length === 0 ? undefined : writtenRangesOf(written);
+
+  return losses.flatMap(({ element, lost }) => {
+    const range =
+      ranges === undefined ? undefined : writtenRangeOf(element, ranges);
+
+    return range === undefined
+      ? []
+      : lost.map(({ code, values }) => ({
+          code,
+          start: range.start,
+          end: range.end,
+          values,
+        }));
+  });
 };

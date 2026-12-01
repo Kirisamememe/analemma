@@ -16,6 +16,9 @@ const htmlOf = (source: string): string =>
 const issuesOf = (source: string): readonly MarkdownIssue[] =>
   markdown.render(markdown.parse(source)).issues;
 
+const slicesOf = (source: string): string[] =>
+  issuesOf(source).map(({ end, start }) => source.slice(start, end));
+
 describe("許可した HTML", () => {
   for (const { html, source } of [
     { source: "1行目<br>2行目", html: "<p>1行目<br>2行目</p>" },
@@ -92,7 +95,7 @@ describe("許可していない要素", () => {
         {
           code: DISALLOWED_HTML_ELEMENT,
           start: source.indexOf("<"),
-          end: source.lastIndexOf(">") + 1,
+          end: source.indexOf(">") + 1,
           values: { element },
         },
       ]);
@@ -117,47 +120,48 @@ describe("許可していない要素", () => {
 });
 
 describe("許可していない属性", () => {
-  for (const { html, source, values } of [
+  for (const { at, html, source, values } of [
     {
       source: '<div onclick="x()">a</div>',
       html: "<div>a</div>",
+      at: '<div onclick="x()">',
       values: { element: "div", attribute: "onclick" },
     },
     {
       source: '<span style="color:red">a</span>',
       html: "<p><span>a</span></p>",
+      at: '<span style="color:red">',
       values: { element: "span", attribute: "style" },
     },
     {
       source: '<span class="c">a</span>',
       html: "<p><span>a</span></p>",
+      at: '<span class="c">',
       values: { element: "span", attribute: "class" },
     },
     {
       source: '<code class="language-ts x">a</code>',
       html: '<p><code class="language-ts">a</code></p>',
+      at: '<code class="language-ts x">',
       values: { element: "code", attribute: "class" },
     },
     {
       source: "[x](javascript:alert(1))",
       html: "<p><a>x</a></p>",
+      at: "[x](javascript:alert(1))",
       values: { element: "a", attribute: "href" },
     },
     {
       source: '<img src="https://example.com/a.png" srcset="a 1x">',
       html: '<img src="https://example.com/a.png">',
+      at: '<img src="https://example.com/a.png" srcset="a 1x">',
       values: { element: "img", attribute: "srcset" },
     },
   ]) {
     test(`「${source}」の属性か、属性の値を消し、誤りにすること`, () => {
       expect(htmlOf(source)).toBe(html);
       expect(issuesOf(source)).toEqual([
-        {
-          code: DISALLOWED_HTML_ATTRIBUTE,
-          start: 0,
-          end: source.length,
-          values,
-        },
+        { code: DISALLOWED_HTML_ATTRIBUTE, start: 0, end: at.length, values },
       ]);
     });
   }
@@ -171,15 +175,42 @@ describe("許可していない属性", () => {
 });
 
 describe("誤りの位置", () => {
-  test("本文の文字列の中の、要素の始まりから終わりまでを指すこと", () => {
+  test("本文に書いた HTML の要素の誤りは、開始タグを指すこと", () => {
     const source =
       '前の段落\n\n中 <span class="c">s</span> と <blink>b</blink>';
 
-    const slices = issuesOf(source).map(({ end, start }) =>
-      source.slice(start, end),
-    );
+    expect(slicesOf(source)).toEqual(['<span class="c">', "<blink>"]);
+  });
 
-    expect(slices).toEqual(['<span class="c">s</span>', "<blink>b</blink>"]);
+  test("Markdown の記法から作った要素の誤りは、その記法の始まりから終わりまでを指すこと", () => {
+    expect(slicesOf("> 前 [x](javascript:alert(1)) 後")).toEqual([
+      "[x](javascript:alert(1))",
+    ]);
+  });
+
+  for (const source of [
+    '> <div class="x">閉じない',
+    '- 項目\n\n  <div class="x">閉じない',
+    '本文[^a]\n\n[^a]: <div class="x">閉じない\n\n[^b]: 次の脚注',
+    '<div class="x">閉じない\n\n次の段落',
+  ]) {
+    test(`閉じていない要素「${source}」でも、開始タグだけを指すこと`, () => {
+      expect(slicesOf(source)).toEqual(['<div class="x">']);
+    });
+  }
+
+  test("引用符の中の `>` で、開始タグを終わらせないこと", () => {
+    const source = '<a href="/a" title="x > y" onclick="z()">リンク</a>';
+
+    expect(slicesOf(source)).toEqual([
+      '<a href="/a" title="x > y" onclick="z()">',
+    ]);
+  });
+
+  test("引用符で囲んでいない値の中の引用符を、値の始まりとして読まないこと", () => {
+    const source = "<div title=it's class=c>文字 'x'></div>";
+
+    expect(slicesOf(source)).toEqual(["<div title=it's class=c>"]);
   });
 
   for (const { place, source } of [
@@ -211,11 +242,7 @@ describe("誤りの位置", () => {
     },
   ]) {
     test(`${place}の中の、複数の行にわたる HTML でも、要素の位置がずれないこと`, () => {
-      const slices = issuesOf(source).map(({ end, start }) =>
-        source.slice(start, end),
-      );
-
-      expect(slices).toEqual(['<span class="box">内容</span>']);
+      expect(slicesOf(source)).toEqual(['<span class="box">']);
     });
   }
 
@@ -223,40 +250,24 @@ describe("誤りの位置", () => {
     const source =
       '- 一つ目\n\n  <div>\n\t<p>説明1</p>\n\t<p>説明2</p>\n\t<p>説明3</p>\n\t</div>\n\n<span class="box">内容</span>';
 
-    const slices = issuesOf(source).map(({ end, start }) =>
-      source.slice(start, end),
-    );
-
-    expect(slices).toEqual(['<span class="box">内容</span>']);
+    expect(slicesOf(source)).toEqual(['<span class="box">']);
   });
 
-  test("引用の中で、2行目に書いた属性の誤りも、要素の位置を指すこと", () => {
+  test("引用の中で、行をまたぐ開始タグは、タグの終わりまでを指すこと", () => {
     const source = '> <span\n> class="x">本文</span> と文';
 
-    const slices = issuesOf(source).map(({ end, start }) =>
-      source.slice(start, end),
-    );
-
-    expect(slices).toEqual(['<span\n> class="x">本文</span>']);
+    expect(slicesOf(source)).toEqual(['<span\n> class="x">']);
   });
 
-  test("引用の中で、行をまたいで閉じる要素の終わりも、ずれないこと", () => {
+  test("引用の中で、行をまたいで閉じる要素も、開始タグだけを指すこと", () => {
     const source = "> <blink>\n> 点滅\n> </blink>\n\n後";
 
-    const slices = issuesOf(source).map(({ end, start }) =>
-      source.slice(start, end),
-    );
-
-    expect(slices).toEqual(["<blink>\n> 点滅\n> </blink>"]);
+    expect(slicesOf(source)).toEqual(["<blink>"]);
   });
 
   test("先頭に BOM があっても、要素の位置がずれないこと", () => {
     const source = '\uFEFF<blink>a</blink>\n\n中 <span class="c">s</span>';
 
-    const slices = issuesOf(source).map(({ end, start }) =>
-      source.slice(start, end),
-    );
-
-    expect(slices).toEqual(["<blink>a</blink>", '<span class="c">s</span>']);
+    expect(slicesOf(source)).toEqual(["<blink>", '<span class="c">']);
   });
 });

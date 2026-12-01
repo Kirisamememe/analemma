@@ -20,6 +20,8 @@ export type Cleaned = {
   readonly before: Root;
   /** 許可した要素と属性だけを残した構文木。 */
   readonly after: Root;
+  /** 本文の HTML を要素にする前の構文木。 */
+  readonly written: readonly RootContent[];
 };
 
 /** id と name の前に付く文字列。 */
@@ -41,12 +43,15 @@ export const cleanHtml = (
   children: readonly RootContent[],
   { schema, source }: CleanContext,
 ): Cleaned => {
+  const split = splitRawLines(children, source);
+
   const before = rootOf(
-    raw(
-      { type: "root", children: splitRawLines(children, source) },
-      { file: new VFile() },
-    ),
+    raw({ type: "root", children: split }, { file: new VFile() }),
   );
 
-  return { before, after: rootOf(sanitize(before, schema)) };
+  return {
+    before,
+    after: rootOf(sanitize(before, schema)),
+    written: split,
+  };
 };

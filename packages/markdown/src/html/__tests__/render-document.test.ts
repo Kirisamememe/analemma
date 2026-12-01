@@ -175,7 +175,7 @@ describe("directive", () => {
       issues.map(({ code, end, start }) => [code, source.slice(start, end)]),
     ).toEqual([
       [NOT_FOUND, source],
-      ["disallowed-html-attribute", '<span class="x">説明</span>'],
+      ["disallowed-html-attribute", '<span class="x">'],
     ]);
   });
 
@@ -206,6 +206,21 @@ describe("directive", () => {
         "本文[^1]\n\n::figure[出典[^1]]{#missing}\n\n[^1]: <blink>中身</blink>",
       ).codes,
     ).toEqual([NOT_FOUND, "disallowed-html-element"]);
+  });
+
+  test("本文と、描けない directive の両方から引いた脚注の、閉じていない要素の誤りも、1つだけ返すこと", () => {
+    const source =
+      '本文[^1]\n\n::figure[出典[^1]]{#missing}\n\n[^1]: <div class="x">中身';
+
+    const markdown = createMarkdown({ directives: [figure] });
+    const { issues } = markdown.render(markdown.parse(source));
+
+    expect(
+      issues.map(({ code, end, start }) => [code, source.slice(start, end)]),
+    ).toEqual([
+      [NOT_FOUND, "::figure[出典[^1]]{#missing}"],
+      ["disallowed-html-attribute", '<div class="x">'],
+    ]);
   });
 
   test("何も置かない描き方を返す directive でも、`[ ]` の中の HTML を検査すること", () => {
