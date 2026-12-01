@@ -179,6 +179,29 @@ describe("行の中の記法の見た目", () => {
     ]);
   });
 
+  test("文字が空の、参照の形のリンクは、定義があっても、見た目を付けず、記号も隠さないこと", () => {
+    expect(
+      looksOf({ doc: "[a]: https://example.com\n[][a] と [ ][a]" }),
+    ).toEqual([]);
+  });
+
+  test("名前の途中で改行した、参照の形のリンクは、隠す範囲を、行ごとに分けること", () => {
+    expect(
+      looksOf({ doc: "[foo bar]: https://example.com\n[文字][foo\nbar]" }),
+    ).toEqual(["mde-link 文字", "hide [", "hide ][foo", "hide bar]"]);
+  });
+
+  test("引用の中で、行をまたいで書いた名前は、引用の記号を除いて、定義の名前と比べること", () => {
+    expect(
+      looksOf({ doc: "[foo bar]: https://example.com\n\n> [foo\n> bar]" }),
+    ).toContain("mde-link foo\n> bar");
+    expect(
+      looksOf({
+        doc: "> [foo\n> bar]: https://example.com\n\n[文字][foo bar]",
+      }),
+    ).toContain("mde-link 文字");
+  });
+
   test("定義のある `[文字]` と `[文字][名前]` にだけ、リンクの class を付け、名前を隠すこと", () => {
     expect(
       looksOf({ doc: "[a]: https://example.com\n[a] と [文字][A] と [b]" }),

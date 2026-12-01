@@ -1,6 +1,6 @@
 import type { SyntaxNode } from "@lezer/common";
 
-import { normalizeLabel } from "./definitions";
+import { labelOf, normalizeLabel } from "./definitions";
 import type { Look } from "./look";
 import { hidden, type Planning, type Span } from "./planning";
 
@@ -20,6 +20,7 @@ const WRAPPED: Readonly<Record<string, Wrapped>> = {
 };
 
 const INLINE_LINK_MARKS = 4;
+const EMPTY_LABEL = "[]".length;
 const BLANK = /^\s*$/v;
 
 const wrappedLooks = (
@@ -48,14 +49,14 @@ const isDrawnLink = (node: SyntaxNode, planning: Planning): boolean => {
 
   const label = node.getChild("LinkLabel");
 
-  const written =
-    label === null ? "" : planning.state.sliceDoc(label.from + 1, label.to - 1);
-
   return (
     marks.length === INLINE_LINK_MARKS ||
     planning.definitions.links.has(
-      normalizeLabel(
-        written === "" ? planning.state.sliceDoc(open.to, close.from) : written,
+      labelOf(
+        planning.state,
+        label === null || label.to - label.from === EMPTY_LABEL
+          ? { node, from: open.to, to: close.from }
+          : { node: label, from: label.from + 1, to: label.to - 1 },
       ),
     )
   );

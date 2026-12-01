@@ -29,6 +29,8 @@ const DOCS = [
   "> ```ts\n> code\n> ```\n\n  ```\n  x\n",
   "> `a\n> b` と **c\n> d**\n> [文字](\n> https://example.com)",
   "- [文字](\n  https://example.com)\n- # 題\n\n  本文",
+  "[a]: https://example.com\n\n[][a] と [ ][a] と [文字][\na] と [a\n]",
+  "[foo bar]: https://example.com\n\n> [文字][foo\n> bar] と [^1] と [^2]\n\n[^1]: 注",
 ];
 
 const looksAt = (doc: string, cursor?: number): Look[] => {

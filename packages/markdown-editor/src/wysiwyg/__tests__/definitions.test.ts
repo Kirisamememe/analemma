@@ -41,6 +41,20 @@ describe("定義の名前", () => {
     ).toEqual({ links: [], footnotes: [] });
   });
 
+  test("引用の中で、行をまたいで書いた名前から、引用の記号を除くこと", () => {
+    expect(
+      namesIn(
+        "> [foo\n> bar]: https://example.com\n\n> > [a\n> > b]: https://example.com",
+      ),
+    ).toEqual({ links: ["FOO BAR", "A B"], footnotes: [] });
+  });
+
+  test("長い本文の終わりにある定義も、集めること", () => {
+    const doc = `${"本文[ref]と脚注[^1]。\n\n".repeat(400)}[ref]: https://example.com\n\n[^1]: 注`;
+
+    expect(namesIn(doc)).toEqual({ links: ["REF"], footnotes: ["1"] });
+  });
+
   test("名前を、大文字と小文字や、続く空白の違いを除いた形にすること", () => {
     expect(normalizeLabel(" Foo\t Bar\n")).toBe(normalizeLabel("foo bar"));
     expect(normalizeLabel("ß")).toBe(normalizeLabel("SS"));
@@ -48,6 +62,12 @@ describe("定義の名前", () => {
 });
 
 describe("定義の名前を持つ field", () => {
+  test("エディタの状態を作った時から、長い本文の終わりにある定義の名前を持つこと", () => {
+    const doc = `${"本文[ref]。\n\n".repeat(600)}[ref]: https://example.com`;
+
+    expect([...stateOf(doc).field(definitions).links]).toEqual(["REF"]);
+  });
+
   test("本文が変わったら、名前を集め直すこと", () => {
     const state = stateOf("本文[^1]");
 
