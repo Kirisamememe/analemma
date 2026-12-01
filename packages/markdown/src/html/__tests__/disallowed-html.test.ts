@@ -199,6 +199,13 @@ describe("誤りの位置", () => {
     });
   }
 
+  test("脚注を、定義とは逆の順に引いても、開始タグを指すこと", () => {
+    const source =
+      '本文[^b]と[^a]\n\n[^a]: <span>注釈A</span>\n\n[^b]: <div class="x">注釈B';
+
+    expect(slicesOf(source)).toEqual(['<div class="x">']);
+  });
+
   test("大文字で書いた要素の名前でも、開始タグを指すこと", () => {
     expect(slicesOf('前 <SPAN CLASS="c">s</SPAN> 後')).toEqual([
       '<SPAN CLASS="c">',

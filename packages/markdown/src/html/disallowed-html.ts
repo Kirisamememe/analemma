@@ -21,11 +21,11 @@ type Located = {
 type Loss = {
   /** 要素。 */
   readonly element: Element;
-  /** 消えた要素か、消えた属性。 */
+  /** 消えた要素・属性・属性の値。 */
   readonly lost: readonly Lost[];
 };
 
-/** 消えた要素か、消えた属性。 */
+/** 消えた要素か、消えた属性か、消えた属性の値。 */
 type Lost = {
   /** どの誤りかを表すコード。 */
   readonly code: string;

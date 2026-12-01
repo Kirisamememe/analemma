@@ -223,6 +223,21 @@ describe("directive", () => {
     ]);
   });
 
+  test("脚注を、定義とは逆の順に引いていても、両方から引いた脚注の誤りを、1つだけ返すこと", () => {
+    const source =
+      '本文[^b]と[^a]\n\n::figure[出典[^b]]{#missing}\n\n[^a]: <span>注釈A</span>\n\n[^b]: <div class="x">注釈B';
+
+    const markdown = createMarkdown({ directives: [figure] });
+    const { issues } = markdown.render(markdown.parse(source));
+
+    expect(
+      issues.map(({ code, end, start }) => [code, source.slice(start, end)]),
+    ).toEqual([
+      [NOT_FOUND, "::figure[出典[^b]]{#missing}"],
+      ["disallowed-html-attribute", '<div class="x">'],
+    ]);
+  });
+
   test("何も置かない描き方を返す directive でも、`[ ]` の中の HTML を検査すること", () => {
     expect(
       render('前\n\n::figure[<span class="x">説明</span>]{#a}', {

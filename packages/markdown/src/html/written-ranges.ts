@@ -4,6 +4,8 @@ import type { Element, ElementContent, RootContent } from "hast";
 type RawLine = {
   /** 本文の文字列の中の、行の始まりの位置。 */
   readonly start: number;
+  /** 本文の文字列の中の、行の終わりの位置(改行を含まない)。 */
+  readonly end: number;
   /** 読んだ行の文字(行の終わりの改行を含む)。 */
   readonly value: string;
   /** 次の行が、同じ HTML の続きか。 */
@@ -20,7 +22,7 @@ export type WrittenRange = {
 
 /** 本文に書いたものの、本文の文字列の中の位置。 */
 export type WrittenRanges = {
-  /** 本文の順に並べた、本文に書いた HTML の行。 */
+  /** 本文に書いた HTML の行。 */
   readonly lines: readonly RawLine[];
   /** Markdown の記法から作った要素の、終わりの位置。 */
   readonly ends: ReadonlyMap<string, number>;
@@ -56,14 +58,19 @@ const linesIn = (children: readonly ElementContent[]): RawLine[] =>
       return linesIn(child.children);
     }
 
-    const start =
-      child.type === "raw" ? child.position?.start.offset : undefined;
+    if (child.type !== "raw") {
+      return [];
+    }
 
-    return child.type !== "raw" || start === undefined
+    const start = child.position?.start.offset;
+    const end = child.position?.end.offset;
+
+    return start === undefined || end === undefined
       ? []
       : [
           {
             start,
+            end,
             value: child.value,
             continued: children[index + 1]?.type === "raw",
           },
@@ -142,7 +149,10 @@ const startTagEnd = (
   lines: readonly RawLine[],
   { start, tagName }: Opening,
 ): number | undefined => {
-  const index = lines.findLastIndex((line) => line.start <= start);
+  const index = lines.findIndex(
+    (line) => line.start <= start && start < line.end,
+  );
+
   const from = start - (lines[index]?.start ?? start);
   const text = textFrom(lines, { index, from, length: 0 });
   const tag = START_TAG.exec(text)?.[0];
