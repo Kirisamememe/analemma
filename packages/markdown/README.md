@@ -90,7 +90,7 @@ const html = toHtml(tree);
 
 ### 画像の描き方を替える
 
-`imageDirective` の `render` を省くと、`figure` の中の `img` と、`figcaption` になる。`imageFigure` に `sizes` を渡すと、`sources` を持つ画像の `img` に、`sizes` を書く。
+`imageDirective` の `render` を省くと、`figure` の中の `img` になる。キャプションがあれば、`figcaption` も置く。`imageFigure` に `sizes` を渡すと、`sources` を持つ画像の `img` に、`sizes` を書く。
 
 別の HTML にするなら、`render` に、画像と、`[ ]` の中(HTML の構文木)から、要素を作る関数を渡す。
 
@@ -128,16 +128,18 @@ const ids = imageIds(source);
 
 誤りは、どの誤りかを表すコード(`code`)と、本文の文字列の中の位置(`start`・`end`)と、付随する値(`values`)で返す。画面に出す文言は、使う側が持つ。
 
-| コード                        | 何の誤りか                                   | `values`               |
-| ----------------------------- | -------------------------------------------- | ---------------------- |
-| `unknown-directive`           | 対応する定義が無い、ブロックの directive     | `name`                 |
-| `missing-directive-attribute` | directive に、要る属性が無い                 | `name`・`attribute`    |
-| `unknown-directive-attribute` | directive に、使えない属性がある             | `name`・`attribute`    |
-| `image-not-found`             | 画像の一覧に、ID の画像が無い                | `id`                   |
-| `disallowed-html-element`     | 許可していない HTML の要素。描くときに消える | `element`              |
-| `disallowed-html-attribute`   | 許可していない HTML の属性。描くときに消える | `element`・`attribute` |
+| コード                        | 何の誤りか                                               | `values`               |
+| ----------------------------- | -------------------------------------------------------- | ---------------------- |
+| `unknown-directive`           | 対応する定義が無い、ブロックの directive                 | `name`                 |
+| `missing-directive-attribute` | directive に、要る属性が無い                             | `name`・`attribute`    |
+| `unknown-directive-attribute` | directive に、使えない属性がある                         | `name`・`attribute`    |
+| `image-not-found`             | 画像の一覧に、ID の画像が無い                            | `id`                   |
+| `disallowed-html-element`     | 許可していない HTML の要素。描くときに消える             | `element`              |
+| `disallowed-html-attribute`   | 許可していない HTML の属性か、属性の値。描くときに消える | `element`・`attribute` |
 
-- 対応する定義が無い directive と、属性を誤った directive は、書いた文字のまま出る。
+- 対応する定義が無い leaf の directive(`::名前`)と、属性を誤った directive は、書いた文字のまま出る。
+- container の directive(`:::名前`)は、最初の行と閉じる行だけが、書いた文字のまま出る。中身は、普通の本文として読まれる。
+- 誤りは、HTML に出ない所についても返す。どこからも引かれていない脚注の中の誤りも、一覧に入る。
 - 一覧に無い画像は、何も出ない。
 - コードは、定数でも export している(`UNKNOWN_DIRECTIVE` など)。コードの型は `MarkdownIssueCode`。使う側が足した directive は、自分のコードを返せるので、誤りの `code` の型は、文字列にしてある。
 
