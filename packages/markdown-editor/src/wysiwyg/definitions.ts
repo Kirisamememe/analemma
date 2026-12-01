@@ -19,7 +19,7 @@ const CONTAINERS = new Set([
   "FootnoteDefinition",
 ]);
 
-/** 定義の名前を書いてある場所。 */
+/** 定義や参照の名前を書いてある場所。 */
 export type LabelSource = {
   /** 名前を含むノード。 */
   readonly node: SyntaxNode;
@@ -35,7 +35,7 @@ const FOOTNOTE_PREFIX = "[^".length;
 const FOOTNOTE_SUFFIX = "]:".length;
 const PARSE_BUDGET = 50;
 
-/** 定義の名前を、大文字と小文字や空白の違いを除いた、比べるための形にする。 */
+/** 定義や参照の名前を、大文字と小文字や空白の違いを除いた、比べるための形にする。 */
 export const normalizeLabel = (label: string): string =>
   label
     .replaceAll(WHITESPACE, " ")
@@ -43,7 +43,7 @@ export const normalizeLabel = (label: string): string =>
     .toLowerCase()
     .toUpperCase();
 
-/** 本文に書いてある名前を、引用の記号を除いて、比べるための形で読む。 */
+/** 本文に書いてある、定義や参照の名前を、引用の記号を除いて、比べるための形で読む。 */
 export const labelOf = (
   state: EditorState,
   { from, node, to }: LabelSource,
