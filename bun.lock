@@ -146,6 +146,13 @@
         "@types/bun": "1.4.5",
       },
     },
+    "packages/markdown-editor": {
+      "name": "@analemma/markdown-editor",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@types/bun": "1.4.5",
+      },
+    },
     "packages/ui": {
       "name": "@analemma/ui",
       "dependencies": {
@@ -181,6 +188,8 @@
     "@analemma/contract": ["@analemma/contract@workspace:packages/contract"],
 
     "@analemma/markdown": ["@analemma/markdown@workspace:packages/markdown"],
+
+    "@analemma/markdown-editor": ["@analemma/markdown-editor@workspace:packages/markdown-editor"],
 
     "@analemma/server": ["@analemma/server@workspace:apps/server"],
 

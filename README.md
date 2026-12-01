@@ -6,16 +6,17 @@
 
 ## 構成
 
-| 名前     | 役割                                                                | 場所                                      |
-| -------- | ------------------------------------------------------------------- | ----------------------------------------- |
-| Analemma | CMS の本体。Bun で動く                                              | `apps/server`                             |
-| Stilus   | 管理画面。React の SPA                                              | `apps/admin`                              |
-| —        | Storybook。管理画面の部品と画面を、配色と言語ごとに見比べる         | `apps/storybook`                          |
-| —        | デザインシステム。管理画面と Storybook のアプリが、ソースのまま読む | `packages/ui`(`@analemma/ui`)             |
-| —        | 記事の本文(Markdown と directive)の文法と解析                       | `packages/markdown`(`@analemma/markdown`) |
-| —        | API の contract(zod のスキーマと型)                                 | `packages/contract`                       |
-| —        | 公開サイト向けの型付き SDK と、種類の定義を送る CLI(npm で公開する) | `packages/client`(`@analemma/client`)     |
-| —        | 開発のツール(lint の自作のルール、git の hook)                      | `tooling`                                 |
+| 名前     | 役割                                                                | 場所                                                    |
+| -------- | ------------------------------------------------------------------- | ------------------------------------------------------- |
+| Analemma | CMS の本体。Bun で動く                                              | `apps/server`                                           |
+| Stilus   | 管理画面。React の SPA                                              | `apps/admin`                                            |
+| —        | Storybook。管理画面の部品と画面を、配色と言語ごとに見比べる         | `apps/storybook`                                        |
+| —        | デザインシステム。管理画面と Storybook のアプリが、ソースのまま読む | `packages/ui`(`@analemma/ui`)                           |
+| —        | 記事の本文(Markdown と directive)の文法と解析                       | `packages/markdown`(`@analemma/markdown`)               |
+| —        | 記事の本文の編集(ソースエディタと WYSIWYG エディタ)                 | `packages/markdown-editor`(`@analemma/markdown-editor`) |
+| —        | API の contract(zod のスキーマと型)                                 | `packages/contract`                                     |
+| —        | 公開サイト向けの型付き SDK と、種類の定義を送る CLI(npm で公開する) | `packages/client`(`@analemma/client`)                   |
+| —        | 開発のツール(lint の自作のルール、git の hook)                      | `tooling`                                               |
 
 - フォルダの名前とパッケージ名は役割の名前にする。Analemma・Stilus は愛称で、README・ログ・画面の表示に使う。
 - 公開サイト(Amayadori)は別のリポジトリで、`@analemma/client` だけを使う。
