@@ -119,6 +119,7 @@ Next.js、Better Auth、Effect(考え方だけを取り入れる)、ESLint と t
 ユーザーと話して決める。実装の都合で勝手に決めない。
 
 - コンテンツモデルのうち、`docs/design/content-model.md` の「まだ決めていないこと」に挙げたもの。
+- 本文とエディタのうち、`docs/design/editor.md` の「まだ決めていないこと」に挙げたもの。
 - 和文の全文検索(pg_bigm・PGroonga など)。
 - 本番の Postgres の置き場所とバックアップ。実行用のロールを DML だけに絞るか。
 - ライセンス。
