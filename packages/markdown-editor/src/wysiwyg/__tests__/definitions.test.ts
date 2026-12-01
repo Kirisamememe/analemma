@@ -7,6 +7,7 @@ import {
   definitions,
   normalizeLabel,
 } from "../definitions";
+import { planLooks } from "../plan-looks";
 
 const stateOf = (doc: string): EditorState =>
   EditorState.create({
@@ -18,6 +19,21 @@ const namesIn = (doc: string): Record<string, string[]> => {
   const { footnotes, links } = collectDefinitions(stateOf(doc));
 
   return { links: [...links], footnotes: [...footnotes] };
+};
+
+const drawnWith = (doc: string): string[] => {
+  const state = stateOf(doc);
+
+  return planLooks({
+    state,
+    ranges: [{ from: 0, to: doc.length }],
+    focused: false,
+    definitions: state.field(definitions),
+  }).map((look) =>
+    look.kind === "line"
+      ? look.kind
+      : `${look.kind} ${doc.slice(look.from, look.to)}`,
+  );
 };
 
 describe("定義の名前", () => {
@@ -84,5 +100,15 @@ describe("定義の名前を持つ field", () => {
     const next = state.update({ selection: { anchor: 2 } }).state;
 
     expect(next.field(definitions)).toBe(state.field(definitions));
+  });
+});
+
+describe("field が持つ名前で決まる見た目", () => {
+  test("名前を省いた `[文字][]` は、文字を名前として、定義があるときだけ描くこと", () => {
+    expect(drawnWith("[a]: https://example.com\n[a][] と [b][]")).toEqual([
+      "style a",
+      "hide [",
+      "hide ][]",
+    ]);
   });
 });
