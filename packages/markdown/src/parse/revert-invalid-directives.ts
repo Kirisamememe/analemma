@@ -26,7 +26,7 @@ type Carrier =
 type Position = NonNullable<Paragraph["position"]>;
 
 /** directive を確かめた後のノードと、見つけた誤り。 */
-type Resolved<Node> = {
+type Reverted<Node> = {
   /** 置き換えた後のノード。 */
   readonly nodes: readonly Node[];
   /** 見つけた誤り。 */
@@ -41,14 +41,14 @@ type Context = {
   readonly definitions: ReadonlyMap<string, DirectiveDefinition>;
 };
 
-/** `resolveDirectives` が受け取るもの。 */
-type ResolveInput = Context & {
+/** `revertInvalidDirectives` が受け取るもの。 */
+type RevertInput = Context & {
   /** 本文の構文木。 */
   readonly tree: Root;
 };
 
 /** directive を確かめた後の構文木と、見つけた誤り。 */
-type ResolvedTree = {
+type RevertedTree = {
   /** 使えない directive を、書いた文字に戻した構文木。 */
   readonly tree: Root;
   /** 見つけた誤り。 */
@@ -58,16 +58,12 @@ type ResolvedTree = {
 const LINE_END = /[\n\r]/v;
 const CLOSING_FENCE = /:{3,}[\t ]*$/v;
 
-const CARRIERS = new Set([
-  "blockquote",
-  "containerDirective",
-  "footnoteDefinition",
-  "leafDirective",
-  "list",
-]);
-
 const isCarrier = (node: Root["children"][number]): node is Carrier =>
-  CARRIERS.has(node.type);
+  node.type === "blockquote" ||
+  node.type === "containerDirective" ||
+  node.type === "footnoteDefinition" ||
+  node.type === "leafDirective" ||
+  node.type === "list";
 
 const literal = (value: string, position: Position): Paragraph => ({
   type: "paragraph",
@@ -75,7 +71,7 @@ const literal = (value: string, position: Position): Paragraph => ({
   position,
 });
 
-const kept = <Node>(node: Node): Resolved<Node> => ({
+const kept = <Node>(node: Node): Reverted<Node> => ({
   nodes: [node],
   issues: [],
 });
@@ -91,7 +87,7 @@ const faultsOf = (
     : (definition.check?.(toDirectiveUse(node)) ?? []);
 };
 
-const resolveLeaf = (node: LeafDirective, context: Context): Resolved<Flow> => {
+const revertLeaf = (node: LeafDirective, context: Context): Reverted<Flow> => {
   const { position } = node;
   const start = position?.start.offset;
   const end = position?.end.offset;
@@ -117,10 +113,10 @@ const resolveLeaf = (node: LeafDirective, context: Context): Resolved<Flow> => {
   };
 };
 
-const resolveContainer = (
+const revertContainer = (
   node: ContainerDirective,
   context: Context,
-): Resolved<Flow> => {
+): Reverted<Flow> => {
   const { position } = node;
   const start = position?.start.offset;
   const end = position?.end.offset;
@@ -144,7 +140,7 @@ const resolveContainer = (
   const closing =
     CLOSING_FENCE.exec(context.source.slice(bodyEnd, end))?.[0] ?? "";
 
-  const inner = resolveFlow(body, context);
+  const inner = revertInFlow(body, context);
 
   const opening = literal(whole.slice(0, openingLength), {
     start: position.start,
@@ -183,10 +179,10 @@ const resolveContainer = (
   };
 };
 
-const resolveList = (node: List, context: Context): Resolved<Flow> => {
+const revertInList = (node: List, context: Context): Reverted<Flow> => {
   const items = node.children.map((item) => ({
     item,
-    inner: resolveFlow(item.children, context),
+    inner: revertInFlow(item.children, context),
   }));
 
   return {
@@ -203,20 +199,20 @@ const resolveList = (node: List, context: Context): Resolved<Flow> => {
   };
 };
 
-const resolveCarrier = (node: Carrier, context: Context): Resolved<Flow> => {
+const revertInCarrier = (node: Carrier, context: Context): Reverted<Flow> => {
   if (node.type === "leafDirective") {
-    return resolveLeaf(node, context);
+    return revertLeaf(node, context);
   }
 
   if (node.type === "containerDirective") {
-    return resolveContainer(node, context);
+    return revertContainer(node, context);
   }
 
   if (node.type === "list") {
-    return resolveList(node, context);
+    return revertInList(node, context);
   }
 
-  const inner = resolveFlow(node.children, context);
+  const inner = revertInFlow(node.children, context);
 
   return {
     nodes: [{ ...node, children: [...inner.nodes] }],
@@ -224,32 +220,32 @@ const resolveCarrier = (node: Carrier, context: Context): Resolved<Flow> => {
   };
 };
 
-const resolveFlow = (
+const revertInFlow = (
   nodes: readonly Flow[],
   context: Context,
-): Resolved<Flow> => {
-  const resolved = nodes.map((node) =>
-    isCarrier(node) ? resolveCarrier(node, context) : kept(node),
+): Reverted<Flow> => {
+  const reverted = nodes.map((node) =>
+    isCarrier(node) ? revertInCarrier(node, context) : kept(node),
   );
 
   return {
-    nodes: resolved.flatMap((each) => each.nodes),
-    issues: resolved.flatMap((each) => each.issues),
+    nodes: reverted.flatMap((each) => each.nodes),
+    issues: reverted.flatMap((each) => each.issues),
   };
 };
 
 /** 定義に無い directive と、書き方を誤った directive を、書いた文字に戻す。 */
-export const resolveDirectives = ({
+export const revertInvalidDirectives = ({
   tree,
   ...context
-}: ResolveInput): ResolvedTree => {
-  const resolved = tree.children.map(
-    (node): Resolved<Root["children"][number]> =>
-      isCarrier(node) ? resolveCarrier(node, context) : kept(node),
+}: RevertInput): RevertedTree => {
+  const reverted = tree.children.map(
+    (node): Reverted<Root["children"][number]> =>
+      isCarrier(node) ? revertInCarrier(node, context) : kept(node),
   );
 
   return {
-    tree: { ...tree, children: resolved.flatMap((each) => each.nodes) },
-    issues: resolved.flatMap((each) => each.issues),
+    tree: { ...tree, children: reverted.flatMap((each) => each.nodes) },
+    issues: reverted.flatMap((each) => each.issues),
   };
 };

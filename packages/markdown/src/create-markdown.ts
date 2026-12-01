@@ -6,7 +6,7 @@ import {
 } from "./html/render-document";
 import type { MarkdownDocument } from "./markdown-document";
 import { readSyntax } from "./parse/read-syntax";
-import { resolveDirectives } from "./parse/resolve-directives";
+import { revertInvalidDirectives } from "./parse/revert-invalid-directives";
 
 /** `createMarkdown` に渡す設定。 */
 export type MarkdownOptions = {
@@ -36,7 +36,11 @@ export const createMarkdown = ({
   return {
     parse: (source) => ({
       source,
-      ...resolveDirectives({ definitions, source, tree: readSyntax(source) }),
+      ...revertInvalidDirectives({
+        definitions,
+        source,
+        tree: readSyntax(source),
+      }),
     }),
     render: (document) => renderDocument({ definitions, document, footnotes }),
   };
