@@ -251,6 +251,42 @@ describe("ブロックの見た目", () => {
     ]);
   });
 
+  test("引用の中のコードブロックは、2行目からの `>` も隠すこと", () => {
+    expect(looksOf({ doc: "> ```ts\n> code\n> ```" })).toEqual([
+      "line mde-quote @0",
+      "line mde-quote @8",
+      "line mde-quote @15",
+      "hide > ",
+      "line mde-codeblock mde-fence mde-fence-quiet mde-codeblock-first @0",
+      "line mde-codeblock @8",
+      "line mde-codeblock mde-fence mde-fence-quiet mde-codeblock-last @15",
+      "hide ```",
+      "hide ```",
+      "hide > ",
+      "hide > ",
+    ]);
+  });
+
+  test("引用の中の、字下げのコードと、行をまたぐ行内のコードも、2行目の `>` を隠すこと", () => {
+    expect(looksOf({ doc: ">     code\n>     more" })).toEqual([
+      "line mde-quote @0",
+      "line mde-quote @11",
+      "hide > ",
+      "line mde-codeblock mde-codeblock-first @0",
+      "line mde-codeblock mde-codeblock-last @11",
+      "hide > ",
+    ]);
+    expect(looksOf({ doc: "> `a\n> b`" })).toEqual([
+      "line mde-quote @0",
+      "line mde-quote @5",
+      "hide > ",
+      "mde-code `a\n> b`",
+      "hide `",
+      "hide `",
+      "hide > ",
+    ]);
+  });
+
   test("箇条書きの記号を、部品に置き換えること", () => {
     expect(looksOf({ doc: "- 一\n* 二" })).toEqual([
       "widget bullet -",
@@ -299,6 +335,22 @@ describe("ブロックの見た目", () => {
     ]);
   });
 
+  test("字下げしたフェンスのコードは、カーソルが、開始の行の字下げにあっても、フェンスの記号を隠さないこと", () => {
+    expect(looksOf({ doc: "  ```ts\n  x\n  ```", cursor: 0 })).toEqual([
+      "line mde-codeblock mde-fence mde-codeblock-first @0",
+      "line mde-codeblock @8",
+      "line mde-codeblock mde-fence mde-codeblock-last @12",
+    ]);
+  });
+
+  test("閉じていないフェンスのコードの、最後の空行は、コードの行として描くこと", () => {
+    expect(looksOf({ doc: "```\n" })).toEqual([
+      "line mde-codeblock mde-fence mde-fence-quiet mde-codeblock-first @0",
+      "line mde-codeblock mde-codeblock-last @4",
+      "hide ```",
+    ]);
+  });
+
   test("コードブロックの中の記法と空行には、見た目を付けないこと", () => {
     expect(looksOf({ doc: "```\n**a**\n\n# b\n```" })).toEqual([
       "line mde-codeblock mde-fence mde-fence-quiet mde-codeblock-first @0",
@@ -334,6 +386,18 @@ describe("ブロックの見た目", () => {
       "hide # ",
       "line mde-blank mde-blank-tight @4",
       "line mde-blank @8",
+    ]);
+  });
+
+  test("字下げした見出しと、引用・箇条書きの中の見出しの直後の空行も、別の class にすること", () => {
+    expect(
+      ["  # 題\n\n本文", "> # 題\n\n本文", "- # 題\n\n本文"].map((doc) =>
+        looksOf({ doc }).filter((look) => look.includes("mde-blank")),
+      ),
+    ).toEqual([
+      ["line mde-blank mde-blank-tight @6"],
+      ["line mde-blank mde-blank-tight @6"],
+      ["line mde-blank mde-blank-tight @6"],
     ]);
   });
 

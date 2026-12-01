@@ -12,11 +12,7 @@ const isInside = (node: SyntaxNode | null, names: RegExp): boolean =>
   node !== null && (names.test(node.name) || isInside(node.parent, names));
 
 const isAfterHeading = ({ state }: Planning, from: number): boolean =>
-  from > 0 &&
-  isInside(
-    syntaxTree(state).resolve(state.doc.lineAt(from - 1).from, 1),
-    HEADING,
-  );
+  from > 0 && isInside(syntaxTree(state).resolve(from - 1, -1), HEADING);
 
 /** 空行に付ける見た目を作る。 */
 export const blankLooks = (planning: Planning): Look[] => {
@@ -26,7 +22,7 @@ export const blankLooks = (planning: Planning): Look[] => {
     .filter(
       (from) =>
         BLANK.test(state.doc.lineAt(from).text) &&
-        !isInside(syntaxTree(state).resolve(from, 1), CODE),
+        !isInside(syntaxTree(state).resolve(from, -1), CODE),
     )
     .map((from) => ({
       kind: "line",

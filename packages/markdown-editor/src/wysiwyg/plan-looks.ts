@@ -36,13 +36,6 @@ const linePieces = (look: Look, state: EditorState): Look[] => {
   });
 };
 
-const LEAVES = new Set([
-  "InlineCode",
-  "FencedCode",
-  "CodeBlock",
-  "HorizontalRule",
-]);
-
 const looksIn = (planning: Planning): Look[] => {
   const looks: Look[] = [];
 
@@ -53,8 +46,6 @@ const looksIn = (planning: Planning): Look[] => {
       looks.push(
         ...(inlineLooks(node, planning) ?? blockLooks(node, planning)),
       );
-
-      return !LEAVES.has(node.name);
     },
   });
 

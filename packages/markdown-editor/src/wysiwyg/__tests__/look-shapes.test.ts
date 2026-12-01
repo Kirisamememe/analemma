@@ -25,6 +25,9 @@ const DOCS = [
   "```\n\n```\n\n    code\n\n---\n***\n",
   "| a | b |\n| - | - |\n| **c** | `d` |",
   "::image[**a**]{#b}\n\n:::note\n中身\n:::",
+  "> ```ts\n> code\n> ```\n\n  ```\n  x\n",
+  "> `a\n> b` と **c\n> d**\n> [文字](\n> https://example.com)",
+  "- [文字](\n  https://example.com)\n- # 題\n\n  本文",
 ];
 
 const looksAt = (doc: string, cursor?: number): Look[] =>

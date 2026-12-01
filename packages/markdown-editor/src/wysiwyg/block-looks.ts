@@ -112,7 +112,7 @@ const codeLooks = (node: SyntaxNode, planning: Planning): Look[] => {
   const marks = node.getChildren("CodeMark");
   const closing = marks.length > 1 ? marks.at(-1) : undefined;
   const closed = closing !== undefined && last > first && closing.from >= last;
-  const quiet = !planning.touches(node);
+  const quiet = !planning.touches(lineSpan(planning, node));
 
   const lines: CodeLines = {
     first,
