@@ -1,0 +1,33 @@
+import type { InlineContext, InlineParser } from "@lezer/markdown";
+
+/** 行の中の記法を読む関数が受け取るもの。 */
+export type InlineInput = {
+  /** 行の中を読んでいる所の文脈。 */
+  readonly cx: InlineContext;
+  /** 今の位置の文字のコード。 */
+  readonly next: number;
+  /** 本文の文字列の中の、今の位置。 */
+  readonly pos: number;
+};
+
+/** 行の中の記法の読み方。 */
+export type InlineReader = {
+  /** 読み方の名前。 */
+  readonly name: string;
+  /** この名前の読み方の前に置く。 */
+  readonly before?: string;
+  /** 記法を読めたら終わりの位置を、読めなければ -1 を返す。 */
+  readonly read: (input: InlineInput) => number;
+};
+
+/** 行の中の記法の読み方を、解析器に渡す形にする。 */
+export const inlineParser = ({
+  before,
+  name,
+  read,
+}: InlineReader): InlineParser => ({
+  name,
+  ...(before === undefined ? {} : { before }),
+  parse: (...[cx, next, pos]: Parameters<InlineParser["parse"]>) =>
+    read({ cx, next, pos }),
+});

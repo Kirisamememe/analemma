@@ -65,14 +65,16 @@ const EDITOR_KINDS: Readonly<Record<string, string>> = {
   HorizontalRule: "rule",
   LinkReference: "definition",
   Table: "table",
+  FootnoteDefinition: "footnote",
 };
 
 const PUBLISHED_KINDS: Readonly<Record<string, string>> = {
   listItem: "item",
   thematicBreak: "rule",
+  footnoteDefinition: "footnote",
 };
 
-const CONTAINERS = new Set(["blockquote", "list", "item"]);
+const CONTAINERS = new Set(["blockquote", "list", "item", "footnote"]);
 
 const lineAt = (source: string, offset: number): number =>
   source.slice(0, offset).split("\n").length;
@@ -218,6 +220,24 @@ describe("公開サイトと同じ解析器との見比べ", () => {
     ["先頭に BOM がある箇条書き", "\uFEFF- a\n- b"],
     ["先頭に BOM がある段落", "\uFEFF本文"],
     ["BOM だけの本文", "\uFEFF"],
+    ["脚注", "本文[^1]\n\n[^1]: 脚注。\n\n    続きの段落。\n\n後"],
+    ["脚注の後ろの、字下げの無い段落", "[^1]: 脚注。\n\n後"],
+    ["続きの行がある脚注", "[^1]: 一行目\n続きの行\n\n後"],
+    [
+      "脚注の中の箇条書きとコード",
+      "[^1]: 脚注\n\n    - a\n    - b\n\n    ```\n    code\n    ```\n\n後",
+    ],
+    ["段落に続く脚注の定義", "本文[^1]\n[^1]: 脚注"],
+    ["引用の中の脚注の定義", "> [^1]: 脚注\n>\n>     続き\n\n後"],
+    ["2つ続く脚注の定義", "[^1]: 一\n[^2]: 二\n\n後"],
+    ["名前が日本語の脚注", "本文[^注]\n\n[^注]: 中身"],
+    ["4つ字下げした、脚注に似た行", "本文\n\n    [^1]: これはコード"],
+    ["中身が URL の脚注", "[^1]: https://example.com\n\n後"],
+    ["中身の無い脚注の定義", "[^1]:\n\n後"],
+    ["空行が2つ続く脚注", "[^1]: 一\n\n\n    二\n\n後"],
+    ["箇条書きの中の脚注の定義", "- 項目\n\n  [^1]: 脚注\n\n      続き"],
+    ["名前に空白がある、脚注に似た行", "[^a b]: 中身"],
+    ["3つ字下げした脚注の定義", "   [^1]: 脚注\n\n       続き"],
   ] as const) {
     test(`「${label}」を、同じブロックとして読むこと`, () => {
       expect(readByEditor(source)).toEqual(readByPublished(source));
@@ -248,5 +268,23 @@ describe("公開サイトと同じ解析器と違う読み方", () => {
     expect(
       textsOf("https://example.com?x=1 と https://example.com#intro", "URL"),
     ).toEqual(["https://example.com", "https://example.com"]);
+  });
+});
+
+describe("脚注の参照", () => {
+  test("`[^名前]` を、脚注の参照として読むこと", () => {
+    expect(
+      textsOf("本文[^1]と、**強調[^注]**の中。", "FootnoteReference"),
+    ).toEqual(["[^1]", "[^注]"]);
+  });
+
+  test("定義の無い名前でも、脚注の参照として読むこと", () => {
+    expect(textsOf("定義の無い[^missing]参照", "FootnoteReference")).toEqual([
+      "[^missing]",
+    ]);
+  });
+
+  test("名前に空白があるものと、行内のコードの中のものを、参照として読まないこと", () => {
+    expect(textsOf("[^a b] と `[^1]` と [^]", "FootnoteReference")).toEqual([]);
   });
 });
