@@ -16,6 +16,8 @@ export type InlineReader = {
   readonly name: string;
   /** この名前の読み方の前に置く。 */
   readonly before?: string;
+  /** 記法が始まる文字のコード。 */
+  readonly starts: readonly number[];
   /** 行の中の記法を読む関数。 */
   readonly read: (input: InlineInput) => number;
 };
@@ -25,9 +27,10 @@ export const inlineParser = ({
   before,
   name,
   read,
+  starts,
 }: InlineReader): InlineParser => ({
   name,
   ...(before === undefined ? {} : { before }),
   parse: (...[cx, next, pos]: Parameters<InlineParser["parse"]>) =>
-    read({ cx, next, pos }),
+    starts.includes(next) ? read({ cx, next, pos }) : -1,
 });

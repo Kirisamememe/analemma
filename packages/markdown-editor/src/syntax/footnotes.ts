@@ -78,6 +78,7 @@ export const footnotes: MarkdownConfig = {
     inlineParser({
       name: "FootnoteReference",
       before: "Link",
+      starts: [EXCLAMATION_MARK, OPENING_BRACKET],
       read: ({ cx, next, pos }) => {
         const start = next === EXCLAMATION_MARK ? pos + 1 : pos;
 
