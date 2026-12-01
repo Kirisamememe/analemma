@@ -1,12 +1,13 @@
-import { history, undo } from "@codemirror/commands";
+import { history, redo, undo } from "@codemirror/commands";
 import {
   EditorState,
+  type StateCommand,
   type Transaction,
   type TransactionSpec,
 } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
-import { lastChangedEnd, relayOf } from "../text-relay";
+import { relayOf, relayToOwner } from "../text-relay";
 
 /** 変更を送り合う、2つのエディタの状態。 */
 type Pair = {
@@ -24,40 +25,51 @@ const pairOf = (doc: string): Pair => ({
 const applied = (state: EditorState, spec: TransactionSpec): Transaction =>
   state.update(spec);
 
-const relayedTo = (
+const typedAt = (state: EditorState, at: number): Transaction =>
+  state.update({ selection: { anchor: at } }).state.update({
+    changes: { from: at, insert: "あ" },
+    selection: { anchor: at + 1 },
+    userEvent: "input.type",
+  });
+
+const sentToOwner = (
   state: EditorState,
   transaction: Transaction,
-): EditorState => {
-  const spec = relayOf(transaction);
+): EditorState =>
+  relayToOwner(transaction).reduce(
+    (current, spec) => current.update(spec).state,
+    state,
+  );
 
-  return spec === undefined ? state : state.update(spec).state;
-};
+const ran = (command: StateCommand, state: EditorState): EditorState => {
+  const states: EditorState[] = [];
 
-const undone = (state: EditorState): Transaction | undefined => {
-  const transactions: Transaction[] = [];
-
-  undo({
+  command({
     state,
     dispatch: (transaction) => {
-      transactions.push(transaction);
+      states.push(transaction.state);
     },
   });
 
-  return transactions[0];
+  return states[0] ?? state;
 };
 
-describe("本文の変更を送る形", () => {
+describe("履歴を持たない側へ送る形", () => {
   test("片方で打った文字が、もう片方の同じ位置に入ること", () => {
     const { follower, owner } = pairOf("本文");
-    const typed = applied(follower, { changes: { from: 1, insert: "の" } });
 
-    expect(relayedTo(owner, typed).doc.toString()).toBe("本の文");
+    const spec = relayOf(
+      applied(owner, { changes: { from: 1, insert: "の" } }),
+    );
+
+    expect(
+      spec === undefined ? undefined : follower.update(spec).state.sliceDoc(),
+    ).toBe("本の文");
   });
 
   test("送られてきた変更は、送り返さないこと", () => {
     const { follower, owner } = pairOf("本文");
-    const typed = applied(follower, { changes: { from: 2, insert: "。" } });
-    const spec = relayOf(typed);
+    const spec = relayOf(typedAt(follower, 2));
 
     expect(spec === undefined ? undefined : relayOf(owner.update(spec))).toBe(
       undefined,
@@ -74,89 +86,104 @@ describe("本文の変更を送る形", () => {
 
   test("どの操作かの印を、送る先にも付けること", () => {
     const { follower, owner } = pairOf("本文");
-
-    const typed = applied(follower, {
-      changes: { from: 2, insert: "あ" },
-      userEvent: "input.type",
-    });
-
-    const spec = relayOf(typed);
+    const spec = relayOf(typedAt(owner, 2));
 
     expect(
-      spec === undefined ? false : owner.update(spec).isUserEvent("input.type"),
+      spec === undefined
+        ? false
+        : follower.update(spec).isUserEvent("input.type"),
     ).toBe(true);
   });
 
-  test("もう片方で打った文字を、履歴を持つ側で取り消せて、取り消しが、もう片方にも届くこと", () => {
-    const { follower, owner } = pairOf("本文");
+  test("選択は、送らないこと", () => {
+    const { owner } = pairOf("本文");
 
-    const typed = applied(follower, {
-      changes: { from: 2, insert: "を書く" },
-      userEvent: "input.type",
-    });
-
-    const undoing = undone(relayedTo(owner, typed));
-
-    expect(undoing?.state.doc.toString()).toBe("本文");
-    expect(
-      undoing === undefined
-        ? undefined
-        : relayedTo(typed.state, undoing).doc.toString(),
-    ).toBe("本文");
+    expect(relayOf(typedAt(owner, 2))?.selection).toBe(undefined);
   });
 });
 
-describe("変わった範囲の終わり", () => {
-  test("文字を入れた変更は、入れた文字の終わりを返すこと", () => {
-    const { owner } = pairOf("本文");
+describe("取り消しの履歴を持つ側へ送る形", () => {
+  test("もう片方で打った文字が、同じ位置に入り、選択が、打った後の位置になること", () => {
+    const { follower, owner } = pairOf("一行目\n二行目");
+    const sent = sentToOwner(owner, typedAt(follower, 7));
 
-    expect(
-      lastChangedEnd(applied(owner, { changes: { from: 1, insert: "あい" } })),
-    ).toBe(3);
+    expect(sent.sliceDoc()).toBe("一行目\n二行目あ");
+    expect(sent.selection.main.head).toBe(8);
   });
 
-  test("文字を消した変更は、消した位置を返すこと", () => {
-    const { owner } = pairOf("本文の終わり");
+  test("送られてきた変更は、送り返さないこと", () => {
+    const { follower, owner } = pairOf("本文");
 
-    expect(
-      lastChangedEnd(applied(owner, { changes: { from: 2, to: 5 } })),
-    ).toBe(2);
-  });
-
-  test("離れた2か所を変えた変更は、後ろの範囲の終わりを返すこと", () => {
-    const { owner } = pairOf("本文の終わり");
-
-    expect(
-      lastChangedEnd(
-        applied(owner, {
-          changes: [
-            { from: 0, insert: "「" },
-            { from: 6, insert: "」" },
-          ],
-        }),
-      ),
-    ).toBe(8);
-  });
-
-  test("本文を変えない操作は、何も返さないこと", () => {
-    const { owner } = pairOf("本文");
-
-    expect(lastChangedEnd(applied(owner, { selection: { anchor: 1 } }))).toBe(
-      undefined,
+    const transactions = relayToOwner(typedAt(follower, 2)).map((spec) =>
+      owner.update(spec),
     );
+
+    expect(
+      transactions.flatMap((transaction) => relayToOwner(transaction)),
+    ).toEqual([]);
   });
 
-  test("もう片方で打った文字の取り消しは、履歴を持つ側の選択ではなく、取り消した位置を返すこと", () => {
+  test("本文を変えない操作は、送らないこと", () => {
+    const { follower } = pairOf("本文");
+
+    expect(
+      relayToOwner(applied(follower, { selection: { anchor: 1 } })),
+    ).toEqual([]);
+  });
+
+  test("もう片方で打った文字を取り消すと、本文が戻り、選択が、打つ前のカーソルの位置に戻ること", () => {
+    const { follower, owner } = pairOf("一行目\n二行目");
+    const undone = ran(undo, sentToOwner(owner, typedAt(follower, 7)));
+
+    expect(undone.sliceDoc()).toBe("一行目\n二行目");
+    expect(undone.selection.main.head).toBe(7);
+  });
+
+  test("取り消した後でやり直すと、選択が、打った後のカーソルの位置に戻ること", () => {
     const { follower, owner } = pairOf("一行目\n二行目");
 
-    const typed = applied(follower, {
-      changes: { from: 7, insert: "を書く" },
-      userEvent: "input.type",
+    const redone = ran(
+      redo,
+      ran(undo, sentToOwner(owner, typedAt(follower, 7))),
+    );
+
+    expect(redone.sliceDoc()).toBe("一行目\n二行目あ");
+    expect(redone.selection.main.head).toBe(8);
+  });
+
+  test("もう片方で続けて打った文字を、1回の取り消しで、まとめて戻すこと", () => {
+    const { follower, owner } = pairOf("本文");
+    const first = typedAt(follower, 2);
+    const second = typedAt(first.state, 3);
+    const third = typedAt(second.state, 4);
+
+    const sent = [first, second, third].reduce(
+      (state, transaction) => sentToOwner(state, transaction),
+      owner,
+    );
+
+    expect(sent.sliceDoc()).toBe("本文あああ");
+    expect(ran(undo, sent).sliceDoc()).toBe("本文");
+  });
+
+  test("取り消しの結果を、履歴を持たない側へ送れること", () => {
+    const { follower, owner } = pairOf("本文");
+    const typed = typedAt(follower, 2);
+    const transactions: Transaction[] = [];
+
+    undo({
+      state: sentToOwner(owner, typed),
+      dispatch: (transaction) => {
+        transactions.push(transaction);
+      },
     });
 
-    const undoing = undone(relayedTo(owner, typed));
+    const spec = transactions.map((transaction) => relayOf(transaction))[0];
 
-    expect(undoing?.state.selection.main.head).toBe(0);
-    expect(undoing === undefined ? undefined : lastChangedEnd(undoing)).toBe(7);
+    expect(
+      spec === undefined
+        ? undefined
+        : typed.state.update(spec).state.sliceDoc(),
+    ).toBe("本文");
   });
 });

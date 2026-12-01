@@ -6,7 +6,7 @@ import {
 
 const relayed = Annotation.define<boolean>();
 
-/** 片方のエディタで起きた本文の変更を、もう片方に送る形にする。 */
+/** 片方のエディタで起きた本文の変更を、履歴を持たない側に送る形にする。 */
 export const relayOf = (
   transaction: Transaction,
 ): TransactionSpec | undefined => {
@@ -25,15 +25,17 @@ export const relayOf = (
   };
 };
 
-/** 変更の後の本文で、変わった範囲のうち、最後のものの終わりの位置。 */
-export const lastChangedEnd = (
-  transaction: Transaction,
-): number | undefined => {
-  const ends: number[] = [];
+/** 片方のエディタで起きた本文の変更を、取り消しの履歴を持つ側に送る形にする。 */
+export const relayToOwner = (transaction: Transaction): TransactionSpec[] => {
+  const spec = relayOf(transaction);
 
-  transaction.changes.iterChangedRanges((...[, , , end]) => {
-    ends.push(end);
-  });
-
-  return ends.at(-1);
+  return spec === undefined
+    ? []
+    : [
+        {
+          selection: transaction.startState.selection,
+          annotations: [relayed.of(true), Transaction.addToHistory.of(false)],
+        },
+        { ...spec, selection: transaction.newSelection },
+      ];
 };

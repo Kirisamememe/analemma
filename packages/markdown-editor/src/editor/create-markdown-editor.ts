@@ -9,12 +9,12 @@ import {
   EditorState,
   type Extension,
   type StateCommand,
-  type Transaction,
+  type TransactionSpec,
 } from "@codemirror/state";
 import { EditorView, type KeyBinding, keymap } from "@codemirror/view";
 
 import { markdownLanguage } from "./markdown-language";
-import { lastChangedEnd, relayOf } from "./text-relay";
+import { relayOf, relayToOwner } from "./text-relay";
 
 /** `createMarkdownEditor` に渡すもの。 */
 export type MarkdownEditorOptions = {
@@ -46,37 +46,24 @@ type Pair = {
 
 const shared: Extension = [markdownLanguage.extension, EditorView.lineWrapping];
 
-const relay = (
-  transactions: readonly Transaction[],
+const dispatchAll = (
+  specs: readonly TransactionSpec[],
   target: EditorView,
 ): void => {
-  for (const transaction of transactions) {
-    const spec = relayOf(transaction);
-
-    if (spec !== undefined) {
-      target.dispatch(spec);
-    }
+  for (const spec of specs) {
+    target.dispatch(spec);
   }
 };
 
 const onOwner = (command: StateCommand, pair: () => Pair) => (): boolean => {
   const { follower, owner } = pair();
-  const applied: Transaction[] = [];
+  const ran = command(owner);
 
-  const ran = command({
-    state: owner.state,
-    dispatch: (transaction) => {
-      applied.push(transaction);
-      owner.dispatch(transaction);
-    },
-  });
-
-  const end = applied
-    .map((transaction) => lastChangedEnd(transaction))
-    .findLast((position) => position !== undefined);
-
-  if (end !== undefined) {
-    follower.dispatch({ selection: { anchor: end }, scrollIntoView: true });
+  if (ran) {
+    follower.dispatch({
+      selection: owner.state.selection,
+      scrollIntoView: true,
+    });
   }
 
   return ran;
@@ -131,7 +118,11 @@ export const createMarkdownEditor = ({
     }),
     dispatchTransactions: (transactions, view) => {
       view.update(transactions);
-      relay(transactions, wysiwyg);
+
+      dispatchAll(
+        transactions.flatMap((transaction) => relayOf(transaction) ?? []),
+        wysiwyg,
+      );
 
       if (transactions.some((transaction) => transaction.docChanged)) {
         onChange?.();
@@ -150,7 +141,11 @@ export const createMarkdownEditor = ({
     }),
     dispatchTransactions: (transactions, view) => {
       view.update(transactions);
-      relay(transactions, source);
+
+      dispatchAll(
+        transactions.flatMap((transaction) => relayToOwner(transaction)),
+        source,
+      );
     },
   });
 
