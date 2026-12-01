@@ -6,6 +6,29 @@
 - UI の framework に依存しない。
 - 依存するワークスペースは、`@analemma/markdown` だけ。
 
+## 使い方
+
+```ts
+import { createMarkdownEditor } from "@analemma/markdown-editor";
+
+const editor = createMarkdownEditor({
+  doc: "# 見出し\n\n本文",
+  onChange: () => {
+    save.disabled = false;
+  },
+});
+
+sourcePane.append(editor.source);
+wysiwygPane.append(editor.wysiwyg);
+
+const body = editor.value();
+
+editor.destroy();
+```
+
+- `source`(ソースエディタ)と `wysiwyg`(WYSIWYG エディタ)は、要素で返す。置く場所と大きさは、使う側が決める。ソースエディタを隠すなら、`source` を置かない。
+- どちらで打っても、もう片方にすぐ出る。取り消しの履歴は、2つで1つ。
+
 ## 速さを測る
 
 ```bash

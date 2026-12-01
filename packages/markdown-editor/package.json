@@ -4,12 +4,19 @@
   "private": true,
   "type": "module",
   "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
     "bench": "bun benchmarks/parse-speed.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit -p tsconfig.src.json && tsc --noEmit -p ."
   },
   "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2",
     "@lezer/common": "1.5.7",
     "@lezer/markdown": "1.8.3",
     "micromark-extension-cjk-friendly-util": "3.0.1"
