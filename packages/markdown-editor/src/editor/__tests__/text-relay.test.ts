@@ -41,6 +41,19 @@ const sentToOwner = (
     state,
   );
 
+const receivedInOrder = (
+  state: EditorState,
+  specs: readonly TransactionSpec[],
+): Transaction[] => {
+  const transactions: Transaction[] = [];
+
+  for (const spec of specs) {
+    transactions.push((transactions.at(-1)?.state ?? state).update(spec));
+  }
+
+  return transactions;
+};
+
 const ran = (command: StateCommand, state: EditorState): EditorState => {
   const states: EditorState[] = [];
 
@@ -67,13 +80,13 @@ describe("履歴を持たない側へ送る形", () => {
     ).toBe("本の文");
   });
 
-  test("送られてきた変更は、送り返さないこと", () => {
+  test("送られてきた変更を受けた側は、送り返さないこと", () => {
     const { follower, owner } = pairOf("本文");
-    const spec = relayOf(typedAt(follower, 2));
+    const spec = relayOf(typedAt(owner, 2));
 
-    expect(spec === undefined ? undefined : relayOf(owner.update(spec))).toBe(
-      undefined,
-    );
+    expect(
+      spec === undefined ? undefined : relayToOwner(follower.update(spec)),
+    ).toEqual([]);
   });
 
   test("本文を変えない操作は、送らないこと", () => {
@@ -111,16 +124,18 @@ describe("取り消しの履歴を持つ側へ送る形", () => {
     expect(sent.selection.main.head).toBe(8);
   });
 
-  test("送られてきた変更は、送り返さないこと", () => {
+  test("送られてきた変更を順に受けた側は、どれも送り返さないこと", () => {
     const { follower, owner } = pairOf("本文");
 
-    const transactions = relayToOwner(typedAt(follower, 2)).map((spec) =>
-      owner.update(spec),
+    const transactions = receivedInOrder(
+      owner,
+      relayToOwner(typedAt(follower, 2)),
     );
 
-    expect(
-      transactions.flatMap((transaction) => relayToOwner(transaction)),
-    ).toEqual([]);
+    expect(transactions.map((transaction) => relayOf(transaction))).toEqual([
+      undefined,
+      undefined,
+    ]);
   });
 
   test("本文を変えない操作は、送らないこと", () => {
