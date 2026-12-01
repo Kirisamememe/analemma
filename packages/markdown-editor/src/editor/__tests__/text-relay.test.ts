@@ -97,7 +97,7 @@ describe("履歴を持たない側へ送る形", () => {
     );
   });
 
-  test("どの操作かの印を、送る先にも付けること", () => {
+  test("どの操作かを表す `userEvent` を、送る先にも渡すこと", () => {
     const { follower, owner } = pairOf("本文");
     const spec = relayOf(typedAt(owner, 2));
 
