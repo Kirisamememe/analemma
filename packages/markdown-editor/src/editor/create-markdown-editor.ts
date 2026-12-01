@@ -13,6 +13,8 @@ import {
 } from "@codemirror/state";
 import { EditorView, type KeyBinding, keymap } from "@codemirror/view";
 
+import { wysiwygLooks } from "../wysiwyg/wysiwyg-looks";
+import { wysiwygTheme } from "../wysiwyg/wysiwyg-theme";
 import { markdownLanguage } from "./markdown-language";
 import { relayOf, relayToOwner } from "./text-relay";
 
@@ -137,6 +139,8 @@ export const createMarkdownEditor = ({
         shared,
         keymap.of([...followerHistoryKeymap(pair), ...defaultKeymap]),
         followerHistoryInput(pair),
+        wysiwygLooks(),
+        wysiwygTheme,
       ],
     }),
     dispatchTransactions: (transactions, view) => {

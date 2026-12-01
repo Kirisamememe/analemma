@@ -1,0 +1,39 @@
+import type { EditorState } from "@codemirror/state";
+
+import type { Look } from "./look";
+
+/** 本文の中の範囲。 */
+export type Span = {
+  /** 範囲の始まり。 */
+  readonly from: number;
+  /** 範囲の終わり。 */
+  readonly to: number;
+};
+
+/** 見た目を作っている途中で使うもの。 */
+export type Planning = {
+  /** エディタの状態。 */
+  readonly state: EditorState;
+  /** 見た目を作る範囲。 */
+  readonly range: Span;
+  /** 選択が、範囲に触れているか。 */
+  readonly touches: (span: Span) => boolean;
+};
+
+/** 範囲を、行の初めから行の終わりまでに広げる。 */
+export const lineSpan = ({ state }: Planning, { from, to }: Span): Span => ({
+  from: state.doc.lineAt(from).from,
+  to: state.doc.lineAt(to).to,
+});
+
+/** 範囲を隠す見た目を作る。 */
+export const hidden = (spans: readonly Span[]): Look[] =>
+  spans
+    .filter(({ from, to }) => to > from)
+    .map(({ from, to }) => ({ kind: "hide", from, to }));
+
+/** 範囲を、直後の空白1つまで広げる。 */
+export const withSpace = ({ state }: Planning, { from, to }: Span): Span => ({
+  from,
+  to: state.sliceDoc(to, to + 1) === " " ? to + 1 : to,
+});
