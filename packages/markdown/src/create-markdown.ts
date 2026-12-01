@@ -2,11 +2,8 @@ import type {
   DirectiveDefinition,
   DirectiveSyntax,
 } from "./directives/directive-definition";
-import {
-  type FootnoteLabels,
-  type RenderedMarkdown,
-  renderDocument,
-} from "./html/render-document";
+import type { FootnoteLabels } from "./html/convert-tree";
+import { type RenderedMarkdown, renderDocument } from "./html/render-document";
 import type { MarkdownDocument } from "./markdown-document";
 import { readSyntax } from "./parse/read-syntax";
 import { revertInvalidDirectives } from "./parse/revert-invalid-directives";

@@ -1,30 +1,20 @@
 import type { ElementContent, Root, RootContent } from "hast";
-import { toHast } from "mdast-util-to-hast";
+import type { Root as SyntaxTree } from "mdast";
 
-import type {
-  DirectiveDefinition,
-  DirectiveRender,
-} from "../directives/directive-definition";
+import type { DirectiveDefinition } from "../directives/directive-definition";
 import type { MarkdownDocument } from "../markdown-document";
 import type { MarkdownIssue } from "../markdown-issue";
-import { type Cleaned, cleanHtml, schemaFor } from "./clean-html";
 import {
-  type PlaceholderRegistry,
-  createPlaceholderHandler,
+  type CleanedPlaceholder,
+  type FootnoteLabels,
+  convertTree,
+} from "./convert-tree";
+import {
   placeholderIndexOf,
   placeholderTagFor,
 } from "./directive-placeholders";
-import { findDisallowedHtml } from "./disallowed-html";
 import { collectAnchors, linkToAnchor } from "./local-links";
-import { createApartReader } from "./read-apart";
-
-/** 脚注に付ける文言。 */
-export type FootnoteLabels = {
-  /** 脚注の節の見出し。 */
-  readonly heading?: string;
-  /** 本文へ戻るリンクの、読み上げ用の名前を作る関数。 */
-  readonly back?: (footnote: number, reference: number) => string;
-};
+import { createApartReader, definitionsIn } from "./read-apart";
 
 /** HTML の構文木にした本文。 */
 export type RenderedMarkdown = {
@@ -42,14 +32,6 @@ export type RenderInput = {
   readonly definitions: ReadonlyMap<string, DirectiveDefinition>;
   /** 脚注に付ける文言。 */
   readonly footnotes: FootnoteLabels;
-};
-
-/** 許可の一覧を通した、directive の `[ ]` の中。 */
-type CleanedPlaceholder = {
-  /** directive の場所に置く要素を作る関数。 */
-  readonly render: DirectiveRender;
-  /** 許可の一覧を通す前と、通した後の、`[ ]` の中。 */
-  readonly cleaned: Cleaned;
 };
 
 /** placeholder の要素を、directive を描いた要素に置き換えるのに使うもの。 */
@@ -111,6 +93,18 @@ const fillChildren = (
   context: FillContext,
 ): ElementContent[] => children.flatMap((child) => fillNode(child, context));
 
+const footnoteBodiesOf = (tree: SyntaxTree): SyntaxTree | undefined => {
+  const definitions = definitionsIn(tree);
+
+  const bodies = definitions.flatMap((definition) =>
+    definition.type === "footnoteDefinition" ? definition.children : [],
+  );
+
+  return bodies.length === 0
+    ? undefined
+    : { type: "root", children: [...bodies, ...definitions] };
+};
+
 /** 解析した本文を、HTML の構文木にする。 */
 export const renderDocument = ({
   definitions,
@@ -118,43 +112,17 @@ export const renderDocument = ({
   footnotes,
 }: RenderInput): RenderedMarkdown => {
   const tag = placeholderTagFor(document.source);
-  const { back } = footnotes;
 
-  const registry: PlaceholderRegistry = {
+  const conversion = {
+    source: document.source,
     tag,
-    placeholders: [],
-    faults: [],
-    unplaced: [],
+    definitions,
+    footnotes,
     readApart: createApartReader(document.tree),
   };
 
-  const hast = toHast(document.tree, {
-    allowDangerousHtml: true,
-    clobberPrefix: "",
-    footnoteBackLabel:
-      back === undefined
-        ? undefined
-        : (footnote, reference) => back(footnote + 1, reference),
-    footnoteLabel: footnotes.heading,
-    handlers: {
-      leafDirective: createPlaceholderHandler(registry, definitions),
-    },
-  });
-
-  const clean = { source: document.source, schema: schemaFor(tag) };
-
-  const body = cleanHtml(hast.type === "root" ? hast.children : [], clean);
-
-  const placeholders = registry.placeholders.map(({ children, render }) => ({
-    render,
-    cleaned: cleanHtml(children, clean),
-  }));
-
-  const placed = [body, ...placeholders.map(({ cleaned }) => cleaned)];
-
-  const unplaced = registry.unplaced.map((children) =>
-    cleanHtml(children, clean),
-  );
+  const { body, issues, placeholders } = convertTree(document.tree, conversion);
+  const footnoteBodies = footnoteBodiesOf(document.tree);
 
   return {
     tree: {
@@ -162,15 +130,18 @@ export const renderDocument = ({
       children: fillChildren(body.after.children, {
         tag,
         placeholders,
-        anchors: collectAnchors(placed.map(({ after }) => after)),
+        anchors: collectAnchors([
+          body.after,
+          ...placeholders.map(({ cleaned }) => cleaned.after),
+        ]),
       }),
     },
     issues: distinct([
       ...document.issues,
-      ...registry.faults,
-      ...[...placed, ...unplaced].flatMap((fragment) =>
-        findDisallowedHtml(fragment),
-      ),
+      ...issues,
+      ...(footnoteBodies === undefined
+        ? []
+        : convertTree(footnoteBodies, conversion).issues),
     ]).toSorted((first, second) => first.start - second.start),
   };
 };

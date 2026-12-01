@@ -3,7 +3,10 @@ import type { Definition, FootnoteDefinition, Nodes, Root } from "mdast";
 import type { LeafDirective } from "mdast-util-directive";
 import { toHast } from "mdast-util-to-hast";
 
-const definitionsIn = (node: Nodes): (Definition | FootnoteDefinition)[] => {
+/** 構文木の中の、参照リンクの定義と、脚注の定義を集める。 */
+export const definitionsIn = (
+  node: Nodes,
+): (Definition | FootnoteDefinition)[] => {
   if (node.type === "definition") {
     return [node];
   }

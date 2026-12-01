@@ -111,6 +111,22 @@ describe("一覧に無い画像", () => {
       ],
     });
   });
+
+  test("どこからも引かれていない脚注の中の、一覧に無い画像も、誤りにすること", () => {
+    const source = "本文\n\n[^a]: 脚注\n\n    ::image{#gone}";
+
+    expect(render(source)).toEqual({
+      html: "<p>本文</p>",
+      issues: [
+        {
+          code: IMAGE_NOT_FOUND,
+          start: source.indexOf("::image"),
+          end: source.length,
+          values: { id: "gone" },
+        },
+      ],
+    });
+  });
 });
 
 describe("描き方の差し替え", () => {
