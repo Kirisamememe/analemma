@@ -177,6 +177,22 @@ describe("書き方の誤り", () => {
     });
   });
 
+  test("ID が空なら誤りにし、書いた文字に戻すこと", () => {
+    const source = '::image{id=""}';
+
+    expect(render(source)).toEqual({
+      html: `<p>${source}</p>`,
+      issues: [
+        {
+          code: MISSING_DIRECTIVE_ATTRIBUTE,
+          start: 0,
+          end: source.length,
+          values: { name: "image", attribute: "id" },
+        },
+      ],
+    });
+  });
+
   test("ID のほかの属性を誤りにし、書いた文字に戻すこと", () => {
     expect(render("::image{#harbor .wide}")).toEqual({
       html: "<p>::image{#harbor .wide}</p>",
