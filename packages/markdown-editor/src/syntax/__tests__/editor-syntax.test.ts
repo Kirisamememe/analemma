@@ -363,6 +363,12 @@ describe("公開サイトと同じ解析器と違う読み方", () => {
     ).toEqual(["https://example.com", "https://example.com"]);
   });
 
+  test("ドットの無いドメインと、ASCII でないドメインの URL を、自動リンクとして読まないこと", () => {
+    expect(
+      textsOf("http://localhost:3000/a と https://例え.jp/a", "URL"),
+    ).toEqual([]);
+  });
+
   test("番号つきの箇条書きの中の、1 でない番号で始まる続きの行を、入れ子の箇条書きとして読むこと", () => {
     const source = "1. a\n   2. b";
 
