@@ -199,6 +199,12 @@ describe("誤りの位置", () => {
     });
   }
 
+  test("大文字で書いた要素の名前でも、開始タグを指すこと", () => {
+    expect(slicesOf('前 <SPAN CLASS="c">s</SPAN> 後')).toEqual([
+      '<SPAN CLASS="c">',
+    ]);
+  });
+
   test("引用符の中の `>` で、開始タグを終わらせないこと", () => {
     const source = '<a href="/a" title="x > y" onclick="z()">リンク</a>';
 

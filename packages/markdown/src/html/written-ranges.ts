@@ -148,7 +148,7 @@ const startTagEnd = (
   const tag = START_TAG.exec(text)?.[0];
 
   return tag === undefined ||
-    text.slice(1, 1 + tagName.length).toLowerCase() !== tagName ||
+    text.slice(1, 1 + tagName.length).toLowerCase() !== tagName.toLowerCase() ||
     !AFTER_NAME.test(text.slice(1 + tagName.length))
     ? undefined
     : offsetAfter(lines, { index, from, length: tag.length });
