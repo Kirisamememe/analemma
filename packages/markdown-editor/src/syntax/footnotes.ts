@@ -1,4 +1,4 @@
-import type { InlineContext, Line, MarkdownConfig } from "@lezer/markdown";
+import { InlineContext, type Line, type MarkdownConfig } from "@lezer/markdown";
 
 import { inlineParser } from "./inline-parser";
 
@@ -19,6 +19,51 @@ const isBeforeLabel = (cx: InlineContext, pos: number): boolean =>
   cx.char(pos + 1) === OPENING_BRACKET &&
   cx.char(pos + 2) === CARET &&
   labelIn(cx.slice(pos + 1, cx.end)) !== undefined;
+
+/** 行の中を読んでいる所と、その中の記号の番号の範囲。 */
+type DelimiterSpan = {
+  /** 行の中を読んでいる所の文脈。 */
+  readonly cx: InlineContext;
+  /** 調べ始める番号。 */
+  readonly from: number;
+  /** 調べ終える番号の、次の番号。 */
+  readonly to: number;
+};
+
+const hasDeadLinkStart = ({ cx, from, to }: DelimiterSpan): boolean => {
+  for (let index = from; index < to; index += 1) {
+    if (cx.getDelimiterAt(index)?.type === InlineContext.linkStart) {
+      return true;
+    }
+  }
+
+  return false;
+};
+
+const dropInnermostBracket = (cx: InlineContext, pos: number): number => {
+  const link = cx.findOpeningDelimiter(InlineContext.linkStart) ?? -1;
+  const image = cx.findOpeningDelimiter(InlineContext.imageStart) ?? -1;
+  const index = Math.max(link, image);
+  const opening = cx.getDelimiterAt(index);
+
+  if (
+    opening === null ||
+    (image > link &&
+      hasDeadLinkStart({
+        cx,
+        from: image + 1,
+        to: image + 1 + pos - opening.to,
+      }))
+  ) {
+    return -1;
+  }
+
+  for (const element of cx.takeContent(index)) {
+    cx.addElement(element);
+  }
+
+  return pos + 1;
+};
 
 const markerLengthAt = (line: Line): number | undefined => {
   if (
@@ -108,7 +153,8 @@ export const footnotes: MarkdownConfig = {
       name: "BracketBeforeFootnote",
       before: "LinkEnd",
       starts: [CLOSING_BRACKET],
-      read: ({ cx, pos }) => (isBeforeLabel(cx, pos) ? pos + 1 : -1),
+      read: ({ cx, pos }) =>
+        isBeforeLabel(cx, pos) ? dropInnermostBracket(cx, pos) : -1,
     }),
   ],
 };
