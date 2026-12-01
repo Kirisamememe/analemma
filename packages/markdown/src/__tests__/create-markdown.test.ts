@@ -108,3 +108,24 @@ test("同じ設定で解析した本文の誤りを、2回数えないこと", (
       .issues.map(({ code }) => code),
   ).toEqual([UNKNOWN_DIRECTIVE]);
 });
+
+test("別の設定で解析した本文の、自分の定義では書き方を誤っている directive も、書いた文字に戻して誤りにすること", () => {
+  const source = "::image[説明]";
+
+  const strict: DirectiveDefinition = {
+    ...image,
+    check: ({ attributes }) =>
+      attributes["id"] === undefined ? [{ code: "missing-id" }] : [],
+  };
+
+  const document = createMarkdownParser({
+    directives: [{ name: "image" }],
+  }).parse(source);
+
+  const markdown = createMarkdown({ directives: [strict] });
+  const rendered = markdown.render(document);
+
+  expect(toHtml(rendered.tree)).toBe("<p>::image[説明]</p>");
+  expect(rendered.issues.map(({ code }) => code)).toEqual(["missing-id"]);
+  expect(rendered).toEqual(markdown.render(markdown.parse(source)));
+});
