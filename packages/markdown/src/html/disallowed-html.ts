@@ -56,52 +56,39 @@ const lostProperties = (before: Properties, after: Properties): string[] =>
     (name) => !(name in after) || sizeOf(after[name]) < sizeOf(before[name]),
   );
 
-/** 誤りを作るのに使うもの。 */
-type IssueContext = {
-  /** 許可の一覧を通した後に残った、要素のプロパティ。 */
-  readonly kept: ReadonlyMap<string, Properties>;
-  /** 要素にしたときの位置を、本文の文字列の中の位置に直す関数。 */
-  readonly toSource: (offset: number) => number;
-};
-
 const issuesOf = (
-  { element, end, key, start }: Located,
-  { kept, toSource }: IssueContext,
-): MarkdownIssue[] => {
-  const after = kept.get(key);
-  const sourceStart = toSource(start);
-  const sourceEnd = toSource(end);
-
-  return after === undefined
+  { element, end, start }: Located,
+  after: Properties | undefined,
+): MarkdownIssue[] =>
+  after === undefined
     ? [
         {
           code: DISALLOWED_HTML_ELEMENT,
-          start: sourceStart,
-          end: sourceEnd,
+          start,
+          end,
           values: { element: element.tagName },
         },
       ]
     : lostProperties(element.properties, after).map((name) => ({
         code: DISALLOWED_HTML_ATTRIBUTE,
-        start: sourceStart,
-        end: sourceEnd,
+        start,
+        end,
         values: {
           element: element.tagName,
           attribute: find(html, name).attribute,
         },
       }));
-};
 
 /** 許可の一覧を通して消えた要素・属性・属性の値を、誤りにする。 */
-export const findDisallowedHtml = (
-  { after, before }: Cleaned,
-  toSource: IssueContext["toSource"],
-): MarkdownIssue[] => {
+export const findDisallowedHtml = ({
+  after,
+  before,
+}: Cleaned): MarkdownIssue[] => {
   const kept = new Map(
     locatedOf(after).map(({ element, key }) => [key, element.properties]),
   );
 
   return locatedOf(before).flatMap((located) =>
-    issuesOf(located, { kept, toSource }),
+    issuesOf(located, kept.get(located.key)),
   );
 };

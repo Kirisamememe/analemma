@@ -166,7 +166,20 @@ describe("directive", () => {
     ).toBe("<p>本文。</p>");
   });
 
-  test("指す先を引かない定義の directive は、何も置かず、`[ ]` の中の HTML を検査すること", () => {
+  test("描けない directive でも、`[ ]` の中の HTML を検査すること", () => {
+    const source = '::figure[<span class="x">説明</span>]{#missing}';
+    const markdown = createMarkdown({ directives: [figure] });
+    const { issues } = markdown.render(markdown.parse(source));
+
+    expect(
+      issues.map(({ code, end, start }) => [code, source.slice(start, end)]),
+    ).toEqual([
+      [NOT_FOUND, source],
+      ["disallowed-html-attribute", '<span class="x">説明</span>'],
+    ]);
+  });
+
+  test("`resolve` を持たない定義の directive は、何も置かず、`[ ]` の中の HTML を検査すること", () => {
     expect(
       render('前\n\n::figure[<span class="x">説明</span>]{#a}', {
         directives: [{ name: "figure" }],
@@ -184,7 +197,7 @@ describe("directive", () => {
   });
 });
 
-describe("本文の中の id を指すリンク", () => {
+describe("本文の中の id か name を指すリンク", () => {
   test("本文に書いた id を指すリンクの行き先を、id に付いた文字列に合わせること", () => {
     expect(
       render('[前の節](#section-a)\n\n<h2 id="section-a">見出し</h2>').html,
@@ -203,6 +216,24 @@ describe("本文の中の id を指すリンク", () => {
     expect(render('[節へ](#節)\n\n<h2 id="節">節</h2>').html).toContain(
       '<a href="#user-content-%E7%AF%80">節へ</a>',
     );
+  });
+
+  test("percent-encoding で書いた行き先も、解いた名前が本文にあれば、合わせること", () => {
+    expect(
+      render('[節へ](#sec%3Aintro)\n\n<h2 id="sec:intro">はじめに</h2>').html,
+    ).toContain('<a href="#user-content-sec%3Aintro">節へ</a>');
+  });
+
+  test("解けない percent-encoding の行き先は、変えないこと", () => {
+    expect(
+      render('<a href="#%E3%81">x</a>\n\n<h2 id="a">a</h2>').html,
+    ).toContain('<a href="#%E3%81">x</a>');
+  });
+
+  test("描けない directive の `[ ]` の中の id は、リンクの行き先に数えないこと", () => {
+    expect(
+      render('[上へ](#top)\n\n::figure[<b id="top">上</b>]{#missing}').html,
+    ).toBe('<p><a href="#top">上へ</a></p>');
   });
 
   test("`[ ]` の中のリンクも、本文の id に合わせること", () => {

@@ -47,6 +47,29 @@ describe("許可した HTML", () => {
   }
 });
 
+describe("複数の行にわたる HTML", () => {
+  test("行の区切りと字下げを、変えないこと", () => {
+    expect(htmlOf("<pre>\n  1行目\n    2行目\n</pre>")).toBe(
+      "<pre>  1行目\n    2行目\n</pre>",
+    );
+  });
+
+  test("引用の中でも、引用の記号だけを除き、行の区切りと字下げを残すこと", () => {
+    expect(htmlOf("> <pre>\n>   1行目\n>     2行目\n> </pre>")).toBe(
+      "<blockquote>\n<pre>  1行目\n    2行目\n</pre>\n</blockquote>",
+    );
+  });
+
+  test("行をまたぐ開始タグを、1つの要素として読むこと", () => {
+    const source = '> <span\n> title="補足">本文</span>';
+
+    expect(htmlOf(source)).toBe(
+      '<blockquote>\n<p><span title="補足">本文</span></p>\n</blockquote>',
+    );
+    expect(issuesOf(source)).toEqual([]);
+  });
+});
+
 describe("許可していない要素", () => {
   for (const { element, html, source } of [
     {
@@ -195,6 +218,27 @@ describe("誤りの位置", () => {
       expect(slices).toEqual(['<span class="box">内容</span>']);
     });
   }
+
+  test("タブで字下げした HTML の後ろの要素の位置を、ずらさないこと", () => {
+    const source =
+      '- 一つ目\n\n  <div>\n\t<p>説明1</p>\n\t<p>説明2</p>\n\t<p>説明3</p>\n\t</div>\n\n<span class="box">内容</span>';
+
+    const slices = issuesOf(source).map(({ end, start }) =>
+      source.slice(start, end),
+    );
+
+    expect(slices).toEqual(['<span class="box">内容</span>']);
+  });
+
+  test("引用の中で、2行目に書いた属性の誤りも、要素の位置を指すこと", () => {
+    const source = '> <span\n> class="x">本文</span> と文';
+
+    const slices = issuesOf(source).map(({ end, start }) =>
+      source.slice(start, end),
+    );
+
+    expect(slices).toEqual(['<span\n> class="x">本文</span>']);
+  });
 
   test("引用の中で、行をまたいで閉じる要素の終わりも、ずれないこと", () => {
     const source = "> <blink>\n> 点滅\n> </blink>\n\n後";

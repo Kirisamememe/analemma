@@ -4,9 +4,12 @@ import { type Schema, defaultSchema, sanitize } from "hast-util-sanitize";
 import type { VFile } from "vfile";
 
 import { PLACEHOLDER_INDEX } from "./directive-placeholders";
+import { splitRawLines } from "./raw-lines";
 
 /** 許可の一覧を通すのに使うもの。 */
 export type CleanContext = {
+  /** 本文の文字列。 */
+  readonly source: string;
   /** 本文の文字列を持つファイル。 */
   readonly file: VFile;
   /** 許可の一覧。 */
@@ -38,10 +41,10 @@ export const schemaFor = (tag: string): Schema => ({
 /** 本文の HTML を要素にし、許可した要素と属性だけを残す。 */
 export const cleanHtml = (
   children: readonly RootContent[],
-  { file, schema }: CleanContext,
+  { file, schema, source }: CleanContext,
 ): Cleaned => {
   const before = rootOf(
-    raw({ type: "root", children: [...children] }, { file }),
+    raw({ type: "root", children: splitRawLines(children, source) }, { file }),
   );
 
   return { before, after: rootOf(sanitize(before, schema)) };

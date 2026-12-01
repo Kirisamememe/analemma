@@ -16,7 +16,6 @@ import {
   placeholderTagFor,
 } from "./directive-placeholders";
 import { findDisallowedHtml } from "./disallowed-html";
-import { createOffsetMapper } from "./html-offsets";
 import { collectAnchors, linkToAnchor } from "./local-links";
 
 /** 脚注に付ける文言。 */
@@ -110,8 +109,22 @@ export const renderDocument = ({
   footnotes,
 }: RenderInput): RenderedMarkdown => {
   const tag = placeholderTagFor(document.source);
-  const registry: PlaceholderRegistry = { tag, placeholders: [], faults: [] };
   const { back } = footnotes;
+
+  const registry: PlaceholderRegistry = {
+    tag,
+    placeholders: [],
+    faults: [],
+    unplaced: [],
+    readApart: ({ children }) => {
+      const read = toHast(
+        { type: "paragraph", children },
+        { allowDangerousHtml: true },
+      );
+
+      return read.type === "element" ? read.children : [];
+    },
+  };
 
   const hast = toHast(document.tree, {
     allowDangerousHtml: true,
@@ -127,6 +140,7 @@ export const renderDocument = ({
   });
 
   const clean = {
+    source: document.source,
     file: new VFile({ value: document.source }),
     schema: schemaFor(tag),
   };
@@ -138,8 +152,11 @@ export const renderDocument = ({
     cleaned: cleanHtml(children, clean),
   }));
 
-  const fragments = [body, ...placeholders.map(({ cleaned }) => cleaned)];
-  const toSource = createOffsetMapper(document);
+  const placed = [body, ...placeholders.map(({ cleaned }) => cleaned)];
+
+  const unplaced = registry.unplaced.map((children) =>
+    cleanHtml(children, clean),
+  );
 
   return {
     tree: {
@@ -147,14 +164,14 @@ export const renderDocument = ({
       children: fillChildren(body.after.children, {
         tag,
         placeholders,
-        anchors: collectAnchors(fragments.map(({ after }) => after)),
+        anchors: collectAnchors(placed.map(({ after }) => after)),
       }),
     },
     issues: [
       ...document.issues,
       ...registry.faults,
-      ...fragments.flatMap((fragment) =>
-        findDisallowedHtml(fragment, toSource),
+      ...[...placed, ...unplaced].flatMap((fragment) =>
+        findDisallowedHtml(fragment),
       ),
     ].toSorted((first, second) => first.start - second.start),
   };

@@ -23,8 +23,12 @@ export type PlaceholderRegistry = {
   readonly tag: string;
   /** placeholder の要素に置き換えた directive。 */
   readonly placeholders: DirectivePlaceholder[];
-  /** 描けなかった directive の誤り。 */
+  /** 描けない directive の誤り。 */
   readonly faults: MarkdownIssue[];
+  /** 描けない directive の `[ ]` の中を、HTML の構文木にしたもの。 */
+  readonly unplaced: (readonly ElementContent[])[];
+  /** 描けない directive の `[ ]` の中を、本文とは別に、HTML の構文木にする関数。 */
+  readonly readApart: (node: LeafDirective) => readonly ElementContent[];
 };
 
 /** placeholder の要素が、何番目の directive かを持つプロパティ。 */
@@ -40,10 +44,10 @@ const unusedTag = (lower: string, tag: string): string =>
 export const placeholderTagFor = (source: string): string =>
   unusedTag(source.toLowerCase(), PLACEHOLDER_TAG);
 
-/** directive の指す先を引き、描けるものを placeholder の要素に置き換える handler を作る。 */
+/** 描ける directive を、placeholder の要素に置き換える handler を作る。 */
 export const createPlaceholderHandler =
   (
-    { faults, placeholders, tag }: PlaceholderRegistry,
+    { faults, placeholders, readApart, tag, unplaced }: PlaceholderRegistry,
     definitions: ReadonlyMap<string, DirectiveDefinition>,
   ) =>
   (state: State, node: LeafDirective): Element | undefined => {
@@ -58,6 +62,7 @@ export const createPlaceholderHandler =
         end: node.position?.end.offset ?? 0,
         values: resolution.fault.values ?? {},
       });
+      unplaced.push(readApart(node));
 
       return undefined;
     }

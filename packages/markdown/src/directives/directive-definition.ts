@@ -21,7 +21,7 @@ export type DirectiveRender = (
   children: readonly ElementContent[],
 ) => readonly ElementContent[];
 
-/** directive の指す先を引いた結果。 */
+/** directive を描けるかを決めた結果。 */
 export type DirectiveResolution =
   | {
       /** 描けない理由。 */
@@ -38,6 +38,6 @@ export type DirectiveDefinition = {
   readonly name: string;
   /** 書き方を検査し、誤りを返す。 */
   readonly check?: (use: DirectiveUse) => readonly DirectiveFault[];
-  /** 指す先を引き、描けない理由か、描く関数を返す。 */
+  /** 描けるかを決め、描けない理由か、描く関数を返す。 */
   readonly resolve?: (use: DirectiveUse) => DirectiveResolution;
 };
