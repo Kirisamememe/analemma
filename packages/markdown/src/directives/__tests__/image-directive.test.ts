@@ -111,6 +111,21 @@ describe("一覧に無い画像", () => {
       ],
     });
   });
+
+  test("どこからも引かれていない脚注の中の画像は、HTML にならないので、誤りにしないこと", () => {
+    expect(render("本文\n\n[^a]: 脚注\n\n    ::image{#gone}")).toEqual({
+      html: "<p>本文</p>",
+      issues: [],
+    });
+  });
+
+  test("本文から引いた脚注の中の、一覧に無い画像を、誤りにすること", () => {
+    expect(
+      render("本文[^a]\n\n[^a]: 脚注\n\n    ::image{#gone}").issues.map(
+        ({ code }) => code,
+      ),
+    ).toEqual([IMAGE_NOT_FOUND]);
+  });
 });
 
 describe("描き方の差し替え", () => {
