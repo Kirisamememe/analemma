@@ -162,7 +162,7 @@ describe("directive の構文木", () => {
     ]);
   });
 
-  test("字下げと、後ろの空白を、directive に含めないこと", () => {
+  test("引用の記号と、後ろの空白を、directive に含めないこと", () => {
     expect(namesIn("> ::image{#a}  ").slice(3)).toEqual([
       "LeafDirective:::image{#a}",
       "DirectiveMark:::",
