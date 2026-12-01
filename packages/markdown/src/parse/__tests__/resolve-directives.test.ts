@@ -109,6 +109,17 @@ describe("定義に無い leaf の directive", () => {
     ]);
   });
 
+  test("先頭に BOM があっても、位置と、戻した文字がずれないこと", () => {
+    const source = "\uFEFF::video{#v}\n\n:::note\n中\n:::";
+    const { issues } = resolve(source);
+
+    expect(issues.map(({ end, start }) => source.slice(start, end))).toEqual([
+      "::video{#v}",
+      ":::note",
+    ]);
+    expect(outlineOf(source)).toEqual(["::video{#v}", ":::note", "中", ":::"]);
+  });
+
   test.each([
     ["引用", "> ::video{#v}"],
     ["箇条書き", "- 項目\n\n  ::video{#v}"],

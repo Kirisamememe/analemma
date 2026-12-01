@@ -124,3 +124,33 @@ describe("読まない記法", () => {
     expect(phrasesOf(source)).toEqual([`text:${source}`]);
   });
 });
+
+describe("先頭の BOM", () => {
+  test("BOM の後ろの行を、行の初めから書いたものとして読むこと", () => {
+    expect(blocksOf("\uFEFF# 見出し\n\n本文")).toEqual([
+      "heading",
+      "paragraph",
+    ]);
+  });
+
+  test("位置が、BOM を含む本文の文字列の中の位置を指すこと", () => {
+    const source = "\uFEFF# 見出し\n\n::image{#a}";
+
+    expect(
+      readSyntax(source).children.map(({ position }) =>
+        source.slice(position?.start.offset, position?.end.offset),
+      ),
+    ).toEqual(["# 見出し", "::image{#a}"]);
+  });
+
+  test("1行目の列を、BOM の分だけ後ろにすること", () => {
+    const [heading, paragraph] = readSyntax("\uFEFF# 見出し\n\n本文").children;
+
+    expect(heading?.position?.start).toEqual({ line: 1, column: 2, offset: 1 });
+    expect(paragraph?.position?.start).toEqual({
+      line: 3,
+      column: 1,
+      offset: 8,
+    });
+  });
+});
