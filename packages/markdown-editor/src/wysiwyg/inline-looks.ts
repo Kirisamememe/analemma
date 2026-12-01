@@ -1,5 +1,6 @@
 import type { SyntaxNode } from "@lezer/common";
 
+import { normalizeLabel } from "./definitions";
 import type { Look } from "./look";
 import { hidden, type Planning, type Span } from "./planning";
 
@@ -37,14 +38,36 @@ const wrappedLooks = (
       ];
 };
 
-const linkText = (node: SyntaxNode, planning: Planning): Span | undefined => {
+const isDrawnLink = (node: SyntaxNode, planning: Planning): boolean => {
   const marks = node.getChildren("LinkMark");
   const [open, close] = marks;
 
+  if (open === undefined || close === undefined) {
+    return false;
+  }
+
+  const label = node.getChild("LinkLabel");
+
+  const written =
+    label === null ? "" : planning.state.sliceDoc(label.from + 1, label.to - 1);
+
+  return (
+    marks.length === INLINE_LINK_MARKS ||
+    planning.definitions.links.has(
+      normalizeLabel(
+        written === "" ? planning.state.sliceDoc(open.to, close.from) : written,
+      ),
+    )
+  );
+};
+
+const linkText = (node: SyntaxNode, planning: Planning): Span | undefined => {
+  const [open, close] = node.getChildren("LinkMark");
+
   return open === undefined ||
     close === undefined ||
-    marks.length !== INLINE_LINK_MARKS ||
-    BLANK.test(planning.state.sliceDoc(open.to, close.from))
+    BLANK.test(planning.state.sliceDoc(open.to, close.from)) ||
+    !isDrawnLink(node, planning)
     ? undefined
     : { from: open.to, to: close.from };
 };
@@ -81,6 +104,15 @@ const isWrittenUrl = (node: SyntaxNode, planning: Planning): boolean => {
   );
 };
 
+const footnoteLooks = (node: SyntaxNode, planning: Planning): Look[] =>
+  planning.definitions.footnotes.has(
+    normalizeLabel(
+      planning.state.sliceDoc(node.from + "[^".length, node.to - "]".length),
+    ),
+  )
+    ? [{ kind: "style", from: node.from, to: node.to, name: "mde-footnote" }]
+    : [];
+
 /** 行の中の記法のノードから、見た目を作る。 */
 export const inlineLooks = (
   node: SyntaxNode,
@@ -101,9 +133,7 @@ export const inlineLooks = (
   }
 
   if (node.name === "FootnoteReference") {
-    return [
-      { kind: "style", from: node.from, to: node.to, name: "mde-footnote" },
-    ];
+    return footnoteLooks(node, planning);
   }
 
   return wrappedLooks(node, planning);

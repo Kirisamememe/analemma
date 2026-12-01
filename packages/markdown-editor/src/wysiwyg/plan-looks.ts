@@ -3,6 +3,7 @@ import type { EditorState } from "@codemirror/state";
 
 import { blankLooks } from "./blank-looks";
 import { blockLooks } from "./block-looks";
+import type { Definitions } from "./definitions";
 import { inlineLooks } from "./inline-looks";
 import type { Look } from "./look";
 import type { Planning, Span } from "./planning";
@@ -15,6 +16,8 @@ export type LookRequest = {
   readonly ranges: readonly Span[];
   /** エディタにフォーカスがあるか。 */
   readonly focused: boolean;
+  /** 本文に書いてある、定義の名前。 */
+  readonly definitions: Definitions;
 };
 
 const linePieces = (look: Look, state: EditorState): Look[] => {
@@ -55,11 +58,17 @@ const looksIn = (planning: Planning): Look[] => {
 };
 
 /** エディタの状態から、WYSIWYG エディタが本文に重ねる見た目を作る。 */
-export const planLooks = ({ focused, ranges, state }: LookRequest): Look[] =>
+export const planLooks = ({
+  definitions,
+  focused,
+  ranges,
+  state,
+}: LookRequest): Look[] =>
   ranges.flatMap((range) =>
     looksIn({
       state,
       range,
+      definitions,
       touches: ({ from, to }) =>
         focused &&
         state.selection.ranges.some(
