@@ -16,6 +16,7 @@ import {
 
 import type { Look } from "./look";
 import { planLooks } from "./plan-looks";
+import { widgetOf } from "./widgets";
 
 const setFocused = StateEffect.define<boolean>();
 const refresh = StateEffect.define();
@@ -34,6 +35,13 @@ const hide = Decoration.replace({});
 const rangeOf = (look: Look): Range<Decoration> => {
   if (look.kind === "hide") {
     return hide.range(look.from, look.to);
+  }
+
+  if (look.kind === "widget") {
+    return Decoration.replace({ widget: widgetOf(look.widget) }).range(
+      look.from,
+      look.to,
+    );
   }
 
   return look.kind === "line"

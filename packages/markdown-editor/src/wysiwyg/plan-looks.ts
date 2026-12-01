@@ -1,6 +1,7 @@
 import { syntaxTree } from "@codemirror/language";
 import type { EditorState } from "@codemirror/state";
 
+import { blankLooks } from "./blank-looks";
 import { blockLooks } from "./block-looks";
 import { inlineLooks } from "./inline-looks";
 import type { Look } from "./look";
@@ -35,6 +36,13 @@ const linePieces = (look: Look, state: EditorState): Look[] => {
   });
 };
 
+const LEAVES = new Set([
+  "InlineCode",
+  "FencedCode",
+  "CodeBlock",
+  "HorizontalRule",
+]);
+
 const looksIn = (planning: Planning): Look[] => {
   const looks: Look[] = [];
 
@@ -45,10 +53,12 @@ const looksIn = (planning: Planning): Look[] => {
       looks.push(
         ...(inlineLooks(node, planning) ?? blockLooks(node, planning)),
       );
+
+      return !LEAVES.has(node.name);
     },
   });
 
-  return looks
+  return [...looks, ...blankLooks(planning)]
     .flatMap((look) => linePieces(look, planning.state))
     .filter((look) => look.kind === "line" || look.to > look.from);
 };
