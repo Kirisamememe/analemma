@@ -1,20 +1,20 @@
 type UsageEntry = {
-  /** 種別と件数を表す文言。 */
+  /** 素材の型と件数を表す文言。 */
   readonly label: string;
-  /** この種別での使用件数。 */
+  /** この素材の型での使用件数。 */
   readonly count: number;
 };
 
 type UsageOptions = {
-  /** 種別ごとの件数。 */
+  /** 素材の型ごとの件数。 */
   readonly entries: readonly UsageEntry[];
-  /** 複数の種別をつなぐ区切り文字。 */
+  /** 複数の素材の型をつなぐ区切り文字。 */
   readonly separator: string;
-  /** どの種別でも使われていないときの文言。 */
+  /** どの素材の型でも使われていないときの文言。 */
   readonly unusedLabel: string;
 };
 
-/** 使われているコンテンツ種別と件数を並べ、すべて0件なら未使用を返す。 */
+/** 素材の型ごとの使用件数を表示用にまとめる。 */
 export const formatTagUsage = ({
   entries,
   separator,

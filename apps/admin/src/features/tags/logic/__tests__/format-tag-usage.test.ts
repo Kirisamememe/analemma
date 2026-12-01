@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 
 import { formatTagUsage } from "@/features/tags/logic/format-tag-usage";
 
-test("1件以上の種別だけを区切りでつなぎ、すべて0件なら未使用を返す", () => {
+test("1件以上の素材の型だけを区切りでつなぎ、すべて0件なら未使用を返す", () => {
   expect(
     formatTagUsage({
       entries: [

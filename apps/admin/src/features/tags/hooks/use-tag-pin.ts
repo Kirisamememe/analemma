@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { useListTransition } from "@analemma/ui/primitives/collections";
 import { useFailureToast } from "@analemma/ui/primitives/overlays";
@@ -16,6 +16,13 @@ const FAILURES = {
   ORDER_MISMATCH: "tagManager.orderMismatch",
 } as const;
 
+type Request = {
+  /** 送信ごとの識別番号。 */
+  readonly id: number;
+  /** 送信する変更。 */
+  readonly change: PendingTagChange;
+};
+
 const sendPinChange = (api: ApiClient, change: PendingTagChange) => {
   switch (change.kind) {
     case "pin":
@@ -25,7 +32,7 @@ const sendPinChange = (api: ApiClient, change: PendingTagChange) => {
   }
 };
 
-/** 固定タグの固定・並べ替えを送信し、仮の表示状態を管理する。 */
+/** タグの固定と固定タグの並べ替えを送信し、仮の表示状態を管理する。 */
 export const useTagPin = () => {
   const t = useTranslate();
   const { api } = useAppContext();
@@ -33,11 +40,18 @@ export const useTagPin = () => {
   const failure = useFailureToast();
   const runTransition = useListTransition();
   const [pending, setPending] = useState<PendingTagChange>();
+  const nextId = useRef(0);
+  const activeId = useRef<number | null>(null);
+
+  const finish = (id: number): void => {
+    if (activeId.current === id) activeId.current = null;
+  };
 
   const updating = useApiMutation({
-    send: async (change: PendingTagChange) => sendPinChange(api, change),
-    onSuccess: async (result) => {
+    send: async ({ change }: Request) => sendPinChange(api, change),
+    onSuccess: async (result, { id }) => {
       await invalidateTags(cache);
+      finish(id);
 
       if (result._tag === "Succeeded") {
         setPending(undefined);
@@ -48,14 +62,15 @@ export const useTagPin = () => {
         failure.show(t(FAILURES[result.code]));
       }
     },
-    onError: (input) => {
+    onError: ({ id, change }) => {
       void invalidateTags(cache);
+      finish(id);
       runTransition(() => {
         setPending(undefined);
       });
       failure.show(
         t(
-          input.kind === "reorder"
+          change.kind === "reorder"
             ? "tagManager.reorderFailed"
             : "tagManager.pinFailed",
         ),
@@ -64,19 +79,22 @@ export const useTagPin = () => {
   });
 
   const start = (change: PendingTagChange): void => {
-    if (updating.isPending) return;
+    if (activeId.current !== null || updating.isPending) return;
 
     failure.close();
+    nextId.current += 1;
+    const id = nextId.current;
+    activeId.current = id;
 
     if (change.kind === "reorder") {
       setPending(change);
     } else {
       runTransition(() => {
-        setPending(change);
+        if (activeId.current === id) setPending(change);
       });
     }
 
-    updating.mutate(change);
+    updating.mutate({ id, change });
   };
 
   return {

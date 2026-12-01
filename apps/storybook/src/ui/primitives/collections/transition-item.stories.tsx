@@ -11,9 +11,9 @@ import {
 } from "@analemma/ui/primitives/collections";
 
 type Entry = {
-  /** 項目の ID。 */
+  /** 行の ID。 */
   readonly id: string;
-  /** 項目の名前。 */
+  /** 行の名前。 */
   readonly label: string;
   /** 上の一覧にあるか。 */
   readonly pinned: boolean;

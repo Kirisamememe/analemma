@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 type TransitionItemProps = {
-  /** 描く要素の種類。 */
+  /** 中身を包む要素。 */
   as?: "div" | "li";
   /** 移動の前後で要素を結び付ける名前。 */
   name: string;

@@ -172,10 +172,12 @@ export const en = {
   "tagManager.gone": "This tag no longer exists.",
   "tagManager.inUse": "This tag is in use and cannot be deleted.",
   "tagManager.editFailed": "Could not save the tag change. Please try again.",
-  "tagManager.pinFailed": "Could not update the pinned tag. Please try again.",
+  "tagManager.pinFailed":
+    "Could not update the tag's pinned state. Please try again.",
   "tagManager.orderMismatch":
     "Pinned tags changed elsewhere. Loaded the latest list.",
-  "tagManager.reorderFailed": "Could not save the tag order. Please try again.",
+  "tagManager.reorderFailed":
+    "Could not save the pinned tag order. Please try again.",
   "tagManager.loadFailed": "Could not load tags",
   "tagManager.emptyTitle": "No tags yet",
   "tagManager.emptyDescription": "Tags you create will be listed here.",
