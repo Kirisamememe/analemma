@@ -1,6 +1,6 @@
 /** 本文の範囲に付ける、文字の見た目。 */
 export type StyleLook = {
-  /** 見た目の種類。 */
+  /** どの見た目か。 */
   readonly kind: "style";
   /** 範囲の始まり。 */
   readonly from: number;
@@ -12,7 +12,7 @@ export type StyleLook = {
 
 /** 本文の範囲を、画面に出さない見た目。 */
 export type HideLook = {
-  /** 見た目の種類。 */
+  /** どの見た目か。 */
   readonly kind: "hide";
   /** 範囲の始まり。 */
   readonly from: number;
@@ -22,7 +22,7 @@ export type HideLook = {
 
 /** 行の全体に付ける見た目。 */
 export type LineLook = {
-  /** 見た目の種類。 */
+  /** どの見た目か。 */
   readonly kind: "line";
   /** 行の始まりの位置。 */
   readonly from: number;
