@@ -26,8 +26,7 @@ export {
   imageSyntax,
 } from "./directives/image-directive";
 export { imageIds } from "./directives/image-ids";
-export type { FootnoteLabels } from "./html/convert-tree";
-export type { RenderedMarkdown } from "./html/render-document";
+export type { FootnoteLabels, RenderedMarkdown } from "./html/render-document";
 export { toHtml } from "./html/to-html";
 export type { MarkdownDocument } from "./markdown-document";
 export {

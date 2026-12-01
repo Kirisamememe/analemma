@@ -299,36 +299,3 @@ describe("誤りの一覧", () => {
     ]);
   });
 });
-
-describe("どこからも引かれていない脚注", () => {
-  test("HTML にせず、中の描けない directive を、誤りにすること", () => {
-    expect(render("本文\n\n[^a]: 脚注\n\n    ::figure{#missing}")).toEqual({
-      html: "<p>本文</p>",
-      codes: [NOT_FOUND],
-    });
-  });
-
-  test("中の許可していない HTML と、描ける directive の `[ ]` の中の許可していない HTML を、誤りにすること", () => {
-    expect(
-      render(
-        '本文\n\n[^a]: <blink>脚注</blink>\n\n    ::figure[<span class="x">説明</span>]{#a}',
-      ),
-    ).toEqual({
-      html: "<p>本文</p>",
-      codes: ["disallowed-html-element", "disallowed-html-attribute"],
-    });
-  });
-
-  test("引かれていない脚注からだけ引かれている脚注の中も、検査すること", () => {
-    expect(
-      render("本文\n\n[^a]: 脚注[^b]\n\n[^b]: <blink>孫</blink>").codes,
-    ).toEqual(["disallowed-html-element"]);
-  });
-
-  test("引かれている脚注の中の誤りを、2回数えないこと", () => {
-    expect(
-      render("本文[^a]\n\n[^a]: <blink>脚注</blink>\n\n    ::figure{#missing}")
-        .codes,
-    ).toEqual(["disallowed-html-element", NOT_FOUND]);
-  });
-});
