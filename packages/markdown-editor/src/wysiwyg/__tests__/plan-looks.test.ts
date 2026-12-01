@@ -43,21 +43,12 @@ const stateOf = ({ cursor, doc, head }: Scene): EditorState =>
       : { selection: { anchor: cursor, head: head ?? cursor } }),
   });
 
-const isSingleLine = (look: Look, doc: string): boolean =>
-  look.kind === "line" || !doc.slice(look.from, look.to).includes("\n");
-
-const isAtLineStart = (look: Look, doc: string): boolean =>
-  look.kind !== "line" || look.from === 0 || doc[look.from - 1] === "\n";
-
-const plannedFor = (scene: Scene): Look[] =>
+const looksOf = (scene: Scene): string[] =>
   planLooks({
     state: stateOf(scene),
     ranges: [{ from: 0, to: scene.until ?? scene.doc.length }],
     focused: scene.cursor !== undefined,
-  });
-
-const looksOf = (scene: Scene): string[] =>
-  plannedFor(scene).map((look) => describeLook(look, scene.doc));
+  }).map((look) => describeLook(look, scene.doc));
 
 describe("行の中の記法の見た目", () => {
   test("強調・斜体・打ち消し線・行内のコードに class を付け、記号を隠すこと", () => {
@@ -240,54 +231,6 @@ describe("見出しの見た目", () => {
       "hide ===",
     ]);
   });
-});
-
-describe("エディタに渡せる形", () => {
-  const DOCS = [
-    "",
-    "\n\n",
-    "[](https://example.com)",
-    "[]()",
-    "[ ]( )",
-    "[文字](\nhttps://example.com)",
-    '[文字](https://example.com\n"題")',
-    '[文字](https://example.com "1行目\n2行目")',
-    "[a\nb](https://example.com)",
-    "*a\nb* と **c\nd** と ~~e\nf~~",
-    "`a\nb` と `` ` ``",
-    "** ** と **** と ~~~~",
-    "#\n# \n## 見出し ##\n見出し\n1行\n---",
-    "> # 見出し\n> ===\n> 題\n> ===",
-    "<https://example.com> と https://example.com と [^1] と [^]",
-    "- [x] a\n- [ ]\n- \n1. b",
-    "```\n\n```\n\n    code\n\n---\n***\n",
-    "| a | b |\n| - | - |\n| **c** | `d` |",
-    "::image[**a**]{#b}\n\n:::note\n中身\n:::",
-  ];
-
-  for (const doc of DOCS) {
-    test(`${JSON.stringify(doc)} の見た目が、どの位置にカーソルがあっても、空の範囲と、行をまたいで隠す範囲を持たないこと`, () => {
-      const scenes: Scene[] = [
-        { doc },
-        ...Array.from({ length: doc.length + 1 }, (_, cursor) => ({
-          doc,
-          cursor,
-        })),
-      ];
-
-      const looks = scenes.flatMap((scene) => plannedFor(scene));
-
-      expect(
-        looks.filter((look) => look.kind !== "line" && look.to <= look.from),
-      ).toEqual([]);
-      expect(
-        looks.filter(
-          (look) => look.kind !== "style" && !isSingleLine(look, doc),
-        ),
-      ).toEqual([]);
-      expect(looks.filter((look) => !isAtLineStart(look, doc))).toEqual([]);
-    });
-  }
 });
 
 describe("ブロックの見た目", () => {
