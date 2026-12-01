@@ -123,18 +123,29 @@ const sourcePaths = paths.filter((path) => SOURCE_FILE.test(path));
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
 
-test("ui の package は、ほかのワークスペースに依存しないこと", () => {
+const dependencyNamesOf = (packageJsonPath: string): string[] => {
   const manifest: unknown = JSON.parse(
-    readFileSync(join(repoRoot, "packages/ui/package.json"), "utf8"),
+    readFileSync(join(repoRoot, packageJsonPath), "utf8"),
   );
 
-  const names = ["dependencies", "devDependencies", "peerDependencies"].flatMap(
+  return ["dependencies", "devDependencies", "peerDependencies"].flatMap(
     (field) => {
       const section = isRecord(manifest) ? manifest[field] : undefined;
 
       return isRecord(section) ? Object.keys(section) : [];
     },
   );
+};
+
+test("ui の package は、ほかのワークスペースに依存しないこと", () => {
+  const names = dependencyNamesOf("packages/ui/package.json");
+
+  expect(names.length).toBeGreaterThan(0);
+  expect(names.filter((name) => name.startsWith("@analemma/"))).toEqual([]);
+});
+
+test("markdown の package は、ほかのワークスペースに依存しないこと", () => {
+  const names = dependencyNamesOf("packages/markdown/package.json");
 
   expect(names.length).toBeGreaterThan(0);
   expect(names.filter((name) => name.startsWith("@analemma/"))).toEqual([]);
