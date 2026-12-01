@@ -27,15 +27,21 @@ type PublishedNode = {
   readonly children?: readonly PublishedNode[] | undefined;
 };
 
-const published = createMarkdownParser();
+const published = createMarkdownParser({ directives: [{ name: "image" }] });
 
 const EDITOR_KINDS: Readonly<Record<string, string>> = {
   FootnoteReference: "footnote",
   Link: "link",
   Image: "image",
+  Emphasis: "emphasis",
+  StrongEmphasis: "strong",
+  Strikethrough: "delete",
 };
 
 const PUBLISHED_KINDS: Readonly<Record<string, string>> = {
+  emphasis: "emphasis",
+  strong: "strong",
+  delete: "delete",
   footnoteReference: "footnote",
   link: "link",
   linkReference: "link",
@@ -104,6 +110,27 @@ describe("公開サイトと同じ解析器との、行の中の記法の見比�
     ["半角の感嘆符と、脚注の名前の形と、定義のある名前", "![^1][ref]"],
     ["脚注の参照の直後の括弧", "[^1](補足)"],
     ["脚注の参照の直後の、定義のある名前", "[^1][ref]"],
+    ["定義のある参照リンクの直後の脚注の参照", "[ref][^1]"],
+    ["行き先を書いたリンクの直後の脚注の参照", "[a](https://example.com)[^1]"],
+    ["定義の無い角括弧の直後の脚注の参照", "配列[0][^1]"],
+    ["空の角括弧の直後の脚注の参照", "配列[][^1]"],
+    ["強調を含む角括弧の直後の脚注の参照", "[**a**][^1]"],
+    ["`![文字]` の直後の脚注の参照", "![a][^1]"],
+    ["定義のある名前を挟んだ脚注の参照", "[a][ref][^1]"],
+    [
+      "リンクの文字の中の、角括弧と脚注の参照",
+      "[配列[0][^1]](https://example.com)",
+    ],
+    ["参照リンクの文字の中の、角括弧と脚注の参照", "[配列[0][^1]][ref]"],
+    [
+      "リンクの文字の中の、`![文字]` と脚注の参照",
+      "[見出し ![図][^1]](https://example.com)",
+    ],
+    ["角括弧と脚注の参照の後ろの、閉じる角括弧", "配列[0][^1] と 値]"],
+    [
+      "リンクを含む角括弧の直後の脚注の参照",
+      "[x [a](https://example.com) y][^1] z](行き先)",
+    ],
     ["行内のコードの中の、脚注の参照に似た形", "`[^1]`"],
     ["エスケープした、脚注の参照に似た形", String.raw`\[^1]`],
     ["HTML の属性の中の、脚注の参照に似た形", '<span title="[^1]">文字</span>'],
@@ -124,6 +151,141 @@ describe("公開サイトと同じ解析器との、行の中の記法の見比�
       const body = `${source}${DEFINITIONS}`;
 
       expect(readByEditor(body)).toEqual(readByPublished(body));
+    });
+  }
+});
+
+describe("公開サイトと同じ解析器との、強調と打ち消し線の見比べ", () => {
+  for (const source of [
+    "**「強調」**する",
+    "これは**「強調」**です",
+    "**強調**する",
+    "*強調*と*強調*",
+    "**[リンク](https://example.com)**も",
+    "**a。**b",
+    "**a.**あ",
+    "**a.**b",
+    "**(a)**b",
+    "**한국어**는",
+    `**"인용"**는`,
+    "**発売決定🎉**2026年春",
+    "**発売決定🎉** 2026年春",
+    "**葛\u{E0100}**城",
+    "「**〰\uFE0E**」",
+    "**強調**\u3000次",
+    "これは__強調__です",
+    "__強調__ です",
+    "あ _い_ う",
+    "あ_い_う",
+    "「_強調_」",
+    "foo_bar_baz と __init__",
+    "2*3*4 と a * b * c",
+    "~~「消す」~~する",
+    "あ~~消す~~い",
+    "~~ 消す ~~",
+    "10~20人、30~40人",
+    "~~~3つ~~~の後",
+    String.raw`\~~~消す~~`,
+    "「~~〰\uFE0E~~」",
+    "~~葛\u{E0100}~~城",
+    "a**~~b~~**c",
+    "a**~b~**c",
+    "a~~**b**~~c",
+    "**_a_** と *__b__*",
+    "**~~a~~** と ~~**b**~~",
+    "*a**b* と **a*b**c*",
+    "***a*** と ***a**b*",
+    "あ**い*う*え**お",
+    "あ***い**う*え",
+    "*あ~~い*う~~",
+    "**a**\n**b** と *c\nd*",
+    String.raw`\*a\* と *b\*c*`,
+    "`*a*` と *`b`*",
+    "<b>*a*</b> と *a<br>b*",
+    "[*a*](https://example.com) と *[b](https://example.com)*",
+    "*[a*](https://example.com) と [b*](https://example.com)*",
+    "[**a**][ref] と **[b][ref]**",
+    "| **a** | *b* |\n| - | - |\n| ~~c~~ | d |",
+    "# **見出し** と *強調*",
+    "- **項目** と *a*\n\n> **引用** の ~~b~~",
+    "::image[**強調**「a」と *b*]{#a}",
+    "[^3]: **強調** と *a*",
+  ]) {
+    test(`${JSON.stringify(source)} を、同じ範囲に読むこと`, () => {
+      const body = `${source}${DEFINITIONS}`;
+
+      expect(readByEditor(body)).toEqual(readByPublished(body));
+    });
+  }
+});
+
+describe("公開サイトと同じ解析器との、記号の前後の文字の見比べ", () => {
+  const OUTSIDE = [
+    "",
+    " ",
+    "\u3000",
+    "a",
+    "1",
+    "あ",
+    "漢",
+    "한",
+    "ｱ",
+    "ａ",
+    "。",
+    "「",
+    "」",
+    ".",
+    "(",
+    ")",
+    `"`,
+    "‘",
+    "©",
+    "🎉",
+    "葛\u{E0100}",
+    "〰\uFE0E",
+    "a\uFE0E",
+    "“\uFE01",
+  ];
+
+  const INSIDE = [
+    "x",
+    "あ",
+    "「",
+    "」",
+    "(",
+    ")",
+    "。",
+    ".",
+    "🎉",
+    "한",
+    " ",
+    "〰\uFE0E",
+    "葛\u{E0100}",
+  ];
+
+  for (const mark of ["*", "**", "_", "__", "~~"]) {
+    test(`\`${mark}\` の外側の文字を替えても、同じ範囲に読むこと`, () => {
+      const sources = OUTSIDE.flatMap((before) =>
+        OUTSIDE.map((after) => `${before}${mark}中${mark}${after}`),
+      ).filter((source) => !source.startsWith("* "));
+
+      expect(sources.map((source) => readByEditor(source))).toEqual(
+        sources.map((source) => readByPublished(source)),
+      );
+    });
+
+    test(`\`${mark}\` の内側の文字を替えても、同じ範囲に読むこと`, () => {
+      const sources = INSIDE.flatMap((first) =>
+        INSIDE.flatMap((last) => [
+          `あ${mark}${first}中${last}${mark}い`,
+          `a${mark}${first}中${last}${mark}b`,
+          `「${mark}${first}中${last}${mark}。`,
+        ]),
+      );
+
+      expect(sources.map((source) => readByEditor(source))).toEqual(
+        sources.map((source) => readByPublished(source)),
+      );
     });
   }
 });
@@ -164,10 +326,48 @@ describe("公開サイトと同じ解析器と違う、行の中の記法の読�
     expect(readByPublished(source)).toEqual(["footnote:[^1]"]);
   });
 
-  test("`[文字]` の直後の脚注の参照を、参照リンクの名前として読むこと", () => {
-    const source = `配列[0][^1]${DEFINITIONS}`;
+  test("数の合わない `*` の並びでは、残った `*` も、強調の記号として読むこと", () => {
+    const source = "あ***い****";
 
-    expect(readByEditor(source)).toEqual(["link:[0][^1]"]);
-    expect(readByPublished(source)).toEqual(["footnote:[^1]"]);
+    expect(readByEditor(source)).toEqual([
+      "emphasis:***い***",
+      "strong:**い**",
+    ]);
+    expect(readByPublished(source)).toEqual(["strong:**い**"]);
+  });
+
+  test("画像の alt の中の脚注の参照も、構文木に残すこと", () => {
+    const source = `![図[0][^1]](https://example.com/a.png)${DEFINITIONS}`;
+
+    expect(readByEditor(source)).toEqual([
+      "image:![図[0][^1]](https://example.com/a.png)",
+      "footnote:[^1]",
+    ]);
+    expect(readByPublished(source)).toEqual([
+      "image:![図[0][^1]](https://example.com/a.png)",
+    ]);
+  });
+
+  test("画像の alt の中の、リンクを含む角括弧の直後に脚注の参照があっても、画像として読むこと", () => {
+    const source = `![外 [x [a](https://example.com) y][^1]](https://example.com/a.png)${DEFINITIONS}`;
+
+    expect(readByEditor(source)).toEqual([
+      "image:![外 [x [a](https://example.com) y][^1]](https://example.com/a.png)",
+      "link:[a](https://example.com)",
+      "footnote:[^1]",
+    ]);
+    expect(readByPublished(source)).toEqual([
+      "image:![外 [x [a](https://example.com) y][^1]](https://example.com/a.png)",
+    ]);
+  });
+
+  test("脚注の参照の直前の角括弧をまたぐ強調を、強調として読まないこと", () => {
+    const source = `*a [b*][^1]${DEFINITIONS}`;
+
+    expect(readByEditor(source)).toEqual(["footnote:[^1]"]);
+    expect(readByPublished(source)).toEqual([
+      "emphasis:*a [b*",
+      "footnote:[^1]",
+    ]);
   });
 });
