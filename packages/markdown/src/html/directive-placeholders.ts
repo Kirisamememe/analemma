@@ -1,4 +1,4 @@
-import type { Element, ElementContent } from "hast";
+import type { Element, ElementContent, RootContent } from "hast";
 import type { LeafDirective } from "mdast-util-directive";
 import type { State } from "mdast-util-to-hast";
 
@@ -25,10 +25,10 @@ export type PlaceholderRegistry = {
   readonly placeholders: DirectivePlaceholder[];
   /** 描けない directive の誤り。 */
   readonly faults: MarkdownIssue[];
-  /** 描けない directive の `[ ]` の中を、HTML の構文木にしたもの。 */
-  readonly unplaced: (readonly ElementContent[])[];
-  /** 描けない directive の `[ ]` の中を、本文とは別に、HTML の構文木にする関数。 */
-  readonly readApart: (node: LeafDirective) => readonly ElementContent[];
+  /** 描けない directive の `[ ]` の中を、本文とは別に、HTML の構文木にしたもの。 */
+  readonly unplaced: (readonly RootContent[])[];
+  /** directive の `[ ]` の中を、本文とは別に、HTML の構文木にする関数。 */
+  readonly readApart: (node: LeafDirective) => readonly RootContent[];
 };
 
 /** placeholder の要素が、何番目の directive かを持つプロパティ。 */

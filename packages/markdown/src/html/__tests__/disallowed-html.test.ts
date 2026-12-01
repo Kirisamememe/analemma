@@ -48,13 +48,13 @@ describe("許可した HTML", () => {
 });
 
 describe("複数の行にわたる HTML", () => {
-  test("行の区切りと字下げを、変えないこと", () => {
+  test("pre の中の、行の間の改行と字下げを、変えないこと", () => {
     expect(htmlOf("<pre>\n  1行目\n    2行目\n</pre>")).toBe(
       "<pre>  1行目\n    2行目\n</pre>",
     );
   });
 
-  test("引用の中でも、引用の記号だけを除き、行の区切りと字下げを残すこと", () => {
+  test("引用の中でも、引用の記号だけを除き、pre の中の行の間の改行と字下げを残すこと", () => {
     expect(htmlOf("> <pre>\n>   1行目\n>     2行目\n> </pre>")).toBe(
       "<blockquote>\n<pre>  1行目\n    2行目\n</pre>\n</blockquote>",
     );

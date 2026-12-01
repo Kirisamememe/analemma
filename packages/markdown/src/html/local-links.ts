@@ -1,4 +1,5 @@
 import type { Element, Nodes, Properties } from "hast";
+import { normalizeUri } from "micromark-util-sanitize-uri";
 
 import { CLOBBER_PREFIX } from "./clean-html";
 
@@ -44,8 +45,9 @@ export const linkToAnchor = (
 
   const fragment = href.slice(1);
 
-  return anchors.has(`${CLOBBER_PREFIX}${fragment}`) ||
-    anchors.has(`${CLOBBER_PREFIX}${decoded(fragment)}`)
+  return [normalizeUri(fragment), decoded(fragment)].some((name) =>
+    anchors.has(`${CLOBBER_PREFIX}${name}`),
+  )
     ? { ...properties, href: `#${CLOBBER_PREFIX}${fragment}` }
     : properties;
 };

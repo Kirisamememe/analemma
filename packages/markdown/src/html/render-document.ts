@@ -17,6 +17,7 @@ import {
 } from "./directive-placeholders";
 import { findDisallowedHtml } from "./disallowed-html";
 import { collectAnchors, linkToAnchor } from "./local-links";
+import { createApartReader } from "./read-apart";
 
 /** 脚注に付ける文言。 */
 export type FootnoteLabels = {
@@ -61,6 +62,15 @@ type FillContext = {
   /** 本文の中の、リンクの行き先になれる id と name。 */
   readonly anchors: ReadonlySet<string>;
 };
+
+const distinct = (issues: readonly MarkdownIssue[]): MarkdownIssue[] => [
+  ...new Map(
+    issues.map((issue) => [
+      `${issue.code}:${String(issue.start)}:${String(issue.end)}:${JSON.stringify(issue.values)}`,
+      issue,
+    ]),
+  ).values(),
+];
 
 const fillNode = (
   node: RootContent,
@@ -116,14 +126,7 @@ export const renderDocument = ({
     placeholders: [],
     faults: [],
     unplaced: [],
-    readApart: ({ children }) => {
-      const read = toHast(
-        { type: "paragraph", children },
-        { allowDangerousHtml: true },
-      );
-
-      return read.type === "element" ? read.children : [];
-    },
+    readApart: createApartReader(document.tree),
   };
 
   const hast = toHast(document.tree, {
@@ -167,12 +170,12 @@ export const renderDocument = ({
         anchors: collectAnchors(placed.map(({ after }) => after)),
       }),
     },
-    issues: [
+    issues: distinct([
       ...document.issues,
       ...registry.faults,
       ...[...placed, ...unplaced].flatMap((fragment) =>
         findDisallowedHtml(fragment),
       ),
-    ].toSorted((first, second) => first.start - second.start),
+    ]).toSorted((first, second) => first.start - second.start),
   };
 };

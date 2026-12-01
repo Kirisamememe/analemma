@@ -179,6 +179,35 @@ describe("directive", () => {
     ]);
   });
 
+  test("描けない directive でも、`[ ]` の中の参照リンクの行き先を検査すること", () => {
+    const source =
+      "::figure[[問い合わせ先][tel]]{#missing}\n\n[tel]: tel:+81312345678";
+
+    const markdown = createMarkdown({ directives: [figure] });
+    const { issues } = markdown.render(markdown.parse(source));
+
+    expect(
+      issues.map(({ code, end, start }) => [code, source.slice(start, end)]),
+    ).toEqual([
+      [NOT_FOUND, "::figure[[問い合わせ先][tel]]{#missing}"],
+      ["disallowed-html-attribute", "[問い合わせ先][tel]"],
+    ]);
+  });
+
+  test("描けない directive の `[ ]` の中だけで引いた脚注の中身も、検査すること", () => {
+    expect(
+      render("::figure[出典[^1]]{#missing}\n\n[^1]: <blink>中身</blink>").codes,
+    ).toEqual([NOT_FOUND, "disallowed-html-element"]);
+  });
+
+  test("本文と、描けない directive の両方から引いた脚注の誤りを、1つだけ返すこと", () => {
+    expect(
+      render(
+        "本文[^1]\n\n::figure[出典[^1]]{#missing}\n\n[^1]: <blink>中身</blink>",
+      ).codes,
+    ).toEqual([NOT_FOUND, "disallowed-html-element"]);
+  });
+
   test("`resolve` を持たない定義の directive は、何も置かず、`[ ]` の中の HTML を検査すること", () => {
     expect(
       render('前\n\n::figure[<span class="x">説明</span>]{#a}', {
@@ -224,7 +253,14 @@ describe("本文の中の id か name を指すリンク", () => {
     ).toContain('<a href="#user-content-sec%3Aintro">節へ</a>');
   });
 
-  test("解けない percent-encoding の行き先は、変えないこと", () => {
+  test("HTML のリンクに、ASCII でない名前をそのまま書いても、脚注の id に合わせること", () => {
+    expect(
+      render('<a href="#fn-注">脚注へ</a>\n\n本文[^注]\n\n[^注]: 脚注の本文。')
+        .html,
+    ).toContain('<a href="#user-content-fn-注">脚注へ</a>');
+  });
+
+  test("percent-encoding を解けず、書かれたままの名前も本文に無いときは、行き先を変えないこと", () => {
     expect(
       render('<a href="#%E3%81">x</a>\n\n<h2 id="a">a</h2>').html,
     ).toContain('<a href="#%E3%81">x</a>');
