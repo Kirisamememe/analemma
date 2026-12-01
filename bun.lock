@@ -121,6 +121,13 @@
         "@types/bun": "1.4.5",
       },
     },
+    "packages/markdown": {
+      "name": "@analemma/markdown",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@types/bun": "1.4.5",
+      },
+    },
     "packages/ui": {
       "name": "@analemma/ui",
       "dependencies": {
@@ -154,6 +161,8 @@
     "@analemma/client": ["@analemma/client@workspace:packages/client"],
 
     "@analemma/contract": ["@analemma/contract@workspace:packages/contract"],
+
+    "@analemma/markdown": ["@analemma/markdown@workspace:packages/markdown"],
 
     "@analemma/server": ["@analemma/server@workspace:apps/server"],
 

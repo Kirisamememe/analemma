@@ -1,0 +1,11 @@
+# markdown(本文の文法と解析)
+
+理由は同じフォルダの `DECISIONS.md` にある。全体の設計は `docs/design/editor.md`。
+
+## 守ること
+
+- このリポジトリのほかのワークスペース(管理画面・server・contract・client・ui)を import せず、`package.json` にも書かない。
+- CMS の形を知らない。API の出力の型を、この package の入力にしない。画像の ID から値を引くための一覧のように、使う側から受け取るものの形は、この package が決める。
+- 文言を持たない。誤りは、文ではなく、どの誤りかを表すコードと、位置と、付随する値で返す。画面に出す文言と訳は、使う側が持つ。
+- DOM にも、UI の framework にも依存しない。`src/` は、Bun・Node・ブラウザのどれでも動くコードにする。
+- テストは、テストするコードと同じフォルダの `__tests__` に置き、この package だけで通るようにする(`bun --cwd=packages/markdown run test`)。
