@@ -208,10 +208,10 @@ describe("directive", () => {
     ).toEqual([NOT_FOUND, "disallowed-html-element"]);
   });
 
-  test("`resolve` を持たない定義の directive は、何も置かず、`[ ]` の中の HTML を検査すること", () => {
+  test("何も置かない描き方を返す directive でも、`[ ]` の中の HTML を検査すること", () => {
     expect(
       render('前\n\n::figure[<span class="x">説明</span>]{#a}', {
-        directives: [{ name: "figure" }],
+        directives: [{ name: "figure", resolve: () => ({ render: () => [] }) }],
       }),
     ).toEqual({ html: "<p>前</p>\n", codes: ["disallowed-html-attribute"] });
   });

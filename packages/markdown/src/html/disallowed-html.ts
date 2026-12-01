@@ -1,14 +1,12 @@
 import type { Element, Nodes, Properties } from "hast";
 import { find, html } from "property-information";
 
-import type { MarkdownIssue } from "../markdown-issue";
+import {
+  DISALLOWED_HTML_ATTRIBUTE,
+  DISALLOWED_HTML_ELEMENT,
+  type MarkdownIssue,
+} from "../markdown-issue";
 import type { Cleaned } from "./clean-html";
-
-/** 許可していない要素を表す、誤りのコード。 */
-export const DISALLOWED_HTML_ELEMENT = "disallowed-html-element";
-
-/** 許可していない属性か、属性の値を表す、誤りのコード。 */
-export const DISALLOWED_HTML_ATTRIBUTE = "disallowed-html-attribute";
 
 /** 本文の中の位置が分かる要素。 */
 type Located = {

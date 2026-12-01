@@ -1,16 +1,16 @@
 import { describe, expect, test } from "bun:test";
 
 import type {
-  DirectiveDefinition,
+  DirectiveSyntax,
   DirectiveUse,
 } from "../../directives/directive-definition";
 import { UNKNOWN_DIRECTIVE } from "../../markdown-issue";
 import { readSyntax } from "../read-syntax";
-import { resolveDirectives } from "../resolve-directives";
+import { revertInvalidDirectives } from "../revert-invalid-directives";
 
 const MISSING_ID = "missing-id";
 
-const image: DirectiveDefinition = {
+const image: DirectiveSyntax = {
   name: "image",
   check: ({ attributes }) =>
     attributes["id"] === undefined
@@ -18,11 +18,11 @@ const image: DirectiveDefinition = {
       : [],
 };
 
-const resolve = (
+const revert = (
   source: string,
-  directives: readonly DirectiveDefinition[] = [image],
-): ReturnType<typeof resolveDirectives> =>
-  resolveDirectives({
+  directives: readonly DirectiveSyntax[] = [image],
+): ReturnType<typeof revertInvalidDirectives> =>
+  revertInvalidDirectives({
     source,
     tree: readSyntax(source),
     definitions: new Map(
@@ -31,7 +31,7 @@ const resolve = (
   });
 
 const outlineOf = (source: string): string[] =>
-  resolve(source).tree.children.map((node) => {
+  revert(source).tree.children.map((node) => {
     const [first] = "children" in node ? node.children : [];
 
     return node.type === "paragraph" && first?.type === "text"
@@ -41,7 +41,7 @@ const outlineOf = (source: string): string[] =>
 
 describe("定義にある directive", () => {
   test("誤りにせず、構文木に残すこと", () => {
-    const { issues, tree } = resolve("前\n\n::image[説明]{#a}\n\n後");
+    const { issues, tree } = revert("前\n\n::image[説明]{#a}\n\n後");
 
     expect(issues).toEqual([]);
     expect(tree.children.map((node) => node.type)).toEqual([
@@ -54,7 +54,7 @@ describe("定義にある directive", () => {
   test("定義の検査に、名前と属性を渡すこと", () => {
     const uses: DirectiveUse[] = [];
 
-    resolve("::image{#a wide key=値}", [
+    revert("::image{#a wide key=値}", [
       {
         name: "image",
         check: (use) => {
@@ -72,7 +72,7 @@ describe("定義にある directive", () => {
 
   test("検査が返した誤りを、directive の位置で返すこと", () => {
     const source = "前\n\n::image{.wide}\n\n後";
-    const { issues } = resolve(source);
+    const { issues } = revert(source);
 
     expect(issues).toEqual([
       { code: MISSING_ID, start: 3, end: 17, values: { attribute: "id" } },
@@ -93,7 +93,7 @@ describe("定義に無い leaf の directive", () => {
   test("誤りにし、名前と位置を返すこと", () => {
     const source = '::youtube{id="abc"}';
 
-    expect(resolve(source).issues).toEqual([
+    expect(revert(source).issues).toEqual([
       {
         code: UNKNOWN_DIRECTIVE,
         start: 0,
@@ -111,7 +111,7 @@ describe("定義に無い leaf の directive", () => {
 
   test("先頭に BOM があっても、位置と、戻した文字がずれないこと", () => {
     const source = "\uFEFF::video{#v}\n\n:::note\n中\n:::";
-    const { issues } = resolve(source);
+    const { issues } = revert(source);
 
     expect(issues.map(({ end, start }) => source.slice(start, end))).toEqual([
       "::video{#v}",
@@ -125,7 +125,7 @@ describe("定義に無い leaf の directive", () => {
     ["箇条書き", "- 一つ目\n\n  ::video{#v}"],
     ["脚注の定義", "本文[^1]\n\n[^1]: 脚注\n\n    ::video{#v}"],
   ])("%sの中でも、誤りにすること", (_place, source) => {
-    const { issues } = resolve(source);
+    const { issues } = revert(source);
 
     expect(issues.map(({ code }) => code)).toEqual([UNKNOWN_DIRECTIVE]);
     expect(issues.map(({ end, start }) => source.slice(start, end))).toEqual([
@@ -137,7 +137,7 @@ describe("定義に無い leaf の directive", () => {
 describe("container の directive", () => {
   test("最初の行を誤りにし、名前を返すこと", () => {
     const source = "前\n\n:::note[見出し]{.x}\n本文\n:::";
-    const { issues } = resolve(source);
+    const { issues } = revert(source);
 
     expect(issues).toEqual([
       { code: UNKNOWN_DIRECTIVE, start: 3, end: 19, values: { name: "note" } },
@@ -169,7 +169,7 @@ describe("container の directive", () => {
   test("入れ子の container を、それぞれ誤りにすること", () => {
     const source = "::::outer\n:::inner\n中\n:::\n::::";
 
-    expect(resolve(source).issues.map(({ values }) => values)).toEqual([
+    expect(revert(source).issues.map(({ values }) => values)).toEqual([
       { name: "outer" },
       { name: "inner" },
     ]);
@@ -184,7 +184,7 @@ describe("container の directive", () => {
 
   test("戻した行の位置が、本文の文字列の中の行を指すこと", () => {
     const source = "> :::note\n> 引用の中\n> :::";
-    const [quote] = resolve(source).tree.children;
+    const [quote] = revert(source).tree.children;
 
     expect(
       quote?.type === "blockquote"

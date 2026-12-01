@@ -1,6 +1,5 @@
 import type { ElementContent, Root, RootContent } from "hast";
 import { toHast } from "mdast-util-to-hast";
-import { VFile } from "vfile";
 
 import type {
   DirectiveDefinition,
@@ -142,11 +141,7 @@ export const renderDocument = ({
     },
   });
 
-  const clean = {
-    source: document.source,
-    file: new VFile({ value: document.source }),
-    schema: schemaFor(tag),
-  };
+  const clean = { source: document.source, schema: schemaFor(tag) };
 
   const body = cleanHtml(hast.type === "root" ? hast.children : [], clean);
 

@@ -5,9 +5,10 @@ import type { State } from "mdast-util-to-hast";
 import type {
   DirectiveDefinition,
   DirectiveRender,
+  DirectiveResolution,
 } from "../directives/directive-definition";
 import { toDirectiveUse } from "../directives/directive-use";
-import type { MarkdownIssue } from "../markdown-issue";
+import { type MarkdownIssue, UNKNOWN_DIRECTIVE } from "../markdown-issue";
 
 /** placeholder の要素に置き換えた directive。 */
 export type DirectivePlaceholder = {
@@ -35,7 +36,6 @@ export type PlaceholderRegistry = {
 export const PLACEHOLDER_INDEX = "dataIndex";
 
 const PLACEHOLDER_TAG = "markdown-directive";
-const drawNothing: DirectiveRender = () => [];
 
 const unusedTag = (lower: string, tag: string): string =>
   lower.includes(tag) ? unusedTag(lower, `${tag}-x`) : tag;
@@ -44,6 +44,14 @@ const unusedTag = (lower: string, tag: string): string =>
 export const placeholderTagFor = (source: string): string =>
   unusedTag(source.toLowerCase(), PLACEHOLDER_TAG);
 
+const resolutionOf = (
+  node: LeafDirective,
+  definitions: ReadonlyMap<string, DirectiveDefinition>,
+): DirectiveResolution =>
+  definitions.get(node.name)?.resolve(toDirectiveUse(node)) ?? {
+    fault: { code: UNKNOWN_DIRECTIVE, values: { name: node.name } },
+  };
+
 /** 描ける directive を、placeholder の要素に置き換える handler を作る。 */
 export const createPlaceholderHandler =
   (
@@ -51,11 +59,9 @@ export const createPlaceholderHandler =
     definitions: ReadonlyMap<string, DirectiveDefinition>,
   ) =>
   (state: State, node: LeafDirective): Element | undefined => {
-    const resolution = definitions
-      .get(node.name)
-      ?.resolve?.(toDirectiveUse(node)) ?? { render: drawNothing };
+    const resolution = resolutionOf(node, definitions);
 
-    if ("fault" in resolution) {
+    if (resolution.fault !== undefined) {
       faults.push({
         code: resolution.fault.code,
         start: node.position?.start.offset ?? 0,
