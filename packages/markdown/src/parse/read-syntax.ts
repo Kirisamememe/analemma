@@ -2,6 +2,8 @@ import type { Nodes, Root } from "mdast";
 import { directiveFromMarkdown } from "mdast-util-directive";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
+import { cjkFriendlyExtension } from "micromark-extension-cjk-friendly";
+import { gfmStrikethroughCjkFriendly } from "micromark-extension-cjk-friendly-gfm-strikethrough";
 import { directive } from "micromark-extension-directive";
 import { gfm } from "micromark-extension-gfm";
 
@@ -37,7 +39,12 @@ const withBom = <Node extends Nodes>(node: Node): Node => ({
 /** 本文の文字列を、構文木にする。 */
 export const readSyntax = (source: string): Root => {
   const tree = fromMarkdown(source, {
-    extensions: [gfm({ singleTilde: false }), BLOCK_DIRECTIVES],
+    extensions: [
+      gfm({ singleTilde: false }),
+      cjkFriendlyExtension(),
+      gfmStrikethroughCjkFriendly({ singleTilde: false }),
+      BLOCK_DIRECTIVES,
+    ],
     mdastExtensions: [gfmFromMarkdown(), directiveFromMarkdown()],
   });
 
