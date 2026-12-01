@@ -16,7 +16,7 @@ export type InlineReader = {
   readonly name: string;
   /** この名前の読み方の前に置く。 */
   readonly before?: string;
-  /** 記法を読めたら終わりの位置を、読めなければ -1 を返す。 */
+  /** 行の中の記法を読む関数。 */
   readonly read: (input: InlineInput) => number;
 };
 
