@@ -6,7 +6,7 @@ import {
 } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
-import { relayOf } from "../text-relay";
+import { lastChangedEnd, relayOf } from "../text-relay";
 
 /** 変更を送り合う、2つのエディタの状態。 */
 type Pair = {
@@ -103,5 +103,60 @@ describe("本文の変更を送る形", () => {
         ? undefined
         : relayedTo(typed.state, undoing).doc.toString(),
     ).toBe("本文");
+  });
+});
+
+describe("変わった範囲の終わり", () => {
+  test("文字を入れた変更は、入れた文字の終わりを返すこと", () => {
+    const { owner } = pairOf("本文");
+
+    expect(
+      lastChangedEnd(applied(owner, { changes: { from: 1, insert: "あい" } })),
+    ).toBe(3);
+  });
+
+  test("文字を消した変更は、消した位置を返すこと", () => {
+    const { owner } = pairOf("本文の終わり");
+
+    expect(
+      lastChangedEnd(applied(owner, { changes: { from: 2, to: 5 } })),
+    ).toBe(2);
+  });
+
+  test("離れた2か所を変えた変更は、後ろの範囲の終わりを返すこと", () => {
+    const { owner } = pairOf("本文の終わり");
+
+    expect(
+      lastChangedEnd(
+        applied(owner, {
+          changes: [
+            { from: 0, insert: "「" },
+            { from: 6, insert: "」" },
+          ],
+        }),
+      ),
+    ).toBe(8);
+  });
+
+  test("本文を変えない操作は、何も返さないこと", () => {
+    const { owner } = pairOf("本文");
+
+    expect(lastChangedEnd(applied(owner, { selection: { anchor: 1 } }))).toBe(
+      undefined,
+    );
+  });
+
+  test("もう片方で打った文字の取り消しは、履歴を持つ側の選択ではなく、取り消した位置を返すこと", () => {
+    const { follower, owner } = pairOf("一行目\n二行目");
+
+    const typed = applied(follower, {
+      changes: { from: 7, insert: "を書く" },
+      userEvent: "input.type",
+    });
+
+    const undoing = undone(relayedTo(owner, typed));
+
+    expect(undoing?.state.selection.main.head).toBe(0);
+    expect(undoing === undefined ? undefined : lastChangedEnd(undoing)).toBe(7);
   });
 });

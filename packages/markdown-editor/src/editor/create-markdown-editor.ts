@@ -14,7 +14,7 @@ import {
 import { EditorView, type KeyBinding, keymap } from "@codemirror/view";
 
 import { markdownLanguage } from "./markdown-language";
-import { relayOf } from "./text-relay";
+import { lastChangedEnd, relayOf } from "./text-relay";
 
 /** `createMarkdownEditor` に渡すもの。 */
 export type MarkdownEditorOptions = {
@@ -61,13 +61,22 @@ const relay = (
 
 const onOwner = (command: StateCommand, pair: () => Pair) => (): boolean => {
   const { follower, owner } = pair();
-  const ran = command(owner);
+  const applied: Transaction[] = [];
 
-  if (ran) {
-    follower.dispatch({
-      selection: { anchor: owner.state.selection.main.head },
-      scrollIntoView: true,
-    });
+  const ran = command({
+    state: owner.state,
+    dispatch: (transaction) => {
+      applied.push(transaction);
+      owner.dispatch(transaction);
+    },
+  });
+
+  const end = applied
+    .map((transaction) => lastChangedEnd(transaction))
+    .findLast((position) => position !== undefined);
+
+  if (end !== undefined) {
+    follower.dispatch({ selection: { anchor: end }, scrollIntoView: true });
   }
 
   return ran;

@@ -24,3 +24,16 @@ export const relayOf = (
     ],
   };
 };
+
+/** 変更の後の本文で、変わった範囲のうち、最後のものの終わりの位置。 */
+export const lastChangedEnd = (
+  transaction: Transaction,
+): number | undefined => {
+  const ends: number[] = [];
+
+  transaction.changes.iterChangedRanges((...[, , , end]) => {
+    ends.push(end);
+  });
+
+  return ends.at(-1);
+};
