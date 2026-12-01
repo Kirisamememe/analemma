@@ -1,0 +1,157 @@
+import { describe, expect, test } from "bun:test";
+
+import { createMarkdownParser } from "@analemma/markdown";
+
+import { editorSyntax } from "../editor-syntax";
+
+/** 本文の文字列の中の位置を持つ点。 */
+type OffsetPoint = {
+  /** 本文の文字列の中の位置。 */
+  readonly offset?: number | undefined;
+};
+
+/** 公開サイトと同じ解析器の構文木のノードのうち、見比べに使うもの。 */
+type PublishedNode = {
+  /** ノードの名前。 */
+  readonly type: string;
+  /** 本文の中の位置。 */
+  readonly position?:
+    | {
+        /** 始まり。 */
+        readonly start: OffsetPoint;
+        /** 終わり。 */
+        readonly end: OffsetPoint;
+      }
+    | undefined;
+  /** 子のノード。 */
+  readonly children?: readonly PublishedNode[] | undefined;
+};
+
+const published = createMarkdownParser();
+
+const EDITOR_KINDS: Readonly<Record<string, string>> = {
+  FootnoteReference: "footnote",
+  Link: "link",
+  Image: "image",
+};
+
+const PUBLISHED_KINDS: Readonly<Record<string, string>> = {
+  footnoteReference: "footnote",
+  link: "link",
+  linkReference: "link",
+  image: "image",
+  imageReference: "image",
+};
+
+const DEFINITIONS =
+  "\n\n[^1]: 定義\n\n[^2]: 定義\n\n[^注]: 定義\n\n[ref]: https://example.com";
+
+const readByEditor = (source: string): string[] => {
+  const found: string[] = [];
+
+  editorSyntax.parse(source).iterate({
+    enter: ({ from, name, to }) => {
+      const kind = EDITOR_KINDS[name];
+
+      if (kind !== undefined) {
+        found.push(`${kind}:${source.slice(from, to)}`);
+      }
+    },
+  });
+
+  return found;
+};
+
+const publishedInlines = (
+  { children = [], position, type }: PublishedNode,
+  source: string,
+): string[] => {
+  const kind = PUBLISHED_KINDS[type];
+
+  const own =
+    kind === undefined
+      ? []
+      : [
+          `${kind}:${source.slice(position?.start.offset, position?.end.offset)}`,
+        ];
+
+  return [
+    ...own,
+    ...children.flatMap((child) => publishedInlines(child, source)),
+  ];
+};
+
+const readByPublished = (source: string): string[] =>
+  publishedInlines(published.parse(source).tree, source);
+
+describe("公開サイトと同じ解析器との、行の中の記法の見比べ", () => {
+  for (const [label, source] of [
+    ["文の途中と、強調の中の脚注の参照", "本文[^1]と、**強調[^注]**の中。"],
+    ["隣り合う脚注の参照", "[^1][^2]"],
+    ["見出しの中の脚注の参照", "# 見出し[^1]"],
+    ["表のセルの中の脚注の参照", "| a[^1] | b |\n| - | - |\n| 1 | 2 |"],
+    ["打ち消し線の中の脚注の参照", "~~消す[^1]~~"],
+    ["リンクの文字の中の脚注の参照", "[文字[^1]続き](https://example.com)"],
+    ["参照リンクの文字の中の脚注の参照", "[文字[^1]][ref]"],
+    ["脚注の定義の中の脚注の参照", "[^3]: 参照[^2]"],
+    ["半角の感嘆符の直後の脚注の参照", "要確認![^1]"],
+    ["2つの半角の感嘆符の直後の脚注の参照", "要確認!![^1]"],
+    ["半角の感嘆符の直後の脚注の参照が、2つ続くもの", "![^1]![^2]"],
+    ["全角の感嘆符の直後の脚注の参照", "要確認！[^1]"],
+    ["alt が脚注の名前の形の画像", "![^1](https://example.com/a.png)"],
+    ["半角の感嘆符と、脚注の名前の形と、定義のある名前", "![^1][ref]"],
+    ["脚注の参照の直後の括弧", "[^1](補足)"],
+    ["脚注の参照の直後の、定義のある名前", "[^1][ref]"],
+    ["行内のコードの中の、脚注の参照に似た形", "`[^1]`"],
+    ["エスケープした、脚注の参照に似た形", String.raw`\[^1]`],
+    ["HTML の属性の中の、脚注の参照に似た形", '<span title="[^1]">文字</span>'],
+    ["リンクの行き先の中の、脚注の参照に似た形", "[a]([^1])"],
+    [
+      "名前に、エスケープした角括弧がある脚注の参照",
+      String.raw`[^a\]b]` + "\n\n" + String.raw`[^a\]b]: 定義`,
+    ],
+    [
+      "半角の感嘆符の直後の、名前にエスケープした角括弧がある脚注の参照",
+      String.raw`![^a\]b]` + "\n\n" + String.raw`[^a\]b]: 定義`,
+    ],
+    ["名前に全角の空白がある脚注の参照", "[^注　釈]\n\n[^注　釈]: 定義"],
+    ["名前に `^` が続く脚注の参照", "[^^1]\n\n[^^1]: 定義"],
+    ["定義と、大文字と小文字が違う名前の脚注の参照", "[^A]\n\n[^a]: 定義"],
+  ] as const) {
+    test(`「${label}」を、同じ範囲に読むこと`, () => {
+      const body = `${source}${DEFINITIONS}`;
+
+      expect(readByEditor(body)).toEqual(readByPublished(body));
+    });
+  }
+});
+
+describe("公開サイトと同じ解析器と違う、行の中の記法の読み方", () => {
+  test("定義の無い名前でも、脚注の参照として読むこと", () => {
+    const source = "定義の無い[^missing]参照";
+
+    expect(readByEditor(source)).toEqual(["footnote:[^missing]"]);
+    expect(readByPublished(source)).toEqual([]);
+  });
+
+  test("定義の無い `[文字]` も、リンクとして読むこと", () => {
+    const source = "配列[0]の値";
+
+    expect(readByEditor(source)).toEqual(["link:[0]"]);
+    expect(readByPublished(source)).toEqual([]);
+  });
+
+  test("名前が空のものと、名前に空白があるものを、脚注の参照ではなく、リンクとして読むこと", () => {
+    const source = `[^] と [^a b]${DEFINITIONS}`;
+
+    expect(readByEditor(source)).toEqual(["link:[^]", "link:[^a b]"]);
+    expect(readByPublished(source)).toEqual([]);
+  });
+
+  test("`![^名前]` の直後の `(` が、行き先の書き方でなくても、画像として読むこと", () => {
+    const source = `要確認![^1](補足 説明)${DEFINITIONS}`;
+
+    expect(readByEditor(source)).toEqual(["image:![^1]"]);
+    expect(readByPublished(source)).toEqual(["footnote:[^1]"]);
+  });
+});

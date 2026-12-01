@@ -2,16 +2,30 @@ import type { Line, MarkdownConfig } from "@lezer/markdown";
 
 import { inlineParser } from "./inline-parser";
 
-const DEFINITION_START = /^\[\^[^\s\]]+\]:/v;
-const REFERENCE = /^\[\^[^\s\]]+\]/v;
+const LABEL = /^\[\^(?:\\[\[\\\]]|\\(?![\[\\\]])|[^\t\n\r \[\\\]])+\]/v;
 const CONTINUATION_INDENT = 4;
+const EXCLAMATION_MARK = 33;
+const OPENING_PARENTHESIS = 40;
 const OPENING_BRACKET = 91;
 const CARET = 94;
 
-const labelAt = (line: Line): string | undefined =>
-  line.indent < line.baseIndent + CONTINUATION_INDENT
-    ? DEFINITION_START.exec(line.text.slice(line.pos))?.[0]
+const labelIn = (text: string): string | undefined => LABEL.exec(text)?.[0];
+
+const markerLengthAt = (line: Line): number | undefined => {
+  if (
+    line.next !== OPENING_BRACKET ||
+    line.indent >= line.baseIndent + CONTINUATION_INDENT
+  ) {
+    return undefined;
+  }
+
+  const rest = line.text.slice(line.pos);
+  const label = labelIn(rest);
+
+  return label !== undefined && rest.startsWith(":", label.length)
+    ? label.length + 1
     : undefined;
+};
 
 /** 脚注の参照(`[^名前]`)と、脚注の定義(`[^名前]: 中身`)を読む拡張。 */
 export const footnotes: MarkdownConfig = {
@@ -39,19 +53,19 @@ export const footnotes: MarkdownConfig = {
     {
       name: "FootnoteDefinition",
       before: "LinkReference",
-      endLeaf: (_cx, line) => labelAt(line) !== undefined,
+      endLeaf: (_cx, line) => markerLengthAt(line) !== undefined,
       parse: (cx, line) => {
-        const label = labelAt(line);
+        const length = markerLengthAt(line);
 
-        if (label === undefined) {
+        if (length === undefined) {
           return false;
         }
 
         const start = cx.lineStart + line.pos;
 
         cx.startComposite("FootnoteDefinition", line.pos, CONTINUATION_INDENT);
-        cx.addElement(cx.elt("FootnoteLabel", start, start + label.length));
-        line.moveBase(line.pos + label.length);
+        cx.addElement(cx.elt("FootnoteLabel", start, start + length));
+        line.moveBase(line.skipSpace(line.pos + length));
 
         return null;
       },
@@ -62,15 +76,24 @@ export const footnotes: MarkdownConfig = {
       name: "FootnoteReference",
       before: "Link",
       read: ({ cx, next, pos }) => {
-        const reference =
-          next === OPENING_BRACKET && cx.char(pos + 1) === CARET
-            ? REFERENCE.exec(cx.slice(pos, cx.end))?.[0]
+        const start = next === EXCLAMATION_MARK ? pos + 1 : pos;
+
+        const label =
+          cx.char(start) === OPENING_BRACKET && cx.char(start + 1) === CARET
+            ? labelIn(cx.slice(start, cx.end))
             : undefined;
 
-        return reference === undefined
+        if (label === undefined) {
+          return -1;
+        }
+
+        const after = cx.char(start + label.length);
+
+        return start > pos &&
+          (after === OPENING_PARENTHESIS || after === OPENING_BRACKET)
           ? -1
           : cx.addElement(
-              cx.elt("FootnoteReference", pos, pos + reference.length),
+              cx.elt("FootnoteReference", start, start + label.length),
             );
       },
     }),
