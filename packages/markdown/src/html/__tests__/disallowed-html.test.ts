@@ -158,4 +158,14 @@ describe("誤りの位置", () => {
 
     expect(slices).toEqual(['<span class="c">s</span>', "<blink>b</blink>"]);
   });
+
+  test("先頭に BOM があっても、要素の位置がずれないこと", () => {
+    const source = '\uFEFF<blink>a</blink>\n\n中 <span class="c">s</span>';
+
+    const slices = issuesOf(source).map(({ end, start }) =>
+      source.slice(start, end),
+    );
+
+    expect(slices).toEqual(["<blink>a</blink>", '<span class="c">s</span>']);
+  });
 });
