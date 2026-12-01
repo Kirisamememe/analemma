@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
 import { createMarkdown } from "../../create-markdown";
-import type { MarkdownIssue } from "../../markdown-issue";
 import {
   DISALLOWED_HTML_ATTRIBUTE,
   DISALLOWED_HTML_ELEMENT,
-} from "../disallowed-html";
+  type MarkdownIssue,
+} from "../../markdown-issue";
 import { toHtml } from "../to-html";
 
 const markdown = createMarkdown();
