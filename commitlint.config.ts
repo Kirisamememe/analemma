@@ -23,6 +23,7 @@ const SCOPES = [
   "contract",
   "client",
   "markdown",
+  "markdown-editor",
   "tooling",
   "deps",
 ];

@@ -1,0 +1,252 @@
+import type { SyntaxNode } from "@lezer/common";
+import { describe, expect, test } from "bun:test";
+
+import { createMarkdownParser } from "@analemma/markdown";
+
+import { editorSyntax } from "../editor-syntax";
+
+/** 行の番号を持つ位置。 */
+type LinePoint = {
+  /** 行の番号。 */
+  readonly line: number;
+};
+
+/** 公開サイトと同じ解析器の構文木のノードのうち、見比べに使うもの。 */
+type PublishedNode = {
+  /** ノードの名前。 */
+  readonly type: string;
+  /** 本文の中の位置。 */
+  readonly position?:
+    | {
+        /** 始まり。 */
+        readonly start: LinePoint;
+        /** 終わり。 */
+        readonly end: LinePoint;
+      }
+    | undefined;
+  /** 子のノード。 */
+  readonly children?: readonly PublishedNode[] | undefined;
+};
+
+/** 見比べるブロック。 */
+type Block = {
+  /** 2つの解析器で共通の、ブロックの名前。 */
+  readonly kind: string;
+  /** 始まりの行の番号。 */
+  readonly first: number | undefined;
+  /** 終わりの行の番号。 */
+  readonly last: number | undefined;
+  /** 中のブロックを、文字列にしたもの。 */
+  readonly inner: readonly string[];
+};
+
+const published = createMarkdownParser();
+
+const EDITOR_KINDS: Readonly<Record<string, string>> = {
+  Paragraph: "paragraph",
+  Task: "paragraph",
+  ATXHeading1: "heading",
+  ATXHeading2: "heading",
+  ATXHeading3: "heading",
+  ATXHeading4: "heading",
+  ATXHeading5: "heading",
+  ATXHeading6: "heading",
+  SetextHeading1: "heading",
+  SetextHeading2: "heading",
+  Blockquote: "blockquote",
+  BulletList: "list",
+  OrderedList: "list",
+  ListItem: "item",
+  FencedCode: "code",
+  CodeBlock: "code",
+  HTMLBlock: "html",
+  CommentBlock: "html",
+  ProcessingInstructionBlock: "html",
+  HorizontalRule: "rule",
+  LinkReference: "definition",
+  Table: "table",
+};
+
+const PUBLISHED_KINDS: Readonly<Record<string, string>> = {
+  listItem: "item",
+  thematicBreak: "rule",
+};
+
+const CONTAINERS = new Set(["blockquote", "list", "item"]);
+
+const lineAt = (source: string, offset: number): number =>
+  source.slice(0, offset).split("\n").length;
+
+const outlineOf = ({ first, inner, kind, last }: Block): string =>
+  CONTAINERS.has(kind)
+    ? `${kind}@${String(first)}[${inner.join(" ")}]`
+    : `${kind}@${String(first)}-${String(last)}`;
+
+const siblingsFrom = (node: SyntaxNode | null): SyntaxNode[] =>
+  node === null ? [] : [node, ...siblingsFrom(node.nextSibling)];
+
+const editorOutline = (node: SyntaxNode, source: string): string[] => {
+  const kind = EDITOR_KINDS[node.name];
+
+  if (kind === undefined) {
+    return [];
+  }
+
+  const end = source[node.to - 1] === "\n" ? node.to - 1 : node.to;
+
+  return [
+    outlineOf({
+      kind,
+      first: lineAt(source, node.from),
+      last: lineAt(source, Math.max(node.from, end)),
+      inner: siblingsFrom(node.firstChild).flatMap((child) =>
+        editorOutline(child, source),
+      ),
+    }),
+  ];
+};
+
+const publishedOutline = ({
+  children = [],
+  position,
+  type,
+}: PublishedNode): string =>
+  outlineOf({
+    kind: PUBLISHED_KINDS[type] ?? type,
+    first: position?.start.line,
+    last: position?.end.line,
+    inner: children.map((child) => publishedOutline(child)),
+  });
+
+const readByEditor = (source: string): string[] =>
+  siblingsFrom(editorSyntax.parse(source).topNode.firstChild).flatMap((node) =>
+    editorOutline(node, source),
+  );
+
+const readByPublished = (source: string): string[] =>
+  published.parse(source).tree.children.map((node) => publishedOutline(node));
+
+const TABLE = "| a | b |\n| --- | --- |\n| 1 | 2 |";
+
+const namesIn = (source: string): string[] => {
+  const names: string[] = [];
+
+  editorSyntax.parse(source).iterate({
+    enter: ({ name }) => {
+      names.push(name);
+    },
+  });
+
+  return names;
+};
+
+const textsOf = (source: string, wanted: string): string[] => {
+  const texts: string[] = [];
+
+  editorSyntax.parse(source).iterate({
+    enter: ({ from, name, to }) => {
+      if (name === wanted) {
+        texts.push(source.slice(from, to));
+      }
+    },
+  });
+
+  return texts;
+};
+
+describe("公開サイトと同じ解析器との見比べ", () => {
+  for (const [label, source] of [
+    ["見出しと段落", "# 見出し\n\n本文の段落。\n続きの行。\n\n## 次\n本文"],
+    ["下線で書いた見出し", "見出し\n===\n\n次\n---\n本文"],
+    ["箇条書き", "- 一つ目\n- 二つ目\n  - 入れ子\n\n- 空行の後"],
+    ["番号つきの箇条書き", "1. 一\n2. 二\n\n3. 三"],
+    ["段落に続く、1 でない番号", "本文\n7. 七から\n8. 八"],
+    ["段落に続く、1 からの番号", "本文\n1. 一から"],
+    ["括弧つきの番号", "1) 一\n2) 二"],
+    ["タスクリスト", "- [x] 済\n- [ ] 未"],
+    ["深い入れ子の箇条書き", "- a\n  - b\n    - c\n      - d\n\n      段落"],
+    ["見出しの直後の箇条書き", "# 見出し\n- a\n- b\n続きの行"],
+    ["引用", "> 引用\n続きの行\n\n> > 入れ子"],
+    ["引用の中の箇条書きとコード", "> - a\n>   b\n>\n> ```\n> code\n> ```"],
+    ["フェンスのコード", "```ts\nconst a = 1;\n```\n\n~~~\ntilde\n~~~"],
+    ["閉じていないフェンス", "```\ncode\n\n本文に見える行"],
+    ["字下げのコード", "本文\n\n    code\n    code2\n\n本文"],
+    ["タブの字下げ", "- a\n\n\tb\n\n\tc"],
+    [
+      "箇条書きの中のコードと表",
+      "- a\n\n  ```\n  code\n  ```\n\n  | x | y |\n  | - | - |\n  | 1 | 2 |",
+    ],
+    ["表", "| a | b |\n| --- | :-: |\n| 1 | 2 |\n\n後ろ"],
+    ["表に続く行", "| a | b |\n| --- | --- |\n| 1 | 2 |\n続きの行"],
+    ["区切りの行が無い、表に似た行", "| a | b |\n| 1 | 2 |"],
+    ["セルの中の縦線", "| a | b |\n| --- | --- |\n| `x|y` | \\| |"],
+    ["水平線", "本文\n\n---\n\n***\n\n___"],
+    ["HTML のブロック", '<div class="x">\n中身\n</div>\n\n本文'],
+    ["HTML のコメント", "前\n\n<!-- more -->\n\n後"],
+    ["行の初めのインラインの HTML", "<span>文字</span>で始まる段落"],
+    [
+      "空行を挟む HTML",
+      "<details>\n<summary>題</summary>\n\n中身\n\n</details>",
+    ],
+    ["引用の中の HTML", "> <div>\n> 中\n> </div>\n\n後"],
+    [
+      "参照リンクの定義",
+      '[a]: https://example.com "題"\n[b]: <https://example.com/b>\n\n本文 [a] と [b]',
+    ],
+    ["行き先を次の行に書いた参照リンクの定義", "[a]: \n本文"],
+    ["frontmatter", "---\ntitle: 夏\n---\n\n本文"],
+    ["先頭と末尾に空行がある本文", "\n\n本文\n\n\n"],
+    [
+      "URL と和文",
+      "詳細は https://example.com/a を参照。\n\nwww.example.com も。",
+    ],
+    ["数式に似たブロック", "$$\na^2\n$$"],
+    ["表の直後の水平線", `${TABLE}\n---`],
+    ["表の直後の、記号だけの箇条書き", `${TABLE}\n-`],
+    ["表の直後の箇条書き", `${TABLE}\n- 項`],
+    ["表の直後の見出し", `${TABLE}\n# 見出し`],
+    ["表の直後の引用", `${TABLE}\n> 引用`],
+    ["表の直後の、縦線の無い行", `${TABLE}\n文字`],
+    ["表の直後のフェンスのコード", `${TABLE}\n\`\`\`\ncode\n\`\`\``],
+    ["中身の行が無い表の直後の水平線", "| a | b |\n| --- | --- |\n---"],
+    [
+      "引用の中の表の直後の水平線",
+      "> | a | b |\n> | --- | --- |\n> | 1 | 2 |\n> ---",
+    ],
+    ["縦線のある段落の下線", "a | b\n---"],
+    ["先頭に BOM がある見出し", "\uFEFF# 見出し\n\n本文"],
+    ["先頭に BOM がある箇条書き", "\uFEFF- a\n- b"],
+    ["先頭に BOM がある段落", "\uFEFF本文"],
+    ["BOM だけの本文", "\uFEFF"],
+  ] as const) {
+    test(`「${label}」を、同じブロックとして読むこと`, () => {
+      expect(readByEditor(source)).toEqual(readByPublished(source));
+    });
+  }
+});
+
+describe("公開サイトと同じ解析器と違う読み方", () => {
+  test("表の直後の `=` だけの行を、表の行ではなく、段落として読むこと", () => {
+    const source = `${TABLE}\n===`;
+
+    expect(readByEditor(source)).toEqual(["table@1-3", "paragraph@4-4"]);
+    expect(readByPublished(source)).toEqual(["table@1-4"]);
+  });
+
+  test("先頭に BOM があり、最初の行が字下げで始まる本文は、字下げを1つ多く数えること", () => {
+    const source = "\uFEFF    first\n    second";
+
+    expect(readByEditor(source)).toEqual(["code@1-1", "code@2-2"]);
+    expect(readByPublished(source)).toEqual(["code@1-2"]);
+  });
+
+  test("箇条書きの2つ目の段落の初めの `[x]` も、タスクリストの記号として読むこと", () => {
+    expect(namesIn("- 書き方\n\n  [x] は完了を表す。")).toContain("Task");
+  });
+
+  test("URL の自動リンクを、ドメインの直後の `?` と `#` の手前で終えること", () => {
+    expect(
+      textsOf("https://example.com?x=1 と https://example.com#intro", "URL"),
+    ).toEqual(["https://example.com", "https://example.com"]);
+  });
+});

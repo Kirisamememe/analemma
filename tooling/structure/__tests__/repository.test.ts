@@ -151,6 +151,17 @@ test("markdown の package は、ほかのワークスペースに依存しな�
   expect(names.filter((name) => name.startsWith("@analemma/"))).toEqual([]);
 });
 
+test("markdown-editor の package は、markdown のほかのワークスペースに依存しないこと", () => {
+  const names = dependencyNamesOf("packages/markdown-editor/package.json");
+
+  expect(names.length).toBeGreaterThan(0);
+  expect(
+    names.filter(
+      (name) => name.startsWith("@analemma/") && name !== "@analemma/markdown",
+    ),
+  ).toEqual([]);
+});
+
 const severityOf = (value: unknown): unknown =>
   Array.isArray(value) ? value[0] : value;
 
