@@ -1,5 +1,6 @@
 import { GFM, parser } from "@lezer/markdown";
 
+import { directives } from "./directives";
 import { footnotes } from "./footnotes";
 import { leadingBom } from "./leading-bom";
 import { tableBoundary } from "./table-boundary";
@@ -8,6 +9,7 @@ import { tableBoundary } from "./table-boundary";
 export const editorSyntax = parser.configure([
   GFM,
   footnotes,
+  directives,
   tableBoundary,
   leadingBom,
 ]);
