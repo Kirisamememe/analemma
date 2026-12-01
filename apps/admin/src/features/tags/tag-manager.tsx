@@ -18,10 +18,15 @@ import { TagList } from "@/features/tags/tag-list";
 import { useTranslate } from "@/i18n/use-translate";
 import { tagsQueryKey, loadTags } from "@/queries/tags-query";
 
-type PinnedRecord = {
-  /** 固定したタグの ID。 */
+type PendingPin = {
+  /** 固定を送信中のタグの ID。 */
   readonly id: string;
-  /** 固定したタグの名前。 */
+  /** 固定を送信中のタグの名前。 */
+  readonly name: string;
+};
+
+type PinnedAnnouncement = {
+  /** 固定が完了したタグの名前。 */
   readonly name: string;
   /** 同じタグを固定し直したときも読み上げを更新するための連番。 */
   readonly revision: number;
@@ -40,9 +45,41 @@ export const TagManager = (): ReactNode => {
   const [edit, setEdit] = useState<TagEdit>();
   const [opened, setOpened] = useState(false);
   const [visit, setVisit] = useState(0);
-  const [lastPinned, setLastPinned] = useState<PinnedRecord>();
+
+  const [pinnedAnnouncement, setPinnedAnnouncement] =
+    useState<PinnedAnnouncement>();
+
+  const pendingPin = useRef<PendingPin | null>(null);
+
   const focusAfterPin = useRef<string | null>(null);
-  const { pending, isUpdating, pin, reorder } = useTagPin();
+  const focusAfterRollback = useRef<string | null>(null);
+  const pinnedRowElement = useRef<HTMLElement | null>(null);
+
+  const { pending, isUpdating, pin, reorder } = useTagPin({
+    onPinSucceeded: (id) => {
+      if (pendingPin.current?.id !== id) return;
+
+      const { name } = pendingPin.current;
+      pendingPin.current = null;
+      pinnedRowElement.current = null;
+      setPinnedAnnouncement((previous) => ({
+        name,
+        revision: (previous?.revision ?? 0) + 1,
+      }));
+    },
+    onPinFailed: (id) => {
+      if (pendingPin.current?.id === id) pendingPin.current = null;
+
+      if (focusAfterPin.current === id) focusAfterPin.current = null;
+
+      const row = pinnedRowElement.current;
+      pinnedRowElement.current = null;
+
+      if (row?.contains(document.activeElement) === true) {
+        focusAfterRollback.current = id;
+      }
+    },
+  });
 
   const open = (next: TagEdit): void => {
     setEdit(next);
@@ -53,12 +90,10 @@ export const TagManager = (): ReactNode => {
   const handlePin = (id: string, name: string): void => {
     if (isUpdating) return;
 
+    pendingPin.current = { id, name };
     focusAfterPin.current = id;
-    setLastPinned((previous) => ({
-      id,
-      name,
-      revision: (previous?.revision ?? 0) + 1,
-    }));
+    focusAfterRollback.current = null;
+    pinnedRowElement.current = null;
     pin(id);
   };
 
@@ -78,8 +113,36 @@ export const TagManager = (): ReactNode => {
     queueMicrotask(() => {
       const row = element.closest('[role="row"]');
       const target = row instanceof HTMLElement ? row : element;
+      pinnedRowElement.current = target;
 
       if (target.isConnected) target.focus();
+    });
+  };
+
+  const handleRegularPinRef = (
+    id: string,
+    element: HTMLButtonElement | null,
+  ): void => {
+    if (
+      element === null ||
+      !element.isConnected ||
+      focusAfterRollback.current !== id
+    ) {
+      return;
+    }
+
+    focusAfterRollback.current = null;
+    queueMicrotask(() => {
+      if (!element.isConnected) return;
+
+      if (!element.disabled) {
+        element.focus();
+        return;
+      }
+
+      requestAnimationFrame(() => {
+        if (element.isConnected && !element.disabled) element.focus();
+      });
     });
   };
 
@@ -87,19 +150,15 @@ export const TagManager = (): ReactNode => {
   const displayed = applyTagChange(tags, pending);
   const pinningTagId = pending?.kind === "pin" ? pending.id : undefined;
 
-  const isPinnedConfirmed =
-    lastPinned !== undefined &&
-    !isUpdating &&
-    tags.some((tag) => tag.id === lastPinned.id && tag.pinned);
-
-  const pinnedNotice = isPinnedConfirmed
-    ? t("tagManager.pinned", { name: lastPinned.name })
-    : undefined;
+  const pinnedNotice =
+    pinnedAnnouncement === undefined
+      ? undefined
+      : t("tagManager.pinned", { name: pinnedAnnouncement.name });
 
   return (
     <FocusScope>
       <Stack gap={4}>
-        <Announcement revision={lastPinned?.revision ?? 0}>
+        <Announcement revision={pinnedAnnouncement?.revision ?? 0}>
           {pinnedNotice}
         </Announcement>
         <ActionList as="div">
@@ -132,6 +191,7 @@ export const TagManager = (): ReactNode => {
                   onEdit={open}
                   onPin={handlePin}
                   onPinnedRef={handlePinnedRef}
+                  onRegularPinRef={handleRegularPinRef}
                   onReorder={reorder}
                   pinningTagId={pinningTagId}
                   tags={displayed}

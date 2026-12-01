@@ -180,3 +180,58 @@ test("固定と並べ替えの失敗では pending を戻して Toast で知ら�
   ).toBeDefined();
   expect(result.current.pending).toBeUndefined();
 });
+
+test("固定の成否だけを callback で知らせ、並べ替えでは呼ばない", async () => {
+  const mountain = { id: crypto.randomUUID(), name: "山" };
+  const sea = { id: crypto.randomUUID(), name: "海" };
+  const server = createImageRoutes({ tags: [mountain, sea], pinned: [sea.id] });
+  let failPin = false;
+  const events: string[] = [];
+
+  const parts = createTestApp({
+    path: "/tags",
+    routes: {
+      ...server.routes,
+      "admin/tags/pin": (input) =>
+        failPin ? failedReply() : server.routes["admin/tags/pin"](input),
+    },
+  });
+
+  await parts.router.load();
+
+  const { result } = renderHook(
+    () =>
+      useTagPin({
+        onPinSucceeded: (id) => {
+          events.push(`ok:${id}`);
+        },
+        onPinFailed: (id) => {
+          events.push(`ng:${id}`);
+        },
+      }),
+    { wrapper: withAppProviders(parts) },
+  );
+
+  act(() => {
+    result.current.pin(mountain.id);
+  });
+  await waitFor(() => {
+    expect(events).toEqual([`ok:${mountain.id}`]);
+  });
+
+  act(() => {
+    result.current.reorder([mountain.id, sea.id]);
+  });
+  await waitFor(() => {
+    expect(result.current.isUpdating).toBe(false);
+  });
+  expect(events).toEqual([`ok:${mountain.id}`]);
+
+  failPin = true;
+  act(() => {
+    result.current.pin(mountain.id);
+  });
+  await waitFor(() => {
+    expect(events).toEqual([`ok:${mountain.id}`, `ng:${mountain.id}`]);
+  });
+});

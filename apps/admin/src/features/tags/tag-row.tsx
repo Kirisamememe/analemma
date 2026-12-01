@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import type { ReactNode } from "react";
 
 import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
@@ -20,8 +20,10 @@ type TagRowProps = Pick<Tag, "id" | "name" | "imageCount" | "pinned"> & {
   isPinDisabled: boolean;
   /** このタグの固定を送信中か。 */
   isPinning?: boolean;
-  /** 固定・解除ボタンの要素(固定後の focus 移動に使う)。 */
-  pinButtonRef?: Ref<HTMLButtonElement> | undefined;
+  /** 固定・解除ボタンの要素が mount・unmount されたときに呼ぶ関数(focus の移動に使う)。 */
+  onPinButtonRef?:
+    | ((id: string, element: HTMLButtonElement | null) => void)
+    | undefined;
 };
 
 /** タグの名前と使用件数を、固定・名前の変更・削除の操作と並べる。 */
@@ -32,7 +34,7 @@ export const TagRow = ({
   pinned,
   isPinDisabled,
   isPinning = false,
-  pinButtonRef,
+  onPinButtonRef,
   onEdit,
   onPin,
 }: TagRowProps): ReactNode => {
@@ -40,6 +42,13 @@ export const TagRow = ({
   const pinIcon = pinned ? "pin-off" : "pin";
   const pinText = pinned ? t("tagManager.unpin") : t("tagManager.pin");
   const isPinButtonDisabled = isPinDisabled && !isPinning;
+
+  const pinButtonRef =
+    onPinButtonRef === undefined
+      ? undefined
+      : (element: HTMLButtonElement | null): void => {
+          onPinButtonRef(id, element);
+        };
 
   const pinLabel = pinned
     ? t("tagManager.unpinTag", { name })

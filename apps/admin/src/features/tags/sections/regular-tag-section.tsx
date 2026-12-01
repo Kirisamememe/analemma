@@ -23,6 +23,8 @@ type Props = {
   onEdit: (edit: TagEdit) => void;
   /** タグを固定する関数。 */
   onPin: (id: string, name: string) => void;
+  /** 普通のタグの固定ボタンが mount・unmount されたときに呼ぶ関数。 */
+  onRegularPinRef: (id: string, element: HTMLButtonElement | null) => void;
 };
 
 /** 普通のタグの一覧。 */
@@ -32,6 +34,7 @@ export const RegularTagSection = ({
   isPinDisabled,
   onEdit,
   onPin,
+  onRegularPinRef,
 }: Props): ReactNode => {
   const t = useTranslate();
 
@@ -51,6 +54,7 @@ export const RegularTagSection = ({
               pinned={tag.pinned}
               imageCount={tag.imageCount}
               isPinDisabled={isPinDisabled}
+              onPinButtonRef={onRegularPinRef}
               onEdit={onEdit}
               onPin={onPin}
             />

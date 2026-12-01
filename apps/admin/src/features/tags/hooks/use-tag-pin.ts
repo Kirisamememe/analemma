@@ -32,8 +32,15 @@ const sendPinChange = (api: ApiClient, change: PendingTagChange) => {
   }
 };
 
+type UseTagPinOptions = {
+  /** タグの固定が server で成功し、一覧の取り直しが終わった後に呼ぶ関数。 */
+  readonly onPinSucceeded?: (id: string) => void;
+  /** タグの固定が失敗し、仮の表示を戻す直前に呼ぶ関数。 */
+  readonly onPinFailed?: (id: string) => void;
+};
+
 /** タグの固定と固定タグの並べ替えを送信し、仮の表示状態を管理する。 */
-export const useTagPin = () => {
+export const useTagPin = (options?: UseTagPinOptions) => {
   const t = useTranslate();
   const { api } = useAppContext();
   const cache = useApiCache();
@@ -49,13 +56,17 @@ export const useTagPin = () => {
 
   const updating = useApiMutation({
     send: async ({ change }: Request) => sendPinChange(api, change),
-    onSuccess: async (result, { id }) => {
+    onSuccess: async (result, { id, change }) => {
       await invalidateTags(cache);
       finish(id);
 
       if (result._tag === "Succeeded") {
         setPending(undefined);
+
+        if (change.kind === "pin") options?.onPinSucceeded?.(change.id);
       } else {
+        if (change.kind === "pin") options?.onPinFailed?.(change.id);
+
         runTransition(() => {
           setPending(undefined);
         });
@@ -65,6 +76,9 @@ export const useTagPin = () => {
     onError: ({ id, change }) => {
       void invalidateTags(cache);
       finish(id);
+
+      if (change.kind === "pin") options?.onPinFailed?.(change.id);
+
       runTransition(() => {
         setPending(undefined);
       });

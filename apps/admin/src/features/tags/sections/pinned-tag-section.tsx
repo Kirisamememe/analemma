@@ -61,9 +61,7 @@ export const PinnedTagSection = ({
               imageCount={tag.imageCount}
               isPinDisabled={isPinDisabled}
               isPinning={pinningTagId === tag.id}
-              pinButtonRef={(element) => {
-                onPinnedRef(tag.id, element);
-              }}
+              onPinButtonRef={onPinnedRef}
               onEdit={onEdit}
               onPin={onPin}
             />
