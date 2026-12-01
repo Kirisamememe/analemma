@@ -320,3 +320,14 @@ describe("公開サイトと同じ解析器と違う読み方", () => {
     expect(readByPublished(source)).toEqual(["list@1[item@1[paragraph@1-2]]"]);
   });
 });
+
+describe("脚注の定義の印", () => {
+  test("字下げと、後ろの空白を含めずに、`[^名前]:` を、定義の印として読むこと", () => {
+    expect(
+      textsOf(
+        "   [^1]:    一\n\n[^a\\]b]: 二\n\n> [^注]:\t三",
+        "FootnoteLabel",
+      ),
+    ).toEqual(["[^1]:", "[^a\\]b]:", "[^注]:"]);
+  });
+});
