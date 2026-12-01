@@ -33,11 +33,11 @@ export type LineLook = {
 /** 本文の範囲の代わりに置く部品。 */
 export type Widget =
   | {
-      /** 部品の種類(箇条書きの記号か、水平線)。 */
+      /** どの部品か(箇条書きの記号か、水平線)。 */
       readonly type: "bullet" | "rule";
     }
   | {
-      /** 部品の種類(タスクリストのチェックボックス)。 */
+      /** どの部品か(タスクリストのチェックボックス)。 */
       readonly type: "task";
       /** チェックが入っているか。 */
       readonly checked: boolean;
@@ -45,7 +45,7 @@ export type Widget =
 
 /** 本文の範囲を、部品に置き換える見た目。 */
 export type WidgetLook = {
-  /** 見た目の種類。 */
+  /** どの見た目か。 */
   readonly kind: "widget";
   /** 範囲の始まり。 */
   readonly from: number;
