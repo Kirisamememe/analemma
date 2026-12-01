@@ -105,12 +105,25 @@ const codeLineName = (from: number, lines: CodeLines): string =>
     ...(from === lines.last ? ["mde-codeblock-last"] : []),
   ].join(" ");
 
+const fenceMarks = (node: SyntaxNode): SyntaxNode[] => {
+  const opening = node.firstChild;
+  const closing = node.lastChild;
+
+  if (opening?.name !== "CodeMark") {
+    return [];
+  }
+
+  return closing?.name === "CodeMark" && closing.from > opening.from
+    ? [opening, closing]
+    : [opening];
+};
+
 const codeLooks = (node: SyntaxNode, planning: Planning): Look[] => {
   const { doc } = planning.state;
   const first = doc.lineAt(node.from).from;
   const last = doc.lineAt(node.to).from;
-  const marks = node.getChildren("CodeMark");
-  const closing = marks.length > 1 ? marks.at(-1) : undefined;
+  const marks = fenceMarks(node);
+  const closing = marks[1];
   const closed = closing !== undefined && last > first && closing.from >= last;
   const quiet = !planning.touches(lineSpan(planning, node));
 
