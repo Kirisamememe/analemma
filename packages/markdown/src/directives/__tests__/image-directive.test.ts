@@ -1,0 +1,209 @@
+import { describe, expect, test } from "bun:test";
+
+import { createMarkdown, createMarkdownParser } from "../../create-markdown";
+import { toHtml } from "../../html/to-html";
+import {
+  IMAGE_NOT_FOUND,
+  MISSING_DIRECTIVE_ATTRIBUTE,
+  type MarkdownIssue,
+  UNKNOWN_DIRECTIVE_ATTRIBUTE,
+} from "../../markdown-issue";
+import {
+  type ImageDirectiveOptions,
+  type MarkdownImage,
+  imageDirective,
+  imageFigure,
+  imageSyntax,
+} from "../image-directive";
+
+const harbor: MarkdownImage = {
+  src: "/media/harbor-1280.avif",
+  width: 1280,
+  height: 853,
+  alt: "港の朝",
+};
+
+const IMAGES = new Map([["harbor", harbor]]);
+const DEFAULTS: ImageDirectiveOptions = { images: IMAGES };
+
+/** 描いた結果のうち、テストで確かめるもの。 */
+type Outcome = {
+  /** HTML の文字列。 */
+  readonly html: string;
+  /** 誤り。 */
+  readonly issues: readonly MarkdownIssue[];
+};
+
+const render = (source: string, options = DEFAULTS): Outcome => {
+  const markdown = createMarkdown({ directives: [imageDirective(options)] });
+  const { issues, tree } = markdown.render(markdown.parse(source));
+
+  return { html: toHtml(tree), issues };
+};
+
+describe("画像を描く", () => {
+  test("一覧から引いた URL・幅・高さ・alt を持つ img を、figure に入れること", () => {
+    expect(render("::image{#harbor}")).toEqual({
+      html: '<figure><img src="/media/harbor-1280.avif" width="1280" height="853" alt="港の朝" loading="lazy" decoding="async"></figure>',
+      issues: [],
+    });
+  });
+
+  test("`[ ]` の中を、figcaption にすること", () => {
+    expect(render("::image[港の**朝**]{#harbor}").html).toContain(
+      "<figcaption>港の<strong>朝</strong></figcaption></figure>",
+    );
+  });
+
+  test("幅ごとの候補があれば、srcset と sizes を書くこと", () => {
+    const images = new Map([
+      [
+        "harbor",
+        {
+          ...harbor,
+          sources: [
+            { url: "/media/harbor-640.avif", width: 640 },
+            { url: "/media/harbor-1280.avif", width: 1280 },
+          ],
+        },
+      ],
+    ]);
+
+    expect(
+      render("::image{#harbor}", {
+        images,
+        render: imageFigure({ sizes: "(min-width: 48rem) 40rem, 100vw" }),
+      }).html,
+    ).toContain(
+      'srcset="/media/harbor-640.avif 640w, /media/harbor-1280.avif 1280w" sizes="(min-width: 48rem) 40rem, 100vw"',
+    );
+  });
+
+  test("幅ごとの候補が無ければ、sizes を書かないこと", () => {
+    expect(
+      render("::image{#harbor}", {
+        images: IMAGES,
+        render: imageFigure({ sizes: "100vw" }),
+      }).html,
+    ).not.toContain("sizes");
+  });
+
+  test("alt が空の画像にも、空の alt を書くこと", () => {
+    const images = new Map([["harbor", { ...harbor, alt: "" }]]);
+
+    expect(render("::image{#harbor}", { images }).html).toContain(' alt="" ');
+  });
+});
+
+describe("一覧に無い画像", () => {
+  test("何も描かず、ID を付けて誤りにすること", () => {
+    const source = "前\n\n::image[説明]{#gone}\n\n後";
+
+    expect(render(source)).toEqual({
+      html: "<p>前</p>\n<p>後</p>",
+      issues: [
+        {
+          code: IMAGE_NOT_FOUND,
+          start: 3,
+          end: source.indexOf("\n\n後"),
+          values: { id: "gone" },
+        },
+      ],
+    });
+  });
+
+  test("どこからも引かれていない脚注の中の画像は、HTML にならないので、誤りにしないこと", () => {
+    expect(render("本文\n\n[^a]: 脚注\n\n    ::image{#gone}")).toEqual({
+      html: "<p>本文</p>",
+      issues: [],
+    });
+  });
+
+  test("本文から引いた脚注の中の、一覧に無い画像を、誤りにすること", () => {
+    expect(
+      render("本文[^a]\n\n[^a]: 脚注\n\n    ::image{#gone}").issues.map(
+        ({ code }) => code,
+      ),
+    ).toEqual([IMAGE_NOT_FOUND]);
+  });
+});
+
+describe("描き方の差し替え", () => {
+  test("描く関数を渡すと、画像と `[ ]` の中から、その関数が作った要素を置くこと", () => {
+    expect(
+      render("::image[港の**朝**]{#harbor}", {
+        images: IMAGES,
+        render: (image, caption) => [
+          {
+            type: "element",
+            tagName: "picture",
+            properties: { title: image.alt },
+            children: [...caption],
+          },
+        ],
+      }).html,
+    ).toBe('<picture title="港の朝">港の<strong>朝</strong></picture>');
+  });
+});
+
+describe("書き方だけを渡した解析", () => {
+  test("画像の一覧が無くても、画像の directive を構文木に残し、書き方の誤りを返すこと", () => {
+    const { issues, tree } = createMarkdownParser({
+      directives: [imageSyntax],
+    }).parse("::image{#harbor}\n\n::image");
+
+    expect(tree.children.map((node) => node.type)).toEqual([
+      "leafDirective",
+      "paragraph",
+    ]);
+    expect(issues.map(({ code }) => code)).toEqual([
+      MISSING_DIRECTIVE_ATTRIBUTE,
+    ]);
+  });
+});
+
+describe("書き方の誤り", () => {
+  test("ID が無ければ誤りにし、書いた文字に戻すこと", () => {
+    expect(render("::image[説明]")).toEqual({
+      html: "<p>::image[説明]</p>",
+      issues: [
+        {
+          code: MISSING_DIRECTIVE_ATTRIBUTE,
+          start: 0,
+          end: 11,
+          values: { name: "image", attribute: "id" },
+        },
+      ],
+    });
+  });
+
+  test("ID が空なら誤りにし、書いた文字に戻すこと", () => {
+    const source = '::image{id=""}';
+
+    expect(render(source)).toEqual({
+      html: `<p>${source}</p>`,
+      issues: [
+        {
+          code: MISSING_DIRECTIVE_ATTRIBUTE,
+          start: 0,
+          end: source.length,
+          values: { name: "image", attribute: "id" },
+        },
+      ],
+    });
+  });
+
+  test("ID のほかの属性を誤りにし、書いた文字に戻すこと", () => {
+    expect(render("::image{#harbor .wide}")).toEqual({
+      html: "<p>::image{#harbor .wide}</p>",
+      issues: [
+        {
+          code: UNKNOWN_DIRECTIVE_ATTRIBUTE,
+          start: 0,
+          end: 22,
+          values: { name: "image", attribute: "class" },
+        },
+      ],
+    });
+  });
+});
