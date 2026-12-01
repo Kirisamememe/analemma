@@ -19,6 +19,8 @@ const SPACE = "var(--mde-space, 1rem)";
 const times = (value: string, factor: number): string =>
   `calc(${value} * ${String(factor)})`;
 
+const ROUND = times(SPACE, 0.6);
+
 /** WYSIWYG エディタの見た目。 */
 export const wysiwygTheme = EditorView.theme({
   "&": { color: INK },
@@ -52,8 +54,8 @@ export const wysiwygTheme = EditorView.theme({
     textUnderlineOffset: "0.2em",
   },
   ".mde-footnote": { color: ACCENT, fontSize: "0.8em", verticalAlign: "super" },
-  ".mde-blank": { lineHeight: "1.15rem" },
-  ".mde-blank-tight": { lineHeight: "0.85rem" },
+  ".mde-blank": { lineHeight: times(SIZE, 1.15) },
+  ".mde-blank-tight": { lineHeight: times(SIZE, 0.85) },
   ".mde-bullet": {
     display: "inline-block",
     width: "1ch",
@@ -61,33 +63,33 @@ export const wysiwygTheme = EditorView.theme({
     textAlign: "center",
   },
   ".mde-task": {
-    width: "1rem",
-    height: "1rem",
-    margin: "0 0.15rem 0 0",
+    width: SIZE,
+    height: SIZE,
+    margin: `0 ${times(SIZE, 0.15)} 0 0`,
     verticalAlign: "-0.12em",
     accentColor: ACCENT,
   },
   ".mde-quote": {
-    paddingLeft: "1rem",
+    paddingLeft: SPACE,
     boxShadow: `inset 3px 0 0 ${LINE}`,
     color: MUTED,
   },
   ".mde-codeblock": {
-    padding: "0 1.1rem",
+    padding: `0 ${times(SPACE, 1.1)}`,
     background: TINT,
     fontFamily: MONO,
-    fontSize: "0.85rem",
-    lineHeight: "1.6rem",
+    fontSize: times(SIZE, 0.85),
+    lineHeight: times(SIZE, 1.6),
   },
   ".mde-fence": { color: MUTED },
   ".mde-fence-quiet": {
-    fontSize: "0.72rem",
+    fontSize: times(SIZE, 0.72),
     letterSpacing: "0.02em",
     textAlign: "right",
   },
-  ".mde-codeblock-first": { borderRadius: "0.6rem 0.6rem 0 0" },
-  ".mde-codeblock-last": { borderRadius: "0 0 0.6rem 0.6rem" },
-  ".mde-codeblock-first.mde-codeblock-last": { borderRadius: "0.6rem" },
+  ".mde-codeblock-first": { borderRadius: `${ROUND} ${ROUND} 0 0` },
+  ".mde-codeblock-last": { borderRadius: `0 0 ${ROUND} ${ROUND}` },
+  ".mde-codeblock-first.mde-codeblock-last": { borderRadius: ROUND },
   ".mde-rule": {
     display: "inline-block",
     width: "100%",
