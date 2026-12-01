@@ -166,6 +166,8 @@ export const ja = {
   "tagManager.unpin": "外す",
   "tagManager.pinTag": "{{name}}を固定",
   "tagManager.unpinTag": "{{name}}の固定を外す",
+  "tagManager.pinning": "固定中",
+  "tagManager.pinned": "「{{name}}」を固定しました。",
   "tagManager.unpinTitle": "「{{name}}」の固定を外しますか？",
   "tagManager.unpinDescription":
     "ページの構成に使う固定タグから外れ、普通のタグに戻ります。固定タグの並びからは外れます。",

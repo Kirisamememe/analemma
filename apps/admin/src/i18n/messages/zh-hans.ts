@@ -153,6 +153,8 @@ export const zhHans = {
   "tagManager.unpin": "取消固定",
   "tagManager.pinTag": "固定“{{name}}”",
   "tagManager.unpinTag": "取消固定“{{name}}”",
+  "tagManager.pinning": "正在固定",
+  "tagManager.pinned": "已固定“{{name}}”。",
   "tagManager.unpinTitle": "要取消固定“{{name}}”吗？",
   "tagManager.unpinDescription":
     "此标签将变为普通标签，并从固定标签的排序中移出。固定标签用于页面结构。",
@@ -167,7 +169,7 @@ export const zhHans = {
   "tagManager.rename": "更改标签名称",
   "tagManager.renameAction": "重命名",
   "tagManager.renamed": "已重命名为“{{name}}”。",
-  "tagManager.renameTag": "更改“{{name}}”的名称",
+  "tagManager.renameTag": "重命名“{{name}}”",
   "tagManager.deleteAction": "删除",
   "tagManager.deleteTag": "删除“{{name}}”",
   "tagManager.deleteTitle": "要删除“{{name}}”吗？",

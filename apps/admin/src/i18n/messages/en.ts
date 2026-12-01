@@ -163,6 +163,8 @@ export const en = {
   "tagManager.unpin": "Unpin",
   "tagManager.pinTag": "Pin {{name}}",
   "tagManager.unpinTag": "Unpin {{name}}",
+  "tagManager.pinning": "Pinning",
+  "tagManager.pinned": "Pinned “{{name}}”.",
   "tagManager.unpinTitle": "Unpin “{{name}}”?",
   "tagManager.unpinDescription":
     "This tag will become a regular tag and leave the pinned order. Pinned tags are used to build page layouts.",

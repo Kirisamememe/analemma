@@ -8,14 +8,18 @@ import { RegularTagSection } from "@/features/tags/sections/regular-tag-section"
 import type { Tag } from "@/queries/tags-query";
 
 type Props = {
-  /** server が返す順のタグ。 */
+  /** 表示用の順に並べたタグ(送信中の固定・並べ替えを含む)。 */
   tags: readonly Tag[];
   /** 固定・解除・並べ替えを止めているか。 */
   isPinDisabled: boolean;
+  /** 固定を送信中のタグの ID。 */
+  pinningTagId?: string | undefined;
   /** タグの編集・確認を始める関数。 */
   onEdit: (edit: TagEdit) => void;
   /** タグを固定する関数。 */
-  onPin: (id: string) => void;
+  onPin: (id: string, name: string) => void;
+  /** 固定タグの解除ボタンが mount されたときに呼ぶ関数。 */
+  onPinnedRef: (id: string, element: HTMLButtonElement | null) => void;
   /** 固定タグの新しい並びを保存する関数。 */
   onReorder: (tagIds: readonly string[]) => void;
 };
@@ -24,53 +28,39 @@ type Props = {
 export const TagList = ({
   tags,
   isPinDisabled,
+  pinningTagId,
   onEdit,
   onPin,
+  onPinnedRef,
   onReorder,
 }: Props): ReactNode => {
   const pinned = tags.filter((tag) => tag.pinned);
   const regular = tags.filter((tag) => !tag.pinned);
-
-  if (pinned.length === 0) {
-    return (
-      <RegularTagSection
-        isPinDisabled={isPinDisabled}
-        onEdit={onEdit}
-        onPin={onPin}
-        showHeading={false}
-        tags={regular}
-      />
-    );
-  }
-
-  if (regular.length === 0) {
-    return (
-      <PinnedTagSection
-        isPinDisabled={isPinDisabled}
-        onEdit={onEdit}
-        onPin={onPin}
-        onReorder={onReorder}
-        tags={pinned}
-      />
-    );
-  }
+  const hasPinned = pinned.length > 0;
+  const hasRegular = regular.length > 0;
 
   return (
     <Stack gap={8}>
-      <PinnedTagSection
-        isPinDisabled={isPinDisabled}
-        onEdit={onEdit}
-        onPin={onPin}
-        onReorder={onReorder}
-        tags={pinned}
-      />
-      <RegularTagSection
-        isPinDisabled={isPinDisabled}
-        onEdit={onEdit}
-        onPin={onPin}
-        showHeading
-        tags={regular}
-      />
+      {hasPinned && (
+        <PinnedTagSection
+          isPinDisabled={isPinDisabled}
+          onEdit={onEdit}
+          onPin={onPin}
+          onPinnedRef={onPinnedRef}
+          onReorder={onReorder}
+          pinningTagId={pinningTagId}
+          tags={pinned}
+        />
+      )}
+      {hasRegular && (
+        <RegularTagSection
+          isPinDisabled={isPinDisabled}
+          onEdit={onEdit}
+          onPin={onPin}
+          showHeading={hasPinned}
+          tags={regular}
+        />
+      )}
     </Stack>
   );
 };

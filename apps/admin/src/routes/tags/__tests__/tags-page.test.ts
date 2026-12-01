@@ -18,7 +18,7 @@ const findRow = (name: string) =>
     return row;
   });
 
-test("画像一覧からタグ管理を開き、使用枚数を確かめてナビから画像一覧に戻る", async () => {
+test("画像一覧からタグ管理を開き、使用件数を確かめてナビから画像一覧に戻る", async () => {
   const user = userEvent.setup();
   const mountain = { id: crypto.randomUUID(), name: "山" };
   const unused = { id: crypto.randomUUID(), name: "プリント候補" };

@@ -1,7 +1,7 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 
 import { Stack } from "@analemma/ui/layout";
-import { EmptyState } from "@analemma/ui/patterns";
+import { Announcement, EmptyState } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
 import { ActionList } from "@analemma/ui/primitives/collections";
 import { Icon } from "@analemma/ui/primitives/graphics";
@@ -18,6 +18,15 @@ import { TagList } from "@/features/tags/tag-list";
 import { useTranslate } from "@/i18n/use-translate";
 import { tagsQueryKey, loadTags } from "@/queries/tags-query";
 
+type PinnedRecord = {
+  /** 固定したタグの ID。 */
+  readonly id: string;
+  /** 固定したタグの名前。 */
+  readonly name: string;
+  /** 同じタグを固定し直したときも読み上げを更新するための連番。 */
+  readonly revision: number;
+};
+
 /** タグの一覧と、編集の Dialog。 */
 export const TagManager = (): ReactNode => {
   const t = useTranslate();
@@ -31,6 +40,8 @@ export const TagManager = (): ReactNode => {
   const [edit, setEdit] = useState<TagEdit>();
   const [opened, setOpened] = useState(false);
   const [visit, setVisit] = useState(0);
+  const [lastPinned, setLastPinned] = useState<PinnedRecord>();
+  const focusAfterPin = useRef<string | null>(null);
   const { pending, isUpdating, pin, reorder } = useTagPin();
 
   const open = (next: TagEdit): void => {
@@ -39,12 +50,58 @@ export const TagManager = (): ReactNode => {
     setVisit((previous) => previous + 1);
   };
 
+  const handlePin = (id: string, name: string): void => {
+    if (isUpdating) return;
+
+    focusAfterPin.current = id;
+    setLastPinned((previous) => ({
+      id,
+      name,
+      revision: (previous?.revision ?? 0) + 1,
+    }));
+    pin(id);
+  };
+
+  const handlePinnedRef = (
+    id: string,
+    element: HTMLButtonElement | null,
+  ): void => {
+    if (
+      element === null ||
+      !element.isConnected ||
+      focusAfterPin.current !== id
+    ) {
+      return;
+    }
+
+    focusAfterPin.current = null;
+    queueMicrotask(() => {
+      const row = element.closest('[role="row"]');
+      const target = row instanceof HTMLElement ? row : element;
+
+      if (target.isConnected) target.focus();
+    });
+  };
+
   const tags = query._tag === "Loaded" ? query.data.tags : [];
   const displayed = applyTagChange(tags, pending);
+  const pinningTagId = pending?.kind === "pin" ? pending.id : undefined;
+
+  const isPinnedConfirmed =
+    lastPinned !== undefined &&
+    !isUpdating &&
+    tags.some((tag) => tag.id === lastPinned.id && tag.pinned);
+
+  const pinnedNotice = isPinnedConfirmed
+    ? t("tagManager.pinned", { name: lastPinned.name })
+    : undefined;
 
   return (
     <FocusScope>
       <Stack gap={4}>
+        <Announcement revision={lastPinned?.revision ?? 0}>
+          {pinnedNotice}
+        </Announcement>
         <ActionList as="div">
           <Button
             size="row"
@@ -73,8 +130,10 @@ export const TagManager = (): ReactNode => {
                 <TagList
                   isPinDisabled={isUpdating}
                   onEdit={open}
-                  onPin={pin}
+                  onPin={handlePin}
+                  onPinnedRef={handlePinnedRef}
                   onReorder={reorder}
+                  pinningTagId={pinningTagId}
                   tags={displayed}
                 />
               )

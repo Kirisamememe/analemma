@@ -17,10 +17,14 @@ type Props = {
   tags: readonly Tag[];
   /** 固定・解除・並べ替えを止めているか。 */
   isPinDisabled: boolean;
+  /** 固定を送信中のタグの ID。 */
+  pinningTagId?: string | undefined;
   /** タグの編集・確認を始める関数。 */
   onEdit: (edit: TagEdit) => void;
   /** タグを固定する関数。 */
-  onPin: (id: string) => void;
+  onPin: (id: string, name: string) => void;
+  /** 固定タグの解除ボタンが mount されたときに呼ぶ関数。 */
+  onPinnedRef: (id: string, element: HTMLButtonElement | null) => void;
   /** 固定タグの新しい並びを保存する関数。 */
   onReorder: (tagIds: readonly string[]) => void;
 };
@@ -29,8 +33,10 @@ type Props = {
 export const PinnedTagSection = ({
   tags,
   isPinDisabled,
+  pinningTagId,
   onEdit,
   onPin,
+  onPinnedRef,
   onReorder,
 }: Props): ReactNode => {
   const t = useTranslate();
@@ -54,6 +60,10 @@ export const PinnedTagSection = ({
               pinned={tag.pinned}
               imageCount={tag.imageCount}
               isPinDisabled={isPinDisabled}
+              isPinning={pinningTagId === tag.id}
+              pinButtonRef={(element) => {
+                onPinnedRef(tag.id, element);
+              }}
               onEdit={onEdit}
               onPin={onPin}
             />

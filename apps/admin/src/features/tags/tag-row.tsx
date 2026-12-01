@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
@@ -15,9 +15,13 @@ type TagRowProps = Pick<Tag, "id" | "name" | "imageCount" | "pinned"> & {
   /** この行の編集・確認を始める操作。 */
   onEdit: (edit: TagEdit) => void;
   /** 普通のタグを固定する操作。 */
-  onPin: (id: string) => void;
+  onPin: (id: string, name: string) => void;
   /** 固定・解除の操作を止めているか。 */
   isPinDisabled: boolean;
+  /** このタグの固定を送信中か。 */
+  isPinning?: boolean;
+  /** 固定・解除ボタンの要素(固定後の focus 移動に使う)。 */
+  pinButtonRef?: Ref<HTMLButtonElement> | undefined;
 };
 
 /** タグの名前と使用件数を、固定・名前の変更・削除の操作と並べる。 */
@@ -27,12 +31,15 @@ export const TagRow = ({
   imageCount,
   pinned,
   isPinDisabled,
+  isPinning = false,
+  pinButtonRef,
   onEdit,
   onPin,
 }: TagRowProps): ReactNode => {
   const t = useTranslate();
   const pinIcon = pinned ? "pin-off" : "pin";
   const pinText = pinned ? t("tagManager.unpin") : t("tagManager.pin");
+  const isPinButtonDisabled = isPinDisabled && !isPinning;
 
   const pinLabel = pinned
     ? t("tagManager.unpinTag", { name })
@@ -51,7 +58,7 @@ export const TagRow = ({
 
   const togglePin = (): void => {
     if (pinned) onEdit({ kind: "unpin", id, name });
-    else onPin(id);
+    else onPin(id, name);
   };
 
   return (
@@ -68,7 +75,10 @@ export const TagRow = ({
         <Button
           size="sm"
           aria-label={pinLabel}
-          isDisabled={isPinDisabled}
+          isDisabled={isPinButtonDisabled}
+          isPending={isPinning}
+          pendingLabel={t("tagManager.pinning")}
+          ref={pinButtonRef}
           onPress={togglePin}
         >
           <Icon name={pinIcon} size="sm" />

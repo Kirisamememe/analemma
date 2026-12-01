@@ -13,7 +13,7 @@ import { useTranslate } from "@/i18n/use-translate";
 import type { Tag } from "@/queries/tags-query";
 
 type Props = {
-  /** 使用枚数の多い順に並べた普通のタグ。 */
+  /** 素材の型ごとの使用件数の多い順に並べた普通のタグ。 */
   tags: readonly Tag[];
   /** 見出しを出すか(固定タグがあるときだけ出す)。 */
   showHeading: boolean;
@@ -22,7 +22,7 @@ type Props = {
   /** タグの編集・確認を始める関数。 */
   onEdit: (edit: TagEdit) => void;
   /** タグを固定する関数。 */
-  onPin: (id: string) => void;
+  onPin: (id: string, name: string) => void;
 };
 
 /** 普通のタグの一覧。 */
