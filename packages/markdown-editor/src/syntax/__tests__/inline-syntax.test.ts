@@ -348,6 +348,19 @@ describe("公開サイトと同じ解析器と違う、行の中の記法の読�
     ]);
   });
 
+  test("画像の alt の中の、リンクを含む角括弧の直後に脚注の参照があっても、画像として読むこと", () => {
+    const source = `![外 [x [a](https://example.com) y][^1]](https://example.com/a.png)${DEFINITIONS}`;
+
+    expect(readByEditor(source)).toEqual([
+      "image:![外 [x [a](https://example.com) y][^1]](https://example.com/a.png)",
+      "link:[a](https://example.com)",
+      "footnote:[^1]",
+    ]);
+    expect(readByPublished(source)).toEqual([
+      "image:![外 [x [a](https://example.com) y][^1]](https://example.com/a.png)",
+    ]);
+  });
+
   test("脚注の参照の直前の角括弧をまたぐ強調を、強調として読まないこと", () => {
     const source = `*a [b*][^1]${DEFINITIONS}`;
 
