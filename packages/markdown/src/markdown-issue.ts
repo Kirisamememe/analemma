@@ -7,7 +7,7 @@ export const DISALLOWED_HTML_ELEMENT = "disallowed-html-element";
 /** 許可していない属性か、属性の値を表す、誤りのコード。 */
 export const DISALLOWED_HTML_ATTRIBUTE = "disallowed-html-attribute";
 
-/** directive に、要る属性が無いことを表す、誤りのコード。 */
+/** directive に、要る属性が無いか、値が空であることを表す、誤りのコード。 */
 export const MISSING_DIRECTIVE_ATTRIBUTE = "missing-directive-attribute";
 
 /** directive に、使えない属性があることを表す、誤りのコード。 */

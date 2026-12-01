@@ -131,7 +131,7 @@ const ids = imageIds(source);
 | コード                        | 何の誤りか                                               | `values`               |
 | ----------------------------- | -------------------------------------------------------- | ---------------------- |
 | `unknown-directive`           | 対応する定義が無い、ブロックの directive                 | `name`                 |
-| `missing-directive-attribute` | directive に、要る属性が無い                             | `name`・`attribute`    |
+| `missing-directive-attribute` | directive に、要る属性が無いか、値が空                   | `name`・`attribute`    |
 | `unknown-directive-attribute` | directive に、使えない属性がある                         | `name`・`attribute`    |
 | `image-not-found`             | 画像の一覧に、ID の画像が無い                            | `id`                   |
 | `disallowed-html-element`     | 許可していない HTML の要素。描くときに消える             | `element`              |
@@ -139,7 +139,7 @@ const ids = imageIds(source);
 
 - 対応する定義が無い leaf の directive(`::名前`)と、属性を誤った directive は、書いた文字のまま出る。
 - container の directive(`:::名前`)は、最初の行と閉じる行だけが、書いた文字のまま出る。中身は、普通の本文として読まれる。
-- 誤りは、HTML に出ない所についても返す。どこからも引かれていない脚注の中の誤りも、一覧に入る。
+- 一覧に無い画像と、許可していない HTML は、HTML になる所についてだけ返す。どこからも引かれていない脚注の中のものは、返らない。
 - 一覧に無い画像は、何も出ない。
 - コードは、定数でも export している(`UNKNOWN_DIRECTIVE` など)。コードの型は `MarkdownIssueCode`。使う側が足した directive は、自分のコードを返せるので、誤りの `code` の型は、文字列にしてある。
 
