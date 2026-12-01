@@ -125,6 +125,19 @@ describe("和文の約物やリンクに隣り合う記号", () => {
     expect(phrasesOf(source)).toEqual([`text:${source}`]);
   });
 
+  test("絵文字のすぐ外が半角の英数字のとき、`**` を、強調にしないこと", () => {
+    const source = "**発売決定🎉**2026年春";
+
+    expect(phrasesOf(source)).toEqual([`text:${source}`]);
+  });
+
+  test.each(["**発売決定🎉**です", "**発売決定🎉** 2026年春"])(
+    "絵文字のすぐ外が和文の文字か空白の「%s」を、強い強調として読むこと",
+    (source) => {
+      expect(phrasesOf(source)).toContain("strong");
+    },
+  );
+
   test("文字に挟まれた `__` を、強調にしないこと", () => {
     const source = "これは__強調__です";
 
