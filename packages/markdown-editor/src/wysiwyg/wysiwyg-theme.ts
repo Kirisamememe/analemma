@@ -10,23 +10,31 @@ const MONO = "var(--mde-font-mono, ui-monospace, 'SF Mono', Menlo, monospace)";
 const SANS =
   "var(--mde-font, system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif)";
 
+const SIZE = "var(--mde-font-size, 1rem)";
+const LEADING = "var(--mde-line-height, 1.9)";
+const MEASURE = "var(--mde-measure, 44rem)";
+const SPACE = "var(--mde-space, 1rem)";
+
+const times = (value: string, factor: number): string =>
+  `calc(${value} * ${String(factor)})`;
+
 /** WYSIWYG エディタの見た目。 */
 export const wysiwygTheme = EditorView.theme({
   "&": { color: INK },
   "&.cm-focused": { outline: "none" },
   ".cm-scroller": { fontFamily: SANS },
   ".cm-content": {
-    maxWidth: "44rem",
+    maxWidth: MEASURE,
     margin: "0 auto",
-    padding: "1.5rem 2rem 10rem",
-    fontSize: "1rem",
-    lineHeight: "1.9",
+    padding: `${times(SPACE, 1.5)} ${times(SPACE, 2)} ${times(SPACE, 10)}`,
+    fontSize: SIZE,
+    lineHeight: LEADING,
   },
   ".cm-line": { padding: "0" },
   ".mde-heading": { fontWeight: "700", lineHeight: "1.4" },
-  ".mde-heading-1": { fontSize: "1.75rem" },
-  ".mde-heading-2": { paddingTop: "1.5rem", fontSize: "1.35rem" },
-  ".mde-heading-3": { paddingTop: "1rem", fontSize: "1.15rem" },
+  ".mde-heading-1": { fontSize: "1.75em" },
+  ".mde-heading-2": { paddingTop: times(SPACE, 1.5), fontSize: "1.35em" },
+  ".mde-heading-3": { paddingTop: SPACE, fontSize: "1.15em" },
   ".mde-strong": { fontWeight: "700" },
   ".mde-emphasis": { fontStyle: "italic" },
   ".mde-strike": { textDecoration: "line-through", color: MUTED },
