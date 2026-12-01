@@ -72,7 +72,7 @@ describe("本文の変更を送る形", () => {
     );
   });
 
-  test("操作の種類を、送る先でも同じにすること", () => {
+  test("どの操作かの印を、送る先にも付けること", () => {
     const { follower, owner } = pairOf("本文");
 
     const typed = applied(follower, {
