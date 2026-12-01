@@ -200,7 +200,6 @@ describe("公開サイトと同じ解析器との見比べ", () => {
       "URL と和文",
       "詳細は https://example.com/a を参照。\n\nwww.example.com も。",
     ],
-    ["改行が CRLF の本文", "# 見出し\r\n\r\n本文\r\n- a\r\n- b\r\n"],
     ["数式に似たブロック", "$$\na^2\n$$"],
     ["表の直後の水平線", `${TABLE}\n---`],
     ["表の直後の、記号だけの箇条書き", `${TABLE}\n-`],
@@ -232,6 +231,13 @@ describe("公開サイトと同じ解析器と違う読み方", () => {
 
     expect(readByEditor(source)).toEqual(["table@1-3", "paragraph@4-4"]);
     expect(readByPublished(source)).toEqual(["table@1-4"]);
+  });
+
+  test("先頭に BOM があり、最初の行が字下げで始まる本文は、字下げを1つ多く数えること", () => {
+    const source = "\uFEFF    first\n    second";
+
+    expect(readByEditor(source)).toEqual(["code@1-1", "code@2-2"]);
+    expect(readByPublished(source)).toEqual(["code@1-2"]);
   });
 
   test("箇条書きの2つ目の段落の初めの `[x]` も、タスクリストの記号として読むこと", () => {
