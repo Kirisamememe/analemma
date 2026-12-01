@@ -18,7 +18,8 @@ const WRAPPED: Readonly<Record<string, Wrapped>> = {
   InlineCode: { name: "mde-code", mark: "CodeMark" },
 };
 
-const URL_HOLDERS = new Set(["Image", "Link", "LinkReference"]);
+const INLINE_LINK_MARKS = 4;
+const BLANK = /^\s*$/v;
 
 const wrappedLooks = (
   node: SyntaxNode,
@@ -37,12 +38,14 @@ const wrappedLooks = (
 };
 
 const linkLooks = (node: SyntaxNode, planning: Planning): Look[] => {
-  const [open, close] = node.getChildren("LinkMark");
+  const marks = node.getChildren("LinkMark");
+  const [open, close] = marks;
 
   if (
     open === undefined ||
     close === undefined ||
-    node.getChild("URL") === null
+    marks.length !== INLINE_LINK_MARKS ||
+    BLANK.test(planning.state.sliceDoc(open.to, close.from))
   ) {
     return [];
   }
@@ -53,6 +56,18 @@ const linkLooks = (node: SyntaxNode, planning: Planning): Look[] => {
       ? []
       : hidden([open, { from: close.from, to: node.to }])),
   ];
+};
+
+const isWrittenUrl = (node: SyntaxNode): boolean => {
+  const holder = node.parent;
+
+  if (holder?.name !== "Link") {
+    return holder?.name !== "Image" && holder?.name !== "LinkReference";
+  }
+
+  const close = holder.getChildren("LinkMark")[1];
+
+  return close !== undefined && node.to <= close.from;
 };
 
 /** 行の中の記法のノードから、見た目を作る。 */
@@ -68,8 +83,10 @@ export const inlineLooks = (
     return planning.touches(node) ? [] : hidden(node.getChildren("LinkMark"));
   }
 
-  if (node.name === "URL" && !URL_HOLDERS.has(node.parent?.name ?? "")) {
-    return [{ kind: "style", from: node.from, to: node.to, name: "mde-link" }];
+  if (node.name === "URL") {
+    return isWrittenUrl(node)
+      ? [{ kind: "style", from: node.from, to: node.to, name: "mde-link" }]
+      : [];
   }
 
   if (node.name === "FootnoteReference") {

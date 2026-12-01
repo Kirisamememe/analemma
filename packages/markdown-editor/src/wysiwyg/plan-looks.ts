@@ -16,6 +16,25 @@ export type LookRequest = {
   readonly focused: boolean;
 };
 
+const linePieces = (look: Look, state: EditorState): Look[] => {
+  if (look.kind !== "hide") {
+    return [look];
+  }
+
+  const first = state.doc.lineAt(look.from).number;
+  const last = state.doc.lineAt(look.to).number;
+
+  return Array.from({ length: last - first + 1 }, (_, index): Look => {
+    const line = state.doc.line(first + index);
+
+    return {
+      kind: "hide",
+      from: Math.max(line.from, look.from),
+      to: Math.min(line.to, look.to),
+    };
+  });
+};
+
 const looksIn = (planning: Planning): Look[] => {
   const looks: Look[] = [];
 
@@ -26,12 +45,12 @@ const looksIn = (planning: Planning): Look[] => {
       looks.push(
         ...(inlineLooks(node, planning) ?? blockLooks(node, planning)),
       );
-
-      return node.name !== "InlineCode";
     },
   });
 
-  return looks;
+  return looks
+    .flatMap((look) => linePieces(look, planning.state))
+    .filter((look) => look.kind === "line" || look.to > look.from);
 };
 
 /** エディタの状態から、WYSIWYG エディタが本文に重ねる見た目を作る。 */

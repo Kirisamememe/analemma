@@ -37,3 +37,17 @@ export const withSpace = ({ state }: Planning, { from, to }: Span): Span => ({
   from,
   to: state.sliceDoc(to, to + 1) === " " ? to + 1 : to,
 });
+
+/** 範囲の中の、見た目を作る範囲に入っている行の、初めの位置を並べる。 */
+export const lineStarts = (
+  { range, state }: Planning,
+  { from, to }: Span,
+): number[] => {
+  const first = state.doc.lineAt(Math.max(from, range.from)).number;
+  const last = state.doc.lineAt(Math.min(to, range.to)).number;
+
+  return Array.from(
+    { length: Math.max(0, last - first + 1) },
+    (_, index) => state.doc.line(first + index).from,
+  );
+};

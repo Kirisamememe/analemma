@@ -51,11 +51,6 @@ const build = (view: EditorView): DecorationSet =>
     true,
   );
 
-const isRefreshed = (update: ViewUpdate): boolean =>
-  update.transactions.some((transaction) =>
-    transaction.effects.some((effect) => effect.is(refresh)),
-  );
-
 const hasChanged = (update: ViewUpdate): boolean => {
   const before: EditorState = update.startState;
 
@@ -74,14 +69,14 @@ const looks = ViewPlugin.define(
       decorations: build(view),
       stale: false,
       update: (update: ViewUpdate): void => {
-        if (update.view.composing && !isRefreshed(update)) {
+        if (update.view.composing) {
           plugin.decorations = plugin.decorations.map(update.changes);
           plugin.stale = true;
 
           return;
         }
 
-        if (plugin.stale || isRefreshed(update) || hasChanged(update)) {
+        if (plugin.stale || hasChanged(update)) {
           plugin.decorations = build(update.view);
           plugin.stale = false;
         }
