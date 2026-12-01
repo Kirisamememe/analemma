@@ -310,4 +310,13 @@ describe("公開サイトと同じ解析器と違う読み方", () => {
       textsOf("https://example.com?x=1 と https://example.com#intro", "URL"),
     ).toEqual(["https://example.com", "https://example.com"]);
   });
+
+  test("番号つきの箇条書きの中の、1 でない番号で始まる続きの行を、入れ子の箇条書きとして読むこと", () => {
+    const source = "1. a\n   2. b";
+
+    expect(readByEditor(source)).toEqual([
+      "list@1[item@1[paragraph@1-1 list@2[item@2[paragraph@2-2]]]]",
+    ]);
+    expect(readByPublished(source)).toEqual(["list@1[item@1[paragraph@1-2]]"]);
+  });
 });
