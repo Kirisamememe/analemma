@@ -5,3 +5,11 @@
 - 全体の設計は [docs/design/editor.md](../../docs/design/editor.md) にある。
 - UI の framework に依存しない。
 - 依存するワークスペースは、`@analemma/markdown` だけ。
+
+## 速さを測る
+
+```bash
+bun --cwd=packages/markdown-editor run bench
+```
+
+編集中の本文を読む解析器が、本文の全体を読む時間と、1文字打った後に読み直す時間を出す。
