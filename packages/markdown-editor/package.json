@@ -5,9 +5,15 @@
   "type": "module",
   "sideEffects": false,
   "scripts": {
-    "test": "bun test"
+    "test": "bun test",
+    "typecheck": "tsc --noEmit -p tsconfig.src.json && tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@lezer/common": "1.5.7",
+    "@lezer/markdown": "1.8.3"
   },
   "devDependencies": {
+    "@analemma/markdown": "workspace:*",
     "@types/bun": "1.4.5"
   }
 }
