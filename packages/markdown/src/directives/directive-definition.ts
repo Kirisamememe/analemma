@@ -1,3 +1,5 @@
+import type { ElementContent } from "hast";
+
 /** 本文に書かれた directive。 */
 export type DirectiveUse = {
   /** directive の名前。 */
@@ -6,7 +8,7 @@ export type DirectiveUse = {
   readonly attributes: Readonly<Record<string, string>>;
 };
 
-/** directive の書き方の誤り。 */
+/** directive の書き方の誤りか、描けない理由。 */
 export type DirectiveFault = {
   /** どの誤りかを表すコード。 */
   readonly code: string;
@@ -14,10 +16,28 @@ export type DirectiveFault = {
   readonly values?: Readonly<Record<string, string>>;
 };
 
+/** `[ ]` の中の HTML の構文木から、directive の場所に置く要素を作る関数。 */
+export type DirectiveRender = (
+  children: readonly ElementContent[],
+) => readonly ElementContent[];
+
+/** directive を描けるかを決めた結果。 */
+export type DirectiveResolution =
+  | {
+      /** 描けない理由。 */
+      readonly fault: DirectiveFault;
+    }
+  | {
+      /** directive の場所に置く要素を作る関数。 */
+      readonly render: DirectiveRender;
+    };
+
 /** leaf の directive(`::名前`)の定義。 */
 export type DirectiveDefinition = {
   /** directive の名前。 */
   readonly name: string;
   /** 書き方を検査し、誤りを返す。 */
   readonly check?: (use: DirectiveUse) => readonly DirectiveFault[];
+  /** 描けるかを決め、描けない理由か、描く関数を返す。 */
+  readonly resolve?: (use: DirectiveUse) => DirectiveResolution;
 };

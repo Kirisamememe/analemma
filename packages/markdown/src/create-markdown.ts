@@ -1,7 +1,10 @@
-import type { Root } from "mdast";
-
 import type { DirectiveDefinition } from "./directives/directive-definition";
-import type { MarkdownIssue } from "./markdown-issue";
+import {
+  type FootnoteLabels,
+  type RenderedMarkdown,
+  renderDocument,
+} from "./html/render-document";
+import type { MarkdownDocument } from "./markdown-document";
 import { readSyntax } from "./parse/read-syntax";
 import { resolveDirectives } from "./parse/resolve-directives";
 
@@ -9,27 +12,22 @@ import { resolveDirectives } from "./parse/resolve-directives";
 export type MarkdownOptions = {
   /** 本文で使える、leaf の directive の定義。 */
   readonly directives?: readonly DirectiveDefinition[];
-};
-
-/** 解析した本文。 */
-export type MarkdownDocument = {
-  /** 本文の文字列。 */
-  readonly source: string;
-  /** 本文の構文木(mdast)。 */
-  readonly tree: Root;
-  /** 解析で見つけた誤り。 */
-  readonly issues: readonly MarkdownIssue[];
+  /** 脚注に付ける文言。 */
+  readonly footnotes?: FootnoteLabels;
 };
 
 /** 設定を持った、本文の解析器。 */
 export type Markdown = {
   /** 本文の文字列を解析する。 */
   readonly parse: (source: string) => MarkdownDocument;
+  /** 解析した本文を、HTML の構文木にする。 */
+  readonly render: (document: MarkdownDocument) => RenderedMarkdown;
 };
 
 /** 本文の解析器を作る。 */
 export const createMarkdown = ({
   directives = [],
+  footnotes = {},
 }: MarkdownOptions = {}): Markdown => {
   const definitions = new Map(
     directives.map((definition) => [definition.name, definition]),
@@ -40,5 +38,6 @@ export const createMarkdown = ({
       source,
       ...resolveDirectives({ definitions, source, tree: readSyntax(source) }),
     }),
+    render: (document) => renderDocument({ definitions, document, footnotes }),
   };
 };
