@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import type {
-  DirectiveDefinition,
+  DirectiveSyntax,
   DirectiveUse,
 } from "../../directives/directive-definition";
 import { UNKNOWN_DIRECTIVE } from "../../markdown-issue";
@@ -10,7 +10,7 @@ import { revertInvalidDirectives } from "../revert-invalid-directives";
 
 const MISSING_ID = "missing-id";
 
-const image: DirectiveDefinition = {
+const image: DirectiveSyntax = {
   name: "image",
   check: ({ attributes }) =>
     attributes["id"] === undefined
@@ -20,7 +20,7 @@ const image: DirectiveDefinition = {
 
 const revert = (
   source: string,
-  directives: readonly DirectiveDefinition[] = [image],
+  directives: readonly DirectiveSyntax[] = [image],
 ): ReturnType<typeof revertInvalidDirectives> =>
   revertInvalidDirectives({
     source,

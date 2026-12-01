@@ -10,8 +10,8 @@ import type {
 import type { ContainerDirective, LeafDirective } from "mdast-util-directive";
 
 import type {
-  DirectiveDefinition,
   DirectiveFault,
+  DirectiveSyntax,
 } from "../directives/directive-definition";
 import { toDirectiveUse } from "../directives/directive-use";
 import { type MarkdownIssue, UNKNOWN_DIRECTIVE } from "../markdown-issue";
@@ -37,8 +37,8 @@ type Reverted<Node> = {
 type Context = {
   /** 本文の文字列。 */
   readonly source: string;
-  /** 名前から引ける、directive の定義。 */
-  readonly definitions: ReadonlyMap<string, DirectiveDefinition>;
+  /** 名前から引ける、directive の書き方。 */
+  readonly definitions: ReadonlyMap<string, DirectiveSyntax>;
 };
 
 /** `revertInvalidDirectives` が受け取るもの。 */
