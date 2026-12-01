@@ -34,6 +34,8 @@ import {
   Monitor,
   Moon,
   Pencil,
+  Pin,
+  PinOff,
   Plus,
   RotateCw,
   ShieldCheck,
@@ -85,6 +87,8 @@ const ICONS = {
   "rotate-cw": RotateCw,
   sun: Sun,
   pencil: Pencil,
+  pin: Pin,
+  "pin-off": PinOff,
   "trash-2": Trash2,
   x: X,
 };
