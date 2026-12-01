@@ -30,7 +30,7 @@ const SECTIONS: Readonly<Record<BodyKind, (index: number) => string>> = {
     [`## 節 ${String(index)}`, LIST, QUOTE, CODE, TABLE, "---"].join("\n\n"),
 };
 
-/** 指定の長さ以上になるまで節を足した、見本の本文を作る。 */
+/** 見本の本文を作る。 */
 export const makeBody = (kind: BodyKind, length: number): string => {
   const section = SECTIONS[kind];
   const count = Math.ceil(length / (section(1).length + 2)) + 1;
