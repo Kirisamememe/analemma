@@ -138,6 +138,19 @@ describe("和文の約物やリンクに隣り合う記号", () => {
     },
   );
 
+  test("絵文字のすぐ外が半角の英数字のとき、`~~` を、打ち消し線にしないこと", () => {
+    const source = "~~受付中📢~~12月1日から";
+
+    expect(phrasesOf(source)).toEqual([`text:${source}`]);
+  });
+
+  test.each(["~~受付中📢~~です", "~~受付中📢~~ 12月1日から"])(
+    "絵文字のすぐ外が和文の文字か空白の「%s」を、打ち消し線として読むこと",
+    (source) => {
+      expect(phrasesOf(source)).toContain("delete");
+    },
+  );
+
   test("文字に挟まれた `__` を、強調にしないこと", () => {
     const source = "これは__強調__です";
 
