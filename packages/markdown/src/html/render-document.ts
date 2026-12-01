@@ -1,30 +1,23 @@
-import type {
-  Element,
-  ElementContent,
-  Properties,
-  Root,
-  RootContent,
-} from "hast";
+import type { ElementContent, Root, RootContent } from "hast";
 import { toHast } from "mdast-util-to-hast";
 import { VFile } from "vfile";
 
-import type { DirectiveDefinition } from "../directives/directive-definition";
-import { toDirectiveUse } from "../directives/directive-use";
+import type {
+  DirectiveDefinition,
+  DirectiveRender,
+} from "../directives/directive-definition";
 import type { MarkdownDocument } from "../markdown-document";
 import type { MarkdownIssue } from "../markdown-issue";
+import { type Cleaned, cleanHtml, schemaFor } from "./clean-html";
 import {
-  CLOBBER_PREFIX,
-  type CleanContext,
-  cleanHtml,
-  schemaFor,
-} from "./clean-html";
-import {
-  type DirectiveSlot,
-  createSlotHandler,
-  slotIndexOf,
-  slotTagFor,
-} from "./directive-slots";
+  type PlaceholderRegistry,
+  createPlaceholderHandler,
+  placeholderIndexOf,
+  placeholderTagFor,
+} from "./directive-placeholders";
 import { findDisallowedHtml } from "./disallowed-html";
+import { createOffsetMapper } from "./html-offsets";
+import { collectAnchors, linkToAnchor } from "./local-links";
 
 /** 脚注に付ける文言。 */
 export type FootnoteLabels = {
@@ -52,132 +45,72 @@ export type RenderInput = {
   readonly footnotes: FootnoteLabels;
 };
 
-/** 場所取りの要素を、directive を描いた結果に置き換えるのに使うもの。 */
-type FillContext = CleanContext & {
-  /** 名前から引ける、directive の定義。 */
-  readonly definitions: ReadonlyMap<string, DirectiveDefinition>;
-  /** 場所取りの要素の名前。 */
-  readonly slotTag: string;
-  /** 場所取りの要素に置き換えた directive。 */
-  readonly slots: readonly DirectiveSlot[];
+/** 許可の一覧を通した、directive の `[ ]` の中。 */
+type CleanedPlaceholder = {
+  /** directive の場所に置く要素を作る関数。 */
+  readonly render: DirectiveRender;
+  /** 許可の一覧を通す前と、通した後の、`[ ]` の中。 */
+  readonly cleaned: Cleaned;
 };
 
-/** 置き換えた後のノードと、見つけた誤り。 */
-type Filled = {
-  /** 置き換えた後のノード。 */
-  readonly nodes: readonly ElementContent[];
-  /** 見つけた誤り。 */
-  readonly issues: readonly MarkdownIssue[];
+/** placeholder の要素を、directive を描いた要素に置き換えるのに使うもの。 */
+type FillContext = {
+  /** placeholder の要素の名前。 */
+  readonly tag: string;
+  /** placeholder の要素に置き換えた directive。 */
+  readonly placeholders: readonly CleanedPlaceholder[];
+  /** 本文の中の、リンクの行き先になれる id と name。 */
+  readonly anchors: ReadonlySet<string>;
 };
 
-const NOTHING: Filled = { nodes: [], issues: [] };
-
-const linkFootnote = ({ properties, tagName }: Element): Properties => {
-  const { href } = properties;
-
-  const isFootnoteLink =
-    tagName === "a" &&
-    ("dataFootnoteRef" in properties || "dataFootnoteBackref" in properties);
-
-  return isFootnoteLink && typeof href === "string" && href.startsWith("#")
-    ? { ...properties, href: `#${CLOBBER_PREFIX}${href.slice(1)}` }
-    : properties;
-};
-
-const fillSlot = (
-  slot: DirectiveSlot | undefined,
+const fillNode = (
+  node: RootContent,
   context: FillContext,
-): Filled => {
-  const render =
-    slot === undefined
-      ? undefined
-      : context.definitions.get(slot.node.name)?.render;
-
-  if (slot === undefined || render === undefined) {
-    return NOTHING;
-  }
-
-  const inner = fillChildren(slot.children, context);
-
-  const outcome = render({
-    ...toDirectiveUse(slot.node),
-    children: inner.nodes,
-  });
-
-  if ("nodes" in outcome) {
-    return { nodes: outcome.nodes, issues: inner.issues };
-  }
-
-  return {
-    nodes: [],
-    issues: [
-      ...inner.issues,
-      {
-        code: outcome.fault.code,
-        start: slot.node.position?.start.offset ?? 0,
-        end: slot.node.position?.end.offset ?? 0,
-        values: outcome.fault.values ?? {},
-      },
-    ],
-  };
-};
-
-const fillNode = (node: RootContent, context: FillContext): Filled => {
+): ElementContent[] => {
   if (node.type === "text") {
-    return { nodes: [node], issues: [] };
+    return [node];
   }
 
   if (node.type !== "element") {
-    return NOTHING;
+    return [];
   }
 
-  const index = slotIndexOf(node, context.slotTag);
+  const index = placeholderIndexOf(node, context.tag);
 
-  if (index !== undefined) {
-    return fillSlot(context.slots[index], context);
-  }
-
-  const inner = node.children.map((child) => fillNode(child, context));
-
-  return {
-    nodes: [
+  if (index === undefined) {
+    return [
       {
         ...node,
-        properties: linkFootnote(node),
-        children: inner.flatMap((each) => each.nodes),
+        properties: linkToAnchor(node, context.anchors),
+        children: fillChildren(node.children, context),
       },
-    ],
-    issues: inner.flatMap((each) => each.issues),
-  };
+    ];
+  }
+
+  const placeholder = context.placeholders[index];
+
+  return placeholder === undefined
+    ? []
+    : [
+        ...placeholder.render(
+          fillChildren(placeholder.cleaned.after.children, context),
+        ),
+      ];
 };
 
 const fillChildren = (
   children: readonly RootContent[],
   context: FillContext,
-): Filled => {
-  const cleaned = cleanHtml(children, context);
+): ElementContent[] => children.flatMap((child) => fillNode(child, context));
 
-  const filled = cleaned.after.children.map((child) =>
-    fillNode(child, context),
-  );
-
-  return {
-    nodes: filled.flatMap((each) => each.nodes),
-    issues: [
-      ...findDisallowedHtml(cleaned),
-      ...filled.flatMap((each) => each.issues),
-    ],
-  };
-};
-
-/** 解析した本文を、許可した HTML だけを残した、HTML の構文木にする。 */
+/** 解析した本文を、HTML の構文木にする。 */
 export const renderDocument = ({
   definitions,
   document,
   footnotes,
 }: RenderInput): RenderedMarkdown => {
-  const slotTag = slotTagFor(document.source);
-  const slots: DirectiveSlot[] = [];
+  const tag = placeholderTagFor(document.source);
+  const registry: PlaceholderRegistry = { tag, placeholders: [], faults: [] };
   const { back } = footnotes;
 
   const hast = toHast(document.tree, {
@@ -188,24 +121,41 @@ export const renderDocument = ({
         ? undefined
         : (footnote, reference) => back(footnote + 1, reference),
     footnoteLabel: footnotes.heading,
-    handlers: { leafDirective: createSlotHandler(slotTag, slots) },
+    handlers: {
+      leafDirective: createPlaceholderHandler(registry, definitions),
+    },
   });
 
-  const { issues, nodes } = fillChildren(
-    hast.type === "root" ? hast.children : [],
-    {
-      definitions,
-      file: new VFile({ value: document.source }),
-      schema: schemaFor(slotTag),
-      slotTag,
-      slots,
-    },
-  );
+  const clean = {
+    file: new VFile({ value: document.source }),
+    schema: schemaFor(tag),
+  };
+
+  const body = cleanHtml(hast.type === "root" ? hast.children : [], clean);
+
+  const placeholders = registry.placeholders.map(({ children, render }) => ({
+    render,
+    cleaned: cleanHtml(children, clean),
+  }));
+
+  const fragments = [body, ...placeholders.map(({ cleaned }) => cleaned)];
+  const toSource = createOffsetMapper(document);
 
   return {
-    tree: { type: "root", children: [...nodes] },
-    issues: [...document.issues, ...issues].toSorted(
-      (first, second) => first.start - second.start,
-    ),
+    tree: {
+      type: "root",
+      children: fillChildren(body.after.children, {
+        tag,
+        placeholders,
+        anchors: collectAnchors(fragments.map(({ after }) => after)),
+      }),
+    },
+    issues: [
+      ...document.issues,
+      ...registry.faults,
+      ...fragments.flatMap((fragment) =>
+        findDisallowedHtml(fragment, toSource),
+      ),
+    ].toSorted((first, second) => first.start - second.start),
   };
 };

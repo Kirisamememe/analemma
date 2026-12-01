@@ -8,11 +8,11 @@ const NOT_FOUND = "not-found";
 
 const figure: DirectiveDefinition = {
   name: "figure",
-  render: ({ attributes, children }) =>
+  resolve: ({ attributes }) =>
     attributes["id"] === "missing"
       ? { fault: { code: NOT_FOUND, values: { id: "missing" } } }
       : {
-          nodes: [
+          render: (children) => [
             {
               type: "element",
               tagName: "figure",
@@ -143,13 +143,13 @@ describe("directive", () => {
     expect(html).toContain('href="#user-content-fn-1"');
   });
 
-  test("描けなかった directive を誤りにし、何も置かないこと", () => {
+  test("描けない directive を誤りにし、何も置かないこと", () => {
     const directive = "::figure[説明]{#missing}";
     const source = `前\n\n${directive}\n\n後`;
     const markdown = createMarkdown({ directives: [figure] });
     const { issues, tree } = markdown.render(markdown.parse(source));
 
-    expect(toHtml(tree)).toBe("<p>前</p>\n\n<p>後</p>");
+    expect(toHtml(tree)).toBe("<p>前</p>\n<p>後</p>");
     expect(issues).toEqual([
       {
         code: NOT_FOUND,
@@ -160,19 +160,61 @@ describe("directive", () => {
     ]);
   });
 
-  test("描き方の無い定義の directive は、何も置かないこと", () => {
+  test("描けない directive の `[ ]` の中だけで引いた脚注を、残さないこと", () => {
     expect(
-      render("前\n\n::figure{#a}", { directives: [{ name: "figure" }] }),
-    ).toEqual({ html: "<p>前</p>\n", codes: [] });
+      render("本文。\n\n::figure[出典[^1]]{#missing}\n\n[^1]: 中身。").html,
+    ).toBe("<p>本文。</p>");
   });
 
-  test("本文に書いた、場所取りと同じ名前の要素を、directive として描かないこと", () => {
+  test("指す先を引かない定義の directive は、何も置かず、`[ ]` の中の HTML を検査すること", () => {
+    expect(
+      render('前\n\n::figure[<span class="x">説明</span>]{#a}', {
+        directives: [{ name: "figure" }],
+      }),
+    ).toEqual({ html: "<p>前</p>\n", codes: ["disallowed-html-attribute"] });
+  });
+
+  test("本文に、placeholder の要素の名前の候補と同じ名前の要素を書いても、directive として描かないこと", () => {
     const { codes, html } = render(
-      '<markdown-directive data-slot="0">偽</markdown-directive>\n\n::figure{#a}',
+      '<markdown-directive data-index="0">偽</markdown-directive>\n\n::figure{#a}',
     );
 
     expect(html).toBe('<p>偽</p>\n<figure class="wide" data-id="a"></figure>');
     expect(codes).toEqual(["disallowed-html-element"]);
+  });
+});
+
+describe("本文の中の id を指すリンク", () => {
+  test("本文に書いた id を指すリンクの行き先を、id に付いた文字列に合わせること", () => {
+    expect(
+      render('[前の節](#section-a)\n\n<h2 id="section-a">見出し</h2>').html,
+    ).toBe(
+      '<p><a href="#user-content-section-a">前の節</a></p>\n<h2 id="user-content-section-a">見出し</h2>',
+    );
+  });
+
+  test("本文に書いた name を指すリンクも、合わせること", () => {
+    expect(render('<a name="top"></a>\n\n[戻る](#top)').html).toContain(
+      '<a href="#user-content-top">戻る</a>',
+    );
+  });
+
+  test("ASCII でない id を指すリンクも、合わせること", () => {
+    expect(render('[節へ](#節)\n\n<h2 id="節">節</h2>').html).toContain(
+      '<a href="#user-content-%E7%AF%80">節へ</a>',
+    );
+  });
+
+  test("`[ ]` の中のリンクも、本文の id に合わせること", () => {
+    expect(
+      render('::figure[[上へ](#top)]{#a}\n\n<h2 id="top">上</h2>').html,
+    ).toContain('<a href="#user-content-top">上へ</a>');
+  });
+
+  test("本文に無い id を指すリンクは、変えないこと", () => {
+    expect(render("[上へ](#page-top)").html).toBe(
+      '<p><a href="#page-top">上へ</a></p>',
+    );
   });
 });
 

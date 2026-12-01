@@ -4,10 +4,10 @@ export {
   type MarkdownOptions,
 } from "./create-markdown";
 export type {
-  DirectiveContent,
   DirectiveDefinition,
   DirectiveFault,
-  DirectiveOutcome,
+  DirectiveRender,
+  DirectiveResolution,
   DirectiveUse,
 } from "./directives/directive-definition";
 export {

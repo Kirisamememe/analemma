@@ -126,7 +126,7 @@ describe("許可していない属性", () => {
       values: { element: "img", attribute: "srcset" },
     },
   ]) {
-    test(`「${source}」の属性を消し、誤りにすること`, () => {
+    test(`「${source}」の属性か、属性の値を消し、誤りにすること`, () => {
       expect(htmlOf(source)).toBe(html);
       expect(issuesOf(source)).toEqual([
         {
@@ -157,6 +157,53 @@ describe("誤りの位置", () => {
     );
 
     expect(slices).toEqual(['<span class="c">s</span>', "<blink>b</blink>"]);
+  });
+
+  for (const { place, source } of [
+    {
+      place: "引用",
+      source: '> <div>\n> <span class="box">内容</span>\n> </div>',
+    },
+    {
+      place: "箇条書き",
+      source: '- 一つ目\n\n  <div>\n  <span class="box">内容</span>\n  </div>',
+    },
+    {
+      place: "タブで字下げした箇条書き",
+      source: '- 一つ目\n\n  <div>\n\t<span class="box">内容</span>\n  </div>',
+    },
+    {
+      place: "脚注の定義",
+      source:
+        '本文[^1]\n\n[^1]: 脚注\n\n    <div>\n    <span class="box">内容</span>\n    </div>',
+    },
+    {
+      place: "引用の中の箇条書き",
+      source:
+        '> - 一つ目\n>\n>   <div>\n>   <span class="box">内容</span>\n>   </div>',
+    },
+    {
+      place: "改行が CRLF の本文",
+      source: '> <div>\r\n> <span class="box">内容</span>\r\n> </div>',
+    },
+  ]) {
+    test(`${place}の中の、複数の行にわたる HTML でも、要素の位置がずれないこと`, () => {
+      const slices = issuesOf(source).map(({ end, start }) =>
+        source.slice(start, end),
+      );
+
+      expect(slices).toEqual(['<span class="box">内容</span>']);
+    });
+  }
+
+  test("引用の中で、行をまたいで閉じる要素の終わりも、ずれないこと", () => {
+    const source = "> <blink>\n> 点滅\n> </blink>\n\n後";
+
+    const slices = issuesOf(source).map(({ end, start }) =>
+      source.slice(start, end),
+    );
+
+    expect(slices).toEqual(["<blink>\n> 点滅\n> </blink>"]);
   });
 
   test("先頭に BOM があっても、要素の位置がずれないこと", () => {

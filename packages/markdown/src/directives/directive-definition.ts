@@ -8,7 +8,7 @@ export type DirectiveUse = {
   readonly attributes: Readonly<Record<string, string>>;
 };
 
-/** directive の書き方の誤りか、描けなかった理由。 */
+/** directive の書き方の誤りか、描けない理由。 */
 export type DirectiveFault = {
   /** どの誤りかを表すコード。 */
   readonly code: string;
@@ -16,21 +16,20 @@ export type DirectiveFault = {
   readonly values?: Readonly<Record<string, string>>;
 };
 
-/** 描くときに定義に渡す directive。 */
-export type DirectiveContent = DirectiveUse & {
-  /** `[ ]` の中を、HTML の構文木にしたもの。 */
-  readonly children: readonly ElementContent[];
-};
+/** `[ ]` の中の HTML の構文木から、directive の場所に置く要素を作る関数。 */
+export type DirectiveRender = (
+  children: readonly ElementContent[],
+) => readonly ElementContent[];
 
-/** directive を描いた結果。 */
-export type DirectiveOutcome =
+/** directive の指す先を引いた結果。 */
+export type DirectiveResolution =
   | {
-      /** directive の場所に置く、HTML の構文木。 */
-      readonly nodes: readonly ElementContent[];
+      /** 描けない理由。 */
+      readonly fault: DirectiveFault;
     }
   | {
-      /** 描けなかった理由。 */
-      readonly fault: DirectiveFault;
+      /** directive の場所に置く要素を作る関数。 */
+      readonly render: DirectiveRender;
     };
 
 /** leaf の directive(`::名前`)の定義。 */
@@ -39,6 +38,6 @@ export type DirectiveDefinition = {
   readonly name: string;
   /** 書き方を検査し、誤りを返す。 */
   readonly check?: (use: DirectiveUse) => readonly DirectiveFault[];
-  /** HTML の構文木にする。 */
-  readonly render?: (content: DirectiveContent) => DirectiveOutcome;
+  /** 指す先を引き、描けない理由か、描く関数を返す。 */
+  readonly resolve?: (use: DirectiveUse) => DirectiveResolution;
 };

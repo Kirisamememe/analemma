@@ -7,7 +7,7 @@ import type { Cleaned } from "./clean-html";
 /** 許可していない要素を表す、誤りのコード。 */
 export const DISALLOWED_HTML_ELEMENT = "disallowed-html-element";
 
-/** 許可していない属性を表す、誤りのコード。 */
+/** 許可していない属性か、属性の値を表す、誤りのコード。 */
 export const DISALLOWED_HTML_ATTRIBUTE = "disallowed-html-attribute";
 
 /** 本文の中の位置が分かる要素。 */
@@ -56,39 +56,52 @@ const lostProperties = (before: Properties, after: Properties): string[] =>
     (name) => !(name in after) || sizeOf(after[name]) < sizeOf(before[name]),
   );
 
+/** 誤りを作るのに使うもの。 */
+type IssueContext = {
+  /** 許可の一覧を通した後に残った、要素のプロパティ。 */
+  readonly kept: ReadonlyMap<string, Properties>;
+  /** 要素にしたときの位置を、本文の文字列の中の位置に直す関数。 */
+  readonly toSource: (offset: number) => number;
+};
+
 const issuesOf = (
-  { element, end, start }: Located,
-  after: Properties | undefined,
-): MarkdownIssue[] =>
-  after === undefined
+  { element, end, key, start }: Located,
+  { kept, toSource }: IssueContext,
+): MarkdownIssue[] => {
+  const after = kept.get(key);
+  const sourceStart = toSource(start);
+  const sourceEnd = toSource(end);
+
+  return after === undefined
     ? [
         {
           code: DISALLOWED_HTML_ELEMENT,
-          start,
-          end,
+          start: sourceStart,
+          end: sourceEnd,
           values: { element: element.tagName },
         },
       ]
     : lostProperties(element.properties, after).map((name) => ({
         code: DISALLOWED_HTML_ATTRIBUTE,
-        start,
-        end,
+        start: sourceStart,
+        end: sourceEnd,
         values: {
           element: element.tagName,
           attribute: find(html, name).attribute,
         },
       }));
+};
 
-/** 許可の一覧を通して消えた要素と属性を、誤りにする。 */
-export const findDisallowedHtml = ({
-  after,
-  before,
-}: Cleaned): MarkdownIssue[] => {
+/** 許可の一覧を通して消えた要素・属性・属性の値を、誤りにする。 */
+export const findDisallowedHtml = (
+  { after, before }: Cleaned,
+  toSource: IssueContext["toSource"],
+): MarkdownIssue[] => {
   const kept = new Map(
     locatedOf(after).map(({ element, key }) => [key, element.properties]),
   );
 
   return locatedOf(before).flatMap((located) =>
-    issuesOf(located, kept.get(located.key)),
+    issuesOf(located, { kept, toSource }),
   );
 };
