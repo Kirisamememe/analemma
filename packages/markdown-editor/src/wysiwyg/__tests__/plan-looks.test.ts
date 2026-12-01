@@ -145,6 +145,16 @@ describe("行の中の記法の見た目", () => {
     ).toEqual(["mde-link https://example.com", "mde-link a@example.com"]);
   });
 
+  test("文字の中に URL がある、行き先を書いたリンクは、URL に、リンクの class を重ねないこと", () => {
+    expect(
+      looksOf({ doc: "[参考: https://example.com](https://example.org)" }),
+    ).toEqual([
+      "mde-link 参考: https://example.com",
+      "hide [",
+      "hide ](https://example.org)",
+    ]);
+  });
+
   test("行き先を書いていない `[文字]` には、見た目を付けないこと", () => {
     expect(looksOf({ doc: "配列[0]と[文字][名前]" })).toEqual([]);
   });

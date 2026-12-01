@@ -1,7 +1,7 @@
 import type { SyntaxNode } from "@lezer/common";
 
 import type { Look } from "./look";
-import { hidden, type Planning } from "./planning";
+import { hidden, type Planning, type Span } from "./planning";
 
 /** 記号で囲む、行の中の記法の描き方。 */
 type Wrapped = {
@@ -37,28 +37,35 @@ const wrappedLooks = (
       ];
 };
 
-const linkLooks = (node: SyntaxNode, planning: Planning): Look[] => {
+const linkText = (node: SyntaxNode, planning: Planning): Span | undefined => {
   const marks = node.getChildren("LinkMark");
   const [open, close] = marks;
 
-  if (
-    open === undefined ||
+  return open === undefined ||
     close === undefined ||
     marks.length !== INLINE_LINK_MARKS ||
     BLANK.test(planning.state.sliceDoc(open.to, close.from))
-  ) {
-    return [];
-  }
-
-  return [
-    { kind: "style", from: open.to, to: close.from, name: "mde-link" },
-    ...(planning.touches(node)
-      ? []
-      : hidden([open, { from: close.from, to: node.to }])),
-  ];
+    ? undefined
+    : { from: open.to, to: close.from };
 };
 
-const isWrittenUrl = (node: SyntaxNode): boolean => {
+const linkLooks = (node: SyntaxNode, planning: Planning): Look[] => {
+  const text = linkText(node, planning);
+
+  return text === undefined
+    ? []
+    : [
+        { kind: "style", from: text.from, to: text.to, name: "mde-link" },
+        ...(planning.touches(node)
+          ? []
+          : hidden([
+              { from: node.from, to: text.from },
+              { from: text.to, to: node.to },
+            ])),
+      ];
+};
+
+const isWrittenUrl = (node: SyntaxNode, planning: Planning): boolean => {
   const holder = node.parent;
 
   if (holder?.name !== "Link") {
@@ -67,7 +74,11 @@ const isWrittenUrl = (node: SyntaxNode): boolean => {
 
   const close = holder.getChildren("LinkMark")[1];
 
-  return close !== undefined && node.to <= close.from;
+  return (
+    linkText(holder, planning) === undefined &&
+    close !== undefined &&
+    node.to <= close.from
+  );
 };
 
 /** 行の中の記法のノードから、見た目を作る。 */
@@ -84,7 +95,7 @@ export const inlineLooks = (
   }
 
   if (node.name === "URL") {
-    return isWrittenUrl(node)
+    return isWrittenUrl(node, planning)
       ? [{ kind: "style", from: node.from, to: node.to, name: "mde-link" }]
       : [];
   }
