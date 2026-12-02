@@ -3,6 +3,7 @@ import { TreeCursor } from "@lezer/common";
 import { describe, expect, spyOn, test } from "bun:test";
 
 import { markdownLanguage } from "../../../editor/markdown-language";
+import { wysiwygLooks } from "../../wysiwyg-looks";
 import { planLooks } from "../plan-looks";
 
 const numbersAt = (
@@ -92,5 +93,50 @@ describe("箇条書きの表示番号", () => {
     }).state;
 
     expect(numbersAt(changed, [6])).toEqual([11]);
+  });
+
+  test("長いリストの末尾で文字を入力し続けても、表示する番号を先頭から数え直さないこと", () => {
+    let state = EditorState.create({
+      doc: Array.from({ length: 300 }, () => "1. 項目").join("\n"),
+      extensions: [markdownLanguage.extension, wysiwygLooks()],
+    });
+    const expected = Array.from({ length: 8 }, (_, index) => 293 + index);
+    expect(numbersAt(state, [293, 300])).toEqual(expected);
+
+    for (const line of [300, 300, 300, 297, 293]) {
+      const at = state.doc.line(line).to;
+
+      const changed = state.update({
+        changes: { from: at, insert: "字" },
+        selection: { anchor: at + 1 },
+      }).state;
+
+      expect(
+        navigation(() => {
+          expect(numbersAt(changed, [293, 300])).toEqual(
+            expected.filter((number) => number !== line),
+          );
+        }),
+      ).toBeLessThan(150);
+      state = changed;
+    }
+  });
+
+  test("前の項目を親に含めたとき、開始番号を変えたとき、リストを分けたときは、編集中の番号が変わること", () => {
+    let state = EditorState.create({
+      doc: "1. A\n1. B\n1. C\n1. D",
+      extensions: [markdownLanguage.extension, wysiwygLooks()],
+    });
+    expect(numbersAt(state, [4])).toEqual([4]);
+    state = state.update({
+      changes: { from: state.doc.line(2).from, insert: "   " },
+    }).state;
+    expect(numbersAt(state, [4])).toEqual([3]);
+    state = state.update({ changes: { from: 0, to: 1, insert: "8" } }).state;
+    expect(numbersAt(state, [4])).toEqual([10]);
+    state = state.update({
+      changes: { from: state.doc.line(3).from, insert: "\n区切り\n\n" },
+    }).state;
+    expect(numbersAt(state, [7])).toEqual([2]);
   });
 });

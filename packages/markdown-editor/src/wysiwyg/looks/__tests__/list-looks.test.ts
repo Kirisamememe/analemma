@@ -54,6 +54,20 @@ describe("箇条書きの表示の字下げ", () => {
     ]);
   });
 
+  test("親と同じ行から始まる子の折り返しに、その行の子の記号の幅を足すこと", () => {
+    const nested = "- Parent\n- - ChildOne with a long paragraph\n  - ChildTwo";
+
+    expect(layout({ doc: nested })).toEqual([
+      level(0),
+      level(0),
+      "--mde-list-inner: 4",
+      level(4),
+    ]);
+    expect(layout({ doc: nested, cursor: nested.indexOf("ChildOne") })).toEqual(
+      [level(0), level(4)],
+    );
+  });
+
   test("番号が複数桁になっても、開始番号に項目順を足し、同じリストの本文の列をそろえること", () => {
     const numbered = "99) A\n1) B\n2) C";
     expect(layout({ doc: numbered })).toEqual([

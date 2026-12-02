@@ -47,7 +47,8 @@ class LookWidget extends WidgetType {
       other.widget.type === this.widget.type &&
       (other.widget.type !== "number" ||
         this.widget.type !== "number" ||
-        other.widget.number === this.widget.number) &&
+        (other.widget.number === this.widget.number &&
+          other.widget.width === this.widget.width)) &&
       (other.widget.type !== "task" ||
         this.widget.type !== "task" ||
         other.widget.checked === this.widget.checked)
@@ -60,7 +61,10 @@ class LookWidget extends WidgetType {
     }
 
     if (this.widget.type === "number") {
-      return mark("mde-list-marker", `${String(this.widget.number)}.`);
+      const number = mark("mde-list-marker", `${String(this.widget.number)}.`);
+      number.style.setProperty("--mde-list-width", String(this.widget.width));
+
+      return number;
     }
 
     return this.widget.type === "bullet"

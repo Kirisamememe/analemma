@@ -24,6 +24,7 @@ const times = (value: string, factor: number): string =>
   `calc(${value} * ${String(factor)})`;
 
 const LIST_WIDTH = "calc(var(--mde-list-width, 4) * var(--mde-list-unit))";
+const HANGING = `calc(${LIST_WIDTH} + var(--mde-list-inner, 0) * var(--mde-list-unit))`;
 const LIST_INDENT = "calc(var(--mde-list-indent, 0) * var(--mde-list-unit))";
 
 const ROUND = times(SPACE, 0.6);
@@ -76,8 +77,8 @@ export const wysiwygTheme = EditorView.theme({
   ".mde-blank": { lineHeight: times(SIZE, 1.15) },
   ".mde-blank-tight": { lineHeight: times(SIZE, 0.85) },
   ".cm-line.mde-list": {
-    paddingInlineStart: `calc(var(--mde-quote-indent, 0px) + ${LIST_INDENT} + ${LIST_WIDTH})`,
-    textIndent: `calc(-1 * ${LIST_WIDTH})`,
+    paddingInlineStart: `calc(var(--mde-quote-indent, 0px) + ${LIST_INDENT} + ${HANGING})`,
+    textIndent: `calc(-1 * ${HANGING})`,
   },
   ".cm-line.mde-list-continuation": {
     textIndent: "var(--mde-list-code-spaces, 0px)",
@@ -93,6 +94,7 @@ export const wysiwygTheme = EditorView.theme({
     textIndent: "0",
     fontVariantNumeric: "tabular-nums",
   },
+  ".mde-bullet, .mde-task": { "--mde-list-width": "4" },
   ".mde-list-task .mde-task": {
     marginInlineEnd: `calc(${LIST_WIDTH} - ${SIZE})`,
   },

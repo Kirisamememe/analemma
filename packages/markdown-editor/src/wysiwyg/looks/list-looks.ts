@@ -53,6 +53,8 @@ export const listLooksFor = (planning: Planning) => {
   };
 
   const lists = new Map<number, ReturnType<typeof listNumbering>>();
+  let markerLine = -1;
+  let innerWidth = 0;
 
   const numbers = (list: SyntaxNode) => {
     if (list.name !== "OrderedList") {
@@ -148,16 +150,19 @@ export const listLooksFor = (planning: Planning) => {
     const task =
       number === undefined ? mark.nextSibling?.getChild("TaskMarker") : null;
 
-    if (firstOnLine) {
-      looks.push(
-        {
-          kind: "line",
-          from: opening.from,
-          name: task ? "mde-list mde-list-task" : "mde-list",
-          style,
-        },
-        ...hiddenIndent(prefix, opening.from),
-      );
+    if (firstOnLine || markerLine === opening.from) {
+      innerWidth = firstOnLine ? 0 : innerWidth + width;
+      markerLine = opening.from;
+      looks.push({
+        kind: "line",
+        from: opening.from,
+        name: task ? "mde-list mde-list-task" : "mde-list",
+        style: firstOnLine ? style : `--mde-list-inner: ${String(innerWidth)}`,
+      });
+
+      if (firstOnLine) {
+        looks.push(...hiddenIndent(prefix, opening.from));
+      }
 
       if (task) {
         looks.push({ kind: "hide", from: task.to, to: task.to + 1 });
@@ -174,7 +179,7 @@ export const listLooksFor = (planning: Planning) => {
             widget:
               number === undefined
                 ? { type: "bullet" }
-                : { type: "number", number },
+                : { type: "number", number, width },
           },
     );
 
