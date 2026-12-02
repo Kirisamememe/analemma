@@ -219,6 +219,13 @@ describe("ブロックの見た目", () => {
     ]);
   });
 
+  test("中身の行が無い表は、区切りの行を、最後の行にもすること", () => {
+    expect(looksOf({ doc: "| a |\n| - |", cursor: 0 })).toEqual([
+      "line mde-table-source mde-table-source-first @0 {--mde-table-lines: 2}",
+      "line mde-table-source mde-table-delimiter mde-table-source-last @6 {--mde-table-lines: 2}",
+    ]);
+  });
+
   test("選択が触れている表の中の記法には、見た目を付けないこと", () => {
     expect(
       looksOf({ doc: "| **a** |\n| - |\n| `b` |", cursor: 3 }).filter(

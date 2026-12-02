@@ -1,0 +1,60 @@
+import { EditorState } from "@codemirror/state";
+import { describe, expect, test } from "bun:test";
+
+import { markdownLanguage } from "../../../editor/markdown-language";
+import { type CellPick, cellPosition } from "../table-position";
+
+const TABLE = "| 名前 | 値 |\n| --- | --- |\n| a | 1 |\n|  | 2 |";
+
+const pressedAt = (doc: string, cell?: CellPick): string => {
+  const from = doc.includes("\n\n") ? doc.indexOf("\n\n") + 2 : 0;
+
+  const position = cellPosition(
+    EditorState.create({ doc, extensions: [markdownLanguage.extension] }),
+    { from, ...(cell === undefined ? {} : { cell }) },
+  );
+
+  return `${doc.slice(0, position).split("\n").at(-1) ?? ""}▮${doc.slice(position).split("\n")[0] ?? ""}`;
+};
+
+describe("描いた表の、押したセルの位置", () => {
+  test("中身の行のセルを押すと、そのセルの中身の初めを返すこと", () => {
+    expect(pressedAt(`前\n\n${TABLE}`, { line: 2, column: 1 })).toBe(
+      "| a | ▮1 |",
+    );
+  });
+
+  test("見出しの行のセルを押すと、そのセルの中身の初めを返すこと", () => {
+    expect(pressedAt(`前\n\n${TABLE}`, { line: 0, column: 1 })).toBe(
+      "| 名前 | ▮値 |",
+    );
+  });
+
+  test("中身の無いセルを押すと、`|` の後ろの空白の後を返すこと", () => {
+    expect(pressedAt(`前\n\n${TABLE}`, { line: 3, column: 0 })).toBe(
+      "| ▮ | 2 |",
+    );
+  });
+
+  test("字下げした表でも、押したセルの中身の初めを返すこと", () => {
+    expect(
+      pressedAt("  | a | b |\n  | - | - |\n  | 1 | 2 |", {
+        line: 2,
+        column: 1,
+      }),
+    ).toBe("  | 1 | ▮2 |");
+  });
+
+  test("先頭に BOM がある本文の、最初の行の表でも、押したセルの中身の初めを返すこと", () => {
+    expect(
+      pressedAt("﻿| a | b |\n| - | - |\n| 1 | 2 |", {
+        line: 2,
+        column: 0,
+      }),
+    ).toBe("| ▮1 | 2 |");
+  });
+
+  test("セルの外を押すと、表の初めを返すこと", () => {
+    expect(pressedAt(`前\n\n${TABLE}`)).toBe("▮| 名前 | 値 |");
+  });
+});
