@@ -110,6 +110,14 @@ describe("箇条書きの項目を深くする", () => {
     );
   });
 
+  test("字下げだけで書いたコードブロックの後ろに入る番号つきの項目は、空行を挟んでいても、番号を 1 にすること", () => {
+    expect(indented({ doc: "1. a\n\n       x\n\n2. b", anchor: 17 })).toBe(
+      "1. a\n\n       x\n\n   1. b",
+    );
+    expect(itemCount("1. a\n\n       x\n\n   1. b")).toBe(2);
+    expect(itemCount("1. a\n\n       x\n\n   2. b")).toBe(1);
+  });
+
   test("番号つきのタスクリストの項目も、番号を 1 にすること", () => {
     expect(indented({ doc: "1. [ ] a\n2. [ ] b", anchor: 17 })).toBe(
       "1. [ ] a\n   1. [ ] b",
@@ -355,6 +363,92 @@ describe("箇条書きの項目を浅くする", () => {
     expect(pressed(outdentListItem, { doc: "本文", anchor: 1 }).handled).toBe(
       false,
     );
+  });
+});
+
+describe("字下げのタブ文字", () => {
+  test("ほかの項目の字下げを変えず、選んだ項目を動かすこと", () => {
+    expect(indented({ doc: "- a\n\t- b\n- c", anchor: 10 })).toBe(
+      "- a\n\t- b\n  - c",
+    );
+  });
+
+  test("親をタブで、子を空白で字下げした項目を、1つだけ浅くすること", () => {
+    expect(outdented({ doc: "- a\n\t- b\n      - c", anchor: 16 })).toBe(
+      "- a\n\t- b\n    - c",
+    );
+  });
+
+  test("空白で字下げした項目の中の、タブ文字で字下げした項目を、1つだけ浅くすること", () => {
+    expect(outdented({ doc: "- a\n  - b\n\t- c", anchor: 13 })).toBe(
+      "- a\n  - b\n  - c",
+    );
+    expect(outdented({ doc: "- a\n  1. x\n\t 1. y", anchor: 16 })).toBe(
+      "- a\n  1. x\n  1. y",
+    );
+  });
+
+  test("深くして、浅くすると、空白の字下げで、元の深さに戻ること", () => {
+    const deeper = indented({ doc: "- a\n\t- b\n\t- c", anchor: 12 });
+
+    expect(deeper).toBe("- a\n\t- b\n      - c");
+    expect(outdented({ doc: deeper, anchor: deeper.length })).toBe(
+      "- a\n\t- b\n    - c",
+    );
+  });
+
+  test("項目が動かないときは、タブ文字も書き換えないこと", () => {
+    expect(indented({ doc: "- a\n\t- b", anchor: 2 })).toBe("- a\n\t- b");
+    expect(outdented({ doc: "- a\n\t- b", anchor: 2 })).toBe("- a\n\t- b");
+  });
+
+  test("記号と同じ行から始まるコードブロックを、項目と一緒に動かしても、コードブロックを保つこと", () => {
+    expect(
+      outdented({ doc: "- a\n  -\t```\n    x\n    ```\n- c", anchor: 7 }),
+    ).toBe("- a\n- ```\n  x\n  ```\n- c");
+    expect(indented({ doc: "- a\n-\t```\n\tx\n\t```", anchor: 5 })).toBe(
+      "- a\n  -   ```\n      x\n      ```",
+    );
+  });
+
+  test("字下げだけで書いたコードブロックを、項目と一緒に動かしても、コードの中身を保つこと", () => {
+    expect(indented({ doc: "- 0\n- a\n\n\t\tx", anchor: 6 })).toBe(
+      "- 0\n  - a\n\n          x",
+    );
+  });
+
+  test("引用の中で、前の箇条書きの項目の中に入れても、前の箇条書きの字下げを保つこと", () => {
+    expect(indented({ doc: "> - a\n> \t- b\n> 1. c", anchor: 18 })).toBe(
+      "> - a\n> \t- b\n>   1. c",
+    );
+  });
+
+  test("引用の記号の後ろをタブ文字にした箇条書きでも、項目を、1つだけ浅くすること", () => {
+    expect(outdented({ doc: ">\t- a\n>\t  - b\n>\t- c", anchor: 12 })).toBe(
+      ">\t- a\n>   - b\n>\t- c",
+    );
+    expect(outdented({ doc: ">\t>\t- a\n>\t>\t  - b", anchor: 17 })).toBe(
+      ">\t>\t- a\n>   >   - b",
+    );
+  });
+
+  test("引用の記号の後ろがタブ文字でも、コードブロックを持つ項目の中に、次の項目を入れること", () => {
+    const doc = ">\t- a\n>\t  ~~~\n>\t  x\n>\t  ~~~\n>\t- b";
+    const result = indented({ doc, anchor: doc.length });
+    expect(result).toBe(">\t- a\n>\t  ~~~\n>\t  x\n>\t  ~~~\n>     - b");
+    expect(listDepth(result)).toBe(2);
+  });
+
+  test("引用の中のコードブロックを、項目と一緒に動かしても、コードの中身を保つこと", () => {
+    expect(
+      indented({ doc: "- 0\n- a\n\n  >```\n  >\tx\n  >```", anchor: 6 }),
+    ).toBe("- 0\n  - a\n\n    >```\n    > x\n    >```");
+  });
+
+  test("項目の中の、コードブロックの中身のタブ文字は、残すこと", () => {
+    expect(
+      indented({ doc: "- a\n- b\n\n  ```\n  \tx\n  ```", anchor: 6 }),
+    ).toBe("- a\n  - b\n\n    ```\n    \tx\n    ```");
   });
 });
 

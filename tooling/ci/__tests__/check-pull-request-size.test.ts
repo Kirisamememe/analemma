@@ -197,8 +197,10 @@ describe("PR の追加行数", () => {
   test.each([
     { head: "phase/3", base: "main", status: 0 },
     { head: "phase/3", base: "staging1", status: 0 },
+    { head: "phase/3", base: "develop", status: 0 },
     { head: "hotfix/20261129", base: "main", status: 0 },
     { head: "claude/child", base: "staging1", status: 1 },
+    { head: "claude/child", base: "develop", status: 1 },
   ])(
     "$head を $base に入れる上限を超える PR は、終了コード $status を返すこと",
     async ({ head, base, status }) => {
@@ -232,6 +234,12 @@ describe("PR の追加行数", () => {
       repository: "owner/analemma",
       head: "phase/3",
       base: "staging1",
+      status: 0,
+    },
+    {
+      repository: "owner/analemma",
+      head: "phase/3",
+      base: "develop",
       status: 0,
     },
     {

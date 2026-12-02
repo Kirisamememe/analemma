@@ -7,6 +7,8 @@ import {
 } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
+import { outdentListItem } from "../list-indent";
+import { markdownLanguage } from "../markdown-language";
 import { relayOf, relayToOwner } from "../text-relay";
 
 /** 変更を送り合う、2つのエディタの状態。 */
@@ -179,6 +181,29 @@ describe("取り消しの履歴を持つ側へ送る形", () => {
 
     expect(sent.sliceDoc()).toBe("本文あああ");
     expect(ran(undo, sent).sliceDoc()).toBe("本文");
+  });
+
+  test("貼った箇条書きをすぐに浅くして取り消すと、貼ったままの字下げに戻ること", () => {
+    const doc = "- a\n  - b\n\t- c";
+    const { owner } = pairOf("");
+
+    const pasted = EditorState.create({
+      extensions: [markdownLanguage.extension],
+    }).update({
+      changes: { from: 0, insert: doc },
+      selection: { anchor: doc.length },
+      userEvent: "input.paste",
+    });
+
+    let recorded = sentToOwner(owner, pasted);
+    outdentListItem({
+      state: pasted.state,
+      dispatch: (change) => {
+        recorded = sentToOwner(recorded, change);
+      },
+    });
+    expect(recorded.sliceDoc()).toBe("- a\n  - b\n  - c");
+    expect(ran(undo, recorded).sliceDoc()).toBe(doc);
   });
 
   test("取り消しの結果を、履歴を持たない側へ送れること", () => {

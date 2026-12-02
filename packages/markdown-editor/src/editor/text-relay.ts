@@ -1,3 +1,4 @@
+import { isolateHistory } from "@codemirror/commands";
 import {
   Annotation,
   Transaction,
@@ -14,12 +15,14 @@ export const relayOf = (
     return undefined;
   }
 
+  const boundary = transaction.annotation(isolateHistory);
   const userEvent = transaction.annotation(Transaction.userEvent);
 
   return {
     changes: transaction.changes,
     annotations: [
       relayed.of(true),
+      ...(boundary === undefined ? [] : [isolateHistory.of(boundary)]),
       ...(userEvent === undefined ? [] : [Transaction.userEvent.of(userEvent)]),
     ],
   };
