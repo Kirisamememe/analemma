@@ -24,7 +24,7 @@ export {
   articleDate,
   articleId,
   articleSlug,
-  articleSummary,
+  articleSummaryText,
   articleTitle,
 } from "./articles/article-values";
 export {

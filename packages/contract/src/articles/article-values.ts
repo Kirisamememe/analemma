@@ -39,7 +39,7 @@ export const articleDate = dateValue
   .describe("記事の日付(YYYY-MM-DD)。");
 
 /** 記事の概要。 */
-export const articleSummary = z
+export const articleSummaryText = z
   .string()
   .trim()
   .min(1)
@@ -57,7 +57,7 @@ export const articleBody = z
   .describe("記事の本文(Markdown)。");
 
 /** 管理画面に返す、記事の一覧の1件。 */
-export const articleSummaryItem = z.object({
+export const articleSummary = z.object({
   id: articleId,
   slug: articleSlug,
   title: articleTitle,
@@ -65,7 +65,9 @@ export const articleSummaryItem = z.object({
   coverImageId: imageId
     .nullable()
     .describe("カバーの画像の ID。無ければ null。"),
-  summary: articleSummary.nullable().describe("記事の概要。無ければ null。"),
+  summary: articleSummaryText
+    .nullable()
+    .describe("記事の概要。無ければ null。"),
   tags: z
     .array(tagSummary)
     .describe(
@@ -83,7 +85,7 @@ export const articleSummaryItem = z.object({
 });
 
 /** 管理画面に返す、本文を含む記事。 */
-export const articleDetail = articleSummaryItem.extend({
+export const articleDetail = articleSummary.extend({
   body: articleBody,
 });
 
