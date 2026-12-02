@@ -3,7 +3,7 @@ import type { SyntaxNode } from "@lezer/common";
 import type { Look } from "../looks/look";
 import { lineSpan, lineStarts, type Planning } from "../looks/planning";
 
-/** 表の記法の行の数を、行に渡す CSS の変数の名前。 */
+/** 表の記法の行の数を、描いた表を包む要素と、元の記法の行に渡す、CSS の変数の名前。 */
 export const TABLE_LINES = "--mde-table-lines";
 
 /** 表が、部品に置き換えて描く場所(本文の一番外)にあるか。 */
