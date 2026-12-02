@@ -19,6 +19,8 @@ export type Anchor = {
   readonly follower: EditorView;
   /** そろえる行を決める、本文の中の位置。 */
   readonly head: number;
+  /** 折り返しの境目で、前の行(-1)と後ろの行(1)の、どちらにあるか。 */
+  readonly side: -1 | 1;
   /** 操作しているエディタで、動かさずに保つ場所。 */
   readonly press: Press | undefined;
 };
@@ -56,11 +58,14 @@ const scrollBy = (view: EditorView, amount: number): void => {
 const isBeside = (left: DOMRect, right: DOMRect): boolean =>
   left.top < right.bottom && right.top < left.bottom;
 
-const wantedCenter = ({ driver, follower, head }: Anchor): number => {
-  const from = boxOf(driver);
-  const to = boxOf(follower);
+const driverCenter = ({ driver, head, side }: Anchor): number =>
+  rowCenter(driver, { position: head, side });
 
-  return rowCenter(driver, head) + (isBeside(from, to) ? 0 : to.top - from.top);
+const wantedCenter = (anchor: Anchor): number => {
+  const from = boxOf(anchor.driver);
+  const to = boxOf(anchor.follower);
+
+  return driverCenter(anchor) + (isBeside(from, to) ? 0 : to.top - from.top);
 };
 
 const keepFigureVisible = (
@@ -78,7 +83,7 @@ const keepFigureVisible = (
 const driverGap = ({ driver, press }: Anchor): number =>
   press === undefined || !isShown(driver)
     ? 0
-    : rowCenter(driver, press.position) - press.center;
+    : rowCenter(driver, { position: press.position }) - press.center;
 
 const followerGap = (anchor: Anchor): number => {
   const { driver, follower, head } = anchor;
@@ -88,13 +93,13 @@ const followerGap = (anchor: Anchor): number => {
   }
 
   const { bottom, top } = boxOf(driver);
-  const center = rowCenter(driver, head);
+  const center = driverCenter(anchor);
 
   return center < top || center > bottom
     ? 0
     : keepFigureVisible(
         anchor,
-        rowCenter(follower, head) - wantedCenter(anchor),
+        rowCenter(follower, { position: head }) - wantedCenter(anchor),
       );
 };
 

@@ -58,7 +58,7 @@ const pressAt = (view: EditorView, event: MouseEvent): Press => {
     drawnRowPosition(view, event.target) ??
     view.posAtCoords({ x: event.clientX, y: event.clientY }, false);
 
-  return { position, center: rowCenter(view, position) };
+  return { position, center: rowCenter(view, { position }) };
 };
 
 /** 受け取るイベント。 */
@@ -110,13 +110,16 @@ export const cursorLink = (views: () => Views): CursorLink => {
 
     const follower = driver === source ? wysiwyg : source;
 
+    const { assoc, head } = driver.state.selection.main;
+
     showLines(driver, undefined);
     showLines(follower, selectedLines(driver.state));
 
     alignment.start({
       driver,
       follower,
-      head: driver.state.selection.main.head,
+      head,
+      side: assoc < 0 ? -1 : 1,
       press,
     });
   };

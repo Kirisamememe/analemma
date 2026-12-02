@@ -10,6 +10,14 @@ export type Extent = {
   readonly bottom: number;
 };
 
+/** 高さを測る所。 */
+export type Place = {
+  /** 本文の中の位置。 */
+  readonly position: number;
+  /** 折り返しの境目での、前の行(-1)と後ろの行(1)のどちらか。 */
+  readonly side?: -1 | 1;
+};
+
 const centerOf = ({ bottom, top }: Extent): number => (top + bottom) / 2;
 
 const blockExtent = (view: EditorView, position: number): Extent => {
@@ -61,9 +69,12 @@ export const lineExtent = (view: EditorView, position: number): Extent => {
 };
 
 /** 本文の位置がある、折り返した後の画面の行の、縦の中心を返す。 */
-export const rowCenter = (view: EditorView, position: number): number =>
+export const rowCenter = (
+  view: EditorView,
+  { position, side = 1 }: Place,
+): number =>
   centerOf(
     drawnRow(view, position)?.getBoundingClientRect() ??
-      view.coordsAtPos(position, 1) ??
+      view.coordsAtPos(position, side) ??
       blockExtent(view, position),
   );
