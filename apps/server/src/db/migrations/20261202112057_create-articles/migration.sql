@@ -11,4 +11,4 @@ CREATE TABLE "article" (
 	"updated_at" timestamp with time zone NOT NULL
 );
 --> statement-breakpoint
-CREATE INDEX "article_date_id_idx" ON "article" ("date" DESC NULLS LAST,"id" DESC NULLS LAST);
+CREATE INDEX "article_date_id_idx" ON "article" ("date" DESC,"id" DESC);

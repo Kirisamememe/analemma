@@ -56,17 +56,80 @@ test("記事を非公開で作成し、取得・slug 重複・不正入力を扱
   ).toBe("SLUG_TAKEN");
 
   for (const invalid of [
-    { slug: "Bad_Slug", title: "題", date: "2026-12-01", body: "" },
-    { slug: "valid", title: "   ", date: "2026-12-01", body: "" },
-    { slug: "valid", title: "改行\nあり", date: "2026-12-01", body: "" },
-    { slug: "valid", title: "題", date: "2026-13-01", body: "" },
-    { slug: "valid", title: "題", date: "2026-12-01", body: "\u0000" },
+    {
+      slug: "Bad_Slug",
+      title: "題",
+      date: "2026-12-01",
+      coverImageId: null,
+      summary: null,
+      body: "",
+    },
+    {
+      slug: "valid",
+      title: "   ",
+      date: "2026-12-01",
+      coverImageId: null,
+      summary: null,
+      body: "",
+    },
+    {
+      slug: "valid",
+      title: "改行\nあり",
+      date: "2026-12-01",
+      coverImageId: null,
+      summary: null,
+      body: "",
+    },
+    {
+      slug: "valid",
+      title: "題",
+      date: "2026-13-01",
+      coverImageId: null,
+      summary: null,
+      body: "",
+    },
+    {
+      slug: "valid",
+      title: "題",
+      date: "0000-01-01",
+      coverImageId: null,
+      summary: null,
+      body: "",
+    },
+    {
+      slug: "valid",
+      title: "題",
+      date: "2026-12-01",
+      coverImageId: "not-a-uuid",
+      summary: null,
+      body: "",
+    },
+    {
+      slug: "valid",
+      title: "題",
+      date: "2026-12-01",
+      coverImageId: null,
+      summary: "   ",
+      body: "",
+    },
+    {
+      slug: "valid",
+      title: "題",
+      date: "2026-12-01",
+      coverImageId: null,
+      summary: "\u0000",
+      body: "",
+    },
+    {
+      slug: "valid",
+      title: "題",
+      date: "2026-12-01",
+      coverImageId: null,
+      summary: null,
+      body: "\u0000",
+    },
   ]) {
-    expect(
-      await catchErrorCode(
-        api.create({ ...invalid, coverImageId: null, summary: null }),
-      ),
-    ).toBe("BAD_REQUEST");
+    expect(await catchErrorCode(api.create(invalid))).toBe("BAD_REQUEST");
   }
 });
 
@@ -79,10 +142,14 @@ test("一覧は本文を含まず、日付の新しい順と同日内の ID 降�
     slug: "old",
     title: "古い記事",
     date: "2026-11-01",
-    coverImageId: null,
-    summary: "古い概要",
+    coverImageId: COVER_A,
+    summary: " 古い概要 ",
     body: "古い本文",
   });
+
+  expect(oldArticle.coverImageId).toBe(COVER_A);
+  expect(oldArticle.summary).toBe("古い概要");
+  expect(await api.get({ id: oldArticle.id })).toEqual(oldArticle);
 
   const sameDayFirst = await api.create({
     slug: "same-1",
@@ -112,6 +179,11 @@ test("一覧は本文を含まず、日付の新しい順と同日内の ID 降�
     ...sameDayExpected,
     oldArticle.id,
   ]);
+  expect(all.articles.at(-1)).toMatchObject({
+    id: oldArticle.id,
+    coverImageId: COVER_A,
+    summary: "古い概要",
+  });
   expect("body" in (all.articles[0] ?? {})).toBe(false);
   expect((await api.list({ published: true })).articles).toEqual([]);
   expect(

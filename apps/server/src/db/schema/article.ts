@@ -26,6 +26,9 @@ export const article = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
   },
   (table) => [
-    index("article_date_id_idx").on(table.date.desc(), table.id.desc()),
+    index("article_date_id_idx").on(
+      table.date.desc().nullsFirst(),
+      table.id.desc().nullsFirst(),
+    ),
   ],
 );

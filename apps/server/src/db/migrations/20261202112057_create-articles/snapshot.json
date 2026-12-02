@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "97451ec0-0856-4386-90fc-cdb0a66aa75f",
+  "id": "2a71a180-a816-4b20-adc9-3ed0b9ab9317",
   "prevIds": [
     "01b8f8d5-04b0-493c-991d-61521f7cf7b6"
   ],
@@ -231,14 +231,14 @@
             "value": "date",
             "isExpression": false,
             "asc": false,
-            "nullsFirst": false,
+            "nullsFirst": true,
             "opclass": null
           },
           {
             "value": "id",
             "isExpression": false,
             "asc": false,
-            "nullsFirst": false,
+            "nullsFirst": true,
             "opclass": null
           }
         ],

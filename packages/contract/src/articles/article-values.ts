@@ -31,7 +31,11 @@ export const articleTitle = z
   .describe("記事のタイトル。");
 
 /** 記事の日付(`YYYY-MM-DD`)。 */
-export const articleDate = dateValue.describe("記事の日付(YYYY-MM-DD)。");
+export const articleDate = dateValue
+  .refine((value) => !value.startsWith("0000-"), {
+    error: "0000 年は使えない",
+  })
+  .describe("記事の日付(YYYY-MM-DD)。");
 
 /** 記事の概要。 */
 export const articleSummary = z
@@ -46,7 +50,7 @@ export const articleSummary = z
 /** 記事の本文(Markdown)。 */
 export const articleBody = z
   .string()
-  .max(500_000)
+  .max(300_000)
   .regex(MULTI_LINE, { error: "改行とタブを除く制御文字は使えない" })
   .refine(isWellFormed, { error: "対になっていないサロゲートは使えない" })
   .describe("記事の本文(Markdown)。");

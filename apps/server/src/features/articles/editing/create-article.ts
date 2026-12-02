@@ -7,7 +7,6 @@ export const createArticle = adminProcedures.articles.create.handler(
   async ({ context, errors, input }) => {
     const result = await context.db.transaction((tx) =>
       saveArticle(tx, {
-        id: undefined,
         slug: input.slug,
         title: input.title,
         date: input.date,

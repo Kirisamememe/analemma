@@ -12,10 +12,7 @@ export type ArticleRow = typeof article.$inferSelect;
 export type ArticleSummaryRow = Omit<ArticleRow, "body">;
 
 /** 公開状態を決める、記事の列。 */
-export type PublishState = {
-  /** 公開した日時か null。 */
-  readonly publishedAt: Date | null;
-};
+export type PublishState = Pick<ArticleRow, "publishedAt">;
 
 /** 記事を、公開サイトに見せてよいかを決める。 */
 export const isPublished = ({ publishedAt }: PublishState): boolean =>
