@@ -28,6 +28,7 @@ import { wysiwygTables } from "../wysiwyg/tables/table-blocks";
 import { wysiwygLooks } from "../wysiwyg/wysiwyg-looks";
 import { wysiwygTheme } from "../wysiwyg/wysiwyg-theme";
 import { indentKeys } from "./indent-keys";
+import { markKeys } from "./mark-keys";
 import { markdownLanguage } from "./markdown-language";
 import { sourceTheme } from "./source-theme";
 import { relayOf, relayToOwner } from "./text-relay";
@@ -64,7 +65,7 @@ type Pair = {
   readonly follower: EditorView;
 };
 
-const shared: Extension = [markdownLanguage.extension, indentKeys];
+const shared: Extension = [markdownLanguage.extension, indentKeys, markKeys];
 
 const dispatchAll = (
   specs: readonly TransactionSpec[],

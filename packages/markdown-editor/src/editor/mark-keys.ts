@@ -1,0 +1,234 @@
+import type {
+  EditorState,
+  Extension,
+  StateCommand,
+  TransactionSpec,
+} from "@codemirror/state";
+import { keymap } from "@codemirror/view";
+import type { SyntaxNode } from "@lezer/common";
+
+import { listNumbering } from "../wysiwyg/looks/list-number";
+import { wholeSyntaxTree } from "./markdown-language";
+
+/** カーソルの手前にある、行の一番内側の、箇条書きか引用の記号。 */
+type Marked = {
+  /** 記号のノード。 */
+  readonly mark: SyntaxNode;
+  /** 行に、コードがあるか。 */
+  readonly code: boolean;
+};
+
+/** 本文の1か所の書き換え。 */
+type Edit = {
+  /** 書き換える範囲の始まり。 */
+  readonly from: number;
+  /** 書き換える範囲の終わり。 */
+  readonly to: number;
+  /** 範囲に入れる文字。 */
+  readonly insert: string;
+};
+
+const MAX_GAP = 4;
+const CONTAINERS = /[^\t >]/gv;
+const QUOTES = /^(?:[\t ]*> ?)*/v;
+const BLANKS = /^[\t ]*/v;
+const NO_TEXT = /^[\t >]*$/v;
+const BODY = /^(?<gap>[\t ]*)(?<task>\[[ Xx]\](?:[\t ]+|$))?/v;
+const CODE = new Set(["FencedCode", "HTMLBlock", "CommentBlock"]);
+const LIST_MARK = "ListMark";
+const MARKS = new Set([LIST_MARK, "QuoteMark"]);
+
+const markedAt = (state: EditorState, position: number): Marked | undefined => {
+  const line = state.doc.lineAt(position);
+  const marks: SyntaxNode[] = [];
+  const codes: string[] = [];
+
+  wholeSyntaxTree(state).iterate({
+    from: line.from,
+    to: line.to,
+    enter: ({ name, node }) => {
+      if (CODE.has(name)) {
+        codes.push(name);
+      }
+
+      if (MARKS.has(name) && node.from >= line.from && node.to <= position) {
+        marks.push(node);
+      }
+    },
+  });
+
+  const mark = marks.at(-1);
+
+  return mark && { mark, code: codes.length > 0 };
+};
+
+const blanksAt = (state: EditorState, position: number): number =>
+  BLANKS.exec(state.sliceDoc(position, state.doc.lineAt(position).to))?.[0]
+    .length ?? 0;
+
+const prefixOf = (state: EditorState, mark: SyntaxNode): string =>
+  state
+    .sliceDoc(state.doc.lineAt(mark.from).from, mark.from)
+    .replaceAll(CONTAINERS, " ");
+
+const bodyOf = (state: EditorState, mark: SyntaxNode) => {
+  const rest = state.sliceDoc(mark.to, state.doc.lineAt(mark.from).to);
+  const body = BODY.exec(rest);
+  const gap = body?.groups?.["gap"] ?? "";
+
+  return {
+    gap: gap === "" || gap.length > MAX_GAP ? " " : gap,
+    start: mark.to + (body?.[0].length ?? 0),
+    task: body?.groups?.["task"] === undefined ? "" : "[ ] ",
+    text: rest.slice(body?.[0].length ?? 0),
+  };
+};
+
+const replaced = ({ from, insert, to }: Edit, after = ""): TransactionSpec => ({
+  changes: { from, to, insert: `${insert}${after}` },
+  selection: { anchor: from + insert.length },
+  scrollIntoView: true,
+  userEvent: "input",
+});
+
+const nextItem = (state: EditorState, mark: SyntaxNode): string => {
+  const { gap, task } = bodyOf(state, mark);
+  const item = mark.parent;
+  const list = item?.parent;
+
+  const label =
+    item && list?.name === "OrderedList"
+      ? `${String(listNumbering(list, state)(item) + 1)}${state.sliceDoc(mark.to - 1, mark.to)}`
+      : state.sliceDoc(mark.from, mark.to);
+
+  return `${prefixOf(state, mark)}${label}${gap}${task}`;
+};
+
+const parentMark = (
+  state: EditorState,
+  mark: SyntaxNode,
+): SyntaxNode | undefined => {
+  const item = mark.parent?.parent?.parent;
+  const parent = item?.name === "ListItem" ? item.getChild(LIST_MARK) : null;
+
+  return parent && parent.from < state.doc.lineAt(mark.from).from
+    ? parent
+    : undefined;
+};
+
+const hasText = (state: EditorState, number: number): boolean =>
+  number >= 1 &&
+  number <= state.doc.lines &&
+  !NO_TEXT.test(state.doc.line(number).text);
+
+const endedList = (state: EditorState, mark: SyntaxNode): TransactionSpec => {
+  const { from, number, to } = state.doc.lineAt(mark.from);
+  const quotes = QUOTES.exec(prefixOf(state, mark))?.[0] ?? "";
+  const blank = quotes.trimEnd();
+
+  const before = hasText(state, number - 1) ? `${blank}${state.lineBreak}` : "";
+
+  return replaced(
+    { from, to, insert: `${before}${quotes}` },
+    hasText(state, number + 1) ? `${state.lineBreak}${blank}` : "",
+  );
+};
+
+const enteredItem = (
+  state: EditorState,
+  mark: SyntaxNode,
+): TransactionSpec | undefined => {
+  const { empty, from, to } = state.selection.main;
+  const line = state.doc.lineAt(from);
+  const { start, text } = bodyOf(state, mark);
+
+  if (empty && text === "" && (mark.parent?.to ?? 0) <= line.to) {
+    const parent = parentMark(state, mark);
+
+    return parent
+      ? replaced({
+          from: line.from,
+          to: line.to,
+          insert: nextItem(state, parent),
+        })
+      : endedList(state, mark);
+  }
+
+  return from < start
+    ? undefined
+    : replaced({
+        from,
+        to: to + blanksAt(state, to),
+        insert: `${state.lineBreak}${nextItem(state, mark)}`,
+      });
+};
+
+const endedQuote = (
+  state: EditorState,
+  mark: SyntaxNode,
+): TransactionSpec | undefined => {
+  const line = state.doc.lineAt(mark.from);
+  const before = line.number > 1 ? state.doc.line(line.number - 1) : undefined;
+
+  return before?.text.trimEnd() === line.text.trimEnd()
+    ? {
+        changes: [
+          { from: before.from + mark.from - line.from, to: before.to },
+          { from: mark.from, to: line.to },
+        ],
+        scrollIntoView: true,
+        userEvent: "input",
+      }
+    : undefined;
+};
+
+const enteredQuote = (
+  state: EditorState,
+  { code, mark }: Marked,
+): TransactionSpec => {
+  const { empty, from, to } = state.selection.main;
+  const rest = state.sliceDoc(mark.to, state.doc.lineAt(from).to);
+
+  const ended =
+    empty && !code && rest.trim() === "" ? endedQuote(state, mark) : undefined;
+
+  const gap = BLANKS.exec(state.sliceDoc(mark.to, from))?.[0] ?? "";
+  const next = `${prefixOf(state, mark)}${state.sliceDoc(mark.from, mark.to)}${gap}`;
+
+  return (
+    ended ??
+    replaced({
+      from,
+      to: to + blanksAt(state, to),
+      insert: `${state.lineBreak}${next}`,
+    })
+  );
+};
+
+/** Enter で、箇条書きの次の項目を始めるか、引用を続け、中身が無ければ終える命令。 */
+export const continueMark: StateCommand = ({ dispatch, state }) => {
+  const marked = markedAt(state, state.selection.main.from);
+
+  if (marked === undefined || state.readOnly) {
+    return false;
+  }
+
+  if (marked.mark.name !== LIST_MARK) {
+    dispatch(state.update(enteredQuote(state, marked)));
+
+    return true;
+  }
+
+  const entered = marked.code ? undefined : enteredItem(state, marked.mark);
+
+  if (entered) {
+    dispatch(state.update(entered));
+  }
+
+  return entered !== undefined;
+};
+
+/** 箇条書きと引用の Enter を割り当てる拡張。 */
+export const markKeys: Extension = keymap.of([
+  { key: "Enter", run: continueMark },
+]);
