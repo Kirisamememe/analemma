@@ -162,8 +162,10 @@ export const cursorLink = (views: () => Views): CursorLink => {
         state.press = pressAt(view, event);
       }
     }),
-    onDom({ type: "mousedown", capture: false }, (_event, view) => {
-      if (state.press !== undefined) {
+    onDom({ type: "mousedown", capture: false }, (event, view) => {
+      if (event.defaultPrevented && !isActive(view)) {
+        state.press = undefined;
+      } else if (state.press !== undefined) {
         drive(view);
       }
     }),
