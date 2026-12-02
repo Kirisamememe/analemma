@@ -394,6 +394,27 @@ describe("字下げのタブ文字", () => {
     expect(outdented({ doc: "- a\n\t- b", anchor: 2 })).toBe("- a\n\t- b");
   });
 
+  test("記号と同じ行から始まるコードブロックを、項目と一緒に動かしても、コードブロックを保つこと", () => {
+    expect(
+      outdented({ doc: "- a\n  -\t```\n    x\n    ```\n- c", anchor: 7 }),
+    ).toBe("- a\n- ```\n  x\n  ```\n- c");
+    expect(indented({ doc: "- a\n-\t```\n\tx\n\t```", anchor: 5 })).toBe(
+      "- a\n  -   ```\n      x\n      ```",
+    );
+  });
+
+  test("字下げだけで書いたコードブロックを、項目と一緒に動かしても、コードの中身を保つこと", () => {
+    expect(indented({ doc: "- 0\n- a\n\n\t\tx", anchor: 6 })).toBe(
+      "- 0\n  - a\n\n          x",
+    );
+  });
+
+  test("引用の中で、前の箇条書きの項目の中に入れても、前の箇条書きのタブ文字を、空白にすること", () => {
+    expect(indented({ doc: "> - a\n> \t- b\n> 1. c", anchor: 18 })).toBe(
+      "> - a\n>   - b\n>   1. c",
+    );
+  });
+
   test("項目の中の、コードブロックの中身のタブ文字は、残すこと", () => {
     expect(
       indented({ doc: "- a\n- b\n\n  ```\n  \tx\n  ```", anchor: 6 }),

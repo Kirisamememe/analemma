@@ -40,11 +40,32 @@ describe("箇条書きの字下げのタブ文字", () => {
     expect(spaced("- a\tb\n\t続き\tの行")).toBe("- a\tb\n    続き\tの行");
   });
 
-  test("コードブロックの行では、項目の中身が始まる桁より後ろのタブ文字を、残すこと", () => {
+  test("コードブロックの行では、字下げとして読まれる桁より後ろのタブ文字を、残すこと", () => {
     expect(spaced("- a\n\n\t```\n\t\tx\n\t```")).toBe(
       "- a\n\n    ```\n    \tx\n    ```",
     );
-    expect(spaced("- a\n\n\t\t\tx")).toBe("- a\n\n    \t\tx");
+    expect(spaced("- a\n\n\t\t\tx")).toBe("- a\n\n        \tx");
+  });
+
+  test("記号と同じ行から始まるコードブロックでも、記号の直後のタブ文字を、空白にすること", () => {
+    expect(spaced("- a\n-\t```\n\tx\n\t```")).toBe(
+      "- a\n-   ```\n    x\n    ```",
+    );
+  });
+
+  test("字下げだけで書いたコードブロックでは、コードが始まる桁をまたぐタブ文字も、空白にすること", () => {
+    expect(spaced("- a\n\n\t\tx")).toBe("- a\n\n        x");
+    expect(htmlOf(spaced("- a\n\n\t\tx"))).toBe(htmlOf("- a\n\n\t\tx"));
+  });
+
+  test("段落の続きの行が、番号と、タブ文字で始まっていても、そのタブ文字を、残すこと", () => {
+    expect(spaced("- a\n  2.\tb")).toBe("- a\n  2.\tb");
+  });
+
+  test("引用の中で、書き方の違う箇条書きが続いていても、続く箇条書きを、書き換えること", () => {
+    expect(spaced("> - a\n> \t- b\n> 1. c\n> \t- d", 2)).toBe(
+      "> - a\n>   - b\n> 1. c\n>   - d",
+    );
   });
 
   test("選択にある箇条書きと、それに続く箇条書きだけを、書き換えること", () => {

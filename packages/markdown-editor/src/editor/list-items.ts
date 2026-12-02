@@ -60,7 +60,8 @@ const itemAfter = (node: SyntaxNode | null): SyntaxNode | null =>
     ? node
     : itemAfter(node.nextSibling);
 
-const listBefore = (node: SyntaxNode | null): SyntaxNode | null => {
+/** 引用の記号を飛ばして、直前にある箇条書きを返す。 */
+export const listBefore = (node: SyntaxNode | null): SyntaxNode | null => {
   if (node?.name === "QuoteMark") {
     return listBefore(node.prevSibling);
   }
@@ -68,7 +69,8 @@ const listBefore = (node: SyntaxNode | null): SyntaxNode | null => {
   return node !== null && LISTS.has(node.name) ? node : null;
 };
 
-const listAfter = (node: SyntaxNode | null): SyntaxNode | null => {
+/** 引用の記号を飛ばして、直後にある箇条書きを返す。 */
+export const listAfter = (node: SyntaxNode | null): SyntaxNode | null => {
   if (node?.name === "QuoteMark") {
     return listAfter(node.nextSibling);
   }
