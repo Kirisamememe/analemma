@@ -15,6 +15,7 @@ import { EditorView, type KeyBinding, keymap } from "@codemirror/view";
 
 import { wysiwygLooks } from "../wysiwyg/wysiwyg-looks";
 import { wysiwygTheme } from "../wysiwyg/wysiwyg-theme";
+import { indentKeys } from "./indent-keys";
 import { markdownLanguage } from "./markdown-language";
 import { relayOf, relayToOwner } from "./text-relay";
 
@@ -46,7 +47,11 @@ type Pair = {
   readonly follower: EditorView;
 };
 
-const shared: Extension = [markdownLanguage.extension, EditorView.lineWrapping];
+const shared: Extension = [
+  markdownLanguage.extension,
+  EditorView.lineWrapping,
+  indentKeys,
+];
 
 const dispatchAll = (
   specs: readonly TransactionSpec[],

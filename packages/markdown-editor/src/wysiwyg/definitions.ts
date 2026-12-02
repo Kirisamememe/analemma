@@ -1,6 +1,8 @@
-import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
+import { syntaxTree } from "@codemirror/language";
 import { type EditorState, StateField } from "@codemirror/state";
 import type { SyntaxNode } from "@lezer/common";
+
+import { wholeSyntaxTree } from "../editor/markdown-language";
 
 /** 本文に書いてある、定義の名前。 */
 export type Definitions = {
@@ -33,7 +35,6 @@ const WHITESPACE = /[\t\n\r ]+/gv;
 const EDGE_SPACE = /^ | $/gv;
 const FOOTNOTE_PREFIX = "[^".length;
 const FOOTNOTE_SUFFIX = "]:".length;
-const PARSE_BUDGET = 50;
 
 /** 定義や参照の名前を、大文字と小文字や空白の違いを除いた、比べるための形にする。 */
 export const normalizeLabel = (label: string): string =>
@@ -68,11 +69,7 @@ export const collectDefinitions = (state: EditorState): Definitions => {
   const links = new Set<string>();
   const footnotes = new Set<string>();
 
-  const tree =
-    ensureSyntaxTree(state, state.doc.length, PARSE_BUDGET) ??
-    syntaxTree(state);
-
-  tree.iterate({
+  wholeSyntaxTree(state).iterate({
     enter: (node) => {
       const label =
         node.name === "LinkReference" ? node.node.getChild("LinkLabel") : null;

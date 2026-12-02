@@ -1,0 +1,79 @@
+import { EditorState, type StateCommand } from "@codemirror/state";
+import { describe, expect, test } from "bun:test";
+
+import { indentKeys, indentWithTab, outdentWithTab } from "../indent-keys";
+import { markdownLanguage } from "../markdown-language";
+
+/** キーを押す前の本文と選択。 */
+type Scene = {
+  /** 本文。 */
+  readonly doc: string;
+  /** 選択の始まり。 */
+  readonly anchor: number;
+  /** 選択の終わり。 */
+  readonly head?: number;
+};
+
+const pressed = (command: StateCommand, scene: Scene): EditorState => {
+  const states: EditorState[] = [];
+
+  command({
+    state: EditorState.create({
+      doc: scene.doc,
+      extensions: [markdownLanguage.extension, indentKeys],
+      selection: { anchor: scene.anchor, head: scene.head ?? scene.anchor },
+    }),
+    dispatch: (transaction) => {
+      states.push(transaction.state);
+    },
+  });
+
+  return states[0] ?? EditorState.create({ doc: scene.doc });
+};
+
+const tabbed = (scene: Scene): string =>
+  pressed(indentWithTab, scene).sliceDoc();
+
+const untabbed = (scene: Scene): string =>
+  pressed(outdentWithTab, scene).sliceDoc();
+
+describe("箇条書きの外の Tab", () => {
+  test("カーソルの位置に、次の4桁の区切りまでの空白を入れ、カーソルを、入れた空白の後ろに置くこと", () => {
+    const state = pressed(indentWithTab, { doc: "ab", anchor: 1 });
+
+    expect(state.sliceDoc()).toBe("a   b");
+    expect(state.selection.main.head).toBe(4);
+    expect(tabbed({ doc: "ab", anchor: 0 })).toBe("    ab");
+  });
+
+  test("範囲を選んでいるときは、選んだ行の初めに、空白を4つ足すこと", () => {
+    expect(tabbed({ doc: "a\nb\nc", anchor: 0, head: 3 })).toBe(
+      "    a\n    b\nc",
+    );
+  });
+
+  test("箇条書きの中のコードブロックでは、項目を動かさずに、空白を入れること", () => {
+    expect(tabbed({ doc: "- a\n- b\n  ```\n  x\n  ```", anchor: 14 })).toBe(
+      "- a\n- b\n  ```\n      x\n  ```",
+    );
+  });
+});
+
+describe("箇条書きの外の Shift+Tab", () => {
+  test("選択にある行の初めの空白を、4つまで減らすこと", () => {
+    expect(untabbed({ doc: "    a\n      b\nc", anchor: 0, head: 12 })).toBe(
+      "a\n  b\nc",
+    );
+  });
+});
+
+describe("箇条書きの中の Tab と Shift+Tab", () => {
+  test("空白を入れずに、項目を深くし、浅くすること", () => {
+    expect(tabbed({ doc: "- a\n- b", anchor: 7 })).toBe("- a\n  - b");
+    expect(untabbed({ doc: "- a\n  - b", anchor: 9 })).toBe("- a\n- b");
+  });
+
+  test("深くできない最初の項目では、空白も入れないこと", () => {
+    expect(tabbed({ doc: "- a\n- b", anchor: 3 })).toBe("- a\n- b");
+  });
+});
