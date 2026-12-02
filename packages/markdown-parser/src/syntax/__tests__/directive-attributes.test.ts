@@ -55,6 +55,16 @@ describe("directive の属性", () => {
     expect(attributesOf('{a="}"}')).toEqual({ a: "}" });
   });
 
+  test("属性の文字参照を復号して、空の class に次の値を足すこと", () => {
+    expect(
+      attributesOf('{#a&amp;b class="" .wide title="&lt;図&gt;"}'),
+    ).toEqual({
+      id: "a&b",
+      class: "wide",
+      title: "<図>",
+    });
+  });
+
   test.each([
     "{#abc .wide .tall}",
     "{id = abc title=\"a b\" lang='ja' width=400}",

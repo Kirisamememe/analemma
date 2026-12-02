@@ -3,7 +3,7 @@ import type { SyntaxNode } from "@lezer/common";
 
 import {
   type Definitions,
-  attributesOf,
+  directiveHeader,
   directImage,
 } from "@analemma/markdown-parser/syntax";
 
@@ -31,21 +31,11 @@ const directiveFigure = (
   node: SyntaxNode,
   { drawings, state }: FigureSource,
 ): Figure | undefined => {
-  const nameNode = node.getChild("DirectiveName");
-  const attributes = node.getChild("DirectiveAttributes");
-
-  const name =
-    nameNode === null ? "" : state.sliceDoc(nameNode.from, nameNode.to);
+  const use = directiveHeader(node, (from, to) => state.sliceDoc(from, to));
 
   const image = drawings
-    .find((drawing) => drawing.name === name)
-    ?.figure({
-      name,
-      attributes:
-        attributes === null
-          ? {}
-          : attributesOf(state.sliceDoc(attributes.from, attributes.to)),
-    });
+    .find((drawing) => drawing.name === use.name)
+    ?.figure(use);
 
   return image === undefined
     ? undefined

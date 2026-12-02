@@ -1,5 +1,6 @@
 export { QUOTE_BLOCK } from "./blocks/block-quote";
-export { attributesOf } from "./directive-attributes";
+export { directiveHeader } from "./directives";
+export { tableAlignments, tableCells } from "./table";
 export { markdownSyntax } from "./markdown-syntax";
 export {
   type Definitions,

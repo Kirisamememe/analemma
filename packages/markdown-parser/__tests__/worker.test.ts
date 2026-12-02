@@ -33,3 +33,7 @@ const inWorker = async (fixture: string): Promise<unknown> => {
 test("ブラウザ向けの文法を DOM の無い Worker で読み、参照リンクの名前を解くこと", async () => {
   expect(await inWorker("syntax.ts")).toBe("A&B");
 });
+
+test("ブラウザ向けの文法を DOM の無い Worker で読み、directive の属性を解くこと", async () => {
+  expect(await inWorker("directive.ts")).toBe("© / &copy=a / € / © ©");
+});
