@@ -3,6 +3,7 @@ import type {
   InferContractRouterOutputs,
 } from "@orpc/contract";
 
+import { articles } from "./articles/admin-articles";
 import { enrollment } from "./auth/enrollment";
 import { login } from "./auth/login";
 import { passkeys } from "./auth/passkeys";
@@ -18,6 +19,14 @@ import { pageModules } from "./page-modules/admin-page-modules";
 import { publicPageModules } from "./page-modules/public-page-modules";
 import { tags } from "./tags/admin-tags";
 
+export {
+  articleBody,
+  articleDate,
+  articleId,
+  articleSlug,
+  articleSummary,
+  articleTitle,
+} from "./articles/article-values";
 export {
   type PageModuleContent,
   pageModuleContent,
@@ -79,6 +88,7 @@ export {
 /** Analemma の API 全体の contract。 */
 export const contract = {
   admin: {
+    articles,
     deployTokens,
     dropbox,
     pageModules,

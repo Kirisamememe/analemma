@@ -3,6 +3,7 @@ import { implement } from "@orpc/server";
 import { contract } from "@analemma/contract";
 
 import type { RequestContext } from "@/context";
+import { createArticle, getArticle, listArticles } from "@/features/articles";
 import {
   getReauthenticationOptions,
   getSession,
@@ -83,6 +84,11 @@ export const router = implement(contract)
   .$context<RequestContext>()
   .router({
     admin: adminProcedures.router({
+      articles: {
+        list: listArticles,
+        get: getArticle,
+        create: createArticle,
+      },
       deployTokens: {
         list: listDeployTokens,
         issue: issueDeployToken,
