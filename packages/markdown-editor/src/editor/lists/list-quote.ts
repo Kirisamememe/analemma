@@ -3,8 +3,8 @@ import type { SyntaxNode } from "@lezer/common";
 
 import { QUOTE_BLOCK } from "@analemma/markdown-parser/syntax";
 
+import { wholeSyntaxTree } from "../markdown-language";
 import { displayColumn } from "./list-items";
-import { wholeSyntaxTree } from "./markdown-language";
 
 /** 箇条書きの項目と、その引用の中で桁を調べる行。 */
 type ItemLine = {

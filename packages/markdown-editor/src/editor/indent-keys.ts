@@ -8,7 +8,7 @@ import {
 } from "@codemirror/state";
 import { keymap } from "@codemirror/view";
 
-import { indentListItem, outdentListItem } from "./list-indent";
+import { indentListItem, outdentListItem } from "./lists/list-indent";
 
 const UNIT = 4;
 

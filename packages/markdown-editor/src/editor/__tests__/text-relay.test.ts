@@ -7,7 +7,7 @@ import {
 } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
-import { outdentListItem } from "../list-indent";
+import { outdentListItem } from "../lists/list-indent";
 import { markdownLanguage } from "../markdown-language";
 import { relayOf, relayToOwner } from "../text-relay";
 
