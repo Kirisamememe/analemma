@@ -227,26 +227,39 @@ const enteredQuote = (
 // 記号を消す Backspace
 // ----------------------------------------------------------------------------
 
-const keptList = (state: EditorState, mark: SyntaxNode): Edit[] => {
-  const list = mark.parent?.parent;
+const nextMarkOf = (item: SyntaxNode | null): SyntaxNode | null => {
+  const next = item?.nextSibling ?? null;
 
-  const [first, next] =
-    list?.name === "OrderedList" ? list.getChildren("ListItem") : [];
+  return next === null || next.name === "ListItem"
+    ? (next?.getChild(LIST_MARK) ?? null)
+    : nextMarkOf(next);
+};
 
-  const nextMark = next?.getChild(LIST_MARK);
+const withoutMark = (state: EditorState, mark: SyntaxNode): Edit[] => {
+  const deletion = { from: mark.from, to: contentStart(state, mark) };
+  const next = mark.name === LIST_MARK ? nextMarkOf(mark.parent) : null;
 
-  if (
-    !nextMark ||
-    first?.from !== mark.parent?.from ||
-    state.sliceDoc(nextMark.from, nextMark.to - 1) === "1"
-  ) {
-    return [];
+  if (next === null) {
+    return [{ ...deletion, insert: "" }];
   }
 
-  const { from, number } = state.doc.lineAt(nextMark.from);
-  const blank = `${quotesOf(state, nextMark).trimEnd()}${state.lineBreak}`;
+  const typed = bodyOf(state, mark).text === "" ? "a" : "";
 
-  return hasText(state, number - 1) ? [{ from, to: from, insert: blank }] : [];
+  const { changes, state: deleted } = state.update({
+    changes: { ...deletion, insert: typed },
+  });
+
+  const kept =
+    wholeSyntaxTree(deleted).resolveInner(changes.mapPos(next.from, 1), 1)
+      .name === LIST_MARK;
+
+  const { from } = state.doc.lineAt(next.from);
+  const blank = `${quotesOf(state, next).trimEnd()}${state.lineBreak}`;
+
+  return [
+    { ...deletion, insert: "" },
+    ...(kept ? [] : [{ from, to: from, insert: blank }]),
+  ];
 };
 
 // ----------------------------------------------------------------------------
@@ -294,10 +307,7 @@ export const deleteMark: StateCommand = ({ dispatch, state }) => {
 
   dispatch(
     state.update({
-      changes: [
-        { from: marked.mark.from, to: from },
-        ...keptList(state, marked.mark),
-      ],
+      changes: withoutMark(state, marked.mark),
       scrollIntoView: true,
       userEvent: "delete.backward",
     }),

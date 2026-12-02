@@ -156,11 +156,13 @@ describe("記号を消す Backspace", () => {
     expect(deleted("- [x] |a")).toBe("|a");
   });
 
-  test("番号つきの先頭の記号を消すときは、後ろの項目が箇条書きのまま残るように、空行を挟むこと", () => {
+  test("消すと後ろの項目が箇条書きでなくなるときは、空行を挟むこと", () => {
     expect(deleted("1. |a\n2. b")).toBe("|a\n\n2. b");
     expect(deleted("1. |\n2. b")).toBe("|\n\n2. b");
     expect(deleted("1. [ ] |a\n2. b")).toBe("|a\n\n2. b");
     expect(deleted("1. |a\n    - b\n2. c")).toBe("|a\n    - b\n\n2. c");
+    expect(deleted("1. a\n\n2. |b\n3. c")).toBe("1. a\n\n|b\n\n3. c");
+    expect(deleted("1. # a\n2. |b\n3. c")).toBe("1. # a\n|b\n\n3. c");
     expect(deleted("> 1. |a\n> 2. b")).toBe("> |a\n>\n> 2. b");
     expect(deleted("- a\n  1. |b\n  2. c")).toBe("- a\n  |b\n\n  2. c");
   });
@@ -169,6 +171,7 @@ describe("記号を消す Backspace", () => {
     expect(deleted("1. a\n2. |b\n3. c")).toBe("1. a\n|b\n3. c");
     expect(deleted("1. |a\n\n2. b")).toBe("|a\n\n2. b");
     expect(deleted("1. |a\n1. b")).toBe("|a\n1. b");
+    expect(deleted("1. |a\n   - b\n2. c")).toBe("|a\n   - b\n2. c");
     expect(deleted("- |a\n- b")).toBe("|a\n- b");
   });
 
