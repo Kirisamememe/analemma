@@ -8,6 +8,7 @@ test("引用の中の番号つき項目を、段落と子の箇条書きを持�
   const source = "> 2. 本文\n>    - 子";
   const manuscript = manuscriptOf(source);
   const root = markdownSyntax.parse(source).topNode;
+
   const tree = readBlocks(root, {
     ...manuscript,
     definitions: { links: new Set(), footnotes: new Set() },
