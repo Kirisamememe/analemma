@@ -13,6 +13,7 @@ import {
 } from "@codemirror/state";
 import { EditorView, type KeyBinding, keymap } from "@codemirror/view";
 
+import { wysiwygTables } from "../wysiwyg/tables/table-blocks";
 import { wysiwygLooks } from "../wysiwyg/wysiwyg-looks";
 import { wysiwygTheme } from "../wysiwyg/wysiwyg-theme";
 import { indentKeys } from "./indent-keys";
@@ -145,6 +146,7 @@ export const createMarkdownEditor = ({
         keymap.of([...followerHistoryKeymap(pair), ...defaultKeymap]),
         followerHistoryInput(pair),
         wysiwygLooks(),
+        wysiwygTables(),
         wysiwygTheme,
       ],
     }),

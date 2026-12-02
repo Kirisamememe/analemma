@@ -26,6 +26,7 @@ const ROUND = times(SPACE, 0.6);
 const ROW = times(SIZE, TABLE_ROW_RATIO);
 const TABLE_LINE = times(SIZE, TABLE_LINE_RATIO);
 const LINES = `var(${TABLE_LINES})`;
+const INNER = `inset -1px 0 0 ${LINE}, inset 0 -1px 0 ${LINE}`;
 const SIDES = `inset 1px 0 0 ${LINE}, inset -1px 0 0 ${LINE}`;
 
 /** WYSIWYG エディタの見た目。 */
@@ -97,6 +98,33 @@ export const wysiwygTheme = EditorView.theme({
   ".mde-codeblock-first": { borderRadius: `${ROUND} ${ROUND} 0 0` },
   ".mde-codeblock-last": { borderRadius: `0 0 ${ROUND} ${ROUND}` },
   ".mde-codeblock-first.mde-codeblock-last": { borderRadius: ROUND },
+  ".mde-table-wrap": {
+    paddingBlock: `max(0px, calc((${LINES} * ${TABLE_LINE} - (${LINES} - 1) * ${ROW}) / 2))`,
+    overflowX: "auto",
+  },
+  ".mde-table": {
+    borderSpacing: "0",
+    borderRadius: ROUND,
+    boxShadow: `inset 0 0 0 1px ${LINE}`,
+    fontSize: "0.92em",
+  },
+  ".mde-table th, .mde-table td": {
+    height: ROW,
+    padding: `0 ${times(SPACE, 1.1)}`,
+    boxShadow: INNER,
+    textAlign: "left",
+    whiteSpace: "nowrap",
+  },
+  ".mde-table th": { background: TINT, fontWeight: "600" },
+  ".mde-table th:first-child": { borderTopLeftRadius: ROUND },
+  ".mde-table th:last-child": { borderTopRightRadius: ROUND },
+  ".mde-table th:last-child, .mde-table td:last-child": {
+    boxShadow: `inset 0 -1px 0 ${LINE}`,
+  },
+  ".mde-table tbody tr:last-child td": { boxShadow: `inset -1px 0 0 ${LINE}` },
+  ".mde-table tbody tr:last-child td:last-child": { boxShadow: "none" },
+  ".mde-table thead:last-child th": { boxShadow: `inset -1px 0 0 ${LINE}` },
+  ".mde-table thead:last-child th:last-child": { boxShadow: "none" },
   ".mde-table-source": {
     padding: `0 ${times(SPACE, 1.1)}`,
     boxShadow: SIDES,
