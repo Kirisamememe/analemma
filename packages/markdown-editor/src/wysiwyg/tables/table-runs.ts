@@ -25,7 +25,20 @@ export const cellRuns = (
 ): Run[] => {
   const runs: Run[] = [];
 
+  const original = (node: PhrasingContent): string =>
+    source.slice(node.position?.start.offset, node.position?.end.offset);
+
   const draw = (node: PhrasingContent, inherited: readonly string[]): void => {
+    if (
+      (node.type === "link" || node.type === "linkReference") &&
+      node.children.every(
+        (child) => child.type === "text" && original(child).trim() === "",
+      )
+    ) {
+      runs.push({ text: original(node), names: inherited });
+      return;
+    }
+
     const marked = CLASSES[node.type];
     const names = marked === undefined ? inherited : [...inherited, marked];
 
@@ -34,13 +47,7 @@ export const cellRuns = (
         draw(child, names);
       }
     } else {
-      const text =
-        "value" in node
-          ? node.value
-          : source.slice(
-              node.position?.start.offset,
-              node.position?.end.offset,
-            );
+      const text = "value" in node ? node.value : original(node);
 
       if (text !== "") {
         runs.push({ text, names });

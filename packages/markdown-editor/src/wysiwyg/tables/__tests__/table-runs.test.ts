@@ -4,16 +4,17 @@ import { drawingOf } from "../table-drawing";
 
 const NO_NAMES = { links: new Set<string>(), footnotes: new Set<string>() };
 
-const runsOfRow = (source: string, index: number): string[][] => {
-  const drawing = drawingOf({ source, names: NO_NAMES });
+const runsOfBody = (
+  source: string,
+  { index = 0, names = NO_NAMES } = {},
+): string[][] => {
+  const drawing = drawingOf({ source, names });
   const row = drawing?.shape.rows[index];
 
   return (row === undefined ? [] : (drawing?.cells.get(row.from) ?? [])).map(
     (cell) => cell.map((run) => `${run.names.join("+")}:${run.text}`),
   );
 };
-
-const runsOfBody = (source: string): string[][] => runsOfRow(source, 0);
 
 describe("セルの中身", () => {
   test("記号を除き、見た目の付いた文字と、付いていない文字に分けること", () => {
@@ -35,6 +36,18 @@ describe("セルの中身", () => {
     expect(runsOfBody("| a |\n| - |\n| [文字](https://example.com) |")).toEqual(
       [["mde-link:文字"]],
     );
+  });
+
+  test("描いたセルには、文字が空か空白だけのリンクと参照リンクの記法をそのまま残すこと", () => {
+    const source =
+      "| 直接 | 参照 |\n| - | - |\n| **[](/draft)** [ ](/draft) | [][ref] [\t][ref] |";
+
+    const names = { ...NO_NAMES, links: new Set(["REF"]) };
+
+    expect(runsOfBody(source, { names })).toEqual([
+      ["mde-strong:[](/draft)", ": ", ":[ ](/draft)"],
+      [":[][ref]", ": ", ":[\t][ref]"],
+    ]);
   });
 
   test("エスケープした `|` を、`|` として出すこと", () => {
@@ -60,7 +73,9 @@ describe("セルの中身", () => {
     );
 
     expect(
-      runsOfRow(["| a | b |", "| - | - |", ...rows].join("\n"), 119),
+      runsOfBody(["| a | b |", "| - | - |", ...rows].join("\n"), {
+        index: 119,
+      }),
     ).toEqual([[":項目119"], ["mde-strong:強調", ": と ", "mde-code:code"]]);
   });
 
