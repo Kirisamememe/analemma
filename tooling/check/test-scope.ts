@@ -2,6 +2,8 @@ const SERVER_DIRECTORIES = [
   "apps/server/",
   "packages/contract/",
   "packages/client/",
+  "packages/directives/",
+  "packages/markdown-parser/",
 ];
 
 const SERVER_FILES = new Set([
