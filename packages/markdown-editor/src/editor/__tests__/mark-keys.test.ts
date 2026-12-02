@@ -68,6 +68,13 @@ describe("箇条書きの Enter", () => {
 
   test("入れ子の中身の無い項目では、親の次の項目にすること", () => {
     expect(entered("1. a\n   - b\n   - |")).toBe("1. a\n   - b\n2. |");
+    expect(entered("- a\n  - b\n  - |\n  - c")).toBe("- a\n  - b\n- |\n  - c");
+  });
+
+  test("入れ子の後ろの項目が箇条書きでなくなるときは、間に空行を挟むこと", () => {
+    expect(entered("- a\n  1. b\n  2. |\n  3. c")).toBe(
+      "- a\n  1. b\n- |\n\n  3. c",
+    );
   });
 
   test("一番外の中身の無い項目では、空行を挟んで、箇条書きを終えること", () => {

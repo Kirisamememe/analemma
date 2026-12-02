@@ -28,6 +28,14 @@ type Edit = {
   readonly insert: string;
 };
 
+/** 後ろの項目が箇条書きのまま残るかを確かめるための、書き換え。 */
+type Trial = {
+  /** 書き換える項目の記号のノード。 */
+  readonly mark: SyntaxNode;
+  /** 試しに読ませる書き換え。 */
+  readonly trial: Edit;
+};
+
 const MAX_GAP = 4;
 const CONTAINERS = /[^\t >]/gv;
 const QUOTES = /^(?:[\t ]*> ?)*/v;
@@ -102,8 +110,38 @@ const contentStart = (state: EditorState, mark: SyntaxNode): number =>
     ? bodyOf(state, mark).start
     : mark.to + Number(BLANK.test(state.sliceDoc(mark.to, mark.to + 1)));
 
-const replaced = ({ from, insert, to }: Edit, after = ""): TransactionSpec => ({
-  changes: { from, to, insert: `${insert}${after}` },
+const nextMarkOf = (item: SyntaxNode | null): SyntaxNode | null => {
+  const next = item?.nextSibling ?? null;
+
+  return next === null || next.name === "ListItem"
+    ? (next?.getChild(LIST_MARK) ?? null)
+    : nextMarkOf(next);
+};
+
+const blankBeforeNext = (
+  state: EditorState,
+  { mark, trial }: Trial,
+): Edit[] => {
+  const next = mark.name === LIST_MARK ? nextMarkOf(mark.parent) : null;
+
+  if (next === null) {
+    return [];
+  }
+
+  const { changes, state: tried } = state.update({ changes: trial });
+  const at = changes.mapPos(next.from, 1);
+  const kept = wholeSyntaxTree(tried).resolveInner(at, 1).name === LIST_MARK;
+  const { from } = state.doc.lineAt(next.from);
+  const insert = `${quotesOf(state, next).trimEnd()}${state.lineBreak}`;
+
+  return kept ? [] : [{ from, to: from, insert }];
+};
+
+const replaced = (
+  { from, insert, to }: Edit,
+  after: readonly Edit[] = [],
+): TransactionSpec => ({
+  changes: [{ from, to, insert }, ...after],
   selection: { anchor: from + insert.length },
   scrollIntoView: true,
   userEvent: "input",
@@ -147,7 +185,9 @@ const endedList = (state: EditorState, mark: SyntaxNode): TransactionSpec => {
 
   return replaced(
     { from, to, insert: `${before}${quotes}` },
-    hasText(state, number + 1) ? `${state.lineBreak}${blank}` : "",
+    hasText(state, number + 1)
+      ? [{ from: to, to, insert: `${state.lineBreak}${blank}` }]
+      : [],
   );
 };
 
@@ -162,13 +202,17 @@ const enteredItem = (
   if (empty && text === "" && (mark.parent?.to ?? 0) <= line.to) {
     const parent = parentMark(state, mark);
 
-    return parent
-      ? replaced({
-          from: line.from,
-          to: line.to,
-          insert: nextItem(state, parent),
-        })
-      : endedList(state, mark);
+    if (parent === undefined) {
+      return endedList(state, mark);
+    }
+
+    const insert = nextItem(state, parent);
+    const trial = { from: line.from, to: line.to, insert: `${insert}a` };
+
+    return replaced(
+      { ...trial, insert },
+      blankBeforeNext(state, { mark, trial }),
+    );
   }
 
   return from < start
@@ -224,45 +268,6 @@ const enteredQuote = (
 };
 
 // ----------------------------------------------------------------------------
-// 記号を消す Backspace
-// ----------------------------------------------------------------------------
-
-const nextMarkOf = (item: SyntaxNode | null): SyntaxNode | null => {
-  const next = item?.nextSibling ?? null;
-
-  return next === null || next.name === "ListItem"
-    ? (next?.getChild(LIST_MARK) ?? null)
-    : nextMarkOf(next);
-};
-
-const withoutMark = (state: EditorState, mark: SyntaxNode): Edit[] => {
-  const deletion = { from: mark.from, to: contentStart(state, mark) };
-  const next = mark.name === LIST_MARK ? nextMarkOf(mark.parent) : null;
-
-  if (next === null) {
-    return [{ ...deletion, insert: "" }];
-  }
-
-  const typed = bodyOf(state, mark).text === "" ? "a" : "";
-
-  const { changes, state: deleted } = state.update({
-    changes: { ...deletion, insert: typed },
-  });
-
-  const kept =
-    wholeSyntaxTree(deleted).resolveInner(changes.mapPos(next.from, 1), 1)
-      .name === LIST_MARK;
-
-  const { from } = state.doc.lineAt(next.from);
-  const blank = `${quotesOf(state, next).trimEnd()}${state.lineBreak}`;
-
-  return [
-    { ...deletion, insert: "" },
-    ...(kept ? [] : [{ from, to: from, insert: blank }]),
-  ];
-};
-
-// ----------------------------------------------------------------------------
 // 命令とキー
 // ----------------------------------------------------------------------------
 
@@ -305,9 +310,14 @@ export const deleteMark: StateCommand = ({ dispatch, state }) => {
     return false;
   }
 
+  const { mark } = marked;
+  const deletion = { from: mark.from, to: from };
+  const bare = mark.name === LIST_MARK && bodyOf(state, mark).text === "";
+  const trial = { ...deletion, insert: bare ? "a" : "" };
+
   dispatch(
     state.update({
-      changes: withoutMark(state, marked.mark),
+      changes: [deletion, ...blankBeforeNext(state, { mark, trial })],
       scrollIntoView: true,
       userEvent: "delete.backward",
     }),
