@@ -25,3 +25,17 @@ export const editTag = (api: ApiClient, edit: TagEdit) => {
       ]);
   }
 };
+
+/** タグを固定タグにして末尾に足す。 */
+export const pinTag = (api: ApiClient, id: string) =>
+  callApi(api.admin.tags.pin({ id }), ["NOT_FOUND"]);
+
+/** 固定タグを普通のタグに戻す。 */
+export const unpinTag = (api: ApiClient, id: string) =>
+  callApi(api.admin.tags.unpin({ id }), ["NOT_FOUND"]);
+
+/** すべての固定タグを指定した順に並べ直す。 */
+export const reorderPinnedTags = (api: ApiClient, tagIds: readonly string[]) =>
+  callApi(api.admin.tags.reorderPinned({ tagIds: [...tagIds] }), [
+    "ORDER_MISMATCH",
+  ]);

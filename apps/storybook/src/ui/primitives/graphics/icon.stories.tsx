@@ -37,6 +37,8 @@ const NAMES: readonly IconName[] = [
   "plus",
   "sun",
   "pencil",
+  "pin",
+  "pin-off",
   "trash-2",
   "x",
 ];

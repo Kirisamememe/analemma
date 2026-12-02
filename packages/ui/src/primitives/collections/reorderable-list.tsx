@@ -17,7 +17,7 @@ const row = tv({
   base: [
     "relative flex items-center gap-1",
     "rounded-control bg-surface py-3 pr-3 pl-1 shadow-control",
-    "outline-hidden transition is-focus-shown:focus-ring",
+    "outline-hidden transition list-move-animation is-focus-shown:focus-ring",
     "after:pointer-events-none after:absolute after:inset-0 after:rounded-control after:outline after:outline-fg/10 forced-colors:after:outline-line",
     "is-dragging:bg-surface-sunken is-dragging:shadow-none is-dragging:after:outline-fg/40 is-dragging:after:outline-dashed",
   ],
@@ -49,6 +49,8 @@ export type ReorderableItem = {
   readonly id: string;
   /** 行を読み上げるときの名前(取っ手の名前にも使う)。 */
   readonly textValue: string;
+  /** 移動の前後で要素を結び付ける名前。 */
+  readonly transitionName?: string;
   /** 行の中身。 */
   readonly children: ReactNode;
 };
@@ -111,8 +113,14 @@ export const ReorderableList = ({
       dragAndDropHooks={dragAndDropHooks}
       keyboardNavigationBehavior="tab"
     >
-      {items.map(({ id, textValue, children }) => (
-        <GridListItem className={row()} id={id} key={id} textValue={textValue}>
+      {items.map(({ id, textValue, transitionName, children }) => (
+        <GridListItem
+          className={row()}
+          id={id}
+          key={id}
+          style={{ "--transition-name": transitionName }}
+          textValue={textValue}
+        >
           <AriaButton className={handle()} slot="drag">
             <Icon name="grip-vertical" />
           </AriaButton>

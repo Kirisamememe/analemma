@@ -18,6 +18,8 @@ declare module "react" {
     "--focal-x"?: string;
     /** 画像の焦点の縦の位置。 */
     "--focal-y"?: string;
+    /** 要素の移動をつなぐ view-transition-name。 */
+    "--transition-name"?: string | undefined;
   }
 }
 
