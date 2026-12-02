@@ -300,10 +300,10 @@ describe("箇条書きの項目を浅くする", () => {
 
   test("タブで字下げした項目を浅くしても、下に残る次の項目の番号を 1 にすること", () => {
     expect(outdented({ doc: "- a\n\t1. x\n\t2. y", anchor: 8 })).toBe(
-      "- a\n1. x\n    1. y",
+      "- a\n1. x\n\t1. y",
     );
-    expect(itemCount("- a\n1. x\n    1. y")).toBe(3);
-    expect(itemCount("- a\n1. x\n    2. y")).toBe(2);
+    expect(itemCount("- a\n1. x\n\t1. y")).toBe(3);
+    expect(itemCount("- a\n1. x\n\t2. y")).toBe(2);
   });
 
   test("浅くした項目の中に入らない、次の項目の番号は、変えないこと", () => {
@@ -367,15 +367,15 @@ describe("箇条書きの項目を浅くする", () => {
 });
 
 describe("字下げのタブ文字", () => {
-  test("動かす箇条書きの、字下げのタブ文字を、桁を変えずに、空白にすること", () => {
+  test("ほかの項目の字下げを変えず、選んだ項目を動かすこと", () => {
     expect(indented({ doc: "- a\n\t- b\n- c", anchor: 10 })).toBe(
-      "- a\n    - b\n  - c",
+      "- a\n\t- b\n  - c",
     );
   });
 
-  test("タブ文字で字下げした項目の中の、空白で字下げした項目を、1つだけ浅くすること", () => {
+  test("親をタブで、子を空白で字下げした項目を、1つだけ浅くすること", () => {
     expect(outdented({ doc: "- a\n\t- b\n      - c", anchor: 16 })).toBe(
-      "- a\n    - b\n    - c",
+      "- a\n\t- b\n    - c",
     );
   });
 
@@ -391,9 +391,9 @@ describe("字下げのタブ文字", () => {
   test("深くして、浅くすると、空白の字下げで、元の深さに戻ること", () => {
     const deeper = indented({ doc: "- a\n\t- b\n\t- c", anchor: 12 });
 
-    expect(deeper).toBe("- a\n    - b\n      - c");
-    expect(outdented({ doc: deeper, anchor: 19 })).toBe(
-      "- a\n    - b\n    - c",
+    expect(deeper).toBe("- a\n\t- b\n      - c");
+    expect(outdented({ doc: deeper, anchor: deeper.length })).toBe(
+      "- a\n\t- b\n    - c",
     );
   });
 
@@ -417,25 +417,25 @@ describe("字下げのタブ文字", () => {
     );
   });
 
-  test("引用の中で、前の箇条書きの項目の中に入れても、前の箇条書きのタブ文字を、空白にすること", () => {
+  test("引用の中で、前の箇条書きの項目の中に入れても、前の箇条書きの字下げを保つこと", () => {
     expect(indented({ doc: "> - a\n> \t- b\n> 1. c", anchor: 18 })).toBe(
-      "> - a\n>   - b\n>   1. c",
+      "> - a\n> \t- b\n>   1. c",
     );
   });
 
   test("引用の記号の後ろをタブ文字にした箇条書きでも、項目を、1つだけ浅くすること", () => {
     expect(outdented({ doc: ">\t- a\n>\t  - b\n>\t- c", anchor: 12 })).toBe(
-      ">   - a\n>   - b\n>   - c",
+      ">\t- a\n>   - b\n>\t- c",
     );
     expect(outdented({ doc: ">\t>\t- a\n>\t>\t  - b", anchor: 17 })).toBe(
-      ">   >   - a\n>   >   - b",
+      ">\t>\t- a\n>   >   - b",
     );
   });
 
   test("引用の記号の後ろがタブ文字でも、コードブロックを持つ項目の中に、次の項目を入れること", () => {
     const doc = ">\t- a\n>\t  ~~~\n>\t  x\n>\t  ~~~\n>\t- b";
     const result = indented({ doc, anchor: doc.length });
-    expect(result).toBe(">   - a\n>     ~~~\n>     x\n>     ~~~\n>     - b");
+    expect(result).toBe(">\t- a\n>\t  ~~~\n>\t  x\n>\t  ~~~\n>     - b");
     expect(listDepth(result)).toBe(2);
   });
 

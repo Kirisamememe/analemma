@@ -77,3 +77,34 @@ describe("箇条書きの中の Tab と Shift+Tab", () => {
     expect(tabbed({ doc: "- a\n- b", anchor: 3 })).toBe("- a\n- b");
   });
 });
+
+describe("箇条書きを動かした後のコード", () => {
+  test.each([
+    "- p\n- target\n- a\n  - b\n2. Makefile\n\n       all:\n       \t@echo ok",
+    " > - p\n > - target\n > - Makefile\n >\n >   ~~~make\n>   all:\n>   \t@echo ok\n >   ~~~",
+  ])("別の項目を動かしても、掲載するコードを保つこと(%j)", (doc) => {
+    expect(tabbed({ doc, anchor: doc.indexOf("target") })).toBe(
+      doc.replace("- target", "  - target"),
+    );
+  });
+
+  test("引用の記号の位置が行ごとに違っても、項目を動かすときにコードの中身を保つこと", () => {
+    const doc =
+      " > - p\n > - Makefile\n >\n >   ~~~make\n>   all:\n>   \t@echo ok\n >   ~~~";
+
+    const moved = tabbed({ doc, anchor: doc.indexOf("Makefile") });
+    expect(moved).toBe(
+      " > - p\n >   - Makefile\n >\n >     ~~~make\n>     all:\n>     \t@echo ok\n >     ~~~",
+    );
+    expect(untabbed({ doc: moved, anchor: moved.indexOf("Makefile") })).toBe(
+      doc,
+    );
+  });
+
+  test("項目の中で行をまたぐインラインコードのタブ文字を保つこと", () => {
+    const doc = "- first\n- a `x\n  \ty`";
+    expect(tabbed({ doc, anchor: doc.indexOf("a `") })).toBe(
+      "- first\n  - a `x\n    \ty`",
+    );
+  });
+});

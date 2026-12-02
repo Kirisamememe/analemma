@@ -23,7 +23,6 @@ export const displayColumn = (state: EditorState, position: number): number => {
   return countColumn(line.text.slice(0, position - line.from), TAB_WIDTH);
 };
 
-/** 記号と同じ行の、記号から4桁までの所で始まる、項目の中身を返す。 */
 const contentAfterMark = (
   state: EditorState,
   mark: SyntaxNode,
@@ -73,7 +72,7 @@ const itemAfter = (node: SyntaxNode | null): SyntaxNode | null =>
     : itemAfter(node.nextSibling);
 
 /** 引用の記号を飛ばして、直前にある箇条書きを返す。 */
-export const listBefore = (node: SyntaxNode | null): SyntaxNode | null => {
+const listBefore = (node: SyntaxNode | null): SyntaxNode | null => {
   if (node?.name === "QuoteMark") {
     return listBefore(node.prevSibling);
   }
@@ -82,7 +81,7 @@ export const listBefore = (node: SyntaxNode | null): SyntaxNode | null => {
 };
 
 /** 引用の記号を飛ばして、直後にある箇条書きを返す。 */
-export const listAfter = (node: SyntaxNode | null): SyntaxNode | null => {
+const listAfter = (node: SyntaxNode | null): SyntaxNode | null => {
   if (node?.name === "QuoteMark") {
     return listAfter(node.nextSibling);
   }

@@ -11,6 +11,7 @@ import {
   previousNeighbor,
   selectedItems,
 } from "./list-items";
+import { quoteBase } from "./list-quote";
 import { spacedIndentation } from "./list-tabs";
 
 /** 本文の1か所の書き換え。 */
@@ -76,26 +77,28 @@ const baseBefore = ({ item, selected }: Pick): SyntaxNode | null => {
     : previous;
 };
 
+const quoteOf = (state: EditorState, item: SyntaxNode): number =>
+  quoteBase(state, { item, line: state.doc.lineAt(item.from) });
+
+const markIndent = (state: EditorState, item: SyntaxNode): number =>
+  displayColumn(state, markStart(item)) - quoteOf(state, item);
+
+const contentIndent = (state: EditorState, item: SyntaxNode): number =>
+  contentDisplay(state, item) - quoteOf(state, item);
+
 const deeper = (state: EditorState, pick: Pick): number => {
   const base = baseBefore(pick);
 
   return base === null
     ? 0
-    : Math.max(
-        0,
-        contentDisplay(state, base) -
-          displayColumn(state, markStart(pick.item)),
-      );
+    : Math.max(0, contentIndent(state, base) - markIndent(state, pick.item));
 };
 
 const shallower = (state: EditorState, { item }: Pick): number => {
   const parent = item.parent?.parent;
 
   return parent?.name === "ListItem"
-    ? Math.min(
-        0,
-        columnOf(state, markStart(parent)) - columnOf(state, markStart(item)),
-      )
+    ? Math.min(0, markIndent(state, parent) - markIndent(state, item))
     : 0;
 };
 
@@ -106,8 +109,7 @@ const insideAfterDeeper = (
   const outer = previousNeighbor(item);
 
   return outer !== null &&
-    displayColumn(state, markStart(item)) + delta >=
-      contentDisplay(state, outer)
+    markIndent(state, item) + delta >= contentIndent(state, outer)
     ? { outer, inner: item }
     : undefined;
 };
@@ -118,13 +120,8 @@ const insideAfterShallower = (
 ): Nesting | undefined => {
   const inner = nextNeighbor(item);
 
-  const removed =
-    displayColumn(state, markStart(item)) -
-    displayColumn(state, markStart(item) + delta);
-
   return inner !== null &&
-    displayColumn(state, markStart(inner)) >=
-      contentDisplay(state, item) - removed
+    markIndent(state, inner) >= contentIndent(state, item) + delta
     ? { outer: item, inner }
     : undefined;
 };
@@ -152,10 +149,18 @@ const changeOn = (line: Line, shift: Shift): Edit[] => {
 const changesFor = (state: EditorState, shift: Shift): Edit[] => {
   const first = state.doc.lineAt(shift.item.from).number;
   const last = state.doc.lineAt(shift.item.to).number;
+  const base = quoteOf(state, shift.item);
 
-  return Array.from({ length: last - first + 1 }, (_, index) =>
-    changeOn(state.doc.line(first + index), shift),
-  ).flat();
+  return Array.from({ length: last - first + 1 }, (_, index) => {
+    const line = state.doc.line(first + index);
+    const offset = quoteBase(state, { item: shift.item, line }) - base;
+
+    return changeOn(line, {
+      ...shift,
+      column: shift.column + offset,
+      content: shift.content + offset,
+    });
+  }).flat();
 };
 
 const interruptsParagraph = (
@@ -197,7 +202,11 @@ const shiftsOf = (state: EditorState, direction: Direction): Shift[] => {
 const shiftItems =
   (direction: Direction): StateCommand =>
   ({ dispatch, state: written }) => {
-    const spaced = written.changes(spacedIndentation(written));
+    const moving = shiftsOf(written, direction)
+      .filter(({ delta }) => delta !== 0)
+      .map(({ item }) => item);
+
+    const spaced = written.changes(spacedIndentation(written, moving));
     const state = written.update({ changes: spaced }).state;
     const shifts = shiftsOf(state, direction);
 

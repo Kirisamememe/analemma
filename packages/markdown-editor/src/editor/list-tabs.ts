@@ -2,13 +2,8 @@ import { countColumn, type EditorState, type Line } from "@codemirror/state";
 import type { SyntaxNode } from "@lezer/common";
 
 import { QUOTE_BLOCK } from "../syntax/block-quote";
-import {
-  contentDisplay,
-  displayColumn,
-  listAfter,
-  listBefore,
-  selectedItems,
-} from "./list-items";
+import { contentDisplay, displayColumn } from "./list-items";
+import { quoteBase } from "./list-quote";
 import { wholeSyntaxTree } from "./markdown-language";
 
 /** 字下げのタブ文字を、空白に書き換える1か所。 */
@@ -69,32 +64,16 @@ const CODE_INDENT = 4;
 const BLANKS = new Set([" ", TAB]);
 const MARKS = new Set(["ListMark", "QuoteMark"]);
 const CONTAINERS = new Set(["ListItem", QUOTE_BLOCK]);
-const LISTS = new Set(["BulletList", "OrderedList"]);
 
 const VERBATIM = new Set([
   "FencedCode",
   "CodeBlock",
   "HTMLBlock",
   "CommentBlock",
+  "InlineCode",
 ]);
 
 const TABS = /\t/gv;
-
-const outermostList = (node: SyntaxNode): SyntaxNode | undefined =>
-  (node.parent === null ? undefined : outermostList(node.parent)) ??
-  (LISTS.has(node.name) ? node : undefined);
-
-const firstList = (list: SyntaxNode): SyntaxNode => {
-  const before = listBefore(list.prevSibling);
-
-  return before === null ? list : firstList(before);
-};
-
-const lastList = (list: SyntaxNode): SyntaxNode => {
-  const after = listAfter(list.nextSibling);
-
-  return after === null ? list : lastList(after);
-};
 
 const containerOf = (node: SyntaxNode | null): SyntaxNode | null =>
   node === null || CONTAINERS.has(node.name) ? node : containerOf(node.parent);
@@ -107,19 +86,6 @@ const linesIn = (state: EditorState, { from, to }: Span): Line[] =>
     state.doc.lineAt(from).number,
     state.doc.lineAt(to).number,
   ).map((number) => state.doc.line(number));
-
-/** 選択にある項目の、一番外の箇条書きと、それに続く箇条書きの範囲を集める。 */
-const listSpans = (state: EditorState): Span[] => {
-  const spans = selectedItems(state).flatMap((item): Span[] => {
-    const list = outermostList(item);
-
-    return list === undefined
-      ? []
-      : [{ from: firstList(list).from, to: lastList(list).to }];
-  });
-
-  return [...new Map(spans.map((span) => [span.from, span])).values()];
-};
 
 const isClosed = ({ firstChild, lastChild }: SyntaxNode): boolean =>
   lastChild?.name === "CodeMark" &&
@@ -191,7 +157,12 @@ const baseOf = ({ block, line }: Placed, { marks, state }: Reading): number => {
   const { quoteEnd } = prefixOf(line, marks);
 
   if (container?.name === "ListItem") {
-    return contentDisplay(state, container);
+    const first = state.doc.lineAt(container.from);
+    return (
+      contentDisplay(state, container) -
+      quoteBase(state, { item: container, line: first }) +
+      quoteBase(state, { item: container, line })
+    );
   }
 
   return quoteEnd === undefined ? 0 : quoteContent(line, quoteEnd);
@@ -257,5 +228,7 @@ const editsIn = (state: EditorState, span: Span): TabEdit[] => {
 };
 
 /** 選択にある箇条書きの、字下げのタブ文字を、桁を変えずに空白にする書き換えを返す。 */
-export const spacedIndentation = (state: EditorState): TabEdit[] =>
-  listSpans(state).flatMap((span) => editsIn(state, span));
+export const spacedIndentation = (
+  state: EditorState,
+  spans: readonly Span[],
+): TabEdit[] => spans.flatMap((span) => editsIn(state, span));

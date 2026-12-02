@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 
 import { createMarkdown, toHtml } from "@analemma/markdown-parser";
 
+import { selectedItems } from "../list-items";
 import { spacedIndentation } from "../list-tabs";
 import { markdownLanguage } from "../markdown-language";
 
@@ -11,14 +12,17 @@ const markdown = createMarkdown();
 const htmlOf = (doc: string): string =>
   toHtml(markdown.render(markdown.parse(doc)).tree);
 
-const spaced = (doc: string, anchor = 0): string => {
+const spaced = (doc: string, anchor?: number): string => {
   const state = EditorState.create({
     doc,
     extensions: [markdownLanguage.extension],
-    selection: { anchor },
+    selection:
+      anchor === undefined ? { anchor: 0, head: doc.length } : { anchor },
   });
 
-  return state.update({ changes: spacedIndentation(state) }).state.sliceDoc();
+  return state
+    .update({ changes: spacedIndentation(state, selectedItems(state)) })
+    .state.sliceDoc();
 };
 
 describe("箇条書きの字下げのタブ文字", () => {
@@ -62,15 +66,15 @@ describe("箇条書きの字下げのタブ文字", () => {
     expect(spaced("- a\n  2.\tb")).toBe("- a\n  2.\tb");
   });
 
-  test("引用の中で、書き方の違う箇条書きが続いていても、続く箇条書きを、書き換えること", () => {
+  test("引用の中で選んだ項目の字下げだけを書き換えること", () => {
     expect(spaced("> - a\n> \t- b\n> 1. c\n> \t- d", 2)).toBe(
-      "> - a\n>   - b\n> 1. c\n>   - d",
+      "> - a\n>   - b\n> 1. c\n> \t- d",
     );
   });
 
   test("引用の中の箇条書きの、最初の行の、引用の記号の後ろのタブ文字も、空白にすること", () => {
     expect(spaced(">\t- a\n>\t  - b\n>\t- c", 3)).toBe(
-      ">   - a\n>     - b\n>   - c",
+      ">   - a\n>     - b\n>\t- c",
     );
   });
 
@@ -86,9 +90,9 @@ describe("箇条書きの字下げのタブ文字", () => {
     );
   });
 
-  test("選択にある箇条書きと、それに続く箇条書きだけを、書き換えること", () => {
+  test("選択にある項目と、その中の項目だけを書き換えること", () => {
     expect(spaced("- a\n\t- b\n1. c\n\t- d\n\n段落\n\n- e\n\t- f", 0)).toBe(
-      "- a\n    - b\n1. c\n    - d\n\n段落\n\n- e\n\t- f",
+      "- a\n    - b\n1. c\n\t- d\n\n段落\n\n- e\n\t- f",
     );
   });
 
