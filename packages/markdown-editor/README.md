@@ -61,7 +61,7 @@ editor.destroy();
 | `editor.value()`                       | 今の本文を返す                                                                                  |
 | `editor.isChanged()`                   | 本文が、最後に保存した本文と違うかを返す。`onChange` の中で呼べば、保存のボタンを切り替えられる |
 | `editor.markSaved(保存した本文)`       | 保存した本文を知らせる。保存している間に打った文字は、まだ保存していない変更として残る          |
-| `editor.insertBlock(ブロック)`         | カーソルのある行の隣に、ブロック(`::image{#id}` など)を差し込む                                 |
+| `editor.insertBlock(ブロック)`         | カーソルのある行か、その行を含むブロックの隣に、ブロック(`::image{#id}` など)を差し込む         |
 | `editor.moveTo(位置)`                  | 本文の中の位置(文字の番号)へ、カーソルを移し、画面の真ん中に出す                                |
 | `editor.setSourceWrapping(折り返すか)` | ソースエディタの折り返しを切り替える                                                            |
 

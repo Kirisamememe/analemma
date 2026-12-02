@@ -4,21 +4,20 @@ import type { SyntaxNode } from "@lezer/common";
 import type { Span } from "../wysiwyg/looks/planning";
 import { wholeSyntaxTree } from "./markdown-language";
 
-const UNBROKEN = new Set([
-  "CommentBlock",
-  "FencedCode",
-  "HTMLBlock",
-  "LeafDirective",
-  "ProcessingInstructionBlock",
-  "SetextHeading1",
-  "SetextHeading2",
-  "Table",
-]);
-
+const LISTS = new Set(["BulletList", "OrderedList"]);
 const SEPARATION = 2;
 
-const unbrokenAround = (node: SyntaxNode | null): SyntaxNode | null =>
-  node === null || UNBROKEN.has(node.name) ? node : unbrokenAround(node.parent);
+const childAt = (parent: SyntaxNode, { from, to }: Span): SyntaxNode | null => {
+  const child = parent.childAfter(from);
+
+  return child !== null && child.from <= to ? child : null;
+};
+
+const unitAt = (state: EditorState, line: Span): SyntaxNode | null => {
+  const block = childAt(wholeSyntaxTree(state).topNode, line);
+
+  return block !== null && LISTS.has(block.name) ? childAt(block, line) : block;
+};
 
 const isOpenFence = (node: SyntaxNode): boolean =>
   node.name === "FencedCode" && node.getChildren("CodeMark").length < 2;
@@ -27,18 +26,14 @@ const placeOf = (state: EditorState): Span => {
   const { doc, selection } = state;
   const at = selection.main.to;
   const line = doc.lineAt(at);
-  const tree = wholeSyntaxTree(state);
+  const unit = unitAt(state, line);
 
-  const node =
-    unbrokenAround(tree.resolveInner(at, -1)) ??
-    unbrokenAround(tree.resolveInner(line.to, -1));
-
-  if (node === null && line.text.trim() === "") {
+  if (unit === null && line.text.trim() === "") {
     return { from: line.from, to: line.to };
   }
 
-  const { from, to } = node ?? line;
-  const isBefore = at <= from || (node !== null && isOpenFence(node));
+  const { from, to } = unit === null || unit.name === "Paragraph" ? line : unit;
+  const isBefore = at <= from || (unit !== null && isOpenFence(unit));
   const edge = isBefore ? doc.lineAt(from).from : doc.lineAt(to).to;
 
   return { from: edge, to: edge };
@@ -52,7 +47,7 @@ const breaksAtEnd = (text: string): number =>
         text.slice(text.trimEnd().length).split("\n").length - 1,
       );
 
-/** カーソルのある行の隣に、ブロックを1つ差し込む変更を作る。 */
+/** カーソルのある行か、その行を含むブロックの隣に、ブロックを1つ差し込む変更を作る。 */
 export const blockInsertion = (
   state: EditorState,
   block: string,

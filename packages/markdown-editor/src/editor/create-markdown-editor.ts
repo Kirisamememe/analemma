@@ -60,7 +60,7 @@ export type MarkdownEditor = {
   readonly isChanged: () => boolean;
   /** 保存した本文を知らせる。 */
   readonly markSaved: (saved: string) => void;
-  /** 最後に操作したエディタの、カーソルのある行の隣に、ブロックを差し込む。 */
+  /** 最後に操作したエディタの、カーソルのある行か、その行を含むブロックの隣に、ブロックを差し込む。 */
   readonly insertBlock: (block: string) => void;
   /** 本文の中の位置へ、カーソルを移す。 */
   readonly moveTo: (position: number) => void;
