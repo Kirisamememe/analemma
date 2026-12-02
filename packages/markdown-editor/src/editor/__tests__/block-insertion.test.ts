@@ -74,8 +74,15 @@ describe("ブロックの差し込み", () => {
     expect(inserted("a\n\n^```\nb\n```")).toBe("a\n\n::x\n\n^```\nb\n```");
   });
 
-  test("閉じていないコードブロックでは、その前に置くこと", () => {
-    expect(inserted("a\n\n```\nb^\n\nc")).toBe("a\n\n::x\n\n^```\nb\n\nc");
+  test.each([
+    ["コードブロック", "```\nb^\n\nc"],
+    ["HTML のコメント", "<!--\nb^\n\nc"],
+    ["HTML のブロック", "<pre>\nb^\n\nc"],
+    ["HTML の処理命令", "<?b\nc^"],
+  ])("閉じていない%sでは、その前に置くこと", (_name, scene) => {
+    expect(inserted(`a\n\n${scene}`)).toBe(
+      `a\n\n::x\n\n^${scene.replace(CURSOR, "")}`,
+    );
   });
 
   test.each([

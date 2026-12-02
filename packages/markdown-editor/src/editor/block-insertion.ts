@@ -2,7 +2,7 @@ import type { EditorState, TransactionSpec } from "@codemirror/state";
 import type { SyntaxNode } from "@lezer/common";
 
 import type { Span } from "../wysiwyg/looks/planning";
-import { wholeSyntaxTree } from "./markdown-language";
+import { markdownLanguage, wholeSyntaxTree } from "./markdown-language";
 
 const LISTS = new Set(["BulletList", "OrderedList"]);
 const SEPARATION = 2;
@@ -19,8 +19,12 @@ const unitAt = (state: EditorState, line: Span): SyntaxNode | null => {
   return block !== null && LISTS.has(block.name) ? childAt(block, line) : block;
 };
 
-const isOpenFence = (node: SyntaxNode): boolean =>
-  node.name === "FencedCode" && node.getChildren("CodeMark").length < 2;
+const takesInNext = (text: string): boolean => {
+  const next = `${text}\n\n.`;
+  const last = markdownLanguage.parser.parse(next).topNode.lastChild;
+
+  return last === null || last.from < next.length - 1;
+};
 
 const placeOf = (state: EditorState): Span => {
   const { doc, selection } = state;
@@ -33,7 +37,7 @@ const placeOf = (state: EditorState): Span => {
   }
 
   const { from, to } = unit === null || unit.name === "Paragraph" ? line : unit;
-  const isBefore = at <= from || (unit !== null && isOpenFence(unit));
+  const isBefore = at <= from || takesInNext(state.sliceDoc(from, to));
   const edge = isBefore ? doc.lineAt(from).from : doc.lineAt(to).to;
 
   return { from: edge, to: edge };
