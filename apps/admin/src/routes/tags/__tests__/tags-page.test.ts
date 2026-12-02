@@ -33,13 +33,17 @@ test("画像一覧からタグ管理を開き、使用件数を確かめてナ�
     routes: server.routes,
   });
 
-  await user.click(await screen.findByRole("link", { name: "タグ管理" }));
+  await user.click(
+    await within(await screen.findByRole("main")).findByRole("link", {
+      name: "タグ管理",
+    }),
+  );
   const row = await findRow("山");
   expect(history.location.pathname).toBe("/tags");
   expect(
     within(screen.getByRole("main")).getByRole("heading", {
       level: 1,
-      name: "タグ",
+      name: "タグ管理",
     }),
   ).toBeDefined();
   expect(screen.queryByRole("link", { name: "一覧へ" })).toBeNull();
@@ -54,7 +58,7 @@ test("画像一覧からタグ管理を開き、使用件数を確かめてナ�
   );
 
   expect(
-    nav.getByRole("link", { current: "page", name: "タグ" }),
+    nav.getByRole("link", { current: "page", name: "タグ管理" }),
   ).toBeDefined();
   expect(nav.getByRole("link", { current: false, name: "画像" })).toBeDefined();
   await user.click(nav.getByRole("link", { name: "画像" }));

@@ -45,7 +45,7 @@ export const RegularTagSection = ({
           <Heading level={2}>{t("tagManager.regularTitle")}</Heading>
         </TransitionItem>
       )}
-      <ActionList>
+      <ActionList card>
         {tags.map((tag) => (
           <TransitionItem as="li" key={tag.id} name={tagTransitionName(tag.id)}>
             <TagRow

@@ -70,8 +70,10 @@ export const TagRow = ({
     else onPin(id, name);
   };
 
+  const isFramed = !pinned;
+
   return (
-    <ActionListRow card={pinned}>
+    <ActionListRow card={pinned} framed={isFramed}>
       <Stack gap={1}>
         <Text as="span" variant="label">
           {name}
@@ -95,24 +97,22 @@ export const TagRow = ({
         </Button>
         <Button
           size="sm"
+          icon="pencil"
           aria-label={t("tagManager.renameTag", { name })}
           onPress={() => {
             onEdit({ kind: "rename", name, id });
           }}
-        >
-          {t("tagManager.renameAction")}
-        </Button>
+        />
         {imageCount === 0 && (
           <Button
             size="sm"
             tone="danger"
+            icon="trash-2"
             aria-label={t("tagManager.deleteTag", { name })}
             onPress={() => {
               onEdit({ kind: "delete", name, id });
             }}
-          >
-            {t("tagManager.deleteAction")}
-          </Button>
+          />
         )}
       </Cluster>
     </ActionListRow>
