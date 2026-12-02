@@ -32,11 +32,16 @@ const MAX_GAP = 4;
 const CONTAINERS = /[^\t >]/gv;
 const QUOTES = /^(?:[\t ]*> ?)*/v;
 const BLANKS = /^[\t ]*/v;
+const BLANK = /^[\t ]$/v;
 const NO_TEXT = /^[\t >]*$/v;
 const BODY = /^(?<gap>[\t ]*)(?<task>\[[ Xx]\](?:[\t ]+|$))?/v;
 const CODE = new Set(["FencedCode", "HTMLBlock", "CommentBlock"]);
 const LIST_MARK = "ListMark";
 const MARKS = new Set([LIST_MARK, "QuoteMark"]);
+
+// ----------------------------------------------------------------------------
+// 記号の読み取り
+// ----------------------------------------------------------------------------
 
 const markedAt = (state: EditorState, position: number): Marked | undefined => {
   const line = state.doc.lineAt(position);
@@ -84,12 +89,21 @@ const bodyOf = (state: EditorState, mark: SyntaxNode) => {
   };
 };
 
+const contentStart = (state: EditorState, mark: SyntaxNode): number =>
+  mark.name === LIST_MARK
+    ? bodyOf(state, mark).start
+    : mark.to + Number(BLANK.test(state.sliceDoc(mark.to, mark.to + 1)));
+
 const replaced = ({ from, insert, to }: Edit, after = ""): TransactionSpec => ({
   changes: { from, to, insert: `${insert}${after}` },
   selection: { anchor: from + insert.length },
   scrollIntoView: true,
   userEvent: "input",
 });
+
+// ----------------------------------------------------------------------------
+// 箇条書きの Enter
+// ----------------------------------------------------------------------------
 
 const nextItem = (state: EditorState, mark: SyntaxNode): string => {
   const { gap, task } = bodyOf(state, mark);
@@ -163,6 +177,10 @@ const enteredItem = (
       });
 };
 
+// ----------------------------------------------------------------------------
+// 引用の Enter
+// ----------------------------------------------------------------------------
+
 const endedQuote = (
   state: EditorState,
   mark: SyntaxNode,
@@ -205,6 +223,10 @@ const enteredQuote = (
   );
 };
 
+// ----------------------------------------------------------------------------
+// 命令とキー
+// ----------------------------------------------------------------------------
+
 /** Enter で、箇条書きの次の項目を始めるか、引用を続け、中身が無ければ終える命令。 */
 export const continueMark: StateCommand = ({ dispatch, state }) => {
   const marked = markedAt(state, state.selection.main.from);
@@ -228,7 +250,35 @@ export const continueMark: StateCommand = ({ dispatch, state }) => {
   return entered !== undefined;
 };
 
-/** 箇条書きと引用の Enter を割り当てる拡張。 */
+/** Backspace で、カーソルの直前にある、箇条書きか引用の記号をまとめて消す命令。 */
+export const deleteMark: StateCommand = ({ dispatch, state }) => {
+  const { empty, from } = state.selection.main;
+  const marked = markedAt(state, from);
+
+  if (
+    !empty ||
+    marked === undefined ||
+    marked.code ||
+    state.readOnly ||
+    from === marked.mark.to ||
+    from !== contentStart(state, marked.mark)
+  ) {
+    return false;
+  }
+
+  dispatch(
+    state.update({
+      changes: { from: marked.mark.from, to: from },
+      scrollIntoView: true,
+      userEvent: "delete.backward",
+    }),
+  );
+
+  return true;
+};
+
+/** 箇条書きと引用の Enter と Backspace を割り当てる拡張。 */
 export const markKeys: Extension = keymap.of([
   { key: "Enter", run: continueMark },
+  { key: "Backspace", run: deleteMark },
 ]);

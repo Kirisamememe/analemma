@@ -1,7 +1,7 @@
 import { EditorState, type StateCommand } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
-import { continueMark } from "../mark-keys";
+import { continueMark, deleteMark } from "../mark-keys";
 import { markdownLanguage } from "../markdown-language";
 
 const CURSOR = "|";
@@ -29,6 +29,7 @@ const run =
   };
 
 const entered = run(continueMark);
+const deleted = run(deleteMark);
 
 describe("箇条書きの Enter", () => {
   test("番号つきの項目の末尾では、次の番号で、同じ字下げの項目を始めること", () => {
@@ -136,5 +137,44 @@ describe("引用の Enter", () => {
   test("記号より前と、記号の無い行では、何もしないこと", () => {
     expect(entered("|> a")).toBe(undefined);
     expect(entered("> a\nb|")).toBe(undefined);
+  });
+});
+
+describe("記号を消す Backspace", () => {
+  test("箇条書きの中身の初めでは、字下げを残して、記号を消すこと", () => {
+    expect(deleted("- |a")).toBe("|a");
+    expect(deleted("10. |a")).toBe("|a");
+    expect(deleted("-   |a")).toBe("|a");
+    expect(deleted("- a\n  - |")).toBe("- a\n  |");
+  });
+
+  test("タスクリストでは、チェックボックスも一緒に消すこと", () => {
+    expect(deleted("- [x] |a")).toBe("|a");
+  });
+
+  test("後ろの項目の番号を書き換えないこと", () => {
+    expect(deleted("1. |a\n2. b")).toBe("|a\n2. b");
+  });
+
+  test("引用の中身の初めでは、一番内側の記号を消すこと", () => {
+    expect(deleted("> |a")).toBe("|a");
+    expect(deleted("> > |a")).toBe("> |a");
+    expect(deleted("> a\n> |b")).toBe("> a\n|b");
+  });
+
+  test("箇条書きと引用が重なるときは、カーソルに近い記号だけを消すこと", () => {
+    expect(deleted("> - |a")).toBe("> |a");
+    expect(deleted("- > |a")).toBe("- |a");
+    expect(deleted("- - |a")).toBe("- |a");
+  });
+
+  test("中身の初めのほか、コードの中、記号の無い行では、何もしないこと", () => {
+    expect(deleted("- a|")).toBe(undefined);
+    expect(deleted("-|")).toBe(undefined);
+    expect(deleted("-  | a")).toBe(undefined);
+    expect(deleted(">  |a")).toBe(undefined);
+    expect(deleted("> - a\n>   |b")).toBe(undefined);
+    expect(deleted("> ```\n> |x\n> ```")).toBe(undefined);
+    expect(deleted("|段落")).toBe(undefined);
   });
 });
