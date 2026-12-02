@@ -2,7 +2,10 @@ import { EditorState } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
 import { markdownLanguage } from "../../../editor/markdown-language";
+import { definitions } from "../../looks/definitions";
 import { planTableBlocks } from "../table-blocks";
+import { tableSizes } from "../table-metrics";
+import { tableWidget } from "../table-widget";
 
 const TABLE = "| a |\n| - |\n| 1 |";
 
@@ -42,5 +45,42 @@ describe("部品に置き換えて描く表", () => {
     const head = "本文の段落。\n\n".repeat(600);
 
     expect(blocksIn(`${head}${TABLE}`)).toHaveLength(1);
+  });
+});
+
+describe("表の外にある参照の定義", () => {
+  const source = "| [A][a] |\n| --- |\n| [^n] |";
+  const sizes = tableSizes(16);
+
+  const widget = (state: EditorState) =>
+    tableWidget({ source, names: state.field(definitions) }, sizes);
+
+  const state = EditorState.create({
+    doc: source,
+    extensions: [markdownLanguage.extension, definitions],
+  });
+
+  test.each(["[a]: /a", "[^n]: 注"])(
+    "定義 %s を足した時と消した時に、表を描き直すこと",
+    (definition) => {
+      const added = state.update({
+        changes: { from: source.length, insert: `\n\n${definition}` },
+      }).state;
+
+      const removed = added.update({
+        changes: { from: source.length, to: added.doc.length },
+      }).state;
+
+      expect(widget(added).eq(widget(state))).toBe(false);
+      expect(widget(removed).eq(widget(added))).toBe(false);
+    },
+  );
+
+  test("表の外の段落を編集しても、同じ定義を使う表は描き直さないこと", () => {
+    const next = state.update({
+      changes: { from: source.length, insert: "\n\n本文" },
+    }).state;
+
+    expect(widget(next).eq(widget(state))).toBe(true);
   });
 });

@@ -23,6 +23,10 @@ const SPACE = "var(--mde-space, 1rem)";
 const times = (value: string, factor: number): string =>
   `calc(${value} * ${String(factor)})`;
 
+const LIST_WIDTH = "calc(var(--mde-list-width, 4) * var(--mde-list-unit))";
+const HANGING = `calc(${LIST_WIDTH} + var(--mde-list-inner, 0) * var(--mde-list-unit))`;
+const LIST_INDENT = "calc(var(--mde-list-indent, 0) * var(--mde-list-unit))";
+
 const ROUND = times(SPACE, 0.6);
 const ROW = times(SIZE, TABLE_ROW_RATIO);
 const TABLE_LINE = times(SIZE, TABLE_LINE_RATIO);
@@ -32,10 +36,16 @@ const SIDES = `inset 1px 0 0 ${LINE}, inset -1px 0 0 ${LINE}`;
 
 /** WYSIWYG エディタの見た目。 */
 export const wysiwygTheme = EditorView.theme({
+  "@property --mde-list-unit": {
+    syntax: '"<length>"',
+    inherits: "true",
+    initialValue: "0px",
+  },
   "&": { color: INK },
   "&.cm-focused": { outline: "none" },
   ".cm-scroller": { fontFamily: SANS },
   ".cm-content": {
+    "--mde-list-unit": "1ch",
     minWidth: "0",
     maxWidth: MEASURE,
     margin: "0 auto",
@@ -66,11 +76,30 @@ export const wysiwygTheme = EditorView.theme({
   ".mde-footnote": { color: ACCENT, fontSize: "0.8em", verticalAlign: "super" },
   ".mde-blank": { lineHeight: times(SIZE, 1.15) },
   ".mde-blank-tight": { lineHeight: times(SIZE, 0.85) },
-  ".mde-bullet": {
+  ".cm-line.mde-list": {
+    paddingInlineStart: `calc(var(--mde-quote-indent, 0px) + ${LIST_INDENT} + ${HANGING})`,
+    textIndent: `calc(-1 * ${HANGING})`,
+  },
+  ".cm-line.mde-list-continuation": {
+    textIndent: "var(--mde-list-code-spaces, 0px)",
+  },
+  ".mde-list-marker": {
     display: "inline-block",
-    width: "1ch",
+    inlineSize: LIST_WIDTH,
+    boxSizing: "border-box",
+    paddingInlineEnd: "calc(0.5 * var(--mde-list-unit))",
+    fontSize: SIZE,
+    fontFamily: SANS,
+    textAlign: "end",
+    textIndent: "0",
+    fontVariantNumeric: "tabular-nums",
+  },
+  ".mde-bullet, .mde-task": { "--mde-list-width": "4" },
+  ".mde-list-task .mde-task": {
+    marginInlineEnd: `calc(${LIST_WIDTH} - ${SIZE})`,
+  },
+  ".mde-bullet": {
     color: MUTED,
-    textAlign: "center",
   },
   ".mde-task": {
     width: SIZE,
@@ -80,6 +109,7 @@ export const wysiwygTheme = EditorView.theme({
     accentColor: ACCENT,
   },
   ".mde-quote": {
+    "--mde-quote-indent": SPACE,
     paddingLeft: SPACE,
     boxShadow: `inset 3px 0 0 ${LINE}`,
     color: MUTED,

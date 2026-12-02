@@ -1,9 +1,10 @@
-import { EditorState } from "@codemirror/state";
+import {
+  markdownSyntax,
+  tableContent,
+  type Definitions,
+} from "@analemma/markdown-parser/syntax";
 
-import { markdownLanguage } from "../../editor/markdown-language";
-import type { Definitions } from "../looks/definitions";
-import { planInlineLooks } from "../looks/plan-looks";
-import { indexLooks, type LookIndex } from "./table-runs";
+import { cellRuns, type Run } from "./table-runs";
 import { readTable, type TableRow, type TableShape } from "./table-shape";
 
 /** 表を描く元になるもの。 */
@@ -20,8 +21,8 @@ export type Drawing = {
   readonly source: string;
   /** 表の形。 */
   readonly shape: TableShape;
-  /** 表の記法に重ねる見た目。 */
-  readonly looks: LookIndex;
+  /** 行の開始位置から引く、列ごとの中身。 */
+  readonly cells: ReadonlyMap<number, readonly Run[][]>;
 };
 
 /** 描く行。 */
@@ -71,23 +72,28 @@ export const drawingOf = ({
   names,
   source,
 }: TableMaterial): Drawing | undefined => {
-  const shape = readTable(source);
+  const table = markdownSyntax
+    .parseFragment(source, names.links)
+    .topNode.getChild("Table");
 
-  return shape === undefined
-    ? undefined
-    : {
-        source,
-        shape,
-        looks: indexLooks(
-          planInlineLooks(
-            EditorState.create({
-              doc: source,
-              extensions: [markdownLanguage.extension],
-            }),
-            names,
-          ),
-        ),
-      };
+  const shape = readTable(source, table);
+
+  if (table === null || shape === undefined) {
+    return undefined;
+  }
+
+  const content = tableContent(table, { source, names });
+  const cells = new Map<number, Run[][]>();
+
+  for (const [index, row] of [shape.header, ...shape.rows].entries()) {
+    const values = content.children[index]?.children ?? [];
+    cells.set(
+      row.from,
+      values.map((cell) => cellRuns(cell.children, source)),
+    );
+  }
+
+  return { source, shape, cells };
 };
 
 /** 表の記法を、見出しと区切りの行と、中身の行に分ける。 */

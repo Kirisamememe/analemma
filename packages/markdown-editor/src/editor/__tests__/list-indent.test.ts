@@ -87,6 +87,18 @@ const indented = (scene: Scene): string => pressed(indentListItem, scene).doc;
 
 const outdented = (scene: Scene): string => pressed(outdentListItem, scene).doc;
 
+test("A だけを浅くすると、空行の後ろの B は元の番号と字下げで独立したリストになること", () => {
+  const doc = "  - p\n    1. A\n\n    2. B";
+  const after = pressed(outdentListItem, { doc, anchor: doc.indexOf("A") });
+
+  expect(after.doc).toBe("  - p\n  1. A\n\n    2. B");
+  expect(published(after.doc)).toMatchObject([
+    { type: "list", ordered: false },
+    { type: "list", ordered: true, start: 1, children: [{ type: "listItem" }] },
+    { type: "list", ordered: true, start: 2, children: [{ type: "listItem" }] },
+  ]);
+});
+
 describe("箇条書きの項目を深くする", () => {
   test("前の項目の、中身が始まる位置まで、字下げすること", () => {
     expect(indented({ doc: "- a\n- b", anchor: 7 })).toBe("- a\n  - b");
@@ -110,12 +122,10 @@ describe("箇条書きの項目を深くする", () => {
     );
   });
 
-  test("字下げだけで書いたコードブロックの後ろに入る番号つきの項目は、空行を挟んでいても、番号を 1 にすること", () => {
-    expect(indented({ doc: "1. a\n\n       x\n\n2. b", anchor: 17 })).toBe(
-      "1. a\n\n       x\n\n   1. b",
-    );
-    expect(itemCount("1. a\n\n       x\n\n   1. b")).toBe(2);
-    expect(itemCount("1. a\n\n       x\n\n   2. b")).toBe(1);
+  test("空行で区切った字下げの段落の後ろでは、動かした項目の番号を保つこと", () => {
+    const result = indented({ doc: "1. a\n\n       x\n\n2. b", anchor: 17 });
+    expect(result).toBe("1. a\n\n       x\n\n   2. b");
+    expect(itemCount(result)).toBe(2);
   });
 
   test("番号つきのタスクリストの項目も、番号を 1 にすること", () => {
@@ -168,7 +178,7 @@ describe("箇条書きの項目を深くする", () => {
 
   test("深くした番号つきの項目を、公開サイトと同じ解析器も、入れ子の箇条書きとして読むこと", () => {
     expect(listDepth(indented({ doc: "1. a\n2. b", anchor: 9 }))).toBe(2);
-    expect(listDepth("1. a\n   2. b")).toBe(1);
+    expect(listDepth("1. a\n   2. b")).toBe(2);
   });
 
   test("中身の無い項目も、字下げし、カーソルを、記号の後ろに保つこと", () => {
@@ -283,27 +293,26 @@ describe("箇条書きの項目を浅くする", () => {
     ).toEqual(["- a\n  1. x\n2. y", "1. a\n   1. x\n2. y"]);
   });
 
-  test("浅くした項目の下に残る、次の番号つきの項目が、段落を終わらせるときは、その番号を 1 にすること", () => {
-    expect(
-      outdented({ doc: "1. a\n   1. x\n   2. y\n   3. z", anchor: 9 }),
-    ).toBe("1. a\n1. x\n   1. y\n   3. z");
-    expect(itemCount("1. a\n1. x\n   1. y\n   3. z")).toBe(4);
-    expect(itemCount("1. a\n1. x\n   2. y\n   3. z")).toBe(2);
+  test("浅くした項目の後ろの、選んでいない項目の番号と字下げを保つこと", () => {
+    const result = outdented({
+      doc: "1. a\n   1. x\n   2. y\n   3. z",
+      anchor: 9,
+    });
+
+    expect(result).toBe("1. a\n1. x\n   2. y\n   3. z");
+    expect(itemCount(result)).toBe(4);
   });
 
-  test("浅くした項目の下に残る項目が、書き方の違う箇条書きの項目でも、番号を 1 にすること", () => {
+  test("選んでいない項目が別の種類の箇条書きでも、番号と字下げを保つこと", () => {
     expect(outdented({ doc: "1. a\n   - x\n   2. b", anchor: 9 })).toBe(
-      "1. a\n- x\n   1. b",
+      "1. a\n- x\n   2. b",
     );
-    expect(itemCount("1. a\n- x\n   1. b")).toBe(3);
   });
 
-  test("タブで字下げした項目を浅くしても、下に残る次の項目の番号を 1 にすること", () => {
+  test("タブで字下げした項目を浅くしても、次の番号とタブを保つこと", () => {
     expect(outdented({ doc: "- a\n\t1. x\n\t2. y", anchor: 8 })).toBe(
-      "- a\n1. x\n\t1. y",
+      "- a\n1. x\n\t2. y",
     );
-    expect(itemCount("- a\n1. x\n\t1. y")).toBe(3);
-    expect(itemCount("- a\n1. x\n\t2. y")).toBe(2);
   });
 
   test("浅くした項目の中に入らない、次の項目の番号は、変えないこと", () => {
@@ -411,7 +420,7 @@ describe("字下げのタブ文字", () => {
     );
   });
 
-  test("字下げだけで書いたコードブロックを、項目と一緒に動かしても、コードの中身を保つこと", () => {
+  test("深く字下げした段落も、項目と一緒に動かすこと", () => {
     expect(indented({ doc: "- 0\n- a\n\n\t\tx", anchor: 6 })).toBe(
       "- 0\n  - a\n\n          x",
     );

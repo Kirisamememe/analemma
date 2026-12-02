@@ -10,6 +10,7 @@ import { Decoration, type DecorationSet, EditorView } from "@codemirror/view";
 import { wholeSyntaxTree } from "../../editor/markdown-language";
 import { focused } from "../focus";
 import { fontSize, measuredFontSize } from "../font-size";
+import { definitions } from "../looks/definitions";
 import { selectionTouches, type Span } from "../looks/planning";
 import { tableSizes } from "./table-metrics";
 import { tableWidget } from "./table-widget";
@@ -39,11 +40,12 @@ export const planTableBlocks = (
 
 const build = (state: EditorState): DecorationSet => {
   const sizes = tableSizes(state.field(fontSize));
+  const names = state.field(definitions);
 
   return Decoration.set(
     planTableBlocks(state, state.field(focused)).map(({ from, source, to }) =>
       Decoration.replace({
-        widget: tableWidget(source, sizes),
+        widget: tableWidget({ source, names }, sizes),
         block: true,
       }).range(from, to),
     ),
@@ -67,6 +69,7 @@ const drawnTables = StateField.define<DecorationSet>({
 /** WYSIWYG エディタの、選択が触れていない表を、描いた表に置き換える拡張。 */
 export const wysiwygTables = (): Extension => [
   focused,
+  definitions,
   measuredFontSize,
   drawnTables,
 ];

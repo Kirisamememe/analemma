@@ -1,6 +1,7 @@
 import type { SyntaxNode } from "@lezer/common";
 
-import { QUOTE_BLOCK } from "../../syntax/block-quote";
+import { QUOTE_BLOCK } from "@analemma/markdown-parser/syntax";
+
 import { figureLooks } from "../figures/figure-looks";
 import { tableLooks } from "../tables/table-looks";
 import type { Look } from "./look";
@@ -65,27 +66,8 @@ const headingLooks = (node: SyntaxNode, planning: Planning): Look[] => {
   ];
 };
 
-const listMarkLooks = (node: SyntaxNode, planning: Planning): Look[] => {
-  const item = node.parent;
-
-  if (item?.parent?.name !== "BulletList" || planning.touches(node)) {
-    return [];
-  }
-
-  return item.getChild("Task") === null
-    ? [
-        {
-          kind: "widget",
-          from: node.from,
-          to: node.to,
-          widget: { type: "bullet" },
-        },
-      ]
-    : hidden([withSpace(planning, node)]);
-};
-
 const taskMarkerLooks = (node: SyntaxNode, planning: Planning): Look[] =>
-  planning.touches(node)
+  planning.touches(lineSpan(planning, node))
     ? []
     : [
         {
@@ -133,8 +115,7 @@ const codeLooks = (node: SyntaxNode, planning: Planning): Look[] => {
   const lines: CodeLines = {
     first,
     last,
-    fences:
-      node.name === "FencedCode" ? [first, ...(closed ? [last] : [])] : [],
+    fences: [first, ...(closed ? [last] : [])],
     quiet,
   };
 
@@ -175,10 +156,8 @@ const BLOCKS: Readonly<
       name: "mde-quote",
     })),
   QuoteMark: quoteMarkLooks,
-  ListMark: listMarkLooks,
   TaskMarker: taskMarkerLooks,
   FencedCode: codeLooks,
-  CodeBlock: codeLooks,
   HorizontalRule: ruleLooks,
   Table: tableLooks,
   LeafDirective: figureLooks,

@@ -1,3 +1,4 @@
+import type { SyntaxNode } from "@lezer/common";
 import type {
   BlockContext,
   Element,
@@ -5,7 +6,8 @@ import type {
   MarkdownConfig,
 } from "@lezer/markdown";
 
-import { ATTRIBUTE } from "./directive-attributes";
+import type { DirectiveUse } from "../directives/directive-definition";
+import { ATTRIBUTE, attributesOf } from "./directive-attributes";
 
 /** directive の行の中の、部分ごとの終わりの位置。 */
 type DirectiveParts = {
@@ -181,4 +183,21 @@ export const directives: MarkdownConfig = {
       },
     },
   ],
+};
+
+/** directive のノードから名前と属性を読む。 */
+export const directiveHeader = (
+  node: SyntaxNode,
+  text: (from: number, to: number) => string,
+): DirectiveUse => {
+  const name = node.getChild("DirectiveName");
+  const attributes = node.getChild("DirectiveAttributes");
+
+  return {
+    name: name === null ? "" : text(name.from, name.to),
+    attributes:
+      attributes === null
+        ? {}
+        : attributesOf(text(attributes.from, attributes.to)),
+  };
 };

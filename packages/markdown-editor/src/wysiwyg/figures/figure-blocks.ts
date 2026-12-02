@@ -11,6 +11,7 @@ import type { SyntaxNode } from "@lezer/common";
 import { wholeSyntaxTree } from "../../editor/markdown-language";
 import { contentWidth, measuredContentWidth } from "../content-width";
 import { fontSize, measuredFontSize } from "../font-size";
+import { definitions } from "../looks/definitions";
 import { directiveDrawings } from "./directive-drawings";
 import { FIGURE_PADDING_RATIO } from "./figure-metrics";
 import { type Figure, figureOf } from "./figure-plan";
@@ -28,7 +29,11 @@ const siblingsFrom = (node: SyntaxNode | null): SyntaxNode[] => {
 
 /** 本文の一番外にある、行の上に画像を描く記法を集める。 */
 export const planFigures = (state: EditorState): Figure[] => {
-  const source = { state, drawings: state.field(directiveDrawings) };
+  const source = {
+    state,
+    definitions: state.field(definitions),
+    drawings: state.field(directiveDrawings),
+  };
 
   return siblingsFrom(wholeSyntaxTree(state).topNode.firstChild).flatMap(
     (node) => figureOf(node, source) ?? [],
@@ -68,6 +73,7 @@ const drawnFigures = StateField.define<DecorationSet>({
 /** WYSIWYG エディタの、画像の記法の行の上に、画像を描く拡張。 */
 export const wysiwygFigures = (): Extension => [
   directiveDrawings,
+  definitions,
   measuredFontSize,
   measuredContentWidth,
   drawnFigures,

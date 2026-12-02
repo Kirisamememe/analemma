@@ -175,6 +175,12 @@ describe("許可していない属性", () => {
 });
 
 describe("誤りの位置", () => {
+  test("引用のタブの一部が HTML の字下げになっても、開始タグの範囲を指すこと", () => {
+    const source = '🙂\n\n>\t<div class="x">本文</div>後';
+
+    expect(slicesOf(source)).toEqual(['<div class="x">']);
+  });
+
   test("本文に書いた HTML の要素の誤りは、開始タグを指すこと", () => {
     const source =
       '前の段落\n\n中 <span class="c">s</span> と <blink>b</blink>';
