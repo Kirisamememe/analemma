@@ -28,6 +28,8 @@ export type CursorLink = {
   readonly wysiwyg: Extension;
   /** 最後に操作したエディタを返す。 */
   readonly active: () => EditorView;
+  /** 操作したエディタを知らせる。 */
+  readonly drive: (view: EditorView) => void;
 };
 
 /** 追うために覚えておくもの。 */
@@ -68,7 +70,7 @@ export const cursorLink = (views: () => Views): CursorLink => {
     );
   };
 
-  const queue = (driver: EditorView): void => {
+  const drive = (driver: EditorView): void => {
     state.driver = driver;
 
     if (!state.isQueued) {
@@ -86,7 +88,7 @@ export const cursorLink = (views: () => Views): CursorLink => {
       (update.focusChanged && state.driver !== view);
 
     if (isOperated && isActive(view)) {
-      queue(view);
+      drive(view);
     }
   };
 
@@ -99,6 +101,7 @@ export const cursorLink = (views: () => Views): CursorLink => {
 
   return {
     active,
+    drive,
     source: [shared, sourceHighlight],
     wysiwyg: [shared, wysiwygBar],
   };

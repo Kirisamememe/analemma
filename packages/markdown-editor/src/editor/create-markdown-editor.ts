@@ -202,6 +202,14 @@ export const createMarkdownEditor = ({
 
   const saved = { text: source.state.doc };
 
+  const operate = (specOf: (state: EditorState) => TransactionSpec): void => {
+    const view = link.active();
+
+    view.focus();
+    view.dispatch(specOf(view.state));
+    link.drive(view);
+  };
+
   return {
     source: source.dom,
     wysiwyg: wysiwyg.dom,
@@ -211,19 +219,16 @@ export const createMarkdownEditor = ({
       saved.text = source.state.toText(text);
     },
     insertBlock: (block) => {
-      const view = link.active();
-
-      view.focus();
-      view.dispatch(blockInsertion(view.state, block));
+      operate((state) => blockInsertion(state, block));
     },
     moveTo: (position) => {
-      const view = link.active();
-      const anchor = Math.min(position, view.state.doc.length);
+      operate(({ doc: { length } }) => {
+        const anchor = Math.min(position, length);
 
-      view.focus();
-      view.dispatch({
-        selection: { anchor },
-        effects: EditorView.scrollIntoView(anchor, { y: "center" }),
+        return {
+          selection: { anchor },
+          effects: EditorView.scrollIntoView(anchor, { y: "center" }),
+        };
       });
     },
     setSourceWrapping: (isWrapping) => {
