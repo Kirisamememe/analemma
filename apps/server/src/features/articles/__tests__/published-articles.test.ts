@@ -190,6 +190,17 @@ test("カバーは未設定なら null、非公開や無ければ available: fal
   expect((await api.articles.get({ slug: "cover-test" })).cover).toEqual({
     available: false,
   });
+
+  await admin.articles.update({
+    id: created.id,
+    slug: "cover-test",
+    title: "カバーの記事",
+    date: "2026-12-01",
+    coverImageId: null,
+    summary: null,
+    body: "本文に画像は無い",
+  });
+  expect((await api.articles.get({ slug: "cover-test" })).cover).toBeNull();
 });
 
 test("本文の画像は公開しているものだけを返し、UUID の形でない ID や非公開・無い画像は 500 にせず無い画像と同じに扱うこと", async () => {
