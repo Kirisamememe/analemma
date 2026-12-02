@@ -12,7 +12,7 @@ type TagChange = ContractInputs["admin"]["articles"]["addTag"] & {
   readonly change: "add" | "remove";
 };
 
-/** 記事とタグの削除を待たせて、両方があれば付け外しを行う。 */
+/** 記事とタグの関連を書き換える。 */
 export const changeArticleTag = async (
   tx: DatabaseExecutor,
   { change, id, tagId }: TagChange,

@@ -21,6 +21,19 @@ const makeClock = (initial = TEST_NOW) => {
   };
 };
 
+const outcome = async (work: Promise<unknown>): Promise<string> => {
+  try {
+    await work;
+    return "ok";
+  } catch (error: unknown) {
+    return error instanceof Error &&
+      "code" in error &&
+      typeof error.code === "string"
+      ? error.code
+      : "unknown";
+  }
+};
+
 test("記事にタグを付け外しでき、updatedAt を変えず、存在しない対象を断ること", async () => {
   const { clock, set } = makeClock(new Date("2026-12-01T00:00:00.000Z"));
   await using server = await createTestClient({ clock });
@@ -268,4 +281,71 @@ test("記事に付いているタグは削除できず、外すか記事を削�
 
   await articles.delete({ id: created.id });
   await tags.delete({ id: tagB.id });
+});
+
+test("片方の記事からタグを外しても、ほかの記事に付いた同じタグは残ること", async () => {
+  await using server = await createTestClient();
+  await signInAsAdmin(server);
+  const { articles, tags } = server.client.admin;
+
+  const shared = await tags.create({ name: "共通" });
+
+  const first = await articles.create({
+    slug: "first-shared",
+    title: "記事1",
+    date: "2026-12-01",
+    coverImageId: null,
+    summary: null,
+    body: "",
+  });
+
+  const second = await articles.create({
+    slug: "second-shared",
+    title: "記事2",
+    date: "2026-12-02",
+    coverImageId: null,
+    summary: null,
+    body: "",
+  });
+
+  await articles.addTag({ id: first.id, tagId: shared.id });
+  await articles.addTag({ id: second.id, tagId: shared.id });
+
+  await articles.removeTag({ id: first.id, tagId: shared.id });
+
+  expect((await articles.get({ id: first.id })).tags).toEqual([]);
+  expect((await articles.get({ id: second.id })).tags).toEqual([shared]);
+});
+
+test("記事へのタグ付与とタグ削除が同時に起きても、結果が一貫すること", async () => {
+  await using server = await createTestClient();
+  await signInAsAdmin(server);
+  const { articles, tags } = server.client.admin;
+
+  const created = await articles.create({
+    slug: "race-test",
+    title: "競合テスト",
+    date: "2026-12-01",
+    coverImageId: null,
+    summary: null,
+    body: "",
+  });
+
+  const target = await tags.create({ name: "競合タグ" });
+
+  const [addResult, deleteResult] = await Promise.all([
+    outcome(articles.addTag({ id: created.id, tagId: target.id })),
+    outcome(tags.delete({ id: target.id })),
+  ]);
+
+  const currentTags = (await articles.get({ id: created.id })).tags;
+
+  if (addResult === "ok") {
+    expect(deleteResult).toBe("TAG_IN_USE");
+    expect(currentTags).toEqual([target]);
+  } else {
+    expect(addResult).toBe("NOT_FOUND");
+    expect(deleteResult).toBe("ok");
+    expect(currentTags).toEqual([]);
+  }
 });

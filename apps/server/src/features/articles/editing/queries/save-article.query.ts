@@ -36,7 +36,7 @@ type ExistingArticleSave = ArticleSave & {
 
 const SLUG_TAKEN: SlugTaken = { _tag: "SlugTaken" };
 
-/** 書き換える記事の行のロックを取り、その ID を返す。 */
+/** 記事の行のロックを取り、その ID を返す。 */
 export const lockArticle = async (
   db: DatabaseExecutor,
   id: string,
