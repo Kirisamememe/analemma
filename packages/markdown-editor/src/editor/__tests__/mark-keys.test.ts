@@ -160,6 +160,7 @@ describe("記号を消す Backspace", () => {
     expect(deleted("1. |a\n2. b")).toBe("|a\n\n2. b");
     expect(deleted("1. |\n2. b")).toBe("|\n\n2. b");
     expect(deleted("1. [ ] |a\n2. b")).toBe("|a\n\n2. b");
+    expect(deleted("1. |a\n    - b\n2. c")).toBe("|a\n    - b\n\n2. c");
     expect(deleted("> 1. |a\n> 2. b")).toBe("> |a\n>\n> 2. b");
     expect(deleted("- a\n  1. |b\n  2. c")).toBe("- a\n  |b\n\n  2. c");
   });
@@ -168,7 +169,6 @@ describe("記号を消す Backspace", () => {
     expect(deleted("1. a\n2. |b\n3. c")).toBe("1. a\n|b\n3. c");
     expect(deleted("1. |a\n\n2. b")).toBe("|a\n\n2. b");
     expect(deleted("1. |a\n1. b")).toBe("|a\n1. b");
-    expect(deleted("1. |a\n   - b\n2. c")).toBe("|a\n   - b\n2. c");
     expect(deleted("- |a\n- b")).toBe("|a\n- b");
   });
 

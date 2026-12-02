@@ -38,7 +38,6 @@ const BODY = /^(?<gap>[\t ]*)(?<task>\[[ Xx]\](?:[\t ]+|$))?/v;
 const CODE = new Set(["FencedCode", "HTMLBlock", "CommentBlock"]);
 const LIST_MARK = "ListMark";
 const MARKS = new Set([LIST_MARK, "QuoteMark"]);
-const OPEN_ENDS = new Set([LIST_MARK, "Paragraph", "Task"]);
 
 // ----------------------------------------------------------------------------
 // 記号の読み取り
@@ -239,7 +238,6 @@ const keptList = (state: EditorState, mark: SyntaxNode): Edit[] => {
   if (
     !nextMark ||
     first?.from !== mark.parent?.from ||
-    !OPEN_ENDS.has(first?.lastChild?.name ?? "") ||
     state.sliceDoc(nextMark.from, nextMark.to - 1) === "1"
   ) {
     return [];
