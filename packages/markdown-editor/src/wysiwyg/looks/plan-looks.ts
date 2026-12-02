@@ -6,7 +6,7 @@ import { blockLooks } from "./block-looks";
 import type { Definitions } from "./definitions";
 import { inlineLooks } from "./inline-looks";
 import type { Look } from "./look";
-import type { Planning, Span } from "./planning";
+import { type Planning, selectionTouches, type Span } from "./planning";
 
 /** `planLooks` に渡すもの。 */
 export type LookRequest = {
@@ -69,10 +69,6 @@ export const planLooks = ({
       state,
       range,
       definitions,
-      touches: ({ from, to }) =>
-        focused &&
-        state.selection.ranges.some(
-          (selected) => selected.from <= to && selected.to >= from,
-        ),
+      touches: selectionTouches(state, focused),
     }),
   );
