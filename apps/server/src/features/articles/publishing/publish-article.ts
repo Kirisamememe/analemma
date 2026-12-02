@@ -1,6 +1,6 @@
 import { lockArticle } from "@/features/articles/editing/queries/save-article.query";
 import { setPublished } from "@/features/articles/publishing/queries/set-published.query";
-import { readArticleRelations } from "@/features/articles/queries/read-article-relations.query";
+import { readArticleTags } from "@/features/articles/queries/articles.query";
 import { toArticleSummary } from "@/features/articles/to-article";
 import { adminProcedures } from "@/procedures";
 
@@ -12,7 +12,7 @@ export const publishArticle = adminProcedures.articles.publish.handler(
 
       if (existing === undefined) return undefined;
 
-      const tagsByArticle = await readArticleRelations(tx, [existing.id]);
+      const tags = await readArticleTags(tx, existing.id);
 
       const row = await setPublished(tx, {
         id: existing.id,
@@ -20,9 +20,7 @@ export const publishArticle = adminProcedures.articles.publish.handler(
         now: context.clock.now(),
       });
 
-      return row === undefined
-        ? undefined
-        : toArticleSummary(row, tagsByArticle.get(existing.id) ?? []);
+      return row === undefined ? undefined : toArticleSummary(row, tags);
     });
 
     if (updated === undefined) {
