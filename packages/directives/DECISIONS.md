@@ -1,4 +1,4 @@
-# 決めたこと
+# 決めたことと理由(directives)
 
 ## package の形
 
