@@ -45,7 +45,7 @@ editor.destroy();
 
   Analemma の画像の directive(`::image`)の描き方は、`@analemma/directives/editor` の `imageDrawing` で作る。解析と同じ検査を通った directive だけを描く。
 
-- 箇条書きの項目は、Tab で1つ深く、Shift+Tab で1つ浅くなる。箇条書きの外では、Tab は、字下げの空白を入れ、Shift+Tab は、行の初めの空白を減らす。Tab でフォーカスをエディタの外へ移すには、Esc を押してから Tab を押す。
+- 箇条書きの項目は、Tab で1つ深く、Shift+Tab で1つ浅くなる。項目が動くときに、その箇条書きの、字下げのタブ文字は、空白に書き換わる。箇条書きの外では、Tab は、字下げの空白を入れ、Shift+Tab は、行の初めの空白を減らす。Tab でフォーカスをエディタの外へ移すには、Esc を押してから Tab を押す。
 
 ## 見た目
 
