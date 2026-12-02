@@ -43,8 +43,6 @@ export type Widget =
       readonly type: "number";
       /** 公開時の番号。 */
       readonly number: number;
-      /** 番号を置く幅(ch)。 */
-      readonly width: number;
     }
   | {
       /** どの部品か(タスクリストのチェックボックス)。 */

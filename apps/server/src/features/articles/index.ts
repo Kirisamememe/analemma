@@ -5,5 +5,6 @@ export { removeArticleTag } from "@/features/articles/editing/remove-article-tag
 export { updateArticle } from "@/features/articles/editing/update-article";
 export { getArticle } from "@/features/articles/get-article";
 export { listArticles } from "@/features/articles/list-articles";
+export { getPublishedArticle } from "@/features/articles/published/get-published-article";
 export { publishArticle } from "@/features/articles/publishing/publish-article";
 export { unpublishArticle } from "@/features/articles/publishing/unpublish-article";

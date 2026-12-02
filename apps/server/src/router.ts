@@ -8,6 +8,7 @@ import {
   createArticle,
   deleteArticle,
   getArticle,
+  getPublishedArticle,
   listArticles,
   publishArticle,
   removeArticleTag,
@@ -172,6 +173,7 @@ export const router = implement(contract)
     }),
     deploy: deployProcedures.router({ kinds: { push: pushKinds } }),
     public: {
+      articles: { get: getPublishedArticle },
       pageModules: {
         list: listPublishedPageModules,
         get: getPublishedPageModule,
