@@ -6,6 +6,7 @@ import {
   undo,
 } from "@codemirror/commands";
 import {
+  Compartment,
   EditorState,
   type Extension,
   type StateCommand,
@@ -41,6 +42,8 @@ export type MarkdownEditorOptions = {
   readonly onChange?: () => void;
   /** leaf の directive(`::名前`)の描き方。 */
   readonly directives?: readonly DirectiveDrawing[];
+  /** ソースエディタの行を折り返すか。 */
+  readonly wrapsSource?: boolean;
 };
 
 /** 本文のエディタ。 */
@@ -51,6 +54,8 @@ export type MarkdownEditor = {
   readonly wysiwyg: HTMLElement;
   /** 今の本文を返す。 */
   readonly value: () => string;
+  /** ソースエディタの行を折り返すかを切り替える。 */
+  readonly setSourceWrapping: (isWrapping: boolean) => void;
   /** directive の描き方を差し替える。 */
   readonly setDirectives: (directives: readonly DirectiveDrawing[]) => void;
   /** エディタを片付ける。 */
@@ -126,7 +131,9 @@ export const createMarkdownEditor = ({
   directives = [],
   doc,
   onChange,
+  wrapsSource = true,
 }: MarkdownEditorOptions): MarkdownEditor => {
+  const wrapping = new Compartment();
   const pair = (): Pair => ({ owner: source, follower: wysiwyg });
 
   const source: EditorView = new EditorView({
@@ -137,6 +144,7 @@ export const createMarkdownEditor = ({
         history(),
         keymap.of([...historyKeymap, ...defaultKeymap]),
         lineNumbers(),
+        wrapping.of(wrapsSource ? EditorView.lineWrapping : []),
         sourceTheme,
       ],
     }),
@@ -183,6 +191,13 @@ export const createMarkdownEditor = ({
     source: source.dom,
     wysiwyg: wysiwyg.dom,
     value: () => source.state.sliceDoc(),
+    setSourceWrapping: (isWrapping) => {
+      source.dispatch({
+        effects: wrapping.reconfigure(
+          isWrapping ? EditorView.lineWrapping : [],
+        ),
+      });
+    },
     setDirectives: (next) => {
       wysiwyg.dispatch({ effects: setDirectiveDrawings.of(next) });
     },
