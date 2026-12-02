@@ -1,6 +1,9 @@
 import { Parser, type PartialParse, Tree } from "@lezer/common";
 import type { MarkdownExtension, MarkdownParser } from "@lezer/markdown";
 
+import { resolveReferences } from "../inline/document-references";
+import { literalBrackets } from "../inline/literal-brackets";
+
 const withPrefix = (parse: PartialParse, length: number): PartialParse => ({
   get parsedPos() {
     return Math.max(length, parse.parsedPos);
@@ -32,7 +35,7 @@ export class ManuscriptParser extends Parser {
 
   constructor(grammar: MarkdownParser) {
     super();
-    this.#grammar = grammar;
+    this.#grammar = grammar.configure(literalBrackets());
   }
 
   get nodeSet(): MarkdownParser["nodeSet"] {
@@ -54,17 +57,29 @@ export class ManuscriptParser extends Parser {
   ): PartialParse {
     const first = ranges[0];
 
-    if (first?.from !== 0 || first.to === 0 || input.read(0, 1) !== "\uFEFF") {
-      return this.#grammar.createParse(input, fragments, ranges);
-    }
+    return resolveReferences(this.#grammar, {
+      input,
+      from: first?.from ?? 0,
+      fragments,
+      start: (grammar, reusable) => {
+        if (
+          first?.from !== 0 ||
+          first.to === 0 ||
+          input.read(0, 1) !== "\uFEFF"
+        ) {
+          return grammar.createParse(input, reusable, ranges);
+        }
 
-    const rest = ranges.slice(1);
+        const rest = ranges.slice(1);
 
-    const content =
-      first.to === 1 ? rest : [{ from: 1, to: first.to }, ...rest];
+        const content =
+          first.to === 1 ? rest : [{ from: 1, to: first.to }, ...rest];
 
-    const parse = this.#grammar.startParse(input, fragments, content);
-
-    return withPrefix(parse, content[0]?.from ?? 1);
+        return withPrefix(
+          grammar.startParse(input, reusable, content),
+          content[0]?.from ?? 1,
+        );
+      },
+    });
   }
 }

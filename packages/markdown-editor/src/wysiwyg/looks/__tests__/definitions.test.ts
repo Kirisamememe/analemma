@@ -17,8 +17,8 @@ const namesIn = (doc: string): Record<string, string[]> => {
   return { links: [...links], footnotes: [...footnotes] };
 };
 
-const drawnWith = (doc: string): string[] => {
-  const state = stateOf(doc);
+const drawnIn = (state: EditorState): string[] => {
+  const doc = state.doc.toString();
 
   return planLooks({
     state,
@@ -32,6 +32,8 @@ const drawnWith = (doc: string): string[] => {
       : `${look.kind} ${doc.slice(look.from, look.to)}`,
   );
 };
+
+const drawnWith = (doc: string): string[] => drawnIn(stateOf(doc));
 
 describe("定義の名前", () => {
   test("参照リンクの定義と、脚注の定義の名前を集めること", () => {
@@ -110,4 +112,22 @@ describe("field が持つ名前で決まる見た目", () => {
       "hide ][]",
     ]);
   });
+});
+
+test("定義を追加して消すと、リンクを描く範囲が内側の名前に移ってから外側に戻ること", () => {
+  const source = "[仕様書 [PDF]](/a.pdf)";
+  const state = stateOf(source);
+
+  const defined = state.update({
+    changes: { from: source.length, insert: "\n\n[PDF]: /pdf" },
+  }).state;
+
+  const removed = defined.update({
+    changes: { from: source.length, to: defined.doc.length },
+  }).state;
+
+  expect(drawnIn(state)).toContain("style 仕様書 [PDF]");
+  expect(drawnIn(defined)).toContain("style PDF");
+  expect(drawnIn(defined)).not.toContain("style 仕様書 [PDF]");
+  expect(drawnIn(removed)).toEqual(drawnIn(state));
 });

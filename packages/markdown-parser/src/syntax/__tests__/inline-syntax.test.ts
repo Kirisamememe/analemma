@@ -385,3 +385,59 @@ describe("参照を解決した行の中の記法", () => {
     expect(readByPublished(source)).toEqual(readByEditor(source));
   });
 });
+
+describe("リンクの文字に含まれる角括弧", () => {
+  for (const [source, expected] of [
+    ["[仕様書 [PDF]](/a.pdf)", ["link:[仕様書 [PDF]](/a.pdf)"]],
+    [
+      `[図 [PDF]](/a "${"説明".repeat(200)}")`,
+      [`link:[図 [PDF]](/a "${"説明".repeat(200)}")`],
+    ],
+    [`[a${" ".repeat(998)}b]\n\n[a b]: /ref`, []],
+    [
+      "[[重要] お知らせ](https://example.org)",
+      ["link:[[重要] お知らせ](https://example.org)"],
+    ],
+    ["[仕様書 [PDF]](/a.pdf)\n\n[PDF]: /pdf", ["link:[PDF]"]],
+    ["[外 [内](/inner)](/outer)", ["link:[内](/inner)"]],
+    ["| [仕様書 [PDF]](/a.pdf) |\n| - |", ["link:[仕様書 [PDF]](/a.pdf)"]],
+    ["::image[図 [詳細 [PDF]](/a.pdf)]", ["link:[詳細 [PDF]](/a.pdf)"]],
+    ["\uFEFF[外 [内]](/outer)\n\n[内]: /inner", ["link:[内]"]],
+    ["> [外 [複数\n> 行]](/outer)\n\n[複数 行]: /inner", ["link:[複数\n> 行]"]],
+    ["[link [foo [bar]]](/uri)", ["link:[link [foo [bar]]](/uri)"]],
+    ["*foo [bar* baz]", ["emphasis:*foo [bar*"]],
+    [
+      "[link [foo [bar]]][ref]\n\n[ref]: /uri",
+      ["link:[link [foo [bar]]][ref]"],
+    ],
+    ["[foo][bar][baz]\n\n[baz]: /url", ["link:[bar][baz]"]],
+    ["[foo][bar][baz]\n\n[baz]: /url\n[foo]: /url2", ["link:[bar][baz]"]],
+  ] as const) {
+    test(`${JSON.stringify(source)} のリンクと強調が、公開サイトとエディタで一致すること`, () => {
+      expect(readByPublished(source)).toEqual([...expected]);
+      expect(readByEditor(source)).toEqual([...expected]);
+    });
+  }
+});
+
+test("行内の断片を途中の位置から読むと、角括弧を含むリンクをその位置に返すこと", () => {
+  const source = "[仕様書 [PDF]](/a.pdf)";
+  const [link] = markdownSyntax.parseInline(source, 12);
+  expect(markdownSyntax.nodeSet.types[link?.type ?? 0]?.name).toBe("Link");
+  expect(link?.from).toBe(12);
+  expect(link?.to).toBe(12 + source.length);
+});
+
+test("原稿の一部を読むと、その範囲の定義から内側のリンクを選ぶこと", () => {
+  const prefix = "範囲の外\n";
+  const source = "[仕様書 [PDF]](/a.pdf)\n\n[PDF]: /pdf";
+
+  const tree = markdownSyntax.parse(
+    prefix + source,
+    [],
+    [{ from: prefix.length, to: prefix.length + source.length }],
+  );
+
+  const link = tree.topNode.getChild("Paragraph")?.getChild("Link");
+  expect(source.slice(link?.from, link?.to)).toBe("[PDF]");
+});
