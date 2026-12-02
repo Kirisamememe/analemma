@@ -10,6 +10,7 @@ describe("行の中の記法の見た目", () => {
       "https://example.com?x=1",
       "https://example.com#top",
       "http://localhost:3000",
+      "https://git@github.com/org/repo",
       "https://例え.テスト/記事",
       "HTTPS://EXAMPLE.COM/path#here",
     ];

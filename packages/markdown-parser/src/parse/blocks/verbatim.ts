@@ -58,6 +58,9 @@ export const readCode = (node: SyntaxNode, context: ParseContext): Code => {
     lang: parts?.["lang"] === undefined ? null : decodeText(parts["lang"]),
     meta: parts?.["meta"] === undefined ? null : decodeText(parts["meta"]),
     value,
+    ...(value === "" && newline >= 0 && newline < end
+      ? { data: { hChildren: [{ type: "text", value: "\n" }] } }
+      : {}),
     position: context.position(node.from, node.to),
   };
 };

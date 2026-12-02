@@ -53,6 +53,15 @@ describe("Markdown の記法", () => {
     );
   });
 
+  test("本文0行のフェンスと、空の行が1行あるフェンスを区別すること", () => {
+    expect(render("~~~js\n~~~").html).toBe(
+      '<pre><code class="language-js"></code></pre>',
+    );
+    expect(render("~~~js\n\n~~~").html).toBe(
+      '<pre><code class="language-js">\n</code></pre>',
+    );
+  });
+
   test("コードフェンスの直後の空行を、隣に HTML があってもコード本文に残すこと", () => {
     expect(render("~~~ts\n\n  x\n~~~\n\n<em>後</em>").html).toBe(
       '<pre><code class="language-ts">\n  x\n</code></pre>\n<p><em>後</em></p>',

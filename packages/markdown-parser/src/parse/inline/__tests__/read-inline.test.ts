@@ -11,10 +11,9 @@ const phrases = (source: string) => {
 };
 
 describe("行の中の記法", () => {
-  test("ドメインの後ろの疑問符は、自動リンクの外に置くこと", () => {
+  test("ドメインの直後の query を自動リンクの行き先に含めること", () => {
     expect(phrases("https://example.org?q=1")).toMatchObject([
-      { type: "link", url: "https://example.org" },
-      { type: "text", value: "?q=1" },
+      { type: "link", url: "https://example.org?q=1" },
     ]);
   });
 

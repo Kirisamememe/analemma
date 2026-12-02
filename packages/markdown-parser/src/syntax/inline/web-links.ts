@@ -3,7 +3,7 @@ import type { MarkdownConfig } from "@lezer/markdown";
 import { inlineParser } from "../inline-parser";
 
 const ADDRESS =
-  /(?:https?:\/\/|www\.)(?<host>[\p{L}\p{M}\p{N}_\-]+(?:\.[\p{L}\p{M}\p{N}_\-]+)*)(?::\d+)?(?:[\/?#][^\s<]*)?/ivy;
+  /(?:https?:\/\/(?:[^\s\/\\@?#<>\[\]]+@)?|www\.)(?<host>[\p{L}\p{M}\p{N}_\-]+(?:\.[\p{L}\p{M}\p{N}_\-]+)*)(?::\d+)?(?:[\/?#][^\s<]*)?/ivy;
 
 const WORD = /\w/v;
 const PUNCTUATION = /[?!.,:*_~]/v;
