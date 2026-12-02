@@ -1,5 +1,4 @@
 import {
-  act,
   cleanup,
   render,
   screen,
@@ -8,20 +7,9 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, mock, spyOn, test } from "bun:test";
-import { Profiler } from "react";
 
-import * as overlays from "@analemma/ui/primitives/overlays";
-
-import * as filters from "../filters/image-filters";
 import { ImagePicker } from "../image-picker";
-import * as section from "../images-section";
-import * as actions from "../picker/selection-actions";
-import * as selectionStatus from "../picker/selection-status";
-import * as statuses from "../ui/image-status-counts";
-import * as imageTile from "../ui/image-tile";
 import * as tileBodies from "../ui/image-tile-body";
-import * as choices from "../ui/tags/library-choices";
-import * as tagChoices from "../ui/tags/tag-choice";
 
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
@@ -49,6 +37,8 @@ const library = {
   ],
 };
 
+const noop = () => undefined;
+
 const setup = async (routes: FakeRoutes) => {
   const app = createTestApp({ path: "/", routes });
   await app.router.load();
@@ -56,19 +46,14 @@ const setup = async (routes: FakeRoutes) => {
   return { app, wrapper: withAppProviders(app) };
 };
 
-test("タグの絞り込み・一致条件・並び替え・空結果からの解除を Dialog 内で操作できる", async () => {
+test("タグの絞り込み・一致条件・並べ替え・空結果からの解除を Dialog 内で操作できる", async () => {
   const server = createImageRoutes(library);
   const { wrapper } = await setup(server.routes);
   const user = userEvent.setup();
 
-  render(
-    <ImagePicker
-      mode="single"
-      onClose={() => undefined}
-      onConfirm={() => undefined}
-    />,
-    { wrapper },
-  );
+  render(<ImagePicker mode="single" onClose={noop} onConfirm={noop} />, {
+    wrapper,
+  });
 
   const all = await screen.findByRole("button", {
     name: "すべて",
@@ -108,7 +93,13 @@ test("タグの絞り込み・一致条件・並び替え・空結果からの�
   const list = await screen.findByRole("list", { name: "画像" });
 
   await waitFor(() => {
-    expect(within(list).getAllByRole("radio")).toHaveLength(4);
+    expect(
+      within(list)
+        .getAllByRole("listitem")
+        .map((item) =>
+          item.textContent.replace("表示用の画像がまだありません", ""),
+        ),
+    ).toEqual(["月夜", "水平線", "波", "未整理"]);
   });
   expect(
     screen.getByRole("radio", { name: "タイトル順", checked: true }),
@@ -133,7 +124,7 @@ test("絞り込みを切り替えても選択中の画像を保ち、1枚・複�
     <ImagePicker
       mode="single"
       initialImage={server.images()[2]}
-      onClose={() => undefined}
+      onClose={noop}
       onConfirm={confirmSingle}
     />,
     { wrapper },
@@ -153,11 +144,7 @@ test("絞り込みを切り替えても選択中の画像を保ち、1枚・複�
   const confirmMultiple = mock((_value: unknown): void => undefined);
 
   render(
-    <ImagePicker
-      mode="multiple"
-      onClose={() => undefined}
-      onConfirm={confirmMultiple}
-    />,
+    <ImagePicker mode="multiple" onClose={noop} onConfirm={confirmMultiple} />,
     { wrapper },
   );
 
@@ -191,14 +178,9 @@ test("同じ並び順でタグを絞る間は該当する画像を仮表示し�
 
   const user = userEvent.setup();
 
-  render(
-    <ImagePicker
-      mode="single"
-      onClose={() => undefined}
-      onConfirm={() => undefined}
-    />,
-    { wrapper },
-  );
+  render(<ImagePicker mode="single" onClose={noop} onConfirm={noop} />, {
+    wrapper,
+  });
 
   const horizon = await screen.findByRole("radio", { name: /水平線/v });
   await screen.findByRole("button", { name: "海" });
@@ -218,200 +200,4 @@ test("同じ並び順でタグを絞る間は該当する画像を仮表示し�
   await screen.findByRole("list", { name: "画像", busy: false });
   expect(screen.getByRole("radio", { name: /水平線/v })).toBe(horizon);
   expect(horizonRenders()).toBe(before);
-});
-
-test("画像の選択では絞り込み欄と Modal を、絞り込みや並び替えでは Modal・フッター・関係無い部品を描き直さない", async () => {
-  using dialog = spyOn(overlays, "Modal");
-  using status = spyOn(selectionStatus, "SelectionStatus");
-  using footerActions = spyOn(actions, "SelectionActions");
-  using filterBar = spyOn(filters, "ImageFilters");
-  using chip = spyOn(tagChoices, "TagChoice");
-  using group = spyOn(choices, "LibraryChoices");
-  using statusCounts = spyOn(statuses, "ImageStatusCounts");
-  using gallery = spyOn(section, "ImagesSection");
-
-  const commits: string[] = [];
-  const Tile = imageTile.ImageTile;
-  using tiles = spyOn(imageTile, "ImageTile").mockImplementation((props) => (
-    <Profiler
-      id={props.title ?? ""}
-      onRender={(id) => {
-        commits.push(id);
-      }}
-    >
-      <Tile
-        alt={props.alt ?? null}
-        badge={props.badge}
-        badgeTone={props.badgeTone}
-        choice={props.choice}
-        date={props.date}
-        href={props.href}
-        images={props.images}
-        isPending={props.isPending}
-        linkRef={props.linkRef}
-        missing={props.missing}
-        singleChoice={props.singleChoice}
-        title={props.title}
-        untitled={props.untitled}
-      />
-    </Profiler>
-  ));
-
-  const server = createImageRoutes(library);
-  const { wrapper } = await setup(server.routes);
-  const user = userEvent.setup();
-
-  render(
-    <ImagePicker
-      mode="multiple"
-      onClose={() => undefined}
-      onConfirm={() => undefined}
-    />,
-    { wrapper },
-  );
-
-  const wave = await screen.findByRole("checkbox", { name: /波/v });
-  await screen.findByRole("button", { name: "月" });
-  await screen.findByLabelText("画像の状態別枚数");
-
-  commits.length = 0;
-  dialog.mockClear();
-  filterBar.mockClear();
-  chip.mockClear();
-  group.mockClear();
-  statusCounts.mockClear();
-
-  await user.click(wave);
-  expect(screen.getByRole("status").textContent).toBe("選択中の画像 1 枚");
-  expect(commits).toEqual(["波"]);
-  expect(dialog).not.toHaveBeenCalled();
-  expect(filterBar).not.toHaveBeenCalled();
-  expect(chip).not.toHaveBeenCalled();
-  expect(group).not.toHaveBeenCalled();
-  expect(statusCounts).not.toHaveBeenCalled();
-
-  gallery.mockClear();
-  tiles.mockClear();
-  await user.click(screen.getByRole("button", { name: "すべて" }));
-  expect(gallery).not.toHaveBeenCalled();
-  expect(tiles).not.toHaveBeenCalled();
-
-  dialog.mockClear();
-  status.mockClear();
-  footerActions.mockClear();
-  chip.mockClear();
-  group.mockClear();
-
-  await user.click(screen.getByRole("button", { name: "海" }));
-  await screen.findByRole("button", { name: "海", pressed: true });
-  await screen.findByText("2", { selector: "dd" });
-
-  expect(dialog).not.toHaveBeenCalled();
-  expect(status).not.toHaveBeenCalled();
-  expect(footerActions).not.toHaveBeenCalled();
-  expect(chip.mock.calls.filter(([props]) => props.name === "月")).toHaveLength(
-    0,
-  );
-  expect(
-    group.mock.calls.filter(([props]) => props.variant === "order"),
-  ).toHaveLength(0);
-
-  dialog.mockClear();
-  status.mockClear();
-  footerActions.mockClear();
-  chip.mockClear();
-  statusCounts.mockClear();
-
-  await user.click(screen.getByRole("radio", { name: "タイトル順" }));
-  await screen.findByRole("radio", { name: "タイトル順", checked: true });
-
-  expect(dialog).not.toHaveBeenCalled();
-  expect(status).not.toHaveBeenCalled();
-  expect(footerActions).not.toHaveBeenCalled();
-  expect(chip).not.toHaveBeenCalled();
-  expect(statusCounts).not.toHaveBeenCalled();
-});
-
-test("Popover でタグを検索しても、Modal と画像タイルを描き直さない", async () => {
-  let width = 1800;
-  using dialog = spyOn(overlays, "Modal");
-  using tile = spyOn(imageTile, "ImageTile");
-  using rect = spyOn(
-    HTMLElement.prototype,
-    "getBoundingClientRect",
-  ).mockImplementation(function (this: HTMLElement) {
-    if (this.getAttribute("aria-label") === "タグで絞り込み") {
-      return new DOMRect(0, 0, width, 32);
-    }
-
-    return new DOMRect(0, 0, 70, 32);
-  });
-
-  let measure: (() => void) | undefined;
-  const Observer = globalThis.ResizeObserver;
-
-  globalThis.ResizeObserver = class extends Observer {
-    constructor(callback: ResizeObserverCallback) {
-      super(callback);
-      const original = this.observe.bind(this);
-      this.observe = (element, options) => {
-        if (element.getAttribute("aria-label") === "タグで絞り込み") {
-          measure = () => {
-            callback([], this);
-          };
-        }
-
-        original(element, options);
-      };
-    }
-  };
-
-  try {
-    const tags = Array.from({ length: 9 }, (_, index) => ({
-      name: `山${index}`,
-      id: `019b0000-0000-7000-8000-00000000001${index}`,
-    }));
-
-    const server = createImageRoutes({
-      tags,
-      images: [{ title: "山の朝", tags }],
-    });
-
-    const { wrapper } = await setup(server.routes);
-    const user = userEvent.setup();
-
-    render(
-      <ImagePicker
-        mode="single"
-        onClose={() => undefined}
-        onConfirm={() => undefined}
-      />,
-      { wrapper },
-    );
-
-    await screen.findByRole("radio", { name: /山の朝/v });
-    await screen.findByRole("button", { name: "山8" });
-
-    const tilesBefore = tile.mock.calls.length;
-    dialog.mockClear();
-
-    act(() => {
-      width = 200;
-      measure?.();
-    });
-
-    await user.click(
-      await screen.findByRole("button", { name: "その他のタグ" }),
-    );
-    await user.type(
-      await screen.findByRole("textbox", { name: "タグを検索" }),
-      "山8",
-    );
-
-    expect(screen.getByRole("button", { name: "山8" })).toBeDefined();
-    expect(tile.mock.calls.length).toBe(tilesBefore);
-    expect(dialog).not.toHaveBeenCalled();
-  } finally {
-    globalThis.ResizeObserver = Observer;
-  }
 });

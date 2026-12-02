@@ -157,7 +157,7 @@ describe("settleListedImage", () => {
 });
 
 describe("imagePickerKey", () => {
-  test("既定の条件では IMAGE_PICKER_KEY を、絞り込みや並び替えがあれば同じ接頭辞のキーを返す", () => {
+  test("既定の条件では IMAGE_PICKER_KEY を、絞り込みや並べ替えがあれば同じ接頭辞のキーを返す", () => {
     expect(imagePickerKey({})).toBe(IMAGE_PICKER_KEY);
     expect(imagePickerKey({ order: "title" })).toEqual([
       ...IMAGE_PICKER_KEY,

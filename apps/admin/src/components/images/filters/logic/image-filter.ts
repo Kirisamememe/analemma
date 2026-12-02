@@ -43,7 +43,7 @@ export const normalizeImageFilter = (
   };
 };
 
-/** 現在の条件に更新を当て、変化が無ければ同じ参照を返す。 */
+/** 現在の絞り込みと並び順を更新する。 */
 export const updateImageFilter = (
   current: ImageListOptions,
   update: (current: ImageListOptions) => ImageListOptions,

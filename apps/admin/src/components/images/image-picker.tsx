@@ -69,7 +69,7 @@ export const ImagePicker = (props: ImagePickerProps): ReactNode => {
         <ChoiceConditionsContext value={conditions}>
           <ModalSection>
             <ImagePickerBody
-              singleChoice={source.mode === "single"}
+              singleChoice={props.mode === "single"}
               fallbackFocus={cancel}
               renderChoice={renderChoice}
             />
