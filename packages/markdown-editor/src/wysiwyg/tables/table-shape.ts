@@ -35,7 +35,10 @@ export type TableShape = {
   readonly rows: readonly TableRow[];
 };
 
-const SPACE = /\s/v;
+const SPACE = /[\t ]/v;
+const LEADING = /^[\t ]*/v;
+const TRAILING = /[\t ]*$/v;
+const BLANK = /^[\t ]*$/v;
 const LEFT = /^:-+$/v;
 const RIGHT = /^-+:$/v;
 const CENTER = /^:-*:$/v;
@@ -43,8 +46,8 @@ const OUTER_PIPES = /^\||\|$/gv;
 
 const trimmed = (source: string, { from, to }: TableSpan): TableSpan => {
   const text = source.slice(from, to);
-  const start = from + (text.length - text.trimStart().length);
-  const end = to - (text.length - text.trimEnd().length);
+  const start = from + (LEADING.exec(text)?.[0].length ?? 0);
+  const end = to - (TRAILING.exec(text)?.[0].length ?? 0);
 
   return end > start
     ? { from: start, to: end }
@@ -64,7 +67,7 @@ const cellsOf = (source: string, row: SyntaxNode): TableSpan[] => {
     .filter(
       ({ from, to }, index) =>
         (index > 0 && index < starts.length - 1) ||
-        source.slice(from, to).trim() !== "",
+        !BLANK.test(source.slice(from, to)),
     )
     .map((span) => trimmed(source, span));
 };

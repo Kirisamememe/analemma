@@ -55,6 +55,18 @@ describe("表の形", () => {
     ]);
   });
 
+  test("セルの前後の、全角の空白を、中身として残すこと", () => {
+    const source =
+      "| a | b |\n| - | - |\n| \u3000内訳\u3000 | 100 |\n\u3000 | x";
+
+    const table = readTable(source);
+
+    expect(table?.rows.map((row) => textsOf(source, row))).toEqual([
+      ["\u3000内訳\u3000", "100"],
+      ["\u3000", "x"],
+    ]);
+  });
+
   test("中身の行が無い表も、読むこと", () => {
     expect(readTable("| a |\n| - |")?.rows).toEqual([]);
   });
