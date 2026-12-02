@@ -12,15 +12,19 @@ import {
   signInAsAdmin,
 } from "@/test-client";
 
-const insertImage = async (
-  databaseName: string,
-  options: {
-    readonly id: string;
-    readonly status: "published" | "unpublished";
-    readonly title: string;
-    readonly widths?: readonly number[];
-  },
-) => {
+/** テストの DB に入れる画像の値。 */
+type TestImageInput = {
+  /** 画像の ID。 */
+  readonly id: string;
+  /** 公開状態。 */
+  readonly status: "published" | "unpublished";
+  /** タイトル。 */
+  readonly title: string;
+  /** 配信用の画像の幅(px)。 */
+  readonly widths?: readonly number[];
+};
+
+const insertImage = async (databaseName: string, options: TestImageInput) => {
   await using connection = openDatabase({
     target: toTestDatabaseTarget(databaseName),
     logger: { write: () => undefined },
@@ -138,6 +142,7 @@ test("カバーは未設定なら null、非公開や無ければ available: fal
     summary: null,
     body: "本文に画像は無い",
   });
+
   await admin.articles.publish({ id: created.id });
 
   const beforePublish = await api.articles.get({ slug: "cover-test" });
@@ -147,7 +152,11 @@ test("カバーは未設定なら null、非公開や無ければ available: fal
   await admin.images.publish({ id: coverId });
   const expectedCover = await api.images.get({ id: coverId });
   expect(expectedCover.deliveryImages).toEqual([
-    { width: 640, height: 320, url: `${TEST_ORIGIN}/media/${coverId}/640.avif` },
+    {
+      width: 640,
+      height: 320,
+      url: `${TEST_ORIGIN}/media/${coverId}/640.avif`,
+    },
     {
       width: 1280,
       height: 640,
@@ -238,6 +247,7 @@ test("本文の画像は公開しているものだけを返し、UUID の形で
     summary: null,
     body,
   });
+
   await admin.articles.publish({ id: created.id });
 
   const sharedImage = await api.images.get({ id: sharedId });
