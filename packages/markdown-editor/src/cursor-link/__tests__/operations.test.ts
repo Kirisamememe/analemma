@@ -74,4 +74,13 @@ describe("管理者の操作", () => {
 
     expect(undone(moved).map((change) => isOperation(change))).toEqual([true]);
   });
+
+  test("改行の削除の取り消しのように、カーソルのある行が変われば、数えること", () => {
+    const joined = stateAt(7).update({
+      changes: { from: 7, to: 8 },
+      userEvent: "delete.forward",
+    }).state;
+
+    expect(undone(joined).map((change) => isOperation(change))).toEqual([true]);
+  });
 });
