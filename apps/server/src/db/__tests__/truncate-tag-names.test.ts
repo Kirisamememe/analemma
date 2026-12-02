@@ -146,7 +146,7 @@ test("10文字を超えるタグ名を10文字に切り詰め、重複したタ�
 
   expect(tags).toEqual([
     { id: ids.short, name: "山", pinnedPosition: null },
-    { id: ids.exact, name: "0123456789", pinnedPosition: null },
+    { id: ids.exact, name: "0123456789", pinnedPosition: 1 },
     { id: ids.long, name: "あいうえおかきくけこ", pinnedPosition: null },
     { id: ids.asciiSpace, name: "123456789", pinnedPosition: null },
     { id: ids.wideSpace, name: "ABCDEFGHI", pinnedPosition: null },

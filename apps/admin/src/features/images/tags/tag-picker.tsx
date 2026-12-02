@@ -46,10 +46,15 @@ export const TagPicker = ({
     (tag) => !ids.has(tag.id) && tag.name.includes(name),
   );
 
-  const canCreate =
-    tagName.safeParse(name).success && !tags.some((tag) => tag.name === name);
+  const isValidName = tagName.safeParse(name).success;
 
-  const empty = choices.length === 0 && !canCreate;
+  const canCreate = isValidName && !tags.some((tag) => tag.name === name);
+
+  const errorMessage =
+    name !== "" && !isValidName ? t("tagManager.invalidName") : undefined;
+
+  const empty =
+    choices.length === 0 && !canCreate && errorMessage === undefined;
 
   const choose = (id: string, chosenName: string): void => {
     search.current?.focus();
@@ -68,8 +73,8 @@ export const TagPicker = ({
     <Stack gap={3}>
       <TagSearchField
         description={guide(tagName)}
+        errorMessage={errorMessage}
         inputRef={search}
-        maxLength={tagName.maxLength ?? undefined}
         value={query}
         onChange={setQuery}
       />

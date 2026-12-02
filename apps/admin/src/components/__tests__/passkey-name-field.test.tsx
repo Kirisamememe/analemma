@@ -7,7 +7,7 @@ import { renderWithI18n } from "@/testing/render-with-i18n";
 afterEach(cleanup);
 
 describe("PasskeyNameField", () => {
-  test("指定された場合は名前の補足と文字数の上限を持つこと", () => {
+  test("指定された場合は用途の補足と maxLength を持ち、文字数の上限を示すこと", () => {
     renderWithI18n(<PasskeyNameField maxLength={64} showDescription />, "ja");
 
     const field = screen.getByRole("textbox", {

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, mock, spyOn, test } from "bun:test";
 
@@ -37,10 +37,26 @@ test("同名のタグは作らず既存の候補を選び、選択後も検索�
   });
 
   expect(screen.getByPlaceholderText("タグ名を入力")).toBe(search);
-  expect(search.getAttribute("maxlength")).toBe("10");
-  fireEvent.change(search, { target: { value: "あ".repeat(11) } });
+  await user.type(search, "あ".repeat(11));
   expect(screen.queryByRole("button", { name: /作成して付ける/v })).toBeNull();
-  fireEvent.change(search, { target: { value: "" } });
+  expect(
+    screen.getByText(
+      "タグ名は制御文字を含まない10文字以内で入力してください。",
+    ),
+  ).toBeDefined();
+  await user.clear(search);
+  await user.type(search, ` ${"あ".repeat(10)} `);
+  expect(
+    screen.getByRole("button", {
+      name: `「${"あ".repeat(10)}」を作成して付ける`,
+    }),
+  ).toBeDefined();
+  expect(
+    screen.queryByText(
+      "タグ名は制御文字を含まない10文字以内で入力してください。",
+    ),
+  ).toBeNull();
+  await user.clear(search);
   await user.type(search, "海");
   expect(screen.queryByRole("button", { name: /作成して付ける/v })).toBeNull();
   await user.click(screen.getByRole("button", { name: "海" }));

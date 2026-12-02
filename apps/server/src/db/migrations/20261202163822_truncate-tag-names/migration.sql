@@ -42,7 +42,8 @@ SELECT
       ("pinned_position" IS NOT NULL) DESC,
       "pinned_position" ASC NULLS LAST,
       "id" ASC
-  ) AS "keeper_id"
+  ) AS "keeper_id",
+  MIN("pinned_position") OVER (PARTITION BY "target_name") AS "merged_pinned_position"
 FROM "measured";
 --> statement-breakpoint
 INSERT INTO "image_tag_assignment" ("image_id", "tag_id")
@@ -81,6 +82,12 @@ WHERE "id" IN (
 );
 --> statement-breakpoint
 UPDATE "tag"
-SET "name" = "t"."target_name"
+SET
+  "name" = "t"."target_name",
+  "pinned_position" = COALESCE("tag"."pinned_position", "t"."merged_pinned_position")
 FROM "_tag_truncation" AS "t"
-WHERE "tag"."id" = "t"."id" AND "tag"."name" <> "t"."target_name";
+WHERE "tag"."id" = "t"."id"
+  AND (
+    "tag"."name" <> "t"."target_name"
+    OR ("tag"."pinned_position" IS NULL AND "t"."merged_pinned_position" IS NOT NULL)
+  );
