@@ -19,14 +19,14 @@ import type { DatabaseExecutor } from "@/platform/database";
 type TaggedResource = "image" | "article";
 
 type TagFilterTarget = TagFilter & {
-  /** 絞り込む対象の素材の種類。 */
+  /** 絞り込む対象の素材の型。 */
   readonly resource: TaggedResource;
   /** 絞り込む対象の、素材の ID の列。 */
   readonly ownerId: AnyColumn;
 };
 
 type TagAssignmentChange = {
-  /** 対象の素材の種類。 */
+  /** 対象の素材の型。 */
   readonly resource: TaggedResource;
   /** 素材の行をロックし、存在するかを返す関数。 */
   readonly lockItem: (tx: DatabaseExecutor, id: string) => Promise<boolean>;

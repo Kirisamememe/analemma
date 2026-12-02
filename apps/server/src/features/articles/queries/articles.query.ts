@@ -32,7 +32,7 @@ export const matchPublished = (
   target: Pick<typeof article, "publishedAt"> = article,
 ): SQL => isNotNull(target.publishedAt);
 
-/** 一覧のために読む、本文を除いた記事の列。 */
+/** 記事の一覧の形で返すための、本文を除いた記事の列。 */
 export const articleSummaryColumns = {
   id: article.id,
   slug: article.slug,
