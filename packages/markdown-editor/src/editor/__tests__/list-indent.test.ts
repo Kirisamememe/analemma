@@ -1,6 +1,8 @@
 import { EditorState, type StateCommand } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
+import { createMarkdownParser } from "@analemma/markdown";
+
 import { indentListItem, outdentListItem } from "../list-indent";
 import { markdownLanguage } from "../markdown-language";
 
@@ -23,6 +25,38 @@ type Outcome = {
   /** 押した後のカーソルの位置。 */
   readonly cursor: number;
 };
+
+/** 公開サイトと同じ解析器の構文木のノードの、テストで見る部分。 */
+type Outline = {
+  /** ノードの名前。 */
+  readonly type: string;
+  /** 中のノード。 */
+  readonly children?: readonly Outline[];
+};
+
+const parser = createMarkdownParser({ directives: [{ name: "image" }] });
+
+const published = (doc: string): readonly Outline[] =>
+  parser.parse(doc).tree.children;
+
+const depthOf = (node: Outline): number => {
+  const inner = Math.max(
+    0,
+    ...(node.children ?? []).map((child) => depthOf(child)),
+  );
+
+  return node.type === "list" ? inner + 1 : inner;
+};
+
+const itemsIn = (node: Outline): number =>
+  (node.type === "listItem" ? 1 : 0) +
+  (node.children ?? []).reduce((sum, child) => sum + itemsIn(child), 0);
+
+const itemCount = (doc: string): number =>
+  published(doc).reduce((sum, node) => sum + itemsIn(node), 0);
+
+const listDepth = (doc: string): number =>
+  Math.max(0, ...published(doc).map((node) => depthOf(node)));
 
 const pressed = (command: StateCommand, scene: Scene): Outcome => {
   const states: EditorState[] = [
@@ -56,14 +90,65 @@ const outdented = (scene: Scene): string => pressed(outdentListItem, scene).doc;
 describe("箇条書きの項目を深くする", () => {
   test("前の項目の、中身が始まる位置まで、字下げすること", () => {
     expect(indented({ doc: "- a\n- b", anchor: 7 })).toBe("- a\n  - b");
-    expect(indented({ doc: "1. a\n2. b", anchor: 9 })).toBe("1. a\n   2. b");
-    expect(indented({ doc: "10. a\n11. b", anchor: 11 })).toBe(
-      "10. a\n    11. b",
+    expect(indented({ doc: "1. a\n1. b", anchor: 9 })).toBe("1. a\n   1. b");
+    expect(indented({ doc: "10. a\n1. b", anchor: 10 })).toBe(
+      "10. a\n    1. b",
     );
     expect(indented({ doc: "-   a\n- b", anchor: 9 })).toBe("-   a\n    - b");
     expect(indented({ doc: "- [ ] a\n- [ ] b", anchor: 15 })).toBe(
       "- [ ] a\n  - [ ] b",
     );
+  });
+
+  test("番号つきの項目が、新しい入れ子の箇条書きの最初の項目になるときは、番号を 1 にすること", () => {
+    expect(indented({ doc: "1. a\n2. b", anchor: 9 })).toBe("1. a\n   1. b");
+    expect(indented({ doc: "9) a\n10) b\n    続き", anchor: 9 })).toBe(
+      "9) a\n   1) b\n       続き",
+    );
+    expect(indented({ doc: "- a\n\n3. b\n4. c", anchor: 13 })).toBe(
+      "- a\n\n3. b\n   1. c",
+    );
+  });
+
+  test("番号つきのタスクリストの項目も、番号を 1 にすること", () => {
+    expect(indented({ doc: "1. [ ] a\n2. [ ] b", anchor: 17 })).toBe(
+      "1. [ ] a\n   1. [ ] b",
+    );
+  });
+
+  test("直前の行が、前の項目の段落でなければ、番号を変えないこと", () => {
+    expect(
+      [
+        { doc: "1. a\n   1. x\n2. b", anchor: 17 },
+        { doc: "1. a\n   - x\n2. b", anchor: 16 },
+        { doc: "1. a\n\n2. b", anchor: 10 },
+      ].map((scene) => indented(scene)),
+    ).toEqual([
+      "1. a\n   1. x\n   2. b",
+      "1. a\n   - x\n   2. b",
+      "1. a\n\n   2. b",
+    ]);
+  });
+
+  test("番号を変えなかった項目も、公開サイトと同じ解析器が、箇条書きの項目として読むこと", () => {
+    expect(
+      [
+        "1. a\n   1. x\n   2. b",
+        "1. a\n   - x\n   2. b",
+        "1. a\n\n   2. b",
+      ].map((doc) => itemCount(doc)),
+    ).toEqual([3, 3, 2]);
+  });
+
+  test("続けて選んだ番号つきの項目は、最初の項目だけ、番号を 1 にすること", () => {
+    expect(indented({ doc: "1. a\n2. b\n3. c", anchor: 6, head: 14 })).toBe(
+      "1. a\n   1. b\n   3. c",
+    );
+  });
+
+  test("深くした番号つきの項目を、公開サイトと同じ解析器も、入れ子の箇条書きとして読むこと", () => {
+    expect(listDepth(indented({ doc: "1. a\n2. b", anchor: 9 }))).toBe(2);
+    expect(listDepth("1. a\n   2. b")).toBe(1);
   });
 
   test("中身の無い項目も、字下げし、カーソルを、記号の後ろに保つこと", () => {
@@ -142,6 +227,19 @@ describe("箇条書きの項目を浅くする", () => {
     expect(outdented({ doc: "- a\n  - b", anchor: 9 })).toBe("- a\n- b");
     expect(outdented({ doc: "1. a\n   - b", anchor: 11 })).toBe("1. a\n- b");
     expect(outdented({ doc: "- a\n\t- b", anchor: 8 })).toBe("- a\n- b");
+  });
+
+  test("番号つきの項目を浅くするときは、番号を変えないこと", () => {
+    expect(
+      [
+        { doc: "- a\n  1. x\n  2. y", anchor: 17 },
+        { doc: "1. a\n   1. x\n   2. y", anchor: 20 },
+      ].map((scene) => outdented(scene)),
+    ).toEqual(["- a\n  1. x\n2. y", "1. a\n   1. x\n2. y"]);
+  });
+
+  test("浅くした番号つきの項目を、公開サイトと同じ解析器も、箇条書きの項目として読むこと", () => {
+    expect(itemCount("- a\n  1. x\n2. y")).toBe(3);
   });
 
   test("項目の中の続きの行と、入れ子の項目を、一緒に動かすこと", () => {

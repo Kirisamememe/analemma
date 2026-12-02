@@ -1,12 +1,27 @@
-import type {
-  ChangeSpec,
-  EditorState,
-  Line,
-  StateCommand,
-} from "@codemirror/state";
+import type { EditorState, Line, StateCommand } from "@codemirror/state";
 import type { SyntaxNode, Tree } from "@lezer/common";
 
 import { wholeSyntaxTree } from "./markdown-language";
+
+/** 本文の1か所の書き換え。 */
+type Edit = {
+  /** 書き換える範囲の始まり。 */
+  readonly from: number;
+  /** 書き換える範囲の終わり。 */
+  readonly to: number;
+  /** 範囲に入れる文字。 */
+  readonly insert: string;
+};
+
+/** 項目を動かす向き。 */
+type Direction = {
+  /** 字下げの幅に足す値を返す。 */
+  readonly delta: (state: EditorState, item: SyntaxNode) => number;
+  /** 動かした項目が、前の行の段落を終わらせることになるかを返す。 */
+  readonly interrupts: (state: EditorState, item: SyntaxNode) => boolean;
+  /** 変更に付ける `userEvent`。 */
+  readonly userEvent: string;
+};
 
 /** 字下げを変える、箇条書きの項目。 */
 type Shift = {
@@ -23,6 +38,7 @@ type Shift = {
 const PREFIX = /^[\t >]*$/v;
 const INDENT = /^[\t ]+$/v;
 const MAX_MARK_GAP = 4;
+const PARAGRAPHS = new Set(["Paragraph", "Task"]);
 
 const columnOf = (state: EditorState, node: SyntaxNode): number =>
   node.from - state.doc.lineAt(node.from).from;
@@ -114,62 +130,102 @@ const isMoved = (line: Line, { content, item }: Shift): boolean =>
   !PREFIX.test(line.text) &&
   (line.from <= item.from || PREFIX.test(line.text.slice(0, content)));
 
-const changeOn = (line: Line, shift: Shift): ChangeSpec[] => {
-  const { column, delta } = shift;
+const changeOn = (line: Line, shift: Shift): Edit[] => {
+  const at = line.from + shift.column;
 
   if (!isMoved(line, shift)) {
     return [];
   }
 
-  if (delta > 0) {
-    return [{ from: line.from + column, insert: " ".repeat(delta) }];
+  if (shift.delta > 0) {
+    return [{ from: at, to: at, insert: " ".repeat(shift.delta) }];
   }
 
-  return INDENT.test(line.text.slice(column + delta, column))
-    ? [{ from: line.from + column + delta, to: line.from + column }]
+  return INDENT.test(line.text.slice(shift.column + shift.delta, shift.column))
+    ? [{ from: at + shift.delta, to: at, insert: "" }]
     : [];
 };
 
-const changesFor = (state: EditorState, shift: Shift): ChangeSpec[] => {
+const changesFor = (state: EditorState, shift: Shift): Edit[] => {
   const first = state.doc.lineAt(shift.item.from).number;
   const last = state.doc.lineAt(shift.item.to).number;
 
-  return shift.delta === 0
+  return Array.from({ length: last - first + 1 }, (_, index) =>
+    changeOn(state.doc.line(first + index), shift),
+  ).flat();
+};
+
+const interruptsParagraph = (state: EditorState, item: SyntaxNode): boolean => {
+  const before = previousItem(item.prevSibling)?.lastChild;
+
+  return (
+    item.parent?.name === "OrderedList" &&
+    before !== null &&
+    before !== undefined &&
+    PARAGRAPHS.has(before.name) &&
+    state.doc.lineAt(before.to).number + 1 ===
+      state.doc.lineAt(item.from).number
+  );
+};
+
+const renumbered = (state: EditorState, item: SyntaxNode): Edit[] => {
+  const mark = item.getChild("ListMark");
+
+  return mark === null || state.sliceDoc(mark.from, mark.to - 1) === "1"
     ? []
-    : Array.from({ length: last - first + 1 }, (_, index) =>
-        changeOn(state.doc.line(first + index), shift),
-      ).flat();
+    : [{ from: mark.from, to: mark.to - 1, insert: "1" }];
 };
 
 const shiftItems =
-  (
-    deltaOf: (state: EditorState, item: SyntaxNode) => number,
-    userEvent: string,
-  ): StateCommand =>
+  (direction: Direction): StateCommand =>
   ({ dispatch, state }) => {
     const items = selectedItems(state);
+    const moved = new Set(items.map((item) => item.from));
 
-    const changes = items.flatMap((item) =>
-      changesFor(state, {
-        item,
-        column: columnOf(state, item),
-        content: contentColumn(state, item),
-        delta: deltaOf(state, item),
-      }),
-    );
+    const changes = items.flatMap((item) => {
+      const delta = direction.delta(state, item);
+      const previous = previousItem(item.prevSibling);
+
+      if (delta === 0) {
+        return [];
+      }
+
+      return [
+        ...changesFor(state, {
+          item,
+          column: columnOf(state, item),
+          content: contentColumn(state, item),
+          delta,
+        }),
+        ...((previous === null || !moved.has(previous.from)) &&
+        direction.interrupts(state, item)
+          ? renumbered(state, item)
+          : []),
+      ];
+    });
 
     if (changes.length > 0) {
-      dispatch(state.update({ changes, userEvent }));
+      dispatch(
+        state.update({
+          changes: changes.toSorted((left, right) => left.from - right.from),
+          userEvent: direction.userEvent,
+        }),
+      );
     }
 
     return items.length > 0;
   };
 
 /** 選択にある箇条書きの項目を、中の行と一緒に、1つ深くする。 */
-export const indentListItem: StateCommand = shiftItems(deeper, "input.indent");
+export const indentListItem: StateCommand = shiftItems({
+  delta: deeper,
+  interrupts: interruptsParagraph,
+  userEvent: "input.indent",
+});
 
 /** 選択にある箇条書きの項目を、中の行と一緒に、1つ浅くする。 */
-export const outdentListItem: StateCommand = shiftItems(
-  shallower,
-  "delete.dedent",
-);
+export const outdentListItem: StateCommand = shiftItems({
+  delta: shallower,
+  interrupts: () => false,
+  userEvent: "delete.dedent",
+});
