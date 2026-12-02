@@ -1,0 +1,55 @@
+import type { EditorState, TransactionSpec } from "@codemirror/state";
+import type { SyntaxNode } from "@lezer/common";
+
+import type { Span } from "../wysiwyg/looks/planning";
+import { wholeSyntaxTree } from "./markdown-language";
+
+const UNBROKEN = new Set(["FencedCode", "HTMLBlock", "LeafDirective", "Table"]);
+const SEPARATION = 2;
+
+const unbrokenAround = (node: SyntaxNode | null): SyntaxNode | null =>
+  node === null || UNBROKEN.has(node.name) ? node : unbrokenAround(node.parent);
+
+const placeOf = (state: EditorState): Span => {
+  const { doc, selection } = state;
+  const at = selection.main.to;
+  const line = doc.lineAt(at);
+
+  if (line.text.trim() === "") {
+    return { from: line.from, to: line.to };
+  }
+
+  const node = unbrokenAround(wholeSyntaxTree(state).resolveInner(at, -1));
+  const start = node === null ? line.from : doc.lineAt(node.from).from;
+  const end = node === null ? line.to : doc.lineAt(node.to).to;
+  const edge = at === start ? start : end;
+
+  return { from: edge, to: edge };
+};
+
+const breaksAtEnd = (text: string): number =>
+  text.trim() === ""
+    ? SEPARATION
+    : Math.min(
+        SEPARATION,
+        text.slice(text.trimEnd().length).split("\n").length - 1,
+      );
+
+/** カーソルのある行の隣に、ブロックを1つ差し込む変更を作る。 */
+export const blockInsertion = (
+  state: EditorState,
+  block: string,
+): TransactionSpec => {
+  const { from, to } = placeOf(state);
+  const before = SEPARATION - breaksAtEnd(state.sliceDoc(0, from));
+  const gap = /^(?:[ \t]*\n){0,2}/v.exec(state.sliceDoc(to))?.[0] ?? "";
+  const after = SEPARATION - (gap.split("\n").length - 1);
+  const insert = `${"\n".repeat(before)}${block}${"\n".repeat(after)}`;
+
+  return {
+    changes: { from, to, insert },
+    selection: { anchor: from + insert.length + gap.length },
+    scrollIntoView: true,
+    userEvent: "input",
+  };
+};

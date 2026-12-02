@@ -29,6 +29,7 @@ import { wysiwygFigures } from "../wysiwyg/figures/figure-blocks";
 import { wysiwygTables } from "../wysiwyg/tables/table-blocks";
 import { wysiwygLooks } from "../wysiwyg/wysiwyg-looks";
 import { wysiwygTheme } from "../wysiwyg/wysiwyg-theme";
+import { blockInsertion } from "./block-insertion";
 import { indentKeys } from "./indent-keys";
 import { markKeys } from "./mark-keys";
 import { markdownLanguage } from "./markdown-language";
@@ -55,6 +56,14 @@ export type MarkdownEditor = {
   readonly wysiwyg: HTMLElement;
   /** 今の本文を返す。 */
   readonly value: () => string;
+  /** 本文が、最後に保存した本文と違うかを返す。 */
+  readonly isChanged: () => boolean;
+  /** 保存した本文を知らせる。 */
+  readonly markSaved: (saved: string) => void;
+  /** 最後に操作したエディタの、カーソルのある行の隣に、ブロックを差し込む。 */
+  readonly insertBlock: (block: string) => void;
+  /** 本文の中の位置へ、カーソルを移す。 */
+  readonly moveTo: (position: number) => void;
   /** ソースエディタの行を折り返すかを切り替える。 */
   readonly setSourceWrapping: (isWrapping: boolean) => void;
   /** directive の描き方を差し替える。 */
@@ -191,10 +200,32 @@ export const createMarkdownEditor = ({
     },
   });
 
+  const saved = { text: source.state.doc };
+
   return {
     source: source.dom,
     wysiwyg: wysiwyg.dom,
     value: () => source.state.sliceDoc(),
+    isChanged: () => !source.state.doc.eq(saved.text),
+    markSaved: (text) => {
+      saved.text = source.state.toText(text);
+    },
+    insertBlock: (block) => {
+      const view = link.active();
+
+      view.focus();
+      view.dispatch(blockInsertion(view.state, block));
+    },
+    moveTo: (position) => {
+      const view = link.active();
+      const anchor = Math.min(position, view.state.doc.length);
+
+      view.focus();
+      view.dispatch({
+        selection: { anchor },
+        effects: EditorView.scrollIntoView(anchor, { y: "center" }),
+      });
+    },
     setSourceWrapping: (isWrapping) => {
       source.dispatch({
         effects: wrapping.reconfigure(
