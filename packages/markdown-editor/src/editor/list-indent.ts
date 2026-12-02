@@ -39,6 +39,7 @@ const PREFIX = /^[\t >]*$/v;
 const INDENT = /^[\t ]+$/v;
 const MAX_MARK_GAP = 4;
 const PARAGRAPHS = new Set(["Paragraph", "Task"]);
+const CODE_BLOCKS = new Set(["FencedCode", "CodeBlock"]);
 
 const columnOf = (state: EditorState, node: SyntaxNode): number =>
   node.from - state.doc.lineAt(node.from).from;
@@ -95,6 +96,7 @@ const selectedLines = (state: EditorState): Line[] => {
 
 const itemOn = (tree: Tree, line: Line): SyntaxNode | undefined => {
   const items: SyntaxNode[] = [];
+  const codes: string[] = [];
 
   tree.iterate({
     from: line.from,
@@ -103,10 +105,17 @@ const itemOn = (tree: Tree, line: Line): SyntaxNode | undefined => {
       if (node.name === "ListItem") {
         items.push(node.node);
       }
+
+      if (CODE_BLOCKS.has(node.name)) {
+        codes.push(node.name);
+      }
     },
   });
 
-  return items.find((item) => item.from >= line.from) ?? items.at(-1);
+  return (
+    items.find((item) => item.from >= line.from) ??
+    (codes.length > 0 ? undefined : items.at(-1))
+  );
 };
 
 const selectedItems = (state: EditorState): SyntaxNode[] => {
