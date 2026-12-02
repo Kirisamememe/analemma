@@ -61,7 +61,7 @@ const looksIn = (planning: Planning): Look[] => {
   return shaped([...looks, ...blankLooks(planning)], planning.state);
 };
 
-/** 表のセルのように、行の中の記法だけがある本文に、重ねる見た目を作る。 */
+/** 本文の全体から、行の中の記法に重ねる見た目だけを作る。 */
 export const planInlineLooks = (
   state: EditorState,
   definitions: Definitions,

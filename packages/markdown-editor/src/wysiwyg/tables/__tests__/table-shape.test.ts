@@ -20,7 +20,7 @@ type Span = {
 
 /** 公開サイトと同じ解析器の構文木のうち、表の見比べに使うもの。 */
 type Published = {
-  /** ノードの種類。 */
+  /** ノードの名前。 */
   readonly type: string;
   /** 表の、列の寄せ方。 */
   readonly align?: readonly (string | null)[] | null | undefined;
