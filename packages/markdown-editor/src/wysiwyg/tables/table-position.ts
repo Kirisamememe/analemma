@@ -51,3 +51,7 @@ export const cellPosition = (
 
 /** 表の記法の中の行の番号に当たる、描いた表の行の番号を返す。 */
 export const drawnRowIndex = (line: number): number => Math.max(0, line - 1);
+
+/** 描いた表の行の番号に当たる、表の記法の中の行の番号を返す。 */
+export const drawnRowLine = (rowIndex: number): number =>
+  rowIndex === 0 ? 0 : rowIndex + 1;

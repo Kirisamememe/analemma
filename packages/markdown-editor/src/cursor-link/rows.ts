@@ -20,7 +20,8 @@ export type Place = {
 
 const centerOf = ({ bottom, top }: Extent): number => (top + bottom) / 2;
 
-const blockExtent = (view: EditorView, position: number): Extent => {
+/** 本文の位置がある行のブロックの、画面での縦の範囲を返す。 */
+export const blockExtent = (view: EditorView, position: number): Extent => {
   const block = view.lineBlockAt(position);
   const top = view.documentTop + block.top;
 

@@ -1,7 +1,7 @@
 import type { EditorView } from "@codemirror/view";
 
 import { TABLE_WRAP } from "./table-dom";
-import { drawnRowIndex } from "./table-position";
+import { drawnRowIndex, drawnRowLine } from "./table-position";
 
 /** 描いた表の、本文の位置に当たる行の要素を返す。 */
 export const drawnRow = (
@@ -39,5 +39,5 @@ export const drawnRowPosition = (
   const { doc } = view.state;
   const first = doc.lineAt(view.posAtDOM(wrapper)).number;
 
-  return doc.line(first + (row.rowIndex === 0 ? 0 : row.rowIndex + 1)).from;
+  return doc.line(first + drawnRowLine(row.rowIndex)).from;
 };

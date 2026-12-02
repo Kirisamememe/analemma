@@ -1,7 +1,14 @@
 import type { Extension } from "@codemirror/state";
 import { EditorView, type ViewUpdate } from "@codemirror/view";
 
-import { isDrawn, isShown, rowCenter } from "./rows";
+import {
+  type DriverRow,
+  followerGap,
+  isClosing,
+  TOLERANCE,
+  wantedCenter,
+} from "./gaps";
+import { blockExtent, type Extent, isDrawn, isShown, rowCenter } from "./rows";
 
 /** 押した場所。 */
 export type Press = {
@@ -45,9 +52,7 @@ type AlignmentState = {
   approaching: number | undefined;
 };
 
-const TOLERANCE = 1;
-
-const boxOf = ({ scrollDOM }: EditorView): DOMRect =>
+const boxOf = ({ scrollDOM }: EditorView): Extent =>
   scrollDOM.getBoundingClientRect();
 
 const scrollBy = (view: EditorView, amount: number): void => {
@@ -55,52 +60,31 @@ const scrollBy = (view: EditorView, amount: number): void => {
   view.requestMeasure();
 };
 
-const isBeside = (left: DOMRect, right: DOMRect): boolean =>
-  left.top < right.bottom && right.top < left.bottom;
+const driverRow = ({ driver, follower, head, side }: Anchor): DriverRow => ({
+  driver: boxOf(driver),
+  follower: boxOf(follower),
+  center: rowCenter(driver, { position: head, side }),
+});
 
-const driverCenter = ({ driver, head, side }: Anchor): number =>
-  rowCenter(driver, { position: head, side });
-
-const wantedCenter = (anchor: Anchor): number => {
-  const from = boxOf(anchor.driver);
-  const to = boxOf(anchor.follower);
-
-  return driverCenter(anchor) + (isBeside(from, to) ? 0 : to.top - from.top);
-};
-
-const keepFigureVisible = (
-  { follower, head }: Anchor,
-  amount: number,
-): number => {
-  const block = follower.lineBlockAt(head);
-
-  return Array.isArray(block.type) &&
-    block.height < follower.scrollDOM.clientHeight
-    ? Math.min(amount, follower.documentTop + block.top - boxOf(follower).top)
-    : amount;
-};
+const figureExtent = (view: EditorView, position: number): Extent | undefined =>
+  Array.isArray(view.lineBlockAt(position).type)
+    ? blockExtent(view, position)
+    : undefined;
 
 const driverGap = ({ driver, press }: Anchor): number =>
   press === undefined || !isShown(driver)
     ? 0
     : rowCenter(driver, { position: press.position }) - press.center;
 
-const followerGap = (anchor: Anchor): number => {
+const gapOf = (anchor: Anchor): number => {
   const { driver, follower, head } = anchor;
 
-  if (!isShown(driver) || !isShown(follower)) {
-    return 0;
-  }
-
-  const { bottom, top } = boxOf(driver);
-  const center = driverCenter(anchor);
-
-  return center < top || center > bottom
-    ? 0
-    : keepFigureVisible(
-        anchor,
-        rowCenter(follower, { position: head }) - wantedCenter(anchor),
-      );
+  return isShown(driver) && isShown(follower)
+    ? followerGap(driverRow(anchor), {
+        center: rowCenter(follower, { position: head }),
+        figure: figureExtent(follower, head),
+      })
+    : 0;
 };
 
 /** 2つのエディタの高さをそろえる処理を作る。 */
@@ -110,18 +94,18 @@ export const createAlignment = (): Alignment => {
   const approach = (anchor: Anchor): void => {
     const { follower, head } = anchor;
 
-    state.approaching = wantedCenter(anchor);
+    state.approaching = wantedCenter(driverRow(anchor));
     follower.dispatch({ effects: EditorView.scrollIntoView(head) });
     follower.coordsAtPos(head);
     state.approaching = undefined;
   };
 
   const followRow = (anchor: Anchor): number => {
-    if (followerGap(anchor) !== 0 && !isDrawn(anchor.follower, anchor.head)) {
+    if (gapOf(anchor) !== 0 && !isDrawn(anchor.follower, anchor.head)) {
       approach(anchor);
     }
 
-    return followerGap(anchor);
+    return gapOf(anchor);
   };
 
   const align = (before: number): void => {
@@ -144,7 +128,7 @@ export const createAlignment = (): Alignment => {
       scrollBy(anchor.follower, followed);
     }
 
-    if (distance > TOLERANCE && distance < before) {
+    if (isClosing(distance, before)) {
       queueMicrotask(() => {
         align(distance);
       });
