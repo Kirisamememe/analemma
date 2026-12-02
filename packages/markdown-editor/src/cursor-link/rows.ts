@@ -10,6 +10,8 @@ export type Extent = {
   readonly bottom: number;
 };
 
+const centerOf = ({ bottom, top }: Extent): number => (top + bottom) / 2;
+
 const blockExtent = (view: EditorView, position: number): Extent => {
   const block = view.lineBlockAt(position);
   const top = view.documentTop + block.top;
@@ -31,7 +33,8 @@ const lineElement = (
 export const isShown = ({ scrollDOM }: EditorView): boolean =>
   scrollDOM.clientHeight > 0;
 
-const isDrawn = ({ viewport }: EditorView, position: number): boolean =>
+/** 本文の位置が画面に描かれているかを返す。 */
+export const isDrawn = ({ viewport }: EditorView, position: number): boolean =>
   position >= viewport.from && position <= viewport.to;
 
 /** 本文の位置がある行の、文字と画像の、画面での縦の範囲を返す。 */
@@ -56,3 +59,11 @@ export const lineExtent = (view: EditorView, position: number): Extent => {
 
   return { top: top + Number(padding), bottom };
 };
+
+/** 本文の位置がある、折り返した後の画面の行の、縦の中心を返す。 */
+export const rowCenter = (view: EditorView, position: number): number =>
+  centerOf(
+    drawnRow(view, position)?.getBoundingClientRect() ??
+      view.coordsAtPos(position, 1) ??
+      blockExtent(view, position),
+  );

@@ -23,3 +23,21 @@ export const drawnRow = (
 
   return wrapper?.querySelectorAll("tr")[drawnRowIndex(line)];
 };
+
+/** 描いた表の中の要素から、その行の、本文の中の位置を返す。 */
+export const drawnRowPosition = (
+  view: EditorView,
+  target: EventTarget | null,
+): number | undefined => {
+  const row = target instanceof Element ? target.closest("tr") : null;
+  const wrapper = row?.closest(`.${TABLE_WRAP}`);
+
+  if (!row || !wrapper) {
+    return undefined;
+  }
+
+  const { doc } = view.state;
+  const first = doc.lineAt(view.posAtDOM(wrapper)).number;
+
+  return doc.line(first + (row.rowIndex === 0 ? 0 : row.rowIndex + 1)).from;
+};

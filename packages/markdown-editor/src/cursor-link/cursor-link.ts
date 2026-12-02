@@ -1,14 +1,16 @@
 import type { Extension } from "@codemirror/state";
-import { EditorView, type ViewUpdate } from "@codemirror/view";
+import { EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 
 import type { Span } from "../wysiwyg/looks/planning";
+import { drawnRowPosition } from "../wysiwyg/tables/drawn-row";
+import { createAlignment, type Press } from "./alignment";
 import {
   isSameSpan,
   linkedLines,
   selectedLines,
   setLinkedLines,
 } from "./linked-lines";
-import { isShown } from "./rows";
+import { isShown, rowCenter } from "./rows";
 import { sourceHighlight } from "./source-highlight";
 import { wysiwygBar } from "./wysiwyg-bar";
 
@@ -36,6 +38,8 @@ export type CursorLink = {
 type LinkState = {
   /** 最後に操作したエディタ。 */
   driver: EditorView | undefined;
+  /** 押した場所。 */
+  press: Press | undefined;
   /** 追う処理を予約したか。 */
   isQueued: boolean;
 };
@@ -49,25 +53,72 @@ const showLines = (view: EditorView, lines: Span | undefined): void => {
   }
 };
 
-/** 2つのエディタで、カーソルのある行を互いに示す拡張を作る。 */
+const pressAt = (view: EditorView, event: MouseEvent): Press => {
+  const position =
+    drawnRowPosition(view, event.target) ??
+    view.posAtCoords({ x: event.clientX, y: event.clientY }, false);
+
+  return { position, center: rowCenter(view, position) };
+};
+
+/** 受け取るイベント。 */
+type Listened<Type extends keyof HTMLElementEventMap> = {
+  /** イベントの名前。 */
+  readonly type: Type;
+  /** capture で受け取るか。 */
+  readonly capture: boolean;
+};
+
+const onDom = <Type extends keyof HTMLElementEventMap>(
+  { capture, type }: Listened<Type>,
+  handle: (event: HTMLElementEventMap[Type], view: EditorView) => void,
+): Extension =>
+  ViewPlugin.define((view) => {
+    const listener = (event: HTMLElementEventMap[Type]): void => {
+      handle(event, view);
+    };
+
+    view.dom.addEventListener(type, listener, { capture, passive: true });
+
+    return {
+      destroy: () => {
+        view.dom.removeEventListener(type, listener, { capture });
+      },
+    };
+  });
+
+/** 2つのエディタで、カーソルのある行を互いに示し、同じ高さにそろえる拡張を作る。 */
 export const cursorLink = (views: () => Views): CursorLink => {
-  const state: LinkState = { driver: undefined, isQueued: false };
+  const alignment = createAlignment();
+
+  const state: LinkState = {
+    driver: undefined,
+    press: undefined,
+    isQueued: false,
+  };
 
   const run = (): void => {
-    const { driver } = state;
+    const { press, driver } = state;
     const { source, wysiwyg } = views();
 
     state.isQueued = false;
+    state.press = undefined;
 
     if (driver === undefined) {
       return;
     }
 
+    const follower = driver === source ? wysiwyg : source;
+
     showLines(driver, undefined);
-    showLines(
-      driver === source ? wysiwyg : source,
-      selectedLines(driver.state),
-    );
+    showLines(follower, selectedLines(driver.state));
+
+    alignment.start({
+      driver,
+      follower,
+      head: driver.state.selection.main.head,
+      press,
+    });
   };
 
   const drive = (driver: EditorView): void => {
@@ -89,10 +140,34 @@ export const cursorLink = (views: () => Views): CursorLink => {
 
     if (isOperated && isActive(view)) {
       drive(view);
+    } else if (update.geometryChanged || update.heightChanged) {
+      queueMicrotask(alignment.repeat);
     }
   };
 
-  const shared = EditorView.updateListener.of(follow);
+  const shared: Extension = [
+    alignment.extension,
+    EditorView.updateListener.of(follow),
+    (["pointerdown", "touchmove", "wheel"] as const).map((type) =>
+      onDom({ type, capture: true }, alignment.stop),
+    ),
+    onDom({ type: "mousedown", capture: true }, (event, view) => {
+      const { button, target } = event;
+
+      if (
+        button === 0 &&
+        target instanceof Node &&
+        view.contentDOM.contains(target)
+      ) {
+        state.press = pressAt(view, event);
+      }
+    }),
+    onDom({ type: "mousedown", capture: false }, (_event, view) => {
+      if (state.press !== undefined) {
+        drive(view);
+      }
+    }),
+  ];
 
   const active = (): EditorView =>
     state.driver !== undefined && isShown(state.driver)
