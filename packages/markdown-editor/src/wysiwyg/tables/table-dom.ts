@@ -1,78 +1,21 @@
-import { EditorState } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 
-import { markdownLanguage } from "../../editor/markdown-language";
-import { type Definitions, definitions } from "../looks/definitions";
-import { planInlineLooks } from "../looks/plan-looks";
+import { definitions } from "../looks/definitions";
+import {
+  type BodyPatch,
+  bodyPatch,
+  type Drawing,
+  drawingOf,
+  type RowDrawing,
+  splitTable,
+  type TableMaterial,
+} from "./table-drawing";
 import { TABLE_LINES } from "./table-looks";
 import { type CellPick, cellPosition } from "./table-position";
-import { cellRuns, indexLooks, type LookIndex, type Run } from "./table-runs";
-import { readTable, type TableRow, type TableShape } from "./table-shape";
-
-/** 表を描く元になるもの。 */
-export type TableMaterial = {
-  /** 表の記法。 */
-  readonly source: string;
-  /** 本文に書いてある、定義の名前。 */
-  readonly names: Definitions;
-};
-
-/** 表を描く材料。 */
-type Drawing = {
-  /** 表の記法。 */
-  readonly source: string;
-  /** 表の形。 */
-  readonly shape: TableShape;
-  /** 表の記法に重ねる見た目。 */
-  readonly looks: LookIndex;
-};
-
-/** 描く行。 */
-type RowDrawing = {
-  /** 表を描く材料。 */
-  readonly drawing: Drawing;
-  /** 描く行。 */
-  readonly row: TableRow;
-  /** 行の記法。 */
-  readonly line: string;
-};
-
-/** 中身の行を、1行ずつ描くのに使うもの。 */
-type BodyMaterial = {
-  /** 見出しの行と、区切りの行の記法。 */
-  readonly head: string;
-  /** 中身の行の記法。 */
-  readonly lines: readonly string[];
-  /** 本文に書いてある、定義の名前。 */
-  readonly names: Definitions;
-};
+import { cellRuns, type Run } from "./table-runs";
 
 const ROW_SOURCE = "data-source";
-const HEAD_LINES = 2;
 const BODY_OFFSET = 2;
-
-const drawingOf = ({ names, source }: TableMaterial): Drawing | undefined => {
-  const shape = readTable(source);
-
-  return shape === undefined
-    ? undefined
-    : {
-        source,
-        shape,
-        looks: indexLooks(
-          planInlineLooks(
-            EditorState.create({
-              doc: source,
-              extensions: [markdownLanguage.extension],
-            }),
-            names,
-          ),
-        ),
-      };
-};
-
-const headOf = (source: string): string =>
-  source.split("\n").slice(0, HEAD_LINES).join("\n");
 
 const runNode = ({ names, text }: Run): Node => {
   if (names.length === 0) {
@@ -115,12 +58,6 @@ const fillRow = (
   );
 };
 
-const trimRows = (body: HTMLTableSectionElement, count: number): void => {
-  while (body.rows.length > count) {
-    body.deleteRow(-1);
-  }
-};
-
 const drawAll = (wrapper: HTMLElement, drawing: Drawing): void => {
   const table = document.createElement("table");
   const head = table.createTHead();
@@ -128,7 +65,7 @@ const drawAll = (wrapper: HTMLElement, drawing: Drawing): void => {
   const lines = drawing.source.split("\n");
 
   table.className = "mde-table";
-  table.setAttribute(ROW_SOURCE, headOf(drawing.source));
+  table.setAttribute(ROW_SOURCE, splitTable(drawing.source).head);
   wrapper.style.setProperty(TABLE_LINES, String(drawing.shape.lines));
 
   fillRow(head.insertRow(), {
@@ -150,32 +87,21 @@ const drawAll = (wrapper: HTMLElement, drawing: Drawing): void => {
 
 const patchBody = (
   body: HTMLTableSectionElement,
-  { head, lines, names }: BodyMaterial,
-): boolean => {
-  const changed = lines.flatMap((line, index) =>
-    body.rows[index]?.getAttribute(ROW_SOURCE) === line
-      ? []
-      : [{ line, index }],
-  );
+  { removed, rows, start }: BodyPatch,
+): void => {
+  const kept = body.rows.length - removed + rows.length;
 
-  const drawn = changed.map(({ index, line }) => {
-    const drawing = drawingOf({ source: `${head}\n${line}`, names });
-    const row = drawing?.shape.rows[0];
-
-    return drawing === undefined || row === undefined
-      ? undefined
-      : { index, line, drawing, row };
-  });
-
-  for (const item of drawn) {
-    if (item !== undefined) {
-      fillRow(body.rows[item.index] ?? body.insertRow(), item);
-    }
+  for (const [offset, row] of rows.entries()) {
+    fillRow(
+      (offset < removed ? body.rows[start + offset] : undefined) ??
+        body.insertRow(start + offset),
+      row,
+    );
   }
 
-  trimRows(body, lines.length);
-
-  return drawn.every((item) => item !== undefined);
+  while (body.rows.length > kept) {
+    body.deleteRow(start + rows.length);
+  }
 };
 
 const pickOf = (target: EventTarget | null): CellPick | undefined => {
@@ -233,8 +159,7 @@ export const patchTable = (
 ): boolean => {
   const table = wrapper.querySelector("table");
   const body = table?.tBodies[0];
-  const lines = source.split("\n");
-  const head = headOf(source);
+  const { body: next, head } = splitTable(source);
 
   if (
     table === null ||
@@ -244,7 +169,19 @@ export const patchTable = (
     return false;
   }
 
-  wrapper.style.setProperty(TABLE_LINES, String(lines.length));
+  const patch = bodyPatch({
+    head,
+    names,
+    next,
+    previous: [...body.rows].map((row) => row.getAttribute(ROW_SOURCE) ?? ""),
+  });
 
-  return patchBody(body, { head, lines: lines.slice(HEAD_LINES), names });
+  if (patch === undefined) {
+    return false;
+  }
+
+  wrapper.style.setProperty(TABLE_LINES, String(next.length + BODY_OFFSET));
+  patchBody(body, patch);
+
+  return true;
 };
