@@ -1,4 +1,4 @@
-import type { Look } from "../looks/look";
+import type { HideLook, Look, StyleLook, WidgetLook } from "../looks/look";
 import type { TableSpan } from "./table-shape";
 
 /** セルの中の、同じ見た目で続く文字。 */
@@ -9,6 +9,15 @@ export type Run = {
   readonly names: readonly string[];
 };
 
+/** 範囲に付く見た目。 */
+type RangedLook = HideLook | StyleLook | WidgetLook;
+
+/** 始まりの位置で引けるように並べた、表の記法に重ねる見た目。 */
+export type LookIndex = {
+  /** 始まりの位置の順に並べた見た目。 */
+  readonly looks: readonly RangedLook[];
+};
+
 /** セルの中身を作る材料。 */
 export type CellSource = {
   /** 表の記法。 */
@@ -16,49 +25,82 @@ export type CellSource = {
   /** セルの中身の範囲。 */
   readonly cell: TableSpan;
   /** 表の記法に重ねる見た目。 */
-  readonly looks: readonly Look[];
+  readonly looks: LookIndex;
 };
 
 const ESCAPED_PIPE = /\\\|/gv;
 
-const covers = (look: Look, { from, to }: TableSpan): boolean =>
-  look.kind !== "line" && look.from <= from && look.to >= to;
+/** 表の記法に重ねる見た目を、始まりの位置で引けるように並べる。 */
+export const indexLooks = (looks: readonly Look[]): LookIndex => ({
+  looks: looks
+    .flatMap((look) => (look.kind === "line" ? [] : [look]))
+    .toSorted((left, right) => left.from - right.from),
+});
 
-const edgesOf = ({ cell, looks }: CellSource): number[] => {
-  const edges = looks.flatMap((look) =>
-    look.kind === "line" ? [] : [look.from, look.to],
-  );
+const firstFrom = ({ looks }: LookIndex, position: number): number => {
+  const search = (low: number, high: number): number => {
+    const middle = Math.floor((low + high) / 2);
 
-  return [...new Set([cell.from, cell.to, ...edges])]
-    .filter((edge) => edge >= cell.from && edge <= cell.to)
-    .toSorted((left, right) => left - right);
+    if (low >= high) {
+      return low;
+    }
+
+    return (looks[middle]?.from ?? position) < position
+      ? search(middle + 1, high)
+      : search(low, middle);
+  };
+
+  return search(0, looks.length);
 };
 
-const runOf = (
-  { looks, source }: CellSource,
-  piece: TableSpan,
-): Run | undefined => {
-  const over = looks.filter((look) => covers(look, piece));
+const endFrom = ({ looks }: LookIndex, { from, to }: TableSpan): number =>
+  from < looks.length && (looks[from]?.from ?? to + 1) <= to
+    ? endFrom({ looks }, { from: from + 1, to })
+    : from;
 
-  return over.some((look) => look.kind === "hide" || look.kind === "widget")
+const looksIn = (index: LookIndex, { from, to }: TableSpan): RangedLook[] => {
+  const first = firstFrom(index, from);
+
+  return index.looks.slice(first, endFrom(index, { from: first, to }));
+};
+
+const edgesOf = (cell: TableSpan, looks: readonly RangedLook[]): number[] =>
+  [
+    ...new Set([
+      cell.from,
+      cell.to,
+      ...looks.flatMap((look) => [look.from, look.to]),
+    ]),
+  ]
+    .filter((edge) => edge >= cell.from && edge <= cell.to)
+    .toSorted((left, right) => left - right);
+
+const runOf = (text: string, over: readonly RangedLook[]): Run | undefined =>
+  over.some((look) => look.kind === "hide" || look.kind === "widget")
     ? undefined
     : {
-        text: source.slice(piece.from, piece.to).replaceAll(ESCAPED_PIPE, "|"),
+        text: text.replaceAll(ESCAPED_PIPE, "|"),
         names: over.flatMap((look) =>
           look.kind === "style" ? [look.name] : [],
         ),
       };
-};
 
 /** セルの中身を、隠す記号を除いて、同じ見た目で続く文字に分ける。 */
-export const cellRuns = (cell: CellSource): Run[] => {
-  const edges = edgesOf(cell);
+export const cellRuns = ({ cell, looks, source }: CellSource): Run[] => {
+  const inside = looksIn(looks, cell);
+  const edges = edgesOf(cell, inside);
 
   return edges
     .slice(0, -1)
-    .flatMap(
-      (from, index) =>
-        runOf(cell, { from, to: edges[index + 1] ?? from }) ?? [],
-    )
+    .flatMap((from, index) => {
+      const to = edges[index + 1] ?? from;
+
+      return (
+        runOf(
+          source.slice(from, to),
+          inside.filter((look) => look.from <= from && look.to >= to),
+        ) ?? []
+      );
+    })
     .filter((run) => run.text !== "");
 };

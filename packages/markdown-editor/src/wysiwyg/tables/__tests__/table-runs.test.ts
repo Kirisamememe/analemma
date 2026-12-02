@@ -2,25 +2,28 @@ import { EditorState } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
 import { markdownLanguage } from "../../../editor/markdown-language";
-import { collectDefinitions } from "../../looks/definitions";
 import { planInlineLooks } from "../../looks/plan-looks";
-import { cellRuns } from "../table-runs";
+import { cellRuns, indexLooks } from "../table-runs";
 import { readTable } from "../table-shape";
 
-const runsOfBody = (source: string): string[][] => {
+const NO_NAMES = { links: new Set<string>(), footnotes: new Set<string>() };
+
+const runsOfRow = (source: string, row: number): string[][] => {
   const state = EditorState.create({
     doc: source,
     extensions: [markdownLanguage.extension],
   });
 
-  const looks = planInlineLooks(state, collectDefinitions(state));
+  const looks = indexLooks(planInlineLooks(state, NO_NAMES));
 
-  return (readTable(source)?.rows[0]?.cells ?? []).map((cell) =>
+  return (readTable(source)?.rows[row]?.cells ?? []).map((cell) =>
     cellRuns({ source, cell, looks }).map(
       (run) => `${run.names.join("+")}:${run.text}`,
     ),
   );
 };
+
+const runsOfBody = (source: string): string[][] => runsOfRow(source, 0);
 
 describe("セルの中身", () => {
   test("記号を除き、見た目の付いた文字と、付いていない文字に分けること", () => {
@@ -46,6 +49,17 @@ describe("セルの中身", () => {
 
   test("エスケープした `|` を、`|` として出すこと", () => {
     expect(runsOfBody("| a |\n| - |\n| x \\| y |")).toEqual([[":x | y"]]);
+  });
+
+  test("行の多い表の、終わりの行のセルにも、見た目を付けること", () => {
+    const rows = Array.from(
+      { length: 120 },
+      (_, index) => `| 項目${String(index)} | **強調** と \`code\` |`,
+    );
+
+    expect(
+      runsOfRow(["| a | b |", "| - | - |", ...rows].join("\n"), 119),
+    ).toEqual([[":項目119"], ["mde-strong:強調", ": と ", "mde-code:code"]]);
   });
 
   test("中身の無いセルは、何も出さないこと", () => {

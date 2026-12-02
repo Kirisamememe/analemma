@@ -115,13 +115,13 @@ export const readTable = (source: string): TableShape | undefined => {
 
   const columns = cellsOf(source, header).length;
   const read = rowOf(source, columns);
+  const aligns = alignsOf(source.slice(delimiter.from, delimiter.to));
 
   return {
     lines: source.split("\n").length,
     aligns: Array.from(
       { length: columns },
-      (_, index) =>
-        alignsOf(source.slice(delimiter.from, delimiter.to))[index] ?? "none",
+      (_, index) => aligns[index] ?? "none",
     ),
     header: read(header),
     rows: table.getChildren("TableRow").map((row) => read(row)),

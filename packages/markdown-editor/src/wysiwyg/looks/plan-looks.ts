@@ -1,6 +1,7 @@
 import { syntaxTree } from "@codemirror/language";
 import type { EditorState } from "@codemirror/state";
 
+import { wholeSyntaxTree } from "../../editor/markdown-language";
 import { blankLooks } from "./blank-looks";
 import { blockLooks } from "./block-looks";
 import type { Definitions } from "./definitions";
@@ -74,7 +75,7 @@ export const planInlineLooks = (
     touches: () => false,
   };
 
-  syntaxTree(state).iterate({
+  wholeSyntaxTree(state).iterate({
     enter: ({ node }) => {
       looks.push(...(inlineLooks(node, planning) ?? []));
     },
