@@ -1,7 +1,13 @@
 import type { EditorState, Line, StateCommand } from "@codemirror/state";
-import type { SyntaxNode, Tree } from "@lezer/common";
+import type { SyntaxNode } from "@lezer/common";
 
-import { wholeSyntaxTree } from "./markdown-language";
+import {
+  columnOf,
+  contentColumn,
+  nextNeighbor,
+  previousNeighbor,
+  selectedItems,
+} from "./list-items";
 
 /** 本文の1か所の書き換え。 */
 type Edit = {
@@ -13,22 +19,12 @@ type Edit = {
   readonly insert: string;
 };
 
-/** 入れ子になる、隣り合う2つの項目。 */
-type Nesting = {
-  /** 外の項目。 */
-  readonly outer: SyntaxNode;
-  /** 外の項目の直後にあり、その中に入る項目。 */
-  readonly inner: SyntaxNode;
-};
-
-/** 項目を動かす向き。 */
-type Direction = {
-  /** 字下げの幅に足す値を返す。 */
-  readonly delta: (state: EditorState, item: SyntaxNode) => number;
-  /** 動かした後に、入れ子になる、隣り合う2つの項目を返す。 */
-  readonly nested: (item: SyntaxNode) => Nesting | undefined;
-  /** 変更に付ける `userEvent`。 */
-  readonly userEvent: string;
+/** 動かす項目と、一緒に選んでいる項目。 */
+type Pick = {
+  /** 動かす項目。 */
+  readonly item: SyntaxNode;
+  /** 選んでいる項目の、初めの位置。 */
+  readonly selected: ReadonlySet<number>;
 };
 
 /** 字下げを変える、箇条書きの項目。 */
@@ -43,50 +39,47 @@ type Shift = {
   readonly delta: number;
 };
 
+/** 動かした後に入れ子になる、隣り合う2つの項目。 */
+type Nesting = {
+  /** 外の項目。 */
+  readonly outer: SyntaxNode;
+  /** 外の項目の直後にあり、その中に入る項目。 */
+  readonly inner: SyntaxNode;
+};
+
+/** 項目を動かす向き。 */
+type Direction = {
+  /** 字下げの幅に足す値を返す。 */
+  readonly delta: (state: EditorState, pick: Pick) => number;
+  /** 動かした後に入れ子になる、隣り合う2つの項目を返す。 */
+  readonly nested: (state: EditorState, shift: Shift) => Nesting | undefined;
+  /** 変更に付ける `userEvent`。 */
+  readonly userEvent: string;
+};
+
 const PREFIX = /^[\t >]*$/v;
 const INDENT = /^[\t ]+$/v;
-const MAX_MARK_GAP = 4;
 const PARAGRAPHS = new Set(["Paragraph", "Task"]);
-const CODE_BLOCKS = new Set(["FencedCode", "CodeBlock"]);
 
-const columnOf = (state: EditorState, node: SyntaxNode): number =>
-  node.from - state.doc.lineAt(node.from).from;
+const baseBefore = ({ item, selected }: Pick): SyntaxNode | null => {
+  const previous = previousNeighbor(item);
 
-const contentColumn = (state: EditorState, item: SyntaxNode): number => {
-  const mark = item.getChild("ListMark") ?? item;
-  const content = mark.nextSibling;
-  const afterMark = columnOf(state, mark) + (mark.to - mark.from) + 1;
-
-  return content !== null &&
-    content.from <= mark.to + MAX_MARK_GAP &&
-    content.from > mark.to
-    ? columnOf(state, content)
-    : afterMark;
+  return previous !== null &&
+    selected.has(previous.from) &&
+    previousNeighbor(previous) !== null
+    ? baseBefore({ item: previous, selected })
+    : previous;
 };
 
-const previousItem = (node: SyntaxNode | null): SyntaxNode | null =>
-  node === null || node.name === "ListItem"
-    ? node
-    : previousItem(node.prevSibling);
+const deeper = (state: EditorState, pick: Pick): number => {
+  const base = baseBefore(pick);
 
-const nextItem = (node: SyntaxNode | null): SyntaxNode | null =>
-  node === null || node.name === "ListItem" ? node : nextItem(node.nextSibling);
-
-const nestingOf = (
-  outer: SyntaxNode | null,
-  inner: SyntaxNode | null,
-): Nesting | undefined =>
-  outer === null || inner === null ? undefined : { outer, inner };
-
-const deeper = (state: EditorState, item: SyntaxNode): number => {
-  const previous = previousItem(item.prevSibling);
-
-  return previous === null
+  return base === null
     ? 0
-    : Math.max(0, contentColumn(state, previous) - columnOf(state, item));
+    : Math.max(0, contentColumn(state, base) - columnOf(state, pick.item));
 };
 
-const shallower = (state: EditorState, item: SyntaxNode): number => {
+const shallower = (state: EditorState, { item }: Pick): number => {
   const parent = item.parent?.parent;
 
   return parent?.name === "ListItem"
@@ -94,62 +87,24 @@ const shallower = (state: EditorState, item: SyntaxNode): number => {
     : 0;
 };
 
-const selectedLines = (state: EditorState): Line[] => {
-  const numbers = state.selection.ranges.flatMap((range) => {
-    const first = state.doc.lineAt(range.from).number;
-    const end = state.doc.lineAt(range.to);
+const insideAfterDeeper = (
+  _state: EditorState,
+  { item }: Shift,
+): Nesting | undefined => {
+  const outer = previousNeighbor(item);
 
-    const last =
-      range.empty || range.to > end.from ? end.number : end.number - 1;
-
-    return Array.from(
-      { length: last - first + 1 },
-      (_, index) => first + index,
-    );
-  });
-
-  return [...new Set(numbers)].map((number) => state.doc.line(number));
+  return outer === null ? undefined : { outer, inner: item };
 };
 
-const itemOn = (tree: Tree, line: Line): SyntaxNode | undefined => {
-  const items: SyntaxNode[] = [];
-  const codes: string[] = [];
+const insideAfterShallower = (
+  state: EditorState,
+  { content, delta, item }: Shift,
+): Nesting | undefined => {
+  const inner = nextNeighbor(item);
 
-  tree.iterate({
-    from: line.from,
-    to: line.to,
-    enter: (node) => {
-      if (node.name === "ListItem") {
-        items.push(node.node);
-      }
-
-      if (CODE_BLOCKS.has(node.name)) {
-        codes.push(node.name);
-      }
-    },
-  });
-
-  return (
-    items.find((item) => item.from >= line.from) ??
-    (codes.length > 0 ? undefined : items.at(-1))
-  );
-};
-
-const selectedItems = (state: EditorState): SyntaxNode[] => {
-  const tree = wholeSyntaxTree(state);
-
-  const items = new Map(
-    selectedLines(state)
-      .flatMap((line) => itemOn(tree, line) ?? [])
-      .map((item) => [item.from, item]),
-  );
-
-  return [...items.values()].filter(
-    (item) =>
-      ![...items.values()].some(
-        (other) => other.from < item.from && other.to >= item.to,
-      ),
-  );
+  return inner !== null && columnOf(state, inner) >= content + delta
+    ? { outer: item, inner }
+    : undefined;
 };
 
 const isMoved = (line: Line, { content, item }: Shift): boolean =>
@@ -204,39 +159,40 @@ const renumbered = (state: EditorState, item: SyntaxNode): Edit[] => {
     : [{ from: mark.from, to: mark.to - 1, insert: "1" }];
 };
 
+const shiftsOf = (state: EditorState, direction: Direction): Shift[] => {
+  const items = selectedItems(state);
+  const selected = new Set(items.map((item) => item.from));
+
+  return items.map((item) => ({
+    item,
+    column: columnOf(state, item),
+    content: contentColumn(state, item),
+    delta: direction.delta(state, { item, selected }),
+  }));
+};
+
 const shiftItems =
   (direction: Direction): StateCommand =>
   ({ dispatch, state }) => {
-    const items = selectedItems(state);
+    const shifts = shiftsOf(state, direction);
 
     const moved = new Set(
-      items
-        .filter((item) => direction.delta(state, item) !== 0)
-        .map((item) => item.from),
+      shifts.filter(({ delta }) => delta !== 0).map(({ item }) => item.from),
     );
 
-    const changes = items.flatMap((item) => {
-      const delta = direction.delta(state, item);
-      const nested = direction.nested(item);
+    const changes = shifts
+      .filter(({ delta }) => delta !== 0)
+      .flatMap((shift) => {
+        const nested = direction.nested(state, shift);
 
-      if (delta === 0) {
-        return [];
-      }
-
-      return [
-        ...changesFor(state, {
-          item,
-          column: columnOf(state, item),
-          content: contentColumn(state, item),
-          delta,
-        }),
-        ...(nested !== undefined &&
-        !(moved.has(nested.outer.from) && moved.has(nested.inner.from)) &&
-        interruptsParagraph(state, nested)
-          ? renumbered(state, nested.inner)
-          : []),
-      ];
-    });
+        return changesFor(state, shift).concat(
+          nested !== undefined &&
+            !(moved.has(nested.outer.from) && moved.has(nested.inner.from)) &&
+            interruptsParagraph(state, nested)
+            ? renumbered(state, nested.inner)
+            : [],
+        );
+      });
 
     if (changes.length > 0) {
       dispatch(
@@ -247,19 +203,19 @@ const shiftItems =
       );
     }
 
-    return items.length > 0;
+    return shifts.length > 0;
   };
 
 /** 選択にある箇条書きの項目を、中の行と一緒に、1つ深くする。 */
 export const indentListItem: StateCommand = shiftItems({
   delta: deeper,
-  nested: (item) => nestingOf(previousItem(item.prevSibling), item),
+  nested: insideAfterDeeper,
   userEvent: "input.indent",
 });
 
 /** 選択にある箇条書きの項目を、中の行と一緒に、1つ浅くする。 */
 export const outdentListItem: StateCommand = shiftItems({
   delta: shallower,
-  nested: (item) => nestingOf(item, nextItem(item.nextSibling)),
+  nested: insideAfterShallower,
   userEvent: "delete.dedent",
 });

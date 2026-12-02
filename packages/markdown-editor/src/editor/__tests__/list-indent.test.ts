@@ -207,6 +207,31 @@ describe("箇条書きの項目を深くする", () => {
     );
   });
 
+  test("続けて選んだ項目を、選択の手前の項目の、中身が始まる位置にそろえること", () => {
+    expect(
+      [
+        { doc: "9. a\n10. b\n11. c", anchor: 6, head: 16 },
+        { doc: "-   a\n- b\n- c", anchor: 7, head: 13 },
+      ].map((scene) => indented(scene)),
+    ).toEqual(["9. a\n   1. b\n   11. c", "-   a\n    - b\n    - c"]);
+  });
+
+  test("書き方の違う箇条書きが続いていても、直前の項目の中に入れること", () => {
+    expect(
+      [
+        { doc: "1. a\n- b", anchor: 8 },
+        { doc: "- a\n1. b", anchor: 8 },
+        { doc: "1. a\n- b\n- c", anchor: 6, head: 12 },
+      ].map((scene) => indented(scene)),
+    ).toEqual(["1. a\n   - b", "- a\n  1. b", "1. a\n   - b\n   - c"]);
+  });
+
+  test("記号だけの行の、次の行に中身がある項目の下では、記号の幅と空白1つの分だけ、字下げすること", () => {
+    expect(indented({ doc: "-\n   a\n- b", anchor: 10 })).toBe(
+      "-\n   a\n  - b",
+    );
+  });
+
   test("項目と、その入れ子の項目を一緒に選んでも、入れ子の項目を、2回動かさないこと", () => {
     expect(indented({ doc: "- a\n- b\n  - c", anchor: 5, head: 13 })).toBe(
       "- a\n  - b\n    - c",
@@ -250,6 +275,29 @@ describe("箇条書きの項目を浅くする", () => {
     ).toBe("1. a\n1. x\n   1. y\n   3. z");
     expect(itemCount("1. a\n1. x\n   1. y\n   3. z")).toBe(4);
     expect(itemCount("1. a\n1. x\n   2. y\n   3. z")).toBe(2);
+  });
+
+  test("浅くした項目の下に残る項目が、書き方の違う箇条書きの項目でも、番号を 1 にすること", () => {
+    expect(outdented({ doc: "1. a\n   - x\n   2. b", anchor: 9 })).toBe(
+      "1. a\n- x\n   1. b",
+    );
+    expect(itemCount("1. a\n- x\n   1. b")).toBe(3);
+  });
+
+  test("浅くした項目の中に入らない、次の項目の番号は、変えないこと", () => {
+    expect(outdented({ doc: "- a\n  1. x\n  2. y", anchor: 9 })).toBe(
+      "- a\n1. x\n  2. y",
+    );
+    expect(itemCount("- a\n1. x\n  2. y")).toBe(3);
+  });
+
+  test("浅くした項目を、深くすると、元に戻ること", () => {
+    expect(
+      indented({
+        doc: outdented({ doc: "1. a\n   - b", anchor: 11 }),
+        anchor: 8,
+      }),
+    ).toBe("1. a\n   - b");
   });
 
   test("次の項目も一緒に浅くするときと、記号の箇条書きでは、次の項目を変えないこと", () => {
