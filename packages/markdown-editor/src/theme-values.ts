@@ -16,6 +16,7 @@ export const QUOTE_LINE = `var(--mde-quote-line, ${LINE})`;
 export const TABLE_BORDER = `var(--mde-table-line, ${LINE})`;
 export const TABLE_HEAD = `var(--mde-table-head-background, ${TINT})`;
 export const CARET = `var(--mde-caret, ${INK})`;
+export const LINE_NUMBER = `var(--mde-line-number, ${MUTED})`;
 
 export const MONO =
   "var(--mde-font-mono, ui-monospace, 'SF Mono', Menlo, monospace)";

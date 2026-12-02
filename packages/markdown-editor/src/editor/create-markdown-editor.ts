@@ -11,7 +11,12 @@ import {
   type StateCommand,
   type TransactionSpec,
 } from "@codemirror/state";
-import { EditorView, type KeyBinding, keymap } from "@codemirror/view";
+import {
+  EditorView,
+  type KeyBinding,
+  keymap,
+  lineNumbers,
+} from "@codemirror/view";
 
 import {
   type DirectiveDrawing,
@@ -24,6 +29,7 @@ import { wysiwygLooks } from "../wysiwyg/wysiwyg-looks";
 import { wysiwygTheme } from "../wysiwyg/wysiwyg-theme";
 import { indentKeys } from "./indent-keys";
 import { markdownLanguage } from "./markdown-language";
+import { sourceTheme } from "./source-theme";
 import { relayOf, relayToOwner } from "./text-relay";
 
 /** `createMarkdownEditor` に渡すもの。 */
@@ -129,6 +135,8 @@ export const createMarkdownEditor = ({
         shared,
         history(),
         keymap.of([...historyKeymap, ...defaultKeymap]),
+        lineNumbers(),
+        sourceTheme,
       ],
     }),
     dispatchTransactions: (transactions, view) => {
