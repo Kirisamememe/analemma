@@ -38,7 +38,7 @@ describe("箇条書きの Enter", () => {
     expect(entered("9) a|")).toBe("9) a\n10) |");
   });
 
-  test("点の項目の末尾では、同じ記号と字下げの項目を始めること", () => {
+  test("記号の箇条書きの項目の末尾では、同じ記号と字下げの項目を始めること", () => {
     expect(entered("- a|")).toBe("- a\n- |");
     expect(entered("* a\n  + b|")).toBe("* a\n  + b\n  + |");
     expect(entered("- a\n\t-  b|")).toBe("- a\n\t-  b\n\t-  |");

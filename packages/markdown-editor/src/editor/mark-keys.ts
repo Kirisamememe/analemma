@@ -289,7 +289,7 @@ export const continueMark: StateCommand = ({ dispatch, state }) => {
   return entered !== undefined;
 };
 
-/** Backspace で、カーソルの直前にある、箇条書きか引用の記号をまとめて消す命令。 */
+/** Backspace で、カーソルが中身の始まりにあるときに、箇条書きか引用の記号をまとめて消す命令。 */
 export const deleteMark: StateCommand = ({ dispatch, state }) => {
   const { empty, from } = state.selection.main;
   const marked = markedAt(state, from);
