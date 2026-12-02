@@ -53,6 +53,12 @@ describe("Markdown の記法", () => {
     );
   });
 
+  test("コードフェンスの直後の空行を、隣に HTML があってもコード本文に残すこと", () => {
+    expect(render("~~~ts\n\n  x\n~~~\n\n<em>後</em>").html).toBe(
+      '<pre><code class="language-ts">\n  x\n</code></pre>\n<p><em>後</em></p>',
+    );
+  });
+
   test("表のそろえ方を、セルの属性に残すこと", () => {
     expect(render("| 名前 | 値 |\n| :--- | ---: |\n| a | 1 |").html).toContain(
       '<td align="right">1</td>',
