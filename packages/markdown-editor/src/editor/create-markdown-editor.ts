@@ -48,11 +48,7 @@ type Pair = {
   readonly follower: EditorView;
 };
 
-const shared: Extension = [
-  markdownLanguage.extension,
-  EditorView.lineWrapping,
-  indentKeys,
-];
+const shared: Extension = [markdownLanguage.extension, indentKeys];
 
 const dispatchAll = (
   specs: readonly TransactionSpec[],
@@ -145,6 +141,7 @@ export const createMarkdownEditor = ({
         shared,
         keymap.of([...followerHistoryKeymap(pair), ...defaultKeymap]),
         followerHistoryInput(pair),
+        EditorView.lineWrapping,
         wysiwygLooks(),
         wysiwygTables(),
         wysiwygTheme,
