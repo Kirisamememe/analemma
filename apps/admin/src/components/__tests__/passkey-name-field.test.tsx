@@ -7,12 +7,12 @@ import { renderWithI18n } from "@/testing/render-with-i18n";
 afterEach(cleanup);
 
 describe("PasskeyNameField", () => {
-  test("指定された場合は名前の補足と入力できる文字数の上限を持つこと", () => {
+  test("指定された場合は名前の補足と文字数の上限を持つこと", () => {
     renderWithI18n(<PasskeyNameField maxLength={64} showDescription />, "ja");
 
     const field = screen.getByRole("textbox", {
       name: "パスキーの名前",
-      description: "パスキーを見分けるための名前(端末の名前など)",
+      description: "端末の名前など、パスキーを見分けるための名前（64文字まで）",
     });
 
     expect(field.getAttribute("maxlength")).toBe("64");
@@ -28,12 +28,12 @@ describe("PasskeyNameField", () => {
     expect(screen.getByText("必須")).toBeDefined();
   });
 
-  test("名前の変更では今の名前を表示し、補足や入力できる文字数の上限を持たないこと", () => {
+  test("名前の変更では今の名前を表示し、用途の補足と maxLength を持たず文字数の上限を示すこと", () => {
     renderWithI18n(<PasskeyNameField defaultValue="MacBook" />, "ja");
 
     const field = screen.getByRole("textbox", {
       name: "パスキーの名前",
-      description: "",
+      description: "64文字まで",
     });
 
     expect(screen.getByDisplayValue("MacBook")).toBe(field);

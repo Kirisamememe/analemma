@@ -34,8 +34,7 @@ export const zhHans = {
     "内容的字段根据类型定义生成。请检查网络连接，然后重试。",
   "pageModuleEditor.slug": "slug",
   "pageModuleEditor.title": "标题",
-  "pageModuleEditor.guide.slug":
-    "最多 100 个字符，可用小写英文字母和数字，词之间可用一个连字符",
+  "pageModuleEditor.guide.slug": "可用小写英文字母和数字，词之间可用一个连字符",
   "pageModuleEditor.invalidSlug": "请检查 slug 的字符和长度。",
   "pageModuleEditor.invalidTitle": "请输入 1 至 200 个字符的标题，不要换行。",
   "pageModuleEditor.slugTaken": "其他页面模块已在使用此 slug。",

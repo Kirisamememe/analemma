@@ -34,7 +34,7 @@ export const en = {
   "pageModuleEditor.slug": "Slug",
   "pageModuleEditor.title": "Title",
   "pageModuleEditor.guide.slug":
-    "Use up to 100 lowercase letters and digits, with single hyphens between words.",
+    "Use lowercase letters and digits, with single hyphens between words.",
   "pageModuleEditor.invalidSlug":
     "Check the characters and length of the slug.",
   "pageModuleEditor.invalidTitle":
