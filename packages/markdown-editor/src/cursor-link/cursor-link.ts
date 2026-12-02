@@ -1,6 +1,7 @@
 import type { Extension } from "@codemirror/state";
 import { EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 
+import { isRelayed } from "../editor/text-relay";
 import type { Span } from "../wysiwyg/looks/planning";
 import { drawnRowPosition } from "../wysiwyg/tables/drawn-row";
 import { createAlignment, type Press } from "./alignment";
@@ -137,8 +138,11 @@ export const cursorLink = (views: () => Views): CursorLink => {
     const { view } = update;
 
     const isOperated =
-      update.selectionSet ||
-      update.docChanged ||
+      update.transactions.some(
+        (transaction) =>
+          !isRelayed(transaction) &&
+          (transaction.docChanged || transaction.selection !== undefined),
+      ) ||
       (update.focusChanged && state.driver !== view);
 
     if (isOperated && isActive(view)) {

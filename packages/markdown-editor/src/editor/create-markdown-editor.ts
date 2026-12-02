@@ -194,7 +194,11 @@ export const createMarkdownEditor = ({
       view.update(transactions);
 
       dispatchAll(
-        transactions.flatMap((transaction) => relayToOwner(transaction)),
+        transactions.flatMap((transaction) =>
+          source.hasFocus
+            ? (relayOf(transaction) ?? [])
+            : relayToOwner(transaction),
+        ),
         source,
       );
     },
