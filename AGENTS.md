@@ -45,7 +45,7 @@
 理由は `DECISIONS.md` の「ブランチとレビュー」にある。
 
 - フェーズや大きなリリースごとに、main からフェーズのブランチ(`phase/<番号>`)を切る。小さな課題は、フェーズのブランチから切った子のブランチで進め、PR の base をフェーズのブランチにする。
-- `main` と `staging<番号>` は環境用のブランチ。フェーズのブランチか hotfix のブランチから PR で入れる。子のブランチの PR を、環境用のブランチに直接出さない。環境用のブランチどうしを PR でつながず、環境用のブランチを PR の head にしない(merge した PR の head のブランチは、自動で消える)。
+- `main`・`develop`・`staging<番号>` は環境用のブランチ。フェーズのブランチか hotfix のブランチから PR で入れる。子のブランチの PR を、環境用のブランチに直接出さない。環境用のブランチどうしを PR でつながず、環境用のブランチを PR の head にしない(merge した PR の head のブランチは、自動で消える)。
 - フェーズを待てない直しは、main から hotfix のブランチ(`hotfix/<日付>`。日付は `20261129` の形)を切り、子のブランチの PR をそこへ入れる。レビューと merge は、フェーズのブランチへの子の PR と同じに進める(base は hotfix のブランチ)。hotfix のブランチから main への merge は、ユーザーが判断する。
 - 子の PR の大きさは、製品のコードの追加行数で見る。PR を作る前は500行まで、作った後の直しを含めて800行までとする。テスト(`__tests__`)・story(`*.stories.ts`・`*.stories.tsx`)・文書(`.md`)・lint の fixture は数えない。削除行、内容を変えずに移動した行、生成物(`bun.lock` と DB の migration)、フェーズのブランチに main を取り込む PR の main の分も数えない。フェーズか hotfix のブランチを環境用のブランチに入れる PR は、行数を数えない。
 - PR を作る前に必ず `git fetch` し、予定している PR の base を指定して、追加行数とタイトルを手元で `tooling/ci/check-pull-request-messages.ts` に通す(手元では500行、CI では800行を超えると止まる。CI は、ほかのリポジトリの名前を探さない。流し方は `tooling/AGENTS.md`)。PR の本文は、どの検査も読まないので、名前が無いかを自分で見る。
@@ -79,7 +79,7 @@
 - GitHub の Copilot のレビューは、ユーザーが頼んだときだけ使う。
 - 選んだ観点のすべてで LGTM 相当になり、CI(`check`・`commit-messages`)が通ったら(画面や操作を変える PR は、ユーザーの承認も受けたら)、エージェントが子のブランチをフェーズのブランチへ merge してよい。LGTM 相当は、選んだ観点のすべてで LGTM になるか、上限の回数で残った重要度が高と中の指摘を、退けるか、「割り切ったこと」に書くか、ユーザーの答えに従って片付けた状態を指す。merge する前に、PR の本文に「## エージェントが判断したこと」の節を書き(merge の方法も書く。形は `.github/pull_request_template.md`)、label `agent-merged` を付ける。
 - merge の前に、子のブランチを base の先端にそろえる(ruleset が求める)。`git fetch` して `origin/phase/<番号>` に rebase し、`--force-with-lease` で push して、CI が通ってから merge する。GitHub の「Update branch」で merge commit を作らない。
-- merge した担当は、そのあとのフェーズのブランチへの push の CI(`check`)が通るまで見届け、落ちたら直す。
+- merge した担当は、そのあとのフェーズのブランチへの push の CI(`check`)が通るまで見届け、落ちたら直す。通ったら、フェーズのブランチから `develop` と `staging<番号>` へ、それぞれ PR を出して merge commit で入れる(続けて子のブランチを merge するなら、最後の1回でよい)。
 - 子のブランチがすべて入ったら、フェーズのブランチを「つながりと一貫性」の観点で1〜2回レビューする(`git fetch` し、手元の `phase/<番号>` を origin に合わせてから、`bun run review -- --perspective coherence --base origin/main --head phase/<番号>`)。フェーズの途中で流すときも、最後の子のブランチが入った後に流す回を残す。前の回の後に子のブランチが入ったら、`--full` を付ける。main への PR の「## エージェントが判断したこと」には、label `agent-merged` の PR ごとの判断を、PR へのリンク付きでまとめ、「つながりと一貫性」のレビューの結果を添える(形は同じ `.github/pull_request_template.md`)。main への merge は、ユーザーが判断する。
 
 ## 使わないもの
