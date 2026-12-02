@@ -210,6 +210,34 @@ describe("ブロックの見た目", () => {
     ]);
   });
 
+  test("選択が触れている表の行に、元の記法の class と、行の数を付けること", () => {
+    expect(looksOf({ doc: "| a |\n| - |\n| 1 |\n| 2 |", cursor: 3 })).toEqual([
+      "line mde-table-source mde-table-source-first @0 {--mde-table-lines: 4}",
+      "line mde-table-source mde-table-delimiter @6 {--mde-table-lines: 4}",
+      "line mde-table-source @12 {--mde-table-lines: 4}",
+      "line mde-table-source mde-table-source-last @18 {--mde-table-lines: 4}",
+    ]);
+  });
+
+  test("選択が触れている表の中の記法には、見た目を付けないこと", () => {
+    expect(
+      looksOf({ doc: "| **a** |\n| - |\n| `b` |", cursor: 3 }).filter(
+        (look) => !look.startsWith("line "),
+      ),
+    ).toEqual([]);
+  });
+
+  test("選択が触れていない表と、引用の中の表には、行の見た目を付けないこと", () => {
+    expect(looksOf({ doc: "| a |\n| - |\n\n後", cursor: 13 })).toEqual([
+      "line mde-blank @12",
+    ]);
+    expect(
+      looksOf({ doc: "> | a |\n> | - |", cursor: 3 }).filter((look) =>
+        look.includes("mde-table"),
+      ),
+    ).toEqual([]);
+  });
+
   test("見た目を作る範囲の外の行には、見た目を付けないこと", () => {
     expect(looksOf({ doc: "> 一\n> 二\n> 三", until: 3 })).toEqual([
       "line mde-quote @0",

@@ -1,5 +1,6 @@
 import type { SyntaxNode } from "@lezer/common";
 
+import { tableLooks } from "../tables/table-looks";
 import type { Look } from "./look";
 import {
   hidden,
@@ -177,6 +178,7 @@ const BLOCKS: Readonly<
   FencedCode: codeLooks,
   CodeBlock: codeLooks,
   HorizontalRule: ruleLooks,
+  Table: tableLooks,
 };
 
 /** ブロックのノードから、見た目を作る。 */

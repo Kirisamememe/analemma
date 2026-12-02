@@ -1,5 +1,8 @@
 import { EditorView } from "@codemirror/view";
 
+import { TABLE_LINES } from "./tables/table-looks";
+import { TABLE_LINE_RATIO, TABLE_ROW_RATIO } from "./tables/table-metrics";
+
 const INK = "var(--mde-ink, #1f2328)";
 const MUTED = "var(--mde-muted, #667085)";
 const TINT = "var(--mde-tint, rgb(31 35 40 / 5%))";
@@ -20,6 +23,10 @@ const times = (value: string, factor: number): string =>
   `calc(${value} * ${String(factor)})`;
 
 const ROUND = times(SPACE, 0.6);
+const ROW = times(SIZE, TABLE_ROW_RATIO);
+const TABLE_LINE = times(SIZE, TABLE_LINE_RATIO);
+const LINES = `var(${TABLE_LINES})`;
+const SIDES = `inset 1px 0 0 ${LINE}, inset -1px 0 0 ${LINE}`;
 
 /** WYSIWYG エディタの見た目。 */
 export const wysiwygTheme = EditorView.theme({
@@ -90,6 +97,22 @@ export const wysiwygTheme = EditorView.theme({
   ".mde-codeblock-first": { borderRadius: `${ROUND} ${ROUND} 0 0` },
   ".mde-codeblock-last": { borderRadius: `0 0 ${ROUND} ${ROUND}` },
   ".mde-codeblock-first.mde-codeblock-last": { borderRadius: ROUND },
+  ".mde-table-source": {
+    padding: `0 ${times(SPACE, 1.1)}`,
+    boxShadow: SIDES,
+    fontFamily: MONO,
+    fontSize: "0.82em",
+    lineHeight: `max(${TABLE_LINE}, calc((${LINES} - 1) * ${ROW} / ${LINES}))`,
+  },
+  ".mde-table-source-first": {
+    borderRadius: `${ROUND} ${ROUND} 0 0`,
+    boxShadow: `${SIDES}, inset 0 1px 0 ${LINE}`,
+  },
+  ".mde-table-source-last": {
+    borderRadius: `0 0 ${ROUND} ${ROUND}`,
+    boxShadow: `${SIDES}, inset 0 -1px 0 ${LINE}`,
+  },
+  ".mde-table-delimiter": { color: MUTED },
   ".mde-rule": {
     display: "inline-block",
     width: "100%",
