@@ -378,6 +378,21 @@ describe("公開サイトと同じ解析器と違う読み方", () => {
     expect(readByPublished(source)).toEqual(["list@1[item@1[paragraph@1-2]]"]);
   });
 
+  test("箇条書きの中の、段落の直後の、中身の無い箇条書きの記号を、入れ子の項目として読むこと", () => {
+    expect(readByEditor("- a\n  - ")).toEqual([
+      "list@1[item@1[paragraph@1-1 list@2[item@2[]]]]",
+    ]);
+    expect(readByPublished("- a\n  - ")).toEqual([
+      "list@1[item@1[heading@1-2]]",
+    ]);
+    expect(readByEditor("- a\n  * ")).toEqual([
+      "list@1[item@1[paragraph@1-1 list@2[item@2[]]]]",
+    ]);
+    expect(readByPublished("- a\n  * ")).toEqual([
+      "list@1[item@1[paragraph@1-2]]",
+    ]);
+  });
+
   test("開いている container の directive が無くても、`:::` だけの行を、1つのブロックとして読むこと", () => {
     const source = "本文\n:::";
 
