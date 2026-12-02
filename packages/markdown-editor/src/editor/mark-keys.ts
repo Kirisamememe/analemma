@@ -38,6 +38,7 @@ const BODY = /^(?<gap>[\t ]*)(?<task>\[[ Xx]\](?:[\t ]+|$))?/v;
 const CODE = new Set(["FencedCode", "HTMLBlock", "CommentBlock"]);
 const LIST_MARK = "ListMark";
 const MARKS = new Set([LIST_MARK, "QuoteMark"]);
+const OPEN_ENDS = new Set([LIST_MARK, "Paragraph", "Task"]);
 
 // ----------------------------------------------------------------------------
 // 記号の読み取り
@@ -75,6 +76,14 @@ const prefixOf = (state: EditorState, mark: SyntaxNode): string =>
   state
     .sliceDoc(state.doc.lineAt(mark.from).from, mark.from)
     .replaceAll(CONTAINERS, " ");
+
+const quotesOf = (state: EditorState, mark: SyntaxNode): string =>
+  QUOTES.exec(prefixOf(state, mark))?.[0] ?? "";
+
+const hasText = (state: EditorState, number: number): boolean =>
+  number >= 1 &&
+  number <= state.doc.lines &&
+  !NO_TEXT.test(state.doc.line(number).text);
 
 const bodyOf = (state: EditorState, mark: SyntaxNode) => {
   const rest = state.sliceDoc(mark.to, state.doc.lineAt(mark.from).to);
@@ -130,14 +139,9 @@ const parentMark = (
     : undefined;
 };
 
-const hasText = (state: EditorState, number: number): boolean =>
-  number >= 1 &&
-  number <= state.doc.lines &&
-  !NO_TEXT.test(state.doc.line(number).text);
-
 const endedList = (state: EditorState, mark: SyntaxNode): TransactionSpec => {
   const { from, number, to } = state.doc.lineAt(mark.from);
-  const quotes = QUOTES.exec(prefixOf(state, mark))?.[0] ?? "";
+  const quotes = quotesOf(state, mark);
   const blank = quotes.trimEnd();
 
   const before = hasText(state, number - 1) ? `${blank}${state.lineBreak}` : "";
@@ -211,16 +215,40 @@ const enteredQuote = (
     empty && !code && rest.trim() === "" ? endedQuote(state, mark) : undefined;
 
   const gap = BLANKS.exec(state.sliceDoc(mark.to, from))?.[0] ?? "";
+  const blanks = code ? 0 : blanksAt(state, to);
   const next = `${prefixOf(state, mark)}${state.sliceDoc(mark.from, mark.to)}${gap}`;
 
   return (
     ended ??
-    replaced({
-      from,
-      to: to + blanksAt(state, to),
-      insert: `${state.lineBreak}${next}`,
-    })
+    replaced({ from, to: to + blanks, insert: `${state.lineBreak}${next}` })
   );
+};
+
+// ----------------------------------------------------------------------------
+// 記号を消す Backspace
+// ----------------------------------------------------------------------------
+
+const keptList = (state: EditorState, mark: SyntaxNode): Edit[] => {
+  const list = mark.parent?.parent;
+
+  const [first, next] =
+    list?.name === "OrderedList" ? list.getChildren("ListItem") : [];
+
+  const nextMark = next?.getChild(LIST_MARK);
+
+  if (
+    !nextMark ||
+    first?.from !== mark.parent?.from ||
+    !OPEN_ENDS.has(first?.lastChild?.name ?? "") ||
+    state.sliceDoc(nextMark.from, nextMark.to - 1) === "1"
+  ) {
+    return [];
+  }
+
+  const { from, number } = state.doc.lineAt(nextMark.from);
+  const blank = `${quotesOf(state, nextMark).trimEnd()}${state.lineBreak}`;
+
+  return hasText(state, number - 1) ? [{ from, to: from, insert: blank }] : [];
 };
 
 // ----------------------------------------------------------------------------
@@ -268,7 +296,10 @@ export const deleteMark: StateCommand = ({ dispatch, state }) => {
 
   dispatch(
     state.update({
-      changes: { from: marked.mark.from, to: from },
+      changes: [
+        { from: marked.mark.from, to: from },
+        ...keptList(state, marked.mark),
+      ],
       scrollIntoView: true,
       userEvent: "delete.backward",
     }),

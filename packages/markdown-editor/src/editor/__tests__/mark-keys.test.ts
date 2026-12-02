@@ -126,10 +126,14 @@ describe("引用の Enter", () => {
     expect(entered("> > a\n> >\n> > |")).toBe("> > a\n> \n> |");
   });
 
-  test("引用の中のコードでは、空行が続いても、引用を続けること", () => {
+  test("引用の中のコードでは、空行が続いても引用を続け、コードの字下げを残すこと", () => {
     expect(entered("> ```\n> x|\n> ```")).toBe("> ```\n> x\n> |\n> ```");
 
     expect(entered("> ```\n>   x|\n> ```")).toBe("> ```\n>   x\n>   |\n> ```");
+
+    expect(entered("> ```\n> |    x\n> ```")).toBe(
+      "> ```\n> \n> |    x\n> ```",
+    );
 
     expect(entered("> ```\n> \n> |\n> ```")).toBe("> ```\n> \n> \n> |\n> ```");
   });
@@ -152,8 +156,20 @@ describe("記号を消す Backspace", () => {
     expect(deleted("- [x] |a")).toBe("|a");
   });
 
-  test("後ろの項目の番号を書き換えないこと", () => {
-    expect(deleted("1. |a\n2. b")).toBe("|a\n2. b");
+  test("番号つきの先頭の記号を消すときは、後ろの項目が箇条書きのまま残るように、空行を挟むこと", () => {
+    expect(deleted("1. |a\n2. b")).toBe("|a\n\n2. b");
+    expect(deleted("1. |\n2. b")).toBe("|\n\n2. b");
+    expect(deleted("1. [ ] |a\n2. b")).toBe("|a\n\n2. b");
+    expect(deleted("> 1. |a\n> 2. b")).toBe("> |a\n>\n> 2. b");
+    expect(deleted("- a\n  1. |b\n  2. c")).toBe("- a\n  |b\n\n  2. c");
+  });
+
+  test("後ろの項目が箇条書きのまま残るときは、空行を足さないこと", () => {
+    expect(deleted("1. a\n2. |b\n3. c")).toBe("1. a\n|b\n3. c");
+    expect(deleted("1. |a\n\n2. b")).toBe("|a\n\n2. b");
+    expect(deleted("1. |a\n1. b")).toBe("|a\n1. b");
+    expect(deleted("1. |a\n   - b\n2. c")).toBe("|a\n   - b\n2. c");
+    expect(deleted("- |a\n- b")).toBe("|a\n- b");
   });
 
   test("引用の中身の初めでは、一番内側の記号を消すこと", () => {
