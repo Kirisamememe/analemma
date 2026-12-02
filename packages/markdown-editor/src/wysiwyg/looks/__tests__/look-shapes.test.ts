@@ -1,10 +1,7 @@
-import { EditorState } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
-import { markdownLanguage } from "../../../editor/markdown-language";
-import { collectDefinitions } from "../definitions";
+import { plannedFor } from "../../../testing/look-scenes";
 import type { Look } from "../look";
-import { planLooks } from "../plan-looks";
 
 const DOCS = [
   "",
@@ -33,25 +30,10 @@ const DOCS = [
   "[foo bar]: https://example.com\n\n> [文字][foo\n> bar] と [^1] と [^2]\n\n[^1]: 注",
 ];
 
-const looksAt = (doc: string, cursor?: number): Look[] => {
-  const state = EditorState.create({
-    doc,
-    extensions: [markdownLanguage.extension],
-    ...(cursor === undefined ? {} : { selection: { anchor: cursor } }),
-  });
-
-  return planLooks({
-    state,
-    ranges: [{ from: 0, to: doc.length }],
-    focused: cursor !== undefined,
-    definitions: collectDefinitions(state),
-  });
-};
-
 const looksAtEveryCursor = (doc: string): Look[] => [
-  ...looksAt(doc),
+  ...plannedFor({ doc }),
   ...Array.from({ length: doc.length + 1 }, (_, cursor) =>
-    looksAt(doc, cursor),
+    plannedFor({ doc, cursor }),
   ).flat(),
 ];
 
