@@ -64,6 +64,7 @@ type Direction = {
 const PREFIX = /^[\t >]*$/v;
 const INDENT = /^[\t ]+$/v;
 const PARAGRAPHS = new Set(["Paragraph", "Task"]);
+const INDENTED_CODE = "CodeBlock";
 
 const baseBefore = ({ item, selected }: Pick): SyntaxNode | null => {
   const previous = previousNeighbor(item);
@@ -166,9 +167,10 @@ const interruptsParagraph = (
   return (
     inner.parent?.name === "OrderedList" &&
     before !== null &&
-    PARAGRAPHS.has(before.name) &&
-    state.doc.lineAt(before.to).number + 1 ===
-      state.doc.lineAt(inner.from).number
+    (before.name === INDENTED_CODE ||
+      (PARAGRAPHS.has(before.name) &&
+        state.doc.lineAt(before.to).number + 1 ===
+          state.doc.lineAt(inner.from).number))
   );
 };
 

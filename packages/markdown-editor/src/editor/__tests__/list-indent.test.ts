@@ -110,6 +110,14 @@ describe("箇条書きの項目を深くする", () => {
     );
   });
 
+  test("字下げだけで書いたコードブロックの後ろに入る番号つきの項目は、空行を挟んでいても、番号を 1 にすること", () => {
+    expect(indented({ doc: "1. a\n\n       x\n\n2. b", anchor: 17 })).toBe(
+      "1. a\n\n       x\n\n   1. b",
+    );
+    expect(itemCount("1. a\n\n       x\n\n   1. b")).toBe(2);
+    expect(itemCount("1. a\n\n       x\n\n   2. b")).toBe(1);
+  });
+
   test("番号つきのタスクリストの項目も、番号を 1 にすること", () => {
     expect(indented({ doc: "1. [ ] a\n2. [ ] b", anchor: 17 })).toBe(
       "1. [ ] a\n   1. [ ] b",
