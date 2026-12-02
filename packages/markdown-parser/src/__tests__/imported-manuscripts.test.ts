@@ -1,26 +1,24 @@
 import { describe, expect, test } from "bun:test";
 
 import { createMarkdown } from "../create-markdown";
-import { imageDirective } from "../directives/image-directive";
+import type { DirectiveDefinition } from "../directives/directive-definition";
 import { toHtml } from "../html/to-html";
 
-const markdown = createMarkdown({
-  directives: [
-    imageDirective({
-      images: new Map([
-        [
-          "photo-01",
-          {
-            src: "/media/photo-01.avif",
-            width: 1200,
-            height: 800,
-            alt: "海辺",
-          },
-        ],
-      ]),
-    }),
-  ],
-});
+const photo: DirectiveDefinition = {
+  name: "image",
+  resolve: ({ attributes }) => ({
+    render: () => [
+      {
+        type: "element",
+        tagName: "img",
+        properties: { src: `/media/${attributes["id"] ?? ""}.avif` },
+        children: [],
+      },
+    ],
+  }),
+};
+
+const markdown = createMarkdown({ directives: [photo] });
 
 const htmlOf = (source: string): string =>
   toHtml(markdown.render(markdown.parse(source)).tree);
@@ -71,7 +69,7 @@ describe("よく使われる書き方", () => {
 
   test("ID を `id=` で書いた画像の directive も、描くこと", () => {
     expect(htmlOf('前の段落。\n\n::image{id="photo-01"}\n\n後の段落。')).toBe(
-      '<p>前の段落。</p>\n<figure><img src="/media/photo-01.avif" width="1200" height="800" alt="海辺" loading="lazy" decoding="async"></figure>\n<p>後の段落。</p>',
+      '<p>前の段落。</p>\n<img src="/media/photo-01.avif">\n<p>後の段落。</p>',
     );
   });
 

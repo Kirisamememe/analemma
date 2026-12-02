@@ -123,19 +123,31 @@ const sourcePaths = paths.filter((path) => SOURCE_FILE.test(path));
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
 
-const dependencyNamesOf = (packageJsonPath: string): string[] => {
-  const manifest: unknown = JSON.parse(
-    readFileSync(join(repoRoot, packageJsonPath), "utf8"),
-  );
-
-  return ["dependencies", "devDependencies", "peerDependencies"].flatMap(
-    (field) => {
-      const section = isRecord(manifest) ? manifest[field] : undefined;
-
-      return isRecord(section) ? Object.keys(section) : [];
-    },
-  );
+/** package.json と、依存を読む欄。 */
+type DependencyFields = {
+  /** package.json の場所。 */
+  readonly path: string;
+  /** 読む欄の名前。 */
+  readonly fields: readonly string[];
 };
+
+const namesIn = ({ fields, path }: DependencyFields): string[] => {
+  const manifest: unknown = JSON.parse(
+    readFileSync(join(repoRoot, path), "utf8"),
+  );
+
+  return fields.flatMap((field) => {
+    const section = isRecord(manifest) ? manifest[field] : undefined;
+
+    return isRecord(section) ? Object.keys(section) : [];
+  });
+};
+
+const dependencyNamesOf = (packageJsonPath: string): string[] =>
+  namesIn({
+    path: packageJsonPath,
+    fields: ["dependencies", "devDependencies", "peerDependencies"],
+  });
 
 test("ui の package は、ほかのワークスペースに依存しないこと", () => {
   const names = dependencyNamesOf("packages/ui/package.json");
@@ -161,6 +173,29 @@ test("markdown-editor の package は、markdown-parser のほかのワークス
         name.startsWith("@analemma/") && name !== "@analemma/markdown-parser",
     ),
   ).toEqual([]);
+});
+
+test("directives の package は、markdown-parser と markdown-editor のほかのワークスペースに依存しないこと", () => {
+  const names = dependencyNamesOf("packages/directives/package.json");
+
+  expect(names.length).toBeGreaterThan(0);
+  expect(
+    names.filter(
+      (name) =>
+        name.startsWith("@analemma/") &&
+        name !== "@analemma/markdown-parser" &&
+        name !== "@analemma/markdown-editor",
+    ),
+  ).toEqual([]);
+});
+
+test("directives の package は、開発のときだけ、markdown-editor に依存すること", () => {
+  expect(
+    namesIn({
+      path: "packages/directives/package.json",
+      fields: ["dependencies", "peerDependencies"],
+    }).filter((name) => name.startsWith("@analemma/")),
+  ).toEqual(["@analemma/markdown-parser"]);
 });
 
 const severityOf = (value: unknown): unknown =>

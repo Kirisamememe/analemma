@@ -1,14 +1,16 @@
 import { describe, expect, test } from "bun:test";
 
-import { createMarkdown, createMarkdownParser } from "../../create-markdown";
-import { toHtml } from "../../html/to-html";
 import {
-  IMAGE_NOT_FOUND,
   MISSING_DIRECTIVE_ATTRIBUTE,
   type MarkdownIssue,
   UNKNOWN_DIRECTIVE_ATTRIBUTE,
-} from "../../markdown-issue";
+  createMarkdown,
+  createMarkdownParser,
+  toHtml,
+} from "@analemma/markdown-parser";
+
 import {
+  IMAGE_NOT_FOUND,
   type ImageDirectiveOptions,
   type MarkdownImage,
   imageDirective,
