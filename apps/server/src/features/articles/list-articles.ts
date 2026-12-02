@@ -17,7 +17,7 @@ export const listArticles = adminProcedures.articles.list.handler(
 
         return {
           articles: rows.map((row) =>
-            toArticleSummary(row, tagsByArticle.get(row.id)),
+            toArticleSummary(row, tagsByArticle.get(row.id) ?? []),
           ),
         };
       },

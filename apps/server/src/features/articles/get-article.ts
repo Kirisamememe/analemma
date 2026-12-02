@@ -14,7 +14,7 @@ export const getArticle = adminProcedures.articles.get.handler(
 
         const tagsByArticle = await readArticleRelations(tx, [row.id]);
 
-        return toArticleDetail(row, tagsByArticle.get(row.id));
+        return toArticleDetail(row, tagsByArticle.get(row.id) ?? []);
       },
       { isolationLevel: "repeatable read", accessMode: "read only" },
     );

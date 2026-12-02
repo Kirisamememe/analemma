@@ -22,7 +22,7 @@ export const publishArticle = adminProcedures.articles.publish.handler(
 
       return row === undefined
         ? undefined
-        : toArticleSummary(row, tagsByArticle.get(existing.id));
+        : toArticleSummary(row, tagsByArticle.get(existing.id) ?? []);
     });
 
     if (updated === undefined) {

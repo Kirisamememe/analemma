@@ -7,7 +7,7 @@
 
 - 普通のタグ(`pinned_position` が空)は、手で決める順を持たない。その型(画像・記事)で付けている件数の多い順に並べ、同じ件数なら作った順(ID の昇順。ID は `uuidv7()`)にする。よく使うタグほど、絞り込みと付けるときの候補で先に見つかる。名前順は作らない。
 - 固定タグ(`pinned_position` に値がある)は、いつも普通のタグより前に出し、`pinned_position` の順に並べる(同じなら ID の昇順)。固定タグは、ページの構成に使う、管理者にとって大事なタグなので、件数によらず先に出す(`docs/design/content-model.md` の「固定タグ」)。
-- 並べ方は `queries/tag-order.query.ts` に素材の型ごとの ORDER BY(`imageTagOrder`・`articleTagOrder`)としてまとめる。タグの一覧(`admin.tags.list`)と画像に付いたタグには `imageTagOrder`、記事に付いたタグには `articleTagOrder` を使い、Drizzle の relational query の `orderBy` で1回の SQL の中で並べるので、素材ごとに DB を読まない。
+- 並べ方は `queries/tag-order.query.ts` に素材の型ごとの ORDER BY(`imageTagOrder`・`articleTagOrder`)としてまとめる。タグの一覧(`admin.tags.list`)では `imageTagOrder` を SQL の `ORDER BY` に使い、画像に付いたタグには `imageTagOrder`、記事に付いたタグには `articleTagOrder` を Drizzle の relational query の `orderBy` に渡して1回の SQL の中で並べるので、素材ごとに DB を読まない。
 - 件数は、並べるときに関連の表から数える(タグの ID、画像の ID の順の index で数えられる)。件数の列をタグの表に持つと、付け外しのたびに書き換えが要り、ずれを直す仕組みも要る。
 
 ## 固定タグ

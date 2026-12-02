@@ -37,7 +37,7 @@ export const updateArticle = adminProcedures.articles.update.handler(
       });
 
       return saved._tag === "Saved"
-        ? { ...saved, tags: tagsByArticle.get(existing.id) }
+        ? { ...saved, tags: tagsByArticle.get(existing.id) ?? [] }
         : saved;
     });
 

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { imageId } from "../images/image-values";
 import { dateValue } from "../kinds/content-values";
-import { tagId, tagSummary } from "../tags/tag-values";
+import { tagFilter, tagSummary } from "../tags/tag-values";
 
 const SINGLE_LINE = /^\P{Cc}*$/v;
 const MULTI_LINE = /^[\P{Cc}\t\n\r]*$/v;
@@ -90,22 +90,11 @@ export const articleDetail = articleSummary.extend({
 });
 
 /** 記事一覧の絞り込み条件。 */
-export const articleListFilter = z.object({
+export const articleListFilter = tagFilter.extend({
   published: z
     .boolean()
     .optional()
     .describe(
       "公開している記事(true)か非公開の記事(false)に絞る。省くと全件。",
     ),
-  tags: z
-    .union([
-      z.literal("untagged"),
-      z.array(tagId.toLowerCase()).transform((ids) => [...new Set(ids)]),
-    ])
-    .optional()
-    .describe("タグ無しは untagged。タグの ID を省くか空にすると全件。"),
-  match: z
-    .enum(["any", "all"])
-    .optional()
-    .describe("選んだタグのいずれかを含む(any、既定)か、すべて含む(all)か。"),
 });
