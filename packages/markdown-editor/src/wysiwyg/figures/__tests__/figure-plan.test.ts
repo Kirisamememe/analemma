@@ -2,6 +2,7 @@ import { EditorState } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
 import { markdownLanguage } from "../../../editor/markdown-language";
+import { definitions } from "../../looks/definitions";
 import {
   type DirectiveDrawing,
   directiveDrawings,
@@ -29,6 +30,7 @@ const figuresIn = (doc: string): string[] =>
       doc,
       extensions: [
         markdownLanguage.extension,
+        definitions,
         directiveDrawings.init(() => [PICTURE]),
       ],
     }),
@@ -68,6 +70,13 @@ describe("画像だけの段落の上に描く画像", () => {
   test("行き先の URL と alt を読み、幅と高さは持たないこと", () => {
     expect(figuresIn("![図](https://example.com/a.png)")).toEqual([
       "0-31 https://example.com/a.png [図] undefinedxundefined",
+    ]);
+  });
+
+  test("画像の URL の文字参照を解き、alt には強調の内側の文字を使うこと", () => {
+    const doc = "![**海**](<a&amp;b.jpg>)";
+    expect(figuresIn(doc)).toEqual([
+      `0-${String(doc.length)} a&b.jpg [海] undefinedxundefined`,
     ]);
   });
 

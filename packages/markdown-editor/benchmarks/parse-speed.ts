@@ -1,6 +1,7 @@
 import { TreeFragment } from "@lezer/common";
 
-import { editorSyntax } from "../src/syntax/editor-syntax";
+import { markdownSyntax } from "@analemma/markdown-parser/syntax";
+
 import { type BodyKind, makeBody } from "./samples";
 
 const RUNS = 31;
@@ -35,15 +36,15 @@ for (const [label, kind, length] of BODIES) {
   const typed = `${source.slice(0, at)}あ${source.slice(at)}`;
 
   const fragments = TreeFragment.applyChanges(
-    TreeFragment.addTree(editorSyntax.parse(source)),
+    TreeFragment.addTree(markdownSyntax.parse(source)),
     [{ fromA: at, toA: at, fromB: at, toB: at + 1 }],
   );
 
   process.stdout.write(
     `${[
       `${label}(${String(source.length)}字)`,
-      `全体を読む ${median(() => timeOf(() => editorSyntax.parse(source)))}`,
-      `1文字打った後に読み直す ${median(() => timeOf(() => editorSyntax.parse(typed, fragments)))}`,
+      `全体を読む ${median(() => timeOf(() => markdownSyntax.parse(source)))}`,
+      `1文字打った後に読み直す ${median(() => timeOf(() => markdownSyntax.parse(typed, fragments)))}`,
     ].join("  ")}\n`,
   );
 }

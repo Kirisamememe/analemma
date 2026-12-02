@@ -1,7 +1,8 @@
 import type { EditorState } from "@codemirror/state";
 
+import type { Definitions } from "@analemma/markdown-parser/syntax";
+
 import type { DirectiveDrawing } from "../figures/directive-drawings";
-import type { Definitions } from "./definitions";
 import type { Look } from "./look";
 
 /** 本文の中の範囲。 */

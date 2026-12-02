@@ -1,0 +1,130 @@
+import { describe, expect, test } from "bun:test";
+
+import { createMarkdown } from "../../../create-markdown";
+import { toHtml } from "../../../html/to-html";
+import { readSyntax } from "../../read-syntax";
+
+const markdown = createMarkdown();
+
+const htmlOf = (source: string): string =>
+  toHtml(markdown.render(markdown.parse(source)).tree);
+
+describe("箇条書きの段落", () => {
+  test("項目の途中のタスクは、チェックボックスをその段落に描くこと", () => {
+    const html = htmlOf("- 手順\n\n  [x] **完了**");
+
+    expect(html).toContain("<p>手順</p>");
+    expect(html).toContain(
+      '<p><input type="checkbox" disabled checked> <strong>完了</strong></p>',
+    );
+  });
+
+  test("項目の間だけに空行があるとき、箇条書きを広げること", () => {
+    const [list] = readSyntax("- 一\n\n- 二").children;
+    expect(list).toMatchObject({
+      type: "list",
+      spread: true,
+      children: [{ spread: false }, { spread: false }],
+    });
+  });
+});
+
+describe("フェンスで囲んだコード", () => {
+  for (const { source, value } of [
+    { source: "  ~~~make\n\t一\n    二\n\n  ~~~", value: "  一\n  二\n" },
+    { source: "~~~\n\n~~~", value: "" },
+    { source: "~~~\n\n\n~~~", value: "\n" },
+    { source: "~~~\n\t一\n", value: "\t一" },
+  ]) {
+    test(`フェンス内の文字列が ${JSON.stringify(value)} になること`, () => {
+      expect(readSyntax(source).children[0]).toMatchObject({
+        type: "code",
+        value,
+      });
+    });
+  }
+
+  for (const prefix of ["", "\uFEFF"]) {
+    test(`BOM が${prefix === "" ? "無い" : "ある"}行でも、箇条書きのタブの後のフェンスの字下げを同じ桁で読むこと`, () => {
+      const source = `${prefix}-\t~~~\n    q\n    \uFEFF\t値\n    ~~~`;
+      const [list] = readSyntax(source).children;
+
+      const code =
+        list?.type === "list" ? list.children[0]?.children[0] : undefined;
+
+      expect(code).toMatchObject({ type: "code", value: "q\n\uFEFF\t値" });
+      expect(code?.position?.start.offset).toBe(source.indexOf("~~~"));
+      expect(code?.position?.end.offset).toBe(source.length);
+    });
+  }
+
+  test("先頭の BOM は、引用のタブの残りで決まるフェンスの字下げに数えないこと", () => {
+    const source = "\uFEFF>\t~~~\n>\t値\n>\t~~~";
+    expect(readSyntax(source).children[0]).toMatchObject({
+      type: "blockquote",
+      children: [{ type: "code", value: "値" }],
+    });
+  });
+
+  test("引用の中でも、項目の字下げに使ったタブの残りと、コードに書いたタブを残すこと", () => {
+    const source = "> -   ~~~\n>   \t\t一\n>     二\n>     ~~~";
+    expect(htmlOf(source)).toContain("<code>  \t一\n二\n</code>");
+  });
+
+  test("脚注の最初の行では、ラベルの幅をフェンスの字下げに数えないこと", () => {
+    const source = "[^a]:    ~~~\n    \t一\n    ~~~";
+    expect(readSyntax(source).children[0]).toMatchObject({
+      type: "footnoteDefinition",
+      children: [{ type: "code", value: "\t一" }],
+    });
+  });
+});
+
+test("空のセルを保ち、左右と中央の列に揃えること", () => {
+  expect(
+    readSyntax("| a || b |\n| :-- | :-: | --: |\n| | 一 |  |").children[0],
+  ).toMatchObject({
+    type: "table",
+    align: ["left", "center", "right"],
+    children: [
+      {
+        children: [
+          { children: [{ value: "a" }] },
+          { children: [] },
+          { children: [{ value: "b" }] },
+        ],
+      },
+      {
+        children: [
+          { children: [] },
+          { children: [{ value: "一" }] },
+          { children: [] },
+        ],
+      },
+    ],
+  });
+});
+
+test("先頭の BOM は、コードフェンスの字下げと HTML の文字に含めないこと", () => {
+  expect(readSyntax("\uFEFF~~~\n\tmake\n~~~").children[0]).toMatchObject({
+    type: "code",
+    value: "\tmake",
+  });
+  const document = readSyntax("\uFEFF<pre>\n\tmake\n</pre>");
+  expect(document.children[0]).toMatchObject({
+    type: "html",
+    value: "<pre>\n\tmake\n</pre>",
+    position: { start: { offset: 1 } },
+  });
+  expect(document.position?.start.offset).toBe(1);
+});
+
+test("引用のタブの残りを HTML に含め、開始位置は本文のタブの直後に置くこと", () => {
+  const [quote] = readSyntax(">\t<div>").children;
+  expect(quote).toMatchObject({
+    type: "blockquote",
+    children: [
+      { type: "html", value: "  <div>", position: { start: { offset: 2 } } },
+    ],
+  });
+});

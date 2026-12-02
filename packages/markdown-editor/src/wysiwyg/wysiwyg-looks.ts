@@ -16,6 +16,7 @@ import {
 import { directiveDrawings } from "./figures/directive-drawings";
 import { focused, setFocused } from "./focus";
 import { definitions } from "./looks/definitions";
+import { listPrefix } from "./looks/list-number";
 import type { Look } from "./looks/look";
 import { planLooks } from "./looks/plan-looks";
 import { widgetOf } from "./widgets";
@@ -100,6 +101,7 @@ const looks = ViewPlugin.define(
 export const wysiwygLooks = (): Extension => [
   focused,
   definitions,
+  listPrefix,
   directiveDrawings,
   looks,
   EditorView.focusChangeEffect.of((_state, focusing) =>

@@ -1,8 +1,31 @@
 import { describe, expect, test } from "bun:test";
 
+import { createMarkdown, toHtml } from "@analemma/markdown-parser";
+
 import { looksOf } from "../../../testing/look-scenes";
 
 describe("行の中の記法の見た目", () => {
+  test("ドメインの直後の query・fragment、ポート、日本語ドメインまで公開 HTML と同じ範囲をリンクとして表示すること", () => {
+    const urls = [
+      "https://example.com?x=1",
+      "https://example.com#top",
+      "http://localhost:3000",
+      "https://git@github.com/org/repo",
+      "https://例え.テスト/記事",
+      "HTTPS://EXAMPLE.COM/path#here",
+    ];
+
+    const markdown = createMarkdown();
+
+    for (const url of urls) {
+      const source = `前 ${url} 後`;
+      expect(looksOf({ doc: source })).toEqual([`mde-link ${url}`]);
+      const html = toHtml(markdown.render(markdown.parse(source)).tree);
+      const href = encodeURI(url.replace(/^HTTPS:/v, "https:"));
+      expect(html).toBe(`<p>前 <a href="${href}">${url}</a> 後</p>`);
+    }
+  });
+
   test("強調・斜体・打ち消し線・行内のコードに class を付け、記号を隠すこと", () => {
     expect(looksOf({ doc: "**太字**と*斜体*と~~消す~~と`code`" })).toEqual([
       "mde-strong **太字**",

@@ -4,7 +4,7 @@ import type { SyntaxNode } from "@lezer/common";
 import type { Look } from "./look";
 import { lineStarts, type Planning } from "./planning";
 
-const CODE = /^(?:FencedCode|CodeBlock)$/v;
+const CODE = /^FencedCode$/v;
 const HEADING = /^(?:ATX|Setext)Heading[1-6]$/v;
 const BLANK = /^\s*$/v;
 

@@ -1,9 +1,8 @@
 import type { SyntaxNode } from "@lezer/common";
 import { describe, expect, test } from "bun:test";
 
-import { createMarkdownParser } from "@analemma/markdown-parser";
-
-import { editorSyntax } from "../editor-syntax";
+import { createMarkdownParser } from "../../create-markdown";
+import { markdownSyntax } from "../markdown-syntax";
 
 /** 行の番号を持つ位置。 */
 type LinePoint = {
@@ -43,7 +42,7 @@ const editorKind = (node: SyntaxNode, source: string): string =>
     : "paragraph";
 
 const readByEditor = (source: string): string[] =>
-  siblingsFrom(editorSyntax.parse(source).topNode.firstChild).map(
+  siblingsFrom(markdownSyntax.parse(source).topNode.firstChild).map(
     (node) =>
       `${editorKind(node, source)}@${String(lineAt(source, node.from))}`,
   );
@@ -59,7 +58,7 @@ const readByPublished = (source: string): string[] =>
 const namesIn = (source: string): string[] => {
   const names: string[] = [];
 
-  editorSyntax.parse(source).iterate({
+  markdownSyntax.parse(source).iterate({
     enter: ({ from, name, to }) => {
       names.push(`${name}:${source.slice(from, to)}`);
     },

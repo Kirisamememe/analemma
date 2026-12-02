@@ -1,6 +1,5 @@
 import type { EditorView } from "@codemirror/view";
 
-import { definitions } from "../looks/definitions";
 import {
   type BodyPatch,
   bodyPatch,
@@ -12,7 +11,7 @@ import {
 } from "./table-drawing";
 import { TABLE_LINES } from "./table-looks";
 import { type CellPick, cellPosition } from "./table-position";
-import { cellRuns, type Run } from "./table-runs";
+import type { Run } from "./table-runs";
 
 const ROW_SOURCE = "data-source";
 const BODY_OFFSET = 2;
@@ -39,18 +38,16 @@ const fillRow = (
   element.setAttribute(ROW_SOURCE, line);
 
   element.replaceChildren(
-    ...row.cells.map((cell, index) => {
+    ...row.cells.map((_, index) => {
       const cellElement = document.createElement(tag);
       const align = drawing.shape.aligns[index] ?? "none";
 
       cellElement.style.textAlign = align === "none" ? "" : align;
 
       cellElement.replaceChildren(
-        ...cellRuns({
-          source: drawing.source,
-          cell,
-          looks: drawing.looks,
-        }).map((run) => runNode(run)),
+        ...(drawing.cells.get(row.from)?.[index] ?? []).map((run) =>
+          runNode(run),
+        ),
       );
 
       return cellElement;
@@ -118,13 +115,13 @@ const pickOf = (target: EventTarget | null): CellPick | undefined => {
 };
 
 /** 表の記法から、表を描いた要素を作る。 */
-export const buildTable = (view: EditorView, source: string): HTMLElement => {
+export const buildTable = (
+  view: EditorView,
+  material: TableMaterial,
+): HTMLElement => {
   const wrapper = document.createElement("div");
 
-  const drawing = drawingOf({
-    source,
-    names: view.state.field(definitions),
-  });
+  const drawing = drawingOf(material);
 
   wrapper.className = "mde-table-wrap";
 
