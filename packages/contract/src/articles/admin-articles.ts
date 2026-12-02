@@ -2,11 +2,13 @@ import { z } from "zod";
 
 import { adminAccess } from "../access-errors";
 import { imageId } from "../images/image-values";
+import { tagId } from "../tags/tag-values";
 import {
   articleBody,
   articleDate,
   articleDetail,
   articleId,
+  articleListFilter,
   articleSlug,
   articleSummary,
   articleSummaryItem,
@@ -14,6 +16,8 @@ import {
 } from "./article-values";
 
 const byId = z.object({ id: articleId });
+const tagSelection = byId.extend({ tagId });
+const existingTag = adminAccess.errors({ NOT_FOUND: { status: 404 } });
 
 const saving = adminAccess.errors({ SLUG_TAKEN: { status: 409 } });
 
@@ -34,16 +38,7 @@ export const articles = {
       path: "/admin/articles",
       summary: "記事の一覧(日付の新しい順)",
     })
-    .input(
-      z.object({
-        published: z
-          .boolean()
-          .optional()
-          .describe(
-            "公開している記事(true)か非公開の記事(false)に絞る。省くと全件。",
-          ),
-      }),
-    )
+    .input(articleListFilter)
     .output(z.object({ articles: z.array(articleSummaryItem) })),
   get: adminAccess
     .errors({ NOT_FOUND: { status: 404 } })
@@ -89,6 +84,22 @@ export const articles = {
     })
     .input(byId)
     .output(articleSummaryItem),
+  addTag: existingTag
+    .route({
+      method: "POST",
+      path: "/admin/articles/add-tag",
+      summary: "記事にタグを付ける",
+    })
+    .input(tagSelection)
+    .output(z.void()),
+  removeTag: existingTag
+    .route({
+      method: "POST",
+      path: "/admin/articles/remove-tag",
+      summary: "記事からタグを外す",
+    })
+    .input(tagSelection)
+    .output(z.void()),
   delete: adminAccess
     .errors({ NOT_FOUND: { status: 404 } })
     .route({

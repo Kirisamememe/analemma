@@ -4,11 +4,13 @@ import { contract } from "@analemma/contract";
 
 import type { RequestContext } from "@/context";
 import {
+  addArticleTag,
   createArticle,
   deleteArticle,
   getArticle,
   listArticles,
   publishArticle,
+  removeArticleTag,
   unpublishArticle,
   updateArticle,
 } from "@/features/articles";
@@ -99,6 +101,8 @@ export const router = implement(contract)
         update: updateArticle,
         publish: publishArticle,
         unpublish: unpublishArticle,
+        addTag: addArticleTag,
+        removeTag: removeArticleTag,
         delete: deleteArticle,
       },
       deployTokens: {

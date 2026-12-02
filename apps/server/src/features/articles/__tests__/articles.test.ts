@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
 
+import type { ContractInputs } from "@analemma/contract";
+
 import {
   TEST_NOW,
   catchErrorCode,
@@ -45,6 +47,7 @@ test("記事を非公開で作成し、取得・slug 重複・不正入力を扱
     date: "2026-12-01",
     coverImageId: null,
     summary: null,
+    tags: [],
     body: "",
     published: false,
     publishedAt: null,
@@ -313,6 +316,32 @@ test("書き換えは内容が変わったときだけ updatedAt を進め、nul
 
   expect(coverCleared.coverImageId).toBeNull();
   expect(coverCleared.updatedAt).toBe("2026-12-01T05:00:00.000Z");
+
+  const latest: ContractInputs["admin"]["articles"]["update"] = {
+    id: first.id,
+    slug: "first-renamed",
+    title: "新しい題",
+    date: "2026-12-03",
+    coverImageId: null,
+    summary: null,
+    body: "# 見出し",
+  };
+
+  for (const [hour, patch] of [
+    ["06", { slug: "first-slug-only" }],
+    ["07", { title: "題だけ変更" }],
+    ["08", { date: "2026-12-04" }],
+    ["09", { coverImageId: COVER_A }],
+    ["10", { summary: "概要だけ変更" }],
+    ["11", { body: "本文だけ変更" }],
+  ] as const) {
+    const expectedAt = `2026-12-01T${hour}:00:00.000Z`;
+    set(new Date(expectedAt));
+    Object.assign(latest, patch);
+    const updated = await api.update(latest);
+
+    expect(updated.updatedAt).toBe(expectedAt);
+  }
 
   expect(
     await catchErrorCode(

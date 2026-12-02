@@ -1,7 +1,10 @@
 import { eq, sql } from "drizzle-orm";
 
 import { article } from "@/db/schema/article";
-import type { ArticleRow } from "@/features/articles/queries/articles.query";
+import {
+  type ArticleSummaryRow,
+  articleSummaryColumns,
+} from "@/features/articles/queries/articles.query";
 import type { DatabaseExecutor } from "@/platform/database";
 
 /** 公開するか非公開に戻すかと、その日時。 */
@@ -14,11 +17,11 @@ export type PublishChange = {
   readonly now: Date;
 };
 
-/** 記事を公開するか非公開に戻し、書き換えた行を返す。 */
+/** 記事を公開するか非公開に戻し、本文を除いた行を返す。 */
 export const setPublished = async (
   db: DatabaseExecutor,
   { id, now, published }: PublishChange,
-): Promise<ArticleRow | undefined> => {
+): Promise<ArticleSummaryRow | undefined> => {
   const [row] = await db
     .update(article)
     .set({
@@ -27,7 +30,7 @@ export const setPublished = async (
         : null,
     })
     .where(eq(article.id, id))
-    .returning();
+    .returning(articleSummaryColumns);
 
   return row;
 };

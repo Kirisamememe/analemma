@@ -15,13 +15,17 @@ export type ArticleSummary = ArticleOutputs["list"]["articles"][number];
 export type ArticleDetail = ArticleOutputs["get"];
 
 /** 記事の行を、一覧の1件の形にする。 */
-export const toArticleSummary = (row: ArticleSummaryRow): ArticleSummary => ({
+export const toArticleSummary = (
+  row: ArticleSummaryRow,
+  tags: ArticleSummary["tags"] = [],
+): ArticleSummary => ({
   id: row.id,
   slug: row.slug,
   title: row.title,
   date: row.date,
   coverImageId: row.coverImageId,
   summary: row.summary,
+  tags,
   published: isPublished(row),
   publishedAt: row.publishedAt?.toISOString() ?? null,
   createdAt: row.createdAt.toISOString(),
@@ -29,7 +33,10 @@ export const toArticleSummary = (row: ArticleSummaryRow): ArticleSummary => ({
 });
 
 /** 記事の行を、本文を含む形にする。 */
-export const toArticleDetail = (row: ArticleRow): ArticleDetail => ({
-  ...toArticleSummary(row),
+export const toArticleDetail = (
+  row: ArticleRow,
+  tags: ArticleDetail["tags"] = [],
+): ArticleDetail => ({
+  ...toArticleSummary(row, tags),
   body: row.body,
 });

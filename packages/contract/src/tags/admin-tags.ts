@@ -82,7 +82,7 @@ export const tags = {
     .route({
       method: "POST",
       path: "/admin/tags/delete",
-      summary: "画像に付いていないタグを消す",
+      summary: "画像や記事に付いていないタグを消す",
     })
     .input(selected)
     .output(z.void()),

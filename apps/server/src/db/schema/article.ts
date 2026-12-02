@@ -3,10 +3,13 @@ import {
   date,
   index,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+
+import { tag } from "@/db/schema/tag";
 
 /** 記事のテーブル。 */
 export const article = pgTable(
@@ -29,6 +32,26 @@ export const article = pgTable(
     index("article_date_id_idx").on(
       table.date.desc().nullsFirst(),
       table.id.desc().nullsFirst(),
+    ),
+  ],
+);
+
+/** 記事とタグの関連。 */
+export const articleTagAssignment = pgTable(
+  "article_tag_assignment",
+  {
+    articleId: uuid("article_id")
+      .notNull()
+      .references(() => article.id, { onDelete: "cascade" }),
+    tagId: uuid("tag_id")
+      .notNull()
+      .references(() => tag.id, { onDelete: "restrict" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.articleId, table.tagId] }),
+    index("article_tag_assignment_tag_article_idx").on(
+      table.tagId,
+      table.articleId,
     ),
   ],
 );

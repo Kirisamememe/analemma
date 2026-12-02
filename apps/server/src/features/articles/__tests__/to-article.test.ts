@@ -22,6 +22,11 @@ const baseRow: ArticleRow = {
   updatedAt: new Date("2026-12-01T01:00:00.000Z"),
 };
 
+const sampleTags = [
+  { id: "019b0000-0000-7000-8000-000000000020", name: "手記" },
+  { id: "019b0000-0000-7000-8000-000000000021", name: "旅行" },
+];
+
 test("isPublished は publishedAt の有無で公開状態を判定すること", () => {
   expect(isPublished({ publishedAt: null })).toBe(false);
   expect(
@@ -29,7 +34,7 @@ test("isPublished は publishedAt の有無で公開状態を判定すること"
   ).toBe(true);
 });
 
-test("toArticleSummary は本文を除き、公開状態と日時を contract の形にそろえること", () => {
+test("toArticleSummary は本文を除き、公開状態・日時・タグを contract の形にそろえること", () => {
   const unpublished = toArticleSummary(baseRow);
 
   expect(unpublished).toEqual({
@@ -39,6 +44,7 @@ test("toArticleSummary は本文を除き、公開状態と日時を contract �
     date: baseRow.date,
     coverImageId: baseRow.coverImageId,
     summary: baseRow.summary,
+    tags: [],
     published: false,
     publishedAt: null,
     createdAt: "2026-12-01T00:00:00.000Z",
@@ -47,17 +53,18 @@ test("toArticleSummary は本文を除き、公開状態と日時を contract �
   expect("body" in unpublished).toBe(false);
 
   const publishedAt = new Date("2026-12-01T02:00:00.000Z");
-  const published = toArticleSummary({ ...baseRow, publishedAt });
+  const published = toArticleSummary({ ...baseRow, publishedAt }, sampleTags);
 
   expect(published.published).toBe(true);
   expect(published.publishedAt).toBe("2026-12-01T02:00:00.000Z");
+  expect(published.tags).toEqual(sampleTags);
 });
 
-test("toArticleDetail は本文を含む記事の形を返すこと", () => {
-  const detail = toArticleDetail(baseRow);
+test("toArticleDetail は本文とタグを含む記事の形を返すこと", () => {
+  const detail = toArticleDetail(baseRow, sampleTags);
 
   expect(detail).toEqual({
-    ...toArticleSummary(baseRow),
+    ...toArticleSummary(baseRow, sampleTags),
     body: baseRow.body,
   });
 });
