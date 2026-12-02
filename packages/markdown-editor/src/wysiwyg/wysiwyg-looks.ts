@@ -14,6 +14,7 @@ import {
   type ViewUpdate,
 } from "@codemirror/view";
 
+import { definitions } from "./definitions";
 import type { Look } from "./look";
 import { planLooks } from "./plan-looks";
 import { widgetOf } from "./widgets";
@@ -55,6 +56,7 @@ const build = (view: EditorView): DecorationSet =>
       state: view.state,
       ranges: view.visibleRanges,
       focused: view.state.field(focused),
+      definitions: view.state.field(definitions),
     }).map((look) => rangeOf(look)),
     true,
   );
@@ -99,6 +101,7 @@ const looks = ViewPlugin.define(
 /** WYSIWYG エディタの、本文に見た目を重ねる拡張。 */
 export const wysiwygLooks = (): Extension => [
   focused,
+  definitions,
   looks,
   EditorView.focusChangeEffect.of((_state, focusing) =>
     setFocused.of(focusing),

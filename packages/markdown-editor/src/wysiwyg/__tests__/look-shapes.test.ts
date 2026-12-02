@@ -2,6 +2,7 @@ import { EditorState } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
 import { markdownLanguage } from "../../editor/markdown-language";
+import { collectDefinitions } from "../definitions";
 import type { Look } from "../look";
 import { planLooks } from "../plan-looks";
 
@@ -28,18 +29,24 @@ const DOCS = [
   "> ```ts\n> code\n> ```\n\n  ```\n  x\n",
   "> `a\n> b` と **c\n> d**\n> [文字](\n> https://example.com)",
   "- [文字](\n  https://example.com)\n- # 題\n\n  本文",
+  "[a]: https://example.com\n\n[][a] と [ ][a] と [文字][\na] と [a\n]",
+  "[foo bar]: https://example.com\n\n> [文字][foo\n> bar] と [^1] と [^2]\n\n[^1]: 注",
 ];
 
-const looksAt = (doc: string, cursor?: number): Look[] =>
-  planLooks({
-    state: EditorState.create({
-      doc,
-      extensions: [markdownLanguage.extension],
-      ...(cursor === undefined ? {} : { selection: { anchor: cursor } }),
-    }),
+const looksAt = (doc: string, cursor?: number): Look[] => {
+  const state = EditorState.create({
+    doc,
+    extensions: [markdownLanguage.extension],
+    ...(cursor === undefined ? {} : { selection: { anchor: cursor } }),
+  });
+
+  return planLooks({
+    state,
     ranges: [{ from: 0, to: doc.length }],
     focused: cursor !== undefined,
+    definitions: collectDefinitions(state),
   });
+};
 
 const looksAtEveryCursor = (doc: string): Look[] => [
   ...looksAt(doc),

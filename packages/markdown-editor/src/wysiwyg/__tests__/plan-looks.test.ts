@@ -2,6 +2,7 @@ import { EditorState } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
 import { markdownLanguage } from "../../editor/markdown-language";
+import { collectDefinitions } from "../definitions";
 import type { Look } from "../look";
 import { planLooks } from "../plan-looks";
 
@@ -43,12 +44,16 @@ const stateOf = ({ cursor, doc, head }: Scene): EditorState =>
       : { selection: { anchor: cursor, head: head ?? cursor } }),
   });
 
-const looksOf = (scene: Scene): string[] =>
-  planLooks({
-    state: stateOf(scene),
+const looksOf = (scene: Scene): string[] => {
+  const state = stateOf(scene);
+
+  return planLooks({
+    state,
     ranges: [{ from: 0, to: scene.until ?? scene.doc.length }],
     focused: scene.cursor !== undefined,
+    definitions: collectDefinitions(state),
   }).map((look) => describeLook(look, scene.doc));
+};
 
 describe("行の中の記法の見た目", () => {
   test("強調・斜体・打ち消し線・行内のコードに class を付け、記号を隠すこと", () => {
@@ -153,7 +158,7 @@ describe("行の中の記法の見た目", () => {
     ]);
   });
 
-  test("行き先を書いていない `[文字]` には、見た目を付けないこと", () => {
+  test("定義の無い `[文字]` と `[文字][名前]` には、見た目を付けないこと", () => {
     expect(looksOf({ doc: "配列[0]と[文字][名前]" })).toEqual([]);
   });
 
@@ -168,8 +173,46 @@ describe("行の中の記法の見た目", () => {
     ]);
   });
 
-  test("脚注の参照に class を付けること", () => {
-    expect(looksOf({ doc: "本文[^1]。" })).toEqual(["mde-footnote [^1]"]);
+  test("定義のある脚注の参照にだけ、class を付けること", () => {
+    expect(looksOf({ doc: "本文[^1]と[^無い]。\n[^1]: 注" })).toEqual([
+      "mde-footnote [^1]",
+    ]);
+  });
+
+  test("文字が空か、空白だけの、参照の形のリンクは、定義があっても、見た目を付けず、記号も隠さないこと", () => {
+    expect(
+      looksOf({ doc: "[a]: https://example.com\n[][a] と [ ][a]" }),
+    ).toEqual([]);
+  });
+
+  test("名前の途中で改行した、参照の形のリンクは、隠す範囲を、行ごとに分けること", () => {
+    expect(
+      looksOf({ doc: "[foo bar]: https://example.com\n[文字][foo\nbar]" }),
+    ).toEqual(["mde-link 文字", "hide [", "hide ][foo", "hide bar]"]);
+  });
+
+  test("引用の中で、行をまたいで書いた名前は、引用の記号を除いて、定義の名前と比べること", () => {
+    expect(
+      looksOf({ doc: "[foo bar]: https://example.com\n\n> [foo\n> bar]" }),
+    ).toContain("mde-link foo\n> bar");
+    expect(
+      looksOf({
+        doc: "> [foo\n> bar]: https://example.com\n\n[文字][foo bar]",
+      }),
+    ).toContain("mde-link 文字");
+  });
+
+  test("定義のある `[文字]` と `[文字][名前]` にだけ、リンクの class を付け、角括弧と名前を隠すこと", () => {
+    expect(
+      looksOf({ doc: "[a]: https://example.com\n[a] と [文字][A] と [b]" }),
+    ).toEqual([
+      "mde-link a",
+      "hide [",
+      "hide ]",
+      "mde-link 文字",
+      "hide [",
+      "hide ][A]",
+    ]);
   });
 });
 

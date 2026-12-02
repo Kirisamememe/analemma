@@ -1,5 +1,6 @@
 import type { EditorState } from "@codemirror/state";
 
+import type { Definitions } from "./definitions";
 import type { Look } from "./look";
 
 /** 本文の中の範囲。 */
@@ -16,6 +17,8 @@ export type Planning = {
   readonly state: EditorState;
   /** 見た目を作る範囲。 */
   readonly range: Span;
+  /** 本文に書いてある、定義の名前。 */
+  readonly definitions: Definitions;
   /** 選択が、範囲に触れているか。 */
   readonly touches: (span: Span) => boolean;
 };
