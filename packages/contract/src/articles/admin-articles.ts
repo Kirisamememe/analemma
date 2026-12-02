@@ -11,7 +11,7 @@ import {
   articleListFilter,
   articleSlug,
   articleSummary,
-  articleSummaryItem,
+  articleSummaryText,
   articleTitle,
 } from "./article-values";
 
@@ -26,7 +26,7 @@ const articleInput = z.object({
   title: articleTitle,
   date: articleDate,
   coverImageId: imageId.nullable(),
-  summary: articleSummary.nullable(),
+  summary: articleSummaryText.nullable(),
   body: articleBody,
 });
 
@@ -39,7 +39,7 @@ export const articles = {
       summary: "記事の一覧(日付の新しい順)",
     })
     .input(articleListFilter)
-    .output(z.object({ articles: z.array(articleSummaryItem) })),
+    .output(z.object({ articles: z.array(articleSummary) })),
   get: adminAccess
     .errors({ NOT_FOUND: { status: 404 } })
     .route({
@@ -74,7 +74,7 @@ export const articles = {
       summary: "記事を公開する",
     })
     .input(byId)
-    .output(articleSummaryItem),
+    .output(articleSummary),
   unpublish: adminAccess
     .errors({ NOT_FOUND: { status: 404 } })
     .route({
@@ -83,7 +83,7 @@ export const articles = {
       summary: "記事を非公開に戻す",
     })
     .input(byId)
-    .output(articleSummaryItem),
+    .output(articleSummary),
   addTag: existingTag
     .route({
       method: "POST",

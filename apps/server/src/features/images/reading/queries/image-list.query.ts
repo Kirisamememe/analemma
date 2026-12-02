@@ -3,22 +3,18 @@ import {
   type SQLWrapper,
   and,
   asc,
-  count,
   desc,
   eq,
-  exists,
   gt,
-  inArray,
   lt,
-  notExists,
   sql,
 } from "drizzle-orm";
 
 import { type ContractInputs, readImageCursor } from "@analemma/contract";
 
 import { image } from "@/db/schema/image";
-import { imageTagAssignment } from "@/db/schema/image-tags";
 import type { ImageRow } from "@/features/images/queries/images.query";
+import { matchTagFilter } from "@/features/tags/queries/tag-assignment.query";
 import type { DatabaseExecutor } from "@/platform/database";
 
 type ListInput = ContractInputs["admin"]["images"]["list"];
@@ -47,30 +43,9 @@ type Anchor = {
 /** タグの条件に合う画像を選ぶ SQL の条件。 */
 export const matchImageTags = (
   db: DatabaseExecutor,
-  { tags, match }: Pick<ListInput, "tags" | "match">,
-): SQL | undefined => {
-  if (tags === undefined || tags.length === 0) return undefined;
-
-  const assigned = db
-    .select({ id: imageTagAssignment.imageId })
-    .from(imageTagAssignment);
-
-  const sameImage = eq(imageTagAssignment.imageId, image.id);
-
-  if (tags === "untagged") return notExists(assigned.where(sameImage));
-
-  const selected = assigned.where(
-    and(sameImage, inArray(imageTagAssignment.tagId, tags)),
-  );
-
-  return match === "all" && tags.length > 1
-    ? exists(
-        selected
-          .groupBy(imageTagAssignment.imageId)
-          .having(eq(count(), tags.length)),
-      )
-    : exists(selected);
-};
+  filter: Pick<ListInput, "tags" | "match">,
+): SQL | undefined =>
+  matchTagFilter(db, { ...filter, ownerId: image.id, resource: "image" });
 
 const titleKey = (title: Anchor["title"]): SQL =>
   sql`coalesce(${title}::text, '無題') collate "image_title_ja"`;
