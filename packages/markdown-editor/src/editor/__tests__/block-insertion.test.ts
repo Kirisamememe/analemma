@@ -59,6 +59,7 @@ describe("ブロックの差し込み", () => {
     ["コードブロック", "```\na^b\n\nc\n```"],
     ["コードブロックの空行", "```\na\n^\nc\n```"],
     ["directive", "::im^age{#a}"],
+    ["下線で書いた見出し", "a^b\n==="],
     ["HTML のブロック", "<div>\na^b\n</div>"],
     ["HTML のブロックの空行", "<pre>\na\n^\nb\n</pre>"],
     ["HTML のコメント", "<!--\na^b\n-->"],
@@ -71,6 +72,10 @@ describe("ブロックの差し込み", () => {
 
   test("ブロックの先頭では、その前に置くこと", () => {
     expect(inserted("a\n\n^```\nb\n```")).toBe("a\n\n::x\n\n^```\nb\n```");
+  });
+
+  test("閉じていないコードブロックでは、その前に置くこと", () => {
+    expect(inserted("a\n\n```\nb^\n\nc")).toBe("a\n\n::x\n\n^```\nb\n\nc");
   });
 
   test.each([

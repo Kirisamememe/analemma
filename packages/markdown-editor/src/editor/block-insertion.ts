@@ -10,6 +10,8 @@ const UNBROKEN = new Set([
   "HTMLBlock",
   "LeafDirective",
   "ProcessingInstructionBlock",
+  "SetextHeading1",
+  "SetextHeading2",
   "Table",
 ]);
 
@@ -17,6 +19,9 @@ const SEPARATION = 2;
 
 const unbrokenAround = (node: SyntaxNode | null): SyntaxNode | null =>
   node === null || UNBROKEN.has(node.name) ? node : unbrokenAround(node.parent);
+
+const isOpenFence = (node: SyntaxNode): boolean =>
+  node.name === "FencedCode" && node.getChildren("CodeMark").length < 2;
 
 const placeOf = (state: EditorState): Span => {
   const { doc, selection } = state;
@@ -33,7 +38,8 @@ const placeOf = (state: EditorState): Span => {
   }
 
   const { from, to } = node ?? line;
-  const edge = at <= from ? doc.lineAt(from).from : doc.lineAt(to).to;
+  const isBefore = at <= from || (node !== null && isOpenFence(node));
+  const edge = isBefore ? doc.lineAt(from).from : doc.lineAt(to).to;
 
   return { from: edge, to: edge };
 };
