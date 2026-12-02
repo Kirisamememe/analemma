@@ -16,24 +16,37 @@ export const columnOf = (state: EditorState, position: number): number =>
 export const markStart = (item: SyntaxNode): number =>
   (item.getChild("ListMark") ?? item).from;
 
-/** 項目の中身が始まる、行の中の位置を返す。 */
-export const contentColumn = (state: EditorState, item: SyntaxNode): number => {
-  const mark = item.getChild("ListMark") ?? item;
-  const content = mark.nextSibling;
-
-  return content !== null &&
-    content.from > mark.to &&
-    content.from <= mark.to + MAX_MARK_GAP &&
-    content.from <= state.doc.lineAt(mark.from).to
-    ? columnOf(state, content.from)
-    : columnOf(state, mark.to) + 1;
-};
-
 /** 本文の位置の、タブを4桁と数えた、行の中の桁を返す。 */
 export const displayColumn = (state: EditorState, position: number): number => {
   const line = state.doc.lineAt(position);
 
   return countColumn(line.text.slice(0, position - line.from), TAB_WIDTH);
+};
+
+/** 記号と同じ行の、記号から4桁までの所で始まる、項目の中身を返す。 */
+const contentAfterMark = (
+  state: EditorState,
+  mark: SyntaxNode,
+): SyntaxNode | undefined => {
+  const content = mark.nextSibling;
+
+  return content !== null &&
+    content.from > mark.to &&
+    content.from <= state.doc.lineAt(mark.from).to &&
+    displayColumn(state, content.from) - displayColumn(state, mark.to) <=
+      MAX_MARK_GAP
+    ? content
+    : undefined;
+};
+
+/** 項目の中身が始まる、行の中の位置を返す。 */
+export const contentColumn = (state: EditorState, item: SyntaxNode): number => {
+  const mark = item.getChild("ListMark") ?? item;
+  const content = contentAfterMark(state, mark);
+
+  return content === undefined
+    ? columnOf(state, mark.to) + 1
+    : columnOf(state, content.from);
 };
 
 /** 項目の中身が始まる、タブを4桁と数えた、行の中の桁を返す。 */
@@ -42,12 +55,11 @@ export const contentDisplay = (
   item: SyntaxNode,
 ): number => {
   const mark = item.getChild("ListMark") ?? item;
-  const line = state.doc.lineAt(mark.from);
-  const content = line.from + contentColumn(state, item);
+  const content = contentAfterMark(state, mark);
 
-  return content <= line.to
-    ? displayColumn(state, content)
-    : displayColumn(state, mark.to) + 1;
+  return content === undefined
+    ? displayColumn(state, mark.to) + 1
+    : displayColumn(state, content.from);
 };
 
 const itemBefore = (node: SyntaxNode | null): SyntaxNode | null =>

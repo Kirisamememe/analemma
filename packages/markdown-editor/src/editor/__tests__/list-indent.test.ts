@@ -423,6 +423,28 @@ describe("字下げのタブ文字", () => {
     );
   });
 
+  test("引用の記号の後ろをタブ文字にした箇条書きでも、項目を、1つだけ浅くすること", () => {
+    expect(outdented({ doc: ">\t- a\n>\t  - b\n>\t- c", anchor: 12 })).toBe(
+      ">   - a\n>   - b\n>   - c",
+    );
+    expect(outdented({ doc: ">\t>\t- a\n>\t>\t  - b", anchor: 17 })).toBe(
+      ">   >   - a\n>   >   - b",
+    );
+  });
+
+  test("引用の記号の後ろがタブ文字でも、コードブロックを持つ項目の中に、次の項目を入れること", () => {
+    const doc = ">\t- a\n>\t  ~~~\n>\t  x\n>\t  ~~~\n>\t- b";
+    const result = indented({ doc, anchor: doc.length });
+    expect(result).toBe(">   - a\n>     ~~~\n>     x\n>     ~~~\n>     - b");
+    expect(listDepth(result)).toBe(2);
+  });
+
+  test("引用の中のコードブロックを、項目と一緒に動かしても、コードの中身を保つこと", () => {
+    expect(
+      indented({ doc: "- 0\n- a\n\n  >```\n  >\tx\n  >```", anchor: 6 }),
+    ).toBe("- 0\n  - a\n\n    >```\n    > x\n    >```");
+  });
+
   test("項目の中の、コードブロックの中身のタブ文字は、残すこと", () => {
     expect(
       indented({ doc: "- a\n- b\n\n  ```\n  \tx\n  ```", anchor: 6 }),

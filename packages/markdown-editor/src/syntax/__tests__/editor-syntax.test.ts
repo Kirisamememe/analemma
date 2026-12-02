@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 
 import { createMarkdownParser } from "@analemma/markdown-parser";
 
+import { QUOTE_BLOCK } from "../block-quote";
 import { editorSyntax } from "../editor-syntax";
 
 /** 行の番号を持つ位置。 */
@@ -57,7 +58,7 @@ const EDITOR_KINDS: Readonly<Record<string, string>> = {
   ATXHeading6: "heading",
   SetextHeading1: "heading",
   SetextHeading2: "heading",
-  Blockquote: "blockquote",
+  [QUOTE_BLOCK]: "blockquote",
   BulletList: "list",
   OrderedList: "list",
   ListItem: "item",
@@ -185,6 +186,15 @@ describe("公開サイトと同じ解析器との見比べ", () => {
     ["深い入れ子の箇条書き", "- a\n  - b\n    - c\n      - d\n\n      段落"],
     ["見出しの直後の箇条書き", "# 見出し\n- a\n- b\n続きの行"],
     ["引用", "> 引用\n続きの行\n\n> > 入れ子"],
+    [
+      "引用の記号の直後にタブ文字がある箇条書き",
+      ">\t- a\n>\t  ~~~\n>\t  x\n>\t  ~~~\n>\t- b",
+    ],
+    [
+      "引用の記号の直後のタブ文字と空白が混ざる箇条書き",
+      ">   - a\n>\t  - b\n>     - c",
+    ],
+    ["引用の記号の直後のタブ文字で字下げしたコード", ">\t  x\n>\t  y"],
     ["引用の中の箇条書きとコード", "> - a\n>   b\n>\n> ```\n> code\n> ```"],
     ["フェンスのコード", "```ts\nconst a = 1;\n```\n\n~~~\ntilde\n~~~"],
     ["閉じていないフェンス", "```\ncode\n\n本文に見える行"],

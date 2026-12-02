@@ -1,6 +1,7 @@
 import { countColumn, type EditorState, type Line } from "@codemirror/state";
 import type { SyntaxNode } from "@lezer/common";
 
+import { QUOTE_BLOCK } from "../syntax/block-quote";
 import {
   contentDisplay,
   displayColumn,
@@ -46,6 +47,14 @@ type Reading = {
   readonly blocks: ReadonlyMap<number, SyntaxNode>;
 };
 
+/** 中身をそのまま残すブロックと、その中の行。 */
+type Placed = {
+  /** ブロック。 */
+  readonly block: SyntaxNode;
+  /** 行。 */
+  readonly line: Line;
+};
+
 /** 行の初めの、字下げと記号が続く部分。 */
 type Prefix = {
   /** 字下げと記号が終わる、行の中の位置。 */
@@ -59,7 +68,7 @@ const TAB_WIDTH = 4;
 const CODE_INDENT = 4;
 const BLANKS = new Set([" ", TAB]);
 const MARKS = new Set(["ListMark", "QuoteMark"]);
-const CONTAINERS = new Set(["ListItem", "Blockquote"]);
+const CONTAINERS = new Set(["ListItem", QUOTE_BLOCK]);
 const LISTS = new Set(["BulletList", "OrderedList"]);
 
 const VERBATIM = new Set([
@@ -112,13 +121,26 @@ const listSpans = (state: EditorState): Span[] => {
   return [...new Map(spans.map((span) => [span.from, span])).values()];
 };
 
+const isClosed = ({ firstChild, lastChild }: SyntaxNode): boolean =>
+  lastChild?.name === "CodeMark" &&
+  lastChild.from > (firstChild?.from ?? lastChild.from);
+
+/** 中身をそのまま残すブロックの、フェンスの行を除いた、中身の行を返す。 */
+const contentLines = (state: EditorState, block: SyntaxNode): Line[] => {
+  const lines = linesIn(state, block);
+
+  return block.name === "FencedCode"
+    ? lines.slice(1, isClosed(block) ? -1 : undefined)
+    : lines;
+};
+
 const readStructure = (state: EditorState, span: Span): Reading => {
   const marks = new Map<number, Mark>();
   const blocks = new Map<number, SyntaxNode>();
 
   wholeSyntaxTree(state).iterate({
-    from: span.from,
-    to: span.to,
+    from: state.doc.lineAt(span.from).from,
+    to: state.doc.lineAt(span.to).to,
     enter: (node) => {
       if (MARKS.has(node.name)) {
         marks.set(node.from, {
@@ -128,7 +150,7 @@ const readStructure = (state: EditorState, span: Span): Reading => {
       }
 
       if (VERBATIM.has(node.name)) {
-        for (const line of linesIn(state, node)) {
+        for (const line of contentLines(state, node.node)) {
           blocks.set(line.number, node.node);
         }
       }
@@ -163,29 +185,44 @@ const columnAt = (line: Line, index: number): number =>
 const quoteContent = (line: Line, quoteEnd: number): number =>
   columnAt(line, quoteEnd) + (BLANKS.has(line.text[quoteEnd] ?? "") ? 1 : 0);
 
-/** 中身をそのまま残すブロックの行で、字下げとして読まれる桁の終わりを返す。 */
-const limitOf = (line: Line, { blocks, marks, state }: Reading): number => {
-  const block = blocks.get(line.number);
-
-  if (block === undefined) {
-    return Number.POSITIVE_INFINITY;
-  }
-
-  if (block.name === "FencedCode") {
-    return displayColumn(state, block.from);
-  }
-
+/** ブロックが入っている項目や引用の、その行での、中身が始まる桁を返す。 */
+const baseOf = ({ block, line }: Placed, { marks, state }: Reading): number => {
   const container = containerOf(block.parent);
   const { quoteEnd } = prefixOf(line, marks);
 
-  const base =
-    container?.name === "ListItem"
-      ? contentDisplay(state, container)
-      : quoteEnd === undefined
-        ? 0
-        : quoteContent(line, quoteEnd);
+  if (container?.name === "ListItem") {
+    return contentDisplay(state, container);
+  }
 
-  return block.name === "CodeBlock" ? base + CODE_INDENT : base;
+  return quoteEnd === undefined ? 0 : quoteContent(line, quoteEnd);
+};
+
+/** ブロックの中身が、入っている項目や引用の中身より、どれだけ字下げして始まるかを返す。 */
+const indentOf = (block: SyntaxNode, reading: Reading): number => {
+  if (block.name === "CodeBlock") {
+    return CODE_INDENT;
+  }
+
+  if (block.name !== "FencedCode") {
+    return 0;
+  }
+
+  const opening = reading.state.doc.lineAt(block.from);
+
+  return Math.max(
+    0,
+    displayColumn(reading.state, block.from) -
+      baseOf({ block, line: opening }, reading),
+  );
+};
+
+/** 中身をそのまま残すブロックの行で、字下げとして読まれる桁の終わりを返す。 */
+const limitOf = (line: Line, reading: Reading): number => {
+  const block = reading.blocks.get(line.number);
+
+  return block === undefined
+    ? Number.POSITIVE_INFINITY
+    : baseOf({ block, line }, reading) + indentOf(block, reading);
 };
 
 const editsOn = (line: Line, reading: Reading): TabEdit[] => {
