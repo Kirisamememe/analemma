@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.src.json && tsc --noEmit -p ."
   },
   "dependencies": {
-    "@analemma/markdown": "workspace:*",
+    "@analemma/markdown-parser": "workspace:*",
     "@codemirror/commands": "6.11.2",
     "@codemirror/language": "6.13.1",
     "@codemirror/state": "6.7.6",

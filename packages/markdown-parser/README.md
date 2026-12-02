@@ -1,4 +1,4 @@
-# @analemma/markdown
+# @analemma/markdown-parser
 
 記事の本文の、文法と解析の package。
 
@@ -13,7 +13,7 @@
 `createMarkdown` に、本文で使える directive の定義を渡し、`parse` に本文の文字列を渡す。
 
 ```ts
-import { createMarkdown, imageDirective } from "@analemma/markdown";
+import { createMarkdown, imageDirective } from "@analemma/markdown-parser";
 
 const markdown = createMarkdown({ directives: [imageDirective({ images })] });
 const document = markdown.parse("# 夏の記録\n\n::image[港の朝]{#harbor}");
@@ -28,7 +28,7 @@ const document = markdown.parse("# 夏の記録\n\n::image[港の朝]{#harbor}")
 解析だけをするなら、`createMarkdownParser` を使う。directive の描き方(画像の一覧など)を渡さなくてよい。
 
 ```ts
-import { createMarkdownParser, imageSyntax } from "@analemma/markdown";
+import { createMarkdownParser, imageSyntax } from "@analemma/markdown-parser";
 
 const parser = createMarkdownParser({ directives: [imageSyntax] });
 const { issues, tree } = parser.parse(source);
@@ -44,7 +44,7 @@ import {
   imageDirective,
   imageFigure,
   toHtml,
-} from "@analemma/markdown";
+} from "@analemma/markdown-parser";
 
 const images = new Map([
   [
@@ -116,7 +116,7 @@ const markdown = createMarkdown({
 ### 本文が使っている画像の ID を取り出す
 
 ```ts
-import { imageIds } from "@analemma/markdown";
+import { imageIds } from "@analemma/markdown-parser";
 
 const ids = imageIds(source);
 ```
@@ -154,7 +154,10 @@ leaf の directive(`::名前[中身]{属性}`)を、定義として渡せる。
 - 同じ名前の directive を2つ渡すと、throw する。
 
 ```ts
-import { type DirectiveDefinition, createMarkdown } from "@analemma/markdown";
+import {
+  type DirectiveDefinition,
+  createMarkdown,
+} from "@analemma/markdown-parser";
 
 const TONES = new Set(["info", "warning"]);
 

@@ -1,8 +1,8 @@
-# 決めたことと理由(markdown)
+# 決めたことと理由(markdown-parser)
 
 ## package の形
 
-- 場所は `packages/markdown`、パッケージ名は `@analemma/markdown`。本文の形式の名前(Markdown)を、そのまま package の名前にする。
+- 場所は `packages/markdown-parser`、パッケージ名は `@analemma/markdown-parser`。形式の名前(Markdown)だけでは、編集の package や、本文の CSS の package と見分けられないので、解析器であることを、名前に入れる。
 - このリポジトリのほかのワークスペースに依存しない(ユーザーが決めた)。いつでも単独のライブラリとして配れる形に保つため。`package.json` の `dependencies`・`devDependencies`・`peerDependencies` に、`@analemma/` で始まる名前が無いことを、`tooling/structure/` のテストが確かめる。
 - 配る形(build するか、npm にどう固めるか)は、まだ決めていない。npm で公開する手順と一緒に決める(直下の `AGENTS.md` の「まだ決めていないこと」)。それまでは、リポジトリの中のワークスペースが、`exports` の指すソース(`src/index.ts`)をそのまま読む。
 

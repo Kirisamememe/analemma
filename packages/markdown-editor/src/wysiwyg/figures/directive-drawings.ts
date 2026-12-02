@@ -1,6 +1,6 @@
 import { StateEffect, StateField } from "@codemirror/state";
 
-import type { DirectiveUse } from "@analemma/markdown";
+import type { DirectiveUse } from "@analemma/markdown-parser";
 
 /** 行の上に描く画像。 */
 export type FigureImage = {

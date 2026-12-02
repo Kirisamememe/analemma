@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { createMarkdownParser } from "@analemma/markdown";
+import { createMarkdownParser } from "@analemma/markdown-parser";
 
 import { readTable, type TableRow } from "../table-shape";
 

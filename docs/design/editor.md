@@ -254,7 +254,7 @@ CodeMirror 6 で試作した。左にソースエディタ、右に WYSIWYG エ�
 
 - 公開サイトは、どの framework で作っても、1 だけを入れれば本文を描ける。見た目もそろえるなら、2 も入れる。
 - 見た目は、使う側が簡単に差し替えられるようにする。見た目を持つ package は、当面 Tailwind だけに対応する。
-- 1 は、`packages/markdown`(`@analemma/markdown`)に置く。
+- 1 は、`packages/markdown-parser`(`@analemma/markdown-parser`)に置く。
 - 3 は、`packages/markdown-editor`(`@analemma/markdown-editor`)に置く。
 - 編集画面の UI(toolbar、左右に並べる枠)は、package にしない。管理画面の中に置く。
 - 3 は、DOM に直接描く。React の部品にするのは、管理画面の中の薄い包みだけにする。

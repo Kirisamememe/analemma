@@ -12,7 +12,7 @@
 | Stilus   | 管理画面。React の SPA                                              | `apps/admin`                                            |
 | —        | Storybook。管理画面の部品と画面を、配色と言語ごとに見比べる         | `apps/storybook`                                        |
 | —        | デザインシステム。管理画面と Storybook のアプリが、ソースのまま読む | `packages/ui`(`@analemma/ui`)                           |
-| —        | 記事の本文(Markdown と directive)の文法と解析                       | `packages/markdown`(`@analemma/markdown`)               |
+| —        | 記事の本文(Markdown と directive)の文法と解析                       | `packages/markdown-parser`(`@analemma/markdown-parser`) |
 | —        | 記事の本文の編集(ソースエディタと WYSIWYG エディタ)                 | `packages/markdown-editor`(`@analemma/markdown-editor`) |
 | —        | API の contract(zod のスキーマと型)                                 | `packages/contract`                                     |
 | —        | 公開サイト向けの型付き SDK と、種類の定義を送る CLI(npm で公開する) | `packages/client`(`@analemma/client`)                   |

@@ -1,7 +1,7 @@
 import { EditorState, type StateCommand } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
-import { createMarkdownParser } from "@analemma/markdown";
+import { createMarkdownParser } from "@analemma/markdown-parser";
 
 import { indentListItem, outdentListItem } from "../list-indent";
 import { markdownLanguage } from "../markdown-language";
