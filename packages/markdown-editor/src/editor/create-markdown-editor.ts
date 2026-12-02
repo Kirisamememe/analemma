@@ -13,6 +13,7 @@ import {
 } from "@codemirror/state";
 import { EditorView, type KeyBinding, keymap } from "@codemirror/view";
 
+import { wysiwygTables } from "../wysiwyg/tables/table-blocks";
 import { wysiwygLooks } from "../wysiwyg/wysiwyg-looks";
 import { wysiwygTheme } from "../wysiwyg/wysiwyg-theme";
 import { indentKeys } from "./indent-keys";
@@ -47,11 +48,7 @@ type Pair = {
   readonly follower: EditorView;
 };
 
-const shared: Extension = [
-  markdownLanguage.extension,
-  EditorView.lineWrapping,
-  indentKeys,
-];
+const shared: Extension = [markdownLanguage.extension, indentKeys];
 
 const dispatchAll = (
   specs: readonly TransactionSpec[],
@@ -144,7 +141,9 @@ export const createMarkdownEditor = ({
         shared,
         keymap.of([...followerHistoryKeymap(pair), ...defaultKeymap]),
         followerHistoryInput(pair),
+        EditorView.lineWrapping,
         wysiwygLooks(),
+        wysiwygTables(),
         wysiwygTheme,
       ],
     }),

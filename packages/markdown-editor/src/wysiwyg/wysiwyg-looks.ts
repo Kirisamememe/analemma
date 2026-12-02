@@ -36,7 +36,12 @@ const rangeOf = (look: Look): Range<Decoration> => {
   }
 
   return look.kind === "line"
-    ? Decoration.line({ class: look.name }).range(look.from)
+    ? Decoration.line({
+        class: look.name,
+        ...(look.style === undefined
+          ? {}
+          : { attributes: { style: look.style } }),
+      }).range(look.from)
     : Decoration.mark({ class: look.name }).range(look.from, look.to);
 };
 

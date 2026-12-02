@@ -19,7 +19,7 @@ export type Scene = {
 
 const describeLook = (look: Look, doc: string): string => {
   if (look.kind === "line") {
-    return `line ${look.name} @${String(look.from)}`;
+    return `line ${look.name} @${String(look.from)}${look.style === undefined ? "" : ` {${look.style}}`}`;
   }
 
   const text = doc.slice(look.from, look.to);

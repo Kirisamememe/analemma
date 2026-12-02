@@ -2,6 +2,7 @@ import { syntaxTree } from "@codemirror/language";
 import type { EditorState } from "@codemirror/state";
 
 import { wholeSyntaxTree } from "../../editor/markdown-language";
+import { isDrawnTable } from "../tables/table-looks";
 import { blankLooks } from "./blank-looks";
 import { blockLooks } from "./block-looks";
 import type { Definitions } from "./definitions";
@@ -55,6 +56,8 @@ const looksIn = (planning: Planning): Look[] => {
       looks.push(
         ...(inlineLooks(node, planning) ?? blockLooks(node, planning)),
       );
+
+      return !isDrawnTable(node);
     },
   });
 
