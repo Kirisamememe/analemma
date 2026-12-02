@@ -45,6 +45,10 @@ test("送信中は pending と isUpdating を持ち、二重送信を止めて�
     wrapper: withAppProviders(parts),
   });
 
+  const initialPin = result.current.pin;
+  const initialUnpin = result.current.unpin;
+  const initialReorder = result.current.reorder;
+
   act(() => {
     result.current.pin(mountain.id);
     result.current.pin(sea.id);
@@ -54,6 +58,9 @@ test("送信中は pending と isUpdating を持ち、二重送信を止めて�
   await waitFor(() => {
     expect(result.current.isUpdating).toBe(true);
   });
+  expect(result.current.pin).toBe(initialPin);
+  expect(result.current.unpin).toBe(initialUnpin);
+  expect(result.current.reorder).toBe(initialReorder);
   expect(pinCalls).toBe(1);
 
   await act(async () => {
@@ -66,6 +73,9 @@ test("送信中は pending と isUpdating を持ち、二重送信を止めて�
     expect(result.current.pending).toBeUndefined();
     expect(result.current.isUpdating).toBe(false);
   });
+  expect(result.current.pin).toBe(initialPin);
+  expect(result.current.unpin).toBe(initialUnpin);
+  expect(result.current.reorder).toBe(initialReorder);
   expect(
     invalidate.mock.calls.some(
       ([filter]) =>
@@ -179,4 +189,89 @@ test("固定と並べ替えの失敗では pending を戻して Toast で知ら�
     ),
   ).toBeDefined();
   expect(result.current.pending).toBeUndefined();
+});
+
+test("固定と解除の成否だけを callback で知らせ、並べ替えでは呼ばない", async () => {
+  const mountain = { id: crypto.randomUUID(), name: "山" };
+  const sea = { id: crypto.randomUUID(), name: "海" };
+  const server = createImageRoutes({ tags: [mountain, sea], pinned: [sea.id] });
+  let failPin = false;
+  let failUnpin = false;
+  const events: string[] = [];
+
+  const parts = createTestApp({
+    path: "/tags",
+    routes: {
+      ...server.routes,
+      "admin/tags/pin": (input) =>
+        failPin ? failedReply() : server.routes["admin/tags/pin"](input),
+      "admin/tags/unpin": (input) =>
+        failUnpin ? failedReply() : server.routes["admin/tags/unpin"](input),
+    },
+  });
+
+  await parts.router.load();
+
+  const { result } = renderHook(
+    () =>
+      useTagPin({
+        onToggleSucceeded: (kind, id) => {
+          events.push(`ok:${kind}:${id}`);
+        },
+        onToggleFailed: (kind, id) => {
+          events.push(`ng:${kind}:${id}`);
+        },
+      }),
+    { wrapper: withAppProviders(parts) },
+  );
+
+  act(() => {
+    result.current.pin(mountain.id);
+  });
+  await waitFor(() => {
+    expect(events).toEqual([`ok:pin:${mountain.id}`]);
+  });
+
+  act(() => {
+    result.current.reorder([mountain.id, sea.id]);
+  });
+  await waitFor(() => {
+    expect(result.current.isUpdating).toBe(false);
+  });
+  expect(events).toEqual([`ok:pin:${mountain.id}`]);
+
+  act(() => {
+    result.current.unpin(mountain.id);
+  });
+  await waitFor(() => {
+    expect(events).toEqual([
+      `ok:pin:${mountain.id}`,
+      `ok:unpin:${mountain.id}`,
+    ]);
+  });
+
+  failPin = true;
+  act(() => {
+    result.current.pin(mountain.id);
+  });
+  await waitFor(() => {
+    expect(events).toEqual([
+      `ok:pin:${mountain.id}`,
+      `ok:unpin:${mountain.id}`,
+      `ng:pin:${mountain.id}`,
+    ]);
+  });
+
+  failUnpin = true;
+  act(() => {
+    result.current.unpin(sea.id);
+  });
+  await waitFor(() => {
+    expect(events).toEqual([
+      `ok:pin:${mountain.id}`,
+      `ok:unpin:${mountain.id}`,
+      `ng:pin:${mountain.id}`,
+      `ng:unpin:${sea.id}`,
+    ]);
+  });
 });

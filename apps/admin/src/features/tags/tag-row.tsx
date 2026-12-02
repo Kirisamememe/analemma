@@ -1,51 +1,75 @@
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 
 import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { ActionListRow } from "@analemma/ui/primitives/collections";
 
+import { formatTagUsage } from "./logic/format-tag-usage";
 import type { TagEdit } from "./queries/manage-tags";
+import { TagPinButton } from "./tag-pin-button";
 
-import { TagPrints } from "@/features/images/ui/tags/tag-prints";
 import { useTranslate } from "@/i18n/use-translate";
 import type { Tag } from "@/queries/tags-query";
 
-type TagRowProps = Pick<Tag, "id" | "name" | "imageCount"> & {
-  /** この行の編集を始める操作。 */
+type TagRowProps = Pick<Tag, "id" | "name" | "imageCount" | "pinned"> & {
+  /** この行の編集・確認を始める操作。 */
   onEdit: (edit: TagEdit) => void;
-  /** 1枚目のサムネイルのURL。 */
-  first: string | undefined;
-  /** 2枚目のサムネイルのURL。 */
-  second: string | undefined;
+  /** 普通のタグを固定する操作。 */
+  onPin: (id: string, name: string) => void;
+  /** 固定タグの固定を外す操作。 */
+  onUnpin: (id: string, name: string) => void;
+  /** 固定・解除ボタンの要素が mount・unmount されたときに呼ぶ関数(focus の移動に使う)。 */
+  onPinButtonRef?:
+    | ((id: string, element: HTMLButtonElement | null) => void)
+    | undefined;
 };
 
-/** タグの使用枚数と画像を、名前の変更・削除の操作と並べる。 */
-export const TagRow = ({
+const TagRowContent = ({
   id,
   name,
   imageCount,
-  first,
-  second,
+  pinned,
+  onPinButtonRef,
   onEdit,
+  onPin,
+  onUnpin,
 }: TagRowProps): ReactNode => {
   const t = useTranslate();
-  const previews = [first, second].filter((url) => url !== undefined);
+
+  const usage = formatTagUsage({
+    entries: [
+      {
+        label: t("tagManager.usageImages", { count: imageCount }),
+        count: imageCount,
+      },
+    ],
+    separator: t("tagManager.usageSeparator"),
+    unusedLabel: t("tagManager.unusedLabel"),
+  });
+
+  const isFramed = !pinned;
 
   return (
-    <ActionListRow>
-      <Cluster gap={3}>
-        <TagPrints sources={previews} />
-        <Stack gap={0}>
-          <Text variant="label">{name}</Text>
-          <Text variant="caption" tone="muted">
-            {t("tagManager.images", { count: imageCount })}
-          </Text>
-        </Stack>
-      </Cluster>
-      <Cluster gap={1}>
+    <ActionListRow card={pinned} framed={isFramed}>
+      <Stack gap={1}>
+        <Text as="span" variant="label">
+          {name}
+        </Text>
+        <Text variant="caption" tone="muted">
+          {usage}
+        </Text>
+      </Stack>
+      <Cluster gap={2}>
+        <TagPinButton
+          id={id}
+          name={name}
+          pinned={pinned}
+          onPin={onPin}
+          onPinButtonRef={onPinButtonRef}
+          onUnpin={onUnpin}
+        />
         <Button
           size="sm"
-          tone="quiet"
           icon="pencil"
           aria-label={t("tagManager.renameTag", { name })}
           onPress={() => {
@@ -55,7 +79,7 @@ export const TagRow = ({
         {imageCount === 0 && (
           <Button
             size="sm"
-            tone="quiet"
+            tone="danger"
             icon="trash-2"
             aria-label={t("tagManager.deleteTag", { name })}
             onPress={() => {
@@ -67,3 +91,6 @@ export const TagRow = ({
     </ActionListRow>
   );
 };
+
+/** タグの名前と使用件数を、固定・名前の変更・削除の操作と並べる。 */
+export const TagRow = memo(TagRowContent);

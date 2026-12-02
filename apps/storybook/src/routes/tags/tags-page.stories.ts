@@ -4,9 +4,42 @@ import { AppPreview } from "@/testing/app-preview";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
+import { taggedLibrary } from "@/testing/fake-routes/samples/tagged-images";
 import { sampleImageLibrary, sampleImage } from "@/testing/sample-images";
 
 const withSampleTags = (): FakeRoutes => {
+  const mountain = { id: crypto.randomUUID(), name: "山" };
+  const water = { id: crypto.randomUUID(), name: "水辺" };
+  const street = { id: crypto.randomUUID(), name: "街角" };
+  const unused = { id: crypto.randomUUID(), name: "プリント候補" };
+
+  return createImageRoutes({
+    tags: [mountain, water, street, unused],
+    pinned: [mountain.id, water.id],
+    images: [
+      { tags: [mountain], deliveryImages: sampleImage("dusk-ridge") },
+      { tags: [mountain, water], deliveryImages: sampleImage("morning-lake") },
+      { tags: [street], deliveryImages: sampleImage("forest-station") },
+    ],
+  }).routes;
+};
+
+const withSinglePinned = (): FakeRoutes => {
+  const mountain = { id: crypto.randomUUID(), name: "山" };
+  const water = { id: crypto.randomUUID(), name: "水辺" };
+  const unused = { id: crypto.randomUUID(), name: "プリント候補" };
+
+  return createImageRoutes({
+    tags: [mountain, water, unused],
+    pinned: [mountain.id],
+    images: [
+      { tags: [mountain], deliveryImages: sampleImage("dusk-ridge") },
+      { tags: [water], deliveryImages: sampleImage("morning-lake") },
+    ],
+  }).routes;
+};
+
+const withOnlyRegular = (): FakeRoutes => {
   const mountain = { id: crypto.randomUUID(), name: "山" };
   const water = { id: crypto.randomUUID(), name: "水辺" };
   const unused = { id: crypto.randomUUID(), name: "プリント候補" };
@@ -16,6 +49,20 @@ const withSampleTags = (): FakeRoutes => {
     images: [
       { tags: [mountain], deliveryImages: sampleImage("dusk-ridge") },
       { tags: [mountain, water], deliveryImages: sampleImage("morning-lake") },
+    ],
+  }).routes;
+};
+
+const withOnlyPinned = (): FakeRoutes => {
+  const mountain = { id: crypto.randomUUID(), name: "山" };
+  const water = { id: crypto.randomUUID(), name: "水辺" };
+
+  return createImageRoutes({
+    tags: [mountain, water],
+    pinned: [mountain.id, water.id],
+    images: [
+      { tags: [mountain], deliveryImages: sampleImage("dusk-ridge") },
+      { tags: [water], deliveryImages: sampleImage("morning-lake") },
     ],
   }).routes;
 };
@@ -37,6 +84,20 @@ const withServer = (createRoutes: () => FakeRoutes): Story => ({
 });
 
 export const Manage: Story = {};
+
+export const ManyTags = withServer(
+  () =>
+    createImageRoutes({
+      ...taggedLibrary,
+      pinned: taggedLibrary.tags.slice(0, 3).map(({ id }) => id),
+    }).routes,
+);
+
+export const SinglePinned = withServer(withSinglePinned);
+
+export const OnlyRegular = withServer(withOnlyRegular);
+
+export const OnlyPinned = withServer(withOnlyPinned);
 
 export const FromImages: Story = {
   args: {

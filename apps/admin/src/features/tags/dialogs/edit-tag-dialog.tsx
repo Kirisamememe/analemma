@@ -10,8 +10,8 @@ import {
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
+import { TagNameForm } from "@/features/tags/dialogs/tag-name-form";
 import { editTag, type TagEdit } from "@/features/tags/queries/manage-tags";
-import { TagNameForm } from "@/features/tags/tag-name-form";
 import { useTranslate } from "@/i18n/use-translate";
 import { type Tag, invalidateTags } from "@/queries/tags-query";
 
@@ -19,6 +19,12 @@ const FAILURES = {
   NAME_TAKEN: "tagManager.duplicate",
   TAG_IN_USE: "tagManager.inUse",
   NOT_FOUND: "tagManager.gone",
+} as const;
+
+const SUCCEEDED = {
+  create: "tagManager.added",
+  rename: "tagManager.renamed",
+  delete: "tagManager.deleted",
 } as const;
 
 type Props = {
@@ -32,7 +38,7 @@ type Props = {
   onClose: () => void;
 };
 
-/** タグを作成し、名前を変え、または未使用のタグの削除を確かめる Dialog。 */
+/** タグの作成・改名と、未使用タグの削除を確かめる Dialog。 */
 export const EditTagDialog = ({
   edit,
   tags,
@@ -52,11 +58,15 @@ export const EditTagDialog = ({
 
   const saving = useApiMutation({
     send: async (change: TagEdit) => editTag(api, change),
-    onSuccess: async (result) => {
+    onSuccess: async (result, change) => {
       await invalidateTags(cache);
 
       if (result._tag === "Succeeded") {
         close();
+        showToast({
+          tone: "success",
+          message: t(SUCCEEDED[change.kind], { name: change.name }),
+        });
       } else if (result.code === "NAME_TAKEN") {
         failure.show(t(FAILURES[result.code]));
       } else {

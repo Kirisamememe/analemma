@@ -1,33 +1,71 @@
 import type { ReactNode } from "react";
 
-import { ActionList } from "@analemma/ui/primitives/collections";
+import { Stack } from "@analemma/ui/layout";
 
-import { TagRow } from "./tag-row";
-
+import { useSharedApiData } from "@/api/server-state/use-shared-api-data";
 import type { TagEdit } from "@/features/tags/queries/manage-tags";
+import { PinnedTagSection } from "@/features/tags/sections/pinned-tag-section";
+import { RegularTagSection } from "@/features/tags/sections/regular-tag-section";
 import type { Tag } from "@/queries/tags-query";
 
 type Props = {
-  /** server が返す順のタグ。 */
+  /** 表示用の順に並べたタグ(送信中の固定・解除・並べ替えを含む)。 */
   tags: readonly Tag[];
-  /** タグの編集を始める関数。 */
+  /** 固定タグの並べ替えを止めているか。 */
+  isPinDisabled: boolean;
+  /** タグの編集・確認を始める関数。 */
   onEdit: (edit: TagEdit) => void;
+  /** タグを固定する関数。 */
+  onPin: (id: string, name: string) => void;
+  /** 固定タグの固定を外す関数。 */
+  onUnpin: (id: string, name: string) => void;
+  /** 固定タグの解除ボタンが mount・unmount されたときに呼ぶ関数。 */
+  onPinnedRef: (id: string, element: HTMLButtonElement | null) => void;
+  /** 普通のタグの固定ボタンが mount・unmount されたときに呼ぶ関数。 */
+  onRegularPinRef: (id: string, element: HTMLButtonElement | null) => void;
+  /** 固定タグの新しい並びを保存する関数。 */
+  onReorder: (tagIds: readonly string[]) => void;
 };
 
-/** タグの名前、使用枚数と操作を、server が返す順に並べる。 */
-export const TagList = ({ tags, onEdit }: Props): ReactNode => (
-  <ActionList>
-    {tags.map((tag) => (
-      <li key={tag.id}>
-        <TagRow
-          id={tag.id}
-          name={tag.name}
-          imageCount={tag.imageCount}
-          first={tag.thumbnailUrls[0]}
-          second={tag.thumbnailUrls[1]}
+/** 固定タグと普通のタグを分けて並べる。 */
+export const TagList = ({
+  tags,
+  isPinDisabled,
+  onEdit,
+  onPin,
+  onUnpin,
+  onPinnedRef,
+  onRegularPinRef,
+  onReorder,
+}: Props): ReactNode => {
+  const pinned = useSharedApiData(tags.filter((tag) => tag.pinned));
+  const regular = useSharedApiData(tags.filter((tag) => !tag.pinned));
+  const hasPinned = pinned.length > 0;
+  const hasRegular = regular.length > 0;
+
+  return (
+    <Stack gap={8}>
+      {hasPinned && (
+        <PinnedTagSection
+          isPinDisabled={isPinDisabled}
           onEdit={onEdit}
+          onPin={onPin}
+          onPinnedRef={onPinnedRef}
+          onReorder={onReorder}
+          onUnpin={onUnpin}
+          tags={pinned}
         />
-      </li>
-    ))}
-  </ActionList>
-);
+      )}
+      {hasRegular && (
+        <RegularTagSection
+          onEdit={onEdit}
+          onPin={onPin}
+          onRegularPinRef={onRegularPinRef}
+          onUnpin={onUnpin}
+          showHeading={hasPinned}
+          tags={regular}
+        />
+      )}
+    </Stack>
+  );
+};
