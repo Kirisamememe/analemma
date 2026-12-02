@@ -97,26 +97,18 @@ const reusePrefix = (anchor: SyntaxNode | null, tree: Tree): void => {
   }
 };
 
-/** 番号つきの箇条書きの開始番号と行数から、記号の幅と各項目の表示番号を求める。 */
+/** 番号つきの箇条書きの開始番号から、各項目の表示番号を求める。 */
 export const listNumbering = (list: SyntaxNode, state: EditorState) => {
   const mark = list.firstChild?.firstChild;
   const start = mark ? Number(state.sliceDoc(mark.from, mark.to - 1)) : 1;
-  const last = list.lastChild?.from ?? list.from;
-
-  const linesAfterStart =
-    state.doc.lineAt(last).number - state.doc.lineAt(list.from).number;
-
   const prefix = state.field(listPrefix, false);
 
-  return {
-    width: Math.max(4, String(start + linesAfterStart).length + 2),
-    numberAt: (item: SyntaxNode) => {
-      if (prefix && !lastItems.get(list)) {
-        const before = Math.min(item.from + 1, prefix.until);
-        reusePrefix(list.childBefore(before), prefix.tree);
-      }
+  return (item: SyntaxNode): number => {
+    if (prefix && !lastItems.get(list)) {
+      const before = Math.min(item.from + 1, prefix.until);
+      reusePrefix(list.childBefore(before), prefix.tree);
+    }
 
-      return start + indexOf(list, item);
-    },
+    return start + indexOf(list, item);
   };
 };

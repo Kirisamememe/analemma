@@ -29,9 +29,9 @@ import { FIGURE_PADDING_RATIO } from "./figures/figure-metrics";
 import { TABLE_LINES } from "./tables/table-looks";
 import { TABLE_LINE_RATIO, TABLE_ROW_RATIO } from "./tables/table-metrics";
 
-const LIST_WIDTH = "calc(var(--mde-list-width, 4) * var(--mde-list-unit))";
-const HANGING = `calc(${LIST_WIDTH} + var(--mde-list-inner, 0) * var(--mde-list-unit))`;
-const LIST_INDENT = "calc(var(--mde-list-indent, 0) * var(--mde-list-unit))";
+const LIST_STEP = times(SIZE, 1.25);
+const HANGING = `calc((1 + var(--mde-list-inner, 0)) * ${LIST_STEP})`;
+const LIST_INDENT = `calc(var(--mde-list-depth, 0) * ${LIST_STEP})`;
 
 const QUOTED_HEADING = `var(--mde-heading, ${QUOTE_INK})`;
 const QUOTED_CODE = `var(--mde-code-ink, ${QUOTE_INK})`;
@@ -45,16 +45,10 @@ const SIDES = `inset 1px 0 0 ${TABLE_BORDER}, inset -1px 0 0 ${TABLE_BORDER}`;
 
 /** WYSIWYG エディタの見た目。 */
 export const wysiwygTheme = EditorView.theme({
-  "@property --mde-list-unit": {
-    syntax: '"<length>"',
-    inherits: "true",
-    initialValue: "0px",
-  },
   "&": { background: BACKGROUND, color: INK },
   "&.cm-focused": { outline: "none" },
   ".cm-scroller": { fontFamily: SANS },
   ".cm-content": {
-    "--mde-list-unit": "1ch",
     minWidth: "0",
     maxWidth: MEASURE,
     margin: "0 auto",
@@ -95,21 +89,23 @@ export const wysiwygTheme = EditorView.theme({
     textIndent: "var(--mde-list-code-spaces, 0px)",
   },
   ".mde-list-marker": {
-    display: "inline-block",
-    inlineSize: LIST_WIDTH,
+    display: "inline-flex",
+    justifyContent: "flex-end",
+    inlineSize: LIST_STEP,
     boxSizing: "border-box",
-    paddingInlineEnd: "calc(0.5 * var(--mde-list-unit))",
+    paddingInlineEnd: times(SIZE, 0.3),
     fontSize: SIZE,
     fontFamily: SANS,
-    textAlign: "end",
     textIndent: "0",
+    whiteSpace: "nowrap",
     fontVariantNumeric: "tabular-nums",
   },
-  ".mde-bullet, .mde-task": { "--mde-list-width": "4" },
   ".mde-list-task .mde-task": {
-    marginInlineEnd: `calc(${LIST_WIDTH} - ${SIZE})`,
+    marginInlineEnd: `calc(${LIST_STEP} - ${SIZE})`,
   },
   ".mde-bullet": {
+    justifyContent: "flex-start",
+    paddingInlineStart: times(SIZE, 0.25),
     color: BULLET,
   },
   ".mde-task": {
