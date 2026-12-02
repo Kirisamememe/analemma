@@ -5,7 +5,8 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./editor": "./src/editor.ts"
   },
   "scripts": {
     "test": "bun test",
@@ -16,6 +17,7 @@
     "@types/hast": "3.0.5"
   },
   "devDependencies": {
+    "@analemma/markdown-editor": "workspace:*",
     "@types/bun": "1.4.5"
   }
 }
