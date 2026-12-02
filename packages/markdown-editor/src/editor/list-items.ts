@@ -1,15 +1,20 @@
-import type { EditorState, Line } from "@codemirror/state";
+import { countColumn, type EditorState, type Line } from "@codemirror/state";
 import type { SyntaxNode, Tree } from "@lezer/common";
 
 import { wholeSyntaxTree } from "./markdown-language";
 
 const MAX_MARK_GAP = 4;
+const TAB_WIDTH = 4;
 const LISTS = new Set(["BulletList", "OrderedList"]);
 const CODE_BLOCKS = new Set(["FencedCode", "CodeBlock"]);
 
-/** ノードの初めの、行の中の位置を返す。 */
-export const columnOf = (state: EditorState, node: SyntaxNode): number =>
-  node.from - state.doc.lineAt(node.from).from;
+/** 本文の位置の、行の中の位置を返す。 */
+export const columnOf = (state: EditorState, position: number): number =>
+  position - state.doc.lineAt(position).from;
+
+/** 項目の記号の、本文の中の位置を返す。 */
+export const markStart = (item: SyntaxNode): number =>
+  (item.getChild("ListMark") ?? item).from;
 
 /** 項目の中身が始まる、行の中の位置を返す。 */
 export const contentColumn = (state: EditorState, item: SyntaxNode): number => {
@@ -20,8 +25,29 @@ export const contentColumn = (state: EditorState, item: SyntaxNode): number => {
     content.from > mark.to &&
     content.from <= mark.to + MAX_MARK_GAP &&
     content.from <= state.doc.lineAt(mark.from).to
-    ? columnOf(state, content)
-    : columnOf(state, mark) + (mark.to - mark.from) + 1;
+    ? columnOf(state, content.from)
+    : columnOf(state, mark.to) + 1;
+};
+
+/** 本文の位置の、タブを4桁と数えた、行の中の桁を返す。 */
+export const displayColumn = (state: EditorState, position: number): number => {
+  const line = state.doc.lineAt(position);
+
+  return countColumn(line.text.slice(0, position - line.from), TAB_WIDTH);
+};
+
+/** 項目の中身が始まる、タブを4桁と数えた、行の中の桁を返す。 */
+export const contentDisplay = (
+  state: EditorState,
+  item: SyntaxNode,
+): number => {
+  const mark = item.getChild("ListMark") ?? item;
+  const line = state.doc.lineAt(mark.from);
+  const content = line.from + contentColumn(state, item);
+
+  return content <= line.to
+    ? displayColumn(state, content)
+    : displayColumn(state, mark.to) + 1;
 };
 
 const itemBefore = (node: SyntaxNode | null): SyntaxNode | null =>

@@ -4,6 +4,9 @@ import type { SyntaxNode } from "@lezer/common";
 import {
   columnOf,
   contentColumn,
+  contentDisplay,
+  displayColumn,
+  markStart,
   nextNeighbor,
   previousNeighbor,
   selectedItems,
@@ -76,33 +79,50 @@ const deeper = (state: EditorState, pick: Pick): number => {
 
   return base === null
     ? 0
-    : Math.max(0, contentColumn(state, base) - columnOf(state, pick.item));
+    : Math.max(
+        0,
+        contentDisplay(state, base) -
+          displayColumn(state, markStart(pick.item)),
+      );
 };
 
 const shallower = (state: EditorState, { item }: Pick): number => {
   const parent = item.parent?.parent;
 
   return parent?.name === "ListItem"
-    ? Math.min(0, columnOf(state, parent) - columnOf(state, item))
+    ? Math.min(
+        0,
+        columnOf(state, markStart(parent)) - columnOf(state, markStart(item)),
+      )
     : 0;
 };
 
 const insideAfterDeeper = (
-  _state: EditorState,
-  { item }: Shift,
+  state: EditorState,
+  { delta, item }: Shift,
 ): Nesting | undefined => {
   const outer = previousNeighbor(item);
 
-  return outer === null ? undefined : { outer, inner: item };
+  return outer !== null &&
+    displayColumn(state, markStart(item)) + delta >=
+      contentDisplay(state, outer)
+    ? { outer, inner: item }
+    : undefined;
 };
 
 const insideAfterShallower = (
   state: EditorState,
-  { content, delta, item }: Shift,
+  { delta, item }: Shift,
 ): Nesting | undefined => {
   const inner = nextNeighbor(item);
 
-  return inner !== null && columnOf(state, inner) >= content + delta
+  const removed =
+    displayColumn(state, markStart(item)) -
+    displayColumn(state, markStart(item) + delta);
+
+  return inner !== null &&
+    displayColumn(state, markStart(inner)) >=
+      contentDisplay(state, item) - removed
     ? { outer: item, inner }
     : undefined;
 };
@@ -165,7 +185,7 @@ const shiftsOf = (state: EditorState, direction: Direction): Shift[] => {
 
   return items.map((item) => ({
     item,
-    column: columnOf(state, item),
+    column: columnOf(state, markStart(item)),
     content: contentColumn(state, item),
     delta: direction.delta(state, { item, selected }),
   }));

@@ -146,6 +146,12 @@ describe("箇条書きの項目を深くする", () => {
     );
   });
 
+  test("深くした項目が、直前の動かない項目の中に入らないときは、番号を変えないこと", () => {
+    expect(
+      indented({ doc: "- a\n1. x\n  2. y\n3. z", anchor: 4, head: 20 }),
+    ).toBe("- a\n  1. x\n  2. y\n  3. z");
+  });
+
   test("続けて選んだ番号つきの項目は、最初の項目だけ、番号を 1 にすること", () => {
     expect(indented({ doc: "1. a\n2. b\n3. c", anchor: 6, head: 14 })).toBe(
       "1. a\n   1. b\n   3. c",
@@ -282,6 +288,14 @@ describe("箇条書きの項目を浅くする", () => {
       "1. a\n- x\n   1. b",
     );
     expect(itemCount("1. a\n- x\n   1. b")).toBe(3);
+  });
+
+  test("タブで字下げした項目を浅くしても、下に残る次の項目の番号を 1 にすること", () => {
+    expect(outdented({ doc: "- a\n\t1. x\n\t2. y", anchor: 8 })).toBe(
+      "- a\n1. x\n\t1. y",
+    );
+    expect(itemCount("- a\n1. x\n\t1. y")).toBe(3);
+    expect(itemCount("- a\n1. x\n\t2. y")).toBe(2);
   });
 
   test("浅くした項目の中に入らない、次の項目の番号は、変えないこと", () => {
