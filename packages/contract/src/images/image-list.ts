@@ -1,22 +1,10 @@
 import { z } from "zod";
 
-import { tagId } from "../tags/tag-values";
+import { tagFilter } from "../tags/tag-values";
 import { imageId, imageTitle } from "./image-values";
 
 /** 画像一覧のタグの条件。 */
-export const imageListFilter = z.object({
-  tags: z
-    .union([
-      z.literal("untagged"),
-      z.array(tagId.toLowerCase()).transform((ids) => [...new Set(ids)]),
-    ])
-    .optional()
-    .describe("タグ無しは untagged。タグの ID を省くか空にすると全件。"),
-  match: z
-    .enum(["any", "all"])
-    .optional()
-    .describe("選んだタグのいずれかを含む(any、既定)か、すべて含む(all)か。"),
-});
+export const imageListFilter = tagFilter;
 
 /** 画像一覧の絞り込みと並び順。 */
 export const imageListOptions = imageListFilter.extend({

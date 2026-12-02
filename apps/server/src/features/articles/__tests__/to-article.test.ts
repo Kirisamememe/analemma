@@ -35,7 +35,7 @@ test("isPublished は publishedAt の有無で公開状態を判定すること"
 });
 
 test("toArticleSummary は本文を除き、公開状態・日時・タグを contract の形にそろえること", () => {
-  const unpublished = toArticleSummary(baseRow);
+  const unpublished = toArticleSummary(baseRow, []);
 
   expect(unpublished).toEqual({
     id: baseRow.id,
