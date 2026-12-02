@@ -10,7 +10,6 @@ import { listNumbering } from "./list-number";
 import type { Look } from "./look";
 import { hidden, lineStarts, type Planning } from "./planning";
 
-const MIN_WIDTH = 4;
 const BLANKS = /[\t ]+/gv;
 const PREFIX = /^[\t >\uFEFF]*/v;
 const INITIAL = /^[\t ]*/v;
@@ -54,7 +53,7 @@ export const listLooksFor = (planning: Planning) => {
 
   const lists = new Map<number, ReturnType<typeof listNumbering>>();
   let markerLine = -1;
-  let innerWidth = 0;
+  let innerDepth = 0;
 
   const numbers = (list: SyntaxNode) => {
     if (list.name !== "OrderedList") {
@@ -87,17 +86,13 @@ export const listLooksFor = (planning: Planning) => {
     }
 
     const opening = state.doc.lineAt(mark.from);
-    const numbering = numbers(list);
-    const width = numbering?.width ?? MIN_WIDTH;
-    let indent = 0;
+    let depth = 0;
 
     for (let outer = list.parent; outer !== null; outer = outer.parent) {
-      if (outer.name === "ListItem" && outer.parent !== null) {
-        indent += numbers(outer.parent)?.width ?? MIN_WIDTH;
-      }
+      depth += Number(outer.name === "ListItem");
     }
 
-    const style = `--mde-list-indent: ${String(indent)}; --mde-list-width: ${String(width)}`;
+    const style = `--mde-list-depth: ${String(depth)}`;
     const looks: Look[] = [];
 
     if (node.name !== "ListMark") {
@@ -145,19 +140,19 @@ export const listLooksFor = (planning: Planning) => {
     const firstOnLine = PREFIX.exec(prefix)?.[0] === prefix;
     const after = opening.text.slice(mark.to - opening.from);
     const to = mark.to + (INITIAL.exec(after)?.[0].length ?? 0);
-    const number = numbering?.numberAt(item);
+    const number = numbers(list)?.(item);
 
     const task =
       number === undefined ? mark.nextSibling?.getChild("TaskMarker") : null;
 
     if (firstOnLine || markerLine === opening.from) {
-      innerWidth = firstOnLine ? 0 : innerWidth + width;
+      innerDepth = firstOnLine ? 0 : innerDepth + 1;
       markerLine = opening.from;
       looks.push({
         kind: "line",
         from: opening.from,
         name: task ? "mde-list mde-list-task" : "mde-list",
-        style: firstOnLine ? style : `--mde-list-inner: ${String(innerWidth)}`,
+        style: firstOnLine ? style : `--mde-list-inner: ${String(innerDepth)}`,
       });
 
       if (firstOnLine) {
@@ -179,7 +174,7 @@ export const listLooksFor = (planning: Planning) => {
             widget:
               number === undefined
                 ? { type: "bullet" }
-                : { type: "number", number, width },
+                : { type: "number", number },
           },
     );
 

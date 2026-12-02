@@ -7,13 +7,21 @@ import type {
 } from "@orpc/contract";
 import { z } from "zod";
 
-import { type contract, pageModuleSlug, imageId } from "@analemma/contract";
+import {
+  type contract,
+  articleSlug,
+  pageModuleSlug,
+  imageId,
+} from "@analemma/contract";
 
 import type { AnyKind, KindContent } from "../kinds/define-kind";
 
 type PublicRouter = Pick<typeof contract, "public">;
 type PublicOutputs = InferContractRouterOutputs<PublicRouter>["public"];
 type PageModuleOutputs = PublicOutputs["pageModules"];
+
+/** 公開している記事。 */
+export type PublishedArticle = PublicOutputs["articles"]["get"];
 
 /** 公開している画像。 */
 export type PublishedImage = PublicOutputs["images"]["get"];
@@ -45,6 +53,11 @@ export type AnalemmaClientOptions = {
 
 /** 公開 API を呼ぶ client。 */
 export type AnalemmaClient = {
+  /** 公開している記事を読む関数。 */
+  readonly articles: {
+    /** slug で記事を引く。 */
+    readonly get: (slug: string) => Promise<PublishedArticle | undefined>;
+  };
   /** 公開している画像を読む関数。 */
   readonly images: {
     /** ID で画像を引く。 */
@@ -94,6 +107,12 @@ export const createAnalemmaClient = ({
   );
 
   return {
+    articles: {
+      get: async (slug) =>
+        articleSlug.safeParse(slug).success
+          ? getOrUndefined(client.public.articles.get({ slug }))
+          : undefined,
+    },
     images: {
       get: async (id) =>
         imageId.safeParse(id).success

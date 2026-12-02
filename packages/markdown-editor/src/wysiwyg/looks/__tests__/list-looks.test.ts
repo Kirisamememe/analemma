@@ -9,8 +9,7 @@ const layout = (scene: Scene) =>
     look.kind === "line" && look.name.includes("mde-list") ? [look.style] : [],
   );
 
-const level = (indent: number, width = 4): string =>
-  `--mde-list-indent: ${String(indent)}; --mde-list-width: ${String(width)}`;
+const level = (depth: number): string => `--mde-list-depth: ${String(depth)}`;
 
 describe("箇条書きの表示の字下げ", () => {
   const doc = "  - 親\n  1. A\n\n    2. B";
@@ -27,7 +26,7 @@ describe("箇条書きの表示の字下げ", () => {
     expect(html(nested)).toContain(
       '<li>\n<p>A</p>\n<ol start="2">\n<li>B</li>',
     );
-    expect(layout({ doc: nested })).toEqual([level(0), level(0), level(4)]);
+    expect(layout({ doc: nested })).toEqual([level(0), level(0), level(1)]);
   });
 
   test("同じ階層は原稿の字下げの幅によらずそろい、カーソルのある行だけ元の記法を出すこと", () => {
@@ -40,7 +39,7 @@ describe("箇条書きの表示の字下げ", () => {
 
   test("引用の中の箇条書きは、親と子の深さで字下げし、原稿のタブを隠すこと", () => {
     const nested = "> - 親\n> \t- 子\n> - 次";
-    expect(layout({ doc: nested })).toEqual([level(0), level(4), level(0)]);
+    expect(layout({ doc: nested })).toEqual([level(0), level(1), level(0)]);
     expect(looksOf({ doc: nested })).toContain("hide \t");
   });
 
@@ -48,33 +47,29 @@ describe("箇条書きの表示の字下げ", () => {
     const continued = "- 親\n  - 子\n    続き\n\n    次の段落";
     expect(layout({ doc: continued })).toEqual([
       level(0),
-      level(4),
-      level(4),
-      level(4),
+      level(1),
+      level(1),
+      level(1),
     ]);
   });
 
-  test("親と同じ行から始まる子の折り返しに、その行の子の記号の幅を足すこと", () => {
+  test("親と同じ行から始まる子の折り返しに、その行の子の1段を足すこと", () => {
     const nested = "- Parent\n- - ChildOne with a long paragraph\n  - ChildTwo";
 
     expect(layout({ doc: nested })).toEqual([
       level(0),
       level(0),
-      "--mde-list-inner: 4",
-      level(4),
+      "--mde-list-inner: 1",
+      level(1),
     ]);
     expect(layout({ doc: nested, cursor: nested.indexOf("ChildOne") })).toEqual(
-      [level(0), level(4)],
+      [level(0), level(1)],
     );
   });
 
   test("番号が複数桁になっても、開始番号に項目順を足し、同じリストの本文の列をそろえること", () => {
     const numbered = "99) A\n1) B\n2) C";
-    expect(layout({ doc: numbered })).toEqual([
-      level(0, 5),
-      level(0, 5),
-      level(0, 5),
-    ]);
+    expect(layout({ doc: numbered })).toEqual([level(0), level(0), level(0)]);
     expect(
       looksOf({ doc: numbered }).filter((look) => look.startsWith("widget")),
     ).toEqual([
@@ -84,9 +79,9 @@ describe("箇条書きの表示の字下げ", () => {
     ]);
   });
 
-  test("親の番号が長いリストでは、子を親の本文の列から始めること", () => {
+  test("親の番号が長くても、子は1段だけ深くすること", () => {
     const numbered = "99999. 親\n       - 子";
-    expect(layout({ doc: numbered })).toEqual([level(0, 7), level(7)]);
+    expect(layout({ doc: numbered })).toEqual([level(0), level(1)]);
   });
 
   test("子の項目に続く見出しとフェンスを子の本文の列に置くこと", () => {
@@ -95,12 +90,12 @@ describe("箇条書きの表示の字下げ", () => {
 
     expect(layout({ doc: source })).toEqual([
       level(0),
-      level(4),
-      level(4),
-      level(4),
-      level(4),
-      level(4),
-      level(4),
+      level(1),
+      level(1),
+      level(1),
+      level(1),
+      level(1),
+      level(1),
       level(0),
     ]);
   });

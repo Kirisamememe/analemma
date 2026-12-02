@@ -4,6 +4,7 @@ import type {
 } from "@orpc/contract";
 
 import { articles } from "./articles/admin-articles";
+import { publicArticles } from "./articles/public-articles";
 import { enrollment } from "./auth/enrollment";
 import { login } from "./auth/login";
 import { passkeys } from "./auth/passkeys";
@@ -101,6 +102,7 @@ export const contract = {
   auth: { enrollment, login },
   deploy: { kinds: deployKinds },
   public: {
+    articles: publicArticles,
     pageModules: publicPageModules,
     health,
     images: publicImages,
