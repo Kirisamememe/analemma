@@ -171,15 +171,26 @@ export const containerIndent = (node: SyntaxNode, source: Source): Indent => {
     );
 };
 
+/** 引用、項目、フェンスが消費した行頭の文字数と、タブで残った桁数。 */
+export const verbatimStart = (
+  line: string,
+  indent: readonly [number, number],
+) => {
+  const [base, extra] = indent;
+  const limit = columns(line.slice(0, nextContent(line, base)));
+  const target = Math.min(base + extra, limit);
+  const { index, column } = atColumn(line, target);
+
+  return { index, spaces: Math.max(0, column - target) };
+};
+
 /** 行内で最初の文字に達するまで、フェンスの字下げを追加で取り除く。 */
 export const afterFenceIndent = (
   line: string,
   indent: readonly [number, number],
 ): string => {
-  const [base, extra] = indent;
-  const limit = columns(line.slice(0, nextContent(line, base)));
-
-  return afterColumn(line, Math.min(base + extra, limit)).text;
+  const { index, spaces } = verbatimStart(line, indent);
+  return " ".repeat(spaces) + line.slice(index);
 };
 
 /** フェンスが、引用や項目の中身の始まりから何桁字下げされているかを返す。 */

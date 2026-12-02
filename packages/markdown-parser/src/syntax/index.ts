@@ -9,6 +9,10 @@ export {
   footnoteTarget,
   linkTarget,
 } from "../parse/inline/references";
-export { containerIndent, fenceIndent } from "./blocks/container-indent";
+export {
+  containerIndent,
+  fenceIndent,
+  verbatimStart,
+} from "./blocks/container-indent";
 export { tableContent } from "./table-content";
 export type { PhrasingContent } from "mdast";

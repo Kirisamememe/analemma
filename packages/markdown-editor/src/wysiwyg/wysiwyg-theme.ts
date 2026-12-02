@@ -23,6 +23,9 @@ const SPACE = "var(--mde-space, 1rem)";
 const times = (value: string, factor: number): string =>
   `calc(${value} * ${String(factor)})`;
 
+const LIST_WIDTH = "calc(var(--mde-list-width, 4) * var(--mde-list-unit))";
+const LIST_INDENT = "calc(var(--mde-list-indent, 0) * var(--mde-list-unit))";
+
 const ROUND = times(SPACE, 0.6);
 const ROW = times(SIZE, TABLE_ROW_RATIO);
 const TABLE_LINE = times(SIZE, TABLE_LINE_RATIO);
@@ -32,10 +35,16 @@ const SIDES = `inset 1px 0 0 ${LINE}, inset -1px 0 0 ${LINE}`;
 
 /** WYSIWYG エディタの見た目。 */
 export const wysiwygTheme = EditorView.theme({
+  "@property --mde-list-unit": {
+    syntax: '"<length>"',
+    inherits: "true",
+    initialValue: "0px",
+  },
   "&": { color: INK },
   "&.cm-focused": { outline: "none" },
   ".cm-scroller": { fontFamily: SANS },
   ".cm-content": {
+    "--mde-list-unit": "1ch",
     minWidth: "0",
     maxWidth: MEASURE,
     margin: "0 auto",
@@ -67,22 +76,25 @@ export const wysiwygTheme = EditorView.theme({
   ".mde-blank": { lineHeight: times(SIZE, 1.15) },
   ".mde-blank-tight": { lineHeight: times(SIZE, 0.85) },
   ".cm-line.mde-list": {
-    paddingInlineStart:
-      "calc(var(--mde-quote-indent, 0px) + var(--mde-list-indent) + var(--mde-list-width))",
-    textIndent: "calc(-1 * var(--mde-list-width))",
+    paddingInlineStart: `calc(var(--mde-quote-indent, 0px) + ${LIST_INDENT} + ${LIST_WIDTH})`,
+    textIndent: `calc(-1 * ${LIST_WIDTH})`,
   },
-  ".cm-line.mde-list-continuation": { textIndent: "0" },
+  ".cm-line.mde-list-continuation": {
+    textIndent: "var(--mde-list-code-spaces, 0px)",
+  },
   ".mde-list-marker": {
     display: "inline-block",
-    inlineSize: "var(--mde-list-width, 4ch)",
+    inlineSize: LIST_WIDTH,
     boxSizing: "border-box",
-    paddingInlineEnd: "0.5ch",
+    paddingInlineEnd: "calc(0.5 * var(--mde-list-unit))",
+    fontSize: SIZE,
+    fontFamily: SANS,
     textAlign: "end",
     textIndent: "0",
     fontVariantNumeric: "tabular-nums",
   },
   ".mde-list-task .mde-task": {
-    marginInlineEnd: `calc(var(--mde-list-width) - ${SIZE} - 0.5ch)`,
+    marginInlineEnd: `calc(${LIST_WIDTH} - ${SIZE})`,
   },
   ".mde-bullet": {
     color: MUTED,

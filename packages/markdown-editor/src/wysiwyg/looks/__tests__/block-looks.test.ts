@@ -133,14 +133,16 @@ describe("ブロックの見た目", () => {
     ).toEqual(["widget number:1 1. "]);
   });
 
-  test("タスクリストは、箇条書きの記号を隠し、`[ ]` をチェックボックスに置き換えること", () => {
+  test("タスクリストは箇条書きの記号と区切りの空白を隠し、チェックボックスを置くこと", () => {
     expect(
       looksOf({ doc: "- [x] 済\n- [ ] 未" }).filter(
         (look) => !look.startsWith("line "),
       ),
     ).toEqual([
+      "hide  ",
       "hide - ",
       "widget task:true [x]",
+      "hide  ",
       "hide - ",
       "widget task:false [ ]",
     ]);

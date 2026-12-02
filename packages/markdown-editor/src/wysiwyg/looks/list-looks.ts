@@ -1,20 +1,26 @@
 import type { SyntaxNode } from "@lezer/common";
 
+import {
+  containerIndent,
+  fenceIndent,
+  verbatimStart,
+} from "@analemma/markdown-parser/syntax";
+
+import { listNumbering } from "./list-number";
 import type { Look } from "./look";
 import { hidden, lineStarts, type Planning } from "./planning";
-
-/** 番号つきの箇条書きの、各項目の表示番号。 */
-type Numbering = {
-  /** 項目の開始位置から引く番号。 */
-  readonly numbers: ReadonlyMap<number, number>;
-  /** 記号に使う幅(ch)。 */
-  readonly width: number;
-};
 
 const MIN_WIDTH = 4;
 const BLANKS = /[\t ]+/gv;
 const PREFIX = /^[\t >\uFEFF]*/v;
 const INITIAL = /^[\t ]*/v;
+
+const VERBATIM = new Set([
+  "FencedCode",
+  "HTMLBlock",
+  "CommentBlock",
+  "ProcessingInstructionBlock",
+]);
 
 const enclosingItem = (node: SyntaxNode | null): SyntaxNode | null => {
   for (let next = node; next !== null; next = next.parent) {
@@ -24,17 +30,6 @@ const enclosingItem = (node: SyntaxNode | null): SyntaxNode | null => {
   }
 
   return null;
-};
-
-const numbersOf = (list: SyntaxNode, { state }: Planning): Numbering => {
-  const items = list.getChildren("ListItem");
-  const first = items[0]?.getChild("ListMark");
-  const start = first ? Number(state.sliceDoc(first.from, first.to - 1)) : 1;
-
-  return {
-    numbers: new Map(items.map((item, index) => [item.from, start + index])),
-    width: Math.max(MIN_WIDTH, String(start + items.length - 1).length + 2),
-  };
 };
 
 const hiddenIndent = (prefix: string, start: number): Look[] =>
@@ -51,9 +46,15 @@ const hiddenIndent = (prefix: string, start: number): Look[] =>
 /** 見えている範囲の箇条書きに、構文木の階層と番号を使った見た目を付ける。 */
 export const listLooksFor = (planning: Planning) => {
   const { state } = planning;
-  const lists = new Map<number, Numbering>();
 
-  const numbers = (list: SyntaxNode): Numbering | undefined => {
+  const source = {
+    text: (from: number, to: number) => state.sliceDoc(from, to),
+    lineStart: (pos: number) => state.doc.lineAt(pos).from,
+  };
+
+  const lists = new Map<number, ReturnType<typeof listNumbering>>();
+
+  const numbers = (list: SyntaxNode) => {
     if (list.name !== "OrderedList") {
       return undefined;
     }
@@ -64,18 +65,14 @@ export const listLooksFor = (planning: Planning) => {
       return previous;
     }
 
-    const numbering = numbersOf(list, planning);
+    const numbering = listNumbering(list, state);
     lists.set(list.from, numbering);
 
     return numbering;
   };
 
   return (node: SyntaxNode): Look[] => {
-    if (
-      node.name !== "ListMark" &&
-      node.name !== "Paragraph" &&
-      node.name !== "Task"
-    ) {
+    if (node.name !== "ListMark" && !node.type.is("LeafBlock")) {
       return [];
     }
 
@@ -98,24 +95,41 @@ export const listLooksFor = (planning: Planning) => {
       }
     }
 
-    const style = `--mde-list-indent: ${String(indent)}ch; --mde-list-width: ${String(width)}ch`;
+    const style = `--mde-list-indent: ${String(indent)}; --mde-list-width: ${String(width)}`;
     const looks: Look[] = [];
 
     if (node.name !== "ListMark") {
+      const literal = VERBATIM.has(node.name);
+      const base = literal ? containerIndent(node, source) : undefined;
+      const extra = literal ? fenceIndent(node, source) : 0;
+
       for (const from of lineStarts(planning, node)) {
         const line = state.doc.lineAt(from);
 
-        if (from !== opening.from && !planning.touches(line)) {
-          looks.push(
-            {
-              kind: "line",
-              name: "mde-list mde-list-continuation",
-              from,
-              style,
-            },
-            ...hiddenIndent(PREFIX.exec(line.text)?.[0] ?? "", from),
-          );
+        if (from === opening.from || planning.touches(line)) {
+          continue;
         }
+
+        const prefix = base
+          ? verbatimStart(line.text, [base(line), extra])
+          : undefined;
+
+        const raw = prefix
+          ? line.text.slice(0, prefix.index)
+          : (PREFIX.exec(line.text)?.[0] ?? "");
+
+        looks.push(
+          {
+            kind: "line",
+            name: "mde-list mde-list-continuation",
+            from,
+            style:
+              prefix && prefix.spaces > 0
+                ? `${style}; --mde-list-code-spaces: ${String(prefix.spaces)}ch`
+                : style,
+          },
+          ...hiddenIndent(raw, from),
+        );
       }
 
       return looks;
@@ -129,8 +143,10 @@ export const listLooksFor = (planning: Planning) => {
     const firstOnLine = PREFIX.exec(prefix)?.[0] === prefix;
     const after = opening.text.slice(mark.to - opening.from);
     const to = mark.to + (INITIAL.exec(after)?.[0].length ?? 0);
-    const number = numbering?.numbers.get(item.from);
-    const task = number === undefined && mark.nextSibling?.name === "Task";
+    const number = numbering?.numberAt(item);
+
+    const task =
+      number === undefined ? mark.nextSibling?.getChild("TaskMarker") : null;
 
     if (firstOnLine) {
       looks.push(
@@ -142,6 +158,10 @@ export const listLooksFor = (planning: Planning) => {
         },
         ...hiddenIndent(prefix, opening.from),
       );
+
+      if (task) {
+        looks.push({ kind: "hide", from: task.to, to: task.to + 1 });
+      }
     }
 
     looks.push(
