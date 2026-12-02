@@ -10,9 +10,10 @@
 ## 実行環境
 
 - server でもブラウザでも動かすので、`src/` は、Bun・Node・DOM の API を使わない。
-- 止める仕組みは2つある。
+- 実行環境への依存を次の検査で確かめる。
   - lint。`packages/*/src/**` に、Bun と Node のモジュールとグローバルの制限が掛かる(`tooling/lint/config/workspace-overrides.ts`)。
   - 環境の型を持たない `tsconfig.src.json` での型検査。`typecheck` の script が流す。
+  - ブラウザ向けの `/syntax` の bundle を DOM の無い Worker で読むテスト。依存がブラウザ向けに選ぶ実装は、型検査だけでは確かめられない。
 - テストは `bun:test` を使うので、`tsconfig.json` にだけ Bun の型を足す。
 
 ## 解析

@@ -1,8 +1,8 @@
 import type { SyntaxNode, Tree } from "@lezer/common";
 import type { ReferenceType } from "mdast";
-import { decodeString } from "micromark-util-decode-string";
 
 import { QUOTE_BLOCK } from "../../syntax/blocks/block-quote";
+import { decodeText } from "../decode-text";
 
 /** 指定した範囲に書かれた本文を返す関数。 */
 export type ReadText = (from: number, to: number) => string;
@@ -67,7 +67,7 @@ export const normalizeLabel = (label: string): string =>
 /** 書かれた名前を定義と参照に共通の形にする。 */
 export const labelOf = (raw: string): Label => ({
   identifier: normalizeLabel(raw).toLowerCase(),
-  label: decodeString(raw),
+  label: decodeText(raw),
 });
 
 /** 参照リンクの名前から、引用の記号を除いた文字を取る。 */

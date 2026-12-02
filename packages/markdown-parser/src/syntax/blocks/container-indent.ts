@@ -20,8 +20,15 @@ type Line = {
 
 type Indent = (line: Line) => number;
 
+const BOM = "\uFEFF";
 const TAB = 4;
 const WHITESPACE = /^[\t ]*/v;
+
+/** 本文先頭の BOM を飛ばし、表示桁を数え始める位置を返す。 */
+export const contentLineStart = (offset: number, source: Source): number => {
+  const from = source.lineStart(offset);
+  return from === 0 && source.text(0, 1) === BOM ? 1 : from;
+};
 
 const nextColumn = (column: number, character: string): number =>
   character === "\t"
@@ -29,7 +36,7 @@ const nextColumn = (column: number, character: string): number =>
     : column + character.length;
 
 /** 行頭から数えたタブを含む文字列の表示桁。 */
-export const columns = (text: string): number => {
+const columns = (text: string): number => {
   let column = 0;
 
   for (const character of text) {
@@ -77,7 +84,7 @@ const quoteIndent = (text: string, base: number): number => {
 };
 
 const listIndent = (mark: SyntaxNode, source: Source): Line => {
-  const from = source.lineStart(mark.from);
+  const from = contentLineStart(mark.from, source);
   const before = source.text(from, mark.to);
   const after = source.text(mark.to, mark.to + TAB + 1);
   const space = WHITESPACE.exec(after)?.[0] ?? "";
@@ -99,7 +106,7 @@ const blockIndent = (node: SyntaxNode, source: Source): Indent => {
   const parent = node.parent;
 
   if (parent === null) {
-    return (line) => Number(line.from === 0 && line.text.startsWith("\uFEFF"));
+    return () => 0;
   }
 
   const outer = blockIndent(parent, source);
@@ -130,7 +137,7 @@ const blockIndent = (node: SyntaxNode, source: Source): Indent => {
     node.name === "FootnoteDefinition" ? node.getChild("FootnoteLabel") : null;
 
   if (footnote !== null) {
-    const opening = source.lineStart(footnote.from);
+    const opening = contentLineStart(footnote.from, source);
 
     return (line) => {
       const base = outer(line);
@@ -152,8 +159,17 @@ const blockIndent = (node: SyntaxNode, source: Source): Indent => {
 };
 
 /** 構文木上で囲んでいる引用、箇条書き、脚注が消費する行頭の桁数を返す。 */
-export const containerIndent = (node: SyntaxNode, source: Source): Indent =>
-  node.parent === null ? () => 0 : blockIndent(node.parent, source);
+export const containerIndent = (node: SyntaxNode, source: Source): Indent => {
+  const read =
+    node.parent === null ? () => 0 : blockIndent(node.parent, source);
+
+  return (line) =>
+    read(
+      line.from === 0 && line.text.startsWith(BOM)
+        ? { from: 1, text: line.text.slice(1) }
+        : line,
+    );
+};
 
 /** 行内で最初の文字に達するまで、フェンスの字下げを追加で取り除く。 */
 export const afterFenceIndent = (
@@ -172,7 +188,7 @@ export const fenceIndent = (node: SyntaxNode, source: Source): number => {
     return 0;
   }
 
-  const from = source.lineStart(node.from);
+  const from = contentLineStart(node.from, source);
   const text = source.text(from, node.from);
 
   return Math.max(
