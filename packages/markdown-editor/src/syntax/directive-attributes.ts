@@ -24,7 +24,7 @@ const entryOf = (token: string): [string, string] => {
 export const attributesOf = (braces: string): Record<string, string> => {
   const attributes: Record<string, string> = {};
 
-  for (const [token] of braces.slice(1, -1).matchAll(ATTRIBUTE)) {
+  for (const [token] of braces.slice(1).matchAll(ATTRIBUTE)) {
     const [key, value] = BLANK.test(token) ? ["", ""] : entryOf(token);
     const previous = attributes[key];
 

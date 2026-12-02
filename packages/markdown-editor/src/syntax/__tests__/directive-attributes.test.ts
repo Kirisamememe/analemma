@@ -1,6 +1,27 @@
 import { describe, expect, test } from "bun:test";
 
+import { createMarkdownParser } from "@analemma/markdown";
+
 import { attributesOf } from "../directive-attributes";
+
+const published = (braces: string): Readonly<Record<string, string>> => {
+  const seen: Readonly<Record<string, string>>[] = [];
+
+  createMarkdownParser({
+    directives: [
+      {
+        name: "sample",
+        check: ({ attributes }) => {
+          seen.push(attributes);
+
+          return [];
+        },
+      },
+    ],
+  }).parse(`::sample${braces}`);
+
+  return seen[0] ?? {};
+};
 
 describe("directive の属性", () => {
   test("`#` で書いた ID と、`.` で書いた class を、名前と値にして読むこと", () => {
@@ -27,5 +48,27 @@ describe("directive の属性", () => {
 
   test("属性の無い `{}` は、空にすること", () => {
     expect(attributesOf("{}")).toEqual({});
+  });
+
+  test("`}` の直前の、引用符で囲んだ値を読むこと", () => {
+    expect(attributesOf('{id="abc"}')).toEqual({ id: "abc" });
+    expect(attributesOf("{id='abc'}")).toEqual({ id: "abc" });
+    expect(attributesOf('{a="}"}')).toEqual({ a: "}" });
+  });
+
+  test.each([
+    "{#abc .wide .tall}",
+    "{id = abc title=\"a b\" lang='ja' width=400}",
+    "{open}",
+    "{#a#b}",
+    "{#a id=c}",
+    "{}",
+    '{id="abc"}',
+    "{id='abc'}",
+    '{a="}"}',
+    "{a='b\"c'}",
+    "{#a .b c=d e=\"f g\" h='i'}",
+  ])("公開サイトと同じ解析器と、同じ名前と値にすること(%s)", (braces) => {
+    expect(attributesOf(braces)).toEqual(published(braces));
   });
 });
