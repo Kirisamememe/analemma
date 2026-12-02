@@ -1,11 +1,9 @@
 import { syntaxTree } from "@codemirror/language";
 import type { EditorState } from "@codemirror/state";
 
-import type { Definitions } from "@analemma/markdown-parser/syntax";
+import { type Definitions, linkTarget } from "@analemma/markdown-parser/syntax";
 
-import { wholeSyntaxTree } from "../../editor/markdown-language";
 import type { DirectiveDrawing } from "../figures/directive-drawings";
-import { isDrawnTable } from "../tables/table-looks";
 import { blankLooks } from "./blank-looks";
 import { blockLooks } from "./block-looks";
 import { inlineLooks } from "./inline-looks";
@@ -52,44 +50,44 @@ const shaped = (looks: readonly Look[], state: EditorState): Look[] =>
 
 const looksIn = (planning: Planning): Look[] => {
   const looks: Look[] = [];
+  let literalUntil = -1;
+
+  const context = {
+    definitions: planning.definitions,
+    text: (from: number, to: number) => planning.state.sliceDoc(from, to),
+    lineStart: (pos: number) => planning.state.doc.lineAt(pos).from,
+  };
 
   syntaxTree(planning.state).iterate({
     from: planning.range.from,
     to: planning.range.to,
     enter: ({ node }) => {
-      looks.push(
-        ...(inlineLooks(node, planning) ?? blockLooks(node, planning)),
-      );
+      if (node.from < literalUntil) {
+        if (node.name === "QuoteMark") {
+          looks.push(...blockLooks(node, planning));
+        }
 
-      return !isDrawnTable(node);
+        return true;
+      }
+
+      const applied = inlineLooks(node, planning) ?? blockLooks(node, planning);
+      looks.push(...applied);
+
+      if (
+        node.name === "Table" ||
+        (node.name === "Image" && linkTarget(node, context) !== undefined) ||
+        node.name === "DirectiveFence" ||
+        (node.name === "LeafDirective" && applied.length === 0)
+      ) {
+        literalUntil = node.to;
+        return node.parent?.name !== "Document";
+      }
+
+      return true;
     },
   });
 
   return shaped([...looks, ...blankLooks(planning)], planning.state);
-};
-
-/** 本文の全体から、行の中の記法に重ねる見た目だけを作る。 */
-export const planInlineLooks = (
-  state: EditorState,
-  definitions: Definitions,
-): Look[] => {
-  const looks: Look[] = [];
-
-  const planning: Planning = {
-    state,
-    range: { from: 0, to: state.doc.length },
-    definitions,
-    drawings: [],
-    touches: () => false,
-  };
-
-  wholeSyntaxTree(state).iterate({
-    enter: ({ node }) => {
-      looks.push(...(inlineLooks(node, planning) ?? []));
-    },
-  });
-
-  return shaped(looks, state);
 };
 
 /** エディタの状態から、WYSIWYG エディタが本文に重ねる見た目を作る。 */

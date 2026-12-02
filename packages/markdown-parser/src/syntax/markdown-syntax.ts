@@ -1,6 +1,7 @@
 import { GFM, parser } from "@lezer/markdown";
 
 import { blockQuote } from "./blocks/block-quote";
+import { fencedCode } from "./blocks/fenced-code";
 import { leadingBom } from "./blocks/leading-bom";
 import { orderedListBoundary } from "./blocks/ordered-list-boundary";
 import { tableBoundary } from "./blocks/table-boundary";
@@ -11,6 +12,7 @@ import { footnotes } from "./footnotes";
 /** Markdown の構文を読む解析器。 */
 export const markdownSyntax = parser.configure([
   GFM,
+  fencedCode,
   blockQuote,
   orderedListBoundary,
   cjkFriendlyEmphasis,

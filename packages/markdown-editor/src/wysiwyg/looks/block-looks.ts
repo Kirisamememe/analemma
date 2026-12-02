@@ -134,8 +134,7 @@ const codeLooks = (node: SyntaxNode, planning: Planning): Look[] => {
   const lines: CodeLines = {
     first,
     last,
-    fences:
-      node.name === "FencedCode" ? [first, ...(closed ? [last] : [])] : [],
+    fences: [first, ...(closed ? [last] : [])],
     quiet,
   };
 
@@ -179,7 +178,6 @@ const BLOCKS: Readonly<
   ListMark: listMarkLooks,
   TaskMarker: taskMarkerLooks,
   FencedCode: codeLooks,
-  CodeBlock: codeLooks,
   HorizontalRule: ruleLooks,
   Table: tableLooks,
   LeafDirective: figureLooks,

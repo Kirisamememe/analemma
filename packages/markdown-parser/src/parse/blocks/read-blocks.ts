@@ -8,7 +8,6 @@ import type {
 } from "mdast";
 
 import { QUOTE_BLOCK } from "../../syntax/blocks/block-quote";
-import { contentLineStart } from "../../syntax/blocks/container-indent";
 import type { ParseContext } from "../context";
 import { readDefinition } from "../inline/link-values";
 import { readInline } from "../inline/read-inline";
@@ -146,5 +145,8 @@ const readChildren = (node: SyntaxNode, context: ParseContext): Flow[] =>
 export const readBlocks = (root: SyntaxNode, context: ParseContext): Root => ({
   type: "root",
   children: readChildren(root, context),
-  position: context.position(contentLineStart(root.from, context), root.to),
+  position: context.position(
+    root.from + Number(context.source.startsWith("\uFEFF")),
+    root.to,
+  ),
 });

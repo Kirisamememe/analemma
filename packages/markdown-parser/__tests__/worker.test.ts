@@ -37,3 +37,9 @@ test("ブラウザ向けの文法を DOM の無い Worker で読み、参照リ�
 test("ブラウザ向けの文法を DOM の無い Worker で読み、directive の属性を解くこと", async () => {
   expect(await inWorker("directive.ts")).toBe("© / &copy=a / € / © ©");
 });
+
+test("ブラウザ向けの解析器を DOM の無い Worker で読み、文字参照と escape を解くこと", async () => {
+  expect(await inWorker("parser.ts")).toBe(
+    "<p>&#x26; � 😀 &#x26;copy &#x26;#00000065; * &#x26;copy;</p>",
+  );
+});

@@ -2,6 +2,8 @@ import type { SyntaxNode, Tree } from "@lezer/common";
 import type { ReferenceType } from "mdast";
 
 import { QUOTE_BLOCK } from "../../syntax/blocks/block-quote";
+import { literalText } from "../blocks/literal-text";
+import type { ParseContext } from "../context";
 import { decodeText } from "../decode-text";
 
 /** 指定した範囲に書かれた本文を返す関数。 */
@@ -16,12 +18,10 @@ export type Definitions = {
 };
 
 /** 記法が参照できる本文と定義。 */
-export type ReferenceContext = {
-  /** 範囲に対応する本文。 */
-  readonly text: ReadText;
-  /** 本文にある定義。 */
-  readonly definitions: Definitions;
-};
+export type ReferenceContext = Pick<
+  ParseContext,
+  "lineStart" | "text" | "definitions"
+>;
 
 /** 定義と参照を対応付ける名前。 */
 type Label = {
@@ -44,8 +44,9 @@ type Target = {
   };
 };
 
-type LabelRange = Pick<ReferenceContext, "text"> &
-  Partial<Pick<Target, "from" | "to">>;
+type ReferenceSource = Pick<ParseContext, "lineStart" | "text">;
+
+type LabelRange = ReferenceSource & Partial<Pick<Target, "from" | "to">>;
 
 const CONTAINERS = new Set([
   "Document",
@@ -70,29 +71,13 @@ export const labelOf = (raw: string): Label => ({
   label: decodeText(raw),
 });
 
-/** 参照リンクの名前から、引用の記号を除いた文字を取る。 */
-export const linkLabel = (
-  node: SyntaxNode,
-  { from = node.from + 1, text, to = node.to - 1 }: LabelRange,
-): string => {
-  const raw = text(from, to);
-
-  if (!raw.includes("\n")) {
-    return raw;
-  }
-
-  const pieces: string[] = [];
-  let start = from;
-
-  node.cursor().iterate((child) => {
-    if (child.name === "QuoteMark" && child.from >= from && child.to <= to) {
-      pieces.push(text(start, child.from));
-      start = child.to;
-    }
+/** 参照名の角括弧と、続きの行の構造上の字下げを除く。 */
+export const linkLabel = (node: SyntaxNode, range: LabelRange): string =>
+  literalText(node, {
+    ...range,
+    from: range.from ?? node.from + 1,
+    to: range.to ?? node.to - 1,
   });
-
-  return pieces.join("") + text(start, to);
-};
 
 /** 脚注の定義か参照の記号から、名前を読む。 */
 export const footnoteLabel = (node: SyntaxNode, text: ReadText): Label =>
@@ -104,7 +89,10 @@ export const footnoteLabel = (node: SyntaxNode, text: ReadText): Label =>
   );
 
 /** 文書のブロックから、参照リンクと脚注が引ける定義を集める。 */
-export const collectReferences = (tree: Tree, text: ReadText): Definitions => {
+export const collectReferences = (
+  tree: Tree,
+  source: ReferenceSource,
+): Definitions => {
   const links = new Set<string>();
   const footnotes = new Set<string>();
 
@@ -114,13 +102,15 @@ export const collectReferences = (tree: Tree, text: ReadText): Definitions => {
         const label = node.node.getChild("LinkLabel");
 
         if (label !== null) {
-          links.add(normalizeLabel(linkLabel(label, { text })));
+          links.add(normalizeLabel(linkLabel(label, source)));
         }
       }
 
       if (node.name === "FootnoteLabel") {
         footnotes.add(
-          normalizeLabel(text(node.from + "[^".length, node.to - "]:".length)),
+          normalizeLabel(
+            source.text(node.from + "[^".length, node.to - "]:".length),
+          ),
         );
       }
 
@@ -134,7 +124,7 @@ export const collectReferences = (tree: Tree, text: ReadText): Definitions => {
 /** 脚注が指す定義の名前を読む。 */
 export const footnoteTarget = (
   node: SyntaxNode,
-  { definitions, text }: ReferenceContext,
+  { definitions, text }: Pick<ReferenceContext, "definitions" | "text">,
 ): Label | undefined => {
   const raw = text(node.from + "[^".length, node.to - 1);
 
@@ -146,7 +136,7 @@ export const footnoteTarget = (
 /** 直接書いた行き先か定義があるときに、リンクの文字の範囲を返す。 */
 export const linkTarget = (
   node: SyntaxNode,
-  { definitions, text }: ReferenceContext,
+  { text, lineStart, definitions }: ReferenceContext,
 ): Target | undefined => {
   const [open, close, destination] = node.getChildren("LinkMark");
 
@@ -164,8 +154,8 @@ export const linkTarget = (
   const explicit = label !== null && label.to - label.from > "[]".length;
 
   const raw = explicit
-    ? linkLabel(label, { text })
-    : linkLabel(node, { ...span, text });
+    ? linkLabel(label, { text, lineStart })
+    : linkLabel(node, { text, lineStart, ...span });
 
   return definitions.links.has(normalizeLabel(raw))
     ? {

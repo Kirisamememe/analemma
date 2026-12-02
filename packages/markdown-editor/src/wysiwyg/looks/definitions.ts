@@ -10,9 +10,10 @@ import { wholeSyntaxTree } from "../../editor/markdown-language";
 
 /** 本文の構文木からリンクと脚注の定義を集める。 */
 export const collectDefinitions = (state: EditorState): Definitions =>
-  collectReferences(wholeSyntaxTree(state), (from, to) =>
-    state.sliceDoc(from, to),
-  );
+  collectReferences(wholeSyntaxTree(state), {
+    text: (from, to) => state.sliceDoc(from, to),
+    lineStart: (pos) => state.doc.lineAt(pos).from,
+  });
 
 const sameNames = (
   left: ReadonlySet<string>,

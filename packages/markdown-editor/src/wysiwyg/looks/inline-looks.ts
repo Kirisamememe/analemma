@@ -44,6 +44,7 @@ const linkText = (
 ): Span | undefined => {
   const target = linkTarget(node, {
     text: (from, to) => state.sliceDoc(from, to),
+    lineStart: (pos) => state.doc.lineAt(pos).from,
     definitions,
   });
 
@@ -73,7 +74,7 @@ const isWrittenUrl = (node: SyntaxNode, planning: Planning): boolean => {
   const holder = node.parent;
 
   if (holder?.name !== "Link") {
-    return holder?.name !== "Image" && holder?.name !== "LinkReference";
+    return holder?.name !== "LinkReference";
   }
 
   const close = holder.getChildren("LinkMark")[1];

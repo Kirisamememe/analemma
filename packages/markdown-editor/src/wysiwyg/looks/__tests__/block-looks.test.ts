@@ -67,6 +67,22 @@ describe("ブロックの見た目", () => {
     ]);
   });
 
+  test.each([
+    "> | **題** |\n> | --- |\n> | 本文 |",
+    "> ![**題**](\n> a.png)",
+    "> ![**題\n> 本文**](a.png)",
+  ])("引用の中の表と画像は、各行の引用の記号だけを隠すこと(%j)", (doc) => {
+    const marks = doc.split("\n").map(() => "hide > ");
+
+    const inline = (cursor: number) =>
+      looksOf({ doc, cursor }).filter((look) => !look.startsWith("line "));
+
+    expect(
+      looksOf({ doc }).filter((look) => !look.startsWith("line ")),
+    ).toEqual(marks);
+    expect(inline(doc.indexOf("\n") + 2)).toEqual(marks.slice(1));
+  });
+
   test("引用の中のコードブロックは、2行目からの `>` も隠すこと", () => {
     expect(looksOf({ doc: "> ```ts\n> code\n> ```" })).toEqual([
       "line mde-quote @0",
@@ -83,13 +99,11 @@ describe("ブロックの見た目", () => {
     ]);
   });
 
-  test("引用の中の、字下げのコードと、行をまたぐ行内のコードも、2行目の `>` を隠すこと", () => {
+  test("引用の中の、字下げした段落と、行をまたぐ行内のコードも、2行目の `>` を隠すこと", () => {
     expect(looksOf({ doc: ">     code\n>     more" })).toEqual([
       "line mde-quote @0",
       "line mde-quote @11",
       "hide > ",
-      "line mde-codeblock mde-codeblock-first @0",
-      "line mde-codeblock mde-codeblock-last @11",
       "hide > ",
     ]);
     expect(looksOf({ doc: "> `a\n> b`" })).toEqual([
@@ -179,10 +193,11 @@ describe("ブロックの見た目", () => {
     ]);
   });
 
-  test("字下げのコードの行に class を付けること", () => {
-    expect(looksOf({ doc: "    code\n    more" })).toEqual([
-      "line mde-codeblock mde-codeblock-first @0",
-      "line mde-codeblock mde-codeblock-last @9",
+  test("4つの空白で字下げした段落の強調を描くこと", () => {
+    expect(looksOf({ doc: "    **本文**\n    続き" })).toEqual([
+      "mde-strong **本文**",
+      "hide **",
+      "hide **",
     ]);
   });
 
@@ -252,6 +267,39 @@ describe("ブロックの見た目", () => {
     ).toEqual([]);
   });
 
+  test("引用内の表、文中の画像、参照形式の画像の原文に、内側の強調を描かないこと", () => {
+    for (const doc of [
+      "> | **題** |\n> | --- |",
+      "前 ![**図**](a.png)",
+      "- ![**図**](a.png)",
+      "![**図**][ref]\n\n[ref]: a.png",
+      ":::box[**題**]",
+    ]) {
+      expect(
+        looksOf({ doc }).some(
+          (look) => look.includes("mde-strong") || look === "hide **",
+        ),
+      ).toBe(false);
+    }
+  });
+
+  test.each(["![**図**]", "![**図**][ref]"])(
+    "定義がない画像参照 %s の文字を残し、内側の強調を描くこと",
+    (doc) => {
+      expect(looksOf({ doc })).toEqual([
+        "mde-strong **図**",
+        "hide **",
+        "hide **",
+      ]);
+    },
+  );
+
+  test("定義がない画像参照の中の URL にリンクの見た目を付けること", () => {
+    expect(looksOf({ doc: "![https://example.com][ref]" })).toEqual([
+      "mde-link https://example.com",
+    ]);
+  });
+
   test("画像を描く directive の行は、キャプションだけを残して、記法を隠すこと", () => {
     expect(
       looksOf({ doc: "::picture[**題**の文]{#abc}", drawings: DRAWINGS }),
@@ -295,9 +343,9 @@ describe("ブロックの見た目", () => {
   });
 
   test("描き方を渡していない名前の directive には、見た目を付けないこと", () => {
-    expect(looksOf({ doc: "::video[題]{#abc}", drawings: DRAWINGS })).toEqual(
-      [],
-    );
+    expect(
+      looksOf({ doc: "::video[**題**]{#abc}", drawings: DRAWINGS }),
+    ).toEqual([]);
   });
 
   test("見た目を作る範囲の外の行には、見た目を付けないこと", () => {

@@ -61,16 +61,18 @@ const startOf = (
 ): Origin => {
   const line = origin.line + index;
 
-  if (index === 0) {
-    return origin;
+  if (written?.text.endsWith(read.text.trimStart()) === true) {
+    const column = index === 0 ? origin.column : 1;
+
+    return {
+      line,
+      column: Math.max(1, column + written.text.length - read.text.length),
+      offset: Math.max(0, origin.offset + written.end - read.text.length),
+    };
   }
 
-  return written?.text.endsWith(read.text.trimStart()) === true
-    ? {
-        line,
-        column: Math.max(1, written.text.length - read.text.length + 1),
-        offset: Math.max(0, origin.offset + written.end - read.text.length),
-      }
+  return index === 0
+    ? origin
     : { line, column: 1, offset: origin.offset + read.start };
 };
 

@@ -125,7 +125,9 @@ export const readPhrase = (
     : {
         type: "text",
         value:
-          node.name === "Escape" || node.name === "Entity"
+          node.name === "Escape" ||
+          node.name === "Entity" ||
+          node.name === "LinkLabel"
             ? decodeText(value)
             : value,
         position,

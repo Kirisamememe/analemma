@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
 import { createMarkdownParser } from "../../create-markdown";
+import { manuscriptOf } from "../../parse/context";
+import {
+  collectReferences,
+  footnoteTarget,
+  linkTarget,
+} from "../../parse/inline/references";
 import { markdownSyntax } from "../markdown-syntax";
 
 /** 本文の文字列の中の位置を持つ点。 */
@@ -54,13 +60,32 @@ const DEFINITIONS =
 const readByEditor = (source: string): string[] => {
   const found: string[] = [];
 
-  markdownSyntax.parse(source).iterate({
-    enter: ({ from, name, to }) => {
+  const tree = markdownSyntax.parse(source);
+  const manuscript = manuscriptOf(source);
+
+  const context = {
+    ...manuscript,
+    definitions: collectReferences(tree, manuscript),
+  };
+
+  tree.iterate({
+    enter: ({ from, name, to, node }) => {
+      if (
+        ((name === "Link" || name === "Image") &&
+          linkTarget(node, context) === undefined) ||
+        (name === "FootnoteReference" &&
+          footnoteTarget(node, context) === undefined)
+      ) {
+        return true;
+      }
+
       const kind = EDITOR_KINDS[name];
 
       if (kind !== undefined) {
         found.push(`${kind}:${source.slice(from, to)}`);
       }
+
+      return name !== "Image";
     },
   });
 
@@ -289,84 +314,74 @@ describe("公開サイトと同じ解析器との、記号の前後の文字の�
   }
 });
 
-describe("公開サイトと同じ解析器と違う、行の中の記法の読み方", () => {
-  test("定義の無い名前でも、脚注の参照として読むこと", () => {
+describe("参照を解決した行の中の記法", () => {
+  test("定義の無い脚注の参照を本文の文字にすること", () => {
     const source = "定義の無い[^missing]参照";
 
-    expect(readByEditor(source)).toEqual(["footnote:[^missing]"]);
-    expect(readByPublished(source)).toEqual([]);
+    expect(readByEditor(source)).toEqual([]);
+    expect(readByPublished(source)).toEqual(readByEditor(source));
   });
 
-  test("定義の無い `[文字]` も、リンクとして読むこと", () => {
+  test("定義の無い参照リンクを本文の文字にすること", () => {
     const source = "配列[0]の値";
 
-    expect(readByEditor(source)).toEqual(["link:[0]"]);
-    expect(readByPublished(source)).toEqual([]);
+    expect(readByEditor(source)).toEqual([]);
+    expect(readByPublished(source)).toEqual(readByEditor(source));
   });
 
-  test("名前が空のものと、名前に空白があるものを、脚注の参照ではなく、リンクとして読むこと", () => {
+  test("名前が空か空白を含む脚注に似た記法を本文の文字にすること", () => {
     const source = `[^] と [^a b]${DEFINITIONS}`;
 
-    expect(readByEditor(source)).toEqual(["link:[^]", "link:[^a b]"]);
-    expect(readByPublished(source)).toEqual([]);
+    expect(readByEditor(source)).toEqual([]);
+    expect(readByPublished(source)).toEqual(readByEditor(source));
   });
 
-  test("`![^名前]` の直後の `(` が、行き先の書き方でなくても、画像として読むこと", () => {
+  test("画像の行き先を読めなければ、未定義の参照形式の画像を本文の文字にすること", () => {
     const source = `要確認![^1](補足 説明)${DEFINITIONS}`;
 
-    expect(readByEditor(source)).toEqual(["image:![^1]"]);
-    expect(readByPublished(source)).toEqual(["footnote:[^1]"]);
+    expect(readByEditor(source)).toEqual([]);
+    expect(readByPublished(source)).toEqual(readByEditor(source));
   });
 
-  test("`![^名前]` の直後の `[名前]` に定義が無くても、画像として読むこと", () => {
+  test("定義が無い参照形式の画像を本文の文字にすること", () => {
     const source = `要確認![^1][無い名前]${DEFINITIONS}`;
 
-    expect(readByEditor(source)).toEqual(["image:![^1][無い名前]"]);
-    expect(readByPublished(source)).toEqual(["footnote:[^1]"]);
+    expect(readByEditor(source)).toEqual([]);
+    expect(readByPublished(source)).toEqual(readByEditor(source));
   });
 
-  test("数の合わない `*` の並びでは、残った `*` も、強調の記号として読むこと", () => {
+  test("数の合わない強調記号でも、成立した強調を読むこと", () => {
     const source = "あ***い****";
 
     expect(readByEditor(source)).toEqual([
       "emphasis:***い***",
       "strong:**い**",
     ]);
-    expect(readByPublished(source)).toEqual(["strong:**い**"]);
+    expect(readByPublished(source)).toEqual(readByEditor(source));
   });
 
-  test("画像の alt の中の脚注の参照も、構文木に残すこと", () => {
+  test("画像の alt の中の記法を画像の中にまとめること", () => {
     const source = `![図[0][^1]](https://example.com/a.png)${DEFINITIONS}`;
 
     expect(readByEditor(source)).toEqual([
       "image:![図[0][^1]](https://example.com/a.png)",
-      "footnote:[^1]",
     ]);
-    expect(readByPublished(source)).toEqual([
-      "image:![図[0][^1]](https://example.com/a.png)",
-    ]);
+    expect(readByPublished(source)).toEqual(readByEditor(source));
   });
 
-  test("画像の alt の中の、リンクを含む角括弧の直後に脚注の参照があっても、画像として読むこと", () => {
+  test("画像の alt の中にリンクと脚注の参照があるときも画像にまとめること", () => {
     const source = `![外 [x [a](https://example.com) y][^1]](https://example.com/a.png)${DEFINITIONS}`;
 
     expect(readByEditor(source)).toEqual([
       "image:![外 [x [a](https://example.com) y][^1]](https://example.com/a.png)",
-      "link:[a](https://example.com)",
-      "footnote:[^1]",
     ]);
-    expect(readByPublished(source)).toEqual([
-      "image:![外 [x [a](https://example.com) y][^1]](https://example.com/a.png)",
-    ]);
+    expect(readByPublished(source)).toEqual(readByEditor(source));
   });
 
-  test("脚注の参照の直前の角括弧をまたぐ強調を、強調として読まないこと", () => {
+  test("脚注の参照の直前の角括弧をまたぐ強調を文字として読むこと", () => {
     const source = `*a [b*][^1]${DEFINITIONS}`;
 
     expect(readByEditor(source)).toEqual(["footnote:[^1]"]);
-    expect(readByPublished(source)).toEqual([
-      "emphasis:*a [b*",
-      "footnote:[^1]",
-    ]);
+    expect(readByPublished(source)).toEqual(readByEditor(source));
   });
 });

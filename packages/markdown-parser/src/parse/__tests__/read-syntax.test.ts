@@ -192,18 +192,22 @@ describe("ブロックの directive", () => {
     ).toEqual(["text", "strong"]);
   });
 
-  test("`:::名前` から `:::` までを、container の directive として読むこと", () => {
-    const [directive] = readSyntax(":::note\n本文\n:::").children;
-
-    expect(directive).toMatchObject({
-      type: "containerDirective",
-      name: "note",
-      children: [{ type: "paragraph" }],
-    });
+  test("container の開始行と終了行の間にある段落を独立して読むこと", () => {
+    expect(readSyntax(":::note\n本文\n:::").children).toMatchObject([
+      { type: "containerDirective", name: "note", children: [] },
+      { type: "paragraph", children: [{ type: "text", value: "本文" }] },
+      { type: "paragraph", children: [{ type: "text", value: ":::" }] },
+    ]);
   });
 
-  test("最初の行の `:::` と名前の間に空白があると、directive として読まないこと", () => {
-    expect(blocksOf("::: tip\n本文\n:::")).toEqual(["paragraph"]);
+  test("名前の前に空白がある開始行を段落の文字として読むこと", () => {
+    expect(readSyntax("::: tip\n本文\n:::").children).toMatchObject([
+      {
+        type: "paragraph",
+        children: [{ type: "text", value: "::: tip\n本文" }],
+      },
+      { type: "paragraph", children: [{ type: "text", value: ":::" }] },
+    ]);
   });
 });
 
@@ -251,4 +255,39 @@ describe("先頭の BOM", () => {
       offset: 8,
     });
   });
+});
+
+describe("編集と公開で共有する本文の文法", () => {
+  test("番号付き項目の中に置いた番号を、入れ子の項目として読むこと", () => {
+    const [list] = readSyntax("1. a\n   2. b").children;
+    expect(list).toMatchObject({
+      type: "list",
+      children: [
+        { children: [{ type: "paragraph" }, { type: "list", start: 2 }] },
+      ],
+    });
+  });
+
+  test.each(["\n", "\r", "\r\n"])(
+    "改行が %j の表で、最後のセルの元の位置を保つこと",
+    (newline) => {
+      const source = ["| a | b |", "| --- | --- |", "| c | d |"].join(newline);
+      const [table] = readSyntax(source).children;
+
+      const cell =
+        table?.type === "table"
+          ? table.children.at(-1)?.children.at(-1)
+          : undefined;
+
+      const value = cell?.children[0];
+      expect(value).toMatchObject({
+        type: "text",
+        value: "d",
+        position: {
+          start: { line: 3, column: 7, offset: source.lastIndexOf("d") },
+          end: { line: 3, column: 8, offset: source.lastIndexOf("d") + 1 },
+        },
+      });
+    },
+  );
 });

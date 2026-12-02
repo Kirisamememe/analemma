@@ -9,7 +9,7 @@
 
 ## 使い方
 
-本文の文法は `@analemma/markdown-parser/syntax` の `markdownSyntax` からも使える。エディタはこの入口を使って、変更した範囲を読み直す。
+本文の文法は `@analemma/markdown-parser/syntax` の `markdownSyntax` からも使える。この入口に直接渡す文字列の改行は LF とする。CodeMirror は LF にそろえて変更した範囲を読み直す。`createMarkdownParser` と `createMarkdown` は CR・CRLF の原稿も受け付ける。
 
 ### 解析する
 

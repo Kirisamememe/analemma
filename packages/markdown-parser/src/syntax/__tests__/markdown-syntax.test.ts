@@ -30,7 +30,7 @@ type PublishedNode = {
 
 /** 見比べるブロック。 */
 type Block = {
-  /** 2つの解析器で共通の、ブロックの名前。 */
+  /** 構文木と mdast のブロックに対応する名前。 */
   readonly kind: string;
   /** 始まりの行の番号。 */
   readonly first: number | undefined;
@@ -62,7 +62,6 @@ const EDITOR_KINDS: Readonly<Record<string, string>> = {
   OrderedList: "list",
   ListItem: "item",
   FencedCode: "code",
-  CodeBlock: "code",
   HTMLBlock: "html",
   CommentBlock: "html",
   ProcessingInstructionBlock: "html",
@@ -172,7 +171,7 @@ const textsOf = (source: string, wanted: string): string[] => {
   return texts;
 };
 
-describe("公開サイトと同じ解析器との見比べ", () => {
+describe("共通の構文木と公開用のブロックの対応", () => {
   for (const [label, source] of [
     ["見出しと段落", "# 見出し\n\n本文の段落。\n続きの行。\n\n## 次\n本文"],
     ["下線で書いた見出し", "見出し\n===\n\n次\n---\n本文"],
@@ -198,11 +197,11 @@ describe("公開サイトと同じ解析器との見比べ", () => {
       "引用の記号の直後のタブ文字と空白が混ざる箇条書き",
       ">   - a\n>\t  - b\n>     - c",
     ],
-    ["引用の記号の直後のタブ文字で字下げしたコード", ">\t  x\n>\t  y"],
+    ["引用の記号の直後のタブ文字で字下げした段落", ">\t  x\n>\t  y"],
     ["引用の中の箇条書きとコード", "> - a\n>   b\n>\n> ```\n> code\n> ```"],
     ["フェンスのコード", "```ts\nconst a = 1;\n```\n\n~~~\ntilde\n~~~"],
     ["閉じていないフェンス", "```\ncode\n\n本文に見える行"],
-    ["字下げのコード", "本文\n\n    code\n    code2\n\n本文"],
+    ["4つの空白で字下げした段落", "本文\n\n    code\n    code2\n\n本文"],
     ["タブの字下げ", "- a\n\n\tb\n\n\tc"],
     [
       "箇条書きの中のコードと表",
@@ -261,7 +260,7 @@ describe("公開サイトと同じ解析器との見比べ", () => {
     ["引用の中の脚注の定義", "> [^1]: 脚注\n>\n>     続き\n\n後"],
     ["2つ続く脚注の定義", "[^1]: 一\n[^2]: 二\n\n後"],
     ["名前が日本語の脚注", "本文[^注]\n\n[^注]: 中身"],
-    ["4つ字下げした、脚注に似た行", "本文\n\n    [^1]: これはコード"],
+    ["4つ字下げした、脚注に似た行", "本文\n\n    [^1]: これは本文"],
     ["中身が URL の脚注", "[^1]: https://example.com\n\n後"],
     ["中身の無い脚注の定義", "[^1]:\n\n後"],
     ["空行が2つ続く脚注", "[^1]: 一\n\n\n    二\n\n後"],
@@ -304,7 +303,7 @@ describe("公開サイトと同じ解析器との見比べ", () => {
     ["脚注の中の、下線で書いた見出し", "[^1]: 題\n    ===\n\n後"],
     ["表の次の行に書いた脚注の定義", `${TABLE}\n[^1]: 脚注`],
     ["HTML のブロックの中の、脚注に似た行", "<div>\n[^1]: 脚注\n</div>"],
-    ["字下げのコードの次の行に書いた脚注の定義", "    code\n[^1]: 脚注"],
+    ["字下げした段落の次の行に書いた脚注の定義", "    code\n[^1]: 脚注"],
     ["名前に、エスケープした角括弧がある脚注", "[^a\\]b]: 中身\n\n後"],
     ["名前に全角の空白がある脚注", "[^注\u3000釈]: 中身"],
     ["名前に `[` がある、脚注に似た行", "[^a[b]: 中身"],
@@ -338,7 +337,7 @@ describe("公開サイトと同じ解析器との見比べ", () => {
       "`[ ]` と `{ }` がある container の directive",
       ":::note[題]{.x}\n中身\n:::",
     ],
-    ["container の directive の中の字下げのコード", ":::note\n    code\n:::"],
+    ["container の directive の中の字下げした段落", ":::note\n    code\n:::"],
     ["開く行の次の行の水平線", ":::note\n---"],
     ["閉じる行の次の行の水平線", ":::note\n中\n:::\n---"],
     ["4つ字下げした閉じる行", ":::note\n中\n    :::"],
@@ -352,19 +351,19 @@ describe("公開サイトと同じ解析器との見比べ", () => {
   }
 });
 
-describe("公開サイトと同じ解析器と違う読み方", () => {
+describe("編集と公開で共通のブロックの境界", () => {
   test("表の直後の `=` だけの行を、表の行ではなく、段落として読むこと", () => {
     const source = `${TABLE}\n===`;
 
     expect(readByEditor(source)).toEqual(["table@1-3", "paragraph@4-4"]);
-    expect(readByPublished(source)).toEqual(["table@1-4"]);
+    expect(readByPublished(source)).toEqual(readByEditor(source));
   });
 
-  test("先頭に BOM があり、最初の行が字下げで始まる本文は、字下げを1つ多く数えること", () => {
+  test("先頭に BOM があっても、4つの空白で字下げした本文を1つの段落にすること", () => {
     const source = "\uFEFF    first\n    second";
 
-    expect(readByEditor(source)).toEqual(["code@1-1", "code@2-2"]);
-    expect(readByPublished(source)).toEqual(["code@1-2"]);
+    expect(readByEditor(source)).toEqual(["paragraph@1-2"]);
+    expect(readByPublished(source)).toEqual(readByEditor(source));
   });
 
   test("箇条書きの2つ目の段落の初めの `[x]` も、タスクリストの記号として読むこと", () => {
@@ -389,29 +388,25 @@ describe("公開サイトと同じ解析器と違う読み方", () => {
     expect(readByEditor(source)).toEqual([
       "list@1[item@1[paragraph@1-1 list@2[item@2[paragraph@2-2]]]]",
     ]);
-    expect(readByPublished(source)).toEqual(["list@1[item@1[paragraph@1-2]]"]);
+    expect(readByPublished(source)).toEqual(readByEditor(source));
   });
 
   test("箇条書きの中の、段落の直後の、中身の無い箇条書きの記号を、入れ子の項目として読むこと", () => {
     expect(readByEditor("- a\n  - ")).toEqual([
       "list@1[item@1[paragraph@1-1 list@2[item@2[]]]]",
     ]);
-    expect(readByPublished("- a\n  - ")).toEqual([
-      "list@1[item@1[heading@1-2]]",
-    ]);
+    expect(readByPublished("- a\n  - ")).toEqual(readByEditor("- a\n  - "));
     expect(readByEditor("- a\n  * ")).toEqual([
       "list@1[item@1[paragraph@1-1 list@2[item@2[]]]]",
     ]);
-    expect(readByPublished("- a\n  * ")).toEqual([
-      "list@1[item@1[paragraph@1-2]]",
-    ]);
+    expect(readByPublished("- a\n  * ")).toEqual(readByEditor("- a\n  * "));
   });
 
   test("開いている container の directive が無くても、`:::` だけの行を、1つのブロックとして読むこと", () => {
     const source = "本文\n:::";
 
     expect(readByEditor(source)).toEqual(["paragraph@1-1", "paragraph@2-2"]);
-    expect(readByPublished(source)).toEqual(["paragraph@1-2"]);
+    expect(readByPublished(source)).toEqual(readByEditor(source));
   });
 
   test("開く行よりコロンが少ない `:::` だけの行も、1つのブロックとして読むこと", () => {
@@ -423,11 +418,7 @@ describe("公開サイトと同じ解析器と違う読み方", () => {
       "paragraph@3-3",
       "paragraph@4-4",
     ]);
-    expect(readByPublished(source)).toEqual([
-      "paragraph@1-1",
-      "paragraph@2-3",
-      "paragraph@4-4",
-    ]);
+    expect(readByPublished(source)).toEqual(readByEditor(source));
   });
 
   test("フェンスのコードの中の `:::` だけの行では、container の directive を閉じないこと", () => {
@@ -438,12 +429,7 @@ describe("公開サイトと同じ解析器と違う読み方", () => {
       "code@2-4",
       "paragraph@5-5",
     ]);
-    expect(readByPublished(source)).toEqual([
-      "paragraph@1-1",
-      "code@2-3",
-      "paragraph@3-3",
-      "code@4-5",
-    ]);
+    expect(readByPublished(source)).toEqual(readByEditor(source));
   });
 });
 
