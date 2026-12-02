@@ -28,6 +28,7 @@ editor.destroy();
 
 - `source`(ソースエディタ)と `wysiwyg`(WYSIWYG エディタ)は、要素で返す。置く場所と大きさは、使う側が決める。ソースエディタを隠すなら、`source` を置かない。
 - どちらで打っても、もう片方にすぐ出る。取り消しの履歴は、2つで1つ。
+- 画像の directive(`::image{#ID}`)を描くには、ID から画像を引く一覧を、`images` に渡す(`Map`。値は、`@analemma/markdown` の `MarkdownImage`)。一覧が変わったら、`editor.setImages(一覧)` で差し替える。
 - 箇条書きの項目は、Tab で1つ深く、Shift+Tab で1つ浅くなる。箇条書きの外では、Tab は、字下げの空白を入れ、Shift+Tab は、行の初めの空白を減らす。Tab でフォーカスをエディタの外へ移すには、Esc を押してから Tab を押す。
 
 ## 見た目
