@@ -1,3 +1,4 @@
+import { isolateHistory } from "@codemirror/commands";
 import type { EditorState, Line, StateCommand } from "@codemirror/state";
 import type { SyntaxNode } from "@lezer/common";
 
@@ -236,6 +237,7 @@ const shiftItems =
               changes.toSorted((left, right) => left.from - right.from),
             ),
           ),
+          annotations: isolateHistory.of("full"),
           userEvent: direction.userEvent,
         }),
       );
