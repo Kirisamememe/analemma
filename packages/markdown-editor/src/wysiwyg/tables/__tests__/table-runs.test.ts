@@ -1,8 +1,18 @@
+import { EditorState } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
-import { drawingOf } from "../table-drawing";
+import { createMarkdownParser } from "@analemma/markdown-parser";
 
-const NO_NAMES = { links: new Set<string>(), footnotes: new Set<string>() };
+import { markdownLanguage } from "../../../editor/markdown-language";
+import { definitions } from "../../looks/definitions";
+import { planTableBlocks } from "../table-blocks";
+import { drawingOf, type TableMaterial } from "../table-drawing";
+import { cellRuns } from "../table-runs";
+
+const NO_NAMES: TableMaterial["names"] = {
+  links: new Set(),
+  footnotes: new Set(),
+};
 
 const runsOfBody = (
   source: string,
@@ -82,4 +92,57 @@ describe("セルの中身", () => {
   test("中身の無いセルは、何も出さないこと", () => {
     expect(runsOfBody("| a | b |\n| - | - |\n|  | x |")).toEqual([[], [":x"]]);
   });
+});
+
+test("表の外に定義を追加して消すと、セルに描くリンクの文字が公開時と同じ範囲に変わること", () => {
+  const doc =
+    "表の前の段落。\n\n| 参照 | 直接 |\n| - | - |\n| [ラベル][ref] | [仕様書 [PDF]](/a.pdf) |";
+
+  const initial = EditorState.create({
+    doc,
+    extensions: [markdownLanguage.extension, definitions],
+  });
+
+  const added = initial.update({
+    changes: { from: doc.length, insert: "\n\n[ref]: /ref\n[PDF]: /file" },
+  }).state;
+
+  const removed = added.update({
+    changes: { from: doc.length, to: added.doc.length },
+  }).state;
+
+  const plain = [[":[ラベル][ref]"], ["mde-link:仕様書 [PDF]"]];
+
+  const linked = [
+    ["mde-link:ラベル"],
+    [":[仕様書 ", "mde-link:PDF", ":](/a.pdf)"],
+  ];
+
+  const published = createMarkdownParser();
+
+  for (const [state, expected] of [
+    [initial, plain],
+    [added, linked],
+    [removed, plain],
+  ] as const) {
+    const source = state.doc.toString();
+    const [block] = planTableBlocks(state, false);
+
+    const drawn = runsOfBody(block?.source ?? "", {
+      names: state.field(definitions),
+    });
+
+    const table = published
+      .parse(source)
+      .tree.children.find((node) => node.type === "table");
+
+    const cells = table?.children[1]?.children.map((cell) =>
+      cellRuns(cell.children, source).map(
+        (run) => `${run.names.join("+")}:${run.text}`,
+      ),
+    );
+
+    expect(drawn).toEqual(expected);
+    expect(cells).toEqual(drawn);
+  }
 });

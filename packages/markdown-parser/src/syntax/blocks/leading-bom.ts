@@ -46,6 +46,11 @@ export class ManuscriptParser extends Parser {
     return new ManuscriptParser(this.#grammar.configure(extension));
   }
 
+  /** 文書の定義名を使い、その一部を断片内の位置で読む。 */
+  parseFragment(source: string, links: ReadonlySet<string>): Tree {
+    return this.#grammar.configure(literalBrackets(links)).parse(source);
+  }
+
   parseInline(
     ...args: Parameters<MarkdownParser["parseInline"]>
   ): ReturnType<MarkdownParser["parseInline"]> {

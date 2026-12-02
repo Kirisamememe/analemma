@@ -72,7 +72,10 @@ export const drawingOf = ({
   names,
   source,
 }: TableMaterial): Drawing | undefined => {
-  const table = markdownSyntax.parse(source).topNode.getChild("Table");
+  const table = markdownSyntax
+    .parseFragment(source, names.links)
+    .topNode.getChild("Table");
+
   const shape = readTable(source, table);
 
   if (table === null || shape === undefined) {
