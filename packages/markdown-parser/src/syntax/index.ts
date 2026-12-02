@@ -7,3 +7,4 @@ export {
   footnoteTarget,
   linkTarget,
 } from "../parse/inline/references";
+export { directImage } from "../parse/inline/read-inline";

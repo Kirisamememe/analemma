@@ -1,7 +1,11 @@
 import type { EditorState } from "@codemirror/state";
 import type { SyntaxNode } from "@lezer/common";
 
-import { attributesOf } from "@analemma/markdown-parser/syntax";
+import {
+  type Definitions,
+  attributesOf,
+  directImage,
+} from "@analemma/markdown-parser/syntax";
 
 import type { DirectiveDrawing, FigureImage } from "./directive-drawings";
 
@@ -17,11 +21,11 @@ export type Figure = FigureImage & {
 export type FigureSource = {
   /** エディタの状態。 */
   readonly state: EditorState;
+  /** 本文にあるリンクと脚注の定義。 */
+  readonly definitions: Definitions;
   /** directive の描き方の一覧。 */
   readonly drawings: readonly DirectiveDrawing[];
 };
-
-const IMAGE_MARKS = 4;
 
 const directiveFigure = (
   node: SyntaxNode,
@@ -50,36 +54,27 @@ const directiveFigure = (
 
 const paragraphFigure = (
   node: SyntaxNode,
-  { state }: FigureSource,
+  { state, definitions }: FigureSource,
 ): Figure | undefined => {
-  const image = node.firstChild;
-  const marks = image?.getChildren("LinkMark") ?? [];
-  const [open, close, start, end] = marks;
+  const child = node.firstChild;
 
-  const url = image
-    ?.getChildren("URL")
-    .find(
-      (candidate) =>
-        start !== undefined &&
-        end !== undefined &&
-        candidate.from >= start.to &&
-        candidate.to <= end.from,
-    );
+  if (
+    child?.name !== "Image" ||
+    child.from !== node.from ||
+    child.to !== node.to
+  ) {
+    return undefined;
+  }
 
-  return image?.name === "Image" &&
-    image.from === node.from &&
-    image.to === node.to &&
-    marks.length === IMAGE_MARKS &&
-    url !== undefined &&
-    open !== undefined &&
-    close !== undefined
-    ? {
-        from: node.from,
-        to: node.to,
-        src: state.sliceDoc(url.from, url.to),
-        alt: state.sliceDoc(open.to, close.from),
-      }
-    : undefined;
+  const image = directImage(child, {
+    text: (from, to) => state.sliceDoc(from, to),
+    lineStart: (pos) => state.doc.lineAt(pos).from,
+    definitions,
+  });
+
+  return image === undefined || image.url === ""
+    ? undefined
+    : { from: node.from, to: node.to, src: image.url, alt: image.alt ?? "" };
 };
 
 /** ブロックのノードから、行の上に描く画像を読む。 */
