@@ -1,0 +1,76 @@
+# @analemma/markdown-editor
+
+記事の本文の編集の package。ソースエディタと、WYSIWYG エディタを、CodeMirror 6 の上に作る。
+
+- 全体の設計は [docs/design/editor.md](../../docs/design/editor.md) にある。
+- UI の framework に依存しない。
+- 依存するワークスペースは、`@analemma/markdown-parser` だけ。
+
+## 使い方
+
+```ts
+import { createMarkdownEditor } from "@analemma/markdown-editor";
+
+const editor = createMarkdownEditor({
+  doc: "# 見出し\n\n本文",
+  onChange: () => {
+    save.disabled = false;
+  },
+});
+
+sourcePane.append(editor.source);
+wysiwygPane.append(editor.wysiwyg);
+
+const body = editor.value();
+
+editor.destroy();
+```
+
+- `source`(ソースエディタ)と `wysiwyg`(WYSIWYG エディタ)は、要素で返す。置く場所と大きさは、使う側が決める。ソースエディタを隠すなら、`source` を置かない。
+- どちらで打っても、もう片方にすぐ出る。取り消しの履歴は、2つで1つ。
+- 画像だけの段落(`![alt](URL)`)は、行の上に、画像を描く。
+- leaf の directive(`::名前[中身]{属性}`)の行の上に画像を描くには、描き方の一覧を、`directives` に渡す。描き方は、directive の名前(`name`)と、名前と属性を受け取って、描く画像を返す関数(`figure`)の組。画像を返さなければ、書いた文字のまま出る。描き方が変わったら(画像の一覧が変わったときなど)、`editor.setDirectives(描き方の一覧)` で差し替える。
+
+  ```ts
+  const editor = createMarkdownEditor({
+    doc,
+    directives: [
+      {
+        name: "photo",
+        figure: ({ attributes }) => photos.get(attributes.id ?? ""),
+      },
+    ],
+  });
+  ```
+
+  Analemma の画像の directive(`::image`)の描き方は、`@analemma/directives/editor` の `imageDrawing` で作る。解析と同じ検査を通った directive だけを描く。
+
+- 箇条書きの項目は、Tab で1つ深く、Shift+Tab で1つ浅くなる。箇条書きの外では、Tab は、字下げの空白を入れ、Shift+Tab は、行の初めの空白を減らす。Tab でフォーカスをエディタの外へ移すには、Esc を押してから Tab を押す。
+
+## 見た目
+
+WYSIWYG エディタの色・書体と、文字と間隔の基準の値は、CSS の変数で受ける。変数を置かなければ、package が持つ値になる。
+
+| 変数                | 中身                                           |
+| ------------------- | ---------------------------------------------- |
+| `--mde-ink`         | 本文の文字の色                                 |
+| `--mde-muted`       | 控えめな文字の色                               |
+| `--mde-accent`      | リンク・脚注の参照・チェックボックスの色       |
+| `--mde-tint`        | 行内のコードと、コードブロックの背景の色       |
+| `--mde-line`        | 引用の線と、水平線の色                         |
+| `--mde-font`        | 本文の書体                                     |
+| `--mde-font-mono`   | コードの書体                                   |
+| `--mde-font-size`   | 本文の文字の大きさ                             |
+| `--mde-line-height` | 本文の行間                                     |
+| `--mde-measure`     | 本文の行の長さの上限                           |
+| `--mde-space`       | 余白の単位。余白は、この値に比率を掛けて決まる |
+
+見出しやコードの文字の大きさは、`--mde-font-size` に比率を掛けて決まる。表の行の高さと、画像の上の余白も、`--mde-font-size` に比率を掛けて決まり、`--mde-space` には従わない(描く前に、高さを見積もるため)。
+
+## 速さを測る
+
+```bash
+bun --cwd=packages/markdown-editor run bench
+```
+
+編集中の本文を読む解析器が、本文の全体を読む時間と、1文字打った後に読み直す時間を出す。

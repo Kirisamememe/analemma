@@ -1,6 +1,7 @@
+import { imageTagOrder } from "@/features/tags/queries/tag-order.query";
 import type { DatabaseExecutor } from "@/platform/database";
 
-/** 指定した画像の配信用の画像と、管理画面で決めた順のタグ。 */
+/** 指定した画像の配信用の画像と、タグの一覧と同じ順のタグ。 */
 export const readImageRelations = async (
   db: DatabaseExecutor,
   ids: readonly string[],
@@ -15,7 +16,7 @@ export const readImageRelations = async (
             deliveryImages: true,
             tags: {
               columns: { id: true, name: true },
-              orderBy: { position: "asc" },
+              orderBy: (tags) => imageTagOrder(tags),
             },
           },
         });

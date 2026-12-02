@@ -1,0 +1,295 @@
+import { composeStories, setProjectAnnotations } from "@storybook/react-vite";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, spyOn, test } from "bun:test";
+import { readdir } from "node:fs/promises";
+import type { ComponentType } from "react";
+
+import { findFieldGuidesWithPeriods } from "@analemma/admin/test-setup/field-guide";
+
+import preview from "../../.storybook/preview";
+import * as componentsFormFields from "../components/forms/form-fields.stories";
+import * as componentsForm from "../components/forms/form.stories";
+import * as componentsSubmitting from "../components/forms/submitting.stories";
+import * as featuresImagesSection from "../components/images/images-section.stories";
+import * as tagSearchField from "../components/images/tags/tag-search-field.stories";
+import * as imageRadio from "../components/images/ui/image-radio.stories";
+import * as featuresImagesImageRows from "../components/images/ui/image-rows.stories";
+import * as imageStatusCounts from "../components/images/ui/image-status-counts.stories";
+import * as imageThumbnail from "../components/images/ui/image-thumbnail.stories";
+import * as tagControls from "../components/images/ui/tags/tag-controls.stories";
+import * as tagSuggestions from "../components/images/ui/tags/tag-suggestion.stories";
+import * as componentsPasskeyNameField from "../components/passkey-name-field.stories";
+import * as componentsQueryContent from "../components/query-content.stories";
+import * as patternsErrorState from "../components/states/ui/error-state.stories";
+import * as featuresDeployTokensCopyButton from "../features/deploy-tokens/ui/copy-button.stories";
+import * as featuresDeployTokensTokenValue from "../features/deploy-tokens/ui/token-value.stories";
+import * as featuresImagesImageDetail from "../features/images/detail/image-detail.stories";
+import * as featuresImagesInfoList from "../features/images/ui/info-list.stories";
+import * as assignedTag from "../features/images/ui/tags/assigned-tag.stories";
+import * as featuresImagesImageCarousel from "../features/images/ui/upload/image-carousel.stories";
+import * as featuresImagesUploadNotice from "../features/images/ui/upload/upload-notice.stories";
+import * as featuresImagesImageViewer from "../features/images/ui/viewer/image-viewer.stories";
+import * as uploadImageFields from "../features/images/upload/selected-image/upload-image-fields.stories";
+import * as UploadImageStatusStories from "../features/images/upload/selected-image/upload-image-status.stories";
+import * as UploadProblemStories from "../features/images/upload/selected-image/upload-problem.stories";
+import * as UploadFileInputStories from "../features/images/upload/upload-file-input.stories";
+import * as uploadLeaveDialog from "../features/images/upload/upload-leave-dialog.stories";
+import * as kindRefreshNotice from "../features/page-modules/list/kind-refresh-notice.stories";
+import * as featuresPageModulesContentGroup from "../features/page-modules/ui/content-group.stories";
+import * as imageFieldPanel from "../features/page-modules/ui/image-field-panel.stories";
+import * as pageModuleKindGuide from "../features/page-modules/ui/kind-guide.stories";
+import * as unpinBlockedDialog from "../features/tags/dialogs/unpin-blocked-dialog.stories";
+import * as routesEnrollPage from "../routes/auth/enroll-page.stories";
+import * as routesLoginPage from "../routes/auth/login-page.stories";
+import * as routesDeployTokensPage from "../routes/deploy-tokens/deploy-tokens-page.stories";
+import * as routesImagesPage from "../routes/images/images-page.stories";
+import * as routesImageViewerPage from "../routes/images/viewer/image-viewer-page.stories";
+import * as routesPageModuleEditor from "../routes/page-modules/page-module-editor.stories";
+import * as routesPageModulesPage from "../routes/page-modules/page-modules-page.stories";
+import * as routesSecurityPage from "../routes/security-page.stories";
+import * as routesTagsPage from "../routes/tags/tags-page.stories";
+import * as layoutAppShell from "../ui/layout/app-shell.stories";
+import * as layoutCenter from "../ui/layout/center.stories";
+import * as layoutCluster from "../ui/layout/cluster.stories";
+import * as layoutHeading from "../ui/layout/heading.stories";
+import * as layoutPageTransition from "../ui/layout/page-transition.stories";
+import * as layoutStack from "../ui/layout/stack.stories";
+import * as layoutText from "../ui/layout/text.stories";
+import * as patternsPageHeader from "../ui/patterns/page-header.stories";
+import * as patternsProgressList from "../ui/patterns/progress/progress-list.stories";
+import * as patternsSideNav from "../ui/patterns/side-nav/side-nav.stories";
+import * as patternsEmptyState from "../ui/patterns/states/empty-state.stories";
+import * as patternsLoadingState from "../ui/patterns/states/loading-state.stories";
+import * as primitivesBadge from "../ui/primitives/badge.stories";
+import * as primitivesButton from "../ui/primitives/button.stories";
+import * as collectionsActionList from "../ui/primitives/collections/action-list.stories";
+import * as collectionsFileDropButton from "../ui/primitives/collections/file-drop-button.stories";
+import * as primitivesReorderableList from "../ui/primitives/collections/reorderable-list.stories";
+import * as tagPopover from "../ui/primitives/collections/tag-popover.stories";
+import * as collectionsTransitionItem from "../ui/primitives/collections/transition-item.stories";
+import * as primitivesCheckbox from "../ui/primitives/form-fields/choices/checkbox.stories";
+import * as primitivesSelect from "../ui/primitives/form-fields/choices/select.stories";
+import * as primitivesDateField from "../ui/primitives/form-fields/date/date-field.stories";
+import * as primitivesNumberField from "../ui/primitives/form-fields/number/number-field.stories";
+import * as primitivesTextArea from "../ui/primitives/form-fields/text-area.stories";
+import * as primitivesTextField from "../ui/primitives/form-fields/text-field.stories";
+import * as primitivesTextInput from "../ui/primitives/form-fields/text-input.stories";
+import * as primitivesForm from "../ui/primitives/form.stories";
+import * as primitivesAppLogo from "../ui/primitives/graphics/app-logo.stories";
+import * as countBadge from "../ui/primitives/graphics/count-badge.stories";
+import * as primitivesIcon from "../ui/primitives/graphics/icon.stories";
+import * as mediaLabel from "../ui/primitives/graphics/media-label.stories";
+import * as primitivesSkeleton from "../ui/primitives/graphics/skeleton.stories";
+import * as primitivesSpinner from "../ui/primitives/graphics/spinner.stories";
+import * as primitivesLink from "../ui/primitives/navigation/link.stories";
+import * as primitivesNavDrawer from "../ui/primitives/navigation/nav-drawer.stories";
+import * as primitivesNavItem from "../ui/primitives/navigation/nav-item.stories";
+import * as primitivesNavSelect from "../ui/primitives/navigation/nav-select.stories";
+import * as primitivesNavigationProgress from "../ui/primitives/navigation/navigation-progress.stories";
+import * as primitivesScrollView from "../ui/primitives/navigation/scroll/scroll-view.stories";
+import * as primitivesNotice from "../ui/primitives/notice.stories";
+import * as primitivesDialog from "../ui/primitives/overlays/dialog/dialog.stories";
+import * as primitivesStatusDialog from "../ui/primitives/overlays/dialog/status-dialog.stories";
+import * as primitivesFocusScope from "../ui/primitives/overlays/focus-scope.stories";
+import * as primitivesModal from "../ui/primitives/overlays/modal/modal.stories";
+import * as primitivesOverlayLayer from "../ui/primitives/overlays/overlay-layer.stories";
+import * as primitivesToast from "../ui/primitives/overlays/toast/toast.stories";
+import * as primitivesTooltip from "../ui/primitives/overlays/tooltip.stories";
+import * as specimensColors from "../ui/specimens/colors.stories";
+import * as specimensTypography from "../ui/specimens/typography.stories";
+
+const MODULES = {
+  "components/images/tags/tag-search-field.stories.tsx": tagSearchField,
+  "features/tags/dialogs/unpin-blocked-dialog.stories.tsx": unpinBlockedDialog,
+  "routes/tags/tags-page.stories.ts": routesTagsPage,
+  "features/images/ui/tags/assigned-tag.stories.ts": assignedTag,
+  "ui/primitives/navigation/scroll/scroll-view.stories.tsx":
+    primitivesScrollView,
+  "ui/primitives/collections/tag-popover.stories.tsx": tagPopover,
+  "ui/primitives/graphics/count-badge.stories.ts": countBadge,
+  "ui/primitives/graphics/media-label.stories.ts": mediaLabel,
+  "features/page-modules/ui/image-field-panel.stories.ts": imageFieldPanel,
+  "components/forms/form.stories.tsx": componentsForm,
+  "components/forms/form-fields.stories.tsx": componentsFormFields,
+  "components/forms/submitting.stories.tsx": componentsSubmitting,
+  "components/query-content.stories.tsx": componentsQueryContent,
+  "components/passkey-name-field.stories.ts": componentsPasskeyNameField,
+  "features/deploy-tokens/ui/copy-button.stories.ts":
+    featuresDeployTokensCopyButton,
+  "features/deploy-tokens/ui/token-value.stories.ts":
+    featuresDeployTokensTokenValue,
+  "features/page-modules/list/kind-refresh-notice.stories.ts":
+    kindRefreshNotice,
+  "features/page-modules/ui/content-group.stories.tsx":
+    featuresPageModulesContentGroup,
+  "features/images/upload/selected-image/upload-image-fields.stories.tsx":
+    uploadImageFields,
+  "features/images/upload/upload-leave-dialog.stories.tsx": uploadLeaveDialog,
+  "features/images/detail/image-detail.stories.tsx": featuresImagesImageDetail,
+  "components/images/images-section.stories.tsx": featuresImagesSection,
+  "features/images/ui/upload/upload-notice.stories.ts":
+    featuresImagesUploadNotice,
+  "features/images/ui/upload/image-carousel.stories.tsx":
+    featuresImagesImageCarousel,
+  "components/images/ui/image-radio.stories.tsx": imageRadio,
+  "components/images/ui/image-thumbnail.stories.ts": imageThumbnail,
+  "components/images/ui/image-rows.stories.tsx": featuresImagesImageRows,
+  "features/images/ui/viewer/image-viewer.stories.tsx":
+    featuresImagesImageViewer,
+  "components/images/ui/tags/tag-suggestion.stories.ts": tagSuggestions,
+  "components/images/ui/tags/tag-controls.stories.tsx": tagControls,
+  "components/images/ui/image-status-counts.stories.ts": imageStatusCounts,
+  "features/images/ui/info-list.stories.ts": featuresImagesInfoList,
+  "features/images/upload/upload-file-input.stories.ts": UploadFileInputStories,
+  "features/images/upload/selected-image/upload-image-status.stories.ts":
+    UploadImageStatusStories,
+  "features/images/upload/selected-image/upload-problem.stories.ts":
+    UploadProblemStories,
+  "routes/auth/enroll-page.stories.ts": routesEnrollPage,
+  "routes/auth/login-page.stories.ts": routesLoginPage,
+  "routes/security-page.stories.ts": routesSecurityPage,
+  "routes/deploy-tokens/deploy-tokens-page.stories.ts": routesDeployTokensPage,
+  "routes/page-modules/page-module-editor.stories.ts": routesPageModuleEditor,
+  "routes/page-modules/page-modules-page.stories.ts": routesPageModulesPage,
+  "routes/images/viewer/image-viewer-page.stories.ts": routesImageViewerPage,
+  "routes/images/images-page.stories.ts": routesImagesPage,
+  "ui/layout/app-shell.stories.tsx": layoutAppShell,
+  "ui/layout/center.stories.tsx": layoutCenter,
+  "ui/layout/cluster.stories.tsx": layoutCluster,
+  "ui/layout/heading.stories.ts": layoutHeading,
+  "ui/layout/page-transition.stories.tsx": layoutPageTransition,
+  "features/page-modules/ui/kind-guide.stories.ts": pageModuleKindGuide,
+  "ui/primitives/collections/action-list.stories.tsx": collectionsActionList,
+  "ui/primitives/collections/file-drop-button.stories.tsx":
+    collectionsFileDropButton,
+  "ui/layout/stack.stories.tsx": layoutStack,
+  "ui/layout/text.stories.ts": layoutText,
+  "ui/patterns/states/empty-state.stories.tsx": patternsEmptyState,
+  "components/states/ui/error-state.stories.tsx": patternsErrorState,
+  "ui/patterns/states/loading-state.stories.ts": patternsLoadingState,
+  "ui/patterns/page-header.stories.tsx": patternsPageHeader,
+  "ui/patterns/progress/progress-list.stories.tsx": patternsProgressList,
+  "ui/patterns/side-nav/side-nav.stories.tsx": patternsSideNav,
+  "ui/primitives/badge.stories.ts": primitivesBadge,
+  "ui/primitives/button.stories.tsx": primitivesButton,
+  "ui/primitives/form.stories.tsx": primitivesForm,
+  "ui/primitives/notice.stories.ts": primitivesNotice,
+  "ui/primitives/collections/reorderable-list.stories.tsx":
+    primitivesReorderableList,
+  "ui/primitives/collections/transition-item.stories.tsx":
+    collectionsTransitionItem,
+  "ui/primitives/form-fields/choices/checkbox.stories.tsx": primitivesCheckbox,
+  "ui/primitives/form-fields/choices/select.stories.tsx": primitivesSelect,
+  "ui/primitives/form-fields/date/date-field.stories.tsx": primitivesDateField,
+  "ui/primitives/form-fields/number/number-field.stories.tsx":
+    primitivesNumberField,
+  "ui/primitives/form-fields/text-area.stories.tsx": primitivesTextArea,
+  "ui/primitives/form-fields/text-field.stories.ts": primitivesTextField,
+  "ui/primitives/form-fields/text-input.stories.ts": primitivesTextInput,
+  "ui/primitives/graphics/app-logo.stories.ts": primitivesAppLogo,
+  "ui/primitives/graphics/icon.stories.tsx": primitivesIcon,
+  "ui/primitives/graphics/skeleton.stories.ts": primitivesSkeleton,
+  "ui/primitives/graphics/spinner.stories.ts": primitivesSpinner,
+  "ui/primitives/navigation/link.stories.ts": primitivesLink,
+  "ui/primitives/navigation/nav-drawer.stories.tsx": primitivesNavDrawer,
+  "ui/primitives/navigation/nav-item.stories.tsx": primitivesNavItem,
+  "ui/primitives/navigation/nav-select.stories.tsx": primitivesNavSelect,
+  "ui/primitives/navigation/navigation-progress.stories.ts":
+    primitivesNavigationProgress,
+  "ui/primitives/overlays/dialog/dialog.stories.tsx": primitivesDialog,
+  "ui/primitives/overlays/dialog/status-dialog.stories.tsx":
+    primitivesStatusDialog,
+  "ui/primitives/overlays/modal/modal.stories.tsx": primitivesModal,
+  "ui/primitives/overlays/focus-scope.stories.tsx": primitivesFocusScope,
+  "ui/primitives/overlays/overlay-layer.stories.tsx": primitivesOverlayLayer,
+  "ui/primitives/overlays/toast/toast.stories.tsx": primitivesToast,
+  "ui/primitives/overlays/tooltip.stories.tsx": primitivesTooltip,
+  "ui/specimens/colors.stories.ts": specimensColors,
+  "ui/specimens/typography.stories.ts": specimensTypography,
+};
+
+const STORY_FILE = /\.stories\.tsx?$/v;
+
+setProjectAnnotations(preview);
+
+afterEach(() => {
+  cleanup();
+  document.documentElement.removeAttribute("lang");
+  delete document.documentElement.dataset["theme"];
+});
+
+const STORIES = Object.entries(MODULES).flatMap(([file, module]) =>
+  Object.entries<ComponentType>(composeStories(module)).map(
+    ([name, Story]) => ({
+      file,
+      name,
+      Story,
+    }),
+  ),
+);
+
+describe("story", () => {
+  test("src の story のファイルを、どれも描く対象に入れている", async () => {
+    const files = await readdir(new URL("..", import.meta.url), {
+      recursive: true,
+    });
+
+    expect(
+      Object.values(MODULES).filter(
+        (module) => Object.keys(composeStories(module)).length === 0,
+      ),
+    ).toEqual([]);
+    expect(files.filter((path) => STORY_FILE.test(path)).toSorted()).toEqual(
+      Object.keys(MODULES).toSorted(),
+    );
+  });
+
+  test("ツールバーの配色と言語を、html の属性と部品の訳に渡す(見本の文の言語は lang に残す)", () => {
+    const { WithDescription } = composeStories(componentsPasskeyNameField, {
+      initialGlobals: { theme: "dark", locale: "zh-Hans" },
+    });
+
+    render(<WithDescription />);
+
+    expect(document.documentElement.dataset["theme"]).toBe("dark");
+    expect(document.documentElement.lang).toBe("ja");
+    expect(screen.getByRole("textbox", { name: "通行密钥名称" })).toBeDefined();
+  });
+
+  test("Toast の Stacked は、開いた時点で3つの知らせが見える", async () => {
+    const { Stacked } = composeStories(primitivesToast);
+
+    render(<Stacked />);
+    await screen.findByText("本文を保存しました。");
+
+    expect(screen.getAllByRole("alert")).toHaveLength(3);
+  });
+
+  test.each(STORIES)(
+    "$file の $name を、誤りを出さずに描ける",
+    async ({ Story }) => {
+      const errors = spyOn(console, "error");
+
+      try {
+        const { container } = render(<Story />);
+
+        await act(async () => {
+          await new Promise((resolve) => {
+            setTimeout(resolve, 50);
+          });
+        });
+
+        expect(
+          findFieldGuidesWithPeriods(
+            document.body,
+            document.documentElement.lang,
+          ),
+        ).toEqual([]);
+        expect(container.childElementCount).toBeGreaterThan(0);
+        expect(errors).not.toHaveBeenCalled();
+      } finally {
+        errors.mockRestore();
+      }
+    },
+  );
+});

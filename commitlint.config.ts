@@ -15,7 +15,19 @@ const TYPES = [
   "revert",
 ];
 
-const SCOPES = ["server", "admin", "contract", "client", "tooling", "deps"];
+const SCOPES = [
+  "server",
+  "admin",
+  "storybook",
+  "ui",
+  "contract",
+  "client",
+  "markdown-parser",
+  "markdown-editor",
+  "directives",
+  "tooling",
+  "deps",
+];
 
 const config: UserConfig = {
   extends: ["@commitlint/config-conventional"],

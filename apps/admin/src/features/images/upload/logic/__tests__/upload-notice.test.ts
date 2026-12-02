@@ -1,20 +1,20 @@
 import { describe, expect, test } from "bun:test";
 
 import type {
-  PhotoUpload,
+  ImageUpload,
   UploadStatus,
-} from "@/features/images/upload/logic/photo-uploads";
+} from "@/features/images/upload/logic/image-uploads";
 import { uploadNotice } from "@/features/images/upload/logic/upload-notice";
 
-const uploads = (...statuses: UploadStatus[]): PhotoUpload[] =>
+const uploads = (...statuses: UploadStatus[]): ImageUpload[] =>
   statuses.map((status, index) => ({
     id: index + 1,
     file: new File(["x"], `${String(index + 1)}.jpg`),
     status,
   }));
 
-describe("写真の転送と登録の全体の知らせ", () => {
-  test("写真が無ければ、知らせを出さないこと", () => {
+describe("画像の転送と登録の全体の知らせ", () => {
+  test("画像が無ければ、知らせを出さないこと", () => {
     expect(uploadNotice([])).toBeUndefined();
   });
 
@@ -32,7 +32,7 @@ describe("写真の転送と登録の全体の知らせ", () => {
     });
   });
 
-  test("変換中の写真は完了に数えず、閉じても変換が続くことを補足に出すこと", () => {
+  test("変換中の画像は完了に数えず、閉じても変換が続くことを補足に出すこと", () => {
     expect(
       uploadNotice(uploads("added", "converting", "converting")),
     ).toMatchObject({
@@ -43,7 +43,7 @@ describe("写真の転送と登録の全体の知らせ", () => {
     });
   });
 
-  test("追加できなかった写真は、次にできることごとに枚数を補足に出すこと", () => {
+  test("追加できなかった画像は、次にできることごとに枚数を補足に出すこと", () => {
     expect(
       uploadNotice(
         uploads(

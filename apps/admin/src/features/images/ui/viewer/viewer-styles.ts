@@ -1,5 +1,5 @@
-import { mediaLayout } from "@/ui/layout/media-layout";
-import { tv } from "@/ui/tv";
+import { mediaLayout } from "@analemma/ui/layout/media-layout";
+import { tv } from "@analemma/ui/tv";
 
 const viewer = tv({
   slots: {
@@ -27,7 +27,7 @@ const viewer = tv({
       "pointer-events-none loading-state-animation forced-colors:hidden",
     ],
     missing: [
-      "flex aspect-photo w-full flex-col items-center justify-center gap-2",
+      "flex aspect-image w-full flex-col items-center justify-center gap-2",
       "px-12 text-center text-fg-muted md:w-auto md:max-w-md",
     ],
     side: [
@@ -38,7 +38,7 @@ const viewer = tv({
     next: "right-0",
     control: [
       "flex size-control items-center justify-center rounded-full",
-      "bg-scrim/60 text-on-media outline outline-fg/20", // 暗い地の上でも写真の上でも、縁が見える
+      "bg-scrim/60 text-on-media outline outline-fg/20", // 暗い地の上でも画像の上でも、縁が見える
       "transition group-hover:bg-scrim",
       "group-focus-visible:bg-scrim group-focus-visible:outline-2 group-focus-visible:-outline-offset-2 group-focus-visible:outline-current",
     ],

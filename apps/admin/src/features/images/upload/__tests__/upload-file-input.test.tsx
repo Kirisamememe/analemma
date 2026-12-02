@@ -7,7 +7,7 @@ import { renderWithI18n } from "@/testing/render-with-i18n";
 
 afterEach(cleanup);
 
-test("キーボードでファイル選択を開き、複数の写真と、選び直した同じ写真を受け取る", async () => {
+test("キーボードでファイル選択を開き、複数の画像と、選び直した同じ画像を受け取る", async () => {
   const receive = mock<(files: readonly File[]) => void>();
   const user = userEvent.setup();
   const { container } = renderWithI18n(<UploadFileInput onFiles={receive} />);

@@ -1,0 +1,111 @@
+import type { MouseEvent, ReactNode, Ref } from "react";
+import { Link as AriaLink } from "react-aria-components";
+
+import { Icon } from "@analemma/ui/primitives/graphics";
+import { tv } from "@analemma/ui/tv";
+
+const link = tv({
+  base: "rounded-xs outline-hidden is-focus-shown:focus-ring",
+  variants: {
+    variant: {
+      inline: "text-fg underline underline-offset-2 is-hovered:decoration-2",
+      forward:
+        "inline-flex min-w-0 items-center gap-1 text-fg is-hovered:underline",
+      back: "inline-flex items-center gap-1 text-fg-muted transition is-hovered:text-fg",
+      block: "group block rounded-control transition is-pressed:state-pressed",
+    },
+  },
+});
+
+const chevron = tv({
+  base: "-ml-1 flex",
+});
+
+/** リンクに渡す値。 */
+export type LinkProps = {
+  /** リンクの説明を持つ要素の ID。 */
+  "aria-describedby"?: string | undefined;
+  /** 行き先。 */
+  href: string;
+  /** 取得を待つ間も focus を保つリンクの移動方法。 */
+  navigation?: {
+    /** 一時的に移動できないか。 */
+    disabled: boolean;
+    /** 通常のクリックで同じタブに行き先を開く。 */
+    open: () => void;
+  };
+  /** 見た目(文の中のリンクか、前後の画面へ移るリンクか、画像と文字のような中身を包むリンクか)。 */
+  variant?: "inline" | "back" | "forward" | "block";
+  /** リンクの中身(文言か、包む中身)。 */
+  children: ReactNode;
+  /** リンクの要素(focus を移すときに使う)。 */
+  ref?: Ref<HTMLAnchorElement> | undefined;
+};
+
+/** アプリの中を移るリンク。 */
+export const Link = ({
+  href,
+  navigation,
+  "aria-describedby": describedBy,
+  variant = "inline",
+  children,
+  ref,
+}: LinkProps): ReactNode => {
+  if (navigation !== undefined) {
+    const open = (event: MouseEvent<HTMLAnchorElement>): void => {
+      if (
+        navigation.disabled ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.shiftKey
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      navigation.open();
+    };
+
+    return (
+      <a
+        aria-describedby={describedBy}
+        aria-disabled={navigation.disabled || undefined}
+        className={link({
+          variant,
+          className: navigation.disabled
+            ? "focus-visible:focus-ring"
+            : "focus-visible:focus-ring active:state-pressed",
+        })}
+        href={navigation.disabled ? undefined : href}
+        ref={ref}
+        role={navigation.disabled ? "link" : undefined}
+        tabIndex={0}
+        onClick={open}
+      >
+        {children}
+      </a>
+    );
+  }
+
+  const description =
+    describedBy === undefined ? {} : { "aria-describedby": describedBy };
+
+  return (
+    <AriaLink
+      {...description}
+      className={link({ variant })}
+      href={href}
+      ref={ref}
+    >
+      {variant === "back" && (
+        <span className={chevron()}>
+          <Icon name="chevron-left" />
+        </span>
+      )}
+      {children}
+      {variant === "forward" && <Icon name="chevron-right" size="sm" />}
+    </AriaLink>
+  );
+};

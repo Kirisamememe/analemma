@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import {
   contract,
-  type FixedPageContent,
+  type PageModuleContent,
   type PublishedImageValue,
 } from "@analemma/contract";
 
@@ -43,19 +43,19 @@ const PAGE = {
   updatedAt: "2026-01-02T00:00:00.000Z",
 };
 
-const os = implement({ public: { fixedPages: contract.public.fixedPages } });
+const os = implement({ public: { pageModules: contract.public.pageModules } });
 
 const serveFakeCms = (
-  content: FixedPageContent,
+  content: PageModuleContent,
 ): ((request: Request) => Promise<Response>) => {
   const handler = new RPCHandler(
     os.router({
       public: {
-        fixedPages: {
-          list: os.public.fixedPages.list.handler(({ input }) => ({
-            pages: input.kind === "colophon" ? [] : [PAGE],
+        pageModules: {
+          list: os.public.pageModules.list.handler(({ input }) => ({
+            pageModules: input.kind === "colophon" ? [] : [PAGE],
           })),
-          get: os.public.fixedPages.get.handler(({ errors, input }) => {
+          get: os.public.pageModules.get.handler(({ errors, input }) => {
             if (input.slug !== "about") {
               throw errors.NOT_FOUND();
             }
@@ -81,18 +81,18 @@ const serveFakeCms = (
   };
 };
 
-const clientFor = (content: FixedPageContent): AnalemmaClient =>
+const clientFor = (content: PageModuleContent): AnalemmaClient =>
   createAnalemmaClient({
     url: "http://127.0.0.1:8788",
     fetch: serveFakeCms(content),
   });
 
-describe("公開している固定ページを引く", () => {
+describe("公開しているページモジュールを引く", () => {
   test("種類の定義で中身を検査し、推論した型で返すこと", async () => {
     const page = await clientFor({
       headline: "こんにちは",
       removed: "古い項目",
-    }).fixedPages.get(about, "about");
+    }).pageModules.get(about, "about");
 
     expect(page).toEqual({
       ...PAGE,
@@ -130,7 +130,7 @@ describe("公開している固定ページを引く", () => {
 
     const unavailable: PublishedImageValue = { available: false };
     const content = { album: { pages: [{ photo: unavailable }, {}] } };
-    const page = await clientFor(content).fixedPages.get(kind, "about");
+    const page = await clientFor(content).pageModules.get(kind, "about");
     expect(page?.content).toEqual(content);
     const photo = page?.content.album.pages[0]?.photo;
     expectTypeOf(photo).toEqualTypeOf<PublishedImageValue | undefined>();
@@ -147,10 +147,9 @@ describe("公開している固定ページを引く", () => {
       fields: { photo: image({ label: "写真" }) },
     });
 
-    const page = await clientFor({ photo: crypto.randomUUID() }).fixedPages.get(
-      kind,
-      "about",
-    );
+    const page = await clientFor({
+      photo: crypto.randomUUID(),
+    }).pageModules.get(kind, "about");
 
     expect(page?.content.photo).toEqual({ available: false });
   });
@@ -159,7 +158,7 @@ describe("公開している固定ページを引く", () => {
     const page = await clientFor({
       headline: "a",
       toc: true,
-    }).fixedPages.get(about, "about");
+    }).pageModules.get(about, "about");
 
     expect(page?.content).toEqual({
       headline: "a",
@@ -170,7 +169,7 @@ describe("公開している固定ページを引く", () => {
 
   test("無いページは undefined を返すこと", async () => {
     expect(
-      await clientFor({ headline: "a" }).fixedPages.get(about, "nothing"),
+      await clientFor({ headline: "a" }).pageModules.get(about, "nothing"),
     ).toBeUndefined();
   });
 
@@ -188,11 +187,11 @@ describe("公開している固定ページを引く", () => {
     });
 
     for (const slug of ["About", "about me", "../about", "", "a".repeat(101)]) {
-      expect(await client.fixedPages.get(about, slug)).toBeUndefined();
+      expect(await client.pageModules.get(about, slug)).toBeUndefined();
     }
 
     expect(requests).toEqual([]);
-    expect(await client.fixedPages.get(about, "about")).toBeDefined();
+    expect(await client.pageModules.get(about, "about")).toBeDefined();
     expect(requests).toHaveLength(1);
   });
 
@@ -204,9 +203,9 @@ describe("公開している固定ページを引く", () => {
     });
 
     expect(
-      clientFor({ headline: "a" }).fixedPages.get(other, "about"),
+      clientFor({ headline: "a" }).pageModules.get(other, "about"),
     ).rejects.toThrow();
-    expect(clientFor({}).fixedPages.get(about, "about")).rejects.toThrow();
+    expect(clientFor({}).pageModules.get(about, "about")).rejects.toThrow();
   });
 });
 
@@ -224,18 +223,18 @@ describe("CMS へのリクエスト", () => {
       },
     });
 
-    await client.fixedPages.get(about, "about");
-    await client.fixedPages.list();
+    await client.pageModules.get(about, "about");
+    await client.pageModules.list();
 
     expect(redirects).toEqual(["error", "error"]);
   });
 });
 
-describe("公開している固定ページの一覧", () => {
+describe("公開しているページモジュールの一覧", () => {
   test("種類で絞った一覧を返すこと", async () => {
     const client = clientFor({ headline: "a" });
 
-    expect(await client.fixedPages.list()).toEqual([PAGE]);
-    expect(await client.fixedPages.list({ kind: "colophon" })).toEqual([]);
+    expect(await client.pageModules.list()).toEqual([PAGE]);
+    expect(await client.pageModules.list({ kind: "colophon" })).toEqual([]);
   });
 });

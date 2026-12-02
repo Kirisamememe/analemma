@@ -1,0 +1,373 @@
+@theme static {
+  --animate-spin: spin 1s linear infinite;
+  --animate-pulse: pulse 1.5s ease-in-out infinite;
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
+}
+
+:root {
+  --overlay-exit-duration: 150ms;
+}
+
+@utility dialog-backdrop-animation {
+  @variant is-entering {
+    animation: backdrop-in var(--transition-duration-normal)
+      var(--ease-standard);
+  }
+
+  @variant is-exiting {
+    animation: backdrop-out var(--overlay-exit-duration) var(--ease-exit)
+      forwards;
+  }
+}
+
+@utility modal-title-animation {
+  animation: condense-modal-title auto linear both;
+  animation-timeline: scroll(nearest block);
+  animation-range: 0px 32px;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-timing-function: steps(1, end);
+  }
+}
+
+@keyframes condense-modal-title {
+  from {
+    font-size: var(--text-xl);
+    line-height: var(--leading-3xl);
+  }
+
+  to {
+    font-size: var(--text-lg);
+    line-height: var(--leading-2xl);
+  }
+}
+
+@utility overlay-panel-animation {
+  --overlay-closed-scale: 0.97;
+  transform-origin: var(--trigger-anchor-point, center);
+
+  @media (prefers-reduced-motion: reduce) {
+    --overlay-closed-scale: 1;
+  }
+
+  @variant is-entering {
+    animation: overlay-in var(--transition-duration-normal) var(--ease-standard);
+  }
+
+  @variant is-exiting {
+    animation: overlay-out var(--overlay-exit-duration) var(--ease-exit)
+      forwards;
+  }
+}
+
+@utility nav-drawer-panel-animation {
+  --nav-drawer-closed-translate: -100%;
+  --nav-drawer-closed-opacity: 1;
+
+  @media (prefers-reduced-motion: reduce) {
+    --nav-drawer-closed-translate: 0%;
+    --nav-drawer-closed-opacity: 0;
+  }
+
+  @variant is-entering {
+    animation: nav-drawer-in var(--transition-duration-normal)
+      var(--ease-standard);
+  }
+
+  @variant is-exiting {
+    animation: nav-drawer-out var(--overlay-exit-duration) var(--ease-exit)
+      forwards;
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    background-color: transparent;
+  }
+}
+
+@keyframes backdrop-out {
+  to {
+    background-color: transparent;
+  }
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+    scale: var(--overlay-closed-scale);
+  }
+}
+
+@keyframes overlay-out {
+  to {
+    opacity: 0;
+    scale: var(--overlay-closed-scale);
+  }
+}
+
+@keyframes nav-drawer-in {
+  from {
+    translate: var(--nav-drawer-closed-translate);
+    opacity: var(--nav-drawer-closed-opacity);
+  }
+}
+
+@keyframes nav-drawer-out {
+  to {
+    translate: var(--nav-drawer-closed-translate);
+    opacity: var(--nav-drawer-closed-opacity);
+  }
+}
+
+@utility toast-animation {
+  :root:active-view-transition-type(toast) & {
+    view-transition-name: match-element;
+    view-transition-class: toast;
+  }
+}
+
+:root:active-view-transition-type(toast) {
+  view-transition-name: none;
+  --toast-transition-offset: -0.5rem;
+
+  &::view-transition {
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    --toast-transition-offset: 0px;
+  }
+}
+
+::view-transition-new(.toast):only-child {
+  animation: toast-in var(--transition-duration-normal) var(--ease-standard)
+    both;
+}
+
+::view-transition-old(.toast):only-child {
+  animation: toast-out var(--overlay-exit-duration) var(--ease-exit) both;
+}
+
+::view-transition-group(.toast) {
+  animation-duration: var(--transition-duration-normal);
+  animation-timing-function: var(--ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: none;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--toast-transition-offset);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    translate: 0 var(--toast-transition-offset);
+  }
+}
+
+@utility list-move-animation {
+  :root:active-view-transition-type(list-move) & {
+    view-transition-name: var(--transition-name, match-element);
+    view-transition-class: list-move;
+  }
+}
+
+:root:active-view-transition-type(list-move) {
+  view-transition-name: none;
+
+  &::view-transition {
+    pointer-events: none;
+  }
+}
+
+::view-transition-group(.list-move) {
+  animation-duration: var(--transition-duration-normal);
+  animation-timing-function: var(--ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: none;
+  }
+}
+
+::view-transition-new(.list-move):only-child {
+  animation: list-move-in var(--transition-duration-normal) var(--ease-standard)
+    both;
+}
+
+::view-transition-old(.list-move):only-child {
+  animation: list-move-out var(--overlay-exit-duration) var(--ease-exit) both;
+}
+
+@keyframes list-move-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes list-move-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@utility image-tile-enter-animation {
+  animation: image-tile-enter var(--transition-duration-normal)
+    var(--ease-standard);
+}
+
+@keyframes image-tile-enter {
+  from {
+    opacity: 0;
+    translate: 0 0.25rem;
+  }
+}
+
+@utility page-enter-animation {
+  --page-enter-offset: 1.25rem;
+
+  @media (prefers-reduced-motion: reduce) {
+    --page-enter-offset: 0rem;
+  }
+
+  animation: page-enter 300ms ease-out;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--page-enter-offset);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-enter-from="right"] [data-entered] {
+    animation: enter-from-right var(--transition-duration-normal)
+      var(--ease-standard);
+  }
+
+  [data-enter-from="left"] [data-entered] {
+    animation: enter-from-left var(--transition-duration-normal)
+      var(--ease-standard);
+  }
+}
+
+@keyframes enter-from-right {
+  from {
+    translate: 100% 0;
+  }
+}
+
+@keyframes enter-from-left {
+  from {
+    translate: -100% 0;
+  }
+}
+
+@utility scroll-thumb-animation {
+  opacity: 0;
+  transition: opacity var(--transition-duration-fast) var(--ease-exit);
+
+  &[data-active],
+  &:focus-visible,
+  &:active {
+    opacity: 1;
+  }
+}
+
+@utility navigation-progress-animation {
+  display: none;
+  opacity: 0;
+  transition:
+    opacity var(--overlay-exit-duration) var(--ease-exit)
+      var(--navigation-progress-linger),
+    display var(--overlay-exit-duration) var(--navigation-progress-linger)
+      allow-discrete;
+  --navigation-progress-linger: 100ms;
+
+  &[data-active] {
+    display: block;
+    opacity: 1;
+    transition: none;
+  }
+}
+
+@utility navigation-progress-indicator-animation {
+  width: 40%;
+  animation: navigation-progress 1.2s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    width: 100%;
+    animation: none;
+  }
+}
+
+@keyframes navigation-progress {
+  from {
+    translate: -100%;
+  }
+
+  to {
+    translate: 250%;
+  }
+}
+
+@utility loading-state-animation {
+  animation: loading-state-in var(--transition-duration-normal)
+    var(--ease-standard) var(--loading-state-delay) both;
+  --loading-state-delay: 150ms;
+}
+
+@keyframes loading-state-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@utility skeleton-animation {
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--color-fg) 6%, transparent),
+      transparent
+    );
+    content: "";
+    translate: -100%;
+    animation: skeleton-shimmer 1.6s ease-in-out 3;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      display: none;
+    }
+  }
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    translate: 100%;
+  }
+}

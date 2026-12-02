@@ -1,6 +1,11 @@
 import { useState } from "react";
 
 import {
+  useFailureToast,
+  useShowToast,
+} from "@analemma/ui/primitives/overlays";
+
+import {
   hasUnsavedChanges,
   isValidImageText,
   toImageText,
@@ -21,7 +26,6 @@ import {
   IMAGES_QUERY_KEY,
   updateImagePage,
 } from "@/queries/images-query";
-import { useFailureToast, useShowToast } from "@/ui/primitives/overlays";
 
 const INVALID: Readonly<Record<"title" | "description" | "alt", MessageKey>> = {
   title: "imageDetail.invalidTitle",

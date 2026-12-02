@@ -136,6 +136,9 @@ contract を4つのアクセス区分に分け、server ではそれぞれの ba
 - `migrate()` は、migration が空でも、`drizzle` という PostgreSQL のスキーマと `__drizzle_migrations` テーブルを作る。DB への CREATE 権限が要るので、ロールは DB の持ち主にする。開発とテストでは、server も同じロールでつなぐ。本番で実行用のロールを DML だけに絞るかは、本番の置き場所と一緒に決める。
 - migration は drizzle-kit(`bun run db:generate`)で `src/db/migrations/` に書き出す。Drizzle の `migrate()` は、フォルダが無いと失敗する。
 - テーブル定義を変えて migration を生成し忘れると、テストの DB にも本番にも新しい形が入らない。`src/db/__tests__/schema-drift.test.ts` が、migration のフォルダを一時的なフォルダに写して `drizzle-kit generate` を流し、差分が出ないこと(新しい migration が書かれないこと)を確かめる。リポジトリの migration のフォルダには書かない。drizzle-kit の設定は `drizzle.config.ts` を読み込んで `out` だけを差し替え、設定を写さない。
+- 表を改名する migration は、index と制約(主キー・一意・外部キー)の名前も、新しい表の名前で付く名前にそろえる。PostgreSQL は表を改名しても、これらの名前を変えない。そのままにすると、新しく作った DB と、migration を順に適用した DB で名前が食い違う。PostgreSQL 18 が付ける NOT NULL の制約(`<表>_<列>_not_null`)も改名する。
+  - 作り方:`bun run db:generate --name <名前> --hints '<JSON>'` で、表と index の改名(`ALTER TABLE … RENAME TO`・`ALTER INDEX … RENAME TO`)を非対話で生成する。`--custom` は snapshot に何も残さず、schema-drift のテストが新しい migration を求めるので使わない。drizzle-kit は名前を決めていない制約の改名を書かないので、`ALTER TABLE … RENAME CONSTRAINT` を `migration.sql` に書き足し、主キー・一意・外部キーの改名を、`snapshot.json` に `op: "rename"` の delta として足す(足さないと、snapshot が古い名前を持ち続け、drizzle-kit が後で書く `DROP CONSTRAINT` が、DB に無い名前を指す。NOT NULL の制約は snapshot に無い)。
+  - 列を改名するときも、NOT NULL を残すなら、`<表>_<列>_not_null` の制約を新しい列の名前に改名する。PostgreSQL 18 は列を改名しても、この名前を変えない。
 - bytea の列は、Drizzle の `bytea` ではなく `src/db/bytes.ts` の型で読み書きする。Drizzle の `bytea` は Node の `Buffer` の型を持つ。feature のコードは Web 標準の `Uint8Array` で書くので、読むときに `Uint8Array` に写す。
 - `src/db/migrations/` は生成物なので、フォルダの名前と数の検査と、oxfmt の整形から外している(理由は `tooling/DECISIONS.md` の「フォルダの整理」)。このフォルダは、`drizzle.config.ts` の `out`・`MIGRATIONS_FOLDER`・structure の検査の除外・`.oxfmtrc.json` の4か所に書くので、そろっていることをテストで確かめる。
 

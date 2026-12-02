@@ -1,5 +1,7 @@
 import { type ReactNode, type Ref, useCallback, useRef } from "react";
 
+import { Modal, ModalSection } from "@analemma/ui/primitives/overlays";
+
 import {
   type PickerSelection,
   useImageSelection,
@@ -8,14 +10,13 @@ import {
   ChoiceConditionsContext,
   SelectionSourceContext,
 } from "./image-choice-context";
-import { ImagesSection } from "./images-section";
 import { ImageChoice } from "./picker/image-choice";
+import { ImagePickerBody } from "./picker/image-picker-body";
 import { SelectionActions } from "./picker/selection-actions";
 import { SelectionStatus } from "./picker/selection-status";
 
 import { useTranslate } from "@/i18n/use-translate";
 import type { ImageSummary } from "@/queries/images-query";
-import { Modal, ModalSection } from "@/ui/primitives/overlays";
 
 type ImagePickerProps = PickerSelection & {
   /** 選択を取り消す。 */
@@ -67,8 +68,8 @@ export const ImagePicker = (props: ImagePickerProps): ReactNode => {
       <SelectionSourceContext value={source}>
         <ChoiceConditionsContext value={conditions}>
           <ModalSection>
-            <ImagesSection
-              singleChoice={source.mode === "single"}
+            <ImagePickerBody
+              singleChoice={props.mode === "single"}
               fallbackFocus={cancel}
               renderChoice={renderChoice}
             />

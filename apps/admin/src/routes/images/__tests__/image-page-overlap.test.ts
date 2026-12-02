@@ -7,7 +7,7 @@ import { renderApp } from "@/testing/render-app";
 
 afterEach(cleanup);
 
-test("別のタブでタイトル順とタグが変わった写真を、後のページの位置とタグで表示する", async () => {
+test("別のタブでタイトル順とタグが変わった画像を、後のページの位置とタグで表示する", async () => {
   const tag = { name: "山", id: "019b0000-0000-7000-8000-00000000000a" };
 
   const server = createImageRoutes({
@@ -30,10 +30,10 @@ test("別のタブでタイトル順とタグが変わった写真を、後の�
       },
     },
   });
-  const photo = await screen.findByRole("link", { name: /A00$/v });
+  const image = await screen.findByRole("link", { name: /A00$/v });
   const [changed] = server.images();
 
-  if (changed === undefined) throw new Error("タイトルを変える写真が必要です");
+  if (changed === undefined) throw new Error("タイトルを変える画像が必要です");
 
   server.routes["admin/images/update"]({
     id: changed.id,
@@ -50,7 +50,7 @@ test("別のタブでタイトル順とタグが変わった写真を、後の�
   const links = within(list).getAllByRole("link");
   expect(links).toHaveLength(52);
   expect(links.at(-1)).toBe(renamed);
-  expect(renamed).toBe(photo);
+  expect(renamed).toBe(image);
   expect(document.activeElement).toBe(
     within(list).getByRole("link", { name: /A50$/v }),
   );

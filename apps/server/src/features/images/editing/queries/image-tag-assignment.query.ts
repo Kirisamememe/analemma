@@ -2,7 +2,8 @@ import { and, eq } from "drizzle-orm";
 
 import type { ContractInputs } from "@analemma/contract";
 
-import { imageTag, imageTagAssignment } from "@/db/schema/image-tags";
+import { imageTagAssignment } from "@/db/schema/image-tags";
+import { tag } from "@/db/schema/tag";
 import { lockImage } from "@/features/images/queries/images.query";
 import type { DatabaseExecutor } from "@/platform/database";
 
@@ -18,13 +19,13 @@ export const changeImageTag = async (
 ) => {
   if (!(await lockImage(tx, id))) return false;
 
-  const [tag] = await tx
-    .select({ id: imageTag.id })
-    .from(imageTag)
-    .where(eq(imageTag.id, tagId))
+  const [existing] = await tx
+    .select({ id: tag.id })
+    .from(tag)
+    .where(eq(tag.id, tagId))
     .for("key share");
 
-  if (!tag) return false;
+  if (!existing) return false;
 
   if (change === "add") {
     await tx

@@ -11,9 +11,9 @@ import {
 } from "@/test-client";
 
 const seedLibrary = async (server: TestClient) => {
-  const { imageTags } = server.client.admin;
-  const coast = await imageTags.create({ name: "海" });
-  const winter = await imageTags.create({ name: "冬" });
+  const { tags } = server.client.admin;
+  const coast = await tags.create({ name: "海" });
+  const winter = await tags.create({ name: "冬" });
 
   const ids = await insertImages(server, [
     { title: "写真10" },

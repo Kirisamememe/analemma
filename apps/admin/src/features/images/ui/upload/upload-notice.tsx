@@ -1,17 +1,18 @@
 import type { ReactNode } from "react";
 
-import type { PhotoUpload } from "@/features/images/upload/logic/photo-uploads";
+import { Stack, Text } from "@analemma/ui/layout";
+import { Notice } from "@analemma/ui/primitives/notice";
+
+import type { ImageUpload } from "@/features/images/upload/logic/image-uploads";
 import { uploadNotice } from "@/features/images/upload/logic/upload-notice";
 import { useTranslate } from "@/i18n/use-translate";
-import { Stack, Text } from "@/ui/layout";
-import { Notice } from "@/ui/primitives/notice";
 
 type UploadNoticeProps = {
-  /** 送る写真の一覧。 */
-  uploads: readonly PhotoUpload[];
+  /** 送る画像の一覧。 */
+  uploads: readonly ImageUpload[];
 };
 
-/** 送った写真の全体の進み具合と、状態ごとに次にできること。 */
+/** 送った画像の全体の進み具合と、状態ごとに次にできること。 */
 export const UploadNotice = ({ uploads }: UploadNoticeProps): ReactNode => {
   const t = useTranslate();
   const notice = uploadNotice(uploads);

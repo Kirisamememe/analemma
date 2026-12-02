@@ -29,7 +29,7 @@ type SelectionChange = SelectionOptions & {
   checked: boolean;
 };
 
-/** 写真の選択・解除を反映した一覧を返す。 */
+/** 画像の選択・解除を反映した一覧を返す。 */
 export const changeSelection = (
   selected: ImageSelection,
   { image, checked, ...options }: SelectionChange,

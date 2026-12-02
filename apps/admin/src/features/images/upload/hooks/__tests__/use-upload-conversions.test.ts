@@ -5,11 +5,11 @@ import { useUploadConversions } from "@/features/images/upload/hooks/use-upload-
 import {
   type ConversionResult,
   withAdded,
-} from "@/features/images/upload/logic/photo-conversions";
+} from "@/features/images/upload/logic/image-conversions";
 import {
-  type PhotoUpload,
-  queuePhotos,
-} from "@/features/images/upload/logic/photo-uploads";
+  type ImageUpload,
+  queueImages,
+} from "@/features/images/upload/logic/image-uploads";
 import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { withAppProviders } from "@/testing/hook-wrappers";
@@ -34,7 +34,7 @@ const setUp = async () => {
     throw new Error("画像が2枚必要です");
   }
 
-  const queued = queuePhotos([], {
+  const queued = queueImages([], {
     files: [new File(["x"], "a.jpg"), new File(["x"], "b.jpg")],
     maxBytes: 10,
   });
@@ -51,13 +51,13 @@ const render = (
   props: Parameters<typeof useUploadConversions>[0],
 ) =>
   renderHook(
-    (uploads: readonly PhotoUpload[]) => {
+    (uploads: readonly ImageUpload[]) => {
       useUploadConversions({ ...props, uploads });
     },
     { initialProps: props.uploads, wrapper: withAppProviders(app) },
   );
 
-test("変換中の写真が無ければ、何も取り直さない", async () => {
+test("変換中の画像が無ければ、何も取り直さない", async () => {
   const { app, onSettled, gets } = await setUp();
 
   render(app, { uploads: [], onSettled, pollMs: POLL_MS });
@@ -66,7 +66,7 @@ test("変換中の写真が無ければ、何も取り直さない", async () =>
   expect(gets()).toEqual([]);
 });
 
-test("いちばん先に受け取られた変換中の写真を取り直し、変換を終えたら結果を渡す", async () => {
+test("いちばん先に受け取られた変換中の画像を取り直し、変換を終えたら結果を渡す", async () => {
   const { server, app, earlier, uploads, onSettled, gets } = await setUp();
 
   render(app, { uploads, onSettled, pollMs: POLL_MS });

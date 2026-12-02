@@ -1,13 +1,13 @@
 import { z } from "zod";
 
 import { adminAccess } from "../access-errors";
+import { tagId } from "../tags/tag-values";
 import {
   imageListCursor,
   imageListFilter,
   imageListOptions,
   imageListPage,
 } from "./image-list";
-import { imageTagId } from "./image-tag-values";
 import {
   adminImage,
   imageAlt,
@@ -18,7 +18,7 @@ import {
 } from "./image-values";
 
 const byId = z.object({ id: imageId });
-const tagSelection = byId.extend({ tagId: imageTagId });
+const tagSelection = byId.extend({ tagId });
 const existingTag = adminAccess.errors({ NOT_FOUND: { status: 404 } });
 
 /** 管理画面で画像を扱う procedure の contract。 */

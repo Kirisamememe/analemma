@@ -11,9 +11,9 @@ test("作り物の一覧も同じタイトルを ID で並べ、次のページ�
   ]).images();
 
   const first = imagePage(images, { order: "title", limit: 1 });
-  const [photo] = first.images;
+  const [image] = first.images;
 
-  if (photo === undefined || first.nextCursor === null) {
+  if (image === undefined || first.nextCursor === null) {
     throw new Error("画像が必要です");
   }
 
@@ -23,7 +23,7 @@ test("作り物の一覧も同じタイトルを ID で並べ、次のページ�
     limit: 1,
   });
 
-  expect(browseNeighbors(images, { id: photo.id, order: "title" })).toEqual({
+  expect(browseNeighbors(images, { id: image.id, order: "title" })).toEqual({
     output: { previous: null, next: next.images[0]?.id ?? null },
   });
   expect(imageCounts(images, { tags: "untagged" }).byStatus).toEqual([

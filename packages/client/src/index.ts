@@ -26,11 +26,9 @@ export {
 export {
   type AnalemmaClient,
   type AnalemmaClientOptions,
-  type FixedPage,
-  type FixedPageFilter,
-  type FixedPageSummary,
+  type PageModule,
+  type PageModuleFilter,
+  type PageModuleSummary,
   type PublishedImage,
-  type PublishedSeries,
-  type SeriesSummary,
   createAnalemmaClient,
 } from "./public-api/create-analemma-client";

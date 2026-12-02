@@ -6,21 +6,21 @@ test.each([
   {
     label:
       "React から名前や別名で import した effect と、default import した React から呼ぶ effect",
-    file: "src/raw-effects.ts",
+    file: "admin/src/raw-effects.ts",
     lines: [10, 11, 12, 13, 19],
   },
   {
     label: "一覧にある hook の中の、入れ子の関数にある effect",
-    file: "src/nested-effect.ts",
+    file: "admin/src/nested-effect.ts",
     lines: [8],
   },
   {
     label: ".storybook で namespace import から呼ぶ effect",
-    file: ".storybook/story-hook.ts",
+    file: "storybook/.storybook/story-hook.ts",
     lines: [5],
   },
 ])("$label に診断を出すこと", ({ file, lines }) => {
-  const { diagnostics } = lintFixture(`invalid/apps/admin/${file}`);
+  const { diagnostics } = lintFixture(`invalid/apps/${file}`);
 
   expect<readonly number[]>(
     diagnostics
@@ -96,7 +96,7 @@ describe("1ファイルに component を1つ", () => {
     (folder) => {
       expect(
         multipleComponentsIn(
-          `invalid/apps/admin/src/ui/${folder}/two-components.tsx`,
+          `invalid/packages/ui/src/${folder}/two-components.tsx`,
         ),
       ).toBe(1);
     },
@@ -115,9 +115,9 @@ describe("1ファイルに component を1つ", () => {
 
   test.each([
     "invalid/apps/admin/src/testing/two-wrappers.tsx",
-    "invalid/apps/admin/src/ui/patterns/__stories__/two-components.stories.tsx",
-    "valid/apps/admin/src/ui/patterns/__tests__/one-component.test.tsx",
-    "valid/apps/admin/src/ui/patterns/one-component.tsx",
+    "invalid/apps/storybook/src/ui/patterns/two-components.stories.tsx",
+    "valid/packages/ui/src/patterns/__tests__/one-component.test.tsx",
+    "valid/packages/ui/src/patterns/one-component.tsx",
   ])("%s には診断を出さないこと", (file) => {
     expect(multipleComponentsIn(file)).toBe(0);
   });
@@ -125,7 +125,7 @@ describe("1ファイルに component を1つ", () => {
 
 test("React の書き方をそろえるルールが、当たる書き方ごとに診断を出すこと", () => {
   const { diagnostics } = lintFixture(
-    "invalid/apps/admin/src/ui/patterns/strict-react.tsx",
+    "invalid/packages/ui/src/patterns/strict-react.tsx",
   );
 
   const codes = new Set(diagnostics.map(({ code }) => code));
@@ -154,10 +154,10 @@ const literalsIn = (file: string): readonly number[] =>
 
 test("文言を受け取る属性に直接書いた文言を止め、class や空の alt は止めないこと", () => {
   expect(
-    literalsIn("invalid/apps/admin/src/ui/patterns/strict-react.tsx"),
+    literalsIn("invalid/packages/ui/src/patterns/strict-react.tsx"),
   ).toEqual([31, 32]);
   expect(
-    literalsIn("valid/apps/admin/src/ui/patterns/one-component.tsx"),
+    literalsIn("valid/packages/ui/src/patterns/one-component.tsx"),
   ).toEqual([]);
 });
 
@@ -168,21 +168,21 @@ test("閉じるボタンや送信中の名前を受ける props に直接書い�
 });
 
 const tooDeepIn = (file: string): number =>
-  lintFixture(`invalid/apps/admin/src/${file}`).diagnostics.filter(
+  lintFixture(`invalid/${file}`).diagnostics.filter(
     ({ code }) => code === "react(jsx-max-depth)",
   ).length;
 
 test("JSX の深さは、部品を組むだけの場所では4段、feature の ui では5段、共通の ui では6段までにすること", () => {
-  expect(tooDeepIn("features/depth/five-deep.tsx")).toBe(1);
-  expect(tooDeepIn("features/depth/ui/five-deep.tsx")).toBe(0);
-  expect(tooDeepIn("features/depth/ui/six-deep.tsx")).toBe(1);
-  expect(tooDeepIn("ui/layout/six-deep.tsx")).toBe(0);
+  expect(tooDeepIn("apps/admin/src/features/depth/five-deep.tsx")).toBe(1);
+  expect(tooDeepIn("apps/admin/src/features/depth/ui/five-deep.tsx")).toBe(0);
+  expect(tooDeepIn("apps/admin/src/features/depth/ui/six-deep.tsx")).toBe(1);
+  expect(tooDeepIn("packages/ui/src/layout/six-deep.tsx")).toBe(0);
 });
 
 test("components の部品でも、JSX の深さは、ui の外では4段、ui では5段までにすること", () => {
-  expect(tooDeepIn("components/depth/five-deep.tsx")).toBe(1);
-  expect(tooDeepIn("components/depth/ui/five-deep.tsx")).toBe(0);
-  expect(tooDeepIn("components/depth/ui/six-deep.tsx")).toBe(1);
+  expect(tooDeepIn("apps/admin/src/components/depth/five-deep.tsx")).toBe(1);
+  expect(tooDeepIn("apps/admin/src/components/depth/ui/five-deep.tsx")).toBe(0);
+  expect(tooDeepIn("apps/admin/src/components/depth/ui/six-deep.tsx")).toBe(1);
 });
 
 const COMPLEX = "JSX の中の出し分けの条件に";
@@ -247,13 +247,13 @@ const redundantRolesIn = (file: string): number =>
 describe("要素が元から持つ role", () => {
   test('ol に書いた role="list" に診断を出すこと', () => {
     expect(
-      redundantRolesIn("invalid/apps/admin/src/ui/layout/redundant-role.tsx"),
+      redundantRolesIn("invalid/packages/ui/src/layout/redundant-role.tsx"),
     ).toBe(1);
   });
 
   test('ul に書いた role="list" には診断を出さないこと', () => {
     expect(
-      redundantRolesIn("valid/apps/admin/src/ui/layout/plain-list.tsx"),
+      redundantRolesIn("valid/packages/ui/src/layout/plain-list.tsx"),
     ).toBe(0);
   });
 });

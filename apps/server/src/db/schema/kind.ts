@@ -1,6 +1,6 @@
 import { jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
-/** 公開サイトから送られた、固定ページの種類の定義のテーブル。 */
+/** 公開サイトから送られた、ページモジュールの種類の定義のテーブル。 */
 export const kind = pgTable("kind", {
   name: text("name").primaryKey(),
   label: text("label").notNull(),

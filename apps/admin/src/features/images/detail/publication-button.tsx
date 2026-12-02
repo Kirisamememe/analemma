@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 
+import { Cluster } from "@analemma/ui/layout";
+import { Button } from "@analemma/ui/primitives/button";
+import { Dialog } from "@analemma/ui/primitives/overlays";
+
 import { usePublication } from "./hooks/use-publication";
 
 import { useTranslate } from "@/i18n/use-translate";
 import type { AdminImage } from "@/queries/image-query";
-import { Cluster } from "@/ui/layout";
-import { Button } from "@/ui/primitives/button";
-import { Dialog } from "@/ui/primitives/overlays";
 
 /** 公開と非公開を切り替えるボタンに渡す値。 */
 type PublicationButtonProps = {

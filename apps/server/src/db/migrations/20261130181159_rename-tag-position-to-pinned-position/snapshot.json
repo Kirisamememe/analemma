@@ -1,0 +1,64 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "01b8f8d5-04b0-493c-991d-61521f7cf7b6",
+  "prevIds": [
+    "cfa6edec-a7c6-4fba-826e-d27e7466bff6"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tag",
+        "position"
+      ],
+      "writes": [
+        "s|col|public.tag.position",
+        "n|col|public.tag.position",
+        "s|col|public.tag.pinned_position",
+        "n|col|public.tag.pinned_position"
+      ],
+      "reads": [
+        "n|tbl|public.tag",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tag",
+        "pinned_position"
+      ],
+      "writes": [
+        "s|colprop|public.tag.pinned_position.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.tag",
+        "n|sch|public",
+        "n|col|public.tag.pinned_position"
+      ],
+      "sqlHash": "3760940c863767d4"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"tag\",\"position\"]",
+      "set": {
+        "name": "pinned_position"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"tag\",\"pinned_position\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { imageTagId } from "./image-tag-values";
+import { tagId } from "../tags/tag-values";
 import { imageId, imageTitle } from "./image-values";
 
 /** 画像一覧のタグの条件。 */
@@ -8,7 +8,7 @@ export const imageListFilter = z.object({
   tags: z
     .union([
       z.literal("untagged"),
-      z.array(imageTagId.toLowerCase()).transform((ids) => [...new Set(ids)]),
+      z.array(tagId.toLowerCase()).transform((ids) => [...new Set(ids)]),
     ])
     .optional()
     .describe("タグ無しは untagged。タグの ID を省くか空にすると全件。"),

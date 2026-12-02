@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 
+import { TextField } from "@analemma/ui/primitives/form-fields";
+
 import { checkPasskeyName } from "./logic/check-passkey-name";
 
 import { useTranslate } from "@/i18n/use-translate";
-import { TextField } from "@/ui/primitives/form-fields";
 
 /** パスキーの名前の入力欄に渡す値。 */
 type PasskeyNameFieldProps = {

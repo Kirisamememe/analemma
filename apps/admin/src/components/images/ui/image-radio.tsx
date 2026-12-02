@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 
-import { Icon } from "@/ui/primitives/graphics";
-import { tv } from "@/ui/tv";
+import { Icon } from "@analemma/ui/primitives/graphics";
+import { tv } from "@analemma/ui/tv";
 
 const radio = tv({
   slots: {
@@ -21,7 +21,7 @@ const radio = tv({
   },
 });
 
-/** 写真の上に選択状態を表示する radio。 */
+/** 画像の上に選択状態を表示する radio。 */
 export const ImageRadio = ({
   checked = false,
   disabled,

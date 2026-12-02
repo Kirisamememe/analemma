@@ -34,7 +34,7 @@ test("未選択の間は取得せず、画像を選んだときだけ取得す�
   );
 });
 
-test("上の帯と写真の欄が同じ画像を待っても、画像の取得は一度だけ送る", async () => {
+test("上の帯と画像の欄が同じ画像を待っても、画像の取得は一度だけ送る", async () => {
   const server = createImageRoutes([{ title: "港の灯り" }]);
   const id = server.images()[0]?.id ?? "";
   const app = createTestApp({ path: "/", routes: server.routes });

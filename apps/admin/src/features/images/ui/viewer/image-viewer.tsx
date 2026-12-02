@@ -1,22 +1,23 @@
 import { type ReactNode, useRef } from "react";
 
-import { usePhotoGestures } from "../hooks/use-photo-gestures";
-import { photoEnds } from "../logic/photo-ends";
+import { Text } from "@analemma/ui/layout";
+import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
+
+import { useImageGestures } from "../hooks/use-image-gestures";
+import { imageEnds } from "../logic/image-ends";
 import { SideLink } from "./side-link";
-import { ViewerPhoto } from "./viewer-photo";
+import { ViewerImage } from "./viewer-image";
 import { ViewerProgress } from "./viewer-progress";
 import { viewerStyle as style } from "./viewer-styles";
 
 import type { DeliveryImages } from "@/components/images/logic/delivery-image";
 import { useTranslate } from "@/i18n/use-translate";
-import { Text } from "@/ui/layout";
-import { Icon, Spinner } from "@/ui/primitives/graphics";
 
 /** 前後の画像へ移るリンク。 */
 export type Neighbor = {
   /** 移る先。 */
   readonly href: string;
-  /** 次の写真を待っていて、この向きの移動を受け付けないか。 */
+  /** 次の画像を待っていて、この向きの移動を受け付けないか。 */
   readonly disabled?: boolean;
   /** リンクのアクセシブルな名前。 */
   readonly label: string;
@@ -26,31 +27,31 @@ export type Neighbor = {
   readonly onKeyboardNavigate?: (() => void) | undefined;
 };
 
-/** 情報と一緒に表示する前に、読み込んでおく写真。 */
-export type PendingPhoto = {
+/** 情報と一緒に表示する前に、読み込んでおく画像。 */
+export type PendingImage = {
   /** 画像の ID。 */
   id: string;
   /** 配信用の画像の候補。 */
   images: DeliveryImages;
-  /** 写真の代替テキスト。 */
+  /** 画像の代替テキスト。 */
   alt: string;
 };
 
-/** 写真を見る画面に渡す値。 */
+/** 画像を見る画面に渡す値。 */
 type ImageViewerProps = {
   /** 表示している画像の ID。 */
-  photoId?: string;
-  /** 読み込みを待っている写真。 */
-  pending?: PendingPhoto | undefined;
-  /** 写真や情報の取得を待つ間の案内。 */
+  imageId?: string;
+  /** 読み込みを待っている画像。 */
+  pending?: PendingImage | undefined;
+  /** 画像や情報の取得を待つ間の案内。 */
   waiting?: string | undefined;
-  /** 写真を送った向き。 */
+  /** 画像を送った向き。 */
   direction?: "previous" | "next" | undefined;
   /** 画像を切り替えられるときに呼ぶ関数。 */
   onSettled?: ((id: string) => void) | undefined;
   /** 配信用の画像(幅の昇順)。 */
   images: DeliveryImages;
-  /** 写真の alt。 */
+  /** 画像の alt。 */
   alt: string;
   /** 配信用の画像が無いときに出す文言。 */
   missing: string;
@@ -66,9 +67,9 @@ type ImageViewerProps = {
   children: ReactNode;
 };
 
-/** 写真を大きく表示し、写真の情報を添える画面。 */
+/** 画像を大きく表示し、画像の情報を添える画面。 */
 export const ImageViewer = ({
-  photoId,
+  imageId,
   pending,
   waiting,
   direction,
@@ -84,14 +85,14 @@ export const ImageViewer = ({
 }: ImageViewerProps): ReactNode => {
   const t = useTranslate();
 
-  const { controlsVisible, handlers } = usePhotoGestures(onSwipe, {
-    photoId,
+  const { controlsVisible, handlers } = useImageGestures(onSwipe, {
+    imageId,
     disabled: waiting !== undefined,
   });
 
-  const panelPhoto = useRef<string>(undefined);
-  const shown = photoEnds(images);
-  const upcoming = pending && photoEnds(pending.images);
+  const panelImage = useRef<string>(undefined);
+  const shown = imageEnds(images);
+  const upcoming = pending && imageEnds(pending.images);
 
   const missingIcon = isPending ? (
     <Spinner />
@@ -100,9 +101,9 @@ export const ImageViewer = ({
   );
 
   const resetScroll = (panel: HTMLElement | null): void => {
-    if (panel === null || panelPhoto.current === photoId) return;
+    if (panel === null || panelImage.current === imageId) return;
 
-    panelPhoto.current = photoId;
+    panelImage.current = imageId;
     panel.scrollTo({ top: 0, behavior: "instant" });
   };
 
@@ -120,17 +121,17 @@ export const ImageViewer = ({
             <Text as="span">{missing}</Text>
           </output>
         ) : (
-          <ViewerPhoto
+          <ViewerImage
             alt={alt}
             images={images}
-            key={photoId ?? shown.smallest.url}
+            key={imageId ?? shown.smallest.url}
             direction={direction}
             largest={shown.largest}
             smallest={shown.smallest}
           />
         )}
         {pending && upcoming && (
-          <ViewerPhoto
+          <ViewerImage
             key={pending.id}
             alt={pending.alt}
             images={pending.images}

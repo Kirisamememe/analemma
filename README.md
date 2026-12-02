@@ -6,19 +6,24 @@
 
 ## 構成
 
-| 名前     | 役割                                                                | 場所                                  |
-| -------- | ------------------------------------------------------------------- | ------------------------------------- |
-| Analemma | CMS の本体。Bun で動く                                              | `apps/server`                         |
-| Stilus   | 管理画面。React の SPA                                              | `apps/admin`                          |
-| —        | API の contract(zod のスキーマと型)                                 | `packages/contract`                   |
-| —        | 公開サイト向けの型付き SDK と、種類の定義を送る CLI(npm で公開する) | `packages/client`(`@analemma/client`) |
-| —        | 開発のツール(lint の自作のルール、git の hook)                      | `tooling`                             |
+| 名前     | 役割                                                                | 場所                                                    |
+| -------- | ------------------------------------------------------------------- | ------------------------------------------------------- |
+| Analemma | CMS の本体。Bun で動く                                              | `apps/server`                                           |
+| Stilus   | 管理画面。React の SPA                                              | `apps/admin`                                            |
+| —        | Storybook。管理画面の部品と画面を、配色と言語ごとに見比べる         | `apps/storybook`                                        |
+| —        | デザインシステム。管理画面と Storybook のアプリが、ソースのまま読む | `packages/ui`(`@analemma/ui`)                           |
+| —        | 記事の本文(Markdown と directive)の文法と解析                       | `packages/markdown-parser`(`@analemma/markdown-parser`) |
+| —        | 記事の本文の編集(ソースエディタと WYSIWYG エディタ)                 | `packages/markdown-editor`(`@analemma/markdown-editor`) |
+| —        | 本文で使う directive の定義(画像)。解析と編集に渡す                 | `packages/directives`(`@analemma/directives`)           |
+| —        | API の contract(zod のスキーマと型)                                 | `packages/contract`                                     |
+| —        | 公開サイト向けの型付き SDK と、種類の定義を送る CLI(npm で公開する) | `packages/client`(`@analemma/client`)                   |
+| —        | 開発のツール(lint の自作のルール、git の hook)                      | `tooling`                                               |
 
 - フォルダの名前とパッケージ名は役割の名前にする。Analemma・Stilus は愛称で、README・ログ・画面の表示に使う。
 - 公開サイト(Amayadori)は別のリポジトリで、`@analemma/client` だけを使う。
 - 本番は server のプロセス1つで、外部用のポートから `/api`・配信用の画像(`/media/`)・管理画面の静的ファイルを同じ origin で配信する(`ADMIN_DIST_DIR` に管理画面のビルドを指定する)。公開 API は、サーバーの外から届かない内部用のポートで、公開サイトのサーバーにだけ返す。本番の置き場所は、まだ決めていない。手元で本番の形を試す手順は、下の「本番の形で試す」にある。
 
-決めたことの理由は、関係するコードに一番近いフォルダの `DECISIONS.md` にある(リポジトリ全体は [DECISIONS.md](DECISIONS.md))。エージェント向けの指示は `AGENTS.md`。
+決めたことの理由は、関係するコードに一番近いフォルダの `DECISIONS.md` にある(リポジトリ全体は [DECISIONS.md](DECISIONS.md))。これから作るものを含む全体の設計は `docs/design/` にある(コンテンツモデルは [content-model.md](docs/design/content-model.md)、本文とエディタは [editor.md](docs/design/editor.md))。エージェント向けの指示は `AGENTS.md`。
 
 ## 開発
 
@@ -40,16 +45,19 @@ brew install libheif ffmpeg
 bun run check
 ```
 
-| コマンド             | 中身                                                                                                                                                                                                                                          |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bun run check`      | 整形の確認・lint・型検査・テストを順に流す。server のテストが読む場所(`apps/server/`・`packages/`・直下の共有のファイル)に触れていない変更では、server のテストを流さない。`--all` を付けると全部流す(CI は、同じ中身を job に分けて全部流す) |
-| `bun run format`     | oxfmt で整形する                                                                                                                                                                                                                              |
-| `bun run lint:fix`   | Oxlint で自動で直せるものを直す                                                                                                                                                                                                               |
-| `bun run typecheck`  | リポジトリの直下の tsconfig と、各ワークスペースの tsconfig を検査する                                                                                                                                                                        |
-| `bun run test`       | `bun run test:root` と `bun run test:admin` を順に流す                                                                                                                                                                                        |
-| `bun run test:root`  | テスト用の PostgreSQL を Docker Compose で起動し、migration を適用したテンプレートの DB を用意してから、`bun test` を流す(server・`packages/`・tooling と、管理画面の `__tests__/` のテスト)                                                  |
-| `bun run test:admin` | 管理画面の `src/` のテストを、`apps/admin` で流す                                                                                                                                                                                             |
-| `bun run review`     | ブランチを、観点を1つ選んでレビューする(観点ごとに、Codex CLI か Antigravity の CLI で流す。進め方は `AGENTS.md` の「ブランチとレビュー」)                                                                                                    |
+| コマンド                 | 中身                                                                                                                                                                                                                                                                       |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run check`          | 整形の確認・lint・型検査・テストを順に流す。server のテストが読む場所(`apps/server/`・`packages/contract/`・`packages/client/`・直下の共有のファイル)に触れていない変更では、server のテストを流さない。`--all` を付けると全部流す(CI は、同じ中身を job に分けて全部流す) |
+| `bun run format`         | oxfmt で整形する                                                                                                                                                                                                                                                           |
+| `bun run lint:fix`       | Oxlint で自動で直せるものを直す                                                                                                                                                                                                                                            |
+| `bun run typecheck`      | リポジトリの直下の tsconfig と、各ワークスペースの tsconfig を検査する                                                                                                                                                                                                     |
+| `bun run test`           | `bun run test:root`・`bun run test:admin`・`bun run test:ui`・`bun run test:storybook` を順に流す                                                                                                                                                                          |
+| `bun run test:root`      | テスト用の PostgreSQL を Docker Compose で起動し、migration を適用したテンプレートの DB を用意してから、`bun test` を流す(server・`packages/`・tooling と、管理画面と Storybook のアプリの `__tests__/` のテスト)                                                          |
+| `bun run test:storybook` | Storybook のアプリの `src/` のテストを、`apps/storybook` で流す                                                                                                                                                                                                            |
+| `bun run test:ui`        | ui の package の `src/` のテストを、`packages/ui` で流す                                                                                                                                                                                                                   |
+| `bun run test:admin`     | 管理画面の `src/` のテストを、`apps/admin` で流す                                                                                                                                                                                                                          |
+| `bun run storybook`      | Storybook を `http://localhost:6006` で起動する                                                                                                                                                                                                                            |
+| `bun run review`         | ブランチを、観点を1つ選んでレビューする(観点ごとに、Codex CLI か Antigravity の CLI で流す。進め方は `AGENTS.md` の「ブランチとレビュー」)                                                                                                                                 |
 
 server を手元で動かすときは、開発用の PostgreSQL を起動し、migration を適用してから起動する。
 
@@ -207,7 +215,7 @@ bun --cwd=apps/admin run dev
    bun --env-file="$HOME/analemma-trial/amayadori.env" run start
    ```
 
-9. 管理画面の「固定ページ」で、送った種類のページを作って公開する。`http://127.0.0.1:13000` の一覧に出て、開くとページが描かれる。
+9. 管理画面の「ページモジュール」で、送った種類のページモジュールを作って公開する。`http://127.0.0.1:13000` の一覧に出て、開くとページが描かれる。
 10. 試し終えたら、server と Amayadori を止め(Ctrl-C)、PostgreSQL のコンテナを消す。
 
     ```bash

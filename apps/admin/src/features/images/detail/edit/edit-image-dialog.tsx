@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { Dialog } from "@analemma/ui/primitives/overlays";
+
 import { DiscardDialog } from "./discard-dialog";
 import { EditImageForm } from "./edit-image-form";
 import {
@@ -8,7 +10,6 @@ import {
 } from "./hooks/use-edit-image";
 
 import { useTranslate } from "@/i18n/use-translate";
-import { Dialog } from "@/ui/primitives/overlays";
 
 /** 画像のタイトル・説明・alt を編集する Dialog。 */
 export const EditImageDialog = (props: EditImageDialogProps): ReactNode => {

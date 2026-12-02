@@ -1,0 +1,35 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "21e33ba0-aa1c-42e3-be7f-38a42e15b79e",
+  "prevIds": [
+    "c748532e-5211-47c0-99fc-8090e7c341ac"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "fixed_page",
+        "position"
+      ],
+      "writes": [
+        "s|col|public.fixed_page.position",
+        "n|col|public.fixed_page.position",
+        "e|col|public.fixed_page.position"
+      ],
+      "reads": [
+        "n|tbl|public.fixed_page",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"fixed_page\",\"position\"]"
+    }
+  ]
+}

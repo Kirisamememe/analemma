@@ -105,7 +105,18 @@ describe("findChangedFiles", () => {
     expect(findChangedFiles(root)).toContain("apps/server/src/moved.ts");
   });
 
-  test("main もフェーズのブランチも無ければ、分からないとする", () => {
+  test("hotfix のブランチに先に入った変更は返さない", () => {
+    const root = makeRepository("hotfix");
+
+    git(root, "update-ref", "refs/remotes/origin/main", "HEAD");
+    commit(root, "apps/server/src/app.ts");
+    git(root, "update-ref", "refs/remotes/origin/hotfix/20261129", "HEAD");
+    commit(root, "tooling/check/changed.ts");
+
+    expect(findChangedFiles(root)).toEqual(["tooling/check/changed.ts"]);
+  });
+
+  test("main も、フェーズや hotfix のブランチも無ければ、分からないとする", () => {
     const root = makeRepository("no-base");
 
     write(root, { path: "apps/admin/src/a.ts" });

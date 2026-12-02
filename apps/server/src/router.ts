@@ -4,6 +4,17 @@ import { contract } from "@analemma/contract";
 
 import type { RequestContext } from "@/context";
 import {
+  addArticleTag,
+  createArticle,
+  deleteArticle,
+  getArticle,
+  listArticles,
+  publishArticle,
+  removeArticleTag,
+  unpublishArticle,
+  updateArticle,
+} from "@/features/articles";
+import {
   getReauthenticationOptions,
   getSession,
   logOut,
@@ -35,26 +46,7 @@ import {
   listDropboxPhotos,
   startDropboxImport,
 } from "@/features/dropbox";
-import {
-  createFixedPage,
-  deleteFixedPage,
-  updateFixedPage,
-  getFixedPage,
-  listFixedPages,
-  reorderFixedPages,
-  getPublishedFixedPage,
-  listPublishedFixedPages,
-  publishFixedPage,
-  unpublishFixedPage,
-} from "@/features/fixed-pages";
 import { getHealth } from "@/features/health/get-health";
-import {
-  createImageTag,
-  deleteImageTag,
-  listImageTags,
-  renameImageTag,
-  reorderImageTags,
-} from "@/features/image-tags";
 import {
   addImageTag,
   removeImageTag,
@@ -72,19 +64,25 @@ import {
 } from "@/features/images";
 import { getKind, listKinds, pushKinds } from "@/features/kinds";
 import {
-  getPublishedSeries,
-  listPublishedSeries,
-  getSeries,
-  listSeries,
-  createSeries,
-  updateSeries,
-  deleteSeries,
-  publishSeries,
-  unpublishSeries,
-  addSeriesImages,
-  removeSeriesImages,
-  reorderSeriesImages,
-} from "@/features/series";
+  createPageModule,
+  deletePageModule,
+  updatePageModule,
+  getPageModule,
+  listPageModules,
+  getPublishedPageModule,
+  listPublishedPageModules,
+  publishPageModule,
+  unpublishPageModule,
+} from "@/features/page-modules";
+import {
+  createTag,
+  deleteTag,
+  listTags,
+  pinTag,
+  renameTag,
+  reorderPinnedTags,
+  unpinTag,
+} from "@/features/tags";
 import {
   adminProcedures,
   authProcedures,
@@ -96,6 +94,17 @@ export const router = implement(contract)
   .$context<RequestContext>()
   .router({
     admin: adminProcedures.router({
+      articles: {
+        list: listArticles,
+        get: getArticle,
+        create: createArticle,
+        update: updateArticle,
+        publish: publishArticle,
+        unpublish: unpublishArticle,
+        addTag: addArticleTag,
+        removeTag: removeArticleTag,
+        delete: deleteArticle,
+      },
       deployTokens: {
         list: listDeployTokens,
         issue: issueDeployToken,
@@ -110,15 +119,14 @@ export const router = implement(contract)
         startImport: startDropboxImport,
         getImport: getDropboxImport,
       },
-      fixedPages: {
-        list: listFixedPages,
-        get: getFixedPage,
-        create: createFixedPage,
-        update: updateFixedPage,
-        publish: publishFixedPage,
-        unpublish: unpublishFixedPage,
-        reorder: reorderFixedPages,
-        delete: deleteFixedPage,
+      pageModules: {
+        list: listPageModules,
+        get: getPageModule,
+        create: createPageModule,
+        update: updatePageModule,
+        publish: publishPageModule,
+        unpublish: unpublishPageModule,
+        delete: deletePageModule,
       },
       images: {
         list: listImages,
@@ -134,13 +142,6 @@ export const router = implement(contract)
         removeTag: removeImageTag,
         delete: deleteImage,
       },
-      imageTags: {
-        list: listImageTags,
-        create: createImageTag,
-        rename: renameImageTag,
-        reorder: reorderImageTags,
-        delete: deleteImageTag,
-      },
       kinds: { list: listKinds, get: getKind },
       passkeys: {
         list: listPasskeys,
@@ -149,23 +150,20 @@ export const router = implement(contract)
         rename: renamePasskey,
         delete: deletePasskey,
       },
-      series: {
-        get: getSeries,
-        list: listSeries,
-        create: createSeries,
-        update: updateSeries,
-        delete: deleteSeries,
-        publish: publishSeries,
-        unpublish: unpublishSeries,
-        addImages: addSeriesImages,
-        removeImages: removeSeriesImages,
-        reorder: reorderSeriesImages,
-      },
       session: {
         get: getSession,
         reauthenticationOptions: getReauthenticationOptions,
         logOut,
         logOutAll: logOutAllSessions,
+      },
+      tags: {
+        list: listTags,
+        create: createTag,
+        rename: renameTag,
+        pin: pinTag,
+        unpin: unpinTag,
+        reorderPinned: reorderPinnedTags,
+        delete: deleteTag,
       },
     }),
     auth: authProcedures.router({
@@ -174,12 +172,11 @@ export const router = implement(contract)
     }),
     deploy: deployProcedures.router({ kinds: { push: pushKinds } }),
     public: {
-      fixedPages: {
-        list: listPublishedFixedPages,
-        get: getPublishedFixedPage,
+      pageModules: {
+        list: listPublishedPageModules,
+        get: getPublishedPageModule,
       },
       health: { get: getHealth },
       images: { get: getPublishedImage },
-      series: { get: getPublishedSeries, list: listPublishedSeries },
     },
   });

@@ -1,4 +1,8 @@
-const SERVER_DIRECTORIES = ["apps/server/", "packages/"];
+const SERVER_DIRECTORIES = [
+  "apps/server/",
+  "packages/contract/",
+  "packages/client/",
+];
 
 const SERVER_FILES = new Set([
   "bun.lock",

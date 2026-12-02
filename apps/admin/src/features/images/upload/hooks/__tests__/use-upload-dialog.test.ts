@@ -9,7 +9,7 @@ import { withAppProviders } from "@/testing/hook-wrappers";
 
 afterEach(cleanup);
 
-test("閉じても選んだ写真を保ち、別の写真に入力の誤りがあればその写真へ戻れる", async () => {
+test("閉じても選んだ画像を保ち、別の画像に入力の誤りがあればその画像へ戻れる", async () => {
   const app = createTestApp({
     path: "/images",
     routes: createImageRoutes([]).routes,
@@ -21,12 +21,12 @@ test("閉じても選んだ写真を保ち、別の写真に入力の誤りが�
     wrapper: withAppProviders(app),
   });
 
-  const photos = ["a.jpg", "b.jpg"].map(
+  const images = ["a.jpg", "b.jpg"].map(
     (name) => new File(["a"], name, { type: "image/jpeg" }),
   );
 
   act(() => {
-    result.current.receive(photos);
+    result.current.receive(images);
   });
   expect(result.current.isOpen).toBe(true);
   expect(result.current.isUploading).toBe(true);
@@ -62,7 +62,7 @@ test("閉じても選んだ写真を保ち、別の写真に入力の誤りが�
   expect(result.current.selected).toBeUndefined();
 });
 
-test("追加できなかった写真があれば完了の前に確かめ、戻れば原稿を保ち、破棄を選んだら保存できた写真だけを残す", async () => {
+test("追加できなかった画像があれば完了の前に確かめ、戻れば原稿を保ち、破棄を選んだら保存できた画像だけを残す", async () => {
   const server = createImageRoutes();
   const ready = Promise.withResolvers<undefined>();
   const save = Promise.withResolvers<undefined>();

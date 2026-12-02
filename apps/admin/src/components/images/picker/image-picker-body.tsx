@@ -1,0 +1,45 @@
+import { type ReactNode, type RefObject, useRef } from "react";
+
+import { Stack } from "@analemma/ui/layout";
+
+import { useImageFilter } from "../filters/hooks/use-image-filter";
+import { ImageFilters } from "../filters/image-filters";
+import { ImagesSection } from "../images-section";
+import type { GalleryOptions } from "../list/gallery-options";
+
+type ImagePickerBodyProps = Pick<
+  GalleryOptions,
+  "singleChoice" | "renderChoice"
+> & {
+  /** 選べる画像が無いときの focus の戻り先。 */
+  fallbackFocus: RefObject<HTMLButtonElement | null>;
+};
+
+/** 画像を選ぶ Dialog の絞り込みと一覧。 */
+export const ImagePickerBody = ({
+  singleChoice,
+  fallbackFocus,
+  renderChoice,
+}: ImagePickerBodyProps): ReactNode => {
+  const all = useRef<HTMLButtonElement>(null);
+  const { options, change, clear } = useImageFilter(all);
+  const onClearFilters = options.tags === undefined ? undefined : clear;
+
+  return (
+    <Stack gap={4}>
+      <ImageFilters
+        all={all}
+        options={options}
+        onClear={clear}
+        onChange={change}
+      />
+      <ImagesSection
+        options={options}
+        singleChoice={singleChoice}
+        fallbackFocus={fallbackFocus}
+        renderChoice={renderChoice}
+        onClearFilters={onClearFilters}
+      />
+    </Stack>
+  );
+};

@@ -123,7 +123,7 @@ describe("createFakeApi", () => {
   });
 });
 
-test("写真の進み具合を作り物の送信から通知し、ほかの procedure では通知しない", async () => {
+test("画像の進み具合を作り物の送信から通知し、ほかの procedure では通知しない", async () => {
   const progress: number[] = [];
 
   const { api } = createFakeApi({}, (report) => {
@@ -134,11 +134,11 @@ test("写真の進み具合を作り物の送信から通知し、ほかの proc
     onUploadProgress: (fraction: number) => progress.push(fraction),
   };
 
-  const photo = new File(["photo"], "lake.jpg", { type: "image/jpeg" });
+  const file = new File(["image"], "lake.jpg", { type: "image/jpeg" });
 
   expect(
     await api.admin.images
-      .upload({ photo }, { context })
+      .upload({ photo: file }, { context })
       .catch((error: unknown) => error),
   ).toMatchObject({ code: "NOT_FOUND" });
   expect(progress).toEqual([0.42]);

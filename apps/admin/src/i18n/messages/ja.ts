@@ -3,82 +3,83 @@ import type { Translation } from "@/i18n/translation";
 /** 日本語の訳。 */
 export const ja = {
   // ---------------------------------------------
-  // 写真の画面と、固定ページの編集
+  // 画像の画面と、ページモジュールの編集
   // ---------------------------------------------
-  "imageViewer.info": "写真の情報",
-  "imageViewer.loading": "写真を読み込んでいます。",
-  "imageViewer.loadFailed": "写真を読み込めませんでした",
-  "fixedPageEditor.new": "新しい固定ページ",
-  "fixedPageEditor.edit": "固定ページを編集",
-  "fixedPageEditor.chooseKind": "種類を選択",
-  "fixedPageEditor.addKindTitle": "固定ページの種類を追加するには",
-  "fixedPageEditor.addKindSummary":
+  "imageViewer.info": "画像の情報",
+  "imageViewer.loading": "画像を読み込んでいます。",
+  "imageViewer.loadFailed": "画像を読み込めませんでした",
+  "pageModuleEditor.new": "新しいページモジュール",
+  "pageModuleEditor.edit": "ページモジュールを編集",
+  "pageModuleEditor.chooseKind": "種類を選択",
+  "pageModuleEditor.addKindTitle": "ページモジュールの種類を追加するには",
+  "pageModuleEditor.addKindSummary":
     "公開サイトの定義ファイルに種類を追加し、デプロイ時に CMS へ送ります。",
-  "fixedPageEditor.addKindExample": "定義の書き方とコマンド例",
-  "fixedPageEditor.defineKind":
+  "pageModuleEditor.addKindExample": "定義の書き方とコマンド例",
+  "pageModuleEditor.defineKind":
     "公開サイトの定義ファイルで、@analemma/client の defineKind を使って種類を定義し、default export の配列に加えます。",
-  "fixedPageEditor.refreshAfterDeploy":
+  "pageModuleEditor.refreshAfterDeploy":
     "送信に成功したら、この画面を再読み込みして追加した種類を選びます。",
-  "fixedPageEditor.deployKind":
+  "pageModuleEditor.deployKind":
     "公開サイトのデプロイ時に、ANALEMMA_URL に CMS の内部 URL、ANALEMMA_DEPLOY_TOKEN にデプロイ用のトークンを設定して、定義を送ります。次の例のパスは、定義ファイルに合わせてください。",
-  "fixedPageEditor.emptyKinds": "選べる種類がありません",
-  "fixedPageEditor.kindGone": "この種類はもうありません。",
-  "fixedPageEditor.pageGone": "この固定ページはもうありません。",
-  "fixedPageEditor.loadFailed": "固定ページを読み込めませんでした",
-  "fixedPageEditor.kindRefreshFailed": "種類の定義を更新できませんでした。",
-  "fixedPageEditor.kindsRefreshFailed": "種類の一覧を更新できませんでした。",
-  "fixedPageEditor.reloadKinds": "再読み込み",
-  "fixedPageEditor.kindsLoadFailed": "種類を読み込めませんでした",
-  "fixedPageEditor.kindLoadFailed": "種類の定義を読み込めませんでした",
-  "fixedPageEditor.kindLoadFailedDescription":
+  "pageModuleEditor.emptyKinds": "選べる種類がありません",
+  "pageModuleEditor.kindGone": "この種類はもうありません。",
+  "pageModuleEditor.pageGone": "このページモジュールはもうありません。",
+  "pageModuleEditor.loadFailed": "ページモジュールを読み込めませんでした",
+  "pageModuleEditor.kindRefreshFailed": "種類の定義を更新できませんでした。",
+  "pageModuleEditor.kindsRefreshFailed": "種類の一覧を更新できませんでした。",
+  "pageModuleEditor.reloadKinds": "再読み込み",
+  "pageModuleEditor.kindsLoadFailed": "種類を読み込めませんでした",
+  "pageModuleEditor.kindLoadFailed": "種類の定義を読み込めませんでした",
+  "pageModuleEditor.kindLoadFailedDescription":
     "中身の項目は、種類の定義から作ります。接続を確かめてから、もう一度試してください。",
-  "fixedPageEditor.slug": "slug",
-  "fixedPageEditor.title": "タイトル",
-  "fixedPageEditor.guide.slug":
+  "pageModuleEditor.slug": "slug",
+  "pageModuleEditor.title": "タイトル",
+  "pageModuleEditor.guide.slug":
     "半角の英小文字と数字を使い、語の間はハイフン1つでつなげます。100文字までです",
-  "fixedPageEditor.invalidSlug": "slug の文字と長さを確認してください。",
-  "fixedPageEditor.invalidTitle":
+  "pageModuleEditor.invalidSlug": "slug の文字と長さを確認してください。",
+  "pageModuleEditor.invalidTitle":
     "タイトルは1〜200文字で、改行を使わずに入力してください。",
-  "fixedPageEditor.slugTaken": "この slug は、ほかの固定ページが使っています。",
-  "fixedPageEditor.save": "保存",
-  "fixedPageEditor.saving": "固定ページを保存しています",
-  "fixedPageEditor.saved": "固定ページを更新しました。",
-  "fixedPageEditor.created": "固定ページを作成しました。",
-  "fixedPageEditor.saveFailed":
-    "固定ページを保存できませんでした。もう一度試してください。",
-  "fixedPageEditor.invalidContent":
+  "pageModuleEditor.slugTaken":
+    "この slug は、ほかのページモジュールが使っています。",
+  "pageModuleEditor.save": "保存",
+  "pageModuleEditor.saving": "ページモジュールを保存しています",
+  "pageModuleEditor.saved": "ページモジュールを更新しました。",
+  "pageModuleEditor.created": "ページモジュールを作成しました。",
+  "pageModuleEditor.saveFailed":
+    "ページモジュールを保存できませんでした。もう一度試してください。",
+  "pageModuleEditor.invalidContent":
     "保存できない値があります。誤りの出た欄を直してください。",
-  "fixedPageEditor.updatedFields":
+  "pageModuleEditor.updatedFields":
     "項目が更新されました。入力を手元に控えてから、ページを読み込み直してください。",
-  "fixedPageEditor.changedKind":
+  "pageModuleEditor.changedKind":
     "種類の定義が変わった可能性があります。読み込み直して項目を確認してください。",
-  "fixedPageEditor.issue.type": "入力してください。",
-  "fixedPageEditor.issue.format": "値の形式を確認してください。",
-  "fixedPageEditor.issue.choice": "選択肢から選んでください。",
-  "fixedPageEditor.issue.large": "長すぎます。",
-  "fixedPageEditor.issue.small": "短すぎます。",
-  "fixedPageEditor.issue.other": "値を確認してください。",
-  "fixedPageEditor.item": "{{label}} {{position}}",
-  "fixedPageEditor.up": "{{label}} {{position}} を上へ",
-  "fixedPageEditor.down": "{{label}} {{position}} を下へ",
-  "fixedPageEditor.remove": "{{label}} {{position}} を削除",
-  "fixedPageEditor.add": "{{label}}を追加",
-  "fixedPageEditor.addLimit": "追加できるのは{{limit}}件までです",
-  "fixedPageEditor.backToList": "固定ページの一覧",
-  "fixedPageEditor.delete": "固定ページを削除",
-  "fixedPageEditor.leaveTitle": "保存していない変更があります",
-  "fixedPageEditor.leaveDescription":
+  "pageModuleEditor.issue.type": "入力してください。",
+  "pageModuleEditor.issue.format": "値の形式を確認してください。",
+  "pageModuleEditor.issue.choice": "選択肢から選んでください。",
+  "pageModuleEditor.issue.large": "長すぎます。",
+  "pageModuleEditor.issue.small": "短すぎます。",
+  "pageModuleEditor.issue.other": "値を確認してください。",
+  "pageModuleEditor.item": "{{label}} {{position}}",
+  "pageModuleEditor.up": "{{label}} {{position}} を上へ",
+  "pageModuleEditor.down": "{{label}} {{position}} を下へ",
+  "pageModuleEditor.remove": "{{label}} {{position}} を削除",
+  "pageModuleEditor.add": "{{label}}を追加",
+  "pageModuleEditor.addLimit": "追加できるのは{{limit}}件までです",
+  "pageModuleEditor.backToList": "ページモジュールの一覧",
+  "pageModuleEditor.delete": "ページモジュールを削除",
+  "pageModuleEditor.leaveTitle": "保存していない変更があります",
+  "pageModuleEditor.leaveDescription":
     "この画面を離れると、保存していない変更は失われます。",
-  "fixedPageEditor.stay": "編集を続ける",
-  "fixedPageEditor.leave": "変更を破棄",
-  "fixedPageEditor.guide.url": "http:// か https:// で始まる URL を入力します",
-  "fixedPageEditor.unboundIssue": "({{path}}:{{message}})",
-  "fixedPageEditor.newDescription":
+  "pageModuleEditor.stay": "編集を続ける",
+  "pageModuleEditor.leave": "変更を破棄",
+  "pageModuleEditor.guide.url": "http:// か https:// で始まる URL を入力します",
+  "pageModuleEditor.unboundIssue": "({{path}}:{{message}})",
+  "pageModuleEditor.newDescription":
     "種類を選び、slug・タイトル・中身を入力します。",
-  "fixedPageEditor.kindOf": "種類:{{kind}}",
-  "fixedPageEditor.editReady": "編集フォームを表示しました。",
-  "fixedPageEditor.formReady": "作成フォームを表示しました。",
-  "fixedPageEditor.chooseAgain": "種類を選び直す",
+  "pageModuleEditor.kindOf": "種類:{{kind}}",
+  "pageModuleEditor.editReady": "編集フォームを表示しました。",
+  "pageModuleEditor.formReady": "作成フォームを表示しました。",
+  "pageModuleEditor.chooseAgain": "種類を選び直す",
   // ---------------------------------------------
   // 共通の部品と、画面の枠
   // ---------------------------------------------
@@ -156,15 +157,35 @@ export const ja = {
   "security.description":
     "この管理画面へのログインに使う、パスキーとセッション。",
   "tagManager.title": "タグ管理",
-  "tagManager.tags": "タグ",
-  "tagManager.count": "{{count}}件",
-  "tagManager.images": "{{count}}枚",
+  "tagManager.description":
+    "画像などを整理するためのタグ。ページの構成に使うタグは固定して並べ替えられます。名前の変更と、使っていないタグの削除もできます。",
+  "tagManager.manage": "タグ管理",
+  "tagManager.pinnedTitle": "固定タグ",
+  "tagManager.regularTitle": "タグ",
+  "tagManager.pin": "固定",
+  "tagManager.unpin": "外す",
+  "tagManager.pinTag": "{{name}}を固定",
+  "tagManager.unpinTag": "{{name}}の固定を外す",
+  "tagManager.pinning": "固定中",
+  "tagManager.unpinning": "解除中",
+  "tagManager.pinned": "「{{name}}」を固定しました。",
+  "tagManager.unpinned": "「{{name}}」の固定を外しました。",
+  "tagManager.unpinBlockedTitle": "「{{name}}」の固定は外せません",
+  "tagManager.unpinBlockedDescription":
+    "このタグはページモジュールのコレクションの条件に使われています。先にページモジュール側の条件から外してください。",
+  "tagManager.unpinBlockedClose": "了解",
+  "tagManager.usageImages": "画像 {{count}}",
+  "tagManager.unusedLabel": "未使用",
+  "tagManager.usageSeparator": "・",
   "tagManager.add": "タグを追加",
+  "tagManager.added": "「{{name}}」を追加しました。",
   "tagManager.name": "タグ名",
   "tagManager.rename": "タグの名前を変更",
+  "tagManager.renamed": "「{{name}}」に名前を変更しました。",
   "tagManager.renameTag": "{{name}}の名前を変更",
   "tagManager.deleteTag": "{{name}}を削除",
   "tagManager.deleteTitle": "「{{name}}」を削除しますか？",
+  "tagManager.deleted": "「{{name}}」を削除しました。",
   "tagManager.unused": "このタグが付いた画像はありません。",
   "tagManager.confirmDelete": "削除する",
   "tagManager.duplicate": "同じ名前のタグがあります",
@@ -174,11 +195,15 @@ export const ja = {
   "tagManager.inUse": "このタグが付いた画像があるため、削除できません。",
   "tagManager.editFailed":
     "タグの変更を保存できませんでした。もう一度試してください。",
-  "tagManager.loadFailed": "タグを読み込めませんでした",
+  "tagManager.pinFailed":
+    "タグの固定状態を変えられませんでした。もう一度試してください。",
   "tagManager.orderMismatch":
-    "タグが増減しました。新しい一覧でもう一度並べ替えてください。",
+    "固定タグがほかで変わったため、最新の一覧を読み込み直しました。",
   "tagManager.reorderFailed":
-    "タグの並び順を保存できませんでした。もう一度試してください。",
+    "固定タグの並びを保存できませんでした。もう一度試してください。",
+  "tagManager.loadFailed": "タグを読み込めませんでした",
+  "tagManager.emptyTitle": "タグはまだありません",
+  "tagManager.emptyDescription": "作ったタグは、ここに並びます。",
   "passkeys.title": "パスキー",
   "passkeys.add": "パスキーを追加",
   "passkeys.addDescription":
@@ -259,50 +284,43 @@ export const ja = {
   "deployTokens.failed":
     "操作できませんでした。時間をおいて、もう一度試してください。",
   // ---------------------------------------------
-  // 固定ページ
+  // ページモジュール
   // ---------------------------------------------
-  "fixedPages.title": "固定ページ",
-  "fixedPages.description": "About など、公開サイトに置くページ。",
-  "fixedPages.loadFailed": "固定ページを読み込めませんでした",
-  "fixedPages.emptyTitle": "固定ページはまだありません",
-  "fixedPages.emptyDescription": "作った固定ページは、ここに並びます。",
-  "fixedPages.reorderHint":
-    "左の取っ手をドラッグすると、並び順を変えられます。",
-  "fixedPages.savingOrder": "並び順を保存しています",
-  "fixedPages.reordered": "並び順を保存しました。",
-  "fixedPages.orderMismatch":
-    "ほかで固定ページが増えたか減ったため、並び順を保存できませんでした。一覧を読み込み直したので、もう一度並べ直してください。",
-  "fixedPages.reorderFailed":
-    "並び順を保存できませんでした。もう一度試してください。",
-  "fixedPages.published": "公開中",
-  "fixedPages.unpublished": "非公開",
-  "fixedPages.details": "{{slug}}・{{kind}}・{{updated}} に更新",
-  "fixedPages.publish": "公開する",
-  "fixedPages.unpublish": "非公開にする",
-  "fixedPages.publishPage": "「{{title}}」を公開する",
-  "fixedPages.unpublishPage": "「{{title}}」を非公開にする",
-  "fixedPages.publishDone": "「{{title}}」を公開しました。",
-  "fixedPages.unpublishDone": "「{{title}}」を非公開にしました。",
-  "fixedPages.gone":
+  "pageModules.title": "ページモジュール",
+  "pageModules.description":
+    "公開サイトのページや、ページの部品になるコンテンツ。",
+  "pageModules.loadFailed": "ページモジュールを読み込めませんでした",
+  "pageModules.emptyTitle": "ページモジュールはまだありません",
+  "pageModules.emptyDescription": "作ったページモジュールは、ここに並びます。",
+  "pageModules.published": "公開中",
+  "pageModules.unpublished": "非公開",
+  "pageModules.details": "{{slug}}・{{kind}}・{{updated}} に更新",
+  "pageModules.publish": "公開する",
+  "pageModules.unpublish": "非公開にする",
+  "pageModules.publishPage": "「{{title}}」を公開する",
+  "pageModules.unpublishPage": "「{{title}}」を非公開にする",
+  "pageModules.publishDone": "「{{title}}」を公開しました。",
+  "pageModules.unpublishDone": "「{{title}}」を非公開にしました。",
+  "pageModules.gone":
     "「{{title}}」はもうありません。一覧を読み込み直しました。",
-  "fixedPages.publicationFailed":
+  "pageModules.publicationFailed":
     "「{{title}}」の公開状態を変えられませんでした。もう一度試してください。",
-  "fixedPages.edit": "編集",
-  "fixedPages.editPage": "「{{title}}」を編集",
-  "fixedPages.create": "新しい固定ページ",
-  "fixedPages.delete": "削除",
-  "fixedPages.deleteTitle": "「{{title}}」を削除しますか?",
-  "fixedPages.deleteDescription":
-    "削除した固定ページは元に戻せません。公開サイトからも見えなくなります。",
-  "fixedPages.cancel": "キャンセル",
-  "fixedPages.deleted": "「{{title}}」を削除しました。",
-  "fixedPages.deleteFailed":
-    "固定ページを削除できませんでした。もう一度試してください。",
-  "fixedPageEditor.imageAction": "{{action}}（{{target}}）",
-  "fixedPageEditor.chooseImage": "画像一覧から選ぶ",
-  "fixedPageEditor.replaceImage": "差し替える",
-  "fixedPageEditor.removeImage": "外す",
-  "fixedPageEditor.missingImage": "画像がありません",
+  "pageModules.edit": "編集",
+  "pageModules.editPage": "「{{title}}」を編集",
+  "pageModules.create": "新しいページモジュール",
+  "pageModules.delete": "削除",
+  "pageModules.deleteTitle": "「{{title}}」を削除しますか?",
+  "pageModules.deleteDescription":
+    "削除したページモジュールは元に戻せません。公開サイトからも見えなくなります。",
+  "pageModules.cancel": "キャンセル",
+  "pageModules.deleted": "「{{title}}」を削除しました。",
+  "pageModules.deleteFailed":
+    "ページモジュールを削除できませんでした。もう一度試してください。",
+  "pageModuleEditor.imageAction": "{{action}}（{{target}}）",
+  "pageModuleEditor.chooseImage": "画像一覧から選ぶ",
+  "pageModuleEditor.replaceImage": "差し替える",
+  "pageModuleEditor.removeImage": "外す",
+  "pageModuleEditor.missingImage": "画像がありません",
   // ---------------------------------------------
   // 画像
   // ---------------------------------------------
@@ -311,28 +329,28 @@ export const ja = {
   "imagePicker.selected": "選択中の画像 {{count}} 枚",
   "imagePicker.confirm": "選択を確定",
   "imagePicker.included": "追加済み",
-  "photoTags.label": "タグ",
-  "photoTags.add": "タグを付ける",
-  "photoTags.title": "写真に付けるタグ",
-  "photoTags.search": "タグを検索",
-  "photoTags.placeholder": "タグ名を入力",
-  "photoTags.noChoices": "選べるタグがありません",
-  "photoTags.create": "「{{name}}」を作成して付ける",
-  "photoTags.unselect": "{{name}}を選択から外す",
-  "photoTags.remove": "{{name}}をこの写真から外す",
-  "photoTags.loadFailed": "タグを読み込めませんでした",
-  "photoTags.nameTaken":
+  "imageTagEditor.label": "タグ",
+  "imageTagEditor.add": "タグを付ける",
+  "imageTagEditor.title": "画像に付けるタグ",
+  "imageTagEditor.search": "タグを検索",
+  "imageTagEditor.placeholder": "タグ名を入力",
+  "imageTagEditor.noChoices": "選べるタグがありません",
+  "imageTagEditor.create": "「{{name}}」を作成して付ける",
+  "imageTagEditor.unselect": "{{name}}を選択から外す",
+  "imageTagEditor.remove": "{{name}}をこの画像から外す",
+  "imageTagEditor.loadFailed": "タグを読み込めませんでした",
+  "imageTagEditor.nameTaken":
     "同じ名前のタグが既にあります。候補から選んでください。",
-  "photoTags.gone": "画像またはタグが見つかりません。",
-  "photoTags.changeFailed": "タグを変更できませんでした。",
-  "imageUpload.title": "写真を追加",
-  "imageUpload.add": "写真を追加",
-  "imageUpload.selectPhoto": "編集する写真",
-  "imageUpload.previousPhoto": "前の写真",
-  "imageUpload.nextPhoto": "次の写真",
+  "imageTagEditor.gone": "画像またはタグが見つかりません。",
+  "imageTagEditor.changeFailed": "タグを変更できませんでした。",
+  "imageUpload.title": "画像を追加",
+  "imageUpload.add": "画像を追加",
+  "imageUpload.selectImage": "編集する画像",
+  "imageUpload.previousImage": "前の画像",
+  "imageUpload.nextImage": "次の画像",
   "imageUpload.noPreview": "プレビューなし",
   "imageUpload.position": "{{current}} / {{total}}",
-  "imageUpload.editPhoto": "編集する写真を表示",
+  "imageUpload.editImage": "編集する画像を表示",
   "imageUpload.finish": "完了",
   "imageUpload.notice.converting":
     "{{count}}枚を変換中。閉じても変換は続きます",
@@ -346,7 +364,7 @@ export const ja = {
   "imageUpload.notice.done": "{{total}}枚アップロード完了",
   "imageUpload.notice.failed": "{{total}}枚中{{added}}枚完了・{{failed}}枚失敗",
   "imageUpload.uploadingFile": "「{{name}}」をアップロード中",
-  "imageUpload.dropHere": "ドロップすると写真をアップロードして公開します",
+  "imageUpload.dropHere": "ドロップすると画像をアップロードして公開します",
   "imageFilter.all": "すべて",
   "imageFilter.untagged": "タグ無し",
   "imageFilter.count": "{{count}}枚",
@@ -392,13 +410,13 @@ export const ja = {
   "images.convertingImage": "表示用の画像を作っています",
   "images.unreadable": "読み取れませんでした",
   "images.unreadableDetail":
-    "写真を読み取れませんでした。ファイルが壊れているか、対応していない形式です。削除して、別のファイルを追加してください。",
+    "画像を読み取れませんでした。ファイルが壊れているか、対応していない形式です。削除して、別のファイルを追加してください。",
   "images.interrupted": "変換できませんでした",
   "images.interruptedDetail":
     "サーバーの問題で変換できませんでした。削除して、もう一度追加してください。",
   "images.loadMore": "さらに読み込む",
-  "imageUpload.choose": "写真を選ぶ",
-  "imageUpload.showPhoto": "写真を見る",
+  "imageUpload.choose": "画像を選ぶ",
+  "imageUpload.showImage": "画像を見る",
   "imageUpload.guide.file":
     "選択またはドロップですぐにアップロードして公開（JPEG・PNG・WebP・AVIF・HEIC、1枚 {{limit}} まで）",
   "imageUpload.status.waiting": "待機中",
@@ -413,21 +431,21 @@ export const ja = {
   "imageUpload.status.unreadable": "読み取り不可",
   "imageUpload.problem": "{{name}} · {{message}}",
   "imageUpload.retry": "送り直す",
-  "imageUpload.retryPhoto": "{{name}} を送り直す",
-  "imageUpload.leaveTitle": "写真の追加を終了しますか？",
+  "imageUpload.retryImage": "{{name}} を送り直す",
+  "imageUpload.leaveTitle": "画像の追加を終了しますか？",
   "imageUpload.leaveDescription":
-    "画面を離れると、未送信の写真と、まだ保存していないタイトル・説明は失われます。送信中の写真は、送信が完了すると一覧に表示されます。",
+    "画面を離れると、未送信の画像と、まだ保存していないタイトル・説明は失われます。送信中の画像は、送信が完了すると一覧に表示されます。",
   "imageUpload.stay": "この画面に残る",
   "imageUpload.leave": "画面を離れる",
-  "imageUpload.discardTitle": "追加できなかった写真を破棄しますか？",
+  "imageUpload.discardTitle": "追加できなかった画像を破棄しますか？",
   "imageUpload.discardDescription":
-    "追加できなかった写真が{{count}}枚あります。完了すると、送り直せなくなり、その写真に入力した内容も失われます。",
+    "追加できなかった画像が{{count}}枚あります。完了すると、送り直せなくなり、その画像に入力した内容も失われます。",
   "imageUpload.keep": "戻る",
   "imageUpload.discard": "破棄して完了",
   "imageDetail.backToList": "一覧へ",
   "imageDetail.untitled": "無題の画像",
   "imageDetail.loading": "画像を読み込んでいます。",
-  "imageDetail.loadingInfo": "写真の情報を読み込んでいます。",
+  "imageDetail.loadingInfo": "画像の情報を読み込んでいます。",
   "imageDetail.loadingNeighbors": "前後の画像を確認しています。",
   "imageDetail.neighborsFailed": "前後の画像を読み込めませんでした",
   "imageDetail.loadFailed": "画像を読み込めませんでした",
@@ -438,7 +456,7 @@ export const ja = {
   "imageDetail.title": "タイトル",
   "imageDetail.description": "説明",
   "imageDetail.alt": "alt",
-  "imageDetail.guide.alt": "写真を見られない人に、写っているものを伝える文",
+  "imageDetail.guide.alt": "画像を見られない人に、写っているものを伝える文",
   "imageDetail.titlePlaceholder": "例：朝霧の湖",
   "imageDetail.descriptionPlaceholder":
     "例：夜明けの湖畔で、霧が晴れるのを待って撮影しました。",

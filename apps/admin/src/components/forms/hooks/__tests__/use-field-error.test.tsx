@@ -3,9 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, mock, test } from "bun:test";
 import type { ReactNode } from "react";
 
+import { Button } from "@analemma/ui/primitives/button";
+
 import { useAppForm } from "@/components/forms";
 import { renderWithI18n } from "@/testing/render-with-i18n";
-import { Button } from "@/ui/primitives/button";
 
 const DESCRIPTION = "ページの見出しに使います";
 const MISSING_TITLE = "タイトルを入力してください";

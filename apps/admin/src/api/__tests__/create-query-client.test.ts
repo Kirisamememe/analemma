@@ -92,7 +92,7 @@ describe("createQueryClient", () => {
 
   test("使う画面が無くなった取得は、取得の途中でも捨てる", async () => {
     const queryClient = createQueryClient(countCalls());
-    const key = ["admin", "fixedPages", "list"];
+    const key = ["admin", "pageModules", "list"];
     const response = Promise.withResolvers<string[]>();
 
     const observer = new QueryObserver(queryClient, {
@@ -116,7 +116,7 @@ describe("createQueryClient", () => {
 
   test("使う画面がすぐに付け直された取得は、捨てない", async () => {
     const queryClient = createQueryClient(countCalls());
-    const key = ["admin", "fixedPages", "list"];
+    const key = ["admin", "pageModules", "list"];
 
     const observer = new QueryObserver(queryClient, {
       queryKey: key,

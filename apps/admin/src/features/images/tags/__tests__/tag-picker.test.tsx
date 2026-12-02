@@ -2,10 +2,11 @@ import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, mock, spyOn, test } from "bun:test";
 
+import * as buttons from "@analemma/ui/primitives/button";
+
 import { TagPicker } from "../tag-picker";
 
 import { renderWithI18n } from "@/testing/render-with-i18n";
-import * as buttons from "@/ui/primitives/button";
 
 afterEach(cleanup);
 
@@ -67,7 +68,7 @@ test("タグ名を押しても外れず、右端のボタンで外すと検索�
   );
 });
 
-test("検索結果に残る候補と写真に付けたタグを入力のたびに描き直さない", async () => {
+test("検索結果に残る候補と画像に付けたタグを入力のたびに描き直さない", async () => {
   using button = spyOn(buttons, "Button");
   const forest = { id: "forest", name: "森" };
 

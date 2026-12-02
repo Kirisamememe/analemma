@@ -71,14 +71,14 @@ describe("callApi", () => {
     ];
 
     const { api } = createFakeApi({
-      "admin/fixedPages/create": () => ({
+      "admin/pageModules/create": () => ({
         error: "INVALID_CONTENT",
         data: { issues },
       }),
     });
 
     const result = await callApi(
-      api.admin.fixedPages.create({
+      api.admin.pageModules.create({
         kind: "about",
         slug: "about",
         title: "紹介",

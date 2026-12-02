@@ -5,6 +5,7 @@ import { describe, expect, test } from "bun:test";
 
 import {
   findNextConverting,
+  imagePickerKey,
   loadImagesPage,
   IMAGE_PICKER_KEY,
   IMAGES_QUERY_KEY,
@@ -22,7 +23,7 @@ describe("loadImagesPage", () => {
   test("cursor を省くと最初のページを、渡すとその続きを読む", async () => {
     const server = createImageRoutes(
       Array.from({ length: 51 }, (_, index) => ({
-        title: `写真 ${index + 1}`,
+        title: `画像 ${index + 1}`,
       })),
     );
 
@@ -36,7 +37,7 @@ describe("loadImagesPage", () => {
       cursor: first.nextCursor ?? undefined,
     });
 
-    expect(rest.images.map(({ title }) => title)).toEqual(["写真 51"]);
+    expect(rest.images.map(({ title }) => title)).toEqual(["画像 51"]);
     expect(rest.nextCursor).toBeNull();
   });
 });
@@ -155,11 +156,28 @@ describe("settleListedImage", () => {
   });
 });
 
+describe("imagePickerKey", () => {
+  test("既定の条件では IMAGE_PICKER_KEY を、絞り込みや並べ替えがあれば同じ接頭辞のキーを返す", () => {
+    expect(imagePickerKey({})).toBe(IMAGE_PICKER_KEY);
+    expect(imagePickerKey({ order: "title" })).toEqual([
+      ...IMAGE_PICKER_KEY,
+      "filtered",
+      { order: "title" },
+    ]);
+    expect(imagePickerKey({ tags: "untagged" })).toEqual([
+      ...IMAGE_PICKER_KEY,
+      "filtered",
+      { tags: "untagged" },
+    ]);
+  });
+});
+
 describe("settleImageLists", () => {
   test("変換中のままなら、どの一覧にも触れず、変換を終えていたら、一覧と画像を選ぶ Dialog の一覧のその画像を差し替える", async () => {
     const { converting, page } = listedImages();
     const client = new QueryClient();
-    const keys = [IMAGES_QUERY_KEY, IMAGE_PICKER_KEY];
+    const filteredPicker = imagePickerKey({ order: "title" });
+    const keys = [IMAGES_QUERY_KEY, IMAGE_PICKER_KEY, filteredPicker];
 
     for (const key of keys) {
       client.setQueryData(key, { pageParams: [undefined], pages: [page] });
@@ -179,7 +197,7 @@ describe("settleImageLists", () => {
       id: converting.id,
       loaded: { _tag: "Succeeded", data: converting },
     });
-    expect(firstPages()).toEqual([page, page]);
+    expect(firstPages()).toEqual([page, page, page]);
 
     await settleImageLists(result.current, {
       id: converting.id,
@@ -190,6 +208,7 @@ describe("settleImageLists", () => {
     });
 
     expect(firstPages().map((current) => current?.images[0]?.status)).toEqual([
+      "published",
       "published",
       "published",
     ]);

@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
+import { NavButton } from "@analemma/ui/primitives/navigation";
+
 import type { useLogOut } from "@/features/session/hooks/use-log-out";
 import { useTranslate } from "@/i18n/use-translate";
-import { NavButton } from "@/ui/primitives/navigation";
 
 /** ログアウトのボタンに渡す値。 */
 type LogOutButtonProps = {

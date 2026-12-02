@@ -151,9 +151,20 @@ describe("開発のときの origin", () => {
   });
 });
 
+const ALIASED_MODULES = [
+  {
+    request: "@/i18n/locales",
+    file: "../src/i18n/locales.ts",
+  },
+  {
+    request: "@analemma/ui/layout/center",
+    file: "../../../packages/ui/src/layout/center.tsx",
+  },
+] as const;
+
 describe("開発のときの import", () => {
-  test.each(["../src/routes/home-page.tsx", "../.storybook/story-frame.tsx"])(
-    "%s から別名で src/ のモジュールを解決すること",
+  test.each(["../src/routes/home-page.tsx"])(
+    "%s から別名で、管理画面の src/ のモジュール(`@/`)と ui の package のモジュール(`@analemma/ui/`)を解決すること",
     async (path) => {
       const server = await createServer({
         root: ADMIN_ROOT,
@@ -165,15 +176,18 @@ describe("開発のときの import", () => {
       try {
         const importer = fileURLToPath(new URL(path, import.meta.url));
 
-        const resolved =
-          await server.environments.client.pluginContainer.resolveId(
-            "@/ui/layout/center",
-            importer,
-          );
+        const resolved = await Promise.all(
+          ALIASED_MODULES.map(({ request }) =>
+            server.environments.client.pluginContainer.resolveId(
+              request,
+              importer,
+            ),
+          ),
+        );
 
-        expect(resolved?.id).toBe(
-          fileURLToPath(
-            new URL("../src/ui/layout/center.tsx", import.meta.url),
+        expect(resolved.map((module) => module?.id)).toEqual(
+          ALIASED_MODULES.map(({ file }) =>
+            fileURLToPath(new URL(file, import.meta.url)),
           ),
         );
       } finally {

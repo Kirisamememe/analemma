@@ -1,24 +1,24 @@
 import { type ChangeEvent, type ReactNode, useId, useRef } from "react";
 
 import { PHOTO_MAX_BYTES } from "@analemma/contract";
+import { Stack, Text } from "@analemma/ui/layout";
+import { Button } from "@analemma/ui/primitives/button";
+import { Icon } from "@analemma/ui/primitives/graphics";
 
 import { formatFileSize } from "@/features/images/upload/logic/upload-view";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
-import { Stack, Text } from "@/ui/layout";
-import { Button } from "@/ui/primitives/button";
-import { Icon } from "@/ui/primitives/graphics";
 
 const ACCEPTED_TYPES =
   "image/jpeg,image/heic,image/heif,image/png,image/webp,image/avif,.heic,.heif";
 
 type UploadFileInputProps = {
-  /** 選んだ写真を受け取る関数。 */
+  /** 選んだ画像を受け取る関数。 */
   onFiles: (files: readonly File[]) => void;
-  /** 写真を選べない状態か。 */
+  /** 画像を選べない状態か。 */
   isDisabled?: boolean;
 };
 
-/** 写真を選ぶボタンと、選べる形式・大きさの説明。 */
+/** 画像を選ぶボタンと、選べる形式・大きさの説明。 */
 export const UploadFileInput = ({
   onFiles,
   isDisabled = false,

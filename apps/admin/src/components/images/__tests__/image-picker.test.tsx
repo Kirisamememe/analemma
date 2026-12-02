@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, mock, test } from "bun:test";
 
@@ -36,10 +36,10 @@ test("1枚を選ぶ場合は選び直した画像だけを確定する", async (
   expect(confirm).toHaveBeenCalledWith(server.images()[1]);
 });
 
-test("続きを読んでも先に選んだ写真を保ち、新しいページの最初の写真へ focus が移る", async () => {
+test("続きを読んでも先に選んだ画像を保ち、新しいページの最初の画像へ focus が移る", async () => {
   const library = createImageRoutes(
     Array.from({ length: 51 }, (_, index) => ({
-      title: `写真 ${String(index + 1)}`,
+      title: `画像 ${String(index + 1)}`,
     })),
   );
 
@@ -53,10 +53,10 @@ test("続きを読んでも先に選んだ写真を保ち、新しいページ�
     await setup(library),
   );
   await userEvent.click(
-    await screen.findByRole("checkbox", { name: /写真 1$/v }),
+    await screen.findByRole("checkbox", { name: /画像 1$/v }),
   );
   await userEvent.click(screen.getByRole("button", { name: "さらに読み込む" }));
-  const last = await screen.findByRole("checkbox", { name: /写真 51$/v });
+  const last = await screen.findByRole("checkbox", { name: /画像 51$/v });
   expect(last.matches(":focus")).toBe(true);
   await userEvent.keyboard(" ");
   await userEvent.click(screen.getByRole("button", { name: "選択を確定" }));
@@ -66,9 +66,9 @@ test("続きを読んでも先に選んだ写真を保ち、新しいページ�
   ]);
 });
 
-test("最後のページがすべて追加済みなら、直前の選べる写真に focus が戻る", async () => {
+test("最後のページがすべて追加済みなら、直前の選べる画像に focus が戻る", async () => {
   const library = createImageRoutes(
-    Array.from({ length: 51 }, (_, i) => ({ title: `写真 ${String(i + 1)}` })),
+    Array.from({ length: 51 }, (_, i) => ({ title: `画像 ${String(i + 1)}` })),
   );
 
   const included = new Set(
@@ -90,9 +90,9 @@ test("最後のページがすべて追加済みなら、直前の選べる写�
   await userEvent.click(
     await screen.findByRole("button", { name: "さらに読み込む" }),
   );
-  await screen.findByRole("checkbox", { name: /写真 51.*追加済み/v });
+  await screen.findByRole("checkbox", { name: /画像 51.*追加済み/v });
   expect(
-    screen.getByRole("checkbox", { name: /写真 50$/v }).matches(":focus"),
+    screen.getByRole("checkbox", { name: /画像 50$/v }).matches(":focus"),
   ).toBe(true);
 });
 
@@ -150,9 +150,11 @@ test.each([
       />,
     );
     expect(screen.getByRole("status").textContent).toBe(expectedTitle);
-    expect(screen.getByRole("radio", { checked: true })).toBe(
-      screen.getByRole("radio", { name: selectedFirst ? /山/v : /海/v }),
-    );
+    expect(
+      within(screen.getByRole("list", { name: "画像" })).getByRole("radio", {
+        checked: true,
+      }),
+    ).toBe(screen.getByRole("radio", { name: selectedFirst ? /山/v : /海/v }));
     await userEvent.click(screen.getByRole("button", { name: "選択を確定" }));
     expect(confirm).toHaveBeenCalledWith(
       server.images().find(({ title }) => title === expectedTitle),

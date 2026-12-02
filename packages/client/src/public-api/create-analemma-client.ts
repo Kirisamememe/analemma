@@ -7,31 +7,28 @@ import type {
 } from "@orpc/contract";
 import { z } from "zod";
 
-import { type contract, fixedPageSlug, imageId } from "@analemma/contract";
+import { type contract, pageModuleSlug, imageId } from "@analemma/contract";
 
 import type { AnyKind, KindContent } from "../kinds/define-kind";
 
 type PublicRouter = Pick<typeof contract, "public">;
 type PublicOutputs = InferContractRouterOutputs<PublicRouter>["public"];
-type FixedPageOutputs = PublicOutputs["fixedPages"];
+type PageModuleOutputs = PublicOutputs["pageModules"];
 
 /** 公開している画像。 */
 export type PublishedImage = PublicOutputs["images"]["get"];
-/** 公開しているシリーズと、その画像。 */
-export type PublishedSeries = PublicOutputs["series"]["get"];
-/** 公開しているシリーズの一覧の1件。 */
-export type SeriesSummary = PublicOutputs["series"]["list"]["series"][number];
 
-/** 公開している固定ページの一覧の1件。 */
-export type FixedPageSummary = FixedPageOutputs["list"]["pages"][number];
+/** 公開しているページモジュールの一覧の1件。 */
+export type PageModuleSummary =
+  PageModuleOutputs["list"]["pageModules"][number];
 
 /** 一覧を絞る条件。 */
-export type FixedPageFilter =
-  InferContractRouterInputs<PublicRouter>["public"]["fixedPages"]["list"];
+export type PageModuleFilter =
+  InferContractRouterInputs<PublicRouter>["public"]["pageModules"]["list"];
 
-/** 種類の定義から推論した型の中身を持つ、公開している固定ページ。 */
-export type FixedPage<K extends AnyKind> = Omit<
-  FixedPageOutputs["get"],
+/** 種類の定義から推論した型の中身を持つ、公開しているページモジュール。 */
+export type PageModule<K extends AnyKind> = Omit<
+  PageModuleOutputs["get"],
   "content"
 > & {
   /** 種類の定義で検査した中身。 */
@@ -53,22 +50,15 @@ export type AnalemmaClient = {
     /** ID で画像を引く。 */
     readonly get: (id: string) => Promise<PublishedImage | undefined>;
   };
-  /** 公開しているシリーズを読む関数。 */
-  readonly series: {
-    /** slug でシリーズを引く。 */
-    readonly get: (slug: string) => Promise<PublishedSeries | undefined>;
-    /** シリーズを新しく作った順に並べる。 */
-    readonly list: () => Promise<SeriesSummary[]>;
-  };
-  /** 公開している固定ページを読む関数。 */
-  readonly fixedPages: {
-    /** 種類と slug で固定ページを引く。 */
+  /** 公開しているページモジュールを読む関数。 */
+  readonly pageModules: {
+    /** 種類と slug でページモジュールを引く。 */
     readonly get: <K extends AnyKind>(
       kind: K,
       slug: string,
-    ) => Promise<FixedPage<K> | undefined>;
-    /** 公開している固定ページを、並び順に並べる。 */
-    readonly list: (filter?: FixedPageFilter) => Promise<FixedPageSummary[]>;
+    ) => Promise<PageModule<K> | undefined>;
+    /** 公開しているページモジュールを、作った順に並べる。 */
+    readonly list: (filter?: PageModuleFilter) => Promise<PageModuleSummary[]>;
   };
 };
 
@@ -110,24 +100,17 @@ export const createAnalemmaClient = ({
           ? getOrUndefined(client.public.images.get({ id }))
           : undefined,
     },
-    series: {
-      get: async (slug) =>
-        fixedPageSlug.safeParse(slug).success
-          ? getOrUndefined(client.public.series.get({ slug }))
-          : undefined,
-      list: async () => (await client.public.series.list()).series,
-    },
-    fixedPages: {
+    pageModules: {
       get: async <K extends AnyKind>(
         kind: K,
         slug: string,
-      ): Promise<FixedPage<K> | undefined> => {
-        if (!fixedPageSlug.safeParse(slug).success) {
+      ): Promise<PageModule<K> | undefined> => {
+        if (!pageModuleSlug.safeParse(slug).success) {
           return undefined;
         }
 
         const data = await getOrUndefined(
-          client.public.fixedPages.get({ kind: kind.name, slug }),
+          client.public.pageModules.get({ kind: kind.name, slug }),
         );
 
         if (data === undefined) return undefined;
@@ -138,7 +121,7 @@ export const createAnalemmaClient = ({
         };
       },
       list: async (filter = {}) =>
-        (await client.public.fixedPages.list(filter)).pages,
+        (await client.public.pageModules.list(filter)).pageModules,
     },
   };
 };

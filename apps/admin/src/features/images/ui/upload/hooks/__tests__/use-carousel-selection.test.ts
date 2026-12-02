@@ -81,7 +81,7 @@ const mount = (selectedId: number) => {
   const attach = (id: number): void => {
     const button = buttons.get(id);
 
-    if (button === undefined) throw new Error("写真がありません");
+    if (button === undefined) throw new Error("画像がありません");
 
     result.current.attachSelected(button);
   };
@@ -132,7 +132,7 @@ describe("useCarouselSelection", () => {
     expect(select.mock.calls).toEqual([[7]]);
   });
 
-  test("利用者のスクロールが止まったら、左端にいちばん近い写真を選び、途中では選ばない", () => {
+  test("利用者のスクロールが止まったら、左端にいちばん近い画像を選び、途中では選ばない", () => {
     const { select, rail, scrollBy, scrollTo } = mount(4);
 
     expect(scrollBy).not.toHaveBeenCalled();
@@ -145,7 +145,7 @@ describe("useCarouselSelection", () => {
     expect(select.mock.calls).toEqual([[9]]);
   });
 
-  test("選んだ写真へ寄せている途中で止まったら、ほかの写真を選ばずに寄せ直す", () => {
+  test("選んだ画像へ寄せている途中で止まったら、ほかの画像を選ばずに寄せ直す", () => {
     const { select, rail, scrollBy, scrollTo } = mount(9);
 
     expect(scrollBy).toHaveBeenLastCalledWith({
@@ -162,7 +162,7 @@ describe("useCarouselSelection", () => {
     });
   });
 
-  test("寄せている途中で利用者がスクロールを引き取ったら、止まった場所の写真を選ぶ", () => {
+  test("寄せている途中で利用者がスクロールを引き取ったら、止まった場所の画像を選ぶ", () => {
     const { select, rail, scrollTo } = mount(9);
 
     scrollTo(7);
@@ -171,7 +171,7 @@ describe("useCarouselSelection", () => {
     expect(select.mock.calls).toEqual([[7]]);
   });
 
-  test("写真の幅が変わっても選択を変えず、選択中の写真を左端へ戻す", () => {
+  test("画像の幅が変わっても選択を変えず、選択中の画像を左端へ戻す", () => {
     const { select, scrollBy, scrollTo } = mount(4);
 
     scrollTo(7);
@@ -183,7 +183,7 @@ describe("useCarouselSelection", () => {
     });
   });
 
-  test("写真に focus があるときにスクロールで選び直したら、選んだ写真へ focus を移す", () => {
+  test("画像に focus があるときにスクロールで選び直したら、選んだ画像へ focus を移す", () => {
     const { rerender, select, rail, buttons, attach, scrollTo } = mount(4);
 
     buttons.get(4)?.focus();
@@ -198,7 +198,7 @@ describe("useCarouselSelection", () => {
     expect(buttons.get(9)?.matches(":focus")).toBe(true);
   });
 
-  test("寄せている途中でスクロールバーを操作しても、止まった場所の写真を選ぶ", () => {
+  test("寄せている途中でスクロールバーを操作しても、止まった場所の画像を選ぶ", () => {
     const { select, rail, scrollbar, scrollTo } = mount(9);
 
     scrollTo(7);
@@ -207,7 +207,7 @@ describe("useCarouselSelection", () => {
     expect(select.mock.calls).toEqual([[7]]);
   });
 
-  test("操作で選んだ写真へは滑らせて寄せ、スクロールで選んだ写真は寄せ直さない", () => {
+  test("操作で選んだ画像へは滑らせて寄せ、スクロールで選んだ画像は寄せ直さない", () => {
     const { rerender, rail, scrollBy, attach, scrollTo } = mount(4);
 
     rerender({ id: 7 });

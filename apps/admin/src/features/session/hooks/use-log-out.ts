@@ -1,8 +1,9 @@
+import { useFailureToast } from "@analemma/ui/primitives/overlays";
+
 import { useAppContext, useGoToLogin } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { sendLogOut } from "@/features/session/queries/log-out";
 import { useTranslate } from "@/i18n/use-translate";
-import { useFailureToast } from "@/ui/primitives/overlays";
 
 /** 今のセッションからログアウトする操作。 */
 export const useLogOut = () => {

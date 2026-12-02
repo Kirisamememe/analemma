@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
 
+import { Text } from "@analemma/ui/layout";
+import { Badge } from "@analemma/ui/primitives/badge";
+import { Icon, MediaLabel, Spinner } from "@analemma/ui/primitives/graphics";
+
 import {
   type DeliveryImages,
   toSrcSet,
@@ -7,17 +11,13 @@ import {
 } from "../logic/delivery-image";
 import { rows } from "./image-rows-style";
 
-import { Text } from "@/ui/layout";
-import { Badge } from "@/ui/primitives/badge";
-import { Icon, MediaLabel, Spinner } from "@/ui/primitives/graphics";
-
-/** 写真のタイルの中身に渡す値。 */
+/** 画像のタイルの中身に渡す値。 */
 export type ImageTileBodyProps = {
-  /** 写真の左上に出すタグの名前。 */
+  /** 画像の左上に出すタグの名前。 */
   tagNames?: readonly string[] | undefined;
   /** タグの名前をリンクの説明に使うための ID。 */
   tagsId?: string | undefined;
-  /** 1枚の選択用に写真全体を見せるか。 */
+  /** 1枚の選択用に画像全体を見せるか。 */
   singleChoice: boolean;
   /** 配信用の画像(幅の昇順)。 */
   images: DeliveryImages;
@@ -25,7 +25,7 @@ export type ImageTileBodyProps = {
   aspect: number;
   /** タイトル(無ければ null)。 */
   title: string | null;
-  /** 写真の alt。 */
+  /** 画像の alt。 */
   alt?: string | null | undefined;
   /** タイトルが無いときに出す文言。 */
   untitled: string;
@@ -41,7 +41,7 @@ export type ImageTileBodyProps = {
   date?: string | undefined;
 };
 
-/** 写真のタイルの、写真の枠と、タイトル・バッジ・日付。 */
+/** 画像のタイルの、画像の枠と、タイトル・バッジ・日付。 */
 export const ImageTileBody = ({
   tagNames,
   tagsId,
@@ -68,7 +68,7 @@ export const ImageTileBody = ({
   );
 
   const hiddenAlt = isUntitled && alt && <span className="sr-only">{alt}</span>;
-  const photoAlt = isUntitled ? (alt ?? "") : "";
+  const imageAlt = isUntitled ? (alt ?? "") : "";
 
   return (
     <span className={style.body()}>
@@ -83,8 +83,8 @@ export const ImageTileBody = ({
           </span>
         ) : (
           <img
-            alt={photoAlt}
-            className={style.photo()}
+            alt={imageAlt}
+            className={style.image()}
             decoding="async"
             height={smallest.height}
             loading="lazy"

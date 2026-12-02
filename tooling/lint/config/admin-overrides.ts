@@ -13,7 +13,7 @@ import {
 
 const ADMIN_EFFECT_HOOKS = [
   "useHtmlPreferences",
-  "usePhotoDrop",
+  "useImageDrop",
   "useLoadingAnnouncement",
 ];
 
@@ -24,6 +24,12 @@ const layerPatterns = (layers: readonly string[], message: string) => [
     message,
   },
 ];
+
+/** 管理画面と、デザインシステムの package(ui)の `src/` の中の、パスの形。 */
+const adminSources = (...patterns: readonly string[]): string[] =>
+  ["apps/admin", "packages/ui"].flatMap((root) =>
+    patterns.map((pattern) => `**/${root}/src/${pattern}`),
+  );
 
 const REACT = ["react", "react-dom"];
 
@@ -55,11 +61,14 @@ const uiImports = (
       "**",
       ...libraries.map((name) => `!${name}`),
       ...libraries.map((name) => `*/**/${name}`),
-      "!@/ui/**",
+      "!@analemma/ui/**",
       "!./**",
-      ...layers.flatMap((layer) => [`@/ui/${layer}`, `@/ui/${layer}/**`]),
+      ...layers.flatMap((layer) => [
+        `@analemma/ui/${layer}`,
+        `@analemma/ui/${layer}/**`,
+      ]),
     ],
-    message: `ui/ で import できるのは、React と、\`@/ui/\` か \`./\` で書く ui/ の中のモジュールと、場所ごとに決めたライブラリだけです(ui/primitives/ は react-aria-components・react-aria・@internationalized/date、Icon の部品は lucide-react、ui/tv.ts は tailwind-variants/config。サブパスは通しません)。業務と配線の値は props で受けます。${note}`,
+    message: `ui/ で import できるのは、React と、\`@analemma/ui/\` か \`./\` で書く ui/ の中のモジュールと、場所ごとに決めたライブラリだけです(ui/primitives/ は react-aria-components・react-aria・@internationalized/date、Icon の部品は lucide-react、ui/tv.ts は tailwind-variants/config。サブパスは通しません)。業務と配線の値は props で受けます。${note}`,
   },
 ];
 
@@ -87,11 +96,16 @@ const inDirectory = (
   rules: restrictApis(adminApis(apis)),
 });
 
+const LIBRARY_IMPORTS: RestrictedApis = {
+  imports: { patterns: [...VARIANT_LIBRARY_PATTERNS, ...UI_LIBRARY_PATTERNS] },
+  globals: [],
+};
+
 const inUi = (
   files: string,
   patterns: readonly RestrictedPattern[],
 ): OxlintOverride => ({
-  files: [`**/apps/admin/src/ui/${files}`],
+  files: [`**/packages/ui/src/${files}`],
   rules: restrictApis({
     imports: { patterns },
     globals: WORKSPACE_BUN_GLOBALS,
@@ -136,15 +150,18 @@ const FEATURE_UI_JSX_DEPTH = 5; // feature や components の見た目を組む�
 const COMPOSED_JSX_DEPTH = 4; // 部品を組むだけの場所
 
 const SINGLE_COMPONENT_FILES = [
-  "**/apps/admin/src/**/*.tsx",
-  "**/apps/admin/.storybook/**/*.tsx",
+  ...adminSources("**/*.tsx"),
+  "**/apps/storybook/.storybook/**/*.tsx",
 ];
 
 /** 管理画面の境界を守る設定(後に書いたものが勝つ)。 */
 export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
-  { files: ["apps/admin/**"], env: { browser: true } },
   {
-    files: ["**/apps/admin/**"],
+    files: ["apps/admin/**", "apps/storybook/**", "packages/ui/**"],
+    env: { browser: true },
+  },
+  {
+    files: ["**/apps/admin/**", "**/apps/storybook/**", "**/packages/ui/**"],
     rules: {
       "project/no-effect-outside-allowed-hook": [
         "error",
@@ -152,12 +169,11 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
       ],
     },
   },
-  inDirectory("**/", {
-    imports: {
-      patterns: [...VARIANT_LIBRARY_PATTERNS, ...UI_LIBRARY_PATTERNS],
-    },
-    globals: [],
-  }),
+  inDirectory("**/", LIBRARY_IMPORTS),
+  {
+    files: ["**/apps/storybook/src/**/*.ts", "**/apps/storybook/src/**/*.tsx"],
+    rules: restrictApis(adminApis(LIBRARY_IMPORTS)),
+  },
   inDirectory("components/**/", {
     imports: {
       patterns: [
@@ -180,8 +196,11 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
   inUi("layout/**/*.{ts,tsx}", uiImports(REACT, LAYOUT_LAYERS)),
   inUi("tv.ts", uiImports([...REACT, "tailwind-variants/config"])),
   {
-    files: ["**/apps/admin/src/{features,components,ui}/**/*.{ts,tsx}"],
-    excludeFiles: ["**/__tests__/**", "**/__stories__/**"],
+    files: [
+      "**/apps/admin/src/{features,components}/**/*.{ts,tsx}",
+      "**/packages/ui/src/**/*.{ts,tsx}",
+    ],
+    excludeFiles: ["**/__tests__/**"],
     rules: {
       "project/admin-module-location": [
         "error",
@@ -191,8 +210,8 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
             "features/auth/webauthn/create-authenticator.ts",
             "features/auth/webauthn/create-browser-web-authn.ts",
             "features/deploy-tokens/issue/copy-text.ts",
-            "features/fixed-pages/content-form.ts",
-            "features/fixed-pages/editor/create-editor-values.ts",
+            "features/page-modules/content-form.ts",
+            "features/page-modules/editor/create-editor-values.ts",
             "features/images/upload/upload-value.ts",
             "ui/primitives/form-fields/focus-first-invalid-field.ts",
           ],
@@ -201,27 +220,27 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
     },
   },
   {
-    files: ["**/apps/admin/src/**/*.ts"],
+    files: adminSources("**/*.ts"),
     rules: {
       "project/no-react-in-logic": "error",
       "project/require-sibling-test": "error",
     },
   },
   {
+    files: ["**/apps/storybook/src/**/*.ts"],
+    rules: { "project/no-react-in-logic": "error" },
+  },
+  {
     files: SINGLE_COMPONENT_FILES,
     rules: { "react/no-multi-comp": "error" },
   },
   {
-    files: ["**/apps/admin/src/**/*.tsx"],
-    excludeFiles: [
-      "**/__tests__/**",
-      "**/__stories__/**",
-      "**/apps/admin/src/testing/**",
-    ],
+    files: adminSources("**/*.tsx"),
+    excludeFiles: ["**/__tests__/**", "**/apps/admin/src/testing/**"],
     rules: { "project/no-jsx-logic": "error" },
   },
   {
-    files: ["**/apps/admin/src/**/*.tsx"],
+    files: adminSources("**/*.tsx"),
     rules: {
       "react/jsx-no-literals": [
         "error",
@@ -234,7 +253,7 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
     rules: { "react/jsx-no-literals": "off", "react/no-multi-comp": "off" },
   },
   {
-    files: ["**/apps/admin/src/**/*.tsx"],
+    files: adminSources("**/*.tsx"),
     rules: { "react/jsx-max-depth": ["error", { max: COMPOSED_JSX_DEPTH }] },
   },
   {
@@ -246,10 +265,10 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
   },
   {
     files: [
-      "**/apps/admin/src/ui/**/*.tsx",
-      "**/apps/admin/src/**/__stories__/**",
-      "**/apps/admin/src/**/__tests__/**",
+      "**/packages/ui/src/**/*.tsx",
+      ...adminSources("**/__tests__/**"),
       "**/apps/admin/src/testing/**",
+      "**/apps/storybook/src/**/*.tsx",
     ],
     rules: { "react/jsx-max-depth": ["error", { max: SHARED_UI_JSX_DEPTH }] },
   },
@@ -263,32 +282,14 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
       globals: WORKSPACE_BUN_GLOBALS,
     }),
   },
-  inDirectory("**/__stories__/", {
-    imports: {
-      patterns: [...VARIANT_LIBRARY_PATTERNS, ...UI_LIBRARY_PATTERNS],
-    },
-    globals: [],
-  }),
-  {
-    files: ["**/apps/admin/src/**/__stories__/**"],
-    rules: {
-      "project/require-sibling-test": "off",
-      "react/jsx-no-literals": "off",
-      "react/no-multi-comp": "off",
-    },
-  },
   {
     files: [
-      "**/apps/admin/src/**/__tests__/*.ts",
-      "**/apps/admin/src/**/__tests__/*.tsx",
+      ...adminSources("**/__tests__/*.ts", "**/__tests__/*.tsx"),
+      "**/apps/storybook/src/**/__tests__/*.ts",
+      "**/apps/storybook/src/**/__tests__/*.tsx",
     ],
     rules: {
-      ...restrictApis({
-        imports: {
-          patterns: [...VARIANT_LIBRARY_PATTERNS, ...UI_LIBRARY_PATTERNS],
-        },
-        globals: [],
-      }),
+      ...restrictApis(LIBRARY_IMPORTS),
       "react/jsx-no-literals": "off",
       "react/no-multi-comp": "off",
     },

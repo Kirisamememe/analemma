@@ -6,7 +6,7 @@ export type UploadValue<T> = {
   readonly subscribe: (notify: () => void) => () => void;
 };
 
-/** 写真追加の操作と表示部品が共有する値を作る。 */
+/** 画像追加の操作と表示部品が共有する値を作る。 */
 export const createUploadValue = <T>(initial: T) => {
   let current = initial;
   const listeners = new Set<() => void>();

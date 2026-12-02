@@ -15,13 +15,13 @@ export type KindOptions<Name extends string, Shape extends FieldShape> = {
   readonly fields: Shape;
 };
 
-/** 公開サイトで定義した、固定ページの種類。 */
+/** 公開サイトで定義した、ページモジュールの種類。 */
 export type Kind<Name extends string, Shape extends FieldShape> = {
   /** 種類の名前。 */
   readonly name: Name;
   /** CMS に送る、種類の定義。 */
   readonly definition: KindDefinition;
-  /** 固定ページの中身を検査し、型を付けるスキーマ。 */
+  /** ページモジュールの中身を検査し、型を付けるスキーマ。 */
   readonly content: z.ZodObject<{ -readonly [Key in keyof Shape]: Shape[Key] }>;
 };
 
@@ -31,14 +31,14 @@ export type AnyKind = {
   readonly name: string;
   /** CMS に送る、種類の定義。 */
   readonly definition: KindDefinition;
-  /** 固定ページの中身を検査し、型を付けるスキーマ。 */
+  /** ページモジュールの中身を検査し、型を付けるスキーマ。 */
   readonly content: z.ZodType<Record<string, unknown>>;
 };
 
-/** 種類の定義から推論した、固定ページの中身の型。 */
+/** 種類の定義から推論した、ページモジュールの中身の型。 */
 export type KindContent<K extends AnyKind> = z.output<K["content"]>;
 
-/** 固定ページの種類を定義する。 */
+/** ページモジュールの種類を定義する。 */
 export const defineKind = <
   const Name extends string,
   const Shape extends FieldShape,

@@ -3,29 +3,36 @@ import type {
   InferContractRouterOutputs,
 } from "@orpc/contract";
 
+import { articles } from "./articles/admin-articles";
 import { enrollment } from "./auth/enrollment";
 import { login } from "./auth/login";
 import { passkeys } from "./auth/passkeys";
 import { session } from "./auth/session";
 import { dropbox } from "./dropbox/admin-dropbox";
-import { fixedPages } from "./fixed-pages/admin-fixed-pages";
-import { publicFixedPages } from "./fixed-pages/public-fixed-pages";
 import { health } from "./health";
-import { imageTags } from "./images/admin-image-tags";
 import { images } from "./images/admin-images";
 import { publicImages } from "./images/public-images";
 import { kinds } from "./kinds/admin-kinds";
 import { deployKinds } from "./kinds/deploy-kinds";
 import { deployTokens } from "./kinds/deploy-tokens";
-import { series } from "./series/admin-series";
-import { publicSeries } from "./series/public-series";
+import { pageModules } from "./page-modules/admin-page-modules";
+import { publicPageModules } from "./page-modules/public-page-modules";
+import { tags } from "./tags/admin-tags";
 
 export {
-  type FixedPageContent,
-  fixedPageContent,
-  fixedPageSlug,
-  fixedPageTitle,
-} from "./fixed-pages/fixed-page-values";
+  articleBody,
+  articleDate,
+  articleId,
+  articleSlug,
+  articleSummary,
+  articleTitle,
+} from "./articles/article-values";
+export {
+  type PageModuleContent,
+  pageModuleContent,
+  pageModuleSlug,
+  pageModuleTitle,
+} from "./page-modules/page-module-values";
 export {
   DROPBOX_IMPORT_MAX_PHOTOS,
   DROPBOX_REDIRECT_PATH,
@@ -52,7 +59,7 @@ export {
   imageStatus,
   imageTitle,
 } from "./images/image-values";
-export { imageTagId, imageTagSummary } from "./images/image-tag-values";
+export { tagId, tagSummary } from "./tags/tag-values";
 export { readImageCursor } from "./images/image-list";
 export { deployTokenName } from "./kinds/deploy-tokens";
 export {
@@ -81,23 +88,22 @@ export {
 /** Analemma の API 全体の contract。 */
 export const contract = {
   admin: {
+    articles,
     deployTokens,
     dropbox,
-    fixedPages,
+    pageModules,
     images,
-    imageTags,
     kinds,
     passkeys,
-    series,
     session,
+    tags,
   },
   auth: { enrollment, login },
   deploy: { kinds: deployKinds },
   public: {
-    fixedPages: publicFixedPages,
+    pageModules: publicPageModules,
     health,
     images: publicImages,
-    series: publicSeries,
   },
 };
 

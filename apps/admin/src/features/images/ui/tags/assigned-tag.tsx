@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-import { Button } from "@/ui/primitives/button";
-import { tv } from "@/ui/tv";
-import { typography } from "@/ui/typography";
+import { Button } from "@analemma/ui/primitives/button";
+import { tv } from "@analemma/ui/tv";
+import { typography } from "@analemma/ui/typography";
 
 const capsule = tv({
   slots: {
@@ -15,13 +15,13 @@ const capsule = tv({
 });
 
 type Props = {
-  /** 写真に付けたタグの名前。 */
+  /** 画像に付けたタグの名前。 */
   name: string;
   /** タグを外すボタンの名前。 */
   removeLabel: string;
   /** 変更を送っている間、外す操作を止めるか。 */
   isDisabled?: boolean;
-  /** この写真からタグを外す操作。 */
+  /** この画像からタグを外す操作。 */
   onRemove: () => void;
 };
 

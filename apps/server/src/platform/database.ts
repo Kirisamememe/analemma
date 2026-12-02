@@ -3,16 +3,16 @@ import { type PostgresJsDatabase, drizzle } from "drizzle-orm/postgres-js";
 import type { PostgresJsQueryResultHKT } from "drizzle-orm/postgres-js/session";
 import postgres from "postgres";
 
-import { imageRelations } from "@/db/image-relations";
+import { databaseRelations } from "@/db/relations";
 import type { Logger } from "@/platform/logger";
 
 /** Drizzle で問い合わせる DB。 */
-export type Database = PostgresJsDatabase<typeof imageRelations>;
+export type Database = PostgresJsDatabase<typeof databaseRelations>;
 
 /** Drizzle で問い合わせる DB か、その中のトランザクション。 */
 export type DatabaseExecutor = PgAsyncDatabase<
   PostgresJsQueryResultHKT,
-  typeof imageRelations
+  typeof databaseRelations
 >;
 
 /** つなぐ DB と、つなぐときのロール。 */
@@ -72,7 +72,7 @@ export const openDatabase = ({
   });
 
   return {
-    db: drizzle({ client, relations: imageRelations }),
+    db: drizzle({ client, relations: databaseRelations }),
     client,
     [Symbol.asyncDispose]: () => client.end(),
   };

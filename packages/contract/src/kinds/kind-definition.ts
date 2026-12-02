@@ -28,7 +28,7 @@ export const kindName = z
   })
   .describe("種類の名前(kebab-case)。");
 
-/** 固定ページの種類の定義。 */
+/** ページモジュールの種類の定義。 */
 export const kindDefinition = z.object({
   name: kindName,
   label: displayLabel,

@@ -4,21 +4,21 @@ import { afterEach, expect, test } from "bun:test";
 import { UploadNotice } from "../upload-notice";
 
 import type {
-  PhotoUpload,
+  ImageUpload,
   UploadStatus,
-} from "@/features/images/upload/logic/photo-uploads";
+} from "@/features/images/upload/logic/image-uploads";
 import { renderWithI18n } from "@/testing/render-with-i18n";
 
 afterEach(cleanup);
 
-const uploads = (...statuses: UploadStatus[]): PhotoUpload[] =>
+const uploads = (...statuses: UploadStatus[]): ImageUpload[] =>
   statuses.map((status, index) => ({
     id: index + 1,
     file: new File(["x"], `${String(index + 1)}.jpg`),
     status,
   }));
 
-test("写真が無ければ何も出さず、変換中や追加できなかった写真があれば、見出しの下に補足を出す", () => {
+test("画像が無ければ何も出さず、変換中や追加できなかった画像があれば、見出しの下に補足を出す", () => {
   const { rerender } = renderWithI18n(<UploadNotice uploads={[]} />, "ja");
 
   expect(screen.queryByRole("status")).toBeNull();

@@ -1,13 +1,13 @@
 # Analemma
 
-個人サイトのためのヘッドレス CMS。ワークスペースの役割は `README.md`、決めたことの理由は `DECISIONS.md` にある。
+個人サイトのためのヘッドレス CMS。ワークスペースの役割は `README.md`、決めたことの理由は `DECISIONS.md`、これから作るものを含む全体の設計は `docs/design/` にある。
 
 - 手元に `AGENTS.local.md` があれば、必ず読む(コミットしないファイル。手元の環境だけの約束がある)。
-- `apps/server`・`apps/admin`・`tooling` のファイルを触るときは、そのフォルダの `AGENTS.md` と `DECISIONS.md` も読む。
+- `apps/server`・`apps/admin`・`packages/ui`・`packages/markdown-parser`・`packages/markdown-editor`・`packages/directives`・`tooling` のファイルを触るときは、そのフォルダの `AGENTS.md` と `DECISIONS.md` も読む。
 
 ## 作業の確認
 
-- `bun run check`(整形の確認・lint・型検査・テスト)が通るまで、作業を終えない。server のテストが読む場所(`apps/server/`・`packages/` と、直下の `compose.yaml` などの共有のファイル。`tooling/check/test-scope.ts`)に触れていない変更(一番近いフェーズのブランチか main から分かれた後の変更)では、server のテスト(DB を使うものを含む)を流さない。CI は全部流す。
+- `bun run check`(整形の確認・lint・型検査・テスト)が通るまで、作業を終えない。server のテストが読む場所(`apps/server/`・`packages/contract/`・`packages/client/` と、直下の `compose.yaml` などの共有のファイル。`tooling/check/test-scope.ts`)に触れていない変更(一番近いフェーズか hotfix のブランチか main から分かれた後の変更)では、server のテスト(DB を使うものを含む)を流さない。CI は全部流す。
 - Docker に届かない環境(Codex の既定の sandbox など)では、`bun run test` が `test:prepare` で止まり、テストは1件も流れない。テストを飛ばす抜け道を作らず、届かなかったことを報告して終える。
 - 自動で直せるものは `bun run format` と `bun run lint:fix` で直す。
 - レビューを流す外の CLI(Codex・Cursor・Antigravity)や Storybook のような重い処理は、ほかのセッションの分も含めて、マシン全体で動いている数を見てから始め、使い終えたらすぐに閉じる。
@@ -19,7 +19,7 @@
 - 仕様と振る舞いはテストで表す。コメントにも TSDoc にも書かない。コメントは、短い行末のコメントと、長いファイルを区切る分割の見出しだけ(lint で止まる)。
 - 分割の見出しは、罫線・見出しの行・罫線の3行の `//` コメントで書く。使えるのはコードが200行を超えるファイルだけで、400行を超えるファイルには必須(行数は、空行とコメントだけの行を除いて数える)。
 - コードが200行を超えるファイルは、export する関数を2つまでにする(型と、procedure のような呼び出しの結果は数えない。lint で止まる)。
-- フォルダを散らかさない。テストは、テストするコードと同じフォルダの `__tests__` に置く。1つのフォルダに置けるのは10件まで(`__tests__`・管理画面の story を置く `__stories__` と、`AGENTS.md` などの文書は数えない)。超えるなら、中身を言い当てる名前のフォルダに分ける。ファイルとフォルダの名前は kebab-case(どれも lint かテストで止まる)。
+- フォルダを散らかさない。テストは、テストするコードと同じフォルダの `__tests__` に置く。1つのフォルダに置けるのは10件まで(`__tests__` と、`AGENTS.md` などの文書は数えない。story のファイルは数える)。超えるなら、中身を言い当てる名前のフォルダに分ける。ファイルとフォルダの名前は kebab-case(どれも lint かテストで止まる)。
 - 設計の判断と理由は、関係するコードに一番近いフォルダの `DECISIONS.md` に書く。リポジトリ全体の判断は直下、server だけなら `apps/server/`、1つの feature だけならその feature のフォルダに置く。
 - `DECISIONS.md` には、どのレビューで見つかったかと、理由にならない経緯は書かない。新しく書く行と、書き直す行から当てる(今ある文書を一括で縮めることはしない)。
 - lint や型のエラーを、`any`・型のキャスト・非 null アサーション・抑制のコメントで逃げない。lint を抑制するコメント(`oxlint-disable`)は、理由を付けても書かない(lint とテストで止まる)。lint に当たったら、まず設計を見直し、根本から間違っていないかを考える。それでも当たるなら、ルールの方に無理がないかを考え、ユーザーに報告する。ユーザーと決めて、特定のファイルでルールを外すときは、ルールを外すファイルの一覧(`tooling/lint/config/rule-exemptions.ts`)に、ルール・理由・ファイルを足す。
@@ -45,9 +45,12 @@
 理由は `DECISIONS.md` の「ブランチとレビュー」にある。
 
 - フェーズや大きなリリースごとに、main からフェーズのブランチ(`phase/<番号>`)を切る。小さな課題は、フェーズのブランチから切った子のブランチで進め、PR の base をフェーズのブランチにする。
-- 子の PR は追加500行を目安にし、800行までとする。テスト・story・文書も数える。削除行、内容を変えずに移動した行、生成物(`bun.lock` と DB の migration)、フェーズのブランチに main を取り込む PR の main の分は数えない。
-- PR を作る前に必ず `git fetch` し、予定している PR の base を指定して、追加行数とタイトルを手元で `tooling/ci/check-pull-request-messages.ts` に通す(CI は、ほかのリポジトリの名前を探さない。流し方は `tooling/AGENTS.md`)。PR の本文は、どの検査も読まないので、名前が無いかを自分で見る。
-- PR を積み重ねる(stack)なら、PR が2〜3件の軽い stack は手で管理してよい。それより大きな stack は、GitHub の stacked PR(`gh stack`。公式の拡張 `github/gh-stack`)で管理する。stack の中は rebase で履歴を一直線に保ち(linear history。push は `--force-with-lease`)、merge commit を作らない。
+- `main` と `staging<番号>` は環境用のブランチ。フェーズのブランチか hotfix のブランチから PR で入れる。子のブランチの PR を、環境用のブランチに直接出さない。環境用のブランチどうしを PR でつながず、環境用のブランチを PR の head にしない(merge した PR の head のブランチは、自動で消える)。
+- フェーズを待てない直しは、main から hotfix のブランチ(`hotfix/<日付>`。日付は `20261129` の形)を切り、子のブランチの PR をそこへ入れる。レビューと merge は、フェーズのブランチへの子の PR と同じに進める(base は hotfix のブランチ)。hotfix のブランチから main への merge は、ユーザーが判断する。
+- 子の PR の大きさは、製品のコードの追加行数で見る。PR を作る前は500行まで、作った後の直しを含めて800行までとする。テスト(`__tests__`)・story(`*.stories.ts`・`*.stories.tsx`)・文書(`.md`)・lint の fixture は数えない。削除行、内容を変えずに移動した行、生成物(`bun.lock` と DB の migration)、フェーズのブランチに main を取り込む PR の main の分も数えない。フェーズか hotfix のブランチを環境用のブランチに入れる PR は、行数を数えない。
+- PR を作る前に必ず `git fetch` し、予定している PR の base を指定して、追加行数とタイトルを手元で `tooling/ci/check-pull-request-messages.ts` に通す(手元では500行、CI では800行を超えると止まる。CI は、ほかのリポジトリの名前を探さない。流し方は `tooling/AGENTS.md`)。PR の本文は、どの検査も読まないので、名前が無いかを自分で見る。
+- ブランチを初めて push するときは、git の hook が同じ行数の検査を流し、500行を超える push を止める(`tooling/AGENTS.md`)。止まったら、PR を分ける。
+- PR を積み重ねる(stack)なら、件数にかかわらず、必ず GitHub の stacked PR(`gh stack`。公式の拡張 `github/gh-stack`)で管理する。stack の中は rebase で履歴を一直線に保ち(linear history。push は `--force-with-lease`)、merge commit を作らない。
 - コミットの粒度が消える merge はしない(複数のコミットを持つ PR を squash で1つにする、フェーズを1つのコミットに潰す、など)。
 - 子のブランチは、観点ごとにレビューする。観点は PR が触るものに合わせて選び、選んだ観点ごとに最低1回・最大3回流す。流すのは、`git fetch` の後に `bun run review -- --perspective <観点> --base origin/<フェーズのブランチ>`(今のブランチをレビューする。`--head` には手元のブランチの名前かコミットを渡せる。コミットを渡すと、今のブランチのフォルダに結果を書く)。数分から数十分かかるので、裏で流す。2回目からは、前の回の結果と採否、前の回の後に足したコミットを添え、その範囲を見させる。仕様を変えたとき、別の PR を取り込んだとき(rebase を含む)、直しの影響が広がったときは、`--full` を付けてブランチの変更の全体を見させる(rebase した後は、付けないと止まる)。
 
@@ -115,7 +118,8 @@ Next.js、Better Auth、Effect(考え方だけを取り入れる)、ESLint と t
 
 ユーザーと話して決める。実装の都合で勝手に決めない。
 
-- コンテンツモデル(最初から持つ型、何を主役にするか)。
+- コンテンツモデルのうち、`docs/design/content-model.md` の「まだ決めていないこと」に挙げたもの。
+- 本文とエディタのうち、`docs/design/editor.md` の「まだ決めていないこと」に挙げたもの。
 - 和文の全文検索(pg_bigm・PGroonga など)。
 - 本番の Postgres の置き場所とバックアップ。実行用のロールを DML だけに絞るか。
 - ライセンス。

@@ -129,7 +129,7 @@ describe("写真を送る本文の大きさ", () => {
       uploadRequest(server, {
         size: 2 * MEGABYTE,
         cookie: true,
-        path: "fixedPages/update",
+        path: "pageModules/update",
       }),
     );
 

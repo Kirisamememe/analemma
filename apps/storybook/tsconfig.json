@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["bun", "vite/client"],
+    "jsx": "react-jsx",
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@analemma/ui/*": ["../../packages/ui/src/*"],
+      "@/*": ["../admin/src/*"]
+    }
+  },
+  "include": [
+    "src",
+    "__tests__",
+    ".storybook/**/*",
+    "../../packages/ui/src/css-variables.ts"
+  ]
+}

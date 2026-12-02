@@ -30,14 +30,14 @@ const addImage = async (server: TestClient) => {
 };
 
 describe("画像のタグ", () => {
-  test("一覧・取得・書き換え・公開の切り替え・シリーズ内の画像で、付けた順によらず管理順のタグを返すこと", async () => {
+  test("一覧・取得・書き換え・公開の切り替えで、付けた順によらず、タグの一覧と同じ順のタグを返すこと", async () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);
-    const { images, imageTags, series } = server.client.admin;
+    const { images, tags } = server.client.admin;
     const id = await addImage(server);
     const other = await addImage(server);
-    const first = await imageTags.create({ name: "旅行" });
-    const second = await imageTags.create({ name: "雨" });
+    const first = await tags.create({ name: "旅行" });
+    const second = await tags.create({ name: "雨" });
     await images.addTag({ id, tagId: second.id });
     await images.addTag({ id, tagId: first.id });
     const expected = [first, second];
@@ -56,20 +56,7 @@ describe("画像のタグ", () => {
       await server.internal().public.images.get({ id }),
     ).not.toHaveProperty("tags");
 
-    const collection = await series.create({
-      name: "遠出",
-      slug: "travel",
-      description: null,
-    });
-
-    await series.addImages({ id: collection.id, imageIds: [id, other] });
-    expect(
-      (await series.get({ id: collection.id })).images.map((row) => row.tags),
-    ).toEqual([expected, []]);
-    expect((await series.list()).series[0]?.coverImage?.tags).toEqual(expected);
-
-    const renamed = await imageTags.rename({ id: second.id, name: "雨の日" });
-    await imageTags.reorder({ tagIds: [second.id, first.id] });
+    const renamed = await tags.rename({ id: second.id, name: "雨の日" });
     await images.update({
       id: other,
       title: "旅10",
@@ -77,8 +64,8 @@ describe("画像のタグ", () => {
       alt: null,
     });
     await images.addTag({ id: other, tagId: renamed.id });
-    const tags = [renamed.id];
-    const filter = { tags, order: "title" } as const;
+    const selected = [renamed.id];
+    const filter = { tags: selected, order: "title" } as const;
 
     expect(await images.list(filter)).toMatchObject({
       images: [
@@ -87,7 +74,7 @@ describe("画像のタグ", () => {
       ],
       nextCursor: null,
     });
-    expect((await images.counts({ tags })).any).toBe(2);
+    expect((await images.counts({ tags: selected })).any).toBe(2);
     expect(await images.browseNeighbors({ id, ...filter })).toEqual({
       previous: null,
       next: other,
@@ -98,7 +85,7 @@ describe("画像のタグ", () => {
       images: [{ id: other, tags: [renamed] }],
     });
     expect((await images.get({ id })).tags).toEqual([first]);
-    expect((await images.counts({ tags })).any).toBe(1);
+    expect((await images.counts({ tags: selected })).any).toBe(1);
     expect(await images.browseNeighbors({ id, ...filter })).toEqual({
       previous: null,
       next: null,
@@ -108,10 +95,10 @@ describe("画像のタグ", () => {
   test("同じタグを同時に付けても1つだけ残り、続けて外してもほかの画像のタグを保つこと", async () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);
-    const { images, imageTags } = server.client.admin;
+    const { images, tags } = server.client.admin;
     const id = await addImage(server);
     const other = await addImage(server);
-    const tag = await imageTags.create({ name: "旅行" });
+    const tag = await tags.create({ name: "旅行" });
     const selection = { id, tagId: tag.id };
 
     await Promise.all([images.addTag(selection), images.addTag(selection)]);
@@ -125,15 +112,15 @@ describe("画像のタグ", () => {
     expect((await images.get({ id: other })).tags).toEqual([tag]);
 
     await images.delete({ id: other });
-    await imageTags.delete({ id: tag.id });
+    await tags.delete({ id: tag.id });
   });
 
   test("画像かタグが無ければ、付けるときも外すときも NOT_FOUND で断ること", async () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);
-    const { images, imageTags } = server.client.admin;
+    const { images, tags } = server.client.admin;
     const id = await addImage(server);
-    const tag = await imageTags.create({ name: "旅行" });
+    const tag = await tags.create({ name: "旅行" });
     const missing = crypto.randomUUID();
 
     for (const change of [images.addTag, images.removeTag]) {
@@ -149,13 +136,13 @@ describe("画像のタグ", () => {
   test("未使用のタグの削除と付与が重なると、一方だけが成功し、付与が成功したタグは画像に残ること", async () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);
-    const { images, imageTags } = server.client.admin;
+    const { images, tags } = server.client.admin;
     const id = await addImage(server);
-    const tag = await imageTags.create({ name: "旅行" });
+    const tag = await tags.create({ name: "旅行" });
 
     const [added, removed] = await Promise.all([
       catchErrorCode(images.addTag({ id, tagId: tag.id })),
-      catchErrorCode(imageTags.delete({ id: tag.id })),
+      catchErrorCode(tags.delete({ id: tag.id })),
     ]);
 
     const surviving = (await images.get({ id })).tags;

@@ -10,19 +10,20 @@ export const TEST_ONLY_DIRECTORIES = [
   "apps/server/src/features/auth/webauthn/fake-authenticator/",
   "apps/server/src/features/auth/webauthn/w3c-test-vectors/",
   "apps/admin/src/testing/",
+  "packages/markdown-editor/src/testing/",
 ];
 
-const TEST_SIDE_DIRECTORIES = ["/__tests__/", "/__stories__/", "/.storybook/"];
+const STORYBOOK_APP = "apps/storybook";
+const TEST_SIDE_DIRECTORIES = ["/__tests__/"];
 const SOURCE_EXTENSION = /\.(?:[cm]?[jt]s|[jt]sx)$/v;
 const SOURCE_ALIAS = "@/";
-const SOURCE_ALIAS_WORKSPACES = ["apps/admin", "apps/server"];
 
-/** テストの側・story・Storybook の設定だけが import できるもの。 */
-const STORY_ONLY = [
-  "apps/admin/src/ui/specimens/",
-  "/__stories__/",
-  "/.storybook/",
-];
+const SOURCE_ALIAS_WORKSPACES = ["apps/admin", "apps/server"];
+const UI_PACKAGE = "@analemma/ui/";
+const UI_SOURCE = "packages/ui/src";
+
+/** テストの側・Storybook のアプリだけが import できるもの。 */
+const STORY_ONLY = [`${UI_SOURCE}/specimens/`, `${STORYBOOK_APP}/`];
 
 const isInside = (path: string): boolean =>
   TEST_ONLY_DIRECTORIES.some((directory) => `${path}/`.startsWith(directory));
@@ -31,6 +32,7 @@ const isStoryOnly = (path: string): boolean =>
   STORY_ONLY.some((part) => `${path}/`.includes(part));
 
 const isTestSide = (path: string): boolean =>
+  path.startsWith(`${STORYBOOK_APP}/`) ||
   TEST_SIDE_DIRECTORIES.some((directory) => path.includes(directory)) ||
   isInside(path);
 
@@ -40,6 +42,10 @@ const resolveLocalPath = (
 ): string | undefined => {
   if (request.startsWith(".")) {
     return posix.join(posix.dirname(path), request);
+  }
+
+  if (request.startsWith(UI_PACKAGE)) {
+    return posix.join(UI_SOURCE, request.slice(UI_PACKAGE.length));
   }
 
   if (request.startsWith(SOURCE_ALIAS)) {

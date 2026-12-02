@@ -6,6 +6,7 @@ describe("decideTestScope", () => {
   test.each([
     ["apps/server/src/app.ts"],
     ["packages/contract/src/index.ts"],
+    ["packages/client/src/index.ts"],
     ["compose.yaml"],
     ["bun.lock"],
     ["bunfig.toml"],
@@ -25,6 +26,7 @@ describe("decideTestScope", () => {
         all: false,
         changedFiles: [
           "apps/admin/src/app/main.tsx",
+          "packages/ui/src/primitives/button.tsx",
           "tooling/check/check.ts",
           "apps/server-notes.md",
           "README.md",

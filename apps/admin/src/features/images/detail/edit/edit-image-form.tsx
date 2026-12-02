@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 
+import { Cluster } from "@analemma/ui/layout";
+import { Button } from "@analemma/ui/primitives/button";
+
 import type { ImageEditor } from "./hooks/use-edit-image";
 import { ImageTextFields } from "./image-text-fields";
 
 import { useTranslate } from "@/i18n/use-translate";
-import { Cluster } from "@/ui/layout";
-import { Button } from "@/ui/primitives/button";
 
 /** タイトル・説明・alt のフォームに渡す値。 */
 type EditImageFormProps = Pick<

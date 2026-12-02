@@ -1,16 +1,17 @@
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { type ReactNode, useRef } from "react";
 
+import { Center, Stack } from "@analemma/ui/layout";
+
 import { imageSearch } from "./logic/image-search";
 import { useImageListPosition } from "./use-image-list-position";
 
+import { ImageFilters } from "@/components/images/filters/image-filters";
 import { ImagesSection } from "@/components/images/images-section";
-import { ImageFilters } from "@/features/images/filters/image-filters";
-import { PhotoUploads } from "@/features/images/upload/photo-uploads";
+import { ImageUploads } from "@/features/images/upload/image-uploads";
 import type { ImageListOptions } from "@/queries/images-query";
-import { Center, Stack } from "@/ui/layout";
 
-/** 画像を、写真の縦横比を保って並べる画面。 */
+/** 画像を、画像の縦横比を保って並べる画面。 */
 export const ImagesPage = (): ReactNode => {
   const restorePosition = useImageListPosition();
   const search = useSearch({ from: "/signed-in/images" });
@@ -39,9 +40,9 @@ export const ImagesPage = (): ReactNode => {
   return (
     <Center width="page">
       <Stack gap={8}>
-        <PhotoUploads
+        <ImageUploads
           imageHref={imageHref}
-          manageHref={router.buildLocation({ to: "/images/tags" }).href}
+          manageHref={router.buildLocation({ to: "/tags" }).href}
         />
         <div ref={restorePosition}>
           <Stack gap={4}>

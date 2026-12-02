@@ -1,4 +1,4 @@
-import { createImageTagRoutes, type TagSeed } from "./create-image-tag-routes";
+import { createTagRoutes, type TagSeed } from "./create-tag-routes";
 import { imagePage, browseNeighbors, imageCounts } from "./image-browse";
 
 import type {
@@ -60,7 +60,7 @@ const EMPTY = {
   iso: null,
 } satisfies Partial<FakeImage>;
 
-const PHOTO_TYPES = new Set([
+const IMAGE_TYPES = new Set([
   "image/jpeg",
   "image/png",
   "image/webp",
@@ -69,16 +69,18 @@ const PHOTO_TYPES = new Set([
   "image/heif",
 ]);
 
-const isPhoto = ({ name, type }: File): boolean =>
-  PHOTO_TYPES.has(type) || /\.(?:jpe?g|png|webp|avif|hei[cf])$/iv.test(name);
+const isImageFile = ({ name, type }: File): boolean =>
+  IMAGE_TYPES.has(type) || /\.(?:jpe?g|png|webp|avif|hei[cf])$/iv.test(name);
 
 /** 画像の procedure を、状態ごと真似る作り物の server の応答を作る。 */
 export const createImageRoutes = (
   library:
     | readonly FakeImageSeed[]
     | {
-        /** 未使用のものも含む、管理順のタグ。 */
+        /** 未使用のものも含む、作った順のタグ。 */
         readonly tags: readonly TagSeed[];
+        /** 最初に固定しておくタグの ID の並び。 */
+        readonly pinned?: readonly string[];
         /** 最初に登録してある画像。 */
         readonly images?: readonly FakeImageSeed[];
       } = [],
@@ -124,15 +126,13 @@ export const createImageRoutes = (
     .map((seed) => create(seed))
     .toReversed();
 
-  const tagRoutes = createImageTagRoutes(
-    "tags" in library ? library.tags : [],
-    {
-      images: () => images,
-      update: (apply) => {
-        images = images.map((image) => apply(image));
-      },
+  const tagRoutes = createTagRoutes("tags" in library ? library.tags : [], {
+    images: () => images,
+    update: (apply) => {
+      images = images.map((image) => apply(image));
     },
-  );
+    pinned: "tags" in library ? (library.pinned ?? []) : [],
+  });
 
   const overrides: ReplyOverrides = {};
 
@@ -177,7 +177,7 @@ export const createImageRoutes = (
 
   return {
     routes: {
-      ...tagRoutes,
+      ...tagRoutes.routes,
       "admin/session/get": handle("admin/session/get", () => ({
         output: { expiresAt: SESSION_EXPIRES_AT },
       })),
@@ -242,17 +242,20 @@ export const createImageRoutes = (
           publishedAt: null,
         })),
       ),
-      "admin/images/upload": handle("admin/images/upload", ({ photo }) => {
-        if (!isPhoto(photo)) {
-          return { error: "UNSUPPORTED_FORMAT" };
-        }
+      "admin/images/upload": handle(
+        "admin/images/upload",
+        ({ photo: file }) => {
+          if (!isImageFile(file)) {
+            return { error: "UNSUPPORTED_FORMAT" };
+          }
 
-        const image = create(uploaded);
+          const image = create(uploaded);
 
-        images = [image, ...images];
+          images = [image, ...images];
 
-        return { output: image };
-      }),
+          return { output: image };
+        },
+      ),
       "admin/images/delete": handle("admin/images/delete", ({ id }) => {
         const image = findImage(id);
 
@@ -261,6 +264,7 @@ export const createImageRoutes = (
         }
 
         images = images.filter((other) => other.id !== image.id);
+        tagRoutes.sync(); // 件数が変わると、ほかの画像のタグの並びも変わる
 
         return { output: undefined };
       }),

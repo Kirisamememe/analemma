@@ -2,14 +2,14 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, mock, test } from "bun:test";
 
 import { useRetryFocus } from "@/features/images/upload/hooks/use-retry-focus";
-import type { PhotoUpload } from "@/features/images/upload/logic/photo-uploads";
+import type { ImageUpload } from "@/features/images/upload/logic/image-uploads";
 
 afterEach(() => {
   cleanup();
   document.body.replaceChildren();
 });
 
-const upload = (values: Partial<PhotoUpload>): PhotoUpload => ({
+const upload = (values: Partial<ImageUpload>): ImageUpload => ({
   id: 1,
   file: new File(["x"], "a.jpg"),
   status: "waiting",
@@ -32,7 +32,7 @@ const setUp = () => {
   return { result, retry, clear, addButton, row, link };
 };
 
-test("送り直した写真が足せたら、その行のリンクに focus を移し、まだ送っている間は動かさない", () => {
+test("送り直した画像が足せたら、その行のリンクに focus を移し、まだ送っている間は動かさない", () => {
   const { result, retry, row, link } = setUp();
 
   act(() => {
@@ -47,7 +47,7 @@ test("送り直した写真が足せたら、その行のリンクに focus を�
   expect(document.activeElement).toBe(link);
 });
 
-test("送り直した写真が足せなければ追加のボタンへ移し、自分で動かした focus と、ほかの写真の行では動かさない", () => {
+test("送り直した画像が足せなければ追加のボタンへ移し、自分で動かした focus と、ほかの画像の行では動かさない", () => {
   const { result, addButton, row } = setUp();
   const other = document.createElement("button");
 

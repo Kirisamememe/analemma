@@ -12,9 +12,9 @@ import { useTranslate } from "@/i18n/use-translate";
 
 type Image = ApiOutputs["admin"]["images"]["get"];
 
-/** 写真を見る画面に渡す値。 */
+/** 画像を見る画面に渡す値。 */
 type ImageDetailProps = {
-  /** 前後の写真の取得に失敗したときの案内。 */
+  /** 前後の画像の取得に失敗したときの案内。 */
   navigationError?: ReactNode;
   /** 撮影の情報の下に置くタグの選択欄。 */
   tags?: ReactNode;
@@ -22,13 +22,13 @@ type ImageDetailProps = {
   error?: ReactNode;
   /** 見る画像。 */
   image: Image;
-  /** 読み込んでいる次の写真。 */
+  /** 読み込んでいる次の画像。 */
   pending?: Image | undefined;
-  /** 写真や情報の取得を待つ間の案内。 */
+  /** 画像や情報の取得を待つ間の案内。 */
   waiting?: string | undefined;
-  /** 写真を送った向き。 */
+  /** 画像を送った向き。 */
   direction?: "previous" | "next" | undefined;
-  /** 次の写真を表示する準備が整ったときに呼ぶ関数。 */
+  /** 次の画像を表示する準備が整ったときに呼ぶ関数。 */
   onSettled?: ((id: string) => void) | undefined;
   /** 前の画像を見る画面(無ければ undefined)。 */
   previous: Neighbor | undefined;
@@ -55,8 +55,8 @@ export const ImageDetail = ({
   const t = useTranslate();
   const status = toImageStatusView(image.status);
 
-  const altFor = (photo: Image) =>
-    photo.alt ?? photo.title ?? t("imageDetail.untitled");
+  const altFor = ({ alt, title }: Image) =>
+    alt ?? title ?? t("imageDetail.untitled");
 
   const swipe = (side: "previous" | "next"): void => {
     const target = side === "previous" ? previous : next;
@@ -66,7 +66,7 @@ export const ImageDetail = ({
 
   return (
     <ImageViewer
-      photoId={image.id}
+      imageId={image.id}
       alt={altFor(image)}
       pending={
         pending === undefined

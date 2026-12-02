@@ -11,9 +11,10 @@ import {
 } from "bun:test";
 import type { ReactNode } from "react";
 
+import { Button } from "@analemma/ui/primitives/button";
+
 import { useAppForm } from "@/components/forms";
 import { renderWithI18n } from "@/testing/render-with-i18n";
-import { Button } from "@/ui/primitives/button";
 
 type FormValues = {
   /** タイトル。 */

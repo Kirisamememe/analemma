@@ -9,11 +9,11 @@ import {
   RULE_EXEMPTIONS,
 } from "../../lint/config/rule-exemptions";
 import { findMissingRerenderExpectations } from "../admin/rerender-expectations";
-import { findStrayStoryFiles } from "../admin/story-files";
 import {
   DIRECTORY_ENTRY_LIMIT,
   findBadDirectories,
   findCrowdedDirectories,
+  findStrayStoryFiles,
 } from "../directories";
 import { readGlossary } from "../glossary";
 import { findBannedTerms } from "../glossary-search";
@@ -74,8 +74,23 @@ test("server の `*.query.ts` は用途ごとの `queries/` に置くこと", ()
   ).toEqual([]);
 });
 
-test("__stories__ には story のファイルだけを置くこと", () => {
+test("story のファイルは apps/storybook/src にだけ置き、そこには story とテストだけを置くこと", () => {
   expect(findStrayStoryFiles(paths)).toEqual([]);
+});
+
+const WORKSPACE_PACKAGE_JSON = /^(?:apps|packages)\/[^\/]+\/package\.json$/v;
+
+test("Storybook のアプリは、ほかのワークスペースの依存に入れないこと", () => {
+  const dependents = paths.filter(
+    (path) =>
+      WORKSPACE_PACKAGE_JSON.test(path) &&
+      path !== "apps/storybook/package.json" &&
+      readFileSync(join(repoRoot, path), "utf8").includes(
+        '"@analemma/storybook"',
+      ),
+  );
+
+  expect(dependents).toEqual([]);
 });
 
 const DECISIONS_FILE = /(?:^|\/)DECISIONS\.md$/v;
@@ -107,6 +122,81 @@ const sourcePaths = paths.filter((path) => SOURCE_FILE.test(path));
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
+
+/** package.json と、依存を読む欄。 */
+type DependencyFields = {
+  /** package.json の場所。 */
+  readonly path: string;
+  /** 読む欄の名前。 */
+  readonly fields: readonly string[];
+};
+
+const namesIn = ({ fields, path }: DependencyFields): string[] => {
+  const manifest: unknown = JSON.parse(
+    readFileSync(join(repoRoot, path), "utf8"),
+  );
+
+  return fields.flatMap((field) => {
+    const section = isRecord(manifest) ? manifest[field] : undefined;
+
+    return isRecord(section) ? Object.keys(section) : [];
+  });
+};
+
+const dependencyNamesOf = (packageJsonPath: string): string[] =>
+  namesIn({
+    path: packageJsonPath,
+    fields: ["dependencies", "devDependencies", "peerDependencies"],
+  });
+
+test("ui の package は、ほかのワークスペースに依存しないこと", () => {
+  const names = dependencyNamesOf("packages/ui/package.json");
+
+  expect(names.length).toBeGreaterThan(0);
+  expect(names.filter((name) => name.startsWith("@analemma/"))).toEqual([]);
+});
+
+test("markdown-parser の package は、ほかのワークスペースに依存しないこと", () => {
+  const names = dependencyNamesOf("packages/markdown-parser/package.json");
+
+  expect(names.length).toBeGreaterThan(0);
+  expect(names.filter((name) => name.startsWith("@analemma/"))).toEqual([]);
+});
+
+test("markdown-editor の package は、markdown-parser のほかのワークスペースに依存しないこと", () => {
+  const names = dependencyNamesOf("packages/markdown-editor/package.json");
+
+  expect(names.length).toBeGreaterThan(0);
+  expect(
+    names.filter(
+      (name) =>
+        name.startsWith("@analemma/") && name !== "@analemma/markdown-parser",
+    ),
+  ).toEqual([]);
+});
+
+test("directives の package は、markdown-parser と markdown-editor のほかのワークスペースに依存しないこと", () => {
+  const names = dependencyNamesOf("packages/directives/package.json");
+
+  expect(names.length).toBeGreaterThan(0);
+  expect(
+    names.filter(
+      (name) =>
+        name.startsWith("@analemma/") &&
+        name !== "@analemma/markdown-parser" &&
+        name !== "@analemma/markdown-editor",
+    ),
+  ).toEqual([]);
+});
+
+test("directives の package は、開発のときだけ、markdown-editor に依存すること", () => {
+  expect(
+    namesIn({
+      path: "packages/directives/package.json",
+      fields: ["dependencies", "peerDependencies"],
+    }).filter((name) => name.startsWith("@analemma/")),
+  ).toEqual(["@analemma/markdown-parser"]);
+});
 
 const severityOf = (value: unknown): unknown =>
   Array.isArray(value) ? value[0] : value;

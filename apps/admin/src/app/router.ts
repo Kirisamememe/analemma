@@ -14,24 +14,24 @@ import {
   toLoginSearch,
 } from "@/features/auth/logic/login-search";
 import type { Authenticator } from "@/features/auth/webauthn";
-import { FIXED_PAGE_KINDS_KEY } from "@/features/fixed-pages/queries/fixed-pages-query";
+import { PAGE_MODULE_KINDS_KEY } from "@/features/page-modules/queries/page-modules-query";
 import { IMAGES_QUERY_KEY } from "@/queries/images-query";
 import { EnrollPage } from "@/routes/auth/enroll-page";
 import { LoginPage } from "@/routes/auth/login-page";
 import { DeployTokensPage } from "@/routes/deploy-tokens/deploy-tokens-page";
-import { EditFixedPage } from "@/routes/fixed-pages/edit-fixed-page";
-import { FixedPagesPage } from "@/routes/fixed-pages/fixed-pages-page";
-import { NewFixedPage } from "@/routes/fixed-pages/new-fixed-page";
+import { NotFoundPage } from "@/routes/errors/not-found-page";
+import { SessionErrorPage } from "@/routes/errors/session-error-page";
 import { HomePage } from "@/routes/home-page";
 import { ImagesPage } from "@/routes/images/images-page";
 import { imageSearch } from "@/routes/images/logic/image-search";
-import { ImageTagsPage } from "@/routes/images/tags/image-tags-page";
 import { ImageViewerPage } from "@/routes/images/viewer/image-viewer-page";
 import { RootLayout } from "@/routes/layout/root-layout";
 import { SignedInLayout } from "@/routes/layout/signed-in-layout";
-import { NotFoundPage } from "@/routes/not-found-page";
+import { EditPageModule } from "@/routes/page-modules/edit-page-module";
+import { NewPageModule } from "@/routes/page-modules/new-page-module";
+import { PageModulesPage } from "@/routes/page-modules/page-modules-page";
 import { SecurityPage } from "@/routes/security-page";
-import { SessionErrorPage } from "@/routes/session-error-page";
+import { TagsPage } from "@/routes/tags/tags-page";
 
 /** 画面が使う、server と認証器の窓口。 */
 export type AppContext = {
@@ -47,11 +47,11 @@ export type AppContext = {
 type RouterContext = AppContext & {
   /** server の状態を持つ query client。 */
   readonly queryClient: QueryClient;
-  /** 画像一覧で開いた写真と、開く前のスクロール位置。 */
+  /** 画像一覧で開いた画像と、開く前のスクロール位置。 */
   readonly imageListPosition: {
     /** 一覧に戻ったときの表示位置。 */
     current?: {
-      /** 開いた写真へのリンク。 */
+      /** 開いた画像へのリンク。 */
       href: string;
       /** 絞り込みと並び順を適用した一覧での位置。 */
       index?: number;
@@ -111,18 +111,18 @@ const homeRoute = createRoute({
   component: HomePage,
 });
 
-const fixedPagesTab = createRoute({
+const pageModulesTab = createRoute({
   getParentRoute: () => signedInRoute,
-  path: "/fixed-pages",
+  path: "/page-modules",
   onLeave: ({ context }) => {
-    context.queryClient.removeQueries({ queryKey: FIXED_PAGE_KINDS_KEY });
+    context.queryClient.removeQueries({ queryKey: PAGE_MODULE_KINDS_KEY });
   },
 });
 
-const fixedPagesRoute = createRoute({
-  getParentRoute: () => fixedPagesTab,
+const pageModulesRoute = createRoute({
+  getParentRoute: () => pageModulesTab,
   path: "/",
-  component: FixedPagesPage,
+  component: PageModulesPage,
 });
 
 const securityRoute = createRoute({
@@ -131,15 +131,15 @@ const securityRoute = createRoute({
   component: SecurityPage,
 });
 
-type NewFixedPageSearch = {
+type NewPageModuleSearch = {
   /** 選んだ種類の名前。 */
   kind?: string;
 };
 
-const newFixedPageRoute = createRoute({
-  getParentRoute: () => fixedPagesTab,
+const newPageModuleRoute = createRoute({
+  getParentRoute: () => pageModulesTab,
   path: "new",
-  validateSearch: ({ kind }): NewFixedPageSearch => {
+  validateSearch: ({ kind }): NewPageModuleSearch => {
     if (typeof kind === "string") return { kind };
 
     if (typeof kind === "boolean" || kind === null) {
@@ -148,13 +148,13 @@ const newFixedPageRoute = createRoute({
 
     return {};
   },
-  component: NewFixedPage,
+  component: NewPageModule,
 });
 
-const editFixedPageRoute = createRoute({
-  getParentRoute: () => fixedPagesTab,
+const editPageModuleRoute = createRoute({
+  getParentRoute: () => pageModulesTab,
   path: "$id",
-  component: EditFixedPage,
+  component: EditPageModule,
 });
 
 const imagesRoute = createRoute({
@@ -164,10 +164,10 @@ const imagesRoute = createRoute({
   component: ImagesPage,
 });
 
-const imageTagsRoute = createRoute({
+const tagsRoute = createRoute({
   getParentRoute: () => signedInRoute,
-  path: "/images/tags",
-  component: ImageTagsPage,
+  path: "/tags",
+  component: TagsPage,
 });
 
 const imageViewerRoute = createRoute({
@@ -176,7 +176,7 @@ const imageViewerRoute = createRoute({
   validateSearch: imageSearch,
   component: ImageViewerPage,
   errorComponent: SessionErrorPage,
-  beforeLoad: checkSession, // 写真を大きく見せるため、ナビの骨組みの外に置く
+  beforeLoad: checkSession, // 画像を大きく見せるため、ナビの骨組みの外に置く
 });
 
 const deployTokensRoute = createRoute({
@@ -191,13 +191,13 @@ const routeTree = rootRoute.addChildren([
   imageViewerRoute,
   signedInRoute.addChildren([
     homeRoute,
-    fixedPagesTab.addChildren([
-      fixedPagesRoute,
-      newFixedPageRoute,
-      editFixedPageRoute,
+    pageModulesTab.addChildren([
+      pageModulesRoute,
+      newPageModuleRoute,
+      editPageModuleRoute,
     ]),
     imagesRoute,
-    imageTagsRoute,
+    tagsRoute,
     securityRoute,
     deployTokensRoute,
   ]),
@@ -272,7 +272,6 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
     if (
       fromLocation !== undefined &&
       imagePath(fromLocation.pathname) === "/images" &&
-      target !== "/images/tags" &&
       target.startsWith("/images/")
     ) {
       const links = document.querySelectorAll<HTMLAnchorElement>(

@@ -1,5 +1,8 @@
 import { memo, type ReactNode } from "react";
 
+import { Cluster, Heading, Stack, Text } from "@analemma/ui/layout";
+import { Badge } from "@analemma/ui/primitives/badge";
+
 import { toShotInfo } from "./logic/shot-info";
 
 import type { ApiOutputs } from "@/api/api-types";
@@ -7,8 +10,6 @@ import { toImageStatusView } from "@/components/images/logic/image-status";
 import { InfoList } from "@/features/images/ui/info-list";
 import { formatDateTime } from "@/i18n/format-date-time";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
-import { Cluster, Heading, Stack, Text } from "@/ui/layout";
-import { Badge } from "@/ui/primitives/badge";
 
 /** 画像の情報の欄に渡す値。 */
 type ImageInfoProps = Pick<
@@ -16,7 +17,7 @@ type ImageInfoProps = Pick<
   "title" | "description" | "alt" | "status" | "createdAt"
 > &
   Parameters<typeof toShotInfo>[0] & {
-    /** 前後の写真の取得に失敗したときの案内。 */
+    /** 前後の画像の取得に失敗したときの案内。 */
     navigationError?: ReactNode;
   };
 

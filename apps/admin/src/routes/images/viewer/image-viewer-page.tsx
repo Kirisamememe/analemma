@@ -5,7 +5,7 @@ import { ImageViewerContext } from "./image-viewer-context";
 import { useImageVisit } from "./use-image-visit";
 import { ViewerScreen } from "./viewer-screen";
 
-/** ナビの外に置く写真のビューア。 */
+/** ナビの外に置く画像のビューア。 */
 export const ImageViewerPage = (): ReactNode => {
   const id = useParams({
     from: "/images/$id",

@@ -3,17 +3,18 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, spyOn, test } from "bun:test";
 import { Profiler } from "react";
 
+import * as overlays from "@analemma/ui/primitives/overlays";
+
 import { ImagePicker } from "../../image-picker";
 
 import * as imageTile from "@/components/images/ui/image-tile";
 import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { withAppProviders } from "@/testing/hook-wrappers";
-import * as overlays from "@/ui/primitives/overlays";
 
 afterEach(cleanup);
 
-test("1枚を選択・解除すると、その写真の選択状態と枚数が更新され、ほかのタイルと Dialog は再描画されない", async () => {
+test("1枚を選択・解除すると、その画像の選択状態と枚数が更新され、ほかのタイルと Dialog は再描画されない", async () => {
   const { routes } = createImageRoutes([
     { title: "海" },
     { title: "山" },

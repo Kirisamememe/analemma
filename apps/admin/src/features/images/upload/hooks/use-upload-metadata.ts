@@ -7,11 +7,11 @@ import { useIsApiMutationPending } from "@/api/server-state/pending-state";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { isValidImageText } from "@/features/images/detail/logic/image-text";
 import { mergeImageChange } from "@/features/images/detail/logic/merge-image-change";
-import { DRAFT_TAG_KEY } from "@/features/images/tags/queries/change-photo-tag";
+import { DRAFT_TAG_KEY } from "@/features/images/tags/queries/change-image-tag";
 import {
   isUploading,
-  type PhotoUpload,
-} from "@/features/images/upload/logic/photo-uploads";
+  type ImageUpload,
+} from "@/features/images/upload/logic/image-uploads";
 import { uploadTagChanges } from "@/features/images/upload/logic/upload-tags";
 import {
   saveUploadMetadata,
@@ -19,12 +19,12 @@ import {
   type UploadText,
 } from "@/features/images/upload/queries/save-upload-metadata";
 import { imageQueryKey, type LoadedImage } from "@/queries/image-query";
-import { invalidateImageTags } from "@/queries/image-tags-query";
 import {
   FILTERED_IMAGES_KEY,
   IMAGES_QUERY_KEY,
   updateImagePage,
 } from "@/queries/images-query";
+import { invalidateTags } from "@/queries/tags-query";
 
 const EMPTY: UploadMetadata = { title: "", description: "", tags: [] };
 const FIELDS = ["title", "description"] as const;
@@ -50,7 +50,7 @@ type Save = {
 };
 
 type SaveError = {
-  /** 保存できない写真の番号。 */
+  /** 保存できない画像の番号。 */
   readonly id: number;
   /** 誤りがある欄か、送信の失敗。 */
   readonly reason: keyof UploadText | "failed" | "gone" | "tagGone";
@@ -69,9 +69,9 @@ const changed = (entry: Entry, field: keyof UploadText): boolean =>
 const tagChangesOf = ({ values, saved, retry }: Entry) =>
   uploadTagChanges({ selected: values.tags, saved: saved.tags, retry });
 
-/** 送る写真ごとに入力を保ち、完了時に追加できた写真の変更を保存する。 */
+/** 送る画像ごとに入力を保ち、完了時に追加できた画像の変更を保存する。 */
 export const useUploadMetadata = (
-  uploads: readonly PhotoUpload[],
+  uploads: readonly ImageUpload[],
   { isActive, onComplete }: SaveCallbacks,
 ) => {
   const { api } = useAppContext();
@@ -143,7 +143,7 @@ export const useUploadMetadata = (
   const saving = useApiMutation({
     send: (item: Save) => saveUploadMetadata(api, { ...item, isActive }),
     onSuccess: async (result, item) => {
-      if (item.tagChanges.size > 0) await invalidateImageTags(cache);
+      if (item.tagChanges.size > 0) await invalidateTags(cache);
 
       if (result._tag === "Stopped") return;
 
@@ -208,7 +208,7 @@ export const useUploadMetadata = (
     onError: (item) => {
       rememberAttempt(item);
 
-      if (item.tagChanges.size > 0) void invalidateImageTags(cache);
+      if (item.tagChanges.size > 0) void invalidateTags(cache);
 
       fail(item.id, "failed");
       void refresh(imageQueryKey(item.imageId), "active");

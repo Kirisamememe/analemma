@@ -7,7 +7,7 @@ import { renderApp } from "@/testing/render-app";
 
 afterEach(cleanup);
 
-test("移った写真の前後とも無いときは、一覧へのリンクに focus を戻す", async () => {
+test("移った画像の前後とも無いときは、一覧へのリンクに focus を戻す", async () => {
   const server = createImageRoutes([
     { title: "夕暮れの稜線" },
     { title: "港の灯り" },

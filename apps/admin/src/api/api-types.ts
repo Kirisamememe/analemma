@@ -11,7 +11,7 @@ export type UploadProgressCallback = (fraction: number) => void;
 
 /** 管理画面が1回の API 呼び出しに渡す値。 */
 export type ApiClientContext = {
-  /** 写真の送信の進み具合を受け取る関数。 */
+  /** 画像の送信の進み具合を受け取る関数。 */
   readonly onUploadProgress?: UploadProgressCallback | undefined;
 };
 

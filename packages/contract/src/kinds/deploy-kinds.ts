@@ -4,11 +4,11 @@ import { deployAccess } from "../access-errors";
 import { contentIssues } from "./content-issues";
 import { kindDefinitionList, kindName } from "./kind-definition";
 
-const incompatiblePage = z.object({
+const incompatiblePageModule = z.object({
   kind: kindName,
-  id: z.uuid().describe("固定ページの ID。"),
-  slug: z.string().describe("固定ページの slug。"),
-  title: z.string().describe("固定ページのタイトル。"),
+  id: z.uuid().describe("ページモジュールの ID。"),
+  slug: z.string().describe("ページモジュールの slug。"),
+  title: z.string().describe("ページモジュールのタイトル。"),
   issues: contentIssues,
 });
 
@@ -23,9 +23,9 @@ const kindChange = z.object({
 export const deployKinds = {
   push: deployAccess
     .errors({
-      INCOMPATIBLE_PAGES: {
+      INCOMPATIBLE_PAGE_MODULES: {
         status: 409,
-        data: z.object({ pages: z.array(incompatiblePage) }),
+        data: z.object({ pageModules: z.array(incompatiblePageModule) }),
       },
     })
     .route({

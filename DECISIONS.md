@@ -14,6 +14,7 @@
 | HTTP の層                        | Hono                                                                                                                                                     | 理由は `apps/server/DECISIONS.md`。                                                                                    |
 | 検証                             | zod 4                                                                                                                                                    | ユーザーが一番詳しい。                                                                                                 |
 | 管理画面                         | React + TanStack Router + TanStack Query の SPA。Vite でビルドする。見た目は Tailwind CSS v4 + tailwind-variants、部品の振る舞いは React Aria Components | 理由は `apps/admin/DECISIONS.md`。                                                                                     |
+| Storybook                        | Storybook 10(`apps/storybook`)                                                                                                                           | 理由は `apps/storybook/DECISIONS.md`。                                                                                 |
 | 認証                             | パスキーとセッション Cookie だけ。WebAuthn の処理はライブラリを使わずに書く                                                                              | 使うのはサイトの持ち主1人なので、パスワードを持たない。                                                                |
 | Lint・整形                       | Oxlint + oxfmt                                                                                                                                           | ESLint と typescript-eslint は TS 7 に対応していない。                                                                 |
 
@@ -57,12 +58,17 @@ tsrs はまだ prerelease なので、型エラーの判定は公式の `tsc` �
   - ただし、テストは `bun:test` を使うので、Bun の型が要る。contract と client では、`tsconfig.json` をテストを含めて Bun の型を足したものにし、テストを除いた `src` を、Bun と Node の型を持たずに検査する `tsconfig.src.json` を別に置く。typecheck は両方を流す。型付きの lint(tsrs)が読むのは `tsconfig.json` なので、テストの型も解決できる。`src` に Bun や Node の API を使うコードが入ると、`tsconfig.src.json` の検査で落ちる。
 - 型を消すだけで実行できる構文に限る(`erasableSyntaxOnly`)。enum・namespace・引数プロパティは使えない。Bun はそのまま実行し、tsc は型検査だけをする。
 - パッケージ間の import は、Bun の workspaces でパッケージ名を解決する。
+  - 例外は Storybook のアプリ(`apps/storybook`)の `@/`(管理画面の `src/` を指す)だけ。アプリの `tsconfig.json` の `paths` で、`@/` を管理画面の `src/` に向ける。story の import(`@/features/...` など)を、切り出す前と同じ書き方のまま保つため。依存の向きは、アプリ → 管理画面・ui だけで、`apps/storybook/package.json` に書いてある。逆向き(管理画面・ui と `packages/` からアプリ)は、lint の `no-cross-workspace-import` と型検査が止める(`apps/storybook/DECISIONS.md`)。`src/` の外の管理画面のファイル(`vite.config.ts` など)は、パッケージ名で import する。
+  - ui(`packages/ui`)はビルドしないので、`@analemma/ui/<パス>` の import を、各ワークスペースの tsconfig の `paths` で `packages/ui/src/` に向けて解決する(`packages/ui/DECISIONS.md` の「package に切り出す」)。
 - `tsconfig.base.json` の `customConditions` に、contract の `exports` の、リポジトリの中でだけ使う condition(`@analemma/source`)を入れる。リポジトリの tsc に、contract の build した `.d.ts` が残っていても、ソースを読ませるため(利用者の tsc が `.d.ts` を読むのは `exports` の `types` による。`packages/contract/DECISIONS.md`)。
 - リポジトリの直下の tsconfig は tooling だけを検査する。各ワークスペースは自分の tsconfig で検査し、リポジトリの直下で流す `bun run typecheck` が順に回す。
 
 ## リポジトリの境界
 
-- client は contract にだけ依存する。server を import するワークスペースは無い。contract はどのワークスペースも import しない。client は npm で公開して公開サイトが使うので、contract が import したものは公開サイトとその型にまで届いてしまう。
+- client は contract にだけ依存する。server を import するワークスペースは無い。contract と ui(`packages/ui`。デザインシステム)は、どのワークスペースも import しない。client は npm で公開して公開サイトが使うので、contract が import したものは公開サイトとその型にまで届いてしまう。
+- markdown-parser(`packages/markdown-parser`。記事の本文の文法と解析)は、どのワークスペースも import しない。理由は `packages/markdown-parser/DECISIONS.md` にある。
+- markdown-editor(`packages/markdown-editor`。記事の本文の編集)が import してよいワークスペースは、markdown-parser だけ。理由は `packages/markdown-editor/DECISIONS.md` にある。
+- directives(`packages/directives`。本文で使う directive の定義)が import してよいワークスペースは、markdown-parser と、テストでの markdown-editor だけ。理由は `packages/directives/DECISIONS.md` にある。
 - 本番は server のプロセス1つで、外部用のポートから `/api` と管理画面の静的ファイルを同じ origin で配信する(`apps/server/DECISIONS.md` の「HTTP の層」)。公開 API は、内部用のポートでだけ受ける(`apps/server/DECISIONS.md` の「2つのポート」)。
 
 ## 対応するブラウザ
@@ -78,7 +84,7 @@ server と管理画面が対応するのは、最新の Chrome と WebKit(Safari
 
 管理画面と公開サイト(Amayadori)で、同じデザインシステムを使う(ユーザーが決めた)。アプリごとに変えるのは色のパレット(1層目)だけで、役割の名前・文字の目盛り・状態・規則はそろえる。2つの見た目を、同じ考え方と同じ語彙で作れるようにするため。
 
-- 原本は管理画面の `apps/admin/src/ui/theme.css` に置き、判断は `apps/admin/src/ui/DECISIONS.md` に書く。
+- 原本は `packages/ui/src/theme.css` に置き、判断は `packages/ui/DECISIONS.md` に書く。
 - 公開サイトへの配り方(npm で配るか、写すか)は、まだ決めていない(`AGENTS.md` の「まだ決めていないこと」)。
 
 ## DB の形と API の形を分ける
@@ -169,7 +175,7 @@ DB の形の出どころは Drizzle のテーブル定義、API の形の出ど�
 ## コミットのメッセージ
 
 - 1行目は Conventional Commits の `type(scope): 件名` で書き、件名は日本語で書く。type と scope の一覧は、`commitlint.config.ts` にだけ書く。
-- メッセージの形と、メッセージの中にあるほかのリポジトリの名前・「機械で探す語」に挙げた表記は、コミットのときに git の hook が確かめる。`bun run check` はコミットの前に流すので、メッセージを見られない。文書だけの約束は守られないため(「境界はツールで強制する」)。詳しいことは `tooling/DECISIONS.md` の「コミットのときの検査」にある。
+- メッセージの形と、メッセージの中にあるほかのリポジトリの名前・「機械で探す語」に挙げた表記は、コミットのときに git の hook が確かめる。`bun run check` はコミットの前に流すので、メッセージを見られない。文書だけの約束は守られないため(「境界はツールで強制する」)。詳しいことは `tooling/DECISIONS.md` の「コミットと push のときの検査」にある。
 - PR では、CI が、PR のコミットのメッセージと PR のタイトルを、commit-msg の hook と同じ検査に掛ける。PR を merge commit か squash で入れると、PR のタイトルが、入れた先に残るコミットの1行目になる。rebase で入れると、PR のコミットがそのまま残る。hook を飛ばしたコミットや、GitHub の画面で書くタイトルのように、hook を通らないメッセージも確かめるため。ほかのリポジトリの名前は、一覧が無いので CI では探さない。詳しいことは `tooling/DECISIONS.md` の「CI」にある。
 
 ## ブランチとレビュー
@@ -177,11 +183,13 @@ DB の形の出どころは Drizzle のテーブル定義、API の形の出ど�
 進め方は `AGENTS.md` の「ブランチとレビュー」、スクリプトの作りは `tooling/DECISIONS.md` の「レビューのスクリプト」にある。
 
 - **フェーズのブランチ**:フェーズや大きなリリースごとに、main からフェーズのブランチ(`phase/<番号>`)を切り、子のブランチの PR をそこへ入れる。main が変わるのはフェーズの単位で、main へ merge するかはユーザーが判断する。子のブランチの merge をエージェントに任せても、main はユーザーが見てから変わる。子のブランチは、それぞれ独立にフェーズのブランチへ入るので、PR を積み重ねる(stack)のと違い、1つの PR を直しても、上に積んだ PR を rebase し直さずに済む。
-- **子の PR の大きさ**:追加500行を目安、800行を上限とする。変更が大きいと読み落としが増えやすく、小さく分けすぎると同じ目的の変更に何度もレビューが要る。実装とそのテストは一緒に読めるようにし、別々に確かめられる変更から分ける。フェーズ全体を main に入れる PR は、子の PR で読んだ変更をまとめるので対象から外す。
-- **フェーズのブランチの守り**:ruleset「phase」で、PR と CI(`check`・`commit-messages`)を必須にする。merge の方法は、リポジトリの設定と同じく、merge commit・squash・rebase のどれも許す。ruleset は、PR の branch が base の先端を含む中身で、必須にする check(`check`・`commit-messages`)が通っていることも求める(ruleset の strict required status checks。main の ruleset も同じ。ユーザーが決めた)。理由は `tooling/DECISIONS.md` の「CI」。
+- **環境用のブランチ**:`main`(本番)と `staging<番号>`(試すための環境)は、環境に対応するブランチ(ユーザーが決めた)。どちらにも、フェーズのブランチか hotfix のブランチから PR で入れ、子のブランチの PR を直接は出さない(ユーザーが決めた)。子の PR をレビューしてまとめる場所と、環境に出すかの判断を分けるため。環境用のブランチどうしを PR でつながず、環境用のブランチを PR の head にしない。リポジトリは、merge した PR の head のブランチを消す設定で、head にしたブランチは、ruleset が削除を止めていなければ消える。
+- **hotfix のブランチ**:フェーズを待てない直しは、main から hotfix のブランチ(`hotfix/<日付>`)を切り、子のブランチの PR をそこへ入れる(ユーザーが決めた)。main へは、hotfix のブランチから PR で入れる。
+- **子の PR の大きさ**:製品のコードの追加を、PR を作る前は500行まで、CI では800行までとする(ユーザーが決めた)。変更が大きいと読み落としが増えやすく、小さく分けすぎると同じ目的の変更に何度もレビューが要る。テスト・story・文書は数えない。実装とそのテストは一緒に読めるようにしたいので、テストを足すほど PR を分けることになる数え方を取らない。PR を作る前の上限を CI より低くするのは、レビューの直しで増える分を残すため(同じ上限にすると、作ったときに通った PR が、直しを重ねて CI で落ちる)。別々に確かめられる変更から分ける。フェーズか hotfix のブランチを環境用のブランチに入れる PR は、子の PR で読んだ変更をまとめるので対象から外す。
+- **ブランチの守り**:ruleset を、ブランチの名前ごとに4つ置く(「main」は `main`、「phase」は `phase/**`、「hotfix」は `hotfix/**`、「staging」は `staging*`)。既定のブランチはフェーズごとに替わるので、既定のブランチを指す条件は使わない。4つとも、削除と強制 push を止め、PR を必須にする(hotfix のブランチは、試すための環境と main に順に入れることがあり、先の merge で消えると困る)。「phase」と「hotfix」は、CI(`check`・`commit-messages`)を必須にし、merge の方法は、リポジトリの設定と同じく、merge commit・squash・rebase のどれも許す。「hotfix」は、ブランチを作るときには CI の結果を求めない(求めると、切る元の main の先端に必須の check の結果が無いときに、ブランチを作れない)。「main」も同じ CI を必須にし、merge の方法は merge commit だけにする(フェーズを1つのコミットに潰さないため)。「staging」も merge commit だけにし、CI は必須にしない(入るのは、フェーズか hotfix のブランチで CI が通った中身のため)。「phase」・「hotfix」・「main」は、PR の branch が base の先端を含む中身で、必須にする check が通っていることも求める(ruleset の strict required status checks。ユーザーが決めた)。理由は `tooling/DECISIONS.md` の「CI」。
 - **コミットの粒度**:コミットの粒度が消える merge(複数のコミットを持つ PR を squash で1つにする、フェーズを1つのコミットに潰す、など)はしない(ユーザーが決めた)。コミットを分けた区切りが、後から変更を追う手がかりになるため。
 - **当たり前のことを決まりにしない**:一般常識に従えば済むこと(merge の方法の選び方など)は、決まりとして書かない(ユーザーが決めた)。決まりの文書は毎回読まれるので、当たり前のことが増えると、本当に守らせたい決まりが埋もれる。ただし、重要度が高いことは、当たり前でも念を押すために書く(ユーザーが決めた)。エージェントは、当たり前のことでも守らないことがある(裏付けを取らずに指摘を退ける、判断に迷った指摘を報告しない、など)。言葉の観点のレビューで、文書にそうした書き込みが無いかも見る。
-- **stack**:PR を積み重ねるなら、2〜3件の軽い stack は手で管理してよく、それより大きな stack は GitHub の stacked PR(`gh stack`。公式の拡張 `github/gh-stack`)を使う(ユーザーが決めた)。`gh stack` は、stack の中を rebase で履歴を一直線に保ち(linear history。`--force-with-lease` で push)、下の PR が入ったら上の PR を自動で rebase する。stack の中に merge commit を作ると、一直線に保てなくなるので作らない。
+- **stack**:PR を積み重ねるなら、件数にかかわらず必ず GitHub の stacked PR(`gh stack`。公式の拡張 `github/gh-stack`)を使う(ユーザーが決めた)。2〜3件の小さな stack でも手で rebase と merge を管理すると、一時的なコンフリクトや下の PR の merge 後の CI 待ち直しが生じるため。`gh stack` は、stack の中を rebase で履歴を一直線に保ち(linear history。`--force-with-lease` で push)、下の PR が入ったら上の PR を自動で rebase し、まとめて merge できる。stack の中に merge commit を作ると、一直線に保てなくなるので作らない。
 - **観点を分ける**:1つのレビューに全部の観点を頼むと、注意が散る(ユーザーの考え)。観点ごとに、見る範囲と見ない範囲を prompt で決め、範囲の外の指摘をさせない。同じ件が、いくつもの観点から重ねて挙がるのも防ぐ。観点は、PR が触るものに合わせて選ぶ。外のモデルのレビューには費用がかかるので、どの PR にも決まった観点を流すことはしない。軽い PR は、言葉の観点だけでよい。
 - **観点とモデル**:観点ごとに、流すモデルを決めた(つながりと一貫性のモデルと、UI/UX とアクセシビリティの Codex のモデルと reasoning effort のほかは、ユーザーと決めた)。今の割り当ては `tooling/review/perspectives.ts` にあり、テストが確かめる。規約やルールの遵守には、lint とテストが止められないところだけを見させる。機械で止まるものまでレビューで見ると、費用がかかるうえに、大事な指摘が埋もれる。
 - **回数と止めどき**:子のブランチの観点ごとに最低1回・最大3回流す。重要度が高と中の指摘が無くなったら LGTM とし、低と実害無しは残ってよい。上限が無いと、小さな指摘を直してはレビューし直すのを繰り返し、費用がかさむ。上限の回数で残ったものは、「割り切ったこと」に書くか、ユーザーに聞く。

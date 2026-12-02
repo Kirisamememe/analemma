@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { Text } from "@/ui/layout";
-import { tv } from "@/ui/tv";
+import { Text } from "@analemma/ui/layout";
+import { tv } from "@analemma/ui/tv";
 
 const infoList = tv({
   slots: {
@@ -18,7 +18,7 @@ const infoList = tv({
   },
 });
 
-/** 写真の情報の名前と値。 */
+/** 画像の情報の名前と値。 */
 export type InfoItem = {
   /** 情報の名前。 */
   readonly label: string;
@@ -34,7 +34,7 @@ type InfoListProps = {
   layout: "stacked" | "columns";
 };
 
-/** 写真の情報の名前と値を並べる一覧。 */
+/** 画像の情報の名前と値を並べる一覧。 */
 export const InfoList = ({ items, layout }: InfoListProps): ReactNode => {
   const style = infoList({ layout });
   return (

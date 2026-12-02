@@ -56,7 +56,7 @@ export const WORKSPACE_OVERRIDES: readonly OxlintOverride[] = [
       "oxlint.config.ts",
       "oxlint.fixtures.config.ts",
       "**/tooling/lint/config/**/*.ts",
-      "**/apps/admin/.storybook/*.ts",
+      "**/apps/storybook/.storybook/*.ts",
     ],
     rules: {
       "import/extensions": [

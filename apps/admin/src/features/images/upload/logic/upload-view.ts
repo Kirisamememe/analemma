@@ -1,7 +1,8 @@
-import type { PhotoUpload, UploadStatus } from "./photo-uploads";
+import type { ProgressTone } from "@analemma/ui/patterns";
+
+import type { ImageUpload, UploadStatus } from "./image-uploads";
 
 import type { MessageKey } from "@/i18n/use-translate";
-import type { ProgressTone } from "@/ui/patterns";
 
 const KILOBYTE = 1024;
 const MEGABYTE = KILOBYTE * KILOBYTE;
@@ -32,21 +33,21 @@ const TONES = {
   failed: "danger",
 } as const satisfies Record<UploadStatus, ProgressTone>;
 
-/** 写真の状態を、一覧の行の見せ方にする。 */
+/** 画像の状態を、一覧の行の見せ方にする。 */
 export const toProgressTone = (status: UploadStatus): ProgressTone =>
   TONES[status];
 
-/** 写真の状態を伝える文言のキーを返す。 */
+/** 画像の状態を伝える文言のキーを返す。 */
 export const toStatusLabel = (status: UploadStatus): MessageKey =>
   status === "replacing"
     ? "imageUpload.status.waiting"
     : `imageUpload.status.${status}`;
 
-/** 写真の行の送り直しの操作(出さない・押せる・送っている最中)。 */
+/** 画像の行の送り直しの操作(出さない・押せる・送っている最中)。 */
 export const retryAction = ({
   status,
   retried,
-}: Pick<PhotoUpload, "status" | "retried">): "none" | "ready" | "pending" => {
+}: Pick<ImageUpload, "status" | "retried">): "none" | "ready" | "pending" => {
   if (status === "interrupted" || status === "failed") return "ready";
 
   if (status === "replacing") return "pending";
@@ -56,11 +57,11 @@ export const retryAction = ({
     : "none";
 };
 
-/** 送り直しが済んだ写真の行で、focus を引き継ぐ先(まだ済んでいなければ無し)。 */
+/** 送り直しが済んだ画像の行で、focus を引き継ぐ先(まだ済んでいなければ無し)。 */
 export const focusAfterRetry = ({
   status,
   imageId,
-}: Pick<PhotoUpload, "status" | "imageId">):
+}: Pick<ImageUpload, "status" | "imageId">):
   | "result"
   | "add-button"
   | undefined => {

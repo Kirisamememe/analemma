@@ -10,7 +10,7 @@ import {
 
 const origin = "http://localhost:5173";
 
-test("送信中の割合をその写真の呼び出しへ渡し、通信が途切れたら失敗する", async () => {
+test("送信中の割合をその画像の呼び出しへ渡し、通信が途切れたら失敗する", async () => {
   const sent = Promise.withResolvers<XMLHttpRequest>();
   using send = spyOn(XMLHttpRequest.prototype, "send").mockImplementation(
     function (this: XMLHttpRequest) {
@@ -19,10 +19,10 @@ test("送信中の割合をその写真の呼び出しへ渡し、通信が途�
   );
   const report = mock<(fraction: number) => void>();
   const api = createApiClient({ origin, fetch: sendBrowserRequest });
-  const photo = new File(["picture"], "lake.jpg", { type: "image/jpeg" });
+  const file = new File(["picture"], "lake.jpg", { type: "image/jpeg" });
 
   const uploading = api.admin.images.upload(
-    { photo },
+    { photo: file },
     { context: { onUploadProgress: report } },
   );
 
@@ -31,7 +31,7 @@ test("送信中の割合をその写真の呼び出しへ渡し、通信が途�
 
   if (!(form instanceof FormData)) throw new Error("FormData がありません");
 
-  expect(form.get("0")).toMatchObject({ name: "lake.jpg", size: photo.size });
+  expect(form.get("0")).toMatchObject({ name: "lake.jpg", size: file.size });
 
   xhr.upload.dispatchEvent(
     new ProgressEvent("progress", {
@@ -54,7 +54,7 @@ test("送信中の割合をその写真の呼び出しへ渡し、通信が途�
   );
 });
 
-test("ログインが終わるまで送らず、待っている間に中断した写真を送らない", async () => {
+test("ログインが終わるまで送らず、待っている間に中断した画像を送らない", async () => {
   using send = spyOn(XMLHttpRequest.prototype, "send");
   const gate = createAuthGate();
   const login = Promise.withResolvers<undefined>();
@@ -66,10 +66,10 @@ test("ログインが終わるまで送らず、待っている間に中断し�
     fetch: gateAdminRequests(gate, sendBrowserRequest),
   });
 
-  const photo = new File(["picture"], "lake.jpg");
+  const file = new File(["picture"], "lake.jpg");
 
   const uploading = api.admin.images.upload(
-    { photo },
+    { photo: file },
     { signal: controller.signal, context: { onUploadProgress: () => {} } },
   );
 
@@ -91,10 +91,10 @@ test("送信中に中断したらブラウザの送信を止め、待ってい�
   );
   const controller = new AbortController();
   const api = createApiClient({ origin, fetch: sendBrowserRequest });
-  const photo = new File(["picture"], "lake.jpg");
+  const file = new File(["picture"], "lake.jpg");
 
   const uploading = api.admin.images.upload(
-    { photo },
+    { photo: file },
     { signal: controller.signal, context: { onUploadProgress: () => {} } },
   );
 
