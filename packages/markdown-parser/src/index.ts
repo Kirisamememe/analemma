@@ -14,6 +14,7 @@ export type {
   DirectiveSyntax,
   DirectiveUse,
 } from "./directives/directive-definition";
+export { directiveUses } from "./directives/directive-use";
 export {
   IMAGE_DIRECTIVE,
   type ImageDirectiveOptions,
