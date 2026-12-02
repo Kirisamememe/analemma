@@ -7,10 +7,10 @@ import * as badges from "@analemma/ui/primitives/graphics/count-badge";
 
 import * as conditions from "../filter-conditions";
 
-import * as statuses from "@/features/images/ui/image-status-counts";
-import * as choices from "@/features/images/ui/tags/library-choices";
-import * as radios from "@/features/images/ui/tags/library-radio";
-import * as tagChoices from "@/features/images/ui/tags/tag-choice";
+import * as statuses from "@/components/images/ui/image-status-counts";
+import * as choices from "@/components/images/ui/tags/library-choices";
+import * as radios from "@/components/images/ui/tags/library-radio";
+import * as tagChoices from "@/components/images/ui/tags/tag-choice";
 import { IMAGE_COUNTS_KEY } from "@/queries/image-counts-query";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { renderApp } from "@/testing/render-app";

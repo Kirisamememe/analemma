@@ -9,6 +9,12 @@ export const IMAGES_QUERY_KEY = ["admin", "images", "list"] as const;
 /** 画像を選ぶ Dialog の query のキー。 */
 export const IMAGE_PICKER_KEY = ["admin", "images", "picker"] as const;
 
+/** 絞り込みと並び順に対応する、画像を選ぶ Dialog の query のキー。 */
+export const imagePickerKey = (options: ImageListOptions) =>
+  options.tags === undefined && options.order === undefined
+    ? IMAGE_PICKER_KEY
+    : ([...IMAGE_PICKER_KEY, "filtered", options] as const);
+
 /** 一覧とビューアの前後移動に渡す絞り込みと並び順。 */
 export type ImageListOptions = Pick<
   ApiInputs["admin"]["images"]["list"],
@@ -119,6 +125,6 @@ export const settleImageLists = async (
   await Promise.all([
     refresh(IMAGE_COUNTS_KEY, "active"),
     updatePages({ prefix: IMAGES_QUERY_KEY }, settle),
-    updatePages(IMAGE_PICKER_KEY, settle),
+    updatePages({ prefix: IMAGE_PICKER_KEY }, settle),
   ]);
 };

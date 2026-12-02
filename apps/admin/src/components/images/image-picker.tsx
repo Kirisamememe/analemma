@@ -10,8 +10,8 @@ import {
   ChoiceConditionsContext,
   SelectionSourceContext,
 } from "./image-choice-context";
-import { ImagesSection } from "./images-section";
 import { ImageChoice } from "./picker/image-choice";
+import { ImagePickerBody } from "./picker/image-picker-body";
 import { SelectionActions } from "./picker/selection-actions";
 import { SelectionStatus } from "./picker/selection-status";
 
@@ -68,8 +68,8 @@ export const ImagePicker = (props: ImagePickerProps): ReactNode => {
       <SelectionSourceContext value={source}>
         <ChoiceConditionsContext value={conditions}>
           <ModalSection>
-            <ImagesSection
-              singleChoice={source.mode === "single"}
+            <ImagePickerBody
+              singleChoice={props.mode === "single"}
               fallbackFocus={cancel}
               renderChoice={renderChoice}
             />

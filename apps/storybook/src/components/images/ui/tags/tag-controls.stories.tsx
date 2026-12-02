@@ -3,13 +3,13 @@ import { useState } from "react";
 
 import { CountBadge } from "@analemma/ui/primitives/graphics";
 
-import { LibraryBand } from "@/features/images/ui/tags/library-band";
-import { LibraryChoices } from "@/features/images/ui/tags/library-choices";
-import { TagChoice } from "@/features/images/ui/tags/tag-choice";
-import { TagRail } from "@/features/images/ui/tags/tag-rail";
-import { TagSuggestion } from "@/features/images/ui/tags/tag-suggestion";
+import { LibraryBand } from "@/components/images/ui/tags/library-band";
+import { LibraryChoices } from "@/components/images/ui/tags/library-choices";
+import { TagChoice } from "@/components/images/ui/tags/tag-choice";
+import { TagRail } from "@/components/images/ui/tags/tag-rail";
+import { TagSuggestion } from "@/components/images/ui/tags/tag-suggestion";
 
-const meta = { title: "features/images/TagControls" } satisfies Meta;
+const meta = { title: "components/images/TagControls" } satisfies Meta;
 export default meta;
 
 export const Filter: StoryObj = {

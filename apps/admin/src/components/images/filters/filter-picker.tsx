@@ -5,9 +5,9 @@ import { ScrollView } from "@analemma/ui/primitives/navigation";
 
 import { searchChoices } from "./logic/search-choices";
 
-import { TagSearchField } from "@/features/images/tags/tag-search-field";
-import { LibraryBand } from "@/features/images/ui/tags/library-band";
-import { TagSuggestion } from "@/features/images/ui/tags/tag-suggestion";
+import { TagSearchField } from "@/components/images/tags/tag-search-field";
+import { LibraryBand } from "@/components/images/ui/tags/library-band";
+import { TagSuggestion } from "@/components/images/ui/tags/tag-suggestion";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** チップと Popover が共有する絞り込みの選択肢。 */

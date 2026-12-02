@@ -6,9 +6,9 @@ import { Icon } from "@analemma/ui/primitives/graphics";
 
 import type { AttachedTag } from "./queries/change-image-tag";
 import { RemovableTag } from "./removable-tag";
-import { TagSearchField } from "./tag-search-field";
 
-import { TagSuggestion } from "@/features/images/ui/tags/tag-suggestion";
+import { TagSearchField } from "@/components/images/tags/tag-search-field";
+import { TagSuggestion } from "@/components/images/ui/tags/tag-suggestion";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 画像に付けるタグの候補と操作。 */

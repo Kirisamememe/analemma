@@ -22,9 +22,9 @@ import { ImageRowsPlaceholder } from "@/components/images/ui/image-rows-placehol
 import { ErrorState } from "@/components/states/ui/error-state";
 import { useTranslate } from "@/i18n/use-translate";
 import {
+  imagePickerKey,
   imagesListKey,
   type ImageListOptions,
-  IMAGE_PICKER_KEY,
   loadImagesPage,
 } from "@/queries/images-query";
 
@@ -54,15 +54,12 @@ export const ImagesSection = ({
     key:
       renderChoice === undefined
         ? imagesListKey(options ?? {})
-        : IMAGE_PICKER_KEY,
+        : imagePickerKey(options ?? {}),
     load: (cursor) => loadImagesPage(api, { ...options, cursor }),
-    preview:
-      renderChoice === undefined
-        ? {
-            group: options?.order ?? "added",
-            firstPage: (pages) => previewImagesPage(pages, options ?? {}),
-          }
-        : undefined,
+    preview: {
+      group: options?.order ?? "added",
+      firstPage: (pages) => previewImagesPage(pages, options ?? {}),
+    },
     next: ({ nextCursor }) => nextCursor ?? undefined,
   });
 

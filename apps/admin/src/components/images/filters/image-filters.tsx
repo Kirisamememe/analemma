@@ -9,9 +9,9 @@ import { MatchCountsContext } from "./match-counts-context";
 import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
+import { LibraryBand } from "@/components/images/ui/tags/library-band";
+import { TagRail } from "@/components/images/ui/tags/tag-rail";
 import { ErrorState } from "@/components/states/ui/error-state";
-import { LibraryBand } from "@/features/images/ui/tags/library-band";
-import { TagRail } from "@/features/images/ui/tags/tag-rail";
 import { useTranslate } from "@/i18n/use-translate";
 import {
   IMAGE_COUNTS_KEY,

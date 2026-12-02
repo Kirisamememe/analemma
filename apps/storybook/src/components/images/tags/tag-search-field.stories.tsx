@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 
-import { TagSearchField } from "@/features/images/tags/tag-search-field";
+import { TagSearchField } from "@/components/images/tags/tag-search-field";
 
 const meta = {
-  title: "features/images/TagSearchField",
+  title: "components/images/TagSearchField",
   parameters: { contentLang: null },
 } satisfies Meta;
 

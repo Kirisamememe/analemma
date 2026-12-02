@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import {
   filterableTags,
   vanishingTagIds,
-} from "@/features/images/filters/logic/filterable-tags";
+} from "@/components/images/filters/logic/filterable-tags";
 
 const tag = (name: string, imageCount: number) => ({
   id: crypto.randomUUID(),

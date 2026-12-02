@@ -11,21 +11,21 @@ import * as componentsFormFields from "../components/forms/form-fields.stories";
 import * as componentsForm from "../components/forms/form.stories";
 import * as componentsSubmitting from "../components/forms/submitting.stories";
 import * as featuresImagesSection from "../components/images/images-section.stories";
+import * as tagSearchField from "../components/images/tags/tag-search-field.stories";
 import * as imageRadio from "../components/images/ui/image-radio.stories";
 import * as featuresImagesImageRows from "../components/images/ui/image-rows.stories";
+import * as imageStatusCounts from "../components/images/ui/image-status-counts.stories";
 import * as imageThumbnail from "../components/images/ui/image-thumbnail.stories";
+import * as tagControls from "../components/images/ui/tags/tag-controls.stories";
+import * as tagSuggestions from "../components/images/ui/tags/tag-suggestion.stories";
 import * as componentsPasskeyNameField from "../components/passkey-name-field.stories";
 import * as componentsQueryContent from "../components/query-content.stories";
 import * as patternsErrorState from "../components/states/ui/error-state.stories";
 import * as featuresDeployTokensCopyButton from "../features/deploy-tokens/ui/copy-button.stories";
 import * as featuresDeployTokensTokenValue from "../features/deploy-tokens/ui/token-value.stories";
 import * as featuresImagesImageDetail from "../features/images/detail/image-detail.stories";
-import * as tagSearchField from "../features/images/tags/tag-search-field.stories";
-import * as imageStatusCounts from "../features/images/ui/image-status-counts.stories";
 import * as featuresImagesInfoList from "../features/images/ui/info-list.stories";
 import * as assignedTag from "../features/images/ui/tags/assigned-tag.stories";
-import * as tagControls from "../features/images/ui/tags/tag-controls.stories";
-import * as tagSuggestions from "../features/images/ui/tags/tag-suggestion.stories";
 import * as featuresImagesImageCarousel from "../features/images/ui/upload/image-carousel.stories";
 import * as featuresImagesUploadNotice from "../features/images/ui/upload/upload-notice.stories";
 import * as featuresImagesImageViewer from "../features/images/ui/viewer/image-viewer.stories";
@@ -99,7 +99,7 @@ import * as specimensColors from "../ui/specimens/colors.stories";
 import * as specimensTypography from "../ui/specimens/typography.stories";
 
 const MODULES = {
-  "features/images/tags/tag-search-field.stories.tsx": tagSearchField,
+  "components/images/tags/tag-search-field.stories.tsx": tagSearchField,
   "features/tags/dialogs/unpin-blocked-dialog.stories.tsx": unpinBlockedDialog,
   "routes/tags/tags-page.stories.ts": routesTagsPage,
   "features/images/ui/tags/assigned-tag.stories.ts": assignedTag,
@@ -136,9 +136,9 @@ const MODULES = {
   "components/images/ui/image-rows.stories.tsx": featuresImagesImageRows,
   "features/images/ui/viewer/image-viewer.stories.tsx":
     featuresImagesImageViewer,
-  "features/images/ui/tags/tag-suggestion.stories.ts": tagSuggestions,
-  "features/images/ui/tags/tag-controls.stories.tsx": tagControls,
-  "features/images/ui/image-status-counts.stories.ts": imageStatusCounts,
+  "components/images/ui/tags/tag-suggestion.stories.ts": tagSuggestions,
+  "components/images/ui/tags/tag-controls.stories.tsx": tagControls,
+  "components/images/ui/image-status-counts.stories.ts": imageStatusCounts,
   "features/images/ui/info-list.stories.ts": featuresImagesInfoList,
   "features/images/upload/upload-file-input.stories.ts": UploadFileInputStories,
   "features/images/upload/selected-image/upload-image-status.stories.ts":

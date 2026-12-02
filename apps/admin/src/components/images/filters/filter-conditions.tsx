@@ -6,9 +6,9 @@ import { Tooltip } from "@analemma/ui/primitives/overlays";
 import { MatchCount } from "./match-count";
 
 import type { ApiOutputs } from "@/api/api-types";
-import { ImageStatusCounts } from "@/features/images/ui/image-status-counts";
-import { LibraryBand } from "@/features/images/ui/tags/library-band";
-import { LibraryChoices } from "@/features/images/ui/tags/library-choices";
+import { ImageStatusCounts } from "@/components/images/ui/image-status-counts";
+import { LibraryBand } from "@/components/images/ui/tags/library-band";
+import { LibraryChoices } from "@/components/images/ui/tags/library-choices";
 import { useTranslate } from "@/i18n/use-translate";
 import type { ImageListOptions } from "@/queries/images-query";
 
