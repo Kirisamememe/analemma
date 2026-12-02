@@ -1,5 +1,6 @@
 import type { SyntaxNode } from "@lezer/common";
 
+import { QUOTE_BLOCK } from "../../syntax/block-quote";
 import { figureLooks } from "../figures/figure-looks";
 import { tableLooks } from "../tables/table-looks";
 import type { Look } from "./look";
@@ -167,7 +168,7 @@ const quoteMarkLooks = (node: SyntaxNode, planning: Planning): Look[] =>
 const BLOCKS: Readonly<
   Record<string, (node: SyntaxNode, planning: Planning) => Look[]>
 > = {
-  Blockquote: (node, planning) =>
+  [QUOTE_BLOCK]: (node, planning) =>
     lineStarts(planning, node).map((from) => ({
       kind: "line",
       from,
