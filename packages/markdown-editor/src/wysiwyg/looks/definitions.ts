@@ -14,11 +14,24 @@ export const collectDefinitions = (state: EditorState): Definitions =>
     state.sliceDoc(from, to),
   );
 
+const sameNames = (
+  left: ReadonlySet<string>,
+  right: ReadonlySet<string>,
+): boolean => left.size === right.size && left.isSubsetOf(right);
+
 /** 本文に書いてある定義の名前を持つ、エディタの状態の field。 */
 export const definitions = StateField.define<Definitions>({
   create: collectDefinitions,
-  update: (value, transaction) =>
-    syntaxTree(transaction.state) === syntaxTree(transaction.startState)
+  update: (value, transaction) => {
+    if (syntaxTree(transaction.state) === syntaxTree(transaction.startState)) {
+      return value;
+    }
+
+    const next = collectDefinitions(transaction.state);
+
+    return sameNames(next.links, value.links) &&
+      sameNames(next.footnotes, value.footnotes)
       ? value
-      : collectDefinitions(transaction.state),
+      : next;
+  },
 });

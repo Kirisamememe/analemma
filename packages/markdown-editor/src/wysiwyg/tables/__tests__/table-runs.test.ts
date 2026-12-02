@@ -1,25 +1,15 @@
-import { EditorState } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
-import { markdownLanguage } from "../../../editor/markdown-language";
-import { planInlineLooks } from "../../looks/plan-looks";
-import { cellRuns, indexLooks } from "../table-runs";
-import { readTable } from "../table-shape";
+import { drawingOf } from "../table-drawing";
 
 const NO_NAMES = { links: new Set<string>(), footnotes: new Set<string>() };
 
-const runsOfRow = (source: string, row: number): string[][] => {
-  const state = EditorState.create({
-    doc: source,
-    extensions: [markdownLanguage.extension],
-  });
+const runsOfRow = (source: string, index: number): string[][] => {
+  const drawing = drawingOf({ source, names: NO_NAMES });
+  const row = drawing?.shape.rows[index];
 
-  const looks = indexLooks(planInlineLooks(state, NO_NAMES));
-
-  return (readTable(source)?.rows[row]?.cells ?? []).map((cell) =>
-    cellRuns({ source, cell, looks }).map(
-      (run) => `${run.names.join("+")}:${run.text}`,
-    ),
+  return (row === undefined ? [] : (drawing?.cells.get(row.from) ?? [])).map(
+    (cell) => cell.map((run) => `${run.names.join("+")}:${run.text}`),
   );
 };
 
@@ -49,6 +39,18 @@ describe("セルの中身", () => {
 
   test("エスケープした `|` を、`|` として出すこと", () => {
     expect(runsOfBody("| a |\n| - |\n| x \\| y |")).toEqual([[":x | y"]]);
+  });
+
+  test("文字参照と escape を読み、行内のコードでは文字参照を保つこと", () => {
+    expect(
+      runsOfBody("| a | b |\n| - | - |\n| &amp; \\* | ` &amp; \\| x ` |"),
+    ).toEqual([[":& *"], ["mde-code:&amp; | x"]]);
+  });
+
+  test("セルに書いた画像の原文と、定義のない参照の角括弧を保つこと", () => {
+    expect(
+      runsOfBody("| a | b |\n| - | - |\n| ![**図**](a.png) | [a] |"),
+    ).toEqual([[":![**図**](a.png)"], [":[a]"]]);
   });
 
   test("行の多い表の、終わりの行のセルにも、見た目を付けること", () => {

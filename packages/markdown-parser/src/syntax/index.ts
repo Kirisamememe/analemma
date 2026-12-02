@@ -9,3 +9,5 @@ export {
   linkTarget,
 } from "../parse/inline/references";
 export { directImage } from "../parse/inline/read-inline";
+export { tableContent } from "./table-content";
+export type { PhrasingContent } from "mdast";
