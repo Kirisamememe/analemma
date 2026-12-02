@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 
 import { UploadTextField } from "./upload-text-field";
 
+import { LibraryBand } from "@/components/images/ui/tags/library-band";
 import type { ImageText } from "@/features/images/detail/logic/image-text";
-import { LibraryBand } from "@/features/images/ui/tags/library-band";
 
 type Values = Pick<ImageText, "title" | "description">;
 

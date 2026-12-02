@@ -2,7 +2,7 @@ import { memo, type ReactNode, type Ref } from "react";
 
 import type { FilterChoice } from "./filter-picker";
 
-import { TagChoice } from "@/features/images/ui/tags/tag-choice";
+import { TagChoice } from "@/components/images/ui/tags/tag-choice";
 import { useTranslate } from "@/i18n/use-translate";
 
 type Props = FilterChoice & {

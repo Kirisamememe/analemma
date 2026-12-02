@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { ImageStatusCounts } from "@/features/images/ui/image-status-counts";
+import { ImageStatusCounts } from "@/components/images/ui/image-status-counts";
 
 const meta = {
-  title: "features/images/ImageStatusCounts",
+  title: "components/images/ImageStatusCounts",
   component: ImageStatusCounts,
   args: {
     entries: [

@@ -6,8 +6,8 @@ import { Center, Stack } from "@analemma/ui/layout";
 import { imageSearch } from "./logic/image-search";
 import { useImageListPosition } from "./use-image-list-position";
 
+import { ImageFilters } from "@/components/images/filters/image-filters";
 import { ImagesSection } from "@/components/images/images-section";
-import { ImageFilters } from "@/features/images/filters/image-filters";
 import { ImageUploads } from "@/features/images/upload/image-uploads";
 import type { ImageListOptions } from "@/queries/images-query";
 
