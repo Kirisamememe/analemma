@@ -66,27 +66,8 @@ const headingLooks = (node: SyntaxNode, planning: Planning): Look[] => {
   ];
 };
 
-const listMarkLooks = (node: SyntaxNode, planning: Planning): Look[] => {
-  const item = node.parent;
-
-  if (item?.parent?.name !== "BulletList" || planning.touches(node)) {
-    return [];
-  }
-
-  return item.getChild("Task") === null
-    ? [
-        {
-          kind: "widget",
-          from: node.from,
-          to: node.to,
-          widget: { type: "bullet" },
-        },
-      ]
-    : hidden([withSpace(planning, node)]);
-};
-
 const taskMarkerLooks = (node: SyntaxNode, planning: Planning): Look[] =>
-  planning.touches(node)
+  planning.touches(lineSpan(planning, node))
     ? []
     : [
         {
@@ -175,7 +156,6 @@ const BLOCKS: Readonly<
       name: "mde-quote",
     })),
   QuoteMark: quoteMarkLooks,
-  ListMark: listMarkLooks,
   TaskMarker: taskMarkerLooks,
   FencedCode: codeLooks,
   HorizontalRule: ruleLooks,

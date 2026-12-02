@@ -118,20 +118,27 @@ describe("ブロックの見た目", () => {
   });
 
   test("箇条書きの記号を、部品に置き換えること", () => {
-    expect(looksOf({ doc: "- 一\n* 二" })).toEqual([
-      "widget bullet -",
-      "widget bullet *",
-    ]);
+    expect(
+      looksOf({ doc: "- 一\n* 二" }).filter((look) =>
+        look.startsWith("widget "),
+      ),
+    ).toEqual(["widget bullet - ", "widget bullet * "]);
   });
 
-  test("カーソルが触れている箇条書きの記号と、番号つきの箇条書きの番号は、そのまま出すこと", () => {
-    expect(looksOf({ doc: "- 一\n\n1. 二", cursor: 1 })).toEqual([
-      "line mde-blank @4",
-    ]);
+  test("先頭の箇条書きにカーソルがあるときは、後ろの項目だけ表示用の記号にすること", () => {
+    expect(
+      looksOf({ doc: "- 一\n\n1. 二", cursor: 1 }).filter((look) =>
+        look.startsWith("widget "),
+      ),
+    ).toEqual(["widget number:1 1. "]);
   });
 
   test("タスクリストは、箇条書きの記号を隠し、`[ ]` をチェックボックスに置き換えること", () => {
-    expect(looksOf({ doc: "- [x] 済\n- [ ] 未" })).toEqual([
+    expect(
+      looksOf({ doc: "- [x] 済\n- [ ] 未" }).filter(
+        (look) => !look.startsWith("line "),
+      ),
+    ).toEqual([
       "hide - ",
       "widget task:true [x]",
       "hide - ",

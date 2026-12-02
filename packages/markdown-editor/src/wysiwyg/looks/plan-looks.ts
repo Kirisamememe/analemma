@@ -7,6 +7,7 @@ import type { DirectiveDrawing } from "../figures/directive-drawings";
 import { blankLooks } from "./blank-looks";
 import { blockLooks } from "./block-looks";
 import { inlineLooks } from "./inline-looks";
+import { listLooksFor } from "./list-looks";
 import type { Look } from "./look";
 import { type Planning, selectionTouches, type Span } from "./planning";
 
@@ -50,6 +51,7 @@ const shaped = (looks: readonly Look[], state: EditorState): Look[] =>
 
 const looksIn = (planning: Planning): Look[] => {
   const looks: Look[] = [];
+  const listLooks = listLooksFor(planning);
   let literalUntil = -1;
 
   const context = {
@@ -71,7 +73,7 @@ const looksIn = (planning: Planning): Look[] => {
       }
 
       const applied = inlineLooks(node, planning) ?? blockLooks(node, planning);
-      looks.push(...applied);
+      looks.push(...listLooks(node), ...applied);
 
       if (
         node.name === "Table" ||

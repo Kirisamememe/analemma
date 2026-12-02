@@ -29,7 +29,11 @@ const describeLook = (look: Look, doc: string): string => {
 
   if (look.kind === "widget") {
     const state =
-      look.widget.type === "task" ? `:${String(look.widget.checked)}` : "";
+      look.widget.type === "task"
+        ? `:${String(look.widget.checked)}`
+        : look.widget.type === "number"
+          ? `:${String(look.widget.number)}`
+          : "";
 
     return `widget ${look.widget.type}${state} ${text}`;
   }

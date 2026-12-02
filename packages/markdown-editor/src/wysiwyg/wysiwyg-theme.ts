@@ -66,11 +66,26 @@ export const wysiwygTheme = EditorView.theme({
   ".mde-footnote": { color: ACCENT, fontSize: "0.8em", verticalAlign: "super" },
   ".mde-blank": { lineHeight: times(SIZE, 1.15) },
   ".mde-blank-tight": { lineHeight: times(SIZE, 0.85) },
-  ".mde-bullet": {
+  ".cm-line.mde-list": {
+    paddingInlineStart:
+      "calc(var(--mde-quote-indent, 0px) + var(--mde-list-indent) + var(--mde-list-width))",
+    textIndent: "calc(-1 * var(--mde-list-width))",
+  },
+  ".cm-line.mde-list-continuation": { textIndent: "0" },
+  ".mde-list-marker": {
     display: "inline-block",
-    width: "1ch",
+    inlineSize: "var(--mde-list-width, 4ch)",
+    boxSizing: "border-box",
+    paddingInlineEnd: "0.5ch",
+    textAlign: "end",
+    textIndent: "0",
+    fontVariantNumeric: "tabular-nums",
+  },
+  ".mde-list-task .mde-task": {
+    marginInlineEnd: `calc(var(--mde-list-width) - ${SIZE} - 0.5ch)`,
+  },
+  ".mde-bullet": {
     color: MUTED,
-    textAlign: "center",
   },
   ".mde-task": {
     width: SIZE,
@@ -80,6 +95,7 @@ export const wysiwygTheme = EditorView.theme({
     accentColor: ACCENT,
   },
   ".mde-quote": {
+    "--mde-quote-indent": SPACE,
     paddingLeft: SPACE,
     boxShadow: `inset 3px 0 0 ${LINE}`,
     color: MUTED,
