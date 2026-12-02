@@ -1,8 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
-import { createMarkdownParser } from "@analemma/markdown-parser";
-
-import { editorSyntax } from "../editor-syntax";
+import { createMarkdownParser } from "../../create-markdown";
+import { markdownSyntax } from "../markdown-syntax";
 
 /** 本文の文字列の中の位置を持つ点。 */
 type OffsetPoint = {
@@ -55,7 +54,7 @@ const DEFINITIONS =
 const readByEditor = (source: string): string[] => {
   const found: string[] = [];
 
-  editorSyntax.parse(source).iterate({
+  markdownSyntax.parse(source).iterate({
     enter: ({ from, name, to }) => {
       const kind = EDITOR_KINDS[name];
 

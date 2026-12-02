@@ -1,6 +1,7 @@
 import type { SyntaxNode } from "@lezer/common";
 
-import { QUOTE_BLOCK } from "../../syntax/block-quote";
+import { QUOTE_BLOCK } from "@analemma/markdown-parser/syntax";
+
 import { figureLooks } from "../figures/figure-looks";
 import { tableLooks } from "../tables/table-looks";
 import type { Look } from "./look";

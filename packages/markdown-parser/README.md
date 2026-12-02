@@ -9,6 +9,8 @@
 
 ## 使い方
 
+本文の文法は `@analemma/markdown-parser/syntax` の `markdownSyntax` からも使える。エディタはこの入口を使って、変更した範囲を読み直す。
+
 ### 解析する
 
 `createMarkdown` に、本文で使える directive の定義を渡し、`parse` に本文の文字列を渡す。`note` は、下の「directive を足す」で作る定義。

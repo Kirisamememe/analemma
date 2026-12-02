@@ -1,6 +1,6 @@
 import type { SyntaxNode } from "@lezer/common";
 
-import { editorSyntax } from "../../syntax/editor-syntax";
+import { markdownSyntax } from "@analemma/markdown-parser/syntax";
 
 /** 表の列の寄せ方。 */
 export type Align = "center" | "left" | "none" | "right";
@@ -108,7 +108,7 @@ const alignsOf = (delimiter: string): Align[] =>
 
 /** 表の記法から、表の形を読む。 */
 export const readTable = (source: string): TableShape | undefined => {
-  const table = editorSyntax.parse(source).topNode.getChild("Table");
+  const table = markdownSyntax.parse(source).topNode.getChild("Table");
   const header = table?.getChild("TableHeader") ?? null;
   const delimiter = table?.getChild("TableDelimiter") ?? null;
 

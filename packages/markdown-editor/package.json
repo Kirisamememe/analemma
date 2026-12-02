@@ -18,9 +18,7 @@
     "@codemirror/language": "6.13.1",
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.44.2",
-    "@lezer/common": "1.5.7",
-    "@lezer/markdown": "1.8.3",
-    "micromark-extension-cjk-friendly-util": "3.0.1"
+    "@lezer/common": "1.5.7"
   },
   "devDependencies": {
     "@types/bun": "1.4.5"

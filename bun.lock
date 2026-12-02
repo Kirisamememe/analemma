@@ -143,8 +143,6 @@
         "@codemirror/state": "6.7.6",
         "@codemirror/view": "6.44.2",
         "@lezer/common": "1.5.7",
-        "@lezer/markdown": "1.8.3",
-        "micromark-extension-cjk-friendly-util": "3.0.1",
       },
       "devDependencies": {
         "@types/bun": "1.4.5",
@@ -154,6 +152,8 @@
       "name": "@analemma/markdown-parser",
       "version": "0.0.0",
       "dependencies": {
+        "@lezer/common": "1.5.7",
+        "@lezer/markdown": "1.8.3",
         "@types/hast": "3.0.5",
         "@types/mdast": "4.0.4",
         "hast-util-raw": "9.2.1",
@@ -165,6 +165,7 @@
         "mdast-util-to-hast": "13.2.2",
         "micromark-extension-cjk-friendly": "2.0.2",
         "micromark-extension-cjk-friendly-gfm-strikethrough": "2.0.1",
+        "micromark-extension-cjk-friendly-util": "3.0.1",
         "micromark-extension-directive": "4.0.0",
         "micromark-extension-gfm": "3.0.0",
         "micromark-util-sanitize-uri": "2.0.1",

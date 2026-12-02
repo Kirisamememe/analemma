@@ -2,8 +2,9 @@ import { syntaxTree } from "@codemirror/language";
 import { type EditorState, StateField } from "@codemirror/state";
 import type { SyntaxNode } from "@lezer/common";
 
+import { QUOTE_BLOCK } from "@analemma/markdown-parser/syntax";
+
 import { wholeSyntaxTree } from "../../editor/markdown-language";
-import { QUOTE_BLOCK } from "../../syntax/block-quote";
 /** 本文に書いてある、定義の名前。 */
 export type Definitions = {
   /** 参照リンクの定義の名前。 */

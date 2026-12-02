@@ -1,10 +1,9 @@
 import type { SyntaxNode } from "@lezer/common";
 import { describe, expect, test } from "bun:test";
 
-import { createMarkdownParser } from "@analemma/markdown-parser";
-
-import { QUOTE_BLOCK } from "../block-quote";
-import { editorSyntax } from "../editor-syntax";
+import { createMarkdownParser } from "../../create-markdown";
+import { QUOTE_BLOCK } from "../blocks/block-quote";
+import { markdownSyntax } from "../markdown-syntax";
 
 /** 行の番号を持つ位置。 */
 type LinePoint = {
@@ -138,8 +137,8 @@ const publishedOutline = ({
   });
 
 const readByEditor = (source: string): string[] =>
-  siblingsFrom(editorSyntax.parse(source).topNode.firstChild).flatMap((node) =>
-    editorOutline(node, source),
+  siblingsFrom(markdownSyntax.parse(source).topNode.firstChild).flatMap(
+    (node) => editorOutline(node, source),
   );
 
 const readByPublished = (source: string): string[] =>
@@ -150,7 +149,7 @@ const TABLE = "| a | b |\n| --- | --- |\n| 1 | 2 |";
 const namesIn = (source: string): string[] => {
   const names: string[] = [];
 
-  editorSyntax.parse(source).iterate({
+  markdownSyntax.parse(source).iterate({
     enter: ({ name }) => {
       names.push(name);
     },
@@ -162,7 +161,7 @@ const namesIn = (source: string): string[] => {
 const textsOf = (source: string, wanted: string): string[] => {
   const texts: string[] = [];
 
-  editorSyntax.parse(source).iterate({
+  markdownSyntax.parse(source).iterate({
     enter: ({ from, name, to }) => {
       if (name === wanted) {
         texts.push(source.slice(from, to));

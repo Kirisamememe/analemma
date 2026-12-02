@@ -5,13 +5,16 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./syntax": "./src/syntax/index.ts"
   },
   "scripts": {
     "test": "bun test",
     "typecheck": "tsc --noEmit -p tsconfig.src.json && tsc --noEmit -p ."
   },
   "dependencies": {
+    "@lezer/common": "1.5.7",
+    "@lezer/markdown": "1.8.3",
     "@types/hast": "3.0.5",
     "@types/mdast": "4.0.4",
     "hast-util-raw": "9.2.1",
@@ -23,6 +26,7 @@
     "mdast-util-to-hast": "13.2.2",
     "micromark-extension-cjk-friendly": "2.0.2",
     "micromark-extension-cjk-friendly-gfm-strikethrough": "2.0.1",
+    "micromark-extension-cjk-friendly-util": "3.0.1",
     "micromark-extension-directive": "4.0.0",
     "micromark-extension-gfm": "3.0.0",
     "micromark-util-sanitize-uri": "2.0.1",

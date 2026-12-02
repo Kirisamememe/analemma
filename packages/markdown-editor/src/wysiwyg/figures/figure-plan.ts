@@ -1,7 +1,8 @@
 import type { EditorState } from "@codemirror/state";
 import type { SyntaxNode } from "@lezer/common";
 
-import { attributesOf } from "../../syntax/directive-attributes";
+import { attributesOf } from "@analemma/markdown-parser/syntax";
+
 import type { DirectiveDrawing, FigureImage } from "./directive-drawings";
 
 /** 本文の行の上に描く画像と、その記法の範囲。 */
