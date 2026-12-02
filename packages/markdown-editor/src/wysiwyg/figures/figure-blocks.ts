@@ -11,10 +11,10 @@ import type { SyntaxNode } from "@lezer/common";
 import { wholeSyntaxTree } from "../../editor/markdown-language";
 import { contentWidth, measuredContentWidth } from "../content-width";
 import { fontSize, measuredFontSize } from "../font-size";
+import { directiveDrawings } from "./directive-drawings";
 import { FIGURE_PADDING_RATIO } from "./figure-metrics";
 import { type Figure, figureOf } from "./figure-plan";
 import { figureWidget } from "./figure-widget";
-import { imageList } from "./image-list";
 
 const siblingsFrom = (node: SyntaxNode | null): SyntaxNode[] => {
   const nodes: SyntaxNode[] = [];
@@ -28,7 +28,7 @@ const siblingsFrom = (node: SyntaxNode | null): SyntaxNode[] => {
 
 /** 本文の一番外にある、行の上に画像を描く記法を集める。 */
 export const planFigures = (state: EditorState): Figure[] => {
-  const source = { state, images: state.field(imageList) };
+  const source = { state, drawings: state.field(directiveDrawings) };
 
   return siblingsFrom(wholeSyntaxTree(state).topNode.firstChild).flatMap(
     (node) => figureOf(node, source) ?? [],
@@ -53,7 +53,7 @@ const build = (state: EditorState): DecorationSet => {
 };
 
 const isUnchanged = ({ startState, state }: Transaction): boolean =>
-  startState.field(imageList) === state.field(imageList) &&
+  startState.field(directiveDrawings) === state.field(directiveDrawings) &&
   startState.field(contentWidth) === state.field(contentWidth) &&
   startState.field(fontSize) === state.field(fontSize) &&
   syntaxTree(startState) === syntaxTree(state);
@@ -67,7 +67,7 @@ const drawnFigures = StateField.define<DecorationSet>({
 
 /** WYSIWYG エディタの、画像の記法の行の上に、画像を描く拡張。 */
 export const wysiwygFigures = (): Extension => [
-  imageList,
+  directiveDrawings,
   measuredFontSize,
   measuredContentWidth,
   drawnFigures,

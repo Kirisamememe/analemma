@@ -1,75 +1,50 @@
 import type { EditorState } from "@codemirror/state";
 import type { SyntaxNode } from "@lezer/common";
 
-import type { ImageList } from "./image-list";
+import { attributesOf } from "../../syntax/directive-attributes";
+import type { DirectiveDrawing, FigureImage } from "./directive-drawings";
 
-/** 本文の行の上に描く画像。 */
-export type Figure = {
+/** 本文の行の上に描く画像と、その記法の範囲。 */
+export type Figure = FigureImage & {
   /** 画像の記法の範囲の始まり。 */
   readonly from: number;
   /** 画像の記法の範囲の終わり。 */
   readonly to: number;
-  /** 画像の URL。 */
-  readonly src: string;
-  /** alt。 */
-  readonly alt: string;
-  /** 画像の幅(px)。 */
-  readonly width?: number;
-  /** 画像の高さ(px)。 */
-  readonly height?: number;
 };
 
 /** 画像を描く記法を見つけるのに使うもの。 */
 export type FigureSource = {
   /** エディタの状態。 */
   readonly state: EditorState;
-  /** 画像の ID から引ける、画像の一覧。 */
-  readonly images: ImageList;
+  /** directive の描き方の一覧。 */
+  readonly drawings: readonly DirectiveDrawing[];
 };
 
-const IMAGE = "image";
-
-const ID =
-  /(?:^|[\s\{])(?:#(?<short>[^\s#.\}]+)|id=(?:"(?<double>[^"]*)"|'(?<single>[^']*)'|(?<bare>[^\s"'=<>`\}]+)))/gv;
-
-/** directive の属性から、ID を読む。 */
-export const idIn = (attributes: string): string | undefined => {
-  const groups = [...attributes.matchAll(ID)].at(-1)?.groups;
-
-  return (
-    groups?.["short"] ??
-    groups?.["double"] ??
-    groups?.["single"] ??
-    groups?.["bare"]
-  );
-};
+const IMAGE_MARKS = 4;
 
 const directiveFigure = (
   node: SyntaxNode,
-  { images, state }: FigureSource,
+  { drawings, state }: FigureSource,
 ): Figure | undefined => {
-  const name = node.getChild("DirectiveName");
+  const nameNode = node.getChild("DirectiveName");
   const attributes = node.getChild("DirectiveAttributes");
 
-  const id =
-    name !== null &&
-    attributes !== null &&
-    state.sliceDoc(name.from, name.to) === IMAGE
-      ? idIn(state.sliceDoc(attributes.from, attributes.to))
-      : undefined;
+  const name =
+    nameNode === null ? "" : state.sliceDoc(nameNode.from, nameNode.to);
 
-  const image = id === undefined ? undefined : images.get(id);
+  const image = drawings
+    .find((drawing) => drawing.name === name)
+    ?.figure({
+      name,
+      attributes:
+        attributes === null
+          ? {}
+          : attributesOf(state.sliceDoc(attributes.from, attributes.to)),
+    });
 
   return image === undefined
     ? undefined
-    : {
-        from: node.from,
-        to: node.to,
-        src: image.src,
-        alt: image.alt,
-        width: image.width,
-        height: image.height,
-      };
+    : { ...image, from: node.from, to: node.to };
 };
 
 const paragraphFigure = (
@@ -77,13 +52,23 @@ const paragraphFigure = (
   { state }: FigureSource,
 ): Figure | undefined => {
   const image = node.firstChild;
-  const url = image?.getChild("URL");
-  const [open, close] = image?.getChildren("LinkMark") ?? [];
+  const marks = image?.getChildren("LinkMark") ?? [];
+  const [open, close, start, end] = marks;
+
+  const url = image
+    ?.getChildren("URL")
+    .find(
+      (candidate) =>
+        start !== undefined &&
+        end !== undefined &&
+        candidate.from >= start.to &&
+        candidate.to <= end.from,
+    );
 
   return image?.name === "Image" &&
     image.from === node.from &&
     image.to === node.to &&
-    url !== null &&
+    marks.length === IMAGE_MARKS &&
     url !== undefined &&
     open !== undefined &&
     close !== undefined

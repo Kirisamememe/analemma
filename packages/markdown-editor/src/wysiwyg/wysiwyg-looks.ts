@@ -13,7 +13,7 @@ import {
   type ViewUpdate,
 } from "@codemirror/view";
 
-import { imageList } from "./figures/image-list";
+import { directiveDrawings } from "./figures/directive-drawings";
 import { focused, setFocused } from "./focus";
 import { definitions } from "./looks/definitions";
 import type { Look } from "./looks/look";
@@ -53,7 +53,7 @@ const build = (view: EditorView): DecorationSet =>
       ranges: view.visibleRanges,
       focused: view.state.field(focused),
       definitions: view.state.field(definitions),
-      images: view.state.field(imageList),
+      drawings: view.state.field(directiveDrawings),
     }).map((look) => rangeOf(look)),
     true,
   );
@@ -66,7 +66,7 @@ const hasChanged = (update: ViewUpdate): boolean => {
     update.viewportChanged ||
     update.selectionSet ||
     before.field(focused) !== update.state.field(focused) ||
-    before.field(imageList) !== update.state.field(imageList) ||
+    before.field(directiveDrawings) !== update.state.field(directiveDrawings) ||
     syntaxTree(before) !== syntaxTree(update.state)
   );
 };
@@ -100,7 +100,7 @@ const looks = ViewPlugin.define(
 export const wysiwygLooks = (): Extension => [
   focused,
   definitions,
-  imageList,
+  directiveDrawings,
   looks,
   EditorView.focusChangeEffect.of((_state, focusing) =>
     setFocused.of(focusing),

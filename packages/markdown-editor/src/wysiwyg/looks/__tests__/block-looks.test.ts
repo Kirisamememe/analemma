@@ -2,12 +2,12 @@ import { describe, expect, test } from "bun:test";
 
 import { looksOf } from "../../../testing/look-scenes";
 
-const IMAGES = new Map([
-  [
-    "abc",
-    { src: "https://example.com/a.jpg", width: 1200, height: 800, alt: "写真" },
-  ],
-]);
+const DRAWINGS = [
+  {
+    name: "picture",
+    figure: () => ({ src: "https://example.com/a.jpg", alt: "写真" }),
+  },
+];
 
 describe("見出しの見た目", () => {
   test("見出しの行に class を付け、`#` と直後の空白を隠すこと", () => {
@@ -252,12 +252,12 @@ describe("ブロックの見た目", () => {
     ).toEqual([]);
   });
 
-  test("画像の directive の行は、キャプションだけを残して、記法を隠すこと", () => {
+  test("画像を描く directive の行は、キャプションだけを残して、記法を隠すこと", () => {
     expect(
-      looksOf({ doc: "::image[**題**の文]{#abc}", images: IMAGES }),
+      looksOf({ doc: "::picture[**題**の文]{#abc}", drawings: DRAWINGS }),
     ).toEqual([
       "line mde-figure-line @0",
-      "hide ::image[",
+      "hide ::picture[",
       "hide ]{#abc}",
       "mde-strong **題**",
       "hide **",
@@ -265,10 +265,10 @@ describe("ブロックの見た目", () => {
     ]);
   });
 
-  test("キャプションの無い画像の directive と、画像だけの段落は、行の全体を隠すこと", () => {
-    expect(looksOf({ doc: "::image{#abc}", images: IMAGES })).toEqual([
+  test("キャプションの無い directive と、画像だけの段落は、行の全体を隠すこと", () => {
+    expect(looksOf({ doc: "::picture{#abc}", drawings: DRAWINGS })).toEqual([
       "line mde-figure-line @0",
-      "hide ::image{#abc}",
+      "hide ::picture{#abc}",
     ]);
     expect(looksOf({ doc: "![図](https://example.com/a.png)" })).toEqual([
       "line mde-figure-line @0",
@@ -276,14 +276,28 @@ describe("ブロックの見た目", () => {
     ]);
   });
 
+  test("途中で改行した、画像だけの段落は、どの行にも、同じ行の見た目を付けること", () => {
+    expect(
+      looksOf({ doc: "![図](\nhttps://example.com/a.png)" }).filter((look) =>
+        look.startsWith("line "),
+      ),
+    ).toEqual(["line mde-figure-line @0", "line mde-figure-line @6"]);
+  });
+
   test("選択が、画像の記法の行に触れている間は、記法を隠さないこと", () => {
     expect(
-      looksOf({ doc: "::image[題]{#abc}\n後", images: IMAGES, cursor: 0 }),
+      looksOf({
+        doc: "::picture[題]{#abc}\n後",
+        drawings: DRAWINGS,
+        cursor: 0,
+      }),
     ).toEqual(["line mde-figure-line @0"]);
   });
 
-  test("一覧に無い画像の directive には、見た目を付けないこと", () => {
-    expect(looksOf({ doc: "::image[題]{#none}", images: IMAGES })).toEqual([]);
+  test("描き方を渡していない名前の directive には、見た目を付けないこと", () => {
+    expect(looksOf({ doc: "::video[題]{#abc}", drawings: DRAWINGS })).toEqual(
+      [],
+    );
   });
 
   test("見た目を作る範囲の外の行には、見た目を付けないこと", () => {

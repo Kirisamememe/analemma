@@ -1,7 +1,13 @@
 import type { SyntaxNode } from "@lezer/common";
 
 import type { Look } from "../looks/look";
-import { hidden, lineSpan, type Planning, type Span } from "../looks/planning";
+import {
+  hidden,
+  lineSpan,
+  lineStarts,
+  type Planning,
+  type Span,
+} from "../looks/planning";
 import { figureOf } from "./figure-plan";
 
 const captionSpans = (node: SyntaxNode): Span[] => {
@@ -24,11 +30,11 @@ export const figureLooks = (node: SyntaxNode, planning: Planning): Look[] => {
   }
 
   return [
-    {
+    ...lineStarts(planning, node).map((from): Look => ({
       kind: "line",
-      from: planning.state.doc.lineAt(node.from).from,
+      from,
       name: "mde-figure-line",
-    },
+    })),
     ...(planning.touches(lineSpan(planning, node))
       ? []
       : hidden(captionSpans(node))),

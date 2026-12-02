@@ -38,17 +38,9 @@ class FigureWidget extends WidgetType {
   override toDOM(view: EditorView): HTMLElement {
     const wrapper = document.createElement("div");
     const image = document.createElement("img");
-    const { alt, height, src, width } = this.figure;
 
     wrapper.className = "mde-figure";
-    image.src = src;
-    image.alt = alt;
-
-    if (width !== undefined && height !== undefined) {
-      image.width = width;
-      image.height = height;
-    }
-
+    this.fill(image);
     wrapper.append(image);
 
     wrapper.addEventListener("mousedown", (event) => {
@@ -62,6 +54,36 @@ class FigureWidget extends WidgetType {
     });
 
     return wrapper;
+  }
+
+  override updateDOM(dom: HTMLElement): boolean {
+    const image = dom.querySelector("img");
+
+    if (image === null) {
+      return false;
+    }
+
+    this.fill(image);
+
+    return true;
+  }
+
+  fill(image: HTMLImageElement): void {
+    const { alt, height, src, width } = this.figure;
+
+    if (image.getAttribute("src") !== src) {
+      image.setAttribute("src", src);
+    }
+
+    image.setAttribute("alt", alt);
+
+    if (width === undefined || height === undefined) {
+      image.removeAttribute("width");
+      image.removeAttribute("height");
+    } else {
+      image.setAttribute("width", String(width));
+      image.setAttribute("height", String(height));
+    }
   }
 }
 

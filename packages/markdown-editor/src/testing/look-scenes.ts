@@ -1,7 +1,7 @@
 import { EditorState } from "@codemirror/state";
 
 import { markdownLanguage } from "../editor/markdown-language";
-import type { ImageList } from "../wysiwyg/figures/image-list";
+import type { DirectiveDrawing } from "../wysiwyg/figures/directive-drawings";
 import { collectDefinitions } from "../wysiwyg/looks/definitions";
 import type { Look } from "../wysiwyg/looks/look";
 import { planLooks } from "../wysiwyg/looks/plan-looks";
@@ -16,8 +16,8 @@ export type Scene = {
   readonly head?: number;
   /** 見た目を作る範囲の終わり。 */
   readonly until?: number;
-  /** 画像の ID から引ける、画像の一覧。 */
-  readonly images?: ImageList;
+  /** directive の描き方の一覧。 */
+  readonly drawings?: readonly DirectiveDrawing[];
 };
 
 const describeLook = (look: Look, doc: string): string => {
@@ -41,8 +41,8 @@ const describeLook = (look: Look, doc: string): string => {
 export const plannedFor = ({
   cursor,
   doc,
+  drawings = [],
   head,
-  images = new Map(),
   until,
 }: Scene): Look[] => {
   const state = EditorState.create({
@@ -58,7 +58,7 @@ export const plannedFor = ({
     ranges: [{ from: 0, to: until ?? doc.length }],
     focused: cursor !== undefined,
     definitions: collectDefinitions(state),
-    images,
+    drawings,
   });
 };
 

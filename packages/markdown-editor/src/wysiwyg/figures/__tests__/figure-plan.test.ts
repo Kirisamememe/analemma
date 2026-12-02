@@ -1,18 +1,26 @@
 import { EditorState } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
-import type { MarkdownImage } from "@analemma/markdown";
-
 import { markdownLanguage } from "../../../editor/markdown-language";
+import {
+  type DirectiveDrawing,
+  directiveDrawings,
+} from "../directive-drawings";
 import { planFigures } from "../figure-blocks";
-import { idIn } from "../figure-plan";
-import { imageList } from "../image-list";
 
-const PHOTO: MarkdownImage = {
+const PHOTO = {
   src: "https://example.com/photo.jpg",
   width: 1200,
   height: 800,
   alt: "写真",
+};
+
+const PICTURE: DirectiveDrawing = {
+  name: "picture",
+  figure: ({ attributes }) =>
+    attributes["id"] === "abc" && Object.keys(attributes).length === 1
+      ? PHOTO
+      : undefined,
 };
 
 const figuresIn = (doc: string): string[] =>
@@ -21,7 +29,7 @@ const figuresIn = (doc: string): string[] =>
       doc,
       extensions: [
         markdownLanguage.extension,
-        imageList.init(() => new Map([["abc", PHOTO]])),
+        directiveDrawings.init(() => [PICTURE]),
       ],
     }),
   ).map(
@@ -29,57 +37,61 @@ const figuresIn = (doc: string): string[] =>
       `${String(from)}-${String(to)} ${src} [${alt}] ${String(width)}x${String(height)}`,
   );
 
-describe("行の上に描く画像", () => {
-  test("画像の directive から、一覧にある画像を、幅と高さと一緒に読むこと", () => {
-    expect(figuresIn("前\n\n::image[題]{#abc}\n\n後")).toEqual([
-      "3-19 https://example.com/photo.jpg [写真] 1200x800",
+describe("directive の行の上に描く画像", () => {
+  test("描き方を渡した名前の directive から、描き方が返した画像を読むこと", () => {
+    expect(figuresIn("前\n\n::picture[題]{#abc}\n\n後")).toEqual([
+      "3-21 https://example.com/photo.jpg [写真] 1200x800",
     ]);
-    expect(figuresIn("::image{id=abc}")).toHaveLength(1);
+    expect(figuresIn("::picture{id = abc}")).toHaveLength(1);
   });
 
-  test("一覧に無い ID と、画像でない directive は、読まないこと", () => {
-    expect(figuresIn("::image{#none}\n\n::video{#abc}\n\n::image")).toEqual([]);
+  test("描き方が画像を返さない directive と、描き方を渡していない名前の directive は、読まないこと", () => {
+    expect(
+      figuresIn(
+        "::picture{#none}\n\n::picture{#abc .wide}\n\n::picture\n\n::image{#abc}",
+      ),
+    ).toEqual([]);
   });
 
-  test("画像だけの段落から、URL と alt を読み、幅と高さは持たないこと", () => {
+  test("引用や箇条書きの中の directive は、読まないこと", () => {
+    expect(figuresIn("> ::picture{#abc}\n\n- ::picture{#abc}")).toEqual([]);
+  });
+
+  test("長い本文の終わりにある directive も、読むこと", () => {
+    expect(
+      figuresIn(`${"本文の段落。\n\n".repeat(600)}::picture{#abc}`),
+    ).toHaveLength(1);
+  });
+});
+
+describe("画像だけの段落の上に描く画像", () => {
+  test("行き先の URL と alt を読み、幅と高さは持たないこと", () => {
     expect(figuresIn("![図](https://example.com/a.png)")).toEqual([
       "0-31 https://example.com/a.png [図] undefinedxundefined",
     ]);
   });
 
-  test("文の中の画像と、引用や箇条書きの中の画像は、読まないこと", () => {
+  test("alt の中に URL があっても、行き先の URL を読むこと", () => {
+    expect(
+      figuresIn("![出典: https://example.com](https://example.org/a.png)"),
+    ).toEqual([
+      "0-53 https://example.org/a.png [出典: https://example.com] undefinedxundefined",
+    ]);
+  });
+
+  test("行き先を書いていない画像の記法は、読まないこと", () => {
     expect(
       figuresIn(
-        "前 ![図](https://example.com/a.png)\n\n> ::image{#abc}\n\n- ![図](https://example.com/a.png)",
+        "![参考: https://example.com]\n\n![参考: https://example.com][ref]",
       ),
     ).toEqual([]);
   });
 
-  test("長い本文の終わりにある画像も、読むこと", () => {
+  test("文の中の画像と、引用や箇条書きの中の画像は、読まないこと", () => {
     expect(
-      figuresIn(`${"本文の段落。\n\n".repeat(600)}::image{#abc}`),
-    ).toHaveLength(1);
-  });
-});
-
-describe("directive の属性の ID", () => {
-  test("`#` で書いた ID と、`id=` で書いた ID を読むこと", () => {
-    expect(
-      ["{#abc}", '{id="a b"}', "{id='c'}", "{.wide #x}", "{id=y .wide}"].map(
-        (attributes) => idIn(attributes),
+      figuresIn(
+        "前 ![図](https://example.com/a.png)\n\n> ![図](https://example.com/a.png)\n\n- ![図](https://example.com/a.png)",
       ),
-    ).toEqual(["abc", "a b", "c", "x", "y"]);
-  });
-
-  test("ID を2つ書いたら、後ろの ID を読むこと", () => {
-    expect(idIn("{#a #b}")).toBe("b");
-  });
-
-  test("ID の無い属性からは、読まないこと", () => {
-    expect([idIn("{.wide}"), idIn("{}"), idIn("{width=3}")]).toEqual([
-      undefined,
-      undefined,
-      undefined,
-    ]);
+    ).toEqual([]);
   });
 });

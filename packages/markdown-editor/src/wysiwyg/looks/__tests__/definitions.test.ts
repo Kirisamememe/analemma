@@ -29,7 +29,7 @@ const drawnWith = (doc: string): string[] => {
     ranges: [{ from: 0, to: doc.length }],
     focused: false,
     definitions: state.field(definitions),
-    images: new Map(),
+    drawings: [],
   }).map((look) =>
     look.kind === "line"
       ? look.kind

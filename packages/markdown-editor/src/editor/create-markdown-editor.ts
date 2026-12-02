@@ -13,12 +13,12 @@ import {
 } from "@codemirror/state";
 import { EditorView, type KeyBinding, keymap } from "@codemirror/view";
 
-import { wysiwygFigures } from "../wysiwyg/figures/figure-blocks";
 import {
-  type ImageList,
-  imageList,
-  setImages,
-} from "../wysiwyg/figures/image-list";
+  type DirectiveDrawing,
+  directiveDrawings,
+  setDirectiveDrawings,
+} from "../wysiwyg/figures/directive-drawings";
+import { wysiwygFigures } from "../wysiwyg/figures/figure-blocks";
 import { wysiwygTables } from "../wysiwyg/tables/table-blocks";
 import { wysiwygLooks } from "../wysiwyg/wysiwyg-looks";
 import { wysiwygTheme } from "../wysiwyg/wysiwyg-theme";
@@ -32,8 +32,8 @@ export type MarkdownEditorOptions = {
   readonly doc: string;
   /** 本文が変わるたびに呼ぶ関数。 */
   readonly onChange?: () => void;
-  /** 画像の ID から引ける、画像の一覧。 */
-  readonly images?: ImageList;
+  /** leaf の directive(`::名前`)の描き方。 */
+  readonly directives?: readonly DirectiveDrawing[];
 };
 
 /** 本文のエディタ。 */
@@ -44,8 +44,8 @@ export type MarkdownEditor = {
   readonly wysiwyg: HTMLElement;
   /** 今の本文を返す。 */
   readonly value: () => string;
-  /** 画像の一覧を差し替える。 */
-  readonly setImages: (images: ImageList) => void;
+  /** directive の描き方を差し替える。 */
+  readonly setDirectives: (directives: readonly DirectiveDrawing[]) => void;
   /** エディタを片付ける。 */
   readonly destroy: () => void;
 };
@@ -116,8 +116,8 @@ const followerHistoryKeymap = (pair: () => Pair): KeyBinding[] => [
 
 /** ソースエディタと WYSIWYG エディタを作り、本文の変更を送り合わせる。 */
 export const createMarkdownEditor = ({
+  directives = [],
   doc,
-  images = new Map(),
   onChange,
 }: MarkdownEditorOptions): MarkdownEditor => {
   const pair = (): Pair => ({ owner: source, follower: wysiwyg });
@@ -156,7 +156,7 @@ export const createMarkdownEditor = ({
         wysiwygLooks(),
         wysiwygTables(),
         wysiwygFigures(),
-        imageList.init(() => images),
+        directiveDrawings.init(() => directives),
         wysiwygTheme,
       ],
     }),
@@ -174,8 +174,8 @@ export const createMarkdownEditor = ({
     source: source.dom,
     wysiwyg: wysiwyg.dom,
     value: () => source.state.sliceDoc(),
-    setImages: (next) => {
-      wysiwyg.dispatch({ effects: setImages.of(next) });
+    setDirectives: (next) => {
+      wysiwyg.dispatch({ effects: setDirectiveDrawings.of(next) });
     },
     destroy: () => {
       source.destroy();

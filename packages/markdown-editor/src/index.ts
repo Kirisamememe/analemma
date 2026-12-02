@@ -3,4 +3,7 @@ export {
   type MarkdownEditor,
   type MarkdownEditorOptions,
 } from "./editor/create-markdown-editor";
-export type { ImageList } from "./wysiwyg/figures/image-list";
+export type {
+  DirectiveDrawing,
+  FigureImage,
+} from "./wysiwyg/figures/directive-drawings";
