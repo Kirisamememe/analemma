@@ -55,9 +55,9 @@ describe("よく使われる書き方", () => {
     );
   });
 
-  test("4つの空白で字下げした行を、コードブロックにすること", () => {
+  test("4つの空白で字下げした文を、段落として出すこと", () => {
     expect(htmlOf("段落\n\n    const a = 1;")).toBe(
-      "<p>段落</p>\n<pre><code>const a = 1;\n</code></pre>",
+      "<p>段落</p>\n<p>const a = 1;</p>",
     );
   });
 

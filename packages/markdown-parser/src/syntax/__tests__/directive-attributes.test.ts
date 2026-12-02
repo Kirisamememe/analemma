@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { createMarkdownParser } from "@analemma/markdown-parser";
-
+import { createMarkdownParser } from "../../create-markdown";
 import { attributesOf } from "../directive-attributes";
 
 const published = (braces: string): Readonly<Record<string, string>> => {
@@ -54,6 +53,16 @@ describe("directive の属性", () => {
     expect(attributesOf('{id="abc"}')).toEqual({ id: "abc" });
     expect(attributesOf("{id='abc'}")).toEqual({ id: "abc" });
     expect(attributesOf('{a="}"}')).toEqual({ a: "}" });
+  });
+
+  test("属性の文字参照を復号して、空の class に次の値を足すこと", () => {
+    expect(
+      attributesOf('{#a&amp;b class="" .wide title="&lt;図&gt;"}'),
+    ).toEqual({
+      id: "a&b",
+      class: "wide",
+      title: "<図>",
+    });
   });
 
   test.each([

@@ -8,7 +8,6 @@ import {
   contentDisplay,
   displayColumn,
   markStart,
-  nextNeighbor,
   previousNeighbor,
   selectedItems,
 } from "./list-items";
@@ -45,28 +44,12 @@ type Shift = {
   readonly delta: number;
 };
 
-/** 動かした後に入れ子になる、隣り合う2つの項目。 */
-type Nesting = {
-  /** 外の項目。 */
-  readonly outer: SyntaxNode;
-  /** 外の項目の直後にあり、その中に入る項目。 */
-  readonly inner: SyntaxNode;
-};
-
-/** 項目を動かす向き。 */
-type Direction = {
-  /** 字下げの幅に足す値を返す。 */
-  readonly delta: (state: EditorState, pick: Pick) => number;
-  /** 動かした後に入れ子になる、隣り合う2つの項目を返す。 */
-  readonly nested: (state: EditorState, shift: Shift) => Nesting | undefined;
-  /** 変更に付ける `userEvent`。 */
-  readonly userEvent: string;
-};
+/** 項目の字下げを変える向き。 */
+type Direction = "deeper" | "shallower";
 
 const PREFIX = /^[\t >]*$/v;
 const INDENT = /^[\t ]+$/v;
 const PARAGRAPHS = new Set(["Paragraph", "Task"]);
-const INDENTED_CODE = "CodeBlock";
 
 const baseBefore = ({ item, selected }: Pick): SyntaxNode | null => {
   const previous = previousNeighbor(item);
@@ -101,30 +84,6 @@ const shallower = (state: EditorState, { item }: Pick): number => {
   return parent?.name === "ListItem"
     ? Math.min(0, markIndent(state, parent) - markIndent(state, item))
     : 0;
-};
-
-const insideAfterDeeper = (
-  state: EditorState,
-  { delta, item }: Shift,
-): Nesting | undefined => {
-  const outer = previousNeighbor(item);
-
-  return outer !== null &&
-    markIndent(state, item) + delta >= contentIndent(state, outer)
-    ? { outer, inner: item }
-    : undefined;
-};
-
-const insideAfterShallower = (
-  state: EditorState,
-  { delta, item }: Shift,
-): Nesting | undefined => {
-  const inner = nextNeighbor(item);
-
-  return inner !== null &&
-    markIndent(state, inner) >= contentIndent(state, item) + delta
-    ? { outer: item, inner }
-    : undefined;
 };
 
 const isMoved = (line: Line, { content, item }: Shift): boolean =>
@@ -164,39 +123,45 @@ const changesFor = (state: EditorState, shift: Shift): Edit[] => {
   }).flat();
 };
 
-const interruptsParagraph = (
+const renumbered = (
   state: EditorState,
-  { inner, outer }: Nesting,
-): boolean => {
-  const before = outer.lastChild;
-
-  return (
-    inner.parent?.name === "OrderedList" &&
-    before !== null &&
-    (before.name === INDENTED_CODE ||
-      (PARAGRAPHS.has(before.name) &&
-        state.doc.lineAt(before.to).number + 1 ===
-          state.doc.lineAt(inner.from).number))
-  );
-};
-
-const renumbered = (state: EditorState, item: SyntaxNode): Edit[] => {
+  {
+    delta,
+    item,
+    moved,
+  }: Shift & {
+    /** 同時に動く項目の始まり。 */
+    readonly moved: ReadonlySet<number>;
+  },
+): Edit[] => {
+  const previous = previousNeighbor(item);
+  const before = previous?.lastChild ?? null;
   const mark = item.getChild("ListMark");
 
-  return mark === null || state.sliceDoc(mark.from, mark.to - 1) === "1"
-    ? []
-    : [{ from: mark.from, to: mark.to - 1, insert: "1" }];
+  return item.parent?.name === "OrderedList" &&
+    previous !== null &&
+    !moved.has(previous.from) &&
+    markIndent(state, item) + delta >= contentIndent(state, previous) &&
+    before !== null &&
+    PARAGRAPHS.has(before.name) &&
+    state.doc.lineAt(before.to).number + 1 ===
+      state.doc.lineAt(item.from).number &&
+    mark !== null &&
+    state.sliceDoc(mark.from, mark.to - 1) !== "1"
+    ? [{ from: mark.from, to: mark.to - 1, insert: "1" }]
+    : [];
 };
 
 const shiftsOf = (state: EditorState, direction: Direction): Shift[] => {
   const items = selectedItems(state);
+  const delta = direction === "deeper" ? deeper : shallower;
   const selected = new Set(items.map((item) => item.from));
 
   return items.map((item) => ({
     item,
     column: columnOf(state, markStart(item)),
     content: contentColumn(state, item),
-    delta: direction.delta(state, { item, selected }),
+    delta: delta(state, { item, selected }),
   }));
 };
 
@@ -210,24 +175,14 @@ const shiftItems =
     const spaced = written.changes(spacedIndentation(written, moving));
     const state = written.update({ changes: spaced }).state;
     const shifts = shiftsOf(state, direction);
+    const movingShifts = shifts.filter(({ delta }) => delta !== 0);
+    const moved = new Set(movingShifts.map(({ item }) => item.from));
 
-    const moved = new Set(
-      shifts.filter(({ delta }) => delta !== 0).map(({ item }) => item.from),
+    const changes = movingShifts.flatMap((shift) =>
+      changesFor(state, shift).concat(
+        direction === "deeper" ? renumbered(state, { ...shift, moved }) : [],
+      ),
     );
-
-    const changes = shifts
-      .filter(({ delta }) => delta !== 0)
-      .flatMap((shift) => {
-        const nested = direction.nested(state, shift);
-
-        return changesFor(state, shift).concat(
-          nested !== undefined &&
-            !(moved.has(nested.outer.from) && moved.has(nested.inner.from)) &&
-            interruptsParagraph(state, nested)
-            ? renumbered(state, nested.inner)
-            : [],
-        );
-      });
 
     if (changes.length > 0) {
       dispatch(
@@ -238,7 +193,7 @@ const shiftItems =
             ),
           ),
           annotations: isolateHistory.of("full"),
-          userEvent: direction.userEvent,
+          userEvent: direction === "deeper" ? "input.indent" : "delete.dedent",
         }),
       );
     }
@@ -247,15 +202,7 @@ const shiftItems =
   };
 
 /** 選択にある箇条書きの項目を、中の行と一緒に、1つ深くする。 */
-export const indentListItem: StateCommand = shiftItems({
-  delta: deeper,
-  nested: insideAfterDeeper,
-  userEvent: "input.indent",
-});
+export const indentListItem: StateCommand = shiftItems("deeper");
 
 /** 選択にある箇条書きの項目を、中の行と一緒に、1つ浅くする。 */
-export const outdentListItem: StateCommand = shiftItems({
-  delta: shallower,
-  nested: insideAfterShallower,
-  userEvent: "delete.dedent",
-});
+export const outdentListItem: StateCommand = shiftItems("shallower");

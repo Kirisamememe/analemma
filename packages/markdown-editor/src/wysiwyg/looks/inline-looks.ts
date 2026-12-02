@@ -1,6 +1,7 @@
 import type { SyntaxNode } from "@lezer/common";
 
-import { labelOf, normalizeLabel } from "./definitions";
+import { linkTarget, footnoteTarget } from "@analemma/markdown-parser/syntax";
+
 import type { Look } from "./look";
 import { hidden, type Planning, type Span } from "./planning";
 
@@ -19,8 +20,6 @@ const WRAPPED: Readonly<Record<string, Wrapped>> = {
   InlineCode: { name: "mde-code", mark: "CodeMark" },
 };
 
-const INLINE_LINK_MARKS = 4;
-const EMPTY_LABEL = "[]".length;
 const BLANK = /^\s*$/v;
 
 const wrappedLooks = (
@@ -39,38 +38,20 @@ const wrappedLooks = (
       ];
 };
 
-const isDrawnLink = (node: SyntaxNode, planning: Planning): boolean => {
-  const marks = node.getChildren("LinkMark");
-  const [open, close] = marks;
+const linkText = (
+  node: SyntaxNode,
+  { state, definitions }: Planning,
+): Span | undefined => {
+  const target = linkTarget(node, {
+    text: (from, to) => state.sliceDoc(from, to),
+    lineStart: (pos) => state.doc.lineAt(pos).from,
+    definitions,
+  });
 
-  if (open === undefined || close === undefined) {
-    return false;
-  }
-
-  const label = node.getChild("LinkLabel");
-
-  return (
-    marks.length === INLINE_LINK_MARKS ||
-    planning.definitions.links.has(
-      labelOf(
-        planning.state,
-        label === null || label.to - label.from === EMPTY_LABEL
-          ? { node, from: open.to, to: close.from }
-          : { node: label, from: label.from + 1, to: label.to - 1 },
-      ),
-    )
-  );
-};
-
-const linkText = (node: SyntaxNode, planning: Planning): Span | undefined => {
-  const [open, close] = node.getChildren("LinkMark");
-
-  return open === undefined ||
-    close === undefined ||
-    BLANK.test(planning.state.sliceDoc(open.to, close.from)) ||
-    !isDrawnLink(node, planning)
+  return target === undefined ||
+    BLANK.test(state.sliceDoc(target.from, target.to))
     ? undefined
-    : { from: open.to, to: close.from };
+    : target;
 };
 
 const linkLooks = (node: SyntaxNode, planning: Planning): Look[] => {
@@ -93,7 +74,7 @@ const isWrittenUrl = (node: SyntaxNode, planning: Planning): boolean => {
   const holder = node.parent;
 
   if (holder?.name !== "Link") {
-    return holder?.name !== "Image" && holder?.name !== "LinkReference";
+    return holder?.name !== "LinkReference";
   }
 
   const close = holder.getChildren("LinkMark")[1];
@@ -106,13 +87,12 @@ const isWrittenUrl = (node: SyntaxNode, planning: Planning): boolean => {
 };
 
 const footnoteLooks = (node: SyntaxNode, planning: Planning): Look[] =>
-  planning.definitions.footnotes.has(
-    normalizeLabel(
-      planning.state.sliceDoc(node.from + "[^".length, node.to - "]".length),
-    ),
-  )
-    ? [{ kind: "style", from: node.from, to: node.to, name: "mde-footnote" }]
-    : [];
+  footnoteTarget(node, {
+    text: (from, to) => planning.state.sliceDoc(from, to),
+    definitions: planning.definitions,
+  }) === undefined
+    ? []
+    : [{ kind: "style", from: node.from, to: node.to, name: "mde-footnote" }];
 
 /** 行の中の記法のノードから、見た目を作る。 */
 export const inlineLooks = (

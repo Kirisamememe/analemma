@@ -1,7 +1,8 @@
 import type { EditorState, Line } from "@codemirror/state";
 import type { SyntaxNode } from "@lezer/common";
 
-import { QUOTE_BLOCK } from "../syntax/block-quote";
+import { QUOTE_BLOCK } from "@analemma/markdown-parser/syntax";
+
 import { displayColumn } from "./list-items";
 import { wholeSyntaxTree } from "./markdown-language";
 

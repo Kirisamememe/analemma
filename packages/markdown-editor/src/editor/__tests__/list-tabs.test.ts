@@ -48,7 +48,6 @@ describe("箇条書きの字下げのタブ文字", () => {
     expect(spaced("- a\n\n\t```\n\t\tx\n\t```")).toBe(
       "- a\n\n    ```\n    \tx\n    ```",
     );
-    expect(spaced("- a\n\n\t\t\tx")).toBe("- a\n\n        \tx");
   });
 
   test("記号と同じ行から始まるコードブロックでも、記号の直後のタブ文字を、空白にすること", () => {
@@ -57,7 +56,8 @@ describe("箇条書きの字下げのタブ文字", () => {
     );
   });
 
-  test("字下げだけで書いたコードブロックでは、コードが始まる桁をまたぐタブ文字も、空白にすること", () => {
+  test("深く字下げした段落でも、字下げのタブ文字を空白にすること", () => {
+    expect(spaced("- a\n\n\t\t\tx")).toBe("- a\n\n            x");
     expect(spaced("- a\n\n\t\tx")).toBe("- a\n\n        x");
     expect(htmlOf(spaced("- a\n\n\t\tx"))).toBe(htmlOf("- a\n\n\t\tx"));
   });

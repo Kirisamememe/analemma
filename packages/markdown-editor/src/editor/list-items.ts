@@ -6,7 +6,6 @@ import { wholeSyntaxTree } from "./markdown-language";
 const MAX_MARK_GAP = 4;
 const TAB_WIDTH = 4;
 const LISTS = new Set(["BulletList", "OrderedList"]);
-const CODE_BLOCKS = new Set(["FencedCode", "CodeBlock"]);
 
 /** 本文の位置の、行の中の位置を返す。 */
 export const columnOf = (state: EditorState, position: number): number =>
@@ -66,11 +65,6 @@ const itemBefore = (node: SyntaxNode | null): SyntaxNode | null =>
     ? node
     : itemBefore(node.prevSibling);
 
-const itemAfter = (node: SyntaxNode | null): SyntaxNode | null =>
-  node === null || node.name === "ListItem"
-    ? node
-    : itemAfter(node.nextSibling);
-
 /** 引用の記号を飛ばして、直前にある箇条書きを返す。 */
 const listBefore = (node: SyntaxNode | null): SyntaxNode | null => {
   if (node?.name === "QuoteMark") {
@@ -80,24 +74,10 @@ const listBefore = (node: SyntaxNode | null): SyntaxNode | null => {
   return node !== null && LISTS.has(node.name) ? node : null;
 };
 
-/** 引用の記号を飛ばして、直後にある箇条書きを返す。 */
-const listAfter = (node: SyntaxNode | null): SyntaxNode | null => {
-  if (node?.name === "QuoteMark") {
-    return listAfter(node.nextSibling);
-  }
-
-  return node !== null && LISTS.has(node.name) ? node : null;
-};
-
 /** 項目の直前の項目を返す。 */
 export const previousNeighbor = (item: SyntaxNode): SyntaxNode | null =>
   itemBefore(item.prevSibling) ??
   itemBefore(listBefore(item.parent?.prevSibling ?? null)?.lastChild ?? null);
-
-/** 項目の直後の項目を返す。 */
-export const nextNeighbor = (item: SyntaxNode): SyntaxNode | null =>
-  itemAfter(item.nextSibling) ??
-  itemAfter(listAfter(item.parent?.nextSibling ?? null)?.firstChild ?? null);
 
 const selectedLines = (state: EditorState): Line[] => {
   const numbers = state.selection.ranges.flatMap((range) => {
@@ -128,7 +108,7 @@ const itemOn = (tree: Tree, line: Line): SyntaxNode | undefined => {
         items.push(node.node);
       }
 
-      if (CODE_BLOCKS.has(node.name)) {
+      if (node.name === "FencedCode") {
         codes.push(node.name);
       }
     },

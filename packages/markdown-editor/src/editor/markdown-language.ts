@@ -8,7 +8,7 @@ import {
 import type { EditorState } from "@codemirror/state";
 import type { Tree } from "@lezer/common";
 
-import { editorSyntax } from "../syntax/editor-syntax";
+import { markdownSyntax } from "@analemma/markdown-parser/syntax";
 
 const PARSE_BUDGET = 50;
 
@@ -19,7 +19,9 @@ const data = defineLanguageFacet({
 /** 編集中の本文を読む、エディタの言語。 */
 export const markdownLanguage = new Language(
   data,
-  editorSyntax.configure({ props: [languageDataProp.add({ Document: data })] }),
+  markdownSyntax.configure({
+    props: [languageDataProp.add({ Document: data })],
+  }),
   [],
   "markdown",
 );

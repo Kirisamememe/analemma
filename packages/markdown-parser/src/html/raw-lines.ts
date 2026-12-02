@@ -61,16 +61,18 @@ const startOf = (
 ): Origin => {
   const line = origin.line + index;
 
-  if (index === 0) {
-    return origin;
+  if (written?.text.endsWith(read.text.trimStart()) === true) {
+    const column = index === 0 ? origin.column : 1;
+
+    return {
+      line,
+      column: Math.max(1, column + written.text.length - read.text.length),
+      offset: Math.max(0, origin.offset + written.end - read.text.length),
+    };
   }
 
-  return written?.text.endsWith(read.text.trimStart()) === true
-    ? {
-        line,
-        column: Math.max(1, written.text.length - read.text.length + 1),
-        offset: Math.max(0, origin.offset + written.end - read.text.length),
-      }
+  return index === 0
+    ? origin
     : { line, column: 1, offset: origin.offset + read.start };
 };
 
@@ -119,16 +121,19 @@ const splitContent = (
     return linesOfRaw(node, source);
   }
 
-  return node.type === "element"
-    ? [
-        {
-          ...node,
-          children: node.children.flatMap((child) =>
-            splitContent(child, source),
-          ),
-        },
-      ]
-    : [node];
+  if (node.type !== "element") {
+    return [node];
+  }
+
+  const children = node.children.flatMap((child) =>
+    splitContent(child, source),
+  );
+
+  if (node.tagName === "pre") {
+    children.unshift({ type: "text", value: "\n" });
+  }
+
+  return [{ ...node, children }];
 };
 
 /** 本文の HTML を、1行ずつに分け、本文の文字列の中の位置を付け直す。 */
