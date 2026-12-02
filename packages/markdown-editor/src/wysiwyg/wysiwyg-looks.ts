@@ -14,9 +14,9 @@ import {
   type ViewUpdate,
 } from "@codemirror/view";
 
-import { definitions } from "./definitions";
-import type { Look } from "./look";
-import { planLooks } from "./plan-looks";
+import { definitions } from "./looks/definitions";
+import type { Look } from "./looks/look";
+import { planLooks } from "./looks/plan-looks";
 import { widgetOf } from "./widgets";
 
 const setFocused = StateEffect.define<boolean>();
