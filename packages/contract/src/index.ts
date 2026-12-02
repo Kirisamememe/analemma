@@ -60,7 +60,7 @@ export {
   imageStatus,
   imageTitle,
 } from "./images/image-values";
-export { type TagFilter, tagId, tagSummary } from "./tags/tag-values";
+export { type TagFilter, tagId, tagName, tagSummary } from "./tags/tag-values";
 export { readImageCursor } from "./images/image-list";
 export { deployTokenName } from "./kinds/deploy-tokens";
 export {

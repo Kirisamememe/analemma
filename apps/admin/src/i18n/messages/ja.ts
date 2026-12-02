@@ -180,6 +180,7 @@ export const ja = {
   "tagManager.add": "タグを追加",
   "tagManager.added": "「{{name}}」を追加しました。",
   "tagManager.name": "タグ名",
+  "tagManager.namePlaceholder": "例：旅行",
   "tagManager.rename": "タグの名前を変更",
   "tagManager.renamed": "「{{name}}」に名前を変更しました。",
   "tagManager.renameTag": "{{name}}の名前を変更",
@@ -190,7 +191,7 @@ export const ja = {
   "tagManager.confirmDelete": "削除する",
   "tagManager.duplicate": "同じ名前のタグがあります",
   "tagManager.invalidName":
-    "タグ名は制御文字を含まない200文字以内で入力してください。",
+    "タグ名は制御文字を含まない10文字以内で入力してください。",
   "tagManager.gone": "このタグはもうありません。",
   "tagManager.inUse": "このタグが付いた画像があるため、削除できません。",
   "tagManager.editFailed":

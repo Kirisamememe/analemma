@@ -1,4 +1,4 @@
-import { cleanup, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, mock, spyOn, test } from "bun:test";
 
@@ -30,8 +30,17 @@ test("同名のタグは作らず既存の候補を選び、選択後も検索�
     />,
     "ja",
   );
-  const search = screen.getByRole("textbox", { name: "タグを検索" });
+
+  const search = screen.getByRole("textbox", {
+    name: "タグを検索",
+    description: "10文字まで",
+  });
+
   expect(screen.getByPlaceholderText("タグ名を入力")).toBe(search);
+  expect(search.getAttribute("maxlength")).toBe("10");
+  fireEvent.change(search, { target: { value: "あ".repeat(11) } });
+  expect(screen.queryByRole("button", { name: /作成して付ける/v })).toBeNull();
+  fireEvent.change(search, { target: { value: "" } });
   await user.type(search, "海");
   expect(screen.queryByRole("button", { name: /作成して付ける/v })).toBeNull();
   await user.click(screen.getByRole("button", { name: "海" }));

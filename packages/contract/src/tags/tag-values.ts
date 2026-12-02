@@ -1,14 +1,25 @@
 import { z } from "zod";
 
-import { textValue } from "../kinds/content-values";
+const SINGLE_LINE = /^\P{Cc}*$/v;
+const isWellFormed = (value: string): boolean => value.isWellFormed();
 
 /** タグの ID。 */
 export const tagId = z.uuid().describe("タグの ID。");
 
+/** タグの名前。 */
+export const tagName = z
+  .string()
+  .trim()
+  .min(1)
+  .max(10)
+  .regex(SINGLE_LINE, { error: "改行と制御文字は使えない" })
+  .refine(isWellFormed, { error: "対になっていないサロゲートは使えない" })
+  .describe("タグの名前。");
+
 /** タグの ID と名前。 */
 export const tagSummary = z.object({
   id: tagId,
-  name: z.string().trim().max(200).pipe(textValue).describe("タグの名前。"),
+  name: tagName,
 });
 
 /** タグによる絞り込みの条件。 */

@@ -1,5 +1,6 @@
 import { type ReactNode, useRef, useState } from "react";
 
+import { tagName } from "@analemma/contract";
 import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
@@ -7,9 +8,10 @@ import { Icon } from "@analemma/ui/primitives/graphics";
 import type { AttachedTag } from "./queries/change-image-tag";
 import { RemovableTag } from "./removable-tag";
 
+import { createFieldGuide } from "@/components/forms/logic/field-guide";
 import { TagSearchField } from "@/components/images/tags/tag-search-field";
 import { TagSuggestion } from "@/components/images/ui/tags/tag-suggestion";
-import { useTranslate } from "@/i18n/use-translate";
+import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 /** 画像に付けるタグの候補と操作。 */
 type TagPickerProps = {
@@ -34,6 +36,7 @@ export const TagPicker = ({
   onCreate,
 }: TagPickerProps): ReactNode => {
   const t = useTranslate();
+  const guide = createFieldGuide(t, useLocale());
   const [query, setQuery] = useState("");
   const search = useRef<HTMLInputElement>(null);
   const name = query.trim();
@@ -43,14 +46,15 @@ export const TagPicker = ({
     (tag) => !ids.has(tag.id) && tag.name.includes(name),
   );
 
-  const canCreate = name !== "" && !tags.some((tag) => tag.name === name);
+  const canCreate =
+    tagName.safeParse(name).success && !tags.some((tag) => tag.name === name);
 
   const empty = choices.length === 0 && !canCreate;
 
-  const choose = (id: string, tagName: string): void => {
+  const choose = (id: string, chosenName: string): void => {
     search.current?.focus();
     setQuery("");
-    onChange({ id, name: tagName }, true);
+    onChange({ id, name: chosenName }, true);
   };
 
   const create = () => {
@@ -63,8 +67,9 @@ export const TagPicker = ({
   return (
     <Stack gap={3}>
       <TagSearchField
+        description={guide(tagName)}
         inputRef={search}
-        maxLength={200}
+        maxLength={tagName.maxLength ?? undefined}
         value={query}
         onChange={setQuery}
       />

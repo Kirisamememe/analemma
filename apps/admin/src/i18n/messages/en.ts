@@ -177,6 +177,7 @@ export const en = {
   "tagManager.add": "Add tag",
   "tagManager.added": "Added “{{name}}”.",
   "tagManager.name": "Tag name",
+  "tagManager.namePlaceholder": "Example: Travel",
   "tagManager.rename": "Rename tag",
   "tagManager.renamed": "Renamed to “{{name}}”.",
   "tagManager.renameTag": "Rename {{name}}",
@@ -187,7 +188,7 @@ export const en = {
   "tagManager.confirmDelete": "Delete",
   "tagManager.duplicate": "A tag with this name already exists.",
   "tagManager.invalidName":
-    "Enter a tag name of up to 200 characters without control characters.",
+    "Enter a tag name of up to 10 characters without control characters.",
   "tagManager.gone": "This tag no longer exists.",
   "tagManager.inUse": "This tag is in use and cannot be deleted.",
   "tagManager.editFailed": "Could not save the tag change. Please try again.",

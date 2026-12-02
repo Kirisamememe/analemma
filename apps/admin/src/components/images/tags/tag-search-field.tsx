@@ -7,7 +7,7 @@ import {
 
 import { useTranslate } from "@/i18n/use-translate";
 
-type Props = Pick<TextFieldProps, "inputRef" | "maxLength"> & {
+type Props = Pick<TextFieldProps, "description" | "inputRef" | "maxLength"> & {
   /** 入力中のタグ名。 */
   value: string;
   /** 候補を検索する文字列を更新する。 */
@@ -16,6 +16,7 @@ type Props = Pick<TextFieldProps, "inputRef" | "maxLength"> & {
 
 /** タグの Popover で候補を探す入力欄。 */
 export const TagSearchField = ({
+  description,
   inputRef,
   maxLength,
   value,
@@ -25,6 +26,7 @@ export const TagSearchField = ({
 
   return (
     <TextField
+      description={description}
       inputRef={inputRef}
       maxLength={maxLength}
       name="tag-query"
