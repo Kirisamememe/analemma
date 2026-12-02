@@ -19,6 +19,7 @@ import {
   lineNumbers,
 } from "@codemirror/view";
 
+import { cursorLink, type Views } from "../cursor-link/cursor-link";
 import {
   type DirectiveDrawing,
   directiveDrawings,
@@ -135,6 +136,7 @@ export const createMarkdownEditor = ({
 }: MarkdownEditorOptions): MarkdownEditor => {
   const wrapping = new Compartment();
   const pair = (): Pair => ({ owner: source, follower: wysiwyg });
+  const link = cursorLink((): Views => ({ source, wysiwyg }));
 
   const source: EditorView = new EditorView({
     state: EditorState.create({
@@ -145,6 +147,7 @@ export const createMarkdownEditor = ({
         keymap.of([...historyKeymap, ...defaultKeymap]),
         lineNumbers(),
         wrapping.of(wrapsSource ? EditorView.lineWrapping : []),
+        link.source,
         sourceTheme,
       ],
     }),
@@ -174,6 +177,7 @@ export const createMarkdownEditor = ({
         wysiwygTables(),
         wysiwygFigures(),
         directiveDrawings.init(() => directives),
+        link.wysiwyg,
         wysiwygTheme,
       ],
     }),

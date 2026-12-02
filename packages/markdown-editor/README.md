@@ -28,6 +28,7 @@ editor.destroy();
 
 - `source`(ソースエディタ)と `wysiwyg`(WYSIWYG エディタ)は、要素で返す。置く場所と大きさは、使う側が決める。ソースエディタを隠すなら、`source` を置かない。
 - どちらで打っても、もう片方にすぐ出る。取り消しの履歴は、2つで1つ。
+- カーソルのある行を、もう片方でも示す。範囲を選ぶと、触れている行を、すべて示す。
 - ソースエディタは、行を折り返す。`wrapsSource: false` を渡すと、折り返さずに、横にスクロールする。後から切り替えるには、`editor.setSourceWrapping(折り返すか)` を呼ぶ。
 - 画像だけの段落(`![alt](URL)`)は、行の上に、画像を描く。
 - leaf の directive(`::名前[中身]{属性}`)の行の上に画像を描くには、描き方の一覧を、`directives` に渡す。描き方は、directive の名前(`name`)と、名前と属性を受け取って、描く画像を返す関数(`figure`)の組。画像を返さなければ、書いた文字のまま出る。描き方が変わったら(画像の一覧が変わったときなど)、`editor.setDirectives(描き方の一覧)` で差し替える。
@@ -80,20 +81,22 @@ editor.destroy();
 
 置かなければ、基本の変数の色になる。
 
-| 変数                          | 中身                           | 置かないとき   |
-| ----------------------------- | ------------------------------ | -------------- |
-| `--mde-heading`               | 見出しの文字                   | 周りの文字の色 |
-| `--mde-link`                  | リンクの文字                   | `--mde-accent` |
-| `--mde-bullet`                | 箇条書きの記号(番号は含まない) | `--mde-muted`  |
-| `--mde-caption`               | 画像の下のキャプション         | `--mde-muted`  |
-| `--mde-code-ink`              | コードの文字                   | 周りの文字の色 |
-| `--mde-code-background`       | コードの背景                   | `--mde-tint`   |
-| `--mde-quote-ink`             | 引用の文字                     | `--mde-muted`  |
-| `--mde-quote-line`            | 引用の線                       | `--mde-line`   |
-| `--mde-table-line`            | 表の罫線                       | `--mde-line`   |
-| `--mde-table-head-background` | 表の見出しの背景               | `--mde-tint`   |
-| `--mde-caret`                 | カーソル                       | `--mde-ink`    |
-| `--mde-line-number`           | ソースエディタの行番号         | `--mde-muted`  |
+| 変数                          | 中身                                                   | 置かないとき            |
+| ----------------------------- | ------------------------------------------------------ | ----------------------- |
+| `--mde-heading`               | 見出しの文字                                           | 周りの文字の色          |
+| `--mde-link`                  | リンクの文字                                           | `--mde-accent`          |
+| `--mde-bullet`                | 箇条書きの記号(番号は含まない)                         | `--mde-muted`           |
+| `--mde-caption`               | 画像の下のキャプション                                 | `--mde-muted`           |
+| `--mde-code-ink`              | コードの文字                                           | 周りの文字の色          |
+| `--mde-code-background`       | コードの背景                                           | `--mde-tint`            |
+| `--mde-quote-ink`             | 引用の文字                                             | `--mde-muted`           |
+| `--mde-quote-line`            | 引用の線                                               | `--mde-line`            |
+| `--mde-table-line`            | 表の罫線                                               | `--mde-line`            |
+| `--mde-table-head-background` | 表の見出しの背景                                       | `--mde-tint`            |
+| `--mde-caret`                 | カーソル                                               | `--mde-ink`             |
+| `--mde-line-number`           | ソースエディタの行番号                                 | `--mde-muted`           |
+| `--mde-linked-line`           | WYSIWYG エディタで、もう片方のカーソルのある行を示す線 | `--mde-accent`          |
+| `--mde-linked-background`     | ソースエディタで、もう片方のカーソルのある行の背景     | 薄くした `--mde-accent` |
 
 `--mde-font-size` と `--mde-line-height` が変えるのは、本文の文字の大きさと行の高さだけ。見出し・コード・表・脚注の文字の大きさと行の高さは、要素ごとに rem で決めてあり、変数では変わらない。表の行の高さと、画像の上の余白も rem で決めてあり、`--mde-space` には従わない(描く前に、高さを見積もるため)。
 

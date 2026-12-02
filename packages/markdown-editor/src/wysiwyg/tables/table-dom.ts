@@ -12,6 +12,9 @@ import {
 import { type CellPick, cellPosition } from "./table-position";
 import type { Run } from "./table-runs";
 
+/** 表を描いた要素の class の名前。 */
+export const TABLE_WRAP = "mde-table-wrap";
+
 const ROW_SOURCE = "data-source";
 const BODY_OFFSET = 2;
 
@@ -121,7 +124,7 @@ export const buildTable = (
 
   const drawing = drawingOf(material);
 
-  wrapper.className = "mde-table-wrap";
+  wrapper.className = TABLE_WRAP;
 
   if (drawing !== undefined) {
     drawAll(wrapper, drawing);
