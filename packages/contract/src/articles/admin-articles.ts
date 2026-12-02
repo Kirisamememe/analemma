@@ -62,4 +62,40 @@ export const articles = {
     })
     .input(articleInput)
     .output(articleDetail),
+  update: saving
+    .errors({ NOT_FOUND: { status: 404 } })
+    .route({
+      method: "POST",
+      path: "/admin/articles/update",
+      summary: "記事の内容を書き換える",
+    })
+    .input(byId.extend(articleInput.shape))
+    .output(articleDetail),
+  publish: adminAccess
+    .errors({ NOT_FOUND: { status: 404 } })
+    .route({
+      method: "POST",
+      path: "/admin/articles/publish",
+      summary: "記事を公開する",
+    })
+    .input(byId)
+    .output(articleSummaryItem),
+  unpublish: adminAccess
+    .errors({ NOT_FOUND: { status: 404 } })
+    .route({
+      method: "POST",
+      path: "/admin/articles/unpublish",
+      summary: "記事を非公開に戻す",
+    })
+    .input(byId)
+    .output(articleSummaryItem),
+  delete: adminAccess
+    .errors({ NOT_FOUND: { status: 404 } })
+    .route({
+      method: "POST",
+      path: "/admin/articles/delete",
+      summary: "記事を消す",
+    })
+    .input(byId)
+    .output(z.void()),
 };
