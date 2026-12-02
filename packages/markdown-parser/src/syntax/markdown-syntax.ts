@@ -6,13 +6,15 @@ import { ManuscriptParser } from "./blocks/leading-bom";
 import { orderedListBoundary } from "./blocks/ordered-list-boundary";
 import { tableBoundary } from "./blocks/table-boundary";
 import { directives } from "./directives";
-import { cjkFriendlyEmphasis } from "./emphasis";
 import { footnotes } from "./footnotes";
+import { cjkFriendlyEmphasis } from "./inline/emphasis";
+import { webLinks } from "./inline/web-links";
 
 /** Markdown の構文を読む解析器。 */
 export const markdownSyntax = new ManuscriptParser(
   parser.configure([
     GFM,
+    webLinks,
     fencedCode,
     blockQuote,
     orderedListBoundary,

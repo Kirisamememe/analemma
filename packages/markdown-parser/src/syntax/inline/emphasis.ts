@@ -14,7 +14,7 @@ import {
   isUnicodeWhitespace,
 } from "micromark-extension-cjk-friendly-util";
 
-import { inlineParser } from "./inline-parser";
+import { inlineParser } from "../inline-parser";
 
 /** 記号の並びの、本文の中の範囲。 */
 type Run = {

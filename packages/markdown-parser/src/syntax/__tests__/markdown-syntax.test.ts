@@ -370,16 +370,16 @@ describe("編集と公開で共通のブロックの境界", () => {
     expect(namesIn("- 書き方\n\n  [x] は完了を表す。")).toContain("Task");
   });
 
-  test("URL の自動リンクを、ドメインの直後の `?` と `#` の手前で終えること", () => {
+  test("URL のドメインに直接続く query と fragment を自動リンクに含めること", () => {
     expect(
       textsOf("https://example.com?x=1 と https://example.com#intro", "URL"),
-    ).toEqual(["https://example.com", "https://example.com"]);
+    ).toEqual(["https://example.com?x=1", "https://example.com#intro"]);
   });
 
-  test("ドットの無いドメインと、ASCII でないドメインの URL を、自動リンクとして読まないこと", () => {
+  test("localhost のポート番号と、日本語ドメインを含む URL を自動リンクとして読むこと", () => {
     expect(
-      textsOf("http://localhost:3000/a と https://例え.jp/a", "URL"),
-    ).toEqual([]);
+      textsOf("http://localhost:3000 と https://例え.jp/a", "URL"),
+    ).toEqual(["http://localhost:3000", "https://例え.jp/a"]);
   });
 
   test("番号つきの箇条書きの中の、1 でない番号で始まる続きの行を、入れ子の箇条書きとして読むこと", () => {
