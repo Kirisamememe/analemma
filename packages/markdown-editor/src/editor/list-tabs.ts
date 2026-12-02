@@ -227,7 +227,7 @@ const editsIn = (state: EditorState, span: Span): TabEdit[] => {
   return lines.flatMap((line) => editsOn(line, reading));
 };
 
-/** 選択にある箇条書きの、字下げのタブ文字を、桁を変えずに空白にする書き換えを返す。 */
+/** 指定した範囲で、字下げのタブ文字を同じ桁数の空白にする書き換えを返す。 */
 export const spacedIndentation = (
   state: EditorState,
   spans: readonly Span[],
