@@ -35,6 +35,7 @@ export const wysiwygTheme = EditorView.theme({
   "&.cm-focused": { outline: "none" },
   ".cm-scroller": { fontFamily: SANS },
   ".cm-content": {
+    minWidth: "0",
     maxWidth: MEASURE,
     margin: "0 auto",
     padding: `${times(SPACE, 1.5)} ${times(SPACE, 2)} ${times(SPACE, 10)}`,
@@ -131,6 +132,7 @@ export const wysiwygTheme = EditorView.theme({
     fontFamily: MONO,
     fontSize: "0.82em",
     lineHeight: `max(${TABLE_LINE}, calc((${LINES} - 1) * ${ROW} / ${LINES}))`,
+    whiteSpace: "pre",
   },
   ".mde-table-source-first": {
     borderRadius: `${ROUND} ${ROUND} 0 0`,
