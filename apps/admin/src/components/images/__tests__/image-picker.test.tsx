@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, mock, test } from "bun:test";
 
@@ -150,9 +150,11 @@ test.each([
       />,
     );
     expect(screen.getByRole("status").textContent).toBe(expectedTitle);
-    expect(screen.getByRole("radio", { checked: true })).toBe(
-      screen.getByRole("radio", { name: selectedFirst ? /山/v : /海/v }),
-    );
+    expect(
+      within(screen.getByRole("list", { name: "画像" })).getByRole("radio", {
+        checked: true,
+      }),
+    ).toBe(screen.getByRole("radio", { name: selectedFirst ? /山/v : /海/v }));
     await userEvent.click(screen.getByRole("button", { name: "選択を確定" }));
     expect(confirm).toHaveBeenCalledWith(
       server.images().find(({ title }) => title === expectedTitle),

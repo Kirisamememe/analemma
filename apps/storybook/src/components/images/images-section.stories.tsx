@@ -14,9 +14,9 @@ import type { FakeReply } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
-import { paginatedImages } from "@/testing/sample-images";
+import { paginatedImages, sampleImageLibrary } from "@/testing/sample-images";
 
-const MANY = paginatedImages(60);
+const MANY = { ...sampleImageLibrary, images: paginatedImages(60) };
 
 type ListProps = {
   /** Story の状態。 */
@@ -101,6 +101,7 @@ type State =
 const Example = ({ state }: Record<"state", State>): ReactNode => {
   const [app] = useState(() => {
     const { routes, images } = createImageRoutes(state === "empty" ? [] : MANY);
+
     const list = routes["admin/images/list"];
 
     const preview = createTestApp({
