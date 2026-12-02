@@ -31,6 +31,7 @@
     "vfile": "6.0.3"
   },
   "devDependencies": {
-    "@types/bun": "1.4.5"
+    "@types/bun": "1.4.5",
+    "commonmark-spec": "0.31.2"
   }
 }
