@@ -30,5 +30,30 @@ export type LineLook = {
   readonly name: string;
 };
 
+/** 本文の範囲の代わりに置く部品。 */
+export type Widget =
+  | {
+      /** どの部品か(箇条書きの記号か、水平線)。 */
+      readonly type: "bullet" | "rule";
+    }
+  | {
+      /** どの部品か(タスクリストのチェックボックス)。 */
+      readonly type: "task";
+      /** チェックが入っているか。 */
+      readonly checked: boolean;
+    };
+
+/** 本文の範囲を、部品に置き換える見た目。 */
+export type WidgetLook = {
+  /** どの見た目か。 */
+  readonly kind: "widget";
+  /** 範囲の始まり。 */
+  readonly from: number;
+  /** 範囲の終わり。 */
+  readonly to: number;
+  /** 置く部品。 */
+  readonly widget: Widget;
+};
+
 /** WYSIWYG エディタが、本文に重ねる見た目の1つ。 */
-export type Look = HideLook | LineLook | StyleLook;
+export type Look = HideLook | LineLook | StyleLook | WidgetLook;

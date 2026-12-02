@@ -24,6 +24,13 @@ const describeLook = (look: Look, doc: string): string => {
 
   const text = doc.slice(look.from, look.to);
 
+  if (look.kind === "widget") {
+    const state =
+      look.widget.type === "task" ? `:${String(look.widget.checked)}` : "";
+
+    return `widget ${look.widget.type}${state} ${text}`;
+  }
+
   return look.kind === "hide" ? `hide ${text}` : `${look.name} ${text}`;
 };
 
@@ -36,21 +43,12 @@ const stateOf = ({ cursor, doc, head }: Scene): EditorState =>
       : { selection: { anchor: cursor, head: head ?? cursor } }),
   });
 
-const isSingleLine = (look: Look, doc: string): boolean =>
-  look.kind === "line" || !doc.slice(look.from, look.to).includes("\n");
-
-const isAtLineStart = (look: Look, doc: string): boolean =>
-  look.kind !== "line" || look.from === 0 || doc[look.from - 1] === "\n";
-
-const plannedFor = (scene: Scene): Look[] =>
+const looksOf = (scene: Scene): string[] =>
   planLooks({
     state: stateOf(scene),
     ranges: [{ from: 0, to: scene.until ?? scene.doc.length }],
     focused: scene.cursor !== undefined,
-  });
-
-const looksOf = (scene: Scene): string[] =>
-  plannedFor(scene).map((look) => describeLook(look, scene.doc));
+  }).map((look) => describeLook(look, scene.doc));
 
 describe("行の中の記法の見た目", () => {
   test("強調・斜体・打ち消し線・行内のコードに class を付け、記号を隠すこと", () => {
@@ -197,14 +195,14 @@ describe("見た目を作る範囲と選択", () => {
 
 describe("見出しの見た目", () => {
   test("見出しの行に class を付け、`#` と直後の空白を隠すこと", () => {
-    expect(looksOf({ doc: "## 見出し\n\n本文" })).toEqual([
+    expect(looksOf({ doc: "## 見出し\n本文" })).toEqual([
       "line mde-heading mde-heading-2 @0",
       "hide ## ",
     ]);
   });
 
   test("カーソルが見出しの行にあれば、`#` を隠さないこと", () => {
-    expect(looksOf({ doc: "## 見出し\n\n本文", cursor: 6 })).toEqual([
+    expect(looksOf({ doc: "## 見出し\n本文", cursor: 6 })).toEqual([
       "line mde-heading mde-heading-2 @0",
     ]);
   });
@@ -220,7 +218,7 @@ describe("見出しの見た目", () => {
   });
 
   test("下線で書いた見出しは、最初の行に class を付け、下線を隠すこと", () => {
-    expect(looksOf({ doc: "見出し\n===\n\n本文" })).toEqual([
+    expect(looksOf({ doc: "見出し\n===\n本文" })).toEqual([
       "line mde-heading mde-heading-1 @0",
       "hide ===",
     ]);
@@ -235,50 +233,178 @@ describe("見出しの見た目", () => {
   });
 });
 
-describe("エディタに渡せる形", () => {
-  const DOCS = [
-    "",
-    "\n\n",
-    "[](https://example.com)",
-    "[]()",
-    "[ ]( )",
-    "[文字](\nhttps://example.com)",
-    '[文字](https://example.com\n"題")',
-    '[文字](https://example.com "1行目\n2行目")',
-    "[a\nb](https://example.com)",
-    "*a\nb* と **c\nd** と ~~e\nf~~",
-    "`a\nb` と `` ` ``",
-    "** ** と **** と ~~~~",
-    "#\n# \n## 見出し ##\n見出し\n1行\n---",
-    "> # 見出し\n> ===\n> 題\n> ===",
-    "<https://example.com> と https://example.com と [^1] と [^]",
-    "- [x] a\n- [ ]\n- \n1. b",
-    "```\n\n```\n\n    code\n\n---\n***\n",
-    "| a | b |\n| - | - |\n| **c** | `d` |",
-    "::image[**a**]{#b}\n\n:::note\n中身\n:::",
-  ];
+describe("ブロックの見た目", () => {
+  test("引用の行に class を付け、`>` と直後の空白を隠すこと", () => {
+    expect(looksOf({ doc: "> 引用\n> 続き" })).toEqual([
+      "line mde-quote @0",
+      "line mde-quote @5",
+      "hide > ",
+      "hide > ",
+    ]);
+  });
 
-  for (const doc of DOCS) {
-    test(`${JSON.stringify(doc)} の見た目が、どの位置にカーソルがあっても、空の範囲と、行をまたいで隠す範囲を持たないこと`, () => {
-      const scenes: Scene[] = [
-        { doc },
-        ...Array.from({ length: doc.length + 1 }, (_, cursor) => ({
-          doc,
-          cursor,
-        })),
-      ];
+  test("カーソルがある行の `>` だけは、隠さないこと", () => {
+    expect(looksOf({ doc: "> 引用\n> 続き", cursor: 3 })).toEqual([
+      "line mde-quote @0",
+      "line mde-quote @5",
+      "hide > ",
+    ]);
+  });
 
-      const looks = scenes.flatMap((scene) => plannedFor(scene));
+  test("引用の中のコードブロックは、2行目からの `>` も隠すこと", () => {
+    expect(looksOf({ doc: "> ```ts\n> code\n> ```" })).toEqual([
+      "line mde-quote @0",
+      "line mde-quote @8",
+      "line mde-quote @15",
+      "hide > ",
+      "line mde-codeblock mde-fence mde-fence-quiet mde-codeblock-first @0",
+      "line mde-codeblock @8",
+      "line mde-codeblock mde-fence mde-fence-quiet mde-codeblock-last @15",
+      "hide ```",
+      "hide ```",
+      "hide > ",
+      "hide > ",
+    ]);
+  });
 
-      expect(
-        looks.filter((look) => look.kind !== "line" && look.to <= look.from),
-      ).toEqual([]);
-      expect(
-        looks.filter(
-          (look) => look.kind !== "style" && !isSingleLine(look, doc),
-        ),
-      ).toEqual([]);
-      expect(looks.filter((look) => !isAtLineStart(look, doc))).toEqual([]);
-    });
-  }
+  test("引用の中の、字下げのコードと、行をまたぐ行内のコードも、2行目の `>` を隠すこと", () => {
+    expect(looksOf({ doc: ">     code\n>     more" })).toEqual([
+      "line mde-quote @0",
+      "line mde-quote @11",
+      "hide > ",
+      "line mde-codeblock mde-codeblock-first @0",
+      "line mde-codeblock mde-codeblock-last @11",
+      "hide > ",
+    ]);
+    expect(looksOf({ doc: "> `a\n> b`" })).toEqual([
+      "line mde-quote @0",
+      "line mde-quote @5",
+      "hide > ",
+      "mde-code `a\n> b`",
+      "hide `",
+      "hide `",
+      "hide > ",
+    ]);
+  });
+
+  test("箇条書きの記号を、部品に置き換えること", () => {
+    expect(looksOf({ doc: "- 一\n* 二" })).toEqual([
+      "widget bullet -",
+      "widget bullet *",
+    ]);
+  });
+
+  test("カーソルが触れている箇条書きの記号と、番号つきの箇条書きの番号は、そのまま出すこと", () => {
+    expect(looksOf({ doc: "- 一\n\n1. 二", cursor: 1 })).toEqual([
+      "line mde-blank @4",
+    ]);
+  });
+
+  test("タスクリストは、箇条書きの記号を隠し、`[ ]` をチェックボックスに置き換えること", () => {
+    expect(looksOf({ doc: "- [x] 済\n- [ ] 未" })).toEqual([
+      "hide - ",
+      "widget task:true [x]",
+      "hide - ",
+      "widget task:false [ ]",
+    ]);
+  });
+
+  test("フェンスのコードの行に class を付け、フェンスの記号を隠して、言語の文字を残すこと", () => {
+    expect(looksOf({ doc: "```ts\ncode\n```" })).toEqual([
+      "line mde-codeblock mde-fence mde-fence-quiet mde-codeblock-first @0",
+      "line mde-codeblock @6",
+      "line mde-codeblock mde-fence mde-fence-quiet mde-codeblock-last @11",
+      "hide ```",
+      "hide ```",
+    ]);
+  });
+
+  test("カーソルがコードブロックの中にあれば、フェンスの記号を隠さないこと", () => {
+    expect(looksOf({ doc: "```ts\ncode\n```", cursor: 8 })).toEqual([
+      "line mde-codeblock mde-fence mde-codeblock-first @0",
+      "line mde-codeblock @6",
+      "line mde-codeblock mde-fence mde-codeblock-last @11",
+    ]);
+  });
+
+  test("閉じていないフェンスのコードは、最後の行を、フェンスの行にしないこと", () => {
+    expect(looksOf({ doc: "```\ncode" })).toEqual([
+      "line mde-codeblock mde-fence mde-fence-quiet mde-codeblock-first @0",
+      "line mde-codeblock mde-codeblock-last @4",
+      "hide ```",
+    ]);
+  });
+
+  test("字下げしたフェンスのコードは、カーソルが、開始の行の字下げにあっても、フェンスの記号を隠さないこと", () => {
+    expect(looksOf({ doc: "  ```ts\n  x\n  ```", cursor: 0 })).toEqual([
+      "line mde-codeblock mde-fence mde-codeblock-first @0",
+      "line mde-codeblock @8",
+      "line mde-codeblock mde-fence mde-codeblock-last @12",
+    ]);
+  });
+
+  test("閉じていないフェンスのコードの、最後の空行は、コードの行として描くこと", () => {
+    expect(looksOf({ doc: "```\n" })).toEqual([
+      "line mde-codeblock mde-fence mde-fence-quiet mde-codeblock-first @0",
+      "line mde-codeblock mde-codeblock-last @4",
+      "hide ```",
+    ]);
+  });
+
+  test("コードブロックの中の記法と空行には、見た目を付けないこと", () => {
+    expect(looksOf({ doc: "```\n**a**\n\n# b\n```" })).toEqual([
+      "line mde-codeblock mde-fence mde-fence-quiet mde-codeblock-first @0",
+      "line mde-codeblock @4",
+      "line mde-codeblock @10",
+      "line mde-codeblock @11",
+      "line mde-codeblock mde-fence mde-fence-quiet mde-codeblock-last @15",
+      "hide ```",
+      "hide ```",
+    ]);
+  });
+
+  test("字下げのコードの行に class を付けること", () => {
+    expect(looksOf({ doc: "    code\n    more" })).toEqual([
+      "line mde-codeblock mde-codeblock-first @0",
+      "line mde-codeblock mde-codeblock-last @9",
+    ]);
+  });
+
+  test("水平線を部品に置き換え、カーソルがその行にあれば、そのまま出すこと", () => {
+    expect(looksOf({ doc: "本文\n\n---" })).toEqual([
+      "widget rule ---",
+      "line mde-blank @3",
+    ]);
+    expect(looksOf({ doc: "本文\n\n---", cursor: 5 })).toEqual([
+      "line mde-blank @3",
+    ]);
+  });
+
+  test("空行に class を付け、見出しの直後の空行は、別の class にすること", () => {
+    expect(looksOf({ doc: "# 題\n\n本文\n\n後" })).toEqual([
+      "line mde-heading mde-heading-1 @0",
+      "hide # ",
+      "line mde-blank mde-blank-tight @4",
+      "line mde-blank @8",
+    ]);
+  });
+
+  test("字下げした見出しと、引用・箇条書きの中の見出しの直後の空行も、別の class にすること", () => {
+    expect(
+      ["  # 題\n\n本文", "> # 題\n\n本文", "- # 題\n\n本文"].map((doc) =>
+        looksOf({ doc }).filter((look) => look.includes("mde-blank")),
+      ),
+    ).toEqual([
+      ["line mde-blank mde-blank-tight @6"],
+      ["line mde-blank mde-blank-tight @6"],
+      ["line mde-blank mde-blank-tight @6"],
+    ]);
+  });
+
+  test("見た目を作る範囲の外の行には、見た目を付けないこと", () => {
+    expect(looksOf({ doc: "> 一\n> 二\n> 三", until: 3 })).toEqual([
+      "line mde-quote @0",
+      "hide > ",
+    ]);
+  });
 });

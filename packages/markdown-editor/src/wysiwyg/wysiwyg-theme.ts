@@ -4,6 +4,7 @@ const INK = "var(--mde-ink, #1f2328)";
 const MUTED = "var(--mde-muted, #667085)";
 const TINT = "var(--mde-tint, rgb(31 35 40 / 5%))";
 const ACCENT = "var(--mde-accent, #2f6feb)";
+const LINE = "var(--mde-line, rgb(31 35 40 / 16%))";
 
 const MONO = "var(--mde-font-mono, ui-monospace, 'SF Mono', Menlo, monospace)";
 
@@ -17,6 +18,8 @@ const SPACE = "var(--mde-space, 1rem)";
 
 const times = (value: string, factor: number): string =>
   `calc(${value} * ${String(factor)})`;
+
+const ROUND = times(SPACE, 0.6);
 
 /** WYSIWYG エディタの見た目。 */
 export const wysiwygTheme = EditorView.theme({
@@ -51,4 +54,47 @@ export const wysiwygTheme = EditorView.theme({
     textUnderlineOffset: "0.2em",
   },
   ".mde-footnote": { color: ACCENT, fontSize: "0.8em", verticalAlign: "super" },
+  ".mde-blank": { lineHeight: times(SIZE, 1.15) },
+  ".mde-blank-tight": { lineHeight: times(SIZE, 0.85) },
+  ".mde-bullet": {
+    display: "inline-block",
+    width: "1ch",
+    color: MUTED,
+    textAlign: "center",
+  },
+  ".mde-task": {
+    width: SIZE,
+    height: SIZE,
+    margin: `0 ${times(SIZE, 0.15)} 0 0`,
+    verticalAlign: "-0.12em",
+    accentColor: ACCENT,
+  },
+  ".mde-quote": {
+    paddingLeft: SPACE,
+    boxShadow: `inset 3px 0 0 ${LINE}`,
+    color: MUTED,
+  },
+  ".mde-codeblock": {
+    padding: `0 ${times(SPACE, 1.1)}`,
+    background: TINT,
+    fontFamily: MONO,
+    fontSize: times(SIZE, 0.85),
+    lineHeight: times(SIZE, 1.6),
+  },
+  ".mde-fence": { color: MUTED },
+  ".mde-fence-quiet": {
+    fontSize: times(SIZE, 0.72),
+    letterSpacing: "0.02em",
+    textAlign: "right",
+  },
+  ".mde-codeblock-first": { borderRadius: `${ROUND} ${ROUND} 0 0` },
+  ".mde-codeblock-last": { borderRadius: `0 0 ${ROUND} ${ROUND}` },
+  ".mde-codeblock-first.mde-codeblock-last": { borderRadius: ROUND },
+  ".mde-rule": {
+    display: "inline-block",
+    width: "100%",
+    height: "1px",
+    background: LINE,
+    verticalAlign: "middle",
+  },
 });
