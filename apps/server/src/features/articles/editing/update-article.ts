@@ -2,6 +2,7 @@ import {
   lockArticle,
   saveArticle,
 } from "@/features/articles/editing/queries/save-article.query";
+import { readArticleRelations } from "@/features/articles/queries/read-article-relations.query";
 import { toArticleDetail } from "@/features/articles/to-article";
 import { adminProcedures } from "@/procedures";
 
@@ -22,7 +23,9 @@ export const updateArticle = adminProcedures.articles.update.handler(
         return MISSING;
       }
 
-      return saveArticle(tx, {
+      const tagsByArticle = await readArticleRelations(tx, [existing.id]);
+
+      const saved = await saveArticle(tx, {
         id: existing.id,
         slug: input.slug,
         title: input.title,
@@ -32,6 +35,10 @@ export const updateArticle = adminProcedures.articles.update.handler(
         body: input.body,
         now: context.clock.now(),
       });
+
+      return saved._tag === "Saved"
+        ? { ...saved, tags: tagsByArticle.get(existing.id) }
+        : saved;
     });
 
     switch (result._tag) {
@@ -46,7 +53,7 @@ export const updateArticle = adminProcedures.articles.update.handler(
           details: { articleId: result.row.id },
         });
 
-        return toArticleDetail(result.row);
+        return toArticleDetail(result.row, result.tags);
     }
   },
 );

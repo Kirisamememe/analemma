@@ -1,9 +1,22 @@
-import { type SQL, desc, eq, isNotNull, not } from "drizzle-orm";
+import {
+  type SQL,
+  and,
+  count,
+  desc,
+  eq,
+  exists,
+  inArray,
+  isNotNull,
+  not,
+  notExists,
+} from "drizzle-orm";
 
 import type { ContractInputs } from "@analemma/contract";
 
-import { article } from "@/db/schema/article";
+import { article, articleTagAssignment } from "@/db/schema/article";
 import type { DatabaseExecutor } from "@/platform/database";
+
+type ListInput = ContractInputs["admin"]["articles"]["list"];
 
 /** 記事の行。 */
 export type ArticleRow = typeof article.$inferSelect;
@@ -34,6 +47,34 @@ export const articleSummaryColumns = {
   updatedAt: article.updatedAt,
 };
 
+/** タグの条件に合う記事を選ぶ SQL の条件。 */
+export const matchArticleTags = (
+  db: DatabaseExecutor,
+  { match, tags }: Pick<ListInput, "match" | "tags">,
+): SQL | undefined => {
+  if (tags === undefined || tags.length === 0) return undefined;
+
+  const assigned = db
+    .select({ id: articleTagAssignment.articleId })
+    .from(articleTagAssignment);
+
+  const sameArticle = eq(articleTagAssignment.articleId, article.id);
+
+  if (tags === "untagged") return notExists(assigned.where(sameArticle));
+
+  const selected = assigned.where(
+    and(sameArticle, inArray(articleTagAssignment.tagId, tags)),
+  );
+
+  return match === "all" && tags.length > 1
+    ? exists(
+        selected
+          .groupBy(articleTagAssignment.articleId)
+          .having(eq(count(), tags.length)),
+      )
+    : exists(selected);
+};
+
 /** ID で記事の行を引く。 */
 export const findArticle = async (
   db: DatabaseExecutor,
@@ -47,16 +88,19 @@ export const findArticle = async (
 /** 条件に合う記事を、本文を除いて日付の新しい順に並べる。 */
 export const listArticles = async (
   db: DatabaseExecutor,
-  { published }: ContractInputs["admin"]["articles"]["list"],
+  input: ListInput,
 ): Promise<ArticleSummaryRow[]> =>
   db
     .select(articleSummaryColumns)
     .from(article)
     .where(
-      published === undefined
-        ? undefined
-        : published
-          ? matchPublished()
-          : not(matchPublished()),
+      and(
+        input.published === undefined
+          ? undefined
+          : input.published
+            ? matchPublished()
+            : not(matchPublished()),
+        matchArticleTags(db, input),
+      ),
     )
     .orderBy(desc(article.date), desc(article.id));

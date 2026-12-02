@@ -36,13 +36,13 @@ type ExistingArticleSave = ArticleSave & {
 
 const SLUG_TAKEN: SlugTaken = { _tag: "SlugTaken" };
 
-/** 書き換える記事の行のロックを取り、その行を返す。 */
+/** 書き換える記事の行のロックを取り、その ID を返す。 */
 export const lockArticle = async (
   db: DatabaseExecutor,
   id: string,
-): Promise<ArticleRow | undefined> => {
+): Promise<Pick<ArticleRow, "id"> | undefined> => {
   const [row] = await db
-    .select()
+    .select({ id: article.id })
     .from(article)
     .where(eq(article.id, id))
     .for("update");

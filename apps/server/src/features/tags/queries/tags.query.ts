@@ -2,6 +2,7 @@ import { eq, ne, and, notExists, sql } from "drizzle-orm";
 
 import type { ContractInputs } from "@analemma/contract";
 
+import { articleTagAssignment } from "@/db/schema/article";
 import { imageTagAssignment } from "@/db/schema/image-tags";
 import { tag } from "@/db/schema/tag";
 import type { Database, DatabaseExecutor } from "@/platform/database";
@@ -55,7 +56,7 @@ export const changeTagName = (
     return { _tag: "Renamed", row } as const;
   });
 
-/** 画像に付いていないタグを消す。 */
+/** 画像や記事に付いていないタグを消す。 */
 export const deleteUnusedTag = (db: Database, id: string) =>
   db.transaction(async (tx) => {
     await lockTags(tx);
@@ -68,13 +69,21 @@ export const deleteUnusedTag = (db: Database, id: string) =>
 
     if (!row) return { _tag: "Missing" } as const;
 
-    const [assignment] = await tx
+    const [imageAssignment] = await tx
       .select({ id: imageTagAssignment.imageId })
       .from(imageTagAssignment)
       .where(eq(imageTagAssignment.tagId, id))
       .limit(1);
 
-    if (assignment) return { _tag: "InUse" } as const;
+    if (imageAssignment) return { _tag: "InUse" } as const;
+
+    const [articleAssignment] = await tx
+      .select({ id: articleTagAssignment.articleId })
+      .from(articleTagAssignment)
+      .where(eq(articleTagAssignment.tagId, id))
+      .limit(1);
+
+    if (articleAssignment) return { _tag: "InUse" } as const;
 
     await tx.delete(tag).where(eq(tag.id, id));
 
