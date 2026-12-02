@@ -28,6 +28,21 @@ editor.destroy();
 
 - `source`(ソースエディタ)と `wysiwyg`(WYSIWYG エディタ)は、要素で返す。置く場所と大きさは、使う側が決める。ソースエディタを隠すなら、`source` を置かない。
 - どちらで打っても、もう片方にすぐ出る。取り消しの履歴は、2つで1つ。
+- 画像だけの段落(`![alt](URL)`)は、行の上に、画像を描く。
+- leaf の directive(`::名前[中身]{属性}`)の行の上に画像を描くには、描き方の一覧を、`directives` に渡す。描き方は、directive の名前(`name`)と、名前と属性を受け取って、描く画像を返す関数(`figure`)の組。画像を返さなければ、書いた文字のまま出る。描き方が変わったら(画像の一覧が変わったときなど)、`editor.setDirectives(描き方の一覧)` で差し替える。
+
+  ```ts
+  const editor = createMarkdownEditor({
+    doc,
+    directives: [
+      {
+        name: "image",
+        figure: ({ attributes }) => images.get(attributes.id ?? ""),
+      },
+    ],
+  });
+  ```
+
 - 箇条書きの項目は、Tab で1つ深く、Shift+Tab で1つ浅くなる。箇条書きの外では、Tab は、字下げの空白を入れ、Shift+Tab は、行の初めの空白を減らす。Tab でフォーカスをエディタの外へ移すには、Esc を押してから Tab を押す。
 
 ## 見た目
@@ -48,7 +63,7 @@ WYSIWYG エディタの色・書体と、文字と間隔の基準の値は、CSS
 | `--mde-measure`     | 本文の行の長さの上限                           |
 | `--mde-space`       | 余白の単位。余白は、この値に比率を掛けて決まる |
 
-見出しやコードの文字の大きさは、`--mde-font-size` に比率を掛けて決まる。
+見出しやコードの文字の大きさは、`--mde-font-size` に比率を掛けて決まる。表の行の高さと、画像の上の余白も、`--mde-font-size` に比率を掛けて決まり、`--mde-space` には従わない(描く前に、高さを見積もるため)。
 
 ## 速さを測る
 

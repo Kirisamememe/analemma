@@ -1,5 +1,6 @@
 import type { EditorState } from "@codemirror/state";
 
+import type { DirectiveDrawing } from "../figures/directive-drawings";
 import type { Definitions } from "./definitions";
 import type { Look } from "./look";
 
@@ -19,6 +20,8 @@ export type Planning = {
   readonly range: Span;
   /** 本文に書いてある、定義の名前。 */
   readonly definitions: Definitions;
+  /** directive の描き方の一覧。 */
+  readonly drawings: readonly DirectiveDrawing[];
   /** 選択が、範囲に触れているか。 */
   readonly touches: (span: Span) => boolean;
 };

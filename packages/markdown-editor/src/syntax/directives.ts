@@ -5,6 +5,8 @@ import type {
   MarkdownConfig,
 } from "@lezer/markdown";
 
+import { ATTRIBUTE } from "./directive-attributes";
+
 /** directive の行の中の、部分ごとの終わりの位置。 */
 type DirectiveParts = {
   /** 行の初めの `:` の並びの終わり。 */
@@ -39,9 +41,6 @@ const NAME =
   /^[^\s[[\p{P}\p{S}]--[\u{10000}-\u{10FFFF}]]](?:[\-_]*[^\s[[\p{P}\p{S}]--[\u{10000}-\u{10FFFF}]]])*/v;
 
 const LABEL_TOKEN = /\\[\[\\\]]|[\[\]]/gv;
-
-const ATTRIBUTE =
-  /[\t ]+|[#.][^\t\n\r "#'.<=>`\}]+|[^\s[[\p{P}\p{S}]--[\u{10000}-\u{10FFFF}\-_]]][^\s[[\p{P}\p{S}]--[\u{10000}-\u{10FFFF}\-.:_]]]*(?:[\t ]*=[\t ]*(?:"[^"]*"(?=[\t \}])|'[^']*'(?=[\t \}])|[^\t\n\r "'<=>`\}]+))?/gvy;
 
 const BLANK = /^[\t ]*$/v;
 const COLON = 58;

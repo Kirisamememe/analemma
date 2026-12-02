@@ -1,5 +1,6 @@
 import type { SyntaxNode } from "@lezer/common";
 
+import { figureLooks } from "../figures/figure-looks";
 import { tableLooks } from "../tables/table-looks";
 import type { Look } from "./look";
 import {
@@ -179,6 +180,8 @@ const BLOCKS: Readonly<
   CodeBlock: codeLooks,
   HorizontalRule: ruleLooks,
   Table: tableLooks,
+  LeafDirective: figureLooks,
+  Paragraph: figureLooks,
 };
 
 /** ブロックのノードから、見た目を作る。 */

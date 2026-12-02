@@ -2,6 +2,7 @@ import { syntaxTree } from "@codemirror/language";
 import type { EditorState } from "@codemirror/state";
 
 import { wholeSyntaxTree } from "../../editor/markdown-language";
+import type { DirectiveDrawing } from "../figures/directive-drawings";
 import { isDrawnTable } from "../tables/table-looks";
 import { blankLooks } from "./blank-looks";
 import { blockLooks } from "./block-looks";
@@ -20,6 +21,8 @@ export type LookRequest = {
   readonly focused: boolean;
   /** 本文に書いてある、定義の名前。 */
   readonly definitions: Definitions;
+  /** directive の描き方の一覧。 */
+  readonly drawings: readonly DirectiveDrawing[];
 };
 
 const linePieces = (look: Look, state: EditorState): Look[] => {
@@ -75,6 +78,7 @@ export const planInlineLooks = (
     state,
     range: { from: 0, to: state.doc.length },
     definitions,
+    drawings: [],
     touches: () => false,
   };
 
@@ -90,6 +94,7 @@ export const planInlineLooks = (
 /** エディタの状態から、WYSIWYG エディタが本文に重ねる見た目を作る。 */
 export const planLooks = ({
   definitions,
+  drawings,
   focused,
   ranges,
   state,
@@ -99,6 +104,7 @@ export const planLooks = ({
       state,
       range,
       definitions,
+      drawings,
       touches: selectionTouches(state, focused),
     }),
   );

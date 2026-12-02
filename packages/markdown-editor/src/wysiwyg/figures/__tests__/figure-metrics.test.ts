@@ -1,0 +1,19 @@
+import { describe, expect, test } from "bun:test";
+
+import { figureHeight } from "../figure-metrics";
+
+const SIZES = { contentWidth: 600, padding: 8 };
+
+describe("画像の高さ", () => {
+  test("本文の幅より広い画像は、本文の幅に縮めた高さに、余白を足すこと", () => {
+    expect(figureHeight({ width: 1200, height: 800 }, SIZES)).toBe(408);
+  });
+
+  test("本文の幅より狭い画像は、元の高さに、余白を足すこと", () => {
+    expect(figureHeight({ width: 300, height: 150 }, SIZES)).toBe(158);
+  });
+
+  test("幅が 0 の画像は、余白だけにすること", () => {
+    expect(figureHeight({ width: 0, height: 100 }, SIZES)).toBe(8);
+  });
+});

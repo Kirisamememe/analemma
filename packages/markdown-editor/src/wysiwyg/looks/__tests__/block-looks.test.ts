@@ -2,6 +2,13 @@ import { describe, expect, test } from "bun:test";
 
 import { looksOf } from "../../../testing/look-scenes";
 
+const DRAWINGS = [
+  {
+    name: "picture",
+    figure: () => ({ src: "https://example.com/a.jpg", alt: "写真" }),
+  },
+];
+
 describe("見出しの見た目", () => {
   test("見出しの行に class を付け、`#` と直後の空白を隠すこと", () => {
     expect(looksOf({ doc: "## 見出し\n本文" })).toEqual([
@@ -243,6 +250,54 @@ describe("ブロックの見た目", () => {
         look.includes("mde-table"),
       ),
     ).toEqual([]);
+  });
+
+  test("画像を描く directive の行は、キャプションだけを残して、記法を隠すこと", () => {
+    expect(
+      looksOf({ doc: "::picture[**題**の文]{#abc}", drawings: DRAWINGS }),
+    ).toEqual([
+      "line mde-figure-line @0",
+      "hide ::picture[",
+      "hide ]{#abc}",
+      "mde-strong **題**",
+      "hide **",
+      "hide **",
+    ]);
+  });
+
+  test("キャプションの無い directive と、画像だけの段落は、行の全体を隠すこと", () => {
+    expect(looksOf({ doc: "::picture{#abc}", drawings: DRAWINGS })).toEqual([
+      "line mde-figure-line @0",
+      "hide ::picture{#abc}",
+    ]);
+    expect(looksOf({ doc: "![図](https://example.com/a.png)" })).toEqual([
+      "line mde-figure-line @0",
+      "hide ![図](https://example.com/a.png)",
+    ]);
+  });
+
+  test("途中で改行した、画像だけの段落は、どの行にも、同じ行の見た目を付けること", () => {
+    expect(
+      looksOf({ doc: "![図](\nhttps://example.com/a.png)" }).filter((look) =>
+        look.startsWith("line "),
+      ),
+    ).toEqual(["line mde-figure-line @0", "line mde-figure-line @6"]);
+  });
+
+  test("選択が、画像の記法の行に触れている間は、記法を隠さないこと", () => {
+    expect(
+      looksOf({
+        doc: "::picture[題]{#abc}\n後",
+        drawings: DRAWINGS,
+        cursor: 0,
+      }),
+    ).toEqual(["line mde-figure-line @0"]);
+  });
+
+  test("描き方を渡していない名前の directive には、見た目を付けないこと", () => {
+    expect(looksOf({ doc: "::video[題]{#abc}", drawings: DRAWINGS })).toEqual(
+      [],
+    );
   });
 
   test("見た目を作る範囲の外の行には、見た目を付けないこと", () => {

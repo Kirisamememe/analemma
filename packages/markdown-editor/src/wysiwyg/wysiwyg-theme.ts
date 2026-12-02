@@ -1,5 +1,6 @@
 import { EditorView } from "@codemirror/view";
 
+import { FIGURE_PADDING_RATIO } from "./figures/figure-metrics";
 import { TABLE_LINES } from "./tables/table-looks";
 import { TABLE_LINE_RATIO, TABLE_ROW_RATIO } from "./tables/table-metrics";
 
@@ -143,6 +144,19 @@ export const wysiwygTheme = EditorView.theme({
     boxShadow: `${SIDES}, inset 0 -1px 0 ${LINE}`,
   },
   ".mde-table-delimiter": { color: MUTED },
+  ".mde-figure": { paddingTop: times(SIZE, FIGURE_PADDING_RATIO) },
+  ".mde-figure img": {
+    display: "block",
+    maxWidth: "100%",
+    height: "auto",
+    borderRadius: times(SPACE, 0.5),
+  },
+  ".mde-figure-line": {
+    color: MUTED,
+    fontSize: "0.82em",
+    lineHeight: times(SIZE, 1.7),
+    textAlign: "center",
+  },
   ".mde-rule": {
     display: "inline-block",
     width: "100%",
