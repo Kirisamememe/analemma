@@ -1,4 +1,4 @@
-# 決めたことと理由(markdown)
+# 決めたことと理由(markdown-parser)
 
 ## package の形
 
