@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { Stack } from "@analemma/ui/layout";
 
+import { useSharedApiData } from "@/api/server-state/use-shared-api-data";
 import type { TagEdit } from "@/features/tags/queries/manage-tags";
 import { PinnedTagSection } from "@/features/tags/sections/pinned-tag-section";
 import { RegularTagSection } from "@/features/tags/sections/regular-tag-section";
@@ -10,10 +11,8 @@ import type { Tag } from "@/queries/tags-query";
 type Props = {
   /** 表示用の順に並べたタグ(送信中の固定・解除・並べ替えを含む)。 */
   tags: readonly Tag[];
-  /** 固定・解除・並べ替えを止めているか。 */
+  /** 固定タグの並べ替えを止めているか。 */
   isPinDisabled: boolean;
-  /** 固定または解除を送信中のタグの ID。 */
-  pendingTagId?: string | undefined;
   /** タグの編集・確認を始める関数。 */
   onEdit: (edit: TagEdit) => void;
   /** タグを固定する関数。 */
@@ -32,7 +31,6 @@ type Props = {
 export const TagList = ({
   tags,
   isPinDisabled,
-  pendingTagId,
   onEdit,
   onPin,
   onUnpin,
@@ -40,8 +38,8 @@ export const TagList = ({
   onRegularPinRef,
   onReorder,
 }: Props): ReactNode => {
-  const pinned = tags.filter((tag) => tag.pinned);
-  const regular = tags.filter((tag) => !tag.pinned);
+  const pinned = useSharedApiData(tags.filter((tag) => tag.pinned));
+  const regular = useSharedApiData(tags.filter((tag) => !tag.pinned));
   const hasPinned = pinned.length > 0;
   const hasRegular = regular.length > 0;
 
@@ -55,18 +53,15 @@ export const TagList = ({
           onPinnedRef={onPinnedRef}
           onReorder={onReorder}
           onUnpin={onUnpin}
-          pendingTagId={pendingTagId}
           tags={pinned}
         />
       )}
       {hasRegular && (
         <RegularTagSection
-          isPinDisabled={isPinDisabled}
           onEdit={onEdit}
           onPin={onPin}
           onRegularPinRef={onRegularPinRef}
           onUnpin={onUnpin}
-          pendingTagId={pendingTagId}
           showHeading={hasPinned}
           tags={regular}
         />

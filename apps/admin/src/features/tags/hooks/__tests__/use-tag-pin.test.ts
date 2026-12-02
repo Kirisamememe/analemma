@@ -45,6 +45,10 @@ test("送信中は pending と isUpdating を持ち、二重送信を止めて�
     wrapper: withAppProviders(parts),
   });
 
+  const initialPin = result.current.pin;
+  const initialUnpin = result.current.unpin;
+  const initialReorder = result.current.reorder;
+
   act(() => {
     result.current.pin(mountain.id);
     result.current.pin(sea.id);
@@ -54,6 +58,9 @@ test("送信中は pending と isUpdating を持ち、二重送信を止めて�
   await waitFor(() => {
     expect(result.current.isUpdating).toBe(true);
   });
+  expect(result.current.pin).toBe(initialPin);
+  expect(result.current.unpin).toBe(initialUnpin);
+  expect(result.current.reorder).toBe(initialReorder);
   expect(pinCalls).toBe(1);
 
   await act(async () => {
@@ -66,6 +73,9 @@ test("送信中は pending と isUpdating を持ち、二重送信を止めて�
     expect(result.current.pending).toBeUndefined();
     expect(result.current.isUpdating).toBe(false);
   });
+  expect(result.current.pin).toBe(initialPin);
+  expect(result.current.unpin).toBe(initialUnpin);
+  expect(result.current.reorder).toBe(initialReorder);
   expect(
     invalidate.mock.calls.some(
       ([filter]) =>

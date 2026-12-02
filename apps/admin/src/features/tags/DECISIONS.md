@@ -21,6 +21,10 @@
 
 ## 再レンダリングの期待
 
-タグ名を入力している間は、Dialog のフォームだけを更新する。タグの追加・改名・削除でほかの行の操作を描き直さない。固定・並べ替えの送信状態は、追加・改名・削除の間は変わらない。
+件数に比例して増える部品は `TagRow` と `TagPinButton`。操作ごとに変わる state は、Dialog の開閉とフォーム入力、固定・解除・並べ替えの送信状態(`isUpdating`・`pendingTagId`)、完了時の読み上げ通知(`Announcement`)。
+
+- Dialog の開閉とタグ名の入力では、`TagList`・`PinnedTagSection`・`RegularTagSection`・`TagRow`・`TagPinButton` を再レンダリングしない(`__tests__/tag-rendering.test.ts`)。
+- `TagList` は `pinned` と `regular` の配列を `useSharedApiData` で共有し、`TagRow` は React Compiler だけでは `.map(...)` を越えて行の再実行を止められないため `memo` で包む。普通のタグの追加・改名・削除では `PinnedTagSection`・`ReorderableList` と変わらない行を再レンダリングしない。固定タグの改名では `RegularTagSection` と変わらない行を再レンダリングしない(`__tests__/tag-rendering.test.ts`)。
+- `useTagPin` の `pin`・`unpin`・`reorder` は `isUpdating` に依存させず参照を一定に保ち(`hooks/__tests__/use-tag-pin.test.ts`)、送信状態(`isUpdating`・`pendingTagId`)は `TagPinContext` を通して `TagPinButton` だけに渡す。固定タグの並べ替えや固定・解除の送信から完了・読み上げまで、移動しない行の `TagRow` 本体(名前・使用件数・改名ボタン・削除ボタン)と、並べ替え中の `RegularTagSection` を再レンダリングしない(`__tests__/tag-rendering.test.ts`)。
 
 ## 割り切ったこと

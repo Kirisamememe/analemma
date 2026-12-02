@@ -15,10 +15,8 @@ import type { Tag } from "@/queries/tags-query";
 type Props = {
   /** 指定順に並べた固定タグ。 */
   tags: readonly Tag[];
-  /** 固定・解除・並べ替えを止めているか。 */
+  /** 並べ替えを止めているか。 */
   isPinDisabled: boolean;
-  /** 固定または解除を送信中のタグの ID。 */
-  pendingTagId?: string | undefined;
   /** タグの編集・確認を始める関数。 */
   onEdit: (edit: TagEdit) => void;
   /** タグを固定する関数。 */
@@ -35,7 +33,6 @@ type Props = {
 export const PinnedTagSection = ({
   tags,
   isPinDisabled,
-  pendingTagId,
   onEdit,
   onPin,
   onUnpin,
@@ -62,8 +59,6 @@ export const PinnedTagSection = ({
               name={tag.name}
               pinned={tag.pinned}
               imageCount={tag.imageCount}
-              isPinDisabled={isPinDisabled}
-              isPinPending={pendingTagId === tag.id}
               onPinButtonRef={onPinnedRef}
               onEdit={onEdit}
               onPin={onPin}

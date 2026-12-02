@@ -60,7 +60,7 @@ export const useTagPin = (options?: UseTagPinOptions) => {
     if (activeId.current === id) activeId.current = null;
   };
 
-  const updating = useApiMutation({
+  const { mutate, isPending } = useApiMutation({
     send: async ({ change }: Request) => sendPinChange(api, change),
     onSuccess: async (result, { id, change }) => {
       await invalidateTags(cache);
@@ -104,9 +104,10 @@ export const useTagPin = (options?: UseTagPinOptions) => {
     },
   });
 
-  const start = (change: PendingTagChange): void => {
-    if (activeId.current !== null || updating.isPending) return;
+  const start = (change: PendingTagChange, onStart?: () => void): void => {
+    if (activeId.current !== null) return;
 
+    onStart?.();
     failure.close();
     nextId.current += 1;
     const id = nextId.current;
@@ -120,17 +121,17 @@ export const useTagPin = (options?: UseTagPinOptions) => {
       });
     }
 
-    updating.mutate({ id, change });
+    mutate({ id, change });
   };
 
   return {
     pending,
-    isUpdating: updating.isPending,
-    pin: (id: string) => {
-      start({ kind: "pin", id });
+    isUpdating: isPending,
+    pin: (id: string, onStart?: () => void) => {
+      start({ kind: "pin", id }, onStart);
     },
-    unpin: (id: string) => {
-      start({ kind: "unpin", id });
+    unpin: (id: string, onStart?: () => void) => {
+      start({ kind: "unpin", id }, onStart);
     },
     reorder: (tagIds: readonly string[]) => {
       start({ kind: "reorder", tagIds });

@@ -17,10 +17,6 @@ type Props = {
   tags: readonly Tag[];
   /** 見出しを出すか(固定タグがあるときだけ出す)。 */
   showHeading: boolean;
-  /** 固定・解除の操作を止めているか。 */
-  isPinDisabled: boolean;
-  /** 固定または解除を送信中のタグの ID。 */
-  pendingTagId?: string | undefined;
   /** タグの編集・確認を始める関数。 */
   onEdit: (edit: TagEdit) => void;
   /** タグを固定する関数。 */
@@ -35,8 +31,6 @@ type Props = {
 export const RegularTagSection = ({
   tags,
   showHeading,
-  isPinDisabled,
-  pendingTagId,
   onEdit,
   onPin,
   onUnpin,
@@ -59,8 +53,6 @@ export const RegularTagSection = ({
               name={tag.name}
               pinned={tag.pinned}
               imageCount={tag.imageCount}
-              isPinDisabled={isPinDisabled}
-              isPinPending={pendingTagId === tag.id}
               onPinButtonRef={onRegularPinRef}
               onEdit={onEdit}
               onPin={onPin}

@@ -10,6 +10,7 @@ import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { QueryContent } from "@/components/query-content";
 import { EditTagDialog } from "@/features/tags/dialogs/edit-tag-dialog";
+import { TagPinContext } from "@/features/tags/hooks/tag-pin-context";
 import { useTagPin } from "@/features/tags/hooks/use-tag-pin";
 import { applyTagChange } from "@/features/tags/logic/apply-tag-change";
 import type { TagEdit } from "@/features/tags/queries/manage-tags";
@@ -116,17 +117,15 @@ export const TagManager = (): ReactNode => {
   };
 
   const handlePin = (id: string, name: string): void => {
-    if (isUpdating) return;
-
-    startToggle({ kind: "pin", id, name });
-    pin(id);
+    pin(id, () => {
+      startToggle({ kind: "pin", id, name });
+    });
   };
 
   const handleUnpin = (id: string, name: string): void => {
-    if (isUpdating) return; // TODO: コレクション条件で使われていれば外せず知らせる
-
-    startToggle({ kind: "unpin", id, name });
-    unpin(id);
+    unpin(id, () => {
+      startToggle({ kind: "unpin", id, name }); // TODO: コレクション条件で使われていれば外せず知らせる
+    });
   };
 
   const handlePinnedRef = (
@@ -206,6 +205,8 @@ export const TagManager = (): ReactNode => {
       ? pending.id
       : undefined;
 
+  const pinState = { isUpdating, pendingTagId };
+
   const toggleNotice =
     announcement === undefined
       ? undefined
@@ -246,17 +247,18 @@ export const TagManager = (): ReactNode => {
                 title={t("tagManager.emptyTitle")}
               />
             ) : (
-              <TagList
-                isPinDisabled={isUpdating}
-                onEdit={open}
-                onPin={handlePin}
-                onPinnedRef={handlePinnedRef}
-                onRegularPinRef={handleRegularPinRef}
-                onReorder={reorder}
-                onUnpin={handleUnpin}
-                pendingTagId={pendingTagId}
-                tags={displayed}
-              />
+              <TagPinContext value={pinState}>
+                <TagList
+                  isPinDisabled={isUpdating}
+                  onEdit={open}
+                  onPin={handlePin}
+                  onPinnedRef={handlePinnedRef}
+                  onRegularPinRef={handleRegularPinRef}
+                  onReorder={reorder}
+                  onUnpin={handleUnpin}
+                  tags={displayed}
+                />
+              </TagPinContext>
             )
           }
         </QueryContent>
