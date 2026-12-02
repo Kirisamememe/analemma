@@ -23,6 +23,15 @@ export type Planning = {
   readonly touches: (span: Span) => boolean;
 };
 
+/** 選択が、範囲に触れているかを答える関数を作る。 */
+export const selectionTouches =
+  (state: EditorState, isFocused: boolean) =>
+  ({ from, to }: Span): boolean =>
+    isFocused &&
+    state.selection.ranges.some(
+      (selected) => selected.from <= to && selected.to >= from,
+    );
+
 /** 範囲を、行の初めから行の終わりまでに広げる。 */
 export const lineSpan = ({ state }: Planning, { from, to }: Span): Span => ({
   from: state.doc.lineAt(from).from,

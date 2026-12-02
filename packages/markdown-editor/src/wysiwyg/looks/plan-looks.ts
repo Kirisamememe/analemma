@@ -1,12 +1,13 @@
 import { syntaxTree } from "@codemirror/language";
 import type { EditorState } from "@codemirror/state";
 
+import { wholeSyntaxTree } from "../../editor/markdown-language";
 import { blankLooks } from "./blank-looks";
 import { blockLooks } from "./block-looks";
 import type { Definitions } from "./definitions";
 import { inlineLooks } from "./inline-looks";
 import type { Look } from "./look";
-import type { Planning, Span } from "./planning";
+import { type Planning, selectionTouches, type Span } from "./planning";
 
 /** `planLooks` に渡すもの。 */
 export type LookRequest = {
@@ -39,6 +40,11 @@ const linePieces = (look: Look, state: EditorState): Look[] => {
   });
 };
 
+const shaped = (looks: readonly Look[], state: EditorState): Look[] =>
+  looks
+    .flatMap((look) => linePieces(look, state))
+    .filter((look) => look.kind === "line" || look.to > look.from);
+
 const looksIn = (planning: Planning): Look[] => {
   const looks: Look[] = [];
 
@@ -52,9 +58,30 @@ const looksIn = (planning: Planning): Look[] => {
     },
   });
 
-  return [...looks, ...blankLooks(planning)]
-    .flatMap((look) => linePieces(look, planning.state))
-    .filter((look) => look.kind === "line" || look.to > look.from);
+  return shaped([...looks, ...blankLooks(planning)], planning.state);
+};
+
+/** 本文の全体から、行の中の記法に重ねる見た目だけを作る。 */
+export const planInlineLooks = (
+  state: EditorState,
+  definitions: Definitions,
+): Look[] => {
+  const looks: Look[] = [];
+
+  const planning: Planning = {
+    state,
+    range: { from: 0, to: state.doc.length },
+    definitions,
+    touches: () => false,
+  };
+
+  wholeSyntaxTree(state).iterate({
+    enter: ({ node }) => {
+      looks.push(...(inlineLooks(node, planning) ?? []));
+    },
+  });
+
+  return shaped(looks, state);
 };
 
 /** エディタの状態から、WYSIWYG エディタが本文に重ねる見た目を作る。 */
@@ -69,10 +96,6 @@ export const planLooks = ({
       state,
       range,
       definitions,
-      touches: ({ from, to }) =>
-        focused &&
-        state.selection.ranges.some(
-          (selected) => selected.from <= to && selected.to >= from,
-        ),
+      touches: selectionTouches(state, focused),
     }),
   );

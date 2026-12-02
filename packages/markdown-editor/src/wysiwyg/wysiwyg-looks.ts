@@ -4,7 +4,6 @@ import {
   type Extension,
   type Range,
   StateEffect,
-  StateField,
 } from "@codemirror/state";
 import {
   Decoration,
@@ -14,22 +13,13 @@ import {
   type ViewUpdate,
 } from "@codemirror/view";
 
+import { focused, setFocused } from "./focus";
 import { definitions } from "./looks/definitions";
 import type { Look } from "./looks/look";
 import { planLooks } from "./looks/plan-looks";
 import { widgetOf } from "./widgets";
 
-const setFocused = StateEffect.define<boolean>();
 const refresh = StateEffect.define();
-
-const focused = StateField.define<boolean>({
-  create: () => false,
-  update: (value, transaction) =>
-    transaction.effects.reduce(
-      (current, effect) => (effect.is(setFocused) ? effect.value : current),
-      value || transaction.isUserEvent("select.pointer"),
-    ),
-});
 
 const hide = Decoration.replace({});
 
