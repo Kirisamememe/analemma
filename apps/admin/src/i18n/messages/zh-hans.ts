@@ -154,12 +154,13 @@ export const zhHans = {
   "tagManager.pinTag": "固定“{{name}}”",
   "tagManager.unpinTag": "取消固定“{{name}}”",
   "tagManager.pinning": "正在固定",
+  "tagManager.unpinning": "正在取消固定",
   "tagManager.pinned": "已固定“{{name}}”。",
-  "tagManager.unpinTitle": "要取消固定“{{name}}”吗？",
-  "tagManager.unpinDescription":
-    "此标签将不再固定，并从固定标签的排序中移出。固定标签用于页面结构。",
-  "tagManager.confirmUnpin": "取消固定",
   "tagManager.unpinned": "已取消固定“{{name}}”。",
+  "tagManager.unpinBlockedTitle": "无法取消固定“{{name}}”",
+  "tagManager.unpinBlockedDescription":
+    "此标签正用作页面模块集合的筛选条件。请先在页面模块中移除该条件。",
+  "tagManager.unpinBlockedClose": "知道了",
   "tagManager.usageImages": "图片 {{count}}",
   "tagManager.unusedLabel": "未使用",
   "tagManager.usageSeparator": " · ",

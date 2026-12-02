@@ -156,16 +156,18 @@ test("普通のタグが無ければ、追加ボタンと固定タグの欄だ�
   expect(pinnedRows()).toEqual(["山画像 1外す", "水辺未使用外す"]);
 });
 
-test("固定は即時に移り、固定を外す操作は確認 Dialog を経て Toast で知らせる", async () => {
+test("固定と解除は Dialog 無しで即時に移り、完了を Toast 無しで読み上げに伝える", async () => {
   const user = userEvent.setup();
   const server = createServer();
-  const held = Promise.withResolvers<FakeReply<"admin/tags/pin">>();
+  const heldPin = Promise.withResolvers<FakeReply<"admin/tags/pin">>();
+  const heldUnpin = Promise.withResolvers<FakeReply<"admin/tags/unpin">>();
 
   renderApp({
     path: "/tags",
     routes: {
       ...server.routes,
-      "admin/tags/pin": () => held.promise,
+      "admin/tags/pin": () => heldPin.promise,
+      "admin/tags/unpin": () => heldUnpin.promise,
     },
   });
 
@@ -187,8 +189,8 @@ test("固定は即時に移り、固定を外す操作は確認 Dialog を経て
 
   await act(async () => {
     server.routes["admin/tags/pin"]({ id: mountain.id });
-    held.resolve({ output: undefined });
-    await held.promise;
+    heldPin.resolve({ output: undefined });
+    await heldPin.promise;
   });
 
   await waitFor(() => {
@@ -201,24 +203,30 @@ test("固定は即時に移り、固定を外す操作は確認 Dialog を経て
   expect(screen.queryByRole("alert")).toBeNull();
 
   await user.click(button("山の固定を外す"));
-  expect(
-    screen.getByRole("dialog", { name: "「山」の固定を外しますか？" }),
-  ).toBeDefined();
-  await user.click(button("キャンセル"));
-  expect(pinnedRows()).toEqual(["山画像 1外す"]);
-
-  await user.click(button("山の固定を外す"));
-
-  const dialog = screen.getByRole("dialog", {
-    name: "「山」の固定を外しますか？",
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.queryByRole("heading", { name: "固定タグ" })).toBeNull();
+  const unpinningButton = button("山を固定 解除中");
+  await waitFor(() => {
+    expect(document.activeElement).toBe(unpinningButton);
   });
+  expect(unpinningButton.getAttribute("aria-disabled")).toBe("true");
+  expect(screen.getByRole("progressbar", { name: "解除中" })).toBeDefined();
+  expect(button(`${unused.name}を固定`).hasAttribute("disabled")).toBe(true);
 
-  await user.click(within(dialog).getByRole("button", { name: "外す" }));
+  await act(async () => {
+    server.routes["admin/tags/unpin"]({ id: mountain.id });
+    heldUnpin.resolve({ output: undefined });
+    await heldUnpin.promise;
+  });
 
   await waitFor(() => {
-    expect(screen.queryByRole("heading", { name: "固定タグ" })).toBeNull();
+    expect(button("山を固定").getAttribute("aria-disabled")).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe(
+      "「山」の固定を外しました。",
+    );
   });
-  expect(screen.getByText("「山」の固定を外しました。")).toBeDefined();
+  expect(document.activeElement).toBe(button("山を固定"));
+  expect(screen.queryByRole("alert")).toBeNull();
   expect(rows()).toEqual(["山画像 1固定", `${unused.name}未使用固定`]);
 });
 

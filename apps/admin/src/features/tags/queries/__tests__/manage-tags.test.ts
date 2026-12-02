@@ -39,8 +39,6 @@ test("固定・解除・並べ替えの想定内の失敗を仕分ける", async
   expect(await reorderPinnedTags(api, [b.id, a.id])).toMatchObject({
     _tag: "Succeeded",
   });
-  expect(await editTag(api, { kind: "unpin", ...a })).toMatchObject({
-    _tag: "Succeeded",
-  });
+  expect(await unpinTag(api, a.id)).toMatchObject({ _tag: "Succeeded" });
   expect(await unpinTag(api, b.id)).toMatchObject({ _tag: "Succeeded" });
 });

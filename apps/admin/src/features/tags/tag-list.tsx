@@ -8,16 +8,18 @@ import { RegularTagSection } from "@/features/tags/sections/regular-tag-section"
 import type { Tag } from "@/queries/tags-query";
 
 type Props = {
-  /** 表示用の順に並べたタグ(送信中の固定・並べ替えを含む)。 */
+  /** 表示用の順に並べたタグ(送信中の固定・解除・並べ替えを含む)。 */
   tags: readonly Tag[];
   /** 固定・解除・並べ替えを止めているか。 */
   isPinDisabled: boolean;
-  /** 固定を送信中のタグの ID。 */
-  pinningTagId?: string | undefined;
+  /** 固定または解除を送信中のタグの ID。 */
+  pendingTagId?: string | undefined;
   /** タグの編集・確認を始める関数。 */
   onEdit: (edit: TagEdit) => void;
   /** タグを固定する関数。 */
   onPin: (id: string, name: string) => void;
+  /** 固定タグの固定を外す関数。 */
+  onUnpin: (id: string, name: string) => void;
   /** 固定タグの解除ボタンが mount・unmount されたときに呼ぶ関数。 */
   onPinnedRef: (id: string, element: HTMLButtonElement | null) => void;
   /** 普通のタグの固定ボタンが mount・unmount されたときに呼ぶ関数。 */
@@ -30,9 +32,10 @@ type Props = {
 export const TagList = ({
   tags,
   isPinDisabled,
-  pinningTagId,
+  pendingTagId,
   onEdit,
   onPin,
+  onUnpin,
   onPinnedRef,
   onRegularPinRef,
   onReorder,
@@ -51,7 +54,8 @@ export const TagList = ({
           onPin={onPin}
           onPinnedRef={onPinnedRef}
           onReorder={onReorder}
-          pinningTagId={pinningTagId}
+          onUnpin={onUnpin}
+          pendingTagId={pendingTagId}
           tags={pinned}
         />
       )}
@@ -61,6 +65,8 @@ export const TagList = ({
           onEdit={onEdit}
           onPin={onPin}
           onRegularPinRef={onRegularPinRef}
+          onUnpin={onUnpin}
+          pendingTagId={pendingTagId}
           showHeading={hasPinned}
           tags={regular}
         />

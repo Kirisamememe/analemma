@@ -181,11 +181,12 @@ test("固定と並べ替えの失敗では pending を戻して Toast で知ら�
   expect(result.current.pending).toBeUndefined();
 });
 
-test("固定の成否だけを callback で知らせ、並べ替えでは呼ばない", async () => {
+test("固定と解除の成否だけを callback で知らせ、並べ替えでは呼ばない", async () => {
   const mountain = { id: crypto.randomUUID(), name: "山" };
   const sea = { id: crypto.randomUUID(), name: "海" };
   const server = createImageRoutes({ tags: [mountain, sea], pinned: [sea.id] });
   let failPin = false;
+  let failUnpin = false;
   const events: string[] = [];
 
   const parts = createTestApp({
@@ -194,6 +195,8 @@ test("固定の成否だけを callback で知らせ、並べ替えでは呼ば�
       ...server.routes,
       "admin/tags/pin": (input) =>
         failPin ? failedReply() : server.routes["admin/tags/pin"](input),
+      "admin/tags/unpin": (input) =>
+        failUnpin ? failedReply() : server.routes["admin/tags/unpin"](input),
     },
   });
 
@@ -202,11 +205,11 @@ test("固定の成否だけを callback で知らせ、並べ替えでは呼ば�
   const { result } = renderHook(
     () =>
       useTagPin({
-        onPinSucceeded: (id) => {
-          events.push(`ok:${id}`);
+        onToggleSucceeded: (kind, id) => {
+          events.push(`ok:${kind}:${id}`);
         },
-        onPinFailed: (id) => {
-          events.push(`ng:${id}`);
+        onToggleFailed: (kind, id) => {
+          events.push(`ng:${kind}:${id}`);
         },
       }),
     { wrapper: withAppProviders(parts) },
@@ -216,7 +219,7 @@ test("固定の成否だけを callback で知らせ、並べ替えでは呼ば�
     result.current.pin(mountain.id);
   });
   await waitFor(() => {
-    expect(events).toEqual([`ok:${mountain.id}`]);
+    expect(events).toEqual([`ok:pin:${mountain.id}`]);
   });
 
   act(() => {
@@ -225,13 +228,40 @@ test("固定の成否だけを callback で知らせ、並べ替えでは呼ば�
   await waitFor(() => {
     expect(result.current.isUpdating).toBe(false);
   });
-  expect(events).toEqual([`ok:${mountain.id}`]);
+  expect(events).toEqual([`ok:pin:${mountain.id}`]);
+
+  act(() => {
+    result.current.unpin(mountain.id);
+  });
+  await waitFor(() => {
+    expect(events).toEqual([
+      `ok:pin:${mountain.id}`,
+      `ok:unpin:${mountain.id}`,
+    ]);
+  });
 
   failPin = true;
   act(() => {
     result.current.pin(mountain.id);
   });
   await waitFor(() => {
-    expect(events).toEqual([`ok:${mountain.id}`, `ng:${mountain.id}`]);
+    expect(events).toEqual([
+      `ok:pin:${mountain.id}`,
+      `ok:unpin:${mountain.id}`,
+      `ng:pin:${mountain.id}`,
+    ]);
+  });
+
+  failUnpin = true;
+  act(() => {
+    result.current.unpin(sea.id);
+  });
+  await waitFor(() => {
+    expect(events).toEqual([
+      `ok:pin:${mountain.id}`,
+      `ok:unpin:${mountain.id}`,
+      `ng:pin:${mountain.id}`,
+      `ng:unpin:${sea.id}`,
+    ]);
   });
 });

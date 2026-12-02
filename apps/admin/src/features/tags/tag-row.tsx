@@ -16,10 +16,12 @@ type TagRowProps = Pick<Tag, "id" | "name" | "imageCount" | "pinned"> & {
   onEdit: (edit: TagEdit) => void;
   /** 普通のタグを固定する操作。 */
   onPin: (id: string, name: string) => void;
+  /** 固定タグの固定を外す操作。 */
+  onUnpin: (id: string, name: string) => void;
   /** 固定・解除の操作を止めているか。 */
   isPinDisabled: boolean;
-  /** このタグの固定を送信中か。 */
-  isPinning?: boolean;
+  /** このタグの固定または解除を送信中か。 */
+  isPinPending?: boolean;
   /** 固定・解除ボタンの要素が mount・unmount されたときに呼ぶ関数(focus の移動に使う)。 */
   onPinButtonRef?:
     | ((id: string, element: HTMLButtonElement | null) => void)
@@ -33,15 +35,21 @@ export const TagRow = ({
   imageCount,
   pinned,
   isPinDisabled,
-  isPinning = false,
+  isPinPending = false,
   onPinButtonRef,
   onEdit,
   onPin,
+  onUnpin,
 }: TagRowProps): ReactNode => {
   const t = useTranslate();
   const pinIcon = pinned ? "pin-off" : "pin";
   const pinText = pinned ? t("tagManager.unpin") : t("tagManager.pin");
-  const isPinButtonDisabled = isPinDisabled && !isPinning;
+
+  const pendingLabel = pinned
+    ? t("tagManager.pinning")
+    : t("tagManager.unpinning");
+
+  const isPinButtonDisabled = isPinDisabled && !isPinPending;
 
   const pinButtonRef =
     onPinButtonRef === undefined
@@ -66,7 +74,7 @@ export const TagRow = ({
   });
 
   const togglePin = (): void => {
-    if (pinned) onEdit({ kind: "unpin", id, name });
+    if (pinned) onUnpin(id, name);
     else onPin(id, name);
   };
 
@@ -87,8 +95,8 @@ export const TagRow = ({
           size="sm"
           aria-label={pinLabel}
           isDisabled={isPinButtonDisabled}
-          isPending={isPinning}
-          pendingLabel={t("tagManager.pinning")}
+          isPending={isPinPending}
+          pendingLabel={pendingLabel}
           ref={pinButtonRef}
           onPress={togglePin}
         >

@@ -38,6 +38,7 @@ import * as kindRefreshNotice from "../features/page-modules/list/kind-refresh-n
 import * as featuresPageModulesContentGroup from "../features/page-modules/ui/content-group.stories";
 import * as imageFieldPanel from "../features/page-modules/ui/image-field-panel.stories";
 import * as pageModuleKindGuide from "../features/page-modules/ui/kind-guide.stories";
+import * as unpinBlockedDialog from "../features/tags/dialogs/unpin-blocked-dialog.stories";
 import * as routesEnrollPage from "../routes/auth/enroll-page.stories";
 import * as routesLoginPage from "../routes/auth/login-page.stories";
 import * as routesDeployTokensPage from "../routes/deploy-tokens/deploy-tokens-page.stories";
@@ -99,6 +100,7 @@ import * as specimensTypography from "../ui/specimens/typography.stories";
 
 const MODULES = {
   "features/images/tags/tag-search-field.stories.tsx": tagSearchField,
+  "features/tags/dialogs/unpin-blocked-dialog.stories.tsx": unpinBlockedDialog,
   "routes/tags/tags-page.stories.ts": routesTagsPage,
   "features/images/ui/tags/assigned-tag.stories.ts": assignedTag,
   "ui/primitives/navigation/scroll/scroll-view.stories.tsx":

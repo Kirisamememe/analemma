@@ -164,12 +164,13 @@ export const en = {
   "tagManager.pinTag": "Pin {{name}}",
   "tagManager.unpinTag": "Unpin {{name}}",
   "tagManager.pinning": "Pinning",
+  "tagManager.unpinning": "Unpinning",
   "tagManager.pinned": "Pinned “{{name}}”.",
-  "tagManager.unpinTitle": "Unpin “{{name}}”?",
-  "tagManager.unpinDescription":
-    "This tag will no longer be pinned and will leave the pinned order. Pinned tags are used to build page layouts.",
-  "tagManager.confirmUnpin": "Unpin",
   "tagManager.unpinned": "Unpinned “{{name}}”.",
+  "tagManager.unpinBlockedTitle": "Cannot unpin “{{name}}”",
+  "tagManager.unpinBlockedDescription":
+    "This tag is used as a collection filter in a page module. Remove it from the page module first.",
+  "tagManager.unpinBlockedClose": "Got it",
   "tagManager.usageImages": "Images {{count}}",
   "tagManager.unusedLabel": "Unused",
   "tagManager.usageSeparator": " · ",

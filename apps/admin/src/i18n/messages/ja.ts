@@ -167,12 +167,13 @@ export const ja = {
   "tagManager.pinTag": "{{name}}を固定",
   "tagManager.unpinTag": "{{name}}の固定を外す",
   "tagManager.pinning": "固定中",
+  "tagManager.unpinning": "解除中",
   "tagManager.pinned": "「{{name}}」を固定しました。",
-  "tagManager.unpinTitle": "「{{name}}」の固定を外しますか？",
-  "tagManager.unpinDescription":
-    "ページの構成に使う固定タグから外れ、固定タグの並びからも外れます。",
-  "tagManager.confirmUnpin": "外す",
   "tagManager.unpinned": "「{{name}}」の固定を外しました。",
+  "tagManager.unpinBlockedTitle": "「{{name}}」の固定は外せません",
+  "tagManager.unpinBlockedDescription":
+    "このタグはページモジュールのコレクションの条件に使われています。先にページモジュール側の条件から外してください。",
+  "tagManager.unpinBlockedClose": "了解",
   "tagManager.usageImages": "画像 {{count}}",
   "tagManager.unusedLabel": "未使用",
   "tagManager.usageSeparator": "・",

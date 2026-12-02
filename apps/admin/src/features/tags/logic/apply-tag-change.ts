@@ -1,10 +1,10 @@
 import type { Tag } from "@/queries/tags-query";
 
-/** 送信中の固定・並べ替えの変更。 */
+/** 送信中の固定・解除・並べ替えの変更。 */
 export type PendingTagChange =
   | {
       /** どの変更か。 */
-      readonly kind: "pin";
+      readonly kind: "pin" | "unpin";
       /** 対象のタグの ID。 */
       readonly id: string;
     }
@@ -15,7 +15,7 @@ export type PendingTagChange =
       readonly tagIds: readonly string[];
     };
 
-/** 送信中の固定・並べ替えを、一覧の表示に先に反映する。 */
+/** 送信中の固定・解除・並べ替えを、一覧の表示に先に反映する。 */
 export const applyTagChange = (
   tags: readonly Tag[],
   pending: PendingTagChange | undefined,
@@ -36,6 +36,18 @@ export const applyTagChange = (
         { ...target, pinned: true },
         ...regular.filter((tag) => tag.id !== pending.id),
       ];
+    }
+
+    case "unpin": {
+      const target = pinned.find((tag) => tag.id === pending.id);
+
+      if (target === undefined) return tags;
+
+      const nextRegular = [...regular, { ...target, pinned: false }].toSorted(
+        (a, b) => b.imageCount - a.imageCount,
+      );
+
+      return [...pinned.filter((tag) => tag.id !== pending.id), ...nextRegular];
     }
 
     case "reorder": {
