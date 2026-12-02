@@ -48,3 +48,6 @@ export const cellPosition = (
 
   return table === null || found === undefined ? from : table.from + found.from;
 };
+
+/** 表の記法の中の行の番号に当たる、描いた表の行の番号を返す。 */
+export const drawnRowIndex = (line: number): number => Math.max(0, line - 1);
