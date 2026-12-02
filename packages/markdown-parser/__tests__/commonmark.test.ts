@@ -117,8 +117,10 @@ const expectations = {
       "628": "<p>foo </p>",
       "629": "<p>foo &#x26;&#x3C;]]></p>",
     },
-  "許可の一覧にない URL の protocol を持つ href を取り除く": {
+  "相対 URL の最初の部分にあるコロンも許可の一覧で protocol の区切りとして扱う": {
     "500": "<p><a>link</a></p>",
+  },
+  "許可の一覧にない URL の protocol を持つ href を取り除く": {
     "598": "<p><a>a+b+c:d</a></p>",
     "599": "<p><a>made-up-scheme://foo,bar</a></p>",
     "601": "<p><a>localhost:5001/foo</a></p>",

@@ -11,6 +11,7 @@ describe("行の中の記法の見た目", () => {
       "https://example.com#top",
       "http://localhost:3000",
       "https://例え.テスト/記事",
+      "HTTPS://EXAMPLE.COM/path#here",
     ];
 
     const markdown = createMarkdown();
@@ -19,7 +20,8 @@ describe("行の中の記法の見た目", () => {
       const source = `前 ${url} 後`;
       expect(looksOf({ doc: source })).toEqual([`mde-link ${url}`]);
       const html = toHtml(markdown.render(markdown.parse(source)).tree);
-      expect(html).toBe(`<p>前 <a href="${encodeURI(url)}">${url}</a> 後</p>`);
+      const href = encodeURI(url.replace(/^HTTPS:/v, "https:"));
+      expect(html).toBe(`<p>前 <a href="${href}">${url}</a> 後</p>`);
     }
   });
 

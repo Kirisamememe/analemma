@@ -85,7 +85,9 @@ const autoLink = (node: SyntaxNode, context: InlineContext): Link | Text => {
   return {
     type: "link",
     title: null,
-    url,
+    url: enclosed
+      ? url
+      : url.replace(/^https?:\/\//iv, (scheme) => scheme.toLowerCase()),
     children: [words],
     position: context.position?.(node.from, node.to),
   };
