@@ -50,7 +50,7 @@
 - 子の PR の大きさは、製品のコードの追加行数で見る。PR を作る前は500行まで、作った後の直しを含めて800行までとする。テスト(`__tests__`)・story(`*.stories.ts`・`*.stories.tsx`)・文書(`.md`)・lint の fixture は数えない。削除行、内容を変えずに移動した行、生成物(`bun.lock` と DB の migration)、フェーズのブランチに main を取り込む PR の main の分も数えない。フェーズか hotfix のブランチを環境用のブランチに入れる PR は、行数を数えない。
 - PR を作る前に必ず `git fetch` し、予定している PR の base を指定して、追加行数とタイトルを手元で `tooling/ci/check-pull-request-messages.ts` に通す(手元では500行、CI では800行を超えると止まる。CI は、ほかのリポジトリの名前を探さない。流し方は `tooling/AGENTS.md`)。PR の本文は、どの検査も読まないので、名前が無いかを自分で見る。
 - ブランチを初めて push するときは、git の hook が同じ行数の検査を流し、500行を超える push を止める(`tooling/AGENTS.md`)。止まったら、PR を分ける。
-- PR を積み重ねる(stack)なら、PR が2〜3件の軽い stack は手で管理してよい。それより大きな stack は、GitHub の stacked PR(`gh stack`。公式の拡張 `github/gh-stack`)で管理する。stack の中は rebase で履歴を一直線に保ち(linear history。push は `--force-with-lease`)、merge commit を作らない。
+- PR を積み重ねる(stack)なら、件数にかかわらず、必ず GitHub の stacked PR(`gh stack`。公式の拡張 `github/gh-stack`)で管理する。stack の中は rebase で履歴を一直線に保ち(linear history。push は `--force-with-lease`)、merge commit を作らない。
 - コミットの粒度が消える merge はしない(複数のコミットを持つ PR を squash で1つにする、フェーズを1つのコミットに潰す、など)。
 - 子のブランチは、観点ごとにレビューする。観点は PR が触るものに合わせて選び、選んだ観点ごとに最低1回・最大3回流す。流すのは、`git fetch` の後に `bun run review -- --perspective <観点> --base origin/<フェーズのブランチ>`(今のブランチをレビューする。`--head` には手元のブランチの名前かコミットを渡せる。コミットを渡すと、今のブランチのフォルダに結果を書く)。数分から数十分かかるので、裏で流す。2回目からは、前の回の結果と採否、前の回の後に足したコミットを添え、その範囲を見させる。仕様を変えたとき、別の PR を取り込んだとき(rebase を含む)、直しの影響が広がったときは、`--full` を付けてブランチの変更の全体を見させる(rebase した後は、付けないと止まる)。
 
