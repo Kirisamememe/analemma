@@ -1,12 +1,13 @@
 import { syntaxTree } from "@codemirror/language";
 import type { EditorState } from "@codemirror/state";
 
+import type { Definitions } from "@analemma/markdown-parser/syntax";
+
 import { wholeSyntaxTree } from "../../editor/markdown-language";
 import type { DirectiveDrawing } from "../figures/directive-drawings";
 import { isDrawnTable } from "../tables/table-looks";
 import { blankLooks } from "./blank-looks";
 import { blockLooks } from "./block-looks";
-import type { Definitions } from "./definitions";
 import { inlineLooks } from "./inline-looks";
 import type { Look } from "./look";
 import { type Planning, selectionTouches, type Span } from "./planning";

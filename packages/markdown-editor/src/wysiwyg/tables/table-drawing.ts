@@ -1,7 +1,8 @@
 import { EditorState } from "@codemirror/state";
 
+import type { Definitions } from "@analemma/markdown-parser/syntax";
+
 import { markdownLanguage } from "../../editor/markdown-language";
-import type { Definitions } from "../looks/definitions";
 import { planInlineLooks } from "../looks/plan-looks";
 import { indexLooks, type LookIndex } from "./table-runs";
 import { readTable, type TableRow, type TableShape } from "./table-shape";

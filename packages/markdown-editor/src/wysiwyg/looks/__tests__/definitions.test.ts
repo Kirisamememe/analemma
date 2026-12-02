@@ -2,11 +2,7 @@ import { EditorState } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
 import { markdownLanguage } from "../../../editor/markdown-language";
-import {
-  collectDefinitions,
-  definitions,
-  normalizeLabel,
-} from "../definitions";
+import { collectDefinitions, definitions } from "../definitions";
 import { planLooks } from "../plan-looks";
 
 const stateOf = (doc: string): EditorState =>
@@ -72,9 +68,11 @@ describe("定義の名前", () => {
     expect(namesIn(doc)).toEqual({ links: ["REF"], footnotes: ["1"] });
   });
 
-  test("名前を、大文字と小文字や、続く空白の違いを除いた形にすること", () => {
-    expect(normalizeLabel(" Foo\t Bar\n")).toBe(normalizeLabel("foo bar"));
-    expect(normalizeLabel("ß")).toBe(normalizeLabel("SS"));
+  test("名前の大文字と小文字や、連続する空白の違いを除いて参照を描くこと", () => {
+    expect(drawnWith("[Foo BAR]: /a\n[ß]: /b\n\n[foo   bar] [SS]")).toContain(
+      "style foo   bar",
+    );
+    expect(drawnWith("[ß]: /b\n\n[SS]")).toContain("style SS");
   });
 });
 
