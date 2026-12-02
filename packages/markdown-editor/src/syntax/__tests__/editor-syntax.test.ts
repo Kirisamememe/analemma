@@ -1,7 +1,7 @@
 import type { SyntaxNode } from "@lezer/common";
 import { describe, expect, test } from "bun:test";
 
-import { createMarkdownParser } from "@analemma/markdown";
+import { createMarkdownParser } from "@analemma/markdown-parser";
 
 import { editorSyntax } from "../editor-syntax";
 

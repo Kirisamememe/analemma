@@ -4,7 +4,7 @@
 
 - 全体の設計は [docs/design/editor.md](../../docs/design/editor.md) にある。
 - UI の framework に依存しない。
-- 依存するワークスペースは、`@analemma/markdown` だけ。
+- 依存するワークスペースは、`@analemma/markdown-parser` だけ。
 
 ## 使い方
 

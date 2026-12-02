@@ -144,20 +144,21 @@ test("ui の package は、ほかのワークスペースに依存しないこ�
   expect(names.filter((name) => name.startsWith("@analemma/"))).toEqual([]);
 });
 
-test("markdown の package は、ほかのワークスペースに依存しないこと", () => {
-  const names = dependencyNamesOf("packages/markdown/package.json");
+test("markdown-parser の package は、ほかのワークスペースに依存しないこと", () => {
+  const names = dependencyNamesOf("packages/markdown-parser/package.json");
 
   expect(names.length).toBeGreaterThan(0);
   expect(names.filter((name) => name.startsWith("@analemma/"))).toEqual([]);
 });
 
-test("markdown-editor の package は、markdown のほかのワークスペースに依存しないこと", () => {
+test("markdown-editor の package は、markdown-parser のほかのワークスペースに依存しないこと", () => {
   const names = dependencyNamesOf("packages/markdown-editor/package.json");
 
   expect(names.length).toBeGreaterThan(0);
   expect(
     names.filter(
-      (name) => name.startsWith("@analemma/") && name !== "@analemma/markdown",
+      (name) =>
+        name.startsWith("@analemma/") && name !== "@analemma/markdown-parser",
     ),
   ).toEqual([]);
 });

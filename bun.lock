@@ -121,8 +121,25 @@
         "@types/bun": "1.4.5",
       },
     },
-    "packages/markdown": {
-      "name": "@analemma/markdown",
+    "packages/markdown-editor": {
+      "name": "@analemma/markdown-editor",
+      "version": "0.0.0",
+      "dependencies": {
+        "@analemma/markdown-parser": "workspace:*",
+        "@codemirror/commands": "6.11.2",
+        "@codemirror/language": "6.13.1",
+        "@codemirror/state": "6.7.6",
+        "@codemirror/view": "6.44.2",
+        "@lezer/common": "1.5.7",
+        "@lezer/markdown": "1.8.3",
+        "micromark-extension-cjk-friendly-util": "3.0.1",
+      },
+      "devDependencies": {
+        "@types/bun": "1.4.5",
+      },
+    },
+    "packages/markdown-parser": {
+      "name": "@analemma/markdown-parser",
       "version": "0.0.0",
       "dependencies": {
         "@types/hast": "3.0.5",
@@ -141,23 +158,6 @@
         "micromark-util-sanitize-uri": "2.0.1",
         "property-information": "7.2.0",
         "vfile": "6.0.3",
-      },
-      "devDependencies": {
-        "@types/bun": "1.4.5",
-      },
-    },
-    "packages/markdown-editor": {
-      "name": "@analemma/markdown-editor",
-      "version": "0.0.0",
-      "dependencies": {
-        "@analemma/markdown": "workspace:*",
-        "@codemirror/commands": "6.11.2",
-        "@codemirror/language": "6.13.1",
-        "@codemirror/state": "6.7.6",
-        "@codemirror/view": "6.44.2",
-        "@lezer/common": "1.5.7",
-        "@lezer/markdown": "1.8.3",
-        "micromark-extension-cjk-friendly-util": "3.0.1",
       },
       "devDependencies": {
         "@types/bun": "1.4.5",
@@ -197,9 +197,9 @@
 
     "@analemma/contract": ["@analemma/contract@workspace:packages/contract"],
 
-    "@analemma/markdown": ["@analemma/markdown@workspace:packages/markdown"],
-
     "@analemma/markdown-editor": ["@analemma/markdown-editor@workspace:packages/markdown-editor"],
+
+    "@analemma/markdown-parser": ["@analemma/markdown-parser@workspace:packages/markdown-parser"],
 
     "@analemma/server": ["@analemma/server@workspace:apps/server"],
 

@@ -66,8 +66,8 @@ tsrs はまだ prerelease なので、型エラーの判定は公式の `tsc` �
 ## リポジトリの境界
 
 - client は contract にだけ依存する。server を import するワークスペースは無い。contract と ui(`packages/ui`。デザインシステム)は、どのワークスペースも import しない。client は npm で公開して公開サイトが使うので、contract が import したものは公開サイトとその型にまで届いてしまう。
-- markdown(`packages/markdown`。記事の本文の文法と解析)は、どのワークスペースも import しない。理由は `packages/markdown/DECISIONS.md` にある。
-- markdown-editor(`packages/markdown-editor`。記事の本文の編集)が import してよいワークスペースは、markdown だけ。理由は `packages/markdown-editor/DECISIONS.md` にある。
+- markdown-parser(`packages/markdown-parser`。記事の本文の文法と解析)は、どのワークスペースも import しない。理由は `packages/markdown-parser/DECISIONS.md` にある。
+- markdown-editor(`packages/markdown-editor`。記事の本文の編集)が import してよいワークスペースは、markdown-parser だけ。理由は `packages/markdown-editor/DECISIONS.md` にある。
 - 本番は server のプロセス1つで、外部用のポートから `/api` と管理画面の静的ファイルを同じ origin で配信する(`apps/server/DECISIONS.md` の「HTTP の層」)。公開 API は、内部用のポートでだけ受ける(`apps/server/DECISIONS.md` の「2つのポート」)。
 
 ## 対応するブラウザ

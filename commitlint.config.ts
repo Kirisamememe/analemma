@@ -22,7 +22,7 @@ const SCOPES = [
   "ui",
   "contract",
   "client",
-  "markdown",
+  "markdown-parser",
   "markdown-editor",
   "tooling",
   "deps",
