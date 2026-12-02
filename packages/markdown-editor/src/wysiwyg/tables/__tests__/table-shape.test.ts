@@ -1,6 +1,64 @@
 import { describe, expect, test } from "bun:test";
 
+import { createMarkdownParser } from "@analemma/markdown";
+
 import { readTable, type TableRow } from "../table-shape";
+
+/** 構文木のノードの、端の位置。 */
+type Point = {
+  /** 本文の文字列の中の位置。 */
+  readonly offset?: number | undefined;
+};
+
+/** 構文木のノードの、本文の中の範囲。 */
+type Span = {
+  /** 始まり。 */
+  readonly start: Point;
+  /** 終わり。 */
+  readonly end: Point;
+};
+
+/** 公開サイトと同じ解析器の構文木のうち、表の見比べに使うもの。 */
+type Published = {
+  /** ノードの種類。 */
+  readonly type: string;
+  /** 表の、列の寄せ方。 */
+  readonly align?: readonly (string | null)[] | null | undefined;
+  /** 子のノード。 */
+  readonly children?: readonly Published[] | undefined;
+  /** 本文の中の範囲。 */
+  readonly position?: Span | undefined;
+};
+
+const parser = createMarkdownParser();
+
+const cellText = (source: string, cell: Published): string =>
+  source.slice(
+    cell.children?.[0]?.position?.start.offset ?? 0,
+    cell.children?.at(-1)?.position?.end.offset ?? 0,
+  );
+
+const publishedTable = (source: string): unknown => {
+  const [table]: readonly Published[] = parser.parse(source).tree.children;
+
+  return {
+    aligns: (table?.align ?? []).map((align) => align ?? "none"),
+    rows: (table?.children ?? []).map((row) =>
+      (row.children ?? []).map((cell) => cellText(source, cell)),
+    ),
+  };
+};
+
+const readShape = (source: string): unknown => {
+  const table = readTable(source);
+
+  return {
+    aligns: table?.aligns,
+    rows: [table?.header, ...(table?.rows ?? [])].map((row) =>
+      textsOf(source, row),
+    ),
+  };
+};
 
 const textsOf = (source: string, row: TableRow | undefined): string[] =>
   (row?.cells ?? []).map(({ from, to }) => source.slice(from, to));
@@ -65,6 +123,17 @@ describe("表の形", () => {
       ["\u3000内訳\u3000", "100"],
       ["\u3000", "x"],
     ]);
+  });
+
+  test.each([
+    "| 名前 | 値 |\n| --- | --- |\n| **a** | `b\\|c` |\n| d | e |",
+    "a | b\n--- | ---\n1 | 2",
+    "| a | b | c | d |\n| :-- | :-: | --: | --- |\n| 1 | 2 | 3 | 4 |",
+    "| a | b |\n| - | - |\n| \u3000内訳\u3000 | 100 |\n\u3000 | x",
+    "| a | b |\n| - | - |\n|  | x |\n| y |   |",
+    "|a|b|\n|-|-|\n|\t1 \t|2|",
+  ])("公開サイトと同じ解析器と、同じセルと寄せ方に読むこと(%j)", (source) => {
+    expect(readShape(source)).toEqual(publishedTable(source));
   });
 
   test("中身の行が無い表も、読むこと", () => {
