@@ -59,22 +59,22 @@ const listDepth = (doc: string): number =>
   Math.max(0, ...published(doc).map((node) => depthOf(node)));
 
 const pressed = (command: StateCommand, scene: Scene): Outcome => {
-  const states: EditorState[] = [
-    EditorState.create({
-      doc: scene.doc,
-      extensions: [markdownLanguage.extension],
-      selection: { anchor: scene.anchor, head: scene.head ?? scene.anchor },
-    }),
-  ];
+  const start = EditorState.create({
+    doc: scene.doc,
+    extensions: [markdownLanguage.extension],
+    selection: { anchor: scene.anchor, head: scene.head ?? scene.anchor },
+  });
+
+  const states: EditorState[] = [];
 
   const handled = command({
-    state: states[0] ?? EditorState.create({}),
+    state: start,
     dispatch: (transaction) => {
       states.push(transaction.state);
     },
   });
 
-  const state = states.at(-1) ?? EditorState.create({});
+  const state = states.at(-1) ?? start;
 
   return {
     handled,
