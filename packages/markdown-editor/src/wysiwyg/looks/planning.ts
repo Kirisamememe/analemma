@@ -1,5 +1,6 @@
 import type { EditorState } from "@codemirror/state";
 
+import type { ImageList } from "../figures/image-list";
 import type { Definitions } from "./definitions";
 import type { Look } from "./look";
 
@@ -19,6 +20,8 @@ export type Planning = {
   readonly range: Span;
   /** 本文に書いてある、定義の名前。 */
   readonly definitions: Definitions;
+  /** 画像の ID から引ける、画像の一覧。 */
+  readonly images: ImageList;
   /** 選択が、範囲に触れているか。 */
   readonly touches: (span: Span) => boolean;
 };

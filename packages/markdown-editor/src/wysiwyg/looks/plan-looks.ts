@@ -2,6 +2,7 @@ import { syntaxTree } from "@codemirror/language";
 import type { EditorState } from "@codemirror/state";
 
 import { wholeSyntaxTree } from "../../editor/markdown-language";
+import type { ImageList } from "../figures/image-list";
 import { isDrawnTable } from "../tables/table-looks";
 import { blankLooks } from "./blank-looks";
 import { blockLooks } from "./block-looks";
@@ -20,6 +21,8 @@ export type LookRequest = {
   readonly focused: boolean;
   /** 本文に書いてある、定義の名前。 */
   readonly definitions: Definitions;
+  /** 画像の ID から引ける、画像の一覧。 */
+  readonly images: ImageList;
 };
 
 const linePieces = (look: Look, state: EditorState): Look[] => {
@@ -75,6 +78,7 @@ export const planInlineLooks = (
     state,
     range: { from: 0, to: state.doc.length },
     definitions,
+    images: new Map(),
     touches: () => false,
   };
 
@@ -91,6 +95,7 @@ export const planInlineLooks = (
 export const planLooks = ({
   definitions,
   focused,
+  images,
   ranges,
   state,
 }: LookRequest): Look[] =>
@@ -99,6 +104,7 @@ export const planLooks = ({
       state,
       range,
       definitions,
+      images,
       touches: selectionTouches(state, focused),
     }),
   );
