@@ -140,6 +140,12 @@ describe("箇条書きの項目を深くする", () => {
     ).toEqual([3, 3, 2]);
   });
 
+  test("選択に、動かせない最初の項目が入っていても、次の項目の番号を 1 にすること", () => {
+    expect(indented({ doc: "2. a\n3. b", anchor: 0, head: 9 })).toBe(
+      "2. a\n   1. b",
+    );
+  });
+
   test("続けて選んだ番号つきの項目は、最初の項目だけ、番号を 1 にすること", () => {
     expect(indented({ doc: "1. a\n2. b\n3. c", anchor: 6, head: 14 })).toBe(
       "1. a\n   1. b\n   3. c",
@@ -229,13 +235,30 @@ describe("箇条書きの項目を浅くする", () => {
     expect(outdented({ doc: "- a\n\t- b", anchor: 8 })).toBe("- a\n- b");
   });
 
-  test("番号つきの項目を浅くするときは、番号を変えないこと", () => {
+  test("浅くした番号つきの項目そのものの番号は、変えないこと", () => {
     expect(
       [
         { doc: "- a\n  1. x\n  2. y", anchor: 17 },
         { doc: "1. a\n   1. x\n   2. y", anchor: 20 },
       ].map((scene) => outdented(scene)),
     ).toEqual(["- a\n  1. x\n2. y", "1. a\n   1. x\n2. y"]);
+  });
+
+  test("浅くした項目の下に残る、次の番号つきの項目が、段落を終わらせるときは、その番号を 1 にすること", () => {
+    expect(
+      outdented({ doc: "1. a\n   1. x\n   2. y\n   3. z", anchor: 9 }),
+    ).toBe("1. a\n1. x\n   1. y\n   3. z");
+    expect(itemCount("1. a\n1. x\n   1. y\n   3. z")).toBe(4);
+    expect(itemCount("1. a\n1. x\n   2. y\n   3. z")).toBe(2);
+  });
+
+  test("次の項目も一緒に浅くするときと、記号の箇条書きでは、次の項目を変えないこと", () => {
+    expect(
+      [
+        { doc: "1. a\n   1. x\n   2. y", anchor: 9, head: 20 },
+        { doc: "- a\n  - x\n  - y", anchor: 7 },
+      ].map((scene) => outdented(scene)),
+    ).toEqual(["1. a\n1. x\n2. y", "- a\n- x\n  - y"]);
   });
 
   test("浅くした番号つきの項目を、公開サイトと同じ解析器も、箇条書きの項目として読むこと", () => {

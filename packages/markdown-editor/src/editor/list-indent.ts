@@ -13,12 +13,20 @@ type Edit = {
   readonly insert: string;
 };
 
+/** 入れ子になる、隣り合う2つの項目。 */
+type Nesting = {
+  /** 外の項目。 */
+  readonly outer: SyntaxNode;
+  /** 外の項目の直後にあり、その中に入る項目。 */
+  readonly inner: SyntaxNode;
+};
+
 /** 項目を動かす向き。 */
 type Direction = {
   /** 字下げの幅に足す値を返す。 */
   readonly delta: (state: EditorState, item: SyntaxNode) => number;
-  /** 動かした項目が、前の行の段落を終わらせることになるかを返す。 */
-  readonly interrupts: (state: EditorState, item: SyntaxNode) => boolean;
+  /** 動かした後に、入れ子になる、隣り合う2つの項目を返す。 */
+  readonly nested: (item: SyntaxNode) => Nesting | undefined;
   /** 変更に付ける `userEvent`。 */
   readonly userEvent: string;
 };
@@ -60,6 +68,15 @@ const previousItem = (node: SyntaxNode | null): SyntaxNode | null =>
   node === null || node.name === "ListItem"
     ? node
     : previousItem(node.prevSibling);
+
+const nextItem = (node: SyntaxNode | null): SyntaxNode | null =>
+  node === null || node.name === "ListItem" ? node : nextItem(node.nextSibling);
+
+const nestingOf = (
+  outer: SyntaxNode | null,
+  inner: SyntaxNode | null,
+): Nesting | undefined =>
+  outer === null || inner === null ? undefined : { outer, inner };
 
 const deeper = (state: EditorState, item: SyntaxNode): number => {
   const previous = previousItem(item.prevSibling);
@@ -164,16 +181,18 @@ const changesFor = (state: EditorState, shift: Shift): Edit[] => {
   ).flat();
 };
 
-const interruptsParagraph = (state: EditorState, item: SyntaxNode): boolean => {
-  const before = previousItem(item.prevSibling)?.lastChild;
+const interruptsParagraph = (
+  state: EditorState,
+  { inner, outer }: Nesting,
+): boolean => {
+  const before = outer.lastChild;
 
   return (
-    item.parent?.name === "OrderedList" &&
+    inner.parent?.name === "OrderedList" &&
     before !== null &&
-    before !== undefined &&
     PARAGRAPHS.has(before.name) &&
     state.doc.lineAt(before.to).number + 1 ===
-      state.doc.lineAt(item.from).number
+      state.doc.lineAt(inner.from).number
   );
 };
 
@@ -189,11 +208,16 @@ const shiftItems =
   (direction: Direction): StateCommand =>
   ({ dispatch, state }) => {
     const items = selectedItems(state);
-    const moved = new Set(items.map((item) => item.from));
+
+    const moved = new Set(
+      items
+        .filter((item) => direction.delta(state, item) !== 0)
+        .map((item) => item.from),
+    );
 
     const changes = items.flatMap((item) => {
       const delta = direction.delta(state, item);
-      const previous = previousItem(item.prevSibling);
+      const nested = direction.nested(item);
 
       if (delta === 0) {
         return [];
@@ -206,9 +230,10 @@ const shiftItems =
           content: contentColumn(state, item),
           delta,
         }),
-        ...((previous === null || !moved.has(previous.from)) &&
-        direction.interrupts(state, item)
-          ? renumbered(state, item)
+        ...(nested !== undefined &&
+        !(moved.has(nested.outer.from) && moved.has(nested.inner.from)) &&
+        interruptsParagraph(state, nested)
+          ? renumbered(state, nested.inner)
           : []),
       ];
     });
@@ -228,13 +253,13 @@ const shiftItems =
 /** 選択にある箇条書きの項目を、中の行と一緒に、1つ深くする。 */
 export const indentListItem: StateCommand = shiftItems({
   delta: deeper,
-  interrupts: interruptsParagraph,
+  nested: (item) => nestingOf(previousItem(item.prevSibling), item),
   userEvent: "input.indent",
 });
 
 /** 選択にある箇条書きの項目を、中の行と一緒に、1つ浅くする。 */
 export const outdentListItem: StateCommand = shiftItems({
   delta: shallower,
-  interrupts: () => false,
+  nested: (item) => nestingOf(item, nextItem(item.nextSibling)),
   userEvent: "delete.dedent",
 });
