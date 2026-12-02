@@ -17,7 +17,7 @@ export type ArticleDetail = ArticleOutputs["get"];
 /** 記事の行を、一覧の1件の形にする。 */
 export const toArticleSummary = (
   row: ArticleSummaryRow,
-  tags: ArticleSummary["tags"] = [],
+  tags: ArticleSummary["tags"],
 ): ArticleSummary => ({
   id: row.id,
   slug: row.slug,
@@ -35,7 +35,7 @@ export const toArticleSummary = (
 /** 記事の行を、本文を含む形にする。 */
 export const toArticleDetail = (
   row: ArticleRow,
-  tags: ArticleDetail["tags"] = [],
+  tags: ArticleDetail["tags"],
 ): ArticleDetail => ({
   ...toArticleSummary(row, tags),
   body: row.body,

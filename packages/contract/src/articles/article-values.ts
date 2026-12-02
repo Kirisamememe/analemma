@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { imageId } from "../images/image-values";
 import { dateValue } from "../kinds/content-values";
-import { tagId, tagSummary } from "../tags/tag-values";
+import { tagFilter, tagSummary } from "../tags/tag-values";
 
 const SINGLE_LINE = /^\P{Cc}*$/v;
 const MULTI_LINE = /^[\P{Cc}\t\n\r]*$/v;
@@ -39,7 +39,7 @@ export const articleDate = dateValue
   .describe("記事の日付(YYYY-MM-DD)。");
 
 /** 記事の概要。 */
-export const articleSummary = z
+export const articleSummaryText = z
   .string()
   .trim()
   .min(1)
@@ -57,7 +57,7 @@ export const articleBody = z
   .describe("記事の本文(Markdown)。");
 
 /** 管理画面に返す、記事の一覧の1件。 */
-export const articleSummaryItem = z.object({
+export const articleSummary = z.object({
   id: articleId,
   slug: articleSlug,
   title: articleTitle,
@@ -65,7 +65,9 @@ export const articleSummaryItem = z.object({
   coverImageId: imageId
     .nullable()
     .describe("カバーの画像の ID。無ければ null。"),
-  summary: articleSummary.nullable().describe("記事の概要。無ければ null。"),
+  summary: articleSummaryText
+    .nullable()
+    .describe("記事の概要。無ければ null。"),
   tags: z
     .array(tagSummary)
     .describe(
@@ -83,27 +85,16 @@ export const articleSummaryItem = z.object({
 });
 
 /** 管理画面に返す、本文を含む記事。 */
-export const articleDetail = articleSummaryItem.extend({
+export const articleDetail = articleSummary.extend({
   body: articleBody,
 });
 
 /** 記事一覧の絞り込み条件。 */
-export const articleListFilter = z.object({
+export const articleListFilter = tagFilter.extend({
   published: z
     .boolean()
     .optional()
     .describe(
       "公開している記事(true)か非公開の記事(false)に絞る。省くと全件。",
     ),
-  tags: z
-    .union([
-      z.literal("untagged"),
-      z.array(tagId.toLowerCase()).transform((ids) => [...new Set(ids)]),
-    ])
-    .optional()
-    .describe("タグ無しは untagged。タグの ID を省くか空にすると全件。"),
-  match: z
-    .enum(["any", "all"])
-    .optional()
-    .describe("選んだタグのいずれかを含む(any、既定)か、すべて含む(all)か。"),
 });

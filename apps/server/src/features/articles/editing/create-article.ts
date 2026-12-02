@@ -28,6 +28,6 @@ export const createArticle = adminProcedures.articles.create.handler(
       details: { articleId: result.row.id },
     });
 
-    return toArticleDetail(result.row);
+    return toArticleDetail(result.row, []);
   },
 );
