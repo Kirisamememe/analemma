@@ -24,6 +24,7 @@ const SCOPES = [
   "client",
   "markdown-parser",
   "markdown-editor",
+  "directives",
   "tooling",
   "deps",
 ];

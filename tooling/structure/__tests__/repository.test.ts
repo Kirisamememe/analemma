@@ -163,6 +163,20 @@ test("markdown-editor の package は、markdown-parser のほかのワークス
   ).toEqual([]);
 });
 
+test("directives の package は、markdown-parser と markdown-editor のほかのワークスペースに依存しないこと", () => {
+  const names = dependencyNamesOf("packages/directives/package.json");
+
+  expect(names.length).toBeGreaterThan(0);
+  expect(
+    names.filter(
+      (name) =>
+        name.startsWith("@analemma/") &&
+        name !== "@analemma/markdown-parser" &&
+        name !== "@analemma/markdown-editor",
+    ),
+  ).toEqual([]);
+});
+
 const severityOf = (value: unknown): unknown =>
   Array.isArray(value) ? value[0] : value;
 

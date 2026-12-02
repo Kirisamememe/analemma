@@ -121,6 +121,17 @@
         "@types/bun": "1.4.5",
       },
     },
+    "packages/directives": {
+      "name": "@analemma/directives",
+      "version": "0.0.0",
+      "dependencies": {
+        "@analemma/markdown-parser": "workspace:*",
+        "@types/hast": "3.0.5",
+      },
+      "devDependencies": {
+        "@types/bun": "1.4.5",
+      },
+    },
     "packages/markdown-editor": {
       "name": "@analemma/markdown-editor",
       "version": "0.0.0",
@@ -196,6 +207,8 @@
     "@analemma/client": ["@analemma/client@workspace:packages/client"],
 
     "@analemma/contract": ["@analemma/contract@workspace:packages/contract"],
+
+    "@analemma/directives": ["@analemma/directives@workspace:packages/directives"],
 
     "@analemma/markdown-editor": ["@analemma/markdown-editor@workspace:packages/markdown-editor"],
 

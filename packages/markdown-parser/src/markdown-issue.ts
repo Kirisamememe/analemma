@@ -13,14 +13,10 @@ export const MISSING_DIRECTIVE_ATTRIBUTE = "missing-directive-attribute";
 /** directive に、使えない属性があることを表す、誤りのコード。 */
 export const UNKNOWN_DIRECTIVE_ATTRIBUTE = "unknown-directive-attribute";
 
-/** 画像の一覧に、ID の画像が無いことを表す、誤りのコード。 */
-export const IMAGE_NOT_FOUND = "image-not-found";
-
 /** この package が出す、誤りのコード。 */
 export type MarkdownIssueCode =
   | typeof DISALLOWED_HTML_ATTRIBUTE
   | typeof DISALLOWED_HTML_ELEMENT
-  | typeof IMAGE_NOT_FOUND
   | typeof MISSING_DIRECTIVE_ATTRIBUTE
   | typeof UNKNOWN_DIRECTIVE
   | typeof UNKNOWN_DIRECTIVE_ATTRIBUTE;

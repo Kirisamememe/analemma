@@ -1,19 +1,19 @@
 import type { Element, ElementContent } from "hast";
 
 import {
-  IMAGE_NOT_FOUND,
+  type DirectiveDefinition,
+  type DirectiveFault,
+  type DirectiveSyntax,
+  type DirectiveUse,
   MISSING_DIRECTIVE_ATTRIBUTE,
   UNKNOWN_DIRECTIVE_ATTRIBUTE,
-} from "../markdown-issue";
-import type {
-  DirectiveDefinition,
-  DirectiveFault,
-  DirectiveSyntax,
-  DirectiveUse,
-} from "./directive-definition";
+} from "@analemma/markdown-parser";
 
 /** 画像の directive の名前。 */
 export const IMAGE_DIRECTIVE = "image";
+
+/** 画像の一覧に、ID の画像が無いことを表す、誤りのコード。 */
+export const IMAGE_NOT_FOUND = "image-not-found";
 
 /** 幅ごとに用意した、画像の候補。 */
 export type MarkdownImageSource = {
@@ -59,8 +59,12 @@ export type ImageDirectiveOptions = {
 
 const ID = "id";
 
+/** 画像の directive から、画像の ID を読む。 */
+export const imageIdOf = ({ attributes }: DirectiveUse): string =>
+  attributes[ID] ?? "";
+
 /** 画像の directive の属性を検査し、誤りを返す。 */
-const check = ({ attributes }: DirectiveUse): DirectiveFault[] => [
+export const checkImage = ({ attributes }: DirectiveUse): DirectiveFault[] => [
   ...(attributes[ID] === undefined || attributes[ID] === ""
     ? [
         {
@@ -126,7 +130,10 @@ export const imageFigure =
   ];
 
 /** 画像の directive(`::image[キャプション]{#画像のID}`)の書き方。 */
-export const imageSyntax: DirectiveSyntax = { name: IMAGE_DIRECTIVE, check };
+export const imageSyntax: DirectiveSyntax = {
+  name: IMAGE_DIRECTIVE,
+  check: checkImage,
+};
 
 /** 画像の directive(`::image[キャプション]{#画像のID}`)の定義を作る。 */
 export const imageDirective = ({
@@ -134,8 +141,8 @@ export const imageDirective = ({
   render = imageFigure(),
 }: ImageDirectiveOptions): DirectiveDefinition => ({
   ...imageSyntax,
-  resolve: ({ attributes }) => {
-    const id = attributes[ID] ?? "";
+  resolve: (use) => {
+    const id = imageIdOf(use);
     const image = images.get(id);
 
     return image === undefined
