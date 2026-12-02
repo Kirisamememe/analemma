@@ -1,6 +1,6 @@
 import { type EditorView, WidgetType } from "@codemirror/view";
 
-import type { Widget } from "./look";
+import type { Widget } from "./looks/look";
 
 const mark = (name: string, text: string): HTMLElement => {
   const element = document.createElement("span");

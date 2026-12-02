@@ -2,7 +2,7 @@ import { syntaxTree } from "@codemirror/language";
 import { type EditorState, StateField } from "@codemirror/state";
 import type { SyntaxNode } from "@lezer/common";
 
-import { wholeSyntaxTree } from "../editor/markdown-language";
+import { wholeSyntaxTree } from "../../editor/markdown-language";
 
 /** 本文に書いてある、定義の名前。 */
 export type Definitions = {

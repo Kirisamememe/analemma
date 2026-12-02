@@ -1,7 +1,7 @@
 import { EditorState } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
-import { markdownLanguage } from "../../editor/markdown-language";
+import { markdownLanguage } from "../../../editor/markdown-language";
 import { collectDefinitions } from "../definitions";
 import type { Look } from "../look";
 import { planLooks } from "../plan-looks";
