@@ -39,6 +39,11 @@ const linePieces = (look: Look, state: EditorState): Look[] => {
   });
 };
 
+const shaped = (looks: readonly Look[], state: EditorState): Look[] =>
+  looks
+    .flatMap((look) => linePieces(look, state))
+    .filter((look) => look.kind === "line" || look.to > look.from);
+
 const looksIn = (planning: Planning): Look[] => {
   const looks: Look[] = [];
 
@@ -52,9 +57,30 @@ const looksIn = (planning: Planning): Look[] => {
     },
   });
 
-  return [...looks, ...blankLooks(planning)]
-    .flatMap((look) => linePieces(look, planning.state))
-    .filter((look) => look.kind === "line" || look.to > look.from);
+  return shaped([...looks, ...blankLooks(planning)], planning.state);
+};
+
+/** 表のセルのように、行の中の記法だけがある本文に、重ねる見た目を作る。 */
+export const planInlineLooks = (
+  state: EditorState,
+  definitions: Definitions,
+): Look[] => {
+  const looks: Look[] = [];
+
+  const planning: Planning = {
+    state,
+    range: { from: 0, to: state.doc.length },
+    definitions,
+    touches: () => false,
+  };
+
+  syntaxTree(state).iterate({
+    enter: ({ node }) => {
+      looks.push(...(inlineLooks(node, planning) ?? []));
+    },
+  });
+
+  return shaped(looks, state);
 };
 
 /** エディタの状態から、WYSIWYG エディタが本文に重ねる見た目を作る。 */
