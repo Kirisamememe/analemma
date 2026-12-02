@@ -24,6 +24,15 @@ describe("描いた表の、押したセルの位置", () => {
     );
   });
 
+  test("3,000 字を超える本文の後ろの表でも、押したセルの中身の初めを返すこと", () => {
+    expect(
+      pressedAt(`${"長い段落。".repeat(800)}\n\n${TABLE}`, {
+        line: 2,
+        column: 1,
+      }),
+    ).toBe("| a | ▮1 |");
+  });
+
   test("見出しの行のセルを押すと、そのセルの中身の初めを返すこと", () => {
     expect(pressedAt(`前\n\n${TABLE}`, { line: 0, column: 1 })).toBe(
       "| 名前 | ▮値 |",

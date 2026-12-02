@@ -1,7 +1,7 @@
-import { syntaxTree } from "@codemirror/language";
 import type { EditorState } from "@codemirror/state";
 import type { SyntaxNode } from "@lezer/common";
 
+import { wholeSyntaxTree } from "../../editor/markdown-language";
 import { readTable } from "./table-shape";
 
 /** 描いた表の中の、押したセル。 */
@@ -31,7 +31,7 @@ export const cellPosition = (
   { cell, from }: TablePress,
 ): number => {
   const table = tableAround(
-    syntaxTree(state).resolveInner(state.doc.lineAt(from).to, -1),
+    wholeSyntaxTree(state).resolveInner(state.doc.lineAt(from).to, -1),
   );
 
   const shape =
