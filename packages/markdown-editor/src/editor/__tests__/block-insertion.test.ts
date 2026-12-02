@@ -57,8 +57,12 @@ describe("ブロックの差し込み", () => {
   test.each([
     ["表", "| a | b |\n| - | - |\n| c^ | d |"],
     ["コードブロック", "```\na^b\n\nc\n```"],
+    ["コードブロックの空行", "```\na\n^\nc\n```"],
     ["directive", "::im^age{#a}"],
     ["HTML のブロック", "<div>\na^b\n</div>"],
+    ["HTML のブロックの空行", "<pre>\na\n^\nb\n</pre>"],
+    ["HTML のコメント", "<!--\na^b\n-->"],
+    ["HTML の処理命令", "<?a\nb^c\n?>"],
   ])("%sの中では、割らずに、後ろに置くこと", (_name, scene) => {
     expect(inserted(`${scene}\n\nz`)).toBe(
       `${scene.replace(CURSOR, "")}\n\n::x\n\n^z`,
@@ -67,6 +71,17 @@ describe("ブロックの差し込み", () => {
 
   test("ブロックの先頭では、その前に置くこと", () => {
     expect(inserted("a\n\n^```\nb\n```")).toBe("a\n\n::x\n\n^```\nb\n```");
+  });
+
+  test.each([
+    ["箇条書きの中のコードブロック", "  ^```\n  b\n  ```"],
+    ["箇条書きの中の表", " ^ | b | c |\n  | - | - |"],
+    ["箇条書きの記号と同じ行のコードブロック", "- ^```\n  b\n  ```"],
+    ["引用の中のコードブロック", "> ^```\n> b\n> ```"],
+  ])("%sの先頭でも、割らずに、その行の前に置くこと", (_name, scene) => {
+    expect(inserted(`- a\n\n${scene}`)).toBe(
+      `- a\n\n::x\n\n^${scene.replace(CURSOR, "")}`,
+    );
   });
 
   test("選んだ文字を、消さないこと", () => {

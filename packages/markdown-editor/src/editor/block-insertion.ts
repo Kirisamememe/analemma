@@ -4,7 +4,15 @@ import type { SyntaxNode } from "@lezer/common";
 import type { Span } from "../wysiwyg/looks/planning";
 import { wholeSyntaxTree } from "./markdown-language";
 
-const UNBROKEN = new Set(["FencedCode", "HTMLBlock", "LeafDirective", "Table"]);
+const UNBROKEN = new Set([
+  "CommentBlock",
+  "FencedCode",
+  "HTMLBlock",
+  "LeafDirective",
+  "ProcessingInstructionBlock",
+  "Table",
+]);
+
 const SEPARATION = 2;
 
 const unbrokenAround = (node: SyntaxNode | null): SyntaxNode | null =>
@@ -14,15 +22,18 @@ const placeOf = (state: EditorState): Span => {
   const { doc, selection } = state;
   const at = selection.main.to;
   const line = doc.lineAt(at);
+  const tree = wholeSyntaxTree(state);
 
-  if (line.text.trim() === "") {
+  const node =
+    unbrokenAround(tree.resolveInner(at, -1)) ??
+    unbrokenAround(tree.resolveInner(line.to, -1));
+
+  if (node === null && line.text.trim() === "") {
     return { from: line.from, to: line.to };
   }
 
-  const node = unbrokenAround(wholeSyntaxTree(state).resolveInner(at, -1));
-  const start = node === null ? line.from : doc.lineAt(node.from).from;
-  const end = node === null ? line.to : doc.lineAt(node.to).to;
-  const edge = at === start ? start : end;
+  const { from, to } = node ?? line;
+  const edge = at <= from ? doc.lineAt(from).from : doc.lineAt(to).to;
 
   return { from: edge, to: edge };
 };
