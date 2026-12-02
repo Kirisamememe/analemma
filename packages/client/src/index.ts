@@ -29,6 +29,7 @@ export {
   type PageModule,
   type PageModuleFilter,
   type PageModuleSummary,
+  type PublishedArticle,
   type PublishedImage,
   createAnalemmaClient,
 } from "./public-api/create-analemma-client";

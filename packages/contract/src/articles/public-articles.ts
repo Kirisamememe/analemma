@@ -1,0 +1,50 @@
+import { oc } from "@orpc/contract";
+import { z } from "zod";
+
+import {
+  imageId,
+  publishedImage,
+  publishedImageValue,
+} from "../images/image-values";
+import {
+  articleBody,
+  articleDate,
+  articleSlug,
+  articleSummaryText,
+  articleTitle,
+} from "./article-values";
+
+const publishedArticle = z.object({
+  slug: articleSlug,
+  title: articleTitle,
+  date: articleDate,
+  cover: publishedImageValue
+    .nullable()
+    .describe(
+      "カバーの画像。設定していなければ null、非公開か無ければ available: false。",
+    ),
+  summary: articleSummaryText
+    .nullable()
+    .describe("記事の概要。無ければ null。"),
+  body: articleBody,
+  images: z
+    .record(imageId, publishedImage)
+    .describe("本文が使っている公開画像の一覧(キーは本文に書いた画像の ID)。"),
+  publishedAt: z.iso.datetime({ offset: true }).describe("公開した日時。"),
+  updatedAt: z.iso
+    .datetime({ offset: true })
+    .describe("記事の内容を最後に変えた日時。"),
+});
+
+/** 公開サイトが公開している記事を読む procedure の contract。 */
+export const publicArticles = {
+  get: oc
+    .errors({ NOT_FOUND: { status: 404 } })
+    .route({
+      method: "GET",
+      path: "/articles/{slug}",
+      summary: "公開している記事(無ければ NOT_FOUND)",
+    })
+    .input(z.object({ slug: articleSlug }))
+    .output(publishedArticle),
+};

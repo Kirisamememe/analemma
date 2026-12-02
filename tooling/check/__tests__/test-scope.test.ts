@@ -7,6 +7,8 @@ describe("decideTestScope", () => {
     ["apps/server/src/app.ts"],
     ["packages/contract/src/index.ts"],
     ["packages/client/src/index.ts"],
+    ["packages/directives/src/index.ts"],
+    ["packages/markdown-parser/src/index.ts"],
     ["compose.yaml"],
     ["bun.lock"],
     ["bunfig.toml"],
