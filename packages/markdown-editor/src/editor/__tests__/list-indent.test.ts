@@ -292,10 +292,10 @@ describe("箇条書きの項目を浅くする", () => {
 
   test("タブで字下げした項目を浅くしても、下に残る次の項目の番号を 1 にすること", () => {
     expect(outdented({ doc: "- a\n\t1. x\n\t2. y", anchor: 8 })).toBe(
-      "- a\n1. x\n\t1. y",
+      "- a\n1. x\n    1. y",
     );
-    expect(itemCount("- a\n1. x\n\t1. y")).toBe(3);
-    expect(itemCount("- a\n1. x\n\t2. y")).toBe(2);
+    expect(itemCount("- a\n1. x\n    1. y")).toBe(3);
+    expect(itemCount("- a\n1. x\n    2. y")).toBe(2);
   });
 
   test("浅くした項目の中に入らない、次の項目の番号は、変えないこと", () => {
@@ -355,6 +355,49 @@ describe("箇条書きの項目を浅くする", () => {
     expect(pressed(outdentListItem, { doc: "本文", anchor: 1 }).handled).toBe(
       false,
     );
+  });
+});
+
+describe("字下げのタブ文字", () => {
+  test("動かす箇条書きの、字下げのタブ文字を、桁を変えずに、空白にすること", () => {
+    expect(indented({ doc: "- a\n\t- b\n- c", anchor: 10 })).toBe(
+      "- a\n    - b\n  - c",
+    );
+  });
+
+  test("タブ文字で字下げした項目の中の、空白で字下げした項目を、1つだけ浅くすること", () => {
+    expect(outdented({ doc: "- a\n\t- b\n      - c", anchor: 16 })).toBe(
+      "- a\n    - b\n    - c",
+    );
+  });
+
+  test("空白で字下げした項目の中の、タブ文字で字下げした項目を、1つだけ浅くすること", () => {
+    expect(outdented({ doc: "- a\n  - b\n\t- c", anchor: 13 })).toBe(
+      "- a\n  - b\n  - c",
+    );
+    expect(outdented({ doc: "- a\n  1. x\n\t 1. y", anchor: 16 })).toBe(
+      "- a\n  1. x\n  1. y",
+    );
+  });
+
+  test("深くして、浅くすると、空白の字下げで、元の深さに戻ること", () => {
+    const deeper = indented({ doc: "- a\n\t- b\n\t- c", anchor: 12 });
+
+    expect(deeper).toBe("- a\n    - b\n      - c");
+    expect(outdented({ doc: deeper, anchor: 19 })).toBe(
+      "- a\n    - b\n    - c",
+    );
+  });
+
+  test("項目が動かないときは、タブ文字も書き換えないこと", () => {
+    expect(indented({ doc: "- a\n\t- b", anchor: 2 })).toBe("- a\n\t- b");
+    expect(outdented({ doc: "- a\n\t- b", anchor: 2 })).toBe("- a\n\t- b");
+  });
+
+  test("項目の中の、コードブロックの中身のタブ文字は、残すこと", () => {
+    expect(
+      indented({ doc: "- a\n- b\n\n  ```\n  \tx\n  ```", anchor: 6 }),
+    ).toBe("- a\n  - b\n\n    ```\n    \tx\n    ```");
   });
 });
 

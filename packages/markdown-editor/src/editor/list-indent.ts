@@ -11,6 +11,7 @@ import {
   previousNeighbor,
   selectedItems,
 } from "./list-items";
+import { spacedIndentation } from "./list-tabs";
 
 /** 本文の1か所の書き換え。 */
 type Edit = {
@@ -193,7 +194,9 @@ const shiftsOf = (state: EditorState, direction: Direction): Shift[] => {
 
 const shiftItems =
   (direction: Direction): StateCommand =>
-  ({ dispatch, state }) => {
+  ({ dispatch, state: written }) => {
+    const spaced = written.changes(spacedIndentation(written));
+    const state = written.update({ changes: spaced }).state;
     const shifts = shiftsOf(state, direction);
 
     const moved = new Set(
@@ -216,8 +219,12 @@ const shiftItems =
 
     if (changes.length > 0) {
       dispatch(
-        state.update({
-          changes: changes.toSorted((left, right) => left.from - right.from),
+        written.update({
+          changes: spaced.compose(
+            state.changes(
+              changes.toSorted((left, right) => left.from - right.from),
+            ),
+          ),
           userEvent: direction.userEvent,
         }),
       );
