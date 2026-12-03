@@ -3,7 +3,7 @@
 個人サイトのためのヘッドレス CMS。ワークスペースの役割は `README.md`、決めたことの理由は `DECISIONS.md`、これから作るものを含む全体の設計は `docs/design/` にある。
 
 - 手元に `AGENTS.local.md` があれば、必ず読む(コミットしないファイル。手元の環境だけの約束がある)。
-- `apps/server`・`apps/admin`・`packages/ui`・`packages/markdown-parser`・`packages/markdown-html`・`packages/markdown-editor`・`packages/directives`・`tooling` のファイルを触るときは、そのフォルダの `AGENTS.md` と `DECISIONS.md` も読む。
+- `apps/server`・`apps/admin`・`packages/ui`・`packages/markdown-parser`・`packages/markdown-html`・`packages/markdown-theme`・`packages/markdown-editor`・`packages/directives`・`tooling` のファイルを触るときは、そのフォルダの `AGENTS.md` と `DECISIONS.md` も読む。
 
 ## 作業の確認
 
@@ -47,7 +47,7 @@
 - フェーズや大きなリリースごとに、main からフェーズのブランチ(`phase/<番号>`)を切る。小さな課題は、フェーズのブランチから切った子のブランチで進め、PR の base をフェーズのブランチにする。
 - `main`・`develop`・`staging<番号>` は環境用のブランチ。フェーズのブランチか hotfix のブランチから PR で入れる。子のブランチの PR を、環境用のブランチに直接出さない。環境用のブランチどうしを PR でつながず、環境用のブランチを PR の head にしない(merge した PR の head のブランチは、自動で消える)。
 - フェーズを待てない直しは、main から hotfix のブランチ(`hotfix/<日付>`。日付は `20261129` の形)を切り、子のブランチの PR をそこへ入れる。レビューと merge は、フェーズのブランチへの子の PR と同じに進める(base は hotfix のブランチ)。hotfix のブランチから main への merge は、ユーザーが判断する。
-- 子の PR の大きさは、製品のコードの追加行数で見る。PR を作る前は500行まで、作った後の直しを含めて800行までとする。テスト(`__tests__`)・story(`*.stories.ts`・`*.stories.tsx`)・文書(`.md`)・lint の fixture は数えない。削除行、内容を変えずに移動した行、生成物(`bun.lock` と DB の migration)、フェーズのブランチに main を取り込む PR の main の分も数えない。フェーズか hotfix のブランチを環境用のブランチに入れる PR は、行数を数えない。
+- 子の PR の大きさは、製品のコードの追加行数で見る。PR を作る前は500行まで、作った後の直しを含めて800行までとする。テスト(`__tests__`)・story(`*.stories.ts`・`*.stories.tsx`)・文書(`.md`)・lint の fixture は数えない。削除行、内容を変えずに移動した行、生成物(`bun.lock`、DB の migration、JS から作ってコミットする CSS の `packages/markdown-theme/theme.css` と `packages/markdown-html/style.css`)、フェーズのブランチに main を取り込む PR の main の分も数えない。フェーズか hotfix のブランチを環境用のブランチに入れる PR は、行数を数えない。
 - PR を作る前に必ず `git fetch` し、予定している PR の base を指定して、追加行数とタイトルを手元で `tooling/ci/check-pull-request-messages.ts` に通す(手元では500行、CI では800行を超えると止まる。CI は、ほかのリポジトリの名前を探さない。流し方は `tooling/AGENTS.md`)。PR の本文は、どの検査も読まないので、名前が無いかを自分で見る。
 - ブランチを初めて push するときは、git の hook が同じ行数の検査を流し、500行を超える push を止める(`tooling/AGENTS.md`)。止まったら、PR を分ける。
 - PR を積み重ねる(stack)なら、件数にかかわらず、必ず GitHub の stacked PR(`gh stack`。公式の拡張 `github/gh-stack`)で管理する。stack の中は rebase で履歴を一直線に保ち(linear history。push は `--force-with-lease`)、merge commit を作らない。

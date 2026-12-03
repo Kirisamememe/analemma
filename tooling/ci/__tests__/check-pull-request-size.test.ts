@@ -299,6 +299,9 @@ describe("PR の追加行数", () => {
     { path: "tooling/lint/fixtures/invalid/files/long.ts", added: 10 },
     { path: "bun.lock", added: 10 },
     { path: "apps/server/src/db/migrations/0001_images.sql", added: 10 },
+    { path: "packages/markdown-theme/theme.css", added: 10 },
+    { path: "packages/markdown-html/style.css", added: 10 },
+    { path: "packages/ui/src/app.css", added: 610 },
     { path: "apps/admin/src/testing/render.tsx", added: 610 },
   ])(
     "$path に600行、製品のコードに10行を足した PR の追加を、$added 行と数えること",

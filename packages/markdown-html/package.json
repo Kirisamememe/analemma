@@ -3,16 +3,21 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./style.css": "./style.css"
   },
   "scripts": {
+    "generate": "bun scripts/write-style-css.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit -p tsconfig.src.json && tsc --noEmit -p ."
   },
   "dependencies": {
     "@analemma/markdown-parser": "workspace:*",
+    "@analemma/markdown-theme": "workspace:*",
     "@types/hast": "3.0.5",
     "@types/mdast": "4.0.4",
     "hast-util-raw": "9.2.1",

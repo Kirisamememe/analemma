@@ -3,5 +3,11 @@
   "compilerOptions": {
     "types": ["bun"]
   },
-  "include": ["src", "__tests__", "commonmark-fixtures", "worker-fixtures"]
+  "include": [
+    "src",
+    "__tests__",
+    "commonmark-fixtures",
+    "worker-fixtures",
+    "scripts"
+  ]
 }

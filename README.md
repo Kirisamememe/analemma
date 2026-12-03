@@ -13,7 +13,8 @@
 | —        | Storybook。管理画面の部品と画面を、配色と言語ごとに見比べる         | `apps/storybook`                                        |
 | —        | デザインシステム。管理画面と Storybook のアプリが、ソースのまま読む | `packages/ui`(`@analemma/ui`)                           |
 | —        | 記事の本文(Markdown と directive)の文法と解析                       | `packages/markdown-parser`(`@analemma/markdown-parser`) |
-| —        | 記事の本文の HTML への変換(許可した要素だけを残す)                  | `packages/markdown-html`(`@analemma/markdown-html`)     |
+| —        | 記事の本文の HTML への変換(許可した要素だけを残す)と、その見た目    | `packages/markdown-html`(`@analemma/markdown-html`)     |
+| —        | 記事の本文の見た目の変数(CSS の変数の名前と既定の値)                | `packages/markdown-theme`(`@analemma/markdown-theme`)   |
 | —        | 記事の本文の編集(ソースエディタと WYSIWYG エディタ)                 | `packages/markdown-editor`(`@analemma/markdown-editor`) |
 | —        | 本文で使う directive の定義(画像)。解析・HTML への変換・編集に渡す  | `packages/directives`(`@analemma/directives`)           |
 | —        | API の contract(zod のスキーマと型)                                 | `packages/contract`                                     |

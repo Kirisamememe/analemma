@@ -140,6 +140,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@analemma/markdown-parser": "workspace:*",
+        "@analemma/markdown-theme": "workspace:*",
         "@codemirror/commands": "6.11.2",
         "@codemirror/language": "6.13.1",
         "@codemirror/state": "6.7.6",
@@ -156,6 +157,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@analemma/markdown-parser": "workspace:*",
+        "@analemma/markdown-theme": "workspace:*",
         "@types/hast": "3.0.5",
         "@types/mdast": "4.0.4",
         "hast-util-raw": "9.2.1",
@@ -185,6 +187,13 @@
         "micromark-extension-cjk-friendly-util": "3.0.1",
         "micromark-util-decode-numeric-character-reference": "2.0.2",
       },
+      "devDependencies": {
+        "@types/bun": "1.4.5",
+      },
+    },
+    "packages/markdown-theme": {
+      "name": "@analemma/markdown-theme",
+      "version": "0.0.0",
       "devDependencies": {
         "@types/bun": "1.4.5",
       },
@@ -233,6 +242,8 @@
     "@analemma/markdown-html": ["@analemma/markdown-html@workspace:packages/markdown-html"],
 
     "@analemma/markdown-parser": ["@analemma/markdown-parser@workspace:packages/markdown-parser"],
+
+    "@analemma/markdown-theme": ["@analemma/markdown-theme@workspace:packages/markdown-theme"],
 
     "@analemma/server": ["@analemma/server@workspace:apps/server"],
 
