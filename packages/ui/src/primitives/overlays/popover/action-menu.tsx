@@ -81,44 +81,56 @@ export const ActionMenu = <Id extends string>({
     if (chosen) onAction(chosen.id);
   };
 
+  const entries = items.map((item, index) => ({
+    item,
+    separated: index > 0 && item.separated === true,
+  }));
+
   return (
     <MenuTrigger defaultOpen={defaultOpen}>
       <Button tone="quiet" size="sm" icon="ellipsis" aria-label={label} />
       <Popover className={popover()} offset={4} placement="bottom end">
-        <Menu aria-label={label} className={menu()} onAction={act}>
-          {items.map((item) => (
-            <Fragment key={item.id}>
-              {item.separated === true && <Separator className={separator()} />}
-              <MenuItem
-                className={typography({
-                  role: "body",
-                  className: actionMenu({ danger: item.danger }).item(),
-                })}
-                id={item.id}
-                isDisabled={item.isDisabled === true}
-                textValue={item.label}
-              >
-                <span aria-hidden="true" className={mark()}>
-                  <Icon name={item.icon} />
-                </span>
-                <span className={text()}>
-                  <Text slot="label">{item.label}</Text>
-                  {item.description !== undefined && (
-                    <Text
-                      className={typography({
-                        role: "caption",
-                        className: description(),
-                      })}
-                      slot="description"
-                    >
-                      {item.description}
-                    </Text>
-                  )}
-                </span>
-              </MenuItem>
-            </Fragment>
-          ))}
-        </Menu>
+        {({ isExiting }) => (
+          <Menu
+            aria-label={label}
+            className={menu()}
+            inert={isExiting}
+            onAction={act}
+          >
+            {entries.map(({ item, separated }) => (
+              <Fragment key={item.id}>
+                {separated && <Separator className={separator()} />}
+                <MenuItem
+                  className={typography({
+                    role: "body",
+                    className: actionMenu({ danger: item.danger }).item(),
+                  })}
+                  id={item.id}
+                  isDisabled={item.isDisabled === true}
+                  textValue={item.label}
+                >
+                  <span aria-hidden="true" className={mark()}>
+                    <Icon name={item.icon} />
+                  </span>
+                  <span className={text()}>
+                    <Text slot="label">{item.label}</Text>
+                    {item.description !== undefined && (
+                      <Text
+                        className={typography({
+                          role: "caption",
+                          className: description(),
+                        })}
+                        slot="description"
+                      >
+                        {item.description}
+                      </Text>
+                    )}
+                  </span>
+                </MenuItem>
+              </Fragment>
+            ))}
+          </Menu>
+        )}
       </Popover>
     </MenuTrigger>
   );
