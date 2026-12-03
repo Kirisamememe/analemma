@@ -46,10 +46,14 @@ export const photoFile = z
     "写真のファイル(JPEG・PNG・WebP・AVIF・HEIC)。形式は中身で見分ける。",
   );
 
+/** 画像のタイトルの最大の文字数。 */
+export const IMAGE_TITLE_MAX_LENGTH = 200;
+
 /** 画像のタイトル。 */
-export const imageTitle = trimmedText(200, SINGLE_LINE).describe(
-  "画像のタイトル。",
-);
+export const imageTitle = trimmedText(
+  IMAGE_TITLE_MAX_LENGTH,
+  SINGLE_LINE,
+).describe("画像のタイトル。");
 
 /** 画像の説明。 */
 export const imageDescription = trimmedText(5000, MULTI_LINE).describe(

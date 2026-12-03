@@ -1,3 +1,5 @@
+import { defaultImageTitle } from "@analemma/contract";
+
 import { createTagRoutes, type TagSeed } from "./create-tag-routes";
 import { imagePage, browseNeighbors, imageCounts } from "./image-browse";
 
@@ -249,7 +251,10 @@ export const createImageRoutes = (
             return { error: "UNSUPPORTED_FORMAT" };
           }
 
-          const image = create(uploaded);
+          const image = create({
+            title: defaultImageTitle(file.name),
+            ...uploaded,
+          });
 
           images = [image, ...images];
 

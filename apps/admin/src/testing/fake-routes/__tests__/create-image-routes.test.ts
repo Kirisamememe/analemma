@@ -177,6 +177,8 @@ describe("createImageRoutes", () => {
     const jpeg = await uploadFile("a.jpg", "image/jpeg");
     const heic = await uploadFile("b.heic", "");
 
+    expect(jpeg.title).toBe("a");
+    expect(heic.title).toBe("b");
     expect(
       (await api.admin.images.list({})).images.map(({ id }) => id).slice(0, 2),
     ).toEqual([heic.id, jpeg.id]);

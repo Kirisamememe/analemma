@@ -1,3 +1,5 @@
+import { defaultImageTitle } from "@analemma/contract";
+
 import { receivePhoto } from "@/features/images/creating/receive-photo";
 import { startPendingConversion } from "@/features/images/creating/run-pending-conversion";
 import { isAcceptedPhoto } from "@/features/images/processing/create-delivery-images";
@@ -12,7 +14,10 @@ export const uploadImage = adminProcedures.images.upload.handler(
       throw errors.UNSUPPORTED_FORMAT();
     }
 
-    const image = await receivePhoto(context, bytes);
+    const image = await receivePhoto(context, {
+      bytes,
+      title: defaultImageTitle(input.photo.name),
+    });
 
     startPendingConversion(context, image.id);
     context.logger.write({
