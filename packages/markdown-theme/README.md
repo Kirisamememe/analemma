@@ -37,20 +37,22 @@
 
 ### 基本の変数
 
-| 変数                     | 中身                                     | 既定の値(1rem が 16px のとき) |
-| ------------------------ | ---------------------------------------- | ----------------------------- |
-| `--markdown-background`  | 本文の背景の色                           | 白・黒に近い灰色              |
-| `--markdown-ink`         | 本文の文字の色                           |                               |
-| `--markdown-muted`       | 控えめな文字の色                         |                               |
-| `--markdown-accent`      | リンク・脚注の参照・チェックボックスの色 |                               |
-| `--markdown-tint`        | コードと、表の見出しの背景の色           |                               |
-| `--markdown-line`        | 引用の線・表の罫線・水平線の色           |                               |
-| `--markdown-font`        | 本文の書体                               | system-ui                     |
-| `--markdown-font-mono`   | コードの書体                             | ui-monospace                  |
-| `--markdown-font-size`   | 本文の文字の大きさ                       | 16px                          |
-| `--markdown-line-height` | 本文の行の高さ                           | 32px                          |
-| `--markdown-measure`     | 本文の行の長さの上限                     | 640px                         |
-| `--markdown-space`       | 余白の単位。余白の多くは、この値の整数倍 | 4px                           |
+| 変数                     | 中身                                     | 既定の値(1rem が 16px のとき)            |
+| ------------------------ | ---------------------------------------- | ---------------------------------------- |
+| `--markdown-background`  | 本文の背景の色                           | 白(暗い配色では、黒に近い灰色)           |
+| `--markdown-ink`         | 本文の文字の色                           | 黒に近い灰色(暗い配色では、白に近い灰色) |
+| `--markdown-muted`       | 控えめな文字の色                         | 灰色                                     |
+| `--markdown-accent`      | リンク・脚注の参照・チェックボックスの色 | 青                                       |
+| `--markdown-tint`        | コードと、表の見出しの背景の色           | 文字の色を、薄く透かして重ねた色         |
+| `--markdown-line`        | 引用の線・表の罫線・水平線の色           | 文字の色を、透かして重ねた色             |
+| `--markdown-font`        | 本文の書体                               | system-ui                                |
+| `--markdown-font-mono`   | コードの書体                             | ui-monospace                             |
+| `--markdown-font-size`   | 本文の文字の大きさ                       | 16px                                     |
+| `--markdown-line-height` | 本文の行の高さ                           | 32px                                     |
+| `--markdown-measure`     | 本文の行の長さの上限                     | 640px                                    |
+| `--markdown-space`       | 余白の単位。余白の多くは、この値の整数倍 | 4px                                      |
+
+色の正確な値は、`theme.css` にある。
 
 ### 文字の大きさと間隔
 
