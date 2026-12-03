@@ -39,6 +39,7 @@
   --spacing-nested-item: calc(1.25rem + 1px);
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", monospace;
+  --font-numeric: "Manrope Variable", var(--font-sans);
   --default-font-family: var(--font-sans);
   --default-mono-font-family: var(--font-mono);
   --default-transition-duration: 120ms;
@@ -174,6 +175,7 @@
   --container-sm: 24rem;
   --container-md: 28rem;
   --container-lg: 32rem;
+  --container-2xl: 42rem;
 
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;

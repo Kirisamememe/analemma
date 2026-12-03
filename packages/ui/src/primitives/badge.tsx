@@ -4,7 +4,7 @@ import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
 const badge = tv({
-  base: "inline-flex items-center rounded-xs border px-1.5",
+  base: "inline-flex shrink-0 items-center rounded-xs border px-1.5 whitespace-nowrap",
   variants: {
     tone: {
       neutral: "text-fg-muted",
