@@ -5,6 +5,7 @@ import { markdownLanguage } from "../../../editor/markdown-language";
 import { publicTreeOf } from "../../../testing/public-tree";
 import { definitions } from "../../looks/definitions";
 import { planTableBlocks } from "../table-blocks";
+import { drawingOf } from "../table-drawing";
 import { tableWidget } from "../table-widget";
 
 const TABLE = "| a |\n| - |\n| 1 |";
@@ -98,9 +99,51 @@ describe("部品に置き換えて描く表", () => {
     ).toMatchObject([
       {
         context: ["quote", "quote"],
-        source: "A | B\n:--- | ---:\na\\|b | > c",
+        source: "A | B\n:--- | ---:\n|a\\|b | > c",
       },
     ]);
+  });
+
+  test("列を空白でそろえた表の先頭のセルに記号があっても、公開時と同じ行を描くこと", () => {
+    const doc =
+      ">   備考 | 価格\n> -----: | ---:\n>      - | 100\n>     >5 | 500\n>   通常 | 200";
+
+    const state = EditorState.create({
+      doc,
+      extensions: [markdownLanguage.extension, definitions],
+    });
+
+    const rows = [
+      ["備考", "価格"],
+      ["-", "100"],
+      [">5", "500"],
+      ["通常", "200"],
+    ];
+
+    expect(publicTreeOf(doc)).toMatchObject({
+      children: [
+        {
+          type: "blockquote",
+          children: [
+            {
+              type: "table",
+              children: rows.map((row) => ({
+                children: row.map((value) => ({ children: [{ value }] })),
+              })),
+            },
+          ],
+        },
+      ],
+    });
+
+    const drawn = planTableBlocks(state, false).flatMap(({ source }) => {
+      const table = drawingOf({ source, names: state.field(definitions) });
+      return [...(table?.cells.values() ?? [])].map((row) =>
+        row.map((cell) => cell.map((run) => run.text).join("")),
+      );
+    });
+
+    expect(drawn).toEqual(rows);
   });
 
   test("長い本文の終わりにある表も、置き換えること", () => {
