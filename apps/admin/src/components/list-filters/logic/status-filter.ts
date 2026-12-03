@@ -23,7 +23,7 @@ export const shownStatuses = <Status extends string>(
 
 /** ボタンに並べる条件の出どころ。 */
 type SummarySource<Status extends string> = {
-  /** 並べる状態。 */
+  /** 状態ごとの件数(画面に出す順)。 */
   statuses: readonly StatusCount<Status>[];
   /** チェックしている状態。 */
   selected: readonly Status[];
@@ -43,7 +43,7 @@ export const statusSummary = <Status extends string>({
   const number = new Intl.NumberFormat(locale);
 
   return [
-    ...statuses.map(({ status, label, count }) => ({
+    ...shownStatuses(statuses, selected).map(({ status, label, count }) => ({
       id: status,
       label,
       detail: number.format(count),

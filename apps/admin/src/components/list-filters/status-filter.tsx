@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { CheckboxList, RadioList } from "@analemma/ui/primitives/form-fields";
 import { ScrollView } from "@analemma/ui/primitives/navigation";
@@ -69,6 +70,21 @@ export const StatusFilter = <Status extends string>({
   const locale = useLocale();
   const [open, setOpen] = useState(defaultOpen);
   const selected = selection?.selected ?? NOTHING_SELECTED;
+
+  const match = tags?.match;
+
+  const matchLabel =
+    match === undefined
+      ? undefined
+      : t(match === "any" ? "listFilter.anyTag" : "listFilter.allTags");
+
+  const summary = statusSummary({
+    statuses,
+    selected,
+    match: matchLabel,
+    locale,
+  });
+
   const shown = shownStatuses(statuses, selected);
 
   const choosable =
@@ -77,19 +93,14 @@ export const StatusFilter = <Status extends string>({
   const hasStatuses = choosable !== undefined;
   const hasConditions = hasStatuses || tags !== undefined;
 
-  const matchLabel =
-    tags === undefined
-      ? undefined
-      : t(tags.match === "any" ? "listFilter.anyTag" : "listFilter.allTags");
-
   const statusOptions = shown.map(({ status, label, count }) => ({
     value: status,
     label,
     detail: countLabel(count),
   }));
 
-  const matchDetail = (match: TagMatch) => {
-    const count = tags?.counts[match];
+  const matchDetail = (option: TagMatch) => {
+    const count = tags?.counts[option];
 
     return count === undefined ? undefined : countLabel(count);
   };
@@ -107,15 +118,10 @@ export const StatusFilter = <Status extends string>({
     },
   ] as const;
 
-  const summary = statusSummary({
-    statuses: shown,
-    selected,
-    match: matchLabel,
-    locale,
-  });
-
   const clear = () => {
-    setOpen(false);
+    flushSync(() => {
+      setOpen(false);
+    });
     onClear();
   };
 

@@ -69,14 +69,24 @@ test("タグの絞り込み・一致条件・並べ替え・空結果からの�
   expect(screen.getByRole("radio", { name: /波/v })).toBeDefined();
 
   await user.click(screen.getByRole("button", { name: "空" }));
-  await screen.findByRole("radio", {
-    name: "いずれかを含む",
-    description: "2枚",
+  await user.click(
+    await screen.findByRole("button", {
+      name: /^絞り込みの条件.*タグを含む$/v,
+    }),
+  );
+
+  const conditions = await screen.findByRole("dialog", {
+    name: "絞り込みの条件",
+  });
+
+  await within(conditions).findByRole("radio", {
+    name: "いずれかを含む 2枚",
     checked: true,
   });
   await user.click(
-    screen.getByRole("radio", { name: "すべて含む", description: "1枚" }),
+    within(conditions).getByRole("radio", { name: "すべて含む 1枚" }),
   );
+  await user.keyboard("{Escape}");
   await waitFor(() => {
     expect(screen.queryByRole("radio", { name: /波/v })).toBeNull();
   });

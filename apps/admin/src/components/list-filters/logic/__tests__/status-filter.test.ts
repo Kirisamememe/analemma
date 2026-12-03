@@ -26,14 +26,25 @@ describe("statusSummary", () => {
     expect(
       statusSummary({
         statuses,
-        selected: ["published"],
+        selected: ["unpublished"],
         match: undefined,
         locale: "ja",
       }),
     ).toEqual([
-      { id: "published", label: "公開中", detail: "4", active: true },
-      { id: "unpublished", label: "非公開", detail: "0", active: false },
+      { id: "published", label: "公開中", detail: "4", active: false },
+      { id: "unpublished", label: "非公開", detail: "0", active: true },
     ]);
+  });
+
+  test("1件も無く、チェックしていない状態は並べない", () => {
+    expect(
+      statusSummary({
+        statuses,
+        selected: [],
+        match: undefined,
+        locale: "ja",
+      }).map(({ id }) => id),
+    ).toEqual(["published"]);
   });
 
   test("件数は、画面の言語の書き方で区切る", () => {

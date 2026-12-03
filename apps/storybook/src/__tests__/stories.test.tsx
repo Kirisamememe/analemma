@@ -13,7 +13,6 @@ import * as componentsSubmitting from "../components/forms/submitting.stories";
 import * as featuresImagesSection from "../components/images/images-section.stories";
 import * as imageRadio from "../components/images/ui/image-radio.stories";
 import * as featuresImagesImageRows from "../components/images/ui/image-rows.stories";
-import * as imageStatusCounts from "../components/images/ui/image-status-counts.stories";
 import * as imageThumbnail from "../components/images/ui/image-thumbnail.stories";
 import * as statusFilter from "../components/list-filters/status-filter.stories";
 import * as tagFilter from "../components/list-filters/tag-filter.stories";
@@ -148,7 +147,6 @@ const MODULES = {
   "components/tags/ui/tag-suggestion.stories.ts": tagSuggestions,
   "components/list-filters/tag-filter.stories.tsx": tagFilter,
   "components/list-filters/ui/tag-rail.stories.tsx": tagControls,
-  "components/images/ui/image-status-counts.stories.ts": imageStatusCounts,
   "features/images/ui/info-list.stories.ts": featuresImagesInfoList,
   "features/images/upload/upload-file-input.stories.ts": UploadFileInputStories,
   "features/images/upload/selected-image/upload-image-status.stories.ts":

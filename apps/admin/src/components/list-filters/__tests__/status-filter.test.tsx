@@ -116,7 +116,38 @@ describe("StatusFilter", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
-    expect(document.activeElement).toBe(opener);
+    expect(document.activeElement === opener).toBe(true);
+  });
+
+  test("解除する操作は Popover を閉じてから呼び、解除する側が Popover の外へ focus を移せる", async () => {
+    const user = userEvent.setup();
+
+    const clear = mock(() => {
+      screen.getByRole("button", { name: "Outside" }).focus();
+    });
+
+    renderWithI18n(
+      <>
+        <button type="button">Outside</button>
+        <StatusFilter
+          countLabel={countLabel}
+          filtered
+          statuses={STATUSES}
+          onClear={clear}
+        />
+      </>,
+    );
+
+    await user.click(trigger());
+    await user.click(screen.getByRole("button", { name: "Clear filters" }));
+
+    await new Promise((resolve) => {
+      requestAnimationFrame(resolve);
+    });
+
+    expect(clear).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement?.textContent).toBe("Outside");
   });
 
   test("チェックしている状態だけ、ボタンの読み上げに絞り込み中を添える", () => {
