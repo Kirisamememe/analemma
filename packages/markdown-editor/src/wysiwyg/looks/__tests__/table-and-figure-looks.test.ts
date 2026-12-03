@@ -68,6 +68,25 @@ describe("表と画像の見た目", () => {
     expect(lines[0]?.match(/linear-gradient/gv)).toHaveLength(2);
   });
 
+  test("番号つきの箇条書きの中で画像と表を空行で区切っても、引用の線がつながること", () => {
+    const doc = "1. > ::picture[港]{#abc}\n   >\n   > | 題 |\n   > | --- |";
+
+    const looks = plannedFor({
+      doc,
+      drawings: DRAWINGS,
+      cursor: doc.indexOf("題"),
+    });
+
+    const lines = looks.flatMap((look) =>
+      look.kind === "line" && look.style?.includes("--mde-quote-lines") === true
+        ? [look.style]
+        : [],
+    );
+
+    expect(lines).toHaveLength(4);
+    expect(new Set(lines).size).toBe(1);
+  });
+
   test("表の中身を編集中も、引用の外の記号と内側の番号を区別すること", () => {
     const doc = "- > 1. | a |\n  >    | - |\n  >    | b |";
     const looks = plannedFor({ doc, cursor: doc.indexOf("b") });

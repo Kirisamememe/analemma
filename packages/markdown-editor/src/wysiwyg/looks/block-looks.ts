@@ -2,6 +2,8 @@ import type { SyntaxNode } from "@lezer/common";
 
 import { QUOTE_BLOCK } from "@analemma/markdown-parser/syntax";
 
+import { blockContext } from "../blocks/block-context";
+import { quoteStyle } from "../blocks/quote-style";
 import { figureLooks } from "../figures/figure-looks";
 import { tableLooks } from "../tables/table-looks";
 import type { Look } from "./look";
@@ -141,10 +143,32 @@ const ruleLooks = (node: SyntaxNode, planning: Planning): Look[] =>
         },
       ];
 
-const quoteMarkLooks = (node: SyntaxNode, planning: Planning): Look[] =>
-  planning.touches(lineSpan(planning, node))
+const quoteMarkLooks = (node: SyntaxNode, planning: Planning): Look[] => {
+  const line = lineSpan(planning, node);
+
+  const looks = planning.touches(line)
     ? []
     : hidden([withSpace(planning, node)]);
+
+  if (
+    node.parent?.name === QUOTE_BLOCK &&
+    node.parent.parent?.name !== "Document" &&
+    planning.state.sliceDoc(node.to, line.to).trim() === ""
+  ) {
+    const context = blockContext(node, planning.state);
+
+    if (context) {
+      looks.push({
+        kind: "line",
+        name: "mde-quote-empty",
+        from: line.from,
+        style: quoteStyle(context),
+      });
+    }
+  }
+
+  return looks;
+};
 
 const BLOCKS: Readonly<
   Record<string, (node: SyntaxNode, planning: Planning) => Look[]>

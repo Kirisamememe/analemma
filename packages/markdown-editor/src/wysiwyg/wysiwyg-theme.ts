@@ -204,13 +204,14 @@ export const wysiwygStyles = {
   ".cm-line.mde-figure-line.mde-list-task": {
     textIndent: `calc(-1 * ${LIST_STEP})`,
   },
-  ".cm-line.mde-quote.mde-figure-line": {
+  ".cm-line.mde-quote:is(.mde-figure-line, .mde-quote-empty)": {
     boxShadow: "none",
   },
-  ".cm-line.mde-quote.mde-figure-line, .cm-line.mde-quote.mde-table-source": {
-    paddingInlineStart: "var(--mde-block-inset)",
-    background: "var(--mde-quote-lines)",
-  },
+  ".cm-line.mde-quote:is(.mde-figure-line, .mde-table-source, .mde-quote-empty)":
+    {
+      paddingInlineStart: "var(--mde-block-inset)",
+      background: "var(--mde-quote-lines)",
+    },
   ".mde-table-source .mde-list-marker": { verticalAlign: "top" },
   ".mde-table-source.mde-quote .mde-list-marker": {
     position: "relative",
