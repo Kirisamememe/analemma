@@ -103,12 +103,12 @@ export const articleSummary = z.object({
 /** 本文の書き出しの最大の文字数。 */
 export const ARTICLE_OPENING_MAX_LENGTH = 160;
 
-/** 一覧で絞れる記事の公開状態。 */
+/** 記事の一覧に返す記事の公開状態。 */
 export const articleListStatus = z
   .enum(["published", "unpublished"])
-  .describe("一覧で絞れる記事の公開状態。下書きは含めない。");
+  .describe("記事の一覧に返す記事の公開状態。下書きは含めない。");
 
-/** 一覧で絞れる記事の公開状態の型。 */
+/** 記事の一覧に返す記事の公開状態の型。 */
 export type ArticleListStatus = z.output<typeof articleListStatus>;
 
 /** 管理画面の記事一覧・下書き一覧に返すカバーの画像。 */

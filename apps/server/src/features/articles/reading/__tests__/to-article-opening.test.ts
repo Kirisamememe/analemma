@@ -1,16 +1,18 @@
 import { describe, expect, test } from "bun:test";
 
-import { extractPlainText } from "@/platform/markdown/extract-plain-text";
+import { ARTICLE_OPENING_MAX_LENGTH } from "@analemma/contract";
 
-describe("extractPlainText", () => {
+import { toArticleOpening } from "@/features/articles/reading/to-article-opening";
+
+describe("toArticleOpening", () => {
   test("空文字列や空白だけ、画像・directive だけの本文では空文字列を返すこと", () => {
-    expect(extractPlainText("")).toBe("");
-    expect(extractPlainText("   \n\t\n  ")).toBe("");
+    expect(toArticleOpening("")).toBe("");
+    expect(toArticleOpening("   \n\t\n  ")).toBe("");
     expect(
-      extractPlainText("::image{#019b0000-0000-7000-8000-000000000001}"),
+      toArticleOpening("::image{#019b0000-0000-7000-8000-000000000001}"),
     ).toBe("");
     expect(
-      extractPlainText("![外の画像](https://example.com/photo.jpg)\n\n---"),
+      toArticleOpening("![外の画像](https://example.com/photo.jpg)\n\n---"),
     ).toBe("");
   });
 
@@ -36,7 +38,7 @@ describe("extractPlainText", () => {
       "[pic]: https://example.com/pic.jpg",
     ].join("\n");
 
-    expect(extractPlainText(body)).toBe(
+    expect(toArticleOpening(body)).toBe(
       "春の記録 最初の大事な話と古い語、案内や参照を読む。 inline() とコードブロック: const value = 42;",
     );
   });
@@ -59,8 +61,21 @@ describe("extractPlainText", () => {
       "[^1]: 脚注の本文",
     ].join("\n");
 
-    expect(extractPlainText(body)).toBe(
+    expect(toArticleOpening(body)).toBe(
       "引用の 文 りんご みかん 夏みかん 列A 列B 1 2 インラインHTML 本文",
     );
+  });
+
+  test("先頭160文字で切り詰め、境界のサロゲートペアを壊さないこと", () => {
+    const long = "あ".repeat(ARTICLE_OPENING_MAX_LENGTH + 20);
+    expect(toArticleOpening(long)).toBe(
+      "あ".repeat(ARTICLE_OPENING_MAX_LENGTH),
+    );
+
+    const boundary = `${"あ".repeat(ARTICLE_OPENING_MAX_LENGTH - 1)}🌅後ろ`;
+    const opening = toArticleOpening(boundary);
+    expect(opening).toBe("あ".repeat(ARTICLE_OPENING_MAX_LENGTH - 1));
+    expect(opening.isWellFormed()).toBe(true);
+    expect(opening.length).toBeLessThanOrEqual(ARTICLE_OPENING_MAX_LENGTH);
   });
 });

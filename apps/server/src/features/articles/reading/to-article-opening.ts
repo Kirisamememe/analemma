@@ -1,16 +1,9 @@
-import { imageSyntax } from "@analemma/directives";
-import { createMarkdownParser } from "@analemma/markdown-parser";
+import { ARTICLE_OPENING_MAX_LENGTH } from "@analemma/contract";
 
-const parser = createMarkdownParser({ directives: [imageSyntax] });
-
-type SyntaxNode = {
-  /** mdast ノードの型名。 */
-  readonly type: string;
-  /** 葉ノードの文字列。 */
-  readonly value?: string;
-  /** 子ノードの配列。 */
-  readonly children?: readonly SyntaxNode[];
-};
+import {
+  type MarkdownNode,
+  parseMarkdown,
+} from "@/platform/markdown/parse-markdown";
 
 const SKIPPED_NODES = new Set([
   "image",
@@ -36,7 +29,7 @@ const INLINE_CONTAINERS = new Set([
   "linkReference",
 ]);
 
-const readNode = (node: SyntaxNode): string => {
+const readNode = (node: MarkdownNode): string => {
   if (SKIPPED_NODES.has(node.type)) return "";
 
   if (node.type === "break") return " ";
@@ -61,9 +54,25 @@ const readNode = (node: SyntaxNode): string => {
     .join(" ");
 };
 
-/** Markdown の文字列から記法・URL・画像・directive を除き、空白をつめた地の文を返す。 */
-export const extractPlainText = (body: string): string => {
+const truncate = (text: string, max: number): string => {
+  if (text.length <= max) return text;
+
+  let result = "";
+
+  for (const char of text) {
+    if (result.length + char.length > max) break;
+
+    result += char;
+  }
+
+  return result.trimEnd();
+};
+
+/** 記事の本文から下書き一覧用の書き出しを作る。 */
+export const toArticleOpening = (body: string): string => {
   if (body.trim() === "") return "";
 
-  return readNode(parser.parse(body).tree).replaceAll(/\s+/gv, " ").trim();
+  const plain = readNode(parseMarkdown(body)).replaceAll(/\s+/gv, " ").trim();
+
+  return truncate(plain, ARTICLE_OPENING_MAX_LENGTH);
 };

@@ -1,15 +1,12 @@
-import {
-  ARTICLE_OPENING_MAX_LENGTH,
-  type ContractOutputs,
-} from "@analemma/contract";
+import type { ContractOutputs } from "@analemma/contract";
 
 import type {
   ArticleRow,
   ArticleSummaryRow,
 } from "@/features/articles/queries/articles.query";
+import { toArticleOpening } from "@/features/articles/reading/to-article-opening";
 import type { DeliveryImageRow } from "@/features/images/queries/delivery-images.query";
 import { toAdminDeliveryImages } from "@/features/images/to-image";
-import { extractPlainText } from "@/platform/markdown/extract-plain-text";
 
 type ArticleOutputs = ContractOutputs["admin"]["articles"];
 
@@ -89,20 +86,6 @@ export const toArticleListItem = (
   };
 };
 
-const truncateOpening = (text: string): string => {
-  if (text.length <= ARTICLE_OPENING_MAX_LENGTH) return text;
-
-  let result = "";
-
-  for (const char of text) {
-    if (result.length + char.length > ARTICLE_OPENING_MAX_LENGTH) break;
-
-    result += char;
-  }
-
-  return result.trimEnd();
-};
-
 /** 下書きの行を、書き出しとカバー付きの一覧の1件の形にする。 */
 export const toArticleDraft = (
   row: ArticleDraftRow,
@@ -113,7 +96,7 @@ export const toArticleDraft = (
   updatedAt: row.updatedAt.toISOString(),
   tags,
   cover: toArticleCover(row.coverImageId, covers),
-  opening: truncateOpening(extractPlainText(row.body)),
+  opening: toArticleOpening(row.body),
 });
 
 /** 記事の行を、本文を含む形にする。 */

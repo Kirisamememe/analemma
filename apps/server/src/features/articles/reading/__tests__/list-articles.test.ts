@@ -24,7 +24,7 @@ const articleInput = (
 });
 
 describe("記事の一覧", () => {
-  test("未認証は UNAUTHORIZED を返し、認証後は下書きを除いた全件をカバー付きで日時降順・ID 降順に返すこと", async () => {
+  test("未認証は UNAUTHORIZED を返し、認証後は下書きを除いた全件をカバー付きで日時降順に返すこと", async () => {
     await using server = await createTestClient();
     const { articles, images } = server.client.admin;
 
