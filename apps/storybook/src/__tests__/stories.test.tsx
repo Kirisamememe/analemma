@@ -68,7 +68,7 @@ import * as primitivesReorderableList from "../ui/primitives/collections/reorder
 import * as tagPopover from "../ui/primitives/collections/tag-popover.stories";
 import * as collectionsTransitionItem from "../ui/primitives/collections/transition-item.stories";
 import * as primitivesCheckbox from "../ui/primitives/form-fields/choices/checkbox.stories";
-import * as primitivesSelect from "../ui/primitives/form-fields/choices/select.stories";
+import * as primitivesSelect from "../ui/primitives/form-fields/choices/select/select.stories";
 import * as primitivesDateField from "../ui/primitives/form-fields/date/date-field.stories";
 import * as primitivesNumberField from "../ui/primitives/form-fields/number/number-field.stories";
 import * as primitivesTextArea from "../ui/primitives/form-fields/text-area.stories";
@@ -179,7 +179,8 @@ const MODULES = {
   "ui/primitives/collections/transition-item.stories.tsx":
     collectionsTransitionItem,
   "ui/primitives/form-fields/choices/checkbox.stories.tsx": primitivesCheckbox,
-  "ui/primitives/form-fields/choices/select.stories.tsx": primitivesSelect,
+  "ui/primitives/form-fields/choices/select/select.stories.tsx":
+    primitivesSelect,
   "ui/primitives/form-fields/date/date-field.stories.tsx": primitivesDateField,
   "ui/primitives/form-fields/number/number-field.stories.tsx":
     primitivesNumberField,

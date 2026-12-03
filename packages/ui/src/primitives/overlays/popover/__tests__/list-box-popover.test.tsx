@@ -2,9 +2,9 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { SelectInput } from "@analemma/ui/primitives/form-fields/choices/select-input";
+import { SelectInput } from "@analemma/ui/primitives/form-fields/choices/select/select-input";
 import { NavSelect } from "@analemma/ui/primitives/navigation/nav-select";
-import type { ListBoxOption } from "@analemma/ui/primitives/overlays/list-box-popover";
+import type { ListBoxOption } from "@analemma/ui/primitives/overlays/popover/list-box-popover";
 
 afterEach(cleanup);
 

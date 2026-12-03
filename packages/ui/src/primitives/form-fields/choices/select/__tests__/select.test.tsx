@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "bun:test";
 
 import { Form } from "@analemma/ui/primitives/form";
-import { Select } from "@analemma/ui/primitives/form-fields/choices/select";
+import { Select } from "@analemma/ui/primitives/form-fields/choices/select/select";
 
 afterEach(cleanup);
 

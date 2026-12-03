@@ -6,7 +6,7 @@ import {
 import { afterEach, describe, expect, test } from "bun:test";
 import type { ReactElement } from "react";
 
-import { Select } from "@analemma/ui/primitives/form-fields/choices/select";
+import { Select } from "@analemma/ui/primitives/form-fields/choices/select/select";
 import { DateField } from "@analemma/ui/primitives/form-fields/date/date-field";
 import { NumberField } from "@analemma/ui/primitives/form-fields/number/number-field";
 import { TextArea } from "@analemma/ui/primitives/form-fields/text-area";

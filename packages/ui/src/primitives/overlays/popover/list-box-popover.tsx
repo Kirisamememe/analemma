@@ -2,10 +2,9 @@ import type { ReactNode } from "react";
 import { ListBox, ListBoxItem, Popover } from "react-aria-components";
 
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
+import { overlayPanel } from "@analemma/ui/primitives/overlays/overlay-panel-style";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
-
-import { overlayPanel } from "./overlay-panel-style";
 
 const listBoxPopover = tv({
   slots: {
