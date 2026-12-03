@@ -22,9 +22,11 @@ import { tags } from "./tags/admin-tags";
 
 export {
   articleBody,
-  articleDate,
+  articleDatetime,
   articleId,
   articleSlug,
+  type ArticleStatus,
+  articleStatus,
   articleSummaryText,
   articleTitle,
 } from "./articles/article-values";

@@ -140,7 +140,7 @@ export const adminImage = imageDetails.extend({
   publishedAt: z.iso
     .datetime({ offset: true })
     .nullable()
-    .describe("公開した日時。公開していなければ null。"),
+    .describe("最後に公開した日時。まだ公開したことがなければ null。"),
   createdAt: z.iso.datetime({ offset: true }).describe("作った日時。"),
   updatedAt: z.iso
     .datetime({ offset: true })

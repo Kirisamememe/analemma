@@ -64,7 +64,7 @@ test("公開している記事だけを返し、非公開や無い slug は NOT_
   const created = await admin.articles.create({
     slug: "first-note",
     title: "最初の手記",
-    date: "2026-12-01",
+    datetime: "2026-12-01T00:00:00.000Z",
     coverImageId: null,
     summary: "概要の文",
     body: "本文のテキスト",
@@ -83,7 +83,7 @@ test("公開している記事だけを返し、非公開や無い slug は NOT_
   expect(published).toEqual({
     slug: "first-note",
     title: "最初の手記",
-    date: "2026-12-01",
+    datetime: "2026-12-01T00:00:00.000Z",
     cover: null,
     summary: "概要の文",
     body: "本文のテキスト",
@@ -94,7 +94,7 @@ test("公開している記事だけを返し、非公開や無い slug は NOT_
   expect(Object.keys(published).toSorted()).toEqual([
     "body",
     "cover",
-    "date",
+    "datetime",
     "images",
     "publishedAt",
     "slug",
@@ -137,7 +137,7 @@ test("カバーは未設定なら null、非公開や無ければ available: fal
   const created = await admin.articles.create({
     slug: "cover-test",
     title: "カバーの記事",
-    date: "2026-12-01",
+    datetime: "2026-12-01T00:00:00.000Z",
     coverImageId: coverId,
     summary: null,
     body: "本文に画像は無い",
@@ -182,7 +182,7 @@ test("カバーは未設定なら null、非公開や無ければ available: fal
     id: created.id,
     slug: "cover-test",
     title: "カバーの記事",
-    date: "2026-12-01",
+    datetime: "2026-12-01T00:00:00.000Z",
     coverImageId: missingId,
     summary: null,
     body: "本文に画像は無い",
@@ -195,7 +195,7 @@ test("カバーは未設定なら null、非公開や無ければ available: fal
     id: created.id,
     slug: "cover-test",
     title: "カバーの記事",
-    date: "2026-12-01",
+    datetime: "2026-12-01T00:00:00.000Z",
     coverImageId: null,
     summary: null,
     body: "本文に画像は無い",
@@ -253,7 +253,7 @@ test("本文の画像は公開しているものだけを返し、UUID の形で
   const created = await admin.articles.create({
     slug: "body-images",
     title: "本文画像の記事",
-    date: "2026-12-01",
+    datetime: "2026-12-01T00:00:00.000Z",
     coverImageId: sharedId,
     summary: null,
     body,

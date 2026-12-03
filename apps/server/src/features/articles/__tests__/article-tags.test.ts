@@ -43,7 +43,7 @@ test("記事にタグを付け外しでき、updatedAt を変えず、存在し�
   const created = await articles.create({
     slug: "tagged-article",
     title: "タグ付き記事",
-    date: "2026-12-01",
+    datetime: "2026-12-01T00:00:00.000Z",
     coverImageId: null,
     summary: null,
     body: "本文",
@@ -117,7 +117,7 @@ test("記事のタグは固定タグを先に、普通のタグは記事での�
   const first = await articles.create({
     slug: "article-1",
     title: "記事1",
-    date: "2026-12-01",
+    datetime: "2026-12-01T00:00:00.000Z",
     coverImageId: null,
     summary: null,
     body: "本文",
@@ -126,7 +126,7 @@ test("記事のタグは固定タグを先に、普通のタグは記事での�
   const second = await articles.create({
     slug: "article-2",
     title: "記事2",
-    date: "2026-12-02",
+    datetime: "2026-12-02T00:00:00.000Z",
     coverImageId: null,
     summary: null,
     body: "本文",
@@ -166,7 +166,7 @@ test("記事のタグは固定タグを先に、普通のタグは記事での�
     id: first.id,
     slug: first.slug,
     title: "更新後",
-    date: first.date,
+    datetime: first.datetime,
     coverImageId: null,
     summary: null,
     body: first.body,
@@ -194,7 +194,7 @@ test("記事一覧をタグ条件と公開状態の組み合わせで絞り込�
   const none = await articles.create({
     slug: "none",
     title: "タグ無し",
-    date: "2026-12-01",
+    datetime: "2026-12-01T00:00:00.000Z",
     coverImageId: null,
     summary: null,
     body: "",
@@ -203,7 +203,7 @@ test("記事一覧をタグ条件と公開状態の組み合わせで絞り込�
   const onlyAlpha = await articles.create({
     slug: "only-alpha",
     title: "αのみ",
-    date: "2026-12-02",
+    datetime: "2026-12-02T00:00:00.000Z",
     coverImageId: null,
     summary: null,
     body: "",
@@ -212,7 +212,7 @@ test("記事一覧をタグ条件と公開状態の組み合わせで絞り込�
   const both = await articles.create({
     slug: "both",
     title: "両方",
-    date: "2026-12-03",
+    datetime: "2026-12-03T00:00:00.000Z",
     coverImageId: null,
     summary: null,
     body: "",
@@ -245,7 +245,7 @@ test("記事一覧をタグ条件と公開状態の組み合わせで絞り込�
   expect(
     (
       await articles.list({
-        published: false,
+        status: "draft",
         tags: [alpha.id],
       })
     ).articles.map(({ id }) => id),
@@ -263,7 +263,7 @@ test("記事に付いているタグは削除できず、外すか記事を削�
   const created = await articles.create({
     slug: "guard-test",
     title: "削除ガード",
-    date: "2026-12-01",
+    datetime: "2026-12-01T00:00:00.000Z",
     coverImageId: null,
     summary: null,
     body: "",
@@ -293,7 +293,7 @@ test("片方の記事からタグを外しても、ほかの記事に付いた�
   const first = await articles.create({
     slug: "first-shared",
     title: "記事1",
-    date: "2026-12-01",
+    datetime: "2026-12-01T00:00:00.000Z",
     coverImageId: null,
     summary: null,
     body: "",
@@ -302,7 +302,7 @@ test("片方の記事からタグを外しても、ほかの記事に付いた�
   const second = await articles.create({
     slug: "second-shared",
     title: "記事2",
-    date: "2026-12-02",
+    datetime: "2026-12-02T00:00:00.000Z",
     coverImageId: null,
     summary: null,
     body: "",
@@ -325,7 +325,7 @@ test("記事へのタグ付与とタグ削除が同時に起きても、結果�
   const created = await articles.create({
     slug: "race-test",
     title: "競合テスト",
-    date: "2026-12-01",
+    datetime: "2026-12-01T00:00:00.000Z",
     coverImageId: null,
     summary: null,
     body: "",

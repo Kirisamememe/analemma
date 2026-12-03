@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d5deff6b-4148-42b9-ab89-57a99c618c24",
+  "prevIds": [
+    "9acf65f6-2245-4f2e-9caf-36b99eb714a1"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "image"
+      ],
+      "writes": [
+        "s|ck|public.image.image_published_at_check",
+        "n|ck|public.image.image_published_at_check",
+        "e|ck|public.image.image_published_at_check",
+        "n|con|public.image.image_published_at_check"
+      ],
+      "reads": [
+        "n|tbl|public.image",
+        "n|sch|public",
+        "e|col|public.image.status",
+        "e|col|public.image.published_at"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"image\",\"image_published_at_check\"]"
+    }
+  ]
+}

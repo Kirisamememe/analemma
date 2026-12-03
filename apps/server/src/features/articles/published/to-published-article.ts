@@ -1,6 +1,9 @@
 import type { ContractOutputs, PublishedImageValue } from "@analemma/contract";
 
-import type { ArticleRow } from "@/features/articles/queries/articles.query";
+import {
+  type ArticleRow,
+  isPublished,
+} from "@/features/articles/queries/articles.query";
 import type { readPublishedImages } from "@/features/images/published/queries/published-images.query";
 import { toPublishedImage } from "@/features/images/to-image";
 
@@ -37,7 +40,7 @@ export const toPublishedArticle = (
   row: ArticleRow,
   { bodyImageIds, images, origin }: ArticleImages,
 ): PublishedArticle => {
-  if (row.publishedAt === null) {
+  if (!isPublished(row) || row.publishedAt === null) {
     throw new Error("公開していない記事を公開 API で返そうとした");
   }
 
@@ -62,7 +65,7 @@ export const toPublishedArticle = (
   return {
     slug: row.slug,
     title: row.title,
-    date: row.date,
+    datetime: row.datetime.toISOString(),
     cover: toCover(row.coverImageId, imageById),
     summary: row.summary,
     body: row.body,

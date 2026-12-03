@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
-  date,
   index,
+  pgEnum,
   pgTable,
   primaryKey,
   text,
@@ -10,6 +10,13 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { tag } from "@/db/schema/tag";
+
+/** 記事の公開状態(下書き・公開中・非公開)。 */
+export const articleStatus = pgEnum("article_status", [
+  "draft",
+  "published",
+  "unpublished",
+]);
 
 /** 記事のテーブル。 */
 export const article = pgTable(
@@ -20,17 +27,18 @@ export const article = pgTable(
       .default(sql`uuidv7()`),
     slug: text("slug").notNull().unique(),
     title: text("title").notNull(),
-    date: date("date", { mode: "string" }).notNull(),
+    datetime: timestamp("datetime", { withTimezone: true }).notNull(),
     coverImageId: uuid("cover_image_id"),
     summary: text("summary"),
     body: text("body").notNull(),
+    status: articleStatus("status").notNull(),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
   },
   (table) => [
-    index("article_date_id_idx").on(
-      table.date.desc().nullsFirst(),
+    index("article_datetime_id_idx").on(
+      table.datetime.desc().nullsFirst(),
       table.id.desc().nullsFirst(),
     ),
   ],
