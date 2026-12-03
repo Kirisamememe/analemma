@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 
+import { deployTokenName } from "@analemma/contract";
 import { Cluster } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { checkAfterSubmit, useAppForm } from "@/components/forms";
+import { createFieldGuide } from "@/components/forms/logic/field-guide";
 import { checkDeployTokenName } from "@/features/deploy-tokens/issue/logic/check-deploy-token-name";
-import { useTranslate } from "@/i18n/use-translate";
+import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 /** 名前を入れて発行を送るフォームに渡す値。 */
 type IssueFormProps = {
@@ -24,6 +26,7 @@ export const IssueForm = ({
   onClose,
 }: IssueFormProps): ReactNode => {
   const t = useTranslate();
+  const guide = createFieldGuide(t, useLocale());
 
   const form = useAppForm({
     canSubmitWhenInvalid: true,
@@ -49,7 +52,9 @@ export const IssueForm = ({
           {(field) => (
             <field.TextField
               autoComplete="off"
-              description={t("deployTokens.guide.name")}
+              description={guide(deployTokenName, {
+                hint: t("deployTokens.guide.name"),
+              })}
               isRequired
               label={t("deployTokens.name")}
             />

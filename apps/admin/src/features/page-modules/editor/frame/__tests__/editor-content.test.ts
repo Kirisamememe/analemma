@@ -154,7 +154,7 @@ test("行を動かし、追加・削除して保存しても各段の定義に�
 
   const invalid = await screen.findByRole("textbox", {
     name: "名前",
-    description: "長すぎます。",
+    description: "1,000文字まで 長すぎます。",
   });
 
   expect(invalid).toBe(screen.getByDisplayValue("B"));
@@ -184,7 +184,7 @@ test("行を動かし、追加・削除して保存しても各段の定義に�
   await userEvent.click(screen.getByRole("button", { name: "行 1 を下へ" }));
   expect(
     within(screen.getByRole("group", { name: "行 2" })).getByRole("textbox", {
-      description: "長すぎます。",
+      description: "1,000文字まで 長すぎます。",
     }),
   ).toBe(invalid);
   await userEvent.type(invalid, "2");

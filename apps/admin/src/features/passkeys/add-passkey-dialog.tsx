@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { passkeyName } from "@analemma/contract";
 import { Cluster, Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import {
@@ -11,11 +12,12 @@ import {
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { checkAfterSubmit, useAppForm } from "@/components/forms";
+import { createFieldGuide } from "@/components/forms/logic/field-guide";
 import { checkPasskeyName } from "@/components/logic/check-passkey-name";
 import { toAddFailure } from "@/features/passkeys/logic/to-passkey-notice";
 import { addPasskey } from "@/features/passkeys/queries/add-passkey";
 import { PASSKEYS_QUERY_KEY } from "@/features/passkeys/queries/passkeys-query";
-import { useTranslate } from "@/i18n/use-translate";
+import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 /** パスキーを追加する Dialog に渡す値。 */
 type AddPasskeyDialogProps = {
@@ -31,6 +33,7 @@ export const AddPasskeyDialog = ({
   onClose,
 }: AddPasskeyDialogProps): ReactNode => {
   const t = useTranslate();
+  const guide = createFieldGuide(t, useLocale());
   const showToast = useShowToast();
   const failure = useFailureToast();
 
@@ -99,7 +102,9 @@ export const AddPasskeyDialog = ({
             {(field) => (
               <field.TextField
                 autoComplete="off"
-                description={t("enroll.guide.name")}
+                description={guide(passkeyName, {
+                  hint: t("enroll.guide.name"),
+                })}
                 isRequired
                 label={t("enroll.name")}
               />

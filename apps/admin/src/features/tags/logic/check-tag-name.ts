@@ -1,4 +1,4 @@
-import { tagSummary } from "@analemma/contract";
+import { tagName } from "@analemma/contract";
 
 import type { MessageKey } from "@/i18n/use-translate";
 
@@ -7,7 +7,7 @@ export const checkTagName = (
   name: string,
   otherNames: ReadonlySet<string>,
 ): MessageKey | undefined => {
-  const parsed = tagSummary.shape.name.safeParse(name);
+  const parsed = tagName.safeParse(name);
 
   if (!parsed.success) return "tagManager.invalidName";
 

@@ -16,7 +16,10 @@ const openAndSubmit = async (name: string): Promise<void> => {
   const dialog = await screen.findByRole("dialog", { name: "パスキーを追加" });
 
   await userEvent.type(
-    screen.getByRole("textbox", { name: "パスキーの名前" }),
+    screen.getByRole("textbox", {
+      name: "パスキーの名前",
+      description: "端末の名前など、パスキーを見分けるための名前（64文字まで）",
+    }),
     name,
   );
   await userEvent.click(

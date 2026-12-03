@@ -7,7 +7,7 @@ import {
 
 import { useTranslate } from "@/i18n/use-translate";
 
-type Props = Pick<TextFieldProps, "inputRef" | "maxLength"> & {
+type Props = Pick<TextFieldProps, "errorMessage" | "inputRef"> & {
   /** 入力中のタグ名。 */
   value: string;
   /** 候補を検索する文字列を更新する。 */
@@ -16,8 +16,8 @@ type Props = Pick<TextFieldProps, "inputRef" | "maxLength"> & {
 
 /** タグの Popover で候補を探す入力欄。 */
 export const TagSearchField = ({
+  errorMessage,
   inputRef,
-  maxLength,
   value,
   onChange,
 }: Props): ReactNode => {
@@ -25,8 +25,8 @@ export const TagSearchField = ({
 
   return (
     <TextField
+      errorMessage={errorMessage}
       inputRef={inputRef}
-      maxLength={maxLength}
       name="tag-query"
       label={t("imageTagEditor.search")}
       placeholder={t("imageTagEditor.placeholder")}

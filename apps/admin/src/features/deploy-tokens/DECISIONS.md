@@ -5,7 +5,7 @@
 ## 発行
 
 - 発行の前に再認証をする(server の決まり)。再認証をキャンセルしたら、発行を送らない。
-- 名前は、再認証の前に、contract と同じスキーマ(`deployTokenName`)で確かめ、入力欄に誤りを出す。送ってから server に名前を断られると、再認証の OS の画面を済ませた後に、想定外の失敗として知らせることになる。
+- 名前は、再認証の前に、contract と同じスキーマ(`deployTokenName`)で確かめ、入力欄に誤りを出す。送ってから server に名前を断られると、再認証の OS の画面を済ませた後に、想定外の失敗として知らせることになる。入力欄には、用途の補足と contract(`deployTokenName`)から取る文字数の上限のガイドを添える。
 - token は、発行した Dialog の state にだけ置き、TanStack Query(query と送信の cache)に入れない。送信の結果に token を入れると、Dialog を閉じても、送信の cache が消えるまで(既定で5分)query client から読める。送信の結果は、どの結果か(`_tag`)だけにする。一覧は server が token を返さず、URL にも載せない。閉じた後に、画面・URL・query client のどこからも token を読めないことを、画面のテストで確かめる。
 - 発行できたら、同じ Dialog を、token を見せる中身に替える。Dialog を閉じると、token はもう出せない。token を見せている間は、backdrop の押下では閉じず、Escape と「閉じる」でだけ閉じる。押し損ねで閉じると token を失うため。Toast の出入りの View Transition が始まって新しい DOM を描くまでの間(普段は1フレームほど)は、押した操作が document の要素に当たり、React Aria Components が Dialog の外側の押下とみなすが、それでも閉じない。発行したことは、その Dialog を閉じたときに Toast で知らせる。見せている間は、Dialog の見出しと先頭の知らせが、発行したことを伝える。
 - token は、ラベルを付けた読み取り専用の textarea に等幅の字体で出し、focus したら全体を選ぶ(`ui/token-value.tsx`)。コピーできなかったときも、キーボードで欄に移って手でコピーできる。中身を替えたら、コピーのボタンに focus を移す。押したボタンが消え、focus の行き先が無くなるため。
