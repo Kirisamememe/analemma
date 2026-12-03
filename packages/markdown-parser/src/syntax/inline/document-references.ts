@@ -1,8 +1,8 @@
 import type { Input, PartialParse, Tree, TreeFragment } from "@lezer/common";
 import type { MarkdownParser } from "@lezer/markdown";
 
-import { collectReferences } from "../../parse/inline/references";
 import { literalBrackets } from "./literal-brackets";
+import { collectReferences } from "./references";
 
 /** 文書の範囲と、ブロックの解析を始める手段。 */
 type Parse = {

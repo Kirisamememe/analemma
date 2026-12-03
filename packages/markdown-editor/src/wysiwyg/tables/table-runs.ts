@@ -1,4 +1,4 @@
-import type { PhrasingContent } from "@analemma/markdown-parser/syntax";
+import type { PhrasingContent } from "mdast";
 
 /** セルの中の、同じ見た目で続く文字。 */
 export type Run = {

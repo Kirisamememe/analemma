@@ -8,9 +8,9 @@ import {
   containerIndent,
   contentLineStart,
 } from "../../syntax/blocks/container-indent";
+import { literalText } from "../../syntax/blocks/literal-text";
+import { decodeText } from "../../syntax/inline/decode-text";
 import type { ParseContext } from "../context";
-import { decodeText } from "../decode-text";
-import { literalText } from "./literal-text";
 
 const INFO = /^(?<lang>\S+)(?:\s+(?<meta>.*))?$/sv;
 
