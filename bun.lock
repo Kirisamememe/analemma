@@ -157,6 +157,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@analemma/markdown-parser": "workspace:*",
+        "@analemma/markdown-theme": "workspace:*",
         "@types/hast": "3.0.5",
         "@types/mdast": "4.0.4",
         "hast-util-raw": "9.2.1",

@@ -1,6 +1,6 @@
 import { cssValue, markdownVariables as theme } from "@analemma/markdown-theme";
 
-export { rem } from "@analemma/markdown-theme";
+export { rem, spaces } from "@analemma/markdown-theme";
 
 export const INK = cssValue(theme.ink);
 export const MUTED = cssValue(theme.muted);
@@ -36,7 +36,6 @@ export const pxAt = (px: number, rootFontSize: number): number =>
 export const SIZE = cssValue(theme.fontSize);
 export const LEADING = cssValue(theme.lineHeight);
 export const MEASURE = cssValue(theme.measure);
-export const SPACE = cssValue(theme.space);
 
 export const H1_SIZE = cssValue(theme.h1FontSize);
 export const H1_LEADING = cssValue(theme.h1LineHeight);
@@ -55,7 +54,3 @@ export const GAP = cssValue(theme.gap);
 export const GAP_AFTER_HEADING = cssValue(theme.gapAfterHeading);
 export const H2_SPACE_BEFORE = cssValue(theme.h2SpaceBefore);
 export const H3_SPACE_BEFORE = cssValue(theme.h3SpaceBefore);
-
-/** 余白の単位を、整数の倍にする CSS の式を作る。 */
-export const spaces = (count: number): string =>
-  `calc(${SPACE} * ${String(count)})`;

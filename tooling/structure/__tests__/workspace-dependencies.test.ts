@@ -47,14 +47,16 @@ test("markdown-parser の package は、ほかのワークスペースに依存�
   expect(names.filter((name) => name.startsWith("@analemma/"))).toEqual([]);
 });
 
-test("markdown-html の package は、markdown-parser のほかのワークスペースに依存しないこと", () => {
+test("markdown-html の package は、markdown-parser・markdown-theme のほかのワークスペースに依存しないこと", () => {
   const names = dependencyNamesOf("packages/markdown-html/package.json");
 
   expect(names.length).toBeGreaterThan(0);
   expect(
     names.filter(
       (name) =>
-        name.startsWith("@analemma/") && name !== "@analemma/markdown-parser",
+        name.startsWith("@analemma/") &&
+        name !== "@analemma/markdown-parser" &&
+        name !== "@analemma/markdown-theme",
     ),
   ).toEqual([]);
 });

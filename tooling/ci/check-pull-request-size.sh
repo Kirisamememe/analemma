@@ -43,6 +43,8 @@ fi
 
 added=$(git diff --numstat --find-renames "${counted_from[@]}" -- ':/' \
   ':(top,exclude)bun.lock' ':(top,exclude)apps/server/src/db/migrations' \
+  ':(top,exclude)packages/markdown-theme/theme.css' \
+  ':(top,exclude)packages/markdown-html/style.css' \
   ':(top,exclude,glob)**/__tests__/**' \
   ':(top,exclude,glob)**/*.stories.ts' ':(top,exclude,glob)**/*.stories.tsx' \
   ':(top,exclude,glob)**/*.md' ':(top,exclude)tooling/lint/fixtures' |

@@ -8,7 +8,8 @@
   ],
   "exports": {
     ".": "./src/index.ts",
-    "./theme.css": "./theme.css"
+    "./theme.css": "./theme.css",
+    "./testing": "./src/testing/fractional-lengths.ts"
   },
   "scripts": {
     "generate": "bun scripts/write-theme-css.ts",
