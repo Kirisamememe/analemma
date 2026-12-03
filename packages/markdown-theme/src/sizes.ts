@@ -8,6 +8,7 @@ export const markdownSizes = {
   taskSize: rem(16),
   taskVerticalAlign: rem(-2),
   quoteIndent: spaces(4),
+  lineWidth: "1px",
   quoteLineWidth: "3px",
   codePadding: spaces(4),
   codeLabelLetterSpacing: "0.02em",

@@ -59,9 +59,10 @@ const HANGING = `calc((1 + var(--mde-list-inner, 0)) * ${LIST_STEP})`;
 const LIST_INDENT = `calc(var(--mde-list-depth, 0) * ${LIST_STEP})`;
 
 const ROUND = sizes.radius;
+const HAIRLINE = sizes.lineWidth;
 const ROW = rem(TABLE_ROW_HEIGHT);
-const INNER = `inset -1px 0 0 ${TABLE_BORDER}, inset 0 -1px 0 ${TABLE_BORDER}`;
-const SIDES = `inset 1px 0 0 ${TABLE_BORDER}, inset -1px 0 0 ${TABLE_BORDER}`;
+const INNER = `inset -${HAIRLINE} 0 0 ${TABLE_BORDER}, inset 0 -${HAIRLINE} 0 ${TABLE_BORDER}`;
+const SIDES = `inset ${HAIRLINE} 0 0 ${TABLE_BORDER}, inset -${HAIRLINE} 0 0 ${TABLE_BORDER}`;
 
 /** WYSIWYG エディタの見た目の、selector ごとの style。 */
 export const wysiwygStyles = {
@@ -193,7 +194,7 @@ export const wysiwygStyles = {
   ".mde-table": {
     borderSpacing: "0",
     borderRadius: ROUND,
-    boxShadow: `inset 0 0 0 1px ${TABLE_BORDER}`,
+    boxShadow: `inset 0 0 0 ${HAIRLINE} ${TABLE_BORDER}`,
     fontSize: SMALL_SIZE,
   },
   ".mde-table th, .mde-table td": {
@@ -207,14 +208,14 @@ export const wysiwygStyles = {
   ".mde-table th:first-child": { borderTopLeftRadius: ROUND },
   ".mde-table th:last-child": { borderTopRightRadius: ROUND },
   ".mde-table th:last-child, .mde-table td:last-child": {
-    boxShadow: `inset 0 -1px 0 ${TABLE_BORDER}`,
+    boxShadow: `inset 0 -${HAIRLINE} 0 ${TABLE_BORDER}`,
   },
   ".mde-table tbody tr:last-child td": {
-    boxShadow: `inset -1px 0 0 ${TABLE_BORDER}`,
+    boxShadow: `inset -${HAIRLINE} 0 0 ${TABLE_BORDER}`,
   },
   ".mde-table tbody tr:last-child td:last-child": { boxShadow: "none" },
   ".mde-table thead:last-child th": {
-    boxShadow: `inset -1px 0 0 ${TABLE_BORDER}`,
+    boxShadow: `inset -${HAIRLINE} 0 0 ${TABLE_BORDER}`,
   },
   ".mde-table thead:last-child th:last-child": { boxShadow: "none" },
   ".mde-table-source": {
@@ -227,11 +228,11 @@ export const wysiwygStyles = {
   },
   ".mde-table-source-first": {
     borderRadius: `${ROUND} ${ROUND} 0 0`,
-    boxShadow: `${SIDES}, inset 0 1px 0 ${TABLE_BORDER}`,
+    boxShadow: `${SIDES}, inset 0 ${HAIRLINE} 0 ${TABLE_BORDER}`,
   },
   ".mde-table-source-last": {
     borderRadius: `0 0 ${ROUND} ${ROUND}`,
-    boxShadow: `${SIDES}, inset 0 -1px 0 ${TABLE_BORDER}`,
+    boxShadow: `${SIDES}, inset 0 -${HAIRLINE} 0 ${TABLE_BORDER}`,
   },
   ".mde-table-delimiter": { color: MUTED },
   ".mde-figure": { paddingTop: rem(FIGURE_PADDING_TOP) },
@@ -250,7 +251,7 @@ export const wysiwygStyles = {
   ".mde-rule": {
     display: "inline-block",
     width: "100%",
-    height: "1px",
+    height: HAIRLINE,
     background: LINE,
     verticalAlign: "middle",
   },

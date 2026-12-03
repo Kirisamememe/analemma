@@ -23,6 +23,7 @@ const SMALL_LEADING = cssValue(theme.smallLineHeight);
 const TABLE_LINE = cssValue(theme.tableLine);
 
 const ROUND = sizes.radius;
+const HAIRLINE = sizes.lineWidth;
 const TASK = sizes.taskSize;
 const AROUND_TABLE = `calc(${GAP} + ${rem(TABLE_PADDING_BLOCK)})`;
 const CHECK = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`;
@@ -185,7 +186,7 @@ const blocks = {
     borderCollapse: "separate",
     borderSpacing: "0",
     borderRadius: ROUND,
-    boxShadow: `inset 0 0 0 1px ${TABLE_LINE}`,
+    boxShadow: `inset 0 0 0 ${HAIRLINE} ${TABLE_LINE}`,
     fontSize: SMALL_SIZE,
     overflowWrap: "normal",
   },
@@ -193,7 +194,7 @@ const blocks = {
   "th, td": {
     blockSize: rem(TABLE_ROW_HEIGHT),
     padding: `0 ${sizes.cellPadding}`,
-    boxShadow: `inset -1px 0 0 ${TABLE_LINE}, inset 0 -1px 0 ${TABLE_LINE}`,
+    boxShadow: `inset -${HAIRLINE} 0 0 ${TABLE_LINE}, inset 0 -${HAIRLINE} 0 ${TABLE_LINE}`,
     whiteSpace: "nowrap",
   },
   th: {
@@ -201,9 +202,9 @@ const blocks = {
     fontWeight: "600",
   },
   "th:not([align])": { textAlign: "start" },
-  "tr > :last-child": { boxShadow: `inset 0 -1px 0 ${TABLE_LINE}` },
+  "tr > :last-child": { boxShadow: `inset 0 -${HAIRLINE} 0 ${TABLE_LINE}` },
   "tbody > tr:last-child > td, thead:last-child > tr > th": {
-    boxShadow: `inset -1px 0 0 ${TABLE_LINE}`,
+    boxShadow: `inset -${HAIRLINE} 0 0 ${TABLE_LINE}`,
   },
   "tbody > tr:last-child > td:last-child, thead:last-child > tr > th:last-child":
     { boxShadow: "none" },
@@ -223,7 +224,7 @@ const blocks = {
   hr: {
     blockSize: LEADING,
     border: "0",
-    background: `linear-gradient(${LINE}, ${LINE}) 0 calc(${LEADING} / 2) / 100% 1px no-repeat`,
+    background: `linear-gradient(${LINE}, ${LINE}) 0 calc(${LEADING} / 2) / 100% ${HAIRLINE} no-repeat`,
   },
 };
 
@@ -242,7 +243,7 @@ const footnotes = {
   "& > .footnotes": {
     marginBlockStart: `calc(${GAP} + ${rem(32)})`,
     paddingBlockStart: GAP,
-    boxShadow: `inset 0 1px 0 ${LINE}`,
+    boxShadow: `inset 0 ${HAIRLINE} 0 ${LINE}`,
     color: MUTED,
     fontSize: SMALL_SIZE,
     lineHeight: SMALL_LEADING,
