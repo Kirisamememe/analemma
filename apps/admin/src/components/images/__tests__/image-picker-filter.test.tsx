@@ -173,7 +173,7 @@ test("絞り込みを切り替えても選択中の画像を保ち、1枚・複�
   ]);
 });
 
-test("同じ並び順でタグを絞る間は該当する画像を仮表示し、内容が変わらなければ中身を描き直さない", async () => {
+test("同じ並び順でタグを絞る間は該当する画像を仮表示し、内容が変わらなければ中身を再レンダリングしない", async () => {
   using body = spyOn(tileBodies, "ImageTileBody");
   const server = createImageRoutes(library);
   const gate = Promise.withResolvers<undefined>();

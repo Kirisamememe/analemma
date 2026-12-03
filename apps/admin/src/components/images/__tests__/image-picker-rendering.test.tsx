@@ -196,7 +196,7 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
   expect(footerActions).not.toHaveBeenCalled();
 });
 
-test("isPending や initialImage が変わっても、ImagePickerBody・ImageFilters・ImageTile を描き直さない", async () => {
+test("isPending や initialImage が変わっても、ImagePickerBody・ImageFilters・ImageTile を再レンダリングしない", async () => {
   using body = spyOn(pickerBody, "ImagePickerBody");
   using filterBar = spyOn(filters, "ImageFilters");
   using tiles = spyOn(imageTile, "ImageTile");
@@ -253,7 +253,7 @@ test("isPending や initialImage が変わっても、ImagePickerBody・ImageFil
   expect(tiles).not.toHaveBeenCalled();
 });
 
-test("Popover でタグを検索しても、Modal と画像タイルを描き直さない", async () => {
+test("Popover でタグを検索しても、Modal と画像タイルを再レンダリングしない", async () => {
   let width = 1800;
   using dialog = spyOn(overlays, "Modal");
   using tile = spyOn(imageTile, "ImageTile");
