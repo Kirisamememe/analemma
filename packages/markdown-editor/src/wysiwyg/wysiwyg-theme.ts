@@ -204,16 +204,23 @@ export const wysiwygStyles = {
   ".cm-line.mde-figure-line.mde-list-task": {
     textIndent: `calc(-1 * ${LIST_STEP})`,
   },
-  ".cm-line.mde-quote:is(.mde-figure-line, .mde-quote-empty)": {
+  ".cm-line:is(.mde-figure-line, .mde-quote-nested):not(.mde-table-source)": {
     boxShadow: "none",
   },
-  ".cm-line.mde-quote:is(.mde-figure-line, .mde-table-source, .mde-quote-empty)":
+  ".cm-line.mde-quote:is(.mde-figure-line, .mde-table-source), .cm-line.mde-quote-nested:not(.mde-list)":
     {
       paddingInlineStart: "var(--mde-block-inset)",
       background: "var(--mde-quote-lines)",
     },
+  ".cm-line.mde-quote-nested": {
+    "--mde-quote-indent": `calc(var(--mde-block-quotes) * ${sizes.quoteIndent})`,
+    background: "var(--mde-quote-lines)",
+  },
+  ".cm-line.mde-quote-nested.mde-codeblock": {
+    backgroundColor: CODE_BACKGROUND,
+  },
   ".mde-table-source .mde-list-marker": { verticalAlign: "top" },
-  ".mde-table-source.mde-quote .mde-list-marker": {
+  ":is(.mde-table-source.mde-quote, .mde-quote-nested) .mde-list-marker": {
     position: "relative",
     insetInlineEnd: `calc((var(--mde-block-quotes) - var(--mde-marker-quotes, 0)) * ${sizes.quoteIndent})`,
   },

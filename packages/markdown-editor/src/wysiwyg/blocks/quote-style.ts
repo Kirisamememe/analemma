@@ -6,7 +6,7 @@ import type { BlockContext } from "./block-context";
 const inset = (quotes: number, items: number): string =>
   `calc(${String(quotes)} * ${sizes.quoteIndent} + ${String(items)} * ${sizes.listIndent})`;
 
-/** 表の記法や画像のキャプションの行に描く引用の線。 */
+/** 入れ子の引用、表の記法、画像のキャプションの行に描く引用の線。 */
 export const quoteStyle = (context: BlockContext): string | undefined => {
   const lines: string[] = [];
 

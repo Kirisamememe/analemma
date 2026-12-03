@@ -143,42 +143,29 @@ const ruleLooks = (node: SyntaxNode, planning: Planning): Look[] =>
         },
       ];
 
-const quoteMarkLooks = (node: SyntaxNode, planning: Planning): Look[] => {
-  const line = lineSpan(planning, node);
+const quoteLooks = (node: SyntaxNode, planning: Planning): Look[] => {
+  const outer = blockContext(node, planning.state);
 
-  const looks = planning.touches(line)
+  const style =
+    outer && outer.length > 0 ? quoteStyle([...outer, "quote"]) : undefined;
+
+  return lineStarts(planning, node).map((from) => ({
+    kind: "line",
+    from,
+    name: style === undefined ? "mde-quote" : "mde-quote mde-quote-nested",
+    style,
+  }));
+};
+
+const quoteMarkLooks = (node: SyntaxNode, planning: Planning): Look[] =>
+  planning.touches(lineSpan(planning, node))
     ? []
     : hidden([withSpace(planning, node)]);
-
-  if (
-    node.parent?.name === QUOTE_BLOCK &&
-    node.parent.parent?.name !== "Document" &&
-    planning.state.sliceDoc(node.to, line.to).trim() === ""
-  ) {
-    const context = blockContext(node, planning.state);
-
-    if (context) {
-      looks.push({
-        kind: "line",
-        name: "mde-quote-empty",
-        from: line.from,
-        style: quoteStyle(context),
-      });
-    }
-  }
-
-  return looks;
-};
 
 const BLOCKS: Readonly<
   Record<string, (node: SyntaxNode, planning: Planning) => Look[]>
 > = {
-  [QUOTE_BLOCK]: (node, planning) =>
-    lineStarts(planning, node).map((from) => ({
-      kind: "line",
-      from,
-      name: "mde-quote",
-    })),
+  [QUOTE_BLOCK]: quoteLooks,
   QuoteMark: quoteMarkLooks,
   TaskMarker: taskMarkerLooks,
   FencedCode: codeLooks,
