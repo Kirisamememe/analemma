@@ -1,11 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 
-import { CountBadge } from "@analemma/ui/primitives/graphics";
-
 import { FilterBand } from "@/components/list-filters/ui/filter-band";
-import { ListChoices } from "@/components/list-filters/ui/list-choices";
-import { ListConditions } from "@/components/list-filters/ui/list-conditions";
 import { TagChoice } from "@/components/list-filters/ui/tag-choice";
 import { TagRail } from "@/components/list-filters/ui/tag-rail";
 import { TagSuggestion } from "@/components/tags/ui/tag-suggestion";
@@ -14,10 +10,9 @@ const meta = { title: "components/list-filters/TagRail" } satisfies Meta;
 export default meta;
 
 export const Filter: StoryObj = {
-  /** 選択中のタグと条件を切り替える見本。 */
+  /** 選択中のタグを切り替える見本。 */
   render: function Filter() {
     const [selected, setSelected] = useState(false);
-    const [match, setMatch] = useState<"any" | "all">("any");
 
     return (
       <FilterBand>
@@ -56,40 +51,6 @@ export const Filter: StoryObj = {
               onPick={() => {
                 setSelected(!selected);
               }}
-            />
-          }
-        />
-        <ListConditions
-          order={null}
-          filters={
-            <ListChoices
-              label="タグの絞り込み条件"
-              variant="match"
-              value={match}
-              onChange={setMatch}
-              renderCount={(value, id) => {
-                const count = value === "any" ? 12 : 3;
-                return (
-                  <CountBadge
-                    compact
-                    count={count}
-                    id={id}
-                    description={`${count}枚`}
-                  />
-                );
-              }}
-              options={[
-                {
-                  value: "any",
-                  label: "いずれかを含む",
-                  shortLabel: "いずれか",
-                },
-                {
-                  value: "all",
-                  label: "すべて含む",
-                  shortLabel: "すべて",
-                },
-              ]}
             />
           }
         />

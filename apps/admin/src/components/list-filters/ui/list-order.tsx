@@ -6,69 +6,41 @@ import { Icon } from "@analemma/ui/primitives/graphics";
 import { ListBoxPopover } from "@analemma/ui/primitives/overlays";
 import { tv } from "@analemma/ui/tv";
 
-import { ListRadio, type ListOption } from "./list-radio";
+import { OrderRadio, type OrderOption } from "./order-radio";
 
 const group = tv({
-  base: "inline-flex shrink-0 items-center",
-  variants: {
-    variant: {
-      match: "h-control-sm rounded-full bg-surface-inset p-0.5",
-      order: "ms-auto gap-4 md:gap-2 @max-sm/conditions:hidden",
-    },
-  },
+  base: "ms-auto inline-flex shrink-0 items-center gap-4 md:gap-2 @max-sm/conditions:hidden",
 });
 
 type Props<Value extends string> = {
-  /** タグの条件か、一覧の並び順か。 */
-  variant: "match" | "order";
   /** 選択肢のまとまりの名前。 */
   label: string;
-  /** 直接選べる値と表示名。 */
-  options: readonly ListOption<Value>[];
-  /** 読み上げ用の ID を渡して表示する件数。 */
-  renderCount?: (value: Value, id: string) => ReactNode;
-  /** 選んでいる値。 */
+  /** 直接選べる並び順と表示名。 */
+  options: readonly OrderOption<Value>[];
+  /** 選んでいる並び順。 */
   value: Value;
-  /** 値の変更先。 */
+  /** 並び順の変更先。 */
   onChange: (value: Value) => void;
 };
 
-/** 一覧で条件や並び順を直接切り替える操作。 */
-export const ListChoices = <Value extends string>({
-  variant,
+/** 一覧の並び順を切り替える操作。 */
+export const ListOrder = <Value extends string>({
   label,
   options,
   value,
-  renderCount,
   onChange,
 }: Props<Value>): ReactNode => {
   const name = useId();
 
   const items = options.map((option) => (
-    <ListRadio
+    <OrderRadio
       key={option.value}
       option={option}
-      variant={variant}
       name={name}
       selected={value === option.value}
-      renderCount={renderCount}
       onChange={onChange}
     />
   ));
-
-  const inline = (
-    <fieldset className={group({ variant })}>
-      <legend className="sr-only">{label}</legend>
-      {variant === "order" && (
-        <span className="text-fg-muted @max-md/conditions:hidden">
-          <Icon name="arrow-down-wide-narrow" size="sm" />
-        </span>
-      )}
-      {items}
-    </fieldset>
-  );
-
-  if (variant === "match") return inline;
 
   const current = options.find((option) => option.value === value);
   const triggerLabel = current ? label + " " + current.label : label;
@@ -81,7 +53,13 @@ export const ListChoices = <Value extends string>({
 
   return (
     <>
-      {inline}
+      <fieldset className={group()}>
+        <legend className="sr-only">{label}</legend>
+        <span className="text-fg-muted @max-md/conditions:hidden">
+          <Icon name="arrow-down-wide-narrow" size="sm" />
+        </span>
+        {items}
+      </fieldset>
       <div className="ms-auto hidden shrink-0 @max-sm/conditions:block">
         <SelectRoot
           aria-label={label}

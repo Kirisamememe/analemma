@@ -1,7 +1,6 @@
 import { type ReactNode, type RefObject, useState } from "react";
 
 import { FilterConditions, type ChangeImageFilter } from "./filter-conditions";
-import { MatchCountsContext } from "./match-counts-context";
 
 import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
@@ -115,18 +114,22 @@ export const ImageFilters = ({
     ? tags._tag === "Loaded" && total !== undefined
     : tags._tag !== "Failed" && (lastCounts !== undefined || waitingForCounts);
 
-  const statuses =
-    multiple || query._tag === "Failed" ? undefined : lastCounts?.byStatus;
+  const loadingStatuses = !multiple && waitingForCounts;
 
-  const matchCounts = total === undefined ? undefined : { counts, total };
+  const statuses =
+    multiple || loadingStatuses || query._tag === "Failed"
+      ? undefined
+      : lastCounts?.byStatus;
 
   const conditions = (
     <FilterConditions
       multiple={multiple}
       match={options.match}
+      matchCounts={counts}
       order={options.order}
       statuses={statuses}
-      loadingStatuses={!multiple && waitingForCounts}
+      loadingStatuses={loadingStatuses}
+      filtered={options.tags !== undefined}
       onClear={onClear}
       onChange={onChange}
     />
@@ -137,9 +140,7 @@ export const ImageFilters = ({
       {showFilters && (
         <>
           <TagRailSlot>{rail}</TagRailSlot>
-          <MatchCountsContext value={matchCounts}>
-            {conditions}
-          </MatchCountsContext>
+          {conditions}
         </>
       )}
       {error}

@@ -312,6 +312,29 @@ const pathWithTags = (...names: string[]) => {
 const labels = (canvas: HTMLElement) =>
   RESOURCES[toLocale(canvas.ownerDocument.documentElement.lang)].translation;
 
+/** 名前がその文言で始まるか。 */
+const startsWith =
+  (label: string) =>
+  (name: string): boolean =>
+    name.startsWith(label);
+
+/** 絞り込みの条件の Popover を開き、その中を返す。 */
+const openConditions = async (canvasElement: HTMLElement) => {
+  const label = labels(canvasElement)["listFilter.conditions"];
+
+  (
+    await within(canvasElement).findByRole("button", {
+      name: startsWith(label),
+    })
+  ).click();
+
+  return within(
+    await within(canvasElement.ownerDocument.body).findByRole("dialog", {
+      name: label,
+    }),
+  );
+};
+
 const holdResponses =
   (pending: (input: ImageListOptions) => boolean) => (): FakeRoutes => {
     const { routes } = createImageRoutes(taggedLibrary);
@@ -336,7 +359,7 @@ export const LoadingWithMatchingImages: Story = {
       ({ tags: selected }) => Array.isArray(selected) && selected.length === 2,
     ),
   },
-  /** 夕景に山を加え、読み込み済みの画像と未確定の枚数を表示する。 */
+  /** 夕景に山を加え、読み込み済みの画像を表示し、一致条件には枚数を添えない。 */
   play: async ({ canvas, canvasElement }) => {
     const text = labels(canvasElement);
 
@@ -366,7 +389,15 @@ export const LoadingWithMatchingImages: Story = {
       items.length,
     );
     await expect(items.every((image) => preview.contains(image))).toBe(true);
-    await expect(await canvas.findAllByText("–")).toHaveLength(2);
+
+    const conditions = await openConditions(canvasElement);
+
+    await expect(
+      conditions.getByRole("radio", { name: text["listFilter.matchAny"] }),
+    ).toBeVisible();
+    await expect(
+      conditions.getByRole("radio", { name: text["listFilter.matchAll"] }),
+    ).toBeVisible();
   },
 };
 
@@ -392,7 +423,9 @@ export const LoadingWithoutMatchingImages: Story = {
     await expect(
       await canvas.findByText(text["imageFilter.loadingStatus"]),
     ).toBeVisible();
-    await expect(canvas.queryByRole("term")).toBeNull();
+    await expect(
+      canvas.getByRole("button", { name: text["listFilter.conditions"] }),
+    ).toBeVisible();
     await expect(
       canvas.queryByRole("list", { name: text["images.title"] }),
     ).toBeNull();
@@ -404,7 +437,7 @@ export const LoadingMatchMode: Story = {
     path: pathWithTags("山", "夕景"),
     createRoutes: holdResponses(({ match }) => match === "all"),
   },
-  /** すべて含むに切り替え、画像の応答を待つ間も両方の枚数を表示する。 */
+  /** 絞り込みの条件ですべて含むに切り替え、画像の応答を待つ間も両方の枚数を表示する。 */
   play: async ({ canvas, canvasElement }) => {
     const text = labels(canvasElement);
     await canvas.findByRole("list", {
@@ -412,17 +445,21 @@ export const LoadingMatchMode: Story = {
       name: text["images.title"],
     });
 
-    const all = await canvas.findByRole("radio", {
-      name: text["listFilter.matchAll"],
-      description: /\d/v,
+    const conditions = await openConditions(canvasElement);
+
+    const all = await conditions.findByRole("radio", {
+      name: startsWith(text["listFilter.matchAll"]),
     });
 
+    await expect(all).toHaveAccessibleName(/\d/v);
     all.click();
     await canvas.findByRole("list", { busy: true, name: text["images.title"] });
     await expect(all).toBeChecked();
-    await expect(all).toHaveAccessibleDescription(/\d/v);
+    await expect(all).toHaveAccessibleName(/\d/v);
     await expect(
-      canvas.getByRole("radio", { name: text["listFilter.matchAny"] }),
-    ).toHaveAccessibleDescription(/\d/v);
+      conditions.getByRole("radio", {
+        name: startsWith(text["listFilter.matchAny"]),
+      }),
+    ).toHaveAccessibleName(/\d/v);
   },
 };

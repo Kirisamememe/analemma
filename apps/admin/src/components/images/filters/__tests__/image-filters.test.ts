@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { afterEach, expect, test } from "bun:test";
 
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
@@ -10,6 +10,16 @@ afterEach(cleanup);
 const shore = { id: "019b0000-0000-7000-8000-00000000000a", name: "海" };
 const dusk = { id: "019b0000-0000-7000-8000-00000000000b", name: "夕景" };
 const print = { id: "019b0000-0000-7000-8000-00000000000c", name: "プリント" };
+
+const conditions = (): HTMLElement =>
+  screen.getByRole("button", { name: /^絞り込みの条件/v });
+
+/** 絞り込みの条件の Popover を開き、その中を返す。 */
+const openConditions = async (user: UserEvent): Promise<HTMLElement> => {
+  await user.click(conditions());
+
+  return screen.findByRole("dialog", { name: "絞り込みの条件" });
+};
 
 test("チップには全画像の枚数、複数選んだ一致条件には各条件の枚数が付き、解除すると全件に戻る", async () => {
   const server = createImageRoutes({
@@ -32,22 +42,26 @@ test("チップには全画像の枚数、複数選んだ一致条件には各�
   });
 
   const sea = screen.getByRole("button", { name: "海", description: "2枚" });
+  expect(conditions().textContent).toContain("変換失敗 1");
   await user.click(sea);
-  const statuses = await screen.findByLabelText("画像の状態別枚数");
   await waitFor(() => {
-    expect(within(statuses).queryByText("変換失敗")).toBeNull();
+    expect(conditions().textContent).toBe("絞り込みの条件公開中 1非公開 1");
   });
   await user.click(
     screen.getByRole("button", { name: "夕景", description: "51枚" }),
   );
-  await screen.findByRole("radio", {
-    name: "いずれかを含む",
-    description: "52枚",
+  await waitFor(() => {
+    expect(conditions().textContent).toBe("絞り込みの条件いずれかのタグを含む");
+  });
+  let dialog = await openConditions(user);
+  await within(dialog).findByRole("radio", {
+    name: "いずれかを含む 52枚",
     checked: true,
   });
   await user.click(
-    screen.getByRole("radio", { name: "すべて含む", description: "1枚" }),
+    within(dialog).getByRole("radio", { name: "すべて含む 1枚" }),
   );
+  await user.keyboard("{Escape}");
 
   const image = await screen.findByRole("link", {
     name: /港$/v,
@@ -55,10 +69,14 @@ test("チップには全画像の枚数、複数選んだ一致条件には各�
   });
 
   expect(image).toBeDefined();
+  expect(conditions().textContent).toBe("絞り込みの条件すべてのタグを含む");
   await user.click(screen.getByRole("button", { name: "プリント" }));
   await screen.findByRole("heading", { name: "条件に合う画像がありません" });
-  await user.click(screen.getByRole("button", { name: "絞り込みを解除" }));
-  expect(document.activeElement).toBe(all);
+  dialog = await openConditions(user);
+  await user.click(
+    within(dialog).getByRole("button", { name: "絞り込みを解除" }),
+  );
+  expect(document.activeElement === all).toBe(true);
   expect(
     await screen.findByRole("button", { name: "さらに読み込む" }),
   ).toBeDefined();
@@ -83,20 +101,52 @@ test("タグを個別に外す間は一致条件を保ち、解除またはタ�
   const user = userEvent.setup();
   const sea = await screen.findByRole("button", { name: shore.name });
   const evening = screen.getByRole("button", { name: dusk.name });
+
+  const matchAll = async () => {
+    const dialog = await openConditions(user);
+    await user.click(
+      within(dialog).getByRole("radio", { name: /^すべて含む/v }),
+    );
+    await user.keyboard("{Escape}");
+  };
+
+  const expectMatch = async (name: RegExp) => {
+    const dialog = await openConditions(user);
+    await within(dialog).findByRole("radio", { name, checked: true });
+    await user.keyboard("{Escape}");
+  };
+
   await user.click(sea);
   await user.click(evening);
-  await user.click(await screen.findByRole("radio", { name: "すべて含む" }));
+  await matchAll();
   await user.click(evening);
-  expect(screen.queryByRole("radio", { name: "すべて含む" })).toBeNull();
+  await waitFor(() => {
+    expect(conditions().textContent).not.toContain("タグを含む");
+  });
   await user.click(evening);
-  await screen.findByRole("radio", { name: "すべて含む", checked: true });
+  await expectMatch(/^すべて含む/v);
 
-  for (const name of ["絞り込みを解除", "タグ無し", "すべて"]) {
-    await user.click(screen.getByRole("button", { name }));
+  const resets = [
+    async () => {
+      const dialog = await openConditions(user);
+      await user.click(
+        within(dialog).getByRole("button", { name: "絞り込みを解除" }),
+      );
+    },
+    async () => {
+      await user.click(screen.getByRole("button", { name: "タグ無し" }));
+    },
+    async () => {
+      await user.click(screen.getByRole("button", { name: "すべて" }));
+    },
+  ];
+
+  for (const reset of resets) {
+    await reset();
     await user.click(sea);
     await user.click(evening);
-    await screen.findByRole("radio", { name: "いずれかを含む", checked: true });
-    await user.click(screen.getByRole("radio", { name: "すべて含む" }));
+    await expectMatch(/^いずれかを含む/v);
+    await matchAll();
   }
 });
 
