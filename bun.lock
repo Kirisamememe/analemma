@@ -140,6 +140,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@analemma/markdown-parser": "workspace:*",
+        "@analemma/markdown-theme": "workspace:*",
         "@codemirror/commands": "6.11.2",
         "@codemirror/language": "6.13.1",
         "@codemirror/state": "6.7.6",
@@ -189,6 +190,13 @@
         "@types/bun": "1.4.5",
       },
     },
+    "packages/markdown-theme": {
+      "name": "@analemma/markdown-theme",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@types/bun": "1.4.5",
+      },
+    },
     "packages/ui": {
       "name": "@analemma/ui",
       "dependencies": {
@@ -233,6 +241,8 @@
     "@analemma/markdown-html": ["@analemma/markdown-html@workspace:packages/markdown-html"],
 
     "@analemma/markdown-parser": ["@analemma/markdown-parser@workspace:packages/markdown-parser"],
+
+    "@analemma/markdown-theme": ["@analemma/markdown-theme@workspace:packages/markdown-theme"],
 
     "@analemma/server": ["@analemma/server@workspace:apps/server"],
 

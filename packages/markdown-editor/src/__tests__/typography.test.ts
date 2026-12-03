@@ -67,6 +67,17 @@ const pxAt16 = (value: string): number | undefined => {
     return unit === undefined ? undefined : unit * Number(multiple["count"]);
   }
 
+  const difference = /^calc\((?<left>.+) - (?<right>.+)\)$/v.exec(
+    value,
+  )?.groups;
+
+  if (difference !== undefined) {
+    const left = pxAt16(difference["left"] ?? "");
+    const right = pxAt16(difference["right"] ?? "");
+
+    return left === undefined || right === undefined ? undefined : left - right;
+  }
+
   const length = /^(?<amount>-?\d+(?:\.\d+)?)(?<unit>rem|px)$/v.exec(
     value,
   )?.groups;
