@@ -99,52 +99,54 @@ describe("部品に置き換えて描く表", () => {
     ).toMatchObject([
       {
         context: ["quote", "quote"],
-        source: "A | B\n:--- | ---:\n|a\\|b | > c",
+        source: "|A | B\n|:--- | ---:\n|a\\|b | > c",
       },
     ]);
   });
 
-  test("列を空白でそろえた表の先頭のセルに記号があっても、公開時と同じ行を描くこと", () => {
-    const doc =
-      ">   備考 | 価格\n> -----: | ---:\n>      - | 100\n>     >5 | 500\n>   通常 | 200";
+  test.each(["> -----: | ---:", ">      - | -"])(
+    "列を空白でそろえた表で区切りや先頭のセルが箇条書きの記号と同じでも、公開時と同じ行を描くこと(%s)",
+    (delimiter) => {
+      const doc = `>   備考 | 価格\n${delimiter}\n>      - | 100\n>     >5 | 500\n>   通常 | 200`;
 
-    const state = EditorState.create({
-      doc,
-      extensions: [markdownLanguage.extension, definitions],
-    });
+      const state = EditorState.create({
+        doc,
+        extensions: [markdownLanguage.extension, definitions],
+      });
 
-    const rows = [
-      ["備考", "価格"],
-      ["-", "100"],
-      [">5", "500"],
-      ["通常", "200"],
-    ];
+      const rows = [
+        ["備考", "価格"],
+        ["-", "100"],
+        [">5", "500"],
+        ["通常", "200"],
+      ];
 
-    expect(publicTreeOf(doc)).toMatchObject({
-      children: [
-        {
-          type: "blockquote",
-          children: [
-            {
-              type: "table",
-              children: rows.map((row) => ({
-                children: row.map((value) => ({ children: [{ value }] })),
-              })),
-            },
-          ],
-        },
-      ],
-    });
+      expect(publicTreeOf(doc)).toMatchObject({
+        children: [
+          {
+            type: "blockquote",
+            children: [
+              {
+                type: "table",
+                children: rows.map((row) => ({
+                  children: row.map((value) => ({ children: [{ value }] })),
+                })),
+              },
+            ],
+          },
+        ],
+      });
 
-    const drawn = planTableBlocks(state, false).flatMap(({ source }) => {
-      const table = drawingOf({ source, names: state.field(definitions) });
-      return [...(table?.cells.values() ?? [])].map((row) =>
-        row.map((cell) => cell.map((run) => run.text).join("")),
-      );
-    });
+      const drawn = planTableBlocks(state, false).flatMap(({ source }) => {
+        const table = drawingOf({ source, names: state.field(definitions) });
+        return [...(table?.cells.values() ?? [])].map((row) =>
+          row.map((cell) => cell.map((run) => run.text).join("")),
+        );
+      });
 
-    expect(drawn).toEqual(rows);
-  });
+      expect(drawn).toEqual(rows);
+    },
+  );
 
   test("長い本文の終わりにある表も、置き換えること", () => {
     const head = "本文の段落。\n\n".repeat(600);

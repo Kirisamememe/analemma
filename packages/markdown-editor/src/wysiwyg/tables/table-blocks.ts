@@ -39,9 +39,7 @@ const tableSource = (state: EditorState, node: SyntaxNode): string => {
   for (let child = node.firstChild; child !== null; child = child.nextSibling) {
     if (child.name !== "QuoteMark") {
       const line = state.sliceDoc(child.from, child.to);
-      lines.push(
-        child.name === "TableRow" && !line.startsWith("|") ? `|${line}` : line,
-      );
+      lines.push(line.startsWith("|") ? line : `|${line}`);
     }
   }
 
