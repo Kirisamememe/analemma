@@ -14,14 +14,25 @@ const ELBOW = [
   "@max-3xs/nested-form:w-nested-branch",
 ];
 
+const fieldDot = tv({
+  base: [
+    "absolute -inset-e-1.75 -bottom-1.25 size-2",
+    "rounded-full border-2 bg-surface @max-3xs/nested-form:hidden",
+  ],
+});
+
 const nestLine = tv({
   base: PARENT_COLUMN,
   variants: {
     shape: {
-      gapUnderGroup: "relative block h-4 w-0 border-s-2",
-      gapUnderRepeat: "relative block h-6 w-0 border-s-2",
+      gapUnderGroup: "relative block h-6 w-0 border-s-2",
+      gapUnderRepeat: "relative block h-8 w-0 border-s-2",
       through: "absolute inset-y-0 border-s-2",
       lead: "relative grow self-start border-s-2",
+      elbowToField: [
+        "absolute top-0 h-3 w-2 rounded-es-control border-s-2 border-b-2",
+        "@max-3xs/nested-form:w-1",
+      ],
       elbowToHeading: [
         ...ELBOW,
         "h-3.75 @max-3xs/nested-form:h-nested-heading",
@@ -43,6 +54,7 @@ type NestLineProps = {
 /** 入れ子のまとまりの、親の列を通る線と、子へつなぐ枝。 */
 export const NestLine = ({ shape }: NestLineProps): ReactNode => (
   <span aria-hidden="true" className={nestLine({ shape })}>
+    {shape === "elbowToField" && <span className={fieldDot()} />}
     {shape === "elbowToAdd" && (
       <span className="absolute inset-x-0 top-0 -bottom-px rounded-es-control border-s-2 border-b-2" />
     )}

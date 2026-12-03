@@ -53,6 +53,7 @@ export const BORDER_CLASSES: Readonly<Record<string, readonly string[]>> = {
     "border-danger",
   ],
   "apps/admin/src/features/page-modules/ui/nest-line.tsx": [
+    "border-2",
     "border-s-2",
     "border-b-2",
   ],

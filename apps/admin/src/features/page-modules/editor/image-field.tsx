@@ -1,8 +1,6 @@
 import { type ReactNode, useId } from "react";
 
-import { Cluster, Text } from "@analemma/ui/layout";
-import { Icon } from "@analemma/ui/primitives/graphics";
-
+import { ImageFieldNotice } from "../ui/image-field-notice";
 import { ImageFieldPanel } from "../ui/image-field-panel";
 import { type ImageFieldInput, useImageField } from "./hooks/use-image-field";
 
@@ -53,14 +51,14 @@ export const ImageField = (props: ImageFieldProps): ReactNode => {
               query={query}
               level={3}
               loading="list"
+              errorLayout="embedded"
               retryRef={retryRef}
               failedTitle={t("imageDetail.loadFailed")}
             >
               {() => (
-                <Cluster gap={2}>
-                  <Icon name="image-off" />
-                  <Text>{t("pageModuleEditor.missingImage")}</Text>
-                </Cluster>
+                <ImageFieldNotice
+                  message={t("pageModuleEditor.missingImage")}
+                />
               )}
             </QueryContent>
           )

@@ -15,7 +15,7 @@ type BranchProps = {
   /** 線を引く親のまとまり。 */
   parent: "group" | "repeat";
   /** 枝をつなぐ先。 */
-  target?: "heading" | "item" | "add" | undefined;
+  target?: "field" | "heading" | "item" | "add" | undefined;
   /** 親の最後の子か。 */
   isLast?: boolean;
   /** 追加のボタンの下に出して、読み上げにも知らせる補足。 */

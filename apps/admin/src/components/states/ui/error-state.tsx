@@ -15,6 +15,7 @@ const errorState = tv({
     layout: {
       inline: "rounded-surface border px-6 py-12",
       screen: "py-12",
+      embedded: "gap-3",
     },
   },
 });
@@ -38,8 +39,8 @@ type ErrorStateProps = {
   description?: string | undefined;
   /** 見出しのレベル。 */
   level: 1 | 2 | 3;
-  /** 置く場所(一覧の中か、画面の中身の全体か)。 */
-  layout: "inline" | "screen";
+  /** 置く場所(一覧の中か、画面の中身の全体か、親の枠の中か)。 */
+  layout: "inline" | "screen" | "embedded";
   /** 取り直しているか。 */
   isRetrying: boolean;
   /** 取り直す関数。 */
