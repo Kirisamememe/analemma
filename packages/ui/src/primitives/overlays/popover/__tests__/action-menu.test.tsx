@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, mock, test } from "bun:test";
 
@@ -9,83 +9,62 @@ import {
 
 afterEach(cleanup);
 
-type Action = "save" | "unpublish" | "delete";
+type Action = "publish" | "unpublish";
 
 const ITEMS: readonly ActionMenuItem<Action>[] = [
-  {
-    id: "save",
-    label: "非公開で保存",
-    icon: "eye-off",
-    description: "題を付けると保存できます",
-    isDisabled: true,
-  },
+  { id: "publish", label: "公開する", icon: "globe" },
   { id: "unpublish", label: "非公開にする", icon: "eye-off" },
-  {
-    id: "delete",
-    label: "削除する",
-    icon: "trash-2",
-    danger: true,
-    separated: true,
-  },
 ];
 
-const openMenu = async (
-  items: readonly ActionMenuItem<Action>[],
-  onAction: (id: Action) => void = () => {},
-): Promise<HTMLElement> => {
-  render(<ActionMenu items={items} label="「冬」の操作" onAction={onAction} />);
-  await userEvent.click(screen.getByRole("button", { name: "「冬」の操作" }));
-
-  return screen.findByRole("menu", { name: "「冬」の操作" });
-};
+const trigger = (): HTMLElement =>
+  screen.getByRole("button", { name: /^「冬」の操作/v });
 
 describe("ActionMenu", () => {
   test("選んだ操作の値を渡し、メニューを閉じて、開いたボタンに focus を戻す", async () => {
     const onAction = mock((_id: Action) => {});
-    await openMenu(ITEMS, onAction);
-
-    await userEvent.click(screen.getByRole("menuitem", { name: "削除する" }));
-
-    expect(onAction.mock.calls).toEqual([["delete"]]);
-    expect(screen.queryByRole("menu")).toBeNull();
-    expect(document.activeElement).toBe(
-      screen.getByRole("button", { name: "「冬」の操作" }),
+    render(
+      <ActionMenu items={ITEMS} label="「冬」の操作" onAction={onAction} />,
     );
-  });
 
-  test("押せない操作は、補足を説明として伝え、選んでも値を渡さない", async () => {
-    const onAction = mock((_id: Action) => {});
-    await openMenu(ITEMS, onAction);
+    await userEvent.click(trigger());
+    await screen.findByRole("menu", { name: "「冬」の操作" });
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "非公開にする" }),
+    );
 
-    const save = screen.getByRole("menuitem", {
-      name: "非公開で保存",
-      description: "題を付けると保存できます",
-    });
-
-    await userEvent.click(save);
-
-    expect(save.getAttribute("aria-disabled")).toBe("true");
-    expect(onAction).not.toHaveBeenCalled();
+    expect(onAction.mock.calls).toEqual([["unpublish"]]);
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(trigger());
   });
 
   test("Escape で、操作を選ばずに閉じる", async () => {
     const onAction = mock((_id: Action) => {});
-    await openMenu(ITEMS, onAction);
+    render(
+      <ActionMenu items={ITEMS} label="「冬」の操作" onAction={onAction} />,
+    );
 
+    await userEvent.click(trigger());
+    await screen.findByRole("menu", { name: "「冬」の操作" });
     await userEvent.keyboard("{Escape}");
 
     expect(screen.queryByRole("menu")).toBeNull();
     expect(onAction).not.toHaveBeenCalled();
   });
 
-  test("区切りは前に操作があるときだけ入れ、先頭の操作の前には入れない", async () => {
-    const menu = await openMenu(ITEMS);
+  test("送っている間は、待っていることを伝え、ボタンを押してもメニューを開かない", async () => {
+    render(
+      <ActionMenu
+        items={ITEMS}
+        label="「冬」の操作"
+        onAction={() => {}}
+        isPending
+        pendingLabel="送信中"
+      />,
+    );
 
-    expect(within(menu).getAllByRole("separator")).toHaveLength(1);
+    await userEvent.click(trigger());
 
-    cleanup();
-    const onlyDelete = await openMenu(ITEMS.slice(2));
-
-    expect(within(onlyDelete).queryAllByRole("separator")).toHaveLength(0);
+    expect(screen.getByRole("progressbar", { name: "送信中" })).toBeDefined();
+    expect(screen.queryByRole("menu")).toBeNull();
   });
 });

@@ -1,43 +1,30 @@
-import { Fragment, type ReactNode } from "react";
-import {
-  Menu,
-  MenuItem,
-  MenuTrigger,
-  Popover,
-  Separator,
-  Text,
-} from "react-aria-components";
+import type { ReactNode } from "react";
+import { Menu, MenuItem, MenuTrigger } from "react-aria-components";
 
-import { Button } from "@analemma/ui/primitives/button";
+import { Button, type PendingState } from "@analemma/ui/primitives/button";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
-import { overlayPanel } from "@analemma/ui/primitives/overlays/overlay-panel-style";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
+import { PopoverPanel } from "./popover-panel";
+
 const actionMenu = tv({
   slots: {
-    popover: [
-      "z-overlay w-56 max-w-full overflow-y-auto overscroll-contain",
-      "rounded-control",
-      overlayPanel({ animated: true }),
+    menu: [
+      "flex min-h-0 flex-col gap-1 p-1 outline-hidden",
+      "overflow-y-auto overscroll-contain",
     ],
-    menu: "flex flex-col gap-1 p-1 outline-hidden",
     item: [
       "flex cursor-default items-start gap-2",
       "rounded-xs px-2 py-1 text-fg outline-hidden",
-      "is-hovered:state-hover is-focus-shown:focus-ring-inset is-pressed:state-pressed is-disabled:text-fg-muted",
+      "is-hovered:state-hover is-focus-shown:focus-ring-inset is-pressed:state-pressed",
     ],
     mark: "flex h-5 shrink-0 items-center",
-    text: "flex min-w-0 grow flex-col wrap-anywhere",
-    description: "text-fg-muted",
-    separator: "-mx-1 separator-t",
-  },
-  variants: {
-    danger: { true: { item: "text-danger", mark: "text-danger" } },
+    label: "min-w-0 grow wrap-anywhere",
   },
 });
 
-const { popover, menu, mark, text, description, separator } = actionMenu();
+const { menu, item, mark, label: labelStyle } = actionMenu();
 
 /** メニューに並べる操作の1つ。 */
 export type ActionMenuItem<Id extends string> = {
@@ -47,17 +34,10 @@ export type ActionMenuItem<Id extends string> = {
   readonly label: string;
   /** 名前の前に添えるアイコン。 */
   readonly icon: IconName;
-  /** 名前の下に添える補足。 */
-  readonly description?: string | undefined;
-  /** 押せないか。 */
-  readonly isDisabled?: boolean | undefined;
-  /** 取り消せない操作か(赤で出す)。 */
-  readonly danger?: boolean | undefined;
-  /** 前の操作との間に区切りを入れるか。 */
-  readonly separated?: boolean | undefined;
 };
 
-type ActionMenuProps<Id extends string> = {
+/** `ActionMenu` に渡す値。 */
+type ActionMenuProps<Id extends string> = PendingState & {
   /** 開くボタンとメニューの名前(読み上げ)。 */
   label: string;
   /** 並べる操作。 */
@@ -74,64 +54,50 @@ export const ActionMenu = <Id extends string>({
   items,
   onAction,
   defaultOpen = false,
+  isPending = false,
+  pendingLabel,
 }: ActionMenuProps<Id>): ReactNode => {
+  const pending = pendingLabel === undefined ? {} : { isPending, pendingLabel };
+
   const act = (key: string | number) => {
-    const chosen = items.find((item) => item.id === key);
+    const chosen = items.find(({ id }) => id === key);
 
     if (chosen) onAction(chosen.id);
   };
 
-  const entries = items.map((item, index) => ({
-    item,
-    separated: index > 0 && item.separated === true,
-  }));
-
   return (
     <MenuTrigger defaultOpen={defaultOpen}>
-      <Button tone="quiet" size="sm" icon="ellipsis" aria-label={label} />
-      <Popover className={popover()} offset={4} placement="bottom end">
-        {({ isExiting }) => (
+      <Button
+        tone="quiet"
+        size="sm"
+        icon="ellipsis"
+        aria-label={label}
+        {...pending}
+      />
+      <PopoverPanel width="menu" placement="bottom end">
+        {(isExiting) => (
           <Menu
             aria-label={label}
             className={menu()}
             inert={isExiting}
+            items={items}
             onAction={act}
           >
-            {entries.map(({ item, separated }) => (
-              <Fragment key={item.id}>
-                {separated && <Separator className={separator()} />}
-                <MenuItem
-                  className={typography({
-                    role: "body",
-                    className: actionMenu({ danger: item.danger }).item(),
-                  })}
-                  id={item.id}
-                  isDisabled={item.isDisabled === true}
-                  textValue={item.label}
-                >
-                  <span aria-hidden="true" className={mark()}>
-                    <Icon name={item.icon} />
-                  </span>
-                  <span className={text()}>
-                    <Text slot="label">{item.label}</Text>
-                    {item.description !== undefined && (
-                      <Text
-                        className={typography({
-                          role: "caption",
-                          className: description(),
-                        })}
-                        slot="description"
-                      >
-                        {item.description}
-                      </Text>
-                    )}
-                  </span>
-                </MenuItem>
-              </Fragment>
-            ))}
+            {(action) => (
+              <MenuItem
+                className={typography({ role: "body", className: item() })}
+                id={action.id}
+                textValue={action.label}
+              >
+                <span aria-hidden="true" className={mark()}>
+                  <Icon name={action.icon} />
+                </span>
+                <span className={labelStyle()}>{action.label}</span>
+              </MenuItem>
+            )}
           </Menu>
         )}
-      </Popover>
+      </PopoverPanel>
     </MenuTrigger>
   );
 };
