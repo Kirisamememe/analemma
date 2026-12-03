@@ -124,7 +124,7 @@ type ButtonProps = ButtonContent &
     iconWeight?: "regular" | "bold";
     /** 角の丸み。 */
     rounded?: "control" | "xs" | "full" | "end";
-    /** 中身を切り詰めて縮めるか。 */
+    /** 親の幅に合わせて縮められるようにするか。 */
     shrink?: boolean;
     /** 送信先のフォームの ID。 */
     form?: string | undefined;

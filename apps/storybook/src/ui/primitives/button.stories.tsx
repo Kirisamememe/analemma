@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
@@ -14,6 +14,9 @@ const meta = {
 export default meta;
 
 type Story = StoryObj<typeof meta>;
+
+const LONG_LABEL =
+  "枠の幅より長い文言。縮めないボタンは枠からはみ出し、縮めるボタンは枠に収まって、収まらない分を省略する";
 
 export const Primary: Story = { args: { tone: "primary" } };
 
@@ -156,6 +159,29 @@ export const PendingWidth: Story = {
         />
       </Stack>
     </Cluster>
+  ),
+};
+
+export const ShrinkWidth: Story = {
+  parameters: { stage: "fill" },
+  /** 縮めないボタン(上)と縮めるボタン(下)を、決めた幅の枠の中で見比べる見本。 */
+  render: () => (
+    <Stack gap={2}>
+      <Cluster wrap={false}>
+        <Button size="sm">
+          <Text as="span" truncate>
+            {LONG_LABEL}
+          </Text>
+        </Button>
+      </Cluster>
+      <Cluster wrap={false}>
+        <Button shrink size="sm">
+          <Text as="span" truncate>
+            {LONG_LABEL}
+          </Text>
+        </Button>
+      </Cluster>
+    </Stack>
   ),
 };
 
