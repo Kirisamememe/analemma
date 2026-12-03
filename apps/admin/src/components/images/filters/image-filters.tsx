@@ -8,7 +8,8 @@ import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { toggleTag } from "@/components/list-filters/logic/tag-selection";
 import { TagFilter } from "@/components/list-filters/tag-filter";
-import { ListBand } from "@/components/list-filters/ui/list-band";
+import { FilterBand } from "@/components/list-filters/ui/filter-band";
+import { TagRailSlot } from "@/components/list-filters/ui/tag-rail-slot";
 import { ErrorState } from "@/components/states/ui/error-state";
 import { useTranslate } from "@/i18n/use-translate";
 import {
@@ -126,16 +127,16 @@ export const ImageFilters = ({
   );
 
   return (
-    <ListBand variant="toolbar">
+    <FilterBand>
       {showFilters && (
         <>
-          <ListBand variant="tagRailSlot">{rail}</ListBand>
+          <TagRailSlot>{rail}</TagRailSlot>
           <MatchCountsContext value={matchCounts}>
             {conditions}
           </MatchCountsContext>
         </>
       )}
       {error}
-    </ListBand>
+    </FilterBand>
   );
 };

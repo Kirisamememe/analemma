@@ -1,10 +1,9 @@
 import { type ReactNode, useState } from "react";
 
 import { Text } from "@analemma/ui/layout";
-import { ScrollView } from "@analemma/ui/primitives/navigation";
 
 import { searchChoices } from "./logic/search-choices";
-import { ListBand } from "./ui/list-band";
+import { SuggestionList } from "./ui/suggestion-list";
 
 import { TagSearchField } from "@/components/tags/tag-search-field";
 import { TagSuggestion } from "@/components/tags/ui/tag-suggestion";
@@ -46,38 +45,28 @@ export const FilterPicker = ({
   const [query, setQuery] = useState("");
   const filtered = searchChoices(choices, { query, searchable });
 
+  const search = searchable ? (
+    <TagSearchField value={query} onChange={setQuery} />
+  ) : undefined;
+
   return (
-    <>
-      {searchable && (
-        <ListBand variant="search">
-          <TagSearchField value={query} onChange={setQuery} />
-        </ListBand>
+    <SuggestionList label={t("listFilter.tags")} search={search}>
+      {filtered.map(({ id, name, selected, pinned, count }) => (
+        <TagSuggestion
+          key={id}
+          id={id}
+          name={name}
+          selected={selected}
+          pinned={pinned}
+          detail={countLabel(count)}
+          onPick={onPick}
+        />
+      ))}
+      {filtered.length === 0 && (
+        <Text variant="caption" tone="muted">
+          {t("listFilter.noTags")}
+        </Text>
       )}
-      <ScrollView
-        orientation="vertical"
-        inset="popover"
-        label={t("listFilter.tags")}
-        maxHeight={256}
-      >
-        <ListBand variant={searchable ? "searchResults" : "suggestions"}>
-          {filtered.map(({ id, name, selected, pinned, count }) => (
-            <TagSuggestion
-              key={id}
-              id={id}
-              name={name}
-              selected={selected}
-              pinned={pinned}
-              detail={countLabel(count)}
-              onPick={onPick}
-            />
-          ))}
-          {filtered.length === 0 && (
-            <Text variant="caption" tone="muted">
-              {t("listFilter.noTags")}
-            </Text>
-          )}
-        </ListBand>
-      </ScrollView>
-    </>
+    </SuggestionList>
   );
 };

@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { CountBadge } from "@analemma/ui/primitives/graphics";
 
-import { ListBand } from "@/components/list-filters/ui/list-band";
+import { FilterBand } from "@/components/list-filters/ui/filter-band";
 import { ListChoices } from "@/components/list-filters/ui/list-choices";
 import { ListConditions } from "@/components/list-filters/ui/list-conditions";
 import { TagChoice } from "@/components/list-filters/ui/tag-choice";
@@ -20,7 +20,7 @@ export const Filter: StoryObj = {
     const [match, setMatch] = useState<"any" | "all">("any");
 
     return (
-      <ListBand variant="toolbar">
+      <FilterBand>
         <TagRail
           title="タグで絞り込み"
           moreLabel="その他のタグ"
@@ -84,7 +84,7 @@ export const Filter: StoryObj = {
             />
           }
         />
-      </ListBand>
+      </FilterBand>
     );
   },
 };
