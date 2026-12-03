@@ -79,7 +79,9 @@
 - GitHub の Copilot のレビューは、ユーザーが頼んだときだけ使う。
 - 選んだ観点のすべてで LGTM 相当になり、CI(`check`・`commit-messages`)が通ったら(画面や操作を変える PR は、ユーザーの承認も受けたら)、エージェントが子のブランチをフェーズのブランチへ merge してよい。LGTM 相当は、選んだ観点のすべてで LGTM になるか、上限の回数で残った重要度が高と中の指摘を、退けるか、「割り切ったこと」に書くか、ユーザーの答えに従って片付けた状態を指す。merge する前に、PR の本文に「## エージェントが判断したこと」の節を書き(merge の方法も書く。形は `.github/pull_request_template.md`)、label `agent-merged` を付ける。
 - merge の前に、子のブランチを base の先端にそろえる(ruleset が求める)。`git fetch` して `origin/phase/<番号>` に rebase し、`--force-with-lease` で push して、CI が通ってから merge する。GitHub の「Update branch」で merge commit を作らない。
-- merge した担当は、そのあとのフェーズのブランチへの push の CI(`check`)が通るまで見届け、落ちたら直す。通ったら、フェーズのブランチから `develop` と `staging<番号>` へ、それぞれ PR を出して merge commit で入れる(続けて子のブランチを merge するなら、最後の1回でよい)。
+- merge した担当は、そのあとのフェーズのブランチへの push の CI(`check`)が通るまで見届け、落ちたら直す。子の PR を merge するたびに `develop` や `staging<番号>` へ反映することはしない。
+- 作業が一段落したら、エージェントが前回の反映以降の変更・反映元の SHA・DB の変更の有無をまとめて示し、どの環境へ反映するか、今回は見送るかをユーザーに確認する。承認を受けた環境にだけ、フェーズか hotfix のブランチから `develop` または `staging<番号>` へ PR を出し、merge commit で入れる。返事が無ければ見送る。反映元が進んだら差分を示して確認し直す。手動での反映や再試行もユーザーの承認を受ける。
+- `develop` または `staging<番号>` への PR を merge した担当は、反映の成否を見届ける。反映されたコミットと管理画面・検証用のサイトの応答を確かめ、失敗したときは今動いている版と失敗した箇所をユーザーに知らせる。
 - 子のブランチがすべて入ったら、フェーズのブランチを「つながりと一貫性」の観点で1〜2回レビューする(`git fetch` し、手元の `phase/<番号>` を origin に合わせてから、`bun run review -- --perspective coherence --base origin/main --head phase/<番号>`)。フェーズの途中で流すときも、最後の子のブランチが入った後に流す回を残す。前の回の後に子のブランチが入ったら、`--full` を付ける。main への PR の「## エージェントが判断したこと」には、label `agent-merged` の PR ごとの判断を、PR へのリンク付きでまとめ、「つながりと一貫性」のレビューの結果を添える(形は同じ `.github/pull_request_template.md`)。main への merge は、ユーザーが判断する。
 
 ## 使わないもの
