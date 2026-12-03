@@ -6,6 +6,8 @@ import {
 } from "@/features/articles/queries/articles.query";
 import {
   toArticleDetail,
+  toArticleDraft,
+  toArticleListItem,
   toArticleSummary,
 } from "@/features/articles/to-article";
 
@@ -78,5 +80,57 @@ test("toArticleDetail は本文とタグを含む記事の形を返すこと", (
   expect(detail).toEqual({
     ...toArticleSummary(baseRow, sampleTags),
     body: baseRow.body,
+  });
+});
+
+test("toArticleListItem はカバーを幅の昇順で付け、画像が無いとき null にし、下書きを拒むこと", () => {
+  const coverId = baseRow.coverImageId ?? "";
+
+  const covers = new Map([
+    [
+      coverId,
+      [
+        { imageId: coverId, width: 1280, height: 960, fileKey: "large.avif" },
+        { imageId: coverId, width: 640, height: 480, fileKey: "small.avif" },
+      ],
+    ],
+  ]);
+
+  const published = {
+    ...baseRow,
+    status: "published" as const,
+    publishedAt: new Date("2026-12-01T02:00:00.000Z"),
+  };
+
+  expect(toArticleListItem(published, { tags: sampleTags, covers })).toEqual({
+    ...toArticleSummary(published, sampleTags),
+    status: "published",
+    cover: {
+      id: coverId,
+      deliveryImages: [
+        { width: 640, height: 480, url: `/media/${coverId}/640.avif` },
+        { width: 1280, height: 960, url: `/media/${coverId}/1280.avif` },
+      ],
+    },
+  });
+
+  expect(
+    toArticleListItem(published, { tags: sampleTags, covers: new Map() }).cover,
+  ).toBeNull();
+  expect(() =>
+    toArticleListItem(baseRow, { tags: sampleTags, covers }),
+  ).toThrow();
+});
+
+test("toArticleDraft は下書きの項目と本文の書き出しを返すこと", () => {
+  expect(
+    toArticleDraft(baseRow, { tags: sampleTags, covers: new Map() }),
+  ).toEqual({
+    id: baseRow.id,
+    title: baseRow.title,
+    updatedAt: "2026-12-01T01:00:00.000Z",
+    tags: sampleTags,
+    cover: null,
+    opening: "見出し 本文",
   });
 });

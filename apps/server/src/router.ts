@@ -5,11 +5,13 @@ import { contract } from "@analemma/contract";
 import type { RequestContext } from "@/context";
 import {
   addArticleTag,
+  countArticles,
   createArticle,
   deleteArticle,
   getArticle,
   getPublishedArticle,
   listArticles,
+  listDrafts,
   publishArticle,
   removeArticleTag,
   unpublishArticle,
@@ -97,6 +99,8 @@ export const router = implement(contract)
     admin: adminProcedures.router({
       articles: {
         list: listArticles,
+        drafts: listDrafts,
+        counts: countArticles,
         get: getArticle,
         create: createArticle,
         update: updateArticle,

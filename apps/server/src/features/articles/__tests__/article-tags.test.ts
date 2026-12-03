@@ -156,11 +156,11 @@ test("記事のタグは固定タグを先に、普通のタグは記事での�
 
   expect((await articles.get({ id: first.id })).tags).toEqual(expectedOrder);
 
-  const listed = (await articles.list({})).articles.find(
+  const listedDraft = (await articles.drafts()).drafts.find(
     ({ id }) => id === first.id,
   );
 
-  expect(listed?.tags).toEqual(expectedOrder);
+  expect(listedDraft?.tags).toEqual(expectedOrder);
 
   const updated = await articles.update({
     id: first.id,
@@ -177,6 +177,12 @@ test("記事のタグは固定タグを先に、普通のタグは記事での�
   const published = await articles.publish({ id: first.id });
 
   expect(published.tags).toEqual(expectedOrder);
+
+  const listed = (await articles.list({})).articles.find(
+    ({ id }) => id === first.id,
+  );
+
+  expect(listed?.tags).toEqual(expectedOrder);
 
   const unpublished = await articles.unpublish({ id: first.id });
 
@@ -221,6 +227,8 @@ test("記事一覧をタグ条件と公開状態の組み合わせで絞り込�
   await articles.addTag({ id: onlyAlpha.id, tagId: alpha.id });
   await articles.addTag({ id: both.id, tagId: alpha.id });
   await articles.addTag({ id: both.id, tagId: beta.id });
+  await articles.unpublish({ id: none.id });
+  await articles.unpublish({ id: onlyAlpha.id });
   await articles.publish({ id: both.id });
 
   expect(
@@ -245,7 +253,7 @@ test("記事一覧をタグ条件と公開状態の組み合わせで絞り込�
   expect(
     (
       await articles.list({
-        status: "draft",
+        statuses: ["unpublished"],
         tags: [alpha.id],
       })
     ).articles.map(({ id }) => id),

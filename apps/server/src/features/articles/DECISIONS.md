@@ -25,8 +25,11 @@
 
 ## 並び順
 
-- 管理用 API の一覧は、日時の新しい順(`datetime` の降順)、同じ時刻なら作った順の逆(時刻順の `uuidv7()` である ID の降順)に並べる。
-- 一覧は、本文(`body`)を読まない。
+- 管理用 API の一覧(`admin.articles.list`)は下書き(`draft`)を返さず、公開中(`published`)と非公開(`unpublished`)だけを返す。管理画面では下書きを別の棚に置き、並び順も返す形(本文の書き出し `opening` を含む)も一覧とは異なるため、下書きは `admin.articles.drafts` に分けた。
+- `admin.articles.list` の並び順は `written`(既定)と `published` から選べる。`written` は日時の新しい順(`datetime` の降順)、同じ時刻なら作った順の逆(時刻順の `uuidv7()` である ID の降順)に並べる。`published` は最後に公開した日時の新しい順(`publishedAt` の降順、null は最後)、同じなら `datetime` の降順・ID の降順に並べる。本文(`body`)は読まない。
+- `admin.articles.drafts` は下書きを `updatedAt` の降順、同じなら ID の降順に並べる。絞り込みは設けない。
+- 下書きの `opening` は `@analemma/markdown-parser` を使い、`src/platform/markdown/extract-opening.ts` で本文の Markdown を構文木にしてから、見出しや強調の記号・リンクの URL・画像・directive・コードの囲みを除いて地の文にし、空白を1つにつめて先頭160文字(サロゲートペアを割らない)を取り出す。本文が空なら空文字列にする。
+- `list` と `drafts` が返すカバー(`cover`)は、画像の公開状態を問わず1回の query でまとめて引き、記事ごとに引かない。カバーが未設定か画像が無い(消えた)ときは null にする。
 
 ## 削除
 
@@ -35,7 +38,7 @@
 ## 記事に付けるタグ
 
 - 記事に付けたタグは `article_tag_assignment` に持ち、管理用 API の一覧・取得・書き換え・公開状態の切り替えで `tags` として返す。並び順は `features/tags/queries/tag-order.query.ts` の `articleTagOrder` で決め、固定タグを先に、普通のタグはその型(記事)で付けている件数の多い順、同じ件数なら作った順(ID の昇順)にする。
-- 一覧(`list`)と取得(`get`)は、Drizzle の relational query 1回の SQL で記事の行と記事での並び順のタグを同じスナップショットから読む。ページ送りが無く1回の query に収まるため、2段階の読み取りや `repeatable read` トランザクションは使わない。
+- 取得(`get`)は、Drizzle の relational query 1回の SQL で記事の行と記事での並び順のタグを同じスナップショットから読む。一覧(`list`・`drafts`)は、記事とタグの読み取りに加えてカバー画像を1回の query でまとめて引くため、`repeatable read` の読み取り専用トランザクションで同じスナップショットから読む。
 - タグの付け外しは、記事の内容の保存とは別の procedure(`addTag`・`removeTag`)にする。記事の行をロックしてからタグの行に `FOR KEY SHARE` を取り、タグの削除と競合しても使用中のタグが消えないようにする。タグの付け外しでは `updatedAt` を進めない。
 - 書き換え・公開・非公開では、同じトランザクションの中で記事の行をロックしてタグを読み取ってから更新することで、タグの整合を保ちつつ書き込みだけが確定して 500 になるのを防ぐ。
 
