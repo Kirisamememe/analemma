@@ -6,6 +6,7 @@ import type {
   MarkdownIssue,
 } from "@analemma/markdown-parser";
 
+import { codeLanguageOf } from "./code-language";
 import type {
   DirectiveDefinition,
   DirectiveRender,
@@ -92,7 +93,10 @@ const fillNode = (
     return [
       {
         ...node,
-        properties: linkToAnchor(node, context.anchors),
+        properties: {
+          ...linkToAnchor(node, context.anchors),
+          ...codeLanguageOf(node),
+        },
         children: fillChildren(node.children, context),
       },
     ];

@@ -4,7 +4,7 @@
 
 - 本文は、`@analemma/markdown-parser` で解析する。この package は、その構文木を HTML の構文木(hast)と文字列にする。形式と全体の設計は [docs/design/editor.md](../../docs/design/editor.md) にある。
 - 特定の実行環境(Bun・Node・ブラウザ)にも、UI の framework にも依存しない。
-- このリポジトリのワークスペースのうち、import するのは `@analemma/markdown-parser` だけ。
+- このリポジトリのワークスペースのうち、import するのは `@analemma/markdown-parser` と `@analemma/markdown-theme` だけ。
 - directive の定義を、1つも持たない。本文で使える directive は、使う側が、定義として渡す。画像の directive(`::image`)の定義は、`@analemma/directives` にある。
 
 ## 使い方
@@ -35,7 +35,26 @@ const html = toHtml(tree);
 - 本文に書いた HTML は、許可した要素と属性だけが残る。`toHtml` が返す文字列は、そのまま差し込める。
 - directive の定義が返した要素は、許可の一覧を通らない。定義の中では、本文から来た値(属性)を、そのまま URL や script に入れない。
 - `footnotes` を渡さないと、脚注の見出しと、本文へ戻るリンクの名前は、英語になる。
-- 脚注の見出しには、class の `sr-only` が付く。画面から隠す CSS は、使う側が持つ。
+- コードブロックの `pre` には、言語の名前が `data-language` で付く(`<pre data-language="ts"><code class="language-ts">`)。
+- 脚注の見出しには、class の `sr-only` が付く。下の `style.css` が、画面から隠す。
+
+### 見た目
+
+HTML の見た目は、`style.css` にある。本文を包む要素に、class の `markdown` を付ける。
+
+```css
+@import "@analemma/markdown-html/style.css";
+```
+
+```html
+<article class="markdown"><!-- toHtml が返した文字列 --></article>
+```
+
+- 色・文字・間隔は、`@analemma/markdown-theme` の変数(`--markdown-*`)で置き直す。変数の一覧と既定の値は、その README にある。変数を置かなければ既定の値になるので、`theme.css` を読み込まなくても描ける。
+- 規則は、Tailwind の `components` の layer にあり、selector の詳細度は 0(`:where()`。疑似要素の規則は、要素1つ分)。`utilities` の layer の class と、layer の外の CSS が勝つ。layer の順は `style.css` の先頭で宣言しているので、Tailwind を使わなくても同じ順になる。
+- Tailwind の preflight を読み込んでも、見た目は変わらない。
+- コードブロックの言語の名前は、`data-language` から、コードブロックの右上に出す。
+- `style.css` は、`src/style/markdown-styles.ts` から作る。直したら、`bun --cwd=packages/markdown-html run generate` で作り直す。
 
 ### 誤り
 

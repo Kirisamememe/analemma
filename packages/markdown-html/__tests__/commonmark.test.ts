@@ -67,6 +67,17 @@ const expectations = {
     "313":
       '<ol>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b</p>\n</li>\n</ol>\n<ol start="3">\n<li>c</li>\n</ol>',
   },
+  "コードブロックの pre に、言語の名前を data-language でも付ける": {
+    "24": '<pre data-language="foo+bar"><code class="language-foo+bar">foo\n</code></pre>',
+    "34": '<pre data-language="föö"><code class="language-föö">foo\n</code></pre>',
+    "142":
+      '<pre data-language="ruby"><code class="language-ruby">def foo(x)\n  return 3\nend\n</code></pre>',
+    "143":
+      '<pre data-language="ruby"><code class="language-ruby">def foo(x)\n  return 3\nend\n</code></pre>',
+    "144": '<pre data-language=";"><code class="language-;"></code></pre>',
+    "146":
+      '<pre data-language="aa"><code class="language-aa">foo\n</code></pre>',
+  },
   "4空白の字下げでコードブロックを作らず、HTML のコメントを取り除く": {
     "183": "  \n    ",
     "309":

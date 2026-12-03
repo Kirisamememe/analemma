@@ -114,7 +114,7 @@ test("Markdown と HTML が混ざった原稿を、誤り無しで HTML にす�
       "<li>海辺</li>",
       "<li>港</li>",
       "</ul>",
-      '<pre><code class="language-ts">const a: Array&#x3C;string> = [];',
+      '<pre data-language="ts"><code class="language-ts">const a: Array&#x3C;string> = [];',
       "</code></pre>",
       "<blockquote>",
       "<p>引用の中の <kbd>Esc</kbd></p>",

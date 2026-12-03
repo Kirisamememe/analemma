@@ -8,6 +8,7 @@ const SOURCE_ALIAS = "@/";
 
 const SOURCE_ALIAS_WORKSPACES = ["apps/admin", "apps/server"];
 const UI_PACKAGE = "@analemma/ui/";
+const PACKAGE_TESTING = /^@analemma\/(?<name>[\w\-]+)\/testing$/v;
 
 /** ui の package の `src/` の、リポジトリの直下からのパス。 */
 export const UI_SOURCE = "packages/ui/src";
@@ -22,6 +23,12 @@ const resolveLocalPath = (
 
   if (request.startsWith(UI_PACKAGE)) {
     return posix.join(UI_SOURCE, request.slice(UI_PACKAGE.length));
+  }
+
+  const testing = PACKAGE_TESTING.exec(request)?.groups?.["name"];
+
+  if (testing !== undefined) {
+    return posix.join("packages", testing, "src/testing");
   }
 
   if (request.startsWith(SOURCE_ALIAS)) {

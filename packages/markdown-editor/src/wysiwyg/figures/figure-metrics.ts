@@ -14,9 +14,6 @@ export type ImageSize = {
   readonly height: number;
 };
 
-/** 画像の上の余白(1rem が 16px のときの px)。 */
-export const FIGURE_PADDING = 8;
-
 /** 画像を、本文の幅に収めて描いたときの、余白を含む高さを返す。 */
 export const figureHeight = (
   { height, width }: ImageSize,
