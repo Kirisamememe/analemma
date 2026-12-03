@@ -10,22 +10,32 @@ import {
   findStrayStoryFiles,
 } from "../directories";
 
-describe("中身が多すぎるフォルダ", () => {
-  test("上限を超えたフォルダだけを、中身の数と一緒に返すこと", () => {
+const tenFiles = (directory: string) =>
+  Array.from(
+    { length: 10 },
+    (_, index) => `${directory}/file-${String(index)}.ts`,
+  );
+
+describe("フォルダごとのファイル数", () => {
+  test("直下にファイルが10個あっても、サブフォルダは数えないこと", () => {
+    const paths = [...tenFiles("src"), "src/inner/a.ts", "src/.config/b.ts"];
+
+    expect(findCrowdedDirectories({ limit: 10, paths })).toEqual([]);
+  });
+
+  test("直下にファイルが11個あるサブフォルダだけを返すこと", () => {
     const paths = [
-      "src/a.ts",
-      "src/b.ts",
-      "src/c.ts",
-      "src/inner/d.ts",
-      "lib/a.ts",
+      ...tenFiles("src"),
+      ...tenFiles("src/inner"),
+      "src/inner/extra.ts",
     ];
 
-    expect(findCrowdedDirectories({ limit: 3, paths })).toEqual([
-      { directory: "src", entries: 4 },
+    expect(findCrowdedDirectories({ limit: 10, paths })).toEqual([
+      { directory: "src/inner", entries: 11 },
     ]);
   });
 
-  test("__tests__ と文書は数えないこと", () => {
+  test("指定した4つの文書は数えないこと", () => {
     const paths = [
       "src/a.ts",
       "src/__tests__/a.test.ts",
@@ -39,7 +49,12 @@ describe("中身が多すぎるフォルダ", () => {
   });
 
   test("リポジトリの直下と、. で始まるフォルダの中は、件数を検査しないこと", () => {
-    const paths = ["a.ts", "b.ts", ".github/workflows/a.yml", ".github/b.yml"];
+    const paths = [
+      "a.ts",
+      "b.ts",
+      ".github/workflows/a.yml",
+      ".github/workflows/b.yml",
+    ];
 
     expect(findCrowdedDirectories({ limit: 1, paths })).toEqual([]);
   });
@@ -48,7 +63,7 @@ describe("中身が多すぎるフォルダ", () => {
 describe("フォルダの名前", () => {
   test("kebab-case でない名前を返すこと", () => {
     const paths = [
-      "src/myFeature/a.ts",
+      "src/myFeature/inner/a.ts",
       "src/my_feature/a.ts",
       "src/ok-name/a.ts",
     ];
@@ -93,8 +108,8 @@ describe("story の置き場所", () => {
       "apps/storybook/src/ui/panel/a.stories.ts",
     ];
 
-    expect(findCrowdedDirectories({ limit: 2, paths })).toEqual([
-      { directory: "apps/storybook/src/ui", entries: 3 },
+    expect(findCrowdedDirectories({ limit: 1, paths })).toEqual([
+      { directory: "apps/storybook/src/ui", entries: 2 },
     ]);
   });
 
@@ -124,14 +139,21 @@ describe("drizzle-kit が書き出す migration のフォルダ", () => {
   );
 
   test("中は、名前も数も検査しないこと", () => {
-    expect(findCrowdedDirectories({ limit: 10, paths: migrations })).toEqual(
-      [],
-    );
+    const paths = [
+      ...migrations,
+      "apps/server/src/db/migrations/20261121070200_create-notes/snapshot.json",
+    ];
+
+    expect(findCrowdedDirectories({ limit: 1, paths })).toEqual([]);
     expect(findBadDirectories(migrations)).toEqual([]);
   });
 
-  test("migration のフォルダも、親のフォルダでは1件と数えること", () => {
-    const paths = [...migrations, "apps/server/src/db/migrate.ts"];
+  test("親のフォルダでは直下のファイルだけを数えること", () => {
+    const paths = [
+      ...migrations,
+      "apps/server/src/db/migrate.ts",
+      "apps/server/src/db/client.ts",
+    ];
 
     expect(findCrowdedDirectories({ limit: 1, paths })).toContainEqual({
       directory: "apps/server/src/db",
