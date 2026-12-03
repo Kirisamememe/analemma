@@ -7,7 +7,7 @@ import type { DatabaseExecutor } from "@/platform/database";
 /** 保存する記事の値。 */
 export type ArticleSave = Pick<
   ArticleRow,
-  "slug" | "title" | "date" | "coverImageId" | "summary" | "body"
+  "slug" | "title" | "datetime" | "coverImageId" | "summary" | "body"
 > & {
   /** 書き換える記事の ID か、新しい記事を表す undefined。 */
   readonly id: string | undefined;
@@ -68,17 +68,18 @@ const isSlugTaken = async (
 
 const insertArticle = async (
   db: DatabaseExecutor,
-  { body, coverImageId, date, now, slug, summary, title }: ArticleSave,
+  { body, coverImageId, datetime, now, slug, summary, title }: ArticleSave,
 ): Promise<ArticleRow | undefined> => {
   const [row] = await db
     .insert(article)
     .values({
       slug,
       title,
-      date,
+      datetime,
       coverImageId,
       summary,
       body,
+      status: "draft",
       createdAt: now,
       updatedAt: now,
     })
@@ -93,7 +94,7 @@ const updateArticle = async (
   {
     body,
     coverImageId,
-    date,
+    datetime,
     id,
     now,
     slug,
@@ -106,14 +107,14 @@ const updateArticle = async (
     .set({
       slug,
       title,
-      date,
+      datetime,
       coverImageId,
       summary,
       body,
       updatedAt: sql`case
         when ${article.slug} is distinct from ${slug}
           or ${article.title} is distinct from ${title}
-          or ${article.date} is distinct from ${date}::date
+          or ${article.datetime} is distinct from ${datetime}::timestamptz
           or ${article.coverImageId} is distinct from ${coverImageId}::uuid
           or ${article.summary} is distinct from ${summary}::text
           or ${article.body} is distinct from ${body}

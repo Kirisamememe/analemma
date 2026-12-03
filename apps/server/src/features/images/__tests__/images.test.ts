@@ -342,7 +342,7 @@ describe("画像の書き換え", () => {
 });
 
 describe("公開と非公開", () => {
-  test("非公開にすると公開した日時を消し、公開し直した日時を公開した日時にして、更新した日時は変えないこと", async () => {
+  test("非公開にしても最後に公開した日時を残し、公開し直すと更新し、公開中の再公開では変えず更新日時も変えないこと", async () => {
     let now = new Date("2026-01-02T00:00:00.000Z");
     await using server = await createTestClient({ clock: { now: () => now } });
 
@@ -353,7 +353,7 @@ describe("公開と非公開", () => {
 
     expect(await images.unpublish({ id })).toMatchObject({
       status: "unpublished",
-      publishedAt: null,
+      publishedAt: TEST_NOW.toISOString(),
       updatedAt: TEST_NOW.toISOString(),
     });
 

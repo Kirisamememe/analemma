@@ -233,7 +233,8 @@ export const createImageRoutes = (
         changeImage((image) => ({
           ...image,
           status: "published" as const,
-          publishedAt: image.publishedAt ?? now(),
+          publishedAt:
+            image.status === "published" ? (image.publishedAt ?? now()) : now(),
         })),
       ),
       "admin/images/unpublish": handle(
@@ -241,7 +242,6 @@ export const createImageRoutes = (
         changeImage((image) => ({
           ...image,
           status: "unpublished" as const,
-          publishedAt: null,
         })),
       ),
       "admin/images/upload": handle(

@@ -8,7 +8,7 @@ import {
 } from "../images/image-values";
 import {
   articleBody,
-  articleDate,
+  articleDatetime,
   articleSlug,
   articleSummaryText,
   articleTitle,
@@ -17,7 +17,7 @@ import {
 const publishedArticle = z.object({
   slug: articleSlug,
   title: articleTitle,
-  date: articleDate,
+  datetime: articleDatetime,
   cover: publishedImageValue
     .nullable()
     .describe(
@@ -30,7 +30,9 @@ const publishedArticle = z.object({
   images: z
     .record(imageId, publishedImage)
     .describe("本文が使っている公開画像の一覧(キーは本文に書いた画像の ID)。"),
-  publishedAt: z.iso.datetime({ offset: true }).describe("公開した日時。"),
+  publishedAt: z.iso
+    .datetime({ offset: true })
+    .describe("最後に公開した日時。"),
   updatedAt: z.iso
     .datetime({ offset: true })
     .describe("記事の内容を最後に変えた日時。"),

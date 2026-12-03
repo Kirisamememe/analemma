@@ -1,0 +1,1 @@
+ALTER TABLE "image" DROP CONSTRAINT "image_published_at_check";

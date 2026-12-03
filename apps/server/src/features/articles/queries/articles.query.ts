@@ -1,4 +1,4 @@
-import { EmptyFilter, type SQL, and, isNotNull, not } from "drizzle-orm";
+import { EmptyFilter, type SQL, and, eq } from "drizzle-orm";
 
 import type { ContractInputs } from "@analemma/contract";
 
@@ -16,7 +16,7 @@ export type ArticleRow = typeof article.$inferSelect;
 export type ArticleSummaryRow = Omit<ArticleRow, "body">;
 
 /** 公開状態を決める、記事の列。 */
-export type PublishState = Pick<ArticleRow, "publishedAt">;
+export type PublishState = Pick<ArticleRow, "status">;
 
 const articleTagsRelation = {
   columns: { id: true, name: true },
@@ -24,22 +24,23 @@ const articleTagsRelation = {
 } as const;
 
 /** 記事を、公開サイトに見せてよいかを決める。 */
-export const isPublished = ({ publishedAt }: PublishState): boolean =>
-  publishedAt !== null;
+export const isPublished = ({ status }: PublishState): boolean =>
+  status === "published";
 
 /** 公開サイトに見せてよい記事だけを選ぶ、SQL の条件。 */
 export const matchPublished = (
-  target: Pick<typeof article, "publishedAt"> = article,
-): SQL => isNotNull(target.publishedAt);
+  target: Pick<typeof article, "status"> = article,
+): SQL => eq(target.status, "published");
 
 /** 記事の一覧の形で返すための、本文を除いた記事の列。 */
 export const articleSummaryColumns = {
   id: article.id,
   slug: article.slug,
   title: article.title,
-  date: article.date,
+  datetime: article.datetime,
   coverImageId: article.coverImageId,
   summary: article.summary,
+  status: article.status,
   publishedAt: article.publishedAt,
   createdAt: article.createdAt,
   updatedAt: article.updatedAt,
@@ -52,18 +53,16 @@ export const findArticle = (db: DatabaseExecutor, id: string) =>
     with: { tags: articleTagsRelation },
   });
 
-/** 条件に合う記事を、本文を除いて日付の新しい順にタグ付きで並べる。 */
+/** 条件に合う記事を、本文を除いて日時の新しい順にタグ付きで並べる。 */
 export const listArticles = (db: DatabaseExecutor, input: ListInput) =>
   db.query.article.findMany({
     columns: { body: false },
     where: {
       RAW: (table) =>
         and(
-          input.published === undefined
+          input.status === undefined
             ? undefined
-            : input.published
-              ? matchPublished(table)
-              : not(matchPublished(table)),
+            : eq(table.status, input.status),
           matchTagFilter(db, {
             ...input,
             ownerId: table.id,
@@ -71,7 +70,7 @@ export const listArticles = (db: DatabaseExecutor, input: ListInput) =>
           }),
         ) ?? EmptyFilter,
     },
-    orderBy: (table, { desc }) => [desc(table.date), desc(table.id)],
+    orderBy: (table, { desc }) => [desc(table.datetime), desc(table.id)],
     with: { tags: articleTagsRelation },
   });
 

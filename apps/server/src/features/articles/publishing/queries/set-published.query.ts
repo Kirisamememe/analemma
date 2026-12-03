@@ -24,11 +24,14 @@ export const setPublished = async (
 ): Promise<ArticleSummaryRow | undefined> => {
   const [row] = await db
     .update(article)
-    .set({
-      publishedAt: published
-        ? sql`coalesce(${article.publishedAt}, ${now})`
-        : null,
-    })
+    .set(
+      published
+        ? {
+            status: "published",
+            publishedAt: sql`case when ${article.status} = 'published' then coalesce(${article.publishedAt}, ${now}) else ${now} end`,
+          }
+        : { status: "unpublished" },
+    )
     .where(eq(article.id, id))
     .returning(articleSummaryColumns);
 

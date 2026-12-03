@@ -1,9 +1,8 @@
 import type { ContractOutputs } from "@analemma/contract";
 
-import {
-  type ArticleRow,
-  type ArticleSummaryRow,
-  isPublished,
+import type {
+  ArticleRow,
+  ArticleSummaryRow,
 } from "@/features/articles/queries/articles.query";
 
 type ArticleOutputs = ContractOutputs["admin"]["articles"];
@@ -22,11 +21,11 @@ export const toArticleSummary = (
   id: row.id,
   slug: row.slug,
   title: row.title,
-  date: row.date,
+  datetime: row.datetime.toISOString(),
   coverImageId: row.coverImageId,
   summary: row.summary,
   tags,
-  published: isPublished(row),
+  status: row.status,
   publishedAt: row.publishedAt?.toISOString() ?? null,
   createdAt: row.createdAt.toISOString(),
   updatedAt: row.updatedAt.toISOString(),
