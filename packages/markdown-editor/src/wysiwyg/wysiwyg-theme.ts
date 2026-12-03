@@ -211,6 +211,7 @@ export const wysiwygStyles = {
     paddingInlineStart: "var(--mde-block-inset)",
     background: "var(--mde-quote-lines)",
   },
+  ".mde-table-source .mde-list-marker": { verticalAlign: "top" },
   ".mde-table-source.mde-quote .mde-list-marker": {
     position: "relative",
     insetInlineEnd: `calc((var(--mde-block-quotes) - var(--mde-marker-quotes, 0)) * ${sizes.quoteIndent})`,
