@@ -2,9 +2,9 @@ import {
   cssValue,
   FIGURE_PADDING_TOP,
   inlineCodeFontSizes,
+  markdownSizes as sizes,
   markdownVariables as theme,
   rem,
-  spaces,
   TABLE_PADDING_BLOCK,
   TABLE_ROW_HEIGHT,
 } from "@analemma/markdown-theme";
@@ -22,8 +22,8 @@ const SMALL_SIZE = cssValue(theme.smallFontSize);
 const SMALL_LEADING = cssValue(theme.smallLineHeight);
 const TABLE_LINE = cssValue(theme.tableLine);
 
-const ROUND = spaces(2);
-const TASK = rem(16);
+const ROUND = sizes.radius;
+const TASK = sizes.taskSize;
 const AROUND_TABLE = `calc(${GAP} + ${rem(TABLE_PADDING_BLOCK)})`;
 const CHECK = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`;
 
@@ -72,7 +72,7 @@ const text = {
   a: {
     color: cssValue(theme.link),
     textDecoration: "underline",
-    textUnderlineOffset: rem(3),
+    textUnderlineOffset: sizes.linkUnderlineOffset,
   },
 };
 
@@ -82,8 +82,8 @@ const text = {
 
 const code = {
   code: {
-    padding: `${rem(2)} ${rem(4)}`,
-    borderRadius: rem(4),
+    padding: sizes.inlineCodePadding,
+    borderRadius: sizes.inlineCodeRadius,
     background: CODE_BACKGROUND,
     color: CODE_INK,
     fontFamily: MONO,
@@ -97,7 +97,7 @@ const code = {
   "table code, figcaption code": { fontSize: inlineCodeFontSizes.small },
   pre: {
     position: "relative",
-    padding: `${CODE_LEADING} ${spaces(4)}`,
+    padding: `${CODE_LEADING} ${sizes.codePadding}`,
     borderRadius: ROUND,
     background: CODE_BACKGROUND,
     color: CODE_INK,
@@ -118,10 +118,10 @@ const code = {
     content: "attr(data-language)",
     position: "absolute",
     insetBlockStart: "0",
-    insetInlineEnd: spaces(4),
+    insetInlineEnd: sizes.codePadding,
     color: MUTED,
     fontSize: cssValue(theme.labelFontSize),
-    letterSpacing: "0.02em",
+    letterSpacing: sizes.codeLabelLetterSpacing,
     lineHeight: CODE_LEADING,
   },
 };
@@ -131,14 +131,14 @@ const code = {
 // ---------------------------------------------
 
 const lists = {
-  "ul, ol": { paddingInlineStart: spaces(5) },
+  "ul, ol": { paddingInlineStart: sizes.listIndent },
   ul: { listStyle: "none" },
   ol: { listStyle: "decimal" },
   "ul > li": { position: "relative" },
   "ul > li::before": {
     content: '"•"',
     position: "absolute",
-    insetInlineStart: spaces(-4),
+    insetInlineStart: `calc(${sizes.bulletInset} - ${sizes.listIndent})`,
     color: cssValue(theme.bullet),
   },
   "ol > li::marker": { fontVariantNumeric: "tabular-nums" },
@@ -153,7 +153,7 @@ const lists = {
     background: "none",
     boxShadow: `inset 0 0 0 ${rem(2)} ${MUTED}`,
     font: "inherit",
-    verticalAlign: rem(-2),
+    verticalAlign: sizes.taskVerticalAlign,
   },
   'input[type="checkbox"]:checked': {
     background: `${cssValue(theme.accent)} ${CHECK} center / ${TASK} no-repeat`,
@@ -163,11 +163,11 @@ const lists = {
     {
       position: "absolute",
       insetBlockStart: rem(8),
-      insetInlineStart: spaces(-5),
+      insetInlineStart: `calc(-1 * ${sizes.listIndent})`,
     },
   blockquote: {
-    paddingInlineStart: spaces(4),
-    boxShadow: `inset 3px 0 0 ${cssValue(theme.quoteLine)}`,
+    paddingInlineStart: sizes.quoteIndent,
+    boxShadow: `inset ${sizes.quoteLineWidth} 0 0 ${cssValue(theme.quoteLine)}`,
     color: cssValue(theme.quoteInk),
   },
 };
@@ -192,7 +192,7 @@ const blocks = {
   "& > * + table, table + *": { marginBlockStart: AROUND_TABLE },
   "th, td": {
     blockSize: rem(TABLE_ROW_HEIGHT),
-    padding: `0 ${spaces(4)}`,
+    padding: `0 ${sizes.cellPadding}`,
     boxShadow: `inset -1px 0 0 ${TABLE_LINE}, inset 0 -1px 0 ${TABLE_LINE}`,
     whiteSpace: "nowrap",
   },

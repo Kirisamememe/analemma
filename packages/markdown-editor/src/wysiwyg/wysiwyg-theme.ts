@@ -3,6 +3,7 @@ import { EditorView } from "@codemirror/view";
 import {
   FIGURE_PADDING_TOP,
   inlineCodeFontSizes,
+  markdownSizes as sizes,
   TABLE_PADDING_BLOCK,
   TABLE_ROW_HEIGHT,
 } from "@analemma/markdown-theme";
@@ -52,12 +53,12 @@ import {
   TABLE_HEAD,
 } from "../theme-values";
 
-const LIST_STEP = spaces(5);
-const TASK = rem(16);
+const LIST_STEP = sizes.listIndent;
+const TASK = sizes.taskSize;
 const HANGING = `calc((1 + var(--mde-list-inner, 0)) * ${LIST_STEP})`;
 const LIST_INDENT = `calc(var(--mde-list-depth, 0) * ${LIST_STEP})`;
 
-const ROUND = spaces(2);
+const ROUND = sizes.radius;
 const ROW = rem(TABLE_ROW_HEIGHT);
 const INNER = `inset -1px 0 0 ${TABLE_BORDER}, inset 0 -1px 0 ${TABLE_BORDER}`;
 const SIDES = `inset 1px 0 0 ${TABLE_BORDER}, inset -1px 0 0 ${TABLE_BORDER}`;
@@ -98,8 +99,8 @@ export const wysiwygStyles = {
   ".mde-emphasis": { fontStyle: "italic" },
   ".mde-strike": { textDecoration: "line-through", color: MUTED },
   ".mde-code": {
-    padding: `${rem(2)} ${rem(4)}`,
-    borderRadius: rem(4),
+    padding: sizes.inlineCodePadding,
+    borderRadius: sizes.inlineCodeRadius,
     background: CODE_BACKGROUND,
     color: CODE_INK,
     fontFamily: MONO,
@@ -116,7 +117,7 @@ export const wysiwygStyles = {
   ".mde-link": {
     color: LINK,
     textDecoration: "underline",
-    textUnderlineOffset: rem(3),
+    textUnderlineOffset: sizes.linkUnderlineOffset,
   },
   ".mde-footnote": {
     color: ACCENT,
@@ -150,24 +151,24 @@ export const wysiwygStyles = {
   },
   ".mde-bullet": {
     justifyContent: "flex-start",
-    paddingInlineStart: spaces(1),
+    paddingInlineStart: sizes.bulletInset,
     color: BULLET,
   },
   ".mde-task": {
     width: TASK,
     height: TASK,
     margin: "0",
-    verticalAlign: rem(-2),
+    verticalAlign: sizes.taskVerticalAlign,
     accentColor: ACCENT,
   },
   ".mde-quote": {
-    "--mde-quote-indent": spaces(4),
-    paddingLeft: spaces(4),
-    boxShadow: `inset 3px 0 0 ${QUOTE_LINE}`,
+    "--mde-quote-indent": sizes.quoteIndent,
+    paddingLeft: sizes.quoteIndent,
+    boxShadow: `inset ${sizes.quoteLineWidth} 0 0 ${QUOTE_LINE}`,
     color: QUOTE_INK,
   },
   ".mde-codeblock": {
-    padding: `0 ${spaces(4)}`,
+    padding: `0 ${sizes.codePadding}`,
     background: CODE_BACKGROUND,
     color: CODE_INK,
     fontFamily: MONO,
@@ -179,7 +180,7 @@ export const wysiwygStyles = {
   ".mde-fence": { color: MUTED },
   ".mde-fence-quiet": {
     fontSize: LABEL_SIZE,
-    letterSpacing: "0.02em",
+    letterSpacing: sizes.codeLabelLetterSpacing,
     textAlign: "right",
   },
   ".mde-codeblock-first": { borderRadius: `${ROUND} ${ROUND} 0 0` },
@@ -197,7 +198,7 @@ export const wysiwygStyles = {
   },
   ".mde-table th, .mde-table td": {
     height: ROW,
-    padding: `0 ${spaces(4)}`,
+    padding: `0 ${sizes.cellPadding}`,
     boxShadow: INNER,
     textAlign: "left",
     whiteSpace: "nowrap",
@@ -217,7 +218,7 @@ export const wysiwygStyles = {
   },
   ".mde-table thead:last-child th:last-child": { boxShadow: "none" },
   ".mde-table-source": {
-    padding: `0 ${spaces(4)}`,
+    padding: `0 ${sizes.cellPadding}`,
     boxShadow: SIDES,
     fontFamily: MONO,
     fontSize: rem(14),
@@ -238,7 +239,7 @@ export const wysiwygStyles = {
     display: "block",
     maxWidth: "100%",
     height: "auto",
-    borderRadius: spaces(2),
+    borderRadius: ROUND,
   },
   ".mde-figure-line": {
     color: CAPTION,

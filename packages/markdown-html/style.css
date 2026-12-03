@@ -145,7 +145,7 @@
   :where(.markdown) :where(ul > li)::before {
     content: "•";
     position: absolute;
-    inset-inline-start: calc(var(--markdown-space, 0.25rem) * -4);
+    inset-inline-start: calc(calc(var(--markdown-space, 0.25rem) * 1) - calc(var(--markdown-space, 0.25rem) * 5));
     color: var(--markdown-bullet, var(--markdown-muted, light-dark(#667085, #969da7)));
   }
 
@@ -181,7 +181,7 @@
   :where(.markdown) :where(ul > .task-list-item > input:first-child, ul > .task-list-item > p:first-child > input:first-child) {
     position: absolute;
     inset-block-start: 0.5rem;
-    inset-inline-start: calc(var(--markdown-space, 0.25rem) * -5);
+    inset-inline-start: calc(-1 * calc(var(--markdown-space, 0.25rem) * 5));
   }
 
   :where(.markdown) :where(blockquote) {

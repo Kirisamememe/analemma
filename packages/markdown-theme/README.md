@@ -101,5 +101,6 @@ const color = cssValue(markdownVariables.link);
 
 - `cssValue` は、変数が置かれていなければ、既定の値か、代わりの変数を使う CSS の値を返す。`theme.css` を読み込まなくても、同じ値になる。
 - `rem` は、1rem が 16px のときの px の値を、rem の長さにする。`spaces` は、余白の単位の整数倍を作る(`spaces(4)` は `calc(var(--markdown-space, 0.25rem) * 4)`)。
+- エディタと HTML の見た目の両方が当てる、部分ごとの大きさ(箇条書きの字下げ・角の丸み・行内のコードの余白など)は、`markdownSizes` で出す。変数ではないので、CSS では置き直せない。
 - 表の行の高さと上下の余白、画像の上の余白は、数(`TABLE_ROW_HEIGHT`・`TABLE_PADDING_BLOCK`・`FIGURE_PADDING_TOP`。1rem が 16px のときの px)で出す。
 - テストでは、`@analemma/markdown-theme/testing` の `findFractionalLengths` で、文字の大きさ・行の高さ・縦の余白が、1rem が 16px のときに整数の px になるかを確かめられる。
