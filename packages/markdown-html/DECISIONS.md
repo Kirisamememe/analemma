@@ -50,7 +50,7 @@
 ## 見た目(`style.css`)
 
 - HTML の見た目の CSS は、この package が持つ。CSS が当てる先(タスクリストの class、脚注の節、コードブロックの `data-language`)を、この package が出すので、HTML の形を変えるときに、見た目も同じ所で直せる。
-- 値は、`@analemma/markdown-theme` の変数から読み、既定の値を、代わりの値として書く(`cssValue`)。`theme.css` を読み込まなくても、同じ見た目になる。エディタと同じ作り。エディタも当てる大きさ(箇条書きの字下げ・角の丸みなど)は、theme の `markdownSizes` から読み、数を書かない。
+- 値は、`@analemma/markdown-theme` の変数から読み、既定の値を、代わりの値として書く(`cssValue`)。`theme.css` を読み込まなくても、同じ見た目になる。エディタと同じ作り。エディタも当てる大きさ(箇条書きの字下げ・角の丸みなど)と文字の太さは、theme の `markdownSizes` と `markdownFontWeights` から読み、数を書かない。
 - 規則は JS(`src/style/markdown-styles.ts`)に書き、配る CSS(`style.css`)は、そこから作ってコミットする。変数の名前と値を、JS から1回だけ読むため。作り直し忘れは、テストが、`style.css` と JS から作った CSS を比べて止める。生成物なので、整形の対象から外す(`.oxfmtrc.json`)。`package.json` の `sideEffects` には、CSS のファイルを書く(theme と同じ理由)。
 - 規則は、class の `markdown` を付けた要素の中だけに効かせる。selector は、すべて `:where()` に入れて、詳細度を 0 にする。使う側が、自分の class で、順番や詳細度を気にせずに置き直せる。疑似要素(`::before`・`::marker`)は `:where()` の中に書けないので、外に出す。その規則だけは、要素1つ分の詳細度になる。
 - 規則は、Tailwind の `components` の layer に置き、layer の順(`theme`・`base`・`components`・`utilities`)を、`style.css` の先頭で宣言する。Tailwind を使う側では、`utilities` の class が勝つ。使わない側でも、`theme.css` の既定の値より後に、同じ順で並ぶ。

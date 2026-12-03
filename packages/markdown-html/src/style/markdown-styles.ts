@@ -2,6 +2,7 @@ import {
   cssValue,
   FIGURE_PADDING_TOP,
   inlineCodeFontSizes,
+  markdownFontWeights as weights,
   markdownSizes as sizes,
   markdownVariables as theme,
   rem,
@@ -51,7 +52,7 @@ const text = {
   "h1, h2, h3, h4, h5, h6": {
     color: cssValue(theme.heading),
     fontSize: cssValue(theme.h4FontSize),
-    fontWeight: "700",
+    fontWeight: weights.heading,
     lineHeight: cssValue(theme.h4LineHeight),
   },
   h1: {
@@ -68,7 +69,7 @@ const text = {
     fontSize: cssValue(theme.h3FontSize),
     lineHeight: cssValue(theme.h3LineHeight),
   },
-  strong: { fontWeight: "700" },
+  strong: { fontWeight: weights.strong },
   del: { color: MUTED },
   a: {
     color: cssValue(theme.link),
@@ -199,7 +200,7 @@ const blocks = {
   },
   th: {
     background: cssValue(theme.tableHeadBackground),
-    fontWeight: "600",
+    fontWeight: weights.tableHead,
   },
   "th:not([align])": { textAlign: "start" },
   "tr > :last-child": { boxShadow: `inset 0 -${HAIRLINE} 0 ${TABLE_LINE}` },

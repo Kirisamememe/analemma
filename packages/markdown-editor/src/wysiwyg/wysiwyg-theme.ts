@@ -3,6 +3,7 @@ import { EditorView } from "@codemirror/view";
 import {
   FIGURE_PADDING_TOP,
   inlineCodeFontSizes,
+  markdownFontWeights as weights,
   markdownSizes as sizes,
   TABLE_PADDING_BLOCK,
   TABLE_ROW_HEIGHT,
@@ -82,7 +83,7 @@ export const wysiwygStyles = {
   ".mde-heading": {
     color: HEADING,
     fontSize: H4_SIZE,
-    fontWeight: "700",
+    fontWeight: weights.heading,
     lineHeight: H4_LEADING,
   },
   ".mde-heading-1": { fontSize: H1_SIZE, lineHeight: H1_LEADING },
@@ -96,7 +97,7 @@ export const wysiwygStyles = {
     fontSize: H3_SIZE,
     lineHeight: H3_LEADING,
   },
-  ".mde-strong": { fontWeight: "700" },
+  ".mde-strong": { fontWeight: weights.strong },
   ".mde-emphasis": { fontStyle: "italic" },
   ".mde-strike": { textDecoration: "line-through", color: MUTED },
   ".mde-code": {
@@ -204,7 +205,7 @@ export const wysiwygStyles = {
     textAlign: "left",
     whiteSpace: "nowrap",
   },
-  ".mde-table th": { background: TABLE_HEAD, fontWeight: "600" },
+  ".mde-table th": { background: TABLE_HEAD, fontWeight: weights.tableHead },
   ".mde-table th:first-child": { borderTopLeftRadius: ROUND },
   ".mde-table th:last-child": { borderTopRightRadius: ROUND },
   ".mde-table th:last-child, .mde-table td:last-child": {
