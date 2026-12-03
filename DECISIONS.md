@@ -69,7 +69,8 @@ tsrs はまだ prerelease なので、型エラーの判定は公式の `tsc` �
 - client は contract にだけ依存する。server を import するワークスペースは無い。contract と ui(`packages/ui`。デザインシステム)は、どのワークスペースも import しない。client は npm で公開して公開サイトが使うので、contract が import したものは公開サイトとその型にまで届いてしまう。
 - markdown-parser(`packages/markdown-parser`。記事の本文の文法と解析)は、どのワークスペースも import しない。理由は `packages/markdown-parser/DECISIONS.md` にある。
 - markdown-html(`packages/markdown-html`。記事の本文の HTML への変換)が import してよいワークスペースは、markdown-parser だけ。理由は `packages/markdown-html/DECISIONS.md` にある。
-- markdown-editor(`packages/markdown-editor`。記事の本文の編集)が import してよいワークスペースは、markdown-parser だけ。理由は `packages/markdown-editor/DECISIONS.md` にある。
+- markdown-theme(`packages/markdown-theme`。記事の本文の見た目の変数)は、どのワークスペースも import しない。理由は `packages/markdown-theme/DECISIONS.md` にある。
+- markdown-editor(`packages/markdown-editor`。記事の本文の編集)が import してよいワークスペースは、markdown-parser と markdown-theme だけ。理由は `packages/markdown-editor/DECISIONS.md` にある。
 - directives(`packages/directives`。本文で使う directive の定義)が import してよいワークスペースは、markdown-parser・markdown-html と、テストでの markdown-editor だけ。理由は `packages/directives/DECISIONS.md` にある。
 - 本番は server のプロセス1つで、外部用のポートから `/api` と管理画面の静的ファイルを同じ origin で配信する(`apps/server/DECISIONS.md` の「HTTP の層」)。公開 API は、内部用のポートでだけ受ける(`apps/server/DECISIONS.md` の「2つのポート」)。
 

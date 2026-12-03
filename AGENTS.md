@@ -3,7 +3,7 @@
 個人サイトのためのヘッドレス CMS。ワークスペースの役割は `README.md`、決めたことの理由は `DECISIONS.md`、これから作るものを含む全体の設計は `docs/design/` にある。
 
 - 手元に `AGENTS.local.md` があれば、必ず読む(コミットしないファイル。手元の環境だけの約束がある)。
-- `apps/server`・`apps/admin`・`packages/ui`・`packages/markdown-parser`・`packages/markdown-html`・`packages/markdown-editor`・`packages/directives`・`tooling` のファイルを触るときは、そのフォルダの `AGENTS.md` と `DECISIONS.md` も読む。
+- `apps/server`・`apps/admin`・`packages/ui`・`packages/markdown-parser`・`packages/markdown-html`・`packages/markdown-theme`・`packages/markdown-editor`・`packages/directives`・`tooling` のファイルを触るときは、そのフォルダの `AGENTS.md` と `DECISIONS.md` も読む。
 
 ## 作業の確認
 
