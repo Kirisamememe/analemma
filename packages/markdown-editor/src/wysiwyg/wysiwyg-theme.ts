@@ -2,6 +2,7 @@ import { EditorView } from "@codemirror/view";
 
 import {
   FIGURE_PADDING_TOP,
+  inlineCodeFontSizes,
   TABLE_PADDING_BLOCK,
   TABLE_ROW_HEIGHT,
 } from "@analemma/markdown-theme";
@@ -105,10 +106,12 @@ export const wysiwygStyles = {
     fontSize: CODE_SIZE,
     lineHeight: "0",
   },
-  ".mde-heading-1 .mde-code": { fontSize: rem(26) },
-  ".mde-heading-2 .mde-code": { fontSize: rem(20) },
-  ".mde-heading-3 .mde-code": { fontSize: rem(16) },
-  ".mde-table .mde-code, .mde-figure-line .mde-code": { fontSize: rem(13) },
+  ".mde-heading-1 .mde-code": { fontSize: inlineCodeFontSizes.h1 },
+  ".mde-heading-2 .mde-code": { fontSize: inlineCodeFontSizes.h2 },
+  ".mde-heading-3 .mde-code": { fontSize: inlineCodeFontSizes.h3 },
+  ".mde-table .mde-code, .mde-figure-line .mde-code": {
+    fontSize: inlineCodeFontSizes.small,
+  },
   ".mde-link": {
     color: LINK,
     textDecoration: "underline",

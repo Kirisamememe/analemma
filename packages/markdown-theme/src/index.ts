@@ -1,4 +1,5 @@
 export { cssValue } from "./css-value";
+export { inlineCodeFontSizes } from "./inline-code";
 export { rem } from "./rem";
 export { themeCss } from "./theme-css";
 export {
