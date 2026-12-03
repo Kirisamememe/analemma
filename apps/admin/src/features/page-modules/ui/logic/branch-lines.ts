@@ -4,6 +4,7 @@ export type NestShape =
   | "gapUnderRepeat"
   | "through"
   | "lead"
+  | "elbowToField"
   | "elbowToHeading"
   | "elbowToItem"
   | "elbowToAdd";
@@ -13,7 +14,7 @@ type BranchPlace = {
   /** 線を引く親のまとまり。 */
   readonly parent: "group" | "repeat";
   /** 枝をつなぐ先。 */
-  readonly target: "heading" | "item" | "add" | undefined;
+  readonly target: "field" | "heading" | "item" | "add" | undefined;
   /** 親の最後の子か。 */
   readonly isLast: boolean;
 };
@@ -35,6 +36,7 @@ export const branchLines = ({
   gap: parent === "group" ? "gapUnderGroup" : "gapUnderRepeat",
   beside: [
     ...(!isLast || target === undefined ? (["through"] as const) : []),
+    ...(target === "field" ? (["elbowToField"] as const) : []),
     ...(target === "item" ? (["elbowToItem"] as const) : []),
     ...(target === "add" ? (["elbowToAdd"] as const) : []),
   ],

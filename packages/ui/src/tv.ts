@@ -56,7 +56,13 @@ const MERGE_CONFIG: TWMergeConfig = {
       animate: ["spin", "pulse"],
     },
     classGroups: {
-      h: ["h-control", "h-control-sm", "h-nav-bar", "h-image-preview"],
+      h: [
+        "h-control",
+        "h-control-sm",
+        "h-field",
+        "h-nav-bar",
+        "h-image-preview",
+      ],
       "bg-image": ["image-caption-background"],
       "max-h": ["max-h-field-image", "max-h-viewer-image"],
       "min-h": ["min-h-nav-bar"],

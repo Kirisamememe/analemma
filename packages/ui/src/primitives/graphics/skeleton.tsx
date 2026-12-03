@@ -12,7 +12,7 @@ const skeleton = tv({
       media: { box: "absolute inset-0", bar: "size-full" },
       text: { box: "h-5", bar: "h-3 rounded-xs" },
       caption: { box: "h-4.5", bar: "h-2.5 rounded-xs" },
-      control: { box: "h-control", bar: "h-full rounded-control" },
+      control: { box: "h-field", bar: "h-full rounded-control" },
       "control-sm": { box: "h-control-sm", bar: "h-full rounded-control" },
     },
     width: {

@@ -16,6 +16,8 @@ type QueryContentProps<Data> = {
   failedTitle: string;
   /** 読み込めなかった欄の見出しのレベル(置く場所の見出しの次)。 */
   level: 2 | 3;
+  /** 読み込めなかった欄の置き方(既定は枠付きの inline)。 */
+  errorLayout?: "inline" | "embedded";
   /** 再試行後の focus を引き継ぐ ref。 */
   retryRef?: Ref<HTMLButtonElement>;
   /** 読み込めたときに描く中身。 */
@@ -27,6 +29,7 @@ export const QueryContent = <Data,>({
   query,
   loading,
   failedTitle,
+  errorLayout = "inline",
   retryRef,
   level,
   children,
@@ -41,7 +44,7 @@ export const QueryContent = <Data,>({
     return (
       <ErrorState
         isRetrying={query.isRetrying}
-        layout="inline"
+        layout={errorLayout}
         level={level}
         onRetry={query.retry}
         retryRef={retryRef}

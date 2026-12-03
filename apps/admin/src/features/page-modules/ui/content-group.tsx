@@ -95,7 +95,7 @@ export const ContentGroup = (props: ContentGroupProps): ReactNode => {
               {props.actions}
             </div>
           </div>
-          <div className="flex flex-col gap-4 ps-3 pt-4 @max-3xs/nested-form:ps-1">
+          <div className="flex flex-col gap-6 ps-3 pt-4 @max-3xs/nested-form:ps-1">
             {message}
             {children}
           </div>

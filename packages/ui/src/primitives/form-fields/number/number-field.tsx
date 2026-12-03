@@ -105,7 +105,7 @@ export const NumberField = ({
       <Group
         className={fieldControl({
           className:
-            "flex h-control items-stretch overflow-hidden focus-within:focus-ring",
+            "flex h-field items-stretch overflow-hidden focus-within:focus-ring",
         })}
       >
         <NumberInput committed={value} />

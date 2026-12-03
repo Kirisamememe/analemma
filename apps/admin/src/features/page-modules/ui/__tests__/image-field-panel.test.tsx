@@ -61,3 +61,46 @@ test("配信用の画像がなくても名前と非公開の状態を保ち、�
   ).toBeDefined();
   expect(screen.queryByRole("button", { name: /外す/v })).toBeNull();
 });
+
+test("画像を取得できないときは案内と差し替え・外すボタンを出し、必須なら外すボタンを出さない", async () => {
+  const choose = mock(() => undefined);
+  const remove = mock(() => undefined);
+
+  const { rerender } = renderWithI18n(
+    <ImageFieldPanel
+      label="表紙"
+      target="表紙"
+      errorId="cover-error"
+      onChoose={choose}
+      onRemove={remove}
+      required={false}
+      selected
+    />,
+    "ja",
+  );
+
+  expect(screen.getByText("画像がありません")).toBeDefined();
+  await userEvent.click(
+    screen.getByRole("button", { name: "差し替える（表紙）" }),
+  );
+  await userEvent.click(screen.getByRole("button", { name: "外す（表紙）" }));
+  expect(choose).toHaveBeenCalledTimes(1);
+  expect(remove).toHaveBeenCalledTimes(1);
+
+  rerender(
+    <ImageFieldPanel
+      label="表紙"
+      target="表紙"
+      errorId="cover-error"
+      onChoose={choose}
+      onRemove={remove}
+      required
+      selected
+    />,
+  );
+  expect(screen.getByText("画像がありません")).toBeDefined();
+  expect(
+    screen.getByRole("button", { name: "差し替える（表紙）" }),
+  ).toBeDefined();
+  expect(screen.queryByRole("button", { name: /外す/v })).toBeNull();
+});
