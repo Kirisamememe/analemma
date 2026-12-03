@@ -11,8 +11,8 @@ import { PopoverSection } from "@analemma/ui/primitives/overlays/popover/popover
 afterEach(cleanup);
 
 const SUMMARY: readonly FilterSummaryItem[] = [
-  { id: "published", label: "公開", count: 12, active: true },
-  { id: "scheduled", label: "予約", count: 0 },
+  { id: "published", label: "公開", detail: "12", active: true },
+  { id: "scheduled", label: "予約", detail: "0" },
   { id: "match", label: "すべてに一致" },
 ];
 
@@ -38,7 +38,7 @@ const trigger = (): HTMLElement =>
   screen.getByRole("button", { name: /^絞り込みの条件/v });
 
 describe("FilterPopover", () => {
-  test("ボタンは、名前の後ろに今の条件と件数を並べる。件数の無い条件は名前だけを出す", () => {
+  test("ボタンは、名前の後ろに今の条件と補足を並べる。補足の無い条件は名前だけを出す", () => {
     render(popover(null));
 
     expect(trigger().textContent).toBe(

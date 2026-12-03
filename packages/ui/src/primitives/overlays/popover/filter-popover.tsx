@@ -1,31 +1,24 @@
 import type { ReactNode } from "react";
-import { Dialog, DialogTrigger, Popover } from "react-aria-components";
+import { Dialog, DialogTrigger } from "react-aria-components";
 
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
-import { overlayPanel } from "@analemma/ui/primitives/overlays/overlay-panel-style";
+import { ScrollView } from "@analemma/ui/primitives/navigation/scroll/scroll-view";
 import { tv } from "@analemma/ui/tv";
 
 import { FilterSummary, type FilterSummaryItem } from "./filter-summary";
+import { PopoverPanel } from "./popover-panel";
 
 const filterPopover = tv({
   slots: {
-    trigger: "-ms-3 flex min-w-0",
     icon: "flex text-fg-muted",
-    popover: [
-      "z-overlay flex w-72 max-w-full flex-col",
-      "overflow-clip rounded-control",
-      overlayPanel({ animated: true }),
-    ],
-    dialog: [
-      "flex min-h-0 flex-col outline-hidden",
-      "overflow-x-hidden overflow-y-auto overscroll-contain",
-    ],
+    dialog: "flex min-h-0 flex-col outline-hidden",
   },
 });
 
-const { trigger, icon, popover, dialog } = filterPopover();
+const { icon, dialog } = filterPopover();
 
+/** `FilterPopover` に渡す値。 */
 type FilterPopoverProps = {
   /** 開くボタンと Popover の名前(読み上げ)。 */
   label: string;
@@ -57,22 +50,22 @@ export const FilterPopover = ({
 
   return (
     <DialogTrigger defaultOpen={defaultOpen} {...state}>
-      <span className={trigger()}>
-        <Button tone="quiet" size="sm" shrink>
-          <span className={icon()}>
-            <Icon name="funnel" size="sm" />
-          </span>
-          <span className="sr-only">{label}</span>
-          <FilterSummary items={summary} />
-        </Button>
-      </span>
-      <Popover className={popover()} offset={4} placement="bottom start">
-        {({ isExiting }) => (
+      <Button tone="quiet" size="sm" shrink>
+        <span className={icon()}>
+          <Icon name="funnel" size="sm" />
+        </span>
+        <span className="sr-only">{label}</span>
+        <FilterSummary items={summary} />
+      </Button>
+      <PopoverPanel width="panel" placement="bottom start">
+        {(isExiting) => (
           <Dialog inert={isExiting} aria-label={label} className={dialog()}>
-            {children}
+            <ScrollView orientation="vertical" label={label}>
+              {children}
+            </ScrollView>
           </Dialog>
         )}
-      </Popover>
+      </PopoverPanel>
     </DialogTrigger>
   );
 };

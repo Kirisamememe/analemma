@@ -14,8 +14,8 @@ const meta = {
   args: {
     label: "絞り込みの条件",
     summary: [
-      { id: "published", label: "公開中", count: 4, active: true },
-      { id: "unpublished", label: "非公開", count: 1 },
+      { id: "published", label: "公開中", detail: "4", active: true },
+      { id: "unpublished", label: "非公開", detail: "1" },
       { id: "match", label: "いずれかのタグを含む" },
     ],
     children: (
