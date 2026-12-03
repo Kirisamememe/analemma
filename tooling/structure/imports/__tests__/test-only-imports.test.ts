@@ -57,6 +57,24 @@ describe("テストだけのフォルダからの import", () => {
     }
   });
 
+  test("ほかの package のテストの部品(`@analemma/<名前>/testing`)は、テストからだけ import できること", () => {
+    const text =
+      'import { findFractionalLengths } from "@analemma/markdown-theme/testing";';
+
+    expect(
+      findTestOnlyImports({
+        path: "packages/markdown-html/src/style/markdown-styles.ts",
+        text,
+      }),
+    ).toEqual(["packages/markdown-theme/src/testing"]);
+    expect(
+      findTestOnlyImports({
+        path: "packages/markdown-html/src/style/__tests__/markdown-styles.test.ts",
+        text,
+      }),
+    ).toEqual([]);
+  });
+
   test("本番のコードは、色と文字の見本と Storybook のアプリを import できないこと", () => {
     const text = [
       'import { ColorSpecimen } from "@analemma/ui/specimens/color-specimen";',

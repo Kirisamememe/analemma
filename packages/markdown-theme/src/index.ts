@@ -1,6 +1,7 @@
 export { cssValue } from "./css-value";
 export { inlineCodeFontSizes } from "./inline-code";
 export { rem } from "./rem";
+export { spaces } from "./spaces";
 export { themeCss } from "./theme-css";
 export {
   type DeclaredVariable,

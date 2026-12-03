@@ -9,6 +9,7 @@ export const TEST_ONLY_DIRECTORIES = [
   "apps/server/src/features/auth/webauthn/w3c-test-vectors/",
   "apps/admin/src/testing/",
   "packages/markdown-editor/src/testing/",
+  "packages/markdown-theme/src/testing/",
 ];
 
 const STORYBOOK_APP = "apps/storybook";
