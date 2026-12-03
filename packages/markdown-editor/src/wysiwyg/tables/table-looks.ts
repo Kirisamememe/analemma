@@ -1,11 +1,8 @@
 import type { SyntaxNode } from "@lezer/common";
 
+import { blockContext } from "../blocks/block-context";
 import type { Look } from "../looks/look";
 import { lineSpan, lineStarts, type Planning } from "../looks/planning";
-
-/** 表が、部品に置き換えて描く場所(本文の一番外)にあるか。 */
-export const isDrawnTable = (node: SyntaxNode): boolean =>
-  node.name === "Table" && node.parent?.name === "Document";
 
 /** 表の記法の、行の初めの位置。 */
 type TableLines = {
@@ -31,7 +28,9 @@ export const tableLooks = (node: SyntaxNode, planning: Planning): Look[] => {
   const first = doc.lineAt(node.from);
   const last = doc.lineAt(node.to);
 
-  if (!isDrawnTable(node) || !planning.touches(lineSpan(planning, node))) {
+  const context = blockContext(node, planning.state);
+
+  if (!planning.touches(lineSpan(planning, node)) || !context) {
     return [];
   }
 

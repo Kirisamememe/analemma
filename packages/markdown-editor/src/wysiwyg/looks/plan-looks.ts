@@ -3,6 +3,7 @@ import type { EditorState } from "@codemirror/state";
 
 import { type Definitions, linkTarget } from "@analemma/markdown-parser/syntax";
 
+import { blockLinesFor } from "../blocks/block-lines";
 import type { DirectiveDrawing } from "../figures/directive-drawings";
 import { blankLooks } from "./blank-looks";
 import { blockLooks } from "./block-looks";
@@ -51,6 +52,7 @@ const shaped = (looks: readonly Look[], state: EditorState): Look[] =>
 
 const looksIn = (planning: Planning): Look[] => {
   const looks: Look[] = [];
+  const blocks = blockLinesFor(planning);
   const listLooks = listLooksFor(planning);
   let literalUntil = -1;
 
@@ -72,6 +74,7 @@ const looksIn = (planning: Planning): Look[] => {
         return true;
       }
 
+      blocks.enter(node);
       const applied = inlineLooks(node, planning) ?? blockLooks(node, planning);
       looks.push(...listLooks(node), ...applied);
 
@@ -89,7 +92,10 @@ const looksIn = (planning: Planning): Look[] => {
     },
   });
 
-  return shaped([...looks, ...blankLooks(planning)], planning.state);
+  return shaped(
+    [...blocks.lines.values(), ...looks, ...blankLooks(planning)],
+    planning.state,
+  );
 };
 
 /** エディタの状態から、WYSIWYG エディタが本文に重ねる見た目を作る。 */

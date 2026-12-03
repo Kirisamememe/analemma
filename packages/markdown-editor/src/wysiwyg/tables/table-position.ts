@@ -1,8 +1,9 @@
 import type { EditorState } from "@codemirror/state";
 import type { SyntaxNode } from "@lezer/common";
 
+import { tableCells } from "@analemma/markdown-parser/syntax";
+
 import { wholeSyntaxTree } from "../../editor/markdown-language";
-import { readTable } from "./table-shape";
 
 /** 描いた表の中の、押したセル。 */
 export type CellPick = {
@@ -34,19 +35,22 @@ export const cellPosition = (
     wholeSyntaxTree(state).resolveInner(state.doc.lineAt(from).to, -1),
   );
 
-  const shape =
-    table === null
-      ? undefined
-      : readTable(state.sliceDoc(table.from, table.to));
+  if (!table || !cell) {
+    return from;
+  }
 
   const row =
-    cell?.line === 0
-      ? shape?.header
-      : shape?.rows[(cell?.line ?? 0) - BODY_OFFSET];
+    cell.line === 0
+      ? table.getChild("TableHeader")
+      : table.getChildren("TableRow")[cell.line - BODY_OFFSET];
 
-  const found = cell === undefined ? undefined : row?.cells[cell.column];
+  if (!row) {
+    return from;
+  }
 
-  return table === null || found === undefined ? from : table.from + found.from;
+  const cells = tableCells(row, (start, end) => state.sliceDoc(start, end));
+
+  return cells[cell.column]?.from ?? row.to;
 };
 
 /** 表の記法の中の行の番号に当たる、描いた表の行の番号を返す。 */

@@ -29,20 +29,28 @@ export type LineLook = {
   /** 付ける class。 */
   readonly name: string;
   /** 行に書く、CSS の変数の宣言。 */
-  readonly style?: string;
+  readonly style?: string | undefined;
 };
 
 /** 本文の範囲の代わりに置く部品。 */
 export type Widget =
   | {
-      /** どの部品か(箇条書きの記号か、水平線)。 */
-      readonly type: "bullet" | "rule";
+      /** 水平線。 */
+      readonly type: "rule";
+    }
+  | {
+      /** 箇条書きの記号。 */
+      readonly type: "bullet";
+      /** 行の左端から記号までの距離。 */
+      readonly left: string;
     }
   | {
       /** 番号つきの箇条書きの記号。 */
       readonly type: "number";
       /** 公開時の番号。 */
       readonly number: number;
+      /** 行の左端から番号までの距離。 */
+      readonly left: string;
     }
   | {
       /** どの部品か(タスクリストのチェックボックス)。 */

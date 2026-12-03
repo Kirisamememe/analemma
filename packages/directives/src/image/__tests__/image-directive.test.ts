@@ -96,6 +96,51 @@ describe("画像を描く", () => {
   });
 });
 
+// ---------------------------------------------
+// 引用と箇条書き
+// ---------------------------------------------
+
+describe("入れ子の表と画像", () => {
+  test("引用の中の箇条書きに、表・外の画像・キャプションのある画像を順に描くこと", () => {
+    const source = [
+      "> - | 名前 | 値 |",
+      ">   | --- | ---: |",
+      ">   | 港 | 1 |",
+      "> - ![図](a.png)",
+      "> - ::image[港の**朝**]{#harbor}",
+    ].join("\n");
+
+    const { html, issues } = render(source);
+    expect(issues).toEqual([]);
+    expect(html.replaceAll("\n", "")).toBe(
+      [
+        "<blockquote><ul><li><table>",
+        '<thead><tr><th>名前</th><th align="right">値</th></tr></thead>',
+        '<tbody><tr><td>港</td><td align="right">1</td></tr></tbody>',
+        '</table></li><li><img src="a.png" alt="図"></li>',
+        '<li><figure><img src="/media/harbor-1280.avif" width="1280" height="853" alt="港の朝" loading="lazy" decoding="async">',
+        "<figcaption>港の<strong>朝</strong></figcaption></figure></li></ul></blockquote>",
+      ].join(""),
+    );
+  });
+
+  test("番号つきの箇条書きの中の引用にも、画像と表を収めること", () => {
+    const source =
+      "1. > ::image[港]{#harbor}\n   >\n   > | 題 |\n   > | --- |\n   > | 本文 |";
+
+    const { html, issues } = render(source);
+    expect(issues).toEqual([]);
+    const compact = html.replaceAll("\n", "");
+    expect(compact).toStartWith("<ol><li><blockquote><figure>");
+    expect(compact).toContain("<figcaption>港</figcaption></figure><table>");
+    expect(compact).toEndWith("</table></blockquote></li></ol>");
+  });
+});
+
+// ---------------------------------------------
+// 画像の一覧と書き方の検査
+// ---------------------------------------------
+
 describe("一覧に無い画像", () => {
   test("何も描かず、ID を付けて誤りにすること", () => {
     const source = "前\n\n::image[説明]{#gone}\n\n後";

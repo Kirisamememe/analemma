@@ -7,10 +7,15 @@ import {
   directiveHeader,
 } from "@analemma/markdown-parser/syntax";
 
+import { blockContext, type BlockContext } from "../blocks/block-context";
 import type { DirectiveDrawing, FigureImage } from "./directive-drawings";
 
 /** 本文の行の上に描く画像と、その記法の範囲。 */
 export type Figure = FigureImage & {
+  /** 画像の外側の引用と箇条書き。 */
+  readonly context: BlockContext;
+  /** 行の初めから記法までの文字数。 */
+  readonly offset: number;
   /** 画像の記法の範囲の始まり。 */
   readonly from: number;
   /** 画像の記法の範囲の終わり。 */
@@ -27,10 +32,12 @@ export type FigureSource = {
   readonly drawings: readonly DirectiveDrawing[];
 };
 
+type ImageSpan = Omit<Figure, "context" | "offset">;
+
 const directiveFigure = (
   node: SyntaxNode,
   { drawings, state }: FigureSource,
-): Figure | undefined => {
+): ImageSpan | undefined => {
   const use = directiveHeader(node, (from, to) => state.sliceDoc(from, to));
 
   const image = drawings
@@ -42,16 +49,21 @@ const directiveFigure = (
     : { ...image, from: node.from, to: node.to };
 };
 
+const BLANK = /^[\t ]*$/v;
+
 const paragraphFigure = (
   node: SyntaxNode,
   { state, definitions }: FigureSource,
-): Figure | undefined => {
-  const child = node.firstChild;
+): ImageSpan | undefined => {
+  const task = node.name === "Task" ? node.getChild("TaskMarker") : null;
+  const child = task ? task.nextSibling : node.firstChild;
 
   if (
     child?.name !== "Image" ||
-    child.from !== node.from ||
-    child.to !== node.to
+    (task
+      ? !BLANK.test(state.sliceDoc(task.to, child.from))
+      : child.from !== node.from) ||
+    !BLANK.test(state.sliceDoc(child.to, node.to))
   ) {
     return undefined;
   }
@@ -64,7 +76,7 @@ const paragraphFigure = (
 
   return image === undefined || image.url === ""
     ? undefined
-    : { from: node.from, to: node.to, src: image.url, alt: image.alt ?? "" };
+    : { from: child.from, to: node.to, src: image.url, alt: image.alt ?? "" };
 };
 
 /** ブロックのノードから、行の上に描く画像を読む。 */
@@ -72,13 +84,19 @@ export const figureOf = (
   node: SyntaxNode,
   source: FigureSource,
 ): Figure | undefined => {
-  if (node.parent?.name !== "Document") {
+  const image =
+    node.name === "LeafDirective"
+      ? directiveFigure(node, source)
+      : node.name === "Paragraph" || node.name === "Task"
+        ? paragraphFigure(node, source)
+        : undefined;
+
+  if (!image) {
     return undefined;
   }
 
-  if (node.name === "LeafDirective") {
-    return directiveFigure(node, source);
-  }
+  const context = blockContext(node, source.state);
+  const offset = image.from - source.state.doc.lineAt(image.from).from;
 
-  return node.name === "Paragraph" ? paragraphFigure(node, source) : undefined;
+  return context && { ...image, context, offset };
 };
