@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { imageId } from "../images/image-values";
-import { tagFilter, tagSummary } from "../tags/tag-values";
+import { deliveryImage, imageId } from "../images/image-values";
+import { tagSummary } from "../tags/tag-values";
 
 const SINGLE_LINE = /^\P{Cc}*$/v;
 const MULTI_LINE = /^[\P{Cc}\t\n\r]*$/v;
@@ -72,7 +72,7 @@ export const articleBody = z
   .refine(isWellFormed, { error: "対になっていないサロゲートは使えない" })
   .describe("記事の本文(Markdown)。");
 
-/** 管理画面に返す、記事の一覧の1件。 */
+/** 管理画面に返す、記事の要約。 */
 export const articleSummary = z.object({
   id: articleId,
   slug: articleSlug,
@@ -100,14 +100,47 @@ export const articleSummary = z.object({
     .describe("記事の内容を最後に変えた日時。"),
 });
 
+/** 本文の書き出しの最大の文字数。 */
+export const ARTICLE_OPENING_MAX_LENGTH = 160;
+
+/** 記事の一覧に返す記事の公開状態。 */
+export const articleListStatus = z
+  .enum(["published", "unpublished"])
+  .describe("記事の一覧に返す記事の公開状態。下書きは含めない。");
+
+/** 記事の一覧に返す記事の公開状態の型。 */
+export type ArticleListStatus = z.output<typeof articleListStatus>;
+
+/** 管理画面の記事一覧・下書き一覧に返すカバーの画像。 */
+export const articleCover = z.object({
+  id: imageId,
+  deliveryImages: z
+    .array(deliveryImage)
+    .describe("配信用の画像。幅の昇順。まだ作っていなければ空。"),
+});
+
+const nullableCover = articleCover
+  .nullable()
+  .describe("カバーの画像。未設定か画像が無いときは null。");
+
+/** 管理画面に返す、記事の一覧の1件。 */
+export const articleListItem = articleSummary.extend({
+  status: articleListStatus,
+  cover: nullableCover,
+});
+
+/** 管理画面に返す、下書きの一覧の1件。 */
+export const articleDraft = articleSummary
+  .pick({ id: true, title: true, updatedAt: true, tags: true })
+  .extend({
+    cover: nullableCover,
+    opening: z
+      .string()
+      .max(ARTICLE_OPENING_MAX_LENGTH)
+      .describe("本文の書き出し(Markdown の記法を除いた先頭160文字)。"),
+  });
+
 /** 管理画面に返す、本文を含む記事。 */
 export const articleDetail = articleSummary.extend({
   body: articleBody,
-});
-
-/** 記事一覧の絞り込み条件。 */
-export const articleListFilter = tagFilter.extend({
-  status: articleStatus
-    .optional()
-    .describe("指定した公開状態の記事に絞る。省くと全件。"),
 });

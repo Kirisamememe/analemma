@@ -10,7 +10,7 @@
 - `src/context.ts`:context の型(起動時に組み立てる `AppContext` と、リクエストごとの `RequestContext`)。
 - `src/platform/`:Bun 専用の API、DB の接続、clock、logger。
 - `src/platform/images/`:写真から EXIF を読む ExifReader、写真を変換する sharp、HEIC を読む `heif-dec`、ICC の無い AVIF と cICP を持つ PNG の色を変換する FFmpeg を使う処理。どの tag を読むか、どの幅を作るかなどの決めごとは、呼ぶ feature の側に置く。
-- `src/platform/markdown/`:記事の本文から画像の directive が指す ID を取り出す `@analemma/directives` の呼び出し。UUID の形に絞るなどの決めごとは、呼ぶ feature の側に置く。
+- `src/platform/markdown/`:記事の本文から画像の directive が指す ID を取り出す `@analemma/directives` の呼び出しと、本文を構文木に解析する `@analemma/markdown-parser` の呼び出し。UUID の形に絞る、どのノードを除くか、何文字で切り詰めるかなどの決めごとは、呼ぶ feature の側に置く。
 - `src/platform/dropbox/`:Dropbox のアプリとして API(認可・token・アカウント・App folder の一覧・ダウンロード)を `fetch` で呼ぶ client。context の `dropbox.api` で渡す。
 - `src/platform/file-storage/`:配信用の画像のファイルを、名前で書き、読み、消す置き場所(`MEDIA_DIR` のフォルダ)。context の `storage` で渡す。変換を待つ原本も、この中の `pending/` に置く(context の `pending`)。
 - `src/platform/startup/`:server やコマンドが起動時に使うもの。環境変数の検証(`env.ts`。DB の接続先と、管理画面の origin と RP ID を読む `parse-database-url.ts`・`parse-relying-party.ts`)、2つのポートを待ち受ける順(`choose-first-listener.ts`)、`ADMIN_DIST_DIR` に指定した管理画面のビルドの読み込みと、CSP に使う script の hash(`load-admin-dist.ts`)。

@@ -1,13 +1,8 @@
-import { EmptyFilter, type SQL, and, eq } from "drizzle-orm";
-
-import type { ContractInputs } from "@analemma/contract";
+import { type SQL, eq } from "drizzle-orm";
 
 import { article } from "@/db/schema/article";
-import { matchTagFilter } from "@/features/tags/queries/tag-assignment.query";
 import { articleTagOrder } from "@/features/tags/queries/tag-order.query";
 import type { DatabaseExecutor } from "@/platform/database";
-
-type ListInput = ContractInputs["admin"]["articles"]["list"];
 
 /** 記事の行。 */
 export type ArticleRow = typeof article.$inferSelect;
@@ -18,7 +13,8 @@ export type ArticleSummaryRow = Omit<ArticleRow, "body">;
 /** 公開状態を決める、記事の列。 */
 export type PublishState = Pick<ArticleRow, "status">;
 
-const articleTagsRelation = {
+/** 記事に付けたタグを記事での並び順で読む relation の設定。 */
+export const articleTagsRelation = {
   columns: { id: true, name: true },
   orderBy: articleTagOrder,
 } as const;
@@ -32,7 +28,7 @@ export const matchPublished = (
   target: Pick<typeof article, "status"> = article,
 ): SQL => eq(target.status, "published");
 
-/** 記事の一覧の形で返すための、本文を除いた記事の列。 */
+/** 記事の要約の形で返すための、本文を除いた記事の列。 */
 export const articleSummaryColumns = {
   id: article.id,
   slug: article.slug,
@@ -50,27 +46,6 @@ export const articleSummaryColumns = {
 export const findArticle = (db: DatabaseExecutor, id: string) =>
   db.query.article.findFirst({
     where: { id },
-    with: { tags: articleTagsRelation },
-  });
-
-/** 条件に合う記事を、本文を除いて日時の新しい順にタグ付きで並べる。 */
-export const listArticles = (db: DatabaseExecutor, input: ListInput) =>
-  db.query.article.findMany({
-    columns: { body: false },
-    where: {
-      RAW: (table) =>
-        and(
-          input.status === undefined
-            ? undefined
-            : eq(table.status, input.status),
-          matchTagFilter(db, {
-            ...input,
-            ownerId: table.id,
-            resource: "article",
-          }),
-        ) ?? EmptyFilter,
-    },
-    orderBy: (table, { desc }) => [desc(table.datetime), desc(table.id)],
     with: { tags: articleTagsRelation },
   });
 

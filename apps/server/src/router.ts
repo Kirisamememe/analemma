@@ -10,6 +10,7 @@ import {
   getArticle,
   getPublishedArticle,
   listArticles,
+  listDrafts,
   publishArticle,
   removeArticleTag,
   unpublishArticle,
@@ -97,6 +98,7 @@ export const router = implement(contract)
     admin: adminProcedures.router({
       articles: {
         list: listArticles,
+        drafts: listDrafts,
         get: getArticle,
         create: createArticle,
         update: updateArticle,
