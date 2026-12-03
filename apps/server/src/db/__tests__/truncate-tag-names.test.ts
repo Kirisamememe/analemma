@@ -18,7 +18,7 @@ import { TEST_NOW } from "@/test-client";
 
 const logger = { write: () => undefined };
 
-test("10文字を超えるタグ名を10文字に切り詰め、重複したタグの関連を引き継ぐこと", async () => {
+test("16文字を超えるタグ名を16文字に切り詰め、重複したタグの関連を引き継ぐこと", async () => {
   await using stack = new AsyncDisposableStack();
 
   const beforeFolder = await mkdtemp(
@@ -108,14 +108,22 @@ test("10文字を超えるタグ名を10文字に切り詰め、重複したタ�
 
   await database.db.insert(tag).values([
     { id: ids.short, name: "山", pinnedPosition: null },
-    { id: ids.exact, name: "0123456789", pinnedPosition: null },
-    { id: ids.long, name: "あいうえおかきくけこさしす", pinnedPosition: null },
-    { id: ids.asciiSpace, name: "123456789 extra", pinnedPosition: null },
-    { id: ids.wideSpace, name: "ABCDEFGHI　extra", pinnedPosition: null },
-    { id: ids.collidesWithExact, name: "0123456789extra", pinnedPosition: 1 },
-    { id: ids.pairUnpinned, name: "abcdefghij1", pinnedPosition: null },
-    { id: ids.pairPinned, name: "abcdefghij2", pinnedPosition: 2 },
-    { id: ids.emoji, name: "🌅🌄🌠🌌🌍🌎", pinnedPosition: null },
+    { id: ids.exact, name: "0123456789abcdef", pinnedPosition: null },
+    {
+      id: ids.long,
+      name: "あいうえおかきくけこさしすせそたちつ",
+      pinnedPosition: null,
+    },
+    { id: ids.asciiSpace, name: "123456789012345 extra", pinnedPosition: null },
+    { id: ids.wideSpace, name: "ABCDEFGHIJKLMNO　extra", pinnedPosition: null },
+    {
+      id: ids.collidesWithExact,
+      name: "0123456789abcdefextra",
+      pinnedPosition: 1,
+    },
+    { id: ids.pairUnpinned, name: "abcdefghijklmnop1", pinnedPosition: null },
+    { id: ids.pairPinned, name: "abcdefghijklmnop2", pinnedPosition: 2 },
+    { id: ids.emoji, name: "🌅🌄🌠🌌🌍🌎🌏🌐🌑", pinnedPosition: null },
   ]);
 
   await database.db.insert(imageTagAssignment).values([
@@ -146,12 +154,16 @@ test("10文字を超えるタグ名を10文字に切り詰め、重複したタ�
 
   expect(tags).toEqual([
     { id: ids.short, name: "山", pinnedPosition: null },
-    { id: ids.exact, name: "0123456789", pinnedPosition: 1 },
-    { id: ids.long, name: "あいうえおかきくけこ", pinnedPosition: null },
-    { id: ids.asciiSpace, name: "123456789", pinnedPosition: null },
-    { id: ids.wideSpace, name: "ABCDEFGHI", pinnedPosition: null },
-    { id: ids.pairPinned, name: "abcdefghij", pinnedPosition: 2 },
-    { id: ids.emoji, name: "🌅🌄🌠🌌🌍", pinnedPosition: null },
+    { id: ids.exact, name: "0123456789abcdef", pinnedPosition: 1 },
+    {
+      id: ids.long,
+      name: "あいうえおかきくけこさしすせそた",
+      pinnedPosition: null,
+    },
+    { id: ids.asciiSpace, name: "123456789012345", pinnedPosition: null },
+    { id: ids.wideSpace, name: "ABCDEFGHIJKLMNO", pinnedPosition: null },
+    { id: ids.pairPinned, name: "abcdefghijklmnop", pinnedPosition: 2 },
+    { id: ids.emoji, name: "🌅🌄🌠🌌🌍🌎🌏🌐", pinnedPosition: null },
   ]);
 
   for (const row of tags) {

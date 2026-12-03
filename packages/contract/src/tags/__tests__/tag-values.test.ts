@@ -3,18 +3,18 @@ import { describe, expect, test } from "bun:test";
 import { tagName } from "../tag-values";
 
 describe("タグの名前", () => {
-  test("前後の空白を取り除いた上で10文字まで受け、11文字以上は断ること", () => {
+  test("前後の空白を取り除いた上で16文字まで受け、17文字以上は断ること", () => {
     expect(tagName.minLength).toBe(1);
-    expect(tagName.maxLength).toBe(10);
-    expect(tagName.safeParse("山".repeat(10))).toEqual({
+    expect(tagName.maxLength).toBe(16);
+    expect(tagName.safeParse("山".repeat(16))).toEqual({
       success: true,
-      data: "山".repeat(10),
+      data: "山".repeat(16),
     });
-    expect(tagName.safeParse(`　 ${"山".repeat(10)} `)).toEqual({
+    expect(tagName.safeParse(`　 ${"山".repeat(16)} `)).toEqual({
       success: true,
-      data: "山".repeat(10),
+      data: "山".repeat(16),
     });
-    expect(tagName.safeParse("山".repeat(11)).success).toBe(false);
+    expect(tagName.safeParse("山".repeat(17)).success).toBe(false);
   });
 
   test("空白だけ、制御文字、改行、対になっていないサロゲートを断ること", () => {

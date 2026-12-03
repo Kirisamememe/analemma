@@ -33,25 +33,25 @@ test("同名のタグは作らず既存の候補を選び、選択後も検索�
 
   const search = screen.getByRole("textbox", { name: "タグを検索" });
 
-  expect(screen.queryByText("10文字まで")).toBeNull();
+  expect(screen.queryByText("16文字まで")).toBeNull();
   expect(screen.getByPlaceholderText("タグ名を入力")).toBe(search);
-  await user.type(search, "あ".repeat(11));
+  await user.type(search, "あ".repeat(17));
   expect(screen.queryByRole("button", { name: /作成して付ける/v })).toBeNull();
   expect(
     screen.getByText(
-      "タグ名は制御文字を含まない10文字以内で入力してください。",
+      "タグ名は制御文字を含まない16文字以内で入力してください。",
     ),
   ).toBeDefined();
   await user.clear(search);
-  await user.type(search, ` ${"あ".repeat(10)} `);
+  await user.type(search, ` ${"あ".repeat(16)} `);
   expect(
     screen.getByRole("button", {
-      name: `「${"あ".repeat(10)}」を作成して付ける`,
+      name: `「${"あ".repeat(16)}」を作成して付ける`,
     }),
   ).toBeDefined();
   expect(
     screen.queryByText(
-      "タグ名は制御文字を含まない10文字以内で入力してください。",
+      "タグ名は制御文字を含まない16文字以内で入力してください。",
     ),
   ).toBeNull();
   await user.clear(search);

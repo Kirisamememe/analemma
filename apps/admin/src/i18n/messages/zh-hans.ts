@@ -176,7 +176,7 @@ export const zhHans = {
   "tagManager.unused": "没有图片使用此标签。",
   "tagManager.confirmDelete": "删除",
   "tagManager.duplicate": "已存在同名标签。",
-  "tagManager.invalidName": "标签名称不能超过 10 个字符，也不能包含控制字符。",
+  "tagManager.invalidName": "标签名称不能超过 16 个字符，也不能包含控制字符。",
   "tagManager.gone": "此标签已不存在。",
   "tagManager.inUse": "此标签已被图片使用，无法删除。",
   "tagManager.editFailed": "未能保存标签更改，请重试。",

@@ -191,7 +191,7 @@ export const ja = {
   "tagManager.confirmDelete": "削除する",
   "tagManager.duplicate": "同じ名前のタグがあります",
   "tagManager.invalidName":
-    "タグ名は制御文字を含まない10文字以内で入力してください。",
+    "タグ名は制御文字を含まない16文字以内で入力してください。",
   "tagManager.gone": "このタグはもうありません。",
   "tagManager.inUse": "このタグが付いた画像があるため、削除できません。",
   "tagManager.editFailed":

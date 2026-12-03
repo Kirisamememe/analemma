@@ -28,3 +28,5 @@
 - `useTagPin` の `pin`・`unpin`・`reorder` は `isUpdating` に依存させず参照を一定に保ち(`hooks/__tests__/use-tag-pin.test.ts`)、送信状態(`isUpdating`・`pendingTagId`)は `TagPinContext` を通して `TagPinButton` だけに渡す。固定タグの並べ替えや固定・解除の送信から完了・読み上げまで、移動しない行の `TagRow` 本体(名前・使用件数・改名ボタン・削除ボタン)と、並べ替え中の `RegularTagSection` を再レンダリングしない(`__tests__/tag-rendering.test.ts`)。
 
 ## 割り切ったこと
+
+- **絵文字を含むタグ名の文字数の数え方**:タグ名の上限(16文字)はほかのテキスト項目と同じく contract の UTF-16 コード単位で数える。絵文字などサロゲートペアを含む名前は見た目の文字数より多く数えられ、ガイドや誤りの知らせには数え方の違いを書かない。管理画面は管理者1人が使い、ほかの入力欄と同じ簡潔な文言を保つため受け入れる。

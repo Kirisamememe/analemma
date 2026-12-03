@@ -16,7 +16,7 @@ WITH "measured" AS (
     SELECT
       COALESCE(SUM("c"."units"), 0) AS "utf16_len",
       COALESCE(
-        string_agg("c"."ch", '' ORDER BY "c"."ord") FILTER (WHERE "c"."running_units" <= 10),
+        string_agg("c"."ch", '' ORDER BY "c"."ord") FILTER (WHERE "c"."running_units" <= 16),
         ''
       ) AS "truncated"
     FROM (
@@ -38,7 +38,7 @@ SELECT
   first_value("id") OVER (
     PARTITION BY "target_name"
     ORDER BY
-      ("utf16_len" <= 10 AND "name" = "target_name") DESC,
+      ("utf16_len" <= 16 AND "name" = "target_name") DESC,
       ("pinned_position" IS NOT NULL) DESC,
       "pinned_position" ASC NULLS LAST,
       "id" ASC

@@ -188,7 +188,7 @@ export const en = {
   "tagManager.confirmDelete": "Delete",
   "tagManager.duplicate": "A tag with this name already exists.",
   "tagManager.invalidName":
-    "Enter a tag name of up to 10 characters without control characters.",
+    "Enter a tag name of up to 16 characters without control characters.",
   "tagManager.gone": "This tag no longer exists.",
   "tagManager.inUse": "This tag is in use and cannot be deleted.",
   "tagManager.editFailed": "Could not save the tag change. Please try again.",

@@ -36,16 +36,16 @@ test("タグ名の前後の空白を除いて重複を断り、大小文字は�
     name: "海",
   });
 
-  const maxLength = await api.create({ name: "山".repeat(10) });
-  expect(maxLength.name).toBe("山".repeat(10));
+  const maxLength = await api.create({ name: "山".repeat(16) });
+  expect(maxLength.name).toBe("山".repeat(16));
   expect(
-    await api.rename({ ...maxLength, name: ` ${"川".repeat(10)} ` }),
+    await api.rename({ ...maxLength, name: ` ${"川".repeat(16)} ` }),
   ).toEqual({
     ...maxLength,
-    name: "川".repeat(10),
+    name: "川".repeat(16),
   });
 
-  for (const name of [" ", "山\n海", "山".repeat(11)]) {
+  for (const name of [" ", "山\n海", "山".repeat(17)]) {
     expect(await catchErrorCode(api.create({ name }))).toBe("BAD_REQUEST");
   }
 

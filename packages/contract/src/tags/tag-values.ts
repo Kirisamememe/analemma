@@ -11,7 +11,7 @@ export const tagName = z
   .string()
   .trim()
   .min(1)
-  .max(10)
+  .max(16)
   .regex(SINGLE_LINE, { error: "改行と制御文字は使えない" })
   .refine(isWellFormed, { error: "対になっていないサロゲートは使えない" })
   .describe("タグの名前。");
