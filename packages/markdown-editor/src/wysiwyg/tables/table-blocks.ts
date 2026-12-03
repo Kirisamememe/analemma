@@ -6,8 +6,13 @@ import {
   type Transaction,
 } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView } from "@codemirror/view";
+import type { SyntaxNode } from "@lezer/common";
 
-import { wholeSyntaxTree } from "../../editor/markdown-language";
+import {
+  blockContext,
+  blocksOf,
+  type BlockContext,
+} from "../blocks/block-context";
 import { focused } from "../focus";
 import { definitions } from "../looks/definitions";
 import { selectionTouches, type Span } from "../looks/planning";
@@ -18,21 +23,42 @@ import { tableWidget } from "./table-widget";
 export type TableBlock = Span & {
   /** 表の記法。 */
   readonly source: string;
+  /** 表の外側の引用と箇条書き。 */
+  readonly context: BlockContext | undefined;
 };
 
-/** 本文の一番外にあり、選択が触れていない表を集める。 */
+const TABLES = new Set(["Table"]);
+
+const tableSource = (state: EditorState, node: SyntaxNode): string => {
+  if (node.parent?.name === "Document") {
+    return state.sliceDoc(node.from, node.to);
+  }
+
+  const lines: string[] = [];
+
+  for (let child = node.firstChild; child !== null; child = child.nextSibling) {
+    if (child.name !== "QuoteMark") {
+      const line = state.sliceDoc(child.from, child.to);
+      lines.push(line.startsWith("|") ? line : `|${line}`);
+    }
+  }
+
+  return lines.join("\n");
+};
+
+/** 選択が触れていない表を集める。 */
 export const planTableBlocks = (
   state: EditorState,
   isFocused: boolean,
 ): TableBlock[] => {
   const touches = selectionTouches(state, isFocused);
 
-  return wholeSyntaxTree(state)
-    .topNode.getChildren("Table")
+  return blocksOf(state, TABLES)
     .map((node) => ({
       from: state.doc.lineAt(node.from).from,
       to: state.doc.lineAt(node.to).to,
-      source: state.sliceDoc(node.from, node.to),
+      source: tableSource(state, node),
+      context: blockContext(node, state),
     }))
     .filter((block) => !touches(block));
 };
@@ -42,11 +68,12 @@ const build = (state: EditorState): DecorationSet => {
   const names = state.field(definitions);
 
   return Decoration.set(
-    planTableBlocks(state, state.field(focused)).map(({ from, source, to }) =>
-      Decoration.replace({
-        widget: tableWidget({ source, names }, size),
-        block: true,
-      }).range(from, to),
+    planTableBlocks(state, state.field(focused)).map(
+      ({ context, from, source, to }) =>
+        Decoration.replace({
+          widget: tableWidget({ source, names, context }, size),
+          block: true,
+        }).range(from, to),
     ),
   );
 };

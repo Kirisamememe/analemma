@@ -10,11 +10,11 @@ import {
 } from "../looks/planning";
 import { figureOf } from "./figure-plan";
 
-const captionSpans = (node: SyntaxNode): Span[] => {
+const captionSpans = (node: SyntaxNode, image: Span): Span[] => {
   const label = node.getChild("DirectiveLabel");
 
   return label === null
-    ? [{ from: node.from, to: node.to }]
+    ? [image]
     : [
         { from: node.from, to: label.from + 1 },
         { from: label.to - 1, to: node.to },
@@ -37,6 +37,6 @@ export const figureLooks = (node: SyntaxNode, planning: Planning): Look[] => {
     })),
     ...(planning.touches(lineSpan(planning, node))
       ? []
-      : hidden(captionSpans(node))),
+      : hidden(captionSpans(node, figure))),
   ];
 };

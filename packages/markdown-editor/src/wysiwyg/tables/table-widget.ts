@@ -1,5 +1,6 @@
 import { type EditorView, WidgetType } from "@codemirror/view";
 
+import { sameContext } from "../blocks/block-dom";
 import { buildTable, patchTable } from "./table-dom";
 import type { TableMaterial } from "./table-drawing";
 import { tableHeight } from "./table-metrics";
@@ -18,7 +19,7 @@ class TableWidget extends WidgetType {
   override eq(other: TableWidget): boolean {
     return (
       other.material.source === this.material.source &&
-      this.matchesDefinitions(other) &&
+      this.matchesContext(other) &&
       other.rootFontSize === this.rootFontSize
     );
   }
@@ -38,13 +39,14 @@ class TableWidget extends WidgetType {
     dom: HTMLElement,
     ...[, previous]: [EditorView, this]
   ): boolean {
-    return this.matchesDefinitions(previous) && patchTable(dom, this.material);
+    return this.matchesContext(previous) && patchTable(dom, this.material);
   }
 
-  private matchesDefinitions(previous: TableWidget): boolean {
+  private matchesContext(previous: TableWidget): boolean {
     return (
-      this.material.names === previous.material.names ||
-      !this.material.source.includes("[")
+      sameContext(this.material.context, previous.material.context) &&
+      (this.material.names === previous.material.names ||
+        !this.material.source.includes("["))
     );
   }
 }
