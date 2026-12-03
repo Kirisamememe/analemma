@@ -67,7 +67,7 @@ const pxAt16 = (value: string): number | undefined => {
     return pxAt16(fallback);
   }
 
-  const multiple = /^calc\((?<unit>.+) \* (?<count>\d+)\)$/v.exec(
+  const multiple = /^calc\((?<unit>.+) \* (?<count>-?\d+)\)$/v.exec(
     value,
   )?.groups;
 

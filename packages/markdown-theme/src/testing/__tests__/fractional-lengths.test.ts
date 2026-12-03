@@ -2,12 +2,13 @@ import { expect, test } from "bun:test";
 
 import { findFractionalLengths } from "../fractional-lengths";
 
-test("変数の代わりの値・余白の単位の倍・足し算・引き算を、1rem が 16px のときの px で数えること", () => {
+test("変数の代わりの値・余白の単位の倍(負の倍を含む)・足し算・引き算を、1rem が 16px のときの px で数えること", () => {
   expect(
     findFractionalLengths({
       p: {
         lineHeight: "var(--markdown-line-height, 2rem)",
         marginBlockStart: "calc(var(--markdown-space, 0.25rem) * 3)",
+        marginBlockEnd: "calc(var(--markdown-space, 0.25rem) * -1)",
         paddingBlock: "calc(var(--markdown-gap, 1rem) + 1.25rem) 0",
         fontSize: "calc(var(--markdown-h1-font-size, 1.75rem) - 0.125rem)",
       },
