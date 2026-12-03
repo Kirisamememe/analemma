@@ -54,6 +54,15 @@ describe("パッチを当てた依存の版", () => {
     ).toEqual(["@scope/name@1.2.3"]);
   });
 
+  test("依存を外して、lockfile が、パッチを当てた依存をどの版にも決めていなければ、その依存を返すこと", () => {
+    expect(
+      unpatchedDependencies({
+        manifest: MANIFEST,
+        lockfile: lockfileWith('    "@scope/other": ["@scope/other@1.2.3"],'),
+      }),
+    ).toEqual(["@scope/name@1.2.3"]);
+  });
+
   test("lockfile が、別の依存の下に、違う版も決めていれば、その依存を返すこと", () => {
     expect(
       unpatchedDependencies({

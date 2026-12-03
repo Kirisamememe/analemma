@@ -9,15 +9,21 @@ export type PatchCheckInput = {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
 
-const resolvedVersions = (lockfile: string, name: string): Set<string> =>
-  new Set(
-    lockfile
-      .split(`"${name}@`)
-      .slice(1)
-      .map((rest) => rest.slice(0, rest.indexOf('"'))),
-  );
+const resolvedPackages = (lockfile: string): string[] => {
+  const parsed: unknown = Bun.JSONC.parse(lockfile);
 
-/** パッチを当てた依存(`名前@版`)のうち、lockfile が、パッチを当てた版のほかの版に決めているものを返す。 */
+  if (!isRecord(parsed) || !isRecord(parsed["packages"])) {
+    return [];
+  }
+
+  return Object.values(parsed["packages"]).flatMap((entry: unknown) => {
+    const resolved: unknown = Array.isArray(entry) ? entry[0] : undefined;
+
+    return typeof resolved === "string" ? [resolved] : [];
+  });
+};
+
+/** パッチを当てた依存(`名前@版`)のうち、lockfile の版と合わないものを返す。 */
 export const unpatchedDependencies = ({
   lockfile,
   manifest,
@@ -27,9 +33,17 @@ export const unpatchedDependencies = ({
       ? Object.keys(manifest["patchedDependencies"])
       : [];
 
+  const resolved = resolvedPackages(lockfile);
+
   return patched.filter((key) => {
     const at = key.lastIndexOf("@");
-    const versions = resolvedVersions(lockfile, key.slice(0, at));
+    const prefix = key.slice(0, at + 1);
+
+    const versions = new Set(
+      resolved
+        .filter((id) => id.startsWith(prefix))
+        .map((id) => id.slice(prefix.length)),
+    );
 
     return versions.size !== 1 || !versions.has(key.slice(at + 1));
   });
