@@ -35,6 +35,7 @@ const html = toHtml(tree);
 - 本文に書いた HTML は、許可した要素と属性だけが残る。`toHtml` が返す文字列は、そのまま差し込める。
 - directive の定義が返した要素は、許可の一覧を通らない。定義の中では、本文から来た値(属性)を、そのまま URL や script に入れない。
 - `footnotes` を渡さないと、脚注の見出しと、本文へ戻るリンクの名前は、英語になる。
+- コードブロックの `pre` には、言語の名前が `data-language` で付く(`<pre data-language="ts"><code class="language-ts">`)。
 - 脚注の見出しには、class の `sr-only` が付く。画面から隠す CSS は、使う側が持つ。
 
 ### 誤り

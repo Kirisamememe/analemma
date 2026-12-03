@@ -47,24 +47,30 @@ describe("Markdown の記法", () => {
     );
   });
 
-  test("コードブロックの言語を、class に残すこと", () => {
+  test("コードブロックの言語を、code の class と、pre の data-language に残すこと", () => {
     expect(render("```ts\nconst a = 1;\n```").html).toBe(
-      '<pre><code class="language-ts">const a = 1;\n</code></pre>',
+      '<pre data-language="ts"><code class="language-ts">const a = 1;\n</code></pre>',
+    );
+  });
+
+  test("言語を書かないコードブロックと、行内のコードには、data-language を付けないこと", () => {
+    expect(render("```\nx\n```\n\n`ts`").html).toBe(
+      "<pre><code>x\n</code></pre>\n<p><code>ts</code></p>",
     );
   });
 
   test("本文0行のフェンスと、空の行が1行あるフェンスを区別すること", () => {
     expect(render("~~~js\n~~~").html).toBe(
-      '<pre><code class="language-js"></code></pre>',
+      '<pre data-language="js"><code class="language-js"></code></pre>',
     );
     expect(render("~~~js\n\n~~~").html).toBe(
-      '<pre><code class="language-js">\n</code></pre>',
+      '<pre data-language="js"><code class="language-js">\n</code></pre>',
     );
   });
 
   test("コードフェンスの直後の空行を、隣に HTML があってもコード本文に残すこと", () => {
     expect(render("~~~ts\n\n  x\n~~~\n\n<em>後</em>").html).toBe(
-      '<pre><code class="language-ts">\n  x\n</code></pre>\n<p><em>後</em></p>',
+      '<pre data-language="ts"><code class="language-ts">\n  x\n</code></pre>\n<p><em>後</em></p>',
     );
   });
 
