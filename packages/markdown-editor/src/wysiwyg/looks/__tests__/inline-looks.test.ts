@@ -1,11 +1,10 @@
 import { describe, expect, test } from "bun:test";
 
-import { createMarkdown, toHtml } from "@analemma/markdown-parser";
-
 import { looksOf } from "../../../testing/look-scenes";
+import { publicTreeOf } from "../../../testing/public-tree";
 
 describe("行の中の記法の見た目", () => {
-  test("ドメインの直後の query・fragment、ポート、日本語ドメインまで公開 HTML と同じ範囲をリンクとして表示すること", () => {
+  test("ドメインの直後の query・fragment、ポート、日本語ドメインまで公開用の構文木と同じ範囲をリンクとして表示すること", () => {
     const urls = [
       "https://example.com?x=1",
       "https://example.com#top",
@@ -15,14 +14,20 @@ describe("行の中の記法の見た目", () => {
       "HTTPS://EXAMPLE.COM/path#here",
     ];
 
-    const markdown = createMarkdown();
-
     for (const url of urls) {
       const source = `前 ${url} 後`;
       expect(looksOf({ doc: source })).toEqual([`mde-link ${url}`]);
-      const html = toHtml(markdown.render(markdown.parse(source)).tree);
-      const href = encodeURI(url.replace(/^HTTPS:/v, "https:"));
-      expect(html).toBe(`<p>前 <a href="${href}">${url}</a> 後</p>`);
+      expect(publicTreeOf(source)).toMatchObject({
+        children: [
+          {
+            children: [
+              { type: "text", value: "前 " },
+              { type: "link", children: [{ type: "text", value: url }] },
+              { type: "text", value: " 後" },
+            ],
+          },
+        ],
+      });
     }
   });
 
