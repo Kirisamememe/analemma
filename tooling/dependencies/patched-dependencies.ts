@@ -23,7 +23,7 @@ const resolvedPackages = (lockfile: string): string[] => {
   });
 };
 
-/** パッチを当てた依存(`名前@版`)のうち、lockfile の版と合わないものを返す。 */
+/** パッチを当てた依存(`名前@バージョン`)のうち、lockfile のバージョンと合わないものを返す。 */
 export const unpatchedDependencies = ({
   lockfile,
   manifest,

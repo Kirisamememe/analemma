@@ -6,7 +6,7 @@
 - lint を抑制するコメント(`oxlint-disable`)は書けない(lint と `tooling/structure/` のテストで止まる)。特定のファイルでルールを外すのは、ユーザーと決めたときだけで、`tooling/lint/config/rule-exemptions.ts` の一覧に、ルール・理由・ファイルを足す。fixture のうち、一覧で外したファイルを lint が通すことを確かめるもの(`valid/files/800-lines-with-exception.ts`)は、一覧に書く(`tooling/structure/` のテストも、この一覧で確かめる)。ほかの fixture だけで外すものは、`oxlint.fixtures.config.ts` の `overrides` に書く。
 - `tooling/lint/config/` のモジュールを直したら、エディタで `Oxc: Restart oxlint Server` を実行する。エディタの Oxlint(LSP)は `oxlint.config.ts` だけを監視し、ほかのモジュールを直しても読み直さない(CLI と CI は毎回読み直す)。
 - フォルダの中身の数と名前は、lint ではなく `tooling/structure/` のテストが検査する(1ファイルずつ見る lint では、フォルダ全体を数えられない)。
-- パッチを当てた依存(直下の `patches/`)の版が lockfile の版とそろっていることは、`tooling/dependencies/` のテストが確かめる(理由は直下の `DECISIONS.md` の「依存の入れ方」)。
+- パッチを当てた依存(直下の `patches/`)のバージョンが lockfile のバージョンとそろっていることは、`tooling/dependencies/` のテストが確かめる(理由は直下の `DECISIONS.md` の「依存の入れ方」)。
 - `GLOSSARY.md` の「機械で探す語」に挙げた表記は、`tooling/structure/` のテストが文書・コメント・文字列から探す。コミットのメッセージからは、commit-msg の hook が探す。表記を足すときは、別の概念を指す正しい文まで落とさないかを確かめ、落としそうな文を `tooling/structure/__tests__/repository.test.ts` の例に足す。「機械で探す語」の表の見出しや書き方を変えるときは、`tooling/structure/glossary.ts` も合わせて直す。
 - ほかのリポジトリの名前は、`tooling/structure/` のテストが、リポジトリの全ファイル(パスと中身)から探す。コミットのときは、git の hook が、ステージしたファイル(パスと中身)とコミットのメッセージからも探す。名前の一覧は、メインの checkout の `.private/other-repositories.txt` に置き、コミットしない(`.private/` は `.gitignore` にある)。worktree からは `git rev-parse --git-common-dir` でたどる。1行に1つの名前を書き、空行と `#` で始まる行は読まない。大文字と小文字は区別しない。一覧が無いときは何も探さない。名前そのものは、コミットするファイルに書かない。
 - `tooling/lint/jsdoc-type-plugin.mjs` は eslint-plugin-jsdoc を別の名前で読み込むだけのファイル。`require-jsdoc` を「export する関数と型」と「型の各項目」の2通りの設定で同時に使うため。

@@ -1,6 +1,6 @@
 import type { Span } from "./planning";
 
-/** 見た目を作る範囲を決めるのに要る、エディタの描き方。 */
+/** 見た目を作る範囲を決めるのに要る、エディタの表示の範囲と選択。 */
 export type LookView = {
   /** 画面の近くに描いている範囲(`view.viewport`)。 */
   readonly viewport: Span;

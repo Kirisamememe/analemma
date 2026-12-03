@@ -31,7 +31,7 @@ tsrs はまだ prerelease なので、型エラーの判定は公式の `tsc` �
 
 - バージョンは範囲でなく1つに固定する(`bunfig.toml` の `exact`)。lint のツールは、バージョンを少し上げただけでもルールが増え、ある日突然 check が落ちるため。
 - ワークスペースは、自分の package.json に書いた依存しか import できない(`bunfig.toml` の `linker = "isolated"`)。宣言していない依存を、たまたま読めてしまう事故を防ぐ。
-- 依存を直すときは、Bun のパッチ(`bun patch`)で、直下の `patches/` に置く。直す理由は、その依存を使うワークスペースの `DECISIONS.md` に書く。パッチは決まった版にだけ当たり、依存を上げると、`bun install` は何も言わずにパッチを当てなくなる。パッチを当てた版と lockfile の版がそろっていることを、`tooling/dependencies/` のテストで確かめる。
+- 依存を直すときは、Bun のパッチ(`bun patch`)で、直下の `patches/` に置く。直す理由は、その依存を使うワークスペースの `DECISIONS.md` に書く。パッチは決まったバージョンにだけ当たり、依存を上げると、`bun install` は何も言わずにパッチを当てなくなる。パッチを当てたバージョンと lockfile のバージョンがそろっていることを、`tooling/dependencies/` のテストで確かめる。
 
 ## PostgreSQL の用意
 
