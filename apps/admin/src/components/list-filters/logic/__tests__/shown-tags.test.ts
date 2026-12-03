@@ -1,32 +1,33 @@
 import { expect, test } from "bun:test";
 
 import {
+  isVanishing,
   shownTags,
-  vanishingTagIds,
 } from "@/components/list-filters/logic/shown-tags";
 
-const tag = (name: string, count: number) => ({
-  id: crypto.randomUUID(),
+const choice = (name: string, count: number) => ({
   name,
   count,
+  selected: false,
 });
 
-test("何にも付いていないタグは、選んでいる間だけ server の順のまま残す", () => {
-  const sea = tag("海", 2);
-  const sky = tag("空", 0);
-  const moon = tag("月", 1);
-  const tags = [sea, sky, moon];
-
-  expect(shownTags(tags, [])).toEqual([sea, moon]);
-  expect(shownTags(tags, [sky.id])).toEqual(tags);
+const picked = (name: string, count: number) => ({
+  ...choice(name, count),
+  selected: true,
 });
 
-test("選んでいる、何にも付いていないタグだけが、選択を外すと絞り込みから消える", () => {
-  const sea = tag("海", 2);
-  const sky = tag("空", 0);
-  const moon = tag("月", 0);
-  const tags = [sea, sky, moon];
+test("何にも付いていない条件は、選んでいる間だけ並びの順のまま残す", () => {
+  const sea = choice("海", 2);
+  const moon = choice("月", 1);
 
-  expect(vanishingTagIds(tags, [])).toEqual(new Set());
-  expect(vanishingTagIds(tags, [sea.id, sky.id])).toEqual(new Set([sky.id]));
+  expect(shownTags([sea, choice("空", 0), moon])).toEqual([sea, moon]);
+
+  const sky = picked("空", 0);
+  expect(shownTags([sea, sky, moon])).toEqual([sea, sky, moon]);
+});
+
+test("選んでいる、何にも付いていない条件だけが、選択を外すと絞り込みから消える", () => {
+  expect(isVanishing(picked("海", 2))).toBe(false);
+  expect(isVanishing(picked("空", 0))).toBe(true);
+  expect(isVanishing(choice("月", 0))).toBe(false);
 });

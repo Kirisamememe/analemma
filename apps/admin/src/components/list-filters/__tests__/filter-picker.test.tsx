@@ -5,6 +5,8 @@ import { afterEach, expect, spyOn, test } from "bun:test";
 import * as buttons from "@analemma/ui/primitives/button";
 
 import { FilterPicker } from "../filter-picker";
+import type { FilterChoice } from "../logic/tag-choices";
+import type { TagCondition } from "../logic/tag-selection";
 
 import { renderWithI18n } from "@/testing/render-with-i18n";
 
@@ -12,29 +14,32 @@ afterEach(cleanup);
 
 const countLabel = (count: number) => `${String(count)}件`;
 
-const toChoices = (names: readonly string[]) =>
+const toChoices = (names: readonly string[]): FilterChoice[] =>
   names.map((name) => ({
+    condition: { _tag: "Tag", id: name },
     name,
-    id: name,
     count: 1,
     selected: false,
     pinned: false,
   }));
 
 test("タグ名で候補を絞って選び、一致する候補が無ければ知らせる", async () => {
-  const picked: string[] = [];
+  const picked: TagCondition[] = [];
 
-  const choose = (id: string) => {
-    picked.push(id);
+  const choose = (condition: TagCondition) => {
+    picked.push(condition);
   };
 
-  const choices = ["タグ無し", "山", "海岸"].map((name) => ({
-    name,
-    id: name,
-    count: 1,
-    selected: false,
-    pinned: false,
-  }));
+  const choices: FilterChoice[] = [
+    {
+      condition: { _tag: "Untagged" },
+      name: "タグ無し",
+      count: 1,
+      selected: false,
+      pinned: false,
+    },
+    ...toChoices(["山", "海岸"]),
+  ];
 
   renderWithI18n(
     <FilterPicker
@@ -51,25 +56,20 @@ test("タグ名で候補を絞って選び、一致する候補が無ければ�
   await user.type(search, "海");
   expect(screen.queryByRole("button", { name: "タグ無し" })).toBeNull();
   await user.click(screen.getByRole("button", { name: "海岸" }));
-  expect(picked).toEqual(["海岸"]);
+  expect(picked).toEqual([{ _tag: "Tag", id: "海岸" }]);
   await user.type(search, "山");
   expect(screen.getByText("該当するタグがありません")).toBeDefined();
+  await user.clear(search);
+  await user.click(screen.getByRole("button", { name: "タグ無し" }));
+  expect(picked.at(-1)).toEqual({ _tag: "Untagged" });
 });
 
-test("検索結果に残るタグの候補を入力のたびに描き直さない", async () => {
+test("検索結果に残るタグの候補を、入力のたびに再レンダリングしない", async () => {
   using button = spyOn(buttons, "Button");
-
-  const choices = ["山", "山の朝", "海"].map((name) => ({
-    id: name,
-    name,
-    count: 1,
-    selected: false,
-    pinned: false,
-  }));
 
   renderWithI18n(
     <FilterPicker
-      choices={choices}
+      choices={toChoices(["山", "山の朝", "海"])}
       searchable
       countLabel={countLabel}
       onPick={() => undefined}

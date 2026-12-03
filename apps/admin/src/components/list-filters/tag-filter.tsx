@@ -1,24 +1,26 @@
-import type { ReactNode, RefObject } from "react";
+import { type ReactNode, type RefObject, useMemo } from "react";
 
 import { FilterChip } from "./filter-chip";
-import { type FilterChoice, FilterPicker } from "./filter-picker";
-import { shownTags, vanishingTagIds } from "./logic/shown-tags";
-import { selectedTagIds, type TagSelection } from "./logic/tag-selection";
+import { FilterPicker } from "./filter-picker";
+import { isVanishing } from "./logic/shown-tags";
+import {
+  type CountedTag,
+  type FilterChoice,
+  tagChoices,
+  tagConditions,
+} from "./logic/tag-choices";
+import {
+  type ChipCondition,
+  conditionKey,
+  isSelected,
+  type TagCondition,
+  type TagSelection,
+} from "./logic/tag-selection";
 import { TagRail } from "./ui/tag-rail";
 
 import { useTranslate } from "@/i18n/use-translate";
 
-/** 絞り込みに出すタグと、そのタグが付いている件数。 */
-export type CountedTag = {
-  /** タグの ID。 */
-  id: string;
-  /** タグの名前。 */
-  name: string;
-  /** 固定タグか。 */
-  pinned: boolean;
-  /** タグが付いている件数。 */
-  count: number;
-};
+const ALL: ChipCondition = { _tag: "All" };
 
 type Props = {
   /** server が返す順のタグ。 */
@@ -31,8 +33,8 @@ type Props = {
   untagged: number;
   /** 単位を含む件数の文言。 */
   countLabel: (count: number) => string;
-  /** タグを1つ選び直す操作。 */
-  onPick: (id: string) => void;
+  /** タグ無しか、タグを1つ選び直す操作。 */
+  onPick: (condition: TagCondition) => void;
   /** タグの絞り込みを解除する操作。 */
   onClear: () => void;
   /** 解除の後に focus を戻すボタン。 */
@@ -52,49 +54,37 @@ export const TagFilter = ({
 }: Props): ReactNode => {
   const t = useTranslate();
 
-  const picked =
-    selected === "untagged" ? ["untagged"] : selectedTagIds(selected);
-
-  const untaggedTag = {
-    id: "untagged",
-    name: t("listFilter.untagged"),
-    pinned: false,
-    count: untagged,
+  const pick = (condition: ChipCondition) => {
+    if (condition._tag === "All") onClear();
+    else onPick(condition);
   };
 
-  const shown = shownTags([untaggedTag, ...tags], picked);
-  const vanishing = vanishingTagIds(shown, picked);
-  const tagCount = shown.filter(({ id }) => id !== "untagged").length;
-
-  const pickVanishing = (id: string) => {
-    onPick(id);
+  const pickVanishing = (condition: ChipCondition) => {
+    pick(condition);
     allRef.current?.focus();
   };
 
-  const pickerOf = (id: string) => {
-    if (id === "all") return onClear;
+  const conditioned = useMemo(() => tagConditions(tags), [tags]);
 
-    return vanishing.has(id) ? pickVanishing : onPick;
+  const choices = tagChoices({
+    tags: conditioned,
+    untagged: { name: t("listFilter.untagged"), count: untagged },
+    selected,
+  });
+
+  const tagCount = choices.filter(
+    ({ condition }) => condition._tag === "Tag",
+  ).length;
+
+  const all: FilterChoice<ChipCondition> = {
+    condition: ALL,
+    name: t("listFilter.all"),
+    pinned: false,
+    count: total,
+    selected: isSelected(selected, ALL),
   };
 
-  const choices: FilterChoice[] = shown.map(({ id, name, pinned, count }) => ({
-    id,
-    name,
-    pinned,
-    count,
-    selected: picked.includes(id),
-  }));
-
-  const chips = [
-    {
-      id: "all",
-      name: t("listFilter.all"),
-      pinned: false,
-      count: total,
-      selected: selected === undefined,
-    },
-    ...choices,
-  ];
+  const chips = [all, ...choices];
 
   return (
     <TagRail
@@ -112,15 +102,15 @@ export const TagFilter = ({
       }
       chips={chips.map((chip) => (
         <FilterChip
-          key={chip.id}
-          id={chip.id}
+          key={conditionKey(chip.condition)}
+          condition={chip.condition}
           name={chip.name}
           pinned={chip.pinned}
           count={chip.count}
-          description={countLabel(chip.count)}
           selected={chip.selected}
-          ref={chip.id === "all" ? allRef : null}
-          onPick={pickerOf(chip.id)}
+          description={countLabel(chip.count)}
+          ref={chip.condition._tag === "All" ? allRef : null}
+          onPick={isVanishing(chip) ? pickVanishing : pick}
         />
       ))}
     />

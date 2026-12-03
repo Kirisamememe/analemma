@@ -2,26 +2,14 @@ import { type ReactNode, useState } from "react";
 
 import { Text } from "@analemma/ui/layout";
 
+import { FilterSuggestion } from "./filter-suggestion";
 import { searchChoices } from "./logic/search-choices";
+import type { FilterChoice } from "./logic/tag-choices";
+import { conditionKey, type TagCondition } from "./logic/tag-selection";
 import { SuggestionList } from "./ui/suggestion-list";
 
 import { TagSearchField } from "@/components/tags/tag-search-field";
-import { TagSuggestion } from "@/components/tags/ui/tag-suggestion";
 import { useTranslate } from "@/i18n/use-translate";
-
-/** チップと Popover が共有する絞り込みの選択肢。 */
-export type FilterChoice = {
-  /** 選択肢を区別する ID。 */
-  id: string;
-  /** タグの表示名。 */
-  name: string;
-  /** この条件に当たる件数。 */
-  count: number;
-  /** この条件を選択中か。 */
-  selected: boolean;
-  /** 固定タグか。 */
-  pinned: boolean;
-};
 
 type Props = {
   /** タグ無しに続いて、server が返す順に並べたタグ。 */
@@ -31,7 +19,7 @@ type Props = {
   /** 単位を含む件数の文言。 */
   countLabel: (count: number) => string;
   /** 選択したタグの条件を切り替える。 */
-  onPick: (id: string) => void;
+  onPick: (condition: TagCondition) => void;
 };
 
 /** タグ名で検索し、一列に収まらない候補からも選べる一覧。 */
@@ -51,10 +39,10 @@ export const FilterPicker = ({
 
   return (
     <SuggestionList label={t("listFilter.tags")} search={search}>
-      {filtered.map(({ id, name, selected, pinned, count }) => (
-        <TagSuggestion
-          key={id}
-          id={id}
+      {filtered.map(({ condition, name, selected, pinned, count }) => (
+        <FilterSuggestion
+          key={conditionKey(condition)}
+          condition={condition}
           name={name}
           selected={selected}
           pinned={pinned}

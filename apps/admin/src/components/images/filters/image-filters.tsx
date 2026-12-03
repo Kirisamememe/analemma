@@ -6,7 +6,10 @@ import { MatchCountsContext } from "./match-counts-context";
 import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
-import { toggleTag } from "@/components/list-filters/logic/tag-selection";
+import {
+  type TagCondition,
+  toggleTag,
+} from "@/components/list-filters/logic/tag-selection";
 import { TagFilter } from "@/components/list-filters/tag-filter";
 import { FilterBand } from "@/components/list-filters/ui/filter-band";
 import { TagRailSlot } from "@/components/list-filters/ui/tag-rail-slot";
@@ -74,8 +77,11 @@ export const ImageFilters = ({
   const waitingForCounts =
     query._tag === "Loading" || (query._tag === "Failed" && query.isRetrying);
 
-  const pickTag = (id: string) => {
-    onChange((current) => ({ ...current, tags: toggleTag(current.tags, id) }));
+  const pickTag = (condition: TagCondition) => {
+    onChange((current) => ({
+      ...current,
+      tags: toggleTag(current.tags, condition),
+    }));
   };
 
   const selected = Array.isArray(options.tags) ? options.tags : [];

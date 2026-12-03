@@ -1,27 +1,17 @@
-/** 一覧の絞り込みに出すタグ。 */
-type CountedTag = {
-  /** タグの ID。 */
-  id: string;
-  /** タグが付いている件数。 */
-  count: number;
+/** 絞り込みに出すか決める、条件の件数と選択。 */
+type CountedChoice = {
+  /** 条件に当たる件数。 */
+  readonly count: number;
+  /** 条件を選んでいるか。 */
+  readonly selected: boolean;
 };
 
-const isUsed = ({ count }: CountedTag): boolean => count > 0;
+/** 1件以上あるか、選んでいる条件だけを、並びの順のまま残す。 */
+export const shownTags = <Choice extends CountedChoice>(
+  choices: readonly Choice[],
+): readonly Choice[] =>
+  choices.filter(({ count, selected }) => count > 0 || selected);
 
-/** 一覧の絞り込みに出すタグ。 */
-export const shownTags = <Tag extends CountedTag>(
-  tags: readonly Tag[],
-  selected: readonly string[],
-): readonly Tag[] =>
-  tags.filter((tag) => isUsed(tag) || selected.includes(tag.id));
-
-/** 選択を外すと、絞り込みに出なくなるタグの ID。 */
-export const vanishingTagIds = (
-  tags: readonly CountedTag[],
-  selected: readonly string[],
-): ReadonlySet<string> =>
-  new Set(
-    tags
-      .filter((tag) => !isUsed(tag) && selected.includes(tag.id))
-      .map(({ id }) => id),
-  );
+/** 選択を外すと、絞り込みに出なくなるか。 */
+export const isVanishing = ({ count, selected }: CountedChoice): boolean =>
+  count === 0 && selected;
