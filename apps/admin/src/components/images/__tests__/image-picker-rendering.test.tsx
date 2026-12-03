@@ -148,8 +148,8 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
   chip.mockClear();
   statusCounts.mockClear();
 
-  await user.click(screen.getByRole("radio", { name: "タイトル順" }));
-  await screen.findByRole("radio", { name: "タイトル順", checked: true });
+  await user.click(screen.getByRole("radio", { name: "撮影日時順" }));
+  await screen.findByRole("radio", { name: "撮影日時順", checked: true });
 
   expect(dialog).not.toHaveBeenCalled();
   expect(status).not.toHaveBeenCalled();

@@ -7,7 +7,7 @@ import { renderApp } from "@/testing/render-app";
 
 afterEach(cleanup);
 
-test("別のタブでタイトル順とタグが変わった画像を、後のページの位置とタグで表示する", async () => {
+test("別のタブで並び順とタグが変わった画像を、後のページの位置とタグで表示する", async () => {
   const tag = { name: "山", id: "019b0000-0000-7000-8000-00000000000a" };
 
   const server = createImageRoutes({
@@ -20,13 +20,28 @@ test("別のタブでタイトル順とタグが変わった画像を、後の�
 
   const gate = Promise.withResolvers<undefined>();
   renderApp({
-    path: "/images?order=title",
+    path: "/images?order=taken",
     routes: {
       ...server.routes,
       "admin/images/list": async (input) => {
         if (input.tags !== undefined) await gate.promise;
 
-        return server.routes["admin/images/list"](input);
+        const reply = server.routes["admin/images/list"](input);
+
+        if (input.cursor !== undefined && "output" in reply) {
+          const moved = server.images()[0];
+
+          return moved === undefined
+            ? reply
+            : {
+                output: {
+                  ...reply.output,
+                  images: [...reply.output.images, moved],
+                },
+              };
+        }
+
+        return reply;
       },
     },
   });

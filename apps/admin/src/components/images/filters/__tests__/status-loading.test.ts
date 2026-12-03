@@ -77,7 +77,7 @@ test("画像だけの読み込みでは状態別の枚数を保ち、集計に�
     started.resolve(true);
     return pending.promise;
   });
-  await user.click(screen.getByRole("radio", { name: "タイトル順" }));
+  await user.click(screen.getByRole("radio", { name: "撮影日時順" }));
   await started.promise;
   expect(screen.queryByText(statusMessage)).toBeNull();
   expect(screen.getByRole("term")).toBe(published);

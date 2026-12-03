@@ -7,18 +7,23 @@ import { matchesImageTags } from "@/components/images/logic/image-pages";
 
 type ImageInputs = ApiInputs["admin"]["images"];
 type Options = ImageInputs["counts"];
-type Anchor = Pick<FakeImage, "id" | "title">;
+type Anchor = Pick<FakeImage, "id" | "takenAt">;
 
-const titleOrder = new Intl.Collator("ja", { numeric: true });
+const compareTakenAt = (a: string | null, b: string | null): number => {
+  if (a === b) return 0;
+
+  if (a === null) return 1;
+
+  if (b === null) return -1;
+
+  return a < b ? 1 : -1;
+};
 
 const compare =
   (order: ImageInputs["list"]["order"]) => (a: Anchor, b: Anchor) => {
-    const title =
-      order === "title"
-        ? titleOrder.compare(a.title ?? "無題", b.title ?? "無題")
-        : 0;
+    const taken = order === "taken" ? compareTakenAt(a.takenAt, b.takenAt) : 0;
 
-    return title || b.id.localeCompare(a.id);
+    return taken || b.id.localeCompare(a.id);
   };
 
 const ordered = (images: readonly FakeImage[], options: ImageInputs["list"]) =>
@@ -42,7 +47,7 @@ export const imagePage = (
   const last = page.at(-1);
 
   const next =
-    last && (order === "title" ? `${last.id}:${last.title ?? ""}` : last.id);
+    last && (order === "taken" ? `${last.id}:${last.takenAt ?? ""}` : last.id);
 
   return {
     images: page,

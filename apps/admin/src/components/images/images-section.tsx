@@ -57,7 +57,7 @@ export const ImagesSection = ({
         : imagePickerKey(options ?? {}),
     load: (cursor) => loadImagesPage(api, { ...options, cursor }),
     preview: {
-      group: options?.order ?? "added",
+      group: options?.order ?? "uploaded",
       firstPage: (pages) => previewImagesPage(pages, options ?? {}),
     },
     next: ({ nextCursor }) => nextCursor ?? undefined,

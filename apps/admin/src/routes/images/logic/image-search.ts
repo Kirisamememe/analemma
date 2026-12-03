@@ -17,6 +17,6 @@ export const imageSearch = (
   return normalizeImageFilter({
     tags: search.tags === "untagged" ? "untagged" : ids,
     ...(search.match === "all" && { match: "all" }),
-    ...(search.order === "title" && { order: "title" }),
+    ...(search.order === "taken" && { order: "taken" }),
   });
 };

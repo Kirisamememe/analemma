@@ -39,7 +39,7 @@ test("タグを選んでも、ほかのタグと並べ替えを描き直さず�
   renderApp({ path: "/images", routes: server.routes });
   const user = userEvent.setup();
   const other = await screen.findByRole("button", { name: "月" });
-  const order = screen.getByRole("radio", { name: "タイトル順" });
+  const order = screen.getByRole("radio", { name: "撮影日時順" });
 
   const otherButtons = () =>
     button.mock.calls.filter(([props]) => props["aria-label"] === "月").length;
@@ -62,7 +62,7 @@ test("タグを選んでも、ほかのタグと並べ替えを描き直さず�
   expect(counts).toHaveBeenCalled();
   counts.mockClear();
   await user.click(order);
-  await screen.findByRole("radio", { name: "タイトル順", checked: true });
+  await screen.findByRole("radio", { name: "撮影日時順", checked: true });
   expect(counts).not.toHaveBeenCalled();
   expect(otherButtons()).toBe(initial[0]);
 });

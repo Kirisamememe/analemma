@@ -27,7 +27,7 @@ export const images = {
     .route({
       method: "GET",
       path: "/admin/images",
-      summary: "タグで絞り込み、追加順かタイトル順で読む画像の一覧",
+      summary: "タグで絞り込み、アップロード順か撮影日時順で読む画像の一覧",
     })
     .input(imageListPage)
     .output(
@@ -78,10 +78,14 @@ export const images = {
       z.object({
         previous: imageId
           .nullable()
-          .describe("一覧で一つ手前の画像の ID。追加順では一つ新しい画像。"),
+          .describe(
+            "一覧で一つ手前の画像の ID。アップロード順では一つ新しい画像。",
+          ),
         next: imageId
           .nullable()
-          .describe("一覧で一つ先の画像の ID。追加順では一つ古い画像。"),
+          .describe(
+            "一覧で一つ先の画像の ID。アップロード順では一つ古い画像。",
+          ),
       }),
     ),
   get: adminAccess

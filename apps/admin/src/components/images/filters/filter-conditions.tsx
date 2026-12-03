@@ -60,8 +60,8 @@ export const FilterConditions = ({
   ] as const;
 
   const orders = [
-    { value: "added", label: t("imageFilter.added") },
-    { value: "title", label: t("imageFilter.title") },
+    { value: "uploaded", label: t("imageFilter.uploaded") },
+    { value: "taken", label: t("imageFilter.taken") },
   ] as const;
 
   const showStatuses = statuses !== undefined || loadingStatuses;
@@ -104,7 +104,7 @@ export const FilterConditions = ({
         variant="order"
         label={t("imageFilter.order")}
         options={orders}
-        value={order ?? "added"}
+        value={order ?? "uploaded"}
         onChange={(value) => {
           onChange((current) => ({ ...current, order: value }));
         }}

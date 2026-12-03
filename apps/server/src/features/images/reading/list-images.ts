@@ -19,8 +19,8 @@ export const listImages = adminProcedures.images.list.handler(
         const nextCursor =
           last === undefined || rows.length <= input.limit
             ? null
-            : input.order === "title"
-              ? `${last.id}:${last.title ?? ""}`
+            : input.order === "taken"
+              ? `${last.id}:${last.takenAt?.replace(" ", "T") ?? ""}`
               : last.id;
 
         const relations = await readImageRelations(

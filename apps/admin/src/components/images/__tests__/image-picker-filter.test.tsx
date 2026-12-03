@@ -28,11 +28,12 @@ const library = {
   images: [
     {
       title: "水平線",
+      takenAt: "2025-05-02T10:00:00",
       tags: [sea, sky],
       deliveryImages: sampleImage("night-harbor"),
     },
-    { title: "波", tags: [sea] },
-    { title: "月夜", tags: [moon] },
+    { title: "波", takenAt: "2025-05-01T10:00:00", tags: [sea] },
+    { title: "月夜", takenAt: "2025-05-03T10:00:00", tags: [moon] },
     { title: "未整理" },
   ],
 };
@@ -84,8 +85,8 @@ test("タグの絞り込み・一致条件・並べ替え・空結果からの�
   await user.click(screen.getByRole("button", { name: "月" }));
   await screen.findByRole("heading", { name: "条件に合う画像がありません" });
 
-  await user.click(screen.getByRole("radio", { name: "タイトル順" }));
-  await screen.findByRole("radio", { name: "タイトル順", checked: true });
+  await user.click(screen.getByRole("radio", { name: "撮影日時順" }));
+  await screen.findByRole("radio", { name: "撮影日時順", checked: true });
 
   await user.click(screen.getByRole("button", { name: "すべての画像を表示" }));
   expect(document.activeElement).toBe(all);
@@ -99,10 +100,10 @@ test("タグの絞り込み・一致条件・並べ替え・空結果からの�
         .map((item) =>
           item.textContent.replace("表示用の画像がまだありません", ""),
         ),
-    ).toEqual(["月夜", "水平線", "波", "未整理"]);
+    ).toEqual(["月夜2025/05/03", "水平線2025/05/02", "波2025/05/01", "未整理"]);
   });
   expect(
-    screen.getByRole("radio", { name: "タイトル順", checked: true }),
+    screen.getByRole("radio", { name: "撮影日時順", checked: true }),
   ).toBeDefined();
 
   await user.click(

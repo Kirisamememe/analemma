@@ -16,24 +16,52 @@ const seedLibrary = async (server: TestClient) => {
   const winter = await tags.create({ name: "冬" });
 
   const ids = await insertImages(server, [
-    { title: "写真10" },
-    { title: "写真3", status: "processing", publishedAt: null },
-    { title: "写真2", status: "unreadable", publishedAt: null },
-    { title: "写真1", status: "interrupted", publishedAt: null },
-    { title: "写真2", status: "unpublished", publishedAt: null },
+    { takenAt: "2025-05-01 09:00:00" },
+    {
+      takenAt: "2025-05-03 09:00:00",
+      status: "processing",
+      publishedAt: null,
+    },
+    {
+      takenAt: "2025-05-02 09:00:00",
+      status: "unreadable",
+      publishedAt: null,
+    },
+    {
+      takenAt: "2025-05-02 09:00:00",
+      status: "interrupted",
+      publishedAt: null,
+    },
+    { takenAt: null, status: "unpublished", publishedAt: null },
   ]);
 
   await using connection = openTestDatabase(server);
-  const [ten = "", three = "", two = "", one = "", otherTwo = ""] = ids;
+
+  const [
+    oldest = "",
+    newest = "",
+    sameOlder = "",
+    sameNewer = "",
+    noDate = "",
+  ] = ids;
+
   await connection.db.insert(imageTagAssignment).values([
-    { imageId: ten, tagId: coast.id },
-    { imageId: ten, tagId: winter.id },
-    { imageId: three, tagId: winter.id },
-    { imageId: two, tagId: coast.id },
-    { imageId: one, tagId: coast.id },
+    { imageId: oldest, tagId: coast.id },
+    { imageId: oldest, tagId: winter.id },
+    { imageId: newest, tagId: winter.id },
+    { imageId: sameOlder, tagId: coast.id },
+    { imageId: sameNewer, tagId: coast.id },
   ]);
 
-  return { coast: coast.id, winter: winter.id, ten, three, two, one, otherTwo };
+  return {
+    coast: coast.id,
+    winter: winter.id,
+    oldest,
+    newest,
+    sameOlder,
+    sameNewer,
+    noDate,
+  };
 };
 
 describe("画像一覧の枚数", () => {
@@ -83,39 +111,59 @@ describe("画像一覧の枚数", () => {
 });
 
 describe("絞り込み後の前後の画像", () => {
-  test("同じタイトルと数字を含むタイトルでも、一覧と同じ条件で、読み込んだページを越えて移動できること", async () => {
+  test("同じ撮影日時や撮影日時無しの画像でも、一覧と同じ条件で、読み込んだページを越えて移動できること", async () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);
     const { images } = server.client.admin;
 
-    const { coast, winter, ten, three, two, one, otherTwo } =
+    const { coast, winter, oldest, newest, sameOlder, sameNewer, noDate } =
       await seedLibrary(server);
 
     expect(
-      (await images.list({ order: "title", limit: 1 })).images.map(
+      (await images.list({ order: "taken", limit: 1 })).images.map(
         (row) => row.id,
       ),
-    ).toEqual([one]);
-    expect(await images.browseNeighbors({ id: two, order: "title" })).toEqual({
-      previous: otherTwo,
-      next: three,
+    ).toEqual([newest]);
+    expect(
+      await images.browseNeighbors({ id: sameOlder, order: "taken" }),
+    ).toEqual({
+      previous: sameNewer,
+      next: oldest,
     });
     expect(
-      await images.browseNeighbors({ id: two, order: "title", tags: [coast] }),
-    ).toEqual({ previous: one, next: ten });
+      await images.browseNeighbors({ id: oldest, order: "taken" }),
+    ).toEqual({
+      previous: sameOlder,
+      next: noDate,
+    });
+    expect(
+      await images.browseNeighbors({ id: noDate, order: "taken" }),
+    ).toEqual({
+      previous: oldest,
+      next: null,
+    });
     expect(
       await images.browseNeighbors({
-        id: ten,
+        id: sameOlder,
+        order: "taken",
+        tags: [coast],
+      }),
+    ).toEqual({ previous: sameNewer, next: oldest });
+    expect(
+      await images.browseNeighbors({
+        id: oldest,
         tags: [coast, winter],
         match: "all",
       }),
     ).toEqual({ previous: null, next: null });
-    expect(await images.browseNeighbors({ id: two, tags: [coast] })).toEqual({
-      previous: one,
-      next: ten,
+    expect(
+      await images.browseNeighbors({ id: sameOlder, tags: [coast] }),
+    ).toEqual({
+      previous: sameNewer,
+      next: oldest,
     });
     expect(
-      await images.browseNeighbors({ id: otherTwo, tags: "untagged" }),
+      await images.browseNeighbors({ id: noDate, tags: "untagged" }),
     ).toEqual({ previous: null, next: null });
   });
 
@@ -123,13 +171,15 @@ describe("絞り込み後の前後の画像", () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);
     const { images } = server.client.admin;
-    const { coast, three } = await seedLibrary(server);
-    expect(await images.browseNeighbors({ id: three, tags: [coast] })).toEqual({
-      previous: null,
-      next: null,
-    });
-    await images.delete({ id: three });
-    expect(await catchErrorCode(images.browseNeighbors({ id: three }))).toBe(
+    const { coast, newest } = await seedLibrary(server);
+    expect(await images.browseNeighbors({ id: newest, tags: [coast] })).toEqual(
+      {
+        previous: null,
+        next: null,
+      },
+    );
+    await images.delete({ id: newest });
+    expect(await catchErrorCode(images.browseNeighbors({ id: newest }))).toBe(
       "NOT_FOUND",
     );
   });
