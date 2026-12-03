@@ -21,7 +21,7 @@ import * as selectionStatus from "../picker/selection-status";
 import * as imageTile from "../ui/image-tile";
 
 import * as statusFilters from "@/components/list-filters/status-filter";
-import * as choices from "@/components/list-filters/ui/list-choices";
+import * as orders from "@/components/list-filters/ui/list-order";
 import * as tagChoices from "@/components/list-filters/ui/tag-choice";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
@@ -64,7 +64,7 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
   using footerActions = spyOn(actions, "SelectionActions");
   using filterBar = spyOn(filters, "ImageFilters");
   using chip = spyOn(tagChoices, "TagChoice");
-  using group = spyOn(choices, "ListChoices");
+  using group = spyOn(orders, "ListOrder");
   using statusFilter = spyOn(statusFilters, "StatusFilter");
   using gallery = spyOn(section, "ImagesSection");
 
@@ -150,9 +150,7 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
   expect(chip.mock.calls.filter(([props]) => props.name === "月")).toHaveLength(
     0,
   );
-  expect(
-    group.mock.calls.filter(([props]) => props.variant === "order"),
-  ).toHaveLength(0);
+  expect(group).not.toHaveBeenCalled();
 
   dialog.mockClear();
   status.mockClear();

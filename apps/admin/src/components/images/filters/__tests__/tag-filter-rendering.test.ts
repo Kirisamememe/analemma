@@ -5,7 +5,7 @@ import { afterEach, expect, spyOn, test } from "bun:test";
 import * as buttons from "@analemma/ui/primitives/button";
 
 import * as statusFilters from "@/components/list-filters/status-filter";
-import * as choices from "@/components/list-filters/ui/list-choices";
+import * as orders from "@/components/list-filters/ui/list-order";
 import * as summaries from "@/components/list-filters/ui/status/filter-summary";
 import * as tagChoices from "@/components/list-filters/ui/tag-choice";
 import { IMAGE_COUNTS_KEY } from "@/queries/image-counts-query";
@@ -33,7 +33,7 @@ const conditions = (): HTMLElement =>
 test("タグを選んでも、ほかのタグと並べ替えを再レンダリングせず、並べ替えても状態の絞り込みを再レンダリングしない", async () => {
   using button = spyOn(buttons, "Button");
   using chip = spyOn(tagChoices, "TagChoice");
-  using group = spyOn(choices, "ListChoices");
+  using group = spyOn(orders, "ListOrder");
   using filter = spyOn(statusFilters, "StatusFilter");
   const server = createImageRoutes(library);
   renderApp({ path: "/images", routes: server.routes });
@@ -44,8 +44,7 @@ test("タグを選んでも、ほかのタグと並べ替えを再レンダリ�
   const otherButtons = () =>
     button.mock.calls.filter(([props]) => props["aria-label"] === "月").length;
 
-  const orderGroups = () =>
-    group.mock.calls.filter(([props]) => props.variant === "order").length;
+  const orderGroups = () => group.mock.calls.length;
 
   const otherChips = () =>
     chip.mock.calls.filter(([props]) => props.name === "月").length;

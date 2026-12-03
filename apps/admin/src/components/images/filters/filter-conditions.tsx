@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import type { ApiOutputs } from "@/api/api-types";
 import { StatusFilter } from "@/components/list-filters/status-filter";
 import { ConditionsMessage } from "@/components/list-filters/ui/conditions-message";
-import { ListChoices } from "@/components/list-filters/ui/list-choices";
 import { ListConditions } from "@/components/list-filters/ui/list-conditions";
+import { ListOrder } from "@/components/list-filters/ui/list-order";
 import { useTranslate } from "@/i18n/use-translate";
 import type { ImageListOptions } from "@/queries/images-query";
 
@@ -103,8 +103,7 @@ export const FilterConditions = ({
     <ListConditions
       filters={filters}
       order={
-        <ListChoices
-          variant="order"
+        <ListOrder
           label={t("imageFilter.order")}
           options={orders}
           value={order ?? "uploaded"}

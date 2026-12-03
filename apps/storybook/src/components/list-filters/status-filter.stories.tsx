@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 
 import { StatusFilter } from "@/components/list-filters/status-filter";
-import { ListChoices } from "@/components/list-filters/ui/list-choices";
 import { ListConditions } from "@/components/list-filters/ui/list-conditions";
+import { ListOrder } from "@/components/list-filters/ui/list-order";
 
 type Kind = "articles" | "images";
 
@@ -91,8 +91,7 @@ const Conditions = ({
         />
       }
       order={
-        <ListChoices
-          variant="order"
+        <ListOrder
           label="並べ替え"
           options={list.orders}
           value={order}
