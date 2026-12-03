@@ -51,7 +51,7 @@ HTML の見た目は、`style.css` にある。本文を包む要素に、class 
 ```
 
 - 色・文字・間隔は、`@analemma/markdown-theme` の変数(`--markdown-*`)で置き直す。変数の一覧と既定の値は、その README にある。変数を置かなければ既定の値になるので、`theme.css` を読み込まなくても描ける。
-- 規則は、Tailwind の `components` の layer にあり、selector の詳細度は 0(`:where()`)。`utilities` の layer の class と、layer の外の CSS が勝つ。layer の順は `style.css` の先頭で宣言しているので、Tailwind を使わなくても同じ順になる。
+- 規則は、Tailwind の `components` の layer にあり、selector の詳細度は 0(`:where()`。疑似要素の規則は、要素1つ分)。`utilities` の layer の class と、layer の外の CSS が勝つ。layer の順は `style.css` の先頭で宣言しているので、Tailwind を使わなくても同じ順になる。
 - Tailwind の preflight を読み込んでも、見た目は変わらない。
 - コードブロックの言語の名前は、`data-language` から、コードブロックの右上に出す。
 - `style.css` は、`src/style/markdown-styles.ts` から作る。直したら、`bun --cwd=packages/markdown-html run generate` で作り直す。

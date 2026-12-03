@@ -35,7 +35,7 @@ const rule = (key: string, style: Readonly<Record<string, string>>): string =>
     "  }",
   ].join("\n");
 
-/** style を、本文の class の中だけに効く、詳細度 0 の CSS にする。 */
+/** style を、本文の class の中だけに効く、`:where()` で包んだ CSS にする。 */
 export const toStyleCss = (styles: Styles): string =>
   [
     "@layer theme, base, components, utilities;",

@@ -23,7 +23,7 @@ describe("selector", () => {
       ":where(.markdown) :where(pre[data-language])::before",
     ],
   ])(
-    "%s を、本文の class の中の、詳細度 0 の %s にすること",
+    "%s を、本文の class の中の、:where() で包んだ %s にすること",
     (key, selector) => {
       expect(rulesOf(toStyleCss({ [key]: { margin: "0" } }))).toEqual([
         selector,
