@@ -1,9 +1,9 @@
 import type { SyntaxNode } from "@lezer/common";
 import type { Table } from "mdast";
 
-import { readTable } from "../parse/blocks/table";
-import { manuscriptOf } from "../parse/context";
-import type { Definitions } from "../parse/inline/references";
+import type { Definitions } from "../../syntax/inline/references";
+import { manuscriptOf } from "../context";
+import { readTable } from "./table";
 
 /** 表のセルを読むための、表の原文と文書全体の定義。 */
 type TableSource = {

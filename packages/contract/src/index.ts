@@ -49,6 +49,7 @@ export {
   textValue,
   urlValue,
 } from "./kinds/content-values";
+export { defaultImageTitle } from "./images/default-image-title";
 export {
   PHOTO_MAX_BYTES,
   type PublishedImageValue,

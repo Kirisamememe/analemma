@@ -1,13 +1,9 @@
 import type { SyntaxNode } from "@lezer/common";
 
-import {
-  afterColumn,
-  containerIndent,
-} from "../../syntax/blocks/container-indent";
-import type { ParseContext } from "../context";
+import { afterColumn, containerIndent, type Source } from "./container-indent";
 
 /** 構文木の範囲と、本文から文字列を引く手段。 */
-type Literal = Pick<ParseContext, "lineStart" | "text"> & {
+type Literal = Source & {
   /** 読み始める位置。 */
   readonly from?: number;
   /** 読み終える位置。 */

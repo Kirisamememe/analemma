@@ -3,7 +3,7 @@ import type { SyntaxNode } from "@lezer/common";
 import { QUOTE_BLOCK } from "./block-quote";
 
 /** 構文木の位置から元の行を読むための情報。 */
-type Source = {
+export type Source = {
   /** 指定した位置を含む行の始まり。 */
   readonly lineStart: (offset: number) => number;
   /** 指定した範囲の文字列。 */

@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
-import { createMarkdownParser } from "../../create-markdown";
+import { createMarkdownParser } from "../../create-markdown-parser";
 import { manuscriptOf } from "../../parse/context";
 import {
   collectReferences,
   footnoteTarget,
   linkTarget,
-} from "../../parse/inline/references";
+} from "../inline/references";
 import { markdownSyntax } from "../markdown-syntax";
 
 /** 本文の文字列の中の位置を持つ点。 */

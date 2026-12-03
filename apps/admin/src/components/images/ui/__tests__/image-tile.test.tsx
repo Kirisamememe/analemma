@@ -93,6 +93,28 @@ describe("ImageTile", () => {
     ).toBeDefined();
   });
 
+  test("タイトルと異なる alt があれば、タイトル付きの画像も alt で見分けられ、同じなら重複しない", () => {
+    const { rerender } = renderWithI18n(
+      tile({ title: "DSC01234", alt: "朝霧の湖" }),
+    );
+
+    const link = screen.getByRole("link", { name: "朝霧の湖 DSC01234" });
+
+    expect(within(link).getByRole("img", { name: "朝霧の湖" })).toBeDefined();
+
+    rerender(tile({ images: [], title: "DSC01234", alt: "朝霧の湖" }));
+    expect(
+      screen.getByRole("link", {
+        name: /表示用の画像がまだありません 朝霧の湖 DSC01234/v,
+      }),
+    ).toBeDefined();
+
+    rerender(tile({ title: "朝霧の湖", alt: "朝霧の湖" }));
+    const same = screen.getByRole("link", { name: "朝霧の湖" });
+
+    expect(within(same).queryByRole("img")).toBeNull();
+  });
+
   test("配信用の画像が無ければ、画像の代わりに知らせを出す", () => {
     renderWithI18n(tile({ images: [] }));
 

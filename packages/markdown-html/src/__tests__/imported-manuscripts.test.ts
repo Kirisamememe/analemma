@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { createMarkdown } from "../create-markdown";
 import type { DirectiveDefinition } from "../directives/directive-definition";
-import { toHtml } from "../html/to-html";
+import { toHtml } from "../to-html";
 
 const photo: DirectiveDefinition = {
   name: "image",

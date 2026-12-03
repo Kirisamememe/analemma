@@ -1,9 +1,9 @@
-import { createMarkdown, toHtml } from "@analemma/markdown-parser";
+import { toString } from "mdast-util-to-string";
 
-const markdown = createMarkdown();
+import { createMarkdownParser } from "@analemma/markdown-parser";
 
-const document = markdown.parse(
-  String.raw`&amp; &#x80; &#128512; &copy &#00000065; \* \&copy;`,
+const { tree } = createMarkdownParser().parse(
+  String.raw`&amp; &#x80; &#128512; &copy &#00000065; \* \&copy; ![&amp;](/a.png)`,
 );
 
-postMessage(toHtml(markdown.render(document).tree));
+postMessage(toString(tree));

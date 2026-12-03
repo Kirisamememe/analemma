@@ -2,9 +2,9 @@ import type { SyntaxNode } from "@lezer/common";
 import type { Image, PhrasingContent } from "mdast";
 import { toString } from "mdast-util-to-string";
 
+import { linkTarget } from "../../syntax/inline/references";
 import { linkResource } from "./link-values";
 import { appendPhrase, type InlineContext, readPhrase } from "./phrases";
-import { linkTarget } from "./references";
 
 const WRAPPED: Readonly<Record<string, "strong" | "emphasis" | "delete">> = {
   StrongEmphasis: "strong",

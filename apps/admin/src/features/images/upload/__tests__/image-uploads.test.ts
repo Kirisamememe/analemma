@@ -236,10 +236,10 @@ test("画像を追加で落としても入力中の画像と説明を保ち、�
   await userEvent.click(
     within(dialog).getByRole("button", { name: "dusk.jpg" }),
   );
-  await userEvent.type(
-    within(dialog).getByRole("textbox", { name: "タイトル" }),
-    "夕暮れ",
-  );
+  const titleField = within(dialog).getByRole("textbox", { name: "タイトル" });
+  expect(titleField).toHaveProperty("value", "dusk");
+  await userEvent.clear(titleField);
+  await userEvent.type(titleField, "夕暮れ");
   await userEvent.click(within(dialog).getByRole("button", { name: "完了" }));
   await waitFor(() => {
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -247,10 +247,28 @@ test("画像を追加で落としても入力中の画像と説明を保ち、�
   expect(
     server.images().map(({ title, description }) => [title, description]),
   ).toEqual([
-    [null, null],
-    [null, "湖の朝"],
+    ["harbor", null],
+    ["lake", "湖の朝"],
     ["夕暮れ", null],
   ]);
+});
+
+test("既定のタイトルはそのまま保存され、空にして完了すると null で保存する", async () => {
+  const server = createImageRoutes([]);
+  const { calls } = renderApp({ path: "/images", routes: server.routes });
+  await dropImages("DSC01234.jpg", "DSC01235.jpg");
+  const dialog = await uploadsRegion();
+  const titleField = within(dialog).getByRole("textbox", { name: "タイトル" });
+  expect(titleField).toHaveProperty("value", "DSC01234");
+  await userEvent.clear(titleField);
+  await userEvent.click(within(dialog).getByRole("button", { name: "完了" }));
+  await waitFor(() => {
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+  expect(server.images().map(({ title }) => title)).toEqual(["DSC01235", null]);
+  expect(calls.filter((path) => path === "admin/images/update")).toHaveLength(
+    1,
+  );
 });
 
 test("送れなかった画像があると完了の前に確かめ、戻ると入力を保ち、破棄して完了を選ぶと片付ける", async () => {
@@ -264,10 +282,9 @@ test("送れなかった画像があると完了の前に確かめ、戻ると�
   await userEvent.click(
     within(uploads).getByRole("button", { name: "lost.jpg" }),
   );
-  await userEvent.type(
-    within(uploads).getByRole("textbox", { name: "タイトル" }),
-    "夜",
-  );
+  const lostTitle = within(uploads).getByRole("textbox", { name: "タイトル" });
+  await userEvent.clear(lostTitle);
+  await userEvent.type(lostTitle, "夜");
   await userEvent.click(within(uploads).getByRole("button", { name: "完了" }));
 
   const confirmation = await screen.findByRole("dialog", {

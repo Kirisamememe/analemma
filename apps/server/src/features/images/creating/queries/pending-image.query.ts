@@ -9,6 +9,8 @@ import type { DatabaseExecutor } from "@/platform/database";
 type PendingImage = {
   /** 写真から読み取った撮影の情報。 */
   shot: ShotInfo;
+  /** ファイル名から決めた既定のタイトル。 */
+  readonly title: string | null;
   /** 写真を受け取った日時。 */
   now: Date;
 };
@@ -27,11 +29,17 @@ const isProcessing = (id: string) =>
 /** 撮影の情報を持つ、変換を待つ画像の行を作る。 */
 export const insertPendingImage = async (
   db: DatabaseExecutor,
-  { shot, now }: PendingImage,
+  { shot, title, now }: PendingImage,
 ): Promise<ImageRow> => {
   const [row] = await db
     .insert(image)
-    .values({ ...shot, status: "processing", createdAt: now, updatedAt: now })
+    .values({
+      ...shot,
+      title,
+      status: "processing",
+      createdAt: now,
+      updatedAt: now,
+    })
     .returning();
 
   if (row === undefined) throw new Error("作成した画像の行がありません");

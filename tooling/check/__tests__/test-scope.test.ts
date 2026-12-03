@@ -9,6 +9,7 @@ describe("decideTestScope", () => {
     ["packages/client/src/index.ts"],
     ["packages/directives/src/index.ts"],
     ["packages/markdown-parser/src/index.ts"],
+    ["packages/markdown-html/src/index.ts"],
     ["compose.yaml"],
     ["bun.lock"],
     ["bunfig.toml"],

@@ -3,7 +3,7 @@ import { raw } from "hast-util-raw";
 import { type Schema, defaultSchema, sanitize } from "hast-util-sanitize";
 import { VFile } from "vfile";
 
-import { PLACEHOLDER_INDEX } from "./directive-placeholders";
+import { PLACEHOLDER_INDEX } from "../directives/directive-placeholders";
 import { splitRawLines } from "./raw-lines";
 
 /** 許可の一覧を通すのに使うもの。 */
