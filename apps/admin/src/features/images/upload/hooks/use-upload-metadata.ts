@@ -1,5 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 
+import { defaultImageTitle } from "@analemma/contract";
+
 import { createUploadValue } from "../upload-value";
 
 import { useAppContext } from "@/api/app-context";
@@ -30,6 +32,8 @@ const EMPTY: UploadMetadata = { title: "", description: "", tags: [] };
 const FIELDS = ["title", "description"] as const;
 
 type Entry = {
+  /** 変更の有無を比べる基準の初期値。 */
+  readonly initial: UploadMetadata;
   /** 管理者が入力した値。 */
   readonly values: UploadMetadata;
   /** 保存できた値。 */
@@ -83,6 +87,19 @@ export const useUploadMetadata = (
     createUploadValue<ReadonlyMap<number, Entry>>(new Map()),
   );
 
+  const defaults = new Map(
+    uploads.map((upload) => [
+      upload.id,
+      {
+        title: defaultImageTitle(upload.file.name) ?? "",
+        description: "",
+        tags: [],
+      } satisfies UploadMetadata,
+    ]),
+  );
+
+  const initialOf = (id: number): UploadMetadata => defaults.get(id) ?? EMPTY;
+
   const [error, setError] = useState<SaveError>();
   const pending = useRef<Save[] | undefined>(undefined);
 
@@ -98,7 +115,11 @@ export const useUploadMetadata = (
 
       if (entry) {
         entries.set(
-          new Map(current).set(id, { ...entry, saved: EMPTY, retry: [] }),
+          new Map(current).set(id, {
+            ...entry,
+            saved: entry.initial,
+            retry: [],
+          }),
         );
       }
     },
@@ -269,7 +290,14 @@ export const useUploadMetadata = (
     if (error?.id === id) setError(undefined);
 
     const current = entries.read();
-    const entry = current.get(id) ?? { values: EMPTY, saved: EMPTY, retry: [] };
+    const initial = initialOf(id);
+
+    const entry = current.get(id) ?? {
+      initial,
+      values: initial,
+      saved: initial,
+      retry: [],
+    };
 
     entries.set(
       new Map(current).set(id, {
@@ -281,7 +309,7 @@ export const useUploadMetadata = (
 
   return {
     subscribe: entries.subscribe,
-    draft: (id: number) => entries.read().get(id)?.values ?? EMPTY,
+    draft: (id: number) => entries.read().get(id)?.values ?? initialOf(id),
     change,
     finish,
     forgetSaved,

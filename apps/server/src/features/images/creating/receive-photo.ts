@@ -6,13 +6,20 @@ import { toAdminImage } from "@/features/images/to-image";
 
 type ReceivingContext = Pick<AppContext, "clock" | "db" | "pending">;
 
+type ReceivedPhoto = {
+  /** 写真のバイト列。 */
+  readonly bytes: Uint8Array;
+  /** ファイル名から決めた既定のタイトル。 */
+  readonly title: string | null;
+};
+
 /** 写真1枚から撮影の情報を読み、変換を待つ画像を作って、原本を置き場所に置く。 */
 export const receivePhoto = async (
   { clock, db, pending }: ReceivingContext,
-  bytes: Uint8Array,
+  { bytes, title }: ReceivedPhoto,
 ) => {
   const shot = await readShotInfo(bytes);
-  const row = await insertPendingImage(db, { shot, now: clock.now() });
+  const row = await insertPendingImage(db, { shot, title, now: clock.now() });
   let stored = false;
   await using rollback = new AsyncDisposableStack();
   rollback.defer(async () => {
