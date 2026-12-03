@@ -7,6 +7,7 @@
     "packages/*/dist/**",
     "apps/server/src/db/migrations/**",
     "packages/markdown-theme/theme.css",
+    "packages/markdown-html/style.css",
     "bun.lock"
   ],
   "printWidth": 80,

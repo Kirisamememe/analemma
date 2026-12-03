@@ -1,0 +1,293 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.markdown) {
+    max-inline-size: var(--markdown-measure, 40rem);
+    color: var(--markdown-ink, light-dark(#1f2328, #e4e6e8));
+    font-family: var(--markdown-font, system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif);
+    font-size: var(--markdown-font-size, 1rem);
+    line-height: var(--markdown-line-height, 2rem);
+    overflow-wrap: anywhere;
+  }
+
+  :where(.markdown) :where(h1, h2, h3, h4, h5, h6, p, ul, ol, li, blockquote, pre, table, figure, figcaption, hr, section) {
+    margin: 0;
+  }
+
+  :where(.markdown) > :where(* + *) {
+    margin-block-start: var(--markdown-gap, 1rem);
+  }
+
+  :where(.markdown) :where(blockquote > * + *, li > * + *) {
+    margin-block-start: var(--markdown-gap, 1rem);
+  }
+
+  :where(.markdown) > :where(:is(h1, h2, h3, h4, h5, h6) + *) {
+    margin-block-start: var(--markdown-gap-after-heading, 0.75rem);
+  }
+
+  :where(.markdown) :where(h1, h2, h3, h4, h5, h6) {
+    color: var(--markdown-heading, inherit);
+    font-size: var(--markdown-h4-font-size, 1rem);
+    font-weight: 700;
+    line-height: var(--markdown-h4-line-height, 1.5rem);
+  }
+
+  :where(.markdown) :where(h1) {
+    font-size: var(--markdown-h1-font-size, 1.75rem);
+    line-height: var(--markdown-h1-line-height, 2.5rem);
+  }
+
+  :where(.markdown) :where(h2) {
+    padding-block-start: var(--markdown-h2-space-before, 1.5rem);
+    font-size: var(--markdown-h2-font-size, 1.375rem);
+    line-height: var(--markdown-h2-line-height, 2rem);
+  }
+
+  :where(.markdown) :where(h3) {
+    padding-block-start: var(--markdown-h3-space-before, 1rem);
+    font-size: var(--markdown-h3-font-size, 1.125rem);
+    line-height: var(--markdown-h3-line-height, 1.75rem);
+  }
+
+  :where(.markdown) :where(strong) {
+    font-weight: 700;
+  }
+
+  :where(.markdown) :where(del) {
+    color: var(--markdown-muted, light-dark(#667085, #969da7));
+  }
+
+  :where(.markdown) :where(a) {
+    color: var(--markdown-link, var(--markdown-accent, light-dark(#2f6feb, #7fabff)));
+    text-decoration: underline;
+    text-underline-offset: 0.1875rem;
+  }
+
+  :where(.markdown) :where(code) {
+    padding: 0.125rem 0.25rem;
+    border-radius: 0.25rem;
+    background: var(--markdown-code-background, var(--markdown-tint, light-dark(rgb(31 35 40 / 5%), rgb(255 255 255 / 7%))));
+    color: var(--markdown-code-ink, inherit);
+    font-family: var(--markdown-font-mono, ui-monospace, "SF Mono", Menlo, monospace);
+    font-size: var(--markdown-code-font-size, 0.875rem);
+    line-height: 0;
+  }
+
+  :where(.markdown) :where(:is(h1, h2, h3, h4, h5, h6) code) {
+    font-size: calc(var(--markdown-h4-font-size, 1rem) - 0.125rem);
+  }
+
+  :where(.markdown) :where(h1 code) {
+    font-size: calc(var(--markdown-h1-font-size, 1.75rem) - 0.125rem);
+  }
+
+  :where(.markdown) :where(h2 code) {
+    font-size: calc(var(--markdown-h2-font-size, 1.375rem) - 0.125rem);
+  }
+
+  :where(.markdown) :where(h3 code) {
+    font-size: calc(var(--markdown-h3-font-size, 1.125rem) - 0.125rem);
+  }
+
+  :where(.markdown) :where(table code, figcaption code) {
+    font-size: calc(var(--markdown-small-font-size, 0.875rem) - 0.0625rem);
+  }
+
+  :where(.markdown) :where(pre) {
+    position: relative;
+    padding: var(--markdown-code-line-height, 1.3125rem) calc(var(--markdown-space, 0.25rem) * 4);
+    border-radius: calc(var(--markdown-space, 0.25rem) * 2);
+    background: var(--markdown-code-background, var(--markdown-tint, light-dark(rgb(31 35 40 / 5%), rgb(255 255 255 / 7%))));
+    color: var(--markdown-code-ink, inherit);
+    font-family: var(--markdown-font-mono, ui-monospace, "SF Mono", Menlo, monospace);
+    font-size: var(--markdown-code-font-size, 0.875rem);
+    line-height: var(--markdown-code-line-height, 1.3125rem);
+    overflow-x: auto;
+    overflow-wrap: normal;
+  }
+
+  :where(.markdown) :where(pre code) {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  :where(.markdown) :where(pre[data-language])::before {
+    content: attr(data-language);
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: calc(var(--markdown-space, 0.25rem) * 4);
+    color: var(--markdown-muted, light-dark(#667085, #969da7));
+    font-size: var(--markdown-label-font-size, 0.75rem);
+    letter-spacing: 0.02em;
+    line-height: var(--markdown-code-line-height, 1.3125rem);
+  }
+
+  :where(.markdown) :where(ul, ol) {
+    padding-inline-start: calc(var(--markdown-space, 0.25rem) * 5);
+  }
+
+  :where(.markdown) :where(ul) {
+    list-style: none;
+  }
+
+  :where(.markdown) :where(ol) {
+    list-style: decimal;
+  }
+
+  :where(.markdown) :where(ul > li) {
+    position: relative;
+  }
+
+  :where(.markdown) :where(ul > li)::before {
+    content: "•";
+    position: absolute;
+    inset-inline-start: calc(var(--markdown-space, 0.25rem) * -4);
+    color: var(--markdown-bullet, var(--markdown-muted, light-dark(#667085, #969da7)));
+  }
+
+  :where(.markdown) :where(ol > li)::marker {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(.markdown) :where(li:has(> p) + li) {
+    margin-block-start: var(--markdown-gap, 1rem);
+  }
+
+  :where(.markdown) :where(.task-list-item)::before {
+    content: none;
+  }
+
+  :where(.markdown) :where(input[type="checkbox"]) {
+    appearance: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin: 0;
+    border-radius: 0.25rem;
+    background: none;
+    box-shadow: inset 0 0 0 0.125rem var(--markdown-muted, light-dark(#667085, #969da7));
+    font: inherit;
+    vertical-align: -0.125rem;
+  }
+
+  :where(.markdown) :where(input[type="checkbox"]:checked) {
+    background: var(--markdown-accent, light-dark(#2f6feb, #7fabff)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 1rem no-repeat;
+    box-shadow: none;
+  }
+
+  :where(.markdown) :where(ul > .task-list-item > input:first-child, ul > .task-list-item > p:first-child > input:first-child) {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-start: calc(var(--markdown-space, 0.25rem) * -5);
+  }
+
+  :where(.markdown) :where(blockquote) {
+    padding-inline-start: calc(var(--markdown-space, 0.25rem) * 4);
+    box-shadow: inset 3px 0 0 var(--markdown-quote-line, var(--markdown-line, light-dark(rgb(31 35 40 / 16%), rgb(255 255 255 / 18%))));
+    color: var(--markdown-quote-ink, var(--markdown-muted, light-dark(#667085, #969da7)));
+  }
+
+  :where(.markdown) :where(table) {
+    display: block;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: calc(var(--markdown-space, 0.25rem) * 2);
+    box-shadow: inset 0 0 0 1px var(--markdown-table-line, var(--markdown-line, light-dark(rgb(31 35 40 / 16%), rgb(255 255 255 / 18%))));
+    font-size: var(--markdown-small-font-size, 0.875rem);
+    overflow-wrap: normal;
+  }
+
+  :where(.markdown) > :where(* + table, table + *) {
+    margin-block-start: calc(var(--markdown-gap, 1rem) + 1.25rem);
+  }
+
+  :where(.markdown) :where(th, td) {
+    block-size: 2.5rem;
+    padding: 0 calc(var(--markdown-space, 0.25rem) * 4);
+    box-shadow: inset -1px 0 0 var(--markdown-table-line, var(--markdown-line, light-dark(rgb(31 35 40 / 16%), rgb(255 255 255 / 18%)))), inset 0 -1px 0 var(--markdown-table-line, var(--markdown-line, light-dark(rgb(31 35 40 / 16%), rgb(255 255 255 / 18%))));
+    white-space: nowrap;
+  }
+
+  :where(.markdown) :where(th) {
+    background: var(--markdown-table-head-background, var(--markdown-tint, light-dark(rgb(31 35 40 / 5%), rgb(255 255 255 / 7%))));
+    font-weight: 600;
+  }
+
+  :where(.markdown) :where(th:not([align])) {
+    text-align: start;
+  }
+
+  :where(.markdown) :where(tr > :last-child) {
+    box-shadow: inset 0 -1px 0 var(--markdown-table-line, var(--markdown-line, light-dark(rgb(31 35 40 / 16%), rgb(255 255 255 / 18%))));
+  }
+
+  :where(.markdown) :where(tbody > tr:last-child > td, thead:last-child > tr > th) {
+    box-shadow: inset -1px 0 0 var(--markdown-table-line, var(--markdown-line, light-dark(rgb(31 35 40 / 16%), rgb(255 255 255 / 18%))));
+  }
+
+  :where(.markdown) :where(tbody > tr:last-child > td:last-child, thead:last-child > tr > th:last-child) {
+    box-shadow: none;
+  }
+
+  :where(.markdown) :where(figure) {
+    padding-block-start: 0.5rem;
+  }
+
+  :where(.markdown) :where(img) {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+    border-radius: calc(var(--markdown-space, 0.25rem) * 2);
+  }
+
+  :where(.markdown) :where(figcaption) {
+    color: var(--markdown-caption, var(--markdown-muted, light-dark(#667085, #969da7)));
+    font-size: var(--markdown-small-font-size, 0.875rem);
+    line-height: var(--markdown-small-line-height, 1.75rem);
+    text-align: center;
+  }
+
+  :where(.markdown) :where(hr) {
+    block-size: var(--markdown-line-height, 2rem);
+    border: 0;
+    background: linear-gradient(var(--markdown-line, light-dark(rgb(31 35 40 / 16%), rgb(255 255 255 / 18%))), var(--markdown-line, light-dark(rgb(31 35 40 / 16%), rgb(255 255 255 / 18%)))) 0 calc(var(--markdown-line-height, 2rem) / 2) / 100% 1px no-repeat;
+  }
+
+  :where(.markdown) :where(sup) {
+    position: static;
+    font-size: var(--markdown-label-font-size, 0.75rem);
+    line-height: 0;
+    vertical-align: super;
+  }
+
+  :where(.markdown) :where(sup a, .data-footnote-backref) {
+    text-decoration: none;
+  }
+
+  :where(.markdown) > :where(.footnotes) {
+    margin-block-start: calc(var(--markdown-gap, 1rem) + 2rem);
+    padding-block-start: var(--markdown-gap, 1rem);
+    box-shadow: inset 0 1px 0 var(--markdown-line, light-dark(rgb(31 35 40 / 16%), rgb(255 255 255 / 18%)));
+    color: var(--markdown-muted, light-dark(#667085, #969da7));
+    font-size: var(--markdown-small-font-size, 0.875rem);
+    line-height: var(--markdown-small-line-height, 1.75rem);
+  }
+
+  :where(.markdown) :where(.sr-only) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}

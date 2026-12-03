@@ -4,7 +4,7 @@
 
 - 場所は `packages/markdown-html`、パッケージ名は `@analemma/markdown-html`。解析器(`@analemma/markdown-parser`)が作った構文木(mdast)を、HTML にする。
 - 解析器と分ける。エディタは解析器だけを使い、HTML の道具(HTML の構文木と、許可の一覧)を読み込まない。公開サイトと server は、両方を使う。1つの package のままだと、解析だけを使う側の依存に、HTML の道具が入る。
-- 依存してよいワークスペースは、解析器だけにする。いつでも単独のライブラリとして配れる形に保つため。`package.json` に、解析器のほかの `@analemma/` で始まる名前が無いことを、`tooling/structure/` のテストが確かめる。
+- 依存してよいワークスペースは、解析器と、本文の見た目の変数(`@analemma/markdown-theme`)だけにする。いつでも単独のライブラリとして配れる形に保つため。`package.json` に、この2つのほかの `@analemma/` で始まる名前が無いことを、`tooling/structure/` のテストが確かめる。
 - 配る形(build するか、npm にどう固めるか)は、まだ決めていない。npm で公開する手順と一緒に決める。それまでは、リポジトリの中のワークスペースが、`exports` の指すソース(`src/index.ts`)をそのまま読む。
 - `createMarkdown` は、同じ directive の定義から作った解析器の `parse` と、`render` を出す。解析と変換に、別々の定義を渡し間違えないようにするため。
 
@@ -46,6 +46,19 @@
 - 本文の中の `id` か `name` を指すリンク(`#名前`)は、行き先を、`user-content-` の付いた名前に書き換える。脚注の参照と、本文へ戻るリンクも、これで合う。本文に無い名前を指すリンクは、ページの側の要素を指すものとして、変えない。
 - 行き先は、ブラウザが URL にしたときの名前(ASCII でない文字を percent-encoding にしたもの)と、percent-encoding を解いた名前の両方で、本文の名前と照らす。ブラウザが、行き先の要素を探すときと同じにするため。`#sec%3Aintro` と書いたリンクは `id="sec:intro"` に、`#fn-注` と書いたリンクは、percent-encoding で付いた脚注の `id` に合う。
 - 脚注の節の見出しと、本文へ戻るリンクの読み上げ用の名前は、使う側が渡す。渡さなければ、`mdast-util-to-hast` の既定(英語)になる。
+
+## 見た目(`style.css`)
+
+- HTML の見た目の CSS は、この package が持つ。CSS が当てる先(タスクリストの class、脚注の節、コードブロックの `data-language`)を、この package が出すので、HTML の形を変えるときに、見た目も同じ所で直せる。
+- 値は、`@analemma/markdown-theme` の変数から読み、既定の値を、代わりの値として書く(`cssValue`)。`theme.css` を読み込まなくても、同じ見た目になる。エディタと同じ作り。
+- 規則は JS(`src/style/markdown-styles.ts`)に書き、配る CSS(`style.css`)は、そこから作ってコミットする。変数の名前と値を、JS から1回だけ読むため。作り直し忘れは、テストが、`style.css` と JS から作った CSS を比べて止める。生成物なので、整形の対象から外す(`.oxfmtrc.json`)。`package.json` の `sideEffects` には、CSS のファイルを書く(theme と同じ理由)。
+- 規則は、class の `markdown` を付けた要素の中だけに効かせる。selector は、すべて `:where()` に入れて、詳細度を 0 にする。使う側が、自分の class で、順番や詳細度を気にせずに置き直せる。
+- 規則は、Tailwind の `components` の layer に置き、layer の順(`theme`・`base`・`components`・`utilities`)を、`style.css` の先頭で宣言する。Tailwind を使う側では、`utilities` の class が勝つ。使わない側でも、`theme.css` の既定の値より後に、同じ順で並ぶ。
+- Tailwind の preflight(`base` の layer)があってもなくても、同じ見た目にする。preflight が変える性質(箇条書きの記号、`sup` の位置、表の `border-collapse` など)は、既定のままに頼らず、値を書く。使う側が Tailwind を使うかどうかで、本文の見た目が変わらないようにするため。
+- 余白は、余白の単位の整数倍(`spaces`)で書き、文字の大きさ・行の高さ・縦の余白は、1rem が 16px のときに整数の px になることを、テストで確かめる(エディタと同じ関数を、theme の `testing` から使う)。
+- 表の行の高さと上下の余白、画像の上の余白は、theme が数で出す値を使う。エディタの描いた表と画像と、同じ高さになる。
+- 表の見出しを左に寄せる規則は、`align` の無い見出しにだけ当てる。すべての見出しに当てると、GFM で書いた列のそろえ方(`align`)が消える。
+- タスクリストのチェックボックスは、`appearance: none` で描き直す。押せないチェックボックス(`disabled`)は、ブラウザが薄く描くので、本文の色に合わない。
 
 ## 割り切ったこと
 

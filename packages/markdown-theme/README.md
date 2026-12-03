@@ -3,12 +3,12 @@
 記事の本文の見た目の変数(CSS の custom property)と、その既定の値の package。
 
 - 本文の見た目は、CSS の変数で受ける。変数を置かなければ、この package の既定の値になる。
-- エディタ(`@analemma/markdown-editor`)は、この変数を読む。公開ページとエディタに同じ値を置けば、同じ見た目になる。
+- エディタ(`@analemma/markdown-editor`)と、HTML の見た目(`@analemma/markdown-html` の `style.css`)は、この変数を読む。公開ページとエディタに同じ値を置けば、同じ見た目になる。
 - 特定の実行環境にも、UI の framework にも依存しない。このリポジトリのほかのワークスペースを import しない。
 
 ## 使い方
 
-既定の値を、CSS で読み込む。エディタだけを使うなら、読み込まなくてよい(エディタが既定の値を持つ)。
+既定の値を、CSS で読み込む。エディタと HTML の見た目は、既定の値を持つので、読み込まなくても描ける。自分の CSS で、`var(--markdown-ink)` のように変数を読むときに読み込む。
 
 ```css
 @import "@analemma/markdown-theme/theme.css";
@@ -90,7 +90,7 @@
 
 ## JS から使う
 
-見た目を JS で組む側(エディタ)は、変数と既定の値を JS で読む。
+見た目を JS で組む側(エディタと、HTML の見た目)は、変数と既定の値を JS で読む。
 
 ```ts
 import { cssValue, markdownVariables } from "@analemma/markdown-theme";
