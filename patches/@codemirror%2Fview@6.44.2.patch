@@ -1,0 +1,26 @@
+diff --git a/dist/index.cjs b/dist/index.cjs
+index a16387f46d565aa3716de5650757b6d593683207..bbc11221c8fede00e111011b9daadb6187deac3e 100644
+--- a/dist/index.cjs
++++ b/dist/index.cjs
+@@ -3446,7 +3446,7 @@ class DocView {
+     }
+     measureTextSize() {
+         let lineMeasure = this.tile.blockTiles(tile => {
+-            if (tile.isLine() && tile.children.length && tile.length <= 20) {
++            if (tile.isLine() && tile.attrs == lineBaseAttrs && tile.children.length && tile.length <= 20) {
+                 let totalWidth = 0, textHeight;
+                 for (let child of tile.children) {
+                     if (!child.isText() || /[^ -~]/.test(child.text))
+diff --git a/dist/index.js b/dist/index.js
+index 66dd7d59910ead8521b4f287baa4d51b0ae2632b..53666688dde270a5ff2bf21477dd6612b2f98bb0 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -3442,7 +3442,7 @@ class DocView {
+     }
+     measureTextSize() {
+         let lineMeasure = this.tile.blockTiles(tile => {
+-            if (tile.isLine() && tile.children.length && tile.length <= 20) {
++            if (tile.isLine() && tile.attrs == lineBaseAttrs && tile.children.length && tile.length <= 20) {
+                 let totalWidth = 0, textHeight;
+                 for (let child of tile.children) {
+                     if (!child.isText() || /[^ -~]/.test(child.text))
