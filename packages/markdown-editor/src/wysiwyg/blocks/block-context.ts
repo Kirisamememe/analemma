@@ -17,7 +17,7 @@ const containers = new Set([
 /** 引用か、箇条書きの続き・記号・番号。 */
 type BlockLevel = "quote" | "indent" | "bullet" | number;
 
-/** 表と画像の外側にある引用と箇条書き。 */
+/** ブロックの外側にある引用と箇条書き。 */
 export type BlockContext = readonly BlockLevel[];
 
 /** 本文と引用と箇条書きの中から、指定したブロックを集める。 */

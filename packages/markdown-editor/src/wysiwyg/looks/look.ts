@@ -41,16 +41,16 @@ export type Widget =
   | {
       /** 箇条書きの記号。 */
       readonly type: "bullet";
-      /** 記号の外側にある引用の数。 */
-      readonly quotes: number;
+      /** 行の左端から記号までの距離。 */
+      readonly left: string;
     }
   | {
       /** 番号つきの箇条書きの記号。 */
       readonly type: "number";
       /** 公開時の番号。 */
       readonly number: number;
-      /** 番号の外側にある引用の数。 */
-      readonly quotes: number;
+      /** 行の左端から番号までの距離。 */
+      readonly left: string;
     }
   | {
       /** どの部品か(タスクリストのチェックボックス)。 */

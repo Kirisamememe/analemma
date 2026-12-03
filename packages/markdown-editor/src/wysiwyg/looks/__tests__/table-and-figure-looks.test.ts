@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
+import { markdownSizes as sizes } from "@analemma/markdown-theme";
+
 import { looksOf, plannedFor } from "../../../testing/look-scenes";
 
 const DRAWINGS = [
@@ -39,9 +41,9 @@ describe("表と画像の見た目", () => {
       "line mde-blank @12",
     ]);
     expect(
-      looksOf({ doc: "> | a |\n> | - |", cursor: 3 })
-        .filter((look) => look.includes("mde-table"))
-        .map((look) => look.split(" {")[0]),
+      looksOf({ doc: "> | a |\n> | - |", cursor: 3 }).filter((look) =>
+        look.includes("mde-table"),
+      ),
     ).toEqual([
       "line mde-table-source mde-table-source-first @0",
       "line mde-table-source mde-table-delimiter mde-table-source-last @8",
@@ -57,10 +59,7 @@ describe("表と画像の見た目", () => {
     });
 
     const lines = [...table, ...figure].flatMap((look) =>
-      look.kind === "line" &&
-      (look.name.startsWith("mde-table") || look.name === "mde-figure-line")
-        ? [look.style]
-        : [],
+      look.kind === "line" && look.name === "mde-quote" ? [look.style] : [],
     );
 
     expect(lines).toHaveLength(3);
@@ -96,17 +95,24 @@ describe("表と画像の見た目", () => {
     expect(
       looks.flatMap((look) => (look.kind === "widget" ? [look.widget] : [])),
     ).toEqual([
-      { type: "bullet", quotes: 0 },
-      { type: "number", number: 1, quotes: 1 },
+      {
+        type: "bullet",
+        left: `calc(0 * ${sizes.quoteIndent} + 0 * ${sizes.listIndent})`,
+      },
+      {
+        type: "number",
+        number: 1,
+        left: `calc(1 * ${sizes.quoteIndent} + 1 * ${sizes.listIndent})`,
+      },
     ]);
 
     const header = looks.find(
       (look) =>
-        look.kind === "line" && look.name.includes("mde-table-source-first"),
+        look.kind === "line" && look.name === "mde-quote" && look.from === 0,
     );
 
     expect(header?.kind === "line" && header.style).toContain(
-      "--mde-block-quotes: 1",
+      `--mde-block-inset: calc(1 * ${sizes.quoteIndent} + 2 * ${sizes.listIndent})`,
     );
   });
 

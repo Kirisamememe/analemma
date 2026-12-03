@@ -41,7 +41,6 @@ import {
   MONO,
   MUTED,
   QUOTE_INK,
-  QUOTE_LINE,
   QUOTED_CODE,
   QUOTED_HEADING,
   rem,
@@ -56,8 +55,8 @@ import {
 
 const LIST_STEP = sizes.listIndent;
 const TASK = sizes.taskSize;
-const HANGING = `calc((1 + var(--mde-list-inner, 0)) * ${LIST_STEP})`;
-const LIST_INDENT = `calc(var(--mde-list-depth, 0) * ${LIST_STEP})`;
+const INSET = "var(--mde-block-inset, 0px)";
+const TABLE_PADDING = rem(TABLE_PADDING_BLOCK);
 
 const ROUND = sizes.radius;
 const HAIRLINE = sizes.lineWidth;
@@ -80,8 +79,18 @@ export const wysiwygStyles = {
     caretColor: CARET,
   },
   ".cm-line": { padding: "0" },
+  ".mde-list, .mde-quote": {
+    position: "relative",
+    paddingInlineStart: INSET,
+    background: "var(--mde-quote-lines, none)",
+  },
+  ".mde-quote": {
+    color: QUOTE_INK,
+    "--mde-heading-ink": QUOTED_HEADING,
+    "--mde-code-ink": QUOTED_CODE,
+  },
   ".mde-heading": {
-    color: HEADING,
+    color: `var(--mde-heading-ink, ${HEADING})`,
     fontSize: H4_SIZE,
     fontWeight: weights.heading,
     lineHeight: H4_LEADING,
@@ -129,14 +138,11 @@ export const wysiwygStyles = {
   },
   ".mde-blank": { lineHeight: GAP },
   ".mde-blank-tight": { lineHeight: GAP_AFTER_HEADING },
-  ".cm-line.mde-list": {
-    paddingInlineStart: `calc(var(--mde-quote-indent, 0px) + ${LIST_INDENT} + ${HANGING})`,
-    textIndent: `calc(-1 * ${HANGING})`,
-  },
   ".cm-line.mde-list-continuation": {
     textIndent: "var(--mde-list-code-spaces, 0px)",
   },
   ".mde-list-marker": {
+    position: "absolute",
     display: "inline-flex",
     justifyContent: "flex-end",
     inlineSize: LIST_STEP,
@@ -149,6 +155,7 @@ export const wysiwygStyles = {
     fontVariantNumeric: "tabular-nums",
   },
   ".mde-list-task .mde-task": {
+    marginInlineStart: `calc(-1 * ${LIST_STEP})`,
     marginInlineEnd: `calc(${LIST_STEP} - ${TASK})`,
   },
   ".mde-bullet": {
@@ -163,69 +170,45 @@ export const wysiwygStyles = {
     verticalAlign: sizes.taskVerticalAlign,
     accentColor: ACCENT,
   },
-  ".mde-quote": {
-    "--mde-quote-indent": sizes.quoteIndent,
-    paddingLeft: sizes.quoteIndent,
-    boxShadow: `inset ${sizes.quoteLineWidth} 0 0 ${QUOTE_LINE}`,
-    color: QUOTE_INK,
+  ".mde-codeblock, .mde-table-source": {
+    position: "relative",
+    isolation: "isolate",
+  },
+  ".mde-codeblock::before, .mde-table-source::before": {
+    content: '""',
+    position: "absolute",
+    inset: "0",
+    insetInlineStart: INSET,
+    zIndex: "-1",
+    pointerEvents: "none",
   },
   ".mde-codeblock": {
-    padding: `0 ${sizes.codePadding}`,
-    background: CODE_BACKGROUND,
-    color: CODE_INK,
+    paddingInlineStart: `calc(${INSET} + ${sizes.codePadding})`,
+    paddingInlineEnd: sizes.codePadding,
+    color: `var(--mde-code-ink, ${CODE_INK})`,
     fontFamily: MONO,
     fontSize: CODE_SIZE,
     lineHeight: CODE_LEADING,
   },
-  ".mde-quote.mde-heading": { color: QUOTED_HEADING },
-  ".mde-quote.mde-codeblock": { color: QUOTED_CODE },
+  ".mde-codeblock::before": { background: CODE_BACKGROUND },
   ".mde-fence": { color: MUTED },
   ".mde-fence-quiet": {
     fontSize: LABEL_SIZE,
     letterSpacing: sizes.codeLabelLetterSpacing,
     textAlign: "right",
   },
-  ".mde-codeblock-first": { borderRadius: `${ROUND} ${ROUND} 0 0` },
-  ".mde-codeblock-last": { borderRadius: `0 0 ${ROUND} ${ROUND}` },
-  ".mde-codeblock-first.mde-codeblock-last": { borderRadius: ROUND },
-  ".mde-block": { display: "flex" },
-  ".mde-block-indent": { paddingInlineStart: LIST_STEP },
-  ".mde-block > .mde-list-marker": {
-    flexShrink: "0",
-    alignSelf: "flex-start",
-  },
-  ".mde-block > :is(.mde-block, .mde-table-wrap, .mde-figure)": {
-    minWidth: "0",
-    flex: "1",
-  },
+  ".mde-codeblock-first::before": { borderRadius: `${ROUND} ${ROUND} 0 0` },
+  ".mde-codeblock-last::before": { borderRadius: `0 0 ${ROUND} ${ROUND}` },
+  ".mde-codeblock-first.mde-codeblock-last::before": { borderRadius: ROUND },
   ".mde-figure-line .mde-list-marker": { display: "none" },
-  ".cm-line.mde-list.mde-figure-line": { textIndent: "0" },
   ".cm-line.mde-figure-line:has(.mde-task)": { textAlign: "start" },
-  ".cm-line.mde-figure-line.mde-list-task": {
-    textIndent: `calc(-1 * ${LIST_STEP})`,
-  },
-  ".cm-line:is(.mde-figure-line, .mde-quote-nested):not(.mde-table-source)": {
-    boxShadow: "none",
-  },
-  ".cm-line.mde-quote:is(.mde-figure-line, .mde-table-source), .cm-line.mde-quote-nested:not(.mde-list)":
+  ".mde-list-marker:has(~ .mde-table-wrap), .mde-table-source-first .mde-list-marker":
     {
-      paddingInlineStart: "var(--mde-block-inset)",
-      background: "var(--mde-quote-lines)",
+      top: TABLE_PADDING,
+      lineHeight: ROW,
     },
-  ".cm-line.mde-quote-nested": {
-    "--mde-quote-indent": `calc(var(--mde-block-quotes) * ${sizes.quoteIndent})`,
-    background: "var(--mde-quote-lines)",
-  },
-  ".cm-line.mde-quote-nested.mde-codeblock": {
-    backgroundColor: CODE_BACKGROUND,
-  },
-  ".mde-table-source .mde-list-marker": { verticalAlign: "top" },
-  ":is(.mde-table-source.mde-quote, .mde-quote-nested) .mde-list-marker": {
-    position: "relative",
-    insetInlineEnd: `calc((var(--mde-block-quotes) - var(--mde-marker-quotes, 0)) * ${sizes.quoteIndent})`,
-  },
   ".mde-table-wrap": {
-    paddingBlock: rem(TABLE_PADDING_BLOCK),
+    paddingBlock: TABLE_PADDING,
     overflowX: "auto",
   },
   ".mde-table": {
@@ -256,18 +239,19 @@ export const wysiwygStyles = {
   },
   ".mde-table thead:last-child th:last-child": { boxShadow: "none" },
   ".mde-table-source": {
-    padding: `0 ${sizes.cellPadding}`,
-    boxShadow: SIDES,
+    paddingInlineStart: `calc(${INSET} + ${sizes.cellPadding})`,
+    paddingInlineEnd: sizes.cellPadding,
     fontFamily: MONO,
     fontSize: rem(14),
     lineHeight: ROW,
     whiteSpace: "pre",
   },
-  ".mde-table-source-first": {
+  ".mde-table-source::before": { boxShadow: SIDES },
+  ".mde-table-source-first::before": {
     borderRadius: `${ROUND} ${ROUND} 0 0`,
     boxShadow: `${SIDES}, inset 0 ${HAIRLINE} 0 ${TABLE_BORDER}`,
   },
-  ".mde-table-source-last": {
+  ".mde-table-source-last::before": {
     borderRadius: `0 0 ${ROUND} ${ROUND}`,
     boxShadow: `${SIDES}, inset 0 -${HAIRLINE} 0 ${TABLE_BORDER}`,
   },

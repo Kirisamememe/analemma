@@ -1,14 +1,20 @@
 import { describe, expect, test } from "bun:test";
 
+import { markdownSizes as sizes } from "@analemma/markdown-theme";
+
 import { looksOf, plannedFor, type Scene } from "../../../testing/look-scenes";
 import { publicTreeOf } from "../../../testing/public-tree";
 
 const layout = (scene: Scene) =>
   plannedFor(scene).flatMap((look) =>
-    look.kind === "line" && look.name.includes("mde-list") ? [look.style] : [],
+    look.kind === "line" &&
+    (look.name === "mde-list" || look.name === "mde-quote")
+      ? [look.style?.split(";")[0]]
+      : [],
   );
 
-const level = (depth: number): string => `--mde-list-depth: ${String(depth)}`;
+const level = (depth: number, quotes = 0): string =>
+  `--mde-block-inset: calc(${String(quotes)} * ${sizes.quoteIndent} + ${String(depth + 1)} * ${sizes.listIndent})`;
 
 describe("箇条書きの表示の字下げ", () => {
   const doc = "  - 親\n  1. A\n\n    2. B";
@@ -44,7 +50,11 @@ describe("箇条書きの表示の字下げ", () => {
 
   test("引用の中の箇条書きは、親と子の深さで字下げし、原稿のタブを隠すこと", () => {
     const nested = "> - 親\n> \t- 子\n> - 次";
-    expect(layout({ doc: nested })).toEqual([level(0), level(1), level(0)]);
+    expect(layout({ doc: nested })).toEqual([
+      level(0, 1),
+      level(1, 1),
+      level(0, 1),
+    ]);
     expect(looksOf({ doc: nested })).toContain("hide \t");
   });
 
@@ -61,12 +71,7 @@ describe("箇条書きの表示の字下げ", () => {
   test("親と同じ行から始まる子の折り返しに、その行の子の1段を足すこと", () => {
     const nested = "- Parent\n- - ChildOne with a long paragraph\n  - ChildTwo";
 
-    expect(layout({ doc: nested })).toEqual([
-      level(0),
-      level(0),
-      "--mde-list-inner: 1",
-      level(1),
-    ]);
+    expect(layout({ doc: nested })).toEqual([level(0), level(1), level(1)]);
     expect(layout({ doc: nested, cursor: nested.indexOf("ChildOne") })).toEqual(
       [level(0), level(1)],
     );
@@ -128,14 +133,18 @@ describe("箇条書きの表示の字下げ", () => {
         { children: [{ children: [{}, { type: "code", value: "  値" }] }] },
       ],
     });
-    expect(layout({ doc: source })).toContain(
-      `${level(0)}; --mde-list-code-spaces: 2ch`,
-    );
+    expect(layout({ doc: source })).toContain(level(0));
+    expect(plannedFor({ doc: source })).toContainEqual({
+      kind: "line",
+      name: "mde-list-continuation",
+      from: source.indexOf("\t"),
+      style: "--mde-list-code-spaces: 2ch",
+    });
   });
 
   test("チェック済みでもカーソルが本文にあれば記号、チェックボックス、字下げを原文に戻すこと", () => {
     const task = ">   - [x] 確認";
-    expect(layout({ doc: task })).toEqual([level(0)]);
+    expect(layout({ doc: task })).toEqual([level(0, 1)]);
     expect(looksOf({ doc: task, cursor: task.length })).toEqual([
       "line mde-quote @0",
     ]);

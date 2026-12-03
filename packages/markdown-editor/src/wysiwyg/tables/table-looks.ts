@@ -1,7 +1,6 @@
 import type { SyntaxNode } from "@lezer/common";
 
 import { blockContext } from "../blocks/block-context";
-import { quoteStyle } from "../blocks/quote-style";
 import type { Look } from "../looks/look";
 import { lineSpan, lineStarts, type Planning } from "../looks/planning";
 
@@ -35,10 +34,7 @@ export const tableLooks = (node: SyntaxNode, planning: Planning): Look[] => {
     return [];
   }
 
-  const style = quoteStyle(context);
-
   return lineStarts(planning, node).map((from) => ({
-    style,
     kind: "line",
     from,
     name: lineName(from, {

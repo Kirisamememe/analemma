@@ -1,9 +1,5 @@
 import type { SyntaxNode } from "@lezer/common";
 
-import { QUOTE_BLOCK } from "@analemma/markdown-parser/syntax";
-
-import { blockContext } from "../blocks/block-context";
-import { quoteStyle } from "../blocks/quote-style";
 import { figureLooks } from "../figures/figure-looks";
 import { tableLooks } from "../tables/table-looks";
 import type { Look } from "./look";
@@ -143,20 +139,6 @@ const ruleLooks = (node: SyntaxNode, planning: Planning): Look[] =>
         },
       ];
 
-const quoteLooks = (node: SyntaxNode, planning: Planning): Look[] => {
-  const outer = blockContext(node, planning.state);
-
-  const style =
-    outer && outer.length > 0 ? quoteStyle([...outer, "quote"]) : undefined;
-
-  return lineStarts(planning, node).map((from) => ({
-    kind: "line",
-    from,
-    name: style === undefined ? "mde-quote" : "mde-quote mde-quote-nested",
-    style,
-  }));
-};
-
 const quoteMarkLooks = (node: SyntaxNode, planning: Planning): Look[] =>
   planning.touches(lineSpan(planning, node))
     ? []
@@ -165,7 +147,6 @@ const quoteMarkLooks = (node: SyntaxNode, planning: Planning): Look[] =>
 const BLOCKS: Readonly<
   Record<string, (node: SyntaxNode, planning: Planning) => Look[]>
 > = {
-  [QUOTE_BLOCK]: quoteLooks,
   QuoteMark: quoteMarkLooks,
   TaskMarker: taskMarkerLooks,
   FencedCode: codeLooks,

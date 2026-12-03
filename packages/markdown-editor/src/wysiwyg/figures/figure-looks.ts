@@ -1,6 +1,5 @@
 import type { SyntaxNode } from "@lezer/common";
 
-import { quoteStyle } from "../blocks/quote-style";
 import type { Look } from "../looks/look";
 import {
   hidden,
@@ -30,14 +29,11 @@ export const figureLooks = (node: SyntaxNode, planning: Planning): Look[] => {
     return [];
   }
 
-  const style = quoteStyle(figure.context);
-
   return [
     ...lineStarts(planning, node).map((from): Look => ({
       kind: "line",
       from,
       name: "mde-figure-line",
-      style,
     })),
     ...(planning.touches(lineSpan(planning, node))
       ? []

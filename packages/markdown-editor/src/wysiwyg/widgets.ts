@@ -12,10 +12,19 @@ const mark = (name: string, text: string): HTMLElement => {
 };
 
 /** 箇条書きの記号または番号を描く。 */
-export const listMarker = (marker: "bullet" | number): HTMLElement =>
-  marker === "bullet"
-    ? mark("mde-list-marker mde-bullet", "•")
-    : mark("mde-list-marker", `${String(marker)}.`);
+export const listMarker = (
+  marker: "bullet" | number,
+  left: string,
+): HTMLElement => {
+  const element =
+    marker === "bullet"
+      ? mark("mde-list-marker mde-bullet", "•")
+      : mark("mde-list-marker", `${String(marker)}.`);
+
+  element.style.insetInlineStart = left;
+
+  return element;
+};
 
 const checkbox = (checked: boolean, view: EditorView): HTMLElement => {
   const box = document.createElement("input");
@@ -51,9 +60,8 @@ class LookWidget extends WidgetType {
   override eq(other: LookWidget): boolean {
     return (
       other.widget.type === this.widget.type &&
-      (!("quotes" in other.widget) ||
-        ("quotes" in this.widget &&
-          other.widget.quotes === this.widget.quotes)) &&
+      (!("left" in other.widget) ||
+        ("left" in this.widget && other.widget.left === this.widget.left)) &&
       (other.widget.type !== "number" ||
         this.widget.type !== "number" ||
         other.widget.number === this.widget.number) &&
@@ -72,18 +80,10 @@ class LookWidget extends WidgetType {
       return mark("mde-rule", "");
     }
 
-    const marker = listMarker(
+    return listMarker(
       this.widget.type === "bullet" ? "bullet" : this.widget.number,
+      this.widget.left,
     );
-
-    if (this.widget.quotes > 0) {
-      marker.style.setProperty(
-        "--mde-marker-quotes",
-        String(this.widget.quotes),
-      );
-    }
-
-    return marker;
   }
 
   override ignoreEvent(): boolean {
