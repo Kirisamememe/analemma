@@ -6,14 +6,14 @@
 
 - slug は、記事の全体で1つにする。公開サイトが記事を引くキーになる。
 - ID は PostgreSQL 18 の `uuidv7()` で作る。
-- 日時(`datetime`)は必須で、PostgreSQL の `timestamp with time zone` 型で持つ(ユーザーが決めた)。記事コレクションや管理用 API の一覧の並び順に使う。contract では時差付きの ISO 8601 を受け、PostgreSQL の `timestamptz` が受け付けない 0000 年と、UTC で `0001-01-01T00:00:00.000Z` より前になる日時は断る。
+- 日時(`datetime`)は必須で、PostgreSQL の `timestamp with time zone` 型で持つ(ユーザーが決めた)。記事コレクションや管理用 API の一覧の並び順に使う。contract では時差付きの ISO 8601 を受け、PostgreSQL の `timestamptz` が受け付けない 0000 年と、UTC で `0001-01-01T00:00:00.000Z` より前になる日時は断る。既存の `date` 列からの移行では、DB セッションの時差に依存しないよう UTC の午前0時(`AT TIME ZONE 'UTC'`)として変換する。
 - カバーの画像(`cover_image_id`)は任意で、画像の表への外部キーを張らない。使用中の画像も非公開・削除でき、画像を消した後も記事の編集や保存を止めないため(ページモジュールの画像の項目と同じ方針)。保存のときは UUID の形だけを確かめる。
 - 概要(`summary`)は任意とし、無いときは null にする。
 - 本文(`body`)は Markdown の文字列をそのまま持つ。保存のときは、改行とタブを除く制御文字・対になっていないサロゲート・長さの上限だけを contract で確かめ、許可していない HTML や存在しない画像の ID・directive の誤りで保存を止めない(`docs/design/editor.md`)。書き始めの下書きを作れるよう、空文字列も許す。上限は、日本語の UTF-8 でも HTTP の本文の上限(1 MiB)に収まる 30 万文字にする。
 
 ## 公開状態
 
-- 記事の公開状態は、1つの列(`status`)に `article_status` の enum で持つ(ユーザーが決めた)。値は下書き(`draft`)・公開中(`published`)・非公開(`unpublished`)の3つ。新しい記事は `draft` で作る。
+- 記事の公開状態は、1つの列(`status`)に `article_status` の enum で持つ(ユーザーが決めた)。値は下書き(`draft`)・公開中(`published`)・非公開(`unpublished`)の3つ。新しい記事は `draft` で作る。既存の記事の移行では、`published_at` が null の行は過去の公開履歴を判別できないため `draft`、非 null の行は `published` とする。
 - 公開状態の判定は `queries/articles.query.ts` の `isPublished` と `matchPublished` だけで行う。
 - `publishedAt` は「最後に公開した日時」として持ち、DB の check の制約は掛けない(ユーザーが決めた)。まだ公開したことが無ければ null。`publish` で `status` を `published` に変えたときに現在時刻を入れ、すでに公開中の記事に `publish` し直しても変えない。`unpublish` で `status` を `unpublished` に変えても `publishedAt` は消さずに残し、再び `publish` したときに現在時刻へ更新する。
 - `updatedAt` は、slug・タイトル・日時・カバー・概要・本文を変えたときだけ進め、公開状態の切り替えでは進めない。同じ値のまま保存し直したときも進めない(書き換えの UPDATE の中で、前の値と比べる)。

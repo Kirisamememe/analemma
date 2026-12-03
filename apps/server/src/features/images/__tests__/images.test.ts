@@ -342,7 +342,7 @@ describe("画像の書き換え", () => {
 });
 
 describe("公開と非公開", () => {
-  test("非公開にしても最後に公開した日時を残し、公開し直すと更新し、公開中の再公開と更新日時は変えないこと", async () => {
+  test("非公開にしても最後に公開した日時を残し、公開し直すと更新し、公開中の再公開では変えず更新日時も変えないこと", async () => {
     let now = new Date("2026-01-02T00:00:00.000Z");
     await using server = await createTestClient({ clock: { now: () => now } });
 

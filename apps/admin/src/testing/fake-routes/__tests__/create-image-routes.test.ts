@@ -124,7 +124,7 @@ describe("createImageRoutes", () => {
     expect(changed.updatedAt).not.toBe(image.updatedAt);
   });
 
-  test("非公開にしても最後に公開した日時を残し、公開し直すと更新し、公開中の再公開は変えない", async () => {
+  test("非公開にしても最後に公開した日時を残し、公開し直すと更新し、公開中の再公開では変えない", async () => {
     const { api, server } = setUp();
     const [image] = server.images();
 
