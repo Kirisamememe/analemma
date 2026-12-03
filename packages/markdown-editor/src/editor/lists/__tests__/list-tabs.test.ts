@@ -1,16 +1,10 @@
 import { EditorState } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
-import { createMarkdown, toHtml } from "@analemma/markdown-parser";
-
+import { publicTreeOf } from "../../../testing/public-tree";
 import { markdownLanguage } from "../../markdown-language";
 import { selectedItems } from "../list-items";
 import { spacedIndentation } from "../list-tabs";
-
-const markdown = createMarkdown();
-
-const htmlOf = (doc: string): string =>
-  toHtml(markdown.render(markdown.parse(doc)).tree);
 
 const spaced = (doc: string, anchor?: number): string => {
   const state = EditorState.create({
@@ -59,7 +53,9 @@ describe("箇条書きの字下げのタブ文字", () => {
   test("深く字下げした段落でも、字下げのタブ文字を空白にすること", () => {
     expect(spaced("- a\n\n\t\t\tx")).toBe("- a\n\n            x");
     expect(spaced("- a\n\n\t\tx")).toBe("- a\n\n        x");
-    expect(htmlOf(spaced("- a\n\n\t\tx"))).toBe(htmlOf("- a\n\n\t\tx"));
+    expect(publicTreeOf(spaced("- a\n\n\t\tx"))).toEqual(
+      publicTreeOf("- a\n\n\t\tx"),
+    );
   });
 
   test("段落の続きの行が、番号と、タブ文字で始まっていても、そのタブ文字を、残すこと", () => {
@@ -114,10 +110,7 @@ describe("箇条書きの字下げのタブ文字", () => {
     "- a\n\n  >```\n  >\tx\n  >```",
     "-\t  x\n\t\t\ty",
     "-\t\tx\n\t  \ty",
-  ])(
-    "空白にしても、公開サイトと同じ解析器の HTML が変わらないこと(%j)",
-    (doc) => {
-      expect(htmlOf(spaced(doc))).toBe(htmlOf(doc));
-    },
-  );
+  ])("空白にしても、公開用の解析器の構文木が変わらないこと(%j)", (doc) => {
+    expect(publicTreeOf(spaced(doc))).toEqual(publicTreeOf(doc));
+  });
 });

@@ -1,13 +1,16 @@
 import { describe, expect, test } from "bun:test";
 
-import { createMarkdown } from "../../create-markdown";
-import { toHtml } from "../../html/to-html";
+import { createMarkdownParser } from "../../create-markdown-parser";
 import { markdownSyntax } from "../markdown-syntax";
 
-const markdown = createMarkdown();
+const parser = createMarkdownParser();
 
-const htmlOf = (source: string): string =>
-  toHtml(markdown.render(markdown.parse(source)).tree);
+const withoutPositions = (source: string): unknown =>
+  JSON.parse(
+    JSON.stringify(parser.parse(source).tree, (key, value: unknown) =>
+      key === "position" ? undefined : value,
+    ),
+  );
 
 const rangesOf = (source: string): string[] => {
   const shift = Number(source.startsWith("\uFEFF"));
@@ -33,11 +36,11 @@ describe("原稿の先頭の BOM", () => {
     ["引用の中のタブと入れ子の箇条書き", ">\t- 本文\n>\t  - 次🙂\n>\t    終"],
     ["後ろの行に書いた BOM", "~~~\n\uFEFF\t🙂\n~~~"],
   ] as const) {
-    test(`${name}は、BOM の有無で構文と表示が一致し、位置が1文字ずれること`, () => {
+    test(`${name}は、BOM の有無で構文木と mdast が一致し、位置が1文字ずれること`, () => {
       const marked = `\uFEFF${source}`;
       expect(markdownSyntax.parse(marked).length).toBe(marked.length);
       expect(rangesOf(marked)).toEqual(rangesOf(source));
-      expect(htmlOf(marked)).toBe(htmlOf(source));
+      expect(withoutPositions(marked)).toEqual(withoutPositions(source));
     });
   }
 });

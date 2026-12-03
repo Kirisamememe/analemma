@@ -3,11 +3,11 @@
 個人サイトのためのヘッドレス CMS。ワークスペースの役割は `README.md`、決めたことの理由は `DECISIONS.md`、これから作るものを含む全体の設計は `docs/design/` にある。
 
 - 手元に `AGENTS.local.md` があれば、必ず読む(コミットしないファイル。手元の環境だけの約束がある)。
-- `apps/server`・`apps/admin`・`packages/ui`・`packages/markdown-parser`・`packages/markdown-editor`・`packages/directives`・`tooling` のファイルを触るときは、そのフォルダの `AGENTS.md` と `DECISIONS.md` も読む。
+- `apps/server`・`apps/admin`・`packages/ui`・`packages/markdown-parser`・`packages/markdown-html`・`packages/markdown-editor`・`packages/directives`・`tooling` のファイルを触るときは、そのフォルダの `AGENTS.md` と `DECISIONS.md` も読む。
 
 ## 作業の確認
 
-- `bun run check`(整形の確認・lint・型検査・テスト)が通るまで、作業を終えない。server のテストが読む場所(`apps/server/`・`packages/contract/`・`packages/client/`・`packages/directives/`・`packages/markdown-parser/` と、直下の `compose.yaml` などの共有のファイル。`tooling/check/test-scope.ts`)に触れていない変更(一番近いフェーズか hotfix のブランチか main から分かれた後の変更)では、server のテスト(DB を使うものを含む)を流さない。CI は全部流す。
+- `bun run check`(整形の確認・lint・型検査・テスト)が通るまで、作業を終えない。server のテストが読む場所(`apps/server/`・`packages/contract/`・`packages/client/`・`packages/directives/`・`packages/markdown-parser/`・`packages/markdown-html/` と、直下の `compose.yaml` などの共有のファイル。`tooling/check/test-scope.ts`)に触れていない変更(一番近いフェーズか hotfix のブランチか main から分かれた後の変更)では、server のテスト(DB を使うものを含む)を流さない。CI は全部流す。
 - Docker に届かない環境(Codex の既定の sandbox など)では、`bun run test` が `test:prepare` で止まり、テストは1件も流れない。テストを飛ばす抜け道を作らず、届かなかったことを報告して終える。
 - 自動で直せるものは `bun run format` と `bun run lint:fix` で直す。
 - レビューを流す外の CLI(Codex・Cursor・Antigravity)や Storybook のような重い処理は、ほかのセッションの分も含めて、マシン全体で動いている数を見てから始め、使い終えたらすぐに閉じる。

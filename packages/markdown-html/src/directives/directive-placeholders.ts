@@ -2,13 +2,17 @@ import type { Element, ElementContent, RootContent } from "hast";
 import type { LeafDirective } from "mdast-util-directive";
 import type { State } from "mdast-util-to-hast";
 
+import {
+  type MarkdownIssue,
+  toDirectiveUse,
+  UNKNOWN_DIRECTIVE,
+} from "@analemma/markdown-parser";
+
 import type {
   DirectiveDefinition,
   DirectiveRender,
   DirectiveResolution,
-} from "../directives/directive-definition";
-import { toDirectiveUse } from "../directives/directive-use";
-import { type MarkdownIssue, UNKNOWN_DIRECTIVE } from "../markdown-issue";
+} from "./directive-definition";
 
 /** placeholder の要素に置き換えた directive。 */
 export type DirectivePlaceholder = {

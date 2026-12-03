@@ -2,7 +2,7 @@
 
 Analemma の本文で使う、directive の定義の package。
 
-- 解析器(`@analemma/markdown-parser`)と、エディタ(`@analemma/markdown-editor`)に渡す定義を持つ。解析器とエディタは、directive の定義を持たない。
+- 解析器(`@analemma/markdown-parser`)・HTML への変換(`@analemma/markdown-html`)・エディタ(`@analemma/markdown-editor`)に渡す定義を持つ。この3つは、directive の定義を持たない。
 - 今ある directive は、画像(`::image[キャプション]{#画像のID}`)。
 - 入口は2つ。`@analemma/directives` は、解析と HTML への変換に渡す定義。`@analemma/directives/editor` は、WYSIWYG エディタに渡す描き方。
 
@@ -12,7 +12,7 @@ Analemma の本文で使う、directive の定義の package。
 
 ```ts
 import { imageDirective, imageFigure } from "@analemma/directives";
-import { createMarkdown, toHtml } from "@analemma/markdown-parser";
+import { createMarkdown, toHtml } from "@analemma/markdown-html";
 
 const images = new Map([
   [
@@ -105,7 +105,7 @@ const editor = createMarkdownEditor({
 
 ### 誤り
 
-解析器の誤りの一覧に、次のコードで出る。位置と、付随する値の形は、解析器の README にある。
+解析(`parse`)と HTML への変換(`render`)の誤りの一覧に、次のコードで出る。位置と、付随する値の形は、解析器の README にある。
 
 | コード                        | 何の誤りか                    | `values`            |
 | ----------------------------- | ----------------------------- | ------------------- |

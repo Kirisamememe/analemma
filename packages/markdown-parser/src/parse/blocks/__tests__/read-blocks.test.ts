@@ -1,22 +1,39 @@
 import { describe, expect, test } from "bun:test";
 
-import { createMarkdown } from "../../../create-markdown";
-import { toHtml } from "../../../html/to-html";
 import { readSyntax } from "../../read-syntax";
 
-const markdown = createMarkdown();
-
-const htmlOf = (source: string): string =>
-  toHtml(markdown.render(markdown.parse(source)).tree);
-
 describe("箇条書きの段落", () => {
-  test("項目の途中のタスクは、チェックボックスをその段落に描くこと", () => {
-    const html = htmlOf("- 手順\n\n  [x] **完了**");
+  test("項目の途中のタスクは、チェックボックスをその段落に置くこと", () => {
+    const [list] = readSyntax("- 手順\n\n  [x] **完了**").children;
 
-    expect(html).toContain("<p>手順</p>");
-    expect(html).toContain(
-      '<p><input type="checkbox" disabled checked> <strong>完了</strong></p>',
-    );
+    expect(list).toMatchObject({
+      type: "list",
+      children: [
+        {
+          checked: null,
+          children: [
+            { type: "paragraph", children: [{ value: "手順" }] },
+            {
+              type: "paragraph",
+              children: [
+                {
+                  data: {
+                    hName: "input",
+                    hProperties: {
+                      type: "checkbox",
+                      disabled: true,
+                      checked: true,
+                    },
+                  },
+                },
+                { type: "text", value: " " },
+                { type: "strong", children: [{ value: "完了" }] },
+              ],
+            },
+          ],
+        },
+      ],
+    });
   });
 
   test("項目の間だけに空行があるとき、箇条書きを広げること", () => {
@@ -68,7 +85,15 @@ describe("フェンスで囲んだコード", () => {
 
   test("引用の中でも、項目の字下げに使ったタブの残りと、コードに書いたタブを残すこと", () => {
     const source = "> -   ~~~\n>   \t\t一\n>     二\n>     ~~~";
-    expect(htmlOf(source)).toContain("<code>  \t一\n二\n</code>");
+    expect(readSyntax(source).children[0]).toMatchObject({
+      type: "blockquote",
+      children: [
+        {
+          type: "list",
+          children: [{ children: [{ type: "code", value: "  \t一\n二" }] }],
+        },
+      ],
+    });
   });
 
   test("脚注の最初の行では、ラベルの幅をフェンスの字下げに数えないこと", () => {

@@ -1,12 +1,13 @@
 import { describe, expect, test } from "bun:test";
 
+import type { MarkdownIssue } from "@analemma/markdown-parser";
+
 import { createMarkdown } from "../../create-markdown";
 import {
   DISALLOWED_HTML_ATTRIBUTE,
   DISALLOWED_HTML_ELEMENT,
-  type MarkdownIssue,
-} from "../../markdown-issue";
-import { toHtml } from "../to-html";
+} from "../../html-issue";
+import { toHtml } from "../../to-html";
 
 const markdown = createMarkdown();
 

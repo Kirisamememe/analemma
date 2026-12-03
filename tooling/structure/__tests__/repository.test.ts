@@ -164,6 +164,18 @@ test("markdown-parser の package は、ほかのワークスペースに依存�
   expect(names.filter((name) => name.startsWith("@analemma/"))).toEqual([]);
 });
 
+test("markdown-html の package は、markdown-parser のほかのワークスペースに依存しないこと", () => {
+  const names = dependencyNamesOf("packages/markdown-html/package.json");
+
+  expect(names.length).toBeGreaterThan(0);
+  expect(
+    names.filter(
+      (name) =>
+        name.startsWith("@analemma/") && name !== "@analemma/markdown-parser",
+    ),
+  ).toEqual([]);
+});
+
 test("markdown-editor の package は、markdown-parser のほかのワークスペースに依存しないこと", () => {
   const names = dependencyNamesOf("packages/markdown-editor/package.json");
 
@@ -176,7 +188,7 @@ test("markdown-editor の package は、markdown-parser のほかのワークス
   ).toEqual([]);
 });
 
-test("directives の package は、markdown-parser と markdown-editor のほかのワークスペースに依存しないこと", () => {
+test("directives の package は、markdown-parser・markdown-html・markdown-editor のほかのワークスペースに依存しないこと", () => {
   const names = dependencyNamesOf("packages/directives/package.json");
 
   expect(names.length).toBeGreaterThan(0);
@@ -185,6 +197,7 @@ test("directives の package は、markdown-parser と markdown-editor のほか
       (name) =>
         name.startsWith("@analemma/") &&
         name !== "@analemma/markdown-parser" &&
+        name !== "@analemma/markdown-html" &&
         name !== "@analemma/markdown-editor",
     ),
   ).toEqual([]);
@@ -196,7 +209,7 @@ test("directives の package は、開発のときだけ、markdown-editor に�
       path: "packages/directives/package.json",
       fields: ["dependencies", "peerDependencies"],
     }).filter((name) => name.startsWith("@analemma/")),
-  ).toEqual(["@analemma/markdown-parser"]);
+  ).toEqual(["@analemma/markdown-html", "@analemma/markdown-parser"]);
 });
 
 const severityOf = (value: unknown): unknown =>

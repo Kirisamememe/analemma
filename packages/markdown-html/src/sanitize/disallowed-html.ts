@@ -1,11 +1,12 @@
 import type { Element, Nodes, Properties } from "hast";
 import { find, html } from "property-information";
 
+import type { MarkdownIssue } from "@analemma/markdown-parser";
+
 import {
   DISALLOWED_HTML_ATTRIBUTE,
   DISALLOWED_HTML_ELEMENT,
-  type MarkdownIssue,
-} from "../markdown-issue";
+} from "../html-issue";
 import type { Cleaned } from "./clean-html";
 import { writtenRangeOf, writtenRangesOf } from "./written-ranges";
 
