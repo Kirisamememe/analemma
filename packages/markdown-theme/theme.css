@@ -29,5 +29,10 @@
     --markdown-gap-after-heading: 0.75rem;
     --markdown-h2-space-before: 1.5rem;
     --markdown-h3-space-before: 1rem;
+    --markdown-syntax-mark: light-dark(#683994, #d5b5ff);
+    --markdown-syntax-heading: light-dark(#144997, #a0caff);
+    --markdown-syntax-emphasis: light-dark(#902149, #ffafcf);
+    --markdown-syntax-url: light-dark(#005c50, #76d5be);
+    --markdown-syntax-code: light-dark(#813909, #ffbb84);
   }
 }

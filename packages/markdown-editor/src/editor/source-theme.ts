@@ -1,5 +1,7 @@
 import { EditorView } from "@codemirror/view";
 
+import { cssValue, markdownVariables as theme } from "@analemma/markdown-theme";
+
 import {
   BACKGROUND,
   CARET,
@@ -24,6 +26,15 @@ export const sourceStyles = {
     caretColor: CARET,
   },
   ".cm-line": { padding: `0 ${spaces(6)} 0 ${spaces(2)}` },
+  ".mde-syntax-mark": { color: cssValue(theme.syntaxMark) },
+  ".mde-syntax-heading, .mde-syntax-link": {
+    color: cssValue(theme.syntaxHeading),
+  },
+  ".mde-syntax-emphasis, .mde-syntax-directive": {
+    color: cssValue(theme.syntaxEmphasis),
+  },
+  ".mde-syntax-quote, .mde-syntax-url": { color: cssValue(theme.syntaxUrl) },
+  ".mde-syntax-code": { color: cssValue(theme.syntaxCode) },
   ".cm-gutters": {
     border: "none",
     background: BACKGROUND,
