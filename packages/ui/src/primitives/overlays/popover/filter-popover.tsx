@@ -24,6 +24,8 @@ type FilterPopoverProps = {
   label: string;
   /** ボタンに並べる、今の条件。 */
   summary: readonly FilterSummaryItem[];
+  /** 絞り込みに使っている条件を読み上げで伝える文言。 */
+  activeLabel?: string | undefined;
   /** 最初から開いておくか。 */
   defaultOpen?: boolean;
   /** 呼び出し元で開閉を決めるときの、開いているか。 */
@@ -38,6 +40,7 @@ type FilterPopoverProps = {
 export const FilterPopover = ({
   label,
   summary,
+  activeLabel,
   defaultOpen = false,
   isOpen,
   onOpenChange,
@@ -55,7 +58,7 @@ export const FilterPopover = ({
           <Icon name="funnel" size="sm" />
         </span>
         <span className="sr-only">{label}</span>
-        <FilterSummary items={summary} />
+        <FilterSummary activeLabel={activeLabel} items={summary} />
       </Button>
       <PopoverPanel width="panel" placement="bottom start">
         {(isExiting) => (

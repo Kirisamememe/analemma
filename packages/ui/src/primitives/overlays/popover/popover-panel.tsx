@@ -37,7 +37,7 @@ type PopoverPanelProps = {
   placement: PopoverPlacement;
   /** 収まらないときに、反対の側へ出し直すか。 */
   shouldFlip?: boolean;
-  /** 暗い地のビューアで開くか。 */
+  /** 暗い配色で開くか。 */
   dark?: boolean;
   /** 面の中身を、閉じていく途中かを受け取って描く関数。 */
   children: (isExiting: boolean) => ReactNode;

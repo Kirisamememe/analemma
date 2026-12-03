@@ -46,7 +46,23 @@ describe("FilterPopover", () => {
     );
   });
 
-  test("ボタンを押すと、見出しを付けた区切りと操作を並べた Popover を開く", async () => {
+  test("絞り込みに使っている条件にだけ、読み上げの文言を添える", () => {
+    render(
+      <FilterPopover
+        activeLabel="絞り込み中"
+        label="絞り込みの条件"
+        summary={SUMMARY}
+      >
+        {null}
+      </FilterPopover>,
+    );
+
+    expect(trigger().textContent).toBe(
+      "絞り込みの条件公開 12 絞り込み中予約 0すべてに一致",
+    );
+  });
+
+  test("ボタンを押すと、見出しを付けたまとまりと操作を並べた Popover を開く", async () => {
     const onShowPublished = mock(() => {});
     const onClear = mock(() => {});
     render(

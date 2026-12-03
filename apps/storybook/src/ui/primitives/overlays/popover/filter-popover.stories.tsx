@@ -13,6 +13,7 @@ const meta = {
   component: FilterPopover,
   args: {
     label: "絞り込みの条件",
+    activeLabel: "絞り込み中",
     summary: [
       { id: "published", label: "公開中", detail: "4", active: true },
       { id: "unpublished", label: "非公開", detail: "1" },
@@ -59,3 +60,33 @@ type Story = StoryObj<typeof meta>;
 export const Closed: Story = {};
 
 export const Open: Story = { args: { defaultOpen: true } };
+
+export const DisabledAction: Story = {
+  args: {
+    defaultOpen: true,
+    summary: [
+      { id: "published", label: "公開中", detail: "4" },
+      { id: "unpublished", label: "非公開", detail: "1" },
+    ],
+    children: (
+      <>
+        <PopoverSection heading="状態">
+          <CheckboxList
+            label="状態"
+            options={[
+              { value: "published", label: "公開中", detail: "4件" },
+              { value: "unpublished", label: "非公開", detail: "1件" },
+            ]}
+            value={[]}
+            onChange={() => {}}
+          />
+        </PopoverSection>
+        <PopoverSection separated>
+          <PopoverAction icon="funnel-x" isDisabled onPress={() => {}}>
+            絞り込みを解除
+          </PopoverAction>
+        </PopoverSection>
+      </>
+    ),
+  },
+};

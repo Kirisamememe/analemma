@@ -12,15 +12,15 @@ const popoverSection = tv({
 });
 
 type PopoverSectionProps = {
-  /** 区切りの上に出す見出し(読み上げでは、中の操作の名前が伝える)。 */
+  /** まとまりの上に出す見出し(読み上げでは、中の操作の名前が伝える)。 */
   heading?: string | undefined;
-  /** 前の区切りとの間に線を引くか。 */
+  /** 前のまとまりとの間に線を引くか。 */
   separated?: boolean;
-  /** 区切りの中の操作。 */
+  /** まとまりの中の操作。 */
   children: ReactNode;
 };
 
-/** Popover の中を、見出しの付いた区切りに分ける。 */
+/** Popover の中を、見出しの付いたまとまりに分ける。 */
 export const PopoverSection = ({
   heading,
   separated = false,
