@@ -129,34 +129,26 @@ export const articleCover = z.object({
     .describe("配信用の画像。幅の昇順。まだ作っていなければ空。"),
 });
 
+const nullableCover = articleCover
+  .nullable()
+  .describe("カバーの画像。未設定か画像が無いときは null。");
+
 /** 管理画面に返す、記事の一覧の1件。 */
 export const articleListItem = articleSummary.extend({
   status: articleListStatus,
-  cover: articleCover
-    .nullable()
-    .describe("カバーの画像。未設定か画像が無いときは null。"),
+  cover: nullableCover,
 });
 
 /** 管理画面に返す、下書きの一覧の1件。 */
-export const articleDraft = z.object({
-  id: articleId,
-  title: articleTitle,
-  updatedAt: z.iso
-    .datetime({ offset: true })
-    .describe("記事の内容を最後に変えた日時。"),
-  tags: z
-    .array(tagSummary)
-    .describe(
-      "記事に付けたタグ。固定タグを先に、普通のタグは記事での件数の多い順。",
-    ),
-  cover: articleCover
-    .nullable()
-    .describe("カバーの画像。未設定か画像が無いときは null。"),
-  opening: z
-    .string()
-    .max(ARTICLE_OPENING_MAX_LENGTH)
-    .describe("本文の書き出し(Markdown の記法を除いた先頭160文字)。"),
-});
+export const articleDraft = articleSummary
+  .pick({ id: true, title: true, updatedAt: true, tags: true })
+  .extend({
+    cover: nullableCover,
+    opening: z
+      .string()
+      .max(ARTICLE_OPENING_MAX_LENGTH)
+      .describe("本文の書き出し(Markdown の記法を除いた先頭160文字)。"),
+  });
 
 /** 管理画面に返す、本文を含む記事。 */
 export const articleDetail = articleSummary.extend({
