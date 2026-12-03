@@ -1,7 +1,7 @@
 import { type ReactNode, useId } from "react";
 
 import { Button } from "@analemma/ui/primitives/button";
-import { SelectRoot } from "@analemma/ui/primitives/form-fields/choices/select-root";
+import { SelectRoot } from "@analemma/ui/primitives/form-fields/choices/select/select-root";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { ListBoxPopover } from "@analemma/ui/primitives/overlays";
 import { tv } from "@analemma/ui/tv";

@@ -4,7 +4,7 @@ export { Modal } from "./modal/modal";
 export { ModalActions } from "./modal/modal-actions";
 export { ModalSection } from "./modal/modal-section";
 export { FocusScope } from "./focus-scope";
-export { type ListBoxOption, ListBoxPopover } from "./list-box-popover";
+export { type ListBoxOption, ListBoxPopover } from "./popover/list-box-popover";
 export { OverlayLayer } from "./overlay-layer";
 export { ToastProvider } from "./toast/toast";
 export { Tooltip } from "./tooltip";

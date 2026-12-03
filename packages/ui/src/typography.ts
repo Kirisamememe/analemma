@@ -16,6 +16,7 @@ export const typography = tv({
       "page-header": "text-2xl/3xl font-bold",
       display: "text-3xl/5xl font-bold",
     },
+    numeric: { true: "font-numeric" },
   },
 });
 

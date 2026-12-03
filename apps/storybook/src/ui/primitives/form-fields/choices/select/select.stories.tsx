@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 
 import { Form } from "@analemma/ui/primitives/form";
-import { Select } from "@analemma/ui/primitives/form-fields/choices/select";
-import { SelectInput } from "@analemma/ui/primitives/form-fields/choices/select-input";
+import { Select } from "@analemma/ui/primitives/form-fields/choices/select/select";
+import { SelectInput } from "@analemma/ui/primitives/form-fields/choices/select/select-input";
 
 const meta = {
   title: "primitives/Select",

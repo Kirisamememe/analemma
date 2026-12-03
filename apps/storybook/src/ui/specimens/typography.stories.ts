@@ -34,3 +34,11 @@ export const SimplifiedChinese: Story = {
       "使用通行密钥登录 Stilus。已注册设备的名称可以稍后更改。2026年11月22日 10:00",
   },
 };
+
+export const Numeric: Story = {
+  args: {
+    lang: "ja",
+    numeric: true,
+    sample: "2026年 12月 21日 10:00 — 0123456789",
+  },
+};

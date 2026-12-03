@@ -27,3 +27,11 @@ export const Forward: Story = { args: { variant: "forward" } };
 export const Block: Story = {
   args: { href: "/", variant: "block", children: "画像と文字を包む中身" },
 };
+
+export const Stretched: Story = {
+  args: {
+    href: "/",
+    variant: "stretched",
+    children: "展示の枠の全体を押せる題",
+  },
+};

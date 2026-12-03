@@ -59,6 +59,9 @@ const button = tv({
     isPending: {
       true: { face: "opacity-0" },
     },
+    shrink: {
+      true: { base: "max-w-full min-w-0", face: "max-w-full min-w-0" },
+    },
   },
   compoundVariants: [
     {
@@ -121,6 +124,8 @@ type ButtonProps = ButtonContent &
     iconWeight?: "regular" | "bold";
     /** 角の丸み。 */
     rounded?: "control" | "xs" | "full" | "end";
+    /** 親の幅に合わせて縮められるようにするか。 */
+    shrink?: boolean;
     /** 送信先のフォームの ID。 */
     form?: string | undefined;
     /** フォームを送るボタンか。 */
@@ -155,6 +160,7 @@ export const Button = ({
   icon,
   iconWeight = "regular",
   rounded = "control",
+  shrink = false,
   "aria-label": ariaLabel,
   "aria-pressed": pressed,
   "aria-controls": controls,
@@ -179,6 +185,7 @@ export const Button = ({
     iconOnly: icon !== undefined,
     isPending,
     rounded,
+    shrink,
   });
 
   return (
