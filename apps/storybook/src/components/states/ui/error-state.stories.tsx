@@ -67,6 +67,14 @@ export const Screen: Story = {
   },
 };
 
+export const Embedded: Story = {
+  args: {
+    title: "画像を読み込めませんでした",
+    level: 3,
+    layout: "embedded",
+  },
+};
+
 export const Retrying: Story = { args: { isRetrying: true } };
 
 export const FailedAgain: Story = {
