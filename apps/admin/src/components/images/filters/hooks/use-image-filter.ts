@@ -5,7 +5,7 @@ import { clearImageFilter, updateImageFilter } from "../logic/image-filter";
 import type { ImageListOptions } from "@/queries/images-query";
 
 /** 画面内の state で画像の絞り込みと並び順を保つ。 */
-export const useImageFilter = (all?: RefObject<HTMLButtonElement | null>) => {
+export const useImageFilter = (all: RefObject<HTMLButtonElement | null>) => {
   const [options, setOptions] = useState<ImageListOptions>({});
 
   const change = (
@@ -16,7 +16,7 @@ export const useImageFilter = (all?: RefObject<HTMLButtonElement | null>) => {
 
   const clear = (): void => {
     setOptions((current) => clearImageFilter(current));
-    all?.current?.focus();
+    all.current?.focus();
   };
 
   return { options, change, clear };

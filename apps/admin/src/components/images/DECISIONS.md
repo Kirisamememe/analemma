@@ -42,7 +42,7 @@ API のページ応答に同じ ID の画像が重複して含まれた場合で
 
 - 選択状態は Dialog を開いている間だけ保持する。入力欄は自分の画像が選ばれているかを、フッターは、選択中の画像のうち、追加済みと削除済みを除いた枚数を購読する。1枚を選択・解除しても、ほかのタイル・`ImageFilters`・Dialog を再レンダリングしない(`hooks/__tests__/use-image-choice.test.tsx`・`__tests__/image-picker-rendering.test.tsx`)。
 
-- Dialog の絞り込みと並び順の state(`useImageFilter`)は `ImagePickerBody` に閉じ込め、更新前と正規化後の条件が同じなら元の参照を返す。タグの選択・一致条件・並べ替えを変えても、`ImagePicker` の `Modal`・フッター(`SelectionStatus`・`SelectionActions`)を再レンダリングしない。既定のまま「すべて」を押しても一覧とタイルを再レンダリングしない。タグの選択では状態が変わらないほかのチップと並べ替えを、並べ替えではチップと状態別の枚数を再レンダリングせず、Popover のタグ検索でも `Modal` とタイルを再レンダリングしない(`__tests__/image-picker-rendering.test.tsx`)。`isPending` や `initialImage` が変わっても、`ImagePickerBody`・`ImageFilters`・`ImageTile` を再レンダリングしない。
+- Dialog の絞り込みと並び順の state(`useImageFilter`)は `ImagePickerBody` に閉じ込め、更新前と正規化後の条件が同じなら元の参照を返す。タグの選択・一致条件・並べ替えを変えても、`ImagePicker` の `Modal`・フッター(`SelectionStatus`・`SelectionActions`)を再レンダリングしない。既定のまま「すべて」を押しても一覧とタイルを再レンダリングしない。タグの選択では状態が変わらないほかのチップと並べ替えを、並べ替えではチップと状態別の枚数を再レンダリングせず、Popover のタグ検索でも `Modal` とタイルを再レンダリングしない(`__tests__/image-picker-rendering.test.tsx`)。`isPending` や `initialImage` が変わっても、`ImagePickerBody`・`ImageFilters`・`ImageTile` を再レンダリングしない。解除の後に focus を移す「すべて」のチップが、描いた後に ref に届いても、解除する関数を変えない(`filters/hooks/__tests__/use-image-filter.test.ts`)。変えると、解除する関数を受け取るチップを再レンダリングする。
 
 - 変換中の画像を取り直している間は、取り直しが失敗し続けても、一覧もタイルも再レンダリングしない。取り直しは、呼ぶ側に何も知らせない(`useApiPolling`)。変換を終えたときは、その画像のタイルだけを再レンダリングする(`__tests__/images-section.test.tsx`)。
 
