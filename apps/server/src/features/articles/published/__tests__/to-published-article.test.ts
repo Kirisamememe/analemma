@@ -16,10 +16,11 @@ const articleRow = (change: Partial<ArticleRow> = {}): ArticleRow => ({
   id: "019b0000-0000-7000-8000-000000000099",
   slug: "winter-walk",
   title: "冬の散歩",
-  date: "2026-12-01",
+  datetime: PUBLISHED_AT,
   coverImageId: null,
   summary: "朝の光",
   body: `本文\n\n::image{#${BODY_ID}}`,
+  status: "published",
   publishedAt: PUBLISHED_AT,
   createdAt: PUBLISHED_AT,
   updatedAt: UPDATED_AT,
@@ -78,7 +79,7 @@ describe("toPublishedArticle", () => {
     expect(result).toEqual({
       slug: "winter-walk",
       title: "冬の散歩",
-      date: "2026-12-01",
+      datetime: PUBLISHED_AT.toISOString(),
       cover: null,
       summary: "朝の光",
       body: `本文\n\n::image{#${BODY_ID}}`,
@@ -156,12 +157,18 @@ describe("toPublishedArticle", () => {
   });
 
   test("公開していない記事を渡すと想定外の失敗として投げること", () => {
-    expect(() =>
-      toPublishedArticle(articleRow({ publishedAt: null }), {
-        bodyImageIds: [],
-        images: [],
-        origin: ORIGIN,
-      }),
-    ).toThrow("公開していない記事を公開 API で返そうとした");
+    for (const invalid of [
+      articleRow({ status: "draft", publishedAt: null }),
+      articleRow({ status: "unpublished", publishedAt: PUBLISHED_AT }),
+      articleRow({ status: "published", publishedAt: null }),
+    ]) {
+      expect(() =>
+        toPublishedArticle(invalid, {
+          bodyImageIds: [],
+          images: [],
+          origin: ORIGIN,
+        }),
+      ).toThrow("公開していない記事を公開 API で返そうとした");
+    }
   });
 });

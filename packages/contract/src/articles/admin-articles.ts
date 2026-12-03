@@ -5,7 +5,7 @@ import { imageId } from "../images/image-values";
 import { tagId } from "../tags/tag-values";
 import {
   articleBody,
-  articleDate,
+  articleDatetime,
   articleDetail,
   articleId,
   articleListFilter,
@@ -24,7 +24,7 @@ const saving = adminAccess.errors({ SLUG_TAKEN: { status: 409 } });
 const articleInput = z.object({
   slug: articleSlug,
   title: articleTitle,
-  date: articleDate,
+  datetime: articleDatetime,
   coverImageId: imageId.nullable(),
   summary: articleSummaryText.nullable(),
   body: articleBody,
@@ -36,7 +36,7 @@ export const articles = {
     .route({
       method: "GET",
       path: "/admin/articles",
-      summary: "記事の一覧(日付の新しい順)",
+      summary: "記事の一覧(日時の新しい順)",
     })
     .input(articleListFilter)
     .output(z.object({ articles: z.array(articleSummary) })),
@@ -53,7 +53,7 @@ export const articles = {
     .route({
       method: "POST",
       path: "/admin/articles",
-      summary: "記事を作る(公開はしない)",
+      summary: "記事を作る(下書き)",
     })
     .input(articleInput)
     .output(articleDetail),

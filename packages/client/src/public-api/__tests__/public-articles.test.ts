@@ -11,7 +11,7 @@ const IMAGE_ID = "019b0000-0000-7000-8000-000000000001";
 const ARTICLE: PublishedArticle = {
   slug: "winter-walk",
   title: "冬の散歩",
-  date: "2026-12-01",
+  datetime: "2026-12-01T00:00:00.000Z",
   cover: { available: false },
   summary: "朝の光",
   body: `本文\n\n::image{#${IMAGE_ID}}`,

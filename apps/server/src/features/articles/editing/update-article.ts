@@ -29,7 +29,7 @@ export const updateArticle = adminProcedures.articles.update.handler(
         id: existing.id,
         slug: input.slug,
         title: input.title,
-        date: input.date,
+        datetime: new Date(input.datetime),
         coverImageId: input.coverImageId,
         summary: input.summary,
         body: input.body,
