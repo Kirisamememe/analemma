@@ -8,11 +8,12 @@ describe("タグ名", () => {
     expect(checkTagName(" 山 ", new Set())).toBeUndefined();
   });
 
-  test("空白だけの名前、制御文字を含む名前、200文字を超える名前は保存できない", () => {
-    for (const name of ["　 ", "山\u0000道", "山".repeat(201)]) {
+  test("空白だけの名前、制御文字を含む名前、16文字を超える名前は保存できない", () => {
+    for (const name of ["　 ", "山\u0000道", "山".repeat(17)]) {
       expect(checkTagName(name, new Set())).toBe("tagManager.invalidName");
     }
 
-    expect(checkTagName("山".repeat(200), new Set())).toBeUndefined();
+    expect(checkTagName("山".repeat(16), new Set())).toBeUndefined();
+    expect(checkTagName(`  ${"山".repeat(16)}  `, new Set())).toBeUndefined();
   });
 });

@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 
+import { tagName } from "@analemma/contract";
 import { Cluster } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { useAppForm } from "@/components/forms";
+import { createFieldGuide } from "@/components/forms/logic/field-guide";
 import { checkTagName } from "@/features/tags/logic/check-tag-name";
 import type { TagEdit } from "@/features/tags/queries/manage-tags";
-import { useTranslate } from "@/i18n/use-translate";
+import { useLocale, useTranslate } from "@/i18n/use-translate";
 import type { Tag } from "@/queries/tags-query";
 
 type Props = {
@@ -31,6 +33,7 @@ export const TagNameForm = ({
   onClose,
 }: Props): ReactNode => {
   const t = useTranslate();
+  const guide = createFieldGuide(t, useLocale());
 
   const otherNames = new Set(
     tags
@@ -62,9 +65,11 @@ export const TagNameForm = ({
           {(field) => (
             <field.TextField
               autoComplete="off"
+              description={guide(tagName)}
               isRequired
               isReadOnly={isPending}
               label={t("tagManager.name")}
+              placeholder={t("tagManager.namePlaceholder")}
             />
           )}
         </form.AppField>

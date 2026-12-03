@@ -75,11 +75,25 @@ test("名前が重複している間は保存を止めて、作成・改名・�
     const other = otherRename();
     expect(other).toBeGreaterThan(0);
     await user.click(button("タグを追加"));
-    const name = screen.getByRole("textbox", { name: /タグ名/v });
+
+    const name = screen.getByRole("textbox", {
+      name: /タグ名/v,
+      description: "16文字まで",
+    });
+
+    expect(name.getAttribute("placeholder")).toBe("例：旅行");
     const before = rendered.mock.calls.length;
     await user.type(name, "山");
     expect(button("保存").hasAttribute("disabled")).toBe(true);
     expect(screen.getByText("同じ名前のタグがあります")).toBeDefined();
+    await user.clear(name);
+    await user.type(name, "あ".repeat(17));
+    expect(button("保存").hasAttribute("disabled")).toBe(true);
+    expect(
+      screen.getByText(
+        "タグ名は制御文字を含まない16文字以内で入力してください。",
+      ),
+    ).toBeDefined();
     await user.clear(name);
     await user.type(name, "  海  ");
     expect(rendered.mock.calls.length).toBe(before);
@@ -87,7 +101,13 @@ test("名前が重複している間は保存を止めて、作成・改名・�
     await findRow("海");
     expect(screen.getByText("「海」を追加しました。")).toBeDefined();
     await user.click(button("山の名前を変更"));
-    const rename = screen.getByRole("textbox", { name: /タグ名/v });
+
+    const rename = screen.getByRole("textbox", {
+      name: /タグ名/v,
+      description: "16文字まで",
+    });
+
+    expect(rename.getAttribute("placeholder")).toBe("例：旅行");
     await user.clear(rename);
     await user.type(rename, "山並み");
     await user.click(button("保存"));

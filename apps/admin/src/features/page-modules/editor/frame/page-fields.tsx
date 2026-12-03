@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
 
+import { pageModuleSlug, pageModuleTitle } from "@analemma/contract";
+
 import type { useEditorForm } from "../hooks/use-editor-form";
 
-import { useTranslate } from "@/i18n/use-translate";
+import { createFieldGuide } from "@/components/forms/logic/field-guide";
+import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 type Editor = ReturnType<typeof useEditorForm>;
 
@@ -26,6 +29,7 @@ export const PageFields = ({
   picked,
 }: PageFieldsProps): ReactNode => {
   const t = useTranslate();
+  const guide = createFieldGuide(t, useLocale());
   const slugRef = picked ? focusIfLost : undefined;
 
   return (["slug", "title"] as const).map((name) => (
@@ -47,7 +51,11 @@ export const PageFields = ({
               : "pageModuleEditor.title",
           )}
           description={
-            name === "slug" ? t("pageModuleEditor.guide.slug") : undefined
+            name === "slug"
+              ? guide(pageModuleSlug, {
+                  hint: t("pageModuleEditor.guide.slug"),
+                })
+              : guide(pageModuleTitle)
           }
           inputRef={name === "slug" ? slugRef : undefined}
           isRequired

@@ -16,7 +16,10 @@ const openAndSubmit = async (name: string): Promise<HTMLElement> => {
   const dialog = await screen.findByRole("dialog", { name: "トークンを発行" });
 
   await userEvent.type(
-    within(dialog).getByRole("textbox", { name: "トークンの名前" }),
+    within(dialog).getByRole("textbox", {
+      name: "トークンの名前",
+      description: "本番のデプロイなど、どこで使うかが分かる名前（64文字まで）",
+    }),
     name,
   );
   await userEvent.click(

@@ -35,7 +35,7 @@ export const ja = {
   "pageModuleEditor.slug": "slug",
   "pageModuleEditor.title": "タイトル",
   "pageModuleEditor.guide.slug":
-    "半角の英小文字と数字を使い、語の間はハイフン1つでつなげます。100文字までです",
+    "半角の英小文字と数字を使い、語の間はハイフン1つでつなげます",
   "pageModuleEditor.invalidSlug": "slug の文字と長さを確認してください。",
   "pageModuleEditor.invalidTitle":
     "タイトルは1〜200文字で、改行を使わずに入力してください。",
@@ -132,7 +132,7 @@ export const ja = {
   "enroll.title": "パスキーを登録",
   "enroll.description": "この管理画面にログインするためのパスキーを作ります。",
   "enroll.name": "パスキーの名前",
-  "enroll.guide.name": "パスキーを見分けるための名前(端末の名前など)",
+  "enroll.guide.name": "端末の名前など、パスキーを見分けるための名前",
   "enroll.submit": "パスキーを登録",
   "enroll.missingToken":
     "登録用 URL が不完全です。サーバーのコマンドで発行し直してください。",
@@ -180,6 +180,7 @@ export const ja = {
   "tagManager.add": "タグを追加",
   "tagManager.added": "「{{name}}」を追加しました。",
   "tagManager.name": "タグ名",
+  "tagManager.namePlaceholder": "例：旅行",
   "tagManager.rename": "タグの名前を変更",
   "tagManager.renamed": "「{{name}}」に名前を変更しました。",
   "tagManager.renameTag": "{{name}}の名前を変更",
@@ -190,7 +191,7 @@ export const ja = {
   "tagManager.confirmDelete": "削除する",
   "tagManager.duplicate": "同じ名前のタグがあります",
   "tagManager.invalidName":
-    "タグ名は制御文字を含まない200文字以内で入力してください。",
+    "タグ名は制御文字を含まない16文字以内で入力してください。",
   "tagManager.gone": "このタグはもうありません。",
   "tagManager.inUse": "このタグが付いた画像があるため、削除できません。",
   "tagManager.editFailed":
@@ -252,7 +253,7 @@ export const ja = {
   "deployTokens.issueDescription":
     "発行の前に、登録済みのパスキーで本人確認をします。",
   "deployTokens.name": "トークンの名前",
-  "deployTokens.guide.name": "どこで使うかが分かる名前(本番のデプロイなど)",
+  "deployTokens.guide.name": "本番のデプロイなど、どこで使うかが分かる名前",
   "deployTokens.invalidName": "1〜64文字で、改行などを使わずに付けてください。",
   "deployTokens.cancel": "キャンセル",
   "deployTokens.issued": "「{{name}}」を発行しました。",

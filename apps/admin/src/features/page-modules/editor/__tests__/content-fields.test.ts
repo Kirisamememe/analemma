@@ -44,17 +44,32 @@ test("各型の入力、変更した slug とタイトルを送り、任意の�
   });
 
   const user = userEvent.setup();
-  const slug = await screen.findByRole("textbox", { name: "slug" });
+
+  const slug = await screen.findByRole("textbox", {
+    name: "slug",
+    description:
+      "半角の英小文字と数字を使い、語の間はハイフン1つでつなげます（100文字まで）",
+  });
+
   await user.clear(slug);
   await user.type(slug, "updated");
-  const title = screen.getByRole("textbox", { name: "タイトル" });
+
+  const title = screen.getByRole("textbox", {
+    name: "タイトル",
+    description: "200文字まで",
+  });
+
   await user.clear(title);
   await user.type(title, "変更");
-  await user.type(screen.getByRole("textbox", { name: "名前" }), "見出し");
+  await user.type(
+    screen.getByRole("textbox", { name: "名前", description: "1,000文字まで" }),
+    "見出し",
+  );
   await user.type(
     screen.getByRole("textbox", {
       name: "リンク先",
-      description: "http:// か https:// で始まる URL を入力します",
+      description:
+        "http:// か https:// で始まる URL を入力します（2,000文字まで）",
     }),
     "https://example.com",
   );
@@ -67,7 +82,13 @@ test("各型の入力、変更した slug とタイトルを送り、任意の�
     false,
     null,
   ]);
-  await user.type(screen.getByRole("textbox", { name: "本文" }), "春{Enter}夏");
+  await user.type(
+    screen.getByRole("textbox", {
+      name: "本文",
+      description: "100,000文字まで",
+    }),
+    "春{Enter}夏",
+  );
   await user.type(screen.getByRole("textbox", { name: "件数" }), "0");
   await user.click(screen.getByRole("checkbox", { name: "先頭に表示" }));
   const selection = window.getSelection();

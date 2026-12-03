@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { passkeyName } from "@analemma/contract";
 import { Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Form } from "@analemma/ui/primitives/form";
@@ -10,8 +11,6 @@ import { PasskeyNameField } from "@/components/passkey-name-field";
 import { toEnrollNotice } from "@/features/auth/logic/to-auth-notice";
 import type { enroll } from "@/features/auth/queries/enroll";
 import { RouteLink } from "@/routes/navigation/route-link";
-
-const PASSKEY_NAME_MAX_LENGTH = 64;
 
 type EnrollFormProps = {
   /** 登録を送っている最中か。 */
@@ -40,7 +39,10 @@ export const EnrollForm = ({
         onSubmit(typeof name === "string" ? name : "");
       }}
     >
-      <PasskeyNameField maxLength={PASSKEY_NAME_MAX_LENGTH} showDescription />
+      <PasskeyNameField
+        maxLength={passkeyName.maxLength ?? undefined}
+        showDescription
+      />
       {notice?.place === "Notice" && (
         <Notice tone="danger">{t(notice.message)}</Notice>
       )}

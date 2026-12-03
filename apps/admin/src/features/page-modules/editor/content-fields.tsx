@@ -1,6 +1,11 @@
 import { memo, type ReactNode } from "react";
 
-import type { FieldDefinition } from "@analemma/contract";
+import {
+  type FieldDefinition,
+  longTextValue,
+  textValue,
+  urlValue,
+} from "@analemma/contract";
 
 import { Branch } from "../ui/branch";
 import { ContentGroup } from "../ui/content-group";
@@ -9,7 +14,8 @@ import { ImageField } from "./image-field";
 import type { RefusedSave } from "./logic/editor-errors";
 import { RepeatField } from "./repeat/repeat-field";
 
-import { useTranslate } from "@/i18n/use-translate";
+import { createFieldGuide } from "@/components/forms/logic/field-guide";
+import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 /** 同じ段にある項目に渡す値。 */
 export type ContentFieldsProps = {
@@ -42,20 +48,33 @@ type InputOptions = {
   readonly target: string;
   /** 最後に送った画像の項目の誤り。 */
   readonly issue: NonNullable<RefusedSave["images"]>[string] | undefined;
-  /** URL の項目の補足。 */
-  readonly urlGuide: string;
+  /** 各テキスト系項目の補足。 */
+  readonly guides: {
+    /** 短いテキストの項目の補足。 */
+    readonly text: string | undefined;
+    /** 長いテキストの項目の補足。 */
+    readonly longText: string | undefined;
+    /** URL の項目の補足。 */
+    readonly url: string | undefined;
+  };
 };
 
 const drawInput = (
   field: EditorField,
-  { definition, target, issue, urlGuide }: InputOptions,
+  { definition, target, issue, guides }: InputOptions,
 ): ReactNode => {
   const required = definition.optional !== true;
   const { label } = definition;
 
   switch (definition.type) {
     case "text":
-      return <field.TextField label={label} isRequired={required} />;
+      return (
+        <field.TextField
+          description={guides.text}
+          label={label}
+          isRequired={required}
+        />
+      );
     case "image":
       return (
         <ImageField
@@ -72,13 +91,19 @@ const drawInput = (
     case "url":
       return (
         <field.TextField
-          description={urlGuide}
+          description={guides.url}
           isRequired={required}
           label={label}
         />
       );
     case "longText":
-      return <field.TextArea label={label} isRequired={required} />;
+      return (
+        <field.TextArea
+          description={guides.longText}
+          label={label}
+          isRequired={required}
+        />
+      );
     case "number":
       return <field.NumberField label={label} isRequired={required} />;
     case "boolean":
@@ -107,6 +132,13 @@ const ContentFieldsContent = ({
   inGroup = false,
 }: ContentFieldsProps): ReactNode => {
   const t = useTranslate();
+  const guide = createFieldGuide(t, useLocale());
+
+  const guides = {
+    text: guide(textValue),
+    longText: guide(longTextValue),
+    url: guide(urlValue.in, { hint: t("pageModuleEditor.guide.url") }),
+  };
 
   const target = (label: string) =>
     parentLabel === "" ? label : parentLabel + " / " + label;
@@ -171,7 +203,7 @@ const ContentFieldsContent = ({
             definition,
             target: target(label),
             issue: imageErrors?.[name],
-            urlGuide: t("pageModuleEditor.guide.url"),
+            guides,
           })
         }
       </form.AppField>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { passkeyName } from "@analemma/contract";
 import { Cluster } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import {
@@ -11,11 +12,12 @@ import {
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { checkAfterSubmit, useAppForm } from "@/components/forms";
+import { createFieldGuide } from "@/components/forms/logic/field-guide";
 import { checkPasskeyName } from "@/components/logic/check-passkey-name";
 import type { PasskeySummary } from "@/features/passkeys/passkey-row";
 import { PASSKEYS_QUERY_KEY } from "@/features/passkeys/queries/passkeys-query";
 import { renamePasskey } from "@/features/passkeys/queries/rename-passkey";
-import { useTranslate } from "@/i18n/use-translate";
+import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 /** パスキーの名前を変更する Dialog に渡す値。 */
 type RenamePasskeyDialogProps = {
@@ -34,6 +36,7 @@ export const RenamePasskeyDialog = ({
   onClose,
 }: RenamePasskeyDialogProps): ReactNode => {
   const t = useTranslate();
+  const guide = createFieldGuide(t, useLocale());
   const showToast = useShowToast();
   const failure = useFailureToast();
 
@@ -97,6 +100,7 @@ export const RenamePasskeyDialog = ({
             {(field) => (
               <field.TextField
                 autoComplete="off"
+                description={guide(passkeyName)}
                 isRequired
                 label={t("enroll.name")}
               />
