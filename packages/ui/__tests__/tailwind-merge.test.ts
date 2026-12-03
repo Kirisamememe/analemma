@@ -21,6 +21,8 @@ const namesOf = (prefix: string): string[] => [
   ),
 ];
 
+const fontClass = (name: string): string => `font-${name}`;
+
 const UTILITIES = [...css.matchAll(/^@utility (?<name>[a-z0-9\-]+)/gmv)].map(
   ({ groups }) => groups?.["name"] ?? "",
 );
@@ -169,6 +171,20 @@ describe("デザインシステムの class の merge", () => {
   test("文字の色と、文字の大きさと行間の組は、別の組として両方残る", () => {
     expect(merge("text-fg text-base/2xl")).toBe("text-fg text-base/2xl");
     expect(merge("text-xs/lg text-canvas")).toBe("text-xs/lg text-canvas");
+  });
+
+  test("--font-* の字体は、同じ組の2つを渡すと後だけが残り、太さとは両方残る", () => {
+    const fonts = namesOf("font").filter((name) => !name.startsWith("weight-"));
+
+    expect(fonts.length).toBeGreaterThan(1);
+    expect(
+      fonts.map((name, index) =>
+        merge(`${fontClass(fonts.at(index - 1) ?? "")} ${fontClass(name)}`),
+      ),
+    ).toEqual(fonts.map((name) => fontClass(name)));
+    expect(fonts.map((name) => merge(`font-bold ${fontClass(name)}`))).toEqual(
+      fonts.map((name) => `font-bold ${fontClass(name)}`),
+    );
   });
 
   test("デザインシステムの utility には、どれも merge の組を決めてある", () => {
