@@ -14,7 +14,10 @@ const renameTo = async (name: string): Promise<void> => {
     await screen.findByRole("button", { name: "「MacBook」の名前を変更" }),
   );
 
-  const field = await screen.findByRole("textbox", { name: "パスキーの名前" });
+  const field = await screen.findByRole("textbox", {
+    name: "パスキーの名前",
+    description: "64文字まで",
+  });
 
   await userEvent.clear(field);
   await userEvent.type(field, name);

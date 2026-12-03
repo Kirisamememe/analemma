@@ -1,5 +1,6 @@
 import { type ReactNode, useRef, useState } from "react";
 
+import { tagName } from "@analemma/contract";
 import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
@@ -43,14 +44,20 @@ export const TagPicker = ({
     (tag) => !ids.has(tag.id) && tag.name.includes(name),
   );
 
-  const canCreate = name !== "" && !tags.some((tag) => tag.name === name);
+  const isValidName = tagName.safeParse(name).success;
 
-  const empty = choices.length === 0 && !canCreate;
+  const canCreate = isValidName && !tags.some((tag) => tag.name === name);
 
-  const choose = (id: string, tagName: string): void => {
+  const errorMessage =
+    name !== "" && !isValidName ? t("tagManager.invalidName") : undefined;
+
+  const empty =
+    choices.length === 0 && !canCreate && errorMessage === undefined;
+
+  const choose = (id: string, chosenName: string): void => {
     search.current?.focus();
     setQuery("");
-    onChange({ id, name: tagName }, true);
+    onChange({ id, name: chosenName }, true);
   };
 
   const create = () => {
@@ -63,8 +70,8 @@ export const TagPicker = ({
   return (
     <Stack gap={3}>
       <TagSearchField
+        errorMessage={errorMessage}
         inputRef={search}
-        maxLength={200}
         value={query}
         onChange={setQuery}
       />
