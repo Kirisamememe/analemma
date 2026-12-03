@@ -81,6 +81,19 @@ test("別の設定で解析した本文の、どこからも引かれていな�
   ).toEqual([[UNKNOWN_DIRECTIVE, { name: "image" }]]);
 });
 
+test("別の設定で解析した本文の誤りより前に、新しい誤りが見つかっても、誤りを本文の順に並べること", () => {
+  const source = "::image{#a}\n\n::video{#v}";
+  const document = createMarkdownParser({ directives: [image] }).parse(source);
+  const parser = createMarkdownParser();
+  const rechecked = parser.recheck(document);
+
+  expect(rechecked).toEqual(parser.parse(source));
+  expect(rechecked.issues.map(({ values }) => values)).toEqual([
+    { name: "image" },
+    { name: "video" },
+  ]);
+});
+
 test("同じ設定で解析した本文の誤りを、2回数えないこと", () => {
   const parser = createMarkdownParser({ directives: [image] });
   const document = parser.parse("::video{#v}");

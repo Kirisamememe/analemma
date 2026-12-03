@@ -53,7 +53,9 @@ export const createMarkdownParser = ({
       return {
         source,
         tree: reverted.tree,
-        issues: [...issues, ...reverted.issues],
+        issues: [...issues, ...reverted.issues].toSorted(
+          (first, second) => first.start - second.start,
+        ),
       };
     },
   };
