@@ -7,7 +7,7 @@ import {
 } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
-import { outdentListItem } from "../list-indent";
+import { outdentListItem } from "../lists/list-indent";
 import { markdownLanguage } from "../markdown-language";
 import { relayOf, relayToOwner } from "../text-relay";
 
@@ -69,7 +69,7 @@ const ran = (command: StateCommand, state: EditorState): EditorState => {
   return states[0] ?? state;
 };
 
-describe("履歴を持たない側へ送る形", () => {
+describe("選択を動かさずに送る形", () => {
   test("片方で打った文字が、もう片方の同じ位置に入ること", () => {
     const { follower, owner } = pairOf("本文");
 
@@ -114,6 +114,23 @@ describe("履歴を持たない側へ送る形", () => {
     const { owner } = pairOf("本文");
 
     expect(relayOf(typedAt(owner, 2))?.selection).toBe(undefined);
+  });
+
+  test("履歴を持つ側へ送っても、その側の選択のままで、取り消しても戻らないこと", () => {
+    const { follower, owner } = pairOf("- [ ] a\n本文");
+    const placed = owner.update({ selection: { anchor: 9 } }).state;
+
+    const spec = relayOf(
+      applied(follower, { changes: { from: 3, to: 4, insert: "x" } }),
+    );
+
+    const checked = spec === undefined ? placed : placed.update(spec).state;
+    const undone = ran(undo, checked);
+
+    expect(checked.sliceDoc()).toBe("- [x] a\n本文");
+    expect(checked.selection.main.head).toBe(9);
+    expect(undone.sliceDoc()).toBe("- [ ] a\n本文");
+    expect(undone.selection.main.head).toBe(9);
   });
 });
 

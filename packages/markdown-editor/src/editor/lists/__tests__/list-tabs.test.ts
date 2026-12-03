@@ -3,9 +3,9 @@ import { describe, expect, test } from "bun:test";
 
 import { createMarkdown, toHtml } from "@analemma/markdown-parser";
 
+import { markdownLanguage } from "../../markdown-language";
 import { selectedItems } from "../list-items";
 import { spacedIndentation } from "../list-tabs";
-import { markdownLanguage } from "../markdown-language";
 
 const markdown = createMarkdown();
 

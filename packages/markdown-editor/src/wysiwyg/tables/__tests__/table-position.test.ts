@@ -2,7 +2,12 @@ import { EditorState } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
 import { markdownLanguage } from "../../../editor/markdown-language";
-import { type CellPick, cellPosition } from "../table-position";
+import {
+  type CellPick,
+  cellPosition,
+  drawnRowIndex,
+  drawnRowLine,
+} from "../table-position";
 
 const TABLE = "| 名前 | 値 |\n| --- | --- |\n| a | 1 |\n|  | 2 |";
 
@@ -65,5 +70,17 @@ describe("描いた表の、押したセルの位置", () => {
 
   test("セルの外を押すと、表の初めを返すこと", () => {
     expect(pressedAt(`前\n\n${TABLE}`)).toBe("▮| 名前 | 値 |");
+  });
+});
+
+describe("表の記法の行と、描いた表の行", () => {
+  test("区切りの行は、描いた表に無いので、見出しの行に当てること", () => {
+    expect([0, 1, 2, 3].map((line) => drawnRowIndex(line))).toEqual([
+      0, 0, 1, 2,
+    ]);
+  });
+
+  test("描いた表の行から、区切りの行を飛ばして、記法の行を求めること", () => {
+    expect([0, 1, 2].map((row) => drawnRowLine(row))).toEqual([0, 2, 3]);
   });
 });
