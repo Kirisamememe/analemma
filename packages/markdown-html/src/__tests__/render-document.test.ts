@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
-import { type MarkdownOptions, createMarkdown } from "../../create-markdown";
-import type { DirectiveDefinition } from "../../directives/directive-definition";
+import { type MarkdownOptions, createMarkdown } from "../create-markdown";
+import type { DirectiveDefinition } from "../directives/directive-definition";
 import { toHtml } from "../to-html";
 
 const NOT_FOUND = "not-found";

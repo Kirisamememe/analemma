@@ -3,9 +3,9 @@
 ## package の形
 
 - 場所は `packages/directives`、パッケージ名は `@analemma/directives`(ユーザーが決めた)。Analemma の本文で使う directive の定義を、ここに集める。
-- 解析器(`@analemma/markdown-parser`)と、エディタ(`@analemma/markdown-editor`)は、directive の定義を持たない、汎用の package にする。何を描くかは、CMS の都合なので、この package が持つ。directive を足すときに変えるのは、この package だけになる。
+- 解析器(`@analemma/markdown-parser`)・HTML への変換(`@analemma/markdown-html`)・エディタ(`@analemma/markdown-editor`)は、directive の定義を持たない、汎用の package にする。何を描くかは、CMS の都合なので、この package が持つ。directive を足すときに変えるのは、この package だけになる。
 - 入口を、2つに分ける。`@analemma/directives` は、解析と HTML への変換に渡す定義で、公開サイト・server・管理画面が使う。`@analemma/directives/editor` は、WYSIWYG エディタに渡す描き方で、管理画面だけが使う。公開サイトが、エディタを読み込まずに済む。
-- 製品のコードが依存するワークスペースは、解析器だけにする。エディタに渡す描き方は、エディタの型を import せずに、同じ形の値を返す。エディタの入口を import すると、解析と変換だけを使う側の型検査にも、DOM の型が要るようになる。形が合っていることは、テストで、エディタの型に代入して確かめる(エディタは `devDependencies` に書く)。
+- 製品のコードが依存するワークスペースは、解析器と HTML への変換だけにする。エディタに渡す描き方は、エディタの型を import せずに、同じ形の値を返す。エディタの入口を import すると、解析と変換だけを使う側の型検査にも、DOM の型が要るようになる。形が合っていることは、テストで、エディタの型に代入して確かめる(エディタは `devDependencies` に書く)。
 - 製品のコードの型検査(`tsconfig.src.json`)には、DOM の型を入れない。解析と変換に渡す定義が、server でも動くことを、型検査で保つ。
 - directive ごとに、フォルダを分ける(`src/image/`)。1つの directive の、書き方・描き方・エディタでの描き方を、同じフォルダに置く。
 - 配る形(build するか、npm にどう固めるか)は、まだ決めていない。それまでは、リポジトリの中のワークスペースが、`exports` の指すソースを、そのまま読む。

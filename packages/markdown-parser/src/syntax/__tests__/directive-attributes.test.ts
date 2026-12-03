@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { createMarkdownParser } from "../../create-markdown";
+import { createMarkdownParser } from "../../create-markdown-parser";
 import { attributesOf } from "../directive-attributes";
 
 const published = (braces: string): Readonly<Record<string, string>> => {

@@ -1,4 +1,4 @@
-import { createMarkdown, toHtml } from "@analemma/markdown-parser";
+import { createMarkdown, toHtml } from "@analemma/markdown-html";
 
 const markdown = createMarkdown();
 

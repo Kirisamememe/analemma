@@ -1,7 +1,7 @@
 import type { Element, ElementContent } from "hast";
 
+import type { DirectiveDefinition } from "@analemma/markdown-html";
 import {
-  type DirectiveDefinition,
   type DirectiveFault,
   type DirectiveSyntax,
   type DirectiveUse,

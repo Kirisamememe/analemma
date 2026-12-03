@@ -2,21 +2,24 @@ import type { ElementContent, Root, RootContent } from "hast";
 import { toHast } from "mdast-util-to-hast";
 
 import type {
+  MarkdownDocument,
+  MarkdownIssue,
+} from "@analemma/markdown-parser";
+
+import type {
   DirectiveDefinition,
   DirectiveRender,
-} from "../directives/directive-definition";
-import type { MarkdownDocument } from "../markdown-document";
-import type { MarkdownIssue } from "../markdown-issue";
-import { type Cleaned, cleanHtml, schemaFor } from "./clean-html";
+} from "./directives/directive-definition";
 import {
   type PlaceholderRegistry,
   createPlaceholderHandler,
   placeholderIndexOf,
   placeholderTagFor,
-} from "./directive-placeholders";
-import { findDisallowedHtml } from "./disallowed-html";
+} from "./directives/directive-placeholders";
+import { createApartReader } from "./directives/read-apart";
 import { collectAnchors, linkToAnchor } from "./local-links";
-import { createApartReader } from "./read-apart";
+import { type Cleaned, cleanHtml, schemaFor } from "./sanitize/clean-html";
+import { findDisallowedHtml } from "./sanitize/disallowed-html";
 
 /** 脚注に付ける文言。 */
 export type FootnoteLabels = {

@@ -1,7 +1,7 @@
 import type { Element, Nodes, Properties } from "hast";
 import { normalizeUri } from "micromark-util-sanitize-uri";
 
-import { CLOBBER_PREFIX } from "./clean-html";
+import { CLOBBER_PREFIX } from "./sanitize/clean-html";
 
 const anchorsIn = (node: Nodes): string[] => {
   const inner =

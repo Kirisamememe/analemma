@@ -4,6 +4,7 @@ const SERVER_DIRECTORIES = [
   "packages/client/",
   "packages/directives/",
   "packages/markdown-parser/",
+  "packages/markdown-html/",
 ];
 
 const SERVER_FILES = new Set([
