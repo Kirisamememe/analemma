@@ -2,20 +2,10 @@ import type { ReactNode } from "react";
 import { CheckboxButton } from "react-aria-components";
 
 import { NecessityBadge } from "@analemma/ui/primitives/form-fields/parts/necessity-badge";
-import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
 import { CheckMark } from "./check-mark";
-
-const checkboxBox = tv({
-  base: [
-    "flex size-icon items-center justify-center",
-    "rounded-xs border border-line-strong bg-surface shadow-control transition",
-    "group-is-hovered:state-hover group-is-focus-shown:focus-ring group-is-pressed:state-pressed",
-    "group-is-selected:border-primary group-is-selected:bg-primary group-is-selected:text-on-primary",
-    "group-is-invalid:border-danger not-forced-colors:group-is-invalid:outline-danger",
-  ],
-});
+import { checkboxBox } from "./choice-mark-style";
 
 type CheckboxControlProps = {
   /** チェックに添えるラベル。 */

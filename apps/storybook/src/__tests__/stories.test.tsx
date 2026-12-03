@@ -67,7 +67,9 @@ import * as collectionsFileDropButton from "../ui/primitives/collections/file-dr
 import * as primitivesReorderableList from "../ui/primitives/collections/reorderable-list.stories";
 import * as tagPopover from "../ui/primitives/collections/tag-popover.stories";
 import * as collectionsTransitionItem from "../ui/primitives/collections/transition-item.stories";
+import * as checkboxList from "../ui/primitives/form-fields/choices/checkbox-list.stories";
 import * as primitivesCheckbox from "../ui/primitives/form-fields/choices/checkbox.stories";
+import * as radioList from "../ui/primitives/form-fields/choices/radio-list.stories";
 import * as primitivesSelect from "../ui/primitives/form-fields/choices/select/select.stories";
 import * as primitivesDateField from "../ui/primitives/form-fields/date/date-field.stories";
 import * as primitivesNumberField from "../ui/primitives/form-fields/number/number-field.stories";
@@ -99,6 +101,8 @@ import * as specimensColors from "../ui/specimens/colors.stories";
 import * as specimensTypography from "../ui/specimens/typography.stories";
 
 const MODULES = {
+  "ui/primitives/form-fields/choices/checkbox-list.stories.tsx": checkboxList,
+  "ui/primitives/form-fields/choices/radio-list.stories.tsx": radioList,
   "components/images/tags/tag-search-field.stories.tsx": tagSearchField,
   "features/tags/dialogs/unpin-blocked-dialog.stories.tsx": unpinBlockedDialog,
   "routes/tags/tags-page.stories.ts": routesTagsPage,
