@@ -124,7 +124,7 @@ describe("createImageRoutes", () => {
     expect(changed.updatedAt).not.toBe(image.updatedAt);
   });
 
-  test("公開し直しても、公開した日時を変えない", async () => {
+  test("非公開にしても最後に公開した日時を残し、公開し直すと更新し、公開中の再公開では変えない", async () => {
     const { api, server } = setUp();
     const [image] = server.images();
 
@@ -138,8 +138,13 @@ describe("createImageRoutes", () => {
 
     expect(hidden).toMatchObject({
       status: "unpublished",
-      publishedAt: null,
+      publishedAt: image.publishedAt,
     });
+
+    const republished = await api.admin.images.publish({ id: image.id });
+
+    expect(republished.status).toBe("published");
+    expect(republished.publishedAt).not.toBe(image.publishedAt);
   });
 
   test("消した画像は一覧から無くなり、無い画像の操作は NOT_FOUND で断る", async () => {

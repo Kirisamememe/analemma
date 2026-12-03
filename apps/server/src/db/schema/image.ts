@@ -45,10 +45,6 @@ export const image = pgTable(
   },
   (table) => [
     check(
-      "image_published_at_check",
-      sql`(${table.status} = 'published') = (${table.publishedAt} is not null)`,
-    ),
-    check(
       "image_taken_at_offset_check",
       sql`${table.takenAtOffsetMinutes} is null or (${table.takenAt} is not null and ${table.takenAtOffsetMinutes} between -1080 and 1080)`,
     ),

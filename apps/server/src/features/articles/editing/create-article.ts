@@ -2,7 +2,7 @@ import { saveArticle } from "@/features/articles/editing/queries/save-article.qu
 import { toArticleDetail } from "@/features/articles/to-article";
 import { adminProcedures } from "@/procedures";
 
-/** 公開していない記事を作る procedure。 */
+/** 下書きの記事を作る procedure。 */
 export const createArticle = adminProcedures.articles.create.handler(
   async ({ context, errors, input }) => {
     const result = await context.db.transaction((tx) =>
@@ -10,7 +10,7 @@ export const createArticle = adminProcedures.articles.create.handler(
         id: undefined,
         slug: input.slug,
         title: input.title,
-        date: input.date,
+        datetime: new Date(input.datetime),
         coverImageId: input.coverImageId,
         summary: input.summary,
         body: input.body,

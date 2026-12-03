@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { asc } from "drizzle-orm";
+import { asc, sql } from "drizzle-orm";
 import { cp, mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,7 +8,7 @@ import { tagName } from "@analemma/contract";
 
 import { migrateDatabase } from "@/db/migrate-database";
 import { MIGRATIONS_FOLDER } from "@/db/read-migrations";
-import { article, articleTagAssignment } from "@/db/schema/article";
+import { articleTagAssignment } from "@/db/schema/article";
 import { image } from "@/db/schema/image";
 import { imageTagAssignment } from "@/db/schema/image-tags";
 import { tag } from "@/db/schema/tag";
@@ -29,15 +29,13 @@ test("16文字を超えるタグ名を16文字に切り詰め、重複したタ�
 
   const entries = (await readdir(MIGRATIONS_FOLDER)).toSorted();
 
-  const targetEntry = entries.find((name) =>
+  const targetIndex = entries.findIndex((name) =>
     name.endsWith("_truncate-tag-names"),
   );
 
-  expect(targetEntry).toBeDefined();
+  expect(targetIndex).toBeGreaterThanOrEqual(0);
 
-  for (const entry of entries) {
-    if (entry === targetEntry) break;
-
+  for (const entry of entries.slice(0, targetIndex)) {
     await cp(join(MIGRATIONS_FOLDER, entry), join(beforeFolder, entry), {
       recursive: true,
     });
@@ -73,26 +71,12 @@ test("16文字を超えるタグ名を16文字に切り詰め、重複したタ�
     },
   ]);
 
-  await database.db.insert(article).values([
-    {
-      id: articleA,
-      slug: "article-a",
-      title: "記事A",
-      date: "2026-12-01",
-      body: "本文",
-      createdAt: TEST_NOW,
-      updatedAt: TEST_NOW,
-    },
-    {
-      id: articleB,
-      slug: "article-b",
-      title: "記事B",
-      date: "2026-12-02",
-      body: "本文",
-      createdAt: TEST_NOW,
-      updatedAt: TEST_NOW,
-    },
-  ]);
+  await database.db.execute(sql`
+    INSERT INTO "article" ("id", "slug", "title", "date", "body", "created_at", "updated_at")
+    VALUES
+      (${articleA}, 'article-a', '記事A', '2026-12-01', '本文', ${TEST_NOW}, ${TEST_NOW}),
+      (${articleB}, 'article-b', '記事B', '2026-12-02', '本文', ${TEST_NOW}, ${TEST_NOW})
+  `);
 
   const ids = {
     short: "019b0000-0000-7000-8000-000000000001",
@@ -148,7 +132,7 @@ test("16文字を超えるタグ名を16文字に切り詰め、重複したタ�
     migrationsFolder: MIGRATIONS_FOLDER,
   });
 
-  expect(added).toBe(1);
+  expect(added).toBe(entries.length - targetIndex);
 
   const tags = await database.db.select().from(tag).orderBy(asc(tag.id));
 

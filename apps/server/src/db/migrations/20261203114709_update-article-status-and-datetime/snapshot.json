@@ -1,0 +1,160 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9acf65f6-2245-4f2e-9caf-36b99eb714a1",
+  "prevIds": [
+    "fb648166-735f-411f-8e08-b3def89ca452"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "article_status"
+      ],
+      "writes": [
+        "s|enum|public.article_status",
+        "n|enum|public.article_status",
+        "e|enum|public.article_status",
+        "n|type|public.article_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "article",
+        "date"
+      ],
+      "writes": [
+        "s|col|public.article.date",
+        "n|col|public.article.date",
+        "s|col|public.article.datetime",
+        "n|col|public.article.datetime"
+      ],
+      "reads": [
+        "n|tbl|public.article",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "article",
+        "article_date_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.article_date_id_idx",
+        "n|idx|public.article_date_id_idx",
+        "n|rel|public.article_date_id_idx",
+        "s|idx|public.article_datetime_id_idx",
+        "n|idx|public.article_datetime_id_idx",
+        "n|rel|public.article_datetime_id_idx"
+      ],
+      "reads": [
+        "e|tbl|public.article",
+        "n|sch|public",
+        "e|col|public.article.datetime",
+        "e|col|public.article.id"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "article",
+        "status"
+      ],
+      "writes": [
+        "s|col|public.article.status",
+        "n|col|public.article.status",
+        "e|col|public.article.status"
+      ],
+      "reads": [
+        "n|tbl|public.article",
+        "n|sch|public",
+        "n|enum|public.article_status"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "article",
+        "datetime"
+      ],
+      "writes": [
+        "s|colprop|public.article.datetime.type",
+        "s|colprop|public.article.datetime.default"
+      ],
+      "reads": [
+        "n|tbl|public.article",
+        "n|sch|public",
+        "n|col|public.article.datetime"
+      ],
+      "sqlHash": "963ca1f40ab7e189"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"article\",\"date\"]",
+      "set": {
+        "name": "datetime"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"article_date_id_idx\"]",
+      "set": {
+        "name": "article_datetime_id_idx"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "article_status",
+        "values": [
+          "draft",
+          "published",
+          "unpublished"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "article",
+        "name": "status",
+        "type": "article_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"article\",\"datetime\"]",
+      "set": {
+        "type": "timestamp with time zone"
+      }
+    }
+  ]
+}
