@@ -29,6 +29,11 @@ type Story = StoryObj<typeof meta>;
 
 export const Empty: Story = {};
 export const Selected: Story = { args: { selected: true, image } };
+export const Missing: Story = { args: { selected: true } };
+
+export const MissingRequired: Story = {
+  args: { selected: true, required: true },
+};
 
 export const NoDeliveryImage: Story = {
   args: { selected: true, image: image && { ...image, deliveryImages: [] } },

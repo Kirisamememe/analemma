@@ -12,7 +12,7 @@ type FailingRetryProps = {
   /** 見出しのレベル。 */
   level: 1 | 2 | 3;
   /** 置く場所。 */
-  layout: "inline" | "screen";
+  layout: "inline" | "screen" | "embedded";
 };
 
 /** もう一度試すと、しばらく取り直してから、また失敗する欄。 */

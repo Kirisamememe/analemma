@@ -67,13 +67,13 @@ const meta = {
     error: undefined,
     children: (
       <>
-        <Branch parent="group">
+        <Branch parent="group" target="field">
           <TextField name="name" label="名前" defaultValue="Aoi" />
         </Branch>
         <Branch parent="group" target="heading">
           {accounts()}
         </Branch>
-        <Branch parent="group" isLast>
+        <Branch parent="group" target="field" isLast>
           <TextField name="role" label="肩書き" defaultValue="写真を撮る人" />
         </Branch>
       </>
@@ -92,11 +92,41 @@ export const HeadingLast: Story = {
   args: {
     children: (
       <>
-        <Branch parent="group">
+        <Branch parent="group" target="field">
           <TextField name="name" label="名前" defaultValue="Aoi" />
         </Branch>
         <Branch parent="group" target="heading" isLast>
           {accounts()}
+        </Branch>
+      </>
+    ),
+  },
+};
+
+export const NestedGroup: Story = {
+  args: {
+    children: (
+      <>
+        <Branch parent="group" target="field">
+          <TextField name="name" label="名前" defaultValue="Aoi" />
+        </Branch>
+        <Branch parent="group" target="heading" isLast>
+          <ContentGroup kind="group" label="連絡先" error={undefined} inGroup>
+            <Branch parent="group" target="field">
+              <TextField
+                name="site"
+                label="サイト"
+                defaultValue="https://example.com"
+              />
+            </Branch>
+            <Branch parent="group" target="field" isLast>
+              <TextField
+                name="note"
+                label="補足"
+                defaultValue="返信はゆっくりです"
+              />
+            </Branch>
+          </ContentGroup>
         </Branch>
       </>
     ),
@@ -108,7 +138,7 @@ export const Invalid: Story = {
     error: "値を確認してください。",
     children: (
       <>
-        <Branch parent="group">
+        <Branch parent="group" target="field">
           <TextField name="name" label="名前" defaultValue="Aoi" />
         </Branch>
         <Branch parent="group" target="heading" isLast>
@@ -123,7 +153,7 @@ export const Full: Story = {
   args: {
     children: (
       <>
-        <Branch parent="group">
+        <Branch parent="group" target="field">
           <TextField name="name" label="名前" defaultValue="Aoi" />
         </Branch>
         <Branch parent="group" target="heading" isLast>

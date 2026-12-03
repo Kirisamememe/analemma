@@ -222,7 +222,7 @@ const ContentFieldsContent = ({
         key={prefix + definition.key}
         isLast={isLast}
         parent="group"
-        target={"fields" in definition ? "heading" : undefined}
+        target={"fields" in definition ? "heading" : "field"}
       >
         {element}
       </Branch>

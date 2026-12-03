@@ -17,6 +17,9 @@ describe("branchLines", () => {
   test("後に子が続く区間は、親の列を下まで通し、その上に、つなぐ先への枝を重ねる", () => {
     const place = { parent: "repeat", isLast: false } as const;
 
+    expect(
+      branchLines({ parent: "group", target: "field", isLast: false }).beside,
+    ).toEqual(["through", "elbowToField"]);
     expect(branchLines({ ...place, target: "item" }).beside).toEqual([
       "through",
       "elbowToItem",
@@ -30,6 +33,9 @@ describe("branchLines", () => {
   test("最後の子の区間は、枝で止め、親の列を下へ通さない", () => {
     const place = { parent: "repeat", isLast: true } as const;
 
+    expect(
+      branchLines({ parent: "group", target: "field", isLast: true }).beside,
+    ).toEqual(["elbowToField"]);
     expect(branchLines({ ...place, target: "item" }).beside).toEqual([
       "elbowToItem",
     ]);
