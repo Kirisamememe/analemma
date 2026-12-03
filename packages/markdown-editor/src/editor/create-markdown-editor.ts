@@ -6,6 +6,7 @@ import {
   undo,
 } from "@codemirror/commands";
 import {
+  Compartment,
   EditorState,
   type Extension,
   type StateCommand,
@@ -18,6 +19,7 @@ import {
   lineNumbers,
 } from "@codemirror/view";
 
+import { cursorLink, type Views } from "../cursor-link/cursor-link";
 import {
   type DirectiveDrawing,
   directiveDrawings,
@@ -27,6 +29,7 @@ import { wysiwygFigures } from "../wysiwyg/figures/figure-blocks";
 import { wysiwygTables } from "../wysiwyg/tables/table-blocks";
 import { wysiwygLooks } from "../wysiwyg/wysiwyg-looks";
 import { wysiwygTheme } from "../wysiwyg/wysiwyg-theme";
+import { blockInsertion } from "./block-insertion";
 import { indentKeys } from "./indent-keys";
 import { markKeys } from "./mark-keys";
 import { markdownLanguage } from "./markdown-language";
@@ -41,6 +44,8 @@ export type MarkdownEditorOptions = {
   readonly onChange?: () => void;
   /** leaf の directive(`::名前`)の描き方。 */
   readonly directives?: readonly DirectiveDrawing[];
+  /** ソースエディタの行を折り返すか。 */
+  readonly wrapsSource?: boolean;
 };
 
 /** 本文のエディタ。 */
@@ -51,6 +56,16 @@ export type MarkdownEditor = {
   readonly wysiwyg: HTMLElement;
   /** 今の本文を返す。 */
   readonly value: () => string;
+  /** 本文が、最後に保存した本文と違うかを返す。 */
+  readonly isChanged: () => boolean;
+  /** 保存した本文を知らせる。 */
+  readonly markSaved: (saved: string) => void;
+  /** 最後に操作したエディタの、カーソルのある行か、その行を含むブロックの隣に、ブロックを差し込む。 */
+  readonly insertBlock: (block: string) => void;
+  /** 本文の中の位置へ、カーソルを移す。 */
+  readonly moveTo: (position: number) => void;
+  /** ソースエディタの行を折り返すかを切り替える。 */
+  readonly setSourceWrapping: (isWrapping: boolean) => void;
   /** directive の描き方を差し替える。 */
   readonly setDirectives: (directives: readonly DirectiveDrawing[]) => void;
   /** エディタを片付ける。 */
@@ -126,8 +141,11 @@ export const createMarkdownEditor = ({
   directives = [],
   doc,
   onChange,
+  wrapsSource = true,
 }: MarkdownEditorOptions): MarkdownEditor => {
+  const wrapping = new Compartment();
   const pair = (): Pair => ({ owner: source, follower: wysiwyg });
+  const link = cursorLink((): Views => ({ source, wysiwyg }));
 
   const source: EditorView = new EditorView({
     state: EditorState.create({
@@ -137,6 +155,8 @@ export const createMarkdownEditor = ({
         history(),
         keymap.of([...historyKeymap, ...defaultKeymap]),
         lineNumbers(),
+        wrapping.of(wrapsSource ? EditorView.lineWrapping : []),
+        link.source,
         sourceTheme,
       ],
     }),
@@ -166,6 +186,7 @@ export const createMarkdownEditor = ({
         wysiwygTables(),
         wysiwygFigures(),
         directiveDrawings.init(() => directives),
+        link.wysiwyg,
         wysiwygTheme,
       ],
     }),
@@ -173,16 +194,54 @@ export const createMarkdownEditor = ({
       view.update(transactions);
 
       dispatchAll(
-        transactions.flatMap((transaction) => relayToOwner(transaction)),
+        transactions.flatMap((transaction) =>
+          source.hasFocus
+            ? (relayOf(transaction) ?? [])
+            : relayToOwner(transaction),
+        ),
         source,
       );
     },
   });
 
+  const saved = { text: source.state.doc };
+
+  const operate = (specOf: (state: EditorState) => TransactionSpec): void => {
+    const view = link.active();
+
+    view.focus();
+    view.dispatch(specOf(view.state));
+    link.drive(view);
+  };
+
   return {
     source: source.dom,
     wysiwyg: wysiwyg.dom,
     value: () => source.state.sliceDoc(),
+    isChanged: () => !source.state.doc.eq(saved.text),
+    markSaved: (text) => {
+      saved.text = source.state.toText(text);
+    },
+    insertBlock: (block) => {
+      operate((state) => blockInsertion(state, block));
+    },
+    moveTo: (position) => {
+      operate(({ doc: { length } }) => {
+        const anchor = Math.min(position, length);
+
+        return {
+          selection: { anchor },
+          effects: EditorView.scrollIntoView(anchor, { y: "center" }),
+        };
+      });
+    },
+    setSourceWrapping: (isWrapping) => {
+      source.dispatch({
+        effects: wrapping.reconfigure(
+          isWrapping ? EditorView.lineWrapping : [],
+        ),
+      });
+    },
     setDirectives: (next) => {
       wysiwyg.dispatch({ effects: setDirectiveDrawings.of(next) });
     },
