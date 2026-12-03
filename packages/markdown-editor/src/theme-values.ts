@@ -24,11 +24,18 @@ export const MONO =
 export const SANS =
   "var(--mde-font, system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif)";
 
-export const SIZE = "var(--mde-font-size, 1rem)";
-export const LEADING = "var(--mde-line-height, 1.9)";
-export const MEASURE = "var(--mde-measure, 44rem)";
-export const SPACE = "var(--mde-space, 1rem)";
+/** 1rem が 16px のときの px の値を、rem の長さにする。 */
+export const rem = (px: number): string => `${String(px / 16)}rem`;
 
-/** 値に比率を掛ける CSS の式を作る。 */
-export const times = (value: string, factor: number): string =>
-  `calc(${value} * ${String(factor)})`;
+/** 1rem が 16px のときの px の値を、今の 1rem の大きさ(px)に合わせる。 */
+export const pxAt = (px: number, rootFontSize: number): number =>
+  (px * rootFontSize) / 16;
+
+export const SIZE = `var(--mde-font-size, ${rem(16)})`;
+export const LEADING = `var(--mde-line-height, ${rem(32)})`;
+export const MEASURE = `var(--mde-measure, ${rem(704)})`;
+export const SPACE = `var(--mde-space, ${rem(4)})`;
+
+/** 余白の単位を、整数の倍にする CSS の式を作る。 */
+export const spaces = (count: number): string =>
+  `calc(${SPACE} * ${String(count)})`;
