@@ -10,6 +10,7 @@
 
 - 名前と既定の値は、JS(`src/variables.ts`)に1回だけ書く。エディタは JS から読み、HTML の見た目は、JS から作った CSS(`theme.css`)を読む。同じ値を2か所に書くと、片方だけを直して食い違う。
 - `theme.css` は、生成した物をコミットして配る。使う側の bundler が、CSS のファイルとして読めるようにするため。作り直し忘れは、テストが、`theme.css` と JS から作った CSS を比べて止める。生成物なので、整形の対象から外す(`.oxfmtrc.json`)。整形すると、JS から作った CSS と食い違う。
+- `package.json` の `sideEffects` には、CSS のファイルを書く。`false` にすると、JS から `theme.css` を import したとき、bundler が、使われていないものとして落としうる。
 - 既定の値は、`theme.css` で、Tailwind の `theme` の layer の `:root` に置く。使う側が、layer の外か、後の layer で置いた値が勝つ。
 - 既定の値を持たない変数(リンクの色など、置かなければ基本の色になるもの)は、`:root` に置かない。`:root` で `--markdown-link: var(--markdown-accent)` と置くと、値は `:root` で決まり、本文の要素で `--markdown-accent` を置き直しても、リンクの色が変わらない。代わりの変数は、値を読む所で、`var()` の代わりの値として書く(`cssValue`)。
 - エディタは、`theme.css` が読み込まれていなくても、同じ見た目になる。エディタは、値を読む所に、既定の値を代わりの値として書く(`cssValue`)。
