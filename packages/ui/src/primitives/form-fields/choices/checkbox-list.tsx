@@ -45,7 +45,7 @@ type CheckboxListProps<Value extends string> = {
   options: readonly CheckboxListOption<Value>[];
   /** チェックしている値。 */
   value: readonly Value[];
-  /** チェックを切り替えたときに、チェックしている値を、選べる値の順で受け取る関数。 */
+  /** チェックを切り替えたときに、チェックしている値を受け取る関数。 */
   onChange: (value: Value[]) => void;
 };
 

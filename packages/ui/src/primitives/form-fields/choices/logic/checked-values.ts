@@ -4,7 +4,7 @@ type Choice<Value extends string> = {
   readonly value: Value;
 };
 
-/** チェックの一覧から受け取ったキーのうち、選べる値を、選べる値の順で返す。 */
+/** チェックの一覧から受け取ったキーのうち、選べる値を返す。 */
 export const checkedValues = <Value extends string>(
   options: readonly Choice<Value>[],
   keys: readonly string[],
