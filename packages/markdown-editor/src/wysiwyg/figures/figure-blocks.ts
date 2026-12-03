@@ -8,13 +8,14 @@ import {
 import { Decoration, type DecorationSet, EditorView } from "@codemirror/view";
 import type { SyntaxNode } from "@lezer/common";
 
+import { FIGURE_PADDING_TOP } from "@analemma/markdown-theme";
+
 import { wholeSyntaxTree } from "../../editor/markdown-language";
 import { pxAt } from "../../theme-values";
 import { contentWidth, measuredContentWidth } from "../content-width";
 import { definitions } from "../looks/definitions";
 import { measuredRootFontSize, rootFontSize } from "../root-font-size";
 import { directiveDrawings } from "./directive-drawings";
-import { FIGURE_PADDING } from "./figure-metrics";
 import { type Figure, figureOf } from "./figure-plan";
 import { figureWidget } from "./figure-widget";
 
@@ -44,7 +45,7 @@ export const planFigures = (state: EditorState): Figure[] => {
 const build = (state: EditorState): DecorationSet => {
   const sizes = {
     contentWidth: state.field(contentWidth),
-    padding: pxAt(FIGURE_PADDING, state.field(rootFontSize)),
+    padding: pxAt(FIGURE_PADDING_TOP, state.field(rootFontSize)),
   };
 
   return Decoration.set(
