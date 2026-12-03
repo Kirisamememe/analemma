@@ -339,7 +339,7 @@ export const zhHans = {
   "imageFilter.match": "标签匹配条件",
   "imageFilter.clear": "清除筛选",
   "imageFilter.order": "排序",
-  "imageFilter.uploaded": "上传顺序",
+  "imageFilter.uploaded": "上传时间",
   "imageFilter.taken": "拍摄时间",
   "imageFilter.more": "更多标签",
   "imageFilter.expand": "展开全部标签",

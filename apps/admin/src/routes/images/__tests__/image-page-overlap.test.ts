@@ -7,7 +7,7 @@ import { renderApp } from "@/testing/render-app";
 
 afterEach(cleanup);
 
-test("別のタブで並び順とタグが変わった画像を、後のページの位置とタグで表示する", async () => {
+test("別のタブでタイトルとタグが変わり、後のページにも重複して返った画像を、後のページの位置とタグで表示する", async () => {
   const tag = { name: "山", id: "019b0000-0000-7000-8000-00000000000a" };
 
   const server = createImageRoutes({

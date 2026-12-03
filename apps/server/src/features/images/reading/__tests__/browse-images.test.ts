@@ -167,6 +167,34 @@ describe("絞り込み後の前後の画像", () => {
     ).toEqual({ previous: null, next: null });
   });
 
+  test("撮影日時無しの画像が複数あるとき、撮影日時順で ID 降順のまま前後移動できること", async () => {
+    await using server = await createTestClient();
+    await signInAsAdmin(server);
+    const { images } = server.client.admin;
+
+    const [dated = "", noDateOld = "", noDateNew = ""] = await insertImages(
+      server,
+      [
+        { takenAt: "2025-05-01 09:00:00" },
+        { takenAt: null },
+        { takenAt: null },
+      ],
+    );
+
+    expect(
+      await images.browseNeighbors({ id: noDateNew, order: "taken" }),
+    ).toEqual({
+      previous: dated,
+      next: noDateOld,
+    });
+    expect(
+      await images.browseNeighbors({ id: noDateOld, order: "taken" }),
+    ).toEqual({
+      previous: noDateNew,
+      next: null,
+    });
+  });
+
   test("一覧の条件から外れた画像では前後を空にし、削除された画像は NOT_FOUND にすること", async () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);

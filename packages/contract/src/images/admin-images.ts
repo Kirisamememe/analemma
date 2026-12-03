@@ -117,7 +117,7 @@ export const images = {
     .route({
       method: "GET",
       path: "/admin/images/{id}/neighbors",
-      summary: "一覧の並び(新しく足した順)で、画像の前後の画像の ID",
+      summary: "アップロード順の一覧の並びで、画像の前後の画像の ID",
     })
     .input(byId)
     .output(
