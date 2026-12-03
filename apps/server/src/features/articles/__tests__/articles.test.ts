@@ -40,7 +40,7 @@ test("記事を下書きで作成し、取得・slug 重複・不正入力を扱
   await using server = await createTestClient();
   const api = server.client.admin.articles;
 
-  expect(await catchErrorCode(api.list({}))).toBe("UNAUTHORIZED");
+  expect(await catchErrorCode(api.list())).toBe("UNAUTHORIZED");
   await signInAsAdmin(server);
 
   const created = await api.create(
@@ -94,7 +94,7 @@ test("記事を下書きで作成し、取得・slug 重複・不正入力を扱
   }
 });
 
-test("一覧は本文を含まず、日時の新しい順と同時刻内の ID 降順で並び、公開状態で絞れること", async () => {
+test("一覧は下書きと本文を含まず、日時の新しい順と同時刻内の ID 降順で並ぶこと", async () => {
   await using server = await createTestClient();
   await signInAsAdmin(server);
   const api = server.client.admin.articles;
@@ -142,12 +142,22 @@ test("一覧は本文を含まず、日時の新しい順と同時刻内の ID �
     }),
   );
 
+  const draft = await api.create(
+    articleInput({
+      slug: "draft",
+      title: "下書きの記事",
+      datetime: "2026-12-02T12:00:00.000Z",
+      body: "下書き本文",
+    }),
+  );
+
   await api.publish({ id: oldArticle.id });
+  await api.publish({ id: sameTimeFirst.id });
   await api.publish({ id: sameTimeSecond.id });
   await api.publish({ id: hidden.id });
   await api.unpublish({ id: hidden.id });
 
-  const all = await api.list({});
+  const all = await api.list();
 
   const sameTimeExpected = [sameTimeFirst.id, sameTimeSecond.id]
     .toSorted()
@@ -158,22 +168,14 @@ test("一覧は本文を含まず、日時の新しい順と同時刻内の ID �
     hidden.id,
     oldArticle.id,
   ]);
+  expect(all.articles.some(({ id }) => id === draft.id)).toBe(false);
   expect(all.articles.at(-1)).toMatchObject({
     id: oldArticle.id,
     coverImageId: COVER_A,
+    cover: null,
     summary: "古い概要",
   });
   expect("body" in (all.articles[0] ?? {})).toBe(false);
-
-  expect(
-    (await api.list({ status: "published" })).articles.map(({ id }) => id),
-  ).toEqual([sameTimeSecond.id, oldArticle.id]);
-  expect(
-    (await api.list({ status: "draft" })).articles.map(({ id }) => id),
-  ).toEqual([sameTimeFirst.id]);
-  expect(
-    (await api.list({ status: "unpublished" })).articles.map(({ id }) => id),
-  ).toEqual([hidden.id]);
 });
 
 test("書き換えは内容が変わったときだけ updatedAt を進め、null と値の切り替えも反映すること", async () => {
@@ -395,7 +397,7 @@ test("公開と非公開で updatedAt を変えず、最後に公開した日時
   await api.delete({ id: created.id });
   await api.delete({ id: draftToUnpublished.id });
   expect(await catchErrorCode(api.get({ id: created.id }))).toBe("NOT_FOUND");
-  expect((await api.list({})).articles).toEqual([]);
+  expect((await api.list()).articles).toEqual([]);
   expect(await catchErrorCode(api.delete({ id: created.id }))).toBe(
     "NOT_FOUND",
   );
