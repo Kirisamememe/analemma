@@ -12,7 +12,7 @@ type FailingRetryProps = {
   /** 見出しのレベル。 */
   level: 1 | 2 | 3;
   /** 置く場所。 */
-  layout: "inline" | "screen";
+  layout: "inline" | "screen" | "embedded";
 };
 
 /** もう一度試すと、しばらく取り直してから、また失敗する欄。 */
@@ -64,6 +64,14 @@ export const Screen: Story = {
     title: "ページモジュールを読み込めませんでした",
     level: 2,
     layout: "screen",
+  },
+};
+
+export const Embedded: Story = {
+  args: {
+    title: "画像を読み込めませんでした",
+    level: 3,
+    layout: "embedded",
   },
 };
 

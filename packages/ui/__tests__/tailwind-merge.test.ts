@@ -73,6 +73,7 @@ const UTILITY_PARTNERS: Readonly<Record<string, string | null>> = {
   "trim-cap-height": null,
   "h-control": "h-full",
   "h-control-sm": "h-full",
+  "h-field": "h-full",
   "h-nav-bar": "h-full",
   "max-h-field-image": "max-h-80",
   "image-caption-background": "bg-none",

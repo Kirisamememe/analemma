@@ -205,6 +205,17 @@ export const PortraitImage: Story = { args: imageArgs(portrait.id, true) };
 export const EmptyImage: Story = { args: imageArgs(undefined, true) };
 export const UnpublishedImage: Story = { args: imageArgs(privateCover.id) };
 export const MissingImage: Story = { args: imageArgs(PAGE_ID) };
+
+export const ImageLoadFailed: Story = {
+  args: {
+    /** 画像の詳細取得が失敗する server。 */
+    createRoutes: () => ({
+      ...imageArgs(cover.id, true).createRoutes(),
+      "admin/images/get": failedReply,
+    }),
+  },
+};
+
 export const RequiredImageError: Story = { args: imageArgs() };
 
 // --------------------
