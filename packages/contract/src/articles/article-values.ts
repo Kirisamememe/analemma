@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { deliveryImage, imageId } from "../images/image-values";
-import { tagFilter, tagSummary } from "../tags/tag-values";
+import { tagSummary } from "../tags/tag-values";
 
 const SINGLE_LINE = /^\P{Cc}*$/v;
 const MULTI_LINE = /^[\P{Cc}\t\n\r]*$/v;
@@ -72,7 +72,7 @@ export const articleBody = z
   .refine(isWellFormed, { error: "対になっていないサロゲートは使えない" })
   .describe("記事の本文(Markdown)。");
 
-/** 管理画面に返す、記事の一覧の1件。 */
+/** 管理画面に返す、記事の要約。 */
 export const articleSummary = z.object({
   id: articleId,
   slug: articleSlug,
@@ -111,16 +111,6 @@ export const articleListStatus = z
 /** 一覧で絞れる記事の公開状態の型。 */
 export type ArticleListStatus = z.output<typeof articleListStatus>;
 
-/** 記事一覧の並び順。 */
-export const articleListOrder = z
-  .enum(["written", "published"])
-  .describe(
-    "記事一覧の並び順。written は日時の新しい順、published は公開日時の新しい順。",
-  );
-
-/** 記事一覧の並び順の型。 */
-export type ArticleListOrder = z.output<typeof articleListOrder>;
-
 /** 管理画面の記事一覧・下書き一覧に返すカバーの画像。 */
 export const articleCover = z.object({
   id: imageId,
@@ -153,20 +143,4 @@ export const articleDraft = articleSummary
 /** 管理画面に返す、本文を含む記事。 */
 export const articleDetail = articleSummary.extend({
   body: articleBody,
-});
-
-/** 記事一覧の絞り込みと並び順。 */
-export const articleListFilter = tagFilter.extend({
-  statuses: z
-    .array(articleListStatus)
-    .transform((statuses) => [...new Set(statuses)])
-    .optional()
-    .describe(
-      "指定した公開状態の記事に絞る(published・unpublished)。省くか空なら両方。",
-    ),
-  order: articleListOrder
-    .optional()
-    .describe(
-      "記事一覧の並び順。written(既定)は日時の新しい順、published は公開日時の新しい順。",
-    ),
 });

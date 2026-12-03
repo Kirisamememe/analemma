@@ -25,8 +25,6 @@ export {
   articleBody,
   articleDatetime,
   articleId,
-  type ArticleListOrder,
-  articleListOrder,
   type ArticleListStatus,
   articleListStatus,
   articleSlug,

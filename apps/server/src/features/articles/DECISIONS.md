@@ -25,10 +25,9 @@
 
 ## 並び順
 
-- 管理用 API の一覧(`admin.articles.list`)は下書き(`draft`)を返さず、公開中(`published`)と非公開(`unpublished`)だけを返す。管理画面では下書きを別の棚に置き、並び順も返す形(本文の書き出し `opening` を含む)も一覧とは異なるため、下書きは `admin.articles.drafts` に分けた。
-- `admin.articles.list` の並び順は `written`(既定)と `published` から選べる。`written` は日時の新しい順(`datetime` の降順)、同じ時刻なら作った順の逆(時刻順の `uuidv7()` である ID の降順)に並べる。`published` は最後に公開した日時の新しい順(`publishedAt` の降順、null は最後)、同じなら `datetime` の降順・ID の降順に並べる。本文(`body`)は読まない。
-- `admin.articles.drafts` は下書きを `updatedAt` の降順、同じなら ID の降順に並べる。絞り込みは設けない。
-- 下書きの `opening` は `@analemma/markdown-parser` を使い、`src/platform/markdown/extract-opening.ts` で本文の Markdown を構文木にしてから、見出しや強調の記号・リンクの URL・画像・directive・コードの囲みを除いて地の文にし、空白を1つにつめて先頭160文字(サロゲートペアを割らない)を取り出す。本文が空なら空文字列にする。
+- 管理用 API の一覧(`admin.articles.list`)は下書き(`draft`)を返さず、公開中(`published`)と非公開(`unpublished`)の全件を日時の新しい順(`datetime` の降順)、同じ時刻なら作った順の逆(時刻順の `uuidv7()` である ID の降順)に並べて返す。本文(`body`)は読まない。管理画面の記事一覧はページ送りの無い百数十件規模のため、状態・タグの絞り込み・並び替え・件数集計は server ではなく管理画面側で行う(公開サイト向けの絞り込みは `matchTagFilter` を使って server 側で行う)。
+- 下書きは管理画面の下書きの棚で別の並び順・形(本文の書き出し `opening` を含む)で扱うため、`admin.articles.drafts` に分けた。下書きを `updatedAt` の降順、同じなら ID の降順に並べて全件返す。
+- 下書きの `opening` は、`src/platform/markdown/extract-plain-text.ts` が `@analemma/markdown-parser` で本文の Markdown から見出しや強調の記号・リンクの URL・画像・directive・コードの囲みを除いて空白を1つにつめた地の文にし、`features/articles/to-article.ts` で先頭160文字(サロゲートペアを割らない)に切り詰める。本文が空なら空文字列にする。
 - `list` と `drafts` が返すカバー(`cover`)は、画像の公開状態を問わず1回の query でまとめて引き、記事ごとに引かない。カバーが未設定か画像が無い(消えた)ときは null にする。
 
 ## 削除

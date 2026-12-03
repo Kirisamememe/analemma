@@ -5,12 +5,12 @@ import {
 import { toArticleListItem } from "@/features/articles/to-article";
 import { adminProcedures } from "@/procedures";
 
-/** 下書きを除いた記事の一覧を、カバー付きで指定順に返す procedure。 */
+/** 下書きを除いた記事の全件を、カバー付きで日時の新しい順に返す procedure。 */
 export const listArticles = adminProcedures.articles.list.handler(
-  async ({ context, input }) =>
+  async ({ context }) =>
     context.db.transaction(
       async (tx) => {
-        const rows = await listArticleRows(tx, input);
+        const rows = await listArticleRows(tx);
 
         const covers = await readCoverImages(
           tx,

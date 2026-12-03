@@ -1,18 +1,16 @@
 import { describe, expect, test } from "bun:test";
 
-import { ARTICLE_OPENING_MAX_LENGTH } from "@analemma/contract";
+import { extractPlainText } from "@/platform/markdown/extract-plain-text";
 
-import { extractOpening } from "@/platform/markdown/extract-opening";
-
-describe("extractOpening", () => {
+describe("extractPlainText", () => {
   test("空文字列や空白だけ、画像・directive だけの本文では空文字列を返すこと", () => {
-    expect(extractOpening("")).toBe("");
-    expect(extractOpening("   \n\t\n  ")).toBe("");
+    expect(extractPlainText("")).toBe("");
+    expect(extractPlainText("   \n\t\n  ")).toBe("");
     expect(
-      extractOpening("::image{#019b0000-0000-7000-8000-000000000001}"),
+      extractPlainText("::image{#019b0000-0000-7000-8000-000000000001}"),
     ).toBe("");
     expect(
-      extractOpening("![外の画像](https://example.com/photo.jpg)\n\n---"),
+      extractPlainText("![外の画像](https://example.com/photo.jpg)\n\n---"),
     ).toBe("");
   });
 
@@ -38,7 +36,7 @@ describe("extractOpening", () => {
       "[pic]: https://example.com/pic.jpg",
     ].join("\n");
 
-    expect(extractOpening(body)).toBe(
+    expect(extractPlainText(body)).toBe(
       "春の記録 最初の大事な話と古い語、案内や参照を読む。 inline() とコードブロック: const value = 42;",
     );
   });
@@ -61,19 +59,8 @@ describe("extractOpening", () => {
       "[^1]: 脚注の本文",
     ].join("\n");
 
-    expect(extractOpening(body)).toBe(
+    expect(extractPlainText(body)).toBe(
       "引用の 文 りんご みかん 夏みかん 列A 列B 1 2 インラインHTML 本文",
     );
-  });
-
-  test("先頭160文字で切り詰め、境界のサロゲートペアを壊さないこと", () => {
-    const long = "あ".repeat(ARTICLE_OPENING_MAX_LENGTH + 20);
-    expect(extractOpening(long)).toBe("あ".repeat(ARTICLE_OPENING_MAX_LENGTH));
-
-    const boundary = `${"あ".repeat(ARTICLE_OPENING_MAX_LENGTH - 1)}🌅後ろ`;
-    const opening = extractOpening(boundary);
-    expect(opening).toBe("あ".repeat(ARTICLE_OPENING_MAX_LENGTH - 1));
-    expect(opening.isWellFormed()).toBe(true);
-    expect(opening.length).toBeLessThanOrEqual(ARTICLE_OPENING_MAX_LENGTH);
   });
 });

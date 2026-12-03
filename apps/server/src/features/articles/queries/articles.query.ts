@@ -28,7 +28,7 @@ export const matchPublished = (
   target: Pick<typeof article, "status"> = article,
 ): SQL => eq(target.status, "published");
 
-/** 記事の一覧の形で返すための、本文を除いた記事の列。 */
+/** 記事の要約の形で返すための、本文を除いた記事の列。 */
 export const articleSummaryColumns = {
   id: article.id,
   slug: article.slug,

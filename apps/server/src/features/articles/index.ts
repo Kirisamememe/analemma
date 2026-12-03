@@ -7,6 +7,5 @@ export { getArticle } from "@/features/articles/get-article";
 export { getPublishedArticle } from "@/features/articles/published/get-published-article";
 export { publishArticle } from "@/features/articles/publishing/publish-article";
 export { unpublishArticle } from "@/features/articles/publishing/unpublish-article";
-export { countArticles } from "@/features/articles/reading/count-articles";
 export { listArticles } from "@/features/articles/reading/list-articles";
 export { listDrafts } from "@/features/articles/reading/list-drafts";

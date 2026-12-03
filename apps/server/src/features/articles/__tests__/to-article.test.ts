@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
 
+import { ARTICLE_OPENING_MAX_LENGTH } from "@analemma/contract";
+
 import {
   type ArticleRow,
   isPublished,
@@ -122,7 +124,7 @@ test("toArticleListItem はカバーを幅の昇順で付け、画像が無い�
   ).toThrow();
 });
 
-test("toArticleDraft は下書きの項目と本文の書き出しを返すこと", () => {
+test("toArticleDraft は下書きのプロパティと本文の書き出しを返し、160文字境界のサロゲートペアを壊さないこと", () => {
   expect(
     toArticleDraft(baseRow, { tags: sampleTags, covers: new Map() }),
   ).toEqual({
@@ -133,4 +135,25 @@ test("toArticleDraft は下書きの項目と本文の書き出しを返すこ�
     cover: null,
     opening: "見出し 本文",
   });
+
+  const longOpening = toArticleDraft(
+    { ...baseRow, body: "あ".repeat(ARTICLE_OPENING_MAX_LENGTH + 20) },
+    { tags: [], covers: new Map() },
+  ).opening;
+
+  expect(longOpening).toBe("あ".repeat(ARTICLE_OPENING_MAX_LENGTH));
+
+  const boundaryOpening = toArticleDraft(
+    {
+      ...baseRow,
+      body: `${"あ".repeat(ARTICLE_OPENING_MAX_LENGTH - 1)}🌅後ろ`,
+    },
+    { tags: [], covers: new Map() },
+  ).opening;
+
+  expect(boundaryOpening).toBe("あ".repeat(ARTICLE_OPENING_MAX_LENGTH - 1));
+  expect(boundaryOpening.isWellFormed()).toBe(true);
+  expect(boundaryOpening.length).toBeLessThanOrEqual(
+    ARTICLE_OPENING_MAX_LENGTH,
+  );
 });
