@@ -14,8 +14,8 @@ export type ImageSize = {
   readonly height: number;
 };
 
-/** 画像の上の余白の、本文の文字の大きさに対する比率。 */
-export const FIGURE_PADDING_RATIO = 0.5;
+/** 画像の上の余白(1rem が 16px のときの px)。 */
+export const FIGURE_PADDING = 8;
 
 /** 画像を、本文の幅に収めて描いたときの、余白を含む高さを返す。 */
 export const figureHeight = (

@@ -4,7 +4,6 @@ import { describe, expect, test } from "bun:test";
 import { markdownLanguage } from "../../../editor/markdown-language";
 import { definitions } from "../../looks/definitions";
 import { planTableBlocks } from "../table-blocks";
-import { tableSizes } from "../table-metrics";
 import { tableWidget } from "../table-widget";
 
 const TABLE = "| a |\n| - |\n| 1 |";
@@ -50,10 +49,10 @@ describe("部品に置き換えて描く表", () => {
 
 describe("表の外にある参照の定義", () => {
   const source = "| [A][a] |\n| --- |\n| [^n] |";
-  const sizes = tableSizes(16);
+  const rootFontSize = 16;
 
   const widget = (state: EditorState) =>
-    tableWidget({ source, names: state.field(definitions) }, sizes);
+    tableWidget({ source, names: state.field(definitions) }, rootFontSize);
 
   const state = EditorState.create({
     doc: source,

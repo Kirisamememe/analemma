@@ -38,5 +38,8 @@
     "oxlint": "1.94.0",
     "tsrs": "7.1.0-beta.tsrs4",
     "typescript": "7.1.0-beta"
+  },
+  "patchedDependencies": {
+    "@codemirror/view@6.44.2": "patches/@codemirror%2Fview@6.44.2.patch"
   }
 }
