@@ -74,6 +74,13 @@ describe("Markdown の記法", () => {
     );
   });
 
+  test("タスクのチェックボックスを、項目の先頭でも途中でも、誤り無しで描くこと", () => {
+    expect(render("- [ ] 準備\n- 手順\n\n  [x] **完了**")).toEqual({
+      html: '<ul class="contains-task-list">\n<li class="task-list-item">\n<p><input type="checkbox" disabled> 準備</p>\n</li>\n<li>\n<p>手順</p>\n<p><input type="checkbox" disabled checked> <strong>完了</strong></p>\n</li>\n</ul>',
+      codes: [],
+    });
+  });
+
   test("参照リンクを、定義の URL へのリンクにすること", () => {
     expect(render("着いたのは[港][map]。\n\n[map]: /summer").html).toBe(
       '<p>着いたのは<a href="/summer">港</a>。</p>',
