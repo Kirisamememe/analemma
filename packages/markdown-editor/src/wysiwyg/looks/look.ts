@@ -29,7 +29,7 @@ export type LineLook = {
   /** 付ける class。 */
   readonly name: string;
   /** 行に書く、CSS の変数の宣言。 */
-  readonly style?: string;
+  readonly style?: string | undefined;
 };
 
 /** 本文の範囲の代わりに置く部品。 */

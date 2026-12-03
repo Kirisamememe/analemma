@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { figureHeight } from "../figure-metrics";
+import { figureHeight, figureWidth } from "../figure-metrics";
 
 const SIZES = { contentWidth: 600, padding: 8 };
 
@@ -16,4 +16,13 @@ describe("画像の高さ", () => {
   test("幅が 0 の画像は、余白だけにすること", () => {
     expect(figureHeight({ width: 0, height: 100 }, SIZES)).toBe(8);
   });
+});
+
+test("画像の高さは、引用と箇条書きの字下げを除いた幅から求めること", () => {
+  const widths = { width: 656, quoteIndent: 16, listIndent: 20 };
+  const contentWidth = figureWidth(["quote", "indent", 12], widths);
+  expect(
+    figureHeight({ width: 1200, height: 800 }, { ...SIZES, contentWidth }),
+  ).toBe(408);
+  expect(figureWidth(["quote", "bullet"], { ...widths, width: 30 })).toBe(0);
 });

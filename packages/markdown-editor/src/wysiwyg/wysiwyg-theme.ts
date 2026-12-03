@@ -188,6 +188,29 @@ export const wysiwygStyles = {
   ".mde-codeblock-first": { borderRadius: `${ROUND} ${ROUND} 0 0` },
   ".mde-codeblock-last": { borderRadius: `0 0 ${ROUND} ${ROUND}` },
   ".mde-codeblock-first.mde-codeblock-last": { borderRadius: ROUND },
+  ".mde-block": { display: "flex" },
+  ".mde-block-indent": { paddingInlineStart: LIST_STEP },
+  ".mde-block > .mde-list-marker": {
+    flexShrink: "0",
+    alignSelf: "flex-start",
+  },
+  ".mde-block > :is(.mde-block, .mde-table-wrap, .mde-figure)": {
+    minWidth: "0",
+    flex: "1",
+  },
+  ".mde-figure-line .mde-list-marker": { display: "none" },
+  ".cm-line.mde-list.mde-figure-line": { textIndent: "0" },
+  ".cm-line.mde-figure-line:has(.mde-task)": { textAlign: "start" },
+  ".cm-line.mde-figure-line.mde-list-task": {
+    textIndent: `calc(-1 * ${LIST_STEP})`,
+  },
+  ".cm-line.mde-quote.mde-figure-line": {
+    boxShadow: "none",
+    paddingInlineStart: "var(--mde-block-inset)",
+  },
+  ".cm-line.mde-quote.mde-figure-line, .cm-line.mde-quote.mde-table-source": {
+    background: "var(--mde-quote-lines)",
+  },
   ".mde-table-wrap": {
     paddingBlock: rem(TABLE_PADDING_BLOCK),
     overflowX: "auto",

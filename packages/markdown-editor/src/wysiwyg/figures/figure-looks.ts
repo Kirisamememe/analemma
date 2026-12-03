@@ -1,5 +1,6 @@
 import type { SyntaxNode } from "@lezer/common";
 
+import { quoteStyle } from "../blocks/quote-style";
 import type { Look } from "../looks/look";
 import {
   hidden,
@@ -10,11 +11,11 @@ import {
 } from "../looks/planning";
 import { figureOf } from "./figure-plan";
 
-const captionSpans = (node: SyntaxNode): Span[] => {
+const captionSpans = (node: SyntaxNode, image: Span): Span[] => {
   const label = node.getChild("DirectiveLabel");
 
   return label === null
-    ? [{ from: node.from, to: node.to }]
+    ? [image]
     : [
         { from: node.from, to: label.from + 1 },
         { from: label.to - 1, to: node.to },
@@ -29,14 +30,17 @@ export const figureLooks = (node: SyntaxNode, planning: Planning): Look[] => {
     return [];
   }
 
+  const style = quoteStyle(figure.context);
+
   return [
     ...lineStarts(planning, node).map((from): Look => ({
       kind: "line",
       from,
       name: "mde-figure-line",
+      style,
     })),
     ...(planning.touches(lineSpan(planning, node))
       ? []
-      : hidden(captionSpans(node))),
+      : hidden(captionSpans(node, figure))),
   ];
 };

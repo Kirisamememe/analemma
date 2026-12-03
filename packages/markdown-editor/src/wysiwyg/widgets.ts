@@ -11,6 +11,12 @@ const mark = (name: string, text: string): HTMLElement => {
   return element;
 };
 
+/** 箇条書きの記号または番号を描く。 */
+export const listMarker = (marker: "bullet" | number): HTMLElement =>
+  marker === "bullet"
+    ? mark("mde-list-marker mde-bullet", "•")
+    : mark("mde-list-marker", `${String(marker)}.`);
+
 const checkbox = (checked: boolean, view: EditorView): HTMLElement => {
   const box = document.createElement("input");
 
@@ -60,11 +66,11 @@ class LookWidget extends WidgetType {
     }
 
     if (this.widget.type === "number") {
-      return mark("mde-list-marker", `${String(this.widget.number)}.`);
+      return listMarker(this.widget.number);
     }
 
     return this.widget.type === "bullet"
-      ? mark("mde-list-marker mde-bullet", "•")
+      ? listMarker("bullet")
       : mark("mde-rule", "");
   }
 

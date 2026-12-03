@@ -55,8 +55,12 @@ describe("directive の行の上に描く画像", () => {
     ).toEqual([]);
   });
 
-  test("引用や箇条書きの中の directive は、読まないこと", () => {
-    expect(figuresIn("> ::picture{#abc}\n\n- ::picture{#abc}")).toEqual([]);
+  test("引用や箇条書きの中の directive も、渡した描き方で描くこと", () => {
+    expect(figuresIn("> ::picture{#abc}\n\n- ::picture{#abc}")).toEqual([
+      "2-17 https://example.com/photo.jpg [写真] 1200x800",
+      "21-36 https://example.com/photo.jpg [写真] 1200x800",
+    ]);
+    expect(figuresIn("> - ::picture{#none}")).toEqual([]);
   });
 
   test("長い本文の終わりにある directive も、読むこと", () => {
@@ -88,6 +92,21 @@ describe("画像だけの段落の上に描く画像", () => {
     ]);
   });
 
+  test("タスクリストと行末に空白がある引用でも、画像だけの段落を描くこと", () => {
+    const doc =
+      "> - [ ] ![図](a.png)  \n> - [x] 文 ![図](b.png)\n\n> ![図](c.png)  ";
+
+    const state = EditorState.create({
+      doc,
+      extensions: [markdownLanguage.extension, definitions, directiveDrawings],
+    });
+
+    expect(planFigures(state)).toMatchObject([
+      { src: "a.png", context: ["quote", "indent"], offset: 8 },
+      { src: "c.png", context: ["quote"], offset: 2 },
+    ]);
+  });
+
   test("行き先を書いていない画像の記法は、読まないこと", () => {
     expect(
       figuresIn(
@@ -96,11 +115,37 @@ describe("画像だけの段落の上に描く画像", () => {
     ).toEqual([]);
   });
 
-  test("文の中の画像と、引用や箇条書きの中の画像は、読まないこと", () => {
-    expect(
-      figuresIn(
-        "前 ![図](https://example.com/a.png)\n\n> ![図](https://example.com/a.png)\n\n- ![図](https://example.com/a.png)",
-      ),
-    ).toEqual([]);
+  test("引用と箇条書きの中でも、画像だけの段落を描き、文の中の画像は元の記法で残すこと", () => {
+    const doc = "> - 先頭 ![図](a.png)\n> - ![図](b.png)\n>   - ![絵](c.png)";
+
+    const state = EditorState.create({
+      doc,
+      extensions: [markdownLanguage.extension, definitions, directiveDrawings],
+    });
+
+    expect(planFigures(state)).toMatchObject([
+      { src: "b.png", alt: "図", context: ["quote", "bullet"], offset: 4 },
+      {
+        src: "c.png",
+        alt: "絵",
+        context: ["quote", "indent", "bullet"],
+        offset: 6,
+      },
+    ]);
+    expect(figuresIn("前 ![図](a.png)\n\n- `![図](b.png)`")).toEqual([]);
+  });
+
+  test("番号つきの項目の中で画像を引用したとき、最初の画像だけに番号を付けること", () => {
+    const doc = "3. > ![図](a.png)\n   >\n   > ![絵](b.png)";
+
+    const state = EditorState.create({
+      doc,
+      extensions: [markdownLanguage.extension, definitions, directiveDrawings],
+    });
+
+    expect(planFigures(state)).toMatchObject([
+      { src: "a.png", context: [3, "quote"] },
+      { src: "b.png", context: ["indent", "quote"] },
+    ]);
   });
 });

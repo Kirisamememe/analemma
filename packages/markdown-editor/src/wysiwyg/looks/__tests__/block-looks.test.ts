@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { looksOf } from "../../../testing/look-scenes";
+import { looksOf, plannedFor } from "../../../testing/look-scenes";
 
 const DRAWINGS = [
   {
@@ -71,17 +71,18 @@ describe("ブロックの見た目", () => {
     "> | **題** |\n> | --- |\n> | 本文 |",
     "> ![**題**](\n> a.png)",
     "> ![**題\n> 本文**](a.png)",
-  ])("引用の中の表と画像は、各行の引用の記号だけを隠すこと(%j)", (doc) => {
-    const marks = doc.split("\n").map(() => "hide > ");
+  ])(
+    "引用の中の表と画像を編集するとき、カーソルの無い行の引用の記号だけを隠すこと(%j)",
+    (doc) => {
+      const marks = doc.split("\n").map(() => "hide > ");
 
-    const inline = (cursor: number) =>
-      looksOf({ doc, cursor }).filter((look) => !look.startsWith("line "));
+      const inline = (cursor: number) =>
+        looksOf({ doc, cursor }).filter((look) => !look.startsWith("line "));
 
-    expect(
-      looksOf({ doc }).filter((look) => !look.startsWith("line ")),
-    ).toEqual(marks);
-    expect(inline(doc.indexOf("\n") + 2)).toEqual(marks.slice(1));
-  });
+      expect(inline(0)).toEqual(marks.slice(1));
+      expect(inline(doc.indexOf("\n") + 2)).toEqual(marks.slice(1));
+    },
+  );
 
   test("引用の中のコードブロックは、2行目からの `>` も隠すこと", () => {
     expect(looksOf({ doc: "> ```ts\n> code\n> ```" })).toEqual([
@@ -265,15 +266,61 @@ describe("ブロックの見た目", () => {
     ).toEqual([]);
   });
 
-  test("選択が触れていない表と、引用の中の表には、行の見た目を付けないこと", () => {
+  test("引用の中でも選択が触れている表だけに、元の記法の行の高さを当てること", () => {
     expect(looksOf({ doc: "| a |\n| - |\n\n後", cursor: 13 })).toEqual([
       "line mde-blank @12",
     ]);
     expect(
-      looksOf({ doc: "> | a |\n> | - |", cursor: 3 }).filter((look) =>
-        look.includes("mde-table"),
+      looksOf({ doc: "> | a |\n> | - |", cursor: 3 })
+        .filter((look) => look.includes("mde-table"))
+        .map((look) => look.split(" {")[0]),
+    ).toEqual([
+      "line mde-table-source mde-table-source-first @0",
+      "line mde-table-source mde-table-delimiter mde-table-source-last @8",
+    ]);
+  });
+
+  test("箇条書きの中の二重の引用では、表の編集中もキャプションにも同じ位置に2本の線を引くこと", () => {
+    const table = plannedFor({ doc: "- > > | a |\n  > > | - |", cursor: 7 });
+
+    const figure = plannedFor({
+      doc: "- > > ::picture[題]{#abc}",
+      drawings: DRAWINGS,
+    });
+
+    const lines = [...table, ...figure].flatMap((look) =>
+      look.kind === "line" &&
+      (look.name.startsWith("mde-table") || look.name === "mde-figure-line")
+        ? [look.style]
+        : [],
+    );
+
+    expect(lines).toHaveLength(3);
+    expect(new Set(lines).size).toBe(1);
+    expect(lines[0]?.match(/linear-gradient/gv)).toHaveLength(2);
+  });
+
+  test("引用の中の箇条書きでも画像のキャプションを残し、編集するときは行頭から記法を出すこと", () => {
+    const doc = "> - ::picture[**題**]{#abc}";
+    const scene = { doc, drawings: DRAWINGS };
+    expect(looksOf(scene)).toContain("hide ::picture[");
+    expect(looksOf(scene)).toContain("mde-strong **題**");
+    expect(
+      looksOf({ ...scene, cursor: 0 }).filter((look) =>
+        look.startsWith("hide "),
       ),
-    ).toEqual([]);
+    ).toEqual(["hide **", "hide **"]);
+  });
+
+  test("タスクリストの画像を描くとき、チェックボックスを残すこと", () => {
+    const doc = "> - [x] ![図](a.png)";
+    expect(looksOf({ doc })).toContain("widget task:true [x]");
+    expect(looksOf({ doc })).toContain("hide ![図](a.png)");
+    expect(
+      looksOf({ doc, cursor: doc.length }).some((look) =>
+        look.startsWith("hide "),
+      ),
+    ).toBe(false);
   });
 
   test("引用内の表、文中の画像、参照形式の画像の原文に、内側の強調を描かないこと", () => {

@@ -6,30 +6,22 @@ import {
   type Transaction,
 } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView } from "@codemirror/view";
-import type { SyntaxNode } from "@lezer/common";
 
 import { FIGURE_PADDING_TOP } from "@analemma/markdown-theme";
 
-import { wholeSyntaxTree } from "../../editor/markdown-language";
 import { pxAt } from "../../theme-values";
+import { blocksOf } from "../blocks/block-context";
 import { contentWidth, measuredContentWidth } from "../content-width";
 import { definitions } from "../looks/definitions";
 import { measuredRootFontSize, rootFontSize } from "../root-font-size";
 import { directiveDrawings } from "./directive-drawings";
+import { figureWidth } from "./figure-metrics";
 import { type Figure, figureOf } from "./figure-plan";
 import { figureWidget } from "./figure-widget";
 
-const siblingsFrom = (node: SyntaxNode | null): SyntaxNode[] => {
-  const nodes: SyntaxNode[] = [];
+const FIGURES = new Set(["Paragraph", "Task", "LeafDirective"]);
 
-  for (let next = node; next !== null; next = next.nextSibling) {
-    nodes.push(next);
-  }
-
-  return nodes;
-};
-
-/** 本文の一番外にある、行の上に画像を描く記法を集める。 */
+/** 行の上に画像を描く記法を集める。 */
 export const planFigures = (state: EditorState): Figure[] => {
   const source = {
     state,
@@ -37,21 +29,22 @@ export const planFigures = (state: EditorState): Figure[] => {
     drawings: state.field(directiveDrawings),
   };
 
-  return siblingsFrom(wholeSyntaxTree(state).topNode.firstChild).flatMap(
+  return blocksOf(state, FIGURES).flatMap(
     (node) => figureOf(node, source) ?? [],
   );
 };
 
 const build = (state: EditorState): DecorationSet => {
-  const sizes = {
-    contentWidth: state.field(contentWidth),
-    padding: pxAt(FIGURE_PADDING_TOP, state.field(rootFontSize)),
-  };
+  const widths = state.field(contentWidth);
+  const padding = pxAt(FIGURE_PADDING_TOP, state.field(rootFontSize));
 
   return Decoration.set(
     planFigures(state).map((figure) =>
       Decoration.widget({
-        widget: figureWidget(figure, sizes),
+        widget: figureWidget(figure, {
+          padding,
+          contentWidth: figureWidth(figure.context, widths),
+        }),
         block: true,
         side: -1,
       }).range(state.doc.lineAt(figure.from).from),

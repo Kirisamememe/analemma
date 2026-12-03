@@ -1,3 +1,17 @@
+import type { BlockContext } from "../blocks/block-context";
+import type { Widths } from "../content-width";
+
+/** 引用と箇条書きの字下げを除いた、画像を描ける幅。 */
+export const figureWidth = (context: BlockContext, sizes: Widths): number =>
+  Math.max(
+    0,
+    context.reduce<number>(
+      (width, level) =>
+        width - (level === "quote" ? sizes.quoteIndent : sizes.listIndent),
+      sizes.width,
+    ),
+  );
+
 /** 画像の高さを決める値(px)。 */
 export type FigureSizes = {
   /** 本文の幅。 */

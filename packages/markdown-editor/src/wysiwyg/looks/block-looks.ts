@@ -162,6 +162,7 @@ const BLOCKS: Readonly<
   Table: tableLooks,
   LeafDirective: figureLooks,
   Paragraph: figureLooks,
+  Task: figureLooks,
 };
 
 /** ブロックのノードから、見た目を作る。 */
