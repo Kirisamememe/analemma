@@ -1,6 +1,7 @@
 import type { SyntaxNode } from "@lezer/common";
 
 import {
+  QUOTE_BLOCK,
   containerIndent,
   fenceIndent,
   verbatimStart,
@@ -87,9 +88,11 @@ export const listLooksFor = (planning: Planning) => {
 
     const opening = state.doc.lineAt(mark.from);
     let depth = 0;
+    let quotes = 0;
 
     for (let outer = list.parent; outer !== null; outer = outer.parent) {
       depth += Number(outer.name === "ListItem");
+      quotes += Number(outer.name === QUOTE_BLOCK);
     }
 
     const style = `--mde-list-depth: ${String(depth)}`;
@@ -173,8 +176,8 @@ export const listLooksFor = (planning: Planning) => {
             to,
             widget:
               number === undefined
-                ? { type: "bullet" }
-                : { type: "number", number },
+                ? { type: "bullet", quotes }
+                : { type: "number", number, quotes },
           },
     );
 

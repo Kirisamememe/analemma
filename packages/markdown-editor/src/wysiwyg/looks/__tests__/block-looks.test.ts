@@ -300,6 +300,27 @@ describe("ブロックの見た目", () => {
     expect(lines[0]?.match(/linear-gradient/gv)).toHaveLength(2);
   });
 
+  test("表の中身を編集中も、引用の外の記号と内側の番号を区別すること", () => {
+    const doc = "- > 1. | a |\n  >    | - |\n  >    | b |";
+    const looks = plannedFor({ doc, cursor: doc.indexOf("b") });
+
+    expect(
+      looks.flatMap((look) => (look.kind === "widget" ? [look.widget] : [])),
+    ).toEqual([
+      { type: "bullet", quotes: 0 },
+      { type: "number", number: 1, quotes: 1 },
+    ]);
+
+    const header = looks.find(
+      (look) =>
+        look.kind === "line" && look.name.includes("mde-table-source-first"),
+    );
+
+    expect(header?.kind === "line" && header.style).toContain(
+      "--mde-block-quotes: 1",
+    );
+  });
+
   test("引用の中の箇条書きでも画像のキャプションを残し、編集するときは行頭から記法を出すこと", () => {
     const doc = "> - ::picture[**題**]{#abc}";
     const scene = { doc, drawings: DRAWINGS };

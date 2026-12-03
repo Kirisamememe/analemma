@@ -35,14 +35,22 @@ export type LineLook = {
 /** 本文の範囲の代わりに置く部品。 */
 export type Widget =
   | {
-      /** どの部品か(箇条書きの記号か、水平線)。 */
-      readonly type: "bullet" | "rule";
+      /** 水平線。 */
+      readonly type: "rule";
+    }
+  | {
+      /** 箇条書きの記号。 */
+      readonly type: "bullet";
+      /** 記号の外側にある引用の数。 */
+      readonly quotes: number;
     }
   | {
       /** 番号つきの箇条書きの記号。 */
       readonly type: "number";
       /** 公開時の番号。 */
       readonly number: number;
+      /** 番号の外側にある引用の数。 */
+      readonly quotes: number;
     }
   | {
       /** どの部品か(タスクリストのチェックボックス)。 */

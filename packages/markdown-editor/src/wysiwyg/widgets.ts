@@ -51,6 +51,9 @@ class LookWidget extends WidgetType {
   override eq(other: LookWidget): boolean {
     return (
       other.widget.type === this.widget.type &&
+      (!("quotes" in other.widget) ||
+        ("quotes" in this.widget &&
+          other.widget.quotes === this.widget.quotes)) &&
       (other.widget.type !== "number" ||
         this.widget.type !== "number" ||
         other.widget.number === this.widget.number) &&
@@ -65,13 +68,22 @@ class LookWidget extends WidgetType {
       return checkbox(this.widget.checked, view);
     }
 
-    if (this.widget.type === "number") {
-      return listMarker(this.widget.number);
+    if (this.widget.type === "rule") {
+      return mark("mde-rule", "");
     }
 
-    return this.widget.type === "bullet"
-      ? listMarker("bullet")
-      : mark("mde-rule", "");
+    const marker = listMarker(
+      this.widget.type === "bullet" ? "bullet" : this.widget.number,
+    );
+
+    if (this.widget.quotes > 0) {
+      marker.style.setProperty(
+        "--mde-marker-quotes",
+        String(this.widget.quotes),
+      );
+    }
+
+    return marker;
   }
 
   override ignoreEvent(): boolean {

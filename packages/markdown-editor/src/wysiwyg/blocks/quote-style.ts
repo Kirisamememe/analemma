@@ -25,5 +25,5 @@ export const quoteStyle = (context: BlockContext): string | undefined => {
 
   const padding = inset(lines.length, context.length - lines.length);
 
-  return `--mde-quote-lines: ${lines.join(", ")}; --mde-block-inset: ${padding}`;
+  return `--mde-quote-lines: ${lines.join(", ")}; --mde-block-inset: ${padding}; --mde-block-quotes: ${String(lines.length)}`;
 };

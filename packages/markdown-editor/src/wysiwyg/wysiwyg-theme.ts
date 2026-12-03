@@ -206,10 +206,14 @@ export const wysiwygStyles = {
   },
   ".cm-line.mde-quote.mde-figure-line": {
     boxShadow: "none",
-    paddingInlineStart: "var(--mde-block-inset)",
   },
   ".cm-line.mde-quote.mde-figure-line, .cm-line.mde-quote.mde-table-source": {
+    paddingInlineStart: "var(--mde-block-inset)",
     background: "var(--mde-quote-lines)",
+  },
+  ".mde-table-source.mde-quote .mde-list-marker": {
+    position: "relative",
+    insetInlineEnd: `calc((var(--mde-block-quotes) - var(--mde-marker-quotes, 0)) * ${sizes.quoteIndent})`,
   },
   ".mde-table-wrap": {
     paddingBlock: rem(TABLE_PADDING_BLOCK),
