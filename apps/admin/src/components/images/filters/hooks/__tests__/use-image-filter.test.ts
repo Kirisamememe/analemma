@@ -1,5 +1,6 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, test } from "bun:test";
+import type { RefObject } from "react";
 
 import { useImageFilter } from "../use-image-filter";
 
@@ -52,4 +53,18 @@ test("絞り込みと並び順を更新でき、解除で並び順を保った�
 
   expect(result.current.options).toBe(afterClear);
   button.remove();
+});
+
+test("解除の後に focus を移すボタンが描いた後に届いても、解除する関数を変えない", () => {
+  const all: RefObject<HTMLButtonElement | null> = { current: null };
+  const { result } = renderHook(() => useImageFilter(all));
+  const initialClear = result.current.clear;
+
+  all.current = document.createElement("button");
+  act(() => {
+    result.current.change((current) => ({ ...current, tags: [sea] }));
+  });
+
+  expect(result.current.options).toEqual({ tags: [sea] });
+  expect(result.current.clear).toBe(initialClear);
 });

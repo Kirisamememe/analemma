@@ -7,8 +7,8 @@ import { MatchCount } from "./match-count";
 
 import type { ApiOutputs } from "@/api/api-types";
 import { ImageStatusCounts } from "@/components/images/ui/image-status-counts";
-import { LibraryBand } from "@/components/images/ui/tags/library-band";
-import { LibraryChoices } from "@/components/images/ui/tags/library-choices";
+import { ListChoices } from "@/components/list-filters/ui/list-choices";
+import { ListConditions } from "@/components/list-filters/ui/list-conditions";
 import { useTranslate } from "@/i18n/use-translate";
 import type { ImageListOptions } from "@/queries/images-query";
 
@@ -49,12 +49,12 @@ export const FilterConditions = ({
   const matches = [
     {
       value: "any",
-      label: t("imageFilter.matchAny"),
+      label: t("listFilter.matchAny"),
       shortLabel: t("imageFilter.shortAny"),
     },
     {
       value: "all",
-      label: t("imageFilter.matchAll"),
+      label: t("listFilter.matchAll"),
       shortLabel: t("imageFilter.shortAll"),
     },
   ] as const;
@@ -66,49 +66,52 @@ export const FilterConditions = ({
 
   const showStatuses = statuses !== undefined || loadingStatuses;
 
-  return (
-    <LibraryBand variant="conditions">
-      <LibraryBand variant="filterStatus">
-        {multiple && (
-          <>
-            <LibraryChoices
-              variant="match"
-              label={t("imageFilter.match")}
-              options={matches}
-              value={match ?? "any"}
-              renderCount={(value, id) => <MatchCount id={id} match={value} />}
-              onChange={(value) => {
-                onChange((current) => ({ ...current, match: value }));
-              }}
-            />
-            <Tooltip label={t("imageFilter.clear")}>
-              <Button
-                size="sm"
-                tone="muted"
-                rounded="full"
-                icon="funnel-x"
-                aria-label={t("imageFilter.clear")}
-                onPress={onClear}
-              />
-            </Tooltip>
-          </>
-        )}
-        {showStatuses && (
-          <ImageStatusCounts
-            entries={statuses ?? []}
-            loading={loadingStatuses}
+  const filters = (
+    <>
+      {multiple && (
+        <>
+          <ListChoices
+            variant="match"
+            label={t("listFilter.match")}
+            options={matches}
+            value={match ?? "any"}
+            renderCount={(value, id) => <MatchCount id={id} match={value} />}
+            onChange={(value) => {
+              onChange((current) => ({ ...current, match: value }));
+            }}
           />
-        )}
-      </LibraryBand>
-      <LibraryChoices
-        variant="order"
-        label={t("imageFilter.order")}
-        options={orders}
-        value={order ?? "uploaded"}
-        onChange={(value) => {
-          onChange((current) => ({ ...current, order: value }));
-        }}
-      />
-    </LibraryBand>
+          <Tooltip label={t("imageFilter.clear")}>
+            <Button
+              size="sm"
+              tone="muted"
+              rounded="full"
+              icon="funnel-x"
+              aria-label={t("imageFilter.clear")}
+              onPress={onClear}
+            />
+          </Tooltip>
+        </>
+      )}
+      {showStatuses && (
+        <ImageStatusCounts entries={statuses ?? []} loading={loadingStatuses} />
+      )}
+    </>
+  );
+
+  return (
+    <ListConditions
+      filters={filters}
+      order={
+        <ListChoices
+          variant="order"
+          label={t("imageFilter.order")}
+          options={orders}
+          value={order ?? "uploaded"}
+          onChange={(value) => {
+            onChange((current) => ({ ...current, order: value }));
+          }}
+        />
+      }
+    />
   );
 };

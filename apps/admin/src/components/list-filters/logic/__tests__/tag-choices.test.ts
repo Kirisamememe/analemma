@@ -1,0 +1,79 @@
+import { expect, test } from "bun:test";
+
+import {
+  tagChoices,
+  tagConditions,
+  UNTAGGED,
+} from "@/components/list-filters/logic/tag-choices";
+import type { TagSelection } from "@/components/list-filters/logic/tag-selection";
+
+const sea = { id: "sea", name: "海", pinned: true, count: 2 };
+const sky = { id: "sky", name: "空", pinned: false, count: 0 };
+
+const shownConditions = (selected: TagSelection) =>
+  tagChoices({
+    tags: tagConditions([sea, sky]),
+    untagged: { name: "タグ無し", count: 0 },
+    selected,
+  }).map(({ condition }) => condition);
+
+test("タグ無しに続けて server の順にタグを並べ、選んでいるタグに選択を付ける", () => {
+  expect(
+    tagChoices({
+      tags: tagConditions([sea, { ...sky, count: 1 }]),
+      untagged: { name: "タグ無し", count: 3 },
+      selected: ["sky"],
+    }),
+  ).toEqual([
+    {
+      condition: { _tag: "Untagged" },
+      name: "タグ無し",
+      pinned: false,
+      count: 3,
+      selected: false,
+    },
+    {
+      condition: { _tag: "Tag", id: "sea" },
+      name: "海",
+      pinned: true,
+      count: 2,
+      selected: false,
+    },
+    {
+      condition: { _tag: "Tag", id: "sky" },
+      name: "空",
+      pinned: false,
+      count: 1,
+      selected: true,
+    },
+  ]);
+});
+
+test("タグ無しは0件でも残し、0件のタグは選んでいる間だけ残す", () => {
+  expect(shownConditions(undefined)).toEqual([
+    { _tag: "Untagged" },
+    { _tag: "Tag", id: "sea" },
+  ]);
+  expect(shownConditions("untagged")).toEqual([
+    { _tag: "Untagged" },
+    { _tag: "Tag", id: "sea" },
+  ]);
+  expect(shownConditions(["sky"])).toEqual([
+    { _tag: "Untagged" },
+    { _tag: "Tag", id: "sea" },
+    { _tag: "Tag", id: "sky" },
+  ]);
+});
+
+test("選び直しても、条件はタグを読んだときのものを使い続ける", () => {
+  const tags = tagConditions([sea]);
+  const untagged = { name: "タグ無し", count: 1 };
+  const before = tagChoices({ tags, untagged, selected: undefined });
+  const after = tagChoices({ tags, untagged, selected: ["sea"] });
+
+  expect(after.map(({ condition }) => condition)).toEqual(
+    before.map(({ condition }) => condition),
+  );
+  expect(after[0]?.condition).toBe(UNTAGGED);
+  expect(after[1]?.condition).toBe(tags[0]?.condition);
+});

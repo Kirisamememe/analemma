@@ -8,9 +8,9 @@ import * as badges from "@analemma/ui/primitives/graphics/count-badge";
 import * as conditions from "../filter-conditions";
 
 import * as statuses from "@/components/images/ui/image-status-counts";
-import * as choices from "@/components/images/ui/tags/library-choices";
-import * as radios from "@/components/images/ui/tags/library-radio";
-import * as tagChoices from "@/components/images/ui/tags/tag-choice";
+import * as choices from "@/components/list-filters/ui/list-choices";
+import * as radios from "@/components/list-filters/ui/list-radio";
+import * as tagChoices from "@/components/list-filters/ui/tag-choice";
 import { IMAGE_COUNTS_KEY } from "@/queries/image-counts-query";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { renderApp } from "@/testing/render-app";
@@ -33,7 +33,7 @@ const library = {
 test("タグを選んでも、ほかのタグと並べ替えを描き直さず、並べ替えても状態別の枚数を描き直さない", async () => {
   using button = spyOn(buttons, "Button");
   using chip = spyOn(tagChoices, "TagChoice");
-  using group = spyOn(choices, "LibraryChoices");
+  using group = spyOn(choices, "ListChoices");
   using counts = spyOn(statuses, "ImageStatusCounts");
   const server = createImageRoutes(library);
   renderApp({ path: "/images", routes: server.routes });
@@ -123,8 +123,8 @@ test("一致条件を切り替えても、両方の枚数と選択済みのタ�
 });
 
 test("タグを加えて集計を待つ間も一致条件のラベルを保ち、新しい枚数が届いたときだけ表示する", async () => {
-  using matchGroup = spyOn(choices, "LibraryChoices");
-  using radio = spyOn(radios, "LibraryRadio");
+  using matchGroup = spyOn(choices, "ListChoices");
+  using radio = spyOn(radios, "ListRadio");
   using conditionsRow = spyOn(conditions, "FilterConditions");
   using button = spyOn(buttons, "Button");
   using badge = spyOn(badges, "CountBadge");
