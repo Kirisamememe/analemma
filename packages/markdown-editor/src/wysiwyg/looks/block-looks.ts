@@ -1,7 +1,5 @@
 import type { SyntaxNode } from "@lezer/common";
 
-import { QUOTE_BLOCK } from "@analemma/markdown-parser/syntax";
-
 import { figureLooks } from "../figures/figure-looks";
 import { tableLooks } from "../tables/table-looks";
 import type { Look } from "./look";
@@ -149,12 +147,6 @@ const quoteMarkLooks = (node: SyntaxNode, planning: Planning): Look[] =>
 const BLOCKS: Readonly<
   Record<string, (node: SyntaxNode, planning: Planning) => Look[]>
 > = {
-  [QUOTE_BLOCK]: (node, planning) =>
-    lineStarts(planning, node).map((from) => ({
-      kind: "line",
-      from,
-      name: "mde-quote",
-    })),
   QuoteMark: quoteMarkLooks,
   TaskMarker: taskMarkerLooks,
   FencedCode: codeLooks,
@@ -162,6 +154,7 @@ const BLOCKS: Readonly<
   Table: tableLooks,
   LeafDirective: figureLooks,
   Paragraph: figureLooks,
+  Task: figureLooks,
 };
 
 /** ブロックのノードから、見た目を作る。 */

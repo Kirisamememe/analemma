@@ -6,7 +6,8 @@ import {
   verbatimStart,
 } from "@analemma/markdown-parser/syntax";
 
-import { listNumbering } from "./list-number";
+import { blockContext } from "../blocks/block-context";
+import { blockLayout, offsetCss } from "../blocks/block-layout";
 import type { Look } from "./look";
 import { hidden, lineStarts, type Planning } from "./planning";
 
@@ -51,48 +52,19 @@ export const listLooksFor = (planning: Planning) => {
     lineStart: (pos: number) => state.doc.lineAt(pos).from,
   };
 
-  const lists = new Map<number, ReturnType<typeof listNumbering>>();
-  let markerLine = -1;
-  let innerDepth = 0;
-
-  const numbers = (list: SyntaxNode) => {
-    if (list.name !== "OrderedList") {
-      return undefined;
-    }
-
-    const previous = lists.get(list.from);
-
-    if (previous !== undefined) {
-      return previous;
-    }
-
-    const numbering = listNumbering(list, state);
-    lists.set(list.from, numbering);
-
-    return numbering;
-  };
-
   return (node: SyntaxNode): Look[] => {
     if (node.name !== "ListMark" && !node.type.is("LeafBlock")) {
       return [];
     }
 
     const item = enclosingItem(node.parent);
-    const list = item?.parent;
     const mark = item?.getChild("ListMark");
 
-    if (!item || !list || !mark) {
+    if (!mark) {
       return [];
     }
 
     const opening = state.doc.lineAt(mark.from);
-    let depth = 0;
-
-    for (let outer = list.parent; outer !== null; outer = outer.parent) {
-      depth += Number(outer.name === "ListItem");
-    }
-
-    const style = `--mde-list-depth: ${String(depth)}`;
     const looks: Look[] = [];
 
     if (node.name !== "ListMark") {
@@ -115,18 +87,16 @@ export const listLooksFor = (planning: Planning) => {
           ? line.text.slice(0, prefix.index)
           : (PREFIX.exec(line.text)?.[0] ?? "");
 
-        looks.push(
-          {
+        if (prefix && prefix.spaces > 0) {
+          looks.push({
             kind: "line",
-            name: "mde-list mde-list-continuation",
+            name: "mde-list-continuation",
             from,
-            style:
-              prefix && prefix.spaces > 0
-                ? `${style}; --mde-list-code-spaces: ${String(prefix.spaces)}ch`
-                : style,
-          },
-          ...hiddenIndent(raw, from),
-        );
+            style: `--mde-list-code-spaces: ${String(prefix.spaces)}ch`,
+          });
+        }
+
+        looks.push(...hiddenIndent(raw, from));
       }
 
       return looks;
@@ -140,43 +110,40 @@ export const listLooksFor = (planning: Planning) => {
     const firstOnLine = PREFIX.exec(prefix)?.[0] === prefix;
     const after = opening.text.slice(mark.to - opening.from);
     const to = mark.to + (INITIAL.exec(after)?.[0].length ?? 0);
-    const number = numbers(list)?.(item);
+    const marker = blockLayout(blockContext(node, state) ?? []).markers.at(-1);
 
-    const task =
-      number === undefined ? mark.nextSibling?.getChild("TaskMarker") : null;
-
-    if (firstOnLine || markerLine === opening.from) {
-      innerDepth = firstOnLine ? 0 : innerDepth + 1;
-      markerLine = opening.from;
-      looks.push({
-        kind: "line",
-        from: opening.from,
-        name: task ? "mde-list mde-list-task" : "mde-list",
-        style: firstOnLine ? style : `--mde-list-inner: ${String(innerDepth)}`,
-      });
-
-      if (firstOnLine) {
-        looks.push(...hiddenIndent(prefix, opening.from));
-      }
-
-      if (task) {
-        looks.push({ kind: "hide", from: task.to, to: task.to + 1 });
-      }
+    if (!marker) {
+      return [];
     }
 
-    looks.push(
-      task
-        ? { kind: "hide", from: mark.from, to }
-        : {
-            kind: "widget",
-            from: mark.from,
-            to,
-            widget:
-              number === undefined
-                ? { type: "bullet" }
-                : { type: "number", number },
-          },
-    );
+    if (firstOnLine) {
+      looks.push(...hiddenIndent(prefix, opening.from));
+    }
+
+    const task =
+      marker.value === "bullet"
+        ? mark.nextSibling?.getChild("TaskMarker")
+        : null;
+
+    if (task) {
+      looks.push(
+        { kind: "line", name: "mde-list-task", from: opening.from },
+        { kind: "hide", from: task.to, to: task.to + 1 },
+        { kind: "hide", from: mark.from, to },
+      );
+    } else {
+      const left = offsetCss(marker.offset);
+
+      looks.push({
+        kind: "widget",
+        from: mark.from,
+        to,
+        widget:
+          marker.value === "bullet"
+            ? { type: "bullet", left }
+            : { type: "number", number: marker.value, left },
+      });
+    }
 
     return looks;
   };

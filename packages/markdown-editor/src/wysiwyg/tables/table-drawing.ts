@@ -4,11 +4,14 @@ import {
   type Definitions,
 } from "@analemma/markdown-parser/syntax";
 
+import type { BlockContext } from "../blocks/block-context";
 import { cellRuns, type Run } from "./table-runs";
 import { readTable, type TableRow, type TableShape } from "./table-shape";
 
 /** 表を描く元になるもの。 */
 export type TableMaterial = {
+  /** 表を囲む引用と箇条書き。 */
+  readonly context?: BlockContext | undefined;
   /** 表の記法。 */
   readonly source: string;
   /** 本文に書いてある、定義の名前。 */

@@ -59,6 +59,15 @@ describe("描いた表の、押したセルの位置", () => {
     ).toBe("  | 1 | ▮2 |");
   });
 
+  test("引用と番号の後ろにある表で、押したセルを元の記法の中で指すこと", () => {
+    const doc =
+      "> 9. | 名前 | 値 |\n>    | --- | --- |\n>    | a\\|b | 1 |\n>    |  | 2 |";
+
+    expect(pressedAt(doc, { line: 0, column: 0 })).toBe("> 9. | ▮名前 | 値 |");
+    expect(pressedAt(doc, { line: 2, column: 1 })).toBe(">    | a\\|b | ▮1 |");
+    expect(pressedAt(doc, { line: 3, column: 0 })).toBe(">    | ▮ | 2 |");
+  });
+
   test("先頭に BOM がある本文の、最初の行の表でも、押したセルの中身の初めを返すこと", () => {
     expect(
       pressedAt("﻿| a | b |\n| - | - |\n| 1 | 2 |", {

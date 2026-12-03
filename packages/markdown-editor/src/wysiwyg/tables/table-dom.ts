@@ -1,5 +1,6 @@
 import type { EditorView } from "@codemirror/view";
 
+import { wrapBlock } from "../blocks/block-dom";
 import {
   type BodyPatch,
   bodyPatch,
@@ -130,7 +131,9 @@ export const buildTable = (
     drawAll(wrapper, drawing);
   }
 
-  wrapper.addEventListener("mousedown", (event) => {
+  const block = wrapBlock(wrapper, material.context);
+
+  block.addEventListener("mousedown", (event) => {
     const cell = pickOf(event.target);
 
     event.preventDefault();
@@ -139,7 +142,7 @@ export const buildTable = (
     view.dispatch({
       selection: {
         anchor: cellPosition(view.state, {
-          from: view.posAtDOM(wrapper),
+          from: view.posAtDOM(block),
           ...(cell === undefined ? {} : { cell }),
         }),
       },
@@ -147,7 +150,7 @@ export const buildTable = (
     });
   });
 
-  return wrapper;
+  return block;
 };
 
 /** 表を描いた要素を、変わった行だけ作り直して、表の記法に合わせる。 */

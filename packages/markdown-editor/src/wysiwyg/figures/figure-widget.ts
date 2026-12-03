@@ -1,5 +1,6 @@
 import { type EditorView, WidgetType } from "@codemirror/view";
 
+import { sameContext, wrapBlock } from "../blocks/block-dom";
 import { figureHeight, type FigureSizes } from "./figure-metrics";
 import type { Figure } from "./figure-plan";
 
@@ -18,6 +19,7 @@ class FigureWidget extends WidgetType {
 
   override eq(other: FigureWidget): boolean {
     return (
+      this.matchesContext(other) &&
       other.figure.src === this.figure.src &&
       other.figure.alt === this.figure.alt &&
       other.figure.width === this.figure.width &&
@@ -43,29 +45,41 @@ class FigureWidget extends WidgetType {
     this.fill(image);
     wrapper.append(image);
 
-    wrapper.addEventListener("mousedown", (event) => {
+    const block = wrapBlock(wrapper, this.figure.context);
+
+    block.addEventListener("mousedown", (event) => {
       event.preventDefault();
       view.focus();
 
       view.dispatch({
-        selection: { anchor: view.posAtDOM(wrapper) },
+        selection: { anchor: view.posAtDOM(block) + this.figure.offset },
         userEvent: "select.pointer",
       });
     });
 
-    return wrapper;
+    return block;
   }
 
-  override updateDOM(dom: HTMLElement): boolean {
+  override updateDOM(
+    dom: HTMLElement,
+    ...[, previous]: [EditorView, this]
+  ): boolean {
     const image = dom.querySelector("img");
 
-    if (image === null) {
+    if (image === null || !this.matchesContext(previous)) {
       return false;
     }
 
     this.fill(image);
 
     return true;
+  }
+
+  private matchesContext(other: FigureWidget): boolean {
+    return (
+      other.figure.offset === this.figure.offset &&
+      sameContext(other.figure.context, this.figure.context)
+    );
   }
 
   fill(image: HTMLImageElement): void {
