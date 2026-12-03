@@ -239,7 +239,7 @@ test("テストの外のファイルが、テストだけのフォルダから i
   ).toEqual([]);
 });
 
-test("外を import しないフォルダのファイルが、フォルダの外から import していないこと", () => {
+test("外を import しないフォルダのファイルが、フォルダの外のファイルを import していないこと", () => {
   expect(
     sourcePaths.flatMap((path) =>
       findOutwardImports({

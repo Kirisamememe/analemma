@@ -8,7 +8,7 @@ export const SELF_CONTAINED_DIRECTORIES = [
 
 const TESTS = "/__tests__/";
 
-/** 外を import しないフォルダのファイルが、そのフォルダの外から import している先を返す。 */
+/** 外を import しないフォルダのファイルが import している、そのフォルダの外のファイルを返す。 */
 export const findOutwardImports = ({ path, text }: SourceFile): string[] => {
   const directory = SELF_CONTAINED_DIRECTORIES.find((root) =>
     path.startsWith(root),
