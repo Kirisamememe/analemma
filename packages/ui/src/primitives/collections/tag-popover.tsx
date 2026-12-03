@@ -1,20 +1,10 @@
 import type { ReactNode, Ref } from "react";
-import { Dialog, DialogTrigger, Popover } from "react-aria-components";
+import { Dialog, DialogTrigger } from "react-aria-components";
 
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { ScrollView } from "@analemma/ui/primitives/navigation";
-import { overlayPanel } from "@analemma/ui/primitives/overlays/overlay-panel-style";
-import { tv } from "@analemma/ui/tv";
-
-const panel = tv({
-  base: [
-    "z-overlay flex w-72 max-w-full flex-col overflow-clip",
-    "rounded-surface",
-    overlayPanel({ animated: true }),
-  ],
-  variants: { dark: { true: "scheme-dark" } },
-});
+import { PopoverPanel } from "@analemma/ui/primitives/overlays/popover/popover-panel";
 
 type Props = {
   /** 暗い地のビューアで開くか。 */
@@ -69,13 +59,13 @@ export const TagPopover = ({
           <Icon name="plus" />
         </Button>
       )}
-      <Popover
-        className={panel({ dark })}
+      <PopoverPanel
+        width="panel"
+        dark={dark}
         placement={trigger === "add" ? "top start" : "bottom start"}
         shouldFlip={trigger === "overflow"}
-        offset={6}
       >
-        {({ isExiting }) => (
+        {(isExiting) => (
           <Dialog
             inert={isExiting}
             aria-label={title}
@@ -90,7 +80,7 @@ export const TagPopover = ({
             )}
           </Dialog>
         )}
-      </Popover>
+      </PopoverPanel>
     </DialogTrigger>
   );
 };
