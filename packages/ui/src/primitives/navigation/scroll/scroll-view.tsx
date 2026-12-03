@@ -45,7 +45,7 @@ const scroll = tv({
         ],
       },
     },
-    inset: { none: {}, modal: {}, popover: {} },
+    inset: { none: {}, modal: {}, popover: {}, list: {} },
     snap: { true: { viewport: "snap-rail", content: "snap-rail-strip" } },
   },
   compoundVariants: [
@@ -75,6 +75,11 @@ const scroll = tv({
         track: "absolute inset-y-0 inset-e-0 w-2",
       },
     },
+    {
+      orientation: "vertical",
+      inset: "list",
+      class: { root: "relative", track: "absolute inset-y-0 inset-e-0 w-2" },
+    },
   ],
 });
 
@@ -85,7 +90,7 @@ type ScrollViewProps = {
   /** スクロールバーのアクセシブルな名前。 */
   label: string;
   /** スクロール領域を置く面に合わせた余白。 */
-  inset?: "none" | "modal" | "popover";
+  inset?: "none" | "modal" | "popover" | "list";
   /** 中身の要素を、領域の左端に1つずつ止めるか(横方向だけ)。 */
   snap?: boolean;
   /** 縦方向の領域の高さの上限(px)。 */

@@ -72,4 +72,8 @@ export const PopoverInset: Story = {
   args: { ...Vertical.args, inset: "popover" },
 };
 
+export const ListInset: Story = {
+  args: { ...Vertical.args, inset: "list" },
+};
+
 export const Fits: Story = { args: { children: <Text>1月の画像</Text> } };

@@ -95,6 +95,8 @@ import * as primitivesStatusDialog from "../ui/primitives/overlays/dialog/status
 import * as primitivesFocusScope from "../ui/primitives/overlays/focus-scope.stories";
 import * as primitivesModal from "../ui/primitives/overlays/modal/modal.stories";
 import * as primitivesOverlayLayer from "../ui/primitives/overlays/overlay-layer.stories";
+import * as actionMenu from "../ui/primitives/overlays/popover/action-menu.stories";
+import * as popover from "../ui/primitives/overlays/popover/popover.stories";
 import * as primitivesToast from "../ui/primitives/overlays/toast/toast.stories";
 import * as primitivesTooltip from "../ui/primitives/overlays/tooltip.stories";
 import * as specimensColors from "../ui/specimens/colors.stories";
@@ -102,6 +104,8 @@ import * as specimensTypography from "../ui/specimens/typography.stories";
 
 const MODULES = {
   "ui/primitives/form-fields/choices/checkbox-list.stories.tsx": checkboxList,
+  "ui/primitives/overlays/popover/action-menu.stories.ts": actionMenu,
+  "ui/primitives/overlays/popover/popover.stories.tsx": popover,
   "ui/primitives/form-fields/choices/radio-list.stories.tsx": radioList,
   "components/images/tags/tag-search-field.stories.tsx": tagSearchField,
   "features/tags/dialogs/unpin-blocked-dialog.stories.tsx": unpinBlockedDialog,

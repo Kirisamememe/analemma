@@ -1,20 +1,9 @@
 import type { ReactNode, Ref } from "react";
-import { Dialog, DialogTrigger, Popover } from "react-aria-components";
 
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { ScrollView } from "@analemma/ui/primitives/navigation";
-import { overlayPanel } from "@analemma/ui/primitives/overlays/overlay-panel-style";
-import { tv } from "@analemma/ui/tv";
-
-const panel = tv({
-  base: [
-    "z-overlay flex w-72 max-w-full flex-col overflow-clip",
-    "rounded-surface",
-    overlayPanel({ animated: true }),
-  ],
-  variants: { dark: { true: "scheme-dark" } },
-});
+import { Popover } from "@analemma/ui/primitives/overlays";
 
 type Props = {
   /** 暗い地のビューアで開くか。 */
@@ -46,51 +35,45 @@ export const TagPopover = ({
   scroll = "panel",
   children,
 }: Props): ReactNode => {
-  return (
-    <DialogTrigger>
-      {trigger === "overflow" ? (
-        <Button
-          ref={triggerRef}
-          isDisabled={isDisabled}
-          size="sm"
-          tone="quiet"
-          icon="ellipsis"
-          aria-label={label}
-        />
-      ) : (
-        <Button
-          ref={triggerRef}
-          isDisabled={isDisabled}
-          size="sm"
-          rounded="full"
-          tone="secondary"
-          aria-label={label}
-        >
-          <Icon name="plus" />
-        </Button>
-      )}
-      <Popover
-        className={panel({ dark })}
-        placement={trigger === "add" ? "top start" : "bottom start"}
-        shouldFlip={trigger === "overflow"}
-        offset={6}
+  const button =
+    trigger === "overflow" ? (
+      <Button
+        ref={triggerRef}
+        isDisabled={isDisabled}
+        size="sm"
+        tone="quiet"
+        icon="ellipsis"
+        aria-label={label}
+      />
+    ) : (
+      <Button
+        ref={triggerRef}
+        isDisabled={isDisabled}
+        size="sm"
+        rounded="full"
+        tone="secondary"
+        aria-label={label}
       >
-        {({ isExiting }) => (
-          <Dialog
-            inert={isExiting}
-            aria-label={title}
-            className="flex min-h-0 flex-col outline-hidden"
-          >
-            {scroll === "panel" ? (
-              <ScrollView orientation="vertical" inset="popover" label={title}>
-                <div className="py-3">{children}</div>
-              </ScrollView>
-            ) : (
-              children
-            )}
-          </Dialog>
-        )}
-      </Popover>
-    </DialogTrigger>
+        <Icon name="plus" />
+      </Button>
+    );
+
+  return (
+    <Popover
+      dark={dark}
+      label={title}
+      placement={trigger === "add" ? "top start" : "bottom start"}
+      shouldFlip={trigger === "overflow"}
+      trigger={button}
+      width="panel"
+    >
+      {scroll === "panel" ? (
+        <ScrollView orientation="vertical" inset="popover" label={title}>
+          <div className="py-3">{children}</div>
+        </ScrollView>
+      ) : (
+        children
+      )}
+    </Popover>
   );
 };

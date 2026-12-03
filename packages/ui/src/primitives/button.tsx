@@ -39,6 +39,10 @@ const button = tv({
       ],
       row: "min-h-11 px-3 md:min-h-10",
       card: "min-h-11 px-3 py-2 md:min-h-16",
+      item: {
+        base: "px-2 text-start",
+        face: "items-start",
+      },
     },
     iconOnly: {
       true: "aspect-square px-0",
@@ -119,7 +123,7 @@ type ButtonProps = ButtonContent &
       | "muted"
       | "option";
     /** 高さ(`sm-to-md` は画面の幅で変わる)。 */
-    size?: "row" | "card" | "md" | "sm" | "sm-to-md";
+    size?: "row" | "card" | "item" | "md" | "sm" | "sm-to-md";
     /** `icon` で指定したアイコンの線の太さ。 */
     iconWeight?: "regular" | "bold";
     /** 角の丸み。 */
@@ -188,9 +192,11 @@ export const Button = ({
     shrink,
   });
 
+  const role = size === "item" ? "body" : "label";
+
   return (
     <AriaButton
-      className={style.base({ className: typography({ role: "label" }) })}
+      className={style.base({ className: typography({ role }) })}
       isDisabled={isDisabled}
       isPending={isPending}
       onPress={() => onPress?.()}

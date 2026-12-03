@@ -1,19 +1,19 @@
 import type { ReactNode } from "react";
-import { ListBox, ListBoxItem, Popover } from "react-aria-components";
+import { ListBox, ListBoxItem } from "react-aria-components";
 
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
-import { overlayPanel } from "@analemma/ui/primitives/overlays/overlay-panel-style";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
+import { PopoverPanel } from "./popover-panel";
+
 const listBoxPopover = tv({
   slots: {
-    popover: [
-      "z-overlay overflow-y-auto overscroll-contain",
-      "rounded-control",
-      overlayPanel({ animated: true }),
+    heading: "shrink-0 px-3 pt-2 text-fg-muted",
+    list: [
+      "flex min-h-0 flex-col gap-1 p-1 outline-hidden",
+      "overflow-y-auto overscroll-contain",
     ],
-    heading: "px-3 pt-2 text-fg-muted",
     option: [
       "group flex items-start gap-2",
       "rounded-xs px-2 py-1 text-fg outline-hidden",
@@ -21,15 +21,9 @@ const listBoxPopover = tv({
     ],
     mark: "flex h-5 shrink-0 items-center",
   },
-  variants: {
-    width: {
-      trigger: { popover: "w-(--trigger-width)" },
-      content: { popover: "w-max max-w-full min-w-(--trigger-width)" },
-    },
-  },
 });
 
-const { popover, heading: headingStyle, option, mark } = listBoxPopover();
+const { heading: headingStyle, list, option, mark } = listBoxPopover();
 
 /** 選択肢の一覧の1つ。 */
 export type ListBoxOption = {
@@ -65,8 +59,8 @@ export const ListBoxPopover = ({
   heading,
   onOptionPress,
 }: ListBoxPopoverProps): ReactNode => (
-  <Popover className={popover({ width })} offset={4} placement={placement}>
-    {({ isExiting }) => (
+  <PopoverPanel width={width} placement={placement}>
+    {(isExiting) => (
       <>
         {heading !== undefined && (
           <p
@@ -80,7 +74,7 @@ export const ListBoxPopover = ({
           </p>
         )}
         <ListBox
-          className="flex flex-col gap-1 p-1 outline-hidden"
+          className={list()}
           dependencies={[onOptionPress]}
           inert={isExiting}
           items={options}
@@ -120,5 +114,5 @@ export const ListBoxPopover = ({
         </ListBox>
       </>
     )}
-  </Popover>
+  </PopoverPanel>
 );
