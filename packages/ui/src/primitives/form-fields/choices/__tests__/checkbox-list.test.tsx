@@ -12,8 +12,10 @@ const STATUSES = [
   { value: "archived", label: "保管" },
 ] as const;
 
-const renderList = (value: readonly string[]) => {
-  const onChange = mock((_: string[]) => {});
+type Status = (typeof STATUSES)[number]["value"];
+
+const renderList = (value: readonly Status[]) => {
+  const onChange = mock((_: Status[]) => {});
 
   render(
     <CheckboxList
@@ -43,11 +45,11 @@ describe("CheckboxList", () => {
     expect(screen.getByRole("checkbox", { name: "保管" })).toBeDefined();
   });
 
-  test("チェックを足すと足した値を含めて、外すと除いて渡す", async () => {
-    const onChange = renderList(["published"]);
+  test("チェックを足すと足した値を含めて選べる値の順で渡し、外すと除いて渡す", async () => {
+    const onChange = renderList(["unpublished"]);
 
-    await userEvent.click(screen.getByRole("checkbox", { name: "未公開 3" }));
     await userEvent.click(screen.getByRole("checkbox", { name: "公開 12" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "未公開 3" }));
 
     expect(onChange.mock.calls).toEqual([[["published", "unpublished"]], [[]]]);
   });

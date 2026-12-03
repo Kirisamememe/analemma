@@ -10,6 +10,7 @@ import { typography } from "@analemma/ui/typography";
 
 import { CheckMark } from "./check-mark";
 import { checkboxBox } from "./choice-mark-style";
+import { checkedValues } from "./logic/checked-values";
 
 const checkboxList = tv({
   slots: {
@@ -28,38 +29,40 @@ const checkboxList = tv({
 const { group, row, mark, label: labelStyle, detail } = checkboxList();
 
 /** チェックの一覧の1つ。 */
-export type CheckboxListOption = {
+export type CheckboxListOption<Value extends string> = {
   /** 選んだときに渡す値。 */
-  readonly value: string;
+  readonly value: Value;
   /** ラベル。 */
   readonly label: string;
   /** ラベルの後ろに添える補足(件数など)。 */
   readonly detail?: string | undefined;
 };
 
-type CheckboxListProps = {
+type CheckboxListProps<Value extends string> = {
   /** 一覧の名前(読み上げ)。 */
   label: string;
   /** 選べる値。 */
-  options: readonly CheckboxListOption[];
+  options: readonly CheckboxListOption<Value>[];
   /** チェックしている値。 */
-  value: readonly string[];
-  /** チェックを切り替えたときに、チェックしている値を受け取る関数。 */
-  onChange: (value: string[]) => void;
+  value: readonly Value[];
+  /** チェックを切り替えたときに、チェックしている値を、選べる値の順で受け取る関数。 */
+  onChange: (value: Value[]) => void;
 };
 
 /** Popover の中で、いくつでも選べる値をチェックで切り替える一覧。 */
-export const CheckboxList = ({
+export const CheckboxList = <Value extends string>({
   label,
   options,
   value,
   onChange,
-}: CheckboxListProps): ReactNode => (
+}: CheckboxListProps<Value>): ReactNode => (
   <CheckboxGroup
     aria-label={label}
     className={group()}
     value={[...value]}
-    onChange={onChange}
+    onChange={(keys) => {
+      onChange(checkedValues(options, keys));
+    }}
   >
     {options.map((option) => (
       <CheckboxField key={option.value} value={option.value}>
