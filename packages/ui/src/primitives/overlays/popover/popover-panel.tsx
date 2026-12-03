@@ -22,17 +22,20 @@ const popoverPanel = tv({
 });
 
 /** 開いたボタンに対して、面を出す向き。 */
-type PopoverPlacement =
+export type PopoverPlacement =
   | "bottom"
   | "bottom start"
   | "bottom end"
   | "top"
   | "top start";
 
+/** 面の幅(開いたボタン・選択肢の文言・操作のメニュー・条件を選ぶ面)。 */
+export type PopoverWidth = "trigger" | "content" | "menu" | "panel";
+
 /** `PopoverPanel` に渡す値。 */
 type PopoverPanelProps = {
-  /** 面の幅(開いたボタン・選択肢の文言・操作のメニュー・条件を選ぶ面)。 */
-  width: "trigger" | "content" | "menu" | "panel";
+  /** 面の幅。 */
+  width: PopoverWidth;
   /** 開いたボタンのどちら側に出すか。 */
   placement: PopoverPlacement;
   /** 収まらないときに、反対の側へ出し直すか。 */

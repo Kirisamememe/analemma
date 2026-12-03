@@ -197,3 +197,25 @@ const createAction = (size: "row" | "card", label: string): Story => ({
 
 export const CreateRow = createAction("row", "トークンを発行");
 export const CreateCard = createAction("card", "新しいページモジュール");
+
+export const OptionItem: Story = {
+  /** Popover の一覧の行にそろえた操作のボタン(有効と無効を見比べる)。 */
+  render: () => (
+    <Stack gap={1}>
+      <Button rounded="xs" size="item" tone="option" onPress={fn<() => void>()}>
+        <Icon name="funnel-x" />
+        絞り込みを解除
+      </Button>
+      <Button
+        isDisabled
+        rounded="xs"
+        size="item"
+        tone="option"
+        onPress={fn<() => void>()}
+      >
+        <Icon name="funnel-x" />
+        絞り込みを解除
+      </Button>
+    </Stack>
+  ),
+};
