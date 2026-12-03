@@ -1,6 +1,6 @@
 import { tv } from "@analemma/ui/tv";
 
-/** チェックの印を入れる箱。 */
+/** チェックボックスの箱。 */
 export const checkboxBox = tv({
   base: [
     "flex size-icon items-center justify-center",
@@ -11,5 +11,5 @@ export const checkboxBox = tv({
   ],
 });
 
-/** 1つだけ選べる値の印を入れる円。 */
+/** ラジオボタンの円。 */
 export const radioCircle = tv({ extend: checkboxBox, base: "rounded-full" });
