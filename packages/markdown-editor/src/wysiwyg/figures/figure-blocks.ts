@@ -9,11 +9,12 @@ import { Decoration, type DecorationSet, EditorView } from "@codemirror/view";
 import type { SyntaxNode } from "@lezer/common";
 
 import { wholeSyntaxTree } from "../../editor/markdown-language";
+import { pxAt } from "../../theme-values";
 import { contentWidth, measuredContentWidth } from "../content-width";
-import { fontSize, measuredFontSize } from "../font-size";
 import { definitions } from "../looks/definitions";
+import { measuredRootFontSize, rootFontSize } from "../root-font-size";
 import { directiveDrawings } from "./directive-drawings";
-import { FIGURE_PADDING_RATIO } from "./figure-metrics";
+import { FIGURE_PADDING } from "./figure-metrics";
 import { type Figure, figureOf } from "./figure-plan";
 import { figureWidget } from "./figure-widget";
 
@@ -43,7 +44,7 @@ export const planFigures = (state: EditorState): Figure[] => {
 const build = (state: EditorState): DecorationSet => {
   const sizes = {
     contentWidth: state.field(contentWidth),
-    padding: state.field(fontSize) * FIGURE_PADDING_RATIO,
+    padding: pxAt(FIGURE_PADDING, state.field(rootFontSize)),
   };
 
   return Decoration.set(
@@ -60,7 +61,7 @@ const build = (state: EditorState): DecorationSet => {
 const isUnchanged = ({ startState, state }: Transaction): boolean =>
   startState.field(directiveDrawings) === state.field(directiveDrawings) &&
   startState.field(contentWidth) === state.field(contentWidth) &&
-  startState.field(fontSize) === state.field(fontSize) &&
+  startState.field(rootFontSize) === state.field(rootFontSize) &&
   syntaxTree(startState) === syntaxTree(state);
 
 const drawnFigures = StateField.define<DecorationSet>({
@@ -74,7 +75,7 @@ const drawnFigures = StateField.define<DecorationSet>({
 export const wysiwygFigures = (): Extension => [
   directiveDrawings,
   definitions,
-  measuredFontSize,
+  measuredRootFontSize,
   measuredContentWidth,
   drawnFigures,
 ];

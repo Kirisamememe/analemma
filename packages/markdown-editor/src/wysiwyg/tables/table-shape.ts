@@ -29,8 +29,6 @@ export type TableRow = {
 
 /** 表の記法から読んだ、表の形。 */
 export type TableShape = {
-  /** 表の記法の行の数。 */
-  readonly lines: number;
   /** 列の寄せ方。 */
   readonly aligns: readonly Align[];
   /** 見出しの行。 */
@@ -71,7 +69,6 @@ export const readTable = (
   const read = rowOf(source, columns);
 
   return {
-    lines: source.split("\n").length,
     aligns: aligns.map((align) => align ?? "none"),
     header: read(header),
     rows: table.getChildren("TableRow").map((row) => read(row)),

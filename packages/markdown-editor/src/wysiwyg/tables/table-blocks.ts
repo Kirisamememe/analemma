@@ -9,10 +9,9 @@ import { Decoration, type DecorationSet, EditorView } from "@codemirror/view";
 
 import { wholeSyntaxTree } from "../../editor/markdown-language";
 import { focused } from "../focus";
-import { fontSize, measuredFontSize } from "../font-size";
 import { definitions } from "../looks/definitions";
 import { selectionTouches, type Span } from "../looks/planning";
-import { tableSizes } from "./table-metrics";
+import { measuredRootFontSize, rootFontSize } from "../root-font-size";
 import { tableWidget } from "./table-widget";
 
 /** 部品に置き換えて描く表。 */
@@ -39,13 +38,13 @@ export const planTableBlocks = (
 };
 
 const build = (state: EditorState): DecorationSet => {
-  const sizes = tableSizes(state.field(fontSize));
+  const size = state.field(rootFontSize);
   const names = state.field(definitions);
 
   return Decoration.set(
     planTableBlocks(state, state.field(focused)).map(({ from, source, to }) =>
       Decoration.replace({
-        widget: tableWidget({ source, names }, sizes),
+        widget: tableWidget({ source, names }, size),
         block: true,
       }).range(from, to),
     ),
@@ -56,7 +55,7 @@ const isUnchanged = ({ startState, state }: Transaction): boolean =>
   startState.doc === state.doc &&
   startState.selection === state.selection &&
   startState.field(focused) === state.field(focused) &&
-  startState.field(fontSize) === state.field(fontSize) &&
+  startState.field(rootFontSize) === state.field(rootFontSize) &&
   syntaxTree(startState) === syntaxTree(state);
 
 const drawnTables = StateField.define<DecorationSet>({
@@ -70,6 +69,6 @@ const drawnTables = StateField.define<DecorationSet>({
 export const wysiwygTables = (): Extension => [
   focused,
   definitions,
-  measuredFontSize,
+  measuredRootFontSize,
   drawnTables,
 ];

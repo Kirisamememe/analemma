@@ -70,7 +70,6 @@ describe("表の形", () => {
 
     const table = readTable(source);
 
-    expect(table?.lines).toBe(4);
     expect(textsOf(source, table?.header)).toEqual(["名前", "値"]);
     expect(table?.rows.map((row) => textsOf(source, row))).toEqual([
       ["**a**", "`b\\|c`"],
