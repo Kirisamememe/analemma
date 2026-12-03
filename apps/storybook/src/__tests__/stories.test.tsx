@@ -15,6 +15,7 @@ import * as imageRadio from "../components/images/ui/image-radio.stories";
 import * as featuresImagesImageRows from "../components/images/ui/image-rows.stories";
 import * as imageStatusCounts from "../components/images/ui/image-status-counts.stories";
 import * as imageThumbnail from "../components/images/ui/image-thumbnail.stories";
+import * as statusFilter from "../components/list-filters/status-filter.stories";
 import * as tagFilter from "../components/list-filters/tag-filter.stories";
 import * as tagControls from "../components/list-filters/ui/tag-rail.stories";
 import * as componentsPasskeyNameField from "../components/passkey-name-field.stories";
@@ -103,6 +104,7 @@ import * as specimensColors from "../ui/specimens/colors.stories";
 import * as specimensTypography from "../ui/specimens/typography.stories";
 
 const MODULES = {
+  "components/list-filters/status-filter.stories.tsx": statusFilter,
   "ui/primitives/form-fields/choices/checkbox-list.stories.tsx": checkboxList,
   "ui/primitives/overlays/popover/action-menu.stories.ts": actionMenu,
   "ui/primitives/overlays/popover/popover.stories.tsx": popover,

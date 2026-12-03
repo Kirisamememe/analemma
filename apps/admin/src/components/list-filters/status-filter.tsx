@@ -1,0 +1,171 @@
+import { type ReactNode, useState } from "react";
+
+import { CheckboxList, RadioList } from "@analemma/ui/primitives/form-fields";
+import { ScrollView } from "@analemma/ui/primitives/navigation";
+import { Popover } from "@analemma/ui/primitives/overlays";
+
+import {
+  shownStatuses,
+  statusSummary,
+  type StatusCount,
+} from "./logic/status-filter";
+import { FilterAction } from "./ui/status/filter-action";
+import { FilterSection } from "./ui/status/filter-section";
+import { FilterTrigger } from "./ui/status/filter-trigger";
+
+import { useLocale, useTranslate } from "@/i18n/use-translate";
+
+/** タグの一致条件。 */
+type TagMatch = "any" | "all";
+
+/** タグを2つ以上選んだときの、一致条件。 */
+export type TagMatchControl = {
+  /** 選んでいる一致条件。 */
+  match: TagMatch;
+  /** 一致条件を選び直す操作。 */
+  onMatch: (match: TagMatch) => void;
+  /** 数え終えた、一致条件ごとの件数。 */
+  counts: Partial<Record<TagMatch, number>>;
+};
+
+/** 状態で絞り込める一覧の、チェックしている状態と選び直す操作。 */
+export type StatusSelection<Status extends string> = {
+  /** チェックしている状態。 */
+  selected: readonly Status[];
+  /** チェックを切り替えた後の状態を受け取る操作。 */
+  onSelect: (selected: Status[]) => void;
+};
+
+type Props<Status extends string> = {
+  /** 状態ごとの件数(画面に出す順)。 */
+  statuses: readonly StatusCount<Status>[];
+  /** 状態で絞り込める一覧の、チェックしている状態と選び直す操作。 */
+  selection?: StatusSelection<Status> | undefined;
+  /** 件数の文言(「4件」「113枚」)。 */
+  countLabel: (count: number) => string;
+  /** タグを2つ以上選んでいるときの、一致条件。 */
+  tags?: TagMatchControl | undefined;
+  /** 状態かタグで絞り込んでいるか。 */
+  filtered: boolean;
+  /** 状態とタグの絞り込みを、まとめて解除する操作。 */
+  onClear: () => void;
+  /** 最初から開いておくか。 */
+  defaultOpen?: boolean;
+};
+
+const NOTHING_SELECTED: readonly never[] = [];
+
+/** 状態とタグの一致条件を並べたボタンと、それを選び直したり解除したりする Popover。 */
+export const StatusFilter = <Status extends string>({
+  statuses,
+  selection,
+  countLabel,
+  tags,
+  filtered,
+  onClear,
+  defaultOpen = false,
+}: Props<Status>): ReactNode => {
+  const t = useTranslate();
+  const locale = useLocale();
+  const [open, setOpen] = useState(defaultOpen);
+  const selected = selection?.selected ?? NOTHING_SELECTED;
+  const shown = shownStatuses(statuses, selected);
+
+  const choosable =
+    selection === undefined || shown.length === 0 ? undefined : selection;
+
+  const hasStatuses = choosable !== undefined;
+  const hasConditions = hasStatuses || tags !== undefined;
+
+  const matchLabel =
+    tags === undefined
+      ? undefined
+      : t(tags.match === "any" ? "listFilter.anyTag" : "listFilter.allTags");
+
+  const statusOptions = shown.map(({ status, label, count }) => ({
+    value: status,
+    label,
+    detail: countLabel(count),
+  }));
+
+  const matchDetail = (match: TagMatch) => {
+    const count = tags?.counts[match];
+
+    return count === undefined ? undefined : countLabel(count);
+  };
+
+  const matchOptions = [
+    {
+      value: "any",
+      label: t("listFilter.matchAny"),
+      detail: matchDetail("any"),
+    },
+    {
+      value: "all",
+      label: t("listFilter.matchAll"),
+      detail: matchDetail("all"),
+    },
+  ] as const;
+
+  const summary = statusSummary({
+    statuses: shown,
+    selected,
+    match: matchLabel,
+    locale,
+  });
+
+  const clear = () => {
+    setOpen(false);
+    onClear();
+  };
+
+  const label = t("listFilter.conditions");
+
+  const trigger = (
+    <FilterTrigger
+      activeLabel={t("listFilter.selected")}
+      label={label}
+      summary={summary}
+    />
+  );
+
+  return (
+    <Popover
+      isOpen={open}
+      label={label}
+      trigger={trigger}
+      onOpenChange={setOpen}
+    >
+      <ScrollView inset="list" label={label} orientation="vertical">
+        {choosable && (
+          <FilterSection heading={t("listFilter.status")}>
+            <CheckboxList
+              label={t("listFilter.status")}
+              options={statusOptions}
+              value={choosable.selected}
+              onChange={choosable.onSelect}
+            />
+          </FilterSection>
+        )}
+        {tags && (
+          <FilterSection
+            heading={t("listFilter.match")}
+            separated={hasStatuses}
+          >
+            <RadioList
+              label={t("listFilter.match")}
+              options={matchOptions}
+              value={tags.match}
+              onChange={tags.onMatch}
+            />
+          </FilterSection>
+        )}
+        <FilterSection separated={hasConditions}>
+          <FilterAction icon="funnel-x" isDisabled={!filtered} onPress={clear}>
+            {t("listFilter.clear")}
+          </FilterAction>
+        </FilterSection>
+      </ScrollView>
+    </Popover>
+  );
+};

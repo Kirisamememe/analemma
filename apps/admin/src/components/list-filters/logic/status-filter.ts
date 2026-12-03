@@ -1,0 +1,54 @@
+import type { FilterSummaryItem } from "../ui/status/filter-summary";
+
+import type { Locale } from "@/i18n/locales";
+
+/** 状態の名前と、条件に合う件数。 */
+export type StatusCount<Status extends string> = {
+  /** 状態の値。 */
+  readonly status: Status;
+  /** 画面に出す名前。 */
+  readonly label: string;
+  /** 条件に合う件数。 */
+  readonly count: number;
+};
+
+/** 1件以上あるか、チェックしている状態。 */
+export const shownStatuses = <Status extends string>(
+  statuses: readonly StatusCount<Status>[],
+  selected: readonly Status[],
+): StatusCount<Status>[] =>
+  statuses.filter(
+    ({ status, count }) => count > 0 || selected.includes(status),
+  );
+
+/** ボタンに並べる条件の出どころ。 */
+type SummarySource<Status extends string> = {
+  /** 並べる状態。 */
+  statuses: readonly StatusCount<Status>[];
+  /** チェックしている状態。 */
+  selected: readonly Status[];
+  /** タグの一致条件の名前。 */
+  match: string | undefined;
+  /** 件数の数字を書く言語。 */
+  locale: Locale;
+};
+
+/** ボタンに並べる状態と件数と、タグの一致条件。 */
+export const statusSummary = <Status extends string>({
+  statuses,
+  selected,
+  match,
+  locale,
+}: SummarySource<Status>): FilterSummaryItem[] => {
+  const number = new Intl.NumberFormat(locale);
+
+  return [
+    ...statuses.map(({ status, label, count }) => ({
+      id: status,
+      label,
+      detail: number.format(count),
+      active: selected.includes(status),
+    })),
+    ...(match === undefined ? [] : [{ id: "match", label: match }]),
+  ];
+};
