@@ -10,5 +10,6 @@ export const inlineCodeFontSizes = {
   h1: smaller(theme.h1FontSize, 2),
   h2: smaller(theme.h2FontSize, 2),
   h3: smaller(theme.h3FontSize, 2),
+  h4: smaller(theme.h4FontSize, 2),
   small: smaller(theme.smallFontSize, 1),
 } as const;

@@ -106,6 +106,7 @@ export const wysiwygStyles = {
     fontSize: CODE_SIZE,
     lineHeight: "0",
   },
+  ".mde-heading .mde-code": { fontSize: inlineCodeFontSizes.h4 },
   ".mde-heading-1 .mde-code": { fontSize: inlineCodeFontSizes.h1 },
   ".mde-heading-2 .mde-code": { fontSize: inlineCodeFontSizes.h2 },
   ".mde-heading-3 .mde-code": { fontSize: inlineCodeFontSizes.h3 },
