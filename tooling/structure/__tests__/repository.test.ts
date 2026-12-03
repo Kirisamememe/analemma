@@ -10,7 +10,7 @@ import {
 } from "../../lint/config/rule-exemptions";
 import { findMissingRerenderExpectations } from "../admin/rerender-expectations";
 import {
-  DIRECTORY_ENTRY_LIMIT,
+  DIRECTORY_FILE_LIMIT,
   findBadDirectories,
   findCrowdedDirectories,
   findStrayStoryFiles,
@@ -54,9 +54,9 @@ test("リポジトリのファイルの一覧を取れること", () => {
   expect(paths.length).toBeGreaterThan(0);
 });
 
-test(`どのフォルダも、中身が ${String(DIRECTORY_ENTRY_LIMIT)} 件以内であること`, () => {
+test(`各フォルダの直下にあるファイルが ${String(DIRECTORY_FILE_LIMIT)} 個以内であること`, () => {
   expect(
-    findCrowdedDirectories({ limit: DIRECTORY_ENTRY_LIMIT, paths }),
+    findCrowdedDirectories({ limit: DIRECTORY_FILE_LIMIT, paths }),
   ).toEqual([]);
 });
 

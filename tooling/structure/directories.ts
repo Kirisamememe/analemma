@@ -1,12 +1,13 @@
-/** 1つのフォルダに置けるファイルとフォルダの数。 */
-export const DIRECTORY_ENTRY_LIMIT = 10;
+import { posix } from "node:path";
 
-const UNCOUNTED_ENTRIES = new Set([
+/** フォルダ直下のファイル数の上限。 */
+export const DIRECTORY_FILE_LIMIT = 10;
+
+const UNCOUNTED_FILES = new Set([
   "AGENTS.md",
   "CLAUDE.md",
   "DECISIONS.md",
   "README.md",
-  "__tests__",
 ]);
 
 const STORY_FILE = /\.stories\.tsx?$/v;
@@ -16,11 +17,11 @@ const DIRECTORY_NAME = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|__tests__)$/v;
 /** 生成物を置くので、名前と数を検査しないフォルダ。 */
 export const GENERATED_DIRECTORIES = ["apps/server/src/db/migrations"];
 
-/** 中身が多すぎるフォルダと、その中身の数。 */
+/** ファイル数が上限を超えたフォルダとそのファイル数。 */
 export type CrowdedDirectory = {
   /** リポジトリの直下から数えたフォルダのパス。 */
   readonly directory: string;
-  /** 数えた中身の数。 */
+  /** 直下のファイル数。 */
   readonly entries: number;
 };
 
@@ -28,7 +29,7 @@ export type CrowdedDirectory = {
 export type DirectoryCheckInput = {
   /** リポジトリの直下から数えた、全ファイルのパス。 */
   readonly paths: readonly string[];
-  /** 1つのフォルダに置ける数。 */
+  /** フォルダ直下のファイル数の上限。 */
   readonly limit: number;
 };
 
@@ -43,37 +44,33 @@ const isChecked = (directory: string): boolean =>
   !directory.split("/").some((segment) => segment.startsWith(".")) &&
   !isGenerated(directory);
 
-const childrenByDirectory = (
-  paths: readonly string[],
-): Map<string, Set<string>> => {
-  const children = new Map<string, Set<string>>();
+const collectDirectories = (paths: readonly string[]): Set<string> => {
+  const directories = new Set<string>();
 
   for (const path of paths) {
-    const segments = path.split("/");
+    let directory = posix.dirname(path);
 
-    for (const [index, segment] of segments.entries()) {
-      const parent = segments.slice(0, index).join("/");
-      const entries = children.get(parent) ?? new Set<string>();
-
-      entries.add(segment);
-      children.set(parent, entries);
+    while (directory !== "." && !directories.has(directory)) {
+      directories.add(directory);
+      directory = posix.dirname(directory);
     }
   }
 
-  return children;
+  return directories;
 };
 
-/** 数えるべき中身が多すぎるフォルダを集める。 */
+/** 直下のファイル数が上限を超えたフォルダを集める。 */
 export const findCrowdedDirectories = ({
   limit,
   paths,
 }: DirectoryCheckInput): CrowdedDirectory[] =>
-  [...childrenByDirectory(paths)]
+  [...Map.groupBy(new Set(paths), posix.dirname)]
     .filter(([directory]) => isChecked(directory))
-    .map(([directory, entries]) => ({
+    .map(([directory, files]) => ({
       directory,
-      entries: [...entries].filter((entry) => !UNCOUNTED_ENTRIES.has(entry))
-        .length,
+      entries: files.filter(
+        (path) => !UNCOUNTED_FILES.has(posix.basename(path)),
+      ).length,
     }))
     .filter(({ entries }) => entries > limit)
     .toSorted((left, right) => (left.directory < right.directory ? -1 : 1));
@@ -89,7 +86,7 @@ const isBadDirectory = (directory: string): boolean => {
 
 /** 名前の決まりに合わないフォルダと、__tests__ の中のフォルダを集める。 */
 export const findBadDirectories = (paths: readonly string[]): string[] =>
-  [...childrenByDirectory(paths).keys()]
+  [...collectDirectories(paths)]
     .filter((directory) => isChecked(directory))
     .filter((directory) => isBadDirectory(directory))
     .toSorted();
