@@ -3,8 +3,8 @@ import { describe, expect, test } from "bun:test";
 
 import { createMarkdownParser } from "@analemma/markdown-parser";
 
+import { markdownLanguage } from "../../markdown-language";
 import { indentListItem, outdentListItem } from "../list-indent";
-import { markdownLanguage } from "../markdown-language";
 
 /** キーを押す前の本文と選択。 */
 type Scene = {

@@ -3,7 +3,7 @@ import type { SyntaxNode } from "@lezer/common";
 
 import { containerIndent, fenceIndent } from "@analemma/markdown-parser/syntax";
 
-import { wholeSyntaxTree } from "./markdown-language";
+import { wholeSyntaxTree } from "../markdown-language";
 
 /** 字下げのタブ文字を、空白に書き換える1か所。 */
 export type TabEdit = {

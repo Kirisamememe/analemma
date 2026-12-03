@@ -17,6 +17,8 @@ export const TABLE_BORDER = `var(--mde-table-line, ${LINE})`;
 export const TABLE_HEAD = `var(--mde-table-head-background, ${TINT})`;
 export const CARET = `var(--mde-caret, ${INK})`;
 export const LINE_NUMBER = `var(--mde-line-number, ${MUTED})`;
+export const LINKED_LINE = `var(--mde-linked-line, ${ACCENT})`;
+export const LINKED_BACKGROUND = `var(--mde-linked-background, color-mix(in srgb, ${ACCENT} 16%, transparent))`;
 
 export const MONO =
   "var(--mde-font-mono, ui-monospace, 'SF Mono', Menlo, monospace)";

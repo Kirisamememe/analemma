@@ -7,11 +7,15 @@ import {
 
 const relayed = Annotation.define<boolean>();
 
-/** 片方のエディタで起きた本文の変更を、履歴を持たない側に送る形にする。 */
+/** もう片方のエディタから送られてきた変更かを返す。 */
+export const isRelayed = (transaction: Transaction): boolean =>
+  transaction.annotation(relayed) === true;
+
+/** 片方のエディタで起きた本文の変更を、選択を動かさずに送る形にする。 */
 export const relayOf = (
   transaction: Transaction,
 ): TransactionSpec | undefined => {
-  if (transaction.changes.empty || transaction.annotation(relayed) === true) {
+  if (transaction.changes.empty || isRelayed(transaction)) {
     return undefined;
   }
 

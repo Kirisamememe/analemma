@@ -1,7 +1,7 @@
 import { countColumn, type EditorState, type Line } from "@codemirror/state";
 import type { SyntaxNode, Tree } from "@lezer/common";
 
-import { wholeSyntaxTree } from "./markdown-language";
+import { wholeSyntaxTree } from "../markdown-language";
 
 const MAX_MARK_GAP = 4;
 const TAB_WIDTH = 4;
