@@ -349,7 +349,9 @@ export const LoadingWithMatchingImages: Story = {
 
     if (!canvas.queryByRole("button", { name: "山" })) {
       (
-        await canvas.findByRole("button", { name: text["imageFilter.expand"] })
+        await canvas.findByRole("button", {
+          name: text["listFilter.expandTags"],
+        })
       ).click();
     }
 
@@ -384,7 +386,7 @@ export const LoadingWithoutMatchingImages: Story = {
     });
 
     (
-      await canvas.findByRole("button", { name: text["imageFilter.untagged"] })
+      await canvas.findByRole("button", { name: text["listFilter.untagged"] })
     ).click();
     await canvas.findByText(text["images.loading"]);
     await expect(
@@ -411,7 +413,7 @@ export const LoadingMatchMode: Story = {
     });
 
     const all = await canvas.findByRole("radio", {
-      name: text["imageFilter.matchAll"],
+      name: text["listFilter.matchAll"],
       description: /\d/v,
     });
 
@@ -420,7 +422,7 @@ export const LoadingMatchMode: Story = {
     await expect(all).toBeChecked();
     await expect(all).toHaveAccessibleDescription(/\d/v);
     await expect(
-      canvas.getByRole("radio", { name: text["imageFilter.matchAny"] }),
+      canvas.getByRole("radio", { name: text["listFilter.matchAny"] }),
     ).toHaveAccessibleDescription(/\d/v);
   },
 };

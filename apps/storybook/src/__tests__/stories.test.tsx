@@ -11,16 +11,16 @@ import * as componentsFormFields from "../components/forms/form-fields.stories";
 import * as componentsForm from "../components/forms/form.stories";
 import * as componentsSubmitting from "../components/forms/submitting.stories";
 import * as featuresImagesSection from "../components/images/images-section.stories";
-import * as tagSearchField from "../components/images/tags/tag-search-field.stories";
 import * as imageRadio from "../components/images/ui/image-radio.stories";
 import * as featuresImagesImageRows from "../components/images/ui/image-rows.stories";
 import * as imageStatusCounts from "../components/images/ui/image-status-counts.stories";
 import * as imageThumbnail from "../components/images/ui/image-thumbnail.stories";
-import * as tagControls from "../components/images/ui/tags/tag-controls.stories";
-import * as tagSuggestions from "../components/images/ui/tags/tag-suggestion.stories";
+import * as tagControls from "../components/list-filters/ui/tag-rail.stories";
 import * as componentsPasskeyNameField from "../components/passkey-name-field.stories";
 import * as componentsQueryContent from "../components/query-content.stories";
 import * as patternsErrorState from "../components/states/ui/error-state.stories";
+import * as tagSearchField from "../components/tags/tag-search-field.stories";
+import * as tagSuggestions from "../components/tags/ui/tag-suggestion.stories";
 import * as featuresDeployTokensCopyButton from "../features/deploy-tokens/ui/copy-button.stories";
 import * as featuresDeployTokensTokenValue from "../features/deploy-tokens/ui/token-value.stories";
 import * as featuresImagesImageDetail from "../features/images/detail/image-detail.stories";
@@ -107,7 +107,7 @@ const MODULES = {
   "ui/primitives/overlays/popover/action-menu.stories.ts": actionMenu,
   "ui/primitives/overlays/popover/popover.stories.tsx": popover,
   "ui/primitives/form-fields/choices/radio-list.stories.tsx": radioList,
-  "components/images/tags/tag-search-field.stories.tsx": tagSearchField,
+  "components/tags/tag-search-field.stories.tsx": tagSearchField,
   "features/tags/dialogs/unpin-blocked-dialog.stories.tsx": unpinBlockedDialog,
   "routes/tags/tags-page.stories.ts": routesTagsPage,
   "features/images/ui/tags/assigned-tag.stories.ts": assignedTag,
@@ -144,8 +144,8 @@ const MODULES = {
   "components/images/ui/image-rows.stories.tsx": featuresImagesImageRows,
   "features/images/ui/viewer/image-viewer.stories.tsx":
     featuresImagesImageViewer,
-  "components/images/ui/tags/tag-suggestion.stories.ts": tagSuggestions,
-  "components/images/ui/tags/tag-controls.stories.tsx": tagControls,
+  "components/tags/ui/tag-suggestion.stories.ts": tagSuggestions,
+  "components/list-filters/ui/tag-rail.stories.tsx": tagControls,
   "components/images/ui/image-status-counts.stories.ts": imageStatusCounts,
   "features/images/ui/info-list.stories.ts": featuresImagesInfoList,
   "features/images/upload/upload-file-input.stories.ts": UploadFileInputStories,

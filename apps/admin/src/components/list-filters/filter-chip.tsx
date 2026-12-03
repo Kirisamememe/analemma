@@ -1,11 +1,11 @@
 import { memo, type ReactNode, type Ref } from "react";
 
 import type { FilterChoice } from "./filter-picker";
-
-import { TagChoice } from "@/components/images/ui/tags/tag-choice";
-import { useTranslate } from "@/i18n/use-translate";
+import { TagChoice } from "./ui/tag-choice";
 
 type Props = FilterChoice & {
+  /** 単位を含む、読み上げ用の件数。 */
+  description: string;
   /** 絞り込み解除後に focus を戻すボタン。 */
   ref: Ref<HTMLButtonElement>;
   /** この条件の選択を切り替える操作。 */
@@ -16,24 +16,24 @@ const FilterChipContent = ({
   id,
   name,
   count,
+  description,
   selected,
+  pinned,
   onPick,
   ref,
-}: Props): ReactNode => {
-  const t = useTranslate();
-  return (
-    <TagChoice
-      ref={ref}
-      name={name}
-      count={count}
-      selected={selected}
-      description={t("imageFilter.count", { count })}
-      onChange={() => {
-        onPick(id);
-      }}
-    />
-  );
-};
+}: Props): ReactNode => (
+  <TagChoice
+    ref={ref}
+    name={name}
+    pinned={pinned}
+    count={count}
+    selected={selected}
+    description={description}
+    onChange={() => {
+      onPick(id);
+    }}
+  />
+);
 
-/** 一覧の条件を選ぶタグと使用枚数。 */
+/** 一覧の条件を選ぶタグと件数。 */
 export const FilterChip = memo(FilterChipContent);

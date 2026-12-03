@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { UploadTextField } from "./upload-text-field";
 
-import { LibraryBand } from "@/components/images/ui/tags/library-band";
+import { LibraryBand } from "@/components/images/ui/library-band";
 import type { ImageText } from "@/features/images/detail/logic/image-text";
 
 type Values = Pick<ImageText, "title" | "description">;

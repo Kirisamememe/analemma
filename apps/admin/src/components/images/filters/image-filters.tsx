@@ -1,16 +1,14 @@
 import { type ReactNode, type RefObject, useState } from "react";
 
-import { FilterChip } from "./filter-chip";
 import { FilterConditions, type ChangeImageFilter } from "./filter-conditions";
-import { type FilterChoice, FilterPicker } from "./filter-picker";
-import { filterableTags, vanishingTagIds } from "./logic/filterable-tags";
 import { MatchCountsContext } from "./match-counts-context";
 
 import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
-import { LibraryBand } from "@/components/images/ui/tags/library-band";
-import { TagRail } from "@/components/images/ui/tags/tag-rail";
+import { toggleTag } from "@/components/list-filters/logic/tag-selection";
+import { TagFilter } from "@/components/list-filters/tag-filter";
+import { ListBand } from "@/components/list-filters/ui/list-band";
 import { ErrorState } from "@/components/states/ui/error-state";
 import { useTranslate } from "@/i18n/use-translate";
 import {
@@ -76,27 +74,7 @@ export const ImageFilters = ({
     query._tag === "Loading" || (query._tag === "Failed" && query.isRetrying);
 
   const pickTag = (id: string) => {
-    onChange((current) => {
-      if (id === "untagged") {
-        return {
-          ...current,
-          tags: current.tags === "untagged" ? [] : "untagged",
-        };
-      }
-
-      const ids = Array.isArray(current.tags) ? current.tags : [];
-
-      const nextTags = ids.includes(id)
-        ? ids.filter((tag) => tag !== id)
-        : [...ids, id];
-
-      return { ...current, tags: nextTags };
-    });
-  };
-
-  const pickVanishingTag = (id: string) => {
-    pickTag(id);
-    all.current?.focus();
+    onChange((current) => ({ ...current, tags: toggleTag(current.tags, id) }));
   };
 
   const selected = Array.isArray(options.tags) ? options.tags : [];
@@ -107,64 +85,21 @@ export const ImageFilters = ({
   let rail: ReactNode;
 
   if (tags._tag === "Loaded" && total !== undefined && untagged !== undefined) {
-    const shown = filterableTags(tags.data.tags, selected);
-    const vanishing = vanishingTagIds(shown, selected);
-
-    const pickerOf = (id: string) => {
-      if (id === "all") return onClear;
-
-      return vanishing.has(id) ? pickVanishingTag : pickTag;
-    };
-
-    const choices: FilterChoice[] = [
-      {
-        id: "untagged",
-        name: t("imageFilter.untagged"),
-        count: untagged,
-        selected: options.tags === "untagged",
-      },
-      ...shown.map(({ id, name, imageCount }) => ({
-        id,
-        name,
-        count: imageCount,
-        selected: selected.includes(id),
-      })),
-    ];
-
-    const chips = [
-      {
-        id: "all",
-        name: t("imageFilter.all"),
-        count: total,
-        selected: options.tags === undefined,
-      },
-      ...choices,
-    ];
-
     rail = (
-      <TagRail
-        title={t("imageFilter.tags")}
-        moreLabel={t("imageFilter.more")}
-        expandLabel={t("imageFilter.expand")}
-        collapseLabel={t("imageFilter.collapse")}
-        options={
-          <FilterPicker
-            choices={choices}
-            searchable={shown.length >= 7}
-            onPick={pickTag}
-          />
-        }
-        chips={chips.map((chip) => (
-          <FilterChip
-            key={chip.id}
-            id={chip.id}
-            name={chip.name}
-            count={chip.count}
-            selected={chip.selected}
-            ref={chip.id === "all" ? all : null}
-            onPick={pickerOf(chip.id)}
-          />
-        ))}
+      <TagFilter
+        tags={tags.data.tags.map(({ id, name, pinned, imageCount }) => ({
+          id,
+          name,
+          pinned,
+          count: imageCount,
+        }))}
+        selected={options.tags}
+        total={total}
+        untagged={untagged}
+        countLabel={(count) => t("imageFilter.count", { count })}
+        onPick={pickTag}
+        onClear={onClear}
+        allRef={all}
       />
     );
   }
@@ -191,16 +126,16 @@ export const ImageFilters = ({
   );
 
   return (
-    <LibraryBand variant="toolbar">
+    <ListBand variant="toolbar">
       {showFilters && (
         <>
-          <LibraryBand variant="tagRailSlot">{rail}</LibraryBand>
+          <ListBand variant="tagRailSlot">{rail}</ListBand>
           <MatchCountsContext value={matchCounts}>
             {conditions}
           </MatchCountsContext>
         </>
       )}
       {error}
-    </LibraryBand>
+    </ListBand>
   );
 };

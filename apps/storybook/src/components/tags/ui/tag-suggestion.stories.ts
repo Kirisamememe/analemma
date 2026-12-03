@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { TagSuggestion } from "@/components/images/ui/tags/tag-suggestion";
+import { TagSuggestion } from "@/components/tags/ui/tag-suggestion";
 
 const meta = {
-  title: "components/images/TagSuggestion",
+  title: "components/tags/TagSuggestion",
   component: TagSuggestion,
   args: { id: "sea", name: "海", detail: "12枚", onPick: () => undefined },
 } satisfies Meta<typeof TagSuggestion>;

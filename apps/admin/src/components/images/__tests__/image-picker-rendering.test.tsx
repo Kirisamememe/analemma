@@ -13,9 +13,9 @@ import * as actions from "../picker/selection-actions";
 import * as selectionStatus from "../picker/selection-status";
 import * as statuses from "../ui/image-status-counts";
 import * as imageTile from "../ui/image-tile";
-import * as choices from "../ui/tags/library-choices";
-import * as tagChoices from "../ui/tags/tag-choice";
 
+import * as choices from "@/components/list-filters/ui/list-choices";
+import * as tagChoices from "@/components/list-filters/ui/tag-choice";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
@@ -57,7 +57,7 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
   using footerActions = spyOn(actions, "SelectionActions");
   using filterBar = spyOn(filters, "ImageFilters");
   using chip = spyOn(tagChoices, "TagChoice");
-  using group = spyOn(choices, "LibraryChoices");
+  using group = spyOn(choices, "ListChoices");
   using statusCounts = spyOn(statuses, "ImageStatusCounts");
   using gallery = spyOn(section, "ImagesSection");
 

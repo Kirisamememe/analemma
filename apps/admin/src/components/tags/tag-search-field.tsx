@@ -28,8 +28,8 @@ export const TagSearchField = ({
       errorMessage={errorMessage}
       inputRef={inputRef}
       name="tag-query"
-      label={t("imageTagEditor.search")}
-      placeholder={t("imageTagEditor.placeholder")}
+      label={t("tagSearch.label")}
+      placeholder={t("tagSearch.placeholder")}
       value={value}
       onChange={onChange}
     />

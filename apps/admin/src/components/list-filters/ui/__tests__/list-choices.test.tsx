@@ -2,7 +2,7 @@ import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, mock, test } from "bun:test";
 
-import { LibraryChoices } from "../library-choices";
+import { ListChoices } from "../list-choices";
 
 import { renderWithI18n } from "@/testing/render-with-i18n";
 
@@ -13,7 +13,7 @@ test("並び順を直接選ぶとき、タグの条件と区別してキーボ�
   const changeOrder = mock(() => undefined);
   renderWithI18n(
     <>
-      <LibraryChoices
+      <ListChoices
         variant="match"
         label="タグの絞り込み条件"
         options={[
@@ -23,7 +23,7 @@ test("並び順を直接選ぶとき、タグの条件と区別してキーボ�
         value="all"
         onChange={() => {}}
       />
-      <LibraryChoices
+      <ListChoices
         variant="order"
         label="並べ替え"
         options={[
@@ -53,7 +53,7 @@ test("並べ替えアイコンで現在の順を確認し、候補を選ぶと�
   const user = userEvent.setup();
   const changeOrder = mock(() => undefined);
   renderWithI18n(
-    <LibraryChoices
+    <ListChoices
       variant="order"
       label="並べ替え"
       options={[

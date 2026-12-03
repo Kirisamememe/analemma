@@ -1,9 +1,15 @@
-import type { Tag } from "@/queries/tags-query";
+/** 一覧の絞り込みに出すタグ。 */
+type CountedTag = {
+  /** タグの ID。 */
+  id: string;
+  /** タグが付いている件数。 */
+  count: number;
+};
 
-const isUsed = ({ imageCount }: Tag): boolean => imageCount > 0;
+const isUsed = ({ count }: CountedTag): boolean => count > 0;
 
-/** 画像の一覧の絞り込みに出すタグ。 */
-export const filterableTags = (
+/** 一覧の絞り込みに出すタグ。 */
+export const shownTags = <Tag extends CountedTag>(
   tags: readonly Tag[],
   selected: readonly string[],
 ): readonly Tag[] =>
@@ -11,7 +17,7 @@ export const filterableTags = (
 
 /** 選択を外すと、絞り込みに出なくなるタグの ID。 */
 export const vanishingTagIds = (
-  tags: readonly Tag[],
+  tags: readonly CountedTag[],
   selected: readonly string[],
 ): ReadonlySet<string> =>
   new Set(

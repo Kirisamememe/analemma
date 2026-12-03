@@ -46,7 +46,7 @@ export const ImageStatusCounts = ({
     return (
       <div
         key={status}
-        className="inline-flex min-w-0 items-center gap-1 whitespace-nowrap @max-xs/library:gap-0.5"
+        className="inline-flex min-w-0 items-center gap-1 whitespace-nowrap @max-xs/conditions:gap-0.5"
       >
         <dt title={full} className="min-w-0 truncate">
           {term}
@@ -75,7 +75,7 @@ export const ImageStatusCounts = ({
           className={typography({
             role: "caption",
             className:
-              "flex min-w-0 items-center gap-3 text-fg-muted @max-sm/library:gap-2 @max-xs/library:gap-1",
+              "flex min-w-0 items-center gap-3 text-fg-muted @max-sm/conditions:gap-2 @max-xs/conditions:gap-1",
           })}
         >
           {terms}

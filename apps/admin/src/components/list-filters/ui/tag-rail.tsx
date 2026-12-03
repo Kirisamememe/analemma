@@ -11,6 +11,13 @@ import { TagPopover } from "@analemma/ui/primitives/collections/tag-popover";
 import { Tooltip } from "@analemma/ui/primitives/overlays";
 import { tv } from "@analemma/ui/tv";
 
+const pixels = (value: string): number => Number(value.replace("px", "")) || 0;
+
+const rail = tv({
+  base: ["relative flex min-w-0 items-center gap-2 @max-sm:gap-1", "-mx-1 p-1"],
+  variants: { expanded: { true: "flex-wrap", false: "overflow-x-clip" } },
+});
+
 const chip = tv({
   base: "inline-flex max-w-full min-w-0 shrink-0 *:max-w-full @max-sm:*:px-2",
   variants: { hidden: { true: "invisible absolute inset-s-0 top-0" } },
@@ -65,12 +72,16 @@ export const TagRail = ({
     ];
 
     const measure = () => {
-      const width = row.getBoundingClientRect().width;
+      const style = getComputedStyle(row);
 
-      if (!width) return;
+      const padding =
+        pixels(style.paddingInlineStart) + pixels(style.paddingInlineEnd);
 
-      const gap =
-        Number(getComputedStyle(row).columnGap.replace("px", "")) || 0;
+      const width = row.getBoundingClientRect().width - padding;
+
+      if (width <= 0) return;
+
+      const gap = pixels(style.columnGap);
 
       const available = width - menu.getBoundingClientRect().width - gap;
       let used = 0;
@@ -112,11 +123,7 @@ export const TagRail = ({
   };
 
   return (
-    <section
-      className="relative flex min-w-0 flex-wrap items-center gap-2 py-1 @max-sm:gap-1"
-      aria-label={title}
-      ref={attach}
-    >
+    <section className={rail({ expanded })} aria-label={title} ref={attach}>
       {chips.slice(0, cut).map((tag) => (
         <span key={tag.key} className={chip()}>
           {tag}

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { searchChoices } from "@/components/images/filters/logic/search-choices";
+import { searchChoices } from "@/components/list-filters/logic/search-choices";
 
 const choices = ["山", "海岸", "海"].map((name) => ({ name }));
 

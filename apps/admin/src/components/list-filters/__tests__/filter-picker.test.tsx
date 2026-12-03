@@ -10,8 +10,16 @@ import { renderWithI18n } from "@/testing/render-with-i18n";
 
 afterEach(cleanup);
 
+const countLabel = (count: number) => `${String(count)}件`;
+
 const toChoices = (names: readonly string[]) =>
-  names.map((name) => ({ name, id: name, count: 1, selected: false }));
+  names.map((name) => ({
+    name,
+    id: name,
+    count: 1,
+    selected: false,
+    pinned: false,
+  }));
 
 test("タグ名で候補を絞って選び、一致する候補が無ければ知らせる", async () => {
   const picked: string[] = [];
@@ -25,10 +33,16 @@ test("タグ名で候補を絞って選び、一致する候補が無ければ�
     id: name,
     count: 1,
     selected: false,
+    pinned: false,
   }));
 
   renderWithI18n(
-    <FilterPicker choices={choices} searchable onPick={choose} />,
+    <FilterPicker
+      choices={choices}
+      searchable
+      countLabel={countLabel}
+      onPick={choose}
+    />,
     "ja",
   );
   const user = userEvent.setup();
@@ -50,10 +64,16 @@ test("検索結果に残るタグの候補を入力のたびに描き直さな�
     name,
     count: 1,
     selected: false,
+    pinned: false,
   }));
 
   renderWithI18n(
-    <FilterPicker choices={choices} searchable onPick={() => undefined} />,
+    <FilterPicker
+      choices={choices}
+      searchable
+      countLabel={countLabel}
+      onPick={() => undefined}
+    />,
     "ja",
   );
 
@@ -77,6 +97,7 @@ test("検索中に候補が7件から6件に減って検索欄が無くなった
     <FilterPicker
       choices={toChoices(names)}
       searchable
+      countLabel={countLabel}
       onPick={() => undefined}
     />,
     "ja",
@@ -93,6 +114,7 @@ test("検索中に候補が7件から6件に減って検索欄が無くなった
     <FilterPicker
       choices={toChoices(names.slice(0, 6))}
       searchable={false}
+      countLabel={countLabel}
       onPick={() => undefined}
     />,
   );

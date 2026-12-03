@@ -14,10 +14,10 @@ const item = tv({
       match: [
         "h-full gap-1 rounded-full px-3",
         "has-checked:bg-surface-raised has-checked:text-fg has-checked:shadow-control",
-        "@max-md/library:px-2",
+        "@max-md/conditions:px-2",
       ],
       order: [
-        "min-h-8 rounded-xs px-1 @max-md/library:px-0",
+        "min-h-8 rounded-xs px-1 @max-md/conditions:px-0",
         "hover:text-fg has-checked:text-fg",
       ],
     },
@@ -38,7 +38,7 @@ const orderText = tv({
 });
 
 /** 一覧の条件か並び順から選べる値。 */
-export type LibraryOption<Value extends string> = {
+export type ListOption<Value extends string> = {
   /** 選択肢の値。 */
   value: Value;
   /** 画面に表示する名前。 */
@@ -48,12 +48,12 @@ export type LibraryOption<Value extends string> = {
 };
 
 type Props<Value extends string> = {
-  /** タグの条件か、画像の並び順か。 */
+  /** タグの条件か、一覧の並び順か。 */
   variant: "match" | "order";
   /** 同じ条件を選ぶ radio の名前。 */
   name: string;
   /** 選択肢の表示。 */
-  option: LibraryOption<Value>;
+  option: ListOption<Value>;
   /** この選択肢を選んでいるか。 */
   selected: boolean;
   /** 読み上げ用の ID を渡して表示する件数。 */
@@ -63,7 +63,7 @@ type Props<Value extends string> = {
 };
 
 /** 一覧の条件か並び順を選ぶ radio。 */
-export const LibraryRadio = <Value extends string>({
+export const ListRadio = <Value extends string>({
   variant,
   name,
   option,
@@ -73,8 +73,8 @@ export const LibraryRadio = <Value extends string>({
 }: Props<Value>): ReactNode => {
   const text = option.shortLabel ? (
     <>
-      <span className="@max-sm/library:sr-only">{option.label}</span>
-      <span aria-hidden="true" className="hidden @max-sm/library:inline">
+      <span className="@max-sm/conditions:sr-only">{option.label}</span>
+      <span aria-hidden="true" className="hidden @max-sm/conditions:inline">
         {option.shortLabel}
       </span>
     </>

@@ -18,7 +18,7 @@ import {
   useApiMutation,
   useApiQuery,
 } from "@/api/server-state/server-state";
-import { LibraryBand } from "@/components/images/ui/tags/library-band";
+import { LibraryBand } from "@/components/images/ui/library-band";
 import { QueryContent } from "@/components/query-content";
 import { useTranslate } from "@/i18n/use-translate";
 import {

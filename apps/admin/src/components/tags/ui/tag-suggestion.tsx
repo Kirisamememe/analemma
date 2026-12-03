@@ -9,10 +9,12 @@ type Props = {
   id: string;
   /** 候補に表示するタグ名。 */
   name: string;
-  /** タグを使っている画像の枚数。 */
+  /** タグを使っている件数。 */
   detail: ReactNode;
   /** 絞り込みでの選択状態。 */
   selected?: boolean;
+  /** 固定タグか。 */
+  pinned?: boolean;
   /** タグの変更ができないか。 */
   isDisabled?: boolean | undefined;
   /** このタグを選ぶ操作。 */
@@ -24,10 +26,13 @@ const SuggestionContent = ({
   name,
   detail,
   selected,
+  pinned = false,
   isDisabled = false,
   onPick,
 }: Props): ReactNode => {
   const description = useId();
+  const mark = pinned ? "pin" : "tag";
+
   return (
     <Button
       aria-label={name}
@@ -40,7 +45,7 @@ const SuggestionContent = ({
         onPick(id, name);
       }}
     >
-      <Icon name={selected === true ? "check" : "tag"} size="sm" />
+      <Icon name={selected === true ? "check" : mark} size="sm" />
       <span className="min-w-0 grow truncate text-start">
         <Text as="span" variant="label">
           {name}
@@ -53,5 +58,5 @@ const SuggestionContent = ({
   );
 };
 
-/** タグ名と使用枚数で候補を選ぶ行。 */
+/** タグ名と件数で候補を選ぶ行。 */
 export const TagSuggestion = memo(SuggestionContent);

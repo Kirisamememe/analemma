@@ -6,25 +6,25 @@ import { Icon } from "@analemma/ui/primitives/graphics";
 import { ListBoxPopover } from "@analemma/ui/primitives/overlays";
 import { tv } from "@analemma/ui/tv";
 
-import { LibraryRadio, type LibraryOption } from "./library-radio";
+import { ListRadio, type ListOption } from "./list-radio";
 
 const group = tv({
   base: "inline-flex shrink-0 items-center",
   variants: {
     variant: {
       match: "h-control-sm rounded-full bg-surface-inset p-0.5",
-      order: "ms-auto gap-4 md:gap-2 @max-sm/library:hidden",
+      order: "ms-auto gap-4 md:gap-2 @max-sm/conditions:hidden",
     },
   },
 });
 
 type Props<Value extends string> = {
-  /** タグの条件か、画像の並び順か。 */
+  /** タグの条件か、一覧の並び順か。 */
   variant: "match" | "order";
   /** 選択肢のまとまりの名前。 */
   label: string;
   /** 直接選べる値と表示名。 */
-  options: readonly LibraryOption<Value>[];
+  options: readonly ListOption<Value>[];
   /** 読み上げ用の ID を渡して表示する件数。 */
   renderCount?: (value: Value, id: string) => ReactNode;
   /** 選んでいる値。 */
@@ -34,7 +34,7 @@ type Props<Value extends string> = {
 };
 
 /** 一覧で条件や並び順を直接切り替える操作。 */
-export const LibraryChoices = <Value extends string>({
+export const ListChoices = <Value extends string>({
   variant,
   label,
   options,
@@ -45,7 +45,7 @@ export const LibraryChoices = <Value extends string>({
   const name = useId();
 
   const items = options.map((option) => (
-    <LibraryRadio
+    <ListRadio
       key={option.value}
       option={option}
       variant={variant}
@@ -60,7 +60,7 @@ export const LibraryChoices = <Value extends string>({
     <fieldset className={group({ variant })}>
       <legend className="sr-only">{label}</legend>
       {variant === "order" && (
-        <span className="text-fg-muted @max-md/library:hidden">
+        <span className="text-fg-muted @max-md/conditions:hidden">
           <Icon name="arrow-down-wide-narrow" size="sm" />
         </span>
       )}
@@ -82,7 +82,7 @@ export const LibraryChoices = <Value extends string>({
   return (
     <>
       {inline}
-      <div className="ms-auto hidden shrink-0 @max-sm/library:block">
+      <div className="ms-auto hidden shrink-0 @max-sm/conditions:block">
         <SelectRoot
           aria-label={label}
           value={value}
