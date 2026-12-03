@@ -25,14 +25,14 @@ test("絞り込みと並び順を更新でき、解除で並び順を保った�
       ...current,
       tags: [sky, sea],
       match: "all",
-      order: "title",
+      order: "taken",
     }));
   });
 
   expect(result.current.options).toEqual({
     tags: [sea, sky],
     match: "all",
-    order: "title",
+    order: "taken",
   });
   expect(result.current.change).toBe(initialChange);
   expect(result.current.clear).toBe(initialClear);
@@ -41,7 +41,7 @@ test("絞り込みと並び順を更新でき、解除で並び順を保った�
     result.current.clear();
   });
 
-  expect(result.current.options).toEqual({ order: "title" });
+  expect(result.current.options).toEqual({ order: "taken" });
   expect(document.activeElement).toBe(button);
 
   const afterClear = result.current.options;

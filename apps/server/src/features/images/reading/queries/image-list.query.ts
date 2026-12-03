@@ -4,7 +4,6 @@ import {
   and,
   asc,
   desc,
-  eq,
   gt,
   lt,
   sql,
@@ -36,8 +35,8 @@ type PageRange = ListInput & {
 type Anchor = {
   /** 並びの基準になる画像の ID。 */
   readonly id: string | SQLWrapper;
-  /** 並びの基準になる画像のタイトル。 */
-  readonly title: string | null | SQLWrapper;
+  /** 並びの基準になる画像の撮影日時(時差を含まない現地の日時)。 */
+  readonly takenAt: string | null | SQLWrapper;
 };
 
 /** タグの条件に合う画像を選ぶ SQL の条件。 */
@@ -47,18 +46,18 @@ export const matchImageTags = (
 ): SQL | undefined =>
   matchTagFilter(db, { ...filter, ownerId: image.id, resource: "image" });
 
-const titleKey = (title: Anchor["title"]): SQL =>
-  sql`coalesce(${title}::text, '無題') collate "image_title_ja"`;
-
 /** 一覧を指定した向きに読むときの並び順。 */
 export const orderImages = (order: Order, direction: Direction): SQL[] => {
   const byId = direction === "after" ? desc(image.id) : asc(image.id);
 
-  if (order !== "title") return [byId];
+  if (order !== "taken") return [byId];
 
-  const title = titleKey(image.title);
+  const byTakenAt =
+    direction === "after"
+      ? sql`${image.takenAt} desc nulls last`
+      : sql`${image.takenAt} asc nulls first`;
 
-  return [direction === "after" ? asc(title) : desc(title), byId];
+  return [byTakenAt, byId];
 };
 
 /** 基準の画像の手前または先にある画像を選ぶ SQL の条件。 */
@@ -69,13 +68,13 @@ export const seekImages = (
   const after = direction === "after";
   const byId = after ? lt(image.id, anchor.id) : gt(image.id, anchor.id);
 
-  if (order !== "title") return byId;
+  if (order !== "taken") return byId;
 
-  const title = titleKey(image.title);
-  const boundary = titleKey(anchor.title);
-  const byTitle = after ? gt(title, boundary) : lt(title, boundary);
+  const boundary = sql`${anchor.takenAt}::timestamp`;
 
-  return sql`(${byTitle} or (${eq(title, boundary)} and ${byId}))`;
+  return after
+    ? sql`((${boundary} is not null and (${image.takenAt} is null or ${image.takenAt} < ${boundary} or (${image.takenAt} = ${boundary} and ${byId}))) or (${boundary} is null and ${image.takenAt} is null and ${byId}))`
+    : sql`((${boundary} is not null and (${image.takenAt} > ${boundary} or (${image.takenAt} = ${boundary} and ${byId}))) or (${boundary} is null and (${image.takenAt} is not null or ${byId})))`;
 };
 
 /** タグの条件に合う画像を cursor の先から指定した件数だけ読む。 */

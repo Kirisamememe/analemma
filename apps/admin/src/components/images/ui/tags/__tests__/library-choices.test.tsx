@@ -27,10 +27,10 @@ test("並び順を直接選ぶとき、タグの条件と区別してキーボ�
         variant="order"
         label="並べ替え"
         options={[
-          { value: "added", label: "追加順" },
-          { value: "title", label: "タイトル順" },
+          { value: "uploaded", label: "アップロード順" },
+          { value: "taken", label: "撮影日時順" },
         ]}
-        value="added"
+        value="uploaded"
         onChange={changeOrder}
       />
     </>,
@@ -40,10 +40,10 @@ test("並び順を直接選ぶとき、タグの条件と区別してキーボ�
   await user.tab();
   await user.tab();
   expect(document.activeElement).toBe(
-    group.getByRole("radio", { name: "追加順", checked: true }),
+    group.getByRole("radio", { name: "アップロード順", checked: true }),
   );
   await user.keyboard("{ArrowRight}");
-  expect(changeOrder).toHaveBeenCalledWith("title");
+  expect(changeOrder).toHaveBeenCalledWith("taken");
   expect(
     screen.getByRole("radio", { name: "すべて含む", checked: true }),
   ).toBeDefined();
@@ -57,19 +57,22 @@ test("並べ替えアイコンで現在の順を確認し、候補を選ぶと�
       variant="order"
       label="並べ替え"
       options={[
-        { value: "added", label: "追加順" },
-        { value: "title", label: "タイトル順" },
+        { value: "uploaded", label: "アップロード順" },
+        { value: "taken", label: "撮影日時順" },
       ]}
-      value="added"
+      value="uploaded"
       onChange={changeOrder}
     />,
   );
   const trigger = screen.getByRole("button", { name: /並べ替え/v });
   await user.click(trigger);
   expect(
-    await screen.findByRole("option", { name: "追加順", selected: true }),
+    await screen.findByRole("option", {
+      name: "アップロード順",
+      selected: true,
+    }),
   ).toBeDefined();
-  await user.click(screen.getByRole("option", { name: "タイトル順" }));
-  expect(changeOrder).toHaveBeenCalledWith("title");
+  await user.click(screen.getByRole("option", { name: "撮影日時順" }));
+  expect(changeOrder).toHaveBeenCalledWith("taken");
   expect(document.activeElement).toBe(trigger);
 });

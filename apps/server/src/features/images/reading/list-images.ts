@@ -14,24 +14,26 @@ export const listImages = adminProcedures.images.list.handler(
         });
 
         const page = rows.slice(0, input.limit);
-        const last = page.at(-1);
-
-        const nextCursor =
-          last === undefined || rows.length <= input.limit
-            ? null
-            : input.order === "title"
-              ? `${last.id}:${last.title ?? ""}`
-              : last.id;
 
         const relations = await readImageRelations(
           tx,
           page.map(({ id }) => id),
         );
 
-        return {
-          images: page.map((row) => toAdminImage(row, relations.get(row.id))),
-          nextCursor,
-        };
+        const images = page.map((row) =>
+          toAdminImage(row, relations.get(row.id)),
+        );
+
+        const last = images.at(-1);
+
+        const nextCursor =
+          last === undefined || rows.length <= input.limit
+            ? null
+            : input.order === "taken"
+              ? `${last.id}:${last.takenAt ?? ""}`
+              : last.id;
+
+        return { images, nextCursor };
       },
       { isolationLevel: "repeatable read", accessMode: "read only" },
     ),

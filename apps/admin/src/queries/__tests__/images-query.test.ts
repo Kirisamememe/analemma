@@ -159,10 +159,10 @@ describe("settleListedImage", () => {
 describe("imagePickerKey", () => {
   test("既定の条件では IMAGE_PICKER_KEY を、絞り込みや並べ替えがあれば同じ接頭辞のキーを返す", () => {
     expect(imagePickerKey({})).toBe(IMAGE_PICKER_KEY);
-    expect(imagePickerKey({ order: "title" })).toEqual([
+    expect(imagePickerKey({ order: "taken" })).toEqual([
       ...IMAGE_PICKER_KEY,
       "filtered",
-      { order: "title" },
+      { order: "taken" },
     ]);
     expect(imagePickerKey({ tags: "untagged" })).toEqual([
       ...IMAGE_PICKER_KEY,
@@ -176,7 +176,7 @@ describe("settleImageLists", () => {
   test("変換中のままなら、どの一覧にも触れず、変換を終えていたら、一覧と画像を選ぶ Dialog の一覧のその画像を差し替える", async () => {
     const { converting, page } = listedImages();
     const client = new QueryClient();
-    const filteredPicker = imagePickerKey({ order: "title" });
+    const filteredPicker = imagePickerKey({ order: "taken" });
     const keys = [IMAGES_QUERY_KEY, IMAGE_PICKER_KEY, filteredPicker];
 
     for (const key of keys) {

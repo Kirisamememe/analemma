@@ -62,48 +62,62 @@ describe("画像一覧の絞り込みと並び順", () => {
     ]);
   });
 
-  test("タイトル中の数字を数値として比べ、等しいタイトルと「無題」は追加順を保ち、cursor の画像を消しても続きを読めること", async () => {
+  test("撮影日時順は現地の日時降順と同値内の ID 降順で並び、撮影日時の有無をまたぐページ送りと cursor 削除後の続きを読めること", async () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);
 
-    const titles = ["写真10", "写真2", "写真02", "無題", null, "写真:1"];
-
     const [
-      ten = "",
-      two = "",
-      padded = "",
-      named = "",
-      untitled = "",
-      colon = "",
-    ] = await insertImages(
-      server,
-      titles.map((title) => ({ title })),
-    );
+      noDateOld = "",
+      sameOlder = "",
+      sameNewer = "",
+      withFraction = "",
+      differentOffset = "",
+      noDateNew = "",
+    ] = await insertImages(server, [
+      { takenAt: null },
+      { takenAt: "2025-05-01 10:00:00", takenAtOffsetMinutes: 540 },
+      { takenAt: "2025-05-01 10:00:00", takenAtOffsetMinutes: -300 },
+      { takenAt: "2025-05-01 10:00:00.25", takenAtOffsetMinutes: 0 },
+      { takenAt: "2025-05-01 12:00:00", takenAtOffsetMinutes: -480 },
+      { takenAt: null },
+    ]);
 
     const { list, delete: remove } = server.client.admin.images;
-    const first = await list({ order: "title", limit: 1 });
-    expect(ids(first)).toEqual([colon]);
+    const first = await list({ order: "taken", limit: 1 });
+    expect(ids(first)).toEqual([differentOffset]);
 
-    await remove({ id: colon });
+    await remove({ id: differentOffset });
 
     const second = await list({
-      order: "title",
+      order: "taken",
       cursor: first.nextCursor ?? "",
+      limit: 2,
+    });
+
+    expect(ids(second)).toEqual([withFraction, sameNewer]);
+
+    const third = await list({
+      order: "taken",
+      cursor: second.nextCursor ?? "",
       limit: 1,
     });
 
-    expect(ids(second)).toEqual([padded]);
+    expect(ids(third)).toEqual([sameOlder]);
 
-    const third = await list({
-      order: "title",
-      cursor: second.nextCursor ?? "",
-      limit: 3,
+    const acrossNull = await list({
+      order: "taken",
+      cursor: third.nextCursor ?? "",
+      limit: 1,
     });
 
-    expect(ids(third)).toEqual([two, ten, untitled]);
+    expect(ids(acrossNull)).toEqual([noDateNew]);
 
-    const last = await list({ order: "title", cursor: third.nextCursor ?? "" });
-    expect(ids(last)).toEqual([named]);
+    const last = await list({
+      order: "taken",
+      cursor: acrossNull.nextCursor ?? "",
+    });
+
+    expect(ids(last)).toEqual([noDateOld]);
     expect(last.nextCursor).toBeNull();
   });
 
@@ -113,14 +127,41 @@ describe("画像一覧の絞り込みと並び順", () => {
     const id = crypto.randomUUID();
     const list = server.client.admin.images.list;
 
-    expect(await catchErrorCode(list({ order: "title", cursor: id }))).toBe(
-      "BAD_REQUEST",
-    );
-    expect(await catchErrorCode(list({ cursor: `${id}:写真` }))).toBe(
+    expect(await catchErrorCode(list({ order: "taken", cursor: id }))).toBe(
       "BAD_REQUEST",
     );
     expect(
-      await catchErrorCode(list({ order: "title", cursor: "a:写真" })),
+      await catchErrorCode(list({ cursor: `${id}:2025-05-01T10:00:00` })),
+    ).toBe("BAD_REQUEST");
+    expect(
+      await catchErrorCode(
+        list({ order: "uploaded", cursor: `${id}:2025-05-01T10:00:00` }),
+      ),
+    ).toBe("BAD_REQUEST");
+    expect(
+      await catchErrorCode(
+        list({ order: "taken", cursor: "a:2025-05-01T10:00:00" }),
+      ),
+    ).toBe("BAD_REQUEST");
+    expect(
+      await catchErrorCode(
+        list({ order: "taken", cursor: `${id}:not-a-date` }),
+      ),
+    ).toBe("BAD_REQUEST");
+    expect(
+      await catchErrorCode(
+        list({ order: "taken", cursor: `${id}:0000-01-01T00:00:00` }),
+      ),
+    ).toBe("BAD_REQUEST");
+    expect(
+      await catchErrorCode(
+        list({ order: "taken", cursor: `${id}:2025-05-01T10:00:00Z` }),
+      ),
+    ).toBe("BAD_REQUEST");
+    expect(
+      await catchErrorCode(
+        list({ order: "taken", cursor: `${id}:2025-05-01T10:00:00+09:00` }),
+      ),
     ).toBe("BAD_REQUEST");
     expect(await catchErrorCode(list({ tags: ["夕日"] }))).toBe("BAD_REQUEST");
   });

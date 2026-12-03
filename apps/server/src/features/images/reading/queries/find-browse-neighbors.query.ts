@@ -21,7 +21,7 @@ export const findBrowseNeighbors = async (
     db
       .select({
         id: image.id,
-        title: image.title,
+        takenAt: image.takenAt,
         matches: (matches ?? sql`true`).as("matches"),
       })
       .from(image)

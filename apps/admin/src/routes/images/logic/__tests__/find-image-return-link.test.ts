@@ -12,7 +12,7 @@ test("同じ href のリンクがあれば、一覧の途中でもその画像�
   ).toBe(links[1]);
 });
 
-test("元の画像が無ければ、タイトル順でも同じ位置の画像に戻る", () => {
+test("元の画像が無ければ、撮影日時順でも同じ位置の画像に戻る", () => {
   expect(findImageReturnLink(links, { href: "/images/1", index: 1 })).toBe(
     links[1],
   );

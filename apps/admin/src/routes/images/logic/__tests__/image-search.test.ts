@@ -10,12 +10,12 @@ test("選択順や ID の大文字と小文字が違っても同じ絞り込み�
     imageSearch({
       tags: [winter, coast.toUpperCase(), coast],
       match: "all",
-      order: "title",
+      order: "taken",
     }),
   ).toEqual({
     tags: [coast, winter],
     match: "all",
-    order: "title",
+    order: "taken",
   });
 });
 

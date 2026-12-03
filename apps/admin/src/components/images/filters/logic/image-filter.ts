@@ -39,7 +39,7 @@ export const normalizeImageFilter = (
   return {
     ...(hasTags && { tags }),
     ...(tags !== "untagged" && next.match === "all" && { match: "all" }),
-    ...(next.order === "title" && { order: "title" }),
+    ...(next.order === "taken" && { order: "taken" }),
   };
 };
 

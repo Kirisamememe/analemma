@@ -60,7 +60,7 @@ export const MatchingAllTags: Story = {
       new URLSearchParams({
         tags: JSON.stringify(tags.slice(0, 2).map(({ id }) => id)),
         match: "all",
-        order: "title",
+        order: "taken",
       }).toString(),
     createRoutes: tagged,
   },
