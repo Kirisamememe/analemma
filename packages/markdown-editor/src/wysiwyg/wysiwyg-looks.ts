@@ -18,6 +18,7 @@ import { focused, setFocused } from "./focus";
 import { definitions } from "./looks/definitions";
 import { listPrefix } from "./looks/list-number";
 import type { Look } from "./looks/look";
+import { lookRanges } from "./looks/look-ranges";
 import { planLooks } from "./looks/plan-looks";
 import { widgetOf } from "./widgets";
 
@@ -51,7 +52,16 @@ const build = (view: EditorView): DecorationSet =>
   Decoration.set(
     planLooks({
       state: view.state,
-      ranges: view.visibleRanges,
+      ranges: lookRanges({
+        viewport: view.viewport,
+        visible: view.visibleRanges,
+        cursors: [
+          view.state.selection.main.anchor,
+          view.state.selection.main.head,
+        ],
+        length: view.state.doc.length,
+        lineAt: (position) => view.lineBlockAt(position),
+      }),
       focused: view.state.field(focused),
       definitions: view.state.field(definitions),
       drawings: view.state.field(directiveDrawings),
