@@ -253,7 +253,7 @@ test("画像を追加で落としても入力中の画像と説明を保ち、�
   ]);
 });
 
-test("既定のファイル名タイトルはそのまま保存され、空にして完了すると無題として保存する", async () => {
+test("既定のタイトルはそのまま保存され、空にして完了すると null で保存する", async () => {
   const server = createImageRoutes([]);
   const { calls } = renderApp({ path: "/images", routes: server.routes });
   await dropImages("DSC01234.jpg", "DSC01235.jpg");

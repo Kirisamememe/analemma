@@ -14,10 +14,12 @@ export const uploadImage = adminProcedures.images.upload.handler(
       throw errors.UNSUPPORTED_FORMAT();
     }
 
-    const image = await receivePhoto(context, {
-      bytes,
-      title: defaultImageTitle(input.photo.name),
-    });
+    const title =
+      input.title === undefined
+        ? defaultImageTitle(input.photo.name)
+        : input.title;
+
+    const image = await receivePhoto(context, { bytes, title });
 
     startPendingConversion(context, image.id);
     context.logger.write({

@@ -16,12 +16,21 @@ describe("uploadImage", () => {
     const { api } = createFakeApi(createImageRoutes([]).routes);
 
     const added = await uploadImage(api, {
-      file: new File(["x"], "a.jpg", { type: "image/jpeg" }),
+      file: new File(["x"], '24" monitor.jpg', { type: "image/jpeg" }),
     });
 
     expect(added).toMatchObject({
       _tag: "Added",
-      image: { status: "published" },
+      image: { status: "published", title: '24" monitor' },
+    });
+
+    const unnamed = await uploadImage(api, {
+      file: new File(["x"], ".jpg", { type: "image/jpeg" }),
+    });
+
+    expect(unnamed).toMatchObject({
+      _tag: "Added",
+      image: { status: "published", title: null },
     });
     expect(
       await uploadImage(api, {

@@ -1,3 +1,5 @@
+import { defaultImageTitle } from "@analemma/contract";
+
 import { isUnavailable } from "@/api/api-errors";
 import type { ApiClient, UploadProgressCallback } from "@/api/api-types";
 import { callApi } from "@/api/call-api";
@@ -16,7 +18,7 @@ const send = async (
   try {
     return await callApi(
       api.admin.images.upload(
-        { photo: file },
+        { photo: file, title: defaultImageTitle(file.name) },
         { context: { onUploadProgress } },
       ),
       ["UNSUPPORTED_FORMAT", "UNAUTHORIZED"],

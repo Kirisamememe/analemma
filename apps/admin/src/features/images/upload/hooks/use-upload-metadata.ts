@@ -32,7 +32,7 @@ const EMPTY: UploadMetadata = { title: "", description: "", tags: [] };
 const FIELDS = ["title", "description"] as const;
 
 type Entry = {
-  /** 最初に自動入力した値。 */
+  /** 変更の有無を比べる基準の初期値。 */
   readonly initial: UploadMetadata;
   /** 管理者が入力した値。 */
   readonly values: UploadMetadata;

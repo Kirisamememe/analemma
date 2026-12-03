@@ -246,13 +246,13 @@ export const createImageRoutes = (
       ),
       "admin/images/upload": handle(
         "admin/images/upload",
-        ({ photo: file }) => {
+        ({ photo: file, title }) => {
           if (!isImageFile(file)) {
             return { error: "UNSUPPORTED_FORMAT" };
           }
 
           const image = create({
-            title: defaultImageTitle(file.name),
+            title: title === undefined ? defaultImageTitle(file.name) : title,
             ...uploaded,
           });
 

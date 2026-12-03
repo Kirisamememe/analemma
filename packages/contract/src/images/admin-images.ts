@@ -101,7 +101,12 @@ export const images = {
       summary:
         "写真1枚を受け取り、撮影の情報を持つ、変換を待つ画像を作る(変換を終えると公開になる)",
     })
-    .input(z.object({ photo: photoFile }))
+    .input(
+      z.object({
+        photo: photoFile,
+        title: imageTitle.nullable().optional(),
+      }),
+    )
     .output(adminImage),
   neighbors: adminAccess
     .errors({ NOT_FOUND: { status: 404 } })

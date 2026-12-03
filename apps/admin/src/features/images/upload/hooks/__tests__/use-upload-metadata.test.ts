@@ -106,24 +106,25 @@ test("画像ごとの入力を残し、全ての欄が正しくなるまで保�
   expect(updates).toEqual([]);
 });
 
-test("既定のファイル名タイトルを空にすると変更ありになり、完了すると null で保存し、再送後も既定値との差分で保存する", async () => {
-  const { first, result, updates, done, server } = await setup();
+test("既定のタイトルを空にすると変更ありになり、完了すると null で保存し、再送後も既定値との差分で保存する", async () => {
+  const { first, second, result, updates, done, server } = await setup();
 
   act(() => {
     result.current.change(1, { title: "" });
+    result.current.change(2, { description: "夕暮れ" });
   });
   expect(result.current.isDirty()).toBe(true);
   act(() => {
     result.current.finish();
   });
   await waitFor(() => {
-    expect(done).toHaveBeenCalledTimes(1);
+    expect(result.current.error).toEqual({ id: 2, reason: "failed" });
   });
-  expect(updates).toEqual([first.id]);
+  expect(updates).toEqual([first.id, second.id]);
   expect(server.images()[0]?.title).toBeNull();
+  expect(result.current.hasChanges(1)).toBe(false);
 
   act(() => {
-    result.current.change(1, { title: "" });
     result.current.forgetSaved(1);
   });
   expect(result.current.hasChanges(1)).toBe(true);
@@ -131,9 +132,9 @@ test("既定のファイル名タイトルを空にすると変更ありにな�
     result.current.finish();
   });
   await waitFor(() => {
-    expect(done).toHaveBeenCalledTimes(2);
+    expect(done).toHaveBeenCalledTimes(1);
   });
-  expect(updates).toEqual([first.id, first.id]);
+  expect(updates).toEqual([first.id, second.id, first.id, second.id]);
 });
 
 test("追加できた画像の変更を保存し、途中で失敗したら入力を直して残りだけを送り直せる", async () => {
