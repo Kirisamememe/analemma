@@ -17,6 +17,8 @@ import {
 } from "../directories";
 import { readGlossary } from "../glossary";
 import { findBannedTerms } from "../glossary-search";
+import { findOutwardImports } from "../imports/self-contained-imports";
+import { findTestOnlyImports } from "../imports/test-only-imports";
 import { loadPrivateNames } from "../private-name-list";
 import { findPrivateNames } from "../private-names";
 import { extractProse, hasProse } from "../prose";
@@ -28,7 +30,6 @@ import {
   SOFT_LIMIT_RULE,
   checkSourceFile,
 } from "../source-file";
-import { findTestOnlyImports } from "../test-only-imports";
 
 const repoRoot = join(import.meta.dirname, "../../..");
 const INTENTIONALLY_BROKEN = "tooling/lint/fixtures/invalid/";
@@ -231,6 +232,17 @@ test("テストの外のファイルが、テストだけのフォルダから i
   expect(
     sourcePaths.flatMap((path) =>
       findTestOnlyImports({
+        path,
+        text: readFileSync(join(repoRoot, path), "utf8"),
+      }).map((target) => `${path}: ${target}`),
+    ),
+  ).toEqual([]);
+});
+
+test("外を import しないフォルダのファイルが、フォルダの外から import していないこと", () => {
+  expect(
+    sourcePaths.flatMap((path) =>
+      findOutwardImports({
         path,
         text: readFileSync(join(repoRoot, path), "utf8"),
       }).map((target) => `${path}: ${target}`),
