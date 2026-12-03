@@ -8,8 +8,45 @@ const VERTICAL = new Set([
   "lineHeight",
   "height",
   "paddingTop",
+  "paddingBottom",
   "paddingBlock",
+  "marginTop",
+  "marginBottom",
+  "marginBlock",
 ]);
+
+const SHORTHAND = new Set(["padding", "margin"]);
+
+const tokens = (value: string): string[] => {
+  const parts = [""];
+  let depth = 0;
+
+  for (const char of value) {
+    depth += char === "(" ? 1 : char === ")" ? -1 : 0;
+
+    if (char === " " && depth === 0) {
+      parts.push("");
+    } else {
+      parts[parts.length - 1] += char;
+    }
+  }
+
+  return parts;
+};
+
+const verticalValues = (property: string, value: string): string[] => {
+  if (VERTICAL.has(property)) {
+    return [value];
+  }
+
+  if (SHORTHAND.has(property)) {
+    const [top, , bottom] = tokens(value);
+
+    return [top, bottom].filter((part) => part !== undefined);
+  }
+
+  return [];
+};
 
 const pxAt16 = (value: string): number | undefined => {
   const fallback = /^var\(--[\w\-]+, (?<inner>.+)\)$/v.exec(value)?.groups?.[
@@ -45,14 +82,11 @@ const fractional = (
   styles: Readonly<Record<string, Readonly<Record<string, unknown>>>>,
 ): string[] =>
   Object.entries(styles).flatMap(([selector, style]) =>
-    Object.entries(style)
-      .filter(
-        ([property, value]) =>
-          VERTICAL.has(property) &&
-          value !== "auto" &&
-          !(typeof value === "string" && Number.isInteger(pxAt16(value))),
-      )
-      .map(([property, value]) => `${selector} ${property}: ${String(value)}`),
+    Object.entries(style).flatMap(([property, value]) =>
+      verticalValues(property, String(value))
+        .filter((part) => part !== "auto" && !Number.isInteger(pxAt16(part)))
+        .map((part) => `${selector} ${property}: ${part}`),
+    ),
   );
 
 describe("文字の大きさと行の高さ", () => {
