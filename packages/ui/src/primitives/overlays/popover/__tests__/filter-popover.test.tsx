@@ -47,17 +47,18 @@ describe("FilterPopover", () => {
   });
 
   test("ボタンを押すと、見出しを付けた区切りと操作を並べた Popover を開く", async () => {
-    const onPress = mock(() => {});
+    const onShowPublished = mock(() => {});
+    const onClear = mock(() => {});
     render(
       popover(
         <>
           <PopoverSection heading="状態">
-            <PopoverAction icon="globe" onPress={onPress}>
+            <PopoverAction icon="globe" onPress={onShowPublished}>
               公開だけ
             </PopoverAction>
           </PopoverSection>
           <PopoverSection separated>
-            <PopoverAction icon="funnel-x" isDisabled onPress={onPress}>
+            <PopoverAction icon="funnel-x" isDisabled onPress={onClear}>
               解除
             </PopoverAction>
           </PopoverSection>
@@ -77,7 +78,8 @@ describe("FilterPopover", () => {
     );
 
     expect(within(dialog).getByText("状態")).toBeDefined();
-    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(onClear).not.toHaveBeenCalled();
+    expect(onShowPublished).toHaveBeenCalledTimes(1);
   });
 
   test("開閉を呼び出し元が決めるときは、開け閉めを関数で伝え、渡された開閉で描く", async () => {
