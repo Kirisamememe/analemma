@@ -31,11 +31,9 @@ test("同名のタグは作らず既存の候補を選び、選択後も検索�
     "ja",
   );
 
-  const search = screen.getByRole("textbox", {
-    name: "タグを検索",
-    description: "10文字まで",
-  });
+  const search = screen.getByRole("textbox", { name: "タグを検索" });
 
+  expect(screen.queryByText("10文字まで")).toBeNull();
   expect(screen.getByPlaceholderText("タグ名を入力")).toBe(search);
   await user.type(search, "あ".repeat(11));
   expect(screen.queryByRole("button", { name: /作成して付ける/v })).toBeNull();
