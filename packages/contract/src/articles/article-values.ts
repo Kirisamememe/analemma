@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { imageId } from "../images/image-values";
+import { deliveryImage, imageId } from "../images/image-values";
 import { tagFilter, tagSummary } from "../tags/tag-values";
 
 const SINGLE_LINE = /^\P{Cc}*$/v;
@@ -100,14 +100,81 @@ export const articleSummary = z.object({
     .describe("記事の内容を最後に変えた日時。"),
 });
 
+/** 本文の書き出しの最大の文字数。 */
+export const ARTICLE_OPENING_MAX_LENGTH = 160;
+
+/** 一覧で絞れる記事の公開状態。 */
+export const articleListStatus = z
+  .enum(["published", "unpublished"])
+  .describe("一覧で絞れる記事の公開状態。下書きは含めない。");
+
+/** 一覧で絞れる記事の公開状態の型。 */
+export type ArticleListStatus = z.output<typeof articleListStatus>;
+
+/** 記事一覧の並び順。 */
+export const articleListOrder = z
+  .enum(["written", "published"])
+  .describe(
+    "記事一覧の並び順。written は日時の新しい順、published は公開日時の新しい順。",
+  );
+
+/** 記事一覧の並び順の型。 */
+export type ArticleListOrder = z.output<typeof articleListOrder>;
+
+/** 管理画面の記事一覧・下書き一覧に返すカバーの画像。 */
+export const articleCover = z.object({
+  id: imageId,
+  deliveryImages: z
+    .array(deliveryImage)
+    .describe("配信用の画像。幅の昇順。まだ作っていなければ空。"),
+});
+
+/** 管理画面に返す、記事の一覧の1件。 */
+export const articleListItem = articleSummary.extend({
+  status: articleListStatus,
+  cover: articleCover
+    .nullable()
+    .describe("カバーの画像。未設定か画像が無いときは null。"),
+});
+
+/** 管理画面に返す、下書きの一覧の1件。 */
+export const articleDraft = z.object({
+  id: articleId,
+  title: articleTitle,
+  updatedAt: z.iso
+    .datetime({ offset: true })
+    .describe("記事の内容を最後に変えた日時。"),
+  tags: z
+    .array(tagSummary)
+    .describe(
+      "記事に付けたタグ。固定タグを先に、普通のタグは記事での件数の多い順。",
+    ),
+  cover: articleCover
+    .nullable()
+    .describe("カバーの画像。未設定か画像が無いときは null。"),
+  opening: z
+    .string()
+    .max(ARTICLE_OPENING_MAX_LENGTH)
+    .describe("本文の書き出し(Markdown の記法を除いた先頭160文字)。"),
+});
+
 /** 管理画面に返す、本文を含む記事。 */
 export const articleDetail = articleSummary.extend({
   body: articleBody,
 });
 
-/** 記事一覧の絞り込み条件。 */
+/** 記事一覧の絞り込みと並び順。 */
 export const articleListFilter = tagFilter.extend({
-  status: articleStatus
+  statuses: z
+    .array(articleListStatus)
+    .transform((statuses) => [...new Set(statuses)])
     .optional()
-    .describe("指定した公開状態の記事に絞る。省くと全件。"),
+    .describe(
+      "指定した公開状態の記事に絞る(published・unpublished)。省くか空なら両方。",
+    ),
+  order: articleListOrder
+    .optional()
+    .describe(
+      "記事一覧の並び順。written(既定)は日時の新しい順、published は公開日時の新しい順。",
+    ),
 });

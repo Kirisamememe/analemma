@@ -2,13 +2,16 @@ import { z } from "zod";
 
 import { adminAccess } from "../access-errors";
 import { imageId } from "../images/image-values";
-import { tagId } from "../tags/tag-values";
+import { tagFilter, tagId } from "../tags/tag-values";
 import {
   articleBody,
   articleDatetime,
   articleDetail,
+  articleDraft,
   articleId,
   articleListFilter,
+  articleListItem,
+  articleListStatus,
   articleSlug,
   articleSummary,
   articleSummaryText,
@@ -36,10 +39,47 @@ export const articles = {
     .route({
       method: "GET",
       path: "/admin/articles",
-      summary: "記事の一覧(日時の新しい順)",
+      summary: "公開中・非公開の記事の一覧(日時順または公開日時順)",
     })
     .input(articleListFilter)
-    .output(z.object({ articles: z.array(articleSummary) })),
+    .output(z.object({ articles: z.array(articleListItem) })),
+  drafts: adminAccess
+    .route({
+      method: "GET",
+      path: "/admin/articles/drafts",
+      summary: "下書きの記事の一覧(更新日時の新しい順)",
+    })
+    .output(z.object({ drafts: z.array(articleDraft) })),
+  counts: adminAccess
+    .route({
+      method: "GET",
+      path: "/admin/articles/counts",
+      summary:
+        "記事の総件数、タグ無しの件数、タグの条件と状態ごとの件数、下書きの件数",
+    })
+    .input(tagFilter)
+    .output(
+      z.object({
+        total: z.int().nonnegative(),
+        untagged: z.int().nonnegative(),
+        any: z.int().nonnegative(),
+        all: z.int().nonnegative(),
+        byStatus: z
+          .array(
+            z.object({
+              status: articleListStatus,
+              count: z.int().positive(),
+            }),
+          )
+          .describe(
+            "絞り込み結果にある状態(published・unpublished)ごとの件数。",
+          ),
+        drafts: z
+          .int()
+          .nonnegative()
+          .describe("下書きの件数(タグの条件は掛けない)。"),
+      }),
+    ),
   get: adminAccess
     .errors({ NOT_FOUND: { status: 404 } })
     .route({
