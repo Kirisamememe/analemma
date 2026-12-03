@@ -49,7 +49,7 @@ export const TextInput = ({
     autoComplete={autoComplete}
     className={fieldControl({
       className: [
-        "h-control px-3 @max-3xs/nested-form:px-1",
+        "h-field px-3 @max-3xs/nested-form:px-1",
         typography({ role: "body" }),
       ],
     })}

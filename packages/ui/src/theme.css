@@ -190,6 +190,7 @@
 :root {
   --size-control: 2.25rem;
   --size-control-sm: 2rem;
+  --size-field: 2.5rem;
   --size-icon-xs: 0.75rem;
   --size-icon-sm: 0.875rem;
   --size-icon: 1rem;
@@ -205,6 +206,10 @@
 
 @utility h-control-sm {
   height: var(--size-control-sm);
+}
+
+@utility h-field {
+  height: var(--size-field);
 }
 
 @utility size-icon {
