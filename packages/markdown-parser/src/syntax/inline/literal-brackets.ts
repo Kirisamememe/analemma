@@ -1,7 +1,7 @@
 import { InlineContext, parser, type MarkdownConfig } from "@lezer/markdown";
 
-import { normalizeLabel } from "../../parse/inline/references";
 import { inlineParser } from "../inline-parser";
+import { normalizeLabel } from "./references";
 
 const OPEN_PAREN = 40;
 const OPEN_BRACKET = 91;

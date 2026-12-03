@@ -9,10 +9,10 @@ import type {
 
 import { QUOTE_BLOCK } from "../../syntax/blocks/block-quote";
 import { contentLineStart } from "../../syntax/blocks/container-indent";
+import { footnoteLabel } from "../../syntax/inline/references";
 import type { ParseContext } from "../context";
 import { readDefinition } from "../inline/link-values";
 import { readInline } from "../inline/read-inline";
-import { footnoteLabel } from "../inline/references";
 import { readDirective, readHeading, readTask } from "./paragraphs";
 import { readTable } from "./table";
 import { readCode, readHtml } from "./verbatim";

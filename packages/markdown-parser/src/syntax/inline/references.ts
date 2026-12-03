@@ -1,10 +1,10 @@
 import type { SyntaxNode, Tree } from "@lezer/common";
 import type { ReferenceType } from "mdast";
 
-import { QUOTE_BLOCK } from "../../syntax/blocks/block-quote";
+import { QUOTE_BLOCK } from "../blocks/block-quote";
+import type { Source } from "../blocks/container-indent";
 import { literalText } from "../blocks/literal-text";
-import type { ParseContext } from "../context";
-import { decodeText } from "../decode-text";
+import { decodeText } from "./decode-text";
 
 /** 指定した範囲に書かれた本文を返す関数。 */
 export type ReadText = (from: number, to: number) => string;
@@ -18,10 +18,10 @@ export type Definitions = {
 };
 
 /** 記法が参照できる本文と定義。 */
-export type ReferenceContext = Pick<
-  ParseContext,
-  "lineStart" | "text" | "definitions"
->;
+export type ReferenceContext = Source & {
+  /** 原稿にあるリンクと脚注の定義。 */
+  readonly definitions: Definitions;
+};
 
 /** 定義と参照を対応付ける名前。 */
 type Label = {
@@ -44,9 +44,7 @@ type Target = {
   };
 };
 
-type ReferenceSource = Pick<ParseContext, "lineStart" | "text">;
-
-type LabelRange = ReferenceSource & Partial<Pick<Target, "from" | "to">>;
+type LabelRange = Source & Partial<Pick<Target, "from" | "to">>;
 
 const CONTAINERS = new Set([
   "Document",
@@ -89,10 +87,7 @@ export const footnoteLabel = (node: SyntaxNode, text: ReadText): Label =>
   );
 
 /** 文書のブロックから、参照リンクと脚注が引ける定義を集める。 */
-export const collectReferences = (
-  tree: Tree,
-  source: ReferenceSource,
-): Definitions => {
+export const collectReferences = (tree: Tree, source: Source): Definitions => {
   const links = new Set<string>();
   const footnotes = new Set<string>();
 

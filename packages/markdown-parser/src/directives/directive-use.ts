@@ -2,7 +2,7 @@ import type { Nodes } from "mdast";
 import type { LeafDirective } from "mdast-util-directive";
 
 import type { MarkdownDocument } from "../markdown-document";
-import type { DirectiveUse } from "./directive-definition";
+import type { DirectiveUse } from "../syntax/directives";
 
 /** 構文木の directive から、定義に渡す値を作る。 */
 export const toDirectiveUse = ({

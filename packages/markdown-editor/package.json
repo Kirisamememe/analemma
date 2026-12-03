@@ -18,7 +18,8 @@
     "@codemirror/language": "6.13.1",
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.44.2",
-    "@lezer/common": "1.5.7"
+    "@lezer/common": "1.5.7",
+    "@types/mdast": "4.0.4"
   },
   "devDependencies": {
     "@types/bun": "1.4.5"

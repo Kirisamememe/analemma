@@ -1,12 +1,6 @@
 import type { ElementContent } from "hast";
 
-/** 本文に書かれた directive。 */
-export type DirectiveUse = {
-  /** directive の名前。 */
-  readonly name: string;
-  /** 属性の名前と値。 */
-  readonly attributes: Readonly<Record<string, string>>;
-};
+import type { DirectiveUse } from "../syntax/directives";
 
 /** directive の書き方の誤りか、描けない理由。 */
 export type DirectiveFault = {

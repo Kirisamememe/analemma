@@ -1,10 +1,10 @@
 import type { EditorState } from "@codemirror/state";
 import type { SyntaxNode } from "@lezer/common";
 
+import { directImage } from "@analemma/markdown-parser";
 import {
   type Definitions,
   directiveHeader,
-  directImage,
 } from "@analemma/markdown-parser/syntax";
 
 import type { DirectiveDrawing, FigureImage } from "./directive-drawings";

@@ -5,7 +5,7 @@
 - 場所は `packages/markdown-parser`、パッケージ名は `@analemma/markdown-parser`。形式の名前(Markdown)だけでは、編集の package や、本文の CSS の package と見分けられないので、解析器であることを、名前に入れる。
 - このリポジトリのほかのワークスペースに依存しない(ユーザーが決めた)。いつでも単独のライブラリとして配れる形に保つため。`package.json` の `dependencies`・`devDependencies`・`peerDependencies` に、`@analemma/` で始まる名前が無いことを、`tooling/structure/` のテストが確かめる。
 - 配る形(build するか、npm にどう固めるか)は、まだ決めていない。npm で公開する手順と一緒に決める(直下の `AGENTS.md` の「まだ決めていないこと」)。それまでは、リポジトリの中のワークスペースが、`exports` の指すソース(`src/index.ts`)をそのまま読む。
-- 編集用の構文木を使う側には `@analemma/markdown-parser/syntax` を用意する。文法を UI から独立させ、CodeMirror を使わずに同じ構文木を取得できるようにする。
+- 入口は、層ごとに分ける。`@analemma/markdown-parser/syntax` は文法の層(`src/syntax/`)で、Lezer の文法と、構文木から範囲・名前・定義を読む関数を出す。文法を UI から独立させ、CodeMirror を使わずに同じ構文木を取得できるようにする。`@analemma/markdown-parser` は、解析器と、構文木のノードから mdast を作る関数(`tableContent`・`directImage`)を出す。使う側が要るものの組み合わせで、入口を決めない。
 
 ## 実行環境
 
@@ -18,6 +18,7 @@
 
 ## 解析
 
+- 文法(`src/syntax/`)を下の層、構文木を mdast にする読み取り(`src/parse/`)を上の層にする。読み取りは文法を import し、文法は `src/syntax/` の外を import しない(テストの外のファイル。`tooling/structure/` のテストが止める)。参照リンクと脚注の定義の名前を集める処理(`collectReferences`)と、名前の表記をそろえる処理は、文法が使う(定義の無い角括弧をリンクにしない)ので、文法の層に置く。directive の名前と属性の型(`DirectiveUse`)も、文法が読むので、文法の層に置く。
 - `@lezer/markdown` の文法を1か所で設定し、同じ `markdownSyntax` をエディタと公開用の解析で使う。公開用の mdast は、この構文木の要素と位置をたどって組み立てる。編集中は CodeMirror が変更前の構文木を再利用する。
 - コードフェンスは、引用やリストが消費した字下げの後、3桁以内で開閉する。Lezer の既定の開始処理は4桁以上の行を先に字下げコードとして処理する前提なので、開始にも終了と同じ上限を付ける。フェンスの読み方を複製せず、固定したバージョンの組み込みの読み手を名前で取得する。この内部の名前と形は上流の公開 API に含まれないため、依存を更新するときは本文・引用・リスト内の開閉をテストする。
 - 字下げだけでコードブロックを始める規則は無効にする。コードブロックはバッククォートかチルダのフェンスで囲む。引用・箇条書きの親子関係には引き続き字下げを使う。

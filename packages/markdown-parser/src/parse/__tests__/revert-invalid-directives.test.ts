@@ -1,10 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-import type {
-  DirectiveSyntax,
-  DirectiveUse,
-} from "../../directives/directive-definition";
+import type { DirectiveSyntax } from "../../directives/directive-definition";
 import { UNKNOWN_DIRECTIVE } from "../../markdown-issue";
+import type { DirectiveUse } from "../../syntax/directives";
 import { readSyntax } from "../read-syntax";
 import { revertInvalidDirectives } from "../revert-invalid-directives";
 
