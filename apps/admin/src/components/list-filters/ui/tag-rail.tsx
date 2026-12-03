@@ -7,8 +7,7 @@ import {
 } from "react";
 
 import { Button } from "@analemma/ui/primitives/button";
-import { TagPopover } from "@analemma/ui/primitives/collections/tag-popover";
-import { Tooltip } from "@analemma/ui/primitives/overlays";
+import { Popover, Tooltip } from "@analemma/ui/primitives/overlays";
 import { tv } from "@analemma/ui/tv";
 
 const pixels = (value: string): number => Number(value.replace("px", "")) || 0;
@@ -135,14 +134,20 @@ export const TagRail = ({
         inert={limit === null}
         aria-hidden={limit === null || undefined}
       >
-        <TagPopover
-          trigger="overflow"
-          scroll="content"
-          label={moreLabel}
-          title={title}
+        <Popover
+          label={title}
+          placement="bottom start"
+          trigger={
+            <Button
+              aria-label={moreLabel}
+              icon="ellipsis"
+              size="sm"
+              tone="quiet"
+            />
+          }
         >
           {options}
-        </TagPopover>
+        </Popover>
         <Tooltip label={toggleLabel}>
           <Button
             size="sm"

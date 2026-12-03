@@ -1,8 +1,10 @@
 import { type ReactNode, useRef } from "react";
 
 import { Stack, Text } from "@analemma/ui/layout";
-import { TagPopover } from "@analemma/ui/primitives/collections/tag-popover";
-import { useFailureToast } from "@analemma/ui/primitives/overlays";
+import { Button } from "@analemma/ui/primitives/button";
+import { Icon } from "@analemma/ui/primitives/graphics";
+import { ScrollView } from "@analemma/ui/primitives/navigation";
+import { Popover, useFailureToast } from "@analemma/ui/primitives/overlays";
 
 import {
   changeImageTag,
@@ -143,38 +145,65 @@ export const ImageTagEditor = ({
 
   const disabled = isReadOnly || edit.isPending;
 
+  const picker = (
+    <QueryContent
+      query={query}
+      loading="list"
+      failedTitle={t("imageTagEditor.loadFailed")}
+      level={3}
+    >
+      {({ tags }) => (
+        <TagPicker
+          tags={tags}
+          selected={assigned}
+          isDisabled={disabled}
+          onChange={change}
+          onCreate={(name, onAssigned) => {
+            failure.close();
+            edit.mutate({ name, onAssigned });
+          }}
+        />
+      )}
+    </QueryContent>
+  );
+
+  const addButton = (
+    <Button
+      ref={add}
+      isDisabled={isReadOnly}
+      size="sm"
+      rounded="full"
+      tone="secondary"
+      aria-label={t("imageTagEditor.add")}
+    >
+      <Icon name="plus" />
+    </Button>
+  );
+
+  const popoverContent = (
+    <ScrollView
+      orientation="vertical"
+      inset="popover"
+      label={t("imageTagEditor.title")}
+    >
+      <LibraryBand variant="popoverBody">{picker}</LibraryBand>
+    </ScrollView>
+  );
+
   return (
     <Stack gap={2}>
       <Text variant="label">{t("imageTagEditor.label")}</Text>
       <LibraryBand variant="tagControls">
-        <TagPopover
+        <Popover
           dark={"imageId" in target}
-          isDisabled={isReadOnly}
-          triggerRef={add}
-          label={t("imageTagEditor.add")}
-          title={t("imageTagEditor.title")}
-          trigger="add"
+          label={t("imageTagEditor.title")}
+          placement="top start"
+          shouldFlip={false}
+          trigger={addButton}
+          width="panel"
         >
-          <QueryContent
-            query={query}
-            loading="list"
-            failedTitle={t("imageTagEditor.loadFailed")}
-            level={3}
-          >
-            {({ tags }) => (
-              <TagPicker
-                tags={tags}
-                selected={assigned}
-                isDisabled={disabled}
-                onChange={change}
-                onCreate={(name, onAssigned) => {
-                  failure.close();
-                  edit.mutate({ name, onAssigned });
-                }}
-              />
-            )}
-          </QueryContent>
-        </TagPopover>
+          {popoverContent}
+        </Popover>
         {assigned.map((tag) => (
           <RemovableTag
             key={tag.id}

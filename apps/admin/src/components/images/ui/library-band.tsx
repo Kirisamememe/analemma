@@ -7,6 +7,7 @@ const band = tv({
     variant: {
       editor: "flex flex-col gap-3 separator-t pt-4",
       tagControls: "flex min-w-0 flex-wrap items-start gap-2",
+      popoverBody: "py-3",
     },
   },
 });
