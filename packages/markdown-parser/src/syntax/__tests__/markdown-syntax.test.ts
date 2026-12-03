@@ -1,7 +1,7 @@
 import type { SyntaxNode } from "@lezer/common";
 import { describe, expect, test } from "bun:test";
 
-import { createMarkdownParser } from "../../create-markdown";
+import { createMarkdownParser } from "../../create-markdown-parser";
 import { QUOTE_BLOCK } from "../blocks/block-quote";
 import { markdownSyntax } from "../markdown-syntax";
 

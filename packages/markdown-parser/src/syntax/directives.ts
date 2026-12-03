@@ -6,7 +6,6 @@ import type {
   MarkdownConfig,
 } from "@lezer/markdown";
 
-import type { DirectiveUse } from "../directives/directive-definition";
 import { ATTRIBUTE, attributesOf } from "./directive-attributes";
 
 /** directive の行の中の、部分ごとの終わりの位置。 */
@@ -183,6 +182,14 @@ export const directives: MarkdownConfig = {
       },
     },
   ],
+};
+
+/** 本文に書かれた directive。 */
+export type DirectiveUse = {
+  /** directive の名前。 */
+  readonly name: string;
+  /** 属性の名前と値。 */
+  readonly attributes: Readonly<Record<string, string>>;
 };
 
 /** directive のノードから名前と属性を読む。 */

@@ -1,7 +1,7 @@
 import type { SyntaxNode } from "@lezer/common";
 import { describe, expect, test } from "bun:test";
 
-import { createMarkdownParser } from "../../create-markdown";
+import { createMarkdownParser } from "../../create-markdown-parser";
 import { markdownSyntax } from "../markdown-syntax";
 
 /** 行の番号を持つ位置。 */

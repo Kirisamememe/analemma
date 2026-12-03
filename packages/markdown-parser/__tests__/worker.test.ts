@@ -30,16 +30,16 @@ const inWorker = async (fixture: string): Promise<unknown> => {
   }
 };
 
+test("ブラウザ向けの解析器を DOM の無い Worker で読み、文字参照と escape を解くこと", async () => {
+  expect(await inWorker("parser.ts")).toBe(
+    "& � 😀 &copy &#00000065; * &copy; &",
+  );
+});
+
 test("ブラウザ向けの文法を DOM の無い Worker で読み、参照リンクの名前を解くこと", async () => {
   expect(await inWorker("syntax.ts")).toBe("A&B");
 });
 
 test("ブラウザ向けの文法を DOM の無い Worker で読み、directive の属性を解くこと", async () => {
   expect(await inWorker("directive.ts")).toBe("© / &copy=a / € / © ©");
-});
-
-test("ブラウザ向けの解析器を DOM の無い Worker で読み、文字参照と escape を解くこと", async () => {
-  expect(await inWorker("parser.ts")).toBe(
-    "<p>&#x26; � 😀 &#x26;copy &#x26;#00000065; * &#x26;copy;</p>",
-  );
 });

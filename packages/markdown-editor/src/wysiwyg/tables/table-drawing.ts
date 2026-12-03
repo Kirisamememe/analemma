@@ -1,6 +1,6 @@
+import { tableContent } from "@analemma/markdown-parser";
 import {
   markdownSyntax,
-  tableContent,
   type Definitions,
 } from "@analemma/markdown-parser/syntax";
 

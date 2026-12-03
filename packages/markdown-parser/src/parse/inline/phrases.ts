@@ -1,10 +1,10 @@
 import type { SyntaxNode } from "@lezer/common";
 import type { Link, PhrasingContent, Text } from "mdast";
 
-import { literalText } from "../blocks/literal-text";
+import { literalText } from "../../syntax/blocks/literal-text";
+import { decodeText } from "../../syntax/inline/decode-text";
+import { footnoteTarget } from "../../syntax/inline/references";
 import type { ParseContext } from "../context";
-import { decodeText } from "../decode-text";
-import { footnoteTarget } from "./references";
 
 /** 行の中の記法を読む本文と、その範囲。 */
 export type InlineContext = Pick<

@@ -1,6 +1,6 @@
 import type { Root } from "mdast";
 
-import type { Definitions } from "./inline/references";
+import type { Definitions } from "../syntax/inline/references";
 
 type Position = NonNullable<Root["position"]>;
 

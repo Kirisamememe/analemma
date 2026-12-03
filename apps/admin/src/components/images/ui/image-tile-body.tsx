@@ -67,8 +67,13 @@ export const ImageTileBody = ({
     <Icon name="image-off" size="lg" />
   );
 
-  const hiddenAlt = isUntitled && alt && <span className="sr-only">{alt}</span>;
-  const imageAlt = isUntitled ? (alt ?? "") : "";
+  const distinctAlt = alt && alt !== title ? alt : undefined;
+
+  const hiddenAlt = distinctAlt && (
+    <span className="sr-only">{distinctAlt}</span>
+  );
+
+  const imageAlt = distinctAlt ?? "";
 
   return (
     <span className={style.body()}>

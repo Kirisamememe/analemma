@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { createMarkdownParser } from "../../create-markdown";
+import { createMarkdownParser } from "../../create-markdown-parser";
 import { directiveUses } from "../directive-use";
 
 const parser = createMarkdownParser({

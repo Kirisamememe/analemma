@@ -1,8 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
-import { createMarkdown, toHtml } from "@analemma/markdown-parser";
-
 import { looksOf, plannedFor, type Scene } from "../../../testing/look-scenes";
+import { publicTreeOf } from "../../../testing/public-tree";
 
 const layout = (scene: Scene) =>
   plannedFor(scene).flatMap((look) =>
@@ -15,17 +14,23 @@ describe("箇条書きの表示の字下げ", () => {
   const doc = "  - 親\n  1. A\n\n    2. B";
 
   test("B の字下げが4空白なら独立した箇条書き、5空白なら A の子として編集と公開の表示がそろうこと", () => {
-    const markdown = createMarkdown();
     const nested = doc.replace("    2.", "     2.");
 
-    const html = (source: string) =>
-      toHtml(markdown.render(markdown.parse(source)).tree);
+    const itemB = { children: [{ children: [{ value: "B" }] }] };
 
-    expect(html(doc)).toContain('</li>\n</ol>\n<ol start="2">\n<li>B</li>');
+    expect(publicTreeOf(doc)).toMatchObject({
+      children: [{}, { start: 1 }, { start: 2, children: [itemB] }],
+    });
     expect(layout({ doc })).toEqual([level(0), level(0), level(0)]);
-    expect(html(nested)).toContain(
-      '<li>\n<p>A</p>\n<ol start="2">\n<li>B</li>',
-    );
+    expect(publicTreeOf(nested)).toMatchObject({
+      children: [
+        {},
+        {
+          start: 1,
+          children: [{ children: [{}, { start: 2, children: [itemB] }] }],
+        },
+      ],
+    });
     expect(layout({ doc: nested })).toEqual([level(0), level(0), level(1)]);
   });
 
@@ -118,11 +123,11 @@ describe("箇条書きの表示の字下げ", () => {
 
   test("コードの行で項目の字下げがタブの途中までなら、残った桁を表示すること", () => {
     const source = "- 項目\n\n  ~~~\n\t値\n  ~~~";
-    const markdown = createMarkdown();
-
-    expect(toHtml(markdown.render(markdown.parse(source)).tree)).toContain(
-      "<code>  値\n</code>",
-    );
+    expect(publicTreeOf(source)).toMatchObject({
+      children: [
+        { children: [{ children: [{}, { type: "code", value: "  値" }] }] },
+      ],
+    });
     expect(layout({ doc: source })).toContain(
       `${level(0)}; --mde-list-code-spaces: 2ch`,
     );

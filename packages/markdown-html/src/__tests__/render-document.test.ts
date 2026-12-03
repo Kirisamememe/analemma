@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
-import { type MarkdownOptions, createMarkdown } from "../../create-markdown";
-import type { DirectiveDefinition } from "../../directives/directive-definition";
+import { type MarkdownOptions, createMarkdown } from "../create-markdown";
+import type { DirectiveDefinition } from "../directives/directive-definition";
 import { toHtml } from "../to-html";
 
 const NOT_FOUND = "not-found";
@@ -72,6 +72,13 @@ describe("Markdown の記法", () => {
     expect(render("| 名前 | 値 |\n| :--- | ---: |\n| a | 1 |").html).toContain(
       '<td align="right">1</td>',
     );
+  });
+
+  test("タスクのチェックボックスを、項目の先頭でも途中でも、誤り無しで描くこと", () => {
+    expect(render("- [ ] 準備\n- 手順\n\n  [x] **完了**")).toEqual({
+      html: '<ul class="contains-task-list">\n<li class="task-list-item">\n<p><input type="checkbox" disabled> 準備</p>\n</li>\n<li>\n<p>手順</p>\n<p><input type="checkbox" disabled checked> <strong>完了</strong></p>\n</li>\n</ul>',
+      codes: [],
+    });
   });
 
   test("参照リンクを、定義の URL へのリンクにすること", () => {

@@ -1,5 +1,7 @@
 import { describe, expect, spyOn, test } from "bun:test";
 
+import { defaultImageTitle } from "@analemma/contract";
+
 import { detectImageFormat } from "@/platform/images/detect-image-format";
 import {
   catchErrorCode,
@@ -27,7 +29,7 @@ describe("写真を受け取る", () => {
     });
 
     expect(received).toMatchObject({
-      title: null,
+      title: "high-iso",
       description: null,
       alt: null,
       iso: 102_400,
@@ -101,6 +103,42 @@ describe("写真を受け取る", () => {
       ),
     ).toBe("UNSUPPORTED_FORMAT");
     expect((await server.client.admin.images.list({})).images).toEqual([]);
+  });
+
+  test("ファイル名から有効なタイトルを作れない写真は title を null で登録すること", async () => {
+    await using server = await createTestClient();
+    await signInAsAdmin(server);
+
+    const bytes = await (await photo("high-iso.jpg")).arrayBuffer();
+    const unnamed = new File([bytes], ".jpg", { type: "image/jpeg" });
+
+    const received = await server.client.admin.images.upload({
+      photo: unnamed,
+    });
+
+    expect(received.title).toBeNull();
+  });
+
+  test("入力の title を渡すと、引用符を含むファイル名でもそのまま登録し、null なら無題で登録すること", async () => {
+    await using server = await createTestClient();
+    await signInAsAdmin(server);
+
+    const bytes = await (await photo("high-iso.jpg")).arrayBuffer();
+    const quoted = new File([bytes], '24" monitor.jpg', { type: "image/jpeg" });
+
+    const withTitle = await server.client.admin.images.upload({
+      photo: quoted,
+      title: defaultImageTitle(quoted.name),
+    });
+
+    expect(withTitle.title).toBe('24" monitor');
+
+    const untitled = await server.client.admin.images.upload({
+      photo: new File([bytes], "named.jpg", { type: "image/jpeg" }),
+      title: null,
+    });
+
+    expect(untitled.title).toBeNull();
   });
 });
 

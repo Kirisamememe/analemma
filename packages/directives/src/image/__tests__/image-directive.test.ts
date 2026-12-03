@@ -1,12 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
+import { createMarkdown, toHtml } from "@analemma/markdown-html";
 import {
   MISSING_DIRECTIVE_ATTRIBUTE,
   type MarkdownIssue,
   UNKNOWN_DIRECTIVE_ATTRIBUTE,
-  createMarkdown,
   createMarkdownParser,
-  toHtml,
 } from "@analemma/markdown-parser";
 
 import {
