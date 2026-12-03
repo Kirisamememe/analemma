@@ -142,7 +142,7 @@ const lists = {
     color: cssValue(theme.bullet),
   },
   "ol > li::marker": { fontVariantNumeric: "tabular-nums" },
-  "li:has(> p) + li": { marginBlockStart: GAP },
+  ":is(ul, ol):has(> li > p) > li + li": { marginBlockStart: GAP },
   ".task-list-item::before": { content: "none" },
   'input[type="checkbox"]': {
     appearance: "none",
