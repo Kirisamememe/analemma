@@ -60,7 +60,7 @@ export const FilterPopover = ({
       <PopoverPanel width="panel" placement="bottom start">
         {(isExiting) => (
           <Dialog inert={isExiting} aria-label={label} className={dialog()}>
-            <ScrollView orientation="vertical" label={label}>
+            <ScrollView orientation="vertical" inset="list" label={label}>
               {children}
             </ScrollView>
           </Dialog>
