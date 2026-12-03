@@ -11,9 +11,3 @@ const meta = {
 export default meta;
 
 export const Default: StoryObj<typeof meta> = {};
-
-export const Compact: StoryObj<typeof meta> = { args: { compact: true } };
-
-export const Unknown: StoryObj<typeof meta> = {
-  args: { count: undefined, maximum: 100, description: "", compact: true },
-};
