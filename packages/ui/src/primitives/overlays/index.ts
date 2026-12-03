@@ -1,3 +1,4 @@
+export { type ActionMenuItem, ActionMenu } from "./popover/action-menu";
 export { Dialog } from "./dialog/dialog";
 export { StatusDialog } from "./dialog/status-dialog";
 export { Modal } from "./modal/modal";
