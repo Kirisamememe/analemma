@@ -1,9 +1,6 @@
 import { ARTICLE_OPENING_MAX_LENGTH } from "@analemma/contract";
 import { imageSyntax } from "@analemma/directives";
-import {
-  createMarkdownParser,
-  type MarkdownDocument,
-} from "@analemma/markdown-parser";
+import { createMarkdownParser } from "@analemma/markdown-parser";
 
 const parser = createMarkdownParser({ directives: [imageSyntax] });
 
@@ -79,14 +76,13 @@ const truncate = (text: string, max: number): string => {
   return result.trimEnd();
 };
 
-const toPlainText = (tree: MarkdownDocument["tree"]): string =>
-  readNode(tree).replaceAll(/\s+/gv, " ").trim();
-
 /** 本文の Markdown から記号・URL・画像・directive を除き、書き出しを160文字まで取り出す。 */
 export const extractOpening = (body: string): string => {
   if (body.trim() === "") return "";
 
-  const text = toPlainText(parser.parse(body).tree);
+  const text = readNode(parser.parse(body).tree)
+    .replaceAll(/\s+/gv, " ")
+    .trim();
 
   return truncate(text, ARTICLE_OPENING_MAX_LENGTH);
 };
