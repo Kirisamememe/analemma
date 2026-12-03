@@ -135,7 +135,7 @@ describe("画像だけの段落の上に描く画像", () => {
     expect(figuresIn("前 ![図](a.png)\n\n- `![図](b.png)`")).toEqual([]);
   });
 
-  test("番号つきの項目の中で画像を引用したとき、最初の画像だけに番号を付けること", () => {
+  test("番号つきの箇条書きの中で画像を引用したとき、最初の画像だけに番号を付けること", () => {
     const doc = "3. > ![図](a.png)\n   >\n   > ![絵](b.png)";
 
     const state = EditorState.create({
