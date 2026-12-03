@@ -7,8 +7,9 @@ import {
   articleBody,
   articleDatetime,
   articleDetail,
+  articleDraft,
   articleId,
-  articleListFilter,
+  articleListItem,
   articleSlug,
   articleSummary,
   articleSummaryText,
@@ -36,10 +37,16 @@ export const articles = {
     .route({
       method: "GET",
       path: "/admin/articles",
-      summary: "記事の一覧(日時の新しい順)",
+      summary: "公開中・非公開の記事の一覧(日時の新しい順)",
     })
-    .input(articleListFilter)
-    .output(z.object({ articles: z.array(articleSummary) })),
+    .output(z.object({ articles: z.array(articleListItem) })),
+  drafts: adminAccess
+    .route({
+      method: "GET",
+      path: "/admin/articles/drafts",
+      summary: "下書きの記事の一覧(更新日時の新しい順)",
+    })
+    .output(z.object({ drafts: z.array(articleDraft) })),
   get: adminAccess
     .errors({ NOT_FOUND: { status: 404 } })
     .route({

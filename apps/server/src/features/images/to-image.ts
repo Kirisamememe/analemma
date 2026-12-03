@@ -79,13 +79,17 @@ type ImageRelations = {
   readonly tags: AdminImage["tags"];
 };
 
+/** 配信用の画像の行を、管理画面に返す幅の昇順の配列にする。 */
+export const toAdminDeliveryImages = (rows: readonly DeliveryImageRow[]) =>
+  toDeliveryImages(rows);
+
 /** 画像の行を管理画面に返す形にする。 */
 export const toAdminImage = (
   row: ImageRow,
   relations: ImageRelations | undefined,
 ): AdminImage => ({
   ...toImageDetails(row),
-  deliveryImages: toDeliveryImages(relations?.deliveryImages ?? []),
+  deliveryImages: toAdminDeliveryImages(relations?.deliveryImages ?? []),
   tags: relations?.tags ?? [],
   status: row.status,
   publishedAt: row.publishedAt?.toISOString() ?? null,

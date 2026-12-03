@@ -156,11 +156,11 @@ test("記事のタグは固定タグを先に、普通のタグは記事での�
 
   expect((await articles.get({ id: first.id })).tags).toEqual(expectedOrder);
 
-  const listed = (await articles.list({})).articles.find(
+  const listedDraft = (await articles.drafts()).drafts.find(
     ({ id }) => id === first.id,
   );
 
-  expect(listed?.tags).toEqual(expectedOrder);
+  expect(listedDraft?.tags).toEqual(expectedOrder);
 
   const updated = await articles.update({
     id: first.id,
@@ -178,78 +178,15 @@ test("記事のタグは固定タグを先に、普通のタグは記事での�
 
   expect(published.tags).toEqual(expectedOrder);
 
+  const listed = (await articles.list()).articles.find(
+    ({ id }) => id === first.id,
+  );
+
+  expect(listed?.tags).toEqual(expectedOrder);
+
   const unpublished = await articles.unpublish({ id: first.id });
 
   expect(unpublished.tags).toEqual(expectedOrder);
-});
-
-test("記事一覧をタグ条件と公開状態の組み合わせで絞り込めること", async () => {
-  await using server = await createTestClient();
-  await signInAsAdmin(server);
-  const { articles, tags } = server.client.admin;
-
-  const alpha = await tags.create({ name: "α" });
-  const beta = await tags.create({ name: "β" });
-
-  const none = await articles.create({
-    slug: "none",
-    title: "タグ無し",
-    datetime: "2026-12-01T00:00:00.000Z",
-    coverImageId: null,
-    summary: null,
-    body: "",
-  });
-
-  const onlyAlpha = await articles.create({
-    slug: "only-alpha",
-    title: "αのみ",
-    datetime: "2026-12-02T00:00:00.000Z",
-    coverImageId: null,
-    summary: null,
-    body: "",
-  });
-
-  const both = await articles.create({
-    slug: "both",
-    title: "両方",
-    datetime: "2026-12-03T00:00:00.000Z",
-    coverImageId: null,
-    summary: null,
-    body: "",
-  });
-
-  await articles.addTag({ id: onlyAlpha.id, tagId: alpha.id });
-  await articles.addTag({ id: both.id, tagId: alpha.id });
-  await articles.addTag({ id: both.id, tagId: beta.id });
-  await articles.publish({ id: both.id });
-
-  expect(
-    (await articles.list({ tags: [] })).articles.map(({ id }) => id),
-  ).toEqual([both.id, onlyAlpha.id, none.id]);
-  expect(
-    (await articles.list({ tags: "untagged" })).articles.map(({ id }) => id),
-  ).toEqual([none.id]);
-  expect(
-    (await articles.list({ tags: [alpha.id, beta.id] })).articles.map(
-      ({ id }) => id,
-    ),
-  ).toEqual([both.id, onlyAlpha.id]);
-  expect(
-    (
-      await articles.list({
-        tags: [alpha.id.toUpperCase(), alpha.id, beta.id],
-        match: "all",
-      })
-    ).articles.map(({ id }) => id),
-  ).toEqual([both.id]);
-  expect(
-    (
-      await articles.list({
-        status: "draft",
-        tags: [alpha.id],
-      })
-    ).articles.map(({ id }) => id),
-  ).toEqual([onlyAlpha.id]);
 });
 
 test("記事に付いているタグは削除できず、外すか記事を削除すれば消せること", async () => {
