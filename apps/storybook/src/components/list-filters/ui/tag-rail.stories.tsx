@@ -28,6 +28,15 @@ export const Filter: StoryObj = {
           collapseLabel="タグを折りたたむ"
           chips={[
             <TagChoice
+              key="notes"
+              name="手記"
+              pinned
+              count={8}
+              description="8枚"
+              selected={false}
+              onChange={() => {}}
+            />,
+            <TagChoice
               key="sea"
               name="海"
               count={12}

@@ -12,7 +12,7 @@ const band = tv({
   },
 });
 
-/** 画像の情報欄で操作をまとめる場所。 */
+/** 画像の追加や情報欄で操作と入力欄をまとめる場所。 */
 type Props = {
   /** 操作を置く場所。 */
   variant: keyof typeof band.variants.variant;
@@ -20,7 +20,7 @@ type Props = {
   children: ReactNode;
 };
 
-/** 画像の情報欄に置く操作欄。 */
+/** 画像の追加や情報欄に置く枠。 */
 export const LibraryBand = ({ variant, children }: Props): ReactNode => (
   <div className={band({ variant })}>{children}</div>
 );

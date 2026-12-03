@@ -59,20 +59,25 @@ type ChoiceSource = {
   selected: TagSelection;
 };
 
-/** タグ無しに続けてタグを並べ、1件以上あるか、選んでいる候補だけを残す。 */
+/** タグ無しに続けて、1件以上あるか選んでいるタグを並べる。 */
 export const tagChoices = ({
   tags,
   untagged,
   selected,
-}: ChoiceSource): readonly FilterChoice[] =>
-  shownTags(
-    [{ ...untagged, condition: UNTAGGED, pinned: false }, ...tags].map(
-      ({ condition, name, pinned, count }) => ({
-        condition,
-        name,
-        pinned,
-        count,
-        selected: isSelected(selected, condition),
-      }),
-    ),
-  );
+}: ChoiceSource): readonly FilterChoice[] => [
+  {
+    ...untagged,
+    condition: UNTAGGED,
+    pinned: false,
+    selected: isSelected(selected, UNTAGGED),
+  },
+  ...shownTags(
+    tags.map(({ condition, name, pinned, count }) => ({
+      condition,
+      name,
+      pinned,
+      count,
+      selected: isSelected(selected, condition),
+    })),
+  ),
+];

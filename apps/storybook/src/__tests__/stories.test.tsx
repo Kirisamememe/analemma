@@ -15,6 +15,7 @@ import * as imageRadio from "../components/images/ui/image-radio.stories";
 import * as featuresImagesImageRows from "../components/images/ui/image-rows.stories";
 import * as imageStatusCounts from "../components/images/ui/image-status-counts.stories";
 import * as imageThumbnail from "../components/images/ui/image-thumbnail.stories";
+import * as tagFilter from "../components/list-filters/tag-filter.stories";
 import * as tagControls from "../components/list-filters/ui/tag-rail.stories";
 import * as componentsPasskeyNameField from "../components/passkey-name-field.stories";
 import * as componentsQueryContent from "../components/query-content.stories";
@@ -143,6 +144,7 @@ const MODULES = {
   "features/images/ui/viewer/image-viewer.stories.tsx":
     featuresImagesImageViewer,
   "components/tags/ui/tag-suggestion.stories.ts": tagSuggestions,
+  "components/list-filters/tag-filter.stories.tsx": tagFilter,
   "components/list-filters/ui/tag-rail.stories.tsx": tagControls,
   "components/images/ui/image-status-counts.stories.ts": imageStatusCounts,
   "features/images/ui/info-list.stories.ts": featuresImagesInfoList,

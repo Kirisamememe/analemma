@@ -49,13 +49,17 @@ test("タグ無しに続けて server の順にタグを並べ、選んでいる
   ]);
 });
 
-test("0件のタグ無しとタグは、選んでいる間だけ残す", () => {
-  expect(shownConditions(undefined)).toEqual([{ _tag: "Tag", id: "sea" }]);
+test("タグ無しは0件でも残し、0件のタグは選んでいる間だけ残す", () => {
+  expect(shownConditions(undefined)).toEqual([
+    { _tag: "Untagged" },
+    { _tag: "Tag", id: "sea" },
+  ]);
   expect(shownConditions("untagged")).toEqual([
     { _tag: "Untagged" },
     { _tag: "Tag", id: "sea" },
   ]);
   expect(shownConditions(["sky"])).toEqual([
+    { _tag: "Untagged" },
     { _tag: "Tag", id: "sea" },
     { _tag: "Tag", id: "sky" },
   ]);

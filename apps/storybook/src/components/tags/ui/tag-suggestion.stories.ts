@@ -10,4 +10,5 @@ const meta = {
 
 export default meta;
 export const Default: StoryObj<typeof meta> = {};
+export const Pinned: StoryObj<typeof meta> = { args: { pinned: true } };
 export const Selected: StoryObj<typeof meta> = { args: { selected: true } };

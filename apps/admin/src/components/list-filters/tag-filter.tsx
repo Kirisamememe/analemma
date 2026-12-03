@@ -22,6 +22,9 @@ import { useTranslate } from "@/i18n/use-translate";
 
 const ALL: ChipCondition = { _tag: "All" };
 
+const vanishes = (chip: FilterChoice<ChipCondition>): boolean =>
+  chip.condition._tag === "Tag" && isVanishing(chip);
+
 type Props = {
   /** server が返す順のタグ。 */
   tags: readonly CountedTag[];
@@ -110,7 +113,7 @@ export const TagFilter = ({
           selected={chip.selected}
           description={countLabel(chip.count)}
           ref={chip.condition._tag === "All" ? allRef : null}
-          onPick={isVanishing(chip) ? pickVanishing : pick}
+          onPick={vanishes(chip) ? pickVanishing : pick}
         />
       ))}
     />

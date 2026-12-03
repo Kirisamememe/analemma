@@ -1,5 +1,13 @@
+import type { TagFilter } from "@analemma/contract";
+
+/** contract が受け付ける、選んでいるタグの形。 */
+type ContractTagSelection = NonNullable<TagFilter["tags"]>;
+
 /** 一覧で選んでいるタグ(contract の `tags` と同じ形)。 */
-export type TagSelection = readonly string[] | "untagged" | undefined;
+export type TagSelection =
+  | Exclude<ContractTagSelection, string[]>
+  | readonly string[]
+  | undefined;
 
 /** 押すたびに選択と解除を切り替える、タグ無しか1つのタグ。 */
 export type TagCondition =
@@ -42,7 +50,7 @@ export const isSelected = (
 export const toggleTag = (
   tags: TagSelection,
   condition: TagCondition,
-): string[] | "untagged" => {
+): ContractTagSelection => {
   if (condition._tag === "Untagged") {
     return tags === "untagged" ? [] : "untagged";
   }
