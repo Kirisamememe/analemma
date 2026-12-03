@@ -341,7 +341,7 @@ export const zhHans = {
   "listFilter.selected": "筛选中",
   "listFilter.status": "状态",
   "listFilter.anyTag": "包含任一标签",
-  "listFilter.allTags": "包含所有标签",
+  "listFilter.allTags": "包含全部标签",
   "listFilter.clear": "清除筛选",
   "listFilter.all": "全部",
   "listFilter.untagged": "无标签",

@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from "react";
 import { flushSync } from "react-dom";
 
+import type { TagFilter } from "@analemma/contract";
 import { CheckboxList, RadioList } from "@analemma/ui/primitives/form-fields";
 import { ScrollView } from "@analemma/ui/primitives/navigation";
 import { Popover } from "@analemma/ui/primitives/overlays";
@@ -11,13 +12,14 @@ import {
   type StatusCount,
 } from "./logic/status-filter";
 import { FilterAction } from "./ui/status/filter-action";
+import { FilterBreakdown } from "./ui/status/filter-breakdown";
 import { FilterSection } from "./ui/status/filter-section";
 import { FilterTrigger } from "./ui/status/filter-trigger";
 
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 /** タグの一致条件。 */
-type TagMatch = "any" | "all";
+export type TagMatch = NonNullable<TagFilter["match"]>;
 
 /** タグを2つ以上選んだときの、一致条件。 */
 export type TagMatchControl = {
@@ -86,11 +88,7 @@ export const StatusFilter = <Status extends string>({
   });
 
   const shown = shownStatuses(statuses, selected);
-
-  const choosable =
-    selection === undefined || shown.length === 0 ? undefined : selection;
-
-  const hasStatuses = choosable !== undefined;
+  const hasStatuses = shown.length > 0;
   const hasConditions = hasStatuses || tags !== undefined;
 
   const statusOptions = shown.map(({ status, label, count }) => ({
@@ -135,6 +133,21 @@ export const StatusFilter = <Status extends string>({
     />
   );
 
+  const statusSection = hasStatuses ? (
+    <FilterSection heading={t("listFilter.status")}>
+      {selection ? (
+        <CheckboxList
+          label={t("listFilter.status")}
+          options={statusOptions}
+          value={selection.selected}
+          onChange={selection.onSelect}
+        />
+      ) : (
+        <FilterBreakdown items={statusOptions} />
+      )}
+    </FilterSection>
+  ) : undefined;
+
   return (
     <Popover
       isOpen={open}
@@ -143,16 +156,7 @@ export const StatusFilter = <Status extends string>({
       onOpenChange={setOpen}
     >
       <ScrollView inset="list" label={label} orientation="vertical">
-        {choosable && (
-          <FilterSection heading={t("listFilter.status")}>
-            <CheckboxList
-              label={t("listFilter.status")}
-              options={statusOptions}
-              value={choosable.selected}
-              onChange={choosable.onSelect}
-            />
-          </FilterSection>
-        )}
+        {statusSection}
         {tags && (
           <FilterSection
             heading={t("listFilter.match")}

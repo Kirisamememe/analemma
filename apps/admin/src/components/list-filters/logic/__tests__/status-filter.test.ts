@@ -22,7 +22,7 @@ describe("shownStatuses", () => {
 });
 
 describe("statusSummary", () => {
-  test("チェックしている状態だけを、使っている条件として並べ、名前の後ろに件数を添える", () => {
+  test("チェックしている状態だけを使っている条件(active)にし、表示する状態の名前と件数を並べる", () => {
     expect(
       statusSummary({
         statuses,

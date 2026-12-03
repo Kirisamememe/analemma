@@ -28,7 +28,7 @@ export type FilterSummaryItem = {
   readonly label: string;
   /** 名前の後ろに添える補足(件数など)。 */
   readonly detail?: string | undefined;
-  /** 絞り込みに使っているか(太字とチェックのアイコンで出す)。 */
+  /** 絞り込みに使っているか。 */
   readonly active?: boolean | undefined;
 };
 

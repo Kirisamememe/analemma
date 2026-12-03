@@ -211,13 +211,18 @@ describe("StatusFilter", () => {
     ).toBeDefined();
   });
 
-  test("状態で絞り込めない一覧では、状態と件数をボタンに並べるだけで、Popover に状態を出さない", async () => {
+  test("状態で絞り込めない一覧では、Popover にチェックボックスを出さず、状態ごとの件数の内訳だけを出す", async () => {
     const dialog = await openFilter({ selectable: false });
 
     expect(trigger().textContent).toBe(
       "Filter conditionsPublished 4Unpublished 1",
     );
     expect(within(dialog).queryByRole("group", { name: "Status" })).toBeNull();
+    expect(within(dialog).getByText("Published")).toBeDefined();
+    expect(within(dialog).getByText("4")).toBeDefined();
+    expect(within(dialog).getByText("Unpublished")).toBeDefined();
+    expect(within(dialog).getByText("1")).toBeDefined();
+    expect(within(dialog).queryByText("Failed")).toBeNull();
     expect(
       within(dialog).getByRole("button", { name: "Clear filters" }),
     ).toBeDefined();

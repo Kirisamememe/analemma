@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 
 import type { ApiOutputs } from "@/api/api-types";
-import { StatusFilter } from "@/components/list-filters/status-filter";
+import {
+  StatusFilter,
+  type TagMatch,
+} from "@/components/list-filters/status-filter";
 import { ConditionsMessage } from "@/components/list-filters/ui/conditions-message";
 import { ListConditions } from "@/components/list-filters/ui/list-conditions";
 import { ListOrder } from "@/components/list-filters/ui/list-order";
@@ -61,7 +64,7 @@ export const FilterConditions = ({
 }: Props): ReactNode => {
   const t = useTranslate();
 
-  const pickMatch = (next: "any" | "all") => {
+  const pickMatch = (next: TagMatch) => {
     onChange((current) => ({ ...current, match: next }));
   };
 
