@@ -25,9 +25,9 @@ export const setPublished = async (
       published
         ? {
             status: "published",
-            publishedAt: sql`coalesce(${image.publishedAt}, ${now})`,
+            publishedAt: sql`case when ${image.status} = 'published' then coalesce(${image.publishedAt}, ${now}) else ${now} end`,
           }
-        : { status: "unpublished", publishedAt: null },
+        : { status: "unpublished" },
     )
     .where(
       and(
