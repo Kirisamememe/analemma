@@ -241,19 +241,19 @@ describe("ブロックの見た目", () => {
     ]);
   });
 
-  test("選択が触れている表の行に、元の記法の class と、行の数を付けること", () => {
+  test("選択が触れている表の行に、元の記法の class を付けること", () => {
     expect(looksOf({ doc: "| a |\n| - |\n| 1 |\n| 2 |", cursor: 3 })).toEqual([
-      "line mde-table-source mde-table-source-first @0 {--mde-table-lines: 4}",
-      "line mde-table-source mde-table-delimiter @6 {--mde-table-lines: 4}",
-      "line mde-table-source @12 {--mde-table-lines: 4}",
-      "line mde-table-source mde-table-source-last @18 {--mde-table-lines: 4}",
+      "line mde-table-source mde-table-source-first @0",
+      "line mde-table-source mde-table-delimiter @6",
+      "line mde-table-source @12",
+      "line mde-table-source mde-table-source-last @18",
     ]);
   });
 
   test("中身の行が無い表は、区切りの行を、最後の行にもすること", () => {
     expect(looksOf({ doc: "| a |\n| - |", cursor: 0 })).toEqual([
-      "line mde-table-source mde-table-source-first @0 {--mde-table-lines: 2}",
-      "line mde-table-source mde-table-delimiter mde-table-source-last @6 {--mde-table-lines: 2}",
+      "line mde-table-source mde-table-source-first @0",
+      "line mde-table-source mde-table-delimiter mde-table-source-last @6",
     ]);
   });
 

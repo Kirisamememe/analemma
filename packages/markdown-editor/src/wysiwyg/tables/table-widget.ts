@@ -2,31 +2,32 @@ import { type EditorView, WidgetType } from "@codemirror/view";
 
 import { buildTable, patchTable } from "./table-dom";
 import type { TableMaterial } from "./table-drawing";
-import { tableHeights, type TableSizes } from "./table-metrics";
+import { tableHeight } from "./table-metrics";
 
 class TableWidget extends WidgetType {
   readonly material: TableMaterial;
 
-  readonly sizes: TableSizes;
+  readonly rootFontSize: number;
 
-  constructor(material: TableMaterial, sizes: TableSizes) {
+  constructor(material: TableMaterial, rootFontSize: number) {
     super();
     this.material = material;
-    this.sizes = sizes;
+    this.rootFontSize = rootFontSize;
   }
 
   override eq(other: TableWidget): boolean {
     return (
       other.material.source === this.material.source &&
       this.matchesDefinitions(other) &&
-      other.sizes.row === this.sizes.row &&
-      other.sizes.line === this.sizes.line
+      other.rootFontSize === this.rootFontSize
     );
   }
 
   override get estimatedHeight(): number {
-    return tableHeights(this.material.source.split("\n").length, this.sizes)
-      .total;
+    return tableHeight(
+      this.material.source.split("\n").length,
+      this.rootFontSize,
+    );
   }
 
   override toDOM(view: EditorView): HTMLElement {
@@ -51,5 +52,5 @@ class TableWidget extends WidgetType {
 /** 表の記法を描く、CodeMirror の `WidgetType` を作る。 */
 export const tableWidget = (
   material: TableMaterial,
-  sizes: TableSizes,
-): WidgetType => new TableWidget(material, sizes);
+  rootFontSize: number,
+): WidgetType => new TableWidget(material, rootFontSize);

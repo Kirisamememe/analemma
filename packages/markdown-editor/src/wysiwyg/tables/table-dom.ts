@@ -9,7 +9,6 @@ import {
   splitTable,
   type TableMaterial,
 } from "./table-drawing";
-import { TABLE_LINES } from "./table-looks";
 import { type CellPick, cellPosition } from "./table-position";
 import type { Run } from "./table-runs";
 
@@ -63,7 +62,6 @@ const drawAll = (wrapper: HTMLElement, drawing: Drawing): void => {
 
   table.className = "mde-table";
   table.setAttribute(ROW_SOURCE, splitTable(drawing.source).head);
-  wrapper.style.setProperty(TABLE_LINES, String(drawing.shape.lines));
 
   fillRow(head.insertRow(), {
     drawing,
@@ -177,7 +175,6 @@ export const patchTable = (
     return false;
   }
 
-  wrapper.style.setProperty(TABLE_LINES, String(next.length + BODY_OFFSET));
   patchBody(body, patch);
 
   return true;

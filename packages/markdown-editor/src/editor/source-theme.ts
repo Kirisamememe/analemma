@@ -6,32 +6,34 @@ import {
   INK,
   LINE_NUMBER,
   MONO,
-  SIZE,
-  SPACE,
-  times,
+  rem,
+  spaces,
 } from "../theme-values";
 
-/** ソースエディタの見た目。 */
-export const sourceTheme = EditorView.theme({
+/** ソースエディタの見た目の、selector ごとの style。 */
+export const sourceStyles = {
   "&": { background: BACKGROUND, color: INK },
   "&.cm-focused": { outline: "none" },
   ".cm-scroller": {
     fontFamily: MONO,
-    fontSize: times(SIZE, 0.82),
-    lineHeight: "1.7",
+    fontSize: rem(14),
+    lineHeight: rem(21),
   },
   ".cm-content": {
-    padding: `${times(SPACE, 1.5)} 0 ${times(SPACE, 10)}`,
+    padding: `${spaces(6)} 0 ${spaces(40)}`,
     caretColor: CARET,
   },
-  ".cm-line": { padding: `0 ${times(SPACE, 1.5)} 0 ${times(SPACE, 0.5)}` },
+  ".cm-line": { padding: `0 ${spaces(6)} 0 ${spaces(2)}` },
   ".cm-gutters": {
     border: "none",
     background: BACKGROUND,
     color: LINE_NUMBER,
   },
   ".cm-lineNumbers .cm-gutterElement": {
-    padding: `0 ${times(SPACE, 0.5)} 0 ${SPACE}`,
+    padding: `0 ${spaces(2)} 0 ${spaces(4)}`,
     fontVariantNumeric: "tabular-nums",
   },
-});
+};
+
+/** ソースエディタの見た目。 */
+export const sourceTheme = EditorView.theme(sourceStyles);
