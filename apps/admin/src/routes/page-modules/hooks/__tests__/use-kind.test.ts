@@ -5,6 +5,7 @@ import { kindDefinition } from "@analemma/contract";
 
 import { useKind } from "../use-kind";
 
+import type { FakeReply } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { withAppProviders } from "@/testing/hook-wrappers";
 import { kind } from "@/testing/page-module-samples";
@@ -74,13 +75,15 @@ const makeSelectKind = (...values: string[]) => ({
   }),
 });
 
-test("保存済みの中身を編集できない定義が届いたら Failed にせず Incompatible を返し、retry で取り直せる", async () => {
-  let current = makeSelectKind("old");
+test("保存済みの中身を編集できない定義が届いたら Failed にせず Incompatible を返し、retry 中は isRetrying を立てて取り直せる", async () => {
+  const incompatible = makeSelectKind("old");
+  const compatible = makeSelectKind("old", "new");
+  let nextReply: Promise<FakeReply<"admin/kinds/get">> | undefined;
 
   const app = createTestApp({
     path: "/",
     routes: {
-      "admin/kinds/get": () => ({ output: current }),
+      "admin/kinds/get": () => nextReply ?? { output: incompatible },
     },
   });
 
@@ -93,7 +96,7 @@ test("保存済みの中身を編集できない定義が届いたら Failed に
   await waitFor(() => {
     expect(result.current).toMatchObject({
       _tag: "Incompatible",
-      kind: current,
+      kind: incompatible,
       isRetrying: false,
     });
   });
@@ -101,15 +104,52 @@ test("保存済みの中身を編集できない定義が届いたら Failed に
     1,
   );
 
-  current = makeSelectKind("old", "new");
+  const firstRetry = Promise.withResolvers<FakeReply<"admin/kinds/get">>();
+
+  nextReply = firstRetry.promise;
   act(() => {
     if (result.current._tag === "Incompatible") result.current.retry();
   });
 
   await waitFor(() => {
-    expect(result.current).toEqual({ _tag: "Loaded", kind: current });
+    expect(result.current).toMatchObject({
+      _tag: "Incompatible",
+      kind: incompatible,
+      isRetrying: true,
+    });
+  });
+
+  firstRetry.resolve({ output: incompatible });
+
+  await waitFor(() => {
+    expect(result.current).toMatchObject({
+      _tag: "Incompatible",
+      kind: incompatible,
+      isRetrying: false,
+    });
+  });
+
+  const secondRetry = Promise.withResolvers<FakeReply<"admin/kinds/get">>();
+
+  nextReply = secondRetry.promise;
+  act(() => {
+    if (result.current._tag === "Incompatible") result.current.retry();
+  });
+
+  await waitFor(() => {
+    expect(result.current).toMatchObject({
+      _tag: "Incompatible",
+      kind: incompatible,
+      isRetrying: true,
+    });
+  });
+
+  secondRetry.resolve({ output: compatible });
+
+  await waitFor(() => {
+    expect(result.current).toEqual({ _tag: "Loaded", kind: compatible });
   });
   expect(app.calls.filter((path) => path === "admin/kinds/get")).toHaveLength(
-    2,
+    3,
   );
 });

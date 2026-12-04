@@ -21,3 +21,24 @@ export const canEditStoredContent = (
     result.error.issues.every((issue) => issue.input === undefined)
   );
 };
+
+/** 同じ種類の定義に対する互換性判定を使い回す関数を作る。 */
+export const createStoredContentCheck = (
+  content: PageModuleContent | undefined,
+): ((fields: readonly FieldDefinition[]) => boolean) => {
+  const checked = new WeakMap<readonly FieldDefinition[], boolean>();
+
+  return (fields) => {
+    if (content === undefined) return true;
+
+    const known = checked.get(fields);
+
+    if (known !== undefined) return known;
+
+    const usable = canEditStoredContent(fields, content);
+
+    checked.set(fields, usable);
+
+    return usable;
+  };
+};

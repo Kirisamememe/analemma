@@ -2,6 +2,8 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test } from "bun:test";
 
+import { kindDefinition } from "@analemma/contract";
+
 import { type FakeReply, wrapFakeRoute } from "@/testing/create-fake-api";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
 import { kind, page } from "@/testing/page-module-samples";
@@ -294,4 +296,81 @@ test("保存の応答を待つ間に画面を離れたら、届いた応答を�
     (await screen.findByRole<HTMLInputElement>("textbox", { name: "タイトル" }))
       .value,
   ).toBe("Other tab");
+});
+
+test("保存済みの中身を編集できない定義を再試行する間は、誤りの欄を保って削除を止め、互換性のある定義が届いたらフォームを出す", async () => {
+  const incompatible = {
+    ...kind,
+    ...kindDefinition.parse({
+      ...kind,
+      fields: [
+        {
+          type: "select",
+          key: "style",
+          label: "表示",
+          options: [{ value: "old", label: "old" }],
+        },
+      ],
+    }),
+  };
+
+  const compatible = {
+    ...kind,
+    ...kindDefinition.parse({
+      ...kind,
+      fields: [
+        {
+          type: "select",
+          key: "style",
+          label: "表示",
+          options: [
+            { value: "old", label: "old" },
+            { value: "new", label: "new" },
+          ],
+        },
+      ],
+    }),
+  };
+
+  const server = createPageModuleRoutes({
+    kinds: [compatible],
+    pageModules: [{ ...page, content: { style: "new" } }],
+  });
+
+  const [target] = server.pageModules();
+
+  if (target === undefined) throw new Error("ページモジュールがありません");
+
+  const held = Promise.withResolvers<FakeReply<"admin/kinds/get">>();
+  let fetches = 0;
+
+  renderApp({
+    path: "/page-modules/" + target.id,
+    routes: {
+      ...server.routes,
+      "admin/kinds/get": () => {
+        fetches += 1;
+
+        return fetches === 1 ? { output: incompatible } : held.promise;
+      },
+    },
+  });
+
+  const alert = await screen.findByRole("alert");
+
+  await userEvent.click(screen.getByRole("button", { name: "もう一度試す" }));
+
+  expect(screen.getByRole("alert")).toBe(alert);
+  expect(
+    screen
+      .getByRole("button", { name: "ページモジュールを削除" })
+      .hasAttribute("disabled"),
+  ).toBe(true);
+
+  held.resolve({ output: compatible });
+
+  expect(
+    await screen.findByRole("textbox", { name: /タイトル/v }),
+  ).toBeDefined();
+  expect(screen.queryByRole("alert")).toBeNull();
 });
