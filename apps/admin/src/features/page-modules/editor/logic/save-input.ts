@@ -17,7 +17,7 @@ export const toSaveSnapshot = (
   values: EditorValues,
 ): string => JSON.stringify(toSaveInput(base, values));
 
-/** 比べるフォームの値。 */
+/** 比べるスナップショットと今の値。 */
 type Comparison = {
   /** 開いたときか、最後に保存できたときのスナップショット。 */
   readonly saved: string;

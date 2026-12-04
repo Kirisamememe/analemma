@@ -7,26 +7,14 @@ import {
   toContentSchema,
 } from "@analemma/contract";
 
+import { toFlatContent } from "@/features/page-modules/editor/create-editor-values";
 import { bindContentIssues } from "@/features/page-modules/editor/logic/bind-content-issues";
-import {
-  toFlatContent,
-  toPageModuleContent,
-} from "@/features/page-modules/editor/logic/flat-content";
+import { toPageModuleContent } from "@/features/page-modules/editor/logic/flat-content";
 
 const title = { key: "title", type: "text", label: "見出し" };
 const group = { key: "details", type: "group", label: "詳細", fields: [title] };
 const repeat = { key: "rows", type: "repeat", label: "行", fields: [group] };
 const fields = fieldDefinitions.parse([title, group, repeat]);
-
-const makeIds = () => {
-  let count = 0;
-
-  return () => {
-    count += 1;
-
-    return `id-${String(count)}`;
-  };
-};
 
 const issuesFor = (
   definitions: readonly FieldDefinition[],
@@ -50,7 +38,6 @@ describe("bindContentIssues", () => {
         details: {},
         rows: [{ details: {} }, { details: { title: "末尾" } }],
       },
-      nextId: makeIds(),
     });
 
     const ids = flat.items["rows"] ?? [];
@@ -86,11 +73,7 @@ describe("bindContentIssues", () => {
   });
 
   test("group・repeat・repeat の要素を指す issue はその場所に結ぶ", () => {
-    const flat = toFlatContent(fields, {
-      content: { rows: [{}] },
-      nextId: makeIds(),
-    });
-
+    const flat = toFlatContent(fields, { content: { rows: [{}] } });
     const ids = flat.items["rows"] ?? [];
 
     if (ids[0] === undefined) throw new Error("repeat の先頭に要素が無い");
@@ -133,7 +116,6 @@ describe("bindContentIssues", () => {
 
     const flat = toFlatContent(nestedFields, {
       content: { sections: [{ photos: [{}] }] },
-      nextId: makeIds(),
     });
 
     const [sectionId] = flat.items["sections"] ?? [];
@@ -173,7 +155,7 @@ describe("bindContentIssues", () => {
   });
 
   test("送ったフォームに結べる issue と結べない issue を、それぞれ元の順で返す", () => {
-    const flat = toFlatContent(fields, { nextId: makeIds() });
+    const flat = toFlatContent(fields);
 
     const otherFields = fieldDefinitions.parse([
       { ...group, key: "old" },

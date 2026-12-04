@@ -8,119 +8,16 @@ import {
   toContentSchema,
 } from "@analemma/contract";
 
-import {
-  toFlatContent,
-  toPageModuleContent,
-} from "@/features/page-modules/editor/logic/flat-content";
+import { toFlatContent } from "@/features/page-modules/editor/create-editor-values";
+import { toPageModuleContent } from "@/features/page-modules/editor/logic/flat-content";
 
 const title = { key: "title", type: "text", label: "見出し" };
 const flag = { key: "flag", type: "boolean", label: "表示" };
 const group = { key: "details", type: "group", label: "詳細", fields: [title] };
 const repeat = { key: "rows", type: "repeat", label: "行", fields: [title] };
 
-const makeIds = () => {
-  let count = 0;
-
-  return () => {
-    count += 1;
-
-    return `id-${String(count)}`;
-  };
-};
-
 const isContent = (value: unknown): value is PageModuleContent =>
   pageModuleContent.safeParse(value).success;
-
-// --------------------
-// toFlatContent
-// --------------------
-
-describe("toFlatContent", () => {
-  const fields = fieldDefinitions.parse([
-    { type: "text", key: "title", label: "名前" },
-    { type: "longText", key: "body", label: "本文" },
-    { type: "number", key: "count", label: "件数" },
-    flag,
-    { ...flag, key: "pinned", default: true },
-    { type: "date", key: "day", label: "日付" },
-    { type: "url", key: "link", label: "URL" },
-    { type: "image", key: "cover", label: "表紙" },
-    {
-      type: "select",
-      key: "color",
-      label: "色",
-      options: [{ value: "red", label: "赤" }],
-    },
-    { type: "group", key: "details", label: "詳細", fields: [flag] },
-    { type: "repeat", key: "rows", label: "行", fields: [flag] },
-  ]);
-
-  const emptyContent = {
-    title: "",
-    body: "",
-    count: null,
-    flag: false,
-    pinned: true,
-    day: null,
-    link: "",
-    cover: null,
-    color: null,
-    "details/flag": false,
-  };
-
-  test("新しいページモジュールでも、保存した値の無いページモジュールでも、入れ子を含め boolean を既定値にする", () => {
-    const created = toFlatContent(fields, { nextId: makeIds() });
-    const empty = toFlatContent(fields, { content: {}, nextId: makeIds() });
-
-    expect(created.content).toEqual(emptyContent);
-    expect(created.items).toEqual({ rows: [] });
-    expect(empty.content).toEqual(emptyContent);
-    expect(empty.items).toEqual({ rows: [] });
-  });
-
-  test("contract のスキーマか select の選択肢に合わない保存した値は、未入力に戻し、boolean は既定値にする", () => {
-    const flat = toFlatContent(fields, {
-      content: {
-        title: "見出し\n改行",
-        body: "\u0000",
-        count: "1",
-        flag: 0,
-        pinned: "true",
-        day: "2025-02-29",
-        link: "ftp://example.com",
-        cover: "not-a-uuid",
-        color: "blue",
-        details: [],
-        rows: {},
-      },
-      nextId: makeIds(),
-    });
-
-    expect(flat.content).toEqual(emptyContent);
-    expect(flat.items).toEqual({ rows: [] });
-  });
-
-  test("object でない repeat の要素は同じ位置に残し、boolean には既定値を使う", () => {
-    const flat = toFlatContent(fields, {
-      content: { rows: [null, [], "旧形式", { flag: true }] },
-      nextId: makeIds(),
-    });
-
-    const ids = flat.items["rows"] ?? [];
-
-    expect(ids).toEqual(["id-1", "id-2", "id-3", "id-4"]);
-    expect(ids.map((id) => flat.content[`rows/${id}/flag`])).toEqual([
-      false,
-      false,
-      false,
-      true,
-    ]);
-  });
-});
-
-// --------------------
-// toPageModuleContent
-// --------------------
 
 describe("toPageModuleContent", () => {
   test("空にした任意の項目をキーごと省く", () => {
@@ -154,7 +51,7 @@ describe("toPageModuleContent", () => {
       rows: [{ title: "行" }],
     };
 
-    const flat = toFlatContent(fields, { content: saved, nextId: makeIds() });
+    const flat = toFlatContent(fields, { content: saved });
 
     expect(
       toPageModuleContent({ fields, unknownKeys: flat.unknownKeys }, flat),
@@ -184,7 +81,7 @@ describe("toPageModuleContent", () => {
 
   test("必須の group と repeat は空でも送り、未入力の必須の項目は server の検査が issue にする", () => {
     const fields = fieldDefinitions.parse([title, group, repeat]);
-    const flat = toFlatContent(fields, { nextId: makeIds() });
+    const flat = toFlatContent(fields);
 
     const content = toPageModuleContent(
       { fields, unknownKeys: flat.unknownKeys },
@@ -212,7 +109,7 @@ describe("toPageModuleContent", () => {
       },
     ]);
 
-    const flat = toFlatContent(fields, { nextId: makeIds() });
+    const flat = toFlatContent(fields);
 
     const content = toPageModuleContent(
       { fields, unknownKeys: flat.unknownKeys },
@@ -247,7 +144,7 @@ describe("toPageModuleContent", () => {
       { ...group, fields: [flag, { ...flag, key: "pinned", default: true }] },
     ]);
 
-    const flat = toFlatContent(fields, { nextId: makeIds() });
+    const flat = toFlatContent(fields);
 
     expect(
       toPageModuleContent({ fields, unknownKeys: flat.unknownKeys }, flat),
@@ -266,7 +163,7 @@ describe("toPageModuleContent", () => {
     ]);
 
     const send = (content: PageModuleContent) => {
-      const flat = toFlatContent(fields, { content, nextId: makeIds() });
+      const flat = toFlatContent(fields, { content });
 
       return toPageModuleContent(
         { fields, unknownKeys: flat.unknownKeys },
@@ -300,7 +197,7 @@ describe("toPageModuleContent", () => {
       throw new Error("ページモジュールの中身を読み取れない");
     }
 
-    const flat = toFlatContent(fields, { content: saved, nextId: makeIds() });
+    const flat = toFlatContent(fields, { content: saved });
 
     const content = toPageModuleContent(
       { fields, unknownKeys: flat.unknownKeys },
@@ -334,7 +231,6 @@ describe("toPageModuleContent", () => {
           { name: "C", extra: 3 },
         ],
       },
-      nextId: makeIds(),
     });
 
     const [first, , last] = flat.items["rows"] ?? [];
@@ -376,10 +272,7 @@ describe("toPageModuleContent", () => {
       ],
     };
 
-    const firstFlat = toFlatContent(fields, {
-      content: saved,
-      nextId: makeIds(),
-    });
+    const firstFlat = toFlatContent(fields, { content: saved });
 
     const first = toPageModuleContent(
       { fields, unknownKeys: firstFlat.unknownKeys },
@@ -391,10 +284,7 @@ describe("toPageModuleContent", () => {
       toContentSchema({ fields, unknownKeys: "keep" }).parse(first),
     ).toEqual(saved);
 
-    const secondFlat = toFlatContent(fields, {
-      content: first,
-      nextId: makeIds(),
-    });
+    const secondFlat = toFlatContent(fields, { content: first });
 
     expect(
       toPageModuleContent(

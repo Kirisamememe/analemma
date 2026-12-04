@@ -6,7 +6,7 @@ import { Icon } from "@analemma/ui/primitives/graphics";
 
 import { Branch } from "../../ui/branch";
 import type { ContentFieldsProps } from "../content-fields";
-import { toFlatContent } from "../logic/flat-content";
+import { toFlatContent } from "../create-editor-values";
 import {
   addRepeatItem,
   collectRepeatKeys,
@@ -107,7 +107,6 @@ export const RepeatField = ({
     if (change === undefined) return;
 
     const added = toFlatContent(definition.fields, {
-      nextId: () => crypto.randomUUID(),
       prefix: path + "/" + id + "/",
     });
 

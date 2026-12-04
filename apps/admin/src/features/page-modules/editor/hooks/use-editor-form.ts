@@ -71,10 +71,15 @@ export const useEditorForm = (
   const { refresh, replace } = useApiCache();
   const root = useRef<HTMLDivElement>(null);
 
-  const [created] = useState(() => createEditorValues(kind.fields, page));
-  const { values: initial, ...base } = created;
+  const [created] = useState(() => {
+    const start = createEditorValues(kind.fields, page);
 
-  const saved = useRef(toSaveSnapshot(base, initial)); // 開いたときの値か、最後に保存できた値
+    return { ...start, snapshot: toSaveSnapshot(start, start.values) };
+  });
+
+  const { values: initial, snapshot, ...base } = created;
+
+  const saved = useRef(snapshot); // 開いたときか、最後に保存できたときのスナップショット
   const sending = useRef(false);
   const failure = useFailureToast();
   const [errors, setErrors] = useState<FieldErrors>({});
