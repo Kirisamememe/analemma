@@ -7,6 +7,9 @@ import {
   matchesArticleTags,
 } from "./article-filter";
 
+import type { CountedTag } from "@/components/list-filters/logic/tag-choices";
+import type { Tag } from "@/queries/tags-query";
+
 /** 下書きでない記事の、タグごとの件数。 */
 export type ArticleTagCounts = {
   /** タグで絞り込まないときの件数。 */
@@ -81,4 +84,33 @@ export const countArticleConditions = (
       unpublished: byStatusCounts.get("unpublished") ?? 0,
     },
   };
+};
+
+const compareByCountThenId = (left: CountedTag, right: CountedTag): number => {
+  if (left.count !== right.count) return right.count - left.count;
+
+  if (left.id === right.id) return 0;
+
+  return left.id < right.id ? -1 : 1;
+};
+
+/** 記事の一覧で使うタグを、固定タグは元の順のまま前に、普通のタグは記事の件数の多い順(同数は ID 昇順)に並べる。 */
+export const sortArticleTags = (
+  tags: readonly Pick<Tag, "id" | "name" | "pinned">[],
+  byTag: ReadonlyMap<string, number>,
+): CountedTag[] => {
+  const counted = tags.map(({ id, name, pinned }) => ({
+    id,
+    name,
+    pinned,
+    count: byTag.get(id) ?? 0,
+  }));
+
+  const pinned = counted.filter((tag) => tag.pinned);
+
+  const regular = counted
+    .filter((tag) => !tag.pinned)
+    .toSorted(compareByCountThenId);
+
+  return [...pinned, ...regular];
 };

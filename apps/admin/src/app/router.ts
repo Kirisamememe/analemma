@@ -16,6 +16,8 @@ import {
 import type { Authenticator } from "@/features/auth/webauthn";
 import { PAGE_MODULE_KINDS_KEY } from "@/features/page-modules/kinds/queries/kinds-query";
 import { IMAGES_QUERY_KEY } from "@/queries/images-query";
+import { ArticlesPage } from "@/routes/articles/articles-page";
+import { articleSearch } from "@/routes/articles/logic/article-search";
 import { EnrollPage } from "@/routes/auth/enroll-page";
 import { LoginPage } from "@/routes/auth/login-page";
 import { DeployTokensPage } from "@/routes/deploy-tokens/deploy-tokens-page";
@@ -157,6 +159,13 @@ const editPageModuleRoute = createRoute({
   component: EditPageModule,
 });
 
+const articlesRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: "/articles",
+  validateSearch: articleSearch,
+  component: ArticlesPage,
+});
+
 const imagesRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: "/images",
@@ -196,6 +205,7 @@ const routeTree = rootRoute.addChildren([
       newPageModuleRoute,
       editPageModuleRoute,
     ]),
+    articlesRoute,
     imagesRoute,
     tagsRoute,
     securityRoute,
