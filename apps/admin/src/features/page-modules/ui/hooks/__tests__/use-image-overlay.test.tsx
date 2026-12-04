@@ -3,15 +3,12 @@ import { afterEach, expect, mock, test } from "bun:test";
 
 import { ImageFieldPanel } from "../../image-field-panel";
 
-import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { renderWithI18n } from "@/testing/render-with-i18n";
-import { SAMPLE_IMAGES } from "@/testing/sample-images";
 
 afterEach(cleanup);
 
 test("タッチで最初にボタンの位置を押すと画像の操作を表示し、もう一度押すと実行する", () => {
   const choose = mock(() => undefined);
-  const [image] = createImageRoutes(SAMPLE_IMAGES).images();
 
   renderWithI18n(
     <ImageFieldPanel
@@ -21,8 +18,16 @@ test("タッチで最初にボタンの位置を押すと画像の操作を表�
       onRemove={() => undefined}
       onChoose={choose}
       required={false}
-      selected
-      image={image}
+      state={{
+        _tag: "Preview",
+        name: "夕暮れの稜線",
+        alt: "夕日の残る空",
+        src: "/media/dusk-ridge-400.avif",
+        srcSet: "/media/dusk-ridge-400.avif 400w",
+        width: 400,
+        height: 300,
+        badge: undefined,
+      }}
     />,
     "ja",
   );

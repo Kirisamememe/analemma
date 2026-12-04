@@ -10,10 +10,8 @@ import { tv } from "@analemma/ui/tv";
 import { useImageOverlay } from "./hooks/use-image-overlay";
 import { ImageFieldNotice } from "./image-field-notice";
 
-import { toSrcSet } from "@/components/images/logic/delivery-image";
-import { toImageStatusView } from "@/components/images/logic/image-status";
-import { useTranslate } from "@/i18n/use-translate";
-import type { ImageSummary } from "@/queries/images-query";
+import { QueryContent } from "@/components/query-content";
+import { type MessageKey, useTranslate } from "@/i18n/use-translate";
 
 const preview = tv({
   slots: {
@@ -69,6 +67,61 @@ const preview = tv({
   },
 });
 
+/** 画像の入力欄が描く状態。 */
+export type ImageFieldState =
+  | {
+      /** 未選択の状態。 */
+      readonly _tag: "Empty";
+    }
+  | {
+      /** 読み込み中の状態。 */
+      readonly _tag: "Loading";
+    }
+  | {
+      /** 取得に失敗した状態。 */
+      readonly _tag: "Failed";
+      /** 再試行中か。 */
+      readonly isRetrying: boolean;
+      /** 取得をやり直す操作。 */
+      readonly onRetry: () => void;
+    }
+  | {
+      /** 画像が見つからなかった状態。 */
+      readonly _tag: "Missing";
+    }
+  | {
+      /** 配信用の画像が無い状態。 */
+      readonly _tag: "Unavailable";
+      /** 表示する画像の名前。 */
+      readonly name: string | undefined;
+      /** バッジに出す文言のキー。 */
+      readonly badge: MessageKey | undefined;
+      /** バッジの色の用途。 */
+      readonly tone: "neutral" | "info" | "danger";
+      /** 配信用の画像ができるのを待っているか。 */
+      readonly isPending: boolean;
+      /** 状態の案内文のキー。 */
+      readonly message: MessageKey;
+    }
+  | {
+      /** 配信用の画像を表示する状態。 */
+      readonly _tag: "Preview";
+      /** 表示する画像の名前。 */
+      readonly name: string | undefined;
+      /** 代替テキスト。 */
+      readonly alt: string;
+      /** 最小の配信用画像の URL。 */
+      readonly src: string;
+      /** 配信用画像の srcset。 */
+      readonly srcSet: string;
+      /** 最小の配信用画像の幅。 */
+      readonly width: number;
+      /** 最小の配信用画像の高さ。 */
+      readonly height: number;
+      /** バッジに出す文言のキー。 */
+      readonly badge: MessageKey | undefined;
+    };
+
 type ImageFieldPanelProps = {
   /** 項目のラベル。 */
   label: string;
@@ -78,16 +131,14 @@ type ImageFieldPanelProps = {
   error?: string | undefined;
   /** 入力エラーの ID。 */
   errorId: string;
-  /** 画像を選択済みか。 */
-  selected: boolean;
-  /** 取得できた画像。 */
-  image?: ImageSummary | undefined;
-  /** 画像の取得状態の案内。 */
-  status?: ReactNode;
+  /** 画像の欄の表示状態。 */
+  state: ImageFieldState;
   /** 操作の対象を表す項目の名前。 */
   target: string;
   /** 画像を選ぶボタンの参照。 */
   trigger?: Ref<HTMLButtonElement>;
+  /** 再試行ボタンの参照。 */
+  retryRef?: Ref<HTMLButtonElement>;
   /** 画像一覧を開く操作。 */
   onChoose: () => void;
   /** 項目の画像を外す操作。 */
@@ -100,22 +151,17 @@ export const ImageFieldPanel = ({
   required,
   error,
   errorId,
-  selected,
-  image,
-  status,
+  state,
   target,
   trigger = null,
+  retryRef = null,
   onChoose,
   onRemove,
 }: ImageFieldPanelProps): ReactNode => {
   const t = useTranslate();
-  const [smallest] = image?.deliveryImages ?? [];
-
-  const mode = selected
-    ? smallest === undefined
-      ? "state"
-      : "image"
-    : "empty";
+  const selected = state._tag !== "Empty";
+  const isPreview = state._tag === "Preview";
+  const mode = selected ? (isPreview ? "image" : "state") : "empty";
 
   const chooseLabel = t(
     selected ? "pageModuleEditor.replaceImage" : "pageModuleEditor.chooseImage",
@@ -126,66 +172,60 @@ export const ImageFieldPanel = ({
   const actionName = (action: string) =>
     t("pageModuleEditor.imageAction", { action, target });
 
-  const name = image?.title ?? image?.alt ?? t("imageDetail.untitled");
   const { frame, hover, leave, press, reveal, blur, open } = useImageOverlay();
-  const style = preview({ mode, open: mode === "image" && open });
+  const style = preview({ mode, open: isPreview && open });
   const describedBy = error === undefined ? undefined : errorId;
 
-  const chooseButton =
-    mode === "image" ? (
-      <Button
-        ref={trigger}
-        tone="quiet"
-        size="md"
-        rounded="full"
-        icon="arrow-left-right"
-        aria-label={actionName(chooseLabel)}
-        aria-describedby={describedBy}
-        onPress={onChoose}
-      />
-    ) : (
-      <Button
-        ref={trigger}
-        tone="secondary"
-        size={mode === "state" ? "sm" : "md"}
-        aria-label={actionName(chooseLabel)}
-        aria-describedby={describedBy}
-        onPress={onChoose}
-      >
-        <Icon
-          name={mode === "state" ? "arrow-left-right" : "image"}
-          size="sm"
-        />
-        {chooseLabel}
-      </Button>
-    );
+  const chooseButton = isPreview ? (
+    <Button
+      ref={trigger}
+      tone="quiet"
+      size="md"
+      rounded="full"
+      icon="arrow-left-right"
+      aria-label={actionName(chooseLabel)}
+      aria-describedby={describedBy}
+      onPress={onChoose}
+    />
+  ) : (
+    <Button
+      ref={trigger}
+      tone="secondary"
+      size={mode === "state" ? "sm" : "md"}
+      aria-label={actionName(chooseLabel)}
+      aria-describedby={describedBy}
+      onPress={onChoose}
+    >
+      <Icon name={mode === "state" ? "arrow-left-right" : "image"} size="sm" />
+      {chooseLabel}
+    </Button>
+  );
 
   const canRemove = selected && !required;
 
-  const removeButton =
-    mode === "image" ? (
-      <Button
-        tone="quiet"
-        size="md"
-        rounded="full"
-        icon="x"
-        aria-label={actionName(removeLabel)}
-        onPress={onRemove}
-      />
-    ) : (
-      <Button
-        tone="secondary"
-        size="sm"
-        aria-label={actionName(removeLabel)}
-        onPress={onRemove}
-      >
-        <Icon name="x" size="sm" />
-        {removeLabel}
-      </Button>
-    );
+  const removeButton = isPreview ? (
+    <Button
+      tone="quiet"
+      size="md"
+      rounded="full"
+      icon="x"
+      aria-label={actionName(removeLabel)}
+      onPress={onRemove}
+    />
+  ) : (
+    <Button
+      tone="secondary"
+      size="sm"
+      aria-label={actionName(removeLabel)}
+      onPress={onRemove}
+    >
+      <Icon name="x" size="sm" />
+      {removeLabel}
+    </Button>
+  );
 
-  const chooseTitle = mode === "image" ? chooseLabel : undefined;
-  const removeTitle = mode === "image" ? removeLabel : undefined;
+  const chooseTitle = isPreview ? chooseLabel : undefined;
+  const removeTitle = isPreview ? removeLabel : undefined;
 
   const buttons = (
     <div className={style.controls()}>
@@ -200,48 +240,86 @@ export const ImageFieldPanel = ({
     </div>
   );
 
-  const view = image && toImageStatusView(image.status);
-  const missing = smallest === undefined ? view : undefined;
+  const displayName =
+    state._tag === "Preview" || state._tag === "Unavailable"
+      ? (state.name ?? t("imageDetail.untitled"))
+      : undefined;
 
   const statusLabel =
-    view?.badge !== undefined &&
-    (smallest === undefined ? (
-      <Badge tone={view.tone}>{t(view.badge)}</Badge>
-    ) : (
-      <MediaLabel>{t(view.badge)}</MediaLabel>
-    ));
+    state._tag === "Preview" && state.badge !== undefined ? (
+      <MediaLabel>{t(state.badge)}</MediaLabel>
+    ) : state._tag === "Unavailable" && state.badge !== undefined ? (
+      <Badge tone={state.tone}>{t(state.badge)}</Badge>
+    ) : undefined;
 
-  const caption = image && (
+  const caption = displayName !== undefined && (
     <div className={style.caption()}>
-      <div className="line-clamp-2 min-w-0" title={name}>
-        <Text variant="label">{name}</Text>
+      <div className="line-clamp-2 min-w-0" title={displayName}>
+        <Text variant="label">{displayName}</Text>
       </div>
       {statusLabel}
     </div>
   );
 
-  const stateBody = missing ? (
-    <ImageFieldNotice
-      isPending={missing.isPending}
-      message={t(missing.missing)}
-      caption={caption}
-    />
-  ) : status !== undefined && status !== false ? (
-    <div className="w-full">{status}</div>
-  ) : (
-    <ImageFieldNotice message={t("pageModuleEditor.missingImage")} />
-  );
+  let stateBody: ReactNode = null;
 
-  const previewImage = smallest && image && (
+  switch (state._tag) {
+    case "Loading":
+    case "Failed": {
+      const query =
+        state._tag === "Loading"
+          ? state
+          : ({
+              _tag: "Failed",
+              isRetrying: state.isRetrying,
+              retry: state.onRetry,
+            } as const);
+
+      stateBody = (
+        <div className="w-full">
+          <QueryContent
+            query={query}
+            level={3}
+            loading="list"
+            errorLayout="embedded"
+            retryRef={retryRef}
+            failedTitle={t("imageDetail.loadFailed")}
+          >
+            {() => null}
+          </QueryContent>
+        </div>
+      );
+      break;
+    }
+    case "Missing":
+      stateBody = (
+        <ImageFieldNotice message={t("pageModuleEditor.missingImage")} />
+      );
+      break;
+    case "Unavailable":
+      stateBody = (
+        <ImageFieldNotice
+          isPending={state.isPending}
+          message={t(state.message)}
+          caption={caption}
+        />
+      );
+      break;
+    case "Empty":
+    case "Preview":
+      break;
+  }
+
+  const previewImage = isPreview && (
     <img
-      alt={image.alt ?? ""}
+      alt={state.alt}
       className={style.image()}
       decoding="async"
-      height={smallest.height}
+      height={state.height}
       sizes="(min-width: 48rem) 20rem, 100vw"
-      src={smallest.url}
-      srcSet={toSrcSet(image.deliveryImages)}
-      width={smallest.width}
+      src={state.src}
+      srcSet={state.srcSet}
+      width={state.width}
     />
   );
 
@@ -267,17 +345,17 @@ export const ImageFieldPanel = ({
         <div
           className={style.frame()}
           ref={frame}
-          onPointerEnter={smallest && hover}
-          onPointerLeave={smallest && leave}
-          onPointerDownCapture={smallest && press}
-          onClickCapture={smallest && reveal}
-          onBlur={smallest && blur}
+          onPointerEnter={isPreview ? hover : undefined}
+          onPointerLeave={isPreview ? leave : undefined}
+          onPointerDownCapture={isPreview ? press : undefined}
+          onClickCapture={isPreview ? reveal : undefined}
+          onBlur={isPreview ? blur : undefined}
         >
           {previewImage}
-          {mode === "state" && stateBody}
+          {stateBody}
           <div className={style.overlay()}>
             {buttons}
-            {mode === "image" && caption}
+            {isPreview && caption}
           </div>
         </div>
         {error !== undefined && (
