@@ -23,7 +23,7 @@ export const useImage = (
 
   const query = useApiQuery({
     key: imageQueryKey(id),
-    keepDataOnRefreshError,
+    onRefreshError: keepDataOnRefreshError ? "keep" : "fail",
     load:
       id === null
         ? undefined

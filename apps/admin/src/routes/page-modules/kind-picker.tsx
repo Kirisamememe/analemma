@@ -30,7 +30,8 @@ export const KindPicker = ({ onPick }: KindPickerProps): ReactNode => {
 
   const query = useApiQuery({
     key: KINDS_QUERY_KEY,
-    tabStaleTime: KIND_STALE_TIME,
+    staleTime: KIND_STALE_TIME,
+    onRefreshError: "keepWithRetry",
     load: () => loadKinds(api),
   });
 
