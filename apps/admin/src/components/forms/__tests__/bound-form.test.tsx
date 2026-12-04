@@ -1,11 +1,14 @@
 import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, mock, test } from "bun:test";
-import type { ReactNode } from "react";
+import { afterEach, describe, expect, mock, spyOn, test } from "bun:test";
+import { Profiler, type ReactNode } from "react";
 
 import { Button } from "@analemma/ui/primitives/button";
+import * as uiForm from "@analemma/ui/primitives/form";
 
-import { useAppForm } from "@/components/forms";
+import * as serverErrorFocus from "../server-error-focus";
+
+import { useAppForm, useServerErrorStore } from "@/components/forms";
 import { renderWithI18n } from "@/testing/render-with-i18n";
 
 afterEach(cleanup);
@@ -210,4 +213,117 @@ test("フォーム外の保存ボタンでも誤りのある欄に戻り、修�
   await waitFor(() => {
     expect(submit).toHaveBeenCalledWith(FILLED);
   });
+});
+
+test("serverErrors の反映と消去で該当する欄と ServerErrorFocus だけを再レンダリングし、フォーム全体や無関係な欄を再レンダリングしない", async () => {
+  const counts = new Map<string, number>();
+
+  const count = (id: string) => {
+    counts.set(id, (counts.get(id) ?? 0) + 1);
+  };
+
+  const { Form } = uiForm;
+  using formSpy = spyOn(uiForm, "Form").mockImplementation((props) => {
+    count("form");
+
+    return Form(props);
+  });
+  const { ServerErrorFocus } = serverErrorFocus;
+  using focusSpy = spyOn(
+    serverErrorFocus,
+    "ServerErrorFocus",
+  ).mockImplementation((props) => (
+    <Profiler id="focus" onRender={count}>
+      {ServerErrorFocus(props)}
+    </Profiler>
+  ));
+
+  const requested = Promise.withResolvers<undefined>();
+  const reply = Promise.withResolvers<undefined>();
+
+  const ServerErrorExample = (): ReactNode => {
+    const serverErrors = useServerErrorStore();
+
+    const form = useAppForm({
+      canSubmitWhenInvalid: true,
+      defaultValues: { slug: "about", title: "紹介" },
+      onSubmit: () => {
+        requested.resolve(undefined);
+        void reply.promise.then(() => {
+          serverErrors.replace({ slug: "重複しています。" });
+
+          return undefined;
+        });
+      },
+    });
+
+    return (
+      <form.AppForm>
+        <form.Form serverErrors={serverErrors}>
+          <Profiler id="slug" onRender={count}>
+            <form.AppField
+              name="slug"
+              listeners={{
+                onChange: () => {
+                  serverErrors.clearFor("slug");
+                },
+              }}
+            >
+              {(field) => <field.TextField isRequired label="slug" />}
+            </form.AppField>
+          </Profiler>
+          <Profiler id="title" onRender={count}>
+            <form.AppField name="title">
+              {(field) => <field.TextField isRequired label="タイトル" />}
+            </form.AppField>
+          </Profiler>
+          <Button type="submit">保存</Button>
+        </form.Form>
+      </form.AppForm>
+    );
+  };
+
+  const { unmount } = renderWithI18n(<ServerErrorExample />);
+
+  const slug = screen.getByRole("textbox", { name: "slug" });
+
+  expect(formSpy).toHaveBeenCalled();
+  expect(focusSpy).toHaveBeenCalled();
+
+  await userEvent.click(screen.getByRole("button", { name: "保存" }));
+  await requested.promise;
+  await waitFor(() => {
+    expect(slug.hasAttribute("readonly")).toBe(false);
+  });
+
+  const slugBefore = counts.get("slug") ?? 0;
+  const titleBefore = counts.get("title") ?? 0;
+  const formBefore = counts.get("form") ?? 0;
+  const focusBefore = counts.get("focus") ?? 0;
+
+  expect(titleBefore).toBeGreaterThan(0);
+
+  reply.resolve(undefined);
+  await screen.findByText("重複しています。");
+  await waitFor(() => {
+    expect(document.activeElement).toBe(slug);
+  });
+
+  const slugAfterError = counts.get("slug") ?? 0;
+  const titleAfterError = counts.get("title") ?? 0;
+  const formAfterError = counts.get("form") ?? 0;
+  const focusAfterError = counts.get("focus") ?? 0;
+
+  expect(slugAfterError).toBeGreaterThan(slugBefore);
+  expect(focusAfterError).toBeGreaterThan(focusBefore);
+  expect(titleAfterError).toBe(titleBefore);
+  expect(formAfterError).toBe(formBefore);
+
+  await userEvent.type(slug, "-2");
+  expect(screen.queryByText("重複しています。")).toBeNull();
+  expect(counts.get("slug") ?? 0).toBeGreaterThan(slugAfterError);
+  expect(counts.get("title") ?? 0).toBe(titleAfterError);
+  expect(counts.get("form") ?? 0).toBe(formAfterError);
+  expect(counts.get("focus") ?? 0).toBe(focusAfterError);
+  unmount();
 });

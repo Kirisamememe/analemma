@@ -1,7 +1,6 @@
 import { expect, test } from "bun:test";
 
 import {
-  clearChangedErrors,
   contentErrors,
   type RefusedSave,
   refusedSaveErrors,
@@ -10,7 +9,7 @@ import {
 const t = (key: string, values?: object) =>
   values === undefined ? key : `${key}(${Object.values(values).join(",")})`;
 
-test("同じ項目の issue をまとめ、結べない issue を Toast の文にし、値を変えたらその項目と親の知らせを消す", () => {
+test("同じ項目の issue をまとめ、結べない issue を Toast の文にする", () => {
   const issue = {
     code: "invalid_format",
     path: ["hero", "name"],
@@ -37,9 +36,6 @@ test("同じ項目の issue をまとめ、結べない issue を Toast の文�
   expect(errors.message).toBe(
     "pageModuleEditor.changedKind pageModuleEditor.unboundIssue(hero/name,pageModuleEditor.issue.format)",
   );
-  expect(clearChangedErrors(errors.fields, "content.hero/name")).toEqual({
-    "content.hero/link": "pageModuleEditor.issue.format",
-  });
 });
 
 test.each<[Parameters<typeof refusedSaveErrors>[0], RefusedSave]>([
@@ -69,7 +65,6 @@ test.each<[Parameters<typeof refusedSaveErrors>[0], RefusedSave]>([
       },
     },
     {
-      images: {},
       fields: { "content.lead": "pageModuleEditor.issue.large" },
       message: "pageModuleEditor.invalidContent",
     },

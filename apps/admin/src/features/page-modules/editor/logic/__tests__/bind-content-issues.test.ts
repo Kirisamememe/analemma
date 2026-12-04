@@ -147,7 +147,6 @@ describe("bindContentIssues", () => {
           String(photoId),
           "cover",
         ],
-        image: true,
         issue: first,
       },
     ]);

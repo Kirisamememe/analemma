@@ -1,16 +1,10 @@
 import { useCallback, useContext, useRef, useState } from "react";
 
 import { pageModuleSlug, pageModuleTitle } from "@analemma/contract";
-import { focusFirstInvalidField } from "@analemma/ui/primitives/form-fields";
 import { useFailureToast } from "@analemma/ui/primitives/overlays";
 
 import { createEditorValues } from "../create-editor-values";
-import {
-  clearChangedErrors,
-  type FieldErrors,
-  type RefusedSave,
-  refusedSaveErrors,
-} from "../logic/editor-errors";
+import { refusedSaveErrors } from "../logic/editor-errors";
 import type { EditorValues } from "../logic/flat-content";
 import { hasUnsavedChanges, toSaveSnapshot } from "../logic/save-input";
 import {
@@ -28,7 +22,7 @@ import {
   useApiCache,
 } from "@/api/server-state/server-state";
 import { useLeaveConfirmation } from "@/api/use-leave-confirmation";
-import { useAppForm } from "@/components/forms";
+import { useAppForm, useServerErrorStore } from "@/components/forms";
 import { PAGE_MODULES_QUERY_KEY } from "@/features/page-modules/queries/page-modules-query";
 import { useTranslate } from "@/i18n/use-translate";
 
@@ -82,21 +76,7 @@ export const useEditorForm = (
   const saved = useRef(snapshot); // 開いたときか、最後に保存できたときのスナップショット
   const sending = useRef(false);
   const failure = useFailureToast();
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [imageErrors, setImageErrors] = useState<RefusedSave["images"]>();
-  const focusOnRender = useRef<FieldErrors>(undefined);
-
-  const attachRoot = useCallback(
-    (element: HTMLDivElement | null) => {
-      root.current = element;
-
-      if (element !== null && focusOnRender.current === errors) {
-        focusOnRender.current = undefined;
-        focusFirstInvalidField(element);
-      }
-    },
-    [errors],
-  );
+  const serverErrors = useServerErrorStore();
 
   const saving = useApiMutation({
     send: async (values: EditorValues) => {
@@ -110,6 +90,8 @@ export const useEditorForm = (
         return { values, result };
       } catch (error) {
         if (root.current !== null) setSaveStatus(undefined);
+
+        finishSaving();
 
         throw error;
       }
@@ -142,16 +124,12 @@ export const useEditorForm = (
 
       const refused = refusedSaveErrors(result, t);
 
-      setImageErrors(refused.images);
-
-      focusOnRender.current = refused.fields;
-      setErrors(refused.fields);
+      serverErrors.replace(refused.fields);
       failure.show(refused.message);
       finishSaving();
     },
     onError: () => {
       failure.show(t("pageModuleEditor.saveFailed"));
-      finishSaving();
     },
   });
 
@@ -159,10 +137,11 @@ export const useEditorForm = (
     defaultValues: initial,
     canSubmitWhenInvalid: true,
     onSubmit: ({ value }) => {
+      if (sending.current) return;
+
       failure.close();
       setSaveStatus("pending");
-      setErrors({});
-      setImageErrors(undefined);
+      serverErrors.clearAll();
       sending.current = true;
       onEditing?.(true);
       saving.mutate(value);
@@ -190,23 +169,26 @@ export const useEditorForm = (
     if (root.current !== null) reportEditing();
   };
 
-  const observeInput = (node: HTMLDivElement | null) => {
-    attachRoot(node);
+  const observeInput = useCallback(
+    (node: HTMLDivElement | null) => {
+      root.current = node;
 
-    if (node === null) return;
+      if (node === null) return;
 
-    const observer = new MutationObserver(reportEditing);
-    observer.observe(node, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["data-uncommitted-input"],
-    });
+      const observer = new MutationObserver(reportEditing);
+      observer.observe(node, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["data-uncommitted-input"],
+      });
 
-    return () => {
-      observer.disconnect();
-      attachRoot(null);
-    };
-  };
+      return () => {
+        observer.disconnect();
+        root.current = null;
+      };
+    },
+    [reportEditing],
+  );
 
   const check =
     (key: "slug" | "title") =>
@@ -222,16 +204,15 @@ export const useEditorForm = (
   const changed = useCallback(
     (name: string) => {
       reportEditing();
-      setErrors((previous) => clearChangedErrors(previous, name));
+      serverErrors.clearFor(name);
     },
-    [reportEditing],
+    [reportEditing, serverErrors],
   ); // 入れ子の要素が props で受け取り、memo を保つ
 
   return {
     form,
     fields: base.fields,
-    errors,
-    imageErrors,
+    serverErrors,
     changed,
     check,
     root: observeInput,
