@@ -28,7 +28,7 @@ export const EditorFields = ({
   picked,
   save,
 }: EditorFieldsProps): ReactNode => (
-  <Stack gap={4}>
+  <Stack gap={6}>
     <PageFields form={form} check={check} changed={changed} picked={picked} />
     <ContentFields form={form} fields={fields} prefix="" changed={changed} />
     <Cluster justify="end">{save}</Cluster>

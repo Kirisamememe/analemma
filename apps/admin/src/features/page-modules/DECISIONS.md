@@ -53,7 +53,7 @@
 - 文字を入力しても、最初の1文字でも続く入力でも、ほかの入力欄と、repeat のほかの要素を再レンダリングしない(`editor/__tests__/typing-rendering.test.tsx`。作りは「中身とフォーム」)。
 - 編集中に保つ種類の定義が、表示している定義と同じ間は、編集を始めたときもフォームの表示を使い回す。画像を選んでも、ほかの入力欄と group・repeat の要素を再レンダリングしない(`editor/__tests__/image-field.test.tsx`)。
 - repeat の要素を足す・動かすときは、位置か、最後の要素かが変わった要素だけを再レンダリングする(`editor/repeat/__tests__/repeat-field.test.tsx`。作りは「中身とフォーム」)。
-- server が断った誤りが特定の欄・まとまりに付いたときと、その欄を編集して誤りを消したときは、誤りの内容が変わった欄とまとまりだけを再レンダリングし、無関係な入力欄と repeat の要素を再レンダリングしない(`editor/__tests__/typing-rendering.test.tsx`)。
+- server が断った誤りが特定の欄・まとまりに付いたときと、その欄を編集して誤りを消したときは、誤りの内容が変わった欄とまとまりだけを再レンダリングし、無関係な入力欄と repeat の要素を再レンダリングしない(`editor/__tests__/typing-rendering.test.tsx`)。保存中かは保存ボタンだけが context で購読し、`form.Form` ごと描き直さない(二重送信の防止は送信中の ref と `SaveStatusProvider` の `inert` で保つ)。
 
 ## 割り切ったこと
 

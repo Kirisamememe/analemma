@@ -136,6 +136,8 @@ export const useEditorForm = (
     defaultValues: initial,
     canSubmitWhenInvalid: true,
     onSubmit: ({ value }) => {
+      if (sending.current) return;
+
       failure.close();
       setSaveStatus("pending");
       serverErrors.clearAll();
@@ -187,16 +189,18 @@ export const useEditorForm = (
     [reportEditing],
   );
 
-  const check =
+  const check = useCallback(
     (key: "slug" | "title") =>
-    ({ value }: Record<"value", string>) =>
-      SCHEMAS[key].safeParse(value).success
-        ? undefined
-        : t(
-            key === "slug"
-              ? "pageModuleEditor.invalidSlug"
-              : "pageModuleEditor.invalidTitle",
-          );
+      ({ value }: Record<"value", string>) =>
+        SCHEMAS[key].safeParse(value).success
+          ? undefined
+          : t(
+              key === "slug"
+                ? "pageModuleEditor.invalidSlug"
+                : "pageModuleEditor.invalidTitle",
+            ),
+    [t],
+  );
 
   const changed = useCallback(
     (name: string) => {

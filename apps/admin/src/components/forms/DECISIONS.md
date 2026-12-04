@@ -7,7 +7,7 @@
 - `@/components/forms` の `useAppForm` は TanStack Form の `createFormHook` で部品を登録する。feature は `form.AppField` の中で、field の値の型に合う部品を選ぶ。`field.TextField` は文字列の field の値・変更・blur と、validator が返した文字列の誤りの知らせを `TextField` に渡す。
 - 入力欄が出す決まった文言(「必須」と「任意」、Select の placeholder と「選択なし」、日付が未完のときの知らせ、数値の増減のボタンの名前)は、`field.*` の部品が訳から引いて、デザインシステム(`packages/ui`)の入力欄に渡す。feature は `isRequired` を渡すだけでよい。`field.*` の部品は、Checkbox を除いて、`isRequired` が `true` でない欄に「任意」を渡す。デザインシステムの入力欄を直に使う部品(パスキーの名前の入力欄など)は、自分で文言を渡す。
 
-フォームは `form.AppForm` の中に `form.Form` を置いて組む。`form.Form` は、送ったときに `form.handleSubmit` を呼び、送信の検証と `onSubmit` の間は Enter で送り直させない。`onSubmit` が応答を待たずに終わるときは、送っている間を `isPending` で渡す。server が断った入力の誤りは、`useServerErrorStore` で作った store を `form.Form` の `serverErrors` に渡し、各入力欄やまとまりが自分の場所の誤りだけを `useServerError`（標準入力欄は `useFieldError` の中）で購読する。`field.TextField` は React Aria Components の `validationBehavior="aria"` を指定する。必須の状態を伝えながら、ブラウザが送信を先に止めるのを防ぎ、TanStack Form の validator や server の誤りの知らせを入力欄に結び付ける。blur で出た誤りを直した直後の Enter でも、現在の値を検証して送れるように `canSubmitWhenInvalid` を使う。
+フォームは `form.AppForm` の中に `form.Form` を置いて組む。`form.Form` は、送ったときに `form.handleSubmit` を呼び、送信の検証と `onSubmit` の間は Enter で送り直させない。`onSubmit` が応答を待たずに終わるときは、送っている間を `isPending` で渡す。server が断った入力の誤りは、`useServerErrorStore` で作った store を `form.Form` の `serverErrors` に渡し、各入力欄やまとまりが自分の場所の誤りだけを `useServerError` で購読する(`field.*` の入力部品は `useFieldError` の中で購読し、呼び出し元独自の入力欄やまとまりは `useServerError` を直接呼ぶ)。`field.TextField` は React Aria Components の `validationBehavior="aria"` を指定する。必須の状態を伝えながら、ブラウザが送信を先に止めるのを防ぎ、TanStack Form の validator や server の誤りの知らせを入力欄に結び付ける。blur で出た誤りを直した直後の Enter でも、現在の値を検証して送れるように `canSubmitWhenInvalid` を使う。
 
 ```tsx
 import { Button } from "@analemma/ui/primitives/button";

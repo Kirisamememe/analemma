@@ -5,7 +5,7 @@ import { useServerErrorStore } from "../use-server-error-store";
 
 afterEach(cleanup);
 
-test("変化した場所の購読者だけを通知し、非空の replace でだけ revision を進める", () => {
+test("変化した場所の購読者にだけ通知し、非空の replace でだけ revision を進める", () => {
   const { result } = renderHook(() => useServerErrorStore());
   const store = result.current;
 

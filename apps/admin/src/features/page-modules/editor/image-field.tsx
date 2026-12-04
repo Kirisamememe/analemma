@@ -57,6 +57,7 @@ export const ImageField = (props: ImageFieldProps): ReactNode => {
               query={query}
               level={3}
               loading="list"
+              errorLayout="embedded"
               retryRef={retryRef}
               failedTitle={t("imageDetail.loadFailed")}
             >

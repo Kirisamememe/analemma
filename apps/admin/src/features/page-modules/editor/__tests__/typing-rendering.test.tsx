@@ -1,4 +1,4 @@
-import { cleanup, screen, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, spyOn, test } from "bun:test";
 import { Profiler } from "react";
@@ -82,8 +82,9 @@ test("repeat の要素に文字を入力しても、ほかの入力欄とほか�
   expect(unrelated()).toEqual(before);
 });
 
-test("server の誤りが付いたときも編集して消したときも、無関係な入力欄と要素を再レンダリングしない", async () => {
+test("server の誤りが特定の欄とまとまりに付いたときも編集して消したときも、無関係な入力欄と要素を再レンダリングしない", async () => {
   const counts = new Map<string, number>();
+  const groupCounts = new Map<string, number>();
 
   const count = (id: string) => {
     counts.set(id, (counts.get(id) ?? 0) + 1);
@@ -96,11 +97,15 @@ test("server の誤りが付いたときも編集して消したときも、無�
     </Profiler>
   ));
   const { ContentGroup } = groups;
-  using rows = spyOn(groups, "ContentGroup").mockImplementation((props) => (
-    <Profiler id={props.label} onRender={count}>
-      {ContentGroup(props)}
-    </Profiler>
-  ));
+  using rows = spyOn(groups, "ContentGroup").mockImplementation((props) => {
+    groupCounts.set(props.label, (groupCounts.get(props.label) ?? 0) + 1);
+
+    return (
+      <Profiler id={props.label} onRender={count}>
+        {ContentGroup(props)}
+      </Profiler>
+    );
+  });
 
   const server = createPageModuleRoutes({
     kinds: [{ name: kind.name, label: kind.label, fields }],
@@ -116,14 +121,23 @@ test("server の誤りが付いたときも編集して消したときも、無�
 
   if (stored === undefined) throw new Error("ページモジュールがありません");
 
-  server.replyNext("admin/pageModules/update", () => ({
-    error: "INVALID_CONTENT",
-    data: {
-      issues: [
-        { path: ["rows", 0, "body"], code: "too_big", message: "Too big" },
-      ],
-    },
-  }));
+  const requested = Promise.withResolvers<undefined>();
+  const reply = Promise.withResolvers<undefined>();
+
+  server.replyNext("admin/pageModules/update", async () => {
+    requested.resolve(undefined);
+    await reply.promise;
+
+    return {
+      error: "INVALID_CONTENT",
+      data: {
+        issues: [
+          { path: ["rows", 0], code: "too_small", message: "Too small" },
+          { path: ["rows", 0, "body"], code: "too_big", message: "Too big" },
+        ],
+      },
+    };
+  });
 
   renderApp({ path: "/page-modules/" + stored.id, routes: server.routes });
 
@@ -139,13 +153,36 @@ test("server の誤りが付いたときも編集して消したときも、無�
   if (save === undefined) throw new Error("保存のボタンがありません");
 
   await userEvent.click(save);
+  await requested.promise;
+  await waitFor(() => {
+    expect(save.getAttribute("aria-disabled")).toBe("true");
+    expect(body.hasAttribute("readonly")).toBe(false);
+  });
+
+  const beforeError = unrelated();
+  const rowsBeforeError = groupCounts.get("行") ?? 0;
+  const row1BeforeError = groupCounts.get("行 1") ?? 0;
+  const bodyBeforeError = counts.get("本文") ?? 0;
+
+  reply.resolve(undefined);
   await first.findByText("長すぎます。");
+  await first.findByText("短すぎます。");
+
+  expect(counts.get("本文") ?? 0).toBeGreaterThan(bodyBeforeError);
+  expect(groupCounts.get("行 1") ?? 0).toBeGreaterThan(row1BeforeError);
+  expect(unrelated()).toEqual(beforeError);
+  expect(groupCounts.get("行") ?? 0).toBe(rowsBeforeError);
 
   const afterError = unrelated();
+  const rowsAfterError = groupCounts.get("行") ?? 0;
+  const row1BeforeClear = groupCounts.get("行 1") ?? 0;
   const bodyBeforeClear = counts.get("本文") ?? 0;
 
   await userEvent.type(body, "A");
   expect(first.queryByText("長すぎます。")).toBeNull();
+  expect(first.queryByText("短すぎます。")).toBeNull();
   expect(counts.get("本文") ?? 0).toBeGreaterThan(bodyBeforeClear);
+  expect(groupCounts.get("行 1") ?? 0).toBeGreaterThan(row1BeforeClear);
   expect(unrelated()).toEqual(afterError);
+  expect(groupCounts.get("行") ?? 0).toBe(rowsAfterError);
 });
