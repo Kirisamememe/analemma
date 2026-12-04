@@ -3,8 +3,8 @@ import { memo, type ReactNode } from "react";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { Branch } from "../../ui/branch";
-import { BoundContentGroup } from "../bound-content-group";
 import type { RepeatFocus } from "../logic/repeat-items";
+import { BoundRepeatItemCard } from "./bound-repeat-item-card";
 
 import { useTranslate } from "@/i18n/use-translate";
 
@@ -48,7 +48,7 @@ const RepeatItemContent = ({
 
   return (
     <Branch parent="repeat" target="item">
-      <BoundContentGroup
+      <BoundRepeatItemCard
         name={`content.${item}`}
         actions={
           <>
@@ -92,11 +92,10 @@ const RepeatItemContent = ({
             />
           </>
         }
-        kind="item"
         label={itemLabel}
       >
         {children(item, itemLabel)}
-      </BoundContentGroup>
+      </BoundRepeatItemCard>
     </Branch>
   );
 };

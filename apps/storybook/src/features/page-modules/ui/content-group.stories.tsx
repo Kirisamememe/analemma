@@ -6,6 +6,8 @@ import { Icon } from "@analemma/ui/primitives/graphics";
 
 import { Branch } from "@/features/page-modules/ui/branch";
 import { ContentGroup } from "@/features/page-modules/ui/content-group";
+import { RepeatItemCard } from "@/features/page-modules/ui/repeat/repeat-item-card";
+import { RepeatLimitNote } from "@/features/page-modules/ui/repeat/repeat-limit-note";
 
 const actions = (label: string) => (
   <>
@@ -40,21 +42,21 @@ const actions = (label: string) => (
 const accounts = (error?: string, limit?: string) => (
   <ContentGroup kind="repeat" label="アカウント" error={undefined} inGroup>
     <Branch parent="repeat" target="item">
-      <ContentGroup
-        kind="item"
+      <RepeatItemCard
         label="アカウント 1"
         error={error}
         actions={actions("アカウント 1")}
       >
         <TextField name="service" label="サービス" defaultValue="日記" />
-      </ContentGroup>
+      </RepeatItemCard>
     </Branch>
-    <Branch parent="repeat" target="add" isLast note={limit}>
+    <Branch parent="repeat" target="add" isLast>
       <Button isDisabled={limit !== undefined} size="sm" tone="secondary">
         <Icon name="plus" weight="bold" />
         アカウントを追加
       </Button>
     </Branch>
+    <RepeatLimitNote>{limit}</RepeatLimitNote>
   </ContentGroup>
 );
 

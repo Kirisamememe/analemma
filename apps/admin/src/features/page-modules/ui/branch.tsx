@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
 import { tv } from "@analemma/ui/tv";
 
 import { branchLines } from "./logic/branch-lines";
+import { NEST_GEOMETRY } from "./nest-geometry";
 import { NestLine } from "./nest-line";
 
 const branch = tv({
   base: "relative",
-  variants: { add: { true: "flex ps-3 @max-3xs/nested-form:ps-1" } },
+  variants: { add: { true: ["flex", NEST_GEOMETRY.itemInset] } },
 });
 
 type BranchProps = {
@@ -18,8 +18,6 @@ type BranchProps = {
   target?: "field" | "heading" | "item" | "add" | undefined;
   /** 親の最後の子か。 */
   isLast?: boolean;
-  /** 追加のボタンの下に出して、読み上げにも知らせる補足。 */
-  note?: string | undefined;
   /** 線の横に置く中身。 */
   children: ReactNode;
 };
@@ -29,18 +27,9 @@ export const Branch = ({
   parent,
   target,
   isLast = false,
-  note,
   children,
 }: BranchProps): ReactNode => {
   const lines = branchLines({ parent, target, isLast });
-
-  const noteLine = note !== undefined && (
-    <span className="block ps-3 pt-1 @max-3xs/nested-form:ps-1">
-      <Text as="span" tone="muted" variant="caption">
-        {note}
-      </Text>
-    </span>
-  );
 
   return (
     <div>
@@ -51,7 +40,6 @@ export const Branch = ({
         ))}
         {children}
       </div>
-      {target === "add" && <output className="block">{noteLine}</output>}
     </div>
   );
 };

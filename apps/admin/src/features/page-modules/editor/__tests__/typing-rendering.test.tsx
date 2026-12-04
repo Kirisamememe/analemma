@@ -7,6 +7,7 @@ import { fieldDefinitions } from "@analemma/contract";
 import * as inputs from "@analemma/ui/primitives/form-fields";
 
 import * as groups from "../../ui/content-group";
+import * as repeatItemCards from "../../ui/repeat/repeat-item-card";
 
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
 import { kind, page } from "@/testing/page-module-samples";
@@ -45,6 +46,14 @@ test("repeat の要素に文字を入力しても、ほかの入力欄とほか�
       {ContentGroup(props)}
     </Profiler>
   ));
+  const { RepeatItemCard } = repeatItemCards;
+  using itemCards = spyOn(repeatItemCards, "RepeatItemCard").mockImplementation(
+    (props) => (
+      <Profiler id={props.label} onRender={count}>
+        {RepeatItemCard(props)}
+      </Profiler>
+    ),
+  );
 
   const server = createPageModuleRoutes({
     kinds: [{ name: kind.name, label: kind.label, fields }],
@@ -70,6 +79,7 @@ test("repeat の要素に文字を入力しても、ほかの入力欄とほか�
 
   expect(textFields).toHaveBeenCalled();
   expect(rows).toHaveBeenCalled();
+  expect(itemCards).toHaveBeenCalled();
   expect(before.every((commits) => commits > 0)).toBe(true);
 
   await userEvent.type(body, "山");
@@ -106,6 +116,18 @@ test("server の誤りが特定の欄とまとまりに付いたときも編集�
       </Profiler>
     );
   });
+  const { RepeatItemCard } = repeatItemCards;
+  using itemCards = spyOn(repeatItemCards, "RepeatItemCard").mockImplementation(
+    (props) => {
+      groupCounts.set(props.label, (groupCounts.get(props.label) ?? 0) + 1);
+
+      return (
+        <Profiler id={props.label} onRender={count}>
+          {RepeatItemCard(props)}
+        </Profiler>
+      );
+    },
+  );
 
   const server = createPageModuleRoutes({
     kinds: [{ name: kind.name, label: kind.label, fields }],
@@ -147,6 +169,7 @@ test("server の誤りが特定の欄とまとまりに付いたときも編集�
 
   expect(textFields).toHaveBeenCalled();
   expect(rows).toHaveBeenCalled();
+  expect(itemCards).toHaveBeenCalled();
 
   const [save] = screen.getAllByRole("button", { name: "保存" });
 

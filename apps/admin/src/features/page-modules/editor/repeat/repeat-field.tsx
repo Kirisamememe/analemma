@@ -5,6 +5,7 @@ import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
 import { Branch } from "../../ui/branch";
+import { RepeatLimitNote } from "../../ui/repeat/repeat-limit-note";
 import type { ContentFieldsProps } from "../content-fields";
 import { toFlatContent } from "../create-editor-values";
 import {
@@ -139,16 +140,7 @@ export const RepeatField = ({
                 {children}
               </RepeatItem>
             ))}
-            <Branch
-              parent="repeat"
-              target="add"
-              isLast
-              note={
-                isRepeatFull(ids)
-                  ? t("pageModuleEditor.addLimit", { limit: REPEAT_MAX_ITEMS })
-                  : undefined
-              }
-            >
+            <Branch parent="repeat" target="add" isLast>
               <Button
                 ref={remember("add")}
                 size="sm"
@@ -162,6 +154,11 @@ export const RepeatField = ({
                 {t("pageModuleEditor.add", { label: definition.label })}
               </Button>
             </Branch>
+            <RepeatLimitNote>
+              {isRepeatFull(ids)
+                ? t("pageModuleEditor.addLimit", { limit: REPEAT_MAX_ITEMS })
+                : undefined}
+            </RepeatLimitNote>
           </>
         );
       }}
