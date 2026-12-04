@@ -21,10 +21,10 @@ const Probe = ({ onReady }: ProbeProps): ReactNode => {
 
   onReady(controller);
 
-  return <button type="button">操作</button>;
+  return <input aria-label="入力" />;
 };
 
-test("進行中は inert で背景を止めて閉じさせず、完了に切り替えた後に閉じると onClose を呼ぶ", async () => {
+test("進行中は背景の操作を止めて閉じさせず、完了に切り替えた後に閉じると onClose を呼んで操作を再開できる", async () => {
   let controller: BlockingStatusController | undefined;
 
   renderWithI18n(
@@ -37,10 +37,10 @@ test("進行中は inert で背景を止めて閉じさせず、完了に切り�
     </BlockingStatusProvider>,
   );
 
-  const action = screen.getByRole("button", { name: "操作" });
-  const container = action.parentElement;
+  const input = screen.getByRole<HTMLInputElement>("textbox", { name: "入力" });
 
-  expect(container?.hasAttribute("inert")).toBe(false);
+  await userEvent.type(input, "A");
+  expect(input.value).toBe("A");
 
   act(() => {
     controller?.show({ status: "pending", title: "保存しています" });
@@ -48,7 +48,8 @@ test("進行中は inert で背景を止めて閉じさせず、完了に切り�
 
   const pending = await screen.findByRole("dialog", { name: "保存しています" });
 
-  expect(container?.hasAttribute("inert")).toBe(true);
+  await userEvent.keyboard("B");
+  expect(input.value).toBe("A");
   await userEvent.keyboard("{Escape}");
   expect(screen.getByRole("dialog", { name: "保存しています" })).toBe(pending);
 
@@ -67,8 +68,10 @@ test("進行中は inert で背景を止めて閉じさせず、完了に切り�
   expect(saved).toBe(pending);
   await userEvent.click(within(saved).getByRole("button", { name: "Close" }));
   expect(screen.queryByRole("dialog")).toBeNull();
-  expect(container?.hasAttribute("inert")).toBe(false);
   expect(onClose).toHaveBeenCalledTimes(1);
+
+  await userEvent.type(input, "C");
+  expect(input.value).toBe("AC");
 });
 
 test("keepAcrossNextNavigation は1回目の遷移だけまたぎ、進行中と通常の完了は遷移で閉じる", async () => {
@@ -143,7 +146,7 @@ test("keepAcrossNextNavigation は1回目の遷移だけまたぎ、進行中と
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
-test("show と clear で状態 Dialog を開閉・切替しても、背景の children を再レンダリングしない", () => {
+test("show と clear で StatusDialog を開閉・切替しても、背景の children を再レンダリングしない", () => {
   let controller: BlockingStatusController | undefined;
   let renders = 0;
 

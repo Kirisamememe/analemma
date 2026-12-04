@@ -20,7 +20,7 @@ type BlockingStatusProviderProps = {
   readonly children: ReactNode;
 };
 
-/** 送信中に画面全体の操作を止め、必要に応じて次の1回の画面遷移をまたいで結果の Dialog を出し続ける。 */
+/** 進行中または完了の StatusDialog を出し、表示中は画面全体の操作を止める Provider。 */
 export const BlockingStatusProvider = ({
   locationKey,
   children,
