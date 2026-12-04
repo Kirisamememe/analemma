@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 
 import {
   type FieldDefinition,
@@ -74,6 +74,58 @@ const createEditorState = (
   return { ...start, snapshot: toSaveSnapshot(start, start.values) };
 };
 
+type EditorState = ReturnType<typeof createEditorState>;
+
+type EditorViewState = {
+  /** 表示中の項目と初期値。 */
+  readonly created: EditorState;
+  /** 入力を始めた後に項目が更新されたか。 */
+  readonly fieldsChanged: boolean;
+};
+
+type EditorStore = {
+  /** 現在の表示状態を返す。 */
+  readonly get: () => EditorViewState;
+  /** 表示中の項目と初期値を置き換える。 */
+  readonly setCreated: (next: EditorState) => void;
+  /** 項目の更新案内の有無を切り替える。 */
+  readonly setFieldsChanged: (changed: boolean) => void;
+  /** 状態の更新を購読する。 */
+  readonly subscribe: (listener: () => void) => () => void;
+};
+
+const createEditorStore = (initial: EditorState): EditorStore => {
+  let state: EditorViewState = { created: initial, fieldsChanged: false };
+  const listeners = new Set<() => void>();
+
+  const emit = (next: EditorViewState): void => {
+    state = next;
+
+    for (const listener of listeners) {
+      listener();
+    }
+  };
+
+  return {
+    get: () => state,
+    setCreated: (created) => {
+      emit({ created, fieldsChanged: false });
+    },
+    setFieldsChanged: (fieldsChanged) => {
+      if (state.fieldsChanged === fieldsChanged) return;
+
+      emit({ ...state, fieldsChanged });
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+};
+
 /** ページモジュールの入力と保存の状態と、保存していない変更を残して離れるときの確かめを持つ。 */
 export const useEditorForm = ({
   kind,
@@ -87,11 +139,14 @@ export const useEditorForm = ({
   const { refresh, replace } = useApiCache();
   const root = useRef<HTMLDivElement>(null);
 
-  const [created, setCreated] = useState(() =>
-    createEditorState(kind.fields, page),
+  const [store] = useState(() =>
+    createEditorStore(createEditorState(kind.fields, page)),
   );
 
-  const [fieldsChanged, setFieldsChanged] = useState(false);
+  const { created, fieldsChanged } = useSyncExternalStore(
+    store.subscribe,
+    store.get,
+  );
 
   const { values: initial, snapshot, ...base } = created;
 
@@ -103,6 +158,9 @@ export const useEditorForm = ({
   const failure = useFailureToast();
   const serverErrors = useServerErrorStore();
 
+  // --------------------
+  // 保存
+  // --------------------
   const saving = useApiMutation({
     send: async (values: EditorValues) => {
       try {
@@ -195,25 +253,27 @@ export const useEditorForm = ({
 
     return (
       Boolean(root.current?.querySelector("[data-uncommitted-input]")) ||
-      hasUnsavedChanges(created, { saved: saved.current, current })
+      hasUnsavedChanges(store.get().created, { saved: saved.current, current })
     );
   };
 
   const leaving = useLeaveConfirmation(hasChanges);
 
+  // --------------------
+  // 種類の定義の更新
+  // --------------------
   const applyFields = (nextFields: readonly FieldDefinition[]): void => {
     const next = createEditorState(nextFields, lastSavedPage.current);
 
     saved.current = next.snapshot;
     serverErrors.clearAll();
+    store.setCreated(next);
     form.reset(next.values);
-    setCreated(next);
-    setFieldsChanged(false);
   };
 
   const reconcileFields = (nextFields: readonly FieldDefinition[]): void => {
-    if (sameFieldDefinitions(created.fields, nextFields)) {
-      setFieldsChanged(false);
+    if (sameFieldDefinitions(store.get().created.fields, nextFields)) {
+      store.setFieldsChanged(false);
 
       return;
     }
@@ -221,7 +281,7 @@ export const useEditorForm = ({
     if (sending.current || deleting.current) return;
 
     if (hasChanges()) {
-      setFieldsChanged(true);
+      store.setFieldsChanged(true);
 
       return;
     }
@@ -238,8 +298,10 @@ export const useEditorForm = ({
   const syncFields = (node: HTMLSpanElement | null): void => {
     if (node === null) return;
 
-    latestFields.current = sameFieldDefinitions(created.fields, kind.fields)
-      ? created.fields
+    const currentFields = store.get().created.fields;
+
+    latestFields.current = sameFieldDefinitions(currentFields, kind.fields)
+      ? currentFields
       : kind.fields;
     reconcileFields(latestFields.current);
   };
@@ -251,11 +313,16 @@ export const useEditorForm = ({
   };
 
   const checkPendingFields = (): void => {
-    if (!sameFieldDefinitions(created.fields, latestFields.current)) {
+    if (
+      !sameFieldDefinitions(store.get().created.fields, latestFields.current)
+    ) {
       reconcileFields(latestFields.current);
     }
   };
 
+  // --------------------
+  // 入力の監視と検証
+  // --------------------
   const observeInput = (node: HTMLDivElement | null) => {
     root.current = node;
 
