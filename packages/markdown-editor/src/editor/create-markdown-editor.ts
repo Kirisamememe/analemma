@@ -37,6 +37,11 @@ import { type HeadingLevel, headingChange } from "./commands/heading-change";
 import { type LinkInput, linkInsertion } from "./commands/link-insertion";
 import { type ListKind, listToggle } from "./commands/list-toggle";
 import { quoteToggle } from "./commands/quote-toggle";
+import {
+  firstHeadingChange,
+  firstHeadingText,
+  isFirstHeading,
+} from "./first-heading";
 import { indentKeys } from "./indent-keys";
 import { markKeys } from "./mark-keys";
 import { markdownLanguage } from "./markdown-language";
@@ -76,6 +81,10 @@ export type MarkdownEditor = {
   readonly selectedText: () => string;
   /** 最後に操作したエディタの、カーソルのある行か、その行を含むブロックの隣に、ブロックを差し込む。 */
   readonly insertBlock: (block: string) => void;
+  /** 本文の最初の H1 の文字を返す。 */
+  readonly title: () => string | null;
+  /** 本文の最初の H1 を書き換える。 */
+  readonly setTitle: (title: string) => void;
   /** 本文の中の位置へ、カーソルを移す。 */
   readonly moveTo: (position: number) => void;
   /** 選んだ行を、引用にするか、すべてが引用なら1段外す。 */
@@ -285,6 +294,12 @@ export const createMarkdownEditor = ({
     },
     insertBlock: (block) => {
       operate((state) => blockInsertion(state, block));
+    },
+    title: () => firstHeadingText(source.state),
+    setTitle: (title) => {
+      if (!isFirstHeading(source.state, title)) {
+        source.dispatch(firstHeadingChange(source.state, title));
+      }
     },
     moveTo: (position) => {
       operate(({ doc: { length } }) => {
