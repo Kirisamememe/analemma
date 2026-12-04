@@ -518,4 +518,17 @@ export const en = {
   "articles.saveUnpublishedFailed":
     "Could not save “{{title}}” as unpublished. Please try again.",
   "articles.gone": "“{{title}}” no longer exists. The list was reloaded.",
+  "articles.unpublished": "Unpublished",
+  "articles.publish": "Publish",
+  "articles.unpublish": "Unpublish",
+  "articles.publishDone": "“{{title}}” was published.",
+  "articles.unpublishDone": "“{{title}}” was unpublished.",
+  "articles.publicationFailed":
+    "Could not change whether “{{title}}” is published. Please try again.",
+  "articles.noPinnedTag": "No pinned tags",
+  "articles.tagSeparator": ", ",
+  "articles.neverPublished": "Never published",
+  "articles.empty": "No articles yet",
+  "articles.noMatches": "No articles match these filters",
+  "articles.showAll": "Show all articles",
 } as const satisfies Readonly<Record<string, string>>;

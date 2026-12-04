@@ -41,7 +41,10 @@ describe("publishArticle", () => {
     const { articles } = await loadArticles(api);
     const id = articles[0]?.id ?? MISSING_ID;
 
-    expect(await publishArticle(api, id)).toEqual({ _tag: "Published" });
+    expect(await publishArticle(api, id)).toMatchObject({
+      _tag: "Published",
+      article: { id, status: "published" },
+    });
     expect(await statuses(api)).toEqual({
       articles: [["Winter", "published"]],
       drafts: ["Draft"],
@@ -58,7 +61,10 @@ describe("unpublishArticle", () => {
     const { drafts } = await loadDrafts(api);
     const id = drafts[0]?.id ?? MISSING_ID;
 
-    expect(await unpublishArticle(api, id)).toEqual({ _tag: "Unpublished" });
+    expect(await unpublishArticle(api, id)).toMatchObject({
+      _tag: "Unpublished",
+      article: { id, status: "unpublished" },
+    });
     expect(await statuses(api)).toEqual({
       articles: [
         ["Winter", "unpublished"],
