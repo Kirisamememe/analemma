@@ -3,8 +3,9 @@ import { describe, expect, test } from "bun:test";
 import { REPEAT_MAX_ITEMS } from "@analemma/contract";
 
 import {
-  isRepeatFull,
   addRepeatItem,
+  collectRepeatKeys,
+  isRepeatFull,
   moveRepeatItem,
   removeRepeatItem,
   repeatFocusKey,
@@ -94,5 +95,28 @@ describe("isRepeatFull", () => {
 
     expect(isRepeatFull(full.slice(1))).toBe(false);
     expect(isRepeatFull(full)).toBe(true);
+  });
+});
+
+describe("collectRepeatKeys", () => {
+  test("指定した repeat の要素の配下にある content と items のキーだけを抜き出す", () => {
+    const flat = {
+      content: {
+        title: "表紙",
+        "rows/a/name": "A",
+        "rows/a/nested/x/body": "X",
+        "rows/b/name": "B",
+      },
+      items: {
+        rows: ["a", "b"],
+        "rows/a/nested": ["x"],
+        "rows/b/nested": ["y"],
+      },
+    };
+
+    expect(collectRepeatKeys(flat, { path: "rows", id: "a" })).toEqual({
+      content: ["rows/a/name", "rows/a/nested/x/body"],
+      items: ["rows/a/nested"],
+    });
   });
 });

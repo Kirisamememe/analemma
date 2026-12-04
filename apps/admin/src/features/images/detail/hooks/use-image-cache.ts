@@ -8,7 +8,11 @@ import {
   imageQueryKey,
   type LoadedImage,
 } from "@/queries/image-query";
-import { IMAGES_QUERY_KEY, updateImagePage } from "@/queries/images-query";
+import {
+  FILTERED_IMAGES_KEY,
+  IMAGES_QUERY_KEY,
+  updateImagePage,
+} from "@/queries/images-query";
 import { tagsQueryKey } from "@/queries/tags-query";
 
 /** 画像を変えた応答を、画像を見る画面と一覧のキャッシュに当てる関数を返す。 */
@@ -35,6 +39,13 @@ export const useImageCache = () => {
         ),
         refresh(IMAGE_COUNTS_KEY, "active"),
       ]);
+
+      if (kind === "publication") {
+        await Promise.all([
+          refresh(FILTERED_IMAGES_KEY, "active"),
+          refresh(IMAGE_NEIGHBORS_QUERY_KEY, "active"),
+        ]);
+      }
     },
     /** 無くなった画像を、読み込んだ一覧から外す。 */
     dropFromList: async (id: string): Promise<void> => {

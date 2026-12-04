@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
@@ -14,6 +14,9 @@ const meta = {
 export default meta;
 
 type Story = StoryObj<typeof meta>;
+
+const LONG_LABEL =
+  "枠の幅より長い文言。縮めないボタンは枠からはみ出し、縮めるボタンは枠に収まって、収まらない分を省略する";
 
 export const Primary: Story = { args: { tone: "primary" } };
 
@@ -159,6 +162,29 @@ export const PendingWidth: Story = {
   ),
 };
 
+export const ShrinkWidth: Story = {
+  parameters: { stage: "fill" },
+  /** 縮めないボタン(上)と縮めるボタン(下)を、決めた幅の枠の中で見比べる見本。 */
+  render: () => (
+    <Stack gap={2}>
+      <Cluster wrap={false}>
+        <Button size="sm">
+          <Text as="span" truncate>
+            {LONG_LABEL}
+          </Text>
+        </Button>
+      </Cluster>
+      <Cluster wrap={false}>
+        <Button shrink size="sm">
+          <Text as="span" truncate>
+            {LONG_LABEL}
+          </Text>
+        </Button>
+      </Cluster>
+    </Stack>
+  ),
+};
+
 const createAction = (size: "row" | "card", label: string): Story => ({
   /** 一覧の先頭の追加ボタン。 */
   render: () => (
@@ -171,3 +197,25 @@ const createAction = (size: "row" | "card", label: string): Story => ({
 
 export const CreateRow = createAction("row", "トークンを発行");
 export const CreateCard = createAction("card", "新しいページモジュール");
+
+export const OptionItem: Story = {
+  /** Popover の一覧の行にそろえた操作のボタン(有効と無効を見比べる)。 */
+  render: () => (
+    <Stack gap={1}>
+      <Button rounded="xs" size="item" tone="option" onPress={fn<() => void>()}>
+        <Icon name="funnel-x" />
+        絞り込みを解除
+      </Button>
+      <Button
+        isDisabled
+        rounded="xs"
+        size="item"
+        tone="option"
+        onPress={fn<() => void>()}
+      >
+        <Icon name="funnel-x" />
+        絞り込みを解除
+      </Button>
+    </Stack>
+  ),
+};

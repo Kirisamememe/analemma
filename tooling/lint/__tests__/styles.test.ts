@@ -133,8 +133,8 @@ describe("デザインシステムの部品の class", () => {
       [3, 3, 4, 4, 4],
     ],
     [
-      "packages/ui/src/primitives/form-fields/choices/checkbox-control.tsx",
-      [3],
+      "packages/ui/src/primitives/form-fields/choices/choice-mark-style.ts",
+      [5],
     ],
     ["packages/ui/src/layout/media-layout.ts", [2, 2, 5, 9, 9]],
   ] as const)(

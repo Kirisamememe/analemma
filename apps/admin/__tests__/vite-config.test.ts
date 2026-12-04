@@ -119,6 +119,10 @@ describe("本番のビルド", () => {
     expect(built.css).toContain("container-type:inline-size");
   });
 
+  test("最小幅 360px の指定を CSS に出力すること", () => {
+    expect(built.css).toMatch(/body\{[^\}]*min-width:360px/v);
+  });
+
   test("言語と配色を当てる script を、head の中で、アプリの script より前に置く", () => {
     const head = built.html.slice(0, built.html.indexOf("</head>"));
     const inline = head.indexOf("<script>");

@@ -13,6 +13,10 @@ const link = tv({
         "inline-flex min-w-0 items-center gap-1 text-fg is-hovered:underline",
       back: "inline-flex items-center gap-1 text-fg-muted transition is-hovered:text-fg",
       block: "group block rounded-control transition is-pressed:state-pressed",
+      stretched: [
+        "inline-flex max-w-full min-w-0 text-fg underline-offset-2 is-hovered:underline",
+        "after:absolute after:inset-0 after:rounded-control",
+      ],
     },
   },
 });
@@ -34,8 +38,8 @@ export type LinkProps = {
     /** 通常のクリックで同じタブに行き先を開く。 */
     open: () => void;
   };
-  /** 見た目(文の中のリンクか、前後の画面へ移るリンクか、画像と文字のような中身を包むリンクか)。 */
-  variant?: "inline" | "back" | "forward" | "block";
+  /** 見た目(文中・前後の画面へ・中身を包む・祖先の全体を押せる範囲にする)。 */
+  variant?: "inline" | "back" | "forward" | "block" | "stretched";
   /** リンクの中身(文言か、包む中身)。 */
   children: ReactNode;
   /** リンクの要素(focus を移すときに使う)。 */

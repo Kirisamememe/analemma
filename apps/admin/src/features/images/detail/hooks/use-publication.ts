@@ -51,6 +51,7 @@ export const usePublication = (
     },
     onError: () => {
       void cache.refreshList();
+      void cache.refreshNeighbors();
       void cache.refreshImage(image.id); // 変えられてから応答だけが失敗したときも、画面を合わせる
       failure.show(t("imageDetail.publicationFailed"));
     },

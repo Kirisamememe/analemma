@@ -182,4 +182,36 @@ describe("日付の未完の検証", () => {
     await user.click(screen.getByRole("button", { name: "保存" }));
     expect(values).toEqual(["2024-03-02"]);
   });
+
+  test("年だけを入力すると onUncommittedChange(true) を呼び、再描画で重複通知せず、取り除かれたときに false で呼ぶこと", async () => {
+    const user = userEvent.setup();
+    const events: boolean[] = [];
+
+    const draw = () => (
+      <DateField
+        incompleteMessage="年・月・日を入力してください。"
+        label="公開日"
+        name="published"
+        onUncommittedChange={(active) => {
+          events.push(active);
+        }}
+      />
+    );
+
+    const { rerender, unmount } = render(draw());
+
+    expect(events).toEqual([]);
+
+    const year = screen.getByRole("spinbutton", { name: /year.*公開日/iv });
+
+    await user.click(year);
+    await user.keyboard("2026");
+    expect(events).toEqual([true]);
+
+    rerender(draw());
+    expect(events).toEqual([true]);
+
+    unmount();
+    expect(events).toEqual([true, false]);
+  });
 });

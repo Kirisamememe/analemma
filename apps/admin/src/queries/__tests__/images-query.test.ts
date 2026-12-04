@@ -4,13 +4,17 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, test } from "bun:test";
 
 import {
+  FILTERED_IMAGES_KEY,
   findNextConverting,
+  type ImageListOptions,
   imagePickerKey,
+  imagesListKey,
   loadImagesPage,
   IMAGE_PICKER_KEY,
   IMAGES_QUERY_KEY,
   prependImage,
   settleImageLists,
+  syncImageLists,
   settleListedImage,
 } from "../images-query";
 
@@ -156,13 +160,23 @@ describe("settleListedImage", () => {
   });
 });
 
+test("状態だけの絞り込みも一覧と画像を選ぶ Dialog の条件に含める", () => {
+  const options: ImageListOptions = { statuses: ["processing"] };
+  expect(imagesListKey(options)).toEqual([...FILTERED_IMAGES_KEY, options]);
+  expect(imagePickerKey(options)).toEqual([
+    ...IMAGE_PICKER_KEY,
+    "filtered",
+    options,
+  ]);
+});
+
 describe("imagePickerKey", () => {
   test("既定の条件では IMAGE_PICKER_KEY を、絞り込みや並べ替えがあれば同じ接頭辞のキーを返す", () => {
     expect(imagePickerKey({})).toBe(IMAGE_PICKER_KEY);
-    expect(imagePickerKey({ order: "title" })).toEqual([
+    expect(imagePickerKey({ order: "taken" })).toEqual([
       ...IMAGE_PICKER_KEY,
       "filtered",
-      { order: "title" },
+      { order: "taken" },
     ]);
     expect(imagePickerKey({ tags: "untagged" })).toEqual([
       ...IMAGE_PICKER_KEY,
@@ -176,7 +190,7 @@ describe("settleImageLists", () => {
   test("変換中のままなら、どの一覧にも触れず、変換を終えていたら、一覧と画像を選ぶ Dialog の一覧のその画像を差し替える", async () => {
     const { converting, page } = listedImages();
     const client = new QueryClient();
-    const filteredPicker = imagePickerKey({ order: "title" });
+    const filteredPicker = imagePickerKey({ order: "taken" });
     const keys = [IMAGES_QUERY_KEY, IMAGE_PICKER_KEY, filteredPicker];
 
     for (const key of keys) {
@@ -214,4 +228,84 @@ describe("settleImageLists", () => {
     ]);
     expect(page.images[0]?.status).toBe("processing");
   });
+});
+
+test("変換を終えたら条件付きの一覧を無効にし、既定の一覧は取り直さずに更新する", async () => {
+  const { converting, page } = listedImages();
+  const client = new QueryClient();
+
+  const { result } = renderHook(() => useApiCache(), {
+    wrapper: withQueryClient(client),
+  });
+
+  const original = imagesListKey({});
+  const processing = imagesListKey({ statuses: ["processing"] });
+  const failed = imagesListKey({ statuses: ["failed"] });
+  const picker = imagePickerKey({ statuses: ["processing"] });
+
+  for (const key of [original, processing, picker]) {
+    client.setQueryData(key, { pageParams: [undefined], pages: [page] });
+  }
+
+  client.setQueryData(failed, {
+    pageParams: [undefined],
+    pages: [{ images: [], nextCursor: null }],
+  });
+  await settleImageLists(result.current, {
+    id: converting.id,
+    loaded: {
+      _tag: "Succeeded",
+      data: { ...converting, status: "interrupted" },
+    },
+  });
+
+  for (const key of [processing, failed, picker]) {
+    expect(client.getQueryState(key)?.isInvalidated).toBe(true);
+  }
+
+  expect(client.getQueryState(original)?.isInvalidated).toBe(false);
+});
+
+test("syncImageLists は変換や削除のない通常の画像を読んだだけでは条件付きの一覧を無効にしない", async () => {
+  const { converting } = listedImages();
+  const published = { ...converting, status: "published" as const };
+  const initialPage = { images: [published], nextCursor: null };
+  const client = new QueryClient();
+
+  const { result } = renderHook(() => useApiCache(), {
+    wrapper: withQueryClient(client),
+  });
+
+  const sorted = imagesListKey({ order: "taken" });
+  const filtered = imagesListKey({ statuses: ["published"] });
+  const picker = imagePickerKey({ statuses: ["published"] });
+
+  for (const key of [sorted, filtered, picker]) {
+    client.setQueryData(key, {
+      pageParams: [undefined],
+      pages: [initialPage],
+    });
+  }
+
+  await syncImageLists(result.current, {
+    id: published.id,
+    loaded: { _tag: "Succeeded", data: published },
+  });
+
+  for (const key of [sorted, filtered, picker]) {
+    expect(client.getQueryState(key)?.isInvalidated).toBe(false);
+  }
+
+  await syncImageLists(result.current, {
+    id: published.id,
+    loaded: {
+      _tag: "Failed",
+      code: "NOT_FOUND",
+      error: new ORPCError("NOT_FOUND"),
+    },
+  });
+
+  for (const key of [sorted, filtered, picker]) {
+    expect(client.getQueryState(key)?.isInvalidated).toBe(true);
+  }
 });

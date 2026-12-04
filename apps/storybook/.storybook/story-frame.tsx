@@ -35,13 +35,13 @@ type StoryFrameProps = {
 /** story を、管理画面と同じ言語・配色・router の中で描く枠。 */
 export const StoryFrame = ({
   locale,
-  contentLang = locale,
+  contentLang,
   theme,
   children,
 }: StoryFrameProps): ReactNode => {
   const [router] = useState(createStoryRouter);
   const i18n = useMemo(() => createI18n(locale), [locale]);
-  useHtmlPreferences(contentLang, theme);
+  useHtmlPreferences({ i18n, contentLang, theme });
 
   return (
     <I18nextProvider i18n={i18n}>

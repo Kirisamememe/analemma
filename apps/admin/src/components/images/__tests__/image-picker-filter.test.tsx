@@ -28,11 +28,12 @@ const library = {
   images: [
     {
       title: "水平線",
+      takenAt: "2025-05-02T10:00:00",
       tags: [sea, sky],
       deliveryImages: sampleImage("night-harbor"),
     },
-    { title: "波", tags: [sea] },
-    { title: "月夜", tags: [moon] },
+    { title: "波", takenAt: "2025-05-01T10:00:00", tags: [sea] },
+    { title: "月夜", takenAt: "2025-05-03T10:00:00", tags: [moon] },
     { title: "未整理" },
   ],
 };
@@ -68,14 +69,24 @@ test("タグの絞り込み・一致条件・並べ替え・空結果からの�
   expect(screen.getByRole("radio", { name: /波/v })).toBeDefined();
 
   await user.click(screen.getByRole("button", { name: "空" }));
-  await screen.findByRole("radio", {
-    name: "いずれかを含む",
-    description: "2枚",
+  await user.click(
+    await screen.findByRole("button", {
+      name: /^絞り込みの条件.*タグを含む$/v,
+    }),
+  );
+
+  const conditions = await screen.findByRole("dialog", {
+    name: "絞り込みの条件",
+  });
+
+  await within(conditions).findByRole("radio", {
+    name: "いずれかを含む 2枚",
     checked: true,
   });
   await user.click(
-    screen.getByRole("radio", { name: "すべて含む", description: "1枚" }),
+    within(conditions).getByRole("radio", { name: "すべて含む 1枚" }),
   );
+  await user.keyboard("{Escape}");
   await waitFor(() => {
     expect(screen.queryByRole("radio", { name: /波/v })).toBeNull();
   });
@@ -84,8 +95,8 @@ test("タグの絞り込み・一致条件・並べ替え・空結果からの�
   await user.click(screen.getByRole("button", { name: "月" }));
   await screen.findByRole("heading", { name: "条件に合う画像がありません" });
 
-  await user.click(screen.getByRole("radio", { name: "タイトル順" }));
-  await screen.findByRole("radio", { name: "タイトル順", checked: true });
+  await user.click(screen.getByRole("radio", { name: "撮影日時順" }));
+  await screen.findByRole("radio", { name: "撮影日時順", checked: true });
 
   await user.click(screen.getByRole("button", { name: "すべての画像を表示" }));
   expect(document.activeElement).toBe(all);
@@ -99,10 +110,10 @@ test("タグの絞り込み・一致条件・並べ替え・空結果からの�
         .map((item) =>
           item.textContent.replace("表示用の画像がまだありません", ""),
         ),
-    ).toEqual(["月夜", "水平線", "波", "未整理"]);
+    ).toEqual(["月夜2025/05/03", "水平線2025/05/02", "波2025/05/01", "未整理"]);
   });
   expect(
-    screen.getByRole("radio", { name: "タイトル順", checked: true }),
+    screen.getByRole("radio", { name: "撮影日時順", checked: true }),
   ).toBeDefined();
 
   await user.click(
@@ -162,7 +173,7 @@ test("絞り込みを切り替えても選択中の画像を保ち、1枚・複�
   ]);
 });
 
-test("同じ並び順でタグを絞る間は該当する画像を仮表示し、内容が変わらなければ中身を描き直さない", async () => {
+test("同じ並び順でタグを絞る間は該当する画像を仮表示し、内容が変わらなければ中身を再レンダリングしない", async () => {
   using body = spyOn(tileBodies, "ImageTileBody");
   const server = createImageRoutes(library);
   const gate = Promise.withResolvers<undefined>();
@@ -200,4 +211,35 @@ test("同じ並び順でタグを絞る間は該当する画像を仮表示し�
   await screen.findByRole("list", { name: "画像", busy: false });
   expect(screen.getByRole("radio", { name: /水平線/v })).toBe(horizon);
   expect(horizonRenders()).toBe(before);
+});
+
+test("Dialog で変換失敗の両方の理由に絞り込み、一覧の URL を変えずに解除できる", async () => {
+  const server = createImageRoutes([
+    { title: "港" },
+    { title: "山", status: "unreadable" },
+    { title: "川", status: "interrupted" },
+  ]);
+
+  const { app, wrapper } = await setup(server.routes);
+  const user = userEvent.setup();
+  render(<ImagePicker mode="single" onClose={noop} onConfirm={noop} />, {
+    wrapper,
+  });
+  const all = await screen.findByRole("button", { name: "すべて" });
+  const opener = screen.getByRole("button", { name: /^絞り込みの条件/v });
+  await user.click(opener);
+  await user.click(
+    await screen.findByRole("checkbox", { name: "変換失敗 2枚" }),
+  );
+  await user.keyboard("{Escape}");
+  const list = await screen.findByRole("list", { name: "画像", busy: false });
+  expect(within(list).getAllByRole("radio")).toHaveLength(2);
+  expect(within(list).queryByRole("radio", { name: /港/v })).toBeNull();
+  expect(app.history.location.search).toBe("");
+  await user.click(opener);
+  await user.click(
+    await screen.findByRole("button", { name: "絞り込みを解除" }),
+  );
+  await screen.findByRole("radio", { name: /港/v });
+  expect(document.activeElement).toBe(all);
 });

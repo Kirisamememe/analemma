@@ -1,98 +1,137 @@
-import { useCallback, useContext, useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 
-import { pageModuleSlug, pageModuleTitle } from "@analemma/contract";
-import { focusFirstInvalidField } from "@analemma/ui/primitives/form-fields";
+import {
+  type FieldDefinition,
+  pageModuleSlug,
+  pageModuleTitle,
+} from "@analemma/contract";
 import { useFailureToast } from "@analemma/ui/primitives/overlays";
 
 import { createEditorValues } from "../create-editor-values";
-import {
-  clearChangedErrors,
-  type FieldErrors,
-  type RefusedSave,
-  refusedSaveErrors,
-} from "../logic/editor-errors";
+import { refusedSaveErrors } from "../logic/editor-errors";
+import { sameFieldDefinitions } from "../logic/editor-fields";
 import type { EditorValues } from "../logic/flat-content";
-import { hasUnsavedChanges } from "../logic/save-input";
+import { hasUnsavedChanges, toSaveSnapshot } from "../logic/save-input";
+import type { PageModuleEditorProps } from "../page-module-editor-props";
 import {
   pageModuleQueryKey,
   type LoadedPageModule,
 } from "../queries/page-module-query";
 import { savePageModule } from "../queries/save-page-module";
-import { SaveStatusContext } from "./save-status-context";
 
 import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
-import {
-  type QueryRetry,
-  useApiMutation,
-  useApiCache,
-} from "@/api/server-state/server-state";
+import { useApiMutation, useApiCache } from "@/api/server-state/server-state";
 import { useLeaveConfirmation } from "@/api/use-leave-confirmation";
-import { useAppForm } from "@/components/forms";
+import { useBlockingStatus } from "@/components/blocking-status";
+import {
+  useAppForm,
+  useServerErrorStore,
+  useUncommittedInputStore,
+} from "@/components/forms";
 import { PAGE_MODULES_QUERY_KEY } from "@/features/page-modules/queries/page-modules-query";
 import { useTranslate } from "@/i18n/use-translate";
 
 type Page = ApiOutputs["admin"]["pageModules"]["get"];
-/** ページモジュールのフォームに渡す値。 */
-export type PageModuleEditorProps = {
-  /** 種類の定義。 */
-  kind: ApiOutputs["admin"]["kinds"]["get"];
-  /** 取得済みの定義の更新をやり直す操作。 */
-  refreshFailure?: QueryRetry | undefined;
-  /** 保存できたときに呼ぶ関数。 */
-  onSaved: (page: Page) => void;
-  /** 種類を選んで開いたか(focus の行き先が無ければ slug に移す)。 */
-  picked?: boolean | undefined;
-} & (
-  | {
-      /** 編集するページモジュール(作成では無し)。 */
-      page?: undefined;
-      /** 削除できたときに呼ぶ関数(作成では無し)。 */
-      onDeleted?: undefined;
-    }
-  | {
-      /** 編集するページモジュール。 */
-      page: Page;
-      /** 削除できたときに呼ぶ関数。 */
-      onDeleted: () => void;
-    }
-);
 const SCHEMAS = { slug: pageModuleSlug, title: pageModuleTitle };
 
-/** ページモジュールの入力と保存の状態と、保存していない変更を残して離れるときの確かめを持つ。 */
-export const useEditorForm = (
-  { kind, page, onSaved }: PageModuleEditorProps,
-  onEditing?: (editing: boolean) => void,
+const createEditorState = (
+  fields: readonly FieldDefinition[],
+  page: Page | undefined,
 ) => {
+  const start = createEditorValues(fields, page);
+
+  return { ...start, snapshot: toSaveSnapshot(start, start.values) };
+};
+
+type EditorState = ReturnType<typeof createEditorState>;
+
+type EditorViewState = {
+  /** 表示中の項目と初期値。 */
+  readonly created: EditorState;
+  /** 入力を始めた後に項目が更新されたか。 */
+  readonly fieldsChanged: boolean;
+};
+
+type EditorStore = {
+  /** 現在の表示状態を返す。 */
+  readonly get: () => EditorViewState;
+  /** 表示中の項目と初期値を置き換える。 */
+  readonly setCreated: (next: EditorState) => void;
+  /** 項目の更新案内の有無を切り替える。 */
+  readonly setFieldsChanged: (changed: boolean) => void;
+  /** 状態の更新を購読する。 */
+  readonly subscribe: (listener: () => void) => () => void;
+};
+
+const createEditorStore = (initial: EditorState): EditorStore => {
+  let state: EditorViewState = { created: initial, fieldsChanged: false };
+  const listeners = new Set<() => void>();
+
+  const emit = (next: EditorViewState): void => {
+    state = next;
+
+    for (const listener of listeners) {
+      listener();
+    }
+  };
+
+  return {
+    get: () => state,
+    setCreated: (created) => {
+      emit({ created, fieldsChanged: false });
+    },
+    setFieldsChanged: (fieldsChanged) => {
+      if (state.fieldsChanged === fieldsChanged) return;
+
+      emit({ ...state, fieldsChanged });
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+};
+
+/** ページモジュールの入力と保存の状態と、保存していない変更を残して離れるときの確かめを持つ。 */
+export const useEditorForm = ({
+  kind,
+  page,
+  onSaved,
+}: PageModuleEditorProps) => {
   const t = useTranslate();
   const { api } = useAppContext();
-  const setSaveStatus = useContext(SaveStatusContext);
+  const blockingStatus = useBlockingStatus();
 
   const { refresh, replace } = useApiCache();
   const root = useRef<HTMLDivElement>(null);
 
-  const [created] = useState(() => createEditorValues(kind.fields, page));
-  const { values: initial, ...base } = created;
-
-  const saved = useRef(initial); // 開いたときの値か、最後に保存できた値
-  const sending = useRef(false);
-  const failure = useFailureToast();
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [imageErrors, setImageErrors] = useState<RefusedSave["images"]>();
-  const focusOnRender = useRef<FieldErrors>(undefined);
-
-  const attachRoot = useCallback(
-    (element: HTMLDivElement | null) => {
-      root.current = element;
-
-      if (element !== null && focusOnRender.current === errors) {
-        focusOnRender.current = undefined;
-        focusFirstInvalidField(element);
-      }
-    },
-    [errors],
+  const [store] = useState(() =>
+    createEditorStore(createEditorState(kind.fields, page)),
   );
 
+  const { created, fieldsChanged } = useSyncExternalStore(
+    store.subscribe,
+    store.get,
+  );
+
+  const { values: initial, snapshot, ...base } = created;
+
+  const saved = useRef(snapshot); // 開いたときか、最後に保存できたときのスナップショット
+  const lastSavedPage = useRef(page);
+  const sending = useRef(false);
+  const deleting = useRef(false);
+  const latestFields = useRef<readonly FieldDefinition[]>(kind.fields);
+  const failure = useFailureToast();
+  const serverErrors = useServerErrorStore();
+  const uncommittedInputs = useUncommittedInputStore();
+
+  // --------------------
+  // 保存
+  // --------------------
   const saving = useApiMutation({
     send: async (values: EditorValues) => {
       try {
@@ -104,7 +143,9 @@ export const useEditorForm = (
 
         return { values, result };
       } catch (error) {
-        if (root.current !== null) setSaveStatus(undefined);
+        if (root.current !== null) blockingStatus.clear();
+
+        finishSaving();
 
         throw error;
       }
@@ -113,10 +154,27 @@ export const useEditorForm = (
       if (result._tag === "Succeeded") {
         const isOpen = root.current !== null;
 
-        saved.current = values;
+        lastSavedPage.current = result.data;
+        saved.current = toSaveSnapshot(base, values);
 
         if (isOpen) {
-          setSaveStatus(page === undefined ? "created" : "saved");
+          blockingStatus.show(
+            page === undefined
+              ? {
+                  status: "success",
+                  title: t("pageModuleEditor.created"),
+                  keepAcrossNextNavigation: true,
+                  onClose: () => {
+                    requestAnimationFrame(() => {
+                      blockingStatus.focusTarget();
+                    });
+                  },
+                }
+              : {
+                  status: "success",
+                  title: t("pageModuleEditor.saved"),
+                },
+          );
           onSaved(result.data);
         }
 
@@ -133,20 +191,16 @@ export const useEditorForm = (
         return;
       }
 
-      if (root.current !== null) setSaveStatus(undefined);
+      if (root.current !== null) blockingStatus.clear();
 
       const refused = refusedSaveErrors(result, t);
 
-      setImageErrors(refused.images);
-
-      focusOnRender.current = refused.fields;
-      setErrors(refused.fields);
+      serverErrors.replace(refused.fields);
       failure.show(refused.message);
       finishSaving();
     },
     onError: () => {
       failure.show(t("pageModuleEditor.saveFailed"));
-      finishSaving();
     },
   });
 
@@ -154,52 +208,104 @@ export const useEditorForm = (
     defaultValues: initial,
     canSubmitWhenInvalid: true,
     onSubmit: ({ value }) => {
+      if (sending.current) return;
+
       failure.close();
-      setSaveStatus("pending");
-      setErrors({});
-      setImageErrors(undefined);
+      blockingStatus.show({
+        status: "pending",
+        title: t("pageModuleEditor.saving"),
+      });
+      serverErrors.clearAll();
       sending.current = true;
-      onEditing?.(true);
       saving.mutate(value);
     },
   });
 
-  const hasChanges = useCallback((): boolean => {
+  const hasChanges = (): boolean => {
     const current = form.state.values;
 
     return (
-      Boolean(root.current?.querySelector("[data-uncommitted-input]")) ||
-      hasUnsavedChanges(created, { saved: saved.current, current })
+      uncommittedInputs.hasAny() ||
+      hasUnsavedChanges(store.get().created, { saved: saved.current, current })
     );
-  }, [form, created]);
+  };
 
   const leaving = useLeaveConfirmation(hasChanges);
 
-  const reportEditing = useCallback((): void => {
-    onEditing?.(sending.current || hasChanges());
-  }, [onEditing, hasChanges]);
+  // --------------------
+  // 種類の定義の更新
+  // --------------------
+  const applyFields = (nextFields: readonly FieldDefinition[]): void => {
+    const next = createEditorState(nextFields, lastSavedPage.current);
+
+    saved.current = next.snapshot;
+    serverErrors.clearAll();
+    store.setCreated(next);
+    form.reset(next.values);
+  };
+
+  const reconcileFields = (nextFields: readonly FieldDefinition[]): void => {
+    if (sameFieldDefinitions(store.get().created.fields, nextFields)) {
+      store.setFieldsChanged(false);
+
+      return;
+    }
+
+    if (sending.current || deleting.current) return;
+
+    if (hasChanges()) {
+      store.setFieldsChanged(true);
+
+      return;
+    }
+
+    applyFields(nextFields);
+  };
 
   const finishSaving = (): void => {
     sending.current = false;
 
-    if (root.current !== null) reportEditing();
+    if (root.current !== null) reconcileFields(latestFields.current);
   };
 
+  const syncFields = (node: HTMLSpanElement | null): void => {
+    if (node === null) return;
+
+    const currentFields = store.get().created.fields;
+
+    latestFields.current = sameFieldDefinitions(currentFields, kind.fields)
+      ? currentFields
+      : kind.fields;
+    reconcileFields(latestFields.current);
+  };
+
+  const onDeleteOpen = (open: boolean): void => {
+    deleting.current = open;
+
+    if (!open && root.current !== null) reconcileFields(latestFields.current);
+  };
+
+  const checkPendingFields = (): void => {
+    if (
+      !sameFieldDefinitions(store.get().created.fields, latestFields.current)
+    ) {
+      reconcileFields(latestFields.current);
+    }
+  };
+
+  // --------------------
+  // 入力の監視と検証
+  // --------------------
   const observeInput = (node: HTMLDivElement | null) => {
-    attachRoot(node);
+    root.current = node;
 
     if (node === null) return;
 
-    const observer = new MutationObserver(reportEditing);
-    observer.observe(node, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["data-uncommitted-input"],
-    });
+    const unsubscribe = uncommittedInputs.subscribe(checkPendingFields);
 
     return () => {
-      observer.disconnect();
-      attachRoot(null);
+      unsubscribe();
+      root.current = null;
     };
   };
 
@@ -214,24 +320,24 @@ export const useEditorForm = (
               : "pageModuleEditor.invalidTitle",
           );
 
-  const changed = useCallback(
-    (name: string) => {
-      reportEditing();
-      setErrors((previous) => clearChangedErrors(previous, name));
-    },
-    [reportEditing],
-  ); // 入れ子の要素が props で受け取り、memo を保つ
+  const changed = (name: string) => {
+    serverErrors.clearFor(name);
+    checkPendingFields();
+  };
 
   return {
     form,
     fields: base.fields,
-    errors,
-    imageErrors,
+    serverErrors,
+    uncommittedInputs,
     changed,
     check,
     root: observeInput,
     saving,
     leaving,
+    fieldsChanged,
+    onDeleteOpen,
+    syncFields,
   };
 };
 

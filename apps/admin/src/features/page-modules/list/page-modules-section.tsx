@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 
 import { Stack } from "@analemma/ui/layout";
 import { EmptyState, LoadingState } from "@analemma/ui/patterns";
@@ -6,7 +6,8 @@ import { Button } from "@analemma/ui/primitives/button";
 import { ActionList } from "@analemma/ui/primitives/collections";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
-import { KindRefreshNotice } from "./kind-refresh-notice";
+import { useKinds } from "../kinds/hooks/use-kinds";
+import { KindRefreshNotice } from "../kinds/kind-refresh-notice";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
@@ -14,10 +15,7 @@ import { ErrorState } from "@/components/states/ui/error-state";
 import { PageModuleRow } from "@/features/page-modules/list/page-module-row";
 import {
   PAGE_MODULES_QUERY_KEY,
-  KIND_STALE_TIME,
-  KINDS_QUERY_KEY,
   loadPageModules,
-  loadKinds,
 } from "@/features/page-modules/queries/page-modules-query";
 import { useTranslate } from "@/i18n/use-translate";
 
@@ -36,17 +34,15 @@ export const PageModulesSection = ({
 }: PageModulesSectionProps): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
+  const createButton = useRef<HTMLButtonElement>(null);
+  const firstRowEdit = useRef<HTMLButtonElement>(null);
 
   const pageModules = useApiQuery({
     key: PAGE_MODULES_QUERY_KEY,
     load: () => loadPageModules(api),
   });
 
-  const kinds = useApiQuery({
-    key: KINDS_QUERY_KEY,
-    tabStaleTime: KIND_STALE_TIME,
-    load: () => loadKinds(api),
-  });
+  const kinds = useKinds();
 
   const kindsRetrying = kinds._tag === "Failed" && kinds.isRetrying;
 
@@ -98,9 +94,10 @@ export const PageModulesSection = ({
 
     return (
       <ActionList>
-        {rows.map((page) => (
+        {rows.map((page, index) => (
           <li key={page.id}>
             <PageModuleRow
+              editRef={index === 0 ? firstRowEdit : undefined}
               kindLabel={labels.get(page.kind) ?? page.kind}
               onEdit={onEdit}
               page={page}
@@ -116,7 +113,7 @@ export const PageModulesSection = ({
 
   return (
     <Stack gap={6}>
-      <Button size="card" tone="dashed" onPress={onCreate}>
+      <Button ref={createButton} size="card" tone="dashed" onPress={onCreate}>
         <Icon name="plus" />
         {t("pageModules.create")}
       </Button>
@@ -125,6 +122,9 @@ export const PageModulesSection = ({
           <KindRefreshNotice
             source="list"
             refreshFailure={kindRefreshFailure}
+            onRestoreFocus={() => {
+              (firstRowEdit.current ?? createButton.current)?.focus();
+            }}
           />
         )}
         {content()}

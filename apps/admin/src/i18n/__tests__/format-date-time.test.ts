@@ -1,6 +1,10 @@
 import { describe, expect, test } from "bun:test";
 
-import { formatDateTime, formatLocalDateTime } from "@/i18n/format-date-time";
+import {
+  formatDateTime,
+  formatLocalDateTime,
+  formatYear,
+} from "@/i18n/format-date-time";
 import { LOCALES } from "@/i18n/locales";
 
 describe("formatDateTime", () => {
@@ -47,5 +51,70 @@ describe("formatLocalDateTime", () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout.toString().trim()).toBe("2025/05/01");
+  });
+});
+
+describe("formatMonthDayTime", () => {
+  test("下書きの編集日時は、月と日と時刻で出す", () => {
+    const iso = "2026-12-21T12:05:00.000Z";
+
+    const expected = (locale: string): string =>
+      new Intl.DateTimeFormat(locale, {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: "Asia/Tokyo",
+      }).format(new Date(iso));
+
+    const result = Bun.spawnSync({
+      cmd: [
+        process.execPath,
+        "--eval",
+        'import { formatMonthDayTime } from "../format-date-time.ts"; for (const locale of ["ja", "en"]) console.log(formatMonthDayTime(locale, "2026-12-21T12:05:00.000Z"));',
+      ],
+      cwd: import.meta.dir,
+      env: { TZ: "Asia/Tokyo" },
+    });
+
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout.toString().trim().split("\n")).toEqual([
+      expected("ja"),
+      expected("en"),
+    ]);
+  });
+});
+
+describe("formatMonthDay / formatMonth / formatDayNumber / formatYear", () => {
+  test("記事の行の日付を、月と日・月だけ・日の数字に分けて出せる", () => {
+    const result = Bun.spawnSync({
+      cmd: [
+        process.execPath,
+        "--eval",
+        'import { formatDayNumber, formatMonth, formatMonthDay } from "../format-date-time.ts"; const iso = "2026-12-21T12:00:00.000Z"; console.log(JSON.stringify([formatMonthDay("ja", iso), formatMonthDay("en", iso), formatMonth("ja", iso), formatMonth("en", iso), formatMonth("zh-Hans", iso), formatDayNumber("ja", iso), formatDayNumber("en", iso), formatDayNumber("zh-Hans", iso)]));',
+      ],
+      cwd: import.meta.dir,
+      env: { TZ: "Asia/Tokyo" },
+    });
+
+    expect(result.exitCode).toBe(0);
+    expect(JSON.parse(result.stdout.toString().trim())).toEqual([
+      "12月21日",
+      "Dec 21",
+      "12月",
+      "Dec",
+      "12月",
+      "21",
+      "21",
+      "21",
+    ]);
+  });
+
+  test("年の見出しは、100年より前の年も含めて言語の書き方で出す", () => {
+    expect(formatYear("ja", 2026)).toBe("2026年");
+    expect(formatYear("en", 2026)).toBe("2026");
+    expect(formatYear("zh-Hans", 2026)).toBe("2026年");
+    expect(formatYear("ja", 26)).toBe("26年");
+    expect(formatYear("en", 1)).toBe("1");
   });
 });

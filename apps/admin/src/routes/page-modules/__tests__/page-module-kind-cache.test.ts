@@ -8,7 +8,7 @@ import {
   PAGE_MODULE_KINDS_KEY,
   KINDS_QUERY_KEY,
   kindQueryKey,
-} from "@/features/page-modules/queries/page-modules-query";
+} from "@/features/page-modules/kinds/queries/kinds-query";
 import type { FakeReply } from "@/testing/create-fake-api";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
 import { kind, page } from "@/testing/page-module-samples";
@@ -196,13 +196,15 @@ test("期限後に必須項目が増えたとき、未編集の作成フォー�
   await userEvent.click(await openPicker());
   await findTitle();
   expect(screen.queryByRole("textbox", { name: "リード文" })).toBeNull();
-  titleField().focus();
+  const title = titleField();
+  title.focus();
 
   held.resolve({ output: updatedKind });
 
   const lead = await screen.findByRole("textbox", { name: "リード文" });
 
-  expect(document.activeElement === titleField()).toBe(true);
+  expect(titleField() === title).toBe(true);
+  expect(document.activeElement === title).toBe(true);
   await userEvent.type(lead, "更新後の項目");
   await userEvent.type(screen.getByRole("textbox", { name: "slug" }), "intro");
   await userEvent.type(titleField(), "はじめに");
@@ -329,4 +331,109 @@ test("別のタブで保存した選択値を古い定義で表示できない�
   await userEvent.type(await findTitle(), "の下書き");
   await save();
   await expectSavedDraft(server, { style: "new" });
+});
+
+test("編集中の期限後の更新で項目の定義が変わらなければ、入力を控える案内は出さない", async () => {
+  const { pending } = await reopenWithPendingDefinition();
+  const title = titleField();
+
+  await userEvent.type(title, "の下書き");
+
+  pending.resolve({
+    output: {
+      ...kind,
+      label: "プロフィール",
+      fields: structuredClone(kind.fields),
+    },
+  });
+
+  await screen.findByText("種類:プロフィール");
+  expect(screen.queryByText(/入力を手元に控えて/v)).toBeNull();
+  expect(titleField() === title).toBe(true);
+  expect(title.value).toBe("紹介の下書き");
+});
+
+test("保存後に repeat 項目が消えて date 項目が text に変わった定義へ切り替わっても、エラーにならず新しい項目を編集できる", async () => {
+  const beforeKind = withFields([
+    {
+      type: "repeat",
+      key: "items",
+      label: "項目",
+      optional: true,
+      fields: [{ type: "text", key: "name", label: "名前" }],
+    },
+    { type: "date", key: "publishedAt", label: "公開日", optional: true },
+  ]);
+
+  const afterKind = withFields([
+    { type: "text", key: "publishedAt", label: "公開メモ", optional: true },
+  ]);
+
+  const server = createPageModuleRoutes({
+    kinds: [afterKind],
+    pageModules: [{ ...page, content: { items: [{ name: "最初" }] } }],
+  });
+
+  server.replyNext("admin/kinds/get", () => ({ output: beforeKind }));
+  renderApp({ path: "/page-modules", routes: server.routes });
+  await listRow();
+  await edit();
+  await backToList();
+
+  const held = holdDefinition(server);
+  setSystemTime(Date.now() + 16 * 60_000);
+  await edit();
+  await userEvent.type(titleField(), "の下書き");
+  held.resolve({ output: afterKind });
+  await screen.findByText(/入力を手元に控えて/v);
+
+  await save();
+  await closeSaved();
+
+  const note = await screen.findByRole("textbox", { name: "公開メモ" });
+
+  expect(titleField().value).toBe("紹介の下書き");
+  await userEvent.type(note, "追記");
+  await save();
+  await waitFor(() => {
+    expect(server.pageModules()[0]).toMatchObject({
+      title: "紹介の下書き",
+      content: { items: [{ name: "最初" }], publishedAt: "追記" },
+    });
+  });
+});
+
+test("編集中の更新で案内が出たあとに変更を元に戻すと、案内が消えて新しい項目へ切り替わる", async () => {
+  const { pending } = await reopenWithPendingDefinition();
+  const title = titleField();
+
+  await userEvent.type(title, "X");
+  pending.resolve({ output: updatedKind });
+  await screen.findByText(/入力を手元に控えて/v);
+  expect(screen.queryByRole("textbox", { name: "リード文" })).toBeNull();
+
+  await userEvent.keyboard("{Backspace}");
+  await screen.findByRole("textbox", { name: "リード文" });
+  expect(screen.queryByText(/入力を手元に控えて/v)).toBeNull();
+  expect(titleField() === title).toBe(true);
+});
+
+test("削除の確認中に新しい項目が届きキャンセルで閉じると、新しい項目へ切り替わる", async () => {
+  const { pending } = await reopenWithPendingDefinition();
+
+  await userEvent.click(button("ページモジュールを削除"));
+  const dialog = await screen.findByRole("dialog");
+  pending.resolve({ output: { ...updatedKind, label: "更新後の種類" } });
+  await screen.findByText("種類:更新後の種類");
+  expect(
+    screen.getByRole("textbox", { name: "タイトル", hidden: true }),
+  ).toBeDefined();
+  expect(
+    screen.queryByRole("textbox", { name: "リード文", hidden: true }),
+  ).toBeNull();
+
+  await userEvent.click(
+    within(dialog).getByRole("button", { name: "キャンセル" }),
+  );
+  await screen.findByRole("textbox", { name: "リード文" });
 });

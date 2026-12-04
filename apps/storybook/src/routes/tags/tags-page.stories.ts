@@ -4,7 +4,7 @@ import { AppPreview } from "@/testing/app-preview";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
-import { taggedLibrary } from "@/testing/fake-routes/samples/tagged-images";
+import { taggedLibrary } from "@/testing/fake-routes/images/tagged-images";
 import { sampleImageLibrary, sampleImage } from "@/testing/sample-images";
 
 const withSampleTags = (): FakeRoutes => {

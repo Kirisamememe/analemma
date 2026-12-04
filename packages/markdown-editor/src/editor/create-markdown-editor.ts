@@ -33,6 +33,7 @@ import { blockInsertion } from "./block-insertion";
 import { indentKeys } from "./indent-keys";
 import { markKeys } from "./mark-keys";
 import { markdownLanguage } from "./markdown-language";
+import { sourceSyntax } from "./source-syntax";
 import { sourceTheme } from "./source-theme";
 import { relayOf, relayToOwner } from "./text-relay";
 
@@ -157,6 +158,7 @@ export const createMarkdownEditor = ({
         lineNumbers(),
         wrapping.of(wrapsSource ? EditorView.lineWrapping : []),
         link.source,
+        sourceSyntax,
         sourceTheme,
       ],
     }),

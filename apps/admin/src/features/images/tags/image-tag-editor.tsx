@@ -1,8 +1,9 @@
 import { type ReactNode, useRef } from "react";
 
-import { Stack, Text } from "@analemma/ui/layout";
-import { TagPopover } from "@analemma/ui/primitives/collections/tag-popover";
-import { useFailureToast } from "@analemma/ui/primitives/overlays";
+import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { Button } from "@analemma/ui/primitives/button";
+import { Icon } from "@analemma/ui/primitives/graphics";
+import { Popover, useFailureToast } from "@analemma/ui/primitives/overlays";
 
 import {
   changeImageTag,
@@ -18,8 +19,8 @@ import {
   useApiMutation,
   useApiQuery,
 } from "@/api/server-state/server-state";
-import { LibraryBand } from "@/components/images/ui/tags/library-band";
 import { QueryContent } from "@/components/query-content";
+import { ImageTagPopoverBody } from "@/features/images/ui/tags/image-tag-popover-body";
 import { useTranslate } from "@/i18n/use-translate";
 import {
   createTag,
@@ -143,38 +144,57 @@ export const ImageTagEditor = ({
 
   const disabled = isReadOnly || edit.isPending;
 
+  const picker = (
+    <QueryContent
+      query={query}
+      loading="list"
+      failedTitle={t("imageTagEditor.loadFailed")}
+      level={3}
+    >
+      {({ tags }) => (
+        <TagPicker
+          tags={tags}
+          selected={assigned}
+          isDisabled={disabled}
+          onChange={change}
+          onCreate={(name, onAssigned) => {
+            failure.close();
+            edit.mutate({ name, onAssigned });
+          }}
+        />
+      )}
+    </QueryContent>
+  );
+
+  const addButton = (
+    <Button
+      ref={add}
+      isDisabled={isReadOnly}
+      size="sm"
+      rounded="full"
+      tone="secondary"
+      aria-label={t("imageTagEditor.add")}
+    >
+      <Icon name="plus" />
+    </Button>
+  );
+
   return (
     <Stack gap={2}>
       <Text variant="label">{t("imageTagEditor.label")}</Text>
-      <LibraryBand variant="tagControls">
-        <TagPopover
+      <Cluster align="start" gap={2}>
+        <Popover
           dark={"imageId" in target}
-          isDisabled={isReadOnly}
-          triggerRef={add}
-          label={t("imageTagEditor.add")}
-          title={t("imageTagEditor.title")}
-          trigger="add"
+          label={t("imageTagEditor.title")}
+          placement="top start"
+          shouldFlip={false}
+          trigger={addButton}
+          width="panel"
         >
-          <QueryContent
-            query={query}
-            loading="list"
-            failedTitle={t("imageTagEditor.loadFailed")}
-            level={3}
-          >
-            {({ tags }) => (
-              <TagPicker
-                tags={tags}
-                selected={assigned}
-                isDisabled={disabled}
-                onChange={change}
-                onCreate={(name, onAssigned) => {
-                  failure.close();
-                  edit.mutate({ name, onAssigned });
-                }}
-              />
-            )}
-          </QueryContent>
-        </TagPopover>
+          <ImageTagPopoverBody label={t("imageTagEditor.title")}>
+            {picker}
+          </ImageTagPopoverBody>
+        </Popover>
         {assigned.map((tag) => (
           <RemovableTag
             key={tag.id}
@@ -186,7 +206,7 @@ export const ImageTagEditor = ({
             onRemove={change}
           />
         ))}
-      </LibraryBand>
+      </Cluster>
     </Stack>
   );
 };

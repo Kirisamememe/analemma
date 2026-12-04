@@ -13,6 +13,7 @@ import { fieldDefinitions, type PageModuleContent } from "@analemma/contract";
 import * as inputs from "@analemma/ui/primitives/form-fields";
 
 import * as groups from "../../ui/content-group";
+import * as repeatItemCards from "../../ui/repeat/repeat-item-card";
 import { ImageField } from "../image-field";
 
 import { createTestApp } from "@/testing/create-test-app";
@@ -132,6 +133,15 @@ test.each(["group の未入力", "必須の誤り", "repeat の画像"])(
     using rows = spyOn(groups, "ContentGroup").mockImplementation((props) => (
       <Profiler id={props.label} onRender={count}>
         {ContentGroup(props)}
+      </Profiler>
+    ));
+    const { RepeatItemCard } = repeatItemCards;
+    using itemCards = spyOn(
+      repeatItemCards,
+      "RepeatItemCard",
+    ).mockImplementation((props) => (
+      <Profiler id={props.label} onRender={count}>
+        {RepeatItemCard(props)}
       </Profiler>
     ));
     edit();
@@ -274,6 +284,7 @@ test("画像の初回取得と再取得の失敗を欄で再試行し、最新�
 
   const field = (label: string) => (
     <ImageField
+      name={label}
       value={id}
       label={label}
       target={label}

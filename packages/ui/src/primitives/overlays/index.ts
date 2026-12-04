@@ -1,11 +1,13 @@
+export { type ActionMenuItem, ActionMenu } from "./popover/action-menu";
 export { Dialog } from "./dialog/dialog";
 export { StatusDialog } from "./dialog/status-dialog";
 export { Modal } from "./modal/modal";
 export { ModalActions } from "./modal/modal-actions";
 export { ModalSection } from "./modal/modal-section";
 export { FocusScope } from "./focus-scope";
-export { type ListBoxOption, ListBoxPopover } from "./list-box-popover";
+export { type ListBoxOption, ListBoxPopover } from "./popover/list-box-popover";
 export { OverlayLayer } from "./overlay-layer";
+export { Popover } from "./popover/popover";
 export { ToastProvider } from "./toast/toast";
 export { Tooltip } from "./tooltip";
 export { useFailureToast } from "./toast/hooks/use-failure-toast";

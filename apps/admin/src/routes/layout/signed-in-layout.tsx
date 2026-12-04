@@ -5,7 +5,7 @@ import { AppShell } from "@analemma/ui/layout";
 
 import { AppNavigation } from "./app-navigation";
 
-import { SaveStatusProvider } from "@/features/page-modules/editor/save-status-provider";
+import { BlockingStatusProvider } from "@/components/blocking-status";
 
 /** ログインした後の画面をナビと一緒に置く骨組み。 */
 export const SignedInLayout = (): ReactNode => {
@@ -13,18 +13,15 @@ export const SignedInLayout = (): ReactNode => {
     select: (state) => state.matches.at(-1)?.pathname, // 移り終えた画面のパス(URL は、移り始めたときに替わる)
   });
 
-  const editorLocation = useRouterState({
-    select: ({ resolvedLocation }) =>
-      resolvedLocation?.pathname.startsWith("/page-modules/") === true
-        ? resolvedLocation.href
-        : undefined,
+  const locationKey = useRouterState({
+    select: ({ resolvedLocation }) => resolvedLocation?.href,
   });
 
   return (
-    <SaveStatusProvider location={editorLocation}>
+    <BlockingStatusProvider locationKey={locationKey}>
       <AppShell nav={<AppNavigation />} pageKey={pathname}>
         <Outlet />
       </AppShell>
-    </SaveStatusProvider>
+    </BlockingStatusProvider>
   );
 };

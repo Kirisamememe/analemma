@@ -49,6 +49,18 @@ describe("ログインした後のナビ", () => {
     expect(screen.queryByRole("dialog", { name: "ナビ" })).toBeNull();
   });
 
+  test("コンテンツのナビは、記事・画像・ページモジュールの順に並ぶ", async () => {
+    renderApp({ path: "/", routes: createPasskeyRoutes([]).routes });
+
+    const sidebar = within(await screen.findByRole("complementary"));
+    const nav = within(sidebar.getByRole("navigation", { name: "メイン" }));
+    const contentList = within(nav.getByRole("list", { name: "コンテンツ" }));
+
+    expect(
+      contentList.getAllByRole("link").map((link) => link.textContent),
+    ).toEqual(["記事", "画像", "ページモジュール"]);
+  });
+
   test("ログインの画面にはナビが出ない", async () => {
     renderApp({ path: "/login", routes: {} });
 

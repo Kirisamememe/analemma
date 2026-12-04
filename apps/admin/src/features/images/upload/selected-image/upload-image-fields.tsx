@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 
 import { UploadTextField } from "./upload-text-field";
 
-import { LibraryBand } from "@/components/images/ui/tags/library-band";
 import type { ImageText } from "@/features/images/detail/logic/image-text";
 
 type Values = Pick<ImageText, "title" | "description">;
@@ -25,7 +24,7 @@ export const UploadImageFields = ({
   isReadOnly,
   onChange,
 }: UploadImageFieldsProps): ReactNode => (
-  <LibraryBand variant="editor">
+  <>
     <UploadTextField
       name="title"
       value={values.title}
@@ -39,5 +38,5 @@ export const UploadImageFields = ({
       isReadOnly={isReadOnly}
       onChange={onChange}
     />
-  </LibraryBand>
+  </>
 );

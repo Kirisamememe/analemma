@@ -11,6 +11,7 @@ import type { GalleryOptions } from "./list/gallery-options";
 import { MoreImages } from "./list/more-images";
 import {
   lastPageIndex,
+  matchesStatus,
   previewImagesPage,
   uniqueImagePages,
 } from "./logic/image-pages";
@@ -57,7 +58,7 @@ export const ImagesSection = ({
         : imagePickerKey(options ?? {}),
     load: (cursor) => loadImagesPage(api, { ...options, cursor }),
     preview: {
-      group: options?.order ?? "added",
+      group: options?.order ?? "uploaded",
       firstPage: (pages) => previewImagesPage(pages, options ?? {}),
     },
     next: ({ nextCursor }) => nextCursor ?? undefined,
@@ -89,46 +90,68 @@ export const ImagesSection = ({
 
   const pages = uniqueImagePages(query.pages);
 
-  if (
+  const rememberRemoval = (tile: HTMLLIElement | null) => {
+    if (tile === null) return;
+
+    return () => {
+      if (tile.contains(document.activeElement)) rememberFocus(0);
+    };
+  };
+
+  const tiles = pages.flatMap(({ images }, pageIndex) =>
+    images
+      .filter((image) => matchesStatus(image, options?.statuses))
+      .map((image, index) => (
+        <GalleryImage
+          key={image.id}
+          ref={options?.statuses === undefined ? undefined : rememberRemoval}
+          image={image}
+          first={index === 0}
+          pageIndex={pageIndex}
+          onFirstLink={focusResult}
+          imageHref={imageHref}
+          renderChoice={renderChoice}
+          singleChoice={singleChoice}
+        />
+      )),
+  );
+
+  const empty =
     query.refreshFailure === undefined &&
     query.next._tag === "None" &&
-    !pages.some((page) => page.images.length > 0)
-  ) {
-    const title = t(
-      onClearFilters === undefined ? "images.emptyTitle" : "imageFilter.empty",
-    );
+    tiles.length === 0;
 
-    return (
-      <section
-        aria-label={title}
-        ref={(element) => {
-          focusResult(0, element);
-        }}
-        tabIndex={-1}
-      >
-        <EmptyState
-          actions={
-            onClearFilters && (
-              <Button size="sm" onPress={onClearFilters}>
-                {t("imageFilter.showAll")}
-              </Button>
-            )
-          }
-          description={
-            onClearFilters === undefined
-              ? t("images.emptyDescription")
-              : undefined
-          }
-          icon="image"
-          title={title}
-        />
-      </section>
-    );
-  }
+  const title = t(
+    onClearFilters === undefined ? "images.emptyTitle" : "imageFilter.empty",
+  );
 
-  return (
-    <Stack gap={8}>
-      {query.isPreview !== true && <ConversionWatch pages={pages} />}
+  const content = empty ? (
+    <section
+      aria-label={title}
+      ref={(element) => {
+        focusResult(0, element);
+      }}
+      tabIndex={-1}
+    >
+      <EmptyState
+        actions={
+          onClearFilters && (
+            <Button size="sm" onPress={onClearFilters}>
+              {t("imageFilter.showAll")}
+            </Button>
+          )
+        }
+        description={
+          onClearFilters === undefined
+            ? t("images.emptyDescription")
+            : undefined
+        }
+        icon="image"
+        title={title}
+      />
+    </section>
+  ) : (
+    <>
       <ImageRows
         busy={query.isPreview}
         label={t("images.title")}
@@ -139,20 +162,7 @@ export const ImagesSection = ({
           });
         }}
       >
-        {pages.flatMap(({ images }, pageIndex) =>
-          images.map((image, index) => (
-            <GalleryImage
-              key={image.id}
-              image={image}
-              first={index === 0}
-              pageIndex={pageIndex}
-              onFirstLink={focusResult}
-              imageHref={imageHref}
-              renderChoice={renderChoice}
-              singleChoice={singleChoice}
-            />
-          )),
-        )}
+        {tiles}
       </ImageRows>
       {query.refreshFailure !== undefined && (
         <ErrorState
@@ -175,6 +185,13 @@ export const ImagesSection = ({
           rememberFocus(pages.length);
         }}
       />
+    </>
+  );
+
+  return (
+    <Stack gap={8}>
+      {query.isPreview !== true && <ConversionWatch pages={pages} />}
+      {content}
     </Stack>
   );
 };

@@ -1,13 +1,23 @@
-import { useRouteContext, useRouter } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 
 import type { AppContext } from "@/app";
 
+const contexts = new WeakMap<object, AppContext>();
+
 /** 管理画面の API・認証器・gate を返す。 */
-export const useAppContext = (): AppContext =>
-  useRouteContext({
-    from: "__root__",
-    select: ({ api, authenticator, gate }) => ({ api, authenticator, gate }),
-  });
+export const useAppContext = (): AppContext => {
+  const source = useRouter().options.context;
+  const cached = contexts.get(source);
+
+  if (cached !== undefined) return cached;
+
+  const { api, authenticator, gate } = source;
+  const value: AppContext = { api, authenticator, gate };
+
+  contexts.set(source, value);
+
+  return value;
+};
 
 /** ログインの画面に移る関数を返す。 */
 export const useGoToLogin = (): (() => void) => {

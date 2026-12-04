@@ -1,43 +1,57 @@
 import { z } from "zod";
 
 import { tagFilter } from "../tags/tag-values";
-import { imageId, imageTitle } from "./image-values";
+import { imageId, imageTakenAt } from "./image-values";
 
-/** 画像一覧のタグの条件。 */
-export const imageListFilter = tagFilter;
+/** 画像一覧の絞り込みと枚数の内訳に使う状態。 */
+export const imageListStatus = z.enum([
+  "published",
+  "unpublished",
+  "processing",
+  "failed",
+]);
+
+/** 画像一覧のタグと状態の条件。 */
+export const imageListFilter = tagFilter.extend({
+  statuses: z
+    .array(imageListStatus)
+    .transform((statuses) => [...new Set(statuses)])
+    .optional()
+    .describe("選んだ状態のいずれかに絞る。省くか空にすると全状態。"),
+});
 
 /** 画像一覧の絞り込みと並び順。 */
 export const imageListOptions = imageListFilter.extend({
   order: z
-    .enum(["added", "title"])
+    .enum(["uploaded", "taken"])
     .optional()
-    .describe("新しく足した順(added、既定)か、タイトル順(title)か。"),
+    .describe("アップロード順(uploaded、既定)か、撮影日時順(taken)か。"),
 });
 
-/** cursor に含まれる画像の ID とタイトルを読む。 */
+/** cursor に含まれる画像の ID と撮影日時を読む。 */
 export const readImageCursor = (cursor: string) => {
   const separator = cursor.indexOf(":");
 
   return separator < 0
-    ? { id: cursor, title: null }
+    ? { id: cursor, takenAt: null }
     : {
         id: cursor.slice(0, separator),
-        title: cursor.slice(separator + 1) || null,
+        takenAt: cursor.slice(separator + 1) || null,
       };
 };
 
-const titleCursor = z.string().refine((value) => {
-  const { id, title } = readImageCursor(value);
+const takenCursor = z.string().refine((value) => {
+  const { id, takenAt } = readImageCursor(value);
 
   return (
     value.includes(":") &&
     imageId.safeParse(id).success &&
-    (title === null || imageTitle.safeParse(title).success)
+    (takenAt === null || imageTakenAt.safeParse(takenAt).success)
   );
 });
 
 /** 画像一覧の次のページを読む cursor。 */
-export const imageListCursor = z.union([imageId, titleCursor]);
+export const imageListCursor = z.union([imageId, takenCursor]);
 
 /** 画像一覧の1ページを読む条件。 */
 export const imageListPage = imageListOptions
@@ -49,6 +63,6 @@ export const imageListPage = imageListOptions
   })
   .refine(
     ({ order, cursor }) =>
-      cursor === undefined || (order === "title") === cursor.includes(":"),
+      cursor === undefined || (order === "taken") === cursor.includes(":"),
     { error: "並び順に合う cursor を指定する", path: ["cursor"] },
   );

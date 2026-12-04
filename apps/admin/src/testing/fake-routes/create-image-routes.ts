@@ -1,7 +1,7 @@
 import { defaultImageTitle } from "@analemma/contract";
 
 import { createTagRoutes, type TagSeed } from "./create-tag-routes";
-import { imagePage, browseNeighbors, imageCounts } from "./image-browse";
+import { imagePage, browseNeighbors, imageCounts } from "./images/image-browse";
 
 import type {
   FakeInput,

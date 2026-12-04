@@ -1,47 +1,30 @@
+import {
+  normalizeStatuses,
+  sameNormalizedStatuses,
+} from "@/components/list-filters/logic/statuses";
+import {
+  normalizeTagFilter,
+  sameNormalizedTagFilter,
+} from "@/components/list-filters/logic/tag-filter";
 import type { ImageListOptions } from "@/queries/images-query";
-
-const sameTags = (
-  left: ImageListOptions["tags"],
-  right: ImageListOptions["tags"],
-): boolean => {
-  if (left === right) return true;
-
-  if (!Array.isArray(left) || !Array.isArray(right)) return false;
-
-  return (
-    left.length === right.length &&
-    left.every((id, index) => id === right[index])
-  );
-};
-
-const isSameImageFilter = (
-  left: ImageListOptions,
-  right: ImageListOptions,
-): boolean =>
-  left.order === right.order &&
-  left.match === right.match &&
-  sameTags(left.tags, right.tags);
 
 /** 絞り込みと並び順を正規化する。 */
 export const normalizeImageFilter = (
   next: ImageListOptions,
 ): ImageListOptions => {
-  const tags =
-    next.tags === "untagged"
-      ? "untagged"
-      : next.tags === undefined
-        ? undefined
-        : [...new Set(next.tags.map((id) => id.toLowerCase()))].toSorted();
-
-  const hasTags =
-    tags === "untagged" || (tags !== undefined && tags.length > 0);
-
+  const statuses = normalizeStatuses(next.statuses);
   return {
-    ...(hasTags && { tags }),
-    ...(tags !== "untagged" && next.match === "all" && { match: "all" }),
-    ...(next.order === "title" && { order: "title" }),
+    ...normalizeTagFilter(next),
+    ...(statuses !== undefined && { statuses }),
+    ...(next.order === "taken" && { order: "taken" }),
   };
 };
+
+/** タグか状態で画像を絞り込んでいるか。 */
+export const isImageFiltered = ({
+  tags,
+  statuses,
+}: ImageListOptions): boolean => tags !== undefined || statuses !== undefined;
 
 /** 現在の絞り込みと並び順を更新する。 */
 export const updateImageFilter = (
@@ -50,9 +33,17 @@ export const updateImageFilter = (
 ): ImageListOptions => {
   const next = normalizeImageFilter(update(current));
 
-  return isSameImageFilter(current, next) ? current : next;
+  if (!sameNormalizedStatuses(current.statuses, next.statuses)) return next;
+
+  if (current.order === next.order && sameNormalizedTagFilter(current, next)) {
+    return current;
+  }
+
+  return current.statuses === undefined
+    ? next
+    : { ...next, statuses: current.statuses };
 };
 
-/** 並び順を保ったままタグの絞り込みと一致条件を解除する。 */
+/** 並び順を保ったままタグ・一致条件・状態を解除する。 */
 export const clearImageFilter = (current: ImageListOptions): ImageListOptions =>
   updateImageFilter(current, ({ order }) => ({ order }));

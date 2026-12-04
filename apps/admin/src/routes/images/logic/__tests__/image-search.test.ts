@@ -10,12 +10,12 @@ test("選択順や ID の大文字と小文字が違っても同じ絞り込み�
     imageSearch({
       tags: [winter, coast.toUpperCase(), coast],
       match: "all",
-      order: "title",
+      order: "taken",
     }),
   ).toEqual({
     tags: [coast, winter],
     match: "all",
-    order: "title",
+    order: "taken",
   });
 });
 
@@ -34,4 +34,16 @@ test("無効なタグと並び順は既定の一覧に戻す", () => {
   expect(imageSearch({ tags: [false, null, "x"], order: "random" })).toEqual(
     {},
   );
+});
+
+test("状態は単独でも配列でも受け取り、無効な値と重複を取り除いて昇順にする", () => {
+  expect(imageSearch({ statuses: "processing" })).toEqual({
+    statuses: ["processing"],
+  });
+  expect(
+    imageSearch({
+      statuses: ["published", false, "failed", "published", "unreadable"],
+    }),
+  ).toEqual({ statuses: ["failed", "published"] });
+  expect(imageSearch({ statuses: ["interrupted", null] })).toEqual({});
 });

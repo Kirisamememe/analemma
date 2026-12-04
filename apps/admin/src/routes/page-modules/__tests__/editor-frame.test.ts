@@ -1,4 +1,4 @@
-import { act, cleanup, screen } from "@testing-library/react";
+import { act, cleanup, screen, within } from "@testing-library/react";
 import { afterEach, expect, test } from "bun:test";
 
 import { kind, page } from "@/testing/page-module-samples";
@@ -29,6 +29,12 @@ test("読み込む間に一覧へ戻るリンクへ移した focus を、編集�
   });
 
   await screen.findByText("読み込んでいます");
+
+  const ready = within(screen.getByRole("main")).getByText(
+    (content, element) =>
+      content === "" && element?.getAttribute("aria-live") === "polite",
+  );
+
   const back = screen.getByRole("link", { name: "ページモジュールの一覧" });
 
   act(() => {
@@ -37,8 +43,7 @@ test("読み込む間に一覧へ戻るリンクへ移した focus を、編集�
   loading.resolve(undefined);
   await screen.findByRole("textbox", { name: "タイトル" });
 
-  expect(
-    screen.getByText("編集フォームを表示しました。").getAttribute("aria-live"),
-  ).toBe("polite");
+  expect(ready.isConnected).toBe(true);
+  expect(screen.getByText("編集フォームを表示しました。")).toBe(ready);
   expect(document.activeElement).toBe(back);
 });

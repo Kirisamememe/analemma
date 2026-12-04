@@ -4,7 +4,6 @@ import { afterEach, expect, mock, test } from "bun:test";
 
 import { ImageFieldPanel } from "../image-field-panel";
 
-import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { renderWithI18n } from "@/testing/render-with-i18n";
 
 afterEach(cleanup);
@@ -18,7 +17,7 @@ test("任意の未入力欄に画像一覧への入口が一つある", async ()
       errorId="portrait-error"
       onRemove={() => undefined}
       required={false}
-      selected={false}
+      state={{ _tag: "Empty" }}
       onChoose={choose}
     />,
     "ja",
@@ -35,10 +34,6 @@ test("任意の未入力欄に画像一覧への入口が一つある", async ()
 });
 
 test("配信用の画像がなくても名前と非公開の状態を保ち、必須の画像を差し替えられる", () => {
-  const [image] = createImageRoutes([
-    { title: "青い海", published: false },
-  ]).images();
-
   renderWithI18n(
     <ImageFieldPanel
       label="肖像"
@@ -47,8 +42,14 @@ test("配信用の画像がなくても名前と非公開の状態を保ち、�
       onRemove={() => undefined}
       onChoose={() => undefined}
       required
-      selected
-      image={image}
+      state={{
+        _tag: "Unavailable",
+        name: "青い海",
+        badge: "images.unpublished",
+        tone: "neutral",
+        isPending: false,
+        message: "images.noDeliveryImage",
+      }}
     />,
     "ja",
   );
@@ -74,7 +75,7 @@ test("画像を取得できないときは案内と差し替え・外すボタ�
       onChoose={choose}
       onRemove={remove}
       required={false}
-      selected
+      state={{ _tag: "Missing" }}
     />,
     "ja",
   );
@@ -95,7 +96,7 @@ test("画像を取得できないときは案内と差し替え・外すボタ�
       onChoose={choose}
       onRemove={remove}
       required
-      selected
+      state={{ _tag: "Missing" }}
     />,
   );
   expect(screen.getByText("画像がありません")).toBeDefined();
@@ -103,4 +104,40 @@ test("画像を取得できないときは案内と差し替え・外すボタ�
     screen.getByRole("button", { name: "差し替える（表紙）" }),
   ).toBeDefined();
   expect(screen.queryByRole("button", { name: /外す/v })).toBeNull();
+});
+
+test("読み込み中と取得失敗をそれぞれの状態表示で描き、失敗時は再試行を呼べる", async () => {
+  const retry = mock(() => undefined);
+
+  const { rerender } = renderWithI18n(
+    <ImageFieldPanel
+      label="表紙"
+      target="表紙"
+      errorId="cover-error"
+      onChoose={() => undefined}
+      onRemove={() => undefined}
+      required={false}
+      state={{ _tag: "Loading" }}
+    />,
+    "ja",
+  );
+
+  expect(screen.getByRole("status")).toBeDefined();
+  expect(screen.queryByText("画像がありません")).toBeNull();
+
+  rerender(
+    <ImageFieldPanel
+      label="表紙"
+      target="表紙"
+      errorId="cover-error"
+      onChoose={() => undefined}
+      onRemove={() => undefined}
+      required={false}
+      state={{ _tag: "Failed", isRetrying: false, onRetry: retry }}
+    />,
+  );
+
+  expect(screen.getByText("画像を読み込めませんでした")).toBeDefined();
+  await userEvent.click(screen.getByRole("button", { name: "もう一度試す" }));
+  expect(retry).toHaveBeenCalledTimes(1);
 });

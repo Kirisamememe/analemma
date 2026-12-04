@@ -205,9 +205,11 @@ lint のルールは、書いているときにすぐ気づくための早めの
 
 ## フォルダの整理
 
-`tooling/structure/` のテストが、リポジトリの全ファイル(`git ls-files` で一覧にしたもの)を見て検査する。フォルダの中身を数えるには全体を見る必要があり、1ファイルずつ見る lint には向かない。
+`tooling/structure/` のテストが、リポジトリの全ファイル(`git ls-files` で一覧にしたもの)を見て検査する。フォルダごとのファイル数を調べるには全体を見る必要があり、1ファイルずつ見る lint には向かない。
 
-- 1つのフォルダに置けるのは10件まで。`__tests__` と、`AGENTS.md`・`CLAUDE.md`・`DECISIONS.md`・`README.md` は数えない。story のファイルは、置いたフォルダの件数に数える。story は、管理画面の `src/` と同じ相対パス(ui の package の部品は、`packages/ui/src/` の相対パスに `ui/` を付けたパス)で `apps/storybook/src/` に置く。`apps/storybook/src/` に置けるのは story と `__tests__` だけで、story を別の場所に置くと、Storybook にもテストにも載らないので、それも止める。リポジトリの直下と、`.` で始まるフォルダの中は検査しない(設定ファイルの置き場所がツールで決まっているため)。`.` で始まるフォルダも、親のフォルダでは1件と数える。
+- 各フォルダの直下に置けるファイルは10個まで。サブフォルダと `AGENTS.md`・`CLAUDE.md`・`DECISIONS.md`・`README.md` は数えない。story のファイルも数える。
+- story は、管理画面の `src/` と同じ相対パス(ui の package の部品は、`packages/ui/src/` の相対パスに `ui/` を付けたパス)で `apps/storybook/src/` に置く。`apps/storybook/src/` に置けるのは story と `__tests__` だけで、story を別の場所に置くと、Storybook にもテストにも載らないので、それも止める。
+- リポジトリの直下と、`.` で始まるフォルダの中は検査しない(設定ファイルの置き場所がツールで決まっているため)。
 - フォルダの名前は kebab-case(`__tests__` は除く)。`__tests__` の中にフォルダは作れない。部品の隣の `__stories__` は置けない(story は `apps/storybook/src/` に置く)。
 - 一覧は `git ls-files -z` で取る。日本語のファイル名が引用符付きで返ってくるのを避けるため。作業ツリーから消したファイルは数えない。
 - わざと約束を破る fixture を置く `tooling/lint/fixtures/invalid/` は、この検査から外す。
@@ -215,7 +217,7 @@ lint のルールは、書いているときにすぐ気づくための早めの
 - テストの部品(`apps/admin/src/testing/` など)を import できるのは、テストと、Storybook のアプリの story だけ。画面の story は、テストと同じ作り物の server と認証器で動かす。story は本番のビルドに入らない(Storybook だけが読む)。
 - 外を import しないフォルダ(`tooling/structure/imports/self-contained-imports.ts` の一覧。今は markdown-parser の文法の層の `src/syntax/`)は、テストの外のファイルが、フォルダの外のファイルを import しない(理由は `packages/markdown-parser/DECISIONS.md` の「解析」)。テストだけのフォルダの検査と同じく、import のパスを解いて、リポジトリの中の場所で確かめる。package の中は `../` で書くので、書いたパスの形を見る lint の決まりでは、外を指すかを決められない(`../` がいくつでフォルダの外に出るかが、ファイルの深さで変わる)。import の検査は `tooling/structure/imports/` にまとめる。
 - server と管理画面の `@/` で始まる import と re-export は、それぞれの `src/` からのパスに直して検査する。`@analemma/ui/` で始まるものは、ui の `src/` からのパスに直す。どちらも相対パスと同じ場所を指せるので、同じ制限をかける。
-- drizzle-kit が migration を書き出す `apps/server/src/db/migrations/` と、その下のフォルダは、名前と数の検査から外す。drizzle-kit は migration を1件ごとに `20261121073110_create-notes/` のようなフォルダに書き、名前と数はこちらで変えられない。名前の先頭の日時が適用する順番を表すので、kebab-case にもそろえられず、migration は増える一方なので10件にも収まらない。外すのはこのフォルダの下だけで、親の `apps/server/src/db/` では、ほかと同じく1件と数える。
+- drizzle-kit が migration を書き出す `apps/server/src/db/migrations/` と、その下のフォルダは、フォルダ名とファイル数の検査から外す。フォルダ名と出力するファイルの数は drizzle-kit が決める。`20261121073110_create-notes/` のように名前の先頭の日時が適用する順番を表すので、kebab-case にもそろえられない。
 - 同じ理由で、migration のフォルダは oxfmt の整形からも外す(`.oxfmtrc.json` の `ignorePatterns`)。drizzle-kit が書く `snapshot.json` の配列の折り返しが oxfmt と違い、`bun run check` の整形の確認で落ちた(使い捨ての migration で確かめた)。生成物を整形し直すと、生成し直すたびに差分が出る。SQL と JSON は Oxlint の対象ではないので、lint の設定は変えない。
 - 並べ替えでは `localeCompare` を使わない。テストを書いている途中で、`localeCompare` が実行環境のロケールで順番を変え、テストの期待と食い違った。文字コードの順で並べる。
 

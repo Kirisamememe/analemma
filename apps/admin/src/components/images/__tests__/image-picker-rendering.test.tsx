@@ -1,4 +1,11 @@
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, spyOn, test } from "bun:test";
 import { Profiler } from "react";
@@ -11,11 +18,11 @@ import * as section from "../images-section";
 import * as pickerBody from "../picker/image-picker-body";
 import * as actions from "../picker/selection-actions";
 import * as selectionStatus from "../picker/selection-status";
-import * as statuses from "../ui/image-status-counts";
 import * as imageTile from "../ui/image-tile";
-import * as choices from "../ui/tags/library-choices";
-import * as tagChoices from "../ui/tags/tag-choice";
 
+import * as filterPopovers from "@/components/list-filters/filter-popover";
+import * as orders from "@/components/list-filters/ui/list-order";
+import * as tagChoices from "@/components/list-filters/ui/tag-choice";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
@@ -51,14 +58,14 @@ const setup = async (routes: FakeRoutes) => {
   return { app, wrapper: withAppProviders(app) };
 };
 
-test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ替えでは Modal・フッター・関係無い部品を描き直さない", async () => {
+test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ替えでは Modal・フッター・関係無い部品を再レンダリングしない", async () => {
   using dialog = spyOn(overlays, "Modal");
   using status = spyOn(selectionStatus, "SelectionStatus");
   using footerActions = spyOn(actions, "SelectionActions");
   using filterBar = spyOn(filters, "ImageFilters");
   using chip = spyOn(tagChoices, "TagChoice");
-  using group = spyOn(choices, "LibraryChoices");
-  using statusCounts = spyOn(statuses, "ImageStatusCounts");
+  using group = spyOn(orders, "ListOrder");
+  using filterPopover = spyOn(filterPopovers, "FilterPopover");
   using gallery = spyOn(section, "ImagesSection");
 
   const commits: string[] = [];
@@ -98,14 +105,17 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
 
   const wave = await screen.findByRole("checkbox", { name: /波/v });
   await screen.findByRole("button", { name: "月" });
-  await screen.findByLabelText("画像の状態別枚数");
+
+  const conditions = await screen.findByRole("button", {
+    name: /^絞り込みの条件.*公開中/v,
+  });
 
   commits.length = 0;
   dialog.mockClear();
   filterBar.mockClear();
   chip.mockClear();
   group.mockClear();
-  statusCounts.mockClear();
+  filterPopover.mockClear();
 
   await user.click(wave);
   expect(screen.getByRole("status").textContent).toBe("選択中の画像 1 枚");
@@ -114,7 +124,7 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
   expect(filterBar).not.toHaveBeenCalled();
   expect(chip).not.toHaveBeenCalled();
   expect(group).not.toHaveBeenCalled();
-  expect(statusCounts).not.toHaveBeenCalled();
+  expect(filterPopover).not.toHaveBeenCalled();
 
   gallery.mockClear();
   tiles.mockClear();
@@ -130,7 +140,9 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
 
   await user.click(screen.getByRole("button", { name: "海" }));
   await screen.findByRole("button", { name: "海", pressed: true });
-  await screen.findByText("2", { selector: "dd" });
+  await waitFor(() => {
+    expect(conditions.textContent).toBe("絞り込みの条件公開中 2");
+  });
 
   expect(dialog).not.toHaveBeenCalled();
   expect(status).not.toHaveBeenCalled();
@@ -138,41 +150,82 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
   expect(chip.mock.calls.filter(([props]) => props.name === "月")).toHaveLength(
     0,
   );
-  expect(
-    group.mock.calls.filter(([props]) => props.variant === "order"),
-  ).toHaveLength(0);
+  expect(group).not.toHaveBeenCalled();
 
   dialog.mockClear();
   status.mockClear();
   footerActions.mockClear();
   chip.mockClear();
-  statusCounts.mockClear();
+  filterPopover.mockClear();
 
-  await user.click(screen.getByRole("radio", { name: "タイトル順" }));
-  await screen.findByRole("radio", { name: "タイトル順", checked: true });
+  await user.click(screen.getByRole("radio", { name: "撮影日時順" }));
+  await screen.findByRole("radio", { name: "撮影日時順", checked: true });
 
   expect(dialog).not.toHaveBeenCalled();
   expect(status).not.toHaveBeenCalled();
   expect(footerActions).not.toHaveBeenCalled();
   expect(chip).not.toHaveBeenCalled();
-  expect(statusCounts).not.toHaveBeenCalled();
+  expect(filterPopover).not.toHaveBeenCalled();
 
   await user.click(screen.getByRole("button", { name: "空" }));
-  await screen.findByRole("radio", { name: "すべて含む", description: "1枚" });
+  await waitFor(() => {
+    expect(conditions.textContent).toBe(
+      "絞り込みの条件公開中 2いずれかのタグを含む",
+    );
+  });
+  await user.click(conditions);
+
+  const popover = await screen.findByRole("dialog", {
+    name: "絞り込みの条件",
+  });
+
+  const published = await within(popover).findByRole("checkbox", {
+    name: "公開中 2枚",
+  });
 
   dialog.mockClear();
   status.mockClear();
   footerActions.mockClear();
 
-  await user.click(screen.getByRole("radio", { name: "すべて含む" }));
-  await screen.findByRole("radio", { name: "すべて含む", checked: true });
+  await user.click(published);
+  await within(popover).findByRole("checkbox", {
+    name: "公開中 2枚",
+    checked: true,
+  });
+  expect(dialog).not.toHaveBeenCalled();
+  expect(status).not.toHaveBeenCalled();
+  expect(footerActions).not.toHaveBeenCalled();
+  await user.keyboard("{Escape}");
+  filterPopover.mockClear();
+  await user.click(screen.getByRole("radio", { name: "アップロード順" }));
+  await screen.findByRole("radio", { name: "アップロード順", checked: true });
+  expect(filterPopover).not.toHaveBeenCalled();
+  await user.click(conditions);
+
+  const reopened = await screen.findByRole("dialog", {
+    name: "絞り込みの条件",
+  });
+
+  const matchAll = await within(reopened).findByRole("radio", {
+    name: "すべて含む 1枚",
+  });
+
+  dialog.mockClear();
+  status.mockClear();
+  footerActions.mockClear();
+
+  await user.click(matchAll);
+  await within(reopened).findByRole("radio", {
+    name: "すべて含む 1枚",
+    checked: true,
+  });
 
   expect(dialog).not.toHaveBeenCalled();
   expect(status).not.toHaveBeenCalled();
   expect(footerActions).not.toHaveBeenCalled();
 });
 
-test("isPending や initialImage が変わっても、ImagePickerBody・ImageFilters・ImageTile を描き直さない", async () => {
+test("isPending や initialImage が変わっても、ImagePickerBody・ImageFilters・ImageTile を再レンダリングしない", async () => {
   using body = spyOn(pickerBody, "ImagePickerBody");
   using filterBar = spyOn(filters, "ImageFilters");
   using tiles = spyOn(imageTile, "ImageTile");
@@ -229,7 +282,7 @@ test("isPending や initialImage が変わっても、ImagePickerBody・ImageFil
   expect(tiles).not.toHaveBeenCalled();
 });
 
-test("Popover でタグを検索しても、Modal と画像タイルを描き直さない", async () => {
+test("Popover でタグを検索しても、Modal と画像タイルを再レンダリングしない", async () => {
   let width = 1800;
   using dialog = spyOn(overlays, "Modal");
   using tile = spyOn(imageTile, "ImageTile");
