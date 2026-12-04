@@ -4,7 +4,7 @@
 
 - 全体の設計は [docs/design/editor.md](../../docs/design/editor.md) にある。
 - UI の framework に依存しない。
-- 依存するワークスペースは `@analemma/markdown-parser` だけ。本文の文法は`@analemma/markdown-parser/syntax` から受け取る。
+- 本文の文法は `@analemma/markdown-parser/syntax` から、見た目の変数は `@analemma/markdown-theme` から受け取る。
 
 ## 使い方
 
@@ -76,6 +76,7 @@ editor.destroy();
 - 公開ページと同じ値を置けば、同じ見た目になる。
 - 色の変数を替えると、エディタを作り直さずに、配色が替わる。
 - `--markdown-background` は、エディタの背景にも使う。透けない色を置く。折り返さないソースエディタを横にスクロールすると、本文が行番号の下を通るため。
+- ソースエディタは Markdown の記法を色分けする。色は `@analemma/markdown-theme` の [ソースエディタの色](../markdown-theme/README.md#ソースエディタの色)で変えられる。
 - ソースエディタは、`--markdown-font-mono` の書体で、文字の大きさと行の高さを 14px と 21px(1rem が 16px のとき)に決めてある。
 - フォーカスの枠は、エディタでは描かない。使う側が、エディタを置いた要素の `:focus-within` で描く。
 
