@@ -150,3 +150,7 @@ export const ImagesWithTags: Story = {
     defaultOpen: true,
   },
 };
+
+export const SelectedEmptyStatus: Story = {
+  args: { kind: "images", initialSelected: ["failed"], defaultOpen: true },
+};

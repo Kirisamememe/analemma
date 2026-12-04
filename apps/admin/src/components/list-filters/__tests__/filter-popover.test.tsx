@@ -156,7 +156,7 @@ describe("FilterPopover", () => {
     );
   });
 
-  test("1件も無く、チェックしていない状態は、ボタンにも Popover にも出さない", async () => {
+  test("0件で未選択の状態は、ボタンでは省き、Popover では選べないようにする", async () => {
     const dialog = await openFilter({});
 
     expect(trigger().textContent).toBe(
@@ -165,7 +165,13 @@ describe("FilterPopover", () => {
     expect(within(dialog).getAllByRole("checkbox")).toEqual([
       within(dialog).getByRole("checkbox", { name: "Published 4" }),
       within(dialog).getByRole("checkbox", { name: "Unpublished 1" }),
+      within(dialog).getByRole("checkbox", { name: "Failed 0" }),
     ]);
+    expect(
+      within(dialog)
+        .getByRole("checkbox", { name: "Failed 0" })
+        .hasAttribute("disabled"),
+    ).toBe(true);
   });
 
   test("1件も無くても、チェックしている状態は出し、外せるようにする", async () => {
@@ -190,11 +196,30 @@ describe("FilterPopover", () => {
     expect(onSelect.mock.calls).toEqual([[["published", "unpublished"]]]);
   });
 
-  test("出す状態が1つも無いときは、状態の一覧を出さない", async () => {
+  test("1件以上ある状態が1つでも絞り込みを開ける", async () => {
+    const dialog = await openFilter({
+      statuses: [STATUSES[0], { status: "failed", label: "Failed", count: 0 }],
+    });
+
+    expect(trigger().textContent).toBe("Filter conditionsPublished 4");
+    expect(within(dialog).getAllByRole("checkbox")).toHaveLength(2);
+  });
+
+  test("すべて0件でも絞り込みを開いて状態を確認できる", async () => {
     const dialog = await openFilter({
       statuses: [{ status: "failed", label: "Failed", count: 0 }],
     });
 
+    expect(trigger().textContent).toBe("Filter conditions");
+    expect(
+      within(dialog)
+        .getByRole("checkbox", { name: "Failed 0" })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+  });
+
+  test("状態を渡していないときは、状態の一覧を出さない", async () => {
+    const dialog = await openFilter({ statuses: [] });
     expect(within(dialog).queryByRole("group", { name: "Status" })).toBeNull();
     expect(
       within(dialog).getByRole("button", { name: "Clear filters" }),

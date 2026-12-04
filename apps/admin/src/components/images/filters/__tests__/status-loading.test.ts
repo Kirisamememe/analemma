@@ -34,7 +34,7 @@ test("初回の集計を待つ間は状態を取得中と知らせ、0件が確�
   expect(conditions().textContent).toBe(conditionsName);
 });
 
-test("タグの集計だけを待つ間は内訳を取得中の一文に替え、応答後は残った状態の枚数を同じボタンに表示する", async () => {
+test("タグの集計を待つ間は直前の内訳を保ち、応答後は残った状態の枚数を同じボタンに表示する", async () => {
   const server = createImageRoutes({
     tags,
     images: [{ tags }, {}, { status: "interrupted" }],
@@ -48,8 +48,9 @@ test("タグの集計だけを待つ間は内訳を取得中の一文に替え�
   const pending = Promise.withResolvers<FakeReply<"admin/images/counts">>();
   server.replyNext("admin/images/counts", () => pending.promise);
   await user.click(screen.getByRole("button", { name: "海" }));
-  await screen.findByText(statusMessage);
-  expect(button.textContent).toBe(conditionsName);
+  await screen.findByRole("button", { name: "海", pressed: true });
+  expect(screen.queryByText(statusMessage)).toBeNull();
+  expect(button.textContent).toBe(`${conditionsName}公開中 2変換失敗 1`);
   act(() => {
     pending.resolve({
       output: {
@@ -158,7 +159,7 @@ test("複数タグのURLを直接開いたらタグ列が揃ってから解除�
   expect(document.activeElement === all).toBe(true);
 });
 
-test("一致条件を切り替えて集計を待つ間も、状態のチェックボックスを件数なしで残す", async () => {
+test("一致条件の集計を待つ間はボタンの要約を保ち、Popover では前の件数で選択を制限しない", async () => {
   const sky = { id: "019b0000-0000-7000-8000-00000000000b", name: "空" };
 
   const server = createImageRoutes({
@@ -175,8 +176,9 @@ test("一致条件を切り替えて集計を待つ間も、状態のチェッ�
 
   renderApp({ path: `/images?${search.toString()}`, routes: server.routes });
   const user = userEvent.setup();
-  await screen.findByRole("button", { name: /公開中 1/v });
-  await user.click(conditions());
+  const button = await screen.findByRole("button", { name: /公開中 1/v });
+  const before = button.textContent;
+  await user.click(button);
   const dialog = await screen.findByRole("dialog", { name: conditionsName });
   await within(dialog).findByRole("checkbox", { name: "公開中 1枚" });
 
@@ -186,7 +188,17 @@ test("一致条件を切り替えて集計を待つ間も、状態のチェッ�
   await user.click(
     within(dialog).getByRole("radio", { name: "すべて含む 1枚" }),
   );
-  await screen.findByText(statusMessage);
+  await within(dialog).findByRole("radio", {
+    name: "すべて含む 1枚",
+    checked: true,
+  });
+  expect(screen.queryByText(statusMessage)).toBeNull();
+  expect(button.textContent).toBe(before);
+  expect(
+    within(dialog)
+      .getByRole("checkbox", { name: "変換失敗" })
+      .hasAttribute("disabled"),
+  ).toBe(false);
   expect(
     within(dialog).getByRole("checkbox", { name: "公開中" }),
   ).toBeDefined();
@@ -206,6 +218,14 @@ test("一致条件を切り替えて集計を待つ間も、状態のチェッ�
     });
   });
   await within(dialog).findByRole("checkbox", { name: "公開中 1枚" });
+  expect(button.textContent).toBe(
+    `${conditionsName}公開中 1すべてのタグを含む`,
+  );
+  expect(
+    within(dialog)
+      .getByRole("checkbox", { name: "非公開 0枚" })
+      .hasAttribute("disabled"),
+  ).toBe(true);
 });
 
 test("状態で絞り込んだまま集計に失敗しても、選んだ状態をボタンと Popover に残して外せる", async () => {

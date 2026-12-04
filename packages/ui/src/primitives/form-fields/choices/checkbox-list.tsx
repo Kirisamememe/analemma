@@ -36,6 +36,8 @@ export type CheckboxListOption<Value extends string> = {
   readonly label: string;
   /** ラベルの後ろに添える補足(件数など)。 */
   readonly detail?: string | undefined;
+  /** 選択肢を無効にするか。 */
+  readonly isDisabled?: boolean;
 };
 
 type CheckboxListProps<Value extends string> = {
@@ -65,7 +67,11 @@ export const CheckboxList = <Value extends string>({
     }}
   >
     {options.map((option) => (
-      <CheckboxField key={option.value} value={option.value}>
+      <CheckboxField
+        key={option.value}
+        value={option.value}
+        isDisabled={option.isDisabled ?? false}
+      >
         <CheckboxButton
           className={typography({ role: "body", className: row() })}
         >
