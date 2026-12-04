@@ -65,5 +65,15 @@ describe("countArticleConditions", () => {
       byMatch: { any: 1, all: 1 },
       byStatus: { published: 1, unpublished: 0 },
     });
+
+    expect(
+      countArticleConditions(ARTICLES, {
+        tags: [SEA.id, SKY.id],
+        statuses: ["unpublished"],
+      }),
+    ).toEqual({
+      byMatch: { any: 1, all: 0 },
+      byStatus: { published: 1, unpublished: 1 },
+    });
   });
 });

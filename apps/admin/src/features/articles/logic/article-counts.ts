@@ -1,7 +1,11 @@
 import type { ArticleListStatus } from "@analemma/contract";
 
 import type { ArticleSummary } from "../queries/articles-query";
-import { type ArticleListOptions, matchesArticleTags } from "./article-filter";
+import {
+  type ArticleListOptions,
+  matchesArticleStatus,
+  matchesArticleTags,
+} from "./article-filter";
 
 /** 下書きでない記事の、タグごとの件数。 */
 export type ArticleTagCounts = {
@@ -48,25 +52,33 @@ export const countArticleTags = (
 /** 下書きでない記事を、タグの一致条件と状態ごとに数える。 */
 export const countArticleConditions = (
   articles: readonly ArticleSummary[],
-  { tags, match }: Pick<ArticleListOptions, "tags" | "match">,
+  {
+    tags,
+    match,
+    statuses,
+  }: Pick<ArticleListOptions, "tags" | "match" | "statuses">,
 ): ArticleConditionCounts => {
   const tagged = articles.filter((article) =>
     matchesArticleTags(article, { tags, match }),
   );
 
-  const statuses = countBy(tagged.map(({ status }) => status));
+  const byStatusCounts = countBy(tagged.map(({ status }) => status));
+
+  const inStatus = articles.filter((article) =>
+    matchesArticleStatus(article, statuses),
+  );
 
   return {
     byMatch: {
-      any: articles.filter((article) => matchesArticleTags(article, { tags }))
+      any: inStatus.filter((article) => matchesArticleTags(article, { tags }))
         .length,
-      all: articles.filter((article) =>
+      all: inStatus.filter((article) =>
         matchesArticleTags(article, { tags, match: "all" }),
       ).length,
     },
     byStatus: {
-      published: statuses.get("published") ?? 0,
-      unpublished: statuses.get("unpublished") ?? 0,
+      published: byStatusCounts.get("published") ?? 0,
+      unpublished: byStatusCounts.get("unpublished") ?? 0,
     },
   };
 };

@@ -1,4 +1,4 @@
-import type { ArticleListStatus } from "@analemma/contract";
+import type { ArticleListStatus, TagFilter } from "@analemma/contract";
 
 import type { ArticleSummary } from "../queries/articles-query";
 
@@ -6,18 +6,14 @@ import { normalizeStatuses } from "@/components/list-filters/logic/statuses";
 import { normalizeTagFilter } from "@/components/list-filters/logic/tag-filter";
 
 /** 記事の一覧の並び順と、状態とタグの絞り込み。 */
-export type ArticleListOptions = {
+export type ArticleListOptions = Readonly<TagFilter> & {
   /** 並び順(省くと執筆順)。 */
   readonly order?: "published" | undefined;
   /** 選んだ状態(省くとすべて)。 */
   readonly statuses?: ArticleListStatus[] | undefined;
-  /** 選んだタグ(省くとすべて)。 */
-  readonly tags?: string[] | "untagged" | undefined;
-  /** タグの一致条件(省くといずれかを含む記事)。 */
-  readonly match?: "all" | "any" | undefined;
 };
 
-/** 一覧の条件を受け取って、条件を選び直す関数。 */
+/** 現在の一覧の条件をもとに並び順と絞り込みを選び直す関数。 */
 export type ChangeArticleList = (
   update: (current: ArticleListOptions) => ArticleListOptions,
 ) => void;
@@ -41,6 +37,13 @@ export const isArticleFiltered = ({
   statuses,
 }: ArticleListOptions): boolean => tags !== undefined || statuses !== undefined;
 
+/** 記事が、選んだ状態の条件に合うか。 */
+export const matchesArticleStatus = (
+  { status }: Pick<ArticleSummary, "status">,
+  statuses: ArticleListOptions["statuses"],
+): boolean =>
+  statuses === undefined || statuses.length === 0 || statuses.includes(status);
+
 /** 記事が、選んだタグの条件に合うか。 */
 export const matchesArticleTags = (
   { tags }: Pick<ArticleSummary, "tags">,
@@ -49,6 +52,8 @@ export const matchesArticleTags = (
   if (selected === undefined) return true;
 
   if (selected === "untagged") return tags.length === 0;
+
+  if (selected.length === 0) return true;
 
   const ids = new Set(tags.map(({ id }) => id));
 
@@ -74,8 +79,7 @@ export const filterAndSortArticles = (
 ): ArticleSummary[] => {
   const filtered = articles.filter(
     (article) =>
-      (options.statuses === undefined ||
-        options.statuses.includes(article.status)) &&
+      matchesArticleStatus(article, options.statuses) &&
       matchesArticleTags(article, options),
   );
 

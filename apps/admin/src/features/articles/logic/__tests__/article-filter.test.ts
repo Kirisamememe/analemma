@@ -69,6 +69,8 @@ describe("matchesArticleTags", () => {
     const both = article("海と空", { tags: [SEA, SKY] });
 
     expect(matchesArticleTags(plain, {})).toBe(true);
+    expect(matchesArticleTags(plain, { tags: [] })).toBe(true);
+    expect(matchesArticleTags(plain, { tags: [], match: "all" })).toBe(true);
     expect(matchesArticleTags(plain, { tags: "untagged" })).toBe(true);
     expect(matchesArticleTags(seaOnly, { tags: "untagged" })).toBe(false);
     expect(matchesArticleTags(seaOnly, { tags: [SEA.id, SKY.id] })).toBe(true);
@@ -82,7 +84,7 @@ describe("matchesArticleTags", () => {
 });
 
 describe("filterAndSortArticles", () => {
-  test("状態とタグで絞り込み、執筆順では元の並びとオブジェクト参照を保つ", () => {
+  test("状態とタグで絞り込み、空配列は未指定として扱い、執筆順では元の並びとオブジェクト参照を保つ", () => {
     const first = article("冬", { status: "published", tags: [SEA] });
     const second = article("秋", { status: "unpublished", tags: [SEA, SKY] });
     const third = article("夏", { status: "published", tags: [SKY] });
@@ -94,6 +96,12 @@ describe("filterAndSortArticles", () => {
 
     expect(result).toHaveLength(1);
     expect(result[0]).toBe(first);
+    expect(
+      filterAndSortArticles([first, second, third], {
+        statuses: [],
+        tags: [],
+      }),
+    ).toEqual([first, second, third]);
   });
 
   test("公開順では公開日時の新しい順に並べ、公開したことのない記事を末尾に置く", () => {

@@ -6,7 +6,7 @@ const SEA = "019d0000-0000-7000-8000-00000000000a";
 const SKY = "019d0000-0000-7000-8000-00000000000b";
 
 describe("articleSearch", () => {
-  test("正しい並び順・状態・タグ・一致条件を正規化して返す", () => {
+  test("正しい並び順・状態・タグ・一致条件を正規化し、不正な値を除く", () => {
     expect(
       articleSearch({
         order: "published",
@@ -22,7 +22,7 @@ describe("articleSearch", () => {
     });
   });
 
-  test("タグ無しや既定の値、不正な値を整える", () => {
+  test("単独の文字列・タグ無し・既定の値・空の条件を整える", () => {
     expect(
       articleSearch({
         order: "written",
