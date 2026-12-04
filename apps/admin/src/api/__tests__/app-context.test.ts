@@ -37,6 +37,32 @@ describe("useAppContext", () => {
       "gate",
     ]);
   });
+
+  test("URL の search が変わっても、useAppContext を呼ぶ部品を再レンダリングしない", async () => {
+    const { router } = createTestApp({ path: "/enroll", routes: {} });
+    await router.load();
+
+    let renders = 0;
+
+    renderHook(
+      () => {
+        useAppContext();
+        renders += 1;
+      },
+      { wrapper: withRouter(router) },
+    );
+
+    const before = renders;
+
+    await act(async () => {
+      await router.navigate({
+        to: "/enroll",
+        search: { redirect: "/security" },
+      });
+    });
+
+    expect(renders).toBe(before);
+  });
 });
 
 describe("useGoToLogin", () => {

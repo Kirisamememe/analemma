@@ -125,4 +125,36 @@ describe("NumberField", () => {
       }),
     ).toBeDefined();
   });
+
+  test("確定前の数値を打つと onUncommittedChange(true) を呼び、再描画で重複通知せず、取り除かれたときに false で呼ぶ", async () => {
+    const events: boolean[] = [];
+
+    const draw = () => (
+      <NumberField
+        decrementLabel="値を減らす"
+        incrementLabel="値を増やす"
+        label="値"
+        name="value"
+        value={7}
+        onUncommittedChange={(active) => {
+          events.push(active);
+        }}
+      />
+    );
+
+    const { rerender, unmount } = render(draw());
+
+    expect(events).toEqual([]);
+
+    const input = screen.getByRole("textbox", { name: "値" });
+
+    await userEvent.type(input, "{End}2");
+    expect(events).toEqual([true]);
+
+    rerender(draw());
+    expect(events).toEqual([true]);
+
+    unmount();
+    expect(events).toEqual([true, false]);
+  });
 });

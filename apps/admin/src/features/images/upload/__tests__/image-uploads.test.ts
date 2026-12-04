@@ -148,6 +148,9 @@ test("画像一覧に落とした画像の形式と結果を確かめ、完了�
   await dropImages("dusk.jpg", "scan.bmp");
   const uploads = await uploadsRegion();
   await within(uploads).findByText("追加済み");
+  expect(within(uploads).getByRole("separator")).toBeDefined();
+  const title = { name: "タイトル" };
+  expect(within(uploads).getByRole("textbox", title)).toBeDefined();
   expect(
     within(uploads)
       .getByRole("link", { name: /画像を見る/v })
@@ -157,6 +160,8 @@ test("画像一覧に落とした画像の形式と結果を確かめ、完了�
     within(uploads).getByRole("button", { name: "scan.bmp" }),
   );
   expect(within(uploads).getByText("非対応の形式")).toBeDefined();
+  expect(within(uploads).queryByRole("separator")).toBeNull();
+  expect(within(uploads).queryByRole("textbox", title)).toBeNull();
   await userEvent.click(within(uploads).getByRole("button", { name: "完了" }));
   await waitFor(() => {
     expect(document.activeElement).toBe(

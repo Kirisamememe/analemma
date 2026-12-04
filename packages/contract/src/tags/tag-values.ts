@@ -30,7 +30,9 @@ export const tagFilter = z.object({
       z.array(tagId.toLowerCase()).transform((ids) => [...new Set(ids)]),
     ])
     .optional()
-    .describe("タグ無しは untagged。タグの ID を省くか空にすると全件。"),
+    .describe(
+      "タグ無しは untagged。タグの ID を省くか空にするとタグで絞り込まない。",
+    ),
   match: z
     .enum(["any", "all"])
     .optional()

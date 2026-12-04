@@ -16,7 +16,7 @@ export const BORDER_CLASSES: Readonly<Record<string, readonly string[]>> = {
     "is-invalid:border-danger",
     "not-forced-colors:is-invalid:outline-danger",
   ],
-  "packages/ui/src/primitives/form-fields/choices/checkbox-control.tsx": [
+  "packages/ui/src/primitives/form-fields/choices/choice-mark-style.ts": [
     "border",
     "border-line-strong",
     "group-is-selected:border-primary",

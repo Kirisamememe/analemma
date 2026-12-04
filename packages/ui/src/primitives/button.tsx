@@ -39,6 +39,10 @@ const button = tv({
       ],
       row: "min-h-11 px-3 md:min-h-10",
       card: "min-h-11 px-3 py-2 md:min-h-16",
+      item: {
+        base: "px-2 text-start",
+        face: "items-start",
+      },
     },
     iconOnly: {
       true: "aspect-square px-0",
@@ -58,6 +62,9 @@ const button = tv({
     },
     isPending: {
       true: { face: "opacity-0" },
+    },
+    shrink: {
+      true: { base: "max-w-full min-w-0", face: "max-w-full min-w-0" },
     },
   },
   compoundVariants: [
@@ -116,11 +123,13 @@ type ButtonProps = ButtonContent &
       | "muted"
       | "option";
     /** 高さ(`sm-to-md` は画面の幅で変わる)。 */
-    size?: "row" | "card" | "md" | "sm" | "sm-to-md";
+    size?: "row" | "card" | "item" | "md" | "sm" | "sm-to-md";
     /** `icon` で指定したアイコンの線の太さ。 */
     iconWeight?: "regular" | "bold";
     /** 角の丸み。 */
     rounded?: "control" | "xs" | "full" | "end";
+    /** 親の幅に合わせて縮められるようにするか。 */
+    shrink?: boolean;
     /** 送信先のフォームの ID。 */
     form?: string | undefined;
     /** フォームを送るボタンか。 */
@@ -155,6 +164,7 @@ export const Button = ({
   icon,
   iconWeight = "regular",
   rounded = "control",
+  shrink = false,
   "aria-label": ariaLabel,
   "aria-pressed": pressed,
   "aria-controls": controls,
@@ -179,11 +189,14 @@ export const Button = ({
     iconOnly: icon !== undefined,
     isPending,
     rounded,
+    shrink,
   });
+
+  const role = size === "item" ? "body" : "label";
 
   return (
     <AriaButton
-      className={style.base({ className: typography({ role: "label" }) })}
+      className={style.base({ className: typography({ role }) })}
       isDisabled={isDisabled}
       isPending={isPending}
       onPress={() => onPress?.()}

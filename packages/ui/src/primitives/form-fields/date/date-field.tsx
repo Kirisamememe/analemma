@@ -44,6 +44,7 @@ export const DateField = ({
   isReadOnly,
   onBlur,
   onChange,
+  onUncommittedChange,
   validationBehavior,
   validate,
 }: DateFieldProps): ReactNode => {
@@ -68,7 +69,10 @@ export const DateField = ({
       <FieldLabel optionalLabel={optionalLabel} requiredLabel={requiredLabel}>
         {label}
       </FieldLabel>
-      <DateSegments onBlur={draft.onBlur} />
+      <DateSegments
+        onBlur={draft.onBlur}
+        onUncommittedChange={onUncommittedChange}
+      />
       {description !== undefined && (
         <FieldDescription>{description}</FieldDescription>
       )}

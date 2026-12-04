@@ -45,13 +45,20 @@ const scroll = tv({
         ],
       },
     },
-    inset: { none: {}, modal: {}, popover: {} },
+    scrollbar: {
+      gutter: {},
+      overlay: {
+        root: "relative",
+        track: "absolute inset-y-0 inset-e-0 w-2",
+      },
+    },
+    inset: { none: {}, horizontal: { root: "px-4" }, panel: {} },
     snap: { true: { viewport: "snap-rail", content: "snap-rail-strip" } },
   },
   compoundVariants: [
     {
       orientation: "horizontal",
-      inset: "modal",
+      inset: "panel",
       class: {
         content: "px-panel",
         viewport: "scroll-px-panel",
@@ -60,32 +67,39 @@ const scroll = tv({
     },
     {
       orientation: "vertical",
-      inset: "modal",
+      inset: "panel",
       class: {
         content: "py-panel",
         viewport: "scroll-py-panel",
         track: "my-panel",
       },
     },
-    {
-      orientation: "vertical",
-      inset: "popover",
-      class: {
-        root: "relative px-4",
-        track: "absolute inset-y-0 inset-e-0 w-2",
-      },
-    },
   ],
 });
 
+/** スクロールバーの配置と内容の余白。 */
+type ScrollLayout =
+  | {
+      /** スクロールの方向。 */
+      orientation: ScrollOrientation;
+      /** 内容の横か下に場所を取るバー。 */
+      scrollbar?: "gutter";
+      /** スクロール方向の両端の余白。 */
+      inset?: "none" | "panel";
+    }
+  | {
+      /** スクロールの方向。 */
+      orientation: "vertical";
+      /** 領域の右端に重ねるバー。 */
+      scrollbar: "overlay";
+      /** 領域の左右の余白。 */
+      inset?: "none" | "horizontal";
+    };
+
 /** スクロール領域に渡す値。 */
-type ScrollViewProps = {
-  /** スクロールの方向。 */
-  orientation: ScrollOrientation;
+type ScrollViewProps = ScrollLayout & {
   /** スクロールバーのアクセシブルな名前。 */
   label: string;
-  /** スクロール領域を置く面に合わせた余白。 */
-  inset?: "none" | "modal" | "popover";
   /** 中身の要素を、領域の左端に1つずつ止めるか(横方向だけ)。 */
   snap?: boolean;
   /** 縦方向の領域の高さの上限(px)。 */
@@ -100,6 +114,7 @@ type ScrollViewProps = {
 export const ScrollView = ({
   orientation,
   label,
+  scrollbar = "gutter",
   inset = "none",
   snap = false,
   maxHeight,
@@ -122,7 +137,7 @@ export const ScrollView = ({
   } = useScrollView(orientation, viewportRef);
 
   const { attach: attachRegion, visible } = useScrollThumbVisibility();
-  const style = scroll({ orientation, inset, snap });
+  const style = scroll({ orientation, scrollbar, inset, snap });
 
   return (
     <div

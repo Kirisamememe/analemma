@@ -8,7 +8,7 @@ import { renderApp } from "@/testing/render-app";
 
 afterEach(cleanup);
 
-test("タグの行幅を測り直し、Popover でタグを検索しても、画像タイルを描き直さない", async () => {
+test("タグの行幅を測り直し、Popover でタグを検索しても、画像タイルを再レンダリングしない", async () => {
   let width = 1800;
   using tile = spyOn(tiles, "ImageTile");
   using rect = spyOn(

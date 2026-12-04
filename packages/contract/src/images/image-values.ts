@@ -73,13 +73,20 @@ export const deliveryImage = z.object({
     .describe("配信する URL。管理画面と同じ origin の、/ で始まる path。"),
 });
 
+/** 撮影した現地の日時(時差を含まない ISO 8601)。 */
+export const imageTakenAt = z.iso
+  .datetime({ local: true })
+  .refine((value) => !value.endsWith("Z") && !value.startsWith("0000-"), {
+    error: "時差を含まない 0001 年以降の日時で書く",
+  })
+  .describe("撮影した現地の日時(時差を含まない)。");
+
 const imageDetails = z.object({
   id: imageId,
   title: imageTitle.nullable().describe("タイトル。無ければ null。"),
   description: imageDescription.nullable().describe("説明。無ければ null。"),
   alt: imageAlt.nullable().describe("alt。無ければ null。"),
-  takenAt: z.iso
-    .datetime({ local: true })
+  takenAt: imageTakenAt
     .nullable()
     .describe("撮影した現地の日時(時差を含まない)。分からなければ null。"),
   takenAtOffset: z

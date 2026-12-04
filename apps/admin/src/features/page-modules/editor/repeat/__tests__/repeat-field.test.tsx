@@ -4,7 +4,7 @@ import { Profiler, type ProfilerOnRenderCallback, type ReactNode } from "react";
 
 import { fieldDefinitions } from "@analemma/contract";
 
-import { useEditorForm } from "../../hooks/use-editor-form";
+import { type EditorForm, useEditorForm } from "../../hooks/use-editor-form";
 import { RepeatField } from "../repeat-field";
 
 import { createTestApp } from "@/testing/create-test-app";
@@ -36,8 +36,14 @@ const probe = (path: string): ReactNode => (
   </Profiler>
 );
 
-const Repeat = ({ count }: Record<"count", number>): ReactNode => {
-  const { form, errors, changed } = useEditorForm({
+const Repeat = ({
+  count,
+  onForm,
+}: Record<"count", number> & {
+  /** 現在のフォームを受け取る関数。 */
+  onForm?: (form: EditorForm) => void;
+}): ReactNode => {
+  const { form, changed } = useEditorForm({
     kind: { ...kind, fields: [definition] },
     page: {
       ...page,
@@ -51,13 +57,14 @@ const Repeat = ({ count }: Record<"count", number>): ReactNode => {
     onDeleted: () => undefined,
   });
 
+  onForm?.(form);
+
   return (
     <RepeatField
       form={form}
       path="items"
       definition={definition}
       changed={changed}
-      errors={errors}
     >
       {probe}
     </RepeatField>
@@ -68,10 +75,16 @@ const setUp = async (count = 3) => {
   const app = createTestApp({ path: "/enroll", routes: {} });
   await app.router.load();
   const Providers = withAppProviders(app);
+  let form: EditorForm | undefined;
 
   render(
     <Providers>
-      <Repeat count={count} />
+      <Repeat
+        count={count}
+        onForm={(current) => {
+          form = current;
+        }}
+      />
     </Providers>,
   );
 
@@ -80,6 +93,11 @@ const setUp = async (count = 3) => {
 
   return {
     items,
+    form: () => {
+      if (form === undefined) throw new Error("フォームがありません");
+
+      return form;
+    },
     count: (item: string | undefined) =>
       renders.filter((id) => id === item).length,
   };
@@ -138,4 +156,27 @@ test("100件目を足すと、追加のボタンを無効にして上限を伝�
   });
   expect(add).toHaveProperty("disabled", false);
   expect(screen.getByRole("status").textContent).toBe("");
+});
+
+test("要素を削除すると、フォームの値から削除した要素の配下のキーを取り除く", async () => {
+  const { form } = await setUp(2);
+  const [first, second] = form().state.values.items["items"] ?? [];
+
+  if (first === undefined || second === undefined) {
+    throw new Error("要素が足りません");
+  }
+
+  expect(Object.keys(form().state.values.content)).toEqual([
+    `items/${first}/text`,
+    `items/${second}/text`,
+  ]);
+
+  act(() => {
+    screen.getByRole("button", { name: "項目 1 を削除" }).click();
+  });
+
+  expect(form().state.values.items["items"]).toEqual([second]);
+  expect(Object.keys(form().state.values.content)).toEqual([
+    `items/${second}/text`,
+  ]);
 });

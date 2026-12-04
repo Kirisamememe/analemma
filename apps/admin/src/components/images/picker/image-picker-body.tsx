@@ -7,6 +7,8 @@ import { ImageFilters } from "../filters/image-filters";
 import { ImagesSection } from "../images-section";
 import type { GalleryOptions } from "../list/gallery-options";
 
+import { isImageFiltered } from "@/components/images/filters/logic/image-filter";
+
 type ImagePickerBodyProps = Pick<
   GalleryOptions,
   "singleChoice" | "renderChoice"
@@ -23,7 +25,7 @@ export const ImagePickerBody = ({
 }: ImagePickerBodyProps): ReactNode => {
   const all = useRef<HTMLButtonElement>(null);
   const { options, change, clear } = useImageFilter(all);
-  const onClearFilters = options.tags === undefined ? undefined : clear;
+  const onClearFilters = isImageFiltered(options) ? clear : undefined;
 
   return (
     <Stack gap={4}>

@@ -75,6 +75,7 @@ describe("ScrollView", () => {
     render(
       <ScrollView
         orientation="horizontal"
+        inset="panel"
         label="画像"
         viewportRef={viewport.attach}
       >
@@ -138,4 +139,40 @@ describe("ScrollView", () => {
     fireEvent.scroll(viewport.element());
     expect(bar.getAttribute("aria-valuenow")).toBe("50");
   });
+
+  test.each(["none", "horizontal"] as const)(
+    "右端に重ねたバー(inset=%s)は、内容が収まると消え、再びはみ出すとキーで操作できる",
+    (inset) => {
+      let height = 400;
+
+      const viewport = measuredViewport((element) => {
+        Object.defineProperties(element, {
+          scrollHeight: { get: () => height },
+          clientHeight: { value: 200 },
+        });
+      });
+
+      render(
+        <ScrollView
+          orientation="vertical"
+          scrollbar="overlay"
+          inset={inset}
+          label="一覧"
+          viewportRef={viewport.attach}
+        >
+          <span>12月</span>
+        </ScrollView>,
+      );
+      expect(screen.getByRole("scrollbar", { name: "一覧" })).toBeDefined();
+      height = 100;
+      fireEvent.scroll(viewport.element());
+      expect(screen.queryByRole("scrollbar")).toBeNull();
+      height = 600;
+      fireEvent.scroll(viewport.element());
+      const bar = screen.getByRole("scrollbar", { name: "一覧" });
+      fireEvent.keyDown(bar, { key: "End" });
+      expect(viewport.element().scrollTop).toBe(400);
+      expect(bar.getAttribute("aria-valuenow")).toBe("100");
+    },
+  );
 });

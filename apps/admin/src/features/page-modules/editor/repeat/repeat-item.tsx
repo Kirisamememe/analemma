@@ -3,8 +3,8 @@ import { memo, type ReactNode } from "react";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { Branch } from "../../ui/branch";
-import { ContentGroup } from "../../ui/content-group";
 import type { RepeatFocus } from "../logic/repeat-items";
+import { BoundRepeatItemCard } from "./bound-repeat-item-card";
 
 import { useTranslate } from "@/i18n/use-translate";
 
@@ -20,8 +20,6 @@ type RepeatItemProps = {
   position: number;
   /** 最後の要素か。 */
   isLast: boolean;
-  /** 要素に結び付いた誤り。 */
-  error: string | undefined;
   /** 要素を上か下へ動かす関数。 */
   onMove: (id: string, direction: -1 | 1) => void;
   /** 要素を外す関数。 */
@@ -38,7 +36,6 @@ const RepeatItemContent = ({
   label,
   position,
   isLast,
-  error,
   onMove,
   onRemove,
   remember,
@@ -51,7 +48,8 @@ const RepeatItemContent = ({
 
   return (
     <Branch parent="repeat" target="item">
-      <ContentGroup
+      <BoundRepeatItemCard
+        name={`content.${item}`}
         actions={
           <>
             <Button
@@ -94,12 +92,10 @@ const RepeatItemContent = ({
             />
           </>
         }
-        error={error}
-        kind="item"
         label={itemLabel}
       >
         {children(item, itemLabel)}
-      </ContentGroup>
+      </BoundRepeatItemCard>
     </Branch>
   );
 };

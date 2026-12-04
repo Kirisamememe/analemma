@@ -1,0 +1,83 @@
+import { shownTags } from "./shown-tags";
+import {
+  type ChipCondition,
+  isSelected,
+  type TagCondition,
+  type TagSelection,
+} from "./tag-selection";
+
+/** 絞り込みに出すタグと、そのタグが付いている件数。 */
+export type CountedTag = {
+  /** タグの ID。 */
+  readonly id: string;
+  /** タグの名前。 */
+  readonly name: string;
+  /** 固定タグか。 */
+  readonly pinned: boolean;
+  /** タグが付いている件数。 */
+  readonly count: number;
+};
+
+/** チップと Popover の候補が共有する、絞り込みの選択肢。 */
+export type FilterChoice<Condition extends ChipCondition = TagCondition> = {
+  /** 選ぶ条件。 */
+  readonly condition: Condition;
+  /** 画面に出す名前。 */
+  readonly name: string;
+  /** この条件に当たる件数。 */
+  readonly count: number;
+  /** この条件を選んでいるか。 */
+  readonly selected: boolean;
+  /** 固定タグか。 */
+  readonly pinned: boolean;
+};
+
+/** 選ぶ条件を添えた、選ぶ前の選択肢。 */
+type ConditionedChoice = Omit<FilterChoice, "selected">;
+
+/** タグ無しを選ぶ条件。 */
+export const UNTAGGED: TagCondition = { _tag: "Untagged" };
+
+/** server の順のタグに、そのタグを選ぶ条件を添える。 */
+export const tagConditions = (
+  tags: readonly CountedTag[],
+): readonly ConditionedChoice[] =>
+  tags.map(({ id, name, pinned, count }) => ({
+    condition: { _tag: "Tag", id },
+    name,
+    pinned,
+    count,
+  }));
+
+/** 候補を作る元。 */
+type ChoiceSource = {
+  /** 条件を添えた、server の順のタグ。 */
+  tags: readonly ConditionedChoice[];
+  /** タグ無しの名前と件数。 */
+  untagged: Pick<CountedTag, "name" | "count">;
+  /** 選んでいるタグ。 */
+  selected: TagSelection;
+};
+
+/** タグ無しに続けて、1件以上あるか選んでいるタグを並べる。 */
+export const tagChoices = ({
+  tags,
+  untagged,
+  selected,
+}: ChoiceSource): readonly FilterChoice[] => [
+  {
+    ...untagged,
+    condition: UNTAGGED,
+    pinned: false,
+    selected: isSelected(selected, UNTAGGED),
+  },
+  ...shownTags(
+    tags.map(({ condition, name, pinned, count }) => ({
+      condition,
+      name,
+      pinned,
+      count,
+      selected: isSelected(selected, condition),
+    })),
+  ),
+];

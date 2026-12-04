@@ -7,6 +7,7 @@ import {
   imageListFilter,
   imageListOptions,
   imageListPage,
+  imageListStatus,
 } from "./image-list";
 import {
   adminImage,
@@ -27,7 +28,8 @@ export const images = {
     .route({
       method: "GET",
       path: "/admin/images",
-      summary: "タグで絞り込み、追加順かタイトル順で読む画像の一覧",
+      summary:
+        "タグと状態で絞り込み、アップロード順か撮影日時順で読む画像の一覧",
     })
     .input(imageListPage)
     .output(
@@ -49,21 +51,28 @@ export const images = {
       z.object({
         total: z.int().nonnegative(),
         untagged: z.int().nonnegative(),
-        any: z.int().nonnegative(),
-        all: z.int().nonnegative(),
+        any: z
+          .int()
+          .nonnegative()
+          .describe(
+            "状態の条件を保ち、タグの一致条件を any にしたときの枚数。",
+          ),
+        all: z
+          .int()
+          .nonnegative()
+          .describe(
+            "状態の条件を保ち、タグの一致条件を all にしたときの枚数。",
+          ),
         byStatus: z
           .array(
             z.object({
-              status: z.enum([
-                "published",
-                "unpublished",
-                "processing",
-                "failed",
-              ]),
+              status: imageListStatus,
               count: z.int().positive(),
             }),
           )
-          .describe("絞り込み結果にある状態。変換の失敗はまとめる。"),
+          .describe(
+            "タグの条件だけで絞った状態別の枚数。変換失敗はまとめ、0枚の状態は省く。",
+          ),
       }),
     ),
   browseNeighbors: adminAccess
@@ -78,10 +87,14 @@ export const images = {
       z.object({
         previous: imageId
           .nullable()
-          .describe("一覧で一つ手前の画像の ID。追加順では一つ新しい画像。"),
+          .describe(
+            "一覧で一つ手前の画像の ID。アップロード順では一つ新しい画像。",
+          ),
         next: imageId
           .nullable()
-          .describe("一覧で一つ先の画像の ID。追加順では一つ古い画像。"),
+          .describe(
+            "一覧で一つ先の画像の ID。アップロード順では一つ古い画像。",
+          ),
       }),
     ),
   get: adminAccess
@@ -113,7 +126,7 @@ export const images = {
     .route({
       method: "GET",
       path: "/admin/images/{id}/neighbors",
-      summary: "一覧の並び(新しく足した順)で、画像の前後の画像の ID",
+      summary: "アップロード順の一覧の並びで、画像の前後の画像の ID",
     })
     .input(byId)
     .output(

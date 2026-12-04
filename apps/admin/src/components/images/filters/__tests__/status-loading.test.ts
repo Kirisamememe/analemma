@@ -1,4 +1,4 @@
-import { act, cleanup, screen, within } from "@testing-library/react";
+import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test } from "bun:test";
 
@@ -9,7 +9,11 @@ import { renderApp } from "@/testing/render-app";
 afterEach(cleanup);
 
 const statusMessage = "状態を取得中…";
+const conditionsName = "絞り込みの条件";
 const tags = [{ id: "019b0000-0000-7000-8000-00000000000a", name: "海" }];
+
+const conditions = (): HTMLElement =>
+  screen.getByRole("button", { name: /^絞り込みの条件/v });
 
 test("初回の集計を待つ間は状態を取得中と知らせ、0件が確定したら内訳も知らせも出さない", async () => {
   const server = createImageRoutes();
@@ -18,7 +22,8 @@ test("初回の集計を待つ間は状態を取得中と知らせ、0件が確�
   renderApp({ path: "/images", routes: server.routes });
   const message = await screen.findByText(statusMessage);
   expect(screen.getAllByRole("status")).toContain(message);
-  expect(screen.queryByRole("term")).toBeNull();
+  expect(conditions().contains(message)).toBe(false);
+  expect(conditions().textContent).toBe(conditionsName);
   act(() => {
     pending.resolve({
       output: { total: 0, untagged: 0, any: 0, all: 0, byStatus: [] },
@@ -26,10 +31,10 @@ test("初回の集計を待つ間は状態を取得中と知らせ、0件が確�
   });
   await screen.findByRole("button", { name: "すべて", description: "0枚" });
   expect(screen.queryByText(statusMessage)).toBeNull();
-  expect(screen.queryByRole("term")).toBeNull();
+  expect(conditions().textContent).toBe(conditionsName);
 });
 
-test("タグの集計だけを待つ間は内訳を取得中の一文に替え、応答後は残った状態の同じ欄に枚数を表示する", async () => {
+test("タグの集計を待つ間は直前の内訳を保ち、応答後は残った状態の枚数を同じボタンに表示する", async () => {
   const server = createImageRoutes({
     tags,
     images: [{ tags }, {}, { status: "interrupted" }],
@@ -37,15 +42,15 @@ test("タグの集計だけを待つ間は内訳を取得中の一文に替え�
 
   renderApp({ path: "/images", routes: server.routes });
   const user = userEvent.setup();
-  const counts = await screen.findByLabelText("画像の状態別枚数");
-  const published = within(counts).getByTitle("公開中");
-  const value = within(counts).getByText("2", { selector: "dd" });
+  const button = await screen.findByRole("button", { name: /公開中 2/v });
+  expect(button).toBe(conditions());
+  expect(button.textContent).toBe(`${conditionsName}公開中 2変換失敗 1`);
   const pending = Promise.withResolvers<FakeReply<"admin/images/counts">>();
   server.replyNext("admin/images/counts", () => pending.promise);
   await user.click(screen.getByRole("button", { name: "海" }));
-  await screen.findByText(statusMessage);
-  expect(screen.queryByRole("term")).toBeNull();
-  expect(screen.queryByRole("definition")).toBeNull();
+  await screen.findByRole("button", { name: "海", pressed: true });
+  expect(screen.queryByText(statusMessage)).toBeNull();
+  expect(button.textContent).toBe(`${conditionsName}公開中 2変換失敗 1`);
   act(() => {
     pending.resolve({
       output: {
@@ -57,11 +62,11 @@ test("タグの集計だけを待つ間は内訳を取得中の一文に替え�
       },
     });
   });
-  await screen.findByText("1", { selector: "dd" });
+  await waitFor(() => {
+    expect(button.textContent).toBe(`${conditionsName}公開中 1`);
+  });
   expect(screen.queryByText(statusMessage)).toBeNull();
-  expect(screen.getByRole("term")).toBe(published);
-  expect(screen.getByRole("definition")).toBe(value);
-  expect(value.textContent).toBe("1");
+  expect(conditions()).toBe(button);
 });
 
 test("画像だけの読み込みでは状態別の枚数を保ち、集計に失敗したときは取得中の表示を終える", async () => {
@@ -69,28 +74,27 @@ test("画像だけの読み込みでは状態別の枚数を保ち、集計に�
   const { queryClient } = renderApp({ path: "/images", routes: server.routes });
   queryClient.setDefaultOptions({ queries: { retry: false } });
   const user = userEvent.setup();
-  const counts = await screen.findByLabelText("画像の状態別枚数");
-  const published = within(counts).getByTitle("公開中");
+  const button = await screen.findByRole("button", { name: /公開中 2/v });
   const pending = Promise.withResolvers<FakeReply<"admin/images/list">>();
   const started = Promise.withResolvers<boolean>();
   server.replyNext("admin/images/list", () => {
     started.resolve(true);
     return pending.promise;
   });
-  await user.click(screen.getByRole("radio", { name: "タイトル順" }));
+  await user.click(screen.getByRole("radio", { name: "撮影日時順" }));
   await started.promise;
   expect(screen.queryByText(statusMessage)).toBeNull();
-  expect(screen.getByRole("term")).toBe(published);
+  expect(button.textContent).toBe(`${conditionsName}公開中 2`);
   server.replyNext("admin/images/counts", () => ({
     error: "INTERNAL_SERVER_ERROR",
     defined: false,
   }));
   await user.click(screen.getByRole("button", { name: "海" }));
   await screen.findByRole("heading", {
-    name: "タグの絞り込みを読み込めませんでした",
+    name: "画像の絞り込み条件を読み込めませんでした",
   });
   expect(screen.queryByText(statusMessage)).toBeNull();
-  expect(screen.queryByRole("term")).toBeNull();
+  expect(conditions().textContent).toBe(conditionsName);
 });
 
 test("初回の集計を再試行する間も同じボタンに focus を保ち、再び失敗したらやり直せる", async () => {
@@ -132,9 +136,8 @@ test("複数タグのURLを直接開いたらタグ列が揃ってから解除�
   renderApp({ path: "/images?" + search.toString(), routes: library.routes });
   await screen.findByRole("list", { name: "画像", busy: false });
   expect(
-    screen.queryByRole("button", { name: "絞り込みを解除" }) === null,
+    screen.queryByRole("button", { name: /^絞り込みの条件/v }) === null,
   ).toBe(true);
-  expect(screen.queryByRole("radio", { name: "いずれかを含む" })).toBeNull();
   act(() => {
     pending.resolve({
       output: {
@@ -146,8 +149,127 @@ test("複数タグのURLを直接開いたらタグ列が揃ってから解除�
       },
     });
   });
-  const reset = await screen.findByRole("button", { name: "絞り込みを解除" });
-  const all = screen.getByRole("button", { name: "すべて" });
-  await userEvent.setup().click(reset);
-  expect(document.activeElement).toBe(all);
+  const user = userEvent.setup();
+  const all = await screen.findByRole("button", { name: "すべて" });
+  await user.click(conditions());
+  const dialog = await screen.findByRole("dialog", { name: conditionsName });
+  await user.click(
+    within(dialog).getByRole("button", { name: "絞り込みを解除" }),
+  );
+  expect(document.activeElement === all).toBe(true);
+});
+
+test("一致条件の集計を待つ間はボタンの要約を保ち、Popover では前の件数で選択を制限しない", async () => {
+  const sky = { id: "019b0000-0000-7000-8000-00000000000b", name: "空" };
+
+  const server = createImageRoutes({
+    tags: [...tags, sky],
+    images: [
+      { title: "海と空", tags: [...tags, sky] },
+      { title: "海だけ", tags, published: false },
+    ],
+  });
+
+  const search = new URLSearchParams({
+    tags: JSON.stringify([...tags, sky].map((tag) => tag.id)),
+  });
+
+  renderApp({ path: `/images?${search.toString()}`, routes: server.routes });
+  const user = userEvent.setup();
+  const button = await screen.findByRole("button", { name: /公開中 1/v });
+  const before = button.textContent;
+  await user.click(button);
+  const dialog = await screen.findByRole("dialog", { name: conditionsName });
+  await within(dialog).findByRole("checkbox", { name: "公開中 1枚" });
+
+  const pending = Promise.withResolvers<FakeReply<"admin/images/counts">>();
+  server.replyNext("admin/images/counts", () => pending.promise);
+
+  await user.click(
+    within(dialog).getByRole("radio", { name: "すべて含む 1枚" }),
+  );
+  await within(dialog).findByRole("radio", {
+    name: "すべて含む 1枚",
+    checked: true,
+  });
+  expect(screen.queryByText(statusMessage)).toBeNull();
+  expect(button.textContent).toBe(before);
+  expect(
+    within(dialog)
+      .getByRole("checkbox", { name: "変換失敗" })
+      .hasAttribute("disabled"),
+  ).toBe(false);
+  expect(
+    within(dialog).getByRole("checkbox", { name: "公開中" }),
+  ).toBeDefined();
+  expect(
+    within(dialog).getByRole("checkbox", { name: "非公開" }),
+  ).toBeDefined();
+
+  act(() => {
+    pending.resolve({
+      output: {
+        total: 2,
+        untagged: 0,
+        any: 2,
+        all: 1,
+        byStatus: [{ status: "published", count: 1 }],
+      },
+    });
+  });
+  await within(dialog).findByRole("checkbox", { name: "公開中 1枚" });
+  expect(button.textContent).toBe(
+    `${conditionsName}公開中 1すべてのタグを含む`,
+  );
+  expect(
+    within(dialog)
+      .getByRole("checkbox", { name: "非公開 0枚" })
+      .hasAttribute("disabled"),
+  ).toBe(true);
+});
+
+test("状態で絞り込んだまま集計に失敗しても、選んだ状態をボタンと Popover に残して外せる", async () => {
+  const server = createImageRoutes({
+    tags,
+    images: [
+      { title: "港", tags, published: false },
+      { title: "沖", published: false },
+    ],
+  });
+
+  const { history, queryClient } = renderApp({
+    path: `/images?statuses=${encodeURIComponent('["unpublished"]')}`,
+    routes: server.routes,
+  });
+
+  queryClient.setDefaultOptions({ queries: { retry: false } });
+
+  const user = userEvent.setup();
+  await screen.findByRole("button", { name: /非公開 2/v });
+
+  server.replyNext("admin/images/counts", () => ({
+    error: "INTERNAL_SERVER_ERROR",
+    defined: false,
+  }));
+
+  await user.click(screen.getByRole("button", { name: "海" }));
+  await screen.findByRole("heading", {
+    name: "画像の絞り込み条件を読み込めませんでした",
+  });
+  expect(conditions().textContent).toContain("非公開 絞り込み中");
+
+  await user.click(conditions());
+  const dialog = await screen.findByRole("dialog", { name: conditionsName });
+
+  const unpublished = within(dialog).getByRole("checkbox", {
+    name: "非公開",
+    checked: true,
+  });
+
+  await user.click(unpublished);
+  await waitFor(() => {
+    expect(
+      new URLSearchParams(history.location.search).get("statuses"),
+    ).toBeNull();
+  });
 });

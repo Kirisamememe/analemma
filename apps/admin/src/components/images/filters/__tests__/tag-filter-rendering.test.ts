@@ -1,16 +1,13 @@
-import { act, cleanup, screen, within } from "@testing-library/react";
+import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, spyOn, test } from "bun:test";
 
 import * as buttons from "@analemma/ui/primitives/button";
-import * as badges from "@analemma/ui/primitives/graphics/count-badge";
 
-import * as conditions from "../filter-conditions";
-
-import * as statuses from "@/components/images/ui/image-status-counts";
-import * as choices from "@/components/images/ui/tags/library-choices";
-import * as radios from "@/components/images/ui/tags/library-radio";
-import * as tagChoices from "@/components/images/ui/tags/tag-choice";
+import * as filterPopovers from "@/components/list-filters/filter-popover";
+import * as summaries from "@/components/list-filters/ui/filter-popover/filter-summary";
+import * as orders from "@/components/list-filters/ui/list-order";
+import * as tagChoices from "@/components/list-filters/ui/tag-choice";
 import { IMAGE_COUNTS_KEY } from "@/queries/image-counts-query";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { renderApp } from "@/testing/render-app";
@@ -30,22 +27,24 @@ const library = {
   ],
 };
 
-test("タグを選んでも、ほかのタグと並べ替えを描き直さず、並べ替えても状態別の枚数を描き直さない", async () => {
+const conditions = (): HTMLElement =>
+  screen.getByRole("button", { name: /^絞り込みの条件/v });
+
+test("タグを選んでも、ほかのタグと並べ替えを再レンダリングせず、並べ替えても絞り込みのボタンと Popover を再レンダリングしない", async () => {
   using button = spyOn(buttons, "Button");
   using chip = spyOn(tagChoices, "TagChoice");
-  using group = spyOn(choices, "LibraryChoices");
-  using counts = spyOn(statuses, "ImageStatusCounts");
+  using group = spyOn(orders, "ListOrder");
+  using filter = spyOn(filterPopovers, "FilterPopover");
   const server = createImageRoutes(library);
   renderApp({ path: "/images", routes: server.routes });
   const user = userEvent.setup();
   const other = await screen.findByRole("button", { name: "月" });
-  const order = screen.getByRole("radio", { name: "タイトル順" });
+  const order = screen.getByRole("radio", { name: "撮影日時順" });
 
   const otherButtons = () =>
     button.mock.calls.filter(([props]) => props["aria-label"] === "月").length;
 
-  const orderGroups = () =>
-    group.mock.calls.filter(([props]) => props.variant === "order").length;
+  const orderGroups = () => group.mock.calls.length;
 
   const otherChips = () =>
     chip.mock.calls.filter(([props]) => props.name === "月").length;
@@ -56,19 +55,20 @@ test("タグを選んでも、ほかのタグと並べ替えを描き直さず�
 
   await user.click(screen.getByRole("button", { name: "海" }));
   await screen.findByRole("button", { name: "海", pressed: true });
-  await screen.findByText("2", { selector: "dd" });
-  expect(screen.getByRole("button", { name: "月" })).toBe(other);
+  await waitFor(() => {
+    expect(conditions().textContent).toBe("絞り込みの条件公開中 2");
+  });
+  expect(screen.getByRole("button", { name: "月" }) === other).toBe(true);
   expect(renders()).toEqual(initial);
-  expect(counts).toHaveBeenCalled();
-  counts.mockClear();
+  expect(filter).toHaveBeenCalled();
+  filter.mockClear();
   await user.click(order);
-  await screen.findByRole("radio", { name: "タイトル順", checked: true });
-  expect(counts).not.toHaveBeenCalled();
+  await screen.findByRole("radio", { name: "撮影日時順", checked: true });
+  expect(filter).not.toHaveBeenCalled();
   expect(otherButtons()).toBe(initial[0]);
 });
 
-test("一致条件を切り替えても、両方の枚数と選択済みのタグを保ち、絞り込む画像だけを取り直す", async () => {
-  using badge = spyOn(badges, "CountBadge");
+test("一致条件を切り替えても、両方の枚数と選択済みのタグを保ち、画像と状態別の枚数を取り直す", async () => {
   using button = spyOn(buttons, "Button");
   const server = createImageRoutes(library);
   const tags = encodeURIComponent(JSON.stringify([sea.id, sky.id]));
@@ -79,24 +79,17 @@ test("一致条件を切り替えても、両方の枚数と選択済みのタ�
   });
 
   const user = userEvent.setup();
+  await user.click(
+    await screen.findByRole("button", { name: /^絞り込みの条件/v }),
+  );
+  const dialog = await screen.findByRole("dialog", { name: "絞り込みの条件" });
 
-  const any = await screen.findByRole("radio", {
-    name: "いずれかを含む",
-    description: "2枚",
+  const any = await within(dialog).findByRole("radio", {
+    name: "いずれかを含む 2枚",
     checked: true,
   });
 
-  const all = screen.getByRole("radio", {
-    name: "すべて含む",
-    description: "1枚",
-  });
-
-  const ids = new Set(
-    [any, all].map((element) => element.getAttribute("aria-describedby")),
-  );
-
-  const matches = () =>
-    badge.mock.calls.filter(([props]) => ids.has(props.id)).length;
+  const all = within(dialog).getByRole("radio", { name: "すべて含む 1枚" });
 
   const chips = () =>
     button.mock.calls.filter(([props]) => props["aria-pressed"] !== undefined)
@@ -105,29 +98,30 @@ test("一致条件を切り替えても、両方の枚数と選択済みのタ�
   const countRequests = () =>
     calls.filter((path) => path === "admin/images/counts").length;
 
-  const before = [matches(), chips(), countRequests()];
+  const before = [chips(), countRequests()] as const;
   expect(before.every((count) => count > 0)).toBe(true);
 
   await user.click(all);
-  await screen.findByRole("radio", { name: "すべて含む", checked: true });
+  await within(dialog).findByRole("radio", {
+    name: "すべて含む 1枚",
+    checked: true,
+  });
+  expect(
+    within(dialog).getByRole("radio", { name: "いずれかを含む 2枚" }) === any,
+  ).toBe(true);
+  expect(document.activeElement === all).toBe(true);
+  await user.keyboard("{Escape}");
   await screen.findByRole("link", { name: /水平線$/v });
   expect(screen.queryByRole("link", { name: /波$/v })).toBeNull();
-  expect(
-    screen.getByRole("radio", { name: "いずれかを含む", description: "2枚" }),
-  ).toBe(any);
-  expect(
-    screen.getByRole("radio", { name: "すべて含む", description: "1枚" }),
-  ).toBe(all);
-  expect(document.activeElement).toBe(all);
-  expect([matches(), chips(), countRequests()]).toEqual(before);
+  expect(chips()).toBe(before[0]);
+  expect(countRequests()).toBe(2);
+  expect(conditions().textContent).toContain("公開中 1すべてのタグを含む");
 });
 
-test("タグを加えて集計を待つ間も一致条件のラベルを保ち、新しい枚数が届いたときだけ表示する", async () => {
-  using matchGroup = spyOn(choices, "LibraryChoices");
-  using radio = spyOn(radios, "LibraryRadio");
-  using conditionsRow = spyOn(conditions, "FilterConditions");
+test("タグを加えて集計を待つ間は一致条件に枚数を添えず、届いたら同じ radio に添え、取り直しても変わらない部品を再レンダリングしない", async () => {
+  using filter = spyOn(filterPopovers, "FilterPopover");
+  using summary = spyOn(summaries, "FilterSummary");
   using button = spyOn(buttons, "Button");
-  using badge = spyOn(badges, "CountBadge");
 
   const images = [
     ...library.images.slice(0, 2),
@@ -145,88 +139,84 @@ test("タグを加えて集計を待つ間も一致条件のラベルを保ち�
 
   const user = userEvent.setup();
 
-  const all = await screen.findByRole("radio", {
-    name: "すべて含む",
-    description: "1枚",
+  const opener = await screen.findByRole("button", {
+    name: /^絞り込みの条件/v,
   });
 
-  const any = screen.getByRole("radio", {
-    name: "いずれかを含む",
-    description: "29枚",
-  });
-
-  const matchControls = () => [
-    conditionsRow.mock.calls.length,
-    matchGroup.mock.calls.filter(([props]) => props.variant === "match").length,
-    radio.mock.calls.filter(([props]) => props.variant === "match").length,
-  ];
-
-  const before = matchControls();
-  expect(before.every((count) => count > 0)).toBe(true);
-
-  const group = within(
-    screen.getByRole("group", { name: "タグの絞り込み条件" }),
-  );
-
-  const allName = group.getByText("すべて含む");
-  const allCount = group.getByText("1");
-  const desc = all.getAttribute("aria-describedby") ?? "";
   const pending = Promise.withResolvers<boolean>();
   server.replyNext("admin/images/counts", async () => {
     await pending.promise;
     return {
-      output: { total: 100, untagged: 0, any: 100, all: 0, byStatus: [] },
+      output: {
+        total: 100,
+        untagged: 0,
+        any: 100,
+        all: 0,
+        byStatus: [{ status: "published", count: 100 }],
+      },
     };
   });
   await user.click(screen.getByRole("button", { name: "月" }));
   await screen.findByRole("button", { name: "月", pressed: true });
-  expect(
-    screen.getByRole("radio", { name: "すべて含む", description: "" }),
-  ).toBe(all);
-  expect(
-    screen.getByRole("radio", { name: "いずれかを含む", description: "" }),
-  ).toBe(any);
-  expect(matchControls()).toEqual(before);
-  expect(
-    badge.mock.calls.some(
-      ([props]) =>
-        props.id === desc && props.count === undefined && props.maximum === 100,
-    ),
-  ).toBe(true);
-  expect(group.getAllByText("–")).toContain(allCount);
-  expect(group.getByText("すべて含む")).toBe(allName);
+  expect(filter).toHaveBeenCalled();
+  expect(summary).toHaveBeenCalled();
+  filter.mockClear();
+  summary.mockClear();
+  await user.click(screen.getByRole("radio", { name: "撮影日時順" }));
+  await screen.findByRole("radio", { name: "撮影日時順", checked: true });
+  expect(filter).not.toHaveBeenCalled();
+  expect(summary).not.toHaveBeenCalled();
+  await user.click(opener);
+  const dialog = await screen.findByRole("dialog", { name: "絞り込みの条件" });
+  const any = within(dialog).getByRole("radio", { name: "いずれかを含む" });
+  const all = within(dialog).getByRole("radio", { name: "すべて含む" });
+  summary.mockClear();
   button.mockClear();
   act(() => {
     pending.resolve(true);
   });
   expect(
-    await screen.findByRole("radio", {
-      name: "すべて含む",
-      description: "0枚",
-    }),
-  ).toBe(all);
+    (await within(dialog).findByRole("radio", { name: "すべて含む 0枚" })) ===
+      all,
+  ).toBe(true);
   expect(
-    screen.getByRole("radio", { name: "いずれかを含む", description: "100枚" }),
-  ).toBe(any);
+    within(dialog).getByRole("radio", { name: "いずれかを含む 100枚" }) === any,
+  ).toBe(true);
   expect(
     button.mock.calls.filter(([props]) => props["aria-pressed"] !== undefined),
   ).toHaveLength(0);
-  expect(group.getByText("0")).toBe(allCount);
-  expect(group.getByText("すべて含む")).toBe(allName);
-  expect(matchControls()).toEqual(before);
-  badge.mockClear();
+  expect(opener.textContent).toContain("公開中 100");
+  summary.mockClear();
+  expect(filter).toHaveBeenCalled();
+  filter.mockClear();
   server.replyNext("admin/images/counts", () => ({
-    output: { total: 100, untagged: 0, any: 100, all: 1, byStatus: [] },
+    output: {
+      total: 100,
+      untagged: 0,
+      any: 100,
+      all: 0,
+      byStatus: [{ status: "published", count: 100 }],
+    },
   }));
   await act(async () => {
     await queryClient.invalidateQueries({ queryKey: IMAGE_COUNTS_KEY });
   });
-  await screen.findByRole("radio", { name: "すべて含む", description: "1枚" });
-  expect(new Set(badge.mock.calls.map(([props]) => props.id))).toEqual(
-    new Set([desc]),
+  expect(filter).not.toHaveBeenCalled();
+  server.replyNext("admin/images/counts", () => ({
+    output: {
+      total: 100,
+      untagged: 0,
+      any: 100,
+      all: 1,
+      byStatus: [{ status: "published", count: 100 }],
+    },
+  }));
+  await act(async () => {
+    await queryClient.invalidateQueries({ queryKey: IMAGE_COUNTS_KEY });
+  });
+  await within(dialog).findByRole("radio", { name: "すべて含む 1枚" });
+  expect(summary).not.toHaveBeenCalled();
+  expect(opener.textContent).toBe(
+    "絞り込みの条件公開中 100いずれかのタグを含む",
   );
-  expect(matchControls()).toEqual(before);
-  await user.click(screen.getByRole("button", { name: "月" }));
-  await screen.findByRole("radio", { name: "すべて含む", description: "1枚" });
-  expect(matchControls()).toEqual(before);
 });

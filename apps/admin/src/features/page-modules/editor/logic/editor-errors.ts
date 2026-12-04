@@ -1,7 +1,7 @@
 import type { ContentIssue } from "@analemma/contract";
 
-import type { bindContentIssues } from "../../logic/bind-content-issues";
 import type { savePageModule } from "../queries/save-page-module";
+import type { bindContentIssues } from "./bind-content-issues";
 
 import type { MessageKey, useTranslate } from "@/i18n/use-translate";
 
@@ -29,8 +29,6 @@ export type FieldErrors = Record<string, string>;
 export type RefusedSave = {
   /** slug・タイトルと、中身の場所ごとの知らせ。 */
   fields: FieldErrors;
-  /** 画像の項目に直接渡す知らせ。 */
-  images?: Readonly<Record<string, Pick<ContentIssue, "message">>>;
   /** 失敗の Toast に出す文。 */
   message: string;
 };
@@ -41,25 +39,20 @@ export const contentErrors = (
   t: ReturnType<typeof useTranslate>,
 ): RefusedSave => {
   const fields: FieldErrors = {};
-  const images: Record<string, Pick<ContentIssue, "message">> = {};
   const translate = (issue: ContentIssue) => t(issueMessage(issue.code));
 
-  for (const { location, image, issue } of issues.bound) {
+  for (const { location, issue } of issues.bound) {
     const name = "content." + location.join("/");
     const message = translate(issue);
-    const previous = image === true ? images[name]?.message : fields[name];
+    const previous = fields[name];
 
     if (previous?.includes(message) === true) continue;
 
-    const combined =
-      previous === undefined ? message : previous + " " + message;
-
-    if (image === true) images[name] = { message: combined };
-    else fields[name] = combined;
+    fields[name] = previous === undefined ? message : previous + " " + message;
   }
 
   if (issues.unbound.length === 0 && issues.bound.length > 0) {
-    return { fields, images, message: t("pageModuleEditor.invalidContent") };
+    return { fields, message: t("pageModuleEditor.invalidContent") };
   }
 
   const messages = issues.unbound.map((issue) =>
@@ -71,7 +64,6 @@ export const contentErrors = (
 
   return {
     fields,
-    images,
     message: [t("pageModuleEditor.changedKind"), ...messages].join(" "),
   };
 };
@@ -103,20 +95,4 @@ export const refusedSaveErrors = (
     case "UNKNOWN_KIND":
       return { fields: {}, message: t("pageModuleEditor.kindGone") };
   }
-};
-
-/** 値が変わった項目と、その値を含む group や repeat の知らせを消す。 */
-export const clearChangedErrors = (
-  fields: FieldErrors,
-  name: string,
-): FieldErrors => {
-  const entries = Object.entries(fields);
-
-  const remaining = entries.filter(
-    ([key]) => key !== name && !name.startsWith(key + "/"),
-  );
-
-  return entries.length === remaining.length
-    ? fields
-    : Object.fromEntries(remaining);
 };

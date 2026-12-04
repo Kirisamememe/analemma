@@ -55,6 +55,7 @@ test("変換中の画像を選んだまま画像を選ぶ Dialog を開いてい
 
   render(
     <ImageField
+      name="content.cover"
       label="表紙"
       required={false}
       target="表紙"

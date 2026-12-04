@@ -1,0 +1,79 @@
+import type { ReactNode } from "react";
+import { Dialog, DialogTrigger } from "react-aria-components";
+
+import { tv } from "@analemma/ui/tv";
+
+import {
+  PopoverPanel,
+  type PopoverPlacement,
+  type PopoverWidth,
+} from "./popover-panel";
+
+const dialogStyle = tv({
+  base: "flex min-h-0 flex-col outline-hidden",
+});
+
+/** `Popover` に渡す値。 */
+type PopoverProps = {
+  /** Popover を開く操作。 */
+  trigger: ReactNode;
+  /** Popover の名前(読み上げ)。 */
+  label: string;
+  /** 面の幅。 */
+  width?: PopoverWidth;
+  /** 開いたボタンのどちら側に出すか。 */
+  placement?: PopoverPlacement;
+  /** 収まらないときに、反対の側へ出し直すか。 */
+  shouldFlip?: boolean;
+  /** 暗い配色で開くか。 */
+  dark?: boolean;
+  /** 最初から開いておくか。 */
+  defaultOpen?: boolean;
+  /** 呼び出し元で開閉を決めるときの、開いているか。 */
+  isOpen?: boolean | undefined;
+  /** 開閉が変わるときに呼ぶ関数。 */
+  onOpenChange?: ((isOpen: boolean) => void) | undefined;
+  /** パネルの中身。 */
+  children: ReactNode;
+};
+
+/** 押した操作に添えて、浮いたパネルを開く Popover。 */
+export const Popover = ({
+  trigger,
+  label,
+  width = "panel",
+  placement = "bottom start",
+  shouldFlip = true,
+  dark = false,
+  defaultOpen = false,
+  isOpen,
+  onOpenChange,
+  children,
+}: PopoverProps): ReactNode => {
+  const state = {
+    ...(isOpen === undefined ? {} : { isOpen }),
+    ...(onOpenChange === undefined ? {} : { onOpenChange }),
+  };
+
+  return (
+    <DialogTrigger defaultOpen={defaultOpen} {...state}>
+      {trigger}
+      <PopoverPanel
+        dark={dark}
+        placement={placement}
+        shouldFlip={shouldFlip}
+        width={width}
+      >
+        {(isExiting) => (
+          <Dialog
+            aria-label={label}
+            className={dialogStyle()}
+            inert={isExiting}
+          >
+            {children}
+          </Dialog>
+        )}
+      </PopoverPanel>
+    </DialogTrigger>
+  );
+};

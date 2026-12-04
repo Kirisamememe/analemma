@@ -12,7 +12,7 @@ import {
   type TestClient,
 } from "@/test-client";
 
-const addImage = async (server: TestClient) => {
+const addImage = async (server: TestClient, takenAt?: string) => {
   await using connection = openDatabase({
     target: toTestDatabaseTarget(server.databaseName),
     logger: { write: () => undefined },
@@ -20,6 +20,7 @@ const addImage = async (server: TestClient) => {
   const id = crypto.randomUUID();
   await connection.db.insert(image).values({
     id,
+    takenAt: takenAt ?? null,
     status: "published",
     publishedAt: TEST_NOW,
     createdAt: TEST_NOW,
@@ -34,8 +35,8 @@ describe("画像のタグ", () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);
     const { images, tags } = server.client.admin;
-    const id = await addImage(server);
-    const other = await addImage(server);
+    const id = await addImage(server, "2025-05-02 10:00:00");
+    const other = await addImage(server, "2025-05-01 10:00:00");
     const first = await tags.create({ name: "旅行" });
     const second = await tags.create({ name: "雨" });
     await images.addTag({ id, tagId: second.id });
@@ -65,7 +66,7 @@ describe("画像のタグ", () => {
     });
     await images.addTag({ id: other, tagId: renamed.id });
     const selected = [renamed.id];
-    const filter = { tags: selected, order: "title" } as const;
+    const filter = { tags: selected, order: "taken" } as const;
 
     expect(await images.list(filter)).toMatchObject({
       images: [

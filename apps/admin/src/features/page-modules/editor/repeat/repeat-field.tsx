@@ -4,12 +4,13 @@ import { type FieldDefinition, REPEAT_MAX_ITEMS } from "@analemma/contract";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
-import { createContentForm } from "../../content-form";
 import { Branch } from "../../ui/branch";
+import { RepeatLimitNote } from "../../ui/repeat/repeat-limit-note";
 import type { ContentFieldsProps } from "../content-fields";
-import { flattenContent } from "../logic/flat-content";
+import { toFlatContent } from "../create-editor-values";
 import {
   addRepeatItem,
+  collectRepeatKeys,
   isRepeatFull,
   moveRepeatItem,
   removeRepeatItem,
@@ -21,10 +22,7 @@ import { RepeatItem } from "./repeat-item";
 
 import { useTranslate } from "@/i18n/use-translate";
 
-type RepeatFieldProps = Pick<
-  ContentFieldsProps,
-  "form" | "changed" | "errors"
-> & {
+type RepeatFieldProps = Pick<ContentFieldsProps, "form" | "changed"> & {
   /** repeat の定義。 */
   definition: Extract<
     FieldDefinition,
@@ -42,7 +40,6 @@ export const RepeatField = ({
   path,
   definition,
   changed,
-  errors,
   children,
 }: RepeatFieldProps): ReactNode => {
   const t = useTranslate();
@@ -81,9 +78,23 @@ export const RepeatField = ({
 
   const onRemove = useCallback(
     (id: string) => {
-      apply(removeRepeatItem(form.getFieldValue(name), id));
+      const change = removeRepeatItem(form.getFieldValue(name), id);
+
+      if (change === undefined) return;
+
+      const stale = collectRepeatKeys(form.state.values, { path, id });
+
+      apply(change);
+
+      for (const key of stale.content) {
+        form.deleteField(`content.${key}`);
+      }
+
+      for (const key of stale.items) {
+        form.deleteField(`items.${key}`);
+      }
     },
-    [apply, form, name],
+    [apply, form, name, path],
   );
 
   const add = (ids: readonly string[]): void => {
@@ -92,10 +103,9 @@ export const RepeatField = ({
 
     if (change === undefined) return;
 
-    const added = flattenContent(
-      createContentForm(definition.fields),
-      path + "/" + id + "/",
-    );
+    const added = toFlatContent(definition.fields, {
+      prefix: path + "/" + id + "/",
+    });
 
     for (const [key, value] of Object.entries(added.content)) {
       form.setFieldValue(`content.${key}`, value);
@@ -123,7 +133,6 @@ export const RepeatField = ({
                 label={definition.label}
                 position={index + 1}
                 isLast={index === ids.length - 1}
-                error={errors["content." + path + "/" + id]}
                 onMove={onMove}
                 onRemove={onRemove}
                 remember={remember}
@@ -131,16 +140,7 @@ export const RepeatField = ({
                 {children}
               </RepeatItem>
             ))}
-            <Branch
-              parent="repeat"
-              target="add"
-              isLast
-              note={
-                isRepeatFull(ids)
-                  ? t("pageModuleEditor.addLimit", { limit: REPEAT_MAX_ITEMS })
-                  : undefined
-              }
-            >
+            <Branch parent="repeat" target="add" isLast>
               <Button
                 ref={remember("add")}
                 size="sm"
@@ -154,6 +154,11 @@ export const RepeatField = ({
                 {t("pageModuleEditor.add", { label: definition.label })}
               </Button>
             </Branch>
+            <RepeatLimitNote>
+              {isRepeatFull(ids)
+                ? t("pageModuleEditor.addLimit", { limit: REPEAT_MAX_ITEMS })
+                : undefined}
+            </RepeatLimitNote>
           </>
         );
       }}

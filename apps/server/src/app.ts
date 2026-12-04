@@ -259,6 +259,7 @@ export const createExternalApp = (
           defaultSrc: ["'none'"],
           scriptSrc: ["'self'", ...dist.scriptHashes],
           styleSrc: ["'self'", NONCE],
+          fontSrc: ["'self'"],
           imgSrc: ["'self'", "blob:"],
           connectSrc: ["'self'"],
           baseUri: ["'none'"],

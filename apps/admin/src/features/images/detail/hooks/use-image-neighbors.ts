@@ -5,7 +5,8 @@ import {
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
-import type { ImageListOptions } from "@/queries/images-query";
+import { matchesStatus } from "@/components/images/logic/image-pages";
+import type { ImageListOptions, ImageSummary } from "@/queries/images-query";
 
 /** 一覧の並びで、前と次の画像の ID。 */
 export type ImageNeighbors = {
@@ -22,10 +23,17 @@ export type ImageNeighbors = {
 
 const NONE: ImageNeighbors = { previous: undefined, next: undefined };
 
+type NeighborOptions = {
+  /** 一覧に指定した条件。 */
+  options?: ImageListOptions;
+  /** 今表示している画像。 */
+  shown?: Pick<ImageSummary, "id" | "status"> | undefined;
+};
+
 /** 一覧で前後に並ぶ画像の ID を返す。 */
 export const useImageNeighbors = (
   id: string,
-  options: ImageListOptions = {},
+  { options = {}, shown }: NeighborOptions = {},
 ): ImageNeighbors | undefined => {
   const { api } = useAppContext();
 
@@ -33,6 +41,8 @@ export const useImageNeighbors = (
     key: imageNeighborsQueryKey(id, options),
     load: () => loadImageNeighbors(api, { ...options, id }),
   });
+
+  if (shown?.id === id && !matchesStatus(shown, options.statuses)) return NONE;
 
   if (query._tag === "Loading") return undefined;
 

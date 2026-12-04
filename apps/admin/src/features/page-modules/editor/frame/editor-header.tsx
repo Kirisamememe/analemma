@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { PageHeader } from "@analemma/ui/patterns";
 
-import type { PageModuleEditorProps } from "../hooks/use-editor-form";
+import type { PageModuleEditorProps } from "../page-module-editor-props";
 import { DeletePageModule } from "./delete-page-module";
 
 import { useTranslate } from "@/i18n/use-translate";

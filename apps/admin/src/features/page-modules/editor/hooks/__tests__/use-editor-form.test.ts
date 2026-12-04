@@ -1,10 +1,8 @@
 import { cleanup, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "bun:test";
 
-import {
-  type PageModuleEditorProps,
-  useEditorForm,
-} from "@/features/page-modules/editor/hooks/use-editor-form";
+import { useEditorForm } from "@/features/page-modules/editor/hooks/use-editor-form";
+import type { PageModuleEditorProps } from "@/features/page-modules/editor/page-module-editor-props";
 import { createTestApp } from "@/testing/create-test-app";
 import { withAppProviders } from "@/testing/hook-wrappers";
 import { kind, page } from "@/testing/page-module-samples";

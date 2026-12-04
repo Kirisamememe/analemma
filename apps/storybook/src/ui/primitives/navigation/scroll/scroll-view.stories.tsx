@@ -21,7 +21,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Horizontal: Story = {
+export const Horizontal = {
   args: {
     children: (
       <Cluster gap={4}>
@@ -33,9 +33,9 @@ export const Horizontal: Story = {
       </Cluster>
     ),
   },
-};
+} satisfies Story;
 
-export const Vertical: Story = {
+export const Vertical = {
   args: {
     orientation: "vertical",
     maxHeight: 140,
@@ -47,9 +47,9 @@ export const Vertical: Story = {
       </Stack>
     ),
   },
-};
+} satisfies Story;
 
-export const Snap: Story = {
+export const Snap = {
   args: {
     snap: true,
     children: (
@@ -62,14 +62,26 @@ export const Snap: Story = {
       </Cluster>
     ),
   },
+} satisfies Story;
+
+export const HorizontalPanel: Story = {
+  args: { ...Horizontal.args, inset: "panel" },
 };
 
-export const DialogInset: Story = {
-  args: { ...Horizontal.args, inset: "modal" },
+export const SnapPanel: Story = {
+  args: { ...Snap.args, inset: "panel" },
 };
 
-export const PopoverInset: Story = {
-  args: { ...Vertical.args, inset: "popover" },
+export const VerticalPanel: Story = {
+  args: { ...Vertical.args, inset: "panel" },
+};
+
+export const Overlay: Story = {
+  args: { ...Vertical.args, scrollbar: "overlay" },
+};
+
+export const OverlayWithHorizontalInset: Story = {
+  args: { ...Vertical.args, scrollbar: "overlay", inset: "horizontal" },
 };
 
 export const Fits: Story = { args: { children: <Text>1月の画像</Text> } };

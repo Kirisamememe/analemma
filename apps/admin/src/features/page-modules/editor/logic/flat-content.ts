@@ -1,17 +1,18 @@
 import type { FieldDefinition, PageModuleContent } from "@analemma/contract";
 
-import type { ContentForm, ContentFormValue } from "../../content-form";
-import { isFormGroup } from "../../logic/is-form-group";
+/** フラットなフォームの各項目が持つ値。 */
+export type FlatFieldValue = string | number | boolean | null;
 
 /** フォームで編集する項目の値と repeat の並び。 */
 export type FlatContent = {
   /** 項目の場所ごとの値。 */
-  content: Record<string, string | number | boolean | null>;
+  content: Record<string, FlatFieldValue>;
   /** repeat の場所ごとの要素の ID。 */
   items: Record<string, string[]>;
 };
 
-type UnknownKeys = Map<string, PageModuleContent>;
+/** 段ごとの、定義に無いキーと値。 */
+export type UnknownKeys = ReadonlyMap<string, PageModuleContent>;
 
 /** フォームの値(slug・タイトルと、項目の値と repeat の並び)。 */
 export type EditorValues = FlatContent & {
@@ -29,63 +30,104 @@ export type EditorBase = {
   readonly unknownKeys: UnknownKeys;
 };
 
-/** 各段を、項目のキーと要素の ID でたどれる形にする。 */
-export const flattenContent = (form: ContentForm, prefix = "") => {
-  const flat: FlatContent = { content: {}, items: {} };
-  const unknownKeys: UnknownKeys = new Map();
-
-  const visit = (group: ContentForm, parent: string): void => {
-    unknownKeys.set(parent, group.unknownKeys);
-
-    for (const [key, value] of Object.entries(group.values)) {
-      const path = parent + key;
-
-      if (isFormGroup(value)) visit(value, path + "/");
-      else if (Array.isArray(value)) {
-        flat.items[path] = value.map(({ id }) => id);
-
-        for (const item of value) visit(item.value, path + "/" + item.id + "/");
-      } else flat.content[path] = value;
-    }
-  };
-
-  visit(form, prefix);
-
-  return { ...flat, unknownKeys };
+type ContentSource = {
+  /** 種類の定義の項目。 */
+  readonly fields: readonly FieldDefinition[];
+  /** 段ごとの、定義に無いキーと値。 */
+  readonly unknownKeys?: UnknownKeys;
 };
 
-/** 現在の並びに残る値と、その段の定義に無いキーからフォームを組み直す。 */
-export const restoreContent = (
-  fields: readonly FieldDefinition[],
-  flat: ReturnType<typeof flattenContent>,
-): ContentForm => {
-  const visit = (
+type GroupContent = {
+  /** この段から送る中身。 */
+  readonly content: PageModuleContent;
+  /** この段か内側に、入力した値・repeat の要素・定義に無いキーがあるか。 */
+  readonly hasInput: boolean;
+};
+
+/** フラットなフォームの値と定義に無いキーから、保存で送る中身を作る。 */
+export const toPageModuleContent = (
+  { fields, unknownKeys }: ContentSource,
+  flat: FlatContent,
+): PageModuleContent => {
+  const writeGroup = (
     definitions: readonly FieldDefinition[],
-    prefix: string,
-  ): ContentForm => ({
-    unknownKeys: flat.unknownKeys.get(prefix) ?? {},
-    values: Object.fromEntries(
-      definitions.map((field): [string, ContentFormValue] => {
-        const path = prefix + field.key;
+    parent: string,
+  ): GroupContent => {
+    const entries: [string, PageModuleContent[string]][] = Object.entries(
+      unknownKeys?.get(parent) ?? {},
+    );
 
-        if (field.type === "group") {
-          return [field.key, visit(field.fields, path + "/")];
+    let hasInput = entries.length > 0;
+
+    for (const field of definitions) {
+      const path = parent + field.key;
+
+      switch (field.type) {
+        case "group": {
+          const nested = writeGroup(field.fields, path + "/");
+
+          if (!field.optional || nested.hasInput) {
+            entries.push([field.key, nested.content]);
+          }
+
+          hasInput ||= nested.hasInput;
+          break;
         }
+        case "repeat": {
+          const ids = flat.items[path] ?? [];
 
-        if (field.type === "repeat") {
-          return [
-            field.key,
-            (flat.items[path] ?? []).map((id) => ({
-              id,
-              value: visit(field.fields, path + "/" + id + "/"),
-            })),
-          ];
+          if (!field.optional || ids.length > 0) {
+            entries.push([
+              field.key,
+              ids.map(
+                (id) => writeGroup(field.fields, path + "/" + id + "/").content,
+              ),
+            ]);
+          }
+
+          hasInput ||= ids.length > 0;
+          break;
         }
+        case "text":
+        case "longText":
+        case "url":
+        case "date":
+        case "select":
+        case "image": {
+          const value = flat.content[path];
 
-        return [field.key, flat.content[path] ?? null];
-      }),
-    ),
-  });
+          if (typeof value === "string" && value !== "") {
+            entries.push([field.key, value]);
+            hasInput = true;
+          }
 
-  return visit(fields, "");
+          break;
+        }
+        case "number": {
+          const value = flat.content[path];
+
+          if (typeof value === "number") {
+            entries.push([field.key, value]);
+            hasInput = true;
+          }
+
+          break;
+        }
+        case "boolean": {
+          const value = flat.content[path];
+
+          if (typeof value === "boolean") {
+            entries.push([field.key, value]);
+            hasInput ||= value !== field.default;
+          }
+
+          break;
+        }
+      }
+    }
+
+    return { content: Object.fromEntries(entries), hasInput };
+  };
+
+  return writeGroup(fields, "").content;
 };
