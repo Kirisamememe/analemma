@@ -20,6 +20,29 @@ const LONG_LABEL =
 
 export const Primary: Story = { args: { tone: "primary" } };
 
+export const WithIcon: Story = {
+  /** 文言だけのボタンと先頭アイコン付きのボタンの左右余白を見比べる見本。 */
+  render: () => (
+    <Stack align="start" gap={3}>
+      <Cluster align="center" gap={3}>
+        <Button tone="primary" icon="plus">
+          画像を追加
+        </Button>
+        <Button tone="primary" icon="plus">
+          記事を書く
+        </Button>
+        <Button tone="primary">保存する</Button>
+      </Cluster>
+      <Cluster align="center" gap={3}>
+        <Button size="sm" icon="plus">
+          タグを追加
+        </Button>
+        <Button size="sm">保存する</Button>
+      </Cluster>
+    </Stack>
+  ),
+};
+
 export const Secondary: Story = { args: { tone: "secondary" } };
 
 export const MutedIcon: Story = {

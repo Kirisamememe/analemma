@@ -7,9 +7,10 @@ import {
   countArticleTags,
   sortArticleTags,
 } from "./logic/article-counts";
-import type {
-  ArticleListOptions,
-  ChangeArticleList,
+import {
+  type ArticleListOptions,
+  type ChangeArticleList,
+  isArticleFiltered,
 } from "./logic/article-filter";
 import {
   ARTICLES_QUERY_KEY,
@@ -97,9 +98,14 @@ export const ArticleFilters = ({
           statuses: selectedStatuses,
         });
 
-  const filtered = selectedStatuses !== undefined || selectedTags !== undefined;
+  const filtered = isArticleFiltered(options);
   const multiple = Array.isArray(selectedTags) && selectedTags.length > 1;
   const ready = loadedArticles !== undefined && loadedTags !== undefined;
+
+  if (tags._tag !== "Failed" && !filtered && loadedArticles?.length === 0) {
+    return null;
+  }
+
   const countLabel = (count: number) => t("articles.count", { count });
 
   const pickTag = (condition: TagCondition) => {
