@@ -50,40 +50,49 @@ export const FilterSummary = ({
   const parts = summaryParts(previous, items);
 
   const animate = (row: HTMLSpanElement | null) => {
-    if (!row || previous === items) return;
+    if (!row) return;
 
-    const changes = Array.from(row.children).flatMap((element, index) => {
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    const animations = Array.from(row.children).flatMap((element, index) => {
       const entry = parts[index];
+      const [running] = element.getAnimations();
 
-      if (!entry || (!entry.entering && !entry.exiting)) return [];
+      if (reduce || !entry || (!entry.entering && !entry.exiting)) {
+        running?.cancel();
+
+        return [];
+      }
+
+      if (running) return [running];
 
       const width = element.getBoundingClientRect().width;
 
-      return width > 0 ? [{ element, width, exiting: entry.exiting }] : [];
+      if (width === 0) return [];
+
+      return [
+        element.animate(
+          [
+            { width: "0px", opacity: 0 },
+            { width: `${width}px`, opacity: 1 },
+          ],
+          {
+            duration: 280,
+            easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+            direction: entry.exiting ? "reverse" : "normal",
+            fill: "both",
+          },
+        ),
+      ];
     });
 
-    if (
-      changes.length === 0 ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      setPrevious(items);
+    if (animations.length === 0) {
+      if (previous !== items) setPrevious(items);
+
       return;
     }
-
-    const animations = changes.map(({ element, width, exiting }) =>
-      element.animate(
-        [
-          { width: "0px", opacity: 0 },
-          { width: `${width}px`, opacity: 1 },
-        ],
-        {
-          duration: 280,
-          easing: "cubic-bezier(0.4, 0, 0.2, 1)",
-          direction: exiting ? "reverse" : "normal",
-          fill: "both",
-        },
-      ),
-    );
 
     let active = true;
 
@@ -95,8 +104,6 @@ export const FilterSummary = ({
 
     return () => {
       active = false;
-
-      for (const animation of animations) animation.cancel();
     };
   };
 
