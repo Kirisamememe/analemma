@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { createImageRoutes } from "../create-image-routes";
+import { createImageRoutes } from "../../create-image-routes";
 import { browseNeighbors, imageCounts, imagePage } from "../image-browse";
 
 test("作り物の一覧も同じ撮影日時を ID で並べ、撮影日時無しを末尾にして次のページと前後の行き先を揃える", () => {
