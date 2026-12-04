@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 
-import { StatusFilter } from "@/components/list-filters/status-filter";
+import { FilterPopover } from "@/components/list-filters/filter-popover";
 import { ListConditions } from "@/components/list-filters/ui/list-conditions";
 import { ListOrder } from "@/components/list-filters/ui/list-order";
 
@@ -80,7 +80,7 @@ const Conditions = ({
   return (
     <ListConditions
       filters={
-        <StatusFilter
+        <FilterPopover
           statuses={list.statuses}
           selection={selection}
           countLabel={(count) => `${count}${list.unit}`}
@@ -103,7 +103,7 @@ const Conditions = ({
 };
 
 const meta = {
-  title: "components/list-filters/StatusFilter",
+  title: "components/list-filters/FilterPopover",
   parameters: { stage: "fill" },
   args: {
     kind: "articles",

@@ -4,9 +4,9 @@ import { afterEach, expect, spyOn, test } from "bun:test";
 
 import * as buttons from "@analemma/ui/primitives/button";
 
-import * as statusFilters from "@/components/list-filters/status-filter";
+import * as filterPopovers from "@/components/list-filters/filter-popover";
+import * as summaries from "@/components/list-filters/ui/filter-popover/filter-summary";
 import * as orders from "@/components/list-filters/ui/list-order";
-import * as summaries from "@/components/list-filters/ui/status/filter-summary";
 import * as tagChoices from "@/components/list-filters/ui/tag-choice";
 import { IMAGE_COUNTS_KEY } from "@/queries/image-counts-query";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
@@ -30,11 +30,11 @@ const library = {
 const conditions = (): HTMLElement =>
   screen.getByRole("button", { name: /^絞り込みの条件/v });
 
-test("タグを選んでも、ほかのタグと並べ替えを再レンダリングせず、並べ替えても状態の絞り込みを再レンダリングしない", async () => {
+test("タグを選んでも、ほかのタグと並べ替えを再レンダリングせず、並べ替えても絞り込みのボタンと Popover を再レンダリングしない", async () => {
   using button = spyOn(buttons, "Button");
   using chip = spyOn(tagChoices, "TagChoice");
   using group = spyOn(orders, "ListOrder");
-  using filter = spyOn(statusFilters, "StatusFilter");
+  using filter = spyOn(filterPopovers, "FilterPopover");
   const server = createImageRoutes(library);
   renderApp({ path: "/images", routes: server.routes });
   const user = userEvent.setup();
@@ -117,7 +117,7 @@ test("一致条件を切り替えても、両方の枚数と選択済みのタ�
 });
 
 test("タグを加えて集計を待つ間は一致条件に枚数を添えず、届いたら同じ radio に添え、取り直しても変わらない部品を再レンダリングしない", async () => {
-  using filter = spyOn(statusFilters, "StatusFilter");
+  using filter = spyOn(filterPopovers, "FilterPopover");
   using summary = spyOn(summaries, "FilterSummary");
   using button = spyOn(buttons, "Button");
 

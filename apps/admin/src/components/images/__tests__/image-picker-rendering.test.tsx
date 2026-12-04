@@ -20,7 +20,7 @@ import * as actions from "../picker/selection-actions";
 import * as selectionStatus from "../picker/selection-status";
 import * as imageTile from "../ui/image-tile";
 
-import * as statusFilters from "@/components/list-filters/status-filter";
+import * as filterPopovers from "@/components/list-filters/filter-popover";
 import * as orders from "@/components/list-filters/ui/list-order";
 import * as tagChoices from "@/components/list-filters/ui/tag-choice";
 import type { FakeRoutes } from "@/testing/create-fake-api";
@@ -65,7 +65,7 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
   using filterBar = spyOn(filters, "ImageFilters");
   using chip = spyOn(tagChoices, "TagChoice");
   using group = spyOn(orders, "ListOrder");
-  using statusFilter = spyOn(statusFilters, "StatusFilter");
+  using filterPopover = spyOn(filterPopovers, "FilterPopover");
   using gallery = spyOn(section, "ImagesSection");
 
   const commits: string[] = [];
@@ -115,7 +115,7 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
   filterBar.mockClear();
   chip.mockClear();
   group.mockClear();
-  statusFilter.mockClear();
+  filterPopover.mockClear();
 
   await user.click(wave);
   expect(screen.getByRole("status").textContent).toBe("選択中の画像 1 枚");
@@ -124,7 +124,7 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
   expect(filterBar).not.toHaveBeenCalled();
   expect(chip).not.toHaveBeenCalled();
   expect(group).not.toHaveBeenCalled();
-  expect(statusFilter).not.toHaveBeenCalled();
+  expect(filterPopover).not.toHaveBeenCalled();
 
   gallery.mockClear();
   tiles.mockClear();
@@ -156,7 +156,7 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
   status.mockClear();
   footerActions.mockClear();
   chip.mockClear();
-  statusFilter.mockClear();
+  filterPopover.mockClear();
 
   await user.click(screen.getByRole("radio", { name: "撮影日時順" }));
   await screen.findByRole("radio", { name: "撮影日時順", checked: true });
@@ -165,7 +165,7 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
   expect(status).not.toHaveBeenCalled();
   expect(footerActions).not.toHaveBeenCalled();
   expect(chip).not.toHaveBeenCalled();
-  expect(statusFilter).not.toHaveBeenCalled();
+  expect(filterPopover).not.toHaveBeenCalled();
 
   await user.click(screen.getByRole("button", { name: "空" }));
   await waitFor(() => {

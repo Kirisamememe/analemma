@@ -1,4 +1,4 @@
-import type { FilterSummaryItem } from "../ui/status/filter-summary";
+import type { FilterSummaryItem } from "../ui/filter-popover/filter-summary";
 
 import type { Locale } from "@/i18n/locales";
 
@@ -34,7 +34,7 @@ type SummarySource<Status extends string> = {
 };
 
 /** ボタンに並べる状態と件数と、タグの一致条件。 */
-export const statusSummary = <Status extends string>({
+export const filterSummary = <Status extends string>({
   statuses,
   selected,
   match,

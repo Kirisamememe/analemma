@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 
 import type { ApiOutputs } from "@/api/api-types";
 import {
-  StatusFilter,
+  FilterPopover,
   type TagMatch,
-} from "@/components/list-filters/status-filter";
+} from "@/components/list-filters/filter-popover";
 import { ConditionsMessage } from "@/components/list-filters/ui/conditions-message";
 import { ListConditions } from "@/components/list-filters/ui/list-conditions";
 import { ListOrder } from "@/components/list-filters/ui/list-order";
@@ -89,7 +89,7 @@ export const FilterConditions = ({
 
   const filters = (
     <>
-      <StatusFilter
+      <FilterPopover
         statuses={counts}
         countLabel={(count) => t("imageFilter.count", { count })}
         tags={tags}
