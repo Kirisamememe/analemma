@@ -140,7 +140,7 @@ describe("FilterPopover", () => {
     expect(document.activeElement?.textContent).toBe("Outside");
   });
 
-  test("チェックしている状態だけ、ボタンの読み上げに絞り込み中を添える", () => {
+  test("選んだ状態だけ、ボタンの読み上げに絞り込み中を添える", () => {
     renderWithI18n(
       <FilterPopover
         countLabel={countLabel}

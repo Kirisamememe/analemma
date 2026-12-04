@@ -22,7 +22,7 @@
 
 ## 絞り込み条件の要約と Popover
 
-- `FilterPopover` は、状態ごとの件数とタグの一致条件をボタンにまとめ、Popover で条件を選び直したり、タグを含む絞り込みをまとめて解除したりできるようにする。汎用的な `Popover` と `ScrollView` の中に、絞り込み固有の見た目の部品(`ui/filter-popover/` の `FilterTrigger`・`FilterSummary`・`FilterSection`・`FilterAction`)を組み合わせて作る。絞り込み中の条件は色だけに頼らず、太字とチェックのアイコンに加え、読み上げ用の文言(`activeLabel` を必須で受け取る)で伝える。
+- `FilterPopover` は、状態ごとの件数とタグの一致条件をボタンにまとめ、Popover で条件を選び直したり、タグを含む絞り込みをまとめて解除したりできるようにする。汎用的な `Popover` と `ScrollView` の中に、絞り込み固有の見た目の部品(`ui/filter-popover/` の `FilterTrigger`・`FilterSummary`・`FilterSection`・`FilterAction`)を組み合わせて作る。ボタンには状態名と件数を簡潔に並べ、選んだ状態は太字と読み上げ用の文言(`activeLabel`)で伝える。チェックは条件を選ぶ Popover の中だけに出す。
 - 記事の一覧・画像の一覧・画像を選ぶ Dialog は、いずれも選んでいる状態と選び直す操作(`selection`)を渡す。Popover では状態ごとの件数をチェックボックスに添える。選んだ状態は、タグの条件を変えて0件になっても、絞り込んでいる理由が分かり、チェックを外せるように残す。
 - ボタンは1行に収めるので、状態の名前の後ろには数字だけを添える(桁区切りは画面の言語に合わせる)。Popover の行には、単位を含む件数の文言(「4件」「113枚」)を添える。
 - 絞り込みを解除する操作は、Popover を閉じ終えてから(`flushSync`)一覧に渡す。開いている間、Popover の外の要素は inert になり、focus を受け取れない。閉じる前に渡すと、画像の一覧が解除の後に focus を移す「すべて」のチップに届かない。

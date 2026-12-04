@@ -1,6 +1,5 @@
 import { Fragment, type ReactNode } from "react";
 
-import { Icon } from "@analemma/ui/primitives/graphics";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
@@ -8,7 +7,6 @@ const filterSummary = tv({
   slots: {
     root: "block min-w-0 truncate text-fg-muted",
     item: "",
-    mark: "me-1 inline-flex h-lh items-center align-top",
     detail: "tabular-nums",
     separator: "mx-2 inline-flex h-lh items-center align-top",
     rule: "h-3 separator-s",
@@ -44,7 +42,7 @@ export const FilterSummary = ({
   items,
   activeLabel,
 }: FilterSummaryProps): ReactNode => {
-  const { root, mark, separator, rule, detail } = filterSummary();
+  const { root, separator, rule, detail } = filterSummary();
 
   const entries = items.map((item, index) => ({
     ...item,
@@ -63,11 +61,6 @@ export const FilterSummary = ({
             </span>
           )}
           <span className={filterSummary({ active: entry.active }).item()}>
-            {entry.active && (
-              <span aria-hidden="true" className={mark()}>
-                <Icon name="check" size="xs" />
-              </span>
-            )}
             {entry.label}
             {entry.detail !== undefined && (
               <>
