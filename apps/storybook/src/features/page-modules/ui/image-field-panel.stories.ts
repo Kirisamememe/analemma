@@ -1,13 +1,26 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 
-import { ImageFieldPanel } from "@/features/page-modules/ui/image-field-panel";
+import { resolveImageFieldState } from "@/features/page-modules/editor/logic/resolve-image-field-state";
+import {
+  ImageFieldPanel,
+  type ImageFieldState,
+} from "@/features/page-modules/ui/image-field-panel";
+import type { AdminImage } from "@/queries/image-query";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { SAMPLE_IMAGES } from "@/testing/sample-images";
 
 const images = createImageRoutes(SAMPLE_IMAGES).images();
 const [image] = images;
 const unpublished = images.find(({ status }) => status !== "published");
+
+const fromImage = (target: AdminImage | undefined): ImageFieldState =>
+  target === undefined
+    ? { _tag: "Missing" }
+    : resolveImageFieldState(target.id, {
+        _tag: "Loaded",
+        data: { _tag: "Succeeded", data: target },
+      });
 
 const meta = {
   title: "features/page-modules/ImageFieldPanel",
@@ -16,7 +29,7 @@ const meta = {
   args: {
     label: "表紙",
     target: "表紙",
-    selected: false,
+    state: { _tag: "Empty" },
     required: false,
     errorId: "cover-error",
     onChoose: fn<() => void>(),
@@ -28,41 +41,40 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Empty: Story = {};
-export const Selected: Story = { args: { selected: true, image } };
-export const Missing: Story = { args: { selected: true } };
+export const Selected: Story = { args: { state: fromImage(image) } };
+export const Missing: Story = { args: { state: { _tag: "Missing" } } };
 
 export const MissingRequired: Story = {
-  args: { selected: true, required: true },
+  args: { state: { _tag: "Missing" }, required: true },
 };
 
 export const NoDeliveryImage: Story = {
-  args: { selected: true, image: image && { ...image, deliveryImages: [] } },
+  args: {
+    state: fromImage(image && { ...image, deliveryImages: [] }),
+  },
 };
 
 export const Unpublished: Story = {
-  args: { selected: true, image: unpublished },
+  args: { state: fromImage(unpublished) },
 };
 
 const unconverted = image && { ...image, deliveryImages: [] };
 
 export const Converting: Story = {
   args: {
-    selected: true,
-    image: unconverted && { ...unconverted, status: "processing" },
+    state: fromImage(unconverted && { ...unconverted, status: "processing" }),
   },
 };
 
 export const Unreadable: Story = {
   args: {
-    selected: true,
-    image: unconverted && { ...unconverted, status: "unreadable" },
+    state: fromImage(unconverted && { ...unconverted, status: "unreadable" }),
   },
 };
 
 export const Interrupted: Story = {
   args: {
-    selected: true,
-    image: unconverted && { ...unconverted, status: "interrupted" },
+    state: fromImage(unconverted && { ...unconverted, status: "interrupted" }),
   },
 };
 
@@ -70,11 +82,12 @@ const panorama = images.find(({ title }) => title === "海霧のパノラマ");
 
 export const Panorama: Story = {
   args: {
-    selected: true,
-    image: panorama && {
-      ...panorama,
-      title: "岬の展望台から眺める、朝の海霧に包まれた海岸線と遠くの島々",
-      status: "unpublished",
-    },
+    state: fromImage(
+      panorama && {
+        ...panorama,
+        title: "岬の展望台から眺める、朝の海霧に包まれた海岸線と遠くの島々",
+        status: "unpublished",
+      },
+    ),
   },
 };

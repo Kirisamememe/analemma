@@ -1,16 +1,12 @@
 import { type ReactNode, useId } from "react";
 
-import { Cluster, Text } from "@analemma/ui/layout";
-import { Icon } from "@analemma/ui/primitives/graphics";
-
 import { ImageFieldPanel } from "../ui/image-field-panel";
 import { type ImageFieldInput, useImageField } from "./hooks/use-image-field";
+import { resolveImageFieldState } from "./logic/resolve-image-field-state";
 
 import { useServerError } from "@/components/forms";
 import { useImage } from "@/components/images/hooks/use-image";
 import { ImagePicker } from "@/components/images/image-picker";
-import { QueryContent } from "@/components/query-content";
-import { useTranslate } from "@/i18n/use-translate";
 
 type ImageFieldProps = ImageFieldInput & {
   /** 誤りを購読する項目の場所。 */
@@ -26,7 +22,6 @@ type ImageFieldProps = ImageFieldInput & {
 /** ページモジュールで画像を1枚選ぶ項目。 */
 export const ImageField = (props: ImageFieldProps): ReactNode => {
   const { name, label, required, target, value } = props;
-  const t = useTranslate();
   const error = useServerError(name);
 
   const { open, trigger, retryRef, choose, remove, confirm, close } =
@@ -34,13 +29,12 @@ export const ImageField = (props: ImageFieldProps): ReactNode => {
 
   const errorId = useId();
   const query = useImage(value);
+  const state = resolveImageFieldState(value, query);
 
   const image =
     query._tag === "Loaded" && query.data._tag === "Succeeded"
       ? query.data.data
       : undefined;
-
-  const isUnloaded = value !== null && image === undefined;
 
   return (
     <>
@@ -49,29 +43,10 @@ export const ImageField = (props: ImageFieldProps): ReactNode => {
         required={required}
         error={error}
         errorId={errorId}
-        selected={value !== null}
-        image={image}
-        status={
-          isUnloaded && (
-            <QueryContent
-              query={query}
-              level={3}
-              loading="list"
-              errorLayout="embedded"
-              retryRef={retryRef}
-              failedTitle={t("imageDetail.loadFailed")}
-            >
-              {() => (
-                <Cluster gap={2}>
-                  <Icon name="image-off" />
-                  <Text>{t("pageModuleEditor.missingImage")}</Text>
-                </Cluster>
-              )}
-            </QueryContent>
-          )
-        }
+        state={state}
         target={target}
         trigger={trigger}
+        retryRef={retryRef}
         onChoose={choose}
         onRemove={remove}
       />
