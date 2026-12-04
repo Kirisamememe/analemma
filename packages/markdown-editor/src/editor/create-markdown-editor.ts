@@ -3,7 +3,9 @@ import {
   history,
   historyKeymap,
   redo,
+  redoDepth,
   undo,
+  undoDepth,
 } from "@codemirror/commands";
 import {
   Compartment,
@@ -30,6 +32,7 @@ import { wysiwygTables } from "../wysiwyg/tables/table-blocks";
 import { wysiwygLooks } from "../wysiwyg/wysiwyg-looks";
 import { wysiwygTheme } from "../wysiwyg/wysiwyg-theme";
 import { blockInsertion } from "./block-insertion";
+import { type HeadingLevel, headingChange } from "./commands/heading-change";
 import { indentKeys } from "./indent-keys";
 import { markKeys } from "./mark-keys";
 import { markdownLanguage } from "./markdown-language";
@@ -69,6 +72,16 @@ export type MarkdownEditor = {
   readonly setSourceWrapping: (isWrapping: boolean) => void;
   /** directive の描き方を差し替える。 */
   readonly setDirectives: (directives: readonly DirectiveDrawing[]) => void;
+  /** 選んだ行を、指定した深さの見出しか、段落(null)に変える。 */
+  readonly setHeading: (level: HeadingLevel | null) => void;
+  /** 取り消す。 */
+  readonly undo: () => void;
+  /** やり直す。 */
+  readonly redo: () => void;
+  /** 取り消せるかを返す。 */
+  readonly canUndo: () => boolean;
+  /** やり直せるかを返す。 */
+  readonly canRedo: () => boolean;
   /** エディタを片付ける。 */
   readonly destroy: () => void;
 };
@@ -208,11 +221,31 @@ export const createMarkdownEditor = ({
 
   const saved = { text: source.state.doc };
 
-  const operate = (specOf: (state: EditorState) => TransactionSpec): void => {
+  const operate = (
+    specOf: (state: EditorState) => TransactionSpec | null,
+  ): void => {
+    const view = link.active();
+    const spec = specOf(view.state);
+
+    view.focus();
+
+    if (spec !== null) {
+      view.dispatch(spec);
+      link.drive(view);
+    }
+  };
+
+  const operateHistory = (command: StateCommand): void => {
     const view = link.active();
 
     view.focus();
-    view.dispatch(specOf(view.state));
+
+    if (view === source) {
+      command(source);
+    } else {
+      onOwner(command, pair)();
+    }
+
     link.drive(view);
   };
 
@@ -247,6 +280,17 @@ export const createMarkdownEditor = ({
     setDirectives: (next) => {
       wysiwyg.dispatch({ effects: setDirectiveDrawings.of(next) });
     },
+    setHeading: (level) => {
+      operate((state) => headingChange(state, level));
+    },
+    undo: () => {
+      operateHistory(undo);
+    },
+    redo: () => {
+      operateHistory(redo);
+    },
+    canUndo: () => undoDepth(source.state) > 0,
+    canRedo: () => redoDepth(source.state) > 0,
     destroy: () => {
       source.destroy();
       wysiwyg.destroy();
