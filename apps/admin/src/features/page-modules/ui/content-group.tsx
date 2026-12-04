@@ -5,124 +5,75 @@ import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
 import { Branch } from "./branch";
+import { ContentFieldset } from "./content-fieldset";
 import { GroupMarker } from "./group-marker";
+import { nestGeometry } from "./nest-geometry";
 
 const group = tv({
   base: "self-center wrap-anywhere",
   variants: { invalid: { true: "text-danger" } },
 });
 
-const bar = tv({
-  base: [
-    "flex min-h-10 flex-wrap items-start gap-2 py-1 ps-3 pe-1",
-    "rounded-control bg-surface-muted",
-    "@max-3xs/nested-form:gap-1 @max-3xs/nested-form:ps-1",
-  ],
-});
+const headingRow = tv({ base: "flex items-stretch" });
+const bodyRow = tv({ base: "flex" });
 
-/** group・repeat・要素のまとまりに渡す値。 */
+/** group と repeat のまとまりに渡す値。 */
 export type ContentGroupProps = {
   /** 見出しの名前。 */
   label: string;
   /** まとまりに結び付いた誤り。 */
   error: string | undefined;
+  /** 項目の型。 */
+  kind: "group" | "repeat";
+  /** 親の group から見出しに枝をつなぐか。 */
+  inGroup?: boolean;
   /** まとまりの中身。 */
   children: ReactNode;
-} & (
-  | {
-      /** 項目の型。 */
-      kind: "group" | "repeat";
-      /** 親の group から見出しに枝をつなぐか。 */
-      inGroup?: boolean;
-    }
-  | {
-      /** repeat の要素。 */
-      kind: "item";
-      /** 要素の帯に置く操作。 */
-      actions: ReactNode;
-    }
-);
+};
 
-/** group・repeat・要素に、見出しの名前と誤りの説明を結び付ける。 */
-export const ContentGroup = (props: ContentGroupProps): ReactNode => {
-  const { label, error, kind, children } = props;
+/** group と repeat に、見出しの名前と誤りの説明を結び付ける。 */
+export const ContentGroup = ({
+  label,
+  error,
+  kind,
+  inGroup = false,
+  children,
+}: ContentGroupProps): ReactNode => {
   const titleId = useId();
   const errorId = useId();
   const invalid = error !== undefined;
 
-  const title = (
-    <span
-      id={titleId}
-      className={group({
-        invalid,
-        className: typography({ role: "section" }),
-      })}
-    >
-      {label}
-    </span>
-  );
-
   const message = invalid && (
-    <div id={errorId} role="alert">
-      <Text tone="danger" variant="caption">
-        {error}
-      </Text>
-    </div>
-  );
-
-  const labelTone = invalid ? "danger" : "default";
-
-  const branchedMessage = kind !== "item" && invalid && (
-    <Branch parent={kind}>{message}</Branch>
+    <Branch parent={kind}>
+      <div id={errorId} role="alert">
+        <Text tone="danger" variant="caption">
+          {error}
+        </Text>
+      </div>
+    </Branch>
   );
 
   return (
-    <fieldset
-      aria-describedby={invalid ? errorId : undefined}
-      aria-labelledby={titleId}
-      className="min-w-0 outline-hidden focus-visible:*:first:focus-ring"
-      data-invalid={invalid || undefined}
-      tabIndex={invalid ? -1 : undefined}
-    >
-      {kind === "item" ? (
-        <>
-          <div className={bar()}>
-            <div className="self-start py-1.5" id={titleId}>
-              <Text variant="label" tone={labelTone}>
-                {label}
-              </Text>
-            </div>
-            <div className="ms-auto flex max-w-full flex-wrap justify-end gap-1">
-              {props.actions}
-            </div>
-          </div>
-          <div className="flex flex-col gap-6 ps-3 pt-4 @max-3xs/nested-form:ps-1">
-            {message}
-            {children}
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="flex items-stretch gap-1 @max-3xs/nested-form:gap-0.5">
-            <GroupMarker
-              kind={kind}
-              inGroup={props.inGroup === true}
-              invalid={invalid}
-            />
-            {title}
-          </div>
-          <div className="flex gap-1 @max-3xs/nested-form:gap-0.5">
-            <span
-              aria-hidden="true"
-              className="w-7 shrink-0 @max-3xs/nested-form:w-3"
-            />
-            <div className="min-w-0 grow">
-              {branchedMessage}
-              {children}
-            </div>
-          </div>
-        </>
-      )}
-    </fieldset>
+    <ContentFieldset titleId={titleId} errorId={errorId} invalid={invalid}>
+      <div className={nestGeometry.columnGap({ className: headingRow() })}>
+        <GroupMarker kind={kind} inGroup={inGroup} invalid={invalid} />
+        <span
+          id={titleId}
+          className={group({
+            invalid,
+            className: typography({ role: "section" }),
+          })}
+        >
+          {label}
+        </span>
+      </div>
+      <div className={nestGeometry.columnGap({ className: bodyRow() })}>
+        <span aria-hidden="true" className={nestGeometry.indentColumn()} />
+        <div className="min-w-0 grow">
+          {message}
+          {children}
+        </div>
+      </div>
+    </ContentFieldset>
   );
 };
