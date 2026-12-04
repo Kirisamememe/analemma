@@ -1,6 +1,6 @@
 import { imageListStatus, readImageCursor } from "@analemma/contract";
 
-import type { FakeImage } from "./create-image-routes";
+import type { FakeImage } from "../create-image-routes";
 
 import type { ApiInputs, ApiOutputs } from "@/api/api-types";
 import {

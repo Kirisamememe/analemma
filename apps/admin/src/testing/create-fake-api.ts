@@ -136,6 +136,7 @@ const sendEarlyReply = api.middleware(
   },
 );
 
+const articles = api.admin.articles.use(sendEarlyReply);
 const deployTokens = api.admin.deployTokens.use(sendEarlyReply);
 const pageModules = api.admin.pageModules.use(sendEarlyReply);
 const tags = api.admin.tags.use(sendEarlyReply);
@@ -145,6 +146,16 @@ const passkeys = api.admin.passkeys.use(sendEarlyReply);
 const session = api.admin.session.use(sendEarlyReply);
 
 const procedures = {
+  "admin/articles/addTag": bindReply(articles.addTag),
+  "admin/articles/create": bindReply(articles.create),
+  "admin/articles/delete": bindReply(articles.delete),
+  "admin/articles/drafts": bindReply(articles.drafts),
+  "admin/articles/get": bindReply(articles.get),
+  "admin/articles/list": bindReply(articles.list),
+  "admin/articles/publish": bindReply(articles.publish),
+  "admin/articles/removeTag": bindReply(articles.removeTag),
+  "admin/articles/unpublish": bindReply(articles.unpublish),
+  "admin/articles/update": bindReply(articles.update),
   "admin/deployTokens/issue": bindReply(deployTokens.issue),
   "admin/deployTokens/list": bindReply(deployTokens.list),
   "admin/deployTokens/revoke": bindReply(deployTokens.revoke),
