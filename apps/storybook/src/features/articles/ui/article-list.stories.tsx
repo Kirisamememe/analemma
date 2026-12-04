@@ -28,6 +28,10 @@ import {
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
 import { type SampleImageName, sampleImage } from "@/testing/sample-images";
 
+// ---------------------------------------------
+// サンプルの記事
+// ---------------------------------------------
+
 const tag = (index: number, name: string) => ({
   id: `019c0000-0000-7000-8000-0000000000${String(index).padStart(2, "0")}`,
   name,
@@ -167,6 +171,10 @@ type Args = {
   /** 公開・非公開の切り替えの応答。 */
   reply: "done" | "pending" | "failed";
 };
+
+// ---------------------------------------------
+// 一覧のプレビュー
+// ---------------------------------------------
 
 const ORDERS = [
   { value: "written", label: "執筆順" },
@@ -340,6 +348,10 @@ const Example = ({ order, stored, selected, reply }: Args): ReactNode => {
     </QueryClientProvider>
   );
 };
+
+// ---------------------------------------------
+// story
+// ---------------------------------------------
 
 const meta = {
   title: "features/articles/ArticleList",

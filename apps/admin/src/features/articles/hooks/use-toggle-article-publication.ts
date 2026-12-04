@@ -28,8 +28,8 @@ type Options = {
   readonly title: string;
   /** 現在公開しているか。 */
   readonly published: boolean;
-  /** 記事がもう無く行が外れる直前に呼ぶ関数(focus の退避に使う)。 */
-  readonly onBeforeRemove?: () => void;
+  /** 公開状態の反映直前に呼ぶ関数(反映後に focus を戻す関数を返す)。 */
+  readonly onBeforeChange?: () => (() => void) | undefined;
 };
 
 /** 記事の公開・非公開を切り替え、一覧のキャッシュを更新する。 */
@@ -37,7 +37,7 @@ export const useToggleArticlePublication = ({
   id,
   title,
   published,
-  onBeforeRemove,
+  onBeforeChange,
 }: Options) => {
   const t = useTranslate();
   const showToast = useShowToast();
@@ -49,9 +49,11 @@ export const useToggleArticlePublication = ({
     send: (): Promise<PublicationResult<"Published" | "Unpublished">> =>
       published ? unpublishArticle(api, id) : publishArticle(api, id),
     onSuccess: async (result) => {
+      const restore = onBeforeChange?.();
+
       if (result._tag === "NotFound") {
-        onBeforeRemove?.();
         await refresh(ARTICLES_QUERY_KEY);
+        restore?.();
         failure.show(t("articles.gone", { title }));
 
         return;
@@ -71,6 +73,7 @@ export const useToggleArticlePublication = ({
         }));
       }
 
+      restore?.();
       showToast({
         tone: "success",
         message: t(DONE[result._tag], { title }),

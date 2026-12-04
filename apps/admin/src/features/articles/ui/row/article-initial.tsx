@@ -14,11 +14,11 @@ const articleInitial = tv({
 });
 
 type Props = {
-  /** 記事の題。 */
+  /** 記事のタイトル。 */
   title: string;
 };
 
-/** カバーの無い記事を、題の頭の1文字で見分ける。 */
+/** カバーの無い記事を、タイトルの頭の1文字で見分ける。 */
 export const ArticleInitial = ({ title }: Props): ReactNode => (
   <span
     aria-hidden="true"

@@ -1,7 +1,7 @@
 import type { ApiClient, ApiOutputs } from "@/api/api-types";
 import { callApi } from "@/api/call-api";
 
-/** 記事の公開・非公開の切り替えが返す記事の概要。 */
+/** 記事の公開・非公開の切り替えが返す記事の要約。 */
 export type UpdatedArticle = ApiOutputs["admin"]["articles"]["publish"];
 
 /** 記事の公開状態を変えた結果。 */

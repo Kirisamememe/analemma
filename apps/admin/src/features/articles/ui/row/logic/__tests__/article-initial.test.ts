@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { initialOf } from "../article-initial";
 
 describe("initialOf", () => {
-  test("題の最初の文字を出す", () => {
+  test("タイトルの最初の文字を出す", () => {
     expect(initialOf("冬至の夜に、柚子湯")).toBe("冬");
     expect(initialOf("サイトを作り直しています")).toBe("サ");
     expect(initialOf("3月の雪")).toBe("3");
@@ -26,7 +26,7 @@ describe("initialOf", () => {
     expect(initialOf("がん")).toBe("が");
   });
 
-  test("文字も数字も無い題には出さない", () => {
+  test("文字も数字も無いタイトルには出さない", () => {
     expect(initialOf("……!?")).toBeUndefined();
     expect(initialOf("")).toBeUndefined();
   });

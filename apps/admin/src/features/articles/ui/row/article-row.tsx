@@ -68,8 +68,8 @@ type Props = {
   pinnedTagIds: ReadonlySet<string>;
   /** 行とリンクの要素を一覧へ登録する関数。 */
   register?: (id: string, handle: ArticleRowHandle | null) => void;
-  /** 行を一覧から外す直前に呼ぶ関数。 */
-  onBeforeRemove?: (id: string) => void;
+  /** 公開状態を変える直前に呼ぶ関数(完了後に focus を戻す関数を返す)。 */
+  onBeforeChange?: (id: string) => (() => void) | undefined;
 };
 
 const ArticleRowContent = ({
@@ -78,7 +78,7 @@ const ArticleRowContent = ({
   datetime,
   pinnedTagIds,
   register,
-  onBeforeRemove,
+  onBeforeChange,
 }: Props): ReactNode => {
   const t = useTranslate();
   const linkRef = useRef<HTMLAnchorElement>(null);
@@ -90,9 +90,7 @@ const ArticleRowContent = ({
     id: article.id,
     title,
     published,
-    onBeforeRemove: () => {
-      onBeforeRemove?.(article.id);
-    },
+    onBeforeChange: () => onBeforeChange?.(article.id),
   });
 
   const registerRow = (row: HTMLElement | null) => {
@@ -129,13 +127,16 @@ const ArticleRowContent = ({
       <div className={body()}>
         <div className={main()}>
           <div className={heading()}>
-            <span
-              className={typography({ role: "label", className: titleStyle() })}
-            >
-              <Link ref={linkRef} href={href} variant="stretched">
+            <Link ref={linkRef} href={href} variant="stretched">
+              <span
+                className={typography({
+                  role: "label",
+                  className: titleStyle(),
+                })}
+              >
                 {title}
-              </Link>
-            </span>
+              </span>
+            </Link>
             {!published && (
               <span className={badge()}>
                 <Badge tone="neutral">{t("articles.unpublished")}</Badge>

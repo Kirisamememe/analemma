@@ -20,7 +20,7 @@ const articleTags = tv({
       "@2xl/articles:flex-wrap",
     ],
     missing: "inline-flex items-center gap-1 text-fg-muted",
-    tags: "min-w-0 truncate text-fg-muted",
+    tags: "max-w-full min-w-0 truncate text-fg-muted",
   },
   variants: { warn: { true: { missing: "text-warning" } } },
 });

@@ -19,7 +19,7 @@ const articleCover = tv({
 type Props = {
   /** 記事のカバー。 */
   cover: ArticleSummary["cover"];
-  /** 記事の題(カバーが無いときに頭の1文字を出す)。 */
+  /** 記事のタイトル(カバーが無いときに頭の1文字を出す)。 */
   title: string;
 };
 

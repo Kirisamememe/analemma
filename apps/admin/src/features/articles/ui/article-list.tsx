@@ -50,6 +50,7 @@ export const ArticleList = ({
 }: Props): ReactNode => {
   const t = useTranslate();
   const listRef = useRef<HTMLDivElement>(null);
+  const showAllRef = useRef<HTMLButtonElement>(null);
   const handles = useRef(new Map<string, ArticleRowHandle>());
   const datetimeOf = DATETIMES[order];
 
@@ -58,10 +59,10 @@ export const ArticleList = ({
     else handles.current.set(articleId, handle);
   };
 
-  const focusAfterRemove = (articleId: string) => {
+  const prepareFocus = (articleId: string): (() => void) | undefined => {
     const current = handles.current.get(articleId);
 
-    if (current === undefined) return;
+    if (current === undefined) return undefined;
 
     const active = document.activeElement;
 
@@ -70,29 +71,40 @@ export const ArticleList = ({
       active !== document.body &&
       !current.row.contains(active)
     ) {
-      return;
+      return undefined;
     }
 
     const byRow = new Map<Element, ArticleRowHandle>(
       [...handles.current.values()].map((handle) => [handle.row, handle]),
     );
 
-    const ordered = [...(listRef.current?.children ?? [])].flatMap((section) =>
-      [...(section.lastElementChild?.children ?? [])].flatMap((node) => {
-        const handle = byRow.get(node);
-
-        return handle === undefined ? [] : [handle];
-      }),
-    );
+    const ordered = [...(listRef.current?.children ?? [])]
+      .flatMap((section) =>
+        Array.from(section.lastElementChild?.children ?? []),
+      )
+      .map((node) => byRow.get(node))
+      .filter((handle) => handle !== undefined);
 
     const index = ordered.indexOf(current);
     const neighbor = ordered[index + 1] ?? ordered[index - 1];
 
-    if (neighbor === undefined) {
-      onLastRemoved?.();
-    } else {
-      neighbor.focus();
-    }
+    return () => {
+      queueMicrotask(() => {
+        const nextCurrent = handles.current.get(articleId);
+
+        if (nextCurrent !== undefined) {
+          if (!nextCurrent.row.contains(document.activeElement)) {
+            nextCurrent.focus();
+          }
+        } else if (neighbor?.row.isConnected === true) {
+          neighbor.focus();
+        } else if (showAllRef.current === null) {
+          onLastRemoved?.();
+        } else {
+          showAllRef.current.focus();
+        }
+      });
+    };
   };
 
   if (articles.length === 0 && !filtered) {
@@ -103,7 +115,7 @@ export const ArticleList = ({
     return (
       <EmptyState
         actions={
-          <Button size="sm" onPress={onShowAll}>
+          <Button ref={showAllRef} size="sm" onPress={onShowAll}>
             {t("articles.showAll")}
           </Button>
         }
@@ -129,7 +141,7 @@ export const ArticleList = ({
               href={hrefOf(article.id)}
               pinnedTagIds={pinnedTagIds}
               register={register}
-              onBeforeRemove={focusAfterRemove}
+              onBeforeChange={prepareFocus}
             />
           ))}
         </YearSection>

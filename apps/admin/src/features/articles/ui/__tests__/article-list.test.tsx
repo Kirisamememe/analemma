@@ -1,4 +1,10 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, mock, spyOn, test } from "bun:test";
 import type { ReactNode } from "react";
@@ -142,9 +148,14 @@ const createServer = () =>
 type ListProps = {
   /** 固定タグの ID の集合。 */
   pinnedTagIds?: ReadonlySet<string>;
+  /** 並び順。 */
+  order?: "written" | "published";
 };
 
-const List = ({ pinnedTagIds = PINNED }: ListProps): ReactNode => {
+const List = ({
+  pinnedTagIds = PINNED,
+  order = "written",
+}: ListProps): ReactNode => {
   const { api } = useAppContext();
 
   const articles = useApiQuery({
@@ -158,7 +169,7 @@ const List = ({ pinnedTagIds = PINNED }: ListProps): ReactNode => {
         articles={articles.data.articles}
         filtered={false}
         hrefOf={hrefOf}
-        order="written"
+        order={order}
         pinnedTagIds={pinnedTagIds}
         onShowAll={noop}
       />
@@ -182,6 +193,10 @@ const choose = async (title: string, action: string) => {
 
 const articleCalls = (calls: readonly string[]) =>
   calls.filter((path) => path.startsWith("admin/articles")).toSorted();
+
+// ---------------------------------------------
+// 表示と操作のテスト
+// ---------------------------------------------
 
 describe("ArticleList", () => {
   test("執筆順では、記事の日時の年ごとに見出しを分け、行に記事の日付を出す", async () => {
@@ -300,9 +315,11 @@ describe("ArticleList", () => {
     );
 
     expect(screen.queryByRole("link", { name: "書きかけの案" })).toBeNull();
-    expect(
-      document.activeElement === screen.getByRole("link", { name: "春の川" }),
-    ).toBe(true);
+    await waitFor(() => {
+      expect(
+        document.activeElement === screen.getByRole("link", { name: "春の川" }),
+      ).toBe(true);
+    });
     expect(articleCalls(calls)).toEqual([
       "admin/articles/list",
       "admin/articles/list",
@@ -348,6 +365,25 @@ describe("ArticleList", () => {
     ).toBeNull();
     expect(hasText("冬至の夜", "非公開")).toBe(true);
   });
+
+  test("公開順で公開したことのない記事を公開したら、年のまとまりを移ってもその記事のリンクに focus を戻す", async () => {
+    const { wrapper } = await setUp(createServer().routes);
+
+    render(<List order="published" />, { wrapper });
+    await choose("書きかけの案", "公開する");
+    await screen.findByText("「書きかけの案」を公開しました。");
+
+    await waitFor(() => {
+      expect(
+        document.activeElement ===
+          screen.getByRole("link", { name: "書きかけの案" }),
+      ).toBe(true);
+    });
+  });
+
+  // ---------------------------------------------
+  // 再レンダリングの期待
+  // ---------------------------------------------
 
   test("行のメニューを開いても、親が同じ記事と同じ固定タグの集合を渡して再レンダリングしても、行と年のまとまりを再レンダリングしない", async () => {
     using row = spyOn(rows.ArticleRow, "type");

@@ -14,10 +14,16 @@ import { createTestApp } from "@/testing/create-test-app";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
 import { failedReply } from "@/testing/fake-routes/fake-replies";
 import { withAppProviders } from "@/testing/hook-wrappers";
+import { sampleImage } from "@/testing/sample-images";
 
 afterEach(cleanup);
 
 const MISSING_ID = "019c0000-0000-7000-8000-0000000000ff";
+
+const COVER = {
+  id: "019c0000-0000-7000-8000-000000000101",
+  deliveryImages: sampleImage("snow-path"),
+};
 
 type HarnessProps = {
   /** 対象の記事 ID。 */
@@ -62,6 +68,7 @@ describe("useToggleArticlePublication", () => {
           datetime: "2026-12-02T01:00:00Z",
           status: "unpublished",
           publishedAt: null,
+          cover: COVER,
         },
         {
           title: "Last",
@@ -110,6 +117,7 @@ describe("useToggleArticlePublication", () => {
 
     expect(result.current.articles.data.articles[0]).toBe(first);
     expect(result.current.articles.data.articles[2]).toBe(last);
+    expect(result.current.articles.data.articles[1]?.cover).toEqual(COVER);
     expect(
       result.current.articles.data.articles[1]?.publishedAt,
     ).not.toBeNull();
