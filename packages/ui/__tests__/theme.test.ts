@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { AtRule, Rule, parse } from "postcss";
 
 const UI_ROOT = fileURLToPath(new URL("../", import.meta.url));
 const THEME = "src/theme.css";
@@ -55,5 +56,27 @@ describe("theme.css の名前", () => {
 
   test("文字の大きさと行間は、同じ名前の目盛り", () => {
     expect(namesOf("leading")).toEqual(namesOf("text"));
+  });
+});
+
+describe("最小幅", () => {
+  test("base の層で body に最小幅 360px を当てる", () => {
+    const minWidths: string[] = [];
+
+    parse(theme).walkDecls("min-width", (decl) => {
+      const rule = decl.parent;
+
+      if (
+        rule instanceof Rule &&
+        rule.selectors.includes("body") &&
+        rule.parent instanceof AtRule &&
+        rule.parent.name === "layer" &&
+        rule.parent.params === "base"
+      ) {
+        minWidths.push(decl.value);
+      }
+    });
+
+    expect(minWidths).toEqual(["360px"]);
   });
 });

@@ -4,7 +4,7 @@ import { tv } from "@analemma/ui/tv";
 
 const listConditions = tv({
   slots: {
-    root: "@container/conditions flex min-h-8 items-center gap-2 @max-xs:gap-1",
+    root: "@container/conditions flex min-h-8 items-center gap-2",
     filter: [
       "-ms-3 flex min-h-8 min-w-0 flex-1 items-center gap-1",
       "@max-sm/conditions:gap-0.5",

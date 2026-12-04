@@ -89,6 +89,10 @@ route ごとの `lazy(() => import(…))` は使わない。管理画面を使�
 - Vite の `build.target` と `build.cssTarget` を `esnext` にし、古いブラウザのための書き換えをさせない(最初の描画の前に流す script のビルドも同じ)。`modulePreload` の polyfill も入れない。
 - Storybook の Vite にも、同じ対象を入れる(`apps/storybook/.storybook/adapt-vite-config.ts`。Storybook は `vite.config.ts` の `build` を `target` しか引き継がない)。
 
+## 対応する最小幅
+
+対応する画面の最小幅は 360px とする(直下の `DECISIONS.md` の「対応する最小幅」)。`packages/ui/src/theme.css` で `body` に `min-width: 360px` を当て、360px 未満では横スクロールにする。360px 未満の画面幅向けの分岐は置かず、360px 以上の画面で内側の幅が狭くなる部品や、文字を拡大したときへの対応だけを持つ。
+
 ## 言語と配色を最初の描画の前に当てる
 
 html の `lang` と `data-theme` は、React が描き始める前に、`index.html` の head の script で当てる。React の中で当てると、利用者が OS と違う配色を選んでいたときに、最初の描画が OS の配色で出てから切り替わる。

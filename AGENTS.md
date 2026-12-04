@@ -94,6 +94,7 @@ Next.js、Better Auth、Effect(考え方だけを取り入れる)、ESLint と t
 - contract はどのワークスペースも import しない。client は contract にだけ依存する。server を import するワークスペースは無い。
 - 境界はツールで強制する。lint やテストで止められない約束は、守られないものと考える。
 - server と管理画面が対応するブラウザは、最新の Chrome と WebKit だけ。古いブラウザに合わせたコード(polyfill・fallback・古い構文への変換・ブラウザの API の代わりに自分で書くコード)を書かない。Firefox にも必要以上に合わせない。管理画面では、Baseline で newly available になったばかりの CSS・HTML・JS の API でも、UI/UX に役立つなら使ってよい。公開サイトでも動く contract と client は、公開サイトが対応するブラウザに合わせる。
+- 管理画面・デザインシステム・公開サイトが対応する最小幅は 360px とする。360px 未満では縮めずに横スクロールにし、360px 未満の表示幅に合わせたレイアウトの分岐は書かない(360px 以上の画面で内側の幅が狭くなる部品や、文字を拡大したときへの対応は除く)。
 
 ## 割り切り
 
