@@ -106,3 +106,29 @@ test("保存中に履歴で種類を選ぶ画面に移ったら、前の応答�
   expect(await screen.findByRole("textbox", { name: "slug" })).toBeDefined();
   expect(screen.queryByRole("dialog")).toBeNull();
 });
+
+test("作成直後の編集画面で完了の Dialog を開いたまま一覧へ移ると Dialog が閉じる", async () => {
+  const server = createPageModuleRoutes({ kinds: [kind] });
+  server.replyNext("admin/pageModules/create", () => ({ output: page }));
+
+  const { history } = renderApp({
+    path: "/page-modules/new",
+    routes: server.routes,
+  });
+
+  await userEvent.click(await button(kind.label));
+  await userEvent.type(
+    await screen.findByRole("textbox", { name: "slug" }),
+    "about",
+  );
+  await userEvent.type(
+    screen.getByRole("textbox", { name: "タイトル" }),
+    "紹介{Enter}",
+  );
+  await dialog("ページモジュールを作成しました。");
+  expect(history.location.pathname).toBe("/page-modules/" + page.id);
+
+  history.push("/page-modules");
+  await screen.findByRole("heading", { name: "ページモジュール" });
+  expect(screen.queryByRole("dialog")).toBeNull();
+});

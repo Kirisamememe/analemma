@@ -1,4 +1,4 @@
-import { useCallback, useContext, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { pageModuleSlug, pageModuleTitle } from "@analemma/contract";
 import { useFailureToast } from "@analemma/ui/primitives/overlays";
@@ -12,7 +12,6 @@ import {
   type LoadedPageModule,
 } from "../queries/page-module-query";
 import { savePageModule } from "../queries/save-page-module";
-import { SaveStatusContext } from "./save-status-context";
 
 import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
@@ -22,6 +21,7 @@ import {
   useApiCache,
 } from "@/api/server-state/server-state";
 import { useLeaveConfirmation } from "@/api/use-leave-confirmation";
+import { useBlockingStatus } from "@/components/blocking-status";
 import { useAppForm, useServerErrorStore } from "@/components/forms";
 import { PAGE_MODULES_QUERY_KEY } from "@/features/page-modules/queries/page-modules-query";
 import { useTranslate } from "@/i18n/use-translate";
@@ -53,6 +53,13 @@ export type PageModuleEditorProps = {
 );
 const SCHEMAS = { slug: pageModuleSlug, title: pageModuleTitle };
 
+const focusFirstField = (): void => {
+  const main = document.querySelector("main");
+  const field = main?.querySelector("input") ?? main?.querySelector("a");
+
+  field?.focus();
+};
+
 /** ページモジュールの入力と保存の状態と、保存していない変更を残して離れるときの確かめを持つ。 */
 export const useEditorForm = (
   { kind, page, onSaved }: PageModuleEditorProps,
@@ -60,7 +67,7 @@ export const useEditorForm = (
 ) => {
   const t = useTranslate();
   const { api } = useAppContext();
-  const setSaveStatus = useContext(SaveStatusContext);
+  const blockingStatus = useBlockingStatus();
 
   const { refresh, replace } = useApiCache();
   const root = useRef<HTMLDivElement>(null);
@@ -89,7 +96,7 @@ export const useEditorForm = (
 
         return { values, result };
       } catch (error) {
-        if (root.current !== null) setSaveStatus(undefined);
+        if (root.current !== null) blockingStatus.clear();
 
         finishSaving();
 
@@ -103,7 +110,21 @@ export const useEditorForm = (
         saved.current = toSaveSnapshot(base, values);
 
         if (isOpen) {
-          setSaveStatus(page === undefined ? "created" : "saved");
+          blockingStatus.show(
+            page === undefined
+              ? {
+                  status: "success",
+                  title: t("pageModuleEditor.created"),
+                  keepAcrossNextNavigation: true,
+                  onClose: () => {
+                    requestAnimationFrame(focusFirstField);
+                  },
+                }
+              : {
+                  status: "success",
+                  title: t("pageModuleEditor.saved"),
+                },
+          );
           onSaved(result.data);
         }
 
@@ -120,7 +141,7 @@ export const useEditorForm = (
         return;
       }
 
-      if (root.current !== null) setSaveStatus(undefined);
+      if (root.current !== null) blockingStatus.clear();
 
       const refused = refusedSaveErrors(result, t);
 
@@ -140,7 +161,10 @@ export const useEditorForm = (
       if (sending.current) return;
 
       failure.close();
-      setSaveStatus("pending");
+      blockingStatus.show({
+        status: "pending",
+        title: t("pageModuleEditor.saving"),
+      });
       serverErrors.clearAll();
       sending.current = true;
       onEditing?.(true);
