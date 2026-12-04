@@ -17,6 +17,6 @@ export const kindQueryKey = (name: string | undefined) =>
 /** 種類の一覧を読む。 */
 export const loadKinds = (api: ApiClient) => api.admin.kinds.list();
 
-/** 名前の種類の定義を読む。 */
+/** 指定した名前の種類の定義を読む。 */
 export const loadKind = (api: ApiClient, name: string) =>
   callApi(api.admin.kinds.get({ name }), ["NOT_FOUND"]);
