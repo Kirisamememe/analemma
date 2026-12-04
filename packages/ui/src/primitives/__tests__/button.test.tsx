@@ -108,4 +108,20 @@ describe("Button", () => {
         .textContent,
     ).toBe("");
   });
+
+  test("文言とアイコンを一緒に渡すと、文言で探せて押すと onPress を呼ぶ", async () => {
+    const counter = countPresses();
+
+    render(
+      <Button icon="plus" onPress={counter.onPress}>
+        画像を追加
+      </Button>,
+    );
+
+    const button = screen.getByRole("button", { name: "画像を追加" });
+
+    expect(button.textContent).toBe("画像を追加");
+    await userEvent.click(button);
+    expect(counter.count()).toBe(1);
+  });
 });

@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import { Center, Cluster, Stack } from "@analemma/ui/layout";
 import { PageHeader } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
-import { Icon } from "@analemma/ui/primitives/graphics";
 
 import { articleSearch } from "./logic/article-search";
 
@@ -47,8 +46,7 @@ export const ArticlesPage = (): ReactNode => {
         href={router.buildLocation({ to: "/tags" }).href}
         label={t("tagManager.manage")}
       />
-      <Button tone="primary" onPress={writeArticle}>
-        <Icon name="plus" />
+      <Button tone="primary" icon="plus" onPress={writeArticle}>
         {t("articles.write")}
       </Button>
     </Cluster>

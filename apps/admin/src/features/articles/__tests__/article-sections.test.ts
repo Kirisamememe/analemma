@@ -282,3 +282,36 @@ test("最後の下書きを非公開として保存すると、棚が閉じて�
     expect(document.activeElement === all).toBe(true);
   });
 });
+
+test("記事が0件で未絞り込みのときは、タグ欄も絞り込み・並び順の欄も隠す", async () => {
+  renderApp({
+    path: "/articles",
+    routes: createArticleRoutes({ articles: [] }).routes,
+  });
+  await screen.findByRole("heading", { name: "まだ記事がありません" });
+
+  expect(screen.queryByRole("button", { name: "すべて" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "タグ無し" })).toBeNull();
+  expect(screen.queryByRole("button", { name: /^絞り込みの条件/v })).toBeNull();
+  expect(screen.queryByRole("radiogroup", { name: "並び順" })).toBeNull();
+});
+
+test("記事が0件でも URL で絞り込んでいるときは帯を残し、解除すると帯を隠す", async () => {
+  const user = userEvent.setup();
+
+  renderApp({
+    path: "/articles?tags=untagged",
+    routes: createArticleRoutes({ articles: [] }).routes,
+  });
+  await screen.findByRole("heading", { name: "条件に合う記事がありません" });
+  expect(await screen.findByRole("button", { name: "タグ無し" })).toBeDefined();
+  expect(
+    screen.getByRole("button", { name: /^絞り込みの条件/v }),
+  ).toBeDefined();
+
+  await user.click(screen.getByRole("button", { name: "すべての記事を表示" }));
+  await screen.findByRole("heading", { name: "まだ記事がありません" });
+  expect(screen.queryByRole("button", { name: "すべて" })).toBeNull();
+  expect(screen.queryByRole("button", { name: /^絞り込みの条件/v })).toBeNull();
+  expect(screen.queryByRole("radiogroup", { name: "並び順" })).toBeNull();
+});

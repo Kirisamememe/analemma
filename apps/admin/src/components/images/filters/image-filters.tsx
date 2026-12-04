@@ -125,6 +125,10 @@ export const ImageFilters = ({
     ? tags._tag === "Loaded" && total !== undefined
     : tags._tag !== "Failed" && (last !== undefined || waitingForCounts);
 
+  const filtered = isImageFiltered(options);
+
+  if (failed._tag !== "Failed" && !filtered && total === 0) return null;
+
   const { byStatus, pendingStatuses, matchCounts, previousSummary } =
     availableImageCounts(filter, { last, loading: query._tag === "Loading" });
 
@@ -139,7 +143,7 @@ export const ImageFilters = ({
       previousSummary={previousSummary}
       selected={statuses}
       loadingStatuses={waitingForCounts && last === undefined}
-      filtered={isImageFiltered(options)}
+      filtered={filtered}
       onClear={onClear}
       onChange={onChange}
     />
