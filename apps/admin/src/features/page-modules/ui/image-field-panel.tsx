@@ -1,7 +1,6 @@
 import type { ReactNode, Ref } from "react";
 
 import { Stack, Text } from "@analemma/ui/layout";
-import { LoadingState } from "@analemma/ui/patterns";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Button } from "@analemma/ui/primitives/button";
 import { NecessityBadge } from "@analemma/ui/primitives/form-fields";
@@ -11,7 +10,7 @@ import { tv } from "@analemma/ui/tv";
 import { useImageOverlay } from "./hooks/use-image-overlay";
 import { ImageFieldNotice } from "./image-field-notice";
 
-import { ErrorState } from "@/components/states/ui/error-state";
+import { QueryContent } from "@/components/query-content";
 import { type MessageKey, useTranslate } from "@/i18n/use-translate";
 
 const preview = tv({
@@ -115,9 +114,9 @@ export type ImageFieldState =
       readonly src: string;
       /** 配信用画像の srcset。 */
       readonly srcSet: string;
-      /** 画像の元の幅。 */
+      /** 最小の配信用画像の幅。 */
       readonly width: number;
-      /** 画像の元の高さ。 */
+      /** 最小の配信用画像の高さ。 */
       readonly height: number;
       /** バッジに出す文言のキー。 */
       readonly badge: MessageKey | undefined;
@@ -155,7 +154,7 @@ export const ImageFieldPanel = ({
   state,
   target,
   trigger = null,
-  retryRef,
+  retryRef = null,
   onChoose,
   onRemove,
 }: ImageFieldPanelProps): ReactNode => {
@@ -266,26 +265,32 @@ export const ImageFieldPanel = ({
 
   switch (state._tag) {
     case "Loading":
+    case "Failed": {
+      const query =
+        state._tag === "Loading"
+          ? state
+          : ({
+              _tag: "Failed",
+              isRetrying: state.isRetrying,
+              retry: state.onRetry,
+            } as const);
+
       stateBody = (
         <div className="w-full">
-          <LoadingState label={t("ui.loading")} layout="list" />
-        </div>
-      );
-      break;
-    case "Failed":
-      stateBody = (
-        <div className="w-full">
-          <ErrorState
-            isRetrying={state.isRetrying}
-            layout="embedded"
+          <QueryContent
+            query={query}
             level={3}
-            onRetry={state.onRetry}
+            loading="list"
+            errorLayout="embedded"
             retryRef={retryRef}
-            title={t("imageDetail.loadFailed")}
-          />
+            failedTitle={t("imageDetail.loadFailed")}
+          >
+            {() => null}
+          </QueryContent>
         </div>
       );
       break;
+    }
     case "Missing":
       stateBody = (
         <ImageFieldNotice message={t("pageModuleEditor.missingImage")} />
