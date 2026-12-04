@@ -425,7 +425,12 @@ test("削除の確認中に新しい項目が届きキャンセルで閉じる�
   const dialog = await screen.findByRole("dialog");
   pending.resolve({ output: { ...updatedKind, label: "更新後の種類" } });
   await screen.findByText("種類:更新後の種類");
-  expect(screen.queryByRole("textbox", { name: "リード文" })).toBeNull();
+  expect(
+    screen.getByRole("textbox", { name: "タイトル", hidden: true }),
+  ).toBeDefined();
+  expect(
+    screen.queryByRole("textbox", { name: "リード文", hidden: true }),
+  ).toBeNull();
 
   await userEvent.click(
     within(dialog).getByRole("button", { name: "キャンセル" }),
