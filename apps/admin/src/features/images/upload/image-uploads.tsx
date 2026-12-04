@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { Cluster, Stack } from "@analemma/ui/layout";
 import { PageHeader } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
-import { Icon } from "@analemma/ui/primitives/graphics";
 import {
   Modal,
   ModalActions,
@@ -56,8 +55,12 @@ export const ImageUploads = ({
         actions={
           <Cluster gap={3}>
             <ManageTagsLink href={manageHref} label={t("tagManager.manage")} />
-            <Button tone="primary" ref={addButton} onPress={dialog.open}>
-              <Icon name="plus" />
+            <Button
+              tone="primary"
+              icon="plus"
+              ref={addButton}
+              onPress={dialog.open}
+            >
               {t("imageUpload.add")}
             </Button>
           </Cluster>
