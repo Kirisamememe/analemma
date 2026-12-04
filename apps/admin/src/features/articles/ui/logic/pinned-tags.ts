@@ -1,10 +1,7 @@
+import type { ArticleSummary } from "@/features/articles/queries/articles-query";
+
 /** 記事に付けたタグ。 */
-export type ArticleTag = {
-  /** タグの ID。 */
-  readonly id: string;
-  /** タグの名前。 */
-  readonly name: string;
-};
+export type ArticleTag = ArticleSummary["tags"][number];
 
 /** 固定タグと普通のタグに分けた、記事のタグ。 */
 export type SplitTags = {

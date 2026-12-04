@@ -196,14 +196,23 @@ describe("DraftShelf", () => {
     ]);
   });
 
-  test("保存に失敗したら知らせ、下書きを棚に残して、もう一度選べるようにする", async () => {
+  test("保存に失敗したあと送り直して成功したら、前の失敗の知らせを閉じて成功だけを知らせる", async () => {
     const { routes } = createServer();
+    let fail = true;
 
     render(
       <Shelf />,
       await setUp({
         ...routes,
-        "admin/articles/unpublish": () => failedReply(),
+        "admin/articles/unpublish": (input) => {
+          if (fail) {
+            fail = false;
+
+            return failedReply();
+          }
+
+          return routes["admin/articles/unpublish"](input);
+        },
       }),
     );
     await save("二台のカメラ");
@@ -215,11 +224,66 @@ describe("DraftShelf", () => {
     expect(screen.getByRole("link", { name: "二台のカメラ" })).toBeDefined();
     expect(articleTitles()).toEqual(["初雪"]);
 
-    await userEvent.click(
-      screen.getByRole("button", { name: "「二台のカメラ」の操作" }),
+    await save("二台のカメラ");
+
+    await screen.findByText("「二台のカメラ」を非公開として保存しました。");
+
+    expect(
+      screen.queryByText(
+        "「二台のカメラ」を非公開として保存できませんでした。もう一度試してください。",
+      ),
+    ).toBeNull();
+    expect(screen.queryByRole("link", { name: "二台のカメラ" })).toBeNull();
+  });
+
+  test("カードに focus があるまま非公開として保存すると、次のカード(末尾なら前)のリンクへ focus を移す", async () => {
+    render(<Shelf />, await setUp(createServer().routes));
+
+    await save("冬至の夜");
+    await screen.findByText("「冬至の夜」を非公開として保存しました。");
+
+    expect(
+      document.activeElement === screen.getByRole("link", { name: "朝の散歩" }),
+    ).toBe(true);
+
+    await save("朝の散歩");
+    await screen.findByText("「朝の散歩」を非公開として保存しました。");
+
+    expect(
+      document.activeElement ===
+        screen.getByRole("link", { name: "二台のカメラ" }),
+    ).toBe(true);
+  });
+
+  test("保存の途中で別の場所へ focus を移していたら、完了しても focus を奪わない", async () => {
+    const { routes } = createServer();
+    const sent = Promise.withResolvers<undefined>();
+
+    render(
+      <Shelf />,
+      await setUp({
+        ...routes,
+        "admin/articles/unpublish": async (input) => {
+          await sent.promise;
+
+          return routes["admin/articles/unpublish"](input);
+        },
+      }),
     );
 
-    expect(await screen.findByRole("menu")).toBeDefined();
+    await save("冬至の夜");
+    await screen.findByRole("progressbar", { name: "処理中" });
+
+    const firstLink = screen.getByRole("link", { name: "二台のカメラ" });
+
+    act(() => {
+      firstLink.focus();
+    });
+
+    sent.resolve(undefined);
+    await screen.findByText("「冬至の夜」を非公開として保存しました。");
+
+    expect(document.activeElement === firstLink).toBe(true);
   });
 
   test("並び順の補足は、下書きが2つ以上のときだけ出す", async () => {
@@ -247,7 +311,7 @@ describe("DraftShelf", () => {
     expect(screen.getByText("最後に編集した順")).toBeDefined();
   });
 
-  test("Tab で、題のリンクの次にカードのメニューへ移る", async () => {
+  test("Tab で、タイトルのリンクの次にカードのメニューへ移る", async () => {
     render(<Shelf />, await setUp(createServer().routes));
 
     const link = await screen.findByRole("link", { name: "二台のカメラ" });

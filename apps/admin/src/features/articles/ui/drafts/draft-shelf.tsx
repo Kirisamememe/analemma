@@ -1,9 +1,9 @@
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useId, useRef } from "react";
 
 import { tv } from "@analemma/ui/tv";
 
 import { ListHeading } from "../list-heading";
-import { DraftCard } from "./draft-card";
+import { DraftCard, type DraftCardHandle } from "./draft-card";
 
 import type { DraftSummary } from "@/features/articles/queries/articles-query";
 import { useTranslate } from "@/i18n/use-translate";
@@ -31,6 +31,8 @@ type Props = {
   hrefOf: (id: string) => string;
   /** 固定タグの ID の集合。 */
   pinnedTagIds: ReadonlySet<string>;
+  /** 最後の下書きが外れたときに focus を移す関数。 */
+  onLastRemoved?: () => void;
 };
 
 /** 書きかけの記事を、ほかの記事より上にまとめて見せる棚。 */
@@ -38,29 +40,74 @@ export const DraftShelf = ({
   drafts,
   hrefOf,
   pinnedTagIds,
+  onLastRemoved,
 }: Props): ReactNode => {
   const t = useTranslate();
   const id = useId();
+  const cardsRef = useRef<HTMLDivElement>(null);
+  const handles = useRef(new Map<string, DraftCardHandle>());
   const columns = COLUMNS[drafts.length] ?? "three";
   const style = draftShelf({ columns });
+
+  const register = (draftId: string, handle: DraftCardHandle | null) => {
+    if (handle === null) handles.current.delete(draftId);
+    else handles.current.set(draftId, handle);
+  };
+
+  const focusAfterRemove = (draftId: string) => {
+    const current = handles.current.get(draftId);
+
+    if (current === undefined) return;
+
+    const active = document.activeElement;
+
+    if (
+      active !== null &&
+      active !== document.body &&
+      !current.card.contains(active)
+    ) {
+      return;
+    }
+
+    const byCard = new Map<Element, DraftCardHandle>(
+      [...handles.current.values()].map((handle) => [handle.card, handle]),
+    );
+
+    const ordered = [...(cardsRef.current?.children ?? [])].flatMap((node) => {
+      const handle = byCard.get(node);
+
+      return handle === undefined ? [] : [handle];
+    });
+
+    const index = ordered.indexOf(current);
+    const neighbor = ordered[index + 1] ?? ordered[index - 1];
+
+    if (neighbor === undefined) {
+      onLastRemoved?.();
+    } else {
+      neighbor.focus();
+    }
+  };
 
   return (
     <section aria-labelledby={id} className={style.root()}>
       <ListHeading
         aside={drafts.length > 1 ? t("articles.draftsOrder") : undefined}
-        count={t("articleFilter.count", { count: drafts.length })}
+        count={t("articles.count", { count: drafts.length })}
         id={id}
         title={t("articles.drafts")}
         year={false}
       />
-      <div className={style.cards()}>
+      <div ref={cardsRef} className={style.cards()}>
         {drafts.map((draft) => (
           <DraftCard
             key={draft.id}
             draft={draft}
             href={hrefOf(draft.id)}
             pinnedTagIds={pinnedTagIds}
+            register={register}
             wide={columns === "one"}
+            onBeforeRemove={focusAfterRemove}
           />
         ))}
       </div>

@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from "react";
+import { memo, type ReactNode, useRef } from "react";
 
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Link } from "@analemma/ui/primitives/navigation";
@@ -51,6 +51,14 @@ const draftCard = tv({
 
 const { root, inner, head, edited, menu, title: titleStyle } = draftCard();
 
+/** 下書きのカードと focus の移し先(focus を移すときに使う)。 */
+export type DraftCardHandle = {
+  /** カードの要素。 */
+  readonly card: HTMLElement;
+  /** カードのリンクへ focus を移す関数。 */
+  readonly focus: () => void;
+};
+
 type Props = {
   /** 出す下書き。 */
   draft: DraftSummary;
@@ -60,6 +68,10 @@ type Props = {
   wide: boolean;
   /** 固定タグの ID の集合。 */
   pinnedTagIds: ReadonlySet<string>;
+  /** カードとリンクの要素を棚へ登録する関数。 */
+  register?: (id: string, handle: DraftCardHandle | null) => void;
+  /** カードを棚から外す直前に呼ぶ関数。 */
+  onBeforeRemove?: (id: string) => void;
 };
 
 const DraftCardContent = ({
@@ -67,21 +79,48 @@ const DraftCardContent = ({
   href,
   wide,
   pinnedTagIds,
+  register,
+  onBeforeRemove,
 }: Props): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();
+  const linkRef = useRef<HTMLAnchorElement>(null);
   const style = draftCard({ wide });
   const { title } = draft;
   const { pinned } = splitPinnedTags(draft.tags, pinnedTagIds);
   const cover = wide ? coverSourceOf(draft.cover) : undefined; // 広くないカードは、カバーを出さない
-  const saving = useSaveDraftUnpublished({ id: draft.id, title });
+
+  const saving = useSaveDraftUnpublished({
+    id: draft.id,
+    title,
+    onBeforeRemove: () => {
+      onBeforeRemove?.(draft.id);
+    },
+  });
+
+  const registerCard = (card: HTMLElement | null) => {
+    if (register === undefined || card === null) {
+      return undefined;
+    }
+
+    register(draft.id, {
+      card,
+      focus: () => {
+        linkRef.current?.focus();
+      },
+    });
+
+    return () => {
+      register(draft.id, null);
+    };
+  };
 
   const actions: readonly ActionMenuItem<"unpublish">[] = [
     { id: "unpublish", label: t("articles.saveUnpublished"), icon: "eye-off" },
   ];
 
   return (
-    <article className={root()}>
+    <article ref={registerCard} className={root()}>
       <div className={inner()}>
         <div className={head()}>
           <span
@@ -97,7 +136,7 @@ const DraftCardContent = ({
               className: titleStyle(),
             })}
           >
-            <Link href={href} variant="stretched">
+            <Link ref={linkRef} href={href} variant="stretched">
               {title}
             </Link>
           </h3>

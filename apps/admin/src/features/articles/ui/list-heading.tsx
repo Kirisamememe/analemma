@@ -5,7 +5,7 @@ import { typography } from "@analemma/ui/typography";
 
 const listHeading = tv({
   slots: {
-    root: "flex min-w-0 items-baseline gap-2",
+    root: "flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1",
     title: "wrap-anywhere",
     note: "text-fg-muted tabular-nums",
     aside: "ms-auto text-fg-muted",

@@ -137,7 +137,7 @@ describe("useSaveDraftUnpublished", () => {
     ).toHaveLength(1);
   });
 
-  test("通信に失敗したら、下書きと記事の両方の一覧を取り直す", async () => {
+  test("保存に失敗したら、下書きと記事の両方の一覧を取り直す", async () => {
     const server = createArticleRoutes({
       articles: [{ title: "Target", datetime: "2026-12-02T01:00:00Z" }],
     });

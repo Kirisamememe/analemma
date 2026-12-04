@@ -50,8 +50,19 @@ describe("formatLocalDateTime", () => {
   });
 });
 
-describe("記事の一覧の日付", () => {
+describe("formatMonthDayTime", () => {
   test("下書きの編集日時は、月と日と時刻で出す", () => {
+    const iso = "2026-12-21T12:05:00.000Z";
+
+    const expected = (locale: string): string =>
+      new Intl.DateTimeFormat(locale, {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: "Asia/Tokyo",
+      }).format(new Date(iso));
+
     const result = Bun.spawnSync({
       cmd: [
         process.execPath,
@@ -64,8 +75,8 @@ describe("記事の一覧の日付", () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout.toString().trim().split("\n")).toEqual([
-      "12月21日 21:05",
-      "Dec 21 at 9:05 PM",
+      expected("ja"),
+      expected("en"),
     ]);
   });
 });

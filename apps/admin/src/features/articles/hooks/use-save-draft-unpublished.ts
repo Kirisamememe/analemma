@@ -1,4 +1,7 @@
-import { useShowToast } from "@analemma/ui/primitives/overlays";
+import {
+  useFailureToast,
+  useShowToast,
+} from "@analemma/ui/primitives/overlays";
 
 import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
@@ -15,14 +18,21 @@ type DraftsOutput = ApiOutputs["admin"]["articles"]["drafts"];
 type Options = {
   /** 非公開として保存する下書きの ID。 */
   readonly id: string;
-  /** 知らせに出す下書きの題。 */
+  /** 知らせに出す下書きのタイトル。 */
   readonly title: string;
+  /** 下書きを棚から外す直前に呼ぶ関数(focus の退避に使う)。 */
+  readonly onBeforeRemove?: () => void;
 };
 
 /** 下書きを非公開の記事として保存し、棚のキャッシュと記事の一覧をそろえる。 */
-export const useSaveDraftUnpublished = ({ id, title }: Options) => {
+export const useSaveDraftUnpublished = ({
+  id,
+  title,
+  onBeforeRemove,
+}: Options) => {
   const t = useTranslate();
   const showToast = useShowToast();
+  const failure = useFailureToast(id);
   const { refresh, update } = useApiCache();
   const { api } = useAppContext();
 
@@ -30,18 +40,18 @@ export const useSaveDraftUnpublished = ({ id, title }: Options) => {
     send: () => unpublishArticle(api, id),
     onSuccess: async ({ _tag }) => {
       if (_tag === "NotFound") {
+        onBeforeRemove?.();
         await refresh(DRAFTS_QUERY_KEY);
-        showToast({ tone: "danger", message: t("articles.gone", { title }) });
+        failure.show(t("articles.gone", { title }));
 
         return;
       }
 
-      await Promise.all([
-        update<DraftsOutput>(DRAFTS_QUERY_KEY, ({ drafts }) => ({
-          drafts: drafts.filter((item) => item.id !== id),
-        })),
-        refresh(ARTICLES_QUERY_KEY),
-      ]);
+      await refresh(ARTICLES_QUERY_KEY);
+      onBeforeRemove?.();
+      await update<DraftsOutput>(DRAFTS_QUERY_KEY, ({ drafts }) => ({
+        drafts: drafts.filter((item) => item.id !== id),
+      }));
       showToast({
         tone: "success",
         message: t("articles.savedUnpublished", { title }),
@@ -52,16 +62,14 @@ export const useSaveDraftUnpublished = ({ id, title }: Options) => {
         refresh(DRAFTS_QUERY_KEY),
         refresh(ARTICLES_QUERY_KEY),
       ]); // 保存してから応答だけが失敗したときも、一覧を合わせる
-      showToast({
-        tone: "danger",
-        message: t("articles.saveUnpublishedFailed", { title }),
-      });
+      failure.show(t("articles.saveUnpublishedFailed", { title }));
     },
   });
 
   return {
     isPending: saving.isPending,
     save: () => {
+      failure.close();
       saving.mutate();
     },
   };
