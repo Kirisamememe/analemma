@@ -33,9 +33,9 @@ const GROUPS = [
   {
     heading: "navigation.content",
     items: [
-      { to: "/page-modules", label: "pageModules.title", icon: "file-text" },
       { to: "/articles", label: "articles.title", icon: "newspaper" },
       { to: "/images", label: "images.title", icon: "image" },
+      { to: "/page-modules", label: "pageModules.title", icon: "file-text" },
     ],
   },
   {
