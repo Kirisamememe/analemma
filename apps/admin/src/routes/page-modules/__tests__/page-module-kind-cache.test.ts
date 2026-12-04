@@ -196,13 +196,15 @@ test("期限後に必須項目が増えたとき、未編集の作成フォー�
   await userEvent.click(await openPicker());
   await findTitle();
   expect(screen.queryByRole("textbox", { name: "リード文" })).toBeNull();
-  titleField().focus();
+  const title = titleField();
+  title.focus();
 
   held.resolve({ output: updatedKind });
 
   const lead = await screen.findByRole("textbox", { name: "リード文" });
 
-  expect(document.activeElement === titleField()).toBe(true);
+  expect(titleField() === title).toBe(true);
+  expect(document.activeElement === title).toBe(true);
   await userEvent.type(lead, "更新後の項目");
   await userEvent.type(screen.getByRole("textbox", { name: "slug" }), "intro");
   await userEvent.type(titleField(), "はじめに");
@@ -329,4 +331,24 @@ test("別のタブで保存した選択値を古い定義で表示できない�
   await userEvent.type(await findTitle(), "の下書き");
   await save();
   await expectSavedDraft(server, { style: "new" });
+});
+
+test("編集中の期限後の更新で項目の定義が変わらなければ、入力を控える案内は出さない", async () => {
+  const { pending } = await reopenWithPendingDefinition();
+  const title = titleField();
+
+  await userEvent.type(title, "の下書き");
+
+  pending.resolve({
+    output: {
+      ...kind,
+      label: "プロフィール",
+      fields: structuredClone(kind.fields),
+    },
+  });
+
+  await screen.findByText("種類:プロフィール");
+  expect(screen.queryByText(/入力を手元に控えて/v)).toBeNull();
+  expect(titleField() === title).toBe(true);
+  expect(title.value).toBe("紹介の下書き");
 });
