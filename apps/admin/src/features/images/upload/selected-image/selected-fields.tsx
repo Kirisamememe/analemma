@@ -1,5 +1,7 @@
 import { type ReactNode, useCallback, useSyncExternalStore } from "react";
 
+import { Separator } from "@analemma/ui/primitives/separator";
+
 import type { useUploadDialog } from "../hooks/use-upload-dialog";
 import type { ImageUpload } from "../logic/image-uploads";
 import { UploadImageFields } from "./upload-image-fields";
@@ -46,18 +48,21 @@ export const SelectedFields = ({
   };
 
   return (
-    <UploadImageFields
-      values={values}
-      tags={
-        <ImageTagEditor
-          key={upload.id}
-          target={{ changeDraft }}
-          selected={values.tags}
-          isReadOnly={metadata.isSaving}
-        />
-      }
-      isReadOnly={metadata.isSaving}
-      onChange={onChange}
-    />
+    <>
+      <Separator />
+      <UploadImageFields
+        values={values}
+        tags={
+          <ImageTagEditor
+            key={upload.id}
+            target={{ changeDraft }}
+            selected={values.tags}
+            isReadOnly={metadata.isSaving}
+          />
+        }
+        isReadOnly={metadata.isSaving}
+        onChange={onChange}
+      />
+    </>
   );
 };
