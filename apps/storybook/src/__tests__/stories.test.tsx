@@ -27,7 +27,9 @@ import * as featuresDeployTokensTokenValue from "../features/deploy-tokens/ui/to
 import * as featuresImagesImageDetail from "../features/images/detail/image-detail.stories";
 import * as featuresImagesInfoList from "../features/images/ui/info-list.stories";
 import * as assignedTag from "../features/images/ui/tags/assigned-tag.stories";
+import * as imageTagPopoverBody from "../features/images/ui/tags/image-tag-popover-body.stories";
 import * as featuresImagesImageCarousel from "../features/images/ui/upload/image-carousel.stories";
+import * as uploadFieldsSection from "../features/images/ui/upload/upload-fields-section.stories";
 import * as featuresImagesUploadNotice from "../features/images/ui/upload/upload-notice.stories";
 import * as featuresImagesImageViewer from "../features/images/ui/viewer/image-viewer.stories";
 import * as uploadImageFields from "../features/images/upload/selected-image/upload-image-fields.stories";
@@ -112,6 +114,10 @@ const MODULES = {
   "features/tags/dialogs/unpin-blocked-dialog.stories.tsx": unpinBlockedDialog,
   "routes/tags/tags-page.stories.ts": routesTagsPage,
   "features/images/ui/tags/assigned-tag.stories.ts": assignedTag,
+  "features/images/ui/tags/image-tag-popover-body.stories.tsx":
+    imageTagPopoverBody,
+  "features/images/ui/upload/upload-fields-section.stories.tsx":
+    uploadFieldsSection,
   "ui/primitives/navigation/scroll/scroll-view.stories.tsx":
     primitivesScrollView,
   "ui/primitives/graphics/count-badge.stories.ts": countBadge,
