@@ -423,8 +423,8 @@ test("削除の確認中に新しい項目が届きキャンセルで閉じる�
 
   await userEvent.click(button("ページモジュールを削除"));
   const dialog = await screen.findByRole("dialog");
-  pending.resolve({ output: updatedKind });
-  await screen.findByRole("dialog");
+  pending.resolve({ output: { ...updatedKind, label: "更新後の種類" } });
+  await screen.findByText("種類:更新後の種類");
   expect(screen.queryByRole("textbox", { name: "リード文" })).toBeNull();
 
   await userEvent.click(
