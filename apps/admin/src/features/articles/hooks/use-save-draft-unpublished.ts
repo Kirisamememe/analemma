@@ -1,0 +1,68 @@
+import { useShowToast } from "@analemma/ui/primitives/overlays";
+
+import type { ApiOutputs } from "@/api/api-types";
+import { useAppContext } from "@/api/app-context";
+import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
+import { unpublishArticle } from "@/features/articles/queries/article-actions";
+import {
+  ARTICLES_QUERY_KEY,
+  DRAFTS_QUERY_KEY,
+} from "@/features/articles/queries/articles-query";
+import { useTranslate } from "@/i18n/use-translate";
+
+type DraftsOutput = ApiOutputs["admin"]["articles"]["drafts"];
+
+type Options = {
+  /** 非公開として保存する下書きの ID。 */
+  readonly id: string;
+  /** 知らせに出す下書きの題。 */
+  readonly title: string;
+};
+
+/** 下書きを非公開の記事として保存し、棚のキャッシュと記事の一覧をそろえる。 */
+export const useSaveDraftUnpublished = ({ id, title }: Options) => {
+  const t = useTranslate();
+  const showToast = useShowToast();
+  const { refresh, update } = useApiCache();
+  const { api } = useAppContext();
+
+  const saving = useApiMutation({
+    send: () => unpublishArticle(api, id),
+    onSuccess: async ({ _tag }) => {
+      if (_tag === "NotFound") {
+        await refresh(DRAFTS_QUERY_KEY);
+        showToast({ tone: "danger", message: t("articles.gone", { title }) });
+
+        return;
+      }
+
+      await Promise.all([
+        update<DraftsOutput>(DRAFTS_QUERY_KEY, ({ drafts }) => ({
+          drafts: drafts.filter((item) => item.id !== id),
+        })),
+        refresh(ARTICLES_QUERY_KEY),
+      ]);
+      showToast({
+        tone: "success",
+        message: t("articles.savedUnpublished", { title }),
+      });
+    },
+    onError: () => {
+      void Promise.all([
+        refresh(DRAFTS_QUERY_KEY),
+        refresh(ARTICLES_QUERY_KEY),
+      ]); // 保存してから応答だけが失敗したときも、一覧を合わせる
+      showToast({
+        tone: "danger",
+        message: t("articles.saveUnpublishedFailed", { title }),
+      });
+    },
+  });
+
+  return {
+    isPending: saving.isPending,
+    save: () => {
+      saving.mutate();
+    },
+  };
+};

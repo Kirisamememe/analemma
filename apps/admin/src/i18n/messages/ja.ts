@@ -390,6 +390,17 @@ export const ja = {
   "listFilter.collapseTags": "タグを折りたたむ",
   "listFilter.tags": "タグで絞り込み",
   "listFilter.noTags": "該当するタグがありません",
+  "articleFilter.count": "{{count}}件",
+  "articles.drafts": "下書き",
+  "articles.draftsOrder": "最後に編集した順",
+  "articles.edited": "{{datetime}}に編集",
+  "articles.resume": "続きを書く",
+  "articles.actions": "「{{title}}」の操作",
+  "articles.saveUnpublished": "非公開として保存",
+  "articles.savedUnpublished": "「{{title}}」を非公開として保存しました。",
+  "articles.saveUnpublishedFailed":
+    "「{{title}}」を非公開として保存できませんでした。もう一度試してください。",
+  "articles.gone": "「{{title}}」はもうありません。一覧を読み込み直しました。",
   "images.title": "画像",
   "images.description":
     "画像コンテンツの一覧、ドラッグ&ドロップでアップロード可能",

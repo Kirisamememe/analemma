@@ -49,3 +49,23 @@ describe("formatLocalDateTime", () => {
     expect(result.stdout.toString().trim()).toBe("2025/05/01");
   });
 });
+
+describe("記事の一覧の日付", () => {
+  test("下書きの編集日時は、月と日と時刻で出す", () => {
+    const result = Bun.spawnSync({
+      cmd: [
+        process.execPath,
+        "--eval",
+        'import { formatMonthDayTime } from "../format-date-time.ts"; for (const locale of ["ja", "en"]) console.log(formatMonthDayTime(locale, "2026-12-21T12:05:00.000Z"));',
+      ],
+      cwd: import.meta.dir,
+      env: { TZ: "Asia/Tokyo" },
+    });
+
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout.toString().trim().split("\n")).toEqual([
+      "12月21日 21:05",
+      "Dec 21 at 9:05 PM",
+    ]);
+  });
+});
