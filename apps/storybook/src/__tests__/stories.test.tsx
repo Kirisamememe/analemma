@@ -43,6 +43,7 @@ import * as featuresPageModulesContentGroup from "../features/page-modules/ui/co
 import * as imageFieldPanel from "../features/page-modules/ui/image-field-panel.stories";
 import * as pageModuleKindGuide from "../features/page-modules/ui/kind-guide.stories";
 import * as unpinBlockedDialog from "../features/tags/dialogs/unpin-blocked-dialog.stories";
+import * as routesArticlesPage from "../routes/articles/articles-page.stories";
 import * as routesEnrollPage from "../routes/auth/enroll-page.stories";
 import * as routesLoginPage from "../routes/auth/login-page.stories";
 import * as routesDeployTokensPage from "../routes/deploy-tokens/deploy-tokens-page.stories";
@@ -169,6 +170,7 @@ const MODULES = {
   "routes/page-modules/page-modules-page.stories.ts": routesPageModulesPage,
   "routes/images/viewer/image-viewer-page.stories.ts": routesImageViewerPage,
   "routes/images/images-page.stories.ts": routesImagesPage,
+  "routes/articles/articles-page.stories.ts": routesArticlesPage,
   "ui/layout/app-shell.stories.tsx": layoutAppShell,
   "ui/layout/center.stories.tsx": layoutCenter,
   "ui/layout/cluster.stories.tsx": layoutCluster,

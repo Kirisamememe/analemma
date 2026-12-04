@@ -507,6 +507,16 @@ export const en = {
   // ---------------------------------------------
   // 記事
   // ---------------------------------------------
+  "articles.title": "Articles",
+  "articles.description": "Published, unpublished, and draft articles",
+  "articles.write": "New article",
+  "articles.published": "Published",
+  "articles.order": "Sort by",
+  "articles.writtenOrder": "Written date",
+  "articles.publishedOrder": "Published date",
+  "articles.loadFailed": "Could not load articles",
+  "articles.draftsLoadFailed": "Could not load drafts",
+  "articles.tagsLoadFailed": "Could not load tags",
   "articles.count": "{{count}}",
   "articles.drafts": "Drafts",
   "articles.draftsOrder": "Last edited first",

@@ -466,6 +466,16 @@ export const zhHans = {
   // ---------------------------------------------
   // 記事
   // ---------------------------------------------
+  "articles.title": "文章",
+  "articles.description": "已写文章与草稿列表",
+  "articles.write": "写文章",
+  "articles.published": "已公开",
+  "articles.order": "排序",
+  "articles.writtenOrder": "按写作时间",
+  "articles.publishedOrder": "按公开时间",
+  "articles.loadFailed": "无法加载文章",
+  "articles.draftsLoadFailed": "无法加载草稿",
+  "articles.tagsLoadFailed": "无法加载标签",
   "articles.count": "{{count}} 篇",
   "articles.drafts": "草稿",
   "articles.draftsOrder": "按最后编辑时间排序",

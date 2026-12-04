@@ -512,6 +512,16 @@ export const ja = {
   // ---------------------------------------------
   // 記事
   // ---------------------------------------------
+  "articles.title": "記事",
+  "articles.description": "書いた記事と、書きかけの下書きの一覧",
+  "articles.write": "記事を書く",
+  "articles.published": "公開中",
+  "articles.order": "並べ替え",
+  "articles.writtenOrder": "執筆順",
+  "articles.publishedOrder": "公開順",
+  "articles.loadFailed": "記事を読み込めませんでした",
+  "articles.draftsLoadFailed": "下書きを読み込めませんでした",
+  "articles.tagsLoadFailed": "タグを読み込めませんでした",
   "articles.count": "{{count}}件",
   "articles.drafts": "下書き",
   "articles.draftsOrder": "最後に編集した順",
