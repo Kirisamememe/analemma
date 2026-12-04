@@ -7,7 +7,7 @@ import { ScrollView } from "@analemma/ui/primitives/navigation";
 import { Popover } from "@analemma/ui/primitives/overlays";
 
 import {
-  shownStatuses,
+  statusOptions,
   filterSummary,
   type StatusCount,
 } from "./logic/filter-popover";
@@ -41,6 +41,15 @@ export type StatusSelection<Status extends string> = {
 type Props<Status extends string> = {
   /** 状態ごとの件数(画面に出す順)。 */
   statuses: readonly StatusCount<Status>[];
+  /** 集計を待つ間にボタンに残す状態別の件数と一致条件。 */
+  previousSummary?:
+    | {
+        /** 直前の状態別の件数。 */
+        statuses: readonly StatusCount<Status>[];
+        /** 直前の一致条件。 */
+        match: TagMatch | undefined;
+      }
+    | undefined;
   /** チェックしている状態と選び直す操作。 */
   selection: StatusSelection<Status>;
   /** 件数の文言(「4件」「113枚」)。 */
@@ -58,6 +67,7 @@ type Props<Status extends string> = {
 /** 状態とタグの一致条件を並べたボタンと、それを選び直したり解除したりする Popover。 */
 export const FilterPopover = <Status extends string>({
   statuses,
+  previousSummary,
   selection,
   countLabel,
   tags,
@@ -70,7 +80,8 @@ export const FilterPopover = <Status extends string>({
   const [open, setOpen] = useState(defaultOpen);
   const { selected } = selection;
 
-  const match = tags?.match;
+  const match =
+    previousSummary === undefined ? tags?.match : previousSummary.match;
 
   const matchLabel =
     match === undefined
@@ -78,21 +89,14 @@ export const FilterPopover = <Status extends string>({
       : t(match === "any" ? "listFilter.anyTag" : "listFilter.allTags");
 
   const summary = filterSummary({
-    statuses,
+    statuses: previousSummary?.statuses ?? statuses,
     selected,
     match: matchLabel,
     locale,
   });
 
-  const shown = shownStatuses(statuses, selected);
-  const hasStatuses = shown.length > 0;
+  const hasStatuses = statuses.length > 0;
   const hasConditions = hasStatuses || tags !== undefined;
-
-  const statusOptions = shown.map(({ status, label, count }) => ({
-    value: status,
-    label,
-    detail: count === undefined ? undefined : countLabel(count),
-  }));
 
   const matchDetail = (option: TagMatch) => {
     const count = tags?.counts[option];
@@ -134,7 +138,7 @@ export const FilterPopover = <Status extends string>({
     <FilterSection heading={t("listFilter.status")}>
       <CheckboxList
         label={t("listFilter.status")}
-        options={statusOptions}
+        options={statusOptions({ statuses, selected }, countLabel)}
         value={selected}
         onChange={selection.onSelect}
       />

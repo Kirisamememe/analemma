@@ -10,27 +10,56 @@ export type CountedImages = {
   counts: ApiOutputs["admin"]["images"]["counts"];
 };
 
-/** 現在の条件でも使える枚数を返す。 */
+/** 集計を待つ間、ボタンに残す内訳。 */
+export type PreviousSummary = {
+  /** 直前の状態別の枚数。 */
+  byStatus: CountedImages["counts"]["byStatus"];
+  /** 直前にボタンに表示した一致条件。 */
+  match: CountedImages["filter"]["match"];
+};
+
+type CountState = {
+  /** 直前に届いた集計。 */
+  last: CountedImages | undefined;
+  /** 新しい集計を待っているか。 */
+  loading: boolean;
+};
+
+/** 現在の条件でも使える枚数と、ボタンだけに残す内訳を返す。 */
 export const availableImageCounts = (
   { tags, match, statuses }: CountedImages["filter"],
-  last: CountedImages | undefined,
+  { last, loading }: CountState,
 ) => {
   if (!last) return {};
 
   const { filter: previous, counts } = last;
 
-  if (!sameNormalizedTagFilter({ tags: previous.tags }, { tags })) {
-    return {};
+  const sameTags = sameNormalizedTagFilter({ tags: previous.tags }, { tags });
+
+  const matchCounts =
+    sameTags && sameNormalizedStatuses(previous.statuses, statuses)
+      ? counts
+      : undefined;
+
+  if (sameTags && previous.match === match) {
+    return { byStatus: counts.byStatus, matchCounts };
   }
 
+  if (loading) {
+    const multiple = Array.isArray(previous.tags) && previous.tags.length > 1;
+
+    const previousSummary: PreviousSummary = {
+      byStatus: counts.byStatus,
+      match: multiple ? (previous.match ?? "any") : undefined,
+    };
+
+    return { previousSummary, matchCounts };
+  }
+
+  if (!sameTags) return {};
+
   return {
-    byStatus: previous.match === match ? counts.byStatus : undefined,
-    pendingStatuses:
-      previous.match === match
-        ? undefined
-        : counts.byStatus.map(({ status }) => status),
-    matchCounts: sameNormalizedStatuses(previous.statuses, statuses)
-      ? counts
-      : undefined,
+    pendingStatuses: counts.byStatus.map(({ status }) => status),
+    matchCounts,
   };
 };

@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import { imageListStatus } from "@analemma/contract";
 
+import type { PreviousSummary } from "./logic/available-image-counts";
+
 import type { ApiOutputs } from "@/api/api-types";
 import {
   FilterPopover,
@@ -40,7 +42,9 @@ type Props = {
   matchCounts: Pick<ImageCounts, "any" | "all"> | undefined;
   /** 状態別の枚数。 */
   byStatus: ImageCounts["byStatus"] | undefined;
-  /** 一致条件の切り替え中に件数なしで残す状態。 */
+  /** 集計中にボタンに残す内訳。 */
+  previousSummary: PreviousSummary | undefined;
+  /** 一致条件の集計に失敗したときに件数なしで残す状態。 */
   pendingStatuses?: ImageListOptions["statuses"];
   /** 選んでいる状態。 */
   selected: ImageListOptions["statuses"];
@@ -62,6 +66,7 @@ export const FilterConditions = ({
   match,
   matchCounts,
   byStatus,
+  previousSummary,
   pendingStatuses,
   selected,
   loadingStatuses,
@@ -80,8 +85,10 @@ export const FilterConditions = ({
     onChange((current) => ({ ...current, statuses }));
   };
 
+  const summaryCounts = byStatus ?? previousSummary?.byStatus;
+
   const counts =
-    byStatus === undefined
+    summaryCounts === undefined
       ? imageListStatus.options.flatMap((status) =>
           (selected?.includes(status) ?? false) ||
           (pendingStatuses?.includes(status) ?? false)
@@ -91,8 +98,19 @@ export const FilterConditions = ({
       : imageListStatus.options.map((status) => ({
           status,
           label: t(LABELS[status]),
-          count: byStatus.find((entry) => entry.status === status)?.count ?? 0,
+          count:
+            summaryCounts.find((entry) => entry.status === status)?.count ?? 0,
         }));
+
+  const statuses =
+    previousSummary === undefined
+      ? counts
+      : counts.map(({ status, label }) => ({ status, label }));
+
+  const summary =
+    previousSummary === undefined
+      ? undefined
+      : { statuses: counts, match: previousSummary.match };
 
   const tags = multiple
     ? {
@@ -110,7 +128,8 @@ export const FilterConditions = ({
   const filters = (
     <>
       <FilterPopover
-        statuses={counts}
+        statuses={statuses}
+        previousSummary={summary}
         selection={{ selected: selected ?? NONE, onSelect }}
         countLabel={(count) => t("imageFilter.count", { count })}
         tags={tags}

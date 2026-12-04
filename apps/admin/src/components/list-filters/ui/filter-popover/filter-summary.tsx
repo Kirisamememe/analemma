@@ -1,11 +1,14 @@
-import { Fragment, type ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
+import { summaryParts } from "@/components/list-filters/logic/summary-parts";
+
 const filterSummary = tv({
   slots: {
     root: "block min-w-0 truncate text-fg-muted",
+    part: "inline-block overflow-clip align-top",
     item: "",
     detail: "tabular-nums",
     separator: "mx-2 inline-flex h-lh items-center align-top",
@@ -42,38 +45,99 @@ export const FilterSummary = ({
   items,
   activeLabel,
 }: FilterSummaryProps): ReactNode => {
-  const { root, separator, rule, detail } = filterSummary();
+  const { root, part, separator, rule, detail } = filterSummary();
+  const [previous, setPrevious] = useState(items);
+  const parts = summaryParts(previous, items);
 
-  const entries = items.map((item, index) => ({
-    ...item,
-    separated: index > 0,
-    active: item.active === true,
-    note: item.active === true ? activeLabel : undefined,
-  }));
+  const animate = (row: HTMLSpanElement | null) => {
+    if (!row || previous === items) return;
+
+    const changes = Array.from(row.children).flatMap((element, index) => {
+      const entry = parts[index];
+
+      if (!entry || (!entry.entering && !entry.exiting)) return [];
+
+      const width = element.getBoundingClientRect().width;
+
+      return width > 0 ? [{ element, width, exiting: entry.exiting }] : [];
+    });
+
+    if (
+      changes.length === 0 ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setPrevious(items);
+      return;
+    }
+
+    const animations = changes.map(({ element, width, exiting }) =>
+      element.animate(
+        [
+          { width: "0px", opacity: 0 },
+          { width: `${width}px`, opacity: 1 },
+        ],
+        {
+          duration: 280,
+          easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+          direction: exiting ? "reverse" : "normal",
+          fill: "both",
+        },
+      ),
+    );
+
+    let active = true;
+
+    void Promise.allSettled(
+      animations.map((animation) => animation.finished),
+    ).finally(() => {
+      if (active) setPrevious(items);
+    });
+
+    return () => {
+      active = false;
+
+      for (const animation of animations) animation.cancel();
+    };
+  };
+
+  const entries = parts.map(({ key, item, exiting }) => {
+    const active = item?.active === true;
+
+    const content =
+      item === undefined ? (
+        <span className={separator()}>
+          <span className={rule()} />
+        </span>
+      ) : (
+        <span className={filterSummary({ active }).item()}>
+          {item.label}
+          {item.detail !== undefined && (
+            <>
+              {" "}
+              <span className={detail()}>{item.detail}</span>
+            </>
+          )}
+          {active && <span className="sr-only">{` ${activeLabel}`}</span>}
+        </span>
+      );
+
+    return (
+      <span
+        key={key}
+        aria-hidden={exiting || item === undefined}
+        className={part()}
+      >
+        {content}
+      </span>
+    );
+  });
 
   return (
-    <span className={typography({ role: "caption", className: root() })}>
-      {entries.map((entry) => (
-        <Fragment key={entry.id}>
-          {entry.separated && (
-            <span aria-hidden="true" className={separator()}>
-              <span className={rule()} />
-            </span>
-          )}
-          <span className={filterSummary({ active: entry.active }).item()}>
-            {entry.label}
-            {entry.detail !== undefined && (
-              <>
-                {" "}
-                <span className={detail()}>{entry.detail}</span>
-              </>
-            )}
-            {entry.note !== undefined && (
-              <span className="sr-only">{` ${entry.note}`}</span>
-            )}
-          </span>
-        </Fragment>
-      ))}
+    <span
+      ref={animate}
+      className={typography({ role: "caption", className: root() })}
+    >
+      {entries}
     </span>
   );
 };

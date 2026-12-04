@@ -317,6 +317,14 @@ const pathWithTags = (...names: string[]) => {
   );
 };
 
+export const UpdatingCounts: Story = {
+  args: {
+    path: pathWithTags("山", "夕景"),
+    /** 「旅」で変換中と変換失敗の画像も一覧に加わる server。 */
+    createRoutes: () => createImageRoutes(taggedLibrary).routes,
+  },
+};
+
 const labels = (canvas: HTMLElement) =>
   RESOURCES[toLocale(canvas.ownerDocument.documentElement.lang)].translation;
 
@@ -424,16 +432,19 @@ export const LoadingWithoutMatchingImages: Story = {
       name: text["images.title"],
     });
 
+    const button = await canvas.findByRole("button", {
+      name: startsWith(text["listFilter.conditions"]),
+    });
+
+    const summary = button.textContent;
     (
       await canvas.findByRole("button", { name: text["listFilter.untagged"] })
     ).click();
     await canvas.findByText(text["images.loading"]);
     await expect(
-      await canvas.findByText(text["imageFilter.loadingStatus"]),
-    ).toBeVisible();
-    await expect(
-      canvas.getByRole("button", { name: text["listFilter.conditions"] }),
-    ).toBeVisible();
+      canvas.queryByText(text["imageFilter.loadingStatus"]),
+    ).toBeNull();
+    await expect(button.textContent).toBe(summary);
     await expect(
       canvas.queryByRole("list", { name: text["images.title"] }),
     ).toBeNull();

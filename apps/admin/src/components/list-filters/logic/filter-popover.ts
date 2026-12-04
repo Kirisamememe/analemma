@@ -13,7 +13,7 @@ export type StatusCount<Status extends string> = {
 };
 
 /** 1件以上あるか、件数が未取得か、チェックしている状態。 */
-export const shownStatuses = <Status extends string>(
+const shownStatuses = <Status extends string>(
   statuses: readonly StatusCount<Status>[],
   selected: readonly Status[],
 ): StatusCount<Status>[] =>
@@ -21,6 +21,18 @@ export const shownStatuses = <Status extends string>(
     ({ status, count }) =>
       count === undefined || count > 0 || selected.includes(status),
   );
+
+/** Popover に並べる状態の選択肢。 */
+export const statusOptions = <Status extends string>(
+  { statuses, selected }: Pick<SummarySource<Status>, "statuses" | "selected">,
+  countLabel: (count: number) => string,
+) =>
+  statuses.map(({ status, label, count }) => ({
+    value: status,
+    label,
+    detail: count === undefined ? undefined : countLabel(count),
+    isDisabled: count === 0 && !selected.includes(status),
+  }));
 
 /** ボタンに並べる条件の出どころ。 */
 type SummarySource<Status extends string> = {

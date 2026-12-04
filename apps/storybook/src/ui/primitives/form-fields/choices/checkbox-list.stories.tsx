@@ -37,3 +37,12 @@ type Story = StoryObj<typeof meta>;
 export const Unchecked: Story = {};
 
 export const Checked: Story = { args: { value: ["published"] } };
+
+export const DisabledOption: Story = {
+  args: {
+    options: [
+      ...meta.args.options,
+      { value: "failed", label: "変換失敗", detail: "0枚", isDisabled: true },
+    ],
+  },
+};

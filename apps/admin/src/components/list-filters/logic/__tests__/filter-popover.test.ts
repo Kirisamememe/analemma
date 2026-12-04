@@ -1,23 +1,36 @@
 import { describe, expect, test } from "bun:test";
 
-import { shownStatuses, filterSummary } from "../filter-popover";
+import { statusOptions, filterSummary } from "../filter-popover";
 
 const statuses = [
   { status: "published", label: "公開中", count: 4 },
   { status: "unpublished", label: "非公開", count: 0 },
 ] as const;
 
-describe("shownStatuses", () => {
-  test("1件も無い状態は出さない", () => {
-    expect(shownStatuses(statuses, []).map(({ status }) => status)).toEqual([
-      "published",
-    ]);
-  });
+describe("statusOptions", () => {
+  test("すべての状態を並べ、0件で未選択の状態だけを無効にする", () => {
+    const options = statusOptions(
+      {
+        statuses: [...statuses, { status: "failed", label: "変換失敗" }],
+        selected: [],
+      },
+      String,
+    );
 
-  test("1件も無くても、チェックしている状態は出す", () => {
+    expect(options).toEqual([
+      { value: "published", label: "公開中", detail: "4", isDisabled: false },
+      { value: "unpublished", label: "非公開", detail: "0", isDisabled: true },
+      {
+        value: "failed",
+        label: "変換失敗",
+        detail: undefined,
+        isDisabled: false,
+      },
+    ]);
     expect(
-      shownStatuses(statuses, ["unpublished"]).map(({ status }) => status),
-    ).toEqual(["published", "unpublished"]);
+      statusOptions({ statuses, selected: ["unpublished"] }, String)[1]
+        ?.isDisabled,
+    ).toBe(false);
   });
 });
 
@@ -45,6 +58,19 @@ describe("filterSummary", () => {
         locale: "ja",
       }).map(({ id }) => id),
     ).toEqual(["published"]);
+  });
+
+  test("件数がまだ届いていない状態は名前を残す", () => {
+    expect(
+      filterSummary({
+        statuses: [{ status: "failed", label: "変換失敗" }],
+        selected: [],
+        match: undefined,
+        locale: "ja",
+      }),
+    ).toEqual([
+      { id: "failed", label: "変換失敗", active: false, detail: undefined },
+    ]);
   });
 
   test("件数は、画面の言語の書き方で区切る", () => {
