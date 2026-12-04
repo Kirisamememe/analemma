@@ -527,6 +527,7 @@ export const en = {
   "articles.savedUnpublished": "“{{title}}” was saved as unpublished.",
   "articles.saveUnpublishedFailed":
     "Could not save “{{title}}” as unpublished. Please try again.",
+  "articles.newArticleTitle": "New article",
   "articles.gone": "“{{title}}” no longer exists. The list was reloaded.",
   "articles.unpublished": "Unpublished",
   "articles.publish": "Publish",

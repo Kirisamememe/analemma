@@ -36,6 +36,7 @@ export type FakeArticleState = {
 };
 
 type ArticlePath =
+  | "admin/articles/create"
   | "admin/articles/list"
   | "admin/articles/drafts"
   | "admin/articles/publish"
@@ -189,6 +190,36 @@ export const createArticleRoutes = ({
       return { output: toSummary(next) };
     };
 
+  const createDraft = (
+    input: FakeInput<"admin/articles/create">,
+  ): ArticleReplies["admin/articles/create"] => {
+    if (articles.some(({ slug }) => slug === input.slug)) {
+      return { error: "SLUG_TAKEN" };
+    }
+
+    const moment = now();
+
+    const created: FakeArticle = {
+      id: idOf(articles.length),
+      slug: input.slug,
+      title: input.title,
+      datetime: input.datetime,
+      coverImageId: input.coverImageId,
+      summary: input.summary,
+      tags: [],
+      status: "draft",
+      publishedAt: null,
+      createdAt: moment,
+      updatedAt: moment,
+      cover: null,
+      opening: "",
+    };
+
+    articles = [...articles, created];
+
+    return { output: { ...toSummary(created), body: input.body } };
+  };
+
   const routes = {
     "admin/session/get": () => ({
       output: { expiresAt: SESSION_EXPIRES_AT },
@@ -218,6 +249,7 @@ export const createArticleRoutes = ({
           .flatMap((article) => toDraft(article)),
       },
     }),
+    "admin/articles/create": createDraft,
     "admin/articles/publish": setStatus("published"),
     "admin/articles/unpublish": setStatus("unpublished"),
   } satisfies FakeRoutes;
