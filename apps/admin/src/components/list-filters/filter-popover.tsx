@@ -8,13 +8,13 @@ import { Popover } from "@analemma/ui/primitives/overlays";
 
 import {
   shownStatuses,
-  statusSummary,
+  filterSummary,
   type StatusCount,
-} from "./logic/status-filter";
-import { FilterAction } from "./ui/status/filter-action";
-import { FilterBreakdown } from "./ui/status/filter-breakdown";
-import { FilterSection } from "./ui/status/filter-section";
-import { FilterTrigger } from "./ui/status/filter-trigger";
+} from "./logic/filter-popover";
+import { FilterAction } from "./ui/filter-popover/filter-action";
+import { FilterBreakdown } from "./ui/filter-popover/filter-breakdown";
+import { FilterSection } from "./ui/filter-popover/filter-section";
+import { FilterTrigger } from "./ui/filter-popover/filter-trigger";
 
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
@@ -59,7 +59,7 @@ type Props<Status extends string> = {
 const NOTHING_SELECTED: readonly never[] = [];
 
 /** 状態とタグの一致条件を並べたボタンと、それを選び直したり解除したりする Popover。 */
-export const StatusFilter = <Status extends string>({
+export const FilterPopover = <Status extends string>({
   statuses,
   selection,
   countLabel,
@@ -80,7 +80,7 @@ export const StatusFilter = <Status extends string>({
       ? undefined
       : t(match === "any" ? "listFilter.anyTag" : "listFilter.allTags");
 
-  const summary = statusSummary({
+  const summary = filterSummary({
     statuses,
     selected,
     match: matchLabel,

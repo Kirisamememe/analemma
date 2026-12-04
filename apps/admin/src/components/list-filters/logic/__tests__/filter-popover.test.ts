@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { shownStatuses, statusSummary } from "../status-filter";
+import { shownStatuses, filterSummary } from "../filter-popover";
 
 const statuses = [
   { status: "published", label: "公開中", count: 4 },
@@ -21,10 +21,10 @@ describe("shownStatuses", () => {
   });
 });
 
-describe("statusSummary", () => {
+describe("filterSummary", () => {
   test("チェックしている状態だけを使っている条件(active)にし、表示する状態の名前と件数を並べる", () => {
     expect(
-      statusSummary({
+      filterSummary({
         statuses,
         selected: ["unpublished"],
         match: undefined,
@@ -38,7 +38,7 @@ describe("statusSummary", () => {
 
   test("1件も無く、チェックしていない状態は並べない", () => {
     expect(
-      statusSummary({
+      filterSummary({
         statuses,
         selected: [],
         match: undefined,
@@ -49,7 +49,7 @@ describe("statusSummary", () => {
 
   test("件数は、画面の言語の書き方で区切る", () => {
     expect(
-      statusSummary({
+      filterSummary({
         statuses: [{ status: "published", label: "Published", count: 12_345 }],
         selected: [],
         match: undefined,
@@ -60,7 +60,7 @@ describe("statusSummary", () => {
 
   test("タグの一致条件を、状態の後ろに並べる", () => {
     expect(
-      statusSummary({
+      filterSummary({
         statuses: statuses.slice(0, 1),
         selected: [],
         match: "いずれかのタグを含む",

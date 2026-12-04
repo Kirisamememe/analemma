@@ -2,12 +2,12 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, mock, test } from "bun:test";
 
-import type { StatusCount } from "../logic/status-filter";
 import {
-  StatusFilter,
+  FilterPopover,
   type StatusSelection,
   type TagMatchControl,
-} from "../status-filter";
+} from "../filter-popover";
+import type { StatusCount } from "../logic/filter-popover";
 
 import { renderWithI18n } from "@/testing/render-with-i18n";
 
@@ -51,7 +51,7 @@ const openFilter = async ({
     : undefined;
 
   renderWithI18n(
-    <StatusFilter
+    <FilterPopover
       countLabel={countLabel}
       filtered={selected.length > 0}
       selection={selection}
@@ -68,12 +68,12 @@ const openFilter = async ({
 const trigger = (): HTMLElement =>
   screen.getByRole("button", { name: /^Filter conditions/v });
 
-describe("StatusFilter", () => {
+describe("FilterPopover", () => {
   test("絞り込んでいないときは、解除を押せない", async () => {
     const user = userEvent.setup();
 
     renderWithI18n(
-      <StatusFilter
+      <FilterPopover
         countLabel={countLabel}
         filtered={false}
         selection={{ selected: [], onSelect: noop }}
@@ -98,7 +98,7 @@ describe("StatusFilter", () => {
     const clear = mock(noop);
 
     renderWithI18n(
-      <StatusFilter
+      <FilterPopover
         countLabel={countLabel}
         filtered
         selection={{ selected: ["unpublished"], onSelect: noop }}
@@ -129,7 +129,7 @@ describe("StatusFilter", () => {
     renderWithI18n(
       <>
         <button type="button">Outside</button>
-        <StatusFilter
+        <FilterPopover
           countLabel={countLabel}
           filtered
           statuses={STATUSES}
@@ -152,7 +152,7 @@ describe("StatusFilter", () => {
 
   test("チェックしている状態だけ、ボタンの読み上げに絞り込み中を添える", () => {
     renderWithI18n(
-      <StatusFilter
+      <FilterPopover
         countLabel={countLabel}
         filtered
         selection={{ selected: ["published"], onSelect: noop }}
