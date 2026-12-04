@@ -9,6 +9,7 @@ import {
 import { useFieldContext } from "./hooks/use-field-context";
 import { useFieldError } from "./hooks/use-field-error";
 import { useIsSubmitting } from "./hooks/use-is-submitting";
+import { useUncommittedInputField } from "./hooks/use-uncommitted-input-field";
 
 import { useTranslate } from "@/i18n/use-translate";
 
@@ -26,6 +27,7 @@ export const AppDateField = (props: AppDateFieldProps): ReactNode => {
   const value = useSelector(field.store, (state) => state.value);
   const errorMessage = useFieldError();
   const isSubmitting = useIsSubmitting();
+  const onUncommittedChange = useUncommittedInputField(field.name);
   const t = useTranslate();
 
   return (
@@ -41,6 +43,7 @@ export const AppDateField = (props: AppDateFieldProps): ReactNode => {
       name={field.name}
       onBlur={field.handleBlur}
       onChange={field.handleChange}
+      onUncommittedChange={onUncommittedChange}
       validationBehavior="aria"
       value={value ?? null}
     />

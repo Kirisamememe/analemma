@@ -1,4 +1,4 @@
-import { cleanup, screen, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test } from "bun:test";
 
@@ -131,4 +131,39 @@ test("作成直後の編集画面で完了の Dialog を開いたまま一覧へ
   history.push("/page-modules");
   await screen.findByRole("heading", { name: "ページモジュール" });
   expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("作成直後の完了 Dialog を閉じると、遷移先の編集画面の slug 欄へ focus が移る", async () => {
+  const server = createPageModuleRoutes({ kinds: [kind] });
+
+  renderApp({
+    path: "/page-modules/new",
+    routes: server.routes,
+  });
+
+  await userEvent.click(await button(kind.label));
+  await userEvent.type(
+    await screen.findByRole("textbox", { name: "slug" }),
+    "about",
+  );
+  await userEvent.type(
+    screen.getByRole("textbox", { name: "タイトル" }),
+    "紹介{Enter}",
+  );
+
+  const created = await dialog("ページモジュールを作成しました。");
+
+  await screen.findByRole("heading", {
+    name: "ページモジュールを編集",
+    hidden: true,
+  });
+  await userEvent.click(
+    within(created).getByRole("button", { name: "閉じる" }),
+  );
+
+  const slug = await screen.findByRole("textbox", { name: "slug" });
+
+  await waitFor(() => {
+    expect(document.activeElement).toBe(slug);
+  });
 });

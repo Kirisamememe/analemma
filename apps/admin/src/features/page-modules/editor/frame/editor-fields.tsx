@@ -13,8 +13,8 @@ type EditorFieldsProps = Pick<
   Editor,
   "form" | "fields" | "check" | "changed"
 > & {
-  /** 種類を選んで開いた直後か。 */
-  picked: boolean;
+  /** 先頭の入力欄の要素を受け取る ref callback。 */
+  firstInputRef?: ((input: HTMLInputElement | null) => void) | undefined;
   /** 保存のボタン。 */
   save: ReactNode;
 };
@@ -25,11 +25,16 @@ export const EditorFields = ({
   fields,
   check,
   changed,
-  picked,
+  firstInputRef,
   save,
 }: EditorFieldsProps): ReactNode => (
   <Stack gap={6}>
-    <PageFields form={form} check={check} changed={changed} picked={picked} />
+    <PageFields
+      form={form}
+      check={check}
+      changed={changed}
+      firstInputRef={firstInputRef}
+    />
     <ContentFields form={form} fields={fields} prefix="" changed={changed} />
     <Cluster justify="end">{save}</Cluster>
   </Stack>

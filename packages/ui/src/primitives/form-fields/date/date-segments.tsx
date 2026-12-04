@@ -1,4 +1,4 @@
-import { useContext, type ReactNode } from "react";
+import { useCallback, useContext, useRef, type ReactNode } from "react";
 import { useFocusWithin } from "react-aria";
 import {
   DateFieldStateContext,
@@ -12,11 +12,18 @@ import { typography } from "@analemma/ui/typography";
 type DateSegmentsProps = {
   /** focus が外れたときに呼ぶ関数。 */
   onBlur?: (incomplete: boolean) => void;
+  /** 未確定の入力の有無が変わったときに呼ぶ関数。 */
+  onUncommittedChange?: ((uncommitted: boolean) => void) | undefined;
 };
 
 /** キーボードで日付の segment を編集する入力。 */
-export const DateSegments = ({ onBlur }: DateSegmentsProps): ReactNode => {
+export const DateSegments = ({
+  onBlur,
+  onUncommittedChange,
+}: DateSegmentsProps): ReactNode => {
   const state = useContext(DateFieldStateContext);
+  const reported = useRef(false);
+  const callback = useRef(onUncommittedChange);
 
   const segments =
     state?.segments.filter((segment) => segment.isEditable) ?? [];
@@ -24,6 +31,22 @@ export const DateSegments = ({ onBlur }: DateSegmentsProps): ReactNode => {
   const incomplete =
     segments.some((segment) => segment.isPlaceholder) &&
     segments.some((segment) => !segment.isPlaceholder);
+
+  const syncCallback = (node: HTMLSpanElement | null): void => {
+    if (node !== null) callback.current = onUncommittedChange;
+  };
+
+  const syncUncommitted = useCallback(
+    (node: HTMLDivElement | null): void => {
+      const next = node !== null && incomplete;
+
+      if (reported.current === next) return;
+
+      reported.current = next;
+      callback.current?.(next);
+    },
+    [incomplete],
+  );
 
   const {
     focusWithinProps: { onBlur: blurWithin, onFocus: focusWithin },
@@ -34,11 +57,8 @@ export const DateSegments = ({ onBlur }: DateSegmentsProps): ReactNode => {
   });
 
   return (
-    <div
-      data-uncommitted-input={incomplete || undefined}
-      onBlur={blurWithin}
-      onFocus={focusWithin}
-    >
+    <div ref={syncUncommitted} onBlur={blurWithin} onFocus={focusWithin}>
+      <span aria-hidden="true" hidden ref={syncCallback} />
       <AriaDateInput
         className={fieldControl({
           className: [

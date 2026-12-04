@@ -37,14 +37,32 @@ export const BlockingStatusProvider = ({
     }
   }
 
-  const [controller] = useState<BlockingStatusController>(() => ({
-    show: (next) => {
-      setStatus(next);
-    },
-    clear: () => {
-      setStatus(undefined);
-    },
-  }));
+  const [controller] = useState<BlockingStatusController>(() => {
+    const targets: Array<() => boolean> = [];
+
+    return {
+      show: (next) => {
+        setStatus(next);
+      },
+      clear: () => {
+        setStatus(undefined);
+      },
+      registerFocusTarget: (focus) => {
+        targets.push(focus);
+
+        return () => {
+          const index = targets.lastIndexOf(focus);
+
+          if (index !== -1) targets.splice(index, 1);
+        };
+      },
+      focusTarget: () => {
+        for (let index = targets.length - 1; index >= 0; index -= 1) {
+          if (targets[index]?.() === true) return;
+        }
+      },
+    };
+  });
 
   const close = (isOpen: boolean): void => {
     if (isOpen || status === undefined || status.status === "pending") return;

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 
 import { Cluster, Heading, Stack } from "@analemma/ui/layout";
 import { EmptyState } from "@analemma/ui/patterns";
@@ -7,6 +7,7 @@ import { Button } from "@analemma/ui/primitives/button";
 import { useKinds } from "./hooks/use-kinds";
 import { KindRefreshNotice } from "./kind-refresh-notice";
 
+import { useBlockingStatus } from "@/components/blocking-status";
 import { QueryContent } from "@/components/query-content";
 import { useTranslate } from "@/i18n/use-translate";
 
@@ -19,7 +20,15 @@ type KindPickerProps = {
 /** 作るページモジュールの種類を選ぶ欄。 */
 export const KindPicker = ({ onSelect }: KindPickerProps): ReactNode => {
   const t = useTranslate();
+  const blockingStatus = useBlockingStatus();
   const query = useKinds();
+  const firstKind = useRef<HTMLButtonElement>(null);
+  const buttonRef = (index: number) => (index === 0 ? firstKind : undefined);
+
+  const restoreFocus = (): void => {
+    if (firstKind.current === null) blockingStatus.focusTarget();
+    else firstKind.current.focus();
+  };
 
   const refreshFailure =
     query._tag === "Loaded" ? query.refreshFailure : undefined;
@@ -27,7 +36,11 @@ export const KindPicker = ({ onSelect }: KindPickerProps): ReactNode => {
   return (
     <Stack gap={3}>
       {refreshFailure !== undefined && (
-        <KindRefreshNotice source="list" refreshFailure={refreshFailure} />
+        <KindRefreshNotice
+          source="list"
+          refreshFailure={refreshFailure}
+          onRestoreFocus={restoreFocus}
+        />
       )}
       <QueryContent
         failedTitle={t("pageModuleEditor.kindsLoadFailed")}
@@ -45,9 +58,10 @@ export const KindPicker = ({ onSelect }: KindPickerProps): ReactNode => {
             <Stack gap={3}>
               <Heading level={2}>{t("pageModuleEditor.chooseKind")}</Heading>
               <Cluster gap={2}>
-                {kinds.map((kind) => (
+                {kinds.map((kind, index) => (
                   <Button
                     key={kind.name}
+                    ref={buttonRef(index)}
                     onPress={() => {
                       onSelect(kind.name);
                     }}

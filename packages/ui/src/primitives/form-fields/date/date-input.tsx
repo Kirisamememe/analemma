@@ -15,6 +15,7 @@ export const DateInput = ({
   isRequired,
   onBlur,
   onChange,
+  onUncommittedChange,
   validationBehavior,
   isReadOnly,
   validate,
@@ -36,7 +37,10 @@ export const DateInput = ({
       validationBehavior={validationBehavior}
       value={value}
     >
-      <DateSegments onBlur={draft.onBlur} />
+      <DateSegments
+        onBlur={draft.onBlur}
+        onUncommittedChange={onUncommittedChange}
+      />
     </DateRoot>
   );
 };
