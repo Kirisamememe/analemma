@@ -33,6 +33,8 @@ import { wysiwygLooks } from "../wysiwyg/wysiwyg-looks";
 import { wysiwygTheme } from "../wysiwyg/wysiwyg-theme";
 import { blockInsertion } from "./block-insertion";
 import { type HeadingLevel, headingChange } from "./commands/heading-change";
+import { type LinkInput, linkInsertion } from "./commands/link-insertion";
+import { type InlineMark, markToggle } from "./commands/mark-toggle";
 import { indentKeys } from "./indent-keys";
 import { markKeys } from "./mark-keys";
 import { markdownLanguage } from "./markdown-language";
@@ -64,6 +66,12 @@ export type MarkdownEditor = {
   readonly isChanged: () => boolean;
   /** 保存した本文を知らせる。 */
   readonly markSaved: (saved: string) => void;
+  /** 選んだ範囲を行内の書式で囲むか、囲まれていれば記号を外す。 */
+  readonly toggleMark: (mark: InlineMark) => void;
+  /** 選んだ範囲をリンクに置き換える。 */
+  readonly insertLink: (input: LinkInput) => void;
+  /** 最後に操作したエディタで選んでいる文字を返す。 */
+  readonly selectedText: () => string;
   /** 最後に操作したエディタの、カーソルのある行か、その行を含むブロックの隣に、ブロックを差し込む。 */
   readonly insertBlock: (block: string) => void;
   /** 本文の中の位置へ、カーソルを移す。 */
@@ -256,6 +264,18 @@ export const createMarkdownEditor = ({
     isChanged: () => !source.state.doc.eq(saved.text),
     markSaved: (text) => {
       saved.text = source.state.toText(text);
+    },
+    toggleMark: (mark) => {
+      operate((state) => markToggle(state, mark));
+    },
+    insertLink: (input) => {
+      operate((state) => linkInsertion(state, input));
+    },
+    selectedText: () => {
+      const { state } = link.active();
+      const { from, to } = state.selection.main;
+
+      return state.sliceDoc(from, to);
     },
     insertBlock: (block) => {
       operate((state) => blockInsertion(state, block));
