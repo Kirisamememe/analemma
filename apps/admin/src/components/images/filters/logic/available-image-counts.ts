@@ -25,6 +25,10 @@ export const availableImageCounts = (
 
   return {
     byStatus: previous.match === match ? counts.byStatus : undefined,
+    pendingStatuses:
+      previous.match === match
+        ? undefined
+        : counts.byStatus.map(({ status }) => status),
     matchCounts: sameNormalizedStatuses(previous.statuses, statuses)
       ? counts
       : undefined,

@@ -59,6 +59,13 @@ export const updateImagePage =
         ? page.images.filter((image) => image.id !== id)
         : page.images.map((image) => (image.id === id ? update(image) : image));
 
+    if (
+      images.length === page.images.length &&
+      images.every((image, index) => image === page.images[index])
+    ) {
+      return page;
+    }
+
     return { ...page, images };
   };
 
@@ -115,7 +122,16 @@ type SettledImage = {
   readonly loaded: LoadedImage;
 };
 
-/** 画像を読んだ結果を、読み込んだ一覧と、画像を選ぶ Dialog の一覧に当てる。 */
+const refreshImageQueries = (
+  refresh: ReturnType<typeof useApiCache>["refresh"],
+): Promise<unknown[]> =>
+  Promise.all([
+    refresh(IMAGE_COUNTS_KEY, "active"),
+    refresh(FILTERED_IMAGES_KEY, "active"),
+    refresh(FILTERED_PICKER_KEY, "active"),
+  ]);
+
+/** 変換を終えた画像の結果を、読み込んだ一覧と、画像を選ぶ Dialog の一覧に当てる。 */
 export const settleImageLists = async (
   {
     updatePages,
@@ -128,13 +144,39 @@ export const settleImageLists = async (
   if (settle === undefined) return;
 
   await Promise.all([
-    refresh(IMAGE_COUNTS_KEY, "active"),
     updatePages({ prefix: IMAGES_QUERY_KEY }, settle),
     updatePages({ prefix: IMAGE_PICKER_KEY }, settle),
   ]);
 
+  await refreshImageQueries(refresh);
+};
+
+/** 読んだ画像で変換の終了や削除が分かったときだけ、読み込んだ一覧と集計に当てる。 */
+export const syncImageLists = async (
+  {
+    updatePages,
+    refresh,
+  }: Pick<ReturnType<typeof useApiCache>, "updatePages" | "refresh">,
+  { id, loaded }: SettledImage,
+): Promise<void> => {
+  const settle = settleListedImage(id, loaded);
+
+  if (settle === undefined) return;
+
+  let changed = loaded._tag === "Failed";
+
+  const apply = (page: ApiOutputs["admin"]["images"]["list"]) => {
+    const next = settle(page);
+
+    if (next !== page) changed = true;
+
+    return next;
+  };
+
   await Promise.all([
-    refresh(FILTERED_IMAGES_KEY, "active"),
-    refresh(FILTERED_PICKER_KEY, "active"),
+    updatePages({ prefix: IMAGES_QUERY_KEY }, apply),
+    updatePages({ prefix: IMAGE_PICKER_KEY }, apply),
   ]);
+
+  if (changed) await refreshImageQueries(refresh);
 };

@@ -179,13 +179,22 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
     name: "絞り込みの条件",
   });
 
-  await user.click(
-    await within(popover).findByRole("checkbox", { name: "公開中 2枚" }),
-  );
+  const published = await within(popover).findByRole("checkbox", {
+    name: "公開中 2枚",
+  });
+
+  dialog.mockClear();
+  status.mockClear();
+  footerActions.mockClear();
+
+  await user.click(published);
   await within(popover).findByRole("checkbox", {
     name: "公開中 2枚",
     checked: true,
   });
+  expect(dialog).not.toHaveBeenCalled();
+  expect(status).not.toHaveBeenCalled();
+  expect(footerActions).not.toHaveBeenCalled();
   await user.keyboard("{Escape}");
   filterPopover.mockClear();
   await user.click(screen.getByRole("radio", { name: "アップロード順" }));

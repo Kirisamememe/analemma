@@ -14,6 +14,7 @@ import {
   IMAGES_QUERY_KEY,
   prependImage,
   settleImageLists,
+  syncImageLists,
   settleListedImage,
 } from "../images-query";
 
@@ -263,4 +264,48 @@ test("変換を終えたら条件付きの一覧を無効にし、既定の一�
   }
 
   expect(client.getQueryState(original)?.isInvalidated).toBe(false);
+});
+
+test("syncImageLists は変換や削除のない通常の画像を読んだだけでは条件付きの一覧を無効にしない", async () => {
+  const { converting } = listedImages();
+  const published = { ...converting, status: "published" as const };
+  const initialPage = { images: [published], nextCursor: null };
+  const client = new QueryClient();
+
+  const { result } = renderHook(() => useApiCache(), {
+    wrapper: withQueryClient(client),
+  });
+
+  const sorted = imagesListKey({ order: "taken" });
+  const filtered = imagesListKey({ statuses: ["published"] });
+  const picker = imagePickerKey({ statuses: ["published"] });
+
+  for (const key of [sorted, filtered, picker]) {
+    client.setQueryData(key, {
+      pageParams: [undefined],
+      pages: [initialPage],
+    });
+  }
+
+  await syncImageLists(result.current, {
+    id: published.id,
+    loaded: { _tag: "Succeeded", data: published },
+  });
+
+  for (const key of [sorted, filtered, picker]) {
+    expect(client.getQueryState(key)?.isInvalidated).toBe(false);
+  }
+
+  await syncImageLists(result.current, {
+    id: published.id,
+    loaded: {
+      _tag: "Failed",
+      code: "NOT_FOUND",
+      error: new ORPCError("NOT_FOUND"),
+    },
+  });
+
+  for (const key of [sorted, filtered, picker]) {
+    expect(client.getQueryState(key)?.isInvalidated).toBe(true);
+  }
 });

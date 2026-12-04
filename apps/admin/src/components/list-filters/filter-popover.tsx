@@ -91,7 +91,7 @@ export const FilterPopover = <Status extends string>({
   const statusOptions = shown.map(({ status, label, count }) => ({
     value: status,
     label,
-    detail: countLabel(count),
+    detail: count === undefined ? undefined : countLabel(count),
   }));
 
   const matchDetail = (option: TagMatch) => {

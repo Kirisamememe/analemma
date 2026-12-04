@@ -9,16 +9,17 @@ export type StatusCount<Status extends string> = {
   /** 画面に出す名前。 */
   readonly label: string;
   /** 条件に合う件数。 */
-  readonly count: number;
+  readonly count?: number | undefined;
 };
 
-/** 1件以上あるか、チェックしている状態。 */
+/** 1件以上あるか、件数が未取得か、チェックしている状態。 */
 export const shownStatuses = <Status extends string>(
   statuses: readonly StatusCount<Status>[],
   selected: readonly Status[],
 ): StatusCount<Status>[] =>
   statuses.filter(
-    ({ status, count }) => count > 0 || selected.includes(status),
+    ({ status, count }) =>
+      count === undefined || count > 0 || selected.includes(status),
   );
 
 /** ボタンに並べる条件の出どころ。 */
@@ -46,7 +47,7 @@ export const filterSummary = <Status extends string>({
     ...shownStatuses(statuses, selected).map(({ status, label, count }) => ({
       id: status,
       label,
-      detail: number.format(count),
+      detail: count === undefined ? undefined : number.format(count),
       active: selected.includes(status),
     })),
     ...(match === undefined ? [] : [{ id: "match", label: match }]),

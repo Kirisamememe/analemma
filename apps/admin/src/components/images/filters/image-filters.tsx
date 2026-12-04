@@ -87,6 +87,13 @@ export const ImageFilters = ({
     }));
   };
 
+  const clearTags = () => {
+    onChange(({ order, statuses: currentStatuses }) => ({
+      order,
+      statuses: currentStatuses,
+    }));
+  };
+
   const selected = Array.isArray(options.tags) ? options.tags : [];
   const multiple = selected.length > 1;
 
@@ -108,7 +115,7 @@ export const ImageFilters = ({
         untagged={untagged}
         countLabel={(count) => t("imageFilter.count", { count })}
         onPick={pickTag}
-        onClear={onClear}
+        onClear={clearTags}
         allRef={all}
       />
     );
@@ -118,7 +125,10 @@ export const ImageFilters = ({
     ? tags._tag === "Loaded" && total !== undefined
     : tags._tag !== "Failed" && (last !== undefined || waitingForCounts);
 
-  const { byStatus, matchCounts } = availableImageCounts(filter, last);
+  const { byStatus, pendingStatuses, matchCounts } = availableImageCounts(
+    filter,
+    last,
+  );
 
   const conditions = (
     <FilterConditions
@@ -127,6 +137,7 @@ export const ImageFilters = ({
       matchCounts={matchCounts}
       order={options.order}
       byStatus={byStatus}
+      pendingStatuses={pendingStatuses}
       selected={statuses}
       loadingStatuses={waitingForCounts && byStatus === undefined}
       filtered={isImageFiltered(options)}

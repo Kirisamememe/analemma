@@ -255,10 +255,52 @@ test("状態とタグの一致条件を組み合わせ、0枚になった状態�
     "非公開 0 絞り込み中すべてのタグを含む",
   );
   const reopened = within(await openConditions(user));
+  await user.click(
+    reopened.getByRole("checkbox", { name: "非公開 0枚", checked: true }),
+  );
+  await waitFor(() => {
+    expect(
+      new URLSearchParams(history.location.search).get("statuses"),
+    ).toBeNull();
+  });
   await user.click(reopened.getByRole("button", { name: "絞り込みを解除" }));
   await screen.findByRole("link", { name: /未整理/v });
   expect(document.activeElement).toBe(all);
   expect(history.location.search).toBe("?order=taken");
+});
+
+test("タグ列の「すべて」はタグの絞り込みだけを解除し、状態の絞り込みは保つ", async () => {
+  const server = createImageRoutes({
+    tags: [shore],
+    images: [
+      { title: "港", tags: [shore], published: false },
+      { title: "浜", published: false },
+      { title: "沖" },
+    ],
+  });
+
+  const tags = encodeURIComponent(JSON.stringify([shore.id]));
+
+  const { history } = renderApp({
+    path: `/images?tags=${tags}&statuses=${encodeURIComponent('["unpublished"]')}&order=taken`,
+    routes: server.routes,
+  });
+
+  const user = userEvent.setup();
+  const all = await screen.findByRole("button", { name: "すべて" });
+  expect(all.getAttribute("aria-pressed")).toBe("false");
+
+  await user.click(all);
+  await screen.findByRole("link", { name: /浜/v });
+  expect(screen.queryByRole("link", { name: /沖/v })).toBeNull();
+  expect(all.getAttribute("aria-pressed")).toBe("true");
+  expect(new URLSearchParams(history.location.search).get("tags")).toBeNull();
+  expect(new URLSearchParams(history.location.search).get("statuses")).toBe(
+    '["unpublished"]',
+  );
+  expect(new URLSearchParams(history.location.search).get("order")).toBe(
+    "taken",
+  );
 });
 
 test("状態だけで絞った空の一覧からすべての画像を表示できる", async () => {

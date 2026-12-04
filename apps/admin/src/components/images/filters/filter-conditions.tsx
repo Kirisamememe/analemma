@@ -40,6 +40,8 @@ type Props = {
   matchCounts: Pick<ImageCounts, "any" | "all"> | undefined;
   /** 状態別の枚数。 */
   byStatus: ImageCounts["byStatus"] | undefined;
+  /** 一致条件の切り替え中に件数なしで残す状態。 */
+  pendingStatuses?: ImageListOptions["statuses"];
   /** 選んでいる状態。 */
   selected: ImageListOptions["statuses"];
   /** 状態別の枚数を待っているか。 */
@@ -60,6 +62,7 @@ export const FilterConditions = ({
   match,
   matchCounts,
   byStatus,
+  pendingStatuses,
   selected,
   loadingStatuses,
   filtered,
@@ -79,7 +82,12 @@ export const FilterConditions = ({
 
   const counts =
     byStatus === undefined
-      ? NONE
+      ? imageListStatus.options.flatMap((status) =>
+          (selected?.includes(status) ?? false) ||
+          (pendingStatuses?.includes(status) ?? false)
+            ? [{ status, label: t(LABELS[status]) }]
+            : [],
+        )
       : imageListStatus.options.map((status) => ({
           status,
           label: t(LABELS[status]),
