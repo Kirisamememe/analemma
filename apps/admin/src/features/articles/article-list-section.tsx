@@ -1,4 +1,4 @@
-import { type ReactNode, type RefObject, useMemo } from "react";
+import type { ReactNode, RefObject } from "react";
 
 import { Stack } from "@analemma/ui/layout";
 
@@ -54,10 +54,8 @@ export const ArticleListSection = ({
   const tags = useApiQuery({ key: tagsQueryKey(), load: () => loadTags(api) });
   const tagList = tags._tag === "Loaded" ? tags.data.tags : NO_TAGS;
 
-  const pinnedTagIds = useMemo(
-    (): ReadonlySet<string> =>
-      new Set(tagList.filter(({ pinned }) => pinned).map(({ id }) => id)),
-    [tagList],
+  const pinnedTagIds: ReadonlySet<string> = new Set(
+    tagList.filter(({ pinned }) => pinned).map(({ id }) => id),
   );
 
   const rows = filterAndSortArticles(

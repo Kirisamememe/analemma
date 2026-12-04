@@ -1,5 +1,6 @@
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { type ReactNode, useRef } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Center, Cluster, Stack } from "@analemma/ui/layout";
 import { PageHeader } from "@analemma/ui/patterns";
@@ -12,13 +13,12 @@ import { ArticleListSection } from "@/features/articles/article-list-section";
 import { DraftsSection } from "@/features/articles/drafts-section";
 import type { ChangeArticleList } from "@/features/articles/logic/article-filter";
 import { ManageTagsLink } from "@/features/tags/ui/manage-tags-link";
-import { useTranslate } from "@/i18n/use-translate";
 
 const writeArticle = (): void => undefined; // TODO: 記事を作り、編集の画面を開く
 
 /** 下書きの棚と、記事の一覧の画面。 */
 export const ArticlesPage = (): ReactNode => {
-  const t = useTranslate();
+  const { t } = useTranslation();
   const search = useSearch({ from: "/signed-in/articles" });
   const allRef = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();

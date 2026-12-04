@@ -1,10 +1,11 @@
-import { type ReactNode, type RefObject, useMemo } from "react";
+import type { ReactNode, RefObject } from "react";
 
 import type { ArticleListStatus } from "@analemma/contract";
 
 import {
   countArticleConditions,
   countArticleTags,
+  sortArticleTags,
 } from "./logic/article-counts";
 import type {
   ArticleListOptions,
@@ -84,30 +85,17 @@ export const ArticleFilters = ({
   } = options;
 
   const order: ArticleOrder = rawOrder ?? "written";
-  const tagCounts = useMemo(() => countArticleTags(summaries), [summaries]);
+  const tagCounts = countArticleTags(summaries);
+  const countedTags = sortArticleTags(tagList, tagCounts.byTag);
 
-  const countedTags = useMemo(
-    () =>
-      tagList.map(({ id, name, pinned }) => ({
-        id,
-        name,
-        pinned,
-        count: tagCounts.byTag.get(id) ?? 0,
-      })),
-    [tagList, tagCounts],
-  );
-
-  const conditions = useMemo(
-    () =>
-      loadedArticles === undefined
-        ? undefined
-        : countArticleConditions(loadedArticles, {
-            tags: selectedTags,
-            match,
-            statuses: selectedStatuses,
-          }),
-    [loadedArticles, selectedTags, match, selectedStatuses],
-  );
+  const conditions =
+    loadedArticles === undefined
+      ? undefined
+      : countArticleConditions(loadedArticles, {
+          tags: selectedTags,
+          match,
+          statuses: selectedStatuses,
+        });
 
   const filtered = selectedStatuses !== undefined || selectedTags !== undefined;
   const multiple = Array.isArray(selectedTags) && selectedTags.length > 1;

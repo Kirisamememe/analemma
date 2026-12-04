@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo } from "react";
+import type { ReactNode } from "react";
 
 import { DRAFTS_QUERY_KEY, loadDrafts } from "./queries/articles-query";
 import { DraftShelf } from "./ui/drafts/draft-shelf";
@@ -31,10 +31,8 @@ export const DraftsSection = ({ hrefOf, onLastRemoved }: Props): ReactNode => {
   const tags = useApiQuery({ key: tagsQueryKey(), load: () => loadTags(api) });
   const tagList = tags._tag === "Loaded" ? tags.data.tags : NO_TAGS;
 
-  const pinnedTagIds = useMemo(
-    (): ReadonlySet<string> =>
-      new Set(tagList.filter(({ pinned }) => pinned).map(({ id }) => id)),
-    [tagList],
+  const pinnedTagIds: ReadonlySet<string> = new Set(
+    tagList.filter(({ pinned }) => pinned).map(({ id }) => id),
   );
 
   if (drafts._tag === "Failed") {
