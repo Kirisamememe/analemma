@@ -1,11 +1,11 @@
 import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, mock, test } from "bun:test";
-import type { ReactNode } from "react";
+import { Profiler, type ReactNode } from "react";
 
 import { Button } from "@analemma/ui/primitives/button";
 
-import { useAppForm } from "@/components/forms";
+import { useAppForm, useServerErrorStore } from "@/components/forms";
 import { renderWithI18n } from "@/testing/render-with-i18n";
 
 afterEach(cleanup);
@@ -210,4 +210,68 @@ test("フォーム外の保存ボタンでも誤りのある欄に戻り、修�
   await waitFor(() => {
     expect(submit).toHaveBeenCalledWith(FILLED);
   });
+});
+
+test("serverErrors の更新と消去で該当する欄だけを再レンダリングし、最初の誤りの欄へ focus を移す", async () => {
+  const counts = new Map<string, number>();
+
+  const count = (id: string) => {
+    counts.set(id, (counts.get(id) ?? 0) + 1);
+  };
+
+  const ServerErrorExample = (): ReactNode => {
+    const serverErrors = useServerErrorStore();
+
+    const form = useAppForm({
+      canSubmitWhenInvalid: true,
+      defaultValues: { slug: "about", title: "紹介" },
+      onSubmit: () => {
+        serverErrors.replace({ slug: "重複しています。" });
+      },
+    });
+
+    return (
+      <form.AppForm>
+        <form.Form serverErrors={serverErrors}>
+          <Profiler id="slug" onRender={count}>
+            <form.AppField
+              name="slug"
+              listeners={{
+                onChange: () => {
+                  serverErrors.clearFor("slug");
+                },
+              }}
+            >
+              {(field) => <field.TextField isRequired label="slug" />}
+            </form.AppField>
+          </Profiler>
+          <Profiler id="title" onRender={count}>
+            <form.AppField name="title">
+              {(field) => <field.TextField isRequired label="タイトル" />}
+            </form.AppField>
+          </Profiler>
+          <Button type="submit">保存</Button>
+        </form.Form>
+      </form.AppForm>
+    );
+  };
+
+  const { unmount } = renderWithI18n(<ServerErrorExample />);
+
+  const slug = screen.getByRole("textbox", { name: "slug" });
+  const titleBefore = counts.get("title") ?? 0;
+
+  await userEvent.click(screen.getByRole("button", { name: "保存" }));
+  await screen.findByText("重複しています。");
+  await waitFor(() => {
+    expect(document.activeElement).toBe(slug);
+  });
+
+  const titleAfterError = counts.get("title") ?? 0;
+
+  await userEvent.type(slug, "-2");
+  expect(screen.queryByText("重複しています。")).toBeNull();
+  expect(counts.get("title") ?? 0).toBe(titleAfterError);
+  expect(titleBefore).toBeGreaterThan(0);
+  unmount();
 });

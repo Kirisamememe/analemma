@@ -43,7 +43,7 @@ const Repeat = ({
   /** 現在のフォームを受け取る関数。 */
   onForm?: (form: EditorForm) => void;
 }): ReactNode => {
-  const { form, errors, changed } = useEditorForm({
+  const { form, changed } = useEditorForm({
     kind: { ...kind, fields: [definition] },
     page: {
       ...page,
@@ -65,7 +65,6 @@ const Repeat = ({
       path="items"
       definition={definition}
       changed={changed}
-      errors={errors}
     >
       {probe}
     </RepeatField>

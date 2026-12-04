@@ -11,7 +11,7 @@ type Editor = ReturnType<typeof useEditorForm>;
 /** フォームの欄の並びに渡す値。 */
 type EditorFieldsProps = Pick<
   Editor,
-  "form" | "fields" | "errors" | "imageErrors" | "check" | "changed"
+  "form" | "fields" | "check" | "changed"
 > & {
   /** 種類を選んで開いた直後か。 */
   picked: boolean;
@@ -23,23 +23,14 @@ type EditorFieldsProps = Pick<
 export const EditorFields = ({
   form,
   fields,
-  errors,
-  imageErrors,
   check,
   changed,
   picked,
   save,
 }: EditorFieldsProps): ReactNode => (
-  <Stack gap={6}>
+  <Stack gap={4}>
     <PageFields form={form} check={check} changed={changed} picked={picked} />
-    <ContentFields
-      form={form}
-      fields={fields}
-      imageErrors={imageErrors}
-      prefix=""
-      errors={errors}
-      changed={changed}
-    />
+    <ContentFields form={form} fields={fields} prefix="" changed={changed} />
     <Cluster justify="end">{save}</Cluster>
   </Stack>
 );

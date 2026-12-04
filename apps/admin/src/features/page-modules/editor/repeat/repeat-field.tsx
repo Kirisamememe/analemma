@@ -21,10 +21,7 @@ import { RepeatItem } from "./repeat-item";
 
 import { useTranslate } from "@/i18n/use-translate";
 
-type RepeatFieldProps = Pick<
-  ContentFieldsProps,
-  "form" | "changed" | "errors"
-> & {
+type RepeatFieldProps = Pick<ContentFieldsProps, "form" | "changed"> & {
   /** repeat の定義。 */
   definition: Extract<
     FieldDefinition,
@@ -42,7 +39,6 @@ export const RepeatField = ({
   path,
   definition,
   changed,
-  errors,
   children,
 }: RepeatFieldProps): ReactNode => {
   const t = useTranslate();
@@ -136,7 +132,6 @@ export const RepeatField = ({
                 label={definition.label}
                 position={index + 1}
                 isLast={index === ids.length - 1}
-                error={errors["content." + path + "/" + id]}
                 onMove={onMove}
                 onRemove={onRemove}
                 remember={remember}

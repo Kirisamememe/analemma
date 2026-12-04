@@ -1,15 +1,20 @@
 import { type ReactNode, useId } from "react";
 
-import { ImageFieldNotice } from "../ui/image-field-notice";
+import { Cluster, Text } from "@analemma/ui/layout";
+import { Icon } from "@analemma/ui/primitives/graphics";
+
 import { ImageFieldPanel } from "../ui/image-field-panel";
 import { type ImageFieldInput, useImageField } from "./hooks/use-image-field";
 
+import { useServerError } from "@/components/forms";
 import { useImage } from "@/components/images/hooks/use-image";
 import { ImagePicker } from "@/components/images/image-picker";
 import { QueryContent } from "@/components/query-content";
 import { useTranslate } from "@/i18n/use-translate";
 
 type ImageFieldProps = ImageFieldInput & {
+  /** 誤りを購読する項目の場所。 */
+  name: string;
   /** 項目のラベル。 */
   label: string;
   /** 必須の項目か。 */
@@ -20,10 +25,11 @@ type ImageFieldProps = ImageFieldInput & {
 
 /** ページモジュールで画像を1枚選ぶ項目。 */
 export const ImageField = (props: ImageFieldProps): ReactNode => {
-  const { label, required, target, value } = props;
+  const { name, label, required, target, value } = props;
   const t = useTranslate();
+  const error = useServerError(name);
 
-  const { open, trigger, retryRef, error, choose, remove, confirm, close } =
+  const { open, trigger, retryRef, choose, remove, confirm, close } =
     useImageField(props);
 
   const errorId = useId();
@@ -51,14 +57,14 @@ export const ImageField = (props: ImageFieldProps): ReactNode => {
               query={query}
               level={3}
               loading="list"
-              errorLayout="embedded"
               retryRef={retryRef}
               failedTitle={t("imageDetail.loadFailed")}
             >
               {() => (
-                <ImageFieldNotice
-                  message={t("pageModuleEditor.missingImage")}
-                />
+                <Cluster gap={2}>
+                  <Icon name="image-off" />
+                  <Text>{t("pageModuleEditor.missingImage")}</Text>
+                </Cluster>
               )}
             </QueryContent>
           )

@@ -7,7 +7,7 @@
 - `@/components/forms` の `useAppForm` は TanStack Form の `createFormHook` で部品を登録する。feature は `form.AppField` の中で、field の値の型に合う部品を選ぶ。`field.TextField` は文字列の field の値・変更・blur と、validator が返した文字列の誤りの知らせを `TextField` に渡す。
 - 入力欄が出す決まった文言(「必須」と「任意」、Select の placeholder と「選択なし」、日付が未完のときの知らせ、数値の増減のボタンの名前)は、`field.*` の部品が訳から引いて、デザインシステム(`packages/ui`)の入力欄に渡す。feature は `isRequired` を渡すだけでよい。`field.*` の部品は、Checkbox を除いて、`isRequired` が `true` でない欄に「任意」を渡す。デザインシステムの入力欄を直に使う部品(パスキーの名前の入力欄など)は、自分で文言を渡す。
 
-フォームは `form.AppForm` の中に `form.Form` を置いて組む。`form.Form` は、送ったときに `form.handleSubmit` を呼び、送信の検証と `onSubmit` の間は Enter で送り直させない。`onSubmit` が応答を待たずに終わるときは、送っている間を `isPending` で渡す。server が断った入力は `validationErrors` で渡す。`field.TextField` は React Aria Components の `validationBehavior="aria"` を指定する。必須の状態を伝えながら、ブラウザが送信を先に止めるのを防ぎ、TanStack Form の validator が出す誤りの知らせを入力欄に結び付ける。blur で出た誤りを直した直後の Enter でも、現在の値を検証して送れるように `canSubmitWhenInvalid` を使う。
+フォームは `form.AppForm` の中に `form.Form` を置いて組む。`form.Form` は、送ったときに `form.handleSubmit` を呼び、送信の検証と `onSubmit` の間は Enter で送り直させない。`onSubmit` が応答を待たずに終わるときは、送っている間を `isPending` で渡す。server が断った入力の誤りは、`useServerErrorStore` で作った store を `form.Form` の `serverErrors` に渡し、各入力欄やまとまりが自分の場所の誤りだけを `useServerError`（標準入力欄は `useFieldError` の中）で購読する。`field.TextField` は React Aria Components の `validationBehavior="aria"` を指定する。必須の状態を伝えながら、ブラウザが送信を先に止めるのを防ぎ、TanStack Form の validator や server の誤りの知らせを入力欄に結び付ける。blur で出た誤りを直した直後の Enter でも、現在の値を検証して送れるように `canSubmitWhenInvalid` を使う。
 
 ```tsx
 import { Button } from "@analemma/ui/primitives/button";
@@ -52,7 +52,7 @@ blur で出る誤りと、送信時に受け取る誤りと、入力すると送
 - 誤りの欄を探して focus を移すのは、primitives の `focusFirstInvalidField`。誤りの欄の外枠に React Aria Components が付ける `data-invalid` を読むので、primitives に置く。欄の中の、Tab で届く要素(Select のボタン、日付の最初の欄など)に移し、Select の隠れた `select` や、数値の入力欄の増減のボタンには移さない。
 - TanStack Form の状態が変わってから、React が誤りを描き終えるのを待つため、次の描画の前(`requestAnimationFrame`)に探す。
 - scroll は、欄の外枠(ラベルから誤りの知らせまで)が見えるだけ動かす(`block: "nearest"`)。見えている欄では動かさない。focus を移すときの scroll は止める(`preventScroll`)。入力欄だけが見える位置で止まり、ラベルが画面の外に残るため。
-- 送ってから server が断った誤りは、送信の検証ではないので、`form.Form` は focus を移さない。`form.Form` の `validationErrors` で欄に出し、応答を受けた画面が `focusFirstInvalidField` を呼ぶ(ページモジュールの編集の画面)。どう知らせるかは `apps/admin/DECISIONS.md` の「知らせの出し分け」。
+- 送ってから server が断った誤りは、`form.Form` の `serverErrors` に渡した store に `replace` で反映する。誤りが反映された直後に `ServerErrorFocus` が `focusFirstInvalidField` を呼び、最初の誤りの欄へ focus を移す。どう知らせるかは `apps/admin/DECISIONS.md` の「知らせの出し分け」。
 
 ## 送った後に始める検証
 
@@ -77,6 +77,10 @@ Dialog の名前の入力(パスキーの追加と名前の変更、トークン
 ## NumberField、TextArea
 
 `field.NumberField` は空の欄を `null` として渡す。React Aria Components の NumberField は空を `NaN` で表すので、入力欄に渡すときは `null` を `NaN` に、受け取るときは `NaN` を `null` に替える。`0` は入力した値として残る。`field.TextArea` は `field.TextField` と同じく、空の欄を空の文字列として渡す。
+
+## 再レンダリングの期待
+
+server が断った誤りを購読する `ServerErrorStore` は、場所ごとに listener を分けて持つ。誤りの反映・消去では、内容が変わった場所の入力欄と、誤りが新しく付いたときの `ServerErrorFocus` だけを再レンダリングし、フォーム全体や無関係な入力欄を再レンダリングしない(`__tests__/bound-form.test.tsx`・`hooks/__tests__/use-server-error-store.test.ts`)。
 
 ## 割り切ったこと
 

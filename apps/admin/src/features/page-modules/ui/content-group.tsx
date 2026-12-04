@@ -20,7 +20,8 @@ const bar = tv({
   ],
 });
 
-type ContentGroupProps = {
+/** group・repeat・要素のまとまりに渡す値。 */
+export type ContentGroupProps = {
   /** 見出しの名前。 */
   label: string;
   /** まとまりに結び付いた誤り。 */

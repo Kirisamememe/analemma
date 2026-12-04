@@ -8,10 +8,9 @@ import {
 } from "@analemma/contract";
 
 import { Branch } from "../ui/branch";
-import { ContentGroup } from "../ui/content-group";
+import { BoundContentGroup } from "./bound-content-group";
 import type { EditorField, EditorForm } from "./hooks/use-editor-form";
 import { ImageField } from "./image-field";
-import type { RefusedSave } from "./logic/editor-errors";
 import { RepeatField } from "./repeat/repeat-field";
 
 import { createFieldGuide } from "@/components/forms/logic/field-guide";
@@ -25,10 +24,6 @@ export type ContentFieldsProps = {
   prefix: string;
   /** 項目を登録するフォーム。 */
   form: EditorForm;
-  /** 各項目の誤りの知らせ。 */
-  errors: Record<string, string>;
-  /** 最後に送った画像の項目の誤り。 */
-  imageErrors: RefusedSave["images"];
   /** ここまでの group と repeat の要素名。 */
   parentLabel?: string;
   /** 値の変更を知らせる関数。 */
@@ -39,6 +34,8 @@ export type ContentFieldsProps = {
 
 /** 入力欄を描くのに要る、項目の定義と文言。 */
 type InputOptions = {
+  /** 誤りを購読する項目の場所。 */
+  readonly name: string;
   /** 項目の定義。 */
   readonly definition: Exclude<
     FieldDefinition,
@@ -46,8 +43,6 @@ type InputOptions = {
   >;
   /** 操作する項目と、そこまでの group や repeat の要素名。 */
   readonly target: string;
-  /** 最後に送った画像の項目の誤り。 */
-  readonly issue: NonNullable<RefusedSave["images"]>[string] | undefined;
   /** 各テキスト系項目の補足。 */
   readonly guides: {
     /** 短いテキストの項目の補足。 */
@@ -61,7 +56,7 @@ type InputOptions = {
 
 const drawInput = (
   field: EditorField,
-  { definition, target, issue, guides }: InputOptions,
+  { name, definition, target, guides }: InputOptions,
 ): ReactNode => {
   const required = definition.optional !== true;
   const { label } = definition;
@@ -78,10 +73,10 @@ const drawInput = (
     case "image":
       return (
         <ImageField
+          name={name}
           label={label}
           required={required}
           target={target}
-          issue={issue}
           value={
             typeof field.state.value === "string" ? field.state.value : null
           }
@@ -125,10 +120,8 @@ const ContentFieldsContent = ({
   fields,
   prefix,
   form,
-  errors,
   changed,
   parentLabel = "",
-  imageErrors,
   inGroup = false,
 }: ContentFieldsProps): ReactNode => {
   const t = useTranslate();
@@ -152,22 +145,20 @@ const ContentFieldsContent = ({
         <ContentFields
           fields={definition.fields}
           prefix={parent + "/"}
-          imageErrors={imageErrors}
           parentLabel={target(label ?? definition.label)}
           form={form}
-          errors={errors}
           changed={changed}
           inGroup={definition.type === "group"}
         />
       );
 
       return (
-        <ContentGroup
+        <BoundContentGroup
           key={path}
+          name={name}
           inGroup={inGroup}
           kind={definition.type}
           label={definition.label}
-          error={errors[name]}
         >
           {definition.type === "group" ? (
             nested(path)
@@ -177,12 +168,11 @@ const ContentFieldsContent = ({
               path={path}
               definition={definition}
               changed={changed}
-              errors={errors}
             >
               {nested}
             </RepeatField>
           )}
-        </ContentGroup>
+        </BoundContentGroup>
       );
     }
 
@@ -200,9 +190,9 @@ const ContentFieldsContent = ({
       >
         {(field) =>
           drawInput(field, {
+            name,
             definition,
             target: target(label),
-            issue: imageErrors?.[name],
             guides,
           })
         }

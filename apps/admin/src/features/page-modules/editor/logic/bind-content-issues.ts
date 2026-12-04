@@ -14,8 +14,6 @@ type Submission = {
 type BoundIssue = {
   /** フォームの項目のキーと repeat の要素の ID の並び。 */
   readonly location: string[];
-  /** 画像の選択ボタンに出す誤りか。 */
-  readonly image?: true;
   /** この場所に結びつけた中身の issue。 */
   readonly issue: ContentIssue;
 };
@@ -38,7 +36,7 @@ const findLocation = (
     offset += 1;
 
     if (offset === path.length) {
-      return field.type === "image" ? { location, image: true } : { location };
+      return { location };
     }
 
     if (field.type === "group") {

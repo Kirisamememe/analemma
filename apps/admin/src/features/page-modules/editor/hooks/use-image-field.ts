@@ -1,7 +1,5 @@
 import { useCallback, useRef, useState } from "react";
 
-import type { ContentIssue } from "@analemma/contract";
-
 import {
   changeImageField,
   type ImageFieldAction,
@@ -13,16 +11,12 @@ export type ImageFieldInput = {
   value: string | null;
   /** 画像の変更をフォームに渡す。 */
   onChange: (value: string | null) => void;
-  /** 最後に送った値について server が返した知らせ。 */
-  issue?: Pick<ContentIssue, "message"> | undefined;
 };
 
 /** 画像の項目の操作をフォームの更新と focus につなぐ。 */
-export const useImageField = ({ value, onChange, issue }: ImageFieldInput) => {
+export const useImageField = ({ value, onChange }: ImageFieldInput) => {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-
-  const [dismissed, setDismissed] = useState<typeof issue>();
 
   const retryRef = useCallback((button: HTMLButtonElement | null) => {
     if (button === null) return;
@@ -36,7 +30,6 @@ export const useImageField = ({ value, onChange, issue }: ImageFieldInput) => {
     const next = changeImageField(value, action);
 
     if (next.value !== value) {
-      setDismissed(issue);
       onChange(next.value);
     }
 
@@ -53,7 +46,6 @@ export const useImageField = ({ value, onChange, issue }: ImageFieldInput) => {
     open,
     trigger,
     retryRef,
-    error: issue === dismissed ? undefined : issue?.message,
     choose: press("choose"),
     close: press("cancel"),
     confirm: apply,

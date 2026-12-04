@@ -274,6 +274,7 @@ test("画像の初回取得と再取得の失敗を欄で再試行し、最新�
 
   const field = (label: string) => (
     <ImageField
+      name={label}
       value={id}
       label={label}
       target={label}

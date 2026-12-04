@@ -35,7 +35,7 @@ const Content = ({
 }: EditorContentProps): ReactNode => {
   const editor = useEditorForm(props, onEditing);
 
-  const { form, fields, root, errors, changed, check, saving, leaving } =
+  const { form, fields, root, serverErrors, changed, check, saving, leaving } =
     editor;
 
   const t = useTranslate();
@@ -54,7 +54,7 @@ const Content = ({
   return (
     <div ref={root}>
       <form.AppForm>
-        <form.Form isPending={saving.isPending} validationErrors={errors}>
+        <form.Form isPending={saving.isPending} serverErrors={serverErrors}>
           <Stack gap={8}>
             <EditorHeader
               pageProps={props}
@@ -75,8 +75,6 @@ const Content = ({
             <EditorFields
               form={form}
               fields={fields}
-              errors={errors}
-              imageErrors={editor.imageErrors}
               check={check}
               changed={changed}
               picked={props.picked === true}
