@@ -25,19 +25,20 @@
 
 ## 層
 
-| 層                    | 置く所                                | 中身                                                                                                 |
-| --------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| 1. パレット           | `theme.css` の `:root`(`@theme` の外) | `--palette-<系統>-<段>`。class にならない。アプリごとに差し替える                                    |
-| 2. 役割               | `@theme static`                       | 色・文字・角丸・影・重ね順・幅・画面の幅・格子・縦横比・動き                                         |
-| 3. utility と variant | `@utility`・`@custom-variant`         | 大きさ(`h-control` など)・状態(`state-hover` など)・`focus-ring`・状態の variant                     |
-| 4. base               | `@layer base`                         | light と dark の切り替え、言語ごとの字体、`th`・`::selection`・`mark`、reduced motion、forced-colors |
+| 層                    | 置く所                                | 中身                                                                                                                |
+| --------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 1. パレット           | `theme.css` の `:root`(`@theme` の外) | `--palette-<系統>-<段>`。class にならない。アプリごとに差し替える                                                   |
+| 2. 役割               | `@theme static`                       | 色・文字・角丸・影・重ね順・幅・画面の幅・格子・縦横比・動き                                                        |
+| 3. utility と variant | `@utility`・`@custom-variant`         | 大きさ(`h-control` など)・状態(`state-hover` など)・`focus-ring`・状態の variant                                    |
+| 4. base               | `@layer base`                         | light と dark の切り替え、最小幅(360px)、言語ごとの字体、`th`・`::selection`・`mark`、reduced motion、forced-colors |
 
 - `@theme static` の先頭で `--*: initial` にして、Tailwind の既定の変数を全部消し、要るものだけを書き戻す。既定が残ると、`font-serif`・`tracking-*`・`drop-shadow-*` のような、デザインシステムに無い class が作られる。
 - `static` にして、使っていない変数も出力する。役割の色はパレットの変数を `light-dark()` で参照するので、部品の中の `var()` からも読める必要がある。
 
 ## 幅
 
-- 最大幅は `--max-width-*` で定義し、`max-w-*` で使う。Container query の段は `--container-*` で定義し、`@sm:`(24rem)・`@md:`(28rem)・`@lg:`(32rem)・`@2xl:`(42rem) で使う。最大幅と container query の段を個別に調整できるようにする。
+- 対応する最小幅は 360px とし、`theme.css` の `@layer base` で `body` に `min-width: 360px` を当てる(`rem` ではなく `px` にする理由は直下の `DECISIONS.md` の「対応する最小幅」)。360px 未満の画面幅では縮めず横スクロールにする。
+- 最大幅は `--max-width-*` で定義し、`max-w-*` で使う。Container query の段は `--container-*` で定義し、`@sm:`(24rem)・`@md:`(28rem)・`@lg:`(32rem)・`@2xl:`(42rem) で使う。`--container-xs`(20rem) は `Tooltip` の最大幅(`max-w-xs`)に使い、`--container-3xs`(16rem) は文字を拡大したときの入れ子フォーム(`@container/nested-form`)の幅確保に使う。最大幅と container query の段を個別に調整できるようにする。
 - `AppShell` の本文を `@container` にする。本文の中の部品は、サイドバーと本文の padding を除いた幅に合わせられる。ナビの帯とサイドバーの切り替えは viewport の `md:`(48rem) で決める。
 
 ## 色
