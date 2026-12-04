@@ -2,11 +2,7 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, mock, test } from "bun:test";
 
-import {
-  FilterPopover,
-  type StatusSelection,
-  type TagMatchControl,
-} from "../filter-popover";
+import { FilterPopover, type TagMatchControl } from "../filter-popover";
 import type { StatusCount } from "../logic/filter-popover";
 
 import { renderWithI18n } from "@/testing/render-with-i18n";
@@ -33,8 +29,6 @@ type FilterOptions = {
   selected?: readonly string[];
   /** チェックを切り替えた後の状態を受け取る操作。 */
   onSelect?: (selected: string[]) => void;
-  /** 状態で絞り込める一覧か。 */
-  selectable?: boolean;
   /** タグの一致条件。 */
   tags?: TagMatchControl | undefined;
 };
@@ -43,18 +37,13 @@ const openFilter = async ({
   statuses = WITH_EMPTY,
   selected = [],
   onSelect = noop,
-  selectable = true,
   tags,
 }: FilterOptions): Promise<HTMLElement> => {
-  const selection: StatusSelection<string> | undefined = selectable
-    ? { selected, onSelect }
-    : undefined;
-
   renderWithI18n(
     <FilterPopover
       countLabel={countLabel}
       filtered={selected.length > 0}
-      selection={selection}
+      selection={{ selected, onSelect }}
       statuses={statuses}
       tags={tags}
       onClear={noop}
@@ -132,6 +121,7 @@ describe("FilterPopover", () => {
         <FilterPopover
           countLabel={countLabel}
           filtered
+          selection={{ selected: ["published"], onSelect: noop }}
           statuses={STATUSES}
           onClear={clear}
         />
@@ -206,23 +196,6 @@ describe("FilterPopover", () => {
     });
 
     expect(within(dialog).queryByRole("group", { name: "Status" })).toBeNull();
-    expect(
-      within(dialog).getByRole("button", { name: "Clear filters" }),
-    ).toBeDefined();
-  });
-
-  test("状態で絞り込めない一覧では、Popover にチェックボックスを出さず、状態ごとの件数の内訳だけを出す", async () => {
-    const dialog = await openFilter({ selectable: false });
-
-    expect(trigger().textContent).toBe(
-      "Filter conditionsPublished 4Unpublished 1",
-    );
-    expect(within(dialog).queryByRole("group", { name: "Status" })).toBeNull();
-    expect(within(dialog).getByText("Published")).toBeDefined();
-    expect(within(dialog).getByText("4")).toBeDefined();
-    expect(within(dialog).getByText("Unpublished")).toBeDefined();
-    expect(within(dialog).getByText("1")).toBeDefined();
-    expect(within(dialog).queryByText("Failed")).toBeNull();
     expect(
       within(dialog).getByRole("button", { name: "Clear filters" }),
     ).toBeDefined();

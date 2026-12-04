@@ -12,7 +12,7 @@ import { MoreImages } from "./list/more-images";
 import {
   lastPageIndex,
   previewImagesPage,
-  uniqueImagePages,
+  visibleImagePages,
 } from "./logic/image-pages";
 
 import { useAppContext } from "@/api/app-context";
@@ -87,7 +87,7 @@ export const ImagesSection = ({
     );
   }
 
-  const pages = uniqueImagePages(query.pages);
+  const pages = visibleImagePages(query.pages, options?.statuses);
 
   if (
     query.refreshFailure === undefined &&

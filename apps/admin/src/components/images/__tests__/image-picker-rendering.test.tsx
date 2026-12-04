@@ -169,7 +169,9 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
 
   await user.click(screen.getByRole("button", { name: "空" }));
   await waitFor(() => {
-    expect(conditions.textContent).toBe("絞り込みの条件いずれかのタグを含む");
+    expect(conditions.textContent).toBe(
+      "絞り込みの条件公開中 2いずれかのタグを含む",
+    );
   });
   await user.click(conditions);
 
@@ -177,7 +179,25 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
     name: "絞り込みの条件",
   });
 
-  const matchAll = await within(popover).findByRole("radio", {
+  await user.click(
+    await within(popover).findByRole("checkbox", { name: "公開中 2枚" }),
+  );
+  await within(popover).findByRole("checkbox", {
+    name: "公開中 2枚",
+    checked: true,
+  });
+  await user.keyboard("{Escape}");
+  filterPopover.mockClear();
+  await user.click(screen.getByRole("radio", { name: "アップロード順" }));
+  await screen.findByRole("radio", { name: "アップロード順", checked: true });
+  expect(filterPopover).not.toHaveBeenCalled();
+  await user.click(conditions);
+
+  const reopened = await screen.findByRole("dialog", {
+    name: "絞り込みの条件",
+  });
+
+  const matchAll = await within(reopened).findByRole("radio", {
     name: "すべて含む 1枚",
   });
 
@@ -186,7 +206,7 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
   footerActions.mockClear();
 
   await user.click(matchAll);
-  await within(popover).findByRole("radio", {
+  await within(reopened).findByRole("radio", {
     name: "すべて含む 1枚",
     checked: true,
   });

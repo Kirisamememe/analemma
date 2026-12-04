@@ -9,26 +9,58 @@ export const IMAGES_QUERY_KEY = ["admin", "images", "list"] as const;
 /** 画像を選ぶ Dialog の query のキー。 */
 export const IMAGE_PICKER_KEY = ["admin", "images", "picker"] as const;
 
-/** 絞り込みと並び順に対応する、画像を選ぶ Dialog の query のキー。 */
-export const imagePickerKey = (options: ImageListOptions) =>
-  options.tags === undefined && options.order === undefined
-    ? IMAGE_PICKER_KEY
-    : ([...IMAGE_PICKER_KEY, "filtered", options] as const);
-
 /** 一覧とビューアの前後移動に渡す絞り込みと並び順。 */
 export type ImageListOptions = Pick<
   ApiInputs["admin"]["images"]["list"],
-  "tags" | "match" | "order"
+  "tags" | "match" | "statuses" | "order"
 >;
 
 /** 絞り込みや並び替えを指定した一覧の query のキーの頭。 */
 export const FILTERED_IMAGES_KEY = [...IMAGES_QUERY_KEY, "filtered"] as const;
 
+/** 画像の前後の query のキーの頭。 */
+export const IMAGE_NEIGHBORS_QUERY_KEY = [
+  "admin",
+  "images",
+  "neighbors",
+] as const;
+
+const byStatus = (prefix: readonly string[]) =>
+  [...prefix, "statuses"] as const;
+
+const listKey = (prefix: readonly string[], options: ImageListOptions) => {
+  const filtered = [...prefix, "filtered"];
+
+  if (options.statuses !== undefined) {
+    return [...byStatus(filtered), options] as const;
+  }
+
+  return options.tags === undefined && options.order === undefined
+    ? prefix
+    : ([...filtered, options] as const);
+};
+
 /** 絞り込みと並び順に対応する一覧の query のキー。 */
 export const imagesListKey = (options: ImageListOptions) =>
-  options.tags === undefined && options.order === undefined
-    ? IMAGES_QUERY_KEY
-    : ([...FILTERED_IMAGES_KEY, options] as const);
+  listKey(IMAGES_QUERY_KEY, options);
+
+/** 画像を選ぶ Dialog の一覧の query のキー。 */
+export const imagePickerKey = (options: ImageListOptions) =>
+  listKey(IMAGE_PICKER_KEY, options);
+
+/** 状態で絞り込んだ画像の前後の query のキーの頭。 */
+export const STATUS_NEIGHBORS_KEY = byStatus(IMAGE_NEIGHBORS_QUERY_KEY);
+
+/** 状態の変更で画像が加わったり外れたりする一覧と前後の行き先を取り直す。 */
+export const refreshStatusFilters = async (
+  refresh: ReturnType<typeof useApiCache>["refresh"],
+): Promise<void> => {
+  await Promise.all([
+    refresh(byStatus(FILTERED_IMAGES_KEY), "active"),
+    refresh(byStatus([...IMAGE_PICKER_KEY, "filtered"]), "active"),
+    refresh(STATUS_NEIGHBORS_KEY, "active"),
+  ]);
+};
 
 /** 一覧に出す、1つの画像。 */
 export type ImageSummary =
@@ -108,6 +140,8 @@ type SettledImage = {
   readonly id: string;
   /** 画像を読んだ結果。 */
   readonly loaded: LoadedImage;
+  /** 変換中の画像を取り直したか。 */
+  readonly polling?: boolean;
 };
 
 /** 画像を読んだ結果を、読み込んだ一覧と、画像を選ぶ Dialog の一覧に当てる。 */
@@ -116,15 +150,31 @@ export const settleImageLists = async (
     updatePages,
     refresh,
   }: Pick<ReturnType<typeof useApiCache>, "updatePages" | "refresh">,
-  { id, loaded }: SettledImage,
+  { id, loaded, polling = false }: SettledImage,
 ): Promise<void> => {
   const settle = settleListedImage(id, loaded);
 
   if (settle === undefined) return;
 
+  let changed = polling;
+
+  const apply = (page: ApiOutputs["admin"]["images"]["list"]) => {
+    if (
+      page.images.some(
+        (image) => image.id === id && image.status === "processing",
+      )
+    ) {
+      changed = true;
+    }
+
+    return settle(page);
+  };
+
   await Promise.all([
     refresh(IMAGE_COUNTS_KEY, "active"),
-    updatePages({ prefix: IMAGES_QUERY_KEY }, settle),
-    updatePages({ prefix: IMAGE_PICKER_KEY }, settle),
+    updatePages({ prefix: IMAGES_QUERY_KEY }, apply),
+    updatePages({ prefix: IMAGE_PICKER_KEY }, apply),
   ]);
+
+  if (changed) await refreshStatusFilters(refresh);
 };

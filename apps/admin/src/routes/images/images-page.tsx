@@ -7,6 +7,7 @@ import { imageSearch } from "./logic/image-search";
 import { useImageListPosition } from "./use-image-list-position";
 
 import { ImageFilters } from "@/components/images/filters/image-filters";
+import { isImageFiltered } from "@/components/images/filters/logic/image-filter";
 import { ImagesSection } from "@/components/images/images-section";
 import { ImageUploads } from "@/features/images/upload/image-uploads";
 import type { ImageListOptions } from "@/queries/images-query";
@@ -55,7 +56,7 @@ export const ImagesPage = (): ReactNode => {
             <ImagesSection
               options={search}
               imageHref={imageHref}
-              onClearFilters={search.tags === undefined ? undefined : clear}
+              onClearFilters={isImageFiltered(search) ? clear : undefined}
             />
           </Stack>
         </div>

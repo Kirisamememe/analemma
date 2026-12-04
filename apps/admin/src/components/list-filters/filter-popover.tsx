@@ -12,7 +12,6 @@ import {
   type StatusCount,
 } from "./logic/filter-popover";
 import { FilterAction } from "./ui/filter-popover/filter-action";
-import { FilterBreakdown } from "./ui/filter-popover/filter-breakdown";
 import { FilterSection } from "./ui/filter-popover/filter-section";
 import { FilterTrigger } from "./ui/filter-popover/filter-trigger";
 
@@ -31,7 +30,7 @@ export type TagMatchControl = {
   counts: Partial<Record<TagMatch, number>>;
 };
 
-/** 状態で絞り込める一覧の、チェックしている状態と選び直す操作。 */
+/** チェックしている状態と選び直す操作。 */
 export type StatusSelection<Status extends string> = {
   /** チェックしている状態。 */
   selected: readonly Status[];
@@ -42,8 +41,8 @@ export type StatusSelection<Status extends string> = {
 type Props<Status extends string> = {
   /** 状態ごとの件数(画面に出す順)。 */
   statuses: readonly StatusCount<Status>[];
-  /** 状態で絞り込める一覧の、チェックしている状態と選び直す操作。 */
-  selection?: StatusSelection<Status> | undefined;
+  /** チェックしている状態と選び直す操作。 */
+  selection: StatusSelection<Status>;
   /** 件数の文言(「4件」「113枚」)。 */
   countLabel: (count: number) => string;
   /** タグを2つ以上選んでいるときの、一致条件。 */
@@ -55,8 +54,6 @@ type Props<Status extends string> = {
   /** 最初から開いておくか。 */
   defaultOpen?: boolean;
 };
-
-const NOTHING_SELECTED: readonly never[] = [];
 
 /** 状態とタグの一致条件を並べたボタンと、それを選び直したり解除したりする Popover。 */
 export const FilterPopover = <Status extends string>({
@@ -71,7 +68,7 @@ export const FilterPopover = <Status extends string>({
   const t = useTranslate();
   const locale = useLocale();
   const [open, setOpen] = useState(defaultOpen);
-  const selected = selection?.selected ?? NOTHING_SELECTED;
+  const { selected } = selection;
 
   const match = tags?.match;
 
@@ -135,16 +132,12 @@ export const FilterPopover = <Status extends string>({
 
   const statusSection = hasStatuses ? (
     <FilterSection heading={t("listFilter.status")}>
-      {selection ? (
-        <CheckboxList
-          label={t("listFilter.status")}
-          options={statusOptions}
-          value={selection.selected}
-          onChange={selection.onSelect}
-        />
-      ) : (
-        <FilterBreakdown items={statusOptions} />
-      )}
+      <CheckboxList
+        label={t("listFilter.status")}
+        options={statusOptions}
+        value={selected}
+        onChange={selection.onSelect}
+      />
     </FilterSection>
   ) : undefined;
 

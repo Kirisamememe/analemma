@@ -6,6 +6,7 @@ import { describe, expect, test } from "bun:test";
 import {
   findNextConverting,
   imagePickerKey,
+  imagesListKey,
   loadImagesPage,
   IMAGE_PICKER_KEY,
   IMAGES_QUERY_KEY,
@@ -214,4 +215,40 @@ describe("settleImageLists", () => {
     ]);
     expect(page.images[0]?.status).toBe("processing");
   });
+});
+
+test("変換を終えたら、画像が加わる一覧と外れる一覧をどちらも無効にし、並べ替えだけの一覧は保つ", async () => {
+  const { converting, page } = listedImages();
+  const client = new QueryClient();
+
+  const { result } = renderHook(() => useApiCache(), {
+    wrapper: withQueryClient(client),
+  });
+
+  const sorted = imagesListKey({ order: "taken" });
+  const processing = imagesListKey({ statuses: ["processing"] });
+  const failed = imagesListKey({ statuses: ["failed"] });
+  const picker = imagePickerKey({ statuses: ["processing"] });
+
+  for (const key of [sorted, processing, picker]) {
+    client.setQueryData(key, { pageParams: [undefined], pages: [page] });
+  }
+
+  client.setQueryData(failed, {
+    pageParams: [undefined],
+    pages: [{ images: [], nextCursor: null }],
+  });
+  await settleImageLists(result.current, {
+    id: converting.id,
+    loaded: {
+      _tag: "Succeeded",
+      data: { ...converting, status: "interrupted" },
+    },
+  });
+
+  for (const key of [processing, failed, picker]) {
+    expect(client.getQueryState(key)?.isInvalidated).toBe(true);
+  }
+
+  expect(client.getQueryState(sorted)?.isInvalidated).toBe(false);
 });

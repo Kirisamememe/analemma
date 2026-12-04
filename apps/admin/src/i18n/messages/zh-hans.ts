@@ -334,7 +334,7 @@ export const zhHans = {
   "imageFilter.uploaded": "上传时间",
   "imageFilter.taken": "拍摄时间",
   "imageFilter.loadingStatus": "正在获取状态…",
-  "imageFilter.failed": "无法读取标签筛选条件",
+  "imageFilter.failed": "无法读取图片筛选条件",
   "imageFilter.empty": "没有符合条件的图片",
   "imageFilter.showAll": "显示所有图片",
   "listFilter.conditions": "筛选条件",

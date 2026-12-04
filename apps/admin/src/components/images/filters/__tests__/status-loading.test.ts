@@ -90,7 +90,7 @@ test("画像だけの読み込みでは状態別の枚数を保ち、集計に�
   }));
   await user.click(screen.getByRole("button", { name: "海" }));
   await screen.findByRole("heading", {
-    name: "タグの絞り込みを読み込めませんでした",
+    name: "画像の絞り込み条件を読み込めませんでした",
   });
   expect(screen.queryByText(statusMessage)).toBeNull();
   expect(conditions().textContent).toBe(conditionsName);

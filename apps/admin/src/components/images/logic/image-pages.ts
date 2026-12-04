@@ -32,10 +32,35 @@ export const matchesImageTags = (
     : tags.some((id) => has(id));
 };
 
+/** 画像の状態を一覧の絞り込みに使う値にまとめる。 */
+export const filterStatus = (status: ImageSummary["status"]) =>
+  status === "unreadable" || status === "interrupted" ? "failed" : status;
+
+const matchesStatus = (
+  image: ImageSummary,
+  statuses: ImageListOptions["statuses"],
+): boolean =>
+  statuses === undefined ||
+  statuses.length === 0 ||
+  statuses.includes(filterStatus(image.status));
+
+/** 画像がタグと状態の両方の条件に合うか。 */
+export const matchesImageFilter = (
+  image: ImageSummary,
+  options: ImageListOptions,
+): boolean =>
+  matchesStatus(image, options.statuses) && matchesImageTags(image, options);
+
 type ImagesPage = ApiOutputs["admin"]["images"]["list"];
 
+const withImages = (
+  page: ImagesPage,
+  images: ImagesPage["images"],
+): ImagesPage =>
+  images.length === page.images.length ? page : { ...page, images };
+
 /** ページをまたいで重複した画像を、後のページの位置と内容で返す。 */
-export const uniqueImagePages = (
+const uniqueImagePages = (
   pages: readonly ImagesPage[],
 ): readonly ImagesPage[] => {
   if (pages.length < 2) return pages;
@@ -53,7 +78,25 @@ export const uniqueImagePages = (
 
   return pages.map((page, index) => {
     const images = page.images.filter(({ id }) => lastPage.get(id) === index);
-    return images.length === page.images.length ? page : { ...page, images };
+    return withImages(page, images);
+  });
+};
+
+/** 読み直す間も、状態の変わった画像を条件に合う一覧だけに残す。 */
+export const visibleImagePages = (
+  pages: readonly ImagesPage[],
+  statuses: ImageListOptions["statuses"],
+) => {
+  const unique = uniqueImagePages(pages);
+
+  if (statuses === undefined) return unique;
+
+  return unique.map((page) => {
+    const images = page.images.filter((image) =>
+      matchesStatus(image, statuses),
+    );
+
+    return withImages(page, images);
   });
 };
 
@@ -64,7 +107,7 @@ export const previewImagesPage = (
 ): ImagesPage | undefined => {
   const images = uniqueImagePages(pages)
     .flatMap((page) =>
-      page.images.filter((image) => matchesImageTags(image, options)),
+      page.images.filter((image) => matchesImageFilter(image, options)),
     )
     .slice(0, IMAGE_PAGE_SIZE);
 

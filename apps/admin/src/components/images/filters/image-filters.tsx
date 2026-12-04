@@ -1,10 +1,13 @@
 import { type ReactNode, type RefObject, useState } from "react";
 
 import { FilterConditions, type ChangeImageFilter } from "./filter-conditions";
+import { isImageFiltered } from "./logic/image-filter";
 
 import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
+import { sameNormalizedStatuses } from "@/components/list-filters/logic/statuses";
+import { sameNormalizedTagFilter } from "@/components/list-filters/logic/tag-filter";
 import {
   type TagCondition,
   toggleTag,
@@ -26,7 +29,7 @@ type Props = {
   options: ImageListOptions;
   /** 一覧の条件を変える操作。 */
   onChange: ChangeImageFilter;
-  /** タグの条件を解除して先頭のチップに戻る操作。 */
+  /** 絞り込みを解除して先頭のチップに戻る操作。 */
   onClear: () => void;
   /** 条件の解除後に focus を戻すボタン。 */
   all: RefObject<HTMLButtonElement | null>;
@@ -47,7 +50,8 @@ export const ImageFilters = ({
     load: () => loadTags(api),
   });
 
-  const filter = { tags: options.tags };
+  const { tags: selectedTags, match, statuses } = options;
+  const filter = { tags: selectedTags, match, statuses };
 
   const query = useApiQuery({
     key: [...IMAGE_COUNTS_KEY, filter],
@@ -56,10 +60,14 @@ export const ImageFilters = ({
 
   const counts = query._tag === "Loaded" ? query.data : undefined;
 
-  const [lastCounts, setLastCounts] =
-    useState<ApiOutputs["admin"]["images"]["counts"]>();
+  const [last, setLast] = useState<{
+    /** 集計した条件。 */
+    filter: ImageListOptions;
+    /** 最後に受け取った枚数。 */
+    counts: ApiOutputs["admin"]["images"]["counts"];
+  }>();
 
-  if (counts && counts !== lastCounts) setLastCounts(counts);
+  if (counts && counts !== last?.counts) setLast({ filter, counts });
 
   const failed = tags._tag === "Failed" ? tags : query;
 
@@ -86,8 +94,8 @@ export const ImageFilters = ({
   const selected = Array.isArray(options.tags) ? options.tags : [];
   const multiple = selected.length > 1;
 
-  const total = lastCounts?.total;
-  const untagged = lastCounts?.untagged;
+  const total = last?.counts.total;
+  const untagged = last?.counts.untagged;
   let rail: ReactNode;
 
   if (tags._tag === "Loaded" && total !== undefined && untagged !== undefined) {
@@ -112,24 +120,35 @@ export const ImageFilters = ({
 
   const showFilters = multiple
     ? tags._tag === "Loaded" && total !== undefined
-    : tags._tag !== "Failed" && (lastCounts !== undefined || waitingForCounts);
+    : tags._tag !== "Failed" && (last !== undefined || waitingForCounts);
 
-  const loadingStatuses = !multiple && waitingForCounts;
+  const byStatus =
+    counts?.byStatus ??
+    (last && sameNormalizedTagFilter(last.filter, filter)
+      ? last.counts.byStatus
+      : undefined);
 
-  const statuses =
-    multiple || loadingStatuses || query._tag === "Failed"
-      ? undefined
-      : lastCounts?.byStatus;
+  const matchCounts =
+    counts ??
+    (last &&
+    sameNormalizedTagFilter(
+      { tags: last.filter.tags },
+      { tags: selectedTags },
+    ) &&
+    sameNormalizedStatuses(last.filter.statuses, statuses)
+      ? last.counts
+      : undefined);
 
   const conditions = (
     <FilterConditions
       multiple={multiple}
       match={options.match}
-      matchCounts={counts}
+      matchCounts={matchCounts}
       order={options.order}
-      statuses={statuses}
-      loadingStatuses={loadingStatuses}
-      filtered={options.tags !== undefined}
+      byStatus={byStatus}
+      selected={statuses}
+      loadingStatuses={waitingForCounts && byStatus === undefined}
+      filtered={isImageFiltered(options)}
       onClear={onClear}
       onChange={onChange}
     />
