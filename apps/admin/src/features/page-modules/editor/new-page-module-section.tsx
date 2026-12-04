@@ -1,52 +1,55 @@
-import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { useTranslation } from "react-i18next";
 
 import { Stack } from "@analemma/ui/layout";
 import { LoadingState } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
 import { Notice } from "@analemma/ui/primitives/notice";
 
-import { useKind } from "./hooks/use-kind";
-import { Titled } from "./titled";
+import { useKind } from "../kinds/hooks/use-kind";
+import { EditorReadyAnnouncement } from "./frame/editor-ready-announcement";
+import { TitledSection } from "./frame/titled-section";
+import { PageModuleEditor } from "./page-module-editor";
 
+import type { ApiOutputs } from "@/api/api-types";
 import { ErrorState } from "@/components/states/ui/error-state";
-import { PageModuleEditor } from "@/features/page-modules/editor/page-module-editor";
+import { useTranslate } from "@/i18n/use-translate";
 
-/** 作成のフォームに渡す値。 */
-type NewPageEditorProps = {
+type Page = ApiOutputs["admin"]["pageModules"]["get"];
+
+/** 作成の画面に渡す値。 */
+type NewPageModuleSectionProps = {
   /** 選んだ種類の名前。 */
   name: string;
   /** この画面で種類を選んだか。 */
   picked: boolean;
+  /** 種類を選び直すときに呼ぶ関数。 */
+  onChooseAgain: () => void;
+  /** 保存できたときに呼ぶ関数。 */
+  onSaved: (page: Page) => void;
 };
 
 /** 選んだ種類の定義を読み、ページモジュールを作るフォームを出す。 */
-export const NewPageEditor = ({
+export const NewPageModuleSection = ({
   name,
   picked,
-}: NewPageEditorProps): ReactNode => {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
+  onChooseAgain,
+  onSaved,
+}: NewPageModuleSectionProps): ReactNode => {
+  const t = useTranslate();
   const kind = useKind(name);
 
-  const choose = (): void => {
-    void navigate({ to: "/page-modules/new", search: {} });
-  };
-
-  const definition = kind._tag === "Loaded" ? kind.kind : undefined;
-
-  const ready = (
-    <output className="sr-only">
-      {definition !== undefined && t("pageModuleEditor.formReady")}
-    </output>
+  const announcement = (
+    <EditorReadyAnnouncement
+      ready={kind._tag === "Loaded"}
+      message={t("pageModuleEditor.formReady")}
+    />
   );
 
-  if (definition === undefined) {
+  if (kind._tag !== "Loaded") {
     return (
       <>
-        {ready}
-        <Titled title={t("pageModuleEditor.new")}>
+        {announcement}
+        <TitledSection title={t("pageModuleEditor.new")}>
           {kind._tag === "Loading" && (
             <LoadingState label={t("ui.loading")} layout="form" />
           )}
@@ -63,35 +66,25 @@ export const NewPageEditor = ({
           {kind._tag === "NotFound" && (
             <Stack align="start" gap={3}>
               <Notice tone="warning">{t("pageModuleEditor.kindGone")}</Notice>
-              <Button onPress={choose}>
+              <Button onPress={onChooseAgain}>
                 {t("pageModuleEditor.chooseAgain")}
               </Button>
             </Stack>
           )}
-        </Titled>
+        </TitledSection>
       </>
     );
   }
 
-  const refreshFailure =
-    kind._tag === "Loaded" ? kind.refreshFailure : undefined;
-
   return (
     <>
-      {ready}
+      {announcement}
       <PageModuleEditor
         key={name}
-        kind={definition}
-        refreshFailure={refreshFailure}
+        kind={kind.kind}
+        refreshFailure={kind.refreshFailure}
         picked={picked}
-        onSaved={(saved) => {
-          void navigate({
-            to: "/page-modules/$id",
-            params: { id: saved.id },
-            replace: true,
-            ignoreBlocker: true,
-          });
-        }}
+        onSaved={onSaved}
       />
     </>
   );

@@ -1,39 +1,25 @@
-import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { useTranslation } from "react-i18next";
 
 import { Cluster, Heading, Stack } from "@analemma/ui/layout";
 import { EmptyState } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
 
-import { useAppContext } from "@/api/app-context";
-import { useApiQuery } from "@/api/server-state/server-state";
+import { useKinds } from "./hooks/use-kinds";
+import { KindRefreshNotice } from "./kind-refresh-notice";
+
 import { QueryContent } from "@/components/query-content";
-import { KindRefreshNotice } from "@/features/page-modules/list/kind-refresh-notice";
-import {
-  KIND_STALE_TIME,
-  KINDS_QUERY_KEY,
-  loadKinds,
-} from "@/features/page-modules/queries/page-modules-query";
+import { useTranslate } from "@/i18n/use-translate";
 
 /** 種類を選ぶ欄に渡す値。 */
 type KindPickerProps = {
   /** 種類を選んだときに呼ぶ関数。 */
-  onPick: () => void;
+  onSelect: (name: string) => void;
 };
 
 /** 作るページモジュールの種類を選ぶ欄。 */
-export const KindPicker = ({ onPick }: KindPickerProps): ReactNode => {
-  const { api } = useAppContext();
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-
-  const query = useApiQuery({
-    key: KINDS_QUERY_KEY,
-    staleTime: KIND_STALE_TIME,
-    onRefreshError: "keepWithRetry",
-    load: () => loadKinds(api),
-  });
+export const KindPicker = ({ onSelect }: KindPickerProps): ReactNode => {
+  const t = useTranslate();
+  const query = useKinds();
 
   const refreshFailure =
     query._tag === "Loaded" ? query.refreshFailure : undefined;
@@ -63,11 +49,7 @@ export const KindPicker = ({ onPick }: KindPickerProps): ReactNode => {
                   <Button
                     key={kind.name}
                     onPress={() => {
-                      onPick();
-                      void navigate({
-                        to: "/page-modules/new",
-                        search: { kind: kind.name },
-                      });
+                      onSelect(kind.name);
                     }}
                   >
                     {kind.label}

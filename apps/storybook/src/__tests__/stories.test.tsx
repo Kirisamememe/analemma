@@ -36,7 +36,7 @@ import * as UploadImageStatusStories from "../features/images/upload/selected-im
 import * as UploadProblemStories from "../features/images/upload/selected-image/upload-problem.stories";
 import * as UploadFileInputStories from "../features/images/upload/upload-file-input.stories";
 import * as uploadLeaveDialog from "../features/images/upload/upload-leave-dialog.stories";
-import * as kindRefreshNotice from "../features/page-modules/list/kind-refresh-notice.stories";
+import * as kindRefreshNotice from "../features/page-modules/kinds/kind-refresh-notice.stories";
 import * as featuresPageModulesContentGroup from "../features/page-modules/ui/content-group.stories";
 import * as imageFieldPanel from "../features/page-modules/ui/image-field-panel.stories";
 import * as pageModuleKindGuide from "../features/page-modules/ui/kind-guide.stories";
@@ -130,7 +130,7 @@ const MODULES = {
     featuresDeployTokensCopyButton,
   "features/deploy-tokens/ui/token-value.stories.ts":
     featuresDeployTokensTokenValue,
-  "features/page-modules/list/kind-refresh-notice.stories.ts":
+  "features/page-modules/kinds/kind-refresh-notice.stories.ts":
     kindRefreshNotice,
   "features/page-modules/ui/content-group.stories.tsx":
     featuresPageModulesContentGroup,

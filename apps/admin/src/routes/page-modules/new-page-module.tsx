@@ -1,36 +1,55 @@
-import { useSearch } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { EditorFrame } from "./editor-frame";
-import { KindPicker } from "./kind-picker";
-import { NewPageEditor } from "./new-page-editor";
-import { Titled } from "./titled";
 
+import { TitledSection } from "@/features/page-modules/editor/frame/titled-section";
+import { NewPageModuleSection } from "@/features/page-modules/editor/new-page-module-section";
+import { KindPicker } from "@/features/page-modules/kinds/kind-picker";
 import { KindGuide } from "@/features/page-modules/ui/kind-guide";
 
 /** 種類を選んでページモジュールを作る画面。 */
 export const NewPageModule = (): ReactNode => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { kind } = useSearch({ from: "/signed-in/page-modules/new" });
   const [picked, setPicked] = useState(false);
 
   return (
     <EditorFrame>
       {kind === undefined ? (
-        <Titled
+        <TitledSection
           description={t("pageModuleEditor.newDescription")}
           title={t("pageModuleEditor.new")}
         >
           <KindPicker
-            onPick={() => {
+            onSelect={(name) => {
               setPicked(true);
+              void navigate({
+                to: "/page-modules/new",
+                search: { kind: name },
+              });
             }}
           />
           <KindGuide />
-        </Titled>
+        </TitledSection>
       ) : (
-        <NewPageEditor name={kind} picked={picked} />
+        <NewPageModuleSection
+          name={kind}
+          picked={picked}
+          onChooseAgain={() => {
+            void navigate({ to: "/page-modules/new", search: {} });
+          }}
+          onSaved={(saved) => {
+            void navigate({
+              to: "/page-modules/$id",
+              params: { id: saved.id },
+              replace: true,
+              ignoreBlocker: true,
+            });
+          }}
+        />
       )}
     </EditorFrame>
   );

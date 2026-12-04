@@ -14,7 +14,7 @@ import {
   toLoginSearch,
 } from "@/features/auth/logic/login-search";
 import type { Authenticator } from "@/features/auth/webauthn";
-import { PAGE_MODULE_KINDS_KEY } from "@/features/page-modules/queries/page-modules-query";
+import { PAGE_MODULE_KINDS_KEY } from "@/features/page-modules/kinds/queries/kinds-query";
 import { IMAGES_QUERY_KEY } from "@/queries/images-query";
 import { EnrollPage } from "@/routes/auth/enroll-page";
 import { LoginPage } from "@/routes/auth/login-page";

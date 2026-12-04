@@ -326,7 +326,7 @@ server の判断は `apps/server/src/features/auth/DECISIONS.md` にある。
 - `src/features/passkeys/`:state は、開いている Dialog と、選んだパスキーだけ。Dialog を開け閉めしたときに変わり、一覧は数件。
 - `src/features/session/`:state は、確認の Dialog の開閉だけ。
 - `src/routes/auth/`:state は、登録用 URL から読んだ token だけ。URL の `#` の後ろが替わったときに変わる。
-- `src/routes/page-modules/`:state は、種類を選んだかどうかと、保存済みの中身を編集できない定義を取り直している間かだけ。選んだときと再試行の開始・終了時に変わる。
+- `src/routes/page-modules/`:state は、種類を選んだかどうかだけ。選んだときに1度変わる。
 - `src/routes/images/`:state は、表示している画像と、切り替えの向きと、前後の画像へのリンクだけ。画像を替えたときに変わる。
 
 ## 割り切ったこと

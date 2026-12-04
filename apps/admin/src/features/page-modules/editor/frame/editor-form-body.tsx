@@ -3,15 +3,13 @@ import { memo, type ReactNode } from "react";
 import { Stack } from "@analemma/ui/layout";
 import { Notice } from "@analemma/ui/primitives/notice";
 
-import type {
-  PageModuleEditorProps,
-  useEditorForm,
-} from "../hooks/use-editor-form";
+import type { useEditorForm } from "../hooks/use-editor-form";
+import type { PageModuleEditorProps } from "../page-module-editor-props";
 import { EditorFields } from "./editor-fields";
 import { EditorHeader } from "./editor-header";
 import { SaveButton } from "./save-button";
 
-import { KindRefreshNotice } from "@/features/page-modules/list/kind-refresh-notice";
+import { KindRefreshNotice } from "@/features/page-modules/kinds/kind-refresh-notice";
 import { useTranslate } from "@/i18n/use-translate";
 
 type Editor = ReturnType<typeof useEditorForm>;
