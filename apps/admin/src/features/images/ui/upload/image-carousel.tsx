@@ -74,7 +74,7 @@ export const ImageCarousel = ({
   return (
     <figure>
       <ScrollView
-        inset="modal"
+        inset="panel"
         snap={images.length > 1}
         label={label}
         orientation="horizontal"

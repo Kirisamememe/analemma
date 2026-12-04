@@ -37,7 +37,8 @@ export const SuggestionList = ({
       {search !== undefined && <div className={searchBox()}>{search}</div>}
       <ScrollView
         orientation="vertical"
-        inset="popover"
+        scrollbar="overlay"
+        inset="horizontal"
         label={label}
         maxHeight={256}
       >

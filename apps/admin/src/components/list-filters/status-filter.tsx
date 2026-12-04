@@ -155,7 +155,7 @@ export const StatusFilter = <Status extends string>({
       trigger={trigger}
       onOpenChange={setOpen}
     >
-      <ScrollView inset="list" label={label} orientation="vertical">
+      <ScrollView scrollbar="overlay" label={label} orientation="vertical">
         {statusSection}
         {tags && (
           <FilterSection

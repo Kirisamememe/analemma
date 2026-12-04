@@ -125,6 +125,7 @@
 - import の向きは、patterns → primitives・layout。layout は primitives と patterns を、primitives は patterns を import しない(lint で止まる)。layout は並べ方と文字だけを持つ層で、操作を持たない。
 - `layout/`・`patterns/` と、`primitives/` の入力欄・図形・ナビ・overlay・並べ直せる一覧(`collections/`)の各フォルダには、フォルダの外から使う部品・hook・型を `index.ts` にまとめる。たとえば、画面では `@analemma/ui/layout` から `Stack` と `Text` を一度に import できる。各フォルダで部品の実装に使うもの(余白の型、入力欄の枠、`ShowToastContext` など)は入口に含めない。`primitives/` 直下と `ui/` には、フォルダごとの責務が分かる import を保つため、まとめた入口を置かない。
 - React Aria Components(`react-aria`・`@internationalized/date` と、型だけの import も)を import できるのは `primitives/` だけ。primitives は、React Aria Components の props の型を extends せず、自分の props の型を持つ。画面のコードに、ライブラリの props(`className` の関数や、`data-*` の render props など)を見せない。ライブラリを替えるときに直すのは primitives だけになる。
+- primitives の props の名前と値は、部品自身の構造と振る舞いを表す。呼び出し元の名前や用途を持ち込むと、同じ配置でも使う場所が増えるたびに variant が増える。
 - UI の外部ライブラリは、`ui/` の部品で包む。lucide-react を import できるのは `Icon` の部品(`primitives/graphics/icon.tsx`)だけで、ほかは `Icon` に名前を渡す(ユーザーが決めた)。
 - `tailwind-variants` は `tv.ts` だけが import し、ほかは `tv.ts` の `tv` と `merge` を使う(lint で止まる)。既定の入口の `tv` は theme.css の名前を知らず、`z-sticky z-overlay` のような theme.css の名前の組を merge できずに両方残す(後から渡した class で上書きできない)。
 - merge の設定には、`theme.css` と `animation.css` の名前を入れる。名前ごとに「同じ組の2つを渡すと後だけが残る」ことと、`@utility` ごとに組の相手を決めてあることを、CSS を読むテスト(`packages/ui/__tests__/tailwind-merge.test.ts`)で確かめる。名前が1つしかない組(`grid-cols-thumbnails`・`aspect-image`)は、Tailwind CSS の既定の class を相手にする。`tv` の variant を通しても merge が効くことを確かめる。`state-pressed` は `translate` の組に入れ、`state-hover` と一緒に渡しても両方残す。`state-disabled` は透明度と押せるかどうかを変えるだけなので、hover や pressed とは組にしない(組にすると、`state-hover state-disabled` で hover の見た目が消える)。
@@ -134,7 +135,11 @@
 
 ### 部品の決まり
 
-- **スクロール領域**:内容の横や下に操作できるスクロールバーを出すときは `ScrollView` を使う。スクロールはブラウザに任せ、つまみとレールには内容と重ならない場所を取る。OS がスクロールバーを内容に重ねる設定でもこの間隔を保てる。内容が収まればバーを外す。縦の `inset="popover"` では、バーを右の padding に収める。検索でバーが出入りしても、候補行の幅と上の入力欄との位置関係が変わらない。行が左右の余白を持つ一覧(`inset="list"`)では、バーを行の右の余白に重ね、中身の幅を変えない。区切りの線が、バーの分だけ短くならない。ほかの配置ではバーが占めていた幅や高さも戻す。つまみは領域にポインタが入ると表示し、離れてから5秒後に隠す。レールの線は描かず、つまみにポインタを重ねると色を濃くする。キーボードでバーに focus している間もつまみを表示する。端の操作にも focus が見えるよう、内容の中の focus ring は内側に描く。`Modal` では `inset="modal"` で内容の両端とレールを見出しの padding にそろえる。 `snap` を付けると、横方向の中身を領域の左端(`inset` の余白の位置)に1つずつ止める。中身の後ろには領域の幅の余白を足し(`snap-rail-strip`)、末尾も左端に止められるようにする。止める1つ分は `SnapItem` で包む。
+- **スクロール領域**に操作できるバーを出すときは `ScrollView` を使う。スクロールはブラウザに任せ、バーの配置を `scrollbar`、余白を `inset` で選ぶ。余白は既定では付けない(`none`)。
+  - `gutter`(既定)は内容の横か下にバーの場所を取る。OS の設定にかかわらずバーは内容に重ならず、内容が収まればバーの分の幅や高さも戻る。`inset="panel"` を指定すると、スクロール方向の両端で、内容の padding・スクロール領域の scroll-padding・レールの margin がパネルの余白にそろう。
+  - `overlay` は縦のバーを領域の右端に重ねる。行の右に余白があれば、そこにバーを重ねる。行の幅が変わらず、区切りの線も短くならない。`inset="horizontal"` で領域の左右に padding を取り、右の padding にバーを収める。検索でバーが出入りしても、候補と上の入力欄の位置がずれない。
+  - 横方向で `snap` を付けると、`SnapItem` で包んだ中身が1つずつ左端に止まる。`inset="panel"` のときは左の余白にそろう。末尾も同じ位置に止められるように、中身の後ろに領域の幅の余白を足す(`snap-rail-strip`)。
+  - 内容が収まればバーを外す。つまみは領域にポインタが入ると表示し、離れてから5秒後に隠す。レールの線は描かず、つまみにポインタを重ねると色を濃くする。キーボードでバーに focus している間もつまみを表示する。端の操作にも focus が見えるよう、内容の中の focus ring は内側に描く(`scroll-focus-inset`)。
 
 - **塗りのボタン**:`border border-transparent` を付ける。forced-colors で、塗りが消えても線として残る。
 - **ボタンの中身の上下**:4px 空ける(ユーザーが決めた)。高さの決まったボタンでは見た目が変わらず、文言が折り返して高さを超えたときに、文言とボタンの縁の間に残る。
