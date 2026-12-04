@@ -87,11 +87,6 @@ const button = tv({
       leadingIcon: true,
       class: { face: "gap-1.5", leading: "-ms-0.5" },
     },
-    {
-      size: "sm-to-md",
-      leadingIcon: true,
-      class: { face: "gap-1.5", leading: "-ms-0.5 md:-ms-1" },
-    },
   ],
 });
 
