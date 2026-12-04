@@ -5,6 +5,7 @@ import {
   asc,
   desc,
   gt,
+  inArray,
   lt,
   sql,
 } from "drizzle-orm";
@@ -46,6 +47,19 @@ export const matchImageTags = (
 ): SQL | undefined =>
   matchTagFilter(db, { ...filter, ownerId: image.id, resource: "image" });
 
+/** 一覧の状態の条件に合う画像を選ぶ SQL の条件。 */
+export const matchImageStatuses = (
+  statuses: ListInput["statuses"],
+): SQL | undefined => {
+  if (statuses === undefined || statuses.length === 0) return undefined;
+
+  const values = statuses.flatMap<ImageRow["status"]>((status) =>
+    status === "failed" ? ["unreadable", "interrupted"] : status,
+  );
+
+  return inArray(image.status, values);
+};
+
 /** 一覧を指定した向きに読むときの並び順。 */
 export const orderImages = (order: Order, direction: Direction): SQL[] => {
   const byId = direction === "after" ? desc(image.id) : asc(image.id);
@@ -77,7 +91,7 @@ export const seekImages = (
     : sql`((${boundary} is not null and (${image.takenAt} > ${boundary} or (${image.takenAt} = ${boundary} and ${byId}))) or (${boundary} is null and (${image.takenAt} is not null or ${byId})))`;
 };
 
-/** タグの条件に合う画像を cursor の先から指定した件数だけ読む。 */
+/** 一覧の条件に合う画像を cursor の先から指定した件数だけ読む。 */
 export const listImageRows = (
   db: DatabaseExecutor,
   input: PageRange,
@@ -88,6 +102,7 @@ export const listImageRows = (
     .where(
       and(
         matchImageTags(db, input),
+        matchImageStatuses(input.statuses),
         input.cursor === undefined
           ? undefined
           : seekImages(

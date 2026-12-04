@@ -3,8 +3,22 @@ import { z } from "zod";
 import { tagFilter } from "../tags/tag-values";
 import { imageId, imageTakenAt } from "./image-values";
 
-/** 画像一覧のタグの条件。 */
-export const imageListFilter = tagFilter;
+/** 画像一覧の絞り込みと枚数の内訳に使う状態。 */
+export const imageListStatus = z.enum([
+  "published",
+  "unpublished",
+  "processing",
+  "failed",
+]);
+
+/** 画像一覧のタグと状態の条件。 */
+export const imageListFilter = tagFilter.extend({
+  statuses: z
+    .array(imageListStatus)
+    .transform((statuses) => [...new Set(statuses)])
+    .optional()
+    .describe("選んだ状態のいずれかに絞る。省くか空にすると全状態。"),
+});
 
 /** 画像一覧の絞り込みと並び順。 */
 export const imageListOptions = imageListFilter.extend({

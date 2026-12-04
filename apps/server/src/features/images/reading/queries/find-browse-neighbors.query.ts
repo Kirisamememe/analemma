@@ -4,6 +4,7 @@ import type { ContractInputs } from "@analemma/contract";
 
 import { image } from "@/db/schema/image";
 import {
+  matchImageStatuses,
   matchImageTags,
   orderImages,
   seekImages,
@@ -15,7 +16,10 @@ export const findBrowseNeighbors = async (
   db: DatabaseExecutor,
   input: ContractInputs["admin"]["images"]["browseNeighbors"],
 ) => {
-  const matches = matchImageTags(db, input);
+  const matches = and(
+    matchImageTags(db, input),
+    matchImageStatuses(input.statuses),
+  );
 
   const current = db.$with("current_image").as(
     db

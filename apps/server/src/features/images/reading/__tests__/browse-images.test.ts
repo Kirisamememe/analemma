@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
+import type { ContractInputs } from "@analemma/contract";
+
 import { imageTagAssignment } from "@/db/schema/image-tags";
 import {
   catchErrorCode,
@@ -64,7 +66,107 @@ const seedLibrary = async (server: TestClient) => {
   };
 };
 
+// ----------------------------------------
+// 一覧と枚数
+// ----------------------------------------
+
+describe("画像一覧の状態の絞り込み", () => {
+  test("状態だけで絞り込むと、タグの有無を問わず変換中と非公開の画像を一覧と前後移動でたどれること", async () => {
+    await using server = await createTestClient();
+    await signInAsAdmin(server);
+    const { images } = server.client.admin;
+    const { noDate, newest } = await seedLibrary(server);
+
+    const filter: ContractInputs["admin"]["images"]["counts"] = {
+      statuses: ["processing", "unpublished"],
+    };
+
+    expect((await images.list(filter)).images.map(({ id }) => id)).toEqual([
+      noDate,
+      newest,
+    ]);
+    expect(await images.browseNeighbors({ ...filter, id: noDate })).toEqual({
+      previous: null,
+      next: newest,
+    });
+    expect(await images.counts(filter)).toMatchObject({ any: 2, all: 2 });
+  });
+
+  test("タグと状態で絞り込み、失敗の理由を問わず変換できなかった画像をページに分けて返すこと", async () => {
+    await using server = await createTestClient();
+    await signInAsAdmin(server);
+    const { images } = server.client.admin;
+    const { coast, sameOlder, sameNewer } = await seedLibrary(server);
+
+    const input: ContractInputs["admin"]["images"]["list"] = {
+      tags: [coast],
+      statuses: ["failed", "processing"],
+      order: "taken",
+      limit: 1,
+    };
+
+    const first = await images.list(input);
+    expect(first.images.map(({ id }) => id)).toEqual([sameNewer]);
+
+    const second = await images.list({
+      ...input,
+      cursor: first.nextCursor ?? "",
+    });
+
+    expect(second.images.map(({ id }) => id)).toEqual([sameOlder]);
+    expect(second.nextCursor).toBeNull();
+  });
+
+  test("状態の配列が空なら一覧も枚数も前後の画像も省略時と同じになること", async () => {
+    await using server = await createTestClient();
+    await signInAsAdmin(server);
+    const { images } = server.client.admin;
+    const { sameOlder: id } = await seedLibrary(server);
+
+    expect(await images.list({ statuses: [] })).toEqual(await images.list({}));
+    expect(await images.counts({ statuses: [] })).toEqual(
+      await images.counts({}),
+    );
+    expect(await images.browseNeighbors({ id, statuses: [] })).toEqual(
+      await images.browseNeighbors({ id }),
+    );
+  });
+});
+
 describe("画像一覧の枚数", () => {
+  test("選んだ状態で一致条件ごとの枚数だけを絞り込み、タグに合う全状態の内訳を返すこと", async () => {
+    await using server = await createTestClient();
+    await signInAsAdmin(server);
+    const { images } = server.client.admin;
+    const { coast, winter } = await seedLibrary(server);
+    const tags = [coast, winter];
+
+    expect(await images.counts({ tags, statuses: ["failed"] })).toEqual({
+      total: 5,
+      untagged: 1,
+      any: 2,
+      all: 0,
+      byStatus: [
+        { status: "published", count: 1 },
+        { status: "processing", count: 1 },
+        { status: "failed", count: 2 },
+      ],
+    });
+    expect(
+      await images.counts({
+        tags,
+        match: "all",
+        statuses: ["published", "failed"],
+      }),
+    ).toEqual({
+      total: 5,
+      untagged: 1,
+      any: 3,
+      all: 1,
+      byStatus: [{ status: "published", count: 1 }],
+    });
+  });
+
   test("ページの外も数え、変換失敗をまとめ、該当する画像がある状態だけを返すこと", async () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);
@@ -110,7 +212,47 @@ describe("画像一覧の枚数", () => {
   });
 });
 
+// ----------------------------------------
+// ビューアの前後移動
+// ----------------------------------------
+
 describe("絞り込み後の前後の画像", () => {
+  test("タグと状態で絞り込んだ一覧の順に移動し、状態が条件から外れた画像では前後を空にすること", async () => {
+    await using server = await createTestClient();
+    await signInAsAdmin(server);
+    const { images } = server.client.admin;
+
+    const { coast, winter, oldest, newest, sameOlder, sameNewer } =
+      await seedLibrary(server);
+
+    const filter: ContractInputs["admin"]["images"]["counts"] = {
+      tags: [coast, winter],
+      statuses: ["published", "failed", "unpublished"],
+    };
+
+    expect((await images.list(filter)).images.map(({ id }) => id)).toEqual([
+      sameNewer,
+      sameOlder,
+      oldest,
+    ]);
+    expect(await images.browseNeighbors({ ...filter, id: sameNewer })).toEqual({
+      previous: null,
+      next: sameOlder,
+    });
+    expect(await images.browseNeighbors({ ...filter, id: sameOlder })).toEqual({
+      previous: sameNewer,
+      next: oldest,
+    });
+    expect(await images.browseNeighbors({ ...filter, id: oldest })).toEqual({
+      previous: sameOlder,
+      next: null,
+    });
+    expect(await images.browseNeighbors({ ...filter, id: newest })).toEqual({
+      previous: null,
+      next: null,
+    });
+  });
+
   test("同じ撮影日時や撮影日時無しの画像でも、一覧と同じ条件で、読み込んだページを越えて移動できること", async () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);
