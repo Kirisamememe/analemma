@@ -1,10 +1,15 @@
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 
-import { pageModuleSlug, pageModuleTitle } from "@analemma/contract";
+import {
+  type FieldDefinition,
+  pageModuleSlug,
+  pageModuleTitle,
+} from "@analemma/contract";
 import { useFailureToast } from "@analemma/ui/primitives/overlays";
 
 import { createEditorValues } from "../create-editor-values";
 import { refusedSaveErrors } from "../logic/editor-errors";
+import { sameFieldDefinitions } from "../logic/editor-fields";
 import type { EditorValues } from "../logic/flat-content";
 import { hasUnsavedChanges, toSaveSnapshot } from "../logic/save-input";
 import {
@@ -60,11 +65,73 @@ const focusFirstField = (): void => {
   field?.focus();
 };
 
-/** ページモジュールの入力と保存の状態と、保存していない変更を残して離れるときの確かめを持つ。 */
-export const useEditorForm = (
-  { kind, page, onSaved }: PageModuleEditorProps,
-  onEditing?: (editing: boolean) => void,
+const createEditorState = (
+  fields: readonly FieldDefinition[],
+  page: Page | undefined,
 ) => {
+  const start = createEditorValues(fields, page);
+
+  return { ...start, snapshot: toSaveSnapshot(start, start.values) };
+};
+
+type EditorState = ReturnType<typeof createEditorState>;
+
+type EditorViewState = {
+  /** 表示中の項目と初期値。 */
+  readonly created: EditorState;
+  /** 入力を始めた後に項目が更新されたか。 */
+  readonly fieldsChanged: boolean;
+};
+
+type EditorStore = {
+  /** 現在の表示状態を返す。 */
+  readonly get: () => EditorViewState;
+  /** 表示中の項目と初期値を置き換える。 */
+  readonly setCreated: (next: EditorState) => void;
+  /** 項目の更新案内の有無を切り替える。 */
+  readonly setFieldsChanged: (changed: boolean) => void;
+  /** 状態の更新を購読する。 */
+  readonly subscribe: (listener: () => void) => () => void;
+};
+
+const createEditorStore = (initial: EditorState): EditorStore => {
+  let state: EditorViewState = { created: initial, fieldsChanged: false };
+  const listeners = new Set<() => void>();
+
+  const emit = (next: EditorViewState): void => {
+    state = next;
+
+    for (const listener of listeners) {
+      listener();
+    }
+  };
+
+  return {
+    get: () => state,
+    setCreated: (created) => {
+      emit({ created, fieldsChanged: false });
+    },
+    setFieldsChanged: (fieldsChanged) => {
+      if (state.fieldsChanged === fieldsChanged) return;
+
+      emit({ ...state, fieldsChanged });
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+};
+
+/** ページモジュールの入力と保存の状態と、保存していない変更を残して離れるときの確かめを持つ。 */
+export const useEditorForm = ({
+  kind,
+  page,
+  onSaved,
+}: PageModuleEditorProps) => {
   const t = useTranslate();
   const { api } = useAppContext();
   const blockingStatus = useBlockingStatus();
@@ -72,19 +139,28 @@ export const useEditorForm = (
   const { refresh, replace } = useApiCache();
   const root = useRef<HTMLDivElement>(null);
 
-  const [created] = useState(() => {
-    const start = createEditorValues(kind.fields, page);
+  const [store] = useState(() =>
+    createEditorStore(createEditorState(kind.fields, page)),
+  );
 
-    return { ...start, snapshot: toSaveSnapshot(start, start.values) };
-  });
+  const { created, fieldsChanged } = useSyncExternalStore(
+    store.subscribe,
+    store.get,
+  );
 
   const { values: initial, snapshot, ...base } = created;
 
   const saved = useRef(snapshot); // 開いたときか、最後に保存できたときのスナップショット
+  const lastSavedPage = useRef(page);
   const sending = useRef(false);
+  const deleting = useRef(false);
+  const latestFields = useRef<readonly FieldDefinition[]>(kind.fields);
   const failure = useFailureToast();
   const serverErrors = useServerErrorStore();
 
+  // --------------------
+  // 保存
+  // --------------------
   const saving = useApiMutation({
     send: async (values: EditorValues) => {
       try {
@@ -107,6 +183,7 @@ export const useEditorForm = (
       if (result._tag === "Succeeded") {
         const isOpen = root.current !== null;
 
+        lastSavedPage.current = result.data;
         saved.current = toSaveSnapshot(base, values);
 
         if (isOpen) {
@@ -167,52 +244,102 @@ export const useEditorForm = (
       });
       serverErrors.clearAll();
       sending.current = true;
-      onEditing?.(true);
       saving.mutate(value);
     },
   });
 
-  const hasChanges = useCallback((): boolean => {
+  const hasChanges = (): boolean => {
     const current = form.state.values;
 
     return (
       Boolean(root.current?.querySelector("[data-uncommitted-input]")) ||
-      hasUnsavedChanges(created, { saved: saved.current, current })
+      hasUnsavedChanges(store.get().created, { saved: saved.current, current })
     );
-  }, [form, created]);
+  };
 
   const leaving = useLeaveConfirmation(hasChanges);
 
-  const reportEditing = useCallback((): void => {
-    onEditing?.(sending.current || hasChanges());
-  }, [onEditing, hasChanges]);
+  // --------------------
+  // 種類の定義の更新
+  // --------------------
+  const applyFields = (nextFields: readonly FieldDefinition[]): void => {
+    const next = createEditorState(nextFields, lastSavedPage.current);
+
+    saved.current = next.snapshot;
+    serverErrors.clearAll();
+    store.setCreated(next);
+    form.reset(next.values);
+  };
+
+  const reconcileFields = (nextFields: readonly FieldDefinition[]): void => {
+    if (sameFieldDefinitions(store.get().created.fields, nextFields)) {
+      store.setFieldsChanged(false);
+
+      return;
+    }
+
+    if (sending.current || deleting.current) return;
+
+    if (hasChanges()) {
+      store.setFieldsChanged(true);
+
+      return;
+    }
+
+    applyFields(nextFields);
+  };
 
   const finishSaving = (): void => {
     sending.current = false;
 
-    if (root.current !== null) reportEditing();
+    if (root.current !== null) reconcileFields(latestFields.current);
   };
 
-  const observeInput = useCallback(
-    (node: HTMLDivElement | null) => {
-      root.current = node;
+  const syncFields = (node: HTMLSpanElement | null): void => {
+    if (node === null) return;
 
-      if (node === null) return;
+    const currentFields = store.get().created.fields;
 
-      const observer = new MutationObserver(reportEditing);
-      observer.observe(node, {
-        subtree: true,
-        attributes: true,
-        attributeFilter: ["data-uncommitted-input"],
-      });
+    latestFields.current = sameFieldDefinitions(currentFields, kind.fields)
+      ? currentFields
+      : kind.fields;
+    reconcileFields(latestFields.current);
+  };
 
-      return () => {
-        observer.disconnect();
-        root.current = null;
-      };
-    },
-    [reportEditing],
-  );
+  const onDeleteOpen = (open: boolean): void => {
+    deleting.current = open;
+
+    if (!open && root.current !== null) reconcileFields(latestFields.current);
+  };
+
+  const checkPendingFields = (): void => {
+    if (
+      !sameFieldDefinitions(store.get().created.fields, latestFields.current)
+    ) {
+      reconcileFields(latestFields.current);
+    }
+  };
+
+  // --------------------
+  // 入力の監視と検証
+  // --------------------
+  const observeInput = (node: HTMLDivElement | null) => {
+    root.current = node;
+
+    if (node === null) return;
+
+    const observer = new MutationObserver(checkPendingFields);
+    observer.observe(node, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["data-uncommitted-input"],
+    });
+
+    return () => {
+      observer.disconnect();
+      root.current = null;
+    };
+  };
 
   const check =
     (key: "slug" | "title") =>
@@ -225,13 +352,10 @@ export const useEditorForm = (
               : "pageModuleEditor.invalidTitle",
           );
 
-  const changed = useCallback(
-    (name: string) => {
-      reportEditing();
-      serverErrors.clearFor(name);
-    },
-    [reportEditing, serverErrors],
-  ); // 入れ子の要素が props で受け取り、memo を保つ
+  const changed = (name: string) => {
+    serverErrors.clearFor(name);
+    checkPendingFields();
+  };
 
   return {
     form,
@@ -242,6 +366,9 @@ export const useEditorForm = (
     root: observeInput,
     saving,
     leaving,
+    fieldsChanged,
+    onDeleteOpen,
+    syncFields,
   };
 };
 
