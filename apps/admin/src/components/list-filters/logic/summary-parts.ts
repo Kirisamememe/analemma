@@ -9,7 +9,7 @@ const partsOf = (items: readonly FilterSummaryItem[]) =>
       : [part, { key: `rule:${item.id}`, item: undefined }];
   });
 
-/** 入れ替えの間に並べる項目と区切り線。 */
+/** 入れ替えの間に並べる条件と区切り線。 */
 export const summaryParts = (
   previous: readonly FilterSummaryItem[],
   items: readonly FilterSummaryItem[],
@@ -18,15 +18,21 @@ export const summaryParts = (
   const after = partsOf(items);
 
   const parts = after.map((part) => ({
-    ...part,
+    key: part.key,
+    item: part.item,
     entering: !before.some(({ key }) => key === part.key),
     exiting: false,
   }));
 
-  for (const [index, part] of before.entries()) {
-    if (!after.some(({ key }) => key === part.key)) {
-      parts.splice(index, 0, { ...part, entering: false, exiting: true });
-    }
+  let position = 0;
+
+  for (const part of before) {
+    const index = parts.findIndex(({ key }) => key === part.key);
+
+    if (index === -1) {
+      parts.splice(position, 0, { ...part, entering: false, exiting: true });
+      position += 1;
+    } else position = index + 1;
   }
 
   return parts;

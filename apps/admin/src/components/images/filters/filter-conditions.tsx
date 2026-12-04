@@ -85,7 +85,9 @@ export const FilterConditions = ({
     onChange((current) => ({ ...current, statuses }));
   };
 
-  const summaryCounts = byStatus ?? previousSummary?.byStatus;
+  const previousCounts = previousSummary?.byStatus;
+  const previousMatch = previousSummary?.match;
+  const summaryCounts = byStatus ?? previousCounts;
 
   const counts =
     summaryCounts === undefined
@@ -103,14 +105,14 @@ export const FilterConditions = ({
         }));
 
   const statuses =
-    previousSummary === undefined
+    previousCounts === undefined
       ? counts
       : counts.map(({ status, label }) => ({ status, label }));
 
   const summary =
-    previousSummary === undefined
+    previousCounts === undefined
       ? undefined
-      : { statuses: counts, match: previousSummary.match };
+      : { statuses: counts, match: previousMatch };
 
   const tags = multiple
     ? {

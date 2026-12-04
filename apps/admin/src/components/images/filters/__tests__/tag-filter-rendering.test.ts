@@ -158,11 +158,18 @@ test("タグを加えて集計を待つ間は一致条件に枚数を添えず�
   });
   await user.click(screen.getByRole("button", { name: "月" }));
   await screen.findByRole("button", { name: "月", pressed: true });
+  expect(filter).toHaveBeenCalled();
+  expect(summary).toHaveBeenCalled();
+  filter.mockClear();
+  summary.mockClear();
+  await user.click(screen.getByRole("radio", { name: "撮影日時順" }));
+  await screen.findByRole("radio", { name: "撮影日時順", checked: true });
+  expect(filter).not.toHaveBeenCalled();
+  expect(summary).not.toHaveBeenCalled();
   await user.click(opener);
   const dialog = await screen.findByRole("dialog", { name: "絞り込みの条件" });
   const any = within(dialog).getByRole("radio", { name: "いずれかを含む" });
   const all = within(dialog).getByRole("radio", { name: "すべて含む" });
-  expect(summary).toHaveBeenCalled();
   summary.mockClear();
   button.mockClear();
   act(() => {

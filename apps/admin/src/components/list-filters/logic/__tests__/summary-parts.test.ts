@@ -24,7 +24,19 @@ test("先頭の状態が消えるときは次の状態の前の区切り線も�
   expect(parts.map(({ exiting }) => exiting)).toEqual([true, true, false]);
 });
 
-test("件数だけが変わっても項目を入れ替えず、新たな状態の分だけ間を開ける", () => {
+test("先頭の状態が増えて末尾の状態が消えても、動きの前後で条件と区切り線の順を保つ", () => {
+  const unpublished = { id: "unpublished", label: "非公開" };
+  const parts = summaryParts([unpublished, failed], [published, unpublished]);
+
+  expect(
+    parts.filter(({ entering }) => !entering).map(({ item }) => item),
+  ).toEqual([unpublished, undefined, failed]);
+  expect(
+    parts.filter(({ exiting }) => !exiting).map(({ item }) => item),
+  ).toEqual([published, undefined, unpublished]);
+});
+
+test("件数だけが変わっても条件を入れ替えず、新たな状態の分だけ間を開ける", () => {
   const next = { ...published, detail: "10" };
   const before = summaryParts([], [published, match]);
   const after = summaryParts([published, match], [next, failed, match]);
