@@ -14,6 +14,9 @@ const group = tv({
   variants: { invalid: { true: "text-danger" } },
 });
 
+const headingRow = tv({ base: "flex items-stretch" });
+const bodyRow = tv({ base: "flex" });
+
 /** group と repeat のまとまりに渡す値。 */
 export type ContentGroupProps = {
   /** 見出しの名前。 */
@@ -52,9 +55,7 @@ export const ContentGroup = ({
 
   return (
     <ContentFieldset titleId={titleId} errorId={errorId} invalid={invalid}>
-      <div
-        className={nestGeometry.columnGap({ className: "flex items-stretch" })}
-      >
+      <div className={nestGeometry.columnGap({ className: headingRow() })}>
         <GroupMarker kind={kind} inGroup={inGroup} invalid={invalid} />
         <span
           id={titleId}
@@ -66,7 +67,7 @@ export const ContentGroup = ({
           {label}
         </span>
       </div>
-      <div className={nestGeometry.columnGap({ className: "flex" })}>
+      <div className={nestGeometry.columnGap({ className: bodyRow() })}>
         <span aria-hidden="true" className={nestGeometry.indentColumn()} />
         <div className="min-w-0 grow">
           {message}

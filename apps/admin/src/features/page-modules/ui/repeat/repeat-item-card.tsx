@@ -13,6 +13,8 @@ const bar = tv({
   ],
 });
 
+const body = tv({ base: "flex flex-col gap-6 pt-4" });
+
 /** repeat の要素の枠に渡す値。 */
 export type RepeatItemCardProps = {
   /** 要素の見出しの名前。 */
@@ -57,11 +59,7 @@ export const RepeatItemCard = ({
           {actions}
         </div>
       </div>
-      <div
-        className={nestGeometry.itemInset({
-          className: "flex flex-col gap-6 pt-4",
-        })}
-      >
+      <div className={nestGeometry.itemInset({ className: body() })}>
         {message}
         {children}
       </div>

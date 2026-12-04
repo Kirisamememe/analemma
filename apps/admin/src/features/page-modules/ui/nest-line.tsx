@@ -5,7 +5,8 @@ import { tv } from "@analemma/ui/tv";
 import type { NestShape } from "./logic/branch-lines";
 import { nestGeometry, nestLineGeometry } from "./nest-geometry";
 
-const ELBOW = "absolute top-0 rounded-es-control border-s-2 border-b-2";
+const elbowClassName =
+  "absolute top-0 rounded-es-control border-s-2 border-b-2";
 
 const fieldDot = tv({
   base: "absolute rounded-full border-2 bg-surface",
@@ -18,9 +19,9 @@ const nestLine = tv({
       gapUnderRepeat: "relative block w-0 border-s-2",
       through: "absolute inset-y-0 border-s-2",
       lead: "relative grow self-start border-s-2",
-      elbowToField: ELBOW,
-      elbowToHeading: ELBOW,
-      elbowToItem: ELBOW,
+      elbowToField: elbowClassName,
+      elbowToHeading: elbowClassName,
+      elbowToItem: elbowClassName,
       elbowToAdd: "absolute top-0 h-1/2",
     },
   },
