@@ -71,6 +71,27 @@ const seedLibrary = async (server: TestClient) => {
 // ----------------------------------------
 
 describe("画像一覧の状態の絞り込み", () => {
+  test("状態だけで絞り込むと、タグの有無を問わず変換中と非公開の画像を一覧と前後移動でたどれること", async () => {
+    await using server = await createTestClient();
+    await signInAsAdmin(server);
+    const { images } = server.client.admin;
+    const { noDate, newest } = await seedLibrary(server);
+
+    const filter: ContractInputs["admin"]["images"]["counts"] = {
+      statuses: ["processing", "unpublished"],
+    };
+
+    expect((await images.list(filter)).images.map(({ id }) => id)).toEqual([
+      noDate,
+      newest,
+    ]);
+    expect(await images.browseNeighbors({ ...filter, id: noDate })).toEqual({
+      previous: null,
+      next: newest,
+    });
+    expect(await images.counts(filter)).toMatchObject({ any: 2, all: 2 });
+  });
+
   test("タグと状態で絞り込み、失敗の理由を問わず変換できなかった画像をページに分けて返すこと", async () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);

@@ -9,7 +9,8 @@ import { adminProcedures } from "@/procedures";
 
 type Counts = ContractOutputs["admin"]["images"]["counts"];
 
-const toCounts = (
+/** DB の状態別の集計から画像一覧の枚数を求める。 */
+export const toCounts = (
   rows: Awaited<ReturnType<typeof countImagesByStatus>>,
   { match = "any", statuses = [] }: ContractInputs["admin"]["images"]["counts"],
 ): Counts => {
