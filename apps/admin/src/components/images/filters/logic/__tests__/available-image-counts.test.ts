@@ -2,9 +2,10 @@ import { expect, test } from "bun:test";
 
 import {
   availableImageCounts,
-  type CountedImages,
   processingCount,
 } from "../available-image-counts";
+
+import type { CountedImages } from "@/queries/images-query";
 
 const tags = ["海", "空"];
 
@@ -27,10 +28,7 @@ test("状態だけを変えたら状態別の枚数を、一致条件だけを�
     byStatus: undefined,
     matchCounts: last.counts,
   });
-  expect(availableImageCounts({}, last)).toEqual({
-    byStatus: undefined,
-    matchCounts: undefined,
-  });
+  expect(availableImageCounts({}, last)).toEqual({});
 });
 
 test("集計に変換中が含まれていなければ0枚とする", () => {

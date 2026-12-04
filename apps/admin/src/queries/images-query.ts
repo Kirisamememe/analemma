@@ -181,3 +181,30 @@ export const settleImageLists = async (
 
   if (changed) await refreshStatusFilters(refresh);
 };
+
+/** 画像の集計とその条件。 */
+export type CountedImages = {
+  /** 一覧の条件と並び順。 */
+  filter: ImageListOptions;
+  /** 条件ごとの枚数。 */
+  counts: ApiOutputs["admin"]["images"]["counts"];
+};
+
+/** 状態別の集計と枚数の違う一覧を取り直す。 */
+export const refreshMismatchedImages = (
+  { refreshPagesIf }: ReturnType<typeof useApiCache>,
+  { filter: options, counts }: CountedImages,
+): void => {
+  if (options.statuses === undefined) return;
+
+  const expected = counts[options.match ?? "any"];
+
+  for (const key of [imagesListKey(options), imagePickerKey(options)]) {
+    void refreshPagesIf<ApiOutputs["admin"]["images"]["list"]>(
+      key,
+      (pages, last) =>
+        last.nextCursor === null &&
+        pages.reduce((sum, page) => sum + page.images.length, 0) !== expected,
+    );
+  }
+};

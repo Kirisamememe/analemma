@@ -25,6 +25,11 @@ export type ApiCache = {
     key: PageKey,
     update: PageUpdate<Page>,
   ) => Promise<void>;
+  /** 表示中の一覧と最後のページを確かめ、必要なら取り直す関数。 */
+  readonly refreshPagesIf: <Page>(
+    key: readonly unknown[],
+    needsRefresh: (pages: readonly Page[], last: Page) => boolean,
+  ) => Promise<void>;
   /** 取得と送信のキャッシュを消す関数。 */
   readonly clear: () => void;
 };

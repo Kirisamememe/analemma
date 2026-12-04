@@ -23,7 +23,7 @@ export const useImagePageFocus = (
 
   const removed = useRef<number>(undefined);
 
-  const watchTile = useCallback((tile: HTMLLIElement | null) => {
+  const watchTile = (tile: HTMLLIElement | null) => {
     if (!tile) return;
 
     return () => {
@@ -33,7 +33,7 @@ export const useImagePageFocus = (
         removed.current = Array.from(list.children).indexOf(tile);
       }
     };
-  }, []);
+  };
 
   const focusReplacement = (target: HTMLElement | null) => {
     if (removed.current === undefined) return;

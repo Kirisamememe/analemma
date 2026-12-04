@@ -2,14 +2,11 @@ import { type ReactNode, type RefObject, useState } from "react";
 
 import { FilterConditions, type ChangeImageFilter } from "./filter-conditions";
 import { useHiddenConversions } from "./hooks/use-hidden-conversions";
-import {
-  availableImageCounts,
-  type CountedImages,
-} from "./logic/available-image-counts";
+import { availableImageCounts } from "./logic/available-image-counts";
 import { isImageFiltered } from "./logic/image-filter";
 
 import { useAppContext } from "@/api/app-context";
-import { useApiQuery } from "@/api/server-state/server-state";
+import { useApiCache, useApiQuery } from "@/api/server-state/server-state";
 import {
   type TagCondition,
   toggleTag,
@@ -23,7 +20,11 @@ import {
   IMAGE_COUNTS_KEY,
   loadImageCounts,
 } from "@/queries/image-counts-query";
-import type { ImageListOptions } from "@/queries/images-query";
+import {
+  type CountedImages,
+  type ImageListOptions,
+  refreshMismatchedImages,
+} from "@/queries/images-query";
 import { tagsQueryKey, loadTags } from "@/queries/tags-query";
 
 type Props = {
@@ -46,6 +47,7 @@ export const ImageFilters = ({
 }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
+  const cache = useApiCache();
 
   const tags = useApiQuery({
     key: tagsQueryKey(),
@@ -57,7 +59,12 @@ export const ImageFilters = ({
 
   const query = useApiQuery({
     key: [...IMAGE_COUNTS_KEY, filter],
-    load: () => loadImageCounts(api, filter),
+    load: async () => {
+      const result = await loadImageCounts(api, filter);
+      refreshMismatchedImages(cache, { filter: options, counts: result });
+
+      return result;
+    },
   });
 
   const counts = query._tag === "Loaded" ? query.data : undefined;

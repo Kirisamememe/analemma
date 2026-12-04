@@ -1,6 +1,5 @@
 import { processingCount } from "../logic/available-image-counts";
 
-import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
 import { useApiCache } from "@/api/server-state/server-state";
 import { useApiPolling } from "@/api/server-state/use-api-polling";
@@ -10,17 +9,17 @@ import {
   loadImageCounts,
 } from "@/queries/image-counts-query";
 import {
+  type CountedImages,
   type ImageListOptions,
   refreshStatusFilters,
 } from "@/queries/images-query";
 
 const POLL_MS = 2000;
-type Counts = ApiOutputs["admin"]["images"]["counts"];
 
 /** 一覧に出ない変換中の画像の枚数を見張る。 */
 export const useHiddenConversions = (
   filter: ImageListOptions,
-  counts: Counts | undefined,
+  counts: CountedImages["counts"] | undefined,
 ): void => {
   const { api } = useAppContext();
   const { refresh } = useApiCache();

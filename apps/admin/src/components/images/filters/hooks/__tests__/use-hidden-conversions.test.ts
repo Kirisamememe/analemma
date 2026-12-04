@@ -42,3 +42,16 @@ test("別の条件を見ている間に変換を終えた画像も、公開中�
   await screen.findByRole("button", { name: /公開中 2/v });
   await screen.findByRole("link", { name: /港/v });
 });
+
+test("空の一覧を受け取ってから最初の集計が成功するまでに公開された画像を出す", async () => {
+  const server = createImageRoutes([{ title: "港", status: "processing" }]);
+  server.replyNext("admin/images/counts", () => ({
+    error: "SERVICE_UNAVAILABLE",
+    defined: false,
+  }));
+  renderApp({ path: "/images?statuses=published", routes: server.routes });
+  await screen.findByRole("heading", { name: "条件に合う画像がありません" });
+  server.convert(server.images()[0]?.id ?? "", { status: "published" });
+  await screen.findByRole("button", { name: /公開中 1/v }, { timeout: 3000 });
+  await screen.findByRole("link", { name: /港/v });
+});
