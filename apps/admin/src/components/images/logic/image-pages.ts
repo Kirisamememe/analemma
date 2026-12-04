@@ -36,8 +36,9 @@ export const matchesImageTags = (
 export const filterStatus = (status: ImageSummary["status"]) =>
   status === "unreadable" || status === "interrupted" ? "failed" : status;
 
-const matchesStatus = (
-  image: ImageSummary,
+/** 画像が選択中の状態に当てはまるか。 */
+export const matchesStatus = (
+  image: Pick<ImageSummary, "status">,
   statuses: ImageListOptions["statuses"],
 ): boolean =>
   statuses === undefined ||
@@ -53,14 +54,8 @@ export const matchesImageFilter = (
 
 type ImagesPage = ApiOutputs["admin"]["images"]["list"];
 
-const withImages = (
-  page: ImagesPage,
-  images: ImagesPage["images"],
-): ImagesPage =>
-  images.length === page.images.length ? page : { ...page, images };
-
 /** ページをまたいで重複した画像を、後のページの位置と内容で返す。 */
-const uniqueImagePages = (
+export const uniqueImagePages = (
   pages: readonly ImagesPage[],
 ): readonly ImagesPage[] => {
   if (pages.length < 2) return pages;
@@ -78,25 +73,7 @@ const uniqueImagePages = (
 
   return pages.map((page, index) => {
     const images = page.images.filter(({ id }) => lastPage.get(id) === index);
-    return withImages(page, images);
-  });
-};
-
-/** 読み直す間も、状態の変わった画像を条件に合う一覧だけに残す。 */
-export const visibleImagePages = (
-  pages: readonly ImagesPage[],
-  statuses: ImageListOptions["statuses"],
-) => {
-  const unique = uniqueImagePages(pages);
-
-  if (statuses === undefined) return unique;
-
-  return unique.map((page) => {
-    const images = page.images.filter((image) =>
-      matchesStatus(image, statuses),
-    );
-
-    return withImages(page, images);
+    return images.length === page.images.length ? page : { ...page, images };
   });
 };
 

@@ -11,8 +11,9 @@ import type { GalleryOptions } from "./list/gallery-options";
 import { MoreImages } from "./list/more-images";
 import {
   lastPageIndex,
+  matchesStatus,
   previewImagesPage,
-  visibleImagePages,
+  uniqueImagePages,
 } from "./logic/image-pages";
 
 import { useAppContext } from "@/api/app-context";
@@ -63,11 +64,10 @@ export const ImagesSection = ({
     next: ({ nextCursor }) => nextCursor ?? undefined,
   });
 
-  const { rememberFocus, focusResult, focusList, focusEmpty, watchTile } =
-    useImagePageFocus(
-      fallbackFocus,
-      query._tag === "Loaded" && query.isPreview === true,
-    );
+  const { rememberFocus, focusResult, focusList } = useImagePageFocus(
+    fallbackFocus,
+    query._tag === "Loaded" && query.isPreview === true,
+  );
 
   if (query._tag === "Loading") {
     return <ImageRowsPlaceholder label={t("images.loading")} />;
@@ -88,52 +88,70 @@ export const ImagesSection = ({
     );
   }
 
-  const pages = visibleImagePages(query.pages, options?.statuses);
+  const pages = uniqueImagePages(query.pages);
 
-  const convertingTile =
-    options?.statuses === undefined ? undefined : watchTile;
+  const rememberRemoval = (tile: HTMLLIElement | null) => {
+    if (tile === null) return;
 
-  const watch = query.isPreview !== true && (
-    <ConversionWatch pages={query.pages} />
+    return () => {
+      if (tile.contains(document.activeElement)) rememberFocus(0);
+    };
+  };
+
+  const tiles = pages.flatMap(({ images }, pageIndex) =>
+    images
+      .filter((image) => matchesStatus(image, options?.statuses))
+      .map((image, index) => (
+        <GalleryImage
+          key={image.id}
+          ref={options?.statuses === undefined ? undefined : rememberRemoval}
+          image={image}
+          first={index === 0}
+          pageIndex={pageIndex}
+          onFirstLink={focusResult}
+          imageHref={imageHref}
+          renderChoice={renderChoice}
+          singleChoice={singleChoice}
+        />
+      )),
   );
 
-  if (
+  const empty =
     query.refreshFailure === undefined &&
     query.next._tag === "None" &&
-    !pages.some((page) => page.images.length > 0)
-  ) {
-    const title = t(
-      onClearFilters === undefined ? "images.emptyTitle" : "imageFilter.empty",
-    );
+    tiles.length === 0;
 
-    return (
-      <Stack gap={8}>
-        {watch}
-        <section aria-label={title} ref={focusEmpty} tabIndex={-1}>
-          <EmptyState
-            actions={
-              onClearFilters && (
-                <Button size="sm" onPress={onClearFilters}>
-                  {t("imageFilter.showAll")}
-                </Button>
-              )
-            }
-            description={
-              onClearFilters === undefined
-                ? t("images.emptyDescription")
-                : undefined
-            }
-            icon="image"
-            title={title}
-          />
-        </section>
-      </Stack>
-    );
-  }
+  const title = t(
+    onClearFilters === undefined ? "images.emptyTitle" : "imageFilter.empty",
+  );
 
-  return (
-    <Stack gap={8}>
-      {watch}
+  const content = empty ? (
+    <section
+      aria-label={title}
+      ref={(element) => {
+        focusResult(0, element);
+      }}
+      tabIndex={-1}
+    >
+      <EmptyState
+        actions={
+          onClearFilters && (
+            <Button size="sm" onPress={onClearFilters}>
+              {t("imageFilter.showAll")}
+            </Button>
+          )
+        }
+        description={
+          onClearFilters === undefined
+            ? t("images.emptyDescription")
+            : undefined
+        }
+        icon="image"
+        title={title}
+      />
+    </section>
+  ) : (
+    <>
       <ImageRows
         busy={query.isPreview}
         label={t("images.title")}
@@ -144,23 +162,7 @@ export const ImagesSection = ({
           });
         }}
       >
-        {pages.flatMap(({ images }, pageIndex) =>
-          images.map((image, index) => (
-            <GalleryImage
-              key={image.id}
-              image={image}
-              tileRef={
-                image.status === "processing" ? convertingTile : undefined
-              }
-              first={index === 0}
-              pageIndex={pageIndex}
-              onFirstLink={focusResult}
-              imageHref={imageHref}
-              renderChoice={renderChoice}
-              singleChoice={singleChoice}
-            />
-          )),
-        )}
+        {tiles}
       </ImageRows>
       {query.refreshFailure !== undefined && (
         <ErrorState
@@ -183,6 +185,13 @@ export const ImagesSection = ({
           rememberFocus(pages.length);
         }}
       />
+    </>
+  );
+
+  return (
+    <Stack gap={8}>
+      {query.isPreview !== true && <ConversionWatch pages={pages} />}
+      {content}
     </Stack>
   );
 };

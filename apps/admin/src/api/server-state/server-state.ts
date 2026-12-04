@@ -161,7 +161,6 @@ const loadingMore = (query: Pick<Query, "state">): boolean =>
 /** server のデータを取り直し、状態を消すための関数を返す。 */
 export const useApiCache = (): ApiCache => {
   const client = useQueryClient();
-  const cache = client.getQueryCache();
 
   const update = async <Data>(
     key: readonly unknown[],
@@ -169,6 +168,7 @@ export const useApiCache = (): ApiCache => {
   ): Promise<void> => {
     const match = { queryKey: key, exact: true };
 
+    const cache = client.getQueryCache();
     const query = cache.find<Data>({ queryKey: key, exact: true });
 
     if (query === undefined) return;
@@ -192,7 +192,7 @@ export const useApiCache = (): ApiCache => {
 
   return {
     refresh: async (key, refetchType = "all") => {
-      const matches = cache.findAll({ queryKey: key });
+      const matches = client.getQueryCache().findAll({ queryKey: key });
       await Promise.all(
         matches.map(async (query) => {
           if (loadingMore(query)) await Promise.allSettled([query.promise]);
@@ -215,11 +215,13 @@ export const useApiCache = (): ApiCache => {
     },
     update,
     updatePages: async <Page>(key: PageKey, apply: PageUpdate<Page>) => {
-      const matches = cache.findAll(
-        "prefix" in key
-          ? { queryKey: key.prefix }
-          : { queryKey: key, exact: true },
-      );
+      const matches = client
+        .getQueryCache()
+        .findAll(
+          "prefix" in key
+            ? { queryKey: key.prefix }
+            : { queryKey: key, exact: true },
+        );
 
       await Promise.all(
         matches.map((query) =>
@@ -229,28 +231,6 @@ export const useApiCache = (): ApiCache => {
           })),
         ),
       );
-    },
-    refreshPagesIf: async <Page>(
-      key: readonly unknown[],
-      needsRefresh: (pages: readonly Page[], last: Page) => boolean,
-    ) => {
-      const match = { queryKey: key, exact: true, type: "active" } as const;
-      const query = cache.find<InfiniteData<Page>>({ queryKey: key });
-
-      if (query === undefined || !query.isActive()) return;
-
-      await Promise.allSettled([query.promise]);
-
-      if (cache.get(query.queryHash) !== query) return;
-
-      if (query.state.status !== "success") return;
-
-      const pages = query.state.data?.pages;
-      const last = pages?.at(-1);
-
-      if (pages && last !== undefined && needsRefresh(pages, last)) {
-        await client.refetchQueries(match, { cancelRefetch: false });
-      }
     },
     clear: () => {
       client.clear();

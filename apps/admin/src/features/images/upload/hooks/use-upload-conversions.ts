@@ -41,11 +41,7 @@ export const useUploadConversions = ({
         : async () => {
             const loaded = await loadImage(api, next.imageId);
 
-            await settleImageLists(cache, {
-              id: next.imageId,
-              loaded,
-              polling: true,
-            });
+            await settleImageLists(cache, { id: next.imageId, loaded });
 
             const { id, imageId } = next;
 

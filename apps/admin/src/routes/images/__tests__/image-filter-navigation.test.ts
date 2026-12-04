@@ -208,3 +208,27 @@ test("公開後に応答だけ失敗しても、非公開から外れた画像�
     );
   });
 });
+
+test("ビューアで変換を終えて絞り込みから外れた画像では前後移動を止める", async () => {
+  const server = createImageRoutes([
+    { title: "港", status: "processing" },
+    { title: "浜", status: "processing" },
+  ]);
+
+  const [first] = server.images();
+
+  if (!first) throw new Error("画像が必要です");
+
+  renderApp({
+    path: `/images/${first.id}?statuses=processing`,
+    routes: server.routes,
+  });
+  await screen.findByRole("link", { name: "次の画像" });
+  server.convert(first.id, { status: "published" });
+  await screen.findByRole(
+    "button",
+    { name: "非公開にする" },
+    { timeout: 4000 },
+  );
+  expect(screen.queryByRole("link", { name: "次の画像" }) === null).toBe(true);
+}, 8000);

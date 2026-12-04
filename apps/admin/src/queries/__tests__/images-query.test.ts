@@ -4,7 +4,9 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, test } from "bun:test";
 
 import {
+  FILTERED_IMAGES_KEY,
   findNextConverting,
+  type ImageListOptions,
   imagePickerKey,
   imagesListKey,
   loadImagesPage,
@@ -157,6 +159,16 @@ describe("settleListedImage", () => {
   });
 });
 
+test("状態だけの絞り込みも一覧と画像を選ぶ Dialog の条件に含める", () => {
+  const options: ImageListOptions = { statuses: ["processing"] };
+  expect(imagesListKey(options)).toEqual([...FILTERED_IMAGES_KEY, options]);
+  expect(imagePickerKey(options)).toEqual([
+    ...IMAGE_PICKER_KEY,
+    "filtered",
+    options,
+  ]);
+});
+
 describe("imagePickerKey", () => {
   test("既定の条件では IMAGE_PICKER_KEY を、絞り込みや並べ替えがあれば同じ接頭辞のキーを返す", () => {
     expect(imagePickerKey({})).toBe(IMAGE_PICKER_KEY);
@@ -217,7 +229,7 @@ describe("settleImageLists", () => {
   });
 });
 
-test("変換を終えたら、画像が加わる一覧と外れる一覧をどちらも無効にし、並べ替えだけの一覧は保つ", async () => {
+test("変換を終えたら条件付きの一覧を無効にし、既定の一覧は取り直さずに更新する", async () => {
   const { converting, page } = listedImages();
   const client = new QueryClient();
 
@@ -225,12 +237,12 @@ test("変換を終えたら、画像が加わる一覧と外れる一覧をど�
     wrapper: withQueryClient(client),
   });
 
-  const sorted = imagesListKey({ order: "taken" });
+  const original = imagesListKey({});
   const processing = imagesListKey({ statuses: ["processing"] });
   const failed = imagesListKey({ statuses: ["failed"] });
   const picker = imagePickerKey({ statuses: ["processing"] });
 
-  for (const key of [sorted, processing, picker]) {
+  for (const key of [original, processing, picker]) {
     client.setQueryData(key, { pageParams: [undefined], pages: [page] });
   }
 
@@ -250,5 +262,5 @@ test("変換を終えたら、画像が加わる一覧と外れる一覧をど�
     expect(client.getQueryState(key)?.isInvalidated).toBe(true);
   }
 
-  expect(client.getQueryState(sorted)?.isInvalidated).toBe(false);
+  expect(client.getQueryState(original)?.isInvalidated).toBe(false);
 });

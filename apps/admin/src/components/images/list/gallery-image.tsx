@@ -11,8 +11,8 @@ import type { ImageSummary } from "@/queries/images-query";
 
 /** 一覧の1枚のタイルに渡す値。 */
 type GalleryImageProps = GalleryOptions & {
-  /** 変換中のタイルの focus を控える ref。 */
-  tileRef?: Ref<HTMLLIElement> | undefined;
+  /** タイルの要素。 */
+  ref?: Ref<HTMLLIElement> | undefined;
   /** 表示する画像。 */
   image: ImageSummary;
   /** ページの最初の画像か。 */
@@ -25,7 +25,7 @@ type GalleryImageProps = GalleryOptions & {
 
 const GalleryImageContent = ({
   image: received,
-  tileRef,
+  ref,
   first,
   pageIndex,
   onFirstLink,
@@ -47,7 +47,7 @@ const GalleryImageContent = ({
 
   return (
     <ImageTile
-      tileRef={tileRef}
+      ref={ref}
       singleChoice={singleChoice}
       alt={image.alt}
       badge={status.badge === undefined ? undefined : t(status.badge)}

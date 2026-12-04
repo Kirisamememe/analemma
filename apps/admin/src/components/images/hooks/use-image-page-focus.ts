@@ -21,28 +21,6 @@ export const useImagePageFocus = (
 ) => {
   const pendingFocus = useRef<PendingFocus>(undefined);
 
-  const removed = useRef<number>(undefined);
-
-  const watchTile = (tile: HTMLLIElement | null) => {
-    if (!tile) return;
-
-    return () => {
-      const list = tile.parentElement;
-
-      if (list && tile.contains(document.activeElement)) {
-        removed.current = Array.from(list.children).indexOf(tile);
-      }
-    };
-  };
-
-  const focusReplacement = (target: HTMLElement | null) => {
-    if (removed.current === undefined) return;
-
-    removed.current = undefined;
-
-    if (document.activeElement === document.body) target?.focus();
-  };
-
   const rememberFocus = (page: number): void => {
     pendingFocus.current = { page, from: document.activeElement };
   };
@@ -73,13 +51,6 @@ export const useImagePageFocus = (
     [isPreview],
   );
 
-  const focusEmpty = (element: HTMLElement | null) => {
-    if (!element) return;
-
-    focusReplacement(element);
-    focusResult(0, element);
-  };
-
   const focusList = (
     list: HTMLUListElement | null,
     { first, lastPage }: ListFocus,
@@ -87,15 +58,6 @@ export const useImagePageFocus = (
     if (list === null) return;
 
     const selector = "a, input:not([disabled])";
-
-    if (removed.current !== undefined) {
-      const choices = list.querySelectorAll<HTMLElement>(selector);
-      focusReplacement(
-        choices[Math.min(removed.current, choices.length - 1)] ??
-          fallback?.current ??
-          null,
-      );
-    }
 
     if (first) focusResult(0, list.querySelector<HTMLElement>(selector));
 
@@ -108,5 +70,5 @@ export const useImagePageFocus = (
     }
   };
 
-  return { rememberFocus, focusResult, focusList, focusEmpty, watchTile };
+  return { rememberFocus, focusResult, focusList };
 };

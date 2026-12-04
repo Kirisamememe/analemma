@@ -44,7 +44,7 @@ export const useConversionPolling = (
             const loaded = await loadImage(api, id);
             const detail = settleLoadedImage(loaded);
 
-            await settleImageLists(cache, { id, loaded, polling: true });
+            await settleImageLists(cache, { id, loaded });
 
             if (detail !== undefined) {
               await cache.update<LoadedImage>(imageQueryKey(id), detail);

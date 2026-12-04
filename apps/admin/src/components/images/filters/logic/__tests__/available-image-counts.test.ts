@@ -2,10 +2,8 @@ import { expect, test } from "bun:test";
 
 import {
   availableImageCounts,
-  processingCount,
+  type CountedImages,
 } from "../available-image-counts";
-
-import type { CountedImages } from "@/queries/images-query";
 
 const tags = ["海", "空"];
 
@@ -31,7 +29,11 @@ test("状態だけを変えたら状態別の枚数を、一致条件だけを�
   expect(availableImageCounts({}, last)).toEqual({});
 });
 
-test("集計に変換中が含まれていなければ0枚とする", () => {
-  expect(processingCount(last.counts)).toBe(3);
-  expect(processingCount({ ...last.counts, byStatus: [] })).toBe(0);
+test("状態と一致条件を続けて変えたら、どちらの枚数も前の集計から引き継がない", () => {
+  expect(
+    availableImageCounts({ tags, match: "all", statuses: ["published"] }, last),
+  ).toEqual({
+    byStatus: undefined,
+    matchCounts: undefined,
+  });
 });

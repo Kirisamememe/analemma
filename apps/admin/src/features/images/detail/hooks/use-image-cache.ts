@@ -1,4 +1,5 @@
 import { mergeImageChange } from "../logic/merge-image-change";
+import { IMAGE_NEIGHBORS_QUERY_KEY } from "../queries/image-neighbors-query";
 
 import { useApiCache } from "@/api/server-state/server-state";
 import { IMAGE_COUNTS_KEY } from "@/queries/image-counts-query";
@@ -8,9 +9,8 @@ import {
   type LoadedImage,
 } from "@/queries/image-query";
 import {
-  IMAGE_NEIGHBORS_QUERY_KEY,
+  FILTERED_IMAGES_KEY,
   IMAGES_QUERY_KEY,
-  refreshStatusFilters,
   updateImagePage,
 } from "@/queries/images-query";
 import { tagsQueryKey } from "@/queries/tags-query";
@@ -40,7 +40,12 @@ export const useImageCache = () => {
         refresh(IMAGE_COUNTS_KEY, "active"),
       ]);
 
-      if (kind === "publication") await refreshStatusFilters(refresh);
+      if (kind === "publication") {
+        await Promise.all([
+          refresh(FILTERED_IMAGES_KEY, "active"),
+          refresh(IMAGE_NEIGHBORS_QUERY_KEY, "active"),
+        ]);
+      }
     },
     /** 無くなった画像を、読み込んだ一覧から外す。 */
     dropFromList: async (id: string): Promise<void> => {

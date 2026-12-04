@@ -12,6 +12,7 @@ import {
 } from "../../logic/image-text";
 import { mergeImageChange } from "../../logic/merge-image-change";
 import { imageSaveKey, saveImage } from "../../queries/image-actions";
+import { IMAGE_NEIGHBORS_QUERY_KEY } from "../../queries/image-neighbors-query";
 
 import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
@@ -22,7 +23,6 @@ import { type MessageKey, useTranslate } from "@/i18n/use-translate";
 import { imageQueryKey, type LoadedImage } from "@/queries/image-query";
 import {
   FILTERED_IMAGES_KEY,
-  IMAGE_NEIGHBORS_QUERY_KEY,
   IMAGES_QUERY_KEY,
   updateImagePage,
 } from "@/queries/images-query";

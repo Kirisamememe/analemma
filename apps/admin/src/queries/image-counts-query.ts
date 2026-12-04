@@ -8,8 +8,3 @@ export const loadImageCounts = (
   api: ApiClient,
   filter: ApiInputs["admin"]["images"]["counts"],
 ) => api.admin.images.counts(filter);
-
-/** 一覧に出ない変換中の画像の枚数を取り直す query のキー。 */
-export const hiddenConversionsKey = (
-  filter: ApiInputs["admin"]["images"]["counts"],
-) => ["admin", "images", "hidden-conversions", filter] as const;

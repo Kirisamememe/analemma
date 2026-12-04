@@ -35,11 +35,13 @@ export const updateImageFilter = (
 
   if (!sameNormalizedStatuses(current.statuses, next.statuses)) return next;
 
-  if (current.statuses !== undefined) next.statuses = current.statuses;
+  if (current.order === next.order && sameNormalizedTagFilter(current, next)) {
+    return current;
+  }
 
-  return current.order === next.order && sameNormalizedTagFilter(current, next)
-    ? current
-    : next;
+  return current.statuses === undefined
+    ? next
+    : { ...next, statuses: current.statuses };
 };
 
 /** 並び順を保ったままタグ・一致条件・状態を解除する。 */
