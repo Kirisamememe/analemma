@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { imageListStatus } from "@analemma/contract";
+
 import type { ApiOutputs } from "@/api/api-types";
 import {
   FilterPopover,
@@ -25,7 +27,7 @@ const LABELS = {
   failed: "images.conversionFailed",
 } as const;
 
-const NO_STATUSES: ImageCounts["byStatus"] = [];
+const NONE: readonly never[] = [];
 
 const NO_COUNTS = {};
 
@@ -34,19 +36,23 @@ type Props = {
   multiple: boolean;
   /** 選択中の一致条件。 */
   match: ImageListOptions["match"];
-  /** 一致条件ごとの枚数(集計を待つ間は無い)。 */
+  /** 一致条件ごとの枚数。 */
   matchCounts: Pick<ImageCounts, "any" | "all"> | undefined;
-  /** 状態別の枚数(集計を待つ間と、タグを2つ以上選んでいる間は無い)。 */
-  statuses: ImageCounts["byStatus"] | undefined;
+  /** 状態別の枚数。 */
+  byStatus: ImageCounts["byStatus"] | undefined;
+  /** 一致条件の切り替え中に件数なしで残す状態。 */
+  pendingStatuses?: ImageListOptions["statuses"];
+  /** 選んでいる状態。 */
+  selected: ImageListOptions["statuses"];
   /** 状態別の枚数を待っているか。 */
   loadingStatuses: boolean;
-  /** タグで絞り込んでいるか。 */
+  /** タグか状態で絞り込んでいるか。 */
   filtered: boolean;
   /** 選択中の並び順。 */
   order: ImageListOptions["order"];
   /** 絞り込みと並び順を選び直す操作。 */
   onChange: ChangeImageFilter;
-  /** タグの絞り込みを解除する操作。 */
+  /** 絞り込みを解除する操作。 */
   onClear: () => void;
 };
 
@@ -55,7 +61,9 @@ export const FilterConditions = ({
   multiple,
   match,
   matchCounts,
-  statuses,
+  byStatus,
+  pendingStatuses,
+  selected,
   loadingStatuses,
   filtered,
   order,
@@ -68,11 +76,23 @@ export const FilterConditions = ({
     onChange((current) => ({ ...current, match: next }));
   };
 
-  const counts = (statuses ?? NO_STATUSES).map(({ status, count }) => ({
-    status,
-    label: t(LABELS[status]),
-    count,
-  }));
+  const onSelect = (statuses: NonNullable<ImageListOptions["statuses"]>) => {
+    onChange((current) => ({ ...current, statuses }));
+  };
+
+  const counts =
+    byStatus === undefined
+      ? imageListStatus.options.flatMap((status) =>
+          (selected?.includes(status) ?? false) ||
+          (pendingStatuses?.includes(status) ?? false)
+            ? [{ status, label: t(LABELS[status]) }]
+            : [],
+        )
+      : imageListStatus.options.map((status) => ({
+          status,
+          label: t(LABELS[status]),
+          count: byStatus.find((entry) => entry.status === status)?.count ?? 0,
+        }));
 
   const tags = multiple
     ? {
@@ -91,6 +111,7 @@ export const FilterConditions = ({
     <>
       <FilterPopover
         statuses={counts}
+        selection={{ selected: selected ?? NONE, onSelect }}
         countLabel={(count) => t("imageFilter.count", { count })}
         tags={tags}
         filtered={filtered}

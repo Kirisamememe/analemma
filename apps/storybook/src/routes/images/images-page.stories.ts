@@ -53,6 +53,14 @@ const tagged = () =>
 
 export const TagFilters = withServer(tagged);
 
+export const FilteredByStatus: Story = {
+  args: {
+    path: "/images?statuses=failed",
+    /** 変換に失敗した理由が異なる画像を含む一覧。 */
+    createRoutes: () => createImageRoutes(taggedLibrary).routes,
+  },
+};
+
 export const MatchingAllTags: Story = {
   args: {
     path:

@@ -37,7 +37,11 @@ export const ImageVisitContent = ({ back }: BackProps): ReactNode => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const search = useSearch({ from: "/images/$id" });
-  const currentNeighbors = useImageNeighbors(id, search);
+
+  const currentNeighbors = useImageNeighbors(id, {
+    options: search,
+    shown: state?.shown,
+  });
 
   const canMove =
     state?.shown?.id === id &&

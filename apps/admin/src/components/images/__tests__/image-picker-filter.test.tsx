@@ -212,3 +212,34 @@ test("同じ並び順でタグを絞る間は該当する画像を仮表示し�
   expect(screen.getByRole("radio", { name: /水平線/v })).toBe(horizon);
   expect(horizonRenders()).toBe(before);
 });
+
+test("Dialog で変換失敗の両方の理由に絞り込み、一覧の URL を変えずに解除できる", async () => {
+  const server = createImageRoutes([
+    { title: "港" },
+    { title: "山", status: "unreadable" },
+    { title: "川", status: "interrupted" },
+  ]);
+
+  const { app, wrapper } = await setup(server.routes);
+  const user = userEvent.setup();
+  render(<ImagePicker mode="single" onClose={noop} onConfirm={noop} />, {
+    wrapper,
+  });
+  const all = await screen.findByRole("button", { name: "すべて" });
+  const opener = screen.getByRole("button", { name: /^絞り込みの条件/v });
+  await user.click(opener);
+  await user.click(
+    await screen.findByRole("checkbox", { name: "変換失敗 2枚" }),
+  );
+  await user.keyboard("{Escape}");
+  const list = await screen.findByRole("list", { name: "画像", busy: false });
+  expect(within(list).getAllByRole("radio")).toHaveLength(2);
+  expect(within(list).queryByRole("radio", { name: /港/v })).toBeNull();
+  expect(app.history.location.search).toBe("");
+  await user.click(opener);
+  await user.click(
+    await screen.findByRole("button", { name: "絞り込みを解除" }),
+  );
+  await screen.findByRole("radio", { name: /港/v });
+  expect(document.activeElement).toBe(all);
+});

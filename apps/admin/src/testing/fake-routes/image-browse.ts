@@ -1,9 +1,13 @@
-import { readImageCursor } from "@analemma/contract";
+import { imageListStatus, readImageCursor } from "@analemma/contract";
 
 import type { FakeImage } from "./create-image-routes";
 
 import type { ApiInputs, ApiOutputs } from "@/api/api-types";
-import { matchesImageTags } from "@/components/images/logic/image-pages";
+import {
+  matchesImageFilter,
+  matchesImageTags,
+  filterStatus,
+} from "@/components/images/logic/image-pages";
 
 type ImageInputs = ApiInputs["admin"]["images"];
 type Options = ImageInputs["counts"];
@@ -28,10 +32,10 @@ const compare =
 
 const ordered = (images: readonly FakeImage[], options: ImageInputs["list"]) =>
   images
-    .filter((image) => matchesImageTags(image, options))
+    .filter((image) => matchesImageFilter(image, options))
     .toSorted((a, b) => compare(options.order)(a, b));
 
-/** タグ・並び順と cursor に対応する作り物の一覧。 */
+/** タグ・状態・並び順と cursor に対応する作り物の一覧。 */
 export const imagePage = (
   images: readonly FakeImage[],
   input: ImageInputs["list"],
@@ -84,34 +88,22 @@ export const imageCounts = (
 ): ApiOutputs["admin"]["images"]["counts"] => {
   const counts = { published: 0, unpublished: 0, processing: 0, failed: 0 };
 
-  const statuses = [
-    "published",
-    "unpublished",
-    "processing",
-    "failed",
-  ] as const;
-
   for (const image of images.filter((item) =>
     matchesImageTags(item, options),
   )) {
-    const status =
-      image.status === "unreadable" || image.status === "interrupted"
-        ? "failed"
-        : image.status;
-
-    counts[status]++;
+    counts[filterStatus(image.status)]++;
   }
 
   return {
     total: images.length,
     untagged: images.filter((image) => image.tags.length === 0).length,
     any: images.filter((image) =>
-      matchesImageTags(image, { ...options, match: "any" }),
+      matchesImageFilter(image, { ...options, match: "any" }),
     ).length,
     all: images.filter((image) =>
-      matchesImageTags(image, { ...options, match: "all" }),
+      matchesImageFilter(image, { ...options, match: "all" }),
     ).length,
-    byStatus: statuses.flatMap((status) =>
+    byStatus: imageListStatus.options.flatMap((status) =>
       counts[status] > 0 ? [{ status, count: counts[status] }] : [],
     ),
   };

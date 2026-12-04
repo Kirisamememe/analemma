@@ -365,7 +365,7 @@ export const en = {
   "imageFilter.uploaded": "Date uploaded",
   "imageFilter.taken": "Date taken",
   "imageFilter.loadingStatus": "Loading statuses…",
-  "imageFilter.failed": "Could not load tag filters",
+  "imageFilter.failed": "Could not load image filters",
   "imageFilter.empty": "No images match these filters",
   "imageFilter.showAll": "Show all images",
   "listFilter.conditions": "Filter conditions",

@@ -65,3 +65,23 @@ test("正規化した結果が同じなら、元の参照をそのまま返す",
 
   expect(clearImageFilter(sortedOnly)).toBe(sortedOnly);
 });
+
+test("状態の順と重複だけが変わっても元の条件を保ち、まとめて解除すると並び順だけを残す", () => {
+  const current: ImageListOptions = {
+    tags: [sea, sky],
+    match: "all",
+    order: "taken",
+    statuses: ["failed", "published"],
+  };
+
+  expect(
+    updateImageFilter(current, (previous) => ({
+      ...previous,
+      statuses: ["published", "failed", "published"],
+    })),
+  ).toBe(current);
+  expect(
+    updateImageFilter(current, (previous) => ({ ...previous, statuses: [] })),
+  ).toEqual({ tags: [sea, sky], match: "all", order: "taken" });
+  expect(clearImageFilter(current)).toEqual({ order: "taken" });
+});

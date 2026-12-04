@@ -51,7 +51,9 @@ test("チップには全画像の枚数、複数選んだ一致条件には各�
     screen.getByRole("button", { name: "夕景", description: "51枚" }),
   );
   await waitFor(() => {
-    expect(conditions().textContent).toBe("絞り込みの条件いずれかのタグを含む");
+    expect(conditions().textContent).toBe(
+      "絞り込みの条件公開中 51非公開 1いずれかのタグを含む",
+    );
   });
   let dialog = await openConditions(user);
   await within(dialog).findByRole("radio", {
@@ -69,7 +71,9 @@ test("チップには全画像の枚数、複数選んだ一致条件には各�
   });
 
   expect(image).toBeDefined();
-  expect(conditions().textContent).toBe("絞り込みの条件すべてのタグを含む");
+  expect(conditions().textContent).toBe(
+    "絞り込みの条件公開中 1すべてのタグを含む",
+  );
   await user.click(screen.getByRole("button", { name: "プリント" }));
   await screen.findByRole("heading", { name: "条件に合う画像がありません" });
   dialog = await openConditions(user);
@@ -205,3 +209,142 @@ test("選んでいる画像の付いていないタグをキーボードで外�
   await screen.findByRole("button", { name: shore.name, pressed: false });
   expect(document.activeElement).toBe(used);
 });
+
+test("状態とタグの一致条件を組み合わせ、0枚になった状態も外せる。解除すると並び順だけを保つ", async () => {
+  const server = createImageRoutes({
+    tags: [shore, dusk],
+    images: [
+      { title: "港", tags: [shore, dusk] },
+      { title: "浜", tags: [shore], published: false },
+      { title: "未整理" },
+    ],
+  });
+
+  const tags = encodeURIComponent(JSON.stringify([shore.id, dusk.id]));
+
+  const { history } = renderApp({
+    path: `/images?tags=${tags}&order=taken`,
+    routes: server.routes,
+  });
+
+  const user = userEvent.setup();
+
+  const all = await screen.findByRole("button", {
+    name: "すべて",
+    description: "3枚",
+  });
+
+  const dialog = within(await openConditions(user));
+
+  const unpublished = await dialog.findByRole("checkbox", {
+    name: "非公開 1枚",
+  });
+
+  await user.click(unpublished);
+  await dialog.findByRole("radio", { name: "いずれかを含む 1枚" });
+  expect(document.activeElement).toBe(unpublished);
+  expect(dialog.getByRole("checkbox", { name: "公開中 1枚" })).toBeDefined();
+  await user.click(dialog.getByRole("radio", { name: "すべて含む 0枚" }));
+  await dialog.findByRole("checkbox", { name: "非公開 0枚", checked: true });
+  expect(new URLSearchParams(history.location.search).get("statuses")).toBe(
+    '["unpublished"]',
+  );
+  await user.keyboard("{Escape}");
+  await screen.findByRole("heading", { name: "条件に合う画像がありません" });
+  expect(conditions().textContent).toContain(
+    "非公開 0 絞り込み中すべてのタグを含む",
+  );
+  const reopened = within(await openConditions(user));
+  await user.click(
+    reopened.getByRole("checkbox", { name: "非公開 0枚", checked: true }),
+  );
+  await waitFor(() => {
+    expect(
+      new URLSearchParams(history.location.search).get("statuses"),
+    ).toBeNull();
+  });
+  await user.click(reopened.getByRole("button", { name: "絞り込みを解除" }));
+  await screen.findByRole("link", { name: /未整理/v });
+  expect(document.activeElement).toBe(all);
+  expect(history.location.search).toBe("?order=taken");
+});
+
+test("タグ列の「すべて」はタグの絞り込みだけを解除し、状態の絞り込みは保つ", async () => {
+  const server = createImageRoutes({
+    tags: [shore],
+    images: [
+      { title: "港", tags: [shore], published: false },
+      { title: "浜", published: false },
+      { title: "沖" },
+    ],
+  });
+
+  const tags = encodeURIComponent(JSON.stringify([shore.id]));
+
+  const { history } = renderApp({
+    path: `/images?tags=${tags}&statuses=${encodeURIComponent('["unpublished"]')}&order=taken`,
+    routes: server.routes,
+  });
+
+  const user = userEvent.setup();
+  const all = await screen.findByRole("button", { name: "すべて" });
+  expect(all.getAttribute("aria-pressed")).toBe("false");
+
+  await user.click(all);
+  await screen.findByRole("link", { name: /浜/v });
+  expect(screen.queryByRole("link", { name: /沖/v })).toBeNull();
+  expect(all.getAttribute("aria-pressed")).toBe("true");
+  expect(new URLSearchParams(history.location.search).get("tags")).toBeNull();
+  expect(new URLSearchParams(history.location.search).get("statuses")).toBe(
+    '["unpublished"]',
+  );
+  expect(new URLSearchParams(history.location.search).get("order")).toBe(
+    "taken",
+  );
+});
+
+test("状態だけで絞った空の一覧からすべての画像を表示できる", async () => {
+  const server = createImageRoutes([{ title: "港" }]);
+  renderApp({ path: "/images?statuses=failed", routes: server.routes });
+  const all = await screen.findByRole("button", { name: "すべて" });
+  await userEvent.click(
+    await screen.findByRole("button", { name: "すべての画像を表示" }),
+  );
+  await screen.findByRole("link", { name: /港/v });
+  expect(document.activeElement).toBe(all);
+});
+
+test("変換中の最後の画像が外れたら、結果を知らせて空の一覧に focus を移す", async () => {
+  const server = createImageRoutes([{ title: "港", status: "processing" }]);
+  server.replyNext("admin/images/counts", () => ({
+    error: "SERVICE_UNAVAILABLE",
+    defined: false,
+  }));
+
+  const { calls } = renderApp({
+    path: "/images?statuses=processing",
+    routes: server.routes,
+  });
+
+  const link = await screen.findByRole("link", { name: /港/v });
+  await waitFor(() => {
+    expect(calls).toContain("admin/images/get");
+  });
+  link.focus();
+  server.convert(server.images()[0]?.id ?? "", { status: "unreadable" });
+
+  const empty = await screen.findByRole(
+    "region",
+    { name: "条件に合う画像がありません" },
+    { timeout: 4000 },
+  );
+
+  await screen.findByText("「港」を変換できませんでした");
+  expect(calls.filter((path) => path === "admin/images/list")).toHaveLength(2);
+  expect(document.activeElement === empty).toBe(true);
+  await userEvent.tab();
+  expect(
+    document.activeElement ===
+      screen.getByRole("button", { name: "すべての画像を表示" }),
+  ).toBe(true);
+}, 8000);

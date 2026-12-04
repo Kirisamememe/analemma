@@ -32,6 +32,26 @@ export const matchesImageTags = (
     : tags.some((id) => has(id));
 };
 
+/** 画像の状態を一覧の絞り込みに使う値にまとめる。 */
+export const filterStatus = (status: ImageSummary["status"]) =>
+  status === "unreadable" || status === "interrupted" ? "failed" : status;
+
+/** 画像が選択中の状態に当てはまるか。 */
+export const matchesStatus = (
+  image: Pick<ImageSummary, "status">,
+  statuses: ImageListOptions["statuses"],
+): boolean =>
+  statuses === undefined ||
+  statuses.length === 0 ||
+  statuses.includes(filterStatus(image.status));
+
+/** 画像がタグと状態の両方の条件に合うか。 */
+export const matchesImageFilter = (
+  image: ImageSummary,
+  options: ImageListOptions,
+): boolean =>
+  matchesStatus(image, options.statuses) && matchesImageTags(image, options);
+
 type ImagesPage = ApiOutputs["admin"]["images"]["list"];
 
 /** ページをまたいで重複した画像を、後のページの位置と内容で返す。 */
@@ -64,7 +84,7 @@ export const previewImagesPage = (
 ): ImagesPage | undefined => {
   const images = uniqueImagePages(pages)
     .flatMap((page) =>
-      page.images.filter((image) => matchesImageTags(image, options)),
+      page.images.filter((image) => matchesImageFilter(image, options)),
     )
     .slice(0, IMAGE_PAGE_SIZE);
 

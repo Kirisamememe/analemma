@@ -90,7 +90,7 @@ test("画像だけの読み込みでは状態別の枚数を保ち、集計に�
   }));
   await user.click(screen.getByRole("button", { name: "海" }));
   await screen.findByRole("heading", {
-    name: "タグの絞り込みを読み込めませんでした",
+    name: "画像の絞り込み条件を読み込めませんでした",
   });
   expect(screen.queryByText(statusMessage)).toBeNull();
   expect(conditions().textContent).toBe(conditionsName);
@@ -156,4 +156,100 @@ test("複数タグのURLを直接開いたらタグ列が揃ってから解除�
     within(dialog).getByRole("button", { name: "絞り込みを解除" }),
   );
   expect(document.activeElement === all).toBe(true);
+});
+
+test("一致条件を切り替えて集計を待つ間も、状態のチェックボックスを件数なしで残す", async () => {
+  const sky = { id: "019b0000-0000-7000-8000-00000000000b", name: "空" };
+
+  const server = createImageRoutes({
+    tags: [...tags, sky],
+    images: [
+      { title: "海と空", tags: [...tags, sky] },
+      { title: "海だけ", tags, published: false },
+    ],
+  });
+
+  const search = new URLSearchParams({
+    tags: JSON.stringify([...tags, sky].map((tag) => tag.id)),
+  });
+
+  renderApp({ path: `/images?${search.toString()}`, routes: server.routes });
+  const user = userEvent.setup();
+  await screen.findByRole("button", { name: /公開中 1/v });
+  await user.click(conditions());
+  const dialog = await screen.findByRole("dialog", { name: conditionsName });
+  await within(dialog).findByRole("checkbox", { name: "公開中 1枚" });
+
+  const pending = Promise.withResolvers<FakeReply<"admin/images/counts">>();
+  server.replyNext("admin/images/counts", () => pending.promise);
+
+  await user.click(
+    within(dialog).getByRole("radio", { name: "すべて含む 1枚" }),
+  );
+  await screen.findByText(statusMessage);
+  expect(
+    within(dialog).getByRole("checkbox", { name: "公開中" }),
+  ).toBeDefined();
+  expect(
+    within(dialog).getByRole("checkbox", { name: "非公開" }),
+  ).toBeDefined();
+
+  act(() => {
+    pending.resolve({
+      output: {
+        total: 2,
+        untagged: 0,
+        any: 2,
+        all: 1,
+        byStatus: [{ status: "published", count: 1 }],
+      },
+    });
+  });
+  await within(dialog).findByRole("checkbox", { name: "公開中 1枚" });
+});
+
+test("状態で絞り込んだまま集計に失敗しても、選んだ状態をボタンと Popover に残して外せる", async () => {
+  const server = createImageRoutes({
+    tags,
+    images: [
+      { title: "港", tags, published: false },
+      { title: "沖", published: false },
+    ],
+  });
+
+  const { history, queryClient } = renderApp({
+    path: `/images?statuses=${encodeURIComponent('["unpublished"]')}`,
+    routes: server.routes,
+  });
+
+  queryClient.setDefaultOptions({ queries: { retry: false } });
+
+  const user = userEvent.setup();
+  await screen.findByRole("button", { name: /非公開 2/v });
+
+  server.replyNext("admin/images/counts", () => ({
+    error: "INTERNAL_SERVER_ERROR",
+    defined: false,
+  }));
+
+  await user.click(screen.getByRole("button", { name: "海" }));
+  await screen.findByRole("heading", {
+    name: "画像の絞り込み条件を読み込めませんでした",
+  });
+  expect(conditions().textContent).toContain("非公開 絞り込み中");
+
+  await user.click(conditions());
+  const dialog = await screen.findByRole("dialog", { name: conditionsName });
+
+  const unpublished = within(dialog).getByRole("checkbox", {
+    name: "非公開",
+    checked: true,
+  });
+
+  await user.click(unpublished);
+  await waitFor(() => {
+    expect(
+      new URLSearchParams(history.location.search).get("statuses"),
+    ).toBeNull();
+  });
 });

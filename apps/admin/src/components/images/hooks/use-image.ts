@@ -3,7 +3,7 @@ import { useConversionPolling } from "./use-conversion-polling";
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiQuery } from "@/api/server-state/server-state";
 import { imageQueryKey, isConverting, loadImage } from "@/queries/image-query";
-import { settleImageLists } from "@/queries/images-query";
+import { syncImageLists } from "@/queries/images-query";
 
 /** 画像の取得の、失敗したときの扱いと、変換中に取り直す間隔。 */
 type ImageQueryOptions = {
@@ -30,7 +30,7 @@ export const useImage = (
         : async () => {
             const loaded = await loadImage(api, id);
 
-            await settleImageLists(cache, { id, loaded });
+            await syncImageLists(cache, { id, loaded });
 
             return loaded;
           },

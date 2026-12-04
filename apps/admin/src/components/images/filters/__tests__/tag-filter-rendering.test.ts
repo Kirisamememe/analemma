@@ -68,7 +68,7 @@ test("タグを選んでも、ほかのタグと並べ替えを再レンダリ�
   expect(otherButtons()).toBe(initial[0]);
 });
 
-test("一致条件を切り替えても、両方の枚数と選択済みのタグを保ち、絞り込む画像だけを取り直す", async () => {
+test("一致条件を切り替えても、両方の枚数と選択済みのタグを保ち、画像と状態別の枚数を取り直す", async () => {
   using button = spyOn(buttons, "Button");
   const server = createImageRoutes(library);
   const tags = encodeURIComponent(JSON.stringify([sea.id, sky.id]));
@@ -98,7 +98,7 @@ test("一致条件を切り替えても、両方の枚数と選択済みのタ�
   const countRequests = () =>
     calls.filter((path) => path === "admin/images/counts").length;
 
-  const before = [chips(), countRequests()];
+  const before = [chips(), countRequests()] as const;
   expect(before.every((count) => count > 0)).toBe(true);
 
   await user.click(all);
@@ -113,7 +113,9 @@ test("一致条件を切り替えても、両方の枚数と選択済みのタ�
   await user.keyboard("{Escape}");
   await screen.findByRole("link", { name: /水平線$/v });
   expect(screen.queryByRole("link", { name: /波$/v })).toBeNull();
-  expect([chips(), countRequests()]).toEqual(before);
+  expect(chips()).toBe(before[0]);
+  expect(countRequests()).toBe(2);
+  expect(conditions().textContent).toContain("公開中 1すべてのタグを含む");
 });
 
 test("タグを加えて集計を待つ間は一致条件に枚数を添えず、届いたら同じ radio に添え、取り直しても変わらない部品を再レンダリングしない", async () => {
@@ -145,7 +147,13 @@ test("タグを加えて集計を待つ間は一致条件に枚数を添えず�
   server.replyNext("admin/images/counts", async () => {
     await pending.promise;
     return {
-      output: { total: 100, untagged: 0, any: 100, all: 0, byStatus: [] },
+      output: {
+        total: 100,
+        untagged: 0,
+        any: 100,
+        all: 0,
+        byStatus: [{ status: "published", count: 100 }],
+      },
     };
   });
   await user.click(screen.getByRole("button", { name: "月" }));
@@ -170,23 +178,38 @@ test("タグを加えて集計を待つ間は一致条件に枚数を添えず�
   expect(
     button.mock.calls.filter(([props]) => props["aria-pressed"] !== undefined),
   ).toHaveLength(0);
-  expect(summary).not.toHaveBeenCalled();
+  expect(opener.textContent).toContain("公開中 100");
+  summary.mockClear();
   expect(filter).toHaveBeenCalled();
   filter.mockClear();
   server.replyNext("admin/images/counts", () => ({
-    output: { total: 100, untagged: 0, any: 100, all: 0, byStatus: [] },
+    output: {
+      total: 100,
+      untagged: 0,
+      any: 100,
+      all: 0,
+      byStatus: [{ status: "published", count: 100 }],
+    },
   }));
   await act(async () => {
     await queryClient.invalidateQueries({ queryKey: IMAGE_COUNTS_KEY });
   });
   expect(filter).not.toHaveBeenCalled();
   server.replyNext("admin/images/counts", () => ({
-    output: { total: 100, untagged: 0, any: 100, all: 1, byStatus: [] },
+    output: {
+      total: 100,
+      untagged: 0,
+      any: 100,
+      all: 1,
+      byStatus: [{ status: "published", count: 100 }],
+    },
   }));
   await act(async () => {
     await queryClient.invalidateQueries({ queryKey: IMAGE_COUNTS_KEY });
   });
   await within(dialog).findByRole("radio", { name: "すべて含む 1枚" });
   expect(summary).not.toHaveBeenCalled();
-  expect(opener.textContent).toBe("絞り込みの条件いずれかのタグを含む");
+  expect(opener.textContent).toBe(
+    "絞り込みの条件公開中 100いずれかのタグを含む",
+  );
 });

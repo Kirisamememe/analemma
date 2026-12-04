@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 
 import {
+  IMAGE_NEIGHBORS_QUERY_KEY,
   imageNeighborsQueryKey,
   loadImageNeighbors,
 } from "../image-neighbors-query";
@@ -19,6 +20,11 @@ test("ID の大文字・小文字によらず、同じ画像の前後を取得�
   const { api } = createFakeApi(server.routes);
   const id = first.id.toUpperCase();
   expect(imageNeighborsQueryKey(id)).toEqual(imageNeighborsQueryKey(first.id));
+  expect(imageNeighborsQueryKey(id, { statuses: ["published"] })).toEqual([
+    ...IMAGE_NEIGHBORS_QUERY_KEY,
+    first.id,
+    { statuses: ["published"] },
+  ]);
   expect(await loadImageNeighbors(api, { id })).toEqual({
     _tag: "Succeeded",
     data: { previous: null, next: next.id },

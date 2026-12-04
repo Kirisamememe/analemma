@@ -10,7 +10,7 @@ type Kind = "articles" | "images";
 type Tagged = "none" | "one" | "many";
 
 type Args = {
-  /** 記事の一覧(状態を選べる)か、画像の一覧(状態を選べない)か。 */
+  /** 記事の一覧か、画像の一覧か。 */
   kind: Kind;
   /** 最初からチェックしておく状態。 */
   initialSelected: readonly string[];
@@ -67,13 +67,11 @@ const Conditions = ({
       ? { match, onMatch: setMatch, counts: list.matchCounts }
       : undefined;
 
-  const selection =
-    kind === "articles" ? { selected, onSelect: setSelected } : undefined;
-
   const filtered = tagged !== "none" || selected.length > 0;
 
   const clear = () => {
     setSelected([]);
+    setMatch("any");
     setTagged("none");
   };
 
@@ -82,7 +80,7 @@ const Conditions = ({
       filters={
         <FilterPopover
           statuses={list.statuses}
-          selection={selection}
+          selection={{ selected, onSelect: setSelected }}
           countLabel={(count) => `${count}${list.unit}`}
           tags={tags}
           filtered={filtered}
@@ -145,5 +143,10 @@ export const ArticlesWithTags: Story = {
 export const Images: Story = { args: { kind: "images" } };
 
 export const ImagesWithTags: Story = {
-  args: { kind: "images", tagged: "many", defaultOpen: true },
+  args: {
+    kind: "images",
+    initialSelected: ["unpublished"],
+    tagged: "many",
+    defaultOpen: true,
+  },
 };
