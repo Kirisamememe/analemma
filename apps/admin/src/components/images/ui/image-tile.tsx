@@ -8,6 +8,8 @@ import { ImageTileBody } from "./image-tile-body";
 
 /** 画像のタイルに渡す値。 */
 type ImageTileProps = {
+  /** 変換中のタイルの focus を控える ref。 */
+  tileRef?: Ref<HTMLLIElement> | undefined;
   /** 1枚の選択用に画像全体を見せるか。 */
   singleChoice?: boolean | undefined;
   /** リンクの説明と画像の左上に出すタグの名前。 */
@@ -41,6 +43,7 @@ type ImageTileProps = {
 /** 画像と、タイトル・バッジ・日付を出し、押すと開くタイル。 */
 export const ImageTile = ({
   href,
+  tileRef,
   singleChoice = false,
   tagNames,
   choice,
@@ -87,7 +90,11 @@ export const ImageTile = ({
   );
 
   return (
-    <li className={style.item()} style={{ "--media-aspect": String(aspect) }}>
+    <li
+      ref={tileRef}
+      className={style.item()}
+      style={{ "--media-aspect": String(aspect) }}
+    >
       {href === undefined ? (
         <label className="group relative flex cursor-pointer flex-col gap-2 rounded-control has-focus-visible:focus-ring">
           {body}

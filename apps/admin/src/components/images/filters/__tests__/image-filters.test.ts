@@ -271,3 +271,25 @@ test("状態だけで絞った空の一覧からすべての画像を表示で�
   await screen.findByRole("link", { name: /港/v });
   expect(document.activeElement).toBe(all);
 });
+
+test("変換中の最後の画像が外れたら、結果を知らせて空の一覧に focus を移す", async () => {
+  const server = createImageRoutes([{ title: "港", status: "processing" }]);
+  renderApp({ path: "/images?statuses=processing", routes: server.routes });
+  const link = await screen.findByRole("link", { name: /港/v });
+  link.focus();
+  server.convert(server.images()[0]?.id ?? "", { status: "unreadable" });
+
+  const empty = await screen.findByRole(
+    "region",
+    { name: "条件に合う画像がありません" },
+    { timeout: 4000 },
+  );
+
+  await screen.findByText("「港」を変換できませんでした");
+  expect(document.activeElement === empty).toBe(true);
+  await userEvent.tab();
+  expect(
+    document.activeElement ===
+      screen.getByRole("button", { name: "すべての画像を表示" }),
+  ).toBe(true);
+}, 8000);

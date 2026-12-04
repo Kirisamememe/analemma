@@ -63,10 +63,11 @@ export const ImagesSection = ({
     next: ({ nextCursor }) => nextCursor ?? undefined,
   });
 
-  const { rememberFocus, focusResult, focusList } = useImagePageFocus(
-    fallbackFocus,
-    query._tag === "Loaded" && query.isPreview === true,
-  );
+  const { rememberFocus, focusResult, focusList, focusEmpty, watchTile } =
+    useImagePageFocus(
+      fallbackFocus,
+      query._tag === "Loaded" && query.isPreview === true,
+    );
 
   if (query._tag === "Loading") {
     return <ImageRowsPlaceholder label={t("images.loading")} />;
@@ -89,6 +90,13 @@ export const ImagesSection = ({
 
   const pages = visibleImagePages(query.pages, options?.statuses);
 
+  const convertingTile =
+    options?.statuses === undefined ? undefined : watchTile;
+
+  const watch = query.isPreview !== true && (
+    <ConversionWatch pages={query.pages} />
+  );
+
   if (
     query.refreshFailure === undefined &&
     query.next._tag === "None" &&
@@ -99,36 +107,33 @@ export const ImagesSection = ({
     );
 
     return (
-      <section
-        aria-label={title}
-        ref={(element) => {
-          focusResult(0, element);
-        }}
-        tabIndex={-1}
-      >
-        <EmptyState
-          actions={
-            onClearFilters && (
-              <Button size="sm" onPress={onClearFilters}>
-                {t("imageFilter.showAll")}
-              </Button>
-            )
-          }
-          description={
-            onClearFilters === undefined
-              ? t("images.emptyDescription")
-              : undefined
-          }
-          icon="image"
-          title={title}
-        />
-      </section>
+      <Stack gap={8}>
+        {watch}
+        <section aria-label={title} ref={focusEmpty} tabIndex={-1}>
+          <EmptyState
+            actions={
+              onClearFilters && (
+                <Button size="sm" onPress={onClearFilters}>
+                  {t("imageFilter.showAll")}
+                </Button>
+              )
+            }
+            description={
+              onClearFilters === undefined
+                ? t("images.emptyDescription")
+                : undefined
+            }
+            icon="image"
+            title={title}
+          />
+        </section>
+      </Stack>
     );
   }
 
   return (
     <Stack gap={8}>
-      {query.isPreview !== true && <ConversionWatch pages={pages} />}
+      {watch}
       <ImageRows
         busy={query.isPreview}
         label={t("images.title")}
@@ -144,6 +149,9 @@ export const ImagesSection = ({
             <GalleryImage
               key={image.id}
               image={image}
+              tileRef={
+                image.status === "processing" ? convertingTile : undefined
+              }
               first={index === 0}
               pageIndex={pageIndex}
               onFirstLink={focusResult}

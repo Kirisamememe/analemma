@@ -15,7 +15,7 @@ import {
 } from "@/features/auth/logic/login-search";
 import type { Authenticator } from "@/features/auth/webauthn";
 import { PAGE_MODULE_KINDS_KEY } from "@/features/page-modules/queries/page-modules-query";
-import { IMAGES_QUERY_KEY } from "@/queries/images-query";
+import { IMAGES_QUERY_KEY, STATUS_IMAGES_KEY } from "@/queries/images-query";
 import { EnrollPage } from "@/routes/auth/enroll-page";
 import { LoginPage } from "@/routes/auth/login-page";
 import { DeployTokensPage } from "@/routes/deploy-tokens/deploy-tokens-page";
@@ -266,6 +266,7 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
       query.state.fetchMeta?.fetchMore?.direction !== "forward",
     gcTime: Infinity,
   });
+  queryClient.setQueryDefaults(STATUS_IMAGES_KEY, { staleTime: 0 });
   router.subscribe("onBeforeNavigate", ({ fromLocation, toLocation }) => {
     const target = imagePath(toLocation.pathname);
 

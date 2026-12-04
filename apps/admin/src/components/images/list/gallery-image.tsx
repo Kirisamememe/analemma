@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from "react";
+import { memo, type ReactNode, type Ref } from "react";
 
 import { toImageStatusView } from "../logic/image-status";
 import { ImageTile } from "../ui/image-tile";
@@ -11,6 +11,8 @@ import type { ImageSummary } from "@/queries/images-query";
 
 /** 一覧の1枚のタイルに渡す値。 */
 type GalleryImageProps = GalleryOptions & {
+  /** 変換中のタイルの focus を控える ref。 */
+  tileRef?: Ref<HTMLLIElement> | undefined;
   /** 表示する画像。 */
   image: ImageSummary;
   /** ページの最初の画像か。 */
@@ -23,6 +25,7 @@ type GalleryImageProps = GalleryOptions & {
 
 const GalleryImageContent = ({
   image: received,
+  tileRef,
   first,
   pageIndex,
   onFirstLink,
@@ -44,6 +47,7 @@ const GalleryImageContent = ({
 
   return (
     <ImageTile
+      tileRef={tileRef}
       singleChoice={singleChoice}
       alt={image.alt}
       badge={status.badge === undefined ? undefined : t(status.badge)}

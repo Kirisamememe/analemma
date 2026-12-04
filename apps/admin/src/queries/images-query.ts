@@ -48,6 +48,9 @@ export const imagesListKey = (options: ImageListOptions) =>
 export const imagePickerKey = (options: ImageListOptions) =>
   listKey(IMAGE_PICKER_KEY, options);
 
+/** 状態で絞り込んだ一覧の query のキーの頭。 */
+export const STATUS_IMAGES_KEY = byStatus(FILTERED_IMAGES_KEY);
+
 /** 状態で絞り込んだ画像の前後の query のキーの頭。 */
 export const STATUS_NEIGHBORS_KEY = byStatus(IMAGE_NEIGHBORS_QUERY_KEY);
 
@@ -56,7 +59,7 @@ export const refreshStatusFilters = async (
   refresh: ReturnType<typeof useApiCache>["refresh"],
 ): Promise<void> => {
   await Promise.all([
-    refresh(byStatus(FILTERED_IMAGES_KEY), "active"),
+    refresh(STATUS_IMAGES_KEY, "active"),
     refresh(byStatus([...IMAGE_PICKER_KEY, "filtered"]), "active"),
     refresh(STATUS_NEIGHBORS_KEY, "active"),
   ]);

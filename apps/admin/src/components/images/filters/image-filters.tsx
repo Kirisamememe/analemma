@@ -1,13 +1,15 @@
 import { type ReactNode, type RefObject, useState } from "react";
 
 import { FilterConditions, type ChangeImageFilter } from "./filter-conditions";
+import { useHiddenConversions } from "./hooks/use-hidden-conversions";
+import {
+  availableImageCounts,
+  type CountedImages,
+} from "./logic/available-image-counts";
 import { isImageFiltered } from "./logic/image-filter";
 
-import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
-import { sameNormalizedStatuses } from "@/components/list-filters/logic/statuses";
-import { sameNormalizedTagFilter } from "@/components/list-filters/logic/tag-filter";
 import {
   type TagCondition,
   toggleTag,
@@ -60,12 +62,9 @@ export const ImageFilters = ({
 
   const counts = query._tag === "Loaded" ? query.data : undefined;
 
-  const [last, setLast] = useState<{
-    /** 集計した条件。 */
-    filter: ImageListOptions;
-    /** 最後に受け取った枚数。 */
-    counts: ApiOutputs["admin"]["images"]["counts"];
-  }>();
+  useHiddenConversions(filter, counts);
+
+  const [last, setLast] = useState<CountedImages>();
 
   if (counts && counts !== last?.counts) setLast({ filter, counts });
 
@@ -122,22 +121,7 @@ export const ImageFilters = ({
     ? tags._tag === "Loaded" && total !== undefined
     : tags._tag !== "Failed" && (last !== undefined || waitingForCounts);
 
-  const byStatus =
-    counts?.byStatus ??
-    (last && sameNormalizedTagFilter(last.filter, filter)
-      ? last.counts.byStatus
-      : undefined);
-
-  const matchCounts =
-    counts ??
-    (last &&
-    sameNormalizedTagFilter(
-      { tags: last.filter.tags },
-      { tags: selectedTags },
-    ) &&
-    sameNormalizedStatuses(last.filter.statuses, statuses)
-      ? last.counts
-      : undefined);
+  const { byStatus, matchCounts } = availableImageCounts(filter, last);
 
   const conditions = (
     <FilterConditions

@@ -4,6 +4,7 @@ import { afterEach, expect, test } from "bun:test";
 
 import { IMAGES_QUERY_KEY } from "@/queries/images-query";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
+import { failedReply } from "@/testing/fake-routes/fake-replies";
 import { renderApp } from "@/testing/render-app";
 
 afterEach(cleanup);
@@ -178,4 +179,32 @@ test("公開中の画像だけを前後に移り、非公開にした画像を�
     ).toBe(true);
   });
   expect(screen.queryByRole("link", { name: /川/v })).toBeNull();
+});
+
+test("公開後に応答だけ失敗しても、非公開から外れた画像では前後移動を止める", async () => {
+  const server = createImageRoutes([
+    { title: "港", published: false },
+    { title: "浜", published: false },
+  ]);
+
+  const [first] = server.images();
+
+  if (!first) throw new Error("画像が必要です");
+
+  server.replyNext("admin/images/publish", () => {
+    server.routes["admin/images/publish"]({ id: first.id });
+    return failedReply();
+  });
+  renderApp({ path: "/images?statuses=unpublished", routes: server.routes });
+  await userEvent.click(await screen.findByRole("link", { name: /港/v }));
+  await screen.findByRole("link", { name: "次の画像" });
+  await userEvent.click(
+    await screen.findByRole("button", { name: "公開する" }),
+  );
+  await screen.findByRole("button", { name: "非公開にする" });
+  await waitFor(() => {
+    expect(screen.queryByRole("link", { name: "次の画像" }) === null).toBe(
+      true,
+    );
+  });
 });

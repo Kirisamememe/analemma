@@ -36,7 +36,7 @@ type Props = {
   multiple: boolean;
   /** 選択中の一致条件。 */
   match: ImageListOptions["match"];
-  /** 一致条件ごとの枚数(集計を待つ間は無い)。 */
+  /** 一致条件ごとの枚数。 */
   matchCounts: Pick<ImageCounts, "any" | "all"> | undefined;
   /** 状態別の枚数。 */
   byStatus: ImageCounts["byStatus"] | undefined;
