@@ -509,4 +509,18 @@ export const ja = {
   "imageDetail.fNumber": "絞り",
   "imageDetail.exposureTime": "シャッター速度",
   "imageDetail.iso": "ISO",
+  // ---------------------------------------------
+  // 記事
+  // ---------------------------------------------
+  "articles.count": "{{count}}件",
+  "articles.drafts": "下書き",
+  "articles.draftsOrder": "最後に編集した順",
+  "articles.edited": "{{datetime}}に編集",
+  "articles.resume": "続きを書く",
+  "articles.actions": "「{{title}}」の操作",
+  "articles.saveUnpublished": "非公開として保存",
+  "articles.savedUnpublished": "「{{title}}」を非公開として保存しました。",
+  "articles.saveUnpublishedFailed":
+    "「{{title}}」を非公開として保存できませんでした。もう一度試してください。",
+  "articles.gone": "「{{title}}」はもうありません。一覧を読み込み直しました。",
 } satisfies Translation;

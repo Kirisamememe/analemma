@@ -463,4 +463,17 @@ export const zhHans = {
   "imageDetail.fNumber": "光圈",
   "imageDetail.exposureTime": "快门速度",
   "imageDetail.iso": "ISO",
+  // ---------------------------------------------
+  // 記事
+  // ---------------------------------------------
+  "articles.count": "{{count}} 篇",
+  "articles.drafts": "草稿",
+  "articles.draftsOrder": "按最后编辑时间排序",
+  "articles.edited": "{{datetime}} 编辑",
+  "articles.resume": "继续写",
+  "articles.actions": "“{{title}}”的操作",
+  "articles.saveUnpublished": "保存为未公开",
+  "articles.savedUnpublished": "已将“{{title}}”保存为未公开。",
+  "articles.saveUnpublishedFailed": "无法将“{{title}}”保存为未公开，请重试。",
+  "articles.gone": "“{{title}}”已不存在。已重新加载列表。",
 } satisfies Translation;

@@ -32,3 +32,29 @@ export const formatLocalDate = (locale: Locale, local: string): string => {
 
   return formatter.format(new Date(`${local}Z`));
 };
+
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+const formatterOf = (
+  locale: Locale,
+  options: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormat => {
+  const key = `${locale} ${JSON.stringify(options)}`;
+  let formatter = formatters.get(key);
+
+  if (formatter === undefined) {
+    formatter = new Intl.DateTimeFormat(locale, options);
+    formatters.set(key, formatter);
+  }
+
+  return formatter;
+};
+
+/** ISO 8601 の日時を、言語の書き方で、月と日と時刻にする。 */
+export const formatMonthDayTime = (locale: Locale, iso: string): string =>
+  formatterOf(locale, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(iso));

@@ -49,3 +49,34 @@ describe("formatLocalDateTime", () => {
     expect(result.stdout.toString().trim()).toBe("2025/05/01");
   });
 });
+
+describe("formatMonthDayTime", () => {
+  test("下書きの編集日時は、月と日と時刻で出す", () => {
+    const iso = "2026-12-21T12:05:00.000Z";
+
+    const expected = (locale: string): string =>
+      new Intl.DateTimeFormat(locale, {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: "Asia/Tokyo",
+      }).format(new Date(iso));
+
+    const result = Bun.spawnSync({
+      cmd: [
+        process.execPath,
+        "--eval",
+        'import { formatMonthDayTime } from "../format-date-time.ts"; for (const locale of ["ja", "en"]) console.log(formatMonthDayTime(locale, "2026-12-21T12:05:00.000Z"));',
+      ],
+      cwd: import.meta.dir,
+      env: { TZ: "Asia/Tokyo" },
+    });
+
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout.toString().trim().split("\n")).toEqual([
+      expected("ja"),
+      expected("en"),
+    ]);
+  });
+});

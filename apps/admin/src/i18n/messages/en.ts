@@ -504,4 +504,18 @@ export const en = {
   "imageDetail.fNumber": "Aperture",
   "imageDetail.exposureTime": "Shutter speed",
   "imageDetail.iso": "ISO",
+  // ---------------------------------------------
+  // 記事
+  // ---------------------------------------------
+  "articles.count": "{{count}}",
+  "articles.drafts": "Drafts",
+  "articles.draftsOrder": "Last edited first",
+  "articles.edited": "Edited {{datetime}}",
+  "articles.resume": "Continue writing",
+  "articles.actions": "Actions for “{{title}}”",
+  "articles.saveUnpublished": "Save as unpublished",
+  "articles.savedUnpublished": "“{{title}}” was saved as unpublished.",
+  "articles.saveUnpublishedFailed":
+    "Could not save “{{title}}” as unpublished. Please try again.",
+  "articles.gone": "“{{title}}” no longer exists. The list was reloaded.",
 } as const satisfies Readonly<Record<string, string>>;
