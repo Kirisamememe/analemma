@@ -7,23 +7,11 @@ import { typography } from "@analemma/ui/typography";
 import { Branch } from "./branch";
 import { ContentFieldset } from "./content-fieldset";
 import { GroupMarker } from "./group-marker";
-import { NEST_GEOMETRY } from "./nest-geometry";
+import { nestGeometry } from "./nest-geometry";
 
 const group = tv({
   base: "self-center wrap-anywhere",
   variants: { invalid: { true: "text-danger" } },
-});
-
-const headingRow = tv({
-  base: ["flex items-stretch", NEST_GEOMETRY.columnGap],
-});
-
-const bodyRow = tv({
-  base: ["flex", NEST_GEOMETRY.columnGap],
-});
-
-const indent = tv({
-  base: NEST_GEOMETRY.indentColumn,
 });
 
 /** group と repeat のまとまりに渡す値。 */
@@ -64,7 +52,9 @@ export const ContentGroup = ({
 
   return (
     <ContentFieldset titleId={titleId} errorId={errorId} invalid={invalid}>
-      <div className={headingRow()}>
+      <div
+        className={nestGeometry.columnGap({ className: "flex items-stretch" })}
+      >
         <GroupMarker kind={kind} inGroup={inGroup} invalid={invalid} />
         <span
           id={titleId}
@@ -76,8 +66,8 @@ export const ContentGroup = ({
           {label}
         </span>
       </div>
-      <div className={bodyRow()}>
-        <span aria-hidden="true" className={indent()} />
+      <div className={nestGeometry.columnGap({ className: "flex" })}>
+        <span aria-hidden="true" className={nestGeometry.indentColumn()} />
         <div className="min-w-0 grow">
           {message}
           {children}

@@ -3,13 +3,12 @@ import type { ReactNode } from "react";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { tv } from "@analemma/ui/tv";
 
-import { NEST_GEOMETRY } from "./nest-geometry";
+import { nestGeometry } from "./nest-geometry";
 import { NestLine } from "./nest-line";
 
 const marker = tv({
   base: [
     "grid shrink-0 place-items-center rounded-full",
-    NEST_GEOMETRY.markerSize,
     "border-2 bg-surface text-fg-muted",
   ],
   variants: { invalid: { true: "border-danger text-danger" } },
@@ -35,7 +34,9 @@ export const GroupMarker = ({
     {inGroup ? <NestLine shape="lead" /> : <span className="grow" />}
     <div className="relative">
       {inGroup && <NestLine shape="elbowToHeading" />}
-      <span className={marker({ invalid })}>
+      <span
+        className={nestGeometry.markerSize({ className: marker({ invalid }) })}
+      >
         <Icon
           name={kind === "group" ? "layers" : "list"}
           size="md"
