@@ -6,6 +6,8 @@ import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes
 
 const NOTE = { id: "019d0000-0000-7000-8000-000000000001", name: "Notes" };
 const DAILY = { id: "019d0000-0000-7000-8000-000000000002", name: "Daily" };
+const ESSAY = { id: "019d0000-0000-7000-8000-000000000003", name: "Essays" };
+const PHOTO = { id: "019d0000-0000-7000-8000-000000000004", name: "Photo" };
 const MISSING = "019c0000-0000-7000-8000-0000000000ff";
 
 const COVER = {
@@ -16,25 +18,27 @@ const COVER = {
 const setUp = () =>
   createFakeApi(
     createArticleRoutes({
-      pinned: [NOTE.id],
+      pinned: [ESSAY.id, NOTE.id],
       articles: [
         {
           title: "Old",
           datetime: "2025-01-01T00:00:00Z",
           status: "published",
           cover: COVER,
+          tags: [NOTE, PHOTO, ESSAY],
         },
         {
           title: "Hidden",
           datetime: "2025-06-01T00:00:00Z",
           status: "unpublished",
+          tags: [PHOTO],
         },
         {
           title: "New",
           datetime: "2026-01-01T00:00:00Z",
           updatedAt: "2026-02-01T00:00:00Z",
           opening: "Winter came early.",
-          tags: [DAILY, NOTE],
+          tags: [DAILY, NOTE, PHOTO, ESSAY],
         },
         {
           title: "Later",
@@ -74,12 +78,17 @@ test("下書きを公開すると、下書きの一覧から記事の一覧へ�
   const listed = await api.admin.articles.list();
   const drafts = await api.admin.articles.drafts();
   const unpublished = await api.admin.articles.unpublish({ id });
+  const republished = await api.admin.articles.publish({ id });
 
   expect(published.status).toBe("published");
   expect(published.publishedAt).not.toBeNull();
   expect(listed.articles.map(({ title }) => title)).toContain("New");
   expect(drafts.drafts.map(({ title }) => title)).toEqual(["Later"]);
   expect(unpublished.publishedAt).toBe(published.publishedAt);
+  expect(republished.publishedAt).not.toBeNull();
+  expect(Date.parse(republished.publishedAt ?? "")).toBeGreaterThan(
+    Date.parse(published.publishedAt ?? ""),
+  );
   expect(
     (await safe(api.admin.articles.publish({ id: MISSING }))).error,
   ).toMatchObject({
@@ -87,11 +96,30 @@ test("下書きを公開すると、下書きの一覧から記事の一覧へ�
   });
 });
 
-test("記事に付けたタグを、固定タグを先にして返す", async () => {
-  const { tags } = await setUp().admin.tags.list();
+test("タグの一覧と記事ごとのタグを、固定タグの順・件数の多い順・ID の昇順で返す", async () => {
+  const api = setUp();
+
+  const [{ tags }, { articles }, { drafts }] = await Promise.all([
+    api.admin.tags.list(),
+    api.admin.articles.list(),
+    api.admin.articles.drafts(),
+  ]);
 
   expect(tags.map(({ name, pinned }) => [name, pinned])).toEqual([
+    ["Essays", true],
     ["Notes", true],
+    ["Photo", false],
     ["Daily", false],
+  ]);
+  expect(articles.find(({ title }) => title === "Old")?.tags).toEqual([
+    ESSAY,
+    NOTE,
+    PHOTO,
+  ]);
+  expect(drafts.find(({ title }) => title === "New")?.tags).toEqual([
+    ESSAY,
+    NOTE,
+    PHOTO,
+    DAILY,
   ]);
 });
