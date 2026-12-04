@@ -57,8 +57,8 @@ test("編集を送ったら背景の操作を止め、成功の表示に切り�
   expect((await titleInput()).value).toBe(page.title + "XY");
 });
 
-test("セッション切れで保存できず編集を続けたら、残った入力を選択して使える", async () => {
-  edit(() => ({ error: "UNAUTHORIZED" }));
+test("セッション切れで保存できず編集を続けたら、残った入力を選択して使え、もう一度保存を送れる", async () => {
+  const { calls } = edit(() => ({ error: "UNAUTHORIZED" }));
 
   const title = await titleInput();
 
@@ -67,6 +67,11 @@ test("セッション切れで保存できず編集を続けたら、残った�
   expect(screen.queryByRole("dialog")).toBeNull();
   await userEvent.type(title, "を保持");
   expect(title.value).toBe("紹介の下書きを保持");
+  await userEvent.type(title, "{Enter}");
+  await button("編集を続ける");
+  expect(
+    calls.filter((path) => path === "admin/pageModules/update"),
+  ).toHaveLength(2);
 });
 
 test("保存中に履歴で種類を選ぶ画面に移ったら、前の応答が届いても次の種類を選べる", async () => {

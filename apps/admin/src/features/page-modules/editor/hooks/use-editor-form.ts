@@ -91,6 +91,8 @@ export const useEditorForm = (
       } catch (error) {
         if (root.current !== null) setSaveStatus(undefined);
 
+        finishSaving();
+
         throw error;
       }
     },
@@ -128,7 +130,6 @@ export const useEditorForm = (
     },
     onError: () => {
       failure.show(t("pageModuleEditor.saveFailed"));
-      finishSaving();
     },
   });
 
@@ -189,18 +190,16 @@ export const useEditorForm = (
     [reportEditing],
   );
 
-  const check = useCallback(
+  const check =
     (key: "slug" | "title") =>
-      ({ value }: Record<"value", string>) =>
-        SCHEMAS[key].safeParse(value).success
-          ? undefined
-          : t(
-              key === "slug"
-                ? "pageModuleEditor.invalidSlug"
-                : "pageModuleEditor.invalidTitle",
-            ),
-    [t],
-  );
+    ({ value }: Record<"value", string>) =>
+      SCHEMAS[key].safeParse(value).success
+        ? undefined
+        : t(
+            key === "slug"
+              ? "pageModuleEditor.invalidSlug"
+              : "pageModuleEditor.invalidTitle",
+          );
 
   const changed = useCallback(
     (name: string) => {

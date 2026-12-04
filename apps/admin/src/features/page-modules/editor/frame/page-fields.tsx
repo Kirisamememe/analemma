@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { pageModuleSlug, pageModuleTitle } from "@analemma/contract";
 
@@ -21,7 +21,8 @@ const focusIfLost = (input: HTMLInputElement | null): void => {
   if (active === null || active === document.body) input?.focus(); // 押した種類のボタンが消え、focus の行き先が無いとき
 };
 
-const PageFieldsContent = ({
+/** どの種類のページモジュールにもある、slug とタイトルの欄。 */
+export const PageFields = ({
   form,
   check,
   changed,
@@ -63,6 +64,3 @@ const PageFieldsContent = ({
     </form.AppField>
   ));
 };
-
-/** どの種類のページモジュールにもある、slug とタイトルの欄。 */
-export const PageFields = memo(PageFieldsContent); // 保存中の切り替えで slug とタイトルの欄を描き直さない
