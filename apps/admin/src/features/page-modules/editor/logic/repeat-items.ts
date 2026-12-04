@@ -1,5 +1,7 @@
 import { REPEAT_MAX_ITEMS } from "@analemma/contract";
 
+import type { FlatContent } from "./flat-content";
+
 /** repeat の要素の帯に置くボタン。 */
 type ItemButton = "up" | "down" | "remove";
 
@@ -81,3 +83,16 @@ export const removeRepeatItem = (
 /** focus を移すボタンを見分けるキー。 */
 export const repeatFocusKey = (focus: RepeatFocus): string =>
   focus === "add" ? "add" : `${focus.id}/${focus.button}`;
+
+/** repeat の要素の配下にある、content と items のキーを集める。 */
+export const collectRepeatKeys = (
+  flat: FlatContent,
+  { path, id }: Record<"path" | "id", string>,
+) => {
+  const prefix = `${path}/${id}/`;
+
+  return {
+    content: Object.keys(flat.content).filter((key) => key.startsWith(prefix)),
+    items: Object.keys(flat.items).filter((key) => key.startsWith(prefix)),
+  };
+};

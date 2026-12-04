@@ -1,16 +1,14 @@
 import type { FieldDefinition, contentIssues } from "@analemma/contract";
 
-import { isFormGroup } from "./is-form-group";
-
-import type { ContentForm } from "@/features/page-modules/content-form";
+import type { FlatContent } from "./flat-content";
 
 type ContentIssue = ReturnType<typeof contentIssues.parse>[number];
 
 type Submission = {
   /** 送ったときの種類の定義の項目。 */
   readonly fields: readonly FieldDefinition[];
-  /** 送ったときのフォーム。 */
-  readonly submitted: ContentForm;
+  /** 送ったときの repeat ごとの要素の ID の並び。 */
+  readonly items: FlatContent["items"];
 };
 
 type BoundIssue = {
@@ -26,7 +24,7 @@ const findLocation = (
   submission: Submission,
   path: ContentIssue["path"],
 ): Omit<BoundIssue, "issue"> | undefined => {
-  let { fields, submitted } = submission;
+  let { fields } = submission;
   const location: string[] = [];
   let offset = 0;
 
@@ -43,24 +41,25 @@ const findLocation = (
       return field.type === "image" ? { location, image: true } : { location };
     }
 
-    const value = submitted.values[field.key];
-
-    if (field.type === "group" && isFormGroup(value)) {
-      submitted = value;
-    } else if (field.type === "repeat" && Array.isArray(value)) {
-      const index = path[offset];
-      const item = typeof index === "number" ? value[index] : undefined;
-
-      if (item === undefined) return undefined;
-
-      location.push(item.id);
-      submitted = item.value;
-      offset += 1;
-    } else {
-      return undefined;
+    if (field.type === "group") {
+      fields = field.fields;
+      continue;
     }
 
-    fields = field.fields;
+    if (field.type === "repeat") {
+      const index = path[offset];
+      const ids = submission.items[location.join("/")];
+      const id = typeof index === "number" ? ids?.[index] : undefined;
+
+      if (id === undefined) return undefined;
+
+      location.push(id);
+      offset += 1;
+      fields = field.fields;
+      continue;
+    }
+
+    return undefined;
   }
 
   return location.length > 0 ? { location } : undefined;

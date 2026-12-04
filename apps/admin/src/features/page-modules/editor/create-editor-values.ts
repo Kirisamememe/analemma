@@ -4,11 +4,10 @@ import {
   toContentSchema,
 } from "@analemma/contract";
 
-import { createContentForm } from "../content-form";
 import {
   type EditorBase,
   type EditorValues,
-  flattenContent,
+  toFlatContent,
 } from "./logic/flat-content";
 
 /** フォームを作るときに決まる値と、フォームの最初の値。 */
@@ -32,9 +31,10 @@ export const createEditorValues = (
   fields: readonly FieldDefinition[],
   page?: StoredPage,
 ): EditorStart => {
-  const { content, items, unknownKeys } = flattenContent(
-    createContentForm(fields, page?.content),
-  );
+  const { content, items, unknownKeys } = toFlatContent(fields, {
+    content: page?.content,
+    nextId: () => crypto.randomUUID(),
+  });
 
   return {
     fields,
