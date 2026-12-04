@@ -22,6 +22,7 @@ import * as componentsQueryContent from "../components/query-content.stories";
 import * as patternsErrorState from "../components/states/ui/error-state.stories";
 import * as tagSearchField from "../components/tags/tag-search-field.stories";
 import * as tagSuggestions from "../components/tags/ui/tag-suggestion.stories";
+import * as articleList from "../features/articles/ui/article-list.stories";
 import * as draftShelf from "../features/articles/ui/drafts/draft-shelf.stories";
 import * as featuresDeployTokensCopyButton from "../features/deploy-tokens/ui/copy-button.stories";
 import * as featuresDeployTokensTokenValue from "../features/deploy-tokens/ui/token-value.stories";
@@ -107,6 +108,7 @@ import * as specimensTypography from "../ui/specimens/typography.stories";
 
 const MODULES = {
   "components/list-filters/filter-popover.stories.tsx": filterPopover,
+  "features/articles/ui/article-list.stories.tsx": articleList,
   "features/articles/ui/drafts/draft-shelf.stories.tsx": draftShelf,
   "ui/primitives/form-fields/choices/checkbox-list.stories.tsx": checkboxList,
   "ui/primitives/overlays/popover/action-menu.stories.ts": actionMenu,

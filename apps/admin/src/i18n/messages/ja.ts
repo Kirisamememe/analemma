@@ -523,4 +523,17 @@ export const ja = {
   "articles.saveUnpublishedFailed":
     "「{{title}}」を非公開として保存できませんでした。もう一度試してください。",
   "articles.gone": "「{{title}}」はもうありません。一覧を読み込み直しました。",
+  "articles.unpublished": "非公開",
+  "articles.publish": "公開する",
+  "articles.unpublish": "非公開にする",
+  "articles.publishDone": "「{{title}}」を公開しました。",
+  "articles.unpublishDone": "「{{title}}」を非公開にしました。",
+  "articles.publicationFailed":
+    "「{{title}}」の公開状態を変えられませんでした。もう一度試してください。",
+  "articles.noPinnedTag": "固定タグなし",
+  "articles.tagSeparator": "、",
+  "articles.neverPublished": "公開したことのない記事",
+  "articles.empty": "まだ記事がありません",
+  "articles.noMatches": "条件に合う記事がありません",
+  "articles.showAll": "すべての記事を表示",
 } satisfies Translation;

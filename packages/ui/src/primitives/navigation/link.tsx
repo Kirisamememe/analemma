@@ -14,7 +14,7 @@ const link = tv({
       back: "inline-flex items-center gap-1 text-fg-muted transition is-hovered:text-fg",
       block: "group block rounded-control transition is-pressed:state-pressed",
       stretched: [
-        "text-fg underline-offset-2 is-hovered:underline",
+        "inline-flex max-w-full min-w-0 text-fg underline-offset-2 is-hovered:underline",
         "after:absolute after:inset-0 after:rounded-control",
       ],
     },
