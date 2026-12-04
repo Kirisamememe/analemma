@@ -4,12 +4,12 @@ import { type FieldDefinition, REPEAT_MAX_ITEMS } from "@analemma/contract";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
-import { createContentForm } from "../../content-form";
 import { Branch } from "../../ui/branch";
 import type { ContentFieldsProps } from "../content-fields";
-import { flattenContent } from "../logic/flat-content";
+import { toFlatContent } from "../create-editor-values";
 import {
   addRepeatItem,
+  collectRepeatKeys,
   isRepeatFull,
   moveRepeatItem,
   removeRepeatItem,
@@ -81,9 +81,23 @@ export const RepeatField = ({
 
   const onRemove = useCallback(
     (id: string) => {
-      apply(removeRepeatItem(form.getFieldValue(name), id));
+      const change = removeRepeatItem(form.getFieldValue(name), id);
+
+      if (change === undefined) return;
+
+      const stale = collectRepeatKeys(form.state.values, { path, id });
+
+      apply(change);
+
+      for (const key of stale.content) {
+        form.deleteField(`content.${key}`);
+      }
+
+      for (const key of stale.items) {
+        form.deleteField(`items.${key}`);
+      }
     },
-    [apply, form, name],
+    [apply, form, name, path],
   );
 
   const add = (ids: readonly string[]): void => {
@@ -92,10 +106,9 @@ export const RepeatField = ({
 
     if (change === undefined) return;
 
-    const added = flattenContent(
-      createContentForm(definition.fields),
-      path + "/" + id + "/",
-    );
+    const added = toFlatContent(definition.fields, {
+      prefix: path + "/" + id + "/",
+    });
 
     for (const [key, value] of Object.entries(added.content)) {
       form.setFieldValue(`content.${key}`, value);

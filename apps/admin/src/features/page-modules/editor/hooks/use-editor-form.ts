@@ -12,7 +12,7 @@ import {
   refusedSaveErrors,
 } from "../logic/editor-errors";
 import type { EditorValues } from "../logic/flat-content";
-import { hasUnsavedChanges } from "../logic/save-input";
+import { hasUnsavedChanges, toSaveSnapshot } from "../logic/save-input";
 import {
   pageModuleQueryKey,
   type LoadedPageModule,
@@ -71,10 +71,15 @@ export const useEditorForm = (
   const { refresh, replace } = useApiCache();
   const root = useRef<HTMLDivElement>(null);
 
-  const [created] = useState(() => createEditorValues(kind.fields, page));
-  const { values: initial, ...base } = created;
+  const [created] = useState(() => {
+    const start = createEditorValues(kind.fields, page);
 
-  const saved = useRef(initial); // 開いたときの値か、最後に保存できた値
+    return { ...start, snapshot: toSaveSnapshot(start, start.values) };
+  });
+
+  const { values: initial, snapshot, ...base } = created;
+
+  const saved = useRef(snapshot); // 開いたときか、最後に保存できたときのスナップショット
   const sending = useRef(false);
   const failure = useFailureToast();
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -113,7 +118,7 @@ export const useEditorForm = (
       if (result._tag === "Succeeded") {
         const isOpen = root.current !== null;
 
-        saved.current = values;
+        saved.current = toSaveSnapshot(base, values);
 
         if (isOpen) {
           setSaveStatus(page === undefined ? "created" : "saved");

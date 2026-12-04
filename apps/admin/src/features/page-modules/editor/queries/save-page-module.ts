@@ -1,4 +1,4 @@
-import { bindContentIssues } from "../../logic/bind-content-issues";
+import { bindContentIssues } from "../logic/bind-content-issues";
 import type { EditorBase, EditorValues } from "../logic/flat-content";
 import { toSaveInput } from "../logic/save-input";
 
@@ -19,7 +19,8 @@ export const savePageModule = async (
   api: ApiClient,
   { target, values, ...base }: Submission,
 ) => {
-  const { submitted, input } = toSaveInput(base, values);
+  const submittedItems = { ...values.items };
+  const input = toSaveInput(base, values);
 
   const result =
     "id" in target
@@ -42,7 +43,7 @@ export const savePageModule = async (
     return {
       _tag: "InvalidContent",
       issues: bindContentIssues(
-        { fields: base.fields, submitted },
+        { fields: base.fields, items: submittedItems },
         error.data.issues,
       ),
     } as const;

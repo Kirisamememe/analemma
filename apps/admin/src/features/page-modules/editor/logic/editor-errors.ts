@@ -1,7 +1,7 @@
 import type { ContentIssue } from "@analemma/contract";
 
-import type { bindContentIssues } from "../../logic/bind-content-issues";
 import type { savePageModule } from "../queries/save-page-module";
+import type { bindContentIssues } from "./bind-content-issues";
 
 import type { MessageKey, useTranslate } from "@/i18n/use-translate";
 
