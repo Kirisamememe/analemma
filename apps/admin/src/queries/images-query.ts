@@ -190,12 +190,12 @@ export type CountedImages = {
   counts: ApiOutputs["admin"]["images"]["counts"];
 };
 
-/** 状態別の集計と枚数の違う一覧を取り直す。 */
+/** 選んだ条件で集計した枚数と一覧の枚数を照合する。 */
 export const refreshMismatchedImages = (
   { refreshPagesIf }: ReturnType<typeof useApiCache>,
   { filter: options, counts }: CountedImages,
 ): void => {
-  if (options.statuses === undefined) return;
+  if (options.statuses?.includes("processing") !== false) return;
 
   const expected = counts[options.match ?? "any"];
 

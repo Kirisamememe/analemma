@@ -274,8 +274,20 @@ test("状態だけで絞った空の一覧からすべての画像を表示で�
 
 test("変換中の最後の画像が外れたら、結果を知らせて空の一覧に focus を移す", async () => {
   const server = createImageRoutes([{ title: "港", status: "processing" }]);
-  renderApp({ path: "/images?statuses=processing", routes: server.routes });
+  server.replyNext("admin/images/counts", () => ({
+    error: "SERVICE_UNAVAILABLE",
+    defined: false,
+  }));
+
+  const { calls } = renderApp({
+    path: "/images?statuses=processing",
+    routes: server.routes,
+  });
+
   const link = await screen.findByRole("link", { name: /港/v });
+  await waitFor(() => {
+    expect(calls).toContain("admin/images/get");
+  });
   link.focus();
   server.convert(server.images()[0]?.id ?? "", { status: "unreadable" });
 
@@ -286,6 +298,7 @@ test("変換中の最後の画像が外れたら、結果を知らせて空の�
   );
 
   await screen.findByText("「港」を変換できませんでした");
+  expect(calls.filter((path) => path === "admin/images/list")).toHaveLength(2);
   expect(document.activeElement === empty).toBe(true);
   await userEvent.tab();
   expect(
