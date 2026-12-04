@@ -1,9 +1,8 @@
 import { type ReactNode, useRef } from "react";
 
-import { Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
-import { ScrollView } from "@analemma/ui/primitives/navigation";
 import { Popover, useFailureToast } from "@analemma/ui/primitives/overlays";
 
 import {
@@ -20,8 +19,8 @@ import {
   useApiMutation,
   useApiQuery,
 } from "@/api/server-state/server-state";
-import { LibraryBand } from "@/components/images/ui/library-band";
 import { QueryContent } from "@/components/query-content";
+import { ImageTagPopoverBody } from "@/features/images/ui/tags/image-tag-popover-body";
 import { useTranslate } from "@/i18n/use-translate";
 import {
   createTag,
@@ -180,21 +179,10 @@ export const ImageTagEditor = ({
     </Button>
   );
 
-  const popoverContent = (
-    <ScrollView
-      orientation="vertical"
-      scrollbar="overlay"
-      inset="horizontal"
-      label={t("imageTagEditor.title")}
-    >
-      <LibraryBand variant="popoverBody">{picker}</LibraryBand>
-    </ScrollView>
-  );
-
   return (
     <Stack gap={2}>
       <Text variant="label">{t("imageTagEditor.label")}</Text>
-      <LibraryBand variant="tagControls">
+      <Cluster align="start" gap={2}>
         <Popover
           dark={"imageId" in target}
           label={t("imageTagEditor.title")}
@@ -203,7 +191,9 @@ export const ImageTagEditor = ({
           trigger={addButton}
           width="panel"
         >
-          {popoverContent}
+          <ImageTagPopoverBody label={t("imageTagEditor.title")}>
+            {picker}
+          </ImageTagPopoverBody>
         </Popover>
         {assigned.map((tag) => (
           <RemovableTag
@@ -216,7 +206,7 @@ export const ImageTagEditor = ({
             onRemove={change}
           />
         ))}
-      </LibraryBand>
+      </Cluster>
     </Stack>
   );
 };
