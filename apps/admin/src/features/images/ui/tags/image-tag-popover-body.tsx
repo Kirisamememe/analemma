@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { ScrollView } from "@analemma/ui/primitives/navigation";
 
 type Props = {
-  /** スクロールする欄の名前。 */
+  /** スクロールバーのアクセシブルな名前。 */
   label: string;
   /** タグの検索欄と候補。 */
   children: ReactNode;
