@@ -29,7 +29,6 @@ import * as featuresImagesInfoList from "../features/images/ui/info-list.stories
 import * as assignedTag from "../features/images/ui/tags/assigned-tag.stories";
 import * as imageTagPopoverBody from "../features/images/ui/tags/image-tag-popover-body.stories";
 import * as featuresImagesImageCarousel from "../features/images/ui/upload/image-carousel.stories";
-import * as uploadFieldsSection from "../features/images/ui/upload/upload-fields-section.stories";
 import * as featuresImagesUploadNotice from "../features/images/ui/upload/upload-notice.stories";
 import * as featuresImagesImageViewer from "../features/images/ui/viewer/image-viewer.stories";
 import * as uploadImageFields from "../features/images/upload/selected-image/upload-image-fields.stories";
@@ -101,6 +100,7 @@ import * as actionMenu from "../ui/primitives/overlays/popover/action-menu.stori
 import * as popover from "../ui/primitives/overlays/popover/popover.stories";
 import * as primitivesToast from "../ui/primitives/overlays/toast/toast.stories";
 import * as primitivesTooltip from "../ui/primitives/overlays/tooltip.stories";
+import * as primitivesSeparator from "../ui/primitives/separator.stories";
 import * as specimensColors from "../ui/specimens/colors.stories";
 import * as specimensTypography from "../ui/specimens/typography.stories";
 
@@ -116,8 +116,6 @@ const MODULES = {
   "features/images/ui/tags/assigned-tag.stories.ts": assignedTag,
   "features/images/ui/tags/image-tag-popover-body.stories.tsx":
     imageTagPopoverBody,
-  "features/images/ui/upload/upload-fields-section.stories.tsx":
-    uploadFieldsSection,
   "ui/primitives/navigation/scroll/scroll-view.stories.tsx":
     primitivesScrollView,
   "ui/primitives/graphics/count-badge.stories.ts": countBadge,
@@ -188,6 +186,7 @@ const MODULES = {
   "ui/primitives/button.stories.tsx": primitivesButton,
   "ui/primitives/form.stories.tsx": primitivesForm,
   "ui/primitives/notice.stories.ts": primitivesNotice,
+  "ui/primitives/separator.stories.ts": primitivesSeparator,
   "ui/primitives/collections/reorderable-list.stories.tsx":
     primitivesReorderableList,
   "ui/primitives/collections/transition-item.stories.tsx":

@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { UploadTextField } from "./upload-text-field";
 
 import type { ImageText } from "@/features/images/detail/logic/image-text";
-import { UploadFieldsSection } from "@/features/images/ui/upload/upload-fields-section";
 
 type Values = Pick<ImageText, "title" | "description">;
 
@@ -25,7 +24,7 @@ export const UploadImageFields = ({
   isReadOnly,
   onChange,
 }: UploadImageFieldsProps): ReactNode => (
-  <UploadFieldsSection>
+  <>
     <UploadTextField
       name="title"
       value={values.title}
@@ -39,5 +38,5 @@ export const UploadImageFields = ({
       isReadOnly={isReadOnly}
       onChange={onChange}
     />
-  </UploadFieldsSection>
+  </>
 );
