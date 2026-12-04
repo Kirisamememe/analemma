@@ -479,6 +479,10 @@
     }
   }
 
+  body {
+    min-width: 360px;
+  }
+
   :root:has([data-top-bar]) {
     @variant max-md {
       --viewport-top-inset: var(--top-bar-height, var(--size-nav-bar));
