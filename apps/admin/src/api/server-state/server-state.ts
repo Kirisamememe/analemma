@@ -11,15 +11,19 @@ import type { ApiCache, PageKey, PageUpdate } from "./api-cache";
 
 import { isUnauthorized } from "@/api/api-errors";
 
+type RefreshErrorPolicy = "fail" | "keep" | "keepWithRetry";
+
 type QueryOptions<Data> = {
-  /** 更新に失敗したときも、取得済みの内容を表示するか。 */
-  readonly keepDataOnRefreshError?: boolean;
   /** query のキー。 */
   readonly key: readonly unknown[];
   /** データを取得する関数。 */
   readonly load: (() => Promise<Data>) | undefined;
-  /** タブ内で取得結果を使い回す期間(ミリ秒)。 */
-  readonly tabStaleTime?: number | ((data: Data | undefined) => number);
+  /** 取得結果をキャッシュして使い回す期間(ミリ秒)。 */
+  readonly staleTime?: number;
+  /** キャッシュ済みの値をそのまま使い回してよいかを判定する関数。 */
+  readonly canReuse?: (data: Data) => boolean;
+  /** 更新に失敗したときの、取得済みの値の扱い。 */
+  readonly onRefreshError?: RefreshErrorPolicy;
 };
 
 /** 失敗した取得をやり直す操作と状態。 */
@@ -76,33 +80,35 @@ type MutationResult<Input, Data> = {
 export const useApiQuery = <Data>({
   key,
   load,
-  keepDataOnRefreshError,
-  tabStaleTime,
+  staleTime,
+  canReuse,
+  onRefreshError = "fail",
 }: QueryOptions<Data>): ApiQueryResult<Data> => {
   const query = useQuery<Data>({
     queryKey: key,
     queryFn: load ?? skipToken,
-    ...(load === undefined || tabStaleTime === undefined
+    ...(load === undefined || staleTime === undefined
       ? {}
       : {
           staleTime:
-            typeof tabStaleTime === "number"
-              ? tabStaleTime
-              : (stored) => tabStaleTime(stored.state.data),
+            canReuse === undefined
+              ? staleTime
+              : (stored) =>
+                  stored.state.data !== undefined && canReuse(stored.state.data)
+                    ? staleTime
+                    : 0,
           gcTime: Infinity,
         }),
   });
 
-  const keepInTab =
-    typeof tabStaleTime === "function"
-      ? tabStaleTime(query.data) > 0
-      : tabStaleTime !== undefined;
-
-  const reloadsAsLoading = typeof tabStaleTime === "function" && !keepInTab;
+  const isReusable =
+    canReuse === undefined
+      ? true
+      : query.data !== undefined && canReuse(query.data);
 
   if (
     (query.isPending && query.errorUpdateCount === 0) ||
-    (reloadsAsLoading && query.isSuccess && query.isFetching) // 読んだ値だけを購読する。取得中かは、要るときだけ読む
+    (!isReusable && query.isSuccess && query.isFetching) // 読んだ値だけを購読する。取得中かは、使い回せないときだけ読む
   ) {
     return { _tag: "Loading" };
   }
@@ -115,12 +121,12 @@ export const useApiQuery = <Data>({
       },
     };
 
-    if (query.isRefetchError && !isUnauthorized(query.error)) {
-      if (keepInTab) {
+    if (query.isRefetchError && !isUnauthorized(query.error) && isReusable) {
+      if (onRefreshError === "keepWithRetry") {
         return { _tag: "Loaded", data: query.data, refreshFailure: retry };
       }
 
-      if (keepDataOnRefreshError === true) {
+      if (onRefreshError === "keep") {
         return { _tag: "Loaded", data: query.data };
       }
     }

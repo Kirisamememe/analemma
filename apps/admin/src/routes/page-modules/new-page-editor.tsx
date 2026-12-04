@@ -34,10 +34,7 @@ export const NewPageEditor = ({
     void navigate({ to: "/page-modules/new", search: {} });
   };
 
-  const definition =
-    kind._tag === "Loaded" && kind.data._tag === "Succeeded"
-      ? kind.data.data
-      : undefined;
+  const definition = kind._tag === "Loaded" ? kind.kind : undefined;
 
   const ready = (
     <output className="sr-only">
@@ -63,7 +60,7 @@ export const NewPageEditor = ({
               title={t("pageModuleEditor.kindLoadFailed")}
             />
           )}
-          {kind._tag === "Loaded" && (
+          {kind._tag === "NotFound" && (
             <Stack align="start" gap={3}>
               <Notice tone="warning">{t("pageModuleEditor.kindGone")}</Notice>
               <Button onPress={choose}>

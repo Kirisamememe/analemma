@@ -42,16 +42,12 @@ export const EditPageModule = (): ReactNode => {
     void navigate({ to: "/page-modules", ignoreBlocker: true });
   };
 
-  if (
-    page !== undefined &&
-    kind._tag === "Loaded" &&
-    kind.data._tag === "Succeeded"
-  ) {
+  if (page !== undefined && kind._tag === "Loaded") {
     return (
       <EditorFrame ready>
         <PageModuleEditor
           key={page.id}
-          kind={kind.data.data}
+          kind={kind.kind}
           refreshFailure={kind.refreshFailure}
           onDeleted={onDeleted}
           onSaved={() => undefined}
@@ -89,12 +85,15 @@ export const EditPageModule = (): ReactNode => {
     );
   }
 
+  const retryable =
+    kind._tag === "Failed" || kind._tag === "Incompatible" ? kind : undefined;
+
   return (
     <EditorFrame ready={false}>
       <Titled
         actions={
           <DeletePageModule
-            isDisabled={kind._tag === "Failed" && kind.isRetrying} // 取り直して編集のフォームに替わると、削除の Dialog ごと消える
+            isDisabled={retryable !== undefined && retryable.isRetrying} // 取り直して編集のフォームに替わると、削除の Dialog ごと消える
             onDeleted={onDeleted}
             page={page}
           />
@@ -102,17 +101,17 @@ export const EditPageModule = (): ReactNode => {
         description={t("pageModuleEditor.kindOf", { kind: page.kind })}
         title={t("pageModuleEditor.edit")}
       >
-        {kind._tag === "Failed" ? (
+        {retryable === undefined ? (
+          <Notice tone="warning">{t("pageModuleEditor.kindGone")}</Notice>
+        ) : (
           <ErrorState
             description={t("pageModuleEditor.kindLoadFailedDescription")}
-            isRetrying={kind.isRetrying}
+            isRetrying={retryable.isRetrying}
             layout="screen"
             level={2}
-            onRetry={kind.retry}
+            onRetry={retryable.retry}
             title={t("pageModuleEditor.kindLoadFailed")}
           />
-        ) : (
-          <Notice tone="warning">{t("pageModuleEditor.kindGone")}</Notice>
         )}
       </Titled>
     </EditorFrame>
