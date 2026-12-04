@@ -24,19 +24,16 @@ import { useAppContext } from "@/api/app-context";
 import { useApiMutation, useApiCache } from "@/api/server-state/server-state";
 import { useLeaveConfirmation } from "@/api/use-leave-confirmation";
 import { useBlockingStatus } from "@/components/blocking-status";
-import { useAppForm, useServerErrorStore } from "@/components/forms";
+import {
+  useAppForm,
+  useServerErrorStore,
+  useUncommittedInputStore,
+} from "@/components/forms";
 import { PAGE_MODULES_QUERY_KEY } from "@/features/page-modules/queries/page-modules-query";
 import { useTranslate } from "@/i18n/use-translate";
 
 type Page = ApiOutputs["admin"]["pageModules"]["get"];
 const SCHEMAS = { slug: pageModuleSlug, title: pageModuleTitle };
-
-const focusFirstField = (): void => {
-  const main = document.querySelector("main");
-  const field = main?.querySelector("input") ?? main?.querySelector("a");
-
-  field?.focus();
-};
 
 const createEditorState = (
   fields: readonly FieldDefinition[],
@@ -130,6 +127,7 @@ export const useEditorForm = ({
   const latestFields = useRef<readonly FieldDefinition[]>(kind.fields);
   const failure = useFailureToast();
   const serverErrors = useServerErrorStore();
+  const uncommittedInputs = useUncommittedInputStore();
 
   // --------------------
   // 保存
@@ -167,7 +165,9 @@ export const useEditorForm = ({
                   title: t("pageModuleEditor.created"),
                   keepAcrossNextNavigation: true,
                   onClose: () => {
-                    requestAnimationFrame(focusFirstField);
+                    requestAnimationFrame(() => {
+                      blockingStatus.focusTarget();
+                    });
                   },
                 }
               : {
@@ -225,7 +225,7 @@ export const useEditorForm = ({
     const current = form.state.values;
 
     return (
-      Boolean(root.current?.querySelector("[data-uncommitted-input]")) ||
+      uncommittedInputs.hasAny() ||
       hasUnsavedChanges(store.get().created, { saved: saved.current, current })
     );
   };
@@ -301,15 +301,10 @@ export const useEditorForm = ({
 
     if (node === null) return;
 
-    const observer = new MutationObserver(checkPendingFields);
-    observer.observe(node, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["data-uncommitted-input"],
-    });
+    const unsubscribe = uncommittedInputs.subscribe(checkPendingFields);
 
     return () => {
-      observer.disconnect();
+      unsubscribe();
       root.current = null;
     };
   };
@@ -334,6 +329,7 @@ export const useEditorForm = ({
     form,
     fields: base.fields,
     serverErrors,
+    uncommittedInputs,
     changed,
     check,
     root: observeInput,

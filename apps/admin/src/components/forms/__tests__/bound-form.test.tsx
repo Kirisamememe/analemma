@@ -8,7 +8,12 @@ import * as uiForm from "@analemma/ui/primitives/form";
 
 import * as serverErrorFocus from "../server-error-focus";
 
-import { useAppForm, useServerErrorStore } from "@/components/forms";
+import {
+  type UncommittedInputStore,
+  useAppForm,
+  useServerErrorStore,
+  useUncommittedInputStore,
+} from "@/components/forms";
 import { renderWithI18n } from "@/testing/render-with-i18n";
 
 afterEach(cleanup);
@@ -326,4 +331,82 @@ test("serverErrors の反映と消去で該当する欄と ServerErrorFocus だ�
   expect(counts.get("form") ?? 0).toBe(formAfterError);
   expect(counts.get("focus") ?? 0).toBe(focusAfterError);
   unmount();
+});
+
+test("NumberField で未確定入力を開始・確定しても、フォーム全体と無関係な入力欄を再レンダリングしない", async () => {
+  const counts = new Map<string, number>();
+
+  const count = (id: string) => {
+    counts.set(id, (counts.get(id) ?? 0) + 1);
+  };
+
+  const originalForm = uiForm.Form;
+
+  const formSpy = spyOn(uiForm, "Form").mockImplementation((props) => {
+    count("form");
+
+    return originalForm(props);
+  });
+
+  let store: UncommittedInputStore | undefined;
+
+  const UncommittedExample = ({
+    onStore,
+  }: Record<"onStore", (next: UncommittedInputStore) => void>): ReactNode => {
+    const uncommittedInputs = useUncommittedInputStore();
+
+    onStore(uncommittedInputs);
+
+    const initialCount: number | null = 7;
+
+    const form = useAppForm({
+      defaultValues: { count: initialCount, title: "" },
+      onSubmit: () => undefined,
+    });
+
+    return (
+      <form.AppForm>
+        <form.Form uncommittedInputs={uncommittedInputs}>
+          <form.AppField name="count">
+            {(field) => <field.NumberField label="件数" />}
+          </form.AppField>
+          <Profiler id="title" onRender={count}>
+            <form.AppField name="title">
+              {(field) => <field.TextField label="タイトル" />}
+            </form.AppField>
+          </Profiler>
+          <button type="button">外</button>
+        </form.Form>
+      </form.AppForm>
+    );
+  };
+
+  try {
+    renderWithI18n(
+      <UncommittedExample
+        onStore={(next) => {
+          store = next;
+        }}
+      />,
+    );
+
+    const input = screen.getByRole("textbox", { name: "件数" });
+    const formBefore = counts.get("form") ?? 0;
+    const titleBefore = counts.get("title") ?? 0;
+
+    expect(formSpy).toHaveBeenCalled();
+    expect(titleBefore).toBeGreaterThan(0);
+
+    await userEvent.type(input, "{End}2");
+    expect(store?.hasAny()).toBe(true);
+    expect(counts.get("form") ?? 0).toBe(formBefore);
+    expect(counts.get("title") ?? 0).toBe(titleBefore);
+
+    await userEvent.click(screen.getByRole("button", { name: "外" }));
+    expect(store?.hasAny()).toBe(false);
+    expect(counts.get("form") ?? 0).toBe(formBefore);
+    expect(counts.get("title") ?? 0).toBe(titleBefore);
+  } finally {
+    formSpy.mockRestore();
+  }
 });

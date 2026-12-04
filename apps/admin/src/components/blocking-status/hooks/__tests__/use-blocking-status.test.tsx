@@ -23,6 +23,8 @@ test("Provider が渡した窓口を返し、Provider の外ではエラーを�
   const controller: BlockingStatusController = {
     show: mock(() => undefined),
     clear: mock(() => undefined),
+    registerFocusTarget: mock(() => () => undefined),
+    focusTarget: mock(() => undefined),
   };
 
   const wrapper = ({ children }: Record<"children", ReactNode>): ReactNode => (

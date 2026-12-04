@@ -8,6 +8,10 @@ export type BlockingStatusController = {
   readonly show: (status: BlockingStatus) => void;
   /** StatusDialog を閉じて操作の停止を外す。 */
   readonly clear: () => void;
+  /** StatusDialog を閉じたあとに focus を戻す先を登録する。 */
+  readonly registerFocusTarget: (focus: () => boolean) => () => void;
+  /** 登録された focus 先のうち、最後に登録された有効な要素へ focus を移す。 */
+  readonly focusTarget: () => void;
 };
 
 export const BlockingStatusContext = createContext<BlockingStatusController>({
@@ -17,4 +21,6 @@ export const BlockingStatusContext = createContext<BlockingStatusController>({
   clear: () => {
     throw new Error("画面全体の操作を止める Provider がありません。");
   },
+  registerFocusTarget: () => () => undefined,
+  focusTarget: () => undefined,
 });

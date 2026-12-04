@@ -11,14 +11,8 @@ type Editor = ReturnType<typeof useEditorForm>;
 
 /** ページの slug とタイトルの欄に渡す値。 */
 type PageFieldsProps = Pick<Editor, "form" | "check" | "changed"> & {
-  /** 種類を選んで開いた直後か。 */
-  picked: boolean;
-};
-
-const focusIfLost = (input: HTMLInputElement | null): void => {
-  const active = document.activeElement;
-
-  if (active === null || active === document.body) input?.focus(); // 押した種類のボタンが消え、focus の行き先が無いとき
+  /** 先頭の入力欄の要素を受け取る ref callback。 */
+  firstInputRef?: ((input: HTMLInputElement | null) => void) | undefined;
 };
 
 /** どの種類のページモジュールにもある、slug とタイトルの欄。 */
@@ -26,11 +20,10 @@ export const PageFields = ({
   form,
   check,
   changed,
-  picked,
+  firstInputRef,
 }: PageFieldsProps): ReactNode => {
   const t = useTranslate();
   const guide = createFieldGuide(t, useLocale());
-  const slugRef = picked ? focusIfLost : undefined;
 
   return (["slug", "title"] as const).map((name) => (
     <form.AppField
@@ -57,7 +50,7 @@ export const PageFields = ({
                 })
               : guide(pageModuleTitle)
           }
-          inputRef={name === "slug" ? slugRef : undefined}
+          inputRef={name === "slug" ? firstInputRef : undefined}
           isRequired
         />
       )}

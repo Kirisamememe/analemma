@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 
 import { Stack } from "@analemma/ui/layout";
 import { EmptyState, LoadingState } from "@analemma/ui/patterns";
@@ -34,6 +34,8 @@ export const PageModulesSection = ({
 }: PageModulesSectionProps): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
+  const createButton = useRef<HTMLButtonElement>(null);
+  const firstRowEdit = useRef<HTMLButtonElement>(null);
 
   const pageModules = useApiQuery({
     key: PAGE_MODULES_QUERY_KEY,
@@ -92,9 +94,10 @@ export const PageModulesSection = ({
 
     return (
       <ActionList>
-        {rows.map((page) => (
+        {rows.map((page, index) => (
           <li key={page.id}>
             <PageModuleRow
+              editRef={index === 0 ? firstRowEdit : undefined}
               kindLabel={labels.get(page.kind) ?? page.kind}
               onEdit={onEdit}
               page={page}
@@ -110,7 +113,7 @@ export const PageModulesSection = ({
 
   return (
     <Stack gap={6}>
-      <Button size="card" tone="dashed" onPress={onCreate}>
+      <Button ref={createButton} size="card" tone="dashed" onPress={onCreate}>
         <Icon name="plus" />
         {t("pageModules.create")}
       </Button>
@@ -119,6 +122,9 @@ export const PageModulesSection = ({
           <KindRefreshNotice
             source="list"
             refreshFailure={kindRefreshFailure}
+            onRestoreFocus={() => {
+              (firstRowEdit.current ?? createButton.current)?.focus();
+            }}
           />
         )}
         {content()}

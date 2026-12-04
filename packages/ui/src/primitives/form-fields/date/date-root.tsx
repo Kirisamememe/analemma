@@ -26,13 +26,15 @@ export type DateInputProps = {
   onChange?: ((value: string | null) => void) | undefined;
   /** focus が外れたときに呼ぶ関数。 */
   onBlur?: (() => void) | undefined;
+  /** 未確定の入力の有無が変わったときに呼ぶ関数。 */
+  onUncommittedChange?: ((uncommitted: boolean) => void) | undefined;
   /** 入力の検証に使う React Aria Components の指定。 */
   validationBehavior?: "aria" | "native" | undefined;
   /** 送る前に日付を確かめる関数。 */
   validate?: ((value: string) => string | undefined) | undefined;
 };
 
-type DateRootProps = Omit<DateInputProps, "onBlur"> & {
+type DateRootProps = Omit<DateInputProps, "onBlur" | "onUncommittedChange"> & {
   /** 日付が未完か。 */
   incomplete: boolean;
   /** 日付の入力を構成する部品。 */

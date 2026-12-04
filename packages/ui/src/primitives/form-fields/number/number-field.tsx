@@ -47,6 +47,8 @@ export type NumberFieldProps = {
   onChange?: (value: number) => void;
   /** 入力欄から focus が外れたときに呼ぶ関数。 */
   onBlur?: () => void;
+  /** 未確定の入力の有無が変わったときに呼ぶ関数。 */
+  onUncommittedChange?: ((uncommitted: boolean) => void) | undefined;
   /** 呼び出し元から渡す誤りの知らせ。 */
   errorMessage?: string | undefined;
   /** 送る前に値を確かめ、誤りの知らせを返す関数(合っていれば undefined)。 */
@@ -69,6 +71,7 @@ export const NumberField = ({
   value,
   onChange,
   onBlur,
+  onUncommittedChange,
   errorMessage,
   validate,
 }: NumberFieldProps): ReactNode => {
@@ -108,7 +111,10 @@ export const NumberField = ({
             "flex h-field items-stretch overflow-hidden focus-within:focus-ring",
         })}
       >
-        <NumberInput committed={value} />
+        <NumberInput
+          committed={value}
+          onUncommittedChange={onUncommittedChange}
+        />
         <StepButton slot="decrement" />
         <StepButton slot="increment" />
       </Group>

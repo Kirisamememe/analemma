@@ -190,3 +190,42 @@ test("show と clear で StatusDialog を開閉・切替しても、背景の ch
   });
   expect(renders).toBe(initialRenders);
 });
+
+test("registerFocusTarget は最後に登録された有効な要素へ focus を移し、解除後は前の登録へ fallback する", () => {
+  let controller: BlockingStatusController | undefined;
+
+  renderWithI18n(
+    <BlockingStatusProvider locationKey="/items/1">
+      <Probe
+        onReady={(next) => {
+          controller = next;
+        }}
+      />
+      <button type="button">戻る</button>
+    </BlockingStatusProvider>,
+  );
+
+  const input = screen.getByRole<HTMLInputElement>("textbox", { name: "入力" });
+  const back = screen.getByRole<HTMLButtonElement>("button", { name: "戻る" });
+
+  const unregisterBack = controller?.registerFocusTarget(() => {
+    back.focus();
+
+    return document.activeElement === back;
+  });
+
+  const unregisterInput = controller?.registerFocusTarget(() => {
+    input.focus();
+
+    return document.activeElement === input;
+  });
+
+  controller?.focusTarget();
+  expect(document.activeElement).toBe(input);
+
+  unregisterInput?.();
+  controller?.focusTarget();
+  expect(document.activeElement).toBe(back);
+
+  unregisterBack?.();
+});
