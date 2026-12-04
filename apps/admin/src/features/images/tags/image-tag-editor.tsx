@@ -183,7 +183,8 @@ export const ImageTagEditor = ({
   const popoverContent = (
     <ScrollView
       orientation="vertical"
-      inset="popover"
+      scrollbar="overlay"
+      inset="horizontal"
       label={t("imageTagEditor.title")}
     >
       <LibraryBand variant="popoverBody">{picker}</LibraryBand>
