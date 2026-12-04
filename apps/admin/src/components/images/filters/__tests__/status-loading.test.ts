@@ -15,7 +15,7 @@ const tags = [{ id: "019b0000-0000-7000-8000-00000000000a", name: "海" }];
 const conditions = (): HTMLElement =>
   screen.getByRole("button", { name: /^絞り込みの条件/v });
 
-test("初回の集計を待つ間は状態を取得中と知らせ、0件が確定したら内訳も知らせも出さない", async () => {
+test("初回の集計を待つ間は状態を取得中と知らせ、0件が確定したらタグ欄も絞り込み・並び順の欄も隠す", async () => {
   const server = createImageRoutes();
   const pending = Promise.withResolvers<FakeReply<"admin/images/counts">>();
   server.replyNext("admin/images/counts", () => pending.promise);
@@ -29,9 +29,30 @@ test("初回の集計を待つ間は状態を取得中と知らせ、0件が確�
       output: { total: 0, untagged: 0, any: 0, all: 0, byStatus: [] },
     });
   });
-  await screen.findByRole("button", { name: "すべて", description: "0枚" });
+  await screen.findByRole("heading", { name: "画像はまだありません" });
+  await waitFor(() => {
+    expect(
+      screen.queryByRole("button", { name: /^絞り込みの条件/v }),
+    ).toBeNull();
+  });
   expect(screen.queryByText(statusMessage)).toBeNull();
-  expect(conditions().textContent).toBe(conditionsName);
+  expect(screen.queryByRole("button", { name: "すべて" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "タグ無し" })).toBeNull();
+  expect(screen.queryByRole("radiogroup", { name: "並び順" })).toBeNull();
+});
+
+test("画像が0件でも URL で絞り込んでいるときは帯を残し、解除すると帯を隠す", async () => {
+  const server = createImageRoutes();
+  const user = userEvent.setup();
+  renderApp({ path: "/images?tags=untagged", routes: server.routes });
+  await screen.findByRole("heading", { name: "条件に合う画像がありません" });
+  expect(await screen.findByRole("button", { name: "タグ無し" })).toBeDefined();
+  expect(conditions()).toBeDefined();
+  await user.click(screen.getByRole("button", { name: "すべての画像を表示" }));
+  await screen.findByRole("heading", { name: "画像はまだありません" });
+  expect(screen.queryByRole("button", { name: "すべて" })).toBeNull();
+  expect(screen.queryByRole("button", { name: /^絞り込みの条件/v })).toBeNull();
+  expect(screen.queryByRole("radiogroup", { name: "並び順" })).toBeNull();
 });
 
 test("タグの集計を待つ間は直前の内訳を保ち、応答後は残った状態の枚数を同じボタンに表示する", async () => {

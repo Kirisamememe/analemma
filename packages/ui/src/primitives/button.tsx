@@ -13,6 +13,7 @@ const button = tv({
       "is-hovered:state-hover is-focus-shown:focus-ring is-pressed:state-pressed is-pending:cursor-wait is-disabled:state-disabled",
     ],
     face: "col-start-1 row-start-1 flex items-center gap-2 py-1",
+    leading: "flex shrink-0",
     progress: "col-start-1 row-start-1",
   },
   variants: {
@@ -60,6 +61,9 @@ const button = tv({
         face: "max-w-full min-w-0",
       },
     },
+    leadingIcon: {
+      true: {},
+    },
     isPending: {
       true: { face: "opacity-0" },
     },
@@ -73,6 +77,21 @@ const button = tv({
       iconOnly: true,
       class: { base: "max-md:after:-inset-x-2 md:px-0" },
     },
+    {
+      size: "md",
+      leadingIcon: true,
+      class: { face: "gap-1.5", leading: "-ms-1" },
+    },
+    {
+      size: "sm",
+      leadingIcon: true,
+      class: { face: "gap-1.5", leading: "-ms-0.5" },
+    },
+    {
+      size: "sm-to-md",
+      leadingIcon: true,
+      class: { face: "gap-1.5", leading: "-ms-0.5 md:-ms-1" },
+    },
   ],
 });
 
@@ -81,8 +100,8 @@ type ButtonContent =
   | {
       /** ボタンの文言。 */
       children: ReactNode;
-      /** 文言の代わりに出すアイコン(文言と一緒には使わない)。 */
-      icon?: undefined;
+      /** 文言の前に添えるアイコン。 */
+      icon?: IconName | undefined;
       /** アクセシブルな名前。 */
       "aria-label"?: string | undefined;
     }
@@ -183,10 +202,15 @@ export const Button = ({
     ...(form === undefined ? {} : { form }),
   };
 
+  const iconOnly = icon !== undefined && children === undefined;
+  const leadingIcon = icon !== undefined && children !== undefined;
+  const leadingIconSize = size === "sm" ? "sm" : "md";
+
   const style = button({
     tone,
     size,
-    iconOnly: icon !== undefined,
+    iconOnly,
+    leadingIcon,
     isPending,
     rounded,
     shrink,
@@ -214,11 +238,13 @@ export const Button = ({
         </ProgressBar>
       )}
       <span className={style.face()}>
-        {icon === undefined ? (
-          children
-        ) : (
-          <Icon name={icon} weight={iconWeight} />
+        {iconOnly && <Icon name={icon} weight={iconWeight} />}
+        {leadingIcon && (
+          <span className={style.leading()}>
+            <Icon name={icon} size={leadingIconSize} weight={iconWeight} />
+          </span>
         )}
+        {children}
       </span>
     </AriaButton>
   );
