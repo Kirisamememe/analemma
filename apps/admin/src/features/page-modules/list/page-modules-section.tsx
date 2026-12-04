@@ -6,7 +6,8 @@ import { Button } from "@analemma/ui/primitives/button";
 import { ActionList } from "@analemma/ui/primitives/collections";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
-import { KindRefreshNotice } from "./kind-refresh-notice";
+import { useKinds } from "../kinds/hooks/use-kinds";
+import { KindRefreshNotice } from "../kinds/kind-refresh-notice";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
@@ -14,10 +15,7 @@ import { ErrorState } from "@/components/states/ui/error-state";
 import { PageModuleRow } from "@/features/page-modules/list/page-module-row";
 import {
   PAGE_MODULES_QUERY_KEY,
-  KIND_STALE_TIME,
-  KINDS_QUERY_KEY,
   loadPageModules,
-  loadKinds,
 } from "@/features/page-modules/queries/page-modules-query";
 import { useTranslate } from "@/i18n/use-translate";
 
@@ -42,12 +40,7 @@ export const PageModulesSection = ({
     load: () => loadPageModules(api),
   });
 
-  const kinds = useApiQuery({
-    key: KINDS_QUERY_KEY,
-    staleTime: KIND_STALE_TIME,
-    onRefreshError: "keepWithRetry",
-    load: () => loadKinds(api),
-  });
+  const kinds = useKinds();
 
   const kindsRetrying = kinds._tag === "Failed" && kinds.isRetrying;
 

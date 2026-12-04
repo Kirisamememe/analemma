@@ -8,7 +8,7 @@ import {
   PAGE_MODULE_KINDS_KEY,
   KINDS_QUERY_KEY,
   kindQueryKey,
-} from "@/features/page-modules/queries/page-modules-query";
+} from "@/features/page-modules/kinds/queries/kinds-query";
 import type { FakeReply } from "@/testing/create-fake-api";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
 import { kind, page } from "@/testing/page-module-samples";

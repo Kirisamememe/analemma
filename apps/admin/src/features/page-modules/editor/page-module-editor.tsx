@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 import { EditorFormBody } from "./frame/editor-form-body";
 import { LeaveDialog } from "./frame/leave-dialog";
 import { SavePendingContext } from "./hooks/save-pending-context";
-import {
-  type PageModuleEditorProps,
-  useEditorForm,
-} from "./hooks/use-editor-form";
+import { useEditorForm } from "./hooks/use-editor-form";
+import type { PageModuleEditorProps } from "./page-module-editor-props";
+
+export type { PageModuleEditorProps } from "./page-module-editor-props";
 
 /** 種類の定義に沿ってページモジュールを作成・編集する、見出しとフォーム。 */
 export const PageModuleEditor = (props: PageModuleEditorProps): ReactNode => {

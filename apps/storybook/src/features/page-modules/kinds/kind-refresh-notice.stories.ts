@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 
-import { KindRefreshNotice } from "@/features/page-modules/list/kind-refresh-notice";
+import { KindRefreshNotice } from "@/features/page-modules/kinds/kind-refresh-notice";
 
 const ready = { retry: fn<() => void>(), isRetrying: false };
 

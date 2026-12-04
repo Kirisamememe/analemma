@@ -2,19 +2,20 @@ import { useMemo, useState } from "react";
 
 import type { PageModuleContent } from "@analemma/contract";
 
+import {
+  KIND_STALE_TIME,
+  kindQueryKey,
+  loadKind,
+} from "../queries/kinds-query";
+
 import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
-import { callApi } from "@/api/call-api";
 import {
   type QueryRetry,
   useApiCache,
   useApiQuery,
 } from "@/api/server-state/server-state";
 import { createStoredContentCheck } from "@/features/page-modules/editor/logic/stored-content";
-import {
-  KIND_STALE_TIME,
-  kindQueryKey,
-} from "@/features/page-modules/queries/page-modules-query";
 
 type Kind = ApiOutputs["admin"]["kinds"]["get"];
 
@@ -68,10 +69,7 @@ export const useKind = (
     onRefreshError: "keepWithRetry",
     canReuse: (result) =>
       result._tag === "Succeeded" && fits(result.data.fields),
-    load:
-      name === undefined
-        ? undefined
-        : () => callApi(api.admin.kinds.get({ name }), ["NOT_FOUND"]),
+    load: name === undefined ? undefined : () => loadKind(api, name),
   });
 
   const activeRetry =
