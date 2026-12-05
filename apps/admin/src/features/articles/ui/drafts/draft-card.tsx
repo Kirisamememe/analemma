@@ -39,6 +39,9 @@ const draftCard = tv({
     coverFrame: "hidden shrink-0 items-center p-4 ps-0",
   },
   variants: {
+    untitled: {
+      true: { title: "text-fg-muted" },
+    },
     wide: {
       true: {
         opening: "@2xl/drafts:line-clamp-3",
@@ -86,7 +89,7 @@ const DraftCardContent = ({
   const locale = useLocale();
   const linkRef = useRef<HTMLAnchorElement>(null);
   const style = draftCard({ wide });
-  const { title } = draft;
+  const title = draft.title ?? t("articles.untitled");
   const { pinned } = splitPinnedTags(draft.tags, pinnedTagIds);
   const cover = wide ? coverSourceOf(draft.cover) : undefined; // 広くないカードは、カバーを出さない
 
@@ -133,7 +136,7 @@ const DraftCardContent = ({
           <h3
             className={typography({
               role: "section",
-              className: titleStyle(),
+              className: titleStyle({ untitled: draft.title === null }),
             })}
           >
             <Link ref={linkRef} href={href} variant="stretched">

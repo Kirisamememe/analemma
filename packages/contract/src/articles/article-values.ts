@@ -12,10 +12,16 @@ const isWellFormed = (value: string): boolean => value.isWellFormed();
 /** 記事の ID。 */
 export const articleId = z.uuid().describe("記事の ID。");
 
-/** 記事の slug。 */
-export const articleSlug = z
+/** 下書きの記事の slug(書式と重なりは、公開するときに確かめる)。 */
+export const articleDraftSlug = z
   .string()
   .max(100)
+  .regex(SINGLE_LINE, { error: "改行と制御文字は使えない" })
+  .refine(isWellFormed, { error: "対になっていないサロゲートは使えない" })
+  .describe("下書きの記事の slug。書式と重なりは、公開するときに確かめる。");
+
+/** 記事の slug。 */
+export const articleSlug = articleDraftSlug
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/v, {
     error: "英小文字・数字・ハイフンで書く",
   })
@@ -72,12 +78,9 @@ export const articleBody = z
   .refine(isWellFormed, { error: "対になっていないサロゲートは使えない" })
   .describe("記事の本文(Markdown)。");
 
-/** 管理画面に返す、記事の要約。 */
-export const articleSummary = z.object({
+/** 記事の、公開状態にかかわらず同じ形の項目。 */
+const articleCommon = z.object({
   id: articleId,
-  slug: articleSlug,
-  title: articleTitle,
-  datetime: articleDatetime,
   coverImageId: imageId
     .nullable()
     .describe("カバーの画像の ID。無ければ null。"),
@@ -89,7 +92,6 @@ export const articleSummary = z.object({
     .describe(
       "記事に付けたタグ。固定タグを先に、普通のタグは記事での件数の多い順。",
     ),
-  status: articleStatus,
   publishedAt: z.iso
     .datetime({ offset: true })
     .nullable()
@@ -100,8 +102,13 @@ export const articleSummary = z.object({
     .describe("記事の内容を最後に変えた日時。"),
 });
 
-/** 本文の書き出しの最大の文字数。 */
-export const ARTICLE_OPENING_MAX_LENGTH = 160;
+/** 管理画面に返す、下書きの記事の要約。 */
+export const draftArticleSummary = articleCommon.extend({
+  status: z.literal("draft"),
+  slug: articleDraftSlug.nullable().describe("slug。無ければ null。"),
+  title: articleTitle.nullable().describe("タイトル。無ければ null。"),
+  datetime: articleDatetime.nullable().describe("記事の日時。無ければ null。"),
+});
 
 /** 記事の一覧に返す記事の公開状態。 */
 export const articleListStatus = z
@@ -110,6 +117,23 @@ export const articleListStatus = z
 
 /** 記事の一覧に返す記事の公開状態の型。 */
 export type ArticleListStatus = z.output<typeof articleListStatus>;
+
+/** 管理画面に返す、公開中か非公開の記事の要約。 */
+export const listedArticleSummary = articleCommon.extend({
+  status: articleListStatus,
+  slug: articleSlug,
+  title: articleTitle,
+  datetime: articleDatetime,
+});
+
+/** 管理画面に返す、記事の要約(下書きでは、slug・タイトル・日時が無いことがある)。 */
+export const articleSummary = z.discriminatedUnion("status", [
+  draftArticleSummary,
+  listedArticleSummary,
+]);
+
+/** 本文の書き出しの最大の文字数。 */
+export const ARTICLE_OPENING_MAX_LENGTH = 160;
 
 /** 管理画面の記事一覧・下書き一覧に返すカバーの画像。 */
 export const articleCover = z.object({
@@ -124,13 +148,12 @@ const nullableCover = articleCover
   .describe("カバーの画像。未設定か画像が無いときは null。");
 
 /** 管理画面に返す、記事の一覧の1件。 */
-export const articleListItem = articleSummary.extend({
-  status: articleListStatus,
+export const articleListItem = listedArticleSummary.extend({
   cover: nullableCover,
 });
 
 /** 管理画面に返す、下書きの一覧の1件。 */
-export const articleDraft = articleSummary
+export const articleDraft = draftArticleSummary
   .pick({ id: true, title: true, updatedAt: true, tags: true })
   .extend({
     cover: nullableCover,
@@ -141,6 +164,7 @@ export const articleDraft = articleSummary
   });
 
 /** 管理画面に返す、本文を含む記事。 */
-export const articleDetail = articleSummary.extend({
-  body: articleBody,
-});
+export const articleDetail = z.discriminatedUnion("status", [
+  draftArticleSummary.extend({ body: articleBody }),
+  listedArticleSummary.extend({ body: articleBody }),
+]);

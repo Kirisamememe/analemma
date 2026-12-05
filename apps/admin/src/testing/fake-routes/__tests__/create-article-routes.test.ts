@@ -123,3 +123,46 @@ test("タグの一覧と記事ごとのタグを、固定タグの順・件数�
     DAILY,
   ]);
 });
+
+test("下書きは slug が重なっても作れ、公開中・非公開にするときに、足りない項目と slug の重なりで断る", async () => {
+  const api = createFakeApi(
+    createArticleRoutes({
+      articles: [
+        {
+          title: "Listed",
+          datetime: "2026-01-01T00:00:00Z",
+          status: "published",
+        },
+      ],
+    }).routes,
+  ).api;
+
+  const input = {
+    slug: "article-1",
+    title: "Copy",
+    datetime: "2026-02-01T00:00:00Z",
+    coverImageId: null,
+    summary: null,
+    body: "",
+  };
+
+  const copy = await api.admin.articles.create(input);
+
+  const blank = await api.admin.articles.create({
+    ...input,
+    slug: "Bad_Slug",
+    title: null,
+    datetime: null,
+  });
+
+  expect(
+    (await safe(api.admin.articles.unpublish({ id: blank.id }))).error,
+  ).toMatchObject({
+    code: "INCOMPLETE_ARTICLE",
+    data: { fields: ["slug", "title", "datetime"] },
+  });
+  expect(
+    (await safe(api.admin.articles.publish({ id: copy.id }))).error,
+  ).toMatchObject({ code: "SLUG_TAKEN" });
+  expect((await api.admin.articles.drafts()).drafts).toHaveLength(2);
+});

@@ -1,3 +1,5 @@
+import { type IncompleteArticleField, articleSlug } from "@analemma/contract";
+
 import type { TagSeed } from "./create-tag-routes";
 
 import type {
@@ -11,12 +13,20 @@ type ListItem = FakeOutput<"admin/articles/list">["articles"][number];
 
 type Draft = FakeOutput<"admin/articles/drafts">["drafts"][number];
 
+type Listed = FakeOutput<"admin/articles/publish">;
+
+type Detail = FakeOutput<"admin/articles/get">;
+
+type WithoutBody<Value> = Value extends unknown ? Omit<Value, "body"> : never;
+
+type Summary = WithoutBody<Detail>;
+
 /** 作り物の server が持つ、1つの記事。 */
-export type FakeArticle = FakeOutput<"admin/articles/publish"> &
-  Pick<Draft, "cover" | "opening">;
+export type FakeArticle = Summary & Pick<Draft, "cover" | "opening">;
 
 /** 作り物の server に最初に置く記事のプロパティ。 */
-export type FakeArticleSeed = Pick<FakeArticle, "title" | "datetime"> &
+export type FakeArticleSeed = Pick<Draft, "title"> &
+  Pick<Listed, "datetime"> &
   Partial<
     Pick<
       FakeArticle,
@@ -55,16 +65,21 @@ const idOf = (index: number): string =>
   `019c0000-0000-7000-8000-${String(index + 1).padStart(12, "0")}`;
 
 const newerFirst =
-  (key: "datetime" | "updatedAt") =>
-  (left: FakeArticle, right: FakeArticle): number =>
+  <Key extends "datetime" | "updatedAt">(key: Key) =>
+  (
+    left: Record<Key, string> & Pick<ListItem, "id">,
+    right: Record<Key, string> & Pick<ListItem, "id">,
+  ): number =>
     Date.parse(right[key]) - Date.parse(left[key]) ||
     (left.id < right.id ? 1 : -1);
 
-const toListItem = ({
-  opening: _opening,
-  ...article
-}: FakeArticle): readonly ListItem[] =>
-  article.status === "draft" ? [] : [{ ...article, status: article.status }];
+const toListItem = (article: FakeArticle): readonly ListItem[] => {
+  if (article.status === "draft") return [];
+
+  const { opening: _opening, ...item } = article;
+
+  return [item];
+};
 
 const toDraft = ({
   id,
@@ -81,21 +96,34 @@ const toSummary = ({
   cover: _cover,
   opening: _opening,
   ...summary
-}: FakeArticle): FakeOutput<"admin/articles/publish"> => summary;
+}: Listed & Pick<FakeArticle, "cover" | "opening">): Listed => summary;
+
+const incompleteFields = ({
+  slug,
+  title,
+  datetime,
+}: FakeArticle): IncompleteArticleField[] => {
+  const checks: readonly (readonly [IncompleteArticleField, boolean])[] = [
+    ["slug", slug === null || !articleSlug.safeParse(slug).success],
+    ["title", title === null],
+    ["datetime", datetime === null],
+  ];
+
+  return checks.filter(([, isMissing]) => isMissing).map(([field]) => field);
+};
 
 const seed = (article: FakeArticleSeed, index: number): FakeArticle => {
   const status = article.status ?? "draft";
   const cover = article.cover ?? null;
+  const { title } = article;
 
-  return {
+  const common = {
     id: idOf(index),
     slug: `article-${String(index + 1)}`,
-    title: article.title,
     datetime: article.datetime,
     coverImageId: cover?.id ?? null,
     summary: article.summary ?? null,
     tags: [...(article.tags ?? [])],
-    status,
     publishedAt:
       article.publishedAt === undefined && status !== "draft"
         ? article.datetime
@@ -105,6 +133,16 @@ const seed = (article: FakeArticleSeed, index: number): FakeArticle => {
     cover,
     opening: article.opening ?? "",
   };
+
+  if (status === "draft") {
+    return { ...common, status, title };
+  }
+
+  if (title === null) {
+    throw new Error("公開中・非公開の記事には、タイトルが要る");
+  }
+
+  return { ...common, status, title };
 };
 
 const compareTagIds =
@@ -174,8 +212,32 @@ export const createArticleRoutes = ({
 
       if (found === undefined) return { error: "NOT_FOUND" };
 
+      const { slug, title, datetime } = found;
+      const fields = incompleteFields(found);
+
+      if (
+        slug === null ||
+        title === null ||
+        datetime === null ||
+        fields.length > 0
+      ) {
+        return { error: "INCOMPLETE_ARTICLE", data: { fields } };
+      }
+
+      if (
+        articles.some(
+          (other) =>
+            other.id !== id && other.status !== "draft" && other.slug === slug,
+        )
+      ) {
+        return { error: "SLUG_TAKEN" };
+      }
+
       const next = {
         ...found,
+        slug,
+        title,
+        datetime,
         status,
         publishedAt:
           status === "published" && found.status !== "published"
@@ -193,13 +255,9 @@ export const createArticleRoutes = ({
   const createDraft = (
     input: FakeInput<"admin/articles/create">,
   ): ArticleReplies["admin/articles/create"] => {
-    if (articles.some(({ slug }) => slug === input.slug)) {
-      return { error: "SLUG_TAKEN" };
-    }
-
     const moment = now();
 
-    const created: FakeArticle = {
+    const summary: Extract<Summary, Record<"status", "draft">> = {
       id: idOf(articles.length),
       slug: input.slug,
       title: input.title,
@@ -211,13 +269,11 @@ export const createArticleRoutes = ({
       publishedAt: null,
       createdAt: moment,
       updatedAt: moment,
-      cover: null,
-      opening: "",
     };
 
-    articles = [...articles, created];
+    articles = [...articles, { ...summary, cover: null, opening: "" }];
 
-    return { output: { ...toSummary(created), body: input.body } };
+    return { output: { ...summary, body: input.body } };
   };
 
   const routes = {
@@ -238,15 +294,15 @@ export const createArticleRoutes = ({
     "admin/articles/list": () => ({
       output: {
         articles: articles
-          .toSorted(newerFirst("datetime"))
-          .flatMap((article) => toListItem(article)),
+          .flatMap((article) => toListItem(article))
+          .toSorted(newerFirst("datetime")),
       },
     }),
     "admin/articles/drafts": () => ({
       output: {
         drafts: articles
-          .toSorted(newerFirst("updatedAt"))
-          .flatMap((article) => toDraft(article)),
+          .flatMap((article) => toDraft(article))
+          .toSorted(newerFirst("updatedAt")),
       },
     }),
     "admin/articles/create": createDraft,

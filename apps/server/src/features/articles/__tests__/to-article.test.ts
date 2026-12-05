@@ -11,6 +11,7 @@ import {
   toArticleDraft,
   toArticleListItem,
   toArticleSummary,
+  toListedArticleSummary,
 } from "@/features/articles/to-article";
 
 const baseRow: ArticleRow = {
@@ -76,6 +77,34 @@ test("toArticleSummary は本文を除き、公開状態・日時・タグを co
   expect(unpublished.publishedAt).toBe("2026-12-01T02:00:00.000Z");
 });
 
+test("下書きの要約は、slug・タイトル・日時が無ければ null を返すこと", () => {
+  expect(
+    toArticleSummary(
+      { ...baseRow, slug: null, title: null, datetime: null },
+      [],
+    ),
+  ).toMatchObject({ status: "draft", slug: null, title: null, datetime: null });
+});
+
+test("公開中・非公開の要約は、下書きの行と、slug・タイトル・日時の無い行を拒むこと", () => {
+  const listed = {
+    ...baseRow,
+    status: "unpublished" as const,
+    publishedAt: null,
+  };
+
+  expect(toListedArticleSummary(listed, []).status).toBe("unpublished");
+
+  for (const row of [
+    baseRow,
+    { ...listed, slug: null },
+    { ...listed, title: null },
+    { ...listed, datetime: null },
+  ]) {
+    expect(() => toListedArticleSummary(row, [])).toThrow();
+  }
+});
+
 test("toArticleDetail は本文とタグを含む記事の形を返すこと", () => {
   const detail = toArticleDetail(baseRow, sampleTags);
 
@@ -105,8 +134,7 @@ test("toArticleListItem はカバーを幅の昇順で付け、画像が無い�
   };
 
   expect(toArticleListItem(published, { tags: sampleTags, covers })).toEqual({
-    ...toArticleSummary(published, sampleTags),
-    status: "published",
+    ...toListedArticleSummary(published, sampleTags),
     cover: {
       id: coverId,
       deliveryImages: [

@@ -8,24 +8,39 @@ import {
   articleDatetime,
   articleDetail,
   articleDraft,
+  articleDraftSlug,
   articleId,
   articleListItem,
-  articleSlug,
-  articleSummary,
   articleSummaryText,
   articleTitle,
+  listedArticleSummary,
 } from "./article-values";
 
 const byId = z.object({ id: articleId });
 const tagSelection = byId.extend({ tagId });
 const existingTag = adminAccess.errors({ NOT_FOUND: { status: 404 } });
 
-const saving = adminAccess.errors({ SLUG_TAKEN: { status: 409 } });
+/** 公開中・非公開の記事に足りないか、書式の合わない項目。 */
+export const incompleteArticleField = z
+  .enum(["slug", "title", "datetime"])
+  .describe("公開中・非公開の記事に足りないか、書式の合わない項目。");
+
+/** 公開中・非公開の記事に足りないか、書式の合わない項目の型。 */
+export type IncompleteArticleField = z.output<typeof incompleteArticleField>;
+
+const listing = adminAccess.errors({
+  NOT_FOUND: { status: 404 },
+  SLUG_TAKEN: { status: 409 },
+  INCOMPLETE_ARTICLE: {
+    status: 409,
+    data: z.object({ fields: z.array(incompleteArticleField) }),
+  },
+});
 
 const articleInput = z.object({
-  slug: articleSlug,
-  title: articleTitle,
-  datetime: articleDatetime,
+  slug: articleDraftSlug.nullable(),
+  title: articleTitle.nullable(),
+  datetime: articleDatetime.nullable(),
   coverImageId: imageId.nullable(),
   summary: articleSummaryText.nullable(),
   body: articleBody,
@@ -56,7 +71,7 @@ export const articles = {
     })
     .input(byId)
     .output(articleDetail),
-  create: saving
+  create: adminAccess
     .route({
       method: "POST",
       path: "/admin/articles",
@@ -64,8 +79,7 @@ export const articles = {
     })
     .input(articleInput)
     .output(articleDetail),
-  update: saving
-    .errors({ NOT_FOUND: { status: 404 } })
+  update: listing
     .route({
       method: "POST",
       path: "/admin/articles/update",
@@ -73,24 +87,22 @@ export const articles = {
     })
     .input(byId.extend(articleInput.shape))
     .output(articleDetail),
-  publish: adminAccess
-    .errors({ NOT_FOUND: { status: 404 } })
+  publish: listing
     .route({
       method: "POST",
       path: "/admin/articles/publish",
       summary: "記事を公開する",
     })
     .input(byId)
-    .output(articleSummary),
-  unpublish: adminAccess
-    .errors({ NOT_FOUND: { status: 404 } })
+    .output(listedArticleSummary),
+  unpublish: listing
     .route({
       method: "POST",
       path: "/admin/articles/unpublish",
       summary: "記事を非公開に戻す",
     })
     .input(byId)
-    .output(articleSummary),
+    .output(listedArticleSummary),
   addTag: existingTag
     .route({
       method: "POST",

@@ -40,21 +40,4 @@ describe("createNewArticle", () => {
 
     expect(drafts.map(({ title }) => title)).toContain("新規記事");
   });
-
-  test("slug が重なっても作り直さず、ほかの失敗と同じに投げる", async () => {
-    const { api, calls } = setUp();
-    const options = { now: NOW, title: "新規記事", suffix: "0a1b2c3d" };
-
-    await createNewArticle(api, options);
-
-    const failure = await createNewArticle(api, options)
-      .then(() => null)
-      .catch((error: unknown) => error);
-
-    expect(failure).toMatchObject({ code: "SLUG_TAKEN" });
-
-    expect(
-      calls.filter((path) => path === "admin/articles/create"),
-    ).toHaveLength(2);
-  });
 });
