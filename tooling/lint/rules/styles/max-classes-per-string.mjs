@@ -104,7 +104,7 @@ const maxClassesPerString = {
     ],
     messages: {
       attribute:
-        "className の文字列に class が {{count}} 個あります({{max}} 個まで)。tv に移し、配列で意味のまとまり(並べ方・箱・色・状態など)ごとの文字列に分けます。",
+        "className の文字列に class が {{count}} 個あります({{max}} 個まで)。意味のまとまり(並べ方・箱・色・状態など)ごとの文字列に分け、merge に引数で渡します。",
       array:
         "1つの文字列に class が {{count}} 個あります({{max}} 個まで)。配列にし、意味のまとまり(並べ方・箱・色・状態など)ごとの文字列に分けます。",
     },
