@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 
-import { merge, tv } from "@analemma/ui/tv";
+import { type ClassName, merge } from "@analemma/ui/merge";
+import { tv } from "@analemma/ui/tv";
 
 const css = (
   await Promise.all(
@@ -209,5 +210,38 @@ describe("デザインシステムの class の merge", () => {
 
   test("state-pressed の後で translate を指定すると、後の位置が残る", () => {
     expect(merge("state-pressed translate-none")).toBe("translate-none");
+  });
+});
+
+describe("呼び出し元が渡す class の合成", () => {
+  test("同じ条件の class は後に渡した方が残り、条件の違う class は両方残る", () => {
+    expect(merge("px-4 md:px-6", "px-2")).toBe("md:px-6 px-2");
+    expect(merge("bg-surface text-fg", "bg-canvas text-danger")).toBe(
+      "bg-canvas text-danger",
+    );
+  });
+
+  test("配列は、要素の順に合成する", () => {
+    const className: ClassName = ["min-w-0 gap-1", "gap-2"];
+
+    expect(merge("gap-4", className)).toBe("min-w-0 gap-2");
+  });
+
+  test("指定を省くと、既定の class がそのまま残る", () => {
+    expect(merge("flex flex-col", undefined)).toBe("flex flex-col");
+  });
+
+  test("tv の関数に渡した className は、base と variant の後に合成する", () => {
+    const stack = tv({
+      base: "flex flex-col gap-4",
+      variants: { align: { center: "items-center" } },
+    });
+
+    const className: ClassName = ["min-w-0 items-start", "gap-2"];
+
+    expect(stack({ align: "center", className })).toBe(
+      "flex flex-col min-w-0 items-start gap-2",
+    );
+    expect(stack({ align: "center" })).toBe("flex flex-col gap-4 items-center");
   });
 });
