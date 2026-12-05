@@ -1,62 +1,104 @@
-import { isolateHistory } from "@codemirror/commands";
-import {
-  type ChangeSpec,
-  EditorSelection,
-  type EditorState,
-  type Line,
-  type TransactionSpec,
+import type {
+  ChangeSpec,
+  EditorState,
+  Line,
+  TransactionSpec,
 } from "@codemirror/state";
+import type { SyntaxNode, Tree } from "@lezer/common";
 
-const QUOTED = /^[\t ]{0,3}>/v;
-const QUOTE_MARK = /^[\t ]{0,3}> ?/v;
+import { QUOTE_BLOCK } from "@analemma/markdown-parser/syntax";
 
-const selectedLines = ({ doc, selection }: EditorState): Line[] => {
-  const { from, to } = selection.main;
-  const end = to > from && doc.lineAt(to).from === to ? to - 1 : to;
-  const first = doc.lineAt(from).number;
-  const last = doc.lineAt(end).number;
+import { wholeSyntaxTree } from "../markdown-language";
+import { selectedLines } from "../selected-lines";
+import { commandSpec, mappedSelection, WHOLE_BLOCKS } from "./command-spec";
+
+type Found = {
+  /** 行が、引用の中か。 */
+  isQuoted: boolean;
+  /** 行にある、一番外の引用の記号。 */
+  mark: SyntaxNode | undefined;
+};
+
+type Row = Readonly<Found> & {
+  /** 変える行。 */
+  readonly line: Line;
+};
+
+const targetLines = (state: EditorState, tree: Tree): Line[] => {
+  const lines = selectedLines(state);
+  const span = { from: lines[0]?.from ?? 0, to: lines.at(-1)?.to ?? 0 };
+
+  tree.iterate({
+    ...span,
+    enter: ({ name, from, to }) => {
+      if (!WHOLE_BLOCKS.has(name)) {
+        return undefined;
+      }
+
+      span.from = Math.min(span.from, state.doc.lineAt(from).from);
+      span.to = Math.max(span.to, state.doc.lineAt(to).to);
+
+      return false;
+    },
+  });
+
+  const first = state.doc.lineAt(span.from).number;
+  const last = state.doc.lineAt(span.to).number;
 
   return Array.from({ length: last - first + 1 }, (_, index) =>
-    doc.line(first + index),
+    state.doc.line(first + index),
   );
+};
+
+const rowOf = (tree: Tree, line: Line): Row => {
+  const found: Found = { isQuoted: false, mark: undefined };
+
+  tree.iterate({
+    from: line.from,
+    to: line.to,
+    enter: ({ name, from, node }) => {
+      found.isQuoted ||= name === QUOTE_BLOCK;
+
+      if (
+        name === "QuoteMark" &&
+        found.mark === undefined &&
+        from >= line.from
+      ) {
+        found.mark = node;
+      }
+    },
+  });
+
+  return { line, ...found };
 };
 
 const isBlank = ({ text }: Line): boolean => text.trim() === "";
 
-const removal = (line: Line): ChangeSpec[] => {
-  const mark = QUOTE_MARK.exec(line.text)?.[0];
+const removal = (state: EditorState, { mark }: Row): ChangeSpec[] => {
+  if (mark === undefined) {
+    return [];
+  }
 
-  return mark === undefined
-    ? []
-    : [{ from: line.from, to: line.from + mark.length }];
+  const space = state.sliceDoc(mark.to, mark.to + 1) === " " ? 1 : 0;
+
+  return [{ from: mark.from, to: mark.to + space }];
 };
 
-const addition = (line: Line): ChangeSpec[] => [
-  { from: line.from, insert: isBlank(line) ? ">" : "> " },
-];
+const addition = ({ line }: Row): ChangeSpec => ({
+  from: line.from,
+  insert: line.text === "" ? ">" : "> ",
+});
 
-/** 選んだ行を、引用にするか、すべてが引用なら1段外す変更を作る。 */
+/** 選んだ行を、引用にするか、すべてが引用の中なら1段外す変更を作る。 */
 export const quoteToggle = (state: EditorState): TransactionSpec => {
-  const lines = selectedLines(state);
-  const texts = lines.filter((line) => !isBlank(line));
-
-  const isQuoted =
-    texts.length > 0 && texts.every(({ text }) => QUOTED.test(text));
+  const tree = wholeSyntaxTree(state);
+  const rows = targetLines(state, tree).map((line) => rowOf(tree, line));
+  const texts = rows.filter(({ line }) => !isBlank(line));
+  const isQuoted = texts.length > 0 && texts.every((row) => row.isQuoted);
 
   const set = state.changes(
-    lines.flatMap((line) => (isQuoted ? removal(line) : addition(line))),
+    rows.flatMap((row) => (isQuoted ? removal(state, row) : addition(row))),
   );
 
-  const { anchor, head } = state.selection.main;
-
-  return {
-    changes: set,
-    selection: EditorSelection.single(
-      set.mapPos(anchor, 1),
-      set.mapPos(head, 1),
-    ),
-    annotations: isolateHistory.of("full"),
-    scrollIntoView: true,
-    userEvent: "input",
-  };
+  return commandSpec({ changes: set, selection: mappedSelection(state, set) });
 };

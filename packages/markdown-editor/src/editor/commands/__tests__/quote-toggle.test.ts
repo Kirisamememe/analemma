@@ -20,11 +20,11 @@ describe("引用の切り替え", () => {
     },
     {
       name: "引用でない行が混ざっていたら、すべてに足す",
-      scene: "«> a\nb»",
-      expected: "> «> a\n> b»",
+      scene: "«> a\n\nb»",
+      expected: "> «> a\n>\n> b»",
     },
     {
-      name: "箇条書きやコードの行も、そのまま引用にする",
+      name: "箇条書きの行も、そのまま引用にする",
       scene: "- a‸",
       expected: "> - a‸",
     },
@@ -36,8 +36,50 @@ describe("引用の切り替え", () => {
       expected: "«a\n\nb»",
     },
     { name: "記号の後ろに空白が無くても外す", scene: ">a‸", expected: "a‸" },
+    {
+      name: "記号の無い続きの行も、引用の中と見なして外す",
+      scene: "«> a\nb»",
+      expected: "«a\nb»",
+    },
+    {
+      name: "箇条書きの中の引用を外す",
+      scene: "- > a‸",
+      expected: "- a‸",
+    },
   ])("$name", ({ scene, expected }) => {
     expect(toggled(scene)).toBe(expected);
+  });
+
+  describe("コードブロック・表・HTML", () => {
+    test.each([
+      {
+        name: "コードブロックの1行で、コードブロックの全体を引用にする",
+        scene: "```\na‸\n\nb\n```",
+        expected: "> ```\n> a‸\n>\n> b\n> ```",
+      },
+      {
+        name: "コードの中の > は、引用の記号と見なさない",
+        scene: "```\n> a‸\n```",
+        expected: "> ```\n> > a‸\n> ```",
+      },
+      {
+        name: "引用の中のコードブロックの1行で、コードブロックの全体から外す",
+        scene: "> x\n> ```\n> a‸\n> ```",
+        expected: "> x\n```\na‸\n```",
+      },
+      {
+        name: "表の1行で、表の全体を引用にする",
+        scene: "| a | b |\n| - | - |\n| c‸ | d |",
+        expected: "> | a | b |\n> | - | - |\n> | c‸ | d |",
+      },
+      {
+        name: "HTML の1行で、HTML の全体を引用にする",
+        scene: "<div>\nx‸\n</div>",
+        expected: "> <div>\n> x‸\n> </div>",
+      },
+    ])("$name", ({ scene, expected }) => {
+      expect(toggled(scene)).toBe(expected);
+    });
   });
 
   test("選択が次の行の先頭で終わるとき、その行は変えない", () => {
