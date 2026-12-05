@@ -16,10 +16,10 @@ export const useCreateNewArticle = () => {
       createNewArticle(api, {
         now: new Date(),
         title: t("articles.newArticleTitle"),
-        suffix: newSlugSuffix,
+        suffix: newSlugSuffix(),
       }),
-    onSuccess: async ({ _tag }) => {
-      if (_tag === "Created") await refresh(DRAFTS_QUERY_KEY);
+    onSuccess: async () => {
+      await refresh(DRAFTS_QUERY_KEY);
     },
   });
 };

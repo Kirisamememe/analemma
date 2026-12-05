@@ -3,7 +3,8 @@ import type { ApiInputs } from "@/api/api-types";
 /** 新規記事を作る API への入力。 */
 export type NewArticleInput = ApiInputs["admin"]["articles"]["create"];
 
-type Options = {
+/** 新規記事の初期値を作るのに使う値。 */
+export type NewArticleOptions = {
   /** 作る時刻。 */
   readonly now: Date;
   /** 記事のタイトル。 */
@@ -23,7 +24,7 @@ export const toNewArticleInput = ({
   now,
   title,
   suffix,
-}: Options): NewArticleInput => ({
+}: NewArticleOptions): NewArticleInput => ({
   slug: `${toDateStamp(now)}-${suffix}`,
   title,
   datetime: now.toISOString(),

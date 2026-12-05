@@ -46,23 +46,23 @@ describe("useCreateNewArticle", () => {
     });
 
     await waitFor(() => {
-      expect(result.current.creating.data?._tag).toBe("Created");
+      expect(result.current.creating.data).toBeDefined();
     });
 
     const created = result.current.creating.data;
 
-    if (created?._tag !== "Created") {
+    if (created === undefined) {
       throw new Error("下書きを作れていません");
     }
 
-    expect(created.article.title).toBe("新規記事");
-    expect(created.article.slug).toMatch(/^\d{8}-[0-9a-f]{8}$/v);
-    expect(created.article.body).toBe("# 新規記事\n");
+    expect(created.title).toBe("新規記事");
+    expect(created.slug).toMatch(/^\d{8}-[0-9a-f]{8}$/v);
+    expect(created.body).toBe("# 新規記事\n");
 
     await waitFor(() => {
       if (result.current.drafts._tag === "Loaded") {
         expect(result.current.drafts.data.drafts.map(({ id }) => id)).toEqual([
-          created.article.id,
+          created.id,
         ]);
       }
     });
