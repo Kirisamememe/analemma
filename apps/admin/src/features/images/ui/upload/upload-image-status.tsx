@@ -7,13 +7,12 @@ import { Link } from "@analemma/ui/primitives/navigation";
 import { Tooltip } from "@analemma/ui/primitives/overlays";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 
-import type { ImageUpload } from "../logic/image-uploads";
+import type { ImageUpload } from "@/features/images/upload/logic/image-uploads";
 import {
   retryAction,
   toProgressTone,
   toStatusLabel,
-} from "../logic/upload-view";
-
+} from "@/features/images/upload/logic/upload-view";
 import { useTranslate } from "@/i18n/use-translate";
 
 type UploadImageStatusProps = {

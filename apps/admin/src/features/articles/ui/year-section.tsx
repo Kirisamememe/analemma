@@ -1,17 +1,11 @@
 import { type ReactNode, useId } from "react";
 
-import { tv } from "@analemma/ui/tv";
+import { Stack } from "@analemma/ui/layout";
 
 import { ListHeading } from "./list-heading";
 
 import { formatYear } from "@/i18n/format-date-time";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
-
-const yearSection = tv({
-  slots: { root: "flex flex-col gap-1", rows: "flex flex-col" },
-});
-
-const { root, rows } = yearSection();
 
 type Props = {
   /** まとめた記事の年(公開したことのない記事のまとまりは null)。 */
@@ -29,7 +23,7 @@ export const YearSection = ({ year, count, children }: Props): ReactNode => {
   const id = useId();
 
   return (
-    <section aria-labelledby={id} className={root()}>
+    <Stack aria-labelledby={id} as="section" gap={1}>
       <ListHeading
         count={t("articles.count", { count })}
         id={id}
@@ -40,7 +34,9 @@ export const YearSection = ({ year, count, children }: Props): ReactNode => {
             : formatYear(locale, year)
         }
       />
-      <ul className={rows()}>{children}</ul>
-    </section>
+      <Stack as="ul" gap={0}>
+        {children}
+      </Stack>
+    </Stack>
   );
 };

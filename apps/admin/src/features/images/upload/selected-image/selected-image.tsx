@@ -6,9 +6,10 @@ import { ModalSection } from "@analemma/ui/primitives/overlays";
 import type { useUploadDialog } from "../hooks/use-upload-dialog";
 import type { ImageUpload } from "../logic/image-uploads";
 import { SelectedFields } from "./selected-fields";
-import { UploadCarousel } from "./upload-carousel";
-import { UploadImageStatus } from "./upload-image-status";
-import { UploadProblem } from "./upload-problem";
+
+import { UploadCarousel } from "@/features/images/ui/upload/upload-carousel";
+import { UploadImageStatus } from "@/features/images/ui/upload/upload-image-status";
+import { UploadProblem } from "@/features/images/ui/upload/upload-problem";
 
 type SelectedImageProps = {
   /** 画像を追加する Dialog の状態と操作。 */

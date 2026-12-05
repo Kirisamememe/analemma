@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { UploadImageStatus } from "@/features/images/ui/upload/upload-image-status";
 import type { ImageUpload } from "@/features/images/upload/logic/image-uploads";
-import { UploadImageStatus } from "@/features/images/upload/selected-image/upload-image-status";
 
 const image = {
   id: 1,

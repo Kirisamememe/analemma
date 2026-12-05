@@ -2,12 +2,12 @@ import { act, cleanup, screen } from "@testing-library/react";
 import { afterEach, expect, spyOn, test } from "bun:test";
 import { useState } from "react";
 
-import type { ImageUpload } from "../../logic/image-uploads";
-import { createUploadValue } from "../../upload-value";
 import { UploadCarousel } from "../upload-carousel";
 
 import * as previews from "@/features/images/ui/upload/hooks/use-image-preview";
 import * as carousel from "@/features/images/ui/upload/transfer-progress";
+import type { ImageUpload } from "@/features/images/upload/logic/image-uploads";
+import { createUploadValue } from "@/features/images/upload/upload-value";
 import { renderWithI18n } from "@/testing/render-with-i18n";
 
 afterEach(cleanup);

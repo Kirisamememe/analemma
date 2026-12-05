@@ -13,10 +13,9 @@ import { Profiler } from "react";
 
 import * as formFields from "@analemma/ui/primitives/form-fields";
 
-import * as carousel from "../selected-image/upload-carousel";
-
 import { ImagesSection } from "@/components/images/images-section";
 import * as assignedTags from "@/features/images/ui/tags/assigned-tag";
+import * as carousel from "@/features/images/ui/upload/upload-carousel";
 import * as controls from "@/features/images/upload/hooks/use-upload-dialog";
 import { ImageUploads } from "@/features/images/upload/image-uploads";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";

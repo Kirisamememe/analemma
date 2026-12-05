@@ -1,17 +1,8 @@
 import type { ReactNode } from "react";
 
+import { Stack } from "@analemma/ui/layout";
+import { merge } from "@analemma/ui/merge";
 import { ScrollView } from "@analemma/ui/primitives/navigation";
-import { tv } from "@analemma/ui/tv";
-
-const suggestionList = tv({
-  slots: {
-    searchBox: "shrink-0 px-4 pt-3 pb-2",
-    list: "flex flex-col",
-  },
-  variants: {
-    searchable: { true: { list: "pb-3" }, false: { list: "py-3" } },
-  },
-});
 
 type Props = {
   /** 候補の上に置く検索欄。 */
@@ -28,13 +19,11 @@ export const SuggestionList = ({
   label,
   children,
 }: Props): ReactNode => {
-  const { searchBox, list } = suggestionList({
-    searchable: search !== undefined,
-  });
+  const searchable = search !== undefined;
 
   return (
     <>
-      {search !== undefined && <div className={searchBox()}>{search}</div>}
+      {searchable && <div className="shrink-0 px-4 pt-3 pb-2">{search}</div>}
       <ScrollView
         orientation="vertical"
         scrollbar="overlay"
@@ -42,7 +31,9 @@ export const SuggestionList = ({
         label={label}
         maxHeight={256}
       >
-        <div className={list()}>{children}</div>
+        <Stack className={merge(searchable ? "pb-3" : "py-3")} gap={0}>
+          {children}
+        </Stack>
       </ScrollView>
     </>
   );
