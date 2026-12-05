@@ -7,7 +7,8 @@ import { toShotInfo } from "./logic/shot-info";
 
 import type { ApiOutputs } from "@/api/api-types";
 import { toImageStatusView } from "@/components/images/logic/image-status";
-import { InfoList } from "@/features/images/ui/info-list";
+import { ColumnInfoList } from "@/features/images/ui/info/column-info-list";
+import { StackedInfoList } from "@/features/images/ui/info/stacked-info-list";
 import { formatDateTime } from "@/i18n/format-date-time";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
@@ -55,18 +56,17 @@ const ImageInfoContent = ({
         </Cluster>
       </Stack>
       {navigationError}
-      {texts.length > 0 && <InfoList items={texts} layout="stacked" />}
+      {texts.length > 0 && <StackedInfoList items={texts} />}
       <Stack gap={3}>
         <Heading level={2}>{t("imageDetail.shotHeading")}</Heading>
         {shot.length === 0 ? (
           <Text tone="muted">{t("imageDetail.noShotInfo")}</Text>
         ) : (
-          <InfoList
+          <ColumnInfoList
             items={shot.map(({ label, value }) => ({
               label: t(label),
               value,
             }))}
-            layout="columns"
           />
         )}
       </Stack>

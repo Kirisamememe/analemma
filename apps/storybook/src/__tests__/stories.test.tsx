@@ -27,7 +27,8 @@ import * as draftShelf from "../features/articles/ui/drafts/draft-shelf.stories"
 import * as featuresDeployTokensCopyButton from "../features/deploy-tokens/ui/copy-button.stories";
 import * as featuresDeployTokensTokenValue from "../features/deploy-tokens/ui/token-value.stories";
 import * as featuresImagesImageDetail from "../features/images/detail/image-detail.stories";
-import * as featuresImagesInfoList from "../features/images/ui/info-list.stories";
+import * as featuresImagesColumnInfoList from "../features/images/ui/info/column-info-list.stories";
+import * as featuresImagesStackedInfoList from "../features/images/ui/info/stacked-info-list.stories";
 import * as assignedTag from "../features/images/ui/tags/assigned-tag.stories";
 import * as imageTagPopoverBody from "../features/images/ui/tags/image-tag-popover-body.stories";
 import * as featuresImagesImageCarousel from "../features/images/ui/upload/image-carousel.stories";
@@ -157,7 +158,10 @@ const MODULES = {
   "components/tags/ui/tag-suggestion.stories.ts": tagSuggestions,
   "components/list-filters/tag-filter.stories.tsx": tagFilter,
   "components/list-filters/ui/tag-rail.stories.tsx": tagControls,
-  "features/images/ui/info-list.stories.ts": featuresImagesInfoList,
+  "features/images/ui/info/column-info-list.stories.ts":
+    featuresImagesColumnInfoList,
+  "features/images/ui/info/stacked-info-list.stories.ts":
+    featuresImagesStackedInfoList,
   "features/images/upload/upload-file-input.stories.ts": UploadFileInputStories,
   "features/images/upload/selected-image/upload-image-status.stories.ts":
     UploadImageStatusStories,
