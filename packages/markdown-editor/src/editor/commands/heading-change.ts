@@ -1,36 +1,25 @@
-import { isolateHistory } from "@codemirror/commands";
-import {
-  type ChangeSpec,
-  EditorSelection,
-  type EditorState,
-  type TransactionSpec,
+import type {
+  ChangeSpec,
+  EditorState,
+  TransactionSpec,
 } from "@codemirror/state";
 import type { SyntaxNode } from "@lezer/common";
 
 import type { Span } from "../../wysiwyg/looks/planning";
 import { wholeSyntaxTree } from "../markdown-language";
+import { contentStart, selectedLines } from "../selected-lines";
+import { commandSpec, mappedSelection, WHOLE_BLOCKS } from "./command-spec";
 
 /** 見出しの深さ。 */
 export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
-const OPAQUE = new Set([
-  "FencedCode",
-  "CodeBlock",
-  "HTMLBlock",
-  "CommentBlock",
-  "Table",
-]);
-
 const ATX = /^ATXHeading(?<level>[1-6])$/v;
 const SETEXT = /^SetextHeading[12]$/v;
-const CONTAINER_PREFIX = /^(?:[\t ]*> ?)*[\t ]*/v;
 
 const linesOf = (state: EditorState): Span => {
-  const { doc, selection } = state;
-  const { from, to } = selection.main;
-  const end = to > from && doc.lineAt(to).from === to ? to - 1 : to;
+  const lines = selectedLines(state);
 
-  return { from: doc.lineAt(from).from, to: doc.lineAt(end).to };
+  return { from: lines[0]?.from ?? 0, to: lines.at(-1)?.to ?? 0 };
 };
 
 type Context = {
@@ -103,10 +92,7 @@ const paragraphChanges = (
     const line = doc.line(start + index);
 
     return {
-      from:
-        line.number === first
-          ? node.from
-          : line.from + (CONTAINER_PREFIX.exec(line.text)?.[0].length ?? 0),
+      from: line.number === first ? node.from : contentStart(line),
       insert: prefix,
     };
   });
@@ -125,7 +111,7 @@ export const headingChange = (
   wholeSyntaxTree(state).iterate({
     ...range,
     enter: ({ name, node }) => {
-      if (OPAQUE.has(name)) {
+      if (WHOLE_BLOCKS.has(name)) {
         return false;
       }
 
@@ -146,16 +132,6 @@ export const headingChange = (
   }
 
   const set = state.changes(changes);
-  const { anchor, head } = state.selection.main;
 
-  return {
-    changes: set,
-    selection: EditorSelection.single(
-      set.mapPos(anchor, 1),
-      set.mapPos(head, 1),
-    ),
-    annotations: isolateHistory.of("full"),
-    scrollIntoView: true,
-    userEvent: "input",
-  };
+  return commandSpec({ changes: set, selection: mappedSelection(state, set) });
 };
