@@ -2,10 +2,10 @@ import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, mock, test } from "bun:test";
 
-import { useRetryFocus } from "../../hooks/use-retry-focus";
-import type { ImageUpload } from "../../logic/image-uploads";
 import { UploadImageStatus } from "../upload-image-status";
 
+import { useRetryFocus } from "@/features/images/upload/hooks/use-retry-focus";
+import type { ImageUpload } from "@/features/images/upload/logic/image-uploads";
 import { renderWithI18n } from "@/testing/render-with-i18n";
 
 afterEach(cleanup);

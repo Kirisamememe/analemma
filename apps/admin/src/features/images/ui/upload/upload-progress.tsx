@@ -1,8 +1,8 @@
 import { memo, type ReactNode, useSyncExternalStore } from "react";
 
-import type { UploadValue } from "../upload-value";
+import { TransferProgress } from "./transfer-progress";
 
-import { TransferProgress } from "@/features/images/ui/upload/transfer-progress";
+import type { UploadValue } from "@/features/images/upload/upload-value";
 
 /** 送信中の画像の転送率に渡す値。 */
 type UploadProgressProps = {

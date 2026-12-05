@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
+import { ImageCarousel } from "./image-carousel";
 import { UploadProgress } from "./upload-progress";
 
-import { ImageCarousel } from "@/features/images/ui/upload/image-carousel";
 import type { ImageUpload } from "@/features/images/upload/logic/image-uploads";
 import { useTranslate } from "@/i18n/use-translate";
 

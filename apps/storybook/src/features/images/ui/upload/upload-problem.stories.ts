@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { UploadProblem } from "@/features/images/upload/selected-image/upload-problem";
+import { UploadProblem } from "@/features/images/ui/upload/upload-problem";
 
 const problem = {
   name: "morning-lake.jpg",

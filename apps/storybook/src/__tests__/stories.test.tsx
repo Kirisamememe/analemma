@@ -33,11 +33,11 @@ import * as featuresImagesStackedInfoList from "../features/images/ui/info/stack
 import * as assignedTag from "../features/images/ui/tags/assigned-tag.stories";
 import * as imageTagPopoverBody from "../features/images/ui/tags/image-tag-popover-body.stories";
 import * as featuresImagesImageCarousel from "../features/images/ui/upload/image-carousel.stories";
+import * as UploadImageStatusStories from "../features/images/ui/upload/upload-image-status.stories";
 import * as featuresImagesUploadNotice from "../features/images/ui/upload/upload-notice.stories";
+import * as UploadProblemStories from "../features/images/ui/upload/upload-problem.stories";
 import * as featuresImagesImageViewer from "../features/images/ui/viewer/image-viewer.stories";
 import * as uploadImageFields from "../features/images/upload/selected-image/upload-image-fields.stories";
-import * as UploadImageStatusStories from "../features/images/upload/selected-image/upload-image-status.stories";
-import * as UploadProblemStories from "../features/images/upload/selected-image/upload-problem.stories";
 import * as UploadFileInputStories from "../features/images/upload/upload-file-input.stories";
 import * as uploadLeaveDialog from "../features/images/upload/upload-leave-dialog.stories";
 import * as kindRefreshNotice from "../features/page-modules/kinds/kind-refresh-notice.stories";
@@ -164,10 +164,9 @@ const MODULES = {
   "features/images/ui/info/stacked-info-list.stories.ts":
     featuresImagesStackedInfoList,
   "features/images/upload/upload-file-input.stories.ts": UploadFileInputStories,
-  "features/images/upload/selected-image/upload-image-status.stories.ts":
+  "features/images/ui/upload/upload-image-status.stories.ts":
     UploadImageStatusStories,
-  "features/images/upload/selected-image/upload-problem.stories.ts":
-    UploadProblemStories,
+  "features/images/ui/upload/upload-problem.stories.ts": UploadProblemStories,
   "routes/auth/enroll-page.stories.ts": routesEnrollPage,
   "routes/auth/login-page.stories.ts": routesLoginPage,
   "routes/security-page.stories.ts": routesSecurityPage,
