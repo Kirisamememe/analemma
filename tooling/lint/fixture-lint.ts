@@ -131,3 +131,31 @@ export const lintedFixtureCount = (): number => fixturesReportOnce().files;
 /** lint の結果から、診断を出したルールの ID を取り出す。 */
 export const ruleIdsOf = (result: FixtureLintResult): string[] =>
   result.diagnostics.map((diagnostic) => diagnostic.code);
+
+/** 診断を出した行と、文言の始まり。 */
+export type Expected = [line: number, phrase: string];
+
+/** fixture の診断を読む対象。 */
+type Query = {
+  /** fixture のフォルダから数えたパス。 */
+  readonly file: string;
+  /** 診断を出したルールの ID。 */
+  readonly rule: string;
+};
+
+/** fixture の1つのルールの診断を、行と、期待する文言で始まればその文言の組にして、行の順に返す。 */
+export const diagnosticsOf = (
+  { file, rule }: Query,
+  expected: readonly Expected[],
+): Expected[] => {
+  const phrases = new Map(expected.map(([line, phrase]) => [line, phrase]));
+
+  return lintFixture(file)
+    .diagnostics.filter((diagnostic) => diagnostic.code === rule)
+    .map(({ line, message }): Expected => {
+      const phrase = phrases.get(line) ?? "";
+
+      return [line, message.startsWith(phrase) ? phrase : message];
+    })
+    .toSorted(([left], [right]) => left - right);
+};
