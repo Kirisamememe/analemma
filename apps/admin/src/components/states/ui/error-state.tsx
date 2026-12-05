@@ -61,8 +61,10 @@ export const ErrorState = ({
       layout={LAYOUTS[layout]}
       tone="danger"
     >
-      <div
-        className="flex max-w-md flex-col items-center gap-1 text-balance"
+      <Stack
+        align="center"
+        className="max-w-md text-balance"
+        gap={1}
         key={failedRetries}
         role="alert"
       >
@@ -77,7 +79,7 @@ export const ErrorState = ({
             <Text tone="muted">{t("ui.errorState.retryLater")}</Text>
           </Stack>
         )}
-      </div>
+      </Stack>
     </StatePanel>
   );
 };
