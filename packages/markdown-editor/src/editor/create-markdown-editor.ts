@@ -35,6 +35,7 @@ import { blockInsertion } from "./block-insertion";
 import { formatToggle, type InlineFormat } from "./commands/format-toggle";
 import { type HeadingLevel, headingChange } from "./commands/heading-change";
 import { type LinkInput, linkInsertion } from "./commands/link-insertion";
+import { quoteToggle } from "./commands/quote-toggle";
 import { indentKeys } from "./indent-keys";
 import { markKeys } from "./mark-keys";
 import { markdownLanguage } from "./markdown-language";
@@ -76,6 +77,8 @@ export type MarkdownEditor = {
   readonly insertBlock: (block: string) => void;
   /** 本文の中の位置へ、カーソルを移す。 */
   readonly moveTo: (position: number) => void;
+  /** 選んだ行を、引用にするか、すべてが引用なら1段外す。 */
+  readonly toggleQuote: () => void;
   /** ソースエディタの行を折り返すかを切り替える。 */
   readonly setSourceWrapping: (isWrapping: boolean) => void;
   /** directive の描き方を差し替える。 */
@@ -289,6 +292,9 @@ export const createMarkdownEditor = ({
           effects: EditorView.scrollIntoView(anchor, { y: "center" }),
         };
       });
+    },
+    toggleQuote: () => {
+      operate((state) => quoteToggle(state));
     },
     setSourceWrapping: (isWrapping) => {
       source.dispatch({
