@@ -2,6 +2,7 @@ import type { OxlintOverride } from "oxlint";
 
 import {
   ADMIN_FEATURE_PATTERNS,
+  LOCAL_STORE_PATTERNS,
   UI_LIBRARY_PATTERNS,
   VARIANT_LIBRARY_PATTERNS,
   WORKSPACE_BUN_GLOBALS,
@@ -97,7 +98,13 @@ const inDirectory = (
 });
 
 const LIBRARY_IMPORTS: RestrictedApis = {
-  imports: { patterns: [...VARIANT_LIBRARY_PATTERNS, ...UI_LIBRARY_PATTERNS] },
+  imports: {
+    patterns: [
+      ...VARIANT_LIBRARY_PATTERNS,
+      ...UI_LIBRARY_PATTERNS,
+      ...LOCAL_STORE_PATTERNS,
+    ],
+  },
   globals: [],
 };
 
@@ -170,6 +177,12 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
     },
   },
   inDirectory("**/", LIBRARY_IMPORTS),
+  inDirectory("local-store/", {
+    imports: {
+      patterns: [...VARIANT_LIBRARY_PATTERNS, ...UI_LIBRARY_PATTERNS],
+    },
+    globals: [],
+  }),
   {
     files: ["**/apps/storybook/src/**/*.ts", "**/apps/storybook/src/**/*.tsx"],
     rules: restrictApis(adminApis(LIBRARY_IMPORTS)),
@@ -206,6 +219,7 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
         "error",
         {
           effectfulModules: [
+            "features/articles/backup/create-backup-scheduler.ts",
             "features/articles/new-slug-suffix.ts",
             "features/auth/create-auth-gate.ts",
             "features/auth/webauthn/create-authenticator.ts",

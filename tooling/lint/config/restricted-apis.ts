@@ -131,6 +131,15 @@ export const UI_LIBRARY_PATTERNS: readonly RestrictedPattern[] = [
   },
 ];
 
+/** `apps/admin/src/local-store/` の中でだけ使う、ブラウザの保存先のライブラリ。 */
+export const LOCAL_STORE_PATTERNS: readonly RestrictedPattern[] = [
+  {
+    group: ["dexie", "dexie/*"],
+    message:
+      "Dexie は apps/admin/src/local-store/ の中でだけ使います。ほかの場所は local-store の関数を使います。",
+  },
+];
+
 /** merge の設定を入れていない、tailwind-variants の入口。 */
 export const VARIANT_LIBRARY_PATTERNS: readonly RestrictedPattern[] = [
   {

@@ -114,6 +114,13 @@ html の `lang` と `data-theme` は、React が描き始める前に、`index.h
 - 今の配色の出どころは、html の `data-theme` にする(`src/preferences/use-theme.ts`)。最初の描画の前に head の script が当てた値を、そのまま読める。`useSyncExternalStore` で読み、`MutationObserver` で `data-theme` の書き換えを追うので、広い画面と引き出したナビの2つの選択が、同じ値を出す。Storybook のツールバーが当てた配色も、そのまま出す。React の state に持つと、2つのナビの選択の値が食い違う。
 - 選んだ配色は、html の `data-theme` に当ててから、`localStorage` に置く。当てる処理(`src/preferences/apply-theme.ts`)は、head の script と共有する。自動を選んだら `data-theme` を外し、`localStorage` には `system` を置く(置いていないときと同じく、OS に従う)。
 
+## ブラウザの中の保存先
+
+- 編集中の内容のように、ブラウザの中に残す値は、IndexedDB に置く。ライブラリは Dexie を使う(ユーザーが決めた)。
+- `localStorage` にしない。原稿は最大 30 万字で、1記事のバックアップが数百 KB になる。`localStorage` は1つの origin で約 5MB しかなく、言語と配色の設定と分け合う。書き込みが同期で、入力を止める。
+- Dexie を import できるのは `src/local-store/` の中だけにする(lint で止まる)。保存先を差し替えるときに、直す場所を1つにする。features は `@/local-store/` の関数を通して使う。
+- 保存と読み込みの失敗は、例外にせず、`Failed` の結果で返す。ローカルの失敗と通信の失敗を、画面が分けて出すため。
+
 ## Zod に検査のコードを作らせない
 
 `src/main.tsx` の最初の import で `src/app/zod-config.ts` を読み込み、`z.config({ jitless: true })` にする(エージェントが決めた)。
