@@ -29,6 +29,7 @@ export {
 export {
   ARTICLE_OPENING_MAX_LENGTH,
   articleBody,
+  articleContent,
   articleDatetime,
   articleId,
   type ArticleListStatus,

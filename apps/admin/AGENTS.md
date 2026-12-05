@@ -14,7 +14,7 @@
 - `src/queries/`:複数の feature が使う、server の API を呼ぶ処理(再認証と画像一覧の読み込み)。
 - `src/components/`:複数の feature から使う、管理画面に固有の部品。`@/components/...` で import する。部品のコードは features を import しない(lint で止まる)。その部品だけの見た目は `components/<名前>/ui/`。
 - `src/i18n/`:訳と言語(i18next と react-i18next)。訳は `messages/` に言語ごとに1ファイル。i18next の instance は `create-i18n.ts` で作る。features が使う、訳を引く hook と今の言語を読む hook と訳のキーの型は `use-translate.ts` が、言語を切り替える hook は `use-change-locale.ts` が包む。
-- `src/local-store/`:ブラウザの中の保存先(IndexedDB)。DB の定義(`local-database.ts`)と、形を受け取って値を読み書きする表(`local-table.ts`)。中身の形は持たない。Dexie はここでだけ使う(lint で止まる)。
+- `src/local-store/`:ブラウザの中の保存先(IndexedDB)。DB の定義(`local-database.ts`)と、形を受け取って値を読み書きする表(`local-table.ts`)。中身の形は持たない。Dexie はここでだけ使い(lint で止まる)、Dexie の型を外に出さない。
 - `src/preferences/`:利用者が選ぶ言語と配色の、置き場所と値と、最初の描画の前に流す script(`boot.ts`)。言語の切り替えに html の `lang` と置き場所をそろえる関数(`sync-locale.ts`)。今の配色を読んで切り替える hook(`use-theme.ts`)と、html の `data-theme` に配色を当てる関数(`apply-theme.ts`。head の script と共有する)。
 - `src/features/<名前>/`:画面をまたぐ、ひとまとまりの事柄(ログインと登録の判断、WebAuthn の変換など)。1つの画面だけの部品は `features/<名前>/ui/`。
 - `src/testing/`:テストの部品(contract で型を付けた作り物の server と、管理画面の全体を描く関数と、部品を i18next の instance の下で描く関数)。テストと Storybook のアプリ(`apps/storybook`)だけが import できる(`tooling/structure/` のテストが止める)。
@@ -35,7 +35,7 @@
 - memo 化は React Compiler に任せる。`useCallback`・`useMemo`・`memo` は、まず書かない。「再レンダリングの期待」や、関数の identity を確かめるテスト(変換した後のコードを確かめる)が落ちたときにだけ、その境界に手で書く(理由は `DECISIONS.md` の「React Compiler」)。
 - React の effect は、ほかの手段で書けない処理だけを、目的が分かる名前の hook の直下で使う。hook は `tooling/lint/config/admin-overrides.ts` の `ADMIN_EFFECT_HOOKS` と、`DECISIONS.md` の「React の effect」の hook の表に足す。この決まりは `packages/ui/`・テスト・Storybook のアプリ(story・`.storybook/`)にも掛かる(lint で止まる)。
 - server との通信には contract の型を使い、応答の型を手で書かない。
-- features の製品のコードから import できるのは、`react`(`.ts` では hook と context のファイルだけ)・`@analemma/contract`・`@analemma/ui`・管理画面の中のモジュールだけ。外のライブラリは `src/i18n/` と `src/api/` の部品を通して使う(lint で止まる)。`src/routes/` は今は対象外。
+- features の製品のコードから import できるのは、`react`(`.ts` では hook と context のファイルだけ)・`@analemma/contract`・`@analemma/ui`・管理画面の中のモジュールだけ。外のライブラリは `src/i18n/`・`src/api/`・`src/local-store/` の部品を通して使う(lint で止まる)。`src/routes/` は今は対象外。
 - features で API の失敗を仕分けるときは `callApi` を使う。
 - state を持つ feature・`components/` の部品・`routes/` の画面のフォルダは、`DECISIONS.md` の「再レンダリングの期待」に、頻繁に変わる state(入力・進捗・pointer の動きなど)と、件数に比例して増える部品と、その state が変わっても再レンダリングしない範囲を書く。どちらも無ければ、無いことと理由を書く。フォルダに `DECISIONS.md` が無ければ、`apps/admin/DECISIONS.md` の同じ見出しの下に、フォルダのパスを添えて書く(見出しが無いと、テストで止まる)。
 - 書いた期待は、同じフォルダの `__tests__` で確かめる。再レンダリングしない範囲だけを `Profiler` で包むか、その部品や hook の呼び出しを数え、操作の前後で増えないことを確かめる。回数は決めない。

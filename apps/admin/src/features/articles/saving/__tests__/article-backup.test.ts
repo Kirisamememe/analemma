@@ -4,7 +4,6 @@ import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { articleBackup } from "../article-backup";
 
 import { openLocalDatabase } from "@/local-store/local-database";
-import { localTable } from "@/local-store/local-table";
 
 const FIRST_VERSION = {
   id: "019c0000-0000-7000-8000-000000000001",
@@ -14,12 +13,11 @@ const FIRST_VERSION = {
   datetime: "2026-12-05T10:00:00+09:00",
   coverImageId: "019c0000-0000-7000-8000-0000000000b1",
   summary: "朝の散歩の記録",
-  tags: [{ id: "019c0000-0000-7000-8000-0000000000a1", name: "日常" }],
   body: "# 冬の朝\n\n外に出た。",
 };
 
 const setUp = () =>
-  localTable(openLocalDatabase({ indexedDB: new IDBFactory(), IDBKeyRange }), {
+  openLocalDatabase({ indexedDB: new IDBFactory(), IDBKeyRange }).table({
     name: "articleBackups",
     schema: articleBackup,
   });

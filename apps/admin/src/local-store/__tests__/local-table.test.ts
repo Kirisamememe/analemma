@@ -3,7 +3,6 @@ import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { z } from "zod";
 
 import { openLocalDatabase } from "../local-database";
-import { localTable } from "../local-table";
 
 const note = z.object({ text: z.string().max(10) });
 
@@ -31,8 +30,11 @@ const putRaw = (factory: IDBFactory, value: unknown): Promise<void> =>
 
 const setUp = () => {
   const indexedDB = new IDBFactory();
-  const db = openLocalDatabase({ indexedDB, IDBKeyRange });
-  const notes = localTable(db, { name: "articleBackups", schema: note });
+
+  const notes = openLocalDatabase({ indexedDB, IDBKeyRange }).table({
+    name: "articleBackups",
+    schema: note,
+  });
 
   return { indexedDB, notes };
 };
@@ -104,12 +106,10 @@ describe("ブラウザの中の表", () => {
       }
     }
 
-    const db = openLocalDatabase({
+    const notes = openLocalDatabase({
       indexedDB: new BrokenFactory(),
       IDBKeyRange,
-    });
-
-    const notes = localTable(db, { name: "articleBackups", schema: note });
+    }).table({ name: "articleBackups", schema: note });
 
     expect(await notes.save("a", { text: "first" })).toEqual({
       _tag: "Failed",

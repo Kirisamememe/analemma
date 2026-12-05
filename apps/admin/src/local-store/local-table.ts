@@ -1,6 +1,5 @@
+import type { Table } from "dexie";
 import { z } from "zod";
-
-import type { LocalDatabase, LocalTableName } from "./local-database";
 
 /** 表に書いた結果。 */
 export type LocalWrite =
@@ -42,13 +41,6 @@ export type LocalTable<Value> = {
   readonly load: (key: string) => Promise<LocalRead<Value>>;
 };
 
-type TableOptions<Schema> = {
-  /** 表の名前。 */
-  readonly name: LocalTableName;
-  /** 表に置く値の形。 */
-  readonly schema: Schema;
-};
-
 const storedRow = z.object({
   key: z.string(),
   savedAt: z.string(),
@@ -57,44 +49,40 @@ const storedRow = z.object({
 
 const FAILED = { _tag: "Failed" } as const;
 
-/** 形を確かめて値を読み書きする表を作る。 */
+/** Dexie の表を、形を確かめて値を読み書きする表で包む。 */
 export const localTable = <Schema extends z.ZodType>(
-  db: LocalDatabase,
-  { name, schema }: TableOptions<Schema>,
-): LocalTable<z.output<Schema>> => {
-  const table = db.table<unknown, string>(name);
+  table: Table<unknown, string>,
+  schema: Schema,
+): LocalTable<z.output<Schema>> => ({
+  save: async (key, value) => {
+    const parsed = schema.safeParse(value);
 
-  return {
-    save: async (key, value) => {
-      const parsed = schema.safeParse(value);
+    if (!parsed.success) return FAILED;
 
-      if (!parsed.success) return FAILED;
+    const savedAt = new Date().toISOString();
 
-      const savedAt = new Date().toISOString();
+    try {
+      await table.put({ key, savedAt, value: parsed.data });
 
-      try {
-        await table.put({ key, savedAt, value: parsed.data });
+      return { _tag: "Saved", savedAt };
+    } catch {
+      return FAILED;
+    }
+  },
+  load: async (key) => {
+    try {
+      const stored = await table.get(key);
 
-        return { _tag: "Saved", savedAt };
-      } catch {
-        return FAILED;
-      }
-    },
-    load: async (key) => {
-      try {
-        const stored = await table.get(key);
+      if (stored === undefined) return { _tag: "Missing" };
 
-        if (stored === undefined) return { _tag: "Missing" };
+      const row = storedRow.safeParse(stored);
+      const value = schema.safeParse(row.data?.value);
 
-        const row = storedRow.safeParse(stored);
-        const value = schema.safeParse(row.data?.value);
-
-        return row.success && value.success
-          ? { _tag: "Found", value: value.data, savedAt: row.data.savedAt }
-          : FAILED;
-      } catch {
-        return FAILED;
-      }
-    },
-  };
-};
+      return row.success && value.success
+        ? { _tag: "Found", value: value.data, savedAt: row.data.savedAt }
+        : FAILED;
+    } catch {
+      return FAILED;
+    }
+  },
+});
