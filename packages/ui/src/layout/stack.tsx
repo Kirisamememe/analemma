@@ -37,6 +37,8 @@ type StackProps = {
   as?: "div" | "span" | "section" | "ul" | "ol" | "dl";
   /** 呼び出し元が足す class。 */
   className?: ClassName | undefined;
+  /** 箱の名前になる見出しの ID。 */
+  "aria-labelledby"?: string | undefined;
   /** 中身をすぐに読み上げさせる知らせにするか(alert)。 */
   role?: "alert" | undefined;
   /** 並べる子。 */
@@ -50,9 +52,14 @@ export const Stack = ({
   as: Element = "div",
   className,
   role,
+  "aria-labelledby": labelledBy,
   children,
 }: StackProps): ReactNode => (
-  <Element className={stack({ gap, align, className })} role={role}>
+  <Element
+    aria-labelledby={labelledBy}
+    className={stack({ gap, align, className })}
+    role={role}
+  >
     {children}
   </Element>
 );
