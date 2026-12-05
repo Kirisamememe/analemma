@@ -34,7 +34,7 @@ type StackProps = {
   /** 子の横の揃え方。 */
   align?: "stretch" | "start" | "center";
   /** 箱にする要素。 */
-  as?: "div" | "span" | "section" | "ul" | "ol";
+  as?: "div" | "span" | "section" | "ul" | "ol" | "dl";
   /** 呼び出し元が足す class。 */
   className?: ClassName | undefined;
   /** 中身をすぐに読み上げさせる知らせにするか(alert)。 */
