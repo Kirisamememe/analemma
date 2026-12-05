@@ -37,18 +37,23 @@ describe("記事の書きかけのバックアップ", () => {
   test("タイトル・slug・日時が無い書きかけや、書きかけの slug も残せる", async () => {
     const backups = setUp();
 
-    const editing = {
-      ...FIRST_VERSION,
-      slug: "Winter Mor",
-      title: null,
-      datetime: null,
-      body: "",
-    };
-
-    expect(await backups.save(editing.id, editing)).toMatchObject({
-      _tag: "Saved",
-    });
-    expect(await backups.load(editing.id)).toMatchObject({ value: editing });
+    for (const editing of [
+      {
+        ...FIRST_VERSION,
+        slug: null,
+        title: null,
+        datetime: null,
+        coverImageId: null,
+        summary: null,
+        body: "",
+      },
+      { ...FIRST_VERSION, slug: "Winter Mor" },
+    ]) {
+      expect(await backups.save(editing.id, editing)).toMatchObject({
+        _tag: "Saved",
+      });
+      expect(await backups.load(editing.id)).toMatchObject({ value: editing });
+    }
   });
 
   test("最初のバージョンで書いたバックアップの値を、今の形で読める", () => {

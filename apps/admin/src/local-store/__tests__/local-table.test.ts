@@ -88,18 +88,24 @@ describe("ブラウザの中の表", () => {
     expect(await notes.load("a")).toMatchObject({ value: { text: "first" } });
   });
 
-  test("形の違う値が入っていたら、読めなかったと返す", async () => {
+  test("形の違う値が入っていたら、読めなかったと返し、消さずに残す", async () => {
     const { indexedDB, notes } = setUp();
 
     await notes.save("a", { text: "first" });
     await putRaw(indexedDB, { key: "a", savedAt: "x", value: { text: 1 } });
     await putRaw(indexedDB, { key: "b", value: { text: "no date" } });
 
-    expect(await notes.load("a")).toEqual({ _tag: "Failed" });
-    expect(await notes.load("b")).toEqual({ _tag: "Failed" });
+    const loadBoth = async () => [await notes.load("a"), await notes.load("b")];
+
+    for (const round of ["最初", "読み直し"]) {
+      expect({ round, results: await loadBoth() }).toEqual({
+        round,
+        results: [{ _tag: "Failed" }, { _tag: "Failed" }],
+      });
+    }
   });
 
-  test("IndexedDB が開けないときは、例外を投げず、失敗を返す", async () => {
+  test("IndexedDB が開けないときは、throw せず、失敗を返す", async () => {
     class BrokenFactory extends IDBFactory {
       override open(): never {
         throw new DOMException("denied", "SecurityError");

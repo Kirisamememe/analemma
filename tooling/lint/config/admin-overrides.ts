@@ -192,6 +192,7 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
       patterns: [
         ...VARIANT_LIBRARY_PATTERNS,
         ...UI_LIBRARY_PATTERNS,
+        ...LOCAL_STORE_PATTERNS,
         ...COMPONENT_LAYERS,
       ],
     },

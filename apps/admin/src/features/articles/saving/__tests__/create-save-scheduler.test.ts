@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 
 import {
   SAVE_DELAY,
@@ -12,6 +12,11 @@ type Waiting = {
   /** 呼ぶ関数。 */
   readonly run: () => void;
 };
+
+const settle = (): Promise<void> =>
+  new Promise((resolve) => {
+    setImmediate(resolve);
+  });
 
 const createManualTimer = () => {
   const state = { now: 0, waiting: [] as Waiting[] };
@@ -37,8 +42,7 @@ const createManualTimer = () => {
 
     for (const { run } of due) run();
 
-    await Promise.resolve();
-    await Promise.resolve();
+    await settle();
   };
 
   return { timer, advance };
@@ -59,6 +63,31 @@ const setUp = () => {
   });
 
   return { content, saved, scheduler, advance };
+};
+
+const setUpSlow = () => {
+  const content = { body: "" };
+  const started: string[] = [];
+  const finish: (() => void)[] = [];
+  const { timer, advance } = createManualTimer();
+
+  const scheduler = createSaveScheduler({
+    save: () => {
+      started.push(content.body);
+
+      return new Promise((resolve) => {
+        finish.push(resolve);
+      });
+    },
+    timer,
+  });
+
+  const finishSave = async (index: number): Promise<void> => {
+    finish[index]?.();
+    await settle();
+  };
+
+  return { content, started, scheduler, advance, finishSave };
 };
 
 describe("createSaveScheduler", () => {
@@ -126,35 +155,69 @@ describe("createSaveScheduler", () => {
     expect(saved).toEqual([]);
   });
 
-  test("前の保存が終わるまで、次の保存を始めない", async () => {
-    const pending: (() => void)[] = [];
-    const { timer, advance } = createManualTimer();
+  test("保存の間に保存の時機が何度来ても、終わった後に1回だけ、最新の内容を保存する", async () => {
+    const { content, started, scheduler, advance, finishSave } = setUpSlow();
 
-    const scheduler = createSaveScheduler({
-      save: () =>
-        new Promise((resolve) => {
-          pending.push(resolve);
-        }),
-      timer,
-    });
-
-    scheduler.touch();
-    await advance(SAVE_DELAY);
+    content.body = "a";
     scheduler.touch();
     await advance(SAVE_DELAY);
 
-    expect(pending).toHaveLength(1);
+    for (const body of ["ab", "abc"]) {
+      content.body = body;
+      scheduler.touch();
+      await advance(SAVE_DELAY);
+    }
 
-    pending[0]?.();
-    await advance(0);
+    expect(started).toEqual(["a"]);
 
-    expect(pending).toHaveLength(2);
+    await finishSave(0);
+
+    expect(started).toEqual(["a", "abc"]);
+
+    await finishSave(1);
+
+    expect(started).toEqual(["a", "abc"]);
   });
 
-  test("保存が想定外の失敗で終わったら flush がその失敗を返し、次の保存は続ける", async () => {
+  test("cancel は、保存の間に来た時機の保存も取りやめる", async () => {
+    const { started, scheduler, advance, finishSave } = setUpSlow();
+
+    scheduler.touch();
+    await advance(SAVE_DELAY);
+    scheduler.touch();
+    await advance(SAVE_DELAY);
+    scheduler.cancel();
+    await finishSave(0);
+
+    expect(started).toHaveLength(1);
+  });
+
+  test("保存の途中の flush は、その保存が終わるまで待つ", async () => {
+    const { scheduler, advance, finishSave } = setUpSlow();
+
+    scheduler.touch();
+    await advance(SAVE_DELAY);
+
+    const flushed = scheduler.flush().then(() => true);
+
+    expect(await Promise.race([flushed, settle().then(() => false)])).toBe(
+      false,
+    );
+
+    await finishSave(0);
+
+    expect(await flushed).toBe(true);
+  });
+
+  test("保存が想定外の失敗で終わったら reportError で知らせ、次の保存は続ける", async () => {
     const failure = new Error("broken");
+
+    const reported = spyOn(globalThis, "reportError").mockImplementation(
+      () => undefined,
+    );
+
     const calls = { count: 0 };
-    const { timer } = createManualTimer();
+    const { timer, advance } = createManualTimer();
 
     const scheduler = createSaveScheduler({
       save: () => {
@@ -165,15 +228,18 @@ describe("createSaveScheduler", () => {
       timer,
     });
 
-    scheduler.touch();
+    try {
+      scheduler.touch();
+      await advance(SAVE_DELAY);
 
-    expect(await scheduler.flush().catch((error: unknown) => error)).toBe(
-      failure,
-    );
+      expect(reported).toHaveBeenCalledWith(failure);
 
-    scheduler.touch();
-    await scheduler.flush();
+      scheduler.touch();
+      await advance(SAVE_DELAY);
 
-    expect(calls.count).toBe(2);
+      expect(calls.count).toBe(2);
+    } finally {
+      reported.mockRestore();
+    }
   });
 });

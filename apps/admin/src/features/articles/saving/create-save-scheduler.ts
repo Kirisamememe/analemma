@@ -25,10 +25,12 @@ export type SaveScheduler = {
 };
 
 type State = {
-  /** 待っている保存を取りやめる関数。 */
+  /** 待っているタイマーを取りやめる関数。 */
   stop: (() => void) | undefined;
-  /** 保存の列。 */
-  queue: Promise<void>;
+  /** まだ始めていない保存があるか。 */
+  requested: boolean;
+  /** 続けて流している保存が、すべて終わる Promise。 */
+  active: Promise<void> | undefined;
 };
 
 const BROWSER_TIMER: SaveTimer = {
@@ -46,14 +48,29 @@ export const createSaveScheduler = ({
   save,
   timer = BROWSER_TIMER,
 }: Options): SaveScheduler => {
-  const state: State = { stop: undefined, queue: Promise.resolve() };
+  const state: State = {
+    stop: undefined,
+    requested: false,
+    active: undefined,
+  };
 
-  const run = (): Promise<void> => {
-    const saved = state.queue.then(save);
+  const drain = (): Promise<void> => {
+    if (!state.requested) {
+      state.active = undefined;
 
-    state.queue = saved.catch(() => undefined);
+      return Promise.resolve();
+    }
 
-    return saved;
+    state.requested = false;
+
+    return Promise.resolve().then(save).catch(reportError).then(drain);
+  };
+
+  const request = (): Promise<void> => {
+    state.requested = true;
+    state.active ??= drain();
+
+    return state.active;
   };
 
   const clear = (): void => {
@@ -67,16 +84,19 @@ export const createSaveScheduler = ({
 
       state.stop = timer.start(() => {
         state.stop = undefined;
-        run().catch(reportError);
+        void request();
       }, SAVE_DELAY);
     },
     flush: () => {
-      if (state.stop === undefined) return state.queue;
+      if (state.stop === undefined) return state.active ?? Promise.resolve();
 
       clear();
 
-      return run();
+      return request();
     },
-    cancel: clear,
+    cancel: () => {
+      clear();
+      state.requested = false;
+    },
   };
 };
