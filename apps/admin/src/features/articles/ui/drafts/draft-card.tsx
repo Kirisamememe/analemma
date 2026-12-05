@@ -39,9 +39,6 @@ const draftCard = tv({
     coverFrame: "hidden shrink-0 items-center p-4 ps-0",
   },
   variants: {
-    untitled: {
-      true: { title: "text-fg-muted" },
-    },
     wide: {
       true: {
         opening: "@2xl/drafts:line-clamp-3",
@@ -136,7 +133,7 @@ const DraftCardContent = ({
           <h3
             className={typography({
               role: "section",
-              className: titleStyle({ untitled: draft.title === null }),
+              className: titleStyle(),
             })}
           >
             <Link ref={linkRef} href={href} variant="stretched">
