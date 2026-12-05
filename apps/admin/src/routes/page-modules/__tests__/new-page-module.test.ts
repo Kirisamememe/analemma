@@ -118,10 +118,13 @@ test("種類を選んだ後、読み込む間にほかへ移した focus は、�
   await userEvent.click(await screen.findByRole("button", { name: "紹介" }));
   await screen.findByText("読み込んでいます");
 
-  const ready = within(screen.getByRole("main")).getByText(
-    (content, element) =>
-      content === "" && element?.getAttribute("aria-live") === "polite",
-  );
+  const ready = within(screen.getByRole("main"))
+    .getAllByRole("status")
+    .find((region) => region.textContent === "");
+
+  if (ready === undefined) {
+    throw new Error("フォームの表示を伝える領域がありません");
+  }
 
   const back = screen.getByRole("link", { name: "ページモジュールの一覧" });
 
@@ -132,6 +135,6 @@ test("種類を選んだ後、読み込む間にほかへ移した focus は、�
   await screen.findByRole("textbox", { name: "slug" });
 
   expect(ready.isConnected).toBe(true);
-  expect(screen.getByText("作成フォームを表示しました。")).toBe(ready);
+  expect(ready.textContent).toBe("作成フォームを表示しました。");
   expect(document.activeElement).toBe(back);
 });

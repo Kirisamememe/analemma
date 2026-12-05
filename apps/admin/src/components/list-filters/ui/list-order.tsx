@@ -4,6 +4,7 @@ import { Button } from "@analemma/ui/primitives/button";
 import { SelectRoot } from "@analemma/ui/primitives/form-fields/choices/select/select-root";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { ListBoxPopover } from "@analemma/ui/primitives/overlays";
+import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 import { tv } from "@analemma/ui/tv";
 
 import { OrderRadio, type OrderOption } from "./order-radio";
@@ -54,7 +55,7 @@ export const ListOrder = <Value extends string>({
   return (
     <>
       <fieldset className={group()}>
-        <legend className="sr-only">{label}</legend>
+        <VisuallyHidden as="legend">{label}</VisuallyHidden>
         <span className="text-fg-muted @max-md/conditions:hidden">
           <Icon name="arrow-down-wide-narrow" size="sm" />
         </span>

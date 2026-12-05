@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from "react";
 
+import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
@@ -124,7 +125,7 @@ export const FilterSummary = ({
               <span className={detail()}>{item.detail}</span>
             </>
           )}
-          {active && <span className="sr-only">{` ${activeLabel}`}</span>}
+          {active && <VisuallyHidden>{` ${activeLabel}`}</VisuallyHidden>}
         </span>
       );
 

@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 
 import { Icon } from "@analemma/ui/primitives/graphics";
+import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 import { tv } from "@analemma/ui/tv";
 
 const radio = tv({
@@ -34,16 +35,17 @@ export const ImageRadio = ({
   "checked" | "disabled" | "id" | "name" | "ref" | "onChange"
 >): ReactNode => (
   <>
-    <input
-      className="sr-only"
-      checked={checked}
-      disabled={disabled}
-      id={id}
-      name={name}
-      ref={ref}
-      type="radio"
-      onChange={onChange}
-    />
+    <VisuallyHidden>
+      <input
+        checked={checked}
+        disabled={disabled}
+        id={id}
+        name={name}
+        ref={ref}
+        type="radio"
+        onChange={onChange}
+      />
+    </VisuallyHidden>
     <span aria-hidden="true" className={radio({ checked }).mark()}>
       {checked && (
         <span className="text-on-success">

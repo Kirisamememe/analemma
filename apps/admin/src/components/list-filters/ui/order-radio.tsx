@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
@@ -52,17 +53,18 @@ export const OrderRadio = <Value extends string>({
   onChange,
 }: Props<Value>): ReactNode => (
   <label className={item()}>
-    <input
-      type="radio"
-      aria-label={option.label}
-      name={name}
-      value={option.value}
-      checked={selected}
-      className="sr-only"
-      onChange={() => {
-        onChange(option.value);
-      }}
-    />
+    <VisuallyHidden>
+      <input
+        type="radio"
+        aria-label={option.label}
+        name={name}
+        value={option.value}
+        checked={selected}
+        onChange={() => {
+          onChange(option.value);
+        }}
+      />
+    </VisuallyHidden>
     <span className="inline-grid justify-items-start">
       <span className={orderText({ bold: selected })}>{option.label}</span>
       <span
