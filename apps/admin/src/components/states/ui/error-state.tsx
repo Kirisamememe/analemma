@@ -1,35 +1,18 @@
 import type { ReactNode, Ref } from "react";
 
 import { Heading, Stack, Text } from "@analemma/ui/layout";
+import { StatePanel } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
-import { Icon } from "@analemma/ui/primitives/graphics";
-import { tv } from "@analemma/ui/tv";
 
 import { useFailedRetries } from "../hooks/use-failed-retries";
 
 import { useTranslate } from "@/i18n/use-translate";
 
-const errorState = tv({
-  base: "flex flex-col items-center gap-4 text-center",
-  variants: {
-    layout: {
-      inline: "rounded-surface border px-6 py-12",
-      screen: "py-12",
-      embedded: "gap-3",
-    },
-  },
-});
-
-const mark = tv({
-  base: [
-    "flex size-control items-center justify-center",
-    "rounded-full bg-danger/10 text-danger",
-  ],
-});
-
-const message = tv({
-  base: "flex max-w-md flex-col items-center gap-1 text-balance",
-});
+const LAYOUTS = {
+  inline: "outlined",
+  screen: "screen",
+  embedded: "embedded",
+} as const;
 
 /** 読み込めなかった欄に渡す値。 */
 type ErrorStateProps = {
@@ -63,11 +46,26 @@ export const ErrorState = ({
   const failedRetries = useFailedRetries(isRetrying);
 
   return (
-    <div className={errorState({ layout })}>
-      <span className={mark()}>
-        <Icon name="cloud-alert" size="lg" />
-      </span>
-      <div className={message()} key={failedRetries} role="alert">
+    <StatePanel
+      actions={
+        <Button
+          pendingLabel={t("ui.pending")}
+          isPending={isRetrying}
+          onPress={onRetry}
+          ref={retryRef ?? null}
+        >
+          {t("ui.errorState.retry")}
+        </Button>
+      }
+      icon="cloud-alert"
+      layout={LAYOUTS[layout]}
+      tone="danger"
+    >
+      <div
+        className="flex max-w-md flex-col items-center gap-1 text-balance"
+        key={failedRetries}
+        role="alert"
+      >
         <Heading level={level}>{title}</Heading>
         {failedRetries === 0 ? (
           <Text tone="muted">
@@ -80,14 +78,6 @@ export const ErrorState = ({
           </Stack>
         )}
       </div>
-      <Button
-        pendingLabel={t("ui.pending")}
-        isPending={isRetrying}
-        onPress={onRetry}
-        ref={retryRef ?? null}
-      >
-        {t("ui.errorState.retry")}
-      </Button>
-    </div>
+    </StatePanel>
   );
 };

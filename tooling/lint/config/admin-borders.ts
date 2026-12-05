@@ -42,11 +42,10 @@ export const BORDER_CLASSES: Readonly<Record<string, readonly string[]>> = {
     "border-current",
     "forced-colors:outline",
   ],
-  "packages/ui/src/patterns/states/empty-state.tsx": [
+  "packages/ui/src/patterns/states/state-panel.tsx": [
     "border",
     "border-dashed",
   ],
-  "apps/admin/src/components/states/ui/error-state.tsx": ["border"],
   "apps/admin/src/features/page-modules/ui/group-marker.tsx": [
     "border-2",
     "border-s-2",

@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { EmptyState } from "@analemma/ui/patterns/states/empty-state";
 import { Button } from "@analemma/ui/primitives/button";
 
+import { EmptyState } from "@/components/states/ui/empty-state";
+
 const meta = {
-  title: "patterns/EmptyState",
+  title: "components/states/EmptyState",
   component: EmptyState,
   args: {
     icon: "file-text",
