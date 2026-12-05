@@ -206,6 +206,7 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
         "error",
         {
           effectfulModules: [
+            "features/articles/new-slug-suffix.ts",
             "features/auth/create-auth-gate.ts",
             "features/auth/webauthn/create-authenticator.ts",
             "features/auth/webauthn/create-browser-web-authn.ts",

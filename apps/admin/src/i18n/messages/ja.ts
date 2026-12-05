@@ -532,6 +532,7 @@ export const ja = {
   "articles.savedUnpublished": "「{{title}}」を非公開として保存しました。",
   "articles.saveUnpublishedFailed":
     "「{{title}}」を非公開として保存できませんでした。もう一度試してください。",
+  "articles.newArticleTitle": "新規記事",
   "articles.gone": "「{{title}}」はもうありません。一覧を読み込み直しました。",
   "articles.unpublished": "非公開",
   "articles.publish": "公開する",
