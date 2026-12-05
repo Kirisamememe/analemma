@@ -10,17 +10,26 @@ import { toAdminDeliveryImages } from "@/features/images/to-image";
 
 type ArticleOutputs = ContractOutputs["admin"]["articles"];
 
+type DistributiveOmit<Value, Key extends PropertyKey> = Value extends unknown
+  ? Omit<Value, Key>
+  : never;
+
+type DraftArticleSummary = Extract<ArticleSummary, Record<"status", "draft">>;
+
+/** 管理画面に返す、本文を含む記事。 */
+export type ArticleDetail = ArticleOutputs["get"];
+
 /** 管理画面に返す、記事の要約。 */
-export type ArticleSummary = ArticleOutputs["publish"];
+export type ArticleSummary = DistributiveOmit<ArticleDetail, "body">;
+
+/** 管理画面に返す、公開中か非公開の記事の要約。 */
+export type ListedArticleSummary = ArticleOutputs["publish"];
 
 /** 管理画面に返す、記事の一覧の1件。 */
 export type ArticleListItem = ArticleOutputs["list"]["articles"][number];
 
 /** 管理画面に返す、下書きの一覧の1件。 */
 export type ArticleDraft = ArticleOutputs["drafts"]["drafts"][number];
-
-/** 管理画面に返す、本文を含む記事。 */
-export type ArticleDetail = ArticleOutputs["get"];
 
 /** 下書きの一覧に並べる記事の行。 */
 export type ArticleDraftRow = Pick<
@@ -52,39 +61,67 @@ const toArticleCover = (
     : { id: coverImageId, deliveryImages: toAdminDeliveryImages(delivery) };
 };
 
-/** 記事の行を、本文を除いた要約の形にする。 */
-export const toArticleSummary = (
+const commonOf = (
   row: ArticleSummaryRow,
   tags: ArticleSummary["tags"],
-): ArticleSummary => ({
+): Omit<DraftArticleSummary, "status" | "slug" | "title" | "datetime"> => ({
   id: row.id,
-  slug: row.slug,
-  title: row.title,
-  datetime: row.datetime.toISOString(),
   coverImageId: row.coverImageId,
   summary: row.summary,
   tags,
-  status: row.status,
   publishedAt: row.publishedAt?.toISOString() ?? null,
   createdAt: row.createdAt.toISOString(),
   updatedAt: row.updatedAt.toISOString(),
 });
 
+/** 公開中か非公開の記事の行を、本文を除いた要約の形にする。 */
+export const toListedArticleSummary = (
+  row: ArticleSummaryRow,
+  tags: ArticleSummary["tags"],
+): ListedArticleSummary => {
+  const { status, slug, title, datetime } = row;
+
+  if (
+    status === "draft" ||
+    slug === null ||
+    title === null ||
+    datetime === null
+  ) {
+    throw new Error("下書きか、slug・タイトル・日時の無い記事を一覧に返せない");
+  }
+
+  return {
+    ...commonOf(row, tags),
+    status,
+    slug,
+    title,
+    datetime: datetime.toISOString(),
+  };
+};
+
+/** 記事の行を、本文を除いた要約の形にする。 */
+export const toArticleSummary = (
+  row: ArticleSummaryRow,
+  tags: ArticleSummary["tags"],
+): ArticleSummary =>
+  row.status === "draft"
+    ? {
+        ...commonOf(row, tags),
+        status: row.status,
+        slug: row.slug,
+        title: row.title,
+        datetime: row.datetime?.toISOString() ?? null,
+      }
+    : toListedArticleSummary(row, tags);
+
 /** 記事の行を、カバー付きの管理画面一覧の1件の形にする。 */
 export const toArticleListItem = (
   row: ArticleSummaryRow,
   { tags, covers }: ArticleListRelations,
-): ArticleListItem => {
-  if (row.status === "draft") {
-    throw new Error("下書きの記事は一覧に返せない");
-  }
-
-  return {
-    ...toArticleSummary(row, tags),
-    status: row.status,
-    cover: toArticleCover(row.coverImageId, covers),
-  };
-};
+): ArticleListItem => ({
+  ...toListedArticleSummary(row, tags),
+  cover: toArticleCover(row.coverImageId, covers),
+});
 
 /** 下書きの行を、書き出しとカバー付きの一覧の1件の形にする。 */
 export const toArticleDraft = (

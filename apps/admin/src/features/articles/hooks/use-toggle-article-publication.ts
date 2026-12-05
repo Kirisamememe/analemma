@@ -61,17 +61,11 @@ export const useToggleArticlePublication = ({
 
       const { article } = result;
 
-      if (article.status !== "draft") {
-        const nextStatus = article.status;
-
-        await update<ArticlesOutput>(ARTICLES_QUERY_KEY, ({ articles }) => ({
-          articles: articles.map((item) =>
-            item.id === id
-              ? { ...article, status: nextStatus, cover: item.cover }
-              : item,
-          ),
-        }));
-      }
+      await update<ArticlesOutput>(ARTICLES_QUERY_KEY, ({ articles }) => ({
+        articles: articles.map((item) =>
+          item.id === id ? { ...article, cover: item.cover } : item,
+        ),
+      }));
 
       restore?.();
       showToast({

@@ -1,0 +1,190 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "00f89a4f-7ae5-49de-92a0-2bd88e3297e1",
+  "prevIds": [
+    "d5deff6b-4148-42b9-ab89-57a99c618c24"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "article"
+      ],
+      "writes": [
+        "s|uq|public.article.article_slug_key",
+        "n|uq|public.article.article_slug_key",
+        "e|uq|public.article.article_slug_key",
+        "n|con|public.article.article_slug_key",
+        "n|rel|public.article_slug_key"
+      ],
+      "reads": [
+        "n|tbl|public.article",
+        "n|sch|public",
+        "e|col|public.article.slug"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.article.slug"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "article",
+        "slug"
+      ],
+      "writes": [
+        "s|colprop|public.article.slug.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.article",
+        "n|sch|public",
+        "n|col|public.article.slug"
+      ],
+      "sqlHash": "29e8ef8024bb0f71"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "article",
+        "title"
+      ],
+      "writes": [
+        "s|colprop|public.article.title.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.article",
+        "n|sch|public",
+        "n|col|public.article.title"
+      ],
+      "sqlHash": "ec18cd75bbb00330"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "article",
+        "datetime"
+      ],
+      "writes": [
+        "s|colprop|public.article.datetime.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.article",
+        "n|sch|public",
+        "n|col|public.article.datetime"
+      ],
+      "sqlHash": "35f973ebdddf67d8"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "article",
+        "article_slug_not_draft_idx"
+      ],
+      "writes": [
+        "s|idx|public.article_slug_not_draft_idx",
+        "n|idx|public.article_slug_not_draft_idx",
+        "e|idx|public.article_slug_not_draft_idx",
+        "n|rel|public.article_slug_not_draft_idx"
+      ],
+      "reads": [
+        "n|tbl|public.article",
+        "n|sch|public",
+        "n|col|public.article.slug"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "article"
+      ],
+      "writes": [
+        "s|ck|public.article.article_draft_fields_check",
+        "n|ck|public.article.article_draft_fields_check",
+        "e|ck|public.article.article_draft_fields_check",
+        "n|con|public.article.article_draft_fields_check"
+      ],
+      "reads": [
+        "n|tbl|public.article",
+        "n|sch|public",
+        "n|col|public.article.status",
+        "n|col|public.article.slug",
+        "n|col|public.article.title",
+        "n|col|public.article.datetime"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "article",
+        "name": "article_slug_not_draft_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "slug",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"status\" <> 'draft'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "article",
+        "name": "article_draft_fields_check",
+        "value": "\"status\" = 'draft' or (\"slug\" is not null and \"title\" is not null and \"datetime\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"article\",\"article_slug_key\"]"
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"article\",\"slug\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"article\",\"title\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"article\",\"datetime\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}

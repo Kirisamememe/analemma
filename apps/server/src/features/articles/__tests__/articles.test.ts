@@ -36,7 +36,7 @@ const articleInput = (
   ...patch,
 });
 
-test("記事を下書きで作成し、取得・slug 重複・不正入力を扱えること", async () => {
+test("記事を下書きで作成し、取得・不正入力を扱えること", async () => {
   await using server = await createTestClient();
   const api = server.client.admin.articles;
 
@@ -68,16 +68,11 @@ test("記事を下書きで作成し、取得・slug 重複・不正入力を扱
 
   expect(await api.get({ id: created.id })).toEqual(created);
   expect(await catchErrorCode(api.get({ id: MISSING_ID }))).toBe("NOT_FOUND");
-  expect(
-    await catchErrorCode(
-      api.create(
-        articleInput({ slug: "first-note", title: "別の記事", body: "本文" }),
-      ),
-    ),
-  ).toBe("SLUG_TAKEN");
 
   for (const invalid of [
-    articleInput({ slug: "Bad_Slug" }),
+    articleInput({ slug: "" }),
+    articleInput({ slug: "a".repeat(101) }),
+    articleInput({ slug: "改行\nあり" }),
     articleInput({ title: "   " }),
     articleInput({ title: "改行\nあり" }),
     articleInput({ datetime: "2026-13-01T00:00:00Z" }),
@@ -186,15 +181,6 @@ test("書き換えは内容が変わったときだけ updatedAt を進め、nul
 
   const first = await api.create(
     articleInput({ slug: "first", title: "最初の題", body: "本文" }),
-  );
-
-  const second = await api.create(
-    articleInput({
-      slug: "second",
-      title: "次の題",
-      datetime: "2026-12-02T00:00:00.000Z",
-      body: "本文",
-    }),
   );
 
   set(new Date("2026-12-01T01:00:00.000Z"));
@@ -306,20 +292,6 @@ test("書き換えは内容が変わったときだけ updatedAt を進め、nul
 
     expect(updated.updatedAt).toBe(expectedAt);
   }
-
-  expect(
-    await catchErrorCode(
-      api.update({
-        id: first.id,
-        ...articleInput({
-          slug: second.slug,
-          title: "新しい題",
-          datetime: "2026-12-03T00:00:00.000Z",
-          body: "# 見出し",
-        }),
-      }),
-    ),
-  ).toBe("SLUG_TAKEN");
 
   expect(
     await catchErrorCode(

@@ -31,6 +31,16 @@ describe("使える API と書き方", () => {
       rule: "eslint(no-restricted-imports)",
     },
     {
+      label: "管理画面の components での Dexie の import",
+      file: "apps/admin/src/components/uses-dexie.ts",
+      rule: "eslint(no-restricted-imports)",
+    },
+    {
+      label: "管理画面の画面のコードでの Dexie の import",
+      file: "apps/admin/src/routes/uses-dexie.ts",
+      rule: "eslint(no-restricted-imports)",
+    },
+    {
       label: "管理画面の画面のコードでの lucide-react の import",
       file: "apps/admin/src/routes/uses-lucide.tsx",
       rule: "eslint(no-restricted-imports)",
@@ -306,6 +316,20 @@ describe("ui の package の import", () => {
     "tv.ts",
   ])("%s の、その場所のライブラリの import を通すこと", (file) => {
     const { diagnostics } = lintFixture(`valid/packages/ui/src/${file}`);
+
+    expect(
+      diagnostics.filter(
+        ({ code }) => code === "eslint(no-restricted-imports)",
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe("管理画面の local-store の import", () => {
+  test("local-store の、Dexie の import を通すこと", () => {
+    const { diagnostics } = lintFixture(
+      "valid/apps/admin/src/local-store/database.ts",
+    );
 
     expect(
       diagnostics.filter(

@@ -135,6 +135,19 @@ describe("DraftShelf", () => {
     expect(screen.queryByText("フィルム")).toBeNull();
   });
 
+  test("タイトルの無い下書きは、無題として出す", async () => {
+    const { routes } = createArticleRoutes({
+      articles: [{ title: null, datetime: "2026-12-03T01:24:00Z" }],
+    });
+
+    render(<Shelf />, await setUp(routes));
+
+    expect(await screen.findByRole("link", { name: "無題" })).toBeDefined();
+    expect(
+      screen.getByRole("button", { name: "「無題」の操作" }),
+    ).toBeDefined();
+  });
+
   test("メニューから非公開として保存すると、下書きを棚から外して記事の一覧に移し、知らせる", async () => {
     const { routes } = createServer();
     const { calls, wrapper } = await setUp(routes);
@@ -362,8 +375,9 @@ describe("DraftShelf", () => {
     await screen.findByRole("link", { name: "冬至の夜" });
 
     const rendered = (titles: readonly string[]) =>
-      card.mock.calls.filter(([props]) => titles.includes(props.draft.title))
-        .length;
+      card.mock.calls.filter(([props]) =>
+        titles.includes(props.draft.title ?? ""),
+      ).length;
 
     const others = rendered(["二台のカメラ", "朝の散歩"]);
 

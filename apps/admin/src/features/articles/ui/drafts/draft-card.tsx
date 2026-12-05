@@ -86,7 +86,7 @@ const DraftCardContent = ({
   const locale = useLocale();
   const linkRef = useRef<HTMLAnchorElement>(null);
   const style = draftCard({ wide });
-  const { title } = draft;
+  const title = draft.title ?? t("articles.untitled");
   const { pinned } = splitPinnedTags(draft.tags, pinnedTagIds);
   const cover = wide ? coverSourceOf(draft.cover) : undefined; // 広くないカードは、カバーを出さない
 

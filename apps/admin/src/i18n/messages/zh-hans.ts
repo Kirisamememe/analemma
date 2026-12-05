@@ -486,6 +486,7 @@ export const zhHans = {
   "articles.savedUnpublished": "已将“{{title}}”保存为未公开。",
   "articles.saveUnpublishedFailed": "无法将“{{title}}”保存为未公开，请重试。",
   "articles.newArticleTitle": "新文章",
+  "articles.untitled": "无标题",
   "articles.gone": "“{{title}}”已不存在。已重新加载列表。",
   "articles.unpublished": "未公开",
   "articles.publish": "公开",

@@ -131,6 +131,15 @@ export const UI_LIBRARY_PATTERNS: readonly RestrictedPattern[] = [
   },
 ];
 
+/** `apps/admin/src/local-store/` の中でだけ使う、ブラウザの保存先のライブラリ。 */
+export const LOCAL_STORE_PATTERNS: readonly RestrictedPattern[] = [
+  {
+    group: ["dexie", "dexie/*"],
+    message:
+      "Dexie は apps/admin/src/local-store/ の中でだけ使います。ほかの場所は local-store の関数を使います。",
+  },
+];
+
 /** merge の設定を入れていない、tailwind-variants の入口。 */
 export const VARIANT_LIBRARY_PATTERNS: readonly RestrictedPattern[] = [
   {
@@ -159,7 +168,7 @@ export const ADMIN_FEATURE_PATTERNS: readonly RestrictedPattern[] = [
       "!@/**",
     ],
     message:
-      "管理画面の features で import できるのは、React・@analemma/contract・@analemma/ui・相対パスか @/ で指定する管理画面内のモジュールだけです。訳・API・認証器・server の状態は src/i18n/ と src/api/ の部品を、画面の部品は @analemma/ui の部品を通して使います。Node と Bun の API は使いません。",
+      "管理画面の features で import できるのは、React・@analemma/contract・@analemma/ui・相対パスか @/ で指定する管理画面内のモジュールだけです。訳・API・認証器・server の状態は src/i18n/ と src/api/ の部品を、ブラウザの中の保存先は src/local-store/ の部品を、画面の部品は @analemma/ui の部品を通して使います。Node と Bun の API は使いません。",
   },
 ];
 

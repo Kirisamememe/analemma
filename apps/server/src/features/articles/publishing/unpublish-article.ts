@@ -1,38 +1,32 @@
-import { lockArticle } from "@/features/articles/editing/queries/save-article.query";
-import { setPublished } from "@/features/articles/publishing/queries/set-published.query";
-import { readArticleTags } from "@/features/articles/queries/articles.query";
-import { toArticleSummary } from "@/features/articles/to-article";
+import { changeListing } from "@/features/articles/publishing/change-listing";
 import { adminProcedures } from "@/procedures";
 
 /** 記事を非公開に戻す procedure。 */
 export const unpublishArticle = adminProcedures.articles.unpublish.handler(
   async ({ context, errors, input }) => {
-    const updated = await context.db.transaction(async (tx) => {
-      const existing = await lockArticle(tx, input.id);
-
-      if (existing === undefined) return undefined;
-
-      const tags = await readArticleTags(tx, existing.id);
-
-      const row = await setPublished(tx, {
-        id: existing.id,
+    const result = await context.db.transaction((tx) =>
+      changeListing(tx, {
+        id: input.id,
         published: false,
         now: context.clock.now(),
-      });
+      }),
+    );
 
-      return row === undefined ? undefined : toArticleSummary(row, tags);
-    });
+    switch (result._tag) {
+      case "Missing":
+        throw errors.NOT_FOUND();
+      case "Incomplete":
+        throw errors.INCOMPLETE_ARTICLE({ data: { fields: result.fields } });
+      case "SlugTaken":
+        throw errors.SLUG_TAKEN();
+      case "Changed":
+        context.logger.write({
+          level: "info",
+          message: "記事を非公開に戻した",
+          details: { articleId: result.article.id },
+        });
 
-    if (updated === undefined) {
-      throw errors.NOT_FOUND();
+        return result.article;
     }
-
-    context.logger.write({
-      level: "info",
-      message: "記事を非公開に戻した",
-      details: { articleId: updated.id },
-    });
-
-    return updated;
   },
 );
