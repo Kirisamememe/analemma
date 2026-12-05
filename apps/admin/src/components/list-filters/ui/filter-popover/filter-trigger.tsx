@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
+import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 import { tv } from "@analemma/ui/tv";
 
 import { FilterSummary, type FilterSummaryItem } from "./filter-summary";
@@ -29,7 +30,7 @@ export const FilterTrigger = ({
     <span aria-hidden="true" className={triggerIcon()}>
       <Icon name="funnel" size="sm" />
     </span>
-    <span className="sr-only">{label}</span>
+    <VisuallyHidden>{label}</VisuallyHidden>
     <FilterSummary activeLabel={activeLabel} items={summary} />
   </Button>
 );

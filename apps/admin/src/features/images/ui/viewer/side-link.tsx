@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Link } from "@analemma/ui/primitives/navigation";
+import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 
 import type { Neighbor } from "./image-viewer";
 import { viewerStyle as style } from "./viewer-styles";
@@ -51,7 +52,7 @@ export const SideLink = ({
     >
       <span className={style.control()}>
         <Icon name={icon} size="lg" />
-        <span className="sr-only">{label}</span>
+        <VisuallyHidden>{label}</VisuallyHidden>
       </span>
     </Link>
   </span>

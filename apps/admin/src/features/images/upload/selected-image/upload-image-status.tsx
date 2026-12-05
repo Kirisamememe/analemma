@@ -5,6 +5,7 @@ import { Badge } from "@analemma/ui/primitives/badge";
 import { Button } from "@analemma/ui/primitives/button";
 import { Link } from "@analemma/ui/primitives/navigation";
 import { Tooltip } from "@analemma/ui/primitives/overlays";
+import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 
 import type { ImageUpload } from "../logic/image-uploads";
 import {
@@ -51,20 +52,16 @@ export const UploadImageStatus = ({
             <Text as="span" truncate variant="label">
               {upload.file.name}
             </Text>
-            <span className="sr-only">{t("imageUpload.showImage")}</span>
+            <VisuallyHidden>{t("imageUpload.showImage")}</VisuallyHidden>
           </Link>
         ) : (
-          <div className="min-w-0">
-            <Text truncate variant="label">
-              {upload.file.name}
-            </Text>
-          </div>
+          <Text truncate variant="label">
+            {upload.file.name}
+          </Text>
         )}
-        <div className="shrink-0">
-          <Badge variant="soft" tone={toProgressTone(upload.status)}>
-            {t(toStatusLabel(upload.status))}
-          </Badge>
-        </div>
+        <Badge variant="soft" tone={toProgressTone(upload.status)}>
+          {t(toStatusLabel(upload.status))}
+        </Badge>
         {action !== "none" && (
           <Tooltip label={t("imageUpload.retry")}>
             <Button

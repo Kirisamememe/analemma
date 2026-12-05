@@ -60,6 +60,14 @@ Vite は `resolve.tsconfigPaths` で `paths` を読み、本番のビルド・�
 - デザインシステムの部品を直に使うことは止めない。知識を持ち込む場所だけが、包む部品を通る。
 - **行き先**:デザインシステムの `Link` は、行き先を文字列で受ける。route のパスを知っているのは `routes/` なので、`routes/` が型付きで作る。画面に直に書くリンクは `RouteLink`(`src/routes/navigation/`。TanStack Router の `createLink` で、`to` と `params` を route の型で受ける)を使い、値として下へ渡す行き先は `router.buildLocation(…).href` で作る。無い route と、`params` の書き漏れは、型検査で落ちる。features は、行き先を props で受け取り、デザインシステムの部品にそのまま渡す。`RouteLink` は、router が作った `href` だけをデザインシステムの `Link` に渡す。移る処理は、今までどおり `UiProvider` に渡した関数が受け持つ(router のクリックの処理は使わない)。
 
+## ui/ と業務部品
+
+`features/*/ui/`・`components/*/ui/` には、その feature の見た目を決める部品を置き、ui/ の外には、データと操作をつないで画面を組み立てる業務部品を置く(ユーザーが決めた)。
+
+- 分けるのは、状態を持つかどうかではなく、何を知っているかと、見た目を書くか。開閉・hover・測った大きさのように ui/ の中で閉じた状態は、見た目の一部なので ui/ の部品が持つ。
+- ui/ の部品は、props で受けた値と関数・訳・表示用の純粋な関数だけを使う。業務部品は query・フォーム・router・focus の受け渡しを扱い、見た目は部品の props で選ぶだけにして、class も `style` も書かない(lint で止まる)。見た目の調整と業務の処理が同じファイルに混ざると、どちらを直すときも、もう片方を読まなければならない。
+- class が要らず、データにも触れない部品は、使う業務部品の隣に置き、class が要るようになったら ui/ に移す。決まりに反しない部品を置き直す手間を出さないため。
+
 ## hook・純粋な関数・server の API を呼ぶ処理の置き場所
 
 `features/`・`components/` と `packages/ui/` では、ファイルを役割ごとのフォルダに分ける(ユーザーが決めた。`project/admin-module-location` で止まる)。部品と、それと一緒に変わる処理を同じ場所からたどれ、フォルダの名前で、React なしでテストできるものと server を呼ぶものが分かる。

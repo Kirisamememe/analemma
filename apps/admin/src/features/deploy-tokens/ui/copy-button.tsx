@@ -1,5 +1,6 @@
 import type { ReactNode, Ref } from "react";
 
+import { Announcement } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { tv } from "@analemma/ui/tv";
@@ -62,9 +63,9 @@ export const CopyButton = ({
           </span>
         </span>
       </Button>
-      <output className="sr-only">
+      <Announcement>
         {result !== undefined && t(ANNOUNCEMENTS[result])}
-      </output>
+      </Announcement>
     </>
   );
 };

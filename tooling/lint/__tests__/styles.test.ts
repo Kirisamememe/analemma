@@ -3,37 +3,15 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { COLOR_USAGE, TEXT_PAIRS } from "../config/admin-classes";
-import { lintFixture, ruleIdsOf } from "../fixture-lint";
+import {
+  diagnosticsOf,
+  type Expected,
+  lintFixture,
+  ruleIdsOf,
+} from "../fixture-lint";
 
 const RESTRICTED = "better-tailwindcss(no-restricted-classes)";
 const BOUNDARY = "project(styling-boundary)";
-
-/** 診断を出した行と、文言の始まり。 */
-type Expected = [line: number, phrase: string];
-
-/** fixture の診断を読む対象。 */
-type Query = {
-  /** fixture のフォルダから数えたパス。 */
-  readonly file: string;
-  /** 診断を出したルールの ID。 */
-  readonly rule: string;
-};
-
-const diagnosticsOf = (
-  { file, rule }: Query,
-  expected: readonly Expected[],
-): Expected[] => {
-  const phrases = new Map(expected.map(([line, phrase]) => [line, phrase]));
-
-  return lintFixture(file)
-    .diagnostics.filter((diagnostic) => diagnostic.code === rule)
-    .map(({ line, message }): Expected => {
-      const phrase = phrases.get(line) ?? "";
-
-      return [line, message.startsWith(phrase) ? phrase : message];
-    })
-    .toSorted(([left], [right]) => left - right);
-};
 
 describe("デザインシステムの部品の class", () => {
   const file = "invalid/packages/ui/src/restricted-classes.tsx";
@@ -281,110 +259,6 @@ describe("class を探す場所", () => {
         expected,
       ),
     ).toEqual(expected);
-  });
-});
-
-describe("管理画面の画面のコードの class", () => {
-  const file = "invalid/apps/admin/src/routes/styled-screen.tsx";
-
-  test("決めた class の外に、class ごとに診断を出すこと", () => {
-    const expected: Expected[] = [
-      [5, "画面のコードは"],
-      [5, "画面のコードは"],
-    ];
-
-    expect(diagnosticsOf({ file, rule: RESTRICTED }, expected)).toEqual(
-      expected,
-    );
-  });
-
-  test("式の className と、style と、spread に診断を出すこと", () => {
-    const expected: Expected[] = [
-      [6, "画面のコードの className"],
-      [7, "style は ui/ の部品"],
-      [8, "JSX の props に spread できるのは"],
-    ];
-
-    expect(diagnosticsOf({ file, rule: BOUNDARY }, expected)).toEqual(expected);
-  });
-
-  test("部品の story でも、画面のコードと同じく、決めた class の外と style に診断を出すこと", () => {
-    const stories = "invalid/apps/storybook/src/ui/styled.stories.tsx";
-
-    const classes: Expected[] = [
-      [3, "画面のコードは"],
-      [3, "画面のコードは"],
-    ];
-
-    const boundary: Expected[] = [[5, "style は ui/ の部品"]];
-
-    expect(diagnosticsOf({ file: stories, rule: RESTRICTED }, classes)).toEqual(
-      classes,
-    );
-    expect(diagnosticsOf({ file: stories, rule: BOUNDARY }, boundary)).toEqual(
-      boundary,
-    );
-  });
-
-  test("色の見本でも、色ごとの決まりのほか(任意の値・文字の役割・面の不透明度)には診断を出すこと", () => {
-    const expected: Expected[] = [
-      [4, "任意の値"],
-      [5, "文字の大きさと太さは"],
-      [6, "面の色"],
-    ];
-
-    expect(
-      diagnosticsOf(
-        {
-          file: "invalid/packages/ui/src/specimens/loose.tsx",
-          rule: RESTRICTED,
-        },
-        expected,
-      ),
-    ).toEqual(expected);
-  });
-
-  test("feature の ui/ の外では、部品の class に診断を出すこと", () => {
-    const expected: Expected[] = [
-      [2, "画面のコードは"],
-      [2, "画面のコードは"],
-      [2, "画面のコードは"],
-    ];
-
-    expect(
-      diagnosticsOf(
-        {
-          file: "invalid/apps/admin/src/features/pages/page-screen.tsx",
-          rule: RESTRICTED,
-        },
-        expected,
-      ),
-    ).toEqual(expected);
-  });
-
-  test("components の部品の ui/ の外では、部品の class に診断を出すこと", () => {
-    const expected: Expected[] = [
-      [2, "画面のコードは"],
-      [2, "画面のコードは"],
-      [2, "画面のコードは"],
-    ];
-
-    expect(
-      diagnosticsOf(
-        {
-          file: "invalid/apps/admin/src/components/images/styled-section.tsx",
-          rule: RESTRICTED,
-        },
-        expected,
-      ),
-    ).toEqual(expected);
-  });
-
-  test("components の部品の ui/ では、部品の class に診断を出さないこと", () => {
-    expect(
-      lintFixture("valid/apps/admin/src/components/images/ui/image-frame.tsx")
-        .diagnostics,
-    ).toEqual([]);
   });
 });
 

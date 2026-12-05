@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
 
-import { LoadingState } from "@analemma/ui/patterns";
+import { Announcement, LoadingState } from "@analemma/ui/patterns";
 import { Notice } from "@analemma/ui/primitives/notice";
 
 import { useKind } from "../kinds/hooks/use-kind";
 import { DeletePageModule } from "./frame/delete-page-module";
-import { EditorReadyAnnouncement } from "./frame/editor-ready-announcement";
 import { TitledSection } from "./frame/titled-section";
 import { PageModuleEditor } from "./page-module-editor";
 import {
@@ -48,10 +47,7 @@ export const EditPageModuleSection = ({
   const isReady = page !== undefined && kind._tag === "Loaded";
 
   const announcement = (
-    <EditorReadyAnnouncement
-      ready={isReady}
-      message={t("pageModuleEditor.editReady")}
-    />
+    <Announcement>{isReady && t("pageModuleEditor.editReady")}</Announcement>
   );
 
   if (page !== undefined && kind._tag === "Loaded") {

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
@@ -51,7 +52,7 @@ export const ArticleDate = ({ datetime }: Props): ReactNode => {
       >
         {formatDayNumber(locale, datetime)}
       </span>
-      <span className="sr-only">{formatMonthDay(locale, datetime)}</span>
+      <VisuallyHidden>{formatMonthDay(locale, datetime)}</VisuallyHidden>
     </time>
   );
 };

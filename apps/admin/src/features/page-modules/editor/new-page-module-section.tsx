@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
 
 import { Stack } from "@analemma/ui/layout";
-import { LoadingState } from "@analemma/ui/patterns";
+import { Announcement, LoadingState } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
 import { Notice } from "@analemma/ui/primitives/notice";
 
 import { useKind } from "../kinds/hooks/use-kind";
-import { EditorReadyAnnouncement } from "./frame/editor-ready-announcement";
 import { TitledSection } from "./frame/titled-section";
 import { PageModuleEditor } from "./page-module-editor";
 
@@ -39,10 +38,9 @@ export const NewPageModuleSection = ({
   const kind = useKind(name);
 
   const announcement = (
-    <EditorReadyAnnouncement
-      ready={kind._tag === "Loaded"}
-      message={t("pageModuleEditor.formReady")}
-    />
+    <Announcement>
+      {kind._tag === "Loaded" && t("pageModuleEditor.formReady")}
+    </Announcement>
   );
 
   if (kind._tag !== "Loaded") {

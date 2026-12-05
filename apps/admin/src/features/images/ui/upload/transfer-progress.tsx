@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
+
 import { carouselStyle } from "./carousel-styles";
 
 /** 送信済みの割合の表示に渡す値。 */
@@ -16,12 +18,9 @@ export const TransferProgress = ({
   label,
 }: TransferProgressProps): ReactNode => (
   <div className={carouselStyle().overlay()}>
-    <progress
-      className="sr-only"
-      aria-label={label}
-      max={100}
-      value={percent}
-    />
+    <VisuallyHidden>
+      <progress aria-label={label} max={100} value={percent} />
+    </VisuallyHidden>
     <svg
       aria-hidden="true"
       className="size-8"

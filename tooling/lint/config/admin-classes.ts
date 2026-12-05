@@ -98,7 +98,6 @@ export const SCREEN_CLASSES = [
   "shrink-0",
   "min-w-0",
   "truncate",
-  "sr-only",
 ] as const;
 
 const COLORS = Object.keys(COLOR_USAGE).toSorted(
@@ -224,6 +223,12 @@ const SCREEN_RESTRICTION: Restriction = {
   message: `画面のコードは、並べ方・文字・色の class を書かず、ui/ の部品と props を使います(書けるのは ${SCREEN_CLASSES.join("・")} だけ)。`,
 };
 
+const PLAIN_SR_ONLY: Restriction = {
+  pattern: "^sr-only$",
+  message:
+    "読み上げにだけ渡す中身は、sr-only を書かずに VisuallyHidden(@analemma/ui/primitives/visually-hidden)で包みます。変わるたびに読み上げに伝える知らせは Announcement を使います。",
+};
+
 const restrictClasses = (
   restrict: readonly Restriction[],
 ): [AllowWarnDeny, RestrictOptions] => ["error", { restrict }];
@@ -239,6 +244,12 @@ const uiClassRestrictions = (file: string): readonly Restriction[] => [
     ? []
     : [LINE_STRONG_OUTSIDE_PRIMITIVES]),
   borderRestriction(BORDER_CLASSES[file]),
+  ...(file.startsWith(UI_SOURCE) ? [] : [PLAIN_SR_ONLY]),
+];
+
+const ADMIN_UI = [
+  "**/apps/admin/src/features/*/ui/**",
+  "**/apps/admin/src/components/*/ui/**",
 ];
 
 const ADMIN_SOURCES = ["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs"];
@@ -270,17 +281,27 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
     },
   },
   {
-    files: [
-      "**/packages/ui/src/**",
-      "**/apps/admin/src/features/*/ui/**",
-      "**/apps/admin/src/components/*/ui/**",
-    ],
+    files: ["**/apps/admin/src/features/**", "**/apps/admin/src/components/**"],
+    rules: {
+      "project/styling-boundary": ["error", { area: "unstyled" }],
+    },
+  },
+  {
+    files: ["**/packages/ui/src/**", ...ADMIN_UI],
     rules: {
       "better-tailwindcss/no-restricted-classes": restrictClasses(
         uiClassRestrictions(UI_SOURCE),
       ),
       "project/styling-boundary": ["error", { area: "ui" }],
       "project/max-classes-per-string": ["error", { max: 8 }],
+    },
+  },
+  {
+    files: ADMIN_UI,
+    rules: {
+      "better-tailwindcss/no-restricted-classes": restrictClasses(
+        uiClassRestrictions("apps/admin/src/"),
+      ),
     },
   },
   {

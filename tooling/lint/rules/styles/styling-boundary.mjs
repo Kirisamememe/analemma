@@ -180,6 +180,16 @@ const checkScreen = (context, node) => {
   }
 };
 
+const checkUnstyled = (context, node) => {
+  const name = attributeName(node);
+
+  if (name === "style") {
+    context.report({ node, messageId: "styleOutsideUi" });
+  } else if (name !== undefined && CLASS_ATTRIBUTE.test(name)) {
+    context.report({ node, messageId: "classOutsideUi" });
+  }
+};
+
 const checkUi = (context, node) => {
   const name = attributeName(node);
 
@@ -217,12 +227,14 @@ const checkUi = (context, node) => {
   }
 };
 
+const CHECKS = { screen: checkScreen, unstyled: checkUnstyled, ui: checkUi };
+
 const stylingBoundary = {
   meta: {
     type: "problem",
     docs: {
       description:
-        "画面のコードでは式の className と style を止め、ui/ では className を検査できる形に、style を CSS 変数だけに限る。どちらでも、中身を検査できない JSX の props の spread を止める。",
+        "画面のコードでは式の className と style を、features と components の ui/ の外では className と style のすべてを止め、ui/ では className を検査できる形に、style を CSS 変数だけに限る。どちらでも、中身を検査できない JSX の props の spread を止める。",
     },
     schema: [
       {
@@ -230,13 +242,15 @@ const stylingBoundary = {
         additionalProperties: false,
         required: ["area"],
         properties: {
-          area: { enum: ["screen", "ui"] },
+          area: { enum: ["screen", "unstyled", "ui"] },
         },
       },
     ],
     messages: {
       dynamicClassName:
         "画面のコードの className には、文字列のリテラルだけを渡します。式を渡すと、class の検査をすり抜けます。見た目を変えるときは、ui/ の部品の props を使います。",
+      classOutsideUi:
+        "features と components の ui/ の外では、class を書きません。見た目は packages/ui の部品の props で選び、class が要るなら ui/ に部品を置きます。",
       uncheckedClassName:
         "部品の className には、文字列のリテラルか、tv などの関数の呼び出し(render props なら、呼び出しを返す関数)を渡します。変数や条件の式を渡すと、class の検査をすり抜けます。",
       spread:
@@ -252,7 +266,7 @@ const stylingBoundary = {
   /** JSX の属性を、場所ごとの決まりで確かめる。 */
   create(context) {
     const [{ area }] = context.options;
-    const check = area === "ui" ? checkUi : checkScreen;
+    const check = CHECKS[area];
 
     return {
       JSXAttribute(node) {

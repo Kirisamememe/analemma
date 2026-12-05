@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Text } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Icon, MediaLabel, Spinner } from "@analemma/ui/primitives/graphics";
+import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 
 import {
   type DeliveryImages,
@@ -70,7 +71,7 @@ export const ImageTileBody = ({
   const distinctAlt = alt && alt !== title ? alt : undefined;
 
   const hiddenAlt = distinctAlt && (
-    <span className="sr-only">{distinctAlt}</span>
+    <VisuallyHidden>{distinctAlt}</VisuallyHidden>
   );
 
   const imageAlt = distinctAlt ?? "";
