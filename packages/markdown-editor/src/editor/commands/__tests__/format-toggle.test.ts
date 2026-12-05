@@ -3,24 +3,27 @@ import type { EditorState } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
 import { sceneOf, sceneState } from "../../../testing/editor-scene";
-import { type InlineMark, markToggle } from "../mark-toggle";
+import { formatToggle, type InlineFormat } from "../format-toggle";
 
-const toggled = (scene: string, mark: InlineMark): string | null => {
+const toggled = (scene: string, format: InlineFormat): string | null => {
   const state = sceneState(scene);
-  const spec = markToggle(state, mark);
+  const spec = formatToggle(state, format);
 
   return spec === null ? null : sceneOf(state.update(spec).state);
 };
 
 describe("書式で囲む", () => {
   test.each([
-    { mark: "strong", expected: "**«ab»**" },
-    { mark: "emphasis", expected: "*«ab»*" },
-    { mark: "strikethrough", expected: "~~«ab»~~" },
-    { mark: "code", expected: "`«ab»`" },
-  ] as const)("$mark で、選んだ文字を囲んだまま選ぶ", ({ mark, expected }) => {
-    expect(toggled("«ab»", mark)).toBe(expected);
-  });
+    { format: "strong", expected: "**«ab»**" },
+    { format: "emphasis", expected: "*«ab»*" },
+    { format: "strikethrough", expected: "~~«ab»~~" },
+    { format: "code", expected: "`«ab»`" },
+  ] as const)(
+    "$format で、選んだ文字を囲んだまま選ぶ",
+    ({ format, expected }) => {
+      expect(toggled("«ab»", format)).toBe(expected);
+    },
+  );
 
   test("両端の空白は、囲まない", () => {
     expect(toggled("« ab »", "strong")).toBe(" **«ab»** ");
@@ -43,37 +46,47 @@ describe("書式の記号を外す", () => {
     {
       name: "中身を選んでいる",
       scene: "**«ab»**",
-      mark: "strong",
+      format: "strong",
       expected: "«ab»",
     },
     {
       name: "記号ごと選んでいる",
       scene: "«**ab**»",
-      mark: "strong",
+      format: "strong",
       expected: "«ab»",
     },
-    { name: "カーソルだけ", scene: "**a‸b**", mark: "strong", expected: "a‸b" },
+    {
+      name: "カーソルだけ",
+      scene: "**a‸b**",
+      format: "strong",
+      expected: "a‸b",
+    },
     {
       name: "アンダースコアの斜体",
       scene: "_a‸b_",
-      mark: "emphasis",
+      format: "emphasis",
       expected: "a‸b",
     },
     {
       name: "取り消し線",
       scene: "~~a‸b~~",
-      mark: "strikethrough",
+      format: "strikethrough",
       expected: "a‸b",
     },
-    { name: "インラインコード", scene: "`a‸b`", mark: "code", expected: "a‸b" },
+    {
+      name: "インラインコード",
+      scene: "`a‸b`",
+      format: "code",
+      expected: "a‸b",
+    },
     {
       name: "重なった斜体は残す",
       scene: "***a‸b***",
-      mark: "strong",
+      format: "strong",
       expected: "*a‸b*",
     },
-  ] as const)("$name", ({ scene, mark, expected }) => {
-    expect(toggled(scene, mark)).toBe(expected);
+  ] as const)("$name", ({ scene, format, expected }) => {
+    expect(toggled(scene, format)).toBe(expected);
   });
 
   test("記号の外にあるカーソルでは、外さず囲む", () => {
@@ -120,7 +133,7 @@ describe("取り消し", () => {
       selection: { anchor: 0, head: 3 },
     }).state;
 
-    const spec = markToggle(selected, "strong");
+    const spec = formatToggle(selected, "strong");
 
     if (spec === null) {
       throw new Error("囲めません");

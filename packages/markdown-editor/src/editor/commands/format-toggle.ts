@@ -1,4 +1,3 @@
-import { isolateHistory } from "@codemirror/commands";
 import {
   type ChangeSpec,
   EditorSelection,
@@ -9,30 +8,24 @@ import type { SyntaxNode, Tree } from "@lezer/common";
 
 import type { Span } from "../../wysiwyg/looks/planning";
 import { wholeSyntaxTree } from "../markdown-language";
+import { commandSpec, LITERAL_BLOCKS } from "./command-spec";
 
 /** 行内の書式。 */
-export type InlineMark = "strong" | "emphasis" | "strikethrough" | "code";
+export type InlineFormat = "strong" | "emphasis" | "strikethrough" | "code";
 
-type Mark = {
+type Format = {
   /** 書式の範囲を表す構文木のノード。 */
   readonly node: string;
   /** 書式の記号。 */
   readonly marker: string;
 };
 
-const MARKS: Readonly<Record<InlineMark, Mark>> = {
+const FORMATS: Readonly<Record<InlineFormat, Format>> = {
   strong: { node: "StrongEmphasis", marker: "**" },
   emphasis: { node: "Emphasis", marker: "*" },
   strikethrough: { node: "Strikethrough", marker: "~~" },
   code: { node: "InlineCode", marker: "`" },
 };
-
-const BLOCKED = new Set([
-  "FencedCode",
-  "CodeBlock",
-  "HTMLBlock",
-  "CommentBlock",
-]);
 
 const LITERAL = new Set(["InlineCode", "URL"]);
 
@@ -115,55 +108,52 @@ const unwrap = (state: EditorState, node: SyntaxNode): TransactionSpec => {
 
   const set = state.changes(changes);
 
-  return {
+  return commandSpec({
     changes: set,
     selection: EditorSelection.single(set.mapPos(from, 1), set.mapPos(to, -1)),
-    annotations: isolateHistory.of("full"),
-    scrollIntoView: true,
-    userEvent: "input",
-  };
+  });
 };
 
 const longestRun = (text: string): number =>
   Math.max(0, ...(text.match(/`+/gv) ?? []).map(({ length }) => length));
 
-const wrap = (state: EditorState, { marker, node }: Mark): TransactionSpec => {
+const wrap = (
+  state: EditorState,
+  { marker, node }: Format,
+): TransactionSpec => {
   const { from, to } = trimmedRange(state);
   const text = state.sliceDoc(from, to);
-  const isCode = node === MARKS.code.node;
+  const isCode = node === FORMATS.code.node;
 
-  const mark =
+  const delimiter =
     isCode && text !== "" ? "`".repeat(longestRun(text) + 1) : marker;
 
   const pad = isCode && /^`|`$/v.test(text) ? " " : "";
-  const head = `${mark}${pad}`;
-  const tail = `${pad}${mark}`;
+  const head = `${delimiter}${pad}`;
+  const tail = `${pad}${delimiter}`;
 
-  return {
+  return commandSpec({
     changes: [
       { from, insert: head },
       { from: to, insert: tail },
     ],
     selection: EditorSelection.single(from + head.length, to + head.length),
-    annotations: isolateHistory.of("full"),
-    scrollIntoView: true,
-    userEvent: "input",
-  };
+  });
 };
 
 /** 選んだ範囲を、行内の書式で囲むか、囲まれていれば記号を外す変更を作る。 */
-export const markToggle = (
+export const formatToggle = (
   state: EditorState,
-  mark: InlineMark,
+  format: InlineFormat,
 ): TransactionSpec | null => {
   const range = trimmedRange(state);
   const tree = wholeSyntaxTree(state);
   const starts = chainAt(tree, { position: range.from, side: 1 });
   const ends = chainAt(tree, { position: range.to, side: -1 });
   const names = [...starts, ...ends].map(({ name }) => name);
-  const { node } = MARKS[mark];
+  const { node } = FORMATS[format];
 
-  if (names.some((name) => BLOCKED.has(name))) {
+  if (names.some((name) => LITERAL_BLOCKS.has(name))) {
     return null;
   }
 
@@ -175,8 +165,10 @@ export const markToggle = (
     return unwrap(state, existing);
   }
 
-  const isLiteral = mark !== "code" && names.some((name) => LITERAL.has(name));
+  const isLiteral =
+    format !== "code" && names.some((name) => LITERAL.has(name));
+
   const isCrossing = range.from !== range.to && !inSameContainer(starts, ends);
 
-  return isLiteral || isCrossing ? null : wrap(state, MARKS[mark]);
+  return isLiteral || isCrossing ? null : wrap(state, FORMATS[format]);
 };

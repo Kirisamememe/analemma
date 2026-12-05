@@ -32,9 +32,9 @@ import { wysiwygTables } from "../wysiwyg/tables/table-blocks";
 import { wysiwygLooks } from "../wysiwyg/wysiwyg-looks";
 import { wysiwygTheme } from "../wysiwyg/wysiwyg-theme";
 import { blockInsertion } from "./block-insertion";
+import { formatToggle, type InlineFormat } from "./commands/format-toggle";
 import { type HeadingLevel, headingChange } from "./commands/heading-change";
 import { type LinkInput, linkInsertion } from "./commands/link-insertion";
-import { type InlineMark, markToggle } from "./commands/mark-toggle";
 import { indentKeys } from "./indent-keys";
 import { markKeys } from "./mark-keys";
 import { markdownLanguage } from "./markdown-language";
@@ -67,7 +67,7 @@ export type MarkdownEditor = {
   /** 保存した本文を知らせる。 */
   readonly markSaved: (saved: string) => void;
   /** 選んだ範囲を行内の書式で囲むか、囲まれていれば記号を外す。 */
-  readonly toggleMark: (mark: InlineMark) => void;
+  readonly toggleFormat: (format: InlineFormat) => void;
   /** 選んだ範囲をリンクに置き換える。 */
   readonly insertLink: (input: LinkInput) => void;
   /** 最後に操作したエディタで選んでいる文字を返す。 */
@@ -265,8 +265,8 @@ export const createMarkdownEditor = ({
     markSaved: (text) => {
       saved.text = source.state.toText(text);
     },
-    toggleMark: (mark) => {
-      operate((state) => markToggle(state, mark));
+    toggleFormat: (format) => {
+      operate((state) => formatToggle(state, format));
     },
     insertLink: (input) => {
       operate((state) => linkInsertion(state, input));

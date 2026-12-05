@@ -1,5 +1,6 @@
-import { isolateHistory } from "@codemirror/commands";
 import type { EditorState, TransactionSpec } from "@codemirror/state";
+
+import { commandSpec } from "./command-spec";
 
 /** 挿入するリンク。 */
 export type LinkInput = {
@@ -27,11 +28,8 @@ export const linkInsertion = (
   const label = text.trim() === "" ? target : text.trim();
   const insert = `[${escapedLabel(label)}](${destination(target)})`;
 
-  return {
+  return commandSpec({
     changes: { from, to, insert },
     selection: { anchor: from + insert.length },
-    annotations: isolateHistory.of("full"),
-    scrollIntoView: true,
-    userEvent: "input",
-  };
+  });
 };
