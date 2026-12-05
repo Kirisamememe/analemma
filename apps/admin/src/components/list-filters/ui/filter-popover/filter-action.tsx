@@ -2,16 +2,6 @@ import type { ReactNode } from "react";
 
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
-import { tv } from "@analemma/ui/tv";
-
-const filterAction = tv({
-  slots: {
-    mark: "flex h-5 shrink-0 items-center text-fg-muted",
-    label: "min-w-0 grow wrap-anywhere",
-  },
-});
-
-const { mark, label } = filterAction();
 
 type FilterActionProps = {
   /** 文言の前に添えるアイコン。 */
@@ -38,9 +28,12 @@ export const FilterAction = ({
     isDisabled={isDisabled}
     onPress={onPress}
   >
-    <span aria-hidden="true" className={mark()}>
+    <span
+      aria-hidden="true"
+      className="flex h-5 shrink-0 items-center text-fg-muted"
+    >
       <Icon name={icon} />
     </span>
-    <span className={label()}>{children}</span>
+    <span className="min-w-0 grow wrap-anywhere">{children}</span>
   </Button>
 );

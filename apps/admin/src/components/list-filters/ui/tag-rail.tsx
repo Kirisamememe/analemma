@@ -6,26 +6,11 @@ import {
   useState,
 } from "react";
 
+import { merge } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
 import { Popover, Tooltip } from "@analemma/ui/primitives/overlays";
-import { tv } from "@analemma/ui/tv";
 
 const pixels = (value: string): number => Number(value.replace("px", "")) || 0;
-
-const rail = tv({
-  base: ["relative flex min-w-0 items-center gap-2 @max-sm:gap-1", "-mx-1 p-1"],
-  variants: { expanded: { true: "flex-wrap", false: "overflow-x-clip" } },
-});
-
-const chip = tv({
-  base: "inline-flex max-w-full min-w-0 shrink-0 *:max-w-full @max-sm:*:px-2",
-  variants: { hidden: { true: "invisible absolute inset-s-0 top-0" } },
-});
-
-const controls = tv({
-  base: "ms-auto inline-flex shrink-0 items-center gap-1",
-  variants: { hidden: { true: "invisible absolute inset-e-0 top-0" } },
-});
 
 type Props = {
   /** Popover を開くボタンの名前。 */
@@ -41,6 +26,9 @@ type Props = {
   /** 管理画面で決めた順のチップ。 */
   chips: readonly ReactElement[];
 };
+
+const chipClassName =
+  "inline-flex max-w-full min-w-0 shrink-0 *:max-w-full @max-sm:*:px-2";
 
 /** 先頭の一行からタグを選び、収まらないタグをその場で展開できる欄。 */
 export const TagRail = ({
@@ -122,15 +110,26 @@ export const TagRail = ({
   };
 
   return (
-    <section className={rail({ expanded })} aria-label={title} ref={attach}>
+    <section
+      className={merge(
+        "relative flex min-w-0 items-center gap-2 @max-sm:gap-1",
+        "-mx-1 p-1",
+        expanded ? "flex-wrap" : "overflow-x-clip",
+      )}
+      aria-label={title}
+      ref={attach}
+    >
       {chips.slice(0, cut).map((tag) => (
-        <span key={tag.key} className={chip()}>
+        <span key={tag.key} className={merge(chipClassName)}>
           {tag}
         </span>
       ))}
       <div
         ref={actions}
-        className={controls({ hidden: limit === null })}
+        className={merge(
+          "ms-auto inline-flex shrink-0 items-center gap-1",
+          limit === null && "invisible absolute inset-e-0 top-0",
+        )}
         inert={limit === null}
         aria-hidden={limit === null || undefined}
       >
@@ -171,7 +170,13 @@ export const TagRail = ({
         aria-hidden={!expanded || undefined}
       >
         {chips.slice(cut).map((tag) => (
-          <span key={tag.key} className={chip({ hidden: !expanded })}>
+          <span
+            key={tag.key}
+            className={merge(
+              chipClassName,
+              !expanded && "invisible absolute inset-s-0 top-0",
+            )}
+          >
             {tag}
           </span>
         ))}

@@ -5,13 +5,8 @@ import { SelectRoot } from "@analemma/ui/primitives/form-fields/choices/select/s
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { ListBoxPopover } from "@analemma/ui/primitives/overlays";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
-import { tv } from "@analemma/ui/tv";
 
 import { OrderRadio, type OrderOption } from "./order-radio";
-
-const group = tv({
-  base: "ms-auto inline-flex shrink-0 items-center gap-4 md:gap-2 @max-sm/conditions:hidden",
-});
 
 type Props<Value extends string> = {
   /** 選択肢のまとまりの名前。 */
@@ -54,7 +49,7 @@ export const ListOrder = <Value extends string>({
 
   return (
     <>
-      <fieldset className={group()}>
+      <fieldset className="ms-auto inline-flex shrink-0 items-center gap-4 md:gap-2 @max-sm/conditions:hidden">
         <VisuallyHidden as="legend">{label}</VisuallyHidden>
         <span className="text-fg-muted @max-md/conditions:hidden">
           <Icon name="arrow-down-wide-narrow" size="sm" />
