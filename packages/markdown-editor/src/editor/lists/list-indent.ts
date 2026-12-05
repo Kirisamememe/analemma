@@ -201,6 +201,19 @@ const shiftItems =
     return shifts.length > 0;
   };
 
+/** 項目の、2行目からの中の行を動かす変更を作る。 */
+export const bodyShift = (
+  state: EditorState,
+  { item, delta }: Omit<Shift, "column" | "content">,
+): Edit[] => {
+  const content = contentColumn(state, item);
+  const first = state.doc.lineAt(item.from);
+
+  return changesFor(state, { item, column: content, content, delta }).filter(
+    ({ from }) => from > first.to,
+  );
+};
+
 /** 選択にある箇条書きの項目を、中の行と一緒に、1つ深くする。 */
 export const indentListItem: StateCommand = shiftItems("deeper");
 

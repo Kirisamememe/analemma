@@ -1,9 +1,8 @@
 import { undo } from "@codemirror/commands";
-import { EditorState } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
 import { sceneOf, sceneState } from "../../../testing/editor-scene";
-import { markdownLanguage } from "../../markdown-language";
+import { publicTreeOf } from "../../../testing/public-tree";
 import { type ListKind, listToggle } from "../list-toggle";
 
 const toggled = (scene: string, kind: ListKind): string | null => {
@@ -11,18 +10,6 @@ const toggled = (scene: string, kind: ListKind): string | null => {
   const spec = listToggle(state, kind);
 
   return spec === null ? null : sceneOf(state.update(spec).state);
-};
-
-const toggledDoc = (doc: string, kind: ListKind): string | null => {
-  const state = EditorState.create({
-    doc,
-    extensions: [markdownLanguage.extension],
-    selection: { anchor: doc.length },
-  });
-
-  const spec = listToggle(state, kind);
-
-  return spec === null ? null : state.update(spec).state.sliceDoc();
 };
 
 describe("項目にする", () => {
@@ -117,20 +104,95 @@ describe("種類を変える", () => {
 
 describe("タスク", () => {
   test("タスクの印も、記号と一緒に外す", () => {
-    expect(toggledDoc("- [x] a", "task")).toBe("a");
+    expect(toggled("- [x] a‸", "task")).toBe("a‸");
   });
 
   test("タスクを、箇条書きと番号付きに変えると、印を取る", () => {
-    expect(toggledDoc("- [ ] a", "bullet")).toBe("- a");
-    expect(toggledDoc("- [x] a", "ordered")).toBe("1. a");
+    expect(toggled("- [ ] a‸", "bullet")).toBe("- a‸");
+    expect(toggled("- [x] a‸", "ordered")).toBe("1. a‸");
   });
 });
 
-describe("変えない行", () => {
-  test("項目の続きの行は、触らない", () => {
-    expect(toggled("«- a\n  b»", "ordered")).toBe("«1. a\n  b»");
+describe("入れ子", () => {
+  test.each([
+    {
+      name: "記号の幅が広がると、子の項目も中身の始まりまで動かす",
+      scene: "- a‸\n  - b",
+      kind: "ordered",
+      expected: "1. a‸\n   - b",
+    },
+    {
+      name: "記号の幅が狭まると、子の項目も中身の始まりまで寄せる",
+      scene: "1. a‸\n   - b",
+      kind: "bullet",
+      expected: "- a‸\n  - b",
+    },
+    {
+      name: "タスクの子の項目も動かす",
+      scene: "- [ ] a‸\n  - b",
+      kind: "ordered",
+      expected: "1. a‸\n   - b",
+    },
+    {
+      name: "続きの行は、項目にせず、中身の始まりに合わせて動かす",
+      scene: "«- a\n  b»",
+      kind: "ordered",
+      expected: "«1. a\n   b»",
+    },
+    {
+      name: "親と子を一緒に変えると、番号を深さごとに振る",
+      scene: "«- a\n  - b\n  - c\n- d»",
+      kind: "ordered",
+      expected: "«1. a\n   1. b\n   2. c\n2. d»",
+    },
+    {
+      name: "孫の項目も、親と子の幅の変わりを足して動かす",
+      scene: "«- a\n  - b\n    - c»",
+      kind: "ordered",
+      expected: "«1. a\n   1. b\n      1. c»",
+    },
+    {
+      name: "字下げの足りない続きの行は、動かさない",
+      scene: "- a‸\nb",
+      kind: "ordered",
+      expected: "1. a‸\nb",
+    },
+    {
+      name: "引用の中でも、記号の後ろで動かす",
+      scene: "> - a‸\n>   - b",
+      kind: "ordered",
+      expected: "> 1. a‸\n>    - b",
+    },
+  ] as const)("$name", ({ scene, kind, expected }) => {
+    expect(toggled(scene, kind)).toBe(expected);
   });
 
+  test.each([
+    { scene: "- a‸\n  - b", kind: "ordered" },
+    { scene: "10. a‸\n    - b", kind: "bullet" },
+  ] as const)(
+    "$scene を $kind に変えた後も、公開サイトと同じ解析器が、子を入れ子の項目として読む",
+    ({ scene, kind }) => {
+      const changed = toggled(scene, kind)?.replace("‸", "") ?? "";
+
+      expect(publicTreeOf(changed)).toMatchObject({
+        children: [
+          {
+            type: "list",
+            children: [
+              {
+                type: "listItem",
+                children: [{ type: "paragraph" }, { type: "list" }],
+              },
+            ],
+          },
+        ],
+      });
+    },
+  );
+});
+
+describe("変えない行", () => {
   test("コードブロックと表の中は、変えない", () => {
     expect(toggled("```\na‸\n```", "bullet")).toBeNull();
     expect(toggled("| a | b |\n| - | - |\n| c‸ | d |", "bullet")).toBeNull();
