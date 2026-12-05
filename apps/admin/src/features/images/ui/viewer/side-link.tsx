@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
+import { merge } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Link } from "@analemma/ui/primitives/navigation";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 
 import type { Neighbor } from "./image-viewer";
-import { viewerStyle as style } from "./viewer-styles";
 
 /** 画像の左右に重ねる、前後の画像へのリンクに渡す値。 */
 type SideLinkProps = {
@@ -30,7 +30,12 @@ export const SideLink = ({
   controlsVisible,
 }: SideLinkProps): ReactNode => (
   <span
-    className={style.side({ controlsVisible, className: style[place]() })}
+    className={merge(
+      "absolute inset-y-0 flex items-center px-3",
+      "opacity-0 transition focus-within:opacity-100 pointer-fine:group-hover:opacity-100",
+      controlsVisible ? "opacity-100" : "pointer-coarse:pointer-events-none",
+      place === "previous" ? "left-0" : "right-0",
+    )}
     onClickCapture={(event) => {
       if (
         disabled !== true &&
@@ -50,7 +55,14 @@ export const SideLink = ({
       ref={attach}
       navigation={{ disabled: disabled ?? false, open: onMove }}
     >
-      <span className={style.control()}>
+      <span
+        className={merge(
+          "flex size-control items-center justify-center rounded-full",
+          "bg-scrim/60 text-on-media outline outline-fg/20", // 暗い地の上でも画像の上でも、縁が見える
+          "transition group-hover:bg-scrim",
+          "group-focus-visible:bg-scrim group-focus-visible:outline-2 group-focus-visible:-outline-offset-2 group-focus-visible:outline-current",
+        )}
+      >
         <Icon name={icon} size="lg" />
         <VisuallyHidden>{label}</VisuallyHidden>
       </span>

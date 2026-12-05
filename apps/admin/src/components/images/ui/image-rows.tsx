@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from "react";
 
-import { rows } from "./image-rows-style";
+import { merge } from "@analemma/ui/merge";
 
 /** 画像の行に渡す値。 */
 type ImageRowsProps = {
@@ -24,7 +24,7 @@ export const ImageRows = ({
   <ul
     aria-busy={busy}
     aria-label={label}
-    className={rows().list()}
+    className={merge("flex flex-wrap gap-x-3 gap-y-6", "after:grow-999")}
     ref={listRef}
     role="list"
   >

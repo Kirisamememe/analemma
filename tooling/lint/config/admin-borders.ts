@@ -81,7 +81,7 @@ export const BORDER_CLASSES: Readonly<Record<string, readonly string[]>> = {
     "forced-colors:after:outline-line",
     "is-hovered:after:outline-fg/20",
   ],
-  "apps/admin/src/features/images/ui/viewer/viewer-styles.ts": [
+  "apps/admin/src/features/images/ui/viewer/side-link.tsx": [
     "outline",
     "outline-fg/20",
     "group-focus-visible:outline-2",

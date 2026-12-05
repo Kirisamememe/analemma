@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
+import { Stack, Text } from "@analemma/ui/layout";
+import { merge } from "@analemma/ui/merge";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Icon, MediaLabel, Spinner } from "@analemma/ui/primitives/graphics";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
@@ -10,7 +11,7 @@ import {
   toSrcSet,
   toTileSizes,
 } from "../logic/delivery-image";
-import { rows } from "./image-rows-style";
+import { ImageTileFrame } from "./image-tile-frame";
 
 /** 画像のタイルの中身に渡す値。 */
 export type ImageTileBodyProps = {
@@ -60,7 +61,6 @@ export const ImageTileBody = ({
 }: ImageTileBodyProps): ReactNode => {
   const [smallest] = images;
   const isUntitled = title === null;
-  const style = rows({ isUntitled, selectable: singleChoice });
 
   const missingIcon = isPending ? (
     <Spinner />
@@ -77,20 +77,31 @@ export const ImageTileBody = ({
   const imageAlt = distinctAlt ?? "";
 
   return (
-    <span className={style.body()}>
-      <span className={style.frame()}>
+    <Stack as="span" gap={2}>
+      <ImageTileFrame>
         {smallest === undefined ? (
-          <span className={style.missing()}>
+          <Stack
+            align="center"
+            as="span"
+            className={merge(
+              "absolute inset-0 justify-center",
+              "p-2 text-center text-fg-muted",
+            )}
+            gap={1}
+          >
             {missingIcon}
             <Text as="span" variant="caption">
               {missing}
             </Text>
             {hiddenAlt}
-          </span>
+          </Stack>
         ) : (
           <img
             alt={imageAlt}
-            className={style.image()}
+            className={merge(
+              "absolute inset-0 size-full object-cover object-focal",
+              singleChoice && "object-contain",
+            )}
             decoding="async"
             height={smallest.height}
             loading="lazy"
@@ -100,24 +111,44 @@ export const ImageTileBody = ({
             width={smallest.width}
           />
         )}
-        <span className={style.shade()} />
+        <span
+          className={merge(
+            "pointer-events-none absolute inset-0 bg-scrim/10 opacity-0 transition",
+            "group-is-hovered:opacity-100",
+            singleChoice && "group-hover:opacity-100",
+          )}
+        />
         {tagsId !== undefined && (
-          <span id={tagsId} aria-hidden="true" className={style.tags()}>
+          <span
+            id={tagsId}
+            aria-hidden="true"
+            className={merge(
+              "pointer-events-none absolute inset-x-2 top-2 flex flex-wrap gap-1",
+              "opacity-0 group-is-hovered:opacity-100 group-is-focus-shown:opacity-100 motion-safe:transition-opacity",
+            )}
+          >
             {tagNames?.map((name) => (
               <MediaLabel key={name}>{name}</MediaLabel>
             ))}
           </span>
         )}
-      </span>
-      <span className={style.caption()}>
-        <span className={style.heading()}>
-          <span className={style.title()} title={title ?? undefined}>
+      </ImageTileFrame>
+      <Stack as="span" className="w-0 min-w-full" gap={0}>
+        <span className="flex min-w-0 flex-wrap items-center gap-2">
+          <span
+            className={merge(
+              "w-8 max-w-fit min-w-0 grow truncate",
+              singleChoice && "group-has-checked:text-success",
+              isUntitled && "text-fg-muted",
+            )}
+            title={title ?? undefined}
+          >
             <Text as="span" variant={isUntitled ? "body" : "label"}>
               {title ?? untitled}
             </Text>
           </span>
           {badge !== undefined && (
-            <span className={style.badge()}>
+            <span className="flex max-w-full min-w-0 wrap-anywhere">
               <Badge tone={badgeTone}>{badge}</Badge>
             </span>
           )}
@@ -127,7 +158,7 @@ export const ImageTileBody = ({
             {date}
           </Text>
         )}
-      </span>
-    </span>
+      </Stack>
+    </Stack>
   );
 };

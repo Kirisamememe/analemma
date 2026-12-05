@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { viewerStyle as style } from "./viewer-styles";
+import { Stack } from "@analemma/ui/layout";
+import { merge } from "@analemma/ui/merge";
 
 const observeBar = (header: HTMLElement | null) => {
   if (header === null) return undefined;
@@ -39,11 +40,29 @@ export const ViewerFrame = ({
   actions,
   children,
 }: ViewerFrameProps): ReactNode => (
-  <div className={style.root()}>
-    <header ref={observeBar} data-top-bar="always" className={style.bar()}>
+  <Stack className="min-h-dvh bg-canvas scheme-dark md:h-dvh" gap={0}>
+    <header
+      ref={observeBar}
+      data-top-bar="always"
+      className={merge(
+        "sticky top-0 z-sticky short-viewport:static",
+        "flex min-h-nav-bar shrink-0 flex-wrap items-center justify-between",
+        "gap-x-3 gap-y-2 py-2",
+        "separator-b bg-surface px-4",
+      )}
+    >
       {back}
-      <div className={style.actions()}>{actions}</div>
+      <div
+        className={merge(
+          "ml-auto flex max-w-full flex-wrap items-center justify-end",
+          "gap-x-2 gap-y-4",
+        )}
+      >
+        {actions}
+      </div>
     </header>
-    <main className={style.content()}>{children}</main>
-  </div>
+    <Stack as="main" className="min-h-0 grow" gap={0}>
+      {children}
+    </Stack>
+  </Stack>
 );
