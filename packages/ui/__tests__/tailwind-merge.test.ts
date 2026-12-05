@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 
-import { merge, tv } from "@analemma/ui/tv";
+import { merge } from "@analemma/ui/merge";
+import { tv } from "@analemma/ui/tv";
 
 const css = (
   await Promise.all(

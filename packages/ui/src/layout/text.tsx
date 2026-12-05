@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
@@ -28,6 +29,8 @@ type TextProps = {
   truncate?: boolean;
   /** 中身の言語(画面と違うときだけ)。 */
   lang?: string;
+  /** 呼び出し元が足す class。 */
+  className?: ClassName | undefined;
   /** テキストの中身。 */
   children: ReactNode;
 };
@@ -40,13 +43,14 @@ export const Text = ({
   id,
   lang,
   truncate = false,
+  className,
   children,
 }: TextProps): ReactNode => (
   <Element
     className={tone({
       tone: color,
       truncate,
-      className: typography({ role: variant }),
+      className: [typography({ role: variant }), className],
     })}
     id={id}
     lang={lang}
