@@ -6,5 +6,4 @@ export const FLEX_COLUMN_PENDING: readonly string[] = [
   "apps/admin/src/features/articles/ui/row/article-row.tsx",
   "apps/admin/src/features/articles/ui/row/article-tags.tsx",
   "apps/admin/src/features/page-modules/ui/group-marker.tsx",
-  "apps/admin/src/features/page-modules/ui/image-field-panel.tsx",
 ];
