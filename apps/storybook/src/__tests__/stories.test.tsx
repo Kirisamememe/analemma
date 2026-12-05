@@ -104,6 +104,7 @@ import * as popover from "../ui/primitives/overlays/popover/popover.stories";
 import * as primitivesToast from "../ui/primitives/overlays/toast/toast.stories";
 import * as primitivesTooltip from "../ui/primitives/overlays/tooltip.stories";
 import * as primitivesSeparator from "../ui/primitives/separator.stories";
+import * as primitivesVisuallyHidden from "../ui/primitives/visually-hidden.stories";
 import * as specimensColors from "../ui/specimens/colors.stories";
 import * as specimensTypography from "../ui/specimens/typography.stories";
 
@@ -193,6 +194,7 @@ const MODULES = {
   "ui/primitives/form.stories.tsx": primitivesForm,
   "ui/primitives/notice.stories.ts": primitivesNotice,
   "ui/primitives/separator.stories.ts": primitivesSeparator,
+  "ui/primitives/visually-hidden.stories.tsx": primitivesVisuallyHidden,
   "ui/primitives/collections/reorderable-list.stories.tsx":
     primitivesReorderableList,
   "ui/primitives/collections/transition-item.stories.tsx":
