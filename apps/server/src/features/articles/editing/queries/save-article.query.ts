@@ -120,8 +120,8 @@ const updateArticle = async (
       summary,
       body,
       updatedAt: sql`case
-        when ${article.slug} is distinct from ${slug}
-          or ${article.title} is distinct from ${title}
+        when ${article.slug} is distinct from ${slug}::text
+          or ${article.title} is distinct from ${title}::text
           or ${article.datetime} is distinct from ${datetime}::timestamptz
           or ${article.coverImageId} is distinct from ${coverImageId}::uuid
           or ${article.summary} is distinct from ${summary}::text

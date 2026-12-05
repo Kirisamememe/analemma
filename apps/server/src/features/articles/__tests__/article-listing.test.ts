@@ -59,6 +59,32 @@ test("下書きは、slug・タイトル・日時が無くても、slug の書�
   ).toMatchObject({ slug: "taken", title: complete.title });
 });
 
+test("下書きの slug・タイトル・日時を null に戻せ、変えずに保存し直しても updatedAt は進まないこと", async () => {
+  const state = { now: new Date("2026-12-01T00:00:00.000Z") };
+  await using server = await createTestClient({
+    clock: { now: () => state.now },
+  });
+  await signInAsAdmin(server);
+  const api = server.client.admin.articles;
+
+  const draft = await api.create(complete);
+
+  state.now = new Date("2026-12-01T01:00:00.000Z");
+
+  const cleared = await api.update({ id: draft.id, ...empty });
+
+  expect(cleared).toMatchObject({
+    slug: null,
+    title: null,
+    datetime: null,
+    updatedAt: "2026-12-01T01:00:00.000Z",
+  });
+
+  state.now = new Date("2026-12-01T02:00:00.000Z");
+
+  expect(await api.update({ id: draft.id, ...empty })).toEqual(cleared);
+});
+
 test("下書きを公開中・非公開にするときは、足りない項目と、slug の書式と重なりを確かめること", async () => {
   await using server = await createTestClient();
   await signInAsAdmin(server);

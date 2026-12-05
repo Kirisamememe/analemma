@@ -15,6 +15,7 @@ export const articleId = z.uuid().describe("記事の ID。");
 /** 下書きの記事の slug(書式と重なりは、公開するときに確かめる)。 */
 export const articleDraftSlug = z
   .string()
+  .min(1)
   .max(100)
   .regex(SINGLE_LINE, { error: "改行と制御文字は使えない" })
   .refine(isWellFormed, { error: "対になっていないサロゲートは使えない" })

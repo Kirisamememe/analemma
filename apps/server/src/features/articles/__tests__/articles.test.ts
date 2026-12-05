@@ -70,6 +70,7 @@ test("記事を下書きで作成し、取得・不正入力を扱えること",
   expect(await catchErrorCode(api.get({ id: MISSING_ID }))).toBe("NOT_FOUND");
 
   for (const invalid of [
+    articleInput({ slug: "" }),
     articleInput({ slug: "a".repeat(101) }),
     articleInput({ slug: "改行\nあり" }),
     articleInput({ title: "   " }),
