@@ -1,5 +1,6 @@
 import { type ReactNode, useId, useRef } from "react";
 
+import { Stack } from "@analemma/ui/layout";
 import { tv } from "@analemma/ui/tv";
 
 import { ListHeading } from "../list-heading";
@@ -10,7 +11,6 @@ import { useTranslate } from "@/i18n/use-translate";
 
 const draftShelf = tv({
   slots: {
-    root: "@container/drafts flex flex-col gap-3",
     cards: "grid gap-3",
   },
   variants: {
@@ -90,7 +90,12 @@ export const DraftShelf = ({
   };
 
   return (
-    <section aria-labelledby={id} className={style.root()}>
+    <Stack
+      aria-labelledby={id}
+      as="section"
+      className="@container/drafts"
+      gap={3}
+    >
       <ListHeading
         aside={drafts.length > 1 ? t("articles.draftsOrder") : undefined}
         count={t("articles.count", { count: drafts.length })}
@@ -111,6 +116,6 @@ export const DraftShelf = ({
           />
         ))}
       </div>
-    </section>
+    </Stack>
   );
 };

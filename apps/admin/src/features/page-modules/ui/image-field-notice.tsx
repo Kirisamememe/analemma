@@ -1,19 +1,8 @@
 import type { ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
+import { Stack, Text } from "@analemma/ui/layout";
+import { merge } from "@analemma/ui/merge";
 import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
-import { tv } from "@analemma/ui/tv";
-
-const notice = tv({
-  slots: {
-    root: "flex max-w-full min-w-0 flex-col items-center gap-3",
-    mark: [
-      "flex size-control items-center justify-center",
-      "rounded-full bg-surface-muted text-fg-muted",
-    ],
-    text: "flex max-w-full min-w-0 flex-col items-center gap-1",
-  },
-})();
 
 type ImageFieldNoticeProps = {
   /** 配信用の画像ができるのを待っているか。 */
@@ -33,11 +22,16 @@ export const ImageFieldNotice = ({
   const hasCaption = caption !== undefined && caption !== false;
 
   return (
-    <div className={notice.root()}>
-      <span className={notice.mark()}>
+    <Stack align="center" className="max-w-full min-w-0" gap={3}>
+      <span
+        className={merge(
+          "flex size-control items-center justify-center",
+          "rounded-full bg-surface-muted text-fg-muted",
+        )}
+      >
         {isPending ? <Spinner /> : <Icon name="image-off" size="lg" />}
       </span>
-      <div className={notice.text()}>
+      <Stack align="center" className="max-w-full min-w-0" gap={1}>
         {caption}
         <Text
           variant={hasCaption ? "caption" : "label"}
@@ -45,7 +39,7 @@ export const ImageFieldNotice = ({
         >
           {message}
         </Text>
-      </div>
-    </div>
+      </Stack>
+    </Stack>
   );
 };

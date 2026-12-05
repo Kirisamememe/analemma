@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
+import { Stack, Text } from "@analemma/ui/layout";
 import { tv } from "@analemma/ui/tv";
 
 import { ContentFieldset } from "../content-fieldset";
@@ -12,8 +12,6 @@ const bar = tv({
     "rounded-control bg-surface-muted",
   ],
 });
-
-const body = tv({ base: "flex flex-col gap-6 pt-4" });
 
 /** repeat の要素の枠に渡す値。 */
 export type RepeatItemCardProps = {
@@ -59,10 +57,10 @@ export const RepeatItemCard = ({
           {actions}
         </div>
       </div>
-      <div className={nestGeometry.itemInset({ className: body() })}>
+      <Stack className={nestGeometry.itemInset({ className: "pt-4" })} gap={6}>
         {message}
         {children}
-      </div>
+      </Stack>
     </ContentFieldset>
   );
 };
