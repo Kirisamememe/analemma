@@ -35,6 +35,7 @@ import { blockInsertion } from "./block-insertion";
 import { formatToggle, type InlineFormat } from "./commands/format-toggle";
 import { type HeadingLevel, headingChange } from "./commands/heading-change";
 import { type LinkInput, linkInsertion } from "./commands/link-insertion";
+import { type ListKind, listToggle } from "./commands/list-toggle";
 import { quoteToggle } from "./commands/quote-toggle";
 import { indentKeys } from "./indent-keys";
 import { markKeys } from "./mark-keys";
@@ -81,6 +82,8 @@ export type MarkdownEditor = {
   readonly toggleQuote: () => void;
   /** ソースエディタの行を折り返すかを切り替える。 */
   readonly setSourceWrapping: (isWrapping: boolean) => void;
+  /** 選んだ行を、指定した種類の項目にするか、すべてがその項目なら記号を外す。 */
+  readonly toggleList: (kind: ListKind) => void;
   /** directive の描き方を差し替える。 */
   readonly setDirectives: (directives: readonly DirectiveDrawing[]) => void;
   /** 選んだ行を、指定した深さの見出しか、段落(null)に変える。 */
@@ -302,6 +305,9 @@ export const createMarkdownEditor = ({
           isWrapping ? EditorView.lineWrapping : [],
         ),
       });
+    },
+    toggleList: (kind) => {
+      operate((state) => listToggle(state, kind));
     },
     setDirectives: (next) => {
       wysiwyg.dispatch({ effects: setDirectiveDrawings.of(next) });

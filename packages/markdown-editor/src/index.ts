@@ -6,6 +6,7 @@ export {
 export type { HeadingLevel } from "./editor/commands/heading-change";
 export type { LinkInput } from "./editor/commands/link-insertion";
 export type { InlineFormat } from "./editor/commands/format-toggle";
+export type { ListKind } from "./editor/commands/list-toggle";
 export type {
   DirectiveDrawing,
   FigureImage,
