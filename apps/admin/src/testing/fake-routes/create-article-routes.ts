@@ -1,4 +1,4 @@
-import { type IncompleteArticleField, articleSlug } from "@analemma/contract";
+import { checkListedFields } from "@analemma/contract";
 
 import type { TagSeed } from "./create-tag-routes";
 
@@ -97,20 +97,6 @@ const toSummary = ({
   opening: _opening,
   ...summary
 }: Listed & Pick<FakeArticle, "cover" | "opening">): Listed => summary;
-
-const incompleteFields = ({
-  slug,
-  title,
-  datetime,
-}: FakeArticle): IncompleteArticleField[] => {
-  const checks: readonly (readonly [IncompleteArticleField, boolean])[] = [
-    ["slug", slug === null || !articleSlug.safeParse(slug).success],
-    ["title", title === null],
-    ["datetime", datetime === null],
-  ];
-
-  return checks.filter(([, isMissing]) => isMissing).map(([field]) => field);
-};
 
 const seed = (article: FakeArticleSeed, index: number): FakeArticle => {
   const status = article.status ?? "draft";
@@ -212,22 +198,20 @@ export const createArticleRoutes = ({
 
       if (found === undefined) return { error: "NOT_FOUND" };
 
-      const { slug, title, datetime } = found;
-      const fields = incompleteFields(found);
+      const check = checkListedFields(found);
 
-      if (
-        slug === null ||
-        title === null ||
-        datetime === null ||
-        fields.length > 0
-      ) {
-        return { error: "INCOMPLETE_ARTICLE", data: { fields } };
+      if (check._tag === "Incomplete") {
+        return { error: "INCOMPLETE_ARTICLE", data: { fields: check.fields } };
       }
+
+      const { values } = check;
 
       if (
         articles.some(
           (other) =>
-            other.id !== id && other.status !== "draft" && other.slug === slug,
+            other.id !== id &&
+            other.status !== "draft" &&
+            other.slug === values.slug,
         )
       ) {
         return { error: "SLUG_TAKEN" };
@@ -235,9 +219,7 @@ export const createArticleRoutes = ({
 
       const next = {
         ...found,
-        slug,
-        title,
-        datetime,
+        ...values,
         status,
         publishedAt:
           status === "published" && found.status !== "published"

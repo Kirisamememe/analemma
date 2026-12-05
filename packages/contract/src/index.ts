@@ -20,7 +20,12 @@ import { pageModules } from "./page-modules/admin-page-modules";
 import { publicPageModules } from "./page-modules/public-page-modules";
 import { tags } from "./tags/admin-tags";
 
-export { type IncompleteArticleField } from "./articles/admin-articles";
+export {
+  checkListedFields,
+  type IncompleteArticleField,
+  type ListedFieldsCheck,
+  type ListedFieldsInput,
+} from "./articles/check-listed-fields";
 export {
   ARTICLE_OPENING_MAX_LENGTH,
   articleBody,

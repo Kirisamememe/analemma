@@ -1,32 +1,20 @@
 import { z } from "zod";
 
 import { adminAccess } from "../access-errors";
-import { imageId } from "../images/image-values";
 import { tagId } from "../tags/tag-values";
 import {
-  articleBody,
-  articleDatetime,
+  articleContent,
   articleDetail,
   articleDraft,
-  articleDraftSlug,
   articleId,
   articleListItem,
-  articleSummaryText,
-  articleTitle,
   listedArticleSummary,
 } from "./article-values";
+import { incompleteArticleField } from "./check-listed-fields";
 
 const byId = z.object({ id: articleId });
 const tagSelection = byId.extend({ tagId });
 const existingTag = adminAccess.errors({ NOT_FOUND: { status: 404 } });
-
-/** 公開中・非公開の記事に足りないか、書式の合わない項目。 */
-export const incompleteArticleField = z
-  .enum(["slug", "title", "datetime"])
-  .describe("公開中・非公開の記事に足りないか、書式の合わない項目。");
-
-/** 公開中・非公開の記事に足りないか、書式の合わない項目の型。 */
-export type IncompleteArticleField = z.output<typeof incompleteArticleField>;
 
 const listing = adminAccess.errors({
   NOT_FOUND: { status: 404 },
@@ -35,15 +23,6 @@ const listing = adminAccess.errors({
     status: 409,
     data: z.object({ fields: z.array(incompleteArticleField) }),
   },
-});
-
-const articleInput = z.object({
-  slug: articleDraftSlug.nullable(),
-  title: articleTitle.nullable(),
-  datetime: articleDatetime.nullable(),
-  coverImageId: imageId.nullable(),
-  summary: articleSummaryText.nullable(),
-  body: articleBody,
 });
 
 /** 管理画面で記事を扱う procedure の contract。 */
@@ -77,7 +56,7 @@ export const articles = {
       path: "/admin/articles",
       summary: "記事を作る(下書き)",
     })
-    .input(articleInput)
+    .input(articleContent)
     .output(articleDetail),
   update: listing
     .route({
@@ -85,7 +64,7 @@ export const articles = {
       path: "/admin/articles/update",
       summary: "記事の内容を書き換える",
     })
-    .input(byId.extend(articleInput.shape))
+    .input(byId.extend(articleContent.shape))
     .output(articleDetail),
   publish: listing
     .route({

@@ -119,12 +119,17 @@ export const articleListStatus = z
 /** 記事の一覧に返す記事の公開状態の型。 */
 export type ArticleListStatus = z.output<typeof articleListStatus>;
 
-/** 管理画面に返す、公開中か非公開の記事の要約。 */
-export const listedArticleSummary = articleCommon.extend({
-  status: articleListStatus,
+/** 公開中か非公開の記事に欠かせない項目(下書きでは null にできる)。 */
+export const listedArticleFields = z.object({
   slug: articleSlug,
   title: articleTitle,
   datetime: articleDatetime,
+});
+
+/** 管理画面に返す、公開中か非公開の記事の要約。 */
+export const listedArticleSummary = articleCommon.extend({
+  status: articleListStatus,
+  ...listedArticleFields.shape,
 });
 
 /** 管理画面に返す、記事の要約(下書きでは、slug・タイトル・日時が無いことがある)。 */
@@ -164,8 +169,23 @@ export const articleDraft = draftArticleSummary
       .describe("本文の書き出し(Markdown の記法を除いた先頭160文字)。"),
   });
 
+/** 管理画面に返す、本文を含む下書きの記事。 */
+export const draftArticleDetail = draftArticleSummary.extend({
+  body: articleBody,
+});
+
+/** 記事の内容(作成と書き換えで送る項目)。 */
+export const articleContent = draftArticleDetail.pick({
+  slug: true,
+  title: true,
+  datetime: true,
+  coverImageId: true,
+  summary: true,
+  body: true,
+});
+
 /** 管理画面に返す、本文を含む記事。 */
 export const articleDetail = z.discriminatedUnion("status", [
-  draftArticleSummary.extend({ body: articleBody }),
+  draftArticleDetail,
   listedArticleSummary.extend({ body: articleBody }),
 ]);

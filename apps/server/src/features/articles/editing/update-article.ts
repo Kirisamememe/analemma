@@ -43,7 +43,7 @@ export const updateArticle = adminProcedures.articles.update.handler(
         const problem =
           existing.status === "draft"
             ? undefined
-            : await findListingProblem(tx, { ...input, datetime });
+            : await findListingProblem(tx, input);
 
         if (problem !== undefined) {
           return problem;

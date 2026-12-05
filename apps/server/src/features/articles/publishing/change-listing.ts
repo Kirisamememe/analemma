@@ -41,7 +41,10 @@ export const changeListing = async (
 
   const problem =
     existing.status === "draft"
-      ? await findListingProblem(db, existing)
+      ? await findListingProblem(db, {
+          ...existing,
+          datetime: existing.datetime?.toISOString() ?? null,
+        })
       : undefined;
 
   if (problem !== undefined) {
