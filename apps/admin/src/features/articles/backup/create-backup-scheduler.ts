@@ -1,20 +1,20 @@
-import type { ArticleBackup, BackupWrite } from "@/local-store/article-backups";
+import type { LocalWrite } from "@/local-store/local-table";
 
-/** 最後の入力から、バックアップを書くまでの待ち時間(ミリ秒)。 */
+/** 最初の入力から、バックアップを書くまでの待ち時間(ミリ秒)。 */
 export const BACKUP_DELAY = 5000;
 
-type Options = {
+type Options<Value> = {
   /** 書く時点の、編集中の内容を読む関数。 */
-  readonly read: () => Omit<ArticleBackup, "savedAt">;
+  readonly read: () => Value;
   /** バックアップを書く関数。 */
-  readonly save: (backup: ArticleBackup) => Promise<BackupWrite>;
+  readonly save: (value: Value) => Promise<LocalWrite>;
   /** 書いた結果を受け取る関数。 */
-  readonly onResult?: (result: BackupWrite) => void;
+  readonly onResult?: (result: LocalWrite) => void;
 };
 
 /** バックアップを書くタイマー。 */
 export type BackupScheduler = {
-  /** 入力があったことを知らせ、待ち時間を数え直す。 */
+  /** 入力があったことを知らせる。 */
   readonly touch: () => void;
   /** 待っている書き込みをすぐに行い、終わるまで待つ。 */
   readonly flush: () => Promise<void>;
@@ -29,34 +29,34 @@ type State = {
   queue: Promise<void>;
 };
 
-/** 本文と記事情報の入力から5秒後に、まとめて1回、最新の内容を書く。 */
-export const createBackupScheduler = ({
+/** 入力から5秒後に、待つ間の入力もまとめて1回、最新の内容を書く。 */
+export const createBackupScheduler = <Value>({
   read,
   save,
   onResult,
-}: Options): BackupScheduler => {
+}: Options<Value>): BackupScheduler => {
   const state: State = { timer: undefined, queue: Promise.resolve() };
 
-  const attempt = async (): Promise<BackupWrite> => {
+  const attempt = async (): Promise<LocalWrite> => {
     try {
-      return await save({ ...read(), savedAt: new Date().toISOString() });
+      return await save(read());
     } catch {
       return { _tag: "Failed" };
     }
   };
 
+  const run = async (): Promise<void> => {
+    const result = await attempt();
+
+    onResult?.(result);
+  };
+
   const write = (): Promise<void> => {
-    const previous = state.queue;
+    const written = state.queue.then(run);
 
-    state.queue = (async () => {
-      await previous;
+    state.queue = written.catch(() => undefined);
 
-      const result = await attempt();
-
-      onResult?.(result);
-    })();
-
-    return state.queue;
+    return written;
   };
 
   const clear = (): void => {
@@ -66,16 +66,15 @@ export const createBackupScheduler = ({
 
   return {
     touch: () => {
-      clear();
+      if (state.timer !== undefined) return;
+
       state.timer = setTimeout(() => {
         state.timer = undefined;
         void write();
       }, BACKUP_DELAY);
     },
     flush: () => {
-      if (state.timer === undefined) {
-        return state.queue;
-      }
+      if (state.timer === undefined) return state.queue;
 
       clear();
 

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, jest, test } from "bun:test";
 
 import { createBackupScheduler } from "../create-backup-scheduler";
 
-import type { ArticleBackup, BackupWrite } from "@/local-store/article-backups";
+import type { LocalWrite } from "@/local-store/local-table";
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -12,44 +12,43 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-const settle = async (): Promise<void> => {
-  await Promise.resolve();
-  await Promise.resolve();
-  await Promise.resolve();
+type Content = {
+  /** 本文。 */
+  body: string;
+  /** タイトル。 */
+  title: string;
 };
+
+const settle = (): Promise<void> =>
+  new Promise((resolve) => {
+    setImmediate(resolve);
+  });
 
 const advance = async (ms: number): Promise<void> => {
   jest.advanceTimersByTime(ms);
   await settle();
 };
 
-const setUp = (save?: (backup: ArticleBackup) => Promise<BackupWrite>) => {
-  const content = { body: "", title: "" };
-  const saved: ArticleBackup[] = [];
-  const results: BackupWrite[] = [];
+const SAVED: LocalWrite = { _tag: "Saved", savedAt: "2026-12-05T01:00:00Z" };
+
+const setUp = (save?: (content: Content) => Promise<LocalWrite>) => {
+  const content: Content = { body: "", title: "" };
+  const saved: Content[] = [];
+  const results: LocalWrite[] = [];
   const reads = { count: 0 };
 
   const scheduler = createBackupScheduler({
     read: () => {
       reads.count += 1;
 
-      return {
-        articleId: "a",
-        body: content.body,
-        title: content.title,
-        slug: "",
-        datetime: "",
-        coverImageId: null,
-        summary: "",
-        tagIds: [],
-      };
+      return { ...content };
     },
     save:
       save ??
-      ((backup) => {
-        saved.push(backup);
+      ((value) => {
+        saved.push(value);
 
-        return Promise.resolve({ _tag: "Saved", savedAt: backup.savedAt });
+        return Promise.resolve(SAVED);
       }),
     onResult: (result) => {
       results.push(result);
@@ -60,7 +59,7 @@ const setUp = (save?: (backup: ArticleBackup) => Promise<BackupWrite>) => {
 };
 
 describe("バックアップを書くタイマー", () => {
-  test("本文の入力から4秒後に記事情報を変えても、最初の入力から9秒で、両方をまとめて1回だけ書く", async () => {
+  test("最初の入力から5秒後に、待つ間の入力もまとめて1回だけ書く", async () => {
     const { content, saved, scheduler } = setUp();
 
     content.body = "body";
@@ -68,22 +67,29 @@ describe("バックアップを書くタイマー", () => {
     await advance(4000);
     content.title = "Title";
     scheduler.touch();
-    await advance(1000);
-
-    expect(saved).toHaveLength(0);
-
-    await advance(3999);
+    await advance(999);
 
     expect(saved).toHaveLength(0);
 
     await advance(1);
 
-    expect(saved).toHaveLength(1);
-    expect(saved[0]).toMatchObject({ body: "body", title: "Title" });
+    expect(saved).toEqual([{ body: "body", title: "Title" }]);
 
     await advance(20_000);
 
     expect(saved).toHaveLength(1);
+  });
+
+  test("打ち続けている間も、5秒ごとに書く", async () => {
+    const { content, saved, scheduler } = setUp();
+
+    for (const second of Array.from({ length: 12 }, (_, index) => index)) {
+      content.body = `body ${String(second)}`;
+      scheduler.touch();
+      await advance(1000);
+    }
+
+    expect(saved.map(({ body }) => body)).toEqual(["body 4", "body 9"]);
   });
 
   test("内容は、書くときにだけ読む", async () => {
@@ -132,7 +138,7 @@ describe("バックアップを書くタイマー", () => {
   });
 
   test("前の書き込みが終わるまで、次の書き込みを始めない", async () => {
-    const pending: ((result: BackupWrite) => void)[] = [];
+    const pending: ((result: LocalWrite) => void)[] = [];
     const calls = { count: 0 };
 
     const { scheduler } = setUp(() => {
@@ -150,37 +156,28 @@ describe("バックアップを書くタイマー", () => {
 
     expect(calls.count).toBe(1);
 
-    pending[0]?.({ _tag: "Saved", savedAt: "first" });
+    pending[0]?.(SAVED);
     await settle();
 
     expect(calls.count).toBe(2);
   });
 
   test("結果を受け取る関数が無くても、書く", async () => {
-    const saved: ArticleBackup[] = [];
+    const saved: string[] = [];
 
     const scheduler = createBackupScheduler({
-      read: () => ({
-        articleId: "a",
-        body: "body",
-        title: "",
-        slug: "",
-        datetime: "",
-        coverImageId: null,
-        summary: "",
-        tagIds: [],
-      }),
-      save: (backup) => {
-        saved.push(backup);
+      read: () => "body",
+      save: (value) => {
+        saved.push(value);
 
-        return Promise.resolve({ _tag: "Saved", savedAt: backup.savedAt });
+        return Promise.resolve(SAVED);
       },
     });
 
     scheduler.touch();
     await scheduler.flush();
 
-    expect(saved).toHaveLength(1);
+    expect(saved).toEqual(["body"]);
   });
 
   test("書いた結果と、書けなかった結果を知らせる", async () => {
@@ -189,7 +186,7 @@ describe("バックアップを書くタイマー", () => {
     scheduler.touch();
     await scheduler.flush();
 
-    expect(results.map(({ _tag }) => _tag)).toEqual(["Saved"]);
+    expect(results).toEqual([SAVED]);
 
     const failing = setUp(() => Promise.reject(new Error("full")));
 
@@ -197,5 +194,28 @@ describe("バックアップを書くタイマー", () => {
     await failing.scheduler.flush();
 
     expect(failing.results).toEqual([{ _tag: "Failed" }]);
+  });
+
+  test("結果を受け取る関数が例外を投げても、次の書き込みを続ける", async () => {
+    const saved: string[] = [];
+
+    const scheduler = createBackupScheduler({
+      read: () => "body",
+      save: (value) => {
+        saved.push(value);
+
+        return Promise.resolve(SAVED);
+      },
+      onResult: () => {
+        throw new Error("broken");
+      },
+    });
+
+    scheduler.touch();
+    await scheduler.flush().catch(() => undefined);
+    scheduler.touch();
+    await scheduler.flush().catch(() => undefined);
+
+    expect(saved).toEqual(["body", "body"]);
   });
 });

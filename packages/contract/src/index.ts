@@ -38,6 +38,7 @@ export {
   articleStatus,
   articleSummaryText,
   articleTitle,
+  draftArticleDetail,
 } from "./articles/article-values";
 export {
   type PageModuleContent,
