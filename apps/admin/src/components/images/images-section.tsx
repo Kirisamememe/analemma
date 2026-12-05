@@ -1,7 +1,6 @@
 import type { ReactNode, RefObject } from "react";
 
 import { Stack } from "@analemma/ui/layout";
-import { EmptyState } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { useImagePageFocus } from "./hooks/use-image-page-focus";
@@ -20,6 +19,7 @@ import { useAppContext } from "@/api/app-context";
 import { useApiInfiniteQuery } from "@/api/server-state/use-api-infinite-query";
 import { ImageRows } from "@/components/images/ui/image-rows";
 import { ImageRowsPlaceholder } from "@/components/images/ui/image-rows-placeholder";
+import { EmptyState } from "@/components/states/ui/empty-state";
 import { ErrorState } from "@/components/states/ui/error-state";
 import { useTranslate } from "@/i18n/use-translate";
 import {

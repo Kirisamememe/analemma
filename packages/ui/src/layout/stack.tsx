@@ -37,6 +37,8 @@ type StackProps = {
   as?: "div" | "span" | "section" | "ul" | "ol" | "dl";
   /** 呼び出し元が足す class。 */
   className?: ClassName | undefined;
+  /** 中身をすぐに読み上げさせる知らせにするか(alert)。 */
+  role?: "alert" | undefined;
   /** 並べる子。 */
   children: ReactNode;
 };
@@ -47,7 +49,10 @@ export const Stack = ({
   align = "stretch",
   as: Element = "div",
   className,
+  role,
   children,
 }: StackProps): ReactNode => (
-  <Element className={stack({ gap, align, className })}>{children}</Element>
+  <Element className={stack({ gap, align, className })} role={role}>
+    {children}
+  </Element>
 );

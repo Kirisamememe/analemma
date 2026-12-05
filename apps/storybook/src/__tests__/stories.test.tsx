@@ -19,6 +19,7 @@ import * as tagFilter from "../components/list-filters/tag-filter.stories";
 import * as tagControls from "../components/list-filters/ui/tag-rail.stories";
 import * as componentsPasskeyNameField from "../components/passkey-name-field.stories";
 import * as componentsQueryContent from "../components/query-content.stories";
+import * as componentsEmptyState from "../components/states/ui/empty-state.stories";
 import * as patternsErrorState from "../components/states/ui/error-state.stories";
 import * as tagSearchField from "../components/tags/tag-search-field.stories";
 import * as tagSuggestions from "../components/tags/ui/tag-suggestion.stories";
@@ -64,8 +65,8 @@ import * as layoutText from "../ui/layout/text.stories";
 import * as patternsPageHeader from "../ui/patterns/page-header.stories";
 import * as patternsProgressList from "../ui/patterns/progress/progress-list.stories";
 import * as patternsSideNav from "../ui/patterns/side-nav/side-nav.stories";
-import * as patternsEmptyState from "../ui/patterns/states/empty-state.stories";
 import * as patternsLoadingState from "../ui/patterns/states/loading-state.stories";
+import * as patternsStatePanel from "../ui/patterns/states/state-panel.stories";
 import * as primitivesBadge from "../ui/primitives/badge.stories";
 import * as primitivesButton from "../ui/primitives/button.stories";
 import * as collectionsActionList from "../ui/primitives/collections/action-list.stories";
@@ -187,9 +188,10 @@ const MODULES = {
     collectionsFileDropButton,
   "ui/layout/stack.stories.tsx": layoutStack,
   "ui/layout/text.stories.ts": layoutText,
-  "ui/patterns/states/empty-state.stories.tsx": patternsEmptyState,
+  "components/states/ui/empty-state.stories.tsx": componentsEmptyState,
   "components/states/ui/error-state.stories.tsx": patternsErrorState,
   "ui/patterns/states/loading-state.stories.ts": patternsLoadingState,
+  "ui/patterns/states/state-panel.stories.tsx": patternsStatePanel,
   "ui/patterns/page-header.stories.tsx": patternsPageHeader,
   "ui/patterns/progress/progress-list.stories.tsx": patternsProgressList,
   "ui/patterns/side-nav/side-nav.stories.tsx": patternsSideNav,
