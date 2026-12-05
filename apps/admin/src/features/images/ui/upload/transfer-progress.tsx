@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 
+import { merge } from "@analemma/ui/merge";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
-
-import { carouselStyle } from "./carousel-styles";
 
 /** 送信済みの割合の表示に渡す値。 */
 type TransferProgressProps = {
@@ -17,7 +16,12 @@ export const TransferProgress = ({
   percent,
   label,
 }: TransferProgressProps): ReactNode => (
-  <div className={carouselStyle().overlay()}>
+  <div
+    className={merge(
+      "pointer-events-none absolute inset-0 grid place-items-center rounded-xs",
+      "bg-scrim/60 text-on-media",
+    )}
+  >
     <VisuallyHidden>
       <progress aria-label={label} max={100} value={percent} />
     </VisuallyHidden>

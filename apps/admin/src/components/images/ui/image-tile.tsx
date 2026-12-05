@@ -1,9 +1,10 @@
 import { type ReactNode, type Ref, useId } from "react";
 
+import { Stack } from "@analemma/ui/layout";
+import { merge } from "@analemma/ui/merge";
 import { Link } from "@analemma/ui/primitives/navigation";
 
 import { type DeliveryImages, toTileAspect } from "../logic/delivery-image";
-import { rows } from "./image-rows-style";
 import { ImageTileBody } from "./image-tile-body";
 
 /** 画像のタイルに渡す値。 */
@@ -66,7 +67,7 @@ export const ImageTile = ({
       ? smallest.width / smallest.height
       : toTileAspect(images);
 
-  const style = rows({ selectable: singleChoice, linked: href !== undefined });
+  const linked = href !== undefined;
 
   const hasTags = tagNames !== undefined && tagNames.length > 0;
   const describedBy = hasTags ? description : undefined;
@@ -92,14 +93,21 @@ export const ImageTile = ({
   return (
     <li
       ref={ref}
-      className={style.item()}
+      className={merge(
+        "min-w-0 grow-(--media-aspect)",
+        linked && "motion-safe:image-tile-enter-animation",
+      )}
       style={{ "--media-aspect": String(aspect) }}
     >
       {href === undefined ? (
-        <label className="group relative flex cursor-pointer flex-col gap-2 rounded-control has-focus-visible:focus-ring">
+        <Stack
+          as="label"
+          className="group relative cursor-pointer rounded-control has-focus-visible:focus-ring"
+          gap={2}
+        >
           {body}
           {choice}
-        </label>
+        </Stack>
       ) : (
         <Link
           aria-describedby={describedBy}

@@ -1,9 +1,9 @@
 import { type ReactNode, useRef, useState } from "react";
 
 import { Text } from "@analemma/ui/layout";
+import { merge } from "@analemma/ui/merge";
 import { LoadingStatus } from "@analemma/ui/patterns";
 import { Spinner } from "@analemma/ui/primitives/graphics";
-import { tv } from "@analemma/ui/tv";
 
 import {
   type DeliveryImages,
@@ -13,33 +13,6 @@ import { ErrorState } from "@/components/states/ui/error-state";
 import { useTranslate } from "@/i18n/use-translate";
 
 const ENTER_FROM = { next: "right", previous: "left" } as const; // 次の画像は右から、前の画像は左から入る
-
-const imageStyle = tv({
-  slots: {
-    frame: [
-      "grid w-full place-items-center overflow-clip",
-      "md:size-full md:min-h-0 md:min-w-0 md:grid-cols-1 md:grid-rows-1",
-    ],
-    image: [
-      "col-start-1 row-start-1 block",
-      "max-h-viewer-image w-full object-contain short-viewport:max-h-dvh",
-      "md:size-full md:max-h-none md:min-h-0 md:min-w-0",
-    ],
-    error: "col-start-1 row-start-1 max-h-full overflow-y-auto",
-    notice: "absolute inset-0 flex items-center justify-center",
-    loading: [
-      "flex items-center gap-2 rounded-surface bg-surface px-4 py-2",
-      "transition-opacity loading-delay starting:opacity-0 forced-colors:hidden",
-    ],
-  },
-  variants: {
-    visible: { false: { image: "invisible" } },
-    pending: {
-      true: { frame: "pointer-events-none invisible absolute inset-0" },
-      false: { frame: "relative" },
-    },
-  },
-});
 
 type ViewerImageProps = {
   /** 配信する画像の候補。 */
@@ -76,7 +49,7 @@ export const ViewerImage = ({
 
   const [attempt, setAttempt] = useState(0);
   const retrySource = useRef<Element | null>(null);
-  const style = imageStyle({ visible: status === "loaded", pending });
+  const isLoaded = status === "loaded";
   const hasFailed = status === "failed" || status === "retrying";
 
   const focusAfterRetry = (image: HTMLImageElement | null): void => {
@@ -105,15 +78,24 @@ export const ViewerImage = ({
 
   return (
     <div
-      className={style.frame()}
+      className={merge(
+        "grid w-full place-items-center overflow-clip",
+        "md:size-full md:min-h-0 md:min-w-0 md:grid-cols-1 md:grid-rows-1",
+        pending ? "pointer-events-none invisible absolute inset-0" : "relative",
+      )}
       aria-hidden={pending || undefined}
       inert={pending}
       data-enter-from={direction && ENTER_FROM[direction]}
     >
       <img
         alt={alt}
-        className={style.image()}
-        data-entered={status === "loaded" || undefined}
+        className={merge(
+          "col-start-1 row-start-1 block",
+          "max-h-viewer-image w-full object-contain short-viewport:max-h-dvh",
+          "md:size-full md:max-h-none md:min-h-0 md:min-w-0",
+          !isLoaded && "invisible",
+        )}
+        data-entered={isLoaded || undefined}
         height={largest.height}
         key={attempt}
         onError={() => {
@@ -132,16 +114,22 @@ export const ViewerImage = ({
         width={largest.width}
       />
       {status === "loading" && (
-        <div className={style.notice()}>
+        <div className="absolute inset-0 flex items-center justify-center">
           <LoadingStatus label={t("imageViewer.loading")} />
-          <span aria-hidden="true" className={style.loading()}>
+          <span
+            aria-hidden="true"
+            className={merge(
+              "flex items-center gap-2 rounded-surface bg-surface px-4 py-2",
+              "transition-opacity loading-delay starting:opacity-0 forced-colors:hidden",
+            )}
+          >
             <Spinner />
             <Text as="span">{t("imageViewer.loading")}</Text>
           </span>
         </div>
       )}
       {hasFailed && (
-        <div className={style.error()}>
+        <div className="col-start-1 row-start-1 max-h-full overflow-y-auto">
           <ErrorState
             isRetrying={status === "retrying"}
             layout="screen"

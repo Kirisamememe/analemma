@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 
 import { Text } from "@analemma/ui/layout";
+import { merge } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
 import { ScrollView, SnapItem } from "@analemma/ui/primitives/navigation";
+import { typography } from "@analemma/ui/typography";
 
-import { carouselStyle } from "./carousel-styles";
 import { useCarouselSelection } from "./hooks/use-carousel-selection";
 import { ImagePreview } from "./image-preview";
 
@@ -80,15 +81,16 @@ export const ImageCarousel = ({
         orientation="horizontal"
         viewportRef={attachRail}
       >
-        <fieldset aria-label={label} className={carouselStyle().strip()}>
+        <fieldset aria-label={label} className="flex items-center gap-2 py-1">
           {images.map((image) => (
             <SnapItem key={image.id} ref={attachFrame(image.id)}>
               <button
                 aria-label={image.name}
                 aria-pressed={image.id === selectedId}
-                className={carouselStyle({
-                  selected: image.id === selectedId,
-                }).tile()}
+                className={merge(
+                  "group block h-image-preview rounded-xs outline-hidden",
+                  image.id === selectedId && "focus-ring-current",
+                )}
                 onClick={() => {
                   onSelect(image.id);
                 }}
@@ -108,11 +110,11 @@ export const ImageCarousel = ({
           ))}
         </fieldset>
       </ScrollView>
-      <figcaption className={carouselStyle().details()}>
+      <figcaption className="flex items-center justify-between gap-3 px-panel">
         <div className="min-w-0">
           {children ?? <Text variant="label">{selectedImage.name}</Text>}
         </div>
-        <div className={carouselStyle().controls()}>
+        <div className="flex shrink-0 items-center rounded-full bg-surface-muted">
           <Button
             aria-label={previous}
             size="sm"
@@ -122,7 +124,12 @@ export const ImageCarousel = ({
             isDisabled={index === 0}
             onPress={selectPrevious}
           />
-          <span className={carouselStyle().count()}>
+          <span
+            className={merge(
+              "min-w-10 text-center tabular-nums trim-cap-height",
+              typography({ role: "label" }),
+            )}
+          >
             {position(index + 1, images.length)}
           </span>
           <Button

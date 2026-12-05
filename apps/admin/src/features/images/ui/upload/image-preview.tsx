@@ -1,9 +1,9 @@
 import { memo, type ReactNode } from "react";
 
 import { Text } from "@analemma/ui/layout";
+import { merge } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
-import { carouselStyle } from "./carousel-styles";
 import { useImagePreview } from "./hooks/use-image-preview";
 
 /** 画像のプレビューに渡す値。 */
@@ -28,7 +28,7 @@ const PreviewContent = ({
     return (
       <img
         alt=""
-        className={carouselStyle().image()}
+        className="block h-full w-auto max-w-none rounded-xs group-focus-visible:focus-ring-inset"
         key={key}
         onError={onError}
         ref={attach}
@@ -38,7 +38,12 @@ const PreviewContent = ({
   }
 
   return (
-    <span className={carouselStyle().missing()}>
+    <span
+      className={merge(
+        "flex aspect-image h-full items-center justify-center gap-2",
+        "rounded-xs bg-surface-muted px-2 group-focus-visible:focus-ring-inset",
+      )}
+    >
       <Icon name="image-off" />
       <Text as="span" variant="caption">
         {missing}

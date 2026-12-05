@@ -1,6 +1,8 @@
 import { type ReactNode, useRef } from "react";
 
-import { Text } from "@analemma/ui/layout";
+import { Stack, Text } from "@analemma/ui/layout";
+import { mediaLayout } from "@analemma/ui/layout/media-layout";
+import { merge } from "@analemma/ui/merge";
 import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
 
 import { useImageGestures } from "../hooks/use-image-gestures";
@@ -8,7 +10,6 @@ import { imageEnds } from "../logic/image-ends";
 import { SideLink } from "./side-link";
 import { ViewerImage } from "./viewer-image";
 import { ViewerProgress } from "./viewer-progress";
-import { viewerStyle as style } from "./viewer-styles";
 
 import type { DeliveryImages } from "@/components/images/logic/delivery-image";
 import { useTranslate } from "@/i18n/use-translate";
@@ -108,18 +109,30 @@ export const ImageViewer = ({
   };
 
   return (
-    <div className={style.body()}>
+    <div className={mediaLayout.body()}>
       <div
-        className={style.stage()}
+        className={merge(
+          mediaLayout.stage(),
+          "group",
+          "touch-pan-y touch-pinch-zoom", // 横の動きはスワイプに使い、縦の scroll と拡大は残す
+        )}
         onPointerDown={handlers.onPointerDown}
         onPointerUp={handlers.onPointerUp}
         onPointerCancel={handlers.onPointerCancel}
       >
         {shown === undefined ? (
-          <output className={style.missing()}>
+          <Stack
+            align="center"
+            as="output"
+            className={merge(
+              "aspect-image w-full justify-center",
+              "px-12 text-center text-fg-muted md:w-auto md:max-w-md",
+            )}
+            gap={2}
+          >
             {missingIcon}
             <Text as="span">{missing}</Text>
-          </output>
+          </Stack>
         ) : (
           <ViewerImage
             alt={alt}
@@ -168,7 +181,7 @@ export const ImageViewer = ({
       <aside
         aria-label={t("imageViewer.info")}
         ref={resetScroll}
-        className={style.panel()}
+        className={merge(mediaLayout.panel(), "focus-visible:focus-ring-inset")}
         tabIndex={0}
       >
         {children}
