@@ -2,12 +2,8 @@ import { history, undo } from "@codemirror/commands";
 import { EditorState } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
-import {
-  firstHeadingChange,
-  firstHeadingText,
-  isFirstHeading,
-} from "../first-heading";
-import { markdownLanguage } from "../markdown-language";
+import { markdownLanguage } from "../../markdown-language";
+import { firstHeadingChange, firstHeadingText } from "../first-heading";
 
 const stateOf = (doc: string, cursor = 0): EditorState =>
   EditorState.create({
@@ -16,10 +12,11 @@ const stateOf = (doc: string, cursor = 0): EditorState =>
     selection: { anchor: cursor },
   });
 
-const written = (doc: string, title: string): string => {
+const written = (doc: string, title: string): string | null => {
   const state = stateOf(doc);
+  const spec = firstHeadingChange(state, title);
 
-  return state.update(firstHeadingChange(state, title)).state.sliceDoc();
+  return spec === null ? null : state.update(spec).state.sliceDoc();
 };
 
 describe("最初の H1 を読む", () => {
@@ -32,9 +29,9 @@ describe("最初の H1 を読む", () => {
     },
     { name: "Setext の見出し", doc: "Title\n===\n\nbody", expected: "Title" },
     {
-      name: "記法をそのまま残す",
+      name: "記号を除いた平文にする",
       doc: "# **Bold** and `code`",
-      expected: "**Bold** and `code`",
+      expected: "Bold and code",
     },
     { name: "前にある H2 を飛ばす", doc: "## Sub\n\n# Main", expected: "Main" },
     { name: "中身の無い見出し", doc: "#", expected: "" },
@@ -66,8 +63,8 @@ describe("最初の H1 を書く", () => {
     expect(written("# Old ##\n\nbody", "New")).toBe("# New ##\n\nbody");
   });
 
-  test("Setext の下線を残す", () => {
-    expect(written("Old\n===\n\nbody", "New")).toBe("New\n===\n\nbody");
+  test("Setext の見出しは、ATX にして書く", () => {
+    expect(written("Old\n===\n\nbody", "- New")).toBe("# - New\n\nbody");
   });
 
   test("2つ目の H1 とコード例の # は変えない", () => {
@@ -97,27 +94,36 @@ describe("最初の H1 を書く", () => {
     expect(written("# Old", "  New  ")).toBe("# New");
   });
 
+  test("記号に読まれる文字は逃がして書き、読むと同じ平文に戻る", () => {
+    const title = "Hello, **world** <3";
+    const state = stateOf("# Old\n\nbody");
+    const spec = firstHeadingChange(state, title);
+    const next = spec === null ? state : state.update(spec).state;
+
+    expect(next.sliceDoc()).toBe(
+      String.raw`# Hello, \*\*world\*\* \<3` + "\n\nbody",
+    );
+    expect(firstHeadingText(next)).toBe(title);
+  });
+
+  test("平文が違えば、見出しの書式は外れる", () => {
+    expect(written("# *Hello* `x`", "Hello x!")).toBe("# Hello x!");
+  });
+
   test("本文の途中のカーソルを、同じ文字の前に保つ", () => {
     const doc = "# Old\n\nbody";
     const state = stateOf(doc, doc.indexOf("dy"));
-    const next = state.update(firstHeadingChange(state, "Longer title")).state;
+    const spec = firstHeadingChange(state, "Longer title");
+    const next = spec === null ? state : state.update(spec).state;
 
     expect(next.sliceDoc(0)).toBe("# Longer title\n\nbody");
     expect(next.sliceDoc(next.selection.main.head)).toBe("dy");
   });
 
-  test("書いた後は、同じタイトルを読める", () => {
-    const title = "Hello, **world**";
-    const state = stateOf("# Old\n\nbody");
-    const next = state.update(firstHeadingChange(state, title)).state;
-
-    expect(firstHeadingText(next)).toBe(title);
-    expect(isFirstHeading(next, title)).toBe(true);
-  });
-
   test("1回の取り消しで、書く前の本文に戻る", () => {
     const state = stateOf("# Old\n\nbody");
-    const next = state.update(firstHeadingChange(state, "New")).state;
+    const spec = firstHeadingChange(state, "New");
+    const next = spec === null ? state : state.update(spec).state;
     let undone = next;
 
     undo({
@@ -131,11 +137,13 @@ describe("最初の H1 を書く", () => {
   });
 });
 
-describe("タイトルが同じかを確かめる", () => {
-  test("改行や前後の空白の違いは、同じとみなす", () => {
-    expect(isFirstHeading(stateOf("# A B"), "A\nB")).toBe(true);
-    expect(isFirstHeading(stateOf("# A"), " A ")).toBe(true);
-    expect(isFirstHeading(stateOf("# A"), "B")).toBe(false);
-    expect(isFirstHeading(stateOf("text"), "A")).toBe(false);
+describe("平文が同じなら書かない", () => {
+  test.each([
+    { name: "書式の付いた見出し", doc: "# *Hello* `x`", title: "Hello x" },
+    { name: "改行の違い", doc: "# A B", title: "A\nB" },
+    { name: "前後の空白の違い", doc: "# A", title: " A " },
+    { name: "H1 が無く、タイトルが空", doc: "text", title: "" },
+  ])("$name", ({ doc, title }) => {
+    expect(written(doc, title)).toBeNull();
   });
 });
