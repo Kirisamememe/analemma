@@ -1,20 +1,14 @@
 import type { ReactNode, Ref } from "react";
 
+import { merge } from "@analemma/ui/merge";
 import { Announcement } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
-import { tv } from "@analemma/ui/tv";
 
 import { useTranslate } from "@/i18n/use-translate";
 
-const face = tv({
-  base: "col-start-1 row-start-1 flex items-center justify-center gap-2",
-  variants: {
-    shown: {
-      false: "invisible",
-    },
-  },
-});
+const faceClassName =
+  "col-start-1 row-start-1 flex items-center justify-center gap-2";
 
 const ANNOUNCEMENTS = {
   Copied: "deployTokens.copied",
@@ -38,25 +32,30 @@ export const CopyButton = ({
   ref,
 }: CopyButtonProps): ReactNode => {
   const t = useTranslate();
-  const isCopied = result === "Copied";
+  const hidesIdle = result !== undefined;
+  const hidesCopied = result !== "Copied";
+  const hidesFailed = result !== "Failed";
 
   return (
     <>
       <Button onPress={onPress} ref={ref ?? null} tone="primary">
         <span className="grid">
           <span
-            aria-hidden={result !== undefined}
-            className={face({ shown: result === undefined })}
+            aria-hidden={hidesIdle}
+            className={merge(faceClassName, hidesIdle && "invisible")}
           >
             {t("deployTokens.copy")}
           </span>
-          <span aria-hidden={!isCopied} className={face({ shown: isCopied })}>
+          <span
+            aria-hidden={hidesCopied}
+            className={merge(faceClassName, hidesCopied && "invisible")}
+          >
             <Icon name="check" />
             {t("deployTokens.copiedLabel")}
           </span>
           <span
-            aria-hidden={result !== "Failed"}
-            className={face({ shown: result === "Failed" })}
+            aria-hidden={hidesFailed}
+            className={merge(faceClassName, hidesFailed && "invisible")}
           >
             <Icon name="circle-alert" />
             {t("deployTokens.copyFailedLabel")}

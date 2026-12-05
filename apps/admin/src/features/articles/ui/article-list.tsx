@@ -1,6 +1,5 @@
 import { type ReactNode, useRef } from "react";
 
-import { EmptyState } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
 import { tv } from "@analemma/ui/tv";
 
@@ -8,6 +7,7 @@ import { groupByYear } from "./logic/article-years";
 import { ArticleRow, type ArticleRowHandle } from "./row/article-row";
 import { YearSection } from "./year-section";
 
+import { EmptyState } from "@/components/states/ui/empty-state";
 import type { ArticleSummary } from "@/features/articles/queries/articles-query";
 import { useTranslate } from "@/i18n/use-translate";
 

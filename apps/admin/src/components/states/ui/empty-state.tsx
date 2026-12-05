@@ -1,0 +1,32 @@
+import type { ReactNode } from "react";
+
+import { Heading, Stack, Text } from "@analemma/ui/layout";
+import { StatePanel } from "@analemma/ui/patterns";
+import type { IconName } from "@analemma/ui/primitives/graphics";
+
+/** 中身の無い欄に渡す値。 */
+type EmptyStateProps = {
+  /** 欄の中身を表すアイコン。 */
+  icon: IconName;
+  /** 中身が無いことを伝える見出し。 */
+  title: string;
+  /** 次にできることの補足。 */
+  description?: string | undefined;
+  /** 中身を作る操作(ボタンなど)。 */
+  actions?: ReactNode;
+};
+
+/** 一覧などの中身がまだ無いことを、点線の枠の真ん中で伝える欄。 */
+export const EmptyState = ({
+  icon,
+  title,
+  description,
+  actions,
+}: EmptyStateProps): ReactNode => (
+  <StatePanel actions={actions} icon={icon} layout="dashed" tone="neutral">
+    <Stack align="center" gap={1}>
+      <Heading level={2}>{title}</Heading>
+      {description && <Text tone="muted">{description}</Text>}
+    </Stack>
+  </StatePanel>
+);

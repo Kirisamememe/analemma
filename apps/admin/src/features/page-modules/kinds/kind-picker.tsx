@@ -1,7 +1,6 @@
 import { type ReactNode, useRef } from "react";
 
 import { Cluster, Heading, Stack } from "@analemma/ui/layout";
-import { EmptyState } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { useKinds } from "./hooks/use-kinds";
@@ -9,6 +8,7 @@ import { KindRefreshNotice } from "./kind-refresh-notice";
 
 import { useBlockingStatus } from "@/components/blocking-status";
 import { QueryContent } from "@/components/query-content";
+import { EmptyState } from "@/components/states/ui/empty-state";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 種類を選ぶ欄に渡す値。 */
