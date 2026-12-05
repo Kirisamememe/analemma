@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { Space } from "@analemma/ui/layout/space";
+import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 
 const cluster = tv({
@@ -42,6 +43,8 @@ type ClusterProps = {
   align?: "center" | "start" | "baseline";
   /** 入りきらない子を折り返すか。 */
   wrap?: boolean;
+  /** 呼び出し元が足す class。 */
+  className?: ClassName | undefined;
   /** 並べる子。 */
   children: ReactNode;
 };
@@ -52,7 +55,10 @@ export const Cluster = ({
   justify = "start",
   align = "center",
   wrap = true,
+  className,
   children,
 }: ClusterProps): ReactNode => (
-  <div className={cluster({ gap, justify, align, wrap })}>{children}</div>
+  <div className={cluster({ gap, justify, align, wrap, className })}>
+    {children}
+  </div>
 );

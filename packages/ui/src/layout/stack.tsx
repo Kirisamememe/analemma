@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { Space } from "@analemma/ui/layout/space";
+import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 
 const stack = tv({
@@ -34,6 +35,8 @@ type StackProps = {
   align?: "stretch" | "start" | "center";
   /** 箱にする要素。 */
   as?: "div" | "span" | "section" | "ul" | "ol";
+  /** 呼び出し元が足す class。 */
+  className?: ClassName | undefined;
   /** 並べる子。 */
   children: ReactNode;
 };
@@ -43,7 +46,8 @@ export const Stack = ({
   gap = 4,
   align = "stretch",
   as: Element = "div",
+  className,
   children,
 }: StackProps): ReactNode => (
-  <Element className={stack({ gap, align })}>{children}</Element>
+  <Element className={stack({ gap, align, className })}>{children}</Element>
 );

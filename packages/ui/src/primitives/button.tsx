@@ -1,6 +1,7 @@
 import type { ReactNode, Ref } from "react";
 import { Button as AriaButton, ProgressBar } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { Icon, type IconName, Spinner } from "@analemma/ui/primitives/graphics";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
@@ -162,6 +163,8 @@ type ButtonProps = ButtonContent &
     "aria-expanded"?: boolean;
     /** ボタンを説明する要素の ID。 */
     "aria-describedby"?: string | undefined;
+    /** 呼び出し元が足す class。 */
+    className?: ClassName | undefined;
   };
 
 /** 操作のボタン。 */
@@ -184,6 +187,7 @@ export const Button = ({
   "aria-controls": controls,
   "aria-expanded": expanded,
   "aria-describedby": describedBy,
+  className,
   children,
 }: ButtonProps): ReactNode => {
   const shownPendingLabel = isPending ? pendingLabel : undefined;
@@ -215,7 +219,7 @@ export const Button = ({
 
   return (
     <AriaButton
-      className={style.base({ className: typography({ role }) })}
+      className={style.base({ className: [typography({ role }), className] })}
       isDisabled={isDisabled}
       isPending={isPending}
       onPress={() => onPress?.()}

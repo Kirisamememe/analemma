@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
@@ -13,6 +14,8 @@ type HeadingProps = {
   level: 1 | 2 | 3;
   /** 文字の役割(既定は見出しのレベルから決める)。 */
   variant?: "page" | "page-header" | "section" | "display";
+  /** 呼び出し元が足す class。 */
+  className?: ClassName | undefined;
   /** 見出しの中身。 */
   children: ReactNode;
 };
@@ -21,6 +24,7 @@ type HeadingProps = {
 export const Heading = ({
   level,
   variant,
+  className,
   children,
 }: HeadingProps): ReactNode => {
   const Element = `h${level}` as const;
@@ -28,7 +32,10 @@ export const Heading = ({
   return (
     <Element
       className={heading({
-        className: typography({ role: variant ?? VARIANTS[level] }),
+        className: [
+          typography({ role: variant ?? VARIANTS[level] }),
+          className,
+        ],
       })}
     >
       {children}
