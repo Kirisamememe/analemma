@@ -1,21 +1,13 @@
 import { useId, type ReactNode } from "react";
 
 import { Text } from "@analemma/ui/layout";
-import { tv } from "@analemma/ui/tv";
+import { merge } from "@analemma/ui/merge";
 import { typography } from "@analemma/ui/typography";
 
 import { Branch } from "./branch";
 import { ContentFieldset } from "./content-fieldset";
 import { GroupMarker } from "./group-marker";
 import { nestGeometry } from "./nest-geometry";
-
-const group = tv({
-  base: "self-center wrap-anywhere",
-  variants: { invalid: { true: "text-danger" } },
-});
-
-const headingRow = tv({ base: "flex items-stretch" });
-const bodyRow = tv({ base: "flex" });
 
 /** group と repeat のまとまりに渡す値。 */
 export type ContentGroupProps = {
@@ -55,19 +47,22 @@ export const ContentGroup = ({
 
   return (
     <ContentFieldset titleId={titleId} errorId={errorId} invalid={invalid}>
-      <div className={nestGeometry.columnGap({ className: headingRow() })}>
+      <div
+        className={nestGeometry.columnGap({ className: "flex items-stretch" })}
+      >
         <GroupMarker kind={kind} inGroup={inGroup} invalid={invalid} />
         <span
           id={titleId}
-          className={group({
-            invalid,
-            className: typography({ role: "section" }),
-          })}
+          className={merge(
+            "self-center wrap-anywhere",
+            invalid && "text-danger",
+            typography({ role: "section" }),
+          )}
         >
           {label}
         </span>
       </div>
-      <div className={nestGeometry.columnGap({ className: bodyRow() })}>
+      <div className={nestGeometry.columnGap({ className: "flex" })}>
         <span aria-hidden="true" className={nestGeometry.indentColumn()} />
         <div className="min-w-0 grow">
           {message}

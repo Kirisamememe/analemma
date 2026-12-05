@@ -1,17 +1,9 @@
 import { useId, type ReactNode } from "react";
 
 import { Stack, Text } from "@analemma/ui/layout";
-import { tv } from "@analemma/ui/tv";
 
 import { ContentFieldset } from "../content-fieldset";
 import { nestGeometry } from "../nest-geometry";
-
-const bar = tv({
-  base: [
-    "flex min-h-10 flex-wrap items-start py-1 pe-1",
-    "rounded-control bg-surface-muted",
-  ],
-});
 
 /** repeat の要素の枠に渡す値。 */
 export type RepeatItemCardProps = {
@@ -47,7 +39,14 @@ export const RepeatItemCard = ({
 
   return (
     <ContentFieldset titleId={titleId} errorId={errorId} invalid={invalid}>
-      <div className={nestGeometry.itemBar({ className: bar() })}>
+      <div
+        className={nestGeometry.itemBar({
+          className: [
+            "flex min-h-10 flex-wrap items-start py-1 pe-1",
+            "rounded-control bg-surface-muted",
+          ],
+        })}
+      >
         <div className="self-start py-1.5" id={titleId}>
           <Text variant="label" tone={labelTone}>
             {label}
