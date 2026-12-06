@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 
 import { Cluster, Stack } from "@analemma/ui/layout";
-import { LoadingState } from "@analemma/ui/patterns";
 import { Skeleton } from "@analemma/ui/primitives/graphics";
 
 import { ImageTileFrame } from "./image-tile-frame";
+
+import { LoadingState } from "@/components/states/ui/loading-state";
 
 const PLACEHOLDERS = [
   { key: "a", aspect: 1.5 },

@@ -3,13 +3,13 @@ import { type ReactNode, type RefObject, use, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Heading } from "@analemma/ui/layout";
-import { LoadingState } from "@analemma/ui/patterns";
 import { Notice } from "@analemma/ui/primitives/notice";
 
 import { ImageViewerContext } from "./image-viewer-context";
 import { useViewerNavigation } from "./use-viewer-navigation";
 
 import { ErrorState } from "@/components/states/ui/error-state";
+import { LoadingState } from "@/components/states/ui/loading-state";
 import {
   type ImageNeighbors,
   useImageNeighbors,

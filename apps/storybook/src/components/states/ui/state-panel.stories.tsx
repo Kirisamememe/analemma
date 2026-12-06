@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { Heading, Stack, Text } from "@analemma/ui/layout";
-import { StatePanel } from "@analemma/ui/patterns/states/state-panel";
 import { Button } from "@analemma/ui/primitives/button";
 
+import { StatePanel } from "@/components/states/ui/state-panel";
+
 const meta = {
-  title: "patterns/StatePanel",
+  title: "components/states/StatePanel",
   component: StatePanel,
   args: {
     icon: "file-text",

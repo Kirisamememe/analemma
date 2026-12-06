@@ -1,9 +1,7 @@
 import { type ReactNode, useRef } from "react";
 
 import { Stack } from "@analemma/ui/layout";
-import { LoadingState } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
-import { ActionList } from "@analemma/ui/primitives/collections";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
 import { useKinds } from "../kinds/hooks/use-kinds";
@@ -11,8 +9,10 @@ import { KindRefreshNotice } from "../kinds/kind-refresh-notice";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
+import { ActionList } from "@/components/action-list/ui/action-list";
 import { EmptyState } from "@/components/states/ui/empty-state";
 import { ErrorState } from "@/components/states/ui/error-state";
+import { LoadingState } from "@/components/states/ui/loading-state";
 import { PageModuleRow } from "@/features/page-modules/list/page-module-row";
 import {
   PAGE_MODULES_QUERY_KEY,

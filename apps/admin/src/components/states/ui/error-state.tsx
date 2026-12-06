@@ -1,11 +1,11 @@
 import type { ReactNode, Ref } from "react";
 
 import { Heading, Stack, Text } from "@analemma/ui/layout";
-import { StatePanel } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { useFailedRetries } from "../hooks/use-failed-retries";
 
+import { StatePanel } from "@/components/states/ui/state-panel";
 import { useTranslate } from "@/i18n/use-translate";
 
 const LAYOUTS = {

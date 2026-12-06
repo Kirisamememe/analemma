@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { MediaLabel } from "@analemma/ui/primitives/graphics/media-label";
+import { MediaLabel } from "@/components/images/ui/media-label";
 
 const meta = {
-  title: "primitives/MediaLabel",
+  title: "components/images/MediaLabel",
   component: MediaLabel,
   args: { children: "非公開" },
 } satisfies Meta<typeof MediaLabel>;

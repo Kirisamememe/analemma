@@ -42,7 +42,7 @@ export const BORDER_CLASSES: Readonly<Record<string, readonly string[]>> = {
     "border-current",
     "forced-colors:outline",
   ],
-  "packages/ui/src/patterns/states/state-panel.tsx": [
+  "apps/admin/src/components/states/ui/state-panel.tsx": [
     "border",
     "border-dashed",
   ],

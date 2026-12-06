@@ -3,12 +3,11 @@ import { type ReactNode, useState } from "react";
 
 import { Cluster, Heading, Stack, Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
-import {
-  ActionList,
-  ActionListRow,
-  TransitionItem,
-  useListTransition,
-} from "@analemma/ui/primitives/collections";
+import { useListTransition } from "@analemma/ui/primitives/collections";
+
+import { ActionList } from "@/components/action-list/ui/action-list";
+import { ActionListRow } from "@/components/action-list/ui/action-list-row";
+import { TransitionItem } from "@/components/action-list/ui/transition-item";
 
 type Entry = {
   /** 行の ID。 */
@@ -95,7 +94,7 @@ const SampleTransition = (): ReactNode => {
 };
 
 const meta = {
-  title: "primitives/TransitionItem",
+  title: "components/action-list/TransitionItem",
   component: SampleTransition,
   parameters: { stage: "fill" },
 } satisfies Meta<typeof SampleTransition>;

@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { Text } from "@analemma/ui/layout";
-import { LoadingState } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Link } from "@analemma/ui/primitives/navigation";
 
+import { LoadingState } from "@/components/states/ui/loading-state";
 import { ImageViewer } from "@/features/images/ui/viewer/image-viewer";
 import { ViewerActions } from "@/features/images/ui/viewer/viewer-actions";
 import { ViewerFrame } from "@/features/images/ui/viewer/viewer-frame";

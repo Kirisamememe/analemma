@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 
 import { Stack, Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
-import { ActionList, ActionListRow } from "@analemma/ui/primitives/collections";
 
+import { ActionList } from "@/components/action-list/ui/action-list";
+import { ActionListRow } from "@/components/action-list/ui/action-list-row";
 import { EmptyState } from "@/components/states/ui/empty-state";
 import type { DeployTokenSummary } from "@/features/deploy-tokens/queries/deploy-tokens-query";
 import { formatDateTime } from "@/i18n/format-date-time";

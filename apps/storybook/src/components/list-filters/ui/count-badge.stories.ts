@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { CountBadge } from "@analemma/ui/primitives/graphics/count-badge";
+import { CountBadge } from "@/components/list-filters/ui/count-badge";
 
 const meta = {
-  title: "primitives/CountBadge",
+  title: "components/list-filters/CountBadge",
   component: CountBadge,
   args: { id: "image-count", count: 12, description: "12枚" },
 } satisfies Meta<typeof CountBadge>;

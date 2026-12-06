@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { LoadingState } from "@analemma/ui/patterns/states/loading-state";
+import { LoadingState } from "@/components/states/ui/loading-state";
 
 const meta = {
-  title: "patterns/LoadingState",
+  title: "components/states/LoadingState",
   component: LoadingState,
   args: { layout: "list", label: "読み込んでいます" },
   parameters: { stage: "fill" },

@@ -2,8 +2,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { Text } from "@analemma/ui/layout/text";
 import { Button } from "@analemma/ui/primitives/button";
-import { ActionList } from "@analemma/ui/primitives/collections/action-list";
-import { ActionListRow } from "@analemma/ui/primitives/collections/action-list-row";
+
+import { ActionList } from "@/components/action-list/ui/action-list";
+import { ActionListRow } from "@/components/action-list/ui/action-list-row";
 
 const rows = (card: boolean, framed = false) =>
   ["MacBook Air", "iPhone"].map((name) => (
@@ -16,7 +17,7 @@ const rows = (card: boolean, framed = false) =>
   ));
 
 const meta = {
-  title: "primitives/ActionList",
+  title: "components/action-list/ActionList",
   component: ActionList,
   args: { children: rows(false) },
   parameters: { stage: "fill" },

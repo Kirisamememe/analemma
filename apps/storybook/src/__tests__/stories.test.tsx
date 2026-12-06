@@ -7,6 +7,8 @@ import type { ComponentType } from "react";
 import { findFieldGuidesWithPeriods } from "@analemma/admin/test-setup/field-guide";
 
 import preview from "../../.storybook/preview";
+import * as collectionsActionList from "../components/action-list/ui/action-list.stories";
+import * as collectionsTransitionItem from "../components/action-list/ui/transition-item.stories";
 import * as componentsFormFields from "../components/forms/form-fields.stories";
 import * as componentsForm from "../components/forms/form.stories";
 import * as componentsSubmitting from "../components/forms/submitting.stories";
@@ -14,8 +16,10 @@ import * as featuresImagesSection from "../components/images/images-section.stor
 import * as imageRadio from "../components/images/ui/image-radio.stories";
 import * as featuresImagesImageRows from "../components/images/ui/image-rows.stories";
 import * as imageThumbnail from "../components/images/ui/image-thumbnail.stories";
+import * as mediaLabel from "../components/images/ui/media-label.stories";
 import * as filterPopover from "../components/list-filters/filter-popover.stories";
 import * as tagFilter from "../components/list-filters/tag-filter.stories";
+import * as countBadge from "../components/list-filters/ui/count-badge.stories";
 import * as tagControls from "../components/list-filters/ui/tag-rail.stories";
 import * as patternsPageHeader from "../components/page-header/ui/page-header.stories";
 import * as componentsPasskeyNameField from "../components/passkey-name-field.stories";
@@ -26,6 +30,8 @@ import * as layoutPageTransition from "../components/shell/ui/page-transition.st
 import * as patternsSideNav from "../components/shell/ui/side-nav.stories";
 import * as componentsEmptyState from "../components/states/ui/empty-state.stories";
 import * as patternsErrorState from "../components/states/ui/error-state.stories";
+import * as patternsLoadingState from "../components/states/ui/loading-state.stories";
+import * as patternsStatePanel from "../components/states/ui/state-panel.stories";
 import * as tagSearchField from "../components/tags/tag-search-field.stories";
 import * as tagSuggestions from "../components/tags/ui/tag-suggestion.stories";
 import * as articleList from "../features/articles/ui/article-list.stories";
@@ -65,13 +71,9 @@ import * as layoutCluster from "../ui/layout/cluster.stories";
 import * as layoutHeading from "../ui/layout/heading.stories";
 import * as layoutStack from "../ui/layout/stack.stories";
 import * as layoutText from "../ui/layout/text.stories";
-import * as patternsLoadingState from "../ui/patterns/states/loading-state.stories";
-import * as patternsStatePanel from "../ui/patterns/states/state-panel.stories";
 import * as primitivesBadge from "../ui/primitives/badge.stories";
 import * as primitivesButton from "../ui/primitives/button.stories";
-import * as collectionsActionList from "../ui/primitives/collections/action-list.stories";
 import * as primitivesReorderableList from "../ui/primitives/collections/reorderable-list.stories";
-import * as collectionsTransitionItem from "../ui/primitives/collections/transition-item.stories";
 import * as checkboxList from "../ui/primitives/form-fields/choices/checkbox-list.stories";
 import * as primitivesCheckbox from "../ui/primitives/form-fields/choices/checkbox.stories";
 import * as radioList from "../ui/primitives/form-fields/choices/radio-list.stories";
@@ -82,9 +84,7 @@ import * as primitivesTextArea from "../ui/primitives/form-fields/text-area.stor
 import * as primitivesTextField from "../ui/primitives/form-fields/text-field.stories";
 import * as primitivesTextInput from "../ui/primitives/form-fields/text-input.stories";
 import * as primitivesForm from "../ui/primitives/form.stories";
-import * as countBadge from "../ui/primitives/graphics/count-badge.stories";
 import * as primitivesIcon from "../ui/primitives/graphics/icon.stories";
-import * as mediaLabel from "../ui/primitives/graphics/media-label.stories";
 import * as primitivesSkeleton from "../ui/primitives/graphics/skeleton.stories";
 import * as primitivesSpinner from "../ui/primitives/graphics/spinner.stories";
 import * as primitivesLink from "../ui/primitives/navigation/link.stories";
@@ -124,8 +124,8 @@ const MODULES = {
     imageTagPopoverBody,
   "ui/primitives/navigation/scroll/scroll-view.stories.tsx":
     primitivesScrollView,
-  "ui/primitives/graphics/count-badge.stories.ts": countBadge,
-  "ui/primitives/graphics/media-label.stories.ts": mediaLabel,
+  "components/list-filters/ui/count-badge.stories.ts": countBadge,
+  "components/images/ui/media-label.stories.ts": mediaLabel,
   "features/page-modules/ui/image-field-panel.stories.ts": imageFieldPanel,
   "components/forms/form.stories.tsx": componentsForm,
   "components/forms/form-fields.stories.tsx": componentsFormFields,
@@ -180,13 +180,13 @@ const MODULES = {
   "ui/layout/heading.stories.ts": layoutHeading,
   "components/shell/ui/page-transition.stories.tsx": layoutPageTransition,
   "features/page-modules/ui/kind-guide.stories.ts": pageModuleKindGuide,
-  "ui/primitives/collections/action-list.stories.tsx": collectionsActionList,
+  "components/action-list/ui/action-list.stories.tsx": collectionsActionList,
   "ui/layout/stack.stories.tsx": layoutStack,
   "ui/layout/text.stories.ts": layoutText,
   "components/states/ui/empty-state.stories.tsx": componentsEmptyState,
   "components/states/ui/error-state.stories.tsx": patternsErrorState,
-  "ui/patterns/states/loading-state.stories.ts": patternsLoadingState,
-  "ui/patterns/states/state-panel.stories.tsx": patternsStatePanel,
+  "components/states/ui/loading-state.stories.ts": patternsLoadingState,
+  "components/states/ui/state-panel.stories.tsx": patternsStatePanel,
   "components/page-header/ui/page-header.stories.tsx": patternsPageHeader,
   "components/shell/ui/side-nav.stories.tsx": patternsSideNav,
   "ui/primitives/badge.stories.ts": primitivesBadge,
@@ -197,7 +197,7 @@ const MODULES = {
   "ui/primitives/visually-hidden.stories.tsx": primitivesVisuallyHidden,
   "ui/primitives/collections/reorderable-list.stories.tsx":
     primitivesReorderableList,
-  "ui/primitives/collections/transition-item.stories.tsx":
+  "components/action-list/ui/transition-item.stories.tsx":
     collectionsTransitionItem,
   "ui/primitives/form-fields/choices/checkbox.stories.tsx": primitivesCheckbox,
   "ui/primitives/form-fields/choices/select/select.stories.tsx":

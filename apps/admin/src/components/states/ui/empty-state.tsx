@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
 import { Heading, Stack, Text } from "@analemma/ui/layout";
-import { StatePanel } from "@analemma/ui/patterns";
 import type { IconName } from "@analemma/ui/primitives/graphics";
+
+import { StatePanel } from "@/components/states/ui/state-panel";
 
 /** 中身の無い欄に渡す値。 */
 type EmptyStateProps = {

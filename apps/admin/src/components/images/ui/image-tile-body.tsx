@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Badge } from "@analemma/ui/primitives/badge";
-import { Icon, MediaLabel, Spinner } from "@analemma/ui/primitives/graphics";
+import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 
 import {
@@ -12,6 +12,8 @@ import {
   toTileSizes,
 } from "../logic/delivery-image";
 import { ImageTileFrame } from "./image-tile-frame";
+
+import { MediaLabel } from "@/components/images/ui/media-label";
 
 /** 画像のタイルの中身に渡す値。 */
 export type ImageTileBodyProps = {

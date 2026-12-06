@@ -1,21 +1,8 @@
 import type { ReactNode } from "react";
 
-import { tv } from "@analemma/ui/tv";
+import { merge } from "@analemma/ui/merge";
+import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 import { typography } from "@analemma/ui/typography";
-
-const badge = tv({
-  base: [
-    "inline-flex min-w-5 items-center justify-center rounded-full px-1.5",
-    "bg-current/15 tabular-nums",
-    typography({ role: "count" }),
-  ],
-  variants: {
-    selected: {
-      true: "text-on-primary/80",
-      false: "text-fg-muted",
-    },
-  },
-});
 
 type CountBadgeProps = {
   /** 読み上げの説明からバッジを参照する ID。 */
@@ -36,11 +23,17 @@ export const CountBadge = ({
   inverted = false,
 }: CountBadgeProps): ReactNode => (
   <>
-    <span aria-hidden="true" className={badge({ selected: inverted })}>
+    <span
+      aria-hidden="true"
+      className={merge(
+        "inline-flex min-w-5 items-center justify-center rounded-full px-1.5",
+        "bg-current/15 tabular-nums",
+        typography({ role: "count" }),
+        inverted ? "text-on-primary/80" : "text-fg-muted",
+      )}
+    >
       {count}
     </span>
-    <span id={id} className="sr-only">
-      {description}
-    </span>
+    <VisuallyHidden id={id}>{description}</VisuallyHidden>
   </>
 );

@@ -2,10 +2,10 @@ import { type ReactNode, useState } from "react";
 
 import { Heading, Stack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
-import { ActionList } from "@analemma/ui/primitives/collections";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { FocusScope } from "@analemma/ui/primitives/overlays";
 
+import { ActionList } from "@/components/action-list/ui/action-list";
 import { AddPasskeyDialog } from "@/features/passkeys/add-passkey-dialog";
 import { DeletePasskeyDialog } from "@/features/passkeys/delete-passkey-dialog";
 import { PasskeyList } from "@/features/passkeys/passkey-list";

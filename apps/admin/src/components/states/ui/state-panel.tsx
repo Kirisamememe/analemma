@@ -1,27 +1,20 @@
 import type { ReactNode } from "react";
 
 import { Cluster, Stack } from "@analemma/ui/layout";
+import { merge } from "@analemma/ui/merge";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
-import { tv } from "@analemma/ui/tv";
 
-const statePanel = tv({
-  slots: {
-    root: "text-center",
-    mark: "flex size-control items-center justify-center rounded-full",
-  },
-  variants: {
-    layout: {
-      dashed: { root: "rounded-surface border border-dashed px-6 py-12" },
-      outlined: { root: "rounded-surface border px-6 py-12" },
-      screen: { root: "py-12" },
-      embedded: { root: "" },
-    },
-    tone: {
-      neutral: { mark: "bg-surface-muted text-fg-muted" },
-      danger: { mark: "bg-danger/10 text-danger" },
-    },
-  },
-});
+const LAYOUT_CLASSES = {
+  dashed: "rounded-surface border border-dashed px-6 py-12",
+  outlined: "rounded-surface border px-6 py-12",
+  screen: "py-12",
+  embedded: "",
+} as const;
+
+const TONE_CLASSES = {
+  neutral: "bg-surface-muted text-fg-muted",
+  danger: "bg-danger/10 text-danger",
+} as const;
 
 /** 状態を伝える欄に渡す値。 */
 type StatePanelProps = {
@@ -47,20 +40,22 @@ export const StatePanel = ({
   layout,
   children,
   actions,
-}: StatePanelProps): ReactNode => {
-  const style = statePanel({ layout, tone });
-
-  return (
-    <Stack
-      align="center"
-      className={style.root()}
-      gap={layout === "embedded" ? 3 : 4}
+}: StatePanelProps): ReactNode => (
+  <Stack
+    align="center"
+    className={merge("text-center", LAYOUT_CLASSES[layout])}
+    gap={layout === "embedded" ? 3 : 4}
+  >
+    <Cluster
+      as="span"
+      className={merge("size-control rounded-full", TONE_CLASSES[tone])}
+      gap={0}
+      justify="center"
+      wrap={false}
     >
-      <span className={style.mark()}>
-        <Icon name={icon} size="lg" />
-      </span>
-      {children}
-      {isShown(actions) && <Cluster gap={2}>{actions}</Cluster>}
-    </Stack>
-  );
-};
+      <Icon name={icon} size="lg" />
+    </Cluster>
+    {children}
+    {isShown(actions) && <Cluster gap={2}>{actions}</Cluster>}
+  </Stack>
+);

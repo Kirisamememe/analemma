@@ -2,12 +2,12 @@ import { memo, type ReactNode } from "react";
 
 import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
-import { ActionListRow } from "@analemma/ui/primitives/collections";
 
 import { formatTagUsage } from "./logic/format-tag-usage";
 import type { TagEdit } from "./queries/manage-tags";
 import { TagPinButton } from "./tag-pin-button";
 
+import { ActionListRow } from "@/components/action-list/ui/action-list-row";
 import { useTranslate } from "@/i18n/use-translate";
 import type { Tag } from "@/queries/tags-query";
 

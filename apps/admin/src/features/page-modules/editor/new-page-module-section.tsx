@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Stack } from "@analemma/ui/layout";
-import { Announcement, LoadingState } from "@analemma/ui/patterns";
+import { Announcement } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
 import { Notice } from "@analemma/ui/primitives/notice";
 
@@ -11,6 +11,7 @@ import { PageModuleEditor } from "./page-module-editor";
 
 import type { ApiOutputs } from "@/api/api-types";
 import { ErrorState } from "@/components/states/ui/error-state";
+import { LoadingState } from "@/components/states/ui/loading-state";
 import { useTranslate } from "@/i18n/use-translate";
 
 type Page = ApiOutputs["admin"]["pageModules"]["get"];

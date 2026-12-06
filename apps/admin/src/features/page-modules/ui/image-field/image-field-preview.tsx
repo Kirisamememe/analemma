@@ -3,10 +3,11 @@ import type { ReactNode } from "react";
 import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
-import { MediaLabel } from "@analemma/ui/primitives/graphics";
 
 import { useImageOverlay } from "../hooks/use-image-overlay";
 import type { ImageFieldActions } from "./image-field-actions";
+
+import { MediaLabel } from "@/components/images/ui/media-label";
 
 /** 画像を出す項目に渡す値。 */
 type ImageFieldPreviewProps = {

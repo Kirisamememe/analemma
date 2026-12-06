@@ -1,16 +1,7 @@
 import type { ReactNode } from "react";
 
-import { tv } from "@analemma/ui/tv";
-
-const row = tv({
-  base: "flex flex-wrap items-center justify-between",
-  variants: {
-    card: { true: "gap-x-3 gap-y-1", false: "gap-x-4 gap-y-2 md:gap-y-4" },
-    framed: {
-      true: "gap-x-3 gap-y-1 rounded-control bg-surface p-3 shadow-control edge-outer",
-    },
-  },
-});
+import { Cluster } from "@analemma/ui/layout";
+import { merge } from "@analemma/ui/merge";
 
 type ActionListRowProps = {
   /** 枠のあるカードの中か。 */
@@ -27,5 +18,17 @@ export const ActionListRow = ({
   framed = false,
   children,
 }: ActionListRowProps): ReactNode => (
-  <div className={row({ card, framed })}>{children}</div>
+  <Cluster
+    className={merge(
+      card ? "gap-x-3 gap-y-1" : "gap-x-4 gap-y-2 md:gap-y-4",
+      framed && [
+        "gap-x-3 gap-y-1 rounded-control",
+        "bg-surface p-3 shadow-control edge-outer",
+      ],
+    )}
+    gap={0}
+    justify="between"
+  >
+    {children}
+  </Cluster>
 );
