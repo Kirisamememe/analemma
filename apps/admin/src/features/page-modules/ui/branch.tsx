@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 
+import { Cluster } from "@analemma/ui/layout";
+
 import { branchLines } from "./logic/branch-lines";
-import { nestBranch } from "./nest-geometry";
+import { nestGeometry } from "./nest-geometry";
 import { NestLine } from "./nest-line";
 
 type BranchProps = {
@@ -24,15 +26,30 @@ export const Branch = ({
 }: BranchProps): ReactNode => {
   const lines = branchLines({ parent, target, isLast });
 
+  const inner = (
+    <>
+      {lines.beside.map((shape) => (
+        <NestLine key={shape} shape={shape} />
+      ))}
+      {children}
+    </>
+  );
+
   return (
     <div>
       <NestLine shape={lines.gap} />
-      <div className={nestBranch({ add: target === "add" })}>
-        {lines.beside.map((shape) => (
-          <NestLine key={shape} shape={shape} />
-        ))}
-        {children}
-      </div>
+      {target === "add" ? (
+        <Cluster
+          align="stretch"
+          className={["relative", nestGeometry.itemInset()]}
+          gap={0}
+          wrap={false}
+        >
+          {inner}
+        </Cluster>
+      ) : (
+        <div className="relative">{inner}</div>
+      )}
     </div>
   );
 };

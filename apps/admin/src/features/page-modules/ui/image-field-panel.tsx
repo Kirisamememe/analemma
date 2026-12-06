@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from "react";
 
-import { Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { NecessityBadge } from "@analemma/ui/primitives/form-fields";
 
@@ -180,14 +180,18 @@ export const ImageFieldPanel = ({
             isPending={state.isPending}
             message={t(state.message)}
             caption={
-              <div className="flex max-w-full min-w-0 flex-wrap items-center justify-center gap-x-2 gap-y-1">
+              <Cluster
+                className="max-w-full min-w-0 gap-x-2 gap-y-1"
+                gap={0}
+                justify="center"
+              >
                 <div className="line-clamp-2 min-w-0" title={name}>
                   <Text variant="label">{name}</Text>
                 </div>
                 {state.badge !== undefined && (
                   <Badge tone={state.tone}>{t(state.badge)}</Badge>
                 )}
-              </div>
+              </Cluster>
             }
           />
         </ImageFieldStatus>
@@ -219,14 +223,14 @@ export const ImageFieldPanel = ({
       aria-describedby={actions.describedBy}
     >
       <legend className="max-w-full pb-1.5">
-        <span className="flex flex-wrap items-center gap-2">
+        <Cluster as="span" gap={2}>
           <Text as="span" variant="label">
             {label}
           </Text>
           <NecessityBadge isSpoken necessity={necessity}>
             {t(`ui.${necessity}`)}
           </NecessityBadge>
-        </span>
+        </Cluster>
       </legend>
       <Stack gap={1.5}>
         {field}

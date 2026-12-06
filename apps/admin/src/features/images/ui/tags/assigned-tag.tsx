@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
+import { Cluster, Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
 type Props = {
@@ -21,7 +21,13 @@ export const AssignedTag = ({
   onRemove,
   isDisabled = false,
 }: Props): ReactNode => (
-  <span className="inline-flex max-w-full min-w-0 items-center rounded-full bg-surface-muted">
+  <Cluster
+    as="span"
+    className="max-w-full rounded-full bg-surface-muted"
+    gap={0}
+    inline
+    wrap={false}
+  >
     <Text
       as="span"
       className="min-w-0 separator-e ps-3 pe-2"
@@ -39,5 +45,5 @@ export const AssignedTag = ({
       isDisabled={isDisabled}
       onPress={onRemove}
     />
-  </span>
+  </Cluster>
 );

@@ -1,7 +1,6 @@
 import { memo, type ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
-import { merge } from "@analemma/ui/merge";
+import { Cluster, Text } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
 import { useImagePreview } from "./hooks/use-image-preview";
@@ -38,17 +37,21 @@ const PreviewContent = ({
   }
 
   return (
-    <span
-      className={merge(
-        "flex aspect-image h-full items-center justify-center gap-2",
+    <Cluster
+      as="span"
+      className={[
+        "aspect-image h-full",
         "rounded-xs bg-surface-muted px-2 group-focus-visible:focus-ring-inset",
-      )}
+      ]}
+      gap={2}
+      justify="center"
+      wrap={false}
     >
       <Icon name="image-off" />
       <Text as="span" variant="caption">
         {missing}
       </Text>
-    </span>
+    </Cluster>
   );
 };
 

@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
+import { Cluster, Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { typography } from "@analemma/ui/typography";
 
@@ -47,8 +47,11 @@ export const ContentGroup = ({
 
   return (
     <ContentFieldset titleId={titleId} errorId={errorId} invalid={invalid}>
-      <div
-        className={nestGeometry.columnGap({ className: "flex items-stretch" })}
+      <Cluster
+        align="stretch"
+        className={nestGeometry.columnGap()}
+        gap={0}
+        wrap={false}
       >
         <GroupMarker kind={kind} inGroup={inGroup} invalid={invalid} />
         <span
@@ -61,14 +64,19 @@ export const ContentGroup = ({
         >
           {label}
         </span>
-      </div>
-      <div className={nestGeometry.columnGap({ className: "flex" })}>
+      </Cluster>
+      <Cluster
+        align="stretch"
+        className={nestGeometry.columnGap()}
+        gap={0}
+        wrap={false}
+      >
         <span aria-hidden="true" className={nestGeometry.indentColumn()} />
         <div className="min-w-0 grow">
           {message}
           {children}
         </div>
-      </div>
+      </Cluster>
     </ContentFieldset>
   );
 };

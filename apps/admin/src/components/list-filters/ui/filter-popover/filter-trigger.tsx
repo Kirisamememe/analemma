@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { Cluster } from "@analemma/ui/layout/cluster";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
@@ -22,9 +23,15 @@ export const FilterTrigger = ({
   activeLabel,
 }: FilterTriggerProps): ReactNode => (
   <Button tone="quiet" size="sm" shrink>
-    <span aria-hidden="true" className="flex text-fg-muted">
+    <Cluster
+      aria-hidden
+      as="span"
+      className="shrink-0 text-fg-muted"
+      gap={0}
+      wrap={false}
+    >
       <Icon name="funnel" size="sm" />
-    </span>
+    </Cluster>
     <VisuallyHidden>{label}</VisuallyHidden>
     <FilterSummary activeLabel={activeLabel} items={summary} />
   </Button>

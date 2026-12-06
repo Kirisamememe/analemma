@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
 import { MediaLabel } from "@analemma/ui/primitives/graphics";
@@ -88,7 +88,7 @@ export const ImageFieldPreview = ({
         )}
         gap={2}
       >
-        <div className="flex items-center justify-between gap-2 p-2">
+        <Cluster className="p-2" gap={2} justify="between" wrap={false}>
           <div className={merge(actionClassName)} title={chooseLabel}>
             <Button
               ref={trigger}
@@ -113,21 +113,22 @@ export const ImageFieldPreview = ({
               />
             </div>
           )}
-        </div>
-        <div
+        </Cluster>
+        <Cluster
           className={merge(
-            "flex max-w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1",
+            "max-w-full min-w-0 gap-x-2 gap-y-1",
             "w-full image-caption-background px-3 pt-4 pb-2 text-on-media",
             "motion-safe:translate-y-1 motion-safe:transition-transform motion-safe:duration-normal motion-safe:ease-standard",
             "motion-safe:group-has-focus-visible:translate-y-0",
             open && "motion-safe:translate-y-0",
           )}
+          gap={0}
         >
           <div className="line-clamp-2 min-w-0" title={name}>
             <Text variant="label">{name}</Text>
           </div>
           {badge !== undefined && <MediaLabel>{badge}</MediaLabel>}
-        </div>
+        </Cluster>
       </Stack>
     </div>
   );

@@ -1,6 +1,6 @@
 import { type ReactNode, useRef, useState } from "react";
 
-import { Text } from "@analemma/ui/layout";
+import { Cluster, Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { LoadingStatus } from "@analemma/ui/patterns";
 import { Spinner } from "@analemma/ui/primitives/graphics";
@@ -114,19 +114,27 @@ export const ViewerImage = ({
         width={largest.width}
       />
       {status === "loading" && (
-        <div className="absolute inset-0 flex items-center justify-center">
+        <Cluster
+          className="absolute inset-0"
+          gap={0}
+          justify="center"
+          wrap={false}
+        >
           <LoadingStatus label={t("imageViewer.loading")} />
-          <span
-            aria-hidden="true"
-            className={merge(
-              "flex items-center gap-2 rounded-surface bg-surface px-4 py-2",
+          <Cluster
+            aria-hidden
+            as="span"
+            className={[
+              "rounded-surface bg-surface px-4 py-2",
               "transition-opacity loading-delay starting:opacity-0 forced-colors:hidden",
-            )}
+            ]}
+            gap={2}
+            wrap={false}
           >
             <Spinner />
             <Text as="span">{t("imageViewer.loading")}</Text>
-          </span>
-        </div>
+          </Cluster>
+        </Cluster>
       )}
       {hasFailed && (
         <div className="col-start-1 row-start-1 max-h-full overflow-y-auto">

@@ -6,6 +6,7 @@ import {
   useState,
 } from "react";
 
+import { Cluster } from "@analemma/ui/layout/cluster";
 import { merge } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
 import { Popover, Tooltip } from "@analemma/ui/primitives/overlays";
@@ -27,8 +28,7 @@ type Props = {
   chips: readonly ReactElement[];
 };
 
-const chipClassName =
-  "inline-flex max-w-full min-w-0 shrink-0 *:max-w-full @max-sm:*:px-2";
+const chipClassName = "max-w-full shrink-0 *:max-w-full @max-sm:*:px-2";
 
 /** 先頭の一行からタグを選び、収まらないタグをその場で展開できる欄。 */
 export const TagRail = ({
@@ -110,19 +110,28 @@ export const TagRail = ({
   };
 
   return (
-    <section
-      className={merge(
-        "relative flex min-w-0 items-center gap-2 @max-sm:gap-1",
-        "-mx-1 p-1",
-        expanded ? "flex-wrap" : "overflow-x-clip",
-      )}
+    <Cluster
+      as="section"
       aria-label={title}
+      gap={2}
       ref={attach}
+      wrap={expanded}
+      className={merge(
+        "relative -mx-1 min-w-0 p-1 @max-sm:gap-1",
+        !expanded && "overflow-x-clip",
+      )}
     >
       {chips.slice(0, cut).map((tag) => (
-        <span key={tag.key} className={merge(chipClassName)}>
+        <Cluster
+          key={tag.key}
+          as="span"
+          className={merge(chipClassName)}
+          gap={0}
+          inline
+          wrap={false}
+        >
           {tag}
-        </span>
+        </Cluster>
       ))}
       <div
         ref={actions}
@@ -170,17 +179,21 @@ export const TagRail = ({
         aria-hidden={!expanded || undefined}
       >
         {chips.slice(cut).map((tag) => (
-          <span
+          <Cluster
             key={tag.key}
+            as="span"
+            gap={0}
+            inline
+            wrap={false}
             className={merge(
               chipClassName,
               !expanded && "invisible absolute inset-s-0 top-0",
             )}
           >
             {tag}
-          </span>
+          </Cluster>
         ))}
       </fieldset>
-    </section>
+    </Cluster>
   );
 };

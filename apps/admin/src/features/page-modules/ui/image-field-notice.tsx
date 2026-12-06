@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack, Text } from "@analemma/ui/layout";
-import { merge } from "@analemma/ui/merge";
+import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
 
 type ImageFieldNoticeProps = {
@@ -23,14 +22,15 @@ export const ImageFieldNotice = ({
 
   return (
     <Stack align="center" className="max-w-full min-w-0" gap={3}>
-      <span
-        className={merge(
-          "flex size-control items-center justify-center",
-          "rounded-full bg-surface-muted text-fg-muted",
-        )}
+      <Cluster
+        as="span"
+        className="size-control rounded-full bg-surface-muted text-fg-muted"
+        gap={0}
+        justify="center"
+        wrap={false}
       >
         {isPending ? <Spinner /> : <Icon name="image-off" size="lg" />}
-      </span>
+      </Cluster>
       <Stack align="center" className="max-w-full min-w-0" gap={1}>
         {caption}
         <Text

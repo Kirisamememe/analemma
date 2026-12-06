@@ -1,31 +1,14 @@
 import type { ReactNode } from "react";
 
+import { Cluster, Stack } from "@analemma/ui/layout";
+import { merge } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
-import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
 import type { ArticleTag } from "../logic/pinned-tags";
 import { PinnedTag } from "../pinned-tag";
 
 import { useTranslate } from "@/i18n/use-translate";
-
-const articleTags = tv({
-  slots: {
-    root: [
-      "flex min-w-0 items-center gap-2",
-      "@2xl/articles:flex-col @2xl/articles:items-start @2xl/articles:gap-1",
-    ],
-    pinned: [
-      "flex max-w-full min-w-0 shrink-0 gap-1",
-      "@2xl/articles:flex-wrap",
-    ],
-    missing: "inline-flex items-center gap-1 text-fg-muted",
-    tags: "max-w-full min-w-0 truncate text-fg-muted",
-  },
-  variants: { warn: { true: { missing: "text-warning" } } },
-});
-
-const { root, pinned, tags: tagsStyle } = articleTags();
 
 type Props = {
   /** 付けた固定タグ。 */
@@ -43,29 +26,52 @@ export const ArticleTags = ({
   published,
 }: Props): ReactNode => {
   const t = useTranslate();
-  const missing = articleTags({ warn: published }).missing();
   const tagText = tags.map(({ name }) => name).join(t("articles.tagSeparator"));
 
   return (
-    <div className={root()}>
-      <div className={pinned()}>
+    <Stack
+      align="start"
+      className={[
+        "min-w-0",
+        "@max-2xl/articles:flex-row @max-2xl/articles:items-center @max-2xl/articles:gap-2",
+      ]}
+      gap={1}
+    >
+      <Cluster
+        align="stretch"
+        className={["max-w-full shrink-0", "@2xl/articles:flex-wrap"]}
+        gap={1}
+        wrap={false}
+      >
         {pinnedTags.map((tag) => (
           <PinnedTag key={tag.id} name={tag.name} />
         ))}
         {pinnedTags.length === 0 && (
-          <span className={typography({ role: "caption", className: missing })}>
+          <Cluster
+            as="span"
+            className={typography({
+              role: "caption",
+              className: merge("text-fg-muted", published && "text-warning"),
+            })}
+            gap={1}
+            inline
+            wrap={false}
+          >
             <Icon name="circle-alert" size="xs" />
             {t("articles.noPinnedTag")}
-          </span>
+          </Cluster>
         )}
-      </div>
+      </Cluster>
       {tagText !== "" && (
         <span
-          className={typography({ role: "caption", className: tagsStyle() })}
+          className={typography({
+            role: "caption",
+            className: "max-w-full min-w-0 truncate text-fg-muted",
+          })}
         >
           {tagText}
         </span>
       )}
-    </div>
+    </Stack>
   );
 };

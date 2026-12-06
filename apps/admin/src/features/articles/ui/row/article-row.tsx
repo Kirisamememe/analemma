@@ -1,12 +1,12 @@
 import { memo, type ReactNode, useRef } from "react";
 
+import { Cluster, Stack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Link } from "@analemma/ui/primitives/navigation";
 import {
   ActionMenu,
   type ActionMenuItem,
 } from "@analemma/ui/primitives/overlays";
-import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
 import { splitPinnedTags } from "../logic/pinned-tags";
@@ -17,37 +17,6 @@ import { ArticleTags } from "./article-tags";
 import { useToggleArticlePublication } from "@/features/articles/hooks/use-toggle-article-publication";
 import type { ArticleSummary } from "@/features/articles/queries/articles-query";
 import { useTranslate } from "@/i18n/use-translate";
-
-const articleRow = tv({
-  slots: {
-    root: "relative isolate flex items-center gap-3 py-2",
-    noDate: "w-8 shrink-0",
-    body: [
-      "flex min-w-0 grow flex-col gap-1",
-      "@2xl/articles:flex-row @2xl/articles:items-center @2xl/articles:gap-4",
-    ],
-    main: "flex min-w-0 grow flex-col gap-0.5",
-    heading: "flex min-w-0 items-center gap-2",
-    title: "min-w-0 truncate",
-    badge: "shrink-0 whitespace-nowrap",
-    summary: "truncate text-fg-muted",
-    meta: "min-w-0 @2xl/articles:w-56 @2xl/articles:shrink-0",
-    menu: "relative shrink-0",
-  },
-});
-
-const {
-  root,
-  noDate,
-  body,
-  main,
-  heading,
-  title: titleStyle,
-  badge,
-  summary,
-  meta,
-  menu,
-} = articleRow();
 
 /** 記事の行と focus の移し先(行が外れるときの focus 退避に使う)。 */
 export type ArticleRowHandle = {
@@ -116,50 +85,69 @@ const ArticleRowContent = ({
       : { id: "publish", label: t("articles.publish"), icon: "globe" },
   ];
 
+  const details = (
+    <Stack className="min-w-0 grow" gap={0.5}>
+      <Cluster gap={2} wrap={false}>
+        <Link ref={linkRef} href={href} variant="stretched">
+          <span
+            className={typography({
+              role: "label",
+              className: "min-w-0 truncate",
+            })}
+          >
+            {title}
+          </span>
+        </Link>
+        {!published && (
+          <span className="shrink-0 whitespace-nowrap">
+            <Badge tone="neutral">{t("articles.unpublished")}</Badge>
+          </span>
+        )}
+      </Cluster>
+      {article.summary !== null && (
+        <span
+          className={typography({
+            role: "caption",
+            className: "truncate text-fg-muted",
+          })}
+        >
+          {article.summary}
+        </span>
+      )}
+    </Stack>
+  );
+
   return (
-    <li ref={registerRow} className={root()}>
+    <Cluster
+      as="li"
+      className="relative isolate py-2"
+      gap={3}
+      ref={registerRow}
+      wrap={false}
+    >
       {datetime === null ? (
-        <span className={noDate()} />
+        <span className="w-8 shrink-0" />
       ) : (
         <ArticleDate datetime={datetime} />
       )}
       <ArticleCover cover={article.cover} title={title} />
-      <div className={body()}>
-        <div className={main()}>
-          <div className={heading()}>
-            <Link ref={linkRef} href={href} variant="stretched">
-              <span
-                className={typography({
-                  role: "label",
-                  className: titleStyle(),
-                })}
-              >
-                {title}
-              </span>
-            </Link>
-            {!published && (
-              <span className={badge()}>
-                <Badge tone="neutral">{t("articles.unpublished")}</Badge>
-              </span>
-            )}
-          </div>
-          {article.summary !== null && (
-            <span
-              className={typography({ role: "caption", className: summary() })}
-            >
-              {article.summary}
-            </span>
-          )}
-        </div>
-        <div className={meta()}>
+      <Stack
+        className={[
+          "min-w-0 grow",
+          "@2xl/articles:flex-row @2xl/articles:items-center @2xl/articles:gap-4",
+        ]}
+        gap={1}
+      >
+        {details}
+        <div className="min-w-0 @2xl/articles:w-56 @2xl/articles:shrink-0">
           <ArticleTags
             pinnedTags={tags.pinned}
             published={published}
             tags={tags.others}
           />
         </div>
-      </div>
-      <div className={menu()}>
+      </Stack>
+      <div className="relative shrink-0">
         <ActionMenu
           isPending={publication.isPending}
           items={actions}
@@ -170,7 +158,7 @@ const ArticleRowContent = ({
           }}
         />
       </div>
-    </li>
+    </Cluster>
   );
 };
 

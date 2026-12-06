@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 import type { Space } from "@analemma/ui/layout/space";
 import type { ClassName } from "@analemma/ui/merge";
@@ -27,27 +27,68 @@ const stack = tv({
   },
 });
 
+type StackElement =
+  | {
+      /** 箱にする要素。 */
+      as?: "div" | undefined;
+      /** 箱の要素の参照。 */
+      ref?: Ref<HTMLDivElement> | undefined;
+    }
+  | {
+      /** 箱にする要素。 */
+      as: "span";
+      /** 箱の要素の参照。 */
+      ref?: Ref<HTMLSpanElement> | undefined;
+    }
+  | {
+      /** 箱にする要素。 */
+      as: "section" | "main";
+      /** 箱の要素の参照。 */
+      ref?: Ref<HTMLElement> | undefined;
+    }
+  | {
+      /** 箱にする要素。 */
+      as: "ul";
+      /** 箱の要素の参照。 */
+      ref?: Ref<HTMLUListElement> | undefined;
+    }
+  | {
+      /** 箱にする要素。 */
+      as: "ol";
+      /** 箱の要素の参照。 */
+      ref?: Ref<HTMLOListElement> | undefined;
+    }
+  | {
+      /** 箱にする要素。 */
+      as: "dl";
+      /** 箱の要素の参照。 */
+      ref?: Ref<HTMLDListElement> | undefined;
+    }
+  | {
+      /** 箱にする要素。 */
+      as: "label";
+      /** 箱の要素の参照。 */
+      ref?: Ref<HTMLLabelElement> | undefined;
+    }
+  | {
+      /** 箱にする要素。 */
+      as: "output";
+      /** 箱の要素の参照。 */
+      ref?: Ref<HTMLOutputElement> | undefined;
+    };
+
 /** 縦に並べる箱に渡す値。 */
-type StackProps = {
+type StackProps = StackElement & {
   /** 子の間の空き。 */
   gap?: Space;
   /** 子の横の揃え方。 */
   align?: "stretch" | "start" | "center";
-  /** 箱にする要素。 */
-  as?:
-    | "div"
-    | "span"
-    | "section"
-    | "main"
-    | "ul"
-    | "ol"
-    | "dl"
-    | "label"
-    | "output";
   /** 呼び出し元が足す class。 */
   className?: ClassName | undefined;
   /** 箱の名前になる見出しの ID。 */
   "aria-labelledby"?: string | undefined;
+  /** 読み上げから隠すか。 */
+  "aria-hidden"?: boolean | undefined;
   /** 中身をすぐに読み上げさせる知らせにするか(alert)。 */
   role?: "alert" | undefined;
   /** 並べる子。 */
@@ -56,19 +97,125 @@ type StackProps = {
 
 /** 子を縦に、決めた空きで並べる箱。 */
 export const Stack = ({
+  as,
+  ref,
   gap = 4,
   align = "stretch",
-  as: Element = "div",
   className,
   role,
   "aria-labelledby": labelledBy,
+  "aria-hidden": ariaHidden,
   children,
-}: StackProps): ReactNode => (
-  <Element
-    aria-labelledby={labelledBy}
-    className={stack({ gap, align, className })}
-    role={role}
-  >
-    {children}
-  </Element>
-);
+}: StackProps): ReactNode => {
+  switch (as) {
+    case undefined:
+    case "div":
+      return (
+        <div
+          aria-hidden={ariaHidden}
+          aria-labelledby={labelledBy}
+          className={stack({ gap, align, className })}
+          ref={ref}
+          role={role}
+        >
+          {children}
+        </div>
+      );
+    case "span":
+      return (
+        <span
+          aria-hidden={ariaHidden}
+          aria-labelledby={labelledBy}
+          className={stack({ gap, align, className })}
+          ref={ref}
+          role={role}
+        >
+          {children}
+        </span>
+      );
+    case "section":
+      return (
+        <section
+          aria-hidden={ariaHidden}
+          aria-labelledby={labelledBy}
+          className={stack({ gap, align, className })}
+          ref={ref}
+          role={role}
+        >
+          {children}
+        </section>
+      );
+    case "main":
+      return (
+        <main
+          aria-hidden={ariaHidden}
+          aria-labelledby={labelledBy}
+          className={stack({ gap, align, className })}
+          ref={ref}
+          role={role}
+        >
+          {children}
+        </main>
+      );
+    case "ul":
+      return (
+        <ul
+          aria-hidden={ariaHidden}
+          aria-labelledby={labelledBy}
+          className={stack({ gap, align, className })}
+          ref={ref}
+          role={role}
+        >
+          {children}
+        </ul>
+      );
+    case "ol":
+      return (
+        <ol
+          aria-hidden={ariaHidden}
+          aria-labelledby={labelledBy}
+          className={stack({ gap, align, className })}
+          ref={ref}
+          role={role}
+        >
+          {children}
+        </ol>
+      );
+    case "dl":
+      return (
+        <dl
+          aria-hidden={ariaHidden}
+          aria-labelledby={labelledBy}
+          className={stack({ gap, align, className })}
+          ref={ref}
+          role={role}
+        >
+          {children}
+        </dl>
+      );
+    case "label":
+      return (
+        <label
+          aria-hidden={ariaHidden}
+          aria-labelledby={labelledBy}
+          className={stack({ gap, align, className })}
+          ref={ref}
+          role={role}
+        >
+          {children}
+        </label>
+      );
+    case "output":
+      return (
+        <output
+          aria-hidden={ariaHidden}
+          aria-labelledby={labelledBy}
+          className={stack({ gap, align, className })}
+          ref={ref}
+          role={role}
+        >
+          {children}
+        </output>
+      );
+  }
+};

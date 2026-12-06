@@ -1,5 +1,6 @@
 import { type ReactNode, useId } from "react";
 
+import { Cluster } from "@analemma/ui/layout/cluster";
 import { Button } from "@analemma/ui/primitives/button";
 import { SelectRoot } from "@analemma/ui/primitives/form-fields/choices/select/select-root";
 import { Icon } from "@analemma/ui/primitives/graphics";
@@ -49,13 +50,19 @@ export const ListOrder = <Value extends string>({
 
   return (
     <>
-      <fieldset className="ms-auto inline-flex shrink-0 items-center gap-4 md:gap-2 @max-sm/conditions:hidden">
+      <Cluster
+        as="fieldset"
+        className="ms-auto shrink-0 md:gap-2 @max-sm/conditions:hidden"
+        gap={4}
+        inline
+        wrap={false}
+      >
         <VisuallyHidden as="legend">{label}</VisuallyHidden>
         <span className="text-fg-muted @max-md/conditions:hidden">
           <Icon name="arrow-down-wide-narrow" size="sm" />
         </span>
         {items}
-      </fieldset>
+      </Cluster>
       <div className="ms-auto hidden shrink-0 @max-sm/conditions:block">
         <SelectRoot
           aria-label={label}

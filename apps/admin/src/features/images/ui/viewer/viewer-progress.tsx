@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
-import { merge } from "@analemma/ui/merge";
+import { Cluster, Text } from "@analemma/ui/layout";
 import { LoadingStatus } from "@analemma/ui/patterns";
 import { Spinner } from "@analemma/ui/primitives/graphics";
 
@@ -16,17 +15,19 @@ export const ViewerProgress = ({ label }: ViewerProgressProps): ReactNode => {
   return (
     <>
       <LoadingStatus label={label} />
-      <div
-        aria-hidden="true"
-        className={merge(
-          "absolute top-4 flex items-center gap-2",
+      <Cluster
+        aria-hidden
+        className={[
+          "absolute top-4",
           "rounded-surface bg-surface px-4 py-2",
           "pointer-events-none loading-state-animation forced-colors:hidden",
-        )}
+        ]}
+        gap={2}
+        wrap={false}
       >
         <Spinner />
         <Text as="span">{label}</Text>
-      </div>
+      </Cluster>
     </>
   );
 };

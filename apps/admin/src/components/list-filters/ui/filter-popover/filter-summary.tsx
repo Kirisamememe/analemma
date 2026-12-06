@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from "react";
 
+import { Cluster } from "@analemma/ui/layout/cluster";
 import { merge } from "@analemma/ui/merge";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 import { typography } from "@analemma/ui/typography";
@@ -96,9 +97,15 @@ export const FilterSummary = ({
 
     const content =
       item === undefined ? (
-        <span className="mx-2 inline-flex h-lh items-center align-top">
+        <Cluster
+          as="span"
+          className="mx-2 h-lh align-top"
+          gap={0}
+          inline
+          wrap={false}
+        >
           <span className="h-3 separator-s" />
-        </span>
+        </Cluster>
       ) : (
         <span
           className={merge(
