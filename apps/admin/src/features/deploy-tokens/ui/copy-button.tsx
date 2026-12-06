@@ -1,5 +1,6 @@
 import type { ReactNode, Ref } from "react";
 
+import { Cluster } from "@analemma/ui/layout/cluster";
 import { merge } from "@analemma/ui/merge";
 import { Announcement } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
@@ -7,8 +8,7 @@ import { Icon } from "@analemma/ui/primitives/graphics";
 
 import { useTranslate } from "@/i18n/use-translate";
 
-const faceClassName =
-  "col-start-1 row-start-1 flex items-center justify-center gap-2";
+const faceClassName = "col-start-1 row-start-1";
 
 const ANNOUNCEMENTS = {
   Copied: "deployTokens.copied",
@@ -40,26 +40,38 @@ export const CopyButton = ({
     <>
       <Button onPress={onPress} ref={ref ?? null} tone="primary">
         <span className="grid">
-          <span
+          <Cluster
+            as="span"
             aria-hidden={hidesIdle}
             className={merge(faceClassName, hidesIdle && "invisible")}
+            gap={2}
+            justify="center"
+            wrap={false}
           >
             {t("deployTokens.copy")}
-          </span>
-          <span
+          </Cluster>
+          <Cluster
+            as="span"
             aria-hidden={hidesCopied}
             className={merge(faceClassName, hidesCopied && "invisible")}
+            gap={2}
+            justify="center"
+            wrap={false}
           >
             <Icon name="check" />
             {t("deployTokens.copiedLabel")}
-          </span>
-          <span
+          </Cluster>
+          <Cluster
+            as="span"
             aria-hidden={hidesFailed}
             className={merge(faceClassName, hidesFailed && "invisible")}
+            gap={2}
+            justify="center"
+            wrap={false}
           >
             <Icon name="circle-alert" />
             {t("deployTokens.copyFailedLabel")}
-          </span>
+          </Cluster>
         </span>
       </Button>
       <Announcement>

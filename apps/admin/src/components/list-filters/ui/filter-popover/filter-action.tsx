@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { Cluster } from "@analemma/ui/layout/cluster";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
 
@@ -28,12 +29,15 @@ export const FilterAction = ({
     isDisabled={isDisabled}
     onPress={onPress}
   >
-    <span
-      aria-hidden="true"
-      className="flex h-5 shrink-0 items-center text-fg-muted"
+    <Cluster
+      aria-hidden
+      as="span"
+      className="h-5 shrink-0 text-fg-muted"
+      gap={0}
+      wrap={false}
     >
       <Icon name={icon} />
-    </span>
+    </Cluster>
     <span className="min-w-0 grow wrap-anywhere">{children}</span>
   </Button>
 );

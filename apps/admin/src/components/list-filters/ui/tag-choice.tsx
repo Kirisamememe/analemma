@@ -1,5 +1,6 @@
 import { type ReactNode, type Ref, useId } from "react";
 
+import { Cluster } from "@analemma/ui/layout/cluster";
 import { Button } from "@analemma/ui/primitives/button";
 import { CountBadge, Icon } from "@analemma/ui/primitives/graphics";
 
@@ -43,10 +44,10 @@ export const TagChoice = ({
       aria-pressed={selected}
       onPress={onChange}
     >
-      <span className="flex min-w-0 items-center gap-1">
+      <Cluster as="span" gap={1} wrap={false}>
         {pinned && <Icon name="pin" size="sm" />}
         <span className="min-w-0 truncate">{name}</span>
-      </span>
+      </Cluster>
 
       <CountBadge
         description={description}
