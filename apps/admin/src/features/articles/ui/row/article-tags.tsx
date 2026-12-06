@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { Cluster, Stack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { typography } from "@analemma/ui/typography";
@@ -37,30 +37,31 @@ export const ArticleTags = ({
       ]}
       gap={1}
     >
-      <div
-        className={merge(
-          "flex max-w-full min-w-0 shrink-0 gap-1",
-          "@2xl/articles:flex-wrap",
-        )}
+      <Cluster
+        align="stretch"
+        className={["max-w-full shrink-0", "@2xl/articles:flex-wrap"]}
+        gap={1}
+        wrap={false}
       >
         {pinnedTags.map((tag) => (
           <PinnedTag key={tag.id} name={tag.name} />
         ))}
         {pinnedTags.length === 0 && (
-          <span
+          <Cluster
+            as="span"
             className={typography({
               role: "caption",
-              className: merge(
-                "inline-flex items-center gap-1 text-fg-muted",
-                published && "text-warning",
-              ),
+              className: merge("text-fg-muted", published && "text-warning"),
             })}
+            gap={1}
+            inline
+            wrap={false}
           >
             <Icon name="circle-alert" size="xs" />
             {t("articles.noPinnedTag")}
-          </span>
+          </Cluster>
         )}
-      </div>
+      </Cluster>
       {tagText !== "" && (
         <span
           className={typography({

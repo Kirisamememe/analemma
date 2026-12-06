@@ -1,6 +1,6 @@
 import { memo, type ReactNode, useRef } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { Cluster, Stack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Link } from "@analemma/ui/primitives/navigation";
@@ -88,12 +88,16 @@ const DraftCardContent = ({
   ];
 
   return (
-    <article
-      ref={registerCard}
-      className={merge(
-        "relative isolate flex min-w-0",
+    <Cluster
+      as="article"
+      align="stretch"
+      className={[
+        "relative isolate",
         "rounded-control bg-surface shadow-control edge-outer",
-      )}
+      ]}
+      gap={0}
+      ref={registerCard}
+      wrap={false}
     >
       <Stack
         className={["min-w-0 grow @lg/drafts:min-h-44", "ps-4 pe-3 pt-3 pb-4"]}
@@ -144,41 +148,38 @@ const DraftCardContent = ({
         >
           {draft.opening}
         </p>
-        <div
-          className={merge(
-            "mt-auto flex min-h-5 min-w-0",
-            "flex-wrap items-center gap-1 pt-1",
-          )}
-        >
+        <Cluster className="mt-auto min-h-5 min-w-0 pt-1" gap={1}>
           {pinned.map((tag) => (
             <PinnedTag key={tag.id} name={tag.name} />
           ))}
-          <span
-            aria-hidden="true"
-            className={typography({
-              role: "caption-bold",
-              className: merge(
-                "ms-auto hidden items-center gap-1 text-fg-muted",
-                wide && "@2xl/drafts:inline-flex",
-              ),
-            })}
-          >
-            {t("articles.resume")}
-            <Icon name="arrow-right" size="sm" />
-          </span>
-        </div>
+          {wide && (
+            <Cluster
+              aria-hidden
+              as="span"
+              className={typography({
+                role: "caption-bold",
+                className: "ms-auto text-fg-muted @max-2xl/drafts:hidden",
+              })}
+              gap={1}
+              inline
+              wrap={false}
+            >
+              {t("articles.resume")}
+              <Icon name="arrow-right" size="sm" />
+            </Cluster>
+          )}
+        </Cluster>
       </Stack>
       {cover !== undefined && (
-        <div
-          className={merge(
-            "hidden shrink-0 items-center p-4 ps-0",
-            wide && "@2xl/drafts:flex",
-          )}
+        <Cluster
+          className="shrink-0 p-4 ps-0 @max-2xl/drafts:hidden"
+          gap={0}
+          wrap={false}
         >
           <CoverImage place="card" source={cover} />
-        </div>
+        </Cluster>
       )}
-    </article>
+    </Cluster>
   );
 };
 

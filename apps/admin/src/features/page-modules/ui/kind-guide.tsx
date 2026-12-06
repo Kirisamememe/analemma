@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Heading, Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Heading, Stack, Text } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
 import { KindExample } from "./kind-example";
@@ -17,12 +17,18 @@ export const KindGuide = (): ReactNode => {
       className="rounded-surface bg-info/10 p-4"
     >
       <Stack gap={2}>
-        <div className="flex items-start gap-2">
-          <span className="inline-flex h-6 shrink-0 items-center text-info">
+        <Cluster align="start" gap={2} wrap={false}>
+          <Cluster
+            as="span"
+            className="h-6 shrink-0 text-info"
+            gap={0}
+            inline
+            wrap={false}
+          >
             <Icon name="info" />
-          </span>
+          </Cluster>
           <Heading level={2}>{t("pageModuleEditor.addKindTitle")}</Heading>
-        </div>
+        </Cluster>
         <Text>{t("pageModuleEditor.addKindSummary")}</Text>
         <KindExample />
       </Stack>

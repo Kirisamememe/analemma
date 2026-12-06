@@ -1,6 +1,6 @@
 import { memo, type ReactNode, useRef } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { Cluster, Stack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Link } from "@analemma/ui/primitives/navigation";
 import {
@@ -85,10 +85,45 @@ const ArticleRowContent = ({
       : { id: "publish", label: t("articles.publish"), icon: "globe" },
   ];
 
+  const details = (
+    <Stack className="min-w-0 grow" gap={0.5}>
+      <Cluster gap={2} wrap={false}>
+        <Link ref={linkRef} href={href} variant="stretched">
+          <span
+            className={typography({
+              role: "label",
+              className: "min-w-0 truncate",
+            })}
+          >
+            {title}
+          </span>
+        </Link>
+        {!published && (
+          <span className="shrink-0 whitespace-nowrap">
+            <Badge tone="neutral">{t("articles.unpublished")}</Badge>
+          </span>
+        )}
+      </Cluster>
+      {article.summary !== null && (
+        <span
+          className={typography({
+            role: "caption",
+            className: "truncate text-fg-muted",
+          })}
+        >
+          {article.summary}
+        </span>
+      )}
+    </Stack>
+  );
+
   return (
-    <li
+    <Cluster
+      as="li"
+      className="relative isolate py-2"
+      gap={3}
       ref={registerRow}
-      className="relative isolate flex items-center gap-3 py-2"
+      wrap={false}
     >
       {datetime === null ? (
         <span className="w-8 shrink-0" />
@@ -103,35 +138,7 @@ const ArticleRowContent = ({
         ]}
         gap={1}
       >
-        <Stack className="min-w-0 grow" gap={0.5}>
-          <div className="flex min-w-0 items-center gap-2">
-            <Link ref={linkRef} href={href} variant="stretched">
-              <span
-                className={typography({
-                  role: "label",
-                  className: "min-w-0 truncate",
-                })}
-              >
-                {title}
-              </span>
-            </Link>
-            {!published && (
-              <span className="shrink-0 whitespace-nowrap">
-                <Badge tone="neutral">{t("articles.unpublished")}</Badge>
-              </span>
-            )}
-          </div>
-          {article.summary !== null && (
-            <span
-              className={typography({
-                role: "caption",
-                className: "truncate text-fg-muted",
-              })}
-            >
-              {article.summary}
-            </span>
-          )}
-        </Stack>
+        {details}
         <div className="min-w-0 @2xl/articles:w-56 @2xl/articles:shrink-0">
           <ArticleTags
             pinnedTags={tags.pinned}
@@ -151,7 +158,7 @@ const ArticleRowContent = ({
           }}
         />
       </div>
-    </li>
+    </Cluster>
   );
 };
 

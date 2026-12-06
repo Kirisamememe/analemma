@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { Cluster } from "@analemma/ui/layout";
 import { typography } from "@analemma/ui/typography";
 
 type Props = {
@@ -26,7 +27,7 @@ export const ListHeading = ({
   const role = year ? "page" : "section";
 
   return (
-    <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+    <Cluster align="baseline" className="min-w-0 gap-x-2 gap-y-1" gap={0}>
       <h2
         className={typography({
           role,
@@ -55,6 +56,6 @@ export const ListHeading = ({
           {aside}
         </span>
       )}
-    </div>
+    </Cluster>
   );
 };

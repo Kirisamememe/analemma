@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 
-import { Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Stack, Text } from "@analemma/ui/layout";
 
 import { ContentFieldset } from "../content-fieldset";
 import { nestGeometry } from "../nest-geometry";
@@ -39,23 +39,27 @@ export const RepeatItemCard = ({
 
   return (
     <ContentFieldset titleId={titleId} errorId={errorId} invalid={invalid}>
-      <div
+      <Cluster
+        align="start"
         className={nestGeometry.itemBar({
-          className: [
-            "flex min-h-10 flex-wrap items-start py-1 pe-1",
-            "rounded-control bg-surface-muted",
-          ],
+          className: ["min-h-10 py-1 pe-1", "rounded-control bg-surface-muted"],
         })}
+        gap={0}
       >
         <div className="self-start py-1.5" id={titleId}>
           <Text variant="label" tone={labelTone}>
             {label}
           </Text>
         </div>
-        <div className="ms-auto flex max-w-full flex-wrap justify-end gap-1">
+        <Cluster
+          align="stretch"
+          className="ms-auto max-w-full"
+          gap={1}
+          justify="end"
+        >
           {actions}
-        </div>
-      </div>
+        </Cluster>
+      </Cluster>
       <Stack className={nestGeometry.itemInset({ className: "pt-4" })} gap={6}>
         {message}
         {children}

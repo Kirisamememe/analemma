@@ -12,12 +12,6 @@ export const nestGeometry = tv({
   },
 })();
 
-/** 追加ボタンの行にそろえる余白を含む、枝の行の class。 */
-export const nestBranch = tv({
-  base: "relative",
-  variants: { add: { true: "flex ps-3 @max-3xs/nested-form:ps-1" } },
-});
-
 /** 入れ子の階層線の位置と寸法の class。 */
 export const nestLineGeometry = tv({
   base: ["-inset-s-4.75", "@max-3xs/nested-form:-inset-s-nested-branch"],
