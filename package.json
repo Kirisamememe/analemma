@@ -20,6 +20,7 @@
     "test:storybook": "bun --cwd=apps/storybook run test",
     "review": "bun tooling/review/review.ts",
     "review:decide": "bun tooling/review/records/decide.ts",
+    "visual-diff": "bun tooling/visual-diff/visual-diff.ts",
     "storybook": "bun --cwd=apps/storybook run storybook",
     "prepare": "bun tooling/git-hooks/install.ts"
   },
