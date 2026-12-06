@@ -1,7 +1,7 @@
 import { type ReactNode, useRef } from "react";
 
+import { Stack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
-import { tv } from "@analemma/ui/tv";
 
 import { groupByYear } from "./logic/article-years";
 import { ArticleRow, type ArticleRowHandle } from "./row/article-row";
@@ -13,8 +13,6 @@ import { useTranslate } from "@/i18n/use-translate";
 
 /** 記事の一覧の並び順(書いた日時か、公開した日時)。 */
 export type ArticleOrder = "written" | "published";
-
-const articleList = tv({ base: "@container/articles flex flex-col gap-6" });
 
 const DATETIMES = {
   written: (article: ArticleSummary) => article.datetime,
@@ -126,7 +124,7 @@ export const ArticleList = ({
   }
 
   return (
-    <div ref={listRef} className={articleList()}>
+    <Stack className="@container/articles" gap={6} ref={listRef}>
       {groupByYear(articles, datetimeOf).map((group) => (
         <YearSection
           key={group.year ?? "none"}
@@ -146,6 +144,6 @@ export const ArticleList = ({
           ))}
         </YearSection>
       ))}
-    </div>
+    </Stack>
   );
 };

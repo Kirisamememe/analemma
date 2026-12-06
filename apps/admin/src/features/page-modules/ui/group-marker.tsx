@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { Stack } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
 import { nestGeometry } from "./nest-geometry";
@@ -21,7 +22,7 @@ export const GroupMarker = ({
   inGroup,
   invalid,
 }: GroupMarkerProps): ReactNode => (
-  <div aria-hidden="true" className="flex shrink-0 flex-col items-center">
+  <Stack align="center" aria-hidden className="shrink-0" gap={0}>
     {inGroup ? <NestLine shape="lead" /> : <span className="grow" />}
     <div className="relative">
       {inGroup && <NestLine shape="elbowToHeading" />}
@@ -42,5 +43,5 @@ export const GroupMarker = ({
       </span>
     </div>
     <span className="grow border-s-2" />
-  </div>
+  </Stack>
 );

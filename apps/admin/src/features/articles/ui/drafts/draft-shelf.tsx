@@ -1,7 +1,7 @@
 import { type ReactNode, useId, useRef } from "react";
 
 import { Stack } from "@analemma/ui/layout";
-import { tv } from "@analemma/ui/tv";
+import { merge } from "@analemma/ui/merge";
 
 import { ListHeading } from "../list-heading";
 import { DraftCard, type DraftCardHandle } from "./draft-card";
@@ -9,18 +9,11 @@ import { DraftCard, type DraftCardHandle } from "./draft-card";
 import type { DraftSummary } from "@/features/articles/queries/articles-query";
 import { useTranslate } from "@/i18n/use-translate";
 
-const draftShelf = tv({
-  slots: {
-    cards: "grid gap-3",
-  },
-  variants: {
-    columns: {
-      one: { cards: "" },
-      two: { cards: "@lg/drafts:grid-cols-2" },
-      three: { cards: "@lg/drafts:grid-cols-2 @2xl/drafts:grid-cols-3" },
-    },
-  },
-});
+const gridClassNames = {
+  one: "",
+  two: "@lg/drafts:grid-cols-2",
+  three: "@lg/drafts:grid-cols-2 @2xl/drafts:grid-cols-3",
+} as const;
 
 const COLUMNS = ["one", "one", "two"] as const;
 
@@ -47,7 +40,6 @@ export const DraftShelf = ({
   const cardsRef = useRef<HTMLDivElement>(null);
   const handles = useRef(new Map<string, DraftCardHandle>());
   const columns = COLUMNS[drafts.length] ?? "three";
-  const style = draftShelf({ columns });
 
   const register = (draftId: string, handle: DraftCardHandle | null) => {
     if (handle === null) handles.current.delete(draftId);
@@ -103,7 +95,10 @@ export const DraftShelf = ({
         title={t("articles.drafts")}
         year={false}
       />
-      <div ref={cardsRef} className={style.cards()}>
+      <div
+        ref={cardsRef}
+        className={merge("grid gap-3", gridClassNames[columns])}
+      >
         {drafts.map((draft) => (
           <DraftCard
             key={draft.id}

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
+import { Stack } from "@analemma/ui/layout";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
-import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
 import {
@@ -10,16 +10,6 @@ import {
   formatMonthDay,
 } from "@/i18n/format-date-time";
 import { useLocale } from "@/i18n/use-translate";
-
-const articleDate = tv({
-  slots: {
-    root: "flex w-8 shrink-0 flex-col",
-    month: "text-fg-muted",
-    day: "text-fg-muted",
-  },
-});
-
-const { root, month, day } = articleDate();
 
 type Props = {
   /** 出す日時(ISO 8601)。 */
@@ -31,27 +21,29 @@ export const ArticleDate = ({ datetime }: Props): ReactNode => {
   const locale = useLocale();
 
   return (
-    <time className={root()} dateTime={datetime}>
-      <span
-        aria-hidden="true"
-        className={typography({
-          role: "caption",
-          numeric: true,
-          className: month(),
-        })}
-      >
-        {formatMonth(locale, datetime)}
-      </span>
-      <span
-        aria-hidden="true"
-        className={typography({
-          role: "section",
-          numeric: true,
-          className: day(),
-        })}
-      >
-        {formatDayNumber(locale, datetime)}
-      </span>
+    <time className="block w-8 shrink-0" dateTime={datetime}>
+      <Stack as="span" gap={0}>
+        <span
+          aria-hidden="true"
+          className={typography({
+            role: "caption",
+            numeric: true,
+            className: "text-fg-muted",
+          })}
+        >
+          {formatMonth(locale, datetime)}
+        </span>
+        <span
+          aria-hidden="true"
+          className={typography({
+            role: "section",
+            numeric: true,
+            className: "text-fg-muted",
+          })}
+        >
+          {formatDayNumber(locale, datetime)}
+        </span>
+      </Stack>
       <VisuallyHidden>{formatMonthDay(locale, datetime)}</VisuallyHidden>
     </time>
   );

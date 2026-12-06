@@ -1,18 +1,6 @@
 import type { ReactNode } from "react";
 
-import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
-
-const listHeading = tv({
-  slots: {
-    root: "flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1",
-    title: "wrap-anywhere",
-    note: "text-fg-muted tabular-nums",
-    aside: "ms-auto text-fg-muted",
-  },
-});
-
-const { root, title: titleStyle, note, aside: asideStyle } = listHeading();
 
 type Props = {
   /** 見出しの ID(まとまりの名前として参照する)。 */
@@ -38,23 +26,31 @@ export const ListHeading = ({
   const role = year ? "page" : "section";
 
   return (
-    <div className={root()}>
+    <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
       <h2
         className={typography({
           role,
           numeric: year,
-          className: titleStyle(),
+          className: "wrap-anywhere",
         })}
         id={id}
       >
         {title}
       </h2>
-      <span className={typography({ role: "caption", className: note() })}>
+      <span
+        className={typography({
+          role: "caption",
+          className: "text-fg-muted tabular-nums",
+        })}
+      >
         {count}
       </span>
       {aside !== undefined && (
         <span
-          className={typography({ role: "caption", className: asideStyle() })}
+          className={typography({
+            role: "caption",
+            className: "ms-auto text-fg-muted",
+          })}
         >
           {aside}
         </span>

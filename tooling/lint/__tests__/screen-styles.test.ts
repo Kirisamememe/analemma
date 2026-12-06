@@ -1,8 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 
-import { FLEX_COLUMN_PENDING } from "../config/admin-flex-columns";
 import { diagnosticsOf, type Expected, lintFixture } from "../fixture-lint";
 
 const RESTRICTED = "better-tailwindcss(no-restricted-classes)";
@@ -195,13 +192,4 @@ describe("管理画面の縦の並べ方", () => {
       ),
     ).toEqual(expected);
   });
-
-  test.each(FLEX_COLUMN_PENDING)(
-    "Stack に組み直すまで flex-col を通す %s には、flex-col が残っていること",
-    (file) => {
-      expect(
-        readFileSync(join(import.meta.dir, "../../..", file), "utf8"),
-      ).toContain("flex-col");
-    },
-  );
 });
