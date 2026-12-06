@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
@@ -32,6 +32,8 @@ type BadgeProps = {
   variant?: "outline" | "soft" | undefined;
   /** 呼び出し元が足す class。 */
   className?: ClassName | undefined;
+  /** バッジの要素の参照。 */
+  ref?: Ref<HTMLSpanElement> | undefined;
   /** バッジの文言。 */
   children: ReactNode;
 };
@@ -41,6 +43,7 @@ export const Badge = ({
   tone,
   variant = "outline",
   className,
+  ref,
   children,
 }: BadgeProps): ReactNode => (
   <span
@@ -49,6 +52,7 @@ export const Badge = ({
       variant,
       className: [typography({ role: "caption" }), className],
     })}
+    ref={ref}
   >
     {children}
   </span>

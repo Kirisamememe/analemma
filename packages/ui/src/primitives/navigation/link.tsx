@@ -1,6 +1,7 @@
 import type { MouseEvent, ReactNode, Ref } from "react";
 import { Link as AriaLink } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { tv } from "@analemma/ui/tv";
 
@@ -44,6 +45,8 @@ export type LinkProps = {
   children: ReactNode;
   /** リンクの要素(focus を移すときに使う)。 */
   ref?: Ref<HTMLAnchorElement> | undefined;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** アプリの中を移るリンク。 */
@@ -54,6 +57,7 @@ export const Link = ({
   variant = "inline",
   children,
   ref,
+  className,
 }: LinkProps): ReactNode => {
   if (navigation !== undefined) {
     const open = (event: MouseEvent<HTMLAnchorElement>): void => {
@@ -78,9 +82,12 @@ export const Link = ({
         aria-disabled={navigation.disabled || undefined}
         className={link({
           variant,
-          className: navigation.disabled
-            ? "focus-visible:focus-ring"
-            : "focus-visible:focus-ring active:state-pressed",
+          className: [
+            navigation.disabled
+              ? "focus-visible:focus-ring"
+              : "focus-visible:focus-ring active:state-pressed",
+            className,
+          ],
         })}
         href={navigation.disabled ? undefined : href}
         ref={ref}
@@ -99,7 +106,7 @@ export const Link = ({
   return (
     <AriaLink
       {...description}
-      className={link({ variant })}
+      className={link({ variant, className })}
       href={href}
       ref={ref}
     >

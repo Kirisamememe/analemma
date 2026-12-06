@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
@@ -16,6 +16,8 @@ type HeadingProps = {
   variant?: "page" | "page-header" | "section" | "display";
   /** 呼び出し元が足す class。 */
   className?: ClassName | undefined;
+  /** 見出しの要素の参照。 */
+  ref?: Ref<HTMLHeadingElement> | undefined;
   /** 見出しの中身。 */
   children: ReactNode;
 };
@@ -25,6 +27,7 @@ export const Heading = ({
   level,
   variant,
   className,
+  ref,
   children,
 }: HeadingProps): ReactNode => {
   const Element = `h${level}` as const;
@@ -37,6 +40,7 @@ export const Heading = ({
           className,
         ],
       })}
+      ref={ref}
     >
       {children}
     </Element>
