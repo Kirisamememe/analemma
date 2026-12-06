@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Dialog, DialogTrigger } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 
 import {
@@ -35,6 +36,8 @@ type PopoverProps = {
   onOpenChange?: ((isOpen: boolean) => void) | undefined;
   /** パネルの中身。 */
   children: ReactNode;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** 押した操作に添えて、浮いたパネルを開く Popover。 */
@@ -49,6 +52,7 @@ export const Popover = ({
   isOpen,
   onOpenChange,
   children,
+  className,
 }: PopoverProps): ReactNode => {
   const state = {
     ...(isOpen === undefined ? {} : { isOpen }),
@@ -67,7 +71,7 @@ export const Popover = ({
         {(isExiting) => (
           <Dialog
             aria-label={label}
-            className={dialogStyle()}
+            className={dialogStyle({ className })}
             inert={isExiting}
           >
             {children}

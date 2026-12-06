@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Menu, MenuItem, MenuTrigger } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { Button, type PendingState } from "@analemma/ui/primitives/button";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
 import { tv } from "@analemma/ui/tv";
@@ -46,6 +47,8 @@ type ActionMenuProps<Id extends string> = PendingState & {
   onAction: (id: Id) => void;
   /** 最初から開いておくか。 */
   defaultOpen?: boolean;
+  /** 開くボタンに外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** 「…」のボタンと、対象に対する操作を並べたメニュー。 */
@@ -56,6 +59,7 @@ export const ActionMenu = <Id extends string>({
   defaultOpen = false,
   isPending = false,
   pendingLabel,
+  className,
 }: ActionMenuProps<Id>): ReactNode => {
   const pending = pendingLabel === undefined ? {} : { isPending, pendingLabel };
 
@@ -68,10 +72,11 @@ export const ActionMenu = <Id extends string>({
   return (
     <MenuTrigger defaultOpen={defaultOpen}>
       <Button
-        tone="quiet"
-        size="sm"
-        icon="ellipsis"
         aria-label={label}
+        className={className}
+        icon="ellipsis"
+        size="sm"
+        tone="quiet"
         {...pending}
       />
       <PopoverPanel width="menu" placement="bottom end">

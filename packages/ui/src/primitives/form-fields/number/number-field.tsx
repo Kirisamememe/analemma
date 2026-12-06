@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Group, NumberField as AriaNumberField } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
 import {
   fieldControl,
   fieldRoot,
@@ -53,6 +54,8 @@ export type NumberFieldProps = {
   errorMessage?: string | undefined;
   /** 送る前に値を確かめ、誤りの知らせを返す関数(合っていれば undefined)。 */
   validate?: (value: number) => string | undefined;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** 数値の入力欄。 */
@@ -74,6 +77,7 @@ export const NumberField = ({
   onUncommittedChange,
   errorMessage,
   validate,
+  className,
 }: NumberFieldProps): ReactNode => {
   const fieldState = {
     ...(errorMessage === undefined ? {} : { isInvalid: true }),
@@ -83,7 +87,7 @@ export const NumberField = ({
 
   return (
     <AriaNumberField
-      className={fieldRoot()}
+      className={fieldRoot({ className })}
       decrementAriaLabel={decrementLabel}
       defaultValue={defaultValue}
       formatOptions={FORMAT_OPTIONS}

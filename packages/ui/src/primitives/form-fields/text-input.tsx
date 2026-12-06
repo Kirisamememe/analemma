@@ -1,6 +1,7 @@
 import type { ReactNode, Ref } from "react";
 import { Input } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { typography } from "@analemma/ui/typography";
 
 import { fieldControl } from "./field-control";
@@ -28,6 +29,8 @@ type TextInputProps = {
   onBlur?: () => void;
   /** 入力欄の要素。 */
   ref?: Ref<HTMLInputElement> | undefined;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** 1行のテキストを入力する部品。 */
@@ -43,6 +46,7 @@ export const TextInput = ({
   onChange,
   onBlur,
   ref,
+  className,
 }: TextInputProps): ReactNode => (
   <Input
     aria-label={ariaLabel}
@@ -51,6 +55,7 @@ export const TextInput = ({
       className: [
         "h-field px-3 @max-3xs/nested-form:px-1",
         typography({ role: "body" }),
+        className,
       ],
     })}
     defaultValue={defaultValue}

@@ -37,8 +37,10 @@ export const Checkbox = ({
   onBlur,
   onChange,
   validationBehavior,
+  className,
 }: CheckboxProps): ReactNode => (
   <CheckboxRoot
+    className={className}
     isInvalid={errorMessage === undefined ? undefined : true}
     name={name}
     defaultSelected={defaultSelected}

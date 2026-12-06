@@ -1,9 +1,10 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import {
   TextArea as AriaTextArea,
   TextField as AriaTextField,
 } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
 import {
   fieldControl,
   fieldRoot,
@@ -47,6 +48,10 @@ export type TextAreaProps = {
   errorMessage?: string | undefined;
   /** 送る前に値を確かめ、誤りの知らせを返す関数(合っていれば undefined)。 */
   validate?: (value: string) => string | undefined;
+  /** 入力欄の要素(focus を移すときに使う)。 */
+  inputRef?: Ref<HTMLTextAreaElement> | undefined;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** 長いテキストの入力欄。 */
@@ -67,6 +72,8 @@ export const TextArea = ({
   onBlur,
   errorMessage,
   validate,
+  inputRef,
+  className,
 }: TextAreaProps): ReactNode => {
   const fieldState = {
     ...(errorMessage === undefined ? {} : { isInvalid: true }),
@@ -76,7 +83,7 @@ export const TextArea = ({
 
   return (
     <AriaTextField
-      className={fieldRoot()}
+      className={fieldRoot({ className })}
       defaultValue={defaultValue}
       isDisabled={isDisabled}
       isReadOnly={isReadOnly}
@@ -103,6 +110,7 @@ export const TextArea = ({
         })}
         maxLength={maxLength}
         placeholder={placeholder}
+        ref={inputRef}
         rows={4}
       />
       {description !== undefined && (

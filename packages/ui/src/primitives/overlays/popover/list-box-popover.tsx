@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ListBox, ListBoxItem } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
@@ -49,6 +50,8 @@ type ListBoxPopoverProps = {
   heading?: string | undefined;
   /** 押した選択肢の値を受け取る関数。 */
   onOptionPress?: (value: string) => void;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** Select の選択肢の一覧を出す Popover。 */
@@ -58,6 +61,7 @@ export const ListBoxPopover = ({
   width = "trigger",
   heading,
   onOptionPress,
+  className,
 }: ListBoxPopoverProps): ReactNode => (
   <PopoverPanel width={width} placement={placement}>
     {(isExiting) => (
@@ -74,7 +78,7 @@ export const ListBoxPopover = ({
           </p>
         )}
         <ListBox
-          className={list()}
+          className={list({ className })}
           dependencies={[onOptionPress]}
           inert={isExiting}
           items={options}

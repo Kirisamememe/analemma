@@ -1,6 +1,8 @@
 import type { ReactNode, Ref } from "react";
 import { TextField as AriaTextField } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
+
 import { fieldRoot } from "./field-control";
 import { FieldDescription } from "./parts/field-description";
 import { FieldErrorMessage } from "./parts/field-error-message";
@@ -43,6 +45,8 @@ export type TextFieldProps = {
   errorMessage?: string | undefined;
   /** 送る前に値を確かめ、誤りの知らせを返す関数(合っていれば undefined)。 */
   validate?: (value: string) => string | undefined;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** ラベルと補足と誤りの知らせを持つ、1行の入力欄。 */
@@ -64,6 +68,7 @@ export const TextField = ({
   onBlur,
   errorMessage,
   validate,
+  className,
 }: TextFieldProps): ReactNode => {
   const fieldState = {
     ...(errorMessage === undefined ? {} : { isInvalid: true }),
@@ -73,7 +78,7 @@ export const TextField = ({
 
   return (
     <AriaTextField
-      className={fieldRoot()}
+      className={fieldRoot({ className })}
       defaultValue={defaultValue}
       isReadOnly={isReadOnly}
       isRequired={requiredLabel !== undefined}

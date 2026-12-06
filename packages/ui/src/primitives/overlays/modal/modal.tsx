@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Dialog as AriaDialog, Heading } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
 import { OverlayFrame } from "@analemma/ui/primitives/overlays/overlay-frame";
 import { tv } from "@analemma/ui/tv";
@@ -48,6 +49,8 @@ type ModalProps = {
   children: ReactNode;
   /** 本文をスクロールしている間も下端に表示する内容。 */
   footer?: ModalFooterSlots;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** 見出しと下端の帯の間で本文をスクロールする、ひとまとまりの作業のためのモーダル。 */
@@ -60,6 +63,7 @@ export const Modal = ({
   width = "form",
   children,
   footer,
+  className,
 }: ModalProps): ReactNode => {
   const { attachHeader, attachFooter } = useModalScrollInsets();
 
@@ -70,7 +74,7 @@ export const Modal = ({
       onOpenChange={onOpenChange}
       size={width}
     >
-      <AriaDialog className={scroller()} inert={!isOpen}>
+      <AriaDialog className={scroller({ className })} inert={!isOpen}>
         <div className={header()} ref={attachHeader}>
           <Heading className={titleStyle()} slot="title">
             {title}

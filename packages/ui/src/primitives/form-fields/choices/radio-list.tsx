@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { RadioButton, RadioField, RadioGroup } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
@@ -42,6 +43,8 @@ type RadioListProps<Value extends string> = {
   value: Value;
   /** 選び直した値を受け取る関数。 */
   onChange: (value: Value) => void;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** Popover の中で、1つだけ選べる値を切り替える一覧。 */
@@ -50,6 +53,7 @@ export const RadioList = <Value extends string>({
   options,
   value,
   onChange,
+  className,
 }: RadioListProps<Value>): ReactNode => {
   const choose = (key: string) => {
     const next = options.find((option) => option.value === key);
@@ -60,7 +64,7 @@ export const RadioList = <Value extends string>({
   return (
     <RadioGroup
       aria-label={label}
-      className={group()}
+      className={group({ className })}
       value={value}
       onChange={choose}
     >
