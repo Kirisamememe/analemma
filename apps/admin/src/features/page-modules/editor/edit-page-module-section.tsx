@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Announcement, LoadingState } from "@analemma/ui/patterns";
+import { Announcement } from "@analemma/ui/patterns";
 import { Notice } from "@analemma/ui/primitives/notice";
 
 import { useKind } from "../kinds/hooks/use-kind";
@@ -15,6 +15,7 @@ import {
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { ErrorState } from "@/components/states/ui/error-state";
+import { LoadingState } from "@/components/states/ui/loading-state";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 編集の画面に渡す値。 */

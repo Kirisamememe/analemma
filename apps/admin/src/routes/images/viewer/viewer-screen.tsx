@@ -1,11 +1,10 @@
 import { memo, type ReactNode, useRef } from "react";
 
-import { PageTransition } from "@analemma/ui/layout";
-
 import { ImageViewerActions } from "./image-viewer-actions";
 import { ImageVisitContent } from "./image-visit-content";
 import { ViewerBack } from "./viewer-back";
 
+import { PageTransition } from "@/components/shell/ui/page-transition";
 import { ViewerFrame } from "@/features/images/ui/viewer/viewer-frame";
 
 const ViewerScreenContent = (): ReactNode => {

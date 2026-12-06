@@ -2,7 +2,9 @@ import { type ReactNode, type Ref, useId } from "react";
 
 import { Cluster } from "@analemma/ui/layout/cluster";
 import { Button } from "@analemma/ui/primitives/button";
-import { CountBadge, Icon } from "@analemma/ui/primitives/graphics";
+import { Icon } from "@analemma/ui/primitives/graphics";
+
+import { CountBadge } from "@/components/list-filters/ui/count-badge";
 
 type Props = {
   /** タグの名前。 */

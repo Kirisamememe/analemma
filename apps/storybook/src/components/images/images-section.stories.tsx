@@ -3,11 +3,11 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterContextProvider, useRouterState } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 
-import { AppShell } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { ImagePicker } from "@/components/images/image-picker";
 import { ImagesSection } from "@/components/images/images-section";
+import { AppShell } from "@/components/shell/ui/app-shell";
 import { useTranslate } from "@/i18n/use-translate";
 import type { ImageSummary } from "@/queries/images-query";
 import type { FakeReply } from "@/testing/create-fake-api";

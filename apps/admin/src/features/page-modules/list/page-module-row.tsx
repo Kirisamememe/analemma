@@ -3,11 +3,11 @@ import type { ReactNode, Ref } from "react";
 import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Button } from "@analemma/ui/primitives/button";
-import { ActionListRow } from "@analemma/ui/primitives/collections";
 import { useShowToast } from "@analemma/ui/primitives/overlays";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
+import { ActionListRow } from "@/components/action-list/ui/action-list-row";
 import { setPublication } from "@/features/page-modules/list/queries/page-module-actions";
 import {
   PAGE_MODULES_QUERY_KEY,

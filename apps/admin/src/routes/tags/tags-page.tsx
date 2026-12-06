@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Center, Stack } from "@analemma/ui/layout";
-import { PageHeader } from "@analemma/ui/patterns";
 
+import { PageHeader } from "@/components/page-header/ui/page-header";
 import { TagManager } from "@/features/tags/tag-manager";
 
 /** タグの名前を整える画面。 */

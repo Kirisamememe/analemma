@@ -5,6 +5,7 @@ import { afterEach, expect, spyOn, test } from "bun:test";
 import * as buttons from "@analemma/ui/primitives/button";
 import * as collections from "@analemma/ui/primitives/collections";
 
+import * as actionListRow from "@/components/action-list/ui/action-list-row";
 import * as pinnedSection from "@/features/tags/sections/pinned-tag-section";
 import * as regularSection from "@/features/tags/sections/regular-tag-section";
 import * as tagList from "@/features/tags/tag-list";
@@ -63,7 +64,7 @@ const spySections = () => {
 test("Dialog の開閉とタグ名入力では一覧・各セクション・行のボタンを再レンダリングしない", async () => {
   using sections = spySections();
   using pinButtons = spyOn(tagPinButton, "TagPinButton");
-  using rows = spyOn(collections, "ActionListRow");
+  using rows = spyOn(actionListRow, "ActionListRow");
   const user = userEvent.setup();
 
   renderApp({ path: "/tags", routes: createServer().routes });
@@ -205,7 +206,7 @@ test("固定タグの改名では普通のタグ欄と変わらない固定タ�
 
 test("固定タグの並べ替えでは普通のタグ欄と各行の本体・改名・削除ボタンを再レンダリングしない", async () => {
   using sections = spySections();
-  using rows = spyOn(collections, "ActionListRow");
+  using rows = spyOn(actionListRow, "ActionListRow");
   using controls = spyOn(buttons, "Button");
   const user = userEvent.setup();
   const server = createServer();
@@ -268,7 +269,7 @@ test("固定タグの並べ替えでは普通のタグ欄と各行の本体・�
 
 test("タグの固定と解除の送信から完了まで、移動しない行の本体・改名・削除ボタンを再レンダリングしない", async () => {
   using controls = spyOn(buttons, "Button");
-  using rows = spyOn(collections, "ActionListRow");
+  using rows = spyOn(actionListRow, "ActionListRow");
   const user = userEvent.setup();
   const server = createServer();
   const heldPin = Promise.withResolvers<FakeReply<"admin/tags/pin">>();

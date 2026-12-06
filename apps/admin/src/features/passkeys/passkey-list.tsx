@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 
-import { ActionList } from "@analemma/ui/primitives/collections";
-
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
+import { ActionList } from "@/components/action-list/ui/action-list";
 import { QueryContent } from "@/components/query-content";
 import {
   PasskeyRow,

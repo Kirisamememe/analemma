@@ -1,4 +1,4 @@
-import { PageHeader } from "../patterns/page-header";
+import { Announcement } from "../patterns/states/announcement";
 
 /** primitives から patterns を使う。 */
-export const UsesPattern = () => <PageHeader />;
+export const UsesPattern = () => <Announcement>知らせ</Announcement>;
