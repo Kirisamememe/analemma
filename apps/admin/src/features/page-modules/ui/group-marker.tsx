@@ -1,18 +1,9 @@
 import type { ReactNode } from "react";
 
 import { Icon } from "@analemma/ui/primitives/graphics";
-import { tv } from "@analemma/ui/tv";
 
 import { nestGeometry } from "./nest-geometry";
 import { NestLine } from "./nest-line";
-
-const marker = tv({
-  base: [
-    "grid shrink-0 place-items-center rounded-full",
-    "border-2 bg-surface text-fg-muted",
-  ],
-  variants: { invalid: { true: "border-danger text-danger" } },
-});
 
 /** まとまりの見出しの左に置く印に渡す値。 */
 type GroupMarkerProps = {
@@ -35,7 +26,13 @@ export const GroupMarker = ({
     <div className="relative">
       {inGroup && <NestLine shape="elbowToHeading" />}
       <span
-        className={nestGeometry.markerSize({ className: marker({ invalid }) })}
+        className={nestGeometry.markerSize({
+          className: [
+            "grid shrink-0 place-items-center rounded-full",
+            "border-2 bg-surface text-fg-muted",
+            invalid && "border-danger text-danger",
+          ],
+        })}
       >
         <Icon
           name={kind === "group" ? "layers" : "list"}

@@ -1,21 +1,10 @@
 import type { ReactNode } from "react";
 
 import { Stack, Text } from "@analemma/ui/layout";
-import { tv } from "@analemma/ui/tv";
 
 import { useTranslate } from "@/i18n/use-translate";
 
 const PUSH_KINDS_COMMAND = "analemma push-kinds ./src/lib/kinds.ts";
-
-const example = tv({
-  slots: {
-    summary:
-      "w-fit cursor-pointer rounded-control text-info outline-hidden focus-visible:focus-ring",
-    instructions: "pt-2",
-  },
-});
-
-const { summary, instructions } = example();
 
 /** 種類を足す手順を、開いて読む欄。 */
 export const KindExample = (): ReactNode => {
@@ -23,12 +12,12 @@ export const KindExample = (): ReactNode => {
 
   return (
     <details>
-      <summary className={summary()}>
+      <summary className="w-fit cursor-pointer rounded-control text-info outline-hidden focus-visible:focus-ring">
         <Text as="span" variant="label">
           {t("pageModuleEditor.addKindExample")}
         </Text>
       </summary>
-      <div className={instructions()}>
+      <div className="pt-2">
         <Stack gap={2}>
           <Text tone="muted">{t("pageModuleEditor.defineKind")}</Text>
           <Text tone="muted">{t("pageModuleEditor.deployKind")}</Text>

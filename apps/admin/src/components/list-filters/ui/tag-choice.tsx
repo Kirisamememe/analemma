@@ -2,16 +2,6 @@ import { type ReactNode, type Ref, useId } from "react";
 
 import { Button } from "@analemma/ui/primitives/button";
 import { CountBadge, Icon } from "@analemma/ui/primitives/graphics";
-import { tv } from "@analemma/ui/tv";
-
-const tagChoice = tv({
-  slots: {
-    label: "flex min-w-0 items-center gap-1",
-    name: "min-w-0 truncate",
-  },
-});
-
-const { label, name: nameStyle } = tagChoice();
 
 type Props = {
   /** タグの名前。 */
@@ -53,9 +43,9 @@ export const TagChoice = ({
       aria-pressed={selected}
       onPress={onChange}
     >
-      <span className={label()}>
+      <span className="flex min-w-0 items-center gap-1">
         {pinned && <Icon name="pin" size="sm" />}
-        <span className={nameStyle()}>{name}</span>
+        <span className="min-w-0 truncate">{name}</span>
       </span>
 
       <CountBadge

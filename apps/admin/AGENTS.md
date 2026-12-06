@@ -50,12 +50,12 @@
 - 言語を足すときは、`src/i18n/locales.ts` の `LOCALES` と、`src/i18n/resources.ts` の `RESOURCES` と、`src/i18n/locales.ts` の `REGIONAL_LOCALES`(部品に渡す、地域を付けた言語)に足し、`messages/` にファイルを置く。
 - 言語は i18next の `changeLanguage` で切り替える。html の `lang` と `localStorage` は、`sync-locale.ts` がそろえる。
 - route の code splitting(`import()`)は使わない。`no-dynamic-import` は、今はそのまま効かせる。
-- 画面のコード(`packages/ui/src/`・`src/features/*/ui/`・`src/components/*/ui/` の外)には、見た目の class を書かない。書けるのは `grow`・`shrink-0`・`min-w-0`・`truncate`・`sr-only` だけで、`className` は文字列のリテラルにし、`style` は書かない。並べ方・文字・色は `packages/ui/` の部品の props で決める(lint で止まる)。
+- `features/*`・`components/*` の `ui/` の外では、class も `style` も書かない。それ以外の画面のコード(`routes/` など)で書けるのは `grow`・`shrink-0`・`min-w-0`・`truncate` だけで、`className` は文字列のリテラルにし、`style` は書かない。並べ方・文字・色は `packages/ui/` の部品の props で決める(lint で止まる)。
 - `packages/ui/` の部品は、値を props で受ける。業務の知識(フォーム・query・router の状態や型、API の形、決まった文面)を足すときは、`packages/ui/` の外に包む部品を置く。置き場所は使う範囲で決める(1つの feature だけならその feature、複数の feature なら `components/`、`routes/` だけなら `routes/`)。文字列を1つ渡せば済むなら、包まずに props で渡す(理由は `DECISIONS.md` の「業務の知識を足す層」)。
 - 管理画面の中の行き先は、`routes/` が route の型から作る。画面に直に書くリンクは `RouteLink`、値で渡す行き先は `router.buildLocation(…).href`。`href` に、パスの文字列を直に書かない(lint では止まらないので、セルフレビューで見る)。
 - 文字の役割は `Text`・`Heading` の `variant` で選ぶ。
 - 部品を足したら、Storybook のアプリに story を足す(`apps/storybook/AGENTS.md`)。story は `apps/storybook/src/` の、部品と同じ相対パスに置く(`packages/ui/` の部品は、`packages/ui/src/` からの相対パスに `ui/` を付ける)。
-- `packages/ui/`・`features/*/ui/`・`components/*/ui/` で、1つの文字列に書ける class は8個まで。超えるなら、`tv` の設定と `tv` の関数に渡す `className` は配列にし、意味のまとまり(並べ方・箱・色・状態など)ごとに分ける。JSX の `className` の文字列は `tv` に移す(lint で止まる)。
+- `packages/ui/`・`features/*/ui/`・`components/*/ui/` で、1つの文字列に書ける class は8個まで。超えるなら、意味のまとまり(並べ方・箱・色・状態など)ごとの文字列に分け、`merge` に引数で渡す(lint で止まる)。
 - 対応する最小幅は 360px(`packages/ui/src/theme.css` の base で `body` に `min-width: 360px` を当てる)。360px 未満の画面幅に合わせた分岐は書かない(360px 以上の画面で内側の幅が狭くなる部品や、文字を拡大したときへの対応は除く)。
 
 ## 開発とテスト
