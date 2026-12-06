@@ -69,11 +69,16 @@ const WAIT_SETTLED_SCRIPT = `(async () => {
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
   const images = Array.from(document.querySelectorAll("img"));
   await Promise.all(images.map((img) => {
-    if (img.complete) return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
-    return new Promise((resolve) => {
-      img.addEventListener("load", () => resolve(), { once: true });
-      img.addEventListener("error", () => resolve(), { once: true });
-    });
+    if (img.getClientRects().length === 0) return Promise.resolve();
+    if (img.loading === "lazy") img.loading = "eager";
+    const waitImage = img.complete
+      ? (img.decode ? img.decode().catch(() => {}) : Promise.resolve())
+      : new Promise((resolve) => {
+          img.addEventListener("load", () => resolve(), { once: true });
+          img.addEventListener("error", () => resolve(), { once: true });
+        });
+    const limit = new Promise((resolve) => setTimeout(resolve, 3000));
+    return Promise.race([waitImage, limit]);
   }));
   const snapshot = () => {
     const root = document.getElementById("storybook-root");
@@ -108,20 +113,48 @@ type CaptureOneInput = {
   readonly job: CaptureJob;
 };
 
-const captureOne = async ({
+const withTimeout = async <T>(work: Promise<T>, label: string): Promise<T> => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const limit = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error(`${label} が 45 秒でタイムアウトした`));
+    }, 45_000);
+  });
+
+  try {
+    return await Promise.race([work, limit]);
+  } finally {
+    if (timer !== undefined) {
+      clearTimeout(timer);
+    }
+  }
+};
+
+const captureOne = ({
   page,
   serverUrl,
   job,
-}: CaptureOneInput): Promise<Buffer> => {
-  await page.goto(storyUrl(serverUrl, job), {
-    waitUntil: "load",
-    timeout: 30_000,
-  });
-  await page.waitForFunction(WAIT_READY_SCRIPT, undefined, { timeout: 15_000 });
-  await page.evaluate(WAIT_SETTLED_SCRIPT);
+}: CaptureOneInput): Promise<Buffer> =>
+  withTimeout(
+    (async () => {
+      await page.goto(storyUrl(serverUrl, job), {
+        waitUntil: "load",
+        timeout: 30_000,
+      });
+      await page.waitForFunction(WAIT_READY_SCRIPT, undefined, {
+        timeout: 15_000,
+      });
+      await page.evaluate(WAIT_SETTLED_SCRIPT);
 
-  return page.screenshot({ fullPage: true, animations: "disabled" });
-};
+      return page.screenshot({
+        fullPage: true,
+        animations: "disabled",
+        timeout: 30_000,
+      });
+    })(),
+    `${job.storyId} (${job.theme})`,
+  );
 
 type WorkerInput = {
   /** 共有するブラウザの context。 */
