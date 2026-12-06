@@ -119,6 +119,7 @@ describe("管理画面の画面のコードの class", () => {
         [6, outside],
         [7, outside],
         [8, "style は ui/ の部品"],
+        [9, outside],
       ];
 
       expect(
