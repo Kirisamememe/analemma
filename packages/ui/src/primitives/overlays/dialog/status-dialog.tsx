@@ -1,6 +1,7 @@
 import { type ReactNode, useCallback } from "react";
 import { Dialog as AriaDialog, Heading } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { OverlayFrame } from "@analemma/ui/primitives/overlays/overlay-frame";
@@ -38,6 +39,8 @@ type StatusDialogProps = {
   closeLabel: string;
   /** 処理中か、成功したか。 */
   status: "pending" | "success";
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** 処理中から成功に切り替わる、画面の中央の表示。 */
@@ -47,6 +50,7 @@ export const StatusDialog = ({
   title,
   closeLabel,
   status,
+  className,
 }: StatusDialogProps): ReactNode => {
   const style = statusDialog({ status });
 
@@ -82,7 +86,11 @@ export const StatusDialog = ({
       onOpenChange={onOpenChange}
       size="status"
     >
-      <AriaDialog className={style.body()} inert={!isOpen} ref={panel}>
+      <AriaDialog
+        className={style.body({ className })}
+        inert={!isOpen}
+        ref={panel}
+      >
         <span className={style.emblem()}>
           <span className={style.indicator()}>
             <Icon

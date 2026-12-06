@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 
 const actions = tv({
@@ -9,9 +10,22 @@ const actions = tv({
   ],
 });
 
+type ModalActionsProps = {
+  /** 並べる操作。 */
+  children: ReactNode;
+  /** 描画した要素を参照する。 */
+  ref?: Ref<HTMLDivElement> | undefined;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
+};
+
 /** モーダルの下端の帯で、操作の背後にぼかしを掛けるまとまり。 */
 export const ModalActions = ({
   children,
-}: Readonly<Record<"children", ReactNode>>): ReactNode => (
-  <div className={actions()}>{children}</div>
+  ref,
+  className,
+}: ModalActionsProps): ReactNode => (
+  <div className={actions({ className })} ref={ref}>
+    {children}
+  </div>
 );

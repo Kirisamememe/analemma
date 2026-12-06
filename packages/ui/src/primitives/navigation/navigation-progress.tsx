@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ProgressBar } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 
 const progress = tv({
@@ -20,12 +21,15 @@ type NavigationProgressProps = {
   isActive: boolean;
   /** 読み込んでいることを伝える、アクセシブルな名前。 */
   label: string;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** 読み込んでいる間、画面の上端に流す帯。 */
 export const NavigationProgress = ({
   isActive,
   label,
+  className,
 }: NavigationProgressProps): ReactNode => {
   const { track, indicator } = progress();
 
@@ -36,7 +40,7 @@ export const NavigationProgress = ({
       )}
       <div
         aria-hidden="true"
-        className={track()}
+        className={track({ className })}
         data-active={isActive || undefined}
       >
         <div className={indicator()} />

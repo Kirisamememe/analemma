@@ -2,6 +2,7 @@ import { parseDate, type CalendarDate } from "@internationalized/date";
 import { useMemo, type ReactNode } from "react";
 import { DateField as AriaDateField } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { fieldRoot } from "@analemma/ui/primitives/form-fields/field-control";
 
 /** 日付の入力に渡す値。 */
@@ -32,6 +33,8 @@ export type DateInputProps = {
   validationBehavior?: "aria" | "native" | undefined;
   /** 送る前に日付を確かめる関数。 */
   validate?: ((value: string) => string | undefined) | undefined;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 type DateRootProps = Omit<DateInputProps, "onBlur" | "onUncommittedChange"> & {
@@ -55,6 +58,7 @@ export const DateRoot = ({
   onChange,
   validationBehavior,
   validate,
+  className,
   children,
 }: DateRootProps): ReactNode => {
   const date = useMemo(
@@ -80,7 +84,7 @@ export const DateRoot = ({
 
   return (
     <AriaDateField<CalendarDate>
-      className={fieldRoot()}
+      className={fieldRoot({ className })}
       defaultValue={defaultDate}
       granularity="day"
       hourCycle={24} // 言語を替えても、入力途中の値を作り直させない

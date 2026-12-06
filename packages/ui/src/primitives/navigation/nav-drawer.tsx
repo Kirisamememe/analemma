@@ -7,6 +7,7 @@ import {
   ModalOverlay,
 } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { tv } from "@analemma/ui/tv";
 
@@ -51,6 +52,8 @@ export type NavDrawerProps = {
   onOpenChange: (isOpen: boolean) => void;
   /** drawer の中身。 */
   children: ReactNode;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** ナビを左から引き出す drawer。 */
@@ -63,6 +66,7 @@ export const NavDrawer = ({
   isPending = false,
   onOpenChange,
   children,
+  className,
 }: NavDrawerProps): ReactNode => (
   <DialogTrigger isOpen={isOpen} onOpenChange={onOpenChange}>
     <AriaButton aria-label={openLabel} className={iconButton()}>
@@ -73,7 +77,7 @@ export const NavDrawer = ({
       isDismissable={isOpen && !isPending}
       isKeyboardDismissDisabled={isPending}
     >
-      <Modal className={panel()}>
+      <Modal className={panel({ className })}>
         <Dialog
           aria-label={label}
           className="flex min-h-full flex-col outline-hidden"

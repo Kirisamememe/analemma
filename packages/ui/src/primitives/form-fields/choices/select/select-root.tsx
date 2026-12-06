@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Select as AriaSelect } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { fieldRoot } from "@analemma/ui/primitives/form-fields/field-control";
 
 import { toSelectedValue } from "./logic/selected-value";
@@ -41,6 +42,8 @@ export type SelectInputProps = {
   onBlur?: (() => void) | undefined;
   /** 入力の検証に使う React Aria Components の指定。 */
   validationBehavior?: "aria" | "native" | undefined;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 type SelectRootProps = Omit<
@@ -63,6 +66,7 @@ export const SelectRoot = ({
   onBlur,
   onChange,
   validationBehavior,
+  className,
   children,
 }: SelectRootProps): ReactNode => {
   const selectedValue = value === null && !isRequired ? "" : value;
@@ -77,7 +81,7 @@ export const SelectRoot = ({
 
   return (
     <AriaSelect
-      className={fieldRoot()}
+      className={fieldRoot({ className })}
       defaultValue={defaultValue ?? null}
       isDisabled={isDisabled}
       isRequired={isRequired}

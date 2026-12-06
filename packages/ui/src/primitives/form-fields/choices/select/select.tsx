@@ -43,8 +43,10 @@ export const Select = ({
   options,
   placeholder,
   noneLabel,
+  className,
 }: SelectProps): ReactNode => (
   <SelectRoot
+    className={className}
     isInvalid={errorMessage === undefined ? undefined : true}
     name={name}
     defaultValue={defaultValue}

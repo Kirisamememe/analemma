@@ -5,6 +5,7 @@ import {
   CheckboxGroup,
 } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
@@ -49,6 +50,8 @@ type CheckboxListProps<Value extends string> = {
   value: readonly Value[];
   /** チェックを切り替えたときに、チェックしている値を受け取る関数。 */
   onChange: (value: Value[]) => void;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** Popover の中で、いくつでも選べる値をチェックで切り替える一覧。 */
@@ -57,10 +60,11 @@ export const CheckboxList = <Value extends string>({
   options,
   value,
   onChange,
+  className,
 }: CheckboxListProps<Value>): ReactNode => (
   <CheckboxGroup
     aria-label={label}
-    className={group()}
+    className={group({ className })}
     value={[...value]}
     onChange={(keys) => {
       onChange(checkedValues(options, keys));

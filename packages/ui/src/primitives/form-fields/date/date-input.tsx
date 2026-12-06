@@ -19,12 +19,14 @@ export const DateInput = ({
   validationBehavior,
   isReadOnly,
   validate,
+  className,
 }: DateInputProps): ReactNode => {
   const draft = useDateDraft({ value, onBlur, onChange });
 
   return (
     <DateRoot
       aria-label={ariaLabel}
+      className={className}
       defaultValue={defaultValue}
       incomplete={draft.incomplete}
       isDisabled={isDisabled}

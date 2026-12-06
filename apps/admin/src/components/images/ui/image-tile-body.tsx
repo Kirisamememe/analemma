@@ -153,15 +153,9 @@ export const ImageTileBody = ({
             </Text>
           </span>
           {badge !== undefined && (
-            <Cluster
-              align="stretch"
-              as="span"
-              className="max-w-full wrap-anywhere"
-              gap={0}
-              wrap={false}
-            >
-              <Badge tone={badgeTone}>{badge}</Badge>
-            </Cluster>
+            <Badge className="max-w-full wrap-anywhere" tone={badgeTone}>
+              {badge}
+            </Badge>
           )}
         </Cluster>
         {date !== undefined && (

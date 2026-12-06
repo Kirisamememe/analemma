@@ -4,6 +4,8 @@ import {
   type FormProps as AriaFormProps,
 } from "react-aria-components";
 
+import { type ClassName, merge } from "@analemma/ui/merge";
+
 const NO_ERRORS: Readonly<Record<string, string>> = {};
 
 /** フォームに渡す値。 */
@@ -16,6 +18,8 @@ type FormProps = {
   isPending?: boolean;
   /** server が断った入力ごとの、誤りの知らせ。 */
   validationErrors?: Readonly<Record<string, string>> | undefined;
+  /** 呼び出し元が足す class。 */
+  className?: ClassName | undefined;
   /** フォームの要素(最初の誤りの欄へ focus を移すときに使う)。 */
   ref?: Ref<HTMLFormElement>;
   /** 入力欄とボタン。 */
@@ -28,6 +32,7 @@ export const Form = ({
   onSubmit,
   isPending = false,
   validationErrors,
+  className,
   ref,
   children,
 }: FormProps): ReactNode => {
@@ -42,7 +47,7 @@ export const Form = ({
   return (
     <AriaForm
       {...(id === undefined ? {} : { id })}
-      className="flex flex-col gap-4"
+      className={merge("flex flex-col gap-4", className)}
       onSubmit={submit}
       ref={ref}
       validationErrors={validationErrors ?? NO_ERRORS}

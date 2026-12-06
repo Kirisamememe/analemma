@@ -16,9 +16,11 @@ export const CheckboxInput = ({
   onBlur,
   onChange,
   validationBehavior,
+  className,
 }: CheckboxInputProps): ReactNode => (
   <CheckboxRoot
     aria-label={ariaLabel}
+    className={className}
     name={name}
     defaultSelected={defaultSelected}
     isSelected={isSelected}
