@@ -346,6 +346,15 @@ GitHub Actions の workflow を、`.github/workflows/` に2つ置く。job の�
 
 `tooling/structure/__tests__/repository.test.ts` は、server の `src/` にある `*.query.ts` が `queries/` の直下にあることを確かめる。ほかの query を呼ぶファイルも同じ場所に置くので、Drizzle の import の有無にかかわらず名前で検査する。
 
+## 画面差分の自動比較
+
+リファクタリングの前後で見た目が崩れていないかを機械で確かめるため、`tooling/visual-diff/` に Storybook の静的ビルド同士を比べるスクリプト(`bun run visual-diff`)を置く。
+
+- **手元実行に限り、CI には入れない**(ユーザーが決めた):CI でブラウザを起動すると実行時間と環境差のノイズが増えるため、`bun run check` や `check.yml` には組み込まない。純粋な関数と静的サーバーのユニットテストだけを通常のテストで流す。
+- **`playwright-core` を使う**:手元の Playwright キャッシュの headless ブラウザ(Chromium・WebKit)を `headless: true` でそのまま使い、窓を出さずに 360px・1280px × light・dark を撮影して `pixelmatch` で比べる。
+- **アニメーションによる誤報を防ぐ**:ブラウザの context を `reducedMotion: "reduce"` で作り、初期化スクリプトで全要素の animation・transition の長さと遅延を `0s`・キャレットを透明に固定したうえで、`document.fonts.ready`・画像読み込み・DOM の高さと文字数の安定を待ち、`animations: "disabled"` で撮影する。
+- **ビルドのキャッシュ**:比較元の git ref は一時 worktree で静的ビルドし、メインの checkout の `.private/visual-diff/builds/<SHA>/` にキャッシュする。同じ base に対して続けて比べるときに再ビルドを省ける。
+
 ## 割り切ったこと
 
 - **TSDoc の言い回しの検査**:`tsdoc-role-only` は条件・例・補足・理由の言い回しを正規表現で見るので、すり抜けも誤検知もある。文の意味を読むには、日本語の構文の解析が要る。すり抜けはセルフレビューで見て、誤検知は言い回しを外して直す。
