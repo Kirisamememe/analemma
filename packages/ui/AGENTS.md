@@ -4,9 +4,9 @@
 
 ## 構成
 
-- `src/` の直下:`theme.css`、`animation.css`(animation の class と keyframes)、`app.css`(Tailwind の入口。`@source` で、このフォルダの class を拾う)、`tv.ts`(merge の設定を入れた `tv`)、`typography.ts`(文字の役割)、`css-variables.ts`(部品が style で渡してよい CSS 変数の型)。
+- `src/` の直下:`theme.css`、`animation.css`(animation の class と keyframes)、`app.css`(Tailwind の入口。`@source` で、このフォルダの class を拾う)、`tv.ts`(merge の設定を入れた `tv`)、`merge.ts`(配列対応の `ClassName` 型と `merge`)、`typography.ts`(文字の役割)、`css-variables.ts`(部品が style で渡してよい CSS 変数の型)。
 - `src/primitives/`:React Aria Components を包む部品。Dialog・Modal・Toast・Tooltip・選択肢の一覧・`FocusScope` は `primitives/overlays/`、並べ直せる一覧は `primitives/collections/`。
-- `src/layout/`(並べ方と文字)、`src/patterns/`(組み合わせた形)。
+- `src/layout/`(並べ方と文字)、`src/patterns/`(通知や読み込み状態の読み上げなど、複数の画面で使う共通の仕組み)。管理画面に固有の枠や画面構成の部品(`AppShell`・`SideNav`・`PageHeader`・`LoadingState`・`StatePanel`・`ActionList` など)は `apps/admin/src/components/*/ui/` に置く。
 - `src/specimens/`:色と文字の見本と、story の展示用の枠 `story-stage.tsx`。本番のコードからは import できない(`tooling/structure/` のテストが止める)。story は `apps/storybook` に置く。
 - `__tests__/`:`theme.css` などの CSS を読むテストと、React Compiler のテスト(DOM を使わない。直下の `bun test` が流す)。
 - `test-setup/`:テストの前に読み込む、DOM の用意(happy-dom)と、製品のコードに React Compiler を通す plugin。管理画面と Storybook のアプリの `bunfig.toml` も、ここを読む(写さない)。
@@ -18,7 +18,7 @@
 
 - 部品は、層の向き(patterns → primitives・layout)を守る。ui の製品のコードが import できるのは、`react`・`react-dom` と、ui の中のモジュール(`@analemma/ui/` か `./` で書く。`../` は使わない)と、場所ごとに決めたライブラリだけ。`primitives/` は React Aria Components(`react-aria-components`・`react-aria`・`@internationalized/date`)、`Icon` の部品は lucide-react、`tv.ts` は `tailwind-variants/config`。ほかは `Icon` を使い、`tv` は `tv.ts` から import する(ここまでは lint で止まる)。primitives は自分の props の型を持ち、ライブラリの props の型を extends しない(lint では止まらないので、セルフレビューで見る)。
 - 部品は、値を props で受ける。業務の知識(フォーム・query・router の状態や型、API の形、決まった文面)を足すときは、ui の外(管理画面の側)に包む部品を置く(`apps/admin/AGENTS.md`)。
-- 自作の部品が `className` を受けるときは、必ず `@analemma/ui/merge` の `ClassName`(`string | readonly string[]`)型で受け、内部で `tv` か `merge` で合成する(文字列の配列もそのまま渡せるようにする)。
+- 見た目を持つ公開コンポーネントはすべて `@analemma/ui/merge` の `ClassName`(`string | readonly string[]`)型で `className` を受け、内部で `tv` か `merge` で合成する(`src/__tests__/public-class-name.test.ts` で検査する)。layout や基本部品では、ref のためだけのラッパー要素を無くせるよう、必要に応じて型安全な `ref` も受ける。
 - 部品の class は、`theme.css` の役割と `animation.css` の animation の class だけで書く。止める class と理由は `DECISIONS.md` の「検査」。止められたら、部品や役割を足すかを考え、`[…]` や抑制で逃げない。1つの文字列に書ける class は8個まで(`apps/admin/AGENTS.md` と同じ決まり)。
 - 対応する最小幅は 360px(`theme.css` の base で `body` に `min-width: 360px` を当てる)。360px 未満の画面幅に合わせた分岐は書かない(360px 以上の画面で内側の幅が狭くなるコンテナや、文字を拡大したときへの対応は除く)。
 - 部品を足したら、Storybook のアプリに story を足す(`apps/storybook/AGENTS.md`)。story は `apps/storybook/src/ui/` に、`src/` と同じ相対パスで置く(`src/primitives/button.tsx` の story は `apps/storybook/src/ui/primitives/button.stories.tsx`)。
