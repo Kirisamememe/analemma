@@ -3,11 +3,12 @@ import { useRouteContext, useRouter, useSearch } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { AppShell, Center, Stack } from "@analemma/ui/layout";
-import { PageHeader } from "@analemma/ui/patterns";
+import { Center, Stack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { useFailureToast } from "@analemma/ui/primitives/overlays";
 
+import { PageHeader } from "@/components/page-header/ui/page-header";
+import { AppShell } from "@/components/shell/ui/app-shell";
 import { toLogInNotice } from "@/features/auth/logic/to-auth-notice";
 import { logIn } from "@/features/auth/queries/log-in";
 

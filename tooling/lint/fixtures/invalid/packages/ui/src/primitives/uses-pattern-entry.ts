@@ -1,3 +1,3 @@
-import { PageHeader } from "@analemma/ui/patterns";
+import { Announcement } from "@analemma/ui/patterns";
 
-export { PageHeader };
+export { Announcement };

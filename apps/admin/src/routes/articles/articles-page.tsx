@@ -3,11 +3,11 @@ import { type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Center, Cluster, Stack } from "@analemma/ui/layout";
-import { PageHeader } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { articleSearch } from "./logic/article-search";
 
+import { PageHeader } from "@/components/page-header/ui/page-header";
 import { ArticleListSection } from "@/features/articles/article-list-section";
 import { DraftsSection } from "@/features/articles/drafts-section";
 import type { ChangeArticleList } from "@/features/articles/logic/article-filter";

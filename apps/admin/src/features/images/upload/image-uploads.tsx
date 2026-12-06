@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
 import { Cluster, Stack } from "@analemma/ui/layout";
-import { PageHeader } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
 import {
   Modal,
@@ -15,6 +14,7 @@ import { SelectedImage } from "./selected-image/selected-image";
 import { UploadFileInput } from "./upload-file-input";
 import { UploadLeaveDialog } from "./upload-leave-dialog";
 
+import { PageHeader } from "@/components/page-header/ui/page-header";
 import { ImageDropHint } from "@/features/images/ui/upload/image-drop-hint";
 import { UploadNotice } from "@/features/images/ui/upload/upload-notice";
 import { ManageTagsLink } from "@/features/tags/ui/manage-tags-link";

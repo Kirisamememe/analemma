@@ -2,10 +2,12 @@ import { useRouter } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { AppShell, Center, Stack } from "@analemma/ui/layout";
-import { PageHeader } from "@analemma/ui/patterns";
+import { Center, Stack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Notice } from "@analemma/ui/primitives/notice";
+
+import { PageHeader } from "@/components/page-header/ui/page-header";
+import { AppShell } from "@/components/shell/ui/app-shell";
 
 /** セッションを確かめられなかったときの画面。 */
 export const SessionErrorPage = (): ReactNode => {

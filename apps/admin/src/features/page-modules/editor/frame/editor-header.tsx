@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 
-import { PageHeader } from "@analemma/ui/patterns";
-
 import type { PageModuleEditorProps } from "../page-module-editor-props";
 import { DeletePageModule } from "./delete-page-module";
 
+import { PageHeader } from "@/components/page-header/ui/page-header";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 編集画面の見出しに渡す値。 */

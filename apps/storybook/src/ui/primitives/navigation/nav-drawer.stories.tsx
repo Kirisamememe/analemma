@@ -4,11 +4,12 @@ import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
 
 import { Center, Text } from "@analemma/ui/layout";
-import { AppLogo } from "@analemma/ui/primitives/graphics";
 import {
   NavDrawer,
   type NavDrawerProps,
 } from "@analemma/ui/primitives/navigation/nav-drawer";
+
+import { AppLogo } from "@/components/shell/ui/app-logo";
 
 const DrawerPreview = ({
   label,

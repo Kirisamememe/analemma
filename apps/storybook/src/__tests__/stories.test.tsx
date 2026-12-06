@@ -17,8 +17,13 @@ import * as imageThumbnail from "../components/images/ui/image-thumbnail.stories
 import * as filterPopover from "../components/list-filters/filter-popover.stories";
 import * as tagFilter from "../components/list-filters/tag-filter.stories";
 import * as tagControls from "../components/list-filters/ui/tag-rail.stories";
+import * as patternsPageHeader from "../components/page-header/ui/page-header.stories";
 import * as componentsPasskeyNameField from "../components/passkey-name-field.stories";
 import * as componentsQueryContent from "../components/query-content.stories";
+import * as primitivesAppLogo from "../components/shell/ui/app-logo.stories";
+import * as layoutAppShell from "../components/shell/ui/app-shell.stories";
+import * as layoutPageTransition from "../components/shell/ui/page-transition.stories";
+import * as patternsSideNav from "../components/shell/ui/side-nav.stories";
 import * as componentsEmptyState from "../components/states/ui/empty-state.stories";
 import * as patternsErrorState from "../components/states/ui/error-state.stories";
 import * as tagSearchField from "../components/tags/tag-search-field.stories";
@@ -55,15 +60,11 @@ import * as routesPageModuleEditor from "../routes/page-modules/page-module-edit
 import * as routesPageModulesPage from "../routes/page-modules/page-modules-page.stories";
 import * as routesSecurityPage from "../routes/security-page.stories";
 import * as routesTagsPage from "../routes/tags/tags-page.stories";
-import * as layoutAppShell from "../ui/layout/app-shell.stories";
 import * as layoutCenter from "../ui/layout/center.stories";
 import * as layoutCluster from "../ui/layout/cluster.stories";
 import * as layoutHeading from "../ui/layout/heading.stories";
-import * as layoutPageTransition from "../ui/layout/page-transition.stories";
 import * as layoutStack from "../ui/layout/stack.stories";
 import * as layoutText from "../ui/layout/text.stories";
-import * as patternsPageHeader from "../ui/patterns/page-header.stories";
-import * as patternsSideNav from "../ui/patterns/side-nav/side-nav.stories";
 import * as patternsLoadingState from "../ui/patterns/states/loading-state.stories";
 import * as patternsStatePanel from "../ui/patterns/states/state-panel.stories";
 import * as primitivesBadge from "../ui/primitives/badge.stories";
@@ -81,7 +82,6 @@ import * as primitivesTextArea from "../ui/primitives/form-fields/text-area.stor
 import * as primitivesTextField from "../ui/primitives/form-fields/text-field.stories";
 import * as primitivesTextInput from "../ui/primitives/form-fields/text-input.stories";
 import * as primitivesForm from "../ui/primitives/form.stories";
-import * as primitivesAppLogo from "../ui/primitives/graphics/app-logo.stories";
 import * as countBadge from "../ui/primitives/graphics/count-badge.stories";
 import * as primitivesIcon from "../ui/primitives/graphics/icon.stories";
 import * as mediaLabel from "../ui/primitives/graphics/media-label.stories";
@@ -174,11 +174,11 @@ const MODULES = {
   "routes/images/viewer/image-viewer-page.stories.ts": routesImageViewerPage,
   "routes/images/images-page.stories.ts": routesImagesPage,
   "routes/articles/articles-page.stories.ts": routesArticlesPage,
-  "ui/layout/app-shell.stories.tsx": layoutAppShell,
+  "components/shell/ui/app-shell.stories.tsx": layoutAppShell,
   "ui/layout/center.stories.tsx": layoutCenter,
   "ui/layout/cluster.stories.tsx": layoutCluster,
   "ui/layout/heading.stories.ts": layoutHeading,
-  "ui/layout/page-transition.stories.tsx": layoutPageTransition,
+  "components/shell/ui/page-transition.stories.tsx": layoutPageTransition,
   "features/page-modules/ui/kind-guide.stories.ts": pageModuleKindGuide,
   "ui/primitives/collections/action-list.stories.tsx": collectionsActionList,
   "ui/layout/stack.stories.tsx": layoutStack,
@@ -187,8 +187,8 @@ const MODULES = {
   "components/states/ui/error-state.stories.tsx": patternsErrorState,
   "ui/patterns/states/loading-state.stories.ts": patternsLoadingState,
   "ui/patterns/states/state-panel.stories.tsx": patternsStatePanel,
-  "ui/patterns/page-header.stories.tsx": patternsPageHeader,
-  "ui/patterns/side-nav/side-nav.stories.tsx": patternsSideNav,
+  "components/page-header/ui/page-header.stories.tsx": patternsPageHeader,
+  "components/shell/ui/side-nav.stories.tsx": patternsSideNav,
   "ui/primitives/badge.stories.ts": primitivesBadge,
   "ui/primitives/button.stories.tsx": primitivesButton,
   "ui/primitives/form.stories.tsx": primitivesForm,
@@ -208,7 +208,7 @@ const MODULES = {
   "ui/primitives/form-fields/text-area.stories.tsx": primitivesTextArea,
   "ui/primitives/form-fields/text-field.stories.ts": primitivesTextField,
   "ui/primitives/form-fields/text-input.stories.ts": primitivesTextInput,
-  "ui/primitives/graphics/app-logo.stories.ts": primitivesAppLogo,
+  "components/shell/ui/app-logo.stories.ts": primitivesAppLogo,
   "ui/primitives/graphics/icon.stories.tsx": primitivesIcon,
   "ui/primitives/graphics/skeleton.stories.ts": primitivesSkeleton,
   "ui/primitives/graphics/spinner.stories.ts": primitivesSpinner,

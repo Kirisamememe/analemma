@@ -1,5 +1,6 @@
 import { type ReactNode, useId } from "react";
 
+import { Stack } from "@analemma/ui/layout";
 import { NavLink, type NavLinkProps } from "@analemma/ui/primitives/navigation";
 import { typography } from "@analemma/ui/typography";
 
@@ -34,7 +35,7 @@ export const SideNavGroup = ({
   const headingId = useId();
 
   return (
-    <div className="flex flex-col gap-2">
+    <Stack gap={2}>
       {heading !== undefined && (
         <p
           className={typography({
@@ -46,9 +47,10 @@ export const SideNavGroup = ({
           {heading}
         </p>
       )}
-      <ul
+      <Stack
         aria-labelledby={heading === undefined ? undefined : headingId}
-        className="flex flex-col gap-0.5"
+        as="ul"
+        gap={0.5}
       >
         {items.map((item) => (
           <li key={item.href}>
@@ -62,7 +64,7 @@ export const SideNavGroup = ({
             </NavLink>
           </li>
         ))}
-      </ul>
-    </div>
+      </Stack>
+    </Stack>
   );
 };

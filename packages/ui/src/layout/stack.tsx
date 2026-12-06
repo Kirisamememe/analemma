@@ -42,7 +42,7 @@ type StackElement =
     }
   | {
       /** 箱にする要素。 */
-      as: "section" | "main";
+      as: "section" | "main" | "aside" | "nav";
       /** 箱の要素の参照。 */
       ref?: Ref<HTMLElement> | undefined;
     }
@@ -87,6 +87,8 @@ type StackProps = StackElement & {
   className?: ClassName | undefined;
   /** 箱の名前になる見出しの ID。 */
   "aria-labelledby"?: string | undefined;
+  /** 箱のアクセシブルな名前。 */
+  "aria-label"?: string | undefined;
   /** 読み上げから隠すか。 */
   "aria-hidden"?: boolean | undefined;
   /** 中身をすぐに読み上げさせる知らせにするか(alert)。 */
@@ -104,6 +106,7 @@ export const Stack = ({
   className,
   role,
   "aria-labelledby": labelledBy,
+  "aria-label": ariaLabel,
   "aria-hidden": ariaHidden,
   children,
 }: StackProps): ReactNode => {
@@ -113,6 +116,7 @@ export const Stack = ({
       return (
         <div
           aria-hidden={ariaHidden}
+          aria-label={ariaLabel}
           aria-labelledby={labelledBy}
           className={stack({ gap, align, className })}
           ref={ref}
@@ -125,6 +129,7 @@ export const Stack = ({
       return (
         <span
           aria-hidden={ariaHidden}
+          aria-label={ariaLabel}
           aria-labelledby={labelledBy}
           className={stack({ gap, align, className })}
           ref={ref}
@@ -137,6 +142,7 @@ export const Stack = ({
       return (
         <section
           aria-hidden={ariaHidden}
+          aria-label={ariaLabel}
           aria-labelledby={labelledBy}
           className={stack({ gap, align, className })}
           ref={ref}
@@ -149,6 +155,7 @@ export const Stack = ({
       return (
         <main
           aria-hidden={ariaHidden}
+          aria-label={ariaLabel}
           aria-labelledby={labelledBy}
           className={stack({ gap, align, className })}
           ref={ref}
@@ -157,10 +164,37 @@ export const Stack = ({
           {children}
         </main>
       );
+    case "aside":
+      return (
+        <aside
+          aria-hidden={ariaHidden}
+          aria-label={ariaLabel}
+          aria-labelledby={labelledBy}
+          className={stack({ gap, align, className })}
+          ref={ref}
+          role={role}
+        >
+          {children}
+        </aside>
+      );
+    case "nav":
+      return (
+        <nav
+          aria-hidden={ariaHidden}
+          aria-label={ariaLabel}
+          aria-labelledby={labelledBy}
+          className={stack({ gap, align, className })}
+          ref={ref}
+          role={role}
+        >
+          {children}
+        </nav>
+      );
     case "ul":
       return (
         <ul
           aria-hidden={ariaHidden}
+          aria-label={ariaLabel}
           aria-labelledby={labelledBy}
           className={stack({ gap, align, className })}
           ref={ref}
@@ -173,6 +207,7 @@ export const Stack = ({
       return (
         <ol
           aria-hidden={ariaHidden}
+          aria-label={ariaLabel}
           aria-labelledby={labelledBy}
           className={stack({ gap, align, className })}
           ref={ref}
@@ -185,6 +220,7 @@ export const Stack = ({
       return (
         <dl
           aria-hidden={ariaHidden}
+          aria-label={ariaLabel}
           aria-labelledby={labelledBy}
           className={stack({ gap, align, className })}
           ref={ref}
@@ -197,6 +233,7 @@ export const Stack = ({
       return (
         <label
           aria-hidden={ariaHidden}
+          aria-label={ariaLabel}
           aria-labelledby={labelledBy}
           className={stack({ gap, align, className })}
           ref={ref}
@@ -209,6 +246,7 @@ export const Stack = ({
       return (
         <output
           aria-hidden={ariaHidden}
+          aria-label={ariaLabel}
           aria-labelledby={labelledBy}
           className={stack({ gap, align, className })}
           ref={ref}

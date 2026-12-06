@@ -2,9 +2,10 @@ import { useLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { AppShell, Center, Stack, Text } from "@analemma/ui/layout";
-import { PageHeader } from "@analemma/ui/patterns";
+import { Center, Stack, Text } from "@analemma/ui/layout";
 
+import { PageHeader } from "@/components/page-header/ui/page-header";
+import { AppShell } from "@/components/shell/ui/app-shell";
 import { RouteLink } from "@/routes/navigation/route-link";
 
 /** 無いパスを開いたときの画面。 */

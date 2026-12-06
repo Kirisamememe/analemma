@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { Stack } from "@analemma/ui/layout";
+
 import { SideNavGroup, type SideNavGroupProps } from "./side-nav-group";
 
 /** ナビの中身に渡す値。 */
@@ -22,7 +24,7 @@ export const SideNavContent = ({
   onPress,
 }: SideNavContentProps): ReactNode => (
   <>
-    <nav aria-label={label} className="flex flex-col gap-4 px-3 pt-1 pb-3">
+    <Stack as="nav" aria-label={label} className="px-3 pt-1 pb-3" gap={4}>
       {groups.map(({ heading, items }) => (
         <SideNavGroup
           heading={heading}
@@ -31,7 +33,9 @@ export const SideNavContent = ({
           onPress={onPress}
         />
       ))}
-    </nav>
-    <div className="mt-auto flex flex-col gap-0.5 p-3">{footer}</div>
+    </Stack>
+    <Stack className="mt-auto p-3" gap={0.5}>
+      {footer}
+    </Stack>
   </>
 );

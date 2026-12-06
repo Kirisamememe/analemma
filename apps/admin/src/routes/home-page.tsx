@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Center } from "@analemma/ui/layout";
-import { PageHeader } from "@analemma/ui/patterns";
+
+import { PageHeader } from "@/components/page-header/ui/page-header";
 
 /** ログインした後に最初に開く画面。 */
 export const HomePage = (): ReactNode => {

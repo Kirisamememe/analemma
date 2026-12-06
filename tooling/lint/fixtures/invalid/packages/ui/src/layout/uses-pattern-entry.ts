@@ -1,3 +1,3 @@
-import { PageHeader } from "../patterns";
+import { Announcement } from "../patterns";
 
-export { PageHeader };
+export { Announcement };

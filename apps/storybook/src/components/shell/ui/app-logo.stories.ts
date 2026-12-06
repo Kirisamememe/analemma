@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { AppLogo } from "@analemma/ui/primitives/graphics/app-logo";
+import { AppLogo } from "@/components/shell/ui/app-logo";
 
 const meta = {
-  title: "primitives/AppLogo",
+  title: "components/shell/AppLogo",
   component: AppLogo,
 } satisfies Meta<typeof AppLogo>;
 

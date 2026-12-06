@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { PageHeader } from "@analemma/ui/patterns/page-header";
 import { Button } from "@analemma/ui/primitives/button";
 
+import { PageHeader } from "@/components/page-header/ui/page-header";
+
 const meta = {
-  title: "patterns/PageHeader",
+  title: "components/page-header/PageHeader",
   component: PageHeader,
   args: {
     title: "パスキーとセッション",

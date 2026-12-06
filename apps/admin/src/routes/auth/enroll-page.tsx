@@ -8,13 +8,14 @@ import {
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { AppShell, Center, Stack } from "@analemma/ui/layout";
-import { PageHeader } from "@analemma/ui/patterns";
+import { Center, Stack } from "@analemma/ui/layout";
 import { Notice } from "@analemma/ui/primitives/notice";
 import { useFailureToast } from "@analemma/ui/primitives/overlays";
 
 import { EnrollForm } from "./enroll-form";
 
+import { PageHeader } from "@/components/page-header/ui/page-header";
+import { AppShell } from "@/components/shell/ui/app-shell";
 import { readEnrollmentToken } from "@/features/auth/logic/read-enrollment-token";
 import { toEnrollNotice } from "@/features/auth/logic/to-auth-notice";
 import { type EnrollInput, enroll } from "@/features/auth/queries/enroll";
