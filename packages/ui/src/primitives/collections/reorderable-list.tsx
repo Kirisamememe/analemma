@@ -7,6 +7,7 @@ import {
   useDragAndDrop,
 } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { moveIds } from "@analemma/ui/primitives/collections/logic/move-ids";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { tv } from "@analemma/ui/tv";
@@ -65,6 +66,8 @@ type ReorderableListProps = {
   onReorder: (ids: readonly string[]) => void;
   /** 並べ直しを止めるか(行の中の操作は使える)。 */
   isDisabled?: boolean;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** 取っ手のドラッグかキーボードで、行を並べ直せる一覧。 */
@@ -73,6 +76,7 @@ export const ReorderableList = ({
   items,
   onReorder,
   isDisabled = false,
+  className,
 }: ReorderableListProps): ReactNode => {
   const [isDragging, setIsDragging] = useState(false); // マウスのドラッグは、置いた後の dragend で終わる
 
@@ -109,7 +113,7 @@ export const ReorderableList = ({
   return (
     <GridList
       aria-label={label}
-      className={list()}
+      className={list({ className })}
       dragAndDropHooks={dragAndDropHooks}
       keyboardNavigationBehavior="tab"
     >

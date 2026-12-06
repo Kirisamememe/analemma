@@ -6,6 +6,7 @@ import {
   SelectValue,
 } from "react-aria-components";
 
+import { type ClassName, merge } from "@analemma/ui/merge";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
 import { navItem } from "@analemma/ui/primitives/navigation/nav-item-style";
 import { ListBoxPopover } from "@analemma/ui/primitives/overlays";
@@ -35,6 +36,8 @@ type NavSelectProps<Value extends string> = {
   value: Value;
   /** 選び直したときに呼ぶ関数。 */
   onChange: (value: Value) => void;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** ナビに置く、今の値を出し、押すと上に選択肢の一覧を開く行。 */
@@ -44,6 +47,7 @@ export const NavSelect = <Value extends string>({
   options,
   value,
   onChange,
+  className,
 }: NavSelectProps<Value>): ReactNode => {
   const selectRef = useRef<HTMLDivElement>(null);
   const selected = options.find((option) => option.value === value);
@@ -57,7 +61,7 @@ export const NavSelect = <Value extends string>({
   return (
     <AriaSelect
       ref={selectRef}
-      className="group/nav-select"
+      className={merge("group/nav-select", className)}
       aria-label={label}
       onChange={select}
       value={value}

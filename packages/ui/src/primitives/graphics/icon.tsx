@@ -50,6 +50,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 
 const ICONS = {
@@ -131,6 +132,8 @@ type IconProps = {
   size?: "xs" | "sm" | "md" | "lg" | "xl";
   /** 線の太さ。 */
   weight?: "regular" | "bold";
+  /** 呼び出し元が足す class。 */
+  className?: ClassName | undefined;
 };
 
 /** 文字や操作に添える装飾のアイコン。 */
@@ -138,13 +141,14 @@ export const Icon = ({
   name,
   size = "md",
   weight = "regular",
+  className,
 }: IconProps): ReactNode => {
   const Glyph = ICONS[name];
 
   return (
     <Glyph
       aria-hidden="true"
-      className={icon({ size })}
+      className={icon({ size, className })}
       strokeWidth={
         weight === "bold" ? (1.5 * 24) / ICON_PIXELS[size] : STROKE_WIDTHS[size]
       }

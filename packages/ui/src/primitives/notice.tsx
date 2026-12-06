@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
@@ -27,17 +28,28 @@ type NoticeProps = {
   tone: "info" | "success" | "warning" | "danger";
   /** 1行目の先頭に添えるアイコン。 */
   icon?: IconName | undefined;
+  /** 呼び出し元が足す class。 */
+  className?: ClassName | undefined;
+  /** 知らせの要素の参照。 */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** 知らせの中身。 */
   children: ReactNode;
 };
 
 /** 画面の中に残す知らせ(誤りはすぐに読み上げる)。 */
-export const Notice = ({ tone, icon, children }: NoticeProps): ReactNode => {
+export const Notice = ({
+  tone,
+  icon,
+  className,
+  ref,
+  children,
+}: NoticeProps): ReactNode => {
   const { root, mark, content } = notice({ tone, hasIcon: icon !== undefined });
 
   return (
     <div
-      className={root({ className: typography({ role: "body" }) })}
+      className={root({ className: [typography({ role: "body" }), className] })}
+      ref={ref}
       role={tone === "danger" ? "alert" : "status"}
     >
       {icon === undefined ? (
