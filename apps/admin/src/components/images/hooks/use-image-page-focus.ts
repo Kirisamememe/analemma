@@ -52,7 +52,7 @@ export const useImagePageFocus = (
   );
 
   const focusList = (
-    list: HTMLUListElement | null,
+    list: HTMLElement | null,
     { first, lastPage }: ListFocus,
   ): void => {
     if (list === null) return;

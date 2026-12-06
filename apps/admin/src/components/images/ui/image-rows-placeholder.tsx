@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
-import { merge } from "@analemma/ui/merge";
+import { Cluster, Stack } from "@analemma/ui/layout";
 import { LoadingState } from "@analemma/ui/patterns";
 import { Skeleton } from "@analemma/ui/primitives/graphics";
 
@@ -31,9 +30,12 @@ export const ImageRowsPlaceholder = ({
   label,
 }: ImageRowsPlaceholderProps): ReactNode => (
   <LoadingState layout="custom" label={label}>
-    <ul
-      aria-hidden="true"
-      className={merge("flex flex-wrap gap-x-3 gap-y-6", "after:grow-999")}
+    <Cluster
+      align="stretch"
+      aria-hidden
+      as="ul"
+      className={["gap-x-3 gap-y-6", "after:grow-999"]}
+      gap={0}
     >
       {PLACEHOLDERS.map(({ key, aspect }) => (
         <li
@@ -48,6 +50,6 @@ export const ImageRowsPlaceholder = ({
           </Stack>
         </li>
       ))}
-    </ul>
+    </Cluster>
   </LoadingState>
 );

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Icon, MediaLabel, Spinner } from "@analemma/ui/primitives/graphics";
@@ -119,22 +119,25 @@ export const ImageTileBody = ({
           )}
         />
         {tagsId !== undefined && (
-          <span
-            id={tagsId}
-            aria-hidden="true"
-            className={merge(
-              "pointer-events-none absolute inset-x-2 top-2 flex flex-wrap gap-1",
+          <Cluster
+            align="stretch"
+            aria-hidden
+            as="span"
+            className={[
+              "pointer-events-none absolute inset-x-2 top-2",
               "opacity-0 group-is-hovered:opacity-100 group-is-focus-shown:opacity-100 motion-safe:transition-opacity",
-            )}
+            ]}
+            gap={1}
+            id={tagsId}
           >
             {tagNames?.map((name) => (
               <MediaLabel key={name}>{name}</MediaLabel>
             ))}
-          </span>
+          </Cluster>
         )}
       </ImageTileFrame>
       <Stack as="span" className="w-0 min-w-full" gap={0}>
-        <span className="flex min-w-0 flex-wrap items-center gap-2">
+        <Cluster as="span" className="min-w-0" gap={2}>
           <span
             className={merge(
               "w-8 max-w-fit min-w-0 grow truncate",
@@ -148,11 +151,17 @@ export const ImageTileBody = ({
             </Text>
           </span>
           {badge !== undefined && (
-            <span className="flex max-w-full min-w-0 wrap-anywhere">
+            <Cluster
+              align="stretch"
+              as="span"
+              className="max-w-full wrap-anywhere"
+              gap={0}
+              wrap={false}
+            >
               <Badge tone={badgeTone}>{badge}</Badge>
-            </span>
+            </Cluster>
           )}
-        </span>
+        </Cluster>
         {date !== undefined && (
           <Text as="span" tone="muted" variant="caption">
             {date}

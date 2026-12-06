@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from "react";
 
-import { merge } from "@analemma/ui/merge";
+import { Cluster } from "@analemma/ui/layout";
 
 /** 画像の行に渡す値。 */
 type ImageRowsProps = {
@@ -21,13 +21,15 @@ export const ImageRows = ({
   listRef,
   children,
 }: ImageRowsProps): ReactNode => (
-  <ul
+  <Cluster
+    align="stretch"
     aria-busy={busy}
     aria-label={label}
-    className={merge("flex flex-wrap gap-x-3 gap-y-6", "after:grow-999")}
+    as="ul"
+    className={["gap-x-3 gap-y-6", "after:grow-999"]}
+    gap={0}
     ref={listRef}
-    role="list"
   >
     {children}
-  </ul>
+  </Cluster>
 );

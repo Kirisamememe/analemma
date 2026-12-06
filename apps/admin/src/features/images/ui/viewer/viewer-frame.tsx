@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
-import { merge } from "@analemma/ui/merge";
+import { Cluster, Stack } from "@analemma/ui/layout";
 
 const observeBar = (header: HTMLElement | null) => {
   if (header === null) return undefined;
@@ -44,22 +43,22 @@ export const ViewerFrame = ({
     <header
       ref={observeBar}
       data-top-bar="always"
-      className={merge(
-        "sticky top-0 z-sticky short-viewport:static",
-        "flex min-h-nav-bar shrink-0 flex-wrap items-center justify-between",
-        "gap-x-3 gap-y-2 py-2",
-        "separator-b bg-surface px-4",
-      )}
+      className="sticky top-0 z-sticky shrink-0 bg-surface short-viewport:static"
     >
-      {back}
-      <div
-        className={merge(
-          "ml-auto flex max-w-full flex-wrap items-center justify-end",
-          "gap-x-2 gap-y-4",
-        )}
+      <Cluster
+        className="min-h-nav-bar gap-x-3 gap-y-2 separator-b px-4 py-2"
+        gap={0}
+        justify="between"
       >
-        {actions}
-      </div>
+        {back}
+        <Cluster
+          className="ml-auto max-w-full gap-x-2 gap-y-4"
+          gap={0}
+          justify="end"
+        >
+          {actions}
+        </Cluster>
+      </Cluster>
     </header>
     <Stack as="main" className="min-h-0 grow" gap={0}>
       {children}

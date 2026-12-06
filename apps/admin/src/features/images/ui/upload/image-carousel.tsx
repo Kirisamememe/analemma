@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
+import { Cluster, Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
 import { ScrollView, SnapItem } from "@analemma/ui/primitives/navigation";
@@ -81,7 +81,13 @@ export const ImageCarousel = ({
         orientation="horizontal"
         viewportRef={attachRail}
       >
-        <fieldset aria-label={label} className="flex items-center gap-2 py-1">
+        <Cluster
+          aria-label={label}
+          as="fieldset"
+          className="py-1"
+          gap={2}
+          wrap={false}
+        >
           {images.map((image) => (
             <SnapItem key={image.id} ref={attachFrame(image.id)}>
               <button
@@ -108,13 +114,23 @@ export const ImageCarousel = ({
               {image.overlay}
             </SnapItem>
           ))}
-        </fieldset>
+        </Cluster>
       </ScrollView>
-      <figcaption className="flex items-center justify-between gap-3 px-panel">
+      <Cluster
+        as="figcaption"
+        className="px-panel"
+        gap={3}
+        justify="between"
+        wrap={false}
+      >
         <div className="min-w-0">
           {children ?? <Text variant="label">{selectedImage.name}</Text>}
         </div>
-        <div className="flex shrink-0 items-center rounded-full bg-surface-muted">
+        <Cluster
+          className="shrink-0 rounded-full bg-surface-muted"
+          gap={0}
+          wrap={false}
+        >
           <Button
             aria-label={previous}
             size="sm"
@@ -141,8 +157,8 @@ export const ImageCarousel = ({
             isDisabled={index === images.length - 1}
             onPress={selectNext}
           />
-        </div>
-      </figcaption>
+        </Cluster>
+      </Cluster>
     </figure>
   );
 };
