@@ -6,5 +6,6 @@ export const ScreenClasses = () => (
     <span labelClassName="truncate">値</span>
     <span className="sr-only">読み上げ</span>
     <span style={{ color: "red" }}>色</span>
+    <span className={["min-w-0"]}>配列</span>
   </div>
 );

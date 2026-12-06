@@ -55,7 +55,7 @@
 - 管理画面の中の行き先は、`routes/` が route の型から作る。画面に直に書くリンクは `RouteLink`、値で渡す行き先は `router.buildLocation(…).href`。`href` に、パスの文字列を直に書かない(lint では止まらないので、セルフレビューで見る)。
 - 文字の役割は `Text`・`Heading` の `variant` で選ぶ。
 - 部品を足したら、Storybook のアプリに story を足す(`apps/storybook/AGENTS.md`)。story は `apps/storybook/src/` の、部品と同じ相対パスに置く(`packages/ui/` の部品は、`packages/ui/src/` からの相対パスに `ui/` を付ける)。
-- `packages/ui/`・`features/*/ui/`・`components/*/ui/` で、1つの文字列に書ける class は8個まで。超えるなら、意味のまとまり(並べ方・箱・色・状態など)ごとの文字列に分け、`merge` に引数で渡す(lint で止まる)。
+- `packages/ui/`・`features/*/ui/`・`components/*/ui/` で、1つの文字列に書ける class は8個まで。超えるなら、意味のまとまり(並べ方・箱・色・状態など)ごとの文字列に分け、自作の部品の `className` には配列(`ClassName`)で、React の要素の `className` には `merge` に引数で渡す(lint で止まる)。
 - 対応する最小幅は 360px(`packages/ui/src/theme.css` の base で `body` に `min-width: 360px` を当てる)。360px 未満の画面幅に合わせた分岐は書かない(360px 以上の画面で内側の幅が狭くなる部品や、文字を拡大したときへの対応は除く)。
 
 ## 開発とテスト

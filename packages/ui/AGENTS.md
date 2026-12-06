@@ -18,6 +18,7 @@
 
 - 部品は、層の向き(patterns → primitives・layout)を守る。ui の製品のコードが import できるのは、`react`・`react-dom` と、ui の中のモジュール(`@analemma/ui/` か `./` で書く。`../` は使わない)と、場所ごとに決めたライブラリだけ。`primitives/` は React Aria Components(`react-aria-components`・`react-aria`・`@internationalized/date`)、`Icon` の部品は lucide-react、`tv.ts` は `tailwind-variants/config`。ほかは `Icon` を使い、`tv` は `tv.ts` から import する(ここまでは lint で止まる)。primitives は自分の props の型を持ち、ライブラリの props の型を extends しない(lint では止まらないので、セルフレビューで見る)。
 - 部品は、値を props で受ける。業務の知識(フォーム・query・router の状態や型、API の形、決まった文面)を足すときは、ui の外(管理画面の側)に包む部品を置く(`apps/admin/AGENTS.md`)。
+- 自作の部品が `className` を受けるときは、必ず `@analemma/ui/merge` の `ClassName`(`string | readonly string[]`)型で受け、内部で `tv` か `merge` で合成する(文字列の配列もそのまま渡せるようにする)。
 - 部品の class は、`theme.css` の役割と `animation.css` の animation の class だけで書く。止める class と理由は `DECISIONS.md` の「検査」。止められたら、部品や役割を足すかを考え、`[…]` や抑制で逃げない。1つの文字列に書ける class は8個まで(`apps/admin/AGENTS.md` と同じ決まり)。
 - 対応する最小幅は 360px(`theme.css` の base で `body` に `min-width: 360px` を当てる)。360px 未満の画面幅に合わせた分岐は書かない(360px 以上の画面で内側の幅が狭くなるコンテナや、文字を拡大したときへの対応は除く)。
 - 部品を足したら、Storybook のアプリに story を足す(`apps/storybook/AGENTS.md`)。story は `apps/storybook/src/ui/` に、`src/` と同じ相対パスで置く(`src/primitives/button.tsx` の story は `apps/storybook/src/ui/primitives/button.stories.tsx`)。

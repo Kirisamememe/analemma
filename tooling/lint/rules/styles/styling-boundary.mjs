@@ -3,6 +3,11 @@ const CLASS_ATTRIBUTE = /^(?:class|className|.+ClassName)$/v;
 const attributeName = (node) =>
   node.name.type === "JSXIdentifier" ? node.name.name : undefined;
 
+const isStaticStringExpression = (expression) =>
+  (expression.type === "Literal" && typeof expression.value === "string") ||
+  (expression.type === "TemplateLiteral" &&
+    expression.expressions.length === 0);
+
 const isStaticString = (value) => {
   if (value === null) {
     return true;
@@ -16,13 +21,7 @@ const isStaticString = (value) => {
     return false;
   }
 
-  const { expression } = value;
-
-  return (
-    (expression.type === "Literal" && typeof expression.value === "string") ||
-    (expression.type === "TemplateLiteral" &&
-      expression.expressions.length === 0)
-  );
+  return isStaticStringExpression(value.expression);
 };
 
 const propertyKey = (property) => {
@@ -150,19 +149,88 @@ const isPlainProps = (node, scope) => {
   );
 };
 
-const isCheckedExpression = (expression) =>
+const isForwardedClassName = (expression, scope) => {
+  if (expression.type === "Identifier") {
+    const found = findVariable(scope, expression.name);
+    const [definition] = found?.variable.defs ?? [];
+
+    if (
+      definition?.type !== "Parameter" ||
+      found.variable.references.some((reference) => reference.isWrite())
+    ) {
+      return false;
+    }
+
+    const propNode =
+      definition.name.parent?.type === "AssignmentPattern"
+        ? definition.name.parent.parent
+        : definition.name.parent;
+
+    if (
+      propNode?.type !== "Property" ||
+      propNode.parent?.type !== "ObjectPattern"
+    ) {
+      return false;
+    }
+
+    const key = propertyKey(propNode);
+
+    return key !== undefined && CLASS_ATTRIBUTE.test(key);
+  }
+
+  if (
+    expression.type === "MemberExpression" &&
+    !expression.computed &&
+    expression.object.type === "Identifier" &&
+    expression.property.type === "Identifier" &&
+    CLASS_ATTRIBUTE.test(expression.property.name)
+  ) {
+    const found = findVariable(scope, expression.object.name);
+    const [definition] = found?.variable.defs ?? [];
+
+    return definition?.type === "Parameter";
+  }
+
+  return false;
+};
+
+const isCheckedArrayElement = (element, scope) => {
+  if (element === null || element.type === "SpreadElement") {
+    return false;
+  }
+
+  if (isStaticStringExpression(element)) {
+    return true;
+  }
+
+  if (element.type === "ConditionalExpression") {
+    return (
+      isCheckedArrayElement(element.consequent, scope) &&
+      isCheckedArrayElement(element.alternate, scope)
+    );
+  }
+
+  return isCheckedExpression(element, scope);
+};
+
+const isCheckedExpression = (expression, scope) =>
   expression.type === "CallExpression" ||
   (expression.type === "ArrowFunctionExpression" &&
-    expression.body.type === "CallExpression");
+    expression.body.type === "CallExpression") ||
+  isForwardedClassName(expression, scope) ||
+  (expression.type === "ArrayExpression" &&
+    expression.elements.every((element) =>
+      isCheckedArrayElement(element, scope),
+    ));
 
-const isCheckedClassName = (value) => {
+const isCheckedClassName = (value, scope) => {
   if (isStaticString(value)) {
     return true;
   }
 
   return (
     value.type === "JSXExpressionContainer" &&
-    isCheckedExpression(value.expression)
+    isCheckedExpression(value.expression, scope)
   );
 };
 
@@ -196,7 +264,7 @@ const checkUi = (context, node) => {
   if (
     name !== undefined &&
     CLASS_ATTRIBUTE.test(name) &&
-    !isCheckedClassName(node.value)
+    !isCheckedClassName(node.value, context.sourceCode.getScope(node))
   ) {
     context.report({ node, messageId: "uncheckedClassName" });
 
@@ -252,7 +320,7 @@ const stylingBoundary = {
       classOutsideUi:
         "features と components の ui/ の外では、class を書きません。見た目は packages/ui の部品の props で選び、class が要るなら ui/ に部品を置きます。",
       uncheckedClassName:
-        "部品の className には、文字列のリテラルか、tv などの関数の呼び出し(render props なら、呼び出しを返す関数)を渡します。変数や条件の式を渡すと、class の検査をすり抜けます。",
+        "部品の className には、文字列のリテラル・文字列の配列・受け取った className の転送・tv や merge などの関数の呼び出し(render props なら、呼び出しを返す関数)を渡します。変数や条件の式を渡すと、class の検査をすり抜けます。",
       spread:
         "JSX の props に spread できるのは、その場か同じファイルの const に書いて書き換えない、className・style・…ClassName を含まないオブジェクトと、見た目の props を返さないと確かめた React Aria の hook の値だけです。中身を検査できない値を渡すと、className や style が検査をすり抜けます。",
       styleOutsideUi:

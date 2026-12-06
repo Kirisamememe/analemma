@@ -208,6 +208,46 @@ describe("デザインシステムの部品の class", () => {
       ),
     ).toEqual(expected);
   });
+
+  test("部品の className に配列リテラルと受け取った className の転送を許すこと", () => {
+    for (const fixture of [
+      "valid/packages/ui/src/array-and-forward.tsx",
+      "valid/packages/ui/src/props-class-name.tsx",
+      "valid/packages/ui/src/renamed-class-name.tsx",
+    ]) {
+      expect(lintFixture(fixture).diagnostics).toEqual([]);
+    }
+  });
+
+  test("配列内の不明・禁止・長すぎる class と、受け取った props 以外の変数参照に診断を出すこと", () => {
+    const arrayFile = "invalid/packages/ui/src/array-and-forward.tsx";
+
+    expect(
+      diagnosticsOf({ file: arrayFile, rule: RESTRICTED }, [[8, "余白は"]]),
+    ).toEqual([[8, "余白は"]]);
+    expect(
+      diagnosticsOf(
+        { file: arrayFile, rule: "better-tailwindcss(no-unknown-classes)" },
+        [[8, "Unknown class detected: unknown-class-probe"]],
+      ),
+    ).toEqual([[8, "Unknown class detected: unknown-class-probe"]]);
+    expect(
+      diagnosticsOf(
+        { file: arrayFile, rule: "project(max-classes-per-string)" },
+        [[11, "className の文字列に class が 9 個あります"]],
+      ),
+    ).toEqual([[11, "className の文字列に class が 9 個あります"]]);
+
+    const boundaryExpected: Expected[] = [
+      [14, "部品の className には"],
+      [15, "部品の className には"],
+      [16, "部品の className には"],
+    ];
+
+    expect(
+      diagnosticsOf({ file: arrayFile, rule: BOUNDARY }, boundaryExpected),
+    ).toEqual(boundaryExpected);
+  });
 });
 
 describe("プラグインの、制限のほかのルール", () => {
