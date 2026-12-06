@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
+import { FLEX_PENDING } from "../config/admin-flex-pending";
 import { diagnosticsOf, type Expected, lintFixture } from "../fixture-lint";
 
 const RESTRICTED = "better-tailwindcss(no-restricted-classes)";
@@ -192,4 +195,30 @@ describe("管理画面の縦の並べ方", () => {
       ),
     ).toEqual(expected);
   });
+
+  test("ui/ では、variant の有無にかかわらず flex に診断を出し、inline-flex には出さないこと", () => {
+    const expected: Expected[] = [
+      [3, "横に並べるときは"],
+      [5, "横に並べるときは"],
+    ];
+
+    expect(
+      diagnosticsOf(
+        {
+          file: "invalid/apps/admin/src/features/pages/ui/flex-row.tsx",
+          rule: RESTRICTED,
+        },
+        expected,
+      ),
+    ).toEqual(expected);
+  });
+
+  test.each(FLEX_PENDING)(
+    "組み直すまで flex を通す %s には、flex が残っていること",
+    (file) => {
+      expect(
+        readFileSync(join(import.meta.dir, "../../..", file), "utf8"),
+      ).toMatch(/(?:^|["'\s:])flex(?:["'\s]|$)/v);
+    },
+  );
 });

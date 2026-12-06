@@ -2,6 +2,7 @@ import { getDefaultSelectors } from "eslint-plugin-better-tailwindcss/api/defaul
 import type { AllowWarnDeny, OxlintOverride } from "oxlint";
 
 import { BORDER_CLASSES, borderRestriction } from "./admin-borders.ts";
+import { FLEX_PENDING } from "./admin-flex-pending.ts";
 
 /** `no-restricted-classes` で止める class の形。 */
 type Restriction = {
@@ -235,6 +236,12 @@ const FLEX_COLUMN: Restriction = {
     "縦に並べるときは、flex-col を書かずに Stack(@analemma/ui/layout)を使います。",
 };
 
+const FLEX: Restriction = {
+  pattern: "^(?:[^:]+:)*flex$",
+  message:
+    "横に並べるときは、flex を書かずに Cluster(@analemma/ui/layout)を使います。",
+};
+
 const restrictClasses = (
   restrict: readonly Restriction[],
 ): [AllowWarnDeny, RestrictOptions] => ["error", { restrict }];
@@ -251,6 +258,7 @@ const uiClassRestrictions = (file: string): readonly Restriction[] => [
     : [LINE_STRONG_OUTSIDE_PRIMITIVES]),
   borderRestriction(BORDER_CLASSES[file]),
   ...(file.startsWith(UI_SOURCE) ? [] : [PLAIN_SR_ONLY, FLEX_COLUMN]),
+  ...(file.startsWith(UI_SOURCE) || FLEX_PENDING.includes(file) ? [] : [FLEX]),
 ];
 
 const ADMIN_UI = [
@@ -318,6 +326,14 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
       ),
     },
   },
+  ...FLEX_PENDING.map((file) => ({
+    files: [`**/${file}`],
+    rules: {
+      "better-tailwindcss/no-restricted-classes": restrictClasses(
+        uiClassRestrictions(file),
+      ),
+    },
+  })),
   ...Object.keys(BORDER_CLASSES).map((file) => ({
     files: [`**/${file}`],
     rules: {
