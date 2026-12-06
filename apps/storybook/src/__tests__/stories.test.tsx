@@ -63,14 +63,12 @@ import * as layoutPageTransition from "../ui/layout/page-transition.stories";
 import * as layoutStack from "../ui/layout/stack.stories";
 import * as layoutText from "../ui/layout/text.stories";
 import * as patternsPageHeader from "../ui/patterns/page-header.stories";
-import * as patternsProgressList from "../ui/patterns/progress/progress-list.stories";
 import * as patternsSideNav from "../ui/patterns/side-nav/side-nav.stories";
 import * as patternsLoadingState from "../ui/patterns/states/loading-state.stories";
 import * as patternsStatePanel from "../ui/patterns/states/state-panel.stories";
 import * as primitivesBadge from "../ui/primitives/badge.stories";
 import * as primitivesButton from "../ui/primitives/button.stories";
 import * as collectionsActionList from "../ui/primitives/collections/action-list.stories";
-import * as collectionsFileDropButton from "../ui/primitives/collections/file-drop-button.stories";
 import * as primitivesReorderableList from "../ui/primitives/collections/reorderable-list.stories";
 import * as collectionsTransitionItem from "../ui/primitives/collections/transition-item.stories";
 import * as checkboxList from "../ui/primitives/form-fields/choices/checkbox-list.stories";
@@ -183,8 +181,6 @@ const MODULES = {
   "ui/layout/page-transition.stories.tsx": layoutPageTransition,
   "features/page-modules/ui/kind-guide.stories.ts": pageModuleKindGuide,
   "ui/primitives/collections/action-list.stories.tsx": collectionsActionList,
-  "ui/primitives/collections/file-drop-button.stories.tsx":
-    collectionsFileDropButton,
   "ui/layout/stack.stories.tsx": layoutStack,
   "ui/layout/text.stories.ts": layoutText,
   "components/states/ui/empty-state.stories.tsx": componentsEmptyState,
@@ -192,7 +188,6 @@ const MODULES = {
   "ui/patterns/states/loading-state.stories.ts": patternsLoadingState,
   "ui/patterns/states/state-panel.stories.tsx": patternsStatePanel,
   "ui/patterns/page-header.stories.tsx": patternsPageHeader,
-  "ui/patterns/progress/progress-list.stories.tsx": patternsProgressList,
   "ui/patterns/side-nav/side-nav.stories.tsx": patternsSideNav,
   "ui/primitives/badge.stories.ts": primitivesBadge,
   "ui/primitives/button.stories.tsx": primitivesButton,
