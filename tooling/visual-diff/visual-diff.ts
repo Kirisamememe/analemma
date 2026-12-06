@@ -149,8 +149,11 @@ const executeVisualDiff = async (
 
     await batches.reduce(
       (chain, { browserName, viewportWidth }) =>
-        chain.then(() =>
-          captureBatch({
+        chain.then(async () => {
+          say(
+            `[${browserName} ${String(viewportWidth)}px] 撮影開始 (${String(jobs.length)} 枚)...`,
+          );
+          await captureBatch({
             browserName,
             viewportWidth,
             baseUrl: baseServer.url,
@@ -208,8 +211,11 @@ const executeVisualDiff = async (
                 dir,
               });
             },
-          }),
-        ),
+          });
+          say(`[${browserName} ${String(viewportWidth)}px] 完了`);
+
+          return undefined;
+        }),
       Promise.resolve(),
     );
 
