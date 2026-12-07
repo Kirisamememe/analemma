@@ -1,7 +1,8 @@
 import type { ReactNode, Ref } from "react";
 
-import { Heading, Stack, Text } from "@analemma/ui/layout";
+import { Stack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
+import { Heading, Text } from "@analemma/ui/typography";
 
 import { useFailedRetries } from "../hooks/use-failed-retries";
 

@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Heading } from "@analemma/ui/layout/heading";
+import { Heading } from "@analemma/ui/typography";
 
 const meta = {
-  title: "layout/Heading",
+  title: "typography/Heading",
   component: Heading,
   args: { level: 1, children: "パスキーとセッション" },
   parameters: { stage: "fill" },

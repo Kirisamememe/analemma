@@ -1,8 +1,8 @@
 import { type ReactNode, useState } from "react";
 
-import { Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
+import { Text } from "@analemma/ui/typography";
 
 import { summaryParts } from "@/components/list-filters/logic/summary-parts";
 

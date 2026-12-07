@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Center } from "@analemma/ui/layout/center";
-import { Heading } from "@analemma/ui/layout/heading";
+import { ConstrainedBox } from "@analemma/ui/layout/constrained-box";
 import { Stack } from "@analemma/ui/layout/stack";
-import { Text } from "@analemma/ui/layout/text";
+import { Heading, Text } from "@analemma/ui/typography";
 
 import { PageTransition } from "@/components/shell/ui/page-transition";
 
@@ -12,12 +11,12 @@ const meta = {
   component: PageTransition,
   args: {
     children: (
-      <Center width="page">
+      <ConstrainedBox width="page">
         <Stack gap={2}>
           <Heading level={1}>Stilus</Heading>
           <Text>画面を開くと、中身が下から浮かび上がります。</Text>
         </Stack>
-      </Center>
+      </ConstrainedBox>
     ),
   },
   parameters: { layout: "fullscreen", stage: null },

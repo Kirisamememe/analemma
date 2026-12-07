@@ -2,21 +2,25 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "bun:test";
 import { createRef } from "react";
 
-import { Center } from "../center";
+import { Heading, Text } from "@analemma/ui/typography";
+
 import { Cluster } from "../cluster";
-import { Heading } from "../heading";
-import { Text } from "../text";
+import { ConstrainedBox } from "../constrained-box";
 
 describe("layout 部品の ref と属性", () => {
   afterEach(cleanup);
 
-  test("Center は div 要素に ref を渡すこと", () => {
+  test("ConstrainedBox は div 要素に ref を渡すこと", () => {
     const ref = createRef<HTMLDivElement>();
 
     render(
-      <Center className={["min-w-0", "shrink-0"]} ref={ref} width="page">
+      <ConstrainedBox
+        className={["min-w-0", "shrink-0"]}
+        ref={ref}
+        width="page"
+      >
         中身
-      </Center>,
+      </ConstrainedBox>,
     );
 
     expect(ref.current?.tagName).toBe("DIV");

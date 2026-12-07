@@ -1,9 +1,10 @@
 import { type ReactNode, useRef } from "react";
 
-import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Stack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Popover, useFailureToast } from "@analemma/ui/primitives/overlays";
+import { Text } from "@analemma/ui/typography";
 
 import {
   changeImageTag,

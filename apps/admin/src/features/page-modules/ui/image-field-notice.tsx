@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Stack } from "@analemma/ui/layout";
 import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
+import { Text } from "@analemma/ui/typography";
 
 type Props = {
   /** 配信用の画像ができるのを待っているか。 */

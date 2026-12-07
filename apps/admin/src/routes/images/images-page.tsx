@@ -1,7 +1,7 @@
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { type ReactNode, useRef } from "react";
 
-import { Center, Stack } from "@analemma/ui/layout";
+import { ConstrainedBox, Stack } from "@analemma/ui/layout";
 
 import { imageSearch } from "./logic/image-search";
 import { useImageListPosition } from "./use-image-list-position";
@@ -39,7 +39,7 @@ export const ImagesPage = (): ReactNode => {
     router.buildLocation({ to: "/images/$id", params: { id }, search }).href;
 
   return (
-    <Center width="page">
+    <ConstrainedBox width="page">
       <Stack gap={8}>
         <ImageUploads
           imageHref={imageHref}
@@ -61,6 +61,6 @@ export const ImagesPage = (): ReactNode => {
           </Stack>
         </div>
       </Stack>
-    </Center>
+    </ConstrainedBox>
   );
 };

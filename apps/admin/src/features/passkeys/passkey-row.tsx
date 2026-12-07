@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Stack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Button } from "@analemma/ui/primitives/button";
+import { Text } from "@analemma/ui/typography";
 
 import type { ApiOutputs } from "@/api/api-types";
 import { ActionListRow } from "@/components/action-list/ui/action-list-row";

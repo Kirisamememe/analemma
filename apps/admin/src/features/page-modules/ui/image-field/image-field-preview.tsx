@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Stack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
+import { Text } from "@analemma/ui/typography";
 
 import { useImageOverlay } from "../hooks/use-image-overlay";
 import type { ImageFieldActions } from "./image-field-actions";

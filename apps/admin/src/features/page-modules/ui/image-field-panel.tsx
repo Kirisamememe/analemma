@@ -1,12 +1,13 @@
 import type { ReactNode, Ref } from "react";
 
-import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Stack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import {
   Fieldset,
   Legend,
   NecessityBadge,
 } from "@analemma/ui/primitives/form-fields";
+import { Text } from "@analemma/ui/typography";
 
 import { ImageFieldNotice } from "./image-field-notice";
 import { EmptyImageField } from "./image-field/empty-image-field";

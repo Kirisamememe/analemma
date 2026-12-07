@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Heading, Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Stack } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
+import { Heading, Text } from "@analemma/ui/typography";
 
 import { KindExample } from "./kind-example";
 

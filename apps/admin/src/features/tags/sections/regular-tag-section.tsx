@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { Heading, Stack } from "@analemma/ui/layout";
+import { Stack } from "@analemma/ui/layout";
+import { Heading } from "@analemma/ui/typography";
 
 import { ActionList } from "@/components/action-list/ui/action-list";
 import { TransitionItem } from "@/components/action-list/ui/transition-item";

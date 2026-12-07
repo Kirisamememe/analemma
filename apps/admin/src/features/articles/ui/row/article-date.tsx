@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
-import { Stack, Text } from "@analemma/ui/layout";
+import { Stack } from "@analemma/ui/layout";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
+import { Text } from "@analemma/ui/typography";
 
 import {
   formatDayNumber,

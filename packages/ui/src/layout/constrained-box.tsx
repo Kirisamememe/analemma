@@ -3,7 +3,7 @@ import type { ReactNode, Ref } from "react";
 import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 
-const center = tv({
+const constrainedBox = tv({
   base: "mx-auto w-full px-4",
   variants: {
     width: {
@@ -29,13 +29,13 @@ type Props = {
 };
 
 /** 中身の幅を絞り、左右の真ん中に寄せる箱。 */
-export const Center = ({
+export const ConstrainedBox = ({
   width,
   className,
   ref,
   children,
 }: Props): ReactNode => (
-  <div className={center({ width, className })} ref={ref}>
+  <div className={constrainedBox({ width, className })} ref={ref}>
     {children}
   </div>
 );

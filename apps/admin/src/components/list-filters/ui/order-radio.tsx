@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Label } from "@analemma/ui/primitives/form-fields";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
+import { Text } from "@analemma/ui/typography";
 
 /** 一覧の並び順から選べる値。 */
 export type OrderOption<Value extends string> = {

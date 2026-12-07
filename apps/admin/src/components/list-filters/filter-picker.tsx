@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 
-import { Text } from "@analemma/ui/layout";
+import { Text } from "@analemma/ui/typography";
 
 import { FilterSuggestion } from "./filter-suggestion";
 import { searchChoices } from "./logic/search-choices";

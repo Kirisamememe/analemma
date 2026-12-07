@@ -1,5 +1,3 @@
-export { Center } from "./center";
 export { Cluster } from "./cluster";
-export { Heading } from "./heading";
+export { ConstrainedBox } from "./constrained-box";
 export { Stack } from "./stack";
-export { Text } from "./text";

@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Heading, Stack, Text } from "@analemma/ui/layout";
+import { Stack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
+import { Heading, Text } from "@analemma/ui/typography";
 
 import { StatePanel } from "@/components/states/ui/state-panel";
 

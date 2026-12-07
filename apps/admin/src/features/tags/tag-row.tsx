@@ -1,7 +1,8 @@
 import { memo, type ReactNode } from "react";
 
-import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Stack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
+import { Text } from "@analemma/ui/typography";
 
 import { formatTagUsage } from "./logic/format-tag-usage";
 import type { TagEdit } from "./queries/manage-tags";

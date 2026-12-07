@@ -1,8 +1,9 @@
 import { type ReactNode, type Ref, useId } from "react";
 
-import { Cluster, Text } from "@analemma/ui/layout";
+import { Cluster } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
+import { Text } from "@analemma/ui/typography";
 
 import { CountBadge } from "@/components/list-filters/ui/count-badge";
 

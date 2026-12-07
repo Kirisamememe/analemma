@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Center, Stack } from "@analemma/ui/layout";
+import { ConstrainedBox, Stack } from "@analemma/ui/layout";
 
 import { PageHeader } from "@/components/page-header/ui/page-header";
 import { PasskeysSection } from "@/features/passkeys/passkeys-section";
@@ -12,7 +12,7 @@ export const SecurityPage = (): ReactNode => {
   const { t } = useTranslation();
 
   return (
-    <Center width="form">
+    <ConstrainedBox width="form">
       <Stack gap={8}>
         <PageHeader
           description={t("security.description")}
@@ -21,6 +21,6 @@ export const SecurityPage = (): ReactNode => {
         <PasskeysSection />
         <LogOutAllSection />
       </Stack>
-    </Center>
+    </ConstrainedBox>
   );
 };

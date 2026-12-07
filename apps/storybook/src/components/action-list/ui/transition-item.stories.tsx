@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 
-import { Cluster, Heading, Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Stack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { useListTransition } from "@analemma/ui/primitives/collections";
+import { Heading, Text } from "@analemma/ui/typography";
 
 import { ActionList } from "@/components/action-list/ui/action-list";
 import { ActionListRow } from "@/components/action-list/ui/action-list-row";

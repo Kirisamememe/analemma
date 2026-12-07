@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
-import { Heading, Stack, Text } from "@analemma/ui/layout";
+import { Stack } from "@analemma/ui/layout";
 import type { IconName } from "@analemma/ui/primitives/graphics";
+import { Heading, Text } from "@analemma/ui/typography";
 
 import { StatePanel } from "@/components/states/ui/state-panel";
 

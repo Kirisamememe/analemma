@@ -3,11 +3,12 @@ import type { ReactElement } from "react";
 import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
 
-import { Center, Text } from "@analemma/ui/layout";
+import { ConstrainedBox } from "@analemma/ui/layout";
 import {
   NavDrawer,
   type NavDrawerProps,
 } from "@analemma/ui/primitives/navigation/nav-drawer";
+import { Text } from "@analemma/ui/typography";
 
 import { AppLogo } from "@/components/shell/ui/app-logo";
 
@@ -48,9 +49,9 @@ const meta = {
     closeLabel: "ナビを閉じる",
     heading: <AppLogo />,
     children: (
-      <Center width="sm">
+      <ConstrainedBox width="sm">
         <Text>ナビの中身の見本です。</Text>
-      </Center>
+      </ConstrainedBox>
     ),
     onOpenChange: fn<NavDrawerProps["onOpenChange"]>(),
   },

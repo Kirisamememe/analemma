@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
+import { Text } from "@analemma/ui/typography";
 
 import { nestGeometry } from "../nest-geometry";
 

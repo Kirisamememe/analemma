@@ -1,8 +1,8 @@
 import { memo, type ReactNode, useId } from "react";
 
-import { Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
+import { Text } from "@analemma/ui/typography";
 
 type Props = {
   /** 候補のタグの ID。 */

@@ -150,7 +150,10 @@ describe("デザインシステムの部品の class", () => {
 
     expect(
       diagnosticsOf(
-        { file: "invalid/packages/ui/src/typography.ts", rule: RESTRICTED },
+        {
+          file: "invalid/packages/ui/src/typography/styles.ts",
+          rule: RESTRICTED,
+        },
         expected,
       ),
     ).toEqual(expected);

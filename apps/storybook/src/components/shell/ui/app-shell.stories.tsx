@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Center } from "@analemma/ui/layout/center";
-import { Heading } from "@analemma/ui/layout/heading";
+import { ConstrainedBox } from "@analemma/ui/layout/constrained-box";
 import { Stack } from "@analemma/ui/layout/stack";
-import { Text } from "@analemma/ui/layout/text";
+import { Heading, Text } from "@analemma/ui/typography";
 
 import { AppShell } from "@/components/shell/ui/app-shell";
 
@@ -12,12 +11,12 @@ const meta = {
   component: AppShell,
   args: {
     children: (
-      <Center width="page">
+      <ConstrainedBox width="page">
         <Stack gap={2}>
           <Heading level={1}>Stilus</Heading>
           <Text>画面の地と、中身の上下の余白を持つ骨組みです。</Text>
         </Stack>
-      </Center>
+      </ConstrainedBox>
     ),
   },
   parameters: { layout: "fullscreen", stage: null },
@@ -33,9 +32,9 @@ export const WithNav: Story = {
   args: {
     nav: (
       <aside>
-        <Center width="sm">
+        <ConstrainedBox width="sm">
           <Text variant="label">ナビの見本</Text>
-        </Center>
+        </ConstrainedBox>
       </aside>
     ),
   },

@@ -213,7 +213,7 @@ const COLOR_USAGE_RESTRICTIONS = COLORS.map((color) => colorRestriction(color));
 const TYPOGRAPHY_OUTSIDE_ROLES: Restriction = {
   pattern: `${VARIANTS}(?:text-(?:${SCALE})/|font-(?:normal|semibold|bold)$)`,
   message:
-    "文字の大きさと太さは ui/typography.ts の役割だけで決めます。Text・Heading などの部品を使います。",
+    "文字の大きさと太さは ui/typography/styles.ts の役割だけで決めます。Text・Heading などの部品を使います。",
 };
 
 const LINE_STRONG_OUTSIDE_PRIMITIVES: Restriction = {
@@ -350,7 +350,7 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
     },
   })),
   {
-    files: ["**/packages/ui/src/typography.ts"],
+    files: ["**/packages/ui/src/typography/styles.ts"],
     rules: {
       "better-tailwindcss/no-restricted-classes": restrictClasses([
         ...UI_RESTRICTIONS,

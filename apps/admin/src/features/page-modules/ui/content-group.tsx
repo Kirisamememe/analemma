@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 
-import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Stack } from "@analemma/ui/layout";
+import { Text } from "@analemma/ui/typography";
 
 import { Branch } from "./branch";
 import { ContentFieldset } from "./content-fieldset";

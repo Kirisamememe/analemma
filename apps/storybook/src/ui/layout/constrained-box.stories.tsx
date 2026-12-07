@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Center } from "@analemma/ui/layout/center";
-import { Text } from "@analemma/ui/layout/text";
+import { ConstrainedBox } from "@analemma/ui/layout/constrained-box";
+import { Text } from "@analemma/ui/typography";
 
 const meta = {
-  title: "layout/Center",
-  component: Center,
+  title: "layout/ConstrainedBox",
+  component: ConstrainedBox,
   args: {
     width: "sm",
     children: (
@@ -15,7 +15,7 @@ const meta = {
     ),
   },
   parameters: { layout: "fullscreen", stage: null },
-} satisfies Meta<typeof Center>;
+} satisfies Meta<typeof ConstrainedBox>;
 
 export default meta;
 

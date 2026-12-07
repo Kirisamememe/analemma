@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { passkeyName } from "@analemma/contract";
-import { Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Form } from "@analemma/ui/primitives/form";
 import { Notice } from "@analemma/ui/primitives/notice";
+import { Text } from "@analemma/ui/typography";
 
 import { PasskeyNameField } from "@/components/passkey-name-field";
 import { toEnrollNotice } from "@/features/auth/logic/to-auth-notice";

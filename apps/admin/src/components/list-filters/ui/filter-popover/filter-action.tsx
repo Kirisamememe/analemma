@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Text } from "@analemma/ui/layout";
+import { Cluster } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
+import { Text } from "@analemma/ui/typography";
 
 type Props = {
   /** 文言の前に添えるアイコン。 */

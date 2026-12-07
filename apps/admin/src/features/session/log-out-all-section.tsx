@@ -1,8 +1,9 @@
 import { type ReactNode, useState } from "react";
 
-import { Cluster, Heading, Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Stack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Dialog, useFailureToast } from "@analemma/ui/primitives/overlays";
+import { Heading, Text } from "@analemma/ui/typography";
 
 import { useAppContext, useGoToLogin } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";

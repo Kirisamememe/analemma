@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Stack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
 import { ScrollView, SnapItem } from "@analemma/ui/primitives/navigation";
+import { Text } from "@analemma/ui/typography";
 
 import { useCarouselSelection } from "./hooks/use-carousel-selection";
 import { ImagePreview } from "./image-preview";

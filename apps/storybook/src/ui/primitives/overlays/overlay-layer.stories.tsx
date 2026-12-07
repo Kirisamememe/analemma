@@ -1,16 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Center, Text } from "@analemma/ui/layout";
+import { ConstrainedBox } from "@analemma/ui/layout";
 import { OverlayLayer } from "@analemma/ui/primitives/overlays";
+import { Text } from "@analemma/ui/typography";
 
 const meta = {
   title: "primitives/OverlayLayer",
   component: OverlayLayer,
   args: {
     children: (
-      <Center width="sm">
+      <ConstrainedBox width="sm">
         <Text>ここにドロップ</Text>
-      </Center>
+      </ConstrainedBox>
     ),
   },
 } satisfies Meta<typeof OverlayLayer>;

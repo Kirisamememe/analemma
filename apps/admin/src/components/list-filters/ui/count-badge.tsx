@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
+import { Text } from "@analemma/ui/typography";
 
 type Props = {
   /** 読み上げの説明からバッジを参照する ID。 */

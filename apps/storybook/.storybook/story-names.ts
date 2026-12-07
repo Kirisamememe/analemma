@@ -22,7 +22,10 @@ const rootFor = (file: string): string => {
 
   if (
     area === "ui" &&
-    (layer === "layout" || layer === "patterns" || layer === "primitives")
+    (layer === "layout" ||
+      layer === "patterns" ||
+      layer === "primitives" ||
+      layer === "typography")
   ) {
     return layer;
   }

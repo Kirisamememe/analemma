@@ -2,7 +2,7 @@ import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Center, Cluster, Stack } from "@analemma/ui/layout";
+import { ConstrainedBox, Cluster, Stack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { articleSearch } from "./logic/article-search";
@@ -53,7 +53,7 @@ export const ArticlesPage = (): ReactNode => {
   );
 
   return (
-    <Center width="page">
+    <ConstrainedBox width="page">
       <Stack gap={8}>
         <PageHeader
           actions={actions}
@@ -68,6 +68,6 @@ export const ArticlesPage = (): ReactNode => {
           onChange={change}
         />
       </Stack>
-    </Center>
+    </ConstrainedBox>
   );
 };
