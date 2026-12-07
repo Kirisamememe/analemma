@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { HStack } from "@analemma/ui/layout";
+import { Center, HStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Link } from "@analemma/ui/primitives/navigation";
@@ -50,7 +50,7 @@ export const SideLink = ({
       }
     }}
   >
-    <HStack as="span" className="h-full px-3" gap={0} wrap={false}>
+    <Center as="span" className="h-full px-3">
       <Link
         href={href}
         variant="block"
@@ -73,6 +73,6 @@ export const SideLink = ({
           <VisuallyHidden>{label}</VisuallyHidden>
         </HStack>
       </Link>
-    </HStack>
+    </Center>
   </span>
 );

@@ -1,14 +1,12 @@
 import type { ReactNode, Ref } from "react";
 
-import { HStack } from "@analemma/ui/layout";
+import { Center, HStack, ZStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Announcement } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
 import { useTranslate } from "@/i18n/use-translate";
-
-const faceClassName = "col-start-1 row-start-1";
 
 const ANNOUNCEMENTS = {
   Copied: "deployTokens.copied",
@@ -35,21 +33,18 @@ export const CopyButton = ({ result, onPress, ref }: Props): ReactNode => {
   return (
     <>
       <Button onPress={onPress} ref={ref ?? null} tone="primary">
-        <span className="grid">
-          <HStack
-            as="span"
+        <ZStack as="span">
+          <Center
             aria-hidden={hidesIdle}
-            className={merge(faceClassName, hidesIdle && "invisible")}
-            gap={2}
-            justify="center"
-            wrap={false}
+            as="span"
+            className={merge(hidesIdle && "invisible")}
           >
             {t("deployTokens.copy")}
-          </HStack>
+          </Center>
           <HStack
             as="span"
             aria-hidden={hidesCopied}
-            className={merge(faceClassName, hidesCopied && "invisible")}
+            className={merge(hidesCopied && "invisible")}
             gap={2}
             justify="center"
             wrap={false}
@@ -60,7 +55,7 @@ export const CopyButton = ({ result, onPress, ref }: Props): ReactNode => {
           <HStack
             as="span"
             aria-hidden={hidesFailed}
-            className={merge(faceClassName, hidesFailed && "invisible")}
+            className={merge(hidesFailed && "invisible")}
             gap={2}
             justify="center"
             wrap={false}
@@ -68,7 +63,7 @@ export const CopyButton = ({ result, onPress, ref }: Props): ReactNode => {
             <Icon name="circle-alert" />
             {t("deployTokens.copyFailedLabel")}
           </HStack>
-        </span>
+        </ZStack>
       </Button>
       <Announcement>
         {result !== undefined && t(ANNOUNCEMENTS[result])}

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
@@ -23,15 +22,7 @@ export const FilterTrigger = ({
   activeLabel,
 }: Props): ReactNode => (
   <Button tone="quiet" size="sm" shrink>
-    <HStack
-      aria-hidden
-      as="span"
-      className="shrink-0 text-fg-muted"
-      gap={0}
-      wrap={false}
-    >
-      <Icon name="funnel" size="sm" />
-    </HStack>
+    <Icon className="text-fg-muted" name="funnel" size="sm" />
     <VisuallyHidden>{label}</VisuallyHidden>
     <FilterSummary activeLabel={activeLabel} items={summary} />
   </Button>

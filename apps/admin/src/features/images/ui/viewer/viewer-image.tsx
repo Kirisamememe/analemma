@@ -1,6 +1,6 @@
 import { type ReactNode, useRef, useState } from "react";
 
-import { HStack } from "@analemma/ui/layout";
+import { HStack, Overlay } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { LoadingStatus } from "@analemma/ui/patterns";
 import { Spinner } from "@analemma/ui/primitives/graphics";
@@ -115,27 +115,24 @@ export const ViewerImage = ({
         width={largest.width}
       />
       {status === "loading" && (
-        <HStack
-          className="absolute inset-0"
-          gap={0}
-          justify="center"
-          wrap={false}
-        >
+        <>
           <LoadingStatus label={t("imageViewer.loading")} />
-          <HStack
-            aria-hidden
-            as="span"
-            className={[
-              "rounded-surface bg-surface px-4 py-2",
-              "transition-opacity loading-delay starting:opacity-0 forced-colors:hidden",
-            ]}
-            gap={2}
-            wrap={false}
-          >
-            <Spinner />
-            <Text as="span">{t("imageViewer.loading")}</Text>
-          </HStack>
-        </HStack>
+          <Overlay align="center">
+            <HStack
+              aria-hidden
+              as="span"
+              className={[
+                "rounded-surface bg-surface px-4 py-2",
+                "transition-opacity loading-delay starting:opacity-0 forced-colors:hidden",
+              ]}
+              gap={2}
+              wrap={false}
+            >
+              <Spinner />
+              <Text as="span">{t("imageViewer.loading")}</Text>
+            </HStack>
+          </Overlay>
+        </>
       )}
       {hasFailed && (
         <div className="col-start-1 row-start-1 max-h-full overflow-y-auto">

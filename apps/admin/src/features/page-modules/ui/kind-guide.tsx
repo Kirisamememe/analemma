@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { HStack, VStack } from "@analemma/ui/layout";
+import { Center, HStack, VStack } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Heading, Text } from "@analemma/ui/typography";
 
@@ -19,15 +19,9 @@ export const KindGuide = (): ReactNode => {
     >
       <VStack gap={2}>
         <HStack align="start" gap={2} wrap={false}>
-          <HStack
-            as="span"
-            className="h-6 shrink-0 text-info"
-            gap={0}
-            inline
-            wrap={false}
-          >
+          <Center as="span" className="h-6 shrink-0 text-info" inline>
             <Icon name="info" />
-          </HStack>
+          </Center>
           <Heading level={2}>{t("pageModuleEditor.addKindTitle")}</Heading>
         </HStack>
         <Text>{t("pageModuleEditor.addKindSummary")}</Text>

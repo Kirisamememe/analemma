@@ -14,6 +14,7 @@ import noJsxLogic from "./rules/react/no-jsx-logic.mjs";
 import noNativeElementOutsideUi from "./rules/react/no-native-element-outside-ui.mjs";
 import noReactInLogic from "./rules/react/no-react-in-logic.mjs";
 import propsTypeName from "./rules/react/props-type-name.mjs";
+import requireMultipleChildren from "./rules/react/require-multiple-children.mjs";
 import maxClassesPerString from "./rules/styles/max-classes-per-string.mjs";
 import noRawTypography from "./rules/styles/no-raw-typography.mjs";
 import stylingBoundary from "./rules/styles/styling-boundary.mjs";
@@ -47,6 +48,7 @@ const plugin = {
     "no-standalone-comment": noStandaloneComment,
     "props-type-name": propsTypeName,
     "require-jsx-in-tsx": requireJsxInTsx,
+    "require-multiple-children": requireMultipleChildren,
     "require-sibling-test": requireSiblingTest,
     "styling-boundary": stylingBoundary,
     "test-location": testLocation,

@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from "react";
 
+import { Center } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 import { Text } from "@analemma/ui/typography";
@@ -93,9 +94,9 @@ export const FilterSummary = ({ items, activeLabel }: Props): ReactNode => {
 
     const content =
       item === undefined ? (
-        <span className="mx-2 inline-grid h-lh place-items-center align-top">
+        <Center as="span" className="mx-2 h-lh align-top" inline>
           <span className="h-3 separator-s" />
-        </span>
+        </Center>
       ) : (
         <Text
           as="span"

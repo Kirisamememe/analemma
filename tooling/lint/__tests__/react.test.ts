@@ -305,3 +305,24 @@ describe("ui/ の外でのネイティブ HTML タグ禁止", () => {
     ).toBe(0);
   });
 });
+
+const singleChildStackIn = (file: string): number =>
+  lintFixture(file).diagnostics.filter(
+    ({ code }) => code === "project(require-multiple-children)",
+  ).length;
+
+describe("単一子の VStack・HStack 禁止", () => {
+  test("静的な子が1つだけの VStack と HStack に診断を出すこと", () => {
+    expect(
+      singleChildStackIn(
+        "invalid/apps/admin/src/features/pages/single-child-stack.tsx",
+      ),
+    ).toBe(2);
+  });
+
+  test("複数の子や動的な式を持つ VStack と HStack には診断を出さないこと", () => {
+    expect(
+      singleChildStackIn("valid/apps/admin/src/routes/multi-child-stack.tsx"),
+    ).toBe(0);
+  });
+});

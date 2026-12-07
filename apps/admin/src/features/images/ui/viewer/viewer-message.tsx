@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { HStack } from "@analemma/ui/layout";
+import { Center } from "@analemma/ui/layout";
 
 /** 画像を見る画面の真ん中に置く知らせに渡す値。 */
 type Props = {
@@ -10,7 +10,5 @@ type Props = {
 
 /** 画像の代わりに、画面の真ん中に知らせを置く。 */
 export const ViewerMessage = ({ children }: Props): ReactNode => (
-  <HStack className="grow p-6" gap={0} justify="center" wrap={false}>
-    {children}
-  </HStack>
+  <Center className="grow p-6">{children}</Center>
 );

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { Center } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { OverlayLayer } from "@analemma/ui/primitives/overlays";
 import { overlayPanel } from "@analemma/ui/primitives/overlays/overlay-panel-style";
@@ -19,9 +20,9 @@ export const ImageDropHint = ({ page }: Props): ReactNode => {
 
   return (
     <OverlayLayer container={page}>
-      <div
+      <Center
         className={merge(
-          "grid place-items-center drop-target px-4",
+          "drop-target px-4",
           coversPage
             ? "page-drop-frame md:rounded-surface"
             : "h-full rounded-surface",
@@ -32,7 +33,7 @@ export const ImageDropHint = ({ page }: Props): ReactNode => {
         >
           <Text variant="label">{t("imageUpload.dropHere")}</Text>
         </div>
-      </div>
+      </Center>
     </OverlayLayer>
   );
 };

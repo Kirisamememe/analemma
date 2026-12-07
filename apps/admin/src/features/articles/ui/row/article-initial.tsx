@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { Center } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
 
@@ -15,10 +16,7 @@ export const ArticleInitial = ({ title }: Props): ReactNode => {
   const initial = initialOf(title);
 
   return (
-    <span
-      aria-hidden
-      className="grid size-full place-items-center text-fg/30 select-none"
-    >
+    <Center aria-hidden as="span" className="size-full text-fg/30 select-none">
       {initial === undefined ? (
         <Icon name="file-text" size="lg" />
       ) : (
@@ -26,6 +24,6 @@ export const ArticleInitial = ({ title }: Props): ReactNode => {
           {initial}
         </Text>
       )}
-    </span>
+    </Center>
   );
 };

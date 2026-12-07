@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
@@ -16,17 +15,16 @@ type Props = {
 export const EmptyImageField = ({
   actions: { chooseLabel, chooseName, describedBy, trigger, onChoose },
 }: Props): ReactNode => (
-  <HStack>
-    <Button
-      ref={trigger}
-      tone="secondary"
-      size="md"
-      aria-label={chooseName}
-      aria-describedby={describedBy}
-      onPress={onChoose}
-    >
-      <Icon name="image" size="sm" />
-      {chooseLabel}
-    </Button>
-  </HStack>
+  <Button
+    className="self-start"
+    ref={trigger}
+    tone="secondary"
+    size="md"
+    aria-label={chooseName}
+    aria-describedby={describedBy}
+    onPress={onChoose}
+  >
+    <Icon name="image" size="sm" />
+    {chooseLabel}
+  </Button>
 );

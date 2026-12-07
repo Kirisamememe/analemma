@@ -45,11 +45,14 @@ export const RepeatItemCard = ({
         })}
         gap={0}
       >
-        <div className="self-start py-1.5" id={titleId}>
-          <Text variant="label" tone={labelTone}>
-            {label}
-          </Text>
-        </div>
+        <Text
+          className="self-start py-1.5"
+          id={titleId}
+          tone={labelTone}
+          variant="label"
+        >
+          {label}
+        </Text>
         <HStack
           align="stretch"
           className="ms-auto max-w-full"

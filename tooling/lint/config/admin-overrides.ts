@@ -275,6 +275,7 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
     rules: {
       "project/no-jsx-logic": "error",
       "project/props-type-name": "error",
+      "project/require-multiple-children": "error",
     },
   },
   {

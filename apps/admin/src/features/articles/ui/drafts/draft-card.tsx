@@ -1,6 +1,6 @@
 import { memo, type ReactNode, useRef } from "react";
 
-import { HStack, VStack } from "@analemma/ui/layout";
+import { Grid, HStack, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Link } from "@analemma/ui/primitives/navigation";
@@ -103,7 +103,7 @@ const DraftCardContent = ({
         className={["grow @lg/drafts:min-h-44", "ps-4 pe-3 pt-3 pb-4"]}
         gap={2}
       >
-        <div className="grid grid-cols-1 items-center gap-2">
+        <Grid align="center" className="grid-cols-1" gap={2}>
           <Text
             as="span"
             className="col-start-1 row-start-1"
@@ -134,7 +134,7 @@ const DraftCardContent = ({
               saving.save();
             }}
           />
-        </div>
+        </Grid>
         <Text
           className={merge("line-clamp-2", wide && "@2xl/drafts:line-clamp-3")}
           tone="muted"
