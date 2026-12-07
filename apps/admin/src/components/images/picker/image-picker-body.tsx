@@ -1,6 +1,6 @@
 import { type ReactNode, type RefObject, useRef } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 
 import { useImageFilter } from "../filters/hooks/use-image-filter";
 import { ImageFilters } from "../filters/image-filters";
@@ -25,7 +25,7 @@ export const ImagePickerBody = ({
   const onClearFilters = isImageFiltered(options) ? clear : undefined;
 
   return (
-    <Stack gap={4}>
+    <VStack gap={4}>
       <ImageFilters
         all={all}
         options={options}
@@ -39,6 +39,6 @@ export const ImagePickerBody = ({
         renderChoice={renderChoice}
         onClearFilters={onClearFilters}
       />
-    </Stack>
+    </VStack>
   );
 };

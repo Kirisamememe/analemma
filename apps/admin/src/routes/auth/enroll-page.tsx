@@ -8,7 +8,7 @@ import {
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ConstrainedBox, Stack } from "@analemma/ui/layout";
+import { ConstrainedBox, VStack } from "@analemma/ui/layout";
 import { Notice } from "@analemma/ui/primitives/notice";
 import { useFailureToast } from "@analemma/ui/primitives/overlays";
 
@@ -72,7 +72,7 @@ export const EnrollPage = (): ReactNode => {
     <AppShell>
       <ConstrainedBox width="sm">
         {hash !== "" && <Navigate replace to="/enroll" />}
-        <Stack gap={6}>
+        <VStack gap={6}>
           <PageHeader
             description={t("enroll.description")}
             title={t("enroll.title")}
@@ -89,7 +89,7 @@ export const EnrollPage = (): ReactNode => {
               outcome={outcome}
             />
           )}
-        </Stack>
+        </VStack>
       </ConstrainedBox>
     </AppShell>
   );

@@ -1,6 +1,6 @@
 import { type ReactNode, type Ref, useId } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Link } from "@analemma/ui/primitives/navigation";
 
@@ -113,14 +113,14 @@ export const ImageTile = ({
       style={{ "--media-aspect": String(aspect) }}
     >
       {href === undefined ? (
-        <Stack
+        <VStack
           as="label"
           className="group relative cursor-pointer rounded-control has-focus-visible:focus-ring"
           gap={2}
         >
           {body}
           {choice}
-        </Stack>
+        </VStack>
       ) : (
         <Link
           aria-describedby={tags?.id}

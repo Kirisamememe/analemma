@@ -1,6 +1,6 @@
 import { type ReactNode, useId, useRef } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 
 import { ListHeading } from "../list-heading";
@@ -82,7 +82,7 @@ export const DraftShelf = ({
   };
 
   return (
-    <Stack
+    <VStack
       aria-labelledby={id}
       as="section"
       className="@container/drafts"
@@ -111,6 +111,6 @@ export const DraftShelf = ({
           />
         ))}
       </div>
-    </Stack>
+    </VStack>
   );
 };

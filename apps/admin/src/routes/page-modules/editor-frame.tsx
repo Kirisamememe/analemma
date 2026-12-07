@@ -1,7 +1,7 @@
 import { type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ConstrainedBox, Stack } from "@analemma/ui/layout";
+import { ConstrainedBox, VStack } from "@analemma/ui/layout";
 import { Text } from "@analemma/ui/typography";
 
 import { useBlockingStatus } from "@/components/blocking-status";
@@ -33,14 +33,14 @@ export const EditorFrame = ({ children }: Props): ReactNode => {
 
   return (
     <ConstrainedBox width="nestedForm">
-      <Stack gap={3}>
+      <VStack gap={3}>
         <Text variant="caption">
           <RouteLink ref={bindBackLink} to="/page-modules" variant="back">
             {t("pageModuleEditor.backToList")}
           </RouteLink>
         </Text>
         {children}
-      </Stack>
+      </VStack>
     </ConstrainedBox>
   );
 };

@@ -1,6 +1,6 @@
 import type { ReactNode, RefObject } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { useImagePageFocus } from "./hooks/use-image-page-focus";
@@ -189,9 +189,9 @@ export const ImagesSection = ({
   );
 
   return (
-    <Stack gap={8}>
+    <VStack gap={8}>
       {query.isPreview !== true && <ConversionWatch pages={pages} />}
       {content}
-    </Stack>
+    </VStack>
   );
 };

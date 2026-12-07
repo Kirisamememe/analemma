@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
 
@@ -22,7 +22,7 @@ export const ImageFieldNotice = ({
   const hasCaption = caption !== undefined && caption !== false;
 
   return (
-    <Stack align="center" className="max-w-full" gap={3}>
+    <VStack align="center" className="max-w-full" gap={3}>
       <Cluster
         as="span"
         className="size-control rounded-full bg-surface-muted text-fg-muted"
@@ -32,7 +32,7 @@ export const ImageFieldNotice = ({
       >
         {isPending ? <Spinner /> : <Icon name="image-off" size="lg" />}
       </Cluster>
-      <Stack align="center" className="max-w-full" gap={1}>
+      <VStack align="center" className="max-w-full" gap={1}>
         {caption}
         <Text
           variant={hasCaption ? "caption" : "label"}
@@ -40,7 +40,7 @@ export const ImageFieldNotice = ({
         >
           {message}
         </Text>
-      </Stack>
-    </Stack>
+      </VStack>
+    </VStack>
   );
 };

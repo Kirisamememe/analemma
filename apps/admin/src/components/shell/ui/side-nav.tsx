@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { NavDrawer } from "@analemma/ui/primitives/navigation";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
@@ -44,7 +44,7 @@ export const SideNav = ({
 
   return (
     <>
-      <Stack
+      <VStack
         as="aside"
         className={[
           "sticky top-0 h-dvh w-sidebar shrink-0 overflow-y-auto",
@@ -56,7 +56,7 @@ export const SideNav = ({
           {heading}
         </Cluster>
         <SideNavContent footer={footer} groups={groups} label={label} />
-      </Stack>
+      </VStack>
       <header
         data-top-bar=""
         className={merge(

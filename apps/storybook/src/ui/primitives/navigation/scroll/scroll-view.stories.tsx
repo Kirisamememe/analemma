@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { ScrollView } from "@analemma/ui/primitives/navigation/scroll/scroll-view";
 import { SnapItem } from "@analemma/ui/primitives/navigation/scroll/snap-item";
@@ -41,11 +41,11 @@ export const Vertical = {
     orientation: "vertical",
     maxHeight: 140,
     children: (
-      <Stack gap={2}>
+      <VStack gap={2}>
         {months.map((month) => (
           <Text key={month}>{month}</Text>
         ))}
-      </Stack>
+      </VStack>
     ),
   },
 } satisfies Story;

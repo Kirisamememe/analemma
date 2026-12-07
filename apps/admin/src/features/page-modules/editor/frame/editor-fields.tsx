@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 
 import { ContentFields } from "../content-fields";
 import type { useEditorForm } from "../hooks/use-editor-form";
@@ -25,7 +25,7 @@ export const EditorFields = ({
   firstInputRef,
   save,
 }: Props): ReactNode => (
-  <Stack gap={6}>
+  <VStack gap={6}>
     <PageFields
       form={form}
       check={check}
@@ -34,5 +34,5 @@ export const EditorFields = ({
     />
     <ContentFields form={form} fields={fields} prefix="" changed={changed} />
     <Cluster justify="end">{save}</Cluster>
-  </Stack>
+  </VStack>
 );

@@ -3,7 +3,7 @@ import { useRouteContext, useRouter, useSearch } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ConstrainedBox, Stack } from "@analemma/ui/layout";
+import { ConstrainedBox, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { useFailureToast } from "@analemma/ui/primitives/overlays";
 
@@ -49,7 +49,7 @@ export const LoginPage = (): ReactNode => {
   return (
     <AppShell>
       <ConstrainedBox width="sm">
-        <Stack gap={6}>
+        <VStack gap={6}>
           <PageHeader
             description={t("login.description")}
             title={t("login.title")}
@@ -65,7 +65,7 @@ export const LoginPage = (): ReactNode => {
           >
             {t("login.submit")}
           </Button>
-        </Stack>
+        </VStack>
       </ConstrainedBox>
     </AppShell>
   );

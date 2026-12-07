@@ -1,6 +1,6 @@
 import { type ReactNode, useRef } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { mediaLayout } from "@analemma/ui/layout/media-layout";
 import { merge } from "@analemma/ui/merge";
 import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
@@ -122,7 +122,7 @@ export const ImageViewer = ({
         onPointerCancel={handlers.onPointerCancel}
       >
         {shown === undefined ? (
-          <Stack
+          <VStack
             align="center"
             as="output"
             className={merge(
@@ -133,7 +133,7 @@ export const ImageViewer = ({
           >
             {missingIcon}
             <Text as="span">{missing}</Text>
-          </Stack>
+          </VStack>
         ) : (
           <ViewerImage
             alt={alt}

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics/icon";
 import { Text } from "@analemma/ui/typography";
 
@@ -60,14 +60,14 @@ type Story = StoryObj<typeof meta>;
 export const All: Story = {
   /** 管理画面で使うアイコンの見本。 */
   render: () => (
-    <Stack gap={2}>
+    <VStack gap={2}>
       {NAMES.map((name) => (
         <Cluster key={name}>
           <Icon name={name} />
           <Text>{name}</Text>
         </Cluster>
       ))}
-    </Stack>
+    </VStack>
   ),
 };
 
@@ -76,7 +76,7 @@ const SIZES = ["xs", "sm", "md", "lg", "xl"] as const;
 export const Sizes: Story = {
   /** 大きさごとに、線の太さと文字との釣り合いを見比べる。 */
   render: () => (
-    <Stack gap={3}>
+    <VStack gap={3}>
       {SIZES.map((size) => (
         <Cluster align="center" gap={2} key={size}>
           <Icon name="cloud-alert" size={size} />
@@ -86,7 +86,7 @@ export const Sizes: Story = {
           <Text>{size}</Text>
         </Cluster>
       ))}
-    </Stack>
+    </VStack>
   ),
 };
 
@@ -112,7 +112,7 @@ export const Bold: Story = {
   },
   /** 線幅が 1.5px の見本。 */
   render: () => (
-    <Stack gap={3}>
+    <VStack gap={3}>
       {SIZES.map((size) => (
         <Cluster align="center" gap={2} key={size}>
           <Icon name="layers" size={size} weight="bold" />
@@ -120,6 +120,6 @@ export const Bold: Story = {
           <Text>{size}</Text>
         </Cluster>
       ))}
-    </Stack>
+    </VStack>
   ),
 };

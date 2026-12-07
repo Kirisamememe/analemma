@@ -1,6 +1,6 @@
 import { type ReactNode, useId } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { NavLink, type NavLinkProps } from "@analemma/ui/primitives/navigation";
 import { Text } from "@analemma/ui/typography";
 
@@ -35,7 +35,7 @@ export const SideNavGroup = ({
   const headingId = useId();
 
   return (
-    <Stack gap={2}>
+    <VStack gap={2}>
       {heading !== undefined && (
         <Text
           className="px-3"
@@ -46,7 +46,7 @@ export const SideNavGroup = ({
           {heading}
         </Text>
       )}
-      <Stack
+      <VStack
         aria-labelledby={heading === undefined ? undefined : headingId}
         as="ul"
         gap={0.5}
@@ -63,7 +63,7 @@ export const SideNavGroup = ({
             </NavLink>
           </li>
         ))}
-      </Stack>
-    </Stack>
+      </VStack>
+    </VStack>
   );
 };

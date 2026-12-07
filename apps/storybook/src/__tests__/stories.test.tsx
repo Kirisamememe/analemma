@@ -68,7 +68,7 @@ import * as routesSecurityPage from "../routes/security-page.stories";
 import * as routesTagsPage from "../routes/tags/tags-page.stories";
 import * as layoutCluster from "../ui/layout/cluster.stories";
 import * as layoutConstrainedBox from "../ui/layout/constrained-box.stories";
-import * as layoutStack from "../ui/layout/stack.stories";
+import * as layoutVStack from "../ui/layout/v-stack.stories";
 import * as primitivesBadge from "../ui/primitives/badge.stories";
 import * as primitivesButton from "../ui/primitives/button.stories";
 import * as primitivesReorderableList from "../ui/primitives/collections/reorderable-list.stories";
@@ -184,7 +184,7 @@ const MODULES = {
   "components/shell/ui/page-transition.stories.tsx": layoutPageTransition,
   "features/page-modules/ui/kind-guide.stories.ts": pageModuleKindGuide,
   "components/action-list/ui/action-list.stories.tsx": collectionsActionList,
-  "ui/layout/stack.stories.tsx": layoutStack,
+  "ui/layout/v-stack.stories.tsx": layoutVStack,
   "ui/typography/text.stories.ts": typographyText,
   "components/states/ui/empty-state.stories.tsx": componentsEmptyState,
   "components/states/ui/error-state.stories.tsx": patternsErrorState,

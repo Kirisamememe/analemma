@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { Text } from "@analemma/ui/typography";
 
 import { ContentFieldset } from "../content-fieldset";
@@ -59,10 +59,10 @@ export const RepeatItemCard = ({
           {actions}
         </Cluster>
       </Cluster>
-      <Stack className={nestGeometry.itemInset({ className: "pt-4" })} gap={6}>
+      <VStack className={nestGeometry.itemInset({ className: "pt-4" })} gap={6}>
         {message}
         {children}
-      </Stack>
+      </VStack>
     </ContentFieldset>
   );
 };

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
 import { nestGeometry } from "./nest-geometry";
@@ -18,7 +18,7 @@ type Props = {
 
 /** group と repeat の見出しの左に置く、型のアイコンの丸と、上下へ伸びる線。 */
 export const GroupMarker = ({ kind, inGroup, invalid }: Props): ReactNode => (
-  <Stack align="center" aria-hidden className="shrink-0" gap={0}>
+  <VStack align="center" aria-hidden className="shrink-0" gap={0}>
     {inGroup ? <NestLine shape="lead" /> : <span className="grow" />}
     <div className="relative">
       {inGroup && <NestLine shape="elbowToHeading" />}
@@ -39,5 +39,5 @@ export const GroupMarker = ({ kind, inGroup, invalid }: Props): ReactNode => (
       </span>
     </div>
     <span className="grow border-s-2" />
-  </Stack>
+  </VStack>
 );

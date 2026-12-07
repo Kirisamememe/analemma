@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { Label, TextInput } from "@analemma/ui/primitives/form-fields";
 
 const meta = {
@@ -21,10 +21,10 @@ export const Default: Story = {};
 export const WithInput: Story = {
   /** 入力欄と結び付けたラベルを描く。 */
   render: () => (
-    <Stack gap={1.5}>
+    <VStack gap={1.5}>
       <Label htmlFor="label-story-input">タイトル</Label>
       <TextInput id="label-story-input" placeholder="記事のタイトル" />
-    </Stack>
+    </VStack>
   ),
 };
 

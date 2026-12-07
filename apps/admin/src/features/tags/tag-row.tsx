@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Text } from "@analemma/ui/typography";
 
@@ -50,14 +50,14 @@ const TagRowContent = ({
 
   return (
     <ActionListRow framed={!pinned}>
-      <Stack gap={1}>
+      <VStack gap={1}>
         <Text as="span" variant="label">
           {name}
         </Text>
         <Text variant="caption" tone="muted">
           {usage}
         </Text>
-      </Stack>
+      </VStack>
       <Cluster gap={2}>
         <TagPinButton
           id={id}

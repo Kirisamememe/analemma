@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 
 import { PageTransition } from "./page-transition";
@@ -30,9 +30,9 @@ export const AppShell = ({ nav, pageKey, children }: Props): ReactNode => {
   }
 
   return (
-    <Stack className="min-h-dvh bg-surface-sunken text-fg md:flex-row" gap={0}>
+    <VStack className="min-h-dvh bg-surface-sunken text-fg md:flex-row" gap={0}>
       {nav}
-      <Stack className="grow md:p-2 md:pl-0" gap={0}>
+      <VStack className="grow md:p-2 md:pl-0" gap={0}>
         <main
           className={merge(
             "@container relative grow bg-surface px-2 py-8",
@@ -41,7 +41,7 @@ export const AppShell = ({ nav, pageKey, children }: Props): ReactNode => {
         >
           {content}
         </main>
-      </Stack>
-    </Stack>
+      </VStack>
+    </VStack>
   );
 };

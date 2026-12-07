@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { Heading, Text } from "@analemma/ui/typography";
 
 /** 画面の見出しに渡す値。 */
@@ -23,12 +23,12 @@ export const PageHeader = ({
   actions,
 }: Props): ReactNode => (
   <Cluster align="start" gap={4} justify="between">
-    <Stack gap={2}>
+    <VStack gap={2}>
       <Heading level={1} variant="page-header">
         {title}
       </Heading>
       {description && <Text tone="muted">{description}</Text>}
-    </Stack>
+    </VStack>
     {isShown(actions) && <Cluster gap={2}>{actions}</Cluster>}
   </Cluster>
 );

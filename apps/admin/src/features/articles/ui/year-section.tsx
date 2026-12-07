@@ -1,6 +1,6 @@
 import { type ReactNode, useId } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 
 import { ListHeading } from "./list-heading";
 
@@ -23,7 +23,7 @@ export const YearSection = ({ year, count, children }: Props): ReactNode => {
   const id = useId();
 
   return (
-    <Stack aria-labelledby={id} as="section" gap={1}>
+    <VStack aria-labelledby={id} as="section" gap={1}>
       <ListHeading
         count={t("articles.count", { count })}
         id={id}
@@ -34,9 +34,9 @@ export const YearSection = ({ year, count, children }: Props): ReactNode => {
             : formatYear(locale, year)
         }
       />
-      <Stack as="ul" gap={0}>
+      <VStack as="ul" gap={0}>
         {children}
-      </Stack>
-    </Stack>
+      </VStack>
+    </VStack>
   );
 };

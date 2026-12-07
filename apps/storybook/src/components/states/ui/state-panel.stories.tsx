@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Heading, Text } from "@analemma/ui/typography";
 
@@ -14,10 +14,10 @@ const meta = {
     tone: "neutral",
     layout: "dashed",
     children: (
-      <Stack align="center" gap={1}>
+      <VStack align="center" gap={1}>
         <Heading level={2}>ページモジュールはまだありません</Heading>
         <Text tone="muted">作ったページモジュールは、ここに並びます。</Text>
-      </Stack>
+      </VStack>
     ),
     actions: <Button tone="primary">ページモジュールを作る</Button>,
   },

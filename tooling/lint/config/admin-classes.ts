@@ -241,7 +241,7 @@ const PLAIN_SR_ONLY: Restriction = {
 const FLEX_COLUMN: Restriction = {
   pattern: "^(?:[^:]+:)*flex-col$",
   message:
-    "縦に並べるときは、flex-col を書かずに Stack(@analemma/ui/layout)を使います。",
+    "縦に並べるときは、flex-col を書かずに VStack(@analemma/ui/layout)を使います。",
 };
 
 const FLEX: Restriction = {
@@ -253,7 +253,7 @@ const FLEX: Restriction = {
 const MIN_WIDTH_ZERO: Restriction = {
   pattern: "^(?:[^:]+:)*min-w-0$",
   message:
-    "min-w-0 は Stack・Cluster・Text(truncate)・Fieldset が持つため管理画面では書きません。幅の上限が必要なら max-w-full を使います。",
+    "min-w-0 は VStack・Cluster・Text(truncate)・Fieldset が持つため管理画面では書きません。幅の上限が必要なら max-w-full を使います。",
 };
 
 const restrictClasses = (

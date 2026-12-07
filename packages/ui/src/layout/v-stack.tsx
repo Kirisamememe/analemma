@@ -4,7 +4,7 @@ import { GAP_VARIANTS, type Space } from "@analemma/ui/layout/space";
 import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 
-const stack = tv({
+const vStack = tv({
   base: "flex min-w-0 flex-col",
   variants: {
     gap: GAP_VARIANTS,
@@ -16,7 +16,7 @@ const stack = tv({
   },
 });
 
-type StackElement =
+type VStackElement =
   | {
       /** 箱にする要素。 */
       as?: "div" | undefined;
@@ -67,7 +67,7 @@ type StackElement =
     };
 
 /** 縦に並べる箱に渡す値。 */
-type Props = StackElement & {
+type Props = VStackElement & {
   /** 子の間の空き。 */
   gap?: Space;
   /** 子の横の揃え方。 */
@@ -87,7 +87,7 @@ type Props = StackElement & {
 };
 
 /** 子を縦に、決めた空きで並べる箱。 */
-export const Stack = ({
+export const VStack = ({
   as,
   ref,
   gap = 4,
@@ -107,7 +107,7 @@ export const Stack = ({
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
           aria-labelledby={labelledBy}
-          className={stack({ gap, align, className })}
+          className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
         >
@@ -120,7 +120,7 @@ export const Stack = ({
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
           aria-labelledby={labelledBy}
-          className={stack({ gap, align, className })}
+          className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
         >
@@ -133,7 +133,7 @@ export const Stack = ({
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
           aria-labelledby={labelledBy}
-          className={stack({ gap, align, className })}
+          className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
         >
@@ -146,7 +146,7 @@ export const Stack = ({
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
           aria-labelledby={labelledBy}
-          className={stack({ gap, align, className })}
+          className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
         >
@@ -159,7 +159,7 @@ export const Stack = ({
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
           aria-labelledby={labelledBy}
-          className={stack({ gap, align, className })}
+          className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
         >
@@ -172,7 +172,7 @@ export const Stack = ({
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
           aria-labelledby={labelledBy}
-          className={stack({ gap, align, className })}
+          className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
         >
@@ -185,7 +185,7 @@ export const Stack = ({
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
           aria-labelledby={labelledBy}
-          className={stack({ gap, align, className })}
+          className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
         >
@@ -198,7 +198,7 @@ export const Stack = ({
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
           aria-labelledby={labelledBy}
-          className={stack({ gap, align, className })}
+          className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
         >
@@ -211,7 +211,7 @@ export const Stack = ({
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
           aria-labelledby={labelledBy}
-          className={stack({ gap, align, className })}
+          className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
         >
@@ -224,7 +224,7 @@ export const Stack = ({
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
           aria-labelledby={labelledBy}
-          className={stack({ gap, align, className })}
+          className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
         >
@@ -237,7 +237,7 @@ export const Stack = ({
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
           aria-labelledby={labelledBy}
-          className={stack({ gap, align, className })}
+          className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
         >

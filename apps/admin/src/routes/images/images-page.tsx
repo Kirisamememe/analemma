@@ -1,7 +1,7 @@
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { type ReactNode, useRef } from "react";
 
-import { ConstrainedBox, Stack } from "@analemma/ui/layout";
+import { ConstrainedBox, VStack } from "@analemma/ui/layout";
 
 import { imageSearch } from "./logic/image-search";
 import { useImageListPosition } from "./use-image-list-position";
@@ -40,13 +40,13 @@ export const ImagesPage = (): ReactNode => {
 
   return (
     <ConstrainedBox width="page">
-      <Stack gap={8}>
+      <VStack gap={8}>
         <ImageUploads
           imageHref={imageHref}
           manageHref={router.buildLocation({ to: "/tags" }).href}
         />
         <div ref={restorePosition}>
-          <Stack gap={4}>
+          <VStack gap={4}>
             <ImageFilters
               all={all}
               options={search}
@@ -58,9 +58,9 @@ export const ImagesPage = (): ReactNode => {
               imageHref={imageHref}
               onClearFilters={isImageFiltered(search) ? clear : undefined}
             />
-          </Stack>
+          </VStack>
         </div>
-      </Stack>
+      </VStack>
     </ConstrainedBox>
   );
 };

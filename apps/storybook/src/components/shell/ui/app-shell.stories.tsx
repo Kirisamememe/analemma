@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { VStack } from "@analemma/ui/layout";
 import { ConstrainedBox } from "@analemma/ui/layout/constrained-box";
-import { Stack } from "@analemma/ui/layout/stack";
 import { Heading, Text } from "@analemma/ui/typography";
 
 import { AppShell } from "@/components/shell/ui/app-shell";
@@ -12,10 +12,10 @@ const meta = {
   args: {
     children: (
       <ConstrainedBox width="page">
-        <Stack gap={2}>
+        <VStack gap={2}>
           <Heading level={1}>Stilus</Heading>
           <Text>画面の地と、中身の上下の余白を持つ骨組みです。</Text>
-        </Stack>
+        </VStack>
       </ConstrainedBox>
     ),
   },

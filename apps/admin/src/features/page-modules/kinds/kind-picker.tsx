@@ -1,6 +1,6 @@
 import { type ReactNode, useRef } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Heading } from "@analemma/ui/typography";
 
@@ -35,7 +35,7 @@ export const KindPicker = ({ onSelect }: Props): ReactNode => {
     query._tag === "Loaded" ? query.refreshFailure : undefined;
 
   return (
-    <Stack gap={3}>
+    <VStack gap={3}>
       {refreshFailure !== undefined && (
         <KindRefreshNotice
           source="list"
@@ -56,7 +56,7 @@ export const KindPicker = ({ onSelect }: Props): ReactNode => {
               title={t("pageModuleEditor.emptyKinds")}
             />
           ) : (
-            <Stack gap={3}>
+            <VStack gap={3}>
               <Heading level={2}>{t("pageModuleEditor.chooseKind")}</Heading>
               <Cluster gap={2}>
                 {kinds.map((kind, index) => (
@@ -71,10 +71,10 @@ export const KindPicker = ({ onSelect }: Props): ReactNode => {
                   </Button>
                 ))}
               </Cluster>
-            </Stack>
+            </VStack>
           )
         }
       </QueryContent>
-    </Stack>
+    </VStack>
   );
 };

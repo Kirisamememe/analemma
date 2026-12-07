@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { type ClassName, merge } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
@@ -32,7 +32,7 @@ export const ArticleTags = ({
   const tagText = tags.map(({ name }) => name).join(t("articles.tagSeparator"));
 
   return (
-    <Stack
+    <VStack
       align="start"
       className={merge(
         "@max-2xl/articles:flex-row @max-2xl/articles:items-center @max-2xl/articles:gap-2",
@@ -75,6 +75,6 @@ export const ArticleTags = ({
           {tagText}
         </Text>
       )}
-    </Stack>
+    </VStack>
   );
 };

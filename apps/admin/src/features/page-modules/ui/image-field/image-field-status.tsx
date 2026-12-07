@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
@@ -30,7 +30,7 @@ export const ImageFieldStatus = ({
   },
   children,
 }: Props): ReactNode => (
-  <Stack
+  <VStack
     align="center"
     className={merge(
       "w-full text-center",
@@ -63,5 +63,5 @@ export const ImageFieldStatus = ({
         </Button>
       )}
     </Cluster>
-  </Stack>
+  </VStack>
 );

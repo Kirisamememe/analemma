@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Text } from "@analemma/ui/typography";
 
@@ -19,12 +19,12 @@ export const FilterSection = ({
   separated = false,
   children,
 }: Props): ReactNode => (
-  <Stack className={merge("p-1", separated && "separator-t")} gap={1}>
+  <VStack className={merge("p-1", separated && "separator-t")} gap={1}>
     {heading !== undefined && (
       <Text aria-hidden className="px-2 pt-1" tone="muted" variant="caption">
         {heading}
       </Text>
     )}
     {children}
-  </Stack>
+  </VStack>
 );

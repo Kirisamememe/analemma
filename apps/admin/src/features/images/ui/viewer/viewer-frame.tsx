@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 
 const observeBar = (header: HTMLElement | null) => {
   if (header === null) return undefined;
@@ -35,7 +35,7 @@ type Props = {
 
 /** 画像を見る画面の、暗い地と上の帯。 */
 export const ViewerFrame = ({ back, actions, children }: Props): ReactNode => (
-  <Stack className="min-h-dvh bg-canvas scheme-dark md:h-dvh" gap={0}>
+  <VStack className="min-h-dvh bg-canvas scheme-dark md:h-dvh" gap={0}>
     <header
       ref={observeBar}
       data-top-bar="always"
@@ -56,8 +56,8 @@ export const ViewerFrame = ({ back, actions, children }: Props): ReactNode => (
         </Cluster>
       </Cluster>
     </header>
-    <Stack as="main" className="min-h-0 grow" gap={0}>
+    <VStack as="main" className="min-h-0 grow" gap={0}>
       {children}
-    </Stack>
-  </Stack>
+    </VStack>
+  </VStack>
 );

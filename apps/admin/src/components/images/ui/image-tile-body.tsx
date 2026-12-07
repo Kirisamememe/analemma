@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
@@ -90,10 +90,10 @@ export const ImageTileBody = ({
   const imageAlt = distinctAlt ?? "";
 
   return (
-    <Stack as="span" gap={2}>
+    <VStack as="span" gap={2}>
       <ImageTileFrame>
         {smallest === undefined ? (
-          <Stack
+          <VStack
             align="center"
             as="span"
             className={merge(
@@ -107,7 +107,7 @@ export const ImageTileBody = ({
               {missing}
             </Text>
             {hiddenAlt}
-          </Stack>
+          </VStack>
         ) : (
           <img
             alt={imageAlt}
@@ -149,7 +149,7 @@ export const ImageTileBody = ({
           </Cluster>
         )}
       </ImageTileFrame>
-      <Stack as="span" className="w-0 min-w-full" gap={0}>
+      <VStack as="span" className="w-0 min-w-full" gap={0}>
         <Cluster as="span" gap={2}>
           <Text
             as="span"
@@ -178,7 +178,7 @@ export const ImageTileBody = ({
             {date}
           </Text>
         )}
-      </Stack>
-    </Stack>
+      </VStack>
+    </VStack>
   );
 };

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { Text } from "@analemma/ui/typography";
 
 import type { InfoItem } from "./info-item";
@@ -13,7 +13,7 @@ type Props = {
 
 /** 撮影情報のような短い値を、名前の列の横に並べる一覧。 */
 export const ColumnInfoList = ({ items }: Props): ReactNode => (
-  <Stack as="dl" gap={2}>
+  <VStack as="dl" gap={2}>
     {items.map(({ label, value }) => (
       <Cluster align="start" gap={4} key={label} wrap={false}>
         <dt className="w-28 shrink-0">
@@ -28,5 +28,5 @@ export const ColumnInfoList = ({ items }: Props): ReactNode => (
         </dd>
       </Cluster>
     ))}
-  </Stack>
+  </VStack>
 );

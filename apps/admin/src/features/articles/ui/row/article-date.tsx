@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 import { Text } from "@analemma/ui/typography";
 
@@ -22,14 +22,14 @@ export const ArticleDate = ({ datetime }: Props): ReactNode => {
 
   return (
     <time className="block w-8 shrink-0" dateTime={datetime}>
-      <Stack as="span" gap={0}>
+      <VStack as="span" gap={0}>
         <Text aria-hidden as="span" numeric tone="muted" variant="caption">
           {formatMonth(locale, datetime)}
         </Text>
         <Text aria-hidden as="span" numeric tone="muted" variant="section">
           {formatDayNumber(locale, datetime)}
         </Text>
-      </Stack>
+      </VStack>
       <VisuallyHidden>{formatMonthDay(locale, datetime)}</VisuallyHidden>
     </time>
   );

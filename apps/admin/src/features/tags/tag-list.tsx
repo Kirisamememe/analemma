@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 
 import { useSharedApiData } from "@/api/server-state/use-shared-api-data";
 import type { TagEdit } from "@/features/tags/queries/manage-tags";
@@ -44,7 +44,7 @@ export const TagList = ({
   const hasRegular = regular.length > 0;
 
   return (
-    <Stack gap={8}>
+    <VStack gap={8}>
       {hasPinned && (
         <PinnedTagSection
           isPinDisabled={isPinDisabled}
@@ -66,6 +66,6 @@ export const TagList = ({
           tags={regular}
         />
       )}
-    </Stack>
+    </VStack>
   );
 };

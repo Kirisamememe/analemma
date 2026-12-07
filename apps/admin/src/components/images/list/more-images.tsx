@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
 import type { NextPage } from "@/api/server-state/use-api-infinite-query";
@@ -40,7 +40,7 @@ export const MoreImages = ({ next, onLoad, retryRef }: Props): ReactNode => {
   }
 
   return (
-    <Stack align="center">
+    <VStack align="center">
       <Button
         pendingLabel={t("ui.pending")}
         isPending={next.isLoading}
@@ -51,6 +51,6 @@ export const MoreImages = ({ next, onLoad, retryRef }: Props): ReactNode => {
       >
         {t("images.loadMore")}
       </Button>
-    </Stack>
+    </VStack>
   );
 };

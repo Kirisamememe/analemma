@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import {
   Modal,
@@ -88,13 +88,13 @@ export const ImageUploads = ({ imageHref, manageHref }: Props): ReactNode => {
       >
         {dialog.isDragging && <ImageDropHint />}
         <ModalSection ref={attachPanel}>
-          <Stack gap={3}>
+          <VStack gap={3}>
             <UploadFileInput
               onFiles={dialog.receive}
               isDisabled={dialog.metadata.isSaving}
             />
             <UploadNotice uploads={dialog.uploads} />
-          </Stack>
+          </VStack>
         </ModalSection>
         {dialog.selected && (
           <SelectedImage

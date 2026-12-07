@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { Text } from "@analemma/ui/typography";
 
 import type { InfoItem } from "./info-item";
@@ -13,9 +13,9 @@ type Props = {
 
 /** 説明や alt のような長い値を、名前の下に置いて並べる一覧。 */
 export const StackedInfoList = ({ items }: Props): ReactNode => (
-  <Stack as="dl" gap={4}>
+  <VStack as="dl" gap={4}>
     {items.map(({ label, value }) => (
-      <Stack gap={1} key={label}>
+      <VStack gap={1} key={label}>
         <dt>
           <Text as="span" tone="muted" variant="caption">
             {label}
@@ -26,7 +26,7 @@ export const StackedInfoList = ({ items }: Props): ReactNode => (
             {value}
           </Text>
         </dd>
-      </Stack>
+      </VStack>
     ))}
-  </Stack>
+  </VStack>
 );

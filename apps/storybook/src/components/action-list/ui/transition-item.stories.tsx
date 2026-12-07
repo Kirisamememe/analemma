@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { useListTransition } from "@analemma/ui/primitives/collections";
 import { Heading, Text } from "@analemma/ui/typography";
@@ -43,8 +43,8 @@ const SampleTransition = (): ReactNode => {
   const regular = entries.filter((entry) => !entry.pinned);
 
   return (
-    <Stack gap={6}>
-      <Stack gap={3}>
+    <VStack gap={6}>
+      <VStack gap={3}>
         <Heading level={2}>上の一覧</Heading>
         <ActionList>
           {pinned.map((entry) => (
@@ -66,8 +66,8 @@ const SampleTransition = (): ReactNode => {
             </TransitionItem>
           ))}
         </ActionList>
-      </Stack>
-      <Stack gap={3}>
+      </VStack>
+      <VStack gap={3}>
         <Heading level={2}>下の一覧</Heading>
         <ActionList>
           {regular.map((entry) => (
@@ -89,8 +89,8 @@ const SampleTransition = (): ReactNode => {
             </TransitionItem>
           ))}
         </ActionList>
-      </Stack>
-    </Stack>
+      </VStack>
+    </VStack>
   );
 };
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { ScrollView } from "@analemma/ui/primitives/navigation";
 
@@ -31,9 +31,9 @@ export const SuggestionList = ({
         label={label}
         maxHeight={256}
       >
-        <Stack className={merge(searchable ? "pb-3" : "py-3")} gap={0}>
+        <VStack className={merge(searchable ? "pb-3" : "py-3")} gap={0}>
           {children}
-        </Stack>
+        </VStack>
       </ScrollView>
     </>
   );
