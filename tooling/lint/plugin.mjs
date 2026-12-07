@@ -9,6 +9,7 @@ import noCrossWorkspaceImport from "./rules/modules/no-cross-workspace-import.mj
 import noDynamicImport from "./rules/modules/no-dynamic-import.mjs";
 import noInlineParameterType from "./rules/modules/no-inline-parameter-type.mjs";
 import noZodV3Syntax from "./rules/modules/no-zod-v3-syntax.mjs";
+import oneProcedurePerFile from "./rules/modules/one-procedure-per-file.mjs";
 import requireJsxInTsx from "./rules/modules/require-jsx-in-tsx.mjs";
 import noEffectOutsideAllowedHook from "./rules/react/no-effect-outside-allowed-hook.mjs";
 import noHardcodedHref from "./rules/react/no-hardcoded-href.mjs";
@@ -50,6 +51,7 @@ const plugin = {
     "no-react-in-logic": noReactInLogic,
     "no-standalone-comment": noStandaloneComment,
     "no-zod-v3-syntax": noZodV3Syntax,
+    "one-procedure-per-file": oneProcedurePerFile,
     "props-type-name": propsTypeName,
     "require-jsx-in-tsx": requireJsxInTsx,
     "require-multiple-children": requireMultipleChildren,

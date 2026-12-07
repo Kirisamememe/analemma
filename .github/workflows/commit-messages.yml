@@ -12,10 +12,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  commit-messages:
-    name: commit-messages
+  messages:
+    name: messages
     runs-on: ubuntu-26.04
     timeout-minutes: 5
+    outputs:
+      protected: ${{ steps.policy.outputs.protected }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,3 +37,44 @@ jobs:
         run: |
           printf '%s' "$PR_TITLE" | bun tooling/ci/check-pull-request-messages.ts \
             --base "$BASE_SHA" --head "$HEAD_SHA" --number "$PR_NUMBER"
+      - name: 保護対象ファイルの変更を検出する
+        id: policy
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          matched=$(bun tooling/ci/protected-policy-paths.ts --base "$BASE_SHA" --head "$HEAD_SHA")
+          if [ -n "$matched" ]; then
+            echo "保護対象ファイルに変更があるため、policy-approval 環境の承認を待ちます:"
+            echo "$matched"
+            echo "protected=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "protected=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  policy-approval:
+    name: policy-approval
+    needs: messages
+    if: ${{ needs.messages.outputs.protected == 'true' }}
+    environment: policy-approval
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: 保護対象ファイルの変更が承認されたことを確認する
+        run: echo "policy-approval approved"
+
+  commit-messages:
+    name: commit-messages
+    needs: [messages, policy-approval]
+    if: ${{ always() }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: メッセージ検査と承認が通ったことを確かめる
+        env:
+          MESSAGES_RESULT: ${{ needs.messages.result }}
+          APPROVAL_RESULT: ${{ needs.policy-approval.result }}
+        run: |
+          echo "messages=$MESSAGES_RESULT policy-approval=$APPROVAL_RESULT"
+          test "$MESSAGES_RESULT" = "success"
+          test "$APPROVAL_RESULT" = "success" || test "$APPROVAL_RESULT" = "skipped"

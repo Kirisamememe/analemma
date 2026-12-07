@@ -111,4 +111,12 @@ describe("観点とモデルの割り当て", () => {
     expect(wording).toContain("中国語");
     expect(wording).toContain("日本語");
   });
+
+  test("アーキテクチャ設計の prompt に、保護対象ファイル変更の必須報告があること", () => {
+    const architecture = readFileSync(join(PROMPTS, "architecture.md"), "utf8");
+
+    expect(architecture).toContain("AGENTS.md");
+    expect(architecture).toContain("tooling/lint/");
+    expect(architecture).toContain("必ず指摘として挙げ");
+  });
 });

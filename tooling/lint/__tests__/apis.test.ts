@@ -373,3 +373,29 @@ describe("zod 3 の古い書き方禁止", () => {
     ).toEqual([]);
   });
 });
+
+describe("1ファイル1 procedure", () => {
+  test("同じファイルに procedure を2つ置くと、2つ目に診断を出すこと", () => {
+    const { diagnostics } = lintFixture(
+      "invalid/apps/server/src/features/posts/two-procedures.ts",
+    );
+
+    expect(
+      diagnostics
+        .filter(({ code }) => code === "project(one-procedure-per-file)")
+        .map(({ line }) => line),
+    ).toEqual([9]);
+  });
+
+  test("1つだけの procedure には診断を出さないこと", () => {
+    const { diagnostics } = lintFixture(
+      "valid/apps/server/src/features/posts/one-procedure.ts",
+    );
+
+    expect(
+      diagnostics.filter(
+        ({ code }) => code === "project(one-procedure-per-file)",
+      ),
+    ).toEqual([]);
+  });
+});

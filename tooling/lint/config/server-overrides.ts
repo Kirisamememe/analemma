@@ -98,6 +98,13 @@ export const SERVER_OVERRIDES: readonly OxlintOverride[] = [
     rules: featureImports(),
   },
   {
+    files: ["**/apps/server/src/features/**/*.ts"],
+    excludeFiles: ["**/__tests__/**"],
+    rules: {
+      "project/one-procedure-per-file": "error",
+    },
+  },
+  {
     files: ["**/apps/server/src/features/**/queries/*.query.ts"],
     rules: featureImports([
       "!drizzle-orm",
