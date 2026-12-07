@@ -355,6 +355,12 @@ GitHub Actions の workflow を、`.github/workflows/` に2つ置く。job の�
 - **アニメーションによる誤報を防ぐ**:ブラウザの context を `reducedMotion: "reduce"` で作り、初期化スクリプトで全要素の animation・transition の長さと遅延を `0s`・キャレットを透明に固定したうえで、`document.fonts.ready`・画像読み込み・DOM の高さと文字数の安定を待ち、`animations: "disabled"` で撮影する。
 - **ビルドのキャッシュ**:比較元の git ref は一時 worktree で静的ビルドし、メインの checkout の `.private/visual-diff/builds/<SHA>/` にキャッシュする。同じ base に対して続けて比べるときに再ビルドを省ける。
 
+## ui の語彙の一覧
+
+`tooling/ui-vocabulary/` で、ui の package の語彙(部品の props のうち文字列から選ぶものの値・`@utility` で足した utility・theme の token)ごとに、使う所を数え、使う所が ui の package の外の1か所だけの語彙と、どこでも使わない語彙を表にする。1か所の画面の都合を ui の package に足したかは、どの値を足すかの設計の判断で、lint では止められない。そのため、アーキテクチャの観点のレビューに、数えた結果を添えて判断させる。
+
+- **props の値**:ui の package の `.tsx` が export する、大文字で始まる arrow function の部品の、1つ目の引数の型から、文字列の union の props を読む(型の別名・import・re-export・交差・union をたどる)。分割代入で書いた省いたときの値と、判別共用体のうち省ける側の唯一の値(`as?: "div"`)は、省くと使われるので語彙にしない。
+
 ## 割り切ったこと
 
 - **TSDoc の言い回しの検査**:`tsdoc-role-only` は条件・例・補足・理由の言い回しを正規表現で見るので、すり抜けも誤検知もある。文の意味を読むには、日本語の構文の解析が要る。すり抜けはセルフレビューで見て、誤検知は言い回しを外して直す。
