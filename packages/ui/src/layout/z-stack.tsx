@@ -63,38 +63,27 @@ export const ZStack = ({
   className,
   children,
 }: Props): ReactNode => {
+  const attributes = { "aria-hidden": ariaHidden, inert };
+
+  const variants = { inline, align, className };
+
   switch (as) {
     case undefined:
     case "div":
       return (
-        <div
-          aria-hidden={ariaHidden}
-          className={zStack({ inline, align, className })}
-          inert={inert}
-          ref={ref}
-        >
+        <div {...attributes} className={zStack(variants)} ref={ref}>
           {children}
         </div>
       );
     case "span":
       return (
-        <span
-          aria-hidden={ariaHidden}
-          className={zStack({ inline, align, className })}
-          inert={inert}
-          ref={ref}
-        >
+        <span {...attributes} className={zStack(variants)} ref={ref}>
           {children}
         </span>
       );
     case "figure":
       return (
-        <figure
-          aria-hidden={ariaHidden}
-          className={zStack({ inline, align, className })}
-          inert={inert}
-          ref={ref}
-        >
+        <figure {...attributes} className={zStack(variants)} ref={ref}>
           {children}
         </figure>
       );

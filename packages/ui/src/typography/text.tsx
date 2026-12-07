@@ -93,77 +93,43 @@ export const Text = ({
   className,
   children,
 }: Props): ReactNode => {
+  const attributes = {
+    "aria-hidden": ariaHidden,
+    id,
+    lang,
+    role,
+    title,
+  };
+
+  const variants = {
+    tone: color,
+    truncate,
+    className: [typography({ role: variant, numeric }), className],
+  };
+
   switch (as) {
     case undefined:
     case "p":
       return (
-        <p
-          aria-hidden={ariaHidden}
-          className={tone({
-            tone: color,
-            truncate,
-            className: [typography({ role: variant, numeric }), className],
-          })}
-          id={id}
-          lang={lang}
-          ref={ref}
-          role={role}
-          title={title}
-        >
+        <p {...attributes} className={tone(variants)} ref={ref}>
           {children}
         </p>
       );
     case "span":
       return (
-        <span
-          aria-hidden={ariaHidden}
-          className={tone({
-            tone: color,
-            truncate,
-            className: [typography({ role: variant, numeric }), className],
-          })}
-          id={id}
-          lang={lang}
-          ref={ref}
-          role={role}
-          title={title}
-        >
+        <span {...attributes} className={tone(variants)} ref={ref}>
           {children}
         </span>
       );
     case "div":
       return (
-        <div
-          aria-hidden={ariaHidden}
-          className={tone({
-            tone: color,
-            truncate,
-            className: [typography({ role: variant, numeric }), className],
-          })}
-          id={id}
-          lang={lang}
-          ref={ref}
-          role={role}
-          title={title}
-        >
+        <div {...attributes} className={tone(variants)} ref={ref}>
           {children}
         </div>
       );
     case "output":
       return (
-        <output
-          aria-hidden={ariaHidden}
-          className={tone({
-            tone: color,
-            truncate,
-            className: [typography({ role: variant, numeric }), className],
-          })}
-          id={id}
-          lang={lang}
-          ref={ref}
-          role={role}
-          title={title}
-        >
+        <output {...attributes} className={tone(variants)} ref={ref}>
           {children}
         </output>
       );

@@ -128,225 +128,83 @@ export const HStack = ({
   const resolvedGap =
     gap ?? (gapX === undefined && gapY === undefined ? 2 : undefined);
 
+  const attributes = {
+    id,
+    "aria-busy": ariaBusy,
+    "aria-hidden": ariaHidden,
+    "aria-label": ariaLabel,
+  };
+
+  const variants = {
+    inline,
+    gap: resolvedGap,
+    gapX,
+    gapY,
+    justify,
+    align,
+    wrap,
+    className,
+  };
+
   switch (as) {
     case undefined:
     case "div":
       return (
-        <div
-          id={id}
-          aria-busy={ariaBusy}
-          aria-hidden={ariaHidden}
-          aria-label={ariaLabel}
-          className={hStack({
-            inline,
-            gap: resolvedGap,
-            gapX,
-            gapY,
-            justify,
-            align,
-            wrap,
-            className,
-          })}
-          ref={ref}
-        >
+        <div {...attributes} className={hStack(variants)} ref={ref}>
           {children}
         </div>
       );
     case "span":
       return (
-        <span
-          id={id}
-          aria-busy={ariaBusy}
-          aria-hidden={ariaHidden}
-          aria-label={ariaLabel}
-          className={hStack({
-            inline,
-            gap: resolvedGap,
-            gapX,
-            gapY,
-            justify,
-            align,
-            wrap,
-            className,
-          })}
-          ref={ref}
-        >
+        <span {...attributes} className={hStack(variants)} ref={ref}>
           {children}
         </span>
       );
     case "ul":
       return (
-        <ul
-          id={id}
-          aria-busy={ariaBusy}
-          aria-hidden={ariaHidden}
-          aria-label={ariaLabel}
-          className={hStack({
-            inline,
-            gap: resolvedGap,
-            gapX,
-            gapY,
-            justify,
-            align,
-            wrap,
-            className,
-          })}
-          ref={ref}
-        >
+        <ul {...attributes} className={hStack(variants)} ref={ref}>
           {children}
         </ul>
       );
     case "ol":
       return (
-        <ol
-          id={id}
-          aria-busy={ariaBusy}
-          aria-hidden={ariaHidden}
-          aria-label={ariaLabel}
-          className={hStack({
-            inline,
-            gap: resolvedGap,
-            gapX,
-            gapY,
-            justify,
-            align,
-            wrap,
-            className,
-          })}
-          ref={ref}
-        >
+        <ol {...attributes} className={hStack(variants)} ref={ref}>
           {children}
         </ol>
       );
     case "li":
       return (
-        <li
-          id={id}
-          aria-busy={ariaBusy}
-          aria-hidden={ariaHidden}
-          aria-label={ariaLabel}
-          className={hStack({
-            inline,
-            gap: resolvedGap,
-            gapX,
-            gapY,
-            justify,
-            align,
-            wrap,
-            className,
-          })}
-          ref={ref}
-        >
+        <li {...attributes} className={hStack(variants)} ref={ref}>
           {children}
         </li>
       );
     case "fieldset":
       return (
-        <fieldset
-          id={id}
-          aria-busy={ariaBusy}
-          aria-hidden={ariaHidden}
-          aria-label={ariaLabel}
-          className={hStack({
-            inline,
-            gap: resolvedGap,
-            gapX,
-            gapY,
-            justify,
-            align,
-            wrap,
-            className,
-          })}
-          ref={ref}
-        >
+        <fieldset {...attributes} className={hStack(variants)} ref={ref}>
           {children}
         </fieldset>
       );
     case "article":
       return (
-        <article
-          id={id}
-          aria-busy={ariaBusy}
-          aria-hidden={ariaHidden}
-          aria-label={ariaLabel}
-          className={hStack({
-            inline,
-            gap: resolvedGap,
-            gapX,
-            gapY,
-            justify,
-            align,
-            wrap,
-            className,
-          })}
-          ref={ref}
-        >
+        <article {...attributes} className={hStack(variants)} ref={ref}>
           {children}
         </article>
       );
     case "figcaption":
       return (
-        <figcaption
-          id={id}
-          aria-busy={ariaBusy}
-          aria-hidden={ariaHidden}
-          aria-label={ariaLabel}
-          className={hStack({
-            inline,
-            gap: resolvedGap,
-            gapX,
-            gapY,
-            justify,
-            align,
-            wrap,
-            className,
-          })}
-          ref={ref}
-        >
+        <figcaption {...attributes} className={hStack(variants)} ref={ref}>
           {children}
         </figcaption>
       );
     case "header":
       return (
-        <header
-          id={id}
-          aria-busy={ariaBusy}
-          aria-hidden={ariaHidden}
-          aria-label={ariaLabel}
-          className={hStack({
-            inline,
-            gap: resolvedGap,
-            gapX,
-            gapY,
-            justify,
-            align,
-            wrap,
-            className,
-          })}
-          ref={ref}
-        >
+        <header {...attributes} className={hStack(variants)} ref={ref}>
           {children}
         </header>
       );
     case "section":
       return (
-        <section
-          id={id}
-          aria-busy={ariaBusy}
-          aria-hidden={ariaHidden}
-          aria-label={ariaLabel}
-          className={hStack({
-            inline,
-            gap: resolvedGap,
-            gapX,
-            gapY,
-            justify,
-            align,
-            wrap,
-            className,
-          })}
-          ref={ref}
-        >
+        <section {...attributes} className={hStack(variants)} ref={ref}>
           {children}
         </section>
       );
