@@ -2,7 +2,11 @@ import type { ReactNode, Ref } from "react";
 
 import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
-import { NecessityBadge } from "@analemma/ui/primitives/form-fields";
+import {
+  Fieldset,
+  Legend,
+  NecessityBadge,
+} from "@analemma/ui/primitives/form-fields";
 
 import { ImageFieldNotice } from "./image-field-notice";
 import { EmptyImageField } from "./image-field/empty-image-field";
@@ -222,21 +226,18 @@ export const ImageFieldPanel = ({
   const necessity = required ? "required" : "optional";
 
   return (
-    <fieldset
-      className="min-w-0"
-      data-invalid={error === undefined ? undefined : true}
+    <Fieldset
       aria-describedby={actions.describedBy}
+      isInvalid={error !== undefined}
     >
-      <legend className="max-w-full pb-1.5">
+      <Legend className="pb-1.5">
         <Cluster as="span" gap={2}>
-          <Text as="span" variant="label">
-            {label}
-          </Text>
+          {label}
           <NecessityBadge isSpoken necessity={necessity}>
             {t(`ui.${necessity}`)}
           </NecessityBadge>
         </Cluster>
-      </legend>
+      </Legend>
       <Stack gap={1.5}>
         {field}
         {error !== undefined && (
@@ -245,6 +246,6 @@ export const ImageFieldPanel = ({
           </Text>
         )}
       </Stack>
-    </fieldset>
+    </Fieldset>
   );
 };

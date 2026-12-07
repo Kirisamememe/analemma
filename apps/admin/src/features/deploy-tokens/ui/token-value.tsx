@@ -1,7 +1,8 @@
 import { type ReactNode, useId } from "react";
 
-import { Stack, Text } from "@analemma/ui/layout";
+import { Stack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
+import { Label } from "@analemma/ui/primitives/form-fields";
 import { typography } from "@analemma/ui/typography";
 
 /** トークンの値の表示に渡す値。 */
@@ -18,11 +19,7 @@ export const TokenValue = ({ label, value }: Props): ReactNode => {
 
   return (
     <Stack gap={1.5}>
-      <label className="inline-flex text-fg" htmlFor={id}>
-        <Text as="span" variant="label">
-          {label}
-        </Text>
-      </label>
+      <Label htmlFor={id}>{label}</Label>
       <textarea
         className={merge(
           "block field-sizing-content w-full resize-none",
