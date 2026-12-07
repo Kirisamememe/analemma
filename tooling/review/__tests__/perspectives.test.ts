@@ -95,6 +95,7 @@ describe("観点とモデルの割り当て", () => {
     const rules = readFileSync(join(PROMPTS, "common.md"), "utf8");
 
     expect(rules).toContain("## 守ること");
+    expect(rules).toContain("差分が足したり変えたりしたもの");
     expect(rules).toContain("## 出力の形");
     expect(rules).toContain("`VERDICT: LGTM`");
     expect(rules).toContain("`VERDICT: CHANGES_REQUESTED`");
