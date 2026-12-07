@@ -367,7 +367,7 @@ GitHub Actions の workflow を、`.github/workflows/` に2つ置く。job の�
 - **import と re-export の並びは重複に数えない**(`ignorePattern`):同じ部品を使うファイルは import の並びが似るので、中身に重複が無くても重複に数えていた。
 - **入口を足す**(`deadCode.entry`):次の2つは、jscpd が使われていないと数えるので、入口に足す。入口はファイルで書き、フォルダの全体を入口にしない。フォルダの中で使われなくなったファイルを見落とすため。
   - import ではなくファイルの外から読まれるファイル:`vite.config.ts` が URL で読む `apps/admin/src/preferences/boot.ts`、`bunfig.toml` の preload(`packages/ui/test-setup/`)、git の hook と Claude Code の hook が流すファイル。
-  - テストか story からだけ import する、それ自体が目的のファイル:テストで検査を書く tooling の部品(`tooling/structure/` の一部・`tooling/dependencies/`・`tooling/lint/fixture-lint.ts`・`tooling/ci/pull-request-fixture.ts`)と、Storybook のための色と文字の見本(`packages/ui/src/specimens/`)。jscpd は、テストと story からだけ import するファイルを「テストからだけ使う」と数える。テストのファイルを入口にしても変わらない。
+  - テストか story からだけ import する、それ自体が目的のファイル:テストで検査を書く tooling の部品(`tooling/structure/` の一部・`tooling/dependencies/`・`tooling/lint/fixture-lint.ts`・`tooling/ci/pull-request-fixture.ts`)と、Storybook のための色の見本(`packages/ui/src/specimens/color-specimen.tsx`)。jscpd は、テストと story からだけ import するファイルを「テストからだけ使う」と数える。テストのファイルを入口にしても変わらない。
 - **worker の fixture は読まない**:`worker-fixtures/` は、テストが worker に文字列のパスで渡すので、使われていないと数える。fixture なので、ほかの fixture と同じく重複も数えない。
 - **複雑度はファイルごとの合計**:jscpd の複雑度はファイルの分岐を合計した値で、50以上のファイルにある行の割合を点にする。関数ごとの複雑さではないので、長いファイルほど高くなる。
 

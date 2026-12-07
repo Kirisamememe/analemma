@@ -20,16 +20,17 @@
     "minConfidence": 60,
     "entry": [
       "apps/admin/src/preferences/boot.ts",
-      "packages/ui/test-setup/*.ts",
+      "packages/ui/test-setup/compile-react.ts",
+      "packages/ui/test-setup/register-dom.ts",
       "tooling/git-hooks/commit-msg.ts",
       "tooling/git-hooks/pre-commit.ts",
-      "tooling/hooks/*.ts",
+      "tooling/hooks/stop-check.ts",
       "tooling/structure/directories.ts",
       "tooling/structure/imports/local-imports.ts",
       "tooling/dependencies/patched-dependencies.ts",
       "tooling/lint/fixture-lint.ts",
       "tooling/ci/pull-request-fixture.ts",
-      "packages/ui/src/specimens/*.tsx"
+      "packages/ui/src/specimens/color-specimen.tsx"
     ]
   }
 }
