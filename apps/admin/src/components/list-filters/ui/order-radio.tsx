@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
+import { Label } from "@analemma/ui/primitives/form-fields";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 
 /** 一覧の並び順から選べる値。 */
@@ -32,12 +33,13 @@ export const OrderRadio = <Value extends string>({
   selected,
   onChange,
 }: Props<Value>): ReactNode => (
-  <label
+  <Label
     className={merge(
       "inline-flex min-h-8 cursor-pointer items-center rounded-xs px-1 whitespace-nowrap text-fg-muted",
       "hover:text-fg has-checked:text-fg @max-md/conditions:px-0",
       "has-focus-visible:focus-ring forced-colors:has-checked:underline",
     )}
+    variant="none"
   >
     <VisuallyHidden>
       <input
@@ -75,5 +77,5 @@ export const OrderRadio = <Value extends string>({
         {option.label}
       </Text>
     </span>
-  </label>
+  </Label>
 );

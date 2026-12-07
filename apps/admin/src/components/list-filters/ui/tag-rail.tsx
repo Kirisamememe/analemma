@@ -9,6 +9,7 @@ import {
 import { Cluster } from "@analemma/ui/layout/cluster";
 import { merge } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
+import { Fieldset } from "@analemma/ui/primitives/form-fields";
 import { Popover, Tooltip } from "@analemma/ui/primitives/overlays";
 
 const pixels = (value: string): number => Number(value.replace("px", "")) || 0;
@@ -170,13 +171,13 @@ export const TagRail = ({
           />
         </Tooltip>
       </div>
-      <fieldset
-        className="contents"
-        ref={rest}
-        id={id}
-        aria-label={moreLabel}
-        inert={!expanded}
+      <Fieldset
         aria-hidden={!expanded || undefined}
+        aria-label={moreLabel}
+        className="contents"
+        id={id}
+        inert={!expanded}
+        ref={rest}
       >
         {chips.slice(cut).map((tag) => (
           <Cluster
@@ -193,7 +194,7 @@ export const TagRail = ({
             {tag}
           </Cluster>
         ))}
-      </fieldset>
+      </Fieldset>
     </Cluster>
   );
 };
