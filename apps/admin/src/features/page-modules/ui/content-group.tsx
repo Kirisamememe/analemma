@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Text } from "@analemma/ui/typography";
 
 import { Branch } from "./branch";
@@ -44,7 +44,7 @@ export const ContentGroup = ({
 
   return (
     <ContentFieldset titleId={titleId} errorId={errorId} invalid={invalid}>
-      <Cluster
+      <HStack
         align="stretch"
         className={nestGeometry.columnGap()}
         gap={0}
@@ -60,8 +60,8 @@ export const ContentGroup = ({
         >
           {label}
         </Text>
-      </Cluster>
-      <Cluster
+      </HStack>
+      <HStack
         align="stretch"
         className={nestGeometry.columnGap()}
         gap={0}
@@ -72,7 +72,7 @@ export const ContentGroup = ({
           {message}
           {children}
         </VStack>
-      </Cluster>
+      </HStack>
     </ContentFieldset>
   );
 };

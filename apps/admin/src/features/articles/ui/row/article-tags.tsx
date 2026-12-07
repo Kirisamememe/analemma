@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { type ClassName, merge } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
@@ -40,7 +40,7 @@ export const ArticleTags = ({
       )}
       gap={1}
     >
-      <Cluster
+      <HStack
         align="stretch"
         className={["max-w-full shrink-0", "@2xl/articles:flex-wrap"]}
         gap={1}
@@ -50,7 +50,7 @@ export const ArticleTags = ({
           <PinnedTag key={tag.id} name={tag.name} />
         ))}
         {pinnedTags.length === 0 && (
-          <Cluster
+          <HStack
             as="span"
             className={merge("text-fg-muted", published && "text-warning")}
             gap={1}
@@ -61,9 +61,9 @@ export const ArticleTags = ({
             <Text as="span" variant="caption">
               {t("articles.noPinnedTag")}
             </Text>
-          </Cluster>
+          </HStack>
         )}
-      </Cluster>
+      </HStack>
       {tagText !== "" && (
         <Text
           as="span"

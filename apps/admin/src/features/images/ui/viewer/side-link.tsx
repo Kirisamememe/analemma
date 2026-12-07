@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Link } from "@analemma/ui/primitives/navigation";
@@ -50,14 +50,14 @@ export const SideLink = ({
       }
     }}
   >
-    <Cluster as="span" className="h-full px-3" gap={0} wrap={false}>
+    <HStack as="span" className="h-full px-3" gap={0} wrap={false}>
       <Link
         href={href}
         variant="block"
         ref={attach}
         navigation={{ disabled: disabled ?? false, open: onMove }}
       >
-        <Cluster
+        <HStack
           as="span"
           className={[
             "size-control rounded-full",
@@ -71,8 +71,8 @@ export const SideLink = ({
         >
           <Icon name={icon} size="lg" />
           <VisuallyHidden>{label}</VisuallyHidden>
-        </Cluster>
+        </HStack>
       </Link>
-    </Cluster>
+    </HStack>
   </span>
 );

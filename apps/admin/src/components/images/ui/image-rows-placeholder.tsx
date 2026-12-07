@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Skeleton } from "@analemma/ui/primitives/graphics";
 
 import { ImageTileFrame } from "./image-tile-frame";
@@ -29,7 +29,7 @@ type Props = {
 /** 一覧を読み込む間に、画像の形の灰色の枠を並べる骨組み。 */
 export const ImageRowsPlaceholder = ({ label }: Props): ReactNode => (
   <LoadingState layout="custom" label={label}>
-    <Cluster
+    <HStack
       align="stretch"
       aria-hidden
       as="ul"
@@ -49,6 +49,6 @@ export const ImageRowsPlaceholder = ({ label }: Props): ReactNode => (
           </VStack>
         </li>
       ))}
-    </Cluster>
+    </HStack>
   </LoadingState>
 );

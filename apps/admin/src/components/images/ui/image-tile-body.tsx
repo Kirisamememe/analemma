@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
@@ -132,7 +132,7 @@ export const ImageTileBody = ({
           )}
         />
         {tags !== undefined && (
-          <Cluster
+          <HStack
             align="stretch"
             aria-hidden
             as="span"
@@ -146,11 +146,11 @@ export const ImageTileBody = ({
             {tags.names.map((name) => (
               <MediaLabel key={name}>{name}</MediaLabel>
             ))}
-          </Cluster>
+          </HStack>
         )}
       </ImageTileFrame>
       <VStack as="span" className="w-0 min-w-full" gap={0}>
-        <Cluster as="span" gap={2}>
+        <HStack as="span" gap={2}>
           <Text
             as="span"
             className={merge(
@@ -172,7 +172,7 @@ export const ImageTileBody = ({
               {badge.label}
             </Badge>
           )}
-        </Cluster>
+        </HStack>
         {date !== undefined && (
           <Text as="span" tone="muted" variant="caption">
             {date}

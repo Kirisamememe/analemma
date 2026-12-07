@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
@@ -16,7 +16,7 @@ type Props = {
 export const EmptyImageField = ({
   actions: { chooseLabel, chooseName, describedBy, trigger, onChoose },
 }: Props): ReactNode => (
-  <Cluster>
+  <HStack>
     <Button
       ref={trigger}
       tone="secondary"
@@ -28,5 +28,5 @@ export const EmptyImageField = ({
       <Icon name="image" size="sm" />
       {chooseLabel}
     </Button>
-  </Cluster>
+  </HStack>
 );

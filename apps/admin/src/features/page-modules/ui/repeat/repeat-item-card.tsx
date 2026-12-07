@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Text } from "@analemma/ui/typography";
 
 import { ContentFieldset } from "../content-fieldset";
@@ -38,7 +38,7 @@ export const RepeatItemCard = ({
 
   return (
     <ContentFieldset titleId={titleId} errorId={errorId} invalid={invalid}>
-      <Cluster
+      <HStack
         align="start"
         className={nestGeometry.itemBar({
           className: ["min-h-10 py-1 pe-1", "rounded-control bg-surface-muted"],
@@ -50,15 +50,15 @@ export const RepeatItemCard = ({
             {label}
           </Text>
         </div>
-        <Cluster
+        <HStack
           align="stretch"
           className="ms-auto max-w-full"
           gap={1}
           justify="end"
         >
           {actions}
-        </Cluster>
-      </Cluster>
+        </HStack>
+      </HStack>
       <VStack className={nestGeometry.itemInset({ className: "pt-4" })} gap={6}>
         {message}
         {children}

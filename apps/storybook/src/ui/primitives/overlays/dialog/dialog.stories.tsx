@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Dialog } from "@analemma/ui/primitives/overlays";
 import { Text } from "@analemma/ui/typography";
@@ -42,7 +42,7 @@ const DeleteDialog = ({
         <Text>
           登録済みのパスキーで本人確認をしてから削除します。ほかのブラウザからはログアウトします。
         </Text>
-        <Cluster gap={2} justify="end">
+        <HStack gap={2} justify="end">
           <Button
             isDisabled={isPending}
             onPress={() => {
@@ -54,7 +54,7 @@ const DeleteDialog = ({
           <Button pendingLabel="処理中" isPending={isPending} tone="danger">
             削除
           </Button>
-        </Cluster>
+        </HStack>
       </Dialog>
     </>
   );

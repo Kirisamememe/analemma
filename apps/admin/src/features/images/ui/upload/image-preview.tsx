@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
 
@@ -34,7 +34,7 @@ const PreviewContent = ({ source, previewUrl, missing }: Props): ReactNode => {
   }
 
   return (
-    <Cluster
+    <HStack
       as="span"
       className={[
         "aspect-image h-full",
@@ -48,7 +48,7 @@ const PreviewContent = ({ source, previewUrl, missing }: Props): ReactNode => {
       <Text as="span" variant="caption">
         {missing}
       </Text>
-    </Cluster>
+    </HStack>
   );
 };
 

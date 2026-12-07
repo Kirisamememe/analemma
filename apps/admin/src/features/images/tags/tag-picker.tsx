@@ -1,7 +1,7 @@
 import { type ReactNode, useRef, useState } from "react";
 
 import { tagName } from "@analemma/contract";
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
@@ -100,7 +100,7 @@ export const TagPicker = ({
         )}
       </VStack>
       {selected.length > 0 && (
-        <Cluster gap={1}>
+        <HStack gap={1}>
           {selected.map((tag) => (
             <RemovableTag
               key={tag.id}
@@ -112,7 +112,7 @@ export const TagPicker = ({
               onRemove={onChange}
             />
           ))}
-        </Cluster>
+        </HStack>
       )}
     </VStack>
   );

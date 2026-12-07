@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Dialog } from "@analemma/ui/primitives/overlays";
 import { FocusScope } from "@analemma/ui/primitives/overlays/focus-scope";
@@ -17,7 +17,7 @@ const PasskeyRows = (): ReactNode => {
   return (
     <FocusScope>
       <VStack gap={4}>
-        <Cluster>
+        <HStack>
           <Button
             onPress={() => {
               setPasskeys(PASSKEYS);
@@ -25,11 +25,11 @@ const PasskeyRows = (): ReactNode => {
           >
             元に戻す
           </Button>
-        </Cluster>
+        </HStack>
         <VStack as="ul" gap={2}>
           {passkeys.map((name) => (
             <li key={name}>
-              <Cluster align="center" gap={4} justify="between">
+              <HStack align="center" gap={4} justify="between">
                 <Text as="span">{name}</Text>
                 <Button
                   onPress={() => {
@@ -41,7 +41,7 @@ const PasskeyRows = (): ReactNode => {
                 >
                   削除
                 </Button>
-              </Cluster>
+              </HStack>
             </li>
           ))}
         </VStack>
@@ -55,7 +55,7 @@ const PasskeyRows = (): ReactNode => {
             を開いたボタンも行と一緒に消えるので、この範囲の最初のボタンに focus
             を移します。
           </Text>
-          <Cluster gap={2} justify="end">
+          <HStack gap={2} justify="end">
             <Button
               onPress={() => {
                 setIsOpen(false);
@@ -74,7 +74,7 @@ const PasskeyRows = (): ReactNode => {
             >
               削除
             </Button>
-          </Cluster>
+          </HStack>
         </Dialog>
       </VStack>
     </FocusScope>

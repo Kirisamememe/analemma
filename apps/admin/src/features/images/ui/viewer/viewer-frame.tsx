@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 
 const observeBar = (header: HTMLElement | null) => {
   if (header === null) return undefined;
@@ -41,20 +41,20 @@ export const ViewerFrame = ({ back, actions, children }: Props): ReactNode => (
       data-top-bar="always"
       className="sticky top-0 z-sticky shrink-0 bg-surface short-viewport:static"
     >
-      <Cluster
+      <HStack
         className="min-h-nav-bar gap-x-3 gap-y-2 separator-b px-4 py-2"
         gap={0}
         justify="between"
       >
         {back}
-        <Cluster
+        <HStack
           className="ml-auto max-w-full gap-x-2 gap-y-4"
           gap={0}
           justify="end"
         >
           {actions}
-        </Cluster>
-      </Cluster>
+        </HStack>
+      </HStack>
     </header>
     <VStack as="main" className="min-h-0 grow" gap={0}>
       {children}

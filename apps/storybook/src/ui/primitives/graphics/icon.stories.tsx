@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics/icon";
 import { Text } from "@analemma/ui/typography";
 
@@ -62,10 +62,10 @@ export const All: Story = {
   render: () => (
     <VStack gap={2}>
       {NAMES.map((name) => (
-        <Cluster key={name}>
+        <HStack key={name}>
           <Icon name={name} />
           <Text>{name}</Text>
-        </Cluster>
+        </HStack>
       ))}
     </VStack>
   ),
@@ -78,13 +78,13 @@ export const Sizes: Story = {
   render: () => (
     <VStack gap={3}>
       {SIZES.map((size) => (
-        <Cluster align="center" gap={2} key={size}>
+        <HStack align="center" gap={2} key={size}>
           <Icon name="cloud-alert" size={size} />
           <Icon name="file-text" size={size} />
           <Icon name="key-round" size={size} />
           <Icon name="check" size={size} />
           <Text>{size}</Text>
-        </Cluster>
+        </HStack>
       ))}
     </VStack>
   ),
@@ -114,11 +114,11 @@ export const Bold: Story = {
   render: () => (
     <VStack gap={3}>
       {SIZES.map((size) => (
-        <Cluster align="center" gap={2} key={size}>
+        <HStack align="center" gap={2} key={size}>
           <Icon name="layers" size={size} weight="bold" />
           <Icon name="list" size={size} weight="bold" />
           <Text>{size}</Text>
-        </Cluster>
+        </HStack>
       ))}
     </VStack>
   ),

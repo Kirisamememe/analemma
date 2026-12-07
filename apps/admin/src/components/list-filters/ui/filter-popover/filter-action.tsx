@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
@@ -30,7 +30,7 @@ export const FilterAction = ({
     isDisabled={isDisabled}
     onPress={onPress}
   >
-    <Cluster
+    <HStack
       aria-hidden
       as="span"
       className="h-5 shrink-0 text-fg-muted"
@@ -38,7 +38,7 @@ export const FilterAction = ({
       wrap={false}
     >
       <Icon name={icon} />
-    </Cluster>
+    </HStack>
     <Text as="span" className="grow">
       {children}
     </Text>

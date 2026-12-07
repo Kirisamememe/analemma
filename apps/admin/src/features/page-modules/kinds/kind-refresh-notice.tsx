@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Notice } from "@analemma/ui/primitives/notice";
 import { Text } from "@analemma/ui/typography";
@@ -47,7 +47,7 @@ export const KindRefreshNotice = ({
   return (
     <div ref={restoreOnDismiss}>
       <Notice tone="warning">
-        <Cluster align="center" gap={2} justify="between">
+        <HStack align="center" gap={2} justify="between">
           <Text>{t(message)}</Text>
           <Button
             pendingLabel={t("ui.pending")}
@@ -56,7 +56,7 @@ export const KindRefreshNotice = ({
           >
             {t("pageModuleEditor.reloadKinds")}
           </Button>
-        </Cluster>
+        </HStack>
       </Notice>
     </div>
   );

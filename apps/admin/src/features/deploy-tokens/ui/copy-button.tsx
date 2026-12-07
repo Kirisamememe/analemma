@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from "react";
 
-import { Cluster } from "@analemma/ui/layout/cluster";
+import { HStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Announcement } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
@@ -36,7 +36,7 @@ export const CopyButton = ({ result, onPress, ref }: Props): ReactNode => {
     <>
       <Button onPress={onPress} ref={ref ?? null} tone="primary">
         <span className="grid">
-          <Cluster
+          <HStack
             as="span"
             aria-hidden={hidesIdle}
             className={merge(faceClassName, hidesIdle && "invisible")}
@@ -45,8 +45,8 @@ export const CopyButton = ({ result, onPress, ref }: Props): ReactNode => {
             wrap={false}
           >
             {t("deployTokens.copy")}
-          </Cluster>
-          <Cluster
+          </HStack>
+          <HStack
             as="span"
             aria-hidden={hidesCopied}
             className={merge(faceClassName, hidesCopied && "invisible")}
@@ -56,8 +56,8 @@ export const CopyButton = ({ result, onPress, ref }: Props): ReactNode => {
           >
             <Icon name="check" />
             {t("deployTokens.copiedLabel")}
-          </Cluster>
-          <Cluster
+          </HStack>
+          <HStack
             as="span"
             aria-hidden={hidesFailed}
             className={merge(faceClassName, hidesFailed && "invisible")}
@@ -67,7 +67,7 @@ export const CopyButton = ({ result, onPress, ref }: Props): ReactNode => {
           >
             <Icon name="circle-alert" />
             {t("deployTokens.copyFailedLabel")}
-          </Cluster>
+          </HStack>
         </span>
       </Button>
       <Announcement>

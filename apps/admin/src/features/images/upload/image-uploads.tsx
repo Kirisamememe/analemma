@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import {
   Modal,
@@ -50,7 +50,7 @@ export const ImageUploads = ({ imageHref, manageHref }: Props): ReactNode => {
         title={t("images.title")}
         description={t("images.description")}
         actions={
-          <Cluster gap={3}>
+          <HStack gap={3}>
             <ManageTagsLink href={manageHref} label={t("tagManager.manage")} />
             <Button
               tone="primary"
@@ -60,7 +60,7 @@ export const ImageUploads = ({ imageHref, manageHref }: Props): ReactNode => {
             >
               {t("imageUpload.add")}
             </Button>
-          </Cluster>
+          </HStack>
         }
       />
       {dropPage && <ImageDropHint page={dropPage} />}

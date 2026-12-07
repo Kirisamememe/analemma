@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import {
   Dialog,
@@ -79,7 +79,7 @@ export const RevokeDeployTokenDialog = ({
       title={t("deployTokens.revokeTitle", { name: token.name })}
     >
       <Text>{t("deployTokens.revokeDescription")}</Text>
-      <Cluster gap={2} justify="end">
+      <HStack gap={2} justify="end">
         <Button isDisabled={revoking.isPending} onPress={close}>
           {t("deployTokens.cancel")}
         </Button>
@@ -94,7 +94,7 @@ export const RevokeDeployTokenDialog = ({
         >
           {t("deployTokens.revoke")}
         </Button>
-      </Cluster>
+      </HStack>
     </Dialog>
   );
 };

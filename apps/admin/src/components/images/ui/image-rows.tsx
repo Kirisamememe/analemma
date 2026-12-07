@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 
 /** 画像の行に渡す値。 */
 type Props = {
@@ -21,7 +21,7 @@ export const ImageRows = ({
   listRef,
   children,
 }: Props): ReactNode => (
-  <Cluster
+  <HStack
     align="stretch"
     aria-busy={busy}
     aria-label={label}
@@ -31,5 +31,5 @@ export const ImageRows = ({
     ref={listRef}
   >
     {children}
-  </Cluster>
+  </HStack>
 );

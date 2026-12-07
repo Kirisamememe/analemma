@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 
 import { ContentFields } from "../content-fields";
 import type { useEditorForm } from "../hooks/use-editor-form";
@@ -33,6 +33,6 @@ export const EditorFields = ({
       firstInputRef={firstInputRef}
     />
     <ContentFields form={form} fields={fields} prefix="" changed={changed} />
-    <Cluster justify="end">{save}</Cluster>
+    <HStack justify="end">{save}</HStack>
   </VStack>
 );

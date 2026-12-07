@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
 
@@ -11,7 +11,7 @@ type Props = {
 
 /** 記事に付けた、固定タグの名前。 */
 export const PinnedTag = ({ name }: Props): ReactNode => (
-  <Cluster
+  <HStack
     as="span"
     className="max-w-full rounded-xs bg-surface-muted px-1.5 text-fg-muted"
     gap={1}
@@ -22,5 +22,5 @@ export const PinnedTag = ({ name }: Props): ReactNode => (
     <Text as="span" truncate variant="caption">
       {name}
     </Text>
-  </Cluster>
+  </HStack>
 );

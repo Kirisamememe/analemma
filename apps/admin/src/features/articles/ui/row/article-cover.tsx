@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 
 import { CoverImage } from "../cover-image";
 import { coverSourceOf } from "../logic/cover-source";
@@ -20,7 +20,7 @@ export const ArticleCover = ({ cover, title }: Props): ReactNode => {
   const source = coverSourceOf(cover);
 
   return (
-    <Cluster
+    <HStack
       align="stretch"
       as="span"
       className={[
@@ -36,6 +36,6 @@ export const ArticleCover = ({ cover, title }: Props): ReactNode => {
       ) : (
         <CoverImage place="row" source={source} />
       )}
-    </Cluster>
+    </HStack>
   );
 };

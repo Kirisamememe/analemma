@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Dialog } from "@analemma/ui/primitives/overlays";
 
@@ -47,7 +47,7 @@ export const PublicationButton = ({
           title: image.title ?? t("imageDetail.untitled"),
         })}
       >
-        <Cluster gap={2} justify="end">
+        <HStack gap={2} justify="end">
           <Button
             isDisabled={publication.isPending}
             onPress={publication.cancel}
@@ -62,7 +62,7 @@ export const PublicationButton = ({
           >
             {t("imageDetail.unpublish")}
           </Button>
-        </Cluster>
+        </HStack>
       </Dialog>
     </>
   );

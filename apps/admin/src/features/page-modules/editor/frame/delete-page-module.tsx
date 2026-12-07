@@ -1,6 +1,6 @@
 import { type ReactNode, useRef, useState } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import {
   Dialog,
@@ -104,7 +104,7 @@ export const DeletePageModule = ({
         title={t("pageModules.deleteTitle", { title: page.title })}
       >
         <Text>{t("pageModules.deleteDescription")}</Text>
-        <Cluster gap={2} justify="end">
+        <HStack gap={2} justify="end">
           <Button isDisabled={deleting.isPending} onPress={close}>
             {t("pageModules.cancel")}
           </Button>
@@ -117,7 +117,7 @@ export const DeletePageModule = ({
           >
             {t("pageModules.delete")}
           </Button>
-        </Cluster>
+        </HStack>
       </Dialog>
     </>
   );

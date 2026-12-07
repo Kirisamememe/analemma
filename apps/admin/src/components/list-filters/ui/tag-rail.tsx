@@ -6,7 +6,7 @@ import {
   useState,
 } from "react";
 
-import { Cluster } from "@analemma/ui/layout/cluster";
+import { HStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
 import { Fieldset } from "@analemma/ui/primitives/form-fields";
@@ -111,7 +111,7 @@ export const TagRail = ({
   };
 
   return (
-    <Cluster
+    <HStack
       as="section"
       aria-label={title}
       gap={2}
@@ -123,7 +123,7 @@ export const TagRail = ({
       )}
     >
       {chips.slice(0, cut).map((tag) => (
-        <Cluster
+        <HStack
           key={tag.key}
           as="span"
           className={merge(chipClassName)}
@@ -132,7 +132,7 @@ export const TagRail = ({
           wrap={false}
         >
           {tag}
-        </Cluster>
+        </HStack>
       ))}
       <div
         ref={actions}
@@ -180,7 +180,7 @@ export const TagRail = ({
         ref={rest}
       >
         {chips.slice(cut).map((tag) => (
-          <Cluster
+          <HStack
             key={tag.key}
             as="span"
             gap={0}
@@ -192,9 +192,9 @@ export const TagRail = ({
             )}
           >
             {tag}
-          </Cluster>
+          </HStack>
         ))}
       </Fieldset>
-    </Cluster>
+    </HStack>
   );
 };

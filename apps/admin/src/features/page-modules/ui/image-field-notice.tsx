@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
 
@@ -23,7 +23,7 @@ export const ImageFieldNotice = ({
 
   return (
     <VStack align="center" className="max-w-full" gap={3}>
-      <Cluster
+      <HStack
         as="span"
         className="size-control rounded-full bg-surface-muted text-fg-muted"
         gap={0}
@@ -31,7 +31,7 @@ export const ImageFieldNotice = ({
         wrap={false}
       >
         {isPending ? <Spinner /> : <Icon name="image-off" size="lg" />}
-      </Cluster>
+      </HStack>
       <VStack align="center" className="max-w-full" gap={1}>
         {caption}
         <Text

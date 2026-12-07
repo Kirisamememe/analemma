@@ -1,6 +1,6 @@
 import { type ReactNode, useId } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Dialog } from "@analemma/ui/primitives/overlays";
 import { Text } from "@analemma/ui/typography";
@@ -54,7 +54,7 @@ export const DeleteImage = ({
         <Text>
           <span id={descriptionId}>{t("imageDetail.deleteDescription")}</span>
         </Text>
-        <Cluster gap={2} justify="end">
+        <HStack gap={2} justify="end">
           <Button isDisabled={deleting.isPending} onPress={deleting.cancel}>
             {t("imageDetail.cancel")}
           </Button>
@@ -67,7 +67,7 @@ export const DeleteImage = ({
           >
             {t("imageDetail.confirmDelete")}
           </Button>
-        </Cluster>
+        </HStack>
       </Dialog>
     </>
   );

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Heading, Text } from "@analemma/ui/typography";
 
 type Props = {
@@ -24,7 +24,7 @@ export const ListHeading = ({
   count,
   aside,
 }: Props): ReactNode => (
-  <Cluster align="baseline" gapX={2} gapY={1}>
+  <HStack align="baseline" gapX={2} gapY={1}>
     <Heading
       id={id}
       level={2}
@@ -41,5 +41,5 @@ export const ListHeading = ({
         {aside}
       </Text>
     )}
-  </Cluster>
+  </HStack>
 );

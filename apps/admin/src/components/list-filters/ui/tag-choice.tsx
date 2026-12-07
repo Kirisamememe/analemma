@@ -1,6 +1,6 @@
 import { type ReactNode, type Ref, useId } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
@@ -47,12 +47,12 @@ export const TagChoice = ({
       aria-pressed={selected}
       onPress={onChange}
     >
-      <Cluster as="span" gap={1} wrap={false}>
+      <HStack as="span" gap={1} wrap={false}>
         {pinned && <Icon name="pin" size="sm" />}
         <Text as="span" truncate variant="label">
           {name}
         </Text>
-      </Cluster>
+      </HStack>
 
       <CountBadge
         description={description}

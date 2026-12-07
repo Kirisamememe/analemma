@@ -2,7 +2,7 @@ import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ConstrainedBox, Cluster, VStack } from "@analemma/ui/layout";
+import { ConstrainedBox, HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { articleSearch } from "./logic/article-search";
@@ -41,7 +41,7 @@ export const ArticlesPage = (): ReactNode => {
   };
 
   const actions = (
-    <Cluster gap={3}>
+    <HStack gap={3}>
       <ManageTagsLink
         href={router.buildLocation({ to: "/tags" }).href}
         label={t("tagManager.manage")}
@@ -49,7 +49,7 @@ export const ArticlesPage = (): ReactNode => {
       <Button tone="primary" icon="plus" onPress={writeArticle}>
         {t("articles.write")}
       </Button>
-    </Cluster>
+    </HStack>
   );
 
   return (

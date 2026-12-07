@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Heading, Text } from "@analemma/ui/typography";
 
@@ -40,7 +40,7 @@ const ImageInfoContent = ({ navigationError, ...image }: Props): ReactNode => {
     <>
       <VStack gap={2}>
         <Heading level={1}>{name}</Heading>
-        <Cluster align="center" gap={2}>
+        <HStack align="center" gap={2}>
           <output>
             <Badge tone={isPublished ? "success" : status.tone}>
               {t(status.badge ?? "imageDetail.published")}
@@ -51,7 +51,7 @@ const ImageInfoContent = ({ navigationError, ...image }: Props): ReactNode => {
               date: formatDateTime(locale, image.createdAt),
             })}
           </Text>
-        </Cluster>
+        </HStack>
       </VStack>
       {navigationError}
       {texts.length > 0 && <StackedInfoList items={texts} />}

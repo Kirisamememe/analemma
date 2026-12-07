@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout/cluster";
+import { HStack } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Link } from "@analemma/ui/primitives/navigation";
 
@@ -15,7 +15,7 @@ type Props = {
 /** 狭い画面ではアイコンで表示するタグ管理画面の入口。 */
 export const ManageTagsLink = ({ href, label }: Props): ReactNode => (
   <Link href={href} variant="block">
-    <Cluster
+    <HStack
       as="span"
       gap={1}
       inline
@@ -29,9 +29,9 @@ export const ManageTagsLink = ({ href, label }: Props): ReactNode => (
     >
       <Icon name="tags" />
       <span className="max-md:sr-only">{label}</span>
-      <Cluster as="span" className="max-md:hidden" gap={0} inline wrap={false}>
+      <HStack as="span" className="max-md:hidden" gap={0} inline wrap={false}>
         <Icon name="chevron-right" size="sm" />
-      </Cluster>
-    </Cluster>
+      </HStack>
+    </HStack>
   </Link>
 );

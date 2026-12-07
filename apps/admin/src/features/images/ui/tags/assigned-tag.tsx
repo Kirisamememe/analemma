@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Text } from "@analemma/ui/typography";
 
@@ -22,7 +22,7 @@ export const AssignedTag = ({
   onRemove,
   isDisabled = false,
 }: Props): ReactNode => (
-  <Cluster
+  <HStack
     as="span"
     className="max-w-full rounded-full bg-surface-muted"
     gap={0}
@@ -41,5 +41,5 @@ export const AssignedTag = ({
       isDisabled={isDisabled}
       onPress={onRemove}
     />
-  </Cluster>
+  </HStack>
 );

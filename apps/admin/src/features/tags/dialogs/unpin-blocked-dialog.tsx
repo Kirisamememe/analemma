@@ -1,6 +1,6 @@
 import { type ReactNode, useId } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Dialog } from "@analemma/ui/primitives/overlays";
 import { Text } from "@analemma/ui/typography";
@@ -39,11 +39,11 @@ export const UnpinBlockedDialog = ({
           {t("tagManager.unpinBlockedDescription")}
         </span>
       </Text>
-      <Cluster gap={2} justify="end">
+      <HStack gap={2} justify="end">
         <Button tone="primary" onPress={onClose}>
           {t("tagManager.unpinBlockedClose")}
         </Button>
-      </Cluster>
+      </HStack>
     </Dialog>
   );
 };

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { ScrollView } from "@analemma/ui/primitives/navigation/scroll/scroll-view";
 import { SnapItem } from "@analemma/ui/primitives/navigation/scroll/snap-item";
@@ -25,13 +25,13 @@ type Story = StoryObj<typeof meta>;
 export const Horizontal = {
   args: {
     children: (
-      <Cluster gap={4}>
+      <HStack gap={4}>
         {months.map((month) => (
           <Button key={month} size="sm">
             {month}
           </Button>
         ))}
-      </Cluster>
+      </HStack>
     ),
   },
 } satisfies Story;
@@ -54,13 +54,13 @@ export const Snap = {
   args: {
     snap: true,
     children: (
-      <Cluster gap={4} wrap={false}>
+      <HStack gap={4} wrap={false}>
         {months.map((month) => (
           <SnapItem key={month}>
             <Button size="sm">{month}</Button>
           </SnapItem>
         ))}
-      </Cluster>
+      </HStack>
     ),
   },
 } satisfies Story;
