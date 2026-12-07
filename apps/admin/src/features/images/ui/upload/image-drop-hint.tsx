@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { OverlayLayer } from "@analemma/ui/primitives/overlays";
 import { overlayPanel } from "@analemma/ui/primitives/overlays/overlay-panel-style";
+import { Text } from "@analemma/ui/typography";
 
 import { useTranslate } from "@/i18n/use-translate";
 

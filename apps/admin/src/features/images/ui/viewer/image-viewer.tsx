@@ -1,9 +1,10 @@
 import { type ReactNode, useRef } from "react";
 
-import { Stack, Text } from "@analemma/ui/layout";
+import { Stack } from "@analemma/ui/layout";
 import { mediaLayout } from "@analemma/ui/layout/media-layout";
 import { merge } from "@analemma/ui/merge";
 import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
+import { Text } from "@analemma/ui/typography";
 
 import { useImageGestures } from "../hooks/use-image-gestures";
 import { imageEnds } from "../logic/image-ends";

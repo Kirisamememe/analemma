@@ -1,9 +1,10 @@
 import { type ReactNode, useRef, useState } from "react";
 
 import { tagName } from "@analemma/contract";
-import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Stack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
+import { Text } from "@analemma/ui/typography";
 
 import type { AttachedTag } from "./queries/change-image-tag";
 import { RemovableTag } from "./removable-tag";

@@ -2,8 +2,8 @@ import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { type ReactNode, type RefObject, use, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Heading } from "@analemma/ui/layout";
 import { Notice } from "@analemma/ui/primitives/notice";
+import { Heading } from "@analemma/ui/typography";
 
 import { ImageViewerContext } from "./image-viewer-context";
 import { useViewerNavigation } from "./use-viewer-navigation";

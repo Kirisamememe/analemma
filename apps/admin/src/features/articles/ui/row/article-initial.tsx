@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
+import { Text } from "@analemma/ui/typography";
 
 import { initialOf } from "./logic/article-initial";
 

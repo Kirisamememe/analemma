@@ -1,9 +1,10 @@
 import { type ReactNode, useRef, useState } from "react";
 
-import { Cluster, Text } from "@analemma/ui/layout";
+import { Cluster } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { LoadingStatus } from "@analemma/ui/patterns";
 import { Spinner } from "@analemma/ui/primitives/graphics";
+import { Text } from "@analemma/ui/typography";
 
 import {
   type DeliveryImages,

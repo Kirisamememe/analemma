@@ -1,7 +1,8 @@
 import { type ReactNode, useRef } from "react";
 
-import { Cluster, Heading, Stack } from "@analemma/ui/layout";
+import { Cluster, Stack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
+import { Heading } from "@analemma/ui/typography";
 
 import { useKinds } from "./hooks/use-kinds";
 import { KindRefreshNotice } from "./kind-refresh-notice";

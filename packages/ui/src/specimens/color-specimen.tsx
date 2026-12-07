@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { Heading, Text } from "@analemma/ui/layout";
 import { tv } from "@analemma/ui/tv";
+import { Heading, Text } from "@analemma/ui/typography";
 
 const swatch = tv({
   base: "size-control shrink-0 rounded-control outline -outline-offset-1 outline-fg/10",

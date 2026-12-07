@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Text } from "@analemma/ui/layout/text";
+import { Text } from "@analemma/ui/typography";
 
 const meta = {
-  title: "layout/Text",
+  title: "typography/Text",
   component: Text,
   args: { children: "この管理画面に登録したパスキーを使います。" },
   parameters: { stage: "fill" },

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { Stack } from "@analemma/ui/layout/stack";
-import { Text } from "@analemma/ui/layout/text";
+import { Text } from "@analemma/ui/typography";
 
 const ITEMS = (
   <>

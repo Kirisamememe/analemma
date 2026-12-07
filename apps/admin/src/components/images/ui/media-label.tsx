@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
+import { Text } from "@analemma/ui/typography";
 
 /** 画像の上に重ねるラベルに渡す値。 */
 type Props = {

@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
-import { type TypographyRole, typography } from "@analemma/ui/typography";
+import { Text, type TypographyRole, typography } from "@analemma/ui/typography";
 
 const isRole = (name: string): name is TypographyRole =>
   name in typography.variants.role;

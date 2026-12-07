@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Stack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
+import { Text } from "@analemma/ui/typography";
 
 import {
   type DeliveryImages,

@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
-import { Heading, Stack } from "@analemma/ui/layout";
+import { Stack } from "@analemma/ui/layout";
 import { ReorderableList } from "@analemma/ui/primitives/collections";
+import { Heading } from "@analemma/ui/typography";
 
 import { TransitionItem } from "@/components/action-list/ui/transition-item";
 import { tagTransitionName } from "@/features/tags/logic/apply-tag-change";

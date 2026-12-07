@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
+import { Text } from "@analemma/ui/typography";
 
 import { type MessageKey, useTranslate } from "@/i18n/use-translate";
 

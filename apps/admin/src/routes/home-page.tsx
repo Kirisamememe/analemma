@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Center } from "@analemma/ui/layout";
+import { ConstrainedBox } from "@analemma/ui/layout";
 
 import { PageHeader } from "@/components/page-header/ui/page-header";
 
@@ -10,8 +10,8 @@ export const HomePage = (): ReactNode => {
   const { t } = useTranslation();
 
   return (
-    <Center width="page">
+    <ConstrainedBox width="page">
       <PageHeader title={t("home.title")} />
-    </Center>
+    </ConstrainedBox>
   );
 };

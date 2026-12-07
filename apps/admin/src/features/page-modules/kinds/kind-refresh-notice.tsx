@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Text } from "@analemma/ui/layout";
+import { Cluster } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Notice } from "@analemma/ui/primitives/notice";
+import { Text } from "@analemma/ui/typography";
 
 import type { QueryRetry } from "@/api/server-state/server-state";
 import { useTranslate } from "@/i18n/use-translate";

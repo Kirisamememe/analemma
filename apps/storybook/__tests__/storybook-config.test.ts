@@ -74,8 +74,8 @@ const ALIASED_MODULES = [
     file: "../../admin/src/i18n/locales.ts",
   },
   {
-    request: "@analemma/ui/layout/center",
-    file: "../../../packages/ui/src/layout/center.tsx",
+    request: "@analemma/ui/layout/constrained-box",
+    file: "../../../packages/ui/src/layout/constrained-box.tsx",
   },
 ] as const;
 

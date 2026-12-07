@@ -1,7 +1,8 @@
 import { type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Center, Stack, Text } from "@analemma/ui/layout";
+import { ConstrainedBox, Stack } from "@analemma/ui/layout";
+import { Text } from "@analemma/ui/typography";
 
 import { useBlockingStatus } from "@/components/blocking-status";
 import { RouteLink } from "@/routes/navigation/route-link";
@@ -31,7 +32,7 @@ export const EditorFrame = ({ children }: Props): ReactNode => {
   };
 
   return (
-    <Center width="nestedForm">
+    <ConstrainedBox width="nestedForm">
       <Stack gap={3}>
         <Text variant="caption">
           <RouteLink ref={bindBackLink} to="/page-modules" variant="back">
@@ -40,6 +41,6 @@ export const EditorFrame = ({ children }: Props): ReactNode => {
         </Text>
         {children}
       </Stack>
-    </Center>
+    </ConstrainedBox>
   );
 };

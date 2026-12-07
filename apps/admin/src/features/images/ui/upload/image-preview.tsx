@@ -1,7 +1,8 @@
 import { memo, type ReactNode } from "react";
 
-import { Cluster, Text } from "@analemma/ui/layout";
+import { Cluster } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
+import { Text } from "@analemma/ui/typography";
 
 import { useImagePreview } from "./hooks/use-image-preview";
 

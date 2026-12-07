@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
-import { Stack, Text } from "@analemma/ui/layout";
+import { Stack } from "@analemma/ui/layout";
 import { Notice } from "@analemma/ui/primitives/notice";
+import { Text } from "@analemma/ui/typography";
 
 import type { ImageUpload } from "@/features/images/upload/logic/image-uploads";
 import { uploadNotice } from "@/features/images/upload/logic/upload-notice";

@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Text } from "@analemma/ui/layout";
+import { Cluster } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Dialog } from "@analemma/ui/primitives/overlays";
+import { Text } from "@analemma/ui/typography";
 
 import type { LeaveConfirmation } from "@/api/use-leave-confirmation";
 import { useTranslate } from "@/i18n/use-translate";

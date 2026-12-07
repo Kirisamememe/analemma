@@ -2,7 +2,8 @@ import type { ReactNode, Ref } from "react";
 
 import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
-import { typography } from "@analemma/ui/typography";
+
+import { typography } from "./styles";
 
 const heading = tv({ base: "wrap-anywhere" });
 

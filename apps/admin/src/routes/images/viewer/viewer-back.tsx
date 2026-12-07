@@ -1,7 +1,7 @@
 import type { ReactNode, RefObject } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Text } from "@analemma/ui/layout";
+import { Text } from "@analemma/ui/typography";
 
 import { RouteLink } from "@/routes/navigation/route-link";
 

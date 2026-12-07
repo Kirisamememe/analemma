@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
 import { Dialog } from "@analemma/ui/primitives/overlays";
+import { Text } from "@analemma/ui/typography";
 
 import { useIssueDeployToken } from "@/features/deploy-tokens/issue/hooks/use-issue-deploy-token";
 import { IssueForm } from "@/features/deploy-tokens/issue/issue-form";

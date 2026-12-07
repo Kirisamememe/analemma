@@ -1,7 +1,8 @@
 import { memo, type ReactNode } from "react";
 
-import { Cluster, Heading, Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Stack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
+import { Heading, Text } from "@analemma/ui/typography";
 
 import { toShotInfo } from "./logic/shot-info";
 

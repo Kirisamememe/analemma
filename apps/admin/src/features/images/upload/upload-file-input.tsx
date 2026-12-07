@@ -1,9 +1,10 @@
 import { type ChangeEvent, type ReactNode, useId, useRef } from "react";
 
 import { PHOTO_MAX_BYTES } from "@analemma/contract";
-import { Stack, Text } from "@analemma/ui/layout";
+import { Stack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
+import { Text } from "@analemma/ui/typography";
 
 import { formatFileSize } from "@/features/images/upload/logic/upload-view";
 import { useLocale, useTranslate } from "@/i18n/use-translate";

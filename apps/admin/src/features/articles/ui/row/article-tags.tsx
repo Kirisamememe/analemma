@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Stack } from "@analemma/ui/layout";
 import { type ClassName, merge } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
+import { Text } from "@analemma/ui/typography";
 
 import type { ArticleTag } from "../logic/pinned-tags";
 import { PinnedTag } from "../pinned-tag";

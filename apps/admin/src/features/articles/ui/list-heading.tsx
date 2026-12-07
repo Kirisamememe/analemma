@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Heading, Text } from "@analemma/ui/layout";
+import { Cluster } from "@analemma/ui/layout";
+import { Heading, Text } from "@analemma/ui/typography";
 
 type Props = {
   /** 見出しの ID(まとまりの名前として参照する)。 */

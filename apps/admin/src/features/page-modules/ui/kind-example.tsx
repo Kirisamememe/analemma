@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { Stack, Text } from "@analemma/ui/layout";
+import { Stack } from "@analemma/ui/layout";
+import { Text } from "@analemma/ui/typography";
 
 import { useTranslate } from "@/i18n/use-translate";
 

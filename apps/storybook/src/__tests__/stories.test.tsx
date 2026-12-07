@@ -66,11 +66,9 @@ import * as routesPageModuleEditor from "../routes/page-modules/page-module-edit
 import * as routesPageModulesPage from "../routes/page-modules/page-modules-page.stories";
 import * as routesSecurityPage from "../routes/security-page.stories";
 import * as routesTagsPage from "../routes/tags/tags-page.stories";
-import * as layoutCenter from "../ui/layout/center.stories";
 import * as layoutCluster from "../ui/layout/cluster.stories";
-import * as layoutHeading from "../ui/layout/heading.stories";
+import * as layoutConstrainedBox from "../ui/layout/constrained-box.stories";
 import * as layoutStack from "../ui/layout/stack.stories";
-import * as layoutText from "../ui/layout/text.stories";
 import * as primitivesBadge from "../ui/primitives/badge.stories";
 import * as primitivesButton from "../ui/primitives/button.stories";
 import * as primitivesReorderableList from "../ui/primitives/collections/reorderable-list.stories";
@@ -110,6 +108,8 @@ import * as primitivesSeparator from "../ui/primitives/separator.stories";
 import * as primitivesVisuallyHidden from "../ui/primitives/visually-hidden.stories";
 import * as specimensColors from "../ui/specimens/colors.stories";
 import * as specimensTypography from "../ui/specimens/typography.stories";
+import * as typographyHeading from "../ui/typography/heading.stories";
+import * as typographyText from "../ui/typography/text.stories";
 
 const MODULES = {
   "components/list-filters/filter-popover.stories.tsx": filterPopover,
@@ -178,14 +178,14 @@ const MODULES = {
   "routes/images/images-page.stories.ts": routesImagesPage,
   "routes/articles/articles-page.stories.ts": routesArticlesPage,
   "components/shell/ui/app-shell.stories.tsx": layoutAppShell,
-  "ui/layout/center.stories.tsx": layoutCenter,
+  "ui/layout/constrained-box.stories.tsx": layoutConstrainedBox,
   "ui/layout/cluster.stories.tsx": layoutCluster,
-  "ui/layout/heading.stories.ts": layoutHeading,
+  "ui/typography/heading.stories.ts": typographyHeading,
   "components/shell/ui/page-transition.stories.tsx": layoutPageTransition,
   "features/page-modules/ui/kind-guide.stories.ts": pageModuleKindGuide,
   "components/action-list/ui/action-list.stories.tsx": collectionsActionList,
   "ui/layout/stack.stories.tsx": layoutStack,
-  "ui/layout/text.stories.ts": layoutText,
+  "ui/typography/text.stories.ts": typographyText,
   "components/states/ui/empty-state.stories.tsx": componentsEmptyState,
   "components/states/ui/error-state.stories.tsx": patternsErrorState,
   "components/states/ui/loading-state.stories.ts": patternsLoadingState,

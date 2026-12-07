@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Text } from "@analemma/ui/layout/text";
 import { Button } from "@analemma/ui/primitives/button";
+import { Text } from "@analemma/ui/typography";
 
 import { ActionList } from "@/components/action-list/ui/action-list";
 import { ActionListRow } from "@/components/action-list/ui/action-list-row";

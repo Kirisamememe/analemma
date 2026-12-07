@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Center, Stack, Text } from "@analemma/ui/layout";
+import { ConstrainedBox, Stack } from "@analemma/ui/layout";
 import { NavButton, NavSelect } from "@analemma/ui/primitives/navigation";
+import { Text } from "@analemma/ui/typography";
 
 import { PageHeader } from "@/components/page-header/ui/page-header";
 import { AppShell } from "@/components/shell/ui/app-shell";
@@ -66,12 +67,12 @@ const meta = {
   decorators: [
     (Story) => (
       <AppShell nav={<Story />}>
-        <Center width="page">
+        <ConstrainedBox width="page">
           <Stack>
             <PageHeader title="セキュリティ" />
             <Text>ログインに使うパスキーとセッションを管理します。</Text>
           </Stack>
-        </Center>
+        </ConstrainedBox>
       </AppShell>
     ),
   ],

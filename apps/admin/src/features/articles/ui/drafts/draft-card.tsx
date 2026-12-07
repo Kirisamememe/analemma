@@ -1,6 +1,6 @@
 import { memo, type ReactNode, useRef } from "react";
 
-import { Cluster, Heading, Stack, Text } from "@analemma/ui/layout";
+import { Cluster, Stack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Link } from "@analemma/ui/primitives/navigation";
@@ -8,6 +8,7 @@ import {
   ActionMenu,
   type ActionMenuItem,
 } from "@analemma/ui/primitives/overlays";
+import { Heading, Text } from "@analemma/ui/typography";
 
 import { CoverImage } from "../cover-image";
 import { coverSourceOf } from "../logic/cover-source";

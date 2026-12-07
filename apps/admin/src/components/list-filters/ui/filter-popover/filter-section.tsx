@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
-import { Stack, Text } from "@analemma/ui/layout";
+import { Stack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
+import { Text } from "@analemma/ui/typography";
 
 type Props = {
   /** まとまりの上に出す見出し(読み上げでは、中の操作の名前が伝える)。 */

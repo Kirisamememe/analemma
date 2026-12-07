@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Text } from "@analemma/ui/layout";
+import { Cluster } from "@analemma/ui/layout";
 import { LoadingStatus } from "@analemma/ui/patterns";
 import { Spinner } from "@analemma/ui/primitives/graphics";
+import { Text } from "@analemma/ui/typography";
 
 /** 読み込み中の案内に渡す値。 */
 type Props = {

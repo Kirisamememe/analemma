@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useId, useState } from "react";
 
-import { Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Form } from "@analemma/ui/primitives/form";
 import { TextArea } from "@analemma/ui/primitives/form-fields";
@@ -10,6 +9,7 @@ import {
   ModalActions,
   ModalSection,
 } from "@analemma/ui/primitives/overlays";
+import { Text } from "@analemma/ui/typography";
 
 /** `EditModal` に渡す値。 */
 type EditModalProps = {

@@ -208,6 +208,7 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
     uiImports([...REACT, ...REACT_ARIA, "lucide-react"], PRIMITIVE_LAYERS),
   ),
   inUi("layout/**/*.{ts,tsx}", uiImports(REACT, LAYOUT_LAYERS)),
+  inUi("typography/**/*.{ts,tsx}", uiImports(REACT, LAYOUT_LAYERS)),
   inUi("tv.ts", uiImports([...REACT, "tailwind-variants/config"])),
   {
     files: [
