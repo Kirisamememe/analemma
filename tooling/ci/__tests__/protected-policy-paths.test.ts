@@ -48,7 +48,7 @@ const runPolicyCli = (cwd: string, args: readonly string[]) =>
   spawnSync("bun", [SCRIPT, ...args], { cwd, encoding: "utf8" });
 
 describe("保護対象ファイルの判定", () => {
-  test("AGENTS.md・CLAUDE.md・lint・commitlint・structure・git-hooks・ci・workflows を検出すること", () => {
+  test("AGENTS.md・CLAUDE.md・lint・commitlint・structure・git-hooks・ci・workflows・packages/ui を検出すること", () => {
     const paths = [
       "AGENTS.md",
       "CLAUDE.md",
@@ -64,6 +64,9 @@ describe("保護対象ファイルの判定", () => {
       "tooling/ci/protected-policy-paths.ts",
       "tooling/ci/check-pull-request-messages.ts",
       ".github/workflows/check.yml",
+      "packages/ui/src/primitives/button.tsx",
+      "packages/ui/src/primitives/actions/dashed-button.tsx",
+      "packages/ui/src/theme.css",
     ];
 
     expect(findProtectedPolicyPaths(paths)).toEqual(paths.toSorted());
@@ -74,6 +77,7 @@ describe("保護対象ファイルの判定", () => {
       "DECISIONS.md",
       "GLOSSARY.md",
       "README.md",
+      "packages/contract/src/index.ts",
       "apps/server/src/features/articles/reading/list-articles.ts",
       "apps/admin/src/routes/home-page.tsx",
       "tooling/review/prompts/architecture.md",
@@ -85,13 +89,17 @@ describe("保護対象ファイルの判定", () => {
 });
 
 describe("保護対象ファイル検出 CLI", () => {
-  test("保護対象ファイルの通常変更・リネーム移動・削除を検出すること", () => {
+  test("保護対象ファイルの通常変更・リネーム移動・新規追加を検出すること", () => {
     withTempRepo((cwd, base) => {
       writeAt(join(cwd, "AGENTS.md"), "# updated\n");
+      writeAt(
+        join(cwd, "packages/ui/src/primitives/new-button.tsx"),
+        "export const NewButton = () => null;\n",
+      );
       mkdirSync(join(cwd, "notes"), { recursive: true });
       runGit(cwd, ["mv", "tooling/lint/rule.mjs", "notes/moved-rule.mjs"]);
       runGit(cwd, ["add", "-A"]);
-      runGit(cwd, ["commit", "-m", "edit and move"]);
+      runGit(cwd, ["commit", "-m", "edit, add and move"]);
 
       const head = runGit(cwd, ["rev-parse", "HEAD"]);
       const result = runPolicyCli(cwd, ["--base", base, "--head", head]);
@@ -99,6 +107,7 @@ describe("保護対象ファイル検出 CLI", () => {
       expect(result.status).toBe(0);
       expect(result.stdout.trim().split("\n")).toEqual([
         "AGENTS.md",
+        "packages/ui/src/primitives/new-button.tsx",
         "tooling/lint/rule.mjs",
       ]);
     });
