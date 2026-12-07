@@ -226,4 +226,42 @@ describe("管理画面の縦の並べ方", () => {
       ),
     ).toEqual(expected);
   });
+
+  test("管理画面の ui/ では max-*・@max-*・名前付き container query・@container 定義を止め、max-w-full や無名 @sm/@md は許すこと", () => {
+    const expected: Expected[] = [
+      [3, "@container の定義は"],
+      [4, "@container の定義は"],
+      [5, "レスポンシブはモバイルファースト"],
+      [6, "レスポンシブはモバイルファースト"],
+      [7, "名前付きの container query"],
+    ];
+
+    expect(
+      diagnosticsOf(
+        {
+          file: "invalid/apps/admin/src/features/pages/ui/responsive-queries.tsx",
+          rule: RESTRICTED,
+        },
+        expected,
+      ),
+    ).toEqual(expected);
+  });
+
+  test("packages/ui では container query・@container・max-* を止めること", () => {
+    const expected: Expected[] = [
+      [3, "@container の定義は"],
+      [4, "container query(@sm:・@md:)は管理画面側の責務"],
+      [5, "レスポンシブはモバイルファースト"],
+    ];
+
+    expect(
+      diagnosticsOf(
+        {
+          file: "invalid/packages/ui/src/layout/responsive-queries.tsx",
+          rule: RESTRICTED,
+        },
+        expected,
+      ),
+    ).toEqual(expected);
+  });
 });
