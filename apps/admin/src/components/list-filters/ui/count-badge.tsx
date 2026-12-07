@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
+import { Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
-import { typography } from "@analemma/ui/typography";
 
 type Props = {
   /** 読み上げの説明からバッジを参照する ID。 */
@@ -23,17 +23,19 @@ export const CountBadge = ({
   inverted = false,
 }: Props): ReactNode => (
   <>
-    <span
-      aria-hidden="true"
+    <Text
+      aria-hidden
+      as="span"
       className={merge(
         "inline-flex min-w-5 items-center justify-center rounded-full px-1.5",
         "bg-current/15 tabular-nums",
-        typography({ role: "count" }),
-        inverted ? "text-on-primary/80" : "text-fg-muted",
+        inverted && "text-on-primary/80",
       )}
+      tone={inverted ? "default" : "muted"}
+      variant="count"
     >
       {count}
-    </span>
+    </Text>
     <VisuallyHidden id={id}>{description}</VisuallyHidden>
   </>
 );

@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
-import { typography } from "@analemma/ui/typography";
+import { Cluster, Heading, Text } from "@analemma/ui/layout";
 
 type Props = {
   /** 見出しの ID(まとまりの名前として参照する)。 */
@@ -23,39 +22,23 @@ export const ListHeading = ({
   year,
   count,
   aside,
-}: Props): ReactNode => {
-  const role = year ? "page" : "section";
-
-  return (
-    <Cluster align="baseline" className="min-w-0 gap-x-2 gap-y-1" gap={0}>
-      <h2
-        className={typography({
-          role,
-          numeric: year,
-          className: "wrap-anywhere",
-        })}
-        id={id}
-      >
-        {title}
-      </h2>
-      <span
-        className={typography({
-          role: "caption",
-          className: "text-fg-muted tabular-nums",
-        })}
-      >
-        {count}
-      </span>
-      {aside !== undefined && (
-        <span
-          className={typography({
-            role: "caption",
-            className: "ms-auto text-fg-muted",
-          })}
-        >
-          {aside}
-        </span>
-      )}
-    </Cluster>
-  );
-};
+}: Props): ReactNode => (
+  <Cluster align="baseline" className="min-w-0" gapX={2} gapY={1}>
+    <Heading
+      id={id}
+      level={2}
+      numeric={year}
+      variant={year ? "page" : "section"}
+    >
+      {title}
+    </Heading>
+    <Text as="span" className="tabular-nums" tone="muted" variant="caption">
+      {count}
+    </Text>
+    {aside !== undefined && (
+      <Text as="span" className="ms-auto" tone="muted" variant="caption">
+        {aside}
+      </Text>
+    )}
+  </Cluster>
+);

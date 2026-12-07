@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { Stack, Text } from "@analemma/ui/layout";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
-import { typography } from "@analemma/ui/typography";
 
 import {
   formatDayNumber,
@@ -23,26 +22,12 @@ export const ArticleDate = ({ datetime }: Props): ReactNode => {
   return (
     <time className="block w-8 shrink-0" dateTime={datetime}>
       <Stack as="span" gap={0}>
-        <span
-          aria-hidden="true"
-          className={typography({
-            role: "caption",
-            numeric: true,
-            className: "text-fg-muted",
-          })}
-        >
+        <Text aria-hidden as="span" numeric tone="muted" variant="caption">
           {formatMonth(locale, datetime)}
-        </span>
-        <span
-          aria-hidden="true"
-          className={typography({
-            role: "section",
-            numeric: true,
-            className: "text-fg-muted",
-          })}
-        >
+        </Text>
+        <Text aria-hidden as="span" numeric tone="muted" variant="section">
           {formatDayNumber(locale, datetime)}
-        </span>
+        </Text>
       </Stack>
       <VisuallyHidden>{formatMonthDay(locale, datetime)}</VisuallyHidden>
     </time>

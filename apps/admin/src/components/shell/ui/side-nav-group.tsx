@@ -1,8 +1,7 @@
 import { type ReactNode, useId } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { Stack, Text } from "@analemma/ui/layout";
 import { NavLink, type NavLinkProps } from "@analemma/ui/primitives/navigation";
-import { typography } from "@analemma/ui/typography";
 
 /** ナビのリンクの行き先と文言。 */
 type SideNavItem = {
@@ -37,15 +36,14 @@ export const SideNavGroup = ({
   return (
     <Stack gap={2}>
       {heading !== undefined && (
-        <p
-          className={typography({
-            role: "caption-bold",
-            className: "px-3 text-fg-muted",
-          })}
+        <Text
+          className="px-3"
           id={headingId}
+          tone="muted"
+          variant="caption-bold"
         >
           {heading}
-        </p>
+        </Text>
       )}
       <Stack
         aria-labelledby={heading === undefined ? undefined : headingId}

@@ -4,7 +4,6 @@ import { Cluster, Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
 import { ScrollView, SnapItem } from "@analemma/ui/primitives/navigation";
-import { typography } from "@analemma/ui/typography";
 
 import { useCarouselSelection } from "./hooks/use-carousel-selection";
 import { ImagePreview } from "./image-preview";
@@ -140,14 +139,13 @@ export const ImageCarousel = ({
             isDisabled={index === 0}
             onPress={selectPrevious}
           />
-          <span
-            className={merge(
-              "min-w-10 text-center tabular-nums trim-cap-height",
-              typography({ role: "label" }),
-            )}
+          <Text
+            as="span"
+            className="min-w-10 text-center tabular-nums trim-cap-height"
+            variant="label"
           >
             {position(index + 1, images.length)}
-          </span>
+          </Text>
           <Button
             aria-label={next}
             size="sm"

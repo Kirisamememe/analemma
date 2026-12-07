@@ -1,9 +1,8 @@
 import { type ReactNode, useState } from "react";
 
-import { Cluster } from "@analemma/ui/layout/cluster";
+import { Cluster, Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
-import { typography } from "@analemma/ui/typography";
 
 import { summaryParts } from "@/components/list-filters/logic/summary-parts";
 
@@ -104,10 +103,10 @@ export const FilterSummary = ({ items, activeLabel }: Props): ReactNode => {
           <span className="h-3 separator-s" />
         </Cluster>
       ) : (
-        <span
-          className={merge(
-            active && [typography({ role: "caption-bold" }), "text-fg"],
-          )}
+        <Text
+          as="span"
+          className={merge(active && "text-fg")}
+          variant={active ? "caption-bold" : "caption"}
         >
           {item.label}
           {item.detail !== undefined && (
@@ -117,7 +116,7 @@ export const FilterSummary = ({ items, activeLabel }: Props): ReactNode => {
             </>
           )}
           {active && <VisuallyHidden>{` ${activeLabel}`}</VisuallyHidden>}
-        </span>
+        </Text>
       );
 
     return (
@@ -132,14 +131,15 @@ export const FilterSummary = ({ items, activeLabel }: Props): ReactNode => {
   });
 
   return (
-    <span
+    <Text
+      as="span"
+      className="block min-w-0"
       ref={animate}
-      className={merge(
-        typography({ role: "caption" }),
-        "block min-w-0 truncate text-fg-muted",
-      )}
+      tone="muted"
+      truncate
+      variant="caption"
     >
       {entries}
-    </span>
+    </Text>
   );
 };

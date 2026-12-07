@@ -250,6 +250,13 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
     rules: { "react/no-multi-comp": "error" },
   },
   {
+    files: ["**/apps/admin/src/**/*.tsx"],
+    excludeFiles: ["**/__tests__/**", "**/apps/admin/src/testing/**"],
+    rules: {
+      "project/no-raw-typography": "error",
+    },
+  },
+  {
     files: adminSources("**/*.tsx"),
     excludeFiles: ["**/__tests__/**", "**/apps/admin/src/testing/**"],
     rules: {

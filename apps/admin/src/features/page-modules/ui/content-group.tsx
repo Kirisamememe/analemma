@@ -1,8 +1,6 @@
 import { useId, type ReactNode } from "react";
 
 import { Cluster, Text } from "@analemma/ui/layout";
-import { merge } from "@analemma/ui/merge";
-import { typography } from "@analemma/ui/typography";
 
 import { Branch } from "./branch";
 import { ContentFieldset } from "./content-fieldset";
@@ -54,16 +52,15 @@ export const ContentGroup = ({
         wrap={false}
       >
         <GroupMarker kind={kind} inGroup={inGroup} invalid={invalid} />
-        <span
+        <Text
+          as="span"
+          className="self-center"
           id={titleId}
-          className={merge(
-            "self-center wrap-anywhere",
-            invalid && "text-danger",
-            typography({ role: "section" }),
-          )}
+          tone={invalid ? "danger" : "default"}
+          variant="section"
         >
           {label}
-        </span>
+        </Text>
       </Cluster>
       <Cluster
         align="stretch"

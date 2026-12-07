@@ -1,6 +1,6 @@
 import { type ReactNode, useId } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { Stack, Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { typography } from "@analemma/ui/typography";
 
@@ -18,14 +18,10 @@ export const TokenValue = ({ label, value }: Props): ReactNode => {
 
   return (
     <Stack gap={1.5}>
-      <label
-        className={merge(
-          "wrap-anywhere text-fg",
-          typography({ role: "label" }),
-        )}
-        htmlFor={id}
-      >
-        {label}
+      <label className="text-fg" htmlFor={id}>
+        <Text as="span" variant="label">
+          {label}
+        </Text>
       </label>
       <textarea
         className={merge(
