@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 
-import { Cluster, Text } from "@analemma/ui/layout";
+import { Cluster, Stack, Text } from "@analemma/ui/layout";
 
 import { Branch } from "./branch";
 import { ContentFieldset } from "./content-fieldset";
@@ -67,10 +67,10 @@ export const ContentGroup = ({
         wrap={false}
       >
         <span aria-hidden="true" className={nestGeometry.indentColumn()} />
-        <div className="min-w-0 grow">
+        <Stack className="grow" gap={0}>
           {message}
           {children}
-        </div>
+        </Stack>
       </Cluster>
     </ContentFieldset>
   );

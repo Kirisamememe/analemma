@@ -99,13 +99,13 @@ const DraftCardContent = ({
       wrap={false}
     >
       <Stack
-        className={["min-w-0 grow @lg/drafts:min-h-44", "ps-4 pe-3 pt-3 pb-4"]}
+        className={["grow @lg/drafts:min-h-44", "ps-4 pe-3 pt-3 pb-4"]}
         gap={2}
       >
         <div className="grid grid-cols-1 items-center gap-2">
           <Text
             as="span"
-            className="col-start-1 row-start-1 min-w-0"
+            className="col-start-1 row-start-1"
             tone="muted"
             truncate
             variant="caption"
@@ -141,7 +141,7 @@ const DraftCardContent = ({
         >
           {draft.opening}
         </Text>
-        <Cluster className="mt-auto min-h-5 min-w-0 pt-1" gap={1}>
+        <Cluster className="mt-auto min-h-5 pt-1" gap={1}>
           {pinned.map((tag) => (
             <PinnedTag key={tag.id} name={tag.name} />
           ))}

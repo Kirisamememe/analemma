@@ -127,7 +127,7 @@ export const FilterSummary = ({ items, activeLabel }: Props): ReactNode => {
   return (
     <Text
       as="span"
-      className="block min-w-0"
+      className="block"
       ref={animate}
       tone="muted"
       truncate

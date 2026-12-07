@@ -107,12 +107,7 @@ export const READABLE_VARIABLES = [
 ] as const;
 
 /** 画面のコード(ui/ の外)が書いてよい class。 */
-export const SCREEN_CLASSES = [
-  "grow",
-  "shrink-0",
-  "min-w-0",
-  "truncate",
-] as const;
+export const SCREEN_CLASSES = ["grow", "shrink-0", "truncate"] as const;
 
 const COLORS = Object.keys(COLOR_USAGE).toSorted(
   (left, right) => right.length - left.length,
@@ -255,6 +250,12 @@ const FLEX: Restriction = {
     "横に並べるときは、flex を書かずに Cluster(@analemma/ui/layout)を使います。",
 };
 
+const MIN_WIDTH_ZERO: Restriction = {
+  pattern: "^(?:[^:]+:)*min-w-0$",
+  message:
+    "min-w-0 は Stack・Cluster・Text(truncate)・Fieldset が持つため管理画面では書きません。幅の上限が必要なら max-w-full を使います。",
+};
+
 const restrictClasses = (
   restrict: readonly Restriction[],
 ): [AllowWarnDeny, RestrictOptions] => ["error", { restrict }];
@@ -270,7 +271,9 @@ const uiClassRestrictions = (file: string): readonly Restriction[] => [
     ? []
     : [LINE_STRONG_OUTSIDE_PRIMITIVES]),
   borderRestriction(BORDER_CLASSES[file]),
-  ...(file.startsWith(UI_SOURCE) ? [] : [PLAIN_SR_ONLY, FLEX_COLUMN, FLEX]),
+  ...(file.startsWith(UI_SOURCE)
+    ? []
+    : [PLAIN_SR_ONLY, FLEX_COLUMN, FLEX, MIN_WIDTH_ZERO]),
 ];
 
 const ADMIN_UI = [

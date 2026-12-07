@@ -62,7 +62,7 @@ export const LoadingState = (props: Props): ReactNode => {
       {ROWS.map((index) =>
         props.layout === "list" ? (
           <Cluster as="span" gap={4} justify="between" key={index} wrap={false}>
-            <Stack as="span" className="min-w-0 grow" gap={1}>
+            <Stack as="span" className="grow" gap={1}>
               <Skeleton shape="text" width="md" />
               <Skeleton shape="caption" width="lg" />
             </Stack>

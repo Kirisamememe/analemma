@@ -149,11 +149,11 @@ export const ImageTileBody = ({
         )}
       </ImageTileFrame>
       <Stack as="span" className="w-0 min-w-full" gap={0}>
-        <Cluster as="span" className="min-w-0" gap={2}>
+        <Cluster as="span" gap={2}>
           <Text
             as="span"
             className={merge(
-              "w-8 max-w-fit min-w-0 grow",
+              "w-8 max-w-fit grow",
               singleChoice && "group-has-checked:text-success",
             )}
             title={title ?? undefined}

@@ -50,7 +50,7 @@ export const Fieldset = ({
     aria-hidden={ariaHidden}
     aria-label={ariaLabel}
     aria-labelledby={labelledBy}
-    className={merge("min-w-0", className)}
+    className={merge(className)}
     data-invalid={isInvalid === true ? true : undefined}
     disabled={isDisabled}
     id={id}

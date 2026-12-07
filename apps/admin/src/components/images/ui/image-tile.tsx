@@ -107,7 +107,7 @@ export const ImageTile = ({
     <li
       ref={ref}
       className={merge(
-        "min-w-0 grow-(--media-aspect)",
+        "max-w-full grow-(--media-aspect)",
         linked && "motion-safe:image-tile-enter-animation",
       )}
       style={{ "--media-aspect": String(aspect) }}

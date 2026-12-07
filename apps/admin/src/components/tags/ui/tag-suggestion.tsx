@@ -46,12 +46,7 @@ const SuggestionContent = ({
       }}
     >
       <Icon name={selected === true ? "check" : mark} size="sm" />
-      <Text
-        as="span"
-        className="min-w-0 grow text-start"
-        truncate
-        variant="label"
-      >
+      <Text as="span" className="grow text-start" truncate variant="label">
         {name}
       </Text>
       <Text as="span" id={description} variant="caption" tone="muted">

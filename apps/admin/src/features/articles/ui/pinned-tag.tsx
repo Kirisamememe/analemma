@@ -18,7 +18,7 @@ export const PinnedTag = ({ name }: Props): ReactNode => (
     wrap={false}
   >
     <Icon name="pin" size="xs" />
-    <Text as="span" className="min-w-0" truncate variant="caption">
+    <Text as="span" truncate variant="caption">
       {name}
     </Text>
   </Cluster>

@@ -209,4 +209,21 @@ describe("管理画面の縦の並べ方", () => {
       ),
     ).toEqual(expected);
   });
+
+  test("ui/ では、variant の有無にかかわらず min-w-0 に診断を出すこと", () => {
+    const expected: Expected[] = [
+      [2, "min-w-0 は Stack"],
+      [3, "min-w-0 は Stack"],
+    ];
+
+    expect(
+      diagnosticsOf(
+        {
+          file: "invalid/apps/admin/src/features/pages/ui/min-width-zero.tsx",
+          rule: RESTRICTED,
+        },
+        expected,
+      ),
+    ).toEqual(expected);
+  });
 });

@@ -36,7 +36,7 @@ export const SideNav = ({
   const [isOpen, setIsOpen] = useState(false);
 
   const heading = (
-    <p className="inline-flex min-w-0 items-center">
+    <p className="inline-flex items-center">
       <AppLogo />
       <VisuallyHidden>{appName}</VisuallyHidden>
     </p>

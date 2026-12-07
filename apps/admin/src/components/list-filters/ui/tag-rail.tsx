@@ -118,7 +118,7 @@ export const TagRail = ({
       ref={attach}
       wrap={expanded}
       className={merge(
-        "relative -mx-1 min-w-0 p-1 @max-sm:gap-1",
+        "relative -mx-1 p-1 @max-sm:gap-1",
         !expanded && "overflow-x-clip",
       )}
     >

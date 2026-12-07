@@ -20,7 +20,7 @@ export const CheckboxControl = ({ label, requiredLabel }: Props): ReactNode => (
     className={typography({
       role: "label",
       className:
-        "group flex items-start gap-2 py-0.5 text-fg is-disabled:state-disabled",
+        "group flex items-start gap-2 py-0.5 wrap-anywhere text-fg is-disabled:state-disabled",
     })}
   >
     <span aria-hidden="true" className="flex h-5 shrink-0 items-center">
@@ -28,9 +28,7 @@ export const CheckboxControl = ({ label, requiredLabel }: Props): ReactNode => (
         <CheckMark />
       </span>
     </span>
-    {label !== undefined && (
-      <span className="min-w-0 wrap-anywhere">{label}</span>
-    )}
+    {label}
     {requiredLabel !== undefined && (
       <NecessityBadge necessity="required">{requiredLabel}</NecessityBadge>
     )}

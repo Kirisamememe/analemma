@@ -38,7 +38,7 @@ export const ImageRowsPlaceholder = ({ label }: Props): ReactNode => (
     >
       {PLACEHOLDERS.map(({ key, aspect }) => (
         <li
-          className="min-w-0 grow-(--media-aspect)"
+          className="max-w-full grow-(--media-aspect)"
           key={key}
           style={{ "--media-aspect": String(aspect) }}
         >
