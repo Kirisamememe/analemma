@@ -21,10 +21,12 @@
     "entry": [
       "apps/admin/src/preferences/boot.ts",
       "packages/ui/test-setup/*.ts",
-      "tooling/git-hooks/*.ts",
+      "tooling/git-hooks/commit-msg.ts",
+      "tooling/git-hooks/pre-commit.ts",
       "tooling/hooks/*.ts",
-      "tooling/structure/**/*.ts",
-      "tooling/dependencies/*.ts",
+      "tooling/structure/directories.ts",
+      "tooling/structure/imports/local-imports.ts",
+      "tooling/dependencies/patched-dependencies.ts",
       "tooling/lint/fixture-lint.ts",
       "tooling/ci/pull-request-fixture.ts",
       "packages/ui/src/specimens/*.tsx"
