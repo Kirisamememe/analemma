@@ -11,10 +11,12 @@ import { Overlay } from "../overlay";
 import { VStack } from "../v-stack";
 import { ZStack } from "../z-stack";
 
-/** 描いた要素の名前と、class を除いた属性。 */
+/** 描いた要素の名前・中身の文字・class を除いた属性。 */
 type Rendered = {
   /** 要素の名前。 */
   tag: string;
+  /** 中身の文字。 */
+  text: string;
   /** class を除いた属性。 */
   attributes: Record<string, string>;
 };
@@ -39,6 +41,7 @@ const renderOne = <As extends string>(
 
       drawn.push({
         tag: element.tagName.toLowerCase(),
+        text: element.textContent,
         attributes: Object.fromEntries(
           [...element.attributes]
             .filter(({ name }) => name !== "class")
@@ -50,29 +53,30 @@ const renderOne = <As extends string>(
 
   cleanup();
 
-  return drawn[0] ?? { tag: "", attributes: {} };
+  return drawn[0] ?? { tag: "", text: "", attributes: {} };
 };
 
-const attributesOnEveryElement = <As extends string>(
+const renderEveryElement = <As extends string>(
   draw: Draw<As>,
   elements: Record<NoInfer<As>, true>,
-): Record<string, string> => {
+): Rendered => {
   const choices = Object.keys(elements).filter((name): name is As =>
     Object.hasOwn(elements, name),
   );
 
-  const { attributes } = renderOne(draw, undefined);
+  const rendered = renderOne(draw, undefined);
+  const { text, attributes } = rendered;
 
   expect(choices.map((as) => renderOne(draw, as))).toEqual(
-    choices.map((tag) => ({ tag, attributes })),
+    choices.map((tag) => ({ tag, text, attributes })),
   );
 
-  return attributes;
+  return rendered;
 };
 
 describe("描く要素を選べる部品", () => {
-  test("HStack は選んだ要素で描き、どの要素でも同じ属性を付けること", () => {
-    const attributes = attributesOnEveryElement(
+  test("HStack は選んだ要素(既定は div)で、同じ属性と中身を描くこと", () => {
+    const rendered = renderEveryElement(
       (as: ComponentProps<typeof HStack>["as"], ref) => (
         <HStack
           aria-busy
@@ -100,16 +104,20 @@ describe("描く要素を選べる部品", () => {
       },
     );
 
-    expect(attributes).toEqual({
-      id: "row",
-      "aria-busy": "true",
-      "aria-hidden": "true",
-      "aria-label": "並び",
+    expect(rendered).toEqual({
+      tag: "div",
+      text: "中身",
+      attributes: {
+        id: "row",
+        "aria-busy": "true",
+        "aria-hidden": "true",
+        "aria-label": "並び",
+      },
     });
   });
 
-  test("VStack は選んだ要素で描き、どの要素でも同じ属性を付けること", () => {
-    const attributes = attributesOnEveryElement(
+  test("VStack は選んだ要素(既定は div)で、同じ属性と中身を描くこと", () => {
+    const rendered = renderEveryElement(
       (as: ComponentProps<typeof VStack>["as"], ref) => (
         <VStack
           aria-hidden
@@ -138,17 +146,21 @@ describe("描く要素を選べる部品", () => {
       },
     );
 
-    expect(attributes).toEqual({
-      "aria-hidden": "true",
-      "aria-label": "縦の並び",
-      "aria-labelledby": "heading",
-      role: "alert",
-      tabindex: "-1",
+    expect(rendered).toEqual({
+      tag: "div",
+      text: "中身",
+      attributes: {
+        "aria-hidden": "true",
+        "aria-label": "縦の並び",
+        "aria-labelledby": "heading",
+        role: "alert",
+        tabindex: "-1",
+      },
     });
   });
 
-  test("Grid は選んだ要素で描くこと", () => {
-    const attributes = attributesOnEveryElement(
+  test("Grid は選んだ要素(既定は div)で、中身を描くこと", () => {
+    const rendered = renderEveryElement(
       (as: ComponentProps<typeof Grid>["as"], ref) => (
         <Grid as={as} gap={2} ref={ref}>
           中身
@@ -157,11 +169,15 @@ describe("描く要素を選べる部品", () => {
       { div: true, span: true, ul: true, ol: true, section: true },
     );
 
-    expect(attributes).toEqual({});
+    expect(rendered).toEqual({
+      tag: "div",
+      text: "中身",
+      attributes: {},
+    });
   });
 
-  test("Center は選んだ要素で描き、どの要素でも同じ属性を付けること", () => {
-    const attributes = attributesOnEveryElement(
+  test("Center は選んだ要素(既定は div)で、同じ属性と中身を描くこと", () => {
+    const rendered = renderEveryElement(
       (as: ComponentProps<typeof Center>["as"], ref) => (
         <Center aria-hidden as={as} ref={ref}>
           中身
@@ -170,11 +186,15 @@ describe("描く要素を選べる部品", () => {
       { div: true, span: true, output: true },
     );
 
-    expect(attributes).toEqual({ "aria-hidden": "true" });
+    expect(rendered).toEqual({
+      tag: "div",
+      text: "中身",
+      attributes: { "aria-hidden": "true" },
+    });
   });
 
-  test("ZStack は選んだ要素で描き、どの要素でも同じ属性を付けること", () => {
-    const attributes = attributesOnEveryElement(
+  test("ZStack は選んだ要素(既定は div)で、同じ属性と中身を描くこと", () => {
+    const rendered = renderEveryElement(
       (as: ComponentProps<typeof ZStack>["as"], ref) => (
         <ZStack aria-hidden as={as} inert ref={ref}>
           中身
@@ -183,11 +203,15 @@ describe("描く要素を選べる部品", () => {
       { div: true, span: true, figure: true },
     );
 
-    expect(attributes).toEqual({ "aria-hidden": "true", inert: "" });
+    expect(rendered).toEqual({
+      tag: "div",
+      text: "中身",
+      attributes: { "aria-hidden": "true", inert: "" },
+    });
   });
 
-  test("Overlay は選んだ要素で描き、どの要素でも同じ属性を付けること", () => {
-    const attributes = attributesOnEveryElement(
+  test("Overlay は選んだ要素(既定は div)で、同じ属性と中身を描くこと", () => {
+    const rendered = renderEveryElement(
       (as: ComponentProps<typeof Overlay>["as"], ref) => (
         <Overlay aria-hidden as={as} id="badge" ref={ref}>
           中身
@@ -196,11 +220,15 @@ describe("描く要素を選べる部品", () => {
       { div: true, span: true },
     );
 
-    expect(attributes).toEqual({ "aria-hidden": "true", id: "badge" });
+    expect(rendered).toEqual({
+      tag: "div",
+      text: "中身",
+      attributes: { "aria-hidden": "true", id: "badge" },
+    });
   });
 
-  test("Text は選んだ要素で描き、どの要素でも同じ属性を付けること", () => {
-    const attributes = attributesOnEveryElement(
+  test("Text は選んだ要素(既定は p)で、同じ属性と中身を描くこと", () => {
+    const rendered = renderEveryElement(
       (as: ComponentProps<typeof Text>["as"], ref) => (
         <Text
           aria-hidden
@@ -217,12 +245,16 @@ describe("描く要素を選べる部品", () => {
       { p: true, span: true, div: true, output: true },
     );
 
-    expect(attributes).toEqual({
-      "aria-hidden": "true",
-      id: "note",
-      lang: "en",
-      role: "alert",
-      title: "補足",
+    expect(rendered).toEqual({
+      tag: "p",
+      text: "中身",
+      attributes: {
+        "aria-hidden": "true",
+        id: "note",
+        lang: "en",
+        role: "alert",
+        title: "補足",
+      },
     });
   });
 });
