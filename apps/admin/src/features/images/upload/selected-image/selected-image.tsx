@@ -11,7 +11,7 @@ import { UploadCarousel } from "@/features/images/ui/upload/upload-carousel";
 import { UploadImageStatus } from "@/features/images/ui/upload/upload-image-status";
 import { UploadProblem } from "@/features/images/ui/upload/upload-problem";
 
-type SelectedImageProps = {
+type Props = {
   /** 画像を追加する Dialog の状態と操作。 */
   dialog: ReturnType<typeof useUploadDialog>;
   /** 選択中の画像。 */
@@ -25,7 +25,7 @@ export const SelectedImage = ({
   dialog,
   selected,
   imageHref,
-}: SelectedImageProps): ReactNode => (
+}: Props): ReactNode => (
   <>
     <UploadCarousel
       uploads={dialog.uploads}

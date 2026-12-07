@@ -369,3 +369,19 @@ describe("1つの文字列の class の数", () => {
     }
   });
 });
+
+describe("管理画面での typography() の直呼び", () => {
+  test("span の直呼びには診断を出し、textarea には出さないこと", () => {
+    const expected: Expected[] = [[13, "typography() を直呼びせず"]];
+
+    expect(
+      diagnosticsOf(
+        {
+          file: "invalid/apps/admin/src/features/pages/ui/raw-typography.tsx",
+          rule: "project(no-raw-typography)",
+        },
+        expected,
+      ),
+    ).toEqual(expected);
+  });
+});

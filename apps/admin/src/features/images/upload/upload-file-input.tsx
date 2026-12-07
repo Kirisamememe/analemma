@@ -11,7 +11,7 @@ import { useLocale, useTranslate } from "@/i18n/use-translate";
 const ACCEPTED_TYPES =
   "image/jpeg,image/heic,image/heif,image/png,image/webp,image/avif,.heic,.heif";
 
-type UploadFileInputProps = {
+type Props = {
   /** 選んだ画像を受け取る関数。 */
   onFiles: (files: readonly File[]) => void;
   /** 画像を選べない状態か。 */
@@ -22,7 +22,7 @@ type UploadFileInputProps = {
 export const UploadFileInput = ({
   onFiles,
   isDisabled = false,
-}: UploadFileInputProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();
   const hintId = useId();

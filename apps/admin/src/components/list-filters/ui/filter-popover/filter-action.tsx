@@ -4,7 +4,7 @@ import { Cluster } from "@analemma/ui/layout/cluster";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
 
-type FilterActionProps = {
+type Props = {
   /** 文言の前に添えるアイコン。 */
   icon: IconName;
   /** 押したときに呼ぶ関数。 */
@@ -21,7 +21,7 @@ export const FilterAction = ({
   onPress,
   isDisabled = false,
   children,
-}: FilterActionProps): ReactNode => (
+}: Props): ReactNode => (
   <Button
     tone="option"
     size="item"

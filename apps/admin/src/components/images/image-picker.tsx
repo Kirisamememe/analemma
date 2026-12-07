@@ -18,7 +18,7 @@ import { SelectionStatus } from "./picker/selection-status";
 import { useTranslate } from "@/i18n/use-translate";
 import type { ImageSummary } from "@/queries/images-query";
 
-type ImagePickerProps = PickerSelection & {
+type Props = PickerSelection & {
   /** 選択を取り消す。 */
   onClose: () => void;
 };
@@ -29,7 +29,7 @@ const renderChoice = (
 ): ReactNode => <ImageChoice image={image} focus={focus} />;
 
 /** 画像の一覧から1枚または複数枚を選ぶ Dialog。 */
-export const ImagePicker = (props: ImagePickerProps): ReactNode => {
+export const ImagePicker = (props: Props): ReactNode => {
   const t = useTranslate();
   const cancel = useRef<HTMLButtonElement>(null);
   const { isPending = false, onClose } = props;

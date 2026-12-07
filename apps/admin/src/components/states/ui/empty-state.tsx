@@ -6,7 +6,7 @@ import type { IconName } from "@analemma/ui/primitives/graphics";
 import { StatePanel } from "@/components/states/ui/state-panel";
 
 /** 中身の無い欄に渡す値。 */
-type EmptyStateProps = {
+type Props = {
   /** 欄の中身を表すアイコン。 */
   icon: IconName;
   /** 中身が無いことを伝える見出し。 */
@@ -23,7 +23,7 @@ export const EmptyState = ({
   title,
   description,
   actions,
-}: EmptyStateProps): ReactNode => (
+}: Props): ReactNode => (
   <StatePanel actions={actions} icon={icon} layout="dashed" tone="neutral">
     <Stack align="center" gap={1}>
       <Heading level={2}>{title}</Heading>

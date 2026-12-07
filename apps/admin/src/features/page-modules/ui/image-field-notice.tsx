@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
 
-type ImageFieldNoticeProps = {
+type Props = {
   /** 配信用の画像ができるのを待っているか。 */
   isPending?: boolean;
   /** 状態の案内文。 */
@@ -17,7 +17,7 @@ export const ImageFieldNotice = ({
   isPending = false,
   message,
   caption,
-}: ImageFieldNoticeProps): ReactNode => {
+}: Props): ReactNode => {
   const hasCaption = caption !== undefined && caption !== false;
 
   return (

@@ -6,7 +6,7 @@ import { merge } from "@analemma/ui/merge";
 import { PageTransition } from "./page-transition";
 
 /** 画面の骨組みに渡す値。 */
-type AppShellProps = {
+type Props = {
   /** 画面のナビ。 */
   nav?: ReactNode;
   /** 画面を見分ける値。 */
@@ -16,11 +16,7 @@ type AppShellProps = {
 };
 
 /** 画面の地と、ナビと本文の並べ方と、中身の上下の余白と、中身が出る動きを持つ骨組み。 */
-export const AppShell = ({
-  nav,
-  pageKey,
-  children,
-}: AppShellProps): ReactNode => {
+export const AppShell = ({ nav, pageKey, children }: Props): ReactNode => {
   const content = <PageTransition pageKey={pageKey}>{children}</PageTransition>;
 
   if (nav === undefined || nav === null || nav === false) {

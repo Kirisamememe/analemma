@@ -6,7 +6,7 @@ import { Icon } from "@analemma/ui/primitives/graphics";
 import { useImagePreview } from "./hooks/use-image-preview";
 
 /** 画像のプレビューに渡す値。 */
-type ImagePreviewProps = {
+type Props = {
   /** 画像のファイルか配信用の URL。 */
   source: File | string;
   /** 元のファイルを表示できないときに使う配信用の URL。 */
@@ -15,11 +15,7 @@ type ImagePreviewProps = {
   missing: string;
 };
 
-const PreviewContent = ({
-  source,
-  previewUrl,
-  missing,
-}: ImagePreviewProps): ReactNode => {
+const PreviewContent = ({ source, previewUrl, missing }: Props): ReactNode => {
   const preview = useImagePreview(source, previewUrl);
 
   if (preview) {

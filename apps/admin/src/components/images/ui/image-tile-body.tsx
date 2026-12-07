@@ -15,12 +15,26 @@ import { ImageTileFrame } from "./image-tile-frame";
 
 import { MediaLabel } from "@/components/images/ui/media-label";
 
+/** 画像のタイルに添えるバッジ。 */
+export type ImageTileBadge = {
+  /** バッジの文言。 */
+  readonly label: string;
+  /** バッジの色の用途。 */
+  readonly tone?: "neutral" | "info" | "danger" | undefined;
+};
+
+/** 画像のタイルに表示するタグの組。 */
+export type ImageTileTags = {
+  /** リンクの説明に使う ID。 */
+  readonly id: string;
+  /** 左上に重ねるタグの名前。 */
+  readonly names: readonly string[];
+};
+
 /** 画像のタイルの中身に渡す値。 */
 export type ImageTileBodyProps = {
-  /** 画像の左上に出すタグの名前。 */
-  tagNames?: readonly string[] | undefined;
-  /** タグの名前をリンクの説明に使うための ID。 */
-  tagsId?: string | undefined;
+  /** 画像の左上に出すタグ。 */
+  tags?: ImageTileTags | undefined;
   /** 1枚の選択用に画像全体を見せるか。 */
   singleChoice: boolean;
   /** 配信用の画像(幅の昇順)。 */
@@ -35,10 +49,8 @@ export type ImageTileBodyProps = {
   untitled: string;
   /** 配信用の画像が無いときに出す文言。 */
   missing: string;
-  /** タイトルの横に添えるバッジの文言(無ければ出さない)。 */
-  badge?: string | undefined;
-  /** バッジの色の用途。 */
-  badgeTone: "neutral" | "info" | "danger";
+  /** タイトルの横に添えるバッジ(無ければ出さない)。 */
+  badge?: ImageTileBadge | undefined;
   /** 配信用の画像ができるのを待っているか。 */
   isPending: boolean;
   /** タイトルの下に出す日付(無ければ出さない)。 */
@@ -47,8 +59,7 @@ export type ImageTileBodyProps = {
 
 /** 画像のタイルの、画像の枠と、タイトル・バッジ・日付。 */
 export const ImageTileBody = ({
-  tagNames,
-  tagsId,
+  tags,
   singleChoice,
   images,
   aspect,
@@ -57,7 +68,6 @@ export const ImageTileBody = ({
   untitled,
   missing,
   badge,
-  badgeTone,
   isPending,
   date,
 }: ImageTileBodyProps): ReactNode => {
@@ -120,7 +130,7 @@ export const ImageTileBody = ({
             singleChoice && "group-hover:opacity-100",
           )}
         />
-        {tagsId !== undefined && (
+        {tags !== undefined && (
           <Cluster
             align="stretch"
             aria-hidden
@@ -130,9 +140,9 @@ export const ImageTileBody = ({
               "opacity-0 group-is-hovered:opacity-100 group-is-focus-shown:opacity-100 motion-safe:transition-opacity",
             ]}
             gap={1}
-            id={tagsId}
+            id={tags.id}
           >
-            {tagNames?.map((name) => (
+            {tags.names.map((name) => (
               <MediaLabel key={name}>{name}</MediaLabel>
             ))}
           </Cluster>
@@ -140,21 +150,25 @@ export const ImageTileBody = ({
       </ImageTileFrame>
       <Stack as="span" className="w-0 min-w-full" gap={0}>
         <Cluster as="span" className="min-w-0" gap={2}>
-          <span
+          <Text
+            as="span"
             className={merge(
-              "w-8 max-w-fit min-w-0 grow truncate",
+              "w-8 max-w-fit min-w-0 grow",
               singleChoice && "group-has-checked:text-success",
-              isUntitled && "text-fg-muted",
             )}
             title={title ?? undefined}
+            tone={isUntitled ? "muted" : "default"}
+            truncate
+            variant={isUntitled ? "body" : "label"}
           >
-            <Text as="span" variant={isUntitled ? "body" : "label"}>
-              {title ?? untitled}
-            </Text>
-          </span>
+            {title ?? untitled}
+          </Text>
           {badge !== undefined && (
-            <Badge className="max-w-full wrap-anywhere" tone={badgeTone}>
-              {badge}
+            <Badge
+              className="max-w-full wrap-anywhere"
+              tone={badge.tone ?? "neutral"}
+            >
+              {badge.label}
             </Badge>
           )}
         </Cluster>

@@ -20,6 +20,30 @@ const cluster = tv({
       8: "gap-8",
       12: "gap-12",
     },
+    gapX: {
+      0: "gap-x-0",
+      0.5: "gap-x-0.5",
+      1: "gap-x-1",
+      1.5: "gap-x-1.5",
+      2: "gap-x-2",
+      3: "gap-x-3",
+      4: "gap-x-4",
+      6: "gap-x-6",
+      8: "gap-x-8",
+      12: "gap-x-12",
+    },
+    gapY: {
+      0: "gap-y-0",
+      0.5: "gap-y-0.5",
+      1: "gap-y-1",
+      1.5: "gap-y-1.5",
+      2: "gap-y-2",
+      3: "gap-y-3",
+      4: "gap-y-4",
+      6: "gap-y-6",
+      8: "gap-y-8",
+      12: "gap-y-12",
+    },
     justify: {
       start: "justify-start",
       center: "justify-center",
@@ -81,9 +105,13 @@ type ClusterElement =
     };
 
 /** 横に並べる箱に渡す値。 */
-type ClusterProps = ClusterElement & {
+type Props = ClusterElement & {
   /** 子の間の空き。 */
   gap?: Space;
+  /** 子の横の空き。 */
+  gapX?: Space | undefined;
+  /** 子の縦の空き。 */
+  gapY?: Space | undefined;
   /** 子の横の寄せ方。 */
   justify?: "start" | "center" | "end" | "between";
   /** 子の縦の揃え方。 */
@@ -110,7 +138,9 @@ type ClusterProps = ClusterElement & {
 export const Cluster = ({
   as,
   ref,
-  gap = 2,
+  gap,
+  gapX,
+  gapY,
   justify = "start",
   align = "center",
   wrap = true,
@@ -121,7 +151,10 @@ export const Cluster = ({
   "aria-label": ariaLabel,
   className,
   children,
-}: ClusterProps): ReactNode => {
+}: Props): ReactNode => {
+  const resolvedGap =
+    gap ?? (gapX === undefined && gapY === undefined ? 2 : undefined);
+
   switch (as) {
     case undefined:
     case "div":
@@ -131,7 +164,16 @@ export const Cluster = ({
           aria-busy={ariaBusy}
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
-          className={cluster({ inline, gap, justify, align, wrap, className })}
+          className={cluster({
+            inline,
+            gap: resolvedGap,
+            gapX,
+            gapY,
+            justify,
+            align,
+            wrap,
+            className,
+          })}
           ref={ref}
         >
           {children}
@@ -144,7 +186,16 @@ export const Cluster = ({
           aria-busy={ariaBusy}
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
-          className={cluster({ inline, gap, justify, align, wrap, className })}
+          className={cluster({
+            inline,
+            gap: resolvedGap,
+            gapX,
+            gapY,
+            justify,
+            align,
+            wrap,
+            className,
+          })}
           ref={ref}
         >
           {children}
@@ -157,7 +208,16 @@ export const Cluster = ({
           aria-busy={ariaBusy}
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
-          className={cluster({ inline, gap, justify, align, wrap, className })}
+          className={cluster({
+            inline,
+            gap: resolvedGap,
+            gapX,
+            gapY,
+            justify,
+            align,
+            wrap,
+            className,
+          })}
           ref={ref}
         >
           {children}
@@ -170,7 +230,16 @@ export const Cluster = ({
           aria-busy={ariaBusy}
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
-          className={cluster({ inline, gap, justify, align, wrap, className })}
+          className={cluster({
+            inline,
+            gap: resolvedGap,
+            gapX,
+            gapY,
+            justify,
+            align,
+            wrap,
+            className,
+          })}
           ref={ref}
         >
           {children}
@@ -183,7 +252,16 @@ export const Cluster = ({
           aria-busy={ariaBusy}
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
-          className={cluster({ inline, gap, justify, align, wrap, className })}
+          className={cluster({
+            inline,
+            gap: resolvedGap,
+            gapX,
+            gapY,
+            justify,
+            align,
+            wrap,
+            className,
+          })}
           ref={ref}
         >
           {children}
@@ -196,7 +274,16 @@ export const Cluster = ({
           aria-busy={ariaBusy}
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
-          className={cluster({ inline, gap, justify, align, wrap, className })}
+          className={cluster({
+            inline,
+            gap: resolvedGap,
+            gapX,
+            gapY,
+            justify,
+            align,
+            wrap,
+            className,
+          })}
           ref={ref}
         >
           {children}
@@ -209,7 +296,16 @@ export const Cluster = ({
           aria-busy={ariaBusy}
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
-          className={cluster({ inline, gap, justify, align, wrap, className })}
+          className={cluster({
+            inline,
+            gap: resolvedGap,
+            gapX,
+            gapY,
+            justify,
+            align,
+            wrap,
+            className,
+          })}
           ref={ref}
         >
           {children}
@@ -222,7 +318,16 @@ export const Cluster = ({
           aria-busy={ariaBusy}
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
-          className={cluster({ inline, gap, justify, align, wrap, className })}
+          className={cluster({
+            inline,
+            gap: resolvedGap,
+            gapX,
+            gapY,
+            justify,
+            align,
+            wrap,
+            className,
+          })}
           ref={ref}
         >
           {children}
@@ -235,7 +340,16 @@ export const Cluster = ({
           aria-busy={ariaBusy}
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
-          className={cluster({ inline, gap, justify, align, wrap, className })}
+          className={cluster({
+            inline,
+            gap: resolvedGap,
+            gapX,
+            gapY,
+            justify,
+            align,
+            wrap,
+            className,
+          })}
           ref={ref}
         >
           {children}
@@ -248,7 +362,16 @@ export const Cluster = ({
           aria-busy={ariaBusy}
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
-          className={cluster({ inline, gap, justify, align, wrap, className })}
+          className={cluster({
+            inline,
+            gap: resolvedGap,
+            gapX,
+            gapY,
+            justify,
+            align,
+            wrap,
+            className,
+          })}
           ref={ref}
         >
           {children}

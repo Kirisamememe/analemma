@@ -1,6 +1,6 @@
 import { memo, type ReactNode, useRef } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, Heading, Stack, Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Link } from "@analemma/ui/primitives/navigation";
@@ -8,7 +8,6 @@ import {
   ActionMenu,
   type ActionMenuItem,
 } from "@analemma/ui/primitives/overlays";
-import { typography } from "@analemma/ui/typography";
 
 import { CoverImage } from "../cover-image";
 import { coverSourceOf } from "../logic/cover-source";
@@ -104,50 +103,44 @@ const DraftCardContent = ({
         gap={2}
       >
         <div className="grid grid-cols-1 items-center gap-2">
-          <span
-            className={typography({
-              role: "caption",
-              className:
-                "col-start-1 row-start-1 min-w-0 truncate text-fg-muted",
-            })}
+          <Text
+            as="span"
+            className="col-start-1 row-start-1 min-w-0"
+            tone="muted"
+            truncate
+            variant="caption"
           >
             {t("articles.edited", {
               datetime: formatMonthDayTime(locale, draft.updatedAt),
             })}
-          </span>
-          <h3
-            className={typography({
-              role: "section",
-              className: "col-span-2 row-start-2 wrap-anywhere",
-            })}
+          </Text>
+          <Heading
+            className="col-span-2 row-start-2"
+            level={3}
+            variant="section"
           >
             <Link ref={linkRef} href={href} variant="stretched">
               {title}
             </Link>
-          </h3>
-          <div className="relative col-start-2 row-start-1">
-            <ActionMenu
-              isPending={saving.isPending}
-              items={actions}
-              label={t("articles.actions", { title })}
-              pendingLabel={t("ui.pending")}
-              onAction={() => {
-                saving.save();
-              }}
-            />
-          </div>
+          </Heading>
+          <ActionMenu
+            className="relative col-start-2 row-start-1"
+            isPending={saving.isPending}
+            items={actions}
+            label={t("articles.actions", { title })}
+            pendingLabel={t("ui.pending")}
+            onAction={() => {
+              saving.save();
+            }}
+          />
         </div>
-        <p
-          className={typography({
-            role: "body",
-            className: merge(
-              "line-clamp-2 wrap-anywhere text-fg-muted",
-              wide && "@2xl/drafts:line-clamp-3",
-            ),
-          })}
+        <Text
+          className={merge("line-clamp-2", wide && "@2xl/drafts:line-clamp-3")}
+          tone="muted"
+          variant="body"
         >
           {draft.opening}
-        </p>
+        </Text>
         <Cluster className="mt-auto min-h-5 min-w-0 pt-1" gap={1}>
           {pinned.map((tag) => (
             <PinnedTag key={tag.id} name={tag.name} />
@@ -156,28 +149,23 @@ const DraftCardContent = ({
             <Cluster
               aria-hidden
               as="span"
-              className={typography({
-                role: "caption-bold",
-                className: "ms-auto text-fg-muted @max-2xl/drafts:hidden",
-              })}
+              className="ms-auto text-fg-muted @max-2xl/drafts:hidden"
               gap={1}
               inline
               wrap={false}
             >
-              {t("articles.resume")}
+              <Text as="span" variant="caption-bold">
+                {t("articles.resume")}
+              </Text>
               <Icon name="arrow-right" size="sm" />
             </Cluster>
           )}
         </Cluster>
       </Stack>
       {cover !== undefined && (
-        <Cluster
-          className="shrink-0 p-4 ps-0 @max-2xl/drafts:hidden"
-          gap={0}
-          wrap={false}
-        >
+        <div className="shrink-0 self-center p-4 ps-0 @max-2xl/drafts:hidden">
           <CoverImage place="card" source={cover} />
-        </Cluster>
+        </div>
       )}
     </Cluster>
   );

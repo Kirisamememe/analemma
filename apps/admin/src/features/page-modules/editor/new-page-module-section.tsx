@@ -17,7 +17,7 @@ import { useTranslate } from "@/i18n/use-translate";
 type Page = ApiOutputs["admin"]["pageModules"]["get"];
 
 /** 作成の画面に渡す値。 */
-type NewPageModuleSectionProps = {
+type Props = {
   /** 選んだ種類の名前。 */
   name: string;
   /** この画面で種類を選んだか。 */
@@ -34,7 +34,7 @@ export const NewPageModuleSection = ({
   picked,
   onChooseAgain,
   onSaved,
-}: NewPageModuleSectionProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const kind = useKind(name);
 

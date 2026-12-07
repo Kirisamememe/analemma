@@ -1,9 +1,8 @@
 import { type ReactNode, useState } from "react";
 
-import { Cluster } from "@analemma/ui/layout/cluster";
+import { Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
-import { typography } from "@analemma/ui/typography";
 
 import { summaryParts } from "@/components/list-filters/logic/summary-parts";
 
@@ -19,7 +18,7 @@ export type FilterSummaryItem = {
   readonly active?: boolean | undefined;
 };
 
-type FilterSummaryProps = {
+type Props = {
   /** 並べる条件。 */
   items: readonly FilterSummaryItem[];
   /** 絞り込みに使っている条件を読み上げで伝える文言。 */
@@ -27,10 +26,7 @@ type FilterSummaryProps = {
 };
 
 /** 今の条件を、縦線で区切って1行に並べる。 */
-export const FilterSummary = ({
-  items,
-  activeLabel,
-}: FilterSummaryProps): ReactNode => {
+export const FilterSummary = ({ items, activeLabel }: Props): ReactNode => {
   const [previous, setPrevious] = useState(items);
   const parts = summaryParts(previous, items);
 
@@ -97,20 +93,14 @@ export const FilterSummary = ({
 
     const content =
       item === undefined ? (
-        <Cluster
-          as="span"
-          className="mx-2 h-lh align-top"
-          gap={0}
-          inline
-          wrap={false}
-        >
+        <span className="mx-2 inline-grid h-lh place-items-center align-top">
           <span className="h-3 separator-s" />
-        </Cluster>
+        </span>
       ) : (
-        <span
-          className={merge(
-            active && [typography({ role: "caption-bold" }), "text-fg"],
-          )}
+        <Text
+          as="span"
+          className={merge(active && "text-fg")}
+          variant={active ? "caption-bold" : "caption"}
         >
           {item.label}
           {item.detail !== undefined && (
@@ -120,7 +110,7 @@ export const FilterSummary = ({
             </>
           )}
           {active && <VisuallyHidden>{` ${activeLabel}`}</VisuallyHidden>}
-        </span>
+        </Text>
       );
 
     return (
@@ -135,14 +125,15 @@ export const FilterSummary = ({
   });
 
   return (
-    <span
+    <Text
+      as="span"
+      className="block min-w-0"
       ref={animate}
-      className={merge(
-        typography({ role: "caption" }),
-        "block min-w-0 truncate text-fg-muted",
-      )}
+      tone="muted"
+      truncate
+      variant="caption"
     >
       {entries}
-    </span>
+    </Text>
   );
 };

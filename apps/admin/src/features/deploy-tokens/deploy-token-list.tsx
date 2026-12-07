@@ -12,15 +12,13 @@ import {
 import { useTranslate } from "@/i18n/use-translate";
 
 /** デプロイ用のトークンの一覧に渡す値。 */
-type DeployTokenListProps = {
+type Props = {
   /** 取り消しを始める関数。 */
   onRevoke: (token: DeployTokenSummary) => void;
 };
 
 /** 発行したデプロイ用のトークンの一覧。 */
-export const DeployTokenList = ({
-  onRevoke,
-}: DeployTokenListProps): ReactNode => {
+export const DeployTokenList = ({ onRevoke }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
 

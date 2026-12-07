@@ -9,7 +9,7 @@ import { AppLogo } from "./app-logo";
 import { SideNavContent, type SideNavContentProps } from "./side-nav-content";
 
 /** ナビに渡す値。 */
-type SideNavProps = Pick<SideNavContentProps, "label" | "groups" | "footer"> & {
+type Props = Pick<SideNavContentProps, "label" | "groups" | "footer"> & {
   /** ロゴの代わりに読み上げる、アプリの名前。 */
   appName: string;
   /** drawer の Dialog の名前。 */
@@ -32,7 +32,7 @@ export const SideNav = ({
   isDrawerPending = false,
   groups,
   footer,
-}: SideNavProps): ReactNode => {
+}: Props): ReactNode => {
   const [isOpen, setIsOpen] = useState(false);
 
   const heading = (

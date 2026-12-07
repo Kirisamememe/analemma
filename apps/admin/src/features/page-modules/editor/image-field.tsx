@@ -8,7 +8,7 @@ import { useServerError } from "@/components/forms";
 import { useImage } from "@/components/images/hooks/use-image";
 import { ImagePicker } from "@/components/images/image-picker";
 
-type ImageFieldProps = ImageFieldInput & {
+type Props = ImageFieldInput & {
   /** 誤りを購読する項目の場所。 */
   name: string;
   /** 項目のラベル。 */
@@ -20,7 +20,7 @@ type ImageFieldProps = ImageFieldInput & {
 };
 
 /** ページモジュールで画像を1枚選ぶ項目。 */
-export const ImageField = (props: ImageFieldProps): ReactNode => {
+export const ImageField = (props: Props): ReactNode => {
   const { name, label, required, target, value } = props;
   const error = useServerError(name);
 

@@ -6,7 +6,7 @@ import { typography } from "@analemma/ui/typography";
 
 import { fieldControl } from "./field-control";
 
-type TextInputProps = {
+type Props = {
   /** 入力欄の ID。 */
   id?: string;
   /** フォームのキー。 */
@@ -47,7 +47,7 @@ export const TextInput = ({
   onBlur,
   ref,
   className,
-}: TextInputProps): ReactNode => (
+}: Props): ReactNode => (
   <Input
     aria-label={ariaLabel}
     autoComplete={autoComplete}

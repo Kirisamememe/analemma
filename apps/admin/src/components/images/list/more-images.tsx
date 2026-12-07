@@ -8,7 +8,7 @@ import { ErrorState } from "@/components/states/ui/error-state";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 続きを読む操作に渡す値。 */
-type MoreProps = {
+type Props = {
   /** 続きのページの状態。 */
   next: NextPage;
   /** 続きを読み始めたときに呼ぶ関数。 */
@@ -18,11 +18,7 @@ type MoreProps = {
 };
 
 /** 続きの画像を読む操作と、読めなかったときの知らせ。 */
-export const MoreImages = ({
-  next,
-  onLoad,
-  retryRef,
-}: MoreProps): ReactNode => {
+export const MoreImages = ({ next, onLoad, retryRef }: Props): ReactNode => {
   const t = useTranslate();
 
   if (next._tag === "None") return null;

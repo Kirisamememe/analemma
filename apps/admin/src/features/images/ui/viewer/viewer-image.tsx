@@ -14,7 +14,7 @@ import { useTranslate } from "@/i18n/use-translate";
 
 const ENTER_FROM = { next: "right", previous: "left" } as const; // 次の画像は右から、前の画像は左から入る
 
-type ViewerImageProps = {
+type Props = {
   /** 配信する画像の候補。 */
   images: DeliveryImages;
   /** 最小の画像。 */
@@ -40,7 +40,7 @@ export const ViewerImage = ({
   pending = false,
   direction,
   onSettled,
-}: ViewerImageProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
 
   const [status, setStatus] = useState<

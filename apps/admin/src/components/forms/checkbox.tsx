@@ -12,16 +12,13 @@ import { useIsSubmitting } from "./hooks/use-is-submitting";
 
 import { useTranslate } from "@/i18n/use-translate";
 
-type AppCheckboxProps = Pick<
-  CheckboxProps,
-  "description" | "isDisabled" | "label"
-> & {
+type Props = Pick<CheckboxProps, "description" | "isDisabled" | "label"> & {
   /** 入力が要るか。 */
   isRequired?: boolean | undefined;
 };
 
 /** TanStack Form につないだ Checkbox。 */
-export const AppCheckbox = (props: AppCheckboxProps): ReactNode => {
+export const AppCheckbox = (props: Props): ReactNode => {
   const field = useFieldContext<boolean>();
   const value = useSelector(field.store, (state) => state.value);
   const errorMessage = useFieldError();

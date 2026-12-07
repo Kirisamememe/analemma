@@ -32,7 +32,7 @@ export type CheckboxInputProps = {
   className?: ClassName | undefined;
 };
 
-type CheckboxRootProps = CheckboxInputProps & {
+type Props = CheckboxInputProps & {
   /** Checkbox を構成する部品。 */
   children: ReactNode;
 };
@@ -52,7 +52,7 @@ export const CheckboxRoot = ({
   validationBehavior,
   className,
   children,
-}: CheckboxRootProps): ReactNode => {
+}: Props): ReactNode => {
   const state = {
     ...(ariaLabel === undefined ? {} : { "aria-label": ariaLabel }),
     ...(name === undefined ? {} : { name }),

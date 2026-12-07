@@ -1,13 +1,12 @@
 import { memo, type ReactNode, useRef } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Link } from "@analemma/ui/primitives/navigation";
 import {
   ActionMenu,
   type ActionMenuItem,
 } from "@analemma/ui/primitives/overlays";
-import { typography } from "@analemma/ui/typography";
 
 import { splitPinnedTags } from "../logic/pinned-tags";
 import { ArticleCover } from "./article-cover";
@@ -89,30 +88,20 @@ const ArticleRowContent = ({
     <Stack className="min-w-0 grow" gap={0.5}>
       <Cluster gap={2} wrap={false}>
         <Link ref={linkRef} href={href} variant="stretched">
-          <span
-            className={typography({
-              role: "label",
-              className: "min-w-0 truncate",
-            })}
-          >
+          <Text as="span" className="min-w-0" truncate variant="label">
             {title}
-          </span>
+          </Text>
         </Link>
         {!published && (
-          <span className="shrink-0 whitespace-nowrap">
-            <Badge tone="neutral">{t("articles.unpublished")}</Badge>
-          </span>
+          <Badge className="whitespace-nowrap" tone="neutral">
+            {t("articles.unpublished")}
+          </Badge>
         )}
       </Cluster>
       {article.summary !== null && (
-        <span
-          className={typography({
-            role: "caption",
-            className: "truncate text-fg-muted",
-          })}
-        >
+        <Text as="span" tone="muted" truncate variant="caption">
           {article.summary}
-        </span>
+        </Text>
       )}
     </Stack>
   );
@@ -147,17 +136,16 @@ const ArticleRowContent = ({
           />
         </div>
       </Stack>
-      <div className="relative shrink-0">
-        <ActionMenu
-          isPending={publication.isPending}
-          items={actions}
-          label={t("articles.actions", { title })}
-          pendingLabel={t("ui.pending")}
-          onAction={() => {
-            publication.toggle();
-          }}
-        />
-      </div>
+      <ActionMenu
+        className="relative shrink-0"
+        isPending={publication.isPending}
+        items={actions}
+        label={t("articles.actions", { title })}
+        pendingLabel={t("ui.pending")}
+        onAction={() => {
+          publication.toggle();
+        }}
+      />
     </Cluster>
   );
 };

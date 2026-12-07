@@ -57,7 +57,7 @@ export type ReorderableItem = {
 };
 
 /** 並べ直せる一覧に渡す値。 */
-type ReorderableListProps = {
+type Props = {
   /** 一覧の名前。 */
   label: string;
   /** 並び順に並べた行。 */
@@ -77,7 +77,7 @@ export const ReorderableList = ({
   onReorder,
   isDisabled = false,
   className,
-}: ReorderableListProps): ReactNode => {
+}: Props): ReactNode => {
   const [isDragging, setIsDragging] = useState(false); // マウスのドラッグは、置いた後の dragend で終わる
 
   const { dragAndDropHooks } = useDragAndDrop({

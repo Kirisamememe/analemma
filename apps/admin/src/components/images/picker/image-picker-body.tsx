@@ -9,10 +9,7 @@ import type { GalleryOptions } from "../list/gallery-options";
 
 import { isImageFiltered } from "@/components/images/filters/logic/image-filter";
 
-type ImagePickerBodyProps = Pick<
-  GalleryOptions,
-  "singleChoice" | "renderChoice"
-> & {
+type Props = Pick<GalleryOptions, "singleChoice" | "renderChoice"> & {
   /** 選べる画像が無いときの focus の戻り先。 */
   fallbackFocus: RefObject<HTMLButtonElement | null>;
 };
@@ -22,7 +19,7 @@ export const ImagePickerBody = ({
   singleChoice,
   fallbackFocus,
   renderChoice,
-}: ImagePickerBodyProps): ReactNode => {
+}: Props): ReactNode => {
   const all = useRef<HTMLButtonElement>(null);
   const { options, change, clear } = useImageFilter(all);
   const onClearFilters = isImageFiltered(options) ? clear : undefined;

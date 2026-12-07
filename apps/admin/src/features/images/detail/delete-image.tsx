@@ -9,7 +9,7 @@ import { useDeleteImage } from "./hooks/use-delete-image";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 画像を削除するボタンに渡す値。 */
-type DeleteImageProps = {
+type Props = {
   /** 別の画像を取得していて操作できないか。 */
   isDisabled?: boolean;
   /** 削除する画像の ID。 */
@@ -26,7 +26,7 @@ export const DeleteImage = ({
   id,
   name,
   onDeleted,
-}: DeleteImageProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const descriptionId = useId();
   const deleting = useDeleteImage({ id, name, isDisabled, onDeleted });

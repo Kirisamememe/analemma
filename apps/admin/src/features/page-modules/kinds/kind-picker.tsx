@@ -12,13 +12,13 @@ import { EmptyState } from "@/components/states/ui/empty-state";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 種類を選ぶ欄に渡す値。 */
-type KindPickerProps = {
+type Props = {
   /** 種類を選んだときに呼ぶ関数。 */
   onSelect: (name: string) => void;
 };
 
 /** 作るページモジュールの種類を選ぶ欄。 */
-export const KindPicker = ({ onSelect }: KindPickerProps): ReactNode => {
+export const KindPicker = ({ onSelect }: Props): ReactNode => {
   const t = useTranslate();
   const blockingStatus = useBlockingStatus();
   const query = useKinds();

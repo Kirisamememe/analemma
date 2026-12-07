@@ -7,13 +7,13 @@ import type { ImageUpload } from "@/features/images/upload/logic/image-uploads";
 import { uploadNotice } from "@/features/images/upload/logic/upload-notice";
 import { useTranslate } from "@/i18n/use-translate";
 
-type UploadNoticeProps = {
+type Props = {
   /** 送る画像の一覧。 */
   uploads: readonly ImageUpload[];
 };
 
 /** 送った画像の全体の進み具合と、状態ごとに次にできること。 */
-export const UploadNotice = ({ uploads }: UploadNoticeProps): ReactNode => {
+export const UploadNotice = ({ uploads }: Props): ReactNode => {
   const t = useTranslate();
   const notice = uploadNotice(uploads);
 

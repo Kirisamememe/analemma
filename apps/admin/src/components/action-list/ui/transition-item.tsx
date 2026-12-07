@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-type TransitionItemProps = {
+type Props = {
   /** 中身を包む要素。 */
   as?: "div" | "li";
   /** 移動の前後で要素を結び付ける名前。 */
@@ -14,7 +14,7 @@ export const TransitionItem = ({
   as: Element = "div",
   name,
   children,
-}: TransitionItemProps): ReactNode => (
+}: Props): ReactNode => (
   <Element
     className="list-move-animation"
     style={{ "--transition-name": name }}

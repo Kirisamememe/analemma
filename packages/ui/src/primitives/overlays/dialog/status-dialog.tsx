@@ -28,7 +28,7 @@ const statusDialog = tv({
 });
 
 /** `StatusDialog` に渡す値。 */
-type StatusDialogProps = {
+type Props = {
   /** 開いているか。 */
   isOpen: boolean;
   /** 開け閉めを知らせる関数。 */
@@ -51,7 +51,7 @@ export const StatusDialog = ({
   closeLabel,
   status,
   className,
-}: StatusDialogProps): ReactNode => {
+}: Props): ReactNode => {
   const style = statusDialog({ status });
 
   const panel = useCallback(

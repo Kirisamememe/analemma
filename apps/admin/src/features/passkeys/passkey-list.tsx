@@ -15,7 +15,7 @@ import {
 import { useTranslate } from "@/i18n/use-translate";
 
 /** パスキーの一覧に渡す値。 */
-type PasskeyListProps = {
+type Props = {
   /** 名前の変更を始める関数。 */
   onRename: (passkey: PasskeySummary) => void;
   /** 削除を始める関数。 */
@@ -23,10 +23,7 @@ type PasskeyListProps = {
 };
 
 /** 登録したパスキーの一覧。 */
-export const PasskeyList = ({
-  onRename,
-  onDelete,
-}: PasskeyListProps): ReactNode => {
+export const PasskeyList = ({ onRename, onDelete }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
 

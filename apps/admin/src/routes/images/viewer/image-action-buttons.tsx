@@ -9,7 +9,7 @@ import { ViewerActions } from "@/features/images/ui/viewer/viewer-actions";
 import { isConverted } from "@/queries/image-query";
 
 /** 画像の操作のボタンに渡す値。 */
-type ImageActionButtonsProps = {
+type Props = {
   /** 操作する画像。 */
   image: ApiOutputs["admin"]["images"]["get"];
   /** 操作を受け付けないか。 */
@@ -22,7 +22,7 @@ const ImageActionButtonsContent = ({
   image,
   name,
   isDisabled,
-}: ImageActionButtonsProps): ReactNode => {
+}: Props): ReactNode => {
   const navigate = useNavigate();
   const router = useRouter();
 

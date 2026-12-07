@@ -10,7 +10,7 @@ import type { ImageFieldActions } from "./image-field-actions";
 import { MediaLabel } from "@/components/images/ui/media-label";
 
 /** 画像を出す項目に渡す値。 */
-type ImageFieldPreviewProps = {
+type Props = {
   /** 項目の操作。 */
   actions: ImageFieldActions;
   /** 画像の名前。 */
@@ -54,7 +54,7 @@ export const ImageFieldPreview = ({
   srcSet,
   width,
   height,
-}: ImageFieldPreviewProps): ReactNode => {
+}: Props): ReactNode => {
   const { frame, hover, leave, press, reveal, blur, open } = useImageOverlay();
 
   return (
@@ -117,17 +117,18 @@ export const ImageFieldPreview = ({
         </Cluster>
         <Cluster
           className={merge(
-            "max-w-full min-w-0 gap-x-2 gap-y-1",
+            "max-w-full min-w-0",
             "w-full image-caption-background px-3 pt-4 pb-2 text-on-media",
             "motion-safe:translate-y-1 motion-safe:transition-transform motion-safe:duration-normal motion-safe:ease-standard",
             "motion-safe:group-has-focus-visible:translate-y-0",
             open && "motion-safe:translate-y-0",
           )}
-          gap={0}
+          gapX={2}
+          gapY={1}
         >
-          <div className="line-clamp-2 min-w-0" title={name}>
-            <Text variant="label">{name}</Text>
-          </div>
+          <Text className="line-clamp-2 min-w-0" title={name} variant="label">
+            {name}
+          </Text>
           {badge !== undefined && <MediaLabel>{badge}</MediaLabel>}
         </Cluster>
       </Stack>

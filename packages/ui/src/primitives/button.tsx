@@ -126,7 +126,7 @@ export type PendingState =
     };
 
 /** ボタンに渡す値。 */
-type ButtonProps = ButtonContent &
+type Props = ButtonContent &
   PendingState & {
     /** 見た目の用途。 */
     tone?:
@@ -189,7 +189,7 @@ export const Button = ({
   "aria-describedby": describedBy,
   className,
   children,
-}: ButtonProps): ReactNode => {
+}: Props): ReactNode => {
   const shownPendingLabel = isPending ? pendingLabel : undefined;
 
   const attributes = {

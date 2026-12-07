@@ -38,7 +38,7 @@ export type ActionMenuItem<Id extends string> = {
 };
 
 /** `ActionMenu` に渡す値。 */
-type ActionMenuProps<Id extends string> = PendingState & {
+type Props<Id extends string> = PendingState & {
   /** 開くボタンとメニューの名前(読み上げ)。 */
   label: string;
   /** 並べる操作。 */
@@ -60,7 +60,7 @@ export const ActionMenu = <Id extends string>({
   isPending = false,
   pendingLabel,
   className,
-}: ActionMenuProps<Id>): ReactNode => {
+}: Props<Id>): ReactNode => {
   const pending = pendingLabel === undefined ? {} : { isPending, pendingLabel };
 
   const act = (key: string | number) => {

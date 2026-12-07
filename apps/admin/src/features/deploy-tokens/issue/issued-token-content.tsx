@@ -15,7 +15,7 @@ const focusOnMount = (button: HTMLButtonElement | null): void => {
 };
 
 /** 発行したトークンの値とコピーの操作を出す中身に渡す値。 */
-type IssuedTokenContentProps = {
+type Props = {
   /** 発行したトークン。 */
   issued: IssuedToken;
   /** Dialog を閉じる関数。 */
@@ -23,10 +23,7 @@ type IssuedTokenContentProps = {
 };
 
 /** 発行したトークンの値と、コピーと閉じる操作。 */
-export const IssuedTokenContent = ({
-  issued,
-  onClose,
-}: IssuedTokenContentProps): ReactNode => {
+export const IssuedTokenContent = ({ issued, onClose }: Props): ReactNode => {
   const t = useTranslate();
   const { result, copy } = useCopyText(issued.token);
 

@@ -11,7 +11,7 @@ const ROLES = Object.keys(typography.variants.role).filter((name) =>
 );
 
 /** `TypeSpecimen` に渡す値。 */
-type TypeSpecimenProps = {
+type Props = {
   /** 文字の役割ごとに描く見本の文。 */
   sample: string;
   /** 見本の文の言語(言語ごとの字体で描く)。 */
@@ -25,7 +25,7 @@ export const TypeSpecimen = ({
   sample,
   lang,
   numeric = false,
-}: TypeSpecimenProps): ReactNode => (
+}: Props): ReactNode => (
   <dl className="flex max-w-lg flex-col gap-6">
     {ROLES.map((role) => (
       <div className="flex flex-col gap-1" key={role}>

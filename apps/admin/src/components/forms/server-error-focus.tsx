@@ -4,7 +4,7 @@ import { focusFirstInvalidField } from "@analemma/ui/primitives/form-fields";
 
 import type { ServerErrorStore } from "./hooks/server-error-context";
 
-type ServerErrorFocusProps = {
+type Props = {
   /** server が断った誤りを購読する store。 */
   store: ServerErrorStore;
   /** 最初の誤りの欄を探すフォーム要素の参照。 */
@@ -14,10 +14,7 @@ type ServerErrorFocusProps = {
 const initialRevision = (): number => 0;
 
 /** server が断った誤りが反映された直後に、最初の誤りの欄へ focus を移す。 */
-export const ServerErrorFocus = ({
-  store,
-  container,
-}: ServerErrorFocusProps): ReactNode => {
+export const ServerErrorFocus = ({ store, container }: Props): ReactNode => {
   const revision = useSyncExternalStore(
     store.subscribeRevision,
     store.getRevision,

@@ -9,7 +9,7 @@ import { type ClassName, merge } from "@analemma/ui/merge";
 const NO_ERRORS: Readonly<Record<string, string>> = {};
 
 /** フォームに渡す値。 */
-type FormProps = {
+type Props = {
   /** このフォームを送るボタンから参照する ID。 */
   id?: string | undefined;
   /** 送ったときに、入力をまとめて受け取る関数。 */
@@ -35,7 +35,7 @@ export const Form = ({
   className,
   ref,
   children,
-}: FormProps): ReactNode => {
+}: Props): ReactNode => {
   const submit: NonNullable<AriaFormProps["onSubmit"]> = (event) => {
     event.preventDefault();
 

@@ -1,11 +1,11 @@
 import { type ReactNode, useId } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { Stack, Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { typography } from "@analemma/ui/typography";
 
 /** トークンの値の表示に渡す値。 */
-type TokenValueProps = {
+type Props = {
   /** 値の上に出す、ラベルの文。 */
   label: string;
   /** 表示するトークンの値。 */
@@ -13,19 +13,15 @@ type TokenValueProps = {
 };
 
 /** 発行したトークンの値を、等幅の字体で、focus したら全体を選ぶ読み取り専用の欄に出す。 */
-export const TokenValue = ({ label, value }: TokenValueProps): ReactNode => {
+export const TokenValue = ({ label, value }: Props): ReactNode => {
   const id = useId();
 
   return (
     <Stack gap={1.5}>
-      <label
-        className={merge(
-          "wrap-anywhere text-fg",
-          typography({ role: "label" }),
-        )}
-        htmlFor={id}
-      >
-        {label}
+      <label className="inline-flex text-fg" htmlFor={id}>
+        <Text as="span" variant="label">
+          {label}
+        </Text>
       </label>
       <textarea
         className={merge(

@@ -9,10 +9,7 @@ import { ImageTextFields } from "./image-text-fields";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** タイトル・説明・alt のフォームに渡す値。 */
-type EditImageFormProps = Pick<
-  ImageEditor,
-  "form" | "check" | "isSaving" | "requestClose"
->;
+type Props = Pick<ImageEditor, "form" | "check" | "isSaving" | "requestClose">;
 
 /** 画像のタイトル・説明・alt の欄と、キャンセルと保存の操作。 */
 export const EditImageForm = ({
@@ -20,7 +17,7 @@ export const EditImageForm = ({
   check,
   isSaving,
   requestClose,
-}: EditImageFormProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
 
   return (

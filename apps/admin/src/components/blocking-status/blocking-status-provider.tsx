@@ -13,7 +13,7 @@ import {
 
 import { useTranslate } from "@/i18n/use-translate";
 
-type BlockingStatusProviderProps = {
+type Props = {
   /** 今の画面を見分けるキー(画面遷移をまたぐかどうかの判定に使う)。 */
   readonly locationKey?: string | undefined;
   /** 表示中に操作を止める画面の全体。 */
@@ -24,7 +24,7 @@ type BlockingStatusProviderProps = {
 export const BlockingStatusProvider = ({
   locationKey,
   children,
-}: BlockingStatusProviderProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const [status, setStatus] = useState<BlockingStatus>();
   const [previousLocation, setPreviousLocation] = useState(locationKey);

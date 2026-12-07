@@ -7,7 +7,7 @@ import { nestGeometry } from "./nest-geometry";
 import { NestLine } from "./nest-line";
 
 /** まとまりの見出しの左に置く印に渡す値。 */
-type GroupMarkerProps = {
+type Props = {
   /** 項目の型。 */
   kind: "group" | "repeat";
   /** 親の group から見出しに枝をつなぐか。 */
@@ -17,11 +17,7 @@ type GroupMarkerProps = {
 };
 
 /** group と repeat の見出しの左に置く、型のアイコンの丸と、上下へ伸びる線。 */
-export const GroupMarker = ({
-  kind,
-  inGroup,
-  invalid,
-}: GroupMarkerProps): ReactNode => (
+export const GroupMarker = ({ kind, inGroup, invalid }: Props): ReactNode => (
   <Stack align="center" aria-hidden className="shrink-0" gap={0}>
     {inGroup ? <NestLine shape="lead" /> : <span className="grow" />}
     <div className="relative">

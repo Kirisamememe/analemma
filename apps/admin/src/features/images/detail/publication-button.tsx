@@ -10,7 +10,7 @@ import { useTranslate } from "@/i18n/use-translate";
 import type { AdminImage } from "@/queries/image-query";
 
 /** 公開と非公開を切り替えるボタンに渡す値。 */
-type PublicationButtonProps = {
+type Props = {
   /** 別の画像を取得していて操作できないか。 */
   isDisabled?: boolean;
   /** 切り替える画像。 */
@@ -21,7 +21,7 @@ type PublicationButtonProps = {
 export const PublicationButton = ({
   image,
   isDisabled = false,
-}: PublicationButtonProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const publication = usePublication(image, isDisabled);
   const isPublished = image.status === "published";

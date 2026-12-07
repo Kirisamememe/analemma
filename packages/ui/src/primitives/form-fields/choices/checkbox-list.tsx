@@ -41,7 +41,7 @@ export type CheckboxListOption<Value extends string> = {
   readonly isDisabled?: boolean;
 };
 
-type CheckboxListProps<Value extends string> = {
+type Props<Value extends string> = {
   /** 一覧の名前(読み上げ)。 */
   label: string;
   /** 選べる値。 */
@@ -61,7 +61,7 @@ export const CheckboxList = <Value extends string>({
   value,
   onChange,
   className,
-}: CheckboxListProps<Value>): ReactNode => (
+}: Props<Value>): ReactNode => (
   <CheckboxGroup
     aria-label={label}
     className={group({ className })}

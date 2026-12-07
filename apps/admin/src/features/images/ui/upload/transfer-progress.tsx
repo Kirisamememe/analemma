@@ -4,7 +4,7 @@ import { merge } from "@analemma/ui/merge";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 
 /** 送信済みの割合の表示に渡す値。 */
-type TransferProgressProps = {
+type Props = {
   /** 送信済みの割合（%）。 */
   percent: number;
   /** 転送中のファイルを特定できる名前。 */
@@ -12,10 +12,7 @@ type TransferProgressProps = {
 };
 
 /** 画像の上に送信済みの割合を示す。 */
-export const TransferProgress = ({
-  percent,
-  label,
-}: TransferProgressProps): ReactNode => (
+export const TransferProgress = ({ percent, label }: Props): ReactNode => (
   <div
     className={merge(
       "pointer-events-none absolute inset-0 grid place-items-center rounded-xs",

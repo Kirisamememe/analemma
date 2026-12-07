@@ -10,7 +10,7 @@ import { useLocale, useTranslate } from "@/i18n/use-translate";
 type Editor = ReturnType<typeof useEditorForm>;
 
 /** ページの slug とタイトルの欄に渡す値。 */
-type PageFieldsProps = Pick<Editor, "form" | "check" | "changed"> & {
+type Props = Pick<Editor, "form" | "check" | "changed"> & {
   /** 先頭の入力欄の要素を受け取る ref callback。 */
   firstInputRef?: ((input: HTMLInputElement | null) => void) | undefined;
 };
@@ -21,7 +21,7 @@ export const PageFields = ({
   check,
   changed,
   firstInputRef,
-}: PageFieldsProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const guide = createFieldGuide(t, useLocale());
 

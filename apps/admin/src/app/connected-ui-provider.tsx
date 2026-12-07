@@ -7,15 +7,13 @@ import { UiProvider } from "@analemma/ui/primitives/ui-provider";
 import { toRegionalLocale } from "@/i18n/locales";
 
 /** 部品につなぐ Provider に渡す値。 */
-type ConnectedUiProviderProps = {
+type Props = {
   /** 管理画面の中身。 */
   children: ReactNode;
 };
 
 /** 部品に、i18next の今の言語と訳と、TanStack Router での移動をつなぐ Provider。 */
-export const ConnectedUiProvider = ({
-  children,
-}: ConnectedUiProviderProps): ReactNode => {
+export const ConnectedUiProvider = ({ children }: Props): ReactNode => {
   const router = useRouter();
   const { i18n, t } = useTranslation();
 

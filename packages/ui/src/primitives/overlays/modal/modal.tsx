@@ -32,7 +32,7 @@ const modal = tv({
 const { scroller, header, title: titleStyle, content } = modal();
 
 /** `Modal` に渡す値。 */
-type ModalProps = {
+type Props = {
   /** 開いているか。 */
   isOpen: boolean;
   /** 開け閉めを知らせる関数。 */
@@ -64,7 +64,7 @@ export const Modal = ({
   children,
   footer,
   className,
-}: ModalProps): ReactNode => {
+}: Props): ReactNode => {
   const { attachHeader, attachFooter } = useModalScrollInsets();
 
   return (

@@ -32,18 +32,32 @@ test("1枚を選択・解除すると、その画像の選択状態と枚数が�
         commits.push(id);
       }}
     >
-      <Tile
-        alt={props.alt ?? null}
-        badge={props.badge}
-        choice={props.choice}
-        date={props.date}
-        href={props.href}
-        images={props.images}
-        linkRef={props.linkRef}
-        missing={props.missing}
-        title={props.title}
-        untitled={props.untitled}
-      />
+      {props.href === undefined ? (
+        <Tile
+          alt={props.alt ?? null}
+          badge={props.badge}
+          choice={props.choice}
+          date={props.date}
+          images={props.images}
+          missing={props.missing}
+          singleChoice={props.singleChoice}
+          title={props.title}
+          untitled={props.untitled}
+        />
+      ) : (
+        <Tile
+          alt={props.alt ?? null}
+          badge={props.badge}
+          date={props.date}
+          href={props.href}
+          images={props.images}
+          linkRef={props.linkRef}
+          missing={props.missing}
+          tagNames={props.tagNames}
+          title={props.title}
+          untitled={props.untitled}
+        />
+      )}
     </Profiler>
   ));
   using dialog = spyOn(overlays, "Modal");

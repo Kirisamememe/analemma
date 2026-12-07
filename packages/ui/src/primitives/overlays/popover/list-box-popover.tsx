@@ -39,7 +39,7 @@ export type ListBoxOption = {
 };
 
 /** 選択肢の一覧に渡す値。 */
-type ListBoxPopoverProps = {
+type Props = {
   /** 一覧の幅をボタンか選択肢の文言に合わせる。 */
   width?: "trigger" | "content";
   /** 選択肢。 */
@@ -62,7 +62,7 @@ export const ListBoxPopover = ({
   heading,
   onOptionPress,
   className,
-}: ListBoxPopoverProps): ReactNode => (
+}: Props): ReactNode => (
   <PopoverPanel width={width} placement={placement}>
     {(isExiting) => (
       <>

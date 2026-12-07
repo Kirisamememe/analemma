@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
-import { typography } from "@analemma/ui/typography";
 
 import type { ArticleTag } from "../logic/pinned-tags";
 import { PinnedTag } from "../pinned-tag";
@@ -49,28 +48,28 @@ export const ArticleTags = ({
         {pinnedTags.length === 0 && (
           <Cluster
             as="span"
-            className={typography({
-              role: "caption",
-              className: merge("text-fg-muted", published && "text-warning"),
-            })}
+            className={merge("text-fg-muted", published && "text-warning")}
             gap={1}
             inline
             wrap={false}
           >
             <Icon name="circle-alert" size="xs" />
-            {t("articles.noPinnedTag")}
+            <Text as="span" variant="caption">
+              {t("articles.noPinnedTag")}
+            </Text>
           </Cluster>
         )}
       </Cluster>
       {tagText !== "" && (
-        <span
-          className={typography({
-            role: "caption",
-            className: "max-w-full min-w-0 truncate text-fg-muted",
-          })}
+        <Text
+          as="span"
+          className="max-w-full min-w-0"
+          tone="muted"
+          truncate
+          variant="caption"
         >
           {tagText}
-        </span>
+        </Text>
       )}
     </Stack>
   );

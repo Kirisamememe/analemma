@@ -13,7 +13,7 @@ import { formatDateTime } from "@/i18n/format-date-time";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 /** 画像の情報の欄に渡す値。 */
-type ImageInfoProps = Pick<
+type Props = Pick<
   ApiOutputs["admin"]["images"]["get"],
   "title" | "description" | "alt" | "status" | "createdAt"
 > &
@@ -22,10 +22,7 @@ type ImageInfoProps = Pick<
     navigationError?: ReactNode;
   };
 
-const ImageInfoContent = ({
-  navigationError,
-  ...image
-}: ImageInfoProps): ReactNode => {
+const ImageInfoContent = ({ navigationError, ...image }: Props): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();
   const name = image.title ?? t("imageDetail.untitled");

@@ -16,7 +16,7 @@ const tooltip = tv({
 });
 
 /** `Tooltip` に渡す値。 */
-type TooltipProps = {
+type Props = {
   /** 操作の名前として出す文言。 */
   label: string;
   /** 文言を添える、focus できる操作。 */
@@ -26,11 +26,7 @@ type TooltipProps = {
 };
 
 /** アイコンだけの操作に添える、操作の名前の吹き出し。 */
-export const Tooltip = ({
-  label,
-  children,
-  className,
-}: TooltipProps): ReactNode => (
+export const Tooltip = ({ label, children, className }: Props): ReactNode => (
   <TooltipTrigger closeDelay={300} delay={400}>
     {children}
     <AriaTooltip className={tooltip({ className })} offset={6}>

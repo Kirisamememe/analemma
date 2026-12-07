@@ -9,10 +9,7 @@ import { PageFields } from "./page-fields";
 type Editor = ReturnType<typeof useEditorForm>;
 
 /** フォームの欄の並びに渡す値。 */
-type EditorFieldsProps = Pick<
-  Editor,
-  "form" | "fields" | "check" | "changed"
-> & {
+type Props = Pick<Editor, "form" | "fields" | "check" | "changed"> & {
   /** 先頭の入力欄の要素を受け取る ref callback。 */
   firstInputRef?: ((input: HTMLInputElement | null) => void) | undefined;
   /** 保存のボタン。 */
@@ -27,7 +24,7 @@ export const EditorFields = ({
   changed,
   firstInputRef,
   save,
-}: EditorFieldsProps): ReactNode => (
+}: Props): ReactNode => (
   <Stack gap={6}>
     <PageFields
       form={form}

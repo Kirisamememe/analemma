@@ -8,13 +8,13 @@ import type { LeaveConfirmation } from "@/api/use-leave-confirmation";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 離れる前の確かめに渡す値。 */
-type LeaveDialogProps = {
+type Props = {
   /** 確かめの状態。 */
   leaving: LeaveConfirmation;
 };
 
 /** 保存していない入力を残して離れる前に確かめる Dialog。 */
-export const LeaveDialog = ({ leaving }: LeaveDialogProps): ReactNode => {
+export const LeaveDialog = ({ leaving }: Props): ReactNode => {
   const t = useTranslate();
 
   const stay = (): void => {

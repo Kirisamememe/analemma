@@ -12,7 +12,7 @@ import { useIsSubmitting } from "./hooks/use-is-submitting";
 
 import { useTranslate } from "@/i18n/use-translate";
 
-type AppTextFieldProps = Pick<
+type Props = Pick<
   TextFieldProps,
   | "autoComplete"
   | "inputRef"
@@ -36,7 +36,7 @@ export const AppTextField = ({
   label,
   maxLength,
   placeholder,
-}: AppTextFieldProps): ReactNode => {
+}: Props): ReactNode => {
   const field = useFieldContext<string | undefined>();
   const value = useSelector(field.store, (state) => state.value);
   const errorMessage = useFieldError();

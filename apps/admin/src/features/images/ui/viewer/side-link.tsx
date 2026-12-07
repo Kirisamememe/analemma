@@ -9,7 +9,7 @@ import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 import type { Neighbor } from "./image-viewer";
 
 /** 画像の左右に重ねる、前後の画像へのリンクに渡す値。 */
-type SideLinkProps = {
+type Props = {
   /** 移る先。 */
   neighbor: Neighbor;
   /** 表示している画像からこの向きに移る。 */
@@ -29,7 +29,7 @@ export const SideLink = ({
   icon,
   place,
   controlsVisible,
-}: SideLinkProps): ReactNode => (
+}: Props): ReactNode => (
   <span
     className={merge(
       "absolute inset-y-0",

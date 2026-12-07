@@ -10,7 +10,7 @@ import { useTranslate } from "@/i18n/use-translate";
 type Selection = ReturnType<typeof useImageSelection>;
 
 /** 選択の取り消しと確定の操作に渡す値。 */
-type SelectionActionsProps = Pick<Selection, "confirm" | "count"> &
+type Props = Pick<Selection, "confirm" | "count"> &
   Pick<Selection["source"], "subscribe"> & {
     /** キャンセルボタンへの参照。 */
     cancel: Ref<HTMLButtonElement>;
@@ -28,7 +28,7 @@ export const SelectionActions = ({
   cancel,
   onClose,
   pending,
-}: SelectionActionsProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const selected = useSyncExternalStore(subscribe, count);
 

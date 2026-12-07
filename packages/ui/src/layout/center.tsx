@@ -17,7 +17,7 @@ const center = tv({
 });
 
 /** 中身を真ん中に寄せる箱に渡す値。 */
-type CenterProps = {
+type Props = {
   /** 中身の幅の上限。 */
   width: "sm" | "md" | "form" | "nestedForm" | "page";
   /** 呼び出し元が足す class。 */
@@ -34,7 +34,7 @@ export const Center = ({
   className,
   ref,
   children,
-}: CenterProps): ReactNode => (
+}: Props): ReactNode => (
   <div className={center({ width, className })} ref={ref}>
     {children}
   </div>

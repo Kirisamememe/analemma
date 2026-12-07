@@ -30,11 +30,9 @@ export const RepeatItemCard = ({
   const labelTone = invalid ? "danger" : "default";
 
   const message = invalid && (
-    <div id={errorId} role="alert">
-      <Text tone="danger" variant="caption">
-        {error}
-      </Text>
-    </div>
+    <Text id={errorId} role="alert" tone="danger" variant="caption">
+      {error}
+    </Text>
   );
 
   return (

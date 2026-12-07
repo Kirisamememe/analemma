@@ -23,7 +23,7 @@ const DONE = {
 } as const;
 
 /** ページモジュールの一覧の1行に渡す値。 */
-type PageModuleRowProps = {
+type Props = {
   /** 行のページモジュール。 */
   page: PageModuleSummary;
   /** 種類のラベル。 */
@@ -40,7 +40,7 @@ export const PageModuleRow = ({
   kindLabel,
   onEdit,
   editRef,
-}: PageModuleRowProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();
   const showToast = useShowToast();

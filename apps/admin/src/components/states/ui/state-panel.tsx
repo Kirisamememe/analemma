@@ -17,7 +17,7 @@ const TONE_CLASSES = {
 } as const;
 
 /** 状態を伝える欄に渡す値。 */
-type StatePanelProps = {
+type Props = {
   /** 状態を表すアイコン。 */
   icon: IconName;
   /** アイコンの丸の色の用途。 */
@@ -40,21 +40,20 @@ export const StatePanel = ({
   layout,
   children,
   actions,
-}: StatePanelProps): ReactNode => (
+}: Props): ReactNode => (
   <Stack
     align="center"
     className={merge("text-center", LAYOUT_CLASSES[layout])}
     gap={layout === "embedded" ? 3 : 4}
   >
-    <Cluster
-      as="span"
-      className={merge("size-control rounded-full", TONE_CLASSES[tone])}
-      gap={0}
-      justify="center"
-      wrap={false}
+    <span
+      className={merge(
+        "grid size-control place-items-center rounded-full",
+        TONE_CLASSES[tone],
+      )}
     >
       <Icon name={icon} size="lg" />
-    </Cluster>
+    </span>
     {children}
     {isShown(actions) && <Cluster gap={2}>{actions}</Cluster>}
   </Stack>

@@ -37,7 +37,7 @@ export type DateInputProps = {
   className?: ClassName | undefined;
 };
 
-type DateRootProps = Omit<DateInputProps, "onBlur" | "onUncommittedChange"> & {
+type Props = Omit<DateInputProps, "onBlur" | "onUncommittedChange"> & {
   /** 日付が未完か。 */
   incomplete: boolean;
   /** 日付の入力を構成する部品。 */
@@ -60,7 +60,7 @@ export const DateRoot = ({
   validate,
   className,
   children,
-}: DateRootProps): ReactNode => {
+}: Props): ReactNode => {
   const date = useMemo(
     () => (value === undefined || value === null ? value : parseDate(value)),
     [value],

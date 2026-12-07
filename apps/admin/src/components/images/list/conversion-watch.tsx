@@ -8,13 +8,13 @@ import { isConverted } from "../logic/conversion-results";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 変換の終わりを見張る部品に渡す値。 */
-type ConversionWatchProps = {
+type Props = {
   /** 読み込んだ画像のページ。 */
   pages: Parameters<typeof useConversionWatch>[0];
 };
 
 /** 変換中の画像を取り直し、変換を終えた結果を読み上げに知らせる。 */
-export const ConversionWatch = ({ pages }: ConversionWatchProps): ReactNode => {
+export const ConversionWatch = ({ pages }: Props): ReactNode => {
   const t = useTranslate();
   const { isWatching, settled, round } = useConversionWatch(pages);
 

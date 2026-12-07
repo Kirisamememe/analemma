@@ -7,7 +7,7 @@ import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 
 import { FilterSummary, type FilterSummaryItem } from "./filter-summary";
 
-type FilterTriggerProps = {
+type Props = {
   /** 開くボタンの名前(読み上げ)。 */
   label: string;
   /** ボタンに並べる、今の条件。 */
@@ -21,7 +21,7 @@ export const FilterTrigger = ({
   label,
   summary,
   activeLabel,
-}: FilterTriggerProps): ReactNode => (
+}: Props): ReactNode => (
   <Button tone="quiet" size="sm" shrink>
     <Cluster
       aria-hidden

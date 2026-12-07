@@ -10,7 +10,7 @@ const actions = tv({
   ],
 });
 
-type ModalActionsProps = {
+type Props = {
   /** 並べる操作。 */
   children: ReactNode;
   /** 描画した要素を参照する。 */
@@ -24,7 +24,7 @@ export const ModalActions = ({
   children,
   ref,
   className,
-}: ModalActionsProps): ReactNode => (
+}: Props): ReactNode => (
   <div className={actions({ className })} ref={ref}>
     {children}
   </div>

@@ -27,7 +27,7 @@ const skeleton = tv({
 });
 
 /** 骨組みの1つに渡す値。 */
-type SkeletonProps = {
+type Props = {
   /** なぞる中身(文字の1行、入力欄、ボタン、画像)。 */
   shape: "text" | "caption" | "control" | "control-sm" | "media";
   /** 幅。 */
@@ -44,7 +44,7 @@ export const Skeleton = ({
   width,
   className,
   ref,
-}: SkeletonProps): ReactNode => {
+}: Props): ReactNode => {
   const { box, bar } = skeleton({ shape, width });
 
   return (

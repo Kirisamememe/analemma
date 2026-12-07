@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
+import { Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
-import { typography } from "@analemma/ui/typography";
 
 /** 一覧の並び順から選べる値。 */
 export type OrderOption<Value extends string> = {
@@ -12,10 +12,7 @@ export type OrderOption<Value extends string> = {
   label: string;
 };
 
-const boldClassNames = [
-  typography({ role: "caption-bold" }),
-  "underline decoration-2 underline-offset-4",
-];
+const activeDecoration = "underline decoration-2 underline-offset-4";
 
 type Props<Value extends string> = {
   /** 同じまとまりの radio の名前。 */
@@ -40,7 +37,6 @@ export const OrderRadio = <Value extends string>({
       "inline-flex min-h-8 cursor-pointer items-center rounded-xs px-1 whitespace-nowrap text-fg-muted",
       "hover:text-fg has-checked:text-fg @max-md/conditions:px-0",
       "has-focus-visible:focus-ring forced-colors:has-checked:underline",
-      typography({ role: "caption" }),
     )}
   >
     <VisuallyHidden>
@@ -56,21 +52,28 @@ export const OrderRadio = <Value extends string>({
       />
     </VisuallyHidden>
     <span className="inline-grid justify-items-start">
-      <span
-        className={merge("col-start-1 row-start-1", selected && boldClassNames)}
-      >
-        {option.label}
-      </span>
-      <span
-        aria-hidden="true"
+      <Text
+        as="span"
         className={merge(
           "col-start-1 row-start-1",
-          !selected && boldClassNames,
-          "invisible",
+          selected && activeDecoration,
         )}
+        variant={selected ? "caption-bold" : "caption"}
       >
         {option.label}
-      </span>
+      </Text>
+      <Text
+        aria-hidden
+        as="span"
+        className={merge(
+          "col-start-1 row-start-1",
+          !selected && activeDecoration,
+          "invisible",
+        )}
+        variant={selected ? "caption" : "caption-bold"}
+      >
+        {option.label}
+      </Text>
     </span>
   </label>
 );

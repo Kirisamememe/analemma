@@ -16,7 +16,7 @@ const ANNOUNCEMENTS = {
 } as const;
 
 /** コピーのボタンに渡す値。 */
-type CopyButtonProps = {
+type Props = {
   /** ボタンで返す、コピーした結果。 */
   result: "Copied" | "Failed" | undefined;
   /** 押したときに呼ぶ関数。 */
@@ -26,11 +26,7 @@ type CopyButtonProps = {
 };
 
 /** コピーした結果を文言とアイコンで返す、トークンのコピーのボタン。 */
-export const CopyButton = ({
-  result,
-  onPress,
-  ref,
-}: CopyButtonProps): ReactNode => {
+export const CopyButton = ({ result, onPress, ref }: Props): ReactNode => {
   const t = useTranslate();
   const hidesIdle = result !== undefined;
   const hidesCopied = result !== "Copied";

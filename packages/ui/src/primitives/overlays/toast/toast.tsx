@@ -76,7 +76,7 @@ const createQueue = (): AriaToastQueue<ToastMessage> => {
   });
 };
 
-type ToastProviderProps = {
+type Props = {
   /** 知らせを閉じるボタンの、アクセシブルな名前。 */
   closeLabel: string;
   /** Provider の下に描く中身。 */
@@ -84,10 +84,7 @@ type ToastProviderProps = {
 };
 
 /** Toast の queue と region を持つ Provider。 */
-export const ToastProvider = ({
-  closeLabel,
-  children,
-}: ToastProviderProps): ReactNode => {
+export const ToastProvider = ({ closeLabel, children }: Props): ReactNode => {
   const [queue] = useState(createQueue);
 
   const showToast = useCallback(

@@ -9,7 +9,7 @@ import {
 import { fieldControl } from "@analemma/ui/primitives/form-fields/field-control";
 import { typography } from "@analemma/ui/typography";
 
-type DateSegmentsProps = {
+type Props = {
   /** focus が外れたときに呼ぶ関数。 */
   onBlur?: (incomplete: boolean) => void;
   /** 未確定の入力の有無が変わったときに呼ぶ関数。 */
@@ -20,7 +20,7 @@ type DateSegmentsProps = {
 export const DateSegments = ({
   onBlur,
   onUncommittedChange,
-}: DateSegmentsProps): ReactNode => {
+}: Props): ReactNode => {
   const state = useContext(DateFieldStateContext);
   const reported = useRef(false);
   const callback = useRef(onUncommittedChange);

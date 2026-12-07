@@ -5,13 +5,13 @@ import { LoadingStatus } from "@analemma/ui/patterns";
 import { Spinner } from "@analemma/ui/primitives/graphics";
 
 /** 読み込み中の案内に渡す値。 */
-type ViewerProgressProps = {
+type Props = {
   /** 読み込み中の案内。 */
   label: string;
 };
 
 /** 画像の上に出す、読み込み中の案内。 */
-export const ViewerProgress = ({ label }: ViewerProgressProps): ReactNode => {
+export const ViewerProgress = ({ label }: Props): ReactNode => {
   return (
     <>
       <LoadingStatus label={label} />

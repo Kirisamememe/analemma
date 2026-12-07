@@ -46,10 +46,7 @@ export type SelectInputProps = {
   className?: ClassName | undefined;
 };
 
-type SelectRootProps = Omit<
-  SelectInputProps,
-  "noneLabel" | "options" | "placeholder"
-> & {
+type Props = Omit<SelectInputProps, "noneLabel" | "options" | "placeholder"> & {
   /** Select を構成する部品。 */
   children: ReactNode;
 };
@@ -68,7 +65,7 @@ export const SelectRoot = ({
   validationBehavior,
   className,
   children,
-}: SelectRootProps): ReactNode => {
+}: Props): ReactNode => {
   const selectedValue = value === null && !isRequired ? "" : value;
 
   const state = {

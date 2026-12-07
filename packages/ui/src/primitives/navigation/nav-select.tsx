@@ -25,7 +25,7 @@ export type NavSelectOption<Value extends string> = {
 };
 
 /** ナビの選択に渡す値。 */
-type NavSelectProps<Value extends string> = {
+type Props<Value extends string> = {
   /** 何を選ぶか(読み上げる名前と、一覧の見出し)。 */
   label: string;
   /** 行に添えるアイコン。 */
@@ -48,7 +48,7 @@ export const NavSelect = <Value extends string>({
   value,
   onChange,
   className,
-}: NavSelectProps<Value>): ReactNode => {
+}: Props<Value>): ReactNode => {
   const selectRef = useRef<HTMLDivElement>(null);
   const selected = options.find((option) => option.value === value);
 

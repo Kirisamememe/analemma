@@ -25,7 +25,7 @@ const badge = tv({
 });
 
 /** バッジに渡す値。 */
-type BadgeProps = {
+type Props = {
   /** バッジの用途。 */
   tone: "neutral" | "info" | "success" | "warning" | "danger";
   /** 見せ方(線と薄い面の outline か、薄い面だけの soft)。 */
@@ -45,7 +45,7 @@ export const Badge = ({
   className,
   ref,
   children,
-}: BadgeProps): ReactNode => (
+}: Props): ReactNode => (
   <span
     className={badge({
       tone,

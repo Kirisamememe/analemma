@@ -78,7 +78,7 @@ type StackElement =
     };
 
 /** 縦に並べる箱に渡す値。 */
-type StackProps = StackElement & {
+type Props = StackElement & {
   /** 子の間の空き。 */
   gap?: Space;
   /** 子の横の揃え方。 */
@@ -109,7 +109,7 @@ export const Stack = ({
   "aria-label": ariaLabel,
   "aria-hidden": ariaHidden,
   children,
-}: StackProps): ReactNode => {
+}: Props): ReactNode => {
   switch (as) {
     case undefined:
     case "div":

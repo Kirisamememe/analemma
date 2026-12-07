@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-type ContentFieldsetProps = {
+type Props = {
   /** 見出しの ID。 */
   titleId: string;
   /** 誤りの文の ID。 */
@@ -17,7 +17,7 @@ export const ContentFieldset = ({
   errorId,
   invalid,
   children,
-}: ContentFieldsetProps): ReactNode => (
+}: Props): ReactNode => (
   <fieldset
     aria-describedby={invalid ? errorId : undefined}
     aria-labelledby={titleId}

@@ -8,7 +8,7 @@ import { navItem } from "@analemma/ui/primitives/navigation/nav-item-style";
 import { typography } from "@analemma/ui/typography";
 
 /** ナビのボタンに渡す値。 */
-type NavButtonProps = PendingState & {
+type Props = PendingState & {
   /** ボタンの文言。 */
   children: ReactNode;
   /** ボタンに添えるアイコン。 */
@@ -30,7 +30,7 @@ export const NavButton = ({
   onPress,
   ref,
   className,
-}: NavButtonProps): ReactNode => {
+}: Props): ReactNode => {
   const shownPendingLabel = isPending ? pendingLabel : undefined;
 
   return (

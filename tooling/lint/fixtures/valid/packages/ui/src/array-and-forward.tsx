@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-type BoxProps = {
+type BoxInput = {
   /** 呼び出し元が足す class。 */
   className?: string | readonly string[] | undefined;
   /** 中身。 */
@@ -13,7 +13,7 @@ type Props = {
   /** 選択中か。 */
   active: boolean;
   /** 内側の部品。 */
-  Box: (props: BoxProps) => ReactNode;
+  Box: (props: BoxInput) => ReactNode;
 };
 
 /** 配列の className と受け取った className の転送を使う。 */

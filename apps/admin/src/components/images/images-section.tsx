@@ -30,7 +30,7 @@ import {
 } from "@/queries/images-query";
 
 /** 画像の一覧に渡す値。 */
-type ImagesSectionProps = GalleryOptions & {
+type Props = GalleryOptions & {
   /** 空の一覧から絞り込みを解除する操作。 */
   onClearFilters?: (() => void) | undefined;
   /** 一覧を絞り込む条件と並び順。 */
@@ -47,7 +47,7 @@ export const ImagesSection = ({
   imageHref,
   singleChoice,
   renderChoice,
-}: ImagesSectionProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
 

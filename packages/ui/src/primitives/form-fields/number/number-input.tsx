@@ -4,7 +4,7 @@ import { Input, NumberFieldStateContext } from "react-aria-components";
 import { typography } from "@analemma/ui/typography";
 
 /** 数値を打ち込む入力欄に渡す値。 */
-type NumberInputProps = {
+type Props = {
   /** フォームが持つ確定済みの数値。 */
   committed: number | undefined;
   /** 未確定の入力の有無が変わったときに呼ぶ関数。 */
@@ -15,7 +15,7 @@ type NumberInputProps = {
 export const NumberInput = ({
   committed,
   onUncommittedChange,
-}: NumberInputProps): ReactNode => {
+}: Props): ReactNode => {
   const state = useContext(NumberFieldStateContext);
   const reported = useRef(false);
   const callback = useRef(onUncommittedChange);

@@ -6,7 +6,7 @@ import type { ImageText } from "@/features/images/detail/logic/image-text";
 
 type Values = Pick<ImageText, "title" | "description">;
 
-type UploadImageFieldsProps = {
+type Props = {
   /** 選択した画像の現在の入力値。 */
   values: Values;
   /** タイトルの下に置くタグの選択欄。 */
@@ -23,7 +23,7 @@ export const UploadImageFields = ({
   tags,
   isReadOnly,
   onChange,
-}: UploadImageFieldsProps): ReactNode => (
+}: Props): ReactNode => (
   <>
     <UploadTextField
       name="title"

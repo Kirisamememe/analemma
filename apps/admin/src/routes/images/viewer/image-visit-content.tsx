@@ -20,13 +20,13 @@ import { ViewerMessage } from "@/features/images/ui/viewer/viewer-message";
 import { ViewerVisit } from "@/features/images/ui/viewer/viewer-visit";
 
 /** 一覧へ戻るリンクを受け取る部品に渡す値。 */
-type BackProps = {
+type Props = {
   /** 一覧へ戻るリンク。 */
   back: RefObject<HTMLAnchorElement | null>;
 };
 
 /** 表示中の画像と情報、前後へのリンク、読み込みと失敗の知らせ。 */
-export const ImageVisitContent = ({ back }: BackProps): ReactNode => {
+export const ImageVisitContent = ({ back }: Props): ReactNode => {
   const state = use(ImageViewerContext);
 
   const id = useParams({

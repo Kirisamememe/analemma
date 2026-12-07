@@ -7,7 +7,7 @@ import { I18nextProvider } from "react-i18next";
 import type { AppRouter } from "./router";
 
 /** 管理画面の全体に渡す値。 */
-type AppProps = {
+type Props = {
   /** 画面の言語と訳を持つ i18next の instance。 */
   i18n: I18n;
   /** 管理画面の router。 */
@@ -17,7 +17,7 @@ type AppProps = {
 };
 
 /** 言語・server の状態・route をつないだ、管理画面の全体。 */
-export const App = ({ i18n, router, queryClient }: AppProps): ReactNode => (
+export const App = ({ i18n, router, queryClient }: Props): ReactNode => (
   <I18nextProvider i18n={i18n}>
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />

@@ -9,7 +9,7 @@ import { BoundRepeatItemCard } from "./bound-repeat-item-card";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** repeat の1つの要素に渡す値。 */
-type RepeatItemProps = {
+type Props = {
   /** 要素の ID。 */
   id: string;
   /** repeat の場所。 */
@@ -40,7 +40,7 @@ const RepeatItemContent = ({
   onRemove,
   remember,
   children,
-}: RepeatItemProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const item = path + "/" + id;
   const name = { label, position };

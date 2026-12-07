@@ -8,7 +8,7 @@ import { typography } from "@analemma/ui/typography";
 
 import type { SelectInputProps } from "./select-root";
 
-type SelectControlProps = Pick<
+type Props = Pick<
   SelectInputProps,
   "isRequired" | "noneLabel" | "options" | "placeholder"
 >;
@@ -19,7 +19,7 @@ export const SelectControl = ({
   isRequired,
   placeholder,
   noneLabel,
-}: SelectControlProps): ReactNode => {
+}: Props): ReactNode => {
   const state = useContext(SelectStateContext);
 
   const choices =

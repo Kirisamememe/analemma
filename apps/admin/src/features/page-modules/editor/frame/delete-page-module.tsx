@@ -18,7 +18,7 @@ import {
 import { useTranslate } from "@/i18n/use-translate";
 
 /** ページモジュールを削除するボタンに渡す値。 */
-type DeletePageModuleProps = {
+type Props = {
   /** 削除するページモジュール。 */
   page: Pick<PageModuleSummary, "id" | "title">;
   /** 削除できたときに呼ぶ関数。 */
@@ -35,7 +35,7 @@ export const DeletePageModule = ({
   onDeleted,
   onOpenChange,
   isDisabled = false,
-}: DeletePageModuleProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const showToast = useShowToast();
   const failure = useFailureToast();

@@ -11,6 +11,7 @@ const tone = tv({
       default: "",
       muted: "text-fg-muted",
       danger: "text-danger",
+      warning: "text-warning",
     },
   },
 });
@@ -33,20 +34,42 @@ type TextElement =
       as: "div";
       /** 要素の参照。 */
       ref?: Ref<HTMLDivElement> | undefined;
+    }
+  | {
+      /** 文字を包む要素。 */
+      as: "output";
+      /** 要素の参照。 */
+      ref?: Ref<HTMLOutputElement> | undefined;
     };
 
 /** Text に渡す値。 */
-type TextProps = TextElement & {
+type Props = TextElement & {
   /** このテキストを説明として参照する ID。 */
-  id?: string;
+  id?: string | undefined;
   /** 文字の役割。 */
-  variant?: "body" | "body-long" | "caption" | "label";
+  variant?:
+    | "body"
+    | "body-long"
+    | "caption"
+    | "caption-bold"
+    | "count"
+    | "label"
+    | "section"
+    | "page-header";
+  /** 数字の字体で組むか。 */
+  numeric?: boolean | undefined;
   /** 文字の色の用途。 */
-  tone?: "default" | "muted" | "danger";
+  tone?: "default" | "muted" | "danger" | "warning";
   /** 1行に収め、入りきらない分を省略するか。 */
   truncate?: boolean;
   /** 中身の言語(画面と違うときだけ)。 */
-  lang?: string;
+  lang?: string | undefined;
+  /** 補足として表示する title 属性。 */
+  title?: string | undefined;
+  /** 読み上げの役割。 */
+  role?: "alert" | "status" | undefined;
+  /** 読み上げから隠すか。 */
+  "aria-hidden"?: boolean | undefined;
   /** 呼び出し元が足す class。 */
   className?: ClassName | undefined;
   /** テキストの中身。 */
@@ -58,26 +81,33 @@ export const Text = ({
   as,
   ref,
   variant = "body",
+  numeric,
   tone: color = "default",
   id,
   lang,
+  title,
+  role,
+  "aria-hidden": ariaHidden,
   truncate = false,
   className,
   children,
-}: TextProps): ReactNode => {
+}: Props): ReactNode => {
   switch (as) {
     case undefined:
     case "p":
       return (
         <p
+          aria-hidden={ariaHidden}
           className={tone({
             tone: color,
             truncate,
-            className: [typography({ role: variant }), className],
+            className: [typography({ role: variant, numeric }), className],
           })}
           id={id}
           lang={lang}
           ref={ref}
+          role={role}
+          title={title}
         >
           {children}
         </p>
@@ -85,14 +115,17 @@ export const Text = ({
     case "span":
       return (
         <span
+          aria-hidden={ariaHidden}
           className={tone({
             tone: color,
             truncate,
-            className: [typography({ role: variant }), className],
+            className: [typography({ role: variant, numeric }), className],
           })}
           id={id}
           lang={lang}
           ref={ref}
+          role={role}
+          title={title}
         >
           {children}
         </span>
@@ -100,17 +133,38 @@ export const Text = ({
     case "div":
       return (
         <div
+          aria-hidden={ariaHidden}
           className={tone({
             tone: color,
             truncate,
-            className: [typography({ role: variant }), className],
+            className: [typography({ role: variant, numeric }), className],
           })}
           id={id}
           lang={lang}
           ref={ref}
+          role={role}
+          title={title}
         >
           {children}
         </div>
+      );
+    case "output":
+      return (
+        <output
+          aria-hidden={ariaHidden}
+          className={tone({
+            tone: color,
+            truncate,
+            className: [typography({ role: variant, numeric }), className],
+          })}
+          id={id}
+          lang={lang}
+          ref={ref}
+          role={role}
+          title={title}
+        >
+          {children}
+        </output>
       );
   }
 };
