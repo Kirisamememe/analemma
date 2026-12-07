@@ -32,7 +32,7 @@ export const SelectControl = ({
       <Button
         className={fieldControl({
           className: [
-            "flex h-field items-center justify-between gap-2 px-3 @max-3xs/nested-form:px-1",
+            "flex h-field items-center justify-between gap-2 px-3",
             typography({ role: "body" }),
           ],
         })}

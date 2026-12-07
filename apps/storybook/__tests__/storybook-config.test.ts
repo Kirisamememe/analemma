@@ -62,7 +62,7 @@ describe("Storybook の CSS", () => {
     const css = await buildStorybookCss();
 
     expect(css).toContain("--color-canvas:light-dark(");
-    expect(css).toContain("max-width:var(--max-width-form)");
+    expect(css).toContain("max-width:var(--max-width-xl)");
     expect(css).toContain("container-type:inline-size");
     expect(css).toContain("container:conditions/inline-size"); // 管理画面の部品だけが使う class
   });
@@ -74,8 +74,8 @@ const ALIASED_MODULES = [
     file: "../../admin/src/i18n/locales.ts",
   },
   {
-    request: "@analemma/ui/layout/constrained-box",
-    file: "../../../packages/ui/src/layout/constrained-box.tsx",
+    request: "@analemma/ui/layout/v-stack",
+    file: "../../../packages/ui/src/layout/v-stack.tsx",
   },
 ] as const;
 

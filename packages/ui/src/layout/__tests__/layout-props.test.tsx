@@ -4,27 +4,10 @@ import { createRef } from "react";
 
 import { Heading, Text } from "@analemma/ui/typography";
 
-import { ConstrainedBox } from "../constrained-box";
 import { HStack } from "../h-stack";
 
 describe("layout 部品の ref と属性", () => {
   afterEach(cleanup);
-
-  test("ConstrainedBox は div 要素に ref を渡すこと", () => {
-    const ref = createRef<HTMLDivElement>();
-
-    render(
-      <ConstrainedBox
-        className={["min-w-0", "shrink-0"]}
-        ref={ref}
-        width="page"
-      >
-        中身
-      </ConstrainedBox>,
-    );
-
-    expect(ref.current?.tagName).toBe("DIV");
-  });
 
   test("Heading は id と level に応じた見出し要素に ref を渡すこと", () => {
     const ref = createRef<HTMLHeadingElement>();

@@ -52,11 +52,7 @@ export const TextInput = ({
     aria-label={ariaLabel}
     autoComplete={autoComplete}
     className={fieldControl({
-      className: [
-        "h-field px-3 @max-3xs/nested-form:px-1",
-        typography({ role: "body" }),
-        className,
-      ],
+      className: ["h-field px-3", typography({ role: "body" }), className],
     })}
     defaultValue={defaultValue}
     id={id}

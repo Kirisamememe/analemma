@@ -38,7 +38,7 @@
 ## 幅
 
 - 対応する最小幅は 360px とし、`theme.css` の `@layer base` で `body` に `min-width: 360px` を当てる(`rem` ではなく `px` にする理由は直下の `DECISIONS.md` の「対応する最小幅」)。360px 未満の画面幅では縮めず横スクロールにする。
-- 最大幅は `--max-width-*` で定義し、`max-w-*` で使う。Container query の段は `--container-*` で定義し、`@sm:`(24rem)・`@md:`(28rem)・`@lg:`(32rem)・`@2xl:`(42rem) で使う。`--container-xs`(20rem) は `Tooltip` の最大幅(`max-w-xs`)に使い、`--container-3xs`(16rem) は文字を拡大したときの入れ子フォーム(`@container/nested-form`)の幅確保に使う。最大幅と container query の段を個別に調整できるようにする。
+- 最大幅は `--max-width-*` に汎用サイズ目盛り(`xs` 20rem・`sm` 24rem・`md` 28rem・`lg` 32rem・`xl` 40rem・`2xl` 72rem)を定義し、`max-w-*` で使う(`--max-width-xs` は `Tooltip` の最大幅)。`OverlayFrame`(`Modal` の `form`=`max-w-xl`・`page`=`max-w-2xl`)は、管理画面の `PageContainer`(`apps/admin/src/components/shell/DECISIONS.md`)とフォーム幅・一覧幅をそろえる前提で対応づける。Container query の段は `--container-*` で定義し、`@sm:`(24rem)・`@md:`(28rem)・`@lg:`(32rem)・`@2xl:`(42rem) で使う。最大幅と container query の段を個別に調整できるようにする。
 - `AppShell` の本文を `@container` にする。本文の中の部品は、サイドバーと本文の padding を除いた幅に合わせられる。ナビの帯とサイドバーの切り替えは viewport の `md:`(48rem) で決める。
 
 ## 色
@@ -119,7 +119,7 @@
 | `merge.ts`                         | 配列対応の `ClassName` 型と `merge`                                                                   |
 | `typography/`                      | 文字の役割(`styles.ts`)と文字の部品(`Text`・`Heading`)                                                |
 | `primitives/`                      | ボタン・リンク・入力欄・`Notice` など、いちばん小さな部品。React Aria Components を使えるのはここだけ |
-| `layout/`                          | 並べ方(`VStack`・`HStack`・`ZStack`・`Grid`・`Overlay`・`ConstrainedBox`・`Center`)                   |
+| `layout/`                          | 並べ方(`VStack`・`HStack`・`ZStack`・`Grid`・`Overlay`・`Center`)                                     |
 | `patterns/`                        | 状態読み上げなど、アプリをまたいで共通の仕組み(`Announcement`・`LoadingStatus`)                       |
 | 管理画面の `features/<名前>/ui/`   | 1つの画面だけの部品(`ui/` と同じ決まり)                                                               |
 | 管理画面の `components/<名前>/ui/` | 複数の feature が使う、管理画面に固有の部品の見た目(`ui/` と同じ決まり)                               |

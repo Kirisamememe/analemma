@@ -33,10 +33,6 @@
   --blur-media: 0.5rem;
   --spacing: 0.25rem;
   --spacing-panel: --spacing(4);
-  --spacing-nested-branch: calc(0.25rem + 1px);
-  --spacing-nested-add: calc(0.5rem + 1px);
-  --spacing-nested-heading: calc(0.625rem + 1px);
-  --spacing-nested-item: calc(1.25rem + 1px);
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", monospace;
   --font-numeric: "Manrope Variable", var(--font-sans);
@@ -161,11 +157,12 @@
   --z-index-overlay: 40;
   --z-index-toast: 50;
 
+  --max-width-xs: 20rem;
   --max-width-sm: 24rem;
   --max-width-md: 28rem;
   --max-width-lg: 32rem;
-  --max-width-form: 40rem;
-  --max-width-page: 72rem;
+  --max-width-xl: 40rem;
+  --max-width-2xl: 72rem;
 
   --grid-template-columns-thumbnails: repeat(auto-fill, minmax(10rem, 1fr));
   --aspect-image: 3 / 2;

@@ -8,7 +8,7 @@ import {
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ConstrainedBox, VStack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { Notice } from "@analemma/ui/primitives/notice";
 import { useFailureToast } from "@analemma/ui/primitives/overlays";
 
@@ -16,6 +16,7 @@ import { EnrollForm } from "./enroll-form";
 
 import { PageHeader } from "@/components/page-header/ui/page-header";
 import { AppShell } from "@/components/shell/ui/app-shell";
+import { PageContainer } from "@/components/shell/ui/page-container";
 import { readEnrollmentToken } from "@/features/auth/logic/read-enrollment-token";
 import { toEnrollNotice } from "@/features/auth/logic/to-auth-notice";
 import { type EnrollInput, enroll } from "@/features/auth/queries/enroll";
@@ -70,7 +71,7 @@ export const EnrollPage = (): ReactNode => {
 
   return (
     <AppShell>
-      <ConstrainedBox width="sm">
+      <PageContainer width="narrow">
         {hash !== "" && <Navigate replace to="/enroll" />}
         <VStack gap={6}>
           <PageHeader
@@ -90,7 +91,7 @@ export const EnrollPage = (): ReactNode => {
             />
           )}
         </VStack>
-      </ConstrainedBox>
+      </PageContainer>
     </AppShell>
   );
 };

@@ -112,7 +112,7 @@ describe("本番のビルド", () => {
   });
 
   test("最大幅の class と本文の query container を CSS に出力すること", () => {
-    for (const size of ["sm", "md", "lg", "form", "page"]) {
+    for (const size of ["sm", "md", "lg", "xl", "2xl"]) {
       expect(built.css).toContain(`max-width:var(--max-width-${size})`);
     }
 
@@ -161,8 +161,8 @@ const ALIASED_MODULES = [
     file: "../src/i18n/locales.ts",
   },
   {
-    request: "@analemma/ui/layout/constrained-box",
-    file: "../../../packages/ui/src/layout/constrained-box.tsx",
+    request: "@analemma/ui/layout/v-stack",
+    file: "../../../packages/ui/src/layout/v-stack.tsx",
   },
 ] as const;
 

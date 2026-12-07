@@ -37,7 +37,7 @@ const button = tv({
       sm: "h-control-sm px-3",
       "sm-to-md": [
         "relative h-control-sm px-3 whitespace-nowrap md:h-control md:px-4",
-        "max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-2",
+        "pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2",
       ],
       row: "min-h-11 px-3 md:min-h-10",
       card: "min-h-11 px-3 py-2 md:min-h-16",
@@ -48,10 +48,7 @@ const button = tv({
     },
     iconOnly: {
       true: "aspect-square px-0",
-      false: {
-        base: "@max-3xs/nested-form:max-w-full @max-3xs/nested-form:px-1",
-        face: "@max-3xs/nested-form:wrap-anywhere",
-      },
+      false: {},
     },
     rounded: {
       control: "rounded-control",
@@ -76,7 +73,7 @@ const button = tv({
     {
       size: "sm-to-md",
       iconOnly: true,
-      class: { base: "max-md:after:-inset-x-2 md:px-0" },
+      class: { base: "md:px-0 pointer-coarse:after:-inset-x-2" },
     },
     {
       size: "md",

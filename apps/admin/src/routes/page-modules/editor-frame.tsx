@@ -1,10 +1,11 @@
 import { type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ConstrainedBox, VStack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { Text } from "@analemma/ui/typography";
 
 import { useBlockingStatus } from "@/components/blocking-status";
+import { PageContainer } from "@/components/shell/ui/page-container";
 import { RouteLink } from "@/routes/navigation/route-link";
 
 /** 作成と編集の画面の枠に渡す値。 */
@@ -32,7 +33,7 @@ export const EditorFrame = ({ children }: Props): ReactNode => {
   };
 
   return (
-    <ConstrainedBox width="nestedForm">
+    <PageContainer width="form">
       <VStack gap={3}>
         <Text variant="caption">
           <RouteLink ref={bindBackLink} to="/page-modules" variant="back">
@@ -41,6 +42,6 @@ export const EditorFrame = ({ children }: Props): ReactNode => {
         </Text>
         {children}
       </VStack>
-    </ConstrainedBox>
+    </PageContainer>
   );
 };
