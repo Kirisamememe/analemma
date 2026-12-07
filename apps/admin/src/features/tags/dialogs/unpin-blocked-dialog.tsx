@@ -1,6 +1,6 @@
 import { type ReactNode, useId } from "react";
 
-import { HStack } from "@analemma/ui/layout";
+import { Grid } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Dialog } from "@analemma/ui/primitives/overlays";
 import { Text } from "@analemma/ui/typography";
@@ -35,11 +35,11 @@ export const UnpinBlockedDialog = ({
       title={t("tagManager.unpinBlockedTitle", { name })}
     >
       <Text id={descriptionId}>{t("tagManager.unpinBlockedDescription")}</Text>
-      <HStack gap={2} justify="end">
+      <Grid justifyItems="end">
         <Button tone="primary" onPress={onClose}>
           {t("tagManager.unpinBlockedClose")}
         </Button>
-      </HStack>
+      </Grid>
     </Dialog>
   );
 };

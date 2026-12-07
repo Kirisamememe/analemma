@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { HStack, VStack } from "@analemma/ui/layout";
+import { Center, VStack } from "@analemma/ui/layout";
 import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
 
@@ -23,15 +23,12 @@ export const ImageFieldNotice = ({
 
   return (
     <VStack align="center" className="max-w-full" gap={3}>
-      <HStack
+      <Center
         as="span"
         className="size-control rounded-full bg-surface-muted text-fg-muted"
-        gap={0}
-        justify="center"
-        wrap={false}
       >
         {isPending ? <Spinner /> : <Icon name="image-off" size="lg" />}
-      </HStack>
+      </Center>
       <VStack align="center" className="max-w-full" gap={1}>
         {caption}
         <Text

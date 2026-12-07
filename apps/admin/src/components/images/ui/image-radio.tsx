@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 
+import { Overlay } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
@@ -28,22 +29,24 @@ export const ImageRadio = ({
         onChange={onChange}
       />
     </VisuallyHidden>
-    <span
-      aria-hidden="true"
+    <Overlay
+      align="center"
+      aria-hidden
+      as="span"
       className={merge(
-        "pointer-events-none absolute inset-e-2 top-2 grid size-6 place-items-center",
-        "rounded-full bg-surface text-fg shadow-control",
+        "size-6 rounded-full bg-surface text-fg shadow-control",
         "opacity-0 transition-opacity group-hover:opacity-100 group-has-focus-visible:opacity-100 pointer-coarse:opacity-100",
         "forced-colors:outline",
         checked &&
           "border-2 border-current bg-success text-on-media opacity-100",
       )}
+      placement="top-end"
     >
       {checked && (
         <span className="text-on-success">
           <Icon name="check" size="sm" weight="bold" />
         </span>
       )}
-    </span>
+    </Overlay>
   </>
 );

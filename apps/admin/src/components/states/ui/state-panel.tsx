@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from "react";
 
-import { HStack, VStack } from "@analemma/ui/layout";
+import { Center, HStack, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
 
@@ -51,14 +51,12 @@ export const StatePanel = ({
 
   const content = (
     <>
-      <span
-        className={merge(
-          "grid size-control place-items-center rounded-full",
-          TONE_CLASSES[tone],
-        )}
+      <Center
+        as="span"
+        className={merge("size-control rounded-full", TONE_CLASSES[tone])}
       >
         <Icon name={icon} size="lg" />
-      </span>
+      </Center>
       {children}
       {isShown(actions) && <HStack gap={2}>{actions}</HStack>}
     </>

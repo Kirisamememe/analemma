@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { VStack } from "@analemma/ui/layout";
+import { Center, VStack } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
 import { nestGeometry } from "./nest-geometry";
@@ -22,10 +22,11 @@ export const GroupMarker = ({ kind, inGroup, invalid }: Props): ReactNode => (
     {inGroup ? <NestLine shape="lead" /> : <span className="grow" />}
     <div className="relative">
       {inGroup && <NestLine shape="elbowToHeading" />}
-      <span
+      <Center
+        as="span"
         className={nestGeometry.markerSize({
           className: [
-            "grid shrink-0 place-items-center rounded-full",
+            "shrink-0 rounded-full",
             "border-2 bg-surface text-fg-muted",
             invalid && "border-danger text-danger",
           ],
@@ -36,7 +37,7 @@ export const GroupMarker = ({ kind, inGroup, invalid }: Props): ReactNode => (
           size="md"
           weight="bold"
         />
-      </span>
+      </Center>
     </div>
     <span className="grow border-s-2" />
   </VStack>

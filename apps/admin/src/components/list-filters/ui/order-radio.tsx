@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { ZStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Label } from "@analemma/ui/primitives/form-fields";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
@@ -53,13 +54,10 @@ export const OrderRadio = <Value extends string>({
         }}
       />
     </VisuallyHidden>
-    <span className="inline-grid justify-items-start">
+    <ZStack align="start" as="span" inline>
       <Text
         as="span"
-        className={merge(
-          "col-start-1 row-start-1",
-          selected && activeDecoration,
-        )}
+        className={merge(selected && activeDecoration)}
         variant={selected ? "caption-bold" : "caption"}
       >
         {option.label}
@@ -67,15 +65,11 @@ export const OrderRadio = <Value extends string>({
       <Text
         aria-hidden
         as="span"
-        className={merge(
-          "col-start-1 row-start-1",
-          !selected && activeDecoration,
-          "invisible",
-        )}
+        className={merge(!selected && activeDecoration, "invisible")}
         variant={selected ? "caption" : "caption-bold"}
       >
         {option.label}
       </Text>
-    </span>
+    </ZStack>
   </Label>
 );

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { merge } from "@analemma/ui/merge";
+import { Overlay } from "@analemma/ui/layout";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 
 /** 送信済みの割合の表示に渡す値。 */
@@ -13,12 +13,7 @@ type Props = {
 
 /** 画像の上に送信済みの割合を示す。 */
 export const TransferProgress = ({ percent, label }: Props): ReactNode => (
-  <div
-    className={merge(
-      "pointer-events-none absolute inset-0 grid place-items-center rounded-xs",
-      "bg-scrim/60 text-on-media",
-    )}
-  >
+  <Overlay align="center" className="rounded-xs bg-scrim/60 text-on-media">
     <VisuallyHidden>
       <progress aria-label={label} max={100} value={percent} />
     </VisuallyHidden>
@@ -44,5 +39,5 @@ export const TransferProgress = ({ percent, label }: Props): ReactNode => (
         />
       )}
     </svg>
-  </div>
+  </Overlay>
 );

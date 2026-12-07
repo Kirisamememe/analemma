@@ -1,6 +1,6 @@
 import { type ReactNode, useId, useRef } from "react";
 
-import { VStack } from "@analemma/ui/layout";
+import { Grid, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 
 import { ListHeading } from "../list-heading";
@@ -95,10 +95,7 @@ export const DraftShelf = ({
         title={t("articles.drafts")}
         year={false}
       />
-      <div
-        ref={cardsRef}
-        className={merge("grid gap-3", gridClassNames[columns])}
-      >
+      <Grid className={merge(gridClassNames[columns])} gap={3} ref={cardsRef}>
         {drafts.map((draft) => (
           <DraftCard
             key={draft.id}
@@ -110,7 +107,7 @@ export const DraftShelf = ({
             onBeforeRemove={focusAfterRemove}
           />
         ))}
-      </div>
+      </Grid>
     </VStack>
   );
 };

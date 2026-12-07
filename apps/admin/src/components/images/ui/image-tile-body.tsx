@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { HStack, VStack } from "@analemma/ui/layout";
+import { HStack, Overlay, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
@@ -124,29 +124,28 @@ export const ImageTileBody = ({
             width={smallest.width}
           />
         )}
-        <span
+        <Overlay
+          as="span"
           className={merge(
-            "pointer-events-none absolute inset-0 bg-scrim/10 opacity-0 transition",
+            "bg-scrim/10 opacity-0 transition",
             "group-is-hovered:opacity-100",
             singleChoice && "group-hover:opacity-100",
           )}
         />
         {tags !== undefined && (
-          <HStack
-            align="stretch"
+          <Overlay
             aria-hidden
             as="span"
-            className={[
-              "pointer-events-none absolute inset-x-2 top-2",
-              "opacity-0 group-is-hovered:opacity-100 group-is-focus-shown:opacity-100 motion-safe:transition-opacity",
-            ]}
-            gap={1}
+            className="opacity-0 group-is-hovered:opacity-100 group-is-focus-shown:opacity-100 motion-safe:transition-opacity"
             id={tags.id}
+            placement="top-inset"
           >
-            {tags.names.map((name) => (
-              <MediaLabel key={name}>{name}</MediaLabel>
-            ))}
-          </HStack>
+            <HStack align="stretch" as="span" gap={1}>
+              {tags.names.map((name) => (
+                <MediaLabel key={name}>{name}</MediaLabel>
+              ))}
+            </HStack>
+          </Overlay>
         )}
       </ImageTileFrame>
       <VStack as="span" className="w-0 min-w-full" gap={0}>

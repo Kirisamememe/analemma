@@ -37,19 +37,17 @@ export const LogOutAllSection = (): ReactNode => {
   };
 
   return (
-    <VStack as="section" gap={4}>
+    <VStack align="start" as="section" gap={4}>
       <Heading level={2}>{t("sessions.title")}</Heading>
       <Text tone="muted">{t("sessions.description")}</Text>
-      <HStack>
-        <Button
-          onPress={() => {
-            setConfirming(true);
-          }}
-          tone="danger"
-        >
-          {t("sessions.logOutAll")}
-        </Button>
-      </HStack>
+      <Button
+        onPress={() => {
+          setConfirming(true);
+        }}
+        tone="danger"
+      >
+        {t("sessions.logOutAll")}
+      </Button>
       <Dialog
         isOpen={isConfirming}
         isPending={logOutAll.isPending}

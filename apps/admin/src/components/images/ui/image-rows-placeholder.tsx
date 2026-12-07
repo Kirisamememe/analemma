@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { HStack, VStack } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Skeleton } from "@analemma/ui/primitives/graphics";
 
 import { ImageTileFrame } from "./image-tile-frame";
@@ -42,11 +42,9 @@ export const ImageRowsPlaceholder = ({ label }: Props): ReactNode => (
           key={key}
           style={{ "--media-aspect": String(aspect) }}
         >
-          <VStack as="span" gap={2}>
-            <ImageTileFrame>
-              <Skeleton shape="media" width="full" />
-            </ImageTileFrame>
-          </VStack>
+          <ImageTileFrame>
+            <Skeleton shape="media" width="full" />
+          </ImageTileFrame>
         </li>
       ))}
     </HStack>

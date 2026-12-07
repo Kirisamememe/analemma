@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Text } from "@analemma/ui/typography";
 
@@ -27,7 +28,7 @@ export const UploadProblem = ({ problem }: Props): ReactNode => {
   if (!problem) return null;
 
   return (
-    <div role="alert">
+    <VStack align="start" gap={0} role="alert">
       <Text tone="danger">
         {t("imageUpload.problem", {
           name: problem.name,
@@ -37,6 +38,6 @@ export const UploadProblem = ({ problem }: Props): ReactNode => {
       {problem.show && (
         <Button onPress={problem.show}>{t("imageUpload.editImage")}</Button>
       )}
-    </div>
+    </VStack>
   );
 };

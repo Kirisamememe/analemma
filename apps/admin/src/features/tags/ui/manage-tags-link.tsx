@@ -29,9 +29,7 @@ export const ManageTagsLink = ({ href, label }: Props): ReactNode => (
     >
       <Icon name="tags" />
       <span className="max-md:sr-only">{label}</span>
-      <HStack as="span" className="max-md:hidden" gap={0} inline wrap={false}>
-        <Icon name="chevron-right" size="sm" />
-      </HStack>
+      <Icon className="max-md:hidden" name="chevron-right" size="sm" />
     </HStack>
   </Link>
 );
