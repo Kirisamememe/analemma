@@ -61,7 +61,7 @@ test(`各フォルダの直下にあるファイルが ${String(DIRECTORY_FILE_L
   ).toEqual([]);
 });
 
-test("フォルダの名前が kebab-case であること", () => {
+test("フォルダの名前が kebab-case であり、禁止された名前でないこと", () => {
   expect(findBadDirectories(paths)).toEqual([]);
 });
 

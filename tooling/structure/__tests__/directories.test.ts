@@ -85,6 +85,25 @@ describe("フォルダの名前", () => {
 
     expect(findBadDirectories(paths)).toEqual([]);
   });
+
+  test("何でも入る禁止されたフォルダ名を返すこと", () => {
+    const paths = [
+      "apps/server/src/shared/a.ts",
+      "apps/server/src/common/a.ts",
+      "apps/server/src/utils/a.ts",
+      "apps/admin/src/misc/a.ts",
+      "packages/ui/src/others/a.ts",
+      "apps/server/src/features/images/a.ts",
+    ];
+
+    expect(findBadDirectories(paths)).toEqual([
+      "apps/admin/src/misc",
+      "apps/server/src/common",
+      "apps/server/src/shared",
+      "apps/server/src/utils",
+      "packages/ui/src/others",
+    ]);
+  });
 });
 
 describe("story の置き場所", () => {

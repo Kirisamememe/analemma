@@ -8,21 +8,28 @@ const PROMPTS = join(import.meta.dirname, "../prompts");
 
 describe("観点とモデルの割り当て", () => {
   test("観点ごとに、決めたモデルで流すこと", () => {
-    expect(PERSPECTIVES.map(({ id, reviewer }) => ({ id, reviewer }))).toEqual([
+    expect(
+      PERSPECTIVES.map(({ id, reviewer, reviewers }) => ({
+        id,
+        ...(reviewer === undefined ? {} : { reviewer }),
+        ...(reviewers === undefined ? {} : { reviewers }),
+      })),
+    ).toEqual([
+      {
+        id: "architecture",
+        reviewers: {
+          astra: { runner: "codex", model: "gpt-6.2-astra", effort: "xhigh" },
+          neon: { runner: "agy", model: "gemini-4-neon-high" },
+          opus: { runner: "claude", model: "opus", effort: "high" },
+          "opus-xhigh": { runner: "claude", model: "opus", effort: "xhigh" },
+        },
+      },
       {
         id: "logic",
         reviewer: { runner: "agy", model: "gemini-4-neon-high" },
       },
       {
         id: "security",
-        reviewer: { runner: "codex", model: "gpt-6.2-sol", effort: "xhigh" },
-      },
-      {
-        id: "ui",
-        reviewer: { runner: "codex", model: "gpt-6.2-sol", effort: "xhigh" },
-      },
-      {
-        id: "conventions",
         reviewer: { runner: "codex", model: "gpt-6.2-sol", effort: "xhigh" },
       },
       {
@@ -33,21 +40,30 @@ describe("観点とモデルの割り当て", () => {
         id: "coherence",
         reviewer: { runner: "codex", model: "gpt-6.2-sol", effort: "xhigh" },
       },
+      {
+        id: "accessibility",
+        reviewer: { runner: "codex", model: "gpt-6.2-sol", effort: "xhigh" },
+      },
+      {
+        id: "ui",
+        reviewer: { runner: "codex", model: "gpt-6.2-sol", effort: "xhigh" },
+      },
     ]);
   });
 
-  test("子のブランチの観点は3回まで、つながりと一貫性は2回までレビューできること", () => {
+  test("すべての観点が最大2回までレビューできること", () => {
     expect(
       Object.fromEntries(
         PERSPECTIVES.map(({ id, maxRounds }) => [id, maxRounds]),
       ),
     ).toEqual({
-      logic: 3,
-      security: 3,
-      ui: 3,
-      conventions: 3,
-      wording: 3,
+      architecture: 2,
+      logic: 2,
+      security: 2,
+      wording: 2,
       coherence: 2,
+      accessibility: 2,
+      ui: 2,
     });
   });
 
@@ -61,12 +77,38 @@ describe("観点とモデルの割り当て", () => {
     },
   );
 
-  test("どの観点にも共通の prompt に、重要度の付け方と出力の形があること", () => {
+  test.each(
+    PERSPECTIVES.map(({ id }) => id).filter((id) => id !== "accessibility"),
+  )(
+    "アクセシビリティ以外の観点 %s の prompt で、アクセシビリティ・フォーカス・キーボード操作の指摘を禁止していること",
+    (id) => {
+      const scope = readFileSync(join(PROMPTS, `${id}.md`), "utf8");
+
+      expect(scope).toContain("アクセシビリティ周りの指摘は絶対禁止");
+      expect(scope).toContain("フォーカス");
+      expect(scope).toContain("キーボード操作");
+    },
+  );
+
+  test("どの観点にも共通の prompt に、a11y 指摘禁止・重要度の付け方・出力の形があること", () => {
     const rules = readFileSync(join(PROMPTS, "common.md"), "utf8");
 
+    expect(rules).toContain("アクセシビリティ");
+    expect(rules).toContain("フォーカス");
+    expect(rules).toContain("キーボード操作");
     expect(rules).toContain("## 重要度");
     expect(rules).toContain("## 出力の形");
     expect(rules).toContain("`VERDICT: LGTM`");
     expect(rules).toContain("`VERDICT: CHANGES_REQUESTED`");
+  });
+
+  test("言葉の観点の prompt に、ローカライズと CJK の句点・日中混用の確認があること", () => {
+    const wording = readFileSync(join(PROMPTS, "wording.md"), "utf8");
+
+    expect(wording).toContain("ローカライズ");
+    expect(wording).toContain("CJK");
+    expect(wording).toContain("句点");
+    expect(wording).toContain("中国語");
+    expect(wording).toContain("日本語");
   });
 });

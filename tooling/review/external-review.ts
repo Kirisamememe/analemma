@@ -9,6 +9,7 @@ import {
 } from "./commands";
 import type {
   AgyReviewer,
+  ClaudeReviewer,
   CodexReviewer,
   CursorReviewer,
 } from "./perspectives";
@@ -39,8 +40,8 @@ const execute = ({ args, command, cwd, input }: Invocation) =>
 
 /** 観点に割り当てたモデルのうち、使えるものを選ぶ。 */
 export const chooseReviewer = (
-  reviewer: CodexReviewer | CursorReviewer | AgyReviewer,
-): CodexReviewer | CursorCall | AgyReviewer | string => {
+  reviewer: CodexReviewer | CursorReviewer | AgyReviewer | ClaudeReviewer,
+): CodexReviewer | CursorCall | AgyReviewer | ClaudeReviewer | string => {
   if (reviewer.runner !== "cursor") {
     return reviewer;
   }
@@ -64,7 +65,7 @@ export const chooseReviewer = (
 /** 外の CLI で流すレビュー。 */
 type ExternalReview = {
   /** レビューを流すものとモデル。 */
-  readonly reviewer: CodexReviewer | CursorCall | AgyReviewer;
+  readonly reviewer: CodexReviewer | CursorCall | AgyReviewer | ClaudeReviewer;
   /** 外の CLI に渡す場所。 */
   readonly paths: ReviewPaths;
   /** 外の CLI の出力を書くファイル。 */

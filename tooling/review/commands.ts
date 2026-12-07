@@ -1,4 +1,8 @@
-import type { AgyReviewer, CodexReviewer } from "./perspectives";
+import type {
+  AgyReviewer,
+  ClaudeReviewer,
+  CodexReviewer,
+} from "./perspectives";
 
 /** Cursor のモデルを選ぶための材料。 */
 type CursorModelChoice = {
@@ -47,7 +51,7 @@ export type ReviewPaths = {
 /** コマンドを組み立てる材料。 */
 type CommandRequest = {
   /** レビューを流すものとモデル。 */
-  readonly reviewer: CodexReviewer | CursorCall | AgyReviewer;
+  readonly reviewer: CodexReviewer | CursorCall | AgyReviewer | ClaudeReviewer;
   /** 外の CLI に渡す場所。 */
   readonly paths: ReviewPaths;
 };
@@ -85,12 +89,38 @@ const buildAgyCommand = (
   promptFlag: "--print=",
 });
 
+const buildClaudeCommand = (
+  { effort, model }: ClaudeReviewer,
+  paths: ReviewPaths,
+): ReviewCommand => ({
+  command: "claude",
+  args: [
+    "-p",
+    "--model",
+    model,
+    "--effort",
+    effort,
+    "--permission-mode",
+    "dontAsk",
+    "--tools",
+    "Read,Glob,Grep",
+    "--add-dir",
+    paths.context,
+    "--output-format",
+    "text",
+  ],
+  output: "stdout",
+  cwd: paths.tree,
+});
+
 /** 観点に割り当てたモデルを、読み取り専用で呼ぶコマンドを組み立てる。 */
 export const buildReviewCommand = ({
   paths,
   reviewer,
 }: CommandRequest): ReviewCommand => {
   if (reviewer.runner === "agy") return buildAgyCommand(reviewer, paths);
+
+  if (reviewer.runner === "claude") return buildClaudeCommand(reviewer, paths);
 
   return reviewer.runner === "codex"
     ? {

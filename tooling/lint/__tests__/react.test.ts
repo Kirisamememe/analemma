@@ -326,3 +326,23 @@ describe("単一子の VStack・HStack 禁止", () => {
     ).toBe(0);
   });
 });
+
+const hardcodedHrefLinesIn = (file: string): readonly number[] =>
+  lintFixture(file)
+    .diagnostics.filter(({ code }) => code === "project(no-hardcoded-href)")
+    .map(({ line }) => line)
+    .toSorted((left, right) => left - right);
+
+describe("管理画面の href パス直書き禁止", () => {
+  test("文字列リテラルやテンプレートリテラルで / から始まる href に診断を出すこと", () => {
+    expect(
+      hardcodedHrefLinesIn("invalid/apps/admin/src/routes/hardcoded-href.tsx"),
+    ).toEqual([15, 16, 17]);
+  });
+
+  test("変数や外部 URL・フラグメントの href には診断を出さないこと", () => {
+    expect(
+      hardcodedHrefLinesIn("valid/apps/admin/src/routes/route-href.tsx"),
+    ).toEqual([]);
+  });
+});

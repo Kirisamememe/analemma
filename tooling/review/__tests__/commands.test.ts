@@ -128,4 +128,32 @@ describe("レビューのコマンドを組み立てること", () => {
       promptFlag: "--print=",
     });
   });
+
+  test("Claude Code は、読み取り専用のツールだけを有効にしてコミットの中身のフォルダから流し、prompt を標準入力から読んで結果を標準出力に出すこと", () => {
+    expect(
+      buildReviewCommand({
+        reviewer: { runner: "claude", model: "opus", effort: "high" },
+        paths: PATHS,
+      }),
+    ).toEqual({
+      command: "claude",
+      args: [
+        "-p",
+        "--model",
+        "opus",
+        "--effort",
+        "high",
+        "--permission-mode",
+        "dontAsk",
+        "--tools",
+        "Read,Glob,Grep",
+        "--add-dir",
+        PATHS.context,
+        "--output-format",
+        "text",
+      ],
+      output: "stdout",
+      cwd: PATHS.tree,
+    });
+  });
 });

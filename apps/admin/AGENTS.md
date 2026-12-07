@@ -52,7 +52,7 @@
 - route の code splitting(`import()`)は使わない。`no-dynamic-import` は、今はそのまま効かせる。
 - `features/*`・`components/*` の `ui/` の外では、class も `style` も書かない。それ以外の画面のコード(`routes/` など)で書けるのは `grow`・`shrink-0`・`min-w-0`・`truncate` だけで、`className` は文字列のリテラルにし、`style` は書かない。並べ方・文字・色は `packages/ui/` の部品の props で決める(lint で止まる)。
 - `packages/ui/` の部品は、値を props で受ける。業務の知識(フォーム・query・router の状態や型、API の形、決まった文面)を足すときは、`packages/ui/` の外に包む部品を置く。置き場所は使う範囲で決める(1つの feature だけならその feature、複数の feature なら `components/`、`routes/` だけなら `routes/`)。文字列を1つ渡せば済むなら、包まずに props で渡す(理由は `DECISIONS.md` の「業務の知識を足す層」)。
-- 管理画面の中の行き先は、`routes/` が route の型から作る。画面に直に書くリンクは `RouteLink`、値で渡す行き先は `router.buildLocation(…).href`。`href` に、パスの文字列を直に書かない(lint では止まらないので、セルフレビューで見る)。
+- 管理画面の中の行き先は、`routes/` が route の型から作る。画面に直に書くリンクは `RouteLink`、値で渡す行き先は `router.buildLocation(…).href`。`href` に、パスの文字列を直に書かない(lint で止まる)。
 - 文字の役割は `Text`・`Heading` の `variant` で選ぶ。
 - 部品を足したら、Storybook のアプリに story を足す(`apps/storybook/AGENTS.md`)。story は `apps/storybook/src/` の、部品と同じ相対パスに置く(`packages/ui/` の部品は、`packages/ui/src/` からの相対パスに `ui/` を付ける)。
 - `packages/ui/`・`features/*/ui/`・`components/*/ui/` で、1つの文字列に書ける class は8個まで。超えるなら、意味のまとまり(並べ方・箱・色・状態など)ごとの文字列に分け、自作の部品の `className` には配列(`ClassName`)で、React の要素の `className` には `merge` に引数で渡す(lint で止まる)。

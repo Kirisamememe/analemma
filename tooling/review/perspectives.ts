@@ -24,8 +24,22 @@ export type AgyReviewer = {
   readonly model: string;
 };
 
+/** Claude Code の CLI(`claude`)で流すレビュー。 */
+export type ClaudeReviewer = {
+  /** レビューを流すもの。 */
+  readonly runner: "claude";
+  /** モデルの ID。 */
+  readonly model: string;
+  /** reasoning effort(`--effort`)。 */
+  readonly effort: string;
+};
+
 /** レビューを流すものとモデル。 */
-export type Reviewer = CodexReviewer | CursorReviewer | AgyReviewer;
+export type Reviewer =
+  | CodexReviewer
+  | CursorReviewer
+  | AgyReviewer
+  | ClaudeReviewer;
 
 /** レビューの観点。 */
 export type Perspective = {
@@ -33,8 +47,10 @@ export type Perspective = {
   readonly id: string;
   /** 観点の名前。 */
   readonly label: string;
-  /** レビューを流すものとモデル。 */
-  readonly reviewer: Reviewer;
+  /** 固定のレビュー担当。 */
+  readonly reviewer?: Reviewer;
+  /** `--reviewer` で選べる名前ごとのレビュー担当。 */
+  readonly reviewers?: Readonly<Record<string, Reviewer>>;
   /** 同じブランチを、この観点でレビューできる回数。 */
   readonly maxRounds: number;
 };
@@ -45,44 +61,66 @@ const SOL: CodexReviewer = {
   effort: "xhigh",
 };
 
-const CHILD_BRANCH_ROUNDS = 3;
+const ASTRA: CodexReviewer = {
+  runner: "codex",
+  model: "gpt-6.2-astra",
+  effort: "xhigh",
+};
+
+const NEON: AgyReviewer = {
+  runner: "agy",
+  model: "gemini-4-neon-high",
+};
+
+const CHILD_BRANCH_ROUNDS = 2;
 const PHASE_BRANCH_ROUNDS = 2;
 
 export const PERSPECTIVES: readonly Perspective[] = [
   {
+    id: "architecture",
+    label: "アーキテクチャ設計",
+    reviewers: {
+      astra: ASTRA,
+      neon: NEON,
+      opus: { runner: "claude", model: "opus", effort: "high" },
+      "opus-xhigh": { runner: "claude", model: "opus", effort: "xhigh" },
+    },
+    maxRounds: CHILD_BRANCH_ROUNDS,
+  },
+  {
     id: "logic",
     label: "ビジネスロジック",
-    reviewer: { runner: "agy", model: "gemini-4-neon-high" },
+    reviewer: NEON,
     maxRounds: CHILD_BRANCH_ROUNDS,
   },
   {
     id: "security",
     label: "セキュリティ",
     reviewer: SOL,
-    maxRounds: CHILD_BRANCH_ROUNDS,
-  },
-  {
-    id: "ui",
-    label: "UI/UX とアクセシビリティ",
-    reviewer: SOL,
-    maxRounds: CHILD_BRANCH_ROUNDS,
-  },
-  {
-    id: "conventions",
-    label: "規約やルールの遵守",
-    reviewer: SOL,
-    maxRounds: CHILD_BRANCH_ROUNDS,
+    maxRounds: PHASE_BRANCH_ROUNDS,
   },
   {
     id: "wording",
     label: "言葉",
     reviewer: { runner: "agy", model: "gemini-4-hydrogen-high" },
-    maxRounds: CHILD_BRANCH_ROUNDS,
+    maxRounds: PHASE_BRANCH_ROUNDS,
   },
   {
     id: "coherence",
     label: "つながりと一貫性",
     reviewer: SOL,
     maxRounds: PHASE_BRANCH_ROUNDS,
+  },
+  {
+    id: "accessibility",
+    label: "アクセシビリティ",
+    reviewer: SOL,
+    maxRounds: CHILD_BRANCH_ROUNDS,
+  },
+  {
+    id: "ui",
+    label: "UI/UX",
+    reviewer: SOL,
+    maxRounds: CHILD_BRANCH_ROUNDS,
   },
 ];
