@@ -52,16 +52,17 @@ export const decideNextRound = ({
 }: RoundQuery): NextRound | RoundsExhausted => {
   const limit = maxRounds ?? perspective.maxRounds;
 
-  const round =
-    Math.max(
-      0,
-      ...files
-        .map((file) => roundOf(perspective, file))
-        .filter((value) => value !== undefined),
-    ) + 1;
+  const completedRounds = Math.max(
+    0,
+    ...files
+      .map((file) => roundOf(perspective, file))
+      .filter((value) => value !== undefined),
+  );
+
+  const round = completedRounds + 1;
 
   return round > limit
-    ? { _tag: "Exhausted", rounds: limit }
+    ? { _tag: "Exhausted", rounds: completedRounds }
     : { _tag: "Next", round };
 };
 

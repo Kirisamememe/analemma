@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -226,7 +227,7 @@ const review = (request: ReviewArguments): number => {
     pinned.resultsBranch,
   );
 
-  mkdirSync(results, { recursive: true });
+  const files = existsSync(results) ? readdirSync(results) : [];
 
   const architecturePlan =
     perspective.id === "architecture" && request.maxRounds === undefined
@@ -238,8 +239,18 @@ const review = (request: ReviewArguments): number => {
       : undefined;
 
   if (architecturePlan?.maxRounds === 0) {
+    const forced = decideNextRound({ perspective, files });
+
+    if (forced._tag === "Exhausted") {
+      report(
+        `${pinned.resultsBranch} は、「${perspective.label}」の観点で ${String(forced.rounds)} 回レビューした。残った指摘は「割り切ったこと」に書くか、ユーザーに聞いてください(結果は ${results})。`,
+      );
+
+      return 1;
+    }
+
     report(
-      `${formatArchitectureReviewPlan(architecturePlan)}\n省略可能です。明示的に流す場合は --max-rounds 1 を付けてください。`,
+      `${formatArchitectureReviewPlan(architecturePlan)}\n省略可能です。明示的に流す場合は --max-rounds ${String(forced.round)} を付けてください。`,
     );
 
     return 2;
@@ -247,8 +258,6 @@ const review = (request: ReviewArguments): number => {
 
   const effectiveMaxRounds =
     request.maxRounds ?? architecturePlan?.maxRounds ?? perspective.maxRounds;
-
-  const files = readdirSync(results);
 
   const next = decideNextRound({
     perspective,
@@ -263,6 +272,8 @@ const review = (request: ReviewArguments): number => {
 
     return 1;
   }
+
+  mkdirSync(results, { recursive: true });
 
   const previous =
     next.round === 1
