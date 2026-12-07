@@ -1,6 +1,5 @@
 import { type ReactNode, useCallback, useRef, useState } from "react";
 
-import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { useFailureToast } from "@analemma/ui/primitives/overlays";
 
@@ -11,6 +10,7 @@ import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
 import { useIsApiMutationPending } from "@/api/server-state/pending-state";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
+import { ViewerActionButton } from "@/features/images/ui/viewer/viewer-action-button";
 import { useTranslate } from "@/i18n/use-translate";
 import { imageQueryKey, loadImage } from "@/queries/image-query";
 
@@ -94,8 +94,7 @@ export const EditImage = ({ image, isDisabled = false }: Props): ReactNode => {
 
   return (
     <>
-      <Button
-        size="sm-to-md"
+      <ViewerActionButton
         pendingLabel={t("ui.pending")}
         isPending={
           isSaving || (opening.isPending && !isDisabled && openingId === id)
@@ -105,7 +104,7 @@ export const EditImage = ({ image, isDisabled = false }: Props): ReactNode => {
       >
         <Icon name="pencil" />
         {t("imageDetail.edit")}
-      </Button>
+      </ViewerActionButton>
       {editing !== undefined && (
         <EditImageDialog key={editing.id} image={editing} onClose={close} />
       )}

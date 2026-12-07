@@ -37,13 +37,14 @@ const SuggestionContent = ({
     <Button
       aria-label={name}
       aria-describedby={detail === undefined ? undefined : description}
-      isDisabled={isDisabled}
       aria-pressed={selected}
-      size="row"
-      tone="option"
+      className="h-auto min-h-10 w-full justify-items-stretch px-3"
+      isDisabled={isDisabled}
       onPress={() => {
         onPick(id, name);
       }}
+      shrink
+      tone="quiet"
     >
       <Icon name={selected === true ? "check" : mark} size="sm" />
       <Text as="span" className="grow text-start" truncate variant="label">

@@ -7,6 +7,7 @@ import { Text } from "@analemma/ui/typography";
 
 import { useDeleteImage } from "./hooks/use-delete-image";
 
+import { ViewerActionButton } from "@/features/images/ui/viewer/viewer-action-button";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 画像を削除するボタンに渡す値。 */
@@ -34,8 +35,7 @@ export const DeleteImage = ({
 
   return (
     <>
-      <Button
-        size="sm-to-md"
+      <ViewerActionButton
         aria-label={t("imageDetail.delete")}
         icon="trash-2"
         pendingLabel={t("ui.pending")}

@@ -2,11 +2,11 @@ import { type ReactNode, useId } from "react";
 
 import { PHOTO_MAX_BYTES } from "@analemma/contract";
 import { VStack } from "@analemma/ui/layout";
-import { Button } from "@analemma/ui/primitives/button";
 import { FileTrigger } from "@analemma/ui/primitives/file-trigger";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
 
+import { DashedButton } from "@/components/actions/ui/dashed-button";
 import { formatFileSize } from "@/features/images/upload/logic/upload-view";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
@@ -43,11 +43,9 @@ export const UploadFileInput = ({
       allowsMultiple
       onSelect={onFiles}
     >
-      <Button
+      <DashedButton
         aria-label={t("imageUpload.choose")}
         aria-describedby={hintId}
-        size="card"
-        tone="dashed"
         isDisabled={isDisabled}
       >
         <Icon name="plus" />
@@ -61,7 +59,7 @@ export const UploadFileInput = ({
             })}
           </Text>
         </VStack>
-      </Button>
+      </DashedButton>
     </FileTrigger>
   );
 };
