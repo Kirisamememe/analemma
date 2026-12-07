@@ -1,0 +1,78 @@
+@import "@analemma/ui/app.css";
+@import "./animation.css";
+
+@theme static {
+  --aspect-image: 3 / 2;
+
+  --container-sm: 42rem;
+  --container-md: 64rem;
+
+  --breakpoint-sm: 64rem;
+}
+
+@utility page-drop-frame {
+  position: sticky;
+  top: var(--viewport-top-inset, 0px);
+  height: min(100%, calc(100dvh - var(--viewport-top-inset, 0px)));
+
+  @variant sm {
+    top: --spacing(2);
+    height: min(100%, calc(100dvh - --spacing(4)));
+  }
+}
+
+@utility h-image-preview {
+  height: clamp(7rem, 29vw, 10.5rem);
+}
+
+@utility object-focal {
+  object-position: var(--focal-x, 50%) var(--focal-y, 50%);
+}
+
+@utility image-caption-background {
+  background-image: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in oklab, var(--color-scrim) 60%, transparent) 1rem,
+    color-mix(in oklab, var(--color-scrim) 80%, transparent)
+  );
+}
+
+@utility max-h-field-image {
+  max-height: 50svh;
+}
+
+@utility max-h-viewer-image {
+  max-height: calc(100dvh - var(--top-bar-height, var(--size-nav-bar)));
+}
+
+@layer base {
+  :root {
+    @variant sm {
+      --spacing-panel: --spacing(6);
+    }
+  }
+
+  :root:has([data-top-bar]) {
+    --viewport-top-inset: var(--top-bar-height, var(--size-nav-bar));
+    scroll-padding-top: calc(var(--viewport-top-inset) + --spacing(1));
+
+    @variant sm {
+      --viewport-top-inset: 0px;
+      scroll-padding-top: 0px;
+    }
+  }
+
+  :root:has([data-top-bar="always"]) {
+    --viewport-top-inset: var(--top-bar-height, var(--size-nav-bar));
+
+    @variant short-viewport {
+      --viewport-top-inset: 0px;
+
+      .top-toast {
+        max-height: calc(100dvh - env(safe-area-inset-top, 0px) - --spacing(8));
+        overflow-y: auto;
+      }
+    }
+  }
+}

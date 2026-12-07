@@ -31,7 +31,7 @@ export const Notice = ({ children, progress }: Props) => (
     <span className="w-(--progress) bg-fg/10" />
     <svg className="stroke-(length:--progress)" />
     <span className="w-1/2 rounded-surface" />
-    <span className="-mt-2 -mb-1 sm:-my-0.5" />
+    <span className="-mt-2 -mb-1" />
     <span className="m-auto mx-2 mt-0 mb-auto" />
     <span className="flex gap-x-3 gap-y-6" />
     <span className="px-panel" />

@@ -79,4 +79,8 @@ describe("最小幅", () => {
 
     expect(minWidths).toEqual(["360px"]);
   });
+
+  test("data-top-bar の規則を theme.css に置かず管理画面側へ集約する", () => {
+    expect(theme).not.toContain("data-top-bar");
+  });
 });

@@ -228,59 +228,6 @@
   }
 }
 
-@utility image-tile-enter-animation {
-  animation: image-tile-enter var(--transition-duration-normal)
-    var(--ease-standard);
-}
-
-@keyframes image-tile-enter {
-  from {
-    opacity: 0;
-    translate: 0 0.25rem;
-  }
-}
-
-@utility page-enter-animation {
-  --page-enter-offset: 1.25rem;
-
-  @media (prefers-reduced-motion: reduce) {
-    --page-enter-offset: 0rem;
-  }
-
-  animation: page-enter 300ms ease-out;
-}
-
-@keyframes page-enter {
-  from {
-    opacity: 0;
-    translate: 0 var(--page-enter-offset);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-enter-from="right"] [data-entered] {
-    animation: enter-from-right var(--transition-duration-normal)
-      var(--ease-standard);
-  }
-
-  [data-enter-from="left"] [data-entered] {
-    animation: enter-from-left var(--transition-duration-normal)
-      var(--ease-standard);
-  }
-}
-
-@keyframes enter-from-right {
-  from {
-    translate: 100% 0;
-  }
-}
-
-@keyframes enter-from-left {
-  from {
-    translate: -100% 0;
-  }
-}
-
 @utility scroll-thumb-animation {
   opacity: 0;
   transition: opacity var(--transition-duration-fast) var(--ease-exit);
@@ -326,18 +273,6 @@
 
   to {
     translate: 250%;
-  }
-}
-
-@utility loading-state-animation {
-  animation: loading-state-in var(--transition-duration-normal)
-    var(--ease-standard) var(--loading-state-delay) both;
-  --loading-state-delay: 150ms;
-}
-
-@keyframes loading-state-in {
-  from {
-    opacity: 0;
   }
 }
 
