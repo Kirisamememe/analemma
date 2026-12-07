@@ -11,6 +11,7 @@ import {
   toArticleDraft,
   toArticleListItem,
   toArticleSummary,
+  toDraftArticleDetail,
   toListedArticleSummary,
 } from "@/features/articles/to-article";
 
@@ -112,6 +113,23 @@ test("toArticleDetail は本文とタグを含む記事の形を返すこと", (
     ...toArticleSummary(baseRow, sampleTags),
     body: baseRow.body,
   });
+});
+
+test("toDraftArticleDetail は下書きを本文とタグを含む形で返し、下書きでない行を拒むこと", () => {
+  const incomplete = { ...baseRow, slug: null, title: null, datetime: null };
+
+  expect(toDraftArticleDetail(incomplete, sampleTags)).toMatchObject({
+    status: "draft",
+    slug: null,
+    title: null,
+    datetime: null,
+    tags: sampleTags,
+    body: baseRow.body,
+  });
+
+  for (const status of ["published", "unpublished"] as const) {
+    expect(() => toDraftArticleDetail({ ...baseRow, status }, [])).toThrow();
+  }
 });
 
 test("toArticleListItem はカバーを幅の昇順で付け、画像が無いとき null にし、下書きを拒むこと", () => {

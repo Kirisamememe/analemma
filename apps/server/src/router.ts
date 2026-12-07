@@ -13,6 +13,7 @@ import {
   listDrafts,
   publishArticle,
   removeArticleTag,
+  saveDraft,
   unpublishArticle,
   updateArticle,
 } from "@/features/articles";
@@ -102,6 +103,7 @@ export const router = implement(contract)
         get: getArticle,
         create: createArticle,
         update: updateArticle,
+        saveDraft,
         publish: publishArticle,
         unpublish: unpublishArticle,
         addTag: addArticleTag,

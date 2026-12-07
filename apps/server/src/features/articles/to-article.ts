@@ -19,6 +19,9 @@ type DraftArticleSummary = Extract<ArticleSummary, Record<"status", "draft">>;
 /** 管理画面に返す、本文を含む記事。 */
 export type ArticleDetail = ArticleOutputs["get"];
 
+/** 管理画面に返す、本文を含む下書きの記事。 */
+export type DraftArticleDetail = ArticleOutputs["saveDraft"];
+
 /** 管理画面に返す、記事の要約。 */
 export type ArticleSummary = DistributiveOmit<ArticleDetail, "body">;
 
@@ -99,19 +102,21 @@ export const toListedArticleSummary = (
   };
 };
 
+const draftFieldsOf = (
+  row: ArticleSummaryRow,
+): Pick<DraftArticleSummary, "slug" | "title" | "datetime"> => ({
+  slug: row.slug,
+  title: row.title,
+  datetime: row.datetime?.toISOString() ?? null,
+});
+
 /** 記事の行を、本文を除いた要約の形にする。 */
 export const toArticleSummary = (
   row: ArticleSummaryRow,
   tags: ArticleSummary["tags"],
 ): ArticleSummary =>
   row.status === "draft"
-    ? {
-        ...commonOf(row, tags),
-        status: row.status,
-        slug: row.slug,
-        title: row.title,
-        datetime: row.datetime?.toISOString() ?? null,
-      }
+    ? { ...commonOf(row, tags), status: row.status, ...draftFieldsOf(row) }
     : toListedArticleSummary(row, tags);
 
 /** 記事の行を、カバー付きの管理画面一覧の1件の形にする。 */
@@ -144,3 +149,22 @@ export const toArticleDetail = (
   ...toArticleSummary(row, tags),
   body: row.body,
 });
+
+/** 下書きの行を、本文を含む形にする。 */
+export const toDraftArticleDetail = (
+  row: ArticleRow,
+  tags: DraftArticleDetail["tags"],
+): DraftArticleDetail => {
+  const { status } = row;
+
+  if (status !== "draft") {
+    throw new Error("下書きでない記事を、下書きの形で返せない");
+  }
+
+  return {
+    ...commonOf(row, tags),
+    status,
+    ...draftFieldsOf(row),
+    body: row.body,
+  };
+};
