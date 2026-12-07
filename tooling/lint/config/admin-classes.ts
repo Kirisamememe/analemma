@@ -17,9 +17,23 @@ type RestrictOptions = {
   readonly restrict: readonly Restriction[];
 };
 
+/** 余白と gap で使う目盛り。 */
+export const SPACING_SCALE = [
+  "0",
+  "0.5",
+  "1",
+  "1.5",
+  "2",
+  "3",
+  "4",
+  "6",
+  "8",
+  "12",
+] as const;
+
 const VARIANTS = "^(?:[^:]+:)*";
 const SCALE = "2xs|xs|sm|base|lg|xl|2xl|3xl|4xl|5xl";
-const SPACING = ["0", "0\\.5", "1", "1\\.5", "2", "3", "4", "6", "8", "12"];
+const SPACING = SPACING_SCALE.map((value) => value.replaceAll(".", "\\."));
 const OPACITY = ["5", "10", "15", "20", "30", "40", "60", "80"];
 const SIDES = "(?:[xytrblse]|bs|be)?";
 const SPACING_UTILITIES = `gap-[xy]|gap(?!-[xy]-)|p${SIDES}|m${SIDES}|scroll-p${SIDES}|scroll-m${SIDES}`; // gap-x-3 の x-3 を値と読まない

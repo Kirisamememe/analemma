@@ -1,24 +1,13 @@
 import type { ReactNode, Ref } from "react";
 
-import type { Space } from "@analemma/ui/layout/space";
+import { GAP_VARIANTS, type Space } from "@analemma/ui/layout/space";
 import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 
 const stack = tv({
   base: "flex flex-col",
   variants: {
-    gap: {
-      0: "gap-0",
-      0.5: "gap-0.5",
-      1: "gap-1",
-      1.5: "gap-1.5",
-      2: "gap-2",
-      3: "gap-3",
-      4: "gap-4",
-      6: "gap-6",
-      8: "gap-8",
-      12: "gap-12",
-    },
+    gap: GAP_VARIANTS,
     align: {
       stretch: "items-stretch",
       start: "items-start",

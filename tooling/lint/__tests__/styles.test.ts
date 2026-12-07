@@ -2,7 +2,11 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { COLOR_USAGE, TEXT_PAIRS } from "../config/admin-classes";
+import {
+  COLOR_USAGE,
+  SPACING_SCALE,
+  TEXT_PAIRS,
+} from "../config/admin-classes";
 import {
   diagnosticsOf,
   type Expected,
@@ -332,6 +336,23 @@ describe("検査の設定と theme.css", () => {
         (name) => !scale.has(name),
       ),
     ).toEqual([]);
+  });
+
+  test("gap の目盛りは、packages/ui/src/layout/space.ts と一致する", () => {
+    const space = readFileSync(
+      join(import.meta.dirname, "../../../packages/ui/src/layout/space.ts"),
+      "utf8",
+    );
+
+    const gapScales = [
+      ...new Set(
+        [...space.matchAll(/"gap-(?<scale>\d+(?:\.\d+)?)"/gv)].map(
+          ({ groups }) => groups?.["scale"] ?? "",
+        ),
+      ),
+    ];
+
+    expect(gapScales).toEqual([...SPACING_SCALE]);
   });
 });
 
