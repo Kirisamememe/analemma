@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const repoRoot = join(import.meta.dirname, "../../..");
@@ -104,4 +104,40 @@ test("directives の package は、開発のときだけ、markdown-editor に�
       fields: ["dependencies", "peerDependencies"],
     }).filter((name) => name.startsWith("@analemma/")),
   ).toEqual(["@analemma/markdown-html", "@analemma/markdown-parser"]);
+});
+
+test("contract の package は、ほかのワークスペースに依存しないこと", () => {
+  const names = dependencyNamesOf("packages/contract/package.json");
+
+  expect(names.length).toBeGreaterThan(0);
+  expect(names.filter((name) => name.startsWith("@analemma/"))).toEqual([]);
+});
+
+test("client の package は、contract 以外のワークスペースに依存しないこと", () => {
+  const names = dependencyNamesOf("packages/client/package.json");
+
+  expect(names.length).toBeGreaterThan(0);
+  expect(
+    names.filter(
+      (name) => name.startsWith("@analemma/") && name !== "@analemma/contract",
+    ),
+  ).toEqual([]);
+});
+
+test("どのワークスペースも server に依存しないこと", () => {
+  const roots = ["apps", "packages"];
+
+  const dependents = roots
+    .flatMap((root) =>
+      readdirSync(join(repoRoot, root), { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => `${root}/${entry.name}/package.json`),
+    )
+    .filter(
+      (path) =>
+        path !== "apps/server/package.json" &&
+        dependencyNamesOf(path).includes("@analemma/server"),
+    );
+
+  expect(dependents).toEqual([]);
 });
