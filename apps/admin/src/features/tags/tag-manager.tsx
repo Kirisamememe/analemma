@@ -2,12 +2,12 @@ import { type ReactNode, useRef, useState } from "react";
 
 import { VStack } from "@analemma/ui/layout";
 import { Announcement } from "@analemma/ui/patterns";
-import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { FocusScope } from "@analemma/ui/primitives/overlays";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
+import { DashedButton } from "@/components/actions/ui/dashed-button";
 import { QueryContent } from "@/components/query-content";
 import { EmptyState } from "@/components/states/ui/empty-state";
 import { EditTagDialog } from "@/features/tags/dialogs/edit-tag-dialog";
@@ -224,16 +224,14 @@ export const TagManager = (): ReactNode => {
         <Announcement revision={announcement?.revision ?? 0}>
           {toggleNotice}
         </Announcement>
-        <Button
-          size="row"
-          tone="dashed"
+        <DashedButton
           onPress={() => {
             open({ kind: "create", name: "" });
           }}
         >
           <Icon name="plus" />
           {t("tagManager.add")}
-        </Button>
+        </DashedButton>
         <QueryContent
           loading="list"
           level={2}

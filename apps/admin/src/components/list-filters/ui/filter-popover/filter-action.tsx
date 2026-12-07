@@ -24,13 +24,14 @@ export const FilterAction = ({
   children,
 }: Props): ReactNode => (
   <Button
-    tone="option"
-    size="item"
-    rounded="xs"
+    className="h-auto w-full justify-items-stretch px-2 text-start"
     isDisabled={isDisabled}
     onPress={onPress}
+    rounded="xs"
+    shrink
+    tone="quiet"
   >
-    <Center as="span" className="h-5 shrink-0 text-fg-muted">
+    <Center as="span" className="h-5 shrink-0 self-start text-fg-muted">
       <Icon name={icon} />
     </Center>
     <Text as="span" className="grow">

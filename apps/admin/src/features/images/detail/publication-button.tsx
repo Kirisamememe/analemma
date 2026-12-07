@@ -6,6 +6,7 @@ import { Dialog } from "@analemma/ui/primitives/overlays";
 
 import { usePublication } from "./hooks/use-publication";
 
+import { ViewerActionButton } from "@/features/images/ui/viewer/viewer-action-button";
 import { useTranslate } from "@/i18n/use-translate";
 import type { AdminImage } from "@/queries/image-query";
 
@@ -28,15 +29,14 @@ export const PublicationButton = ({
 
   return (
     <>
-      <Button
-        size="sm-to-md"
+      <ViewerActionButton
         pendingLabel={t("ui.pending")}
         isPending={publication.isPending && !publication.isConfirming}
         onPress={publication.toggle}
         tone={isPublished ? "secondary" : "primary"}
       >
         {t(isPublished ? "imageDetail.unpublish" : "imageDetail.publish")}
-      </Button>
+      </ViewerActionButton>
       <Dialog
         isOpen={publication.isConfirming}
         isPending={publication.isPending}

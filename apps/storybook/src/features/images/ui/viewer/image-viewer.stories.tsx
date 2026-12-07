@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Link } from "@analemma/ui/primitives/navigation";
 import { Text } from "@analemma/ui/typography";
 
 import { ImageViewer } from "@/features/images/ui/viewer/image-viewer";
+import { ViewerActionButton } from "@/features/images/ui/viewer/viewer-action-button";
 import { ViewerActions } from "@/features/images/ui/viewer/viewer-actions";
 import { ViewerFrame } from "@/features/images/ui/viewer/viewer-frame";
 import { ViewerLoading } from "@/features/images/ui/viewer/viewer-loading";
@@ -36,12 +36,12 @@ const meta = {
         back={back}
         actions={
           <ViewerActions disabled={parameters.waitingForNext === true}>
-            <Button size="sm-to-md">
+            <ViewerActionButton>
               <Icon name="pencil" />
               編集
-            </Button>
-            <Button size="sm-to-md">非公開にする</Button>
-            <Button aria-label="画像を削除" icon="trash-2" size="sm-to-md" />
+            </ViewerActionButton>
+            <ViewerActionButton>非公開にする</ViewerActionButton>
+            <ViewerActionButton aria-label="画像を削除" icon="trash-2" />
           </ViewerActions>
         }
       >

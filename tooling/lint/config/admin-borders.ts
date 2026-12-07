@@ -24,11 +24,10 @@ export const BORDER_CLASSES: Readonly<Record<string, readonly string[]>> = {
     "not-forced-colors:group-is-invalid:outline-danger",
   ],
   "packages/ui/src/primitives/form-fields/number/step-button.tsx": ["border-s"],
-  "packages/ui/src/primitives/button.tsx": [
-    "border",
-    "border-transparent",
+  "packages/ui/src/primitives/button.tsx": ["border", "border-transparent"],
+  "apps/admin/src/components/actions/ui/dashed-button.tsx": [
     "border-dashed",
-    "border-line-strong",
+    "border-line",
   ],
   "apps/admin/src/features/deploy-tokens/ui/token-value.tsx": ["border"],
   "packages/ui/src/primitives/badge.tsx": [

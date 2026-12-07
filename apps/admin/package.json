@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./app.css": "./src/app/app.css",
     "./vite.config": "./vite.config.ts",
     "./vite.config.ts": "./vite.config.ts",
     "./test-setup/field-guide": "./test-setup/field-guide.ts"

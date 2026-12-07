@@ -51,6 +51,11 @@ Vite は `resolve.tsconfigPaths` で `paths` を読み、本番のビルド・�
 
 その部品だけの見た目(class を書く部品)は、`components/<名前>/ui/` に置く(ユーザーが決めた)。feature の `ui/` と同じ決まりで class を書ける。画像の一覧のタイルと行(`components/images/ui/`)は、配信用の画像・変換を待つ状態・選択のような、管理画面の画像の言葉でできていて、使うのも `components/images` だけなので、デザインシステム(`packages/ui`)には置かない。
 
+## 一覧の先頭から追加する操作と選択肢行
+
+- トークン・パスキー・タグ・ページモジュールの追加と画像ファイル選択は、管理画面の `DashedButton`(`src/components/actions/ui/dashed-button.tsx`)で `@analemma/ui/primitives/button` の `Button` を包み、破線枠の全幅ボタンにする。画面の幅やポインタの種類によらず最小高さを 48px(`min-h-12`)に統一し、説明文を添えるファイル選択など2行以上になるときは中身に合わせて伸ばす(ユーザーが決めた)。この一覧と並べ直せる一覧の中の行は `ActionListRow` で間隔(`gapX={4} gapY={2}`)をそろえ、タグ管理の普通のタグのように行自身をカードで囲むときだけ `ActionList` に `card`、`ActionListRow` に `framed` を付けて縁(`edge-outer`)をそろえる。
+- Popover 内の選択肢行(`TagSuggestion`・`FilterAction`)も共通部品を増やさず管理画面側で `Button`(`tone="quiet"`)を直接包む。`TagSuggestion` は全幅で十分な押しやすさがあるため `pointer-coarse` の分岐を持たず一律 40px(`min-h-10`)にする(ユーザーが決めた)。
+
 ## 業務の知識を足す層
 
 `packages/ui/` の部品は、値を props で受けるだけにし、管理画面の業務と配線を知らない(ユーザーが決めた)。部品に業務の知識を足すときは、デザインシステムの部品を包む部品を、`packages/ui/` の外に置く。
@@ -368,3 +373,4 @@ server の判断は `apps/server/src/features/auth/DECISIONS.md` にある。
 - **引き出したナビの上のログアウトの失敗の Toast**:狭い画面で、引き出したナビからログアウトに失敗すると、Toast はナビを開いたまま画面の上の中央に出て、ナビの最初のリンクに重なる。重なりは Toast を閉じるか、ログアウトを送り直すまで続く。Toast は閉じるボタンで消せ、ナビの閉じるボタンは覆わない。ナビを開いているときだけ Toast の位置を変えるには、Toast の位置の決まり(`packages/ui/DECISIONS.md` の「Toast の位置」)をナビと一緒に組み直す必要があり、ログアウトの失敗のときだけなので受け入れる。
 - **Zod の設定を当てる順**:`main.tsx` の最初の import で Zod の設定を当てることは、テストで確かめていない。順が崩れると、CSP の違反が console に1件戻るだけで、検査の結果は変わらない。確かめるには、CSP を掛けたブラウザでビルドを開くテストが要り、手間に見合わない。
 - **言語を切り替えたときに出ている知らせ**:入力欄の誤りの知らせか、失敗の Toast を出したまま、ナビで言語を切り替えると、その文は前の言語のまま残る(ページモジュールの編集で、タイトルを空にして保存し、English に替えて確かめた)。フォームの部品と、ページモジュール・パスキー・デプロイ用のトークンの検証は、確かめたときに訳した文字列を持ち、React Aria Components もその文字列を持ち続ける。Toast も、出したときに訳した文字列を queue に持つ。誤りの知らせは、次に確かめたとき(送り直す・入力を直す)か、Dialog や画面を開き直したときに、今の言語になる。Toast は閉じれば消える。出るのは、知らせを出したまま言語を替えたときだけで、中身は正しい。直すには、誤りと Toast を訳のキーと引数で持ち、描くときに訳す形に、フォームの部品・Toast・各 feature をそろえて替える必要があり、手間に見合わないので受け入れる。
+- **管理画面固有の utility の merge 登録**:`apps/admin/src/app/app.css` に移した管理画面固有の utility(`aspect-image`・`h-image-preview`・`max-h-field-image`・`max-h-viewer-image`・`image-caption-background`・`object-focal`)は、`packages/ui` に管理画面固有の名前を持ち込まないため `@analemma/ui/tv` の `classGroups` には登録しない。現状これらを同じ組の Tailwind CSS の class と `merge` や `tv` で上書き合成する箇所は無く、必要になった時点で管理画面側に拡張した `merge`・`tv` を置く。

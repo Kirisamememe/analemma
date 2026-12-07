@@ -2,14 +2,19 @@ import { getDefaultSelectors } from "eslint-plugin-better-tailwindcss/api/defaul
 import type { AllowWarnDeny, OxlintOverride } from "oxlint";
 
 import { BORDER_CLASSES, borderRestriction } from "./admin-borders.ts";
+import {
+  type ClassRestriction as Restriction,
+  CONTENT_CONTAINER,
+  NO_ADMIN_UTILITY_IN_UI,
+  NO_CONTAINER_DEF,
+  NO_CONTAINER_QUERY_IN_UI,
+  NO_MAX_VARIANT,
+  NO_NAMED_CONTAINER_DEF,
+  NO_NAMED_CONTAINER_QUERY,
+  NO_VIEWPORT_QUERY_IN_UI,
+} from "./admin-responsive.ts";
 
-/** `no-restricted-classes` で止める class の形。 */
-type Restriction = {
-  /** class に当てる正規表現。 */
-  readonly pattern: string;
-  /** 診断の文言。 */
-  readonly message: string;
-};
+export { ADMIN_ONLY_CLASSES } from "./admin-responsive.ts";
 
 /** `no-restricted-classes` の options。 */
 type RestrictOptions = {
@@ -256,39 +261,6 @@ const MIN_WIDTH_ZERO: Restriction = {
     "min-w-0 は VStack・HStack・Text(truncate)・Fieldset が持つため管理画面では書きません。幅の上限が必要なら max-w-full を使います。",
 };
 
-const NO_MAX_VARIANT: Restriction = {
-  pattern: "^(?:[^:]+:)*@?max-[^:]+:",
-  message:
-    "レスポンシブはモバイルファーストで書き、max-*・@max-* の variant は使いません(sm:・@sm:・@md: を使います)。",
-};
-
-const NO_NAMED_CONTAINER_QUERY: Restriction = {
-  pattern: "^(?:[^:]+:)*@[^:]+/[^:]+:",
-  message:
-    "名前付きの container query(@sm/name: など)は使いません。ContentContainer を基準に無名の @sm:・@md: だけを使います。",
-};
-
-const NO_NAMED_CONTAINER_DEF: Restriction = {
-  pattern: "^(?:[^:]+:)*@container/",
-  message:
-    "名前付きの @container/name は使いません。ContentContainer の無名 @container だけを使います。",
-};
-
-const NO_CONTAINER_DEF: Restriction = {
-  pattern: "^(?:[^:]+:)*@container(?:/|$)",
-  message:
-    "@container の定義は apps/admin/src/components/shell/ui/content-container.tsx だけに限定しています。",
-};
-
-const NO_CONTAINER_QUERY_IN_UI: Restriction = {
-  pattern: "^(?:[^:]+:)*@[^:]+:",
-  message:
-    "container query(@sm:・@md:)は管理画面側の責務です。packages/ui では使いません。",
-};
-
-const CONTENT_CONTAINER =
-  "apps/admin/src/components/shell/ui/content-container.tsx";
-
 const restrictClasses = (
   restrict: readonly Restriction[],
 ): [AllowWarnDeny, RestrictOptions] => ["error", { restrict }];
@@ -308,7 +280,11 @@ const uiClassRestrictions = (file: string): readonly Restriction[] => [
   NO_NAMED_CONTAINER_QUERY,
   file === CONTENT_CONTAINER ? NO_NAMED_CONTAINER_DEF : NO_CONTAINER_DEF,
   ...(file.startsWith(UI_SOURCE)
-    ? [NO_CONTAINER_QUERY_IN_UI]
+    ? [
+        NO_CONTAINER_QUERY_IN_UI,
+        NO_VIEWPORT_QUERY_IN_UI,
+        NO_ADMIN_UTILITY_IN_UI,
+      ]
     : [PLAIN_SR_ONLY, FLEX_COLUMN, FLEX, MIN_WIDTH_ZERO]),
 ];
 
@@ -411,8 +387,8 @@ const UNRELATED_VARIABLES = new Set(["^classes$", "^styles?$"]);
 
 /** class を検査するプラグインの設定。 */
 export const ADMIN_CLASS_SETTINGS = {
-  entryPoint: "src/app.css",
-  cwd: "packages/ui",
+  entryPoint: "src/app/app.css",
+  cwd: "apps/admin",
   selectors: [
     ...getDefaultSelectors().filter(
       (selector) =>

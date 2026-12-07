@@ -1,7 +1,6 @@
 import { type ReactNode, useRef } from "react";
 
 import { VStack } from "@analemma/ui/layout";
-import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
 import { useKinds } from "../kinds/hooks/use-kinds";
@@ -10,6 +9,7 @@ import { KindRefreshNotice } from "../kinds/kind-refresh-notice";
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { ActionList } from "@/components/action-list/ui/action-list";
+import { DashedButton } from "@/components/actions/ui/dashed-button";
 import { EmptyState } from "@/components/states/ui/empty-state";
 import { ErrorState } from "@/components/states/ui/error-state";
 import { LoadingState } from "@/components/states/ui/loading-state";
@@ -110,10 +110,10 @@ export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
 
   return (
     <VStack gap={6}>
-      <Button ref={createButton} size="card" tone="dashed" onPress={onCreate}>
+      <DashedButton ref={createButton} onPress={onCreate}>
         <Icon name="plus" />
         {t("pageModules.create")}
-      </Button>
+      </DashedButton>
       <VStack gap={2}>
         {kindRefreshFailure !== undefined && (
           <KindRefreshNotice

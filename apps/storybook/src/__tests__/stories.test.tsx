@@ -9,6 +9,7 @@ import { findFieldGuidesWithPeriods } from "@analemma/admin/test-setup/field-gui
 import preview from "../../.storybook/preview";
 import * as collectionsActionList from "../components/action-list/ui/action-list.stories";
 import * as collectionsTransitionItem from "../components/action-list/ui/transition-item.stories";
+import * as componentsDashedButton from "../components/actions/ui/dashed-button.stories";
 import * as componentsFormFields from "../components/forms/form-fields.stories";
 import * as componentsForm from "../components/forms/form.stories";
 import * as componentsSubmitting from "../components/forms/submitting.stories";
@@ -203,6 +204,7 @@ const MODULES = {
   "components/states/ui/state-panel.stories.tsx": patternsStatePanel,
   "components/page-header/ui/page-header.stories.tsx": patternsPageHeader,
   "components/shell/ui/side-nav.stories.tsx": patternsSideNav,
+  "components/actions/ui/dashed-button.stories.tsx": componentsDashedButton,
   "ui/primitives/badge.stories.ts": primitivesBadge,
   "ui/primitives/button.stories.tsx": primitivesButton,
   "ui/primitives/file-trigger.stories.tsx": primitivesFileTrigger,

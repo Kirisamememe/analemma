@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
+import { ADMIN_ONLY_CLASSES } from "../config/admin-classes";
 import { diagnosticsOf, type Expected, lintFixture } from "../fixture-lint";
 
 const RESTRICTED = "better-tailwindcss(no-restricted-classes)";
@@ -247,11 +250,14 @@ describe("管理画面の縦の並べ方", () => {
     ).toEqual(expected);
   });
 
-  test("packages/ui では container query・@container・max-* を止めること", () => {
+  test("packages/ui では container query・viewport breakpoint・@container・max-*・管理画面固有 class を止めること", () => {
     const expected: Expected[] = [
       [3, "@container の定義は"],
       [4, "container query(@sm:・@md:)は管理画面側の責務"],
       [5, "レスポンシブはモバイルファースト"],
+      [6, "packages/ui の部品は viewport のブレークポイント"],
+      [7, "管理画面固有の utility・animation は packages/ui"],
+      [8, "管理画面固有の utility・animation は packages/ui"],
     ];
 
     expect(
@@ -263,5 +269,25 @@ describe("管理画面の縦の並べ方", () => {
         expected,
       ),
     ).toEqual(expected);
+  });
+
+  test("管理画面固有 CSS の utility と aspect 変数はすべて ADMIN_ONLY_CLASSES に含まれること", () => {
+    const adminAppDir = join(import.meta.dir, "../../../apps/admin/src/app");
+
+    const css = ["app.css", "animation.css"]
+      .map((name) => readFileSync(join(adminAppDir, name), "utf8"))
+      .join("\n");
+
+    const utilities = [
+      ...css.matchAll(/^@utility (?<name>[a-z0-9\-]+)/gmv),
+    ].map(({ groups }) => groups?.["name"] ?? "");
+
+    const aspects = [
+      ...css.matchAll(/^\s*--aspect-(?<name>[a-z0-9\-]+):/gmv),
+    ].map(({ groups }) => `aspect-${groups?.["name"] ?? ""}`);
+
+    expect([...utilities, ...aspects].toSorted()).toEqual(
+      [...ADMIN_ONLY_CLASSES].toSorted(),
+    );
   });
 });

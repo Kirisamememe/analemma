@@ -23,28 +23,12 @@ const button = tv({
       secondary: "bg-surface text-fg shadow-control",
       quiet: "border-transparent text-fg",
       muted: "border-transparent bg-surface-muted text-fg",
-      option: {
-        base: "w-full justify-items-stretch border-transparent text-fg",
-        face: "min-w-0",
-      },
-      dashed:
-        "w-full justify-items-start border-dashed border-line-strong text-start text-fg",
       danger:
         "border-transparent bg-danger-strong text-on-danger-strong shadow-control",
     },
     size: {
       md: "h-control px-4",
       sm: "h-control-sm px-3",
-      "sm-to-md": [
-        "relative h-control-sm px-3 whitespace-nowrap sm:h-control sm:px-4",
-        "pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2",
-      ],
-      row: "min-h-11 px-3 sm:min-h-10",
-      card: "min-h-11 px-3 py-2 sm:min-h-16",
-      item: {
-        base: "px-2 text-start",
-        face: "items-start",
-      },
     },
     iconOnly: {
       true: "aspect-square px-0",
@@ -70,11 +54,6 @@ const button = tv({
     },
   },
   compoundVariants: [
-    {
-      size: "sm-to-md",
-      iconOnly: true,
-      class: { base: "sm:px-0 pointer-coarse:after:-inset-x-2" },
-    },
     {
       size: "md",
       leadingIcon: true,
@@ -126,16 +105,9 @@ export type PendingState =
 type Props = ButtonContent &
   PendingState & {
     /** 見た目の用途。 */
-    tone?:
-      | "primary"
-      | "secondary"
-      | "quiet"
-      | "danger"
-      | "dashed"
-      | "muted"
-      | "option";
-    /** 高さ(`sm-to-md` は画面の幅で変わる)。 */
-    size?: "row" | "card" | "item" | "md" | "sm" | "sm-to-md";
+    tone?: "primary" | "secondary" | "quiet" | "danger" | "muted";
+    /** 高さ。 */
+    size?: "md" | "sm";
     /** `icon` で指定したアイコンの線の太さ。 */
     iconWeight?: "regular" | "bold";
     /** 角の丸み。 */
@@ -212,11 +184,11 @@ export const Button = ({
     shrink,
   });
 
-  const role = size === "item" ? "body" : "label";
-
   return (
     <AriaButton
-      className={style.base({ className: [typography({ role }), className] })}
+      className={style.base({
+        className: [typography({ role: "label" }), className],
+      })}
       isDisabled={isDisabled}
       isPending={isPending}
       onPress={() => onPress?.()}

@@ -1,5 +1,10 @@
-@import "@analemma/ui/app.css";
+@import "@analemma/admin/app.css";
+@source ".";
 @source "../../admin";
+
+@utility w-story-stage {
+  width: min(32rem, calc(100dvw - 2rem));
+}
 
 body.sb-main-centered,
 body.sb-main-padded {

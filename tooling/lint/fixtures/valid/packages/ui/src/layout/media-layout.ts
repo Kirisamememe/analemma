@@ -1,5 +1,5 @@
 /** 領域の区切りを utility で描いた例。 */
-export const panelClassNames = "separator-t bg-surface sm:separator-s";
+export const panelClassNames = "separator-t bg-surface";
 
 /** バーの下の区切りを、重ねた要素に utility で描いた例。 */
 export const barClassNames = "sticky top-0 after:separator-b";

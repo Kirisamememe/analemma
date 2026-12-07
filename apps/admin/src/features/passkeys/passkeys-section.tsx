@@ -1,12 +1,12 @@
 import { type ReactNode, useState } from "react";
 
 import { VStack } from "@analemma/ui/layout";
-import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { FocusScope } from "@analemma/ui/primitives/overlays";
 import { Heading } from "@analemma/ui/typography";
 
 import { ActionList } from "@/components/action-list/ui/action-list";
+import { DashedButton } from "@/components/actions/ui/dashed-button";
 import { AddPasskeyDialog } from "@/features/passkeys/add-passkey-dialog";
 import { DeletePasskeyDialog } from "@/features/passkeys/delete-passkey-dialog";
 import { PasskeyList } from "@/features/passkeys/passkey-list";
@@ -37,16 +37,14 @@ export const PasskeysSection = (): ReactNode => {
       <VStack as="section" gap={4}>
         <Heading level={2}>{t("passkeys.title")}</Heading>
         <ActionList as="div">
-          <Button
-            size="row"
-            tone="dashed"
+          <DashedButton
             onPress={() => {
               open("add");
             }}
           >
             <Icon name="plus" />
             {t("passkeys.add")}
-          </Button>
+          </DashedButton>
           <PasskeyList
             onDelete={(selected) => {
               setPasskey(selected);
