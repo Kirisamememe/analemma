@@ -38,8 +38,10 @@
 ## 幅
 
 - 対応する最小幅は 360px とし、`theme.css` の `@layer base` で `body` に `min-width: 360px` を当てる(`rem` ではなく `px` にする理由は直下の `DECISIONS.md` の「対応する最小幅」)。360px 未満の画面幅では縮めず横スクロールにする。
-- 最大幅は `--max-width-*` で定義し、`max-w-*` で使う。Container query の段は `--container-*` で定義し、`@sm:`(24rem)・`@md:`(28rem)・`@lg:`(32rem)・`@2xl:`(42rem) で使う。`--container-xs`(20rem) は `Tooltip` の最大幅(`max-w-xs`)に使い、`--container-3xs`(16rem) は文字を拡大したときの入れ子フォーム(`@container/nested-form`)の幅確保に使う。最大幅と container query の段を個別に調整できるようにする。
-- `AppShell` の本文を `@container` にする。本文の中の部品は、サイドバーと本文の padding を除いた幅に合わせられる。ナビの帯とサイドバーの切り替えは viewport の `md:`(48rem) で決める。
+- 最大幅は `--max-width-*` に汎用サイズ目盛り(`xs` 20rem・`sm` 24rem・`md` 28rem・`lg` 32rem・`xl` 40rem・`2xl` 72rem)を定義し、`max-w-*` で使う(`--max-width-xs` は `Tooltip` の最大幅)。`OverlayFrame`(`Modal` の `form`=`max-w-xl`・`page`=`max-w-2xl`)は、管理画面の `PageContainer`(`apps/admin/src/components/shell/DECISIONS.md`)とフォーム幅・一覧幅をそろえる前提で対応づける。
+- レスポンシブはモバイルファーストを原則とし、`max-*:`・`@max-*:` の指定を禁止する。
+- viewport のブレークポイントは `sm:`(64rem / 1024px) の 1 段だけを持ち、サイドバー常駐／Drawer の切り替えや画像ビューアの 2 ペイン化など画面全体の骨格に使う。1024px 未満(現行 iPad 縦の 744〜834px や 1080p 半画面の 960px を含む)ではサイドバーを Drawer にすることで本文幅を丸ごと確保でき、1024px 出現直後の本文幅(776px)と自然につながる。
+- container query は管理画面(`apps/admin`)側の責務とし、`packages/ui` には `@container` も `@*:` も置かない(管理画面の基準と段の判断は `apps/admin/src/components/shell/DECISIONS.md`)。
 
 ## 色
 
@@ -75,7 +77,7 @@
 - **目的は、色を喧嘩させないこと**(ユーザーが決めた)。不透明の線は、下や隣に来る画像・色の面・背後を通る中身と色がぶつかる。そういうコンテンツに接しうる線は、半透明にして、コンテンツの上に重ねる。
 - **CSS の `border` は、Figma の stroke と同じものではない。** stroke は inner・center・outer のどれでも、ほかのコンテンツの上に重なる。`border` は場所を取り、子の上には重ならない。線が要るときに、`border` から考え始めない。
 - **線を引く前に、線の内側と外側に何が来うるかを見る。** 画像、色の面、半透明の面、スクロールで背後を通る中身のどれかが来うるなら、下の「領域の区切り」「浮いた面の縁」「子の上に重ねる縁」から選ぶ。`border` の class を書けるのは、内側も外側も無地と確定していて、枠が主体の部品だけ。
-- **領域の区切り**(バーやパネルの1辺)。`separator-t`・`separator-b`・`separator-s`・`separator-e` で描く。中身は、色を `fg` の 18% に固定した半透明の `border`。`surface` の上では `line` とほぼ同じ濃さになり、面が半透明でも、背後を通る中身の上で濁らない。両側が無地か、中身が下を通るかを、使うたびに判断しないで済むよう、区切りはいつもこの utility で描く(ユーザーが決めた)。1つの要素に引けるのは1辺で、後から当たった辺が前の辺を消す(`separator-t md:separator-s` と書ける)。
+- **領域の区切り**(バーやパネルの1辺)。`separator-t`・`separator-b`・`separator-s`・`separator-e` で描く。中身は、色を `fg` の 18% に固定した半透明の `border`。`surface` の上では `line` とほぼ同じ濃さになり、面が半透明でも、背後を通る中身の上で濁らない。両側が無地か、中身が下を通るかを、使うたびに判断しないで済むよう、区切りはいつもこの utility で描く(ユーザーが決めた)。1つの要素に引けるのは1辺で、後から当たった辺が前の辺を消す(`separator-t sm:separator-s` と書ける)。
 - 上下の領域の間に線を単独で置くときは、`Separator`(`hr`)で区切る。隣の入力欄などと間隔をそろえられるよう、線の前後の余白は親の `Stack` などで決める。
 - **浮いた面の縁**。Dialog・Popover・drawer は、面の外側に `fg` の 10% の線を重ねる `edge-outer` で描く。画像や本文が背後を通っても、縁の色が周囲になじむ。不透明の `border` は、背景の色と混ざってぼやけ、塗りの外に枠を足したように見えた(ユーザーが決めた)。`edge-outer` は `outline` で描くので、focus の ring を出す要素には使えない。その要素では、同じ線を `::after` に描く(ナビの行、並べ直せる一覧の行)。`Modal` の見出しと下端の帯は背景のぼかしで本文との重なりを示し、境目を強めるための線は引かない。画像に重ねる案内にも、Dialog と同じ面と縁を使う。
 - **子の上に重ねる縁**。画像のように色を持つ子を入れた箱の内側に線を引くときは、`::after` を `inset-0` で重ねる。箱に `outline` と負の offset を付ける書き方は、子が `position` か `transform` を持つと子に隠れる。inset の `box-shadow` は、子にも、`<img>` 自身の画像にも隠れる。`<img>` 自身に線を付けるときは、`outline` と負の offset で画像の上に出せる(どれも Chromium で描いて確かめた)。
@@ -119,7 +121,7 @@
 | `merge.ts`                         | 配列対応の `ClassName` 型と `merge`                                                                   |
 | `typography/`                      | 文字の役割(`styles.ts`)と文字の部品(`Text`・`Heading`)                                                |
 | `primitives/`                      | ボタン・リンク・入力欄・`Notice` など、いちばん小さな部品。React Aria Components を使えるのはここだけ |
-| `layout/`                          | 並べ方(`VStack`・`HStack`・`ZStack`・`Grid`・`Overlay`・`ConstrainedBox`・`Center`)                   |
+| `layout/`                          | 並べ方(`VStack`・`HStack`・`ZStack`・`Grid`・`Overlay`・`Center`)                                     |
 | `patterns/`                        | 状態読み上げなど、アプリをまたいで共通の仕組み(`Announcement`・`LoadingStatus`)                       |
 | 管理画面の `features/<名前>/ui/`   | 1つの画面だけの部品(`ui/` と同じ決まり)                                                               |
 | 管理画面の `components/<名前>/ui/` | 複数の feature が使う、管理画面に固有の部品の見た目(`ui/` と同じ決まり)                               |
@@ -149,7 +151,7 @@
 - **先頭アイコン付きのボタン**:`md` と `sm` のボタンで文言の前に添えるアイコンは `Button` の `icon` で受けられる。`Icon` の SVG は 24×24 の枠の内側に余白を持つため、左右同じ padding だとアイコン側が広く見える。`md` は先頭アイコンを `-ms-1`、`sm` は `-ms-0.5` 寄せ、`gap-1.5` にして左右の見た目の余白をそろえる。ボタン本体の左右 padding は対称に保つので、送信中の spinner の中心もずれない。左寄せの `row`・`card`・`item` や、アイコンの大きさ・太さを個別に指定するボタンは `children` に `<Icon>` を置く。
 - **押せない・送信中**:見た目(`state-disabled` など)だけでなく、React Aria Components の props(`isDisabled`・`isPending`)で動きを止める。CSS の `pointer-events` はキーボードの操作を止めない。送信中のボタンは、focus を残したまま押せなくし、spinner を、名前の付いた `ProgressBar` の中に出して、待っていることをスクリーンリーダーに伝える(spinner だけでは、スクリーンリーダーはボタンの名前しか読まない)。名前は、ボタン(`Button`・`NavButton`)が訳を引かず、呼ぶ側が `pendingLabel` で渡す(`isPending` と型で組にしてあり、渡し忘れは型検査で落ちる)。送信中も、ボタンの幅を変えない(ユーザーが決めた)。spinner を文言の横に足すと、幅が spinner と間の分(24px)だけ広がり、右寄せで並んだ隣のボタンが押し出される。文言とアイコンを1つの格子のセルに置き、送信中は `opacity-0` で隠して場所を残し、spinner を同じセルに重ねる。`invisible`(`visibility: hidden`)で隠すと、文言がボタンのアクセシブルな名前から外れ、送信中の名前が「処理中」だけになる(Chrome で確かめた)。spinner は `block` にし、`ProgressBar` の箱を spinner の大きさにして、セルの `place-items-center` で文言の中心にそろえる(`inline-block` では、行の高さの箱の中で baseline に載り、文字より 2〜3px 上にずれる)。React Aria Components は送信中のボタンを `type="button"` に変えるので、入力欄の Enter がフォームを送り直せる。`Form` にも `isPending` を渡し、送信中は送らない(管理画面の「送信中はボタンを無効にする」)。 画像の前後へのリンクは、待機中だけ行き先を外し、同じ a 要素に focus を残して無効状態を伝える。React Aria の Link は無効にすると span に変わるため、ここは HTML の a を使う。 画像の切り替え中は3つの操作を fieldset で止め、ボタンの位置と色を保つ。
 - **長い語の折り返し**:`Text`・`Heading`・Dialog の見出しは `wrap-anywhere`(`overflow-wrap: anywhere`)にする。 1行に収めたい場所(ファイル名とバッジを並べる行など)では、`Text` の `truncate` で折り返さずに省略し、`Cluster` の `wrap={false}` で並びも折り返さない。パスキーの名前のような利用者が付けた文字列は、空白の無い長い英数字でもよいので、語の途中でも折り返し、狭い画面や拡大で横にはみ出さないようにする(flex の中でも、min-content の幅が縮む)。happy-dom は配置を計算しないので、テストでは確かめない。
-- **読み上げにだけ渡す中身**(`VisuallyHidden`):画面に出さない名前や補足は `VisuallyHidden` で包み、管理画面では `sr-only` を書かない(lint で止まる)。変わるたびに伝える知らせは `Announcement` を使う。隠し方を1つの部品に集めると、読み上げのための中身と、狭い幅で文言を隠す見た目の調整(`max-md:sr-only`。こちらは ui/ で書ける)を、書き方で見分けられる。
+- **読み上げにだけ渡す中身**(`VisuallyHidden`):画面に出さない名前や補足は `VisuallyHidden` で包み、管理画面では `sr-only` を書かない(lint で止まる)。変わるたびに伝える知らせは `Announcement` を使う。隠し方を1つの部品に集めると、読み上げのための中身と、幅に応じた表示の切り替えを書き方で見分けられる。
 - **バッジは縮まない**(`Badge` の `shrink-0`):横に並べた中で、状態を示す短い文言を1文字ずつ折り返させない。縮むかどうかは、置く画面でなくバッジの性質で決まるので、呼ぶ側に任せない。
 - 画像の帯で使うサイズ `sm-to-md` は狭い画面で1段小さくし、文言を1行に保ってボタンの並びを折り返す。隣と間隔を空け、タップできる範囲は見た目の外側まで広げる。ほかの文言のあるボタンは、折り返した文言の高さまで伸ばす。小さい画面で文字を拡大したときも、押せる範囲に名前が収まる。
 - **一覧の行の名前と補足**:名前(`label`)と補足(`caption`)の間は 4px にする(ユーザーが決めた)。トークン・ページモジュール・パスキー・進み具合の一覧の行と、アップロードの知らせ、行をなぞる読み込み中の骨組みでそろえる。
@@ -241,7 +243,7 @@
 - 色の見本(`specimens/color-specimen.tsx`)だけは、色ごとに使ってよい utility の決まりと、`line-strong` を `primitives/` の外で止める決まりを外す。どの色も `bg-` で塗って並べるため。見本の正方形の縁は、外周の border でなく、塗りの上に重ねる半透明の線(内側に1px の `outline`、`fg` の 10%)で描く。不透明な `line` の border だと、塗りの外に枠が足されて見えた(ユーザーが決めた)。見本が theme.css の色をすべて並べることを、テスト(`specimens/__tests__/color-specimen.test.tsx`)で確かめる。
 - 色ごとに、使ってよい utility を決める。`canvas`・`surface`・`surface-sunken`・`surface-muted`・`surface-inset`・`surface-raised`・`scrim`・`danger-strong` は `bg-` だけ、`line` は `border-`・`divide-`・`outline-` だけ、`line-strong` は `border-` だけ、`danger` は invalid の focus の ring のために `outline-` も、`fg` は面の縁の半透明の線のために `outline-` も、`focus` は `focus-ring` の中だけ、など(一覧は `admin-classes.ts` の `COLOR_USAGE`)。色を取る utility を列挙すると漏れる(`ring-offset-*`・`text-shadow-*` など)ので、末尾が色の名前の class をすべて見て、決めた utility の外を止める。角丸の `rounded-surface` と、空白の扱いの `whitespace-pre-line` は、色でないので除く。色を足したら、ここにも決まりを足す(テストで止まる)。
 - `className` には、文字列のリテラル・文字列の配列・受け取った `className` の転送・`tv` や `merge` などの関数の呼び出しを渡す。React Aria Components の render props で値を持つ属性を渡すときは、呼び出しを返す関数(`({ placement }) => popover({ placement })`)にする。受け取った props 以外の変数や条件の式を渡すと、class の検査が中身を読めない。
-- 管理画面では、`flex-col` と `flex` を書かず(variant の付いたものも。`inline-flex` は許す)、縦の並べ方は `Stack`、横の並べ方は `Cluster` に任せる(ユーザーが決めた。`Stack` や `Cluster` の中で使う packages/ui は止めない)。並べ方を部品に集めると、間隔の目盛りと揃え方が画面ごとにぶれない。
+- 管理画面では、素の `flex-col`・`flex` および非レスポンシブな variant 付き(`hover:flex` など)を書かず(`inline-flex` は許す)、縦の並べ方は `VStack`、横の並べ方は `HStack` に任せる(ユーザーが決めた。`VStack` や `HStack` の中で使う `packages/ui` は止めない)。ただし管理画面の `ui/` に限り、モバイルファーストで `hidden` から表示を戻すとき(`sm:flex`・`@sm:flex` など)と幅に応じて向きを切り替えるとき(`@sm:flex-col` など)の、レスポンシブ variant(`sm:`・`@sm:`・`@md:`)が単独で付いた上書きだけは許す(ユーザーが決めた)。並べ方を部品に集めると、間隔の目盛りと揃え方が画面ごとにぶれない。
 - 1つの文字列に書ける class は8個まで(ユーザーが決めた。`project/max-classes-per-string` で止まる)。長い文字列は、どこからどこまでが並べ方で、どこからが状態かを読み分けにくい。`tv` の設定(`base`・`slots`・`variants`・`compoundVariants`)と、`tv` の関数に渡す `className` の文字列は、配列にし、意味のまとまり(並べ方・箱・色・状態など)ごとの文字列に分ける。整形が、配列の要素を1行ずつに折り返す。JSX の `className` の文字列は、自作の部品には文字列の配列(`ClassName`)で、React の要素には意味のまとまりごとの文字列を `merge` に引数で渡す。入れている tailwind-variants(4.0)は、`base` や `className` に配列を受け、つないでから merge する。分ける前と後で、全部の story を描いた要素の class の組が変わらないことを確かめた。
 - 見た目を持つ `packages/ui` の公開コンポーネントはすべて `@analemma/ui/merge` の `ClassName` 型で `className` を受け取れるようにし、抜け漏れを `packages/ui/src/__tests__/public-class-name.test.ts` で検査する。layout や基本部品では ref のためだけのラッパー要素を無くせるよう、型安全な `ref` も公開する。
 - `style` には、その場で書いたオブジェクトだけを渡し、キーは `--` で始まる CSS 変数だけにする。見た目は class で書き、`style` は実行時に決まる値を CSS 変数として渡すためだけに使う。画像の縦横比は `width`・`height` の属性で付ける。

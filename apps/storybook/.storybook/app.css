@@ -1,2 +1,7 @@
 @import "@analemma/ui/app.css";
 @source "../../admin";
+
+body.sb-main-centered,
+body.sb-main-padded {
+  container-type: inline-size;
+}

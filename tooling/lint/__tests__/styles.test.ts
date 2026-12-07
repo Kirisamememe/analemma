@@ -118,7 +118,6 @@ describe("デザインシステムの部品の class", () => {
       "packages/ui/src/primitives/form-fields/choices/choice-mark-style.ts",
       [5],
     ],
-    ["packages/ui/src/layout/media-layout.ts", [2, 2, 5, 9, 9]],
   ] as const)(
     "装飾の枠や許可した状態以外の線を %s で止めること",
     (path, lines) => {

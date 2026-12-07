@@ -2,6 +2,6 @@
 export const HiddenLabel = () => (
   <span>
     <span className="sr-only">読み上げ</span>
-    <span className="max-md:sr-only">狭い幅では読み上げだけ</span>
+    <span className="@sm:sr-only">広い幅では読み上げだけ</span>
   </span>
 );

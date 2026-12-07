@@ -6,7 +6,7 @@
 
 - `src/` の直下:`theme.css`、`animation.css`(animation の class と keyframes)、`app.css`(Tailwind の入口。`@source` で、このフォルダの class を拾う)、`tv.ts`(merge の設定を入れた `tv`)、`merge.ts`(配列対応の `ClassName` 型と `merge`)、`css-variables.ts`(部品が style で渡してよい CSS 変数の型)。
 - `src/primitives/`:React Aria Components を包む部品。Dialog・Modal・Toast・Tooltip・選択肢の一覧・`FocusScope` は `primitives/overlays/`、並べ直せる一覧は `primitives/collections/`。
-- `src/layout/`(並べ方:`VStack`・`HStack`・`ZStack`・`Grid`・`Overlay`・`ConstrainedBox`・`Center`)、`src/typography/`(文字の役割と `Text`・`Heading`)、`src/patterns/`(通知や読み込み状態の読み上げなど、複数の画面で使う共通の仕組み)。管理画面に固有の枠や画面構成の部品(`AppShell`・`SideNav`・`PageHeader`・`LoadingState`・`StatePanel`・`ActionList` など)は `apps/admin/src/components/*/ui/` に置く。
+- `src/layout/`(並べ方:`VStack`・`HStack`・`ZStack`・`Grid`・`Overlay`・`Center`)、`src/typography/`(文字の役割と `Text`・`Heading`)、`src/patterns/`(通知や読み込み状態の読み上げなど、複数の画面で使う共通の仕組み)。管理画面に固有の枠や画面構成の部品(`AppShell`・`SideNav`・`PageContainer`・`PageHeader`・`LoadingState`・`StatePanel`・`ActionList` など)は `apps/admin/src/components/*/ui/` に置く。
 - `src/specimens/`:色と文字の見本と、story の展示用の枠 `story-stage.tsx`。本番のコードからは import できない(`tooling/structure/` のテストが止める)。story は `apps/storybook` に置く。
 - `__tests__/`:`theme.css` などの CSS を読むテストと、React Compiler のテスト(DOM を使わない。直下の `bun test` が流す)。
 - `test-setup/`:テストの前に読み込む、DOM の用意(happy-dom)と、製品のコードに React Compiler を通す plugin。管理画面と Storybook のアプリの `bunfig.toml` も、ここを読む(写さない)。

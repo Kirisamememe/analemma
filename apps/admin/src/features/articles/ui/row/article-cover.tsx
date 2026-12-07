@@ -24,9 +24,8 @@ export const ArticleCover = ({ cover, title }: Props): ReactNode => {
       align="stretch"
       as="span"
       className={[
-        "h-15 w-20 shrink-0 overflow-hidden",
-        "rounded-xs bg-surface-muted",
-        "@max-sm/articles:hidden @2xl/articles:h-12 @2xl/articles:w-16",
+        "hidden h-12 w-16 shrink-0 overflow-hidden",
+        "rounded-xs bg-surface-muted @sm:flex",
       ]}
       gap={0}
       wrap={false}

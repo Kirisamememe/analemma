@@ -21,9 +21,9 @@ const frame = tv({
     size: {
       dialog: { panel: "max-w-md overflow-y-auto p-6" },
       status: { panel: "relative w-80 max-w-full overflow-y-auto p-2" },
-      form: { panel: "relative flex max-w-form flex-col overflow-hidden" },
+      form: { panel: "relative flex max-w-xl flex-col overflow-hidden" },
       page: {
-        panel: "@container relative flex max-w-page flex-col overflow-hidden",
+        panel: "relative flex max-w-2xl flex-col overflow-hidden",
       },
     },
   },

@@ -2,9 +2,10 @@ import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ConstrainedBox, VStack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 
 import { PageHeader } from "@/components/page-header/ui/page-header";
+import { PageContainer } from "@/components/shell/ui/page-container";
 import { PageModulesSection } from "@/features/page-modules/list/page-modules-section";
 
 /** ページモジュールを一覧する画面。 */
@@ -17,7 +18,7 @@ export const PageModulesPage = (): ReactNode => {
   };
 
   return (
-    <ConstrainedBox width="form">
+    <PageContainer width="form">
       <VStack gap={8}>
         <PageHeader
           description={t("pageModules.description")}
@@ -30,6 +31,6 @@ export const PageModulesPage = (): ReactNode => {
           }}
         />
       </VStack>
-    </ConstrainedBox>
+    </PageContainer>
   );
 };

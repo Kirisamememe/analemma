@@ -60,7 +60,7 @@ export const ImageFieldPreview = ({
 
   return (
     <div
-      className="group grid w-full overflow-clip rounded-control md:max-w-80"
+      className="group grid w-full overflow-clip rounded-control @sm:max-w-80"
       ref={frame}
       onPointerEnter={hover}
       onPointerLeave={leave}
@@ -76,7 +76,7 @@ export const ImageFieldPreview = ({
         )}
         decoding="async"
         height={height}
-        sizes="(min-width: 48rem) 20rem, 100vw"
+        sizes="(min-width: 42rem) 20rem, 100vw"
         src={src}
         srcSet={srcSet}
         width={width}

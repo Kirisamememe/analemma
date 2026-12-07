@@ -13,7 +13,7 @@ export const ImageTileFrame = ({ children }: Props): ReactNode => (
   <span
     className={merge(
       "relative block aspect-(--media-aspect) w-full overflow-hidden rounded-control bg-surface-muted",
-      "min-h-28 @md:max-h-66 @md:min-h-44",
+      "min-h-28 @sm:max-h-66 @sm:min-h-44",
     )}
   >
     {children}

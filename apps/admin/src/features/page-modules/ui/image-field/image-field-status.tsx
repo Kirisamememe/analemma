@@ -34,7 +34,7 @@ export const ImageFieldStatus = ({
     align="center"
     className={merge(
       "w-full text-center",
-      "rounded-control bg-surface-sunken px-4 py-6 edge-outer md:max-w-80",
+      "rounded-control bg-surface-sunken px-4 py-6 edge-outer @sm:max-w-80",
     )}
     gap={4}
   >

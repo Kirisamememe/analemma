@@ -122,15 +122,12 @@ const ArticleRowContent = ({
       )}
       <ArticleCover cover={article.cover} title={title} />
       <VStack
-        className={[
-          "grow",
-          "@2xl/articles:flex-row @2xl/articles:items-center @2xl/articles:gap-4",
-        ]}
+        className={["grow", "@sm:flex-row @sm:items-center @sm:gap-4"]}
         gap={1}
       >
         {details}
         <ArticleTags
-          className="@2xl/articles:w-56 @2xl/articles:shrink-0"
+          className="@sm:w-56 @sm:shrink-0"
           pinnedTags={tags.pinned}
           published={published}
           tags={tags.others}

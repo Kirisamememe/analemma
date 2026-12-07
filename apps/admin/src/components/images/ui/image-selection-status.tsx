@@ -11,7 +11,7 @@ type Props = {
 export const ImageSelectionStatus = ({ label }: Props): ReactNode => (
   <Text
     as="output"
-    className={["max-w-48 md:max-w-80", "rounded-control bg-surface px-2 py-1"]}
+    className={["max-w-48 sm:max-w-80", "rounded-control bg-surface px-2 py-1"]}
     title={label}
     tone="muted"
     truncate

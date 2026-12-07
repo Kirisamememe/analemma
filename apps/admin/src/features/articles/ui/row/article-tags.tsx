@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { HStack, VStack } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { type ClassName, merge } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
@@ -32,17 +32,14 @@ export const ArticleTags = ({
   const tagText = tags.map(({ name }) => name).join(t("articles.tagSeparator"));
 
   return (
-    <VStack
-      align="start"
-      className={merge(
-        "@max-2xl/articles:flex-row @max-2xl/articles:items-center @max-2xl/articles:gap-2",
-        className,
-      )}
-      gap={1}
+    <HStack
+      className={merge("@sm:flex-col @sm:items-start @sm:gap-1", className)}
+      gap={2}
+      wrap={false}
     >
       <HStack
         align="stretch"
-        className={["max-w-full shrink-0", "@2xl/articles:flex-wrap"]}
+        className={["max-w-full shrink-0", "@sm:flex-wrap"]}
         gap={1}
         wrap={false}
       >
@@ -75,6 +72,6 @@ export const ArticleTags = ({
           {tagText}
         </Text>
       )}
-    </VStack>
+    </HStack>
   );
 };

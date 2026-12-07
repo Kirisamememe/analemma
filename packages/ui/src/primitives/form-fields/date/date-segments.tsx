@@ -62,7 +62,7 @@ export const DateSegments = ({
       <AriaDateInput
         className={fieldControl({
           className: [
-            "flex h-field items-center px-2 tabular-nums @max-3xs/nested-form:px-1 focus-within:focus-ring",
+            "flex h-field items-center px-2 tabular-nums focus-within:focus-ring",
             typography({ role: "body" }),
           ],
         })}

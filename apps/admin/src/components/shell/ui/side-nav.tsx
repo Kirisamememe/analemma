@@ -47,8 +47,8 @@ export const SideNav = ({
       <VStack
         as="aside"
         className={[
-          "sticky top-0 h-dvh w-sidebar shrink-0 overflow-y-auto",
-          "max-md:hidden",
+          "sticky top-0 hidden h-dvh w-sidebar shrink-0 overflow-y-auto",
+          "sm:flex",
         ]}
         gap={0}
       >
@@ -60,7 +60,7 @@ export const SideNav = ({
       <header
         data-top-bar=""
         className={merge(
-          "sticky top-0 z-sticky shrink-0 bg-surface-sunken md:hidden",
+          "sticky top-0 z-sticky shrink-0 bg-surface-sunken sm:hidden",
           "after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:separator-b",
         )}
       >

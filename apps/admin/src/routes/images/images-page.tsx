@@ -1,7 +1,7 @@
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { type ReactNode, useRef } from "react";
 
-import { ConstrainedBox, VStack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 
 import { imageSearch } from "./logic/image-search";
 import { useImageListPosition } from "./use-image-list-position";
@@ -9,6 +9,7 @@ import { useImageListPosition } from "./use-image-list-position";
 import { ImageFilters } from "@/components/images/filters/image-filters";
 import { isImageFiltered } from "@/components/images/filters/logic/image-filter";
 import { ImagesSection } from "@/components/images/images-section";
+import { PageContainer } from "@/components/shell/ui/page-container";
 import { ImageUploads } from "@/features/images/upload/image-uploads";
 import type { ImageListOptions } from "@/queries/images-query";
 
@@ -39,7 +40,7 @@ export const ImagesPage = (): ReactNode => {
     router.buildLocation({ to: "/images/$id", params: { id }, search }).href;
 
   return (
-    <ConstrainedBox width="page">
+    <PageContainer width="page">
       <VStack gap={8}>
         <ImageUploads
           imageHref={imageHref}
@@ -59,6 +60,6 @@ export const ImagesPage = (): ReactNode => {
           />
         </VStack>
       </VStack>
-    </ConstrainedBox>
+    </PageContainer>
   );
 };

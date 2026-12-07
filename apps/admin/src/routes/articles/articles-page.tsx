@@ -2,12 +2,13 @@ import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ConstrainedBox, HStack, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { articleSearch } from "./logic/article-search";
 
 import { PageHeader } from "@/components/page-header/ui/page-header";
+import { PageContainer } from "@/components/shell/ui/page-container";
 import { ArticleListSection } from "@/features/articles/article-list-section";
 import { DraftsSection } from "@/features/articles/drafts-section";
 import type { ChangeArticleList } from "@/features/articles/logic/article-filter";
@@ -53,7 +54,7 @@ export const ArticlesPage = (): ReactNode => {
   );
 
   return (
-    <ConstrainedBox width="page">
+    <PageContainer width="page">
       <VStack gap={8}>
         <PageHeader
           actions={actions}
@@ -68,6 +69,6 @@ export const ArticlesPage = (): ReactNode => {
           onChange={change}
         />
       </VStack>
-    </ConstrainedBox>
+    </PageContainer>
   );
 };

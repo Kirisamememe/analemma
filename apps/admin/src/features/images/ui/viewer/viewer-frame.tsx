@@ -35,7 +35,7 @@ type Props = {
 
 /** 画像を見る画面の、暗い地と上の帯。 */
 export const ViewerFrame = ({ back, actions, children }: Props): ReactNode => (
-  <VStack className="min-h-dvh bg-canvas scheme-dark md:h-dvh" gap={0}>
+  <VStack className="min-h-dvh bg-canvas scheme-dark sm:h-dvh" gap={0}>
     <header
       ref={observeBar}
       data-top-bar="always"

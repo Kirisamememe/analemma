@@ -5,10 +5,10 @@ import { Icon } from "@analemma/ui/primitives/graphics";
 import { Link } from "@analemma/ui/primitives/navigation";
 import { Text } from "@analemma/ui/typography";
 
-import { LoadingState } from "@/components/states/ui/loading-state";
 import { ImageViewer } from "@/features/images/ui/viewer/image-viewer";
 import { ViewerActions } from "@/features/images/ui/viewer/viewer-actions";
 import { ViewerFrame } from "@/features/images/ui/viewer/viewer-frame";
+import { ViewerLoading } from "@/features/images/ui/viewer/viewer-loading";
 import { sampleImage } from "@/testing/sample-images";
 
 const back = (
@@ -87,7 +87,7 @@ export const NoDeliveryImage: Story = {
 
 export const Loading: Story = {
   /** 画像の代わりに、読み込んでいることを出す骨組み。 */
-  render: () => <LoadingState label="読み込んでいます" layout="media" />,
+  render: () => <ViewerLoading label="読み込んでいます" />,
 };
 
 export const WaitingForNext: Story = {

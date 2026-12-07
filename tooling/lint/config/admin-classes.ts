@@ -239,13 +239,13 @@ const PLAIN_SR_ONLY: Restriction = {
 };
 
 const FLEX_COLUMN: Restriction = {
-  pattern: "^(?:[^:]+:)*flex-col$",
+  pattern: "^(?!(?:sm|@sm|@md):flex-col$)(?:[^:]+:)*flex-col$",
   message:
     "縦に並べるときは、flex-col を書かずに VStack(@analemma/ui/layout)を使います。",
 };
 
 const FLEX: Restriction = {
-  pattern: "^(?:[^:]+:)*flex$",
+  pattern: "^(?!(?:sm|@sm|@md):flex$)(?:[^:]+:)*flex$",
   message:
     "横に並べるときは、flex を書かずに HStack(@analemma/ui/layout)を使います。",
 };
@@ -255,6 +255,39 @@ const MIN_WIDTH_ZERO: Restriction = {
   message:
     "min-w-0 は VStack・HStack・Text(truncate)・Fieldset が持つため管理画面では書きません。幅の上限が必要なら max-w-full を使います。",
 };
+
+const NO_MAX_VARIANT: Restriction = {
+  pattern: "^(?:[^:]+:)*@?max-[^:]+:",
+  message:
+    "レスポンシブはモバイルファーストで書き、max-*・@max-* の variant は使いません(sm:・@sm:・@md: を使います)。",
+};
+
+const NO_NAMED_CONTAINER_QUERY: Restriction = {
+  pattern: "^(?:[^:]+:)*@[^:]+/[^:]+:",
+  message:
+    "名前付きの container query(@sm/name: など)は使いません。ContentContainer を基準に無名の @sm:・@md: だけを使います。",
+};
+
+const NO_NAMED_CONTAINER_DEF: Restriction = {
+  pattern: "^(?:[^:]+:)*@container/",
+  message:
+    "名前付きの @container/name は使いません。ContentContainer の無名 @container だけを使います。",
+};
+
+const NO_CONTAINER_DEF: Restriction = {
+  pattern: "^(?:[^:]+:)*@container(?:/|$)",
+  message:
+    "@container の定義は apps/admin/src/components/shell/ui/content-container.tsx だけに限定しています。",
+};
+
+const NO_CONTAINER_QUERY_IN_UI: Restriction = {
+  pattern: "^(?:[^:]+:)*@[^:]+:",
+  message:
+    "container query(@sm:・@md:)は管理画面側の責務です。packages/ui では使いません。",
+};
+
+const CONTENT_CONTAINER =
+  "apps/admin/src/components/shell/ui/content-container.tsx";
 
 const restrictClasses = (
   restrict: readonly Restriction[],
@@ -271,8 +304,11 @@ const uiClassRestrictions = (file: string): readonly Restriction[] => [
     ? []
     : [LINE_STRONG_OUTSIDE_PRIMITIVES]),
   borderRestriction(BORDER_CLASSES[file]),
+  NO_MAX_VARIANT,
+  NO_NAMED_CONTAINER_QUERY,
+  file === CONTENT_CONTAINER ? NO_NAMED_CONTAINER_DEF : NO_CONTAINER_DEF,
   ...(file.startsWith(UI_SOURCE)
-    ? []
+    ? [NO_CONTAINER_QUERY_IN_UI]
     : [PLAIN_SR_ONLY, FLEX_COLUMN, FLEX, MIN_WIDTH_ZERO]),
 ];
 
@@ -349,6 +385,14 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
       ),
     },
   })),
+  {
+    files: [`**/${CONTENT_CONTAINER}`],
+    rules: {
+      "better-tailwindcss/no-restricted-classes": restrictClasses(
+        uiClassRestrictions(CONTENT_CONTAINER),
+      ),
+    },
+  },
   {
     files: ["**/packages/ui/src/typography/styles.ts"],
     rules: {

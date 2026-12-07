@@ -3,7 +3,6 @@ import type { ReactElement } from "react";
 import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
 
-import { ConstrainedBox } from "@analemma/ui/layout";
 import {
   NavDrawer,
   type NavDrawerProps,
@@ -11,6 +10,7 @@ import {
 import { Text } from "@analemma/ui/typography";
 
 import { AppLogo } from "@/components/shell/ui/app-logo";
+import { PageContainer } from "@/components/shell/ui/page-container";
 
 const DrawerPreview = ({
   label,
@@ -49,9 +49,9 @@ const meta = {
     closeLabel: "ナビを閉じる",
     heading: <AppLogo />,
     children: (
-      <ConstrainedBox width="sm">
+      <PageContainer width="narrow">
         <Text>ナビの中身の見本です。</Text>
-      </ConstrainedBox>
+      </PageContainer>
     ),
     onOpenChange: fn<NavDrawerProps["onOpenChange"]>(),
   },

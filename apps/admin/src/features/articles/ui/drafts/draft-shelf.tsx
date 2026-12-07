@@ -11,8 +11,8 @@ import { useTranslate } from "@/i18n/use-translate";
 
 const gridClassNames = {
   one: "",
-  two: "@lg/drafts:grid-cols-2",
-  three: "@lg/drafts:grid-cols-2 @2xl/drafts:grid-cols-3",
+  two: "@sm:grid-cols-2",
+  three: "@sm:grid-cols-2 @md:grid-cols-3",
 } as const;
 
 const COLUMNS = ["one", "one", "two"] as const;
@@ -82,12 +82,7 @@ export const DraftShelf = ({
   };
 
   return (
-    <VStack
-      aria-labelledby={id}
-      as="section"
-      className="@container/drafts"
-      gap={3}
-    >
+    <VStack aria-labelledby={id} as="section" gap={3}>
       <ListHeading
         aside={drafts.length > 1 ? t("articles.draftsOrder") : undefined}
         count={t("articles.count", { count: drafts.length })}

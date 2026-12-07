@@ -51,7 +51,7 @@ const MERGE_CONFIG: TWMergeConfig = {
       spacing: ["panel"],
       radius: ["xs", "control", "surface"],
       shadow: ["control", "overlay"],
-      container: ["sm", "md", "lg", "form", "page"],
+      container: ["xs", "sm", "md", "lg", "xl", "2xl"],
       ease: ["standard", "exit"],
       animate: ["spin", "pulse"],
     },

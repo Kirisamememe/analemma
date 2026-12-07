@@ -26,6 +26,7 @@ import * as componentsPasskeyNameField from "../components/passkey-name-field.st
 import * as componentsQueryContent from "../components/query-content.stories";
 import * as primitivesAppLogo from "../components/shell/ui/app-logo.stories";
 import * as layoutAppShell from "../components/shell/ui/app-shell.stories";
+import * as shellPageContainer from "../components/shell/ui/page-container.stories";
 import * as layoutPageTransition from "../components/shell/ui/page-transition.stories";
 import * as patternsSideNav from "../components/shell/ui/side-nav.stories";
 import * as componentsEmptyState from "../components/states/ui/empty-state.stories";
@@ -67,7 +68,6 @@ import * as routesPageModulesPage from "../routes/page-modules/page-modules-page
 import * as routesSecurityPage from "../routes/security-page.stories";
 import * as routesTagsPage from "../routes/tags/tags-page.stories";
 import * as layoutCenter from "../ui/layout/center.stories";
-import * as layoutConstrainedBox from "../ui/layout/constrained-box.stories";
 import * as layoutGrid from "../ui/layout/grid.stories";
 import * as layoutHStack from "../ui/layout/h-stack.stories";
 import * as layoutOverlay from "../ui/layout/overlay.stories";
@@ -186,7 +186,7 @@ const MODULES = {
   "routes/articles/articles-page.stories.ts": routesArticlesPage,
   "components/shell/ui/app-shell.stories.tsx": layoutAppShell,
   "ui/layout/center.stories.tsx": layoutCenter,
-  "ui/layout/constrained-box.stories.tsx": layoutConstrainedBox,
+  "components/shell/ui/page-container.stories.tsx": shellPageContainer,
   "ui/layout/grid.stories.tsx": layoutGrid,
   "ui/layout/h-stack.stories.tsx": layoutHStack,
   "ui/layout/overlay.stories.tsx": layoutOverlay,

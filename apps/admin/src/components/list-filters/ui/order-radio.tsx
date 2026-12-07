@@ -36,8 +36,8 @@ export const OrderRadio = <Value extends string>({
 }: Props<Value>): ReactNode => (
   <Label
     className={merge(
-      "inline-flex min-h-8 cursor-pointer items-center rounded-xs px-1 whitespace-nowrap text-fg-muted",
-      "hover:text-fg has-checked:text-fg @max-md/conditions:px-0",
+      "inline-flex min-h-8 cursor-pointer items-center rounded-xs px-0 whitespace-nowrap text-fg-muted",
+      "hover:text-fg has-checked:text-fg @sm:px-1",
       "has-focus-visible:focus-ring forced-colors:has-checked:underline",
     )}
     variant="none"
