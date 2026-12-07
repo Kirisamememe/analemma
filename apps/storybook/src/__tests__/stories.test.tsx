@@ -66,9 +66,13 @@ import * as routesPageModuleEditor from "../routes/page-modules/page-module-edit
 import * as routesPageModulesPage from "../routes/page-modules/page-modules-page.stories";
 import * as routesSecurityPage from "../routes/security-page.stories";
 import * as routesTagsPage from "../routes/tags/tags-page.stories";
+import * as layoutCenter from "../ui/layout/center.stories";
 import * as layoutConstrainedBox from "../ui/layout/constrained-box.stories";
+import * as layoutGrid from "../ui/layout/grid.stories";
 import * as layoutHStack from "../ui/layout/h-stack.stories";
+import * as layoutOverlay from "../ui/layout/overlay.stories";
 import * as layoutVStack from "../ui/layout/v-stack.stories";
+import * as layoutZStack from "../ui/layout/z-stack.stories";
 import * as primitivesBadge from "../ui/primitives/badge.stories";
 import * as primitivesButton from "../ui/primitives/button.stories";
 import * as primitivesReorderableList from "../ui/primitives/collections/reorderable-list.stories";
@@ -178,13 +182,17 @@ const MODULES = {
   "routes/images/images-page.stories.ts": routesImagesPage,
   "routes/articles/articles-page.stories.ts": routesArticlesPage,
   "components/shell/ui/app-shell.stories.tsx": layoutAppShell,
+  "ui/layout/center.stories.tsx": layoutCenter,
   "ui/layout/constrained-box.stories.tsx": layoutConstrainedBox,
+  "ui/layout/grid.stories.tsx": layoutGrid,
   "ui/layout/h-stack.stories.tsx": layoutHStack,
+  "ui/layout/overlay.stories.tsx": layoutOverlay,
   "ui/typography/heading.stories.ts": typographyHeading,
   "components/shell/ui/page-transition.stories.tsx": layoutPageTransition,
   "features/page-modules/ui/kind-guide.stories.ts": pageModuleKindGuide,
   "components/action-list/ui/action-list.stories.tsx": collectionsActionList,
   "ui/layout/v-stack.stories.tsx": layoutVStack,
+  "ui/layout/z-stack.stories.tsx": layoutZStack,
   "ui/typography/text.stories.ts": typographyText,
   "components/states/ui/empty-state.stories.tsx": componentsEmptyState,
   "components/states/ui/error-state.stories.tsx": patternsErrorState,

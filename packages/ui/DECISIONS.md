@@ -117,9 +117,9 @@
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `tv.ts`                            | デザインシステムの class の組を設定した `tv` と `merge`                                               |
 | `merge.ts`                         | 配列対応の `ClassName` 型と `merge`                                                                   |
-| `typography.ts`                    | 文字の役割と、目盛りの組と太さの対応(組を書けるのはここだけ)                                          |
+| `typography/`                      | 文字の役割(`styles.ts`)と文字の部品(`Text`・`Heading`)                                                |
 | `primitives/`                      | ボタン・リンク・入力欄・`Notice` など、いちばん小さな部品。React Aria Components を使えるのはここだけ |
-| `layout/`                          | 並べ方(`Stack`・`Cluster`・`Center`)と文字(`Text`・`Heading`)                                         |
+| `layout/`                          | 並べ方(`VStack`・`HStack`・`ZStack`・`Grid`・`Overlay`・`ConstrainedBox`・`Center`)                   |
 | `patterns/`                        | 状態読み上げなど、アプリをまたいで共通の仕組み(`Announcement`・`LoadingStatus`)                       |
 | 管理画面の `features/<名前>/ui/`   | 1つの画面だけの部品(`ui/` と同じ決まり)                                                               |
 | 管理画面の `components/<名前>/ui/` | 複数の feature が使う、管理画面に固有の部品の見た目(`ui/` と同じ決まり)                               |
