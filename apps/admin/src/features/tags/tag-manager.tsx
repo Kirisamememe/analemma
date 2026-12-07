@@ -1,6 +1,6 @@
 import { type ReactNode, useRef, useState } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { Announcement } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
@@ -220,7 +220,7 @@ export const TagManager = (): ReactNode => {
 
   return (
     <FocusScope>
-      <Stack gap={8}>
+      <VStack gap={8}>
         <Announcement revision={announcement?.revision ?? 0}>
           {toggleNotice}
         </Announcement>
@@ -274,7 +274,7 @@ export const TagManager = (): ReactNode => {
             }}
           />
         )}
-      </Stack>
+      </VStack>
     </FocusScope>
   );
 };

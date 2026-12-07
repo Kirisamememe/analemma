@@ -1,6 +1,6 @@
 import { memo, type ReactNode, useRef } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Link } from "@analemma/ui/primitives/navigation";
@@ -99,7 +99,7 @@ const DraftCardContent = ({
       ref={registerCard}
       wrap={false}
     >
-      <Stack
+      <VStack
         className={["grow @lg/drafts:min-h-44", "ps-4 pe-3 pt-3 pb-4"]}
         gap={2}
       >
@@ -162,7 +162,7 @@ const DraftCardContent = ({
             </Cluster>
           )}
         </Cluster>
-      </Stack>
+      </VStack>
       {cover !== undefined && (
         <div className="shrink-0 self-center p-4 ps-0 @max-2xl/drafts:hidden">
           <CoverImage place="card" source={cover} />

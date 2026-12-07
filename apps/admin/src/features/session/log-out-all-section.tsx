@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Dialog, useFailureToast } from "@analemma/ui/primitives/overlays";
 import { Heading, Text } from "@analemma/ui/typography";
@@ -37,7 +37,7 @@ export const LogOutAllSection = (): ReactNode => {
   };
 
   return (
-    <Stack as="section" gap={4}>
+    <VStack as="section" gap={4}>
       <Heading level={2}>{t("sessions.title")}</Heading>
       <Text tone="muted">{t("sessions.description")}</Text>
       <Cluster>
@@ -80,6 +80,6 @@ export const LogOutAllSection = (): ReactNode => {
           </Button>
         </Cluster>
       </Dialog>
-    </Stack>
+    </VStack>
   );
 };

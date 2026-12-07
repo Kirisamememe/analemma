@@ -2,7 +2,7 @@ import { useRouter } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ConstrainedBox, Stack } from "@analemma/ui/layout";
+import { ConstrainedBox, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Notice } from "@analemma/ui/primitives/notice";
 
@@ -17,7 +17,7 @@ export const SessionErrorPage = (): ReactNode => {
   return (
     <AppShell>
       <ConstrainedBox width="sm">
-        <Stack gap={6}>
+        <VStack gap={6}>
           <PageHeader title={t("sessionError.title")} />
           <Notice tone="danger">{t("sessionError.description")}</Notice>
           <Button
@@ -28,7 +28,7 @@ export const SessionErrorPage = (): ReactNode => {
           >
             {t("sessionError.retry")}
           </Button>
-        </Stack>
+        </VStack>
       </ConstrainedBox>
     </AppShell>
   );

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useId, useState } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 
 import { ImageRadio } from "@/components/images/ui/image-radio";
 import { ImageRows } from "@/components/images/ui/image-rows";
@@ -19,7 +19,7 @@ const Gallery = ({ disabled = false }) => {
   const [selected, setSelected] = useState("夕暮れの稜線");
 
   return (
-    <Stack>
+    <VStack>
       <ImageRows label="画像を選ぶ">
         {images.map(({ name, title }) => (
           <ImageTile
@@ -43,7 +43,7 @@ const Gallery = ({ disabled = false }) => {
         ))}
       </ImageRows>
       <ImageSelectionStatus label={selected} />
-    </Stack>
+    </VStack>
   );
 };
 

@@ -2,7 +2,7 @@ import { useLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ConstrainedBox, Stack } from "@analemma/ui/layout";
+import { ConstrainedBox, VStack } from "@analemma/ui/layout";
 import { Text } from "@analemma/ui/typography";
 
 import { PageHeader } from "@/components/page-header/ui/page-header";
@@ -17,7 +17,7 @@ export const NotFoundPage = (): ReactNode => {
   return (
     <AppShell>
       <ConstrainedBox width="page">
-        <Stack gap={4}>
+        <VStack gap={4}>
           <PageHeader
             description={t("notFound.description", { path: pathname })}
             title={t("notFound.title")}
@@ -25,7 +25,7 @@ export const NotFoundPage = (): ReactNode => {
           <Text>
             <RouteLink to="/">{t("notFound.backHome")}</RouteLink>
           </Text>
-        </Stack>
+        </VStack>
       </ConstrainedBox>
     </AppShell>
   );

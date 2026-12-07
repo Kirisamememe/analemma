@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Stack } from "@analemma/ui/layout/stack";
+import { VStack } from "@analemma/ui/layout";
 import { Text } from "@analemma/ui/typography";
 
 const ITEMS = (
@@ -12,11 +12,11 @@ const ITEMS = (
 );
 
 const meta = {
-  title: "layout/Stack",
-  component: Stack,
+  title: "layout/VStack",
+  component: VStack,
   args: { gap: 2, children: ITEMS },
   parameters: { stage: "fill" },
-} satisfies Meta<typeof Stack>;
+} satisfies Meta<typeof VStack>;
 
 export default meta;
 

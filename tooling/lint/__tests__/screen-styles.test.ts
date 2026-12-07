@@ -212,8 +212,8 @@ describe("管理画面の縦の並べ方", () => {
 
   test("ui/ では、variant の有無にかかわらず min-w-0 に診断を出すこと", () => {
     const expected: Expected[] = [
-      [2, "min-w-0 は Stack"],
-      [3, "min-w-0 は Stack"],
+      [2, "min-w-0 は VStack"],
+      [3, "min-w-0 は VStack"],
     ];
 
     expect(

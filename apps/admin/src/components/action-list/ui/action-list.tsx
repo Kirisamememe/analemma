@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 
 type Props = {
@@ -18,7 +18,7 @@ export const ActionList = ({
   card = false,
   children,
 }: Props): ReactNode => (
-  <Stack as={as} className={merge(!card && "md:gap-4")} gap={card ? 2 : 8}>
+  <VStack as={as} className={merge(!card && "md:gap-4")} gap={card ? 2 : 8}>
     {children}
-  </Stack>
+  </VStack>
 );

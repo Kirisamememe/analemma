@@ -1,6 +1,6 @@
 import { memo, type ReactNode, useRef } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Link } from "@analemma/ui/primitives/navigation";
 import {
@@ -86,7 +86,7 @@ const ArticleRowContent = ({
   ];
 
   const details = (
-    <Stack className="grow" gap={0.5}>
+    <VStack className="grow" gap={0.5}>
       <Cluster gap={2} wrap={false}>
         <Link ref={linkRef} href={href} variant="stretched">
           <Text as="span" truncate variant="label">
@@ -104,7 +104,7 @@ const ArticleRowContent = ({
           {article.summary}
         </Text>
       )}
-    </Stack>
+    </VStack>
   );
 
   return (
@@ -121,7 +121,7 @@ const ArticleRowContent = ({
         <ArticleDate datetime={datetime} />
       )}
       <ArticleCover cover={article.cover} title={title} />
-      <Stack
+      <VStack
         className={[
           "grow",
           "@2xl/articles:flex-row @2xl/articles:items-center @2xl/articles:gap-4",
@@ -135,7 +135,7 @@ const ArticleRowContent = ({
           published={published}
           tags={tags.others}
         />
-      </Stack>
+      </VStack>
       <ActionMenu
         className="relative shrink-0"
         isPending={publication.isPending}

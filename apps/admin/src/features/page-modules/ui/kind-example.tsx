@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { Text } from "@analemma/ui/typography";
 
 import { useTranslate } from "@/i18n/use-translate";
@@ -19,14 +19,14 @@ export const KindExample = (): ReactNode => {
         </Text>
       </summary>
       <div className="pt-2">
-        <Stack gap={2}>
+        <VStack gap={2}>
           <Text tone="muted">{t("pageModuleEditor.defineKind")}</Text>
           <Text tone="muted">{t("pageModuleEditor.deployKind")}</Text>
           <Text>
             <code>{PUSH_KINDS_COMMAND}</code>
           </Text>
           <Text tone="muted">{t("pageModuleEditor.refreshAfterDeploy")}</Text>
-        </Stack>
+        </VStack>
       </div>
     </details>
   );

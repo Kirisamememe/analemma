@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import {
   Fieldset,
@@ -235,14 +235,14 @@ export const ImageFieldPanel = ({
           </NecessityBadge>
         </Cluster>
       </Legend>
-      <Stack gap={1.5}>
+      <VStack gap={1.5}>
         {field}
         {error !== undefined && (
           <Text id={errorId} role="alert" tone="danger" variant="caption">
             {error}
           </Text>
         )}
-      </Stack>
+      </VStack>
     </Fieldset>
   );
 };

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { Notice } from "@analemma/ui/primitives/notice";
 import { Text } from "@analemma/ui/typography";
 
@@ -22,14 +22,14 @@ export const UploadNotice = ({ uploads }: Props): ReactNode => {
 
   return (
     <Notice icon={notice.icon} tone={notice.tone}>
-      <Stack gap={1}>
+      <VStack gap={1}>
         <Text variant="label">{t(notice.key, notice.counts)}</Text>
         {notice.details.map(({ key, count }) => (
           <Text key={key} variant="caption">
             {t(key, { count })}
           </Text>
         ))}
-      </Stack>
+      </VStack>
     </Notice>
   );
 };

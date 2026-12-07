@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import type { IconName } from "@analemma/ui/primitives/graphics";
 import { NavButton } from "@analemma/ui/primitives/navigation/nav-button";
 import {
@@ -85,10 +85,10 @@ export const Theme: Story = {
 export const InNav: Story = {
   /** ナビの下の段に、ログアウトのボタンと並べた見本。 */
   render: () => (
-    <Stack gap={0.5}>
+    <VStack gap={0.5}>
       <LanguageSelect initial="ja" />
       <ThemeSelect initial="dark" />
       <NavButton icon="log-out">ログアウト</NavButton>
-    </Stack>
+    </VStack>
   ),
 };

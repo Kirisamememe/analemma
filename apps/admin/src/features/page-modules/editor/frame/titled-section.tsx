@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 
 import { PageHeader } from "@/components/page-header/ui/page-header";
 
@@ -23,8 +23,8 @@ export const TitledSection = ({
   actions,
   children,
 }: Props): ReactNode => (
-  <Stack gap={8}>
+  <VStack gap={8}>
     <PageHeader actions={actions} description={description} title={title} />
     {children}
-  </Stack>
+  </VStack>
 );

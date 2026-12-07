@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Dialog } from "@analemma/ui/primitives/overlays";
 import { FocusScope } from "@analemma/ui/primitives/overlays/focus-scope";
@@ -16,7 +16,7 @@ const PasskeyRows = (): ReactNode => {
 
   return (
     <FocusScope>
-      <Stack gap={4}>
+      <VStack gap={4}>
         <Cluster>
           <Button
             onPress={() => {
@@ -26,7 +26,7 @@ const PasskeyRows = (): ReactNode => {
             元に戻す
           </Button>
         </Cluster>
-        <Stack as="ul" gap={2}>
+        <VStack as="ul" gap={2}>
           {passkeys.map((name) => (
             <li key={name}>
               <Cluster align="center" gap={4} justify="between">
@@ -44,7 +44,7 @@ const PasskeyRows = (): ReactNode => {
               </Cluster>
             </li>
           ))}
-        </Stack>
+        </VStack>
         <Dialog
           isOpen={isOpen}
           onOpenChange={setIsOpen}
@@ -76,7 +76,7 @@ const PasskeyRows = (): ReactNode => {
             </Button>
           </Cluster>
         </Dialog>
-      </Stack>
+      </VStack>
     </FocusScope>
   );
 };

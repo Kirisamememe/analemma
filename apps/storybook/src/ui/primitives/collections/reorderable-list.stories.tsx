@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Button } from "@analemma/ui/primitives/button";
 import { ReorderableList } from "@analemma/ui/primitives/collections/reorderable-list";
@@ -43,7 +43,7 @@ const SampleList = ({ rows, isDisabled }: SampleListProps): ReactNode => {
         textValue: title,
         children: (
           <Cluster align="center" gap={3} justify="between">
-            <Stack gap={1}>
+            <VStack gap={1}>
               <Cluster gap={2}>
                 <Text as="span" variant="label">
                   {title}
@@ -53,7 +53,7 @@ const SampleList = ({ rows, isDisabled }: SampleListProps): ReactNode => {
               <Text tone="muted" variant="caption">
                 {note}
               </Text>
-            </Stack>
+            </VStack>
             <Button size="sm">公開する</Button>
           </Cluster>
         ),

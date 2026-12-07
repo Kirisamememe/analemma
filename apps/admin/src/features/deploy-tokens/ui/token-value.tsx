@@ -1,6 +1,6 @@
 import { type ReactNode, useId } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Label } from "@analemma/ui/primitives/form-fields";
 import { typography } from "@analemma/ui/typography";
@@ -18,7 +18,7 @@ export const TokenValue = ({ label, value }: Props): ReactNode => {
   const id = useId();
 
   return (
-    <Stack gap={1.5}>
+    <VStack gap={1.5}>
       <Label htmlFor={id}>{label}</Label>
       <textarea
         className={merge(
@@ -36,6 +36,6 @@ export const TokenValue = ({ label, value }: Props): ReactNode => {
         spellCheck={false}
         value={value}
       />
-    </Stack>
+    </VStack>
   );
 };

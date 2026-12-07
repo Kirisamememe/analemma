@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 
 import { SideNavGroup, type SideNavGroupProps } from "./side-nav-group";
 
@@ -24,7 +24,7 @@ export const SideNavContent = ({
   onPress,
 }: SideNavContentProps): ReactNode => (
   <>
-    <Stack as="nav" aria-label={label} className="px-3 pt-1 pb-3" gap={4}>
+    <VStack as="nav" aria-label={label} className="px-3 pt-1 pb-3" gap={4}>
       {groups.map(({ heading, items }) => (
         <SideNavGroup
           heading={heading}
@@ -33,9 +33,9 @@ export const SideNavContent = ({
           onPress={onPress}
         />
       ))}
-    </Stack>
-    <Stack className="mt-auto p-3" gap={0.5}>
+    </VStack>
+    <VStack className="mt-auto p-3" gap={0.5}>
       {footer}
-    </Stack>
+    </VStack>
   </>
 );

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Heading, Text } from "@analemma/ui/typography";
 
@@ -17,7 +17,7 @@ export const KindGuide = (): ReactNode => {
       aria-label={t("pageModuleEditor.addKindTitle")}
       className="rounded-surface bg-info/10 p-4"
     >
-      <Stack gap={2}>
+      <VStack gap={2}>
         <Cluster align="start" gap={2} wrap={false}>
           <Cluster
             as="span"
@@ -32,7 +32,7 @@ export const KindGuide = (): ReactNode => {
         </Cluster>
         <Text>{t("pageModuleEditor.addKindSummary")}</Text>
         <KindExample />
-      </Stack>
+      </VStack>
     </aside>
   );
 };

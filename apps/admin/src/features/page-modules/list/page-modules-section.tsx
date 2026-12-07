@@ -1,6 +1,6 @@
 import { type ReactNode, useRef } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
@@ -110,12 +110,12 @@ export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
     kinds._tag === "Loaded" ? kinds.refreshFailure : undefined;
 
   return (
-    <Stack gap={6}>
+    <VStack gap={6}>
       <Button ref={createButton} size="card" tone="dashed" onPress={onCreate}>
         <Icon name="plus" />
         {t("pageModules.create")}
       </Button>
-      <Stack gap={2}>
+      <VStack gap={2}>
         {kindRefreshFailure !== undefined && (
           <KindRefreshNotice
             source="list"
@@ -126,7 +126,7 @@ export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
           />
         )}
         {content()}
-      </Stack>
-    </Stack>
+      </VStack>
+    </VStack>
   );
 };

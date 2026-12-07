@@ -1,3 +1,3 @@
 export { Cluster } from "./cluster";
 export { ConstrainedBox } from "./constrained-box";
-export { Stack } from "./stack";
+export { VStack } from "./v-stack";

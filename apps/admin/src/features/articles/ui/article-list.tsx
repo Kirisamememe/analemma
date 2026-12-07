@@ -1,6 +1,6 @@
 import { type ReactNode, useRef } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { groupByYear } from "./logic/article-years";
@@ -124,7 +124,7 @@ export const ArticleList = ({
   }
 
   return (
-    <Stack className="@container/articles" gap={6} ref={listRef}>
+    <VStack className="@container/articles" gap={6} ref={listRef}>
       {groupByYear(articles, datetimeOf).map((group) => (
         <YearSection
           key={group.year ?? "none"}
@@ -144,6 +144,6 @@ export const ArticleList = ({
           ))}
         </YearSection>
       ))}
-    </Stack>
+    </VStack>
   );
 };

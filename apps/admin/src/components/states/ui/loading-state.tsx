@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { mediaLayout } from "@analemma/ui/layout/media-layout";
 import { LoadingStatus } from "@analemma/ui/patterns";
 import { Skeleton } from "@analemma/ui/primitives/graphics";
@@ -49,32 +49,32 @@ export const LoadingState = (props: Props): ReactNode => {
 
   if (props.layout === "custom") {
     return (
-      <Stack className="loading-state-animation" gap={4}>
+      <VStack className="loading-state-animation" gap={4}>
         <LoadingStatus label={props.label} />
         {props.children}
-      </Stack>
+      </VStack>
     );
   }
 
   return (
-    <Stack className="loading-state-animation" gap={4}>
+    <VStack className="loading-state-animation" gap={4}>
       <LoadingStatus label={props.label} />
       {ROWS.map((index) =>
         props.layout === "list" ? (
           <Cluster as="span" gap={4} justify="between" key={index} wrap={false}>
-            <Stack as="span" className="grow" gap={1}>
+            <VStack as="span" className="grow" gap={1}>
               <Skeleton shape="text" width="md" />
               <Skeleton shape="caption" width="lg" />
-            </Stack>
+            </VStack>
             <Skeleton shape="control-sm" width="xs" />
           </Cluster>
         ) : (
-          <Stack as="span" gap={1.5} key={index}>
+          <VStack as="span" gap={1.5} key={index}>
             <Skeleton shape="text" width="sm" />
             <Skeleton shape="control" width="full" />
-          </Stack>
+          </VStack>
         ),
       )}
-    </Stack>
+    </VStack>
   );
 };

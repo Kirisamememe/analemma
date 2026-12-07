@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { FocusScope } from "@analemma/ui/primitives/overlays";
@@ -33,7 +33,7 @@ export const DeployTokensSection = (): ReactNode => {
 
   return (
     <FocusScope>
-      <Stack as="section" gap={4}>
+      <VStack as="section" gap={4}>
         <Heading level={2}>{t("deployTokens.listTitle")}</Heading>
         <ActionList as="div">
           <Button
@@ -66,7 +66,7 @@ export const DeployTokensSection = (): ReactNode => {
             token={token}
           />
         )}
-      </Stack>
+      </VStack>
     </FocusScope>
   );
 };

@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Heading, Text } from "@analemma/ui/typography";
 
@@ -62,7 +62,7 @@ export const ErrorState = ({
       layout={LAYOUTS[layout]}
       tone="danger"
     >
-      <Stack
+      <VStack
         align="center"
         className="max-w-md text-balance"
         gap={1}
@@ -75,12 +75,12 @@ export const ErrorState = ({
             {description ?? t("ui.errorState.description")}
           </Text>
         ) : (
-          <Stack gap={0}>
+          <VStack gap={0}>
             <Text tone="muted">{t("ui.errorState.failedAgain")}</Text>
             <Text tone="muted">{t("ui.errorState.retryLater")}</Text>
-          </Stack>
+          </VStack>
         )}
-      </Stack>
+      </VStack>
     </StatePanel>
   );
 };

@@ -1,6 +1,6 @@
 import type { ReactNode, RefObject } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 
 import { ArticleFilters } from "./article-filters";
 import {
@@ -73,7 +73,7 @@ export const ArticleListSection = ({
   };
 
   return (
-    <Stack gap={4}>
+    <VStack gap={4}>
       <ArticleFilters
         allRef={allRef}
         options={options}
@@ -98,6 +98,6 @@ export const ArticleListSection = ({
           />
         )}
       </QueryContent>
-    </Stack>
+    </VStack>
   );
 };

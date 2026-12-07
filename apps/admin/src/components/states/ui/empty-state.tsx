@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import type { IconName } from "@analemma/ui/primitives/graphics";
 import { Heading, Text } from "@analemma/ui/typography";
 
@@ -26,9 +26,9 @@ export const EmptyState = ({
   actions,
 }: Props): ReactNode => (
   <StatePanel actions={actions} icon={icon} layout="dashed" tone="neutral">
-    <Stack align="center" gap={1}>
+    <VStack align="center" gap={1}>
       <Heading level={2}>{title}</Heading>
       {description && <Text tone="muted">{description}</Text>}
-    </Stack>
+    </VStack>
   </StatePanel>
 );

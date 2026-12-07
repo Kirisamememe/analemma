@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { NavButton } from "@analemma/ui/primitives/navigation/nav-button";
 import { NavLink } from "@analemma/ui/primitives/navigation/nav-link";
 
@@ -48,7 +48,7 @@ export const PendingButton: Story = {
 export const Comparison: Story = {
   /** ナビのリンクとボタンの見本。 */
   render: () => (
-    <Stack gap={2}>
+    <VStack gap={2}>
       <NavLink href="/" icon="house" isCurrent={false}>
         ホーム
       </NavLink>
@@ -59,6 +59,6 @@ export const Comparison: Story = {
       <NavButton icon="log-out" pendingLabel="処理中" isPending>
         ログアウト
       </NavButton>
-    </Stack>
+    </VStack>
   ),
 };

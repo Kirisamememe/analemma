@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Button } from "@analemma/ui/primitives/button";
 import { Text } from "@analemma/ui/typography";
@@ -35,7 +35,7 @@ export const PasskeyRow = ({
 
   return (
     <ActionListRow>
-      <Stack gap={1}>
+      <VStack gap={1}>
         <Cluster gap={2}>
           <Text as="span" variant="label">
             {passkey.name}
@@ -50,7 +50,7 @@ export const PasskeyRow = ({
             lastUsed: formatDateTime(locale, passkey.lastUsedAt),
           })}
         </Text>
-      </Stack>
+      </VStack>
       <Cluster gap={2}>
         <Button
           aria-label={t("passkeys.renamePasskey", { name: passkey.name })}

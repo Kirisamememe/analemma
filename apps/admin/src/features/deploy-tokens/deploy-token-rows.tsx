@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Text } from "@analemma/ui/typography";
 
@@ -42,7 +42,7 @@ export const DeployTokenRows = ({ tokens, onRevoke }: Props): ReactNode => {
         return (
           <li key={token.id}>
             <ActionListRow>
-              <Stack gap={1}>
+              <VStack gap={1}>
                 <Text as="span" variant="label">
                   {token.name}
                 </Text>
@@ -54,7 +54,7 @@ export const DeployTokenRows = ({ tokens, onRevoke }: Props): ReactNode => {
                         lastUsed: formatDateTime(locale, token.lastUsedAt),
                       })}
                 </Text>
-              </Stack>
+              </VStack>
               <Button
                 aria-label={t("deployTokens.revokeToken", { name: token.name })}
                 onPress={() => {

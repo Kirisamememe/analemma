@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { Announcement } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
 import { Notice } from "@analemma/ui/primitives/notice";
@@ -63,12 +63,12 @@ export const NewPageModuleSection = ({
             />
           )}
           {kind._tag === "NotFound" && (
-            <Stack align="start" gap={3}>
+            <VStack align="start" gap={3}>
               <Notice tone="warning">{t("pageModuleEditor.kindGone")}</Notice>
               <Button onPress={onChooseAgain}>
                 {t("pageModuleEditor.chooseAgain")}
               </Button>
-            </Stack>
+            </VStack>
           )}
         </TitledSection>
       </>

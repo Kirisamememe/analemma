@@ -1,7 +1,7 @@
 import { type ChangeEvent, type ReactNode, useId, useRef } from "react";
 
 import { PHOTO_MAX_BYTES } from "@analemma/contract";
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
@@ -49,7 +49,7 @@ export const UploadFileInput = ({
         onPress={() => input.current?.click()}
       >
         <Icon name="plus" />
-        <Stack as="span" gap={1}>
+        <VStack as="span" gap={1}>
           <Text as="span" variant="label">
             {t("imageUpload.choose")}
           </Text>
@@ -58,7 +58,7 @@ export const UploadFileInput = ({
               limit: formatFileSize(locale, PHOTO_MAX_BYTES),
             })}
           </Text>
-        </Stack>
+        </VStack>
       </Button>
       <input
         accept={ACCEPTED_TYPES}

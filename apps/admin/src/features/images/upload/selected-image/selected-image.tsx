@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { ModalSection } from "@analemma/ui/primitives/overlays";
 
 import type { useUploadDialog } from "../hooks/use-upload-dialog";
@@ -41,10 +41,10 @@ export const SelectedImage = ({
       />
     </UploadCarousel>
     <ModalSection>
-      <Stack gap={4}>
+      <VStack gap={4}>
         <SelectedFields upload={selected} metadata={dialog.metadata} />
         <UploadProblem problem={dialog.problem} />
-      </Stack>
+      </VStack>
     </ModalSection>
   </>
 );

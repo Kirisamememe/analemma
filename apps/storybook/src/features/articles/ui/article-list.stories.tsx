@@ -3,7 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterContextProvider, useRouterState } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
@@ -231,7 +231,7 @@ const Library = ({
   ];
 
   return (
-    <Stack gap={4}>
+    <VStack gap={4}>
       <ListConditions
         filters={
           <FilterPopover
@@ -265,7 +265,7 @@ const Library = ({
           setSelected([]);
         }}
       />
-    </Stack>
+    </VStack>
   );
 };
 
@@ -294,9 +294,9 @@ const LibraryWhenReady = ({ order, selected }: Initial): ReactNode => {
   });
 
   return (
-    <Stack>
+    <VStack>
       {ready && <LoadedLibrary order={order} selected={selected} />}
-    </Stack>
+    </VStack>
   );
 };
 

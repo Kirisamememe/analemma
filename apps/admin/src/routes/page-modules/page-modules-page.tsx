@@ -2,7 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ConstrainedBox, Stack } from "@analemma/ui/layout";
+import { ConstrainedBox, VStack } from "@analemma/ui/layout";
 
 import { PageHeader } from "@/components/page-header/ui/page-header";
 import { PageModulesSection } from "@/features/page-modules/list/page-modules-section";
@@ -18,7 +18,7 @@ export const PageModulesPage = (): ReactNode => {
 
   return (
     <ConstrainedBox width="form">
-      <Stack gap={8}>
+      <VStack gap={8}>
         <PageHeader
           description={t("pageModules.description")}
           title={t("pageModules.title")}
@@ -29,7 +29,7 @@ export const PageModulesPage = (): ReactNode => {
             void navigate({ to: "/page-modules/$id", params: { id } });
           }}
         />
-      </Stack>
+      </VStack>
     </ConstrainedBox>
   );
 };

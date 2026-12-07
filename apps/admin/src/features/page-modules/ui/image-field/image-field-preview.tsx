@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
 import { Text } from "@analemma/ui/typography";
@@ -81,7 +81,7 @@ export const ImageFieldPreview = ({
         srcSet={srcSet}
         width={width}
       />
-      <Stack
+      <VStack
         className={merge(
           "relative col-start-1 row-start-1 justify-between scheme-dark",
           "motion-safe:transition-opacity motion-safe:duration-normal motion-safe:ease-standard",
@@ -132,7 +132,7 @@ export const ImageFieldPreview = ({
           </Text>
           {badge !== undefined && <MediaLabel>{badge}</MediaLabel>}
         </Cluster>
-      </Stack>
+      </VStack>
     </div>
   );
 };

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
 
@@ -41,7 +41,7 @@ export const StatePanel = ({
   children,
   actions,
 }: Props): ReactNode => (
-  <Stack
+  <VStack
     align="center"
     className={merge("text-center", LAYOUT_CLASSES[layout])}
     gap={layout === "embedded" ? 3 : 4}
@@ -56,5 +56,5 @@ export const StatePanel = ({
     </span>
     {children}
     {isShown(actions) && <Cluster gap={2}>{actions}</Cluster>}
-  </Stack>
+  </VStack>
 );

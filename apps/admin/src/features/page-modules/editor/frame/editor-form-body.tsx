@@ -1,6 +1,6 @@
 import { memo, type ReactNode, useRef } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { Notice } from "@analemma/ui/primitives/notice";
 
 import type { useEditorForm } from "../hooks/use-editor-form";
@@ -80,7 +80,7 @@ const EditorFormBodyContent = ({
           serverErrors={serverErrors}
           uncommittedInputs={uncommittedInputs}
         >
-          <Stack gap={8}>
+          <VStack gap={8}>
             <EditorHeader
               pageProps={pageProps}
               onDeleteOpen={onDeleteOpen}
@@ -108,7 +108,7 @@ const EditorFormBodyContent = ({
               firstInputRef={bindFirstInput}
               save={save}
             />
-          </Stack>
+          </VStack>
         </form.Form>
       </form.AppForm>
     </div>

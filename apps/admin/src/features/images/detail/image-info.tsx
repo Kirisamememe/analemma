@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { Cluster, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Heading, Text } from "@analemma/ui/typography";
 
@@ -38,7 +38,7 @@ const ImageInfoContent = ({ navigationError, ...image }: Props): ReactNode => {
 
   return (
     <>
-      <Stack gap={2}>
+      <VStack gap={2}>
         <Heading level={1}>{name}</Heading>
         <Cluster align="center" gap={2}>
           <output>
@@ -52,10 +52,10 @@ const ImageInfoContent = ({ navigationError, ...image }: Props): ReactNode => {
             })}
           </Text>
         </Cluster>
-      </Stack>
+      </VStack>
       {navigationError}
       {texts.length > 0 && <StackedInfoList items={texts} />}
-      <Stack gap={3}>
+      <VStack gap={3}>
         <Heading level={2}>{t("imageDetail.shotHeading")}</Heading>
         {shot.length === 0 ? (
           <Text tone="muted">{t("imageDetail.noShotInfo")}</Text>
@@ -67,7 +67,7 @@ const ImageInfoContent = ({ navigationError, ...image }: Props): ReactNode => {
             }))}
           />
         )}
-      </Stack>
+      </VStack>
     </>
   );
 };

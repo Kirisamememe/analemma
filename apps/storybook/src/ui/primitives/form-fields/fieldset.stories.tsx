@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import {
   Fieldset,
   Legend,
@@ -10,9 +10,9 @@ import {
 const content = (
   <>
     <Legend>公開設定</Legend>
-    <Stack gap={3}>
+    <VStack gap={3}>
       <TextField label="スラッグ" name="slug" defaultValue="hello-world" />
-    </Stack>
+    </VStack>
   </>
 );
 
