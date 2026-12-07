@@ -2,7 +2,12 @@ import { expect, test } from "bun:test";
 
 import type { ContractInputs } from "@analemma/contract";
 
-import { catchErrorCode, createTestClient, signInAsAdmin } from "@/test-client";
+import {
+  catchErrorCode,
+  createTestClient,
+  insertImages,
+  signInAsAdmin,
+} from "@/test-client";
 
 const MISSING_ID = "019b0000-0000-7000-8000-000000000000";
 
@@ -27,6 +32,37 @@ const articleInput = (
   summary: null,
   body: "",
   ...patch,
+});
+
+test("下書きのタイトル・時差付きの日時・カバー・概要を保存し、日時を UTC で返すこと", async () => {
+  await using server = await createTestClient();
+  const { articles } = server.client.admin;
+
+  await signInAsAdmin(server);
+
+  const [cover = ""] = await insertImages(server, [{}]);
+  const created = await articles.create(articleInput());
+
+  const saved = await articles.saveDraft({
+    id: created.id,
+    slug: "winter-morning",
+    title: "冬の朝",
+    datetime: "2026-12-08T09:30:00+09:00",
+    coverImageId: cover,
+    summary: "霜の降りた朝に歩いた。",
+    body: "# 冬の朝\n",
+  });
+
+  expect(saved).toMatchObject({
+    status: "draft",
+    slug: "winter-morning",
+    title: "冬の朝",
+    datetime: "2026-12-08T00:30:00.000Z",
+    coverImageId: cover,
+    summary: "霜の降りた朝に歩いた。",
+    body: "# 冬の朝\n",
+  });
+  expect(await articles.get({ id: created.id })).toEqual(saved);
 });
 
 test("下書きを欠けた項目のまま保存し、タグを保ち、内容が変わったときだけ updatedAt を進めること", async () => {
