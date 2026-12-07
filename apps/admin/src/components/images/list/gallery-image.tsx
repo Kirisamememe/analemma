@@ -45,27 +45,42 @@ const GalleryImageContent = ({
     }
   };
 
+  const badge =
+    status.badge === undefined
+      ? undefined
+      : { label: t(status.badge), tone: status.tone };
+
+  const date =
+    image.takenAt === null ? undefined : formatLocalDate(locale, image.takenAt);
+
+  const common = {
+    alt: image.alt,
+    badge,
+    date,
+    images: image.deliveryImages,
+    isPending: status.isPending,
+    missing: t(status.missing),
+    ref,
+    title: image.title,
+    untitled: t("images.untitled"),
+  };
+
+  if (imageHref !== undefined) {
+    return (
+      <ImageTile
+        {...common}
+        href={imageHref(image.id)}
+        linkRef={first ? focusFirst : undefined}
+        tagNames={names}
+      />
+    );
+  }
+
   return (
     <ImageTile
-      ref={ref}
-      singleChoice={singleChoice}
-      alt={image.alt}
-      badge={status.badge === undefined ? undefined : t(status.badge)}
-      badgeTone={status.tone}
-      isPending={status.isPending}
-      date={
-        image.takenAt === null
-          ? undefined
-          : formatLocalDate(locale, image.takenAt)
-      }
-      href={imageHref?.(image.id)}
-      tagNames={imageHref === undefined ? undefined : names}
+      {...common}
       choice={renderChoice?.(image, focusFirst)}
-      images={image.deliveryImages}
-      linkRef={first ? focusFirst : undefined}
-      missing={t(status.missing)}
-      title={image.title}
-      untitled={t("images.untitled")}
+      singleChoice={singleChoice}
     />
   );
 };

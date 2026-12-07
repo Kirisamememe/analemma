@@ -47,10 +47,8 @@ const TagRowContent = ({
     unusedLabel: t("tagManager.unusedLabel"),
   });
 
-  const isFramed = !pinned;
-
   return (
-    <ActionListRow card={pinned} framed={isFramed}>
+    <ActionListRow framed={!pinned}>
       <Stack gap={1}>
         <Text as="span" variant="label">
           {name}

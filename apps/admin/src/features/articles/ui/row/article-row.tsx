@@ -93,9 +93,9 @@ const ArticleRowContent = ({
           </Text>
         </Link>
         {!published && (
-          <span className="shrink-0 whitespace-nowrap">
-            <Badge tone="neutral">{t("articles.unpublished")}</Badge>
-          </span>
+          <Badge className="whitespace-nowrap" tone="neutral">
+            {t("articles.unpublished")}
+          </Badge>
         )}
       </Cluster>
       {article.summary !== null && (
@@ -136,17 +136,16 @@ const ArticleRowContent = ({
           />
         </div>
       </Stack>
-      <div className="relative shrink-0">
-        <ActionMenu
-          isPending={publication.isPending}
-          items={actions}
-          label={t("articles.actions", { title })}
-          pendingLabel={t("ui.pending")}
-          onAction={() => {
-            publication.toggle();
-          }}
-        />
-      </div>
+      <ActionMenu
+        className="relative shrink-0"
+        isPending={publication.isPending}
+        items={actions}
+        label={t("articles.actions", { title })}
+        pendingLabel={t("ui.pending")}
+        onAction={() => {
+          publication.toggle();
+        }}
+      />
     </Cluster>
   );
 };

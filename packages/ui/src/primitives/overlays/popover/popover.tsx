@@ -14,8 +14,26 @@ const dialogStyle = tv({
   base: "flex min-h-0 flex-col outline-hidden",
 });
 
+type PopoverOpenState =
+  | {
+      /** 最初から開いておくか。 */
+      defaultOpen?: boolean | undefined;
+      /** 呼び出し元で開閉を決めるときの、開いているか(非制御では渡さない)。 */
+      isOpen?: undefined;
+      /** 開閉が変わるときに呼ぶ関数。 */
+      onOpenChange?: ((isOpen: boolean) => void) | undefined;
+    }
+  | {
+      /** 最初から開いておくか(制御では渡さない)。 */
+      defaultOpen?: undefined;
+      /** 呼び出し元で開閉を決めるときの、開いているか。 */
+      isOpen: boolean;
+      /** 開閉が変わるときに呼ぶ関数。 */
+      onOpenChange?: ((isOpen: boolean) => void) | undefined;
+    };
+
 /** `Popover` に渡す値。 */
-type Props = {
+type Props = PopoverOpenState & {
   /** Popover を開く操作。 */
   trigger: ReactNode;
   /** Popover の名前(読み上げ)。 */
@@ -28,12 +46,6 @@ type Props = {
   shouldFlip?: boolean;
   /** 暗い配色で開くか。 */
   dark?: boolean;
-  /** 最初から開いておくか。 */
-  defaultOpen?: boolean;
-  /** 呼び出し元で開閉を決めるときの、開いているか。 */
-  isOpen?: boolean | undefined;
-  /** 開閉が変わるときに呼ぶ関数。 */
-  onOpenChange?: ((isOpen: boolean) => void) | undefined;
   /** パネルの中身。 */
   children: ReactNode;
   /** 外から足すクラス名。 */

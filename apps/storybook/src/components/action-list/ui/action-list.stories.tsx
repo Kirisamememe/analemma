@@ -6,10 +6,10 @@ import { Button } from "@analemma/ui/primitives/button";
 import { ActionList } from "@/components/action-list/ui/action-list";
 import { ActionListRow } from "@/components/action-list/ui/action-list-row";
 
-const rows = (card: boolean, framed = false) =>
+const rows = (framed = false) =>
   ["MacBook Air", "iPhone"].map((name) => (
     <li key={name}>
-      <ActionListRow card={card} framed={framed}>
+      <ActionListRow framed={framed}>
         <Text>{name}</Text>
         <Button>名前を変更</Button>
       </ActionListRow>
@@ -19,15 +19,13 @@ const rows = (card: boolean, framed = false) =>
 const meta = {
   title: "components/action-list/ActionList",
   component: ActionList,
-  args: { children: rows(false) },
+  args: { children: rows() },
   parameters: { stage: "fill" },
 } satisfies Meta<typeof ActionList>;
 
 export default meta;
 export const Default: StoryObj<typeof meta> = {};
 
-export const Card: StoryObj<typeof meta> = { args: { children: rows(true) } };
-
 export const Framed: StoryObj<typeof meta> = {
-  args: { card: true, children: rows(false, true) },
+  args: { card: true, children: rows(true) },
 };

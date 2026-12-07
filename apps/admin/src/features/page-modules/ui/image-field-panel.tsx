@@ -181,13 +181,18 @@ export const ImageFieldPanel = ({
             message={t(state.message)}
             caption={
               <Cluster
-                className="max-w-full min-w-0 gap-x-2 gap-y-1"
-                gap={0}
+                className="max-w-full min-w-0"
+                gapX={2}
+                gapY={1}
                 justify="center"
               >
-                <div className="line-clamp-2 min-w-0" title={name}>
-                  <Text variant="label">{name}</Text>
-                </div>
+                <Text
+                  className="line-clamp-2 min-w-0"
+                  title={name}
+                  variant="label"
+                >
+                  {name}
+                </Text>
                 {state.badge !== undefined && (
                   <Badge tone={state.tone}>{t(state.badge)}</Badge>
                 )}
@@ -235,11 +240,9 @@ export const ImageFieldPanel = ({
       <Stack gap={1.5}>
         {field}
         {error !== undefined && (
-          <div role="alert" id={errorId}>
-            <Text tone="danger" variant="caption">
-              {error}
-            </Text>
-          </div>
+          <Text id={errorId} role="alert" tone="danger" variant="caption">
+            {error}
+          </Text>
         )}
       </Stack>
     </fieldset>

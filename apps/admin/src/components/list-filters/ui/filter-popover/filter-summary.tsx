@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 
-import { Cluster, Text } from "@analemma/ui/layout";
+import { Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 
@@ -93,15 +93,9 @@ export const FilterSummary = ({ items, activeLabel }: Props): ReactNode => {
 
     const content =
       item === undefined ? (
-        <Cluster
-          as="span"
-          className="mx-2 h-lh align-top"
-          gap={0}
-          inline
-          wrap={false}
-        >
+        <span className="mx-2 inline-grid h-lh place-items-center align-top">
           <span className="h-3 separator-s" />
-        </Cluster>
+        </span>
       ) : (
         <Text
           as="span"

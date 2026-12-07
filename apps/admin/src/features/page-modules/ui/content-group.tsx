@@ -35,11 +35,9 @@ export const ContentGroup = ({
 
   const message = invalid && (
     <Branch parent={kind}>
-      <div id={errorId} role="alert">
-        <Text tone="danger" variant="caption">
-          {error}
-        </Text>
-      </div>
+      <Text id={errorId} role="alert" tone="danger" variant="caption">
+        {error}
+      </Text>
     </Branch>
   );
 

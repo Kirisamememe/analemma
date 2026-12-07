@@ -18,7 +18,7 @@ export const TokenValue = ({ label, value }: Props): ReactNode => {
 
   return (
     <Stack gap={1.5}>
-      <label className="text-fg" htmlFor={id}>
+      <label className="inline-flex text-fg" htmlFor={id}>
         <Text as="span" variant="label">
           {label}
         </Text>

@@ -123,17 +123,16 @@ const DraftCardContent = ({
               {title}
             </Link>
           </Heading>
-          <div className="relative col-start-2 row-start-1">
-            <ActionMenu
-              isPending={saving.isPending}
-              items={actions}
-              label={t("articles.actions", { title })}
-              pendingLabel={t("ui.pending")}
-              onAction={() => {
-                saving.save();
-              }}
-            />
-          </div>
+          <ActionMenu
+            className="relative col-start-2 row-start-1"
+            isPending={saving.isPending}
+            items={actions}
+            label={t("articles.actions", { title })}
+            pendingLabel={t("ui.pending")}
+            onAction={() => {
+              saving.save();
+            }}
+          />
         </div>
         <Text
           className={merge("line-clamp-2", wide && "@2xl/drafts:line-clamp-3")}
@@ -164,13 +163,9 @@ const DraftCardContent = ({
         </Cluster>
       </Stack>
       {cover !== undefined && (
-        <Cluster
-          className="shrink-0 p-4 ps-0 @max-2xl/drafts:hidden"
-          gap={0}
-          wrap={false}
-        >
+        <div className="shrink-0 self-center p-4 ps-0 @max-2xl/drafts:hidden">
           <CoverImage place="card" source={cover} />
-        </Cluster>
+        </div>
       )}
     </Cluster>
   );
