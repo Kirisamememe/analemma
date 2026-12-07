@@ -32,7 +32,7 @@
 
 - **ブランチ構造**:フェーズごとに `main` から `phase/<番号>` を切り、小さな課題は子のブランチから `phase/<番号>` へ PR を出す。フェーズを待てない直しは `main` から `hotfix/<日付>`(`20261129` 形式)を切り、子の PR をそこへ入れる。環境用ブランチ(`main`・`develop`・`staging<番号>`)へはフェーズか hotfix のブランチからだけ PR で入れ、子のブランチを直接出さない・環境用ブランチを PR の head にしない。
 - **PR の大きさ・stack・merge**:子の PR の製品コード追加は PR 作成前 500 行・CI 800 行まで。PR 作成前に必ず `git fetch` し、`tooling/ci/check-pull-request-messages.ts` で追加行数とタイトルを確かめる。PR を積み重ねるなら件数にかかわらず `gh stack` を使い、stack 内は rebase(`--force-with-lease`)で一直線に保つ。コミットの粒度が消える merge(複数コミットの squash、フェーズの1コミット化など)はしない。
-- **レビューの実行**:子のブランチはセルフレビュー1回に加え、観点ごとに外部エージェントのレビューを最低1回・最大2回流す。`git fetch` 後に `bun run review -- --perspective <観点> [--reviewer <モデル>] --base origin/<base>` を裏で流す。仕様変更・rebase などの取り込み・影響拡大時は `--full` を付ける。
+- **レビューの実行**:ユーザーが起きている間は、必ず先に PR を作成してから外部レビューを流す(ユーザーのレビュー着手が遅れないようにするため。レビュー結果と報告は PR 本文へ随時追記する)。子のブランチはセルフレビュー1回に加え、観点ごとに外部エージェントのレビューを最低1回・最大2回流す。`git fetch` 後に `bun run review -- --perspective <観点> [--reviewer <モデル>] --base origin/<base>` を裏で流す。仕様変更・rebase などの取り込み・影響拡大時は `--full` を付ける。
 
   **PR ごと(子のブランチ。最大2回)**
 
