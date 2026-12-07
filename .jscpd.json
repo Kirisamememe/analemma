@@ -1,0 +1,33 @@
+{
+  "format": ["typescript", "tsx", "javascript", "css"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/fixtures/**",
+    "**/worker-fixtures/**",
+    "**/migrations/**",
+    "packages/markdown-theme/theme.css",
+    "packages/markdown-html/style.css",
+    "docs/**"
+  ],
+  "ignorePattern": [
+    "(?ms)^import\\b.*?;",
+    "(?ms)^export (?:type )?(?:\\*|\\{[^}]*\\}) from [^;]*;"
+  ],
+  "minTokens": 50,
+  "minLines": 5,
+  "deadCode": {
+    "minConfidence": 60,
+    "entry": [
+      "apps/admin/src/preferences/boot.ts",
+      "packages/ui/test-setup/*.ts",
+      "tooling/git-hooks/*.ts",
+      "tooling/hooks/*.ts",
+      "tooling/structure/**/*.ts",
+      "tooling/dependencies/*.ts",
+      "tooling/lint/fixture-lint.ts",
+      "tooling/ci/pull-request-fixture.ts",
+      "packages/ui/src/specimens/*.tsx"
+    ]
+  }
+}
