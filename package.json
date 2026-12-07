@@ -19,6 +19,7 @@
     "test:ui": "bun --cwd=packages/ui run test",
     "test:storybook": "bun --cwd=apps/storybook run test",
     "review": "bun tooling/review/review.ts",
+    "review:plan": "bun tooling/review/plan/plan.ts",
     "review:decide": "bun tooling/review/records/decide.ts",
     "visual-diff": "bun tooling/visual-diff/visual-diff.ts",
     "quality": "bunx jscpd@5.4.3 . --dashboard",

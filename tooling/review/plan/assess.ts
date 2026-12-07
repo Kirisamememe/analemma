@@ -1,0 +1,220 @@
+import { findProtectedPolicyPaths } from "../../ci/protected-policy-paths";
+import type { ChangedFile } from "./parse-diff";
+
+/** アーキテクチャ設計レビューの判定ティア。 */
+export type ArchitectureReviewTier = "skip" | "light" | "full";
+
+/** アーキテクチャ設計レビューの要否と推奨回数。 */
+export type ArchitectureReviewPlan = {
+  /** 判定ティア。 */
+  readonly tier: ArchitectureReviewTier;
+  /** 推奨する最大レビュー回数。 */
+  readonly maxRounds: 0 | 1 | 2;
+  /** 製品コードの変更ファイル数。 */
+  readonly productFileCount: number;
+  /** 製品コードの追加行数。 */
+  readonly productAddedLines: number;
+  /** 製品コードの変更がまたいだワークスペース一覧。 */
+  readonly workspaces: readonly string[];
+  /** 判定の根拠一覧。 */
+  readonly reasons: readonly string[];
+};
+
+/** 判定の入力。 */
+type AssessmentInput = {
+  /** 差分で変わったファイル一覧。 */
+  readonly files: readonly ChangedFile[];
+  /** Stacked PR 全体のまとめレビューか。 */
+  readonly isStack?: boolean | undefined;
+};
+
+/** 差分から集計した統計値。 */
+type DiffStats = {
+  /** 全変更ファイル一覧。 */
+  readonly files: readonly ChangedFile[];
+  /** 製品コードの変更ファイル一覧。 */
+  readonly productFiles: readonly ChangedFile[];
+  /** 製品コードの変更ファイル数。 */
+  readonly productFileCount: number;
+  /** 製品コードの追加行数。 */
+  readonly productAddedLines: number;
+  /** 変更がまたいだワークスペース一覧。 */
+  readonly workspaces: readonly string[];
+};
+
+const LIGHT_MIN_FILES = 3;
+const LIGHT_MIN_LINES = 51;
+const FULL_MIN_FILES = 7;
+const FULL_MIN_LINES = 201;
+
+const NON_PRODUCT_PATTERNS = [
+  /^bun\.lock$/v,
+  /^apps\/server\/src\/db\/migrations\//v,
+  /^packages\/markdown-theme\/theme\.css$/v,
+  /^packages\/markdown-html\/style\.css$/v,
+  /(?:^|\/)__tests__\//v,
+  /\.stories\.tsx?$/v,
+  /\.md$/v,
+  /^tooling\/lint\/fixtures\//v,
+];
+
+const SKELETON_PATTERNS = [
+  /^packages\/contract\//v,
+  /^apps\/server\/src\/db\/schema(?:\.ts|\/)/v,
+  /^apps\/admin\/src\/routes\//v,
+  /^(?:(?:apps|packages)\/[^\/]+\/)?package\.json$/v,
+];
+
+const WORKSPACE_PATTERN = /^(?<workspace>(?:apps|packages|tooling)\/[^\/]+)\//v;
+
+const isProductFile = (path: string): boolean =>
+  !NON_PRODUCT_PATTERNS.some((pattern) => pattern.test(path));
+
+const isSkeletonFile = (path: string): boolean =>
+  SKELETON_PATTERNS.some((pattern) => pattern.test(path));
+
+const summarizePaths = (paths: readonly string[]): string => {
+  const [first, ...rest] = paths;
+
+  if (first === undefined) {
+    return "";
+  }
+
+  return rest.length === 0 ? first : `${first} ほか ${String(rest.length)} 件`;
+};
+
+const collectFullReasons = (stats: DiffStats, isStack: boolean): string[] => {
+  const reasons: string[] = isStack ? ["Stack 全体のまとめレビュー"] : [];
+
+  const allPaths = stats.files.flatMap((file) =>
+    file.previousPath === undefined
+      ? [file.path]
+      : [file.path, file.previousPath],
+  );
+
+  const protectedPaths = findProtectedPolicyPaths(allPaths);
+
+  if (protectedPaths.length > 0) {
+    reasons.push(
+      `保護対象ファイル・packages/ui/ の変更がある(${summarizePaths(protectedPaths)})`,
+    );
+  }
+
+  const skeletonPaths = stats.productFiles
+    .map((file) => file.path)
+    .filter((path) => isSkeletonFile(path))
+    .toSorted();
+
+  if (skeletonPaths.length > 0) {
+    reasons.push(
+      `設計境界・骨格ファイルの変更がある(${summarizePaths(skeletonPaths)})`,
+    );
+  }
+
+  if (stats.workspaces.length >= 2) {
+    reasons.push(
+      `複数ワークスペースにまたがる変更(${stats.workspaces.join("・")})`,
+    );
+  }
+
+  if (
+    stats.productFileCount >= FULL_MIN_FILES ||
+    stats.productAddedLines >= FULL_MIN_LINES
+  ) {
+    reasons.push(
+      `製品コードの変更規模が大きい(${String(stats.productFileCount)} ファイル / +${String(stats.productAddedLines)} 行)`,
+    );
+  }
+
+  return reasons;
+};
+
+const collectLightReasons = (stats: DiffStats): string[] => {
+  const reasons: string[] = [];
+
+  if (
+    stats.productFileCount >= LIGHT_MIN_FILES ||
+    stats.productAddedLines >= LIGHT_MIN_LINES
+  ) {
+    reasons.push(
+      `製品コードが中規模の変更(${String(stats.productFileCount)} ファイル / +${String(stats.productAddedLines)} 行)`,
+    );
+  }
+
+  const addedOrMoved = stats.productFiles
+    .filter((file) => file.status === "A" || file.status === "R")
+    .map((file) => file.path)
+    .toSorted();
+
+  if (addedOrMoved.length > 0) {
+    reasons.push(
+      `製品コードの新規追加または移動がある(${summarizePaths(addedOrMoved)})`,
+    );
+  }
+
+  return reasons;
+};
+
+/** 差分からアーキテクチャ設計レビューの要否と推奨回数を判定する。 */
+export const assessArchitectureReview = ({
+  files,
+  isStack = false,
+}: AssessmentInput): ArchitectureReviewPlan => {
+  const productFiles = files.filter((file) => isProductFile(file.path));
+  const productFileCount = productFiles.length;
+
+  const productAddedLines = productFiles.reduce(
+    (sum, file) => sum + file.addedLines,
+    0,
+  );
+
+  const workspaces = [
+    ...new Set(
+      productFiles
+        .map((file) => WORKSPACE_PATTERN.exec(file.path)?.groups?.["workspace"])
+        .filter((name) => name !== undefined),
+    ),
+  ].toSorted();
+
+  const summary = { productFileCount, productAddedLines, workspaces };
+  const stats: DiffStats = { files, productFiles, ...summary };
+  const fullReasons = collectFullReasons(stats, isStack);
+
+  if (fullReasons.length > 0) {
+    return { tier: "full", maxRounds: 2, ...summary, reasons: fullReasons };
+  }
+
+  const lightReasons = collectLightReasons(stats);
+
+  if (lightReasons.length > 0) {
+    return { tier: "light", maxRounds: 1, ...summary, reasons: lightReasons };
+  }
+
+  const skipReason =
+    productFileCount === 0
+      ? "保護対象の変更が無く、文書・テスト・story のみの変更"
+      : `保護対象・境界変更が無く、既存製品コードの小規模変更(${String(productFileCount)} ファイル / +${String(productAddedLines)} 行)`;
+
+  return { tier: "skip", maxRounds: 0, ...summary, reasons: [skipReason] };
+};
+
+/** 判定結果を人が読みやすいテキストに整形する。 */
+export const formatArchitectureReviewPlan = (
+  plan: ArchitectureReviewPlan,
+): string => {
+  const roundLabel =
+    plan.maxRounds === 0
+      ? "省略可 (0 回)"
+      : `最大 ${String(plan.maxRounds)} 回`;
+
+  const workspaceLine =
+    plan.workspaces.length === 0 ? "無し" : plan.workspaces.join(", ");
+
+  return [
+    `アーキテクチャ設計レビュー判定: ${plan.tier} (${roundLabel})`,
+    `製品コード変更: ${String(plan.productFileCount)} ファイル / +${String(plan.productAddedLines)} 行`,
+    `対象ワークスペース: ${workspaceLine}`,
+    "根拠:",
+    ...plan.reasons.map((reason) => `- ${reason}`),
+  ].join("\n");
+};
