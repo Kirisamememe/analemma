@@ -59,7 +59,7 @@ export const ImageFieldPreview = ({
 
   return (
     <div
-      className="group grid w-full min-w-0 overflow-clip rounded-control md:max-w-80"
+      className="group grid w-full overflow-clip rounded-control md:max-w-80"
       ref={frame}
       onPointerEnter={hover}
       onPointerLeave={leave}
@@ -82,7 +82,7 @@ export const ImageFieldPreview = ({
       />
       <Stack
         className={merge(
-          "relative col-start-1 row-start-1 min-w-0 justify-between scheme-dark",
+          "relative col-start-1 row-start-1 justify-between scheme-dark",
           "motion-safe:transition-opacity motion-safe:duration-normal motion-safe:ease-standard",
           "pointer-events-none opacity-0 group-has-focus-visible:pointer-events-auto group-has-focus-visible:opacity-100",
           open && "pointer-events-auto opacity-100",
@@ -117,7 +117,7 @@ export const ImageFieldPreview = ({
         </Cluster>
         <Cluster
           className={merge(
-            "max-w-full min-w-0",
+            "max-w-full",
             "w-full image-caption-background px-3 pt-4 pb-2 text-on-media",
             "motion-safe:translate-y-1 motion-safe:transition-transform motion-safe:duration-normal motion-safe:ease-standard",
             "motion-safe:group-has-focus-visible:translate-y-0",
@@ -126,7 +126,7 @@ export const ImageFieldPreview = ({
           gapX={2}
           gapY={1}
         >
-          <Text className="line-clamp-2 min-w-0" title={name} variant="label">
+          <Text className="line-clamp-2" title={name} variant="label">
             {name}
           </Text>
           {badge !== undefined && <MediaLabel>{badge}</MediaLabel>}

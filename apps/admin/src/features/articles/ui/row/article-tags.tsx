@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Cluster, Stack, Text } from "@analemma/ui/layout";
-import { merge } from "@analemma/ui/merge";
+import { type ClassName, merge } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
 import type { ArticleTag } from "../logic/pinned-tags";
@@ -16,6 +16,8 @@ type Props = {
   tags: readonly ArticleTag[];
   /** 公開しているか(固定タグが無いことを、強く知らせる)。 */
   published: boolean;
+  /** 呼び出し元が足す class。 */
+  className?: ClassName | undefined;
 };
 
 /** 記事に付けた、固定タグと普通のタグ。 */
@@ -23,6 +25,7 @@ export const ArticleTags = ({
   pinnedTags,
   tags,
   published,
+  className,
 }: Props): ReactNode => {
   const t = useTranslate();
   const tagText = tags.map(({ name }) => name).join(t("articles.tagSeparator"));
@@ -30,10 +33,10 @@ export const ArticleTags = ({
   return (
     <Stack
       align="start"
-      className={[
-        "min-w-0",
+      className={merge(
         "@max-2xl/articles:flex-row @max-2xl/articles:items-center @max-2xl/articles:gap-2",
-      ]}
+        className,
+      )}
       gap={1}
     >
       <Cluster
@@ -63,7 +66,7 @@ export const ArticleTags = ({
       {tagText !== "" && (
         <Text
           as="span"
-          className="max-w-full min-w-0"
+          className="max-w-full"
           tone="muted"
           truncate
           variant="caption"

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Text } from "@analemma/ui/layout";
+import { Cluster, Stack, Text } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
 import { ScrollView, SnapItem } from "@analemma/ui/primitives/navigation";
@@ -122,9 +122,9 @@ export const ImageCarousel = ({
         justify="between"
         wrap={false}
       >
-        <div className="min-w-0">
+        <Stack gap={0}>
           {children ?? <Text variant="label">{selectedImage.name}</Text>}
-        </div>
+        </Stack>
         <Cluster
           className="shrink-0 rounded-full bg-surface-muted"
           gap={0}

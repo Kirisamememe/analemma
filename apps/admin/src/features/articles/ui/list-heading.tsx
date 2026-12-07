@@ -23,7 +23,7 @@ export const ListHeading = ({
   count,
   aside,
 }: Props): ReactNode => (
-  <Cluster align="baseline" className="min-w-0" gapX={2} gapY={1}>
+  <Cluster align="baseline" gapX={2} gapY={1}>
     <Heading
       id={id}
       level={2}

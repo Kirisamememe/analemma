@@ -85,10 +85,10 @@ const ArticleRowContent = ({
   ];
 
   const details = (
-    <Stack className="min-w-0 grow" gap={0.5}>
+    <Stack className="grow" gap={0.5}>
       <Cluster gap={2} wrap={false}>
         <Link ref={linkRef} href={href} variant="stretched">
-          <Text as="span" className="min-w-0" truncate variant="label">
+          <Text as="span" truncate variant="label">
             {title}
           </Text>
         </Link>
@@ -122,19 +122,18 @@ const ArticleRowContent = ({
       <ArticleCover cover={article.cover} title={title} />
       <Stack
         className={[
-          "min-w-0 grow",
+          "grow",
           "@2xl/articles:flex-row @2xl/articles:items-center @2xl/articles:gap-4",
         ]}
         gap={1}
       >
         {details}
-        <div className="min-w-0 @2xl/articles:w-56 @2xl/articles:shrink-0">
-          <ArticleTags
-            pinnedTags={tags.pinned}
-            published={published}
-            tags={tags.others}
-          />
-        </div>
+        <ArticleTags
+          className="@2xl/articles:w-56 @2xl/articles:shrink-0"
+          pinnedTags={tags.pinned}
+          published={published}
+          tags={tags.others}
+        />
       </Stack>
       <ActionMenu
         className="relative shrink-0"

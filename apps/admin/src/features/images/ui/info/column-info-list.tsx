@@ -20,7 +20,7 @@ export const ColumnInfoList = ({ items }: Props): ReactNode => (
             {label}
           </Text>
         </dt>
-        <dd className="min-w-0">
+        <dd>
           <Text as="span" className="whitespace-pre-line">
             {value}
           </Text>

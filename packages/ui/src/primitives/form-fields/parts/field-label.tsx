@@ -25,7 +25,7 @@ export const FieldLabel = ({
 
   return (
     <Label className="flex items-start gap-2 text-fg">
-      <span className="min-w-0 wrap-anywhere">{children}</span>
+      {children}
       {requiredLabel !== undefined && (
         <NecessityBadge necessity="required">{requiredLabel}</NecessityBadge>
       )}

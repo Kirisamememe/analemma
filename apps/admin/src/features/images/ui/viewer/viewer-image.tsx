@@ -80,7 +80,7 @@ export const ViewerImage = ({
     <div
       className={merge(
         "grid w-full place-items-center overflow-clip",
-        "md:size-full md:min-h-0 md:min-w-0 md:grid-cols-1 md:grid-rows-1",
+        "md:size-full md:min-h-0 md:grid-cols-1 md:grid-rows-1",
         pending ? "pointer-events-none invisible absolute inset-0" : "relative",
       )}
       aria-hidden={pending || undefined}
@@ -92,7 +92,7 @@ export const ViewerImage = ({
         className={merge(
           "col-start-1 row-start-1 block",
           "max-h-viewer-image w-full object-contain short-viewport:max-h-dvh",
-          "md:size-full md:max-h-none md:min-h-0 md:min-w-0",
+          "md:size-full md:max-h-none md:min-h-0",
           !isLoaded && "invisible",
         )}
         data-entered={isLoaded || undefined}

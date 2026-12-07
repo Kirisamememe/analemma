@@ -33,13 +33,13 @@ export const ImageFieldStatus = ({
   <Stack
     align="center"
     className={merge(
-      "w-full min-w-0 text-center",
+      "w-full text-center",
       "rounded-control bg-surface-sunken px-4 py-6 edge-outer md:max-w-80",
     )}
     gap={4}
   >
     {children}
-    <Cluster className="min-w-0 justify-center" gap={2}>
+    <Cluster className="justify-center" gap={2}>
       <Button
         ref={trigger}
         tone="secondary"

@@ -1,6 +1,6 @@
 import { type ReactNode, type Ref, useId } from "react";
 
-import { Cluster } from "@analemma/ui/layout/cluster";
+import { Cluster, Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
@@ -48,7 +48,9 @@ export const TagChoice = ({
     >
       <Cluster as="span" gap={1} wrap={false}>
         {pinned && <Icon name="pin" size="sm" />}
-        <span className="min-w-0 truncate">{name}</span>
+        <Text as="span" truncate variant="label">
+          {name}
+        </Text>
       </Cluster>
 
       <CountBadge

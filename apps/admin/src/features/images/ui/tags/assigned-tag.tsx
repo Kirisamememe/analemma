@@ -28,12 +28,7 @@ export const AssignedTag = ({
     inline
     wrap={false}
   >
-    <Text
-      as="span"
-      className="min-w-0 separator-e ps-3 pe-2"
-      truncate
-      variant="label"
-    >
+    <Text as="span" className="separator-e ps-3 pe-2" truncate variant="label">
       {name}
     </Text>
     <Button

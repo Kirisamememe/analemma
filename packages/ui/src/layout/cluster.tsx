@@ -10,9 +10,10 @@ import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 
 const cluster = tv({
+  base: "min-w-0",
   variants: {
     inline: { true: "inline-flex", false: "flex" },
-    wrap: { true: "flex-wrap", false: "min-w-0 flex-nowrap" },
+    wrap: { true: "flex-wrap", false: "flex-nowrap" },
     gap: GAP_VARIANTS,
     gapX: GAP_X_VARIANTS,
     gapY: GAP_Y_VARIANTS,

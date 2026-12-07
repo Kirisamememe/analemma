@@ -6,7 +6,7 @@ import { typography } from "@analemma/ui/typography";
 
 const tone = tv({
   variants: {
-    truncate: { true: "truncate", false: "wrap-anywhere" },
+    truncate: { true: "min-w-0 truncate", false: "wrap-anywhere" },
     tone: {
       default: "",
       muted: "text-fg-muted",

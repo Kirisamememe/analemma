@@ -21,7 +21,7 @@ export const ImageFieldNotice = ({
   const hasCaption = caption !== undefined && caption !== false;
 
   return (
-    <Stack align="center" className="max-w-full min-w-0" gap={3}>
+    <Stack align="center" className="max-w-full" gap={3}>
       <Cluster
         as="span"
         className="size-control rounded-full bg-surface-muted text-fg-muted"
@@ -31,7 +31,7 @@ export const ImageFieldNotice = ({
       >
         {isPending ? <Spinner /> : <Icon name="image-off" size="lg" />}
       </Cluster>
-      <Stack align="center" className="max-w-full min-w-0" gap={1}>
+      <Stack align="center" className="max-w-full" gap={1}>
         {caption}
         <Text
           variant={hasCaption ? "caption" : "label"}

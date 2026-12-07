@@ -5,7 +5,7 @@ import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 
 const stack = tv({
-  base: "flex flex-col",
+  base: "flex min-w-0 flex-col",
   variants: {
     gap: GAP_VARIANTS,
     align: {

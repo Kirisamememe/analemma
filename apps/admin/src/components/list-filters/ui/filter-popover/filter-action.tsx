@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout/cluster";
+import { Cluster, Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
 
@@ -38,6 +38,8 @@ export const FilterAction = ({
     >
       <Icon name={icon} />
     </Cluster>
-    <span className="min-w-0 grow wrap-anywhere">{children}</span>
+    <Text as="span" className="grow">
+      {children}
+    </Text>
   </Button>
 );

@@ -483,6 +483,10 @@
     min-width: 360px;
   }
 
+  fieldset {
+    min-width: 0;
+  }
+
   :root:has([data-top-bar]) {
     @variant max-md {
       --viewport-top-inset: var(--top-bar-height, var(--size-nav-bar));

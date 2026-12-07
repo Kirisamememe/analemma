@@ -185,16 +185,12 @@ export const ImageFieldPanel = ({
             message={t(state.message)}
             caption={
               <Cluster
-                className="max-w-full min-w-0"
+                className="max-w-full"
                 gapX={2}
                 gapY={1}
                 justify="center"
               >
-                <Text
-                  className="line-clamp-2 min-w-0"
-                  title={name}
-                  variant="label"
-                >
+                <Text className="line-clamp-2" title={name} variant="label">
                   {name}
                 </Text>
                 {state.badge !== undefined && (

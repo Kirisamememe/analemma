@@ -32,7 +32,7 @@ export const AppShell = ({ nav, pageKey, children }: Props): ReactNode => {
   return (
     <Stack className="min-h-dvh bg-surface-sunken text-fg md:flex-row" gap={0}>
       {nav}
-      <Stack className="min-w-0 grow md:p-2 md:pl-0" gap={0}>
+      <Stack className="grow md:p-2 md:pl-0" gap={0}>
         <main
           className={merge(
             "@container relative grow bg-surface px-2 py-8",
