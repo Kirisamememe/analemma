@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import {
   Dialog,
@@ -103,7 +103,7 @@ export const EditTagDialog = ({
       {edit.kind === "delete" ? (
         <>
           <Text>{t("tagManager.unused")}</Text>
-          <Cluster gap={2} justify="end">
+          <HStack gap={2} justify="end">
             <Button isDisabled={saving.isPending} onPress={close}>
               {t("imageDetail.cancel")}
             </Button>
@@ -117,7 +117,7 @@ export const EditTagDialog = ({
             >
               {t("tagManager.confirmDelete")}
             </Button>
-          </Cluster>
+          </HStack>
         </>
       ) : (
         <TagNameForm

@@ -1,6 +1,6 @@
 import { type ReactNode, useId } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Dialog } from "@analemma/ui/primitives/overlays";
 import { Text } from "@analemma/ui/typography";
@@ -49,12 +49,12 @@ export const UploadLeaveDialog = ({ leaving, discarded }: Props): ReactNode => {
             : t("imageUpload.discardDescription", { count: discarded })}
         </span>
       </Text>
-      <Cluster gap={2} justify="end">
+      <HStack gap={2} justify="end">
         <Button onPress={leaving.stay}>{t(keys.stay)}</Button>
         <Button tone="danger" onPress={leaving.leave}>
           {t(keys.leave)}
         </Button>
-      </Cluster>
+      </HStack>
     </Dialog>
   );
 };

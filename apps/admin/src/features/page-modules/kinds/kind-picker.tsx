@@ -1,6 +1,6 @@
 import { type ReactNode, useRef } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Heading } from "@analemma/ui/typography";
 
@@ -58,7 +58,7 @@ export const KindPicker = ({ onSelect }: Props): ReactNode => {
           ) : (
             <VStack gap={3}>
               <Heading level={2}>{t("pageModuleEditor.chooseKind")}</Heading>
-              <Cluster gap={2}>
+              <HStack gap={2}>
                 {kinds.map((kind, index) => (
                   <Button
                     key={kind.name}
@@ -70,7 +70,7 @@ export const KindPicker = ({ onSelect }: Props): ReactNode => {
                     {kind.label}
                   </Button>
                 ))}
-              </Cluster>
+              </HStack>
             </VStack>
           )
         }

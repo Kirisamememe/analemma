@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { mediaLayout } from "@analemma/ui/layout/media-layout";
 import { LoadingStatus } from "@analemma/ui/patterns";
 import { Skeleton } from "@analemma/ui/primitives/graphics";
@@ -61,13 +61,13 @@ export const LoadingState = (props: Props): ReactNode => {
       <LoadingStatus label={props.label} />
       {ROWS.map((index) =>
         props.layout === "list" ? (
-          <Cluster as="span" gap={4} justify="between" key={index} wrap={false}>
+          <HStack as="span" gap={4} justify="between" key={index} wrap={false}>
             <VStack as="span" className="grow" gap={1}>
               <Skeleton shape="text" width="md" />
               <Skeleton shape="caption" width="lg" />
             </VStack>
             <Skeleton shape="control-sm" width="xs" />
-          </Cluster>
+          </HStack>
         ) : (
           <VStack as="span" gap={1.5} key={index}>
             <Skeleton shape="text" width="sm" />

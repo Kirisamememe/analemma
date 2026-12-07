@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Text } from "@analemma/ui/typography";
 
@@ -58,7 +58,7 @@ const TagRowContent = ({
           {usage}
         </Text>
       </VStack>
-      <Cluster gap={2}>
+      <HStack gap={2}>
         <TagPinButton
           id={id}
           name={name}
@@ -86,7 +86,7 @@ const TagRowContent = ({
             }}
           />
         )}
-      </Cluster>
+      </HStack>
     </ActionListRow>
   );
 };

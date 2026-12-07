@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { LoadingStatus } from "@analemma/ui/patterns";
 import { Spinner } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
@@ -16,7 +16,7 @@ export const ViewerProgress = ({ label }: Props): ReactNode => {
   return (
     <>
       <LoadingStatus label={label} />
-      <Cluster
+      <HStack
         aria-hidden
         className={[
           "absolute top-4",
@@ -28,7 +28,7 @@ export const ViewerProgress = ({ label }: Props): ReactNode => {
       >
         <Spinner />
         <Text as="span">{label}</Text>
-      </Cluster>
+      </HStack>
     </>
   );
 };

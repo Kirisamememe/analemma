@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Dialog, useFailureToast } from "@analemma/ui/primitives/overlays";
 import { Heading, Text } from "@analemma/ui/typography";
@@ -40,7 +40,7 @@ export const LogOutAllSection = (): ReactNode => {
     <VStack as="section" gap={4}>
       <Heading level={2}>{t("sessions.title")}</Heading>
       <Text tone="muted">{t("sessions.description")}</Text>
-      <Cluster>
+      <HStack>
         <Button
           onPress={() => {
             setConfirming(true);
@@ -49,7 +49,7 @@ export const LogOutAllSection = (): ReactNode => {
         >
           {t("sessions.logOutAll")}
         </Button>
-      </Cluster>
+      </HStack>
       <Dialog
         isOpen={isConfirming}
         isPending={logOutAll.isPending}
@@ -57,7 +57,7 @@ export const LogOutAllSection = (): ReactNode => {
         title={t("sessions.logOutAllTitle")}
       >
         <Text>{t("sessions.description")}</Text>
-        <Cluster gap={2} justify="end">
+        <HStack gap={2} justify="end">
           <Button
             isDisabled={logOutAll.isPending}
             onPress={() => {
@@ -78,7 +78,7 @@ export const LogOutAllSection = (): ReactNode => {
           >
             {t("sessions.logOutAll")}
           </Button>
-        </Cluster>
+        </HStack>
       </Dialog>
     </VStack>
   );

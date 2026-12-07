@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Dialog } from "@analemma/ui/primitives/overlays";
 import { Text } from "@analemma/ui/typography";
@@ -31,7 +31,7 @@ export const LeaveDialog = ({ leaving }: Props): ReactNode => {
       title={t("pageModuleEditor.leaveTitle")}
     >
       <Text>{t("pageModuleEditor.leaveDescription")}</Text>
-      <Cluster gap={2} justify="end">
+      <HStack gap={2} justify="end">
         <Button onPress={stay}>{t("pageModuleEditor.stay")}</Button>
         <Button
           onPress={() => {
@@ -41,7 +41,7 @@ export const LeaveDialog = ({ leaving }: Props): ReactNode => {
         >
           {t("pageModuleEditor.leave")}
         </Button>
-      </Cluster>
+      </HStack>
     </Dialog>
   );
 };

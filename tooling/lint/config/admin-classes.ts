@@ -247,13 +247,13 @@ const FLEX_COLUMN: Restriction = {
 const FLEX: Restriction = {
   pattern: "^(?:[^:]+:)*flex$",
   message:
-    "横に並べるときは、flex を書かずに Cluster(@analemma/ui/layout)を使います。",
+    "横に並べるときは、flex を書かずに HStack(@analemma/ui/layout)を使います。",
 };
 
 const MIN_WIDTH_ZERO: Restriction = {
   pattern: "^(?:[^:]+:)*min-w-0$",
   message:
-    "min-w-0 は VStack・Cluster・Text(truncate)・Fieldset が持つため管理画面では書きません。幅の上限が必要なら max-w-full を使います。",
+    "min-w-0 は VStack・HStack・Text(truncate)・Fieldset が持つため管理画面では書きません。幅の上限が必要なら max-w-full を使います。",
 };
 
 const restrictClasses = (

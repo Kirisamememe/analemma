@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
 
@@ -55,6 +55,6 @@ export const StatePanel = ({
       <Icon name={icon} size="lg" />
     </span>
     {children}
-    {isShown(actions) && <Cluster gap={2}>{actions}</Cluster>}
+    {isShown(actions) && <HStack gap={2}>{actions}</HStack>}
   </VStack>
 );

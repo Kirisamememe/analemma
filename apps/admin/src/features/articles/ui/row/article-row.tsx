@@ -1,6 +1,6 @@
 import { memo, type ReactNode, useRef } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Link } from "@analemma/ui/primitives/navigation";
 import {
@@ -87,7 +87,7 @@ const ArticleRowContent = ({
 
   const details = (
     <VStack className="grow" gap={0.5}>
-      <Cluster gap={2} wrap={false}>
+      <HStack gap={2} wrap={false}>
         <Link ref={linkRef} href={href} variant="stretched">
           <Text as="span" truncate variant="label">
             {title}
@@ -98,7 +98,7 @@ const ArticleRowContent = ({
             {t("articles.unpublished")}
           </Badge>
         )}
-      </Cluster>
+      </HStack>
       {article.summary !== null && (
         <Text as="span" tone="muted" truncate variant="caption">
           {article.summary}
@@ -108,7 +108,7 @@ const ArticleRowContent = ({
   );
 
   return (
-    <Cluster
+    <HStack
       as="li"
       className="relative isolate py-2"
       gap={3}
@@ -146,7 +146,7 @@ const ArticleRowContent = ({
           publication.toggle();
         }}
       />
-    </Cluster>
+    </HStack>
   );
 };
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import {
   Dialog,
@@ -78,7 +78,7 @@ export const DeletePasskeyDialog = ({
       title={t("passkeys.deleteTitle", { name: passkey.name })}
     >
       <Text>{t("passkeys.deleteDescription")}</Text>
-      <Cluster gap={2} justify="end">
+      <HStack gap={2} justify="end">
         <Button isDisabled={deleting.isPending} onPress={close}>
           {t("passkeys.cancel")}
         </Button>
@@ -93,7 +93,7 @@ export const DeletePasskeyDialog = ({
         >
           {t("passkeys.delete")}
         </Button>
-      </Cluster>
+      </HStack>
     </Dialog>
   );
 };

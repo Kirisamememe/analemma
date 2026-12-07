@@ -1,6 +1,6 @@
 import { type ReactNode, useRef, useState } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { LoadingStatus } from "@analemma/ui/patterns";
 import { Spinner } from "@analemma/ui/primitives/graphics";
@@ -115,14 +115,14 @@ export const ViewerImage = ({
         width={largest.width}
       />
       {status === "loading" && (
-        <Cluster
+        <HStack
           className="absolute inset-0"
           gap={0}
           justify="center"
           wrap={false}
         >
           <LoadingStatus label={t("imageViewer.loading")} />
-          <Cluster
+          <HStack
             aria-hidden
             as="span"
             className={[
@@ -134,8 +134,8 @@ export const ViewerImage = ({
           >
             <Spinner />
             <Text as="span">{t("imageViewer.loading")}</Text>
-          </Cluster>
-        </Cluster>
+          </HStack>
+        </HStack>
       )}
       {hasFailed && (
         <div className="col-start-1 row-start-1 max-h-full overflow-y-auto">

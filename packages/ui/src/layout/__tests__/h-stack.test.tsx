@@ -2,13 +2,13 @@ import { render } from "@testing-library/react";
 import { describe, expect, test } from "bun:test";
 import { createRef } from "react";
 
-import { Cluster } from "../cluster";
+import { HStack } from "../h-stack";
 
-describe("Cluster", () => {
+describe("HStack", () => {
   test("既定の div 要素に ref が渡ること", () => {
     const ref = createRef<HTMLDivElement>();
 
-    render(<Cluster ref={ref}>中身</Cluster>);
+    render(<HStack ref={ref}>中身</HStack>);
 
     expect(ref.current?.tagName).toBe("DIV");
   });
@@ -21,17 +21,17 @@ describe("Cluster", () => {
 
     render(
       <>
-        <Cluster as="ul" ref={ulRef}>
-          <Cluster as="li" ref={liRef}>
+        <HStack as="ul" ref={ulRef}>
+          <HStack as="li" ref={liRef}>
             項目
-          </Cluster>
-        </Cluster>
-        <Cluster as="article" ref={articleRef}>
+          </HStack>
+        </HStack>
+        <HStack as="article" ref={articleRef}>
           記事
-        </Cluster>
-        <Cluster as="section" ref={sectionRef}>
+        </HStack>
+        <HStack as="section" ref={sectionRef}>
           節
-        </Cluster>
+        </HStack>
       </>,
     );
 

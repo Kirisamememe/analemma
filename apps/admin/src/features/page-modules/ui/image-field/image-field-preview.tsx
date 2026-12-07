@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
 import { Text } from "@analemma/ui/typography";
@@ -90,7 +90,7 @@ export const ImageFieldPreview = ({
         )}
         gap={2}
       >
-        <Cluster className="p-2" gap={2} justify="between" wrap={false}>
+        <HStack className="p-2" gap={2} justify="between" wrap={false}>
           <div className={merge(actionClassName)} title={chooseLabel}>
             <Button
               ref={trigger}
@@ -115,8 +115,8 @@ export const ImageFieldPreview = ({
               />
             </div>
           )}
-        </Cluster>
-        <Cluster
+        </HStack>
+        <HStack
           className={merge(
             "max-w-full",
             "w-full image-caption-background px-3 pt-4 pb-2 text-on-media",
@@ -131,7 +131,7 @@ export const ImageFieldPreview = ({
             {name}
           </Text>
           {badge !== undefined && <MediaLabel>{badge}</MediaLabel>}
-        </Cluster>
+        </HStack>
       </VStack>
     </div>
   );

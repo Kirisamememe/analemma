@@ -1,6 +1,6 @@
 import { memo, type ReactNode, useRef } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Link } from "@analemma/ui/primitives/navigation";
@@ -88,7 +88,7 @@ const DraftCardContent = ({
   ];
 
   return (
-    <Cluster
+    <HStack
       as="article"
       align="stretch"
       className={[
@@ -142,12 +142,12 @@ const DraftCardContent = ({
         >
           {draft.opening}
         </Text>
-        <Cluster className="mt-auto min-h-5 pt-1" gap={1}>
+        <HStack className="mt-auto min-h-5 pt-1" gap={1}>
           {pinned.map((tag) => (
             <PinnedTag key={tag.id} name={tag.name} />
           ))}
           {wide && (
-            <Cluster
+            <HStack
               aria-hidden
               as="span"
               className="ms-auto text-fg-muted @max-2xl/drafts:hidden"
@@ -159,16 +159,16 @@ const DraftCardContent = ({
                 {t("articles.resume")}
               </Text>
               <Icon name="arrow-right" size="sm" />
-            </Cluster>
+            </HStack>
           )}
-        </Cluster>
+        </HStack>
       </VStack>
       {cover !== undefined && (
         <div className="shrink-0 self-center p-4 ps-0 @max-2xl/drafts:hidden">
           <CoverImage place="card" source={cover} />
         </div>
       )}
-    </Cluster>
+    </HStack>
   );
 };
 

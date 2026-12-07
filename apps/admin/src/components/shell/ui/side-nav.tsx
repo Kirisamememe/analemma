@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { NavDrawer } from "@analemma/ui/primitives/navigation";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
@@ -52,9 +52,9 @@ export const SideNav = ({
         ]}
         gap={0}
       >
-        <Cluster className="h-nav-bar shrink-0 px-4" gap={0} wrap={false}>
+        <HStack className="h-nav-bar shrink-0 px-4" gap={0} wrap={false}>
           {heading}
-        </Cluster>
+        </HStack>
         <SideNavContent footer={footer} groups={groups} label={label} />
       </VStack>
       <header
@@ -64,7 +64,7 @@ export const SideNav = ({
           "after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:separator-b",
         )}
       >
-        <Cluster className="h-nav-bar px-3" gap={2} wrap={false}>
+        <HStack className="h-nav-bar px-3" gap={2} wrap={false}>
           <NavDrawer
             heading={heading}
             isOpen={isOpen}
@@ -84,7 +84,7 @@ export const SideNav = ({
             />
           </NavDrawer>
           {heading}
-        </Cluster>
+        </HStack>
       </header>
     </>
   );

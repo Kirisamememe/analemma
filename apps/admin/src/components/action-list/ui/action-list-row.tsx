@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 
 type Props = {
@@ -15,7 +15,7 @@ export const ActionListRow = ({
   framed = false,
   children,
 }: Props): ReactNode => (
-  <Cluster
+  <HStack
     className={merge(
       framed && ["rounded-control bg-surface p-3", "shadow-control edge-outer"],
     )}
@@ -24,5 +24,5 @@ export const ActionListRow = ({
     justify="between"
   >
     {children}
-  </Cluster>
+  </HStack>
 );

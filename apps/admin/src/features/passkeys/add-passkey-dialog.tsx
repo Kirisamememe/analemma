@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { passkeyName } from "@analemma/contract";
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import {
   Dialog,
@@ -108,7 +108,7 @@ export const AddPasskeyDialog = ({ isOpen, onClose }: Props): ReactNode => {
               />
             )}
           </form.AppField>
-          <Cluster gap={2} justify="end">
+          <HStack gap={2} justify="end">
             <Button isDisabled={adding.isPending} onPress={close}>
               {t("passkeys.cancel")}
             </Button>
@@ -120,7 +120,7 @@ export const AddPasskeyDialog = ({ isOpen, onClose }: Props): ReactNode => {
             >
               {t("passkeys.add")}
             </Button>
-          </Cluster>
+          </HStack>
         </form.Form>
       </form.AppForm>
     </Dialog>

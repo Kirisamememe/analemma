@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Notice } from "@analemma/ui/primitives/notice";
 
@@ -34,7 +34,7 @@ export const IssuedTokenContent = ({ issued, onClose }: Props): ReactNode => {
         label={t("deployTokens.value", { name: issued.name })}
         value={issued.token}
       />
-      <Cluster gap={2} justify="end">
+      <HStack gap={2} justify="end">
         <Button onPress={onClose}>{t("deployTokens.close")}</Button>
         <CopyButton
           onPress={() => {
@@ -43,7 +43,7 @@ export const IssuedTokenContent = ({ issued, onClose }: Props): ReactNode => {
           ref={focusOnMount}
           result={result}
         />
-      </Cluster>
+      </HStack>
     </>
   );
 };

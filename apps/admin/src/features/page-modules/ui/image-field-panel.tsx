@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import {
   Fieldset,
@@ -185,19 +185,14 @@ export const ImageFieldPanel = ({
             isPending={state.isPending}
             message={t(state.message)}
             caption={
-              <Cluster
-                className="max-w-full"
-                gapX={2}
-                gapY={1}
-                justify="center"
-              >
+              <HStack className="max-w-full" gapX={2} gapY={1} justify="center">
                 <Text className="line-clamp-2" title={name} variant="label">
                   {name}
                 </Text>
                 {state.badge !== undefined && (
                   <Badge tone={state.tone}>{t(state.badge)}</Badge>
                 )}
-              </Cluster>
+              </HStack>
             }
           />
         </ImageFieldStatus>
@@ -228,12 +223,12 @@ export const ImageFieldPanel = ({
       isInvalid={error !== undefined}
     >
       <Legend className="pb-1.5">
-        <Cluster as="span" gap={2}>
+        <HStack as="span" gap={2}>
           {label}
           <NecessityBadge isSpoken necessity={necessity}>
             {t(`ui.${necessity}`)}
           </NecessityBadge>
-        </Cluster>
+        </HStack>
       </Legend>
       <VStack gap={1.5}>
         {field}

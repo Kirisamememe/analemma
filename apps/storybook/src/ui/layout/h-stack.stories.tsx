@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Cluster } from "@analemma/ui/layout/cluster";
+import { HStack } from "@analemma/ui/layout";
 import { Text } from "@analemma/ui/typography";
 
 const ITEMS = (
@@ -12,11 +12,11 @@ const ITEMS = (
 );
 
 const meta = {
-  title: "layout/Cluster",
-  component: Cluster,
+  title: "layout/HStack",
+  component: HStack,
   args: { gap: 2, children: ITEMS },
   parameters: { stage: "fill" },
-} satisfies Meta<typeof Cluster>;
+} satisfies Meta<typeof HStack>;
 
 export default meta;
 

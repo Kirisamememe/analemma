@@ -1,6 +1,6 @@
 import { type ReactNode, useId } from "react";
 
-import { Cluster } from "@analemma/ui/layout/cluster";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { SelectRoot } from "@analemma/ui/primitives/form-fields/choices/select/select-root";
 import { Icon } from "@analemma/ui/primitives/graphics";
@@ -50,7 +50,7 @@ export const ListOrder = <Value extends string>({
 
   return (
     <>
-      <Cluster
+      <HStack
         as="fieldset"
         className="ms-auto shrink-0 md:gap-2 @max-sm/conditions:hidden"
         gap={4}
@@ -62,7 +62,7 @@ export const ListOrder = <Value extends string>({
           <Icon name="arrow-down-wide-narrow" size="sm" />
         </span>
         {items}
-      </Cluster>
+      </HStack>
       <div className="ms-auto hidden shrink-0 @max-sm/conditions:block">
         <SelectRoot
           aria-label={label}

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
@@ -39,7 +39,7 @@ export const ImageFieldStatus = ({
     gap={4}
   >
     {children}
-    <Cluster className="justify-center" gap={2}>
+    <HStack className="justify-center" gap={2}>
       <Button
         ref={trigger}
         tone="secondary"
@@ -62,6 +62,6 @@ export const ImageFieldStatus = ({
           {removeLabel}
         </Button>
       )}
-    </Cluster>
+    </HStack>
   </VStack>
 );

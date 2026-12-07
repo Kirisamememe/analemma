@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Button } from "@analemma/ui/primitives/button";
 import { useShowToast } from "@analemma/ui/primitives/overlays";
@@ -71,7 +71,7 @@ export const PageModuleRow = ({
   return (
     <ActionListRow>
       <VStack gap={1}>
-        <Cluster gap={2}>
+        <HStack gap={2}>
           <Text as="span" variant="label">
             {title}
           </Text>
@@ -82,7 +82,7 @@ export const PageModuleRow = ({
                 : "pageModules.unpublished",
             )}
           </Badge>
-        </Cluster>
+        </HStack>
         <Text tone="muted" variant="caption">
           {t("pageModules.details", {
             slug: page.slug,
@@ -91,7 +91,7 @@ export const PageModuleRow = ({
           })}
         </Text>
       </VStack>
-      <Cluster gap={2}>
+      <HStack gap={2}>
         <Button
           aria-label={t("pageModules.editPage", { title })}
           onPress={() => {
@@ -119,7 +119,7 @@ export const PageModuleRow = ({
         >
           {t(page.published ? "pageModules.unpublish" : "pageModules.publish")}
         </Button>
-      </Cluster>
+      </HStack>
     </ActionListRow>
   );
 };

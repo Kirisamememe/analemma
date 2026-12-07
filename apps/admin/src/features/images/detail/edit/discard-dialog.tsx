@@ -1,6 +1,6 @@
 import { type ReactNode, useId } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Dialog } from "@analemma/ui/primitives/overlays";
 import { Text } from "@analemma/ui/typography";
@@ -47,12 +47,12 @@ export const DiscardDialog = ({
       <Text>
         <span id={descriptionId}>{prompt.description}</span>
       </Text>
-      <Cluster gap={2} justify="end">
+      <HStack gap={2} justify="end">
         <Button onPress={stay}>{prompt.stay}</Button>
         <Button tone={whileSaving ? "secondary" : "danger"} onPress={discard}>
           {prompt.leave}
         </Button>
-      </Cluster>
+      </HStack>
     </Dialog>
   );
 };

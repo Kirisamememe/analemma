@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { deployTokenName } from "@analemma/contract";
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { checkAfterSubmit, useAppForm } from "@/components/forms";
@@ -60,7 +60,7 @@ export const IssueForm = ({
             />
           )}
         </form.AppField>
-        <Cluster gap={2} justify="end">
+        <HStack gap={2} justify="end">
           <Button isDisabled={isPending} onPress={onClose}>
             {t("deployTokens.cancel")}
           </Button>
@@ -72,7 +72,7 @@ export const IssueForm = ({
           >
             {t("deployTokens.issue")}
           </Button>
-        </Cluster>
+        </HStack>
       </form.Form>
     </form.AppForm>
   );

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
 import { ScrollView, SnapItem } from "@analemma/ui/primitives/navigation";
@@ -81,7 +81,7 @@ export const ImageCarousel = ({
         orientation="horizontal"
         viewportRef={attachRail}
       >
-        <Cluster
+        <HStack
           aria-label={label}
           as="fieldset"
           className="py-1"
@@ -114,9 +114,9 @@ export const ImageCarousel = ({
               {image.overlay}
             </SnapItem>
           ))}
-        </Cluster>
+        </HStack>
       </ScrollView>
-      <Cluster
+      <HStack
         as="figcaption"
         className="px-panel"
         gap={3}
@@ -126,7 +126,7 @@ export const ImageCarousel = ({
         <VStack gap={0}>
           {children ?? <Text variant="label">{selectedImage.name}</Text>}
         </VStack>
-        <Cluster
+        <HStack
           className="shrink-0 rounded-full bg-surface-muted"
           gap={0}
           wrap={false}
@@ -156,8 +156,8 @@ export const ImageCarousel = ({
             isDisabled={index === images.length - 1}
             onPress={selectNext}
           />
-        </Cluster>
-      </Cluster>
+        </HStack>
+      </HStack>
     </figure>
   );
 };

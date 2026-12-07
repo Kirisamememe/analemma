@@ -4,8 +4,8 @@ import { createRef } from "react";
 
 import { Heading, Text } from "@analemma/ui/typography";
 
-import { Cluster } from "../cluster";
 import { ConstrainedBox } from "../constrained-box";
+import { HStack } from "../h-stack";
 
 describe("layout 部品の ref と属性", () => {
   afterEach(cleanup);
@@ -83,14 +83,14 @@ describe("layout 部品の ref と属性", () => {
     expect(outputRef.current?.tagName).toBe("OUTPUT");
   });
 
-  test("Cluster は gapX と gapY を受け取って描画できること", () => {
+  test("HStack は gapX と gapY を受け取って描画できること", () => {
     const ref = createRef<HTMLDivElement>();
 
     render(
-      <Cluster gapX={4} gapY={2} ref={ref}>
+      <HStack gapX={4} gapY={2} ref={ref}>
         <span>A</span>
         <span>B</span>
-      </Cluster>,
+      </HStack>,
     );
 
     expect(ref.current?.tagName).toBe("DIV");

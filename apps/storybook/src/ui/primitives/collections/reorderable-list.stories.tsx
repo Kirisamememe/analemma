@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Button } from "@analemma/ui/primitives/button";
 import { ReorderableList } from "@analemma/ui/primitives/collections/reorderable-list";
@@ -42,20 +42,20 @@ const SampleList = ({ rows, isDisabled }: SampleListProps): ReactNode => {
         id,
         textValue: title,
         children: (
-          <Cluster align="center" gap={3} justify="between">
+          <HStack align="center" gap={3} justify="between">
             <VStack gap={1}>
-              <Cluster gap={2}>
+              <HStack gap={2}>
                 <Text as="span" variant="label">
                   {title}
                 </Text>
                 <Badge tone="neutral">非公開</Badge>
-              </Cluster>
+              </HStack>
               <Text tone="muted" variant="caption">
                 {note}
               </Text>
             </VStack>
             <Button size="sm">公開する</Button>
-          </Cluster>
+          </HStack>
         ),
       }))}
       label="ページモジュール"

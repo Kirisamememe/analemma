@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 
 import { branchLines } from "./logic/branch-lines";
 import { nestGeometry } from "./nest-geometry";
@@ -39,14 +39,14 @@ export const Branch = ({
     <div>
       <NestLine shape={lines.gap} />
       {target === "add" ? (
-        <Cluster
+        <HStack
           align="stretch"
           className={["relative", nestGeometry.itemInset()]}
           gap={0}
           wrap={false}
         >
           {inner}
-        </Cluster>
+        </HStack>
       ) : (
         <div className="relative">{inner}</div>
       )}

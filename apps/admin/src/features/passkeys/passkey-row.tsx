@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Button } from "@analemma/ui/primitives/button";
 import { Text } from "@analemma/ui/typography";
@@ -36,14 +36,14 @@ export const PasskeyRow = ({
   return (
     <ActionListRow>
       <VStack gap={1}>
-        <Cluster gap={2}>
+        <HStack gap={2}>
           <Text as="span" variant="label">
             {passkey.name}
           </Text>
           {passkey.backedUp && (
             <Badge tone="neutral">{t("passkeys.synced")}</Badge>
           )}
-        </Cluster>
+        </HStack>
         <Text tone="muted" variant="caption">
           {t("passkeys.dates", {
             created: formatDateTime(locale, passkey.createdAt),
@@ -51,7 +51,7 @@ export const PasskeyRow = ({
           })}
         </Text>
       </VStack>
-      <Cluster gap={2}>
+      <HStack gap={2}>
         <Button
           aria-label={t("passkeys.renamePasskey", { name: passkey.name })}
           onPress={() => {
@@ -71,7 +71,7 @@ export const PasskeyRow = ({
         >
           {t("passkeys.delete")}
         </Button>
-      </Cluster>
+      </HStack>
     </ActionListRow>
   );
 };

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
@@ -25,7 +25,7 @@ export const WithIcon: Story = {
   /** 文言だけのボタンと先頭アイコン付きのボタンの左右余白を見比べる見本。 */
   render: () => (
     <VStack align="start" gap={3}>
-      <Cluster align="center" gap={3}>
+      <HStack align="center" gap={3}>
         <Button tone="primary" icon="plus">
           画像を追加
         </Button>
@@ -33,13 +33,13 @@ export const WithIcon: Story = {
           記事を書く
         </Button>
         <Button tone="primary">保存する</Button>
-      </Cluster>
-      <Cluster align="center" gap={3}>
+      </HStack>
+      <HStack align="center" gap={3}>
         <Button size="sm" icon="plus">
           タグを追加
         </Button>
         <Button size="sm">保存する</Button>
-      </Cluster>
+      </HStack>
     </VStack>
   ),
 };
@@ -128,7 +128,7 @@ export const DangerPending: Story = {
 export const PendingWidth: Story = {
   /** 送信中でないボタン(上)と送信中のボタン(下)を縦に並べ、幅を見比べる見本。 */
   render: () => (
-    <Cluster align="start" gap={6}>
+    <HStack align="start" gap={6}>
       <VStack align="start" gap={2}>
         <Button tone="primary">保存する</Button>
         <Button pendingLabel="処理中" isPending tone="primary">
@@ -182,7 +182,7 @@ export const PendingWidth: Story = {
           size="sm"
         />
       </VStack>
-    </Cluster>
+    </HStack>
   ),
 };
 
@@ -191,20 +191,20 @@ export const ShrinkWidth: Story = {
   /** 縮めないボタン(上)と縮めるボタン(下)を、決めた幅の枠の中で見比べる見本。 */
   render: () => (
     <VStack gap={2}>
-      <Cluster wrap={false}>
+      <HStack wrap={false}>
         <Button size="sm">
           <Text as="span" truncate>
             {LONG_LABEL}
           </Text>
         </Button>
-      </Cluster>
-      <Cluster wrap={false}>
+      </HStack>
+      <HStack wrap={false}>
         <Button shrink size="sm">
           <Text as="span" truncate>
             {LONG_LABEL}
           </Text>
         </Button>
-      </Cluster>
+      </HStack>
     </VStack>
   ),
 };

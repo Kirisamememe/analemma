@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { tagName } from "@analemma/contract";
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { useAppForm } from "@/components/forms";
@@ -73,7 +73,7 @@ export const TagNameForm = ({
             />
           )}
         </form.AppField>
-        <Cluster gap={2} justify="end">
+        <HStack gap={2} justify="end">
           <Button isDisabled={isPending} onPress={onClose}>
             {t("imageDetail.cancel")}
           </Button>
@@ -90,7 +90,7 @@ export const TagNameForm = ({
               </Button>
             )}
           </form.Subscribe>
-        </Cluster>
+        </HStack>
       </form.Form>
     </form.AppForm>
   );

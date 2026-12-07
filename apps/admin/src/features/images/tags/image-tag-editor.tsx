@@ -1,6 +1,6 @@
 import { type ReactNode, useRef } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Popover, useFailureToast } from "@analemma/ui/primitives/overlays";
@@ -183,7 +183,7 @@ export const ImageTagEditor = ({
   return (
     <VStack gap={2}>
       <Text variant="label">{t("imageTagEditor.label")}</Text>
-      <Cluster align="start" gap={2}>
+      <HStack align="start" gap={2}>
         <Popover
           dark={"imageId" in target}
           label={t("imageTagEditor.title")}
@@ -207,7 +207,7 @@ export const ImageTagEditor = ({
             onRemove={change}
           />
         ))}
-      </Cluster>
+      </HStack>
     </VStack>
   );
 };

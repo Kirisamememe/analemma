@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Button } from "@analemma/ui/primitives/button";
 import { Link } from "@analemma/ui/primitives/navigation";
@@ -46,7 +46,7 @@ export const UploadImageStatus = ({
         restore(element, upload);
       }}
     >
-      <Cluster align="center" gap={2} wrap={false}>
+      <HStack align="center" gap={2} wrap={false}>
         {upload.imageId ? (
           <Link variant="forward" href={imageHref(upload.imageId)}>
             <Text as="span" truncate variant="label">
@@ -80,7 +80,7 @@ export const UploadImageStatus = ({
             />
           </Tooltip>
         )}
-      </Cluster>
+      </HStack>
     </div>
   );
 };

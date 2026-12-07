@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 
-import { Cluster, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { useListTransition } from "@analemma/ui/primitives/collections";
 import { Heading, Text } from "@analemma/ui/typography";
@@ -51,7 +51,7 @@ const SampleTransition = (): ReactNode => {
             <TransitionItem as="li" key={entry.id} name={`sample-${entry.id}`}>
               <ActionListRow>
                 <Text variant="label">{entry.label}</Text>
-                <Cluster>
+                <HStack>
                   <Button
                     size="sm"
                     tone="quiet"
@@ -61,7 +61,7 @@ const SampleTransition = (): ReactNode => {
                   >
                     下へ移す
                   </Button>
-                </Cluster>
+                </HStack>
               </ActionListRow>
             </TransitionItem>
           ))}
@@ -74,7 +74,7 @@ const SampleTransition = (): ReactNode => {
             <TransitionItem as="li" key={entry.id} name={`sample-${entry.id}`}>
               <ActionListRow>
                 <Text variant="label">{entry.label}</Text>
-                <Cluster>
+                <HStack>
                   <Button
                     size="sm"
                     tone="quiet"
@@ -84,7 +84,7 @@ const SampleTransition = (): ReactNode => {
                   >
                     上へ移す
                   </Button>
-                </Cluster>
+                </HStack>
               </ActionListRow>
             </TransitionItem>
           ))}

@@ -9,7 +9,7 @@ import {
 import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 
-const cluster = tv({
+const hStack = tv({
   base: "min-w-0",
   variants: {
     inline: { true: "inline-flex", false: "flex" },
@@ -33,7 +33,7 @@ const cluster = tv({
   },
 });
 
-type ClusterElement =
+type HStackElement =
   | {
       /** 箱にする要素。 */
       as?: "div" | undefined;
@@ -78,7 +78,7 @@ type ClusterElement =
     };
 
 /** 横に並べる箱に渡す値。 */
-type Props = ClusterElement & {
+type Props = HStackElement & {
   /** 子の間の空き。 */
   gap?: Space;
   /** 子の横の空き。 */
@@ -108,7 +108,7 @@ type Props = ClusterElement & {
 };
 
 /** 子を横に並べる箱。 */
-export const Cluster = ({
+export const HStack = ({
   as,
   ref,
   gap,
@@ -137,7 +137,7 @@ export const Cluster = ({
           aria-busy={ariaBusy}
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
-          className={cluster({
+          className={hStack({
             inline,
             gap: resolvedGap,
             gapX,
@@ -159,7 +159,7 @@ export const Cluster = ({
           aria-busy={ariaBusy}
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
-          className={cluster({
+          className={hStack({
             inline,
             gap: resolvedGap,
             gapX,
@@ -181,7 +181,7 @@ export const Cluster = ({
           aria-busy={ariaBusy}
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
-          className={cluster({
+          className={hStack({
             inline,
             gap: resolvedGap,
             gapX,
@@ -203,7 +203,7 @@ export const Cluster = ({
           aria-busy={ariaBusy}
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
-          className={cluster({
+          className={hStack({
             inline,
             gap: resolvedGap,
             gapX,
@@ -225,7 +225,7 @@ export const Cluster = ({
           aria-busy={ariaBusy}
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
-          className={cluster({
+          className={hStack({
             inline,
             gap: resolvedGap,
             gapX,
@@ -247,7 +247,7 @@ export const Cluster = ({
           aria-busy={ariaBusy}
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
-          className={cluster({
+          className={hStack({
             inline,
             gap: resolvedGap,
             gapX,
@@ -269,7 +269,7 @@ export const Cluster = ({
           aria-busy={ariaBusy}
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
-          className={cluster({
+          className={hStack({
             inline,
             gap: resolvedGap,
             gapX,
@@ -291,7 +291,7 @@ export const Cluster = ({
           aria-busy={ariaBusy}
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
-          className={cluster({
+          className={hStack({
             inline,
             gap: resolvedGap,
             gapX,
@@ -313,7 +313,7 @@ export const Cluster = ({
           aria-busy={ariaBusy}
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
-          className={cluster({
+          className={hStack({
             inline,
             gap: resolvedGap,
             gapX,
@@ -335,7 +335,7 @@ export const Cluster = ({
           aria-busy={ariaBusy}
           aria-hidden={ariaHidden}
           aria-label={ariaLabel}
-          className={cluster({
+          className={hStack({
             inline,
             gap: resolvedGap,
             gapX,
