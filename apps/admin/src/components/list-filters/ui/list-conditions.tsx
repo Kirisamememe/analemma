@@ -11,10 +11,10 @@ type Props = {
 
 /** 一覧の上で、絞り込みを左に、並び順を右に並べる行。 */
 export const ListConditions = ({ filters, order }: Props): ReactNode => (
-  <HStack className="@container/conditions min-h-8" gap={2} wrap={false}>
+  <HStack className="min-h-8" gap={2} wrap={false}>
     <HStack
-      className={["-ms-3 min-h-8 flex-1", "@max-sm/conditions:gap-0.5"]}
-      gap={1}
+      className={["-ms-3 min-h-8 flex-1", "@sm:gap-1"]}
+      gap={0.5}
       wrap={false}
     >
       {filters}

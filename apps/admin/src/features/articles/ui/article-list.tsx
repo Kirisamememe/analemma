@@ -124,7 +124,7 @@ export const ArticleList = ({
   }
 
   return (
-    <VStack className="@container/articles" gap={6} ref={listRef}>
+    <VStack gap={6} ref={listRef}>
       {groupByYear(articles, datetimeOf).map((group) => (
         <YearSection
           key={group.year ?? "none"}

@@ -99,10 +99,7 @@ const DraftCardContent = ({
       ref={registerCard}
       wrap={false}
     >
-      <VStack
-        className={["grow @lg/drafts:min-h-44", "ps-4 pe-3 pt-3 pb-4"]}
-        gap={2}
-      >
+      <VStack className={["grow @sm:min-h-44", "ps-4 pe-3 pt-3 pb-4"]} gap={2}>
         <Grid align="center" className="grid-cols-1" gap={2}>
           <Text
             as="span"
@@ -136,7 +133,7 @@ const DraftCardContent = ({
           />
         </Grid>
         <Text
-          className={merge("line-clamp-2", wide && "@2xl/drafts:line-clamp-3")}
+          className={merge("line-clamp-2", wide && "@md:line-clamp-3")}
           tone="muted"
           variant="body"
         >
@@ -150,7 +147,7 @@ const DraftCardContent = ({
             <HStack
               aria-hidden
               as="span"
-              className="ms-auto text-fg-muted @max-2xl/drafts:hidden"
+              className="ms-auto hidden text-fg-muted @md:inline-flex"
               gap={1}
               inline
               wrap={false}
@@ -164,7 +161,7 @@ const DraftCardContent = ({
         </HStack>
       </VStack>
       {cover !== undefined && (
-        <div className="shrink-0 self-center p-4 ps-0 @max-2xl/drafts:hidden">
+        <div className="hidden shrink-0 self-center p-4 ps-0 @md:block">
           <CoverImage place="card" source={cover} />
         </div>
       )}

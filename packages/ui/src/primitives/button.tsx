@@ -36,11 +36,11 @@ const button = tv({
       md: "h-control px-4",
       sm: "h-control-sm px-3",
       "sm-to-md": [
-        "relative h-control-sm px-3 whitespace-nowrap md:h-control md:px-4",
+        "relative h-control-sm px-3 whitespace-nowrap sm:h-control sm:px-4",
         "pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2",
       ],
-      row: "min-h-11 px-3 md:min-h-10",
-      card: "min-h-11 px-3 py-2 md:min-h-16",
+      row: "min-h-11 px-3 sm:min-h-10",
+      card: "min-h-11 px-3 py-2 sm:min-h-16",
       item: {
         base: "px-2 text-start",
         face: "items-start",
@@ -73,7 +73,7 @@ const button = tv({
     {
       size: "sm-to-md",
       iconOnly: true,
-      class: { base: "md:px-0 pointer-coarse:after:-inset-x-2" },
+      class: { base: "sm:px-0 pointer-coarse:after:-inset-x-2" },
     },
     {
       size: "md",

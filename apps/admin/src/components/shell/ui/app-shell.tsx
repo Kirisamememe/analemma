@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Grid, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 
+import { ContentContainer } from "./content-container";
 import { PageTransition } from "./page-transition";
 
 /** 画面の骨組みに渡す値。 */
@@ -23,24 +24,27 @@ export const AppShell = ({ nav, pageKey, children }: Props): ReactNode => {
     return (
       <div className="min-h-dvh bg-canvas text-fg">
         <div className="contents">
-          <main className="@container relative py-8">{content}</main>
+          <ContentContainer as="main" className="relative py-8">
+            {content}
+          </ContentContainer>
         </div>
       </div>
     );
   }
 
   return (
-    <VStack className="min-h-dvh bg-surface-sunken text-fg md:flex-row" gap={0}>
+    <VStack className="min-h-dvh bg-surface-sunken text-fg sm:flex-row" gap={0}>
       {nav}
-      <Grid className="grow md:p-2 md:pl-0">
-        <main
+      <Grid className="grow sm:p-2 sm:pl-0">
+        <ContentContainer
+          as="main"
           className={merge(
-            "@container relative grow bg-surface px-2 py-8",
-            "md:rounded-surface md:px-4 md:shadow-control md:edge-outer",
+            "relative grow bg-surface px-2 py-8",
+            "sm:rounded-surface sm:px-4 sm:shadow-control sm:edge-outer",
           )}
         >
           {content}
-        </main>
+        </ContentContainer>
       </Grid>
     </VStack>
   );

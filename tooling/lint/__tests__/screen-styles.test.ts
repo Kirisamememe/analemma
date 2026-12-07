@@ -176,10 +176,10 @@ describe("管理画面の画面のコードの class", () => {
 });
 
 describe("管理画面の縦の並べ方", () => {
-  test("ui/ では、variant の有無にかかわらず flex-col に診断を出すこと", () => {
+  test("ui/ では、素の flex-col と非レスポンシブ variant 付きに診断を出し、レスポンシブ単独切替には出さないこと", () => {
     const expected: Expected[] = [
       [3, "縦に並べるときは"],
-      [4, "縦に並べるときは"],
+      [5, "縦に並べるときは"],
     ];
 
     expect(
@@ -193,10 +193,10 @@ describe("管理画面の縦の並べ方", () => {
     ).toEqual(expected);
   });
 
-  test("ui/ では、variant の有無にかかわらず flex に診断を出し、inline-flex には出さないこと", () => {
+  test("ui/ では、素の flex と非レスポンシブ variant 付きに診断を出し、inline-flex やレスポンシブ単独復帰には出さないこと", () => {
     const expected: Expected[] = [
       [3, "横に並べるときは"],
-      [5, "横に並べるときは"],
+      [7, "横に並べるときは"],
     ];
 
     expect(

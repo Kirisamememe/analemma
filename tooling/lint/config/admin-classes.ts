@@ -239,13 +239,13 @@ const PLAIN_SR_ONLY: Restriction = {
 };
 
 const FLEX_COLUMN: Restriction = {
-  pattern: "^(?:[^:]+:)*flex-col$",
+  pattern: "^(?!(?:sm|@sm|@md):flex-col$)(?:[^:]+:)*flex-col$",
   message:
     "縦に並べるときは、flex-col を書かずに VStack(@analemma/ui/layout)を使います。",
 };
 
 const FLEX: Restriction = {
-  pattern: "^(?:[^:]+:)*flex$",
+  pattern: "^(?!(?:sm|@sm|@md):flex$)(?:[^:]+:)*flex$",
   message:
     "横に並べるときは、flex を書かずに HStack(@analemma/ui/layout)を使います。",
 };

@@ -39,10 +39,10 @@ describe("toSrcSet", () => {
 describe("toTileSizes", () => {
   test("行の高さと縦横比から、広い画面と狭い画面の幅の見込みを出す", () => {
     expect(toTileSizes(1.5)).toBe(
-      "(min-width: 31rem) 19.8rem, min(100vw, 21.0rem)",
+      "(min-width: 42rem) 19.8rem, min(100vw, 21.0rem)",
     );
     expect(toTileSizes(0.5)).toBe(
-      "(min-width: 31rem) 6.6rem, min(100vw, 7.0rem)",
+      "(min-width: 42rem) 6.6rem, min(100vw, 7.0rem)",
     );
   });
 });

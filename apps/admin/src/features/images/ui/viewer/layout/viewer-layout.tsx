@@ -21,7 +21,7 @@ export const ViewerLayout = ({
 }: Props): ReactNode => (
   <VStack
     aria-hidden={ariaHidden}
-    className={merge("grow md:min-h-0 md:flex-row", className)}
+    className={merge("grow sm:min-h-0 sm:flex-row", className)}
     gap={0}
   >
     {children}

@@ -29,7 +29,7 @@ type Props = {
   chips: readonly ReactElement[];
 };
 
-const chipClassName = "max-w-full shrink-0 *:max-w-full @max-sm:*:px-2";
+const chipClassName = "max-w-full shrink-0 *:max-w-full *:px-2 @sm:*:px-3";
 
 /** 先頭の一行からタグを選び、収まらないタグをその場で展開できる欄。 */
 export const TagRail = ({
@@ -114,11 +114,11 @@ export const TagRail = ({
     <HStack
       as="section"
       aria-label={title}
-      gap={2}
+      gap={1}
       ref={attach}
       wrap={expanded}
       className={merge(
-        "relative -mx-1 p-1 @max-sm:gap-1",
+        "relative -mx-1 p-1 @sm:gap-2",
         !expanded && "overflow-x-clip",
       )}
     >

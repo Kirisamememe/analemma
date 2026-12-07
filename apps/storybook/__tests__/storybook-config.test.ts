@@ -64,7 +64,7 @@ describe("Storybook の CSS", () => {
     expect(css).toContain("--color-canvas:light-dark(");
     expect(css).toContain("max-width:var(--max-width-xl)");
     expect(css).toContain("container-type:inline-size");
-    expect(css).toContain("container:conditions/inline-size"); // 管理画面の部品だけが使う class
+    expect(css).toContain("@container (width>=42rem)"); // 管理画面の部品だけが使う class
   });
 });
 

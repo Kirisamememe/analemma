@@ -8,6 +8,7 @@ import { ImagesSection } from "../images-section";
 import type { GalleryOptions } from "../list/gallery-options";
 
 import { isImageFiltered } from "@/components/images/filters/logic/image-filter";
+import { ContentContainer } from "@/components/shell/ui/content-container";
 
 type Props = Pick<GalleryOptions, "singleChoice" | "renderChoice"> & {
   /** 選べる画像が無いときの focus の戻り先。 */
@@ -25,20 +26,22 @@ export const ImagePickerBody = ({
   const onClearFilters = isImageFiltered(options) ? clear : undefined;
 
   return (
-    <VStack gap={4}>
-      <ImageFilters
-        all={all}
-        options={options}
-        onClear={clear}
-        onChange={change}
-      />
-      <ImagesSection
-        options={options}
-        singleChoice={singleChoice}
-        fallbackFocus={fallbackFocus}
-        renderChoice={renderChoice}
-        onClearFilters={onClearFilters}
-      />
-    </VStack>
+    <ContentContainer>
+      <VStack gap={4}>
+        <ImageFilters
+          all={all}
+          options={options}
+          onClear={clear}
+          onChange={change}
+        />
+        <ImagesSection
+          options={options}
+          singleChoice={singleChoice}
+          fallbackFocus={fallbackFocus}
+          renderChoice={renderChoice}
+          onClearFilters={onClearFilters}
+        />
+      </VStack>
+    </ContentContainer>
   );
 };

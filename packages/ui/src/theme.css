@@ -167,15 +167,10 @@
   --grid-template-columns-thumbnails: repeat(auto-fill, minmax(10rem, 1fr));
   --aspect-image: 3 / 2;
 
-  --container-3xs: 16rem;
-  --container-xs: 20rem;
-  --container-sm: 24rem;
-  --container-md: 28rem;
-  --container-lg: 32rem;
-  --container-2xl: 42rem;
+  --container-sm: 42rem;
+  --container-md: 64rem;
 
-  --breakpoint-md: 48rem;
-  --breakpoint-lg: 64rem;
+  --breakpoint-sm: 64rem;
 
   --transition-duration-fast: 120ms;
   --transition-duration-normal: 200ms;
@@ -299,7 +294,7 @@
   top: var(--viewport-top-inset, 0px);
   height: min(100%, calc(100dvh - var(--viewport-top-inset, 0px)));
 
-  @variant md {
+  @variant sm {
     top: --spacing(2);
     height: min(100%, calc(100dvh - --spacing(4)));
   }
@@ -471,7 +466,7 @@
     text-autospace: normal;
     -webkit-font-smoothing: antialiased;
 
-    @variant md {
+    @variant sm {
       --spacing-panel: --spacing(6);
     }
   }
@@ -485,9 +480,12 @@
   }
 
   :root:has([data-top-bar]) {
-    @variant max-md {
-      --viewport-top-inset: var(--top-bar-height, var(--size-nav-bar));
-      scroll-padding-top: calc(var(--viewport-top-inset) + --spacing(1));
+    --viewport-top-inset: var(--top-bar-height, var(--size-nav-bar));
+    scroll-padding-top: calc(var(--viewport-top-inset) + --spacing(1));
+
+    @variant sm {
+      --viewport-top-inset: 0px;
+      scroll-padding-top: 0px;
     }
   }
 

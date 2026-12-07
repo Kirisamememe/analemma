@@ -30,7 +30,7 @@ export const ViewerPanel = ({
     as="aside"
     className={merge(
       "separator-t bg-surface p-6",
-      "md:w-88 md:shrink-0 md:overflow-y-auto md:separator-s",
+      "sm:w-88 sm:shrink-0 sm:overflow-y-auto sm:separator-s",
       className,
     )}
     gap={6}

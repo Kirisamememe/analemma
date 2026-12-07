@@ -5,7 +5,7 @@ import { tv } from "@analemma/ui/tv";
 const stage = tv({
   base: [
     "relative flex max-w-full flex-col gap-4",
-    "rounded-surface bg-surface p-4 edge-outer md:p-8",
+    "rounded-surface bg-surface p-4 edge-outer sm:p-8",
   ],
   variants: {
     width: {

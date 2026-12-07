@@ -52,18 +52,18 @@ export const ListOrder = <Value extends string>({
     <>
       <HStack
         as="fieldset"
-        className="ms-auto shrink-0 md:gap-2 @max-sm/conditions:hidden"
+        className="ms-auto hidden shrink-0 @sm:inline-flex @sm:gap-2"
         gap={4}
         inline
         wrap={false}
       >
         <VisuallyHidden as="legend">{label}</VisuallyHidden>
-        <span className="text-fg-muted @max-md/conditions:hidden">
+        <span className="hidden text-fg-muted @sm:inline">
           <Icon name="arrow-down-wide-narrow" size="sm" />
         </span>
         {items}
       </HStack>
-      <div className="ms-auto hidden shrink-0 @max-sm/conditions:block">
+      <div className="ms-auto shrink-0 @sm:hidden">
         <SelectRoot
           aria-label={label}
           value={value}

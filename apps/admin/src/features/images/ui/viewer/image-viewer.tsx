@@ -125,7 +125,7 @@ export const ImageViewer = ({
             as="output"
             className={merge(
               "aspect-image w-full justify-center",
-              "px-12 text-center text-fg-muted md:w-auto md:max-w-md",
+              "px-12 text-center text-fg-muted sm:w-auto sm:max-w-md",
             )}
             gap={2}
           >

@@ -18,7 +18,7 @@ export const ActionList = ({
   card = false,
   children,
 }: Props): ReactNode => (
-  <VStack as={as} className={merge(!card && "md:gap-4")} gap={card ? 2 : 8}>
+  <VStack as={as} className={merge(!card && "@sm:gap-4")} gap={card ? 2 : 8}>
     {children}
   </VStack>
 );

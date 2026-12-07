@@ -27,7 +27,7 @@ export const ViewerStage = ({
 }: Props): ReactNode => (
   <div
     className={merge(
-      "relative grid grid-rows-1 md:min-h-0 md:grow md:p-6",
+      "relative grid grid-rows-1 sm:min-h-0 sm:grow sm:p-6",
       className,
     )}
     onPointerDown={onPointerDown}
