@@ -81,7 +81,7 @@ type ClusterElement =
     };
 
 /** 横に並べる箱に渡す値。 */
-type ClusterProps = ClusterElement & {
+type Props = ClusterElement & {
   /** 子の間の空き。 */
   gap?: Space;
   /** 子の横の寄せ方。 */
@@ -121,7 +121,7 @@ export const Cluster = ({
   "aria-label": ariaLabel,
   className,
   children,
-}: ClusterProps): ReactNode => {
+}: Props): ReactNode => {
   switch (as) {
     case undefined:
     case "div":

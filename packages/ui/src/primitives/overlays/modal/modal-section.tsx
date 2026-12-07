@@ -2,7 +2,7 @@ import type { ReactNode, Ref } from "react";
 
 import { type ClassName, merge } from "@analemma/ui/merge";
 
-type ModalSectionProps = {
+type Props = {
   /** 欄の中身。 */
   children: ReactNode;
   /** 描画した欄を参照する。 */
@@ -16,7 +16,7 @@ export const ModalSection = ({
   children,
   ref,
   className,
-}: ModalSectionProps): ReactNode => (
+}: Props): ReactNode => (
   <div ref={ref} className={merge("px-panel", className)}>
     {children}
   </div>

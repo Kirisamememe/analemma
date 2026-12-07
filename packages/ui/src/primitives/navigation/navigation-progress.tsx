@@ -16,7 +16,7 @@ const progress = tv({
 });
 
 /** 遷移の進み具合の帯に渡す値。 */
-type NavigationProgressProps = {
+type Props = {
   /** 読み込んでいるか。 */
   isActive: boolean;
   /** 読み込んでいることを伝える、アクセシブルな名前。 */
@@ -30,7 +30,7 @@ export const NavigationProgress = ({
   isActive,
   label,
   className,
-}: NavigationProgressProps): ReactNode => {
+}: Props): ReactNode => {
   const { track, indicator } = progress();
 
   return (

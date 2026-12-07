@@ -98,7 +98,7 @@ type ScrollLayout =
     };
 
 /** スクロール領域に渡す値。 */
-type ScrollViewProps = ScrollLayout & {
+type Props = ScrollLayout & {
   /** スクロールバーのアクセシブルな名前。 */
   label: string;
   /** 中身の要素を、領域の左端に1つずつ止めるか(横方向だけ)。 */
@@ -124,7 +124,7 @@ export const ScrollView = ({
   viewportRef,
   children,
   className,
-}: ScrollViewProps): ReactNode => {
+}: Props): ReactNode => {
   const id = useId();
 
   const {

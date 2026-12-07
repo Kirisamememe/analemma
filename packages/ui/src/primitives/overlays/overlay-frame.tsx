@@ -30,7 +30,7 @@ const frame = tv({
 });
 
 /** `OverlayFrame` に渡す値。 */
-type OverlayFrameProps = {
+type Props = {
   /** 開いているか。 */
   isOpen: boolean;
   /** 開け閉めを知らせる関数。 */
@@ -56,7 +56,7 @@ export const OverlayFrame = ({
   isFocusHeld = false,
   size,
   children,
-}: OverlayFrameProps): ReactNode => {
+}: Props): ReactNode => {
   const { backdrop, panel } = frame({ size });
 
   return (

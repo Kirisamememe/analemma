@@ -6,7 +6,7 @@ import { typography } from "@analemma/ui/typography";
 import { NecessityBadge } from "./necessity-badge";
 
 /** 入力欄のラベルに渡す値。 */
-type FieldLabelProps = {
+type Props = {
   /** ラベルの文言。 */
   children: string;
   /** 入力が要ることを示す文言。 */
@@ -20,7 +20,7 @@ export const FieldLabel = ({
   children,
   requiredLabel,
   optionalLabel,
-}: FieldLabelProps): ReactNode => {
+}: Props): ReactNode => {
   const shownOptionalLabel =
     requiredLabel === undefined ? optionalLabel : undefined;
 

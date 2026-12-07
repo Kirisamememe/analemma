@@ -9,7 +9,7 @@ const heading = tv({ base: "wrap-anywhere" });
 const VARIANTS = { 1: "page", 2: "section", 3: "section" } as const;
 
 /** 見出しに渡す値。 */
-type HeadingProps = {
+type Props = {
   /** 見出しのレベル(h1〜h3)。 */
   level: 1 | 2 | 3;
   /** 文字の役割(既定は見出しのレベルから決める)。 */
@@ -29,7 +29,7 @@ export const Heading = ({
   className,
   ref,
   children,
-}: HeadingProps): ReactNode => {
+}: Props): ReactNode => {
   const Element = `h${level}` as const;
 
   return (

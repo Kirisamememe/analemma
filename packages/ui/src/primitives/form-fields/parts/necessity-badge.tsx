@@ -4,7 +4,7 @@ import { type ClassName, merge } from "@analemma/ui/merge";
 import { Badge } from "@analemma/ui/primitives/badge";
 
 /** 入力が要るかを示すラベルに渡す値。 */
-type NecessityBadgeProps = {
+type Props = {
   /** 入力が要るか、任意か。 */
   necessity: "required" | "optional";
   /** 「必須」を読み上げに含めるか。 */
@@ -21,7 +21,7 @@ export const NecessityBadge = ({
   isSpoken = false,
   children,
   className,
-}: NecessityBadgeProps): ReactNode => {
+}: Props): ReactNode => {
   const isHidden = necessity === "optional" || !isSpoken;
 
   return (

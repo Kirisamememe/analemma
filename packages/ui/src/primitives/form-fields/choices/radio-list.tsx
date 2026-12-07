@@ -34,7 +34,7 @@ export type RadioListOption<Value extends string> = {
   readonly detail?: string | undefined;
 };
 
-type RadioListProps<Value extends string> = {
+type Props<Value extends string> = {
   /** 一覧の名前(読み上げ)。 */
   label: string;
   /** 選べる値。 */
@@ -54,7 +54,7 @@ export const RadioList = <Value extends string>({
   value,
   onChange,
   className,
-}: RadioListProps<Value>): ReactNode => {
+}: Props<Value>): ReactNode => {
   const choose = (key: string) => {
     const next = options.find((option) => option.value === key);
 

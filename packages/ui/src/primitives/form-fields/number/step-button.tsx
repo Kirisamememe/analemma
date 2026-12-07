@@ -12,13 +12,13 @@ const stepButton = tv({
 });
 
 /** 増減ボタンに渡す値。 */
-type StepButtonProps = {
+type Props = {
   /** React Aria Components の slot。 */
   slot: "decrement" | "increment";
 };
 
 /** 数値を1段ずつ増減するボタン。 */
-export const StepButton = ({ slot }: StepButtonProps): ReactNode => (
+export const StepButton = ({ slot }: Props): ReactNode => (
   <Button className={stepButton()} slot={slot}>
     <svg
       aria-hidden="true"

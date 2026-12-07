@@ -15,7 +15,7 @@ const dialogStyle = tv({
 });
 
 /** `Popover` に渡す値。 */
-type PopoverProps = {
+type Props = {
   /** Popover を開く操作。 */
   trigger: ReactNode;
   /** Popover の名前(読み上げ)。 */
@@ -53,7 +53,7 @@ export const Popover = ({
   onOpenChange,
   children,
   className,
-}: PopoverProps): ReactNode => {
+}: Props): ReactNode => {
   const state = {
     ...(isOpen === undefined ? {} : { isOpen }),
     ...(onOpenChange === undefined ? {} : { onOpenChange }),

@@ -125,7 +125,7 @@ const STROKE_WIDTHS = { xs: 2, sm: 2, md: 1.75, lg: 1.5, xl: 1.5 } as const; // 
 const ICON_PIXELS = { xs: 12, sm: 14, md: 16, lg: 20, xl: 24 } as const;
 
 /** アイコンに渡す値。 */
-type IconProps = {
+type Props = {
   /** アイコンの名前。 */
   name: IconName;
   /** 大きさ(12・14・16・20・24px)。 */
@@ -142,7 +142,7 @@ export const Icon = ({
   size = "md",
   weight = "regular",
   className,
-}: IconProps): ReactNode => {
+}: Props): ReactNode => {
   const Glyph = ICONS[name];
 
   return (

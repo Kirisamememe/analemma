@@ -16,7 +16,7 @@ const dialog = tv({
 const { body, title: titleStyle } = dialog();
 
 /** `Dialog` に渡す値。 */
-type DialogProps = {
+type Props = {
   /** 開いているか。 */
   isOpen: boolean;
   /** 開け閉めを知らせる関数。 */
@@ -45,7 +45,7 @@ export const Dialog = ({
   isDismissable = true,
   children,
   className,
-}: DialogProps): ReactNode => (
+}: Props): ReactNode => (
   <OverlayFrame
     isDismissable={isDismissable}
     isLocked={isPending}

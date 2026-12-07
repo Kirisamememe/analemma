@@ -16,7 +16,7 @@ const stage = tv({
 });
 
 /** `StoryStage` に渡す値。 */
-type StoryStageProps = {
+type Props = {
   /** 枠の幅(中身に合わせるか、決めた幅に広げるか)。 */
   width: "fit" | "fill";
   /** 展示する部品。 */
@@ -24,6 +24,6 @@ type StoryStageProps = {
 };
 
 /** story の部品を、面の上に置いて見せる展示用の枠。 */
-export const StoryStage = ({ width, children }: StoryStageProps): ReactNode => (
+export const StoryStage = ({ width, children }: Props): ReactNode => (
   <div className={stage({ width })}>{children}</div>
 );

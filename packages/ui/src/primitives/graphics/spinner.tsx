@@ -2,13 +2,13 @@ import type { ReactNode } from "react";
 
 import { type ClassName, merge } from "@analemma/ui/merge";
 
-type SpinnerProps = {
+type Props = {
   /** 呼び出し元が足す class。 */
   className?: ClassName | undefined;
 };
 
 /** 待っていることを示す spinner(スクリーンリーダーには出さない)。 */
-export const Spinner = ({ className }: SpinnerProps): ReactNode => (
+export const Spinner = ({ className }: Props): ReactNode => (
   <span
     aria-hidden="true"
     className={merge(

@@ -23,7 +23,7 @@ const notice = tv({
 });
 
 /** `Notice` に渡す値。 */
-type NoticeProps = {
+type Props = {
   /** 知らせの用途。 */
   tone: "info" | "success" | "warning" | "danger";
   /** 1行目の先頭に添えるアイコン。 */
@@ -43,7 +43,7 @@ export const Notice = ({
   className,
   ref,
   children,
-}: NoticeProps): ReactNode => {
+}: Props): ReactNode => {
   const { root, mark, content } = notice({ tone, hasIcon: icon !== undefined });
 
   return (

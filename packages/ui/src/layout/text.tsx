@@ -36,7 +36,7 @@ type TextElement =
     };
 
 /** Text に渡す値。 */
-type TextProps = TextElement & {
+type Props = TextElement & {
   /** このテキストを説明として参照する ID。 */
   id?: string;
   /** 文字の役割。 */
@@ -64,7 +64,7 @@ export const Text = ({
   truncate = false,
   className,
   children,
-}: TextProps): ReactNode => {
+}: Props): ReactNode => {
   switch (as) {
     case undefined:
     case "p":

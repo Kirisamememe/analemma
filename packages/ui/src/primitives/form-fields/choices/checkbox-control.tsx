@@ -7,7 +7,7 @@ import { typography } from "@analemma/ui/typography";
 import { CheckMark } from "./check-mark";
 import { checkboxBox } from "./choice-mark-style";
 
-type CheckboxControlProps = {
+type Props = {
   /** チェックに添えるラベル。 */
   label?: string;
   /** チェックが要ることを示す文言。 */
@@ -15,10 +15,7 @@ type CheckboxControlProps = {
 };
 
 /** チェックを切り替えるボタン。 */
-export const CheckboxControl = ({
-  label,
-  requiredLabel,
-}: CheckboxControlProps): ReactNode => (
+export const CheckboxControl = ({ label, requiredLabel }: Props): ReactNode => (
   <CheckboxButton
     className={typography({
       role: "label",
