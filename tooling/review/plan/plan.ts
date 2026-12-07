@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
-import { pinRange } from "../range";
+import { resolveDiffRange } from "../range";
 import {
   type ArchitectureReviewPlan,
   assessArchitectureReview,
@@ -112,22 +112,27 @@ const runCli = (argv: readonly string[]): number => {
     return 2;
   }
 
-  const pinned = pinRange(repoRoot, {
+  const resolved = resolveDiffRange(repoRoot, {
     base: values.base,
     head: values.head === "" ? undefined : values.head,
   });
 
-  if (typeof pinned === "string") {
-    process.stderr.write(`${pinned}\n`);
+  if (typeof resolved === "string") {
+    process.stderr.write(`${resolved}\n`);
 
     return 2;
   }
 
-  const plan = planArchitectureReview(repoRoot, {
-    base: pinned.base,
-    head: pinned.head,
-    isStack: values.stack === true,
-  });
+  const plan = resolved.hasDiff
+    ? planArchitectureReview(repoRoot, {
+        base: resolved.base,
+        head: resolved.head,
+        isStack: values.stack === true,
+      })
+    : assessArchitectureReview({
+        files: [],
+        isStack: values.stack === true,
+      });
 
   process.stdout.write(`${formatArchitectureReviewPlan(plan)}\n`);
 

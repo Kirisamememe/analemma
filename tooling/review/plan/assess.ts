@@ -30,10 +30,12 @@ type AssessmentInput = {
 
 /** 差分から集計した統計値。 */
 type DiffStats = {
-  /** 全変更ファイル一覧。 */
-  readonly files: readonly ChangedFile[];
+  /** 移動元を含む全変更パス一覧。 */
+  readonly allPaths: readonly string[];
   /** 製品コードの変更ファイル一覧。 */
   readonly productFiles: readonly ChangedFile[];
+  /** 移動元を含む製品コードパス一覧。 */
+  readonly productPaths: readonly string[];
   /** 製品コードの変更ファイル数。 */
   readonly productFileCount: number;
   /** 製品コードの追加行数。 */
@@ -47,7 +49,8 @@ const LIGHT_MIN_LINES = 51;
 const FULL_MIN_FILES = 7;
 const FULL_MIN_LINES = 201;
 
-const NON_PRODUCT_PATTERNS = [
+/** 製品コードの規模集計から除くパス。 */
+export const NON_PRODUCT_PATTERNS = [
   /^bun\.lock$/v,
   /^apps\/server\/src\/db\/migrations\//v,
   /^packages\/markdown-theme\/theme\.css$/v,
@@ -58,10 +61,14 @@ const NON_PRODUCT_PATTERNS = [
   /^tooling\/lint\/fixtures\//v,
 ];
 
+const MIGRATION_PREFIX = "apps/server/src/db/migrations/";
+const SHARED_PACKAGE_PATTERN = /^packages\/[^\/]+\//v;
+
 const SKELETON_PATTERNS = [
   /^packages\/contract\//v,
-  /^apps\/server\/src\/db\/schema(?:\.ts|\/)/v,
-  /^apps\/admin\/src\/routes\//v,
+  /^apps\/server\/src\/db\/(?:schema(?:\.ts|\/)|relations\.ts$)/v,
+  /^apps\/server\/src\/(?:app|router|procedures)\.ts$/v,
+  /^apps\/admin\/src\/(?:routes\/|app\/router\.ts$)/v,
   /^(?:(?:apps|packages)\/[^\/]+\/)?package\.json$/v,
 ];
 
@@ -85,14 +92,7 @@ const summarizePaths = (paths: readonly string[]): string => {
 
 const collectFullReasons = (stats: DiffStats, isStack: boolean): string[] => {
   const reasons: string[] = isStack ? ["Stack 全体のまとめレビュー"] : [];
-
-  const allPaths = stats.files.flatMap((file) =>
-    file.previousPath === undefined
-      ? [file.path]
-      : [file.path, file.previousPath],
-  );
-
-  const protectedPaths = findProtectedPolicyPaths(allPaths);
+  const protectedPaths = findProtectedPolicyPaths(stats.allPaths);
 
   if (protectedPaths.length > 0) {
     reasons.push(
@@ -100,10 +100,12 @@ const collectFullReasons = (stats: DiffStats, isStack: boolean): string[] => {
     );
   }
 
-  const skeletonPaths = stats.productFiles
-    .map((file) => file.path)
-    .filter((path) => isSkeletonFile(path))
-    .toSorted();
+  const skeletonPaths = [
+    ...new Set([
+      ...stats.productPaths.filter((path) => isSkeletonFile(path)),
+      ...stats.allPaths.filter((path) => path.startsWith(MIGRATION_PREFIX)),
+    ]),
+  ].toSorted();
 
   if (skeletonPaths.length > 0) {
     reasons.push(
@@ -131,6 +133,16 @@ const collectFullReasons = (stats: DiffStats, isStack: boolean): string[] => {
 
 const collectLightReasons = (stats: DiffStats): string[] => {
   const reasons: string[] = [];
+
+  const sharedPackagePaths = stats.productPaths.filter((path) =>
+    SHARED_PACKAGE_PATTERN.test(path),
+  );
+
+  if (sharedPackagePaths.length > 0) {
+    reasons.push(
+      `共有パッケージ(packages/*)の製品コード変更がある(${summarizePaths(sharedPackagePaths)})`,
+    );
+  }
 
   if (
     stats.productFileCount >= LIGHT_MIN_FILES ||
@@ -160,24 +172,47 @@ export const assessArchitectureReview = ({
   files,
   isStack = false,
 }: AssessmentInput): ArchitectureReviewPlan => {
-  const productFiles = files.filter((file) => isProductFile(file.path));
+  const allPaths = [
+    ...new Set(
+      files.flatMap((file) =>
+        file.previousPath === undefined
+          ? [file.path]
+          : [file.path, file.previousPath],
+      ),
+    ),
+  ].toSorted();
+
+  const productFiles = files.filter(
+    (file) =>
+      isProductFile(file.path) ||
+      (file.previousPath !== undefined && isProductFile(file.previousPath)),
+  );
+
+  const productPaths = allPaths.filter((path) => isProductFile(path));
   const productFileCount = productFiles.length;
 
   const productAddedLines = productFiles.reduce(
-    (sum, file) => sum + file.addedLines,
+    (sum, file) => sum + (isProductFile(file.path) ? file.addedLines : 0),
     0,
   );
 
   const workspaces = [
     ...new Set(
-      productFiles
-        .map((file) => WORKSPACE_PATTERN.exec(file.path)?.groups?.["workspace"])
+      productPaths
+        .map((path) => WORKSPACE_PATTERN.exec(path)?.groups?.["workspace"])
         .filter((name) => name !== undefined),
     ),
   ].toSorted();
 
   const summary = { productFileCount, productAddedLines, workspaces };
-  const stats: DiffStats = { files, productFiles, ...summary };
+
+  const stats: DiffStats = {
+    allPaths,
+    productFiles,
+    productPaths,
+    ...summary,
+  };
+
   const fullReasons = collectFullReasons(stats, isStack);
 
   if (fullReasons.length > 0) {

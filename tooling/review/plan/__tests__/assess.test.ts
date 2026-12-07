@@ -1,8 +1,11 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 import {
   assessArchitectureReview,
   formatArchitectureReviewPlan,
+  NON_PRODUCT_PATTERNS,
 } from "../assess";
 import { type ChangedFile, parseGitDiff } from "../parse-diff";
 
@@ -109,7 +112,7 @@ describe("アーキテクチャ設計レビューの要否と回数を判定す�
   });
 
   test("既存製品コードが 1 ファイルでも新規追加やリネームなら light(最大1回)にすること", () => {
-    const plan = assessArchitectureReview({
+    const added = assessArchitectureReview({
       files: [
         {
           path: "apps/admin/src/features/tags/tag-helper.ts",
@@ -119,16 +122,33 @@ describe("アーキテクチャ設計レビューの要否と回数を判定す�
       ],
     });
 
-    expect(plan).toMatchObject({
+    const renamed = assessArchitectureReview({
+      files: [
+        {
+          path: "apps/admin/src/features/tags/tag-helper.ts",
+          status: "R",
+          previousPath: "apps/admin/src/features/tags/old-helper.ts",
+          addedLines: 0,
+        },
+      ],
+    });
+
+    expect(added).toMatchObject({
       tier: "light",
       maxRounds: 1,
       productFileCount: 1,
       productAddedLines: 15,
     });
+    expect(renamed).toMatchObject({
+      tier: "light",
+      maxRounds: 1,
+      productFileCount: 1,
+      productAddedLines: 0,
+    });
   });
 
   test("製品コードが 3〜6 ファイルまたは追加 51〜200 行なら light(最大1回)にすること", () => {
-    const byFiles = assessArchitectureReview({
+    const byFilesMin = assessArchitectureReview({
       files: [
         modified("apps/admin/src/features/tags/a.ts", 5),
         modified("apps/admin/src/features/tags/b.ts", 5),
@@ -136,12 +156,79 @@ describe("アーキテクチャ設計レビューの要否と回数を判定す�
       ],
     });
 
-    const byLines = assessArchitectureReview({
+    const byFilesMax = assessArchitectureReview({
+      files: [1, 2, 3, 4, 5, 6].map((index) =>
+        modified(`apps/admin/src/features/tags/f${String(index)}.ts`, 1),
+      ),
+    });
+
+    const byLinesMin = assessArchitectureReview({
       files: [modified("apps/admin/src/features/tags/a.ts", 51)],
     });
 
-    expect(byFiles).toMatchObject({ tier: "light", maxRounds: 1 });
-    expect(byLines).toMatchObject({ tier: "light", maxRounds: 1 });
+    const byLinesMax = assessArchitectureReview({
+      files: [modified("apps/admin/src/features/tags/a.ts", 200)],
+    });
+
+    expect(byFilesMin).toMatchObject({ tier: "light", maxRounds: 1 });
+    expect(byFilesMax).toMatchObject({ tier: "light", maxRounds: 1 });
+    expect(byLinesMin).toMatchObject({ tier: "light", maxRounds: 1 });
+    expect(byLinesMax).toMatchObject({ tier: "light", maxRounds: 1 });
+  });
+
+  test("共有パッケージ(packages/*)の製品コード変更は小規模でも skip にせず light 以上にすること", () => {
+    const plan = assessArchitectureReview({
+      files: [modified("packages/markdown-parser/src/parse.ts", 5)],
+    });
+
+    expect(plan).toMatchObject({ tier: "light", maxRounds: 1 });
+  });
+
+  test("リネーム移動元(previousPath)のワークスペース跨ぎ・骨格・製品コードを漏れなく判定すること", () => {
+    const crossWorkspaceMove = assessArchitectureReview({
+      files: [
+        {
+          path: "apps/admin/src/features/tags/foo.ts",
+          status: "R",
+          previousPath: "packages/client/src/foo.ts",
+          addedLines: 0,
+        },
+      ],
+    });
+
+    const outOfRoutes = assessArchitectureReview({
+      files: [
+        {
+          path: "apps/admin/src/features/tags/helper.ts",
+          status: "R",
+          previousPath: "apps/admin/src/routes/tags/helper.ts",
+          addedLines: 0,
+        },
+      ],
+    });
+
+    const movedToTest = assessArchitectureReview({
+      files: [
+        {
+          path: "apps/admin/src/routes/tags/__tests__/helper.ts",
+          status: "R",
+          previousPath: "apps/admin/src/routes/tags/helper.ts",
+          addedLines: 10,
+        },
+      ],
+    });
+
+    expect(crossWorkspaceMove).toMatchObject({
+      tier: "full",
+      maxRounds: 2,
+      workspaces: ["apps/admin", "packages/client"],
+    });
+    expect(outOfRoutes).toMatchObject({ tier: "full", maxRounds: 2 });
+    expect(movedToTest).toMatchObject({
+      tier: "full",
+      maxRounds: 2,
+      productAddedLines: 0,
+    });
   });
 
   test("保護対象ファイルや packages/ui/ の変更は 1 ファイル 1 行でも full(最大2回)にすること", () => {
@@ -193,6 +280,36 @@ describe("アーキテクチャ設計レビューの要否と回数を判定す�
         files: [modified("package.json", 1)],
       }),
     ).toMatchObject({ tier: "full", maxRounds: 2 });
+
+    expect(
+      assessArchitectureReview({
+        files: [modified("apps/admin/src/app/router.ts", 2)],
+      }),
+    ).toMatchObject({ tier: "full", maxRounds: 2 });
+
+    expect(
+      assessArchitectureReview({
+        files: [modified("apps/server/src/procedures.ts", 2)],
+      }),
+    ).toMatchObject({ tier: "full", maxRounds: 2 });
+
+    expect(
+      assessArchitectureReview({
+        files: [modified("apps/server/src/db/relations.ts", 2)],
+      }),
+    ).toMatchObject({ tier: "full", maxRounds: 2 });
+
+    expect(
+      assessArchitectureReview({
+        files: [
+          {
+            path: "apps/server/src/db/migrations/20261208_custom/migration.sql",
+            status: "A",
+            addedLines: 10,
+          },
+        ],
+      }),
+    ).toMatchObject({ tier: "full", maxRounds: 2, productAddedLines: 0 });
   });
 
   test("複数ワークスペースにまたがる変更は小規模でも full(最大2回)にすること", () => {
@@ -241,5 +358,35 @@ describe("アーキテクチャ設計レビューの要否と回数を判定す�
     expect(text).toContain("skip (省略可 (0 回))");
     expect(text).toContain("1 ファイル / +10 行");
     expect(text).toContain("根拠:");
+  });
+
+  test("非製品コードの除外パターンが check-pull-request-size.sh の除外一覧と同期していること", () => {
+    const script = readFileSync(
+      join(import.meta.dirname, "../../../ci/check-pull-request-size.sh"),
+      "utf8",
+    );
+
+    const excludes = [
+      ...script.matchAll(/':\(top,exclude(?:,glob)?\)(?<spec>[^']+)'/gv),
+    ].map((match) => match.groups?.["spec"] ?? "");
+
+    const samplePaths: readonly string[] = [
+      "bun.lock",
+      "apps/server/src/db/migrations/20261208/migration.sql",
+      "packages/markdown-theme/theme.css",
+      "packages/markdown-html/style.css",
+      "apps/admin/src/features/tags/__tests__/tag.test.ts",
+      "apps/storybook/src/ui/button.stories.ts",
+      "apps/storybook/src/ui/button.stories.tsx",
+      "DECISIONS.md",
+      "tooling/lint/fixtures/valid/sample.ts",
+    ];
+
+    expect(excludes).toHaveLength(9);
+    expect(
+      samplePaths.every((path) =>
+        NON_PRODUCT_PATTERNS.some((pattern) => pattern.test(path)),
+      ),
+    ).toBe(true);
   });
 });
