@@ -6,6 +6,7 @@ const PROTECTED_PATTERNS = [
   /^(?:oxlint(?:\.[^\/]+)?|commitlint)\.config\.[cm]?[jt]s$/v,
   /^tooling\/(?:lint|structure|git-hooks|ci)\//v,
   /^\.github\/workflows\//v,
+  /^packages\/ui\//v,
 ];
 
 /** 変更されたパスのうち、ユーザーの承認が要る保護対象ファイルだけを返す。 */
