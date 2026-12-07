@@ -9,7 +9,7 @@ import { UploadImageFields } from "./upload-image-fields";
 import { ImageTagEditor } from "@/features/images/tags/image-tag-editor";
 import type { AttachedTag } from "@/features/images/tags/queries/change-image-tag";
 
-type SelectedFieldsProps = {
+type Props = {
   /** 入力中の画像。 */
   upload: ImageUpload;
   /** 原稿を読み書きする先。 */
@@ -17,10 +17,7 @@ type SelectedFieldsProps = {
 };
 
 /** 選択中の画像のタイトルと説明の入力欄。 */
-export const SelectedFields = ({
-  upload,
-  metadata,
-}: SelectedFieldsProps): ReactNode => {
+export const SelectedFields = ({ upload, metadata }: Props): ReactNode => {
   const values = useSyncExternalStore(metadata.subscribe, () =>
     metadata.draft(upload.id),
   );

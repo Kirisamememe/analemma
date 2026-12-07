@@ -6,7 +6,7 @@ import { branchLines } from "./logic/branch-lines";
 import { nestGeometry } from "./nest-geometry";
 import { NestLine } from "./nest-line";
 
-type BranchProps = {
+type Props = {
   /** 線を引く親のまとまり。 */
   parent: "group" | "repeat";
   /** 枝をつなぐ先。 */
@@ -23,7 +23,7 @@ export const Branch = ({
   target,
   isLast = false,
   children,
-}: BranchProps): ReactNode => {
+}: Props): ReactNode => {
   const lines = branchLines({ parent, target, isLast });
 
   const inner = (

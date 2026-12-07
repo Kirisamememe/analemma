@@ -14,7 +14,7 @@ type ItemState = {
 };
 
 /** `Notice` に渡す値。 */
-type NoticeProps = {
+type Props = {
   /** 知らせの中身。 */
   readonly children: ReactNode;
   /** 進み具合(0〜1)。 */
@@ -22,7 +22,7 @@ type NoticeProps = {
 };
 
 /** 画面の中に知らせを出す部品。 */
-export const Notice = ({ children, progress }: NoticeProps) => (
+export const Notice = ({ children, progress }: Props) => (
   <div
     className="flex gap-2 rounded-control bg-danger/10 px-3 py-1.5"
     style={{ "--progress": progress }}

@@ -14,7 +14,7 @@ export type PasskeySummary =
   ApiOutputs["admin"]["passkeys"]["list"]["passkeys"][number];
 
 /** パスキーの行に渡す値。 */
-type PasskeyRowProps = {
+type Props = {
   /** 行に出すパスキー。 */
   passkey: PasskeySummary;
   /** 名前の変更を始める関数。 */
@@ -28,7 +28,7 @@ export const PasskeyRow = ({
   passkey,
   onRename,
   onDelete,
-}: PasskeyRowProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();
 

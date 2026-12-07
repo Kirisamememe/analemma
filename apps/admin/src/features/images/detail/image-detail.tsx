@@ -13,7 +13,7 @@ import { useTranslate } from "@/i18n/use-translate";
 type Image = ApiOutputs["admin"]["images"]["get"];
 
 /** 画像を見る画面に渡す値。 */
-type ImageDetailProps = {
+type Props = {
   /** 前後の画像の取得に失敗したときの案内。 */
   navigationError?: ReactNode;
   /** 撮影の情報の下に置くタグの選択欄。 */
@@ -51,7 +51,7 @@ export const ImageDetail = ({
   previous,
   next,
   onMove,
-}: ImageDetailProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const status = toImageStatusView(image.status);
 

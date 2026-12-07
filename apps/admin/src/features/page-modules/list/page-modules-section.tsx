@@ -21,7 +21,7 @@ import {
 import { useTranslate } from "@/i18n/use-translate";
 
 /** ページモジュールの一覧に渡す値。 */
-type PageModulesSectionProps = {
+type Props = {
   /** ページモジュールの編集の画面を開く関数。 */
   onEdit: (id: string) => void;
   /** ページモジュールの作成の画面を開く関数。 */
@@ -29,10 +29,7 @@ type PageModulesSectionProps = {
 };
 
 /** ページモジュールの一覧と、公開と非公開の操作。 */
-export const PageModulesSection = ({
-  onEdit,
-  onCreate,
-}: PageModulesSectionProps): ReactNode => {
+export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
   const createButton = useRef<HTMLButtonElement>(null);

@@ -4,7 +4,7 @@ import { merge } from "@analemma/ui/merge";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 import { typography } from "@analemma/ui/typography";
 
-type CountBadgeProps = {
+type Props = {
   /** 読み上げの説明からバッジを参照する ID。 */
   id: string;
   /** 表示する件数。 */
@@ -21,7 +21,7 @@ export const CountBadge = ({
   count,
   description,
   inverted = false,
-}: CountBadgeProps): ReactNode => (
+}: Props): ReactNode => (
   <>
     <span
       aria-hidden="true"

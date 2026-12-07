@@ -11,12 +11,12 @@ const mediaLabel = tv({
 });
 
 /** 画像の上に重ねるラベルに渡す値。 */
-type MediaLabelProps = {
+type Props = {
   /** ラベルの文言。 */
   children: ReactNode;
 };
 
 /** 画像の上に重ねる、暗い面に白い文字のラベル。 */
-export const MediaLabel = ({ children }: MediaLabelProps): ReactNode => (
+export const MediaLabel = ({ children }: Props): ReactNode => (
   <span className={mediaLabel()}>{children}</span>
 );

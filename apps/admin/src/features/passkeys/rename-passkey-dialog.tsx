@@ -20,7 +20,7 @@ import { renamePasskey } from "@/features/passkeys/queries/rename-passkey";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 /** パスキーの名前を変更する Dialog に渡す値。 */
-type RenamePasskeyDialogProps = {
+type Props = {
   /** 開いているか。 */
   isOpen: boolean;
   /** 名前を変更するパスキー。 */
@@ -34,7 +34,7 @@ export const RenamePasskeyDialog = ({
   isOpen,
   passkey,
   onClose,
-}: RenamePasskeyDialogProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const guide = createFieldGuide(t, useLocale());
   const showToast = useShowToast();

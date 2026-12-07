@@ -24,7 +24,7 @@ const observeBar = (header: HTMLElement | null) => {
 };
 
 /** 画像を見る画面の骨組みに渡す値。 */
-type ViewerFrameProps = {
+type Props = {
   /** 帯の左に置く、一覧へ戻るリンク。 */
   back: ReactNode;
   /** 帯の右に置く操作。 */
@@ -34,11 +34,7 @@ type ViewerFrameProps = {
 };
 
 /** 画像を見る画面の、暗い地と上の帯。 */
-export const ViewerFrame = ({
-  back,
-  actions,
-  children,
-}: ViewerFrameProps): ReactNode => (
+export const ViewerFrame = ({ back, actions, children }: Props): ReactNode => (
   <Stack className="min-h-dvh bg-canvas scheme-dark md:h-dvh" gap={0}>
     <header
       ref={observeBar}

@@ -5,7 +5,7 @@ import { Stack } from "@analemma/ui/layout";
 import { PageHeader } from "@/components/page-header/ui/page-header";
 
 /** 見出しと中身に渡す値。 */
-type TitledSectionProps = {
+type Props = {
   /** 画面の名前。 */
   title: string;
   /** 画面の補足。 */
@@ -22,7 +22,7 @@ export const TitledSection = ({
   description,
   actions,
   children,
-}: TitledSectionProps): ReactNode => (
+}: Props): ReactNode => (
   <Stack gap={8}>
     <PageHeader actions={actions} description={description} title={title} />
     {children}

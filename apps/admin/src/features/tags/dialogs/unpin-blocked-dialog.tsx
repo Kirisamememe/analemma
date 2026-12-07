@@ -6,7 +6,7 @@ import { Dialog } from "@analemma/ui/primitives/overlays";
 
 import { useTranslate } from "@/i18n/use-translate";
 
-type UnpinBlockedDialogProps = {
+type Props = {
   /** 固定を外せないタグの名前。 */
   name: string;
   /** Dialog を開いているか。 */
@@ -20,7 +20,7 @@ export const UnpinBlockedDialog = ({
   name,
   isOpen,
   onClose,
-}: UnpinBlockedDialogProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const descriptionId = useId(); // TODO: コレクション条件の実装後に TagManager から開く
 

@@ -7,13 +7,13 @@ import { useBlockingStatus } from "@/components/blocking-status";
 import { RouteLink } from "@/routes/navigation/route-link";
 
 /** 作成と編集の画面の枠に渡す値。 */
-type EditorFrameProps = {
+type Props = {
   /** 一覧へ戻るリンクの下に置く、見出しと中身。 */
   children: ReactNode;
 };
 
 /** 一覧へ戻るリンクと、その下の見出しと中身を置く、作成と編集の画面の枠。 */
-export const EditorFrame = ({ children }: EditorFrameProps): ReactNode => {
+export const EditorFrame = ({ children }: Props): ReactNode => {
   const { t } = useTranslation();
   const blockingStatus = useBlockingStatus();
   const unregister = useRef<(() => void) | undefined>(undefined);

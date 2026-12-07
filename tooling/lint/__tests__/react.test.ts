@@ -257,3 +257,28 @@ describe("要素が元から持つ role", () => {
     ).toBe(0);
   });
 });
+
+const propsTypeNameIn = (file: string): number =>
+  lintFixture(file).diagnostics.filter(
+    ({ code }) => code === "project(props-type-name)",
+  ).length;
+
+describe("コンポーネントの props 型名", () => {
+  test("export しない props 型に prefix を付けると診断を出すこと", () => {
+    expect(
+      propsTypeNameIn("invalid/apps/admin/src/routes/prefixed-props.tsx"),
+    ).toBe(1);
+  });
+
+  test("export する props 型を Props にすると診断を出すこと", () => {
+    expect(
+      propsTypeNameIn("invalid/apps/admin/src/routes/exported-plain-props.tsx"),
+    ).toBe(1);
+  });
+
+  test("非 export の Props には診断を出さないこと", () => {
+    expect(propsTypeNameIn("valid/apps/admin/src/routes/plain-jsx.tsx")).toBe(
+      0,
+    );
+  });
+});

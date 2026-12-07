@@ -19,7 +19,7 @@ export type FilterSummaryItem = {
   readonly active?: boolean | undefined;
 };
 
-type FilterSummaryProps = {
+type Props = {
   /** 並べる条件。 */
   items: readonly FilterSummaryItem[];
   /** 絞り込みに使っている条件を読み上げで伝える文言。 */
@@ -27,10 +27,7 @@ type FilterSummaryProps = {
 };
 
 /** 今の条件を、縦線で区切って1行に並べる。 */
-export const FilterSummary = ({
-  items,
-  activeLabel,
-}: FilterSummaryProps): ReactNode => {
+export const FilterSummary = ({ items, activeLabel }: Props): ReactNode => {
   const [previous, setPrevious] = useState(items);
   const parts = summaryParts(previous, items);
 

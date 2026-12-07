@@ -10,7 +10,7 @@ import { checkDeployTokenName } from "@/features/deploy-tokens/issue/logic/check
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 /** 名前を入れて発行を送るフォームに渡す値。 */
-type IssueFormProps = {
+type Props = {
   /** 発行を送っているか。 */
   isPending: boolean;
   /** 名前を受け取り、発行を送る関数。 */
@@ -24,7 +24,7 @@ export const IssueForm = ({
   isPending,
   onIssue,
   onClose,
-}: IssueFormProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const guide = createFieldGuide(t, useLocale());
 

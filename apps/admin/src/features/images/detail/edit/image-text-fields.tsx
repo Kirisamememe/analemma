@@ -7,14 +7,14 @@ import { createFieldGuide } from "@/components/forms/logic/field-guide";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 /** タイトル・説明・alt の欄に渡す値。 */
-type ImageTextFieldsProps = Pick<ImageEditor, "form" | "check" | "isSaving">;
+type Props = Pick<ImageEditor, "form" | "check" | "isSaving">;
 
 /** 画像のタイトル・説明・alt の欄。 */
 export const ImageTextFields = ({
   form,
   check,
   isSaving,
-}: ImageTextFieldsProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const guide = createFieldGuide(t, useLocale());
 

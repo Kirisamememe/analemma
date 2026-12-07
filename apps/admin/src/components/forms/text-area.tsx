@@ -12,7 +12,7 @@ import { useIsSubmitting } from "./hooks/use-is-submitting";
 
 import { useTranslate } from "@/i18n/use-translate";
 
-type AppTextAreaProps = Pick<
+type Props = Pick<
   TextAreaProps,
   | "description"
   | "isDisabled"
@@ -26,7 +26,7 @@ type AppTextAreaProps = Pick<
 };
 
 /** TanStack Form につないだ長いテキストの入力欄。 */
-export const AppTextArea = (props: AppTextAreaProps): ReactNode => {
+export const AppTextArea = (props: Props): ReactNode => {
   const field = useFieldContext<string | undefined>();
   const value = useSelector(field.store, (state) => state.value);
   const errorMessage = useFieldError();

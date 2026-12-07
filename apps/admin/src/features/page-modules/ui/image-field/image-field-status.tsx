@@ -8,7 +8,7 @@ import { Icon } from "@analemma/ui/primitives/graphics";
 import type { ImageFieldActions } from "./image-field-actions";
 
 /** 画像を出せない項目に渡す値。 */
-type ImageFieldStatusProps = {
+type Props = {
   /** 項目の操作。 */
   actions: ImageFieldActions;
   /** 読み込み中・読み込めなかった・見つからない・配信用の画像が無い、の知らせ。 */
@@ -29,7 +29,7 @@ export const ImageFieldStatus = ({
     onRemove,
   },
   children,
-}: ImageFieldStatusProps): ReactNode => (
+}: Props): ReactNode => (
   <Stack
     align="center"
     className={merge(

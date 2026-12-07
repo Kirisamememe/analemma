@@ -39,7 +39,7 @@ export type PendingImage = {
 };
 
 /** 画像を見る画面に渡す値。 */
-type ImageViewerProps = {
+type Props = {
   /** 表示している画像の ID。 */
   imageId?: string;
   /** 読み込みを待っている画像。 */
@@ -83,7 +83,7 @@ export const ImageViewer = ({
   next,
   onSwipe,
   children,
-}: ImageViewerProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
 
   const { controlsVisible, handlers } = useImageGestures(onSwipe, {

@@ -17,7 +17,7 @@ import { imageQueryKey, loadImage } from "@/queries/image-query";
 type Image = ApiOutputs["admin"]["images"]["get"];
 
 /** 編集する画像に渡す値。 */
-type EditImageProps = {
+type Props = {
   /** 別の画像を取得していて操作できないか。 */
   isDisabled?: boolean;
   /** 編集する画像。 */
@@ -27,10 +27,7 @@ type EditImageProps = {
 type EditRequest = Pick<Image, "id">;
 
 /** 押すとタイトル・説明・alt を編集する Dialog を開く。 */
-export const EditImage = ({
-  image,
-  isDisabled = false,
-}: EditImageProps): ReactNode => {
+export const EditImage = ({ image, isDisabled = false }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
   const { refresh } = useApiCache();

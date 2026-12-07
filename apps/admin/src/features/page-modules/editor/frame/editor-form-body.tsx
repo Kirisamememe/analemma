@@ -16,7 +16,7 @@ import { useTranslate } from "@/i18n/use-translate";
 type Editor = ReturnType<typeof useEditorForm>;
 
 /** フォーム本体に渡す値。 */
-type EditorFormBodyProps = Pick<
+type Props = Pick<
   Editor,
   | "form"
   | "fields"
@@ -45,7 +45,7 @@ const EditorFormBodyContent = ({
   pageProps,
   onDeleteOpen,
   fieldsChanged,
-}: EditorFormBodyProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const blockingStatus = useBlockingStatus();
   const firstInput = useRef<HTMLInputElement>(null);

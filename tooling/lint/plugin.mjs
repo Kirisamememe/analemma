@@ -12,6 +12,7 @@ import requireJsxInTsx from "./rules/modules/require-jsx-in-tsx.mjs";
 import noEffectOutsideAllowedHook from "./rules/react/no-effect-outside-allowed-hook.mjs";
 import noJsxLogic from "./rules/react/no-jsx-logic.mjs";
 import noReactInLogic from "./rules/react/no-react-in-logic.mjs";
+import propsTypeName from "./rules/react/props-type-name.mjs";
 import maxClassesPerString from "./rules/styles/max-classes-per-string.mjs";
 import stylingBoundary from "./rules/styles/styling-boundary.mjs";
 import noFocusedTest from "./rules/tests/no-focused-test.mjs";
@@ -40,6 +41,7 @@ const plugin = {
     "no-markup-test": noMarkupTest,
     "no-react-in-logic": noReactInLogic,
     "no-standalone-comment": noStandaloneComment,
+    "props-type-name": propsTypeName,
     "require-jsx-in-tsx": requireJsxInTsx,
     "require-sibling-test": requireSiblingTest,
     "styling-boundary": stylingBoundary,

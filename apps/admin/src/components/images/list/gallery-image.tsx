@@ -10,7 +10,7 @@ import { useLocale, useTranslate } from "@/i18n/use-translate";
 import type { ImageSummary } from "@/queries/images-query";
 
 /** 一覧の1枚のタイルに渡す値。 */
-type GalleryImageProps = GalleryOptions & {
+type Props = GalleryOptions & {
   /** タイルの要素。 */
   ref?: Ref<HTMLLIElement> | undefined;
   /** 表示する画像。 */
@@ -32,7 +32,7 @@ const GalleryImageContent = ({
   imageHref,
   singleChoice,
   renderChoice,
-}: GalleryImageProps): ReactNode => {
+}: Props): ReactNode => {
   const image = useSharedApiData(received);
   const t = useTranslate();
   const locale = useLocale();

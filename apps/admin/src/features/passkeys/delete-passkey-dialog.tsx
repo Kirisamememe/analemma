@@ -17,7 +17,7 @@ import { PASSKEYS_QUERY_KEY } from "@/features/passkeys/queries/passkeys-query";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** パスキーを削除する Dialog に渡す値。 */
-type DeletePasskeyDialogProps = {
+type Props = {
   /** 開いているか。 */
   isOpen: boolean;
   /** 削除するパスキー。 */
@@ -31,7 +31,7 @@ export const DeletePasskeyDialog = ({
   isOpen,
   passkey,
   onClose,
-}: DeletePasskeyDialogProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const showToast = useShowToast();
   const failure = useFailureToast();

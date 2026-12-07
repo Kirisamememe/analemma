@@ -7,7 +7,7 @@ import { Notice } from "@analemma/ui/primitives/notice";
 import type { QueryRetry } from "@/api/server-state/server-state";
 import { useTranslate } from "@/i18n/use-translate";
 
-type KindRefreshNoticeProps = {
+type Props = {
   /** 失敗した更新をやり直す操作。 */
   readonly refreshFailure: QueryRetry;
   /** 一覧か定義かの区別。 */
@@ -21,7 +21,7 @@ export const KindRefreshNotice = ({
   refreshFailure: { isRetrying, retry },
   source,
   onRestoreFocus,
-}: KindRefreshNoticeProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
 
   const message =

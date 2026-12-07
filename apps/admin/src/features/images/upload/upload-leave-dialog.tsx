@@ -7,7 +7,7 @@ import { Dialog } from "@analemma/ui/primitives/overlays";
 import type { LeaveConfirmation } from "@/api/use-leave-confirmation";
 import { useTranslate } from "@/i18n/use-translate";
 
-type UploadLeaveDialogProps = {
+type Props = {
   /** 確かめの状態と、残る・続ける操作。 */
   leaving: LeaveConfirmation;
   /** 「完了」で破棄する、追加できなかった画像の枚数。 */
@@ -27,10 +27,7 @@ const DISCARD = {
 } as const;
 
 /** 未送信の画像や入力を残して画面を離れる前と、追加できなかった画像を残して完了する前に確かめる。 */
-export const UploadLeaveDialog = ({
-  leaving,
-  discarded,
-}: UploadLeaveDialogProps): ReactNode => {
+export const UploadLeaveDialog = ({ leaving, discarded }: Props): ReactNode => {
   const t = useTranslate();
   const descriptionId = useId();
   const keys = discarded === undefined ? LEAVE : DISCARD;

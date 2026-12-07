@@ -4,7 +4,7 @@ import { Stack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { typography } from "@analemma/ui/typography";
 
-type FilterSectionProps = {
+type Props = {
   /** まとまりの上に出す見出し(読み上げでは、中の操作の名前が伝える)。 */
   heading?: string | undefined;
   /** 前のまとまりとの間に線を引くか。 */
@@ -18,7 +18,7 @@ export const FilterSection = ({
   heading,
   separated = false,
   children,
-}: FilterSectionProps): ReactNode => (
+}: Props): ReactNode => (
   <Stack className={merge("p-1", separated && "separator-t")} gap={1}>
     {heading !== undefined && (
       <p

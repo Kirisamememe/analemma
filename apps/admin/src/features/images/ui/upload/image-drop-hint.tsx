@@ -7,13 +7,13 @@ import { overlayPanel } from "@analemma/ui/primitives/overlays/overlay-panel-sty
 
 import { useTranslate } from "@/i18n/use-translate";
 
-type ImageDropHintProps = {
+type Props = {
   /** 画像を重ねるページの本文。 */
   page?: HTMLElement;
 };
 
 /** 画像を画面に重ねている間、落とすと追加できることを伝える。 */
-export const ImageDropHint = ({ page }: ImageDropHintProps): ReactNode => {
+export const ImageDropHint = ({ page }: Props): ReactNode => {
   const t = useTranslate();
   const coversPage = page !== undefined;
 

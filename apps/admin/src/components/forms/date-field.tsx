@@ -13,7 +13,7 @@ import { useUncommittedInputField } from "./hooks/use-uncommitted-input-field";
 
 import { useTranslate } from "@/i18n/use-translate";
 
-type AppDateFieldProps = Pick<
+type Props = Pick<
   DateFieldProps,
   "description" | "isDisabled" | "isReadOnly" | "label"
 > & {
@@ -22,7 +22,7 @@ type AppDateFieldProps = Pick<
 };
 
 /** TanStack Form につないだ日付の入力欄。 */
-export const AppDateField = (props: AppDateFieldProps): ReactNode => {
+export const AppDateField = (props: Props): ReactNode => {
   const field = useFieldContext<string | null>();
   const value = useSelector(field.store, (state) => state.value);
   const errorMessage = useFieldError();

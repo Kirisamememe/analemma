@@ -11,7 +11,7 @@ import { formatDateTime } from "@/i18n/format-date-time";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 /** トークンの行の並びに渡す値。 */
-type DeployTokenRowsProps = {
+type Props = {
   /** 取り消しを始める関数。 */
   onRevoke: (token: DeployTokenSummary) => void;
   /** 発行したデプロイ用のトークン。 */
@@ -19,10 +19,7 @@ type DeployTokenRowsProps = {
 };
 
 /** 発行したトークンの行の並び。 */
-export const DeployTokenRows = ({
-  tokens,
-  onRevoke,
-}: DeployTokenRowsProps): ReactNode => {
+export const DeployTokenRows = ({ tokens, onRevoke }: Props): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();
 

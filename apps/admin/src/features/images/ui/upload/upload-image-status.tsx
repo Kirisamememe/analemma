@@ -15,7 +15,7 @@ import {
 } from "@/features/images/upload/logic/upload-view";
 import { useTranslate } from "@/i18n/use-translate";
 
-type UploadImageStatusProps = {
+type Props = {
   /** 選択中の画像。 */
   upload: ImageUpload;
   /** 原稿の保存中は再送を止める。 */
@@ -35,7 +35,7 @@ export const UploadImageStatus = ({
   retry,
   restore,
   imageHref,
-}: UploadImageStatusProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const action = retryAction(upload);
 

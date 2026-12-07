@@ -20,7 +20,7 @@ import { PASSKEYS_QUERY_KEY } from "@/features/passkeys/queries/passkeys-query";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 /** パスキーを追加する Dialog に渡す値。 */
-type AddPasskeyDialogProps = {
+type Props = {
   /** 開いているか。 */
   isOpen: boolean;
   /** 閉じる関数。 */
@@ -28,10 +28,7 @@ type AddPasskeyDialogProps = {
 };
 
 /** 再認証をしてから、新しいパスキーを追加する Dialog。 */
-export const AddPasskeyDialog = ({
-  isOpen,
-  onClose,
-}: AddPasskeyDialogProps): ReactNode => {
+export const AddPasskeyDialog = ({ isOpen, onClose }: Props): ReactNode => {
   const t = useTranslate();
   const guide = createFieldGuide(t, useLocale());
   const showToast = useShowToast();

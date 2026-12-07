@@ -24,7 +24,7 @@ type CarouselImage = {
 };
 
 /** 画像と選択を受け取るカルーセル。 */
-type ImageCarouselProps = {
+type Props = {
   /** 選択中のファイル名に添える状態や操作。 */
   children?: ReactNode;
   /** 並べる画像。 */
@@ -56,7 +56,7 @@ export const ImageCarousel = ({
   next,
   missing,
   position,
-}: ImageCarouselProps): ReactNode => {
+}: Props): ReactNode => {
   const selection = useCarouselSelection(images, { selectedId, onSelect });
 
   const {

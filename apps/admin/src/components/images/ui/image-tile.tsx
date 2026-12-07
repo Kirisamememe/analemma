@@ -8,7 +8,7 @@ import { type DeliveryImages, toTileAspect } from "../logic/delivery-image";
 import { ImageTileBody } from "./image-tile-body";
 
 /** 画像のタイルに渡す値。 */
-type ImageTileProps = {
+type Props = {
   /** タイルの要素。 */
   ref?: Ref<HTMLLIElement> | undefined;
   /** 1枚の選択用に画像全体を見せるか。 */
@@ -58,7 +58,7 @@ export const ImageTile = ({
   isPending = false,
   date,
   linkRef,
-}: ImageTileProps): ReactNode => {
+}: Props): ReactNode => {
   const description = useId();
   const [smallest] = images;
 

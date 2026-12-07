@@ -6,7 +6,7 @@ import { Icon } from "@analemma/ui/primitives/graphics";
 import { TagPinContext } from "@/features/tags/hooks/tag-pin-context";
 import { useTranslate } from "@/i18n/use-translate";
 
-type TagPinButtonProps = {
+type Props = {
   /** タグの ID。 */
   id: string;
   /** タグの名前。 */
@@ -31,7 +31,7 @@ export const TagPinButton = ({
   onPin,
   onUnpin,
   onPinButtonRef,
-}: TagPinButtonProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const { isUpdating, pendingTagId } = useContext(TagPinContext);
   const isPinPending = pendingTagId === id;

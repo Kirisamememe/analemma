@@ -7,7 +7,7 @@ import type { ImageUpload } from "@/features/images/upload/logic/image-uploads";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 送る画像のカルーセルに渡す値。 */
-type UploadCarouselProps = {
+type Props = {
   /** 選択中の画像の状態と操作。 */
   children?: ReactNode;
   /** 送る画像の一覧。 */
@@ -24,7 +24,7 @@ export const UploadCarousel = ({
   uploads,
   selectedId,
   onSelect,
-}: UploadCarouselProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
 
   const images = uploads.map(({ id, file, previewUrl, status, progress }) => ({

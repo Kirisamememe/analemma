@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Cluster, Heading, Stack, Text } from "@analemma/ui/layout";
 
 /** 画面の見出しに渡す値。 */
-type PageHeaderProps = {
+type Props = {
   /** 画面の名前。 */
   title: ReactNode;
   /** 画面の補足。 */
@@ -20,7 +20,7 @@ export const PageHeader = ({
   title,
   description,
   actions,
-}: PageHeaderProps): ReactNode => (
+}: Props): ReactNode => (
   <Cluster align="start" gap={4} justify="between">
     <Stack gap={2}>
       <Heading level={1} variant="page-header">

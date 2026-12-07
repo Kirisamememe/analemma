@@ -36,7 +36,7 @@ type Target =
     >;
 
 /** 画像のタグを選ぶ欄に渡す値。 */
-type EditorProps = {
+type Props = {
   /** 変更する画像か、アップロード中の入力の保管先。 */
   target: Target;
   /** この画像のタグ。 */
@@ -62,7 +62,7 @@ export const ImageTagEditor = ({
   target,
   selected,
   isReadOnly = false,
-}: EditorProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const add = useRef<HTMLButtonElement>(null);
   const { api } = useAppContext();

@@ -7,7 +7,7 @@ import { useTranslate } from "@/i18n/use-translate";
 import type { ImageSummary } from "@/queries/images-query";
 
 /** 1枚の画像を選ぶ入力欄に渡す値。 */
-type ImageChoiceProps = {
+type Props = {
   /** この入力欄が選ぶ画像。 */
   image: ImageSummary;
   /** ページを読み込んだ後の focus の移動先。 */
@@ -15,7 +15,7 @@ type ImageChoiceProps = {
 };
 
 /** 一覧の1枚の画像を選ぶ、radio か checkbox の入力欄。 */
-export const ImageChoice = ({ image, focus }: ImageChoiceProps): ReactNode => {
+export const ImageChoice = ({ image, focus }: Props): ReactNode => {
   const t = useTranslate();
 
   const { checked, disabled, group, type, missing, included, onChange } =

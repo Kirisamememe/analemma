@@ -10,7 +10,7 @@ import type { ImageFieldActions } from "./image-field-actions";
 import { MediaLabel } from "@/components/images/ui/media-label";
 
 /** 画像を出す項目に渡す値。 */
-type ImageFieldPreviewProps = {
+type Props = {
   /** 項目の操作。 */
   actions: ImageFieldActions;
   /** 画像の名前。 */
@@ -54,7 +54,7 @@ export const ImageFieldPreview = ({
   srcSet,
   width,
   height,
-}: ImageFieldPreviewProps): ReactNode => {
+}: Props): ReactNode => {
   const { frame, hover, leave, press, reveal, blur, open } = useImageOverlay();
 
   return (

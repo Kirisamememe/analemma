@@ -10,7 +10,7 @@ import { useLocale, useTranslate } from "@/i18n/use-translate";
 type Values = Pick<ImageText, "title" | "description">;
 
 /** タイトルか説明の1つの欄に渡す値。 */
-type UploadTextFieldProps = {
+type Props = {
   /** 保存中で入力を保つか。 */
   isReadOnly: boolean;
   /** 管理者が書き換えた欄の新しい値を渡す先。 */
@@ -26,7 +26,7 @@ const UploadTextFieldContent = ({
   value,
   isReadOnly,
   onChange,
-}: UploadTextFieldProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const guide = createFieldGuide(t, useLocale());
   const Field = name === "title" ? TextField : TextArea;

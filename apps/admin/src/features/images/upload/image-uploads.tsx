@@ -20,7 +20,7 @@ import { UploadNotice } from "@/features/images/ui/upload/upload-notice";
 import { ManageTagsLink } from "@/features/tags/ui/manage-tags-link";
 import { useTranslate } from "@/i18n/use-translate";
 
-type ImageUploadsProps = {
+type Props = {
   /** 画像を見る画面への行き先を返す関数。 */
   imageHref: (id: string) => string;
   /** タグ管理画面の行き先。 */
@@ -28,10 +28,7 @@ type ImageUploadsProps = {
 };
 
 /** 画像一覧の見出しと、画像を追加する Dialog。 */
-export const ImageUploads = ({
-  imageHref,
-  manageHref,
-}: ImageUploadsProps): ReactNode => {
+export const ImageUploads = ({ imageHref, manageHref }: Props): ReactNode => {
   const t = useTranslate();
 
   const dialog = useUploadDialog();

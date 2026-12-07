@@ -11,7 +11,7 @@ import { ActionListRow } from "@/components/action-list/ui/action-list-row";
 import { useTranslate } from "@/i18n/use-translate";
 import type { Tag } from "@/queries/tags-query";
 
-type TagRowProps = Pick<Tag, "id" | "name" | "imageCount" | "pinned"> & {
+type Props = Pick<Tag, "id" | "name" | "imageCount" | "pinned"> & {
   /** この行の編集・確認を始める操作。 */
   onEdit: (edit: TagEdit) => void;
   /** 普通のタグを固定する操作。 */
@@ -33,7 +33,7 @@ const TagRowContent = ({
   onEdit,
   onPin,
   onUnpin,
-}: TagRowProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
 
   const usage = formatTagUsage({

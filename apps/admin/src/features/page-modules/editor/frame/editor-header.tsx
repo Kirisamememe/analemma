@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/page-header/ui/page-header";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 編集画面の見出しに渡す値。 */
-type EditorHeaderProps = {
+type Props = {
   /** 編集するページモジュールと種類。 */
   pageProps: PageModuleEditorProps;
   /** 削除の確認を開いたときと閉じたときに呼ぶ関数。 */
@@ -21,7 +21,7 @@ export const EditorHeader = ({
   pageProps: props,
   onDeleteOpen,
   save,
-}: EditorHeaderProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
 
   return (

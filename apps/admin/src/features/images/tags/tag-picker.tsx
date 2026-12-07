@@ -13,7 +13,7 @@ import { TagSuggestion } from "@/components/tags/ui/tag-suggestion";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 画像に付けるタグの候補と操作。 */
-type TagPickerProps = {
+type Props = {
   /** server が返す順に並べた候補。 */
   tags: readonly AttachedTag[];
   /** 画像に付いているタグ。 */
@@ -33,7 +33,7 @@ export const TagPicker = ({
   isDisabled,
   onChange,
   onCreate,
-}: TagPickerProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const [query, setQuery] = useState("");
   const search = useRef<HTMLInputElement>(null);

@@ -19,7 +19,7 @@ import { revokeDeployToken } from "@/features/deploy-tokens/queries/revoke-deplo
 import { useTranslate } from "@/i18n/use-translate";
 
 /** デプロイ用のトークンを取り消す Dialog に渡す値。 */
-type RevokeDeployTokenDialogProps = {
+type Props = {
   /** 開いているか。 */
   isOpen: boolean;
   /** 取り消すトークン。 */
@@ -33,7 +33,7 @@ export const RevokeDeployTokenDialog = ({
   isOpen,
   token,
   onClose,
-}: RevokeDeployTokenDialogProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const showToast = useShowToast();
   const failure = useFailureToast();

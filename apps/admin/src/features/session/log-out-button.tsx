@@ -6,13 +6,13 @@ import type { useLogOut } from "@/features/session/hooks/use-log-out";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** ログアウトのボタンに渡す値。 */
-type LogOutButtonProps = {
+type Props = {
   /** ログアウトの状態と操作。 */
   logOut: Pick<ReturnType<typeof useLogOut>, "isPending" | "mutate">;
 };
 
 /** 今のセッションからログアウトするボタン。 */
-export const LogOutButton = ({ logOut }: LogOutButtonProps): ReactNode => {
+export const LogOutButton = ({ logOut }: Props): ReactNode => {
   const t = useTranslate();
 
   return (

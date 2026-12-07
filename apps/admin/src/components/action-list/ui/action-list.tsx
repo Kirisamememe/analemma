@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Stack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 
-type ActionListProps = {
+type Props = {
   /** 一覧か、一覧とその先頭の操作を囲む箱か。 */
   as?: "div" | "ul";
   /** 枠付きのカードを並べる一覧か。 */
@@ -17,7 +17,7 @@ export const ActionList = ({
   as = "ul",
   card = false,
   children,
-}: ActionListProps): ReactNode => (
+}: Props): ReactNode => (
   <Stack as={as} className={merge(!card && "md:gap-4")} gap={card ? 2 : 8}>
     {children}
   </Stack>

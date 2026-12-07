@@ -6,7 +6,7 @@ import { LoadingState } from "@/components/states/ui/loading-state";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 取得の結果に合わせて出し分ける欄に渡す値。 */
-type QueryContentProps<Data> = {
+type Props<Data> = {
   /** server のデータを読んだ結果。 */
   query: ApiQueryResult<Data>;
   /** 読み込む中身の形(読み込み中の骨組みの形)。 */
@@ -32,7 +32,7 @@ export const QueryContent = <Data,>({
   retryRef,
   level,
   children,
-}: QueryContentProps<Data>): ReactNode => {
+}: Props<Data>): ReactNode => {
   const t = useTranslate();
 
   if (query._tag === "Loading") {

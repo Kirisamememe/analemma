@@ -3,7 +3,7 @@ import type { ReactNode, Ref } from "react";
 import { Cluster } from "@analemma/ui/layout";
 
 /** 画像の行に渡す値。 */
-type ImageRowsProps = {
+type Props = {
   /** 条件に合う画像を読み込んでいるか。 */
   busy?: boolean | undefined;
   /** 一覧のアクセシブルな名前。 */
@@ -20,7 +20,7 @@ export const ImageRows = ({
   label,
   listRef,
   children,
-}: ImageRowsProps): ReactNode => (
+}: Props): ReactNode => (
   <Cluster
     align="stretch"
     aria-busy={busy}

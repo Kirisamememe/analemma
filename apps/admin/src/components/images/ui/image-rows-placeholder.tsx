@@ -21,15 +21,13 @@ const PLACEHOLDERS = [
 ] as const;
 
 /** 画像の骨組みに渡す値。 */
-type ImageRowsPlaceholderProps = {
+type Props = {
   /** 読み込んでいることを伝える文言。 */
   label: string;
 };
 
 /** 一覧を読み込む間に、画像の形の灰色の枠を並べる骨組み。 */
-export const ImageRowsPlaceholder = ({
-  label,
-}: ImageRowsPlaceholderProps): ReactNode => (
+export const ImageRowsPlaceholder = ({ label }: Props): ReactNode => (
   <LoadingState layout="custom" label={label}>
     <Cluster
       align="stretch"

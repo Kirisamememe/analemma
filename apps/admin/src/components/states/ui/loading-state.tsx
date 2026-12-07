@@ -8,7 +8,7 @@ import { Skeleton } from "@analemma/ui/primitives/graphics";
 const ROWS = [0, 1, 2] as const;
 
 /** 読み込み中の欄に渡す値。 */
-type LoadingStateProps = {
+type Props = {
   /** 読み込んでいることを伝える文言。 */
   label: string;
 } & (
@@ -25,7 +25,7 @@ type LoadingStateProps = {
 );
 
 /** 中身の形をなぞる骨組みで、読み込んでいることを伝える欄。 */
-export const LoadingState = (props: LoadingStateProps): ReactNode => {
+export const LoadingState = (props: Props): ReactNode => {
   if (props.layout === "media") {
     return (
       <div

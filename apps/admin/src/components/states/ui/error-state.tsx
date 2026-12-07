@@ -15,7 +15,7 @@ const LAYOUTS = {
 } as const;
 
 /** 読み込めなかった欄に渡す値。 */
-type ErrorStateProps = {
+type Props = {
   /** 何を読み込めなかったかを伝える見出し。 */
   title: string;
   /** 次にすることの補足(既定は接続を確かめて試し直すこと)。 */
@@ -41,7 +41,7 @@ export const ErrorState = ({
   isRetrying,
   onRetry,
   retryRef,
-}: ErrorStateProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const failedRetries = useFailedRetries(isRetrying);
 

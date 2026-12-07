@@ -19,7 +19,7 @@ import { LoadingState } from "@/components/states/ui/loading-state";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 編集の画面に渡す値。 */
-type EditPageModuleSectionProps = {
+type Props = {
   /** 編集するページモジュールの ID。 */
   id: string;
   /** 削除できたときに呼ぶ関数。 */
@@ -27,10 +27,7 @@ type EditPageModuleSectionProps = {
 };
 
 /** ページモジュールと種類の定義を読んで編集するフォームを出す。 */
-export const EditPageModuleSection = ({
-  id,
-  onDeleted,
-}: EditPageModuleSectionProps): ReactNode => {
+export const EditPageModuleSection = ({ id, onDeleted }: Props): ReactNode => {
   const { api } = useAppContext();
   const t = useTranslate();
 

@@ -68,7 +68,7 @@ export type ImageFieldState =
       readonly badge: MessageKey | undefined;
     };
 
-type ImageFieldPanelProps = {
+type Props = {
   /** 項目のラベル。 */
   label: string;
   /** 必須の項目か。 */
@@ -103,7 +103,7 @@ export const ImageFieldPanel = ({
   retryRef = null,
   onChoose,
   onRemove,
-}: ImageFieldPanelProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const selected = state._tag !== "Empty";
 
