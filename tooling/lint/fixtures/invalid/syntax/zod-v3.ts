@@ -18,3 +18,19 @@ export const mergedSchema = z
   .object({ a: z.string() })
   .passthrough()
   .merge(z.object({ b: z.string() }));
+
+/** strictObject・looseObject 起点の merge。 */
+export const strictAndLooseMerge = [
+  z.strictObject({ a: z.string() }).merge(z.object({ b: z.string() })),
+  z.looseObject({ a: z.string() }).merge(z.object({ b: z.string() })),
+];
+
+const baseObject = z.object({ id: z.uuid() });
+const baseString = z.string();
+
+/** 同一ファイル内の変数経由での zod 3 呼び出し。 */
+export const viaVariable = [
+  baseObject.strict(),
+  baseObject.merge(z.object({ name: z.string() })),
+  baseString.email(),
+];

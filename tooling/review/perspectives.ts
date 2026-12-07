@@ -41,19 +41,34 @@ export type Reviewer =
   | AgyReviewer
   | ClaudeReviewer;
 
-/** レビューの観点。 */
-export type Perspective = {
+/** 観点に共通の項目。 */
+type PerspectiveBase = {
   /** `--perspective` に渡す名前で、prompt のファイルの名前。 */
   readonly id: string;
   /** 観点の名前。 */
   readonly label: string;
-  /** 固定のレビュー担当。 */
-  readonly reviewer?: Reviewer;
-  /** `--reviewer` で選べる名前ごとのレビュー担当。 */
-  readonly reviewers?: Readonly<Record<string, Reviewer>>;
   /** 同じブランチを、この観点でレビューできる回数。 */
   readonly maxRounds: number;
 };
+
+/** 固定のモデルで流す観点。 */
+type FixedPerspective = PerspectiveBase & {
+  /** 固定のレビュー担当。 */
+  readonly reviewer: Reviewer;
+  /** 選択式でないこと。 */
+  readonly reviewers?: undefined;
+};
+
+/** `--reviewer` でモデルを選ぶ観点。 */
+type SelectablePerspective = PerspectiveBase & {
+  /** 固定でないこと。 */
+  readonly reviewer?: undefined;
+  /** `--reviewer` で選べる名前ごとのレビュー担当。 */
+  readonly reviewers: Readonly<Record<string, Reviewer>>;
+};
+
+/** レビューの観点。 */
+export type Perspective = FixedPerspective | SelectablePerspective;
 
 const SOL: CodexReviewer = {
   runner: "codex",

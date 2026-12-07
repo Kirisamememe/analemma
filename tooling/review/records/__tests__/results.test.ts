@@ -25,6 +25,17 @@ describe("次の回を決めること", () => {
   });
 
   test("この観点の結果の、一番大きい番号の次にすること", () => {
+    const threeRounds = { ...UI, maxRounds: 3 };
+
+    expect(
+      decideNextRound({
+        perspective: threeRounds,
+        files: ["ui-2.md", "ui-1.md"],
+      }),
+    ).toEqual({ _tag: "Next", round: 3 });
+    expect(
+      decideNextRound({ perspective: threeRounds, files: ["ui-2.md"] }),
+    ).toEqual({ _tag: "Next", round: 3 });
     expect(decideNextRound({ perspective: UI, files: ["ui-1.md"] })).toEqual({
       _tag: "Next",
       round: 2,
@@ -52,6 +63,12 @@ describe("次の回を決めること", () => {
       decideNextRound({
         perspective: UI,
         files: ["ui-1.md", "ui-2.md"],
+      }),
+    ).toEqual({ _tag: "Exhausted", rounds: 2 });
+    expect(
+      decideNextRound({
+        perspective: UI,
+        files: ["ui-2.md"],
       }),
     ).toEqual({ _tag: "Exhausted", rounds: 2 });
     expect(

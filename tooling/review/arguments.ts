@@ -85,10 +85,6 @@ const resolveReviewer = (
     return `「${perspective.label}」の観点はモデルが固定のため、--reviewer は指定できません。`;
   }
 
-  if (perspective.reviewer === undefined) {
-    return `「${perspective.label}」の観点にレビュー担当が設定されていません。`;
-  }
-
   return perspective.reviewer;
 };
 

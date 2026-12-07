@@ -129,7 +129,7 @@ describe("レビューのコマンドを組み立てること", () => {
     });
   });
 
-  test("Claude Code は、読み取り専用のツールだけを有効にしてコミットの中身のフォルダから流し、prompt を標準入力から読んで結果を標準出力に出すこと", () => {
+  test("Claude Code は、読み取り専用のツールだけを有効にして作業フォルダの hook を無効にし、prompt を標準入力から読んで結果を標準出力に出すこと", () => {
     expect(
       buildReviewCommand({
         reviewer: { runner: "claude", model: "opus", effort: "high" },
@@ -147,6 +147,10 @@ describe("レビューのコマンドを組み立てること", () => {
         "dontAsk",
         "--tools",
         "Read,Glob,Grep",
+        "--setting-sources",
+        "user",
+        "--settings",
+        '{"disableAllHooks":true}',
         "--add-dir",
         PATHS.context,
         "--output-format",

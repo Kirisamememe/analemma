@@ -21,31 +21,53 @@ const ZOD_STRING_V3_METHODS = new Set([
 
 const ZOD_OBJECT_V3_METHODS = new Set(["strict", "passthrough", "merge"]);
 
+const ZOD_OBJECT_FACTORIES = new Set(["object", "strictObject", "looseObject"]);
+
 const isZodSource = (node) =>
   node.source?.type === "Literal" &&
   (node.source.value === "zod" || node.source.value === "zod/v4");
 
-const rootCallOf = (node) => {
+const rootExpressionOf = (node) => {
   let current = node;
 
   while (
     current?.type === "CallExpression" &&
     current.callee?.type === "MemberExpression" &&
-    current.callee.object?.type === "CallExpression"
+    (current.callee.object?.type === "CallExpression" ||
+      current.callee.object?.type === "Identifier")
   ) {
+    if (
+      current.callee.object.type === "Identifier" &&
+      current.callee.property?.type === "Identifier" &&
+      (current.callee.property.name === "string" ||
+        ZOD_OBJECT_FACTORIES.has(current.callee.property.name))
+    ) {
+      return current;
+    }
+
     current = current.callee.object;
   }
 
-  return current?.type === "CallExpression" ? current : undefined;
+  return current;
 };
 
-const zodOriginOf = (call, bindings) => {
-  const { callee } = call;
+const originOfExpression = (node, state) => {
+  const root = rootExpressionOf(node);
+
+  if (root === undefined || root === null) return undefined;
+
+  if (root.type === "Identifier") {
+    return state.variables.get(root.name);
+  }
+
+  if (root.type !== "CallExpression") return undefined;
+
+  const { callee } = root;
 
   if (callee?.type === "Identifier") {
-    if (bindings.string.has(callee.name)) return "string";
+    if (state.bindings.string.has(callee.name)) return "string";
 
-    if (bindings.object.has(callee.name)) return "object";
+    if (state.bindings.object.has(callee.name)) return "object";
 
     return undefined;
   }
@@ -54,12 +76,12 @@ const zodOriginOf = (call, bindings) => {
     callee?.type === "MemberExpression" &&
     !callee.computed &&
     callee.object?.type === "Identifier" &&
-    bindings.namespaces.has(callee.object.name) &&
+    state.bindings.namespaces.has(callee.object.name) &&
     callee.property?.type === "Identifier"
   ) {
     if (callee.property.name === "string") return "string";
 
-    if (callee.property.name === "object") return "object";
+    if (ZOD_OBJECT_FACTORIES.has(callee.property.name)) return "object";
   }
 
   return undefined;
@@ -74,13 +96,16 @@ const rule = {
     },
     schema: [],
   },
-  /** import と呼び出しを走査する。 */
+  /** import・変数宣言・呼び出しを走査する。 */
   create: (context) => {
-    const bindings = {
-      namespaces: new Set(),
-      string: new Set(),
-      object: new Set(),
-      nativeEnum: new Set(),
+    const state = {
+      bindings: {
+        namespaces: new Set(),
+        string: new Set(),
+        object: new Set(),
+        nativeEnum: new Set(),
+      },
+      variables: new Map(),
     };
 
     const collectImport = (node) => {
@@ -95,18 +120,30 @@ const rule = {
           specifier.type === "ImportNamespaceSpecifier" ||
           specifier.type === "ImportDefaultSpecifier"
         ) {
-          bindings.namespaces.add(local);
+          state.bindings.namespaces.add(local);
         } else if (specifier.type === "ImportSpecifier") {
           const imported = specifier.imported?.name;
 
-          if (imported === "z") bindings.namespaces.add(local);
+          if (imported === "z") state.bindings.namespaces.add(local);
 
-          if (imported === "string") bindings.string.add(local);
+          if (imported === "string") state.bindings.string.add(local);
 
-          if (imported === "object") bindings.object.add(local);
+          if (imported !== undefined && ZOD_OBJECT_FACTORIES.has(imported)) {
+            state.bindings.object.add(local);
+          }
 
-          if (imported === "nativeEnum") bindings.nativeEnum.add(local);
+          if (imported === "nativeEnum") state.bindings.nativeEnum.add(local);
         }
+      }
+    };
+
+    const collectVariable = (node) => {
+      if (node.id?.type !== "Identifier" || node.init === null) return;
+
+      const origin = originOfExpression(node.init, state);
+
+      if (origin !== undefined) {
+        state.variables.set(node.id.name, origin);
       }
     };
 
@@ -115,7 +152,7 @@ const rule = {
 
       if (
         callee?.type === "Identifier" &&
-        bindings.nativeEnum.has(callee.name)
+        state.bindings.nativeEnum.has(callee.name)
       ) {
         context.report({
           node,
@@ -139,7 +176,7 @@ const rule = {
       if (
         method === "nativeEnum" &&
         callee.object?.type === "Identifier" &&
-        bindings.namespaces.has(callee.object.name)
+        state.bindings.namespaces.has(callee.object.name)
       ) {
         context.report({
           node,
@@ -150,11 +187,7 @@ const rule = {
         return;
       }
 
-      const root = rootCallOf(callee.object);
-
-      if (root === undefined) return;
-
-      const origin = zodOriginOf(root, bindings);
+      const origin = originOfExpression(callee.object, state);
 
       if (origin === "string" && ZOD_STRING_V3_METHODS.has(method)) {
         context.report({
@@ -175,6 +208,7 @@ const rule = {
 
     return {
       ImportDeclaration: collectImport,
+      VariableDeclarator: collectVariable,
       CallExpression: checkCall,
     };
   },

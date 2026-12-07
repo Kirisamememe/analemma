@@ -4,15 +4,10 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import {
   buildReviewCommand,
   chooseCursorModel,
-  type CursorCall,
+  type ResolvedReviewer,
   type ReviewPaths,
 } from "./commands";
-import type {
-  AgyReviewer,
-  ClaudeReviewer,
-  CodexReviewer,
-  CursorReviewer,
-} from "./perspectives";
+import type { Reviewer } from "./perspectives";
 import { readVerdict } from "./records/results";
 import type { TrialEnd } from "./records/trials";
 
@@ -40,8 +35,8 @@ const execute = ({ args, command, cwd, input }: Invocation) =>
 
 /** 観点に割り当てたモデルのうち、使えるものを選ぶ。 */
 export const chooseReviewer = (
-  reviewer: CodexReviewer | CursorReviewer | AgyReviewer | ClaudeReviewer,
-): CodexReviewer | CursorCall | AgyReviewer | ClaudeReviewer | string => {
+  reviewer: Reviewer,
+): ResolvedReviewer | string => {
   if (reviewer.runner !== "cursor") {
     return reviewer;
   }
@@ -65,7 +60,7 @@ export const chooseReviewer = (
 /** 外の CLI で流すレビュー。 */
 type ExternalReview = {
   /** レビューを流すものとモデル。 */
-  readonly reviewer: CodexReviewer | CursorCall | AgyReviewer | ClaudeReviewer;
+  readonly reviewer: ResolvedReviewer;
   /** 外の CLI に渡す場所。 */
   readonly paths: ReviewPaths;
   /** 外の CLI の出力を書くファイル。 */

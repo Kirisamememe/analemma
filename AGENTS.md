@@ -78,11 +78,13 @@
 
 - **アーキテクチャ設計レビューの担当モデル**:実装を担当するエージェントに応じて次から選ぶ。
 
-  | 実装担当エージェント | レビュー担当                                                                                            |
-  | -------------------- | ------------------------------------------------------------------------------------------------------- |
-  | Claude Code          | Claude Code のサブエージェント(Opus 5.5 xhigh)または `--reviewer neon`(`gemini-4-neon-high`)            |
-  | Codex                | `--reviewer astra`(Codex `gpt-6.2-astra` xhigh)                                                         |
-  | Antigravity          | Antigravity のサブエージェント(`gemini-4-neon-high`)または `--reviewer opus`(Claude Code Opus 5.5 high) |
+  | 実装担当エージェント | レビュー担当                                                                                                            |
+  | -------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+  | Claude Code          | Claude Code のサブエージェント(Opus 5.5 xhigh)、`--reviewer opus-xhigh`、または `--reviewer neon`(`gemini-4-neon-high`) |
+  | Codex                | `--reviewer astra`(Codex `gpt-6.2-astra` xhigh)                                                                         |
+  | Antigravity          | Antigravity のサブエージェント(`gemini-4-neon-high`)または `--reviewer opus`(Claude Code Opus 5.5 high)                 |
+
+  サブエージェントで流す場合は、同一 PR の1回目と2回目で `bun run review` と混在させない。サブエージェントには `tooling/review/prompts/architecture.md`・`common.md`・各 `DECISIONS.md` の「割り切ったこと」・`git diff origin/<base>...HEAD` を渡し、全指摘と採否はユーザーへの報告および PR 本文最上部の「## アーキテクチャ設計レビューの報告」に記録する(`bun run review:decide` は `bun run review` で `.private/reviews/` に書き出した結果に使う)。
 
 - **アーキテクチャ設計レビューの全指摘報告**:アーキテクチャ設計レビューで指摘が出た場合は、重要度(低・実害無しを含む)を問わず**全件を必ずユーザーに報告する**。1回目の指摘のうち妥当なものを修正したうえで、全指摘・理由(根拠)・実装担当エージェント自身の判断をユーザーに報告し、問題なければ2回目のレビューへ進む(指摘0件の `VERDICT: LGTM` ならそのまま進めてよい)。PR 本文の最上部(`## 概要` の直後)の「## アーキテクチャ設計レビューの報告」にも、全指摘・理由・実装担当の判断を一覧で載せる。
 - **通常レビューでのアクセシビリティ指摘の絶対禁止**:`accessibility` 以外の通常レビューでは、アクセシビリティ周り(特にフォーカス管理・フォーカス移動・キーボード操作・ショートカット・ARIA 属性・スクリーンリーダー対応)の指摘を絶対禁止とする。
