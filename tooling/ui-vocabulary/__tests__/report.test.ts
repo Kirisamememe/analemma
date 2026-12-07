@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
-import { findNarrowEntries, placeOf } from "../report";
+import {
+  findChangedRows,
+  findNarrowEntries,
+  formatRows,
+  placeOf,
+  type VocabularyRow,
+} from "../report";
 
 describe("使う所の単位", () => {
   test("管理画面の features・components・routes は、その下のフォルダを単位にすること", () => {
@@ -97,5 +103,44 @@ describe("使う所が狭い語彙を選ぶこと", () => {
       "--color-unused",
       'Button size="sm"',
     ]);
+  });
+});
+
+const row = (name: string, places: readonly string[]): VocabularyRow => ({
+  kind: "variant",
+  name,
+  places,
+});
+
+describe("変更で増えた行を選ぶこと", () => {
+  test("新しく足した行と、使う所が変わった行を選び、変わらない行は選ばないこと", () => {
+    expect(
+      findChangedRows(
+        [row("A", []), row("B", ["features/images"])],
+        [
+          row("A", []),
+          row("B", ["features/tags"]),
+          row("C", ["features/images"]),
+        ],
+      ),
+    ).toEqual([row("B", ["features/tags"]), row("C", ["features/images"])]);
+  });
+});
+
+describe("表にすること", () => {
+  test("種類・語彙・使う所の列で書き、使う所が無い行はそう書くこと", () => {
+    expect(
+      formatRows([
+        { kind: "variant", name: 'Button size="sm"', places: ["features/a"] },
+        { kind: "token", name: "--color-unused", places: [] },
+      ]),
+    ).toBe(
+      [
+        "| 種類 | 語彙 | 使う所 |",
+        "| --- | --- | --- |",
+        '| props の値 | `Button size="sm"` | `features/a` |',
+        "| token | `--color-unused` | どこにも無い |",
+      ].join("\n"),
+    );
   });
 });

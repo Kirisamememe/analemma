@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 
 import { findMainCheckout } from "../structure/private-name-list";
+import { describeVocabularyChanges } from "../ui-vocabulary/analyze";
 import { parseReviewArguments, type ReviewArguments } from "./arguments";
 import { chooseReviewer, runExternalReview } from "./external-review";
 import { buildPrompt, type Rereview, type TradeOffSection } from "./prompt";
@@ -207,7 +208,7 @@ const collectTradeOffs = ({
 // レビューを流す
 // ----------------------------------------
 
-const review = (request: ReviewArguments): number => {
+const review = async (request: ReviewArguments): Promise<number> => {
   const { base, perspective } = request;
   const pinned = pinRange(repoRoot, request);
 
@@ -266,6 +267,14 @@ const review = (request: ReviewArguments): number => {
     return 1;
   }
 
+  const uiVocabulary =
+    perspective.id === "architecture"
+      ? await describeVocabularyChanges(repoRoot, {
+          base: git("merge-base", pinned.base, pinned.head).trim(),
+          head: pinned.head,
+        })
+      : undefined;
+
   const workspace = prepareWorkspace(pinned);
   const round = { perspective: perspective.id, round: next.round };
   const trial = nextTrial({ perspective, round: next.round, files });
@@ -297,6 +306,7 @@ const review = (request: ReviewArguments): number => {
     rules: readPrompt("common"),
     tradeOffs: collectTradeOffs({ head: pinned.head, tree: workspace.tree }),
     rereview,
+    uiVocabulary,
   });
 
   writeFileSync(`${name}.prompt.md`, prompt);
@@ -347,5 +357,5 @@ if (parsed._tag === "Invalid") {
   report(`${parsed.problem}\n${USAGE}`);
   process.exitCode = 2;
 } else {
-  process.exitCode = review(parsed);
+  process.exitCode = await review(parsed);
 }

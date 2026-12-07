@@ -68,3 +68,33 @@ export const findNarrowEntries = (
     )
     .toSorted((left, right) => keyOf(left).localeCompare(keyOf(right)));
 };
+
+const rowKey = (row: VocabularyRow): string =>
+  `${keyOf(row)}\t${row.places.join(",")}`;
+
+const KIND_LABELS: Record<VocabularyKind, string> = {
+  variant: "props の値",
+  utility: "utility",
+  token: "token",
+};
+
+/** 比べる先にだけある行(足した語彙と、使う所が変わった語彙)を選ぶ。 */
+export const findChangedRows = (
+  before: readonly VocabularyRow[],
+  after: readonly VocabularyRow[],
+): VocabularyRow[] => {
+  const previous = new Set(before.map((row) => rowKey(row)));
+
+  return after.filter((row) => !previous.has(rowKey(row)));
+};
+
+/** 行を Markdown の表にする。 */
+export const formatRows = (rows: readonly VocabularyRow[]): string =>
+  [
+    "| 種類 | 語彙 | 使う所 |",
+    "| --- | --- | --- |",
+    ...rows.map(
+      ({ kind, name, places }) =>
+        `| ${KIND_LABELS[kind]} | \`${name}\` | ${places.length === 0 ? "どこにも無い" : `\`${places.join("`・`")}\``} |`,
+    ),
+  ].join("\n");

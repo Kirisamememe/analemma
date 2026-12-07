@@ -178,3 +178,27 @@ describe("2回目からの prompt を組み立てること", () => {
     expect(buildPrompt(MATERIAL)).not.toContain("## 前の回");
   });
 });
+
+describe("ui の語彙の使われ方を添えること", () => {
+  const TABLE =
+    '| 種類 | 語彙 | 使う所 |\n| --- | --- | --- |\n| props の値 | `Button size="row"` | `features/images` |';
+
+  test("表を、前の回の後、「割り切ったこと」の前に、読み方と一緒に置くこと", () => {
+    const prompt = buildPrompt({ ...MATERIAL, uiVocabulary: TABLE });
+
+    const order = [
+      "## 見ない範囲",
+      "## ui の語彙の使われ方",
+      "## 割り切ったこと",
+    ].map((heading) => prompt.indexOf(`\n${heading}\n`));
+
+    expect(order.every((index) => index > 0)).toBe(true);
+    expect(order).toEqual(order.toSorted((left, right) => left - right));
+    expect(prompt).toContain(`${TABLE}\n\n## 割り切ったこと`);
+    expect(prompt).toContain("`bun run ui-vocabulary` が数えたもの");
+  });
+
+  test("表が無ければ、節を書かないこと", () => {
+    expect(buildPrompt(MATERIAL)).not.toContain("## ui の語彙の使われ方");
+  });
+});

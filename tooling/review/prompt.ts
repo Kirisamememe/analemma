@@ -64,6 +64,8 @@ export type PromptMaterial = {
   readonly tradeOffs: readonly TradeOffSection[];
   /** 2回目からのレビューの材料。 */
   readonly rereview?: Rereview | undefined;
+  /** ui の語彙のうち、変更で1か所だけで使うか、どこでも使わなくなったものの表。 */
+  readonly uiVocabulary?: string | undefined;
 };
 
 const code = (text: string): string => `\`${text}\``;
@@ -102,6 +104,17 @@ const rereviewSection = (
     rules.trim(),
   ].join("\n");
 
+const uiVocabularySection = (table: string): string =>
+  [
+    "## ui の語彙の使われ方",
+    "",
+    "ui の package の語彙(部品の props の値・utility・token)のうち、このブランチの変更で、使う所が ui の package の外の1か所だけになったものと、どこでも使わなくなったもの(`bun run ui-vocabulary` が数えたもの)。使う所は、管理画面の `features/<名前>`・`components/<名前>`・`routes/<名前>` と、ui の package を単位に数える。",
+    "",
+    "1か所だけで使う語彙は、その1か所の都合を ui の package に持ち込んでいないかを、どこでも使わない語彙は、使わない選択肢を残していないかを見る手がかりにする。表にあることだけでは指摘にせず、汎用の部品の語彙として ui の package に置く理由があるかで判断する。",
+    "",
+    table,
+  ].join("\n");
+
 /** 観点ごとの prompt に、読むものと「割り切ったこと」を添えて、prompt を組み立てる。 */
 export const buildPrompt = ({
   base,
@@ -114,6 +127,7 @@ export const buildPrompt = ({
   rules,
   scope,
   tradeOffs,
+  uiVocabulary,
 }: PromptMaterial): string => {
   const target =
     headBranch === undefined
@@ -145,6 +159,9 @@ export const buildPrompt = ({
     ...(rereview === undefined
       ? []
       : [rereviewSection(rereview, headCommit), ""]),
+    ...(uiVocabulary === undefined
+      ? []
+      : [uiVocabularySection(uiVocabulary), ""]),
     tradeOffSection(tradeOffs),
     "",
     rules.trim(),

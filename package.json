@@ -20,6 +20,7 @@
     "test:storybook": "bun --cwd=apps/storybook run test",
     "review": "bun tooling/review/review.ts",
     "review:decide": "bun tooling/review/records/decide.ts",
+    "ui-vocabulary": "bun tooling/ui-vocabulary/ui-vocabulary.ts",
     "visual-diff": "bun tooling/visual-diff/visual-diff.ts",
     "storybook": "bun --cwd=apps/storybook run storybook",
     "prepare": "bun tooling/git-hooks/install.ts"
@@ -30,6 +31,7 @@
     "@commitlint/config-conventional": "21.2.4",
     "@commitlint/types": "21.2.3",
     "@stylistic/eslint-plugin": "6.0.1",
+    "@tailwindcss/node": "4.3.5",
     "@types/bun": "1.4.5",
     "@types/pngjs": "6.0.5",
     "eslint-plugin-better-tailwindcss": "4.11.0",
@@ -41,6 +43,7 @@
     "pixelmatch": "8.0.0",
     "playwright-core": "1.64.0",
     "pngjs": "7.0.0",
+    "tailwindcss": "4.3.5",
     "tsrs": "7.1.0-beta.tsrs4",
     "typescript": "7.1.0-beta"
   },

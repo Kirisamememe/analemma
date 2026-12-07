@@ -357,11 +357,13 @@ GitHub Actions の workflow を、`.github/workflows/` に2つ置く。job の�
 
 ## ui の語彙の一覧
 
-`tooling/ui-vocabulary/` で、ui の package の語彙(部品の props のうち文字列から選ぶものの値・`@utility` で足した utility・theme の token)ごとに、使う所を数え、使う所が ui の package の外の1か所だけの語彙と、どこでも使わない語彙を表にする。1か所の画面の都合を ui の package に足したかは、どの値を足すかの設計の判断で、lint では止められない。そのため、アーキテクチャの観点のレビューに、数えた結果を添えて判断させる。
+`bun run ui-vocabulary`(`tooling/ui-vocabulary/`)が、ui の package の語彙(部品の props のうち文字列から選ぶものの値・`@utility` で足した utility・theme の token)ごとに、使う所を数え、使う所が ui の package の外の1か所だけの語彙と、どこでも使わない語彙を表にする。1か所の画面の都合を ui の package に足したかは、どの値を足すかの設計の判断で、lint では止められない。そのため、アーキテクチャの観点のレビューに、数えた結果を添えて判断させる。
 
 - **使う所の単位**:管理画面の `features/<名前>`・`components/<名前>`・`routes/<名前>`(`src/` の直下のファイルとフォルダは、その名前)と、ui の package 全体。同じ feature の中の複数のファイルで使っても、1か所と数える。ui の package の中だけで使う語彙は、部品を中で組み合わせるためのものなので、表に出さない。
+- **レビューに添えるのは増えた行だけ**:`architecture` の観点では、base と head の分かれ目(merge-base)と head の両方を数え、head で増えた行(足した語彙と、使う所が変わった語彙)だけを prompt に添える。ui の package と管理画面に変更が無ければ数えない。今ある語彙を全部並べると100行を超え、ブランチの変更と関係の無い行が判断を埋もれさせる。全部の一覧は、`--base` を付けずに流すと出る。
 - **コミットの中身を数える**:作業ツリーではなく、`git ls-tree` と `git cat-file` でコミットの中身を読む。レビューの材料と同じく、どの worktree から流しても同じ結果になる。テスト・story・`testing/`・`specimens/` は、画面が使う所ではないので数えない。
 - **props の値**:ui の package の `.tsx` が export する、大文字で始まる arrow function の部品の、1つ目の引数の型から、文字列の union の props を読む(型の別名・import・re-export・交差・union をたどる)。分割代入で書いた省いたときの値と、判別共用体のうち省ける側の唯一の値(`as?: "div"`)は、省くと使われるので語彙にしない。JSX の属性に書いた文字列と、`{}` の中の文字列を使ったと数える。受け取った値をそのまま渡す(`size={size}`)ときは、そのファイルの中の、渡せる文字列をすべて使ったと見なす。
+- **utility と token**:Tailwind CSS の design system(`@tailwindcss/node` の `__unstable__loadDesignSystem`)に ui の CSS を読ませ、ソースの文字列を空白で区切った候補を CSS にして、`var()` で読む token を数える。breakpoint と container query の variant は、CSS に値が書き込まれて `var()` が残らないので、variant の名前から token を足す。token が参照する token も、同じ所で使ったと数える。class を使わずに CSS が読む token(base の layer など)は、ui の package で使ったと数える。名前に `__unstable__` が付く API なので、Tailwind CSS のバージョンを固定し、振る舞いをテストで確かめる。
 
 ## 割り切ったこと
 
@@ -386,3 +388,5 @@ GitHub Actions の workflow を、`.github/workflows/` に2つ置く。job の�
 - **初めての push の後に増えた行**:pre-push は、ブランチを初めて push するときにだけ行数を確かめる。小さいうちに push したブランチを、後から大きくして PR を作ると、PR を作る前の上限(500行)では止まらない。push のたびに確かめるのは、やりすぎと決めた(ユーザーが決めた)。800行を超えた分は CI が止め、500行は、PR を作る前に手元のコマンドで確かめる。
 - **別ファイルから import した zod スキーマ変数経由の zod 3 構文**:`no-zod-v3-syntax` は型情報を持たない AST ルールのため、同一ファイル内の `z.object()` / `z.string()` 起点のチェーンと変数宣言だけを追跡し、別ファイルから import したスキーマ変数経由の `.merge()` 等は追わない。型情報を伴う追跡は自作 JS プラグインの範囲を超えるため受け入れる。
 - **ui の語彙の一覧が見ない props**:文字列の union でない props(数値・真偽値・`ReactNode`)と、`tv` の variants を部品の外から直に呼ぶ使い方は数えない。変数に入れてから渡した props の値は、ファイルの中に同じ文字列があれば使ったと見なすので、使わない値を使ったと数えることがある。表はレビューの手がかりで、行があることだけでは指摘にしないので、値の流れまで追う手間に見合わない。
+- **ui の語彙の一覧が見ない class**:文字列をつないで作る class(`` `gap-${size}` ``)は数えない。Tailwind CSS も、ソースにそのままの形で書いた class しか CSS にしないので、そう書いた class は画面にも効かず、数えなくても困らない。
+- **名前を変えた ui の語彙**:部品や値の名前を変えると、使う所が変わらなくても、新しい名前の語彙が増えた行として出る。名前を変える PR は少なく、出た行は名前を見れば分かるので、名前の対応を追わない。
