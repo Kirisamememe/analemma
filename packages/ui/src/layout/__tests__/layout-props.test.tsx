@@ -1,5 +1,5 @@
-import { render } from "@testing-library/react";
-import { describe, expect, test } from "bun:test";
+import { cleanup, render } from "@testing-library/react";
+import { afterEach, describe, expect, test } from "bun:test";
 import { createRef } from "react";
 
 import { Center } from "../center";
@@ -8,6 +8,8 @@ import { Heading } from "../heading";
 import { Text } from "../text";
 
 describe("layout 部品の ref と属性", () => {
+  afterEach(cleanup);
+
   test("Center は div 要素に ref を渡すこと", () => {
     const ref = createRef<HTMLDivElement>();
 
