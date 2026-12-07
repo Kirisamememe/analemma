@@ -34,11 +34,7 @@ export const UnpinBlockedDialog = ({
       }}
       title={t("tagManager.unpinBlockedTitle", { name })}
     >
-      <Text>
-        <span id={descriptionId}>
-          {t("tagManager.unpinBlockedDescription")}
-        </span>
-      </Text>
+      <Text id={descriptionId}>{t("tagManager.unpinBlockedDescription")}</Text>
       <HStack gap={2} justify="end">
         <Button tone="primary" onPress={onClose}>
           {t("tagManager.unpinBlockedClose")}

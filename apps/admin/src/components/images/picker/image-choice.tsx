@@ -2,6 +2,7 @@ import type { ReactNode, Ref } from "react";
 
 import { useImageChoice } from "../hooks/use-image-choice";
 
+import { ImageCheckbox } from "@/components/images/ui/image-checkbox";
 import { ImageRadio } from "@/components/images/ui/image-radio";
 import { useTranslate } from "@/i18n/use-translate";
 import type { ImageSummary } from "@/queries/images-query";
@@ -38,16 +39,13 @@ export const ImageChoice = ({ image, focus }: Props): ReactNode => {
     : included && t("imagePicker.included");
 
   return (
-    <span>
-      <input
-        checked={checked}
-        disabled={disabled}
-        name={group}
-        ref={focus}
-        type={type}
-        onChange={onChange}
-      />
-      {note}
-    </span>
+    <ImageCheckbox
+      checked={checked}
+      disabled={disabled}
+      name={group}
+      note={note}
+      ref={focus}
+      onChange={onChange}
+    />
   );
 };

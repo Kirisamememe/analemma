@@ -11,6 +11,7 @@ import noInlineParameterType from "./rules/modules/no-inline-parameter-type.mjs"
 import requireJsxInTsx from "./rules/modules/require-jsx-in-tsx.mjs";
 import noEffectOutsideAllowedHook from "./rules/react/no-effect-outside-allowed-hook.mjs";
 import noJsxLogic from "./rules/react/no-jsx-logic.mjs";
+import noNativeElementOutsideUi from "./rules/react/no-native-element-outside-ui.mjs";
 import noReactInLogic from "./rules/react/no-react-in-logic.mjs";
 import propsTypeName from "./rules/react/props-type-name.mjs";
 import maxClassesPerString from "./rules/styles/max-classes-per-string.mjs";
@@ -40,6 +41,7 @@ const plugin = {
     "no-jsx-logic": noJsxLogic,
     "no-lint-suppression": noLintSuppression,
     "no-markup-test": noMarkupTest,
+    "no-native-element-outside-ui": noNativeElementOutsideUi,
     "no-raw-typography": noRawTypography,
     "no-react-in-logic": noReactInLogic,
     "no-standalone-comment": noStandaloneComment,

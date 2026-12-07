@@ -42,13 +42,12 @@ export const PasskeyList = ({ onRename, onDelete }: Props): ReactNode => {
       {({ passkeys: list }) => (
         <ActionList>
           {list.map((passkey) => (
-            <li key={passkey.id}>
-              <PasskeyRow
-                onDelete={onDelete}
-                onRename={onRename}
-                passkey={passkey}
-              />
-            </li>
+            <PasskeyRow
+              key={passkey.id}
+              onDelete={onDelete}
+              onRename={onRename}
+              passkey={passkey}
+            />
           ))}
         </ActionList>
       )}

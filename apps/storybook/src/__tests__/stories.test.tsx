@@ -76,6 +76,7 @@ import * as layoutZStack from "../ui/layout/z-stack.stories";
 import * as primitivesBadge from "../ui/primitives/badge.stories";
 import * as primitivesButton from "../ui/primitives/button.stories";
 import * as primitivesReorderableList from "../ui/primitives/collections/reorderable-list.stories";
+import * as primitivesFileTrigger from "../ui/primitives/file-trigger.stories";
 import * as checkboxList from "../ui/primitives/form-fields/choices/checkbox-list.stories";
 import * as primitivesCheckbox from "../ui/primitives/form-fields/choices/checkbox.stories";
 import * as radioList from "../ui/primitives/form-fields/choices/radio-list.stories";
@@ -92,6 +93,7 @@ import * as primitivesForm from "../ui/primitives/form.stories";
 import * as primitivesIcon from "../ui/primitives/graphics/icon.stories";
 import * as primitivesSkeleton from "../ui/primitives/graphics/skeleton.stories";
 import * as primitivesSpinner from "../ui/primitives/graphics/spinner.stories";
+import * as primitivesInertScope from "../ui/primitives/inert-scope.stories";
 import * as primitivesLink from "../ui/primitives/navigation/link.stories";
 import * as primitivesNavDrawer from "../ui/primitives/navigation/nav-drawer.stories";
 import * as primitivesNavItem from "../ui/primitives/navigation/nav-item.stories";
@@ -108,6 +110,7 @@ import * as actionMenu from "../ui/primitives/overlays/popover/action-menu.stori
 import * as popover from "../ui/primitives/overlays/popover/popover.stories";
 import * as primitivesToast from "../ui/primitives/overlays/toast/toast.stories";
 import * as primitivesTooltip from "../ui/primitives/overlays/tooltip.stories";
+import * as primitivesRefAnchor from "../ui/primitives/ref-anchor.stories";
 import * as primitivesSeparator from "../ui/primitives/separator.stories";
 import * as primitivesVisuallyHidden from "../ui/primitives/visually-hidden.stories";
 import * as specimensColors from "../ui/specimens/colors.stories";
@@ -202,8 +205,11 @@ const MODULES = {
   "components/shell/ui/side-nav.stories.tsx": patternsSideNav,
   "ui/primitives/badge.stories.ts": primitivesBadge,
   "ui/primitives/button.stories.tsx": primitivesButton,
+  "ui/primitives/file-trigger.stories.tsx": primitivesFileTrigger,
   "ui/primitives/form.stories.tsx": primitivesForm,
   "ui/primitives/notice.stories.ts": primitivesNotice,
+  "ui/primitives/inert-scope.stories.tsx": primitivesInertScope,
+  "ui/primitives/ref-anchor.stories.ts": primitivesRefAnchor,
   "ui/primitives/separator.stories.ts": primitivesSeparator,
   "ui/primitives/visually-hidden.stories.tsx": primitivesVisuallyHidden,
   "ui/primitives/collections/reorderable-list.stories.tsx":

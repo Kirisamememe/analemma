@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 import { HStack, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
@@ -28,6 +28,10 @@ type Props = {
   children: ReactNode;
   /** 次にできる操作(ボタンなど)。 */
   actions?: ReactNode;
+  /** focus を受けられる section 領域として描くときのアクセシブルな名前。 */
+  sectionLabel?: string | undefined;
+  /** focus を受けられる section 領域の要素の参照。 */
+  sectionRef?: Ref<HTMLElement> | undefined;
 };
 
 const isShown = (node: ReactNode): boolean =>
@@ -40,21 +44,49 @@ export const StatePanel = ({
   layout,
   children,
   actions,
-}: Props): ReactNode => (
-  <VStack
-    align="center"
-    className={merge("text-center", LAYOUT_CLASSES[layout])}
-    gap={layout === "embedded" ? 3 : 4}
-  >
-    <span
-      className={merge(
-        "grid size-control place-items-center rounded-full",
-        TONE_CLASSES[tone],
-      )}
+  sectionLabel,
+  sectionRef,
+}: Props): ReactNode => {
+  const gap = layout === "embedded" ? 3 : 4;
+
+  const content = (
+    <>
+      <span
+        className={merge(
+          "grid size-control place-items-center rounded-full",
+          TONE_CLASSES[tone],
+        )}
+      >
+        <Icon name={icon} size="lg" />
+      </span>
+      {children}
+      {isShown(actions) && <HStack gap={2}>{actions}</HStack>}
+    </>
+  );
+
+  if (sectionRef !== undefined) {
+    return (
+      <VStack
+        align="center"
+        aria-label={sectionLabel}
+        as="section"
+        className={merge("text-center", LAYOUT_CLASSES[layout])}
+        gap={gap}
+        ref={sectionRef}
+        tabIndex={-1}
+      >
+        {content}
+      </VStack>
+    );
+  }
+
+  return (
+    <VStack
+      align="center"
+      className={merge("text-center", LAYOUT_CLASSES[layout])}
+      gap={gap}
     >
-      <Icon name={icon} size="lg" />
-    </span>
-    {children}
-    {isShown(actions) && <HStack gap={2}>{actions}</HStack>}
-  </VStack>
-);
+      {content}
+    </VStack>
+  );
+};

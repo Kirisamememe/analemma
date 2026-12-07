@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from "react";
 
-import { HStack, VStack } from "@analemma/ui/layout";
+import { Center, HStack, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Heading, Text } from "@analemma/ui/typography";
 
@@ -41,11 +41,11 @@ const ImageInfoContent = ({ navigationError, ...image }: Props): ReactNode => {
       <VStack gap={2}>
         <Heading level={1}>{name}</Heading>
         <HStack align="center" gap={2}>
-          <output>
+          <Center as="output" inline>
             <Badge tone={isPublished ? "success" : status.tone}>
               {t(status.badge ?? "imageDetail.published")}
             </Badge>
-          </output>
+          </Center>
           <Text as="span" tone="muted" variant="caption">
             {t("imageDetail.added", {
               date: formatDateTime(locale, image.createdAt),

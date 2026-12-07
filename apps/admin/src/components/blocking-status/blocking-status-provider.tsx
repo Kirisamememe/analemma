@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from "react";
 
+import { InertScope } from "@analemma/ui/primitives/inert-scope";
 import { StatusDialog } from "@analemma/ui/primitives/overlays";
 
 import {
@@ -75,7 +76,7 @@ export const BlockingStatusProvider = ({
 
   return (
     <BlockingStatusContext value={controller}>
-      <div inert={status !== undefined}>{children}</div>
+      <InertScope inert={status !== undefined}>{children}</InertScope>
       {status !== undefined && (
         <StatusDialog
           closeLabel={t("ui.close")}

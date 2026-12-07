@@ -6,9 +6,12 @@ const UI_SRC_DIR = resolve(import.meta.dirname, "..");
 
 const NON_VISUAL_COMPONENTS = new Set([
   "Announcement",
+  "FileTrigger",
   "FocusScope",
+  "InertScope",
   "LoadingStatus",
   "OverlayLayer",
+  "RefAnchor",
   "ToastProvider",
   "UiProvider",
   "VisuallyHidden",

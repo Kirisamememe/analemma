@@ -40,33 +40,31 @@ export const DeployTokenRows = ({ tokens, onRevoke }: Props): ReactNode => {
         const created = formatDateTime(locale, token.createdAt);
 
         return (
-          <li key={token.id}>
-            <ActionListRow>
-              <VStack gap={1}>
-                <Text as="span" variant="label">
-                  {token.name}
-                </Text>
-                <Text tone="muted" variant="caption">
-                  {token.lastUsedAt === null
-                    ? t("deployTokens.datesUnused", { created })
-                    : t("deployTokens.dates", {
-                        created,
-                        lastUsed: formatDateTime(locale, token.lastUsedAt),
-                      })}
-                </Text>
-              </VStack>
-              <Button
-                aria-label={t("deployTokens.revokeToken", { name: token.name })}
-                onPress={() => {
-                  onRevoke(token);
-                }}
-                size="sm"
-                tone="danger"
-              >
-                {t("deployTokens.revoke")}
-              </Button>
-            </ActionListRow>
-          </li>
+          <ActionListRow as="li" key={token.id}>
+            <VStack gap={1}>
+              <Text as="span" variant="label">
+                {token.name}
+              </Text>
+              <Text tone="muted" variant="caption">
+                {token.lastUsedAt === null
+                  ? t("deployTokens.datesUnused", { created })
+                  : t("deployTokens.dates", {
+                      created,
+                      lastUsed: formatDateTime(locale, token.lastUsedAt),
+                    })}
+              </Text>
+            </VStack>
+            <Button
+              aria-label={t("deployTokens.revokeToken", { name: token.name })}
+              onPress={() => {
+                onRevoke(token);
+              }}
+              size="sm"
+              tone="danger"
+            >
+              {t("deployTokens.revoke")}
+            </Button>
+          </ActionListRow>
         );
       })}
     </ActionList>

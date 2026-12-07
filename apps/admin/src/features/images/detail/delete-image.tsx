@@ -51,9 +51,7 @@ export const DeleteImage = ({
         }}
         title={t("imageDetail.deleteTitle", { title: name })}
       >
-        <Text>
-          <span id={descriptionId}>{t("imageDetail.deleteDescription")}</span>
-        </Text>
+        <Text id={descriptionId}>{t("imageDetail.deleteDescription")}</Text>
         <HStack gap={2} justify="end">
           <Button isDisabled={deleting.isPending} onPress={deleting.cancel}>
             {t("imageDetail.cancel")}

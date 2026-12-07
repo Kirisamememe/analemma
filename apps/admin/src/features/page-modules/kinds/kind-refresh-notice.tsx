@@ -45,19 +45,17 @@ export const KindRefreshNotice = ({
   };
 
   return (
-    <div ref={restoreOnDismiss}>
-      <Notice tone="warning">
-        <HStack align="center" gap={2} justify="between">
-          <Text>{t(message)}</Text>
-          <Button
-            pendingLabel={t("ui.pending")}
-            isPending={isRetrying}
-            onPress={retry}
-          >
-            {t("pageModuleEditor.reloadKinds")}
-          </Button>
-        </HStack>
-      </Notice>
-    </div>
+    <Notice ref={restoreOnDismiss} tone="warning">
+      <HStack align="center" gap={2} justify="between">
+        <Text>{t(message)}</Text>
+        <Button
+          pendingLabel={t("ui.pending")}
+          isPending={isRetrying}
+          onPress={retry}
+        >
+          {t("pageModuleEditor.reloadKinds")}
+        </Button>
+      </HStack>
+    </Notice>
   );
 };

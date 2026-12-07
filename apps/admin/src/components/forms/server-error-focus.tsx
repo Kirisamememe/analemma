@@ -1,6 +1,7 @@
 import { type ReactNode, type RefObject, useSyncExternalStore } from "react";
 
 import { focusFirstInvalidField } from "@analemma/ui/primitives/form-fields";
+import { RefAnchor } from "@analemma/ui/primitives/ref-anchor";
 
 import type { ServerErrorStore } from "./hooks/server-error-context";
 
@@ -27,5 +28,5 @@ export const ServerErrorFocus = ({ store, container }: Props): ReactNode => {
     }
   };
 
-  return <span aria-hidden="true" hidden ref={focus} />;
+  return <RefAnchor ref={focus} />;
 };

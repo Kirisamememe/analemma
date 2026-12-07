@@ -74,44 +74,42 @@ const EditorFormBodyContent = ({
   };
 
   return (
-    <div ref={root}>
-      <form.AppForm>
-        <form.Form
-          serverErrors={serverErrors}
-          uncommittedInputs={uncommittedInputs}
-        >
-          <VStack gap={8}>
-            <EditorHeader
-              pageProps={pageProps}
-              onDeleteOpen={onDeleteOpen}
-              save={save}
+    <form.AppForm>
+      <form.Form
+        serverErrors={serverErrors}
+        uncommittedInputs={uncommittedInputs}
+      >
+        <VStack gap={8} ref={root}>
+          <EditorHeader
+            pageProps={pageProps}
+            onDeleteOpen={onDeleteOpen}
+            save={save}
+          />
+          {pageProps.refreshFailure !== undefined && (
+            <KindRefreshNotice
+              source="definition"
+              refreshFailure={pageProps.refreshFailure}
+              onRestoreFocus={() => {
+                firstInput.current?.focus();
+              }}
             />
-            {pageProps.refreshFailure !== undefined && (
-              <KindRefreshNotice
-                source="definition"
-                refreshFailure={pageProps.refreshFailure}
-                onRestoreFocus={() => {
-                  firstInput.current?.focus();
-                }}
-              />
-            )}
-            {fieldsChanged && (
-              <Notice tone="warning">
-                {t("pageModuleEditor.updatedFields")}
-              </Notice>
-            )}
-            <EditorFields
-              form={form}
-              fields={fields}
-              check={check}
-              changed={changed}
-              firstInputRef={bindFirstInput}
-              save={save}
-            />
-          </VStack>
-        </form.Form>
-      </form.AppForm>
-    </div>
+          )}
+          {fieldsChanged && (
+            <Notice tone="warning">
+              {t("pageModuleEditor.updatedFields")}
+            </Notice>
+          )}
+          <EditorFields
+            form={form}
+            fields={fields}
+            check={check}
+            changed={changed}
+            firstInputRef={bindFirstInput}
+            save={save}
+          />
+        </VStack>
+      </form.Form>
+    </form.AppForm>
   );
 };
 

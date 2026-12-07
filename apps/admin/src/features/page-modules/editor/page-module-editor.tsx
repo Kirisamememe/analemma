@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { RefAnchor } from "@analemma/ui/primitives/ref-anchor";
+
 import { EditorFormBody } from "./frame/editor-form-body";
 import { LeaveDialog } from "./frame/leave-dialog";
 import { SavePendingContext } from "./hooks/save-pending-context";
@@ -40,7 +42,7 @@ export const PageModuleEditor = (props: PageModuleEditorProps): ReactNode => {
         onDeleteOpen={onDeleteOpen}
       />
       <LeaveDialog leaving={leaving} />
-      <span aria-hidden="true" hidden ref={syncFields} />
+      <RefAnchor ref={syncFields} />
     </SavePendingContext>
   );
 };
