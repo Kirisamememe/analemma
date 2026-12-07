@@ -258,6 +258,18 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
     },
   },
   {
+    files: ["**/apps/admin/src/{routes,features,components}/**/*.tsx"],
+    excludeFiles: [
+      "**/apps/admin/src/features/*/ui/**",
+      "**/apps/admin/src/components/*/ui/**",
+      "**/__tests__/**",
+      "**/apps/admin/src/testing/**",
+    ],
+    rules: {
+      "project/no-native-element-outside-ui": "error",
+    },
+  },
+  {
     files: adminSources("**/*.tsx"),
     excludeFiles: ["**/__tests__/**", "**/apps/admin/src/testing/**"],
     rules: {

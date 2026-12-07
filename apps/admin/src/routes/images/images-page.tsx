@@ -45,21 +45,19 @@ export const ImagesPage = (): ReactNode => {
           imageHref={imageHref}
           manageHref={router.buildLocation({ to: "/tags" }).href}
         />
-        <div ref={restorePosition}>
-          <VStack gap={4}>
-            <ImageFilters
-              all={all}
-              options={search}
-              onClear={clear}
-              onChange={change}
-            />
-            <ImagesSection
-              options={search}
-              imageHref={imageHref}
-              onClearFilters={isImageFiltered(search) ? clear : undefined}
-            />
-          </VStack>
-        </div>
+        <VStack gap={4} ref={restorePosition}>
+          <ImageFilters
+            all={all}
+            options={search}
+            onClear={clear}
+            onChange={change}
+          />
+          <ImagesSection
+            options={search}
+            imageHref={imageHref}
+            onClearFilters={isImageFiltered(search) ? clear : undefined}
+          />
+        </VStack>
       </VStack>
     </ConstrainedBox>
   );

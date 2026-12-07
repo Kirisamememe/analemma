@@ -82,6 +82,8 @@ type Props = VStackElement & {
   "aria-hidden"?: boolean | undefined;
   /** 中身をすぐに読み上げさせる知らせにするか(alert)。 */
   role?: "alert" | undefined;
+  /** focus の順序。 */
+  tabIndex?: number | undefined;
   /** 並べる子。 */
   children: ReactNode;
 };
@@ -94,6 +96,7 @@ export const VStack = ({
   align = "stretch",
   className,
   role,
+  tabIndex,
   "aria-labelledby": labelledBy,
   "aria-label": ariaLabel,
   "aria-hidden": ariaHidden,
@@ -110,6 +113,7 @@ export const VStack = ({
           className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
+          tabIndex={tabIndex}
         >
           {children}
         </div>
@@ -123,6 +127,7 @@ export const VStack = ({
           className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
+          tabIndex={tabIndex}
         >
           {children}
         </span>
@@ -136,6 +141,7 @@ export const VStack = ({
           className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
+          tabIndex={tabIndex}
         >
           {children}
         </section>
@@ -149,6 +155,7 @@ export const VStack = ({
           className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
+          tabIndex={tabIndex}
         >
           {children}
         </main>
@@ -162,6 +169,7 @@ export const VStack = ({
           className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
+          tabIndex={tabIndex}
         >
           {children}
         </aside>
@@ -175,6 +183,7 @@ export const VStack = ({
           className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
+          tabIndex={tabIndex}
         >
           {children}
         </nav>
@@ -188,6 +197,7 @@ export const VStack = ({
           className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
+          tabIndex={tabIndex}
         >
           {children}
         </ul>
@@ -201,6 +211,7 @@ export const VStack = ({
           className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
+          tabIndex={tabIndex}
         >
           {children}
         </ol>
@@ -214,6 +225,7 @@ export const VStack = ({
           className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
+          tabIndex={tabIndex}
         >
           {children}
         </dl>
@@ -227,6 +239,7 @@ export const VStack = ({
           className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
+          tabIndex={tabIndex}
         >
           {children}
         </label>
@@ -240,6 +253,7 @@ export const VStack = ({
           className={vStack({ gap, align, className })}
           ref={ref}
           role={role}
+          tabIndex={tabIndex}
         >
           {children}
         </output>

@@ -126,30 +126,23 @@ export const ImagesSection = ({
   );
 
   const content = empty ? (
-    <section
-      aria-label={title}
-      ref={(element) => {
+    <EmptyState
+      actions={
+        onClearFilters && (
+          <Button size="sm" onPress={onClearFilters}>
+            {t("imageFilter.showAll")}
+          </Button>
+        )
+      }
+      description={
+        onClearFilters === undefined ? t("images.emptyDescription") : undefined
+      }
+      focusRef={(element) => {
         focusResult(0, element);
       }}
-      tabIndex={-1}
-    >
-      <EmptyState
-        actions={
-          onClearFilters && (
-            <Button size="sm" onPress={onClearFilters}>
-              {t("imageFilter.showAll")}
-            </Button>
-          )
-        }
-        description={
-          onClearFilters === undefined
-            ? t("images.emptyDescription")
-            : undefined
-        }
-        icon="image"
-        title={title}
-      />
-    </section>
+      icon="image"
+      title={title}
+    />
   ) : (
     <>
       <ImageRows

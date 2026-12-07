@@ -282,3 +282,26 @@ describe("コンポーネントの props 型名", () => {
     );
   });
 });
+
+const nativeOutsideUiIn = (file: string): number =>
+  lintFixture(file).diagnostics.filter(
+    ({ code }) => code === "project(no-native-element-outside-ui)",
+  ).length;
+
+describe("ui/ の外でのネイティブ HTML タグ禁止", () => {
+  test("ui/ の外で div や span を書くと診断を出すこと", () => {
+    expect(
+      nativeOutsideUiIn(
+        "invalid/apps/admin/src/features/pages/native-outside-ui.tsx",
+      ),
+    ).toBe(2);
+  });
+
+  test("ui/ の中ではネイティブ HTML タグに診断を出さないこと", () => {
+    expect(
+      nativeOutsideUiIn(
+        "valid/apps/admin/src/components/images/ui/image-frame.tsx",
+      ),
+    ).toBe(0);
+  });
+});

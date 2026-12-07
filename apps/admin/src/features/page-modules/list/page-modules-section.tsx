@@ -93,14 +93,13 @@ export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
     return (
       <ActionList>
         {rows.map((page, index) => (
-          <li key={page.id}>
-            <PageModuleRow
-              editRef={index === 0 ? firstRowEdit : undefined}
-              kindLabel={labels.get(page.kind) ?? page.kind}
-              onEdit={onEdit}
-              page={page}
-            />
-          </li>
+          <PageModuleRow
+            key={page.id}
+            editRef={index === 0 ? firstRowEdit : undefined}
+            kindLabel={labels.get(page.kind) ?? page.kind}
+            onEdit={onEdit}
+            page={page}
+          />
         ))}
       </ActionList>
     );

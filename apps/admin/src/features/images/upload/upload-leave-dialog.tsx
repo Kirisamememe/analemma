@@ -42,12 +42,10 @@ export const UploadLeaveDialog = ({ leaving, discarded }: Props): ReactNode => {
       }}
       title={t(keys.title)}
     >
-      <Text>
-        <span id={descriptionId}>
-          {discarded === undefined
-            ? t("imageUpload.leaveDescription")
-            : t("imageUpload.discardDescription", { count: discarded })}
-        </span>
+      <Text id={descriptionId}>
+        {discarded === undefined
+          ? t("imageUpload.leaveDescription")
+          : t("imageUpload.discardDescription", { count: discarded })}
       </Text>
       <HStack gap={2} justify="end">
         <Button onPress={leaving.stay}>{t(keys.stay)}</Button>

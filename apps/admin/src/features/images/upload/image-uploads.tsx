@@ -7,6 +7,7 @@ import {
   ModalActions,
   ModalSection,
 } from "@analemma/ui/primitives/overlays";
+import { RefAnchor } from "@analemma/ui/primitives/ref-anchor";
 
 import { useUploadConversions } from "./hooks/use-upload-conversions";
 import { useUploadDialog } from "./hooks/use-upload-dialog";
@@ -45,7 +46,8 @@ export const ImageUploads = ({ imageHref, manageHref }: Props): ReactNode => {
     dialog.isDragging && !dialog.isOpen ? dialog.page : undefined;
 
   return (
-    <div ref={attach}>
+    <>
+      <RefAnchor ref={attach} />
       <PageHeader
         title={t("images.title")}
         description={t("images.description")}
@@ -109,6 +111,6 @@ export const ImageUploads = ({ imageHref, manageHref }: Props): ReactNode => {
         leaving={dialog.discarding}
         discarded={dialog.discarding.count}
       />
-    </div>
+    </>
   );
 };

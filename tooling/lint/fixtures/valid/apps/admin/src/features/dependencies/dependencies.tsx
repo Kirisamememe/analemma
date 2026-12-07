@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { Text } from "@analemma/ui/typography";
+
 import type { Dependencies } from "./dependencies";
 
 /** feature の部品の形。 */
@@ -16,7 +18,7 @@ type Props = {
 /** セキュリティの見出し。 */
 export const Heading = ({ title, lead }: Props): ReactNode => (
   <>
-    <h1>{title}</h1>
-    <p>{lead}</p>
+    <Text variant="page">{title}</Text>
+    <Text>{lead}</Text>
   </>
 );

@@ -69,7 +69,7 @@ export const PageModuleRow = ({
   });
 
   return (
-    <ActionListRow>
+    <ActionListRow as="li">
       <VStack gap={1}>
         <HStack gap={2}>
           <Text as="span" variant="label">
