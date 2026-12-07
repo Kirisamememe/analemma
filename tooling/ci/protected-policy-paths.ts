@@ -3,8 +3,8 @@ import { parseArgs } from "node:util";
 
 const PROTECTED_PATTERNS = [
   /(?:^|\/)(?:AGENTS|CLAUDE)\.md$/v,
-  /^oxlint(?:\.[^\/]+)?\.config\.[cm]?[jt]s$/v,
-  /^tooling\/(?:lint|structure|git-hooks)\//v,
+  /^(?:oxlint(?:\.[^\/]+)?|commitlint)\.config\.[cm]?[jt]s$/v,
+  /^tooling\/(?:lint|structure|git-hooks|ci)\//v,
   /^\.github\/workflows\//v,
 ];
 
@@ -40,7 +40,13 @@ const runCli = (argv: readonly string[]): number => {
 
   const diff = spawnSync(
     "git",
-    ["diff", "--name-only", `${values.base}...${values.head}`],
+    [
+      "diff",
+      "--name-only",
+      "--no-renames",
+      "-z",
+      `${values.base}...${values.head}`,
+    ],
     { encoding: "utf8" },
   );
 
@@ -50,10 +56,7 @@ const runCli = (argv: readonly string[]): number => {
     return 1;
   }
 
-  const changed = diff.stdout
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line !== "");
+  const changed = diff.stdout.split("\0").filter((line) => line !== "");
 
   for (const path of findProtectedPolicyPaths(changed)) {
     process.stdout.write(`${path}\n`);

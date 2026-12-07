@@ -11,8 +11,12 @@ const PROCEDURES_MODULE =
 const rootIdentifierOf = (node) => {
   let current = node;
 
-  while (current?.type === "MemberExpression") {
-    current = current.object;
+  while (
+    current?.type === "MemberExpression" ||
+    current?.type === "CallExpression"
+  ) {
+    current =
+      current.type === "MemberExpression" ? current.object : current.callee;
   }
 
   return current?.type === "Identifier" ? current.name : undefined;

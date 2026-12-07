@@ -375,7 +375,7 @@ describe("zod 3 の古い書き方禁止", () => {
 });
 
 describe("1ファイル1 procedure", () => {
-  test("同じファイルに procedure を2つ置くと、2つ目に診断を出すこと", () => {
+  test("同じファイルに procedure を複数置くと、2つ目以降(.use 経由を含む)に診断を出すこと", () => {
     const { diagnostics } = lintFixture(
       "invalid/apps/server/src/features/posts/two-procedures.ts",
     );
@@ -384,7 +384,7 @@ describe("1ファイル1 procedure", () => {
       diagnostics
         .filter(({ code }) => code === "project(one-procedure-per-file)")
         .map(({ line }) => line),
-    ).toEqual([9]);
+    ).toEqual([11, 16]);
   });
 
   test("1つだけの procedure には診断を出さないこと", () => {

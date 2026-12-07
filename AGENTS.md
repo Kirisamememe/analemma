@@ -9,7 +9,7 @@
 
 - **設計判断など複雑な質問には質問機能を使わない**:タスク中に設計判断などの複雑な質問をユーザーにするときは、選択式の質問ツールを使ってはならない。必ずタスクを一時中止し、前提・背景・選択肢ごとのメリットとデメリットを本文で丁寧に説明する。ユーザーが明言していない限り、ユーザーがこちらの PR や改修内容を全部読んでいると仮定してはならない。
 - **動作確認の依頼には視覚的な証跡を添える**:ユーザーに画面や UI の動作確認・承認を依頼するときは、必ず**スクリーンショット**か、**実行中の Storybook のリンク(URL)**を渡す。テキストの説明だけで確認を依頼してはならない。
-- **保護対象ファイルの無断変更を禁止する**:`AGENTS.md`・`CLAUDE.md`・`oxlint*.config.ts`・`tooling/lint/`・`tooling/structure/`・`tooling/git-hooks/`・`.github/workflows/` は、ユーザーの明示的な許可なしに変更しない。
+- **保護対象ファイルの無断変更を禁止する**:`AGENTS.md`・`CLAUDE.md`・`oxlint*.config.ts`・`commitlint.config.ts`・`tooling/lint/`・`tooling/structure/`・`tooling/git-hooks/`・`tooling/ci/`・`.github/workflows/` は、ユーザーの明示的な許可なしに変更しない。
 
 ## 作業の確認
 
