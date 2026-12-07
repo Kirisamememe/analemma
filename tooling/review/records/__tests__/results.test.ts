@@ -78,6 +78,23 @@ describe("次の回を決めること", () => {
       }),
     ).toEqual({ _tag: "Exhausted", rounds: 2 });
   });
+
+  test("maxRounds を渡したときは、その回数で上限を判定すること", () => {
+    expect(
+      decideNextRound({
+        perspective: UI,
+        files: ["ui-1.md"],
+        maxRounds: 1,
+      }),
+    ).toEqual({ _tag: "Exhausted", rounds: 1 });
+    expect(
+      decideNextRound({
+        perspective: UI,
+        files: [],
+        maxRounds: 1,
+      }),
+    ).toEqual({ _tag: "Next", round: 1 });
+  });
 });
 
 describe("結果の最後の行を読むこと", () => {

@@ -6,6 +6,8 @@ type RoundQuery = {
   readonly perspective: Perspective;
   /** 結果のフォルダにあるファイルの名前。 */
   readonly files: readonly string[];
+  /** 回数の上限を上書きする値。 */
+  readonly maxRounds?: number | undefined;
 };
 
 /** 次に流す回。 */
@@ -45,8 +47,11 @@ const roundOf = (
 /** 結果のファイルの名前から、この観点の次の回を決める。 */
 export const decideNextRound = ({
   files,
+  maxRounds,
   perspective,
 }: RoundQuery): NextRound | RoundsExhausted => {
+  const limit = maxRounds ?? perspective.maxRounds;
+
   const round =
     Math.max(
       0,
@@ -55,8 +60,8 @@ export const decideNextRound = ({
         .filter((value) => value !== undefined),
     ) + 1;
 
-  return round > perspective.maxRounds
-    ? { _tag: "Exhausted", rounds: perspective.maxRounds }
+  return round > limit
+    ? { _tag: "Exhausted", rounds: limit }
     : { _tag: "Next", round };
 };
 

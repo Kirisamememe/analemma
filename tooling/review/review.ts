@@ -14,6 +14,8 @@ import { basename, join } from "node:path";
 import { findMainCheckout } from "../structure/private-name-list";
 import { parseReviewArguments, type ReviewArguments } from "./arguments";
 import { chooseReviewer, runExternalReview } from "./external-review";
+import { formatArchitectureReviewPlan } from "./plan/assess";
+import { planArchitectureReview } from "./plan/plan";
 import { buildPrompt, type Rereview, type TradeOffSection } from "./prompt";
 import { checkFixRange, pinRange, type PinnedRange } from "./range";
 import { findPreviousRound, type PreviousRound } from "./records/previous";
@@ -30,7 +32,7 @@ const PROMPTS = join(import.meta.dirname, "prompts");
 const MAX_BUFFER = 256 * 1024 * 1024;
 
 const USAGE =
-  "使い方:bun run review -- --perspective <観点> [--reviewer <モデル>] --base <比べる元のブランチ> [--head <レビューするブランチの名前かコミット>] [--full]";
+  "使い方:bun run review -- --perspective <観点> [--reviewer <モデル>] --base <比べる元のブランチ> [--head <レビューするブランチの名前かコミット>] [--full] [--max-rounds <1|2>] [--stack]";
 
 const RUNNER_NAMES = {
   codex: "Codex",
@@ -226,8 +228,33 @@ const review = (request: ReviewArguments): number => {
 
   mkdirSync(results, { recursive: true });
 
+  const architecturePlan =
+    perspective.id === "architecture" && request.maxRounds === undefined
+      ? planArchitectureReview(repoRoot, {
+          base: pinned.base,
+          head: pinned.head,
+          isStack: request.stack,
+        })
+      : undefined;
+
+  if (architecturePlan?.maxRounds === 0) {
+    report(
+      `${formatArchitectureReviewPlan(architecturePlan)}\n省略可能です。明示的に流す場合は --max-rounds 1 を付けてください。`,
+    );
+
+    return 2;
+  }
+
+  const effectiveMaxRounds =
+    request.maxRounds ?? architecturePlan?.maxRounds ?? perspective.maxRounds;
+
   const files = readdirSync(results);
-  const next = decideNextRound({ perspective, files });
+
+  const next = decideNextRound({
+    perspective,
+    files,
+    maxRounds: effectiveMaxRounds,
+  });
 
   if (next._tag === "Exhausted") {
     report(
