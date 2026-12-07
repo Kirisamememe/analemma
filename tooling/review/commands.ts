@@ -1,4 +1,9 @@
-import type { AgyReviewer, CodexReviewer } from "./perspectives";
+import type {
+  AgyReviewer,
+  ClaudeReviewer,
+  CursorReviewer,
+  Reviewer,
+} from "./perspectives";
 
 /** Cursor のモデルを選ぶための材料。 */
 type CursorModelChoice = {
@@ -44,10 +49,13 @@ export type ReviewPaths = {
   readonly result: string;
 };
 
+/** 実行するモデルが決まったレビュー担当。 */
+export type ResolvedReviewer = Exclude<Reviewer, CursorReviewer> | CursorCall;
+
 /** コマンドを組み立てる材料。 */
 type CommandRequest = {
   /** レビューを流すものとモデル。 */
-  readonly reviewer: CodexReviewer | CursorCall | AgyReviewer;
+  readonly reviewer: ResolvedReviewer;
   /** 外の CLI に渡す場所。 */
   readonly paths: ReviewPaths;
 };
@@ -85,15 +93,48 @@ const buildAgyCommand = (
   promptFlag: "--print=",
 });
 
+const buildClaudeCommand = (
+  { effort, model }: ClaudeReviewer,
+  paths: ReviewPaths,
+): ReviewCommand => ({
+  command: "claude",
+  args: [
+    "-p",
+    "--model",
+    model,
+    "--effort",
+    effort,
+    "--permission-mode",
+    "dontAsk",
+    "--tools",
+    "Read,Glob,Grep",
+    "--setting-sources",
+    "user",
+    "--settings",
+    '{"disableAllHooks":true}',
+    "--add-dir",
+    paths.context,
+    "--output-format",
+    "text",
+  ],
+  output: "stdout",
+  cwd: paths.tree,
+});
+
 /** 観点に割り当てたモデルを、読み取り専用で呼ぶコマンドを組み立てる。 */
 export const buildReviewCommand = ({
   paths,
   reviewer,
 }: CommandRequest): ReviewCommand => {
-  if (reviewer.runner === "agy") return buildAgyCommand(reviewer, paths);
-
-  return reviewer.runner === "codex"
-    ? {
+  switch (reviewer.runner) {
+    case "agy": {
+      return buildAgyCommand(reviewer, paths);
+    }
+    case "claude": {
+      return buildClaudeCommand(reviewer, paths);
+    }
+    case "codex": {
+      return {
         command: "codex",
         args: [
           "exec",
@@ -111,8 +152,10 @@ export const buildReviewCommand = ({
           "-",
         ],
         output: "file",
-      }
-    : {
+      };
+    }
+    case "cursor": {
+      return {
         command: "cursor-agent",
         args: [
           "-p",
@@ -130,4 +173,6 @@ export const buildReviewCommand = ({
         ],
         output: "stdout",
       };
+    }
+  }
 };

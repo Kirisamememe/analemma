@@ -69,8 +69,79 @@ describe("bun run review の引数を読むこと", () => {
     ]);
 
     expect(problemOf(parsed)).toContain(
-      "logic・security・ui・conventions・wording・coherence",
+      "architecture・logic・security・wording・coherence・accessibility・ui",
     );
+  });
+
+  test("architecture は --reviewer に決めた名前のどれかを必須とし、対応するモデルを解決すること", () => {
+    expect(
+      parseReviewArguments([
+        "--perspective",
+        "architecture",
+        "--reviewer",
+        "astra",
+        "--base",
+        "phase/4",
+      ]),
+    ).toMatchObject({
+      _tag: "Parsed",
+      perspective: { id: "architecture" },
+      reviewer: { runner: "codex", model: "gpt-6.2-astra", effort: "xhigh" },
+    });
+
+    expect(
+      parseReviewArguments([
+        "--perspective",
+        "architecture",
+        "--reviewer",
+        "opus",
+        "--base",
+        "phase/4",
+      ]),
+    ).toMatchObject({
+      _tag: "Parsed",
+      perspective: { id: "architecture" },
+      reviewer: { runner: "claude", model: "opus", effort: "high" },
+    });
+
+    expect(
+      problemOf(
+        parseReviewArguments([
+          "--perspective",
+          "architecture",
+          "--base",
+          "phase/4",
+        ]),
+      ),
+    ).toContain("astra・neon・opus・opus-xhigh");
+
+    expect(
+      problemOf(
+        parseReviewArguments([
+          "--perspective",
+          "architecture",
+          "--reviewer",
+          "unknown",
+          "--base",
+          "phase/4",
+        ]),
+      ),
+    ).toContain("astra・neon・opus・opus-xhigh");
+  });
+
+  test("モデルが固定の観点に --reviewer を渡すと断ること", () => {
+    expect(
+      problemOf(
+        parseReviewArguments([
+          "--perspective",
+          "logic",
+          "--reviewer",
+          "neon",
+          "--base",
+          "phase/4",
+        ]),
+      ),
+    ).toContain("--reviewer");
   });
 
   test("観点を省くと断ること", () => {

@@ -352,3 +352,24 @@ describe("失敗を受け止める場所", () => {
     ).toHaveLength(2);
   });
 });
+
+describe("zod 3 の古い書き方禁止", () => {
+  test("zod 3 の書き方に、1件ずつ診断を出すこと", () => {
+    const { diagnostics } = lintFixture("invalid/syntax/zod-v3.ts");
+
+    expect(
+      diagnostics
+        .filter(({ code }) => code === "project(no-zod-v3-syntax)")
+        .map(({ line }) => line)
+        .toSorted((left, right) => left - right),
+    ).toEqual([8, 9, 10, 11, 12, 14, 19, 20, 24, 25, 33, 34, 35]);
+  });
+
+  test("zod 4 の書き方と zod 以外の同名メソッドには診断を出さないこと", () => {
+    const { diagnostics } = lintFixture("valid/syntax/zod-v4.ts");
+
+    expect(
+      diagnostics.filter(({ code }) => code === "project(no-zod-v3-syntax)"),
+    ).toEqual([]);
+  });
+});

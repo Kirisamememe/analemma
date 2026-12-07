@@ -1,6 +1,6 @@
 import { parseArgs } from "node:util";
 
-import { PERSPECTIVES, type Perspective } from "./perspectives";
+import { PERSPECTIVES, type Perspective, type Reviewer } from "./perspectives";
 
 /** 読み取れた引数。 */
 export type ReviewArguments = {
@@ -8,6 +8,8 @@ export type ReviewArguments = {
   readonly _tag: "Parsed";
   /** レビューの観点。 */
   readonly perspective: Perspective;
+  /** レビューを流すものとモデル。 */
+  readonly reviewer: Reviewer;
   /** 比べる元のブランチ。 */
   readonly base: string;
   /** レビューするブランチの名前かコミットの指定。 */
@@ -28,6 +30,8 @@ export type InvalidArguments = {
 type OptionValues = {
   /** `--perspective` の値。 */
   readonly perspective?: string | undefined;
+  /** `--reviewer` の値。 */
+  readonly reviewer?: string | undefined;
   /** `--base` の値。 */
   readonly base?: string | undefined;
   /** `--head` の値。 */
@@ -42,6 +46,7 @@ const readOptions = (argv: readonly string[]): OptionValues | string => {
       args: [...argv],
       options: {
         perspective: { type: "string" },
+        reviewer: { type: "string" },
         base: { type: "string" },
         head: { type: "string" },
         full: { type: "boolean" },
@@ -55,6 +60,33 @@ const readOptions = (argv: readonly string[]): OptionValues | string => {
 };
 
 const PERSPECTIVE_IDS = PERSPECTIVES.map(({ id }) => id).join("・");
+
+const resolveReviewer = (
+  perspective: Perspective,
+  requested: string | undefined,
+): Reviewer | string => {
+  if (perspective.reviewers !== undefined) {
+    const names = Object.keys(perspective.reviewers);
+
+    if (requested === undefined || requested === "") {
+      return `「${perspective.label}」の観点では、--reviewer に ${names.join("・")} のどれかを渡してください。`;
+    }
+
+    const matched = perspective.reviewers[requested];
+
+    if (matched === undefined) {
+      return `--reviewer には、${names.join("・")} のどれかを渡してください。`;
+    }
+
+    return matched;
+  }
+
+  if (requested !== undefined) {
+    return `「${perspective.label}」の観点はモデルが固定のため、--reviewer は指定できません。`;
+  }
+
+  return perspective.reviewer;
+};
 
 /** `bun run review` の引数を読む。 */
 export const parseReviewArguments = (
@@ -75,6 +107,12 @@ export const parseReviewArguments = (
     };
   }
 
+  const reviewer = resolveReviewer(perspective, options.reviewer);
+
+  if (typeof reviewer === "string") {
+    return { _tag: "Invalid", problem: reviewer };
+  }
+
   if (options.base === undefined || options.base === "") {
     return {
       _tag: "Invalid",
@@ -85,6 +123,7 @@ export const parseReviewArguments = (
   return {
     _tag: "Parsed",
     perspective,
+    reviewer,
     base: options.base,
     head: options.head === "" ? undefined : options.head,
     full: options.full === true,

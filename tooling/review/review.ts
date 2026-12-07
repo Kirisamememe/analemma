@@ -30,12 +30,13 @@ const PROMPTS = join(import.meta.dirname, "prompts");
 const MAX_BUFFER = 256 * 1024 * 1024;
 
 const USAGE =
-  "使い方:bun run review -- --perspective <観点> --base <比べる元のブランチ> [--head <レビューするブランチの名前かコミット>] [--full]";
+  "使い方:bun run review -- --perspective <観点> [--reviewer <モデル>] --base <比べる元のブランチ> [--head <レビューするブランチの名前かコミット>] [--full]";
 
 const RUNNER_NAMES = {
   codex: "Codex",
   cursor: "Cursor",
   agy: "Antigravity",
+  claude: "Claude Code",
 } as const;
 
 const execute = (command: string, args: readonly string[]) =>
@@ -257,7 +258,7 @@ const review = (request: ReviewArguments): number => {
     }
   }
 
-  const reviewer = chooseReviewer(perspective.reviewer);
+  const reviewer = chooseReviewer(request.reviewer);
 
   if (typeof reviewer === "string") {
     report(reviewer);
@@ -305,7 +306,10 @@ const review = (request: ReviewArguments): number => {
     trial,
     runner: reviewer.runner,
     model: reviewer.model,
-    effort: reviewer.runner === "codex" ? reviewer.effort : undefined,
+    effort:
+      reviewer.runner === "codex" || reviewer.runner === "claude"
+        ? reviewer.effort
+        : undefined,
     base: { name: base, commit: pinned.base },
     head: { branch: pinned.headBranch ?? null, commit: pinned.head },
     scope: rereview?.fixes === undefined ? "branch" : "fixes",

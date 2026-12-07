@@ -8,8 +8,10 @@ import maxExportedFunctions from "./rules/modules/max-exported-functions.mjs";
 import noCrossWorkspaceImport from "./rules/modules/no-cross-workspace-import.mjs";
 import noDynamicImport from "./rules/modules/no-dynamic-import.mjs";
 import noInlineParameterType from "./rules/modules/no-inline-parameter-type.mjs";
+import noZodV3Syntax from "./rules/modules/no-zod-v3-syntax.mjs";
 import requireJsxInTsx from "./rules/modules/require-jsx-in-tsx.mjs";
 import noEffectOutsideAllowedHook from "./rules/react/no-effect-outside-allowed-hook.mjs";
+import noHardcodedHref from "./rules/react/no-hardcoded-href.mjs";
 import noJsxLogic from "./rules/react/no-jsx-logic.mjs";
 import noNativeElementOutsideUi from "./rules/react/no-native-element-outside-ui.mjs";
 import noReactInLogic from "./rules/react/no-react-in-logic.mjs";
@@ -38,6 +40,7 @@ const plugin = {
     "no-dynamic-import": noDynamicImport,
     "no-effect-outside-allowed-hook": noEffectOutsideAllowedHook,
     "no-focused-test": noFocusedTest,
+    "no-hardcoded-href": noHardcodedHref,
     "no-inline-parameter-type": noInlineParameterType,
     "no-jsx-logic": noJsxLogic,
     "no-lint-suppression": noLintSuppression,
@@ -46,6 +49,7 @@ const plugin = {
     "no-raw-typography": noRawTypography,
     "no-react-in-logic": noReactInLogic,
     "no-standalone-comment": noStandaloneComment,
+    "no-zod-v3-syntax": noZodV3Syntax,
     "props-type-name": propsTypeName,
     "require-jsx-in-tsx": requireJsxInTsx,
     "require-multiple-children": requireMultipleChildren,

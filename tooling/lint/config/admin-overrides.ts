@@ -254,6 +254,7 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
     files: ["**/apps/admin/src/**/*.tsx"],
     excludeFiles: ["**/__tests__/**", "**/apps/admin/src/testing/**"],
     rules: {
+      "project/no-hardcoded-href": "error",
       "project/no-raw-typography": "error",
     },
   },
