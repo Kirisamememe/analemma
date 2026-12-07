@@ -1,13 +1,15 @@
 import { type ReactNode, useRef } from "react";
 
 import { VStack } from "@analemma/ui/layout";
-import { mediaLayout } from "@analemma/ui/layout/media-layout";
 import { merge } from "@analemma/ui/merge";
 import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
 
 import { useImageGestures } from "../hooks/use-image-gestures";
 import { imageEnds } from "../logic/image-ends";
+import { ViewerLayout } from "./layout/viewer-layout";
+import { ViewerPanel } from "./layout/viewer-panel";
+import { ViewerStage } from "./layout/viewer-stage";
 import { SideLink } from "./side-link";
 import { ViewerImage } from "./viewer-image";
 import { ViewerProgress } from "./viewer-progress";
@@ -110,16 +112,12 @@ export const ImageViewer = ({
   };
 
   return (
-    <div className={mediaLayout.body()}>
-      <div
-        className={merge(
-          mediaLayout.stage(),
-          "group",
-          "touch-pan-y touch-pinch-zoom", // 横の動きはスワイプに使い、縦の scroll と拡大は残す
-        )}
+    <ViewerLayout>
+      <ViewerStage
+        className="group touch-pan-y touch-pinch-zoom"
+        onPointerCancel={handlers.onPointerCancel}
         onPointerDown={handlers.onPointerDown}
         onPointerUp={handlers.onPointerUp}
-        onPointerCancel={handlers.onPointerCancel}
       >
         {shown === undefined ? (
           <VStack
@@ -178,15 +176,15 @@ export const ImageViewer = ({
             place="next"
           />
         )}
-      </div>
-      <aside
+      </ViewerStage>
+      <ViewerPanel
         aria-label={t("imageViewer.info")}
+        className="focus-visible:focus-ring-inset"
         ref={resetScroll}
-        className={merge(mediaLayout.panel(), "focus-visible:focus-ring-inset")}
         tabIndex={0}
       >
         {children}
-      </aside>
-    </div>
+      </ViewerPanel>
+    </ViewerLayout>
   );
 };

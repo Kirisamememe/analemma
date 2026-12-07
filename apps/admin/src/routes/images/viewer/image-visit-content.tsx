@@ -9,13 +9,13 @@ import { ImageViewerContext } from "./image-viewer-context";
 import { useViewerNavigation } from "./use-viewer-navigation";
 
 import { ErrorState } from "@/components/states/ui/error-state";
-import { LoadingState } from "@/components/states/ui/loading-state";
 import {
   type ImageNeighbors,
   useImageNeighbors,
 } from "@/features/images/detail/hooks/use-image-neighbors";
 import { ImageDetail } from "@/features/images/detail/image-detail";
 import { ImageTagEditor } from "@/features/images/tags/image-tag-editor";
+import { ViewerLoading } from "@/features/images/ui/viewer/viewer-loading";
 import { ViewerMessage } from "@/features/images/ui/viewer/viewer-message";
 import { ViewerVisit } from "@/features/images/ui/viewer/viewer-visit";
 
@@ -173,7 +173,7 @@ export const ImageVisitContent = ({ back }: Props): ReactNode => {
         />
       )}
       {empty === "Loading" && (
-        <LoadingState layout="media" label={t("imageDetail.loading")} />
+        <ViewerLoading label={t("imageDetail.loading")} />
       )}
       {empty === "Failed" && <ViewerMessage>{error}</ViewerMessage>}
       {empty === "Loaded" && (
