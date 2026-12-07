@@ -10,10 +10,14 @@ const VARIANTS = { 1: "page", 2: "section", 3: "section" } as const;
 
 /** 見出しに渡す値。 */
 type Props = {
+  /** 見出しを参照する ID。 */
+  id?: string | undefined;
   /** 見出しのレベル(h1〜h3)。 */
   level: 1 | 2 | 3;
   /** 文字の役割(既定は見出しのレベルから決める)。 */
   variant?: "page" | "page-header" | "section" | "display";
+  /** 数字の字体で組むか。 */
+  numeric?: boolean | undefined;
   /** 呼び出し元が足す class。 */
   className?: ClassName | undefined;
   /** 見出しの要素の参照。 */
@@ -24,8 +28,10 @@ type Props = {
 
 /** 見出しのレベルと文字の役割を決めた見出し。 */
 export const Heading = ({
+  id,
   level,
   variant,
+  numeric,
   className,
   ref,
   children,
@@ -36,10 +42,11 @@ export const Heading = ({
     <Element
       className={heading({
         className: [
-          typography({ role: variant ?? VARIANTS[level] }),
+          typography({ role: variant ?? VARIANTS[level], numeric }),
           className,
         ],
       })}
+      id={id}
       ref={ref}
     >
       {children}
