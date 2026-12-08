@@ -4,14 +4,14 @@ import { Center, HStack, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
 
-const LAYOUT_CLASSES = {
+const layoutClassNames = {
   dashed: "rounded-surface border border-dashed px-6 py-12",
   outlined: "rounded-surface border px-6 py-12",
   screen: "py-12",
   embedded: "",
 } as const;
 
-const TONE_CLASSES = {
+const toneClassNames = {
   neutral: "bg-surface-muted text-fg-muted",
   danger: "bg-danger/10 text-danger",
 } as const;
@@ -53,7 +53,7 @@ export const StatePanel = ({
     <>
       <Center
         as="span"
-        className={merge("size-control rounded-full", TONE_CLASSES[tone])}
+        className={merge("size-control rounded-full", toneClassNames[tone])}
       >
         <Icon name={icon} size="lg" />
       </Center>
@@ -68,7 +68,7 @@ export const StatePanel = ({
         align="center"
         aria-label={sectionLabel}
         as="section"
-        className={merge("text-center", LAYOUT_CLASSES[layout])}
+        className={merge("text-center", layoutClassNames[layout])}
         gap={gap}
         ref={sectionRef}
         tabIndex={-1}
@@ -81,7 +81,7 @@ export const StatePanel = ({
   return (
     <VStack
       align="center"
-      className={merge("text-center", LAYOUT_CLASSES[layout])}
+      className={merge("text-center", layoutClassNames[layout])}
       gap={gap}
     >
       {content}

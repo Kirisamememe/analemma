@@ -14,7 +14,7 @@ export type OrderOption<Value extends string> = {
   label: string;
 };
 
-const activeDecoration = "underline decoration-2 underline-offset-4";
+const activeClassName = "underline decoration-2 underline-offset-4";
 
 type Props<Value extends string> = {
   /** 同じまとまりの radio の名前。 */
@@ -57,7 +57,7 @@ export const OrderRadio = <Value extends string>({
     <ZStack align="start" as="span" inline>
       <Text
         as="span"
-        className={merge(selected && activeDecoration)}
+        className={merge(selected && activeClassName)}
         variant={selected ? "caption-bold" : "caption"}
       >
         {option.label}
@@ -65,7 +65,7 @@ export const OrderRadio = <Value extends string>({
       <Text
         aria-hidden
         as="span"
-        className={merge(!selected && activeDecoration, "invisible")}
+        className={merge(!selected && activeClassName, "invisible")}
         variant={selected ? "caption" : "caption-bold"}
       >
         {option.label}
