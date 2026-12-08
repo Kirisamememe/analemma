@@ -16,15 +16,13 @@ type Props = {
 };
 
 /** 文言に応じて class を選ぶ部品。 */
-export const Defaults = ({
-  label,
-  contentClassName = "flex size-10 shrink-0 items-center justify-center rounded-control text-fg outline-hidden",
-}: Props) => (
+export const Defaults = ({ label, contentClassName }: Props) => (
   <span
     className={pressable({
       current: label === "This is a label with exactly nine words here",
       className: merge(
-        `flex size-10 shrink-0 items-center justify-center rounded-control text-fg outline-hidden ${contentClassName}`,
+        `flex size-10 shrink-0 items-center justify-center rounded-control text-fg outline-hidden ${label === "" ? "p-2" : "p-4"}`,
+        contentClassName,
       ),
     })}
   />

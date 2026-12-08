@@ -47,6 +47,7 @@
     "typescript": "7.1.0-beta"
   },
   "patchedDependencies": {
-    "@codemirror/view@6.44.2": "patches/@codemirror%2Fview@6.44.2.patch"
+    "@codemirror/view@6.44.2": "patches/@codemirror%2Fview@6.44.2.patch",
+    "eslint-plugin-better-tailwindcss@4.11.0": "patches/eslint-plugin-better-tailwindcss@4.11.0.patch"
   }
 }

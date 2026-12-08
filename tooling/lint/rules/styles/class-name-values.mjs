@@ -1,9 +1,18 @@
-import { bindingOf, CLASS_ATTRIBUTE, propertyKey } from "./bindings.mjs";
+import {
+  bindingOf,
+  CLASS_ATTRIBUTE,
+  constDeclarator,
+  propertyKey,
+} from "./bindings.mjs";
 import {
   isChosenOnSite,
   isStaticString,
   isStaticStringExpression,
 } from "./class-strings.mjs";
+import { isClassVariable } from "./class-variables.mjs";
+import { isImportedSlots, isTvCall, isTvFunction } from "./tv-functions.mjs";
+
+const CLASS_OPTION = /^class(?:Name)?$/v;
 
 const isForwardedClassName = (expression, context) => {
   if (expression.type === "Identifier") {
@@ -52,13 +61,94 @@ const isClassValue = (expression, context) =>
       isStaticStringExpression(leaf) || isCheckedExpression(leaf, context),
   );
 
+const isCheckedOptions = (argument, context) => {
+  if (argument.type === "Identifier") {
+    const declarator = constDeclarator(argument, context);
+
+    return (
+      declarator?.id.type === "Identifier" &&
+      declarator.init?.type === "ObjectExpression" &&
+      isCheckedOptions(declarator.init, context)
+    );
+  }
+
+  return (
+    argument.type === "ObjectExpression" &&
+    argument.properties.every((property) => {
+      const key = propertyKey(property);
+
+      return (
+        key !== undefined &&
+        (!CLASS_OPTION.test(key) || isClassValue(property.value, context))
+      );
+    })
+  );
+}; // className の option も、className と同じ決まり
+
+const isCreatingCall = ({ callee, arguments: options }, context) =>
+  (isTvCall(callee) ||
+    (callee.type === "Identifier" && isTvFunction(callee, context))) &&
+  options.every((option) => isCheckedOptions(option, context));
+
+const isSlot = (callee, context) => {
+  if (callee.type === "Identifier") {
+    const declarator = constDeclarator(callee, context);
+
+    return (
+      declarator?.id.type === "ObjectPattern" &&
+      declarator.init?.type === "CallExpression" &&
+      isCreatingCall(declarator.init, context)
+    );
+  }
+
+  if (
+    callee.type !== "MemberExpression" ||
+    callee.computed ||
+    callee.object.type !== "Identifier"
+  ) {
+    return false;
+  }
+
+  const declarator = constDeclarator(callee.object, context);
+
+  if (declarator === undefined) {
+    return isImportedSlots(callee.object, context);
+  }
+
+  return (
+    declarator.id.type === "Identifier" &&
+    declarator.init?.type === "CallExpression" &&
+    isCreatingCall(declarator.init, context)
+  );
+}; // 分割代入か、オブジェクトのプロパティの slots
+
+const isMerge = (callee, context) =>
+  callee.type === "Identifier" &&
+  callee.name === "merge" &&
+  bindingOf(callee, context)?.definition.type === "ImportBinding";
+
+const isCheckedCall = ({ callee, arguments: values }, context) => {
+  if (isMerge(callee, context)) {
+    return values.every((value) => isClassValue(value, context));
+  }
+
+  return (
+    ((callee.type === "Identifier" && isTvFunction(callee, context)) ||
+      isSlot(callee, context)) &&
+    values.every((value) => isCheckedOptions(value, context))
+  );
+}; // class の検査が中身を読める関数の呼び出し
+
 const isCheckedExpression = (expression, context) => {
   if (expression.type === "CallExpression") {
-    return true;
+    return isCheckedCall(expression, context);
   }
 
   if (expression.type === "ArrowFunctionExpression") {
-    return expression.body.type === "CallExpression";
+    return (
+      expression.body.type === "CallExpression" &&
+      isCheckedCall(expression.body, context)
+    );
   }
 
   if (expression.type === "ArrayExpression") {
@@ -70,7 +160,10 @@ const isCheckedExpression = (expression, context) => {
     );
   }
 
-  return isForwardedClassName(expression, context);
+  return (
+    isForwardedClassName(expression, context) ||
+    isClassVariable(expression, context)
+  );
 };
 
 /** 部品の className の値が、class の検査が中身を読める形か。 */

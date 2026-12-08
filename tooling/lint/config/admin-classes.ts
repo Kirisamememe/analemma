@@ -400,7 +400,21 @@ export const ADMIN_CLASS_SETTINGS = {
       name: ".+ClassName$",
       match: [{ type: "strings" }],
     },
-    { kind: "variable", name: ".+ClassNames?$", match: [{ type: "strings" }] },
+    {
+      kind: "variable",
+      name: ".+ClassNames?$",
+      match: [{ type: "strings" }, { type: "objectValues" }],
+    },
     { kind: "callee", name: "^merge$", match: [{ type: "strings" }] },
+    {
+      kind: "callee",
+      name: "^.+$",
+      match: [
+        {
+          type: "objectValues",
+          path: String.raw`^class(?:Name)?(?:\[\d+\])*$`,
+        },
+      ],
+    },
   ],
 };

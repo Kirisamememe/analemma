@@ -1,0 +1,32 @@
+diff --git a/lib/parsers/es.js b/lib/parsers/es.js
+index da7adb6459804a2d8f7869b33ea604f13463eaf4..39996e37fed18d3906c8c9feb5d97fe374349246 100644
+--- a/lib/parsers/es.js
++++ b/lib/parsers/es.js
+@@ -920,9 +920,12 @@ export function getESMatcherFunctions(matchers, options) {
+                         return MATCHER_RESULT.NO_MATCH;
+                     }
+                     const path = getESObjectPath(node);
+-                    if (!path || !matcher.path) {
++                    if (!matcher.path) {
+                         return MATCHER_RESULT.MATCH;
+                     }
++                    if (!path) {
++                        return MATCHER_RESULT.NO_MATCH;
++                    }
+                     return matchesPathPattern(path, matcher.path);
+                 });
+                 break;
+@@ -948,9 +951,12 @@ export function getESMatcherFunctions(matchers, options) {
+                         return MATCHER_RESULT.NO_MATCH;
+                     }
+                     const path = getESObjectPath(node);
+-                    if (!path || !matcher.path) {
++                    if (!matcher.path) {
+                         return MATCHER_RESULT.MATCH;
+                     }
++                    if (!path) {
++                        return MATCHER_RESULT.NO_MATCH;
++                    }
+                     return matchesPathPattern(path, matcher.path);
+                 });
+                 break;
