@@ -7,6 +7,8 @@ import { ArticleEditor } from "./article-editor";
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { ErrorState } from "@/components/states/ui/error-state";
+import { useArticleBackup } from "@/features/articles/editor/hooks/use-article-backup";
+import { openArticle } from "@/features/articles/editor/logic/article-opening";
 import type { OpenBodyEditor } from "@/features/articles/editor/logic/body-editor";
 import {
   articleQueryKey,
@@ -27,7 +29,7 @@ type Props = {
   openEditor: OpenBodyEditor;
 };
 
-/** 記事を読み、読めたら編集の画面を、読めるまでは同じ骨組みに読み込み中か失敗を出す。 */
+/** 記事とブラウザの書きかけを読み、読めたら編集の画面を、読めるまでは同じ骨組みに読み込み中か失敗を出す。 */
 export const EditArticleSection = ({
   id,
   back,
@@ -42,12 +44,21 @@ export const EditArticleSection = ({
     onRefreshError: "keep", // 下書きでなくなって取り直すのに失敗しても、書いている途中のエディタを閉じない
   });
 
-  if (query._tag === "Loaded" && query.data._tag === "Succeeded") {
+  const backup = useArticleBackup(id);
+
+  if (
+    query._tag === "Loaded" &&
+    query.data._tag === "Succeeded" &&
+    backup !== undefined
+  ) {
+    const article = query.data.data;
+
     return (
       <ArticleEditor
-        key={query.data.data.id} // 編集の作業とエディタは開いたときの記事から作るため、記事ごとに作り直す
-        article={query.data.data}
+        key={article.id} // 編集の作業とエディタは開いたときの記事から作るため、記事ごとに作り直す
+        article={article}
         back={back}
+        opening={openArticle(article, backup)}
         openEditor={openEditor}
       />
     );
@@ -66,7 +77,7 @@ export const EditArticleSection = ({
       );
     }
 
-    if (query._tag === "Loaded") {
+    if (query._tag === "Loaded" && query.data._tag !== "Succeeded") {
       return <Notice tone="warning">{t("articles.editor.gone")}</Notice>;
     }
 

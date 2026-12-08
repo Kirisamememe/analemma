@@ -22,6 +22,8 @@ type Options = {
   readonly place: SavePlace;
   /** 開いたときの、記事の最終更新日時。 */
   readonly updatedAt: string;
+  /** 再開した書きかけを、ブラウザに残した日時。 */
+  readonly restoredAt?: string | null;
   /** 下書きを server に保存する関数。 */
   readonly saveDraft: (content: ArticleContent) => Promise<DraftWrite>;
   /** 書きかけを、元にした記事の最終更新日時と一緒にブラウザに残す関数。 */
@@ -53,6 +55,7 @@ export type ArticleSession = {
 export const createArticleSession = ({
   place: initialPlace,
   updatedAt: openedAt,
+  restoredAt = null,
   saveDraft,
   saveBackup,
   onLeftDraft,
@@ -63,11 +66,11 @@ export const createArticleSession = ({
   let basedOn = openedAt; // ブラウザに残す書きかけが元にした、server の記事の最終更新日時
   let source: ContentSource | undefined;
 
-  const status = createSaveStatusStore({
-    phase: "Idle",
-    place: "server", // 開いた記事が server に保存された日時から出す
-    lastSavedAt: openedAt,
-  });
+  const status = createSaveStatusStore(
+    restoredAt === null
+      ? { phase: "Idle", place: "server", lastSavedAt: openedAt } // 開いた記事が server に保存された日時から出す
+      : { phase: "Idle", place: "browser", lastSavedAt: restoredAt },
+  );
 
   const backUp = async (content: ArticleContent): Promise<boolean> =>
     (await saveBackup(content, basedOn))._tag === "Saved";

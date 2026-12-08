@@ -8,28 +8,29 @@ import {
 } from "@/features/articles/queries/article-query";
 import { DRAFTS_QUERY_KEY } from "@/features/articles/queries/articles-query";
 import { saveDraft } from "@/features/articles/queries/save-draft";
-import { articleBackup } from "@/features/articles/saving/article-backup";
+import { ARTICLE_BACKUPS } from "@/features/articles/saving/article-backup";
 import {
   type ArticleSession,
   createArticleSession,
 } from "@/features/articles/saving/create-article-session";
 
 /** 開いた記事の書きかけを保存する、編集の作業を1つ作る。 */
-export const useArticleSession = (article: ArticleDetail): ArticleSession => {
+export const useArticleSession = (
+  article: ArticleDetail,
+  restoredAt: string | null = null,
+): ArticleSession => {
   const { api, localDatabase } = useAppContext();
   const { refresh } = useApiCache();
 
   const [session] = useState(() => {
-    const backups = localDatabase.table({
-      name: "articleBackups",
-      schema: articleBackup,
-    });
+    const backups = localDatabase.table(ARTICLE_BACKUPS);
 
     const { id, status, updatedAt } = article;
 
     return createArticleSession({
       place: status === "draft" ? "server" : "browser",
       updatedAt,
+      restoredAt,
       saveDraft: async (content) => {
         const result = await saveDraft(api, { id, ...content });
 

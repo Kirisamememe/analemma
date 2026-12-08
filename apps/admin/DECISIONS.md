@@ -132,7 +132,7 @@ html の `lang` と `data-theme` は、React が描き始める前に、`index.h
 - 編集中の内容のように、ブラウザの中に残す値は、IndexedDB に置く。ライブラリは Dexie を使う(ユーザーが決めた)。
 - `localStorage` にしない。原稿は最大 30 万字で、1記事のバックアップが数百 KB になる。`localStorage` は1つの origin で約 5MB しかなく、言語と配色の設定と分け合う。書き込みが同期で、入力を止める。
 - Dexie を import できるのは `src/local-store/` の中だけにする(lint で止まる)。保存先を差し替えるときに、直す場所を1つにする。features は `@/local-store/` の関数を通して使う。`openLocalDatabase` は Dexie の型を返さず、表を開く操作と DB を閉じる操作だけを持つ型(`LocalDatabase`)を返す。features が Dexie の振る舞いに頼らないため(「features の依存」)。
-- DB は、管理画面を組み立てるとき(`src/app/main.tsx`)に1回だけ開き、`AppContext` の `localDatabase` で渡す。テストと Storybook で組み立てる管理画面(`createTestApp`)は、app ごとに新しい作り物の IndexedDB で開く。story をまたいで、ブラウザの本物の IndexedDB に書きかけが残らないようにするため。
+- DB は、管理画面を組み立てるとき(`src/app/main.tsx`)に1回だけ開き、`AppContext` の `localDatabase` で渡す。テストと Storybook で組み立てる管理画面(`createTestApp`)は、app ごとに新しい作り物の IndexedDB で開く。story をまたいで、ブラウザの本物の IndexedDB に書きかけが残らないようにするため。story で前に残した値が要るときは、`AppPreview` の `seedLocalDatabase` で、画面が読む前に書き始める。
 - DB の定義(名前・表・主キー・バージョン)は、`local-store/local-database.ts` の1か所に置く。Dexie は、1つの DB の表とバージョンをまとめて宣言する作りなので、表ごとに宣言を分けると食い違う。DB は管理画面で1回だけ開き、どの表もその接続を使う。
 - `local-store/` は、記事のような中身の形を持たない。表に置く値の形は、使う側が表を開くとき(`LocalDatabase` の `table`)に渡す(ユーザーが決めた)。形は contract から作り、ブラウザのためだけに同じ項目を書き直さない(ユーザーが決めた。二重管理になるため)。
 - 表の行には、値と、書いた日時(`savedAt`)を置く。値は、書くときと読むときの両方で形を確かめる。形に合わない値は書かずに `Failed` を返し、後で読めない値を残さない。

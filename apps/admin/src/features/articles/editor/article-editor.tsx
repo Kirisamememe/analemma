@@ -10,6 +10,7 @@ import { FormatControls } from "./toolbar/format-controls";
 
 import { useBodyMount } from "@/features/articles/editor/hooks/use-body-mount";
 import { useInfoForm } from "@/features/articles/editor/hooks/use-info-form";
+import type { ArticleOpening } from "@/features/articles/editor/logic/article-opening";
 import type { OpenBodyEditor } from "@/features/articles/editor/logic/body-editor";
 import { useArticleSession } from "@/features/articles/hooks/use-article-session";
 import type { ArticleDetail } from "@/features/articles/queries/article-query";
@@ -27,6 +28,8 @@ import { useTranslate } from "@/i18n/use-translate";
 type Props = {
   /** 開いた記事。 */
   article: ArticleDetail;
+  /** 開くときに出す内容。 */
+  opening: ArticleOpening;
   /** 一覧へ戻るリンク。 */
   back: ReactNode;
   /** 本文のエディタを開く関数。 */
@@ -42,15 +45,16 @@ const STATUS_KEYS = {
 /** 開いた記事の本文を2つのエディタで、記事情報を欄で編集し、書きかけを変更から5秒で保存する。 */
 export const ArticleEditor = ({
   article,
+  opening: { content, restoredAt },
   back,
   openEditor,
 }: Props): ReactNode => {
   const t = useTranslate();
-  const session = useArticleSession(article);
-  const { form, fields } = useInfoForm(article);
+  const session = useArticleSession(article, restoredAt);
+  const { form, fields } = useInfoForm(content);
 
   const mount = useBodyMount({
-    doc: article.body,
+    doc: content.body,
     open: openEditor,
     session,
     fields,

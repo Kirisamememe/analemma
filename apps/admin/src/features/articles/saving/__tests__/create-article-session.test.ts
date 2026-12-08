@@ -35,12 +35,15 @@ type SetUpOptions = {
   readonly draftResults?: readonly DraftWrite["_tag"][];
   /** ブラウザへの保存が返す結果の並び(尽きたら Saved)。 */
   readonly backupResults?: readonly LocalWrite["_tag"][];
+  /** 再開した書きかけを、ブラウザに残した日時。 */
+  readonly restoredAt?: string | null;
 };
 
 const setUp = ({
   place,
   draftResults = [],
   backupResults = [],
+  restoredAt = null,
 }: SetUpOptions) => {
   const editing = { body: "書き始め" };
   const results = [...draftResults];
@@ -56,6 +59,7 @@ const setUp = ({
   const session = createArticleSession({
     place,
     updatedAt: OPENED_AT,
+    restoredAt,
     saveDraft: (content): Promise<DraftWrite> => {
       toServer.push(content.body);
 
@@ -187,6 +191,34 @@ describe("記事の書きかけの保存", () => {
       place: "browser",
       lastSavedAt: null,
     });
+  });
+
+  test("書きかけから再開したら、開いた直後から、書きかけをブラウザに残した日時を出し、次に残せなくてもその日時を残す", async () => {
+    const restoredAt = "2026-12-08T10:30:00.000Z";
+
+    const { session, basedOn, edit } = setUp({
+      place: "browser",
+      restoredAt,
+      backupResults: ["Failed"],
+    });
+
+    expect(session.status.get()).toEqual({
+      phase: "Idle",
+      place: "browser",
+      lastSavedAt: restoredAt,
+    });
+
+    await edit("再開した後の書き直し");
+
+    expect(session.status.get()).toEqual({
+      phase: "Failed",
+      place: "browser",
+      lastSavedAt: restoredAt,
+    });
+
+    await edit("もう一度の書き直し");
+
+    expect(basedOn).toEqual([OPENED_AT]);
   });
 
   test("下書きでなくなっていたら、同じ書きかけをブラウザに残してから記事を取り直し、その後もブラウザに残す", async () => {

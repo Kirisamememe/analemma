@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { within } from "storybook/test";
 
+import { ARTICLE_BACKUPS } from "@/features/articles/saving/article-backup";
 import { toLocale } from "@/i18n/locales";
 import { RESOURCES } from "@/i18n/resources";
 import { AppPreview } from "@/testing/app-preview";
@@ -11,7 +12,9 @@ import {
 } from "@/testing/fake-routes/create-article-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
 
-const OPENED = "/articles/019c0000-0000-7000-8000-000000000001"; // 作り物の server が、1件目の記事に付ける ID
+const OPENED_ID = "019c0000-0000-7000-8000-000000000001"; // 作り物の server が、1件目の記事に付ける ID
+
+const OPENED = `/articles/${OPENED_ID}`;
 
 const BODY = `# 冬の朝に、フィルムを1本
 
@@ -47,6 +50,7 @@ const PUBLISHED: FakeArticleSeed = {
   ...DRAFT,
   status: "published",
   publishedAt: "2026-12-07T21:00:00+09:00",
+  updatedAt: "2026-12-07T12:00:00.000Z",
 };
 
 const routesWith =
@@ -64,6 +68,7 @@ const meta = {
   argTypes: {
     path: { control: false },
     createRoutes: { control: false },
+    seedLocalDatabase: { control: false },
   },
 } satisfies Meta<typeof AppPreview>;
 
@@ -92,6 +97,26 @@ export const InfoOpen: Story = {
 /** 書きかけをこのブラウザに保存する、公開中の記事。 */
 export const Published: Story = {
   args: { createRoutes: routesWith(PUBLISHED) },
+};
+
+/** 前に開いたときにこのブラウザに残した書きかけから再開した、公開中の記事。 */
+export const Restored: Story = {
+  args: {
+    createRoutes: routesWith(PUBLISHED),
+    /** 開いた記事と同じ版を元にした書きかけを、本文に1行足して残す。 */
+    seedLocalDatabase: (localDatabase) => {
+      void localDatabase.table(ARTICLE_BACKUPS).save(OPENED_ID, {
+        id: OPENED_ID,
+        updatedAt: "2026-12-07T12:00:00.000Z",
+        slug: "article-1",
+        title: "冬の朝に、フィルムを1本",
+        datetime: "2026-12-07T08:30:00+09:00",
+        coverImageId: null,
+        summary: null,
+        body: `${BODY}\n現像に出した。戻るのは来週の火曜日。\n`,
+      });
+    },
+  },
 };
 
 /** 下書きを保存できない server につないだ画面。 */

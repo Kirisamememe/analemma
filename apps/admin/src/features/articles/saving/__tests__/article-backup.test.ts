@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 
-import { articleBackup } from "../article-backup";
+import { ARTICLE_BACKUPS, articleBackup } from "../article-backup";
 
 import { openLocalDatabase } from "@/local-store/local-database";
 
@@ -17,10 +17,9 @@ const FIRST_VERSION = {
 };
 
 const setUp = () =>
-  openLocalDatabase({ indexedDB: new IDBFactory(), IDBKeyRange }).table({
-    name: "articleBackups",
-    schema: articleBackup,
-  });
+  openLocalDatabase({ indexedDB: new IDBFactory(), IDBKeyRange }).table(
+    ARTICLE_BACKUPS,
+  );
 
 describe("記事の書きかけのバックアップ", () => {
   test("公開中の記事の内容を、そのまま残せる", async () => {
