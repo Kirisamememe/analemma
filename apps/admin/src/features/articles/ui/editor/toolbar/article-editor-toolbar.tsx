@@ -31,7 +31,7 @@ export const ArticleEditorToolbar = ({
   >
     <HStack
       className={[
-        "relative ms-auto shrink-0 self-stretch ps-2",
+        "relative ms-auto min-w-fit shrink-0 self-stretch ps-2",
         "@sm:flex-1 @sm:ps-0",
       ]}
       gap={1}
@@ -46,7 +46,7 @@ export const ArticleEditorToolbar = ({
       {tools}
     </div>
     <HStack
-      className="shrink-0 self-stretch pe-4 @sm:flex-1 @sm:pe-0"
+      className="min-w-fit shrink-0 self-stretch ps-1 pe-4 @sm:flex-1 @sm:px-0"
       gap={1}
       justify="end"
       wrap={false}

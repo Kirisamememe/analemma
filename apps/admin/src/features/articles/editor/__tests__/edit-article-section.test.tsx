@@ -1,4 +1,12 @@
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  waitForElementToBeRemoved,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
 
@@ -16,8 +24,9 @@ import type {
 } from "@/features/articles/editor/logic/body-editor";
 import * as sessions from "@/features/articles/hooks/use-article-session";
 import * as layouts from "@/features/articles/ui/editor/article-editor-layout";
+import * as infoPanels from "@/features/articles/ui/editor/article-info-panel";
 import * as panes from "@/features/articles/ui/editor/panes/article-editor-panes";
-import * as toggles from "@/features/articles/ui/editor/source-toggle";
+import * as toggles from "@/features/articles/ui/editor/toolbar/pane-toggle";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
@@ -29,6 +38,11 @@ import {
 } from "@/testing/idle-format-commands";
 
 afterEach(cleanup);
+
+/** happy-dom が出さない、シートを動かす scroll の終わりを知らせる。 */
+const endSheetSlide = (sheet: HTMLElement) => {
+  fireEvent(sheet, new Event("scrollend", { bubbles: true }));
+};
 
 const MISSING_ID = "019c0000-0000-7000-8000-0000000000ff";
 
@@ -96,7 +110,8 @@ const watchViews = () => {
     editor: spyOn(editorViews, "ArticleEditor"),
     layout: spyOn(layouts, "ArticleEditorLayout"),
     panes: spyOn(panes, "ArticleEditorPanes"),
-    toggle: spyOn(toggles, "SourceToggle"),
+    toggle: spyOn(toggles, "PaneToggle"),
+    info: spyOn(infoPanels, "ArticleInfoPanel"),
     wrap: spyOn(wraps, "SourceWrapControl"),
     length: spyOn(lengths, "ArticleCharacterCount"),
     status: spyOn(saveStatuses, "ArticleSaveStatus"),
@@ -111,6 +126,7 @@ const watchViews = () => {
     "layout",
     "panes",
     "toggle",
+    "info",
     "wrap",
     "length",
     "status",
@@ -269,6 +285,37 @@ describe("EditArticleSection", () => {
 
     expect(toggle.getAttribute("aria-pressed")).toBe("true");
     expect(editors.opened).toHaveLength(1);
+  });
+
+  test("記事情報のシートを開け閉めしても、エディタを開き直さず、取り消せるままにする", async () => {
+    const user = userEvent.setup();
+    const { editors } = await setUp();
+
+    await waitFor(() => {
+      expect(editors.opened).toHaveLength(1);
+    });
+
+    act(() => {
+      editors.opened[0]?.write("# 冬の朝\n\n書き足した");
+    });
+
+    const toggle = screen.getByRole("button", { name: "記事情報" });
+
+    await user.click(toggle);
+
+    const sheet = await screen.findByRole("dialog", { name: "記事情報" });
+
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+
+    await user.click(screen.getByRole("button", { name: "記事情報を閉じる" }));
+    endSheetSlide(sheet);
+    await waitForElementToBeRemoved(sheet);
+
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    expect(editors.opened).toHaveLength(1);
+    expect(
+      screen.getByRole("button", { name: "元に戻す" }).hasAttribute("disabled"),
+    ).toBe(false);
   });
 
   test("本文を書いて保存の状態が変わっても、保存の状態・文字数・取り消しのボタンのほかを再レンダリングしない", async () => {

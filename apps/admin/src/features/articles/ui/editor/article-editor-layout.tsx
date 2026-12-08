@@ -11,15 +11,18 @@ type Props = {
   status: ReactNode;
   /** 本文の表示を切り替える操作。 */
   toolbar?: ReactNode;
+  /** 記事情報の欄(広い幅では本文の右に並べる)。 */
+  info?: ReactNode;
   /** 本文のエディタか、読み込み中・読み込めなかった欄。 */
   children: ReactNode;
 };
 
-/** 上段に戻るリンクと公開状態、操作の段と本文を、画面の高さに収めて並べる。 */
+/** 上段に戻るリンクと公開状態、その下に操作の段・本文・記事情報の欄を、画面の高さに収めて並べる。 */
 export const ArticleEditorLayout = ({
   back,
   status,
   toolbar,
+  info,
   children,
 }: Props): ReactNode => (
   <VStack className="h-full" gap={0}>
@@ -37,28 +40,33 @@ export const ArticleEditorLayout = ({
         <Separator />
       </Overlay>
     </HStack>
-    {toolbar !== undefined && (
-      <HStack
-        className="relative order-last shrink-0 @sm:order-0"
-        gap={0}
-        wrap={false}
-      >
-        {toolbar}
-        <Overlay className="@sm:hidden" placement="top">
-          <Separator />
-        </Overlay>
-        <Overlay className="hidden @sm:block" placement="bottom">
-          <Separator />
-        </Overlay>
-      </HStack>
-    )}
-    <HStack
-      align="stretch"
-      className="relative isolate min-h-0 grow"
-      gap={0}
-      wrap={false}
-    >
-      {children}
+    <HStack align="stretch" className="min-h-0 grow" gap={0} wrap={false}>
+      <VStack className="grow" gap={0}>
+        {toolbar !== undefined && (
+          <HStack
+            className="relative order-last shrink-0 @sm:order-0"
+            gap={0}
+            wrap={false}
+          >
+            {toolbar}
+            <Overlay className="@sm:hidden" placement="top">
+              <Separator />
+            </Overlay>
+            <Overlay className="hidden @sm:block" placement="bottom">
+              <Separator />
+            </Overlay>
+          </HStack>
+        )}
+        <HStack
+          align="stretch"
+          className="relative isolate min-h-0 grow"
+          gap={0}
+          wrap={false}
+        >
+          {children}
+        </HStack>
+      </VStack>
+      {info}
     </HStack>
   </VStack>
 );

@@ -14,12 +14,13 @@ import { useArticleSession } from "@/features/articles/hooks/use-article-session
 import { toArticleFields } from "@/features/articles/logic/article-content";
 import type { ArticleDetail } from "@/features/articles/queries/article-query";
 import { ArticleEditorLayout } from "@/features/articles/ui/editor/article-editor-layout";
+import { ArticleInfoPanel } from "@/features/articles/ui/editor/article-info-panel";
 import { ArticleEditorPanes } from "@/features/articles/ui/editor/panes/article-editor-panes";
 import { ArticleEditorStats } from "@/features/articles/ui/editor/panes/article-editor-stats";
 import { SourcePane } from "@/features/articles/ui/editor/panes/source-pane";
 import { WysiwygPane } from "@/features/articles/ui/editor/panes/wysiwyg-pane";
-import { SourceToggle } from "@/features/articles/ui/editor/source-toggle";
 import { ArticleEditorToolbar } from "@/features/articles/ui/editor/toolbar/article-editor-toolbar";
+import { PaneToggle } from "@/features/articles/ui/editor/toolbar/pane-toggle";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 編集の画面に渡す値。 */
@@ -56,6 +57,7 @@ export const ArticleEditor = ({
   });
 
   const [isSourceOpen, setIsSourceOpen] = useState(true);
+  const [isInfoOpen, setIsInfoOpen] = useState(false);
 
   const status = (
     <Badge
@@ -70,10 +72,12 @@ export const ArticleEditor = ({
     <ArticleEditorToolbar
       label={t("articles.editor.toolbar")}
       sourceToggle={
-        <SourceToggle
+        <PaneToggle
+          icon="file-code-corner"
+          iconOnly={isInfoOpen}
           isOpen={isSourceOpen}
           labels={{
-            source: t("articles.editor.source"),
+            name: t("articles.editor.source"),
             show: t("articles.editor.showSource"),
             hide: t("articles.editor.hideSource"),
           }}
@@ -83,11 +87,38 @@ export const ArticleEditor = ({
         />
       }
       tools={<FormatControls mount={mount} />}
+      info={
+        <PaneToggle
+          icon="file-pen-line"
+          iconOnly={isInfoOpen}
+          isOpen={isInfoOpen}
+          labels={{
+            name: t("articles.editor.info"),
+            show: t("articles.editor.showInfo"),
+            hide: t("articles.editor.hideInfo"),
+          }}
+          onToggle={() => {
+            setIsInfoOpen(!isInfoOpen);
+          }}
+        />
+      }
     />
   );
 
   return (
-    <ArticleEditorLayout back={back} status={status} toolbar={toolbar}>
+    <ArticleEditorLayout
+      back={back}
+      info={
+        <ArticleInfoPanel
+          closeLabel={t("articles.editor.closeInfo")}
+          isOpen={isInfoOpen}
+          label={t("articles.editor.info")}
+          onOpenChange={setIsInfoOpen}
+        />
+      }
+      status={status}
+      toolbar={toolbar}
+    >
       <ArticleEditorPanes>
         <SourcePane
           editorRef={mount.source}

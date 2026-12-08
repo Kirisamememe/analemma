@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { within } from "storybook/test";
 
+import { toLocale } from "@/i18n/locales";
+import { RESOURCES } from "@/i18n/resources";
 import { AppPreview } from "@/testing/app-preview";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
 import {
@@ -70,6 +73,21 @@ type Story = StoryObj<typeof meta>;
 
 /** 書きかけを server に保存する下書き。 */
 export const Draft: Story = {};
+
+/** 記事情報の欄を開いた下書き。 */
+export const InfoOpen: Story = {
+  /** 操作の段の右の端のボタンで、記事情報の欄を開く。 */
+  play: async ({ canvasElement }) => {
+    const { translation } =
+      RESOURCES[toLocale(canvasElement.ownerDocument.documentElement.lang)];
+
+    (
+      await within(canvasElement).findByRole("button", {
+        name: translation["articles.editor.info"],
+      })
+    ).click();
+  },
+};
 
 /** 書きかけをこのブラウザに保存する、公開中の記事。 */
 export const Published: Story = {
