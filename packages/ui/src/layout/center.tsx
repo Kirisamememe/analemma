@@ -51,35 +51,27 @@ export const Center = ({
   className,
   children,
 }: Props): ReactNode => {
+  const attributes = { "aria-hidden": ariaHidden };
+
+  const variants = { inline, className };
+
   switch (as) {
     case undefined:
     case "div":
       return (
-        <div
-          aria-hidden={ariaHidden}
-          className={center({ inline, className })}
-          ref={ref}
-        >
+        <div {...attributes} className={center(variants)} ref={ref}>
           {children}
         </div>
       );
     case "span":
       return (
-        <span
-          aria-hidden={ariaHidden}
-          className={center({ inline, className })}
-          ref={ref}
-        >
+        <span {...attributes} className={center(variants)} ref={ref}>
           {children}
         </span>
       );
     case "output":
       return (
-        <output
-          aria-hidden={ariaHidden}
-          className={center({ inline, className })}
-          ref={ref}
-        >
+        <output {...attributes} className={center(variants)} ref={ref}>
           {children}
         </output>
       );

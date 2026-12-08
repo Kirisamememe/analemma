@@ -102,159 +102,81 @@ export const VStack = ({
   "aria-hidden": ariaHidden,
   children,
 }: Props): ReactNode => {
+  const attributes = {
+    "aria-hidden": ariaHidden,
+    "aria-label": ariaLabel,
+    "aria-labelledby": labelledBy,
+    role,
+    tabIndex,
+  };
+
+  const variants = { gap, align, className };
+
   switch (as) {
     case undefined:
     case "div":
       return (
-        <div
-          aria-hidden={ariaHidden}
-          aria-label={ariaLabel}
-          aria-labelledby={labelledBy}
-          className={vStack({ gap, align, className })}
-          ref={ref}
-          role={role}
-          tabIndex={tabIndex}
-        >
+        <div {...attributes} className={vStack(variants)} ref={ref}>
           {children}
         </div>
       );
     case "span":
       return (
-        <span
-          aria-hidden={ariaHidden}
-          aria-label={ariaLabel}
-          aria-labelledby={labelledBy}
-          className={vStack({ gap, align, className })}
-          ref={ref}
-          role={role}
-          tabIndex={tabIndex}
-        >
+        <span {...attributes} className={vStack(variants)} ref={ref}>
           {children}
         </span>
       );
     case "section":
       return (
-        <section
-          aria-hidden={ariaHidden}
-          aria-label={ariaLabel}
-          aria-labelledby={labelledBy}
-          className={vStack({ gap, align, className })}
-          ref={ref}
-          role={role}
-          tabIndex={tabIndex}
-        >
+        <section {...attributes} className={vStack(variants)} ref={ref}>
           {children}
         </section>
       );
     case "main":
       return (
-        <main
-          aria-hidden={ariaHidden}
-          aria-label={ariaLabel}
-          aria-labelledby={labelledBy}
-          className={vStack({ gap, align, className })}
-          ref={ref}
-          role={role}
-          tabIndex={tabIndex}
-        >
+        <main {...attributes} className={vStack(variants)} ref={ref}>
           {children}
         </main>
       );
     case "aside":
       return (
-        <aside
-          aria-hidden={ariaHidden}
-          aria-label={ariaLabel}
-          aria-labelledby={labelledBy}
-          className={vStack({ gap, align, className })}
-          ref={ref}
-          role={role}
-          tabIndex={tabIndex}
-        >
+        <aside {...attributes} className={vStack(variants)} ref={ref}>
           {children}
         </aside>
       );
     case "nav":
       return (
-        <nav
-          aria-hidden={ariaHidden}
-          aria-label={ariaLabel}
-          aria-labelledby={labelledBy}
-          className={vStack({ gap, align, className })}
-          ref={ref}
-          role={role}
-          tabIndex={tabIndex}
-        >
+        <nav {...attributes} className={vStack(variants)} ref={ref}>
           {children}
         </nav>
       );
     case "ul":
       return (
-        <ul
-          aria-hidden={ariaHidden}
-          aria-label={ariaLabel}
-          aria-labelledby={labelledBy}
-          className={vStack({ gap, align, className })}
-          ref={ref}
-          role={role}
-          tabIndex={tabIndex}
-        >
+        <ul {...attributes} className={vStack(variants)} ref={ref}>
           {children}
         </ul>
       );
     case "ol":
       return (
-        <ol
-          aria-hidden={ariaHidden}
-          aria-label={ariaLabel}
-          aria-labelledby={labelledBy}
-          className={vStack({ gap, align, className })}
-          ref={ref}
-          role={role}
-          tabIndex={tabIndex}
-        >
+        <ol {...attributes} className={vStack(variants)} ref={ref}>
           {children}
         </ol>
       );
     case "dl":
       return (
-        <dl
-          aria-hidden={ariaHidden}
-          aria-label={ariaLabel}
-          aria-labelledby={labelledBy}
-          className={vStack({ gap, align, className })}
-          ref={ref}
-          role={role}
-          tabIndex={tabIndex}
-        >
+        <dl {...attributes} className={vStack(variants)} ref={ref}>
           {children}
         </dl>
       );
     case "label":
       return (
-        <label
-          aria-hidden={ariaHidden}
-          aria-label={ariaLabel}
-          aria-labelledby={labelledBy}
-          className={vStack({ gap, align, className })}
-          ref={ref}
-          role={role}
-          tabIndex={tabIndex}
-        >
+        <label {...attributes} className={vStack(variants)} ref={ref}>
           {children}
         </label>
       );
     case "output":
       return (
-        <output
-          aria-hidden={ariaHidden}
-          aria-label={ariaLabel}
-          aria-labelledby={labelledBy}
-          className={vStack({ gap, align, className })}
-          ref={ref}
-          role={role}
-          tabIndex={tabIndex}
-        >
+        <output {...attributes} className={vStack(variants)} ref={ref}>
           {children}
         </output>
       );

@@ -97,90 +97,45 @@ export const Grid = ({
   className,
   children,
 }: Props): ReactNode => {
+  const variants = {
+    inline,
+    gap,
+    gapX,
+    gapY,
+    align,
+    justifyItems,
+    className,
+  };
+
   switch (as) {
     case undefined:
     case "div":
       return (
-        <div
-          className={grid({
-            inline,
-            gap,
-            gapX,
-            gapY,
-            align,
-            justifyItems,
-            className,
-          })}
-          ref={ref}
-        >
+        <div className={grid(variants)} ref={ref}>
           {children}
         </div>
       );
     case "span":
       return (
-        <span
-          className={grid({
-            inline,
-            gap,
-            gapX,
-            gapY,
-            align,
-            justifyItems,
-            className,
-          })}
-          ref={ref}
-        >
+        <span className={grid(variants)} ref={ref}>
           {children}
         </span>
       );
     case "ul":
       return (
-        <ul
-          className={grid({
-            inline,
-            gap,
-            gapX,
-            gapY,
-            align,
-            justifyItems,
-            className,
-          })}
-          ref={ref}
-        >
+        <ul className={grid(variants)} ref={ref}>
           {children}
         </ul>
       );
     case "ol":
       return (
-        <ol
-          className={grid({
-            inline,
-            gap,
-            gapX,
-            gapY,
-            align,
-            justifyItems,
-            className,
-          })}
-          ref={ref}
-        >
+        <ol className={grid(variants)} ref={ref}>
           {children}
         </ol>
       );
     case "section":
       return (
-        <section
-          className={grid({
-            inline,
-            gap,
-            gapX,
-            gapY,
-            align,
-            justifyItems,
-            className,
-          })}
-          ref={ref}
-        >
+        <section className={grid(variants)} ref={ref}>
           {children}
         </section>
       );
