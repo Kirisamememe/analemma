@@ -3,15 +3,15 @@ import { type ReactNode, useState } from "react";
 import { Badge } from "@analemma/ui/primitives/badge";
 
 import { ArticleCharacterCount } from "./article-character-count";
+import { ArticleInfoFields } from "./article-info-fields";
 import { ArticleSaveStatus } from "./article-save-status";
 import { SourceWrapControl } from "./source-wrap-control";
 import { FormatControls } from "./toolbar/format-controls";
 
-import { holdFields } from "@/features/articles/editor/create-body-mount";
 import { useBodyMount } from "@/features/articles/editor/hooks/use-body-mount";
+import { useInfoForm } from "@/features/articles/editor/hooks/use-info-form";
 import type { OpenBodyEditor } from "@/features/articles/editor/logic/body-editor";
 import { useArticleSession } from "@/features/articles/hooks/use-article-session";
-import { toArticleFields } from "@/features/articles/logic/article-content";
 import type { ArticleDetail } from "@/features/articles/queries/article-query";
 import { ArticleEditorLayout } from "@/features/articles/ui/editor/article-editor-layout";
 import { ArticleInfoPanel } from "@/features/articles/ui/editor/article-info-panel";
@@ -39,7 +39,7 @@ const STATUS_KEYS = {
   unpublished: "articles.unpublished",
 } as const;
 
-/** 開いた記事の本文を2つのエディタで編集し、書きかけを変更から5秒で保存する。 */
+/** 開いた記事の本文を2つのエディタで、記事情報を欄で編集し、書きかけを変更から5秒で保存する。 */
 export const ArticleEditor = ({
   article,
   back,
@@ -47,7 +47,7 @@ export const ArticleEditor = ({
 }: Props): ReactNode => {
   const t = useTranslate();
   const session = useArticleSession(article);
-  const [fields] = useState(() => holdFields(toArticleFields(article))); // 記事情報の欄を置くまでは、開いたときの値と本文の H1 を送る
+  const { form, fields } = useInfoForm(article);
 
   const mount = useBodyMount({
     doc: article.body,
@@ -114,7 +114,16 @@ export const ArticleEditor = ({
           isOpen={isInfoOpen}
           label={t("articles.editor.info")}
           onOpenChange={setIsInfoOpen}
-        />
+        >
+          <ArticleInfoFields
+            form={form}
+            onChange={session.touch}
+            onTitleChange={(title) => {
+              fields.inputTitle(title, mount.setTitle);
+              session.touch();
+            }}
+          />
+        </ArticleInfoPanel>
       }
       status={status}
       toolbar={toolbar}

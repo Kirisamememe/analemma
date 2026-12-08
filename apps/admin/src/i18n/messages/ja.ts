@@ -558,6 +558,11 @@ export const ja = {
   "articles.editor.showInfo": "記事情報を表示",
   "articles.editor.hideInfo": "記事情報を隠す",
   "articles.editor.closeInfo": "記事情報を閉じる",
+  "articles.editor.fields.title": "タイトル",
+  "articles.editor.fields.slug": "slug",
+  "articles.editor.fields.summary": "概要",
+  "articles.editor.guide.slug":
+    "半角の英小文字と数字を使い、語の間はハイフン1つでつなげます",
   "articles.editor.sourceEditor": "ソースエディタ",
   "articles.editor.wysiwygEditor": "WYSIWYG エディタ",
   "articles.editor.loadFailed": "記事を読み込めませんでした",

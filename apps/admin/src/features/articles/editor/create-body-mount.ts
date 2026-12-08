@@ -33,18 +33,6 @@ export type BodyMountOptions = {
   readonly fields: FieldsSource;
 };
 
-/** 記事情報の欄を置くまで、その代わりに、開いたときの値と本文の H1 から書いたタイトルを持つ。 */
-export const holdFields = (initial: ArticleFields): FieldsSource => {
-  let fields = initial;
-
-  return {
-    read: () => fields,
-    writeTitle: (title) => {
-      fields = { ...fields, title };
-    },
-  };
-};
-
 /** 値を読み、変わったことを受け取る入れ物。 */
 export type ValueStore<T> = {
   /** 今の値。 */

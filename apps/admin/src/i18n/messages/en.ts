@@ -553,6 +553,11 @@ export const en = {
   "articles.editor.showInfo": "Show article details",
   "articles.editor.hideInfo": "Hide article details",
   "articles.editor.closeInfo": "Close article details",
+  "articles.editor.fields.title": "Title",
+  "articles.editor.fields.slug": "Slug",
+  "articles.editor.fields.summary": "Summary",
+  "articles.editor.guide.slug":
+    "Use lowercase letters and digits, with single hyphens between words.",
   "articles.editor.sourceEditor": "Source editor",
   "articles.editor.wysiwygEditor": "WYSIWYG editor",
   "articles.editor.loadFailed": "Couldn't load the article",

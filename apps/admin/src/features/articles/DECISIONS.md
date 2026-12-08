@@ -12,7 +12,7 @@
 - カードや行が外れるときの focus 退避(`onBeforeRemove`)は、配列の props(`drafts`・`articles`)を閉包で持たず、ref と DOM の並びから次(末尾なら前)の要素を求める。配列を参照すると配列が変わるたびに退避関数の参照も変わり、残るカード・行の `memo` が破れるため。
 - 並び順・状態・タグを選び直しても、下書きの棚(`DraftShelf`)を再レンダリングしない。棚は一覧の条件を受け取らない別の欄(`DraftsSection`)が、別の query で読む(`__tests__/article-sections.test.ts`)。
 - 「記事を書く」を送っている間の状態は、ボタン(`WriteArticleButton`)の hook で持ち、下書きの棚と記事の行を再レンダリングしない(`__tests__/article-sections.test.ts`)。
-- 編集の画面で、ソースエディタか記事情報の欄を出す・隠すと、骨組みと2つのエディタの領域を再レンダリングするが、エディタは開き直さない。エディタを置く場所に付ける ref の関数は、再レンダリングしても同じものを返す(`editor/hooks/__tests__/use-body-mount.test.ts`・`editor/__tests__/edit-article-section.test.tsx`)。保存の状態が変わったときは保存の状態だけを、本文を打ったときは文字数と、取り消し・やり直しのボタンだけを再レンダリングする(`editor/__tests__/edit-article-section.test.tsx`)。取り消せるか・やり直せるかは、本文が変わるたびにエディタから読んで入れ物(`editor/create-body-mount.ts` の `canUndo`・`canRedo`)に置き、2つのボタンだけが読む。
+- 編集の画面で、ソースエディタか記事情報の欄を出す・隠すと、骨組みと2つのエディタの領域を再レンダリングするが、エディタは開き直さない。エディタを置く場所に付ける ref の関数は、再レンダリングしても同じものを返す(`editor/hooks/__tests__/use-body-mount.test.ts`・`editor/__tests__/edit-article-section.test.tsx`)。保存の状態が変わったときは保存の状態だけを、本文を打ったときは文字数と、取り消し・やり直しのボタンだけを再レンダリングする(`editor/__tests__/edit-article-section.test.tsx`)。記事情報の欄に打ったときは、打った欄だけを再レンダリングする。欄はそれぞれ自分の値だけを読み、記事情報の欄の全体(`ArticleInfoFields`)は値を読まない。タイトルの欄に打つと本文の H1 も変わるので、文字数と取り消し・やり直しのボタンも再レンダリングする。取り消せるか・やり直せるかは、本文が変わるたびにエディタから読んで入れ物(`editor/create-body-mount.ts` の `canUndo`・`canRedo`)に置き、2つのボタンだけが読む。
 - タグを1つ選んでも、ほかのタグのチップ(`TagChoice`)を再レンダリングしない。チップの件数は選んだタグによらず `summaries` と `tagList` だけから作り、選び直す関数は今の条件を受け取って新しい条件を返すので、条件が変わっても関数は変わらない(`__tests__/article-sections.test.ts`)。
 - 並び順だけを選び直しても、絞り込み条件の Popover(`FilterPopover`)を再レンダリングしない。状態と一致条件の件数は並び順に依存させず、`FilterPopover` の props にも並び順を混ぜない(`__tests__/article-sections.test.ts`)。
 
@@ -69,7 +69,9 @@
 - 編集の画面だけが使うロジックと hook は、`editor/` の下の `logic/`・`hooks/` に置く。記事の一覧と編集の作業が使うものは、`features/articles/` の直下の `logic/`・`hooks/` に残す。
 - 本文のエディタは、ソースエディタか WYSIWYG エディタの置き場所に ref が付いたときに開き、両方が外れたときに閉じる(`editor/create-body-mount.ts`)。管理画面で effect を使えるのは決めた hook だけなので、置き場所の付け外しに開閉を合わせる。片方の置き場所を出し入れしても、もう片方が付いている間は閉じず、本文と取り消しの履歴を作り直さない。
 - 閉じるときは、本文を覚えてから編集の作業から外す(外すときに待っている保存を済ませる)。開き直すと、覚えた本文から始める。
-- 保存で読む内容は、記事情報の欄と本文をまとめて作る。記事情報の欄を作るまでは、開いたときの記事情報に、最初の H1 から写したタイトルだけを足す(`editor/create-body-mount.ts` の `holdFields`)。欄の値の持ち主は編集の画面にし、付け外しの操作は受け取った欄を読み書きするだけにする。欄を作ったときに、付け外しの操作を変えずに差し替えられるようにするため。
+- 保存で読む内容は、記事情報の欄と本文をまとめて作る。タイトル・slug・概要は記事情報の欄のフォーム(`editor/hooks/use-info-form.ts`)が持ち、まだ欄の無い日時とカバー画像は、開いたときの値をそのまま送る(`editor/logic/info-fields.ts`)。欄の値の持ち主は編集の画面にし、付け外しの操作は受け取った欄を読み書きするだけにする。
+- タイトルの欄と本文の最初の H1 は、片方を変えたらもう片方に写す。ただし、本文の H1 から写したタイトルの欄の変更は、本文に書き戻さない(`createInfoFields` の `inputTitle`)。フォームは書き換えた欄の変更を同じ流れで知らせるので、書き戻すと、本文のエディタの変更を知らせる途中で本文を書き換えることになるため。
+- 記事情報のフォームの初期値は、最初に作った値を使い続ける。記事を読み直しても、欄に打った値を開いたときの値に戻さないため。
 - エディタを付ける場所(`ui/editor/panes/editor-slot.tsx`)には `isolation: isolate` を付け、エディタの中の重なり順を置く場所の外に出さない。2つのエディタの間の線は、ソースエディタの面の端に `Overlay` で `Separator` を置き、z-index を付けずに、置く場所の後ろに描いて重ねる。
 - エディタの package は、編集の画面の route から `openEditor` で渡す。features が import できるのは React・contract・`@analemma/ui`・`@/` だけのため。
 

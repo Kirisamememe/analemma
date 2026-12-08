@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { createBodyMount, holdFields } from "../create-body-mount";
+import { createBodyMount } from "../create-body-mount";
 
 import type { BodyEditorOptions } from "@/features/articles/editor/logic/body-editor";
 import type { ArticleFields } from "@/features/articles/logic/article-content";
@@ -369,15 +369,5 @@ describe("createBodyMount", () => {
 
     expect(fake?.quoted).toHaveLength(1);
     expect(mount.selectedText()).toBe("");
-  });
-});
-
-describe("holdFields", () => {
-  test("開いたときの値を返し、本文の H1 から書いたタイトルだけを書き換える", () => {
-    const fields = holdFields(FIELDS);
-
-    fields.writeTitle("冬の夜");
-
-    expect(fields.read()).toEqual({ ...FIELDS, title: "冬の夜" });
   });
 });
