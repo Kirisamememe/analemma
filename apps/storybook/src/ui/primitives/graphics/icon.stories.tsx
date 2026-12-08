@@ -51,6 +51,19 @@ const NAMES: readonly IconName[] = [
   "file-code-corner",
   "move-horizontal",
   "text-wrap",
+  "undo-2",
+  "redo-2",
+  "heading",
+  "bold",
+  "italic",
+  "strikethrough",
+  "text-quote",
+  "list-ordered",
+  "list-checks",
+  "link-2",
+  "table-2",
+  "code",
+  "square-code",
 ];
 
 const meta = {
