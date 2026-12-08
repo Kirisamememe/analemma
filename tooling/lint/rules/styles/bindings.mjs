@@ -1,0 +1,42 @@
+/** class を渡す属性と、受け取る props の名前。 */
+export const CLASS_ATTRIBUTE = /^(?:class|className|.+ClassName)$/v;
+
+/** オブジェクトのプロパティの名前(計算する名前なら undefined)。 */
+export const propertyKey = (property) => {
+  if (property.type !== "Property" || property.computed) {
+    return undefined;
+  }
+
+  if (property.key.type === "Literal") {
+    return String(property.key.value);
+  }
+
+  return property.key.type === "Identifier" ? property.key.name : undefined;
+};
+
+/** scope を外へたどって、名前の変数と、それを宣言した scope を探す。 */
+export const findVariable = (scope, name) => {
+  for (let current = scope; current !== null; current = current.upper) {
+    const variable = current.set.get(name);
+
+    if (variable !== undefined) {
+      return { variable, scope: current };
+    }
+  }
+
+  return undefined;
+};
+
+/** 識別子が指す変数と、それを宣言した場所。 */
+export const bindingOf = (identifier, context) => {
+  const found = findVariable(
+    context.sourceCode.getScope(identifier),
+    identifier.name,
+  );
+
+  const [definition] = found?.variable.defs ?? [];
+
+  return definition === undefined
+    ? undefined
+    : { variable: found.variable, definition };
+};
