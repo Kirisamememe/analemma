@@ -65,6 +65,8 @@ export type MarkdownEditor = {
   readonly wysiwyg: HTMLElement;
   /** 今の本文を返す。 */
   readonly value: () => string;
+  /** 本文の長さ(UTF-16 の単位の数)を、本文を文字列にせずに返す。 */
+  readonly length: () => number;
   /** 本文が、最後に保存した本文と違うかを返す。 */
   readonly isChanged: () => boolean;
   /** 保存した本文を知らせる。 */
@@ -272,6 +274,7 @@ export const createMarkdownEditor = ({
     source: source.dom,
     wysiwyg: wysiwyg.dom,
     value: () => source.state.sliceDoc(),
+    length: () => source.state.doc.length,
     isChanged: () => !source.state.doc.eq(saved.text),
     markSaved: (text) => {
       saved.text = source.state.toText(text);
