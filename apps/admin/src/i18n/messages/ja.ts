@@ -515,6 +515,7 @@ export const ja = {
   "articles.title": "記事",
   "articles.description": "書いた記事と、書きかけの下書きの一覧",
   "articles.write": "記事を書く",
+  "articles.createFailed": "記事を作れませんでした。もう一度試してください。",
   "articles.published": "公開中",
   "articles.order": "並べ替え",
   "articles.writtenOrder": "執筆順",

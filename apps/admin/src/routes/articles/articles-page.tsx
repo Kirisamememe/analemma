@@ -3,7 +3,6 @@ import { type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { HStack, VStack } from "@analemma/ui/layout";
-import { Button } from "@analemma/ui/primitives/button";
 
 import { articleSearch } from "./logic/article-search";
 
@@ -12,9 +11,8 @@ import { PageContainer } from "@/components/shell/ui/page-container";
 import { ArticleListSection } from "@/features/articles/article-list-section";
 import { DraftsSection } from "@/features/articles/drafts-section";
 import type { ChangeArticleList } from "@/features/articles/logic/article-filter";
+import { WriteArticleButton } from "@/features/articles/write-article-button";
 import { ManageTagsLink } from "@/features/tags/ui/manage-tags-link";
-
-const writeArticle = (): void => undefined; // TODO: 記事を作り、編集の画面を開く
 
 /** 下書きの棚と、記事の一覧の画面。 */
 export const ArticlesPage = (): ReactNode => {
@@ -35,7 +33,7 @@ export const ArticlesPage = (): ReactNode => {
   };
 
   const articleHref = (id: string): string =>
-    router.buildLocation({ to: "/articles", hash: id }).href; // TODO: 記事の編集の画面を開く
+    router.buildLocation({ to: "/articles/$id", params: { id } }).href;
 
   const focusAll = () => {
     allRef.current?.focus();
@@ -47,9 +45,11 @@ export const ArticlesPage = (): ReactNode => {
         href={router.buildLocation({ to: "/tags" }).href}
         label={t("tagManager.manage")}
       />
-      <Button tone="primary" icon="plus" onPress={writeArticle}>
-        {t("articles.write")}
-      </Button>
+      <WriteArticleButton
+        onCreated={(id) => {
+          void navigate({ to: "/articles/$id", params: { id } });
+        }}
+      />
     </HStack>
   );
 

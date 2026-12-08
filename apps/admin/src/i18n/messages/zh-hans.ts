@@ -469,6 +469,7 @@ export const zhHans = {
   "articles.title": "文章",
   "articles.description": "已写文章与草稿列表",
   "articles.write": "写文章",
+  "articles.createFailed": "无法创建文章，请重试。",
   "articles.published": "已公开",
   "articles.order": "排序",
   "articles.writtenOrder": "按写作时间",

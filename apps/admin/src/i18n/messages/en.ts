@@ -510,6 +510,7 @@ export const en = {
   "articles.title": "Articles",
   "articles.description": "Published, unpublished, and draft articles",
   "articles.write": "New article",
+  "articles.createFailed": "Could not create the article. Please try again.",
   "articles.published": "Published",
   "articles.order": "Sort by",
   "articles.writtenOrder": "Written date",
