@@ -356,6 +356,21 @@ GitHub Actions の workflow を、`.github/workflows/` に2つ置く。job の�
 - **アニメーションによる誤報を防ぐ**:ブラウザの context を `reducedMotion: "reduce"` で作り、初期化スクリプトで全要素の animation・transition の長さと遅延を `0s`・キャレットを透明に固定したうえで、`document.fonts.ready`・画像読み込み・DOM の高さと文字数の安定を待ち、`animations: "disabled"` で撮影する。
 - **ビルドのキャッシュ**:比較元の git ref は一時 worktree で静的ビルドし、メインの checkout の `.private/visual-diff/builds/<SHA>/` にキャッシュする。同じ base に対して続けて比べるときに再ビルドを省ける。
 
+## 重複・使われていないコード・複雑度(jscpd)
+
+コードの重複・使われていないコード・複雑度を、jscpd で数える。`bun run quality` が、3つから出す健康度(0〜100)と、それぞれの大きいものを出す。重複の一覧は `bunx jscpd@5.4.3 .`、使われていないコードの一覧は `bunx jscpd@5.4.3 . --dead-code` で見る(設定は直下の `.jscpd.json`)。
+
+- **フェーズの終わりの反省会で見る**(ユーザーが決めた):`bun run check`・CI・レビューには入れない。重複には受け入れるべきもの(ui の `TextArea` と `TextField` のように、部品ごとにラベル・補足・誤りを結ぶ形)があり、直すかはどの道人が決める。
+- **結果を理由にコードを勝手に直さない**(ユーザーが決めた):結果は、直すもの・受け入れるもの・判断が要るものに分けてユーザーに示し、直すのはユーザーが決めたものだけにする。
+- **CLI は依存に足さない**:スペルチェックと同じく、`bunx` でバージョンを固定して取ってくる。フェーズの終わりにしか流さないものを、毎回の `bun install` で入れないため。
+- **テストと story も読む**:使われていないコードは、入口から import をたどって決める。テストと story を読まないと、テストの中で使う作り物の server(`apps/admin/src/testing/`)まで使われていないと数える。そのため、重複の割合にもテストと story が入る。
+- **import と re-export の並びは重複に数えない**(`ignorePattern`):同じ部品を使うファイルは import の並びが似るので、中身に重複が無くても重複に数えていた。
+- **入口を足す**(`deadCode.entry`):次の2つは、jscpd が使われていないと数えるので、入口に足す。入口はファイルで書き、フォルダの全体を入口にしない。フォルダの中で使われなくなったファイルを見落とすため。
+  - import ではなくファイルの外から読まれるファイル:`vite.config.ts` が URL で読む `apps/admin/src/preferences/boot.ts`、`bunfig.toml` の preload(`packages/ui/test-setup/`)、git の hook と Claude Code の hook が流すファイル。
+  - テストか story からだけ import する、それ自体が目的のファイル:テストで検査を書く tooling の部品(`tooling/structure/` の一部・`tooling/dependencies/`・`tooling/lint/fixture-lint.ts`・`tooling/ci/pull-request-fixture.ts`)と、Storybook のための色の見本(`packages/ui/src/specimens/color-specimen.tsx`)。jscpd は、テストと story からだけ import するファイルを「テストからだけ使う」と数える。テストのファイルを入口にしても変わらない。
+- **worker の fixture は読まない**:`worker-fixtures/` は、テストが worker に文字列のパスで渡すので、使われていないと数える。fixture なので、ほかの fixture と同じく重複も数えない。
+- **複雑度はファイルごとの合計**:jscpd の複雑度はファイルの分岐を合計した値で、50以上のファイルにある行の割合を点にする。関数ごとの複雑さではないので、長いファイルほど高くなる。
+
 ## 割り切ったこと
 
 - **TSDoc の言い回しの検査**:`tsdoc-role-only` は条件・例・補足・理由の言い回しを正規表現で見るので、すり抜けも誤検知もある。文の意味を読むには、日本語の構文の解析が要る。すり抜けはセルフレビューで見て、誤検知は言い回しを外して直す。
