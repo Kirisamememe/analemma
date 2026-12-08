@@ -20,6 +20,8 @@ const FIELDS: ArticleFields = {
 
 const HEADING = /^# (.*)$/mv;
 
+const unused = (): void => undefined;
+
 const createFakeEditor = ({
   doc,
   onChange,
@@ -28,16 +30,32 @@ const createFakeEditor = ({
   let text = doc;
   const saved: string[] = [];
   const wrapping: boolean[] = [];
-  const state = { destroyed: false };
+  const quoted: string[] = [];
+  const state = { destroyed: false, selection: "" };
+  const undone: string[] = [];
+  const redone: string[] = [];
 
   const write = (next: string): void => {
+    undone.push(text);
+    redone.length = 0;
     text = next;
+    onChange();
+  };
+
+  const travel = (from: string[], to: string[]): void => {
+    const previous = from.pop();
+
+    if (previous === undefined) return;
+
+    to.push(text);
+    text = previous;
     onChange();
   };
 
   return {
     saved,
     wrapping,
+    quoted,
     state,
     write,
     coveredBottom,
@@ -52,6 +70,23 @@ const createFakeEditor = ({
       markSaved: (body: string) => {
         saved.push(body);
       },
+      toggleFormat: unused,
+      toggleQuote: () => {
+        quoted.push(text);
+      },
+      toggleList: unused,
+      setHeading: unused,
+      insertBlock: unused,
+      insertLink: unused,
+      selectedText: () => state.selection,
+      undo: () => {
+        travel(undone, redone);
+      },
+      redo: () => {
+        travel(redone, undone);
+      },
+      canUndo: () => undone.length > 0,
+      canRedo: () => redone.length > 0,
       firstHeading: () => HEADING.exec(text)?.[1] ?? null,
       setFirstHeading: (title: string) => {
         write(
@@ -262,6 +297,78 @@ describe("createBodyMount", () => {
 
     expect(opened).toHaveLength(2);
     expect(opened[1]?.editor.value()).toBe("# 冬の朝\n\n開き直す前");
+  });
+
+  test("本文を変えると取り消せるようになり、取り消すとやり直せるようになる", () => {
+    const { mount, opened, attach } = setUp();
+    const history = () => [mount.canUndo.get(), mount.canRedo.get()];
+
+    attach();
+
+    expect(history()).toEqual([false, false]);
+
+    opened[0]?.write("# 冬の朝\n\n書き足した");
+
+    expect(history()).toEqual([true, false]);
+
+    mount.format((editor) => {
+      editor.undo();
+    });
+
+    expect(opened[0]?.editor.value()).toBe("# 冬の朝\n\n書き始め");
+    expect(history()).toEqual([false, true]);
+  });
+
+  test("閉じたエディタと、開き直したエディタは、前のエディタの変更を取り消せない", () => {
+    const { mount, opened, attach } = setUp();
+    const history = () => [mount.canUndo.get(), mount.canRedo.get()];
+
+    const cleanups = attach();
+    opened[0]?.write("# 冬の朝\n\n開き直す前");
+    opened[0]?.write("# 冬の朝\n\n開き直す前に書き足した");
+    mount.format((editor) => {
+      editor.undo();
+    });
+
+    expect(history()).toEqual([true, true]);
+
+    detach(cleanups);
+
+    expect(history()).toEqual([false, false]);
+
+    attach();
+
+    expect(history()).toEqual([false, false]);
+  });
+
+  test("書式の操作と選んでいる文字は、開いているエディタに頼み、エディタが無ければ何もしない", () => {
+    const { mount, opened, attach } = setUp();
+
+    mount.format((editor) => {
+      editor.toggleQuote();
+    });
+
+    expect(mount.selectedText()).toBe("");
+
+    const cleanups = attach();
+    const fake = opened[0];
+
+    if (fake) fake.state.selection = "冬の朝";
+
+    mount.format((editor) => {
+      editor.toggleQuote();
+    });
+
+    expect(fake?.quoted).toEqual(["# 冬の朝\n\n書き始め"]);
+    expect(mount.selectedText()).toBe("冬の朝");
+
+    detach(cleanups);
+    mount.format((editor) => {
+      editor.toggleQuote();
+    });
+
+    expect(fake?.quoted).toHaveLength(1);
+    expect(mount.selectedText()).toBe("");
   });
 });
 

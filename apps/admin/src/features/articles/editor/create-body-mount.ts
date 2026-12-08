@@ -1,5 +1,6 @@
 import type {
   BodyEditor,
+  FormatCommands,
   OpenBodyEditor,
 } from "@/features/articles/editor/logic/body-editor";
 import {
@@ -102,6 +103,14 @@ export type BodyMount = {
   readonly sourceWrapping: ValueStore<boolean>;
   /** ソースエディタの行を折り返すかを切り替え、開き直したときも保つ。 */
   readonly setSourceWrapping: (isWrapping: boolean) => void;
+  /** 本文の変更を取り消せるか。 */
+  readonly canUndo: ValueStore<boolean>;
+  /** 取り消した変更をやり直せるか。 */
+  readonly canRedo: ValueStore<boolean>;
+  /** 開いているエディタで、本文の書式を変える。 */
+  readonly format: (change: (editor: FormatCommands) => void) => void;
+  /** 開いているエディタで選んでいる文字を返す。 */
+  readonly selectedText: () => string;
   /** 両方のエディタの下の端に重ねて、本文を覆う要素に付ける。 */
   readonly bottomCover: (element: HTMLElement | null) => void;
 };
@@ -128,6 +137,13 @@ export const createBodyMount = ({
   let cover: HTMLElement | null = null;
   const length = createValue(doc.length);
   const wrapping = createValue(true); // エディタの既定は折り返す
+  const undoable = createValue(false);
+  const redoable = createValue(false);
+
+  const readHistory = (editor: BodyEditor): void => {
+    undoable.set(editor.canUndo());
+    redoable.set(editor.canRedo());
+  };
 
   const text = (): string => opened?.editor.value() ?? body; // 片付けた後の保存は、最後の本文を送る
 
@@ -136,14 +152,18 @@ export const createBodyMount = ({
       doc: body,
       onChange: () => {
         session.touch();
-        opened?.sync.fromBody();
 
-        if (opened !== undefined) length.set(opened.editor.length());
+        if (opened === undefined) return;
+
+        opened.sync.fromBody();
+        length.set(opened.editor.length());
+        readHistory(opened.editor);
       },
       coveredBottom: () => cover,
     });
 
     editor.setSourceWrapping(wrapping.store.get());
+    readHistory(editor);
 
     const sync = createTitleSync(editor, fields.writeTitle);
 
@@ -160,6 +180,8 @@ export const createBodyMount = ({
   const close = (current: Opened): void => {
     body = current.editor.value();
     opened = undefined;
+    undoable.set(false);
+    redoable.set(false);
     current.disconnect();
     current.editor.destroy();
   };
@@ -197,6 +219,12 @@ export const createBodyMount = ({
       wrapping.set(next);
       opened?.editor.setSourceWrapping(next);
     },
+    canUndo: undoable.store,
+    canRedo: redoable.store,
+    format: (change) => {
+      if (opened !== undefined) change(opened.editor);
+    },
+    selectedText: () => opened?.editor.selectedText() ?? "",
     bottomCover: (element) => {
       cover = element;
     },

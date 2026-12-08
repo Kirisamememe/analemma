@@ -5,6 +5,10 @@ import { useValueStore } from "../use-value-store";
 
 import { createBodyMount } from "@/features/articles/editor/create-body-mount";
 import type { BodyEditorOptions } from "@/features/articles/editor/logic/body-editor";
+import {
+  EMPTY_SELECTION_AND_HISTORY,
+  IDLE_FORMAT_COMMANDS,
+} from "@/testing/idle-format-commands";
 
 afterEach(() => {
   cleanup();
@@ -21,6 +25,8 @@ test("付け外しの操作が持つ値が変わったら、新しい値を返�
       changes.push(options);
 
       return {
+        ...IDLE_FORMAT_COMMANDS,
+        ...EMPTY_SELECTION_AND_HISTORY,
         source: document.createElement("div"),
         wysiwyg: document.createElement("div"),
         value: () => text.value,

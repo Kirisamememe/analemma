@@ -21,6 +21,10 @@ import { createTestApp } from "@/testing/create-test-app";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
 import { failedReply } from "@/testing/fake-routes/fake-replies";
 import { withAppProviders } from "@/testing/hook-wrappers";
+import {
+  EMPTY_SELECTION_AND_HISTORY,
+  IDLE_FORMAT_COMMANDS,
+} from "@/testing/idle-format-commands";
 
 afterEach(cleanup);
 
@@ -64,6 +68,8 @@ const createFakeEditors = () => {
     });
 
     return {
+      ...IDLE_FORMAT_COMMANDS,
+      ...EMPTY_SELECTION_AND_HISTORY,
       source: document.createElement("div"),
       wysiwyg: document.createElement("div"),
       value: () => text,

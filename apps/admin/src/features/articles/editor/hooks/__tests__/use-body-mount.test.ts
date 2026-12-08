@@ -4,12 +4,18 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { useBodyMount } from "../use-body-mount";
 
 import type { BodyMountOptions } from "@/features/articles/editor/create-body-mount";
+import {
+  EMPTY_SELECTION_AND_HISTORY,
+  IDLE_FORMAT_COMMANDS,
+} from "@/testing/idle-format-commands";
 
 afterEach(cleanup);
 
 const OPTIONS: BodyMountOptions = {
   doc: "# 冬の朝\n\n書き始め",
   open: () => ({
+    ...IDLE_FORMAT_COMMANDS,
+    ...EMPTY_SELECTION_AND_HISTORY,
     source: document.createElement("div"),
     wysiwyg: document.createElement("div"),
     value: () => "",
