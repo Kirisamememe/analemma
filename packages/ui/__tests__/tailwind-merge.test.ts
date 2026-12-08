@@ -104,7 +104,7 @@ const UTILITY_PARTNERS: Readonly<Record<string, string | null>> = {
   "dialog-backdrop-animation": null,
   "overlay-panel-animation": null,
   "modal-title-animation": null,
-  "modal-bar-backdrop": null,
+  "surface-translucent": null,
   "modal-scroller": null,
   "nav-drawer-panel-animation": null,
   "toast-animation": null,

@@ -18,7 +18,7 @@ const modal = tv({
     ],
     header: [
       "flex shrink-0 items-center justify-between gap-4",
-      "sticky -top-3 z-sticky modal-bar-backdrop px-panel pt-6 pb-3 short-viewport:static",
+      "sticky -top-3 z-sticky surface-translucent px-panel pt-6 pb-3 short-viewport:static",
     ],
     title: [
       "wrap-anywhere text-fg",

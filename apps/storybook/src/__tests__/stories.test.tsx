@@ -213,7 +213,7 @@ const MODULES = {
   "ui/primitives/notice.stories.ts": primitivesNotice,
   "ui/primitives/inert-scope.stories.tsx": primitivesInertScope,
   "ui/primitives/ref-anchor.stories.ts": primitivesRefAnchor,
-  "ui/primitives/separator.stories.ts": primitivesSeparator,
+  "ui/primitives/separator.stories.tsx": primitivesSeparator,
   "ui/primitives/visually-hidden.stories.tsx": primitivesVisuallyHidden,
   "ui/primitives/collections/reorderable-list.stories.tsx":
     primitivesReorderableList,
