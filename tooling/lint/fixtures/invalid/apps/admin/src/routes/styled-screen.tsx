@@ -8,5 +8,7 @@ export const StyledScreen = () => (
     <span {...{ className: "flex" }}>値</span>
     <span className={wide === "grow" ? wide : "grow"}>名前</span>
     <span className={`grow ${wide}`}>名前</span>
+    <span className={wide === "grow" ? "flex" : "grow"}>名前</span>
+    <span className={`grow ${wide === "grow" ? "flex" : ""}`}>名前</span>
   </div>
 );

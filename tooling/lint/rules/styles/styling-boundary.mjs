@@ -28,6 +28,17 @@ const isEmptyValue = (expression) =>
   (expression.type === "Identifier" && expression.name === "undefined") ||
   (expression.type === "Literal" && expression.value === null);
 
+const isSpaced = ({ quasis }) =>
+  quasis.every(({ value }, index) => {
+    const first = index === 0;
+    const last = index === quasis.length - 1;
+
+    return (
+      (last || (first && value.raw === "") || /\s$/v.test(value.raw)) &&
+      (first || (last && value.raw === "") || /^\s/v.test(value.raw))
+    );
+  }); // 補間の前後が、空白か文字列の端か(つなげて作る class は、検査が読めない)
+
 const isChosenOnSite = (expression, isLeaf) => {
   if (expression.type === "ConditionalExpression") {
     return (
@@ -45,8 +56,11 @@ const isChosenOnSite = (expression, isLeaf) => {
   }
 
   if (expression.type === "TemplateLiteral") {
-    return expression.expressions.every((part) =>
-      isChosenOnSite(part, isStaticStringExpression),
+    return (
+      isSpaced(expression) &&
+      expression.expressions.every((part) =>
+        isChosenOnSite(part, isStaticStringExpression),
+      )
     );
   }
 
@@ -334,11 +348,11 @@ const stylingBoundary = {
     ],
     messages: {
       dynamicClassName:
-        "画面のコードの className には、文字列のリテラルと、それをその場の条件(? :・&&・||・??)やテンプレートリテラルで選ぶ式だけを渡します。変数や関数の値は、class の検査が中身を読めません。見た目を変えるときは、ui/ の部品の props を使います。",
+        "画面のコードの className には、文字列のリテラルと、それをその場の条件(? :・&&・||・??)やテンプレートリテラル(補間の前後は空白で区切る)で選ぶ式だけを渡します。変数や関数の値と、補間につなげて作る class は、class の検査が中身を読めません。見た目を変えるときは、ui/ の部品の props を使います。",
       classOutsideUi:
         "features と components の ui/ の外では、class を書きません。見た目は packages/ui の部品の props で選び、class が要るなら ui/ に部品を置きます。",
       uncheckedClassName:
-        "部品の className には、文字列のリテラル・文字列の配列・受け取った className の転送・tv や merge などの関数の呼び出し(render props なら、呼び出しを返す関数)と、それらをその場の条件(? :・&&・||・??)やテンプレートリテラルで選ぶ式を渡します。変数や、文字列を返す関数は、class の検査が中身を読めません。",
+        "部品の className には、文字列のリテラル・文字列の配列・受け取った className の転送・tv や merge などの関数の呼び出し(render props なら、呼び出しを返す関数)と、それらをその場の条件(? :・&&・||・??)やテンプレートリテラル(補間の前後は空白で区切る)で選ぶ式を渡します。変数・文字列を返す関数・補間につなげて作る class は、class の検査が中身を読めません。",
       spread:
         "JSX の props に spread できるのは、その場か同じファイルの const に書いて書き換えない、className・style・…ClassName を含まないオブジェクトと、見た目の props を返さないと確かめた React Aria の hook の値だけです。中身を検査できない値を渡すと、className や style が検査をすり抜けます。",
       styleOutsideUi:

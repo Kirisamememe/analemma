@@ -11,10 +11,12 @@ const BOUNDARY = "project(styling-boundary)";
 describe("管理画面の画面のコードの class", () => {
   const file = "invalid/apps/admin/src/routes/styled-screen.tsx";
 
-  test("決めた class の外に、class ごとに診断を出すこと", () => {
+  test("決めた class の外に、条件の枝とテンプレートリテラルの補間の中も含めて、class ごとに診断を出すこと", () => {
     const expected: Expected[] = [
       [5, "画面のコードは"],
       [5, "画面のコードは"],
+      [11, "画面のコードは"],
+      [12, "画面のコードは"],
     ];
 
     expect(diagnosticsOf({ file, rule: RESTRICTED }, expected)).toEqual(
