@@ -16,6 +16,10 @@ export type ReviewArguments = {
   readonly head: string | undefined;
   /** 2回目から、ブランチの変更の全体をレビューするか。 */
   readonly full: boolean;
+  /** レビュー回数の上限を上書きする値。 */
+  readonly maxRounds: number | undefined;
+  /** Stacked PR 全体のまとめレビューとして扱うか。 */
+  readonly stack: boolean;
 };
 
 /** 引数を読めなかったこと。 */
@@ -38,6 +42,10 @@ type OptionValues = {
   readonly head?: string | undefined;
   /** `--full` の値。 */
   readonly full?: boolean | undefined;
+  /** `--max-rounds` の値。 */
+  readonly "max-rounds"?: string | undefined;
+  /** `--stack` の値。 */
+  readonly stack?: boolean | undefined;
 };
 
 const readOptions = (argv: readonly string[]): OptionValues | string => {
@@ -50,6 +58,8 @@ const readOptions = (argv: readonly string[]): OptionValues | string => {
         base: { type: "string" },
         head: { type: "string" },
         full: { type: "boolean" },
+        "max-rounds": { type: "string" },
+        stack: { type: "boolean" },
       },
       strict: true,
       allowPositionals: false,
@@ -57,6 +67,29 @@ const readOptions = (argv: readonly string[]): OptionValues | string => {
   } catch (error) {
     return error instanceof Error ? error.message : String(error);
   }
+};
+
+const POSITIVE_INTEGER = /^[1-9]\d*$/v;
+
+const resolveMaxRounds = (
+  perspective: Perspective,
+  requested: string | undefined,
+): number | undefined | string => {
+  if (requested === undefined) {
+    return undefined;
+  }
+
+  if (!POSITIVE_INTEGER.test(requested)) {
+    return `--max-rounds には 1〜${String(perspective.maxRounds)} の整数を渡してください。`;
+  }
+
+  const parsed = Number(requested);
+
+  if (parsed > perspective.maxRounds) {
+    return `--max-rounds は観点「${perspective.label}」の上限(${String(perspective.maxRounds)} 回)以下にしてください。`;
+  }
+
+  return parsed;
 };
 
 const PERSPECTIVE_IDS = PERSPECTIVES.map(({ id }) => id).join("・");
@@ -120,6 +153,21 @@ export const parseReviewArguments = (
     };
   }
 
+  const maxRounds = resolveMaxRounds(perspective, options["max-rounds"]);
+
+  if (typeof maxRounds === "string") {
+    return { _tag: "Invalid", problem: maxRounds };
+  }
+
+  const stack = options.stack === true;
+
+  if (stack && perspective.id !== "architecture") {
+    return {
+      _tag: "Invalid",
+      problem: "--stack は architecture 観点でのみ指定できます。",
+    };
+  }
+
   return {
     _tag: "Parsed",
     perspective,
@@ -127,5 +175,7 @@ export const parseReviewArguments = (
     base: options.base,
     head: options.head === "" ? undefined : options.head,
     full: options.full === true,
+    maxRounds,
+    stack,
   };
 };
