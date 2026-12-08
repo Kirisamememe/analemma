@@ -125,6 +125,8 @@ describe("観点とモデルの割り当て", () => {
     expect(architecture).toContain("カプセル化");
     expect(architecture).toContain("hooks/");
     expect(architecture).toContain("logic/");
+    expect(architecture).toContain("対症療法");
+    expect(architecture).toContain("根本的な設計の合理性");
   });
 
   test("ビジネスロジックの prompt に、実害と再現経路の基準があること", () => {
