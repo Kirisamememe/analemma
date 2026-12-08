@@ -5,6 +5,7 @@ import { Badge } from "@analemma/ui/primitives/badge";
 import { ArticleCharacterCount } from "./article-character-count";
 import { ArticleSaveStatus } from "./article-save-status";
 import { SourceWrapControl } from "./source-wrap-control";
+import { FormatControls } from "./toolbar/format-controls";
 
 import { holdFields } from "@/features/articles/editor/create-body-mount";
 import { useBodyMount } from "@/features/articles/editor/hooks/use-body-mount";
@@ -18,6 +19,7 @@ import { ArticleEditorStats } from "@/features/articles/ui/editor/panes/article-
 import { SourcePane } from "@/features/articles/ui/editor/panes/source-pane";
 import { WysiwygPane } from "@/features/articles/ui/editor/panes/wysiwyg-pane";
 import { SourceToggle } from "@/features/articles/ui/editor/source-toggle";
+import { ArticleEditorToolbar } from "@/features/articles/ui/editor/toolbar/article-editor-toolbar";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 編集の画面に渡す値。 */
@@ -65,16 +67,22 @@ export const ArticleEditor = ({
   );
 
   const toolbar = (
-    <SourceToggle
-      isOpen={isSourceOpen}
-      labels={{
-        source: t("articles.editor.source"),
-        show: t("articles.editor.showSource"),
-        hide: t("articles.editor.hideSource"),
-      }}
-      onToggle={() => {
-        setIsSourceOpen(!isSourceOpen);
-      }}
+    <ArticleEditorToolbar
+      label={t("articles.editor.toolbar")}
+      sourceToggle={
+        <SourceToggle
+          isOpen={isSourceOpen}
+          labels={{
+            source: t("articles.editor.source"),
+            show: t("articles.editor.showSource"),
+            hide: t("articles.editor.hideSource"),
+          }}
+          onToggle={() => {
+            setIsSourceOpen(!isSourceOpen);
+          }}
+        />
+      }
+      tools={<FormatControls mount={mount} />}
     />
   );
 

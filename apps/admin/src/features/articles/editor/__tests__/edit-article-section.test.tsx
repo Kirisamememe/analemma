@@ -7,6 +7,8 @@ import * as editorViews from "../article-editor";
 import * as saveStatuses from "../article-save-status";
 import { EditArticleSection } from "../edit-article-section";
 import * as wraps from "../source-wrap-control";
+import * as formatControls from "../toolbar/format-controls";
+import * as histories from "../toolbar/history-tool-control";
 
 import type {
   BodyEditor,
@@ -70,6 +72,7 @@ const createFakeEditors = () => {
     return {
       ...IDLE_FORMAT_COMMANDS,
       ...EMPTY_SELECTION_AND_HISTORY,
+      canUndo: () => text !== doc,
       source: document.createElement("div"),
       wysiwyg: document.createElement("div"),
       value: () => text,
@@ -97,6 +100,8 @@ const watchViews = () => {
     wrap: spyOn(wraps, "SourceWrapControl"),
     length: spyOn(lengths, "ArticleCharacterCount"),
     status: spyOn(saveStatuses, "ArticleSaveStatus"),
+    controls: spyOn(formatControls, "FormatControls"),
+    history: spyOn(histories, "HistoryToolControl"),
   };
 
   type View = keyof typeof spies;
@@ -109,6 +114,8 @@ const watchViews = () => {
     "wrap",
     "length",
     "status",
+    "controls",
+    "history",
   ];
 
   const count = (view: View): number => spies[view].mock.calls.length;
@@ -264,7 +271,7 @@ describe("EditArticleSection", () => {
     expect(editors.opened).toHaveLength(1);
   });
 
-  test("保存の状態が変わっても、保存の状態と文字数のほかを再レンダリングしない", async () => {
+  test("本文を書いて保存の状態が変わっても、保存の状態・文字数・取り消しのボタンのほかを再レンダリングしない", async () => {
     using views = watchViews();
     using session = watchSession();
 
@@ -274,7 +281,7 @@ describe("EditArticleSection", () => {
       expect(editors.opened).toHaveLength(1);
     });
 
-    const others = () => views.counts(["status", "length"]);
+    const others = () => views.counts(["status", "length", "history"]);
     const before = others();
     const statusBefore = views.count("status");
 
@@ -289,7 +296,7 @@ describe("EditArticleSection", () => {
     expect(others()).toEqual(before);
   });
 
-  test("本文を打っても、文字数のほかを再レンダリングしない", async () => {
+  test("本文を打っても、文字数と取り消しのボタンのほかを再レンダリングしない", async () => {
     using views = watchViews();
 
     const { editors } = await setUp();
@@ -298,16 +305,22 @@ describe("EditArticleSection", () => {
       expect(editors.opened).toHaveLength(1);
     });
 
-    const others = () => views.counts(["length"]);
+    const others = () => views.counts(["length", "history"]);
     const before = others();
     const lengthBefore = views.count("length");
+    const historyBefore = views.count("history");
+    const undo = screen.getByRole("button", { name: "元に戻す" });
+
+    expect(undo.hasAttribute("disabled")).toBe(true);
 
     act(() => {
       editors.opened[0]?.write("# 冬の朝\n\n書き足した本文");
     });
 
     expect(screen.getByText(/^14 字$/v)).toBeDefined();
+    expect(undo.hasAttribute("disabled")).toBe(false);
     expect(views.count("length")).toBeGreaterThan(lengthBefore);
+    expect(views.count("history")).toBeGreaterThan(historyBefore);
     expect(others()).toEqual(before);
   });
 });

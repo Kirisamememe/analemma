@@ -39,12 +39,8 @@ export const ArticleEditorLayout = ({
     </HStack>
     {toolbar !== undefined && (
       <HStack
-        align="center"
-        className={[
-          "relative order-last shrink-0 justify-end px-4 py-1",
-          "@sm:order-0 @sm:justify-start",
-        ]}
-        gap={1}
+        className="relative order-last shrink-0 @sm:order-0"
+        gap={0}
         wrap={false}
       >
         {toolbar}
