@@ -1,6 +1,7 @@
 import {
   bindingOf,
   CLASS_ATTRIBUTE,
+  CLASS_OPTION,
   constDeclarator,
   propertyKey,
 } from "./bindings.mjs";
@@ -10,9 +11,8 @@ import {
   isStaticStringExpression,
 } from "./class-strings.mjs";
 import { isClassVariable } from "./class-variables.mjs";
+import { isUiClassFunction } from "./modules.mjs";
 import { isImportedSlots, isTvCall, isTvFunction } from "./tv-functions.mjs";
-
-const CLASS_OPTION = /^class(?:Name)?$/v;
 
 const isForwardedClassName = (expression, context) => {
   if (expression.type === "Identifier") {
@@ -90,6 +90,18 @@ const hasNoClassString = ({ properties }) =>
       !hasOwnString(property.value),
   );
 
+const isOnlyPassed = (identifier, context) => {
+  const binding = bindingOf(identifier, context);
+
+  return (
+    binding?.variable.references.every(
+      ({ identifier: used }) =>
+        used === binding.definition.name ||
+        (used.parent.type === "CallExpression" && used.parent.callee !== used),
+    ) === true
+  );
+}; // 呼び出しに渡すほかに使わない(書き換えない)
+
 const isCheckedOptions = (argument, context) => {
   if (argument.type === "Identifier") {
     const declarator = constDeclarator(argument, context);
@@ -98,6 +110,7 @@ const isCheckedOptions = (argument, context) => {
       declarator?.id.type === "Identifier" &&
       declarator.init?.type === "ObjectExpression" &&
       hasNoClassString(declarator.init) &&
+      isOnlyPassed(argument, context) &&
       isCheckedOptions(declarator.init, context)
     );
   } // 変数で渡す option の文字列は、検査が読まない
@@ -116,7 +129,7 @@ const isCheckedOptions = (argument, context) => {
 }; // className の option も、className と同じ決まり
 
 const isCreatingCall = ({ callee, arguments: options }, context) =>
-  (isTvCall(callee) ||
+  (isTvCall(callee, context) ||
     (callee.type === "Identifier" && isTvFunction(callee, context))) &&
   options.every((option) => isCheckedOptions(option, context));
 
@@ -155,7 +168,7 @@ const isSlot = (callee, context) => {
 const isMerge = (callee, context) =>
   callee.type === "Identifier" &&
   callee.name === "merge" &&
-  bindingOf(callee, context)?.definition.type === "ImportBinding";
+  isUiClassFunction(callee, context);
 
 const isCheckedCall = ({ callee, arguments: values }, context) => {
   if (isMerge(callee, context)) {

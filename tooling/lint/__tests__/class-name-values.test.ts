@@ -79,17 +79,19 @@ describe("部品の className に渡す呼び出しと変数", () => {
     ).toEqual([]);
   });
 
-  test("手で書いた関数・別の名前にした merge・中身を読めない merge の引数と className の option・名前の合わない変数・呼び出しで作る変数と一覧・文字列を置いて変数で渡す option に診断を出すこと", () => {
+  test("手で書いた関数・別の名前にした merge・中身を読めない merge の引数と className の option・名前の合わない変数・呼び出しで作る変数と一覧・文字列を置くか書き換える、変数で渡す option・作るときに class を足した、import した slots に診断を出すこと", () => {
     const expected: Expected[] = [
-      [21, "部品の className には"],
-      [22, "部品の className には"],
-      [23, "部品の className には"],
       [24, "部品の className には"],
       [25, "部品の className には"],
       [26, "部品の className には"],
       [27, "部品の className には"],
       [28, "部品の className には"],
+      [29, "部品の className には"],
+      [30, "部品の className には"],
       [31, "部品の className には"],
+      [34, "部品の className には"],
+      [35, "部品の className には"],
+      [36, "部品の className には"],
     ];
 
     expect(
@@ -100,15 +102,34 @@ describe("部品の className に渡す呼び出しと変数", () => {
     ).toEqual(expected);
   });
 
-  test("…ClassNames の一覧の値と、呼び出しに渡す className の option の class も、theme.css に無いものに診断を出すこと", () => {
+  test("…ClassNames の一覧の値と、tv の関数と slots に渡す class・className の option の class(配列の要素を含む)も、theme.css に無いものに診断を出すこと", () => {
     const expected: Expected[] = [
       [9, "Unknown class detected: unknown-class-probe"],
-      [30, "Unknown class detected: unknown-class-probe"],
+      [33, "Unknown class detected: unknown-class-probe"],
+      [37, "Unknown class detected: unknown-class-probe"],
+      [38, "Unknown class detected: unknown-class-probe"],
     ];
 
     expect(
       diagnosticsOf(
         { file: callsFile, rule: "better-tailwindcss(no-unknown-classes)" },
+        expected,
+      ),
+    ).toEqual(expected);
+  });
+
+  test("`@analemma/ui` から import していない merge と tv の関数に、診断を出すこと", () => {
+    const expected: Expected[] = [
+      [9, "部品の className には"],
+      [10, "部品の className には"],
+    ];
+
+    expect(
+      diagnosticsOf(
+        {
+          file: "invalid/packages/ui/src/class-calls/fake-functions.tsx",
+          rule: "project(styling-boundary)",
+        },
         expected,
       ),
     ).toEqual(expected);

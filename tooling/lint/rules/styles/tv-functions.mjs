@@ -1,59 +1,35 @@
-import { readFileSync, statSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { parseSync } from "oxc-parser";
+import { bindingOf, CLASS_OPTION, propertyKey } from "./bindings.mjs";
+import {
+  isUiClassFunction,
+  isUiClassImport,
+  nameOf,
+  programOf,
+  resolveModule,
+} from "./modules.mjs";
 
-import { bindingOf, propertyKey } from "./bindings.mjs";
-
-const UI_PREFIX = "@analemma/ui/";
-
-const UI_SOURCE = fileURLToPath(
-  new URL("../../../../packages/ui/src/", import.meta.url),
-);
-
-const SUFFIXES = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"];
 const MAX_DEPTH = 8; // import と re-export をたどる深さ(循環で止まるように)
-const CLASS_OPTION = /^class(?:Name)?$/v;
 const CALLABLE = "callable";
 const SLOTS = "slots";
 
-const programs = new Map();
-
-/** tv(...) の呼び出しか。 */
-export const isTvCall = (node) =>
+const callsTv = (node) =>
   node.type === "CallExpression" &&
   node.callee.type === "Identifier" &&
   node.callee.name === "tv";
 
-const fileAt = (path) =>
-  SUFFIXES.map((suffix) => `${path}${suffix}`).find(
-    (candidate) =>
-      statSync(candidate, { throwIfNoEntry: false })?.isFile() === true,
+const importsTv = (program, file) =>
+  program.body.some(
+    (statement) =>
+      statement.type === "ImportDeclaration" &&
+      statement.specifiers.some(
+        (specifier) =>
+          specifier.local.name === "tv" &&
+          isUiClassImport({ specifier, declaration: statement, file }),
+      ),
   );
 
-const resolveModule = (specifier, importer) => {
-  if (specifier.startsWith(UI_PREFIX)) {
-    return fileAt(resolve(UI_SOURCE, specifier.slice(UI_PREFIX.length)));
-  }
-
-  return specifier.startsWith(".")
-    ? fileAt(resolve(dirname(importer), specifier))
-    : undefined;
-};
-
-const programOf = (file) => {
-  const { mtimeMs } = statSync(file);
-
-  if (programs.get(file)?.mtimeMs !== mtimeMs) {
-    const { program } = parseSync(file, readFileSync(file, "utf8"));
-
-    programs.set(file, { mtimeMs, program });
-  }
-
-  return programs.get(file).program;
-}; // 同じモジュールを、ファイルごとに読み直さない
-
-const nameOf = (node) => (node.type === "Identifier" ? node.name : node.value);
+/** `@analemma/ui` の tv の呼び出しか。 */
+export const isTvCall = (node, context) =>
+  callsTv(node) && isUiClassFunction(node.callee, context);
 
 const bindsName = (pattern, name) =>
   pattern.type === "Identifier"
@@ -99,19 +75,20 @@ const tvKindInModule = ({ file, name }, depth) => {
 
   if (declarator !== undefined) {
     const { id, init } = declarator;
+    const isTv = (node) => callsTv(node) && importsTv(program, file);
 
     if (init === null) {
       return undefined;
     }
 
-    if (id.type === "Identifier" && isTvCall(init)) {
+    if (id.type === "Identifier" && isTv(init)) {
       return CALLABLE;
     }
 
     const creates =
       init.type === "CallExpression" &&
       init.arguments.every(hasNoClassOption) &&
-      (isTvCall(init.callee) ||
+      (isTv(init.callee) ||
         (init.callee.type === "Identifier" &&
           tvKindInModule({ file, name: init.callee.name }, depth + 1) ===
             CALLABLE));
@@ -210,7 +187,7 @@ export const isTvFunction = (identifier, context) => {
     definition.parent.kind === "const" &&
     definition.node.id.type === "Identifier" &&
     definition.node.init !== null &&
-    isTvCall(definition.node.init)
+    isTvCall(definition.node.init, context)
   );
 };
 
