@@ -2,14 +2,13 @@ import { cleanup, render } from "@testing-library/react";
 import { describe, expect, test } from "bun:test";
 import type { ComponentProps, ReactNode } from "react";
 
+import { Center } from "@analemma/ui/layout/center";
+import { Grid } from "@analemma/ui/layout/grid";
+import { HStack } from "@analemma/ui/layout/h-stack";
+import { Overlay } from "@analemma/ui/layout/overlay";
+import { VStack } from "@analemma/ui/layout/v-stack";
+import { ZStack } from "@analemma/ui/layout/z-stack";
 import { Text } from "@analemma/ui/typography";
-
-import { Center } from "../center";
-import { Grid } from "../grid";
-import { HStack } from "../h-stack";
-import { Overlay } from "../overlay";
-import { VStack } from "../v-stack";
-import { ZStack } from "../z-stack";
 
 /** 描いた要素の名前・中身の文字・class を除いた属性。 */
 type Rendered = {
