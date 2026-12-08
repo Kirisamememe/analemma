@@ -22,11 +22,13 @@ describe("管理画面の画面のコードの class", () => {
     );
   });
 
-  test("式の className と、style と、spread に診断を出すこと", () => {
+  test("class の検査が中身を読めない className と、style と、spread に診断を出すこと", () => {
     const expected: Expected[] = [
       [6, "画面のコードの className"],
       [7, "style は ui/ の部品"],
       [8, "JSX の props に spread できるのは"],
+      [9, "画面のコードの className"],
+      [10, "画面のコードの className"],
     ];
 
     expect(diagnosticsOf({ file, rule: BOUNDARY }, expected)).toEqual(expected);

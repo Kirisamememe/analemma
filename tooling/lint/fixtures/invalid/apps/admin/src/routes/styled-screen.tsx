@@ -6,5 +6,7 @@ export const StyledScreen = () => (
     <span className={wide}>名前</span>
     <span style={{ color: "red" }}>説明</span>
     <span {...{ className: "flex" }}>値</span>
+    <span className={wide === "grow" ? wide : "grow"}>名前</span>
+    <span className={`grow ${wide}`}>名前</span>
   </div>
 );
