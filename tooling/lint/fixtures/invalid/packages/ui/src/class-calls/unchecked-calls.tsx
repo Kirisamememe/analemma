@@ -7,6 +7,7 @@ const toneClasses = { neutral: "bg-surface" };
 const builtClassName = pickPadding(true);
 const tableClassNames = { wide: pickPadding(true) };
 const readClassNames = { wide: "unknown-class-probe" };
+const paddedOptions = { className: ["px-4"] };
 
 /** `UncheckedCalls` に渡す値。 */
 type Props = {
@@ -27,5 +28,6 @@ export const UncheckedCalls = ({ wide }: Props) => (
     <span className={tableClassNames.wide} />
     <span className={readClassNames.wide} />
     <span className={panel({ className: "unknown-class-probe" })} />
+    <span className={panel(paddedOptions)} />
   </>
 );
