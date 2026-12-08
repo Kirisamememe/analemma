@@ -405,6 +405,37 @@ describe("EditArticleSection", () => {
     expect(editors.opened[0]?.headings()).toHaveLength(written ?? 0);
   });
 
+  test("日時の欄で分を変えると、ブラウザの時間帯で入れた日時を保存する", async () => {
+    using session = watchSession();
+    const user = userEvent.setup();
+    const { app, editors } = await setUp();
+
+    await waitFor(() => {
+      expect(editors.opened).toHaveLength(1);
+    });
+
+    const { api } = app.router.options.context;
+    const { drafts } = await api.admin.articles.drafts();
+    const id = drafts[0]?.id ?? MISSING_ID;
+
+    await user.click(screen.getByRole("button", { name: "記事情報" }));
+    await user.click(
+      screen.getByRole("spinbutton", { name: /minute.*日時/iv }),
+    );
+    await user.keyboard("45");
+    await session.flush();
+
+    const expected = new Date("2026-12-01T00:00:00Z");
+
+    expected.setMinutes(45);
+
+    const { datetime } = await api.admin.articles.get({ id });
+
+    expect(datetime === null ? null : new Date(datetime).toISOString()).toBe(
+      expected.toISOString(),
+    );
+  });
+
   test("記事情報の欄に打っても、その欄のほかを再レンダリングしない", async () => {
     using views = watchViews();
     const user = userEvent.setup();

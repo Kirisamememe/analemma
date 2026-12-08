@@ -22,6 +22,7 @@ test("開いた記事の値を欄に入れ、まだ欄の無い項目と合わ�
   expect(result.current.form.state.values).toEqual({
     title: "冬の朝",
     slug: "winter-morning",
+    datetime: "2026-12-08T00:00:00.000Z",
     summary: "",
   });
 

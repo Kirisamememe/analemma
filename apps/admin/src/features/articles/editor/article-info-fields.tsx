@@ -62,6 +62,14 @@ export const ArticleInfoFields = ({
           />
         )}
       </form.AppField>
+      <form.AppField listeners={changed} name="datetime">
+        {(field) => (
+          <field.DateTimeField
+            isRequired
+            label={t("articles.editor.fields.datetime")}
+          />
+        )}
+      </form.AppField>
       <form.AppField listeners={changed} name="summary">
         {(field) => (
           <field.TextArea

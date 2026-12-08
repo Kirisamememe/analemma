@@ -100,6 +100,8 @@ export const en = {
   "ui.pending": "Working",
   "ui.loading": "Loading",
   "ui.dateField.incomplete": "Enter the year, month, and day.",
+  "ui.dateTimeField.incomplete":
+    "Enter the year, month, day, hour, and minute.",
   "ui.numberField.decrease": "Decrease {{label}}",
   "ui.numberField.increase": "Increase {{label}}",
   "ui.select.none": "No selection",
@@ -555,6 +557,7 @@ export const en = {
   "articles.editor.closeInfo": "Close article details",
   "articles.editor.fields.title": "Title",
   "articles.editor.fields.slug": "Slug",
+  "articles.editor.fields.datetime": "Date and time",
   "articles.editor.fields.summary": "Summary",
   "articles.editor.guide.slug":
     "Use lowercase letters and digits, with single hyphens between words.",

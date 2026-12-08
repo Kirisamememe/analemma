@@ -100,6 +100,7 @@ export const ja = {
   "ui.pending": "処理中",
   "ui.loading": "読み込んでいます",
   "ui.dateField.incomplete": "年・月・日を入力してください。",
+  "ui.dateTimeField.incomplete": "年・月・日・時・分を入力してください。",
   "ui.numberField.decrease": "{{label}}の値を減らす",
   "ui.numberField.increase": "{{label}}の値を増やす",
   "ui.select.none": "選択なし",
@@ -560,6 +561,7 @@ export const ja = {
   "articles.editor.closeInfo": "記事情報を閉じる",
   "articles.editor.fields.title": "タイトル",
   "articles.editor.fields.slug": "slug",
+  "articles.editor.fields.datetime": "日時",
   "articles.editor.fields.summary": "概要",
   "articles.editor.guide.slug":
     "半角の英小文字と数字を使い、語の間はハイフン1つでつなげます",
