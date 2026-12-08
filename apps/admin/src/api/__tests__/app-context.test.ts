@@ -8,7 +8,7 @@ import { withRouter } from "@/testing/hook-wrappers";
 afterEach(cleanup);
 
 describe("useAppContext", () => {
-  test("root route と同じ API・認証器・gate を返す", async () => {
+  test("root route と同じ API・認証器・gate・ブラウザの中の DB を返す", async () => {
     const { router } = createTestApp({ path: "/enroll", routes: {} });
     await router.load();
 
@@ -16,11 +16,12 @@ describe("useAppContext", () => {
       wrapper: withRouter(router),
     });
 
-    const { api, authenticator, gate } = router.options.context;
+    const { api, authenticator, gate, localDatabase } = router.options.context;
 
     expect(result.current.api).toBe(api);
     expect(result.current.authenticator).toBe(authenticator);
     expect(result.current.gate).toBe(gate);
+    expect(result.current.localDatabase).toBe(localDatabase);
   });
 
   test("server の状態を持つ query client は返さない", async () => {
@@ -35,6 +36,7 @@ describe("useAppContext", () => {
       "api",
       "authenticator",
       "gate",
+      "localDatabase",
     ]);
   });
 

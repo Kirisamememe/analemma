@@ -11,7 +11,7 @@ type Options = {
   /** 最新の内容を読んで保存する関数。 */
   readonly save: () => Promise<void>;
   /** 保存を待つタイマー。 */
-  readonly timer?: SaveTimer;
+  readonly timer?: SaveTimer | undefined;
 };
 
 /** 変更をまとめて保存する予定。 */

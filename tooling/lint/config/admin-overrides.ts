@@ -221,7 +221,10 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
         "error",
         {
           effectfulModules: [
+            "features/articles/editor/title-sync.ts",
+            "features/articles/saving/create-article-session.ts",
             "features/articles/saving/create-save-scheduler.ts",
+            "features/articles/saving/save-status.ts",
             "features/articles/new-slug-suffix.ts",
             "features/auth/create-auth-gate.ts",
             "features/auth/webauthn/create-authenticator.ts",

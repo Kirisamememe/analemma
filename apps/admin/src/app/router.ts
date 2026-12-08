@@ -20,6 +20,7 @@ import {
 } from "@/features/auth/logic/login-search";
 import type { Authenticator } from "@/features/auth/webauthn";
 import { PAGE_MODULE_KINDS_KEY } from "@/features/page-modules/kinds/queries/kinds-query";
+import type { LocalDatabase } from "@/local-store/local-database";
 import { IMAGES_QUERY_KEY } from "@/queries/images-query";
 import { ArticlesPage } from "@/routes/articles/articles-page";
 import { articleSearch } from "@/routes/articles/logic/article-search";
@@ -40,7 +41,7 @@ import { PageModulesPage } from "@/routes/page-modules/page-modules-page";
 import { SecurityPage } from "@/routes/security-page";
 import { TagsPage } from "@/routes/tags/tags-page";
 
-/** 画面が使う、server と認証器の窓口。 */
+/** 画面が使う、server・認証器・ブラウザの中の DB の窓口。 */
 export type AppContext = {
   /** server の API。 */
   readonly api: ApiClient;
@@ -48,6 +49,8 @@ export type AppContext = {
   readonly authenticator: Authenticator;
   /** ログインの最中に、管理用 API を送らせない gate。 */
   readonly gate: AuthGate;
+  /** ブラウザの中の DB。 */
+  readonly localDatabase: LocalDatabase;
 };
 
 /** route が受け取る値。 */

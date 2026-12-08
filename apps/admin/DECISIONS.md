@@ -132,6 +132,7 @@ html の `lang` と `data-theme` は、React が描き始める前に、`index.h
 - 編集中の内容のように、ブラウザの中に残す値は、IndexedDB に置く。ライブラリは Dexie を使う(ユーザーが決めた)。
 - `localStorage` にしない。原稿は最大 30 万字で、1記事のバックアップが数百 KB になる。`localStorage` は1つの origin で約 5MB しかなく、言語と配色の設定と分け合う。書き込みが同期で、入力を止める。
 - Dexie を import できるのは `src/local-store/` の中だけにする(lint で止まる)。保存先を差し替えるときに、直す場所を1つにする。features は `@/local-store/` の関数を通して使う。`openLocalDatabase` は Dexie の型を返さず、表を開く操作と DB を閉じる操作だけを持つ型(`LocalDatabase`)を返す。features が Dexie の振る舞いに頼らないため(「features の依存」)。
+- DB は、管理画面を組み立てるとき(`src/app/main.tsx`)に1回だけ開き、`AppContext` の `localDatabase` で渡す。テストと Storybook で組み立てる管理画面(`createTestApp`)は、app ごとに新しい作り物の IndexedDB で開く。story をまたいで、ブラウザの本物の IndexedDB に書きかけが残らないようにするため。
 - DB の定義(名前・表・主キー・バージョン)は、`local-store/local-database.ts` の1か所に置く。Dexie は、1つの DB の表とバージョンをまとめて宣言する作りなので、表ごとに宣言を分けると食い違う。DB は管理画面で1回だけ開き、どの表もその接続を使う。
 - `local-store/` は、記事のような中身の形を持たない。表に置く値の形は、使う側が表を開くとき(`LocalDatabase` の `table`)に渡す(ユーザーが決めた)。形は contract から作り、ブラウザのためだけに同じ項目を書き直さない(ユーザーが決めた。二重管理になるため)。
 - 表の行には、値と、書いた日時(`savedAt`)を置く。値は、書くときと読むときの両方で形を確かめる。形に合わない値は書かずに `Failed` を返し、後で読めない値を残さない。
@@ -252,7 +253,7 @@ features のビジネスロジックを外のライブラリから独立させ�
 - 一定の間隔での取り直しは、`useApiPolling`(`src/api/server-state/use-api-polling.ts`)で、結果を読む取得とは別のキーに分ける。この hook は結果を返さず、TanStack Query に何も知らせさせない(`notifyOnChangeProps: []`)ので、最初の応答・内容の変化・失敗のどれでも、呼ぶ側を再レンダリングしない。取得する関数が、変わった結果だけを、読む取得のキャッシュに当てる。同じキーで取り直すと、取り直しの失敗が読む取得の失敗になり、読む側は、取得済みの内容を出せているのに、取り直すたびに再レンダリングされ、読み込めなかった表示に替わる。失敗しても retry せず、次の取り直しを待つ。呼ぶ側が、読んだばかりのデータを `seed` に渡したら、同じ取得を続けて送らず、最初の取り直しを1回分の間隔だけ待つ(`api/server-state/__tests__/use-api-polling.test.ts`)。
 - cursor で続きを読む一覧(画像)は、`useApiInfiniteQuery`(`src/api/server-state/use-api-infinite-query.ts`)で TanStack Query の infinite query を包む。features は TanStack Query を直に使えないため。最初の取得の失敗は `Failed` で返す。読んだページがあるときは画像を残し、全体の更新の失敗は `refreshFailure`、続きの失敗は `next` で返す。その場で失敗した取得だけをやり直せる。取り直すときは、TanStack Query が、読み直したページから次の cursor を求め直すので、途中の画像が消えても、同じ画像が重ねて出ない。一覧を取り直している間は続きの取得を待たせる。続きの取得が取り直しを中断すると、消した画像を含む古いページに続きが足される。
 - 画面を離れる前の確かめは、TanStack Router の `useBlocker` を `useLeaveConfirmation`(`src/api/leave-confirmation.ts`)で包む。features は確かめが要るかを返す関数を渡し、確かめの状態(`Idle`・`Asking`)と、離れる・残る操作だけを受け取る。管理画面の中の移動は管理画面の Dialog で確かめ、タブを閉じる・読み込み直すときはブラウザに確かめさせる。確かめが要るかは移るときに関数を呼んで決め、state に持たないので、入力のたびに state を更新せず、effect も要らない。
-- `useAppContext`(`src/api/app-context.ts`)は `useRouteContext` を使わず、`useRouter().options.context` から `{ api, authenticator, gate }` を取り出して `WeakMap` に保持して返す。`useRouteContext` の `select` は URL の search が変わるたびに新しいオブジェクトを返して呼び出し元の `memo` 部品を再レンダリングさせるため。`queryClient` などを除いた同じ参照を router ごとに保ちつつ、router が解放されると `WeakMap` の項目も解放される。`api`・`authenticator`・`gate` は router の組み立て時に固定とし、route の `beforeLoad` で差し替えない前提とする。
+- `useAppContext`(`src/api/app-context.ts`)は `useRouteContext` を使わず、`useRouter().options.context` から `{ api, authenticator, gate, localDatabase }` を取り出して `WeakMap` に保持して返す。`useRouteContext` の `select` は URL の search が変わるたびに新しいオブジェクトを返して呼び出し元の `memo` 部品を再レンダリングさせるため。`queryClient` などを除いた同じ参照を router ごとに保ちつつ、router が解放されると `WeakMap` の項目も解放される。`api`・`authenticator`・`gate`・`localDatabase` は router の組み立て時に固定とし、route の `beforeLoad` で差し替えない前提とする。
 - 今回の適用範囲は `src/features/`。route ごとの画面を置く `src/routes/` は今は外のライブラリを直接 import する。
 
 ## ログインとセッション

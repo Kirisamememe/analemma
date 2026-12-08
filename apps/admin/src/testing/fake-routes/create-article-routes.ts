@@ -35,6 +35,8 @@ export type FakeArticleSeed = Pick<Draft, "title"> &
   > & {
     /** 付けたタグ。 */
     readonly tags?: readonly TagSeed[];
+    /** 本文(省くと空)。 */
+    readonly body?: string;
   };
 
 /** 作り物の server に置く記事とタグ。 */
@@ -49,6 +51,8 @@ type ArticlePath =
   | "admin/articles/create"
   | "admin/articles/list"
   | "admin/articles/drafts"
+  | "admin/articles/get"
+  | "admin/articles/saveDraft"
   | "admin/articles/publish"
   | "admin/articles/unpublish"
   | "admin/tags/list"
@@ -189,6 +193,50 @@ export const createArticleRoutes = ({
     articles.flatMap((article) => article.tags).map((tag) => [tag.id, tag]),
   );
 
+  const bodies = new Map(
+    articles.map((article, index) => [article.id, seeds[index]?.body ?? ""]),
+  );
+
+  const detailOf = ({
+    cover: _cover,
+    opening: _opening,
+    ...summary
+  }: FakeArticle): Detail => ({
+    ...summary,
+    body: bodies.get(summary.id) ?? "",
+  });
+
+  const getArticle = ({
+    id,
+  }: FakeInput<"admin/articles/get">): ArticleReplies["admin/articles/get"] => {
+    const found = articles.find((article) => article.id === id);
+
+    return found === undefined
+      ? { error: "NOT_FOUND" }
+      : { output: detailOf(found) };
+  };
+
+  const saveDraft = ({
+    id,
+    body,
+    ...fields
+  }: FakeInput<"admin/articles/saveDraft">): ArticleReplies["admin/articles/saveDraft"] => {
+    const found = articles.find((article) => article.id === id);
+
+    if (found === undefined) return { error: "NOT_FOUND" };
+
+    if (found.status !== "draft") return { error: "NOT_DRAFT" };
+
+    const next = { ...found, ...fields, updatedAt: now() };
+
+    articles = articles.map((article) => (article.id === id ? next : article));
+    bodies.set(id, body);
+
+    const { cover: _cover, opening: _opening, ...summary } = next;
+
+    return { output: { ...summary, body } };
+  };
+
   const setStatus =
     (status: "published" | "unpublished") =>
     ({
@@ -254,6 +302,7 @@ export const createArticleRoutes = ({
     };
 
     articles = [...articles, { ...summary, cover: null, opening: "" }];
+    bodies.set(summary.id, input.body);
 
     return { output: { ...summary, body: input.body } };
   };
@@ -288,6 +337,8 @@ export const createArticleRoutes = ({
       },
     }),
     "admin/articles/create": createDraft,
+    "admin/articles/get": getArticle,
+    "admin/articles/saveDraft": saveDraft,
     "admin/articles/publish": setStatus("published"),
     "admin/articles/unpublish": setStatus("unpublished"),
   } satisfies FakeRoutes;

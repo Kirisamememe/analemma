@@ -2,6 +2,7 @@ import {
   createMemoryHistory,
   type RouterHistory,
 } from "@tanstack/react-router";
+import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 
 import { createApiClient } from "@/api/create-api-client";
 import { type AppParts, createApp } from "@/app";
@@ -10,6 +11,10 @@ import {
   gateAdminRequests,
 } from "@/features/auth/create-auth-gate";
 import type { Authenticator } from "@/features/auth/webauthn";
+import {
+  type LocalDatabase,
+  openLocalDatabase,
+} from "@/local-store/local-database";
 import {
   type FakeRoutes,
   type FakeUploadProgress,
@@ -28,6 +33,8 @@ export type TestAppOptions = {
   readonly authenticator?: Authenticator;
   /** 画面の履歴(省くと、最初に開くパスから始まる memory の履歴)。 */
   readonly history?: RouterHistory;
+  /** ブラウザの中の DB(省くと、作り物の IndexedDB を app ごとに新しく作る)。 */
+  readonly localDatabase?: LocalDatabase;
 };
 
 /** 組み立てた管理画面と、確かめるためのもの。 */
@@ -50,6 +57,10 @@ export const createTestApp = ({
   uploadProgress,
   authenticator = NO_AUTHENTICATOR,
   history = createMemoryHistory({ initialEntries: [path] }),
+  localDatabase = openLocalDatabase({
+    indexedDB: new IDBFactory(),
+    IDBKeyRange,
+  }),
 }: TestAppOptions): TestApp => {
   const { calls, fetch } = createFakeApi(routes, uploadProgress);
   const gate = createAuthGate();
@@ -60,7 +71,7 @@ export const createTestApp = ({
   });
 
   return {
-    ...createApp({ history, api, authenticator, gate }),
+    ...createApp({ history, api, authenticator, gate, localDatabase }),
     history,
     calls,
   };
