@@ -19,10 +19,6 @@ import * as wraps from "../source-wrap-control";
 import * as formatControls from "../toolbar/format-controls";
 import * as histories from "../toolbar/history-tool-control";
 
-import type {
-  BodyEditor,
-  BodyEditorOptions,
-} from "@/features/articles/editor/logic/body-editor";
 import * as sessions from "@/features/articles/hooks/use-article-session";
 import * as layouts from "@/features/articles/ui/editor/article-editor-layout";
 import * as infoPanels from "@/features/articles/ui/editor/article-info-panel";
@@ -30,13 +26,10 @@ import * as panes from "@/features/articles/ui/editor/panes/article-editor-panes
 import * as toggles from "@/features/articles/ui/editor/toolbar/pane-toggle";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
+import { createFakeBodyEditors } from "@/testing/fake-body-editors";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
 import { failedReply } from "@/testing/fake-routes/fake-replies";
 import { withAppProviders } from "@/testing/hook-wrappers";
-import {
-  EMPTY_SELECTION_AND_HISTORY,
-  IDLE_FORMAT_COMMANDS,
-} from "@/testing/idle-format-commands";
 
 afterEach(cleanup);
 
@@ -52,69 +45,12 @@ const createRoutes = () =>
     articles: [{ title: "冬の朝", datetime: "2026-12-01T00:00:00Z" }],
   }).routes;
 
-/** 作り物のエディタを開いた記録。 */
-type OpenedEditor = {
-  /** 本文を書き換え、変わったことを知らせる。 */
-  readonly write: (body: string) => void;
-  /** タイトルの欄から本文の H1 に書いた文字を、書いた順に返す。 */
-  readonly headings: () => readonly string[];
-  /** 片付けられたか。 */
-  readonly isDestroyed: () => boolean;
-};
-
 /** 編集の画面を描く条件。 */
 type SetUpOptions = {
   /** 作り物の server の route。 */
   readonly routes?: FakeRoutes;
   /** 開く記事の ID。 */
   readonly id?: string;
-};
-
-const HEADING = /^# (.*)$/mv;
-
-/** 開いた回数を数える、作り物のエディタ。 */
-const createFakeEditors = () => {
-  const opened: OpenedEditor[] = [];
-
-  const open = ({ doc, onChange }: BodyEditorOptions): BodyEditor => {
-    let text = doc;
-    let destroyed = false;
-    const headings: string[] = [];
-
-    opened.push({
-      write: (body) => {
-        text = body;
-        onChange();
-      },
-      headings: () => headings,
-      isDestroyed: () => destroyed,
-    });
-
-    return {
-      ...IDLE_FORMAT_COMMANDS,
-      ...EMPTY_SELECTION_AND_HISTORY,
-      canUndo: () => text !== doc,
-      source: document.createElement("div"),
-      wysiwyg: document.createElement("div"),
-      value: () => text,
-      length: () => text.length,
-      setSourceWrapping: () => undefined,
-      markSaved: () => undefined,
-      firstHeading: () => HEADING.exec(text)?.[1] ?? null,
-      setFirstHeading: (title) => {
-        headings.push(title);
-        text = HEADING.test(text)
-          ? text.replace(HEADING, `# ${title}`)
-          : `# ${title}\n\n${text}`;
-        onChange();
-      },
-      destroy: () => {
-        destroyed = true;
-      },
-    };
-  };
-
-  return { opened, open };
 };
 
 /** 編集の画面の部品ごとに、描いた回数を数える。 */
@@ -172,7 +108,7 @@ const setUp = async ({ routes = createRoutes(), id }: SetUpOptions = {}) => {
   await app.router.load();
   app.queryClient.setDefaultOptions({ queries: { retry: false } });
 
-  const editors = createFakeEditors();
+  const editors = createFakeBodyEditors();
 
   render(
     <EditArticleSection
