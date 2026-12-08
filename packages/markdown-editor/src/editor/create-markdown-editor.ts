@@ -55,6 +55,8 @@ export type MarkdownEditorOptions = {
   readonly directives?: readonly DirectiveDrawing[];
   /** ソースエディタの行を折り返すか。 */
   readonly wrapsSource?: boolean;
+  /** 両方のエディタの下の端に重ねて、本文を覆う要素を返す関数。 */
+  readonly coveredBottom?: () => Element | null;
 };
 
 /** 本文のエディタ。 */
@@ -171,13 +173,28 @@ const followerHistoryKeymap = (pair: () => Pair): KeyBinding[] => [
   { linux: "Ctrl-Shift-z", run: onOwner(redo, pair), preventDefault: true },
 ];
 
+const coveredBottomOf = (
+  covering: (() => Element | null) | undefined,
+): Extension =>
+  covering === undefined
+    ? []
+    : EditorView.coveredMargins.of(() => {
+        const element = covering();
+
+        return element === null
+          ? null
+          : { bottom: element.getBoundingClientRect().top, elt: element };
+      });
+
 /** ソースエディタと WYSIWYG エディタを作り、本文の変更を送り合わせる。 */
 export const createMarkdownEditor = ({
+  coveredBottom,
   directives = [],
   doc,
   onChange,
   wrapsSource = true,
 }: MarkdownEditorOptions): MarkdownEditor => {
+  const covered = coveredBottomOf(coveredBottom);
   const wrapping = new Compartment();
   const pair = (): Pair => ({ owner: source, follower: wysiwyg });
   const link = cursorLink((): Views => ({ source, wysiwyg }));
@@ -194,6 +211,7 @@ export const createMarkdownEditor = ({
         link.source,
         sourceSyntax,
         sourceTheme,
+        covered,
       ],
     }),
     dispatchTransactions: (transactions, view) => {
@@ -224,6 +242,7 @@ export const createMarkdownEditor = ({
         directiveDrawings.init(() => directives),
         link.wysiwyg,
         wysiwygTheme,
+        covered,
       ],
     }),
     dispatchTransactions: (transactions, view) => {
