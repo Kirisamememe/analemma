@@ -545,6 +545,15 @@ export const en = {
   "articles.showAll": "Show all articles",
   "articles.editor.sourceEditor": "Source editor",
   "articles.editor.wysiwygEditor": "WYSIWYG editor",
+  "articles.editor.saving": "Saving",
+  "articles.editor.savedAt": "Saved {{datetime}}",
+  "articles.editor.backedUpAt": "Saved in this browser {{datetime}}",
+  "articles.editor.saveFailed":
+    "Couldn't save. It will try again on your next change.",
+  "articles.editor.backupFailed":
+    "Couldn't save in this browser. It will try again on your next change.",
+  "articles.editor.notSaved": "Couldn't save",
+  "articles.editor.notBackedUp": "Couldn't save in this browser",
   "articles.editor.wrap": "Wrap source lines",
   "articles.editor.unwrap": "Stop wrapping source lines",
   "articles.editor.characters": "{{length}} chars",

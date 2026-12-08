@@ -550,6 +550,15 @@ export const ja = {
   "articles.showAll": "すべての記事を表示",
   "articles.editor.sourceEditor": "ソースエディタ",
   "articles.editor.wysiwygEditor": "WYSIWYG エディタ",
+  "articles.editor.saving": "保存しています",
+  "articles.editor.savedAt": "{{datetime}}に保存",
+  "articles.editor.backedUpAt": "{{datetime}}にこのブラウザに保存",
+  "articles.editor.saveFailed":
+    "保存できませんでした。次の変更で保存し直します",
+  "articles.editor.backupFailed":
+    "このブラウザに保存できませんでした。次の変更で保存し直します",
+  "articles.editor.notSaved": "保存できませんでした",
+  "articles.editor.notBackedUp": "ブラウザに保存できませんでした",
   "articles.editor.wrap": "ソースを折り返す",
   "articles.editor.unwrap": "ソースの折り返しを解除",
   "articles.editor.characters": "{{length}} 字",
