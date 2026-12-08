@@ -72,16 +72,15 @@ describe("その場の条件で選ぶ className", () => {
 describe("部品の className に渡す呼び出しと変数", () => {
   const callsFile = "invalid/packages/ui/src/class-calls/unchecked-calls.tsx";
 
-  test("import した tv の関数と slots・その className の option・同じファイルの …ClassName(s) の変数と一覧の引き当てを、className と merge の引数に渡せること", () => {
+  test("import した tv の関数と slots・その className の option(変数で渡すなら、受け取った className と呼び出し)・同じファイルの …ClassName(s) の変数と一覧の引き当てを、className と merge の引数に渡せること", () => {
     expect(
       lintFixture("valid/packages/ui/src/class-calls/checked-calls.tsx")
         .diagnostics,
     ).toEqual([]);
   });
 
-  test("手で書いた関数・別の名前にした merge・中身を読めない merge の引数と className の option・名前の合わない変数・呼び出しで作る変数と一覧に診断を出すこと", () => {
+  test("手で書いた関数・別の名前にした merge・中身を読めない merge の引数と className の option・名前の合わない変数・呼び出しで作る変数と一覧・文字列を置いて変数で渡す option に診断を出すこと", () => {
     const expected: Expected[] = [
-      [20, "部品の className には"],
       [21, "部品の className には"],
       [22, "部品の className には"],
       [23, "部品の className には"],
@@ -89,6 +88,8 @@ describe("部品の className に渡す呼び出しと変数", () => {
       [25, "部品の className には"],
       [26, "部品の className には"],
       [27, "部品の className には"],
+      [28, "部品の className には"],
+      [31, "部品の className には"],
     ];
 
     expect(
@@ -102,7 +103,7 @@ describe("部品の className に渡す呼び出しと変数", () => {
   test("…ClassNames の一覧の値と、呼び出しに渡す className の option の class も、theme.css に無いものに診断を出すこと", () => {
     const expected: Expected[] = [
       [9, "Unknown class detected: unknown-class-probe"],
-      [29, "Unknown class detected: unknown-class-probe"],
+      [30, "Unknown class detected: unknown-class-probe"],
     ];
 
     expect(

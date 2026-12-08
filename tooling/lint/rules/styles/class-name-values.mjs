@@ -61,6 +61,35 @@ const isClassValue = (expression, context) =>
       isStaticStringExpression(leaf) || isCheckedExpression(leaf, context),
   );
 
+const hasOwnString = (expression) => {
+  switch (expression.type) {
+    case "Literal":
+      return typeof expression.value === "string";
+    case "TemplateLiteral":
+      return true;
+    case "ConditionalExpression":
+      return (
+        hasOwnString(expression.consequent) ||
+        hasOwnString(expression.alternate)
+      );
+    case "LogicalExpression":
+      return hasOwnString(expression.left) || hasOwnString(expression.right);
+    case "ArrayExpression":
+      return expression.elements.some(
+        (element) => element !== null && hasOwnString(element),
+      );
+    default:
+      return false;
+  }
+}; // 呼び出しの中に置かず、その場に書いた文字列があるか
+
+const hasNoClassString = ({ properties }) =>
+  properties.every(
+    (property) =>
+      !CLASS_OPTION.test(propertyKey(property) ?? "") ||
+      !hasOwnString(property.value),
+  );
+
 const isCheckedOptions = (argument, context) => {
   if (argument.type === "Identifier") {
     const declarator = constDeclarator(argument, context);
@@ -68,9 +97,10 @@ const isCheckedOptions = (argument, context) => {
     return (
       declarator?.id.type === "Identifier" &&
       declarator.init?.type === "ObjectExpression" &&
+      hasNoClassString(declarator.init) &&
       isCheckedOptions(declarator.init, context)
     );
-  }
+  } // 変数で渡す option の文字列は、検査が読まない
 
   return (
     argument.type === "ObjectExpression" &&

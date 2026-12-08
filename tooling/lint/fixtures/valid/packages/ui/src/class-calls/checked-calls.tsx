@@ -31,16 +31,21 @@ type Props = {
 };
 
 /** class の検査が中身を読める呼び出しと変数を、className に渡す。 */
-export const CheckedCalls = ({ className, tone, active, Box }: Props) => (
-  <>
-    <span className={panel({ className })} />
-    <span className={panel({ className: "p-4" })} />
-    <span className={nest.marker()} />
-    <span className={nestLine.columnGap({ class: active && "gap-2" })} />
-    <span className={merge("rounded-full", toneClassNames[tone])} />
-    <span className={merge(active && activeClassName)} />
-    <span className={activeClassName} />
-    <Box className={actionClassName} />
-    <Box className={[toneClassNames.neutral, "px-4"]} />
-  </>
-);
+export const CheckedCalls = ({ className, tone, active, Box }: Props) => {
+  const options = { className: [nest.marker(), className] };
+
+  return (
+    <>
+      <span className={panel(options)} />
+      <span className={panel({ className })} />
+      <span className={panel({ className: "p-4" })} />
+      <span className={nest.marker()} />
+      <span className={nestLine.columnGap({ class: active && "gap-2" })} />
+      <span className={merge("rounded-full", toneClassNames[tone])} />
+      <span className={merge(active && activeClassName)} />
+      <span className={activeClassName} />
+      <Box className={actionClassName} />
+      <Box className={[toneClassNames.neutral, "px-4"]} />
+    </>
+  );
+};
