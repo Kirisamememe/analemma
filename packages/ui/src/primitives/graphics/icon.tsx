@@ -46,6 +46,8 @@ import {
   ShieldCheck,
   Sun,
   Trash2,
+  MoveHorizontal,
+  TextWrap,
   X,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -101,6 +103,8 @@ const ICONS = {
   pin: Pin,
   "pin-off": PinOff,
   "trash-2": Trash2,
+  "move-horizontal": MoveHorizontal,
+  "text-wrap": TextWrap,
   x: X,
 };
 

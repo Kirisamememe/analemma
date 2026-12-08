@@ -47,6 +47,8 @@ const NAMES: readonly IconName[] = [
   "pin-off",
   "trash-2",
   "x",
+  "move-horizontal",
+  "text-wrap",
 ];
 
 const meta = {
