@@ -93,7 +93,7 @@ TanStack Router の、ファイルから route を作る仕組み(`routeTree.gen
 
 ## code splitting はしない
 
-route ごとの `lazy(() => import(…))` は使わない。管理画面を使うのは管理者1人で、全部を1つの bundle にしても大きくない(i18next を足した今の bundle で約 710 KB、gzip で約 224 KB)。分ける得が無い間は、分けない。エディタのような大きなライブラリを入れるときに、決め直す。そのときは、`import()` を書く場所(route を組むファイル)を決め、`no-dynamic-import` を、そのファイルで外す(ルールを外すファイルの一覧に足す)。
+route ごとの `lazy(() => import(…))` は使わない。記事のエディタ(`@analemma/markdown-editor`)を入れた後も、全部を1つの bundle にし、最初に読み込むのを待ってもらう(ユーザーが決めた)。管理画面を使うのは管理者1人で、待つのは最初に開いたときと読み込み直したときだけのため(画面の行き来では待たない)。bundle の JS は、エディタを入れる前が約 1,870 KB(gzip で約 570 KB)、入れた後が約 2,320 KB(gzip で約 725 KB)。
 
 ## 対応するブラウザ
 
