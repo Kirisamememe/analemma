@@ -1,0 +1,108 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+
+import { AppPreview } from "@/testing/app-preview";
+import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
+import {
+  createArticleRoutes,
+  type FakeArticleSeed,
+} from "@/testing/fake-routes/create-article-routes";
+import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
+
+const OPENED = "/articles/019c0000-0000-7000-8000-000000000001"; // 作り物の server が、1件目の記事に付ける ID
+
+const BODY = `# 冬の朝に、フィルムを1本
+
+12月に入ってから、毎朝コーヒーを淹れる前に5分だけ外に出ている。吐く息が白く、向かいの屋根にはうっすらと霜が降りていた。
+
+## 持っていったもの
+
+- 古い一眼レフと、50mm のレンズ
+- ISO 400 のネガを1本
+- 手袋(シャッターを押すときだけ外す)
+
+## 撮りながら考えたこと
+
+> 寒い朝は、光が低くて長い。
+
+影が伸びる時間は短いので、露出を決めたらあまり迷わずに押す。36枚を撮り切るのに、思ったより時間はかからなかった。
+
+\`\`\`text
+F8 1/250 — 屋根の霜
+F4 1/60  — 窓の結露
+\`\`\`
+
+現像から戻ったら、ここに何枚か並べる。
+`;
+
+const DRAFT: FakeArticleSeed = {
+  title: "冬の朝に、フィルムを1本",
+  datetime: "2026-12-07T08:30:00+09:00",
+  body: BODY,
+};
+
+const PUBLISHED: FakeArticleSeed = {
+  ...DRAFT,
+  status: "published",
+  publishedAt: "2026-12-07T21:00:00+09:00",
+};
+
+const routesWith =
+  (article: FakeArticleSeed, overrides: FakeRoutes = {}): (() => FakeRoutes) =>
+  () => ({
+    ...createArticleRoutes({ articles: [article] }).routes,
+    ...overrides,
+  });
+
+const meta = {
+  title: "screens/ArticleEditor",
+  component: AppPreview,
+  parameters: { layout: "fullscreen", contentLang: null, stage: null },
+  args: { path: OPENED, createRoutes: routesWith(DRAFT) },
+  argTypes: {
+    path: { control: false },
+    createRoutes: { control: false },
+  },
+} satisfies Meta<typeof AppPreview>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+/** 書きかけを server に保存する下書き。 */
+export const Draft: Story = {};
+
+/** 書きかけをこのブラウザに保存する、公開中の記事。 */
+export const Published: Story = {
+  args: { createRoutes: routesWith(PUBLISHED) },
+};
+
+/** 下書きを保存できない server につないだ画面。 */
+export const SaveFailed: Story = {
+  args: {
+    createRoutes: routesWith(DRAFT, {
+      "admin/articles/saveDraft": () => failedReply(),
+    }),
+  },
+};
+
+export const Loading: Story = {
+  args: {
+    createRoutes: routesWith(DRAFT, {
+      "admin/articles/get": () =>
+        pendingReply<FakeReply<"admin/articles/get">>(),
+    }),
+  },
+};
+
+export const LoadFailed: Story = {
+  args: {
+    createRoutes: routesWith(DRAFT, {
+      "admin/articles/get": () => failedReply(),
+    }),
+  },
+};
+
+/** ほかのタブで消した記事の画面。 */
+export const Gone: Story = {
+  args: { path: "/articles/019c0000-0000-7000-8000-0000000000ff" },
+};

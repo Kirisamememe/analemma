@@ -1,0 +1,107 @@
+import { type ReactNode, useState } from "react";
+
+import { Badge } from "@analemma/ui/primitives/badge";
+
+import { ArticleCharacterCount } from "./article-character-count";
+import { ArticleSaveStatus } from "./article-save-status";
+import { SourceWrapControl } from "./source-wrap-control";
+
+import { holdFields } from "@/features/articles/editor/create-body-mount";
+import { useBodyMount } from "@/features/articles/editor/hooks/use-body-mount";
+import type { OpenBodyEditor } from "@/features/articles/editor/logic/body-editor";
+import { useArticleSession } from "@/features/articles/hooks/use-article-session";
+import { toArticleFields } from "@/features/articles/logic/article-content";
+import type { ArticleDetail } from "@/features/articles/queries/article-query";
+import { ArticleEditorLayout } from "@/features/articles/ui/editor/article-editor-layout";
+import { ArticleEditorPanes } from "@/features/articles/ui/editor/panes/article-editor-panes";
+import { ArticleEditorStats } from "@/features/articles/ui/editor/panes/article-editor-stats";
+import { SourcePane } from "@/features/articles/ui/editor/panes/source-pane";
+import { WysiwygPane } from "@/features/articles/ui/editor/panes/wysiwyg-pane";
+import { SourceToggle } from "@/features/articles/ui/editor/source-toggle";
+import { useTranslate } from "@/i18n/use-translate";
+
+/** 編集の画面に渡す値。 */
+type Props = {
+  /** 開いた記事。 */
+  article: ArticleDetail;
+  /** 一覧へ戻るリンク。 */
+  back: ReactNode;
+  /** 本文のエディタを開く関数。 */
+  openEditor: OpenBodyEditor;
+};
+
+const STATUS_KEYS = {
+  draft: "articles.editor.draft",
+  published: "articles.published",
+  unpublished: "articles.unpublished",
+} as const;
+
+/** 開いた記事の本文を2つのエディタで編集し、書きかけを変更から5秒で保存する。 */
+export const ArticleEditor = ({
+  article,
+  back,
+  openEditor,
+}: Props): ReactNode => {
+  const t = useTranslate();
+  const session = useArticleSession(article);
+  const [fields] = useState(() => holdFields(toArticleFields(article))); // 記事情報の欄を置くまでは、開いたときの値と本文の H1 を送る
+
+  const mount = useBodyMount({
+    doc: article.body,
+    open: openEditor,
+    session,
+    fields,
+  });
+
+  const [isSourceOpen, setIsSourceOpen] = useState(true);
+
+  const status = (
+    <Badge
+      tone={article.status === "published" ? "success" : "neutral"}
+      variant="soft"
+    >
+      {t(STATUS_KEYS[article.status])}
+    </Badge>
+  );
+
+  const toolbar = (
+    <SourceToggle
+      isOpen={isSourceOpen}
+      labels={{
+        source: t("articles.editor.source"),
+        show: t("articles.editor.showSource"),
+        hide: t("articles.editor.hideSource"),
+      }}
+      onToggle={() => {
+        setIsSourceOpen(!isSourceOpen);
+      }}
+    />
+  );
+
+  return (
+    <ArticleEditorLayout back={back} status={status} toolbar={toolbar}>
+      <ArticleEditorPanes>
+        <SourcePane
+          editorRef={mount.source}
+          isOpen={isSourceOpen}
+          label={t("articles.editor.sourceEditor")}
+          wrapToggle={
+            <SourceWrapControl
+              store={mount.sourceWrapping}
+              onChange={mount.setSourceWrapping}
+            />
+          }
+        />
+        <WysiwygPane
+          editorRef={mount.wysiwyg}
+          isSourceOpen={isSourceOpen}
+          label={t("articles.editor.wysiwygEditor")}
+        />
+        <ArticleEditorStats coverRef={mount.bottomCover}>
+          <ArticleCharacterCount store={mount.length} />
+          <ArticleSaveStatus store={session.status} />
+        </ArticleEditorStats>
+      </ArticleEditorPanes>
+    </ArticleEditorLayout>
+  );
+};

@@ -23,6 +23,7 @@ import { PAGE_MODULE_KINDS_KEY } from "@/features/page-modules/kinds/queries/kin
 import type { LocalDatabase } from "@/local-store/local-database";
 import { IMAGES_QUERY_KEY } from "@/queries/images-query";
 import { ArticlesPage } from "@/routes/articles/articles-page";
+import { EditArticlePage } from "@/routes/articles/edit-article-page";
 import { articleSearch } from "@/routes/articles/logic/article-search";
 import { EnrollPage } from "@/routes/auth/enroll-page";
 import { LoginPage } from "@/routes/auth/login-page";
@@ -176,6 +177,13 @@ const articlesRoute = createRoute({
   component: ArticlesPage,
 });
 
+const editArticleRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: "/articles/$id",
+  staticData: { fillsScreen: true },
+  component: EditArticlePage,
+});
+
 const imagesRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: "/images",
@@ -216,6 +224,7 @@ const routeTree = rootRoute.addChildren([
       editPageModuleRoute,
     ]),
     articlesRoute,
+    editArticleRoute,
     imagesRoute,
     tagsRoute,
     securityRoute,
@@ -334,5 +343,10 @@ declare module "@tanstack/react-router" {
   interface Register {
     /** 管理画面の router。 */
     router: AppRouter;
+  }
+
+  interface StaticDataRouteOption {
+    /** 画面を画面の高さに収め、中身が自分でスクロールするか。 */
+    readonly fillsScreen?: boolean;
   }
 }

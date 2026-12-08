@@ -12,13 +12,17 @@ export const SignedInLayout = (): ReactNode => {
     select: (state) => state.matches.at(-1)?.pathname, // 移り終えた画面のパス(URL は、移り始めたときに替わる)
   });
 
+  const fillsScreen = useRouterState({
+    select: (state) => state.matches.at(-1)?.staticData.fillsScreen === true,
+  });
+
   const locationKey = useRouterState({
     select: ({ resolvedLocation }) => resolvedLocation?.href,
   });
 
   return (
     <BlockingStatusProvider locationKey={locationKey}>
-      <AppShell nav={<AppNavigation />} pageKey={pathname}>
+      <AppShell nav={<AppNavigation />} pageKey={pathname} fill={fillsScreen}>
         <Outlet />
       </AppShell>
     </BlockingStatusProvider>
