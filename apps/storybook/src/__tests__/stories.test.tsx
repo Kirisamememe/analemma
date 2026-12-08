@@ -85,6 +85,7 @@ import * as primitivesCheckbox from "../ui/primitives/form-fields/choices/checkb
 import * as radioList from "../ui/primitives/form-fields/choices/radio-list.stories";
 import * as primitivesSelect from "../ui/primitives/form-fields/choices/select/select.stories";
 import * as primitivesDateField from "../ui/primitives/form-fields/date/date-field.stories";
+import * as primitivesDateTimeField from "../ui/primitives/form-fields/date/date-time-field.stories";
 import * as primitivesFieldset from "../ui/primitives/form-fields/fieldset.stories";
 import * as primitivesLabel from "../ui/primitives/form-fields/label.stories";
 import * as primitivesLegend from "../ui/primitives/form-fields/legend.stories";
@@ -228,6 +229,8 @@ const MODULES = {
   "ui/primitives/form-fields/choices/select/select.stories.tsx":
     primitivesSelect,
   "ui/primitives/form-fields/date/date-field.stories.tsx": primitivesDateField,
+  "ui/primitives/form-fields/date/date-time-field.stories.tsx":
+    primitivesDateTimeField,
   "ui/primitives/form-fields/fieldset.stories.tsx": primitivesFieldset,
   "ui/primitives/form-fields/label.stories.tsx": primitivesLabel,
   "ui/primitives/form-fields/legend.stories.tsx": primitivesLegend,

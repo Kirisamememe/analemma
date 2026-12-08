@@ -16,3 +16,4 @@ export { SelectInput } from "./choices/select/select-input";
 export type { SelectOption } from "./choices/select/select-root";
 export { DateField, type DateFieldProps } from "./date/date-field";
 export { DateInput } from "./date/date-input";
+export { DateTimeField, type DateTimeFieldProps } from "./date/date-time-field";
