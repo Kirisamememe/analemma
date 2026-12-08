@@ -548,4 +548,6 @@ export const ja = {
   "articles.empty": "まだ記事がありません",
   "articles.noMatches": "条件に合う記事がありません",
   "articles.showAll": "すべての記事を表示",
+  "articles.editor.sourceEditor": "ソースエディタ",
+  "articles.editor.wysiwygEditor": "WYSIWYG エディタ",
 } satisfies Translation;

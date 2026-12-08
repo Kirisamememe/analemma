@@ -543,4 +543,6 @@ export const en = {
   "articles.empty": "No articles yet",
   "articles.noMatches": "No articles match these filters",
   "articles.showAll": "Show all articles",
+  "articles.editor.sourceEditor": "Source editor",
+  "articles.editor.wysiwygEditor": "WYSIWYG editor",
 } as const satisfies Readonly<Record<string, string>>;

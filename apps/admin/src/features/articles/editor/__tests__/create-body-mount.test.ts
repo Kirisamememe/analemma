@@ -1,0 +1,205 @@
+import { afterEach, describe, expect, test } from "bun:test";
+
+import { createBodyMount, holdFields } from "../create-body-mount";
+
+import type { BodyEditorOptions } from "@/features/articles/editor/logic/body-editor";
+import type { ArticleFields } from "@/features/articles/logic/article-content";
+import type { ContentSource } from "@/features/articles/saving/create-article-session";
+
+afterEach(() => {
+  document.body.replaceChildren();
+});
+
+const FIELDS: ArticleFields = {
+  slug: "winter-morning",
+  title: "冬の朝",
+  datetime: null,
+  coverImageId: null,
+  summary: "",
+};
+
+const HEADING = /^# (.*)$/mv;
+
+const createFakeEditor = ({ doc, onChange }: BodyEditorOptions) => {
+  let text = doc;
+  const saved: string[] = [];
+  const state = { destroyed: false };
+
+  const write = (next: string): void => {
+    text = next;
+    onChange();
+  };
+
+  return {
+    saved,
+    state,
+    write,
+    editor: {
+      source: document.createElement("div"),
+      wysiwyg: document.createElement("div"),
+      value: () => text,
+      markSaved: (body: string) => {
+        saved.push(body);
+      },
+      firstHeading: () => HEADING.exec(text)?.[1] ?? null,
+      setFirstHeading: (title: string) => {
+        write(
+          HEADING.test(text)
+            ? text.replace(HEADING, `# ${title}`)
+            : `# ${title}\n\n${text}`,
+        );
+      },
+      destroy: () => {
+        state.destroyed = true;
+      },
+    },
+  };
+};
+
+const setUp = (doc = "# 冬の朝\n\n書き始め") => {
+  const opened: ReturnType<typeof createFakeEditor>[] = [];
+  const titles: string[] = [];
+  const connected: ContentSource[] = [];
+  const counts = { touched: 0, disconnected: 0 };
+
+  const mount = createBodyMount({
+    doc,
+    open: (options) => {
+      const fake = createFakeEditor(options);
+      opened.push(fake);
+
+      return fake.editor;
+    },
+    session: {
+      touch: () => {
+        counts.touched += 1;
+      },
+      connect: (source) => {
+        connected.push(source);
+
+        return () => {
+          counts.disconnected += 1;
+        };
+      },
+    },
+    fields: {
+      read: () => FIELDS,
+      writeTitle: (title) => {
+        titles.push(title);
+      },
+    },
+  });
+
+  const source = document.createElement("section");
+  const wysiwyg = document.createElement("section");
+  document.body.append(source, wysiwyg);
+
+  const attach = () => [mount.source(source), mount.wysiwyg(wysiwyg)] as const;
+
+  return { mount, opened, titles, connected, counts, source, wysiwyg, attach };
+};
+
+const detach = (cleanups: readonly ((() => void) | undefined)[]): void => {
+  for (const cleanup of cleanups) cleanup?.();
+};
+
+describe("createBodyMount", () => {
+  test("最初に付いた場所でエディタを1つだけ開き、2つのエディタをそれぞれの場所に置く", () => {
+    const { opened, source, wysiwyg, attach, connected } = setUp();
+
+    attach();
+
+    expect(opened).toHaveLength(1);
+    expect(source.firstChild).toBe(opened[0]?.editor.source ?? null);
+    expect(wysiwyg.firstChild).toBe(opened[0]?.editor.wysiwyg ?? null);
+    expect(connected).toHaveLength(1);
+  });
+
+  test("本文を変えると、保存を待たせ、最初の H1 が変わったときだけタイトルの欄に写す", () => {
+    const { opened, titles, counts, attach } = setUp();
+
+    attach();
+    opened[0]?.write("# 冬の朝\n\n書き足した");
+    opened[0]?.write("# 冬の夜\n\n書き足した");
+
+    expect(counts.touched).toBe(2);
+    expect(titles).toEqual(["冬の夜"]);
+  });
+
+  test("タイトルの欄から書いた H1 を、欄に書き戻さない", () => {
+    const { mount, opened, titles, counts, attach } = setUp();
+
+    attach();
+    mount.setTitle("冬の昼 ");
+
+    expect(opened[0]?.editor.value()).toBe("# 冬の昼 \n\n書き始め");
+    expect(counts.touched).toBe(1);
+    expect(titles).toEqual([]);
+  });
+
+  test("保存では欄の値と今の本文を読み、保存できた本文をエディタに知らせる", () => {
+    const { opened, connected, attach } = setUp();
+
+    attach();
+    opened[0]?.write("# 冬の朝\n\n書き足した");
+
+    const content = connected[0]?.read();
+
+    expect(content).toEqual({
+      slug: "winter-morning",
+      title: "冬の朝",
+      datetime: null,
+      coverImageId: null,
+      summary: null,
+      body: "# 冬の朝\n\n書き足した",
+    });
+
+    if (content) connected[0]?.onSaved(content);
+
+    expect(opened[0]?.saved).toEqual(["# 冬の朝\n\n書き足した"]);
+  });
+
+  test("片方の場所から外しても、エディタを開いたままにする", () => {
+    const { opened, counts, attach } = setUp();
+
+    const [sourceCleanup] = attach();
+    sourceCleanup?.();
+
+    expect(opened[0]?.state.destroyed).toBe(false);
+    expect(counts.disconnected).toBe(0);
+  });
+
+  test("両方の場所から外すと、作業から外して片付け、後の保存では最後の本文を読む", () => {
+    const { opened, connected, counts, attach } = setUp();
+
+    const cleanups = attach();
+    opened[0]?.write("# 冬の朝\n\n閉じる前");
+    detach(cleanups);
+
+    expect(counts.disconnected).toBe(1);
+    expect(opened[0]?.state.destroyed).toBe(true);
+    expect(connected[0]?.read().body).toBe("# 冬の朝\n\n閉じる前");
+  });
+
+  test("外した後にまた付けると、最後の本文でエディタを開き直す", () => {
+    const { opened, attach } = setUp();
+
+    const cleanups = attach();
+    opened[0]?.write("# 冬の朝\n\n開き直す前");
+    detach(cleanups);
+    attach();
+
+    expect(opened).toHaveLength(2);
+    expect(opened[1]?.editor.value()).toBe("# 冬の朝\n\n開き直す前");
+  });
+});
+
+describe("holdFields", () => {
+  test("開いたときの値を返し、本文の H1 から書いたタイトルだけを書き換える", () => {
+    const fields = holdFields(FIELDS);
+
+    fields.writeTitle("冬の夜");
+
+    expect(fields.read()).toEqual({ ...FIELDS, title: "冬の夜" });
+  });
+});

@@ -500,4 +500,6 @@ export const zhHans = {
   "articles.empty": "还没有文章",
   "articles.noMatches": "没有符合条件的文章",
   "articles.showAll": "显示所有文章",
+  "articles.editor.sourceEditor": "源码编辑器",
+  "articles.editor.wysiwygEditor": "WYSIWYG 编辑器",
 } satisfies Translation;
