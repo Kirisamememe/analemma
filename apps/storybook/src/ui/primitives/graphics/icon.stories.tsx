@@ -49,6 +49,7 @@ const NAMES: readonly IconName[] = [
   "x",
   "cloud-check",
   "file-code-corner",
+  "file-pen-line",
   "move-horizontal",
   "text-wrap",
   "undo-2",
