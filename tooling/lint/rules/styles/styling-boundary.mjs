@@ -1,83 +1,9 @@
-const CLASS_ATTRIBUTE = /^(?:class|className|.+ClassName)$/v;
+import { CLASS_ATTRIBUTE, findVariable, propertyKey } from "./bindings.mjs";
+import { isCheckedClassName } from "./class-name-values.mjs";
+import { isReadableString } from "./class-strings.mjs";
 
 const attributeName = (node) =>
   node.name.type === "JSXIdentifier" ? node.name.name : undefined;
-
-const isStaticStringExpression = (expression) =>
-  (expression.type === "Literal" && typeof expression.value === "string") ||
-  (expression.type === "TemplateLiteral" &&
-    expression.expressions.length === 0);
-
-const isStaticString = (value) => {
-  if (value === null) {
-    return true;
-  }
-
-  if (value.type === "Literal") {
-    return typeof value.value === "string";
-  }
-
-  if (value.type !== "JSXExpressionContainer") {
-    return false;
-  }
-
-  return isStaticStringExpression(value.expression);
-};
-
-const isEmptyValue = (expression) =>
-  (expression.type === "Identifier" && expression.name === "undefined") ||
-  (expression.type === "Literal" && expression.value === null);
-
-const isSpaced = ({ quasis }) =>
-  quasis.every(({ value }, index) => {
-    const first = index === 0;
-    const last = index === quasis.length - 1;
-
-    return (
-      (last || (first && value.raw === "") || /\s$/v.test(value.raw)) &&
-      (first || (last && value.raw === "") || /^\s/v.test(value.raw))
-    );
-  }); // 補間の前後が、空白か文字列の端か(つなげて作る class は、検査が読めない)
-
-const isChosenOnSite = (expression, isLeaf) => {
-  if (expression.type === "ConditionalExpression") {
-    return (
-      isChosenOnSite(expression.consequent, isLeaf) &&
-      isChosenOnSite(expression.alternate, isLeaf)
-    );
-  }
-
-  if (expression.type === "LogicalExpression") {
-    return (
-      (expression.operator === "&&" ||
-        isChosenOnSite(expression.left, isLeaf)) &&
-      isChosenOnSite(expression.right, isLeaf)
-    );
-  }
-
-  if (expression.type === "TemplateLiteral") {
-    return (
-      isSpaced(expression) &&
-      expression.expressions.every((part) =>
-        isChosenOnSite(part, isStaticStringExpression),
-      )
-    );
-  }
-
-  return isEmptyValue(expression) || isLeaf(expression);
-}; // 条件の枝とテンプレートリテラルの中を、class の検査が読む
-
-const propertyKey = (property) => {
-  if (property.type !== "Property" || property.computed) {
-    return undefined;
-  }
-
-  if (property.key.type === "Literal") {
-    return String(property.key.value);
-  }
-
-  return property.key.type === "Identifier" ? property.key.name : undefined;
-};
 
 const ARIA_LIBRARIES = new Set([
   "react-aria",
@@ -90,18 +16,6 @@ const PLAIN_ARIA_PROPS = new Map([["useDrop", new Set(["dropProps"])]]); // 見�
 const READ_ONLY_USES = new Set(["JSXSpreadAttribute", "SpreadElement"]);
 
 const isStyleKey = (key) => key === "style" || CLASS_ATTRIBUTE.test(key);
-
-const findVariable = (scope, name) => {
-  for (let current = scope; current !== null; current = current.upper) {
-    const variable = current.set.get(name);
-
-    if (variable !== undefined) {
-      return { variable, scope: current };
-    }
-  }
-
-  return undefined;
-};
 
 const ariaHookName = (init, scope) => {
   if (init?.type !== "CallExpression" || init.callee.type !== "Identifier") {
@@ -192,80 +106,6 @@ const isPlainProps = (node, scope) => {
   );
 };
 
-const isForwardedClassName = (expression, scope) => {
-  if (expression.type === "Identifier") {
-    const found = findVariable(scope, expression.name);
-    const [definition] = found?.variable.defs ?? [];
-
-    if (
-      definition?.type !== "Parameter" ||
-      found.variable.references.some((reference) => reference.isWrite())
-    ) {
-      return false;
-    }
-
-    const propNode =
-      definition.name.parent?.type === "AssignmentPattern"
-        ? definition.name.parent.parent
-        : definition.name.parent;
-
-    if (
-      propNode?.type !== "Property" ||
-      propNode.parent?.type !== "ObjectPattern"
-    ) {
-      return false;
-    }
-
-    const key = propertyKey(propNode);
-
-    return key !== undefined && CLASS_ATTRIBUTE.test(key);
-  }
-
-  if (
-    expression.type === "MemberExpression" &&
-    !expression.computed &&
-    expression.object.type === "Identifier" &&
-    expression.property.type === "Identifier" &&
-    CLASS_ATTRIBUTE.test(expression.property.name)
-  ) {
-    const found = findVariable(scope, expression.object.name);
-    const [definition] = found?.variable.defs ?? [];
-
-    return definition?.type === "Parameter";
-  }
-
-  return false;
-};
-
-const isCheckedLeaf = (expression, scope) =>
-  isStaticStringExpression(expression) ||
-  isCheckedExpression(expression, scope);
-
-const isCheckedArrayElement = (element, scope) =>
-  element !== null &&
-  element.type !== "SpreadElement" &&
-  isChosenOnSite(element, (leaf) => isCheckedLeaf(leaf, scope));
-
-const isCheckedExpression = (expression, scope) =>
-  expression.type === "CallExpression" ||
-  (expression.type === "ArrowFunctionExpression" &&
-    expression.body.type === "CallExpression") ||
-  isForwardedClassName(expression, scope) ||
-  (expression.type === "ArrayExpression" &&
-    expression.elements.every((element) =>
-      isCheckedArrayElement(element, scope),
-    ));
-
-const isCheckedClassName = (value, scope) =>
-  isStaticString(value) ||
-  (value.type === "JSXExpressionContainer" &&
-    isChosenOnSite(value.expression, (leaf) => isCheckedLeaf(leaf, scope)));
-
-const isReadableString = (value) =>
-  isStaticString(value) ||
-  (value.type === "JSXExpressionContainer" &&
-    isChosenOnSite(value.expression, isStaticStringExpression));
-
 const checkScreen = (context, node) => {
   const name = attributeName(node);
 
@@ -296,7 +136,7 @@ const checkUi = (context, node) => {
   if (
     name !== undefined &&
     CLASS_ATTRIBUTE.test(name) &&
-    !isCheckedClassName(node.value, context.sourceCode.getScope(node))
+    !isCheckedClassName(node.value, context)
   ) {
     context.report({ node, messageId: "uncheckedClassName" });
 
