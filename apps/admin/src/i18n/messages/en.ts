@@ -545,4 +545,7 @@ export const en = {
   "articles.showAll": "Show all articles",
   "articles.editor.sourceEditor": "Source editor",
   "articles.editor.wysiwygEditor": "WYSIWYG editor",
+  "articles.editor.wrap": "Wrap source lines",
+  "articles.editor.unwrap": "Stop wrapping source lines",
+  "articles.editor.characters": "{{length}} chars",
 } as const satisfies Readonly<Record<string, string>>;

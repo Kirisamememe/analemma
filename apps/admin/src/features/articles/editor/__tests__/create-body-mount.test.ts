@@ -20,9 +20,14 @@ const FIELDS: ArticleFields = {
 
 const HEADING = /^# (.*)$/mv;
 
-const createFakeEditor = ({ doc, onChange }: BodyEditorOptions) => {
+const createFakeEditor = ({
+  doc,
+  onChange,
+  coveredBottom,
+}: BodyEditorOptions) => {
   let text = doc;
   const saved: string[] = [];
+  const wrapping: boolean[] = [];
   const state = { destroyed: false };
 
   const write = (next: string): void => {
@@ -32,12 +37,18 @@ const createFakeEditor = ({ doc, onChange }: BodyEditorOptions) => {
 
   return {
     saved,
+    wrapping,
     state,
     write,
+    coveredBottom,
     editor: {
       source: document.createElement("div"),
       wysiwyg: document.createElement("div"),
       value: () => text,
+      length: () => text.length,
+      setSourceWrapping: (isWrapping: boolean) => {
+        wrapping.push(isWrapping);
+      },
       markSaved: (body: string) => {
         saved.push(body);
       },
@@ -179,6 +190,66 @@ describe("createBodyMount", () => {
     expect(counts.disconnected).toBe(1);
     expect(opened[0]?.state.destroyed).toBe(true);
     expect(connected[0]?.read().body).toBe("# 冬の朝\n\n閉じる前");
+  });
+
+  test("本文の長さが変わったときだけ、長さを知らせる", () => {
+    const { mount, opened, attach } = setUp("# 冬");
+    const lengths: number[] = [];
+
+    const unsubscribe = mount.length.subscribe(() => {
+      lengths.push(mount.length.get());
+    });
+
+    expect(mount.length.get()).toBe(3);
+
+    attach();
+    opened[0]?.write("# 冬の朝");
+    opened[0]?.write("# 冬の夜");
+    unsubscribe();
+    opened[0]?.write("# 冬");
+
+    expect(lengths).toEqual([5]);
+    expect(mount.length.get()).toBe(3);
+  });
+
+  test("折り返しの切り替えをエディタに伝えて知らせ、開き直したときも保つ", () => {
+    const { mount, opened, attach } = setUp();
+    const changes: boolean[] = [];
+
+    mount.sourceWrapping.subscribe(() => {
+      changes.push(mount.sourceWrapping.get());
+    });
+
+    const cleanups = attach();
+
+    expect(mount.sourceWrapping.get()).toBe(true);
+    expect(opened[0]?.wrapping).toEqual([true]);
+
+    mount.setSourceWrapping(false);
+    detach(cleanups);
+    attach();
+
+    expect(changes).toEqual([false]);
+    expect(mount.sourceWrapping.get()).toBe(false);
+    expect(opened[0]?.wrapping).toEqual([true, false]);
+    expect(opened[1]?.wrapping).toEqual([false]);
+  });
+
+  test("下の端に重ねた要素を、本文を覆う要素としてエディタに渡す", () => {
+    const { mount, opened, attach } = setUp();
+
+    attach();
+
+    expect(opened[0]?.coveredBottom()).toBeNull();
+
+    const stats = document.createElement("div");
+    mount.bottomCover(stats);
+
+    expect(opened[0]?.coveredBottom()).toBe(stats);
+
+    mount.bottomCover(null);
+
+    expect(opened[0]?.coveredBottom()).toBeNull();
   });
 
   test("外した後にまた付けると、最後の本文でエディタを開き直す", () => {

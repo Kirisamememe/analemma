@@ -46,6 +46,44 @@
   max-height: calc(100dvh - var(--top-bar-height, var(--size-nav-bar)));
 }
 
+/* 記事のエディタの面と文字を、管理画面の色にする */
+@utility article-editor-colors {
+  --markdown-background: transparent;
+  --markdown-ink: var(--color-fg);
+  --markdown-muted: var(--color-fg-muted);
+}
+
+/* ソースエディタを本文より一段沈め、上に折り返しの切り替えを置く余白を空ける */
+@utility article-source-editor {
+  --markdown-background: var(--color-surface-muted);
+  --markdown-ink: color-mix(
+    in oklab,
+    var(--color-fg-muted) 70%,
+    var(--color-fg)
+  );
+  --mde-line-number: color-mix(
+    in oklab,
+    var(--color-fg-muted) 86%,
+    var(--color-surface-muted)
+  );
+  --mde-caret: var(--color-fg);
+  --mde-padding-top: --spacing(14);
+  --mde-source-anchor: --article-source;
+}
+
+/* 折り返しの切り替えを、ソースの1行目の上の右に置き、本文と一緒にスクロールさせる */
+@utility article-source-wrap-toggle {
+  position: absolute;
+  position-anchor: --article-source;
+  inset-inline-end: --spacing(5);
+  top: calc(anchor(top, 0px) + --spacing(3));
+}
+
+/* 2つを並べたとき、WYSIWYG エディタの1行目の中心を、ソースの1行目の中心にそろえる */
+@utility article-wysiwyg-beside-source {
+  --mde-padding-top: --spacing(12);
+}
+
 @layer base {
   :root {
     @variant sm {

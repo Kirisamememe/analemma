@@ -550,4 +550,7 @@ export const ja = {
   "articles.showAll": "すべての記事を表示",
   "articles.editor.sourceEditor": "ソースエディタ",
   "articles.editor.wysiwygEditor": "WYSIWYG エディタ",
+  "articles.editor.wrap": "ソースを折り返す",
+  "articles.editor.unwrap": "ソースの折り返しを解除",
+  "articles.editor.characters": "{{length}} 字",
 } satisfies Translation;

@@ -44,6 +44,47 @@ export const holdFields = (initial: ArticleFields): FieldsSource => {
   };
 };
 
+/** 値を読み、変わったことを受け取る入れ物。 */
+export type ValueStore<T> = {
+  /** 今の値。 */
+  readonly get: () => T;
+  /** 値が変わったときに呼ぶ関数を足し、外す関数を返す。 */
+  readonly subscribe: (listener: () => void) => () => void;
+};
+
+/** 値の入れ物と、値を書き換えて知らせる関数。 */
+type WritableValue<T> = {
+  /** 読む側に渡す入れ物。 */
+  readonly store: ValueStore<T>;
+  /** 値を書き換え、変わったときだけ知らせる。 */
+  readonly set: (next: T) => void;
+};
+
+const createValue = <T>(initial: T): WritableValue<T> => {
+  let value = initial;
+  const listeners = new Set<() => void>();
+
+  return {
+    store: {
+      get: () => value,
+      subscribe: (listener) => {
+        listeners.add(listener);
+
+        return () => {
+          listeners.delete(listener);
+        };
+      },
+    },
+    set: (next) => {
+      if (Object.is(next, value)) return;
+
+      value = next;
+
+      for (const listener of listeners) listener();
+    },
+  };
+};
+
 /** エディタの要素を置く場所に付ける ref の関数。 */
 type Slot = (element: HTMLElement | null) => (() => void) | undefined;
 
@@ -55,6 +96,14 @@ export type BodyMount = {
   readonly wysiwyg: Slot;
   /** タイトルの欄に入れた文字を、本文の最初の H1 に書く。 */
   readonly setTitle: (title: string) => void;
+  /** 本文の長さ。 */
+  readonly length: ValueStore<number>;
+  /** ソースエディタの行を折り返しているか。 */
+  readonly sourceWrapping: ValueStore<boolean>;
+  /** ソースエディタの行を折り返すかを切り替え、開き直したときも保つ。 */
+  readonly setSourceWrapping: (isWrapping: boolean) => void;
+  /** 両方のエディタの下の端に重ねて、本文を覆う要素に付ける。 */
+  readonly bottomCover: (element: HTMLElement | null) => void;
 };
 
 /** 開いている間のエディタと、つないだ作業を外す関数。 */
@@ -76,6 +125,9 @@ export const createBodyMount = ({
 }: BodyMountOptions): BodyMount => {
   let body = doc;
   let opened: Opened | undefined;
+  let cover: HTMLElement | null = null;
+  const length = createValue(doc.length);
+  const wrapping = createValue(true); // エディタの既定は折り返す
 
   const text = (): string => opened?.editor.value() ?? body; // 片付けた後の保存は、最後の本文を送る
 
@@ -85,8 +137,13 @@ export const createBodyMount = ({
       onChange: () => {
         session.touch();
         opened?.sync.fromBody();
+
+        if (opened !== undefined) length.set(opened.editor.length());
       },
+      coveredBottom: () => cover,
     });
+
+    editor.setSourceWrapping(wrapping.store.get());
 
     const sync = createTitleSync(editor, fields.writeTitle);
 
@@ -133,6 +190,15 @@ export const createBodyMount = ({
     wysiwyg: slot("wysiwyg"),
     setTitle: (title) => {
       opened?.sync.fromTitle(title);
+    },
+    length: length.store,
+    sourceWrapping: wrapping.store,
+    setSourceWrapping: (next) => {
+      wrapping.set(next);
+      opened?.editor.setSourceWrapping(next);
+    },
+    bottomCover: (element) => {
+      cover = element;
     },
   };
 };

@@ -22,7 +22,7 @@ export const WysiwygPane = ({
     aria-label={label}
     className={
       isSourceOpen
-        ? "invisible relative min-h-0 overflow-clip @sm:visible"
+        ? "invisible relative min-h-0 overflow-clip @sm:visible @sm:article-wysiwyg-beside-source"
         : "relative min-h-0 overflow-clip"
     }
   >

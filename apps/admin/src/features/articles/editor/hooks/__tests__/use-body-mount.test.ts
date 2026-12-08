@@ -13,6 +13,8 @@ const OPTIONS: BodyMountOptions = {
     source: document.createElement("div"),
     wysiwyg: document.createElement("div"),
     value: () => "",
+    length: () => 0,
+    setSourceWrapping: () => undefined,
     markSaved: () => undefined,
     firstHeading: () => null,
     setFirstHeading: () => undefined,

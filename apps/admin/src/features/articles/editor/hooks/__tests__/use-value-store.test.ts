@@ -1,0 +1,69 @@
+import { act, cleanup, renderHook } from "@testing-library/react";
+import { afterEach, expect, test } from "bun:test";
+
+import { useValueStore } from "../use-value-store";
+
+import { createBodyMount } from "@/features/articles/editor/create-body-mount";
+import type { BodyEditorOptions } from "@/features/articles/editor/logic/body-editor";
+
+afterEach(() => {
+  cleanup();
+  document.body.replaceChildren();
+});
+
+test("付け外しの操作が持つ値が変わったら、新しい値を返す", () => {
+  const changes: BodyEditorOptions[] = [];
+  const text = { value: "# 冬" };
+
+  const mount = createBodyMount({
+    doc: text.value,
+    open: (options) => {
+      changes.push(options);
+
+      return {
+        source: document.createElement("div"),
+        wysiwyg: document.createElement("div"),
+        value: () => text.value,
+        length: () => text.value.length,
+        setSourceWrapping: () => undefined,
+        markSaved: () => undefined,
+        firstHeading: () => null,
+        setFirstHeading: () => undefined,
+        destroy: () => undefined,
+      };
+    },
+    session: { touch: () => undefined, connect: () => () => undefined },
+    fields: {
+      read: () => ({
+        slug: "",
+        title: "",
+        datetime: null,
+        coverImageId: null,
+        summary: "",
+      }),
+      writeTitle: () => undefined,
+    },
+  });
+
+  const { result } = renderHook(() => ({
+    length: useValueStore(mount.length),
+    wrapping: useValueStore(mount.sourceWrapping),
+  }));
+
+  expect(result.current).toEqual({ length: 3, wrapping: true });
+
+  const host = document.createElement("div");
+  document.body.append(host);
+  mount.source(host);
+  text.value = "# 冬の朝";
+
+  act(() => {
+    changes[0]?.onChange();
+  });
+
+  act(() => {
+    mount.setSourceWrapping(false);
+  });
+
+  expect(result.current).toEqual({ length: 5, wrapping: false });
+});

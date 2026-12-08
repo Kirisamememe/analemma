@@ -502,4 +502,7 @@ export const zhHans = {
   "articles.showAll": "显示所有文章",
   "articles.editor.sourceEditor": "源码编辑器",
   "articles.editor.wysiwygEditor": "WYSIWYG 编辑器",
+  "articles.editor.wrap": "源码自动换行",
+  "articles.editor.unwrap": "取消源码自动换行",
+  "articles.editor.characters": "{{length}} 字",
 } satisfies Translation;
