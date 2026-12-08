@@ -11,10 +11,12 @@ const BOUNDARY = "project(styling-boundary)";
 describe("管理画面の画面のコードの class", () => {
   const file = "invalid/apps/admin/src/routes/styled-screen.tsx";
 
-  test("決めた class の外に、class ごとに診断を出すこと", () => {
+  test("決めた class の外に、条件の枝とテンプレートリテラルの補間の中も含めて、class ごとに診断を出すこと", () => {
     const expected: Expected[] = [
       [5, "画面のコードは"],
       [5, "画面のコードは"],
+      [11, "画面のコードは"],
+      [12, "画面のコードは"],
     ];
 
     expect(diagnosticsOf({ file, rule: RESTRICTED }, expected)).toEqual(
@@ -22,11 +24,13 @@ describe("管理画面の画面のコードの class", () => {
     );
   });
 
-  test("式の className と、style と、spread に診断を出すこと", () => {
+  test("class の検査が中身を読めない className と、style と、spread に診断を出すこと", () => {
     const expected: Expected[] = [
       [6, "画面のコードの className"],
       [7, "style は ui/ の部品"],
       [8, "JSX の props に spread できるのは"],
+      [9, "画面のコードの className"],
+      [10, "画面のコードの className"],
     ];
 
     expect(diagnosticsOf({ file, rule: BOUNDARY }, expected)).toEqual(expected);

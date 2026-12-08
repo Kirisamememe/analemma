@@ -24,6 +24,49 @@ const isStaticString = (value) => {
   return isStaticStringExpression(value.expression);
 };
 
+const isEmptyValue = (expression) =>
+  (expression.type === "Identifier" && expression.name === "undefined") ||
+  (expression.type === "Literal" && expression.value === null);
+
+const isSpaced = ({ quasis }) =>
+  quasis.every(({ value }, index) => {
+    const first = index === 0;
+    const last = index === quasis.length - 1;
+
+    return (
+      (last || (first && value.raw === "") || /\s$/v.test(value.raw)) &&
+      (first || (last && value.raw === "") || /^\s/v.test(value.raw))
+    );
+  }); // 補間の前後が、空白か文字列の端か(つなげて作る class は、検査が読めない)
+
+const isChosenOnSite = (expression, isLeaf) => {
+  if (expression.type === "ConditionalExpression") {
+    return (
+      isChosenOnSite(expression.consequent, isLeaf) &&
+      isChosenOnSite(expression.alternate, isLeaf)
+    );
+  }
+
+  if (expression.type === "LogicalExpression") {
+    return (
+      (expression.operator === "&&" ||
+        isChosenOnSite(expression.left, isLeaf)) &&
+      isChosenOnSite(expression.right, isLeaf)
+    );
+  }
+
+  if (expression.type === "TemplateLiteral") {
+    return (
+      isSpaced(expression) &&
+      expression.expressions.every((part) =>
+        isChosenOnSite(part, isStaticStringExpression),
+      )
+    );
+  }
+
+  return isEmptyValue(expression) || isLeaf(expression);
+}; // 条件の枝とテンプレートリテラルの中を、class の検査が読む
+
 const propertyKey = (property) => {
   if (property.type !== "Property" || property.computed) {
     return undefined;
@@ -194,24 +237,14 @@ const isForwardedClassName = (expression, scope) => {
   return false;
 };
 
-const isCheckedArrayElement = (element, scope) => {
-  if (element === null || element.type === "SpreadElement") {
-    return false;
-  }
+const isCheckedLeaf = (expression, scope) =>
+  isStaticStringExpression(expression) ||
+  isCheckedExpression(expression, scope);
 
-  if (isStaticStringExpression(element)) {
-    return true;
-  }
-
-  if (element.type === "ConditionalExpression") {
-    return (
-      isCheckedArrayElement(element.consequent, scope) &&
-      isCheckedArrayElement(element.alternate, scope)
-    );
-  }
-
-  return isCheckedExpression(element, scope);
-};
+const isCheckedArrayElement = (element, scope) =>
+  element !== null &&
+  element.type !== "SpreadElement" &&
+  isChosenOnSite(element, (leaf) => isCheckedLeaf(leaf, scope));
 
 const isCheckedExpression = (expression, scope) =>
   expression.type === "CallExpression" ||
@@ -223,16 +256,15 @@ const isCheckedExpression = (expression, scope) =>
       isCheckedArrayElement(element, scope),
     ));
 
-const isCheckedClassName = (value, scope) => {
-  if (isStaticString(value)) {
-    return true;
-  }
+const isCheckedClassName = (value, scope) =>
+  isStaticString(value) ||
+  (value.type === "JSXExpressionContainer" &&
+    isChosenOnSite(value.expression, (leaf) => isCheckedLeaf(leaf, scope)));
 
-  return (
-    value.type === "JSXExpressionContainer" &&
-    isCheckedExpression(value.expression, scope)
-  );
-};
+const isReadableString = (value) =>
+  isStaticString(value) ||
+  (value.type === "JSXExpressionContainer" &&
+    isChosenOnSite(value.expression, isStaticStringExpression));
 
 const checkScreen = (context, node) => {
   const name = attributeName(node);
@@ -242,7 +274,7 @@ const checkScreen = (context, node) => {
   } else if (
     name !== undefined &&
     CLASS_ATTRIBUTE.test(name) &&
-    !isStaticString(node.value)
+    !isReadableString(node.value)
   ) {
     context.report({ node, messageId: "dynamicClassName" });
   }
@@ -302,7 +334,7 @@ const stylingBoundary = {
     type: "problem",
     docs: {
       description:
-        "画面のコードでは式の className と style を、features と components の ui/ の外では className と style のすべてを止め、ui/ では className を検査できる形に、style を CSS 変数だけに限る。どちらでも、中身を検査できない JSX の props の spread を止める。",
+        "画面のコードでは、class の検査が中身を読めない className と style を、features と components の ui/ の外では className と style のすべてを止め、ui/ では className を検査できる形に、style を CSS 変数だけに限る。どちらでも、中身を検査できない JSX の props の spread を止める。",
     },
     schema: [
       {
@@ -316,11 +348,11 @@ const stylingBoundary = {
     ],
     messages: {
       dynamicClassName:
-        "画面のコードの className には、文字列のリテラルだけを渡します。式を渡すと、class の検査をすり抜けます。見た目を変えるときは、ui/ の部品の props を使います。",
+        "画面のコードの className には、文字列のリテラルと、それをその場の条件(? :・&&・||・??)やテンプレートリテラル(補間の前後は空白で区切る)で選ぶ式だけを渡します。変数や関数の値と、補間につなげて作る class は、class の検査が中身を読めません。見た目を変えるときは、ui/ の部品の props を使います。",
       classOutsideUi:
         "features と components の ui/ の外では、class を書きません。見た目は packages/ui の部品の props で選び、class が要るなら ui/ に部品を置きます。",
       uncheckedClassName:
-        "部品の className には、文字列のリテラル・文字列の配列・受け取った className の転送・tv や merge などの関数の呼び出し(render props なら、呼び出しを返す関数)を渡します。変数や条件の式を渡すと、class の検査をすり抜けます。",
+        "部品の className には、文字列のリテラル・文字列の配列・受け取った className の転送・tv や merge などの関数の呼び出し(render props なら、呼び出しを返す関数)と、それらをその場の条件(? :・&&・||・??)やテンプレートリテラル(補間の前後は空白で区切る)で選ぶ式を渡します。変数・文字列を返す関数・補間につなげて作る class は、class の検査が中身を読めません。",
       spread:
         "JSX の props に spread できるのは、その場か同じファイルの const に書いて書き換えない、className・style・…ClassName を含まないオブジェクトと、見た目の props を返さないと確かめた React Aria の hook の値だけです。中身を検査できない値を渡すと、className や style が検査をすり抜けます。",
       styleOutsideUi:

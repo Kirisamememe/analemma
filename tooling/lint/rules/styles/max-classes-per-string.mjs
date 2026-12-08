@@ -35,6 +35,7 @@ const VALUE_CONTAINERS = new Set([
   "ArrayExpression",
   "JSXExpressionContainer",
   "ObjectExpression",
+  "TemplateLiteral",
   "TSAsExpression",
   "TSSatisfiesExpression",
 ]);
