@@ -40,3 +40,12 @@ export const bindingOf = (identifier, context) => {
     ? undefined
     : { variable: found.variable, definition };
 };
+
+/** 識別子が指す、同じファイルの const の宣言子。 */
+export const constDeclarator = (identifier, context) => {
+  const definition = bindingOf(identifier, context)?.definition;
+
+  return definition?.type === "Variable" && definition.parent.kind === "const"
+    ? definition.node
+    : undefined;
+};

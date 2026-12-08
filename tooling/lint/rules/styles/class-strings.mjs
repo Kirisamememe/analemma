@@ -65,7 +65,8 @@ export const isChosenOnSite = (expression, isLeaf) => {
   return isEmptyValue(expression) || isLeaf(expression);
 };
 
-const isStringChoice = (expression) =>
+/** 文字列か、文字列をその場で選ぶ式か。 */
+export const isStringChoice = (expression) =>
   isChosenOnSite(expression, isStaticStringExpression);
 
 /** JSX の属性の値が、文字列か、文字列をその場で選ぶ式か。 */

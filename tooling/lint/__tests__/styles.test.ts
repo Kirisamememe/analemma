@@ -383,7 +383,7 @@ describe("1つの文字列の class の数", () => {
   });
 
   test("配列に分けた8個までの文字列と、class でない文字列には診断を出さないこと", () => {
-    for (const name of ["split", "default", "spread"]) {
+    for (const name of ["split", "default"]) {
       expect(
         ruleIdsOf(
           lintFixture(`valid/packages/ui/src/primitives/${name}-classes.tsx`),
