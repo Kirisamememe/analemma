@@ -7,7 +7,6 @@ import { Text } from "@analemma/ui/typography";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
-import { toastId } from "@/components/logic/toast-id";
 import { toDeleteFailure } from "@/features/passkeys/logic/to-passkey-notice";
 import type { PasskeySummary } from "@/features/passkeys/passkey-row";
 import { deletePasskey } from "@/features/passkeys/queries/delete-passkey";
@@ -24,7 +23,7 @@ type Props = {
   onClose: () => void;
 };
 
-const FAILURE_TOAST_ID = toastId("delete-passkey");
+const FAILURE_TOAST_ID = "delete-passkey";
 
 /** 再認証をしてから、パスキーを削除する Dialog。 */
 export const DeletePasskeyDialog = ({

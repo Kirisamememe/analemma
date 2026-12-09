@@ -10,7 +10,6 @@ import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { checkAfterSubmit, useAppForm } from "@/components/forms";
 import { createFieldGuide } from "@/components/forms/logic/field-guide";
 import { checkPasskeyName } from "@/components/logic/check-passkey-name";
-import { toastId } from "@/components/logic/toast-id";
 import type { PasskeySummary } from "@/features/passkeys/passkey-row";
 import { PASSKEYS_QUERY_KEY } from "@/features/passkeys/queries/passkeys-query";
 import { renamePasskey } from "@/features/passkeys/queries/rename-passkey";
@@ -26,7 +25,7 @@ type Props = {
   onClose: () => void;
 };
 
-const FAILURE_TOAST_ID = toastId("rename-passkey");
+const FAILURE_TOAST_ID = "rename-passkey";
 
 /** パスキーの名前を変更する Dialog。 */
 export const RenamePasskeyDialog = ({

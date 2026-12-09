@@ -3,7 +3,6 @@ import { useToast } from "@analemma/ui/primitives/overlays";
 import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
-import { toastId } from "@/components/logic/toast-id";
 import {
   publishArticle,
   type PublicationResult,
@@ -39,7 +38,7 @@ export const useToggleArticlePublication = ({
 }: Options) => {
   const t = useTranslate();
   const toast = useToast();
-  const failureToastId = toastId("article-publication", id);
+  const failureToastId = `article-publication:${id}`;
   const { refresh, update } = useApiCache();
   const { api } = useAppContext();
 

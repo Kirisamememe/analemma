@@ -29,7 +29,6 @@ import {
   useServerErrorStore,
   useUncommittedInputStore,
 } from "@/components/forms";
-import { toastId } from "@/components/logic/toast-id";
 import { PAGE_MODULES_QUERY_KEY } from "@/features/page-modules/queries/page-modules-query";
 import { useTranslate } from "@/i18n/use-translate";
 
@@ -128,10 +127,7 @@ export const useEditorForm = ({
   const latestFields = useRef<readonly FieldDefinition[]>(kind.fields);
   const toast = useToast();
 
-  const failureToastId = toastId(
-    "save-page-module",
-    page === undefined ? `new:${kind.name}` : page.id,
-  );
+  const failureToastId = `save-page-module:${page === undefined ? `new:${kind.name}` : page.id}`;
 
   const serverErrors = useServerErrorStore();
   const uncommittedInputs = useUncommittedInputStore();

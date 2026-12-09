@@ -11,7 +11,6 @@ import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { checkAfterSubmit, useAppForm } from "@/components/forms";
 import { createFieldGuide } from "@/components/forms/logic/field-guide";
 import { checkPasskeyName } from "@/components/logic/check-passkey-name";
-import { toastId } from "@/components/logic/toast-id";
 import { toAddFailure } from "@/features/passkeys/logic/to-passkey-notice";
 import { addPasskey } from "@/features/passkeys/queries/add-passkey";
 import { PASSKEYS_QUERY_KEY } from "@/features/passkeys/queries/passkeys-query";
@@ -25,7 +24,7 @@ type Props = {
   onClose: () => void;
 };
 
-const FAILURE_TOAST_ID = toastId("add-passkey");
+const FAILURE_TOAST_ID = "add-passkey";
 
 /** 再認証をしてから、新しいパスキーを追加する Dialog。 */
 export const AddPasskeyDialog = ({ isOpen, onClose }: Props): ReactNode => {

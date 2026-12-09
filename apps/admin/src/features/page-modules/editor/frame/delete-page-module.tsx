@@ -7,7 +7,6 @@ import { Text } from "@analemma/ui/typography";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
-import { toastId } from "@/components/logic/toast-id";
 import { deletePageModule } from "@/features/page-modules/editor/queries/delete-page-module";
 import {
   PAGE_MODULES_QUERY_KEY,
@@ -36,7 +35,7 @@ export const DeletePageModule = ({
 }: Props): ReactNode => {
   const t = useTranslate();
   const toast = useToast();
-  const failureToastId = toastId("delete-page-module", page.id);
+  const failureToastId = `delete-page-module:${page.id}`;
   const { refresh } = useApiCache();
   const { api } = useAppContext();
   const [isOpen, setIsOpen] = useState(false);

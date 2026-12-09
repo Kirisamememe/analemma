@@ -3,7 +3,6 @@ import { useToast } from "@analemma/ui/primitives/overlays";
 import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
-import { toastId } from "@/components/logic/toast-id";
 import { unpublishArticle } from "@/features/articles/queries/article-actions";
 import {
   ARTICLES_QUERY_KEY,
@@ -30,7 +29,7 @@ export const useSaveDraftUnpublished = ({
 }: Options) => {
   const t = useTranslate();
   const toast = useToast();
-  const failureToastId = toastId("article-save-unpublished", id);
+  const failureToastId = `article-save-unpublished:${id}`;
   const { refresh, update } = useApiCache();
   const { api } = useAppContext();
 

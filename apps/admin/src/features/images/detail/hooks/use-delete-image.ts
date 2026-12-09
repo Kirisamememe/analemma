@@ -6,7 +6,6 @@ import { useImageDialog } from "./use-image-dialog";
 import { useAppContext } from "@/api/app-context";
 import { useIsApiMutationPending } from "@/api/server-state/pending-state";
 import { useApiMutation } from "@/api/server-state/server-state";
-import { toastId } from "@/components/logic/toast-id";
 import { deleteImage } from "@/features/images/queries/delete-image";
 import { useTranslate } from "@/i18n/use-translate";
 
@@ -35,7 +34,7 @@ export const useDeleteImage = ({
 }: DeleteOptions) => {
   const t = useTranslate();
   const toast = useToast();
-  const failureToastId = toastId("image-delete", id);
+  const failureToastId = `image-delete:${id}`;
   const cache = useImageCache();
   const { api } = useAppContext();
   const dialog = useImageDialog(id, isDisabled);

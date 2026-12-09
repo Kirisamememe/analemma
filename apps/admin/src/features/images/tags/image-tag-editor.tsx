@@ -20,7 +20,6 @@ import {
   useApiMutation,
   useApiQuery,
 } from "@/api/server-state/server-state";
-import { toastId } from "@/components/logic/toast-id";
 import { QueryContent } from "@/components/query-content";
 import { ImageTagPopoverBody } from "@/features/images/ui/tags/image-tag-popover-body";
 import { useTranslate } from "@/i18n/use-translate";
@@ -71,10 +70,7 @@ export const ImageTagEditor = ({
   const cache = useApiCache();
   const toast = useToast();
 
-  const failureToastId = toastId(
-    "image-tag-editor",
-    "imageId" in target ? target.imageId : "draft",
-  );
+  const failureToastId = `image-tag-editor:${"imageId" in target ? target.imageId : "draft"}`;
 
   const query = useApiQuery({
     key: tagsQueryKey(),

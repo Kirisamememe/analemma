@@ -16,7 +16,6 @@ import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { useLeaveConfirmation } from "@/api/use-leave-confirmation";
 import { checkAfterSubmit, useAppForm } from "@/components/forms";
-import { toastId } from "@/components/logic/toast-id";
 import { type MessageKey, useTranslate } from "@/i18n/use-translate";
 import { imageQueryKey, type LoadedImage } from "@/queries/image-query";
 import {
@@ -43,7 +42,7 @@ export type EditImageDialogProps = {
 export const useEditImage = ({ image, onClose }: EditImageDialogProps) => {
   const t = useTranslate();
   const toast = useToast();
-  const failureToastId = toastId("image-edit-save", image.id);
+  const failureToastId = `image-edit-save:${image.id}`;
   const { refresh, update, updatePages } = useApiCache();
   const { api } = useAppContext();
 

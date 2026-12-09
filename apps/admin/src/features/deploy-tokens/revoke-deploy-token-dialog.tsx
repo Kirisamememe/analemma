@@ -7,7 +7,6 @@ import { Text } from "@analemma/ui/typography";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
-import { toastId } from "@/components/logic/toast-id";
 import { toRevokeFailure } from "@/features/deploy-tokens/logic/to-deploy-token-notice";
 import {
   DEPLOY_TOKENS_QUERY_KEY,
@@ -26,7 +25,7 @@ type Props = {
   onClose: () => void;
 };
 
-const FAILURE_TOAST_ID = toastId("revoke-deploy-token");
+const FAILURE_TOAST_ID = "revoke-deploy-token";
 
 /** 名前を見せて確かめてから、デプロイ用のトークンを取り消す Dialog。 */
 export const RevokeDeployTokenDialog = ({
