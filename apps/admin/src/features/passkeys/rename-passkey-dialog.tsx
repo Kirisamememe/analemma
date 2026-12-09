@@ -3,11 +3,7 @@ import type { ReactNode } from "react";
 import { passkeyName } from "@analemma/contract";
 import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
-import {
-  Dialog,
-  useFailureToast,
-  useShowToast,
-} from "@analemma/ui/primitives/overlays";
+import { Dialog, useToast } from "@analemma/ui/primitives/overlays";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
@@ -29,6 +25,8 @@ type Props = {
   onClose: () => void;
 };
 
+const FAILURE_TOAST_ID = "rename-passkey";
+
 /** パスキーの名前を変更する Dialog。 */
 export const RenamePasskeyDialog = ({
   isOpen,
@@ -37,11 +35,10 @@ export const RenamePasskeyDialog = ({
 }: Props): ReactNode => {
   const t = useTranslate();
   const guide = createFieldGuide(t, useLocale());
-  const showToast = useShowToast();
-  const failure = useFailureToast();
+  const toast = useToast();
 
   const close = (): void => {
-    failure.close();
+    toast.close(FAILURE_TOAST_ID);
     onClose();
   };
 
@@ -55,13 +52,21 @@ export const RenamePasskeyDialog = ({
 
       if (_tag === "Renamed") {
         onClose();
-        showToast({ tone: "success", message: t("passkeys.renamed") });
+        toast.show({ tone: "success", message: t("passkeys.renamed") });
       } else {
-        failure.show(t("passkeys.notFound"));
+        toast.show({
+          id: FAILURE_TOAST_ID,
+          tone: "danger",
+          message: t("passkeys.notFound"),
+        });
       }
     },
     onError: () => {
-      failure.show(t("passkeys.failed"));
+      toast.show({
+        id: FAILURE_TOAST_ID,
+        tone: "danger",
+        message: t("passkeys.failed"),
+      });
     },
   });
 
@@ -69,7 +74,7 @@ export const RenamePasskeyDialog = ({
     canSubmitWhenInvalid: true,
     defaultValues: { name: passkey.name },
     onSubmit: ({ value }) => {
-      failure.close();
+      toast.close(FAILURE_TOAST_ID);
       renaming.mutate(value.name);
     },
   });

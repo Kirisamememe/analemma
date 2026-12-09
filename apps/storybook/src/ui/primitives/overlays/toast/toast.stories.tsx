@@ -2,8 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useCallback } from "react";
 
 import { Button } from "@analemma/ui/primitives/button";
-import { useShowToast } from "@analemma/ui/primitives/overlays/toast/hooks/use-show-toast";
-import type { ToastMessage } from "@analemma/ui/primitives/overlays/toast/toast-context";
+import { type ToastMessage, useToast } from "@analemma/ui/primitives/overlays";
 
 type ToastPreviewProps = {
   /** 見本の知らせ。 */
@@ -11,13 +10,13 @@ type ToastPreviewProps = {
 };
 
 const ToastPreview = ({ messages }: ToastPreviewProps): ReactNode => {
-  const showToast = useShowToast();
+  const toast = useToast();
 
   const showMessages = useCallback(() => {
     for (const message of messages) {
-      showToast(message);
+      toast.show(message);
     }
-  }, [messages, showToast]);
+  }, [messages, toast]);
 
   const showOnMount = useCallback(
     (button: HTMLButtonElement | null) => {

@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 
 import { VStack } from "@analemma/ui/layout";
 import { Notice } from "@analemma/ui/primitives/notice";
-import { useFailureToast } from "@analemma/ui/primitives/overlays";
+import { useToast } from "@analemma/ui/primitives/overlays";
 
 import { EnrollForm } from "./enroll-form";
 
@@ -20,6 +20,8 @@ import { PageContainer } from "@/components/shell/ui/page-container";
 import { readEnrollmentToken } from "@/features/auth/logic/read-enrollment-token";
 import { toEnrollNotice } from "@/features/auth/logic/to-auth-notice";
 import { type EnrollInput, enroll } from "@/features/auth/queries/enroll";
+
+const FAILURE_TOAST_ID = "enroll";
 
 /** 登録用 URL から、最初のパスキーを登録する画面。 */
 export const EnrollPage = (): ReactNode => {
@@ -39,7 +41,7 @@ export const EnrollPage = (): ReactNode => {
   }
 
   const { token } = opened;
-  const failure = useFailureToast();
+  const toast = useToast();
 
   const enrollment = useMutation({
     mutationFn: async (input: EnrollInput) =>
@@ -48,7 +50,11 @@ export const EnrollPage = (): ReactNode => {
       const notice = toEnrollNotice(_tag);
 
       if (notice?.place === "Toast") {
-        failure.show(t(notice.message));
+        toast.show({
+          id: FAILURE_TOAST_ID,
+          tone: "danger",
+          message: t(notice.message),
+        });
       }
 
       if (_tag !== "Enrolled") {
@@ -62,7 +68,11 @@ export const EnrollPage = (): ReactNode => {
       }
     },
     onError: () => {
-      failure.show(t("enroll.failed"));
+      toast.show({
+        id: FAILURE_TOAST_ID,
+        tone: "danger",
+        message: t("enroll.failed"),
+      });
     },
   });
 
@@ -84,7 +94,7 @@ export const EnrollPage = (): ReactNode => {
             <EnrollForm
               isPending={enrollment.isPending}
               onSubmit={(name) => {
-                failure.close();
+                toast.close(FAILURE_TOAST_ID);
                 enrollment.mutate({ token, name });
               }}
               outcome={outcome}

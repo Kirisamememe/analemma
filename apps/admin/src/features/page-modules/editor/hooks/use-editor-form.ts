@@ -5,7 +5,7 @@ import {
   pageModuleSlug,
   pageModuleTitle,
 } from "@analemma/contract";
-import { useFailureToast } from "@analemma/ui/primitives/overlays";
+import { useToast } from "@analemma/ui/primitives/overlays";
 
 import { createEditorValues } from "../create-editor-values";
 import { refusedSaveErrors } from "../logic/editor-errors";
@@ -34,6 +34,7 @@ import { useTranslate } from "@/i18n/use-translate";
 
 type Page = ApiOutputs["admin"]["pageModules"]["get"];
 const SCHEMAS = { slug: pageModuleSlug, title: pageModuleTitle };
+const FAILURE_TOAST_ID = "save-page-module";
 
 const createEditorState = (
   fields: readonly FieldDefinition[],
@@ -125,7 +126,7 @@ export const useEditorForm = ({
   const sending = useRef(false);
   const deleting = useRef(false);
   const latestFields = useRef<readonly FieldDefinition[]>(kind.fields);
-  const failure = useFailureToast();
+  const toast = useToast();
   const serverErrors = useServerErrorStore();
   const uncommittedInputs = useUncommittedInputStore();
 
@@ -196,11 +197,19 @@ export const useEditorForm = ({
       const refused = refusedSaveErrors(result, t);
 
       serverErrors.replace(refused.fields);
-      failure.show(refused.message);
+      toast.show({
+        id: FAILURE_TOAST_ID,
+        tone: "danger",
+        message: refused.message,
+      });
       finishSaving();
     },
     onError: () => {
-      failure.show(t("pageModuleEditor.saveFailed"));
+      toast.show({
+        id: FAILURE_TOAST_ID,
+        tone: "danger",
+        message: t("pageModuleEditor.saveFailed"),
+      });
     },
   });
 
@@ -210,7 +219,7 @@ export const useEditorForm = ({
     onSubmit: ({ value }) => {
       if (sending.current) return;
 
-      failure.close();
+      toast.close(FAILURE_TOAST_ID);
       blockingStatus.show({
         status: "pending",
         title: t("pageModuleEditor.saving"),

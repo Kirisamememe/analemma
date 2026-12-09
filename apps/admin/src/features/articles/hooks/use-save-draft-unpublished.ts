@@ -1,7 +1,4 @@
-import {
-  useFailureToast,
-  useShowToast,
-} from "@analemma/ui/primitives/overlays";
+import { useToast } from "@analemma/ui/primitives/overlays";
 
 import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
@@ -31,8 +28,8 @@ export const useSaveDraftUnpublished = ({
   onBeforeRemove,
 }: Options) => {
   const t = useTranslate();
-  const showToast = useShowToast();
-  const failure = useFailureToast(id);
+  const toast = useToast();
+  const failureToastId = `article-save-unpublished:${id}`;
   const { refresh, update } = useApiCache();
   const { api } = useAppContext();
 
@@ -42,7 +39,11 @@ export const useSaveDraftUnpublished = ({
       if (_tag === "NotFound") {
         onBeforeRemove?.();
         await refresh(DRAFTS_QUERY_KEY);
-        failure.show(t("articles.gone", { title }));
+        toast.show({
+          id: failureToastId,
+          tone: "danger",
+          message: t("articles.gone", { title }),
+        });
 
         return;
       }
@@ -52,7 +53,7 @@ export const useSaveDraftUnpublished = ({
       await update<DraftsOutput>(DRAFTS_QUERY_KEY, ({ drafts }) => ({
         drafts: drafts.filter((item) => item.id !== id),
       }));
-      showToast({
+      toast.show({
         tone: "success",
         message: t("articles.savedUnpublished", { title }),
       });
@@ -62,14 +63,18 @@ export const useSaveDraftUnpublished = ({
         refresh(DRAFTS_QUERY_KEY),
         refresh(ARTICLES_QUERY_KEY),
       ]); // 保存してから応答だけが失敗したときも、一覧を合わせる
-      failure.show(t("articles.saveUnpublishedFailed", { title }));
+      toast.show({
+        id: failureToastId,
+        tone: "danger",
+        message: t("articles.saveUnpublishedFailed", { title }),
+      });
     },
   });
 
   return {
     isPending: saving.isPending,
     save: () => {
-      failure.close();
+      toast.close(failureToastId);
       saving.mutate();
     },
   };

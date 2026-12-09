@@ -3,7 +3,7 @@ import { type ReactNode, useRef } from "react";
 import { HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
-import { Popover, useFailureToast } from "@analemma/ui/primitives/overlays";
+import { Popover, useToast } from "@analemma/ui/primitives/overlays";
 import { Text } from "@analemma/ui/typography";
 
 import {
@@ -58,6 +58,8 @@ type Action =
       readonly assigned: boolean;
     };
 
+const FAILURE_TOAST_ID = "image-tag-editor";
+
 /** タグを付ける入口と、付けたタグを server が返す順に表示する。 */
 export const ImageTagEditor = ({
   target,
@@ -68,7 +70,7 @@ export const ImageTagEditor = ({
   const add = useRef<HTMLButtonElement>(null);
   const { api } = useAppContext();
   const cache = useApiCache();
-  const failure = useFailureToast();
+  const toast = useToast();
 
   const query = useApiQuery({
     key: tagsQueryKey(),
@@ -119,25 +121,33 @@ export const ImageTagEditor = ({
       return undefined;
     },
     onSuccess: async (error, action) => {
-      if (error !== undefined) failure.show(t(error));
-      else if ("name" in action) action.onAssigned();
+      if (error !== undefined) {
+        toast.show({
+          id: FAILURE_TOAST_ID,
+          tone: "danger",
+          message: t(error),
+        });
+      } else if ("name" in action) action.onAssigned();
 
       if ("imageId" in target || "name" in action) {
         await invalidateTags(cache);
       }
     },
     onError: () => {
-      failure.show(t("imageTagEditor.changeFailed"));
+      toast.show({
+        id: FAILURE_TOAST_ID,
+        tone: "danger",
+        message: t("imageTagEditor.changeFailed"),
+      });
       void invalidateTags(cache);
     },
   });
 
-  const { close } = failure;
   const { mutate } = edit;
   const changeDraft = "changeDraft" in target ? target.changeDraft : undefined;
 
   const change = (tag: AttachedTag, attach: boolean): void => {
-    close();
+    toast.close(FAILURE_TOAST_ID);
 
     if (changeDraft) changeDraft(tag, attach);
     else mutate({ tag, assigned: attach });
@@ -159,7 +169,7 @@ export const ImageTagEditor = ({
           isDisabled={disabled}
           onChange={change}
           onCreate={(name, onAssigned) => {
-            failure.close();
+            toast.close(FAILURE_TOAST_ID);
             edit.mutate({ name, onAssigned });
           }}
         />

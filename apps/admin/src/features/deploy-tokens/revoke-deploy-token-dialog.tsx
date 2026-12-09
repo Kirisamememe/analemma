@@ -2,11 +2,7 @@ import type { ReactNode } from "react";
 
 import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
-import {
-  Dialog,
-  useFailureToast,
-  useShowToast,
-} from "@analemma/ui/primitives/overlays";
+import { Dialog, useToast } from "@analemma/ui/primitives/overlays";
 import { Text } from "@analemma/ui/typography";
 
 import { useAppContext } from "@/api/app-context";
@@ -29,6 +25,8 @@ type Props = {
   onClose: () => void;
 };
 
+const FAILURE_TOAST_ID = "revoke-deploy-token";
+
 /** 名前を見せて確かめてから、デプロイ用のトークンを取り消す Dialog。 */
 export const RevokeDeployTokenDialog = ({
   isOpen,
@@ -36,11 +34,10 @@ export const RevokeDeployTokenDialog = ({
   onClose,
 }: Props): ReactNode => {
   const t = useTranslate();
-  const showToast = useShowToast();
-  const failure = useFailureToast();
+  const toast = useToast();
 
   const close = (): void => {
-    failure.close();
+    toast.close(FAILURE_TOAST_ID);
     onClose();
   };
 
@@ -54,16 +51,24 @@ export const RevokeDeployTokenDialog = ({
 
       if (_tag === "Revoked") {
         onClose();
-        showToast({
+        toast.show({
           tone: "success",
           message: t("deployTokens.revoked", { name: token.name }),
         });
       } else {
-        failure.show(t(toRevokeFailure(_tag)));
+        toast.show({
+          id: FAILURE_TOAST_ID,
+          tone: "danger",
+          message: t(toRevokeFailure(_tag)),
+        });
       }
     },
     onError: () => {
-      failure.show(t(toRevokeFailure("Unexpected")));
+      toast.show({
+        id: FAILURE_TOAST_ID,
+        tone: "danger",
+        message: t(toRevokeFailure("Unexpected")),
+      });
     },
   });
 
@@ -87,7 +92,7 @@ export const RevokeDeployTokenDialog = ({
           pendingLabel={t("ui.pending")}
           isPending={revoking.isPending}
           onPress={() => {
-            failure.close();
+            toast.close(FAILURE_TOAST_ID);
             revoking.mutate();
           }}
           tone="danger"

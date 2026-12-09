@@ -1,7 +1,7 @@
 import { type ReactNode, useCallback, useRef, useState } from "react";
 
 import { Icon } from "@analemma/ui/primitives/graphics";
-import { useFailureToast } from "@analemma/ui/primitives/overlays";
+import { useToast } from "@analemma/ui/primitives/overlays";
 
 import { EditImageDialog } from "./edit/edit-image-dialog";
 import { imageSaveKey } from "./queries/image-actions";
@@ -31,7 +31,8 @@ export const EditImage = ({ image, isDisabled = false }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
   const { refresh } = useApiCache();
-  const failure = useFailureToast(image.id);
+  const toast = useToast();
+  const failureToastId = `image-edit-load:${image.id}`;
   const [editing, setEditing] = useState<Image>();
   const [openingId, setOpeningId] = useState<string>();
   const request = useRef<EditRequest>(undefined);
@@ -66,14 +67,22 @@ export const EditImage = ({ image, isDisabled = false }: Props): ReactNode => {
 
       if (result._tag === "Succeeded") setEditing(result.data);
       else {
-        failure.show(t("imageDetail.gone"));
+        toast.show({
+          id: failureToastId,
+          tone: "danger",
+          message: t("imageDetail.gone"),
+        });
         await refresh(imageQueryKey(target.id));
       }
     },
     onError: (target) => {
       if (request.current === target) {
         request.current = undefined;
-        failure.show(t("imageDetail.loadFailed"));
+        toast.show({
+          id: failureToastId,
+          tone: "danger",
+          message: t("imageDetail.loadFailed"),
+        });
       }
     },
   });
@@ -81,7 +90,7 @@ export const EditImage = ({ image, isDisabled = false }: Props): ReactNode => {
   const open = (): void => {
     if (isDisabled) return;
 
-    failure.close();
+    toast.close(failureToastId);
     const target = { id };
     setOpeningId(id);
     request.current = target;

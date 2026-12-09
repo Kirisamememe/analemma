@@ -3,11 +3,7 @@ import type { ReactNode } from "react";
 import { passkeyName } from "@analemma/contract";
 import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
-import {
-  Dialog,
-  useFailureToast,
-  useShowToast,
-} from "@analemma/ui/primitives/overlays";
+import { Dialog, useToast } from "@analemma/ui/primitives/overlays";
 import { Text } from "@analemma/ui/typography";
 
 import { useAppContext } from "@/api/app-context";
@@ -28,15 +24,16 @@ type Props = {
   onClose: () => void;
 };
 
+const FAILURE_TOAST_ID = "add-passkey";
+
 /** 再認証をしてから、新しいパスキーを追加する Dialog。 */
 export const AddPasskeyDialog = ({ isOpen, onClose }: Props): ReactNode => {
   const t = useTranslate();
   const guide = createFieldGuide(t, useLocale());
-  const showToast = useShowToast();
-  const failure = useFailureToast();
+  const toast = useToast();
 
   const close = (): void => {
-    failure.close();
+    toast.close(FAILURE_TOAST_ID);
     onClose();
   };
 
@@ -54,13 +51,21 @@ export const AddPasskeyDialog = ({ isOpen, onClose }: Props): ReactNode => {
 
       if (_tag === "Added") {
         onClose();
-        showToast({ tone: "success", message: t("passkeys.added") });
+        toast.show({ tone: "success", message: t("passkeys.added") });
       } else {
-        failure.show(t(toAddFailure(_tag)));
+        toast.show({
+          id: FAILURE_TOAST_ID,
+          tone: "danger",
+          message: t(toAddFailure(_tag)),
+        });
       }
     },
     onError: () => {
-      failure.show(t(toAddFailure("Unexpected")));
+      toast.show({
+        id: FAILURE_TOAST_ID,
+        tone: "danger",
+        message: t(toAddFailure("Unexpected")),
+      });
     },
   });
 
@@ -68,7 +73,7 @@ export const AddPasskeyDialog = ({ isOpen, onClose }: Props): ReactNode => {
     canSubmitWhenInvalid: true,
     defaultValues: { name: "" },
     onSubmit: ({ value }) => {
-      failure.close();
+      toast.close(FAILURE_TOAST_ID);
       adding.mutate(value.name);
     },
   });

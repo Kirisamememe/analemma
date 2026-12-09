@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 
 import { useListTransition } from "@analemma/ui/primitives/collections";
-import { useFailureToast } from "@analemma/ui/primitives/overlays";
+import { useToast } from "@analemma/ui/primitives/overlays";
 
 import type { ApiClient } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
@@ -14,6 +14,8 @@ import {
 } from "@/features/tags/queries/manage-tags";
 import { useTranslate } from "@/i18n/use-translate";
 import { invalidateTags } from "@/queries/tags-query";
+
+const FAILURE_TOAST_ID = "tag-pin";
 
 const FAILURES = {
   NOT_FOUND: "tagManager.gone",
@@ -50,7 +52,7 @@ export const useTagPin = (options?: UseTagPinOptions) => {
   const t = useTranslate();
   const { api } = useAppContext();
   const cache = useApiCache();
-  const failure = useFailureToast();
+  const toast = useToast();
   const runTransition = useListTransition();
   const [pending, setPending] = useState<PendingTagChange>();
   const nextId = useRef(0);
@@ -80,7 +82,11 @@ export const useTagPin = (options?: UseTagPinOptions) => {
         runTransition(() => {
           setPending(undefined);
         });
-        failure.show(t(FAILURES[result.code]));
+        toast.show({
+          id: FAILURE_TOAST_ID,
+          tone: "danger",
+          message: t(FAILURES[result.code]),
+        });
       }
     },
     onError: ({ id, change }) => {
@@ -94,13 +100,15 @@ export const useTagPin = (options?: UseTagPinOptions) => {
       runTransition(() => {
         setPending(undefined);
       });
-      failure.show(
-        t(
+      toast.show({
+        id: FAILURE_TOAST_ID,
+        tone: "danger",
+        message: t(
           change.kind === "reorder"
             ? "tagManager.reorderFailed"
             : "tagManager.pinFailed",
         ),
-      );
+      });
     },
   });
 
@@ -108,7 +116,7 @@ export const useTagPin = (options?: UseTagPinOptions) => {
     if (activeId.current !== null) return;
 
     onStart?.();
-    failure.close();
+    toast.close(FAILURE_TOAST_ID);
     nextId.current += 1;
     const id = nextId.current;
     activeId.current = id;
