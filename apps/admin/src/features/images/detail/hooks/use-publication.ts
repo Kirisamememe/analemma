@@ -6,6 +6,7 @@ import { useImageDialog } from "./use-image-dialog";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiMutation } from "@/api/server-state/server-state";
+import { toastId } from "@/components/logic/toast-id";
 import { useTranslate } from "@/i18n/use-translate";
 import type { AdminImage } from "@/queries/image-query";
 
@@ -17,7 +18,7 @@ export const usePublication = (
   const t = useTranslate();
   const dialog = useImageDialog(image.id, isDisabled);
   const toast = useToast();
-  const failureToastId = `image-publication:${image.id}`;
+  const failureToastId = toastId("image-publication", image.id);
   const cache = useImageCache();
   const { api } = useAppContext();
 

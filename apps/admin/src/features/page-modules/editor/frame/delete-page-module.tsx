@@ -7,6 +7,7 @@ import { Text } from "@analemma/ui/typography";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
+import { toastId } from "@/components/logic/toast-id";
 import { deletePageModule } from "@/features/page-modules/editor/queries/delete-page-module";
 import {
   PAGE_MODULES_QUERY_KEY,
@@ -26,8 +27,6 @@ type Props = {
   isDisabled?: boolean;
 };
 
-const FAILURE_TOAST_ID = "delete-page-module";
-
 /** 押すとタイトルを見せて確かめ、ページモジュールを削除するボタン。 */
 export const DeletePageModule = ({
   page,
@@ -37,6 +36,7 @@ export const DeletePageModule = ({
 }: Props): ReactNode => {
   const t = useTranslate();
   const toast = useToast();
+  const failureToastId = toastId("delete-page-module", page.id);
   const { refresh } = useApiCache();
   const { api } = useAppContext();
   const [isOpen, setIsOpen] = useState(false);
@@ -56,7 +56,7 @@ export const DeletePageModule = ({
         if (trigger.current !== null) onDeleted(); // 画面を閉じていたら、移った先の画面から動かさない
       } else {
         toast.show({
-          id: FAILURE_TOAST_ID,
+          id: failureToastId,
           tone: "danger",
           message: t("pageModuleEditor.pageGone"),
         });
@@ -64,7 +64,7 @@ export const DeletePageModule = ({
     },
     onError: () => {
       toast.show({
-        id: FAILURE_TOAST_ID,
+        id: failureToastId,
         tone: "danger",
         message: t("pageModules.deleteFailed"),
       });
@@ -79,7 +79,7 @@ export const DeletePageModule = ({
   };
 
   const close = (): void => {
-    toast.close(FAILURE_TOAST_ID);
+    toast.close(failureToastId);
     setIsOpen(false);
     onOpenChange?.(false);
   };
@@ -87,7 +87,7 @@ export const DeletePageModule = ({
   const submit = (): void => {
     if (!isOpen) return; // 閉じ始めた後に遅れて届いた押下では送らない
 
-    toast.close(FAILURE_TOAST_ID);
+    toast.close(failureToastId);
     deleting.mutate();
   };
 

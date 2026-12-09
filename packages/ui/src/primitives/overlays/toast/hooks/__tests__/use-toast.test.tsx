@@ -80,6 +80,37 @@ describe("useToast", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
+  test("同じ id で差し替えた後に古い閉じる関数を呼んでも、新しい Toast と対応付けを残す", () => {
+    const { result } = renderHook(useToast, { wrapper: withToast });
+    let closeFirst: (() => void) | undefined;
+
+    act(() => {
+      closeFirst = result.current.show({
+        id: "retry",
+        tone: "danger",
+        message: "1回目の失敗。",
+      });
+    });
+
+    act(() => {
+      result.current.show({
+        id: "retry",
+        tone: "danger",
+        message: "2回目の失敗。",
+      });
+    });
+
+    act(() => {
+      closeFirst?.();
+    });
+    expect(screen.getByRole("alert").textContent).toBe("2回目の失敗。");
+
+    act(() => {
+      result.current.close("retry");
+    });
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   test("再レンダリングしても同じ操作の参照を返す", () => {
     const { result, rerender } = renderHook(useToast, { wrapper: withToast });
     const first = result.current;

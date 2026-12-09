@@ -7,13 +7,14 @@ import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { useToast } from "@analemma/ui/primitives/overlays";
 
+import { toastId } from "@/components/logic/toast-id";
 import { PageHeader } from "@/components/page-header/ui/page-header";
 import { AppShell } from "@/components/shell/ui/app-shell";
 import { PageContainer } from "@/components/shell/ui/page-container";
 import { toLogInNotice } from "@/features/auth/logic/to-auth-notice";
 import { logIn } from "@/features/auth/queries/log-in";
 
-const FAILURE_TOAST_ID = "login";
+const FAILURE_TOAST_ID = toastId("login");
 
 /** パスキーでログインする画面。 */
 export const LoginPage = (): ReactNode => {

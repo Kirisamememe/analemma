@@ -7,10 +7,11 @@ import { Heading, Text } from "@analemma/ui/typography";
 
 import { useAppContext, useGoToLogin } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
+import { toastId } from "@/components/logic/toast-id";
 import { sendLogOutAll } from "@/features/session/queries/log-out";
 import { useTranslate } from "@/i18n/use-translate";
 
-const FAILURE_TOAST_ID = "log-out-all";
+const FAILURE_TOAST_ID = toastId("log-out-all");
 
 /** すべてのセッションからログアウトする操作。 */
 export const LogOutAllSection = (): ReactNode => {

@@ -2,10 +2,11 @@ import { useToast } from "@analemma/ui/primitives/overlays";
 
 import { useAppContext, useGoToLogin } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
+import { toastId } from "@/components/logic/toast-id";
 import { sendLogOut } from "@/features/session/queries/log-out";
 import { useTranslate } from "@/i18n/use-translate";
 
-const FAILURE_TOAST_ID = "log-out";
+const FAILURE_TOAST_ID = toastId("log-out");
 
 /** 今のセッションからログアウトする操作。 */
 export const useLogOut = () => {

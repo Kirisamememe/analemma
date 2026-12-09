@@ -4,6 +4,7 @@ import { useToast } from "@analemma/ui/primitives/overlays";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
+import { toastId } from "@/components/logic/toast-id";
 import { issueDeployToken } from "@/features/deploy-tokens/issue/queries/issue-deploy-token";
 import { toIssueFailure } from "@/features/deploy-tokens/logic/to-deploy-token-notice";
 import { DEPLOY_TOKENS_QUERY_KEY } from "@/features/deploy-tokens/queries/deploy-tokens-query";
@@ -23,7 +24,7 @@ type IssueDeployTokenOptions = {
   readonly onClose: () => void;
 };
 
-const FAILURE_TOAST_ID = "issue-deploy-token";
+const FAILURE_TOAST_ID = toastId("issue-deploy-token");
 
 /** デプロイ用のトークンを発行し、token を Dialog の state に持つ操作。 */
 export const useIssueDeployToken = ({ onClose }: IssueDeployTokenOptions) => {

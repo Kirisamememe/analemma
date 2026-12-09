@@ -29,12 +29,12 @@ import {
   useServerErrorStore,
   useUncommittedInputStore,
 } from "@/components/forms";
+import { toastId } from "@/components/logic/toast-id";
 import { PAGE_MODULES_QUERY_KEY } from "@/features/page-modules/queries/page-modules-query";
 import { useTranslate } from "@/i18n/use-translate";
 
 type Page = ApiOutputs["admin"]["pageModules"]["get"];
 const SCHEMAS = { slug: pageModuleSlug, title: pageModuleTitle };
-const FAILURE_TOAST_ID = "save-page-module";
 
 const createEditorState = (
   fields: readonly FieldDefinition[],
@@ -127,6 +127,12 @@ export const useEditorForm = ({
   const deleting = useRef(false);
   const latestFields = useRef<readonly FieldDefinition[]>(kind.fields);
   const toast = useToast();
+
+  const failureToastId = toastId(
+    "save-page-module",
+    page === undefined ? `new:${kind.name}` : page.id,
+  );
+
   const serverErrors = useServerErrorStore();
   const uncommittedInputs = useUncommittedInputStore();
 
@@ -198,7 +204,7 @@ export const useEditorForm = ({
 
       serverErrors.replace(refused.fields);
       toast.show({
-        id: FAILURE_TOAST_ID,
+        id: failureToastId,
         tone: "danger",
         message: refused.message,
       });
@@ -206,7 +212,7 @@ export const useEditorForm = ({
     },
     onError: () => {
       toast.show({
-        id: FAILURE_TOAST_ID,
+        id: failureToastId,
         tone: "danger",
         message: t("pageModuleEditor.saveFailed"),
       });
@@ -219,7 +225,7 @@ export const useEditorForm = ({
     onSubmit: ({ value }) => {
       if (sending.current) return;
 
-      toast.close(FAILURE_TOAST_ID);
+      toast.close(failureToastId);
       blockingStatus.show({
         status: "pending",
         title: t("pageModuleEditor.saving"),

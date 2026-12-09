@@ -14,6 +14,7 @@ import { useToast } from "@analemma/ui/primitives/overlays";
 
 import { EnrollForm } from "./enroll-form";
 
+import { toastId } from "@/components/logic/toast-id";
 import { PageHeader } from "@/components/page-header/ui/page-header";
 import { AppShell } from "@/components/shell/ui/app-shell";
 import { PageContainer } from "@/components/shell/ui/page-container";
@@ -21,7 +22,7 @@ import { readEnrollmentToken } from "@/features/auth/logic/read-enrollment-token
 import { toEnrollNotice } from "@/features/auth/logic/to-auth-notice";
 import { type EnrollInput, enroll } from "@/features/auth/queries/enroll";
 
-const FAILURE_TOAST_ID = "enroll";
+const FAILURE_TOAST_ID = toastId("enroll");
 
 /** 登録用 URL から、最初のパスキーを登録する画面。 */
 export const EnrollPage = (): ReactNode => {

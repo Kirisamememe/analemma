@@ -10,6 +10,7 @@ import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
 import { useIsApiMutationPending } from "@/api/server-state/pending-state";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
+import { toastId } from "@/components/logic/toast-id";
 import { ViewerActionButton } from "@/features/images/ui/viewer/viewer-action-button";
 import { useTranslate } from "@/i18n/use-translate";
 import { imageQueryKey, loadImage } from "@/queries/image-query";
@@ -32,7 +33,7 @@ export const EditImage = ({ image, isDisabled = false }: Props): ReactNode => {
   const { api } = useAppContext();
   const { refresh } = useApiCache();
   const toast = useToast();
-  const failureToastId = `image-edit-load:${image.id}`;
+  const failureToastId = toastId("image-edit-load", image.id);
   const [editing, setEditing] = useState<Image>();
   const [openingId, setOpeningId] = useState<string>();
   const request = useRef<EditRequest>(undefined);

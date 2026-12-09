@@ -6,6 +6,7 @@ import { useToast } from "@analemma/ui/primitives/overlays";
 import type { ApiClient } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
+import { toastId } from "@/components/logic/toast-id";
 import type { PendingTagChange } from "@/features/tags/logic/apply-tag-change";
 import {
   pinTag,
@@ -15,7 +16,7 @@ import {
 import { useTranslate } from "@/i18n/use-translate";
 import { invalidateTags } from "@/queries/tags-query";
 
-const FAILURE_TOAST_ID = "tag-pin";
+const FAILURE_TOAST_ID = toastId("tag-pin");
 
 const FAILURES = {
   NOT_FOUND: "tagManager.gone",

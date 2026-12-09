@@ -8,6 +8,7 @@ import { createUploadValue } from "../upload-value";
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { useLeaveConfirmation } from "@/api/use-leave-confirmation";
+import { toastId } from "@/components/logic/toast-id";
 import { deleteImage } from "@/features/images/queries/delete-image";
 import { useUploadMetadata } from "@/features/images/upload/hooks/use-upload-metadata";
 import {
@@ -43,7 +44,7 @@ type Transfer = ImageUpload & {
 };
 
 const LOGIN_PATH = "/login"; // セッションが切れたときに移る先。止めると、送れない画面に残る
-const RETRY_FAILURE_TOAST_ID = "image-upload-retry";
+const RETRY_FAILURE_TOAST_ID = toastId("image-upload-retry");
 const MAX_IN_FLIGHT = 2; // server が同時に受ける枚数と同じ
 const BUSY_WAIT = 10_000; // server が 503 に添える Retry-After と同じ時間(ms)
 

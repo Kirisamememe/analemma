@@ -20,6 +20,7 @@ import {
   useApiMutation,
   useApiQuery,
 } from "@/api/server-state/server-state";
+import { toastId } from "@/components/logic/toast-id";
 import { QueryContent } from "@/components/query-content";
 import { ImageTagPopoverBody } from "@/features/images/ui/tags/image-tag-popover-body";
 import { useTranslate } from "@/i18n/use-translate";
@@ -58,8 +59,6 @@ type Action =
       readonly assigned: boolean;
     };
 
-const FAILURE_TOAST_ID = "image-tag-editor";
-
 /** タグを付ける入口と、付けたタグを server が返す順に表示する。 */
 export const ImageTagEditor = ({
   target,
@@ -71,6 +70,11 @@ export const ImageTagEditor = ({
   const { api } = useAppContext();
   const cache = useApiCache();
   const toast = useToast();
+
+  const failureToastId = toastId(
+    "image-tag-editor",
+    "imageId" in target ? target.imageId : "draft",
+  );
 
   const query = useApiQuery({
     key: tagsQueryKey(),
@@ -123,7 +127,7 @@ export const ImageTagEditor = ({
     onSuccess: async (error, action) => {
       if (error !== undefined) {
         toast.show({
-          id: FAILURE_TOAST_ID,
+          id: failureToastId,
           tone: "danger",
           message: t(error),
         });
@@ -135,7 +139,7 @@ export const ImageTagEditor = ({
     },
     onError: () => {
       toast.show({
-        id: FAILURE_TOAST_ID,
+        id: failureToastId,
         tone: "danger",
         message: t("imageTagEditor.changeFailed"),
       });
@@ -147,7 +151,7 @@ export const ImageTagEditor = ({
   const changeDraft = "changeDraft" in target ? target.changeDraft : undefined;
 
   const change = (tag: AttachedTag, attach: boolean): void => {
-    toast.close(FAILURE_TOAST_ID);
+    toast.close(failureToastId);
 
     if (changeDraft) changeDraft(tag, attach);
     else mutate({ tag, assigned: attach });
@@ -169,7 +173,7 @@ export const ImageTagEditor = ({
           isDisabled={disabled}
           onChange={change}
           onCreate={(name, onAssigned) => {
-            toast.close(FAILURE_TOAST_ID);
+            toast.close(failureToastId);
             edit.mutate({ name, onAssigned });
           }}
         />

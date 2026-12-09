@@ -7,6 +7,7 @@ import { Text } from "@analemma/ui/typography";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
+import { toastId } from "@/components/logic/toast-id";
 import { TagNameForm } from "@/features/tags/dialogs/tag-name-form";
 import { editTag, type TagEdit } from "@/features/tags/queries/manage-tags";
 import { useTranslate } from "@/i18n/use-translate";
@@ -35,7 +36,7 @@ type Props = {
   onClose: () => void;
 };
 
-const FAILURE_TOAST_ID = "edit-tag";
+const FAILURE_TOAST_ID = toastId("edit-tag");
 
 /** タグの作成・改名と、未使用タグの削除を確かめる Dialog。 */
 export const EditTagDialog = ({
