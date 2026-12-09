@@ -10,6 +10,7 @@ export { type ListBoxOption, ListBoxPopover } from "./popover/list-box-popover";
 export { type MenuButtonItem, MenuButton } from "./popover/menu-button";
 export { OverlayLayer } from "./overlay-layer";
 export { Popover } from "./popover/popover";
+export { Sheet } from "./sheet";
 export { ToastProvider } from "./toast/toast";
 export { createToastStore, type ToastStore } from "./toast/toast-store";
 export { Tooltip } from "./tooltip";

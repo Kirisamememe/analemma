@@ -112,6 +112,7 @@ import * as primitivesOverlayLayer from "../ui/primitives/overlays/overlay-layer
 import * as actionMenu from "../ui/primitives/overlays/popover/action-menu.stories";
 import * as menuButton from "../ui/primitives/overlays/popover/menu-button.stories";
 import * as popover from "../ui/primitives/overlays/popover/popover.stories";
+import * as primitivesSheet from "../ui/primitives/overlays/sheet.stories";
 import * as primitivesToast from "../ui/primitives/overlays/toast/toast.stories";
 import * as primitivesTooltip from "../ui/primitives/overlays/tooltip.stories";
 import * as primitivesRefAnchor from "../ui/primitives/ref-anchor.stories";
@@ -253,6 +254,7 @@ const MODULES = {
   "ui/primitives/overlays/modal/modal.stories.tsx": primitivesModal,
   "ui/primitives/overlays/focus-scope.stories.tsx": primitivesFocusScope,
   "ui/primitives/overlays/overlay-layer.stories.tsx": primitivesOverlayLayer,
+  "ui/primitives/overlays/sheet.stories.tsx": primitivesSheet,
   "ui/primitives/overlays/toast/toast.stories.tsx": primitivesToast,
   "ui/primitives/overlays/tooltip.stories.tsx": primitivesTooltip,
   "ui/specimens/colors.stories.ts": specimensColors,
