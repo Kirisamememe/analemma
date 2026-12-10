@@ -10,6 +10,7 @@ import {
 } from "../../lint/config/rule-exemptions";
 import { findExclusiveBooleanProps } from "../admin/exclusive-boolean-props";
 import { findMissingRerenderExpectations } from "../admin/rerender-expectations";
+import { checkAdminToastIds } from "../admin/toast-ids";
 import {
   DIRECTORY_FILE_LIMIT,
   findBadDirectories,
@@ -209,6 +210,13 @@ test("管理画面と ui の部品に、排他的な boolean props の組が無�
     }));
 
   expect(findExclusiveBooleanProps(uiSources)).toEqual([]);
+});
+
+test("管理画面の Toast ID とプレフィックスがファイルをまたいで衝突しないこと", () => {
+  const result = checkAdminToastIds(readAdmin(sourcePaths));
+
+  expect(result.count).toBeGreaterThanOrEqual(20);
+  expect(result.violations).toEqual([]);
 });
 
 test("Oxlint が飛ばす名前のソースのファイルが無いこと", () => {

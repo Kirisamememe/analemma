@@ -1,7 +1,4 @@
-import {
-  useFailureToast,
-  useShowToast,
-} from "@analemma/ui/primitives/overlays";
+import { useToast } from "@analemma/ui/primitives/overlays";
 
 import { setPublication } from "../queries/image-actions";
 import { useImageCache } from "./use-image-cache";
@@ -19,8 +16,8 @@ export const usePublication = (
 ) => {
   const t = useTranslate();
   const dialog = useImageDialog(image.id, isDisabled);
-  const failure = useFailureToast(image.id);
-  const showToast = useShowToast();
+  const toast = useToast();
+  const failureToastId = `image-publication:${image.id}`;
   const cache = useImageCache();
   const { api } = useAppContext();
 
@@ -33,7 +30,11 @@ export const usePublication = (
       if (!published) dialog.close();
 
       if (result._tag === "Failed") {
-        failure.show(t("imageDetail.gone"));
+        toast.show({
+          id: failureToastId,
+          tone: "danger",
+          message: t("imageDetail.gone"),
+        });
         await Promise.all([
           cache.replaceImage(image.id, result),
           cache.dropFromList(image.id),
@@ -46,19 +47,23 @@ export const usePublication = (
             ? "imageDetail.publishDone"
             : "imageDetail.unpublishDone";
 
-        showToast({ tone: "success", message: t(message) });
+        toast.show({ tone: "success", message: t(message) });
       }
     },
     onError: () => {
       void cache.refreshList();
       void cache.refreshNeighbors();
       void cache.refreshImage(image.id); // 変えられてから応答だけが失敗したときも、画面を合わせる
-      failure.show(t("imageDetail.publicationFailed"));
+      toast.show({
+        id: failureToastId,
+        tone: "danger",
+        message: t("imageDetail.publicationFailed"),
+      });
     },
   });
 
   const send = (published: boolean): void => {
-    failure.close();
+    toast.close(failureToastId);
     publication.mutate(published);
   };
 
@@ -80,7 +85,7 @@ export const usePublication = (
     },
     /** 確かめを閉じる。 */
     cancel: (): void => {
-      failure.close();
+      toast.close(failureToastId);
       dialog.close();
     },
   };

@@ -10,5 +10,5 @@ export { OverlayLayer } from "./overlay-layer";
 export { Popover } from "./popover/popover";
 export { ToastProvider } from "./toast/toast";
 export { Tooltip } from "./tooltip";
-export { useFailureToast } from "./toast/hooks/use-failure-toast";
-export { useShowToast } from "./toast/hooks/use-show-toast";
+export { useToast } from "./toast/hooks/use-toast";
+export type { ToastController, ToastMessage } from "./toast/toast-context";

@@ -1,9 +1,6 @@
 import { useState } from "react";
 
-import {
-  useFailureToast,
-  useShowToast,
-} from "@analemma/ui/primitives/overlays";
+import { useToast } from "@analemma/ui/primitives/overlays";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
@@ -26,11 +23,12 @@ type IssueDeployTokenOptions = {
   readonly onClose: () => void;
 };
 
+const FAILURE_TOAST_ID = "issue-deploy-token";
+
 /** デプロイ用のトークンを発行し、token を Dialog の state に持つ操作。 */
 export const useIssueDeployToken = ({ onClose }: IssueDeployTokenOptions) => {
   const t = useTranslate();
-  const showToast = useShowToast();
-  const failure = useFailureToast();
+  const toast = useToast();
   const { refresh } = useApiCache();
   const { api, authenticator } = useAppContext();
   const [issued, setIssued] = useState<IssuedToken>(); // token は query client に入れない
@@ -49,11 +47,19 @@ export const useIssueDeployToken = ({ onClose }: IssueDeployTokenOptions) => {
       if (_tag === "Issued") {
         await refresh(DEPLOY_TOKENS_QUERY_KEY);
       } else if (_tag === "ReauthenticationFailed") {
-        failure.show(t(toIssueFailure(_tag)));
+        toast.show({
+          id: FAILURE_TOAST_ID,
+          tone: "danger",
+          message: t(toIssueFailure(_tag)),
+        });
       }
     },
     onError: () => {
-      failure.show(t(toIssueFailure("Unexpected")));
+      toast.show({
+        id: FAILURE_TOAST_ID,
+        tone: "danger",
+        message: t(toIssueFailure("Unexpected")),
+      });
     },
   });
 
@@ -61,14 +67,14 @@ export const useIssueDeployToken = ({ onClose }: IssueDeployTokenOptions) => {
     issued,
     isPending: issuing.isPending,
     issue: (name: string): void => {
-      failure.close();
+      toast.close(FAILURE_TOAST_ID);
       issuing.mutate(name);
     },
     close: (): void => {
-      failure.close();
+      toast.close(FAILURE_TOAST_ID);
 
       if (issued !== undefined) {
-        showToast({
+        toast.show({
           tone: "success",
           message: t("deployTokens.issued", { name: issued.name }),
         });

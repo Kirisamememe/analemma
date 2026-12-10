@@ -1,9 +1,6 @@
 import { useState } from "react";
 
-import {
-  useFailureToast,
-  useShowToast,
-} from "@analemma/ui/primitives/overlays";
+import { useToast } from "@analemma/ui/primitives/overlays";
 
 import {
   hasUnsavedChanges,
@@ -44,8 +41,8 @@ export type EditImageDialogProps = {
 /** 画像のタイトル・説明・alt の入力と保存と、閉じる前と離れる前の確かめを持つ。 */
 export const useEditImage = ({ image, onClose }: EditImageDialogProps) => {
   const t = useTranslate();
-  const showToast = useShowToast();
-  const failure = useFailureToast();
+  const toast = useToast();
+  const failureToastId = `image-edit-save:${image.id}`;
   const { refresh, update, updatePages } = useApiCache();
   const { api } = useAppContext();
 
@@ -53,7 +50,7 @@ export const useEditImage = ({ image, onClose }: EditImageDialogProps) => {
   const initial = toImageText(image);
 
   const close = (): void => {
-    failure.close();
+    toast.close(failureToastId);
     onClose();
   };
 
@@ -82,9 +79,13 @@ export const useEditImage = ({ image, onClose }: EditImageDialogProps) => {
         ]);
         leaving.leave();
         onClose();
-        showToast({ tone: "success", message: t("imageDetail.saved") });
+        toast.show({ tone: "success", message: t("imageDetail.saved") });
       } else {
-        failure.show(t("imageDetail.gone"));
+        toast.show({
+          id: failureToastId,
+          tone: "danger",
+          message: t("imageDetail.gone"),
+        });
         leaving.leave();
         onClose();
         await Promise.all([
@@ -94,7 +95,11 @@ export const useEditImage = ({ image, onClose }: EditImageDialogProps) => {
       }
     },
     onError: () => {
-      failure.show(t("imageDetail.saveFailed"));
+      toast.show({
+        id: failureToastId,
+        tone: "danger",
+        message: t("imageDetail.saveFailed"),
+      });
       void refresh(imageQueryKey(image.id), "active");
       void refresh(IMAGES_QUERY_KEY, "active");
       void refresh(IMAGE_NEIGHBORS_QUERY_KEY, "active");
@@ -105,7 +110,7 @@ export const useEditImage = ({ image, onClose }: EditImageDialogProps) => {
     canSubmitWhenInvalid: true,
     defaultValues: initial,
     onSubmit: ({ value }) => {
-      failure.close();
+      toast.close(failureToastId);
       saving.mutate(value);
     },
   });

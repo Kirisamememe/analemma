@@ -1,7 +1,4 @@
-import {
-  useFailureToast,
-  useShowToast,
-} from "@analemma/ui/primitives/overlays";
+import { useToast } from "@analemma/ui/primitives/overlays";
 
 import { useImageCache } from "./use-image-cache";
 import { useImageDialog } from "./use-image-dialog";
@@ -36,8 +33,8 @@ export const useDeleteImage = ({
   onDeleted,
 }: DeleteOptions) => {
   const t = useTranslate();
-  const showToast = useShowToast();
-  const failure = useFailureToast(id);
+  const toast = useToast();
+  const failureToastId = `image-delete:${id}`;
   const cache = useImageCache();
   const { api } = useAppContext();
   const dialog = useImageDialog(id, isDisabled);
@@ -53,7 +50,7 @@ export const useDeleteImage = ({
       void cache.refreshNeighbors(); // ほかの画像の前後に、消した画像を出さない
 
       if (result._tag === "Succeeded") {
-        showToast({
+        toast.show({
           tone: "success",
           message: t("imageDetail.deleted", { title: target.name }),
         });
@@ -63,11 +60,19 @@ export const useDeleteImage = ({
       } else {
         await cache.replaceImage(target.id, result);
         dialog.close();
-        failure.show(t("imageDetail.gone"));
+        toast.show({
+          id: failureToastId,
+          tone: "danger",
+          message: t("imageDetail.gone"),
+        });
       }
     },
     onError: (target) => {
-      failure.show(t("imageDetail.deleteFailed"));
+      toast.show({
+        id: failureToastId,
+        tone: "danger",
+        message: t("imageDetail.deleteFailed"),
+      });
       void cache.refreshImage(target.id, "active");
       void cache.refreshNeighbors();
       void cache.refreshList(); // 削除できてから応答だけが失敗したときも、一覧を合わせる
@@ -94,12 +99,12 @@ export const useDeleteImage = ({
     remove: (): void => {
       if (!dialog.isOpen) return; // 閉じ始めた後に遅れて届いた押下では送らない
 
-      failure.close();
+      toast.close(failureToastId);
       deleting.mutate({ id, name });
     },
     /** 確かめを閉じる。 */
     cancel: (): void => {
-      failure.close();
+      toast.close(failureToastId);
       dialog.close();
     },
   };

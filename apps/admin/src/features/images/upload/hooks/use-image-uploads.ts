@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 
 import { PHOTO_MAX_BYTES } from "@analemma/contract";
-import { useFailureToast } from "@analemma/ui/primitives/overlays";
+import { useToast } from "@analemma/ui/primitives/overlays";
 
 import { createUploadValue } from "../upload-value";
 
@@ -43,6 +43,7 @@ type Transfer = ImageUpload & {
 };
 
 const LOGIN_PATH = "/login"; // セッションが切れたときに移る先。止めると、送れない画面に残る
+const RETRY_FAILURE_TOAST_ID = "image-upload-retry";
 const MAX_IN_FLIGHT = 2; // server が同時に受ける枚数と同じ
 const BUSY_WAIT = 10_000; // server が 503 に添える Retry-After と同じ時間(ms)
 
@@ -62,8 +63,13 @@ export const useImageUploads = ({
 }: ImageUploadsOptions = {}) => {
   const { api } = useAppContext();
   const t = useTranslate();
-  const { show: showFailure, close: closeFailure } = useFailureToast();
+  const toast = useToast();
   const { refresh, updatePages } = useApiCache();
+
+  const closeFailure = useCallback((): void => {
+    toast.close(RETRY_FAILURE_TOAST_ID);
+  }, [toast]);
+
   const [uploads, setUploads] = useState<readonly ImageUpload[]>([]);
   const latest = useRef(uploads); // 送り終えたときに、次に送る画像を選ぶ
   const active = useRef(true); // 画面を離れたら、次の画像を送らない
@@ -229,7 +235,11 @@ export const useImageUploads = ({
     },
     onError: ({ id }) => {
       apply(withRetryStarted(id, false));
-      showFailure(t("imageUpload.retryFailed"));
+      toast.show({
+        id: RETRY_FAILURE_TOAST_ID,
+        tone: "danger",
+        message: t("imageUpload.retryFailed"),
+      });
     },
   });
 

@@ -2,11 +2,7 @@ import type { ReactNode } from "react";
 
 import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
-import {
-  Dialog,
-  useFailureToast,
-  useShowToast,
-} from "@analemma/ui/primitives/overlays";
+import { Dialog, useToast } from "@analemma/ui/primitives/overlays";
 import { Text } from "@analemma/ui/typography";
 
 import { useAppContext } from "@/api/app-context";
@@ -27,6 +23,8 @@ type Props = {
   onClose: () => void;
 };
 
+const FAILURE_TOAST_ID = "delete-passkey";
+
 /** 再認証をしてから、パスキーを削除する Dialog。 */
 export const DeletePasskeyDialog = ({
   isOpen,
@@ -34,11 +32,10 @@ export const DeletePasskeyDialog = ({
   onClose,
 }: Props): ReactNode => {
   const t = useTranslate();
-  const showToast = useShowToast();
-  const failure = useFailureToast();
+  const toast = useToast();
 
   const close = (): void => {
-    failure.close();
+    toast.close(FAILURE_TOAST_ID);
     onClose();
   };
 
@@ -56,13 +53,21 @@ export const DeletePasskeyDialog = ({
 
       if (_tag === "Deleted") {
         onClose();
-        showToast({ tone: "success", message: t("passkeys.deleted") });
+        toast.show({ tone: "success", message: t("passkeys.deleted") });
       } else {
-        failure.show(t(toDeleteFailure(_tag)));
+        toast.show({
+          id: FAILURE_TOAST_ID,
+          tone: "danger",
+          message: t(toDeleteFailure(_tag)),
+        });
       }
     },
     onError: () => {
-      failure.show(t(toDeleteFailure("Unexpected")));
+      toast.show({
+        id: FAILURE_TOAST_ID,
+        tone: "danger",
+        message: t(toDeleteFailure("Unexpected")),
+      });
     },
   });
 
@@ -86,7 +91,7 @@ export const DeletePasskeyDialog = ({
           pendingLabel={t("ui.pending")}
           isPending={deleting.isPending}
           onPress={() => {
-            failure.close();
+            toast.close(FAILURE_TOAST_ID);
             deleting.mutate();
           }}
           tone="danger"

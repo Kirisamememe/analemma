@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useState } from "react";
+import { type ReactNode, useCallback, useMemo, useRef, useState } from "react";
 import {
   Button as AriaButton,
   Text as AriaText,
@@ -11,12 +11,14 @@ import { flushSync } from "react-dom";
 
 import { Icon } from "@analemma/ui/primitives/graphics";
 import {
-  ShowToastContext,
+  ToastContext,
+  type ToastController,
   type ToastMessage,
 } from "@analemma/ui/primitives/overlays/toast/toast-context";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
+const DEFAULT_SUCCESS_DURATION = 5000;
 const TONE_ICONS = { success: "circle-check", danger: "circle-alert" } as const;
 
 const toastStyle = tv({
@@ -83,28 +85,87 @@ type Props = {
   children: ReactNode;
 };
 
+const resolveTimeout = ({
+  tone,
+  duration,
+}: Pick<ToastMessage, "tone" | "duration">): number | undefined => {
+  const resolved =
+    duration === undefined
+      ? tone === "success"
+        ? DEFAULT_SUCCESS_DURATION
+        : null
+      : duration;
+
+  return resolved !== null && Number.isFinite(resolved) && resolved > 0
+    ? resolved
+    : undefined;
+};
+
 /** Toast の queue と region を持つ Provider。 */
 export const ToastProvider = ({ closeLabel, children }: Props): ReactNode => {
   const [queue] = useState(createQueue);
+  const keyed = useRef(new Map<string, string>());
 
-  const showToast = useCallback(
+  const close = useCallback(
+    (id: string): void => {
+      const queueKey = keyed.current.get(id);
+
+      if (queueKey === undefined) return;
+
+      keyed.current.delete(id);
+      queue.close(queueKey);
+    },
+    [queue],
+  );
+
+  const show = useCallback(
     (message: ToastMessage) => {
-      const key = queue.add(
-        message,
-        message.tone === "success" ? { timeout: 5000 } : undefined,
-      );
+      const { id } = message;
+
+      if (id !== undefined) {
+        const previous = keyed.current.get(id);
+
+        if (previous !== undefined) {
+          keyed.current.delete(id);
+          queue.close(previous);
+        }
+      }
+
+      const timeout = resolveTimeout(message);
+      let queueKey = "";
+
+      const forget = (): void => {
+        if (id !== undefined && keyed.current.get(id) === queueKey) {
+          keyed.current.delete(id);
+        }
+      };
+
+      queueKey = queue.add(message, {
+        ...(timeout === undefined ? {} : { timeout }),
+        onClose: forget,
+      });
+
+      if (id !== undefined) {
+        keyed.current.set(id, queueKey);
+      }
 
       return () => {
-        queue.close(key);
+        forget();
+        queue.close(queueKey);
       };
     },
     [queue],
   );
 
+  const controller = useMemo<ToastController>(
+    () => ({ show, close }),
+    [close, show],
+  );
+
   const { region } = toastStyle();
 
   return (
-    <ShowToastContext value={showToast}>
+    <ToastContext value={controller}>
       {children}
       <AriaToastRegion className={region()} queue={queue}>
         {({ toast }) => {
@@ -138,6 +199,6 @@ export const ToastProvider = ({ closeLabel, children }: Props): ReactNode => {
           );
         }}
       </AriaToastRegion>
-    </ShowToastContext>
+    </ToastContext>
   );
 };

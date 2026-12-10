@@ -3,7 +3,7 @@ import type { ReactNode, Ref } from "react";
 import { HStack, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Button } from "@analemma/ui/primitives/button";
-import { useShowToast } from "@analemma/ui/primitives/overlays";
+import { useToast } from "@analemma/ui/primitives/overlays";
 import { Text } from "@analemma/ui/typography";
 
 import { useAppContext } from "@/api/app-context";
@@ -44,7 +44,7 @@ export const PageModuleRow = ({
 }: Props): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();
-  const showToast = useShowToast();
+  const toast = useToast();
   const { refresh } = useApiCache();
   const { api } = useAppContext();
   const { title } = page;
@@ -54,14 +54,14 @@ export const PageModuleRow = ({
       setPublication(api, { id: page.id, published: !page.published }),
     onSuccess: async ({ _tag }) => {
       await refresh(PAGE_MODULES_QUERY_KEY);
-      showToast({
+      toast.show({
         tone: _tag === "NotFound" ? "danger" : "success",
         message: t(DONE[_tag], { title }),
       });
     },
     onError: () => {
       void refresh(PAGE_MODULES_QUERY_KEY); // 変えられてから応答だけが失敗したときも、一覧を合わせる
-      showToast({
+      toast.show({
         tone: "danger",
         message: t("pageModules.publicationFailed", { title }),
       });

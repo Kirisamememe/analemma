@@ -1,7 +1,4 @@
-import {
-  useFailureToast,
-  useShowToast,
-} from "@analemma/ui/primitives/overlays";
+import { useToast } from "@analemma/ui/primitives/overlays";
 
 import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
@@ -40,8 +37,8 @@ export const useToggleArticlePublication = ({
   onBeforeChange,
 }: Options) => {
   const t = useTranslate();
-  const showToast = useShowToast();
-  const failure = useFailureToast(id);
+  const toast = useToast();
+  const failureToastId = `article-publication:${id}`;
   const { refresh, update } = useApiCache();
   const { api } = useAppContext();
 
@@ -54,7 +51,11 @@ export const useToggleArticlePublication = ({
       if (result._tag === "NotFound") {
         await refresh(ARTICLES_QUERY_KEY);
         restore?.();
-        failure.show(t("articles.gone", { title }));
+        toast.show({
+          id: failureToastId,
+          tone: "danger",
+          message: t("articles.gone", { title }),
+        });
 
         return;
       }
@@ -68,21 +69,25 @@ export const useToggleArticlePublication = ({
       }));
 
       restore?.();
-      showToast({
+      toast.show({
         tone: "success",
         message: t(DONE[result._tag], { title }),
       });
     },
     onError: () => {
       void refresh(ARTICLES_QUERY_KEY); // 変えてから応答だけが失敗したときも、一覧を合わせる
-      failure.show(t("articles.publicationFailed", { title }));
+      toast.show({
+        id: failureToastId,
+        tone: "danger",
+        message: t("articles.publicationFailed", { title }),
+      });
     },
   });
 
   return {
     isPending: publication.isPending,
     toggle: () => {
-      failure.close();
+      toast.close(failureToastId);
       publication.mutate();
     },
   };
