@@ -69,6 +69,36 @@ describe("タイトルの欄と本文の最初の H1", () => {
     expect(written).toEqual([]);
   });
 
+  test("H1 から欄に写すときにフォームが知らせる欄の変更は、本文に書き戻さない", () => {
+    const editor = createEditor("冬の朝");
+    const headings: string[] = [];
+    const titleInput = { onChange: (_title: string): void => {} };
+
+    const sync = createTitleSync(
+      {
+        ...editor.source,
+        setFirstHeading: (title) => {
+          headings.push(title);
+          editor.source.setFirstHeading(title);
+        },
+      },
+      (title) => {
+        titleInput.onChange(title); // フォームは、書き換えた欄の変更を同じ流れで知らせる
+      },
+    );
+
+    titleInput.onChange = sync.fromTitle;
+    editor.state.onChange = sync.fromBody;
+
+    editor.typeHeading("冬の夜");
+
+    expect(headings).toEqual([]);
+
+    sync.fromTitle("春の朝");
+
+    expect(headings).toEqual(["春の朝"]);
+  });
+
   test("H1 を消しても欄を残し、また H1 を書いたら写す", () => {
     const { written, typeHeading } = setUp("冬の朝");
 

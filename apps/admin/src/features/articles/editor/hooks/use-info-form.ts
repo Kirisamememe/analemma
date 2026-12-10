@@ -1,14 +1,15 @@
 import { useState } from "react";
 
 import { useAppForm } from "@/components/forms";
-import {
-  createInfoFields,
-  type InfoFormValues,
-} from "@/features/articles/editor/logic/info-fields";
+import type { FieldsSource } from "@/features/articles/editor/create-body-mount";
 import {
   type ArticleContent,
+  type ArticleFields,
   toArticleFields,
 } from "@/features/articles/logic/article-content";
+
+/** 記事情報の欄のうち、フォームで入れる項目。 */
+type InfoFormValues = Pick<ArticleFields, "title" | "slug" | "summary">;
 
 /** 開いた記事の、記事情報のフォームと、付け外しの操作に渡す欄を作る。 */
 export const useInfoForm = (article: ArticleContent) => {
@@ -24,17 +25,12 @@ export const useInfoForm = (article: ArticleContent) => {
 
   const form = useAppForm({ defaultValues });
 
-  const [fields] = useState(() =>
-    createInfoFields(
-      {
-        values: () => form.state.values,
-        setTitle: (next) => {
-          form.setFieldValue("title", next);
-        },
-      },
-      held,
-    ),
-  );
+  const [fields] = useState<FieldsSource>(() => ({
+    read: () => ({ ...held, ...form.state.values }), // まだ欄の無い項目は、開いたときの値をそのまま送る
+    writeTitle: (next) => {
+      form.setFieldValue("title", next);
+    },
+  }));
 
   return { form, fields };
 };

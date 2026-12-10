@@ -20,22 +20,30 @@ export const createTitleSync = (
   writeTitle: (title: string) => void,
 ): TitleSync => {
   let last = heading.firstHeading();
-  let isWriting = false;
+  let isSyncing = false; // 片方からもう片方へ写している間は、写した先から届く変更を受け取らない
+
+  const sync = (write: () => void): void => {
+    isSyncing = true;
+
+    try {
+      write();
+    } finally {
+      isSyncing = false;
+    }
+  };
 
   return {
     fromTitle: (title) => {
-      isWriting = true;
+      if (isSyncing) return; // 本文の H1 から写した欄の変更を、本文に書き戻さない
 
-      try {
+      sync(() => {
         heading.setFirstHeading(title);
-      } finally {
-        isWriting = false;
-      }
+      });
 
       last = heading.firstHeading();
     },
     fromBody: () => {
-      if (isWriting) return; // 欄から書いた H1 で、打っている途中の欄を書き換えない
+      if (isSyncing) return; // 欄から書いた H1 で、打っている途中の欄を書き換えない
 
       const next = heading.firstHeading();
 
@@ -43,7 +51,11 @@ export const createTitleSync = (
 
       last = next;
 
-      if (next !== null) writeTitle(next); // H1 を消しても、タイトルは残す
+      if (next === null) return; // H1 を消しても、タイトルは残す
+
+      sync(() => {
+        writeTitle(next);
+      });
     },
   };
 };

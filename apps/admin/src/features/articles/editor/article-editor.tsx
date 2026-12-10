@@ -119,7 +119,7 @@ export const ArticleEditor = ({
             form={form}
             onChange={session.touch}
             onTitleChange={(title) => {
-              fields.inputTitle(title, mount.setTitle);
+              mount.setTitle(title);
               session.touch();
             }}
           />
