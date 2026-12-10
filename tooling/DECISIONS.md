@@ -234,6 +234,12 @@ lint のルールは、書いているときにすぐ気づくための早めの
 - 確かめるのは、書いてあるかまで。期待が妥当か、テストが期待を守っているかは、レビューで見る。
 - 管理画面だけに掛かる検査(この検査)は、`tooling/structure/admin/` にまとめる。story を置くファイルの検査は、フォルダの検査と同じ `directories.ts` に置く。
 
+## Toast ID の衝突の検査
+
+`tooling/structure/admin/toast-ids.ts` が、管理画面の製品のコード(`apps/admin/src/` の `__tests__/` と `testing/` の外)で `useToast()` に渡す `id` と `close(id)` を oxc-parser で解析し、静的に解決できることと、別のファイル同士で固定 ID やテンプレート文字列のプレフィックスが衝突しないことを確かめる。
+
+- 全 feature を 1 ファイルに結合する共有の ID 一覧を持たず、各呼び出し元が直接 ID を書きながら名前空間の衝突を機械で止めるため。
+
 ## コミットと push のときの検査
 
 コミットと push のときに、git の hook(`tooling/git-hooks/`)が、`bun run check` では確かめられないものを確かめる。
