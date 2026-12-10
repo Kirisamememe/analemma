@@ -1,9 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Button } from "@analemma/ui/primitives/button";
-import { SelectRoot } from "@analemma/ui/primitives/form-fields/choices/select/select-root";
-import { Icon } from "@analemma/ui/primitives/graphics";
-import { ListBoxPopover } from "@analemma/ui/primitives/overlays";
+import { MenuButton } from "@analemma/ui/primitives/overlays";
 
 /** 見出しの深さの選択肢。 */
 export type HeadingOption = {
@@ -23,23 +20,18 @@ type Props = {
   onChoose: (value: string) => void;
 };
 
-/** 選んだ行を、段落か見出しに変える選択肢を開くボタン。 */
+/** 選んだ行を、段落か見出しに変える操作の一覧を開くボタン。 */
 export const HeadingMenu = ({ label, options, onChoose }: Props): ReactNode => (
-  <SelectRoot
-    aria-label={label}
-    value={null}
-    onChange={(value) => {
-      if (value !== null) {
-        requestAnimationFrame(() => {
-          onChoose(value);
-        });
-      }
+  <MenuButton
+    items={options.map(({ value, label: name }) => ({
+      id: value,
+      label: name,
+    }))}
+    label={label}
+    onAction={(value) => {
+      requestAnimationFrame(() => {
+        onChoose(value); // 一覧が開いたボタンに focus を戻した後で、エディタに focus を渡す
+      });
     }}
-  >
-    <Button size="sm" tone="quiet">
-      {label}
-      <Icon name="chevron-down" size="sm" />
-    </Button>
-    <ListBoxPopover options={options} width="content" />
-  </SelectRoot>
+  />
 );

@@ -28,7 +28,9 @@ describe("HeadingMenu", () => {
 
     for (const _ of [1, 2]) {
       await user.click(screen.getByRole("button", { name: "見出し" }));
-      await user.click(await screen.findByRole("option", { name: "見出し 2" }));
+      await user.click(
+        await screen.findByRole("menuitem", { name: "見出し 2" }),
+      );
     }
 
     await waitFor(() => {
