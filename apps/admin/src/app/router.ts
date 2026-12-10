@@ -6,6 +6,11 @@ import {
   type RouterHistory,
 } from "@tanstack/react-router";
 
+import {
+  createToastController,
+  type ToastController,
+} from "@analemma/ui/primitives/overlays";
+
 import type { ApiClient } from "@/api/api-types";
 import { createQueryClient } from "@/api/create-query-client";
 import type { AuthGate } from "@/features/auth/create-auth-gate";
@@ -49,6 +54,8 @@ export type AppContext = {
 type RouterContext = AppContext & {
   /** server の状態を持つ query client。 */
   readonly queryClient: QueryClient;
+  /** 画面遷移をまたいで操作する Toast の窓口。 */
+  readonly toast: ToastController;
   /** 画像一覧で開いた画像と、開く前のスクロール位置。 */
   readonly imageListPosition: {
     /** 一覧に戻ったときの表示位置。 */
@@ -223,7 +230,7 @@ const createAppRouter = ({
   history,
   ...context
 }: AppDependencies &
-  Pick<RouterContext, "queryClient" | "imageListPosition">) =>
+  Pick<RouterContext, "queryClient" | "imageListPosition" | "toast">) =>
   createRouter({ routeTree, history, context });
 
 /** 管理画面の router。 */
@@ -262,11 +269,13 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
   });
 
   const imageListPosition: RouterContext["imageListPosition"] = {};
+  const toast = createToastController();
 
   const router = createAppRouter({
     ...dependencies,
     queryClient,
     imageListPosition,
+    toast,
   });
 
   queryClient.setQueryDefaults(IMAGES_QUERY_KEY, {
@@ -300,8 +309,13 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
     }
   });
   router.subscribe("onResolved", ({ fromLocation, toLocation }) => {
+    if (fromLocation === undefined) return;
+
+    if (fromLocation.pathname !== toLocation.pathname) {
+      toast.closeAll({ tone: "danger" });
+    }
+
     if (
-      fromLocation !== undefined &&
       inImages(imagePath(fromLocation.pathname)) &&
       !inImages(imagePath(toLocation.pathname))
     ) {
