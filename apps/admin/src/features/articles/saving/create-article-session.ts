@@ -114,7 +114,8 @@ export const createArticleSession = ({
     place = "browser"; // 下書きでなくなった記事の書きかけは、ブラウザに残してから記事を取り直す
 
     const backedUp = await backUp(content);
-    onLeftDraft();
+
+    if (backedUp !== "Stale") onLeftDraft(); // 断られたら、開き直すときに記事も取り直す
 
     return backedUp;
   };

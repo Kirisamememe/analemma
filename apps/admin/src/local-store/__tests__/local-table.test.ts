@@ -105,6 +105,26 @@ describe("ブラウザの中の表", () => {
     });
   });
 
+  test("同じ値を読んだ2つのタブが続けて書くと、後から書いたタブを Stale で断る", async () => {
+    const { notes } = setUp();
+
+    const first = await notes.save("a", {
+      value: { text: "first" },
+      seen: null,
+    });
+
+    const seen = first._tag === "Saved" ? first.savedAt : "";
+
+    await notes.save("a", { value: { text: "other tab" }, seen });
+
+    expect(
+      await notes.save("a", { value: { text: "idle tab" }, seen }),
+    ).toEqual({ _tag: "Stale" });
+    expect(await notes.load("a")).toMatchObject({
+      value: { text: "other tab" },
+    });
+  });
+
   test("読めない値が入っていたら、無いものとして書き換える", async () => {
     const { indexedDB, notes } = setUp();
 

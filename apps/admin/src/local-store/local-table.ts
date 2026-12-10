@@ -62,6 +62,15 @@ const storedRow = z.object({
 const FAILED = { _tag: "Failed" } as const;
 const STALE = { _tag: "Stale" } as const;
 
+const savedAfter = (current: LocalRead<unknown>): string => {
+  const previous =
+    current._tag === "Found" ? Date.parse(current.savedAt) : Number.NaN;
+
+  const now = Date.now();
+
+  return new Date(previous >= now ? previous + 1 : now).toISOString(); // 同じ日時では、前の値を見たタブを断れない
+};
+
 /** Dexie の表を、形を確かめて値を読み書きする表で包む。 */
 export const localTable = <Schema extends z.ZodType>(
   table: Table<unknown, string>,
@@ -84,8 +93,6 @@ export const localTable = <Schema extends z.ZodType>(
 
       if (!parsed.success) return FAILED;
 
-      const savedAt = new Date().toISOString();
-
       try {
         return await table.db.transaction(
           "rw",
@@ -96,6 +103,8 @@ export const localTable = <Schema extends z.ZodType>(
             if ((current._tag === "Found" ? current.savedAt : null) !== seen) {
               return STALE;
             }
+
+            const savedAt = savedAfter(current);
 
             await table.put({ key, savedAt, value: parsed.data });
 

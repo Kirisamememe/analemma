@@ -9,7 +9,7 @@ export type ArticleOpening = {
   readonly content: ArticleContent;
   /** 再開した書きかけを、ブラウザに残した日時。 */
   readonly restoredAt: string | null;
-  /** ブラウザに残っていた書きかけを書いた日時(無いか読めなければ null)。 */
+  /** 次の保存で置き換える書きかけを書いた日時(無ければ null)。 */
   readonly backupSavedAt: string | null;
 };
 
@@ -24,7 +24,16 @@ export const openArticle = (
 
   const { value, savedAt } = backup;
 
-  return value.updatedAt === article.updatedAt
-    ? { content: value, restoredAt: savedAt, backupSavedAt: savedAt }
-    : { content: article, restoredAt: null, backupSavedAt: savedAt }; // 古い書きかけも、次の保存で置き換えるために書いた日時を返す
+  if (value.updatedAt === article.updatedAt) {
+    return { content: value, restoredAt: savedAt, backupSavedAt: savedAt };
+  }
+
+  const isArticleOutdated =
+    Date.parse(article.updatedAt) < Date.parse(value.updatedAt); // 手元の記事の方が古い
+
+  return {
+    content: article,
+    restoredAt: null,
+    backupSavedAt: isArticleOutdated ? null : savedAt, // 古い書きかけだけを置き換える
+  };
 };

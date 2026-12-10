@@ -66,6 +66,20 @@ describe("openArticle", () => {
     });
   });
 
+  test("手元の記事より新しい版を元にした書きかけがあれば、server の記事を開き、書きかけを書いた日時を返さない(次の保存で上書きしない)", () => {
+    expect(
+      openArticle(PUBLISHED, {
+        _tag: "Found",
+        value: backupOn("2026-12-06T01:00:00.000Z"),
+        savedAt: BACKED_UP_AT,
+      }),
+    ).toEqual({
+      content: PUBLISHED,
+      restoredAt: null,
+      backupSavedAt: null,
+    });
+  });
+
   test("書きかけが無いか読めなければ、server の記事を開く", () => {
     for (const backup of [{ _tag: "Missing" }, { _tag: "Failed" }] as const) {
       expect(openArticle(PUBLISHED, backup)).toEqual({

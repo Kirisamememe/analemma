@@ -375,19 +375,34 @@ describe("記事の書きかけの保存", () => {
   });
 
   test.each([
-    { place: "server", draftResults: ["Stale"] },
-    { place: "browser", backupResults: ["Stale"] },
+    { target: "下書き", place: "server", draftResults: ["Stale"] },
+    { target: "ブラウザ", place: "browser", backupResults: ["Stale"] },
+    {
+      target: "下書きでなくなった後のブラウザ",
+      place: "server",
+      draftResults: ["NotDraft"],
+      backupResults: ["Stale"],
+    },
   ] as const)(
-    "保存先の方が後から書き換えられていたら($place)、保存の状態を変えずに開き直しを1回だけ頼み、その後は保存しない",
+    "保存先の方が後から書き換えられていたら($target)、保存の状態を変えずに開き直しだけを1回頼み、その後は保存しない",
     async (options) => {
-      const { session, toServer, toBrowser, saved, stale, edit, disconnect } =
-        setUp(options);
+      const {
+        session,
+        toServer,
+        toBrowser,
+        saved,
+        left,
+        stale,
+        edit,
+        disconnect,
+      } = setUp(options);
 
       const opened = session.status.get();
 
       await edit("放っておいたタブで打った");
 
       expect(stale.count).toBe(1);
+      expect(left.count).toBe(0);
       expect(session.status.get()).toEqual(opened);
       expect(saved).toEqual([]);
 
