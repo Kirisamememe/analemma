@@ -41,7 +41,7 @@ export const ArticleInfoPanel = ({
       {isWide ? (
         <aside
           aria-label={label}
-          className="relative min-h-0 w-75 flex-none"
+          className="relative min-h-0 w-sheet flex-none"
           hidden={!isOpen}
         >
           <ScrollView label={label} orientation="vertical" scrollbar="overlay">
@@ -60,7 +60,7 @@ export const ArticleInfoPanel = ({
           onOpenChange={onOpenChange}
           title={label}
         >
-          {children}
+          <VStack gap={6}>{children}</VStack>
         </Sheet>
       )}
     </>
