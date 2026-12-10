@@ -185,6 +185,7 @@
   --size-icon-lg: 1.25rem;
   --size-icon-xl: 1.5rem;
   --size-sidebar: 15rem;
+  --size-sheet: 18.75rem;
   --size-nav-bar: --spacing(14);
 }
 
@@ -298,6 +299,10 @@
 
 @utility w-sidebar {
   width: var(--size-sidebar);
+}
+
+@utility w-sheet {
+  width: var(--size-sheet);
 }
 
 @utility min-h-nav-bar {

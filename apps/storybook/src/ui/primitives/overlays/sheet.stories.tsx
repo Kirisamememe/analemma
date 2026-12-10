@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 
+import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { TextArea, TextField } from "@analemma/ui/primitives/form-fields";
 import { Sheet } from "@analemma/ui/primitives/overlays";
@@ -29,17 +30,19 @@ const InfoSheet = ({ isLong }: InfoSheetProps): ReactNode => {
         onOpenChange={setIsOpen}
         title="記事情報"
       >
-        <TextField defaultValue="冬の朝" label="タイトル" name="title" />
-        <TextField defaultValue="winter-morning" label="slug" name="slug" />
-        <TextArea
-          defaultValue="霜の降りた朝に、川沿いを歩いた記録。"
-          label="概要"
-          name="summary"
-        />
-        {isLong &&
-          ["メモ", "下書きの覚え書き", "参考にした文献"].map((label) => (
-            <TextArea key={label} label={label} name={label} />
-          ))}
+        <VStack gap={6}>
+          <TextField defaultValue="冬の朝" label="タイトル" name="title" />
+          <TextField defaultValue="winter-morning" label="slug" name="slug" />
+          <TextArea
+            defaultValue="霜の降りた朝に、川沿いを歩いた記録。"
+            label="概要"
+            name="summary"
+          />
+          {isLong &&
+            ["メモ", "下書きの覚え書き", "参考にした文献"].map((label) => (
+              <TextArea key={label} label={label} name={label} />
+            ))}
+        </VStack>
       </Sheet>
     </>
   );

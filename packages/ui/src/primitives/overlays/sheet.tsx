@@ -7,7 +7,7 @@ import {
   SheetOverlay,
 } from "react-aria-components";
 
-import { HStack, VStack } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { type ClassName, merge } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
 import { ScrollView } from "@analemma/ui/primitives/navigation/scroll/scroll-view";
@@ -24,7 +24,7 @@ type Props = {
   title: string;
   /** 閉じるボタンの、アクセシブルな名前。 */
   closeLabel: string;
-  /** 見出しの下で、縦に並べてスクロールする中身。 */
+  /** 見出しの下でスクロールする中身。 */
   children: ReactNode;
   /** 外から足すクラス名。 */
   className?: ClassName | undefined;
@@ -48,7 +48,7 @@ export const Sheet = ({
     <SheetBackdrop className="bg-scrim/40" swipeAnimation="backdrop-in" />
     <AriaSheet
       className={merge(
-        "h-full w-75 max-w-full rounded-s-surface",
+        "h-full w-sheet max-w-full rounded-s-surface",
         overlayPanel(),
       )}
     >
@@ -82,9 +82,7 @@ export const Sheet = ({
           />
         </HStack>
         <ScrollView label={title} orientation="vertical" scrollbar="overlay">
-          <VStack className="px-4 pt-2 pb-6" gap={6}>
-            {children}
-          </VStack>
+          <div className="px-4 pt-2 pb-6">{children}</div>
         </ScrollView>
       </SheetContent>
     </AriaSheet>

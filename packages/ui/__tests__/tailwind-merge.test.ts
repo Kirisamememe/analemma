@@ -85,6 +85,7 @@ const UTILITY_PARTNERS: Readonly<Record<string, string | null>> = {
   "size-icon-xl": "size-full",
   "size-control": "size-full",
   "w-sidebar": "w-full",
+  "w-sheet": "w-full",
   "loading-delay": "delay-0",
   "state-hover": null,
   "state-pressed": "translate-none",
