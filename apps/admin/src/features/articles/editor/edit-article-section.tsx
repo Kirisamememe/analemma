@@ -8,6 +8,7 @@ import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { ErrorState } from "@/components/states/ui/error-state";
 import { useArticleBackup } from "@/features/articles/editor/hooks/use-article-backup";
+import { useArticleReopening } from "@/features/articles/editor/hooks/use-article-reopening";
 import { openArticle } from "@/features/articles/editor/logic/article-opening";
 import type { OpenBodyEditor } from "@/features/articles/editor/logic/body-editor";
 import {
@@ -45,6 +46,7 @@ export const EditArticleSection = ({
   });
 
   const backup = useArticleBackup(id);
+  const reopening = useArticleReopening(id);
 
   if (
     query._tag === "Loaded" &&
@@ -55,11 +57,12 @@ export const EditArticleSection = ({
 
     return (
       <ArticleEditor
-        key={article.id} // 編集の作業とエディタは開いたときの記事から作るため、記事ごとに作り直す
+        key={`${article.id}:${String(reopening.count)}`} // 開いた記事から作るため、記事ごと・開き直すごとに作り直す
         article={article}
         back={back}
         opening={openArticle(article, backup)}
         openEditor={openEditor}
+        onStale={reopening.reopen}
       />
     );
   }

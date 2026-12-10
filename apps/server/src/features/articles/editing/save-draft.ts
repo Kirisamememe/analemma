@@ -19,6 +19,11 @@ type NotDraft = {
   readonly _tag: "NotDraft";
 };
 
+type StaleDraft = {
+  /** どの結果か。 */
+  readonly _tag: "Stale";
+};
+
 type SavedDraft = {
   /** どの結果か。 */
   readonly _tag: "Saved";
@@ -28,14 +33,17 @@ type SavedDraft = {
 
 const MISSING: MissingArticle = { _tag: "Missing" };
 const NOT_DRAFT: NotDraft = { _tag: "NotDraft" };
+const STALE: StaleDraft = { _tag: "Stale" };
 
-/** 下書きの内容を保存する procedure。 */
+/** 下書きの内容を、元にした後に書き換わっていなければ保存する procedure。 */
 export const saveDraft = adminProcedures.articles.saveDraft.handler(
   async ({ context, errors, input }) => {
     const datetime = input.datetime === null ? null : new Date(input.datetime);
 
     const result = await context.db.transaction(
-      async (tx): Promise<MissingArticle | NotDraft | SavedDraft> => {
+      async (
+        tx,
+      ): Promise<MissingArticle | NotDraft | StaleDraft | SavedDraft> => {
         const existing = await lockArticle(tx, input.id);
 
         if (existing === undefined) {
@@ -44,6 +52,12 @@ export const saveDraft = adminProcedures.articles.saveDraft.handler(
 
         if (existing.status !== "draft") {
           return NOT_DRAFT;
+        }
+
+        if (
+          existing.updatedAt.getTime() !== Date.parse(input.baseUpdatedAt) // 開いたままのほかのタブや端末が、古い内容で上書きしないため
+        ) {
+          return STALE;
         }
 
         const tags = await readArticleTags(tx, existing.id);
@@ -68,6 +82,8 @@ export const saveDraft = adminProcedures.articles.saveDraft.handler(
         throw errors.NOT_FOUND();
       case "NotDraft":
         throw errors.NOT_DRAFT();
+      case "Stale":
+        throw errors.STALE();
       case "Saved":
         context.logger.write({
           level: "info",

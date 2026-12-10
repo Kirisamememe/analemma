@@ -2,6 +2,7 @@ import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import {
   ARTICLE_BACKUPS,
+  ARTICLE_BACKUPS_QUERY_KEY,
   type ArticleBackup,
 } from "@/features/articles/saving/article-backup";
 import type { LocalRead } from "@/local-store/local-table";
@@ -15,7 +16,7 @@ export const useArticleBackup = (
   const { localDatabase } = useAppContext();
 
   const query = useApiQuery({
-    key: ["local", ARTICLE_BACKUPS.name, id],
+    key: [...ARTICLE_BACKUPS_QUERY_KEY, id],
     load: () => localDatabase.table(ARTICLE_BACKUPS).load(id),
   });
 

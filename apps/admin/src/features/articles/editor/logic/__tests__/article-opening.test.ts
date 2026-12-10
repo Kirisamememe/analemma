@@ -45,17 +45,25 @@ describe("openArticle", () => {
         value: backup,
         savedAt: BACKED_UP_AT,
       }),
-    ).toEqual({ content: backup, restoredAt: BACKED_UP_AT });
+    ).toEqual({
+      content: backup,
+      restoredAt: BACKED_UP_AT,
+      backupSavedAt: BACKED_UP_AT,
+    });
   });
 
-  test("書きかけの後に server の記事が変わっていたら、書きかけを使わずに server の記事を開く", () => {
+  test("書きかけの後に server の記事が変わっていたら、書きかけを使わずに server の記事を開き、置き換えるために書きかけを書いた日時を返す", () => {
     expect(
       openArticle(PUBLISHED, {
         _tag: "Found",
         value: backupOn("2026-12-04T01:00:00.000Z"),
         savedAt: BACKED_UP_AT,
       }),
-    ).toEqual({ content: PUBLISHED, restoredAt: null });
+    ).toEqual({
+      content: PUBLISHED,
+      restoredAt: null,
+      backupSavedAt: BACKED_UP_AT,
+    });
   });
 
   test("書きかけが無いか読めなければ、server の記事を開く", () => {
@@ -63,6 +71,7 @@ describe("openArticle", () => {
       expect(openArticle(PUBLISHED, backup)).toEqual({
         content: PUBLISHED,
         restoredAt: null,
+        backupSavedAt: null,
       });
     }
   });

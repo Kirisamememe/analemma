@@ -25,7 +25,7 @@ describe("記事の書きかけのバックアップ", () => {
   test("公開中の記事の内容を、そのまま残せる", async () => {
     const backups = setUp();
 
-    await backups.save(FIRST_VERSION.id, FIRST_VERSION);
+    await backups.save(FIRST_VERSION.id, { value: FIRST_VERSION, seen: null });
 
     expect(await backups.load(FIRST_VERSION.id)).toMatchObject({
       _tag: "Found",
@@ -35,6 +35,7 @@ describe("記事の書きかけのバックアップ", () => {
 
   test("タイトル・slug・日時が無い書きかけや、書きかけの slug も残せる", async () => {
     const backups = setUp();
+    let seen: string | null = null;
 
     for (const editing of [
       {
@@ -48,9 +49,13 @@ describe("記事の書きかけのバックアップ", () => {
       },
       { ...FIRST_VERSION, slug: "Winter Mor" },
     ]) {
-      expect(await backups.save(editing.id, editing)).toMatchObject({
-        _tag: "Saved",
+      const written = await backups.save(editing.id, {
+        value: editing,
+        seen,
       });
+
+      expect(written).toMatchObject({ _tag: "Saved" });
+      seen = written._tag === "Saved" ? written.savedAt : null;
       expect(await backups.load(editing.id)).toMatchObject({ value: editing });
     }
   });

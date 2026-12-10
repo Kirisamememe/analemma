@@ -9,6 +9,14 @@ import type { ArticleContent } from "@/features/articles/logic/article-content";
 import type { DraftWrite } from "@/features/articles/queries/save-draft";
 import type { LocalWrite } from "@/local-store/local-table";
 
+/** ブラウザに残す書きかけが元にしたもの。 */
+export type BackupBase = {
+  /** 元にした、server の記事の最終更新日時。 */
+  readonly updatedAt: string;
+  /** このタブが最後に読み書きした書きかけを書いた日時。 */
+  readonly seen: string | null;
+};
+
 /** 書きかけを読み、保存できたことを受け取る、編集の画面の側。 */
 export type ContentSource = {
   /** 今の書きかけを読む。 */
@@ -24,15 +32,22 @@ type Options = {
   readonly updatedAt: string;
   /** 再開した書きかけを、ブラウザに残した日時。 */
   readonly restoredAt?: string | null;
-  /** 下書きを server に保存する関数。 */
-  readonly saveDraft: (content: ArticleContent) => Promise<DraftWrite>;
-  /** 書きかけを、元にした記事の最終更新日時と一緒にブラウザに残す関数。 */
+  /** 開いたときに読んだ、ブラウザに残っていた書きかけを書いた日時(無いか読めなければ null)。 */
+  readonly backupSavedAt?: string | null;
+  /** 下書きを、元にした記事の最終更新日時と一緒に server に保存する関数。 */
+  readonly saveDraft: (
+    content: ArticleContent,
+    basedOn: string,
+  ) => Promise<DraftWrite>;
+  /** 書きかけを、元にしたものと一緒にブラウザに残す関数。 */
   readonly saveBackup: (
     content: ArticleContent,
-    updatedAt: string,
+    base: BackupBase,
   ) => Promise<LocalWrite>;
   /** 記事が下書きでなくなったと分かったときに呼ぶ関数。 */
   readonly onLeftDraft: () => void;
+  /** 保存先の方が、ほかのタブや端末で後から書き換えられていて、保存を断られたときに1回だけ呼ぶ関数。 */
+  readonly onStale: () => void;
   /** 今の日時を返す関数。 */
   readonly now?: () => Date;
   /** 保存を待つタイマー。 */
@@ -51,19 +66,26 @@ export type ArticleSession = {
   readonly connect: (source: ContentSource) => () => void;
 };
 
-/** 記事の公開状態で選んだ保存先に、書きかけを変更から5秒で保存する作業を作る。 */
+/** 保存の結果。 */
+type WriteResult = "Saved" | "Stale" | "Failed";
+
+/** 記事の公開状態で選んだ保存先に、書きかけを変更から5秒で保存し、保存先の方が新しければ保存をやめる作業を作る。 */
 export const createArticleSession = ({
   place: initialPlace,
   updatedAt: openedAt,
   restoredAt = null,
+  backupSavedAt = null,
   saveDraft,
   saveBackup,
   onLeftDraft,
+  onStale,
   now = () => new Date(),
   timer,
 }: Options): ArticleSession => {
   let place = initialPlace;
-  let basedOn = openedAt; // ブラウザに残す書きかけが元にした、server の記事の最終更新日時
+  let basedOn = openedAt; // 書きかけが元にした、server の記事の最終更新日時
+  let seen = backupSavedAt; // このタブが最後に読み書きした、ブラウザの書きかけを書いた日時
+  let isStale = false;
   let source: ContentSource | undefined;
 
   const status = createSaveStatusStore(
@@ -72,17 +94,22 @@ export const createArticleSession = ({
       : { phase: "Idle", place: "browser", lastSavedAt: restoredAt },
   );
 
-  const backUp = async (content: ArticleContent): Promise<boolean> =>
-    (await saveBackup(content, basedOn))._tag === "Saved";
+  const backUp = async (content: ArticleContent): Promise<WriteResult> => {
+    const backup = await saveBackup(content, { updatedAt: basedOn, seen });
 
-  const write = async (content: ArticleContent): Promise<boolean> => {
+    if (backup._tag === "Saved") seen = backup.savedAt;
+
+    return backup._tag;
+  };
+
+  const write = async (content: ArticleContent): Promise<WriteResult> => {
     if (place === "browser") return backUp(content);
 
-    const draft = await saveDraft(content);
+    const draft = await saveDraft(content, basedOn);
 
     if (draft._tag === "Saved") basedOn = draft.updatedAt;
 
-    if (draft._tag !== "NotDraft") return draft._tag === "Saved";
+    if (draft._tag !== "NotDraft") return draft._tag;
 
     place = "browser"; // 下書きでなくなった記事の書きかけは、ブラウザに残してから記事を取り直す
 
@@ -93,7 +120,7 @@ export const createArticleSession = ({
   };
 
   const save = async (): Promise<void> => {
-    if (source === undefined) return;
+    if (source === undefined || isStale) return;
 
     const { read, onSaved } = source;
     const content = read();
@@ -101,7 +128,17 @@ export const createArticleSession = ({
 
     status.set({ phase: "Saving", place, lastSavedAt: before.lastSavedAt });
 
-    if (await write(content)) {
+    const result = await write(content);
+
+    if (result === "Stale") {
+      isStale = true; // 開き直すまで、このタブの書きかけでは保存しない
+      status.set(before);
+      onStale();
+
+      return;
+    }
+
+    if (result === "Saved") {
       status.set({ phase: "Saved", place, lastSavedAt: now().toISOString() });
       onSaved(content);
     } else {

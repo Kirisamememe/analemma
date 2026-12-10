@@ -17,3 +17,9 @@ export const ARTICLE_BACKUPS = {
   name: "articleBackups",
   schema: articleBackup,
 } as const;
+
+/** ブラウザに残した記事の書きかけを読む query のキーの頭。 */
+export const ARTICLE_BACKUPS_QUERY_KEY = [
+  "local",
+  ARTICLE_BACKUPS.name,
+] as const;

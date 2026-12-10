@@ -33,15 +33,27 @@ const idsOf = async (api: ReturnType<typeof createFakeApi>["api"]) => {
     api.admin.articles.list(),
   ]);
 
-  return { draftId: drafts[0]?.id ?? "", publishedId: articles[0]?.id ?? "" };
+  return {
+    draftId: drafts[0]?.id ?? "",
+    draftUpdatedAt: drafts[0]?.updatedAt ?? "",
+    publishedId: articles[0]?.id ?? "",
+    publishedUpdatedAt: articles[0]?.updatedAt ?? "",
+  };
 };
+
+const UNKNOWN = "2026-12-01T00:00:00.000Z";
 
 describe("下書きの server への保存", () => {
   test("下書きの内容を書き換え、保存した後の最終更新日時を返す", async () => {
     const { api } = createFakeApi(setUp().routes);
-    const { draftId } = await idsOf(api);
+    const { draftId, draftUpdatedAt } = await idsOf(api);
 
-    const result = await saveDraft(api, { id: draftId, ...CONTENT });
+    const result = await saveDraft(api, {
+      id: draftId,
+      ...CONTENT,
+      baseUpdatedAt: draftUpdatedAt,
+    });
+
     const saved = await api.admin.articles.get({ id: draftId });
 
     expect(saved).toMatchObject(CONTENT);
@@ -50,14 +62,39 @@ describe("下書きの server への保存", () => {
 
   test("下書きでなくなった記事は書き換えず、NotDraft を返す", async () => {
     const { api } = createFakeApi(setUp().routes);
-    const { publishedId } = await idsOf(api);
+    const { publishedId, publishedUpdatedAt } = await idsOf(api);
 
-    expect(await saveDraft(api, { id: publishedId, ...CONTENT })).toEqual({
-      _tag: "NotDraft",
-    });
+    expect(
+      await saveDraft(api, {
+        id: publishedId,
+        ...CONTENT,
+        baseUpdatedAt: publishedUpdatedAt,
+      }),
+    ).toEqual({ _tag: "NotDraft" });
     expect(await api.admin.articles.get({ id: publishedId })).toMatchObject({
       body: "公開した本文",
     });
+  });
+
+  test("元にした後に書き換わった下書きは書き換えず、Stale を返す", async () => {
+    const { api } = createFakeApi(setUp().routes);
+    const { draftId, draftUpdatedAt } = await idsOf(api);
+
+    const other = await api.admin.articles.saveDraft({
+      id: draftId,
+      ...CONTENT,
+      body: "ほかのタブで書いた",
+      baseUpdatedAt: draftUpdatedAt,
+    });
+
+    expect(
+      await saveDraft(api, {
+        id: draftId,
+        ...CONTENT,
+        baseUpdatedAt: draftUpdatedAt,
+      }),
+    ).toEqual({ _tag: "Stale" });
+    expect(await api.admin.articles.get({ id: draftId })).toEqual(other);
   });
 
   test("server の誤りは、投げずに Failed を返す", async () => {
@@ -69,7 +106,9 @@ describe("下書きの server への保存", () => {
       }),
     });
 
-    expect(await saveDraft(api, { id: "x", ...CONTENT })).toEqual({
+    expect(
+      await saveDraft(api, { id: "x", ...CONTENT, baseUpdatedAt: UNKNOWN }),
+    ).toEqual({
       _tag: "Failed",
     });
   });
@@ -80,7 +119,9 @@ describe("下書きの server への保存", () => {
       "admin/articles/saveDraft": () => ({ error: "UNAUTHORIZED" }),
     });
 
-    expect(await saveDraft(api, { id: "x", ...CONTENT })).toEqual({
+    expect(
+      await saveDraft(api, { id: "x", ...CONTENT, baseUpdatedAt: UNKNOWN }),
+    ).toEqual({
       _tag: "Failed",
     });
   });

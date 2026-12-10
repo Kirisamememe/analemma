@@ -10,7 +10,7 @@ describe("ブラウザの中の DB", () => {
     const table = { name: "articleBackups", schema: z.string() } as const;
     const first = openLocalDatabase(options);
 
-    await first.table(table).save("a", "x");
+    await first.table(table).save("a", { value: "x", seen: null });
     first.close();
 
     expect(

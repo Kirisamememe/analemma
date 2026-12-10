@@ -36,7 +36,9 @@ const EDITED: ArticleContent = {
   body: "# 冬の朝\n\n書き直した",
 };
 
-const useHarness = (article: ArticleDetail) => {
+const NOT_RESTORED = { restoredAt: null, backupSavedAt: null };
+
+const useHarness = (article: ArticleDetail, onStale: () => void) => {
   const { api } = useAppContext();
 
   const loaded = useApiQuery({
@@ -49,7 +51,11 @@ const useHarness = (article: ArticleDetail) => {
     load: () => loadDrafts(api),
   }); // 一覧へ戻った後の下書きの棚
 
-  return { loaded, drafts, session: useArticleSession(article) };
+  return {
+    loaded,
+    drafts,
+    session: useArticleSession(article, { ...NOT_RESTORED, onStale }),
+  };
 };
 
 const setUp = async (seed: FakeArticleSeed) => {
@@ -73,9 +79,17 @@ const setUp = async (seed: FakeArticleSeed) => {
 
   await app.router.load();
 
-  const { result } = renderHook(() => useHarness(article), {
-    wrapper: withAppProviders(app),
-  });
+  const stale = { count: 0 };
+
+  const { result } = renderHook(
+    () =>
+      useHarness(article, () => {
+        stale.count += 1;
+      }),
+    {
+      wrapper: withAppProviders(app),
+    },
+  );
 
   const save = async (): Promise<void> => {
     await act(async () => {
@@ -93,7 +107,7 @@ const setUp = async (seed: FakeArticleSeed) => {
     schema: articleBackup,
   });
 
-  return { app, api, article, result, save, backups };
+  return { app, api, article, result, save, backups, stale };
 };
 
 const savedDrafts = (calls: readonly string[]) =>
@@ -174,5 +188,45 @@ describe("useArticleSession", () => {
     expect(
       app.calls.filter((path) => path === "admin/articles/get").length,
     ).toBeGreaterThanOrEqual(3);
+  });
+
+  test("ほかのタブが先に下書きを保存していたら、server に断られて書き換えず、開き直しを頼む", async () => {
+    const { api, article, save, stale } = await setUp({
+      title: "下書き",
+      datetime: "2026-12-01T00:00:00Z",
+    });
+
+    const other = await api.admin.articles.saveDraft({
+      id: article.id,
+      ...EDITED,
+      body: "ほかのタブで書いた",
+      baseUpdatedAt: article.updatedAt,
+    });
+
+    await save();
+
+    expect(stale.count).toBe(1);
+    expect(await api.admin.articles.get({ id: article.id })).toEqual(other);
+  });
+
+  test("公開中の記事で、ほかのタブが先にブラウザに書きかけを残していたら、書かずに開き直しを頼む", async () => {
+    const { article, save, backups, stale } = await setUp({
+      title: "公開中",
+      datetime: "2026-12-01T00:00:00Z",
+      status: "published",
+    });
+
+    const other = {
+      ...EDITED,
+      body: "ほかのタブで書いた",
+      id: article.id,
+      updatedAt: article.updatedAt,
+    };
+
+    await backups.save(article.id, { value: other, seen: null });
+    await save();
+
+    expect(stale.count).toBe(1);
+    expect(await backups.load(article.id)).toMatchObject({ value: other });
   });
 });

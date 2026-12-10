@@ -35,7 +35,7 @@ const setUp = async (backup?: ArticleBackup) => {
   if (backup !== undefined) {
     await app.router.options.context.localDatabase
       .table(ARTICLE_BACKUPS)
-      .save(backup.id, backup);
+      .save(backup.id, { value: backup, seen: null });
   }
 
   await app.router.load();

@@ -219,6 +219,7 @@ export const createArticleRoutes = ({
   const saveDraft = ({
     id,
     body,
+    baseUpdatedAt,
     ...fields
   }: FakeInput<"admin/articles/saveDraft">): ArticleReplies["admin/articles/saveDraft"] => {
     const found = articles.find((article) => article.id === id);
@@ -226,6 +227,10 @@ export const createArticleRoutes = ({
     if (found === undefined) return { error: "NOT_FOUND" };
 
     if (found.status !== "draft") return { error: "NOT_DRAFT" };
+
+    if (Date.parse(found.updatedAt) !== Date.parse(baseUpdatedAt)) {
+      return { error: "STALE" };
+    }
 
     const next = { ...found, ...fields, updatedAt: now() };
 

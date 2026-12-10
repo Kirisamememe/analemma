@@ -42,7 +42,12 @@ const setUp = () => {
 describe("ブラウザの中の表", () => {
   test("書いた値と日時を、そのまま読める", async () => {
     const { notes } = setUp();
-    const written = await notes.save("a", { text: "first" });
+
+    const written = await notes.save("a", {
+      value: { text: "first" },
+      seen: null,
+    });
+
     const read = await notes.load("a");
 
     expect(read).toMatchObject({ _tag: "Found", value: { text: "first" } });
@@ -55,20 +60,68 @@ describe("ブラウザの中の表", () => {
   test("別のキーの値は、混ざらない", async () => {
     const { notes } = setUp();
 
-    await notes.save("a", { text: "first" });
-    await notes.save("b", { text: "second" });
+    await notes.save("a", { value: { text: "first" }, seen: null });
+    await notes.save("b", { value: { text: "second" }, seen: null });
 
     expect(await notes.load("a")).toMatchObject({ value: { text: "first" } });
     expect(await notes.load("b")).toMatchObject({ value: { text: "second" } });
   });
 
-  test("同じキーに2回書くと、後の値だけが残る", async () => {
+  test("前に書いた日時を添えて同じキーに書くと、後の値だけが残る", async () => {
     const { notes } = setUp();
 
-    await notes.save("a", { text: "older" });
-    await notes.save("a", { text: "latest" });
+    const older = await notes.save("a", {
+      value: { text: "older" },
+      seen: null,
+    });
 
+    const seen = older._tag === "Saved" ? older.savedAt : "";
+
+    expect(
+      await notes.save("a", { value: { text: "latest" }, seen }),
+    ).toMatchObject({
+      _tag: "Saved",
+    });
     expect(await notes.load("a")).toMatchObject({ value: { text: "latest" } });
+  });
+
+  test("添えた日時の後にほかのタブが書いていたら、書かずに Stale を返す", async () => {
+    const { notes } = setUp();
+
+    const other = await notes.save("a", {
+      value: { text: "other tab" },
+      seen: null,
+    });
+
+    expect(
+      await notes.save("a", { value: { text: "idle tab" }, seen: null }),
+    ).toEqual({
+      _tag: "Stale",
+    });
+    expect(await notes.load("a")).toEqual({
+      _tag: "Found",
+      value: { text: "other tab" },
+      savedAt: other._tag === "Saved" ? other.savedAt : "",
+    });
+  });
+
+  test("読めない値が入っていたら、無いものとして書き換える", async () => {
+    const { indexedDB, notes } = setUp();
+
+    expect(await notes.load("a")).toEqual({ _tag: "Missing" }); // 先に DB を開き、表を作る
+    await putRaw(indexedDB, { key: "a", savedAt: "x", value: { text: 1 } });
+
+    expect(
+      await notes.save("a", { value: { text: "first" }, seen: "x" }),
+    ).toEqual({
+      _tag: "Stale",
+    });
+    expect(
+      await notes.save("a", { value: { text: "first" }, seen: null }),
+    ).toMatchObject({
+      _tag: "Saved",
+    });
+    expect(await notes.load("a")).toMatchObject({ value: { text: "first" } });
   });
 
   test("書いていないキーは、まだ無いと返す", async () => {
@@ -80,9 +133,16 @@ describe("ブラウザの中の表", () => {
   test("形に合わない値は書かず、書けなかったと返す", async () => {
     const { notes } = setUp();
 
-    await notes.save("a", { text: "first" });
+    const first = await notes.save("a", {
+      value: { text: "first" },
+      seen: null,
+    });
 
-    expect(await notes.save("a", { text: "too long text" })).toEqual({
+    const seen = first._tag === "Saved" ? first.savedAt : null;
+
+    expect(
+      await notes.save("a", { value: { text: "too long text" }, seen }),
+    ).toEqual({
       _tag: "Failed",
     });
     expect(await notes.load("a")).toMatchObject({ value: { text: "first" } });
@@ -91,7 +151,7 @@ describe("ブラウザの中の表", () => {
   test("形の違う値が入っていたら、読めなかったと返し、消さずに残す", async () => {
     const { indexedDB, notes } = setUp();
 
-    await notes.save("a", { text: "first" });
+    await notes.save("a", { value: { text: "first" }, seen: null });
     await putRaw(indexedDB, { key: "a", savedAt: "x", value: { text: 1 } });
     await putRaw(indexedDB, { key: "b", value: { text: "no date" } });
 
@@ -117,7 +177,9 @@ describe("ブラウザの中の表", () => {
       IDBKeyRange,
     }).table({ name: "articleBackups", schema: note });
 
-    expect(await notes.save("a", { text: "first" })).toEqual({
+    expect(
+      await notes.save("a", { value: { text: "first" }, seen: null }),
+    ).toEqual({
       _tag: "Failed",
     });
     expect(await notes.load("a")).toEqual({ _tag: "Failed" });

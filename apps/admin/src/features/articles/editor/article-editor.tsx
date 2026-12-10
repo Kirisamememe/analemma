@@ -34,6 +34,8 @@ type Props = {
   back: ReactNode;
   /** 本文のエディタを開く関数。 */
   openEditor: OpenBodyEditor;
+  /** 保存先の方が新しく、保存を断られたときに呼ぶ関数。 */
+  onStale: () => void;
 };
 
 const STATUS_KEYS = {
@@ -45,12 +47,20 @@ const STATUS_KEYS = {
 /** 開いた記事の本文を2つのエディタで、記事情報を欄で編集し、書きかけを変更から5秒で保存する。 */
 export const ArticleEditor = ({
   article,
-  opening: { content, restoredAt },
+  opening,
   back,
   openEditor,
+  onStale,
 }: Props): ReactNode => {
   const t = useTranslate();
-  const session = useArticleSession(article, restoredAt);
+  const { content, restoredAt, backupSavedAt } = opening;
+
+  const session = useArticleSession(article, {
+    restoredAt,
+    backupSavedAt,
+    onStale,
+  });
+
   const { form, fields } = useInfoForm(content);
 
   const mount = useBodyMount({

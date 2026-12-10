@@ -106,14 +106,17 @@ export const Restored: Story = {
     /** 開いた記事と同じ版を元にした書きかけを、本文に1行足して残す。 */
     seedLocalDatabase: (localDatabase) => {
       void localDatabase.table(ARTICLE_BACKUPS).save(OPENED_ID, {
-        id: OPENED_ID,
-        updatedAt: "2026-12-07T12:00:00.000Z",
-        slug: "article-1",
-        title: "冬の朝に、フィルムを1本",
-        datetime: "2026-12-07T08:30:00+09:00",
-        coverImageId: null,
-        summary: null,
-        body: `${BODY}\n現像に出した。戻るのは来週の火曜日。\n`,
+        value: {
+          id: OPENED_ID,
+          updatedAt: "2026-12-07T12:00:00.000Z",
+          slug: "article-1",
+          title: "冬の朝に、フィルムを1本",
+          datetime: "2026-12-07T08:30:00+09:00",
+          coverImageId: null,
+          summary: null,
+          body: `${BODY}\n現像に出した。戻るのは来週の火曜日。\n`,
+        },
+        seen: null,
       });
     },
   },

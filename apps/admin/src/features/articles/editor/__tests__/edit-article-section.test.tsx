@@ -131,7 +131,7 @@ const watchSession = () => {
       hook.mockRestore();
     },
     flush: async (): Promise<void> => {
-      const [made] = hook.mock.results;
+      const made = hook.mock.results.at(-1); // 開き直したら、新しい編集の作業で保存する
 
       if (made?.type !== "return") throw new Error("編集の作業がありません");
 
@@ -209,6 +209,50 @@ describe("EditArticleSection", () => {
       screen.queryByRole("heading", { name: "記事を読み込めませんでした" }),
     ).toBeNull();
     expect(editors.opened[0]?.isDestroyed()).toBe(false);
+  });
+
+  test("ほかのタブが先に下書きを保存していたら、このタブで打った分は保存せずに、知らせずに最新の記事で開き直す", async () => {
+    using session = watchSession();
+
+    const { app, editors } = await setUp();
+
+    await waitFor(() => {
+      expect(editors.opened).toHaveLength(1);
+    });
+
+    const { api } = app.router.options.context;
+    const { drafts } = await api.admin.articles.drafts();
+
+    const opened = await api.admin.articles.get({
+      id: drafts[0]?.id ?? MISSING_ID,
+    });
+
+    const { id, slug, title, datetime, coverImageId, summary } = opened;
+    const content = { slug, title, datetime, coverImageId, summary };
+
+    await api.admin.articles.saveDraft({
+      id,
+      ...content,
+      body: "# 冬の朝\n\nほかのタブで書いた",
+      baseUpdatedAt: opened.updatedAt,
+    });
+
+    editors.opened[0]?.write("# 冬の朝\n\n放っておいたタブで打った");
+    await session.flush();
+
+    await waitFor(() => {
+      expect(editors.opened).toHaveLength(2);
+    });
+    expect(editors.opened[0]?.isDestroyed()).toBe(true);
+    expect(editors.opened[1]?.value()).toBe("# 冬の朝\n\nほかのタブで書いた");
+    expect(screen.queryByText(/保存できませんでした/v)).toBeNull();
+
+    editors.opened[1]?.write("# 冬の朝\n\nほかのタブで書いた続き");
+    await session.flush();
+
+    expect(await api.admin.articles.get({ id })).toMatchObject({
+      body: "# 冬の朝\n\nほかのタブで書いた続き",
+    });
   });
 
   test("記事が無ければ、無いことを知らせ、エディタを開かない", async () => {

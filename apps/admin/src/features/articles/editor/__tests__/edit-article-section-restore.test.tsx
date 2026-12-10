@@ -52,10 +52,10 @@ const setUp = async (backedUpOn: string) => {
   const id = articles[0]?.id ?? "";
   const backups = localDatabase.table(ARTICLE_BACKUPS);
 
-  await backups.save(
-    id,
-    backupOf(await api.admin.articles.get({ id }), backedUpOn),
-  );
+  await backups.save(id, {
+    value: backupOf(await api.admin.articles.get({ id }), backedUpOn),
+    seen: null,
+  });
 
   await app.router.load();
 

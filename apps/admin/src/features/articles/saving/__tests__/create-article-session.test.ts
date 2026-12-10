@@ -37,6 +37,8 @@ type SetUpOptions = {
   readonly backupResults?: readonly LocalWrite["_tag"][];
   /** 再開した書きかけを、ブラウザに残した日時。 */
   readonly restoredAt?: string | null;
+  /** 開いたときに読んだ、ブラウザの書きかけを書いた日時。 */
+  readonly backupSavedAt?: string | null;
 };
 
 const setUp = ({
@@ -44,6 +46,7 @@ const setUp = ({
   draftResults = [],
   backupResults = [],
   restoredAt = null,
+  backupSavedAt = null,
 }: SetUpOptions) => {
   const editing = { body: "書き始め" };
   const results = [...draftResults];
@@ -51,17 +54,22 @@ const setUp = ({
   const toServer: string[] = [];
   const toBrowser: string[] = [];
   const basedOn: string[] = [];
+  const draftBasedOn: string[] = [];
+  const seen: (string | null)[] = [];
   const saved: string[] = [];
   const statuses: SaveStatus[] = [];
   const clock = { now: SAVED_AT };
   const left = { count: 0, backupsBefore: 0 };
+  const stale = { count: 0 };
 
   const session = createArticleSession({
     place,
     updatedAt: OPENED_AT,
     restoredAt,
-    saveDraft: (content): Promise<DraftWrite> => {
+    backupSavedAt,
+    saveDraft: (content, base): Promise<DraftWrite> => {
       toServer.push(content.body);
+      draftBasedOn.push(base);
 
       const tag = results.shift() ?? "Saved";
 
@@ -71,10 +79,17 @@ const setUp = ({
           : { _tag: tag },
       );
     },
-    saveBackup: async (content, updatedAt): Promise<LocalWrite> => {
+    saveBackup: async (
+      content,
+      { updatedAt, seen: known },
+    ): Promise<LocalWrite> => {
       await settle(); // ブラウザに書き終えるのは、後になる
 
-      if ((backups.shift() ?? "Saved") === "Failed") return { _tag: "Failed" };
+      seen.push(known);
+
+      const tag = backups.shift() ?? "Saved";
+
+      if (tag !== "Saved") return { _tag: tag };
 
       toBrowser.push(content.body);
       basedOn.push(updatedAt);
@@ -84,6 +99,9 @@ const setUp = ({
     onLeftDraft: () => {
       left.count += 1;
       left.backupsBefore = toBrowser.length;
+    },
+    onStale: () => {
+      stale.count += 1;
     },
     now: () => clock.now,
     timer: NEVER,
@@ -112,10 +130,13 @@ const setUp = ({
     toServer,
     toBrowser,
     basedOn,
+    draftBasedOn,
+    seen,
     saved,
     statuses,
     clock,
     left,
+    stale,
     disconnect,
     edit,
   };
@@ -329,4 +350,55 @@ describe("記事の書きかけの保存", () => {
 
     expect(toServer).toEqual(["離れる前の書きかけ"]);
   });
+
+  test("下書きは、元にした最終更新日時を添えて送り、保存できたら次はその保存が返した日時を添える", async () => {
+    const { draftBasedOn, clock, edit } = setUp({ place: "server" });
+
+    await edit("一行目");
+    clock.now = LATER;
+    await edit("二行目");
+
+    expect(draftBasedOn).toEqual([OPENED_AT, SAVED_AT.toISOString()]);
+  });
+
+  test("ブラウザの書きかけは、開いたときに読んだ書いた日時を添えて残し、残せたら次はその日時を添える", async () => {
+    const { seen, clock, edit } = setUp({
+      place: "browser",
+      backupSavedAt: "2026-12-08T10:00:00.000Z",
+    });
+
+    await edit("一行目");
+    clock.now = LATER;
+    await edit("二行目");
+
+    expect(seen).toEqual(["2026-12-08T10:00:00.000Z", SAVED_AT.toISOString()]);
+  });
+
+  test.each([
+    { place: "server", draftResults: ["Stale"] },
+    { place: "browser", backupResults: ["Stale"] },
+  ] as const)(
+    "保存先の方が後から書き換えられていたら($place)、保存の状態を変えずに開き直しを1回だけ頼み、その後は保存しない",
+    async (options) => {
+      const { session, toServer, toBrowser, saved, stale, edit, disconnect } =
+        setUp(options);
+
+      const opened = session.status.get();
+
+      await edit("放っておいたタブで打った");
+
+      expect(stale.count).toBe(1);
+      expect(session.status.get()).toEqual(opened);
+      expect(saved).toEqual([]);
+
+      await edit("開き直すまでに打った");
+      disconnect();
+      await settle();
+
+      expect(stale.count).toBe(1);
+      expect([...toServer, ...toBrowser]).toEqual(
+        options.place === "server" ? ["放っておいたタブで打った"] : [],
+      );
+    },
+  );
 });
