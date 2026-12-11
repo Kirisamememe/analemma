@@ -18,7 +18,7 @@
 - 記事の公開状態は、1つの列(`status`)に `article_status` の enum で持つ(ユーザーが決めた)。値は下書き(`draft`)・公開中(`published`)・非公開(`unpublished`)の3つ。新しい記事は `draft` で作る。既存の記事の移行では、`published_at` が null の行は過去の公開履歴を判別できないため `draft`、非 null の行は `published` とする。
 - 公開状態の判定は `queries/articles.query.ts` の `isPublished` と `matchPublished` だけで行う。
 - `publishedAt` は「最後に公開した日時」として持ち、DB の check の制約は掛けない(ユーザーが決めた)。まだ公開したことが無ければ null。`publish` で `status` を `published` に変えたときに現在時刻を入れ、すでに公開中の記事に `publish` し直しても変えない。`unpublish` で `status` を `unpublished` に変えても `publishedAt` は消さずに残し、再び `publish` したときに現在時刻へ更新する。
-- `updatedAt` は、slug・タイトル・日時・カバー・概要・本文を変えたときだけ進め、公開状態の切り替えでは進めない。同じ値のまま保存し直したときも進めない(書き換えの UPDATE の中で、前の値と比べる)。
+- `updatedAt` は、slug・タイトル・日時・カバー・概要・本文を変えたときだけ進め、公開状態の切り替えでは進めない。同じ値のまま保存し直したときも進めない(書き換えの UPDATE の中で、前の値と比べる)。進めるときは、前の値より必ず後にする(時計が前の値に追いついていなければ、前の値に1ミリ秒足す)。同じ日時の版が2つあると、前の版を元にしたタブの保存を `STALE` で断れず、後から保存した内容を古い内容で上書きするため。server の時計が戻ったときにも起きるので、時計に任せない。そのときだけ、`updatedAt` が実際の時刻より少し先になる。
 
 ## 保存
 
