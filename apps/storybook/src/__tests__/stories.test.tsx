@@ -103,6 +103,7 @@ import * as primitivesNavSelect from "../ui/primitives/navigation/nav-select.sto
 import * as primitivesNavigationProgress from "../ui/primitives/navigation/navigation-progress.stories";
 import * as primitivesScrollView from "../ui/primitives/navigation/scroll/scroll-view.stories";
 import * as primitivesNotice from "../ui/primitives/notice.stories";
+import * as primitivesDialogFrame from "../ui/primitives/overlays/dialog/dialog-frame.stories";
 import * as primitivesDialog from "../ui/primitives/overlays/dialog/dialog.stories";
 import * as primitivesFocusScope from "../ui/primitives/overlays/focus-scope.stories";
 import * as primitivesModal from "../ui/primitives/overlays/modal/modal.stories";
@@ -241,6 +242,8 @@ const MODULES = {
   "ui/primitives/navigation/navigation-progress.stories.ts":
     primitivesNavigationProgress,
   "ui/primitives/overlays/dialog/dialog.stories.tsx": primitivesDialog,
+  "ui/primitives/overlays/dialog/dialog-frame.stories.tsx":
+    primitivesDialogFrame,
   "components/blocking-status/ui/status-dialog.stories.tsx":
     componentsBlockingStatusDialog,
   "ui/primitives/overlays/modal/modal.stories.tsx": primitivesModal,

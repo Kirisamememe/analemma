@@ -18,8 +18,8 @@ type Props = {
   isDismissable?: boolean | undefined;
   /** backdrop を押しても、パネルから focus を外さないか。 */
   isFocusHeld?: boolean | undefined;
-  /** パネルの幅と余白の規模。 */
-  size?: "compact" | "dialog" | undefined;
+  /** パネルの最大幅。 */
+  size?: "sm" | "md" | undefined;
   /** Dialog 要素の参照。 */
   ref?: Ref<HTMLElement> | undefined;
   /** Dialog の中身。 */
@@ -36,7 +36,7 @@ export const DialogFrame = ({
   isLocked = false,
   isDismissable = true,
   isFocusHeld = false,
-  size = "dialog",
+  size = "md",
   ref,
   children,
   className,

@@ -1,7 +1,6 @@
 import { type ReactNode, useCallback } from "react";
 
 import { VStack } from "@analemma/ui/layout";
-import type { ClassName } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { DialogFrame, DialogTitle } from "@analemma/ui/primitives/overlays";
@@ -9,7 +8,7 @@ import { tv } from "@analemma/ui/tv";
 
 const statusDialog = tv({
   slots: {
-    body: "px-4 py-6 text-center",
+    body: "px-6 py-8 text-center",
     emblem: "grid size-12 place-items-center rounded-full",
     indicator: "*:stroke-2",
     close: "absolute inset-e-2 top-2",
@@ -37,8 +36,6 @@ type Props = {
   closeLabel: string;
   /** 処理中か、成功したか。 */
   status: "pending" | "success";
-  /** 外から足すクラス名。 */
-  className?: ClassName | undefined;
 };
 
 /** 処理中から成功に切り替わる、画面の中央の表示。 */
@@ -48,7 +45,6 @@ export const StatusDialog = ({
   title,
   closeLabel,
   status,
-  className,
 }: Props): ReactNode => {
   const style = statusDialog({ status });
 
@@ -78,13 +74,13 @@ export const StatusDialog = ({
 
   return (
     <DialogFrame
-      className={className}
+      className="relative"
       isFocusHeld={status === "pending"}
       isLocked={status === "pending"}
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       ref={panel}
-      size="compact"
+      size="sm"
     >
       <VStack align="center" className={style.body()} gap={3}>
         <span className={style.emblem()}>

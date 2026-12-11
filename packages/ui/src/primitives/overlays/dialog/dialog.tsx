@@ -36,13 +36,13 @@ export const Dialog = ({
   className,
 }: Props): ReactNode => (
   <DialogFrame
-    className={merge("flex flex-col gap-4", className)}
+    className={merge("flex flex-col gap-4 p-6", className)}
     descriptionId={descriptionId}
     isDismissable={isDismissable}
     isLocked={isPending}
     isOpen={isOpen}
     onOpenChange={onOpenChange}
-    size="dialog"
+    size="md"
   >
     <DialogTitle>{title}</DialogTitle>
     {children}

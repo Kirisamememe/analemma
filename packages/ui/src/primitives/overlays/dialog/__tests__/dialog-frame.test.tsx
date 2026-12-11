@@ -21,7 +21,7 @@ const SampleDialog = ({ isLocked = false }: Props): ReactNode => {
       isLocked={isLocked}
       isOpen={isOpen}
       onOpenChange={setIsOpen}
-      size="compact"
+      size="sm"
     >
       <DialogTitle>処理中</DialogTitle>
     </DialogFrame>
