@@ -10,6 +10,7 @@ import preview from "../../.storybook/preview";
 import * as collectionsActionList from "../components/action-list/ui/action-list.stories";
 import * as collectionsTransitionItem from "../components/action-list/ui/transition-item.stories";
 import * as componentsDashedButton from "../components/actions/ui/dashed-button.stories";
+import * as componentsBlockingStatusDialog from "../components/blocking-status/ui/status-dialog.stories";
 import * as componentsFormFields from "../components/forms/form-fields.stories";
 import * as componentsForm from "../components/forms/form.stories";
 import * as componentsSubmitting from "../components/forms/submitting.stories";
@@ -102,8 +103,8 @@ import * as primitivesNavSelect from "../ui/primitives/navigation/nav-select.sto
 import * as primitivesNavigationProgress from "../ui/primitives/navigation/navigation-progress.stories";
 import * as primitivesScrollView from "../ui/primitives/navigation/scroll/scroll-view.stories";
 import * as primitivesNotice from "../ui/primitives/notice.stories";
+import * as primitivesDialogFrame from "../ui/primitives/overlays/dialog/dialog-frame.stories";
 import * as primitivesDialog from "../ui/primitives/overlays/dialog/dialog.stories";
-import * as primitivesStatusDialog from "../ui/primitives/overlays/dialog/status-dialog.stories";
 import * as primitivesFocusScope from "../ui/primitives/overlays/focus-scope.stories";
 import * as primitivesModal from "../ui/primitives/overlays/modal/modal.stories";
 import * as primitivesOverlayLayer from "../ui/primitives/overlays/overlay-layer.stories";
@@ -241,8 +242,10 @@ const MODULES = {
   "ui/primitives/navigation/navigation-progress.stories.ts":
     primitivesNavigationProgress,
   "ui/primitives/overlays/dialog/dialog.stories.tsx": primitivesDialog,
-  "ui/primitives/overlays/dialog/status-dialog.stories.tsx":
-    primitivesStatusDialog,
+  "ui/primitives/overlays/dialog/dialog-frame.stories.tsx":
+    primitivesDialogFrame,
+  "components/blocking-status/ui/status-dialog.stories.tsx":
+    componentsBlockingStatusDialog,
   "ui/primitives/overlays/modal/modal.stories.tsx": primitivesModal,
   "ui/primitives/overlays/focus-scope.stories.tsx": primitivesFocusScope,
   "ui/primitives/overlays/overlay-layer.stories.tsx": primitivesOverlayLayer,

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 
-import { StatusDialog } from "@analemma/ui/primitives/overlays";
+import { StatusDialog } from "@/components/blocking-status/ui/status-dialog";
 
 /** `OpenStatusDialog` に渡す値。 */
 type OpenStatusDialogProps = {
@@ -29,7 +29,7 @@ const OpenStatusDialog = ({
 };
 
 const meta = {
-  title: "primitives/StatusDialog",
+  title: "components/blocking-status/StatusDialog",
   component: OpenStatusDialog,
   args: { title: "ページモジュールを保存しています", status: "pending" },
 } satisfies Meta<typeof OpenStatusDialog>;
