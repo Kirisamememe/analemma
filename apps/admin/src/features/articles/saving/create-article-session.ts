@@ -1,12 +1,12 @@
 import { type SaveTimer, createSaveScheduler } from "./create-save-scheduler";
-import {
-  type SavePlace,
-  type SaveStatusStore,
-  createSaveStatusStore,
-} from "./save-status";
+import type { SavePlace, SaveStatus } from "./save-status";
 
 import type { ArticleContent } from "@/features/articles/logic/article-content";
 import type { DraftWrite } from "@/features/articles/queries/save-draft";
+import {
+  type ValueStore,
+  createValueStore,
+} from "@/features/articles/value-store";
 import type { LocalWrite } from "@/local-store/local-table";
 
 /** ブラウザに残す書きかけが元にしたもの。 */
@@ -57,7 +57,7 @@ type Options = {
 /** 1つの記事の書きかけを保存する、編集の作業。 */
 export type ArticleSession = {
   /** 保存の状態。 */
-  readonly status: SaveStatusStore;
+  readonly status: ValueStore<SaveStatus>;
   /** 書きかけが変わったことを知らせる。 */
   readonly touch: () => void;
   /** 待っている保存をすぐに行い、終わるまで待つ。 */
@@ -88,7 +88,7 @@ export const createArticleSession = ({
   let isStale = false;
   let source: ContentSource | undefined;
 
-  const status = createSaveStatusStore(
+  const status = createValueStore<SaveStatus>(
     restoredAt === null
       ? { phase: "Idle", place: "server", lastSavedAt: openedAt } // 開いた記事が server に保存された日時から出す
       : { phase: "Idle", place: "browser", lastSavedAt: restoredAt },
@@ -125,7 +125,7 @@ export const createArticleSession = ({
 
     const { read, onSaved } = source;
     const content = read();
-    const before = status.get();
+    const before = status.store.get();
 
     status.set({ phase: "Saving", place, lastSavedAt: before.lastSavedAt });
 
@@ -160,7 +160,7 @@ export const createArticleSession = ({
   };
 
   return {
-    status,
+    status: status.store,
     touch: scheduler.touch,
     flush: scheduler.flush,
     connect: (next) => {
