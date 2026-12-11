@@ -9,7 +9,7 @@ export { type ListBoxOption, ListBoxPopover } from "./popover/list-box-popover";
 export { OverlayLayer } from "./overlay-layer";
 export { Popover } from "./popover/popover";
 export { ToastProvider } from "./toast/toast";
-export { createToastController } from "./toast/logic/toast-controller";
+export { createToastStore, type ToastStore } from "./toast/toast-store";
 export { Tooltip } from "./tooltip";
 export { useToast } from "./toast/hooks/use-toast";
 export type {

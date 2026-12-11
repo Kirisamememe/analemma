@@ -9,14 +9,13 @@ import {
 import { flushSync } from "react-dom";
 
 import { Icon } from "@analemma/ui/primitives/graphics";
+import { ToastContext } from "@analemma/ui/primitives/overlays/toast/toast-context";
 import {
-  attachToastQueue,
-  createToastController,
-} from "@analemma/ui/primitives/overlays/toast/logic/toast-controller";
-import {
-  ToastContext,
-  type ToastController,
-} from "@analemma/ui/primitives/overlays/toast/toast-context";
+  createToastStore,
+  readToastQueue,
+  registerToastScheduler,
+  type ToastStore,
+} from "@analemma/ui/primitives/overlays/toast/toast-store";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
@@ -55,8 +54,8 @@ const toastStyle = tv({
 type Props = {
   /** 知らせを閉じるボタンの、アクセシブルな名前。 */
   closeLabel: string;
-  /** 外部から共有する Toast の操作窓口。 */
-  controller?: ToastController | undefined;
+  /** 外部から共有する Toast のストア。 */
+  store?: ToastStore | undefined;
   /** Provider の下に描く中身。 */
   children: ReactNode;
 };
@@ -70,19 +69,21 @@ const scheduleToastUpdate = (apply: () => void): void => {
   });
 };
 
+registerToastScheduler(scheduleToastUpdate);
+
 /** Toast の queue と region を持つ Provider。 */
 export const ToastProvider = ({
   closeLabel,
-  controller: externalController,
+  store: externalStore,
   children,
 }: Props): ReactNode => {
-  const [defaultController] = useState(createToastController);
-  const controller = externalController ?? defaultController;
-  const queue = attachToastQueue(controller, scheduleToastUpdate);
+  const [defaultStore] = useState(() => createToastStore());
+  const store = externalStore ?? defaultStore;
+  const queue = readToastQueue(store);
   const { region } = toastStyle();
 
   return (
-    <ToastContext value={controller}>
+    <ToastContext value={store.controller}>
       {children}
       <AriaToastRegion className={region()} queue={queue}>
         {({ toast }) => {

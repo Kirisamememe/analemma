@@ -1,7 +1,17 @@
-import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "bun:test";
 
+import { App } from "@/app";
+import { createI18n } from "@/i18n/create-i18n";
+import { createTestApp } from "@/testing/create-test-app";
 import { createPasskeyRoutes } from "@/testing/fake-routes/create-passkey-routes";
 import { renderApp } from "@/testing/render-app";
 
@@ -64,7 +74,7 @@ describe("画面遷移時の失敗 Toast クローズ", () => {
     expect(screen.getByText("パスキーの名前を変更しました。")).toBeDefined();
   });
 
-  test("同じパスのまま検索パラメータだけが変わっても失敗の Toast は残し、別パスへ移ると閉じる", async () => {
+  test("大文字や末尾スラッシュを含む同一パス上で検索パラメータを変えても失敗の Toast は残し、別パスへ移ると閉じる", async () => {
     const server = createPasskeyRoutes([]);
 
     server.replyNext("admin/session/logOut", () => ({
@@ -72,27 +82,29 @@ describe("画面遷移時の失敗 Toast クローズ", () => {
       defined: false,
     }));
 
-    const { history } = renderApp({ path: "/security", routes: server.routes });
+    const { router, queryClient } = createTestApp({
+      path: "/SECURITY/",
+      routes: server.routes,
+    });
+
+    render(
+      <App i18n={createI18n("ja")} queryClient={queryClient} router={router} />,
+    );
 
     await failLogOut();
 
-    history.push("/security?filter=1");
-    await new Promise((resolve) => {
-      setTimeout(resolve, 50);
+    await act(async () => {
+      await router.navigate({ href: "/security?filter=1" });
     });
 
-    expect(history.location.search).toBe("?filter=1");
     expect(
       screen.getByText("ログアウトできませんでした。もう一度試してください。"),
     ).toBeDefined();
 
-    const sidebar = within(screen.getByRole("complementary"));
+    await act(async () => {
+      await router.navigate({ href: "/" });
+    });
 
-    await userEvent.click(sidebar.getByRole("link", { name: "ホーム" }));
-
-    const main = within(await screen.findByRole("main"));
-
-    expect(await main.findByRole("heading", { name: "ホーム" })).toBeDefined();
     await waitFor(() => {
       expect(
         screen.queryByText(

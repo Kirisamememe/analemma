@@ -7,8 +7,8 @@ import {
 } from "@tanstack/react-router";
 
 import {
-  createToastController,
-  type ToastController,
+  createToastStore,
+  type ToastStore,
 } from "@analemma/ui/primitives/overlays";
 
 import type { ApiClient } from "@/api/api-types";
@@ -54,8 +54,8 @@ export type AppContext = {
 type RouterContext = AppContext & {
   /** server の状態を持つ query client。 */
   readonly queryClient: QueryClient;
-  /** 画面遷移をまたいで操作する Toast の窓口。 */
-  readonly toast: ToastController;
+  /** 画面遷移の購読と Provider で共有する Toast のストア。 */
+  readonly toastStore: ToastStore;
   /** 画像一覧で開いた画像と、開く前のスクロール位置。 */
   readonly imageListPosition: {
     /** 一覧に戻ったときの表示位置。 */
@@ -230,7 +230,7 @@ const createAppRouter = ({
   history,
   ...context
 }: AppDependencies &
-  Pick<RouterContext, "queryClient" | "imageListPosition" | "toast">) =>
+  Pick<RouterContext, "queryClient" | "imageListPosition" | "toastStore">) =>
   createRouter({ routeTree, history, context });
 
 /** 管理画面の router。 */
@@ -244,7 +244,7 @@ export type AppParts = {
   readonly queryClient: QueryClient;
 };
 
-const imagePath = (pathname: string): string =>
+const normalizePathname = (pathname: string): string =>
   pathname.toLowerCase().replace(/\/+$/v, "");
 
 const inImages = (pathname: string): boolean =>
@@ -269,13 +269,13 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
   });
 
   const imageListPosition: RouterContext["imageListPosition"] = {};
-  const toast = createToastController();
+  const toastStore = createToastStore();
 
   const router = createAppRouter({
     ...dependencies,
     queryClient,
     imageListPosition,
-    toast,
+    toastStore,
   });
 
   queryClient.setQueryDefaults(IMAGES_QUERY_KEY, {
@@ -286,11 +286,11 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
     gcTime: Infinity,
   });
   router.subscribe("onBeforeNavigate", ({ fromLocation, toLocation }) => {
-    const target = imagePath(toLocation.pathname);
+    const target = normalizePathname(toLocation.pathname);
 
     if (
       fromLocation !== undefined &&
-      imagePath(fromLocation.pathname) === "/images" &&
+      normalizePathname(fromLocation.pathname) === "/images" &&
       target.startsWith("/images/")
     ) {
       const links = document.querySelectorAll<HTMLAnchorElement>(
@@ -298,7 +298,7 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
       );
 
       const index = Array.from(links).findIndex(
-        (link) => imagePath(link.pathname) === target,
+        (link) => normalizePathname(link.pathname) === target,
       );
 
       imageListPosition.current = {
@@ -311,14 +311,14 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
   router.subscribe("onResolved", ({ fromLocation, toLocation }) => {
     if (fromLocation === undefined) return;
 
-    if (fromLocation.pathname !== toLocation.pathname) {
-      toast.closeAll({ tone: "danger" });
+    const fromPath = normalizePathname(fromLocation.pathname);
+    const toPath = normalizePathname(toLocation.pathname);
+
+    if (fromPath !== toPath) {
+      toastStore.controller.closeAll({ tone: "danger" });
     }
 
-    if (
-      inImages(imagePath(fromLocation.pathname)) &&
-      !inImages(imagePath(toLocation.pathname))
-    ) {
+    if (inImages(fromPath) && !inImages(toPath)) {
       delete imageListPosition.current;
       queryClient.removeQueries({ queryKey: IMAGES_QUERY_KEY });
     }

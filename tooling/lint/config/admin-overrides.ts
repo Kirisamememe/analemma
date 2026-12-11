@@ -230,6 +230,7 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
             "features/page-modules/editor/create-editor-values.ts",
             "features/images/upload/upload-value.ts",
             "ui/primitives/form-fields/focus-first-invalid-field.ts",
+            "ui/primitives/overlays/toast/toast-store.ts",
           ],
         },
       ],

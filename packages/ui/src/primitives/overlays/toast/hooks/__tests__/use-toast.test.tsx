@@ -3,8 +3,8 @@ import { afterEach, describe, expect, test } from "bun:test";
 import type { ReactNode } from "react";
 
 import { useToast } from "@analemma/ui/primitives/overlays/toast/hooks/use-toast";
-import { createToastController } from "@analemma/ui/primitives/overlays/toast/logic/toast-controller";
 import { ToastProvider } from "@analemma/ui/primitives/overlays/toast/toast";
+import { createToastStore } from "@analemma/ui/primitives/overlays/toast/toast-store";
 
 type WrapperProps = {
   /** 描く部品。 */
@@ -186,22 +186,22 @@ describe("useToast", () => {
     expect(result.current.closeAll).toBe(first.closeAll);
   });
 
-  test("createToastController で作った窓口を外部から渡すと、ツリーの外からも同じ Toast を操作できる", () => {
-    const controller = createToastController();
+  test("createToastStore で作ったストアを外部から渡すと、ツリーの外からも同じ Toast を操作できる", () => {
+    const store = createToastStore();
 
     const wrapper = ({ children }: WrapperProps): ReactNode => (
-      <ToastProvider closeLabel="閉じる" controller={controller}>
+      <ToastProvider closeLabel="閉じる" store={store}>
         {children}
       </ToastProvider>
     );
 
     const { result } = renderHook(useToast, { wrapper });
 
-    expect(result.current).toBe(controller);
+    expect(result.current).toBe(store.controller);
 
     act(() => {
       result.current.show({ tone: "success", message: "保存しました。" });
-      controller.show({
+      store.controller.show({
         id: "save",
         tone: "danger",
         message: "保存できませんでした。",
@@ -213,30 +213,12 @@ describe("useToast", () => {
     ).toEqual(["保存できませんでした。", "保存しました。"]);
 
     act(() => {
-      controller.closeAll({ tone: "danger" });
+      store.controller.closeAll({ tone: "danger" });
     });
 
     expect(
       screen.getAllByRole("alert").map((toast) => toast.textContent),
     ).toEqual(["保存しました。"]);
-  });
-
-  test("createToastController 以外で作った controller を渡すと throw する", () => {
-    const fakeController = {
-      show: () => () => undefined,
-      close: () => undefined,
-      closeAll: () => undefined,
-    };
-
-    const wrapper = ({ children }: WrapperProps): ReactNode => (
-      <ToastProvider closeLabel="閉じる" controller={fakeController}>
-        {children}
-      </ToastProvider>
-    );
-
-    expect(() => renderHook(useToast, { wrapper })).toThrow(
-      "ToastProvider の controller には createToastController の返り値を渡してください。",
-    );
   });
 
   test("ToastProvider の外で呼ぶと、ToastProvider の中で呼ぶように伝えて throw する", () => {
