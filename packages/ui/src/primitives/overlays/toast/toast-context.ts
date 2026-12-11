@@ -12,6 +12,12 @@ export type ToastMessage = {
   readonly duration?: number | null | undefined;
 };
 
+/** 一括クローズの対象を絞る条件。 */
+export type ToastFilter = {
+  /** 閉じる知らせの用途。 */
+  readonly tone?: ToastMessage["tone"] | undefined;
+};
+
 /** 出した Toast を閉じる関数。 */
 type CloseToast = () => void;
 
@@ -21,6 +27,8 @@ export type ToastController = {
   readonly show: (message: ToastMessage) => CloseToast;
   /** 指定した ID の Toast を閉じる関数。 */
   readonly close: (id: string) => void;
+  /** 表示中の Toast をまとめて閉じる関数。 */
+  readonly closeAll: (filter?: ToastFilter) => void;
 };
 
 export const ToastContext = createContext<ToastController | undefined>(
