@@ -2,8 +2,7 @@ import { useMatchRoute, useRouter } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { NavLinkProps } from "@analemma/ui/primitives/navigation";
-
+import type { NavLinkProps } from "@/components/shell/ui/nav/nav-link";
 import { SideNav } from "@/components/shell/ui/side-nav";
 import { LocaleSelect, ThemeSelect } from "@/features/preferences";
 import { LogOutButton, useLogOut } from "@/features/session";

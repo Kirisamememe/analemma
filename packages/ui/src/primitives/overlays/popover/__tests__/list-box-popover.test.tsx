@@ -1,10 +1,18 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "bun:test";
+import type { ReactNode } from "react";
 
-import { SelectInput } from "@analemma/ui/primitives/form-fields/choices/select/select-input";
-import { NavSelect } from "@analemma/ui/primitives/navigation/nav-select";
-import type { ListBoxOption } from "@analemma/ui/primitives/overlays/popover/list-box-popover";
+import { ButtonBase } from "@analemma/ui/primitives/button";
+import {
+  SelectInput,
+  SelectRoot,
+  SelectValue,
+} from "@analemma/ui/primitives/form-fields";
+import {
+  type ListBoxOption,
+  ListBoxPopover,
+} from "@analemma/ui/primitives/overlays";
 
 afterEach(cleanup);
 
@@ -19,6 +27,28 @@ const openList = async (): Promise<HTMLElement> => {
 
   return screen.findByRole("listbox", { name: "言語" });
 };
+
+/** 見本の Select に渡す値。 */
+type ComposedSelectProps = {
+  /** Popover を Select 要素の内側に描くか。 */
+  containPortal?: boolean;
+};
+
+const ComposedSelect = ({
+  containPortal = false,
+}: ComposedSelectProps): ReactNode => (
+  <SelectRoot
+    aria-label="言語"
+    containPortal={containPortal}
+    isRequired
+    value="ja"
+  >
+    <ButtonBase>
+      <SelectValue>日本語</SelectValue>
+    </ButtonBase>
+    <ListBoxPopover heading="言語" options={LANGUAGES} placement="top" />
+  </SelectRoot>
+);
 
 describe("ListBoxPopover", () => {
   test("選んでいる選択肢だけを、選んだ状態として伝える", async () => {
@@ -43,15 +73,7 @@ describe("ListBoxPopover", () => {
   });
 
   test("見出しを渡す部品では一覧の上に見出しを出し、渡さない部品では出さない", async () => {
-    render(
-      <NavSelect
-        icon="languages"
-        label="言語"
-        onChange={() => {}}
-        options={LANGUAGES}
-        value="ja"
-      />,
-    );
+    render(<ComposedSelect />);
     await openList();
 
     expect(screen.getByText("言語", { selector: "p" })).toBeDefined();
@@ -73,15 +95,7 @@ describe("ListBoxPopover", () => {
   });
 
   test("ラベルの言語を渡した選択肢は、その言語の文として描く", async () => {
-    render(
-      <NavSelect
-        icon="languages"
-        label="言語"
-        onChange={() => {}}
-        options={LANGUAGES}
-        value="ja"
-      />,
-    );
+    render(<ComposedSelect />);
 
     const list = await openList();
 
@@ -90,5 +104,13 @@ describe("ListBoxPopover", () => {
         ({ label }) => within(list).getByRole("option", { name: label }).lang,
       ),
     ).toEqual(["en", "ja", "zh-Hans"]);
+  });
+
+  test("containPortal を渡すと一覧を Select の内側に描く", async () => {
+    const { container } = render(<ComposedSelect containPortal />);
+
+    const list = await openList();
+
+    expect(container.contains(list)).toBe(true);
   });
 });

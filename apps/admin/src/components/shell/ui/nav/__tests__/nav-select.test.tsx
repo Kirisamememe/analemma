@@ -8,7 +8,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, mock, test } from "bun:test";
 
-import { NavSelect } from "@analemma/ui/primitives/navigation/nav-select";
+import { NavSelect } from "@/components/shell/ui/nav/nav-select";
 
 afterEach(cleanup);
 
@@ -65,6 +65,30 @@ describe("NavSelect", () => {
     await waitFor(() => {
       expect(screen.queryByRole("listbox")).toBeNull();
     });
+  });
+
+  test("今の値を選び直したときも、その値を知らせる", async () => {
+    const onChange = mock<(value: string) => void>();
+
+    render(
+      <NavSelect
+        icon="languages"
+        label="言語"
+        onChange={onChange}
+        options={LANGUAGES}
+        value="ja"
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: /言語/v }));
+
+    const list = await screen.findByRole("listbox", { name: "言語" });
+
+    await userEvent.click(
+      within(list).getByRole("option", { name: "日本語", selected: true }),
+    );
+
+    expect(onChange.mock.calls).toEqual([["ja"]]);
   });
 
   test("Tab で行に移って Enter で一覧を開き、Escape で閉じると行に focus を戻す", async () => {

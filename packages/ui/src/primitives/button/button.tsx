@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from "react";
-import { Button as AriaButton, ProgressBar } from "react-aria-components";
+import { Button as AriaButton } from "react-aria-components";
 
 import type { ClassName } from "@analemma/ui/merge";
 import { Icon, type IconName, Spinner } from "@analemma/ui/primitives/graphics";
@@ -197,13 +197,7 @@ export const Button = ({
       {...attributes}
     >
       {shownPendingLabel !== undefined && (
-        <ProgressBar
-          aria-label={shownPendingLabel}
-          className={style.progress()}
-          isIndeterminate
-        >
-          <Spinner />
-        </ProgressBar>
+        <Spinner className={style.progress()} label={shownPendingLabel} />
       )}
       <span className={style.face()}>
         {iconOnly && <Icon name={icon} weight={iconWeight} />}

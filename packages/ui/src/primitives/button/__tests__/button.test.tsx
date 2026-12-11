@@ -1,8 +1,9 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "bun:test";
+import { createRef } from "react";
 
-import { Button } from "@analemma/ui/primitives/button";
+import { Button, ButtonBase } from "@analemma/ui/primitives/button";
 
 afterEach(cleanup);
 
@@ -123,5 +124,46 @@ describe("Button", () => {
     expect(button.textContent).toBe("画像を追加");
     await userEvent.click(button);
     expect(counter.count()).toBe(1);
+  });
+});
+
+describe("ButtonBase", () => {
+  test("押すと onPress を呼び、ref を button 要素へ渡す", async () => {
+    const counter = countPresses();
+    const ref = createRef<HTMLButtonElement>();
+
+    render(
+      <ButtonBase onPress={counter.onPress} ref={ref}>
+        実行
+      </ButtonBase>,
+    );
+
+    const button = screen.getByRole("button", { name: "実行" });
+
+    expect(ref.current === button).toBe(true);
+    await userEvent.click(button);
+    expect(counter.count()).toBe(1);
+  });
+
+  test("送信中や無効のときは、押しても onPress を呼ばない", async () => {
+    const counter = countPresses();
+
+    const { rerender } = render(
+      <ButtonBase isPending onPress={counter.onPress}>
+        実行
+      </ButtonBase>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "実行" }));
+    expect(counter.count()).toBe(0);
+
+    rerender(
+      <ButtonBase isDisabled onPress={counter.onPress}>
+        実行
+      </ButtonBase>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "実行" }));
+    expect(counter.count()).toBe(0);
   });
 });

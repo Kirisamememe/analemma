@@ -3,11 +3,12 @@ import { type ReactNode, useState } from "react";
 
 import { VStack } from "@analemma/ui/layout";
 import type { IconName } from "@analemma/ui/primitives/graphics";
-import { NavButton } from "@analemma/ui/primitives/navigation/nav-button";
+
+import { NavButton } from "@/components/shell/ui/nav/nav-button";
 import {
   NavSelect,
   type NavSelectOption,
-} from "@analemma/ui/primitives/navigation/nav-select";
+} from "@/components/shell/ui/nav/nav-select";
 
 const LANGUAGES: readonly NavSelectOption<string>[] = [
   { value: "en", label: "English", lang: "en" },
@@ -64,7 +65,7 @@ const ThemeSelect = ({ initial }: DemoProps): ReactNode => {
 };
 
 const meta = {
-  title: "primitives/NavSelect",
+  title: "components/shell/NavSelect",
   parameters: { stage: "fill" },
 } satisfies Meta;
 

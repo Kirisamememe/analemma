@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { VStack } from "@analemma/ui/layout";
-import { NavButton } from "@analemma/ui/primitives/navigation/nav-button";
-import { NavLink } from "@analemma/ui/primitives/navigation/nav-link";
+
+import { NavButton } from "@/components/shell/ui/nav/nav-button";
+import { NavLink } from "@/components/shell/ui/nav/nav-link";
 
 const meta = {
-  title: "primitives/NavItem",
+  title: "components/shell/NavItem",
   parameters: { stage: "fill" },
 } satisfies Meta;
 

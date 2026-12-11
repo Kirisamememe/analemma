@@ -1,16 +1,13 @@
-import { type ReactNode, useRef } from "react";
-import { UNSAFE_PortalProvider as UnsafePortalProvider } from "react-aria";
-import {
-  Button as AriaButton,
-  Select as AriaSelect,
-  SelectValue,
-} from "react-aria-components";
+import type { ReactNode } from "react";
 
-import { type ClassName, merge } from "@analemma/ui/merge";
+import { HStack } from "@analemma/ui/layout";
+import { ButtonBase } from "@analemma/ui/primitives/button";
+import { SelectRoot, SelectValue } from "@analemma/ui/primitives/form-fields";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
-import { navItem } from "@analemma/ui/primitives/navigation/nav-item-style";
 import { ListBoxPopover } from "@analemma/ui/primitives/overlays";
-import { typography } from "@analemma/ui/typography";
+import { Text } from "@analemma/ui/typography";
+
+import { navItem } from "./nav-item-style";
 
 /** ナビの選択肢の1つ。 */
 export type NavSelectOption<Value extends string> = {
@@ -36,8 +33,6 @@ type Props<Value extends string> = {
   value: Value;
   /** 選び直したときに呼ぶ関数。 */
   onChange: (value: Value) => void;
-  /** 外から足すクラス名。 */
-  className?: ClassName | undefined;
 };
 
 /** ナビに置く、今の値を出し、押すと上に選択肢の一覧を開く行。 */
@@ -47,51 +42,45 @@ export const NavSelect = <Value extends string>({
   options,
   value,
   onChange,
-  className,
 }: Props<Value>): ReactNode => {
-  const selectRef = useRef<HTMLDivElement>(null);
   const selected = options.find((option) => option.value === value);
 
-  const select = (key: string | number | null): void => {
+  const select = (key: string | null): void => {
     const next = options.find((option) => option.value === key);
 
     if (next !== undefined) onChange(next.value);
   };
 
   return (
-    <AriaSelect
-      ref={selectRef}
-      className={merge("group/nav-select", className)}
+    <SelectRoot
       aria-label={label}
+      className="group/nav-select"
+      containPortal
+      isRequired
       onChange={select}
       value={value}
     >
-      <AriaButton
-        className={navItem({
-          opensList: true,
-          className: typography({ role: "body" }),
-        })}
-      >
-        <Icon name={icon} />
-        <SelectValue className="min-w-0 truncate">
-          <span lang={selected?.lang}>{selected?.label}</span>
-        </SelectValue>
-        <span className="ml-auto flex">
-          <Icon name="chevrons-up-down" />
-        </span>
-      </AriaButton>
-      <UnsafePortalProvider getContainer={() => selectRef.current}>
-        <ListBoxPopover
-          heading={label}
-          onOptionPress={(key) => {
-            if (key === value) {
-              onChange(value);
-            }
-          }}
-          options={options}
-          placement="top"
-        />
-      </UnsafePortalProvider>
-    </AriaSelect>
+      <ButtonBase className={navItem({ opensList: true })}>
+        <HStack align="center" className="h-full" gap={2} wrap={false}>
+          <Icon name={icon} />
+          <SelectValue>
+            <Text as="span" lang={selected?.lang} truncate variant="body">
+              {selected?.label}
+            </Text>
+          </SelectValue>
+          <Icon className="ml-auto shrink-0" name="chevrons-up-down" />
+        </HStack>
+      </ButtonBase>
+      <ListBoxPopover
+        heading={label}
+        onOptionPress={(key) => {
+          if (key === value) {
+            onChange(value);
+          }
+        }}
+        options={options}
+        placement="top"
+      />
+    </SelectRoot>
   );
 };

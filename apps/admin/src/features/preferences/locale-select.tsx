@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
-import { NavSelect } from "@analemma/ui/primitives/navigation";
-
+import { NavSelect } from "@/components/shell/ui/nav/nav-select";
 import { LOCALES, localeName } from "@/i18n/locales";
 import { useChangeLocale } from "@/i18n/use-change-locale";
 import { useLocale, useTranslate } from "@/i18n/use-translate";

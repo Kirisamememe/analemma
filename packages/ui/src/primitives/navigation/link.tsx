@@ -32,8 +32,12 @@ export type LinkProps = {
   "aria-label"?: string | undefined;
   /** リンクの説明を持つ要素の ID。 */
   "aria-describedby"?: string | undefined;
+  /** 今いる場所を示すリンクか。 */
+  "aria-current"?: "page" | boolean | undefined;
   /** 行き先。 */
   href: string;
+  /** 押したときに呼ぶ関数。 */
+  onPress?: (() => void) | undefined;
   /** 取得を待つ間も focus を保つリンクの移動方法。 */
   navigation?: {
     /** 一時的に移動できないか。 */
@@ -55,8 +59,10 @@ export type LinkProps = {
 export const Link = ({
   href,
   navigation,
+  onPress,
   "aria-label": ariaLabel,
   "aria-describedby": describedBy,
+  "aria-current": ariaCurrent,
   variant = "inline",
   children,
   ref,
@@ -76,11 +82,13 @@ export const Link = ({
       }
 
       event.preventDefault();
+      onPress?.();
       navigation.open();
     };
 
     return (
       <a
+        aria-current={ariaCurrent}
         aria-describedby={describedBy}
         aria-disabled={navigation.disabled || undefined}
         aria-label={ariaLabel}
@@ -107,6 +115,14 @@ export const Link = ({
   const aria = {
     ...(ariaLabel === undefined ? {} : { "aria-label": ariaLabel }),
     ...(describedBy === undefined ? {} : { "aria-describedby": describedBy }),
+    ...(ariaCurrent === undefined ? {} : { "aria-current": ariaCurrent }),
+    ...(onPress === undefined
+      ? {}
+      : {
+          onPress: () => {
+            onPress();
+          },
+        }),
   };
 
   return (
