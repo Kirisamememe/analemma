@@ -111,6 +111,8 @@ const updateArticle = async (
     title,
   }: ExistingArticleSave,
 ): Promise<ArticleRow> => {
+  const advancedAt = sql`greatest(${now}::timestamptz, ${article.updatedAt} + interval '1 millisecond')`; // 同じ日時の版が2つあると、前の版を元にした保存を断れない
+
   const [row] = await db
     .update(article)
     .set({
@@ -127,7 +129,7 @@ const updateArticle = async (
           or ${article.coverImageId} is distinct from ${coverImageId}::uuid
           or ${article.summary} is distinct from ${summary}::text
           or ${article.body} is distinct from ${body}
-        then ${now}::timestamptz
+        then ${advancedAt}
         else ${article.updatedAt}
       end`,
     })

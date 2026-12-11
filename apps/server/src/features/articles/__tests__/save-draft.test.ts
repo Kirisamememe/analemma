@@ -217,3 +217,52 @@ test("元にした後に書き換わった下書きへの保存を STALE で断�
     updatedAt: "2026-12-01T02:00:00.000Z",
   });
 });
+
+test("時計が進まないうちに書き換えても、前の版を元にした保存を STALE で断ること", async () => {
+  await using server = await createTestClient(); // 時計は止まったまま
+  await signInAsAdmin(server);
+  const { articles } = server.client.admin;
+
+  const created = await articles.create(articleInput({ body: "開いた本文" }));
+
+  const written = await articles.saveDraft({
+    id: created.id,
+    ...articleInput({ body: "後から開いたタブの本文" }),
+    baseUpdatedAt: created.updatedAt,
+  });
+
+  expect(Date.parse(written.updatedAt)).toBeGreaterThan(
+    Date.parse(created.updatedAt),
+  );
+  expect(
+    await catchErrorCode(
+      articles.saveDraft({
+        id: created.id,
+        ...articleInput({ body: "放っておいたタブの本文" }),
+        baseUpdatedAt: created.updatedAt,
+      }),
+    ),
+  ).toBe("STALE");
+  expect(await articles.get({ id: created.id })).toEqual(written);
+});
+
+test("時計が戻っても、書き換えた下書きの最終更新日時を前の版より後にすること", async () => {
+  const { clock, set } = makeClock(new Date("2026-12-01T01:00:00.000Z"));
+  await using server = await createTestClient({ clock });
+  await signInAsAdmin(server);
+  const { articles } = server.client.admin;
+
+  const created = await articles.create(articleInput({ body: "開いた本文" }));
+
+  set(new Date("2026-12-01T00:00:00.000Z"));
+
+  const written = await articles.saveDraft({
+    id: created.id,
+    ...articleInput({ body: "時計が戻った後の本文" }),
+    baseUpdatedAt: created.updatedAt,
+  });
+
+  expect(Date.parse(written.updatedAt)).toBeGreaterThan(
+    Date.parse(created.updatedAt),
+  );
+});
