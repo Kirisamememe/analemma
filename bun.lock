@@ -234,6 +234,7 @@
   },
   "patchedDependencies": {
     "@codemirror/view@6.44.2": "patches/@codemirror%2Fview@6.44.2.patch",
+    "eslint-plugin-better-tailwindcss@4.11.0": "patches/eslint-plugin-better-tailwindcss@4.11.0.patch",
   },
   "packages": {
     "@adobe/css-tools": ["@adobe/css-tools@4.5.0", "", {}, "sha512-6OzddxPio9UiWTCemp4N8cYLV2ZN1ncRnV1cVGtve7dhPOtRkleRyx32GQCYSwDYgaHU3USMm84tNsvKzRCa1Q=="],

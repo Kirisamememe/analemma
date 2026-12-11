@@ -1,6 +1,9 @@
 /** class を渡す属性と、受け取る props の名前。 */
 export const CLASS_ATTRIBUTE = /^(?:class|className|.+ClassName)$/v;
 
+/** tv で作った関数と slots に渡す、class の option の名前。 */
+export const CLASS_OPTION = /^class(?:Name)?$/v;
+
 /** オブジェクトのプロパティの名前(計算する名前なら undefined)。 */
 export const propertyKey = (property) => {
   if (property.type !== "Property" || property.computed) {
@@ -39,4 +42,13 @@ export const bindingOf = (identifier, context) => {
   return definition === undefined
     ? undefined
     : { variable: found.variable, definition };
+};
+
+/** 識別子が指す、同じファイルの const の宣言子。 */
+export const constDeclarator = (identifier, context) => {
+  const definition = bindingOf(identifier, context)?.definition;
+
+  return definition?.type === "Variable" && definition.parent.kind === "const"
+    ? definition.node
+    : undefined;
 };
