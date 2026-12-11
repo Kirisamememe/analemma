@@ -68,13 +68,27 @@ export const articles = {
     .input(byId.extend(articleContent.shape))
     .output(articleDetail),
   saveDraft: adminAccess
-    .errors({ NOT_FOUND: { status: 404 }, NOT_DRAFT: { status: 409 } })
+    .errors({
+      NOT_FOUND: { status: 404 },
+      NOT_DRAFT: { status: 409 },
+      STALE: { status: 409 },
+    })
     .route({
       method: "POST",
       path: "/admin/articles/save-draft",
-      summary: "下書きの内容を保存する(下書きでなくなった記事は書き換えない)",
+      summary:
+        "下書きの内容を保存する(下書きでなくなった記事と、元にした後に書き換わった記事は書き換えない)",
     })
-    .input(byId.extend(articleContent.shape))
+    .input(
+      byId.extend({
+        ...articleContent.shape,
+        baseUpdatedAt: z.iso
+          .datetime({ offset: true })
+          .describe(
+            "保存する内容が元にした、記事の最終更新日時。記事の今の最終更新日時と違えば、保存を断る。",
+          ),
+      }),
+    )
     .output(draftArticleDetail),
   publish: listing
     .route({

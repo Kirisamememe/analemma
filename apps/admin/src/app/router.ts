@@ -20,8 +20,10 @@ import {
 } from "@/features/auth/logic/login-search";
 import type { Authenticator } from "@/features/auth/webauthn";
 import { PAGE_MODULE_KINDS_KEY } from "@/features/page-modules/kinds/queries/kinds-query";
+import type { LocalDatabase } from "@/local-store/local-database";
 import { IMAGES_QUERY_KEY } from "@/queries/images-query";
 import { ArticlesPage } from "@/routes/articles/articles-page";
+import { EditArticlePage } from "@/routes/articles/edit-article-page";
 import { articleSearch } from "@/routes/articles/logic/article-search";
 import { EnrollPage } from "@/routes/auth/enroll-page";
 import { LoginPage } from "@/routes/auth/login-page";
@@ -40,7 +42,7 @@ import { PageModulesPage } from "@/routes/page-modules/page-modules-page";
 import { SecurityPage } from "@/routes/security-page";
 import { TagsPage } from "@/routes/tags/tags-page";
 
-/** 画面が使う、server と認証器の窓口。 */
+/** 画面が使う、server・認証器・ブラウザの中の DB の窓口。 */
 export type AppContext = {
   /** server の API。 */
   readonly api: ApiClient;
@@ -48,6 +50,8 @@ export type AppContext = {
   readonly authenticator: Authenticator;
   /** ログインの最中に、管理用 API を送らせない gate。 */
   readonly gate: AuthGate;
+  /** ブラウザの中の DB。 */
+  readonly localDatabase: LocalDatabase;
 };
 
 /** route が受け取る値。 */
@@ -173,6 +177,13 @@ const articlesRoute = createRoute({
   component: ArticlesPage,
 });
 
+const editArticleRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: "/articles/$id",
+  staticData: { fillsScreen: true },
+  component: EditArticlePage,
+});
+
 const imagesRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: "/images",
@@ -213,6 +224,7 @@ const routeTree = rootRoute.addChildren([
       editPageModuleRoute,
     ]),
     articlesRoute,
+    editArticleRoute,
     imagesRoute,
     tagsRoute,
     securityRoute,
@@ -331,5 +343,10 @@ declare module "@tanstack/react-router" {
   interface Register {
     /** 管理画面の router。 */
     router: AppRouter;
+  }
+
+  interface StaticDataRouteOption {
+    /** 画面を画面の高さに収め、中身が自分でスクロールするか。 */
+    readonly fillsScreen?: boolean;
   }
 }

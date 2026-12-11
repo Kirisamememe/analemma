@@ -66,6 +66,74 @@ test("並び順を選び直すと記事を並べ直し、下書きの棚と絞�
   expect([shelf.mock.calls.length, popover.mock.calls.length]).toEqual(before);
 });
 
+test("「記事を書く」を送っている間、下書きの棚と記事の行を再レンダリングせず、作れたら編集の画面を開く", async () => {
+  const user = userEvent.setup();
+  using shelf = spyOn(shelves, "DraftShelf");
+  using row = spyOn(rows.ArticleRow, "type");
+  const { routes } = createServer();
+  const reply = Promise.withResolvers<undefined>();
+
+  const { history, calls } = renderApp({
+    path: "/articles",
+    routes: {
+      ...routes,
+      "admin/articles/create": async (input) => {
+        await reply.promise;
+
+        return routes["admin/articles/create"](input);
+      },
+    },
+  });
+
+  await screen.findByRole("link", { name: "Idea" });
+  await screen.findByRole("link", { name: "Winter" });
+  const before = [shelf.mock.calls.length, row.mock.calls.length];
+
+  await user.click(screen.getByRole("button", { name: "記事を書く" }));
+  await waitFor(() => {
+    expect(calls).toContain("admin/articles/create");
+  });
+
+  expect([shelf.mock.calls.length, row.mock.calls.length]).toEqual(before);
+
+  reply.resolve(undefined);
+
+  await waitFor(() => {
+    expect(history.location.pathname).toMatch(/^\/articles\/[\da-f\-]{36}$/v);
+  });
+});
+
+test("「記事を書く」の応答の前に一覧を離れたら、作れても、移った先の画面から動かさない", async () => {
+  const user = userEvent.setup();
+  const { routes } = createServer();
+  const reply = Promise.withResolvers<undefined>();
+
+  const { history, queryClient } = renderApp({
+    path: "/articles",
+    routes: {
+      ...routes,
+      "admin/articles/create": async (input) => {
+        await reply.promise;
+
+        return routes["admin/articles/create"](input);
+      },
+    },
+  });
+
+  await user.click(await screen.findByRole("button", { name: "記事を書く" }));
+  await user.click(await screen.findByRole("link", { name: "Winter" }));
+  const opened = history.location.pathname;
+
+  reply.resolve(undefined);
+
+  await waitFor(() => {
+    expect(queryClient.isMutating()).toBe(0);
+  });
+
+  expect(opened).toMatch(/^\/articles\/[\da-f\-]{36}$/v);
+  expect(history.location.pathname).toBe(opened);
+});
+
 test("タグを選ぶと記事を絞り込み、ほかのタグのチップ・下書きの棚・残る記事の行を再レンダリングしない", async () => {
   const user = userEvent.setup();
   using shelf = spyOn(shelves, "DraftShelf");

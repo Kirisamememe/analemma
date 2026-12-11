@@ -6,7 +6,7 @@
 - `TextField` は `TextInput` にラベル・補足・誤りの知らせを結び付ける。関連付けには React Aria Components の slot を使う。単独の呼び出し元は `defaultValue` と `validate` を使える。外から状態を管理するときは `value`・`onChange`・`onBlur`・`errorMessage` を使う。
 - `@/components/forms` の `useAppForm` は TanStack Form の `createFormHook` で部品を登録する。feature は `form.AppField` の中で、field の値の型に合う部品を選ぶ。`field.TextField` は文字列の field の値・変更・blur と、validator が返した文字列の誤りの知らせを `TextField` に渡す。
 - 入力欄が出す決まった文言(「必須」と「任意」、Select の placeholder と「選択なし」、日付が未完のときの知らせ、数値の増減のボタンの名前)は、`field.*` の部品が訳から引いて、デザインシステム(`packages/ui`)の入力欄に渡す。feature は `isRequired` を渡すだけでよい。`field.*` の部品は、Checkbox を除いて、`isRequired` が `true` でない欄に「任意」を渡す。デザインシステムの入力欄を直に使う部品(パスキーの名前の入力欄など)は、自分で文言を渡す。
-- 日付の一部入力や数値の確定前入力のように TanStack Form の確定値に反映されない途中入力は、`DateField`・`NumberField` の `onUncommittedChange` から `UncommittedInputStore`(`useUncommittedInputStore`)へ報告し、`form.Form` の `uncommittedInputs` でフォーム全体から参照・購読できるようにする。DOM 属性や `MutationObserver` に依存せず、ほかのフォームでも同じ仕組みを使える(`DateSegments`・`NumberInput` では React Aria Components の `forwardRef` 経由でも確実に解除できるよう、`null` を受けたときに `false` を通知する)。
+- 日付の一部入力や数値の確定前入力のように TanStack Form の確定値に反映されない途中入力は、`DateField`・`DateTimeField`・`NumberField` の `onUncommittedChange` から `UncommittedInputStore`(`useUncommittedInputStore`)へ報告し、`form.Form` の `uncommittedInputs` でフォーム全体から参照・購読できるようにする。DOM 属性や `MutationObserver` に依存せず、ほかのフォームでも同じ仕組みを使える(`DateSegments`・`NumberInput` では React Aria Components の `forwardRef` 経由でも確実に解除できるよう、`null` を受けたときに `false` を通知する)。
 
 フォームは `form.AppForm` の中に `form.Form` を置いて組む。`form.Form` は、送ったときに `form.handleSubmit` を呼び、送信の検証と `onSubmit` の間は Enter で送り直させない。`onSubmit` が応答を待たずに終わるときは、送っている間を `isPending` で渡す(呼び出し元が別の手段で二重送信を防ぎ、送信中の切り替えでフォーム全体を描き直したくない場合は省ける)。server が断った入力の誤りは、`useServerErrorStore` で作った store を `form.Form` の `serverErrors` に渡し、各入力欄やまとまりが自分の場所の誤りだけを `useServerError` で購読する(`field.*` の入力部品は `useFieldError` の中で購読し、呼び出し元独自の入力欄やまとまりは `useServerError` を直接呼ぶ)。`field.TextField` は React Aria Components の `validationBehavior="aria"` を指定する。必須の状態を伝えながら、ブラウザが送信を先に止めるのを防ぎ、TanStack Form の validator や server の誤りの知らせを入力欄に結び付ける。blur で出た誤りを直した直後の Enter でも、現在の値を検証して送れるように `canSubmitWhenInvalid` を使う。
 
@@ -67,11 +67,11 @@ Dialog の名前の入力(パスキーの追加と名前の変更、トークン
 
 入力や blur で流れる非同期の validator(`onChangeAsync`・`onBlurAsync`)が答えるまでの間は、入力を止めない。止めると、打つたびに入力欄が止まり、続けて打てなくなる。送信のときに検証を流し直すので、送信の途中だけ止めれば、検証した値と `onSubmit` に渡る値はそろう。送信の途中に6種の部品が入力を受け付けないことを試せる story は Storybook のアプリの `components/forms/submitting.stories.tsx` に置く。
 
-## Checkbox、Select、DateField
+## Checkbox、Select、DateField、DateTimeField
 
 `CheckboxInput`・`SelectInput`・`DateInput` は、単独で使うときのアクセシブルな名前を呼び出し元から受け取る。ラベル付きの部品も同じ React Aria Components の root と入力の部品を組み合わせる。Checkbox のラベルはクリックして切り替えられるように CheckboxButton の中に置く。
 
-`field.Checkbox` はチェックを外した値を `false` として渡す。値は boolean だけを受け取る(ページモジュールの真偽値の項目は、いつも値を持つ)。`field.Select` は選択を解除した値を `null` で渡す。任意の Select では `null` のときも「選択なし」を選択中として表示し、その選択肢から矢印キーで移れるようにする。`field.DateField` は入力した日付を `YYYY-MM-DD` で渡す。
+`field.Checkbox` はチェックを外した値を `false` として渡す。値は boolean だけを受け取る(ページモジュールの真偽値の項目は、いつも値を持つ)。`field.Select` は選択を解除した値を `null` で渡す。任意の Select では `null` のときも「選択なし」を選択中として表示し、その選択肢から矢印キーで移れるようにする。`field.DateField` は入力した日付を `YYYY-MM-DD` で渡す。`field.DateTimeField` は、分まで入れた日時を UTC の ISO 8601 で渡す。日付の欄とは値の形が違うので、別の部品にした(`packages/ui/DECISIONS.md` の「日時の入力欄」)。
 
 日付が未完の間は、React Aria Components の確定値に直前の日付が残る。単独の DateInput とラベル付きの DateField は、focus が外れた時点で同じ処理で年・月・日の状態を調べ、未完のときだけ React Aria Components の native の検証で送信を止める。TanStack Form が受け取った誤りは、ほかの入力と同じように表示する。呼び出し元が別の日付を渡したら、前の日付の未完の状態は引き継がない。
 

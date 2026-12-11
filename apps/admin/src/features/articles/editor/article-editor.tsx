@@ -1,0 +1,169 @@
+import { type ReactNode, useState } from "react";
+
+import { Badge } from "@analemma/ui/primitives/badge";
+
+import { ArticleCharacterCount } from "./article-character-count";
+import { ArticleInfoFields } from "./article-info-fields";
+import { ArticleSaveStatus } from "./article-save-status";
+import { SourceWrapControl } from "./source-wrap-control";
+import { FormatControls } from "./toolbar/format-controls";
+
+import { useBodyMount } from "@/features/articles/editor/hooks/use-body-mount";
+import { useInfoForm } from "@/features/articles/editor/hooks/use-info-form";
+import type { ArticleOpening } from "@/features/articles/editor/logic/article-opening";
+import type { OpenBodyEditor } from "@/features/articles/editor/logic/body-editor";
+import { useArticleSession } from "@/features/articles/hooks/use-article-session";
+import type { ArticleDetail } from "@/features/articles/queries/article-query";
+import { ArticleEditorLayout } from "@/features/articles/ui/editor/article-editor-layout";
+import { ArticleInfoPanel } from "@/features/articles/ui/editor/article-info-panel";
+import { ArticleEditorPanes } from "@/features/articles/ui/editor/panes/article-editor-panes";
+import { ArticleEditorStats } from "@/features/articles/ui/editor/panes/article-editor-stats";
+import { SourcePane } from "@/features/articles/ui/editor/panes/source-pane";
+import { WysiwygPane } from "@/features/articles/ui/editor/panes/wysiwyg-pane";
+import { ArticleEditorToolbar } from "@/features/articles/ui/editor/toolbar/article-editor-toolbar";
+import { PaneToggle } from "@/features/articles/ui/editor/toolbar/pane-toggle";
+import { useTranslate } from "@/i18n/use-translate";
+
+/** 編集の画面に渡す値。 */
+type Props = {
+  /** 開いた記事。 */
+  article: ArticleDetail;
+  /** 開くときに出す内容。 */
+  opening: ArticleOpening;
+  /** 一覧へ戻るリンク。 */
+  back: ReactNode;
+  /** 本文のエディタを開く関数。 */
+  openEditor: OpenBodyEditor;
+  /** 保存先の方が新しく、保存を断られたときに呼ぶ関数。 */
+  onStale: () => void;
+};
+
+const STATUS_KEYS = {
+  draft: "articles.editor.draft",
+  published: "articles.published",
+  unpublished: "articles.unpublished",
+} as const;
+
+/** 開いた記事の本文を2つのエディタで、記事情報を欄で編集し、書きかけを変更から5秒で保存する。 */
+export const ArticleEditor = ({
+  article,
+  opening,
+  back,
+  openEditor,
+  onStale,
+}: Props): ReactNode => {
+  const t = useTranslate();
+  const { content, restoredAt, backupSavedAt } = opening;
+
+  const session = useArticleSession(article, {
+    restoredAt,
+    backupSavedAt,
+    onStale,
+  });
+
+  const { form, fields } = useInfoForm(content);
+
+  const mount = useBodyMount({
+    doc: content.body,
+    open: openEditor,
+    session,
+    fields,
+  });
+
+  const [isSourceOpen, setIsSourceOpen] = useState(true);
+  const [isInfoOpen, setIsInfoOpen] = useState(false);
+
+  const status = (
+    <Badge
+      tone={article.status === "published" ? "success" : "neutral"}
+      variant="soft"
+    >
+      {t(STATUS_KEYS[article.status])}
+    </Badge>
+  );
+
+  const toolbar = (
+    <ArticleEditorToolbar
+      label={t("articles.editor.toolbar")}
+      sourceToggle={
+        <PaneToggle
+          icon="file-code-corner"
+          iconOnly={isInfoOpen}
+          isOpen={isSourceOpen}
+          labels={{
+            name: t("articles.editor.source"),
+            show: t("articles.editor.showSource"),
+            hide: t("articles.editor.hideSource"),
+          }}
+          onToggle={() => {
+            setIsSourceOpen(!isSourceOpen);
+          }}
+        />
+      }
+      tools={<FormatControls mount={mount} />}
+      info={
+        <PaneToggle
+          icon="file-pen-line"
+          iconOnly={isInfoOpen}
+          isOpen={isInfoOpen}
+          labels={{
+            name: t("articles.editor.info"),
+            show: t("articles.editor.showInfo"),
+            hide: t("articles.editor.hideInfo"),
+          }}
+          onToggle={() => {
+            setIsInfoOpen(!isInfoOpen);
+          }}
+        />
+      }
+    />
+  );
+
+  return (
+    <ArticleEditorLayout
+      back={back}
+      info={
+        <ArticleInfoPanel
+          closeLabel={t("articles.editor.closeInfo")}
+          isOpen={isInfoOpen}
+          label={t("articles.editor.info")}
+          onOpenChange={setIsInfoOpen}
+        >
+          <ArticleInfoFields
+            form={form}
+            onChange={session.touch}
+            onTitleChange={(title) => {
+              mount.setTitle(title);
+              session.touch();
+            }}
+          />
+        </ArticleInfoPanel>
+      }
+      status={status}
+      toolbar={toolbar}
+    >
+      <ArticleEditorPanes>
+        <SourcePane
+          editorRef={mount.source}
+          isOpen={isSourceOpen}
+          label={t("articles.editor.sourceEditor")}
+          wrapToggle={
+            <SourceWrapControl
+              store={mount.sourceWrapping}
+              onChange={mount.setSourceWrapping}
+            />
+          }
+        />
+        <WysiwygPane
+          editorRef={mount.wysiwyg}
+          isSourceOpen={isSourceOpen}
+          label={t("articles.editor.wysiwygEditor")}
+        />
+        <ArticleEditorStats coverRef={mount.bottomCover}>
+          <ArticleCharacterCount store={mount.length} />
+          <ArticleSaveStatus store={session.status} />
+        </ArticleEditorStats>
+      </ArticleEditorPanes>
+    </ArticleEditorLayout>
+  );
+};

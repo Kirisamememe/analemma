@@ -7,6 +7,11 @@
 - `PageContainer` は管理画面の画面種別に応じた最大幅(`narrow`=`max-w-sm`・`form`=`max-w-xl`・`page`=`max-w-2xl`)で中身を中央に寄せる。
 - `packages/ui` の `theme.css` には汎用サイズ目盛り(`--max-width-xs`〜`2xl`)だけを置き、`OverlayFrame`(`Modal` の `form`=`max-w-xl`・`page`=`max-w-2xl`)とフォーム幅・一覧幅をそろえる前提で同じ目盛りを参照する。
 
+## 画面の高さに収める画面
+
+- 記事の編集の画面のように、中身が自分でスクロールする画面は、`AppShell` の `fill` で、本文の領域を画面の高さに収め、上下左右の余白を外す。ページ全体をスクロールさせると、エディタのツールバーと保存の状態が本文と一緒に流れるため。
+- `fill` にするかは、route の `staticData` の `fillsScreen` で、画面ごとに決める。サインイン後の枠(`SignedInLayout`)は、移り終えた画面の値を読む。枠のほかの部分は同じなので、別の部品に分けない。
+
 ## container query の基準と段
 
 - 管理画面の `@container` 定義は `ContentContainer` 1 箇所だけに閉じ込め、名前付きコンテナ(`@container/*`)は禁止する。

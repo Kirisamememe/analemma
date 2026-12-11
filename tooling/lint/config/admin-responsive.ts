@@ -22,6 +22,10 @@ export const ADMIN_ONLY_CLASSES = [
   "image-tile-enter-animation",
   "page-enter-animation",
   "loading-state-animation",
+  "article-editor-colors",
+  "article-source-editor",
+  "article-wysiwyg-beside-source",
+  "article-source-wrap-toggle",
 ] as const;
 
 /** モバイルファースト違反の `max-*`・`@max-*` を止める制限。 */

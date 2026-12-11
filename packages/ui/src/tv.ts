@@ -67,7 +67,7 @@ const MERGE_CONFIG: TWMergeConfig = {
         "size-icon-xl",
         "size-control",
       ],
-      w: ["w-sidebar"],
+      w: ["w-sidebar", "w-sheet"],
       z: [{ z: ["sticky", "overlay", "toast"] }],
       "grid-cols": [{ "grid-cols": ["thumbnails"] }],
       delay: ["loading-delay"],

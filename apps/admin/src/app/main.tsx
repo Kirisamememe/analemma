@@ -20,6 +20,7 @@ import { createI18n } from "@/i18n/create-i18n";
 import "./app.css";
 
 import { toLocale } from "@/i18n/locales";
+import { openLocalDatabase } from "@/local-store/local-database";
 import { syncLocale } from "@/preferences/sync-locale";
 
 const container = document.querySelector("#root");
@@ -57,6 +58,7 @@ const { router, queryClient } = createApp({
   }),
   authenticator: createAuthenticator(webAuthn),
   gate,
+  localDatabase: openLocalDatabase(),
 });
 
 createRoot(container).render(

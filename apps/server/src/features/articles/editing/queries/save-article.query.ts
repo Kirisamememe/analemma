@@ -21,10 +21,10 @@ export type SlugClaim = Pick<ArticleRow, "id"> & {
   readonly slug: string;
 };
 
-/** ロックした記事の、公開中・非公開にできるかを決める列。 */
+/** ロックした記事の、公開中・非公開にできるかと、保存が元にした内容かを決める列。 */
 export type LockedArticle = Pick<
   ArticleRow,
-  "id" | "status" | "slug" | "title" | "datetime"
+  "id" | "status" | "slug" | "title" | "datetime" | "updatedAt"
 >;
 
 type ExistingArticleSave = ArticleSave & {
@@ -32,7 +32,7 @@ type ExistingArticleSave = ArticleSave & {
   readonly id: string;
 };
 
-/** 記事の行のロックを取り、公開中・非公開にできるかを決める列を返す。 */
+/** 記事の行のロックを取り、公開中・非公開にできるかと、保存が元にした内容かを決める列を返す。 */
 export const lockArticle = async (
   db: DatabaseExecutor,
   id: string,
@@ -44,6 +44,7 @@ export const lockArticle = async (
       slug: article.slug,
       title: article.title,
       datetime: article.datetime,
+      updatedAt: article.updatedAt,
     })
     .from(article)
     .where(eq(article.id, id))

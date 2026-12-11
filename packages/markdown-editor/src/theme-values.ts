@@ -1,4 +1,8 @@
-import { cssValue, markdownVariables as theme } from "@analemma/markdown-theme";
+import {
+  cssValue,
+  spaces,
+  markdownVariables as theme,
+} from "@analemma/markdown-theme";
 
 export { rem, spaces } from "@analemma/markdown-theme";
 
@@ -25,6 +29,7 @@ export const CARET = `var(--mde-caret, ${INK})`;
 export const LINE_NUMBER = `var(--mde-line-number, ${MUTED})`;
 export const LINKED_LINE = `var(--mde-linked-line, ${ACCENT})`;
 export const LINKED_BACKGROUND = `var(--mde-linked-background, color-mix(in srgb, ${ACCENT} 16%, transparent))`;
+export const CONTENT_TOP = `var(--mde-padding-top, ${spaces(6)})`;
 
 export const MONO = cssValue(theme.fontMono);
 export const SANS = cssValue(theme.font);

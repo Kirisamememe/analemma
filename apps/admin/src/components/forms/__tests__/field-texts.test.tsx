@@ -24,6 +24,8 @@ type FormValues = {
   season: string | null;
   /** 公開日。 */
   published: string | null;
+  /** 更新日時。 */
+  updatedAt: string | null;
   /** 同意したか。 */
   agreed: boolean;
 };
@@ -34,6 +36,7 @@ const INITIAL: FormValues = {
   temperature: 4,
   season: null,
   published: "2024-02-01",
+  updatedAt: "2024-02-01T00:00:00Z",
   agreed: false,
 };
 
@@ -75,6 +78,11 @@ const Example = ({ isRequired }: ExampleProps): ReactNode => {
             <field.DateField isRequired={isRequired} label="公開日" />
           )}
         </form.AppField>
+        <form.AppField name="updatedAt">
+          {(field) => (
+            <field.DateTimeField isRequired={isRequired} label="更新日時" />
+          )}
+        </form.AppField>
         <form.AppField name="agreed">
           {(field) => (
             <field.Checkbox isRequired={isRequired} label="同意する" />
@@ -87,10 +95,10 @@ const Example = ({ isRequired }: ExampleProps): ReactNode => {
 };
 
 describe("field.* の部品が訳から渡す文言", () => {
-  test("必須の入力欄は、6種とも、訳の「必須」を添え、入力を必須にする", () => {
+  test("必須の入力欄は、7種とも、訳の「必須」を添え、入力を必須にする", () => {
     renderWithI18n(<Example isRequired />, "ja");
 
-    expect(screen.getAllByText("必須")).toHaveLength(6);
+    expect(screen.getAllByText("必須")).toHaveLength(7);
     expect(screen.queryByText("任意")).toBeNull();
     expect(
       [
@@ -102,11 +110,11 @@ describe("field.* の部品が訳から渡す文言", () => {
     ).toEqual(["true", "true", "true", "true"]);
   });
 
-  test("必須でない入力欄には、「必須」を添えず、Checkbox のほかの5種に訳の「任意」を添える", () => {
+  test("必須でない入力欄には、「必須」を添えず、Checkbox のほかの6種に訳の「任意」を添える", () => {
     renderWithI18n(<Example isRequired={false} />, "ja");
 
     expect(screen.queryByText("必須")).toBeNull();
-    expect(screen.getAllByText("任意")).toHaveLength(5);
+    expect(screen.getAllByText("任意")).toHaveLength(6);
     expect(
       screen
         .getByRole("textbox", { name: "タイトル" })
@@ -117,7 +125,7 @@ describe("field.* の部品が訳から渡す文言", () => {
   test("言語を替えると、「必須」も、その言語の訳になる", () => {
     renderWithI18n(<Example isRequired />, "en");
 
-    expect(screen.getAllByText("Required")).toHaveLength(6);
+    expect(screen.getAllByText("Required")).toHaveLength(7);
   });
 
   test("Select は、選ぶ前に訳の placeholder を出し、必須のときは「選択なし」を置かない", async () => {
@@ -166,5 +174,20 @@ describe("field.* の部品が訳から渡す文言", () => {
     await user.click(screen.getByRole("button", { name: "次へ" }));
 
     expect(screen.getByText("年・月・日を入力してください。")).toBeDefined();
+  });
+
+  test("DateTimeField は、日時が未完のまま離れると、訳の知らせを出す", async () => {
+    const user = userEvent.setup();
+
+    renderWithI18n(<Example isRequired={false} />, "ja");
+    await user.click(
+      screen.getByRole("spinbutton", { name: /minute.*更新日時/iv }),
+    );
+    await user.keyboard("{Backspace}{Backspace}");
+    await user.click(screen.getByRole("button", { name: "次へ" }));
+
+    expect(
+      screen.getByText("年・月・日・時・分を入力してください。"),
+    ).toBeDefined();
   });
 });

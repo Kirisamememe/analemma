@@ -6,7 +6,7 @@ import { tv } from "@analemma/ui/tv";
 const actions = tv({
   base: [
     "-m-2 inline-flex min-w-0 flex-wrap items-center gap-2",
-    "rounded-surface modal-bar-backdrop p-2",
+    "rounded-surface surface-translucent p-2",
   ],
 });
 

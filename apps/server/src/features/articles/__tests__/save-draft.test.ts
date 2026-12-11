@@ -45,6 +45,7 @@ test("下書きのタイトル・時差付きの日時・カバー・概要を�
 
   const saved = await articles.saveDraft({
     id: created.id,
+    baseUpdatedAt: created.updatedAt,
     slug: "winter-morning",
     title: "冬の朝",
     datetime: "2026-12-08T09:30:00+09:00",
@@ -72,7 +73,11 @@ test("下書きを欠けた項目のまま保存し、タグを保ち、内容�
 
   expect(
     await catchErrorCode(
-      articles.saveDraft({ id: MISSING_ID, ...articleInput() }),
+      articles.saveDraft({
+        id: MISSING_ID,
+        ...articleInput(),
+        baseUpdatedAt: "2026-12-01T00:00:00.000Z",
+      }),
     ),
   ).toBe("UNAUTHORIZED");
   await signInAsAdmin(server);
@@ -86,6 +91,7 @@ test("下書きを欠けた項目のまま保存し、タグを保ち、内容�
 
   const saved = await articles.saveDraft({
     id: created.id,
+    baseUpdatedAt: created.updatedAt,
     slug: "my-",
     title: null,
     datetime: null,
@@ -114,6 +120,7 @@ test("下書きを欠けた項目のまま保存し、タグを保ち、内容�
 
   const unchanged = await articles.saveDraft({
     id: created.id,
+    baseUpdatedAt: saved.updatedAt,
     slug: "my-",
     title: null,
     datetime: null,
@@ -129,7 +136,11 @@ test("下書きを欠けた項目のまま保存し、タグを保ち、内容�
 
   expect(
     await catchErrorCode(
-      articles.saveDraft({ id: MISSING_ID, ...articleInput() }),
+      articles.saveDraft({
+        id: MISSING_ID,
+        ...articleInput(),
+        baseUpdatedAt: "2026-12-01T00:00:00.000Z",
+      }),
     ),
   ).toBe("NOT_FOUND");
 });
@@ -147,7 +158,12 @@ test("公開中・非公開になった記事への下書きの保存を NOT_DRA
   set(new Date("2026-12-01T01:00:00.000Z"));
   await articles.publish({ id: created.id });
   const published = await articles.get({ id: created.id });
-  const lateSave = { id: created.id, ...articleInput({ body: "書きかけ" }) };
+
+  const lateSave = {
+    id: created.id,
+    ...articleInput({ body: "書きかけ" }),
+    baseUpdatedAt: published.updatedAt,
+  };
 
   set(new Date("2026-12-01T02:00:00.000Z"));
   expect(await catchErrorCode(articles.saveDraft(lateSave))).toBe("NOT_DRAFT");
@@ -159,4 +175,45 @@ test("公開中・非公開になった記事への下書きの保存を NOT_DRA
   set(new Date("2026-12-01T03:00:00.000Z"));
   expect(await catchErrorCode(articles.saveDraft(lateSave))).toBe("NOT_DRAFT");
   expect(await articles.get({ id: created.id })).toEqual(unpublished);
+});
+
+test("元にした後に書き換わった下書きへの保存を STALE で断り、内容を変えないこと", async () => {
+  const { clock, set } = makeClock(new Date("2026-12-01T00:00:00.000Z"));
+  await using server = await createTestClient({ clock });
+  await signInAsAdmin(server);
+  const { articles } = server.client.admin;
+
+  const created = await articles.create(articleInput({ body: "開いた本文" }));
+
+  set(new Date("2026-12-01T01:00:00.000Z"));
+
+  const written = await articles.saveDraft({
+    id: created.id,
+    ...articleInput({ body: "後から開いたタブの本文" }),
+    baseUpdatedAt: "2026-12-01T09:00:00.000+09:00", // 同じ時刻なら、書き方が違っても元にした内容とみなす
+  });
+
+  set(new Date("2026-12-01T02:00:00.000Z"));
+
+  expect(
+    await catchErrorCode(
+      articles.saveDraft({
+        id: created.id,
+        ...articleInput({ body: "放っておいたタブの本文" }),
+        baseUpdatedAt: created.updatedAt,
+      }),
+    ),
+  ).toBe("STALE");
+  expect(await articles.get({ id: created.id })).toEqual(written);
+
+  const next = await articles.saveDraft({
+    id: created.id,
+    ...articleInput({ body: "続きの本文" }),
+    baseUpdatedAt: written.updatedAt,
+  });
+
+  expect(next).toMatchObject({
+    body: "続きの本文",
+    updatedAt: "2026-12-01T02:00:00.000Z",
+  });
 });

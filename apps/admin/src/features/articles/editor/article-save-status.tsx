@@ -1,0 +1,64 @@
+import type { ReactNode } from "react";
+
+import { toSaveStatusLine } from "@/features/articles/editor/logic/save-status-line";
+import { useSaveStatus } from "@/features/articles/hooks/use-save-status";
+import type { SaveStatusStore } from "@/features/articles/saving/save-status";
+import { ArticleEditorStat } from "@/features/articles/ui/editor/article-editor-stat";
+import { SaveStatusView } from "@/features/articles/ui/editor/save-status-view";
+import { formatDateTime } from "@/i18n/format-date-time";
+import { useLocale, useTranslate } from "@/i18n/use-translate";
+
+/** 保存の状態を出す部品に渡す値。 */
+type Props = {
+  /** 編集の作業が持つ、保存の状態。 */
+  store: SaveStatusStore;
+};
+
+/** 編集の作業の保存の状態を読み、最後に保存できた日時か失敗を出す。 */
+export const ArticleSaveStatus = ({ store }: Props): ReactNode => {
+  const t = useTranslate();
+  const locale = useLocale();
+  const line = toSaveStatusLine(useSaveStatus(store));
+
+  const view = (): ReactNode => {
+    if (line === null) return null;
+
+    if (line.state === "Failed") {
+      return (
+        <SaveStatusView
+          label={t(line.label)}
+          state={line.state}
+          text={t(line.message)}
+        />
+      );
+    }
+
+    if (line.state === "Saving") {
+      return (
+        <SaveStatusView
+          dateTime={line.savedAt ?? undefined}
+          label={t(line.label)}
+          state={line.state}
+          text={
+            line.savedAt === null
+              ? undefined
+              : formatDateTime(locale, line.savedAt)
+          }
+        />
+      );
+    }
+
+    const datetime = formatDateTime(locale, line.savedAt);
+
+    return (
+      <SaveStatusView
+        dateTime={line.savedAt}
+        label={t(line.label, { datetime })}
+        state={line.state}
+        text={datetime}
+      />
+    );
+  };
+
+  return <ArticleEditorStat as="output">{view()}</ArticleEditorStat>;
+};

@@ -93,7 +93,7 @@ TanStack Router の、ファイルから route を作る仕組み(`routeTree.gen
 
 ## code splitting はしない
 
-route ごとの `lazy(() => import(…))` は使わない。管理画面を使うのは管理者1人で、全部を1つの bundle にしても大きくない(i18next を足した今の bundle で約 710 KB、gzip で約 224 KB)。分ける得が無い間は、分けない。エディタのような大きなライブラリを入れるときに、決め直す。そのときは、`import()` を書く場所(route を組むファイル)を決め、`no-dynamic-import` を、そのファイルで外す(ルールを外すファイルの一覧に足す)。
+route ごとの `lazy(() => import(…))` は使わない。記事のエディタ(`@analemma/markdown-editor`)を入れた後も、全部を1つの bundle にし、最初に読み込むのを待ってもらう(ユーザーが決めた)。管理画面を使うのは管理者1人で、待つのは最初に開いたときと読み込み直したときだけのため(画面の行き来では待たない)。bundle の JS は、エディタを入れる前が約 1,870 KB(gzip で約 570 KB)、入れた後が約 2,320 KB(gzip で約 725 KB)。
 
 ## 対応するブラウザ
 
@@ -132,9 +132,11 @@ html の `lang` と `data-theme` は、React が描き始める前に、`index.h
 - 編集中の内容のように、ブラウザの中に残す値は、IndexedDB に置く。ライブラリは Dexie を使う(ユーザーが決めた)。
 - `localStorage` にしない。原稿は最大 30 万字で、1記事のバックアップが数百 KB になる。`localStorage` は1つの origin で約 5MB しかなく、言語と配色の設定と分け合う。書き込みが同期で、入力を止める。
 - Dexie を import できるのは `src/local-store/` の中だけにする(lint で止まる)。保存先を差し替えるときに、直す場所を1つにする。features は `@/local-store/` の関数を通して使う。`openLocalDatabase` は Dexie の型を返さず、表を開く操作と DB を閉じる操作だけを持つ型(`LocalDatabase`)を返す。features が Dexie の振る舞いに頼らないため(「features の依存」)。
+- DB は、管理画面を組み立てるとき(`src/app/main.tsx`)に1回だけ開き、`AppContext` の `localDatabase` で渡す。テストと Storybook で組み立てる管理画面(`createTestApp`)は、app ごとに新しい作り物の IndexedDB で開く。story をまたいで、ブラウザの本物の IndexedDB に書きかけが残らないようにするため。story で前に残した値が要るときは、`AppPreview` の `seedLocalDatabase` で、画面が読む前に書き始める。
 - DB の定義(名前・表・主キー・バージョン)は、`local-store/local-database.ts` の1か所に置く。Dexie は、1つの DB の表とバージョンをまとめて宣言する作りなので、表ごとに宣言を分けると食い違う。DB は管理画面で1回だけ開き、どの表もその接続を使う。
 - `local-store/` は、記事のような中身の形を持たない。表に置く値の形は、使う側が表を開くとき(`LocalDatabase` の `table`)に渡す(ユーザーが決めた)。形は contract から作り、ブラウザのためだけに同じ項目を書き直さない(ユーザーが決めた。二重管理になるため)。
 - 表の行には、値と、書いた日時(`savedAt`)を置く。値は、書くときと読むときの両方で形を確かめる。形に合わない値は書かずに `Failed` を返し、後で読めない値を残さない。
+- 書くときは、書き手が最後に見た値の書いた日時(無ければ null)を添え、表の値の日時と違えば書かずに `Stale` を返す。読んでから書くまでを1つのトランザクションにし、間にほかのタブが書けないようにする。開いたまま放っておいたタブが、ほかのタブの値を上書きしないため。読めない値は、無いものとして扱う。読めない値が残っていても書けるようにし、形が変わった後に書けなくならないため。書いた日時は、表にある値の日時より必ず後にする(同じ1ミリ秒に続けて書いたときは1ミリ秒進める)。同じ日時を書くと、前の値を見たタブの書き込みを断れない。
 - 保存と読み込みの失敗は、throw せず、`Failed` の結果で返す。ローカルの失敗と通信の失敗を、画面が分けて出すため。
 - 値の形が変わっても、前の形で書いた値は upgrade で直さない。読めない値は `Failed` で返し、IndexedDB からは消さない(ユーザーが決めた)。`local-store/` は中身の形を持たないので、値を直す upgrade を書く場所が無い。DB のバージョンを上げるのは、表や主キーを変えるときだけにする。
 
@@ -252,7 +254,7 @@ features のビジネスロジックを外のライブラリから独立させ�
 - 一定の間隔での取り直しは、`useApiPolling`(`src/api/server-state/use-api-polling.ts`)で、結果を読む取得とは別のキーに分ける。この hook は結果を返さず、TanStack Query に何も知らせさせない(`notifyOnChangeProps: []`)ので、最初の応答・内容の変化・失敗のどれでも、呼ぶ側を再レンダリングしない。取得する関数が、変わった結果だけを、読む取得のキャッシュに当てる。同じキーで取り直すと、取り直しの失敗が読む取得の失敗になり、読む側は、取得済みの内容を出せているのに、取り直すたびに再レンダリングされ、読み込めなかった表示に替わる。失敗しても retry せず、次の取り直しを待つ。呼ぶ側が、読んだばかりのデータを `seed` に渡したら、同じ取得を続けて送らず、最初の取り直しを1回分の間隔だけ待つ(`api/server-state/__tests__/use-api-polling.test.ts`)。
 - cursor で続きを読む一覧(画像)は、`useApiInfiniteQuery`(`src/api/server-state/use-api-infinite-query.ts`)で TanStack Query の infinite query を包む。features は TanStack Query を直に使えないため。最初の取得の失敗は `Failed` で返す。読んだページがあるときは画像を残し、全体の更新の失敗は `refreshFailure`、続きの失敗は `next` で返す。その場で失敗した取得だけをやり直せる。取り直すときは、TanStack Query が、読み直したページから次の cursor を求め直すので、途中の画像が消えても、同じ画像が重ねて出ない。一覧を取り直している間は続きの取得を待たせる。続きの取得が取り直しを中断すると、消した画像を含む古いページに続きが足される。
 - 画面を離れる前の確かめは、TanStack Router の `useBlocker` を `useLeaveConfirmation`(`src/api/leave-confirmation.ts`)で包む。features は確かめが要るかを返す関数を渡し、確かめの状態(`Idle`・`Asking`)と、離れる・残る操作だけを受け取る。管理画面の中の移動は管理画面の Dialog で確かめ、タブを閉じる・読み込み直すときはブラウザに確かめさせる。確かめが要るかは移るときに関数を呼んで決め、state に持たないので、入力のたびに state を更新せず、effect も要らない。
-- `useAppContext`(`src/api/app-context.ts`)は `useRouteContext` を使わず、`useRouter().options.context` から `{ api, authenticator, gate }` を取り出して `WeakMap` に保持して返す。`useRouteContext` の `select` は URL の search が変わるたびに新しいオブジェクトを返して呼び出し元の `memo` 部品を再レンダリングさせるため。`queryClient` などを除いた同じ参照を router ごとに保ちつつ、router が解放されると `WeakMap` の項目も解放される。`api`・`authenticator`・`gate` は router の組み立て時に固定とし、route の `beforeLoad` で差し替えない前提とする。
+- `useAppContext`(`src/api/app-context.ts`)は `useRouteContext` を使わず、`useRouter().options.context` から `{ api, authenticator, gate, localDatabase }` を取り出して `WeakMap` に保持して返す。`useRouteContext` の `select` は URL の search が変わるたびに新しいオブジェクトを返して呼び出し元の `memo` 部品を再レンダリングさせるため。`queryClient` などを除いた同じ参照を router ごとに保ちつつ、router が解放されると `WeakMap` の項目も解放される。`api`・`authenticator`・`gate`・`localDatabase` は router の組み立て時に固定とし、route の `beforeLoad` で差し替えない前提とする。
 - 今回の適用範囲は `src/features/`。route ごとの画面を置く `src/routes/` は今は外のライブラリを直接 import する。
 
 ## ログインとセッション
@@ -372,4 +374,4 @@ server の判断は `apps/server/src/features/auth/DECISIONS.md` にある。
 - **引き出したナビの上のログアウトの失敗の Toast**:狭い画面で、引き出したナビからログアウトに失敗すると、Toast はナビを開いたまま画面の上の中央に出て、ナビの最初のリンクに重なる。重なりは Toast を閉じるか、ログアウトを送り直すまで続く。Toast は閉じるボタンで消せ、ナビの閉じるボタンは覆わない。ナビを開いているときだけ Toast の位置を変えるには、Toast の位置の決まり(`packages/ui/DECISIONS.md` の「Toast の位置」)をナビと一緒に組み直す必要があり、ログアウトの失敗のときだけなので受け入れる。
 - **Zod の設定を当てる順**:`main.tsx` の最初の import で Zod の設定を当てることは、テストで確かめていない。順が崩れると、CSP の違反が console に1件戻るだけで、検査の結果は変わらない。確かめるには、CSP を掛けたブラウザでビルドを開くテストが要り、手間に見合わない。
 - **言語を切り替えたときに出ている知らせ**:入力欄の誤りの知らせか、失敗の Toast を出したまま、ナビで言語を切り替えると、その文は前の言語のまま残る(ページモジュールの編集で、タイトルを空にして保存し、English に替えて確かめた)。フォームの部品と、ページモジュール・パスキー・デプロイ用のトークンの検証は、確かめたときに訳した文字列を持ち、React Aria Components もその文字列を持ち続ける。Toast も、出したときに訳した文字列を queue に持つ。誤りの知らせは、次に確かめたとき(送り直す・入力を直す)か、Dialog や画面を開き直したときに、今の言語になる。Toast は閉じれば消える。出るのは、知らせを出したまま言語を替えたときだけで、中身は正しい。直すには、誤りと Toast を訳のキーと引数で持ち、描くときに訳す形に、フォームの部品・Toast・各 feature をそろえて替える必要があり、手間に見合わないので受け入れる。
-- **管理画面固有の utility の merge 登録**:`apps/admin/src/app/app.css` に移した管理画面固有の utility(`aspect-image`・`h-image-preview`・`max-h-field-image`・`max-h-viewer-image`・`image-caption-background`・`object-focal`)は、`packages/ui` に管理画面固有の名前を持ち込まないため `@analemma/ui/tv` の `classGroups` には登録しない。現状これらを同じ組の Tailwind CSS の class と `merge` や `tv` で上書き合成する箇所は無く、必要になった時点で管理画面側に拡張した `merge`・`tv` を置く。
+- **管理画面固有の utility の merge 登録**:`apps/admin/src/app/app.css` に移した管理画面固有の utility(`aspect-image`・`h-image-preview`・`max-h-field-image`・`max-h-viewer-image`・`image-caption-background`・`object-focal`・`article-editor-colors`・`article-source-editor`・`article-wysiwyg-beside-source`・`article-source-wrap-toggle`)は、`packages/ui` に管理画面固有の名前を持ち込まないため `@analemma/ui/tv` の `classGroups` には登録しない。現状これらを同じ組の Tailwind CSS の class と `merge` や `tv` で上書き合成する箇所は無く、必要になった時点で管理画面側に拡張した `merge`・`tv` を置く。
