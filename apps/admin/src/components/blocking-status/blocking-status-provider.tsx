@@ -1,7 +1,6 @@
 import { type ReactNode, useState } from "react";
 
 import { InertScope } from "@analemma/ui/primitives/inert-scope";
-import { StatusDialog } from "@analemma/ui/primitives/overlays";
 
 import {
   BlockingStatusContext,
@@ -11,6 +10,7 @@ import {
   type BlockingStatus,
   statusAfterNavigation,
 } from "./logic/blocking-status";
+import { StatusDialog } from "./ui/status-dialog";
 
 import { useTranslate } from "@/i18n/use-translate";
 

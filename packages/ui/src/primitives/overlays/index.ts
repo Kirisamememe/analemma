@@ -1,6 +1,7 @@
 export { type ActionMenuItem, ActionMenu } from "./popover/action-menu";
 export { Dialog } from "./dialog/dialog";
-export { StatusDialog } from "./dialog/status-dialog";
+export { DialogFrame } from "./dialog/dialog-frame";
+export { DialogTitle } from "./dialog/dialog-title";
 export { Modal } from "./modal/modal";
 export { ModalActions } from "./modal/modal-actions";
 export { ModalSection } from "./modal/modal-section";

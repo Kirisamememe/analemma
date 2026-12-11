@@ -1,19 +1,8 @@
 import type { ReactNode } from "react";
-import { Dialog as AriaDialog, Heading } from "react-aria-components";
 
-import type { ClassName } from "@analemma/ui/merge";
-import { OverlayFrame } from "@analemma/ui/primitives/overlays/overlay-frame";
-import { tv } from "@analemma/ui/tv";
-import { typography } from "@analemma/ui/typography";
-
-const dialog = tv({
-  slots: {
-    body: "flex flex-col gap-4 outline-hidden",
-    title: ["wrap-anywhere text-fg", typography({ role: "section" })],
-  },
-});
-
-const { body, title: titleStyle } = dialog();
+import { type ClassName, merge } from "@analemma/ui/merge";
+import { DialogFrame } from "@analemma/ui/primitives/overlays/dialog/dialog-frame";
+import { DialogTitle } from "@analemma/ui/primitives/overlays/dialog/dialog-title";
 
 /** `Dialog` に渡す値。 */
 type Props = {
@@ -46,22 +35,16 @@ export const Dialog = ({
   children,
   className,
 }: Props): ReactNode => (
-  <OverlayFrame
+  <DialogFrame
+    className={merge("flex flex-col gap-4", className)}
+    descriptionId={descriptionId}
     isDismissable={isDismissable}
     isLocked={isPending}
     isOpen={isOpen}
     onOpenChange={onOpenChange}
     size="dialog"
   >
-    <AriaDialog
-      aria-describedby={descriptionId}
-      className={body({ className })}
-      inert={!isOpen}
-    >
-      <Heading className={titleStyle()} slot="title">
-        {title}
-      </Heading>
-      {children}
-    </AriaDialog>
-  </OverlayFrame>
+    <DialogTitle>{title}</DialogTitle>
+    {children}
+  </DialogFrame>
 );

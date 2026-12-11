@@ -1,17 +1,15 @@
 import { type ReactNode, useCallback } from "react";
-import { Dialog as AriaDialog, Heading } from "react-aria-components";
 
+import { VStack } from "@analemma/ui/layout";
 import type { ClassName } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
-import { OverlayFrame } from "@analemma/ui/primitives/overlays/overlay-frame";
+import { DialogFrame, DialogTitle } from "@analemma/ui/primitives/overlays";
 import { tv } from "@analemma/ui/tv";
-import { typography } from "@analemma/ui/typography";
 
 const statusDialog = tv({
   slots: {
-    body: "flex flex-col items-center gap-3 px-4 py-6 text-center outline-hidden",
-    title: ["wrap-anywhere text-fg", typography({ role: "section" })],
+    body: "px-4 py-6 text-center",
     emblem: "grid size-12 place-items-center rounded-full",
     indicator: "*:stroke-2",
     close: "absolute inset-e-2 top-2",
@@ -79,18 +77,16 @@ export const StatusDialog = ({
   );
 
   return (
-    <OverlayFrame
+    <DialogFrame
+      className={className}
       isFocusHeld={status === "pending"}
       isLocked={status === "pending"}
       isOpen={isOpen}
       onOpenChange={onOpenChange}
-      size="status"
+      ref={panel}
+      size="compact"
     >
-      <AriaDialog
-        className={style.body({ className })}
-        inert={!isOpen}
-        ref={panel}
-      >
+      <VStack align="center" className={style.body()} gap={3}>
         <span className={style.emblem()}>
           <span className={style.indicator()}>
             <Icon
@@ -100,24 +96,24 @@ export const StatusDialog = ({
             />
           </span>
         </span>
-        <Heading className={style.title()} slot="title">
+        <DialogTitle>
           <span aria-live="polite">{title}</span>
-        </Heading>
-        {status === "success" && (
-          <div className={style.close()}>
-            <Button
-              aria-label={closeLabel}
-              icon="x"
-              onPress={() => {
-                onOpenChange(false);
-              }}
-              rounded="full"
-              size="sm"
-              tone="quiet"
-            />
-          </div>
-        )}
-      </AriaDialog>
-    </OverlayFrame>
+        </DialogTitle>
+      </VStack>
+      {status === "success" && (
+        <div className={style.close()}>
+          <Button
+            aria-label={closeLabel}
+            icon="x"
+            onPress={() => {
+              onOpenChange(false);
+            }}
+            rounded="full"
+            size="sm"
+            tone="quiet"
+          />
+        </div>
+      )}
+    </DialogFrame>
   );
 };
