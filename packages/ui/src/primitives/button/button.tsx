@@ -5,14 +5,14 @@ import { Icon, type IconName, Spinner } from "@analemma/ui/primitives/graphics";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
-import { ButtonBase, type ButtonBaseProps } from "./button-base";
+import { Pressable, type PressableProps } from "./pressable";
 
 const button = tv({
   slots: {
     base: [
       "inline-grid min-h-min place-items-center",
-      "border outline-hidden transition",
-      "is-hovered:state-hover is-focus-shown:focus-ring is-pressed:state-pressed is-pending:cursor-wait is-disabled:state-disabled",
+      "border transition",
+      "is-hovered:state-hover is-pressed:state-pressed is-pending:cursor-wait is-disabled:state-disabled",
     ],
     face: "col-start-1 row-start-1 flex items-center gap-2 py-1",
     leading: "flex shrink-0",
@@ -106,7 +106,7 @@ export type PendingState =
 type Props = ButtonContent &
   PendingState &
   Pick<
-    ButtonBaseProps,
+    PressableProps,
     | "form"
     | "type"
     | "isDisabled"
@@ -171,7 +171,7 @@ export const Button = ({
   });
 
   return (
-    <ButtonBase
+    <Pressable
       aria-controls={controls}
       aria-describedby={describedBy}
       aria-expanded={expanded}
@@ -199,6 +199,6 @@ export const Button = ({
         )}
         {children}
       </span>
-    </ButtonBase>
+    </Pressable>
   );
 };

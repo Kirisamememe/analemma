@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { HStack } from "@analemma/ui/layout";
-import { ButtonBase, type PendingState } from "@analemma/ui/primitives/button";
+import { type PendingState, Pressable } from "@analemma/ui/primitives/button";
 import { Icon, type IconName, Spinner } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
 
@@ -28,7 +28,7 @@ export const NavButton = ({
   const shownPendingLabel = isPending ? pendingLabel : undefined;
 
   return (
-    <ButtonBase
+    <Pressable
       className={navItem({ className: "is-pending:cursor-wait" })}
       isPending={isPending}
       {...(onPress === undefined ? {} : { onPress })}
@@ -42,6 +42,6 @@ export const NavButton = ({
           <Spinner className="ml-auto shrink-0" label={shownPendingLabel} />
         )}
       </HStack>
-    </ButtonBase>
+    </Pressable>
   );
 };

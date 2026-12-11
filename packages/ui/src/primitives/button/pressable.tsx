@@ -3,8 +3,8 @@ import { Button as AriaButton } from "react-aria-components";
 
 import { type ClassName, merge } from "@analemma/ui/merge";
 
-/** 見た目を持たない操作のボタンに渡す値。 */
-export type ButtonBaseProps = {
+/** 論理上のボタンに渡す値。 */
+export type PressableProps = {
   /** 送信先のフォームの ID。 */
   form?: string | undefined;
   /** フォームを送るボタンか。 */
@@ -33,8 +33,8 @@ export type ButtonBaseProps = {
   children: ReactNode;
 };
 
-/** 見た目を持たない操作のボタン(呼び出し側が面と余白を決める)。 */
-export const ButtonBase = ({
+/** 見た目を持たない論理上のボタン。 */
+export const Pressable = ({
   type = "button",
   form,
   isPending,
@@ -48,7 +48,7 @@ export const ButtonBase = ({
   "aria-describedby": describedBy,
   className,
   children,
-}: ButtonBaseProps): ReactNode => {
+}: PressableProps): ReactNode => {
   const attributes = {
     ...(pressed === undefined ? {} : { "aria-pressed": pressed }),
     ...(expanded === undefined ? {} : { "aria-expanded": expanded }),
@@ -70,7 +70,7 @@ export const ButtonBase = ({
 
   return (
     <AriaButton
-      className={merge("outline-hidden", className)}
+      className={merge("outline-hidden is-focus-shown:focus-ring", className)}
       type={type}
       {...attributes}
     >

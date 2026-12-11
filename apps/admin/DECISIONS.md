@@ -55,7 +55,7 @@ Vite は `resolve.tsconfigPaths` で `paths` を読み、本番のビルド・�
 
 - トークン・パスキー・タグ・ページモジュールの追加と画像ファイル選択は、管理画面の `DashedButton`(`src/components/actions/ui/dashed-button.tsx`)で `@analemma/ui/primitives/button` の `Button` を包み、破線枠の全幅ボタンにする。画面の幅やポインタの種類によらず最小高さを 48px(`min-h-12`)に統一し、説明文を添えるファイル選択など2行以上になるときは中身に合わせて伸ばす(ユーザーが決めた)。この一覧と並べ直せる一覧の中の行は `ActionListRow` で間隔(`gapX={4} gapY={2}`)をそろえ、タグ管理の普通のタグのように行自身をカードで囲むときだけ `ActionList` に `card`、`ActionListRow` に `framed` を付けて縁(`edge-outer`)をそろえる。
 - Popover 内の選択肢行(`TagSuggestion`・`FilterAction`)も共通部品を増やさず管理画面側で `Button`(`tone="quiet"`)を直接包む。`TagSuggestion` は全幅で十分な押しやすさがあるため `pointer-coarse` の分岐を持たず一律 40px(`min-h-10`)にする(ユーザーが決めた)。
-- 管理画面で専用ボタンを作るときは、既定では `Button` を包む。`ButtonBase` は、`Button` の枠線(`border`)・送信中の中央 spinner・押下時の沈み込みに収まらない、行全体を面にする構造部品(`NavButton`・`NavSelect`)に限って使う。
+- 管理画面で専用ボタンを作るときは、既定では `Button` を包む。`Pressable` は、ナビの行やカード全体を押せる操作など、`Button` の枠線・配置・押下時の沈み込みに収まらない構造部品で使う。
 
 ## 業務の知識を足す層
 

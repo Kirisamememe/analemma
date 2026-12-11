@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { HStack } from "@analemma/ui/layout";
-import { ButtonBase } from "@analemma/ui/primitives/button";
+import { Pressable } from "@analemma/ui/primitives/button";
 import { SelectRoot, SelectValue } from "@analemma/ui/primitives/form-fields";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
 import { ListBoxPopover } from "@analemma/ui/primitives/overlays";
@@ -60,7 +60,7 @@ export const NavSelect = <Value extends string>({
       onChange={select}
       value={value}
     >
-      <ButtonBase className={navItem({ opensList: true })}>
+      <Pressable className={navItem({ opensList: true })}>
         <HStack align="center" className="h-full" gap={2} wrap={false}>
           <Icon name={icon} />
           <SelectValue>
@@ -70,7 +70,7 @@ export const NavSelect = <Value extends string>({
           </SelectValue>
           <Icon className="ml-auto shrink-0" name="chevrons-up-down" />
         </HStack>
-      </ButtonBase>
+      </Pressable>
       <ListBoxPopover
         heading={label}
         onOptionPress={(key) => {

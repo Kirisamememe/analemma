@@ -4,7 +4,7 @@
 
 ## ナビの項目(`ui/nav/`)
 
-- **管理画面側へ置く理由**:`NavLink`・`NavButton`・`NavSelect` は管理画面のサイドナビ専用の形(`surface-sunken` 上で現在地を浮かせた行、必須アイコン、下段の言語・配色選択など)を持つため、`packages/ui` の汎用部品(`Link`・`ButtonBase`・`Spinner`・`SelectRoot`・`SelectValue`・`ListBoxPopover`)の上に管理画面側で組む。
+- **管理画面側へ置く理由**:`NavLink`・`NavButton`・`NavSelect` は管理画面のサイドナビ専用の形(`surface-sunken` 上で現在地を浮かせた行、必須アイコン、下段の言語・配色選択など)を持つため、`packages/ui` の汎用部品(`Link`・`Pressable`・`Spinner`・`SelectRoot`・`SelectValue`・`ListBoxPopover`)の上に管理画面側で組む。
 - **ナビの左端**:広い画面では、まとまりの見出しとリンクのアイコンを左から24px にそろえ、リンクの文言を48px にそろえる。アプリのロゴは、角丸の四角を左から20px に置き、四角(24px)の中心をリンクのアイコン(16px)の中心にそろえる(ユーザーが決めた)。ロゴの SVG は、左右に同じ幅の余白(24px の高さで 4px)を持ち、`px-4` の中に置く。狭い画面では、本文の左端と開くボタンのアイコンを24px にそろえる。
 - **ナビのまとまりの見出し**:`caption-bold` の文字を `fg-muted` で描き、リンクとの間を 8px 空ける(ユーザーが決めた)。
 - **今いる場所(`NavLink`)**:`aria-current="page"` を付け、ナビの地に `surface` の行を影と半透明の縁で浮かせ、文字を `label` にする。縁は `::after` に描き、行の focus ring と両方見えるようにする。forced-colors でも縁を残す。hover では、縁を `fg` の 20% に濃くする(面だけが明るくなると、dark で縁が面より暗く見えて不自然なため)。

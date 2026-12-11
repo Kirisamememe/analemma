@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 
 import { HStack, VStack } from "@analemma/ui/layout";
-import { Button, ButtonBase } from "@analemma/ui/primitives/button";
+import { Button, Pressable } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
 
@@ -209,11 +209,11 @@ export const ShrinkWidth: Story = {
   ),
 };
 
-export const Base: Story = {
-  /** 見た目を持たない ButtonBase の見本。 */
+export const LogicalButton: Story = {
+  /** 見た目を持たない論理上のボタン Pressable の見本。 */
   render: () => (
-    <ButtonBase>
-      <Text as="span">見た目を持たないボタン</Text>
-    </ButtonBase>
+    <Pressable>
+      <Text as="span">論理上のボタン</Text>
+    </Pressable>
   ),
 };
