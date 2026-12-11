@@ -4,7 +4,7 @@ import { Button as AriaButton } from "react-aria-components";
 import { type ClassName, merge } from "@analemma/ui/merge";
 
 /** 見た目を持たない操作のボタンに渡す値。 */
-type Props = {
+export type ButtonBaseProps = {
   /** 送信先のフォームの ID。 */
   form?: string | undefined;
   /** フォームを送るボタンか。 */
@@ -37,8 +37,8 @@ type Props = {
 export const ButtonBase = ({
   type = "button",
   form,
-  isPending = false,
-  isDisabled = false,
+  isPending,
+  isDisabled,
   onPress,
   ref,
   "aria-label": ariaLabel,
@@ -48,7 +48,7 @@ export const ButtonBase = ({
   "aria-describedby": describedBy,
   className,
   children,
-}: Props): ReactNode => {
+}: ButtonBaseProps): ReactNode => {
   const attributes = {
     ...(pressed === undefined ? {} : { "aria-pressed": pressed }),
     ...(expanded === undefined ? {} : { "aria-expanded": expanded }),
@@ -57,6 +57,8 @@ export const ButtonBase = ({
     ...(describedBy === undefined ? {} : { "aria-describedby": describedBy }),
     ...(form === undefined ? {} : { form }),
     ...(ref === undefined ? {} : { ref }),
+    ...(isDisabled === undefined ? {} : { isDisabled }),
+    ...(isPending === undefined ? {} : { isPending }),
     ...(onPress === undefined
       ? {}
       : {
@@ -69,8 +71,6 @@ export const ButtonBase = ({
   return (
     <AriaButton
       className={merge("outline-hidden", className)}
-      isDisabled={isDisabled}
-      isPending={isPending}
       type={type}
       {...attributes}
     >

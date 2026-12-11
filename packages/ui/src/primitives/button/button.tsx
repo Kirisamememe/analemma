@@ -1,10 +1,11 @@
-import type { ReactNode, Ref } from "react";
-import { Button as AriaButton } from "react-aria-components";
+import type { ReactNode } from "react";
 
 import type { ClassName } from "@analemma/ui/merge";
 import { Icon, type IconName, Spinner } from "@analemma/ui/primitives/graphics";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
+
+import { ButtonBase, type ButtonBaseProps } from "./button-base";
 
 const button = tv({
   slots: {
@@ -103,7 +104,19 @@ export type PendingState =
 
 /** ボタンに渡す値。 */
 type Props = ButtonContent &
-  PendingState & {
+  PendingState &
+  Pick<
+    ButtonBaseProps,
+    | "form"
+    | "type"
+    | "isDisabled"
+    | "onPress"
+    | "ref"
+    | "aria-pressed"
+    | "aria-controls"
+    | "aria-expanded"
+    | "aria-describedby"
+  > & {
     /** 見た目の用途。 */
     tone?: "primary" | "secondary" | "quiet" | "danger" | "muted";
     /** 高さ。 */
@@ -114,24 +127,6 @@ type Props = ButtonContent &
     rounded?: "control" | "xs" | "full" | "end";
     /** 親の幅に合わせて縮められるようにするか。 */
     shrink?: boolean;
-    /** 送信先のフォームの ID。 */
-    form?: string | undefined;
-    /** フォームを送るボタンか。 */
-    type?: "button" | "submit";
-    /** 押せないか。 */
-    isDisabled?: boolean;
-    /** 押したときに呼ぶ関数。 */
-    onPress?: () => void;
-    /** ボタンの要素(focus を移すときに使う)。 */
-    ref?: Ref<HTMLButtonElement> | undefined;
-    /** 切り替えボタンの選択状態。 */
-    "aria-pressed"?: boolean | undefined;
-    /** 開閉する領域の ID。 */
-    "aria-controls"?: string;
-    /** 領域が展開されているか。 */
-    "aria-expanded"?: boolean;
-    /** ボタンを説明する要素の ID。 */
-    "aria-describedby"?: string | undefined;
     /** 呼び出し元が足す class。 */
     className?: ClassName | undefined;
   };
@@ -144,7 +139,7 @@ export const Button = ({
   form,
   isPending = false,
   pendingLabel,
-  isDisabled = false,
+  isDisabled,
   onPress,
   ref,
   icon,
@@ -161,15 +156,6 @@ export const Button = ({
 }: Props): ReactNode => {
   const shownPendingLabel = isPending ? pendingLabel : undefined;
 
-  const attributes = {
-    ...(pressed === undefined ? {} : { "aria-pressed": pressed }),
-    ...(expanded === undefined ? {} : { "aria-expanded": expanded }),
-    ...(controls === undefined ? {} : { "aria-controls": controls }),
-    ...(ariaLabel === undefined ? {} : { "aria-label": ariaLabel }),
-    ...(describedBy === undefined ? {} : { "aria-describedby": describedBy }),
-    ...(form === undefined ? {} : { form }),
-  };
-
   const iconOnly = icon !== undefined && children === undefined;
   const leadingIcon = icon !== undefined && children !== undefined;
   const leadingIconSize = size === "sm" ? "sm" : "md";
@@ -185,16 +171,21 @@ export const Button = ({
   });
 
   return (
-    <AriaButton
+    <ButtonBase
+      aria-controls={controls}
+      aria-describedby={describedBy}
+      aria-expanded={expanded}
+      aria-label={ariaLabel}
+      aria-pressed={pressed}
       className={style.base({
         className: [typography({ role: "label" }), className],
       })}
+      form={form}
       isDisabled={isDisabled}
       isPending={isPending}
-      onPress={() => onPress?.()}
+      onPress={onPress}
       ref={ref}
       type={type}
-      {...attributes}
     >
       {shownPendingLabel !== undefined && (
         <Spinner className={style.progress()} label={shownPendingLabel} />
@@ -208,6 +199,6 @@ export const Button = ({
         )}
         {children}
       </span>
-    </AriaButton>
+    </ButtonBase>
   );
 };

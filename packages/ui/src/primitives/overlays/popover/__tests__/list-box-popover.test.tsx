@@ -32,14 +32,18 @@ const openList = async (): Promise<HTMLElement> => {
 type ComposedSelectProps = {
   /** Popover を Select 要素の内側に描くか。 */
   containPortal?: boolean;
+  /** 無効にするか。 */
+  isDisabled?: boolean;
 };
 
 const ComposedSelect = ({
   containPortal = false,
+  isDisabled = false,
 }: ComposedSelectProps): ReactNode => (
   <SelectRoot
     aria-label="言語"
     containPortal={containPortal}
+    isDisabled={isDisabled}
     isRequired
     value="ja"
   >
@@ -112,5 +116,15 @@ describe("ListBoxPopover", () => {
     const list = await openList();
 
     expect(container.contains(list)).toBe(true);
+  });
+
+  test("SelectRoot を無効にすると、ButtonBase のトリガーも無効になり一覧を開かない", async () => {
+    render(<ComposedSelect isDisabled />);
+
+    const trigger = screen.getByRole("button", { name: /言語/v });
+
+    expect(trigger.hasAttribute("disabled")).toBe(true);
+    await userEvent.click(trigger);
+    expect(screen.queryByRole("listbox")).toBeNull();
   });
 });
