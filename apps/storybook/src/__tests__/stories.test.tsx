@@ -28,6 +28,8 @@ import * as componentsPasskeyNameField from "../components/passkey-name-field.st
 import * as componentsQueryContent from "../components/query-content.stories";
 import * as primitivesAppLogo from "../components/shell/ui/app-logo.stories";
 import * as layoutAppShell from "../components/shell/ui/app-shell.stories";
+import * as componentsShellNavItem from "../components/shell/ui/nav/nav-item.stories";
+import * as componentsShellNavSelect from "../components/shell/ui/nav/nav-select.stories";
 import * as shellPageContainer from "../components/shell/ui/page-container.stories";
 import * as layoutPageTransition from "../components/shell/ui/page-transition.stories";
 import * as patternsSideNav from "../components/shell/ui/side-nav.stories";
@@ -100,8 +102,6 @@ import * as primitivesSpinner from "../ui/primitives/graphics/spinner.stories";
 import * as primitivesInertScope from "../ui/primitives/inert-scope.stories";
 import * as primitivesLink from "../ui/primitives/navigation/link.stories";
 import * as primitivesNavDrawer from "../ui/primitives/navigation/nav-drawer.stories";
-import * as primitivesNavItem from "../ui/primitives/navigation/nav-item.stories";
-import * as primitivesNavSelect from "../ui/primitives/navigation/nav-select.stories";
 import * as primitivesNavigationProgress from "../ui/primitives/navigation/navigation-progress.stories";
 import * as primitivesScrollView from "../ui/primitives/navigation/scroll/scroll-view.stories";
 import * as primitivesNotice from "../ui/primitives/notice.stories";
@@ -245,8 +245,8 @@ const MODULES = {
   "ui/primitives/graphics/spinner.stories.ts": primitivesSpinner,
   "ui/primitives/navigation/link.stories.ts": primitivesLink,
   "ui/primitives/navigation/nav-drawer.stories.tsx": primitivesNavDrawer,
-  "ui/primitives/navigation/nav-item.stories.tsx": primitivesNavItem,
-  "ui/primitives/navigation/nav-select.stories.tsx": primitivesNavSelect,
+  "components/shell/ui/nav/nav-item.stories.tsx": componentsShellNavItem,
+  "components/shell/ui/nav/nav-select.stories.tsx": componentsShellNavSelect,
   "ui/primitives/navigation/navigation-progress.stories.ts":
     primitivesNavigationProgress,
   "ui/primitives/overlays/dialog/dialog.stories.tsx": primitivesDialog,

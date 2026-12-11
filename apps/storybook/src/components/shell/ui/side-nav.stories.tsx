@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { VStack } from "@analemma/ui/layout";
-import { NavButton, NavSelect } from "@analemma/ui/primitives/navigation";
 import { Text } from "@analemma/ui/typography";
 
 import { PageHeader } from "@/components/page-header/ui/page-header";
 import { AppShell } from "@/components/shell/ui/app-shell";
+import { NavButton } from "@/components/shell/ui/nav/nav-button";
+import { NavSelect } from "@/components/shell/ui/nav/nav-select";
 import { PageContainer } from "@/components/shell/ui/page-container";
 import { SideNav } from "@/components/shell/ui/side-nav";
 

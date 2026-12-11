@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
+import { UNSAFE_PortalProvider as UnsafePortalProvider } from "react-aria";
 import { Select as AriaSelect } from "react-aria-components";
 
 import type { ClassName } from "@analemma/ui/merge";
@@ -47,6 +48,8 @@ export type SelectInputProps = {
 };
 
 type Props = Omit<SelectInputProps, "noneLabel" | "options" | "placeholder"> & {
+  /** Popover を Select の要素の内側へ描くか。 */
+  containPortal?: boolean | undefined;
   /** Select を構成する部品。 */
   children: ReactNode;
 };
@@ -63,9 +66,11 @@ export const SelectRoot = ({
   onBlur,
   onChange,
   validationBehavior,
+  containPortal = false,
   className,
   children,
 }: Props): ReactNode => {
+  const rootRef = useRef<HTMLDivElement>(null);
   const selectedValue = value === null && !isRequired ? "" : value;
 
   const state = {
@@ -74,6 +79,7 @@ export const SelectRoot = ({
     ...(selectedValue === undefined ? {} : { value: selectedValue }),
     ...(isInvalid === undefined ? {} : { isInvalid }),
     ...(validationBehavior === undefined ? {} : { validationBehavior }),
+    ...(containPortal ? { ref: rootRef } : {}),
   };
 
   return (
@@ -90,7 +96,13 @@ export const SelectRoot = ({
       }}
       {...state}
     >
-      {children}
+      {containPortal ? (
+        <UnsafePortalProvider getContainer={() => rootRef.current}>
+          {children}
+        </UnsafePortalProvider>
+      ) : (
+        children
+      )}
     </AriaSelect>
   );
 };

@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
-import { NavButton } from "@analemma/ui/primitives/navigation";
-
+import { NavButton } from "@/components/shell/ui/nav/nav-button";
 import type { useLogOut } from "@/features/session/hooks/use-log-out";
 import { useTranslate } from "@/i18n/use-translate";
 

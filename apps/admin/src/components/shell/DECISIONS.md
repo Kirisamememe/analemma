@@ -1,6 +1,14 @@
 # 決めたことと理由(shell)
 
-管理画面の共通の枠(`AppShell`・`SideNav`・`ContentContainer`・`PageContainer`・`PageTransition`・`AppLogo`)を置く。
+管理画面の共通の枠(`AppShell`・`SideNav`・`NavLink`・`NavButton`・`NavSelect`・`ContentContainer`・`PageContainer`・`PageTransition`・`AppLogo`)を置く。
+
+## ナビの項目(`ui/nav/`)
+
+- **管理画面側へ置く理由**:`NavLink`・`NavButton`・`NavSelect` は管理画面のサイドナビ専用の形(`surface-sunken` 上で現在地を浮かせた行、必須アイコン、下段の言語・配色選択など)を持つため、`packages/ui` の汎用部品(`Link`・`Pressable`・`Spinner`・`SelectRoot`・`SelectValue`・`ListBoxPopover`)の上に管理画面側で組む。
+- **ナビの左端**:広い画面では、まとまりの見出しとリンクのアイコンを左から24px にそろえ、リンクの文言を48px にそろえる。アプリのロゴは、角丸の四角を左から20px に置き、四角(24px)の中心をリンクのアイコン(16px)の中心にそろえる(ユーザーが決めた)。ロゴの SVG は、左右に同じ幅の余白(24px の高さで 4px)を持ち、`px-4` の中に置く。狭い画面では、本文の左端と開くボタンのアイコンを24px にそろえる。
+- **ナビのまとまりの見出し**:`caption-bold` の文字を `fg-muted` で描き、リンクとの間を 8px 空ける(ユーザーが決めた)。
+- **今いる場所(`NavLink`)**:`aria-current="page"` を付け、ナビの地に `surface` の行を影と半透明の縁で浮かせ、文字を `label` にする。縁は `::after` に描き、行の focus ring と両方見えるようにする。forced-colors でも縁を残す。hover では、縁を `fg` の 20% に濃くする(面だけが明るくなると、dark で縁が面より暗く見えて不自然なため)。
+- **ナビの選択(`NavSelect`)**:ナビの下の段で、言語と配色のような、選ぶとその場で当たる値を選ばせる。行はナビのリンクと同じ形にし、アイコン・今の値・上下の矢印(`chevrons-up-down`)を並べる。何を選ぶ行か(「言語」「配色」)は行に書かず、アイコンと開いた一覧の見出しで示す(ユーザーが決めた。名前まで並べると一番長い値で行が幅いっぱいになり、ほかの行と形がそろわないため)。選択肢が増えても形が変わらないよう `ToggleButtonGroup` にはしない(アイコンだけのボタンでは「自動」の意味が伝わりにくいため)。React Aria Components は一覧を開いている間もボタンを押した状態にするので、`nav-item-style.ts` の `opensList` ではほかのナビの行のように沈めず hover と同じ見た目にする。一覧は行の上に開き、`SelectRoot` の `containPortal` で同じ Select の中に描くことで、ボタンを再クリックして閉じる間も hover が続いて点滅しないようにする。今の値を選び直したときも、別タブで保存した値とのずれを上書きできるよう、`ListBoxPopover` の `onOptionPress` で確定を受け取って保存する。
 
 ## ページ幅
 
