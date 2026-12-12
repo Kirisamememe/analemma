@@ -13,6 +13,20 @@ const summary = { id: tag.id, name: tag.name };
 export const lockTags = (db: DatabaseExecutor) =>
   db.execute(sql`lock table ${tag} in share row exclusive mode`);
 
+/** タグの行に FOR KEY SHARE ロックを取り、存在するかを返す。 */
+export const lockTagForAssignment = async (
+  tx: DatabaseExecutor,
+  tagId: string,
+): Promise<boolean> => {
+  const [existing] = await tx
+    .select({ id: tag.id })
+    .from(tag)
+    .where(eq(tag.id, tagId))
+    .for("key share");
+
+  return existing !== undefined;
+};
+
 /** 普通のタグを作る。 */
 export const insertTag = (db: Database, name: string) =>
   db.transaction(async (tx) => {

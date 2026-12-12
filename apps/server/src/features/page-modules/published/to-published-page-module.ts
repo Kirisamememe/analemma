@@ -8,7 +8,10 @@ import type { readPublishedImages } from "@/features/images/published/queries/pu
 import { toPublishedImage } from "@/features/images/to-image";
 import { findContentImages } from "@/features/page-modules/published/find-content-images";
 import type { findPublishedPageModule } from "@/features/page-modules/published/queries/published-page-modules.query";
-import type { PageModuleSummaryRow } from "@/features/page-modules/queries/page-modules.query";
+import {
+  type PageModuleSummaryRow,
+  isPublished,
+} from "@/features/page-modules/queries/page-modules.query";
 
 type PublicOutputs = ContractOutputs["public"]["pageModules"];
 
@@ -22,7 +25,7 @@ export type PublishedPageModule = PublicOutputs["get"];
 export const toPublishedSummary = (
   row: PageModuleSummaryRow,
 ): PublishedSummary => {
-  if (row.publishedAt === null) {
+  if (!isPublished(row)) {
     throw new Error("公開していないページモジュールを公開 API で返そうとした");
   }
 
