@@ -140,7 +140,7 @@ features の import には、この pattern を使う。React Aria Components・
 
 `src/features/` では、server 内への相対パスと `@/`、それに `@analemma/contract` を許す。管理画面と同じ `no-restricted-imports` の pattern で、許していないモジュールは型だけの import も含め、import ごとに1件の診断を出す。相対パスと `@/` が server の外を指していないかは、ワークスペースの境界のルールが確かめる。
 
-用途ごとの `queries/` にある `*.query.ts` では Drizzle、`__tests__/` のテストでは `bun:test` も許す。zod は、WebAuthn の `clientDataJSON` を検証する `parse-client-data.ts` で当面許す。ここで検証するのは、contract が受け取った文字列をデコードした後の値なので、すぐには contract のスキーマに移せない。検証をどこに置くかは、設定の TODO に残す。
+用途ごとの `queries/` にある `*.query.ts` では Drizzle、`__tests__/` のテストでは `bun:test` も許す。
 
 ## 手元の検査
 

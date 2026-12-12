@@ -1,4 +1,4 @@
-import { and, asc, eq, getColumns, sql } from "drizzle-orm";
+import { and, asc, eq, getColumns, inArray, sql } from "drizzle-orm";
 
 import { image } from "@/db/schema/image";
 import type { ShotInfo } from "@/features/images/processing/read-shot-info";
@@ -75,12 +75,31 @@ type FailedConversion = {
   failure: ConversionFailure;
 };
 
+/** 変換できなかった複数の画像と、その理由。 */
+type FailedConversions = {
+  /** 画像の ID の一覧。 */
+  readonly ids: readonly string[];
+  /** 変換できなかった理由を表す、画像の状態。 */
+  readonly failure: ConversionFailure;
+};
+
 /** 変換を待つ画像を、変換できなかった理由の状態にする。 */
-export const markFailed = async (
+export const markFailed = (
   db: DatabaseExecutor,
   { id, failure }: FailedConversion,
+): Promise<void> => markManyFailed(db, { ids: [id], failure });
+
+/** 変換を待つ複数の画像を、1回の問い合わせで変換できなかった理由の状態にする。 */
+export const markManyFailed = async (
+  db: DatabaseExecutor,
+  { ids, failure }: FailedConversions,
 ): Promise<void> => {
-  await db.update(image).set({ status: failure }).where(isProcessing(id));
+  if (ids.length === 0) return;
+
+  await db
+    .update(image)
+    .set({ status: failure })
+    .where(and(inArray(image.id, ids), eq(image.status, "processing")));
 };
 
 /** 変換を待つ画像の ID を、受け取った順に読む。 */

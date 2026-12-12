@@ -274,6 +274,11 @@ describe("受け取った写真の変換", () => {
     const images = server.client.admin.images;
     const kept = await images.upload({ photo: await photo("high-iso.jpg") });
     const lost = await images.upload({ photo: await photo("wide-red.jpg") });
+
+    const lostSecond = await images.upload({
+      photo: await photo("wide-red.jpg"),
+    });
+
     const orphan = `pending/${crypto.randomUUID()}.bin`;
 
     const stopping = server.stop();
@@ -286,7 +291,10 @@ describe("受け取った写真の変換", () => {
     });
     expect(await server.storage.read(`pending/${kept.id}.bin`)).toBeDefined();
 
-    await server.storage.remove([`pending/${lost.id}.bin`]);
+    await server.storage.remove([
+      `pending/${lost.id}.bin`,
+      `pending/${lostSecond.id}.bin`,
+    ]);
     await server.storage.write(orphan, new Uint8Array(8));
     await server.resume();
 
@@ -294,6 +302,9 @@ describe("受け取った写真の変換", () => {
       status: "published",
     });
     expect(await images.get({ id: lost.id })).toMatchObject({
+      status: "interrupted",
+    });
+    expect(await images.get({ id: lostSecond.id })).toMatchObject({
       status: "interrupted",
     });
     expect(await server.storage.read(orphan)).toBeUndefined();

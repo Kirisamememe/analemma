@@ -119,12 +119,6 @@ export const SERVER_OVERRIDES: readonly OxlintOverride[] = [
   },
   {
     files: [
-      "**/apps/server/src/features/auth/webauthn/client-data/parse-client-data.ts",
-    ],
-    rules: featureImports(["!zod", "zod/**", "*/**/zod"]), // TODO: clientDataJSON の検証で zod を使う場所を見直す
-  },
-  {
-    files: [
       "**/apps/server/src/main.ts",
       "**/apps/server/src/enroll.ts",
       "**/apps/server/src/app.ts",
