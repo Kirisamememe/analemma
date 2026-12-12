@@ -1,13 +1,15 @@
 import {
   type ListingProblem,
   findListingProblem,
-} from "@/features/articles/editing/listing-problems";
-import { lockArticle } from "@/features/articles/editing/queries/save-article.query";
+} from "@/features/articles/listing-problems";
 import {
   type PublishChange,
   setPublished,
 } from "@/features/articles/publishing/queries/set-published.query";
-import { readArticleTags } from "@/features/articles/queries/articles.query";
+import {
+  lockArticle,
+  readArticleTags,
+} from "@/features/articles/queries/articles.query";
 import {
   type ListedArticleSummary,
   toListedArticleSummary,
