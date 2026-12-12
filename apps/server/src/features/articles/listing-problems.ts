@@ -4,8 +4,10 @@ import {
   checkListedFields,
 } from "@analemma/contract";
 
-import { isSlugTaken } from "@/features/articles/editing/queries/save-article.query";
-import type { ArticleRow } from "@/features/articles/queries/articles.query";
+import {
+  type ArticleRow,
+  isSlugTaken,
+} from "@/features/articles/queries/articles.query";
 import type { DatabaseExecutor } from "@/platform/database";
 
 /** 公開中・非公開にする記事の ID と、slug・タイトル・日時。 */

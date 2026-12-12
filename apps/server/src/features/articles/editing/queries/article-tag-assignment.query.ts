@@ -1,6 +1,6 @@
 import type { ContractInputs } from "@analemma/contract";
 
-import { lockArticle } from "@/features/articles/editing/queries/save-article.query";
+import { lockArticle } from "@/features/articles/queries/articles.query";
 import { changeTagAssignment } from "@/features/tags/queries/tag-assignment.query";
 import type { DatabaseExecutor } from "@/platform/database";
 
