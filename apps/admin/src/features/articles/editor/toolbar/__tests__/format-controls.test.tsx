@@ -4,8 +4,8 @@ import { afterEach, describe, expect, test } from "bun:test";
 
 import { FormatControls } from "../format-controls";
 
-import type { ValueStore } from "@/features/articles/editor/create-body-mount";
 import type { FormatCommands } from "@/features/articles/editor/logic/body-editor";
+import type { ValueStore } from "@/features/articles/value-store";
 import { IDLE_FORMAT_COMMANDS } from "@/testing/idle-format-commands";
 import { renderWithI18n } from "@/testing/render-with-i18n";
 

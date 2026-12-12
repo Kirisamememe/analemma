@@ -1,8 +1,8 @@
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
+import { articleBackupQueryKey } from "@/features/articles/editor/logic/article-backup-query-key";
 import {
   ARTICLE_BACKUPS,
-  ARTICLE_BACKUPS_QUERY_KEY,
   type ArticleBackup,
 } from "@/features/articles/saving/article-backup";
 import type { LocalRead } from "@/local-store/local-table";
@@ -16,7 +16,7 @@ export const useArticleBackup = (
   const { localDatabase } = useAppContext();
 
   const query = useApiQuery({
-    key: [...ARTICLE_BACKUPS_QUERY_KEY, id],
+    key: articleBackupQueryKey(id),
     load: () => localDatabase.table(ARTICLE_BACKUPS).load(id),
   });
 

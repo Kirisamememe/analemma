@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-import type { ValueStore } from "@/features/articles/editor/create-body-mount";
 import { useValueStore } from "@/features/articles/editor/hooks/use-value-store";
 import { SourceWrapToggle } from "@/features/articles/ui/editor/source-wrap-toggle";
+import type { ValueStore } from "@/features/articles/value-store";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** ソースの折り返しの操作に渡す値。 */

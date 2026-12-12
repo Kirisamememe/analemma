@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 
 import type { IconName } from "@analemma/ui/primitives/graphics";
 
-import type { ValueStore } from "@/features/articles/editor/create-body-mount";
 import { useValueStore } from "@/features/articles/editor/hooks/use-value-store";
 import { FormatToolButton } from "@/features/articles/ui/editor/toolbar/format-tool-button";
+import type { ValueStore } from "@/features/articles/value-store";
 
 /** 取り消しとやり直しのボタンに渡す値。 */
 type Props = {
