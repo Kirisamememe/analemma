@@ -10,6 +10,8 @@ import { writeLoginWarnings } from "@/features/auth/login/write-login-warnings";
 import type { Session } from "@/features/auth/session/resume-session";
 import type { DatabaseExecutor } from "@/platform/database";
 
+const REAUTHENTICATION: unique symbol = Symbol("reauthentication");
+
 /** ログイン中の管理者のリクエストの依存。 */
 export type AdminRequestContext = RequestContext & {
   /** ログイン中のセッション。 */
@@ -36,6 +38,8 @@ export type ReauthenticationRequest = {
 export type Reauthenticated = {
   /** 確かめ直せた。 */
   readonly _tag: "Reauthenticated";
+  /** `withReauthenticatedTransaction` だけが読む再認証の情報。 */
+  readonly [REAUTHENTICATION]: Reauthentication;
 };
 
 /** 再認証の結果。 */
@@ -45,8 +49,6 @@ export type ReauthenticationResult =
       /** 確かめ直せなかった。 */
       readonly _tag: "Rejected";
     };
-
-const reauthentications = new WeakMap<Reauthenticated, Reauthentication>();
 
 /** 届いた資格情報で、ログイン中の管理者を今のパスキーで確かめ直す。 */
 export const reauthenticate = async (
@@ -76,21 +78,20 @@ export const reauthenticate = async (
 
   writeLoginWarnings(context.logger, verified);
 
-  const result: Reauthenticated = { _tag: "Reauthenticated" };
-
-  reauthentications.set(result, {
-    sessionId,
-    use: {
-      id: verified.passkey.id,
-      adminUserId,
-      publicKey: verified.passkey.publicKey,
-      signCount: verified.signCount,
-      backedUp: verified.backedUp,
-      now,
+  return {
+    _tag: "Reauthenticated",
+    [REAUTHENTICATION]: {
+      sessionId,
+      use: {
+        id: verified.passkey.id,
+        adminUserId,
+        publicKey: verified.passkey.publicKey,
+        signCount: verified.signCount,
+        backedUp: verified.backedUp,
+        now,
+      },
     },
-  });
-
-  return result;
+  };
 };
 
 /** 再認証付きトランザクションの入力。 */
@@ -115,15 +116,12 @@ export type ReauthenticatedTransactionResult<T> =
 export const withReauthenticatedTransaction = async <T>(
   db: DatabaseExecutor,
   { reauthenticated, run }: ReauthenticatedTransaction<T>,
-): Promise<ReauthenticatedTransactionResult<T>> => {
-  const payload = reauthentications.get(reauthenticated);
-
-  if (payload === undefined) {
-    throw new Error("reauthenticate の結果ではない値が渡された");
-  }
-
-  return db.transaction(async (tx) => {
-    const recorded = await recordReauthentication(tx, payload);
+): Promise<ReauthenticatedTransactionResult<T>> =>
+  db.transaction(async (tx) => {
+    const recorded = await recordReauthentication(
+      tx,
+      reauthenticated[REAUTHENTICATION],
+    );
 
     if (recorded._tag !== "Recorded") {
       return recorded;
@@ -131,4 +129,3 @@ export const withReauthenticatedTransaction = async <T>(
 
     return { _tag: "Completed", value: await run(tx) };
   });
-};

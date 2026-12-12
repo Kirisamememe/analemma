@@ -2,6 +2,7 @@ import { and, eq, ne } from "drizzle-orm";
 
 import { passkey } from "@/db/schema/auth/passkey";
 import { session } from "@/db/schema/auth/session";
+import { lockAdminUser } from "@/features/auth/admin-user/queries/admin-user.query";
 import type { DatabaseExecutor } from "@/platform/database";
 
 /** 消すパスキーと、その持ち主と今のセッション。 */
@@ -36,6 +37,8 @@ export const deletePasskey = async (
   tx: DatabaseExecutor,
   { adminUserId, currentSessionId, id }: PasskeyDeletion,
 ): Promise<PasskeyDeletionResult> => {
+  await lockAdminUser(tx, adminUserId);
+
   const owned = await tx
     .select({ id: passkey.id })
     .from(passkey)
