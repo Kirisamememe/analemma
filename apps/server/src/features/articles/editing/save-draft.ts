@@ -1,8 +1,8 @@
+import { saveArticle } from "@/features/articles/editing/queries/save-article.query";
 import {
   lockArticle,
-  saveArticle,
-} from "@/features/articles/editing/queries/save-article.query";
-import { readArticleTags } from "@/features/articles/queries/articles.query";
+  readArticleTags,
+} from "@/features/articles/queries/articles.query";
 import {
   type DraftArticleDetail,
   toDraftArticleDetail,

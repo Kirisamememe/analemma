@@ -1,12 +1,12 @@
+import { saveArticle } from "@/features/articles/editing/queries/save-article.query";
 import {
   type ListingProblem,
   findListingProblem,
-} from "@/features/articles/editing/listing-problems";
+} from "@/features/articles/listing-problems";
 import {
   lockArticle,
-  saveArticle,
-} from "@/features/articles/editing/queries/save-article.query";
-import { readArticleTags } from "@/features/articles/queries/articles.query";
+  readArticleTags,
+} from "@/features/articles/queries/articles.query";
 import {
   type ArticleDetail,
   toArticleDetail,
