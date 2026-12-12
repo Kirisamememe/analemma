@@ -34,7 +34,7 @@ export const clearPinnedPosition = (db: Database, id: string) =>
     return row !== undefined;
   });
 
-/** 今の固定タグの ID をすべて読む。 */
+/** lockTags 済みの Tx 内で、今の固定タグの ID をすべて読む。 */
 export const listPinnedTagIds = async (
   tx: DatabaseExecutor,
 ): Promise<string[]> => {
@@ -46,7 +46,7 @@ export const listPinnedTagIds = async (
   return rows.map(({ id }) => id);
 };
 
-/** 固定タグの並びを 1 回の UPDATE で書き換える。 */
+/** lockTags 済みの Tx 内で、固定タグの並びを書き換える。 */
 export const updatePinnedOrder = async (
   tx: DatabaseExecutor,
   ordered: readonly string[],
