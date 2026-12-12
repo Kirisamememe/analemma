@@ -2,6 +2,10 @@
 
 記事を扱う。記事は単独で作り、単独で編集する素材として自分の表に持つ(`docs/design/content-model.md`)。
 
+## 構成
+
+- 用途ごとのサブフォルダ(`editing/`・`publishing/`・`reading/`・`published/`)は互いを import せず、2つ以上の用途で使う query・判断・mapper は feature の直下(`queries/articles.query.ts`・`listing-problems.ts`・`to-article.ts`)に置く。一覧専用の mapper(`reading/to-article-list.ts`)を直下に置かないことで、編集や取得の経路が画像や Markdown 解析へ不要に依存しないようにする。
+
 ## 列
 
 - slug は、公開中・非公開の記事の中で1つにする(下書きを除いた一意の index)。公開サイトが記事を引くキーになる。下書きの slug は、書式も重なりも問わずに保存する(ユーザーが決めた)。書きかけの slug(`my-` など)で、本文ごと保存が失敗しないため。
