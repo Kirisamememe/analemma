@@ -1,5 +1,6 @@
 import { checkContent } from "@/features/kinds/check-content";
-import { lockKindFields } from "@/features/page-modules/editing/queries/lock-kind-fields.query";
+import { lockKindFieldsForShare } from "@/features/kinds/queries/kinds.query";
+import { readKindFields } from "@/features/kinds/read-kind-fields";
 import { lockPageModule } from "@/features/page-modules/editing/queries/lock-page-module.query";
 import { savePageModule } from "@/features/page-modules/editing/queries/save-page-module.query";
 import { toPageModuleDetail } from "@/features/page-modules/to-page-module-detail";
@@ -23,13 +24,16 @@ export const updatePageModule = adminProcedures.pageModules.update.handler(
         return MISSING;
       }
 
-      const fields = await lockKindFields(tx, page.kind);
+      const locked = await lockKindFieldsForShare(tx, page.kind);
 
-      if (fields === undefined) {
+      if (locked === undefined) {
         throw new Error("ページモジュールの種類の行が無い");
       }
 
-      const checked = checkContent({ fields, content: input.content });
+      const checked = checkContent({
+        fields: readKindFields(locked.fields),
+        content: input.content,
+      });
 
       if (checked._tag === "Invalid") {
         return checked;

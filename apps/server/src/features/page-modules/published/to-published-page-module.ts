@@ -6,7 +6,8 @@ import {
 
 import type { readPublishedImages } from "@/features/images/published/queries/published-images.query";
 import { toPublishedImage } from "@/features/images/to-image";
-import { findContentImages } from "@/features/page-modules/published/find-content-images";
+import { readStoredFieldShapes } from "@/features/kinds/read-kind-fields";
+import { resolveContentImages } from "@/features/page-modules/published/content-images";
 import type { findPublishedPageModule } from "@/features/page-modules/published/queries/published-page-modules.query";
 import {
   type PageModuleSummaryRow,
@@ -54,18 +55,28 @@ export const toPublishedPageModule = (
   }: NonNullable<Awaited<ReturnType<typeof findPublishedPageModule>>>,
   { images, origin }: PageImages,
 ): PublishedPageModule => {
-  const content = pageModuleContent.parse(page.content);
-  const references = findContentImages(fields, content);
+  const parsed = pageModuleContent.parse(page.content);
+  const shapes = readStoredFieldShapes(fields);
   const imageRows = Map.groupBy(images, ({ image }) => image.id);
+  const resolvedById = new Map<string, PublishedImageValue>();
 
-  for (const [id, locations] of Map.groupBy(references, (ref) => ref.id)) {
+  const resolve = (id: string): PublishedImageValue => {
+    const cached = resolvedById.get(id);
+
+    if (cached !== undefined) return cached;
+
     const image = toPublishedImage(imageRows.get(id) ?? [], origin);
 
     const value: PublishedImageValue =
       image === undefined ? { available: false } : { available: true, image };
 
-    for (const { parent, key } of locations) parent[key] = value;
-  }
+    resolvedById.set(id, value);
 
-  return { ...toPublishedSummary(page), content };
+    return value;
+  };
+
+  return {
+    ...toPublishedSummary(page),
+    content: resolveContentImages({ fields: shapes, content: parsed, resolve }),
+  };
 };

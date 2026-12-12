@@ -1,5 +1,6 @@
 import { readPublishedImages } from "@/features/images/published/queries/published-images.query";
-import { findContentImages } from "@/features/page-modules/published/find-content-images";
+import { readStoredFieldShapes } from "@/features/kinds/read-kind-fields";
+import { collectContentImageIds } from "@/features/page-modules/published/content-images";
 import { findPublishedPageModule } from "@/features/page-modules/published/queries/published-page-modules.query";
 import { toPublishedPageModule } from "@/features/page-modules/published/to-published-page-module";
 import { publicProcedures } from "@/procedures";
@@ -13,8 +14,8 @@ export const getPublishedPageModule = publicProcedures.pageModules.get.handler(
       throw errors.NOT_FOUND();
     }
 
-    const references = findContentImages(row.fields, row.page.content);
-    const ids = [...new Set(references.map(({ id }) => id))];
+    const shapes = readStoredFieldShapes(row.fields);
+    const ids = collectContentImageIds(shapes, row.page.content);
 
     const images =
       ids.length === 0 ? [] : await readPublishedImages(context.db, ids);

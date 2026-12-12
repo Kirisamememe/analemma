@@ -6,6 +6,26 @@ import type { DatabaseExecutor } from "@/platform/database";
 /** 種類の行。 */
 export type KindRow = typeof kind.$inferSelect;
 
+/** 共有ロックした種類の、検査前の項目の定義。 */
+export type LockedKindFields = {
+  /** DB の JSONB から読んだ項目の定義。 */
+  readonly fields: unknown;
+};
+
+/** 種類の行の共有ロック(`FOR SHARE`)を取り、検査前の項目の定義を返す。 */
+export const lockKindFieldsForShare = async (
+  db: DatabaseExecutor,
+  name: string,
+): Promise<LockedKindFields | undefined> => {
+  const [row] = await db
+    .select({ fields: kind.fields })
+    .from(kind)
+    .where(eq(kind.name, name))
+    .for("share");
+
+  return row;
+};
+
 /** 名前で種類の行を引く。 */
 export const findKind = async (
   db: DatabaseExecutor,
