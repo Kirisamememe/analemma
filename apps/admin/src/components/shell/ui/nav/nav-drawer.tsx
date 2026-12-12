@@ -1,17 +1,8 @@
 import type { ReactNode } from "react";
 
 import { HStack } from "@analemma/ui/layout";
-import { Pressable } from "@analemma/ui/primitives/button";
-import { Icon } from "@analemma/ui/primitives/graphics";
+import { Button } from "@analemma/ui/primitives/button";
 import { SheetFrame } from "@analemma/ui/primitives/overlays";
-import { tv } from "@analemma/ui/tv";
-
-const iconButton = tv({
-  base: [
-    "grid size-10 shrink-0 place-items-center rounded-control text-fg transition",
-    "is-hovered:state-hover is-pressed:state-pressed is-disabled:state-disabled",
-  ],
-});
 
 /** ナビの drawer に渡す値。 */
 export type NavDrawerProps = {
@@ -45,16 +36,16 @@ export const NavDrawer = ({
   children,
 }: NavDrawerProps): ReactNode => (
   <>
-    <Pressable
+    <Button
       aria-expanded={isOpen}
       aria-label={openLabel}
-      className={iconButton()}
+      className="size-10 shrink-0"
+      icon="menu"
       onPress={() => {
         onOpenChange(true);
       }}
-    >
-      <Icon name="menu" />
-    </Pressable>
+      tone="quiet"
+    />
     <SheetFrame
       aria-label={label}
       className="overflow-y-auto"
@@ -72,16 +63,16 @@ export const NavDrawer = ({
         wrap={false}
       >
         {heading}
-        <Pressable
+        <Button
           aria-label={closeLabel}
-          className={iconButton()}
+          className="size-10 shrink-0"
+          icon="x"
           isDisabled={isPending}
           onPress={() => {
             onOpenChange(false);
           }}
-        >
-          <Icon name="x" />
-        </Pressable>
+          tone="quiet"
+        />
       </HStack>
       {children}
     </SheetFrame>
