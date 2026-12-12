@@ -31,11 +31,20 @@ describe("基本部品の ref", () => {
     expect(ref.current?.tagName).toBe("DIV");
   });
 
-  test("Separator は区切り要素に ref を渡すこと", () => {
+  test("Separator は既定で横の線(hr)になり、ref を渡すこと", () => {
     const ref = createRef<HTMLElement>();
 
     render(<Separator className={["shrink-0"]} ref={ref} />);
 
-    expect(ref.current).not.toBeNull();
+    expect(ref.current?.tagName).toBe("HR");
+  });
+
+  test("Separator は縦を指定すると縦の区切りになり、ref を渡すこと", () => {
+    const ref = createRef<HTMLElement>();
+
+    render(<Separator orientation="vertical" ref={ref} />);
+
+    expect(ref.current?.getAttribute("role")).toBe("separator");
+    expect(ref.current?.getAttribute("aria-orientation")).toBe("vertical");
   });
 });

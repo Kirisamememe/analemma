@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 
 import { Text } from "@analemma/ui/typography";
 
-import type { ValueStore } from "@/features/articles/editor/create-body-mount";
 import { useValueStore } from "@/features/articles/editor/hooks/use-value-store";
 import { ArticleEditorStat } from "@/features/articles/ui/editor/article-editor-stat";
+import type { ValueStore } from "@/features/articles/value-store";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 /** 本文の文字数を出す部品に渡す値。 */

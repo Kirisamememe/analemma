@@ -1,24 +1,25 @@
 import type { ReactNode } from "react";
 
+import { useValueStore } from "@/features/articles/editor/hooks/use-value-store";
 import { toSaveStatusLine } from "@/features/articles/editor/logic/save-status-line";
-import { useSaveStatus } from "@/features/articles/hooks/use-save-status";
-import type { SaveStatusStore } from "@/features/articles/saving/save-status";
+import type { SaveStatus } from "@/features/articles/saving/save-status";
 import { ArticleEditorStat } from "@/features/articles/ui/editor/article-editor-stat";
 import { SaveStatusView } from "@/features/articles/ui/editor/save-status-view";
+import type { ValueStore } from "@/features/articles/value-store";
 import { formatDateTime } from "@/i18n/format-date-time";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 /** 保存の状態を出す部品に渡す値。 */
 type Props = {
   /** 編集の作業が持つ、保存の状態。 */
-  store: SaveStatusStore;
+  store: ValueStore<SaveStatus>;
 };
 
 /** 編集の作業の保存の状態を読み、最後に保存できた日時か失敗を出す。 */
 export const ArticleSaveStatus = ({ store }: Props): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();
-  const line = toSaveStatusLine(useSaveStatus(store));
+  const line = toSaveStatusLine(useValueStore(store));
 
   const view = (): ReactNode => {
     if (line === null) return null;

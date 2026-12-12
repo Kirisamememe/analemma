@@ -1,8 +1,8 @@
 import { useState } from "react";
 
 import { useApiCache } from "@/api/server-state/server-state";
+import { articleBackupQueryKey } from "@/features/articles/editor/logic/article-backup-query-key";
 import { articleQueryKey } from "@/features/articles/queries/article-query";
-import { ARTICLE_BACKUPS_QUERY_KEY } from "@/features/articles/saving/article-backup";
 
 /** 編集の画面を、最新の記事と書きかけで開き直す操作。 */
 export type ArticleReopening = {
@@ -20,7 +20,7 @@ export const useArticleReopening = (id: string): ArticleReopening => {
   const reopen = async (): Promise<void> => {
     await Promise.all([
       refresh(articleQueryKey(id)),
-      refresh([...ARTICLE_BACKUPS_QUERY_KEY, id]),
+      refresh(articleBackupQueryKey(id)),
     ]); // 読み終える前に作り直すと、古い記事で開き、次の保存でまた断られる
     setCount((current) => current + 1);
   };
