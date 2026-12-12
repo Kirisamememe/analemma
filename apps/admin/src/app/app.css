@@ -86,6 +86,8 @@
 
 @layer base {
   :root {
+    --size-nav-bar: --spacing(14);
+
     @variant sm {
       --spacing-panel: --spacing(6);
     }

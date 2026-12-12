@@ -42,7 +42,7 @@ export const ViewerFrame = ({ back, actions, children }: Props): ReactNode => (
       className="sticky top-0 z-sticky shrink-0 bg-surface short-viewport:static"
     >
       <HStack
-        className="min-h-nav-bar gap-x-3 gap-y-2 separator-b px-4 py-2"
+        className="min-h-14 gap-x-3 gap-y-2 separator-b px-4 py-2"
         gap={0}
         justify="between"
       >

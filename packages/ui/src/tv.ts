@@ -56,8 +56,7 @@ const MERGE_CONFIG: TWMergeConfig = {
       animate: ["spin", "pulse"],
     },
     classGroups: {
-      h: ["h-control", "h-control-sm", "h-field", "h-nav-bar"],
-      "min-h": ["min-h-nav-bar"],
+      h: ["h-control", "h-control-sm", "h-field"],
       top: ["top-toast"],
       size: [
         "size-icon-xs",
@@ -67,7 +66,7 @@ const MERGE_CONFIG: TWMergeConfig = {
         "size-icon-xl",
         "size-control",
       ],
-      w: ["w-sidebar", "w-sheet"],
+      w: ["w-sheet"],
       z: [{ z: ["sticky", "overlay", "toast"] }],
       "grid-cols": [{ "grid-cols": ["thumbnails"] }],
       delay: ["loading-delay"],
