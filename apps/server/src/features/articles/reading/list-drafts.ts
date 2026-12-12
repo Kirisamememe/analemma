@@ -2,7 +2,7 @@ import {
   listDraftRows,
   readCoverImages,
 } from "@/features/articles/reading/queries/article-list.query";
-import { toArticleDraft } from "@/features/articles/to-article";
+import { toArticleDraft } from "@/features/articles/reading/to-article-list";
 import { adminProcedures } from "@/procedures";
 
 /** 下書きの記事の一覧を、更新日時の新しい順で返す procedure。 */
