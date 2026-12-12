@@ -4,12 +4,12 @@ import type {
   ArticleRow,
   ArticleSummaryRow,
 } from "@/features/articles/queries/articles.query";
+import type { readCoverImages } from "@/features/articles/reading/queries/article-list.query";
 import { toArticleOpening } from "@/features/articles/reading/to-article-opening";
 import {
   type ArticleSummary,
   toListedArticleSummary,
 } from "@/features/articles/to-article";
-import type { DeliveryImageRow } from "@/features/images/queries/delivery-images.query";
 import { toAdminDeliveryImages } from "@/features/images/to-image";
 
 type ArticleOutputs = ContractOutputs["admin"]["articles"];
@@ -27,7 +27,7 @@ export type ArticleDraftRow = Pick<
 >;
 
 /** カバー画像の ID から配信用の画像を引く対応表。 */
-export type ArticleCoverMap = ReadonlyMap<string, readonly DeliveryImageRow[]>;
+export type ArticleCoverMap = Awaited<ReturnType<typeof readCoverImages>>;
 
 /** 記事の一覧・下書き一覧に添える関連。 */
 export type ArticleListRelations = {
