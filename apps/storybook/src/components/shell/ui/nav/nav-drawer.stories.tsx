@@ -3,33 +3,35 @@ import type { ReactElement } from "react";
 import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
 
-import {
-  NavDrawer,
-  type NavDrawerProps,
-} from "@analemma/ui/primitives/navigation/nav-drawer";
 import { Text } from "@analemma/ui/typography";
 
 import { AppLogo } from "@/components/shell/ui/app-logo";
+import {
+  NavDrawer,
+  type NavDrawerProps,
+} from "@/components/shell/ui/nav/nav-drawer";
 import { PageContainer } from "@/components/shell/ui/page-container";
 
 const DrawerPreview = ({
+  onOpenChange,
   label,
   openLabel,
   closeLabel,
   heading,
   children,
   isOpen,
-  onOpenChange,
+  isPending = false,
 }: NavDrawerProps): ReactElement => {
   const [, updateArgs] = useArgs<NavDrawerProps>();
 
   return (
     <NavDrawer
-      closeLabel={closeLabel}
+      label={label}
       openLabel={openLabel}
+      closeLabel={closeLabel}
       heading={heading}
       isOpen={isOpen}
-      label={label}
+      isPending={isPending}
       onOpenChange={(open) => {
         onOpenChange(open);
         updateArgs({ isOpen: open });
@@ -41,7 +43,7 @@ const DrawerPreview = ({
 };
 
 const meta = {
-  title: "primitives/NavDrawer",
+  title: "components/shell/NavDrawer",
   component: NavDrawer,
   args: {
     label: "ナビ",
@@ -65,3 +67,5 @@ type Story = StoryObj<typeof meta>;
 export const Open: Story = {
   args: { isOpen: true },
 };
+
+export const Pending: Story = { args: { isOpen: true, isPending: true } };

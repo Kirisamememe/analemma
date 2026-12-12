@@ -184,9 +184,7 @@
   --size-icon: 1rem;
   --size-icon-lg: 1.25rem;
   --size-icon-xl: 1.5rem;
-  --size-sidebar: 15rem;
   --size-sheet: 18.75rem;
-  --size-nav-bar: --spacing(14);
 }
 
 @utility h-control {
@@ -297,20 +295,8 @@
   padding-inline-end: 100cqi;
 }
 
-@utility w-sidebar {
-  width: var(--size-sidebar);
-}
-
 @utility w-sheet {
   width: var(--size-sheet);
-}
-
-@utility min-h-nav-bar {
-  min-height: var(--size-nav-bar);
-}
-
-@utility h-nav-bar {
-  height: var(--size-nav-bar);
 }
 
 @utility top-toast {
