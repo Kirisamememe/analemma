@@ -2,7 +2,10 @@ import type { ContractOutputs } from "@analemma/contract";
 
 import { toDeliveryImagePath } from "@/features/images/delivery/delivery-image-path";
 import type { DeliveryImageRow } from "@/features/images/queries/delivery-images.query";
-import type { ImageRow } from "@/features/images/queries/images.query";
+import {
+  type ImageRow,
+  isPublished,
+} from "@/features/images/queries/images.query";
 
 /** 管理画面に返す画像。 */
 export type AdminImage = ContractOutputs["admin"]["images"]["get"];
@@ -62,7 +65,7 @@ export const toPublishedImage = (
 ): ContractOutputs["public"]["images"]["get"] | undefined => {
   const image = rows[0]?.image;
 
-  if (!image) return undefined;
+  if (!image || !isPublished(image)) return undefined;
 
   const deliveries = rows.flatMap(({ deliveryImage }) => deliveryImage ?? []);
 

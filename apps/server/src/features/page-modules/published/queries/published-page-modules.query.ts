@@ -1,25 +1,13 @@
-import { type SQL, isNotNull, and, eq, asc } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 
 import { kind } from "@/db/schema/kind";
 import { pageModule } from "@/db/schema/page-module";
 import {
   type PageModuleSummaryRow,
+  matchPublished,
   pageModuleSummaryColumns,
 } from "@/features/page-modules/queries/page-modules.query";
 import type { DatabaseExecutor } from "@/platform/database";
-
-/** 公開状態を決める、ページモジュールの列。 */
-export type PublishState = {
-  /** 公開した日時か null。 */
-  readonly publishedAt: Date | null;
-};
-
-/** ページモジュールを、公開サイトに見せてよいかを決める。 */
-export const isPublished = ({ publishedAt }: PublishState): boolean =>
-  publishedAt !== null;
-
-/** 公開サイトに見せてよいページモジュールだけを選ぶ、SQL の条件。 */
-export const matchPublished = (): SQL => isNotNull(pageModule.publishedAt);
 
 /** 引くページモジュールの種類と slug。 */
 export type PublishedPageModuleKey = {

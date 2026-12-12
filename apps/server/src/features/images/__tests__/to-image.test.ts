@@ -95,7 +95,7 @@ describe("toAdminImage", () => {
 });
 
 test("配信用の画像が無い公開画像も返し、幅が複数あれば絶対 URL を幅の昇順で返すこと", () => {
-  const image = row({ publishedAt: CREATED_AT });
+  const image = row({ status: "published", publishedAt: CREATED_AT });
   const origin = "https://cms.example.test:8443";
   expect(
     toPublishedImage([{ image, deliveryImage: null }], origin)?.deliveryImages,
@@ -115,4 +115,21 @@ test("配信用の画像が無い公開画像も返し、幅が複数あれば�
     { width: 640, height: 320, url: `${origin}/media/${image.id}/640.avif` },
     { width: 1280, height: 640, url: `${origin}/media/${image.id}/1280.avif` },
   ]);
+});
+
+test("公開していない画像は publishedAt があっても undefined を返すこと", () => {
+  const origin = "https://cms.example.test:8443";
+
+  for (const status of [
+    "unpublished",
+    "processing",
+    "unreadable",
+    "interrupted",
+  ] as const) {
+    const image = row({ status, publishedAt: CREATED_AT });
+
+    expect(
+      toPublishedImage([{ image, deliveryImage: null }], origin),
+    ).toBeUndefined();
+  }
 });

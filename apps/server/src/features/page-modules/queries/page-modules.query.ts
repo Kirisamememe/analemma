@@ -1,10 +1,29 @@
-import { eq, asc } from "drizzle-orm";
+import { type SQL, asc, eq, isNotNull } from "drizzle-orm";
 
 import { pageModule } from "@/db/schema/page-module";
 import type { DatabaseExecutor } from "@/platform/database";
 
 /** ページモジュールの行。 */
 export type PageModuleRow = typeof pageModule.$inferSelect;
+
+/** 公開状態を決める、ページモジュールの列。 */
+export type PublishState = {
+  /** 公開した日時か null。 */
+  readonly publishedAt: Date | null;
+};
+
+type PublishedState = {
+  /** 公開した日時。 */
+  readonly publishedAt: Date;
+};
+
+/** ページモジュールを、公開サイトに見せてよいかを決める。 */
+export const isPublished = <Row extends PublishState>(
+  row: Row,
+): row is Row & PublishedState => row.publishedAt !== null;
+
+/** 公開サイトに見せてよいページモジュールだけを選ぶ、SQL の条件。 */
+export const matchPublished = (): SQL => isNotNull(pageModule.publishedAt);
 
 /** ID でページモジュールの行を引く。 */
 export const findPageModule = async (
