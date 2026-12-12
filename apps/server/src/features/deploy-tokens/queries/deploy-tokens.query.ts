@@ -1,11 +1,6 @@
 import { asc, eq, sql } from "drizzle-orm";
 
 import { deployToken } from "@/db/schema/deploy-token";
-import {
-  type Reauthentication,
-  type ReauthenticationGone,
-  recordReauthentication,
-} from "@/features/auth/current-session/queries/record-reauthentication.query";
 import type { DatabaseExecutor } from "@/platform/database";
 
 /** デプロイ用のトークンの行。 */
@@ -41,47 +36,26 @@ export type NewDeployToken = {
   readonly secretHash: Uint8Array<ArrayBuffer>;
   /** 管理画面で見分けるための名前。 */
   readonly name: string;
+  /** 発行した日時。 */
+  readonly now: Date;
 };
 
-/** 発行の前の再認証と、発行するトークン。 */
-export type DeployTokenIssue = {
-  /** 発行を求めたセッションと、再認証に使ったパスキー。 */
-  readonly reauthentication: Reauthentication;
-  /** 発行するトークン。 */
-  readonly token: NewDeployToken;
+/** デプロイ用のトークンの行を作る。 */
+export const insertDeployToken = async (
+  tx: DatabaseExecutor,
+  { id, name, now, secretHash }: NewDeployToken,
+): Promise<DeployTokenRow> => {
+  const [row] = await tx
+    .insert(deployToken)
+    .values({ id, secretHash, name, createdAt: now })
+    .returning();
+
+  if (row === undefined) {
+    throw new Error("デプロイ用のトークンの行を作れなかった");
+  }
+
+  return row;
 };
-
-/** 発行したデプロイ用のトークンの行。 */
-export type IssuedDeployToken = {
-  /** どの結果か。 */
-  readonly _tag: "Issued";
-  /** 作った行。 */
-  readonly row: DeployTokenRow;
-};
-
-/** 再認証に使ったパスキーの使用を書き、デプロイ用のトークンの行を作る。 */
-export const recordIssue = async (
-  db: DatabaseExecutor,
-  { reauthentication, token }: DeployTokenIssue,
-): Promise<IssuedDeployToken | ReauthenticationGone> =>
-  db.transaction(async (tx) => {
-    const recorded = await recordReauthentication(tx, reauthentication);
-
-    if (recorded._tag !== "Recorded") {
-      return recorded;
-    }
-
-    const [row] = await tx
-      .insert(deployToken)
-      .values({ ...token, createdAt: reauthentication.use.now })
-      .returning();
-
-    if (row === undefined) {
-      throw new Error("デプロイ用のトークンの行を作れなかった");
-    }
-
-    return { _tag: "Issued", row };
-  });
 
 /** 使ったデプロイ用のトークンと、使った日時。 */
 export type DeployTokenUse = {
