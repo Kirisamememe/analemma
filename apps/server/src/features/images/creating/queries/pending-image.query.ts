@@ -84,12 +84,10 @@ type FailedConversions = {
 };
 
 /** 変換を待つ画像を、変換できなかった理由の状態にする。 */
-export const markFailed = async (
+export const markFailed = (
   db: DatabaseExecutor,
   { id, failure }: FailedConversion,
-): Promise<void> => {
-  await db.update(image).set({ status: failure }).where(isProcessing(id));
-};
+): Promise<void> => markManyFailed(db, { ids: [id], failure });
 
 /** 変換を待つ複数の画像を、1回の問い合わせで変換できなかった理由の状態にする。 */
 export const markManyFailed = async (

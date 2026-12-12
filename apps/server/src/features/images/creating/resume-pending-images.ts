@@ -24,20 +24,18 @@ export const resumePendingImages = async (
     .filter(({ restored }) => !restored)
     .map(({ imageId }) => imageId);
 
-  if (missingIds.length > 0) {
-    await markManyFailed(context.db, {
-      ids: missingIds,
-      failure: "interrupted",
-    });
+  await markManyFailed(context.db, {
+    ids: missingIds,
+    failure: "interrupted",
+  });
 
-    for (const imageId of missingIds) {
-      context.logger.write({
-        level: "warn",
-        message:
-          "変換を待つ画像の原本が無いので、変換を終えられなかった状態にした",
-        details: { imageId },
-      });
-    }
+  for (const imageId of missingIds) {
+    context.logger.write({
+      level: "warn",
+      message:
+        "変換を待つ画像の原本が無いので、変換を終えられなかった状態にした",
+      details: { imageId },
+    });
   }
 
   for (const { imageId, restored } of checked) {
