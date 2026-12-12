@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 import {
   type WebAuthnRejection,
   reject,
@@ -21,14 +19,10 @@ export type ClientData = {
   readonly hasTopOrigin: boolean;
 };
 
-const clientDataSchema = z.object({
-  type: z.string(),
-  challenge: z.string(),
-  origin: z.string(),
-  crossOrigin: z.boolean().optional(),
-});
-
 const utf8 = new TextDecoder("utf-8");
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
 const invalid = (problem: string): WebAuthnRejection =>
   reject(`clientDataJSON: ${problem}`);
@@ -39,22 +33,27 @@ export const parseClientData = (
 ): ClientData | WebAuthnRejection => {
   const value: unknown = JSON.parse(utf8.decode(bytes));
 
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isRecord(value)) {
     return invalid("JSON のオブジェクトでない");
   }
 
-  const parsed = clientDataSchema.safeParse(value);
+  const { challenge, crossOrigin, origin, type } = value;
 
-  if (!parsed.success) {
+  if (
+    typeof type !== "string" ||
+    typeof challenge !== "string" ||
+    typeof origin !== "string" ||
+    (crossOrigin !== undefined && typeof crossOrigin !== "boolean")
+  ) {
     return invalid("type・challenge・origin・crossOrigin の型が違う");
   }
 
   return {
     _tag: "Parsed",
-    type: parsed.data.type,
-    challenge: parsed.data.challenge,
-    origin: parsed.data.origin,
-    crossOrigin: parsed.data.crossOrigin === true,
+    type,
+    challenge,
+    origin,
+    crossOrigin: crossOrigin === true,
     hasTopOrigin: Object.hasOwn(value, "topOrigin"),
   };
 };

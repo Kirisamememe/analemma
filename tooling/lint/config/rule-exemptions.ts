@@ -80,7 +80,6 @@ export const RULE_EXEMPTIONS: readonly RuleExemption[] = [
       "変換を待つ写真は、受け取った順に1枚ずつ流し、待つ間に足された変換も待つ。",
     files: [
       "apps/server/src/features/images/creating/pending-photos.ts",
-      "apps/server/src/features/images/creating/resume-pending-images.ts",
       "apps/server/src/features/dropbox/importing/run-dropbox-import.ts",
     ],
   },
