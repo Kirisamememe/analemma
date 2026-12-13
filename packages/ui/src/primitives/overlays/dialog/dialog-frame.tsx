@@ -19,7 +19,7 @@ type Props = {
   /** backdrop を押しても、パネルから focus を外さないか。 */
   isFocusHeld?: boolean | undefined;
   /** パネルの最大幅。 */
-  size?: "sm" | "md" | undefined;
+  size?: "xs" | "md" | undefined;
   /** Dialog 要素の参照。 */
   ref?: Ref<HTMLElement> | undefined;
   /** Dialog の中身。 */
@@ -46,6 +46,7 @@ export const DialogFrame = ({
     isFocusHeld={isFocusHeld}
     isLocked={isLocked}
     isOpen={isOpen}
+    layout="scroll"
     onOpenChange={onOpenChange}
     size={size}
   >

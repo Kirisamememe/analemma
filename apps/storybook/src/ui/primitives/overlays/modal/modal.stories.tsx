@@ -14,12 +14,12 @@ import { Text } from "@analemma/ui/typography";
 /** `EditModal` に渡す値。 */
 type EditModalProps = {
   /** 本文の最大幅。 */
-  width: "form" | "page";
+  size: "xl" | "2xl";
   /** 下端の帯に、補足と操作を置くか。 */
   hasActions: boolean;
 };
 
-const EditModal = ({ width, hasActions }: EditModalProps): ReactNode => {
+const EditModal = ({ size, hasActions }: EditModalProps): ReactNode => {
   const [isOpen, setIsOpen] = useState(true);
   const [description, setDescription] = useState("");
   const formId = useId();
@@ -38,7 +38,7 @@ const EditModal = ({ width, hasActions }: EditModalProps): ReactNode => {
         isOpen={isOpen}
         onOpenChange={setIsOpen}
         title="説明を編集"
-        width={width}
+        size={size}
         footer={
           hasActions
             ? {
@@ -82,7 +82,7 @@ const EditModal = ({ width, hasActions }: EditModalProps): ReactNode => {
 const meta = {
   title: "primitives/Modal",
   component: EditModal,
-  args: { width: "form", hasActions: true },
+  args: { size: "xl", hasActions: true },
 } satisfies Meta<typeof EditModal>;
 
 export default meta;
@@ -91,6 +91,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const PageWidth: Story = { args: { width: "page" } };
+export const PageWidth: Story = { args: { size: "2xl" } };
 
 export const WithoutActions: Story = { args: { hasActions: false } };

@@ -19,12 +19,14 @@ const frame = tv({
   },
   variants: {
     size: {
-      sm: { panel: "max-w-xs overflow-y-auto" },
-      md: { panel: "max-w-md overflow-y-auto" },
-      form: { panel: "relative flex max-w-xl flex-col overflow-hidden" },
-      page: {
-        panel: "relative flex max-w-2xl flex-col overflow-hidden",
-      },
+      xs: { panel: "max-w-xs" },
+      md: { panel: "max-w-md" },
+      xl: { panel: "max-w-xl" },
+      "2xl": { panel: "max-w-2xl" },
+    },
+    layout: {
+      scroll: { panel: "overflow-y-auto" },
+      column: { panel: "relative flex flex-col overflow-hidden" },
     },
   },
 });
@@ -41,8 +43,10 @@ type Props = {
   isDismissable?: boolean | undefined;
   /** backdrop を押しても、パネルから focus を外さないか。 */
   isFocusHeld?: boolean;
-  /** パネルの幅と、中身のはみ出しの扱い。 */
-  size: "sm" | "md" | "form" | "page";
+  /** パネルの最大幅。 */
+  size: "xs" | "md" | "xl" | "2xl";
+  /** パネルの並びとはみ出しの扱い。 */
+  layout: "scroll" | "column";
   /** パネルの中身。 */
   children: ReactNode;
 };
@@ -55,9 +59,10 @@ export const OverlayFrame = ({
   isDismissable = true,
   isFocusHeld = false,
   size,
+  layout,
   children,
 }: Props): ReactNode => {
-  const { backdrop, panel } = frame({ size });
+  const { backdrop, panel } = frame({ layout, size });
 
   return (
     <ModalOverlay

@@ -38,7 +38,6 @@ const button = tv({
     rounded: {
       control: "rounded-control",
       xs: "rounded-xs",
-      end: "shrink-0 rounded-e-full",
       full: {
         base: "relative max-w-full min-w-0 rounded-full pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:after:rounded-full",
         face: "max-w-full min-w-0",
@@ -124,7 +123,7 @@ type Props = ButtonContent &
     /** `icon` で指定したアイコンの線の太さ。 */
     iconWeight?: "regular" | "bold";
     /** 角の丸み。 */
-    rounded?: "control" | "xs" | "full" | "end";
+    rounded?: "control" | "xs" | "full";
     /** 親の幅に合わせて縮められるようにするか。 */
     shrink?: boolean;
     /** 呼び出し元が足す class。 */
