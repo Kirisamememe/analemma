@@ -1,6 +1,9 @@
-import { reauthenticate } from "@/features/auth/current-session/reauthenticate";
-import { recordAddition } from "@/features/auth/passkeys/queries/record-addition.query";
+import {
+  reauthenticate,
+  withReauthenticatedTransaction,
+} from "@/features/auth/current-session/reauthenticate";
 import { toPasskeySummary } from "@/features/auth/passkeys/to-passkey-summary";
+import { insertPasskey } from "@/features/auth/registration/queries/insert-passkey.query";
 import { REGISTRATION_ERRORS } from "@/features/auth/registration/registration-errors";
 import { verifyPasskeyRegistration } from "@/features/auth/registration/verify-passkey-registration";
 import { adminProcedures } from "@/procedures";
@@ -8,11 +11,13 @@ import { adminProcedures } from "@/procedures";
 /** 今のパスキーで確かめ直してから、管理者のパスキーを足す procedure。 */
 export const addPasskey = adminProcedures.passkeys.register.handler(
   async ({ context, errors, input }) => {
+    const now = context.clock.now();
     const { adminUserId, id: sessionId } = context.session;
 
     const reauthenticated = await reauthenticate(context, {
       action: "passkeys.register",
       assertion: input.assertion,
+      now,
     });
 
     if (reauthenticated._tag === "Rejected") {
@@ -24,7 +29,7 @@ export const addPasskey = adminProcedures.passkeys.register.handler(
       relyingParty: context.relyingParty,
       credential: input.credential,
       purpose: { kind: "addition", sessionId },
-      now: reauthenticated.use.now,
+      now,
     });
 
     if (verified._tag !== "Verified") {
@@ -37,34 +42,35 @@ export const addPasskey = adminProcedures.passkeys.register.handler(
       throw errors[REGISTRATION_ERRORS[verified._tag]]();
     }
 
-    const added = await recordAddition(context.db, {
-      reauthentication: { sessionId, use: reauthenticated.use },
-      passkey: {
-        passkey: verified.passkey,
-        adminUserId,
-        name: input.name,
-        now: reauthenticated.use.now,
-      },
+    const added = await withReauthenticatedTransaction(context.db, {
+      reauthenticated,
+      run: (tx) =>
+        insertPasskey(tx, {
+          passkey: verified.passkey,
+          adminUserId,
+          name: input.name,
+          now,
+        }),
     });
 
-    if (added._tag === "SessionGone") {
-      throw errors.UNAUTHORIZED();
+    switch (added._tag) {
+      case "SessionGone":
+        throw errors.UNAUTHORIZED();
+      case "PasskeyGone":
+        throw errors.REAUTHENTICATION_FAILED();
+      case "Completed":
+        switch (added.value._tag) {
+          case "Duplicate":
+            throw errors.DUPLICATE_CREDENTIAL();
+          case "Inserted":
+            context.logger.write({
+              level: "info",
+              message: "パスキーを足した",
+              details: { passkeyId: added.value.row.id, sessionId },
+            });
+
+            return toPasskeySummary(added.value.row);
+        }
     }
-
-    if (added._tag === "PasskeyGone") {
-      throw errors.REAUTHENTICATION_FAILED();
-    }
-
-    if (added._tag === "Duplicate") {
-      throw errors.DUPLICATE_CREDENTIAL();
-    }
-
-    context.logger.write({
-      level: "info",
-      message: "パスキーを足した",
-      details: { passkeyId: added.row.id, sessionId },
-    });
-
-    return toPasskeySummary(added.row);
   },
 );
