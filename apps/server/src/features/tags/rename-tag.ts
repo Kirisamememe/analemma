@@ -6,16 +6,19 @@ export const renameTag = adminProcedures.tags.rename.handler(
   async ({ context, errors, input }) => {
     const result = await changeTagName(context.db, input);
 
-    if (result._tag === "Missing") throw errors.NOT_FOUND();
+    switch (result._tag) {
+      case "Missing":
+        throw errors.NOT_FOUND();
+      case "NameTaken":
+        throw errors.NAME_TAKEN();
+      case "Renamed":
+        context.logger.write({
+          level: "info",
+          message: "タグの名前を変えた",
+          details: { tagId: input.id },
+        });
 
-    if (result._tag === "NameTaken") throw errors.NAME_TAKEN();
-
-    context.logger.write({
-      level: "info",
-      message: "タグの名前を変えた",
-      details: { tagId: input.id },
-    });
-
-    return result.row;
+        return result.row;
+    }
   },
 );
