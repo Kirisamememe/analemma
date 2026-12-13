@@ -40,7 +40,7 @@ test("初回の集計を待つ間は状態を取得中と知らせ、0件が確�
   expect(screen.queryByText(statusMessage)).toBeNull();
   expect(screen.queryByRole("button", { name: "すべて" })).toBeNull();
   expect(screen.queryByRole("button", { name: "タグ無し" })).toBeNull();
-  expect(screen.queryByRole("radiogroup", { name: "並び順" })).toBeNull();
+  expect(screen.queryByRole("group", { name: "並べ替え" })).toBeNull();
 });
 
 test("画像が0件でも URL で絞り込んでいるときは帯を残し、解除すると帯を隠す", async () => {
@@ -54,7 +54,7 @@ test("画像が0件でも URL で絞り込んでいるときは帯を残し、�
   await screen.findByRole("heading", { name: "画像はまだありません" });
   expect(screen.queryByRole("button", { name: "すべて" })).toBeNull();
   expect(screen.queryByRole("button", { name: /^絞り込みの条件/v })).toBeNull();
-  expect(screen.queryByRole("radiogroup", { name: "並び順" })).toBeNull();
+  expect(screen.queryByRole("group", { name: "並べ替え" })).toBeNull();
 });
 
 test("タグの集計を待つ間は直前の内訳を保ち、応答後は残った状態の枚数を同じボタンに表示する", async () => {
@@ -321,4 +321,59 @@ test("タグも枚数も読み込めなかったら、タグの列の場所で�
   await screen.findByRole("button", { name: "海" });
   expect(conditions().textContent).toBe(`${conditionsName}公開中 2`);
   expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("タグだけを読み込めなくても、状態の絞り込みと並び順は残し、取り直すとタグの列を出す", async () => {
+  const server = createImageRoutes({ tags, images: [{ tags }, {}] });
+  let failTags = true;
+
+  const { queryClient } = renderApp({
+    path: "/images",
+    routes: {
+      ...server.routes,
+      "admin/tags/list": () => {
+        if (!failTags) return server.routes["admin/tags/list"]();
+
+        failTags = false;
+
+        return { error: "SERVICE_UNAVAILABLE", defined: false } as const;
+      },
+    },
+  });
+
+  queryClient.setDefaultOptions({ queries: { retry: false } });
+  expect((await screen.findByRole("alert")).textContent).toBe(tagsFailed);
+
+  const button = await screen.findByRole("button", { name: /公開中 2/v });
+
+  expect(button).toBe(conditions());
+  expect(screen.getByRole("group", { name: "並べ替え" })).toBeDefined();
+  expect(screen.queryByRole("button", { name: "すべて" })).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "もう一度試す" }));
+  await screen.findByRole("button", { name: "海" });
+  expect(conditions()).toBe(button);
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("画像が0件でタグだけを読み込めないときは、知らせだけを出し、絞り込み・並び順の欄は出さない", async () => {
+  const server = createImageRoutes();
+
+  const { queryClient } = renderApp({
+    path: "/images",
+    routes: {
+      ...server.routes,
+      "admin/tags/list": () =>
+        ({ error: "SERVICE_UNAVAILABLE", defined: false }) as const,
+    },
+  });
+
+  queryClient.setDefaultOptions({ queries: { retry: false } });
+  expect((await screen.findByRole("alert")).textContent).toBe(tagsFailed);
+  await screen.findByRole("heading", { name: "画像はまだありません" });
+  await waitFor(() => {
+    expect(
+      screen.queryByRole("button", { name: /^絞り込みの条件/v }),
+    ).toBeNull();
+  });
+  expect(screen.queryByRole("group", { name: "並べ替え" })).toBeNull();
 });

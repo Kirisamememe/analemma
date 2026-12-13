@@ -122,13 +122,16 @@ export const ImageFilters = ({
     );
   }
 
+  const filtered = isImageFiltered(options);
+  const empty = !filtered && total === 0;
+
+  if (failure === undefined && empty) return null;
+
   const showFilters = multiple
     ? tags._tag === "Loaded" && total !== undefined
-    : tags._tag !== "Failed" && (last !== undefined || waitingForCounts);
+    : !empty && (last !== undefined || waitingForCounts);
 
-  const filtered = isImageFiltered(options);
-
-  if (failure === undefined && !filtered && total === 0) return null;
+  const shownRail = showFilters ? rail : undefined;
 
   const { byStatus, pendingStatuses, matchCounts, previousSummary } =
     availableImageCounts(filter, { last, loading: query._tag === "Loading" });
@@ -152,9 +155,11 @@ export const ImageFilters = ({
 
   return (
     <FilterBand>
-      {(showFilters || error) && <TagRailSlot>{rail ?? error}</TagRailSlot>}
+      {(showFilters || error) && (
+        <TagRailSlot>{shownRail ?? error}</TagRailSlot>
+      )}
       {showFilters && conditions}
-      {rail !== undefined && error}
+      {shownRail !== undefined && error}
     </FilterBand>
   );
 };
