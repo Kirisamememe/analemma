@@ -8,7 +8,7 @@ test("Markdown の本文と画像の directive を構文木として返すこと
   );
 
   expect(tree.type).toBe("root");
-  expect(tree.children?.map(({ type }) => type)).toEqual([
+  expect(tree.children.map(({ type }) => type)).toEqual([
     "heading",
     "paragraph",
     "leafDirective",

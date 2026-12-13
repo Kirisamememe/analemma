@@ -7,8 +7,8 @@ import { adminProcedures } from "@/procedures";
 
 /** 下書きの記事の一覧を、更新日時の新しい順で返す procedure。 */
 export const listDrafts = adminProcedures.articles.drafts.handler(
-  async ({ context }) =>
-    context.db.transaction(
+  async ({ context }) => {
+    const snapshot = await context.db.transaction(
       async (tx) => {
         const rows = await listDraftRows(tx);
 
@@ -17,12 +17,15 @@ export const listDrafts = adminProcedures.articles.drafts.handler(
           rows.map(({ coverImageId }) => coverImageId),
         );
 
-        return {
-          drafts: rows.map((row) =>
-            toArticleDraft(row, { tags: row.tags, covers }),
-          ),
-        };
+        return { rows, covers };
       },
       { isolationLevel: "repeatable read", accessMode: "read only" },
-    ),
+    );
+
+    return {
+      drafts: snapshot.rows.map((row) =>
+        toArticleDraft(row, { tags: row.tags, covers: snapshot.covers }),
+      ),
+    };
+  },
 );
