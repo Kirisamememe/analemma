@@ -2,28 +2,21 @@ import type { MouseEvent, ReactNode, Ref } from "react";
 import { Link as AriaLink } from "react-aria-components";
 
 import type { ClassName } from "@analemma/ui/merge";
-import { Icon } from "@analemma/ui/primitives/graphics";
 import { tv } from "@analemma/ui/tv";
 
 const link = tv({
-  base: "rounded-xs outline-hidden is-focus-shown:focus-ring",
+  base: "min-w-0 rounded-xs outline-hidden is-focus-shown:focus-ring",
   variants: {
     variant: {
       inline: "text-fg underline underline-offset-2 is-hovered:decoration-2",
-      forward:
-        "inline-flex min-w-0 items-center gap-1 text-fg is-hovered:underline",
-      back: "inline-flex items-center gap-1 text-fg-muted transition is-hovered:text-fg",
       block: "group block rounded-control transition is-pressed:state-pressed",
       stretched: [
-        "inline-flex max-w-full min-w-0 text-fg underline-offset-2 is-hovered:underline",
+        "inline-flex max-w-full text-fg underline-offset-2 is-hovered:underline",
         "after:absolute after:inset-0 after:rounded-control",
       ],
+      none: "",
     },
   },
-});
-
-const chevron = tv({
-  base: "-ml-1 flex",
 });
 
 /** リンクに渡す値。 */
@@ -45,8 +38,8 @@ export type LinkProps = {
     /** 通常のクリックで同じタブに行き先を開く。 */
     open: () => void;
   };
-  /** 見た目(文中・前後の画面へ・中身を包む・祖先の全体を押せる範囲にする)。 */
-  variant?: "inline" | "back" | "forward" | "block" | "stretched";
+  /** リンクの見た目の種類。 */
+  variant?: "inline" | "block" | "stretched" | "none";
   /** リンクの中身(文言か、包む中身)。 */
   children: ReactNode;
   /** リンクの要素(focus を移すときに使う)。 */
@@ -132,13 +125,7 @@ export const Link = ({
       href={href}
       ref={ref}
     >
-      {variant === "back" && (
-        <span className={chevron()}>
-          <Icon name="chevron-left" />
-        </span>
-      )}
       {children}
-      {variant === "forward" && <Icon name="chevron-right" size="sm" />}
     </AriaLink>
   );
 };

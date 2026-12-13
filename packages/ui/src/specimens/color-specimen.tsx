@@ -106,9 +106,9 @@ export const ColorSpecimen = (): ReactNode => (
             <Text tone="muted" variant="caption">
               {name}
             </Text>
-            <ul className="grid grid-cols-thumbnails gap-3">
+            <ul className="flex flex-wrap gap-3">
               {colors.map((color) => (
-                <li className="flex items-center gap-3" key={color}>
+                <li className="flex w-40 items-center gap-3" key={color}>
                   <span className={swatch({ color })} />
                   <Text as="span" variant="caption">
                     {color}

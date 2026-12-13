@@ -200,7 +200,7 @@ export const ImageTagEditor = ({
           placement="top start"
           shouldFlip={false}
           trigger={addButton}
-          width="panel"
+          width="md"
         >
           <ImageTagPopoverBody label={t("imageTagEditor.title")}>
             {picker}

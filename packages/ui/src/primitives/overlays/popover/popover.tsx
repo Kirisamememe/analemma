@@ -56,7 +56,7 @@ type Props = PopoverOpenState & {
 export const Popover = ({
   trigger,
   label,
-  width = "panel",
+  width = "md",
   placement = "bottom start",
   shouldFlip = true,
   dark = false,
@@ -75,6 +75,7 @@ export const Popover = ({
     <DialogTrigger defaultOpen={defaultOpen} {...state}>
       {trigger}
       <PopoverPanel
+        className={className}
         dark={dark}
         placement={placement}
         shouldFlip={shouldFlip}
@@ -83,7 +84,7 @@ export const Popover = ({
         {(isExiting) => (
           <Dialog
             aria-label={label}
-            className={dialogStyle({ className })}
+            className={dialogStyle()}
             inert={isExiting}
           >
             {children}

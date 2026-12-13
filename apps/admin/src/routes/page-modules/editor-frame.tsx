@@ -2,11 +2,10 @@ import { type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { VStack } from "@analemma/ui/layout";
-import { Text } from "@analemma/ui/typography";
 
 import { useBlockingStatus } from "@/components/blocking-status";
 import { PageContainer } from "@/components/shell/ui/page-container";
-import { RouteLink } from "@/routes/navigation/route-link";
+import { BackRouteLink } from "@/routes/navigation/back-route-link";
 
 /** 作成と編集の画面の枠に渡す値。 */
 type Props = {
@@ -35,11 +34,9 @@ export const EditorFrame = ({ children }: Props): ReactNode => {
   return (
     <PageContainer width="form">
       <VStack gap={3}>
-        <Text variant="caption">
-          <RouteLink ref={bindBackLink} to="/page-modules" variant="back">
-            {t("pageModuleEditor.backToList")}
-          </RouteLink>
-        </Text>
+        <BackRouteLink ref={bindBackLink} to="/page-modules">
+          {t("pageModuleEditor.backToList")}
+        </BackRouteLink>
         {children}
       </VStack>
     </PageContainer>
