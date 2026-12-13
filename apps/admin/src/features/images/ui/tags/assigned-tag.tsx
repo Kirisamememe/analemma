@@ -33,8 +33,8 @@ export const AssignedTag = ({
       {name}
     </Text>
     <Button
+      className="shrink-0 rounded-none rounded-e-full"
       icon="x"
-      rounded="end"
       size="sm"
       tone="quiet"
       aria-label={removeLabel}

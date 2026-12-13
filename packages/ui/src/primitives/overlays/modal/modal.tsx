@@ -43,8 +43,8 @@ type Props = {
   closeLabel: string;
   /** 送信中か。 */
   isPending?: boolean;
-  /** 本文の最大幅(フォームか、画像などの一覧か)。 */
-  width?: "form" | "page";
+  /** 本文の最大幅。 */
+  size?: "xl" | "2xl";
   /** 本文。 */
   children: ReactNode;
   /** 本文をスクロールしている間も下端に表示する内容。 */
@@ -60,7 +60,7 @@ export const Modal = ({
   title,
   closeLabel,
   isPending = false,
-  width = "form",
+  size = "xl",
   children,
   footer,
   className,
@@ -72,7 +72,7 @@ export const Modal = ({
       isLocked={isPending}
       isOpen={isOpen}
       onOpenChange={onOpenChange}
-      size={width}
+      size={size}
     >
       <AriaDialog className={scroller({ className })} inert={!isOpen}>
         <div className={header()} ref={attachHeader}>

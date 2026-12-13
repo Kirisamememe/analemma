@@ -8,7 +8,7 @@ import { Text } from "@analemma/ui/typography";
 /** `OpenDialogFrame` に渡す値。 */
 type OpenDialogFrameProps = {
   /** パネルの最大幅。 */
-  size: "sm" | "md";
+  size: "xs" | "md";
   /** 見出しの文言。 */
   title: string;
 };
@@ -39,5 +39,5 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Small: Story = {
-  args: { size: "sm", title: "小さい枠" },
+  args: { size: "xs", title: "小さい枠" },
 };

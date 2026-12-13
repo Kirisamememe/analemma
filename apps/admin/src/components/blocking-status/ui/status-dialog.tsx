@@ -80,7 +80,7 @@ export const StatusDialog = ({
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       ref={panel}
-      size="sm"
+      size="xs"
     >
       <VStack align="center" className={style.body()} gap={3}>
         <span className={style.emblem()}>

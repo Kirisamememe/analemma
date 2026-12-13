@@ -19,10 +19,10 @@ const frame = tv({
   },
   variants: {
     size: {
-      sm: { panel: "max-w-xs overflow-y-auto" },
+      xs: { panel: "max-w-xs overflow-y-auto" },
       md: { panel: "max-w-md overflow-y-auto" },
-      form: { panel: "relative flex max-w-xl flex-col overflow-hidden" },
-      page: {
+      xl: { panel: "relative flex max-w-xl flex-col overflow-hidden" },
+      "2xl": {
         panel: "relative flex max-w-2xl flex-col overflow-hidden",
       },
     },
@@ -42,7 +42,7 @@ type Props = {
   /** backdrop を押しても、パネルから focus を外さないか。 */
   isFocusHeld?: boolean;
   /** パネルの幅と、中身のはみ出しの扱い。 */
-  size: "sm" | "md" | "form" | "page";
+  size: "xs" | "md" | "xl" | "2xl";
   /** パネルの中身。 */
   children: ReactNode;
 };

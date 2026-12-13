@@ -48,7 +48,7 @@ export const ImagePicker = (props: Props): ReactNode => {
       closeLabel={t("ui.close")}
       isPending={isPending}
       isOpen
-      width="page"
+      size="2xl"
       footer={{
         start: <SelectionStatus selection={selection} />,
         end: (
