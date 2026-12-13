@@ -123,6 +123,12 @@ describe("本番のビルド", () => {
     expect(built.css).toMatch(/body\{[^\}]*min-width:360px/v);
   });
 
+  test("フォントや画像を、data URL として CSS に埋め込まない", () => {
+    const embedded = built.css.match(/data:[a-z]+\/[\w+.\-]+/gv);
+
+    expect(embedded ?? []).toEqual([]);
+  });
+
   test("言語と配色を当てる script を、head の中で、アプリの script より前に置く", () => {
     const head = built.html.slice(0, built.html.indexOf("</head>"));
     const inline = head.indexOf("<script>");
