@@ -1,22 +1,24 @@
 import { describe, expect, test } from "bun:test";
 
-import { readStoredFieldShapes } from "@/features/kinds/read-kind-fields";
+import { readKindFields } from "@/features/kinds/read-kind-fields";
 import {
   collectContentImageIds,
   resolveContentImages,
 } from "@/features/page-modules/published/content-images";
 
-const shapes = readStoredFieldShapes([
-  { type: "image", key: "cover" },
-  { type: "text", key: "note" },
+const fields = readKindFields([
+  { type: "image", key: "cover", label: "表紙" },
+  { type: "text", key: "note", label: "メモ" },
   {
     type: "group",
     key: "album",
+    label: "アルバム",
     fields: [
       {
         type: "repeat",
         key: "pages",
-        fields: [{ type: "image", key: "photo" }],
+        label: "ページ",
+        fields: [{ type: "image", key: "photo", label: "写真" }],
       },
     ],
   },
@@ -28,7 +30,7 @@ describe("collectContentImageIds", () => {
     const second = "0195a000-0000-7000-8000-000000000002";
 
     expect(
-      collectContentImageIds(shapes, {
+      collectContentImageIds(fields, {
         cover: id,
         note: "0195a000-0000-7000-8000-000000000099",
         album: { pages: [{ photo: id.toLowerCase() }, { photo: second }] },
@@ -49,7 +51,7 @@ describe("resolveContentImages", () => {
     };
 
     const resolved = resolveContentImages({
-      fields: shapes,
+      fields,
       content,
       resolve: () => ({ available: false }),
     });

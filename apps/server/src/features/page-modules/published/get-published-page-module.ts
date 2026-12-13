@@ -1,5 +1,7 @@
+import { pageModuleContent } from "@analemma/contract";
+
 import { readPublishedImages } from "@/features/images/published/queries/published-images.query";
-import { readStoredFieldShapes } from "@/features/kinds/read-kind-fields";
+import { readKindFields } from "@/features/kinds/read-kind-fields";
 import { collectContentImageIds } from "@/features/page-modules/published/content-images";
 import { findPublishedPageModule } from "@/features/page-modules/published/queries/published-page-modules.query";
 import { toPublishedPageModule } from "@/features/page-modules/published/to-published-page-module";
@@ -14,15 +16,16 @@ export const getPublishedPageModule = publicProcedures.pageModules.get.handler(
       throw errors.NOT_FOUND();
     }
 
-    const shapes = readStoredFieldShapes(row.fields);
-    const ids = collectContentImageIds(shapes, row.page.content);
+    const fields = readKindFields(row.fields);
+    const content = pageModuleContent.parse(row.page.content);
+    const ids = collectContentImageIds(fields, content);
 
     const images =
       ids.length === 0 ? [] : await readPublishedImages(context.db, ids);
 
-    return toPublishedPageModule(row, {
-      images,
-      origin: context.relyingParty.origin,
-    });
+    return toPublishedPageModule(
+      { page: row.page, fields, content },
+      { images, origin: context.relyingParty.origin },
+    );
   },
 );

@@ -1,26 +1,31 @@
-import type { ContractOutputs, PublishedImageValue } from "@analemma/contract";
+import type {
+  ContractOutputs,
+  FieldDefinition,
+  PublishedImageValue,
+} from "@analemma/contract";
 
-import type { StoredFieldShape } from "@/features/kinds/read-kind-fields";
-
-type PageModuleContent =
+/** 公開 API で返すページモジュールの中身。 */
+export type PageModuleContent =
   ContractOutputs["public"]["pageModules"]["get"]["content"];
 type ContentValue = PageModuleContent[string];
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 const isContentRecord = (value: ContentValue): value is PageModuleContent =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-const collectFieldIds = (field: StoredFieldShape, value: unknown): string[] => {
+const collectFieldIds = (
+  field: FieldDefinition,
+  value: ContentValue,
+): string[] => {
   switch (field.type) {
     case "image":
       return typeof value === "string" ? [value.toLowerCase()] : [];
     case "group":
-      return collectIds(field.fields, value);
+      return isContentRecord(value) ? collectIds(field.fields, value) : [];
     case "repeat":
       return Array.isArray(value)
-        ? value.flatMap((item: unknown) => collectIds(field.fields, item))
+        ? value.flatMap((item) =>
+            isContentRecord(item) ? collectIds(field.fields, item) : [],
+          )
         : [];
     case "text":
     case "longText":
@@ -34,28 +39,27 @@ const collectFieldIds = (field: StoredFieldShape, value: unknown): string[] => {
 };
 
 const collectIds = (
-  fields: readonly StoredFieldShape[],
-  content: unknown,
-): string[] => {
-  if (!isRecord(content)) return [];
+  fields: readonly FieldDefinition[],
+  content: PageModuleContent,
+): string[] =>
+  fields.flatMap((field) => {
+    if (!Object.hasOwn(content, field.key)) return [];
 
-  return fields.flatMap((field) =>
-    Object.hasOwn(content, field.key)
-      ? collectFieldIds(field, content[field.key])
-      : [],
-  );
-};
+    const value = content[field.key];
 
-/** 保存済みの項目定義と中身から、参照している画像の ID(小文字・重複無し)を集める。 */
+    return value === undefined ? [] : collectFieldIds(field, value);
+  });
+
+/** 項目定義と中身から、参照している画像の ID(小文字・重複無し)を集める。 */
 export const collectContentImageIds = (
-  fields: readonly StoredFieldShape[],
-  content: unknown,
+  fields: readonly FieldDefinition[],
+  content: PageModuleContent,
 ): string[] => [...new Set(collectIds(fields, content))];
 
 /** 画像解決の入力。 */
 export type ResolveContentImagesInput = {
-  /** 保存済みの項目の形。 */
-  readonly fields: readonly StoredFieldShape[];
+  /** 項目の定義。 */
+  readonly fields: readonly FieldDefinition[];
   /** 置き換える前の中身。 */
   readonly content: PageModuleContent;
   /** 画像の ID(小文字)を公開用の値へ変える関数。 */
@@ -71,7 +75,7 @@ type FieldResolution = {
 };
 
 const resolveFieldValue = (
-  field: StoredFieldShape,
+  field: FieldDefinition,
   { value, resolve }: FieldResolution,
 ): ContentValue => {
   switch (field.type) {

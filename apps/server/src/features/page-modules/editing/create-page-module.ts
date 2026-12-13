@@ -1,6 +1,5 @@
 import { checkContent } from "@/features/kinds/check-content";
 import { lockKindFieldsForShare } from "@/features/kinds/queries/kinds.query";
-import { readKindFields } from "@/features/kinds/read-kind-fields";
 import { savePageModule } from "@/features/page-modules/editing/queries/save-page-module.query";
 import { toPageModuleDetail } from "@/features/page-modules/to-page-module-detail";
 import { adminProcedures } from "@/procedures";
@@ -17,16 +16,13 @@ const UNKNOWN_KIND: UnknownKind = { _tag: "UnknownKind" };
 export const createPageModule = adminProcedures.pageModules.create.handler(
   async ({ context, errors, input }) => {
     const result = await context.db.transaction(async (tx) => {
-      const locked = await lockKindFieldsForShare(tx, input.kind);
+      const fields = await lockKindFieldsForShare(tx, input.kind);
 
-      if (locked === undefined) {
+      if (fields === undefined) {
         return UNKNOWN_KIND;
       }
 
-      const checked = checkContent({
-        fields: readKindFields(locked.fields),
-        content: input.content,
-      });
+      const checked = checkContent({ fields, content: input.content });
 
       if (checked._tag === "Invalid") {
         return checked;

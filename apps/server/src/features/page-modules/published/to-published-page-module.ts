@@ -1,14 +1,15 @@
-import {
-  type ContractOutputs,
-  pageModuleContent,
-  type PublishedImageValue,
+import type {
+  ContractOutputs,
+  FieldDefinition,
+  PublishedImageValue,
 } from "@analemma/contract";
 
 import type { readPublishedImages } from "@/features/images/published/queries/published-images.query";
 import { toPublishedImage } from "@/features/images/to-image";
-import { readStoredFieldShapes } from "@/features/kinds/read-kind-fields";
-import { resolveContentImages } from "@/features/page-modules/published/content-images";
-import type { findPublishedPageModule } from "@/features/page-modules/published/queries/published-page-modules.query";
+import {
+  type PageModuleContent,
+  resolveContentImages,
+} from "@/features/page-modules/published/content-images";
 import {
   type PageModuleSummaryRow,
   isPublished,
@@ -39,6 +40,16 @@ export const toPublishedSummary = (
   };
 };
 
+/** 公開 API の変換に渡す、検査済みのページモジュールと項目の定義。 */
+export type ParsedPublishedPageModule = {
+  /** 公開しているページモジュールの行。 */
+  readonly page: PageModuleSummaryRow;
+  /** 検査済みの項目の定義。 */
+  readonly fields: readonly FieldDefinition[];
+  /** 検査済みの中身。 */
+  readonly content: PageModuleContent;
+};
+
 /** ページモジュールが参照する公開画像の行と配信用の origin。 */
 type PageImages = {
   /** 配信用の画像と結合した、公開している画像の行。 */
@@ -49,14 +60,9 @@ type PageImages = {
 
 /** ページモジュールの行と画像の行を、公開サイトに返す形にする。 */
 export const toPublishedPageModule = (
-  {
-    page,
-    fields,
-  }: NonNullable<Awaited<ReturnType<typeof findPublishedPageModule>>>,
+  { page, fields, content }: ParsedPublishedPageModule,
   { images, origin }: PageImages,
 ): PublishedPageModule => {
-  const parsed = pageModuleContent.parse(page.content);
-  const shapes = readStoredFieldShapes(fields);
   const imageRows = Map.groupBy(images, ({ image }) => image.id);
   const resolvedById = new Map<string, PublishedImageValue>();
 
@@ -77,6 +83,6 @@ export const toPublishedPageModule = (
 
   return {
     ...toPublishedSummary(page),
-    content: resolveContentImages({ fields: shapes, content: parsed, resolve }),
+    content: resolveContentImages({ fields, content, resolve }),
   };
 };
