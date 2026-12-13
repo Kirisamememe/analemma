@@ -46,6 +46,7 @@ export const DialogFrame = ({
     isFocusHeld={isFocusHeld}
     isLocked={isLocked}
     isOpen={isOpen}
+    layout="scroll"
     onOpenChange={onOpenChange}
     size={size}
   >

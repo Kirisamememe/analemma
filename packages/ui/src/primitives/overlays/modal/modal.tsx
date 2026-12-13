@@ -71,6 +71,7 @@ export const Modal = ({
     <OverlayFrame
       isLocked={isPending}
       isOpen={isOpen}
+      layout="column"
       onOpenChange={onOpenChange}
       size={size}
     >
