@@ -2,38 +2,20 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { COLOR_USAGE, TEXT_PAIRS } from "../config/admin-classes";
-import { lintFixture, ruleIdsOf } from "../fixture-lint";
+import {
+  COLOR_USAGE,
+  SPACING_SCALE,
+  TEXT_PAIRS,
+} from "../config/admin-classes";
+import {
+  diagnosticsOf,
+  type Expected,
+  lintFixture,
+  ruleIdsOf,
+} from "../fixture-lint";
 
 const RESTRICTED = "better-tailwindcss(no-restricted-classes)";
 const BOUNDARY = "project(styling-boundary)";
-
-/** 診断を出した行と、文言の始まり。 */
-type Expected = [line: number, phrase: string];
-
-/** fixture の診断を読む対象。 */
-type Query = {
-  /** fixture のフォルダから数えたパス。 */
-  readonly file: string;
-  /** 診断を出したルールの ID。 */
-  readonly rule: string;
-};
-
-const diagnosticsOf = (
-  { file, rule }: Query,
-  expected: readonly Expected[],
-): Expected[] => {
-  const phrases = new Map(expected.map(([line, phrase]) => [line, phrase]));
-
-  return lintFixture(file)
-    .diagnostics.filter((diagnostic) => diagnostic.code === rule)
-    .map(({ line, message }): Expected => {
-      const phrase = phrases.get(line) ?? "";
-
-      return [line, message.startsWith(phrase) ? phrase : message];
-    })
-    .toSorted(([left], [right]) => left - right);
-};
 
 describe("デザインシステムの部品の class", () => {
   const file = "invalid/packages/ui/src/restricted-classes.tsx";
@@ -136,7 +118,6 @@ describe("デザインシステムの部品の class", () => {
       "packages/ui/src/primitives/form-fields/choices/choice-mark-style.ts",
       [5],
     ],
-    ["packages/ui/src/layout/media-layout.ts", [2, 2, 5, 9, 9]],
   ] as const)(
     "装飾の枠や許可した状態以外の線を %s で止めること",
     (path, lines) => {
@@ -168,7 +149,10 @@ describe("デザインシステムの部品の class", () => {
 
     expect(
       diagnosticsOf(
-        { file: "invalid/packages/ui/src/typography.ts", rule: RESTRICTED },
+        {
+          file: "invalid/packages/ui/src/typography/styles.ts",
+          rule: RESTRICTED,
+        },
         expected,
       ),
     ).toEqual(expected);
@@ -230,6 +214,46 @@ describe("デザインシステムの部品の class", () => {
       ),
     ).toEqual(expected);
   });
+
+  test("部品の className に配列リテラルと受け取った className の転送を許すこと", () => {
+    for (const fixture of [
+      "valid/packages/ui/src/array-and-forward.tsx",
+      "valid/packages/ui/src/props-class-name.tsx",
+      "valid/packages/ui/src/renamed-class-name.tsx",
+    ]) {
+      expect(lintFixture(fixture).diagnostics).toEqual([]);
+    }
+  });
+
+  test("配列内の不明・禁止・長すぎる class と、受け取った props 以外の変数参照に診断を出すこと", () => {
+    const arrayFile = "invalid/packages/ui/src/array-and-forward.tsx";
+
+    expect(
+      diagnosticsOf({ file: arrayFile, rule: RESTRICTED }, [[8, "余白は"]]),
+    ).toEqual([[8, "余白は"]]);
+    expect(
+      diagnosticsOf(
+        { file: arrayFile, rule: "better-tailwindcss(no-unknown-classes)" },
+        [[8, "Unknown class detected: unknown-class-probe"]],
+      ),
+    ).toEqual([[8, "Unknown class detected: unknown-class-probe"]]);
+    expect(
+      diagnosticsOf(
+        { file: arrayFile, rule: "project(max-classes-per-string)" },
+        [[11, "className の文字列に class が 9 個あります"]],
+      ),
+    ).toEqual([[11, "className の文字列に class が 9 個あります"]]);
+
+    const boundaryExpected: Expected[] = [
+      [14, "部品の className には"],
+      [15, "部品の className には"],
+      [16, "部品の className には"],
+    ];
+
+    expect(
+      diagnosticsOf({ file: arrayFile, rule: BOUNDARY }, boundaryExpected),
+    ).toEqual(boundaryExpected);
+  });
 });
 
 describe("プラグインの、制限のほかのルール", () => {
@@ -284,110 +308,6 @@ describe("class を探す場所", () => {
   });
 });
 
-describe("管理画面の画面のコードの class", () => {
-  const file = "invalid/apps/admin/src/routes/styled-screen.tsx";
-
-  test("決めた class の外に、class ごとに診断を出すこと", () => {
-    const expected: Expected[] = [
-      [5, "画面のコードは"],
-      [5, "画面のコードは"],
-    ];
-
-    expect(diagnosticsOf({ file, rule: RESTRICTED }, expected)).toEqual(
-      expected,
-    );
-  });
-
-  test("式の className と、style と、spread に診断を出すこと", () => {
-    const expected: Expected[] = [
-      [6, "画面のコードの className"],
-      [7, "style は ui/ の部品"],
-      [8, "JSX の props に spread できるのは"],
-    ];
-
-    expect(diagnosticsOf({ file, rule: BOUNDARY }, expected)).toEqual(expected);
-  });
-
-  test("部品の story でも、画面のコードと同じく、決めた class の外と style に診断を出すこと", () => {
-    const stories = "invalid/apps/storybook/src/ui/styled.stories.tsx";
-
-    const classes: Expected[] = [
-      [3, "画面のコードは"],
-      [3, "画面のコードは"],
-    ];
-
-    const boundary: Expected[] = [[5, "style は ui/ の部品"]];
-
-    expect(diagnosticsOf({ file: stories, rule: RESTRICTED }, classes)).toEqual(
-      classes,
-    );
-    expect(diagnosticsOf({ file: stories, rule: BOUNDARY }, boundary)).toEqual(
-      boundary,
-    );
-  });
-
-  test("色の見本でも、色ごとの決まりのほか(任意の値・文字の役割・面の不透明度)には診断を出すこと", () => {
-    const expected: Expected[] = [
-      [4, "任意の値"],
-      [5, "文字の大きさと太さは"],
-      [6, "面の色"],
-    ];
-
-    expect(
-      diagnosticsOf(
-        {
-          file: "invalid/packages/ui/src/specimens/loose.tsx",
-          rule: RESTRICTED,
-        },
-        expected,
-      ),
-    ).toEqual(expected);
-  });
-
-  test("feature の ui/ の外では、部品の class に診断を出すこと", () => {
-    const expected: Expected[] = [
-      [2, "画面のコードは"],
-      [2, "画面のコードは"],
-      [2, "画面のコードは"],
-    ];
-
-    expect(
-      diagnosticsOf(
-        {
-          file: "invalid/apps/admin/src/features/pages/page-screen.tsx",
-          rule: RESTRICTED,
-        },
-        expected,
-      ),
-    ).toEqual(expected);
-  });
-
-  test("components の部品の ui/ の外では、部品の class に診断を出すこと", () => {
-    const expected: Expected[] = [
-      [2, "画面のコードは"],
-      [2, "画面のコードは"],
-      [2, "画面のコードは"],
-    ];
-
-    expect(
-      diagnosticsOf(
-        {
-          file: "invalid/apps/admin/src/components/images/styled-section.tsx",
-          rule: RESTRICTED,
-        },
-        expected,
-      ),
-    ).toEqual(expected);
-  });
-
-  test("components の部品の ui/ では、部品の class に診断を出さないこと", () => {
-    expect(
-      lintFixture("valid/apps/admin/src/components/images/ui/image-frame.tsx")
-        .diagnostics,
-    ).toEqual([]);
-  });
-});
-
 describe("検査の設定と theme.css", () => {
   const theme = readFileSync(
     join(import.meta.dirname, "../../../packages/ui/src/theme.css"),
@@ -419,6 +339,23 @@ describe("検査の設定と theme.css", () => {
       ),
     ).toEqual([]);
   });
+
+  test("gap の目盛りは、packages/ui/src/layout/space.ts と一致する", () => {
+    const space = readFileSync(
+      join(import.meta.dirname, "../../../packages/ui/src/layout/space.ts"),
+      "utf8",
+    );
+
+    const gapScales = [
+      ...new Set(
+        [...space.matchAll(/"gap-(?<scale>\d+(?:\.\d+)?)"/gv)].map(
+          ({ groups }) => groups?.["scale"] ?? "",
+        ),
+      ),
+    ];
+
+    expect(gapScales).toEqual([...SPACING_SCALE]);
+  });
 });
 
 describe("1つの文字列の class の数", () => {
@@ -446,12 +383,28 @@ describe("1つの文字列の class の数", () => {
   });
 
   test("配列に分けた8個までの文字列と、class でない文字列には診断を出さないこと", () => {
-    for (const name of ["split", "default", "spread"]) {
+    for (const name of ["split", "default"]) {
       expect(
         ruleIdsOf(
           lintFixture(`valid/packages/ui/src/primitives/${name}-classes.tsx`),
         ),
       ).toEqual([]);
     }
+  });
+});
+
+describe("管理画面での typography() の直呼び", () => {
+  test("span の直呼びには診断を出し、textarea には出さないこと", () => {
+    const expected: Expected[] = [[13, "typography() を直呼びせず"]];
+
+    expect(
+      diagnosticsOf(
+        {
+          file: "invalid/apps/admin/src/features/pages/ui/raw-typography.tsx",
+          rule: "project(no-raw-typography)",
+        },
+        expected,
+      ),
+    ).toEqual(expected);
   });
 });

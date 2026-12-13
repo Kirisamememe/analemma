@@ -2,9 +2,8 @@ import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { type ReactNode, type RefObject, use, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Heading } from "@analemma/ui/layout";
-import { LoadingState } from "@analemma/ui/patterns";
 import { Notice } from "@analemma/ui/primitives/notice";
+import { Heading } from "@analemma/ui/typography";
 
 import { ImageViewerContext } from "./image-viewer-context";
 import { useViewerNavigation } from "./use-viewer-navigation";
@@ -16,17 +15,18 @@ import {
 } from "@/features/images/detail/hooks/use-image-neighbors";
 import { ImageDetail } from "@/features/images/detail/image-detail";
 import { ImageTagEditor } from "@/features/images/tags/image-tag-editor";
+import { ViewerLoading } from "@/features/images/ui/viewer/viewer-loading";
 import { ViewerMessage } from "@/features/images/ui/viewer/viewer-message";
 import { ViewerVisit } from "@/features/images/ui/viewer/viewer-visit";
 
 /** 一覧へ戻るリンクを受け取る部品に渡す値。 */
-type BackProps = {
+type Props = {
   /** 一覧へ戻るリンク。 */
   back: RefObject<HTMLAnchorElement | null>;
 };
 
 /** 表示中の画像と情報、前後へのリンク、読み込みと失敗の知らせ。 */
-export const ImageVisitContent = ({ back }: BackProps): ReactNode => {
+export const ImageVisitContent = ({ back }: Props): ReactNode => {
   const state = use(ImageViewerContext);
 
   const id = useParams({
@@ -173,7 +173,7 @@ export const ImageVisitContent = ({ back }: BackProps): ReactNode => {
         />
       )}
       {empty === "Loading" && (
-        <LoadingState layout="media" label={t("imageDetail.loading")} />
+        <ViewerLoading label={t("imageDetail.loading")} />
       )}
       {empty === "Failed" && <ViewerMessage>{error}</ViewerMessage>}
       {empty === "Loaded" && (

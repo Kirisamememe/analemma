@@ -1,13 +1,10 @@
 import type { ReactNode } from "react";
 
 import { passkeyName } from "@analemma/contract";
-import { Cluster, Text } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
-import {
-  Dialog,
-  useFailureToast,
-  useShowToast,
-} from "@analemma/ui/primitives/overlays";
+import { Dialog, useToast } from "@analemma/ui/primitives/overlays";
+import { Text } from "@analemma/ui/typography";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
@@ -20,25 +17,23 @@ import { PASSKEYS_QUERY_KEY } from "@/features/passkeys/queries/passkeys-query";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 /** パスキーを追加する Dialog に渡す値。 */
-type AddPasskeyDialogProps = {
+type Props = {
   /** 開いているか。 */
   isOpen: boolean;
   /** 閉じる関数。 */
   onClose: () => void;
 };
 
+const FAILURE_TOAST_ID = "add-passkey";
+
 /** 再認証をしてから、新しいパスキーを追加する Dialog。 */
-export const AddPasskeyDialog = ({
-  isOpen,
-  onClose,
-}: AddPasskeyDialogProps): ReactNode => {
+export const AddPasskeyDialog = ({ isOpen, onClose }: Props): ReactNode => {
   const t = useTranslate();
   const guide = createFieldGuide(t, useLocale());
-  const showToast = useShowToast();
-  const failure = useFailureToast();
+  const toast = useToast();
 
   const close = (): void => {
-    failure.close();
+    toast.close(FAILURE_TOAST_ID);
     onClose();
   };
 
@@ -56,13 +51,21 @@ export const AddPasskeyDialog = ({
 
       if (_tag === "Added") {
         onClose();
-        showToast({ tone: "success", message: t("passkeys.added") });
+        toast.show({ tone: "success", message: t("passkeys.added") });
       } else {
-        failure.show(t(toAddFailure(_tag)));
+        toast.show({
+          id: FAILURE_TOAST_ID,
+          tone: "danger",
+          message: t(toAddFailure(_tag)),
+        });
       }
     },
     onError: () => {
-      failure.show(t(toAddFailure("Unexpected")));
+      toast.show({
+        id: FAILURE_TOAST_ID,
+        tone: "danger",
+        message: t(toAddFailure("Unexpected")),
+      });
     },
   });
 
@@ -70,7 +73,7 @@ export const AddPasskeyDialog = ({
     canSubmitWhenInvalid: true,
     defaultValues: { name: "" },
     onSubmit: ({ value }) => {
-      failure.close();
+      toast.close(FAILURE_TOAST_ID);
       adding.mutate(value.name);
     },
   });
@@ -110,7 +113,7 @@ export const AddPasskeyDialog = ({
               />
             )}
           </form.AppField>
-          <Cluster gap={2} justify="end">
+          <HStack gap={2} justify="end">
             <Button isDisabled={adding.isPending} onPress={close}>
               {t("passkeys.cancel")}
             </Button>
@@ -122,7 +125,7 @@ export const AddPasskeyDialog = ({
             >
               {t("passkeys.add")}
             </Button>
-          </Cluster>
+          </HStack>
         </form.Form>
       </form.AppForm>
     </Dialog>

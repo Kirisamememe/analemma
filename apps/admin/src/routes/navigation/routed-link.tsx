@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Link, type LinkProps } from "@analemma/ui/primitives/navigation";
 
 /** router が行き先を入れて渡す、リンクの値。 */
-type RoutedLinkProps = Pick<LinkProps, "children" | "ref" | "variant"> & {
+type Props = Pick<LinkProps, "children" | "ref" | "variant"> & {
   /** router が route のパスと params から作った行き先。 */
   href?: string | undefined;
 };
@@ -14,7 +14,7 @@ export const RoutedLink = ({
   children,
   ref,
   variant = "inline",
-}: RoutedLinkProps): ReactNode => (
+}: Props): ReactNode => (
   <Link href={href} ref={ref} variant={variant}>
     {children}
   </Link>

@@ -47,6 +47,7 @@ export const DateField = ({
   onUncommittedChange,
   validationBehavior,
   validate,
+  className,
 }: DateFieldProps): ReactNode => {
   const draft = useDateDraft({ value, onBlur, onChange });
 
@@ -54,6 +55,7 @@ export const DateField = ({
 
   return (
     <DateRoot
+      className={className}
       defaultValue={defaultValue}
       incomplete={draft.incomplete}
       isDisabled={isDisabled}

@@ -9,7 +9,7 @@ import { checkPasskeyName } from "./logic/check-passkey-name";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 /** パスキーの名前の入力欄に渡す値。 */
-type PasskeyNameFieldProps = {
+type Props = {
   /** 名前の変更を始めるときに入っている名前。 */
   defaultValue?: string;
   /** 入力できる文字数の上限。 */
@@ -23,7 +23,7 @@ export const PasskeyNameField = ({
   defaultValue = "",
   maxLength,
   showDescription = false,
-}: PasskeyNameFieldProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const guide = createFieldGuide(t, useLocale());
 

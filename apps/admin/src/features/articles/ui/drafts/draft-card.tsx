@@ -1,13 +1,14 @@
 import { memo, type ReactNode, useRef } from "react";
 
+import { Grid, HStack, VStack } from "@analemma/ui/layout";
+import { merge } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Link } from "@analemma/ui/primitives/navigation";
 import {
   ActionMenu,
   type ActionMenuItem,
 } from "@analemma/ui/primitives/overlays";
-import { tv } from "@analemma/ui/tv";
-import { typography } from "@analemma/ui/typography";
+import { Heading, Text } from "@analemma/ui/typography";
 
 import { CoverImage } from "../cover-image";
 import { coverSourceOf } from "../logic/cover-source";
@@ -18,38 +19,6 @@ import { useSaveDraftUnpublished } from "@/features/articles/hooks/use-save-draf
 import type { DraftSummary } from "@/features/articles/queries/articles-query";
 import { formatMonthDayTime } from "@/i18n/format-date-time";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
-
-const draftCard = tv({
-  slots: {
-    root: [
-      "relative isolate flex min-w-0",
-      "rounded-control bg-surface shadow-control edge-outer",
-    ],
-    inner: [
-      "flex min-w-0 grow flex-col gap-2 @lg/drafts:min-h-44",
-      "ps-4 pe-3 pt-3 pb-4",
-    ],
-    head: "grid grid-cols-1 items-center gap-2",
-    edited: "col-start-1 row-start-1 min-w-0 truncate text-fg-muted",
-    title: "col-span-2 row-start-2 wrap-anywhere",
-    menu: "relative col-start-2 row-start-1",
-    opening: "line-clamp-2 wrap-anywhere text-fg-muted",
-    bottom: "mt-auto flex min-h-5 min-w-0 flex-wrap items-center gap-1 pt-1",
-    resume: "ms-auto hidden items-center gap-1 text-fg-muted",
-    coverFrame: "hidden shrink-0 items-center p-4 ps-0",
-  },
-  variants: {
-    wide: {
-      true: {
-        opening: "@2xl/drafts:line-clamp-3",
-        resume: "@2xl/drafts:inline-flex",
-        coverFrame: "@2xl/drafts:flex",
-      },
-    },
-  },
-});
-
-const { root, inner, head, edited, menu, title: titleStyle } = draftCard();
 
 /** 下書きのカードと focus の移し先(focus を移すときに使う)。 */
 export type DraftCardHandle = {
@@ -85,8 +54,7 @@ const DraftCardContent = ({
   const t = useTranslate();
   const locale = useLocale();
   const linkRef = useRef<HTMLAnchorElement>(null);
-  const style = draftCard({ wide });
-  const { title } = draft;
+  const title = draft.title ?? t("articles.untitled");
   const { pinned } = splitPinnedTags(draft.tags, pinnedTagIds);
   const cover = wide ? coverSourceOf(draft.cover) : undefined; // 広くないカードは、カバーを出さない
 
@@ -120,63 +88,84 @@ const DraftCardContent = ({
   ];
 
   return (
-    <article ref={registerCard} className={root()}>
-      <div className={inner()}>
-        <div className={head()}>
-          <span
-            className={typography({ role: "caption", className: edited() })}
+    <HStack
+      as="article"
+      align="stretch"
+      className={[
+        "relative isolate",
+        "rounded-control bg-surface shadow-control edge-outer",
+      ]}
+      gap={0}
+      ref={registerCard}
+      wrap={false}
+    >
+      <VStack className={["grow @sm:min-h-44", "ps-4 pe-3 pt-3 pb-4"]} gap={2}>
+        <Grid align="center" className="grid-cols-1" gap={2}>
+          <Text
+            as="span"
+            className="col-start-1 row-start-1"
+            tone="muted"
+            truncate
+            variant="caption"
           >
             {t("articles.edited", {
               datetime: formatMonthDayTime(locale, draft.updatedAt),
             })}
-          </span>
-          <h3
-            className={typography({
-              role: "section",
-              className: titleStyle(),
-            })}
+          </Text>
+          <Heading
+            className="col-span-2 row-start-2"
+            level={3}
+            variant="section"
           >
             <Link ref={linkRef} href={href} variant="stretched">
               {title}
             </Link>
-          </h3>
-          <div className={menu()}>
-            <ActionMenu
-              isPending={saving.isPending}
-              items={actions}
-              label={t("articles.actions", { title })}
-              pendingLabel={t("ui.pending")}
-              onAction={() => {
-                saving.save();
-              }}
-            />
-          </div>
-        </div>
-        <p className={typography({ role: "body", className: style.opening() })}>
+          </Heading>
+          <ActionMenu
+            className="relative col-start-2 row-start-1"
+            isPending={saving.isPending}
+            items={actions}
+            label={t("articles.actions", { title })}
+            pendingLabel={t("ui.pending")}
+            onAction={() => {
+              saving.save();
+            }}
+          />
+        </Grid>
+        <Text
+          className={merge("line-clamp-2", wide && "@md:line-clamp-3")}
+          tone="muted"
+          variant="body"
+        >
           {draft.opening}
-        </p>
-        <div className={style.bottom()}>
+        </Text>
+        <HStack className="mt-auto min-h-5 pt-1" gap={1}>
           {pinned.map((tag) => (
             <PinnedTag key={tag.id} name={tag.name} />
           ))}
-          <span
-            aria-hidden="true"
-            className={typography({
-              role: "caption-bold",
-              className: style.resume(),
-            })}
-          >
-            {t("articles.resume")}
-            <Icon name="arrow-right" size="sm" />
-          </span>
-        </div>
-      </div>
+          {wide && (
+            <HStack
+              aria-hidden
+              as="span"
+              className="ms-auto hidden text-fg-muted @md:inline-flex"
+              gap={1}
+              inline
+              wrap={false}
+            >
+              <Text as="span" variant="caption-bold">
+                {t("articles.resume")}
+              </Text>
+              <Icon name="arrow-right" size="sm" />
+            </HStack>
+          )}
+        </HStack>
+      </VStack>
       {cover !== undefined && (
-        <div className={style.coverFrame()}>
+        <div className="hidden shrink-0 self-center p-4 ps-0 @md:block">
           <CoverImage place="card" source={cover} />
         </div>
       )}
-    </article>
+    </HStack>
   );
 };
 

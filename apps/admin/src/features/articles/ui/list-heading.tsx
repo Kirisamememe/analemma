@@ -1,18 +1,7 @@
 import type { ReactNode } from "react";
 
-import { tv } from "@analemma/ui/tv";
-import { typography } from "@analemma/ui/typography";
-
-const listHeading = tv({
-  slots: {
-    root: "flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1",
-    title: "wrap-anywhere",
-    note: "text-fg-muted tabular-nums",
-    aside: "ms-auto text-fg-muted",
-  },
-});
-
-const { root, title: titleStyle, note, aside: asideStyle } = listHeading();
+import { HStack } from "@analemma/ui/layout";
+import { Heading, Text } from "@analemma/ui/typography";
 
 type Props = {
   /** 見出しの ID(まとまりの名前として参照する)。 */
@@ -34,31 +23,23 @@ export const ListHeading = ({
   year,
   count,
   aside,
-}: Props): ReactNode => {
-  const role = year ? "page" : "section";
-
-  return (
-    <div className={root()}>
-      <h2
-        className={typography({
-          role,
-          numeric: year,
-          className: titleStyle(),
-        })}
-        id={id}
-      >
-        {title}
-      </h2>
-      <span className={typography({ role: "caption", className: note() })}>
-        {count}
-      </span>
-      {aside !== undefined && (
-        <span
-          className={typography({ role: "caption", className: asideStyle() })}
-        >
-          {aside}
-        </span>
-      )}
-    </div>
-  );
-};
+}: Props): ReactNode => (
+  <HStack align="baseline" gapX={2} gapY={1}>
+    <Heading
+      id={id}
+      level={2}
+      numeric={year}
+      variant={year ? "page" : "section"}
+    >
+      {title}
+    </Heading>
+    <Text as="span" className="tabular-nums" tone="muted" variant="caption">
+      {count}
+    </Text>
+    {aside !== undefined && (
+      <Text as="span" className="ms-auto" tone="muted" variant="caption">
+        {aside}
+      </Text>
+    )}
+  </HStack>
+);

@@ -28,8 +28,8 @@ export const toTileAspect = (images: DeliveryImages): number => {
 };
 
 const NARROW_ROW_REM = 7; // 狭い幅の行の最低の高さ(min-h-28)
-const WIDE_ROW_REM = 11; // 広い幅の行の最低の高さ(@md:min-h-44)
-const WIDE_FROM = "(min-width: 31rem)"; // 一覧の幅が @md(28rem)を超える画面の幅
+const WIDE_ROW_REM = 11; // 広い幅の行の最低の高さ(@sm:min-h-44)
+const WIDE_FROM = "(min-width: 42rem)"; // 本文幅が @sm(42rem)を超える画面の幅
 const WIDE_GROWTH = 1.2;
 const NARROW_GROWTH = 2;
 

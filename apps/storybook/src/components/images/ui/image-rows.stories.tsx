@@ -1,10 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { AppShell } from "@analemma/ui/layout";
-
 import { ImageRows } from "@/components/images/ui/image-rows";
 import { ImageRowsPlaceholder } from "@/components/images/ui/image-rows-placeholder";
 import { ImageTile } from "@/components/images/ui/image-tile";
+import { AppShell } from "@/components/shell/ui/app-shell";
 import { sampleImage } from "@/testing/sample-images";
 
 const meta = {
@@ -47,7 +46,7 @@ export const Tiles: Story = {
           untitled="無題"
         />
         <ImageTile
-          badge="非公開"
+          badge={{ label: "非公開" }}
           date="2024/04/02"
           href="/"
           images={sampleImage("blossom")}
@@ -83,7 +82,7 @@ export const UnpublishedPortrait: Story = {
   args: {
     children: (
       <ImageTile
-        badge="非公開"
+        badge={{ label: "非公開" }}
         href="/"
         images={sampleImage("snow-path")}
         missing="表示用の画像がまだありません"
@@ -98,8 +97,7 @@ export const Converting: Story = {
   args: {
     children: (
       <ImageTile
-        badge="変換中"
-        badgeTone="info"
+        badge={{ label: "変換中", tone: "info" }}
         href="/"
         images={[]}
         isPending
@@ -115,8 +113,7 @@ export const ConversionFailed: Story = {
   args: {
     children: (
       <ImageTile
-        badge="変換失敗"
-        badgeTone="danger"
+        badge={{ label: "変換失敗", tone: "danger" }}
         href="/"
         images={[]}
         missing="読み取れませんでした"

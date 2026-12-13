@@ -5,7 +5,7 @@ import { ContentGroup, type ContentGroupProps } from "../ui/content-group";
 import { useServerError } from "@/components/forms";
 
 /** 誤りを購読する group・repeat に渡す値。 */
-type BoundContentGroupProps = Omit<ContentGroupProps, "error"> & {
+type Props = Omit<ContentGroupProps, "error"> & {
   /** 誤りを購読する項目の場所。 */
   name: string;
 };
@@ -17,7 +17,7 @@ export const BoundContentGroup = ({
   label,
   inGroup = false,
   children,
-}: BoundContentGroupProps): ReactNode => {
+}: Props): ReactNode => {
   const error = useServerError(name);
 
   return (

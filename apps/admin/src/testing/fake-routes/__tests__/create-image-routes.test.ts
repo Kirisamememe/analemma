@@ -88,13 +88,13 @@ describe("createImageRoutes", () => {
 
     if (!first || !second || !third) throw new Error("画像が3枚必要です");
 
-    expect(await api.admin.images.neighbors({ id: second.id })).toEqual({
-      newer: first.id,
-      older: third.id,
+    expect(await api.admin.images.browseNeighbors({ id: second.id })).toEqual({
+      previous: first.id,
+      next: third.id,
     });
-    expect(await api.admin.images.neighbors({ id: first.id })).toEqual({
-      newer: null,
-      older: second.id,
+    expect(await api.admin.images.browseNeighbors({ id: first.id })).toEqual({
+      previous: null,
+      next: second.id,
     });
   });
 
@@ -157,7 +157,10 @@ describe("createImageRoutes", () => {
     expect(server.images()).toHaveLength(2);
 
     const [got] = await safe(api.admin.images.get({ id: MISSING_ID }));
-    const [around] = await safe(api.admin.images.neighbors({ id: MISSING_ID }));
+
+    const [around] = await safe(
+      api.admin.images.browseNeighbors({ id: MISSING_ID }),
+    );
 
     const [published] = await safe(
       api.admin.images.publish({ id: MISSING_ID }),

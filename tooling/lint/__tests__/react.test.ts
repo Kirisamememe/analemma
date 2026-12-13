@@ -257,3 +257,92 @@ describe("要素が元から持つ role", () => {
     ).toBe(0);
   });
 });
+
+const propsTypeNameIn = (file: string): number =>
+  lintFixture(file).diagnostics.filter(
+    ({ code }) => code === "project(props-type-name)",
+  ).length;
+
+describe("コンポーネントの props 型名", () => {
+  test("export しない props 型に prefix を付けると診断を出すこと", () => {
+    expect(
+      propsTypeNameIn("invalid/apps/admin/src/routes/prefixed-props.tsx"),
+    ).toBe(1);
+  });
+
+  test("export する props 型を Props にすると診断を出すこと", () => {
+    expect(
+      propsTypeNameIn("invalid/apps/admin/src/routes/exported-plain-props.tsx"),
+    ).toBe(1);
+  });
+
+  test("非 export の Props には診断を出さないこと", () => {
+    expect(propsTypeNameIn("valid/apps/admin/src/routes/plain-jsx.tsx")).toBe(
+      0,
+    );
+  });
+});
+
+const nativeOutsideUiIn = (file: string): number =>
+  lintFixture(file).diagnostics.filter(
+    ({ code }) => code === "project(no-native-element-outside-ui)",
+  ).length;
+
+describe("ui/ の外でのネイティブ HTML タグ禁止", () => {
+  test("ui/ の外で div や span を書くと診断を出すこと", () => {
+    expect(
+      nativeOutsideUiIn(
+        "invalid/apps/admin/src/features/pages/native-outside-ui.tsx",
+      ),
+    ).toBe(2);
+  });
+
+  test("ui/ の中ではネイティブ HTML タグに診断を出さないこと", () => {
+    expect(
+      nativeOutsideUiIn(
+        "valid/apps/admin/src/components/images/ui/image-frame.tsx",
+      ),
+    ).toBe(0);
+  });
+});
+
+const singleChildStackIn = (file: string): number =>
+  lintFixture(file).diagnostics.filter(
+    ({ code }) => code === "project(require-multiple-children)",
+  ).length;
+
+describe("単一子の VStack・HStack 禁止", () => {
+  test("静的な子が1つだけの VStack と HStack に診断を出すこと", () => {
+    expect(
+      singleChildStackIn(
+        "invalid/apps/admin/src/features/pages/single-child-stack.tsx",
+      ),
+    ).toBe(2);
+  });
+
+  test("複数の子や動的な式を持つ VStack と HStack には診断を出さないこと", () => {
+    expect(
+      singleChildStackIn("valid/apps/admin/src/routes/multi-child-stack.tsx"),
+    ).toBe(0);
+  });
+});
+
+const hardcodedHrefLinesIn = (file: string): readonly number[] =>
+  lintFixture(file)
+    .diagnostics.filter(({ code }) => code === "project(no-hardcoded-href)")
+    .map(({ line }) => line)
+    .toSorted((left, right) => left - right);
+
+describe("管理画面の href パス直書き禁止", () => {
+  test("文字列リテラルやテンプレートリテラルで / から始まる href に診断を出すこと", () => {
+    expect(
+      hardcodedHrefLinesIn("invalid/apps/admin/src/routes/hardcoded-href.tsx"),
+    ).toEqual([15, 16, 17]);
+  });
+
+  test("変数や外部 URL・フラグメントの href には診断を出さないこと", () => {
+    expect(
+      hardcodedHrefLinesIn("valid/apps/admin/src/routes/route-href.tsx"),
+    ).toEqual([]);
+  });
+});

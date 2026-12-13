@@ -77,21 +77,34 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
         commits.push(id);
       }}
     >
-      <Tile
-        alt={props.alt ?? null}
-        badge={props.badge}
-        badgeTone={props.badgeTone}
-        choice={props.choice}
-        date={props.date}
-        href={props.href}
-        images={props.images}
-        isPending={props.isPending}
-        linkRef={props.linkRef}
-        missing={props.missing}
-        singleChoice={props.singleChoice}
-        title={props.title}
-        untitled={props.untitled}
-      />
+      {props.href === undefined ? (
+        <Tile
+          alt={props.alt ?? null}
+          badge={props.badge}
+          choice={props.choice}
+          date={props.date}
+          images={props.images}
+          isPending={props.isPending}
+          missing={props.missing}
+          singleChoice={props.singleChoice}
+          title={props.title}
+          untitled={props.untitled}
+        />
+      ) : (
+        <Tile
+          alt={props.alt ?? null}
+          badge={props.badge}
+          date={props.date}
+          href={props.href}
+          images={props.images}
+          isPending={props.isPending}
+          linkRef={props.linkRef}
+          missing={props.missing}
+          tagNames={props.tagNames}
+          title={props.title}
+          untitled={props.untitled}
+        />
+      )}
     </Profiler>
   ));
 

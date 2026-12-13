@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
 
-import { LoadingState } from "@analemma/ui/patterns";
+import { Announcement } from "@analemma/ui/patterns";
 import { Notice } from "@analemma/ui/primitives/notice";
 
 import { useKind } from "../kinds/hooks/use-kind";
 import { DeletePageModule } from "./frame/delete-page-module";
-import { EditorReadyAnnouncement } from "./frame/editor-ready-announcement";
 import { TitledSection } from "./frame/titled-section";
 import { PageModuleEditor } from "./page-module-editor";
 import {
@@ -16,10 +15,11 @@ import {
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { ErrorState } from "@/components/states/ui/error-state";
+import { LoadingState } from "@/components/states/ui/loading-state";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 編集の画面に渡す値。 */
-type EditPageModuleSectionProps = {
+type Props = {
   /** 編集するページモジュールの ID。 */
   id: string;
   /** 削除できたときに呼ぶ関数。 */
@@ -27,10 +27,7 @@ type EditPageModuleSectionProps = {
 };
 
 /** ページモジュールと種類の定義を読んで編集するフォームを出す。 */
-export const EditPageModuleSection = ({
-  id,
-  onDeleted,
-}: EditPageModuleSectionProps): ReactNode => {
+export const EditPageModuleSection = ({ id, onDeleted }: Props): ReactNode => {
   const { api } = useAppContext();
   const t = useTranslate();
 
@@ -48,10 +45,7 @@ export const EditPageModuleSection = ({
   const isReady = page !== undefined && kind._tag === "Loaded";
 
   const announcement = (
-    <EditorReadyAnnouncement
-      ready={isReady}
-      message={t("pageModuleEditor.editReady")}
-    />
+    <Announcement>{isReady && t("pageModuleEditor.editReady")}</Announcement>
   );
 
   if (page !== undefined && kind._tag === "Loaded") {

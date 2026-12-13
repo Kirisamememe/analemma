@@ -1,19 +1,11 @@
 import type { ReactNode } from "react";
 
+import { Center } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
-import { tv } from "@analemma/ui/tv";
+import { Text } from "@analemma/ui/typography";
 
-const filterAction = tv({
-  slots: {
-    mark: "flex h-5 shrink-0 items-center text-fg-muted",
-    label: "min-w-0 grow wrap-anywhere",
-  },
-});
-
-const { mark, label } = filterAction();
-
-type FilterActionProps = {
+type Props = {
   /** 文言の前に添えるアイコン。 */
   icon: IconName;
   /** 押したときに呼ぶ関数。 */
@@ -30,17 +22,20 @@ export const FilterAction = ({
   onPress,
   isDisabled = false,
   children,
-}: FilterActionProps): ReactNode => (
+}: Props): ReactNode => (
   <Button
-    tone="option"
-    size="item"
-    rounded="xs"
+    className="h-auto w-full justify-items-stretch px-2 text-start"
     isDisabled={isDisabled}
     onPress={onPress}
+    rounded="xs"
+    shrink
+    tone="quiet"
   >
-    <span aria-hidden="true" className={mark()}>
+    <Center as="span" className="h-5 shrink-0 self-start text-fg-muted">
       <Icon name={icon} />
-    </span>
-    <span className={label()}>{children}</span>
+    </Center>
+    <Text as="span" className="grow">
+      {children}
+    </Text>
   </Button>
 );

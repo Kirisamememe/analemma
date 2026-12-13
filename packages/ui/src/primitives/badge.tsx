@@ -1,10 +1,11 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
 const badge = tv({
-  base: "inline-flex items-center rounded-xs border px-1.5",
+  base: "inline-flex shrink-0 items-center rounded-xs border px-1.5",
   variants: {
     tone: {
       neutral: "text-fg-muted",
@@ -24,11 +25,15 @@ const badge = tv({
 });
 
 /** バッジに渡す値。 */
-type BadgeProps = {
+type Props = {
   /** バッジの用途。 */
   tone: "neutral" | "info" | "success" | "warning" | "danger";
   /** 見せ方(線と薄い面の outline か、薄い面だけの soft)。 */
   variant?: "outline" | "soft" | undefined;
+  /** 呼び出し元が足す class。 */
+  className?: ClassName | undefined;
+  /** バッジの要素の参照。 */
+  ref?: Ref<HTMLSpanElement> | undefined;
   /** バッジの文言。 */
   children: ReactNode;
 };
@@ -37,14 +42,17 @@ type BadgeProps = {
 export const Badge = ({
   tone,
   variant = "outline",
+  className,
+  ref,
   children,
-}: BadgeProps): ReactNode => (
+}: Props): ReactNode => (
   <span
     className={badge({
       tone,
       variant,
-      className: typography({ role: "caption" }),
+      className: [typography({ role: "caption" }), className],
     })}
+    ref={ref}
   >
     {children}
   </span>

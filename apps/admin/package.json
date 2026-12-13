@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./app.css": "./src/app/app.css",
     "./vite.config": "./vite.config.ts",
     "./vite.config.ts": "./vite.config.ts",
     "./test-setup/field-guide": "./test-setup/field-guide.ts"
@@ -16,6 +17,7 @@
   },
   "dependencies": {
     "@analemma/contract": "workspace:*",
+    "@analemma/markdown-editor": "workspace:*",
     "@analemma/ui": "workspace:*",
     "@orpc/client": "1.16.4",
     "@orpc/contract": "1.16.4",
@@ -23,6 +25,7 @@
     "@tanstack/react-form": "1.33.5",
     "@tanstack/react-query": "5.108.2",
     "@tanstack/react-router": "1.170.46",
+    "dexie": "4.4.7",
     "i18next": "27.2.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -39,6 +42,7 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
+    "fake-indexeddb": "6.2.9",
     "oxc-transform-react": "0.156.0",
     "tailwindcss": "4.3.5",
     "vite": "8.3.8"

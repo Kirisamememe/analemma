@@ -1,17 +1,11 @@
 import { type ReactNode, type Ref, useId } from "react";
 
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
-import { CountBadge, Icon } from "@analemma/ui/primitives/graphics";
-import { tv } from "@analemma/ui/tv";
+import { Icon } from "@analemma/ui/primitives/graphics";
+import { Text } from "@analemma/ui/typography";
 
-const tagChoice = tv({
-  slots: {
-    label: "flex min-w-0 items-center gap-1",
-    name: "min-w-0 truncate",
-  },
-});
-
-const { label, name: nameStyle } = tagChoice();
+import { CountBadge } from "@/components/list-filters/ui/count-badge";
 
 type Props = {
   /** タグの名前。 */
@@ -53,10 +47,12 @@ export const TagChoice = ({
       aria-pressed={selected}
       onPress={onChange}
     >
-      <span className={label()}>
+      <HStack as="span" gap={1} wrap={false}>
         {pinned && <Icon name="pin" size="sm" />}
-        <span className={nameStyle()}>{name}</span>
-      </span>
+        <Text as="span" truncate variant="label">
+          {name}
+        </Text>
+      </HStack>
 
       <CountBadge
         description={description}

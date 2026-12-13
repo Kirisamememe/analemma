@@ -51,6 +51,12 @@ Vite は `resolve.tsconfigPaths` で `paths` を読み、本番のビルド・�
 
 その部品だけの見た目(class を書く部品)は、`components/<名前>/ui/` に置く(ユーザーが決めた)。feature の `ui/` と同じ決まりで class を書ける。画像の一覧のタイルと行(`components/images/ui/`)は、配信用の画像・変換を待つ状態・選択のような、管理画面の画像の言葉でできていて、使うのも `components/images` だけなので、デザインシステム(`packages/ui`)には置かない。
 
+## 一覧の先頭から追加する操作と選択肢行
+
+- トークン・パスキー・タグ・ページモジュールの追加と画像ファイル選択は、管理画面の `DashedButton`(`src/components/actions/ui/dashed-button.tsx`)で `@analemma/ui/primitives/button` の `Button` を包み、破線枠の全幅ボタンにする。画面の幅やポインタの種類によらず最小高さを 48px(`min-h-12`)に統一し、説明文を添えるファイル選択など2行以上になるときは中身に合わせて伸ばす(ユーザーが決めた)。この一覧と並べ直せる一覧の中の行は `ActionListRow` で間隔(`gapX={4} gapY={2}`)をそろえ、タグ管理の普通のタグのように行自身をカードで囲むときだけ `ActionList` に `card`、`ActionListRow` に `framed` を付けて縁(`edge-outer`)をそろえる。
+- Popover 内の選択肢行(`TagSuggestion`・`FilterAction`)も共通部品を増やさず管理画面側で `Button`(`tone="quiet"`)を直接包む。`TagSuggestion` は全幅で十分な押しやすさがあるため `pointer-coarse` の分岐を持たず一律 40px(`min-h-10`)にする(ユーザーが決めた)。
+- 管理画面で専用ボタンを作るときは、既定では `Button` を包む。`Pressable` は、ナビの行やカード全体を押せる操作など、`Button` の枠線・配置・押下時の沈み込みに収まらない構造部品で使う。
+
 ## 業務の知識を足す層
 
 `packages/ui/` の部品は、値を props で受けるだけにし、管理画面の業務と配線を知らない(ユーザーが決めた)。部品に業務の知識を足すときは、デザインシステムの部品を包む部品を、`packages/ui/` の外に置く。
@@ -59,6 +65,14 @@ Vite は `resolve.tsconfigPaths` で `paths` を読み、本番のビルド・�
 - 置き場所は、使う範囲で決める。1つの feature だけが使うなら、その feature に置く。複数の feature が使うなら `src/components/`、`routes/` だけが使うなら `src/routes/` に置く。
 - デザインシステムの部品を直に使うことは止めない。知識を持ち込む場所だけが、包む部品を通る。
 - **行き先**:デザインシステムの `Link` は、行き先を文字列で受ける。route のパスを知っているのは `routes/` なので、`routes/` が型付きで作る。画面に直に書くリンクは `RouteLink`(`src/routes/navigation/`。TanStack Router の `createLink` で、`to` と `params` を route の型で受ける)を使い、値として下へ渡す行き先は `router.buildLocation(…).href` で作る。無い route と、`params` の書き漏れは、型検査で落ちる。features は、行き先を props で受け取り、デザインシステムの部品にそのまま渡す。`RouteLink` は、router が作った `href` だけをデザインシステムの `Link` に渡す。移る処理は、今までどおり `UiProvider` に渡した関数が受け持つ(router のクリックの処理は使わない)。
+
+## ui/ と業務部品
+
+`features/*/ui/`・`components/*/ui/` には、その feature の見た目を決める部品を置き、ui/ の外には、データと操作をつないで画面を組み立てる業務部品を置く(ユーザーが決めた)。
+
+- 分けるのは、状態を持つかどうかではなく、何を知っているかと、見た目を書くか。開閉・hover・測った大きさのように ui/ の中で閉じた状態は、見た目の一部なので ui/ の部品が持つ。
+- ui/ の部品は、props で受けた値と関数・訳・表示用の純粋な関数だけを使う。業務部品は query・フォーム・router・focus の受け渡しを扱い、見た目は部品の props で選ぶだけにして、class も `style` も書かない(lint で止まる)。見た目の調整と業務の処理が同じファイルに混ざると、どちらを直すときも、もう片方を読まなければならない。
+- 置き場所は、class を書くかではなく、何を知っているかで決める。データにも操作のつなぎにも触れず、見た目を組み立てるだけの部品は、class を書かなくても ui/ に置く(ユーザーが決めた)。
 
 ## hook・純粋な関数・server の API を呼ぶ処理の置き場所
 
@@ -80,7 +94,7 @@ TanStack Router の、ファイルから route を作る仕組み(`routeTree.gen
 
 ## code splitting はしない
 
-route ごとの `lazy(() => import(…))` は使わない。管理画面を使うのは管理者1人で、全部を1つの bundle にしても大きくない(i18next を足した今の bundle で約 710 KB、gzip で約 224 KB)。分ける得が無い間は、分けない。エディタのような大きなライブラリを入れるときに、決め直す。そのときは、`import()` を書く場所(route を組むファイル)を決め、`no-dynamic-import` を、そのファイルで外す(ルールを外すファイルの一覧に足す)。
+route ごとの `lazy(() => import(…))` は使わない。記事のエディタ(`@analemma/markdown-editor`)を入れた後も、全部を1つの bundle にし、最初に読み込むのを待ってもらう(ユーザーが決めた)。管理画面を使うのは管理者1人で、待つのは最初に開いたときと読み込み直したときだけのため(画面の行き来では待たない)。bundle の JS は、エディタを入れる前が約 1,870 KB(gzip で約 570 KB)、入れた後が約 2,320 KB(gzip で約 725 KB)。
 
 ## 対応するブラウザ
 
@@ -106,13 +120,26 @@ html の `lang` と `data-theme` は、React が描き始める前に、`index.h
 
 ## 言語と配色の切り替え
 
-利用者は、ナビの下の段(ログアウトの上)で、言語と配色を切り替える。広い画面のナビと、狭い画面の引き出したナビの両方に置く。部品の形と見た目の理由は `packages/ui/DECISIONS.md` の「ナビの選択」にある。
+利用者は、ナビの下の段(ログアウトの上)で、言語と配色を切り替える。広い画面のナビと、狭い画面の引き出したナビの両方に置く。部品の形と見た目の理由は `src/components/shell/DECISIONS.md` の「ナビの選択(`NavSelect`)」にある。
 
 - 言語の選択肢は、それぞれの言語で書いた名前(English・日本語・简体中文)にする。画面の言語が読めなくても、自分の言語を見つけられる。名前は、ブラウザの `Intl.DisplayNames` で、その言語自身の名前を引く(`src/i18n/locales.ts` の `localeName`)。訳に書くと、どの言語の訳にも同じ名前を写すことになり、言語を足すたびに3か所を直す。
 - 言語は、i18next の `changeLanguage` で切り替える(`src/i18n/use-change-locale.ts`)。html の `lang` と `localStorage` は、今までどおり `syncLocale` がそろえる。features は i18next を直接 import できないので、hook で包む。
 - 配色は「自動」(OS に従う)・ライト・ダークの3つ。「OS に合わせる」は長く、かえって分かりにくいので、「自動」にした(ユーザーが決めた)。
 - 今の配色の出どころは、html の `data-theme` にする(`src/preferences/use-theme.ts`)。最初の描画の前に head の script が当てた値を、そのまま読める。`useSyncExternalStore` で読み、`MutationObserver` で `data-theme` の書き換えを追うので、広い画面と引き出したナビの2つの選択が、同じ値を出す。Storybook のツールバーが当てた配色も、そのまま出す。React の state に持つと、2つのナビの選択の値が食い違う。
 - 選んだ配色は、html の `data-theme` に当ててから、`localStorage` に置く。当てる処理(`src/preferences/apply-theme.ts`)は、head の script と共有する。自動を選んだら `data-theme` を外し、`localStorage` には `system` を置く(置いていないときと同じく、OS に従う)。
+
+## ブラウザの中の保存先
+
+- 編集中の内容のように、ブラウザの中に残す値は、IndexedDB に置く。ライブラリは Dexie を使う(ユーザーが決めた)。
+- `localStorage` にしない。原稿は最大 30 万字で、1記事のバックアップが数百 KB になる。`localStorage` は1つの origin で約 5MB しかなく、言語と配色の設定と分け合う。書き込みが同期で、入力を止める。
+- Dexie を import できるのは `src/local-store/` の中だけにする(lint で止まる)。保存先を差し替えるときに、直す場所を1つにする。features は `@/local-store/` の関数を通して使う。`openLocalDatabase` は Dexie の型を返さず、表を開く操作と DB を閉じる操作だけを持つ型(`LocalDatabase`)を返す。features が Dexie の振る舞いに頼らないため(「features の依存」)。
+- DB は、管理画面を組み立てるとき(`src/app/main.tsx`)に1回だけ開き、`AppContext` の `localDatabase` で渡す。テストと Storybook で組み立てる管理画面(`createTestApp`)は、app ごとに新しい作り物の IndexedDB で開く。story をまたいで、ブラウザの本物の IndexedDB に書きかけが残らないようにするため。story で前に残した値が要るときは、`AppPreview` の `seedLocalDatabase` で、画面が読む前に書き始める。
+- DB の定義(名前・表・主キー・バージョン)は、`local-store/local-database.ts` の1か所に置く。Dexie は、1つの DB の表とバージョンをまとめて宣言する作りなので、表ごとに宣言を分けると食い違う。DB は管理画面で1回だけ開き、どの表もその接続を使う。
+- `local-store/` は、記事のような中身の形を持たない。表に置く値の形は、使う側が表を開くとき(`LocalDatabase` の `table`)に渡す(ユーザーが決めた)。形は contract から作り、ブラウザのためだけに同じ項目を書き直さない(ユーザーが決めた。二重管理になるため)。
+- 表の行には、値と、書いた日時(`savedAt`)を置く。値は、書くときと読むときの両方で形を確かめる。形に合わない値は書かずに `Failed` を返し、後で読めない値を残さない。
+- 書くときは、書き手が最後に見た値の書いた日時(無ければ null)を添え、表の値の日時と違えば書かずに `Stale` を返す。読んでから書くまでを1つのトランザクションにし、間にほかのタブが書けないようにする。開いたまま放っておいたタブが、ほかのタブの値を上書きしないため。読めない値は、無いものとして扱う。読めない値が残っていても書けるようにし、形が変わった後に書けなくならないため。書いた日時は、表にある値の日時より必ず後にする(同じ1ミリ秒に続けて書いたときは1ミリ秒進める)。同じ日時を書くと、前の値を見たタブの書き込みを断れない。
+- 保存と読み込みの失敗は、throw せず、`Failed` の結果で返す。ローカルの失敗と通信の失敗を、画面が分けて出すため。
+- 値の形が変わっても、前の形で書いた値は upgrade で直さない。読めない値は `Failed` で返し、IndexedDB からは消さない(ユーザーが決めた)。`local-store/` は中身の形を持たないので、値を直す upgrade を書く場所が無い。DB のバージョンを上げるのは、表や主キーを変えるときだけにする。
 
 ## Zod に検査のコードを作らせない
 
@@ -215,7 +242,7 @@ effect を使う hook の表は、次のとおり。
 
 ## features の依存
 
-features のビジネスロジックを外のライブラリから独立させるため、features の外部依存を減らす(ユーザーが決めた)。ライブラリを差し替えるときに調べて直す場所を限るために、外のライブラリへの依存を `src/i18n/` と `src/api/` に集める。差し替えへの備えは、抽象化の層を増やすのではなく、依存の場所を限ることで担保する。
+features のビジネスロジックを外のライブラリから独立させるため、features の外部依存を減らす(ユーザーが決めた)。ライブラリを差し替えるときに調べて直す場所を限るために、外のライブラリへの依存を `src/i18n/`・`src/api/`・`src/local-store/` に集める。差し替えへの備えは、抽象化の層を増やすのではなく、依存の場所を限ることで担保する。
 
 - features に渡すのは、今使う操作と値に絞る。ライブラリの型を返したり、名前を変えて出し直したりすると、呼び出し側もライブラリの型や振る舞いに依存するため。
 - query のキーと、server の API を呼ぶ操作の中身は features が持つ。複数の feature が使うもの(再認証と画像一覧の読み込み)は `src/queries/` に置く(「hook・純粋な関数・server の API を呼ぶ処理の置き場所」)。パスキーなど、feature 専用の hook を `src/api/` に置くと、feature のロジックを呼ぶために `src/api/` が features を import し、依存の向きが逆になる。`src/queries/reauthenticate.ts` は、認証器の型だけを `@/features/auth/webauthn` から `import type` する。型だけなので、実行時には features に依存しない。
@@ -228,7 +255,7 @@ features のビジネスロジックを外のライブラリから独立させ�
 - 一定の間隔での取り直しは、`useApiPolling`(`src/api/server-state/use-api-polling.ts`)で、結果を読む取得とは別のキーに分ける。この hook は結果を返さず、TanStack Query に何も知らせさせない(`notifyOnChangeProps: []`)ので、最初の応答・内容の変化・失敗のどれでも、呼ぶ側を再レンダリングしない。取得する関数が、変わった結果だけを、読む取得のキャッシュに当てる。同じキーで取り直すと、取り直しの失敗が読む取得の失敗になり、読む側は、取得済みの内容を出せているのに、取り直すたびに再レンダリングされ、読み込めなかった表示に替わる。失敗しても retry せず、次の取り直しを待つ。呼ぶ側が、読んだばかりのデータを `seed` に渡したら、同じ取得を続けて送らず、最初の取り直しを1回分の間隔だけ待つ(`api/server-state/__tests__/use-api-polling.test.ts`)。
 - cursor で続きを読む一覧(画像)は、`useApiInfiniteQuery`(`src/api/server-state/use-api-infinite-query.ts`)で TanStack Query の infinite query を包む。features は TanStack Query を直に使えないため。最初の取得の失敗は `Failed` で返す。読んだページがあるときは画像を残し、全体の更新の失敗は `refreshFailure`、続きの失敗は `next` で返す。その場で失敗した取得だけをやり直せる。取り直すときは、TanStack Query が、読み直したページから次の cursor を求め直すので、途中の画像が消えても、同じ画像が重ねて出ない。一覧を取り直している間は続きの取得を待たせる。続きの取得が取り直しを中断すると、消した画像を含む古いページに続きが足される。
 - 画面を離れる前の確かめは、TanStack Router の `useBlocker` を `useLeaveConfirmation`(`src/api/leave-confirmation.ts`)で包む。features は確かめが要るかを返す関数を渡し、確かめの状態(`Idle`・`Asking`)と、離れる・残る操作だけを受け取る。管理画面の中の移動は管理画面の Dialog で確かめ、タブを閉じる・読み込み直すときはブラウザに確かめさせる。確かめが要るかは移るときに関数を呼んで決め、state に持たないので、入力のたびに state を更新せず、effect も要らない。
-- `useAppContext`(`src/api/app-context.ts`)は `useRouteContext` を使わず、`useRouter().options.context` から `{ api, authenticator, gate }` を取り出して `WeakMap` に保持して返す。`useRouteContext` の `select` は URL の search が変わるたびに新しいオブジェクトを返して呼び出し元の `memo` 部品を再レンダリングさせるため。`queryClient` などを除いた同じ参照を router ごとに保ちつつ、router が解放されると `WeakMap` の項目も解放される。`api`・`authenticator`・`gate` は router の組み立て時に固定とし、route の `beforeLoad` で差し替えない前提とする。
+- `useAppContext`(`src/api/app-context.ts`)は `useRouteContext` を使わず、`useRouter().options.context` から `{ api, authenticator, gate, localDatabase }` を取り出して `WeakMap` に保持して返す。`useRouteContext` の `select` は URL の search が変わるたびに新しいオブジェクトを返して呼び出し元の `memo` 部品を再レンダリングさせるため。`queryClient` などを除いた同じ参照を router ごとに保ちつつ、router が解放されると `WeakMap` の項目も解放される。`api`・`authenticator`・`gate`・`localDatabase` は router の組み立て時に固定とし、route の `beforeLoad` で差し替えない前提とする。
 - 今回の適用範囲は `src/features/`。route ごとの画面を置く `src/routes/` は今は外のライブラリを直接 import する。
 
 ## ログインとセッション
@@ -274,7 +301,7 @@ features のビジネスロジックを外のライブラリから独立させ�
 - 入力の誤り(送るときに validator が見つけるもの)は、入力欄に出す。送信の検証で止めたら、最初の誤りの欄を見える位置まで scroll して focus を移す(`src/components/forms/DECISIONS.md` の「送信の検証で止めたときの focus」)。どこを直すかは、欄の場所で分かるので、Toast は出さない。
 - server の応答で分かる誤り(通信の失敗・再認証の失敗・もう無い対象・slug の重複・中身の issue など)は、失敗の Toast(`danger`)で知らせる。server が欄を名指す誤り(slug の重複など)は、Toast に加えて、その欄も誤りの状態にし、どこを直せばよいかを欄でも示す。
 - Dialog の中で送った操作の失敗も、Toast で知らせ、Dialog は開いたままにする。画面の上で送った操作の失敗と、出し方をそろえる。送り直せるように、Dialog は閉じない。
-- 失敗の Toast は、同じ操作を送り直すときと、その Dialog を閉じるときに閉じる(`useFailureToast`)。閉じないと、送り直して成功したとき、失敗と成功の Toast が並ぶ。Dialog の中で送った操作の失敗は、Dialog を閉じれば用が済む。引き出したナビからのログアウトに失敗したときも、広い画面と同じく Toast で知らせる。ログアウトを送り直すときも、前の失敗の Toast を閉じる(Toast の queue はログインの前と後で共通なので、閉じないと、ログインの画面に失敗の Toast が残る)。
+- 失敗の Toast は、各呼び出し元で直接文字列またはテンプレートリテラルの `id` を付けて `useToast` で出し、同じ操作を送り直すときと、その Dialog を閉じるときに `close(id)` で閉じる。閉じないと、送り直して成功したとき、失敗と成功の Toast が並ぶ。また、`createApp`(`src/app/router.ts`)で `createToastStore()` を作って `RouterContext` 経由で `RootLayout`(`useRouter().options.context.toastStore`)から `UiProvider` へ渡し、`router.subscribe("onResolved", ...)` で正規化後のパス(`normalizePathname`)が替わったときに `toastStore.controller.closeAll({ tone: "danger" })` を呼ぶことで、別のパスへ画面遷移したときに前の画面の失敗の Toast を自動で閉じる(削除後の遷移などで見せたい成功の Toast は残し、同じパス上の検索パラメータ変更では閉じず、`useEffect` を使わずルーターの遷移後処理に集約する。`RouterContext` に `toastStore` を置くのは router の購読と `UiProvider` で同じストアを共有するためだけで、画面や feature からは `useToast()` のみを使う)。対象を切り替えられる画面上の操作(記事・画像・ページモジュールなど)では、前の対象の失敗が遅れて届いても今の対象の Toast を閉じないよう、また別画面から戻って送り直しても同じ対象の失敗を閉じられるよう、対象 ID を含める。一方、同時に1つしか開かず閉じるときに `close(id)` で消す Dialog 内の操作(パスキーの追加・削除・名前変更、タグの編集、デプロイトークンの発行・無効化など)は固定 ID とする。全 feature を 1 ファイルに結合させないため ID の一覧を共有ファイルで持たず、別ファイル同士の ID やプレフィックスが衝突しないことを管理画面全体の構造検査(`tooling/structure/admin/toast-ids.ts`)で確かめる。Dialog の中で送った操作の失敗は、Dialog を閉じれば用が済む。引き出したナビからのログアウトに失敗したときも、広い画面と同じく Toast で知らせ、送り直すときは送信中の間に古い失敗が残らないよう前の失敗の Toast を閉じる。
 - 再認証をキャンセルしたときは、何も知らせない。利用者が自分で OS の画面を閉じたもので、Dialog は送る前のまま開いている。Toast には `success` と `danger` しかなく、キャンセルは失敗ではない。
 - ページモジュールの作成と更新では、送信中の Dialog でそのまま成功を知らせる(`src/features/page-modules/DECISIONS.md` の「編集の画面」)。タグの固定と固定タグの並べ替えでは成功の Toast を出さない(`src/features/tags/DECISIONS.md`)。ほかの操作の成功は Toast で知らせる。ページモジュールの公開を切り替えたときに表示する。
 - 画面の状態は、その場の `Notice` で知らせる。もう無いページや種類のように、直すか見直すまで続くもの。
@@ -290,9 +317,9 @@ features のビジネスロジックを外のライブラリから独立させ�
 - `.tsx` では、generic な arrow function の型引数を JSX と読み分けるために、`<Value,>` のように `,` を足す必要がある。
 - ロジックを React なしでテストできるように、React の値を import できる `.ts` を次の2つに限る(ユーザーが決めた。`project/no-react-in-logic` で止まる)。型だけの `import type` は、どの `.ts` でもよい。
   - hook のファイル:名前が `use-` で始まり、export する関数が、名前が `use` で始まる1つだけ。
-  - context のファイル:名前が `-context.ts` で終わり、`createContext` の結果(1つ以上)と型だけを export する。context を読む hook は、hook のファイルに分ける(`hooks/use-show-toast.ts`)。
+  - context のファイル:名前が `-context.ts` で終わり、`createContext` の結果(1つ以上)と型だけを export する。context を読む hook は、hook のファイルに分ける(`hooks/use-toast.ts`)。
 - 前は `.ts` から React を一切 import させなかった。そのため、hook と context が `.tsx` に置かれ、JSX の無い `.tsx` を生んでいた。
-- `src/` の hook のファイルにも、関数を export する `.ts` と同じく、隣のテストを求める(`project/require-sibling-test`)。Storybook のアプリの `.storybook/` の `useHtmlPreferences` は、全部の story を描くテスト(`apps/storybook/src/__tests__/stories.test.tsx`)で確かめる(`tooling/DECISIONS.md` の `require-sibling-test`)。hook が呼び出し側に約束する振る舞い(`useShowToast` は Provider の外で呼ぶと throw する、`useLogOut` はログアウトを送ってログインの画面へ移る、など)を、`renderHook` で確かめる。テストのファイルの拡張子も JSX の有無で決まるので、`.test.ts` と `.test.tsx` のどちらでも数える。
+- `src/` の hook のファイルにも、関数を export する `.ts` と同じく、隣のテストを求める(`project/require-sibling-test`)。Storybook のアプリの `.storybook/` の `useHtmlPreferences` は、全部の story を描くテスト(`apps/storybook/src/__tests__/stories.test.tsx`)で確かめる(`tooling/DECISIONS.md` の `require-sibling-test`)。hook が呼び出し側に約束する振る舞い(`useToast` は Provider の外で呼ぶと throw する、`useLogOut` はログアウトを送ってログインの画面へ移る、など)を、`renderHook` で確かめる。テストのファイルの拡張子も JSX の有無で決まるので、`.test.ts` と `.test.tsx` のどちらでも数える。
 
 ## テスト
 
@@ -344,8 +371,8 @@ server の判断は `apps/server/src/features/auth/DECISIONS.md` にある。
 - **ほかのタブの管理用 API**:ログインの最中に管理用 API を送らせない gate は、タブごとにある。ほかのタブが同じ時に管理用 API を送ると、その応答の `Set-Cookie`(期限を延ばした古い token、または切れたセッションを消す指示)が、ログインした応答の後に届き、新しい Cookie を上書きしうる。起きても、次の操作が 401 になってログインし直すだけで、管理者は1人で、ログインの最中にほかのタブを操作することは少ない。タブをまたいで止めるには、Web Locks API などで管理用 API を全部くるむ必要があり、手間に見合わないので受け入れる。
 - **ログアウトを送っている間のほかの操作**:ナビのログアウトを送ってから応答が届くまでの間も、セキュリティ画面のパスキーの追加と、すべてのセッションからのログアウトを始められる。ログアウトの応答が、パスキーの追加で、再認証とパスキーの作成の OS の画面を済ませるまで遅れると、登録が 401 になり、認証器にログインに使えないパスキーが残る。すべてのセッションからのログアウトを確定するまで遅れると、それが 401 になり、ほかのセッションが残ったまま、知らせずにログインの画面に移る。ログアウトの応答は普段は数十ミリ秒で届き、その間にこれらの操作を進めることは、通信がひどく遅いときにしか起きないので受け入れる(ユーザーが決めた)。
 - **画面を移ったときの focus**:引き出したナビのリンクで画面を移ると、閉じ終えた後の focus は開くボタンに戻る。広い画面のナビで移ると、focus はリンクに残る。どちらも、スクリーンリーダーには画面が移ったことが読まれない(見た目には影響しない)。画面を移るたびに見出しへ focus を移すか、画面の名前を読ませるかは、管理画面の全体の扱いとして別に決める(ユーザーが決めた)。
-- **ナビを描き直した後のログアウトの失敗の Toast**:ログアウトを送り直すときに前の失敗の Toast を閉じる関数は、ナビ(`useLogOut`)が持つ。失敗の Toast を閉じずに画面を移り、その画面で想定外の失敗が throw されてナビが取り除かれると(`SessionErrorPage` に替わる)、閉じる関数を失う。やり直してナビが戻り、ログアウトを送り直して成功すると、ログインの画面に前の失敗の Toast が残る。ログアウトが失敗した後に、移った画面で想定外の失敗が起きたときだけ起き、残るのは閉じるボタンで消せる Toast 1つ。閉じる関数を Toast の queue と同じ寿命で持つ仕組みは、手間に見合わないので受け入れる。 ログアウトの応答を待つ間にほかの画面でセッション切れが分かり、ログインの画面へ移った後にログアウトが 500 を返したときも、失敗の Toast が出る。これを防ぐには応答を受けた時点のセッションも確かめる必要があり、どちらも表示された Toast を閉じれば済む。
-- **画面を離れた Dialog の失敗の Toast**:Dialog の中の送信が失敗して失敗の Toast が出たまま、Dialog を閉じずに履歴で画面を離れると、Toast を閉じる関数(`useFailureToast`)が Dialog と一緒に無くなる。戻って同じ操作を送り直し、成功すると、前の失敗と成功の Toast が並ぶ。Dialog を開いたまま履歴で移り、戻って送り直したときだけ起き、残るのは閉じるボタンで消せる Toast 1つ。上のログアウトと同じく、閉じる関数を Toast の queue と同じ寿命で持つか、部品が取り除かれるときに閉じる effect が要るので受け入れる。
+- **セッション切れ後に届くログアウトの失敗の Toast**:ログアウトの応答を待つ間にほかの画面でセッション切れが分かり、ログインの画面へ移った後にログアウトが 500 を返したとき、ログインの画面に失敗の Toast が出る。防ぐには応答を受けた時点のセッションも確かめる必要があり、表示された Toast は閉じるボタンで消せるため受け入れる。
 - **引き出したナビの上のログアウトの失敗の Toast**:狭い画面で、引き出したナビからログアウトに失敗すると、Toast はナビを開いたまま画面の上の中央に出て、ナビの最初のリンクに重なる。重なりは Toast を閉じるか、ログアウトを送り直すまで続く。Toast は閉じるボタンで消せ、ナビの閉じるボタンは覆わない。ナビを開いているときだけ Toast の位置を変えるには、Toast の位置の決まり(`packages/ui/DECISIONS.md` の「Toast の位置」)をナビと一緒に組み直す必要があり、ログアウトの失敗のときだけなので受け入れる。
 - **Zod の設定を当てる順**:`main.tsx` の最初の import で Zod の設定を当てることは、テストで確かめていない。順が崩れると、CSP の違反が console に1件戻るだけで、検査の結果は変わらない。確かめるには、CSP を掛けたブラウザでビルドを開くテストが要り、手間に見合わない。
 - **言語を切り替えたときに出ている知らせ**:入力欄の誤りの知らせか、失敗の Toast を出したまま、ナビで言語を切り替えると、その文は前の言語のまま残る(ページモジュールの編集で、タイトルを空にして保存し、English に替えて確かめた)。フォームの部品と、ページモジュール・パスキー・デプロイ用のトークンの検証は、確かめたときに訳した文字列を持ち、React Aria Components もその文字列を持ち続ける。Toast も、出したときに訳した文字列を queue に持つ。誤りの知らせは、次に確かめたとき(送り直す・入力を直す)か、Dialog や画面を開き直したときに、今の言語になる。Toast は閉じれば消える。出るのは、知らせを出したまま言語を替えたときだけで、中身は正しい。直すには、誤りと Toast を訳のキーと引数で持ち、描くときに訳す形に、フォームの部品・Toast・各 feature をそろえて替える必要があり、手間に見合わないので受け入れる。
+- **管理画面固有の utility の merge 登録**:`apps/admin/src/app/app.css` に移した管理画面固有の utility(`aspect-image`・`h-image-preview`・`max-h-field-image`・`max-h-viewer-image`・`image-caption-background`・`object-focal`・`article-editor-colors`・`article-source-editor`・`article-wysiwyg-beside-source`・`article-source-wrap-toggle`)は、`packages/ui` に管理画面固有の名前を持ち込まないため `@analemma/ui/tv` の `classGroups` には登録しない。現状これらを同じ組の Tailwind CSS の class と `merge` や `tv` で上書き合成する箇所は無く、必要になった時点で管理画面側に拡張した `merge`・`tv` を置く。

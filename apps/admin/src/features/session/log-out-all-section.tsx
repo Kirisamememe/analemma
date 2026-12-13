@@ -1,13 +1,16 @@
 import { type ReactNode, useState } from "react";
 
-import { Cluster, Heading, Stack, Text } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
-import { Dialog, useFailureToast } from "@analemma/ui/primitives/overlays";
+import { Dialog, useToast } from "@analemma/ui/primitives/overlays";
+import { Heading, Text } from "@analemma/ui/typography";
 
 import { useAppContext, useGoToLogin } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { sendLogOutAll } from "@/features/session/queries/log-out";
 import { useTranslate } from "@/i18n/use-translate";
+
+const FAILURE_TOAST_ID = "log-out-all";
 
 /** すべてのセッションからログアウトする操作。 */
 export const LogOutAllSection = (): ReactNode => {
@@ -16,7 +19,7 @@ export const LogOutAllSection = (): ReactNode => {
   const { clear } = useApiCache();
   const { api } = useAppContext();
   const [isConfirming, setConfirming] = useState(false);
-  const failure = useFailureToast();
+  const toast = useToast();
 
   const logOutAll = useApiMutation({
     send: () => sendLogOutAll(api),
@@ -25,30 +28,32 @@ export const LogOutAllSection = (): ReactNode => {
       goToLogin();
     },
     onError: () => {
-      failure.show(t("sessions.logOutAllFailed"));
+      toast.show({
+        id: FAILURE_TOAST_ID,
+        tone: "danger",
+        message: t("sessions.logOutAllFailed"),
+      });
     },
   });
 
   const changeOpen = (open: boolean): void => {
-    if (!open) failure.close();
+    if (!open) toast.close(FAILURE_TOAST_ID);
 
     setConfirming(open);
   };
 
   return (
-    <Stack as="section" gap={4}>
+    <VStack align="start" as="section" gap={4}>
       <Heading level={2}>{t("sessions.title")}</Heading>
       <Text tone="muted">{t("sessions.description")}</Text>
-      <Cluster>
-        <Button
-          onPress={() => {
-            setConfirming(true);
-          }}
-          tone="danger"
-        >
-          {t("sessions.logOutAll")}
-        </Button>
-      </Cluster>
+      <Button
+        onPress={() => {
+          setConfirming(true);
+        }}
+        tone="danger"
+      >
+        {t("sessions.logOutAll")}
+      </Button>
       <Dialog
         isOpen={isConfirming}
         isPending={logOutAll.isPending}
@@ -56,11 +61,11 @@ export const LogOutAllSection = (): ReactNode => {
         title={t("sessions.logOutAllTitle")}
       >
         <Text>{t("sessions.description")}</Text>
-        <Cluster gap={2} justify="end">
+        <HStack gap={2} justify="end">
           <Button
             isDisabled={logOutAll.isPending}
             onPress={() => {
-              failure.close();
+              toast.close(FAILURE_TOAST_ID);
               setConfirming(false);
             }}
           >
@@ -70,15 +75,15 @@ export const LogOutAllSection = (): ReactNode => {
             pendingLabel={t("ui.pending")}
             isPending={logOutAll.isPending}
             onPress={() => {
-              failure.close();
+              toast.close(FAILURE_TOAST_ID);
               logOutAll.mutate();
             }}
             tone="danger"
           >
             {t("sessions.logOutAll")}
           </Button>
-        </Cluster>
+        </HStack>
       </Dialog>
-    </Stack>
+    </VStack>
   );
 };

@@ -22,7 +22,7 @@ import { RepeatItem } from "./repeat-item";
 
 import { useTranslate } from "@/i18n/use-translate";
 
-type RepeatFieldProps = Pick<ContentFieldsProps, "form" | "changed"> & {
+type Props = Pick<ContentFieldsProps, "form" | "changed"> & {
   /** repeat の定義。 */
   definition: Extract<
     FieldDefinition,
@@ -41,7 +41,7 @@ export const RepeatField = ({
   definition,
   changed,
   children,
-}: RepeatFieldProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const name = `items.${path}` as const;

@@ -5,53 +5,46 @@ import {
   parseMarkdown,
 } from "@/platform/markdown/parse-markdown";
 
-const SKIPPED_NODES = new Set([
-  "image",
-  "imageReference",
-  "leafDirective",
-  "containerDirective",
-  "textDirective",
-  "html",
-  "thematicBreak",
-  "definition",
-  "footnoteDefinition",
-  "footnoteReference",
-]);
-
-const INLINE_CONTAINERS = new Set([
-  "paragraph",
-  "heading",
-  "tableCell",
-  "strong",
-  "emphasis",
-  "delete",
-  "link",
-  "linkReference",
-]);
-
 const readNode = (node: MarkdownNode): string => {
-  if (SKIPPED_NODES.has(node.type)) return "";
-
-  if (node.type === "break") return " ";
-
-  if (
-    node.type === "text" ||
-    node.type === "inlineCode" ||
-    node.type === "code"
-  ) {
-    return node.value ?? "";
+  switch (node.type) {
+    case "image":
+    case "imageReference":
+    case "leafDirective":
+    case "containerDirective":
+    case "textDirective":
+    case "html":
+    case "thematicBreak":
+    case "definition":
+    case "footnoteDefinition":
+    case "footnoteReference":
+    case "yaml":
+      return "";
+    case "break":
+      return " ";
+    case "text":
+    case "inlineCode":
+    case "code":
+      return node.value;
+    case "paragraph":
+    case "heading":
+    case "tableCell":
+    case "strong":
+    case "emphasis":
+    case "delete":
+    case "link":
+    case "linkReference":
+      return node.children.map((child) => readNode(child)).join("");
+    case "root":
+    case "blockquote":
+    case "list":
+    case "listItem":
+    case "table":
+    case "tableRow":
+      return node.children
+        .map((child) => readNode(child))
+        .filter((text) => text !== "")
+        .join(" ");
   }
-
-  if (node.children === undefined) return "";
-
-  if (INLINE_CONTAINERS.has(node.type)) {
-    return node.children.map((child) => readNode(child)).join("");
-  }
-
-  return node.children
-    .map((child) => readNode(child))
-    .filter((text) => text !== "")
-    .join(" ");
 };
 
 const truncate = (text: string, max: number): string => {

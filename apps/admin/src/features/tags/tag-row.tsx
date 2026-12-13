@@ -1,17 +1,18 @@
 import { memo, type ReactNode } from "react";
 
-import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
-import { ActionListRow } from "@analemma/ui/primitives/collections";
+import { Text } from "@analemma/ui/typography";
 
 import { formatTagUsage } from "./logic/format-tag-usage";
 import type { TagEdit } from "./queries/manage-tags";
 import { TagPinButton } from "./tag-pin-button";
 
+import { ActionListRow } from "@/components/action-list/ui/action-list-row";
 import { useTranslate } from "@/i18n/use-translate";
 import type { Tag } from "@/queries/tags-query";
 
-type TagRowProps = Pick<Tag, "id" | "name" | "imageCount" | "pinned"> & {
+type Props = Pick<Tag, "id" | "name" | "imageCount" | "pinned"> & {
   /** この行の編集・確認を始める操作。 */
   onEdit: (edit: TagEdit) => void;
   /** 普通のタグを固定する操作。 */
@@ -33,7 +34,7 @@ const TagRowContent = ({
   onEdit,
   onPin,
   onUnpin,
-}: TagRowProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
 
   const usage = formatTagUsage({
@@ -47,19 +48,17 @@ const TagRowContent = ({
     unusedLabel: t("tagManager.unusedLabel"),
   });
 
-  const isFramed = !pinned;
-
   return (
-    <ActionListRow card={pinned} framed={isFramed}>
-      <Stack gap={1}>
+    <ActionListRow framed={!pinned}>
+      <VStack gap={1}>
         <Text as="span" variant="label">
           {name}
         </Text>
         <Text variant="caption" tone="muted">
           {usage}
         </Text>
-      </Stack>
-      <Cluster gap={2}>
+      </VStack>
+      <HStack gap={2}>
         <TagPinButton
           id={id}
           name={name}
@@ -87,7 +86,7 @@ const TagRowContent = ({
             }}
           />
         )}
-      </Cluster>
+      </HStack>
     </ActionListRow>
   );
 };

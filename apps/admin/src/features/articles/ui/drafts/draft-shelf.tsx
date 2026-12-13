@@ -1,6 +1,7 @@
 import { type ReactNode, useId, useRef } from "react";
 
-import { tv } from "@analemma/ui/tv";
+import { Grid, VStack } from "@analemma/ui/layout";
+import { merge } from "@analemma/ui/merge";
 
 import { ListHeading } from "../list-heading";
 import { DraftCard, type DraftCardHandle } from "./draft-card";
@@ -8,19 +9,11 @@ import { DraftCard, type DraftCardHandle } from "./draft-card";
 import type { DraftSummary } from "@/features/articles/queries/articles-query";
 import { useTranslate } from "@/i18n/use-translate";
 
-const draftShelf = tv({
-  slots: {
-    root: "@container/drafts flex flex-col gap-3",
-    cards: "grid gap-3",
-  },
-  variants: {
-    columns: {
-      one: { cards: "" },
-      two: { cards: "@lg/drafts:grid-cols-2" },
-      three: { cards: "@lg/drafts:grid-cols-2 @2xl/drafts:grid-cols-3" },
-    },
-  },
-});
+const gridClassNames = {
+  one: "",
+  two: "@sm:grid-cols-2",
+  three: "@sm:grid-cols-2 @md:grid-cols-3",
+} as const;
 
 const COLUMNS = ["one", "one", "two"] as const;
 
@@ -47,7 +40,6 @@ export const DraftShelf = ({
   const cardsRef = useRef<HTMLDivElement>(null);
   const handles = useRef(new Map<string, DraftCardHandle>());
   const columns = COLUMNS[drafts.length] ?? "three";
-  const style = draftShelf({ columns });
 
   const register = (draftId: string, handle: DraftCardHandle | null) => {
     if (handle === null) handles.current.delete(draftId);
@@ -90,7 +82,7 @@ export const DraftShelf = ({
   };
 
   return (
-    <section aria-labelledby={id} className={style.root()}>
+    <VStack aria-labelledby={id} as="section" gap={3}>
       <ListHeading
         aside={drafts.length > 1 ? t("articles.draftsOrder") : undefined}
         count={t("articles.count", { count: drafts.length })}
@@ -98,7 +90,7 @@ export const DraftShelf = ({
         title={t("articles.drafts")}
         year={false}
       />
-      <div ref={cardsRef} className={style.cards()}>
+      <Grid className={merge(gridClassNames[columns])} gap={3} ref={cardsRef}>
         {drafts.map((draft) => (
           <DraftCard
             key={draft.id}
@@ -110,7 +102,7 @@ export const DraftShelf = ({
             onBeforeRemove={focusAfterRemove}
           />
         ))}
-      </div>
-    </section>
+      </Grid>
+    </VStack>
   );
 };

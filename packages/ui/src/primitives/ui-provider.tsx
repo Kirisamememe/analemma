@@ -1,16 +1,21 @@
 import type { ReactNode } from "react";
 import { I18nProvider, RouterProvider } from "react-aria-components";
 
-import { ToastProvider } from "@analemma/ui/primitives/overlays";
+import {
+  ToastProvider,
+  type ToastStore,
+} from "@analemma/ui/primitives/overlays";
 
 /** `UiProvider` に渡す値。 */
-type UiProviderProps = {
+type Props = {
   /** React Aria Components の内蔵の文言と、日付や数の並びを決める、地域を付けた言語。 */
   locale: string;
   /** 部品のリンクが、行き先へ移るときに呼ぶ関数。 */
   navigate: (href: string) => void;
   /** 知らせ(Toast)を閉じるボタンの、アクセシブルな名前。 */
   toastCloseLabel: string;
+  /** 外部から共有する Toast のストア。 */
+  toastStore?: ToastStore | undefined;
   /** 中身。 */
   children: ReactNode;
 };
@@ -20,11 +25,14 @@ export const UiProvider = ({
   locale,
   navigate,
   toastCloseLabel,
+  toastStore,
   children,
-}: UiProviderProps): ReactNode => (
+}: Props): ReactNode => (
   <RouterProvider navigate={navigate}>
     <I18nProvider locale={locale}>
-      <ToastProvider closeLabel={toastCloseLabel}>{children}</ToastProvider>
+      <ToastProvider closeLabel={toastCloseLabel} store={toastStore}>
+        {children}
+      </ToastProvider>
     </I18nProvider>
   </RouterProvider>
 );

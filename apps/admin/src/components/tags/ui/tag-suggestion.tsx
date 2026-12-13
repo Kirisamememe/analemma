@@ -1,8 +1,8 @@
 import { memo, type ReactNode, useId } from "react";
 
-import { Text } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
+import { Text } from "@analemma/ui/typography";
 
 type Props = {
   /** 候補のタグの ID。 */
@@ -37,20 +37,19 @@ const SuggestionContent = ({
     <Button
       aria-label={name}
       aria-describedby={detail === undefined ? undefined : description}
-      isDisabled={isDisabled}
       aria-pressed={selected}
-      size="row"
-      tone="option"
+      className="h-auto min-h-10 w-full justify-items-stretch px-3"
+      isDisabled={isDisabled}
       onPress={() => {
         onPick(id, name);
       }}
+      shrink
+      tone="quiet"
     >
       <Icon name={selected === true ? "check" : mark} size="sm" />
-      <span className="min-w-0 grow truncate text-start">
-        <Text as="span" variant="label">
-          {name}
-        </Text>
-      </span>
+      <Text as="span" className="grow text-start" truncate variant="label">
+        {name}
+      </Text>
       <Text as="span" id={description} variant="caption" tone="muted">
         {detail}
       </Text>

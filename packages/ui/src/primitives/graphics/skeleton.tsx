@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 
 const skeleton = tv({
@@ -26,19 +27,28 @@ const skeleton = tv({
 });
 
 /** 骨組みの1つに渡す値。 */
-type SkeletonProps = {
+type Props = {
   /** なぞる中身(文字の1行、入力欄、ボタン、画像)。 */
   shape: "text" | "caption" | "control" | "control-sm" | "media";
   /** 幅。 */
   width: "xs" | "sm" | "md" | "lg" | "full";
+  /** 呼び出し元が足す class。 */
+  className?: ClassName | undefined;
+  /** 骨組みの要素の参照。 */
+  ref?: Ref<HTMLSpanElement> | undefined;
 };
 
 /** 読み込む中身の形をなぞる骨組み(スクリーンリーダーには出さない)。 */
-export const Skeleton = ({ shape, width }: SkeletonProps): ReactNode => {
+export const Skeleton = ({
+  shape,
+  width,
+  className,
+  ref,
+}: Props): ReactNode => {
   const { box, bar } = skeleton({ shape, width });
 
   return (
-    <span aria-hidden="true" className={box()}>
+    <span aria-hidden="true" className={box({ className })} ref={ref}>
       <span className={bar()} />
     </span>
   );

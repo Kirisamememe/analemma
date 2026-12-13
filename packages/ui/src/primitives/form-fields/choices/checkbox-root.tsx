@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { CheckboxField } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { fieldRoot } from "@analemma/ui/primitives/form-fields/field-control";
 
 /** チェックの切り替えに渡す値。 */
@@ -27,9 +28,11 @@ export type CheckboxInputProps = {
   onBlur?: (() => void) | undefined;
   /** 入力の検証に使う React Aria Components の指定。 */
   validationBehavior?: "aria" | "native" | undefined;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
-type CheckboxRootProps = CheckboxInputProps & {
+type Props = CheckboxInputProps & {
   /** Checkbox を構成する部品。 */
   children: ReactNode;
 };
@@ -47,8 +50,9 @@ export const CheckboxRoot = ({
   onBlur,
   onChange,
   validationBehavior,
+  className,
   children,
-}: CheckboxRootProps): ReactNode => {
+}: Props): ReactNode => {
   const state = {
     ...(ariaLabel === undefined ? {} : { "aria-label": ariaLabel }),
     ...(name === undefined ? {} : { name }),
@@ -59,7 +63,7 @@ export const CheckboxRoot = ({
 
   return (
     <CheckboxField
-      className={fieldRoot()}
+      className={fieldRoot({ className })}
       defaultSelected={defaultSelected}
       isDisabled={isDisabled}
       isReadOnly={isReadOnly}

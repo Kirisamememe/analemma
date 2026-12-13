@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
 import { Dialog } from "@analemma/ui/primitives/overlays";
+import { Text } from "@analemma/ui/typography";
 
 import { useIssueDeployToken } from "@/features/deploy-tokens/issue/hooks/use-issue-deploy-token";
 import { IssueForm } from "@/features/deploy-tokens/issue/issue-form";
@@ -9,7 +9,7 @@ import { IssuedTokenContent } from "@/features/deploy-tokens/issue/issued-token-
 import { useTranslate } from "@/i18n/use-translate";
 
 /** デプロイ用のトークンを発行する Dialog に渡す値。 */
-type IssueDeployTokenDialogProps = {
+type Props = {
   /** 開いているか。 */
   isOpen: boolean;
   /** 閉じる関数。 */
@@ -20,7 +20,7 @@ type IssueDeployTokenDialogProps = {
 export const IssueDeployTokenDialog = ({
   isOpen,
   onClose,
-}: IssueDeployTokenDialogProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
 
   const { issued, isPending, issue, close } = useIssueDeployToken({

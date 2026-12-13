@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 
-import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics/icon";
+import { Text } from "@analemma/ui/typography";
 
 const NAMES: readonly IconName[] = [
   "arrow-down",
@@ -46,6 +47,24 @@ const NAMES: readonly IconName[] = [
   "pin-off",
   "trash-2",
   "x",
+  "cloud-check",
+  "file-code-corner",
+  "file-pen-line",
+  "move-horizontal",
+  "text-wrap",
+  "undo-2",
+  "redo-2",
+  "heading",
+  "bold",
+  "italic",
+  "strikethrough",
+  "text-quote",
+  "list-ordered",
+  "list-checks",
+  "link-2",
+  "table-2",
+  "code",
+  "square-code",
 ];
 
 const meta = {
@@ -59,14 +78,14 @@ type Story = StoryObj<typeof meta>;
 export const All: Story = {
   /** 管理画面で使うアイコンの見本。 */
   render: () => (
-    <Stack gap={2}>
+    <VStack gap={2}>
       {NAMES.map((name) => (
-        <Cluster key={name}>
+        <HStack key={name}>
           <Icon name={name} />
           <Text>{name}</Text>
-        </Cluster>
+        </HStack>
       ))}
-    </Stack>
+    </VStack>
   ),
 };
 
@@ -75,17 +94,17 @@ const SIZES = ["xs", "sm", "md", "lg", "xl"] as const;
 export const Sizes: Story = {
   /** 大きさごとに、線の太さと文字との釣り合いを見比べる。 */
   render: () => (
-    <Stack gap={3}>
+    <VStack gap={3}>
       {SIZES.map((size) => (
-        <Cluster align="center" gap={2} key={size}>
+        <HStack align="center" gap={2} key={size}>
           <Icon name="cloud-alert" size={size} />
           <Icon name="file-text" size={size} />
           <Icon name="key-round" size={size} />
           <Icon name="check" size={size} />
           <Text>{size}</Text>
-        </Cluster>
+        </HStack>
       ))}
-    </Stack>
+    </VStack>
   ),
 };
 
@@ -111,14 +130,14 @@ export const Bold: Story = {
   },
   /** 線幅が 1.5px の見本。 */
   render: () => (
-    <Stack gap={3}>
+    <VStack gap={3}>
       {SIZES.map((size) => (
-        <Cluster align="center" gap={2} key={size}>
+        <HStack align="center" gap={2} key={size}>
           <Icon name="layers" size={size} weight="bold" />
           <Icon name="list" size={size} weight="bold" />
           <Text>{size}</Text>
-        </Cluster>
+        </HStack>
       ))}
-    </Stack>
+    </VStack>
   ),
 };

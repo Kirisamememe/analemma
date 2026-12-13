@@ -1,13 +1,14 @@
 import { type ReactNode, useId } from "react";
 
-import { Cluster, Text } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Dialog } from "@analemma/ui/primitives/overlays";
+import { Text } from "@analemma/ui/typography";
 
 import type { LeaveConfirmation } from "@/api/use-leave-confirmation";
 import { useTranslate } from "@/i18n/use-translate";
 
-type UploadLeaveDialogProps = {
+type Props = {
   /** 確かめの状態と、残る・続ける操作。 */
   leaving: LeaveConfirmation;
   /** 「完了」で破棄する、追加できなかった画像の枚数。 */
@@ -27,10 +28,7 @@ const DISCARD = {
 } as const;
 
 /** 未送信の画像や入力を残して画面を離れる前と、追加できなかった画像を残して完了する前に確かめる。 */
-export const UploadLeaveDialog = ({
-  leaving,
-  discarded,
-}: UploadLeaveDialogProps): ReactNode => {
+export const UploadLeaveDialog = ({ leaving, discarded }: Props): ReactNode => {
   const t = useTranslate();
   const descriptionId = useId();
   const keys = discarded === undefined ? LEAVE : DISCARD;
@@ -44,19 +42,17 @@ export const UploadLeaveDialog = ({
       }}
       title={t(keys.title)}
     >
-      <Text>
-        <span id={descriptionId}>
-          {discarded === undefined
-            ? t("imageUpload.leaveDescription")
-            : t("imageUpload.discardDescription", { count: discarded })}
-        </span>
+      <Text id={descriptionId}>
+        {discarded === undefined
+          ? t("imageUpload.leaveDescription")
+          : t("imageUpload.discardDescription", { count: discarded })}
       </Text>
-      <Cluster gap={2} justify="end">
+      <HStack gap={2} justify="end">
         <Button onPress={leaving.stay}>{t(keys.stay)}</Button>
         <Button tone="danger" onPress={leaving.leave}>
           {t(keys.leave)}
         </Button>
-      </Cluster>
+      </HStack>
     </Dialog>
   );
 };

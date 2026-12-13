@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 
 import { ContentFields } from "../content-fields";
 import type { useEditorForm } from "../hooks/use-editor-form";
@@ -9,10 +9,7 @@ import { PageFields } from "./page-fields";
 type Editor = ReturnType<typeof useEditorForm>;
 
 /** フォームの欄の並びに渡す値。 */
-type EditorFieldsProps = Pick<
-  Editor,
-  "form" | "fields" | "check" | "changed"
-> & {
+type Props = Pick<Editor, "form" | "fields" | "check" | "changed"> & {
   /** 先頭の入力欄の要素を受け取る ref callback。 */
   firstInputRef?: ((input: HTMLInputElement | null) => void) | undefined;
   /** 保存のボタン。 */
@@ -27,8 +24,8 @@ export const EditorFields = ({
   changed,
   firstInputRef,
   save,
-}: EditorFieldsProps): ReactNode => (
-  <Stack gap={6}>
+}: Props): ReactNode => (
+  <VStack gap={6}>
     <PageFields
       form={form}
       check={check}
@@ -36,6 +33,6 @@ export const EditorFields = ({
       firstInputRef={firstInputRef}
     />
     <ContentFields form={form} fields={fields} prefix="" changed={changed} />
-    <Cluster justify="end">{save}</Cluster>
-  </Stack>
+    <HStack justify="end">{save}</HStack>
+  </VStack>
 );

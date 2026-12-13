@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
 import type { IconName } from "@analemma/ui/primitives/graphics";
-import { NavSelect } from "@analemma/ui/primitives/navigation";
 
+import { NavSelect } from "@/components/shell/ui/nav/nav-select";
 import { type MessageKey, useTranslate } from "@/i18n/use-translate";
 import { type Theme, THEMES } from "@/preferences/theme";
 import { useTheme } from "@/preferences/use-theme";

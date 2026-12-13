@@ -8,16 +8,20 @@ import {
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { AppShell, Center, Stack } from "@analemma/ui/layout";
-import { PageHeader } from "@analemma/ui/patterns";
+import { VStack } from "@analemma/ui/layout";
 import { Notice } from "@analemma/ui/primitives/notice";
-import { useFailureToast } from "@analemma/ui/primitives/overlays";
+import { useToast } from "@analemma/ui/primitives/overlays";
 
 import { EnrollForm } from "./enroll-form";
 
+import { PageHeader } from "@/components/page-header/ui/page-header";
+import { AppShell } from "@/components/shell/ui/app-shell";
+import { PageContainer } from "@/components/shell/ui/page-container";
 import { readEnrollmentToken } from "@/features/auth/logic/read-enrollment-token";
 import { toEnrollNotice } from "@/features/auth/logic/to-auth-notice";
 import { type EnrollInput, enroll } from "@/features/auth/queries/enroll";
+
+const FAILURE_TOAST_ID = "enroll";
 
 /** 登録用 URL から、最初のパスキーを登録する画面。 */
 export const EnrollPage = (): ReactNode => {
@@ -37,7 +41,7 @@ export const EnrollPage = (): ReactNode => {
   }
 
   const { token } = opened;
-  const failure = useFailureToast();
+  const toast = useToast();
 
   const enrollment = useMutation({
     mutationFn: async (input: EnrollInput) =>
@@ -46,7 +50,11 @@ export const EnrollPage = (): ReactNode => {
       const notice = toEnrollNotice(_tag);
 
       if (notice?.place === "Toast") {
-        failure.show(t(notice.message));
+        toast.show({
+          id: FAILURE_TOAST_ID,
+          tone: "danger",
+          message: t(notice.message),
+        });
       }
 
       if (_tag !== "Enrolled") {
@@ -60,7 +68,11 @@ export const EnrollPage = (): ReactNode => {
       }
     },
     onError: () => {
-      failure.show(t("enroll.failed"));
+      toast.show({
+        id: FAILURE_TOAST_ID,
+        tone: "danger",
+        message: t("enroll.failed"),
+      });
     },
   });
 
@@ -69,9 +81,9 @@ export const EnrollPage = (): ReactNode => {
 
   return (
     <AppShell>
-      <Center width="sm">
+      <PageContainer width="narrow">
         {hash !== "" && <Navigate replace to="/enroll" />}
-        <Stack gap={6}>
+        <VStack gap={6}>
           <PageHeader
             description={t("enroll.description")}
             title={t("enroll.title")}
@@ -82,14 +94,14 @@ export const EnrollPage = (): ReactNode => {
             <EnrollForm
               isPending={enrollment.isPending}
               onSubmit={(name) => {
-                failure.close();
+                toast.close(FAILURE_TOAST_ID);
                 enrollment.mutate({ token, name });
               }}
               outcome={outcome}
             />
           )}
-        </Stack>
-      </Center>
+        </VStack>
+      </PageContainer>
     </AppShell>
   );
 };

@@ -19,18 +19,20 @@ const frame = tv({
   },
   variants: {
     size: {
-      dialog: { panel: "max-w-md overflow-y-auto p-6" },
-      status: { panel: "relative w-80 max-w-full overflow-y-auto p-2" },
-      form: { panel: "relative flex max-w-form flex-col overflow-hidden" },
-      page: {
-        panel: "@container relative flex max-w-page flex-col overflow-hidden",
-      },
+      xs: { panel: "max-w-xs" },
+      md: { panel: "max-w-md" },
+      xl: { panel: "max-w-xl" },
+      "2xl": { panel: "max-w-2xl" },
+    },
+    layout: {
+      scroll: { panel: "overflow-y-auto" },
+      column: { panel: "relative flex flex-col overflow-hidden" },
     },
   },
 });
 
 /** `OverlayFrame` に渡す値。 */
-type OverlayFrameProps = {
+type Props = {
   /** 開いているか。 */
   isOpen: boolean;
   /** 開け閉めを知らせる関数。 */
@@ -41,8 +43,10 @@ type OverlayFrameProps = {
   isDismissable?: boolean | undefined;
   /** backdrop を押しても、パネルから focus を外さないか。 */
   isFocusHeld?: boolean;
-  /** パネルの幅と、中身のはみ出しの扱い。 */
-  size: "dialog" | "status" | "form" | "page";
+  /** パネルの最大幅。 */
+  size: "xs" | "md" | "xl" | "2xl";
+  /** パネルの並びとはみ出しの扱い。 */
+  layout: "scroll" | "column";
   /** パネルの中身。 */
   children: ReactNode;
 };
@@ -55,9 +59,10 @@ export const OverlayFrame = ({
   isDismissable = true,
   isFocusHeld = false,
   size,
+  layout,
   children,
-}: OverlayFrameProps): ReactNode => {
-  const { backdrop, panel } = frame({ size });
+}: Props): ReactNode => {
+  const { backdrop, panel } = frame({ layout, size });
 
   return (
     <ModalOverlay

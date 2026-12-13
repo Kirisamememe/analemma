@@ -2,6 +2,7 @@ import type { OxlintOverride } from "oxlint";
 
 import {
   ADMIN_FEATURE_PATTERNS,
+  LOCAL_STORE_PATTERNS,
   UI_LIBRARY_PATTERNS,
   VARIANT_LIBRARY_PATTERNS,
   WORKSPACE_BUN_GLOBALS,
@@ -97,7 +98,13 @@ const inDirectory = (
 });
 
 const LIBRARY_IMPORTS: RestrictedApis = {
-  imports: { patterns: [...VARIANT_LIBRARY_PATTERNS, ...UI_LIBRARY_PATTERNS] },
+  imports: {
+    patterns: [
+      ...VARIANT_LIBRARY_PATTERNS,
+      ...UI_LIBRARY_PATTERNS,
+      ...LOCAL_STORE_PATTERNS,
+    ],
+  },
   globals: [],
 };
 
@@ -170,6 +177,12 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
     },
   },
   inDirectory("**/", LIBRARY_IMPORTS),
+  inDirectory("local-store/", {
+    imports: {
+      patterns: [...VARIANT_LIBRARY_PATTERNS, ...UI_LIBRARY_PATTERNS],
+    },
+    globals: [],
+  }),
   {
     files: ["**/apps/storybook/src/**/*.ts", "**/apps/storybook/src/**/*.tsx"],
     rules: restrictApis(adminApis(LIBRARY_IMPORTS)),
@@ -179,6 +192,7 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
       patterns: [
         ...VARIANT_LIBRARY_PATTERNS,
         ...UI_LIBRARY_PATTERNS,
+        ...LOCAL_STORE_PATTERNS,
         ...COMPONENT_LAYERS,
       ],
     },
@@ -194,6 +208,7 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
     uiImports([...REACT, ...REACT_ARIA, "lucide-react"], PRIMITIVE_LAYERS),
   ),
   inUi("layout/**/*.{ts,tsx}", uiImports(REACT, LAYOUT_LAYERS)),
+  inUi("typography/**/*.{ts,tsx}", uiImports(REACT, LAYOUT_LAYERS)),
   inUi("tv.ts", uiImports([...REACT, "tailwind-variants/config"])),
   {
     files: [
@@ -206,6 +221,12 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
         "error",
         {
           effectfulModules: [
+            "features/articles/editor/create-body-mount.ts",
+            "features/articles/editor/title-sync.ts",
+            "features/articles/saving/create-article-session.ts",
+            "features/articles/saving/create-save-scheduler.ts",
+            "features/articles/new-slug-suffix.ts",
+            "features/articles/value-store.ts",
             "features/auth/create-auth-gate.ts",
             "features/auth/webauthn/create-authenticator.ts",
             "features/auth/webauthn/create-browser-web-authn.ts",
@@ -213,6 +234,7 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
             "features/page-modules/editor/create-editor-values.ts",
             "features/images/upload/upload-value.ts",
             "ui/primitives/form-fields/focus-first-invalid-field.ts",
+            "ui/primitives/overlays/toast/toast-store.ts",
           ],
         },
       ],
@@ -234,9 +256,33 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
     rules: { "react/no-multi-comp": "error" },
   },
   {
+    files: ["**/apps/admin/src/**/*.tsx"],
+    excludeFiles: ["**/__tests__/**", "**/apps/admin/src/testing/**"],
+    rules: {
+      "project/no-hardcoded-href": "error",
+      "project/no-raw-typography": "error",
+    },
+  },
+  {
+    files: ["**/apps/admin/src/{routes,features,components}/**/*.tsx"],
+    excludeFiles: [
+      "**/apps/admin/src/features/*/ui/**",
+      "**/apps/admin/src/components/*/ui/**",
+      "**/__tests__/**",
+      "**/apps/admin/src/testing/**",
+    ],
+    rules: {
+      "project/no-native-element-outside-ui": "error",
+    },
+  },
+  {
     files: adminSources("**/*.tsx"),
     excludeFiles: ["**/__tests__/**", "**/apps/admin/src/testing/**"],
-    rules: { "project/no-jsx-logic": "error" },
+    rules: {
+      "project/no-jsx-logic": "error",
+      "project/props-type-name": "error",
+      "project/require-multiple-children": "error",
+    },
   },
   {
     files: adminSources("**/*.tsx"),

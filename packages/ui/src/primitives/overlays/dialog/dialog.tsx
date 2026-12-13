@@ -1,21 +1,11 @@
 import type { ReactNode } from "react";
-import { Dialog as AriaDialog, Heading } from "react-aria-components";
 
-import { OverlayFrame } from "@analemma/ui/primitives/overlays/overlay-frame";
-import { tv } from "@analemma/ui/tv";
-import { typography } from "@analemma/ui/typography";
-
-const dialog = tv({
-  slots: {
-    body: "flex flex-col gap-4 outline-hidden",
-    title: ["wrap-anywhere text-fg", typography({ role: "section" })],
-  },
-});
-
-const { body, title: titleStyle } = dialog();
+import { type ClassName, merge } from "@analemma/ui/merge";
+import { DialogFrame } from "@analemma/ui/primitives/overlays/dialog/dialog-frame";
+import { DialogTitle } from "@analemma/ui/primitives/overlays/dialog/dialog-title";
 
 /** `Dialog` に渡す値。 */
-type DialogProps = {
+type Props = {
   /** 開いているか。 */
   isOpen: boolean;
   /** 開け閉めを知らせる関数。 */
@@ -30,6 +20,8 @@ type DialogProps = {
   isDismissable?: boolean | undefined;
   /** Dialog の中身。 */
   children: ReactNode;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** 確認や短い入力のために、今の画面の上に重ねて開く Dialog。 */
@@ -41,23 +33,18 @@ export const Dialog = ({
   isPending = false,
   isDismissable = true,
   children,
-}: DialogProps): ReactNode => (
-  <OverlayFrame
+  className,
+}: Props): ReactNode => (
+  <DialogFrame
+    className={merge("flex flex-col gap-4 p-6", className)}
+    descriptionId={descriptionId}
     isDismissable={isDismissable}
     isLocked={isPending}
     isOpen={isOpen}
     onOpenChange={onOpenChange}
-    size="dialog"
+    size="md"
   >
-    <AriaDialog
-      aria-describedby={descriptionId}
-      className={body()}
-      inert={!isOpen}
-    >
-      <Heading className={titleStyle()} slot="title">
-        {title}
-      </Heading>
-      {children}
-    </AriaDialog>
-  </OverlayFrame>
+    <DialogTitle>{title}</DialogTitle>
+    {children}
+  </DialogFrame>
 );

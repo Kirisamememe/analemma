@@ -1,4 +1,7 @@
+export { Fieldset } from "./fieldset";
 export { focusFirstInvalidField } from "./focus-first-invalid-field";
+export { Label } from "./label";
+export { Legend } from "./legend";
 export { NecessityBadge } from "./parts/necessity-badge";
 export { NumberField, type NumberFieldProps } from "./number/number-field";
 export { TextArea, type TextAreaProps } from "./text-area";
@@ -10,6 +13,8 @@ export { CheckboxList, type CheckboxListOption } from "./choices/checkbox-list";
 export { RadioList, type RadioListOption } from "./choices/radio-list";
 export { Select, type SelectProps } from "./choices/select/select";
 export { SelectInput } from "./choices/select/select-input";
-export type { SelectOption } from "./choices/select/select-root";
+export { SelectRoot, type SelectOption } from "./choices/select/select-root";
+export { SelectValue } from "./choices/select/select-value";
 export { DateField, type DateFieldProps } from "./date/date-field";
 export { DateInput } from "./date/date-input";
+export { DateTimeField, type DateTimeFieldProps } from "./date/date-time-field";

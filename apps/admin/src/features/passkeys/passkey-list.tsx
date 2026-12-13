@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 
-import { ActionList } from "@analemma/ui/primitives/collections";
-
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
+import { ActionList } from "@/components/action-list/ui/action-list";
 import { QueryContent } from "@/components/query-content";
 import {
   PasskeyRow,
@@ -16,7 +15,7 @@ import {
 import { useTranslate } from "@/i18n/use-translate";
 
 /** パスキーの一覧に渡す値。 */
-type PasskeyListProps = {
+type Props = {
   /** 名前の変更を始める関数。 */
   onRename: (passkey: PasskeySummary) => void;
   /** 削除を始める関数。 */
@@ -24,10 +23,7 @@ type PasskeyListProps = {
 };
 
 /** 登録したパスキーの一覧。 */
-export const PasskeyList = ({
-  onRename,
-  onDelete,
-}: PasskeyListProps): ReactNode => {
+export const PasskeyList = ({ onRename, onDelete }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
 
@@ -46,13 +42,12 @@ export const PasskeyList = ({
       {({ passkeys: list }) => (
         <ActionList>
           {list.map((passkey) => (
-            <li key={passkey.id}>
-              <PasskeyRow
-                onDelete={onDelete}
-                onRename={onRename}
-                passkey={passkey}
-              />
-            </li>
+            <PasskeyRow
+              key={passkey.id}
+              onDelete={onDelete}
+              onRename={onRename}
+              passkey={passkey}
+            />
           ))}
         </ActionList>
       )}

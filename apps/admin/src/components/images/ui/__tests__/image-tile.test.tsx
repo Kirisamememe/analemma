@@ -54,7 +54,7 @@ describe("ImageTile", () => {
   });
 
   test("タイトル・バッジ・日付を、開くリンクの中に出す", () => {
-    renderWithI18n(tile({ badge: "非公開", date: "2025/05/01" }));
+    renderWithI18n(tile({ badge: { label: "非公開" }, date: "2025/05/01" }));
 
     const list = screen.getByRole("list", { name: "画像" });
     const link = within(list).getByRole("link");

@@ -17,6 +17,16 @@ export type ImageFieldInput = {
 export const useImageField = ({ value, onChange }: ImageFieldInput) => {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  const focusWhenAttached = useRef(false); // 外すと、選ぶボタンは別の部品に作り直される
+
+  const attachTrigger = useCallback((button: HTMLButtonElement | null) => {
+    trigger.current = button;
+
+    if (button !== null && focusWhenAttached.current) {
+      focusWhenAttached.current = false;
+      button.focus();
+    }
+  }, []);
 
   const retryRef = useCallback((button: HTMLButtonElement | null) => {
     if (button === null) return;
@@ -35,7 +45,7 @@ export const useImageField = ({ value, onChange }: ImageFieldInput) => {
 
     setOpen(next.open);
 
-    if (action === "remove") trigger.current?.focus();
+    if (action === "remove") focusWhenAttached.current = true;
   };
 
   const press = (action: "choose" | "cancel" | "remove") => () => {
@@ -44,7 +54,7 @@ export const useImageField = ({ value, onChange }: ImageFieldInput) => {
 
   return {
     open,
-    trigger,
+    trigger: attachTrigger,
     retryRef,
     choose: press("choose"),
     close: press("cancel"),

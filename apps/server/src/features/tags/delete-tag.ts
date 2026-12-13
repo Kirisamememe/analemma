@@ -6,14 +6,17 @@ export const deleteTag = adminProcedures.tags.delete.handler(
   async ({ context, errors, input }) => {
     const result = await deleteUnusedTag(context.db, input.id);
 
-    if (result._tag === "Missing") throw errors.NOT_FOUND();
-
-    if (result._tag === "InUse") throw errors.TAG_IN_USE();
-
-    context.logger.write({
-      level: "info",
-      message: "タグを消した",
-      details: { tagId: input.id },
-    });
+    switch (result._tag) {
+      case "Missing":
+        throw errors.NOT_FOUND();
+      case "InUse":
+        throw errors.TAG_IN_USE();
+      case "Deleted":
+        context.logger.write({
+          level: "info",
+          message: "タグを消した",
+          details: { tagId: input.id },
+        });
+    }
   },
 );

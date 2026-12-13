@@ -1,9 +1,9 @@
 import type { ReactNode, Ref } from "react";
 
-import { rows } from "./image-rows-style";
+import { HStack } from "@analemma/ui/layout";
 
 /** 画像の行に渡す値。 */
-type ImageRowsProps = {
+type Props = {
   /** 条件に合う画像を読み込んでいるか。 */
   busy?: boolean | undefined;
   /** 一覧のアクセシブルな名前。 */
@@ -20,14 +20,16 @@ export const ImageRows = ({
   label,
   listRef,
   children,
-}: ImageRowsProps): ReactNode => (
-  <ul
+}: Props): ReactNode => (
+  <HStack
+    align="stretch"
     aria-busy={busy}
     aria-label={label}
-    className={rows().list()}
+    as="ul"
+    className={["gap-x-3 gap-y-6", "after:grow-999"]}
+    gap={0}
     ref={listRef}
-    role="list"
   >
     {children}
-  </ul>
+  </HStack>
 );

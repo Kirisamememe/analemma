@@ -8,7 +8,7 @@ import {
 import { useServerError } from "@/components/forms";
 
 /** 誤りを購読する repeat の要素の枠に渡す値。 */
-type BoundRepeatItemCardProps = Omit<RepeatItemCardProps, "error"> & {
+type Props = Omit<RepeatItemCardProps, "error"> & {
   /** 誤りを購読する要素の場所。 */
   name: string;
 };
@@ -19,7 +19,7 @@ export const BoundRepeatItemCard = ({
   label,
   actions,
   children,
-}: BoundRepeatItemCardProps): ReactNode => {
+}: Props): ReactNode => {
   const error = useServerError(name);
 
   return (

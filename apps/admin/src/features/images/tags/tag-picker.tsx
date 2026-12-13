@@ -1,9 +1,10 @@
 import { type ReactNode, useRef, useState } from "react";
 
 import { tagName } from "@analemma/contract";
-import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
+import { Text } from "@analemma/ui/typography";
 
 import type { AttachedTag } from "./queries/change-image-tag";
 import { RemovableTag } from "./removable-tag";
@@ -13,7 +14,7 @@ import { TagSuggestion } from "@/components/tags/ui/tag-suggestion";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 画像に付けるタグの候補と操作。 */
-type TagPickerProps = {
+type Props = {
   /** server が返す順に並べた候補。 */
   tags: readonly AttachedTag[];
   /** 画像に付いているタグ。 */
@@ -33,7 +34,7 @@ export const TagPicker = ({
   isDisabled,
   onChange,
   onCreate,
-}: TagPickerProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const [query, setQuery] = useState("");
   const search = useRef<HTMLInputElement>(null);
@@ -68,14 +69,14 @@ export const TagPicker = ({
   };
 
   return (
-    <Stack gap={3}>
+    <VStack gap={3}>
       <TagSearchField
         errorMessage={errorMessage}
         inputRef={search}
         value={query}
         onChange={setQuery}
       />
-      <Stack gap={0}>
+      <VStack gap={0}>
         {choices.map((tag) => (
           <TagSuggestion
             key={tag.id}
@@ -97,9 +98,9 @@ export const TagPicker = ({
             {t("imageTagEditor.create", { name })}
           </Button>
         )}
-      </Stack>
+      </VStack>
       {selected.length > 0 && (
-        <Cluster gap={1}>
+        <HStack gap={1}>
           {selected.map((tag) => (
             <RemovableTag
               key={tag.id}
@@ -111,8 +112,8 @@ export const TagPicker = ({
               onRemove={onChange}
             />
           ))}
-        </Cluster>
+        </HStack>
       )}
-    </Stack>
+    </VStack>
   );
 };

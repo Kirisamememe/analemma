@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 
-import { carouselStyle } from "./carousel-styles";
+import { Overlay } from "@analemma/ui/layout";
+import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 
 /** 送信済みの割合の表示に渡す値。 */
-type TransferProgressProps = {
+type Props = {
   /** 送信済みの割合（%）。 */
   percent: number;
   /** 転送中のファイルを特定できる名前。 */
@@ -11,17 +12,11 @@ type TransferProgressProps = {
 };
 
 /** 画像の上に送信済みの割合を示す。 */
-export const TransferProgress = ({
-  percent,
-  label,
-}: TransferProgressProps): ReactNode => (
-  <div className={carouselStyle().overlay()}>
-    <progress
-      className="sr-only"
-      aria-label={label}
-      max={100}
-      value={percent}
-    />
+export const TransferProgress = ({ percent, label }: Props): ReactNode => (
+  <Overlay align="center" className="rounded-xs bg-scrim/60 text-on-media">
+    <VisuallyHidden>
+      <progress aria-label={label} max={100} value={percent} />
+    </VisuallyHidden>
     <svg
       aria-hidden="true"
       className="size-8"
@@ -44,5 +39,5 @@ export const TransferProgress = ({
         />
       )}
     </svg>
-  </div>
+  </Overlay>
 );

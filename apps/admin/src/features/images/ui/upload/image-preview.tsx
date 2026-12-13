@@ -1,13 +1,13 @@
 import { memo, type ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
+import { Text } from "@analemma/ui/typography";
 
-import { carouselStyle } from "./carousel-styles";
 import { useImagePreview } from "./hooks/use-image-preview";
 
 /** 画像のプレビューに渡す値。 */
-type ImagePreviewProps = {
+type Props = {
   /** 画像のファイルか配信用の URL。 */
   source: File | string;
   /** 元のファイルを表示できないときに使う配信用の URL。 */
@@ -16,11 +16,7 @@ type ImagePreviewProps = {
   missing: string;
 };
 
-const PreviewContent = ({
-  source,
-  previewUrl,
-  missing,
-}: ImagePreviewProps): ReactNode => {
+const PreviewContent = ({ source, previewUrl, missing }: Props): ReactNode => {
   const preview = useImagePreview(source, previewUrl);
 
   if (preview) {
@@ -28,7 +24,7 @@ const PreviewContent = ({
     return (
       <img
         alt=""
-        className={carouselStyle().image()}
+        className="block h-full w-auto max-w-none rounded-xs group-focus-visible:focus-ring-inset"
         key={key}
         onError={onError}
         ref={attach}
@@ -38,12 +34,21 @@ const PreviewContent = ({
   }
 
   return (
-    <span className={carouselStyle().missing()}>
+    <HStack
+      as="span"
+      className={[
+        "aspect-image h-full",
+        "rounded-xs bg-surface-muted px-2 group-focus-visible:focus-ring-inset",
+      ]}
+      gap={2}
+      justify="center"
+      wrap={false}
+    >
       <Icon name="image-off" />
       <Text as="span" variant="caption">
         {missing}
       </Text>
-    </span>
+    </HStack>
   );
 };
 

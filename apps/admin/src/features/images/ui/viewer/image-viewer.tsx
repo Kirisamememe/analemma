@@ -1,14 +1,18 @@
 import { type ReactNode, useRef } from "react";
 
-import { Text } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
+import { merge } from "@analemma/ui/merge";
 import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
+import { Text } from "@analemma/ui/typography";
 
 import { useImageGestures } from "../hooks/use-image-gestures";
 import { imageEnds } from "../logic/image-ends";
+import { ViewerLayout } from "./layout/viewer-layout";
+import { ViewerPanel } from "./layout/viewer-panel";
+import { ViewerStage } from "./layout/viewer-stage";
 import { SideLink } from "./side-link";
 import { ViewerImage } from "./viewer-image";
 import { ViewerProgress } from "./viewer-progress";
-import { viewerStyle as style } from "./viewer-styles";
 
 import type { DeliveryImages } from "@/components/images/logic/delivery-image";
 import { useTranslate } from "@/i18n/use-translate";
@@ -38,7 +42,7 @@ export type PendingImage = {
 };
 
 /** 画像を見る画面に渡す値。 */
-type ImageViewerProps = {
+type Props = {
   /** 表示している画像の ID。 */
   imageId?: string;
   /** 読み込みを待っている画像。 */
@@ -82,7 +86,7 @@ export const ImageViewer = ({
   next,
   onSwipe,
   children,
-}: ImageViewerProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
 
   const { controlsVisible, handlers } = useImageGestures(onSwipe, {
@@ -108,18 +112,26 @@ export const ImageViewer = ({
   };
 
   return (
-    <div className={style.body()}>
-      <div
-        className={style.stage()}
+    <ViewerLayout>
+      <ViewerStage
+        className="group touch-pan-y touch-pinch-zoom"
+        onPointerCancel={handlers.onPointerCancel}
         onPointerDown={handlers.onPointerDown}
         onPointerUp={handlers.onPointerUp}
-        onPointerCancel={handlers.onPointerCancel}
       >
         {shown === undefined ? (
-          <output className={style.missing()}>
+          <VStack
+            align="center"
+            as="output"
+            className={merge(
+              "aspect-image w-full justify-center",
+              "px-12 text-center text-fg-muted sm:w-auto sm:max-w-md",
+            )}
+            gap={2}
+          >
             {missingIcon}
             <Text as="span">{missing}</Text>
-          </output>
+          </VStack>
         ) : (
           <ViewerImage
             alt={alt}
@@ -164,15 +176,15 @@ export const ImageViewer = ({
             place="next"
           />
         )}
-      </div>
-      <aside
+      </ViewerStage>
+      <ViewerPanel
         aria-label={t("imageViewer.info")}
+        className="focus-visible:focus-ring-inset"
         ref={resetScroll}
-        className={style.panel()}
         tabIndex={0}
       >
         {children}
-      </aside>
-    </div>
+      </ViewerPanel>
+    </ViewerLayout>
   );
 };

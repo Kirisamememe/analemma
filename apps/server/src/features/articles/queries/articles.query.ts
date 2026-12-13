@@ -1,4 +1,4 @@
-import { type SQL, eq } from "drizzle-orm";
+import { type SQL, and, eq, ne } from "drizzle-orm";
 
 import { article } from "@/db/schema/article";
 import { articleTagOrder } from "@/features/tags/queries/tag-order.query";
@@ -58,4 +58,56 @@ export const readArticleTags = async (db: DatabaseExecutor, id: string) => {
   });
 
   return row?.tags ?? [];
+};
+
+/** 公開中・非公開の記事が使う slug を、ほかの記事が使っていないかを確かめる値。 */
+export type SlugClaim = Pick<ArticleRow, "id"> & {
+  /** 確かめる slug。 */
+  readonly slug: string;
+};
+
+/** ロックした記事の、公開中・非公開にできるかと、保存が元にした内容かを決める列。 */
+export type LockedArticle = Pick<
+  ArticleRow,
+  "id" | "status" | "slug" | "title" | "datetime" | "updatedAt"
+>;
+
+/** 記事の行のロックを取り、公開中・非公開にできるかと、保存が元にした内容かを決める列を返す。 */
+export const lockArticle = async (
+  db: DatabaseExecutor,
+  id: string,
+): Promise<LockedArticle | undefined> => {
+  const [row] = await db
+    .select({
+      id: article.id,
+      status: article.status,
+      slug: article.slug,
+      title: article.title,
+      datetime: article.datetime,
+      updatedAt: article.updatedAt,
+    })
+    .from(article)
+    .where(eq(article.id, id))
+    .for("update");
+
+  return row;
+};
+
+/** slug を、ほかの公開中・非公開の記事が使っているかを返す。 */
+export const isSlugTaken = async (
+  db: DatabaseExecutor,
+  { id, slug }: SlugClaim,
+): Promise<boolean> => {
+  const rows = await db
+    .select({ id: article.id })
+    .from(article)
+    .where(
+      and(
+        eq(article.slug, slug),
+        ne(article.status, "draft"),
+        ne(article.id, id),
+      ),
+    );
+
+  return rows.length > 0;
 };

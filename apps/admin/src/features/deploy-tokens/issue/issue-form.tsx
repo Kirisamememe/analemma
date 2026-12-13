@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { deployTokenName } from "@analemma/contract";
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { checkAfterSubmit, useAppForm } from "@/components/forms";
@@ -10,7 +10,7 @@ import { checkDeployTokenName } from "@/features/deploy-tokens/issue/logic/check
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 /** 名前を入れて発行を送るフォームに渡す値。 */
-type IssueFormProps = {
+type Props = {
   /** 発行を送っているか。 */
   isPending: boolean;
   /** 名前を受け取り、発行を送る関数。 */
@@ -24,7 +24,7 @@ export const IssueForm = ({
   isPending,
   onIssue,
   onClose,
-}: IssueFormProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const guide = createFieldGuide(t, useLocale());
 
@@ -60,7 +60,7 @@ export const IssueForm = ({
             />
           )}
         </form.AppField>
-        <Cluster gap={2} justify="end">
+        <HStack gap={2} justify="end">
           <Button isDisabled={isPending} onPress={onClose}>
             {t("deployTokens.cancel")}
           </Button>
@@ -72,7 +72,7 @@ export const IssueForm = ({
           >
             {t("deployTokens.issue")}
           </Button>
-        </Cluster>
+        </HStack>
       </form.Form>
     </form.AppForm>
   );

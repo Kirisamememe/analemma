@@ -1,13 +1,15 @@
 import type { ReactNode } from "react";
 
+import { Center, HStack } from "@analemma/ui/layout";
+import { merge } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Link } from "@analemma/ui/primitives/navigation";
+import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 
 import type { Neighbor } from "./image-viewer";
-import { viewerStyle as style } from "./viewer-styles";
 
 /** 画像の左右に重ねる、前後の画像へのリンクに渡す値。 */
-type SideLinkProps = {
+type Props = {
   /** 移る先。 */
   neighbor: Neighbor;
   /** 表示している画像からこの向きに移る。 */
@@ -27,9 +29,14 @@ export const SideLink = ({
   icon,
   place,
   controlsVisible,
-}: SideLinkProps): ReactNode => (
+}: Props): ReactNode => (
   <span
-    className={style.side({ controlsVisible, className: style[place]() })}
+    className={merge(
+      "absolute inset-y-0",
+      "opacity-0 transition focus-within:opacity-100 pointer-fine:group-hover:opacity-100",
+      controlsVisible ? "opacity-100" : "pointer-coarse:pointer-events-none",
+      place === "previous" ? "left-0" : "right-0",
+    )}
     onClickCapture={(event) => {
       if (
         disabled !== true &&
@@ -43,16 +50,29 @@ export const SideLink = ({
       }
     }}
   >
-    <Link
-      href={href}
-      variant="block"
-      ref={attach}
-      navigation={{ disabled: disabled ?? false, open: onMove }}
-    >
-      <span className={style.control()}>
-        <Icon name={icon} size="lg" />
-        <span className="sr-only">{label}</span>
-      </span>
-    </Link>
+    <Center as="span" className="h-full px-3">
+      <Link
+        href={href}
+        variant="block"
+        ref={attach}
+        navigation={{ disabled: disabled ?? false, open: onMove }}
+      >
+        <HStack
+          as="span"
+          className={[
+            "size-control rounded-full",
+            "bg-scrim/60 text-on-media outline outline-fg/20", // 暗い地の上でも画像の上でも、縁が見える
+            "transition group-hover:bg-scrim",
+            "group-focus-visible:bg-scrim group-focus-visible:outline-2 group-focus-visible:-outline-offset-2 group-focus-visible:outline-current",
+          ]}
+          gap={0}
+          justify="center"
+          wrap={false}
+        >
+          <Icon name={icon} size="lg" />
+          <VisuallyHidden>{label}</VisuallyHidden>
+        </HStack>
+      </Link>
+    </Center>
   </span>
 );

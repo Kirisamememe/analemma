@@ -4,15 +4,15 @@ import type { AppContext } from "@/app";
 
 const contexts = new WeakMap<object, AppContext>();
 
-/** 管理画面の API・認証器・gate を返す。 */
+/** 管理画面の API・認証器・gate・ブラウザの中の DB を返す。 */
 export const useAppContext = (): AppContext => {
   const source = useRouter().options.context;
   const cached = contexts.get(source);
 
   if (cached !== undefined) return cached;
 
-  const { api, authenticator, gate } = source;
-  const value: AppContext = { api, authenticator, gate };
+  const { api, authenticator, gate, localDatabase } = source;
+  const value: AppContext = { api, authenticator, gate, localDatabase };
 
   contexts.set(source, value);
 

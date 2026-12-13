@@ -1,21 +1,13 @@
 import type { ReactNode } from "react";
 
+import { Center, VStack } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
-import { tv } from "@analemma/ui/tv";
 
 import { nestGeometry } from "./nest-geometry";
 import { NestLine } from "./nest-line";
 
-const marker = tv({
-  base: [
-    "grid shrink-0 place-items-center rounded-full",
-    "border-2 bg-surface text-fg-muted",
-  ],
-  variants: { invalid: { true: "border-danger text-danger" } },
-});
-
 /** まとまりの見出しの左に置く印に渡す値。 */
-type GroupMarkerProps = {
+type Props = {
   /** 項目の型。 */
   kind: "group" | "repeat";
   /** 親の group から見出しに枝をつなぐか。 */
@@ -25,25 +17,28 @@ type GroupMarkerProps = {
 };
 
 /** group と repeat の見出しの左に置く、型のアイコンの丸と、上下へ伸びる線。 */
-export const GroupMarker = ({
-  kind,
-  inGroup,
-  invalid,
-}: GroupMarkerProps): ReactNode => (
-  <div aria-hidden="true" className="flex shrink-0 flex-col items-center">
+export const GroupMarker = ({ kind, inGroup, invalid }: Props): ReactNode => (
+  <VStack align="center" aria-hidden className="shrink-0" gap={0}>
     {inGroup ? <NestLine shape="lead" /> : <span className="grow" />}
     <div className="relative">
       {inGroup && <NestLine shape="elbowToHeading" />}
-      <span
-        className={nestGeometry.markerSize({ className: marker({ invalid }) })}
+      <Center
+        as="span"
+        className={nestGeometry.markerSize({
+          className: [
+            "shrink-0 rounded-full",
+            "border-2 bg-surface text-fg-muted",
+            invalid && "border-danger text-danger",
+          ],
+        })}
       >
         <Icon
           name={kind === "group" ? "layers" : "list"}
           size="md"
           weight="bold"
         />
-      </span>
+      </Center>
     </div>
     <span className="grow border-s-2" />
-  </div>
+  </VStack>
 );

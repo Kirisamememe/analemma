@@ -1,21 +1,12 @@
 import { useId, type ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
-import { tv } from "@analemma/ui/tv";
-import { typography } from "@analemma/ui/typography";
+import { HStack, VStack } from "@analemma/ui/layout";
+import { Text } from "@analemma/ui/typography";
 
 import { Branch } from "./branch";
 import { ContentFieldset } from "./content-fieldset";
 import { GroupMarker } from "./group-marker";
 import { nestGeometry } from "./nest-geometry";
-
-const group = tv({
-  base: "self-center wrap-anywhere",
-  variants: { invalid: { true: "text-danger" } },
-});
-
-const headingRow = tv({ base: "flex items-stretch" });
-const bodyRow = tv({ base: "flex" });
 
 /** group と repeat のまとまりに渡す値。 */
 export type ContentGroupProps = {
@@ -45,35 +36,43 @@ export const ContentGroup = ({
 
   const message = invalid && (
     <Branch parent={kind}>
-      <div id={errorId} role="alert">
-        <Text tone="danger" variant="caption">
-          {error}
-        </Text>
-      </div>
+      <Text id={errorId} role="alert" tone="danger" variant="caption">
+        {error}
+      </Text>
     </Branch>
   );
 
   return (
     <ContentFieldset titleId={titleId} errorId={errorId} invalid={invalid}>
-      <div className={nestGeometry.columnGap({ className: headingRow() })}>
+      <HStack
+        align="stretch"
+        className={nestGeometry.columnGap()}
+        gap={0}
+        wrap={false}
+      >
         <GroupMarker kind={kind} inGroup={inGroup} invalid={invalid} />
-        <span
+        <Text
+          as="span"
+          className="self-center"
           id={titleId}
-          className={group({
-            invalid,
-            className: typography({ role: "section" }),
-          })}
+          tone={invalid ? "danger" : "default"}
+          variant="section"
         >
           {label}
-        </span>
-      </div>
-      <div className={nestGeometry.columnGap({ className: bodyRow() })}>
+        </Text>
+      </HStack>
+      <HStack
+        align="stretch"
+        className={nestGeometry.columnGap()}
+        gap={0}
+        wrap={false}
+      >
         <span aria-hidden="true" className={nestGeometry.indentColumn()} />
-        <div className="min-w-0 grow">
+        <VStack className="grow" gap={0}>
           {message}
           {children}
-        </div>
-      </div>
+        </VStack>
+      </HStack>
     </ContentFieldset>
   );
 };

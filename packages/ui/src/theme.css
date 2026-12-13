@@ -33,10 +33,6 @@
   --blur-media: 0.5rem;
   --spacing: 0.25rem;
   --spacing-panel: --spacing(4);
-  --spacing-nested-branch: calc(0.25rem + 1px);
-  --spacing-nested-add: calc(0.5rem + 1px);
-  --spacing-nested-heading: calc(0.625rem + 1px);
-  --spacing-nested-item: calc(1.25rem + 1px);
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", monospace;
   --font-numeric: "Manrope Variable", var(--font-sans);
@@ -161,24 +157,14 @@
   --z-index-overlay: 40;
   --z-index-toast: 50;
 
+  --max-width-xs: 20rem;
   --max-width-sm: 24rem;
   --max-width-md: 28rem;
   --max-width-lg: 32rem;
-  --max-width-form: 40rem;
-  --max-width-page: 72rem;
+  --max-width-xl: 40rem;
+  --max-width-2xl: 72rem;
 
   --grid-template-columns-thumbnails: repeat(auto-fill, minmax(10rem, 1fr));
-  --aspect-image: 3 / 2;
-
-  --container-3xs: 16rem;
-  --container-xs: 20rem;
-  --container-sm: 24rem;
-  --container-md: 28rem;
-  --container-lg: 32rem;
-  --container-2xl: 42rem;
-
-  --breakpoint-md: 48rem;
-  --breakpoint-lg: 64rem;
 
   --transition-duration-fast: 120ms;
   --transition-duration-normal: 200ms;
@@ -198,8 +184,7 @@
   --size-icon: 1rem;
   --size-icon-lg: 1.25rem;
   --size-icon-xl: 1.5rem;
-  --size-sidebar: 15rem;
-  --size-nav-bar: --spacing(14);
+  --size-sheet: 18.75rem;
 }
 
 @utility h-control {
@@ -244,7 +229,7 @@
   height: var(--size-control);
 }
 
-@utility modal-bar-backdrop {
+@utility surface-translucent {
   background-color: color-mix(in oklab, var(--color-surface) 80%, transparent);
   backdrop-filter: blur(12px);
 
@@ -297,17 +282,6 @@
   border-inline-end-width: 1px;
 }
 
-@utility page-drop-frame {
-  position: sticky;
-  top: var(--viewport-top-inset, 0px);
-  height: min(100%, calc(100dvh - var(--viewport-top-inset, 0px)));
-
-  @variant md {
-    top: --spacing(2);
-    height: min(100%, calc(100dvh - --spacing(4)));
-  }
-}
-
 @utility trim-cap-height {
   text-box: trim-both cap alphabetic;
 }
@@ -321,45 +295,8 @@
   padding-inline-end: 100cqi;
 }
 
-@utility h-image-preview {
-  height: clamp(7rem, 29vw, 10.5rem);
-}
-
-@utility object-focal {
-  object-position: var(--focal-x, 50%) var(--focal-y, 50%);
-}
-
-@utility w-story-stage {
-  width: min(32rem, calc(100dvw - 2rem));
-}
-
-@utility w-sidebar {
-  width: var(--size-sidebar);
-}
-
-@utility image-caption-background {
-  background-image: linear-gradient(
-    to bottom,
-    transparent,
-    color-mix(in oklab, var(--color-scrim) 60%, transparent) 1rem,
-    color-mix(in oklab, var(--color-scrim) 80%, transparent)
-  );
-}
-
-@utility max-h-field-image {
-  max-height: 50svh;
-}
-
-@utility max-h-viewer-image {
-  max-height: calc(100dvh - var(--top-bar-height, var(--size-nav-bar)));
-}
-
-@utility min-h-nav-bar {
-  min-height: var(--size-nav-bar);
-}
-
-@utility h-nav-bar {
-  height: var(--size-nav-bar);
+@utility w-sheet {
+  width: var(--size-sheet);
 }
 
 @utility top-toast {
@@ -473,34 +410,14 @@
     line-break: strict;
     text-autospace: normal;
     -webkit-font-smoothing: antialiased;
-
-    @variant md {
-      --spacing-panel: --spacing(6);
-    }
   }
 
   body {
     min-width: 360px;
   }
 
-  :root:has([data-top-bar]) {
-    @variant max-md {
-      --viewport-top-inset: var(--top-bar-height, var(--size-nav-bar));
-      scroll-padding-top: calc(var(--viewport-top-inset) + --spacing(1));
-    }
-  }
-
-  :root:has([data-top-bar="always"]) {
-    --viewport-top-inset: var(--top-bar-height, var(--size-nav-bar));
-
-    @variant short-viewport {
-      --viewport-top-inset: 0px;
-
-      .top-toast {
-        max-height: calc(100dvh - env(safe-area-inset-top, 0px) - --spacing(8));
-        overflow-y: auto;
-      }
-    }
+  fieldset {
+    min-width: 0;
   }
 
   :root[data-theme="light"] {

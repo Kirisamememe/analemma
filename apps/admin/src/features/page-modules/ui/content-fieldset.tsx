@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 
-type ContentFieldsetProps = {
+import { Fieldset } from "@analemma/ui/primitives/form-fields";
+
+type Props = {
   /** 見出しの ID。 */
   titleId: string;
   /** 誤りの文の ID。 */
@@ -17,14 +19,14 @@ export const ContentFieldset = ({
   errorId,
   invalid,
   children,
-}: ContentFieldsetProps): ReactNode => (
-  <fieldset
+}: Props): ReactNode => (
+  <Fieldset
     aria-describedby={invalid ? errorId : undefined}
     aria-labelledby={titleId}
-    className="min-w-0 outline-hidden focus-visible:*:first:focus-ring"
-    data-invalid={invalid || undefined}
+    className="outline-hidden focus-visible:*:first:focus-ring"
+    isInvalid={invalid}
     tabIndex={invalid ? -1 : undefined}
   >
     {children}
-  </fieldset>
+  </Fieldset>
 );

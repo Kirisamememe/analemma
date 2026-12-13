@@ -1,24 +1,25 @@
 import { type ReactNode, useRef } from "react";
 
-import { Cluster, Heading, Stack } from "@analemma/ui/layout";
-import { EmptyState } from "@analemma/ui/patterns";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
+import { Heading } from "@analemma/ui/typography";
 
 import { useKinds } from "./hooks/use-kinds";
 import { KindRefreshNotice } from "./kind-refresh-notice";
 
 import { useBlockingStatus } from "@/components/blocking-status";
 import { QueryContent } from "@/components/query-content";
+import { EmptyState } from "@/components/states/ui/empty-state";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 種類を選ぶ欄に渡す値。 */
-type KindPickerProps = {
+type Props = {
   /** 種類を選んだときに呼ぶ関数。 */
   onSelect: (name: string) => void;
 };
 
 /** 作るページモジュールの種類を選ぶ欄。 */
-export const KindPicker = ({ onSelect }: KindPickerProps): ReactNode => {
+export const KindPicker = ({ onSelect }: Props): ReactNode => {
   const t = useTranslate();
   const blockingStatus = useBlockingStatus();
   const query = useKinds();
@@ -34,7 +35,7 @@ export const KindPicker = ({ onSelect }: KindPickerProps): ReactNode => {
     query._tag === "Loaded" ? query.refreshFailure : undefined;
 
   return (
-    <Stack gap={3}>
+    <VStack gap={3}>
       {refreshFailure !== undefined && (
         <KindRefreshNotice
           source="list"
@@ -55,9 +56,9 @@ export const KindPicker = ({ onSelect }: KindPickerProps): ReactNode => {
               title={t("pageModuleEditor.emptyKinds")}
             />
           ) : (
-            <Stack gap={3}>
+            <VStack gap={3}>
               <Heading level={2}>{t("pageModuleEditor.chooseKind")}</Heading>
-              <Cluster gap={2}>
+              <HStack gap={2}>
                 {kinds.map((kind, index) => (
                   <Button
                     key={kind.name}
@@ -69,11 +70,11 @@ export const KindPicker = ({ onSelect }: KindPickerProps): ReactNode => {
                     {kind.label}
                   </Button>
                 ))}
-              </Cluster>
-            </Stack>
+              </HStack>
+            </VStack>
           )
         }
       </QueryContent>
-    </Stack>
+    </VStack>
   );
 };

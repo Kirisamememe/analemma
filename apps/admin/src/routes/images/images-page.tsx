@@ -1,7 +1,7 @@
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { type ReactNode, useRef } from "react";
 
-import { Center, Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 
 import { imageSearch } from "./logic/image-search";
 import { useImageListPosition } from "./use-image-list-position";
@@ -9,6 +9,7 @@ import { useImageListPosition } from "./use-image-list-position";
 import { ImageFilters } from "@/components/images/filters/image-filters";
 import { isImageFiltered } from "@/components/images/filters/logic/image-filter";
 import { ImagesSection } from "@/components/images/images-section";
+import { PageContainer } from "@/components/shell/ui/page-container";
 import { ImageUploads } from "@/features/images/upload/image-uploads";
 import type { ImageListOptions } from "@/queries/images-query";
 
@@ -39,28 +40,26 @@ export const ImagesPage = (): ReactNode => {
     router.buildLocation({ to: "/images/$id", params: { id }, search }).href;
 
   return (
-    <Center width="page">
-      <Stack gap={8}>
+    <PageContainer width="page">
+      <VStack gap={8}>
         <ImageUploads
           imageHref={imageHref}
           manageHref={router.buildLocation({ to: "/tags" }).href}
         />
-        <div ref={restorePosition}>
-          <Stack gap={4}>
-            <ImageFilters
-              all={all}
-              options={search}
-              onClear={clear}
-              onChange={change}
-            />
-            <ImagesSection
-              options={search}
-              imageHref={imageHref}
-              onClearFilters={isImageFiltered(search) ? clear : undefined}
-            />
-          </Stack>
-        </div>
-      </Stack>
-    </Center>
+        <VStack gap={4} ref={restorePosition}>
+          <ImageFilters
+            all={all}
+            options={search}
+            onClear={clear}
+            onChange={change}
+          />
+          <ImagesSection
+            options={search}
+            imageHref={imageHref}
+            onClearFilters={isImageFiltered(search) ? clear : undefined}
+          />
+        </VStack>
+      </VStack>
+    </PageContainer>
   );
 };

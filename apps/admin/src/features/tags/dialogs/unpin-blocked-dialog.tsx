@@ -1,12 +1,13 @@
 import { type ReactNode, useId } from "react";
 
-import { Cluster, Text } from "@analemma/ui/layout";
+import { Grid } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Dialog } from "@analemma/ui/primitives/overlays";
+import { Text } from "@analemma/ui/typography";
 
 import { useTranslate } from "@/i18n/use-translate";
 
-type UnpinBlockedDialogProps = {
+type Props = {
   /** 固定を外せないタグの名前。 */
   name: string;
   /** Dialog を開いているか。 */
@@ -20,7 +21,7 @@ export const UnpinBlockedDialog = ({
   name,
   isOpen,
   onClose,
-}: UnpinBlockedDialogProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const descriptionId = useId(); // TODO: コレクション条件の実装後に TagManager から開く
 
@@ -33,16 +34,12 @@ export const UnpinBlockedDialog = ({
       }}
       title={t("tagManager.unpinBlockedTitle", { name })}
     >
-      <Text>
-        <span id={descriptionId}>
-          {t("tagManager.unpinBlockedDescription")}
-        </span>
-      </Text>
-      <Cluster gap={2} justify="end">
+      <Text id={descriptionId}>{t("tagManager.unpinBlockedDescription")}</Text>
+      <Grid justifyItems="end">
         <Button tone="primary" onPress={onClose}>
           {t("tagManager.unpinBlockedClose")}
         </Button>
-      </Cluster>
+      </Grid>
     </Dialog>
   );
 };

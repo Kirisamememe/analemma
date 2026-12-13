@@ -1,19 +1,10 @@
 import { useId, type ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
-import { tv } from "@analemma/ui/tv";
+import { HStack, VStack } from "@analemma/ui/layout";
+import { Text } from "@analemma/ui/typography";
 
 import { ContentFieldset } from "../content-fieldset";
 import { nestGeometry } from "../nest-geometry";
-
-const bar = tv({
-  base: [
-    "flex min-h-10 flex-wrap items-start py-1 pe-1",
-    "rounded-control bg-surface-muted",
-  ],
-});
-
-const body = tv({ base: "flex flex-col gap-6 pt-4" });
 
 /** repeat の要素の枠に渡す値。 */
 export type RepeatItemCardProps = {
@@ -40,29 +31,41 @@ export const RepeatItemCard = ({
   const labelTone = invalid ? "danger" : "default";
 
   const message = invalid && (
-    <div id={errorId} role="alert">
-      <Text tone="danger" variant="caption">
-        {error}
-      </Text>
-    </div>
+    <Text id={errorId} role="alert" tone="danger" variant="caption">
+      {error}
+    </Text>
   );
 
   return (
     <ContentFieldset titleId={titleId} errorId={errorId} invalid={invalid}>
-      <div className={nestGeometry.itemBar({ className: bar() })}>
-        <div className="self-start py-1.5" id={titleId}>
-          <Text variant="label" tone={labelTone}>
-            {label}
-          </Text>
-        </div>
-        <div className="ms-auto flex max-w-full flex-wrap justify-end gap-1">
+      <HStack
+        align="start"
+        className={nestGeometry.itemBar({
+          className: ["min-h-10 py-1 pe-1", "rounded-control bg-surface-muted"],
+        })}
+        gap={0}
+      >
+        <Text
+          className="self-start py-1.5"
+          id={titleId}
+          tone={labelTone}
+          variant="label"
+        >
+          {label}
+        </Text>
+        <HStack
+          align="stretch"
+          className="ms-auto max-w-full"
+          gap={1}
+          justify="end"
+        >
           {actions}
-        </div>
-      </div>
-      <div className={nestGeometry.itemInset({ className: body() })}>
+        </HStack>
+      </HStack>
+      <VStack className={nestGeometry.itemInset({ className: "pt-4" })} gap={6}>
         {message}
         {children}
-      </div>
+      </VStack>
     </ContentFieldset>
   );
 };

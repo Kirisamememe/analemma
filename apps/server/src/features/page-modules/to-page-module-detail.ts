@@ -1,9 +1,9 @@
 import { type ContractOutputs, pageModuleContent } from "@analemma/contract";
 
-import { isPublished } from "@/features/page-modules/published/queries/published-page-modules.query";
-import type {
-  PageModuleRow,
-  PageModuleSummaryRow,
+import {
+  type PageModuleRow,
+  type PageModuleSummaryRow,
+  isPublished,
 } from "@/features/page-modules/queries/page-modules.query";
 
 type PageModuleOutputs = ContractOutputs["admin"]["pageModules"];

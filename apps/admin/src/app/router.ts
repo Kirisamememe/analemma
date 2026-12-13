@@ -6,6 +6,11 @@ import {
   type RouterHistory,
 } from "@tanstack/react-router";
 
+import {
+  createToastStore,
+  type ToastStore,
+} from "@analemma/ui/primitives/overlays";
+
 import type { ApiClient } from "@/api/api-types";
 import { createQueryClient } from "@/api/create-query-client";
 import type { AuthGate } from "@/features/auth/create-auth-gate";
@@ -15,8 +20,10 @@ import {
 } from "@/features/auth/logic/login-search";
 import type { Authenticator } from "@/features/auth/webauthn";
 import { PAGE_MODULE_KINDS_KEY } from "@/features/page-modules/kinds/queries/kinds-query";
+import type { LocalDatabase } from "@/local-store/local-database";
 import { IMAGES_QUERY_KEY } from "@/queries/images-query";
 import { ArticlesPage } from "@/routes/articles/articles-page";
+import { EditArticlePage } from "@/routes/articles/edit-article-page";
 import { articleSearch } from "@/routes/articles/logic/article-search";
 import { EnrollPage } from "@/routes/auth/enroll-page";
 import { LoginPage } from "@/routes/auth/login-page";
@@ -35,7 +42,7 @@ import { PageModulesPage } from "@/routes/page-modules/page-modules-page";
 import { SecurityPage } from "@/routes/security-page";
 import { TagsPage } from "@/routes/tags/tags-page";
 
-/** 画面が使う、server と認証器の窓口。 */
+/** 画面が使う、server・認証器・ブラウザの中の DB の窓口。 */
 export type AppContext = {
   /** server の API。 */
   readonly api: ApiClient;
@@ -43,12 +50,16 @@ export type AppContext = {
   readonly authenticator: Authenticator;
   /** ログインの最中に、管理用 API を送らせない gate。 */
   readonly gate: AuthGate;
+  /** ブラウザの中の DB。 */
+  readonly localDatabase: LocalDatabase;
 };
 
 /** route が受け取る値。 */
 type RouterContext = AppContext & {
   /** server の状態を持つ query client。 */
   readonly queryClient: QueryClient;
+  /** 画面遷移の購読と Provider で共有する Toast のストア。 */
+  readonly toastStore: ToastStore;
   /** 画像一覧で開いた画像と、開く前のスクロール位置。 */
   readonly imageListPosition: {
     /** 一覧に戻ったときの表示位置。 */
@@ -166,6 +177,13 @@ const articlesRoute = createRoute({
   component: ArticlesPage,
 });
 
+const editArticleRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: "/articles/$id",
+  staticData: { fillsScreen: true },
+  component: EditArticlePage,
+});
+
 const imagesRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: "/images",
@@ -206,6 +224,7 @@ const routeTree = rootRoute.addChildren([
       editPageModuleRoute,
     ]),
     articlesRoute,
+    editArticleRoute,
     imagesRoute,
     tagsRoute,
     securityRoute,
@@ -223,7 +242,7 @@ const createAppRouter = ({
   history,
   ...context
 }: AppDependencies &
-  Pick<RouterContext, "queryClient" | "imageListPosition">) =>
+  Pick<RouterContext, "queryClient" | "imageListPosition" | "toastStore">) =>
   createRouter({ routeTree, history, context });
 
 /** 管理画面の router。 */
@@ -237,7 +256,7 @@ export type AppParts = {
   readonly queryClient: QueryClient;
 };
 
-const imagePath = (pathname: string): string =>
+const normalizePathname = (pathname: string): string =>
   pathname.toLowerCase().replace(/\/+$/v, "");
 
 const inImages = (pathname: string): boolean =>
@@ -262,11 +281,13 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
   });
 
   const imageListPosition: RouterContext["imageListPosition"] = {};
+  const toastStore = createToastStore();
 
   const router = createAppRouter({
     ...dependencies,
     queryClient,
     imageListPosition,
+    toastStore,
   });
 
   queryClient.setQueryDefaults(IMAGES_QUERY_KEY, {
@@ -277,11 +298,11 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
     gcTime: Infinity,
   });
   router.subscribe("onBeforeNavigate", ({ fromLocation, toLocation }) => {
-    const target = imagePath(toLocation.pathname);
+    const target = normalizePathname(toLocation.pathname);
 
     if (
       fromLocation !== undefined &&
-      imagePath(fromLocation.pathname) === "/images" &&
+      normalizePathname(fromLocation.pathname) === "/images" &&
       target.startsWith("/images/")
     ) {
       const links = document.querySelectorAll<HTMLAnchorElement>(
@@ -289,7 +310,7 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
       );
 
       const index = Array.from(links).findIndex(
-        (link) => imagePath(link.pathname) === target,
+        (link) => normalizePathname(link.pathname) === target,
       );
 
       imageListPosition.current = {
@@ -300,11 +321,16 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
     }
   });
   router.subscribe("onResolved", ({ fromLocation, toLocation }) => {
-    if (
-      fromLocation !== undefined &&
-      inImages(imagePath(fromLocation.pathname)) &&
-      !inImages(imagePath(toLocation.pathname))
-    ) {
+    if (fromLocation === undefined) return;
+
+    const fromPath = normalizePathname(fromLocation.pathname);
+    const toPath = normalizePathname(toLocation.pathname);
+
+    if (fromPath !== toPath) {
+      toastStore.controller.closeAll({ tone: "danger" });
+    }
+
+    if (inImages(fromPath) && !inImages(toPath)) {
       delete imageListPosition.current;
       queryClient.removeQueries({ queryKey: IMAGES_QUERY_KEY });
     }
@@ -317,5 +343,10 @@ declare module "@tanstack/react-router" {
   interface Register {
     /** 管理画面の router。 */
     router: AppRouter;
+  }
+
+  interface StaticDataRouteOption {
+    /** 画面を画面の高さに収め、中身が自分でスクロールするか。 */
+    readonly fillsScreen?: boolean;
   }
 }

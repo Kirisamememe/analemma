@@ -1,11 +1,13 @@
 import { sql } from "drizzle-orm";
 import {
+  check,
   index,
   pgEnum,
   pgTable,
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -25,9 +27,9 @@ export const article = pgTable(
     id: uuid("id")
       .primaryKey()
       .default(sql`uuidv7()`),
-    slug: text("slug").notNull().unique(),
-    title: text("title").notNull(),
-    datetime: timestamp("datetime", { withTimezone: true }).notNull(),
+    slug: text("slug"),
+    title: text("title"),
+    datetime: timestamp("datetime", { withTimezone: true }),
     coverImageId: uuid("cover_image_id"),
     summary: text("summary"),
     body: text("body").notNull(),
@@ -37,6 +39,13 @@ export const article = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
   },
   (table) => [
+    check(
+      "article_draft_fields_check",
+      sql`${table.status} = 'draft' or (${table.slug} is not null and ${table.title} is not null and ${table.datetime} is not null)`,
+    ),
+    uniqueIndex("article_slug_not_draft_idx")
+      .on(table.slug)
+      .where(sql`${table.status} <> 'draft'`),
     index("article_datetime_id_idx").on(
       table.datetime.desc().nullsFirst(),
       table.id.desc().nullsFirst(),

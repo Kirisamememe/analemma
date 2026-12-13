@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Text } from "@analemma/ui/layout";
+import { Text } from "@analemma/ui/typography";
 
 import { QueryContent } from "@/components/query-content";
 

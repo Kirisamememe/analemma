@@ -1,6 +1,8 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
+import { UNSAFE_PortalProvider as UnsafePortalProvider } from "react-aria";
 import { Select as AriaSelect } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { fieldRoot } from "@analemma/ui/primitives/form-fields/field-control";
 
 import { toSelectedValue } from "./logic/selected-value";
@@ -41,12 +43,13 @@ export type SelectInputProps = {
   onBlur?: (() => void) | undefined;
   /** 入力の検証に使う React Aria Components の指定。 */
   validationBehavior?: "aria" | "native" | undefined;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
-type SelectRootProps = Omit<
-  SelectInputProps,
-  "noneLabel" | "options" | "placeholder"
-> & {
+type Props = Omit<SelectInputProps, "noneLabel" | "options" | "placeholder"> & {
+  /** Popover を Select の要素の内側へ描くか。 */
+  containPortal?: boolean | undefined;
   /** Select を構成する部品。 */
   children: ReactNode;
 };
@@ -63,8 +66,11 @@ export const SelectRoot = ({
   onBlur,
   onChange,
   validationBehavior,
+  containPortal = false,
+  className,
   children,
-}: SelectRootProps): ReactNode => {
+}: Props): ReactNode => {
+  const rootRef = useRef<HTMLDivElement>(null);
   const selectedValue = value === null && !isRequired ? "" : value;
 
   const state = {
@@ -73,11 +79,12 @@ export const SelectRoot = ({
     ...(selectedValue === undefined ? {} : { value: selectedValue }),
     ...(isInvalid === undefined ? {} : { isInvalid }),
     ...(validationBehavior === undefined ? {} : { validationBehavior }),
+    ...(containPortal ? { ref: rootRef } : {}),
   };
 
   return (
     <AriaSelect
-      className={fieldRoot()}
+      className={fieldRoot({ className })}
       defaultValue={defaultValue ?? null}
       isDisabled={isDisabled}
       isRequired={isRequired}
@@ -89,7 +96,13 @@ export const SelectRoot = ({
       }}
       {...state}
     >
-      {children}
+      {containPortal ? (
+        <UnsafePortalProvider getContainer={() => rootRef.current}>
+          {children}
+        </UnsafePortalProvider>
+      ) : (
+        children
+      )}
     </AriaSelect>
   );
 };

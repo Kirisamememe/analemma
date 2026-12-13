@@ -24,11 +24,13 @@ export const BORDER_CLASSES: Readonly<Record<string, readonly string[]>> = {
     "not-forced-colors:group-is-invalid:outline-danger",
   ],
   "packages/ui/src/primitives/form-fields/number/step-button.tsx": ["border-s"],
-  "packages/ui/src/primitives/button.tsx": [
+  "packages/ui/src/primitives/button/button.tsx": [
     "border",
     "border-transparent",
+  ],
+  "apps/admin/src/components/actions/ui/dashed-button.tsx": [
     "border-dashed",
-    "border-line-strong",
+    "border-line",
   ],
   "apps/admin/src/features/deploy-tokens/ui/token-value.tsx": ["border"],
   "packages/ui/src/primitives/badge.tsx": [
@@ -42,11 +44,10 @@ export const BORDER_CLASSES: Readonly<Record<string, readonly string[]>> = {
     "border-current",
     "forced-colors:outline",
   ],
-  "packages/ui/src/patterns/states/empty-state.tsx": [
+  "apps/admin/src/components/states/ui/state-panel.tsx": [
     "border",
     "border-dashed",
   ],
-  "apps/admin/src/components/states/ui/error-state.tsx": ["border"],
   "apps/admin/src/features/page-modules/ui/group-marker.tsx": [
     "border-2",
     "border-s-2",
@@ -76,13 +77,13 @@ export const BORDER_CLASSES: Readonly<Record<string, readonly string[]>> = {
     "is-dragging:after:outline-fg/40",
     "is-dragging:after:outline-dashed",
   ],
-  "packages/ui/src/primitives/navigation/nav-item-style.ts": [
+  "apps/admin/src/components/shell/ui/nav/nav-item-style.ts": [
     "after:outline",
     "after:outline-fg/10",
     "forced-colors:after:outline-line",
     "is-hovered:after:outline-fg/20",
   ],
-  "apps/admin/src/features/images/ui/viewer/viewer-styles.ts": [
+  "apps/admin/src/features/images/ui/viewer/side-link.tsx": [
     "outline",
     "outline-fg/20",
     "group-focus-visible:outline-2",

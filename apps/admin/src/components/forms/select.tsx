@@ -8,7 +8,7 @@ import { useFieldError } from "./hooks/use-field-error";
 
 import { useTranslate } from "@/i18n/use-translate";
 
-type AppSelectProps = Pick<
+type Props = Pick<
   SelectProps,
   "description" | "isDisabled" | "label" | "options"
 > & {
@@ -17,7 +17,7 @@ type AppSelectProps = Pick<
 };
 
 /** TanStack Form につないだ Select。 */
-export const AppSelect = (props: AppSelectProps): ReactNode => {
+export const AppSelect = (props: Props): ReactNode => {
   const field = useFieldContext<string | null>();
   const value = useSelector(field.store, (state) => state.value);
   const errorMessage = useFieldError();

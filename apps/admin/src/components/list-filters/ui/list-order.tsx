@@ -1,16 +1,13 @@
 import { type ReactNode, useId } from "react";
 
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { SelectRoot } from "@analemma/ui/primitives/form-fields/choices/select/select-root";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { ListBoxPopover } from "@analemma/ui/primitives/overlays";
-import { tv } from "@analemma/ui/tv";
+import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 
 import { OrderRadio, type OrderOption } from "./order-radio";
-
-const group = tv({
-  base: "ms-auto inline-flex shrink-0 items-center gap-4 md:gap-2 @max-sm/conditions:hidden",
-});
 
 type Props<Value extends string> = {
   /** 選択肢のまとまりの名前。 */
@@ -53,14 +50,20 @@ export const ListOrder = <Value extends string>({
 
   return (
     <>
-      <fieldset className={group()}>
-        <legend className="sr-only">{label}</legend>
-        <span className="text-fg-muted @max-md/conditions:hidden">
+      <HStack
+        as="fieldset"
+        className="ms-auto hidden shrink-0 @sm:inline-flex @sm:gap-2"
+        gap={4}
+        inline
+        wrap={false}
+      >
+        <VisuallyHidden as="legend">{label}</VisuallyHidden>
+        <span className="hidden text-fg-muted @sm:inline">
           <Icon name="arrow-down-wide-narrow" size="sm" />
         </span>
         {items}
-      </fieldset>
-      <div className="ms-auto hidden shrink-0 @max-sm/conditions:block">
+      </HStack>
+      <div className="ms-auto shrink-0 @sm:hidden">
         <SelectRoot
           aria-label={label}
           value={value}

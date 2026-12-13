@@ -1,11 +1,12 @@
 import { type ReactNode, useState } from "react";
 
-import { Heading, Stack } from "@analemma/ui/layout";
-import { Button } from "@analemma/ui/primitives/button";
-import { ActionList } from "@analemma/ui/primitives/collections";
+import { VStack } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { FocusScope } from "@analemma/ui/primitives/overlays";
+import { Heading } from "@analemma/ui/typography";
 
+import { ActionList } from "@/components/action-list/ui/action-list";
+import { DashedButton } from "@/components/actions/ui/dashed-button";
 import { DeployTokenList } from "@/features/deploy-tokens/deploy-token-list";
 import { IssueDeployTokenDialog } from "@/features/deploy-tokens/issue/issue-deploy-token-dialog";
 import type { DeployTokenSummary } from "@/features/deploy-tokens/queries/deploy-tokens-query";
@@ -32,19 +33,17 @@ export const DeployTokensSection = (): ReactNode => {
 
   return (
     <FocusScope>
-      <Stack as="section" gap={4}>
+      <VStack as="section" gap={4}>
         <Heading level={2}>{t("deployTokens.listTitle")}</Heading>
         <ActionList as="div">
-          <Button
-            size="row"
-            tone="dashed"
+          <DashedButton
             onPress={() => {
               open("issue");
             }}
           >
             <Icon name="plus" />
             {t("deployTokens.issue")}
-          </Button>
+          </DashedButton>
           <DeployTokenList
             onRevoke={(selected) => {
               setToken(selected);
@@ -65,7 +64,7 @@ export const DeployTokensSection = (): ReactNode => {
             token={token}
           />
         )}
-      </Stack>
+      </VStack>
     </FocusScope>
   );
 };

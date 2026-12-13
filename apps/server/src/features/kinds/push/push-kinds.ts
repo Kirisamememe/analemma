@@ -4,7 +4,6 @@ import {
 } from "@/features/kinds/push/find-incompatible-pages";
 import {
   insertNewKinds,
-  lockKinds,
   updateKinds,
 } from "@/features/kinds/push/queries/kinds.query";
 import { listKindPages } from "@/features/kinds/push/queries/list-kind-pages.query";
@@ -12,6 +11,7 @@ import {
   type KindChange,
   toKindChanges,
 } from "@/features/kinds/push/to-kind-changes";
+import { lockKinds } from "@/features/kinds/queries/kinds.query";
 import { deployProcedures } from "@/procedures";
 
 /** 送られた定義を受け付けたか、既存のページに合わずに断ったか。 */

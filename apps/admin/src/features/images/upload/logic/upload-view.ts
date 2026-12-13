@@ -1,8 +1,8 @@
-import type { ProgressTone } from "@analemma/ui/patterns";
-
 import type { ImageUpload, UploadStatus } from "./image-uploads";
 
 import type { MessageKey } from "@/i18n/use-translate";
+
+type ProgressTone = "neutral" | "info" | "success" | "danger";
 
 const KILOBYTE = 1024;
 const MEGABYTE = KILOBYTE * KILOBYTE;

@@ -1,0 +1,32 @@
+import type { ReactNode } from "react";
+
+import { HStack, VStack } from "@analemma/ui/layout";
+import { Text } from "@analemma/ui/typography";
+
+import type { InfoItem } from "./info-item";
+
+/** 名前と値を横に並べる情報の一覧に渡す値。 */
+type Props = {
+  /** 並べる情報。 */
+  items: readonly InfoItem[];
+};
+
+/** 撮影情報のような短い値を、名前の列の横に並べる一覧。 */
+export const ColumnInfoList = ({ items }: Props): ReactNode => (
+  <VStack as="dl" gap={2}>
+    {items.map(({ label, value }) => (
+      <HStack align="start" gap={4} key={label} wrap={false}>
+        <dt className="w-28 shrink-0">
+          <Text as="span" tone="muted">
+            {label}
+          </Text>
+        </dt>
+        <dd>
+          <Text as="span" className="whitespace-pre-line">
+            {value}
+          </Text>
+        </dd>
+      </HStack>
+    ))}
+  </VStack>
+);

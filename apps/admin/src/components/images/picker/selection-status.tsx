@@ -6,15 +6,13 @@ import { ImageSelectionStatus } from "@/components/images/ui/image-selection-sta
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 選択の状態の表示に渡す値。 */
-type SelectionStatusProps = {
+type Props = {
   /** Dialog が持つ選択。 */
   selection: ReturnType<typeof useImageSelection>;
 };
 
 /** 選んでいる画像のタイトルか、選んだ枚数。 */
-export const SelectionStatus = ({
-  selection,
-}: SelectionStatusProps): ReactNode => {
+export const SelectionStatus = ({ selection }: Props): ReactNode => {
   const t = useTranslate();
 
   const selected = useSyncExternalStore(

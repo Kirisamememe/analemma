@@ -2,6 +2,7 @@ import { countColumn, type EditorState, type Line } from "@codemirror/state";
 import type { SyntaxNode, Tree } from "@lezer/common";
 
 import { wholeSyntaxTree } from "../markdown-language";
+import { selectedLines } from "../selected-lines";
 
 const MAX_MARK_GAP = 4;
 const TAB_WIDTH = 4;
@@ -78,23 +79,6 @@ const listBefore = (node: SyntaxNode | null): SyntaxNode | null => {
 export const previousNeighbor = (item: SyntaxNode): SyntaxNode | null =>
   itemBefore(item.prevSibling) ??
   itemBefore(listBefore(item.parent?.prevSibling ?? null)?.lastChild ?? null);
-
-const selectedLines = (state: EditorState): Line[] => {
-  const numbers = state.selection.ranges.flatMap((range) => {
-    const first = state.doc.lineAt(range.from).number;
-    const end = state.doc.lineAt(range.to);
-
-    const last =
-      range.empty || range.to > end.from ? end.number : end.number - 1;
-
-    return Array.from(
-      { length: last - first + 1 },
-      (_, index) => first + index,
-    );
-  });
-
-  return [...new Set(numbers)].map((number) => state.doc.line(number));
-};
 
 const itemOn = (tree: Tree, line: Line): SyntaxNode | undefined => {
   const items: SyntaxNode[] = [];

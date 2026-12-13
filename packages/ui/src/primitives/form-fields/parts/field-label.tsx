@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
-import { Label } from "react-aria-components";
 
-import { typography } from "@analemma/ui/typography";
+import { Label } from "@analemma/ui/primitives/form-fields/label";
 
 import { NecessityBadge } from "./necessity-badge";
 
 /** 入力欄のラベルに渡す値。 */
-type FieldLabelProps = {
+type Props = {
   /** ラベルの文言。 */
   children: string;
   /** 入力が要ることを示す文言。 */
@@ -20,18 +19,13 @@ export const FieldLabel = ({
   children,
   requiredLabel,
   optionalLabel,
-}: FieldLabelProps): ReactNode => {
+}: Props): ReactNode => {
   const shownOptionalLabel =
     requiredLabel === undefined ? optionalLabel : undefined;
 
   return (
-    <Label
-      className={typography({
-        role: "label",
-        className: "flex items-start gap-2 text-fg",
-      })}
-    >
-      <span className="min-w-0 wrap-anywhere">{children}</span>
+    <Label className="flex items-start gap-2 text-fg">
+      {children}
       {requiredLabel !== undefined && (
         <NecessityBadge necessity="required">{requiredLabel}</NecessityBadge>
       )}

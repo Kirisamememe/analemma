@@ -1,19 +1,21 @@
-import { type ReactNode, useCallback, useState } from "react";
+import { type ReactNode, useState } from "react";
 import {
   Button as AriaButton,
   Text as AriaText,
   UNSTABLE_Toast as AriaToast,
   UNSTABLE_ToastContent as AriaToastContent,
-  UNSTABLE_ToastQueue as AriaToastQueue,
   UNSTABLE_ToastRegion as AriaToastRegion,
 } from "react-aria-components";
 import { flushSync } from "react-dom";
 
 import { Icon } from "@analemma/ui/primitives/graphics";
+import { ToastContext } from "@analemma/ui/primitives/overlays/toast/toast-context";
 import {
-  ShowToastContext,
-  type ToastMessage,
-} from "@analemma/ui/primitives/overlays/toast/toast-context";
+  createToastStore,
+  readToastQueue,
+  registerToastScheduler,
+  type ToastStore,
+} from "@analemma/ui/primitives/overlays/toast/toast-store";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
@@ -49,65 +51,39 @@ const toastStyle = tv({
   },
 });
 
-const createQueue = (): AriaToastQueue<ToastMessage> => {
-  const pendingUpdates: (() => void)[] = [];
-
-  return new AriaToastQueue({
-    wrapUpdate: (update) => {
-      pendingUpdates.push(update);
-
-      if (pendingUpdates.length > 1) {
-        return;
-      }
-
-      document.startViewTransition({
-        types: ["toast"],
-        update: () => {
-          const updates = pendingUpdates.splice(0);
-
-          flushSync(() => {
-            for (const applyUpdate of updates) {
-              applyUpdate();
-            }
-          });
-        },
-      });
-    },
-  });
-};
-
-type ToastProviderProps = {
+type Props = {
   /** 知らせを閉じるボタンの、アクセシブルな名前。 */
   closeLabel: string;
+  /** 外部から共有する Toast のストア。 */
+  store?: ToastStore | undefined;
   /** Provider の下に描く中身。 */
   children: ReactNode;
 };
 
+const scheduleToastUpdate = (apply: () => void): void => {
+  document.startViewTransition({
+    types: ["toast"],
+    update: () => {
+      flushSync(apply);
+    },
+  });
+};
+
+registerToastScheduler(scheduleToastUpdate);
+
 /** Toast の queue と region を持つ Provider。 */
 export const ToastProvider = ({
   closeLabel,
+  store: externalStore,
   children,
-}: ToastProviderProps): ReactNode => {
-  const [queue] = useState(createQueue);
-
-  const showToast = useCallback(
-    (message: ToastMessage) => {
-      const key = queue.add(
-        message,
-        message.tone === "success" ? { timeout: 5000 } : undefined,
-      );
-
-      return () => {
-        queue.close(key);
-      };
-    },
-    [queue],
-  );
-
+}: Props): ReactNode => {
+  const [defaultStore] = useState(() => createToastStore());
+  const store = externalStore ?? defaultStore;
+  const queue = readToastQueue(store);
   const { region } = toastStyle();
 
   return (
-    <ShowToastContext value={showToast}>
+    <ToastContext value={store.controller}>
       {children}
       <AriaToastRegion className={region()} queue={queue}>
         {({ toast }) => {
@@ -141,6 +117,6 @@ export const ToastProvider = ({
           );
         }}
       </AriaToastRegion>
-    </ShowToastContext>
+    </ToastContext>
   );
 };

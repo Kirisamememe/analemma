@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Notice } from "@analemma/ui/primitives/notice";
 
@@ -15,7 +15,7 @@ const focusOnMount = (button: HTMLButtonElement | null): void => {
 };
 
 /** 発行したトークンの値とコピーの操作を出す中身に渡す値。 */
-type IssuedTokenContentProps = {
+type Props = {
   /** 発行したトークン。 */
   issued: IssuedToken;
   /** Dialog を閉じる関数。 */
@@ -23,10 +23,7 @@ type IssuedTokenContentProps = {
 };
 
 /** 発行したトークンの値と、コピーと閉じる操作。 */
-export const IssuedTokenContent = ({
-  issued,
-  onClose,
-}: IssuedTokenContentProps): ReactNode => {
+export const IssuedTokenContent = ({ issued, onClose }: Props): ReactNode => {
   const t = useTranslate();
   const { result, copy } = useCopyText(issued.token);
 
@@ -37,7 +34,7 @@ export const IssuedTokenContent = ({
         label={t("deployTokens.value", { name: issued.name })}
         value={issued.token}
       />
-      <Cluster gap={2} justify="end">
+      <HStack gap={2} justify="end">
         <Button onPress={onClose}>{t("deployTokens.close")}</Button>
         <CopyButton
           onPress={() => {
@@ -46,7 +43,7 @@ export const IssuedTokenContent = ({
           ref={focusOnMount}
           result={result}
         />
-      </Cluster>
+      </HStack>
     </>
   );
 };

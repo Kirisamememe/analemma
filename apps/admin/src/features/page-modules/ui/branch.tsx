@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 
+import { HStack } from "@analemma/ui/layout";
+
 import { branchLines } from "./logic/branch-lines";
-import { nestBranch } from "./nest-geometry";
+import { nestGeometry } from "./nest-geometry";
 import { NestLine } from "./nest-line";
 
-type BranchProps = {
+type Props = {
   /** 線を引く親のまとまり。 */
   parent: "group" | "repeat";
   /** 枝をつなぐ先。 */
@@ -21,18 +23,33 @@ export const Branch = ({
   target,
   isLast = false,
   children,
-}: BranchProps): ReactNode => {
+}: Props): ReactNode => {
   const lines = branchLines({ parent, target, isLast });
+
+  const inner = (
+    <>
+      {lines.beside.map((shape) => (
+        <NestLine key={shape} shape={shape} />
+      ))}
+      {children}
+    </>
+  );
 
   return (
     <div>
       <NestLine shape={lines.gap} />
-      <div className={nestBranch({ add: target === "add" })}>
-        {lines.beside.map((shape) => (
-          <NestLine key={shape} shape={shape} />
-        ))}
-        {children}
-      </div>
+      {target === "add" ? (
+        <HStack
+          align="stretch"
+          className={["relative", nestGeometry.itemInset()]}
+          gap={0}
+          wrap={false}
+        >
+          {inner}
+        </HStack>
+      ) : (
+        <div className="relative">{inner}</div>
+      )}
     </div>
   );
 };

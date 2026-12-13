@@ -3,7 +3,9 @@ import {
   history,
   historyKeymap,
   redo,
+  redoDepth,
   undo,
+  undoDepth,
 } from "@codemirror/commands";
 import {
   Compartment,
@@ -30,6 +32,12 @@ import { wysiwygTables } from "../wysiwyg/tables/table-blocks";
 import { wysiwygLooks } from "../wysiwyg/wysiwyg-looks";
 import { wysiwygTheme } from "../wysiwyg/wysiwyg-theme";
 import { blockInsertion } from "./block-insertion";
+import { firstHeadingChange, firstHeadingText } from "./commands/first-heading";
+import { formatToggle, type InlineFormat } from "./commands/format-toggle";
+import { type HeadingLevel, headingChange } from "./commands/heading-change";
+import { type LinkInput, linkInsertion } from "./commands/link-insertion";
+import { type ListKind, listToggle } from "./commands/list-toggle";
+import { quoteToggle } from "./commands/quote-toggle";
 import { indentKeys } from "./indent-keys";
 import { markKeys } from "./mark-keys";
 import { markdownLanguage } from "./markdown-language";
@@ -47,6 +55,8 @@ export type MarkdownEditorOptions = {
   readonly directives?: readonly DirectiveDrawing[];
   /** ソースエディタの行を折り返すか。 */
   readonly wrapsSource?: boolean;
+  /** 両方のエディタの下の端に重ねて、本文を覆う要素を返す関数。 */
+  readonly coveredBottom?: () => Element | null;
 };
 
 /** 本文のエディタ。 */
@@ -57,18 +67,44 @@ export type MarkdownEditor = {
   readonly wysiwyg: HTMLElement;
   /** 今の本文を返す。 */
   readonly value: () => string;
+  /** 本文の長さ(UTF-16 の単位の数)を、本文を文字列にせずに返す。 */
+  readonly length: () => number;
   /** 本文が、最後に保存した本文と違うかを返す。 */
   readonly isChanged: () => boolean;
   /** 保存した本文を知らせる。 */
   readonly markSaved: (saved: string) => void;
+  /** 選んだ範囲を行内の書式で囲むか、囲まれていれば記号を外す。 */
+  readonly toggleFormat: (format: InlineFormat) => void;
+  /** 選んだ範囲をリンクに置き換える。 */
+  readonly insertLink: (input: LinkInput) => void;
+  /** 最後に操作したエディタで選んでいる文字を返す。 */
+  readonly selectedText: () => string;
   /** 最後に操作したエディタの、カーソルのある行か、その行を含むブロックの隣に、ブロックを差し込む。 */
   readonly insertBlock: (block: string) => void;
+  /** 本文の最初の H1 の文字を、平文で返す。 */
+  readonly firstHeading: () => string | null;
+  /** 本文の最初の H1 を、平文のタイトルに書き換える。 */
+  readonly setFirstHeading: (title: string) => void;
   /** 本文の中の位置へ、カーソルを移す。 */
   readonly moveTo: (position: number) => void;
+  /** 選んだ行を、引用にするか、すべてが引用なら1段外す。 */
+  readonly toggleQuote: () => void;
   /** ソースエディタの行を折り返すかを切り替える。 */
   readonly setSourceWrapping: (isWrapping: boolean) => void;
+  /** 選んだ行を、指定した種類の項目にするか、すべてがその項目なら記号を外す。 */
+  readonly toggleList: (kind: ListKind) => void;
   /** directive の描き方を差し替える。 */
   readonly setDirectives: (directives: readonly DirectiveDrawing[]) => void;
+  /** 選んだ行を、指定した深さの見出しか、段落(null)に変える。 */
+  readonly setHeading: (level: HeadingLevel | null) => void;
+  /** 取り消す。 */
+  readonly undo: () => void;
+  /** やり直す。 */
+  readonly redo: () => void;
+  /** 取り消せるかを返す。 */
+  readonly canUndo: () => boolean;
+  /** やり直せるかを返す。 */
+  readonly canRedo: () => boolean;
   /** エディタを片付ける。 */
   readonly destroy: () => void;
 };
@@ -137,13 +173,28 @@ const followerHistoryKeymap = (pair: () => Pair): KeyBinding[] => [
   { linux: "Ctrl-Shift-z", run: onOwner(redo, pair), preventDefault: true },
 ];
 
+const coveredBottomOf = (
+  covering: (() => Element | null) | undefined,
+): Extension =>
+  covering === undefined
+    ? []
+    : EditorView.coveredMargins.of(() => {
+        const element = covering();
+
+        return element === null
+          ? null
+          : { bottom: element.getBoundingClientRect().top, elt: element };
+      });
+
 /** ソースエディタと WYSIWYG エディタを作り、本文の変更を送り合わせる。 */
 export const createMarkdownEditor = ({
+  coveredBottom,
   directives = [],
   doc,
   onChange,
   wrapsSource = true,
 }: MarkdownEditorOptions): MarkdownEditor => {
+  const covered = coveredBottomOf(coveredBottom);
   const wrapping = new Compartment();
   const pair = (): Pair => ({ owner: source, follower: wysiwyg });
   const link = cursorLink((): Views => ({ source, wysiwyg }));
@@ -160,6 +211,7 @@ export const createMarkdownEditor = ({
         link.source,
         sourceSyntax,
         sourceTheme,
+        covered,
       ],
     }),
     dispatchTransactions: (transactions, view) => {
@@ -190,6 +242,7 @@ export const createMarkdownEditor = ({
         directiveDrawings.init(() => directives),
         link.wysiwyg,
         wysiwygTheme,
+        covered,
       ],
     }),
     dispatchTransactions: (transactions, view) => {
@@ -208,11 +261,31 @@ export const createMarkdownEditor = ({
 
   const saved = { text: source.state.doc };
 
-  const operate = (specOf: (state: EditorState) => TransactionSpec): void => {
+  const operate = (
+    specOf: (state: EditorState) => TransactionSpec | null,
+  ): void => {
+    const view = link.active();
+    const spec = specOf(view.state);
+
+    view.focus();
+
+    if (spec !== null) {
+      view.dispatch(spec);
+      link.drive(view);
+    }
+  };
+
+  const operateHistory = (command: StateCommand): void => {
     const view = link.active();
 
     view.focus();
-    view.dispatch(specOf(view.state));
+
+    if (view === source) {
+      command(source);
+    } else {
+      onOwner(command, pair)();
+    }
+
     link.drive(view);
   };
 
@@ -220,12 +293,33 @@ export const createMarkdownEditor = ({
     source: source.dom,
     wysiwyg: wysiwyg.dom,
     value: () => source.state.sliceDoc(),
+    length: () => source.state.doc.length,
     isChanged: () => !source.state.doc.eq(saved.text),
     markSaved: (text) => {
       saved.text = source.state.toText(text);
     },
+    toggleFormat: (format) => {
+      operate((state) => formatToggle(state, format));
+    },
+    insertLink: (input) => {
+      operate((state) => linkInsertion(state, input));
+    },
+    selectedText: () => {
+      const { state } = link.active();
+      const { from, to } = state.selection.main;
+
+      return state.sliceDoc(from, to);
+    },
     insertBlock: (block) => {
       operate((state) => blockInsertion(state, block));
+    },
+    firstHeading: () => firstHeadingText(source.state),
+    setFirstHeading: (title) => {
+      const spec = firstHeadingChange(source.state, title);
+
+      if (spec !== null) {
+        source.dispatch(spec);
+      }
     },
     moveTo: (position) => {
       operate(({ doc: { length } }) => {
@@ -237,6 +331,9 @@ export const createMarkdownEditor = ({
         };
       });
     },
+    toggleQuote: () => {
+      operate((state) => quoteToggle(state));
+    },
     setSourceWrapping: (isWrapping) => {
       source.dispatch({
         effects: wrapping.reconfigure(
@@ -244,9 +341,23 @@ export const createMarkdownEditor = ({
         ),
       });
     },
+    toggleList: (kind) => {
+      operate((state) => listToggle(state, kind));
+    },
     setDirectives: (next) => {
       wysiwyg.dispatch({ effects: setDirectiveDrawings.of(next) });
     },
+    setHeading: (level) => {
+      operate((state) => headingChange(state, level));
+    },
+    undo: () => {
+      operateHistory(undo);
+    },
+    redo: () => {
+      operateHistory(redo);
+    },
+    canUndo: () => undoDepth(source.state) > 0,
+    canRedo: () => redoDepth(source.state) > 0,
     destroy: () => {
       source.destroy();
       wysiwyg.destroy();

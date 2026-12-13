@@ -26,7 +26,7 @@ export type ModalFooterSlots = {
   end?: ReactNode;
 };
 
-type ModalFooterProps = ModalFooterSlots & {
+type Props = ModalFooterSlots & {
   /** 高さを観測する要素。 */
   ref?: Ref<HTMLDivElement>;
 };
@@ -37,11 +37,7 @@ const isRendered = (node: ReactNode): boolean =>
     : node !== null && node !== undefined && typeof node !== "boolean";
 
 /** 左右を独立して使える、モーダルの下端の帯。 */
-export const ModalFooter = ({
-  start,
-  end,
-  ref,
-}: ModalFooterProps): ReactNode => {
+export const ModalFooter = ({ start, end, ref }: Props): ReactNode => {
   const hasStart = isRendered(start);
   const hasEnd = isRendered(end);
   const isFilled = hasStart || hasEnd;

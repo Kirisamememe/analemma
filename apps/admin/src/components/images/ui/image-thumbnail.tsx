@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { Icon } from "@analemma/ui/primitives/graphics";
 
-type ImageThumbnailProps = {
+type Props = {
   /** 表示する画像の URL。 */
   src: string | undefined;
   /** 画像の alt。 */
@@ -10,10 +10,7 @@ type ImageThumbnailProps = {
 };
 
 /** 一覧で画像を見分けるための小さな画像。 */
-export const ImageThumbnail = ({
-  src,
-  alt,
-}: ImageThumbnailProps): ReactNode => {
+export const ImageThumbnail = ({ src, alt }: Props): ReactNode => {
   return src === undefined ? (
     <Icon name="image-off" />
   ) : (
