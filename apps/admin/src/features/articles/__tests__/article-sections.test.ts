@@ -320,7 +320,7 @@ test("記事の読み込み前は状態のチェックボックスを無効化�
   queryClient.setDefaultOptions({ queries: { retry: false } });
 
   await screen.findByRole("heading", { name: "下書きを読み込めませんでした" });
-  await screen.findByRole("heading", { name: "タグを読み込めませんでした" });
+  await screen.findByText("タグを読み込めませんでした");
   await screen.findByRole("heading", { name: "記事を読み込めませんでした" });
 
   for (const retry of screen.getAllByRole("button", { name: "もう一度試す" })) {

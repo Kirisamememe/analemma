@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 type Props = {
-  /** タグの列。 */
+  /** タグの列か、タグの列を読み込めなかった知らせ。 */
   children: ReactNode;
 };
 

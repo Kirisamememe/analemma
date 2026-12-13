@@ -103,6 +103,20 @@ export const LoadFailed = withServer(() => ({
   "admin/images/list": failedReply,
 }));
 
+/** タグだけを読み込めず、画像は並ぶ一覧。 */
+export const TagsFailed = withServer(() => ({
+  ...tagged(),
+  "admin/tags/list": failedReply,
+}));
+
+/** タグ・枚数・画像のすべてを読み込めない一覧。 */
+export const EverythingFailed = withServer(() => ({
+  ...tagged(),
+  "admin/images/list": failedReply,
+  "admin/images/counts": failedReply,
+  "admin/tags/list": failedReply,
+}));
+
 export const MoreFailed = withServer(() => {
   const { routes } = createImageRoutes(MANY);
 

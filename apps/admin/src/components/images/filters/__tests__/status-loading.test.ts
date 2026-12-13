@@ -10,6 +10,8 @@ afterEach(cleanup);
 
 const statusMessage = "状態を取得中…";
 const conditionsName = "絞り込みの条件";
+const countsFailed = "枚数を読み込めませんでした";
+const tagsFailed = "タグを読み込めませんでした";
 const tags = [{ id: "019b0000-0000-7000-8000-00000000000a", name: "海" }];
 
 const conditions = (): HTMLElement =>
@@ -111,9 +113,7 @@ test("画像だけの読み込みでは状態別の枚数を保ち、集計に�
     defined: false,
   }));
   await user.click(screen.getByRole("button", { name: "海" }));
-  await screen.findByRole("heading", {
-    name: "画像の絞り込み条件を読み込めませんでした",
-  });
+  await screen.findByText(countsFailed);
   expect(screen.queryByText(statusMessage)).toBeNull();
   expect(conditions().textContent).toBe(conditionsName);
 });
@@ -134,7 +134,7 @@ test("初回の集計を再試行する間も同じボタンに focus を保ち�
   act(() => {
     pending.resolve(failure);
   });
-  await screen.findByText("まだ読み込めません。");
+  await screen.findByText("まだ読み込めません");
   expect(screen.getByRole("button", { name: "もう一度試す" })).toBe(retry);
   expect(screen.queryByText(statusMessage)).toBeNull();
 });
@@ -274,9 +274,7 @@ test("状態で絞り込んだまま集計に失敗しても、選んだ状態�
   }));
 
   await user.click(screen.getByRole("button", { name: "海" }));
-  await screen.findByRole("heading", {
-    name: "画像の絞り込み条件を読み込めませんでした",
-  });
+  await screen.findByText(countsFailed);
   expect(conditions().textContent).toContain("非公開 絞り込み中");
 
   await user.click(conditions());
@@ -293,4 +291,34 @@ test("状態で絞り込んだまま集計に失敗しても、選んだ状態�
       new URLSearchParams(history.location.search).get("statuses"),
     ).toBeNull();
   });
+});
+
+test("タグも枚数も読み込めなかったら、タグの列の場所で知らせ、1回の再試行で両方を取り直す", async () => {
+  const server = createImageRoutes({ tags, images: [{ tags }, {}] });
+  const failure = { error: "SERVICE_UNAVAILABLE", defined: false } as const;
+  let failTags = true;
+  server.replyNext("admin/images/counts", () => failure);
+
+  const { queryClient } = renderApp({
+    path: "/images",
+    routes: {
+      ...server.routes,
+      "admin/tags/list": () => {
+        if (!failTags) return server.routes["admin/tags/list"]();
+
+        failTags = false;
+
+        return failure;
+      },
+    },
+  });
+
+  queryClient.setDefaultOptions({ queries: { retry: false } });
+  expect((await screen.findByRole("alert")).textContent).toBe(tagsFailed);
+  expect(screen.queryByText(countsFailed)).toBeNull();
+  expect(screen.queryByRole("button", { name: /^絞り込みの条件/v })).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "もう一度試す" }));
+  await screen.findByRole("button", { name: "海" });
+  expect(conditions().textContent).toBe(`${conditionsName}公開中 2`);
+  expect(screen.queryByRole("alert")).toBeNull();
 });
