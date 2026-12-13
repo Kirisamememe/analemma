@@ -28,6 +28,7 @@ import * as componentsPasskeyNameField from "../components/passkey-name-field.st
 import * as componentsQueryContent from "../components/query-content.stories";
 import * as primitivesAppLogo from "../components/shell/ui/app-logo.stories";
 import * as layoutAppShell from "../components/shell/ui/app-shell.stories";
+import * as componentsShellNavDrawer from "../components/shell/ui/nav/nav-drawer.stories";
 import * as componentsShellNavItem from "../components/shell/ui/nav/nav-item.stories";
 import * as componentsShellNavSelect from "../components/shell/ui/nav/nav-select.stories";
 import * as shellPageContainer from "../components/shell/ui/page-container.stories";
@@ -101,7 +102,6 @@ import * as primitivesSkeleton from "../ui/primitives/graphics/skeleton.stories"
 import * as primitivesSpinner from "../ui/primitives/graphics/spinner.stories";
 import * as primitivesInertScope from "../ui/primitives/inert-scope.stories";
 import * as primitivesLink from "../ui/primitives/navigation/link.stories";
-import * as primitivesNavDrawer from "../ui/primitives/navigation/nav-drawer.stories";
 import * as primitivesNavigationProgress from "../ui/primitives/navigation/navigation-progress.stories";
 import * as primitivesScrollView from "../ui/primitives/navigation/scroll/scroll-view.stories";
 import * as primitivesNotice from "../ui/primitives/notice.stories";
@@ -113,7 +113,8 @@ import * as primitivesOverlayLayer from "../ui/primitives/overlays/overlay-layer
 import * as actionMenu from "../ui/primitives/overlays/popover/action-menu.stories";
 import * as menuButton from "../ui/primitives/overlays/popover/menu-button.stories";
 import * as popover from "../ui/primitives/overlays/popover/popover.stories";
-import * as primitivesSheet from "../ui/primitives/overlays/sheet.stories";
+import * as primitivesSheetFrame from "../ui/primitives/overlays/sheet/sheet-frame.stories";
+import * as primitivesSheet from "../ui/primitives/overlays/sheet/sheet.stories";
 import * as primitivesToast from "../ui/primitives/overlays/toast/toast.stories";
 import * as primitivesTooltip from "../ui/primitives/overlays/tooltip.stories";
 import * as primitivesRefAnchor from "../ui/primitives/ref-anchor.stories";
@@ -244,7 +245,7 @@ const MODULES = {
   "ui/primitives/graphics/skeleton.stories.ts": primitivesSkeleton,
   "ui/primitives/graphics/spinner.stories.ts": primitivesSpinner,
   "ui/primitives/navigation/link.stories.ts": primitivesLink,
-  "ui/primitives/navigation/nav-drawer.stories.tsx": primitivesNavDrawer,
+  "components/shell/ui/nav/nav-drawer.stories.tsx": componentsShellNavDrawer,
   "components/shell/ui/nav/nav-item.stories.tsx": componentsShellNavItem,
   "components/shell/ui/nav/nav-select.stories.tsx": componentsShellNavSelect,
   "ui/primitives/navigation/navigation-progress.stories.ts":
@@ -257,7 +258,8 @@ const MODULES = {
   "ui/primitives/overlays/modal/modal.stories.tsx": primitivesModal,
   "ui/primitives/overlays/focus-scope.stories.tsx": primitivesFocusScope,
   "ui/primitives/overlays/overlay-layer.stories.tsx": primitivesOverlayLayer,
-  "ui/primitives/overlays/sheet.stories.tsx": primitivesSheet,
+  "ui/primitives/overlays/sheet/sheet-frame.stories.tsx": primitivesSheetFrame,
+  "ui/primitives/overlays/sheet/sheet.stories.tsx": primitivesSheet,
   "ui/primitives/overlays/toast/toast.stories.tsx": primitivesToast,
   "ui/primitives/overlays/tooltip.stories.tsx": primitivesTooltip,
   "ui/specimens/colors.stories.ts": specimensColors,

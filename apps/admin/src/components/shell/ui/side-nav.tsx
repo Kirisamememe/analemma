@@ -2,10 +2,10 @@ import { type ReactNode, useState } from "react";
 
 import { HStack, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
-import { NavDrawer } from "@analemma/ui/primitives/navigation";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 
 import { AppLogo } from "./app-logo";
+import { NavDrawer } from "./nav/nav-drawer";
 import { SideNavContent, type SideNavContentProps } from "./side-nav-content";
 
 /** ナビに渡す値。 */
@@ -47,12 +47,12 @@ export const SideNav = ({
       <VStack
         as="aside"
         className={[
-          "sticky top-0 hidden h-dvh w-sidebar shrink-0 overflow-y-auto",
+          "sticky top-0 hidden h-dvh w-60 shrink-0 overflow-y-auto",
           "sm:flex",
         ]}
         gap={0}
       >
-        <HStack className="h-nav-bar shrink-0 px-4" gap={0} wrap={false}>
+        <HStack className="h-14 shrink-0 px-4" gap={0} wrap={false}>
           {heading}
         </HStack>
         <SideNavContent footer={footer} groups={groups} label={label} />
@@ -64,7 +64,7 @@ export const SideNav = ({
           "after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:separator-b",
         )}
       >
-        <HStack className="h-nav-bar px-3" gap={2} wrap={false}>
+        <HStack className="h-14 px-3" gap={2} wrap={false}>
           <NavDrawer
             heading={heading}
             isOpen={isOpen}
