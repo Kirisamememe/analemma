@@ -57,6 +57,8 @@ export type MarkdownEditorOptions = {
   readonly wrapsSource?: boolean;
   /** 両方のエディタの下の端に重ねて、本文を覆う要素を返す関数。 */
   readonly coveredBottom?: () => Element | null;
+  /** エディタの見た目の style 要素に付ける、CSP の nonce。 */
+  readonly cspNonce?: string;
 };
 
 /** 本文のエディタ。 */
@@ -189,12 +191,14 @@ const coveredBottomOf = (
 /** ソースエディタと WYSIWYG エディタを作り、本文の変更を送り合わせる。 */
 export const createMarkdownEditor = ({
   coveredBottom,
+  cspNonce = "",
   directives = [],
   doc,
   onChange,
   wrapsSource = true,
 }: MarkdownEditorOptions): MarkdownEditor => {
   const covered = coveredBottomOf(coveredBottom);
+  const nonce = EditorView.cspNonce.of(cspNonce);
   const wrapping = new Compartment();
   const pair = (): Pair => ({ owner: source, follower: wysiwyg });
   const link = cursorLink((): Views => ({ source, wysiwyg }));
@@ -212,6 +216,7 @@ export const createMarkdownEditor = ({
         sourceSyntax,
         sourceTheme,
         covered,
+        nonce,
       ],
     }),
     dispatchTransactions: (transactions, view) => {
@@ -243,6 +248,7 @@ export const createMarkdownEditor = ({
         link.wysiwyg,
         wysiwygTheme,
         covered,
+        nonce,
       ],
     }),
     dispatchTransactions: (transactions, view) => {

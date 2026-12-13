@@ -345,6 +345,12 @@ server の判断は `apps/server/src/features/auth/DECISIONS.md` にある。
 - **ログインの最中に、ほかの管理用 API を呼ばない**:期限を延ばした応答と、ログインし直した応答が逆の順で届くと、新しい Cookie が古い token で上書きされうる。server では防がないので、ログインの最中に、期限を延ばしうるリクエストを送らない。管理画面では、gate(`src/features/auth/create-auth-gate.ts`)が守る。ログインと登録用 URL からの登録は、送っている管理用 API が終わるのを待ってから始め、その最中の管理用 API(`/api/admin/` へのリクエスト)は、終わるまで待ってから送る。ログインの画面で履歴を進めて、ログインした後の画面のセッションの確認が走っても、ログインを追い越さない(Codex のレビューで見つかった)。
 - **登録用 URL の画面**:最初の登録と復旧は、server のコマンドが出す登録用 URL で行う。token を `#` の後ろに置くのは、server のアクセスログや Referer に残さないため。画面は、token を読んで options を取り、パスキーを作らせて登録する。
 
+## server の CSP に合わせること
+
+server が外部用のポートで管理画面を配るときの CSP(`apps/server/DECISIONS.md`)は、Storybook と Vite の開発のサーバーには付かない。server がビルドを配ったときにだけ効くので、守ることをここに書く。
+
+- **style 要素を足すライブラリには nonce を渡す**:CSP は、nonce の無い style 要素を止める。server は、応答ごとの nonce を `<meta name="csp-nonce">` に差し込むので、`src/app/csp-nonce.ts` で読む。React Aria は、この meta を自分で読む。本文のエディタ(CodeMirror)は読まないので、routes/ がエディタを開くとき(`src/routes/articles/open-markdown-editor.ts`)に渡す。渡さないと、エディタの見た目がすべて外れる。nonce が style 要素に付くことを、テスト(`src/routes/articles/__tests__/open-markdown-editor.test.ts`)で確かめる。
+
 ## 再レンダリングの期待
 
 - 再レンダリングが害になるのは、頻繁に変わる state(入力・進捗・pointer の動きなど)か、件数に比例して増える部品が、関係の無い範囲を巻き込むとき。小さな子孫を操作しただけで祖先や兄弟まで再レンダリングすると、件数が増えた画面で入力が遅れる。
