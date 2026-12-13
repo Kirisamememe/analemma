@@ -48,7 +48,9 @@ type Props = PopoverOpenState & {
   dark?: boolean;
   /** パネルの中身。 */
   children: ReactNode;
-  /** 外から足すクラス名。 */
+  /** パネルに足すクラス名。 */
+  panelClassName?: ClassName | undefined;
+  /** 中身に足すクラス名。 */
   className?: ClassName | undefined;
 };
 
@@ -64,6 +66,7 @@ export const Popover = ({
   isOpen,
   onOpenChange,
   children,
+  panelClassName,
   className,
 }: Props): ReactNode => {
   const state = {
@@ -75,7 +78,7 @@ export const Popover = ({
     <DialogTrigger defaultOpen={defaultOpen} {...state}>
       {trigger}
       <PopoverPanel
-        className={className}
+        className={panelClassName}
         dark={dark}
         placement={placement}
         shouldFlip={shouldFlip}
@@ -84,7 +87,7 @@ export const Popover = ({
         {(isExiting) => (
           <Dialog
             aria-label={label}
-            className={dialogStyle()}
+            className={dialogStyle({ className })}
             inert={isExiting}
           >
             {children}

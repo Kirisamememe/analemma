@@ -5,16 +5,19 @@ import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 
 const link = tv({
-  base: "min-w-0 rounded-xs outline-hidden is-focus-shown:focus-ring",
+  base: "rounded-xs outline-hidden is-focus-shown:focus-ring",
   variants: {
     variant: {
       inline: "text-fg underline underline-offset-2 is-hovered:decoration-2",
       block: "group block rounded-control transition is-pressed:state-pressed",
       stretched: [
-        "inline-flex max-w-full text-fg underline-offset-2 is-hovered:underline",
+        "inline-flex max-w-full min-w-0 text-fg underline-offset-2 is-hovered:underline",
         "after:absolute after:inset-0 after:rounded-control",
       ],
       none: "",
+    },
+    shrink: {
+      true: "max-w-full min-w-0",
     },
   },
 });
@@ -40,6 +43,8 @@ export type LinkProps = {
   };
   /** リンクの見た目の種類。 */
   variant?: "inline" | "block" | "stretched" | "none";
+  /** 横並びの中で中身より狭く縮められるか。 */
+  shrink?: boolean;
   /** リンクの中身(文言か、包む中身)。 */
   children: ReactNode;
   /** リンクの要素(focus を移すときに使う)。 */
@@ -57,6 +62,7 @@ export const Link = ({
   "aria-describedby": describedBy,
   "aria-current": ariaCurrent,
   variant = "inline",
+  shrink = false,
   children,
   ref,
   className,
@@ -87,6 +93,7 @@ export const Link = ({
         aria-label={ariaLabel}
         className={link({
           variant,
+          shrink,
           className: [
             navigation.disabled
               ? "focus-visible:focus-ring"
@@ -121,7 +128,7 @@ export const Link = ({
   return (
     <AriaLink
       {...aria}
-      className={link({ variant, className })}
+      className={link({ variant, shrink, className })}
       href={href}
       ref={ref}
     >

@@ -50,8 +50,9 @@ export const UploadImageStatus = ({
       <HStack align="center" gap={2} wrap={false}>
         {upload.imageId ? (
           <Link
-            className="inline-flex max-w-full items-center gap-1 text-fg is-hovered:underline"
+            className="inline-flex items-center gap-1 text-fg is-hovered:underline"
             href={imageHref(upload.imageId)}
+            shrink
             variant="none"
           >
             <Text as="span" truncate variant="label">
