@@ -1,12 +1,9 @@
 import { type ReactNode, useRef, useState } from "react";
 
-import { Cluster, Text } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
-import {
-  Dialog,
-  useFailureToast,
-  useShowToast,
-} from "@analemma/ui/primitives/overlays";
+import { Dialog, useToast } from "@analemma/ui/primitives/overlays";
+import { Text } from "@analemma/ui/typography";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
@@ -18,7 +15,7 @@ import {
 import { useTranslate } from "@/i18n/use-translate";
 
 /** ページモジュールを削除するボタンに渡す値。 */
-type DeletePageModuleProps = {
+type Props = {
   /** 削除するページモジュール。 */
   page: Pick<PageModuleSummary, "id" | "title">;
   /** 削除できたときに呼ぶ関数。 */
@@ -35,10 +32,10 @@ export const DeletePageModule = ({
   onDeleted,
   onOpenChange,
   isDisabled = false,
-}: DeletePageModuleProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
-  const showToast = useShowToast();
-  const failure = useFailureToast();
+  const toast = useToast();
+  const failureToastId = `delete-page-module:${page.id}`;
   const { refresh } = useApiCache();
   const { api } = useAppContext();
   const [isOpen, setIsOpen] = useState(false);
@@ -50,18 +47,26 @@ export const DeletePageModule = ({
       await refresh(PAGE_MODULES_QUERY_KEY); // 一覧に戻ったとき、消したページを出さない
 
       if (_tag === "Deleted") {
-        showToast({
+        toast.show({
           tone: "success",
           message: t("pageModules.deleted", { title: page.title }),
         });
 
         if (trigger.current !== null) onDeleted(); // 画面を閉じていたら、移った先の画面から動かさない
       } else {
-        failure.show(t("pageModuleEditor.pageGone"));
+        toast.show({
+          id: failureToastId,
+          tone: "danger",
+          message: t("pageModuleEditor.pageGone"),
+        });
       }
     },
     onError: () => {
-      failure.show(t("pageModules.deleteFailed"));
+      toast.show({
+        id: failureToastId,
+        tone: "danger",
+        message: t("pageModules.deleteFailed"),
+      });
       void refresh(PAGE_MODULES_QUERY_KEY); // 削除できてから応答だけが失敗したときも、一覧を合わせる
     },
   });
@@ -73,7 +78,7 @@ export const DeletePageModule = ({
   };
 
   const close = (): void => {
-    failure.close();
+    toast.close(failureToastId);
     setIsOpen(false);
     onOpenChange?.(false);
   };
@@ -81,7 +86,7 @@ export const DeletePageModule = ({
   const submit = (): void => {
     if (!isOpen) return; // 閉じ始めた後に遅れて届いた押下では送らない
 
-    failure.close();
+    toast.close(failureToastId);
     deleting.mutate();
   };
 
@@ -103,7 +108,7 @@ export const DeletePageModule = ({
         title={t("pageModules.deleteTitle", { title: page.title })}
       >
         <Text>{t("pageModules.deleteDescription")}</Text>
-        <Cluster gap={2} justify="end">
+        <HStack gap={2} justify="end">
           <Button isDisabled={deleting.isPending} onPress={close}>
             {t("pageModules.cancel")}
           </Button>
@@ -116,7 +121,7 @@ export const DeletePageModule = ({
           >
             {t("pageModules.delete")}
           </Button>
-        </Cluster>
+        </HStack>
       </Dialog>
     </>
   );

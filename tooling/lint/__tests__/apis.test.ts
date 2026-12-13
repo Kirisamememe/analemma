@@ -31,6 +31,16 @@ describe("使える API と書き方", () => {
       rule: "eslint(no-restricted-imports)",
     },
     {
+      label: "管理画面の components での Dexie の import",
+      file: "apps/admin/src/components/uses-dexie.ts",
+      rule: "eslint(no-restricted-imports)",
+    },
+    {
+      label: "管理画面の画面のコードでの Dexie の import",
+      file: "apps/admin/src/routes/uses-dexie.ts",
+      rule: "eslint(no-restricted-imports)",
+    },
+    {
       label: "管理画面の画面のコードでの lucide-react の import",
       file: "apps/admin/src/routes/uses-lucide.tsx",
       rule: "eslint(no-restricted-imports)",
@@ -315,6 +325,20 @@ describe("ui の package の import", () => {
   });
 });
 
+describe("管理画面の local-store の import", () => {
+  test("local-store の、Dexie の import を通すこと", () => {
+    const { diagnostics } = lintFixture(
+      "valid/apps/admin/src/local-store/database.ts",
+    );
+
+    expect(
+      diagnostics.filter(
+        ({ code }) => code === "eslint(no-restricted-imports)",
+      ),
+    ).toEqual([]);
+  });
+});
+
 describe("失敗を受け止める場所", () => {
   test("server の feature での try/catch と `.catch()` に、1件ずつ診断を出すこと", () => {
     const result = lintFixture(
@@ -326,5 +350,52 @@ describe("失敗を受け止める場所", () => {
         (rule) => rule === "project(no-catch-outside-entry)",
       ),
     ).toHaveLength(2);
+  });
+});
+
+describe("zod 3 の古い書き方禁止", () => {
+  test("zod 3 の書き方に、1件ずつ診断を出すこと", () => {
+    const { diagnostics } = lintFixture("invalid/syntax/zod-v3.ts");
+
+    expect(
+      diagnostics
+        .filter(({ code }) => code === "project(no-zod-v3-syntax)")
+        .map(({ line }) => line)
+        .toSorted((left, right) => left - right),
+    ).toEqual([8, 9, 10, 11, 12, 14, 19, 20, 24, 25, 33, 34, 35]);
+  });
+
+  test("zod 4 の書き方と zod 以外の同名メソッドには診断を出さないこと", () => {
+    const { diagnostics } = lintFixture("valid/syntax/zod-v4.ts");
+
+    expect(
+      diagnostics.filter(({ code }) => code === "project(no-zod-v3-syntax)"),
+    ).toEqual([]);
+  });
+});
+
+describe("1ファイル1 procedure", () => {
+  test("同じファイルに procedure を複数置くと、2つ目以降(.use 経由を含む)に診断を出すこと", () => {
+    const { diagnostics } = lintFixture(
+      "invalid/apps/server/src/features/posts/two-procedures.ts",
+    );
+
+    expect(
+      diagnostics
+        .filter(({ code }) => code === "project(one-procedure-per-file)")
+        .map(({ line }) => line),
+    ).toEqual([11, 16]);
+  });
+
+  test("1つだけの procedure には診断を出さないこと", () => {
+    const { diagnostics } = lintFixture(
+      "valid/apps/server/src/features/posts/one-procedure.ts",
+    );
+
+    expect(
+      diagnostics.filter(
+        ({ code }) => code === "project(one-procedure-per-file)",
+      ),
+    ).toEqual([]);
   });
 });

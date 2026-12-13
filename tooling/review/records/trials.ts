@@ -1,4 +1,4 @@
-import type { Perspective } from "../perspectives";
+import type { Perspective, Reviewer } from "../perspectives";
 
 /** 試行が終わった理由。 */
 export type EndReason =
@@ -26,10 +26,10 @@ export type TrialRecord = {
   /** 同じ回の中での試行の番号。 */
   readonly trial: number;
   /** レビューを流したもの。 */
-  readonly runner: "codex" | "cursor" | "agy";
+  readonly runner: Reviewer["runner"];
   /** 実際に使ったモデルの ID。 */
   readonly model: string;
-  /** Codex の reasoning effort。 */
+  /** Codex や Claude Code の reasoning effort。 */
   readonly effort?: string | undefined;
   /** 比べる元。 */
   readonly base: {

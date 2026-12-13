@@ -1,0 +1,212 @@
+import type { ReactNode, Ref } from "react";
+
+import {
+  GAP_VARIANTS,
+  GAP_X_VARIANTS,
+  GAP_Y_VARIANTS,
+  type Space,
+} from "@analemma/ui/layout/space";
+import type { ClassName } from "@analemma/ui/merge";
+import { tv } from "@analemma/ui/tv";
+
+const hStack = tv({
+  base: "min-w-0",
+  variants: {
+    inline: { true: "inline-flex", false: "flex" },
+    wrap: { true: "flex-wrap", false: "flex-nowrap" },
+    gap: GAP_VARIANTS,
+    gapX: GAP_X_VARIANTS,
+    gapY: GAP_Y_VARIANTS,
+    justify: {
+      start: "justify-start",
+      center: "justify-center",
+      end: "justify-end",
+      between: "justify-between",
+    },
+    align: {
+      center: "items-center",
+      start: "items-start",
+      end: "items-end",
+      baseline: "items-baseline",
+      stretch: "items-stretch",
+    },
+  },
+});
+
+type HStackElement =
+  | {
+      /** 箱にする要素。 */
+      as?: "div" | undefined;
+      /** 箱の要素の参照。 */
+      ref?: Ref<HTMLDivElement> | undefined;
+    }
+  | {
+      /** 箱にする要素。 */
+      as: "span";
+      /** 箱の要素の参照。 */
+      ref?: Ref<HTMLSpanElement> | undefined;
+    }
+  | {
+      /** 箱にする要素。 */
+      as: "ul";
+      /** 箱の要素の参照。 */
+      ref?: Ref<HTMLUListElement> | undefined;
+    }
+  | {
+      /** 箱にする要素。 */
+      as: "ol";
+      /** 箱の要素の参照。 */
+      ref?: Ref<HTMLOListElement> | undefined;
+    }
+  | {
+      /** 箱にする要素。 */
+      as: "li";
+      /** 箱の要素の参照。 */
+      ref?: Ref<HTMLLIElement> | undefined;
+    }
+  | {
+      /** 箱にする要素。 */
+      as: "fieldset";
+      /** 箱の要素の参照。 */
+      ref?: Ref<HTMLFieldSetElement> | undefined;
+    }
+  | {
+      /** 箱にする要素。 */
+      as: "article" | "figcaption" | "header" | "section";
+      /** 箱の要素の参照。 */
+      ref?: Ref<HTMLElement> | undefined;
+    };
+
+/** 横に並べる箱に渡す値。 */
+type Props = HStackElement & {
+  /** 子の間の空き。 */
+  gap?: Space;
+  /** 子の横の空き。 */
+  gapX?: Space | undefined;
+  /** 子の縦の空き。 */
+  gapY?: Space | undefined;
+  /** 子の横の寄せ方。 */
+  justify?: "start" | "center" | "end" | "between";
+  /** 子の縦の揃え方。 */
+  align?: "center" | "start" | "end" | "baseline" | "stretch";
+  /** 入りきらない子を折り返すか。 */
+  wrap?: boolean;
+  /** インラインの箱にするか。 */
+  inline?: boolean;
+  /** 要素の ID。 */
+  id?: string | undefined;
+  /** 更新中か。 */
+  "aria-busy"?: boolean | undefined;
+  /** 読み上げから隠すか。 */
+  "aria-hidden"?: boolean | undefined;
+  /** 箱のアクセシブルな名前。 */
+  "aria-label"?: string | undefined;
+  /** 呼び出し元が足す class。 */
+  className?: ClassName | undefined;
+  /** 並べる子。 */
+  children: ReactNode;
+};
+
+/** 子を横に並べる箱。 */
+export const HStack = ({
+  as,
+  ref,
+  gap,
+  gapX,
+  gapY,
+  justify = "start",
+  align = "center",
+  wrap = true,
+  inline = false,
+  id,
+  "aria-busy": ariaBusy,
+  "aria-hidden": ariaHidden,
+  "aria-label": ariaLabel,
+  className,
+  children,
+}: Props): ReactNode => {
+  const resolvedGap =
+    gap ?? (gapX === undefined && gapY === undefined ? 2 : undefined);
+
+  const attributes = {
+    id,
+    "aria-busy": ariaBusy,
+    "aria-hidden": ariaHidden,
+    "aria-label": ariaLabel,
+  };
+
+  const variants = {
+    inline,
+    gap: resolvedGap,
+    gapX,
+    gapY,
+    justify,
+    align,
+    wrap,
+    className,
+  };
+
+  switch (as) {
+    case undefined:
+    case "div":
+      return (
+        <div {...attributes} className={hStack(variants)} ref={ref}>
+          {children}
+        </div>
+      );
+    case "span":
+      return (
+        <span {...attributes} className={hStack(variants)} ref={ref}>
+          {children}
+        </span>
+      );
+    case "ul":
+      return (
+        <ul {...attributes} className={hStack(variants)} ref={ref}>
+          {children}
+        </ul>
+      );
+    case "ol":
+      return (
+        <ol {...attributes} className={hStack(variants)} ref={ref}>
+          {children}
+        </ol>
+      );
+    case "li":
+      return (
+        <li {...attributes} className={hStack(variants)} ref={ref}>
+          {children}
+        </li>
+      );
+    case "fieldset":
+      return (
+        <fieldset {...attributes} className={hStack(variants)} ref={ref}>
+          {children}
+        </fieldset>
+      );
+    case "article":
+      return (
+        <article {...attributes} className={hStack(variants)} ref={ref}>
+          {children}
+        </article>
+      );
+    case "figcaption":
+      return (
+        <figcaption {...attributes} className={hStack(variants)} ref={ref}>
+          {children}
+        </figcaption>
+      );
+    case "header":
+      return (
+        <header {...attributes} className={hStack(variants)} ref={ref}>
+          {children}
+        </header>
+      );
+    case "section":
+      return (
+        <section {...attributes} className={hStack(variants)} ref={ref}>
+          {children}
+        </section>
+      );
+  }
+};

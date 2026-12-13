@@ -1,18 +1,13 @@
 import type { ReactNode } from "react";
 
-import { tv } from "@analemma/ui/tv";
+import { merge } from "@analemma/ui/merge";
 
 import type { CoverSource } from "./logic/cover-source";
 
-const coverImage = tv({
-  base: "object-cover",
-  variants: {
-    place: {
-      card: "h-40 w-60 rounded-xs",
-      row: "size-full",
-    },
-  },
-});
+const placeClassNames = {
+  card: "h-40 w-60 rounded-xs",
+  row: "size-full",
+} as const;
 
 const SIZES = { card: "15rem", row: "5rem" } as const; // 出す枠の幅の最大
 
@@ -27,7 +22,7 @@ type Props = {
 export const CoverImage = ({ source, place }: Props): ReactNode => (
   <img
     alt=""
-    className={coverImage({ place })}
+    className={merge("object-cover", placeClassNames[place])}
     decoding="async"
     height={source.smallest.height}
     loading="lazy"

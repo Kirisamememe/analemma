@@ -1,19 +1,12 @@
 import type { ReactNode, Ref } from "react";
 
+import { Center, HStack, ZStack } from "@analemma/ui/layout";
+import { merge } from "@analemma/ui/merge";
+import { Announcement } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
-import { tv } from "@analemma/ui/tv";
 
 import { useTranslate } from "@/i18n/use-translate";
-
-const face = tv({
-  base: "col-start-1 row-start-1 flex items-center justify-center gap-2",
-  variants: {
-    shown: {
-      false: "invisible",
-    },
-  },
-});
 
 const ANNOUNCEMENTS = {
   Copied: "deployTokens.copied",
@@ -21,7 +14,7 @@ const ANNOUNCEMENTS = {
 } as const;
 
 /** コピーのボタンに渡す値。 */
-type CopyButtonProps = {
+type Props = {
   /** ボタンで返す、コピーした結果。 */
   result: "Copied" | "Failed" | undefined;
   /** 押したときに呼ぶ関数。 */
@@ -31,40 +24,50 @@ type CopyButtonProps = {
 };
 
 /** コピーした結果を文言とアイコンで返す、トークンのコピーのボタン。 */
-export const CopyButton = ({
-  result,
-  onPress,
-  ref,
-}: CopyButtonProps): ReactNode => {
+export const CopyButton = ({ result, onPress, ref }: Props): ReactNode => {
   const t = useTranslate();
-  const isCopied = result === "Copied";
+  const hidesIdle = result !== undefined;
+  const hidesCopied = result !== "Copied";
+  const hidesFailed = result !== "Failed";
 
   return (
     <>
       <Button onPress={onPress} ref={ref ?? null} tone="primary">
-        <span className="grid">
-          <span
-            aria-hidden={result !== undefined}
-            className={face({ shown: result === undefined })}
+        <ZStack as="span">
+          <Center
+            aria-hidden={hidesIdle}
+            as="span"
+            className={merge(hidesIdle && "invisible")}
           >
             {t("deployTokens.copy")}
-          </span>
-          <span aria-hidden={!isCopied} className={face({ shown: isCopied })}>
+          </Center>
+          <HStack
+            as="span"
+            aria-hidden={hidesCopied}
+            className={merge(hidesCopied && "invisible")}
+            gap={2}
+            justify="center"
+            wrap={false}
+          >
             <Icon name="check" />
             {t("deployTokens.copiedLabel")}
-          </span>
-          <span
-            aria-hidden={result !== "Failed"}
-            className={face({ shown: result === "Failed" })}
+          </HStack>
+          <HStack
+            as="span"
+            aria-hidden={hidesFailed}
+            className={merge(hidesFailed && "invisible")}
+            gap={2}
+            justify="center"
+            wrap={false}
           >
             <Icon name="circle-alert" />
             {t("deployTokens.copyFailedLabel")}
-          </span>
-        </span>
+          </HStack>
+        </ZStack>
       </Button>
-      <output className="sr-only">
+      <Announcement>
         {result !== undefined && t(ANNOUNCEMENTS[result])}
-      </output>
+      </Announcement>
     </>
   );
 };

@@ -145,6 +145,7 @@ auth の feature が持つテーブルは、`admin_user`・`passkey`・`session`
 - 操作のリクエストに、再認証の資格情報(`assertion`)を一緒に送らせる。再認証の結果をセッションに覚えないので、1つの再認証で操作できるのは1回だけで、再認証と操作の間に別の操作を挟めない。
 - 再認証が通らなければ `REAUTHENTICATION_FAILED` を返し、logger に、求めた procedure と理由を書く。
 - 操作と同じトランザクションの中で、管理者の行のロックを取り、求めたセッションがまだあることを、行の共有ロック(`FOR SHARE`)を取って確かめる。確かめている間にログアウトなどでセッションが消されていたら、操作せずに `UNAUTHORIZED` を返す。再認証に使ったパスキーの `signCount` と使った日時も書き、そのパスキーが消されていたら `REAUTHENTICATION_FAILED` を返す。
+  - 再認証の内部データとトランザクション内のロック・使用記録は `current-session/reauthenticate.ts` の `reauthenticate` と `withReauthenticatedTransaction` に閉じ込め、呼び出し側の feature(`deploy-tokens` 等)から auth の内部 query を直接呼ばない。コールバック内で想定内の失敗(`Duplicate`・`NotFound`・`LastPasskey`)は throw せず値として返すことで、再認証に使ったパスキーの記録がロールバックされずに確定する。
 - 再認証に使ったパスキー自身も消せる(ほかに1つ残れば)。
 
 ## パスキーの管理(`passkeys/`)

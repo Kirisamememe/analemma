@@ -1,16 +1,14 @@
 import { expect, test } from "bun:test";
 
-import { ARTICLE_OPENING_MAX_LENGTH } from "@analemma/contract";
-
 import {
   type ArticleRow,
   isPublished,
 } from "@/features/articles/queries/articles.query";
 import {
   toArticleDetail,
-  toArticleDraft,
-  toArticleListItem,
   toArticleSummary,
+  toDraftArticleDetail,
+  toListedArticleSummary,
 } from "@/features/articles/to-article";
 
 const baseRow: ArticleRow = {
@@ -76,6 +74,34 @@ test("toArticleSummary は本文を除き、公開状態・日時・タグを co
   expect(unpublished.publishedAt).toBe("2026-12-01T02:00:00.000Z");
 });
 
+test("下書きの要約は、slug・タイトル・日時が無ければ null を返すこと", () => {
+  expect(
+    toArticleSummary(
+      { ...baseRow, slug: null, title: null, datetime: null },
+      [],
+    ),
+  ).toMatchObject({ status: "draft", slug: null, title: null, datetime: null });
+});
+
+test("公開中・非公開の要約は、下書きの行と、slug・タイトル・日時の無い行を拒むこと", () => {
+  const listed = {
+    ...baseRow,
+    status: "unpublished" as const,
+    publishedAt: null,
+  };
+
+  expect(toListedArticleSummary(listed, []).status).toBe("unpublished");
+
+  for (const row of [
+    baseRow,
+    { ...listed, slug: null },
+    { ...listed, title: null },
+    { ...listed, datetime: null },
+  ]) {
+    expect(() => toListedArticleSummary(row, [])).toThrow();
+  }
+});
+
 test("toArticleDetail は本文とタグを含む記事の形を返すこと", () => {
   const detail = toArticleDetail(baseRow, sampleTags);
 
@@ -85,75 +111,19 @@ test("toArticleDetail は本文とタグを含む記事の形を返すこと", (
   });
 });
 
-test("toArticleListItem はカバーを幅の昇順で付け、画像が無いとき null にし、下書きを拒むこと", () => {
-  const coverId = baseRow.coverImageId ?? "";
+test("toDraftArticleDetail は下書きを本文とタグを含む形で返し、下書きでない行を拒むこと", () => {
+  const incomplete = { ...baseRow, slug: null, title: null, datetime: null };
 
-  const covers = new Map([
-    [
-      coverId,
-      [
-        { imageId: coverId, width: 1280, height: 960, fileKey: "large.avif" },
-        { imageId: coverId, width: 640, height: 480, fileKey: "small.avif" },
-      ],
-    ],
-  ]);
-
-  const published = {
-    ...baseRow,
-    status: "published" as const,
-    publishedAt: new Date("2026-12-01T02:00:00.000Z"),
-  };
-
-  expect(toArticleListItem(published, { tags: sampleTags, covers })).toEqual({
-    ...toArticleSummary(published, sampleTags),
-    status: "published",
-    cover: {
-      id: coverId,
-      deliveryImages: [
-        { width: 640, height: 480, url: `/media/${coverId}/640.avif` },
-        { width: 1280, height: 960, url: `/media/${coverId}/1280.avif` },
-      ],
-    },
-  });
-
-  expect(
-    toArticleListItem(published, { tags: sampleTags, covers: new Map() }).cover,
-  ).toBeNull();
-  expect(() =>
-    toArticleListItem(baseRow, { tags: sampleTags, covers }),
-  ).toThrow();
-});
-
-test("toArticleDraft は下書きのプロパティと本文の書き出しを返し、160文字境界のサロゲートペアを壊さないこと", () => {
-  expect(
-    toArticleDraft(baseRow, { tags: sampleTags, covers: new Map() }),
-  ).toEqual({
-    id: baseRow.id,
-    title: baseRow.title,
-    updatedAt: "2026-12-01T01:00:00.000Z",
+  expect(toDraftArticleDetail(incomplete, sampleTags)).toMatchObject({
+    status: "draft",
+    slug: null,
+    title: null,
+    datetime: null,
     tags: sampleTags,
-    cover: null,
-    opening: "見出し 本文",
+    body: baseRow.body,
   });
 
-  const longOpening = toArticleDraft(
-    { ...baseRow, body: "あ".repeat(ARTICLE_OPENING_MAX_LENGTH + 20) },
-    { tags: [], covers: new Map() },
-  ).opening;
-
-  expect(longOpening).toBe("あ".repeat(ARTICLE_OPENING_MAX_LENGTH));
-
-  const boundaryOpening = toArticleDraft(
-    {
-      ...baseRow,
-      body: `${"あ".repeat(ARTICLE_OPENING_MAX_LENGTH - 1)}🌅後ろ`,
-    },
-    { tags: [], covers: new Map() },
-  ).opening;
-
-  expect(boundaryOpening).toBe("あ".repeat(ARTICLE_OPENING_MAX_LENGTH - 1));
-  expect(boundaryOpening.isWellFormed()).toBe(true);
-  expect(boundaryOpening.length).toBeLessThanOrEqual(
-    ARTICLE_OPENING_MAX_LENGTH,
-  );
+  for (const status of ["published", "unpublished"] as const) {
+    expect(() => toDraftArticleDetail({ ...baseRow, status }, [])).toThrow();
+  }
 });

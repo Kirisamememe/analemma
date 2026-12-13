@@ -1,9 +1,10 @@
 import { type ReactNode, useRef } from "react";
 
-import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
-import { Popover, useFailureToast } from "@analemma/ui/primitives/overlays";
+import { Popover, useToast } from "@analemma/ui/primitives/overlays";
+import { Text } from "@analemma/ui/typography";
 
 import {
   changeImageTag,
@@ -36,7 +37,7 @@ type Target =
     >;
 
 /** 画像のタグを選ぶ欄に渡す値。 */
-type EditorProps = {
+type Props = {
   /** 変更する画像か、アップロード中の入力の保管先。 */
   target: Target;
   /** この画像のタグ。 */
@@ -62,12 +63,14 @@ export const ImageTagEditor = ({
   target,
   selected,
   isReadOnly = false,
-}: EditorProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const add = useRef<HTMLButtonElement>(null);
   const { api } = useAppContext();
   const cache = useApiCache();
-  const failure = useFailureToast();
+  const toast = useToast();
+
+  const failureToastId = `image-tag-editor:${"imageId" in target ? target.imageId : "draft"}`;
 
   const query = useApiQuery({
     key: tagsQueryKey(),
@@ -118,25 +121,33 @@ export const ImageTagEditor = ({
       return undefined;
     },
     onSuccess: async (error, action) => {
-      if (error !== undefined) failure.show(t(error));
-      else if ("name" in action) action.onAssigned();
+      if (error !== undefined) {
+        toast.show({
+          id: failureToastId,
+          tone: "danger",
+          message: t(error),
+        });
+      } else if ("name" in action) action.onAssigned();
 
       if ("imageId" in target || "name" in action) {
         await invalidateTags(cache);
       }
     },
     onError: () => {
-      failure.show(t("imageTagEditor.changeFailed"));
+      toast.show({
+        id: failureToastId,
+        tone: "danger",
+        message: t("imageTagEditor.changeFailed"),
+      });
       void invalidateTags(cache);
     },
   });
 
-  const { close } = failure;
   const { mutate } = edit;
   const changeDraft = "changeDraft" in target ? target.changeDraft : undefined;
 
   const change = (tag: AttachedTag, attach: boolean): void => {
-    close();
+    toast.close(failureToastId);
 
     if (changeDraft) changeDraft(tag, attach);
     else mutate({ tag, assigned: attach });
@@ -158,7 +169,7 @@ export const ImageTagEditor = ({
           isDisabled={disabled}
           onChange={change}
           onCreate={(name, onAssigned) => {
-            failure.close();
+            toast.close(failureToastId);
             edit.mutate({ name, onAssigned });
           }}
         />
@@ -180,9 +191,9 @@ export const ImageTagEditor = ({
   );
 
   return (
-    <Stack gap={2}>
+    <VStack gap={2}>
       <Text variant="label">{t("imageTagEditor.label")}</Text>
-      <Cluster align="start" gap={2}>
+      <HStack align="start" gap={2}>
         <Popover
           dark={"imageId" in target}
           label={t("imageTagEditor.title")}
@@ -206,7 +217,7 @@ export const ImageTagEditor = ({
             onRemove={change}
           />
         ))}
-      </Cluster>
-    </Stack>
+      </HStack>
+    </VStack>
   );
 };

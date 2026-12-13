@@ -1,12 +1,9 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Text } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
-import {
-  Dialog,
-  useFailureToast,
-  useShowToast,
-} from "@analemma/ui/primitives/overlays";
+import { Dialog, useToast } from "@analemma/ui/primitives/overlays";
+import { Text } from "@analemma/ui/typography";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
@@ -38,6 +35,8 @@ type Props = {
   onClose: () => void;
 };
 
+const FAILURE_TOAST_ID = "edit-tag";
+
 /** タグの作成・改名と、未使用タグの削除を確かめる Dialog。 */
 export const EditTagDialog = ({
   edit,
@@ -48,11 +47,10 @@ export const EditTagDialog = ({
   const t = useTranslate();
   const { api } = useAppContext();
   const cache = useApiCache();
-  const failure = useFailureToast();
-  const showToast = useShowToast();
+  const toast = useToast();
 
   const close = (): void => {
-    failure.close();
+    toast.close(FAILURE_TOAST_ID);
     onClose();
   };
 
@@ -63,25 +61,33 @@ export const EditTagDialog = ({
 
       if (result._tag === "Succeeded") {
         close();
-        showToast({
+        toast.show({
           tone: "success",
           message: t(SUCCEEDED[change.kind], { name: change.name }),
         });
       } else if (result.code === "NAME_TAKEN") {
-        failure.show(t(FAILURES[result.code]));
+        toast.show({
+          id: FAILURE_TOAST_ID,
+          tone: "danger",
+          message: t(FAILURES[result.code]),
+        });
       } else {
         close();
-        showToast({ tone: "danger", message: t(FAILURES[result.code]) });
+        toast.show({ tone: "danger", message: t(FAILURES[result.code]) });
       }
     },
     onError: () => {
       void invalidateTags(cache);
-      failure.show(t("tagManager.editFailed"));
+      toast.show({
+        id: FAILURE_TOAST_ID,
+        tone: "danger",
+        message: t("tagManager.editFailed"),
+      });
     },
   });
 
   const save = (change: TagEdit): void => {
-    failure.close();
+    toast.close(FAILURE_TOAST_ID);
     saving.mutate(change);
   };
 
@@ -102,7 +108,7 @@ export const EditTagDialog = ({
       {edit.kind === "delete" ? (
         <>
           <Text>{t("tagManager.unused")}</Text>
-          <Cluster gap={2} justify="end">
+          <HStack gap={2} justify="end">
             <Button isDisabled={saving.isPending} onPress={close}>
               {t("imageDetail.cancel")}
             </Button>
@@ -116,7 +122,7 @@ export const EditTagDialog = ({
             >
               {t("tagManager.confirmDelete")}
             </Button>
-          </Cluster>
+          </HStack>
         </>
       ) : (
         <TagNameForm

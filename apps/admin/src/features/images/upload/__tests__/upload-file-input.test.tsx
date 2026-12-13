@@ -15,9 +15,15 @@ test("キーボードでファイル選択を開き、複数の画像と、選�
   const button = screen.getByRole("button");
   const opened = Promise.withResolvers<HTMLInputElement>();
 
-  container.addEventListener("click", (event) => {
-    if (event.target instanceof HTMLInputElement) opened.resolve(event.target);
-  });
+  container.addEventListener(
+    "click",
+    (event) => {
+      if (event.target instanceof HTMLInputElement) {
+        opened.resolve(event.target);
+      }
+    },
+    { capture: true },
+  );
   await user.tab();
   expect(document.activeElement).toBe(button);
   await user.keyboard("{Enter}");

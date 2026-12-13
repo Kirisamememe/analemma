@@ -3,7 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterContextProvider, useRouterState } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
@@ -85,7 +85,7 @@ const ShelfWhenReady = (): ReactNode => {
     select: (router) => router.matches.length > 0,
   });
 
-  return <Stack>{ready && <Shelf />}</Stack>;
+  return <VStack>{ready && <Shelf />}</VStack>;
 };
 
 type Unpublish = NonNullable<FakeRoutes["admin/articles/unpublish"]>;

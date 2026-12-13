@@ -1,3 +1,5 @@
+import { checkListedFields } from "@analemma/contract";
+
 import type { TagSeed } from "./create-tag-routes";
 
 import type {
@@ -11,12 +13,20 @@ type ListItem = FakeOutput<"admin/articles/list">["articles"][number];
 
 type Draft = FakeOutput<"admin/articles/drafts">["drafts"][number];
 
+type Listed = FakeOutput<"admin/articles/publish">;
+
+type Detail = FakeOutput<"admin/articles/get">;
+
+type WithoutBody<Value> = Value extends unknown ? Omit<Value, "body"> : never;
+
+type Summary = WithoutBody<Detail>;
+
 /** 作り物の server が持つ、1つの記事。 */
-export type FakeArticle = FakeOutput<"admin/articles/publish"> &
-  Pick<Draft, "cover" | "opening">;
+export type FakeArticle = Summary & Pick<Draft, "cover" | "opening">;
 
 /** 作り物の server に最初に置く記事のプロパティ。 */
-export type FakeArticleSeed = Pick<FakeArticle, "title" | "datetime"> &
+export type FakeArticleSeed = Pick<Draft, "title"> &
+  Pick<Listed, "datetime"> &
   Partial<
     Pick<
       FakeArticle,
@@ -25,6 +35,8 @@ export type FakeArticleSeed = Pick<FakeArticle, "title" | "datetime"> &
   > & {
     /** 付けたタグ。 */
     readonly tags?: readonly TagSeed[];
+    /** 本文(省くと空)。 */
+    readonly body?: string;
   };
 
 /** 作り物の server に置く記事とタグ。 */
@@ -36,8 +48,11 @@ export type FakeArticleState = {
 };
 
 type ArticlePath =
+  | "admin/articles/create"
   | "admin/articles/list"
   | "admin/articles/drafts"
+  | "admin/articles/get"
+  | "admin/articles/saveDraft"
   | "admin/articles/publish"
   | "admin/articles/unpublish"
   | "admin/tags/list"
@@ -54,16 +69,21 @@ const idOf = (index: number): string =>
   `019c0000-0000-7000-8000-${String(index + 1).padStart(12, "0")}`;
 
 const newerFirst =
-  (key: "datetime" | "updatedAt") =>
-  (left: FakeArticle, right: FakeArticle): number =>
+  <Key extends "datetime" | "updatedAt">(key: Key) =>
+  (
+    left: Record<Key, string> & Pick<ListItem, "id">,
+    right: Record<Key, string> & Pick<ListItem, "id">,
+  ): number =>
     Date.parse(right[key]) - Date.parse(left[key]) ||
     (left.id < right.id ? 1 : -1);
 
-const toListItem = ({
-  opening: _opening,
-  ...article
-}: FakeArticle): readonly ListItem[] =>
-  article.status === "draft" ? [] : [{ ...article, status: article.status }];
+const toListItem = (article: FakeArticle): readonly ListItem[] => {
+  if (article.status === "draft") return [];
+
+  const { opening: _opening, ...item } = article;
+
+  return [item];
+};
 
 const toDraft = ({
   id,
@@ -80,21 +100,20 @@ const toSummary = ({
   cover: _cover,
   opening: _opening,
   ...summary
-}: FakeArticle): FakeOutput<"admin/articles/publish"> => summary;
+}: Listed & Pick<FakeArticle, "cover" | "opening">): Listed => summary;
 
 const seed = (article: FakeArticleSeed, index: number): FakeArticle => {
   const status = article.status ?? "draft";
   const cover = article.cover ?? null;
+  const { title } = article;
 
-  return {
+  const common = {
     id: idOf(index),
     slug: `article-${String(index + 1)}`,
-    title: article.title,
     datetime: article.datetime,
     coverImageId: cover?.id ?? null,
     summary: article.summary ?? null,
     tags: [...(article.tags ?? [])],
-    status,
     publishedAt:
       article.publishedAt === undefined && status !== "draft"
         ? article.datetime
@@ -104,6 +123,16 @@ const seed = (article: FakeArticleSeed, index: number): FakeArticle => {
     cover,
     opening: article.opening ?? "",
   };
+
+  if (status === "draft") {
+    return { ...common, status, title };
+  }
+
+  if (title === null) {
+    throw new Error("公開中・非公開の記事には、タイトルが要る");
+  }
+
+  return { ...common, status, title };
 };
 
 const compareTagIds =
@@ -164,6 +193,55 @@ export const createArticleRoutes = ({
     articles.flatMap((article) => article.tags).map((tag) => [tag.id, tag]),
   );
 
+  const bodies = new Map(
+    articles.map((article, index) => [article.id, seeds[index]?.body ?? ""]),
+  );
+
+  const detailOf = ({
+    cover: _cover,
+    opening: _opening,
+    ...summary
+  }: FakeArticle): Detail => ({
+    ...summary,
+    body: bodies.get(summary.id) ?? "",
+  });
+
+  const getArticle = ({
+    id,
+  }: FakeInput<"admin/articles/get">): ArticleReplies["admin/articles/get"] => {
+    const found = articles.find((article) => article.id === id);
+
+    return found === undefined
+      ? { error: "NOT_FOUND" }
+      : { output: detailOf(found) };
+  };
+
+  const saveDraft = ({
+    id,
+    body,
+    baseUpdatedAt,
+    ...fields
+  }: FakeInput<"admin/articles/saveDraft">): ArticleReplies["admin/articles/saveDraft"] => {
+    const found = articles.find((article) => article.id === id);
+
+    if (found === undefined) return { error: "NOT_FOUND" };
+
+    if (found.status !== "draft") return { error: "NOT_DRAFT" };
+
+    if (Date.parse(found.updatedAt) !== Date.parse(baseUpdatedAt)) {
+      return { error: "STALE" };
+    }
+
+    const next = { ...found, ...fields, updatedAt: now() };
+
+    articles = articles.map((article) => (article.id === id ? next : article));
+    bodies.set(id, body);
+
+    const { cover: _cover, opening: _opening, ...summary } = next;
+
+    return { output: { ...summary, body } };
+  };
+
   const setStatus =
     (status: "published" | "unpublished") =>
     ({
@@ -173,8 +251,28 @@ export const createArticleRoutes = ({
 
       if (found === undefined) return { error: "NOT_FOUND" };
 
+      const check = checkListedFields(found);
+
+      if (check._tag === "Incomplete") {
+        return { error: "INCOMPLETE_ARTICLE", data: { fields: check.fields } };
+      }
+
+      const { values } = check;
+
+      if (
+        articles.some(
+          (other) =>
+            other.id !== id &&
+            other.status !== "draft" &&
+            other.slug === values.slug,
+        )
+      ) {
+        return { error: "SLUG_TAKEN" };
+      }
+
       const next = {
         ...found,
+        ...values,
         status,
         publishedAt:
           status === "published" && found.status !== "published"
@@ -188,6 +286,31 @@ export const createArticleRoutes = ({
 
       return { output: toSummary(next) };
     };
+
+  const createDraft = (
+    input: FakeInput<"admin/articles/create">,
+  ): ArticleReplies["admin/articles/create"] => {
+    const moment = now();
+
+    const summary: Extract<Summary, Record<"status", "draft">> = {
+      id: idOf(articles.length),
+      slug: input.slug,
+      title: input.title,
+      datetime: input.datetime,
+      coverImageId: input.coverImageId,
+      summary: input.summary,
+      tags: [],
+      status: "draft",
+      publishedAt: null,
+      createdAt: moment,
+      updatedAt: moment,
+    };
+
+    articles = [...articles, { ...summary, cover: null, opening: "" }];
+    bodies.set(summary.id, input.body);
+
+    return { output: { ...summary, body: input.body } };
+  };
 
   const routes = {
     "admin/session/get": () => ({
@@ -207,17 +330,20 @@ export const createArticleRoutes = ({
     "admin/articles/list": () => ({
       output: {
         articles: articles
-          .toSorted(newerFirst("datetime"))
-          .flatMap((article) => toListItem(article)),
+          .flatMap((article) => toListItem(article))
+          .toSorted(newerFirst("datetime")),
       },
     }),
     "admin/articles/drafts": () => ({
       output: {
         drafts: articles
-          .toSorted(newerFirst("updatedAt"))
-          .flatMap((article) => toDraft(article)),
+          .flatMap((article) => toDraft(article))
+          .toSorted(newerFirst("updatedAt")),
       },
     }),
+    "admin/articles/create": createDraft,
+    "admin/articles/get": getArticle,
+    "admin/articles/saveDraft": saveDraft,
     "admin/articles/publish": setStatus("published"),
     "admin/articles/unpublish": setStatus("unpublished"),
   } satisfies FakeRoutes;

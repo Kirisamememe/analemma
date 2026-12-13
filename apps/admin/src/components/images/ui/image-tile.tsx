@@ -1,23 +1,42 @@
 import { type ReactNode, type Ref, useId } from "react";
 
+import { VStack } from "@analemma/ui/layout";
+import { merge } from "@analemma/ui/merge";
 import { Link } from "@analemma/ui/primitives/navigation";
 
 import { type DeliveryImages, toTileAspect } from "../logic/delivery-image";
-import { rows } from "./image-rows-style";
-import { ImageTileBody } from "./image-tile-body";
+import { type ImageTileBadge, ImageTileBody } from "./image-tile-body";
+
+type ImageTileInteraction =
+  | {
+      /** 開く画面。 */
+      href: string;
+      /** リンクの説明と画像の左上に出すタグの名前。 */
+      tagNames?: readonly string[] | undefined;
+      /** 開くリンクの要素(focus を移すときに使う)。 */
+      linkRef?: Ref<HTMLAnchorElement> | undefined;
+      /** 画像を選ぶ入力欄(リンクのタイルでは渡さない)。 */
+      choice?: undefined;
+      /** 1枚の選択用に画像全体を見せるか(リンクのタイルでは渡さない)。 */
+      singleChoice?: undefined;
+    }
+  | {
+      /** 開く画面(選択のタイルでは渡さない)。 */
+      href?: undefined;
+      /** タグの名前(選択のタイルでは渡さない)。 */
+      tagNames?: undefined;
+      /** 開くリンクの要素(選択のタイルでは渡さない)。 */
+      linkRef?: undefined;
+      /** 画像を選ぶ入力欄。 */
+      choice?: ReactNode;
+      /** 1枚の選択用に画像全体を見せるか。 */
+      singleChoice?: boolean | undefined;
+    };
 
 /** 画像のタイルに渡す値。 */
-type ImageTileProps = {
+type Props = ImageTileInteraction & {
   /** タイルの要素。 */
   ref?: Ref<HTMLLIElement> | undefined;
-  /** 1枚の選択用に画像全体を見せるか。 */
-  singleChoice?: boolean | undefined;
-  /** リンクの説明と画像の左上に出すタグの名前。 */
-  tagNames?: readonly string[] | undefined;
-  /** 開く画面。 */
-  href?: string | undefined;
-  /** 画像を選ぶ入力欄。 */
-  choice?: ReactNode;
   /** 配信用の画像(幅の昇順)。 */
   images: DeliveryImages;
   /** タイトル(無ければ null)。 */
@@ -28,16 +47,12 @@ type ImageTileProps = {
   untitled: string;
   /** 配信用の画像が無いときに出す文言。 */
   missing: string;
-  /** タイトルの横に添えるバッジの文言(無ければ出さない)。 */
-  badge?: string | undefined;
-  /** バッジの色の用途。 */
-  badgeTone?: "neutral" | "info" | "danger" | undefined;
+  /** タイトルの横に添えるバッジ(無ければ出さない)。 */
+  badge?: ImageTileBadge | undefined;
   /** 配信用の画像ができるのを待っているか。 */
   isPending?: boolean | undefined;
   /** タイトルの下に出す日付(無ければ出さない)。 */
   date?: string | undefined;
-  /** 開くリンクの要素(focus を移すときに使う)。 */
-  linkRef?: Ref<HTMLAnchorElement> | undefined;
 };
 
 /** 画像と、タイトル・バッジ・日付を出し、押すと開くタイル。 */
@@ -53,11 +68,10 @@ export const ImageTile = ({
   untitled,
   missing,
   badge,
-  badgeTone = "neutral",
   isPending = false,
   date,
   linkRef,
-}: ImageTileProps): ReactNode => {
+}: Props): ReactNode => {
   const description = useId();
   const [smallest] = images;
 
@@ -66,19 +80,19 @@ export const ImageTile = ({
       ? smallest.width / smallest.height
       : toTileAspect(images);
 
-  const style = rows({ selectable: singleChoice, linked: href !== undefined });
+  const linked = href !== undefined;
 
-  const hasTags = tagNames !== undefined && tagNames.length > 0;
-  const describedBy = hasTags ? description : undefined;
+  const tags =
+    tagNames !== undefined && tagNames.length > 0
+      ? { id: description, names: tagNames }
+      : undefined;
 
   const body = (
     <ImageTileBody
-      tagNames={tagNames}
-      tagsId={describedBy}
+      tags={tags}
       alt={alt}
       aspect={aspect}
       badge={badge}
-      badgeTone={badgeTone}
       date={date}
       images={images}
       isPending={isPending}
@@ -92,17 +106,24 @@ export const ImageTile = ({
   return (
     <li
       ref={ref}
-      className={style.item()}
+      className={merge(
+        "max-w-full grow-(--media-aspect)",
+        linked && "motion-safe:image-tile-enter-animation",
+      )}
       style={{ "--media-aspect": String(aspect) }}
     >
       {href === undefined ? (
-        <label className="group relative flex cursor-pointer flex-col gap-2 rounded-control has-focus-visible:focus-ring">
+        <VStack
+          as="label"
+          className="group relative cursor-pointer rounded-control has-focus-visible:focus-ring"
+          gap={2}
+        >
           {body}
           {choice}
-        </label>
+        </VStack>
       ) : (
         <Link
-          aria-describedby={describedBy}
+          aria-describedby={tags?.id}
           href={href}
           ref={linkRef}
           variant="block"

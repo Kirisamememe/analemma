@@ -33,7 +33,7 @@ export type PopoverPlacement =
 export type PopoverWidth = "trigger" | "content" | "menu" | "panel";
 
 /** `PopoverPanel` に渡す値。 */
-type PopoverPanelProps = {
+type Props = {
   /** 面の幅。 */
   width: PopoverWidth;
   /** 開いたボタンのどちら側に出すか。 */
@@ -53,7 +53,7 @@ export const PopoverPanel = ({
   shouldFlip = true,
   dark = false,
   children,
-}: PopoverPanelProps): ReactNode => (
+}: Props): ReactNode => (
   <Popover
     className={popoverPanel({ width, dark })}
     offset={4}

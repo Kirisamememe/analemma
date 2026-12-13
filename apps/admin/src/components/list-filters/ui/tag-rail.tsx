@@ -6,26 +6,13 @@ import {
   useState,
 } from "react";
 
+import { HStack } from "@analemma/ui/layout";
+import { merge } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
+import { Fieldset } from "@analemma/ui/primitives/form-fields";
 import { Popover, Tooltip } from "@analemma/ui/primitives/overlays";
-import { tv } from "@analemma/ui/tv";
 
 const pixels = (value: string): number => Number(value.replace("px", "")) || 0;
-
-const rail = tv({
-  base: ["relative flex min-w-0 items-center gap-2 @max-sm:gap-1", "-mx-1 p-1"],
-  variants: { expanded: { true: "flex-wrap", false: "overflow-x-clip" } },
-});
-
-const chip = tv({
-  base: "inline-flex max-w-full min-w-0 shrink-0 *:max-w-full @max-sm:*:px-2",
-  variants: { hidden: { true: "invisible absolute inset-s-0 top-0" } },
-});
-
-const controls = tv({
-  base: "ms-auto inline-flex shrink-0 items-center gap-1",
-  variants: { hidden: { true: "invisible absolute inset-e-0 top-0" } },
-});
 
 type Props = {
   /** Popover を開くボタンの名前。 */
@@ -41,6 +28,8 @@ type Props = {
   /** 管理画面で決めた順のチップ。 */
   chips: readonly ReactElement[];
 };
+
+const chipClassName = "max-w-full shrink-0 *:max-w-full *:px-2 @sm:*:px-3";
 
 /** 先頭の一行からタグを選び、収まらないタグをその場で展開できる欄。 */
 export const TagRail = ({
@@ -122,15 +111,35 @@ export const TagRail = ({
   };
 
   return (
-    <section className={rail({ expanded })} aria-label={title} ref={attach}>
+    <HStack
+      as="section"
+      aria-label={title}
+      gap={1}
+      ref={attach}
+      wrap={expanded}
+      className={merge(
+        "relative -mx-1 p-1 @sm:gap-2",
+        !expanded && "overflow-x-clip",
+      )}
+    >
       {chips.slice(0, cut).map((tag) => (
-        <span key={tag.key} className={chip()}>
+        <HStack
+          key={tag.key}
+          as="span"
+          className={merge(chipClassName)}
+          gap={0}
+          inline
+          wrap={false}
+        >
           {tag}
-        </span>
+        </HStack>
       ))}
       <div
         ref={actions}
-        className={controls({ hidden: limit === null })}
+        className={merge(
+          "ms-auto inline-flex shrink-0 items-center gap-1",
+          limit === null && "invisible absolute inset-e-0 top-0",
+        )}
         inert={limit === null}
         aria-hidden={limit === null || undefined}
       >
@@ -162,20 +171,30 @@ export const TagRail = ({
           />
         </Tooltip>
       </div>
-      <fieldset
-        className="contents"
-        ref={rest}
-        id={id}
-        aria-label={moreLabel}
-        inert={!expanded}
+      <Fieldset
         aria-hidden={!expanded || undefined}
+        aria-label={moreLabel}
+        className="contents"
+        id={id}
+        inert={!expanded}
+        ref={rest}
       >
         {chips.slice(cut).map((tag) => (
-          <span key={tag.key} className={chip({ hidden: !expanded })}>
+          <HStack
+            key={tag.key}
+            as="span"
+            gap={0}
+            inline
+            wrap={false}
+            className={merge(
+              chipClassName,
+              !expanded && "invisible absolute inset-s-0 top-0",
+            )}
+          >
             {tag}
-          </span>
+          </HStack>
         ))}
-      </fieldset>
-    </section>
+      </Fieldset>
+    </HStack>
   );
 };

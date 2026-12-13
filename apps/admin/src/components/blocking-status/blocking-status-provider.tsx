@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 
-import { StatusDialog } from "@analemma/ui/primitives/overlays";
+import { InertScope } from "@analemma/ui/primitives/inert-scope";
 
 import {
   BlockingStatusContext,
@@ -10,10 +10,11 @@ import {
   type BlockingStatus,
   statusAfterNavigation,
 } from "./logic/blocking-status";
+import { StatusDialog } from "./ui/status-dialog";
 
 import { useTranslate } from "@/i18n/use-translate";
 
-type BlockingStatusProviderProps = {
+type Props = {
   /** 今の画面を見分けるキー(画面遷移をまたぐかどうかの判定に使う)。 */
   readonly locationKey?: string | undefined;
   /** 表示中に操作を止める画面の全体。 */
@@ -24,7 +25,7 @@ type BlockingStatusProviderProps = {
 export const BlockingStatusProvider = ({
   locationKey,
   children,
-}: BlockingStatusProviderProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const [status, setStatus] = useState<BlockingStatus>();
   const [previousLocation, setPreviousLocation] = useState(locationKey);
@@ -75,7 +76,7 @@ export const BlockingStatusProvider = ({
 
   return (
     <BlockingStatusContext value={controller}>
-      <div inert={status !== undefined}>{children}</div>
+      <InertScope inert={status !== undefined}>{children}</InertScope>
       {status !== undefined && (
         <StatusDialog
           closeLabel={t("ui.close")}

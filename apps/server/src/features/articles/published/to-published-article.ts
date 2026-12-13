@@ -40,7 +40,15 @@ export const toPublishedArticle = (
   row: ArticleRow,
   { bodyImageIds, images, origin }: ArticleImages,
 ): PublishedArticle => {
-  if (!isPublished(row) || row.publishedAt === null) {
+  const { slug, title, datetime, publishedAt } = row;
+
+  if (
+    !isPublished(row) ||
+    slug === null ||
+    title === null ||
+    datetime === null ||
+    publishedAt === null
+  ) {
     throw new Error("公開していない記事を公開 API で返そうとした");
   }
 
@@ -63,14 +71,14 @@ export const toPublishedArticle = (
   );
 
   return {
-    slug: row.slug,
-    title: row.title,
-    datetime: row.datetime.toISOString(),
+    slug,
+    title,
+    datetime: datetime.toISOString(),
     cover: toCover(row.coverImageId, imageById),
     summary: row.summary,
     body: row.body,
     images: bodyImages,
-    publishedAt: row.publishedAt.toISOString(),
+    publishedAt: publishedAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
 };

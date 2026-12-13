@@ -8,7 +8,9 @@ import {
   RULE_EXEMPTION_OVERRIDES,
   RULE_EXEMPTIONS,
 } from "../../lint/config/rule-exemptions";
+import { findExclusiveBooleanProps } from "../admin/exclusive-boolean-props";
 import { findMissingRerenderExpectations } from "../admin/rerender-expectations";
+import { checkAdminToastIds } from "../admin/toast-ids";
 import {
   DIRECTORY_FILE_LIMIT,
   findBadDirectories,
@@ -60,7 +62,7 @@ test(`各フォルダの直下にあるファイルが ${String(DIRECTORY_FILE_L
   ).toEqual([]);
 });
 
-test("フォルダの名前が kebab-case であること", () => {
+test("フォルダの名前が kebab-case であり、禁止された名前でないこと", () => {
   expect(findBadDirectories(paths)).toEqual([]);
 });
 
@@ -192,6 +194,29 @@ test("管理画面の state を持つ feature・部品・画面が、再レン�
       documents: readAdmin(paths.filter((path) => DECISIONS_FILE.test(path))),
     }),
   ).toEqual([]);
+});
+
+test("管理画面と ui の部品に、排他的な boolean props の組が無いこと", () => {
+  const uiSources = sourcePaths
+    .filter(
+      (path) =>
+        path.endsWith(".tsx") &&
+        (path.startsWith("apps/admin/src/") ||
+          path.startsWith("packages/ui/src/")),
+    )
+    .map((path) => ({
+      path,
+      text: readFileSync(join(repoRoot, path), "utf8"),
+    }));
+
+  expect(findExclusiveBooleanProps(uiSources)).toEqual([]);
+});
+
+test("管理画面の Toast ID とプレフィックスがファイルをまたいで衝突しないこと", () => {
+  const result = checkAdminToastIds(readAdmin(sourcePaths));
+
+  expect(result.count).toBeGreaterThanOrEqual(20);
+  expect(result.violations).toEqual([]);
 });
 
 test("Oxlint が飛ばす名前のソースのファイルが無いこと", () => {

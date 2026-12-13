@@ -19,7 +19,10 @@
     "test:ui": "bun --cwd=packages/ui run test",
     "test:storybook": "bun --cwd=apps/storybook run test",
     "review": "bun tooling/review/review.ts",
+    "review:plan": "bun tooling/review/plan/plan.ts",
     "review:decide": "bun tooling/review/records/decide.ts",
+    "visual-diff": "bun tooling/visual-diff/visual-diff.ts",
+    "quality": "bunx jscpd@5.4.3 . --dashboard",
     "storybook": "bun --cwd=apps/storybook run storybook",
     "prepare": "bun tooling/git-hooks/install.ts"
   },
@@ -30,16 +33,21 @@
     "@commitlint/types": "21.2.3",
     "@stylistic/eslint-plugin": "6.0.1",
     "@types/bun": "1.4.5",
+    "@types/pngjs": "6.0.5",
     "eslint-plugin-better-tailwindcss": "4.11.0",
     "eslint-plugin-jsdoc": "65.5.0",
     "eslint-plugin-prefer-arrow-functions": "3.10.2",
     "oxc-parser": "0.159.0",
     "oxfmt": "0.79.0",
     "oxlint": "1.94.0",
+    "pixelmatch": "8.0.0",
+    "playwright-core": "1.64.0",
+    "pngjs": "7.0.0",
     "tsrs": "7.1.0-beta.tsrs4",
     "typescript": "7.1.0-beta"
   },
   "patchedDependencies": {
-    "@codemirror/view@6.44.2": "patches/@codemirror%2Fview@6.44.2.patch"
+    "@codemirror/view@6.44.2": "patches/@codemirror%2Fview@6.44.2.patch",
+    "eslint-plugin-better-tailwindcss@4.11.0": "patches/eslint-plugin-better-tailwindcss@4.11.0.patch"
   }
 }

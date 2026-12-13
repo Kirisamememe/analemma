@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Button } from "@analemma/ui/primitives/button";
-import { ActionListRow } from "@analemma/ui/primitives/collections";
+import { Text } from "@analemma/ui/typography";
 
 import type { ApiOutputs } from "@/api/api-types";
+import { ActionListRow } from "@/components/action-list/ui/action-list-row";
 import { formatDateTime } from "@/i18n/format-date-time";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
@@ -14,7 +15,7 @@ export type PasskeySummary =
   ApiOutputs["admin"]["passkeys"]["list"]["passkeys"][number];
 
 /** パスキーの行に渡す値。 */
-type PasskeyRowProps = {
+type Props = {
   /** 行に出すパスキー。 */
   passkey: PasskeySummary;
   /** 名前の変更を始める関数。 */
@@ -28,29 +29,29 @@ export const PasskeyRow = ({
   passkey,
   onRename,
   onDelete,
-}: PasskeyRowProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();
 
   return (
-    <ActionListRow>
-      <Stack gap={1}>
-        <Cluster gap={2}>
+    <ActionListRow as="li">
+      <VStack gap={1}>
+        <HStack gap={2}>
           <Text as="span" variant="label">
             {passkey.name}
           </Text>
           {passkey.backedUp && (
             <Badge tone="neutral">{t("passkeys.synced")}</Badge>
           )}
-        </Cluster>
+        </HStack>
         <Text tone="muted" variant="caption">
           {t("passkeys.dates", {
             created: formatDateTime(locale, passkey.createdAt),
             lastUsed: formatDateTime(locale, passkey.lastUsedAt),
           })}
         </Text>
-      </Stack>
-      <Cluster gap={2}>
+      </VStack>
+      <HStack gap={2}>
         <Button
           aria-label={t("passkeys.renamePasskey", { name: passkey.name })}
           onPress={() => {
@@ -70,7 +71,7 @@ export const PasskeyRow = ({
         >
           {t("passkeys.delete")}
         </Button>
-      </Cluster>
+      </HStack>
     </ActionListRow>
   );
 };

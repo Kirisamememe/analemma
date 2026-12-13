@@ -128,4 +128,36 @@ describe("レビューのコマンドを組み立てること", () => {
       promptFlag: "--print=",
     });
   });
+
+  test("Claude Code は、読み取り専用のツールだけを有効にして作業フォルダの hook を無効にし、prompt を標準入力から読んで結果を標準出力に出すこと", () => {
+    expect(
+      buildReviewCommand({
+        reviewer: { runner: "claude", model: "opus", effort: "high" },
+        paths: PATHS,
+      }),
+    ).toEqual({
+      command: "claude",
+      args: [
+        "-p",
+        "--model",
+        "opus",
+        "--effort",
+        "high",
+        "--permission-mode",
+        "dontAsk",
+        "--tools",
+        "Read,Glob,Grep",
+        "--setting-sources",
+        "user",
+        "--settings",
+        '{"disableAllHooks":true}',
+        "--add-dir",
+        PATHS.context,
+        "--output-format",
+        "text",
+      ],
+      output: "stdout",
+      cwd: PATHS.tree,
+    });
+  });
 });

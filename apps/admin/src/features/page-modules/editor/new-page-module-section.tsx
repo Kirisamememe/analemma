@@ -1,23 +1,23 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
-import { LoadingState } from "@analemma/ui/patterns";
+import { VStack } from "@analemma/ui/layout";
+import { Announcement } from "@analemma/ui/patterns";
 import { Button } from "@analemma/ui/primitives/button";
 import { Notice } from "@analemma/ui/primitives/notice";
 
 import { useKind } from "../kinds/hooks/use-kind";
-import { EditorReadyAnnouncement } from "./frame/editor-ready-announcement";
 import { TitledSection } from "./frame/titled-section";
 import { PageModuleEditor } from "./page-module-editor";
 
 import type { ApiOutputs } from "@/api/api-types";
 import { ErrorState } from "@/components/states/ui/error-state";
+import { LoadingState } from "@/components/states/ui/loading-state";
 import { useTranslate } from "@/i18n/use-translate";
 
 type Page = ApiOutputs["admin"]["pageModules"]["get"];
 
 /** 作成の画面に渡す値。 */
-type NewPageModuleSectionProps = {
+type Props = {
   /** 選んだ種類の名前。 */
   name: string;
   /** この画面で種類を選んだか。 */
@@ -34,15 +34,14 @@ export const NewPageModuleSection = ({
   picked,
   onChooseAgain,
   onSaved,
-}: NewPageModuleSectionProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const kind = useKind(name);
 
   const announcement = (
-    <EditorReadyAnnouncement
-      ready={kind._tag === "Loaded"}
-      message={t("pageModuleEditor.formReady")}
-    />
+    <Announcement>
+      {kind._tag === "Loaded" && t("pageModuleEditor.formReady")}
+    </Announcement>
   );
 
   if (kind._tag !== "Loaded") {
@@ -64,12 +63,12 @@ export const NewPageModuleSection = ({
             />
           )}
           {kind._tag === "NotFound" && (
-            <Stack align="start" gap={3}>
+            <VStack align="start" gap={3}>
               <Notice tone="warning">{t("pageModuleEditor.kindGone")}</Notice>
               <Button onPress={onChooseAgain}>
                 {t("pageModuleEditor.chooseAgain")}
               </Button>
-            </Stack>
+            </VStack>
           )}
         </TitledSection>
       </>

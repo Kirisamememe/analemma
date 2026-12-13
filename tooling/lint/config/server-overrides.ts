@@ -98,6 +98,13 @@ export const SERVER_OVERRIDES: readonly OxlintOverride[] = [
     rules: featureImports(),
   },
   {
+    files: ["**/apps/server/src/features/**/*.ts"],
+    excludeFiles: ["**/__tests__/**"],
+    rules: {
+      "project/one-procedure-per-file": "error",
+    },
+  },
+  {
     files: ["**/apps/server/src/features/**/queries/*.query.ts"],
     rules: featureImports([
       "!drizzle-orm",
@@ -109,12 +116,6 @@ export const SERVER_OVERRIDES: readonly OxlintOverride[] = [
   {
     files: ["**/apps/server/src/features/**/__tests__/*.{test,spec}.ts"],
     rules: featureImports(["!bun:test", "bun:test/**", "*/**/bun:test"]),
-  },
-  {
-    files: [
-      "**/apps/server/src/features/auth/webauthn/client-data/parse-client-data.ts",
-    ],
-    rules: featureImports(["!zod", "zod/**", "*/**/zod"]), // TODO: clientDataJSON の検証で zod を使う場所を見直す
   },
   {
     files: [

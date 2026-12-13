@@ -1,25 +1,12 @@
 import { type ReactNode, useId } from "react";
 
-import { tv } from "@analemma/ui/tv";
+import { VStack } from "@analemma/ui/layout";
+import { merge } from "@analemma/ui/merge";
+import { Label } from "@analemma/ui/primitives/form-fields";
 import { typography } from "@analemma/ui/typography";
 
-const tokenValue = tv({
-  slots: {
-    root: "flex flex-col gap-1.5",
-    label: "wrap-anywhere text-fg",
-    value: [
-      "block field-sizing-content w-full resize-none",
-      "rounded-control border bg-surface-muted px-3 py-2",
-      "font-mono wrap-anywhere text-fg",
-      "outline-hidden focus-visible:focus-ring",
-    ],
-  },
-});
-
-const { root, label: labelSlot, value: valueSlot } = tokenValue();
-
 /** トークンの値の表示に渡す値。 */
-type TokenValueProps = {
+type Props = {
   /** 値の上に出す、ラベルの文。 */
   label: string;
   /** 表示するトークンの値。 */
@@ -27,19 +14,20 @@ type TokenValueProps = {
 };
 
 /** 発行したトークンの値を、等幅の字体で、focus したら全体を選ぶ読み取り専用の欄に出す。 */
-export const TokenValue = ({ label, value }: TokenValueProps): ReactNode => {
+export const TokenValue = ({ label, value }: Props): ReactNode => {
   const id = useId();
 
   return (
-    <div className={root()}>
-      <label
-        className={labelSlot({ className: typography({ role: "label" }) })}
-        htmlFor={id}
-      >
-        {label}
-      </label>
+    <VStack gap={1.5}>
+      <Label htmlFor={id}>{label}</Label>
       <textarea
-        className={valueSlot({ className: typography({ role: "body" }) })}
+        className={merge(
+          "block field-sizing-content w-full resize-none",
+          "rounded-control border bg-surface-muted px-3 py-2",
+          "font-mono wrap-anywhere text-fg",
+          "outline-hidden focus-visible:focus-ring",
+          typography({ role: "body" }),
+        )}
         id={id}
         onFocus={(event) => {
           event.currentTarget.select();
@@ -48,6 +36,6 @@ export const TokenValue = ({ label, value }: TokenValueProps): ReactNode => {
         spellCheck={false}
         value={value}
       />
-    </div>
+    </VStack>
   );
 };

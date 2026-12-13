@@ -76,7 +76,7 @@ describe("useSaveDraftUnpublished", () => {
       throw new Error("下書きの初期データが必要です");
     }
 
-    rerender({ id: target.id, title: target.title });
+    rerender({ id: target.id, title: target.title ?? "" });
 
     act(() => {
       result.current.saving.save();
@@ -165,7 +165,7 @@ describe("useSaveDraftUnpublished", () => {
 
     if (target === undefined) throw new Error("下書きの初期データが必要です");
 
-    rerender({ id: target.id, title: target.title });
+    rerender({ id: target.id, title: target.title ?? "" });
 
     act(() => {
       result.current.saving.save();

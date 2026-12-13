@@ -1,18 +1,20 @@
 import { memo, type ReactNode } from "react";
 
-import { Cluster, Heading, Stack, Text } from "@analemma/ui/layout";
+import { Center, HStack, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
+import { Heading, Text } from "@analemma/ui/typography";
 
 import { toShotInfo } from "./logic/shot-info";
 
 import type { ApiOutputs } from "@/api/api-types";
 import { toImageStatusView } from "@/components/images/logic/image-status";
-import { InfoList } from "@/features/images/ui/info-list";
+import { ColumnInfoList } from "@/features/images/ui/info/column-info-list";
+import { StackedInfoList } from "@/features/images/ui/info/stacked-info-list";
 import { formatDateTime } from "@/i18n/format-date-time";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 /** 画像の情報の欄に渡す値。 */
-type ImageInfoProps = Pick<
+type Props = Pick<
   ApiOutputs["admin"]["images"]["get"],
   "title" | "description" | "alt" | "status" | "createdAt"
 > &
@@ -21,10 +23,7 @@ type ImageInfoProps = Pick<
     navigationError?: ReactNode;
   };
 
-const ImageInfoContent = ({
-  navigationError,
-  ...image
-}: ImageInfoProps): ReactNode => {
+const ImageInfoContent = ({ navigationError, ...image }: Props): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();
   const name = image.title ?? t("imageDetail.untitled");
@@ -39,37 +38,36 @@ const ImageInfoContent = ({
 
   return (
     <>
-      <Stack gap={2}>
+      <VStack gap={2}>
         <Heading level={1}>{name}</Heading>
-        <Cluster align="center" gap={2}>
-          <output>
+        <HStack align="center" gap={2}>
+          <Center as="output" inline>
             <Badge tone={isPublished ? "success" : status.tone}>
               {t(status.badge ?? "imageDetail.published")}
             </Badge>
-          </output>
+          </Center>
           <Text as="span" tone="muted" variant="caption">
             {t("imageDetail.added", {
               date: formatDateTime(locale, image.createdAt),
             })}
           </Text>
-        </Cluster>
-      </Stack>
+        </HStack>
+      </VStack>
       {navigationError}
-      {texts.length > 0 && <InfoList items={texts} layout="stacked" />}
-      <Stack gap={3}>
+      {texts.length > 0 && <StackedInfoList items={texts} />}
+      <VStack gap={3}>
         <Heading level={2}>{t("imageDetail.shotHeading")}</Heading>
         {shot.length === 0 ? (
           <Text tone="muted">{t("imageDetail.noShotInfo")}</Text>
         ) : (
-          <InfoList
+          <ColumnInfoList
             items={shot.map(({ label, value }) => ({
               label: t(label),
               value,
             }))}
-            layout="columns"
           />
         )}
-      </Stack>
+      </VStack>
     </>
   );
 };

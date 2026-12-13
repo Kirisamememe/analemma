@@ -40,7 +40,7 @@ test("ページモジュールと種類の定義を読み終えるまで、種�
     },
   });
 
-  const loading = await screen.findByRole("status");
+  const loading = await screen.findByText("読み込んでいます");
 
   await waitFor(() => {
     expect(calls).toContain("admin/pageModules/get");
@@ -51,13 +51,13 @@ test("ページモジュールと種類の定義を読み終えるまで、種�
   await waitFor(() => {
     expect(calls).toContain("admin/kinds/get");
   });
-  expect(screen.getByRole("status")).toBe(loading); // 種類を読む間も、同じ読み込み中の欄を出し続ける
+  expect(screen.getByText("読み込んでいます")).toBe(loading); // 種類を読む間も、同じ読み込み中の欄を出し続ける
   expect(screen.queryByText(`種類:${page.kind}`)).toBeNull();
 
   kindReply.resolve({ output: { ...kind, label: "紹介のページ" } });
 
   expect(await screen.findByText("種類:紹介のページ")).toBeDefined();
-  expect(screen.queryByRole("status")).toBeNull();
+  expect(screen.queryByText("読み込んでいます")).toBeNull();
 });
 
 test("編集するページモジュールが無いときは種類を取得しない", async () => {

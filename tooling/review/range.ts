@@ -19,6 +19,16 @@ export type PinnedRange = PinnedHead & {
   readonly base: string;
 };
 
+/** 読み取り専用で解決した差分の範囲。 */
+export type ResolvedDiffRange = {
+  /** 比べる元のコミットの SHA。 */
+  readonly base: string;
+  /** 対象のコミットの SHA。 */
+  readonly head: string;
+  /** 2つのコミットの間に差分があるか。 */
+  readonly hasDiff: boolean;
+};
+
 const git = (cwd: string, ...args: string[]) =>
   spawnSync("git", args, { cwd, encoding: "utf8" });
 
@@ -103,6 +113,50 @@ const pinHead = (
   return resultsBranch === undefined
     ? "今のブランチが無い(detached HEAD)。コミットを指定したときは、結果を書く先に今のブランチが要る。ブランチを checkout するか、--head に手元のブランチを渡してください。"
     : { head: commit, headBranch: undefined, resultsBranch };
+};
+
+const resolveBaseCommit = (cwd: string, base: string): string | undefined => {
+  const baseCommit = resolveCommit(cwd, base);
+
+  if (baseCommit === undefined) {
+    return undefined;
+  }
+
+  return baseCommit;
+};
+
+/** レビューの要否判定など読み取り専用用途で、base と head のコミット範囲を解決する。 */
+export const resolveDiffRange = (
+  cwd: string,
+  { base, head }: Pick<ReviewArguments, "base" | "head">,
+): ResolvedDiffRange | string => {
+  const target = head ?? currentBranch(cwd);
+
+  if (target === undefined) {
+    return "今のブランチが無い(detached HEAD)。--head にブランチかコミットを渡してください。";
+  }
+
+  const headCommit =
+    branchCommit(cwd, `refs/heads/${target}`) ?? resolveCommit(cwd, target);
+
+  if (headCommit === undefined) {
+    return `${target} をコミットに解決できなかった。`;
+  }
+
+  const baseCommit = resolveBaseCommit(cwd, base);
+
+  if (baseCommit === undefined) {
+    return `${base} が無い。`;
+  }
+
+  if (isBehindOrigin(cwd, base)) {
+    return `手元の ${base} は、origin/${base} より古い。git fetch してから、--base に origin/${base} を渡してください。`;
+  }
+
+  const hasDiff =
+    git(cwd, "diff", "--quiet", `${baseCommit}...${headCommit}`).status !== 0;
+
+  return { base: baseCommit, head: headCommit, hasDiff };
 };
 
 /** レビューする範囲と、結果のフォルダに使うブランチを決める。 */

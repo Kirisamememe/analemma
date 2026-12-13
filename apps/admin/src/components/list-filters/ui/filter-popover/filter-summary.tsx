@@ -1,25 +1,11 @@
 import { type ReactNode, useState } from "react";
 
-import { tv } from "@analemma/ui/tv";
-import { typography } from "@analemma/ui/typography";
+import { Center } from "@analemma/ui/layout";
+import { merge } from "@analemma/ui/merge";
+import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
+import { Text } from "@analemma/ui/typography";
 
 import { summaryParts } from "@/components/list-filters/logic/summary-parts";
-
-const filterSummary = tv({
-  slots: {
-    root: "block min-w-0 truncate text-fg-muted",
-    part: "inline-block overflow-clip align-top",
-    item: "",
-    detail: "tabular-nums",
-    separator: "mx-2 inline-flex h-lh items-center align-top",
-    rule: "h-3 separator-s",
-  },
-  variants: {
-    active: {
-      true: { item: [typography({ role: "caption-bold" }), "text-fg"] },
-    },
-  },
-});
 
 /** 条件の要約に並べる1つ。 */
 export type FilterSummaryItem = {
@@ -33,7 +19,7 @@ export type FilterSummaryItem = {
   readonly active?: boolean | undefined;
 };
 
-type FilterSummaryProps = {
+type Props = {
   /** 並べる条件。 */
   items: readonly FilterSummaryItem[];
   /** 絞り込みに使っている条件を読み上げで伝える文言。 */
@@ -41,11 +27,7 @@ type FilterSummaryProps = {
 };
 
 /** 今の条件を、縦線で区切って1行に並べる。 */
-export const FilterSummary = ({
-  items,
-  activeLabel,
-}: FilterSummaryProps): ReactNode => {
-  const { root, part, separator, rule, detail } = filterSummary();
+export const FilterSummary = ({ items, activeLabel }: Props): ReactNode => {
   const [previous, setPrevious] = useState(items);
   const parts = summaryParts(previous, items);
 
@@ -112,27 +94,31 @@ export const FilterSummary = ({
 
     const content =
       item === undefined ? (
-        <span className={separator()}>
-          <span className={rule()} />
-        </span>
+        <Center as="span" className="mx-2 h-lh align-top" inline>
+          <span className="h-3 separator-s" />
+        </Center>
       ) : (
-        <span className={filterSummary({ active }).item()}>
+        <Text
+          as="span"
+          className={merge(active && "text-fg")}
+          variant={active ? "caption-bold" : "caption"}
+        >
           {item.label}
           {item.detail !== undefined && (
             <>
               {" "}
-              <span className={detail()}>{item.detail}</span>
+              <span className="tabular-nums">{item.detail}</span>
             </>
           )}
-          {active && <span className="sr-only">{` ${activeLabel}`}</span>}
-        </span>
+          {active && <VisuallyHidden>{` ${activeLabel}`}</VisuallyHidden>}
+        </Text>
       );
 
     return (
       <span
         key={key}
         aria-hidden={exiting || item === undefined}
-        className={part()}
+        className="inline-block overflow-clip align-top"
       >
         {content}
       </span>
@@ -140,11 +126,15 @@ export const FilterSummary = ({
   });
 
   return (
-    <span
+    <Text
+      as="span"
+      className="block"
       ref={animate}
-      className={typography({ role: "caption", className: root() })}
+      tone="muted"
+      truncate
+      variant="caption"
     >
       {entries}
-    </span>
+    </Text>
   );
 };

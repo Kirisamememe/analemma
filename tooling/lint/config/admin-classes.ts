@@ -2,14 +2,19 @@ import { getDefaultSelectors } from "eslint-plugin-better-tailwindcss/api/defaul
 import type { AllowWarnDeny, OxlintOverride } from "oxlint";
 
 import { BORDER_CLASSES, borderRestriction } from "./admin-borders.ts";
+import {
+  type ClassRestriction as Restriction,
+  CONTENT_CONTAINER,
+  NO_ADMIN_UTILITY_IN_UI,
+  NO_CONTAINER_DEF,
+  NO_CONTAINER_QUERY_IN_UI,
+  NO_MAX_VARIANT,
+  NO_NAMED_CONTAINER_DEF,
+  NO_NAMED_CONTAINER_QUERY,
+  NO_VIEWPORT_QUERY_IN_UI,
+} from "./admin-responsive.ts";
 
-/** `no-restricted-classes` で止める class の形。 */
-type Restriction = {
-  /** class に当てる正規表現。 */
-  readonly pattern: string;
-  /** 診断の文言。 */
-  readonly message: string;
-};
+export { ADMIN_ONLY_CLASSES } from "./admin-responsive.ts";
 
 /** `no-restricted-classes` の options。 */
 type RestrictOptions = {
@@ -17,9 +22,23 @@ type RestrictOptions = {
   readonly restrict: readonly Restriction[];
 };
 
+/** 余白と gap で使う目盛り。 */
+export const SPACING_SCALE = [
+  "0",
+  "0.5",
+  "1",
+  "1.5",
+  "2",
+  "3",
+  "4",
+  "6",
+  "8",
+  "12",
+] as const;
+
 const VARIANTS = "^(?:[^:]+:)*";
 const SCALE = "2xs|xs|sm|base|lg|xl|2xl|3xl|4xl|5xl";
-const SPACING = ["0", "0\\.5", "1", "1\\.5", "2", "3", "4", "6", "8", "12"];
+const SPACING = SPACING_SCALE.map((value) => value.replaceAll(".", "\\."));
 const OPACITY = ["5", "10", "15", "20", "30", "40", "60", "80"];
 const SIDES = "(?:[xytrblse]|bs|be)?";
 const SPACING_UTILITIES = `gap-[xy]|gap(?!-[xy]-)|p${SIDES}|m${SIDES}|scroll-p${SIDES}|scroll-m${SIDES}`; // gap-x-3 の x-3 を値と読まない
@@ -93,13 +112,7 @@ export const READABLE_VARIABLES = [
 ] as const;
 
 /** 画面のコード(ui/ の外)が書いてよい class。 */
-export const SCREEN_CLASSES = [
-  "grow",
-  "shrink-0",
-  "min-w-0",
-  "truncate",
-  "sr-only",
-] as const;
+export const SCREEN_CLASSES = ["grow", "shrink-0", "truncate"] as const;
 
 const COLORS = Object.keys(COLOR_USAGE).toSorted(
   (left, right) => right.length - left.length,
@@ -205,7 +218,7 @@ const COLOR_USAGE_RESTRICTIONS = COLORS.map((color) => colorRestriction(color));
 const TYPOGRAPHY_OUTSIDE_ROLES: Restriction = {
   pattern: `${VARIANTS}(?:text-(?:${SCALE})/|font-(?:normal|semibold|bold)$)`,
   message:
-    "文字の大きさと太さは ui/typography.ts の役割だけで決めます。Text・Heading などの部品を使います。",
+    "文字の大きさと太さは ui/typography/styles.ts の役割だけで決めます。Text・Heading などの部品を使います。",
 };
 
 const LINE_STRONG_OUTSIDE_PRIMITIVES: Restriction = {
@@ -224,6 +237,30 @@ const SCREEN_RESTRICTION: Restriction = {
   message: `画面のコードは、並べ方・文字・色の class を書かず、ui/ の部品と props を使います(書けるのは ${SCREEN_CLASSES.join("・")} だけ)。`,
 };
 
+const PLAIN_SR_ONLY: Restriction = {
+  pattern: "^sr-only$",
+  message:
+    "読み上げにだけ渡す中身は、sr-only を書かずに VisuallyHidden(@analemma/ui/primitives/visually-hidden)で包みます。変わるたびに読み上げに伝える知らせは Announcement を使います。",
+};
+
+const FLEX_COLUMN: Restriction = {
+  pattern: "^(?!(?:sm|@sm|@md):flex-col$)(?:[^:]+:)*flex-col$",
+  message:
+    "縦に並べるときは、flex-col を書かずに VStack(@analemma/ui/layout)を使います。",
+};
+
+const FLEX: Restriction = {
+  pattern: "^(?!(?:sm|@sm|@md):flex$)(?:[^:]+:)*flex$",
+  message:
+    "横に並べるときは、flex を書かずに HStack(@analemma/ui/layout)を使います。",
+};
+
+const MIN_WIDTH_ZERO: Restriction = {
+  pattern: "^(?:[^:]+:)*min-w-0$",
+  message:
+    "min-w-0 は VStack・HStack・Text(truncate)・Fieldset が持つため管理画面では書きません。幅の上限が必要なら max-w-full を使います。",
+};
+
 const restrictClasses = (
   restrict: readonly Restriction[],
 ): [AllowWarnDeny, RestrictOptions] => ["error", { restrict }];
@@ -239,6 +276,21 @@ const uiClassRestrictions = (file: string): readonly Restriction[] => [
     ? []
     : [LINE_STRONG_OUTSIDE_PRIMITIVES]),
   borderRestriction(BORDER_CLASSES[file]),
+  NO_MAX_VARIANT,
+  NO_NAMED_CONTAINER_QUERY,
+  file === CONTENT_CONTAINER ? NO_NAMED_CONTAINER_DEF : NO_CONTAINER_DEF,
+  ...(file.startsWith(UI_SOURCE)
+    ? [
+        NO_CONTAINER_QUERY_IN_UI,
+        NO_VIEWPORT_QUERY_IN_UI,
+        NO_ADMIN_UTILITY_IN_UI,
+      ]
+    : [PLAIN_SR_ONLY, FLEX_COLUMN, FLEX, MIN_WIDTH_ZERO]),
+];
+
+const ADMIN_UI = [
+  "**/apps/admin/src/features/*/ui/**",
+  "**/apps/admin/src/components/*/ui/**",
 ];
 
 const ADMIN_SOURCES = ["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs"];
@@ -270,17 +322,27 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
     },
   },
   {
-    files: [
-      "**/packages/ui/src/**",
-      "**/apps/admin/src/features/*/ui/**",
-      "**/apps/admin/src/components/*/ui/**",
-    ],
+    files: ["**/apps/admin/src/features/**", "**/apps/admin/src/components/**"],
+    rules: {
+      "project/styling-boundary": ["error", { area: "unstyled" }],
+    },
+  },
+  {
+    files: ["**/packages/ui/src/**", ...ADMIN_UI],
     rules: {
       "better-tailwindcss/no-restricted-classes": restrictClasses(
         uiClassRestrictions(UI_SOURCE),
       ),
       "project/styling-boundary": ["error", { area: "ui" }],
       "project/max-classes-per-string": ["error", { max: 8 }],
+    },
+  },
+  {
+    files: ADMIN_UI,
+    rules: {
+      "better-tailwindcss/no-restricted-classes": restrictClasses(
+        uiClassRestrictions("apps/admin/src/"),
+      ),
     },
   },
   {
@@ -300,7 +362,15 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
     },
   })),
   {
-    files: ["**/packages/ui/src/typography.ts"],
+    files: [`**/${CONTENT_CONTAINER}`],
+    rules: {
+      "better-tailwindcss/no-restricted-classes": restrictClasses(
+        uiClassRestrictions(CONTENT_CONTAINER),
+      ),
+    },
+  },
+  {
+    files: ["**/packages/ui/src/typography/styles.ts"],
     rules: {
       "better-tailwindcss/no-restricted-classes": restrictClasses([
         ...UI_RESTRICTIONS,
@@ -317,8 +387,8 @@ const UNRELATED_VARIABLES = new Set(["^classes$", "^styles?$"]);
 
 /** class を検査するプラグインの設定。 */
 export const ADMIN_CLASS_SETTINGS = {
-  entryPoint: "src/app.css",
-  cwd: "packages/ui",
+  entryPoint: "src/app/app.css",
+  cwd: "apps/admin",
   selectors: [
     ...getDefaultSelectors().filter(
       (selector) =>
@@ -330,7 +400,21 @@ export const ADMIN_CLASS_SETTINGS = {
       name: ".+ClassName$",
       match: [{ type: "strings" }],
     },
-    { kind: "variable", name: ".+ClassNames?$", match: [{ type: "strings" }] },
+    {
+      kind: "variable",
+      name: ".+ClassNames?$",
+      match: [{ type: "strings" }, { type: "objectValues" }],
+    },
     { kind: "callee", name: "^merge$", match: [{ type: "strings" }] },
+    {
+      kind: "callee",
+      name: "^.+$",
+      match: [
+        {
+          type: "objectValues",
+          path: String.raw`^class(?:Name)?(?:\[\d+\])*$`,
+        },
+      ],
+    },
   ],
 };

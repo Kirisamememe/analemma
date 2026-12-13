@@ -18,9 +18,11 @@ export const SelectInput = ({
   options,
   placeholder,
   noneLabel,
+  className,
 }: SelectInputProps): ReactNode => (
   <SelectRoot
     aria-label={ariaLabel}
+    className={className}
     name={name}
     defaultValue={defaultValue}
     value={value}

@@ -184,21 +184,21 @@ describe("前後の画像", () => {
       { title: "3" },
     ]);
 
-    const { neighbors } = server.client.admin.images;
+    const { browseNeighbors } = server.client.admin.images;
 
-    expect(await neighbors({ id: middle })).toEqual({
-      newer: newest,
-      older: oldest,
+    expect(await browseNeighbors({ id: middle })).toEqual({
+      previous: newest,
+      next: oldest,
     });
-    expect(await neighbors({ id: newest })).toEqual({
-      newer: null,
-      older: middle,
+    expect(await browseNeighbors({ id: newest })).toEqual({
+      previous: null,
+      next: middle,
     });
-    expect(await neighbors({ id: oldest })).toEqual({
-      newer: middle,
-      older: null,
+    expect(await browseNeighbors({ id: oldest })).toEqual({
+      previous: middle,
+      next: null,
     });
-    expect(await catchErrorCode(neighbors({ id: MISSING_ID }))).toBe(
+    expect(await catchErrorCode(browseNeighbors({ id: MISSING_ID }))).toBe(
       "NOT_FOUND",
     );
   });

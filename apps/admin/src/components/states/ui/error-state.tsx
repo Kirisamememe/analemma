@@ -1,38 +1,22 @@
 import type { ReactNode, Ref } from "react";
 
-import { Heading, Stack, Text } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
-import { Icon } from "@analemma/ui/primitives/graphics";
-import { tv } from "@analemma/ui/tv";
+import { Heading, Text } from "@analemma/ui/typography";
 
 import { useFailedRetries } from "../hooks/use-failed-retries";
 
+import { StatePanel } from "@/components/states/ui/state-panel";
 import { useTranslate } from "@/i18n/use-translate";
 
-const errorState = tv({
-  base: "flex flex-col items-center gap-4 text-center",
-  variants: {
-    layout: {
-      inline: "rounded-surface border px-6 py-12",
-      screen: "py-12",
-      embedded: "gap-3",
-    },
-  },
-});
-
-const mark = tv({
-  base: [
-    "flex size-control items-center justify-center",
-    "rounded-full bg-danger/10 text-danger",
-  ],
-});
-
-const message = tv({
-  base: "flex max-w-md flex-col items-center gap-1 text-balance",
-});
+const LAYOUTS = {
+  inline: "outlined",
+  screen: "screen",
+  embedded: "embedded",
+} as const;
 
 /** 読み込めなかった欄に渡す値。 */
-type ErrorStateProps = {
+type Props = {
   /** 何を読み込めなかったかを伝える見出し。 */
   title: string;
   /** 次にすることの補足(既定は接続を確かめて試し直すこと)。 */
@@ -58,36 +42,45 @@ export const ErrorState = ({
   isRetrying,
   onRetry,
   retryRef,
-}: ErrorStateProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const failedRetries = useFailedRetries(isRetrying);
 
   return (
-    <div className={errorState({ layout })}>
-      <span className={mark()}>
-        <Icon name="cloud-alert" size="lg" />
-      </span>
-      <div className={message()} key={failedRetries} role="alert">
+    <StatePanel
+      actions={
+        <Button
+          pendingLabel={t("ui.pending")}
+          isPending={isRetrying}
+          onPress={onRetry}
+          ref={retryRef ?? null}
+        >
+          {t("ui.errorState.retry")}
+        </Button>
+      }
+      icon="cloud-alert"
+      layout={LAYOUTS[layout]}
+      tone="danger"
+    >
+      <VStack
+        align="center"
+        className="max-w-md text-balance"
+        gap={1}
+        key={failedRetries}
+        role="alert"
+      >
         <Heading level={level}>{title}</Heading>
         {failedRetries === 0 ? (
           <Text tone="muted">
             {description ?? t("ui.errorState.description")}
           </Text>
         ) : (
-          <Stack gap={0}>
+          <VStack gap={0}>
             <Text tone="muted">{t("ui.errorState.failedAgain")}</Text>
             <Text tone="muted">{t("ui.errorState.retryLater")}</Text>
-          </Stack>
+          </VStack>
         )}
-      </div>
-      <Button
-        pendingLabel={t("ui.pending")}
-        isPending={isRetrying}
-        onPress={onRetry}
-        ref={retryRef ?? null}
-      >
-        {t("ui.errorState.retry")}
-      </Button>
-    </div>
+      </VStack>
+    </StatePanel>
   );
 };

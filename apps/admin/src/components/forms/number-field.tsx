@@ -13,7 +13,7 @@ import { useUncommittedInputField } from "./hooks/use-uncommitted-input-field";
 
 import { useTranslate } from "@/i18n/use-translate";
 
-type AppNumberFieldProps = Pick<
+type Props = Pick<
   NumberFieldProps,
   "description" | "isDisabled" | "isReadOnly" | "label"
 > & {
@@ -22,7 +22,7 @@ type AppNumberFieldProps = Pick<
 };
 
 /** TanStack Form につないだ数値の入力欄。 */
-export const AppNumberField = (props: AppNumberFieldProps): ReactNode => {
+export const AppNumberField = (props: Props): ReactNode => {
   const field = useFieldContext<number | null>();
   const value = useSelector(field.store, (state) => state.value);
   const errorMessage = useFieldError();

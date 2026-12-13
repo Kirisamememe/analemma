@@ -16,7 +16,7 @@ import { useFormContext } from "./hooks/use-field-context";
 import { ServerErrorFocus } from "./server-error-focus";
 
 /** TanStack Form につないだフォームに渡す値。 */
-type BoundFormProps = {
+type Props = {
   /** このフォームを送るボタンから参照する ID。 */
   id?: string | undefined;
   /** `onSubmit` の後も続く、送っている操作があるか。 */
@@ -36,7 +36,7 @@ export const BoundForm = ({
   serverErrors,
   uncommittedInputs,
   children,
-}: BoundFormProps): ReactNode => {
+}: Props): ReactNode => {
   const form = useFormContext();
   const element = useRef<HTMLFormElement>(null);
   const isSubmitting = useSelector(form.store, (state) => state.isSubmitting);

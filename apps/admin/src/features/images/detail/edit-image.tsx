@@ -1,8 +1,7 @@
 import { type ReactNode, useCallback, useRef, useState } from "react";
 
-import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
-import { useFailureToast } from "@analemma/ui/primitives/overlays";
+import { useToast } from "@analemma/ui/primitives/overlays";
 
 import { EditImageDialog } from "./edit/edit-image-dialog";
 import { imageSaveKey } from "./queries/image-actions";
@@ -11,13 +10,14 @@ import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
 import { useIsApiMutationPending } from "@/api/server-state/pending-state";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
+import { ViewerActionButton } from "@/features/images/ui/viewer/viewer-action-button";
 import { useTranslate } from "@/i18n/use-translate";
 import { imageQueryKey, loadImage } from "@/queries/image-query";
 
 type Image = ApiOutputs["admin"]["images"]["get"];
 
 /** 編集する画像に渡す値。 */
-type EditImageProps = {
+type Props = {
   /** 別の画像を取得していて操作できないか。 */
   isDisabled?: boolean;
   /** 編集する画像。 */
@@ -27,14 +27,12 @@ type EditImageProps = {
 type EditRequest = Pick<Image, "id">;
 
 /** 押すとタイトル・説明・alt を編集する Dialog を開く。 */
-export const EditImage = ({
-  image,
-  isDisabled = false,
-}: EditImageProps): ReactNode => {
+export const EditImage = ({ image, isDisabled = false }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
   const { refresh } = useApiCache();
-  const failure = useFailureToast(image.id);
+  const toast = useToast();
+  const failureToastId = `image-edit-load:${image.id}`;
   const [editing, setEditing] = useState<Image>();
   const [openingId, setOpeningId] = useState<string>();
   const request = useRef<EditRequest>(undefined);
@@ -69,14 +67,22 @@ export const EditImage = ({
 
       if (result._tag === "Succeeded") setEditing(result.data);
       else {
-        failure.show(t("imageDetail.gone"));
+        toast.show({
+          id: failureToastId,
+          tone: "danger",
+          message: t("imageDetail.gone"),
+        });
         await refresh(imageQueryKey(target.id));
       }
     },
     onError: (target) => {
       if (request.current === target) {
         request.current = undefined;
-        failure.show(t("imageDetail.loadFailed"));
+        toast.show({
+          id: failureToastId,
+          tone: "danger",
+          message: t("imageDetail.loadFailed"),
+        });
       }
     },
   });
@@ -84,7 +90,7 @@ export const EditImage = ({
   const open = (): void => {
     if (isDisabled) return;
 
-    failure.close();
+    toast.close(failureToastId);
     const target = { id };
     setOpeningId(id);
     request.current = target;
@@ -97,8 +103,7 @@ export const EditImage = ({
 
   return (
     <>
-      <Button
-        size="sm-to-md"
+      <ViewerActionButton
         pendingLabel={t("ui.pending")}
         isPending={
           isSaving || (opening.isPending && !isDisabled && openingId === id)
@@ -108,7 +113,7 @@ export const EditImage = ({
       >
         <Icon name="pencil" />
         {t("imageDetail.edit")}
-      </Button>
+      </ViewerActionButton>
       {editing !== undefined && (
         <EditImageDialog key={editing.id} image={editing} onClose={close} />
       )}

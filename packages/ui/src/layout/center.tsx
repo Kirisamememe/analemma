@@ -1,29 +1,79 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 
 const center = tv({
-  base: "mx-auto w-full px-4",
+  base: "min-w-0 items-center justify-center",
   variants: {
-    width: {
-      sm: "max-w-sm",
-      md: "max-w-md",
-      form: "max-w-form",
-      nestedForm: "@container/nested-form max-w-form @max-3xs:px-0",
-      page: "max-w-page",
-    },
+    inline: { true: "inline-flex", false: "flex" },
   },
 });
 
-/** 中身を真ん中に寄せる箱に渡す値。 */
-type CenterProps = {
-  /** 中身の幅の上限。 */
-  width: "sm" | "md" | "form" | "nestedForm" | "page";
-  /** 寄せる中身。 */
+type CenterElement =
+  | {
+      /** 箱にする要素。 */
+      as?: "div" | undefined;
+      /** 箱の要素の参照。 */
+      ref?: Ref<HTMLDivElement> | undefined;
+    }
+  | {
+      /** 箱にする要素。 */
+      as: "span";
+      /** 箱の要素の参照。 */
+      ref?: Ref<HTMLSpanElement> | undefined;
+    }
+  | {
+      /** 箱にする要素。 */
+      as: "output";
+      /** 箱の要素の参照。 */
+      ref?: Ref<HTMLOutputElement> | undefined;
+    };
+
+/** 単一の中身を縦横中央に置く箱に渡す値。 */
+type Props = CenterElement & {
+  /** インラインの箱にするか。 */
+  inline?: boolean;
+  /** 読み上げから隠すか。 */
+  "aria-hidden"?: boolean | undefined;
+  /** 呼び出し元が足す class。 */
+  className?: ClassName | undefined;
+  /** 中央に置く中身。 */
   children: ReactNode;
 };
 
-/** 中身の幅を絞り、左右の真ん中に寄せる箱。 */
-export const Center = ({ width, children }: CenterProps): ReactNode => (
-  <div className={center({ width })}>{children}</div>
-);
+/** 単一の中身を縦横中央に置く箱。 */
+export const Center = ({
+  as,
+  ref,
+  inline = false,
+  "aria-hidden": ariaHidden,
+  className,
+  children,
+}: Props): ReactNode => {
+  const attributes = { "aria-hidden": ariaHidden };
+
+  const variants = { inline, className };
+
+  switch (as) {
+    case undefined:
+    case "div":
+      return (
+        <div {...attributes} className={center(variants)} ref={ref}>
+          {children}
+        </div>
+      );
+    case "span":
+      return (
+        <span {...attributes} className={center(variants)} ref={ref}>
+          {children}
+        </span>
+      );
+    case "output":
+      return (
+        <output {...attributes} className={center(variants)} ref={ref}>
+          {children}
+        </output>
+      );
+  }
+};

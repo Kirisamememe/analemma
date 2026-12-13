@@ -1,9 +1,8 @@
 import { and, eq, isNotNull, isNull, max, sql } from "drizzle-orm";
 
 import { tag } from "@/db/schema/tag";
-import { isPinnedOrder } from "@/features/tags/pinning/is-pinned-order";
 import { lockTags } from "@/features/tags/queries/tags.query";
-import type { Database } from "@/platform/database";
+import type { Database, DatabaseExecutor } from "@/platform/database";
 
 /** タグを固定タグの末尾に足す。 */
 export const appendPinnedTag = (db: Database, id: string) =>
@@ -35,30 +34,28 @@ export const clearPinnedPosition = (db: Database, id: string) =>
     return row !== undefined;
   });
 
-/** 固定タグの並びを保存する。 */
-export const savePinnedOrder = (db: Database, requested: readonly string[]) =>
-  db.transaction(async (tx) => {
-    await lockTags(tx);
+/** lockTags 済みの Tx 内で、今の固定タグの ID をすべて読む。 */
+export const listPinnedTagIds = async (
+  tx: DatabaseExecutor,
+): Promise<string[]> => {
+  const rows = await tx
+    .select({ id: tag.id })
+    .from(tag)
+    .where(isNotNull(tag.pinnedPosition));
 
-    const pinned = await tx
-      .select({ id: tag.id })
-      .from(tag)
-      .where(isNotNull(tag.pinnedPosition));
+  return rows.map(({ id }) => id);
+};
 
-    if (
-      !isPinnedOrder(
-        pinned.map(({ id }) => id),
-        requested,
-      )
-    ) {
-      return false;
-    }
+/** lockTags 済みの Tx 内で、固定タグの並びを書き換える。 */
+export const updatePinnedOrder = async (
+  tx: DatabaseExecutor,
+  ordered: readonly string[],
+): Promise<void> => {
+  if (ordered.length === 0) return;
 
-    await tx.execute(sql`
-      update ${tag} set pinned_position = ordered.position - 1
-      from jsonb_array_elements_text(${JSON.stringify(requested)}::text::jsonb) with ordinality as ordered(id, position)
-      where ${tag.id} = ordered.id::uuid
-    `);
-
-    return true;
-  });
+  await tx.execute(sql`
+    update ${tag} set pinned_position = ordered.position - 1
+    from jsonb_array_elements_text(${JSON.stringify(ordered)}::text::jsonb) with ordinality as ordered(id, position)
+    where ${tag.id} = ordered.id::uuid
+  `);
+};

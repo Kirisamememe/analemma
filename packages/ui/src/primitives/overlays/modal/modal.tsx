@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Dialog as AriaDialog, Heading } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
 import { OverlayFrame } from "@analemma/ui/primitives/overlays/overlay-frame";
 import { tv } from "@analemma/ui/tv";
@@ -17,7 +18,7 @@ const modal = tv({
     ],
     header: [
       "flex shrink-0 items-center justify-between gap-4",
-      "sticky -top-3 z-sticky modal-bar-backdrop px-panel pt-6 pb-3 short-viewport:static",
+      "sticky -top-3 z-sticky surface-translucent px-panel pt-6 pb-3 short-viewport:static",
     ],
     title: [
       "wrap-anywhere text-fg",
@@ -31,7 +32,7 @@ const modal = tv({
 const { scroller, header, title: titleStyle, content } = modal();
 
 /** `Modal` に渡す値。 */
-type ModalProps = {
+type Props = {
   /** 開いているか。 */
   isOpen: boolean;
   /** 開け閉めを知らせる関数。 */
@@ -42,12 +43,14 @@ type ModalProps = {
   closeLabel: string;
   /** 送信中か。 */
   isPending?: boolean;
-  /** 本文の最大幅(フォームか、画像などの一覧か)。 */
-  width?: "form" | "page";
+  /** 本文の最大幅。 */
+  size?: "xl" | "2xl";
   /** 本文。 */
   children: ReactNode;
   /** 本文をスクロールしている間も下端に表示する内容。 */
   footer?: ModalFooterSlots;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** 見出しと下端の帯の間で本文をスクロールする、ひとまとまりの作業のためのモーダル。 */
@@ -57,20 +60,22 @@ export const Modal = ({
   title,
   closeLabel,
   isPending = false,
-  width = "form",
+  size = "xl",
   children,
   footer,
-}: ModalProps): ReactNode => {
+  className,
+}: Props): ReactNode => {
   const { attachHeader, attachFooter } = useModalScrollInsets();
 
   return (
     <OverlayFrame
       isLocked={isPending}
       isOpen={isOpen}
+      layout="column"
       onOpenChange={onOpenChange}
-      size={width}
+      size={size}
     >
-      <AriaDialog className={scroller()} inert={!isOpen}>
+      <AriaDialog className={scroller({ className })} inert={!isOpen}>
         <div className={header()} ref={attachHeader}>
           <Heading className={titleStyle()} slot="title">
             {title}

@@ -1,13 +1,14 @@
 import type { ReactNode, Ref } from "react";
 
-import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Button } from "@analemma/ui/primitives/button";
-import { ActionListRow } from "@analemma/ui/primitives/collections";
-import { useShowToast } from "@analemma/ui/primitives/overlays";
+import { useToast } from "@analemma/ui/primitives/overlays";
+import { Text } from "@analemma/ui/typography";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
+import { ActionListRow } from "@/components/action-list/ui/action-list-row";
 import { setPublication } from "@/features/page-modules/list/queries/page-module-actions";
 import {
   PAGE_MODULES_QUERY_KEY,
@@ -23,7 +24,7 @@ const DONE = {
 } as const;
 
 /** ページモジュールの一覧の1行に渡す値。 */
-type PageModuleRowProps = {
+type Props = {
   /** 行のページモジュール。 */
   page: PageModuleSummary;
   /** 種類のラベル。 */
@@ -40,10 +41,10 @@ export const PageModuleRow = ({
   kindLabel,
   onEdit,
   editRef,
-}: PageModuleRowProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();
-  const showToast = useShowToast();
+  const toast = useToast();
   const { refresh } = useApiCache();
   const { api } = useAppContext();
   const { title } = page;
@@ -53,14 +54,14 @@ export const PageModuleRow = ({
       setPublication(api, { id: page.id, published: !page.published }),
     onSuccess: async ({ _tag }) => {
       await refresh(PAGE_MODULES_QUERY_KEY);
-      showToast({
+      toast.show({
         tone: _tag === "NotFound" ? "danger" : "success",
         message: t(DONE[_tag], { title }),
       });
     },
     onError: () => {
       void refresh(PAGE_MODULES_QUERY_KEY); // 変えられてから応答だけが失敗したときも、一覧を合わせる
-      showToast({
+      toast.show({
         tone: "danger",
         message: t("pageModules.publicationFailed", { title }),
       });
@@ -68,9 +69,9 @@ export const PageModuleRow = ({
   });
 
   return (
-    <ActionListRow>
-      <Stack gap={1}>
-        <Cluster gap={2}>
+    <ActionListRow as="li">
+      <VStack gap={1}>
+        <HStack gap={2}>
           <Text as="span" variant="label">
             {title}
           </Text>
@@ -81,7 +82,7 @@ export const PageModuleRow = ({
                 : "pageModules.unpublished",
             )}
           </Badge>
-        </Cluster>
+        </HStack>
         <Text tone="muted" variant="caption">
           {t("pageModules.details", {
             slug: page.slug,
@@ -89,8 +90,8 @@ export const PageModuleRow = ({
             updated: formatDateTime(locale, page.updatedAt),
           })}
         </Text>
-      </Stack>
-      <Cluster gap={2}>
+      </VStack>
+      <HStack gap={2}>
         <Button
           aria-label={t("pageModules.editPage", { title })}
           onPress={() => {
@@ -118,7 +119,7 @@ export const PageModuleRow = ({
         >
           {t(page.published ? "pageModules.unpublish" : "pageModules.publish")}
         </Button>
-      </Cluster>
+      </HStack>
     </ActionListRow>
   );
 };

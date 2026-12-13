@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
 
-import { Heading, Stack } from "@analemma/ui/layout";
-import {
-  ActionList,
-  TransitionItem,
-} from "@analemma/ui/primitives/collections";
+import { VStack } from "@analemma/ui/layout";
+import { Heading } from "@analemma/ui/typography";
 
+import { ActionList } from "@/components/action-list/ui/action-list";
+import { TransitionItem } from "@/components/action-list/ui/transition-item";
 import { tagTransitionName } from "@/features/tags/logic/apply-tag-change";
 import type { TagEdit } from "@/features/tags/queries/manage-tags";
 import { TagRow } from "@/features/tags/tag-row";
@@ -39,7 +38,7 @@ export const RegularTagSection = ({
   const t = useTranslate();
 
   return (
-    <Stack as="section" gap={4}>
+    <VStack as="section" gap={4}>
       {showHeading && (
         <TransitionItem name="tag-section-regular">
           <Heading level={2}>{t("tagManager.regularTitle")}</Heading>
@@ -61,6 +60,6 @@ export const RegularTagSection = ({
           </TransitionItem>
         ))}
       </ActionList>
-    </Stack>
+    </VStack>
   );
 };

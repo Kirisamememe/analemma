@@ -5,6 +5,7 @@ import { cssValue, markdownVariables as theme } from "@analemma/markdown-theme";
 import {
   BACKGROUND,
   CARET,
+  CONTENT_TOP,
   INK,
   LINE_NUMBER,
   MONO,
@@ -22,8 +23,9 @@ export const sourceStyles = {
     lineHeight: rem(21),
   },
   ".cm-content": {
-    padding: `${spaces(6)} 0 ${spaces(40)}`,
+    padding: `${CONTENT_TOP} 0 ${spaces(40)}`,
     caretColor: CARET,
+    anchorName: "var(--mde-source-anchor, none)",
   },
   ".cm-line": { padding: `0 ${spaces(6)} 0 ${spaces(2)}` },
   ".mde-syntax-mark": { color: cssValue(theme.syntaxMark) },

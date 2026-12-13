@@ -27,13 +27,13 @@ const nestLine = tv({
   },
 });
 
-type NestLineProps = {
+type Props = {
   /** 線の形。 */
   shape: NestShape;
 };
 
 /** 入れ子のまとまりの、親の列を通る線と、子へつなぐ枝。 */
-export const NestLine = ({ shape }: NestLineProps): ReactNode => (
+export const NestLine = ({ shape }: Props): ReactNode => (
   <span
     aria-hidden="true"
     className={nestLineGeometry({ shape, className: nestLine({ shape }) })}

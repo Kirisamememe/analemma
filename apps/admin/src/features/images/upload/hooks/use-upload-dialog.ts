@@ -45,7 +45,7 @@ export const useUploadDialog = () => {
   const focus = useRetryFocus({ retry, clear });
 
   const attach = useCallback(
-    (root: HTMLDivElement | null) => {
+    (root: HTMLElement | null) => {
       setPage(root?.closest("main") ?? null);
       return track(root);
     },

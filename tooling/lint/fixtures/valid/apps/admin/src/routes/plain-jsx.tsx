@@ -1,3 +1,7 @@
+import { VStack } from "@analemma/ui/layout";
+import { Button } from "@analemma/ui/primitives/button";
+import { Heading, Text } from "@analemma/ui/typography";
+
 type Props = {
   /** 見出し。 */
   title: string | undefined;
@@ -19,7 +23,7 @@ const hasText = (text: string | undefined): text is string =>
 /** ロジックを JSX の外に出した部品。 */
 export const PlainJsx = (props: Props) => {
   const { title, note, isSaving, saving, label, onPress } = props;
-  const noteLine = note !== undefined && <p>{note}</p>;
+  const noteLine = note !== undefined && <Text>{note}</Text>;
 
   const press = (): void => {
     const first = 1;
@@ -28,20 +32,23 @@ export const PlainJsx = (props: Props) => {
   };
 
   return (
-    <section>
-      {hasText(title) && <h2>{title}</h2>}
-      {!isSaving && <p>{note ?? "none"}</p>}
-      {saving.length === label.length - 1 ? <p>{saving}</p> : <p>{label}</p>}
-      {isSaving ? <p>{saving}</p> : <div>{noteLine}</div>}
-      <button
-        type="button"
-        onClick={() => {
+    <VStack as="section">
+      {hasText(title) && <Heading level={2}>{title}</Heading>}
+      {!isSaving && <Text>{note ?? "none"}</Text>}
+      {saving.length === label.length - 1 ? (
+        <Text>{saving}</Text>
+      ) : (
+        <Text>{label}</Text>
+      )}
+      {isSaving ? <Text>{saving}</Text> : <VStack>{noteLine}</VStack>}
+      <Button
+        onPress={() => {
           press();
           onPress(0);
         }}
       >
         {label}
-      </button>
-    </section>
+      </Button>
+    </VStack>
   );
 };

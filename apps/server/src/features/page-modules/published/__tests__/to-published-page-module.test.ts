@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 
+import { readKindFields } from "@/features/kinds/read-kind-fields";
 import { toPublishedPageModule } from "@/features/page-modules/published/to-published-page-module";
 
 test("入れ子の画像だけを公開用の値に置き換え、ページモジュールの行には保存した ID を残すこと", () => {
@@ -15,28 +16,27 @@ test("入れ子の画像だけを公開用の値に置き換え、ページモ�
     createdAt: now,
     updatedAt: now,
     publishedAt: now,
-    content,
   };
 
-  const fields = [
+  const fields = readKindFields([
     {
       type: "repeat",
       key: "items",
       label: "作品",
       fields: [
-        { type: "boolean", key: "listed", label: "表示", optional: true },
+        { type: "boolean", key: "listed", label: "表示" },
         { type: "image", key: "photo", label: "写真" },
       ],
     },
-  ];
+  ]);
 
   const published = toPublishedPageModule(
-    { page, fields },
+    { page, fields, content },
     { images: [], origin: "https://cms.example.com" },
   );
 
   expect(published.content).toEqual({
     items: [{ listed: true, photo: { available: false }, note: id }],
   });
-  expect(page.content.items[0]?.photo).toBe(id);
+  expect(content.items[0]?.photo).toBe(id);
 });

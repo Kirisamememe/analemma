@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Text } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Notice } from "@analemma/ui/primitives/notice";
+import { Text } from "@analemma/ui/typography";
 
 import type { QueryRetry } from "@/api/server-state/server-state";
 import { useTranslate } from "@/i18n/use-translate";
 
-type KindRefreshNoticeProps = {
+type Props = {
   /** 失敗した更新をやり直す操作。 */
   readonly refreshFailure: QueryRetry;
   /** 一覧か定義かの区別。 */
@@ -21,7 +22,7 @@ export const KindRefreshNotice = ({
   refreshFailure: { isRetrying, retry },
   source,
   onRestoreFocus,
-}: KindRefreshNoticeProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
 
   const message =
@@ -44,19 +45,17 @@ export const KindRefreshNotice = ({
   };
 
   return (
-    <div ref={restoreOnDismiss}>
-      <Notice tone="warning">
-        <Cluster align="center" gap={2} justify="between">
-          <Text>{t(message)}</Text>
-          <Button
-            pendingLabel={t("ui.pending")}
-            isPending={isRetrying}
-            onPress={retry}
-          >
-            {t("pageModuleEditor.reloadKinds")}
-          </Button>
-        </Cluster>
-      </Notice>
-    </div>
+    <Notice ref={restoreOnDismiss} tone="warning">
+      <HStack align="center" gap={2} justify="between">
+        <Text>{t(message)}</Text>
+        <Button
+          pendingLabel={t("ui.pending")}
+          isPending={isRetrying}
+          onPress={retry}
+        >
+          {t("pageModuleEditor.reloadKinds")}
+        </Button>
+      </HStack>
+    </Notice>
   );
 };

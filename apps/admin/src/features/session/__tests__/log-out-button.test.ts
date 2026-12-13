@@ -1,4 +1,10 @@
-import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "bun:test";
 
@@ -31,7 +37,13 @@ const openDrawer = async () => {
   const banner = within(await screen.findByRole("banner"));
   await userEvent.click(banner.getByRole("button", { name: "ナビを開く" }));
 
-  return screen.findByRole("dialog", { name: "ナビ" });
+  const sheet = await screen.findByRole("dialog", { name: "ナビ" });
+  await new Promise<number>((resolve) => {
+    requestAnimationFrame(resolve);
+  });
+  fireEvent(sheet, new Event("scrollend", { bubbles: true }));
+
+  return sheet;
 };
 
 describe("LogOutButton", () => {

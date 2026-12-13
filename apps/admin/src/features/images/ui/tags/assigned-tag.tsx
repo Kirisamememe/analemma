@@ -1,18 +1,8 @@
 import type { ReactNode } from "react";
 
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
-import { tv } from "@analemma/ui/tv";
-import { typography } from "@analemma/ui/typography";
-
-const capsule = tv({
-  slots: {
-    root: "inline-flex max-w-full min-w-0 items-center rounded-full bg-surface-muted",
-    name: [
-      "min-w-0 truncate separator-e ps-3 pe-2",
-      typography({ role: "label" }),
-    ],
-  },
-});
+import { Text } from "@analemma/ui/typography";
 
 type Props = {
   /** 画像に付けたタグの名前。 */
@@ -31,20 +21,25 @@ export const AssignedTag = ({
   removeLabel,
   onRemove,
   isDisabled = false,
-}: Props): ReactNode => {
-  const style = capsule();
-  return (
-    <span className={style.root()}>
-      <span className={style.name()}>{name}</span>
-      <Button
-        icon="x"
-        rounded="end"
-        size="sm"
-        tone="quiet"
-        aria-label={removeLabel}
-        isDisabled={isDisabled}
-        onPress={onRemove}
-      />
-    </span>
-  );
-};
+}: Props): ReactNode => (
+  <HStack
+    as="span"
+    className="max-w-full rounded-full bg-surface-muted"
+    gap={0}
+    inline
+    wrap={false}
+  >
+    <Text as="span" className="separator-e ps-3 pe-2" truncate variant="label">
+      {name}
+    </Text>
+    <Button
+      className="shrink-0 rounded-none rounded-e-full"
+      icon="x"
+      size="sm"
+      tone="quiet"
+      aria-label={removeLabel}
+      isDisabled={isDisabled}
+      onPress={onRemove}
+    />
+  </HStack>
+);

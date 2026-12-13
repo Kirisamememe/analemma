@@ -1,6 +1,19 @@
 import type { ReactNode } from "react";
 
-import { StoryStage } from "@analemma/ui/specimens/story-stage";
+import { tv } from "@analemma/ui/tv";
+
+const stage = tv({
+  base: [
+    "relative flex max-w-full flex-col gap-4",
+    "rounded-surface bg-surface p-4 edge-outer sm:p-8",
+  ],
+  variants: {
+    width: {
+      fit: "items-center",
+      fill: "w-story-stage items-stretch",
+    },
+  },
+});
 
 /** `Staged` に渡す値。 */
 type StagedProps = {
@@ -15,5 +28,5 @@ export const Staged = ({ width, children }: StagedProps): ReactNode =>
   width === undefined ? (
     children
   ) : (
-    <StoryStage width={width}>{children}</StoryStage>
+    <div className={stage({ width })}>{children}</div>
   );

@@ -1,20 +1,8 @@
 import type { ReactNode } from "react";
 
+import { HStack } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
-import { tv } from "@analemma/ui/tv";
-import { typography } from "@analemma/ui/typography";
-
-const pinnedTag = tv({
-  slots: {
-    root: [
-      "inline-flex max-w-full min-w-0 items-center gap-1",
-      "rounded-xs bg-surface-muted px-1.5 text-fg-muted",
-    ],
-    name: "min-w-0 truncate",
-  },
-});
-
-const { root, name: nameStyle } = pinnedTag();
+import { Text } from "@analemma/ui/typography";
 
 type Props = {
   /** 固定タグの名前。 */
@@ -23,8 +11,16 @@ type Props = {
 
 /** 記事に付けた、固定タグの名前。 */
 export const PinnedTag = ({ name }: Props): ReactNode => (
-  <span className={typography({ role: "caption", className: root() })}>
+  <HStack
+    as="span"
+    className="max-w-full rounded-xs bg-surface-muted px-1.5 text-fg-muted"
+    gap={1}
+    inline
+    wrap={false}
+  >
     <Icon name="pin" size="xs" />
-    <span className={nameStyle()}>{name}</span>
-  </span>
+    <Text as="span" truncate variant="caption">
+      {name}
+    </Text>
+  </HStack>
 );

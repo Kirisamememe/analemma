@@ -204,9 +204,8 @@ test("表紙の差し替えを取り消すと、次に開いたときも保存�
     fieldDefinitions.parse([{ type: "image", key: "cover", label: "表紙" }]),
   );
 
-  const replace = await screen.findByRole("button", {
-    name: "差し替える（表紙）",
-  });
+  await screen.findByRole("img", { name: /夕日の残る空/v });
+  const replace = screen.getByRole("button", { name: "差し替える（表紙）" });
 
   await userEvent.click(replace);
   const ridge = { name: /夕暮れの稜線/v, checked: true };

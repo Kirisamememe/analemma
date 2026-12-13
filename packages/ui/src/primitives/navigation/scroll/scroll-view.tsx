@@ -1,5 +1,6 @@
 import { type ReactNode, useId } from "react";
 
+import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 
 import { useScrollThumbVisibility } from "./hooks/use-scroll-thumb-visibility";
@@ -97,7 +98,7 @@ type ScrollLayout =
     };
 
 /** スクロール領域に渡す値。 */
-type ScrollViewProps = ScrollLayout & {
+type Props = ScrollLayout & {
   /** スクロールバーのアクセシブルな名前。 */
   label: string;
   /** 中身の要素を、領域の左端に1つずつ止めるか(横方向だけ)。 */
@@ -108,6 +109,8 @@ type ScrollViewProps = ScrollLayout & {
   viewportRef?: (element: HTMLDivElement | null) => void;
   /** スクロールする中身。 */
   children: ReactNode;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** ブラウザでスクロールでき、端に操作用のバーを持つ領域。 */
@@ -120,7 +123,8 @@ export const ScrollView = ({
   maxHeight,
   viewportRef,
   children,
-}: ScrollViewProps): ReactNode => {
+  className,
+}: Props): ReactNode => {
   const id = useId();
 
   const {
@@ -141,7 +145,7 @@ export const ScrollView = ({
 
   return (
     <div
-      className={style.root()}
+      className={style.root({ className })}
       ref={attachRegion}
       style={{
         "--scroll-view-limit":

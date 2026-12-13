@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
+import { Center } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
 import type { NextPage } from "@/api/server-state/use-api-infinite-query";
@@ -8,7 +8,7 @@ import { ErrorState } from "@/components/states/ui/error-state";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 続きを読む操作に渡す値。 */
-type MoreProps = {
+type Props = {
   /** 続きのページの状態。 */
   next: NextPage;
   /** 続きを読み始めたときに呼ぶ関数。 */
@@ -18,11 +18,7 @@ type MoreProps = {
 };
 
 /** 続きの画像を読む操作と、読めなかったときの知らせ。 */
-export const MoreImages = ({
-  next,
-  onLoad,
-  retryRef,
-}: MoreProps): ReactNode => {
+export const MoreImages = ({ next, onLoad, retryRef }: Props): ReactNode => {
   const t = useTranslate();
 
   if (next._tag === "None") return null;
@@ -44,7 +40,7 @@ export const MoreImages = ({
   }
 
   return (
-    <Stack align="center">
+    <Center>
       <Button
         pendingLabel={t("ui.pending")}
         isPending={next.isLoading}
@@ -55,6 +51,6 @@ export const MoreImages = ({
       >
         {t("images.loadMore")}
       </Button>
-    </Stack>
+    </Center>
   );
 };

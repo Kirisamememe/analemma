@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactNode, useState } from "react";
 
-import { Cluster, Stack, Text } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Dialog } from "@analemma/ui/primitives/overlays";
 import { FocusScope } from "@analemma/ui/primitives/overlays/focus-scope";
+import { Text } from "@analemma/ui/typography";
 
 const PASSKEYS = ["MacBook Air", "iPhone", "iPad"];
 
@@ -15,8 +16,8 @@ const PasskeyRows = (): ReactNode => {
 
   return (
     <FocusScope>
-      <Stack gap={4}>
-        <Cluster>
+      <VStack gap={4}>
+        <HStack>
           <Button
             onPress={() => {
               setPasskeys(PASSKEYS);
@@ -24,11 +25,11 @@ const PasskeyRows = (): ReactNode => {
           >
             元に戻す
           </Button>
-        </Cluster>
-        <Stack as="ul" gap={2}>
+        </HStack>
+        <VStack as="ul" gap={2}>
           {passkeys.map((name) => (
             <li key={name}>
-              <Cluster align="center" gap={4} justify="between">
+              <HStack align="center" gap={4} justify="between">
                 <Text as="span">{name}</Text>
                 <Button
                   onPress={() => {
@@ -40,10 +41,10 @@ const PasskeyRows = (): ReactNode => {
                 >
                   削除
                 </Button>
-              </Cluster>
+              </HStack>
             </li>
           ))}
-        </Stack>
+        </VStack>
         <Dialog
           isOpen={isOpen}
           onOpenChange={setIsOpen}
@@ -54,7 +55,7 @@ const PasskeyRows = (): ReactNode => {
             を開いたボタンも行と一緒に消えるので、この範囲の最初のボタンに focus
             を移します。
           </Text>
-          <Cluster gap={2} justify="end">
+          <HStack gap={2} justify="end">
             <Button
               onPress={() => {
                 setIsOpen(false);
@@ -73,9 +74,9 @@ const PasskeyRows = (): ReactNode => {
             >
               削除
             </Button>
-          </Cluster>
+          </HStack>
         </Dialog>
-      </Stack>
+      </VStack>
     </FocusScope>
   );
 };

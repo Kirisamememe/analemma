@@ -1,13 +1,9 @@
 import type { ReactNode } from "react";
 
 import { passkeyName } from "@analemma/contract";
-import { Cluster } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
-import {
-  Dialog,
-  useFailureToast,
-  useShowToast,
-} from "@analemma/ui/primitives/overlays";
+import { Dialog, useToast } from "@analemma/ui/primitives/overlays";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
@@ -20,7 +16,7 @@ import { renamePasskey } from "@/features/passkeys/queries/rename-passkey";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 /** パスキーの名前を変更する Dialog に渡す値。 */
-type RenamePasskeyDialogProps = {
+type Props = {
   /** 開いているか。 */
   isOpen: boolean;
   /** 名前を変更するパスキー。 */
@@ -29,19 +25,20 @@ type RenamePasskeyDialogProps = {
   onClose: () => void;
 };
 
+const FAILURE_TOAST_ID = "rename-passkey";
+
 /** パスキーの名前を変更する Dialog。 */
 export const RenamePasskeyDialog = ({
   isOpen,
   passkey,
   onClose,
-}: RenamePasskeyDialogProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const guide = createFieldGuide(t, useLocale());
-  const showToast = useShowToast();
-  const failure = useFailureToast();
+  const toast = useToast();
 
   const close = (): void => {
-    failure.close();
+    toast.close(FAILURE_TOAST_ID);
     onClose();
   };
 
@@ -55,13 +52,21 @@ export const RenamePasskeyDialog = ({
 
       if (_tag === "Renamed") {
         onClose();
-        showToast({ tone: "success", message: t("passkeys.renamed") });
+        toast.show({ tone: "success", message: t("passkeys.renamed") });
       } else {
-        failure.show(t("passkeys.notFound"));
+        toast.show({
+          id: FAILURE_TOAST_ID,
+          tone: "danger",
+          message: t("passkeys.notFound"),
+        });
       }
     },
     onError: () => {
-      failure.show(t("passkeys.failed"));
+      toast.show({
+        id: FAILURE_TOAST_ID,
+        tone: "danger",
+        message: t("passkeys.failed"),
+      });
     },
   });
 
@@ -69,7 +74,7 @@ export const RenamePasskeyDialog = ({
     canSubmitWhenInvalid: true,
     defaultValues: { name: passkey.name },
     onSubmit: ({ value }) => {
-      failure.close();
+      toast.close(FAILURE_TOAST_ID);
       renaming.mutate(value.name);
     },
   });
@@ -106,7 +111,7 @@ export const RenamePasskeyDialog = ({
               />
             )}
           </form.AppField>
-          <Cluster gap={2} justify="end">
+          <HStack gap={2} justify="end">
             <Button isDisabled={renaming.isPending} onPress={close}>
               {t("passkeys.cancel")}
             </Button>
@@ -118,7 +123,7 @@ export const RenamePasskeyDialog = ({
             >
               {t("passkeys.save")}
             </Button>
-          </Cluster>
+          </HStack>
         </form.Form>
       </form.AppForm>
     </Dialog>

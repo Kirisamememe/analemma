@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -14,6 +15,8 @@ import { basename, join } from "node:path";
 import { findMainCheckout } from "../structure/private-name-list";
 import { parseReviewArguments, type ReviewArguments } from "./arguments";
 import { chooseReviewer, runExternalReview } from "./external-review";
+import { formatArchitectureReviewPlan } from "./plan/assess";
+import { planArchitectureReview } from "./plan/plan";
 import { buildPrompt, type Rereview, type TradeOffSection } from "./prompt";
 import { checkFixRange, pinRange, type PinnedRange } from "./range";
 import { findPreviousRound, type PreviousRound } from "./records/previous";
@@ -30,12 +33,13 @@ const PROMPTS = join(import.meta.dirname, "prompts");
 const MAX_BUFFER = 256 * 1024 * 1024;
 
 const USAGE =
-  "使い方:bun run review -- --perspective <観点> --base <比べる元のブランチ> [--head <レビューするブランチの名前かコミット>] [--full]";
+  "使い方:bun run review -- --perspective <観点> [--reviewer <モデル>] --base <比べる元のブランチ> [--head <レビューするブランチの名前かコミット>] [--full] [--max-rounds <1|2>] [--stack]";
 
 const RUNNER_NAMES = {
   codex: "Codex",
   cursor: "Cursor",
   agy: "Antigravity",
+  claude: "Claude Code",
 } as const;
 
 const execute = (command: string, args: readonly string[]) =>
@@ -223,10 +227,43 @@ const review = (request: ReviewArguments): number => {
     pinned.resultsBranch,
   );
 
-  mkdirSync(results, { recursive: true });
+  const files = existsSync(results) ? readdirSync(results) : [];
 
-  const files = readdirSync(results);
-  const next = decideNextRound({ perspective, files });
+  const architecturePlan =
+    perspective.id === "architecture" && request.maxRounds === undefined
+      ? planArchitectureReview(repoRoot, {
+          base: pinned.base,
+          head: pinned.head,
+          isStack: request.stack,
+        })
+      : undefined;
+
+  if (architecturePlan?.maxRounds === 0) {
+    const forced = decideNextRound({ perspective, files });
+
+    if (forced._tag === "Exhausted") {
+      report(
+        `${pinned.resultsBranch} は、「${perspective.label}」の観点で ${String(forced.rounds)} 回レビューした。残った指摘は「割り切ったこと」に書くか、ユーザーに聞いてください(結果は ${results})。`,
+      );
+
+      return 1;
+    }
+
+    report(
+      `${formatArchitectureReviewPlan(architecturePlan)}\n省略可能です。明示的に流す場合は --max-rounds ${String(forced.round)} を付けてください。`,
+    );
+
+    return 2;
+  }
+
+  const effectiveMaxRounds =
+    request.maxRounds ?? architecturePlan?.maxRounds ?? perspective.maxRounds;
+
+  const next = decideNextRound({
+    perspective,
+    files,
+    maxRounds: effectiveMaxRounds,
+  });
 
   if (next._tag === "Exhausted") {
     report(
@@ -235,6 +272,8 @@ const review = (request: ReviewArguments): number => {
 
     return 1;
   }
+
+  mkdirSync(results, { recursive: true });
 
   const previous =
     next.round === 1
@@ -257,7 +296,7 @@ const review = (request: ReviewArguments): number => {
     }
   }
 
-  const reviewer = chooseReviewer(perspective.reviewer);
+  const reviewer = chooseReviewer(request.reviewer);
 
   if (typeof reviewer === "string") {
     report(reviewer);
@@ -305,7 +344,10 @@ const review = (request: ReviewArguments): number => {
     trial,
     runner: reviewer.runner,
     model: reviewer.model,
-    effort: reviewer.runner === "codex" ? reviewer.effort : undefined,
+    effort:
+      reviewer.runner === "codex" || reviewer.runner === "claude"
+        ? reviewer.effort
+        : undefined,
     base: { name: base, commit: pinned.base },
     head: { branch: pinned.headBranch ?? null, commit: pinned.head },
     scope: rereview?.fixes === undefined ? "branch" : "fixes",

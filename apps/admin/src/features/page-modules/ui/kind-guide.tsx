@@ -1,39 +1,32 @@
 import type { ReactNode } from "react";
 
-import { Heading, Stack, Text } from "@analemma/ui/layout";
+import { Center, HStack, VStack } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
-import { tv } from "@analemma/ui/tv";
+import { Heading, Text } from "@analemma/ui/typography";
 
 import { KindExample } from "./kind-example";
 
 import { useTranslate } from "@/i18n/use-translate";
-
-const guide = tv({
-  slots: {
-    panel: "rounded-surface bg-info/10 p-4",
-    title: "flex items-start gap-2",
-    icon: "inline-flex h-6 shrink-0 items-center text-info",
-  },
-});
-
-const { panel, title, icon } = guide();
 
 /** ページモジュールの種類を公開サイトから追加する方法。 */
 export const KindGuide = (): ReactNode => {
   const t = useTranslate();
 
   return (
-    <aside aria-label={t("pageModuleEditor.addKindTitle")} className={panel()}>
-      <Stack gap={2}>
-        <div className={title()}>
-          <span className={icon()}>
+    <aside
+      aria-label={t("pageModuleEditor.addKindTitle")}
+      className="rounded-surface bg-info/10 p-4"
+    >
+      <VStack gap={2}>
+        <HStack align="start" gap={2} wrap={false}>
+          <Center as="span" className="h-6 shrink-0 text-info" inline>
             <Icon name="info" />
-          </span>
+          </Center>
           <Heading level={2}>{t("pageModuleEditor.addKindTitle")}</Heading>
-        </div>
+        </HStack>
         <Text>{t("pageModuleEditor.addKindSummary")}</Text>
         <KindExample />
-      </Stack>
+      </VStack>
     </aside>
   );
 };

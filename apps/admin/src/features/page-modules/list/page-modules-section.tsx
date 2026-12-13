@@ -1,9 +1,6 @@
 import { type ReactNode, useRef } from "react";
 
-import { Stack } from "@analemma/ui/layout";
-import { EmptyState, LoadingState } from "@analemma/ui/patterns";
-import { Button } from "@analemma/ui/primitives/button";
-import { ActionList } from "@analemma/ui/primitives/collections";
+import { VStack } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
 import { useKinds } from "../kinds/hooks/use-kinds";
@@ -11,7 +8,11 @@ import { KindRefreshNotice } from "../kinds/kind-refresh-notice";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
+import { ActionList } from "@/components/action-list/ui/action-list";
+import { DashedButton } from "@/components/actions/ui/dashed-button";
+import { EmptyState } from "@/components/states/ui/empty-state";
 import { ErrorState } from "@/components/states/ui/error-state";
+import { LoadingState } from "@/components/states/ui/loading-state";
 import { PageModuleRow } from "@/features/page-modules/list/page-module-row";
 import {
   PAGE_MODULES_QUERY_KEY,
@@ -20,7 +21,7 @@ import {
 import { useTranslate } from "@/i18n/use-translate";
 
 /** ページモジュールの一覧に渡す値。 */
-type PageModulesSectionProps = {
+type Props = {
   /** ページモジュールの編集の画面を開く関数。 */
   onEdit: (id: string) => void;
   /** ページモジュールの作成の画面を開く関数。 */
@@ -28,10 +29,7 @@ type PageModulesSectionProps = {
 };
 
 /** ページモジュールの一覧と、公開と非公開の操作。 */
-export const PageModulesSection = ({
-  onEdit,
-  onCreate,
-}: PageModulesSectionProps): ReactNode => {
+export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
   const createButton = useRef<HTMLButtonElement>(null);
@@ -95,14 +93,13 @@ export const PageModulesSection = ({
     return (
       <ActionList>
         {rows.map((page, index) => (
-          <li key={page.id}>
-            <PageModuleRow
-              editRef={index === 0 ? firstRowEdit : undefined}
-              kindLabel={labels.get(page.kind) ?? page.kind}
-              onEdit={onEdit}
-              page={page}
-            />
-          </li>
+          <PageModuleRow
+            key={page.id}
+            editRef={index === 0 ? firstRowEdit : undefined}
+            kindLabel={labels.get(page.kind) ?? page.kind}
+            onEdit={onEdit}
+            page={page}
+          />
         ))}
       </ActionList>
     );
@@ -112,12 +109,12 @@ export const PageModulesSection = ({
     kinds._tag === "Loaded" ? kinds.refreshFailure : undefined;
 
   return (
-    <Stack gap={6}>
-      <Button ref={createButton} size="card" tone="dashed" onPress={onCreate}>
+    <VStack gap={6}>
+      <DashedButton ref={createButton} onPress={onCreate}>
         <Icon name="plus" />
         {t("pageModules.create")}
-      </Button>
-      <Stack gap={2}>
+      </DashedButton>
+      <VStack gap={2}>
         {kindRefreshFailure !== undefined && (
           <KindRefreshNotice
             source="list"
@@ -128,7 +125,7 @@ export const PageModulesSection = ({
           />
         )}
         {content()}
-      </Stack>
-    </Stack>
+      </VStack>
+    </VStack>
   );
 };

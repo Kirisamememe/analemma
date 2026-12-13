@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { viewerStyle as style } from "./viewer-styles";
+import { HStack, VStack } from "@analemma/ui/layout";
 
 const observeBar = (header: HTMLElement | null) => {
   if (header === null) return undefined;
@@ -24,7 +24,7 @@ const observeBar = (header: HTMLElement | null) => {
 };
 
 /** 画像を見る画面の骨組みに渡す値。 */
-type ViewerFrameProps = {
+type Props = {
   /** 帯の左に置く、一覧へ戻るリンク。 */
   back: ReactNode;
   /** 帯の右に置く操作。 */
@@ -34,16 +34,30 @@ type ViewerFrameProps = {
 };
 
 /** 画像を見る画面の、暗い地と上の帯。 */
-export const ViewerFrame = ({
-  back,
-  actions,
-  children,
-}: ViewerFrameProps): ReactNode => (
-  <div className={style.root()}>
-    <header ref={observeBar} data-top-bar="always" className={style.bar()}>
-      {back}
-      <div className={style.actions()}>{actions}</div>
+export const ViewerFrame = ({ back, actions, children }: Props): ReactNode => (
+  <VStack className="min-h-dvh bg-canvas scheme-dark sm:h-dvh" gap={0}>
+    <header
+      ref={observeBar}
+      data-top-bar="always"
+      className="sticky top-0 z-sticky shrink-0 bg-surface short-viewport:static"
+    >
+      <HStack
+        className="min-h-14 gap-x-3 gap-y-2 separator-b px-4 py-2"
+        gap={0}
+        justify="between"
+      >
+        {back}
+        <HStack
+          className="ml-auto max-w-full gap-x-2 gap-y-4"
+          gap={0}
+          justify="end"
+        >
+          {actions}
+        </HStack>
+      </HStack>
     </header>
-    <main className={style.content()}>{children}</main>
-  </div>
+    <VStack as="main" className="min-h-0 grow" gap={0}>
+      {children}
+    </VStack>
+  </VStack>
 );

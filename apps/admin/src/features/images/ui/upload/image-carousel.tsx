@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 
-import { Text } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
+import { merge } from "@analemma/ui/merge";
 import { Button } from "@analemma/ui/primitives/button";
 import { ScrollView, SnapItem } from "@analemma/ui/primitives/navigation";
+import { Text } from "@analemma/ui/typography";
 
-import { carouselStyle } from "./carousel-styles";
 import { useCarouselSelection } from "./hooks/use-carousel-selection";
 import { ImagePreview } from "./image-preview";
 
@@ -23,7 +24,7 @@ type CarouselImage = {
 };
 
 /** 画像と選択を受け取るカルーセル。 */
-type ImageCarouselProps = {
+type Props = {
   /** 選択中のファイル名に添える状態や操作。 */
   children?: ReactNode;
   /** 並べる画像。 */
@@ -55,7 +56,7 @@ export const ImageCarousel = ({
   next,
   missing,
   position,
-}: ImageCarouselProps): ReactNode => {
+}: Props): ReactNode => {
   const selection = useCarouselSelection(images, { selectedId, onSelect });
 
   const {
@@ -80,15 +81,22 @@ export const ImageCarousel = ({
         orientation="horizontal"
         viewportRef={attachRail}
       >
-        <fieldset aria-label={label} className={carouselStyle().strip()}>
+        <HStack
+          aria-label={label}
+          as="fieldset"
+          className="py-1"
+          gap={2}
+          wrap={false}
+        >
           {images.map((image) => (
             <SnapItem key={image.id} ref={attachFrame(image.id)}>
               <button
                 aria-label={image.name}
                 aria-pressed={image.id === selectedId}
-                className={carouselStyle({
-                  selected: image.id === selectedId,
-                }).tile()}
+                className={merge(
+                  "group block h-image-preview rounded-xs outline-hidden",
+                  image.id === selectedId && "focus-ring-current",
+                )}
                 onClick={() => {
                   onSelect(image.id);
                 }}
@@ -106,13 +114,23 @@ export const ImageCarousel = ({
               {image.overlay}
             </SnapItem>
           ))}
-        </fieldset>
+        </HStack>
       </ScrollView>
-      <figcaption className={carouselStyle().details()}>
-        <div className="min-w-0">
+      <HStack
+        as="figcaption"
+        className="px-panel"
+        gap={3}
+        justify="between"
+        wrap={false}
+      >
+        <VStack gap={0}>
           {children ?? <Text variant="label">{selectedImage.name}</Text>}
-        </div>
-        <div className={carouselStyle().controls()}>
+        </VStack>
+        <HStack
+          className="shrink-0 rounded-full bg-surface-muted"
+          gap={0}
+          wrap={false}
+        >
           <Button
             aria-label={previous}
             size="sm"
@@ -122,9 +140,13 @@ export const ImageCarousel = ({
             isDisabled={index === 0}
             onPress={selectPrevious}
           />
-          <span className={carouselStyle().count()}>
+          <Text
+            as="span"
+            className="min-w-10 text-center tabular-nums trim-cap-height"
+            variant="label"
+          >
             {position(index + 1, images.length)}
-          </span>
+          </Text>
           <Button
             aria-label={next}
             size="sm"
@@ -134,8 +156,8 @@ export const ImageCarousel = ({
             isDisabled={index === images.length - 1}
             onPress={selectNext}
           />
-        </div>
-      </figcaption>
+        </HStack>
+      </HStack>
     </figure>
   );
 };

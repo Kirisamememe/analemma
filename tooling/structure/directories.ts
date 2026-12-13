@@ -14,6 +14,14 @@ const STORY_FILE = /\.stories\.tsx?$/v;
 
 const DIRECTORY_NAME = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|__tests__)$/v;
 
+const BANNED_DIRECTORY_NAMES = new Set([
+  "shared",
+  "common",
+  "utils",
+  "misc",
+  "others",
+]);
+
 /** 生成物を置くので、名前と数を検査しないフォルダ。 */
 export const GENERATED_DIRECTORIES = ["apps/server/src/db/migrations"];
 
@@ -81,7 +89,11 @@ const isBadDirectory = (directory: string): boolean => {
   const nestedInTests = segments.slice(0, -1).includes("__tests__");
   const name = segments.at(-1) ?? "";
 
-  return nestedInTests || !DIRECTORY_NAME.test(name);
+  return (
+    nestedInTests ||
+    !DIRECTORY_NAME.test(name) ||
+    BANNED_DIRECTORY_NAMES.has(name)
+  );
 };
 
 /** 名前の決まりに合わないフォルダと、__tests__ の中のフォルダを集める。 */

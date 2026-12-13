@@ -1,15 +1,17 @@
 import { type ReactNode, useId } from "react";
 
-import { Cluster, Text } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Dialog } from "@analemma/ui/primitives/overlays";
+import { Text } from "@analemma/ui/typography";
 
 import { useDeleteImage } from "./hooks/use-delete-image";
 
+import { ViewerActionButton } from "@/features/images/ui/viewer/viewer-action-button";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 画像を削除するボタンに渡す値。 */
-type DeleteImageProps = {
+type Props = {
   /** 別の画像を取得していて操作できないか。 */
   isDisabled?: boolean;
   /** 削除する画像の ID。 */
@@ -26,15 +28,14 @@ export const DeleteImage = ({
   id,
   name,
   onDeleted,
-}: DeleteImageProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const descriptionId = useId();
   const deleting = useDeleteImage({ id, name, isDisabled, onDeleted });
 
   return (
     <>
-      <Button
-        size="sm-to-md"
+      <ViewerActionButton
         aria-label={t("imageDetail.delete")}
         icon="trash-2"
         pendingLabel={t("ui.pending")}
@@ -50,10 +51,8 @@ export const DeleteImage = ({
         }}
         title={t("imageDetail.deleteTitle", { title: name })}
       >
-        <Text>
-          <span id={descriptionId}>{t("imageDetail.deleteDescription")}</span>
-        </Text>
-        <Cluster gap={2} justify="end">
+        <Text id={descriptionId}>{t("imageDetail.deleteDescription")}</Text>
+        <HStack gap={2} justify="end">
           <Button isDisabled={deleting.isPending} onPress={deleting.cancel}>
             {t("imageDetail.cancel")}
           </Button>
@@ -66,7 +65,7 @@ export const DeleteImage = ({
           >
             {t("imageDetail.confirmDelete")}
           </Button>
-        </Cluster>
+        </HStack>
       </Dialog>
     </>
   );

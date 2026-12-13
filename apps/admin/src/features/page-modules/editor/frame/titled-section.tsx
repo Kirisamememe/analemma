@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 
-import { Stack } from "@analemma/ui/layout";
-import { PageHeader } from "@analemma/ui/patterns";
+import { VStack } from "@analemma/ui/layout";
+
+import { PageHeader } from "@/components/page-header/ui/page-header";
 
 /** 見出しと中身に渡す値。 */
-type TitledSectionProps = {
+type Props = {
   /** 画面の名前。 */
   title: string;
   /** 画面の補足。 */
@@ -21,9 +22,9 @@ export const TitledSection = ({
   description,
   actions,
   children,
-}: TitledSectionProps): ReactNode => (
-  <Stack gap={8}>
+}: Props): ReactNode => (
+  <VStack gap={8}>
     <PageHeader actions={actions} description={description} title={title} />
     {children}
-  </Stack>
+  </VStack>
 );

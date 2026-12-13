@@ -1,7 +1,6 @@
 import type { ReactNode, RefObject } from "react";
 
-import { Stack } from "@analemma/ui/layout";
-import { EmptyState } from "@analemma/ui/patterns";
+import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { useImagePageFocus } from "./hooks/use-image-page-focus";
@@ -20,6 +19,7 @@ import { useAppContext } from "@/api/app-context";
 import { useApiInfiniteQuery } from "@/api/server-state/use-api-infinite-query";
 import { ImageRows } from "@/components/images/ui/image-rows";
 import { ImageRowsPlaceholder } from "@/components/images/ui/image-rows-placeholder";
+import { EmptyState } from "@/components/states/ui/empty-state";
 import { ErrorState } from "@/components/states/ui/error-state";
 import { useTranslate } from "@/i18n/use-translate";
 import {
@@ -30,7 +30,7 @@ import {
 } from "@/queries/images-query";
 
 /** 画像の一覧に渡す値。 */
-type ImagesSectionProps = GalleryOptions & {
+type Props = GalleryOptions & {
   /** 空の一覧から絞り込みを解除する操作。 */
   onClearFilters?: (() => void) | undefined;
   /** 一覧を絞り込む条件と並び順。 */
@@ -47,7 +47,7 @@ export const ImagesSection = ({
   imageHref,
   singleChoice,
   renderChoice,
-}: ImagesSectionProps): ReactNode => {
+}: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
 
@@ -126,30 +126,23 @@ export const ImagesSection = ({
   );
 
   const content = empty ? (
-    <section
-      aria-label={title}
-      ref={(element) => {
+    <EmptyState
+      actions={
+        onClearFilters && (
+          <Button size="sm" onPress={onClearFilters}>
+            {t("imageFilter.showAll")}
+          </Button>
+        )
+      }
+      description={
+        onClearFilters === undefined ? t("images.emptyDescription") : undefined
+      }
+      focusRef={(element) => {
         focusResult(0, element);
       }}
-      tabIndex={-1}
-    >
-      <EmptyState
-        actions={
-          onClearFilters && (
-            <Button size="sm" onPress={onClearFilters}>
-              {t("imageFilter.showAll")}
-            </Button>
-          )
-        }
-        description={
-          onClearFilters === undefined
-            ? t("images.emptyDescription")
-            : undefined
-        }
-        icon="image"
-        title={title}
-      />
-    </section>
+      icon="image"
+      title={title}
+    />
   ) : (
     <>
       <ImageRows
@@ -189,9 +182,9 @@ export const ImagesSection = ({
   );
 
   return (
-    <Stack gap={8}>
+    <VStack gap={8}>
       {query.isPreview !== true && <ConversionWatch pages={pages} />}
       {content}
-    </Stack>
+    </VStack>
   );
 };

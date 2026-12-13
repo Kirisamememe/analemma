@@ -1,20 +1,21 @@
 import type { ReactNode } from "react";
 
-import { Cluster, Text } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Dialog } from "@analemma/ui/primitives/overlays";
+import { Text } from "@analemma/ui/typography";
 
 import type { LeaveConfirmation } from "@/api/use-leave-confirmation";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 離れる前の確かめに渡す値。 */
-type LeaveDialogProps = {
+type Props = {
   /** 確かめの状態。 */
   leaving: LeaveConfirmation;
 };
 
 /** 保存していない入力を残して離れる前に確かめる Dialog。 */
-export const LeaveDialog = ({ leaving }: LeaveDialogProps): ReactNode => {
+export const LeaveDialog = ({ leaving }: Props): ReactNode => {
   const t = useTranslate();
 
   const stay = (): void => {
@@ -30,7 +31,7 @@ export const LeaveDialog = ({ leaving }: LeaveDialogProps): ReactNode => {
       title={t("pageModuleEditor.leaveTitle")}
     >
       <Text>{t("pageModuleEditor.leaveDescription")}</Text>
-      <Cluster gap={2} justify="end">
+      <HStack gap={2} justify="end">
         <Button onPress={stay}>{t("pageModuleEditor.stay")}</Button>
         <Button
           onPress={() => {
@@ -40,7 +41,7 @@ export const LeaveDialog = ({ leaving }: LeaveDialogProps): ReactNode => {
         >
           {t("pageModuleEditor.leave")}
         </Button>
-      </Cluster>
+      </HStack>
     </Dialog>
   );
 };

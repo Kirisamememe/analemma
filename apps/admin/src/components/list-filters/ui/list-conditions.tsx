@@ -1,18 +1,6 @@
 import type { ReactNode } from "react";
 
-import { tv } from "@analemma/ui/tv";
-
-const listConditions = tv({
-  slots: {
-    root: "@container/conditions flex min-h-8 items-center gap-2",
-    filter: [
-      "-ms-3 flex min-h-8 min-w-0 flex-1 items-center gap-1",
-      "@max-sm/conditions:gap-0.5",
-    ],
-  },
-});
-
-const { root, filter } = listConditions();
+import { HStack } from "@analemma/ui/layout";
 
 type Props = {
   /** 絞り込みの操作と、絞り込んだ結果の要約。 */
@@ -23,8 +11,14 @@ type Props = {
 
 /** 一覧の上で、絞り込みを左に、並び順を右に並べる行。 */
 export const ListConditions = ({ filters, order }: Props): ReactNode => (
-  <div className={root()}>
-    <div className={filter()}>{filters}</div>
+  <HStack className="min-h-8" gap={2} wrap={false}>
+    <HStack
+      className={["-ms-3 min-h-8 flex-1", "@sm:gap-1"]}
+      gap={0.5}
+      wrap={false}
+    >
+      {filters}
+    </HStack>
     {order}
-  </div>
+  </HStack>
 );
