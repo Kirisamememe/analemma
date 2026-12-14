@@ -49,7 +49,7 @@ describe("loadImage", () => {
 });
 
 describe("loadImagesById", () => {
-  test("公開していない画像も含めて渡した ID の順に読み、無い画像を除く", async () => {
+  test("公開していない画像も含めて、渡した順によらず ID の昇順に読み、無い画像を除く", async () => {
     const server = createImageRoutes([
       { title: "夕暮れ" },
       { title: "朝焼け", published: false },
@@ -69,7 +69,7 @@ describe("loadImagesById", () => {
         first.id,
         second.id,
       ]),
-    ).toEqual([second, first]);
+    ).toEqual([first, second].toSorted((a, b) => a.id.localeCompare(b.id)));
     expect(await loadImagesById(api, [])).toEqual([]);
   });
 
@@ -83,7 +83,9 @@ describe("loadImagesById", () => {
     const { api, calls } = createFakeApi(server.routes);
     const ids = server.images().map(({ id }) => id);
 
-    expect((await loadImagesById(api, ids)).map(({ id }) => id)).toEqual(ids);
+    expect((await loadImagesById(api, ids)).map(({ id }) => id)).toEqual(
+      ids.toSorted(),
+    );
     expect(
       calls.filter((path) => path === "admin/images/getMany"),
     ).toHaveLength(2);

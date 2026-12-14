@@ -18,21 +18,19 @@ export const conversionQueryKey = (id: string | null) =>
 export const loadImage = (api: ApiClient, id: string) =>
   callApi(api.admin.images.get({ id }), ["NOT_FOUND"]);
 
+const uniqueIds = (ids: readonly string[]): string[] =>
+  [...new Set(ids.map((id) => id.toLowerCase()))].toSorted();
+
 /** ID で指定した画像の、query のキー。 */
 export const imagesByIdQueryKey = (ids: readonly string[]) =>
-  [
-    "admin",
-    "images",
-    "getMany",
-    [...new Set(ids.map((id) => id.toLowerCase()))].toSorted(),
-  ] as const;
+  ["admin", "images", "getMany", uniqueIds(ids)] as const;
 
-/** ID で指定した画像を、公開していない画像も含めてまとめて読む(無い画像は結果に入らない)。 */
+/** ID で指定した画像を、公開していない画像も含めて、ID の昇順にまとめて読む。 */
 export const loadImagesById = async (
   api: ApiClient,
   ids: readonly string[],
 ): Promise<AdminImage[]> => {
-  const unique = [...new Set(ids.map((id) => id.toLowerCase()))];
+  const unique = uniqueIds(ids);
 
   const batches = await Promise.all(
     Array.from(
