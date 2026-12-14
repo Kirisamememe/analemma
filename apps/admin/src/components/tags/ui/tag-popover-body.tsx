@@ -9,8 +9,8 @@ type Props = {
   children: ReactNode;
 };
 
-/** 画像に付けるタグを選ぶ Popover の中身。 */
-export const ImageTagPopoverBody = ({ label, children }: Props): ReactNode => (
+/** 付けるタグを選ぶ Popover の中身。 */
+export const TagPopoverBody = ({ label, children }: Props): ReactNode => (
   <ScrollView
     orientation="vertical"
     scrollbar="overlay"

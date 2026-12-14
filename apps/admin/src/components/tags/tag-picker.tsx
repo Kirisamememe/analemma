@@ -6,30 +6,33 @@ import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
 
-import type { AttachedTag } from "./queries/change-image-tag";
 import { RemovableTag } from "./removable-tag";
 
 import { TagSearchField } from "@/components/tags/tag-search-field";
 import { TagSuggestion } from "@/components/tags/ui/tag-suggestion";
 import { useTranslate } from "@/i18n/use-translate";
+import type { AttachedTag } from "@/queries/tags-query";
 
-/** 画像に付けるタグの候補と操作。 */
+/** 付けるタグの候補と操作。 */
 type Props = {
   /** server が返す順に並べた候補。 */
   tags: readonly AttachedTag[];
-  /** 画像に付いているタグ。 */
+  /** ピンを添える固定タグの ID(省くと、どのタグにも添えない)。 */
+  pinnedIds?: ReadonlySet<string> | undefined;
+  /** 付いているタグ。 */
   selected: readonly AttachedTag[];
   /** タグの変更を送っているか。 */
   isDisabled: boolean;
   /** 選択したタグを付けるか外す。 */
   onChange: (tag: AttachedTag, assigned: boolean) => void;
-  /** 新しいタグを作り、この画像に付ける。 */
+  /** 新しいタグを作って付ける。 */
   onCreate: (name: string, onAssigned: () => void) => void;
 };
 
 /** 上に開いた候補からタグを探して付ける欄。 */
 export const TagPicker = ({
   tags,
+  pinnedIds,
   selected,
   isDisabled,
   onChange,
@@ -83,19 +86,20 @@ export const TagPicker = ({
             id={tag.id}
             name={tag.name}
             detail={undefined}
+            pinned={pinnedIds?.has(tag.id) === true}
             isDisabled={isDisabled}
             onPick={choose}
           />
         ))}
         {empty && (
           <Text variant="caption" tone="muted">
-            {t("imageTagEditor.noChoices")}
+            {t("tagEditor.noChoices")}
           </Text>
         )}
         {canCreate && (
           <Button size="sm" isDisabled={isDisabled} onPress={create}>
             <Icon name="plus" size="sm" />
-            {t("imageTagEditor.create", { name })}
+            {t("tagEditor.create", { name })}
           </Button>
         )}
       </VStack>
@@ -106,8 +110,9 @@ export const TagPicker = ({
               key={tag.id}
               id={tag.id}
               name={tag.name}
+              pinned={pinnedIds?.has(tag.id) === true}
               isDisabled={isDisabled}
-              removeLabel={t("imageTagEditor.unselect", { name: tag.name })}
+              removeLabel={t("tagEditor.unselect", { name: tag.name })}
               focusRef={search}
               onRemove={onChange}
             />
