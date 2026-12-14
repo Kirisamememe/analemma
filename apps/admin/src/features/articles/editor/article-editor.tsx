@@ -6,10 +6,12 @@ import { ArticleCharacterCount } from "./article-character-count";
 import { ArticleInfoFields } from "./article-info-fields";
 import { ArticleSaveStatus } from "./article-save-status";
 import { ArticleTagField } from "./article-tag-field";
+import { ArticleUpdateButton } from "./article-update-button";
 import { SourceWrapControl } from "./source-wrap-control";
 import { FormatControls } from "./toolbar/format-controls";
 
 import { useAppContext } from "@/api/app-context";
+import { useServerErrorStore } from "@/components/forms";
 import { useBodyMount } from "@/features/articles/editor/hooks/use-body-mount";
 import { useInfoForm } from "@/features/articles/editor/hooks/use-info-form";
 import type { ArticleOpening } from "@/features/articles/editor/logic/article-opening";
@@ -67,6 +69,7 @@ export const ArticleEditor = ({
   });
 
   const { form, fields } = useInfoForm(content);
+  const problems = useServerErrorStore();
 
   const mount = useBodyMount({
     doc: content.body,
@@ -128,6 +131,17 @@ export const ArticleEditor = ({
 
   return (
     <ArticleEditorLayout
+      actions={
+        article.status !== "draft" && (
+          <ArticleUpdateButton
+            session={session}
+            onRefused={(errors) => {
+              problems.replace(errors);
+              setIsInfoOpen(true); // 誤りの欄が見えるように、閉じていれば開く
+            }}
+          />
+        )
+      }
       back={back}
       info={
         <ArticleInfoPanel
@@ -138,6 +152,7 @@ export const ArticleEditor = ({
         >
           <ArticleInfoFields
             form={form}
+            problems={problems}
             onChange={session.touch}
             onTitleChange={(title) => {
               mount.setTitle(title);

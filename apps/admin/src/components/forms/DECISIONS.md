@@ -43,6 +43,8 @@ return (
 );
 ```
 
+送るボタンを中に持たない入力欄の集まり(記事の編集の画面の記事情報の欄)は、`form.Form` で包まず、`ServerErrorScope` で `ServerErrorStore` だけを渡す。入力欄は同じく `useServerError` で自分の場所の誤りを購読する。誤りの欄へ focus を移すことは、`form` の要素が無いので行わない。
+
 blur で出る誤りと、送信時に受け取る誤りと、入力すると送信時の誤りが消えることを試せる story は、Storybook のアプリの `components/forms/form.stories.tsx` に置く。
 
 ## 送信の検証で止めたときの focus

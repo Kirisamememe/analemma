@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { within } from "storybook/test";
+import { userEvent, waitFor, within } from "storybook/test";
 
 import { ARTICLE_BACKUPS } from "@/features/articles/saving/article-backup";
 import { toLocale } from "@/i18n/locales";
@@ -62,6 +62,41 @@ const routesWith =
     ...createArticleRoutes({ articles: [article] }).routes,
     ...overrides,
   });
+
+/** 記事情報の欄で概要を書き足し、シートなら閉じてから、上段の「更新」を押す。 */
+const pressUpdate = async (canvasElement: HTMLElement): Promise<void> => {
+  const { translation } =
+    RESOURCES[toLocale(canvasElement.ownerDocument.documentElement.lang)];
+
+  const screen = within(canvasElement.ownerDocument.body);
+
+  (
+    await screen.findByRole("button", {
+      name: translation["articles.editor.info"],
+    })
+  ).click();
+
+  await userEvent.type(
+    await screen.findByRole("textbox", {
+      name: new RegExp(translation["articles.editor.fields.summary"], "v"),
+    }),
+    "霜の朝",
+  );
+
+  screen
+    .queryByRole("button", { name: translation["articles.editor.closeInfo"] })
+    ?.click(); // 狭い幅では、シートを閉じないと上段の操作を押せない
+
+  await waitFor(() => {
+    if (screen.queryByRole("dialog") !== null) {
+      throw new Error("閉じている途中");
+    }
+  });
+
+  screen
+    .getByRole("button", { name: translation["articles.editor.update"] })
+    .click();
+};
 
 const meta = {
   title: "screens/ArticleEditor",
@@ -203,6 +238,29 @@ export const Restored: Story = {
       });
     },
   },
+};
+
+/** 書きかけの slug がほかの記事と重なっていて、「更新」を断られた公開中の記事。 */
+export const UpdateRefused: Story = {
+  args: {
+    createRoutes: routesWith(PUBLISHED, {
+      "admin/articles/update": () => ({ error: "SLUG_TAKEN" }),
+    }),
+  },
+  /** 上段の「更新」を押す。 */
+  play: ({ canvasElement }) => pressUpdate(canvasElement),
+};
+
+/** 「更新」を送っている間の、公開中の記事。 */
+export const Updating: Story = {
+  args: {
+    createRoutes: routesWith(PUBLISHED, {
+      "admin/articles/update": () =>
+        pendingReply<FakeReply<"admin/articles/update">>(),
+    }),
+  },
+  /** 上段の「更新」を押す。 */
+  play: ({ canvasElement }) => pressUpdate(canvasElement),
 };
 
 /** 下書きを保存できない server につないだ画面。 */

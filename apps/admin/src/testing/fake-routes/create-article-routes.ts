@@ -55,6 +55,7 @@ type ArticlePath =
   | "admin/articles/drafts"
   | "admin/articles/get"
   | "admin/articles/saveDraft"
+  | "admin/articles/update"
   | "admin/articles/publish"
   | "admin/articles/unpublish"
   | "admin/articles/delete"
@@ -252,6 +253,46 @@ export const createArticleRoutes = ({
     return { output: { ...summary, body } };
   };
 
+  const isTaken = (id: string, slug: string): boolean =>
+    articles.some(
+      (other) =>
+        other.id !== id && other.status !== "draft" && other.slug === slug,
+    );
+
+  const update = ({
+    id,
+    body,
+    baseUpdatedAt,
+    ...fields
+  }: FakeInput<"admin/articles/update">): ArticleReplies["admin/articles/update"] => {
+    const found = articles.find((article) => article.id === id);
+
+    if (found === undefined) return { error: "NOT_FOUND" };
+
+    if (Date.parse(found.updatedAt) !== Date.parse(baseUpdatedAt)) {
+      return { error: "STALE" };
+    }
+
+    if (found.status === "draft") {
+      throw new Error("下書きの書き換えは、作り物の server では扱わない");
+    }
+
+    const check = checkListedFields(fields);
+
+    if (check._tag === "Incomplete") {
+      return { error: "INCOMPLETE_ARTICLE", data: { fields: check.fields } };
+    }
+
+    if (isTaken(id, check.values.slug)) return { error: "SLUG_TAKEN" };
+
+    const next = { ...found, ...fields, ...check.values, updatedAt: now() };
+
+    articles = articles.map((article) => (article.id === id ? next : article));
+    bodies.set(id, body);
+
+    return { output: detailOf(next) };
+  };
+
   const setStatus =
     (status: "published" | "unpublished") =>
     ({
@@ -269,16 +310,7 @@ export const createArticleRoutes = ({
 
       const { values } = check;
 
-      if (
-        articles.some(
-          (other) =>
-            other.id !== id &&
-            other.status !== "draft" &&
-            other.slug === values.slug,
-        )
-      ) {
-        return { error: "SLUG_TAKEN" };
-      }
+      if (isTaken(id, values.slug)) return { error: "SLUG_TAKEN" };
 
       const next = {
         ...found,
@@ -398,6 +430,7 @@ export const createArticleRoutes = ({
     "admin/articles/create": createDraft,
     "admin/articles/get": getArticle,
     "admin/articles/saveDraft": saveDraft,
+    "admin/articles/update": update,
     "admin/articles/publish": setStatus("published"),
     "admin/articles/unpublish": setStatus("unpublished"),
     "admin/articles/delete": ({ id }) => {
