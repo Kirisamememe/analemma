@@ -34,6 +34,9 @@ const trimmedText = (max: number, { error, pattern }: TextRule) =>
 /** 画像の ID。 */
 export const imageId = z.uuid().describe("画像の ID。");
 
+/** ID を指定して1回に引ける、画像の枚数の上限。 */
+export const IMAGE_BATCH_MAX = 100;
+
 /** 1回の送信で送れる、写真のファイルの大きさの上限(bytes)。 */
 export const PHOTO_MAX_BYTES = 64 * 1024 * 1024;
 

@@ -64,6 +64,7 @@ export {
 } from "./kinds/content-values";
 export { defaultImageTitle } from "./images/default-image-title";
 export {
+  IMAGE_BATCH_MAX,
   PHOTO_MAX_BYTES,
   type PublishedImageValue,
   publishedImageValue,

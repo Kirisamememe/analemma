@@ -1,4 +1,4 @@
-import { type SQL, eq } from "drizzle-orm";
+import { type SQL, eq, inArray } from "drizzle-orm";
 
 import { image } from "@/db/schema/image";
 import type { DatabaseExecutor } from "@/platform/database";
@@ -22,6 +22,18 @@ export const findImage = async (
 
   return row;
 };
+
+/** ID の一覧で、公開状態を問わず画像の行をまとめて引く。 */
+export const findImages = async (
+  db: DatabaseExecutor,
+  ids: readonly string[],
+): Promise<ImageRow[]> =>
+  ids.length === 0
+    ? []
+    : db
+        .select()
+        .from(image)
+        .where(inArray(image.id, [...ids]));
 
 /** 画像の行を lock し、先に書き始めたトランザクションが終わるのを待つ。 */
 export const lockImage = async (
