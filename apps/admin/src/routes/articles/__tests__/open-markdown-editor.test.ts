@@ -25,6 +25,8 @@ describe("本文のエディタを開く", () => {
       doc: "# 見出し",
       onChange: () => {},
       coveredBottom: () => null,
+      images: new Map(),
+      onMissingImage: () => undefined,
     });
 
     const styles = editorStyles();

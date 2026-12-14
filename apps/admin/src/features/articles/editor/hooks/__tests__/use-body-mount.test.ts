@@ -22,6 +22,7 @@ const OPTIONS: BodyMountOptions = {
     length: () => 0,
     setSourceWrapping: () => undefined,
     markSaved: () => undefined,
+    setImages: () => undefined,
     firstHeading: () => null,
     setFirstHeading: () => undefined,
     destroy: () => undefined,
@@ -30,6 +31,7 @@ const OPTIONS: BodyMountOptions = {
     touch: () => undefined,
     connect: () => () => undefined,
   },
+  loadImages: () => Promise.resolve([]),
   fields: {
     read: () => ({
       slug: "winter-morning",

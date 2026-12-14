@@ -2,7 +2,10 @@ import { afterEach, describe, expect, test } from "bun:test";
 
 import { createBodyMount } from "../create-body-mount";
 
-import type { BodyEditorOptions } from "@/features/articles/editor/logic/body-editor";
+import type {
+  BodyEditorOptions,
+  BodyImageMap,
+} from "@/features/articles/editor/logic/body-editor";
 import type { ArticleFields } from "@/features/articles/logic/article-content";
 import type { ContentSource } from "@/features/articles/saving/create-article-session";
 
@@ -20,13 +23,30 @@ const FIELDS: ArticleFields = {
 
 const HEADING = /^# (.*)$/mv;
 
+const IMAGE_ID = "019B0000-0000-7000-8000-000000000001";
+
+const IMAGE = {
+  alt: "霜の降りた屋根",
+  deliveryImages: [{ width: 1280, height: 853, url: "/media/a/1280.avif" }],
+};
+
+const DRAWN = {
+  src: "/media/a/1280.avif",
+  width: 1280,
+  height: 853,
+  alt: "霜の降りた屋根",
+};
+
 const unused = (): void => undefined;
 
 const createFakeEditor = ({
   doc,
   onChange,
   coveredBottom,
+  images,
+  onMissingImage,
 }: BodyEditorOptions) => {
+  const drawn = [images];
   let text = doc;
   const saved: string[] = [];
   const wrapping: boolean[] = [];
@@ -59,6 +79,8 @@ const createFakeEditor = ({
     state,
     write,
     coveredBottom,
+    drawn,
+    onMissingImage,
     editor: {
       source: document.createElement("div"),
       wysiwyg: document.createElement("div"),
@@ -69,6 +91,9 @@ const createFakeEditor = ({
       },
       markSaved: (body: string) => {
         saved.push(body);
+      },
+      setImages: (next: BodyImageMap) => {
+        drawn.push(next);
       },
       toggleFormat: unused,
       toggleQuote: () => {
@@ -107,9 +132,17 @@ const setUp = (doc = "# 冬の朝\n\n書き始め") => {
   const titles: string[] = [];
   const connected: ContentSource[] = [];
   const counts = { touched: 0, disconnected: 0 };
+  const loads: (readonly string[])[] = [];
 
   const mount = createBodyMount({
     doc,
+    loadImages: (ids) => {
+      loads.push(ids);
+
+      return Promise.resolve(
+        ids.map((id) => ({ ...IMAGE, id: id.toLowerCase() })),
+      );
+    },
     open: (options) => {
       const fake = createFakeEditor(options);
       opened.push(fake);
@@ -142,7 +175,17 @@ const setUp = (doc = "# 冬の朝\n\n書き始め") => {
 
   const attach = () => [mount.source(source), mount.wysiwyg(wysiwyg)] as const;
 
-  return { mount, opened, titles, connected, counts, source, wysiwyg, attach };
+  return {
+    mount,
+    opened,
+    titles,
+    connected,
+    counts,
+    loads,
+    source,
+    wysiwyg,
+    attach,
+  };
 };
 
 const detach = (cleanups: readonly ((() => void) | undefined)[]): void => {
@@ -369,5 +412,33 @@ describe("createBodyMount", () => {
 
     expect(fake?.quoted).toHaveLength(1);
     expect(mount.selectedText()).toBe("");
+  });
+});
+
+describe("本文の画像", () => {
+  test("エディタが一覧に無いと知らせた ID の画像を読み、読めたらエディタの一覧を差し替える", async () => {
+    const { attach, opened, loads } = setUp();
+
+    attach();
+    opened[0]?.onMissingImage(IMAGE_ID);
+    opened[0]?.onMissingImage(IMAGE_ID);
+    await Bun.sleep(0);
+
+    expect(loads).toEqual([[IMAGE_ID]]);
+    expect(opened[0]?.drawn).toEqual([new Map(), new Map([[IMAGE_ID, DRAWN]])]);
+  });
+
+  test("閉じて開き直したエディタには、読んである画像を最初から渡す", async () => {
+    const { attach, opened, loads } = setUp();
+
+    const first = attach();
+
+    opened[0]?.onMissingImage(IMAGE_ID);
+    await Bun.sleep(0);
+    detach(first);
+    attach();
+
+    expect(opened[1]?.drawn).toEqual([new Map([[IMAGE_ID, DRAWN]])]);
+    expect(loads).toHaveLength(1);
   });
 });

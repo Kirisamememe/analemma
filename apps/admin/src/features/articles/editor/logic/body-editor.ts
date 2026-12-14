@@ -17,6 +17,21 @@ export type LinkInput = {
   readonly url: string;
 };
 
+/** 本文の画像の directive の行の上に描く画像。 */
+export type BodyImage = {
+  /** 画像の URL。 */
+  readonly src: string;
+  /** 幅(px)。 */
+  readonly width: number;
+  /** 高さ(px)。 */
+  readonly height: number;
+  /** alt。 */
+  readonly alt: string;
+};
+
+/** 本文に書いた画像の ID から引ける、描く画像の一覧。 */
+export type BodyImageMap = ReadonlyMap<string, BodyImage>;
+
 /** 本文の書式を変え、変更を取り消す操作。 */
 export type FormatCommands = {
   /** 選んだ範囲を行内の書式で囲むか、囲まれていれば記号を外す。 */
@@ -58,6 +73,8 @@ export type BodyEditor = HeadingSource &
     readonly setSourceWrapping: (isWrapping: boolean) => void;
     /** 保存した本文を知らせる。 */
     readonly markSaved: (saved: string) => void;
+    /** 本文の画像の一覧を差し替え、描き直す。 */
+    readonly setImages: (images: BodyImageMap) => void;
     /** エディタを片付ける。 */
     readonly destroy: () => void;
   };
@@ -70,6 +87,10 @@ export type BodyEditorOptions = {
   readonly onChange: () => void;
   /** 両方のエディタの下の端に重ねて、本文を覆う要素を返す関数。 */
   readonly coveredBottom: () => Element | null;
+  /** 開いたときに描ける、本文の画像の一覧。 */
+  readonly images: BodyImageMap;
+  /** 本文に書いてあるのに、一覧に無かった画像の ID を受け取る関数(同じ ID で何度も呼ばれる)。 */
+  readonly onMissingImage: (id: string) => void;
 };
 
 /** 本文のエディタを開く関数(エディタの package は routes/ が渡す)。 */

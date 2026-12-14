@@ -11,6 +11,10 @@ import {
   type ArticleFields,
   toArticleContent,
 } from "@/features/articles/logic/article-content";
+import {
+  type BodyImagesOptions,
+  createBodyImages,
+} from "@/features/articles/queries/body-images";
 import type { ArticleSession } from "@/features/articles/saving/create-article-session";
 import {
   type ValueStore,
@@ -35,6 +39,8 @@ export type BodyMountOptions = {
   readonly session: Pick<ArticleSession, "touch" | "connect">;
   /** 記事情報の欄。 */
   readonly fields: FieldsSource;
+  /** 本文が使う画像を、ID で読む関数。 */
+  readonly loadImages: BodyImagesOptions["load"];
 };
 
 /** エディタの要素を置く場所に付ける ref の関数。 */
@@ -82,6 +88,7 @@ export const createBodyMount = ({
   open,
   session,
   fields,
+  loadImages,
 }: BodyMountOptions): BodyMount => {
   let body = doc;
   let opened: Opened | undefined;
@@ -90,6 +97,13 @@ export const createBodyMount = ({
   const wrapping = createValueStore(true); // エディタの既定は折り返す
   const undoable = createValueStore(false);
   const redoable = createValueStore(false);
+
+  const images = createBodyImages({
+    load: loadImages,
+    onChange: (next) => {
+      opened?.editor.setImages(next);
+    },
+  });
 
   const readHistory = (editor: BodyEditor): void => {
     undoable.set(editor.canUndo());
@@ -111,6 +125,8 @@ export const createBodyMount = ({
         readHistory(opened.editor);
       },
       coveredBottom: () => cover,
+      images: images.current(),
+      onMissingImage: images.request,
     });
 
     editor.setSourceWrapping(wrapping.store.get());
