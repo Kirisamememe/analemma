@@ -51,6 +51,8 @@ export type LocalTable<Value> = {
   readonly save: (key: string, save: LocalSave<Value>) => Promise<LocalWrite>;
   /** キーの値を読む。 */
   readonly load: (key: string) => Promise<LocalRead<Value>>;
+  /** キーの値を消す(消せなくても知らせない)。 */
+  readonly remove: (key: string) => Promise<void>;
 };
 
 const storedRow = z.object({
@@ -121,6 +123,9 @@ export const localTable = <Schema extends z.ZodType>(
       } catch {
         return FAILED;
       }
+    },
+    remove: async (key) => {
+      await table.delete(key).catch(() => undefined); // 残っても、消した記事の書きかけを読む画面は無い
     },
   };
 };
