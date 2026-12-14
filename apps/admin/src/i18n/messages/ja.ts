@@ -570,6 +570,7 @@ export const ja = {
   "articles.editor.showInfo": "記事情報を表示",
   "articles.editor.hideInfo": "記事情報を隠す",
   "articles.editor.closeInfo": "記事情報を閉じる",
+  "articles.editor.fields.cover": "カバー",
   "articles.editor.fields.title": "タイトル",
   "articles.editor.fields.slug": "slug",
   "articles.editor.fields.datetime": "日時",

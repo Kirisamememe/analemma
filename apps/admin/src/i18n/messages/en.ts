@@ -565,6 +565,7 @@ export const en = {
   "articles.editor.showInfo": "Show article details",
   "articles.editor.hideInfo": "Hide article details",
   "articles.editor.closeInfo": "Close article details",
+  "articles.editor.fields.cover": "Cover",
   "articles.editor.fields.title": "Title",
   "articles.editor.fields.slug": "Slug",
   "articles.editor.fields.datetime": "Date and time",

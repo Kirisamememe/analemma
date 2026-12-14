@@ -521,6 +521,7 @@ export const zhHans = {
   "articles.editor.showInfo": "显示文章信息",
   "articles.editor.hideInfo": "隐藏文章信息",
   "articles.editor.closeInfo": "关闭文章信息",
+  "articles.editor.fields.cover": "封面",
   "articles.editor.fields.title": "标题",
   "articles.editor.fields.slug": "slug",
   "articles.editor.fields.datetime": "日期和时间",
