@@ -34,8 +34,8 @@ import { TagFilter } from "@/components/list-filters/tag-filter";
 import { FilterBand } from "@/components/list-filters/ui/filter-band";
 import { ListConditions } from "@/components/list-filters/ui/list-conditions";
 import { ListOrder } from "@/components/list-filters/ui/list-order";
-import { TagRailSlot } from "@/components/list-filters/ui/tag-rail-slot";
-import { ErrorState } from "@/components/states/ui/error-state";
+import { TagRailError } from "@/components/list-filters/ui/tag-rail/tag-rail-error";
+import { TagRailSlot } from "@/components/list-filters/ui/tag-rail/tag-rail-slot";
 import { useTranslate } from "@/i18n/use-translate";
 import { loadTags, type Tag, tagsQueryKey } from "@/queries/tags-query";
 
@@ -165,16 +165,14 @@ export const ArticleFilters = ({
             allRef={allRef}
           />
         )}
+        {tags._tag === "Failed" && (
+          <TagRailError
+            isRetrying={tags.isRetrying}
+            title={t("listFilter.tagsFailed")}
+            onRetry={tags.retry}
+          />
+        )}
       </TagRailSlot>
-      {tags._tag === "Failed" && (
-        <ErrorState
-          isRetrying={tags.isRetrying}
-          layout="inline"
-          level={2}
-          title={t("articles.tagsLoadFailed")}
-          onRetry={tags.retry}
-        />
-      )}
       <ListConditions
         filters={
           <FilterPopover

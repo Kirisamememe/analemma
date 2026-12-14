@@ -22,7 +22,8 @@ import * as mediaLabel from "../components/images/ui/media-label.stories";
 import * as filterPopover from "../components/list-filters/filter-popover.stories";
 import * as tagFilter from "../components/list-filters/tag-filter.stories";
 import * as countBadge from "../components/list-filters/ui/count-badge.stories";
-import * as tagControls from "../components/list-filters/ui/tag-rail.stories";
+import * as tagRailError from "../components/list-filters/ui/tag-rail/tag-rail-error.stories";
+import * as tagControls from "../components/list-filters/ui/tag-rail/tag-rail.stories";
 import * as patternsPageHeader from "../components/page-header/ui/page-header.stories";
 import * as componentsPasskeyNameField from "../components/passkey-name-field.stories";
 import * as componentsQueryContent from "../components/query-content.stories";
@@ -174,7 +175,9 @@ const MODULES = {
     featuresImagesImageViewer,
   "components/tags/ui/tag-suggestion.stories.ts": tagSuggestions,
   "components/list-filters/tag-filter.stories.tsx": tagFilter,
-  "components/list-filters/ui/tag-rail.stories.tsx": tagControls,
+  "components/list-filters/ui/tag-rail/tag-rail.stories.tsx": tagControls,
+  "components/list-filters/ui/tag-rail/tag-rail-error.stories.tsx":
+    tagRailError,
   "features/images/ui/info/column-info-list.stories.ts":
     featuresImagesColumnInfoList,
   "features/images/ui/info/stacked-info-list.stories.ts":

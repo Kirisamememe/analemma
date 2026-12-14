@@ -320,7 +320,7 @@ test("記事の読み込み前は状態のチェックボックスを無効化�
   queryClient.setDefaultOptions({ queries: { retry: false } });
 
   await screen.findByRole("heading", { name: "下書きを読み込めませんでした" });
-  await screen.findByRole("heading", { name: "タグを読み込めませんでした" });
+  await screen.findByText("タグを読み込めませんでした");
   await screen.findByRole("heading", { name: "記事を読み込めませんでした" });
 
   for (const retry of screen.getAllByRole("button", { name: "もう一度試す" })) {
@@ -361,7 +361,7 @@ test("記事が0件で未絞り込みのときは、タグ欄も絞り込み・�
   expect(screen.queryByRole("button", { name: "すべて" })).toBeNull();
   expect(screen.queryByRole("button", { name: "タグ無し" })).toBeNull();
   expect(screen.queryByRole("button", { name: /^絞り込みの条件/v })).toBeNull();
-  expect(screen.queryByRole("radiogroup", { name: "並び順" })).toBeNull();
+  expect(screen.queryByRole("group", { name: "並べ替え" })).toBeNull();
 });
 
 test("記事が0件でも URL で絞り込んでいるときは帯を残し、解除すると帯を隠す", async () => {
@@ -381,5 +381,5 @@ test("記事が0件でも URL で絞り込んでいるときは帯を残し、�
   await screen.findByRole("heading", { name: "まだ記事がありません" });
   expect(screen.queryByRole("button", { name: "すべて" })).toBeNull();
   expect(screen.queryByRole("button", { name: /^絞り込みの条件/v })).toBeNull();
-  expect(screen.queryByRole("radiogroup", { name: "並び順" })).toBeNull();
+  expect(screen.queryByRole("group", { name: "並べ替え" })).toBeNull();
 });

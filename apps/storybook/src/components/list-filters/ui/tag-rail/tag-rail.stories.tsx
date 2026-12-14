@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { FilterBand } from "@/components/list-filters/ui/filter-band";
 import { TagChoice } from "@/components/list-filters/ui/tag-choice";
-import { TagRail } from "@/components/list-filters/ui/tag-rail";
+import { TagRail } from "@/components/list-filters/ui/tag-rail/tag-rail";
 import { TagSuggestion } from "@/components/tags/ui/tag-suggestion";
 
 const meta = { title: "components/list-filters/TagRail" } satisfies Meta;

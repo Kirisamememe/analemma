@@ -5,6 +5,7 @@ import {
   availableImageCounts,
   type CountedImages,
 } from "./logic/available-image-counts";
+import { filterFailure } from "./logic/filter-failure";
 import { isImageFiltered } from "./logic/image-filter";
 
 import { useAppContext } from "@/api/app-context";
@@ -15,8 +16,8 @@ import {
 } from "@/components/list-filters/logic/tag-selection";
 import { TagFilter } from "@/components/list-filters/tag-filter";
 import { FilterBand } from "@/components/list-filters/ui/filter-band";
-import { TagRailSlot } from "@/components/list-filters/ui/tag-rail-slot";
-import { ErrorState } from "@/components/states/ui/error-state";
+import { TagRailError } from "@/components/list-filters/ui/tag-rail/tag-rail-error";
+import { TagRailSlot } from "@/components/list-filters/ui/tag-rail/tag-rail-slot";
 import { useTranslate } from "@/i18n/use-translate";
 import {
   IMAGE_COUNTS_KEY,
@@ -65,15 +66,15 @@ export const ImageFilters = ({
 
   if (counts && counts !== last?.counts) setLast({ filter, counts });
 
-  const failed = tags._tag === "Failed" ? tags : query;
+  const failure = filterFailure(tags, query);
 
-  const error = failed._tag === "Failed" && (
-    <ErrorState
-      layout="inline"
-      level={2}
-      title={t("imageFilter.failed")}
-      isRetrying={failed.isRetrying}
-      onRetry={failed.retry}
+  const error = failure && (
+    <TagRailError
+      title={t(
+        failure.tags ? "listFilter.tagsFailed" : "imageFilter.countsFailed",
+      )}
+      isRetrying={failure.isRetrying}
+      onRetry={failure.retry}
     />
   );
 
@@ -121,13 +122,16 @@ export const ImageFilters = ({
     );
   }
 
+  const filtered = isImageFiltered(options);
+  const empty = !filtered && total === 0;
+
+  if (failure === undefined && empty) return null;
+
   const showFilters = multiple
     ? tags._tag === "Loaded" && total !== undefined
-    : tags._tag !== "Failed" && (last !== undefined || waitingForCounts);
+    : !empty && (last !== undefined || waitingForCounts);
 
-  const filtered = isImageFiltered(options);
-
-  if (failed._tag !== "Failed" && !filtered && total === 0) return null;
+  const shownRail = showFilters ? rail : undefined;
 
   const { byStatus, pendingStatuses, matchCounts, previousSummary } =
     availableImageCounts(filter, { last, loading: query._tag === "Loading" });
@@ -151,13 +155,11 @@ export const ImageFilters = ({
 
   return (
     <FilterBand>
-      {showFilters && (
-        <>
-          <TagRailSlot>{rail}</TagRailSlot>
-          {conditions}
-        </>
+      {(showFilters || error) && (
+        <TagRailSlot>{shownRail ?? error}</TagRailSlot>
       )}
-      {error}
+      {showFilters && conditions}
+      {shownRail !== undefined && error}
     </FilterBand>
   );
 };
