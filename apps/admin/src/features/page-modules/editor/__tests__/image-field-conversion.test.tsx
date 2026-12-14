@@ -5,7 +5,7 @@ import { Profiler } from "react";
 
 import * as overlays from "@analemma/ui/primitives/overlays";
 
-import { ImageField } from "../image-field";
+import { ContentImageField } from "../content-image-field";
 
 import * as imageTile from "@/components/images/ui/image-tile";
 import { createTestApp } from "@/testing/create-test-app";
@@ -68,7 +68,7 @@ test("変換中の画像を選んだまま画像を選ぶ Dialog を開いてい
   using dialog = spyOn(overlays, "Modal");
 
   render(
-    <ImageField
+    <ContentImageField
       name="content.cover"
       label="表紙"
       required={false}

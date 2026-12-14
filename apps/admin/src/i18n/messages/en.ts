@@ -313,11 +313,11 @@ export const en = {
   "pageModules.deleted": "“{{title}}” was deleted.",
   "pageModules.deleteFailed":
     "Could not delete the page module. Please try again.",
-  "pageModuleEditor.imageAction": "{{action}} ({{target}})",
-  "pageModuleEditor.chooseImage": "Choose from library",
-  "pageModuleEditor.replaceImage": "Replace",
-  "pageModuleEditor.removeImage": "Remove",
-  "pageModuleEditor.missingImage": "Image no longer exists",
+  "imageField.action": "{{action}} ({{target}})",
+  "imageField.choose": "Choose from library",
+  "imageField.replace": "Replace",
+  "imageField.remove": "Remove",
+  "imageField.missing": "Image no longer exists",
   // ---------------------------------------------
   // 画像
   // ---------------------------------------------

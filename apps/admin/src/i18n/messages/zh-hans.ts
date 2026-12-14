@@ -284,11 +284,11 @@ export const zhHans = {
   "pageModules.cancel": "取消",
   "pageModules.deleted": "已删除“{{title}}”。",
   "pageModules.deleteFailed": "无法删除页面模块，请重试。",
-  "pageModuleEditor.imageAction": "{{action}}（{{target}}）",
-  "pageModuleEditor.chooseImage": "从图库中选择",
-  "pageModuleEditor.replaceImage": "更换",
-  "pageModuleEditor.removeImage": "移除",
-  "pageModuleEditor.missingImage": "图片已不存在",
+  "imageField.action": "{{action}}（{{target}}）",
+  "imageField.choose": "从图库中选择",
+  "imageField.replace": "更换",
+  "imageField.remove": "移除",
+  "imageField.missing": "图片已不存在",
   // ---------------------------------------------
   // 画像
   // ---------------------------------------------

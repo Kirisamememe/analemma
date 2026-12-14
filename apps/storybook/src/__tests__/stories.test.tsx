@@ -15,6 +15,7 @@ import * as componentsFormFields from "../components/forms/form-fields.stories";
 import * as componentsForm from "../components/forms/form.stories";
 import * as componentsSubmitting from "../components/forms/submitting.stories";
 import * as featuresImagesSection from "../components/images/images-section.stories";
+import * as imageFieldPanel from "../components/images/ui/field/image-field-panel.stories";
 import * as imageRadio from "../components/images/ui/image-radio.stories";
 import * as featuresImagesImageRows from "../components/images/ui/image-rows.stories";
 import * as imageThumbnail from "../components/images/ui/image-thumbnail.stories";
@@ -60,7 +61,6 @@ import * as UploadFileInputStories from "../features/images/upload/upload-file-i
 import * as uploadLeaveDialog from "../features/images/upload/upload-leave-dialog.stories";
 import * as kindRefreshNotice from "../features/page-modules/kinds/kind-refresh-notice.stories";
 import * as featuresPageModulesContentGroup from "../features/page-modules/ui/content-group.stories";
-import * as imageFieldPanel from "../features/page-modules/ui/image-field-panel.stories";
 import * as pageModuleKindGuide from "../features/page-modules/ui/kind-guide.stories";
 import * as unpinBlockedDialog from "../features/tags/dialogs/unpin-blocked-dialog.stories";
 import * as routesArticlesPage from "../routes/articles/articles-page.stories";
@@ -145,7 +145,7 @@ const MODULES = {
     primitivesScrollView,
   "components/list-filters/ui/count-badge.stories.ts": countBadge,
   "components/images/ui/media-label.stories.ts": mediaLabel,
-  "features/page-modules/ui/image-field-panel.stories.ts": imageFieldPanel,
+  "components/images/ui/field/image-field-panel.stories.ts": imageFieldPanel,
   "components/forms/form.stories.tsx": componentsForm,
   "components/forms/form-fields.stories.tsx": componentsFormFields,
   "components/forms/submitting.stories.tsx": componentsSubmitting,

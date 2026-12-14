@@ -318,11 +318,11 @@ export const ja = {
   "pageModules.deleted": "「{{title}}」を削除しました。",
   "pageModules.deleteFailed":
     "ページモジュールを削除できませんでした。もう一度試してください。",
-  "pageModuleEditor.imageAction": "{{action}}（{{target}}）",
-  "pageModuleEditor.chooseImage": "画像一覧から選ぶ",
-  "pageModuleEditor.replaceImage": "差し替える",
-  "pageModuleEditor.removeImage": "外す",
-  "pageModuleEditor.missingImage": "画像がありません",
+  "imageField.action": "{{action}}（{{target}}）",
+  "imageField.choose": "画像一覧から選ぶ",
+  "imageField.replace": "差し替える",
+  "imageField.remove": "外す",
+  "imageField.missing": "画像がありません",
   // ---------------------------------------------
   // 画像
   // ---------------------------------------------

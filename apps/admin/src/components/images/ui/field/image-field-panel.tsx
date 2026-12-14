@@ -9,11 +9,11 @@ import {
 } from "@analemma/ui/primitives/form-fields";
 import { Text } from "@analemma/ui/typography";
 
+import { EmptyImageField } from "./empty-image-field";
+import type { ImageFieldActions } from "./image-field-actions";
 import { ImageFieldNotice } from "./image-field-notice";
-import { EmptyImageField } from "./image-field/empty-image-field";
-import type { ImageFieldActions } from "./image-field/image-field-actions";
-import { ImageFieldPreview } from "./image-field/image-field-preview";
-import { ImageFieldStatus } from "./image-field/image-field-status";
+import { ImageFieldPreview } from "./image-field-preview";
+import { ImageFieldStatus } from "./image-field-status";
 
 import { QueryContent } from "@/components/query-content";
 import { type MessageKey, useTranslate } from "@/i18n/use-translate";
@@ -112,14 +112,12 @@ export const ImageFieldPanel = ({
   const t = useTranslate();
   const selected = state._tag !== "Empty";
 
-  const chooseLabel = t(
-    selected ? "pageModuleEditor.replaceImage" : "pageModuleEditor.chooseImage",
-  );
+  const chooseLabel = t(selected ? "imageField.replace" : "imageField.choose");
 
-  const removeLabel = t("pageModuleEditor.removeImage");
+  const removeLabel = t("imageField.remove");
 
   const actionName = (action: string) =>
-    t("pageModuleEditor.imageAction", { action, target });
+    t("imageField.action", { action, target });
 
   const actions: ImageFieldActions = {
     chooseLabel,
@@ -172,7 +170,7 @@ export const ImageFieldPanel = ({
     case "Missing":
       field = (
         <ImageFieldStatus actions={actions}>
-          <ImageFieldNotice message={t("pageModuleEditor.missingImage")} />
+          <ImageFieldNotice message={t("imageField.missing")} />
         </ImageFieldStatus>
       );
       break;
