@@ -62,7 +62,7 @@ export const useDeleteArticle = ({
   const deleting = useApiMutation({
     send: () => deleteArticle(api, id),
     onSuccess: async ({ _tag }) => {
-      void localDatabase.table(ARTICLE_BACKUPS).remove(id); // ブラウザに残した書きかけも消す
+      void localDatabase.table(ARTICLE_BACKUPS).remove(id); // 消せなくても知らせない。消した記事の書きかけを読む画面は無い
       onBeforeRemove?.();
 
       if (_tag === "NotFound") {

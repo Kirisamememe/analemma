@@ -61,9 +61,8 @@ describe("ブラウザの中の表", () => {
     const { notes } = setUp();
 
     await notes.save("a", { value: { text: "first" }, seen: null });
-    await notes.remove("a");
-    await notes.remove("b");
-
+    expect(await notes.remove("a")).toEqual({ _tag: "Removed" });
+    expect(await notes.remove("b")).toEqual({ _tag: "Removed" });
     expect(await notes.load("a")).toEqual({ _tag: "Missing" });
   });
 
@@ -213,5 +212,6 @@ describe("ブラウザの中の表", () => {
       _tag: "Failed",
     });
     expect(await notes.load("a")).toEqual({ _tag: "Failed" });
+    expect(await notes.remove("a")).toEqual({ _tag: "Failed" });
   });
 });
