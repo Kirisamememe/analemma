@@ -570,6 +570,10 @@ export const en = {
   "articles.editor.fields.slug": "Slug",
   "articles.editor.fields.datetime": "Date and time",
   "articles.editor.fields.summary": "Summary",
+  "articles.editor.tags.title": "Tags for this article",
+  "articles.editor.tags.remove": "Remove {{name}} from this article",
+  "articles.editor.tags.gone": "The article or tag was not found.",
+  "articles.editor.tags.hint": "Tag changes are saved immediately.",
   "articles.editor.guide.slug":
     "Use lowercase letters and digits, with single hyphens between words.",
   "articles.editor.sourceEditor": "Source editor",

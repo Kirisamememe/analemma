@@ -5,6 +5,7 @@ import { Badge } from "@analemma/ui/primitives/badge";
 import { ArticleCharacterCount } from "./article-character-count";
 import { ArticleInfoFields } from "./article-info-fields";
 import { ArticleSaveStatus } from "./article-save-status";
+import { ArticleTagField } from "./article-tag-field";
 import { SourceWrapControl } from "./source-wrap-control";
 import { FormatControls } from "./toolbar/format-controls";
 
@@ -141,6 +142,7 @@ export const ArticleEditor = ({
               session.touch();
             }}
           />
+          <ArticleTagField articleId={article.id} initialTags={article.tags} />
         </ArticleInfoPanel>
       }
       status={status}

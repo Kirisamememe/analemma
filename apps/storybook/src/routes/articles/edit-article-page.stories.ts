@@ -123,6 +123,29 @@ export const InfoWithCover: Story = {
   play: openInfo,
 };
 
+const tagOf = (index: number, name: string) => ({
+  id: `019c0000-0000-7000-8000-0000000000a${String(index)}`,
+  name,
+});
+
+const DIARY = tagOf(1, "手記");
+
+/** 固定タグと普通のタグを付けてある下書きの、記事情報の欄。 */
+export const InfoWithTags: Story = {
+  args: {
+    /** 固定タグ「手記」と、付いていないタグのある作り物の server を作る。 */
+    createRoutes: () =>
+      createArticleRoutes({
+        articles: [
+          { ...DRAFT, tags: [DIARY, tagOf(2, "旅"), tagOf(3, "海辺")] },
+        ],
+        pinned: [DIARY.id],
+        tags: [tagOf(4, "街歩き"), tagOf(5, "冬"), tagOf(6, "風景")],
+      }).routes,
+  },
+  play: openInfo,
+};
+
 const MISSING_IMAGE_ID = "019b0000-0000-7000-8000-0000000000ff";
 
 /** 本文に、公開の画像・キャプション付きの非公開の画像・消えた画像を書いた下書き。 */
