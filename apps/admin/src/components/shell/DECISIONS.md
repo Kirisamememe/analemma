@@ -1,6 +1,6 @@
 # 決めたことと理由(shell)
 
-管理画面の共通の枠(`AppShell`・`SideNav`・`NavDrawer`・`NavLink`・`NavButton`・`NavSelect`・`ContentContainer`・`PageContainer`・`PageTransition`・`AppLogo`)を置く。
+管理画面の共通の枠(`AppShell`・`SideNav`・`NavDrawer`・`NavLink`・`NavButton`・`NavSelect`・`BackLink`・`ContentContainer`・`PageContainer`・`PageTransition`・`AppLogo`)を置く。
 
 ## ナビの項目(`ui/nav/`)
 
@@ -10,6 +10,10 @@
 - **ナビのまとまりの見出し**:`caption-bold` の文字を `fg-muted` で描き、リンクとの間を 8px 空ける(ユーザーが決めた)。
 - **今いる場所(`NavLink`)**:`aria-current="page"` を付け、ナビの地に `surface` の行を影と半透明の縁で浮かせ、文字を `label` にする。縁は `::after` に描き、行の focus ring と両方見えるようにする。forced-colors でも縁を残す。hover では、縁を `fg` の 20% に濃くする(面だけが明るくなると、dark で縁が面より暗く見えて不自然なため)。
 - **ナビの選択(`NavSelect`)**:ナビの下の段で、言語と配色のような、選ぶとその場で当たる値を選ばせる。行はナビのリンクと同じ形にし、アイコン・今の値・上下の矢印(`chevrons-up-down`)を並べる。何を選ぶ行か(「言語」「配色」)は行に書かず、アイコンと開いた一覧の見出しで示す(ユーザーが決めた。名前まで並べると一番長い値で行が幅いっぱいになり、ほかの行と形がそろわないため)。選択肢が増えても形が変わらないよう `ToggleButtonGroup` にはしない(アイコンだけのボタンでは「自動」の意味が伝わりにくいため)。React Aria Components は一覧を開いている間もボタンを押した状態にするので、`nav-item-style.ts` の `opensList` ではほかのナビの行のように沈めず hover と同じ見た目にする。一覧は行の上に開き、`SelectRoot` の `containPortal` で同じ Select の中に描くことで、ボタンを再クリックして閉じる間も hover が続いて点滅しないようにする。今の値を選び直したときも、別タブで保存した値とのずれを上書きできるよう、`ListBoxPopover` の `onOptionPress` で確定を受け取って保存する。
+
+## 前の画面へ戻るリンク(`BackLink`)
+
+- 管理画面の編集・詳細画面で一覧へ戻るためのリンクは、管理画面側の `BackLink`(`ui/back-link.tsx`)として `Link`(`variant="none"`)の上に組む。文言の前に chevron を置き、下線を付けない(ユーザーが決めた)。chevron で戻るリンクと分かり、下線は svg に引けないので、付けると文言の下だけで途切れる。色は `fg-muted` にし、hover で `fg` にする。chevron は名前に入れない。chevron は 16px の枠の真ん中に細く描かれるので、枠を左へ 4px(`-ml-1`)はみ出させ、字面の左端を見出しの左端に寄せる(ユーザーが決めた)。文言との間には `gap-1` を置く。chevron の枠内の余白と合わせると、ナビのアイコンと文言の間隔にそろう。
 
 ## ページ幅
 

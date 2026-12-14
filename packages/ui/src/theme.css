@@ -164,8 +164,6 @@
   --max-width-xl: 40rem;
   --max-width-2xl: 72rem;
 
-  --grid-template-columns-thumbnails: repeat(auto-fill, minmax(10rem, 1fr));
-
   --transition-duration-fast: 120ms;
   --transition-duration-normal: 200ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);

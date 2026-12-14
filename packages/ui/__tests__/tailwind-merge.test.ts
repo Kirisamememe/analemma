@@ -62,11 +62,6 @@ type SingleNameGroup = {
 };
 
 const SINGLE_NAME_GROUPS: readonly SingleNameGroup[] = [
-  {
-    variable: "grid-template-columns",
-    utility: "grid-cols",
-    partner: "grid-cols-2",
-  },
   { variable: "blur", utility: "backdrop-blur", partner: "backdrop-blur-none" },
 ];
 
