@@ -1,3 +1,5 @@
+import { IMAGE_BATCH_MAX } from "@analemma/contract";
+
 import type { ApiClient, ApiOutputs } from "@/api/api-types";
 import { callApi } from "@/api/call-api";
 
@@ -15,6 +17,38 @@ export const conversionQueryKey = (id: string | null) =>
 /** 画像を読む。 */
 export const loadImage = (api: ApiClient, id: string) =>
   callApi(api.admin.images.get({ id }), ["NOT_FOUND"]);
+
+/** ID で指定した画像の、query のキー。 */
+export const imagesByIdQueryKey = (ids: readonly string[]) =>
+  [
+    "admin",
+    "images",
+    "getMany",
+    [...new Set(ids.map((id) => id.toLowerCase()))].toSorted(),
+  ] as const;
+
+/** ID で指定した画像を、公開していない画像も含めてまとめて読む(無い画像は結果に入らない)。 */
+export const loadImagesById = async (
+  api: ApiClient,
+  ids: readonly string[],
+): Promise<AdminImage[]> => {
+  const unique = [...new Set(ids.map((id) => id.toLowerCase()))];
+
+  const batches = await Promise.all(
+    Array.from(
+      { length: Math.ceil(unique.length / IMAGE_BATCH_MAX) },
+      (_, index) =>
+        api.admin.images.getMany({
+          ids: unique.slice(
+            index * IMAGE_BATCH_MAX,
+            (index + 1) * IMAGE_BATCH_MAX,
+          ),
+        }),
+    ),
+  );
+
+  return batches.flatMap(({ images }) => images);
+};
 
 /** 画像を読んだ結果。 */
 export type LoadedImage = Awaited<ReturnType<typeof loadImage>>;
