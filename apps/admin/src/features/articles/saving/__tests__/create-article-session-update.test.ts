@@ -11,8 +11,6 @@ const OPENED_AT = "2026-12-08T11:00:00.000Z";
 const SAVED_AT = new Date("2026-12-08T12:00:00.000Z");
 const LATER = new Date("2026-12-08T12:05:00.000Z");
 
-const NEVER: SaveTimer = { start: () => () => undefined }; // 保存は flush で起こす
-
 const settle = (): Promise<void> =>
   new Promise((resolve) => {
     setImmediate(resolve);
@@ -50,6 +48,17 @@ const setUp = ({
   const clock = { now: SAVED_AT };
   const stale = { count: 0 };
   const sending = { hold: Promise.resolve() };
+  const waiting: (() => void)[] = [];
+
+  const timer: SaveTimer = {
+    start: (run) => {
+      waiting.push(run);
+
+      return () => {
+        waiting.length = 0;
+      };
+    },
+  }; // 保存は、flush か fire で起こす
 
   const session = createArticleSession({
     place: "browser",
@@ -93,7 +102,7 @@ const setUp = ({
       stale.count += 1;
     },
     now: () => clock.now,
-    timer: NEVER,
+    timer,
   });
 
   const disconnect = session.connect({
@@ -124,6 +133,10 @@ const setUp = ({
     sending,
     disconnect,
     edit,
+    /** 5秒が過ぎたことにする。 */
+    fire: () => {
+      waiting.pop()?.();
+    },
   };
 };
 
@@ -300,5 +313,57 @@ describe("公開中・非公開の記事の「更新」", () => {
     await settle();
 
     expect(toBrowser).toEqual(["送った書き直し", "離れる前の書き直し"]);
+  });
+
+  test("先にブラウザへ残している間に打った分も送り、書けたら、送った内容を書きかけとして残し直さない", async () => {
+    const { session, editing, toBrowser, updated, removed } = setUp();
+
+    editing.body = "押す前の書き直し";
+    session.touch();
+
+    const updating = session.update();
+
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    editing.body = "残している間の書き直し";
+    session.touch();
+    await updating;
+    await session.flush();
+
+    expect(updated).toEqual(["残している間の書き直し"]);
+    expect(toBrowser).toEqual(["押す前の書き直し"]);
+    expect(removed).toHaveLength(1);
+    expect(session.hasUnsent.get()).toBe(false);
+  });
+
+  test("送っている間に5秒が過ぎて残せなかった書きかけは、書けなかったら、送り終えてから残す", async () => {
+    const { session, editing, sending, toBrowser, updateBasedOn, fire } = setUp(
+      { updateResults: ["SlugTaken"] },
+    );
+
+    const held = Promise.withResolvers<undefined>();
+
+    sending.hold = held.promise;
+    editing.body = "押す前の書き直し";
+    session.touch();
+
+    const updating = session.update();
+
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    editing.body = "残している間の書き直し";
+    session.touch();
+
+    while (updateBasedOn.length === 0) await settle();
+
+    fire();
+    await settle();
+    held.resolve(undefined);
+    await updating;
+    await session.flush();
+
+    expect(toBrowser).toEqual(["押す前の書き直し", "残している間の書き直し"]);
   });
 });

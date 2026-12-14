@@ -7,11 +7,15 @@ import {
   waitForElementToBeRemoved,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, spyOn, test } from "bun:test";
 
+import * as editorViews from "../article-editor";
+import * as infoFields from "../article-info-fields";
+import * as updateButtons from "../article-update-button";
 import { EditArticleSection } from "../edit-article-section";
 
 import { ARTICLE_BACKUPS } from "@/features/articles/saving/article-backup";
+import * as panes from "@/features/articles/ui/editor/panes/article-editor-panes";
 import { createTestApp } from "@/testing/create-test-app";
 import { createFakeBodyEditors } from "@/testing/fake-body-editors";
 import {
@@ -197,5 +201,71 @@ describe("EditArticleSection の「更新」", () => {
     expect(editors.opened[1]?.value()).toBe("# 冬の朝\n\nほかのタブの本文");
     expect(await api.admin.articles.get({ id })).toEqual(written);
     expect(screen.queryByText("記事を更新しました。")).toBeNull();
+  });
+
+  test("止まった後に、欄を直さずに送り直して書けたら、前の誤りを残さない", async () => {
+    const { api, other, user, rewrite, button } = await setUp([
+      PUBLISHED,
+      OTHER,
+    ]);
+
+    await rewrite(/slug/v, other?.slug ?? "");
+    await user.click(button());
+
+    const problem = "この slug は、ほかの記事が使っています。";
+    const sheet = await screen.findByRole("dialog", { name: "記事情報" });
+
+    await screen.findByText(problem);
+    await api.admin.articles.update({
+      id: other?.id ?? "",
+      baseUpdatedAt: other?.updatedAt ?? "",
+      slug: "moved-away",
+      title: other?.title ?? "",
+      datetime: other?.datetime ?? "",
+      coverImageId: null,
+      summary: null,
+      body: "",
+    });
+    await user.click(screen.getByRole("button", { name: "記事情報を閉じる" }));
+    fireEvent(sheet, new Event("scrollend", { bubbles: true }));
+    await waitForElementToBeRemoved(sheet);
+    await user.click(button());
+    await screen.findByText("記事を更新しました。");
+
+    await user.click(screen.getByRole("button", { name: "記事情報" }));
+    await screen.findByRole("dialog", { name: "記事情報" });
+
+    expect(screen.queryByText(problem)).toBeNull();
+  });
+
+  test("書きかけが変わったとき・送っている間・書けたときに、「更新」のボタンのほかの編集の画面を再レンダリングしない", async () => {
+    const spies = [
+      spyOn(editorViews, "ArticleEditor"),
+      spyOn(panes, "ArticleEditorPanes"),
+      spyOn(infoFields, "ArticleInfoFields"),
+    ];
+
+    const buttons = spyOn(updateButtons, "ArticleUpdateButton");
+    const counts = (): number[] => spies.map((spy) => spy.mock.calls.length);
+
+    try {
+      const { editors, user, button } = await setUp([PUBLISHED]);
+      const before = counts();
+      const drawn = buttons.mock.calls.length;
+
+      editors.opened[0]?.write("# 冬の朝\n\n書き直した本文");
+      await waitFor(() => {
+        expect(button().hasAttribute("disabled")).toBe(false);
+      });
+      await user.click(button());
+      await screen.findByText("記事を更新しました。");
+
+      expect(button().hasAttribute("disabled")).toBe(true);
+      expect(counts()).toEqual(before);
+      expect(buttons.mock.calls.length).toBeGreaterThan(drawn);
+      expect(editors.opened).toHaveLength(1);
+    } finally {
+      for (const spy of [...spies, buttons]) spy.mockRestore();
+    }
   });
 });

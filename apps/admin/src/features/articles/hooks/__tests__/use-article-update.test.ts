@@ -21,13 +21,22 @@ const setUp = async (send: () => Promise<UpdateOutcome>) => {
   await app.router.load();
 
   const refused: Readonly<Record<string, string>>[] = [];
+  const cleared = { count: 0 };
 
   const { result } = renderHook(
     () =>
       useArticleUpdate({
         session: { update: send },
-        onRefused: (errors) => {
-          refused.push(errors);
+        problems: {
+          replace: (errors) => {
+            refused.push(errors);
+          },
+          clearAll: () => {
+            cleared.count += 1;
+          },
+        },
+        onRefused: () => {
+          refused.push({ opened: "記事情報" });
         },
       }),
     { wrapper: withAppProviders(app) },
@@ -39,7 +48,7 @@ const setUp = async (send: () => Promise<UpdateOutcome>) => {
     });
   };
 
-  return { result, refused, update };
+  return { result, refused, cleared, update };
 };
 
 describe("useArticleUpdate", () => {
@@ -60,13 +69,13 @@ describe("useArticleUpdate", () => {
     expect(refused).toEqual([]);
   });
 
-  test("欄の誤りで止まったら、欄ごとの誤りの知らせを渡す", async () => {
+  test("欄の誤りで止まったら、欄ごとの誤りの知らせを出して知らせ、送り直すときに前の誤りを消す", async () => {
     const outcomes: UpdateOutcome[] = [
       { _tag: "Incomplete", fields: ["title", "datetime"] },
       { _tag: "SlugTaken" },
     ];
 
-    const { refused, update } = await setUp(() =>
+    const { refused, cleared, update } = await setUp(() =>
       Promise.resolve(outcomes.shift() ?? { _tag: "Skipped" }),
     );
 
@@ -78,16 +87,18 @@ describe("useArticleUpdate", () => {
           title: "タイトルを入力してください。",
           datetime: "日時を入力してください。",
         },
+        { opened: "記事情報" },
       ]);
     });
 
     update();
 
     await waitFor(() => {
-      expect(refused[1]).toEqual({
+      expect(refused[2]).toEqual({
         slug: "この slug は、ほかの記事が使っています。",
       });
     });
+    expect(cleared.count).toBe(2);
   });
 
   test("古い内容で断られたときは、何も知らせない", async () => {

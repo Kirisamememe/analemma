@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { Button } from "@analemma/ui/primitives/button";
 
+import type { ServerErrorStore } from "@/components/forms";
 import { useValueStore } from "@/features/articles/editor/hooks/use-value-store";
 import { useArticleUpdate } from "@/features/articles/hooks/use-article-update";
 import type { ArticleSession } from "@/features/articles/saving/create-article-session";
@@ -11,17 +12,26 @@ import { useTranslate } from "@/i18n/use-translate";
 type Props = {
   /** 書きかけを持つ、編集の作業。 */
   session: Pick<ArticleSession, "update" | "hasUnsent">;
-  /** 記事情報の欄の名前ごとの誤りの知らせを受け取る関数。 */
-  onRefused: (errors: Readonly<Record<string, string>>) => void;
+  /** 記事情報の欄に出す誤り。 */
+  problems: Pick<ServerErrorStore, "replace" | "clearAll">;
+  /** 記事情報の欄の誤りで止まったときに呼ぶ関数。 */
+  onRefused: () => void;
 };
 
 /** 公開中・非公開の記事に、今の書きかけを書くボタン。 */
 export const ArticleUpdateButton = ({
   session,
+  problems,
   onRefused,
 }: Props): ReactNode => {
   const t = useTranslate();
-  const { isPending, update } = useArticleUpdate({ session, onRefused });
+
+  const { isPending, update } = useArticleUpdate({
+    session,
+    problems,
+    onRefused,
+  });
+
   const hasUnsent = useValueStore(session.hasUnsent);
 
   return (

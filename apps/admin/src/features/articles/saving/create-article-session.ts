@@ -109,6 +109,7 @@ export const createArticleSession = ({
   let edits = 0; // 書きかけが変わった回数
   let updating: Promise<UpdateOutcome> | undefined;
   let isSending = false;
+  let skippedBackups = 0; // 送っている間に、ブラウザに残すのを飛ばした回数
   const unsent = createValueStore(restoredAt !== null);
 
   const status = createValueStore<SaveStatus>(
@@ -144,7 +145,13 @@ export const createArticleSession = ({
   };
 
   const save = async (): Promise<void> => {
-    if (source === undefined || isStale || isSending) return; // 送っている間の書きかけは、送り終えてから残す
+    if (source === undefined || isStale) return;
+
+    if (isSending) {
+      skippedBackups += 1; // 送っている間の書きかけは、送り終えてから残す
+
+      return;
+    }
 
     const { read, onSaved } = source;
     const content = read();
@@ -185,6 +192,10 @@ export const createArticleSession = ({
     const content = read();
     const sent = edits;
 
+    let isSaved = false;
+
+    const skippedBefore = skippedBackups;
+
     isSending = true;
 
     try {
@@ -197,6 +208,7 @@ export const createArticleSession = ({
 
       if (result._tag !== "Saved") return result;
 
+      isSaved = true;
       basedOn = result.updatedAt;
       status.set({
         phase: "Saved",
@@ -206,6 +218,7 @@ export const createArticleSession = ({
       onSaved(content);
 
       if (edits === sent) {
+        scheduler.cancel(); // 送った内容を、書きかけとして残し直さない
         unsent.set(false);
         await removeBackup(seen);
         seen = null;
@@ -215,7 +228,9 @@ export const createArticleSession = ({
     } finally {
       isSending = false;
 
-      if (edits !== sent) scheduler.touch(); // 送っている間に打った分を、新しい版を元にして残す
+      const isBackupSkipped = skippedBackups !== skippedBefore && !isSaved;
+
+      if (edits !== sent || isBackupSkipped) scheduler.touch(); // 送っている間に残せなかった分を残す
     }
   };
 

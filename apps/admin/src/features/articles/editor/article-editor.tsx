@@ -11,7 +11,6 @@ import { SourceWrapControl } from "./source-wrap-control";
 import { FormatControls } from "./toolbar/format-controls";
 
 import { useAppContext } from "@/api/app-context";
-import { useServerErrorStore } from "@/components/forms";
 import { useBodyMount } from "@/features/articles/editor/hooks/use-body-mount";
 import { useInfoForm } from "@/features/articles/editor/hooks/use-info-form";
 import type { ArticleOpening } from "@/features/articles/editor/logic/article-opening";
@@ -68,8 +67,7 @@ export const ArticleEditor = ({
     onStale,
   });
 
-  const { form, fields } = useInfoForm(content);
-  const problems = useServerErrorStore();
+  const { form, fields, problems } = useInfoForm(content);
 
   const mount = useBodyMount({
     doc: content.body,
@@ -134,9 +132,9 @@ export const ArticleEditor = ({
       actions={
         article.status !== "draft" && (
           <ArticleUpdateButton
+            problems={problems}
             session={session}
-            onRefused={(errors) => {
-              problems.replace(errors);
+            onRefused={() => {
               setIsInfoOpen(true); // 誤りの欄が見えるように、閉じていれば開く
             }}
           />
