@@ -1,15 +1,17 @@
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache } from "@/api/server-state/server-state";
 import { useTagEdit } from "@/components/tags/hooks/use-tag-edit";
 import { TagEditor } from "@/components/tags/tag-editor";
+import { useValueStore } from "@/features/articles/editor/hooks/use-value-store";
 import { changeAttachedTags } from "@/features/articles/editor/logic/attached-tags";
 import {
   changeArticleTag,
   refreshArticleTags,
 } from "@/features/articles/queries/article-tags";
 import { ArticleTagFieldset } from "@/features/articles/ui/editor/article-tag-fieldset";
+import type { WritableValue } from "@/features/articles/value-store";
 import { useTranslate } from "@/i18n/use-translate";
 import type { AttachedTag } from "@/queries/tags-query";
 
@@ -17,19 +19,16 @@ import type { AttachedTag } from "@/queries/tags-query";
 type Props = {
   /** タグを付け外しする記事の ID。 */
   articleId: string;
-  /** 開いたときに記事に付いていたタグ。 */
-  initialTags: readonly AttachedTag[];
+  /** 記事に付いているタグの入れ物。 */
+  tags: WritableValue<AttachedTag[]>;
 };
 
 /** 記事に固定タグと普通のタグを付け外しし、記事の保存とは別に、すぐ server へ送る。 */
-export const ArticleTagField = ({
-  articleId,
-  initialTags,
-}: Props): ReactNode => {
+export const ArticleTagField = ({ articleId, tags }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
   const cache = useApiCache();
-  const [tags, setTags] = useState(initialTags);
+  const attached = useValueStore(tags.store);
 
   const edit = useTagEdit({
     key: ["admin", "articles", "tags", articleId],
@@ -44,7 +43,7 @@ export const ArticleTagField = ({
 
       if (changed._tag === "Failed") return "articles.editor.tags.gone";
 
-      setTags((current) => changeAttachedTags(current, { tag, assigned }));
+      tags.set(changeAttachedTags(tags.store.get(), { tag, assigned }));
 
       return undefined;
     },
@@ -66,7 +65,7 @@ export const ArticleTagField = ({
         isReadOnly={false}
         marksPinned
         removeLabel={(name) => t("articles.editor.tags.remove", { name })}
-        selected={tags}
+        selected={attached}
         title={t("articles.editor.tags.title")}
         onChange={change}
         onCreate={edit.create}

@@ -12,7 +12,7 @@ type TagChange = {
 export const changeAttachedTags = (
   tags: readonly AttachedTag[],
   { tag, assigned }: TagChange,
-): readonly AttachedTag[] => {
+): AttachedTag[] => {
   const kept = tags.filter(({ id }) => id !== tag.id);
 
   return assigned ? [...kept, tag] : kept;

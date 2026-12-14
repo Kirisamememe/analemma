@@ -1,4 +1,11 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  waitForElementToBeRemoved,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, spyOn, test } from "bun:test";
 
@@ -94,6 +101,33 @@ test("タグを付け外しするとすぐ server へ送り、記事は保存し
 
   await made.value.flush();
   expect(calls("admin/articles/saveDraft")).toBe(0);
+});
+
+test("記事情報のシートを閉じて開き直しても、付け外ししたタグを保つ", async () => {
+  await setUp();
+
+  await userEvent.click(
+    screen.getByRole("button", { name: "手記を記事から外す" }),
+  );
+  await waitFor(() => {
+    expect(
+      screen.queryByRole("button", { name: "手記を記事から外す" }),
+    ).toBeNull();
+  });
+
+  const sheet = screen.getByRole("dialog", { name: "記事情報" });
+
+  await userEvent.click(
+    screen.getByRole("button", { name: "記事情報を閉じる" }),
+  );
+  fireEvent(sheet, new Event("scrollend", { bubbles: true }));
+  await waitForElementToBeRemoved(sheet);
+  await userEvent.click(screen.getByRole("button", { name: "記事情報" }));
+
+  await screen.findByRole("button", { name: "海辺を記事から外す" });
+  expect(
+    screen.queryByRole("button", { name: "手記を記事から外す" }),
+  ).toBeNull();
 });
 
 test("新しい名前のタグを作って、記事に付ける", async () => {

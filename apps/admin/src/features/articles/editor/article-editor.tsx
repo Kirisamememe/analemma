@@ -24,6 +24,7 @@ import { SourcePane } from "@/features/articles/ui/editor/panes/source-pane";
 import { WysiwygPane } from "@/features/articles/ui/editor/panes/wysiwyg-pane";
 import { ArticleEditorToolbar } from "@/features/articles/ui/editor/toolbar/article-editor-toolbar";
 import { PaneToggle } from "@/features/articles/ui/editor/toolbar/pane-toggle";
+import { createValueStore } from "@/features/articles/value-store";
 import { useTranslate } from "@/i18n/use-translate";
 import { loadImagesById } from "@/queries/image-query";
 
@@ -75,6 +76,7 @@ export const ArticleEditor = ({
     loadImages: (ids) => loadImagesById(api, ids),
   });
 
+  const [tags] = useState(() => createValueStore(article.tags));
   const [isSourceOpen, setIsSourceOpen] = useState(true);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
 
@@ -142,7 +144,7 @@ export const ArticleEditor = ({
               session.touch();
             }}
           />
-          <ArticleTagField articleId={article.id} initialTags={article.tags} />
+          <ArticleTagField articleId={article.id} tags={tags} />
         </ArticleInfoPanel>
       }
       status={status}
