@@ -55,7 +55,12 @@ test("下書きは、slug・タイトル・日時が無くても、slug の書�
   }
 
   expect(
-    await api.update({ id: blank.id, ...complete, slug: "taken" }),
+    await api.update({
+      id: blank.id,
+      baseUpdatedAt: blank.updatedAt,
+      ...complete,
+      slug: "taken",
+    }),
   ).toMatchObject({ slug: "taken", title: complete.title });
 });
 
@@ -71,7 +76,11 @@ test("下書きの slug・タイトル・日時を null に戻せ、変えずに
 
   state.now = new Date("2026-12-01T01:00:00.000Z");
 
-  const cleared = await api.update({ id: draft.id, ...empty });
+  const cleared = await api.update({
+    id: draft.id,
+    baseUpdatedAt: draft.updatedAt,
+    ...empty,
+  });
 
   expect(cleared).toMatchObject({
     slug: null,
@@ -82,7 +91,13 @@ test("下書きの slug・タイトル・日時を null に戻せ、変えずに
 
   state.now = new Date("2026-12-01T02:00:00.000Z");
 
-  expect(await api.update({ id: draft.id, ...empty })).toEqual(cleared);
+  expect(
+    await api.update({
+      id: draft.id,
+      baseUpdatedAt: cleared.updatedAt,
+      ...empty,
+    }),
+  ).toEqual(cleared);
 });
 
 test("下書きを公開中・非公開にするときは、足りない項目と、slug の書式と重なりを確かめること", async () => {
@@ -114,7 +129,12 @@ test("下書きを公開中・非公開にするときは、足りない項目�
   });
   expect(await api.get({ id: rival.id })).toMatchObject({ status: "draft" });
 
-  await api.update({ id: rival.id, ...complete, slug: "renamed" });
+  await api.update({
+    id: rival.id,
+    baseUpdatedAt: rival.updatedAt,
+    ...complete,
+    slug: "renamed",
+  });
 
   expect(await api.publish({ id: rival.id })).toMatchObject({
     status: "published",
@@ -128,6 +148,7 @@ test("公開中・非公開の記事の書き換えは、足りない項目と�
   const api = server.client.admin.articles;
 
   const target = await api.create(complete);
+  const base = { id: target.id, baseUpdatedAt: target.updatedAt };
   const other = await api.create({ ...complete, slug: "other" });
 
   await api.publish({ id: target.id });
@@ -140,14 +161,14 @@ test("公開中・非公開の記事の書き換えは、足りない項目と�
     [{ slug: null }, ["slug"]],
   ] as const) {
     expect(
-      await settle(api.update({ id: target.id, ...complete, ...patch })),
+      await settle(api.update({ ...base, ...complete, ...patch })),
     ).toMatchObject({ code: "INCOMPLETE_ARTICLE", data: { fields } });
   }
 
   expect(
-    await settle(api.update({ id: target.id, ...complete, slug: "other" })),
+    await settle(api.update({ ...base, ...complete, slug: "other" })),
   ).toMatchObject({ code: "SLUG_TAKEN" });
   expect(
-    await api.update({ id: target.id, ...complete, slug: "draft-only" }),
+    await api.update({ ...base, ...complete, slug: "draft-only" }),
   ).toMatchObject({ status: "published", slug: "draft-only" });
 });

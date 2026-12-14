@@ -184,8 +184,9 @@ test("カバーは未設定なら null、非公開や無ければ available: fal
     available: false,
   });
 
-  await admin.articles.update({
+  const recovered = await admin.articles.update({
     id: created.id,
+    baseUpdatedAt: created.updatedAt,
     slug: "cover-test",
     title: "カバーの記事",
     datetime: "2026-12-01T00:00:00.000Z",
@@ -193,12 +194,14 @@ test("カバーは未設定なら null、非公開や無ければ available: fal
     summary: null,
     body: "本文に画像は無い",
   });
+
   expect((await api.articles.get({ slug: "cover-test" })).cover).toEqual({
     available: false,
   });
 
   await admin.articles.update({
     id: created.id,
+    baseUpdatedAt: recovered.updatedAt,
     slug: "cover-test",
     title: "カバーの記事",
     datetime: "2026-12-01T00:00:00.000Z",

@@ -164,6 +164,7 @@ test("記事のタグは固定タグを先に、普通のタグは記事での�
 
   const updated = await articles.update({
     id: first.id,
+    baseUpdatedAt: first.updatedAt,
     slug: first.slug,
     title: "更新後",
     datetime: first.datetime,
