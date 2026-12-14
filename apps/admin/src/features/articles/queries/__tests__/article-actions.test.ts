@@ -1,6 +1,10 @@
 import { describe, expect, test } from "bun:test";
 
-import { publishArticle, unpublishArticle } from "../article-actions";
+import {
+  deleteArticle,
+  publishArticle,
+  unpublishArticle,
+} from "../article-actions";
 import { loadArticles, loadDrafts } from "../articles-query";
 
 import { createFakeApi } from "@/testing/create-fake-api";
@@ -75,5 +79,22 @@ describe("unpublishArticle", () => {
     expect(await unpublishArticle(api, MISSING_ID)).toEqual({
       _tag: "NotFound",
     });
+  });
+});
+
+describe("deleteArticle", () => {
+  test("記事と下書きを削除し、もう無い記事は NotFound にする", async () => {
+    const { api } = setUp();
+    const { articles } = await loadArticles(api);
+    const { drafts } = await loadDrafts(api);
+
+    expect(await deleteArticle(api, articles[0]?.id ?? MISSING_ID)).toEqual({
+      _tag: "Deleted",
+    });
+    expect(await deleteArticle(api, drafts[0]?.id ?? MISSING_ID)).toEqual({
+      _tag: "Deleted",
+    });
+    expect(await statuses(api)).toEqual({ articles: [], drafts: [] });
+    expect(await deleteArticle(api, MISSING_ID)).toEqual({ _tag: "NotFound" });
   });
 });

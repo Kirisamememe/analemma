@@ -17,6 +17,16 @@ const gridClassNames = {
 
 const COLUMNS = ["one", "one", "two"] as const;
 
+/** 削除して棚から外れるカードと、focus の移し先。 */
+type DeletedCard =
+  | {
+      /** 削除した下書きの ID。 */
+      readonly id: string;
+      /** 次(末尾なら前)のカード。 */
+      readonly neighbor: DraftCardHandle | undefined;
+    }
+  | undefined;
+
 type Props = {
   /** 並べる下書き(最後に編集した順)。 */
   drafts: readonly DraftSummary[];
@@ -39,11 +49,51 @@ export const DraftShelf = ({
   const id = useId();
   const cardsRef = useRef<HTMLDivElement>(null);
   const handles = useRef(new Map<string, DraftCardHandle>());
+  const deleted = useRef<DeletedCard>(undefined);
   const columns = COLUMNS[drafts.length] ?? "three";
 
+  const focusNeighbor = (neighbor: DraftCardHandle | undefined) => {
+    if (neighbor === undefined) {
+      onLastRemoved?.();
+    } else {
+      neighbor.focus();
+    }
+  };
+
   const register = (draftId: string, handle: DraftCardHandle | null) => {
-    if (handle === null) handles.current.delete(draftId);
-    else handles.current.set(draftId, handle);
+    if (handle !== null) {
+      handles.current.set(draftId, handle);
+
+      return;
+    }
+
+    handles.current.delete(draftId);
+
+    if (deleted.current?.id !== draftId) return;
+
+    queueMicrotask(() => {
+      if (handles.current.has(draftId)) return;
+
+      const neighbor = deleted.current?.neighbor;
+      deleted.current = undefined;
+      focusNeighbor(neighbor);
+    });
+  };
+
+  const neighborOf = (current: DraftCardHandle) => {
+    const byCard = new Map<Element, DraftCardHandle>(
+      [...handles.current.values()].map((handle) => [handle.card, handle]),
+    );
+
+    const ordered = [...(cardsRef.current?.children ?? [])].flatMap((node) => {
+      const handle = byCard.get(node);
+
+      return handle === undefined ? [] : [handle];
+    });
+
+    const index = ordered.indexOf(current);
+
+    return ordered[index + 1] ?? ordered[index - 1];
   };
 
   const focusAfterRemove = (draftId: string) => {
@@ -61,24 +111,15 @@ export const DraftShelf = ({
       return;
     }
 
-    const byCard = new Map<Element, DraftCardHandle>(
-      [...handles.current.values()].map((handle) => [handle.card, handle]),
-    );
+    focusNeighbor(neighborOf(current));
+  };
 
-    const ordered = [...(cardsRef.current?.children ?? [])].flatMap((node) => {
-      const handle = byCard.get(node);
+  const focusAfterDelete = (draftId: string) => {
+    const current = handles.current.get(draftId);
 
-      return handle === undefined ? [] : [handle];
-    });
+    if (current === undefined) return;
 
-    const index = ordered.indexOf(current);
-    const neighbor = ordered[index + 1] ?? ordered[index - 1];
-
-    if (neighbor === undefined) {
-      onLastRemoved?.();
-    } else {
-      neighbor.focus();
-    }
+    deleted.current = { id: draftId, neighbor: neighborOf(current) };
   };
 
   return (
@@ -99,6 +140,7 @@ export const DraftShelf = ({
             pinnedTagIds={pinnedTagIds}
             register={register}
             wide={columns === "one"}
+            onBeforeDelete={focusAfterDelete}
             onBeforeRemove={focusAfterRemove}
           />
         ))}
