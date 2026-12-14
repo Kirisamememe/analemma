@@ -72,6 +72,9 @@ const setUp = (initialSelection = "") => {
           change(editor);
         },
         selectedText: () => selection,
+        insertImage: (image, caption) => {
+          calls.push(["insertImage", image.id, caption]);
+        },
       }}
     />,
     "ja",

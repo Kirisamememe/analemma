@@ -592,6 +592,7 @@ export const en = {
   "articles.editor.format.ordered": "Numbered list",
   "articles.editor.format.task": "Task list",
   "articles.editor.format.link": "Link",
+  "articles.editor.format.image": "Image",
   "articles.editor.format.table": "Table",
   "articles.editor.format.code": "Inline code",
   "articles.editor.format.fence": "Code block",
@@ -602,4 +603,10 @@ export const en = {
   "articles.editor.link.insert": "Insert",
   "articles.editor.link.cancel": "Cancel",
   "articles.editor.link.urlRequired": "Enter a URL.",
+  "articles.editor.image.title": "Insert image",
+  "articles.editor.image.caption": "Caption",
+  "articles.editor.image.captionHint":
+    "Leave empty to insert without a caption.",
+  "articles.editor.image.insert": "Insert",
+  "articles.editor.image.cancel": "Cancel",
 } as const satisfies Readonly<Record<string, string>>;

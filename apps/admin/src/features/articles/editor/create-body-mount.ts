@@ -3,6 +3,7 @@ import type {
   FormatCommands,
   OpenBodyEditor,
 } from "@/features/articles/editor/logic/body-editor";
+import { imageBlock } from "@/features/articles/editor/logic/image-block";
 import {
   type TitleSync,
   createTitleSync,
@@ -13,6 +14,7 @@ import {
 } from "@/features/articles/logic/article-content";
 import {
   type BodyImagesOptions,
+  type StoredImage,
   createBodyImages,
 } from "@/features/articles/queries/body-images";
 import type { ArticleSession } from "@/features/articles/saving/create-article-session";
@@ -66,6 +68,8 @@ export type BodyMount = {
   readonly canRedo: ValueStore<boolean>;
   /** 開いているエディタで、本文の書式を変える。 */
   readonly format: (change: (editor: FormatCommands) => void) => void;
+  /** 開いているエディタの本文に、選んだ画像をキャプションを添えて差し込む。 */
+  readonly insertImage: (image: StoredImage, caption: string) => void;
   /** 開いているエディタで選んでいる文字を返す。 */
   readonly selectedText: () => string;
   /** 両方のエディタの下の端に重ねて、本文を覆う要素に付ける。 */
@@ -190,6 +194,10 @@ export const createBodyMount = ({
     canRedo: redoable.store,
     format: (change) => {
       if (opened !== undefined) change(opened.editor);
+    },
+    insertImage: (image, caption) => {
+      images.put(image);
+      opened?.editor.insertBlock(imageBlock(image.id, caption));
     },
     selectedText: () => opened?.editor.selectedText() ?? "",
     bottomCover: (element) => {

@@ -102,9 +102,12 @@ describe("applyHeadingChoice", () => {
 });
 
 describe("FORMAT_TOOL_GROUPS", () => {
-  test("リンクだけが、本文を変える前に Dialog を開く", () => {
+  test("リンクと画像だけが、本文を変える前に Dialog を開く", () => {
     const tools = FORMAT_TOOL_GROUPS.flat();
 
-    expect(tools.filter((tool) => isDialogTool(tool))).toEqual(["link"]);
+    expect(tools.filter((tool) => isDialogTool(tool))).toEqual([
+      "link",
+      "image",
+    ]);
   });
 });

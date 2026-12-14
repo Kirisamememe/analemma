@@ -1,0 +1,47 @@
+const BACKSLASH = "\\";
+
+/** 角括弧が釣り合わず、directive の `[ ]` を途中で閉じたり開いたりする文字の位置を集める。 */
+const unbalancedBrackets = (chars: readonly string[]) => {
+  const open: number[] = [];
+  const unmatched = new Set<number>();
+  let isEscaped = false;
+
+  for (const [index, char] of chars.entries()) {
+    if (isEscaped) {
+      isEscaped = false;
+    } else if (char === BACKSLASH) {
+      isEscaped = true;
+    } else if (char === "[") {
+      open.push(index);
+    } else if (char === "]" && open.pop() === undefined) {
+      unmatched.add(index);
+    }
+  }
+
+  return {
+    unmatched: new Set([...unmatched, ...open]),
+    endsEscaping: isEscaped,
+  };
+};
+
+const toLabel = (caption: string): string => {
+  const chars = caption
+    .replaceAll(/\s*[\r\n]+\s*/gv, " ")
+    .trim()
+    .split(""); // 見るのは角括弧と backslash だけなので、UTF-16 の単位で分ける
+
+  const { unmatched, endsEscaping } = unbalancedBrackets(chars);
+
+  const label = chars
+    .map((char, index) => (unmatched.has(index) ? BACKSLASH + char : char))
+    .join("");
+
+  return endsEscaping ? label + BACKSLASH : label;
+};
+
+/** 画像の ID と、入力したキャプションから、本文に差し込む画像の directive を作る。 */
+export const imageBlock = (id: string, caption: string): string => {
+  const label = toLabel(caption);
+
+  return label === "" ? `::image{#${id}}` : `::image[${label}]{#${id}}`;
+};

@@ -47,6 +47,7 @@ const createFakeEditor = ({
   onMissingImage,
 }: BodyEditorOptions) => {
   const drawn = [images];
+  const blocks: string[] = [];
   let text = doc;
   const saved: string[] = [];
   const wrapping: boolean[] = [];
@@ -80,6 +81,7 @@ const createFakeEditor = ({
     write,
     coveredBottom,
     drawn,
+    blocks,
     onMissingImage,
     editor: {
       source: document.createElement("div"),
@@ -101,7 +103,9 @@ const createFakeEditor = ({
       },
       toggleList: unused,
       setHeading: unused,
-      insertBlock: unused,
+      insertBlock: (block: string) => {
+        blocks.push(block);
+      },
       insertLink: unused,
       selectedText: () => state.selection,
       undo: () => {
@@ -440,5 +444,22 @@ describe("本文の画像", () => {
 
     expect(opened[1]?.drawn).toEqual([new Map([[IMAGE_ID, DRAWN]])]);
     expect(loads).toHaveLength(1);
+  });
+
+  test("選んだ画像は、読み直さずに一覧に足してから、キャプションを添えた directive を差し込む", async () => {
+    const { attach, opened, loads, mount } = setUp();
+
+    attach();
+    mount.insertImage({ ...IMAGE, id: IMAGE_ID.toLowerCase() }, "屋根の霜");
+    opened[0]?.onMissingImage(IMAGE_ID.toLowerCase());
+    await Bun.sleep(0);
+
+    expect(opened[0]?.blocks).toEqual([
+      `::image[屋根の霜]{#${IMAGE_ID.toLowerCase()}}`,
+    ]);
+    expect(opened[0]?.drawn.at(-1)).toEqual(
+      new Map([[IMAGE_ID.toLowerCase(), DRAWN]]),
+    );
+    expect(loads).toEqual([]);
   });
 });

@@ -596,6 +596,7 @@ export const ja = {
   "articles.editor.format.ordered": "番号付きリスト",
   "articles.editor.format.task": "タスクリスト",
   "articles.editor.format.link": "リンク",
+  "articles.editor.format.image": "画像",
   "articles.editor.format.table": "表",
   "articles.editor.format.code": "インラインコード",
   "articles.editor.format.fence": "コードブロック",
@@ -606,4 +607,9 @@ export const ja = {
   "articles.editor.link.insert": "挿入",
   "articles.editor.link.cancel": "キャンセル",
   "articles.editor.link.urlRequired": "URL を入力してください。",
+  "articles.editor.image.title": "画像の挿入",
+  "articles.editor.image.caption": "キャプション",
+  "articles.editor.image.captionHint": "空のままなら、キャプションを付けません",
+  "articles.editor.image.insert": "挿入",
+  "articles.editor.image.cancel": "キャンセル",
 } satisfies Translation;
