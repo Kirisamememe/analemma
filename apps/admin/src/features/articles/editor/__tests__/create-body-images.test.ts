@@ -17,6 +17,13 @@ const DELIVERY = [{ width: 1280, height: 853, url: "/media/a/1280.avif" }];
 
 const DRAWN = { src: "/media/a/1280.avif", width: 1280, height: 853, alt: "" };
 
+const MISSING = {
+  src: "/media/missing.svg",
+  width: 1200,
+  height: 800,
+  alt: "画像がありません",
+};
+
 /** 読んだ ID の並びと、知らせた一覧を残す、作り物の読み取り。 */
 const setUp = (library: readonly StoredImage[]) => {
   const loads: (readonly string[])[] = [];
@@ -38,6 +45,7 @@ const setUp = (library: readonly StoredImage[]) => {
 
       return library.filter((image) => lower.has(image.id));
     },
+    missing: MISSING,
     onChange: (next) => {
       changes.push(next);
     },
@@ -76,7 +84,7 @@ describe("createBodyImages", () => {
     expect([images.current()]).toEqual(changes);
   });
 
-  test("無い画像と配信用の画像の無い画像は一覧に足さず、読み直しもしない", async () => {
+  test("無い画像は専用の画像にし、配信用の画像の無い画像は一覧に足さず、どちらも読み直さない", async () => {
     const { images, loads, changes, settle } = setUp([stored(id("a"), [])]);
 
     images.request(id("a"));
@@ -87,16 +95,32 @@ describe("createBodyImages", () => {
     await settle();
 
     expect(loads).toHaveLength(1);
-    expect(changes).toEqual([]);
+    expect(changes).toEqual([new Map([[id("c"), MISSING]])]);
   });
 
-  test("画像の ID の形でない ID は、読まない", async () => {
-    const { images, loads, settle } = setUp([]);
+  test("画像の ID の形でない ID は、読まずに専用の画像にし、知らせを受けた処理が終わってから渡す", async () => {
+    const { images, loads, changes, settle } = setUp([]);
 
     images.request("harbor");
+    expect(changes).toEqual([]);
     await settle();
 
     expect(loads).toEqual([]);
+    expect(changes).toEqual([new Map([["harbor", MISSING]])]);
+  });
+
+  test("読んでいる間と、読めなかったときは、専用の画像にしない", async () => {
+    const { images, changes, state, settle } = setUp([]);
+
+    state.isFailing = true;
+    images.request(id("a"));
+    await Bun.sleep(0);
+
+    expect(changes).toEqual([]);
+
+    await settle();
+
+    expect(changes).toEqual([]);
   });
 
   test("読んでいる間に受け取った ID は、読み終えてから次の1回でまとめて読む", async () => {

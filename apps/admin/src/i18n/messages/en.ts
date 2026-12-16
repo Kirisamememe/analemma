@@ -628,6 +628,7 @@ export const en = {
   "articles.editor.link.insert": "Insert",
   "articles.editor.link.cancel": "Cancel",
   "articles.editor.link.urlRequired": "Enter a URL.",
+  "articles.editor.missingImage": "Image not found",
   "articles.editor.image.title": "Insert image",
   "articles.editor.image.caption": "Caption",
   "articles.editor.image.captionHint":

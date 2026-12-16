@@ -43,6 +43,7 @@ test("付け外しの操作が持つ値が変わったら、新しい値を返�
     },
     session: { touch: () => undefined, connect: () => () => undefined },
     loadImages: () => Promise.resolve([]),
+    missingImage: { src: "", width: 3, height: 2, alt: "" },
     fields: {
       read: () => ({
         slug: "",

@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from "react";
 
+import { MISSING_IMAGE } from "@analemma/contract";
 import { Badge } from "@analemma/ui/primitives/badge";
 
 import { ArticleCharacterCount } from "./article-character-count";
@@ -76,6 +77,12 @@ export const ArticleEditor = ({
     session,
     fields,
     loadImages: (ids) => loadImagesById(api, ids),
+    missingImage: {
+      src: MISSING_IMAGE.path,
+      width: MISSING_IMAGE.width,
+      height: MISSING_IMAGE.height,
+      alt: t("articles.editor.missingImage"),
+    },
   });
 
   const [tags] = useState(() => createValueStore(article.tags));

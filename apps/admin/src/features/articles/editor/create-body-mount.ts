@@ -42,6 +42,8 @@ export type BodyMountOptions = {
   readonly fields: FieldsSource;
   /** 本文が使う画像を、ID で読む関数。 */
   readonly loadImages: BodyImagesOptions["load"];
+  /** 無い画像の代わりに描く画像。 */
+  readonly missingImage: BodyImagesOptions["missing"];
 };
 
 /** エディタの要素を置く場所に付ける ref の関数。 */
@@ -94,6 +96,7 @@ export const createBodyMount = ({
   session,
   fields,
   loadImages,
+  missingImage,
 }: BodyMountOptions): BodyMount => {
   let body = doc;
   let opened: Opened | undefined;
@@ -105,6 +108,7 @@ export const createBodyMount = ({
 
   const images = createBodyImages({
     load: loadImages,
+    missing: missingImage,
     onChange: (next) => {
       opened?.editor.setImages(next);
     },
