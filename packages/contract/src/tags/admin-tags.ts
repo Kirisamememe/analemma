@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { adminAccess } from "../access-errors";
+import { imageScope } from "../images/image-list";
 import { deliveryImage } from "../images/image-values";
 import { tagId, tagSummary } from "./tag-values";
 
@@ -17,6 +18,7 @@ export const tags = {
       summary:
         "固定タグを先に、普通のタグを付けた画像の多い順に並べてタグを返す",
     })
+    .input(imageScope.default({}))
     .output(
       z.object({
         tags: z.array(

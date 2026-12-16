@@ -1,8 +1,12 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
+
+import type { ContractInputs } from "@analemma/contract";
 
 import { deliveryImage } from "@/db/schema/delivery-image";
+import { image } from "@/db/schema/image";
 import { imageTagAssignment } from "@/db/schema/image-tags";
 import { tag } from "@/db/schema/tag";
+import { matchImageScope } from "@/features/images/reading/queries/image-list.query";
 import {
   imageCountOf,
   imageTagOrder,
@@ -13,7 +17,19 @@ import type { DatabaseExecutor } from "@/platform/database";
 export type TagListRow = Awaited<ReturnType<typeof listTagRows>>[number];
 
 /** タグを並べる順に、使用枚数と、配信用の画像がある新しい2枚の最小幅を読む。 */
-export const listTagRows = (db: DatabaseExecutor) => {
+export const listTagRows = (
+  db: DatabaseExecutor,
+  input: ContractInputs["admin"]["tags"]["list"] = {},
+) => {
+  const inScope = matchImageScope(input);
+
+  const scope =
+    inScope &&
+    inArray(
+      imageTagAssignment.imageId,
+      db.select({ id: image.id }).from(image).where(inScope),
+    );
+
   const smallest = db
     .select({ width: deliveryImage.width })
     .from(deliveryImage)
@@ -26,7 +42,7 @@ export const listTagRows = (db: DatabaseExecutor) => {
     .select({ imageId: imageTagAssignment.imageId, width: smallest.width })
     .from(imageTagAssignment)
     .innerJoinLateral(smallest, sql`true`)
-    .where(eq(imageTagAssignment.tagId, tag.id))
+    .where(and(eq(imageTagAssignment.tagId, tag.id), scope))
     .orderBy(desc(imageTagAssignment.imageId))
     .limit(2)
     .as("recent");
@@ -36,11 +52,11 @@ export const listTagRows = (db: DatabaseExecutor) => {
       id: tag.id,
       name: tag.name,
       pinnedPosition: tag.pinnedPosition,
-      imageCount: imageCountOf(tag.id),
+      imageCount: imageCountOf(tag.id, scope),
       imageId: recent.imageId,
       width: recent.width,
     })
     .from(tag)
     .leftJoinLateral(recent, sql`true`)
-    .orderBy(...imageTagOrder(tag), desc(recent.imageId));
+    .orderBy(...imageTagOrder(tag, scope), desc(recent.imageId));
 };

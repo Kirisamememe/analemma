@@ -11,8 +11,17 @@ export const imageListStatus = z.enum([
   "failed",
 ]);
 
+/** 読むか数える画像の範囲。 */
+export const imageScope = z.object({
+  excludesUnpublished: z
+    .boolean()
+    .optional()
+    .describe("非公開の画像を除くか。省くと全部の画像。"),
+});
+
 /** 画像一覧のタグと状態の条件。 */
 export const imageListFilter = tagFilter.extend({
+  ...imageScope.shape,
   statuses: z
     .array(imageListStatus)
     .transform((statuses) => [...new Set(statuses)])

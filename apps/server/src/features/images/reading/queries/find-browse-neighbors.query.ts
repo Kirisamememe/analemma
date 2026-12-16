@@ -16,10 +16,7 @@ export const findBrowseNeighbors = async (
   db: DatabaseExecutor,
   input: ContractInputs["admin"]["images"]["browseNeighbors"],
 ) => {
-  const matches = and(
-    matchImageTags(db, input),
-    matchImageStatuses(input.statuses),
-  );
+  const matches = and(matchImageTags(db, input), matchImageStatuses(input));
 
   const current = db.$with("current_image").as(
     db
