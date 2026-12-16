@@ -245,4 +245,48 @@ describe("記事の一覧での削除", () => {
     expect(screen.queryByText(failure)).toBeNull();
     expect(screen.queryByRole("link", { name: "春の川" })).toBeNull();
   });
+
+  test("もう無い記事の削除を知って一覧を取り直している間も、別の記事の確かめは押せる", async () => {
+    const { routes } = createServer();
+    const refetched = Promise.withResolvers<undefined>();
+    let listed = 0;
+
+    const { wrapper } = await setUp({
+      ...routes,
+      "admin/articles/list": async () => {
+        listed += 1;
+
+        if (listed > 1) await refetched.promise;
+
+        return routes["admin/articles/list"]();
+      },
+      "admin/articles/delete": () => ({ error: "NOT_FOUND" }),
+    });
+
+    render(<List />, { wrapper });
+    await confirmDelete("書きかけの案");
+    await waitFor(() => {
+      expect(listed).toBe(2);
+    });
+
+    await choose("春の川", "削除");
+
+    const dialog = await screen.findByRole("dialog", {
+      name: "「春の川」を削除しますか?",
+    });
+
+    expect(within(dialog).queryByRole("progressbar")).toBeNull();
+
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "キャンセル" }),
+    );
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    refetched.resolve(undefined);
+    await screen.findByText(
+      "「書きかけの案」はもうありません。一覧を読み込み直しました。",
+    );
+  });
 });

@@ -49,6 +49,7 @@ export const ArticleListSection = ({
   const { api } = useAppContext();
   const [deletion, setDeletion] = useState<ArticleDeletion>(); // 閉じても持ち、閉じる animation の間も出す
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [openCount, setOpenCount] = useState(0); // Dialog の key。前の記事の送信の状態を持ち越さない
 
   const articles = useApiQuery({
     key: ARTICLES_QUERY_KEY,
@@ -82,6 +83,7 @@ export const ArticleListSection = ({
   ) => {
     setDeletion({ id, title, status, onBeforeRemove });
     setIsDeleteOpen(true);
+    setOpenCount((count) => count + 1);
   };
 
   return (
@@ -115,6 +117,7 @@ export const ArticleListSection = ({
         <DeleteArticleDialog
           deletion={deletion}
           isOpen={isDeleteOpen}
+          key={openCount}
           onClose={() => {
             setIsDeleteOpen(false);
           }}
