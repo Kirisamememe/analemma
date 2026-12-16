@@ -70,6 +70,8 @@ export type BodyMount = {
   readonly format: (change: (editor: FormatCommands) => void) => void;
   /** 開いているエディタの本文に、選んだ画像をキャプションを添えて差し込む。 */
   readonly insertImage: (image: StoredImage, caption: string) => void;
+  /** 開いているエディタに、選択を変えずにフォーカスを移す。 */
+  readonly focus: () => void;
   /** 開いているエディタで選んでいる文字を返す。 */
   readonly selectedText: () => string;
   /** 両方のエディタの下の端に重ねて、本文を覆う要素に付ける。 */
@@ -198,6 +200,9 @@ export const createBodyMount = ({
     insertImage: (image, caption) => {
       images.put(image);
       opened?.editor.insertBlock(imageBlock(image.id, caption));
+    },
+    focus: () => {
+      opened?.editor.focus();
     },
     selectedText: () => opened?.editor.selectedText() ?? "",
     bottomCover: (element) => {

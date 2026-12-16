@@ -64,7 +64,7 @@ type Props = {
   /** 本文のエディタを付け外しする操作。 */
   mount: Pick<
     BodyMount,
-    "canUndo" | "canRedo" | "format" | "insertImage" | "selectedText"
+    "canUndo" | "canRedo" | "focus" | "format" | "insertImage" | "selectedText"
   >;
 };
 
@@ -153,12 +153,14 @@ export const FormatControls = ({ mount }: Props): ReactNode => {
     tools: items.map((item) => control(item)),
   }));
 
-  const closeLink = (): void => {
+  const closeLink = (resume: () => void): void => {
     setIsLinking(false);
+    requestAnimationFrame(resume); // Dialog が focus を放した後で、エディタに focus を渡す
   };
 
-  const closeImage = (): void => {
+  const closeImage = (resume: () => void): void => {
     setIsPickingImage(false);
+    requestAnimationFrame(resume);
   };
 
   return (
@@ -168,10 +170,11 @@ export const FormatControls = ({ mount }: Props): ReactNode => {
         key={linkCount}
         initialText={linkText}
         isOpen={isLinking}
-        onClose={closeLink}
+        onClose={() => {
+          closeLink(mount.focus);
+        }}
         onInsert={(link) => {
-          closeLink();
-          requestAnimationFrame(() => {
+          closeLink(() => {
             mount.format((editor) => {
               editor.insertLink(link);
             });
@@ -181,10 +184,11 @@ export const FormatControls = ({ mount }: Props): ReactNode => {
       <ImageInsertion
         key={`image:${String(imageCount)}`}
         isOpen={isPickingImage}
-        onClose={closeImage}
+        onClose={() => {
+          closeImage(mount.focus);
+        }}
         onInsert={(image, caption) => {
-          closeImage();
-          requestAnimationFrame(() => {
+          closeImage(() => {
             mount.insertImage(image, caption);
           });
         }}

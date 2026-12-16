@@ -44,6 +44,7 @@ export const createFakeBodyEditors = () => {
       ...IDLE_FORMAT_COMMANDS,
       ...EMPTY_SELECTION_AND_HISTORY,
       canUndo: () => text !== doc,
+      focus: () => undefined,
       source: document.createElement("div"),
       wysiwyg: document.createElement("div"),
       value: () => text,

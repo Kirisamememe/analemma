@@ -27,6 +27,7 @@ test("付け外しの操作が持つ値が変わったら、新しい値を返�
       return {
         ...IDLE_FORMAT_COMMANDS,
         ...EMPTY_SELECTION_AND_HISTORY,
+        focus: () => undefined,
         source: document.createElement("div"),
         wysiwyg: document.createElement("div"),
         value: () => text.value,

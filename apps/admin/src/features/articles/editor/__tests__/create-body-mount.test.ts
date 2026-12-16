@@ -52,7 +52,7 @@ const createFakeEditor = ({
   const saved: string[] = [];
   const wrapping: boolean[] = [];
   const quoted: string[] = [];
-  const state = { destroyed: false, selection: "" };
+  const state = { destroyed: false, selection: "", focused: 0 };
   const undone: string[] = [];
   const redone: string[] = [];
 
@@ -107,6 +107,9 @@ const createFakeEditor = ({
         blocks.push(block);
       },
       insertLink: unused,
+      focus: () => {
+        state.focused += 1;
+      },
       selectedText: () => state.selection,
       undo: () => {
         travel(undone, redone);
@@ -386,6 +389,19 @@ describe("createBodyMount", () => {
     attach();
 
     expect(history()).toEqual([false, false]);
+  });
+
+  test("フォーカスは、開いているエディタに移し、エディタが無ければ何もしない", () => {
+    const { mount, opened, attach } = setUp();
+
+    mount.focus();
+
+    const cleanups = attach();
+    mount.focus();
+    detach(cleanups);
+    mount.focus();
+
+    expect(opened.map(({ state }) => state.focused)).toEqual([1]);
   });
 
   test("書式の操作と選んでいる文字は、開いているエディタに頼み、エディタが無ければ何もしない", () => {

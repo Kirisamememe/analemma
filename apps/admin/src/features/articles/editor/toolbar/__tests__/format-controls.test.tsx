@@ -1,4 +1,4 @@
-import { act, cleanup, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "bun:test";
 
@@ -6,8 +6,11 @@ import { FormatControls } from "../format-controls";
 
 import type { FormatCommands } from "@/features/articles/editor/logic/body-editor";
 import type { ValueStore } from "@/features/articles/value-store";
+import { createTestApp } from "@/testing/create-test-app";
+import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
+import { withAppProviders } from "@/testing/hook-wrappers";
 import { IDLE_FORMAT_COMMANDS } from "@/testing/idle-format-commands";
-import { renderWithI18n } from "@/testing/render-with-i18n";
+import { SAMPLE_IMAGES } from "@/testing/sample-images";
 
 afterEach(cleanup);
 
@@ -63,7 +66,7 @@ const setUp = (initialSelection = "") => {
     },
   };
 
-  renderWithI18n(
+  render(
     <FormatControls
       mount={{
         canUndo: undo.store,
@@ -71,13 +74,23 @@ const setUp = (initialSelection = "") => {
         format: (change) => {
           change(editor);
         },
+        focus: () => {
+          calls.push(["focus"]);
+        },
         selectedText: () => selection,
         insertImage: (image, caption) => {
           calls.push(["insertImage", image.id, caption]);
         },
       }}
     />,
-    "ja",
+    {
+      wrapper: withAppProviders(
+        createTestApp({
+          path: "/",
+          routes: createImageRoutes(SAMPLE_IMAGES).routes,
+        }),
+      ),
+    },
   );
 
   return {
@@ -183,6 +196,51 @@ describe("FormatControls", () => {
     expect(
       await screen.findByRole("textbox", { name: /^リンクの文字/v }),
     ).toHaveProperty("value", "1行目 2行目");
+  });
+
+  test.each(["キャンセル", "Escape"])(
+    "リンクの Dialog を%sで閉じると、差し込まずに本文へ focus を戻す",
+    async (way) => {
+      const user = userEvent.setup();
+      const { calls } = setUp("冬の朝");
+
+      await user.click(screen.getByRole("button", { name: "リンク" }));
+
+      const cancel = await screen.findByRole("button", { name: "キャンセル" });
+
+      await (way === "Escape" ? user.keyboard("{Escape}") : user.click(cancel));
+
+      await waitFor(() => {
+        expect(calls).toEqual([["focus"]]);
+      });
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog")).toBeNull();
+      });
+    },
+  );
+
+  test("画像を選ぶ画面でも、キャプションの Dialog でも、キャンセルすると本文へ focus を戻す", async () => {
+    const user = userEvent.setup();
+    const { calls } = setUp();
+
+    await user.click(screen.getByRole("button", { name: "画像" }));
+    await user.click(await screen.findByRole("button", { name: "キャンセル" }));
+
+    await waitFor(() => {
+      expect(calls).toEqual([["focus"]]);
+    });
+
+    await user.click(screen.getByRole("button", { name: "画像" }));
+    await user.click(
+      await screen.findByRole("radio", { name: /夕暮れの稜線/v }),
+    );
+    await user.click(screen.getByRole("button", { name: "選択を確定" }));
+    await screen.findByRole("textbox", { name: /^キャプション/v });
+    await user.click(screen.getByRole("button", { name: "キャンセル" }));
+
+    await waitFor(() => {
+      expect(calls).toEqual([["focus"], ["focus"]]);
+    });
   });
 
   test("リンクの URL が空なら、入れるよう知らせて差し込まない", async () => {
