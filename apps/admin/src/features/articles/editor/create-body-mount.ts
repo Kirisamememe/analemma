@@ -1,3 +1,8 @@
+import {
+  type BodyImagesOptions,
+  type StoredImage,
+  createBodyImages,
+} from "@/features/articles/editor/create-body-images";
 import type {
   BodyEditor,
   FormatCommands,
@@ -11,11 +16,6 @@ import {
   type ArticleFields,
   toArticleContent,
 } from "@/features/articles/logic/article-content";
-import {
-  type BodyImagesOptions,
-  type StoredImage,
-  createBodyImages,
-} from "@/features/articles/queries/body-images";
 import type { ArticleSession } from "@/features/articles/saving/create-article-session";
 import {
   type ValueStore,

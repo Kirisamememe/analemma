@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { type StoredImage, createBodyImages } from "../body-images";
+import { type StoredImage, createBodyImages } from "../create-body-images";
 
 import type { BodyImageMap } from "@/features/articles/editor/logic/body-editor";
 
