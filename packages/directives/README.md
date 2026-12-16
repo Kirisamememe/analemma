@@ -101,6 +101,14 @@ const editor = createMarkdownEditor({
 ```
 
 - `images` は、`imageDirective` に渡す一覧と、同じ形。
+
+```ts
+import { imageBlock } from "@analemma/directives/editor";
+
+editor.insertBlock(imageBlock("harbor", "港の朝")); // ::image[港の朝]{#harbor}
+```
+
+- `imageBlock` は、画像の ID とキャプション(Markdown)から、本文に差し込む directive を作る。改行は空白1つにし、釣り合わない角括弧と末尾の backslash を escape する。
 - 一覧に無い ID・ID が無いもの・ほかの属性を書いたものは、画像にせず、書いた文字のまま出す。
 
 ### 誤り

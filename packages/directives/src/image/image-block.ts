@@ -1,3 +1,5 @@
+import { IMAGE_DIRECTIVE } from "./image-directive";
+
 const BACKSLASH = "\\";
 
 /** 角括弧が釣り合わず、directive の `[ ]` を途中で閉じたり開いたりする文字の位置を集める。 */
@@ -43,5 +45,7 @@ const toLabel = (caption: string): string => {
 export const imageBlock = (id: string, caption: string): string => {
   const label = toLabel(caption);
 
-  return label === "" ? `::image{#${id}}` : `::image[${label}]{#${id}}`;
+  return label === ""
+    ? `::${IMAGE_DIRECTIVE}{#${id}}`
+    : `::${IMAGE_DIRECTIVE}[${label}]{#${id}}`;
 };

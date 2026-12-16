@@ -3,7 +3,6 @@ import type {
   FormatCommands,
   OpenBodyEditor,
 } from "@/features/articles/editor/logic/body-editor";
-import { imageBlock } from "@/features/articles/editor/logic/image-block";
 import {
   type TitleSync,
   createTitleSync,
@@ -199,7 +198,7 @@ export const createBodyMount = ({
     },
     insertImage: (image, caption) => {
       images.put(image);
-      opened?.editor.insertBlock(imageBlock(image.id, caption));
+      opened?.editor.insertImage(image.id, caption);
     },
     focus: () => {
       opened?.editor.focus();

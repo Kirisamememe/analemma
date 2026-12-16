@@ -55,6 +55,8 @@ export type FormatCommands = {
 /** 編集の画面が使う、本文のエディタ。 */
 export type BodyEditor = HeadingSource &
   FormatCommands & {
+    /** ID で指定した画像を、キャプションを添えて差し込む。 */
+    readonly insertImage: (id: string, caption: string) => void;
     /** 最後に操作したエディタに、選択を変えずにフォーカスを移す。 */
     readonly focus: () => void;
     /** 最後に操作したエディタで選んでいる文字を返す。 */
