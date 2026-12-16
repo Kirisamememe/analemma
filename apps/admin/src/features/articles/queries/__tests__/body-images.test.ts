@@ -124,6 +124,24 @@ describe("createBodyImages", () => {
     );
   });
 
+  test("足した画像は読み直さず、配信用の画像がまだ無い画像だけは、描くときに読む", async () => {
+    const { images, loads, changes, settle } = setUp([stored(id("b"))]);
+
+    images.put(stored(id("a")));
+    images.put(stored(id("b"), []));
+    images.request(id("a"));
+    images.request(id("b"));
+    await settle();
+
+    expect(loads).toEqual([[id("b")]]);
+    expect(changes.at(-1)).toEqual(
+      new Map([
+        [id("a"), DRAWN],
+        [id("b"), DRAWN],
+      ]),
+    );
+  });
+
   test("読めなかった ID は、次に受け取ったときに読み直す", async () => {
     const { images, loads, changes, state, settle } = setUp([stored(id("a"))]);
 

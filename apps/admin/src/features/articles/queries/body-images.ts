@@ -78,6 +78,8 @@ export const createBodyImages = ({
   return {
     current: () => images,
     put: (image) => {
+      if (toBodyImage(image) === undefined) return; // 配信用の画像がまだ無ければ、描くときに読む
+
       seen.add(image.id);
       add([image.id], [image]);
     },
