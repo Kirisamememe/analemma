@@ -134,14 +134,16 @@ const DIARY = tagOf(1, "手記");
 export const InfoWithTags: Story = {
   args: {
     /** 固定タグ「手記」と、付いていないタグのある作り物の server を作る。 */
-    createRoutes: () =>
-      createArticleRoutes({
+    createRoutes: () => ({
+      ...createImageRoutes(SAMPLE_IMAGES).routes,
+      ...createArticleRoutes({
         articles: [
           { ...DRAFT, tags: [DIARY, tagOf(2, "旅"), tagOf(3, "海辺")] },
         ],
         pinned: [DIARY.id],
         tags: [tagOf(4, "街歩き"), tagOf(5, "冬"), tagOf(6, "風景")],
       }).routes,
+    }),
   },
   play: openInfo,
 };
