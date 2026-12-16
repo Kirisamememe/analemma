@@ -57,10 +57,6 @@ const BLOCKS = {
   line: "---",
 } as const;
 
-/** Dialog を開く操作かを返す。 */
-export const isDialogTool = (item: ToolbarItem): item is DialogTool =>
-  item === "link" || item === "image";
-
 /** 選んだ見出しの選択肢で、選んだ行を段落か見出しに変える。 */
 export const applyHeadingChoice = (
   editor: FormatCommands,

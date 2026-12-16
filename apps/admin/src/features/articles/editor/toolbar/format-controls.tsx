@@ -15,7 +15,6 @@ import {
   applyFormatTool,
   applyHeadingChoice,
   headingChoiceValue,
-  isDialogTool,
 } from "@/features/articles/editor/logic/format-tools";
 import { linkTextFrom } from "@/features/articles/editor/logic/link-input";
 import { FormatToolButton } from "@/features/articles/ui/editor/toolbar/format-tool-button";
@@ -85,7 +84,7 @@ export const FormatControls = ({ mount }: Props): ReactNode => {
       return;
     }
 
-    if (isDialogTool(tool)) {
+    if (tool === "link") {
       setLinkText(linkTextFrom(mount.selectedText()));
       setLinkCount((count) => count + 1);
       setIsLinking(true);
