@@ -6,6 +6,7 @@ import {
   publishedImage,
   publishedImageValue,
 } from "../images/image-values";
+import { publishedMissingImage } from "../images/missing-image";
 import {
   articleBody,
   articleDatetime,
@@ -30,6 +31,9 @@ const publishedArticle = z.object({
   images: z
     .record(imageId, publishedImage)
     .describe("本文が使っている公開画像の一覧(キーは本文に書いた画像の ID)。"),
+  missingImage: publishedMissingImage.describe(
+    "本文の画像の ID が images に無いとき、代わりに出す画像。どの記事でも同じ値を返す。",
+  ),
   publishedAt: z.iso
     .datetime({ offset: true })
     .describe("最後に公開した日時。"),
