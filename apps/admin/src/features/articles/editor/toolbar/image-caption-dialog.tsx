@@ -45,6 +45,7 @@ export const ImageCaptionDialog = ({
           <form.AppField name="caption">
             {(field) => (
               <field.TextField
+                autoFocus
                 autoComplete="off"
                 description={t("articles.editor.image.captionHint")}
                 label={t("articles.editor.image.caption")}

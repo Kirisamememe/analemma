@@ -180,6 +180,36 @@ describe("FormatControls", () => {
     });
   });
 
+  test("文字を選んでリンクの Dialog を開くと、すぐに URL を打て、Enter で差し込む", async () => {
+    const user = userEvent.setup();
+    const { calls } = setUp("冬の朝");
+
+    await user.click(screen.getByRole("button", { name: "リンク" }));
+    await screen.findByRole("dialog", { name: "リンク" });
+    await user.keyboard("https://example.com/{Enter}");
+
+    await waitFor(() => {
+      expect(calls).toEqual([
+        ["insertLink", { text: "冬の朝", url: "https://example.com/" }],
+      ]);
+    });
+  });
+
+  test("文字を選ばずにリンクの Dialog を開くと、すぐにリンクの文字から打てる", async () => {
+    const user = userEvent.setup();
+    const { calls } = setUp();
+
+    await user.click(screen.getByRole("button", { name: "リンク" }));
+    await screen.findByRole("dialog", { name: "リンク" });
+    await user.keyboard("冬の朝{Tab}https://example.com/{Enter}");
+
+    await waitFor(() => {
+      expect(calls).toEqual([
+        ["insertLink", { text: "冬の朝", url: "https://example.com/" }],
+      ]);
+    });
+  });
+
   test("リンクの Dialog は、開くたびにそのときの選んでいる文字から始める", async () => {
     const user = userEvent.setup();
     const { select } = setUp("冬の朝");

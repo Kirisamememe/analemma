@@ -12,3 +12,8 @@ Object.defineProperty(document, "startViewTransition", {
     update();
   },
 });
+
+Object.defineProperty(Document, Symbol.hasInstance, {
+  value: (value: unknown) =>
+    value instanceof Node && value.nodeType === Node.DOCUMENT_NODE,
+});

@@ -31,6 +31,8 @@ export type TextFieldProps = {
   maxLength?: number | undefined;
   /** ブラウザの自動入力の種類。 */
   autoComplete?: string | undefined;
+  /** 描いたときに focus を受け取るか(Dialog の中の最初の欄だけに使う)。 */
+  autoFocus?: boolean | undefined;
   /** 入力欄の要素(focus を移すときに使う)。 */
   inputRef?: Ref<HTMLInputElement> | undefined;
   /** 最初に入れておく値。 */
@@ -61,6 +63,7 @@ export const TextField = ({
   maxLength,
   placeholder,
   autoComplete,
+  autoFocus = false,
   inputRef,
   defaultValue = "",
   value,
@@ -78,6 +81,7 @@ export const TextField = ({
 
   return (
     <AriaTextField
+      autoFocus={autoFocus}
       className={fieldRoot({ className })}
       defaultValue={defaultValue}
       isReadOnly={isReadOnly}

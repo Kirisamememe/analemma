@@ -62,6 +62,19 @@ describe("ImageInsertion", () => {
     expect(screen.queryByRole("dialog", { name: "画像を選ぶ" })).toBeNull();
   });
 
+  test("キャプションの Dialog が開いたら、すぐに打て、Enter で挿入できる", async () => {
+    const user = userEvent.setup();
+    const { inserted, ridgeId } = setUp();
+
+    await chooseRidge(user);
+    await screen.findByRole("textbox", { name: /^キャプション/v });
+    await user.keyboard("峠から見た稜線{Enter}");
+
+    await waitFor(() => {
+      expect(inserted).toEqual([[ridgeId ?? "", "峠から見た稜線"]]);
+    });
+  });
+
   test("キャプションを空のまま挿入できる", async () => {
     const user = userEvent.setup();
     const { inserted, ridgeId } = setUp();
