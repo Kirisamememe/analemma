@@ -66,7 +66,7 @@ HTML の見た目は、`style.css` にある。本文を包む要素に、class 
 | `disallowed-html-attribute` | 許可していない HTML の属性か、属性の値。描くときに消える | `element`・`attribute` |
 
 - 許可していない HTML の誤りの位置は、開始タグの範囲。Markdown の記法(リンクなど)から作った要素の誤りは、その記法の範囲。
-- directive の定義が返した、描けない理由(`fault`)と、許可していない HTML は、HTML になる所についてだけ返す。どこからも引かれていない脚注の中のものは、返らない。
+- directive の定義が返した誤り(`fault`)と、許可していない HTML は、HTML になる所についてだけ返す。どこからも引かれていない脚注の中のものは、返らない。
 - コードは、定数でも export している(`DISALLOWED_HTML_ELEMENT` など)。コードの型は `MarkdownHtmlIssueCode`。
 
 ### directive を足す
@@ -74,7 +74,7 @@ HTML の見た目は、`style.css` にある。本文を包む要素に、class 
 leaf の directive(`::名前[中身]{属性}`)を、定義として渡せる。定義は、解析器の書き方(`name` と `check`)に、描き方(`resolve`)を足したもの。
 
 - `check` は、属性を検査して、誤りを返す。誤りのある directive は、書いた文字のまま出る。
-- `resolve` は、指す先を引いて、描く関数(`render`)か、描けない理由(`fault`)を返す。`fault` を返すと、その directive は何も出さず、誤りの一覧に出る。
+- `resolve` は、指す先を引いて、描く関数(`render`)か、描けない理由(`fault`)を返す。`fault` だけを返すと、その directive は何も出さず、誤りの一覧に出る。代わりのものを描くときは、両方を返す。描いたうえで、誤りの一覧にも出る。
 - `render` が受け取る `children` は、`[ ]` の中を HTML の構文木にしたもので、許可した要素だけが残っている。
 - 同じ名前の directive を2つ渡すと、throw する。
 
