@@ -1,4 +1,8 @@
-import type { ContractOutputs, PublishedImageValue } from "@analemma/contract";
+import {
+  type ContractOutputs,
+  MISSING_IMAGE,
+  type PublishedImageValue,
+} from "@analemma/contract";
 
 import {
   type ArticleRow,
@@ -33,6 +37,12 @@ const toCover = (
   return image === undefined
     ? { available: false }
     : { available: true, image };
+};
+
+const toMissingImage = (origin: string): PublishedArticle["missingImage"] => {
+  const { path, width, height } = MISSING_IMAGE;
+
+  return { url: new URL(path, origin).href, width, height };
 };
 
 /** 記事の行と画像の行を、公開サイトに返す形にする。 */
@@ -78,6 +88,7 @@ export const toPublishedArticle = (
     summary: row.summary,
     body: row.body,
     images: bodyImages,
+    missingImage: toMissingImage(origin),
     publishedAt: publishedAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

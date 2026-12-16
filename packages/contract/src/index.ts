@@ -75,6 +75,7 @@ export {
   imageStatus,
   imageTitle,
 } from "./images/image-values";
+export { MISSING_IMAGE } from "./images/missing-image";
 export { type TagFilter, tagId, tagName, tagSummary } from "./tags/tag-values";
 export { imageListStatus, readImageCursor } from "./images/image-list";
 export { deployTokenName } from "./kinds/deploy-tokens";
