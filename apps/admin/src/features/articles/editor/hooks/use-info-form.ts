@@ -26,9 +26,15 @@ export const useInfoForm = (article: ArticleContent) => {
     },
   }));
 
-  const clearPartialDatetime = (): void => {
-    if (uncommittedInputs.hasAny()) form.setFieldValue("datetime", null); // 消している途中の値(西暦2年など)を残さない
-  };
+  const [dropPartialDatetime] = useState(() => (anchor: Element | null) => {
+    if (anchor === null) return;
 
-  return { form, fields, problems, uncommittedInputs, clearPartialDatetime };
+    return () => {
+      if (uncommittedInputs.has("datetime")) {
+        form.setFieldValue("datetime", null); // 消している途中の値(西暦2年など)を残さない
+      }
+    };
+  }); // 描き直しでは外さず、欄が外れるときにだけ流す
+
+  return { form, fields, problems, uncommittedInputs, dropPartialDatetime };
 };

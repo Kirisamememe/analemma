@@ -1,10 +1,11 @@
-import type { ReactNode } from "react";
+import type { ReactNode, RefCallback } from "react";
 
 import {
   articleSlug,
   articleSummaryText,
   articleTitle,
 } from "@analemma/contract";
+import { RefAnchor } from "@analemma/ui/primitives/ref-anchor";
 
 import type { useInfoForm } from "./hooks/use-info-form";
 
@@ -25,6 +26,8 @@ type Props = {
   problems: ServerErrorStore;
   /** 日時の入力の途中かどうか。 */
   uncommittedInputs: UncommittedInputStore;
+  /** 欄が外れる直前に片付ける ref。 */
+  detachRef: RefCallback<HTMLSpanElement>;
   /** 欄の値が変わったことを受け取る。 */
   onChange: () => void;
   /** タイトルの欄の値を受け取る。 */
@@ -36,6 +39,7 @@ export const ArticleInfoFields = ({
   form,
   problems,
   uncommittedInputs,
+  detachRef,
   onChange,
   onTitleChange,
 }: Props): ReactNode => {
@@ -56,6 +60,7 @@ export const ArticleInfoFields = ({
         serverErrors={problems}
         uncommittedInputs={uncommittedInputs}
       >
+        <RefAnchor ref={detachRef} />
         <form.AppField listeners={changed("coverImageId")} name="coverImageId">
           {(field) => (
             <ImageField

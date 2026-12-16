@@ -74,21 +74,6 @@ test("本文の H1 からタイトルを書いたら、タイトルの欄の誤�
   expect(result.current.problems.get("slug")).toBe("slug の誤り");
 });
 
-test("日時が入力の途中のときだけ、日時を空にする", () => {
-  const { result } = renderHook(() => useInfoForm(ARTICLE));
-
-  act(() => {
-    result.current.clearPartialDatetime();
-  });
-  expect(result.current.fields.read().datetime).toBe(ARTICLE.datetime);
-
-  act(() => {
-    result.current.uncommittedInputs.set("datetime", true);
-    result.current.clearPartialDatetime();
-  });
-  expect(result.current.fields.read().datetime).toBeNull();
-});
-
 test("記事を読み直しても、欄に打った値を開いたときの値に戻さない", () => {
   const { result, rerender } = renderHook(
     ({ article }) => useInfoForm(article),

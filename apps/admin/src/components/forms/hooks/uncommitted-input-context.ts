@@ -4,6 +4,8 @@ import { createContext } from "react";
 export type UncommittedInputStore = {
   /** 未確定の入力がある欄が1つでもあるかを返す。 */
   readonly hasAny: () => boolean;
+  /** 欄に未確定の入力があるかを返す。 */
+  readonly has: (name: string) => boolean;
   /** 欄の未確定入力の状態を設定する。 */
   readonly set: (name: string, uncommitted: boolean) => void;
   /** 未確定入力の有無が変わったときに呼ぶ関数を登録する。 */

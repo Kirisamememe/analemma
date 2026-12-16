@@ -67,7 +67,7 @@ export const ArticleEditor = ({
     onStale,
   });
 
-  const { form, fields, problems, uncommittedInputs, clearPartialDatetime } =
+  const { form, fields, problems, uncommittedInputs, dropPartialDatetime } =
     useInfoForm(content);
 
   const mount = useBodyMount({
@@ -81,12 +81,6 @@ export const ArticleEditor = ({
   const [tags] = useState(() => createValueStore(article.tags));
   const [isSourceOpen, setIsSourceOpen] = useState(true);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
-
-  const toggleInfo = (isOpen: boolean): void => {
-    if (!isOpen) clearPartialDatetime(); // 閉じると欄が外れ、入力の途中だったことが分からなくなる
-
-    setIsInfoOpen(isOpen);
-  };
 
   const status = (
     <Badge
@@ -127,7 +121,7 @@ export const ArticleEditor = ({
             hide: t("articles.editor.hideInfo"),
           }}
           onToggle={() => {
-            toggleInfo(!isInfoOpen);
+            setIsInfoOpen(!isInfoOpen);
           }}
         />
       }
@@ -154,9 +148,10 @@ export const ArticleEditor = ({
           closeLabel={t("articles.editor.closeInfo")}
           isOpen={isInfoOpen}
           label={t("articles.editor.info")}
-          onOpenChange={toggleInfo}
+          onOpenChange={setIsInfoOpen}
         >
           <ArticleInfoFields
+            detachRef={dropPartialDatetime}
             form={form}
             problems={problems}
             uncommittedInputs={uncommittedInputs}
