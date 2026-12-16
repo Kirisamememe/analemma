@@ -11,6 +11,7 @@ import {
 } from "./image-list";
 import {
   adminImage,
+  IMAGE_BATCH_MAX,
   imageAlt,
   imageDescription,
   imageId,
@@ -106,6 +107,28 @@ export const images = {
     })
     .input(byId)
     .output(adminImage),
+  getMany: adminAccess
+    .route({
+      method: "GET",
+      path: "/admin/images/by-ids",
+      summary: "ID で指定した画像(公開していない画像も含む)",
+    })
+    .input(
+      z.object({
+        ids: z
+          .array(imageId.toLowerCase())
+          .max(IMAGE_BATCH_MAX)
+          .transform((ids) => [...new Set(ids)])
+          .describe("引く画像の ID。"),
+      }),
+    )
+    .output(
+      z.object({
+        images: z
+          .array(adminImage)
+          .describe("見つかった画像。渡した ID の順。無い画像は入れない。"),
+      }),
+    ),
   upload: adminAccess
     .errors({ UNSUPPORTED_FORMAT: { status: 415 } })
     .route({

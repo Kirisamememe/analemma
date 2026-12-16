@@ -1,6 +1,13 @@
 import { describe, expect, test } from "bun:test";
 
-import { loadImage, settleLoadedImage } from "../image-query";
+import { IMAGE_BATCH_MAX } from "@analemma/contract";
+
+import {
+  imagesByIdQueryKey,
+  loadImage,
+  loadImagesById,
+  settleLoadedImage,
+} from "../image-query";
 
 import { createFakeApi } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
@@ -38,6 +45,61 @@ describe("loadImage", () => {
     expect(
       await loadImage(api, "019b0000-0000-7000-8000-0000000000ff"),
     ).toMatchObject({ _tag: "Failed", code: "NOT_FOUND" });
+  });
+});
+
+describe("loadImagesById", () => {
+  test("公開していない画像も含めて、渡した順によらず ID の昇順に読み、無い画像を除く", async () => {
+    const server = createImageRoutes([
+      { title: "夕暮れ" },
+      { title: "朝焼け", published: false },
+    ]);
+
+    const { api } = createFakeApi(server.routes);
+    const [first, second] = server.images();
+
+    if (first === undefined || second === undefined) {
+      throw new Error("画像がありません");
+    }
+
+    expect(
+      await loadImagesById(api, [
+        second.id.toUpperCase(),
+        "019b0000-0000-7000-8000-0000000000ff",
+        first.id,
+        second.id,
+      ]),
+    ).toEqual([first, second].toSorted((a, b) => a.id.localeCompare(b.id)));
+    expect(await loadImagesById(api, [])).toEqual([]);
+  });
+
+  test("1回に引ける枚数を超える ID は、分けて読む", async () => {
+    const server = createImageRoutes(
+      Array.from({ length: IMAGE_BATCH_MAX + 1 }, (_, index) => ({
+        title: String(index),
+      })),
+    );
+
+    const { api, calls } = createFakeApi(server.routes);
+    const ids = server.images().map(({ id }) => id);
+
+    expect((await loadImagesById(api, ids)).map(({ id }) => id)).toEqual(
+      ids.toSorted(),
+    );
+    expect(
+      calls.filter((path) => path === "admin/images/getMany"),
+    ).toHaveLength(2);
+  });
+});
+
+describe("imagesByIdQueryKey", () => {
+  test("ID の順と大文字小文字と重なりが違っても、同じキーになる", () => {
+    const a = "019b0000-0000-7000-8000-00000000000a";
+    const b = "019b0000-0000-7000-8000-00000000000b";
+
+    expect(imagesByIdQueryKey([b, a.toUpperCase(), b])).toEqual(
+      imagesByIdQueryKey([a, b]),
+    );
   });
 });
 
