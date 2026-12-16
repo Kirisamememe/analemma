@@ -272,7 +272,7 @@ describe("autoFocus", () => {
 
   test("部品に渡すときは診断を出さないこと", () => {
     expect(
-      autoFocusIn("valid/packages/ui/src/layout/component-auto-focus.tsx"),
+      autoFocusIn("valid/packages/ui/src/primitives/component-auto-focus.tsx"),
     ).toBe(0);
   });
 });
