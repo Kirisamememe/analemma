@@ -258,6 +258,25 @@ describe("要素が元から持つ role", () => {
   });
 });
 
+const autoFocusIn = (file: string): number =>
+  lintFixture(file).diagnostics.filter(
+    ({ code }) => code === "jsx-a11y(no-autofocus)",
+  ).length;
+
+describe("autoFocus", () => {
+  test("DOM の要素に書くと診断を出すこと", () => {
+    expect(
+      autoFocusIn("invalid/packages/ui/src/layout/dom-auto-focus.tsx"),
+    ).toBe(1);
+  });
+
+  test("部品に渡すときは診断を出さないこと", () => {
+    expect(
+      autoFocusIn("valid/packages/ui/src/layout/component-auto-focus.tsx"),
+    ).toBe(0);
+  });
+});
+
 const propsTypeNameIn = (file: string): number =>
   lintFixture(file).diagnostics.filter(
     ({ code }) => code === "project(props-type-name)",
