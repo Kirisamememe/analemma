@@ -25,7 +25,18 @@ const harbor: MarkdownImage = {
 };
 
 const IMAGES = new Map([["harbor", harbor]]);
-const DEFAULTS: ImageDirectiveOptions = { images: IMAGES };
+
+const missing: MarkdownImage = {
+  src: "/media/missing.svg",
+  width: 1200,
+  height: 800,
+  alt: "画像がありません",
+};
+
+const DEFAULTS: ImageDirectiveOptions = { images: IMAGES, missing };
+
+const MISSING_IMG =
+  '<img src="/media/missing.svg" width="1200" height="800" alt="画像がありません" loading="lazy" decoding="async">';
 
 /** 描いた結果のうち、テストで確かめるもの。 */
 type Outcome = {
@@ -73,6 +84,7 @@ describe("画像を描く", () => {
     expect(
       render("::image{#harbor}", {
         images,
+        missing,
         render: imageFigure({ sizes: "(min-width: 48rem) 40rem, 100vw" }),
       }).html,
     ).toContain(
@@ -84,6 +96,7 @@ describe("画像を描く", () => {
     expect(
       render("::image{#harbor}", {
         images: IMAGES,
+        missing,
         render: imageFigure({ sizes: "100vw" }),
       }).html,
     ).not.toContain("sizes");
@@ -92,7 +105,9 @@ describe("画像を描く", () => {
   test("alt が空の画像にも、空の alt を書くこと", () => {
     const images = new Map([["harbor", { ...harbor, alt: "" }]]);
 
-    expect(render("::image{#harbor}", { images }).html).toContain(' alt="" ');
+    expect(render("::image{#harbor}", { images, missing }).html).toContain(
+      ' alt="" ',
+    );
   });
 });
 
@@ -142,11 +157,11 @@ describe("入れ子の表と画像", () => {
 // ---------------------------------------------
 
 describe("一覧に無い画像", () => {
-  test("何も描かず、ID を付けて誤りにすること", () => {
+  test("渡した専用の画像とキャプションを描き、ID を付けて誤りにすること", () => {
     const source = "前\n\n::image[説明]{#gone}\n\n後";
 
     expect(render(source)).toEqual({
-      html: "<p>前</p>\n<p>後</p>",
+      html: `<p>前</p>\n<figure>${MISSING_IMG}<figcaption>説明</figcaption></figure>\n<p>後</p>`,
       issues: [
         {
           code: IMAGE_NOT_FOUND,
@@ -156,6 +171,29 @@ describe("一覧に無い画像", () => {
         },
       ],
     });
+  });
+
+  test("キャプションが無ければ、専用の画像だけを描くこと", () => {
+    expect(render("::image{#gone}").html).toBe(
+      `<figure>${MISSING_IMG}</figure>`,
+    );
+  });
+
+  test("描き方を替えても、専用の画像を同じ関数で描くこと", () => {
+    expect(
+      render("::image[説明]{#gone}", {
+        images: IMAGES,
+        missing,
+        render: ({ alt }, caption) => [
+          {
+            type: "element",
+            tagName: "picture",
+            properties: { title: alt },
+            children: [...caption],
+          },
+        ],
+      }).html,
+    ).toBe('<picture title="画像がありません">説明</picture>');
   });
 
   test("どこからも引かれていない脚注の中の画像は、HTML にならないので、誤りにしないこと", () => {
@@ -179,6 +217,7 @@ describe("描き方の差し替え", () => {
     expect(
       render("::image[港の**朝**]{#harbor}", {
         images: IMAGES,
+        missing,
         render: (image, caption) => [
           {
             type: "element",
