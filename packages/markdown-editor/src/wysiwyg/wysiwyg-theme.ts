@@ -263,6 +263,10 @@ export const wysiwygStyles = {
     height: "auto",
     borderRadius: ROUND,
   },
+  ".mde-figure img[width][height]": { maxWidth: sizes.figureMaxWidth },
+  ".mde-figure img:not([width]):not([height])": {
+    maxHeight: sizes.figureMaxHeight,
+  },
   ".mde-figure-line": {
     color: CAPTION,
     fontSize: SMALL_SIZE,

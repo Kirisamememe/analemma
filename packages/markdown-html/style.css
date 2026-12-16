@@ -246,6 +246,14 @@
     border-radius: calc(var(--markdown-space, 0.25rem) * 2);
   }
 
+  :where(.markdown) :where(img[width][height]) {
+    max-inline-size: min(100%, 40rem * attr(width type(<number>), infinity) / attr(height type(<number>), 0));
+  }
+
+  :where(.markdown) :where(img:not([width]):not([height])) {
+    max-block-size: 40rem;
+  }
+
   :where(.markdown) :where(figcaption) {
     color: var(--markdown-caption, var(--markdown-muted, light-dark(#667085, #969da7)));
     font-size: var(--markdown-small-font-size, 0.875rem);

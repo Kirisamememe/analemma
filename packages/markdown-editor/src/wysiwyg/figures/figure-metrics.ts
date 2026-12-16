@@ -16,6 +16,8 @@ export const figureWidth = (context: BlockContext, sizes: Widths): number => {
 export type FigureSizes = {
   /** 本文の幅。 */
   readonly contentWidth: number;
+  /** 画像の高さの上限。 */
+  readonly maxHeight: number;
   /** 画像の上の余白。 */
   readonly padding: number;
 };
@@ -28,11 +30,12 @@ export type ImageSize = {
   readonly height: number;
 };
 
-/** 画像を、本文の幅に収めて描いたときの、余白を含む高さを返す。 */
+/** 画像を、本文の幅と高さの上限に収めて描いたときの、余白を含む高さを返す。 */
 export const figureHeight = (
   { height, width }: ImageSize,
-  { contentWidth, padding }: FigureSizes,
+  { contentWidth, maxHeight, padding }: FigureSizes,
 ): number =>
   width <= 0
     ? padding
-    : padding + (Math.min(width, contentWidth) * height) / width;
+    : padding +
+      Math.min((Math.min(width, contentWidth) * height) / width, maxHeight);

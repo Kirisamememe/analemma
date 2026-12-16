@@ -1,5 +1,9 @@
 import { rem } from "./rem";
 import { spaces } from "./spaces";
+import { FIGURE_MAX_HEIGHT } from "./variables";
+
+const WIDTH = "attr(width type(<number>), infinity)";
+const HEIGHT = "attr(height type(<number>), 0)";
 
 /** エディタと HTML の見た目が共有する、部分ごとの大きさ。 */
 export const markdownSizes = {
@@ -16,5 +20,7 @@ export const markdownSizes = {
   inlineCodeRadius: rem(4),
   radius: spaces(2),
   cellPadding: spaces(4),
+  figureMaxHeight: rem(FIGURE_MAX_HEIGHT),
+  figureMaxWidth: `min(100%, ${rem(FIGURE_MAX_HEIGHT)} * ${WIDTH} / ${HEIGHT})`,
   linkUnderlineOffset: rem(3),
 } as const;
