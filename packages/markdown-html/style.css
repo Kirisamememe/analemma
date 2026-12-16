@@ -250,7 +250,6 @@
     color: var(--markdown-caption, var(--markdown-muted, light-dark(#667085, #969da7)));
     font-size: var(--markdown-small-font-size, 0.875rem);
     line-height: var(--markdown-small-line-height, 1.75rem);
-    text-align: center;
   }
 
   :where(.markdown) :where(hr) {

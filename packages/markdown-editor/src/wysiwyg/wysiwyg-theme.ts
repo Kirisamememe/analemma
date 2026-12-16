@@ -202,7 +202,6 @@ export const wysiwygStyles = {
   ".mde-codeblock-last::before": { borderRadius: `0 0 ${ROUND} ${ROUND}` },
   ".mde-codeblock-first.mde-codeblock-last::before": { borderRadius: ROUND },
   ".mde-figure-line .mde-list-marker": { display: "none" },
-  ".cm-line.mde-figure-line:has(.mde-task)": { textAlign: "start" },
   ".mde-list-marker:has(~ .mde-table-wrap), .mde-table-source-first .mde-list-marker":
     {
       top: TABLE_PADDING,
@@ -268,7 +267,6 @@ export const wysiwygStyles = {
     color: CAPTION,
     fontSize: SMALL_SIZE,
     lineHeight: SMALL_LEADING,
-    textAlign: "center",
   },
   ".mde-rule": {
     display: "inline-block",

@@ -220,7 +220,6 @@ const blocks = {
     color: cssValue(theme.caption),
     fontSize: SMALL_SIZE,
     lineHeight: SMALL_LEADING,
-    textAlign: "center",
   },
   hr: {
     blockSize: LEADING,
