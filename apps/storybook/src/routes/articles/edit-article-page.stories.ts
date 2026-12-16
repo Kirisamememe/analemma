@@ -58,6 +58,7 @@ const PUBLISHED: FakeArticleSeed = {
 const routesWith =
   (article: FakeArticleSeed, overrides: FakeRoutes = {}): (() => FakeRoutes) =>
   () => ({
+    ...createImageRoutes(SAMPLE_IMAGES).routes,
     ...createArticleRoutes({ articles: [article] }).routes,
     ...overrides,
   });
