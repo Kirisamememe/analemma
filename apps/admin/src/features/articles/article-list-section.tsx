@@ -1,8 +1,10 @@
-import type { ReactNode, RefObject } from "react";
+import { type ReactNode, type RefObject, useState } from "react";
 
 import { VStack } from "@analemma/ui/layout";
 
 import { ArticleFilters } from "./article-filters";
+import { DeleteArticleDialog } from "./delete-article-dialog";
+import type { ArticleDeletion } from "./hooks/use-delete-article";
 import {
   type ArticleListOptions,
   type ChangeArticleList,
@@ -45,6 +47,8 @@ export const ArticleListSection = ({
 }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
+  const [deletion, setDeletion] = useState<ArticleDeletion>(); // 閉じても持ち、閉じる animation の間も出す
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   const articles = useApiQuery({
     key: ARTICLES_QUERY_KEY,
@@ -72,6 +76,14 @@ export const ArticleListSection = ({
     allRef.current?.focus();
   };
 
+  const askDelete = (
+    { id, title, status }: ArticleSummary,
+    onBeforeRemove: () => void,
+  ) => {
+    setDeletion({ id, title, status, onBeforeRemove });
+    setIsDeleteOpen(true);
+  };
+
   return (
     <VStack gap={4}>
       <ArticleFilters
@@ -93,11 +105,21 @@ export const ArticleListSection = ({
             hrefOf={hrefOf}
             order={options.order ?? "written"}
             pinnedTagIds={pinnedTagIds}
+            onDelete={askDelete}
             onLastRemoved={focusAll}
             onShowAll={showAll}
           />
         )}
       </QueryContent>
+      {deletion !== undefined && (
+        <DeleteArticleDialog
+          deletion={deletion}
+          isOpen={isDeleteOpen}
+          onClose={() => {
+            setIsDeleteOpen(false);
+          }}
+        />
+      )}
     </VStack>
   );
 };

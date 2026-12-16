@@ -11,12 +11,10 @@ import {
 import { Heading, Text } from "@analemma/ui/typography";
 
 import { CoverImage } from "../cover-image";
-import { DeleteArticleDialog } from "../delete-article-dialog";
 import { coverSourceOf } from "../logic/cover-source";
 import { splitPinnedTags } from "../logic/pinned-tags";
 import { PinnedTag } from "../pinned-tag";
 
-import { useDeleteArticle } from "@/features/articles/hooks/use-delete-article";
 import { useSaveDraftUnpublished } from "@/features/articles/hooks/use-save-draft-unpublished";
 import type { DraftSummary } from "@/features/articles/queries/articles-query";
 import { formatMonthDayTime } from "@/i18n/format-date-time";
@@ -43,8 +41,8 @@ type Props = {
   register?: (id: string, handle: DraftCardHandle | null) => void;
   /** カードを棚から外す直前に呼ぶ関数。 */
   onBeforeRemove?: (id: string) => void;
-  /** 削除したカードを棚から外す直前に呼ぶ関数。 */
-  onBeforeDelete?: (id: string) => void;
+  /** カードの下書きを削除してよいか確かめる関数。 */
+  onDelete: (draft: DraftSummary) => void;
 };
 
 const DraftCardContent = ({
@@ -54,7 +52,7 @@ const DraftCardContent = ({
   pinnedTagIds,
   register,
   onBeforeRemove,
-  onBeforeDelete,
+  onDelete,
 }: Props): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();
@@ -68,15 +66,6 @@ const DraftCardContent = ({
     title,
     onBeforeRemove: () => {
       onBeforeRemove?.(draft.id);
-    },
-  });
-
-  const deleting = useDeleteArticle({
-    id: draft.id,
-    title,
-    list: "drafts",
-    onBeforeRemove: () => {
-      onBeforeDelete?.(draft.id);
     },
   });
 
@@ -103,7 +92,7 @@ const DraftCardContent = ({
   ];
 
   const act = (action: "unpublish" | "delete") => {
-    if (action === "delete") deleting.confirm();
+    if (action === "delete") onDelete(draft);
     else saving.save();
   };
 
@@ -143,7 +132,7 @@ const DraftCardContent = ({
           </Heading>
           <ActionMenu
             className="relative col-start-2 row-start-1"
-            isPending={saving.isPending || deleting.isPending}
+            isPending={saving.isPending}
             items={actions}
             label={t("articles.actions", { title })}
             pendingLabel={t("ui.pending")}
@@ -183,14 +172,6 @@ const DraftCardContent = ({
           <CoverImage place="card" source={cover} />
         </div>
       )}
-      <DeleteArticleDialog
-        isOpen={deleting.isConfirming}
-        isPending={deleting.isPending}
-        status="draft"
-        title={title}
-        onCancel={deleting.cancel}
-        onDelete={deleting.remove}
-      />
     </HStack>
   );
 };

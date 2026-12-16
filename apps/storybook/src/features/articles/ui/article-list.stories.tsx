@@ -10,6 +10,8 @@ import { useApiQuery } from "@/api/server-state/server-state";
 import { FilterPopover } from "@/components/list-filters/filter-popover";
 import { ListConditions } from "@/components/list-filters/ui/list-conditions";
 import { ListOrder } from "@/components/list-filters/ui/list-order";
+import { DeleteArticleDialog } from "@/features/articles/delete-article-dialog";
+import type { ArticleDeletion } from "@/features/articles/hooks/use-delete-article";
 import {
   ARTICLES_QUERY_KEY,
   type ArticleSummary,
@@ -168,7 +170,7 @@ type Args = {
   stored: keyof typeof STORED;
   /** 最初に絞り込む公開状態。 */
   selected: readonly Status[];
-  /** 公開・非公開の切り替えの応答。 */
+  /** 公開・非公開の切り替えと、削除の応答。 */
   reply: "done" | "pending" | "failed";
 };
 
@@ -218,6 +220,9 @@ const Library = ({
   const [order, setOrder] = useState(initialOrder);
   const [selected, setSelected] = useState<string[]>([...initialSelected]);
 
+  const [deletion, setDeletion] = useState<ArticleDeletion>();
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+
   const countOf = (status: Status) =>
     loaded.filter((article) => article.status === status).length;
 
@@ -261,10 +266,23 @@ const Library = ({
         hrefOf={hrefOf}
         pinnedTagIds={PINNED}
         filtered={selected.length > 0}
+        onDelete={({ id, title, status }, onBeforeRemove) => {
+          setDeletion({ id, title, status, onBeforeRemove });
+          setIsDeleteOpen(true);
+        }}
         onShowAll={() => {
           setSelected([]);
         }}
       />
+      {deletion !== undefined && (
+        <DeleteArticleDialog
+          deletion={deletion}
+          isOpen={isDeleteOpen}
+          onClose={() => {
+            setIsDeleteOpen(false);
+          }}
+        />
+      )}
     </VStack>
   );
 };
@@ -313,6 +331,16 @@ const publicationWith = (
   return reply === "failed" ? () => failedReply() : done;
 };
 
+type Deletion = NonNullable<FakeRoutes["admin/articles/delete"]>;
+
+const deletionWith = (reply: Args["reply"], done: Deletion): Deletion => {
+  if (reply === "pending") {
+    return () => pendingReply<FakeReply<"admin/articles/delete">>();
+  }
+
+  return reply === "failed" ? () => failedReply() : done;
+};
+
 const Example = ({ order, stored, selected, reply }: Args): ReactNode => {
   const [app] = useState(() => {
     const { routes } = createArticleRoutes({
@@ -331,6 +359,10 @@ const Example = ({ order, stored, selected, reply }: Args): ReactNode => {
         "admin/articles/unpublish": publicationWith(
           reply,
           routes["admin/articles/unpublish"],
+        ),
+        "admin/articles/delete": deletionWith(
+          reply,
+          routes["admin/articles/delete"],
         ),
       },
     });

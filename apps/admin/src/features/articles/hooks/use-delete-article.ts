@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 import { useToast } from "@analemma/ui/primitives/overlays";
 
 import type { ApiOutputs } from "@/api/api-types";
@@ -34,40 +32,46 @@ const LISTS = {
   },
 } as const;
 
-type Options = {
-  /** 削除する記事か下書きの ID。 */
+/** 削除してよいか確かめる、記事か下書き。 */
+export type ArticleDeletion = {
+  /** 記事か下書きの ID。 */
   readonly id: string;
-  /** 知らせに出すタイトル。 */
+  /** 確かめるときと知らせに出すタイトル。 */
   readonly title: string;
-  /** 載っている一覧(記事の一覧か、下書きの棚)。 */
-  readonly list: keyof typeof LISTS;
-  /** 一覧から外す直前に呼ぶ関数(focus の退避に使う)。 */
-  readonly onBeforeRemove?: () => void;
+  /** 公開状態(載っている一覧も、これで決まる)。 */
+  readonly status: "draft" | "unpublished" | "published";
+  /** 一覧から外す直前に呼ぶ関数(focus の移し先を控えるのに使う)。 */
+  readonly onBeforeRemove: () => void;
 };
 
-/** 確かめてから記事か下書きを削除し、載っている一覧のキャッシュから外す。 */
-export const useDeleteArticle = ({
-  id,
-  title,
-  list,
-  onBeforeRemove,
-}: Options) => {
+type Options = {
+  /** 削除する記事か下書き。 */
+  readonly deletion: ArticleDeletion;
+  /** 確かめを開いているか。 */
+  readonly isOpen: boolean;
+  /** 確かめを閉じる関数。 */
+  readonly onClose: () => void;
+};
+
+/** 確かめた記事か下書きを削除し、載っている一覧のキャッシュから外す。 */
+export const useDeleteArticle = ({ deletion, isOpen, onClose }: Options) => {
+  const { id, title, status, onBeforeRemove } = deletion;
+  const { key, drop } = LISTS[status === "draft" ? "drafts" : "articles"];
   const t = useTranslate();
   const toast = useToast();
   const failureToastId = `article-delete:${id}`;
   const cache = useApiCache();
   const { api, localDatabase } = useAppContext();
-  const [isConfirming, setIsConfirming] = useState(false);
 
   const deleting = useApiMutation({
     send: () => deleteArticle(api, id),
     onSuccess: async ({ _tag }) => {
       void localDatabase.table(ARTICLE_BACKUPS).remove(id); // 消せなくても知らせない。消した記事の書きかけを読む画面は無い
-      onBeforeRemove?.();
+      onBeforeRemove();
+      onClose();
 
       if (_tag === "NotFound") {
-        setIsConfirming(false);
-        await cache.refresh(LISTS[list].key);
+        await cache.refresh(key);
         toast.show({
           id: failureToastId,
           tone: "danger",
@@ -77,14 +81,14 @@ export const useDeleteArticle = ({
         return;
       }
 
-      await LISTS[list].drop(cache, id);
+      await drop(cache, id);
       toast.show({
         tone: "success",
         message: t("articles.deleted", { title }),
       });
     },
     onError: () => {
-      void cache.refresh(LISTS[list].key); // 削除できてから応答だけが失敗したときも、一覧を合わせる
+      void cache.refresh(key); // 削除できてから応答だけが失敗したときも、一覧を合わせる
       toast.show({
         id: failureToastId,
         tone: "danger",
@@ -94,25 +98,19 @@ export const useDeleteArticle = ({
   });
 
   return {
-    /** 確かめを開いているか。 */
-    isConfirming,
     /** 削除を送っているか。 */
     isPending: deleting.isPending,
-    /** 確かめを開く。 */
-    confirm: (): void => {
-      setIsConfirming(true);
-    },
     /** 確かめたうえで削除を送る。 */
     remove: (): void => {
-      if (!isConfirming) return; // 閉じ始めた後に遅れて届いた押下では送らない
+      if (!isOpen) return; // 閉じ始めた後に遅れて届いた押下では送らない
 
       toast.close(failureToastId);
       deleting.mutate();
     },
-    /** 確かめを閉じる。 */
+    /** 削除せずに確かめを閉じる。 */
     cancel: (): void => {
       toast.close(failureToastId);
-      setIsConfirming(false);
+      onClose();
     },
   };
 };

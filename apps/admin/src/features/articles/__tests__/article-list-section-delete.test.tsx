@@ -7,17 +7,11 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import type { ReactNode } from "react";
+import { createRef, type ReactNode } from "react";
 
-import { ArticleList } from "../article-list";
-import * as rows from "../row/article-row";
+import { ArticleListSection } from "../article-list-section";
+import * as rows from "../ui/row/article-row";
 
-import { useAppContext } from "@/api/app-context";
-import { useApiQuery } from "@/api/server-state/server-state";
-import {
-  ARTICLES_QUERY_KEY,
-  loadArticles,
-} from "@/features/articles/queries/articles-query";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
@@ -27,7 +21,6 @@ import { withAppProviders } from "@/testing/hook-wrappers";
 afterEach(cleanup);
 
 const NOTES = { id: "019c0000-0000-7000-8000-0000000000a1", name: "手記" };
-const PINNED: ReadonlySet<string> = new Set([NOTES.id]);
 
 const hrefOf = (id: string) => `/articles/${id}`;
 const noop = () => undefined;
@@ -56,37 +49,14 @@ const createServer = () =>
     pinned: [NOTES.id],
   });
 
-type ListProps = {
-  /** 固定タグの ID の集合。 */
-  pinnedTagIds?: ReadonlySet<string>;
-  /** 並び順。 */
-  order?: "written" | "published";
-};
-
-const List = ({
-  pinnedTagIds = PINNED,
-  order = "written",
-}: ListProps): ReactNode => {
-  const { api } = useAppContext();
-
-  const articles = useApiQuery({
-    key: ARTICLES_QUERY_KEY,
-    load: () => loadArticles(api),
-  });
-
-  return (
-    articles._tag === "Loaded" && (
-      <ArticleList
-        articles={articles.data.articles}
-        filtered={false}
-        hrefOf={hrefOf}
-        order={order}
-        pinnedTagIds={pinnedTagIds}
-        onShowAll={noop}
-      />
-    )
-  );
-};
+const List = (): ReactNode => (
+  <ArticleListSection
+    allRef={createRef()}
+    hrefOf={hrefOf}
+    options={{}}
+    onChange={noop}
+  />
+);
 
 const setUp = async (routes: FakeRoutes) => {
   const app = createTestApp({ path: "/", routes });
@@ -114,7 +84,7 @@ const choose = async (title: string, action: string) => {
 const articleCalls = (calls: readonly string[]) =>
   calls.filter((path) => path.startsWith("admin/articles")).toSorted();
 
-describe("ArticleList の削除", () => {
+describe("記事の一覧での削除", () => {
   test("メニューから削除を選ぶと確かめ、キャンセルでは消さず、削除で行を外して知らせる", async () => {
     const { calls, wrapper } = await setUp(createServer().routes);
 
@@ -233,5 +203,46 @@ describe("ArticleList の削除", () => {
 
     expect(screen.queryByRole("link", { name: "書きかけの案" })).toBeNull();
     expect(others()).toBe(calls);
+  });
+
+  test("削除に失敗した後、同じ確かめから送り直して削除できる", async () => {
+    const { routes } = createServer();
+    let failing = true;
+
+    const { calls, wrapper } = await setUp({
+      ...routes,
+      "admin/articles/delete": (input) => {
+        if (failing) {
+          failing = false;
+
+          return failedReply();
+        }
+
+        return routes["admin/articles/delete"](input);
+      },
+    });
+
+    render(<List />, { wrapper });
+    await confirmDelete("春の川");
+
+    const failure =
+      "「春の川」を削除できませんでした。もう一度試してください。";
+
+    await screen.findByText(failure);
+    await waitFor(() => {
+      expect(articleCalls(calls)).toEqual([
+        "admin/articles/delete",
+        "admin/articles/list",
+        "admin/articles/list",
+      ]);
+    });
+
+    await userEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", { name: "削除" }),
+    );
+    await screen.findByText("「春の川」を削除しました。");
+
+    expect(screen.queryByText(failure)).toBeNull();
+    expect(screen.queryByRole("link", { name: "春の川" })).toBeNull();
   });
 });

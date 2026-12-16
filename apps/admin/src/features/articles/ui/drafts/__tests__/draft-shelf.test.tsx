@@ -47,6 +47,7 @@ const createServer = () =>
     pinned: [NOTES.id],
   });
 
+const noop = () => undefined;
 const hrefOf = (id: string) => `/articles/${id}`;
 
 type ShelfProps = {
@@ -74,6 +75,7 @@ const Shelf = ({ pinnedTagIds = PINNED }: ShelfProps): ReactNode => {
           drafts={drafts.data.drafts}
           hrefOf={hrefOf}
           pinnedTagIds={pinnedTagIds}
+          onDelete={noop}
         />
       )}
       <ul aria-label="記事">
@@ -307,6 +309,7 @@ describe("DraftShelf", () => {
         drafts={STATIC_DRAFTS.slice(0, 1)}
         hrefOf={hrefOf}
         pinnedTagIds={PINNED}
+        onDelete={noop}
       />,
       { wrapper },
     );
@@ -318,6 +321,7 @@ describe("DraftShelf", () => {
         drafts={STATIC_DRAFTS}
         hrefOf={hrefOf}
         pinnedTagIds={PINNED}
+        onDelete={noop}
       />,
     );
 
@@ -402,6 +406,7 @@ describe("DraftShelf", () => {
         drafts={STATIC_DRAFTS}
         hrefOf={hrefOf}
         pinnedTagIds={PINNED}
+        onDelete={noop}
       />,
       { wrapper },
     );
@@ -413,6 +418,7 @@ describe("DraftShelf", () => {
         drafts={STATIC_DRAFTS.slice(0, 2)}
         hrefOf={hrefOf}
         pinnedTagIds={PINNED}
+        onDelete={noop}
       />,
     );
 

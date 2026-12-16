@@ -96,6 +96,7 @@ const StaticList = ({
     hrefOf={hrefOf}
     order={order}
     pinnedTagIds={PINNED}
+    onDelete={noop}
     onShowAll={onShowAll}
   />
 );
@@ -171,6 +172,7 @@ const List = ({
         hrefOf={hrefOf}
         order={order}
         pinnedTagIds={pinnedTagIds}
+        onDelete={noop}
         onShowAll={noop}
       />
     )

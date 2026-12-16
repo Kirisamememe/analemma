@@ -10,8 +10,8 @@
 - 1行の公開・非公開の切り替えを送っている間も、送り終えて一覧を更新した後も、ほかの行を再レンダリングしない(`ui/__tests__/article-list.test.tsx`)。切り替えに成功したときは `useApiCache` の `update` で対象の記事だけを差し替えるので、ほかの記事は前と同じ参照のまま渡る。
 - 1枚の操作を送っている間も、送り終えて棚を更新した後も、棚から外れた下書きの前と後ろに残るカードを再レンダリングしない(`ui/drafts/__tests__/draft-shelf.test.tsx`)。保存に成功したときは `useApiCache` の `update` で対象の下書きだけをキャッシュから外すので、前後に残る下書きは前と同じ参照のまま渡る。
 - カードや行が外れるときの focus 退避(`onBeforeRemove`)は、配列の props(`drafts`・`articles`)を閉包で持たず、ref と DOM の並びから次(末尾なら前)の要素を求める。配列を参照すると配列が変わるたびに退避関数の参照も変わり、残るカード・行の `memo` が破れるため。
-- 1行・1枚の削除を確かめている間も、送っている間も、一覧から外した後も、ほかの行・カードを再レンダリングしない(`ui/__tests__/article-list.test.tsx`・`ui/drafts/__tests__/draft-shelf.test.tsx`)。確認の Dialog の開閉は、削除する行・カードの hook(`useDeleteArticle`)で持つ。削除に成功したときは `useApiCache` の `update` で対象だけをキャッシュから外す。
-- 削除した行・カードが外れるときの focus は、確認の Dialog が focus を閉じ込めているので、外す直前には移せない。直前に次(末尾なら前)の要素を ref に控え、行・カードの要素の登録が解かれた後の microtask で移す。
+- 1行・1枚の削除を確かめている間も、送っている間も、一覧から外した後も、ほかの行・カードを再レンダリングしない(`__tests__/article-list-section-delete.test.tsx`・`__tests__/drafts-section-delete.test.tsx`)。確認の Dialog の開閉は欄(`ArticleListSection`・`DraftsSection`)が、送信の状態は Dialog が持つ。削除に成功したときは `useApiCache` の `update` で対象だけをキャッシュから外す。
+- 削除した行・カードが外れるときの focus は、確認の Dialog が focus を閉じ込めているので、外す直前には移せない。一覧・棚は、外す直前に呼ぶ関数を削除の確かめと一緒に欄へ渡し、その関数で次(末尾なら前)の要素を ref に控え、行・カードの要素の登録が解かれた後の microtask で移す。
 - 並び順・状態・タグを選び直しても、下書きの棚(`DraftShelf`)を再レンダリングしない。棚は一覧の条件を受け取らない別の欄(`DraftsSection`)が、別の query で読む(`__tests__/article-sections.test.ts`)。
 - 「記事を書く」を送っている間の状態は、ボタン(`WriteArticleButton`)の hook で持ち、下書きの棚と記事の行を再レンダリングしない(`__tests__/article-sections.test.ts`)。
 - 編集の画面で、ソースエディタか記事情報の欄を出す・隠すと、骨組みと2つのエディタの領域を再レンダリングするが、エディタは開き直さない。エディタを置く場所に付ける ref の関数は、再レンダリングしても同じものを返す(`editor/hooks/__tests__/use-body-mount.test.ts`・`editor/__tests__/edit-article-section.test.tsx`)。保存の状態が変わったときは保存の状態だけを、本文を打ったときは文字数と、取り消し・やり直しのボタンだけを再レンダリングする(`editor/__tests__/edit-article-section.test.tsx`)。記事情報の欄に打ったときは、打った欄だけを再レンダリングする。欄はそれぞれ自分の値だけを読み、記事情報の欄の全体(`ArticleInfoFields`)は値を読まない。タイトルの欄に打つと本文の H1 も変わるので、文字数と取り消し・やり直しのボタンも再レンダリングする。取り消せるか・やり直せるかは、本文が変わるたびにエディタから読んで入れ物(`editor/create-body-mount.ts` の `canUndo`・`canRedo`)に置き、2つのボタンだけが読む。
@@ -32,6 +32,7 @@
 ## 記事と下書きの削除
 
 - 削除は一覧の行とカードのメニューから行い、取り消せないので確認の Dialog を挟む。公開中の記事だけ、公開サイトからも見えなくなることを確認の文で知らせる。
+- 確認の Dialog は、行とカードの中ではなく、記事の一覧と下書きの棚の外に1つずつ置く(`delete-article-dialog.tsx`)。行の中に置くと、削除した行と一緒に取り除かれて、閉じる animation を描けない。閉じても最後に選んだ記事を持つ。
 - 削除を送っている間は Dialog を閉じられない。失敗したときは Dialog を開いたままにして、そのまま送り直せるようにする。
 - 削除したら、その記事のブラウザに残した書きかけ(`saving/article-backup.ts`)も消す。消せなくても知らせない。消した記事の書きかけを読む画面は無い。
 - もう無い記事を削除しようとしたときは、公開・非公開の切り替えと同じく、知らせて一覧を読み込み直す。

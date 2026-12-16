@@ -1,6 +1,12 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
-import { DRAFTS_QUERY_KEY, loadDrafts } from "./queries/articles-query";
+import { DeleteArticleDialog } from "./delete-article-dialog";
+import type { ArticleDeletion } from "./hooks/use-delete-article";
+import {
+  DRAFTS_QUERY_KEY,
+  type DraftSummary,
+  loadDrafts,
+} from "./queries/articles-query";
 import { DraftShelf } from "./ui/drafts/draft-shelf";
 
 import { useAppContext } from "@/api/app-context";
@@ -9,6 +15,7 @@ import { ErrorState } from "@/components/states/ui/error-state";
 import { useTranslate } from "@/i18n/use-translate";
 import { loadTags, type Tag, tagsQueryKey } from "@/queries/tags-query";
 
+const NO_DRAFTS: readonly DraftSummary[] = [];
 const NO_TAGS: readonly Tag[] = [];
 
 type Props = {
@@ -22,6 +29,8 @@ type Props = {
 export const DraftsSection = ({ hrefOf, onLastRemoved }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
+  const [deletion, setDeletion] = useState<ArticleDeletion>(); // 閉じても持ち、閉じる animation の間も出す
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   const drafts = useApiQuery({
     key: DRAFTS_QUERY_KEY,
@@ -35,26 +44,51 @@ export const DraftsSection = ({ hrefOf, onLastRemoved }: Props): ReactNode => {
     tagList.filter(({ pinned }) => pinned).map(({ id }) => id),
   );
 
-  if (drafts._tag === "Failed") {
-    return (
-      <ErrorState
-        isRetrying={drafts.isRetrying}
-        layout="inline"
-        level={2}
-        title={t("articles.draftsLoadFailed")}
-        onRetry={drafts.retry}
-      />
-    );
-  }
+  const rows = drafts._tag === "Loaded" ? drafts.data.drafts : NO_DRAFTS;
+  const focusProps = onLastRemoved === undefined ? {} : { onLastRemoved };
 
-  if (drafts._tag !== "Loaded" || drafts.data.drafts.length === 0) return null;
+  const askDelete = (
+    { id, title }: DraftSummary,
+    onBeforeRemove: () => void,
+  ) => {
+    setDeletion({
+      id,
+      title: title ?? t("articles.untitled"),
+      status: "draft",
+      onBeforeRemove,
+    });
+    setIsDeleteOpen(true);
+  };
 
   return (
-    <DraftShelf
-      drafts={drafts.data.drafts}
-      hrefOf={hrefOf}
-      pinnedTagIds={pinnedTagIds}
-      {...(onLastRemoved === undefined ? {} : { onLastRemoved })}
-    />
+    <>
+      {drafts._tag === "Failed" && (
+        <ErrorState
+          isRetrying={drafts.isRetrying}
+          layout="inline"
+          level={2}
+          title={t("articles.draftsLoadFailed")}
+          onRetry={drafts.retry}
+        />
+      )}
+      {rows.length > 0 && (
+        <DraftShelf
+          drafts={rows}
+          hrefOf={hrefOf}
+          pinnedTagIds={pinnedTagIds}
+          onDelete={askDelete}
+          {...focusProps}
+        />
+      )}
+      {deletion !== undefined && (
+        <DeleteArticleDialog
+          deletion={deletion}
+          isOpen={isDeleteOpen}
+          onClose={() => {
+            setIsDeleteOpen(false);
+          }}
+        />
+      )}
+    </>
   );
 };
