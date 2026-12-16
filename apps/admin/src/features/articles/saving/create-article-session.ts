@@ -50,8 +50,8 @@ type Options = {
     content: ArticleContent,
     basedOn: string,
   ) => Promise<ArticleUpdate>;
-  /** このタブが最後に読み書きした書きかけを、ブラウザから消す関数。 */
-  readonly removeBackup: (seen: string | null) => Promise<void>;
+  /** このタブが最後に読み書きした書きかけを、ブラウザから消し、残っていないかを返す関数。 */
+  readonly removeBackup: (seen: string | null) => Promise<boolean>;
   /** 記事が下書きでなくなったと分かったときに呼ぶ関数。 */
   readonly onLeftDraft: () => void;
   /** 保存先の方が、ほかのタブや端末で後から書き換えられていて、保存を断られたときに1回だけ呼ぶ関数。 */
@@ -220,8 +220,8 @@ export const createArticleSession = ({
       if (edits === sent) {
         scheduler.cancel(); // 送った内容を、書きかけとして残し直さない
         unsent.set(false);
-        await removeBackup(seen);
-        seen = null;
+
+        if (await removeBackup(seen)) seen = null; // 消せずに残ったら、次の保存で上書きする
       }
 
       return result;

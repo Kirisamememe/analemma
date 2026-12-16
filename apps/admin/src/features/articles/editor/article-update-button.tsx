@@ -2,7 +2,10 @@ import type { ReactNode } from "react";
 
 import { Button } from "@analemma/ui/primitives/button";
 
-import type { ServerErrorStore } from "@/components/forms";
+import type {
+  ServerErrorStore,
+  UncommittedInputStore,
+} from "@/components/forms";
 import { useValueStore } from "@/features/articles/editor/hooks/use-value-store";
 import { useArticleUpdate } from "@/features/articles/hooks/use-article-update";
 import type { ArticleSession } from "@/features/articles/saving/create-article-session";
@@ -14,6 +17,8 @@ type Props = {
   session: Pick<ArticleSession, "update" | "hasUnsent">;
   /** 記事情報の欄に出す誤り。 */
   problems: Pick<ServerErrorStore, "replace" | "clearAll">;
+  /** 記事情報の日時の入力の途中かどうか。 */
+  uncommittedInputs: Pick<UncommittedInputStore, "hasAny">;
   /** 記事情報の欄の誤りで止まったときに呼ぶ関数。 */
   onRefused: () => void;
 };
@@ -22,6 +27,7 @@ type Props = {
 export const ArticleUpdateButton = ({
   session,
   problems,
+  uncommittedInputs,
   onRefused,
 }: Props): ReactNode => {
   const t = useTranslate();
@@ -29,6 +35,7 @@ export const ArticleUpdateButton = ({
   const { isPending, update } = useArticleUpdate({
     session,
     problems,
+    uncommittedInputs,
     onRefused,
   });
 

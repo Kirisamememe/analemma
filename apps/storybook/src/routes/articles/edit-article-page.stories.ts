@@ -63,8 +63,8 @@ const routesWith =
     ...overrides,
   });
 
-/** 記事情報の欄で概要を書き足し、シートなら閉じてから、上段の「更新」を押す。 */
-const pressUpdate = async (canvasElement: HTMLElement): Promise<void> => {
+/** 記事情報の欄を開き、概要を書き足す。 */
+const writeSummary = async (canvasElement: HTMLElement) => {
   const { translation } =
     RESOURCES[toLocale(canvasElement.ownerDocument.documentElement.lang)];
 
@@ -82,6 +82,13 @@ const pressUpdate = async (canvasElement: HTMLElement): Promise<void> => {
     }),
     "霜の朝",
   );
+
+  return { screen, translation };
+};
+
+/** 記事情報の欄で概要を書き足し、シートなら閉じてから、上段の「更新」を押す。 */
+const pressUpdate = async (canvasElement: HTMLElement): Promise<void> => {
+  const { screen, translation } = await writeSummary(canvasElement);
 
   screen
     .queryByRole("button", { name: translation["articles.editor.closeInfo"] })
@@ -249,6 +256,29 @@ export const UpdateRefused: Story = {
   },
   /** 上段の「更新」を押す。 */
   play: ({ canvasElement }) => pressUpdate(canvasElement),
+};
+
+/** 日時の年を消した途中で「更新」を押し、送らずに止まった、公開中の記事(広い幅で見る)。 */
+export const UpdateWithPartialDatetime: Story = {
+  args: { createRoutes: routesWith(PUBLISHED) },
+  /** 記事情報の欄で概要を書き足し、日時の年を消してから「更新」を押す。 */
+  play: async ({ canvasElement }) => {
+    const { screen, translation } = await writeSummary(canvasElement);
+    const [year] = screen.getAllByRole("spinbutton");
+
+    if (year === undefined) throw new Error("日時の欄が無い");
+
+    await userEvent.click(year);
+    await userEvent.keyboard("{Backspace>5/}");
+
+    if (screen.queryByRole("dialog") === null) {
+      await userEvent.click(
+        screen.getByRole("button", {
+          name: translation["articles.editor.update"],
+        }),
+      ); // 狭い幅では、シートが上段を覆うので押せない
+    }
+  },
 };
 
 /** 「更新」を送っている間の、公開中の記事。 */

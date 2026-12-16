@@ -15,7 +15,10 @@ import { withAppProviders } from "@/testing/hook-wrappers";
 
 afterEach(cleanup);
 
-const setUp = async (send: () => Promise<UpdateOutcome>) => {
+const setUp = async (
+  send: () => Promise<UpdateOutcome>,
+  isUncommitted = false,
+) => {
   const app = createTestApp({ path: "/", routes: {} });
 
   await app.router.load();
@@ -35,6 +38,7 @@ const setUp = async (send: () => Promise<UpdateOutcome>) => {
             cleared.count += 1;
           },
         },
+        uncommittedInputs: { hasAny: () => isUncommitted },
         onRefused: () => {
           refused.push({ opened: "記事情報" });
         },
@@ -99,6 +103,22 @@ describe("useArticleUpdate", () => {
       });
     });
     expect(cleared.count).toBe(2);
+  });
+
+  test("日時が入力の途中なら、送らずに、記事情報の欄を開くよう知らせる", async () => {
+    const sent = { count: 0 };
+
+    const { result, refused, update } = await setUp(() => {
+      sent.count += 1;
+
+      return Promise.resolve({ _tag: "Skipped" });
+    }, true);
+
+    update();
+
+    expect(refused).toEqual([{ opened: "記事情報" }]);
+    expect(result.current.isPending).toBe(false);
+    expect(sent.count).toBe(0);
   });
 
   test("古い内容で断られたときは、何も知らせない", async () => {

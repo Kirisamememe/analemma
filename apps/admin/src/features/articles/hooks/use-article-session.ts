@@ -69,9 +69,8 @@ export const useArticleSession = (
 
         return result;
       },
-      removeBackup: async (seen) => {
-        await backups.removeSeen(id, seen);
-      },
+      removeBackup: async (seen) =>
+        (await backups.removeSeen(id, seen))._tag === "Removed",
       onLeftDraft: () => {
         void refresh(articleQueryKey(id));
       },

@@ -157,11 +157,12 @@ describe("ブラウザの中の表", () => {
     const { notes } = setUp();
     const written = await notes.save("a", { value: { text: "x" }, seen: null });
 
-    await notes.removeSeen(
-      "a",
-      written._tag === "Saved" ? written.savedAt : null,
-    );
-
+    expect(
+      await notes.removeSeen(
+        "a",
+        written._tag === "Saved" ? written.savedAt : null,
+      ),
+    ).toEqual({ _tag: "Removed" });
     expect(await notes.load("a")).toEqual({ _tag: "Missing" });
     expect(
       await notes.save("a", { value: { text: "y" }, seen: null }),
@@ -174,7 +175,7 @@ describe("ブラウザの中の表", () => {
     const firstAt = first._tag === "Saved" ? first.savedAt : null;
 
     await notes.save("a", { value: { text: "other" }, seen: firstAt });
-    await notes.removeSeen("a", firstAt);
+    expect(await notes.removeSeen("a", firstAt)).toEqual({ _tag: "Stale" });
     await notes.removeSeen("a", null);
     await notes.removeSeen("missing", null);
 
@@ -244,5 +245,6 @@ describe("ブラウザの中の表", () => {
     });
     expect(await notes.load("a")).toEqual({ _tag: "Failed" });
     expect(await notes.remove("a")).toEqual({ _tag: "Failed" });
+    expect(await notes.removeSeen("a", null)).toEqual({ _tag: "Failed" });
   });
 });

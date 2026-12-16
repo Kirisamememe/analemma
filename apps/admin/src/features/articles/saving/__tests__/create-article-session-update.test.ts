@@ -30,11 +30,14 @@ type SetUpOptions = {
   readonly updateResults?: readonly Exclude<ArticleUpdate["_tag"], "Saved">[];
   /** 再開した書きかけを、ブラウザに残した日時。 */
   readonly restoredAt?: string | null;
+  /** ブラウザから書きかけを消せるか。 */
+  readonly canRemove?: boolean;
 };
 
 const setUp = ({
   updateResults = [],
   restoredAt = null,
+  canRemove = true,
 }: SetUpOptions = {}) => {
   const editing = { body: "書き始め" };
   const updates = [...updateResults];
@@ -95,7 +98,7 @@ const setUp = ({
     removeBackup: (known) => {
       removed.push(known);
 
-      return Promise.resolve();
+      return Promise.resolve(canRemove);
     },
     onLeftDraft: () => undefined,
     onStale: () => {
@@ -186,6 +189,16 @@ describe("公開中・非公開の記事の「更新」", () => {
     expect(basedOn).toEqual([OPENED_AT, LATER.toISOString()]);
     expect(seen).toEqual([null, null]);
     expect(updateBasedOn).toEqual([OPENED_AT, LATER.toISOString()]);
+  });
+
+  test("書けた後に書きかけを消せなかったら、残った書きかけを、次の保存で上書きできる", async () => {
+    const { session, seen, edit } = setUp({ canRemove: false });
+
+    await edit("公開中の書き直し");
+    await session.update();
+    await edit("更新した後の書き直し");
+
+    expect(seen).toEqual([null, SAVED_AT.toISOString()]);
   });
 
   test("送っていない書きかけがあるかを、書きかけの変更と「更新」に合わせて知らせる", async () => {

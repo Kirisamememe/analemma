@@ -8,7 +8,11 @@ import {
 
 import type { useInfoForm } from "./hooks/use-info-form";
 
-import { type ServerErrorStore, ServerErrorScope } from "@/components/forms";
+import {
+  FieldsScope,
+  type ServerErrorStore,
+  type UncommittedInputStore,
+} from "@/components/forms";
 import { createFieldGuide } from "@/components/forms/logic/field-guide";
 import { ImageField } from "@/components/images/image-field";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
@@ -19,6 +23,8 @@ type Props = {
   form: ReturnType<typeof useInfoForm>["form"];
   /** 「更新」で止まった欄の誤り。 */
   problems: ServerErrorStore;
+  /** 日時の入力の途中かどうか。 */
+  uncommittedInputs: UncommittedInputStore;
   /** 欄の値が変わったことを受け取る。 */
   onChange: () => void;
   /** タイトルの欄の値を受け取る。 */
@@ -29,6 +35,7 @@ type Props = {
 export const ArticleInfoFields = ({
   form,
   problems,
+  uncommittedInputs,
   onChange,
   onTitleChange,
 }: Props): ReactNode => {
@@ -45,7 +52,10 @@ export const ArticleInfoFields = ({
 
   return (
     <form.AppForm>
-      <ServerErrorScope store={problems}>
+      <FieldsScope
+        serverErrors={problems}
+        uncommittedInputs={uncommittedInputs}
+      >
         <form.AppField listeners={changed("coverImageId")} name="coverImageId">
           {(field) => (
             <ImageField
@@ -104,7 +114,7 @@ export const ArticleInfoFields = ({
             />
           )}
         </form.AppField>
-      </ServerErrorScope>
+      </FieldsScope>
     </form.AppForm>
   );
 };

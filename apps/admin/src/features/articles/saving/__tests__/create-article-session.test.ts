@@ -97,7 +97,7 @@ const setUp = ({
       return { _tag: "Saved", savedAt: clock.now.toISOString() };
     },
     updateArticle: () => Promise.resolve({ _tag: "Stale" }),
-    removeBackup: () => Promise.resolve(),
+    removeBackup: () => Promise.resolve(true),
     onLeftDraft: () => {
       left.count += 1;
       left.backupsBefore = toBrowser.length;

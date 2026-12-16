@@ -59,6 +59,36 @@ test("選んだカバーの画像を、欄の値として読む", () => {
   expect(result.current.fields.read().coverImageId).toBe(IMAGE_ID);
 });
 
+test("本文の H1 からタイトルを書いたら、タイトルの欄の誤りだけを消す", () => {
+  const { result } = renderHook(() => useInfoForm(ARTICLE));
+
+  act(() => {
+    result.current.problems.replace({
+      title: "タイトルの誤り",
+      slug: "slug の誤り",
+    });
+    result.current.fields.writeTitle("冬の夜");
+  });
+
+  expect(result.current.problems.get("title")).toBeUndefined();
+  expect(result.current.problems.get("slug")).toBe("slug の誤り");
+});
+
+test("日時が入力の途中のときだけ、日時を空にする", () => {
+  const { result } = renderHook(() => useInfoForm(ARTICLE));
+
+  act(() => {
+    result.current.clearPartialDatetime();
+  });
+  expect(result.current.fields.read().datetime).toBe(ARTICLE.datetime);
+
+  act(() => {
+    result.current.uncommittedInputs.set("datetime", true);
+    result.current.clearPartialDatetime();
+  });
+  expect(result.current.fields.read().datetime).toBeNull();
+});
+
 test("記事を読み直しても、欄に打った値を開いたときの値に戻さない", () => {
   const { result, rerender } = renderHook(
     ({ article }) => useInfoForm(article),

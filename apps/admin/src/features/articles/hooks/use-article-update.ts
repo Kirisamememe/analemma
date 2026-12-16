@@ -1,7 +1,10 @@
 import { useToast } from "@analemma/ui/primitives/overlays";
 
 import { useApiMutation } from "@/api/server-state/server-state";
-import type { ServerErrorStore } from "@/components/forms";
+import type {
+  ServerErrorStore,
+  UncommittedInputStore,
+} from "@/components/forms";
 import { toUpdateProblems } from "@/features/articles/logic/update-problems";
 import type { ArticleSession } from "@/features/articles/saving/create-article-session";
 import { useTranslate } from "@/i18n/use-translate";
@@ -11,6 +14,8 @@ type Options = {
   readonly session: Pick<ArticleSession, "update">;
   /** 記事情報の欄に出す誤り。 */
   readonly problems: Pick<ServerErrorStore, "replace" | "clearAll">;
+  /** 記事情報の日時の入力の途中かどうか。 */
+  readonly uncommittedInputs: Pick<UncommittedInputStore, "hasAny">;
   /** 記事情報の欄の誤りで止まったときに呼ぶ関数。 */
   readonly onRefused: () => void;
 };
@@ -18,7 +23,12 @@ type Options = {
 const FAILURE_TOAST_ID = "article-update";
 
 /** 公開中・非公開の記事に今の書きかけを書き、止まった理由を記事情報の欄か Toast で知らせる操作を返す。 */
-export const useArticleUpdate = ({ session, problems, onRefused }: Options) => {
+export const useArticleUpdate = ({
+  session,
+  problems,
+  uncommittedInputs,
+  onRefused,
+}: Options) => {
   const t = useTranslate();
   const toast = useToast();
 
@@ -56,6 +66,13 @@ export const useArticleUpdate = ({ session, problems, onRefused }: Options) => {
     update: () => {
       toast.close(FAILURE_TOAST_ID);
       problems.clearAll(); // 前に止まったときの誤りを残さない
+
+      if (uncommittedInputs.hasAny()) {
+        onRefused(); // 日時の欄が自分で誤りを出しているので、確定している前の日時では送らない
+
+        return;
+      }
+
       sending.mutate();
     },
   };
