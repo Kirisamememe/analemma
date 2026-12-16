@@ -292,6 +292,8 @@ export const zhHans = {
   // ---------------------------------------------
   // 画像
   // ---------------------------------------------
+  "imagePicker.emptyTitle": "没有可插入的图片",
+  "imagePicker.emptyDescription": "未公开的图片公开后即可选择",
   "imagePicker.title": "选择图片",
   "imagePicker.none": "未选择图片",
   "imagePicker.selected": "已选 {{count}} 张",

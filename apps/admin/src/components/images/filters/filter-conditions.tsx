@@ -34,6 +34,8 @@ const NONE: readonly never[] = [];
 const NO_COUNTS = {};
 
 type Props = {
+  /** 非公開の画像を除いた一覧か。 */
+  excludesUnpublished: ImageListOptions["excludesUnpublished"];
   /** タグを2つ以上選んでいるか。 */
   multiple: boolean;
   /** 選択中の一致条件。 */
@@ -62,6 +64,7 @@ type Props = {
 
 /** 状態別の枚数とタグの一致条件を並べたボタンと、一覧の並び順。 */
 export const FilterConditions = ({
+  excludesUnpublished = false,
   multiple,
   match,
   matchCounts,
@@ -89,15 +92,19 @@ export const FilterConditions = ({
   const previousMatch = previousSummary?.match;
   const summaryCounts = byStatus ?? previousCounts;
 
+  const listed = imageListStatus.options.filter(
+    (status) => !(excludesUnpublished && status === "unpublished"),
+  );
+
   const counts =
     summaryCounts === undefined
-      ? imageListStatus.options.flatMap((status) =>
+      ? listed.flatMap((status) =>
           (selected?.includes(status) ?? false) ||
           (pendingStatuses?.includes(status) ?? false)
             ? [{ status, label: t(LABELS[status]) }]
             : [],
         )
-      : imageListStatus.options.map((status) => ({
+      : listed.map((status) => ({
           status,
           label: t(LABELS[status]),
           count:

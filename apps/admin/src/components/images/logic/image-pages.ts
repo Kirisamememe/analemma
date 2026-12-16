@@ -36,21 +36,22 @@ export const matchesImageTags = (
 export const filterStatus = (status: ImageSummary["status"]) =>
   status === "unreadable" || status === "interrupted" ? "failed" : status;
 
-/** 画像が選択中の状態に当てはまるか。 */
+/** 画像が一覧の範囲に入り、選択中の状態に当てはまるか。 */
 export const matchesStatus = (
   image: Pick<ImageSummary, "status">,
-  statuses: ImageListOptions["statuses"],
+  {
+    statuses = [],
+    excludesUnpublished = false,
+  }: Pick<ImageListOptions, "statuses" | "excludesUnpublished">,
 ): boolean =>
-  statuses === undefined ||
-  statuses.length === 0 ||
-  statuses.includes(filterStatus(image.status));
+  !(excludesUnpublished && image.status === "unpublished") &&
+  (statuses.length === 0 || statuses.includes(filterStatus(image.status)));
 
 /** 画像がタグと状態の両方の条件に合うか。 */
 export const matchesImageFilter = (
   image: ImageSummary,
   options: ImageListOptions,
-): boolean =>
-  matchesStatus(image, options.statuses) && matchesImageTags(image, options);
+): boolean => matchesStatus(image, options) && matchesImageTags(image, options);
 
 type ImagesPage = ApiOutputs["admin"]["images"]["list"];
 

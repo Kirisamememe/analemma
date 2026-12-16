@@ -6,6 +6,7 @@ import type { ApiInputs, ApiOutputs } from "@/api/api-types";
 import {
   matchesImageFilter,
   matchesImageTags,
+  matchesStatus,
   filterStatus,
 } from "@/components/images/logic/image-pages";
 
@@ -83,9 +84,13 @@ export const browseNeighbors = (
 
 /** 作り物の画像全体からタグの一致条件と状態ごとの件数を返す。 */
 export const imageCounts = (
-  images: readonly FakeImage[],
+  library: readonly FakeImage[],
   options: Options,
 ): ApiOutputs["admin"]["images"]["counts"] => {
+  const images = library.filter((image) =>
+    matchesStatus(image, { ...options, statuses: [] }),
+  );
+
   const counts = { published: 0, unpublished: 0, processing: 0, failed: 0 };
 
   for (const image of images.filter((item) =>

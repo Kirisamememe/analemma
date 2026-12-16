@@ -11,8 +11,16 @@ export const IMAGE_PICKER_KEY = ["admin", "images", "picker"] as const;
 
 const FILTERED_PICKER_KEY = [...IMAGE_PICKER_KEY, "filtered"] as const;
 
-const isDefaultList = ({ tags, statuses, order }: ImageListOptions) =>
-  tags === undefined && statuses === undefined && order === undefined;
+const isDefaultList = ({
+  tags,
+  statuses,
+  order,
+  excludesUnpublished,
+}: ImageListOptions) =>
+  tags === undefined &&
+  statuses === undefined &&
+  order === undefined &&
+  excludesUnpublished === undefined;
 
 /** 絞り込みと並び順に対応する、画像を選ぶ Dialog の query のキー。 */
 export const imagePickerKey = (options: ImageListOptions) =>
@@ -23,7 +31,7 @@ export const imagePickerKey = (options: ImageListOptions) =>
 /** 一覧とビューアの前後移動に渡す絞り込みと並び順。 */
 export type ImageListOptions = Pick<
   ApiInputs["admin"]["images"]["list"],
-  "tags" | "match" | "statuses" | "order"
+  "tags" | "match" | "statuses" | "order" | "excludesUnpublished"
 >;
 
 /** 絞り込みや並び替えを指定した一覧の query のキーの頭。 */

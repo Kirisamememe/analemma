@@ -89,6 +89,8 @@ export const ImagesSection = ({
   }
 
   const pages = uniqueImagePages(query.pages);
+  const isScoped = options?.excludesUnpublished === true;
+  const canRemove = isScoped || options?.statuses !== undefined;
 
   const rememberRemoval = (tile: HTMLLIElement | null) => {
     if (tile === null) return;
@@ -100,11 +102,11 @@ export const ImagesSection = ({
 
   const tiles = pages.flatMap(({ images }, pageIndex) =>
     images
-      .filter((image) => matchesStatus(image, options?.statuses))
+      .filter((image) => matchesStatus(image, options ?? {}))
       .map((image, index) => (
         <GalleryImage
           key={image.id}
-          ref={options?.statuses === undefined ? undefined : rememberRemoval}
+          ref={canRemove ? rememberRemoval : undefined}
           image={image}
           first={index === 0}
           pageIndex={pageIndex}
@@ -121,8 +123,14 @@ export const ImagesSection = ({
     query.next._tag === "None" &&
     tiles.length === 0;
 
+  const emptyTitle = isScoped ? "imagePicker.emptyTitle" : "images.emptyTitle";
+
   const title = t(
-    onClearFilters === undefined ? "images.emptyTitle" : "imageFilter.empty",
+    onClearFilters === undefined ? emptyTitle : "imageFilter.empty",
+  );
+
+  const description = t(
+    isScoped ? "imagePicker.emptyDescription" : "images.emptyDescription",
   );
 
   const content = empty ? (
@@ -134,9 +142,7 @@ export const ImagesSection = ({
           </Button>
         )
       }
-      description={
-        onClearFilters === undefined ? t("images.emptyDescription") : undefined
-      }
+      description={onClearFilters === undefined ? description : undefined}
       focusRef={(element) => {
         focusResult(0, element);
       }}

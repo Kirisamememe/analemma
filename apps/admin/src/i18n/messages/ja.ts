@@ -326,6 +326,8 @@ export const ja = {
   // ---------------------------------------------
   // 画像
   // ---------------------------------------------
+  "imagePicker.emptyTitle": "差し込める画像がありません",
+  "imagePicker.emptyDescription": "非公開の画像は、公開すると選べます",
   "imagePicker.title": "画像を選ぶ",
   "imagePicker.none": "未選択",
   "imagePicker.selected": "選択中の画像 {{count}} 枚",

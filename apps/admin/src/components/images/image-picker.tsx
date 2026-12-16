@@ -19,6 +19,8 @@ import { useTranslate } from "@/i18n/use-translate";
 import type { ImageSummary } from "@/queries/images-query";
 
 type Props = PickerSelection & {
+  /** 非公開の画像を候補から除くか。 */
+  excludesUnpublished?: boolean;
   /** 選択を取り消す。 */
   onClose: () => void;
 };
@@ -32,7 +34,7 @@ const renderChoice = (
 export const ImagePicker = (props: Props): ReactNode => {
   const t = useTranslate();
   const cancel = useRef<HTMLButtonElement>(null);
-  const { isPending = false, onClose } = props;
+  const { excludesUnpublished = false, isPending = false, onClose } = props;
   const selection = useImageSelection(props);
   const { source, conditions, count, confirm } = selection;
 
@@ -69,6 +71,7 @@ export const ImagePicker = (props: Props): ReactNode => {
         <ChoiceConditionsContext value={conditions}>
           <ModalSection>
             <ImagePickerBody
+              excludesUnpublished={excludesUnpublished}
               singleChoice={props.mode === "single"}
               fallbackFocus={cancel}
               renderChoice={renderChoice}

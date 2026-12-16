@@ -46,14 +46,16 @@ export const ImageFilters = ({
 }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
+  const { excludesUnpublished } = options;
+  const scope = { excludesUnpublished };
 
   const tags = useApiQuery({
-    key: tagsQueryKey(),
-    load: () => loadTags(api),
+    key: tagsQueryKey(scope),
+    load: () => loadTags(api, scope),
   });
 
   const { tags: selectedTags, match, statuses } = options;
-  const filter = { tags: selectedTags, match, statuses };
+  const filter = { tags: selectedTags, match, statuses, ...scope };
 
   const query = useApiQuery({
     key: [...IMAGE_COUNTS_KEY, filter],
@@ -138,6 +140,7 @@ export const ImageFilters = ({
 
   const conditions = (
     <FilterConditions
+      excludesUnpublished={excludesUnpublished}
       multiple={multiple}
       match={options.match}
       matchCounts={matchCounts}

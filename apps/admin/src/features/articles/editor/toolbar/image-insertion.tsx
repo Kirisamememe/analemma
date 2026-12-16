@@ -28,7 +28,12 @@ export const ImageInsertion = ({
   return (
     <>
       {isPicking && (
-        <ImagePicker mode="single" onClose={onClose} onConfirm={setChosen} />
+        <ImagePicker
+          excludesUnpublished
+          mode="single"
+          onClose={onClose}
+          onConfirm={setChosen}
+        />
       )}
       <ImageCaptionDialog
         isOpen={isCaptioning}

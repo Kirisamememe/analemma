@@ -321,6 +321,9 @@ export const en = {
   // ---------------------------------------------
   // 画像
   // ---------------------------------------------
+  "imagePicker.emptyTitle": "No images to insert",
+  "imagePicker.emptyDescription":
+    "Unpublished images can be chosen after you publish them.",
   "imagePicker.title": "Choose images",
   "imagePicker.none": "No image selected",
   "imagePicker.selected": "Images selected: {{count}}",

@@ -42,7 +42,7 @@ export const useImageNeighbors = (
     load: () => loadImageNeighbors(api, { ...options, id }),
   });
 
-  if (shown?.id === id && !matchesStatus(shown, options.statuses)) return NONE;
+  if (shown?.id === id && !matchesStatus(shown, options)) return NONE;
 
   if (query._tag === "Loading") return undefined;
 
