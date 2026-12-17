@@ -557,6 +557,7 @@ export const en = {
   "articles.noMatches": "No articles match these filters",
   "articles.showAll": "Show all articles",
   "articles.backToList": "Articles",
+  "articles.preview.back": "Back to editing",
   "articles.preview.label": "Preview",
   "articles.preview.unset": "Not set",
   "articles.preview.noDatetime": "No date set",

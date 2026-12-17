@@ -376,6 +376,19 @@ export const Updating: Story = {
   play: ({ canvasElement }) => pressUpdate(canvasElement),
 };
 
+/** 下書きのプレビュー。 */
+export const Preview: Story = {
+  args: { path: `${OPENED}?preview=true` },
+};
+
+/** 公開中の記事のプレビュー。 */
+export const PublishedPreview: Story = {
+  args: {
+    path: `${OPENED}?preview=true`,
+    createRoutes: routesWith(PUBLISHED),
+  },
+};
+
 /** 下書きを保存できない server につないだ画面。 */
 export const SaveFailed: Story = {
   args: {

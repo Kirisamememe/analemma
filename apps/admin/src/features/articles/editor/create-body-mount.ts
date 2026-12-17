@@ -16,6 +16,7 @@ import {
   createTitleSync,
 } from "@/features/articles/editor/title-sync";
 import {
+  type ArticleContent,
   type ArticleFields,
   toArticleContent,
 } from "@/features/articles/logic/article-content";
@@ -58,6 +59,8 @@ export type BodyMount = {
   readonly source: Slot;
   /** WYSIWYG エディタを置く場所に付ける。 */
   readonly wysiwyg: Slot;
+  /** 今の記事情報の欄と本文から、送る内容を読む。 */
+  readonly read: () => ArticleContent;
   /** タイトルの欄に入れた文字を、本文の最初の H1 に書く。 */
   readonly setTitle: (title: string) => void;
   /** 本文の長さ。 */
@@ -124,6 +127,8 @@ export const createBodyMount = ({
 
   const text = (): string => opened?.editor.value() ?? body; // 片付けた後の保存は、最後の本文を送る
 
+  const read = (): ArticleContent => toArticleContent(fields.read(), text());
+
   const openEditor = (): Opened => {
     const editor = open({
       doc: body,
@@ -148,7 +153,7 @@ export const createBodyMount = ({
     const sync = createTitleSync(editor, fields.writeTitle);
 
     const disconnect = session.connect({
-      read: () => toArticleContent(fields.read(), text()),
+      read,
       onSaved: (content) => {
         opened?.editor.markSaved(content.body);
       },
@@ -193,6 +198,7 @@ export const createBodyMount = ({
   return {
     source: slot("source"),
     wysiwyg: slot("wysiwyg"),
+    read,
     setTitle: (title) => {
       opened?.sync.fromTitle(title);
     },

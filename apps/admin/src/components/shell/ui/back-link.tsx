@@ -1,13 +1,15 @@
 import type { ReactNode, Ref } from "react";
 
 import { Icon } from "@analemma/ui/primitives/graphics";
-import { Link } from "@analemma/ui/primitives/navigation";
+import { Link, type LinkProps } from "@analemma/ui/primitives/navigation";
 import { Text } from "@analemma/ui/typography";
 
 /** `BackLink` に渡す値。 */
 type Props = {
   /** 戻り先の行き先。 */
   href?: string | undefined;
+  /** 通常のクリックで、行き先を開く代わりにする移動。 */
+  navigation?: LinkProps["navigation"];
   /** リンクの文言。 */
   children: ReactNode;
   /** リンクの要素。 */
@@ -15,11 +17,17 @@ type Props = {
 };
 
 /** 前の画面へ戻るリンク。 */
-export const BackLink = ({ href = "", children, ref }: Props): ReactNode => (
+export const BackLink = ({
+  href = "",
+  navigation,
+  children,
+  ref,
+}: Props): ReactNode => (
   <Text variant="caption">
     <Link
       className="inline-flex items-center gap-1 text-fg-muted transition is-hovered:text-fg"
       href={href}
+      navigation={navigation}
       ref={ref}
       variant="none"
     >
