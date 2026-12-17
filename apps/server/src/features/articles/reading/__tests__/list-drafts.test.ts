@@ -113,6 +113,7 @@ describe("下書きの一覧", () => {
     set(new Date("2026-12-03T00:00:00.000Z"));
     await articles.update({
       id: editedLater.id,
+      baseUpdatedAt: editedLater.updatedAt,
       slug: editedLater.slug,
       title: "更新後の下書き",
       datetime: editedLater.datetime,

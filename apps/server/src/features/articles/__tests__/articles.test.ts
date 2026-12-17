@@ -187,6 +187,7 @@ test("書き換えは内容が変わったときだけ updatedAt を進め、nul
 
   const unchanged = await api.update({
     id: first.id,
+    baseUpdatedAt: first.updatedAt,
     ...articleInput({
       slug: "first",
       title: "最初の題",
@@ -201,6 +202,7 @@ test("書き換えは内容が変わったときだけ updatedAt を進め、nul
 
   const withCover = await api.update({
     id: first.id,
+    baseUpdatedAt: unchanged.updatedAt,
     ...articleInput({
       slug: "first",
       title: "最初の題",
@@ -218,6 +220,7 @@ test("書き換えは内容が変わったときだけ updatedAt を進め、nul
 
   const unchangedWithValues = await api.update({
     id: first.id,
+    baseUpdatedAt: withCover.updatedAt,
     ...articleInput({
       slug: "first",
       title: "最初の題",
@@ -233,6 +236,7 @@ test("書き換えは内容が変わったときだけ updatedAt を進め、nul
 
   const cleared = await api.update({
     id: first.id,
+    baseUpdatedAt: unchangedWithValues.updatedAt,
     ...articleInput({
       slug: "first-renamed",
       title: "新しい題",
@@ -256,6 +260,7 @@ test("書き換えは内容が変わったときだけ updatedAt を進め、nul
 
   const coverCleared = await api.update({
     id: first.id,
+    baseUpdatedAt: cleared.updatedAt,
     ...articleInput({
       slug: "first-renamed",
       title: "新しい題",
@@ -269,6 +274,7 @@ test("書き換えは内容が変わったときだけ updatedAt を進め、nul
 
   const latest: ContractInputs["admin"]["articles"]["update"] = {
     id: first.id,
+    baseUpdatedAt: coverCleared.updatedAt,
     ...articleInput({
       slug: "first-renamed",
       title: "新しい題",
@@ -291,12 +297,14 @@ test("書き換えは内容が変わったときだけ updatedAt を進め、nul
     const updated = await api.update(latest);
 
     expect(updated.updatedAt).toBe(expectedAt);
+    latest.baseUpdatedAt = updated.updatedAt;
   }
 
   expect(
     await catchErrorCode(
       api.update({
         id: MISSING_ID,
+        baseUpdatedAt: coverCleared.updatedAt,
         ...articleInput({
           slug: "missing",
           title: "無い記事",

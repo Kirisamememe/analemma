@@ -17,6 +17,12 @@ const byId = z.object({ id: articleId });
 const tagSelection = byId.extend({ tagId });
 const existingTag = adminAccess.errors({ NOT_FOUND: { status: 404 } });
 
+const baseUpdatedAt = z.iso
+  .datetime({ offset: true })
+  .describe(
+    "保存する内容が元にした、記事の最終更新日時。記事の今の最終更新日時と違えば、保存を断る。",
+  );
+
 const listing = adminAccess.errors({
   NOT_FOUND: { status: 404 },
   SLUG_TAKEN: { status: 409 },
@@ -60,12 +66,14 @@ export const articles = {
     .input(articleContent)
     .output(articleDetail),
   update: listing
+    .errors({ STALE: { status: 409 } })
     .route({
       method: "POST",
       path: "/admin/articles/update",
-      summary: "記事の内容を書き換える",
+      summary:
+        "記事の内容を書き換える(元にした後に書き換わった記事は書き換えない)",
     })
-    .input(byId.extend(articleContent.shape))
+    .input(byId.extend({ ...articleContent.shape, baseUpdatedAt }))
     .output(articleDetail),
   saveDraft: adminAccess
     .errors({
@@ -79,16 +87,7 @@ export const articles = {
       summary:
         "下書きの内容を保存する(下書きでなくなった記事と、元にした後に書き換わった記事は書き換えない)",
     })
-    .input(
-      byId.extend({
-        ...articleContent.shape,
-        baseUpdatedAt: z.iso
-          .datetime({ offset: true })
-          .describe(
-            "保存する内容が元にした、記事の最終更新日時。記事の今の最終更新日時と違えば、保存を断る。",
-          ),
-      }),
-    )
+    .input(byId.extend({ ...articleContent.shape, baseUpdatedAt }))
     .output(draftArticleDetail),
   publish: listing
     .route({
