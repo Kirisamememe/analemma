@@ -15,6 +15,8 @@ type Props = {
   closeLabel: string;
   /** 欄を出しているか。 */
   isOpen: boolean;
+  /** ほかの画面を重ねて、編集の画面を隠しているか。 */
+  isCovered?: boolean;
   /** 欄の開け閉めを知らせる関数。 */
   onOpenChange: (isOpen: boolean) => void;
   /** 記事情報の項目。 */
@@ -26,6 +28,7 @@ export const ArticleInfoPanel = ({
   label,
   closeLabel,
   isOpen,
+  isCovered = false,
   onOpenChange,
   children,
 }: Props): ReactNode => {
@@ -56,7 +59,7 @@ export const ArticleInfoPanel = ({
       ) : (
         <Sheet
           closeLabel={closeLabel}
-          isOpen={isOpen}
+          isOpen={isOpen && !isCovered} // シートは、重ねた画面の上に出る
           onOpenChange={onOpenChange}
           title={label}
         >

@@ -1,4 +1,12 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  waitForElementToBeRemoved,
+} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "bun:test";
 
 import { EditArticleSection } from "../edit-article-section";
@@ -80,6 +88,23 @@ describe("EditArticleSection のプレビュー", () => {
     expect(screen.getByRole("button", { name: "記事情報" })).toBeDefined();
     expect(editors.opened).toHaveLength(1);
     expect(editors.opened[0]?.isDestroyed()).toBe(false);
+  });
+
+  test("狭い幅で記事情報のシートを開いたままプレビューを出すと、シートを隠し、閉じるとまた出す", async () => {
+    const { show } = await setUp();
+
+    await userEvent.click(screen.getByRole("button", { name: "記事情報" }));
+
+    const sheet = await screen.findByRole("dialog", { name: "記事情報" });
+
+    show(true);
+    fireEvent(sheet, new Event("scrollend", { bubbles: true })); // happy-dom は、シートを動かす scroll の終わりを出さない
+    await waitForElementToBeRemoved(sheet);
+
+    show(false);
+    expect(
+      await screen.findByRole("dialog", { name: "記事情報" }),
+    ).toBeDefined();
   });
 
   test("閉じてから書き足して開き直すと、新しい書きかけを出す", async () => {
