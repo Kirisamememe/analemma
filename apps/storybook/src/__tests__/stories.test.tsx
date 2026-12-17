@@ -44,6 +44,7 @@ import * as tagSearchField from "../components/tags/tag-search-field.stories";
 import * as assignedTag from "../components/tags/ui/assigned-tag.stories";
 import * as imageTagPopoverBody from "../components/tags/ui/tag-popover-body.stories";
 import * as tagSuggestions from "../components/tags/ui/tag-suggestion.stories";
+import * as articlePreview from "../features/articles/preview/article-preview.stories";
 import * as articleList from "../features/articles/ui/article-list.stories";
 import * as draftShelf from "../features/articles/ui/drafts/draft-shelf.stories";
 import * as featuresDeployTokensCopyButton from "../features/deploy-tokens/ui/copy-button.stories";
@@ -128,6 +129,7 @@ import * as typographyText from "../ui/typography/text.stories";
 
 const MODULES = {
   "components/list-filters/filter-popover.stories.tsx": filterPopover,
+  "features/articles/preview/article-preview.stories.tsx": articlePreview,
   "features/articles/ui/article-list.stories.tsx": articleList,
   "features/articles/ui/drafts/draft-shelf.stories.tsx": draftShelf,
   "ui/primitives/form-fields/choices/checkbox-list.stories.tsx": checkboxList,
