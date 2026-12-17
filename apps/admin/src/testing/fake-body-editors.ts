@@ -1,6 +1,7 @@
 import type {
   BodyEditor,
   BodyEditorOptions,
+  BodyImageMap,
 } from "@/features/articles/editor/logic/body-editor";
 import {
   EMPTY_SELECTION_AND_HISTORY,
@@ -15,6 +16,10 @@ export type OpenedBodyEditor = {
   readonly value: () => string;
   /** タイトルの欄から本文の H1 に書いた文字を、書いた順に返す。 */
   readonly headings: () => readonly string[];
+  /** 本文に書いてあるのに一覧に無い画像の ID を知らせる。 */
+  readonly requestImage: (id: string) => void;
+  /** 描く画像の一覧を、受け取った順に返す。 */
+  readonly imageMaps: () => readonly BodyImageMap[];
   /** 片付けられたか。 */
   readonly isDestroyed: () => boolean;
 };
@@ -25,10 +30,15 @@ const HEADING = /^# (.*)$/mv;
 export const createFakeBodyEditors = () => {
   const opened: OpenedBodyEditor[] = [];
 
-  const open = ({ doc, onChange }: BodyEditorOptions): BodyEditor => {
+  const open = ({
+    doc,
+    onChange,
+    onMissingImage,
+  }: BodyEditorOptions): BodyEditor => {
     let text = doc;
     let destroyed = false;
     const headings: string[] = [];
+    const imageMaps: BodyImageMap[] = [];
 
     opened.push({
       write: (body) => {
@@ -37,6 +47,8 @@ export const createFakeBodyEditors = () => {
       },
       value: () => text,
       headings: () => headings,
+      requestImage: onMissingImage,
+      imageMaps: () => imageMaps,
       isDestroyed: () => destroyed,
     });
 
@@ -52,7 +64,9 @@ export const createFakeBodyEditors = () => {
       length: () => text.length,
       setSourceWrapping: () => undefined,
       markSaved: () => undefined,
-      setImages: () => undefined,
+      setImages: (images) => {
+        imageMaps.push(images);
+      },
       firstHeading: () => HEADING.exec(text)?.[1] ?? null,
       setFirstHeading: (title) => {
         headings.push(title);

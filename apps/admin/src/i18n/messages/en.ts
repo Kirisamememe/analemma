@@ -628,7 +628,10 @@ export const en = {
   "articles.editor.link.insert": "Insert",
   "articles.editor.link.cancel": "Cancel",
   "articles.editor.link.urlRequired": "Enter a URL.",
-  "articles.editor.missingImage": "Image not found",
+  "articles.bodyImage.missing": "Image not found",
+  "articles.bodyImage.loading": "Loading the image",
+  "articles.bodyImage.converting": "Converting the image",
+  "articles.bodyImage.failed": "The image could not be converted",
   "articles.editor.image.emptyTitle": "No images to insert",
   "articles.editor.image.emptyDescription":
     "Unpublished images can be chosen after you publish them.",

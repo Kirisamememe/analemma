@@ -1,6 +1,9 @@
+import type {
+  BodyImageStates,
+  StoredImage,
+} from "@/features/articles/body-images/logic/body-image";
 import {
   type BodyImagesOptions,
-  type StoredImage,
   createBodyImages,
 } from "@/features/articles/editor/create-body-images";
 import type {
@@ -42,8 +45,8 @@ export type BodyMountOptions = {
   readonly fields: FieldsSource;
   /** 本文が使う画像を、ID で読む関数。 */
   readonly loadImages: BodyImagesOptions["load"];
-  /** 無い画像の代わりに描く画像。 */
-  readonly missingImage: BodyImagesOptions["missing"];
+  /** 画像を出せない間に、代わりに描く絵。 */
+  readonly imageStates: BodyImageStates;
 };
 
 /** エディタの要素を置く場所に付ける ref の関数。 */
@@ -96,7 +99,7 @@ export const createBodyMount = ({
   session,
   fields,
   loadImages,
-  missingImage,
+  imageStates,
 }: BodyMountOptions): BodyMount => {
   let body = doc;
   let opened: Opened | undefined;
@@ -108,7 +111,7 @@ export const createBodyMount = ({
 
   const images = createBodyImages({
     load: loadImages,
-    missing: missingImage,
+    states: imageStates,
     onChange: (next) => {
       opened?.editor.setImages(next);
     },
@@ -135,6 +138,7 @@ export const createBodyMount = ({
       },
       coveredBottom: () => cover,
       images: images.current(),
+      loadingImage: imageStates.loading,
       onMissingImage: images.request,
     });
 
@@ -150,6 +154,8 @@ export const createBodyMount = ({
       },
     });
 
+    images.watch();
+
     return { editor, sync, disconnect };
   };
 
@@ -158,6 +164,7 @@ export const createBodyMount = ({
     opened = undefined;
     undoable.set(false);
     redoable.set(false);
+    images.unwatch();
     current.disconnect();
     current.editor.destroy();
   };

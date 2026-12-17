@@ -10,11 +10,16 @@ import type {
 /** 本文のエディタを、この文書の CSP の nonce と、画像の directive の描き方を渡して開く。 */
 export const openMarkdownEditor: OpenBodyEditor = ({
   images,
+  loadingImage,
   onMissingImage,
   ...options
 }) => {
   const drawings = (drawn: BodyImageMap) => [
-    imageDrawing({ images: drawn, onMissing: onMissingImage }),
+    imageDrawing({
+      images: drawn,
+      loading: loadingImage,
+      onMissing: onMissingImage,
+    }),
   ];
 
   const editor = createMarkdownEditor({

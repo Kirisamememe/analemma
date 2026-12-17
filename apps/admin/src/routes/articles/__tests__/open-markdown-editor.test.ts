@@ -2,6 +2,8 @@ import { afterEach, describe, expect, test } from "bun:test";
 
 import { openMarkdownEditor } from "../open-markdown-editor";
 
+import { BODY_IMAGE_STATES } from "@/testing/body-image-states";
+
 const NONCE = "TCb+Ev0J2gx/Lu27MmDFOg==";
 
 const editorStyles = (): Element[] =>
@@ -26,6 +28,7 @@ describe("本文のエディタを開く", () => {
       onChange: () => {},
       coveredBottom: () => null,
       images: new Map(),
+      loadingImage: BODY_IMAGE_STATES.loading,
       onMissingImage: () => undefined,
     });
 

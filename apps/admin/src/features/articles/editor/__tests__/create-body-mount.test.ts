@@ -8,6 +8,7 @@ import type {
 } from "@/features/articles/editor/logic/body-editor";
 import type { ArticleFields } from "@/features/articles/logic/article-content";
 import type { ContentSource } from "@/features/articles/saving/create-article-session";
+import { BODY_IMAGE_STATES } from "@/testing/body-image-states";
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -26,6 +27,7 @@ const HEADING = /^# (.*)$/mv;
 const IMAGE_ID = "019B0000-0000-7000-8000-000000000001";
 
 const IMAGE = {
+  status: "published" as const,
   alt: "霜の降りた屋根",
   deliveryImages: [{ width: 1280, height: 853, url: "/media/a/1280.avif" }],
 };
@@ -144,12 +146,7 @@ const setUp = (doc = "# 冬の朝\n\n書き始め") => {
 
   const mount = createBodyMount({
     doc,
-    missingImage: {
-      src: "/media/missing.svg",
-      width: 1200,
-      height: 800,
-      alt: "画像がありません",
-    },
+    imageStates: BODY_IMAGE_STATES,
     loadImages: (ids) => {
       loads.push(ids);
 
