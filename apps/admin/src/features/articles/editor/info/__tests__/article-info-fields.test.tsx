@@ -3,8 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test } from "bun:test";
 import type { ReactNode } from "react";
 
+import { useInfoForm } from "../../hooks/use-info-form";
 import { ArticleInfoFields } from "../article-info-fields";
-import { useInfoForm } from "../hooks/use-info-form";
 
 import type { ArticleContent } from "@/features/articles/logic/article-content";
 import { createTestApp } from "@/testing/create-test-app";

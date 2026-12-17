@@ -10,9 +10,9 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
 
 import * as editorViews from "../article-editor";
-import * as infoFields from "../article-info-fields";
 import * as updateButtons from "../article-update-button";
 import { EditArticleSection } from "../edit-article-section";
+import * as infoFields from "../info/article-info-fields";
 
 import { ARTICLE_BACKUPS } from "@/features/articles/saving/article-backup";
 import * as displays from "@/features/articles/ui/editor/hooks/use-is-displayed";

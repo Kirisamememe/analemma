@@ -3,10 +3,10 @@ import { type ReactNode, useState } from "react";
 import { Badge } from "@analemma/ui/primitives/badge";
 
 import { ArticleCharacterCount } from "./article-character-count";
-import { ArticleInfoFields } from "./article-info-fields";
 import { ArticleSaveStatus } from "./article-save-status";
-import { ArticleTagField } from "./article-tag-field";
 import { ArticleUpdateButton } from "./article-update-button";
+import { ArticleInfoFields } from "./info/article-info-fields";
+import { ArticleTagField } from "./info/article-tag-field";
 import { SourceWrapControl } from "./source-wrap-control";
 import { FormatControls } from "./toolbar/format-controls";
 

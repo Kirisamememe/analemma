@@ -7,7 +7,7 @@ import {
 } from "@analemma/contract";
 import { RefAnchor } from "@analemma/ui/primitives/ref-anchor";
 
-import type { useInfoForm } from "./hooks/use-info-form";
+import type { useInfoForm } from "../hooks/use-info-form";
 
 import {
   FieldsScope,
