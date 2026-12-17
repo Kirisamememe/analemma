@@ -2,6 +2,7 @@ import { type SaveTimer, createSaveScheduler } from "./create-save-scheduler";
 import type { SavePlace, SaveStatus } from "./save-status";
 
 import type { ArticleContent } from "@/features/articles/logic/article-content";
+import type { ArticlePublication } from "@/features/articles/queries/publish-edited-article";
 import type { DraftWrite } from "@/features/articles/queries/save-draft";
 import type { ArticleUpdate } from "@/features/articles/queries/update-article";
 import {
@@ -50,6 +51,8 @@ type Options = {
     content: ArticleContent,
     basedOn: string,
   ) => Promise<ArticleUpdate>;
+  /** server に保存してある内容で、記事を公開する関数。 */
+  readonly publishArticle: () => Promise<ArticlePublication>;
   /** このタブが最後に読み書きした書きかけを、ブラウザから消し、残っていないかを返す関数。 */
   readonly removeBackup: (seen: string | null) => Promise<boolean>;
   /** 記事が下書きでなくなったと分かったときに呼ぶ関数。 */
@@ -65,8 +68,14 @@ type Options = {
 /** 「更新」の結果。 */
 export type UpdateOutcome = ArticleUpdate | Readonly<Record<"_tag", "Skipped">>;
 
+/** 公開の結果。 */
+export type PublishOutcome =
+  | ArticlePublication
+  | Exclude<UpdateOutcome, Readonly<Record<"_tag", "Saved">>>
+  | Readonly<Record<"_tag", "NotSaved">>;
+
 /** 保存の結果。 */
-export type WriteResult = "Saved" | "Stale" | "Failed";
+type WriteResult = "Saved" | "Stale" | "Failed";
 
 /** 1つの記事の書きかけを保存する、編集の作業。 */
 export type ArticleSession = {
@@ -80,8 +89,8 @@ export type ArticleSession = {
   readonly touch: () => void;
   /** 待っている保存をすぐに行い、終わるまで待つ。 */
   readonly flush: () => Promise<void>;
-  /** 下書きの今の書きかけを server に保存し終え、保存できたかを返す。 */
-  readonly settle: () => Promise<WriteResult>;
+  /** 今の書きかけを server に書き終えてから記事を公開し、書けなければ公開しない。 */
+  readonly publish: () => Promise<PublishOutcome>;
   /** 書きかけを読む相手をつなぎ、待っている保存を済ませて外す関数を返す。 */
   readonly connect: (source: ContentSource) => () => void;
 };
@@ -97,6 +106,7 @@ export const createArticleSession = ({
   saveDraft,
   saveBackup,
   updateArticle,
+  publishArticle,
   removeBackup,
   onLeftDraft,
   onStale,
@@ -248,14 +258,22 @@ export const createArticleSession = ({
     return running;
   };
 
-  const settle = async (): Promise<WriteResult> => {
+  const publish = async (): Promise<PublishOutcome> => {
     if (status.store.get().phase === "Failed") scheduler.touch(); // 保存に失敗したままの書きかけを、もう一度送る
 
     await scheduler.flush();
 
-    if (isStale || place === "browser") return "Stale"; // ほかのタブが書き換えたか、下書きでなくした
+    if (isStale) return { _tag: "Stale" };
 
-    return status.store.get().phase === "Failed" ? "Failed" : "Saved";
+    if (place === "browser") {
+      const updated = unsent.store.get() ? await update() : undefined;
+
+      if (updated !== undefined && updated._tag !== "Saved") return updated;
+    } else if (status.store.get().phase === "Failed") {
+      return { _tag: "NotSaved" };
+    }
+
+    return publishArticle();
   };
 
   const release = async (connected: ContentSource): Promise<void> => {
@@ -275,7 +293,7 @@ export const createArticleSession = ({
       scheduler.touch();
     },
     flush: scheduler.flush,
-    settle,
+    publish,
     connect: (next) => {
       source = next;
 
