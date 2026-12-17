@@ -28,7 +28,7 @@ export type PlaceholderRegistry = {
   readonly tag: string;
   /** placeholder の要素に置き換えた directive。 */
   readonly placeholders: DirectivePlaceholder[];
-  /** 描けない directive の誤り。 */
+  /** directive の定義が返した誤り。 */
   readonly faults: MarkdownIssue[];
   /** 描けない directive の `[ ]` の中を、本文とは別に、HTML の構文木にしたもの。 */
   readonly unplaced: (readonly RootContent[])[];
@@ -72,6 +72,9 @@ export const createPlaceholderHandler =
         end: node.position?.end.offset ?? 0,
         values: resolution.fault.values ?? {},
       });
+    }
+
+    if (resolution.render === undefined) {
       unplaced.push(readApart(node));
 
       return undefined;

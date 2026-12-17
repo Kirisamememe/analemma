@@ -1,6 +1,9 @@
 import { imageId } from "@analemma/contract";
 
-import type { BodyImageMap } from "@/features/articles/editor/logic/body-editor";
+import type {
+  BodyImage,
+  BodyImageMap,
+} from "@/features/articles/editor/logic/body-editor";
 import { toBodyImage } from "@/features/articles/editor/logic/body-image";
 import type { AdminImage } from "@/queries/image-query";
 
@@ -11,6 +14,8 @@ export type StoredImage = Pick<AdminImage, "id" | "alt" | "deliveryImages">;
 export type BodyImagesOptions = {
   /** ID で指定した画像を読む関数。 */
   readonly load: (ids: readonly string[]) => Promise<readonly StoredImage[]>;
+  /** 無い画像の代わりに描く画像。 */
+  readonly missing: BodyImage;
   /** 一覧に画像が増えたときに、新しい一覧を受け取る関数。 */
   readonly onChange: (images: BodyImageMap) => void;
 };
@@ -28,6 +33,7 @@ export type BodyImages = {
 /** 本文に現れた画像の ID を、足りない分だけまとめて読み、描く画像の一覧に足していく。 */
 export const createBodyImages = ({
   load,
+  missing,
   onChange,
 }: BodyImagesOptions): BodyImages => {
   let images: BodyImageMap = new Map();
@@ -43,7 +49,7 @@ export const createBodyImages = ({
 
     const drawable = ids.flatMap((id) => {
       const found = byId.get(id.toLowerCase());
-      const image = found && toBodyImage(found);
+      const image = found === undefined ? missing : toBodyImage(found);
 
       return image === undefined ? [] : [[id, image] as const];
     });
@@ -88,7 +94,13 @@ export const createBodyImages = ({
 
       seen.add(id);
 
-      if (!imageId.safeParse(id).success) return;
+      if (!imageId.safeParse(id).success) {
+        queueMicrotask(() => {
+          add([id], []); // エディタの更新の途中で呼ばれるので、終わってから渡す
+        });
+
+        return;
+      }
 
       waiting.push(id);
 

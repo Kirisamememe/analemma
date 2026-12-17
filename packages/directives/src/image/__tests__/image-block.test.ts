@@ -37,8 +37,10 @@ describe("imageBlock", () => {
 describe("作った directive の解析", () => {
   const image = { src: "/a.avif", width: 3, height: 2, alt: "" };
 
+  const missing = { ...image, src: "/missing.svg" };
+
   const markdown = createMarkdown({
-    directives: [imageDirective({ images: new Map([[ID, image]]) })],
+    directives: [imageDirective({ images: new Map([[ID, image]]), missing })],
   });
 
   test.each([

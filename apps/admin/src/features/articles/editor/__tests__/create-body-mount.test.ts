@@ -144,6 +144,12 @@ const setUp = (doc = "# 冬の朝\n\n書き始め") => {
 
   const mount = createBodyMount({
     doc,
+    missingImage: {
+      src: "/media/missing.svg",
+      width: 1200,
+      height: 800,
+      alt: "画像がありません",
+    },
     loadImages: (ids) => {
       loads.push(ids);
 

@@ -579,6 +579,7 @@ export const zhHans = {
   "articles.editor.link.insert": "插入",
   "articles.editor.link.cancel": "取消",
   "articles.editor.link.urlRequired": "请输入 URL。",
+  "articles.editor.missingImage": "图片不存在",
   "articles.editor.image.title": "插入图片",
   "articles.editor.image.caption": "说明文字",
   "articles.editor.image.captionHint": "留空则不添加说明文字",

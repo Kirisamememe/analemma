@@ -192,13 +192,18 @@ export const InfoWithTags: Story = {
 
 const MISSING_IMAGE_ID = "019b0000-0000-7000-8000-0000000000ff";
 
-/** 本文に、公開の画像・キャプション付きの非公開の画像・消えた画像を書いた下書き。 */
+/** 本文に、公開の画像・非公開の画像・消えた画像・ID を打ち間違えた画像・変換中の画像を書いた下書き。 */
 export const WithImages: Story = {
   args: {
     /** 作り物の server に置いた画像の ID で、本文を作る。 */
     createRoutes: () => {
-      const library = createImageRoutes(SAMPLE_IMAGES);
+      const library = createImageRoutes([
+        ...SAMPLE_IMAGES,
+        { title: "変換中の画像", status: "processing" },
+      ]);
+
       const [ridge, , harbor] = library.images();
+      const converting = library.images().at(-1);
 
       const body = [
         "# 冬の朝に、フィルムを1本",
@@ -206,8 +211,13 @@ export const WithImages: Story = {
         `::image{#${ridge?.id ?? ""}}`,
         "港では、灯りが点くまで待った。",
         `::image[港の灯り。まだ公開していない1枚]{#${harbor?.id ?? ""}}`,
-        "消した画像の行は、書いた文字のまま残る。",
+        "消した画像の所には、専用の画像が出る。",
         `::image{#${MISSING_IMAGE_ID}}`,
+        "キャプションは残る。ID を打ち間違えても同じ。",
+        `::image[峠の茶屋。画像は消した]{#${MISSING_IMAGE_ID}}`,
+        "::image[打ち間違えた画像]{#harbor-2026}",
+        "変換中の画像は、書いた文字のまま出る。",
+        `::image[変換を待つ1枚]{#${converting?.id ?? ""}}`,
         "",
       ].join("\n\n");
 

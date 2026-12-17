@@ -633,6 +633,7 @@ export const ja = {
   "articles.editor.link.insert": "挿入",
   "articles.editor.link.cancel": "キャンセル",
   "articles.editor.link.urlRequired": "URL を入力してください。",
+  "articles.editor.missingImage": "画像がありません",
   "articles.editor.image.title": "画像の挿入",
   "articles.editor.image.caption": "キャプション",
   "articles.editor.image.captionHint": "空のままなら、キャプションを付けません",

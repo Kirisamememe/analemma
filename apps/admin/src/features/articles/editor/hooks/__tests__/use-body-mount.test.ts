@@ -34,6 +34,7 @@ const OPTIONS: BodyMountOptions = {
     connect: () => () => undefined,
   },
   loadImages: () => Promise.resolve([]),
+  missingImage: { src: "", width: 3, height: 2, alt: "" },
   fields: {
     read: () => ({
       slug: "winter-morning",
