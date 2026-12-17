@@ -9,8 +9,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { EditArticleSection } from "../edit-article-section";
-
+import { EditArticleSection } from "@/features/articles/editor/edit-article-section";
 import type { PreviewAccess } from "@/features/articles/preview/logic/preview-access";
 import { createTestApp } from "@/testing/create-test-app";
 import {
