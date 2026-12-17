@@ -260,7 +260,7 @@ test("非公開を除く Dialog では、一覧・枚数・タグ・状態の候
 
   render(
     <ImagePicker
-      excludesUnpublished
+      scope={{ excludesUnpublished: true }}
       mode="single"
       onClose={noop}
       onConfirm={noop}
@@ -292,13 +292,14 @@ test("非公開を除く Dialog では、一覧・枚数・タグ・状態の候
   ).toBe(0);
 });
 
-test("非公開を除くと選べる画像が無いとき、公開すれば選べることを知らせる", async () => {
+test("非公開を除くと選べる画像が無いとき、呼び出し元の案内を出す", async () => {
   const server = createImageRoutes([{ title: "波", published: false }]);
   const { wrapper } = await setup(server.routes);
 
   render(
     <ImagePicker
-      excludesUnpublished
+      scope={{ excludesUnpublished: true }}
+      emptyMessage={{ title: "選べません", description: "公開してください" }}
       mode="single"
       onClose={noop}
       onConfirm={noop}
@@ -306,6 +307,6 @@ test("非公開を除くと選べる画像が無いとき、公開すれば選�
     { wrapper },
   );
 
-  expect(await screen.findByText("差し込める画像がありません")).toBeDefined();
-  expect(screen.getByText("非公開の画像は、公開すると選べます")).toBeDefined();
+  expect(await screen.findByText("選べません")).toBeDefined();
+  expect(screen.getByText("公開してください")).toBeDefined();
 });

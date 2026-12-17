@@ -1,15 +1,13 @@
-import type { ApiClient, ApiInputs, ApiOutputs } from "@/api/api-types";
+import type { ApiClient, ApiOutputs } from "@/api/api-types";
 import { callApi } from "@/api/call-api";
 import type { useApiCache } from "@/api/server-state/server-state";
+import type { ImageScope } from "@/queries/images-query";
 
 /** 固定タグかどうかと、画像の使用枚数を持つタグ。 */
 export type Tag = ApiOutputs["admin"]["tags"]["list"]["tags"][number];
 
 /** 画像や記事に付けるタグ。 */
 export type AttachedTag = Pick<Tag, "id" | "name">;
-
-/** タグの使用枚数に数える画像の範囲。 */
-type ImageScope = NonNullable<ApiInputs["admin"]["tags"]["list"]>;
 
 /** タグの一覧の query キー。 */
 export const tagsQueryKey = ({ excludesUnpublished }: ImageScope = {}) =>

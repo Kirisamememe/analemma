@@ -9,8 +9,10 @@ import { GalleryImage } from "./list/gallery-image";
 import type { GalleryOptions } from "./list/gallery-options";
 import { MoreImages } from "./list/more-images";
 import {
+  isInScope,
   lastPageIndex,
   matchesStatus,
+  pagesInScope,
   previewImagesPage,
   uniqueImagePages,
 } from "./logic/image-pages";
@@ -26,8 +28,19 @@ import {
   imagePickerKey,
   imagesListKey,
   type ImageListOptions,
+  type ImageScope,
   loadImagesPage,
 } from "@/queries/images-query";
+
+/** 一覧が空のときの案内。 */
+export type EmptyMessage = {
+  /** 見出し。 */
+  readonly title: string;
+  /** 補足。 */
+  readonly description: string;
+};
+
+const WHOLE_LIBRARY: ImageScope = {};
 
 /** 画像の一覧に渡す値。 */
 type Props = GalleryOptions & {
@@ -35,6 +48,10 @@ type Props = GalleryOptions & {
   onClearFilters?: (() => void) | undefined;
   /** 一覧を絞り込む条件と並び順。 */
   options?: ImageListOptions;
+  /** 一覧の対象にする画像の範囲。 */
+  scope?: ImageScope;
+  /** 絞り込んでいない一覧が空のときの案内。 */
+  emptyMessage?: EmptyMessage | undefined;
   /** 選べる画像が無いときの focus の戻り先。 */
   fallbackFocus?: RefObject<HTMLButtonElement | null>;
 };
@@ -42,6 +59,8 @@ type Props = GalleryOptions & {
 /** 画像の一覧と、続きを読む操作。 */
 export const ImagesSection = ({
   options,
+  scope = WHOLE_LIBRARY,
+  emptyMessage,
   onClearFilters,
   fallbackFocus,
   imageHref,
@@ -55,11 +74,12 @@ export const ImagesSection = ({
     key:
       renderChoice === undefined
         ? imagesListKey(options ?? {})
-        : imagePickerKey(options ?? {}),
-    load: (cursor) => loadImagesPage(api, { ...options, cursor }),
+        : imagePickerKey(options ?? {}, scope),
+    load: (cursor) => loadImagesPage(api, { ...options, ...scope, cursor }),
     preview: {
       group: options?.order ?? "uploaded",
-      firstPage: (pages) => previewImagesPage(pages, options ?? {}),
+      firstPage: (pages) =>
+        previewImagesPage(pagesInScope(pages, scope), options ?? {}),
     },
     next: ({ nextCursor }) => nextCursor ?? undefined,
   });
@@ -89,8 +109,9 @@ export const ImagesSection = ({
   }
 
   const pages = uniqueImagePages(query.pages);
-  const isScoped = options?.excludesUnpublished === true;
-  const canRemove = isScoped || options?.statuses !== undefined;
+
+  const canRemove =
+    scope.excludesUnpublished === true || options?.statuses !== undefined;
 
   const rememberRemoval = (tile: HTMLLIElement | null) => {
     if (tile === null) return;
@@ -102,7 +123,10 @@ export const ImagesSection = ({
 
   const tiles = pages.flatMap(({ images }, pageIndex) =>
     images
-      .filter((image) => matchesStatus(image, options ?? {}))
+      .filter(
+        (image) =>
+          isInScope(image, scope) && matchesStatus(image, options?.statuses),
+      )
       .map((image, index) => (
         <GalleryImage
           key={image.id}
@@ -123,15 +147,10 @@ export const ImagesSection = ({
     query.next._tag === "None" &&
     tiles.length === 0;
 
-  const emptyTitle = isScoped ? "imagePicker.emptyTitle" : "images.emptyTitle";
-
-  const title = t(
-    onClearFilters === undefined ? emptyTitle : "imageFilter.empty",
-  );
-
-  const description = t(
-    isScoped ? "imagePicker.emptyDescription" : "images.emptyDescription",
-  );
+  const empties = emptyMessage ?? {
+    title: t("images.emptyTitle"),
+    description: t("images.emptyDescription"),
+  };
 
   const content = empty ? (
     <EmptyState
@@ -142,12 +161,16 @@ export const ImagesSection = ({
           </Button>
         )
       }
-      description={onClearFilters === undefined ? description : undefined}
+      description={
+        onClearFilters === undefined ? empties.description : undefined
+      }
       focusRef={(element) => {
         focusResult(0, element);
       }}
       icon="image"
-      title={title}
+      title={
+        onClearFilters === undefined ? empties.title : t("imageFilter.empty")
+      }
     />
   ) : (
     <>

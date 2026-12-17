@@ -18,6 +18,8 @@ import { paginatedImages, sampleImageLibrary } from "@/testing/sample-images";
 
 const MANY = { ...sampleImageLibrary, images: paginatedImages(60) };
 
+const INSERTABLE = { excludesUnpublished: true };
+
 const LIBRARIES: Partial<
   Record<State, Parameters<typeof createImageRoutes>[0]>
 > = {
@@ -43,11 +45,18 @@ const List = ({ state, initial }: ListProps): ReactNode => {
     select: (router) => router.matches.length > 0,
   });
 
-  const excludesUnpublished =
-    state === "insertable" || state === "noInsertable";
+  const isInsertable = state === "insertable" || state === "noInsertable";
+  const isSingle = state === "single" || state === "selected" || isInsertable;
 
-  const isSingle =
-    state === "single" || state === "selected" || excludesUnpublished;
+  const candidates = isInsertable
+    ? {
+        scope: INSERTABLE,
+        emptyMessage: {
+          title: t("articles.editor.image.emptyTitle"),
+          description: t("articles.editor.image.emptyDescription"),
+        },
+      }
+    : {};
 
   if (ready && (isSingle || state === "multiple" || state === "pending")) {
     const close = (): void => {
@@ -67,7 +76,7 @@ const List = ({ state, initial }: ListProps): ReactNode => {
         {open &&
           (isSingle ? (
             <ImagePicker
-              excludesUnpublished={excludesUnpublished}
+              {...candidates}
               mode="single"
               initialImage={image}
               onClose={close}

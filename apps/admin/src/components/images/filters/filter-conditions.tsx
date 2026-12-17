@@ -13,7 +13,7 @@ import { ConditionsMessage } from "@/components/list-filters/ui/conditions-messa
 import { ListConditions } from "@/components/list-filters/ui/list-conditions";
 import { ListOrder } from "@/components/list-filters/ui/list-order";
 import { useTranslate } from "@/i18n/use-translate";
-import type { ImageListOptions } from "@/queries/images-query";
+import type { ImageListOptions, ImageScope } from "@/queries/images-query";
 
 /** 現在の一覧の条件をもとに絞り込みと並び順を選び直す操作。 */
 export type ChangeImageFilter = (
@@ -35,7 +35,7 @@ const NO_COUNTS = {};
 
 type Props = {
   /** 非公開の画像を除いた一覧か。 */
-  excludesUnpublished: ImageListOptions["excludesUnpublished"];
+  excludesUnpublished: ImageScope["excludesUnpublished"];
   /** タグを2つ以上選んでいるか。 */
   multiple: boolean;
   /** 選択中の一致条件。 */

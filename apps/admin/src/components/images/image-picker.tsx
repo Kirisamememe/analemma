@@ -11,19 +11,21 @@ import {
   SelectionSourceContext,
 } from "./image-choice-context";
 import { ImageChoice } from "./picker/image-choice";
-import { ImagePickerBody } from "./picker/image-picker-body";
+import {
+  ImagePickerBody,
+  type PickerCandidates,
+} from "./picker/image-picker-body";
 import { SelectionActions } from "./picker/selection-actions";
 import { SelectionStatus } from "./picker/selection-status";
 
 import { useTranslate } from "@/i18n/use-translate";
 import type { ImageSummary } from "@/queries/images-query";
 
-type Props = PickerSelection & {
-  /** 非公開の画像を候補から除くか。 */
-  excludesUnpublished?: boolean;
-  /** 選択を取り消す。 */
-  onClose: () => void;
-};
+type Props = PickerSelection &
+  PickerCandidates & {
+    /** 選択を取り消す。 */
+    onClose: () => void;
+  };
 
 const renderChoice = (
   image: ImageSummary,
@@ -34,7 +36,7 @@ const renderChoice = (
 export const ImagePicker = (props: Props): ReactNode => {
   const t = useTranslate();
   const cancel = useRef<HTMLButtonElement>(null);
-  const { excludesUnpublished = false, isPending = false, onClose } = props;
+  const { scope, emptyMessage, isPending = false, onClose } = props;
   const selection = useImageSelection(props);
   const { source, conditions, count, confirm } = selection;
 
@@ -71,7 +73,8 @@ export const ImagePicker = (props: Props): ReactNode => {
         <ChoiceConditionsContext value={conditions}>
           <ModalSection>
             <ImagePickerBody
-              excludesUnpublished={excludesUnpublished}
+              scope={scope}
+              emptyMessage={emptyMessage}
               singleChoice={props.mode === "single"}
               fallbackFocus={cancel}
               renderChoice={renderChoice}

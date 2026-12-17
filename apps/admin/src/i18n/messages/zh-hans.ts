@@ -292,8 +292,6 @@ export const zhHans = {
   // ---------------------------------------------
   // 画像
   // ---------------------------------------------
-  "imagePicker.emptyTitle": "没有可插入的图片",
-  "imagePicker.emptyDescription": "未公开的图片公开后即可选择",
   "imagePicker.title": "选择图片",
   "imagePicker.none": "未选择图片",
   "imagePicker.selected": "已选 {{count}} 张",
@@ -582,6 +580,8 @@ export const zhHans = {
   "articles.editor.link.cancel": "取消",
   "articles.editor.link.urlRequired": "请输入 URL。",
   "articles.editor.missingImage": "图片不存在",
+  "articles.editor.image.emptyTitle": "没有可插入的图片",
+  "articles.editor.image.emptyDescription": "未公开的图片公开后即可选择",
   "articles.editor.image.title": "插入图片",
   "articles.editor.image.caption": "说明文字",
   "articles.editor.image.captionHint": "留空则不添加说明文字",

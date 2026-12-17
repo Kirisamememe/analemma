@@ -3,7 +3,10 @@ import { type ReactNode, useState } from "react";
 import { ImageCaptionDialog } from "./image-caption-dialog";
 
 import { ImagePicker } from "@/components/images/image-picker";
-import type { ImageSummary } from "@/queries/images-query";
+import { useTranslate } from "@/i18n/use-translate";
+import type { ImageScope, ImageSummary } from "@/queries/images-query";
+
+const INSERTABLE: ImageScope = { excludesUnpublished: true };
 
 /** 画像を選んで差し込む操作に渡す値。 */
 type Props = {
@@ -21,6 +24,7 @@ export const ImageInsertion = ({
   onInsert,
   onClose,
 }: Props): ReactNode => {
+  const t = useTranslate();
   const [chosen, setChosen] = useState<ImageSummary>();
   const isPicking = isOpen && chosen === undefined;
   const isCaptioning = isOpen && chosen !== undefined;
@@ -29,7 +33,11 @@ export const ImageInsertion = ({
     <>
       {isPicking && (
         <ImagePicker
-          excludesUnpublished
+          scope={INSERTABLE}
+          emptyMessage={{
+            title: t("articles.editor.image.emptyTitle"),
+            description: t("articles.editor.image.emptyDescription"),
+          }}
           mode="single"
           onClose={onClose}
           onConfirm={setChosen}
