@@ -4,6 +4,7 @@ import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { type ImageFilterActions, ImageFilters } from "./filters/image-filters";
+import { isImageFiltered } from "./filters/logic/image-filter";
 import { useImagePageFocus } from "./hooks/use-image-page-focus";
 import { ConversionWatch } from "./list/conversion-watch";
 import { GalleryImage } from "./list/gallery-image";
@@ -32,8 +33,6 @@ import {
 
 /** 画像の一覧に渡す値。 */
 type Props = GalleryOptions & {
-  /** 空の一覧から絞り込みを解除する操作。 */
-  onClearFilters?: (() => void) | undefined;
   /** 一覧を絞り込む条件と並び順。 */
   options?: ImageListOptions;
   /** 選べる画像が無いときの focus の戻り先。 */
@@ -49,7 +48,6 @@ const NO_OPTIONS: ImageListOptions = {};
 /** 絞り込みの帯と、画像の一覧と、続きを読む操作。 */
 export const ImagesSection = ({
   options,
-  onClearFilters,
   fallbackFocus,
   filter,
   rootRef,
@@ -152,21 +150,26 @@ export const ImagesSection = ({
     query.next._tag === "None" &&
     tiles.length === 0;
 
+  const clearFilters =
+    filter !== undefined && isImageFiltered(options ?? NO_OPTIONS)
+      ? filter.onClear
+      : undefined;
+
   const title = t(
-    onClearFilters === undefined ? "images.emptyTitle" : "imageFilter.empty",
+    clearFilters === undefined ? "images.emptyTitle" : "imageFilter.empty",
   );
 
   const content = empty ? (
     <EmptyState
       actions={
-        onClearFilters && (
-          <Button size="sm" onPress={onClearFilters}>
+        clearFilters && (
+          <Button size="sm" onPress={clearFilters}>
             {t("imageFilter.showAll")}
           </Button>
         )
       }
       description={
-        onClearFilters === undefined ? t("images.emptyDescription") : undefined
+        clearFilters === undefined ? t("images.emptyDescription") : undefined
       }
       focusRef={(element) => {
         focusResult(0, element);
