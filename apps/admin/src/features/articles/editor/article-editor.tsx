@@ -95,6 +95,10 @@ export const ArticleEditor = ({
   const [isSourceOpen, setIsSourceOpen] = useState(true);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
 
+  const openInfo = (): void => {
+    setIsInfoOpen(true); // 直す欄が見えるように、閉じていれば開く
+  };
+
   const status = (
     <Badge
       tone={article.status === "published" ? "success" : "neutral"}
@@ -151,9 +155,7 @@ export const ArticleEditor = ({
           problems={problems}
           session={session}
           uncommittedInputs={uncommittedInputs}
-          onRefused={() => {
-            setIsInfoOpen(true); // 誤りの欄が見えるように、閉じていれば開く
-          }}
+          onRefused={openInfo}
         />
       )}
     </>
@@ -220,11 +222,15 @@ export const ArticleEditor = ({
       preview={
         preview.isOpen ? (
           <ArticlePreviewScreen
-            back={preview.back}
-            format={preview.format}
+            article={article}
+            preview={preview}
+            problems={problems}
             read={mount.read}
+            session={session}
             status={status}
             tags={tags.store}
+            uncommittedInputs={uncommittedInputs}
+            onFix={openInfo}
           />
         ) : undefined
       }

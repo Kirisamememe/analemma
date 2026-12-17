@@ -1,3 +1,4 @@
+import type { PublishOutcome } from "@/features/articles/queries/publish-edits";
 import type { UpdateOutcome } from "@/features/articles/saving/create-article-session";
 
 /** 記事情報の欄に出す誤りの訳のキー。 */
@@ -16,9 +17,9 @@ const INCOMPLETE = {
   datetime: "articles.editor.problem.datetime",
 } as const;
 
-/** 「更新」の結果から、記事情報の欄に出す誤りを取り出す(欄の誤りで止まったのでなければ undefined)。 */
+/** 「更新」か公開の結果から、記事情報の欄に出す誤りを取り出す(欄の誤りで止まったのでなければ undefined)。 */
 export const toUpdateProblems = (
-  outcome: UpdateOutcome,
+  outcome: UpdateOutcome | PublishOutcome,
 ): UpdateProblems | undefined => {
   if (outcome._tag === "SlugTaken") {
     return { slug: "articles.editor.problem.slugTaken" };

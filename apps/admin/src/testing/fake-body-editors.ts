@@ -85,8 +85,8 @@ export const createFakeBodyEditors = () => {
   return { opened, open };
 };
 
-/** プレビューを開く操作を受けても、何もしない。 */
-const open = (): void => undefined;
+/** プレビューの操作を受けても、何もしない。 */
+const ignore = (): void => undefined;
 
 /** 本文が使う画像を無しとする。 */
 const imageIds = (): string[] => [];
@@ -97,7 +97,9 @@ const render: PreviewAccess["format"]["render"] = ({ source }) => source;
 /** プレビューを使わないテストで、編集の画面に渡す閉じたプレビュー。 */
 export const CLOSED_PREVIEW: PreviewAccess = {
   isOpen: false,
-  open,
+  open: ignore,
+  close: ignore,
+  onPublished: ignore,
   back: null,
   format: { imageIds, render },
 };

@@ -17,6 +17,8 @@ type Props = {
   content: ArticleContent;
   /** 記事に付いているタグ。 */
   tags: readonly AttachedTag[];
+  /** 先頭に出す知らせ。 */
+  notice?: ReactNode;
   /** 本文の形式を知る側の関数。 */
   format: ArticleBodyFormat;
 };
@@ -26,6 +28,7 @@ export const ArticlePreview = ({
   content: { slug, summary, datetime, coverImageId, body },
   tags,
   format,
+  notice,
 }: Props): ReactNode => {
   const t = useTranslate();
 
@@ -34,6 +37,7 @@ export const ArticlePreview = ({
       cover={coverImageId !== null && <PreviewCover id={coverImageId} />}
       details={<ArticlePreviewDetails slug={slug} summary={summary} />}
       label={t("articles.preview.label")}
+      notice={notice}
       meta={<ArticlePreviewMeta datetime={datetime} tags={tags} />}
     >
       <PreviewBody format={format} source={body} />

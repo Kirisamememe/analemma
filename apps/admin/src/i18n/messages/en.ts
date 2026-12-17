@@ -558,6 +558,11 @@ export const en = {
   "articles.showAll": "Show all articles",
   "articles.backToList": "Articles",
   "articles.preview.back": "Back to editing",
+  "articles.preview.problems": "Some article details need fixing",
+  "articles.preview.fix": "Fix details",
+  "articles.preview.publishing": "Publishing",
+  "articles.preview.notSaved":
+    "The draft couldn't be saved, so it wasn't published. Please try again.",
   "articles.preview.label": "Preview",
   "articles.preview.unset": "Not set",
   "articles.preview.noDatetime": "No date set",

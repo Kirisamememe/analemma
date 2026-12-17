@@ -17,7 +17,7 @@ type Options = {
   /** 記事情報の日時の入力の途中かどうか。 */
   readonly uncommittedInputs: Pick<UncommittedInputStore, "hasAny">;
   /** 記事情報の欄の誤りで止まったときに呼ぶ関数。 */
-  readonly onRefused: () => void;
+  readonly onRefused?: (() => void) | undefined;
 };
 
 const FAILURE_TOAST_ID = "article-update";
@@ -50,7 +50,7 @@ export const useArticleUpdate = ({
           Object.entries(refused).map(([field, key]) => [field, t(key)]),
         ),
       );
-      onRefused();
+      onRefused?.();
     },
     onError: () => {
       toast.show({
@@ -68,7 +68,7 @@ export const useArticleUpdate = ({
       problems.clearAll(); // 前に止まったときの誤りを残さない
 
       if (uncommittedInputs.hasAny()) {
-        onRefused(); // 日時の欄が自分で誤りを出しているので、確定している前の日時では送らない
+        onRefused?.(); // 日時の欄が自分で誤りを出しているので、確定している前の日時では送らない
 
         return;
       }

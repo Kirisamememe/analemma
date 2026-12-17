@@ -65,6 +65,9 @@ type Options = {
 /** 「更新」の結果。 */
 export type UpdateOutcome = ArticleUpdate | Readonly<Record<"_tag", "Skipped">>;
 
+/** 保存の結果。 */
+export type WriteResult = "Saved" | "Stale" | "Failed";
+
 /** 1つの記事の書きかけを保存する、編集の作業。 */
 export type ArticleSession = {
   /** 保存の状態。 */
@@ -77,12 +80,11 @@ export type ArticleSession = {
   readonly touch: () => void;
   /** 待っている保存をすぐに行い、終わるまで待つ。 */
   readonly flush: () => Promise<void>;
+  /** 下書きの今の書きかけを server に保存し終え、保存できたかを返す。 */
+  readonly settle: () => Promise<WriteResult>;
   /** 書きかけを読む相手をつなぎ、待っている保存を済ませて外す関数を返す。 */
   readonly connect: (source: ContentSource) => () => void;
 };
-
-/** 保存の結果。 */
-type WriteResult = "Saved" | "Stale" | "Failed";
 
 const SKIPPED = { _tag: "Skipped" } as const;
 
@@ -246,6 +248,16 @@ export const createArticleSession = ({
     return running;
   };
 
+  const settle = async (): Promise<WriteResult> => {
+    if (status.store.get().phase === "Failed") scheduler.touch(); // 保存に失敗したままの書きかけを、もう一度送る
+
+    await scheduler.flush();
+
+    if (isStale || place === "browser") return "Stale"; // ほかのタブが書き換えたか、下書きでなくした
+
+    return status.store.get().phase === "Failed" ? "Failed" : "Saved";
+  };
+
   const release = async (connected: ContentSource): Promise<void> => {
     await updating?.catch(() => undefined); // 送っている間に打った分を残してから外す
     await scheduler.flush();
@@ -263,6 +275,7 @@ export const createArticleSession = ({
       scheduler.touch();
     },
     flush: scheduler.flush,
+    settle,
     connect: (next) => {
       source = next;
 
