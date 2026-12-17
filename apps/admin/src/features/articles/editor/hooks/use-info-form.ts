@@ -19,7 +19,13 @@ export const useInfoForm = (article: ArticleContent) => {
   const uncommittedInputs = useUncommittedInputStore();
 
   const [fields] = useState<FieldsSource>(() => ({
-    read: () => form.state.values,
+    read: () => {
+      const { values } = form.state;
+
+      return uncommittedInputs.has("datetime")
+        ? { ...values, datetime: null } // 消している途中の値(西暦2年など)を、保存も公開もしない
+        : values;
+    },
     writeTitle: (next) => {
       problems.clearFor("title"); // 欄を閉じている間に本文で直しても、誤りを消す
       form.setFieldValue("title", next);

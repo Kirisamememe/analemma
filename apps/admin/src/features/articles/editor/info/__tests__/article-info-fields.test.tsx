@@ -29,10 +29,10 @@ const setUp = async () => {
   await app.router.load();
 
   const Info = ({ isMounted }: Record<"isMounted", boolean>): ReactNode => {
-    const { form, fields, problems, uncommittedInputs, dropPartialDatetime } =
+    const { form, problems, uncommittedInputs, dropPartialDatetime } =
       useInfoForm(ARTICLE);
 
-    read.datetime = () => fields.read().datetime;
+    read.datetime = () => form.state.values.datetime;
 
     return (
       isMounted && (

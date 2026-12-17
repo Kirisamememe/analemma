@@ -389,6 +389,22 @@ export const PublishedPreview: Story = {
   },
 };
 
+/** 非公開の記事のプレビュー。 */
+export const UnpublishedPreview: Story = {
+  args: {
+    path: `${OPENED}?preview=true`,
+    createRoutes: routesWith({ ...PUBLISHED, status: "unpublished" }),
+  },
+};
+
+/** タイトルの無い下書きのプレビュー。 */
+export const IncompletePreview: Story = {
+  args: {
+    path: `${OPENED}?preview=true`,
+    createRoutes: routesWith({ ...DRAFT, title: null }),
+  },
+};
+
 /** 下書きを保存できない server につないだ画面。 */
 export const SaveFailed: Story = {
   args: {
