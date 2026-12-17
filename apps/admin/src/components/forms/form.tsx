@@ -13,7 +13,7 @@ import {
   type UncommittedInputStore,
 } from "./hooks/uncommitted-input-context";
 import { useFormContext } from "./hooks/use-field-context";
-import { ServerErrorFocus } from "./server-error-focus";
+import { ServerErrorFocus } from "./server-errors/server-error-focus";
 
 /** TanStack Form につないだフォームに渡す値。 */
 type Props = {

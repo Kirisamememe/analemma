@@ -20,6 +20,9 @@ test("未確定入力の有無を欄ごとに追跡し、全体の有無が変�
   expect(store.hasAny()).toBe(true);
   expect(listener).toHaveBeenCalledTimes(1);
 
+  expect(store.has("day")).toBe(true);
+  expect(store.has("count")).toBe(false);
+
   store.set("count", true);
   expect(store.hasAny()).toBe(true);
   expect(listener).toHaveBeenCalledTimes(1);

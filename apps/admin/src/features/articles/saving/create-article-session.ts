@@ -3,6 +3,7 @@ import type { SavePlace, SaveStatus } from "./save-status";
 
 import type { ArticleContent } from "@/features/articles/logic/article-content";
 import type { DraftWrite } from "@/features/articles/queries/save-draft";
+import type { ArticleUpdate } from "@/features/articles/queries/update-article";
 import {
   type ValueStore,
   createValueStore,
@@ -44,6 +45,13 @@ type Options = {
     content: ArticleContent,
     base: BackupBase,
   ) => Promise<LocalWrite>;
+  /** 公開中・非公開の記事を、元にした記事の最終更新日時と一緒に server に書く関数。 */
+  readonly updateArticle: (
+    content: ArticleContent,
+    basedOn: string,
+  ) => Promise<ArticleUpdate>;
+  /** このタブが最後に読み書きした書きかけを、ブラウザから消し、残っていないかを返す関数。 */
+  readonly removeBackup: (seen: string | null) => Promise<boolean>;
   /** 記事が下書きでなくなったと分かったときに呼ぶ関数。 */
   readonly onLeftDraft: () => void;
   /** 保存先の方が、ほかのタブや端末で後から書き換えられていて、保存を断られたときに1回だけ呼ぶ関数。 */
@@ -54,10 +62,17 @@ type Options = {
   readonly timer?: SaveTimer;
 };
 
+/** 「更新」の結果。 */
+export type UpdateOutcome = ArticleUpdate | Readonly<Record<"_tag", "Skipped">>;
+
 /** 1つの記事の書きかけを保存する、編集の作業。 */
 export type ArticleSession = {
   /** 保存の状態。 */
   readonly status: ValueStore<SaveStatus>;
+  /** 公開中・非公開の記事に、server へまだ送っていない書きかけがあるか。 */
+  readonly hasUnsent: ValueStore<boolean>;
+  /** 今の書きかけを、公開中・非公開の記事に書き、終わるまで待つ。 */
+  readonly update: () => Promise<UpdateOutcome>;
   /** 書きかけが変わったことを知らせる。 */
   readonly touch: () => void;
   /** 待っている保存をすぐに行い、終わるまで待つ。 */
@@ -69,6 +84,8 @@ export type ArticleSession = {
 /** 保存の結果。 */
 type WriteResult = "Saved" | "Stale" | "Failed";
 
+const SKIPPED = { _tag: "Skipped" } as const;
+
 /** 記事の公開状態で選んだ保存先に、書きかけを変更から5秒で保存し、保存先の方が新しければ保存をやめる作業を作る。 */
 export const createArticleSession = ({
   place: initialPlace,
@@ -77,6 +94,8 @@ export const createArticleSession = ({
   backupSavedAt = null,
   saveDraft,
   saveBackup,
+  updateArticle,
+  removeBackup,
   onLeftDraft,
   onStale,
   now = () => new Date(),
@@ -87,6 +106,11 @@ export const createArticleSession = ({
   let seen = backupSavedAt; // このタブが最後に読み書きした、ブラウザの書きかけを書いた日時
   let isStale = false;
   let source: ContentSource | undefined;
+  let edits = 0; // 書きかけが変わった回数
+  let updating: Promise<UpdateOutcome> | undefined;
+  let isSending = false;
+  let skippedBackups = 0; // 送っている間に、ブラウザに残すのを飛ばした回数
+  const unsent = createValueStore(restoredAt !== null);
 
   const status = createValueStore<SaveStatus>(
     restoredAt === null
@@ -123,6 +147,12 @@ export const createArticleSession = ({
   const save = async (): Promise<void> => {
     if (source === undefined || isStale) return;
 
+    if (isSending) {
+      skippedBackups += 1; // 送っている間の書きかけは、送り終えてから残す
+
+      return;
+    }
+
     const { read, onSaved } = source;
     const content = read();
     const before = status.store.get();
@@ -153,7 +183,71 @@ export const createArticleSession = ({
 
   const scheduler = createSaveScheduler({ save, timer });
 
+  const send = async (): Promise<UpdateOutcome> => {
+    await scheduler.flush(); // 送れなかったときに失わないよう、先にブラウザに残す
+
+    if (source === undefined || isStale) return SKIPPED;
+
+    const { read, onSaved } = source;
+    const content = read();
+    const sent = edits;
+
+    let isSaved = false;
+
+    const skippedBefore = skippedBackups;
+
+    isSending = true;
+
+    try {
+      const result = await updateArticle(content, basedOn);
+
+      if (result._tag === "Stale") {
+        isStale = true;
+        onStale();
+      }
+
+      if (result._tag !== "Saved") return result;
+
+      isSaved = true;
+      basedOn = result.updatedAt;
+      status.set({
+        phase: "Saved",
+        place: "server",
+        lastSavedAt: now().toISOString(),
+      });
+      onSaved(content);
+
+      if (edits === sent) {
+        scheduler.cancel(); // 送った内容を、書きかけとして残し直さない
+        unsent.set(false);
+
+        if (await removeBackup(seen)) seen = null; // 消せずに残ったら、次の保存で上書きする
+      }
+
+      return result;
+    } finally {
+      isSending = false;
+
+      const isBackupSkipped = skippedBackups !== skippedBefore && !isSaved;
+
+      if (edits !== sent || isBackupSkipped) scheduler.touch(); // 送っている間に残せなかった分を残す
+    }
+  };
+
+  const update = (): Promise<UpdateOutcome> => {
+    if (updating !== undefined) return Promise.resolve(SKIPPED);
+
+    const running = send().finally(() => {
+      updating = undefined;
+    });
+
+    updating = running;
+
+    return running;
+  };
+
   const release = async (connected: ContentSource): Promise<void> => {
+    await updating?.catch(() => undefined); // 送っている間に打った分を残してから外す
     await scheduler.flush();
 
     if (source === connected) source = undefined;
@@ -161,7 +255,13 @@ export const createArticleSession = ({
 
   return {
     status: status.store,
-    touch: scheduler.touch,
+    hasUnsent: unsent.store,
+    update,
+    touch: () => {
+      edits += 1;
+      unsent.set(true);
+      scheduler.touch();
+    },
     flush: scheduler.flush,
     connect: (next) => {
       source = next;

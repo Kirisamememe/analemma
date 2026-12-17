@@ -3,9 +3,10 @@ import { type ReactNode, useState } from "react";
 import { Badge } from "@analemma/ui/primitives/badge";
 
 import { ArticleCharacterCount } from "./article-character-count";
-import { ArticleInfoFields } from "./article-info-fields";
 import { ArticleSaveStatus } from "./article-save-status";
-import { ArticleTagField } from "./article-tag-field";
+import { ArticleUpdateButton } from "./article-update-button";
+import { ArticleInfoFields } from "./info/article-info-fields";
+import { ArticleTagField } from "./info/article-tag-field";
 import { SourceWrapControl } from "./source-wrap-control";
 import { FormatControls } from "./toolbar/format-controls";
 
@@ -66,7 +67,8 @@ export const ArticleEditor = ({
     onStale,
   });
 
-  const { form, fields } = useInfoForm(content);
+  const { form, fields, problems, uncommittedInputs, dropPartialDatetime } =
+    useInfoForm(content);
 
   const mount = useBodyMount({
     doc: content.body,
@@ -128,6 +130,18 @@ export const ArticleEditor = ({
 
   return (
     <ArticleEditorLayout
+      actions={
+        article.status !== "draft" && (
+          <ArticleUpdateButton
+            problems={problems}
+            session={session}
+            uncommittedInputs={uncommittedInputs}
+            onRefused={() => {
+              setIsInfoOpen(true); // 誤りの欄が見えるように、閉じていれば開く
+            }}
+          />
+        )
+      }
       back={back}
       info={
         <ArticleInfoPanel
@@ -137,7 +151,10 @@ export const ArticleEditor = ({
           onOpenChange={setIsInfoOpen}
         >
           <ArticleInfoFields
+            detachRef={dropPartialDatetime}
             form={form}
+            problems={problems}
+            uncommittedInputs={uncommittedInputs}
             onChange={session.touch}
             onTitleChange={(title) => {
               mount.setTitle(title);

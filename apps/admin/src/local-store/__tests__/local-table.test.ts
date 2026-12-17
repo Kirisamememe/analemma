@@ -153,6 +153,38 @@ describe("ブラウザの中の表", () => {
     expect(await notes.load("a")).toMatchObject({ value: { text: "first" } });
   });
 
+  test("書いた日時を添えて消すと、値が無くなり、また書ける", async () => {
+    const { notes } = setUp();
+    const written = await notes.save("a", { value: { text: "x" }, seen: null });
+
+    expect(
+      await notes.removeSeen(
+        "a",
+        written._tag === "Saved" ? written.savedAt : null,
+      ),
+    ).toEqual({ _tag: "Removed" });
+    expect(await notes.load("a")).toEqual({ _tag: "Missing" });
+    expect(
+      await notes.save("a", { value: { text: "y" }, seen: null }),
+    ).toMatchObject({ _tag: "Saved" });
+  });
+
+  test("添えた日時の後にほかのタブが書いていたら、消さずに残す", async () => {
+    const { notes } = setUp();
+    const first = await notes.save("a", { value: { text: "x" }, seen: null });
+    const firstAt = first._tag === "Saved" ? first.savedAt : null;
+
+    await notes.save("a", { value: { text: "other" }, seen: firstAt });
+    expect(await notes.removeSeen("a", firstAt)).toEqual({ _tag: "Stale" });
+    await notes.removeSeen("a", null);
+    await notes.removeSeen("missing", null);
+
+    expect(await notes.load("a")).toMatchObject({
+      _tag: "Found",
+      value: { text: "other" },
+    });
+  });
+
   test("書いていないキーは、まだ無いと返す", async () => {
     const { notes } = setUp();
 
@@ -213,5 +245,6 @@ describe("ブラウザの中の表", () => {
     });
     expect(await notes.load("a")).toEqual({ _tag: "Failed" });
     expect(await notes.remove("a")).toEqual({ _tag: "Failed" });
+    expect(await notes.removeSeen("a", null)).toEqual({ _tag: "Failed" });
   });
 });

@@ -12,9 +12,9 @@ import { afterEach, describe, expect, spyOn, test } from "bun:test";
 
 import * as lengths from "../article-character-count";
 import * as editorViews from "../article-editor";
-import * as infoFields from "../article-info-fields";
 import * as saveStatuses from "../article-save-status";
 import { EditArticleSection } from "../edit-article-section";
+import * as infoFields from "../info/article-info-fields";
 import * as wraps from "../source-wrap-control";
 import * as formatControls from "../toolbar/format-controls";
 import * as histories from "../toolbar/history-tool-control";

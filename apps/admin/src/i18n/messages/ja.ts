@@ -594,6 +594,17 @@ export const ja = {
     "このブラウザに保存できませんでした。次の変更で保存し直します",
   "articles.editor.notSaved": "保存できませんでした",
   "articles.editor.notBackedUp": "ブラウザに保存できませんでした",
+  "articles.editor.update": "更新",
+  "articles.editor.updating": "更新しています",
+  "articles.editor.updated": "記事を更新しました。",
+  "articles.editor.updateFailed":
+    "記事を更新できませんでした。もう一度試してください。",
+  "articles.editor.problem.title": "タイトルを入力してください。",
+  "articles.editor.problem.slug":
+    "slug を、半角の英小文字と数字とハイフンで入力してください。",
+  "articles.editor.problem.datetime": "日時を入力してください。",
+  "articles.editor.problem.slugTaken":
+    "この slug は、ほかの記事が使っています。",
   "articles.editor.wrap": "ソースを折り返す",
   "articles.editor.unwrap": "ソースの折り返しを解除",
   "articles.editor.characters": "{{length}} 字",
