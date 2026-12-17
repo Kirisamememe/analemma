@@ -49,3 +49,16 @@ test("画像の ID の形のものだけをまとめて読み、書いた ID で
   });
   expect(result.current.query._tag).toBe("Loaded");
 });
+
+test("画像の無い本文では、何も読まない", async () => {
+  const app = createTestApp({ path: "/", routes: {} });
+
+  await app.router.load();
+
+  const { result } = renderHook(() => useBodyImages(["foo"], STATES), {
+    wrapper: withAppProviders(app),
+  });
+
+  expect([...result.current.images]).toEqual([["foo", STATES.missing]]);
+  expect(app.calls).not.toContain("admin/images/getMany");
+});

@@ -16,7 +16,7 @@ export const useBodyImages = (
 
   const query = useApiQuery({
     key: imagesByIdQueryKey(valid),
-    load: () => loadImagesById(api, valid),
+    load: valid.length === 0 ? undefined : () => loadImagesById(api, valid), // 画像の無い本文では読まない
   });
 
   const loaded = query._tag === "Loaded" ? query.data : undefined;
