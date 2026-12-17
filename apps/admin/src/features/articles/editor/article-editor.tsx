@@ -15,6 +15,7 @@ import { useAppContext } from "@/api/app-context";
 import { useBodyImageStates } from "@/features/articles/body-images/hooks/use-body-image-states";
 import { useBodyMount } from "@/features/articles/editor/hooks/use-body-mount";
 import { useInfoForm } from "@/features/articles/editor/hooks/use-info-form";
+import { usePreviewFocus } from "@/features/articles/editor/hooks/use-preview-focus";
 import type { ArticleOpening } from "@/features/articles/editor/logic/article-opening";
 import type { OpenBodyEditor } from "@/features/articles/editor/logic/body-editor";
 import { useArticleSession } from "@/features/articles/hooks/use-article-session";
@@ -89,6 +90,7 @@ export const ArticleEditor = ({
     imageStates,
   });
 
+  const previewRef = usePreviewFocus(mount.focus);
   const [tags] = useState(() => createValueStore(article.tags));
   const [isSourceOpen, setIsSourceOpen] = useState(true);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
@@ -214,6 +216,7 @@ export const ArticleEditor = ({
   return (
     <EditingWithPreview
       editing={editing}
+      previewRef={previewRef}
       preview={
         preview.isOpen ? (
           <ArticlePreviewScreen
