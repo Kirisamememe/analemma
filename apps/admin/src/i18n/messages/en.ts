@@ -541,6 +541,15 @@ export const en = {
   "articles.unpublishDone": "“{{title}}” was unpublished.",
   "articles.publicationFailed":
     "Could not change whether “{{title}}” is published. Please try again.",
+  "articles.delete": "Delete",
+  "articles.deleteTitle": "Delete “{{title}}”?",
+  "articles.deleteDescription": "A deleted article cannot be restored.",
+  "articles.deletePublishedDescription":
+    "A deleted article cannot be restored. It will also disappear from the public site.",
+  "articles.deleteDraftDescription": "A deleted draft cannot be restored.",
+  "articles.cancel": "Cancel",
+  "articles.deleted": "“{{title}}” was deleted.",
+  "articles.deleteFailed": "Could not delete “{{title}}”. Please try again.",
   "articles.noPinnedTag": "No pinned tags",
   "articles.tagSeparator": ", ",
   "articles.neverPublished": "Never published",

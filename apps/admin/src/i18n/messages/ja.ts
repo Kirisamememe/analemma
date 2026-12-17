@@ -545,6 +545,16 @@ export const ja = {
   "articles.unpublishDone": "「{{title}}」を非公開にしました。",
   "articles.publicationFailed":
     "「{{title}}」の公開状態を変えられませんでした。もう一度試してください。",
+  "articles.delete": "削除",
+  "articles.deleteTitle": "「{{title}}」を削除しますか?",
+  "articles.deleteDescription": "削除した記事は元に戻せません。",
+  "articles.deletePublishedDescription":
+    "削除した記事は元に戻せません。公開サイトからも見えなくなります。",
+  "articles.deleteDraftDescription": "削除した下書きは元に戻せません。",
+  "articles.cancel": "キャンセル",
+  "articles.deleted": "「{{title}}」を削除しました。",
+  "articles.deleteFailed":
+    "「{{title}}」を削除できませんでした。もう一度試してください。",
   "articles.noPinnedTag": "固定タグなし",
   "articles.tagSeparator": "、",
   "articles.neverPublished": "公開したことのない記事",

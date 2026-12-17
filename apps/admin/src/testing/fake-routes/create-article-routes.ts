@@ -55,6 +55,7 @@ type ArticlePath =
   | "admin/articles/saveDraft"
   | "admin/articles/publish"
   | "admin/articles/unpublish"
+  | "admin/articles/delete"
   | "admin/tags/list"
   | "admin/session/get";
 
@@ -346,6 +347,16 @@ export const createArticleRoutes = ({
     "admin/articles/saveDraft": saveDraft,
     "admin/articles/publish": setStatus("published"),
     "admin/articles/unpublish": setStatus("unpublished"),
+    "admin/articles/delete": ({ id }) => {
+      if (!articles.some((article) => article.id === id)) {
+        return { error: "NOT_FOUND" as const };
+      }
+
+      articles = articles.filter((article) => article.id !== id);
+      bodies.delete(id);
+
+      return { output: undefined };
+    },
   } satisfies FakeRoutes;
 
   return { routes };

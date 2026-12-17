@@ -44,3 +44,21 @@ export const unpublishArticle = async (
     ? { _tag: "NotFound" }
     : { _tag: "Unpublished", article: result.data };
 };
+
+/** 記事を削除した結果。 */
+export type DeletionResult = {
+  /** 削除できたか、もう無い記事だったか。 */
+  readonly _tag: "Deleted" | "NotFound";
+};
+
+/** 記事か下書きを削除する。 */
+export const deleteArticle = async (
+  api: ApiClient,
+  id: string,
+): Promise<DeletionResult> => {
+  const result = await callApi(api.admin.articles.delete({ id }), [
+    "NOT_FOUND",
+  ]);
+
+  return { _tag: result._tag === "Failed" ? "NotFound" : "Deleted" };
+};

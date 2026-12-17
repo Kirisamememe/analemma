@@ -57,6 +57,15 @@ describe("ブラウザの中の表", () => {
     });
   });
 
+  test("消した値は無いものとして読め、無いキーを消しても失敗しない", async () => {
+    const { notes } = setUp();
+
+    await notes.save("a", { value: { text: "first" }, seen: null });
+    expect(await notes.remove("a")).toEqual({ _tag: "Removed" });
+    expect(await notes.remove("b")).toEqual({ _tag: "Removed" });
+    expect(await notes.load("a")).toEqual({ _tag: "Missing" });
+  });
+
   test("別のキーの値は、混ざらない", async () => {
     const { notes } = setUp();
 
@@ -203,5 +212,6 @@ describe("ブラウザの中の表", () => {
       _tag: "Failed",
     });
     expect(await notes.load("a")).toEqual({ _tag: "Failed" });
+    expect(await notes.remove("a")).toEqual({ _tag: "Failed" });
   });
 });
