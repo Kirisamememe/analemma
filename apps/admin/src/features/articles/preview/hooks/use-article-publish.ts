@@ -2,7 +2,10 @@ import { useToast } from "@analemma/ui/primitives/overlays";
 
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import type { ServerErrorStore } from "@/components/forms";
-import { toUpdateProblems } from "@/features/articles/logic/update-problems";
+import {
+  toProblemMessages,
+  toUpdateProblems,
+} from "@/features/articles/logic/update-problems";
 import {
   ARTICLES_QUERY_KEY,
   DRAFTS_QUERY_KEY,
@@ -69,11 +72,7 @@ export const useArticlePublish = ({
 
       if (refused === undefined) return;
 
-      problems.replace(
-        Object.fromEntries(
-          Object.entries(refused).map(([field, key]) => [field, t(key)]),
-        ),
-      );
+      problems.replace(toProblemMessages(refused, t));
     },
     onError: () => {
       fail(t("articles.publicationFailed", { title }));

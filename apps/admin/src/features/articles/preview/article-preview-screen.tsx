@@ -15,7 +15,10 @@ import {
 import { ArticleUpdateButton } from "@/features/articles/article-update-button";
 import { useValueStore } from "@/features/articles/hooks/use-value-store";
 import type { ArticleContent } from "@/features/articles/logic/article-content";
-import { toUpdateProblems } from "@/features/articles/logic/update-problems";
+import {
+  toProblemMessages,
+  toUpdateProblems,
+} from "@/features/articles/logic/update-problems";
 import type { ArticleDetail } from "@/features/articles/queries/article-query";
 import type { ArticleSession } from "@/features/articles/saving/create-article-session";
 import { ArticleEditorLayout } from "@/features/articles/ui/editor/article-editor-layout";
@@ -67,6 +70,21 @@ export const ArticlePreviewScreen = ({
 
   const isBlocked = missing !== undefined;
 
+  const fix = (): void => {
+    if (missing !== undefined) {
+      const { datetime, ...others } = toProblemMessages(missing, t);
+
+      problems.replace(
+        datetime === undefined || uncommittedInputs.has("datetime")
+          ? others // 入力の途中の日時は、欄が自分で誤りを出す
+          : { ...others, datetime },
+      );
+    }
+
+    onFix();
+    preview.close();
+  };
+
   const actions =
     article.status === "published" ? (
       <ArticleUpdateButton
@@ -95,13 +113,7 @@ export const ArticlePreviewScreen = ({
             serverErrors={problems}
             uncommittedInputs={uncommittedInputs}
           >
-            <PreviewProblems
-              missing={missing}
-              onFix={() => {
-                onFix();
-                preview.close();
-              }}
-            />
+            <PreviewProblems missing={missing} onFix={fix} />
           </FieldsScope>
         }
         tags={attached}

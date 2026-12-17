@@ -2,6 +2,7 @@ import { type ReactNode, useState } from "react";
 
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Button } from "@analemma/ui/primitives/button";
+import { RefAnchor } from "@analemma/ui/primitives/ref-anchor";
 
 import { ArticleCharacterCount } from "./article-character-count";
 import { ArticleSaveStatus } from "./article-save-status";
@@ -90,7 +91,7 @@ export const ArticleEditor = ({
     imageStates,
   });
 
-  const previewRef = usePreviewFocus(mount.focus);
+  const { previewRef, infoRef, fixNext } = usePreviewFocus(mount.focus);
   const [tags] = useState(() => createValueStore(article.tags));
   const [isSourceOpen, setIsSourceOpen] = useState(true);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
@@ -173,6 +174,7 @@ export const ArticleEditor = ({
           label={t("articles.editor.info")}
           onOpenChange={setIsInfoOpen}
         >
+          <RefAnchor ref={infoRef} />
           <ArticleInfoFields
             detachRef={dropPartialDatetime}
             form={form}
@@ -230,7 +232,10 @@ export const ArticleEditor = ({
             status={status}
             tags={tags.store}
             uncommittedInputs={uncommittedInputs}
-            onFix={openInfo}
+            onFix={() => {
+              fixNext();
+              openInfo();
+            }}
           />
         ) : undefined
       }

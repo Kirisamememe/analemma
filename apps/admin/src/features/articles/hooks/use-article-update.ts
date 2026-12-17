@@ -5,7 +5,10 @@ import type {
   ServerErrorStore,
   UncommittedInputStore,
 } from "@/components/forms";
-import { toUpdateProblems } from "@/features/articles/logic/update-problems";
+import {
+  toProblemMessages,
+  toUpdateProblems,
+} from "@/features/articles/logic/update-problems";
 import type { ArticleSession } from "@/features/articles/saving/create-article-session";
 import { useTranslate } from "@/i18n/use-translate";
 
@@ -45,11 +48,7 @@ export const useArticleUpdate = ({
 
       if (refused === undefined) return;
 
-      problems.replace(
-        Object.fromEntries(
-          Object.entries(refused).map(([field, key]) => [field, t(key)]),
-        ),
-      );
+      problems.replace(toProblemMessages(refused, t));
       onRefused?.();
     },
     onError: () => {
