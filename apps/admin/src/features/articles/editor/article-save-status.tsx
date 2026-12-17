@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { useValueStore } from "@/features/articles/editor/hooks/use-value-store";
 import { toSaveStatusLine } from "@/features/articles/editor/logic/save-status-line";
+import { useValueStore } from "@/features/articles/hooks/use-value-store";
 import type { SaveStatus } from "@/features/articles/saving/save-status";
 import { ArticleEditorStat } from "@/features/articles/ui/editor/article-editor-stat";
 import { SaveStatusView } from "@/features/articles/ui/editor/save-status-view";

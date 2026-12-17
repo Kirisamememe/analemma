@@ -6,8 +6,8 @@ import type {
   ServerErrorStore,
   UncommittedInputStore,
 } from "@/components/forms";
-import { useValueStore } from "@/features/articles/editor/hooks/use-value-store";
 import { useArticleUpdate } from "@/features/articles/hooks/use-article-update";
+import { useValueStore } from "@/features/articles/hooks/use-value-store";
 import type { ArticleSession } from "@/features/articles/saving/create-article-session";
 import { useTranslate } from "@/i18n/use-translate";
 
