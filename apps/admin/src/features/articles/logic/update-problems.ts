@@ -33,3 +33,12 @@ export const toUpdateProblems = (
     outcome.fields.map((field) => [field, INCOMPLETE[field]]),
   );
 };
+
+/** 記事情報の欄の名前ごとの誤りの訳のキーを、欄に出す文にする。 */
+export const toProblemMessages = (
+  problems: UpdateProblems,
+  translate: (key: ProblemKey) => string,
+): Readonly<Record<string, string>> =>
+  Object.fromEntries(
+    Object.entries(problems).map(([field, key]) => [field, translate(key)]),
+  );

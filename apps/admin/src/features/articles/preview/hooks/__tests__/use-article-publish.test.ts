@@ -55,7 +55,7 @@ describe("プレビューからの公開", () => {
     },
   );
 
-  test("足りない記事情報があれば、公開できず、直すところを知らせ、編集の画面の記事情報の欄へ戻れる", async () => {
+  test("足りない記事情報があれば、公開できず、直すところを知らせ、戻ると、その欄に誤りと focus がある", async () => {
     const { publishButton, publishCount } = await setUp({
       ...DRAFT,
       title: null,
@@ -70,9 +70,14 @@ describe("プレビューからの公開", () => {
 
     const info = await screen.findByRole("dialog", { name: "記事情報" });
 
+    const title = within(info).getByRole("textbox", { name: /タイトル/v });
+
     expect(
-      within(info).getByRole("textbox", { name: /タイトル/v }),
+      within(info).getByText("タイトルを入力してください。"),
     ).toBeDefined();
+    await waitFor(() => {
+      expect(document.activeElement === title).toBe(true);
+    });
     expect(publishCount()).toBe(0);
   });
 
