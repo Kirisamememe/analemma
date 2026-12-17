@@ -4,7 +4,6 @@ import { useImageFilter } from "../filters/hooks/use-image-filter";
 import { type EmptyMessage, ImagesSection } from "../images-section";
 import type { GalleryOptions } from "../list/gallery-options";
 
-import { isImageFiltered } from "@/components/images/filters/logic/image-filter";
 import { ContentContainer } from "@/components/shell/ui/content-container";
 import type { ImageScope } from "@/queries/images-query";
 
@@ -34,7 +33,6 @@ export const ImagePickerBody = ({
 }: Props): ReactNode => {
   const all = useRef<HTMLButtonElement>(null);
   const { options, change, clear } = useImageFilter(all);
-  const onClearFilters = isImageFiltered(options) ? clear : undefined;
 
   return (
     <ContentContainer>
@@ -45,7 +43,6 @@ export const ImagePickerBody = ({
         singleChoice={singleChoice}
         fallbackFocus={fallbackFocus}
         renderChoice={renderChoice}
-        onClearFilters={onClearFilters}
         filter={{ all, onChange: change, onClear: clear }}
       />
     </ContentContainer>

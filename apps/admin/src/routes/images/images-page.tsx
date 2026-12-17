@@ -6,7 +6,6 @@ import { VStack } from "@analemma/ui/layout";
 import { imageSearch } from "./logic/image-search";
 import { useImageListPosition } from "./use-image-list-position";
 
-import { isImageFiltered } from "@/components/images/filters/logic/image-filter";
 import { ImagesSection } from "@/components/images/images-section";
 import { PageContainer } from "@/components/shell/ui/page-container";
 import { ImageUploads } from "@/features/images/upload/image-uploads";
@@ -48,7 +47,6 @@ export const ImagesPage = (): ReactNode => {
         <ImagesSection
           options={search}
           imageHref={imageHref}
-          onClearFilters={isImageFiltered(search) ? clear : undefined}
           filter={{ all, onChange: change, onClear: clear }}
           rootRef={restorePosition}
         />

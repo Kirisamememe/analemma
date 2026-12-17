@@ -4,6 +4,7 @@ import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { type ImageFilterActions, ImageFilters } from "./filters/image-filters";
+import { isImageFiltered } from "./filters/logic/image-filter";
 import { useImagePageFocus } from "./hooks/use-image-page-focus";
 import { ConversionWatch } from "./list/conversion-watch";
 import { GalleryImage } from "./list/gallery-image";
@@ -45,8 +46,6 @@ const WHOLE_LIBRARY: ImageScope = {};
 
 /** 画像の一覧に渡す値。 */
 type Props = GalleryOptions & {
-  /** 空の一覧から絞り込みを解除する操作。 */
-  onClearFilters?: (() => void) | undefined;
   /** 一覧を絞り込む条件と並び順。 */
   options?: ImageListOptions;
   /** 一覧の対象にする画像の範囲。 */
@@ -68,7 +67,6 @@ export const ImagesSection = ({
   options,
   scope = WHOLE_LIBRARY,
   emptyMessage,
-  onClearFilters,
   fallbackFocus,
   filter,
   rootRef,
@@ -179,6 +177,11 @@ export const ImagesSection = ({
     query.next._tag === "None" &&
     tiles.length === 0;
 
+  const clearFilters =
+    filter !== undefined && isImageFiltered(options ?? NO_OPTIONS)
+      ? filter.onClear
+      : undefined;
+
   const empties = emptyMessage ?? {
     title: t("images.emptyTitle"),
     description: t("images.emptyDescription"),
@@ -187,21 +190,19 @@ export const ImagesSection = ({
   const content = empty ? (
     <EmptyState
       actions={
-        onClearFilters && (
-          <Button size="sm" onPress={onClearFilters}>
+        clearFilters && (
+          <Button size="sm" onPress={clearFilters}>
             {t("imageFilter.showAll")}
           </Button>
         )
       }
-      description={
-        onClearFilters === undefined ? empties.description : undefined
-      }
+      description={clearFilters === undefined ? empties.description : undefined}
       focusRef={(element) => {
         focusResult(0, element);
       }}
       icon="image"
       title={
-        onClearFilters === undefined ? empties.title : t("imageFilter.empty")
+        clearFilters === undefined ? empties.title : t("imageFilter.empty")
       }
     />
   ) : (
