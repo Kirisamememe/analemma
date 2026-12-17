@@ -26,3 +26,7 @@ export const Control: Story = {
 export const SmallControl: Story = {
   args: { shape: "control-sm", width: "xs" },
 };
+
+export const Chip: Story = {
+  args: { shape: "chip", width: "xs" },
+};
