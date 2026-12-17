@@ -65,6 +65,21 @@ describe("useArticlePreview", () => {
     await expectClosed();
   });
 
+  test("本文の脚注へ移った後も、「編集に戻る」の1回で閉じる", async () => {
+    const { history } = setUp();
+
+    await openPreview();
+
+    act(() => {
+      history.push(`${EDITING}?preview=true#fn-1`);
+    });
+
+    await userEvent.click(screen.getByRole("link", { name: "編集に戻る" }));
+    await expectClosed();
+
+    expect(history.location.href).toBe(EDITING);
+  });
+
   test("プレビューの URL を直に開いたときも、「編集に戻る」で編集の画面に移る", async () => {
     const { history } = setUp(`${EDITING}?preview=true`);
 

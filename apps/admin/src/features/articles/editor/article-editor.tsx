@@ -164,6 +164,7 @@ export const ArticleEditor = ({
       info={
         <ArticleInfoPanel
           closeLabel={t("articles.editor.closeInfo")}
+          isCovered={preview.isOpen}
           isOpen={isInfoOpen}
           label={t("articles.editor.info")}
           onOpenChange={setIsInfoOpen}

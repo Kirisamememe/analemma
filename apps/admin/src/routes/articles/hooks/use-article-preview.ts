@@ -30,10 +30,12 @@ export const useArticlePreview = (id: string) => {
       move({ preview: true }, false);
     },
     close: () => {
-      if (isOpenedHere.current) {
+      const isWithinBody = router.history.location.hash !== ""; // 本文の脚注へ移った後は、1つ前もプレビュー
+
+      if (isOpenedHere.current && !isWithinBody) {
         router.history.back(); // 編集の画面を履歴に重ねない
       } else {
-        move({}, true); // プレビューの URL を直に開いたときは、戻る先が無い
+        move({}, true);
       }
     },
   };
