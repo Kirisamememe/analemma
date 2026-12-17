@@ -25,7 +25,12 @@ export const ArticlePreviewLayout = ({
   cover,
   children,
 }: Props): ReactNode => (
-  <ScrollView label={label} orientation="vertical" scrollbar="overlay">
+  <ScrollView
+    className="grow"
+    label={label}
+    orientation="vertical"
+    scrollbar="overlay"
+  >
     <VStack className="mx-auto w-full max-w-xl p-4 @sm:px-0 @sm:py-8" gap={6}>
       {details}
       <VStack gap={4}>

@@ -562,6 +562,7 @@ export const ja = {
   "articles.noMatches": "条件に合う記事がありません",
   "articles.showAll": "すべての記事を表示",
   "articles.backToList": "記事の一覧",
+  "articles.preview.back": "編集に戻る",
   "articles.preview.label": "プレビュー",
   "articles.preview.unset": "未設定",
   "articles.preview.noDatetime": "日時は未設定",

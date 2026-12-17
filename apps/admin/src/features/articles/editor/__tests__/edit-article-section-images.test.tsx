@@ -7,7 +7,10 @@ import * as formatControls from "../toolbar/format-controls";
 
 import * as panes from "@/features/articles/ui/editor/panes/article-editor-panes";
 import { createTestApp } from "@/testing/create-test-app";
-import { createFakeBodyEditors } from "@/testing/fake-body-editors";
+import {
+  CLOSED_PREVIEW,
+  createFakeBodyEditors,
+} from "@/testing/fake-body-editors";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { withAppProviders } from "@/testing/hook-wrappers";
@@ -45,6 +48,7 @@ const openWithConvertingImage = async () => {
       back={null}
       id="019c0000-0000-7000-8000-000000000001"
       openEditor={editors.open}
+      preview={CLOSED_PREVIEW}
     />,
     { wrapper: withAppProviders(app) },
   );

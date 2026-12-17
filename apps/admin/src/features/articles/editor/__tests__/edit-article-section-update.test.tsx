@@ -18,7 +18,10 @@ import { ARTICLE_BACKUPS } from "@/features/articles/saving/article-backup";
 import * as displays from "@/features/articles/ui/editor/hooks/use-is-displayed";
 import * as panes from "@/features/articles/ui/editor/panes/article-editor-panes";
 import { createTestApp } from "@/testing/create-test-app";
-import { createFakeBodyEditors } from "@/testing/fake-body-editors";
+import {
+  CLOSED_PREVIEW,
+  createFakeBodyEditors,
+} from "@/testing/fake-body-editors";
 import {
   type FakeArticleSeed,
   createArticleRoutes,
@@ -58,9 +61,17 @@ const setUp = async (seeds: readonly FakeArticleSeed[]) => {
 
   const editors = createFakeBodyEditors();
 
-  render(<EditArticleSection back={null} id={id} openEditor={editors.open} />, {
-    wrapper: withAppProviders(app),
-  });
+  render(
+    <EditArticleSection
+      back={null}
+      id={id}
+      openEditor={editors.open}
+      preview={CLOSED_PREVIEW}
+    />,
+    {
+      wrapper: withAppProviders(app),
+    },
+  );
 
   await waitFor(() => {
     expect(editors.opened).toHaveLength(1);
