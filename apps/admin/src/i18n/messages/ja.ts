@@ -371,7 +371,6 @@ export const ja = {
   "imageFilter.order": "並べ替え",
   "imageFilter.uploaded": "アップロード順",
   "imageFilter.taken": "撮影日時順",
-  "imageFilter.loadingStatus": "状態を取得中…",
   "imageFilter.countsFailed": "枚数を読み込めませんでした",
   "imageFilter.empty": "条件に合う画像がありません",
   "imageFilter.showAll": "すべての画像を表示",

@@ -7,6 +7,7 @@ import * as rows from "../ui/row/article-row";
 
 import * as filterPopovers from "@/components/list-filters/filter-popover";
 import * as tagChoices from "@/components/list-filters/ui/tag-choice";
+import { tagsQueryKey } from "@/queries/tags-query";
 import type { FakeReply } from "@/testing/create-fake-api";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
@@ -263,14 +264,18 @@ test("複数タグで一致条件を切り替えられ、「すべて」チッ�
   expect(screen.queryByRole("link", { name: "Hidden" })).toBeNull();
 });
 
-test("記事の読み込み前は状態のチェックボックスを無効化せず、取得失敗時は再試行で復帰できる", async () => {
-  const user = userEvent.setup();
-  const base = createServer().routes;
-  let failArticles = true;
-  let failDrafts = true;
-  let failTags = true;
+/** タグのチップも、絞り込みの条件のボタンも、並び順も出ていないことを確かめる。 */
+const expectNoBand = (): void => {
+  expect(screen.queryByRole("button", { name: "すべて" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "タグ無し" })).toBeNull();
+  expect(screen.queryByRole("button", { name: /^絞り込みの条件/v })).toBeNull();
+  expect(screen.queryByRole("group", { name: "並べ替え" })).toBeNull();
+};
 
-  renderApp({
+test("記事を待つ間は帯の操作を出さず、タグが後から届くときは記事を先に出して帯はタグを待つ", async () => {
+  const base = createServer().routes;
+
+  const waiting = renderApp({
     path: "/articles",
     routes: {
       ...base,
@@ -279,12 +284,43 @@ test("記事の読み込み前は状態のチェックボックスを無効化�
     },
   });
 
-  await user.click(
-    await screen.findByRole("button", { name: /^絞り込みの条件/v }),
-  );
-  const publishedBox = await screen.findByRole("checkbox", { name: "公開中" });
-  expect(publishedBox.hasAttribute("disabled")).toBe(false);
+  await screen.findByText("読み込んでいます");
+  await waitFor(() => {
+    expect(waiting.queryClient.getQueryData(tagsQueryKey())).toBeDefined();
+  });
+  expectNoBand();
   cleanup();
+
+  const gate = Promise.withResolvers<undefined>();
+
+  renderApp({
+    path: "/articles",
+    routes: {
+      ...base,
+      "admin/tags/list": async () => {
+        await gate.promise;
+
+        return base["admin/tags/list"]();
+      },
+    },
+  });
+
+  await screen.findByRole("link", { name: "Winter" });
+  expectNoBand();
+  gate.resolve(undefined);
+  await screen.findByRole("button", { name: "海", description: "1件" });
+  expect(
+    screen.getByRole("button", { name: /^絞り込みの条件/v }).textContent,
+  ).toBe("絞り込みの条件公開中 1非公開 1");
+  expect(screen.getByRole("group", { name: "並べ替え" })).toBeDefined();
+});
+
+test("記事・下書き・タグの取得に失敗したら、それぞれの再試行で復帰できる", async () => {
+  const user = userEvent.setup();
+  const base = createServer().routes;
+  let failArticles = true;
+  let failDrafts = true;
+  let failTags = true;
 
   const { queryClient } = renderApp({
     path: "/articles",
@@ -322,6 +358,7 @@ test("記事の読み込み前は状態のチェックボックスを無効化�
   await screen.findByRole("heading", { name: "下書きを読み込めませんでした" });
   await screen.findByText("タグを読み込めませんでした");
   await screen.findByRole("heading", { name: "記事を読み込めませんでした" });
+  expectNoBand();
 
   for (const retry of screen.getAllByRole("button", { name: "もう一度試す" })) {
     await user.click(retry);
@@ -362,6 +399,21 @@ test("記事が0件で未絞り込みのときは、タグ欄も絞り込み・�
   expect(screen.queryByRole("button", { name: "タグ無し" })).toBeNull();
   expect(screen.queryByRole("button", { name: /^絞り込みの条件/v })).toBeNull();
   expect(screen.queryByRole("group", { name: "並べ替え" })).toBeNull();
+});
+
+test("記事が0件でタグだけを読み込めないときは、知らせだけを出し、絞り込み・並び順の欄は出さない", async () => {
+  const { queryClient } = renderApp({
+    path: "/articles",
+    routes: {
+      ...createArticleRoutes({ articles: [] }).routes,
+      "admin/tags/list": () => failedReply(),
+    },
+  });
+
+  queryClient.setDefaultOptions({ queries: { retry: false } });
+  await screen.findByText("タグを読み込めませんでした");
+  await screen.findByRole("heading", { name: "まだ記事がありません" });
+  expectNoBand();
 });
 
 test("記事が0件でも URL で絞り込んでいるときは帯を残し、解除すると帯を隠す", async () => {

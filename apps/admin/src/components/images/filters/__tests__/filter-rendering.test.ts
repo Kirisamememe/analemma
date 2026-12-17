@@ -2,6 +2,7 @@ import { act, cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, spyOn, test } from "bun:test";
 
+import * as bands from "@/components/images/filters/image-filters";
 import * as tiles from "@/components/images/ui/image-tile";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { renderApp } from "@/testing/render-app";
@@ -72,4 +73,23 @@ test("タグの行幅を測り直し、Popover でタグを検索しても、画
   } finally {
     globalThis.ResizeObserver = Observer;
   }
+});
+
+test("続きを読んでも、絞り込みの帯を再レンダリングしない", async () => {
+  using band = spyOn(bands, "ImageFilters");
+
+  const server = createImageRoutes(
+    Array.from({ length: 51 }, (_, i) => ({ title: `町 ${i + 1}` })),
+  );
+
+  renderApp({ path: "/images", routes: server.routes });
+  const user = userEvent.setup();
+  await screen.findByRole("button", { name: "すべて", description: "51枚" });
+  const more = await screen.findByRole("button", { name: "さらに読み込む" });
+  const before = band.mock.calls.length;
+  expect(before).toBeGreaterThan(0);
+  await user.click(more);
+  await screen.findByRole("link", { name: /町 1$/v });
+  expect(screen.queryByRole("button", { name: "さらに読み込む" })).toBeNull();
+  expect(band.mock.calls.length).toBe(before);
 });

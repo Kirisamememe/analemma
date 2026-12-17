@@ -1,8 +1,9 @@
-import type { ReactNode, RefObject } from "react";
+import { type ReactNode, type Ref, type RefObject, useState } from "react";
 
 import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
+import { type ImageFilterActions, ImageFilters } from "./filters/image-filters";
 import { useImagePageFocus } from "./hooks/use-image-page-focus";
 import { ConversionWatch } from "./list/conversion-watch";
 import { GalleryImage } from "./list/gallery-image";
@@ -54,15 +55,23 @@ type Props = GalleryOptions & {
   emptyMessage?: EmptyMessage | undefined;
   /** 選べる画像が無いときの focus の戻り先。 */
   fallbackFocus?: RefObject<HTMLButtonElement | null>;
+  /** 一覧の上に置く絞り込みの帯の操作。 */
+  filter?: ImageFilterActions | undefined;
+  /** 帯と一覧を囲む要素の参照。 */
+  rootRef?: Ref<HTMLDivElement> | undefined;
 };
 
-/** 画像の一覧と、続きを読む操作。 */
+const NO_OPTIONS: ImageListOptions = {};
+
+/** 絞り込みの帯と、画像の一覧と、続きを読む操作。 */
 export const ImagesSection = ({
   options,
   scope = WHOLE_LIBRARY,
   emptyMessage,
   onClearFilters,
   fallbackFocus,
+  filter,
+  rootRef,
   imageHref,
   singleChoice,
   renderChoice,
@@ -89,22 +98,45 @@ export const ImagesSection = ({
     query._tag === "Loaded" && query.isPreview === true,
   );
 
+  const [listReady, setListReady] = useState(false);
+
+  if (!listReady && query._tag !== "Loading") setListReady(true);
+
+  const band = filter && (
+    <ImageFilters
+      all={filter.all}
+      options={options ?? NO_OPTIONS}
+      scope={scope}
+      listReady={listReady}
+      onChange={filter.onChange}
+      onClear={filter.onClear}
+    />
+  );
+
   if (query._tag === "Loading") {
-    return <ImageRowsPlaceholder label={t("images.loading")} />;
+    return (
+      <VStack gap={4} ref={rootRef}>
+        {band}
+        <ImageRowsPlaceholder label={t("images.loading")} />
+      </VStack>
+    );
   }
 
   if (query._tag === "Failed") {
     return (
-      <ErrorState
-        isRetrying={query.isRetrying}
-        layout="inline"
-        level={2}
-        onRetry={() => {
-          rememberFocus(0);
-          query.retry();
-        }}
-        title={t("images.loadFailed")}
-      />
+      <VStack gap={4} ref={rootRef}>
+        {band}
+        <ErrorState
+          isRetrying={query.isRetrying}
+          layout="inline"
+          level={2}
+          onRetry={() => {
+            rememberFocus(0);
+            query.retry();
+          }}
+          title={t("images.loadFailed")}
+        />
+      </VStack>
     );
   }
 
@@ -211,9 +243,12 @@ export const ImagesSection = ({
   );
 
   return (
-    <VStack gap={8}>
-      {query.isPreview !== true && <ConversionWatch pages={pages} />}
-      {content}
+    <VStack gap={4} ref={rootRef}>
+      {band}
+      <VStack gap={8}>
+        {query.isPreview !== true && <ConversionWatch pages={pages} />}
+        {content}
+      </VStack>
     </VStack>
   );
 };
