@@ -52,6 +52,7 @@ export const ArticleInfoFields = ({
       onChange();
     },
   });
+
   const cover = t("articles.editor.fields.cover");
 
   return (
