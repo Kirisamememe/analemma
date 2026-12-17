@@ -5,13 +5,13 @@ import { Button } from "@analemma/ui/primitives/button";
 
 import { ArticleCharacterCount } from "./article-character-count";
 import { ArticleSaveStatus } from "./article-save-status";
-import { ArticleUpdateButton } from "./article-update-button";
 import { ArticleInfoFields } from "./info/article-info-fields";
 import { ArticleTagField } from "./info/article-tag-field";
 import { SourceWrapControl } from "./source-wrap-control";
 import { FormatControls } from "./toolbar/format-controls";
 
 import { useAppContext } from "@/api/app-context";
+import { ArticleUpdateButton } from "@/features/articles/article-update-button";
 import { useBodyImageStates } from "@/features/articles/body-images/hooks/use-body-image-states";
 import { useBodyMount } from "@/features/articles/editor/hooks/use-body-mount";
 import { useInfoForm } from "@/features/articles/editor/hooks/use-info-form";

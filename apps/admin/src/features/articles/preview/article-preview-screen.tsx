@@ -12,8 +12,8 @@ import {
   type ServerErrorStore,
   type UncommittedInputStore,
 } from "@/components/forms";
-import { ArticleUpdateButton } from "@/features/articles/editor/article-update-button";
-import { useValueStore } from "@/features/articles/editor/hooks/use-value-store";
+import { ArticleUpdateButton } from "@/features/articles/article-update-button";
+import { useValueStore } from "@/features/articles/hooks/use-value-store";
 import type { ArticleContent } from "@/features/articles/logic/article-content";
 import { toUpdateProblems } from "@/features/articles/logic/update-problems";
 import type { ArticleDetail } from "@/features/articles/queries/article-query";

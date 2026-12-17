@@ -9,8 +9,8 @@ import {
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
 
+import * as updateButtons from "../../article-update-button";
 import * as editorViews from "../article-editor";
-import * as updateButtons from "../article-update-button";
 import { EditArticleSection } from "../edit-article-section";
 import * as infoFields from "../info/article-info-fields";
 

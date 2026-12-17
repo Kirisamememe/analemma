@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { Text } from "@analemma/ui/typography";
 
-import { useValueStore } from "@/features/articles/editor/hooks/use-value-store";
+import { useValueStore } from "@/features/articles/hooks/use-value-store";
 import { ArticleEditorStat } from "@/features/articles/ui/editor/article-editor-stat";
 import type { ValueStore } from "@/features/articles/value-store";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
