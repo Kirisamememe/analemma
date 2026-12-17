@@ -23,6 +23,7 @@ import * as mediaLabel from "../components/images/ui/media-label.stories";
 import * as filterPopover from "../components/list-filters/filter-popover.stories";
 import * as tagFilter from "../components/list-filters/tag-filter.stories";
 import * as countBadge from "../components/list-filters/ui/count-badge.stories";
+import * as filterBandSkeleton from "../components/list-filters/ui/filter-band-skeleton.stories";
 import * as tagRailError from "../components/list-filters/ui/tag-rail/tag-rail-error.stories";
 import * as tagControls from "../components/list-filters/ui/tag-rail/tag-rail.stories";
 import * as patternsPageHeader from "../components/page-header/ui/page-header.stories";
@@ -143,6 +144,8 @@ const MODULES = {
   "ui/primitives/navigation/scroll/scroll-view.stories.tsx":
     primitivesScrollView,
   "components/list-filters/ui/count-badge.stories.ts": countBadge,
+  "components/list-filters/ui/filter-band-skeleton.stories.ts":
+    filterBandSkeleton,
   "components/images/ui/media-label.stories.ts": mediaLabel,
   "components/images/ui/field/image-field-panel.stories.ts": imageFieldPanel,
   "components/forms/form.stories.tsx": componentsForm,

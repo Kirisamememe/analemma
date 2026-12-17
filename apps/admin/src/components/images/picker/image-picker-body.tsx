@@ -1,13 +1,9 @@
 import { type ReactNode, type RefObject, useRef } from "react";
 
-import { VStack } from "@analemma/ui/layout";
-
 import { useImageFilter } from "../filters/hooks/use-image-filter";
-import { ImageFilters } from "../filters/image-filters";
 import { ImagesSection } from "../images-section";
 import type { GalleryOptions } from "../list/gallery-options";
 
-import { isImageFiltered } from "@/components/images/filters/logic/image-filter";
 import { ContentContainer } from "@/components/shell/ui/content-container";
 
 type Props = Pick<GalleryOptions, "singleChoice" | "renderChoice"> & {
@@ -23,25 +19,16 @@ export const ImagePickerBody = ({
 }: Props): ReactNode => {
   const all = useRef<HTMLButtonElement>(null);
   const { options, change, clear } = useImageFilter(all);
-  const onClearFilters = isImageFiltered(options) ? clear : undefined;
 
   return (
     <ContentContainer>
-      <VStack gap={4}>
-        <ImageFilters
-          all={all}
-          options={options}
-          onClear={clear}
-          onChange={change}
-        />
-        <ImagesSection
-          options={options}
-          singleChoice={singleChoice}
-          fallbackFocus={fallbackFocus}
-          renderChoice={renderChoice}
-          onClearFilters={onClearFilters}
-        />
-      </VStack>
+      <ImagesSection
+        options={options}
+        singleChoice={singleChoice}
+        fallbackFocus={fallbackFocus}
+        renderChoice={renderChoice}
+        filter={{ all, onChange: change, onClear: clear }}
+      />
     </ContentContainer>
   );
 };
