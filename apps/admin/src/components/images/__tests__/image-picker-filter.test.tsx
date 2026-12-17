@@ -270,13 +270,13 @@ test("非公開を除く Dialog では、一覧・枚数・タグ・状態の候
 
   await screen.findByRole("button", { name: "すべて", description: "2枚" });
 
-  expect(screen.queryByRole("radio", { name: /波|月夜/v })).toBeNull();
+  expect(screen.queryAllByRole("radio", { name: /波|月夜/v }).length).toBe(0);
   expect(screen.getByRole("radio", { name: /水平線/v })).toBeDefined();
   expect(screen.getByRole("radio", { name: /変換中の空/v })).toBeDefined();
   expect(
     screen.getByRole("button", { name: "海", description: "1枚" }),
   ).toBeDefined();
-  expect(screen.queryByRole("button", { name: "月" })).toBeNull();
+  expect(screen.queryAllByRole("button", { name: "月" }).length).toBe(0);
 
   await user.click(screen.getByRole("button", { name: /^絞り込みの条件/v }));
 
@@ -288,8 +288,8 @@ test("非公開を除く Dialog では、一覧・枚数・タグ・状態の候
     within(conditions).getByRole("checkbox", { name: /公開中/v }),
   ).toBeDefined();
   expect(
-    within(conditions).queryByRole("checkbox", { name: /非公開/v }),
-  ).toBeNull();
+    within(conditions).queryAllByRole("checkbox", { name: /非公開/v }).length,
+  ).toBe(0);
 });
 
 test("非公開を除くと選べる画像が無いとき、公開すれば選べることを知らせる", async () => {

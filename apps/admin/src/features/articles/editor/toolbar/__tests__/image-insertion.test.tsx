@@ -75,6 +75,16 @@ describe("ImageInsertion", () => {
     });
   });
 
+  test("非公開の画像は、候補に出さない", async () => {
+    setUp();
+
+    await screen.findByRole("radio", { name: /夕暮れの稜線/v });
+
+    expect(screen.queryAllByRole("radio", { name: /港の灯り/v }).length).toBe(
+      0,
+    );
+  });
+
   test("キャプションを空のまま挿入できる", async () => {
     const user = userEvent.setup();
     const { inserted, ridgeId } = setUp();

@@ -171,7 +171,7 @@ describe("画像一覧の枚数", () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);
     const { images } = server.client.admin;
-    const { noDate, newest, sameNewer } = await seedLibrary(server);
+    const { noDate, oldest, sameOlder } = await seedLibrary(server);
     const scope = { excludesUnpublished: true };
 
     const listed = (await images.list(scope)).images.map(({ id }) => id);
@@ -182,8 +182,8 @@ describe("画像一覧の枚数", () => {
       (await images.list({ ...scope, statuses: ["unpublished"] })).images,
     ).toEqual([]);
     expect(
-      await images.browseNeighbors({ ...scope, order: "taken", id: newest }),
-    ).toEqual({ previous: null, next: sameNewer });
+      await images.browseNeighbors({ ...scope, order: "taken", id: oldest }),
+    ).toEqual({ previous: sameOlder, next: null });
     expect(await images.counts(scope)).toEqual({
       total: 4,
       untagged: 0,
