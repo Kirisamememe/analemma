@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { useBodyMount } from "../use-body-mount";
 
 import type { BodyMountOptions } from "@/features/articles/editor/create-body-mount";
-import { BODY_IMAGE_STATES } from "@/testing/body-image-states";
+import { BODY_IMAGE_STATES } from "@/testing/body-editor/body-image-states";
 import {
   EMPTY_SELECTION_AND_HISTORY,
   IDLE_FORMAT_COMMANDS,

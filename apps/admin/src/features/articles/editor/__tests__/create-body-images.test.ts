@@ -4,7 +4,7 @@ import { createBodyImages } from "../create-body-images";
 
 import type { StoredImage } from "@/features/articles/body-images/logic/body-image";
 import type { BodyImageMap } from "@/features/articles/editor/logic/body-editor";
-import { BODY_IMAGE_STATES as STATES } from "@/testing/body-image-states";
+import { BODY_IMAGE_STATES as STATES } from "@/testing/body-editor/body-image-states";
 
 const id = (suffix: string): string =>
   `019b0000-0000-7000-8000-00000000000${suffix}`;

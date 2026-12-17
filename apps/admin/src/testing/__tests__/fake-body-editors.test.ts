@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { createFakeBodyEditors } from "../fake-body-editors";
 
-import { BODY_IMAGE_STATES } from "@/testing/body-image-states";
+import { BODY_IMAGE_STATES } from "@/testing/body-editor/body-image-states";
 
 /** 作り物のエディタを1つ開き、変わったことを知らせた回数を数える。 */
 const openOne = (doc: string) => {

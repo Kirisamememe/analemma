@@ -8,7 +8,7 @@ import type {
 } from "@/features/articles/editor/logic/body-editor";
 import type { ArticleFields } from "@/features/articles/logic/article-content";
 import type { ContentSource } from "@/features/articles/saving/create-article-session";
-import { BODY_IMAGE_STATES } from "@/testing/body-image-states";
+import { BODY_IMAGE_STATES } from "@/testing/body-editor/body-image-states";
 
 afterEach(() => {
   document.body.replaceChildren();

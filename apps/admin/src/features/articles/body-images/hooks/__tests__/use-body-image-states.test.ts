@@ -28,7 +28,7 @@ test("状態ごとに違う絵を、状態を伝える alt と、絵のファイ
     const { width, height } = result.current[name];
 
     const file = Bun.file(
-      new URL(`../../pictures/${name}.svg`, import.meta.url),
+      new URL(`../../../../../../pictures/${name}.svg`, import.meta.url),
     );
 
     expect(await file.text()).toContain(

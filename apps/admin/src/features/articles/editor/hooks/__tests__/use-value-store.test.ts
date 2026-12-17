@@ -5,7 +5,7 @@ import { useValueStore } from "../use-value-store";
 
 import { createBodyMount } from "@/features/articles/editor/create-body-mount";
 import type { BodyEditorOptions } from "@/features/articles/editor/logic/body-editor";
-import { BODY_IMAGE_STATES } from "@/testing/body-image-states";
+import { BODY_IMAGE_STATES } from "@/testing/body-editor/body-image-states";
 import {
   EMPTY_SELECTION_AND_HISTORY,
   IDLE_FORMAT_COMMANDS,

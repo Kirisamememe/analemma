@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { toBodyImage } from "../body-image";
 
-import { BODY_IMAGE_STATES as STATES } from "@/testing/body-image-states";
+import { BODY_IMAGE_STATES as STATES } from "@/testing/body-editor/body-image-states";
 
 const sized = (width: number) => ({
   width,

@@ -1,8 +1,8 @@
 import { MISSING_IMAGE } from "@analemma/contract";
 
-import converting from "../pictures/converting.svg";
-import failed from "../pictures/failed.svg";
-import loading from "../pictures/loading.svg";
+import converting from "../../../../../pictures/converting.svg";
+import failed from "../../../../../pictures/failed.svg";
+import loading from "../../../../../pictures/loading.svg";
 
 import type { BodyImageStates } from "@/features/articles/body-images/logic/body-image";
 import { useTranslate } from "@/i18n/use-translate";
