@@ -1,9 +1,9 @@
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, mock, test } from "bun:test";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { z } from "zod";
 
-import { useDeleteArticle } from "../use-delete-article";
+import { type ArticleDeletion, useDeleteArticle } from "../use-delete-article";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
@@ -21,14 +21,16 @@ import { withAppProviders } from "@/testing/hook-wrappers";
 
 afterEach(cleanup);
 
-type Target = {
-  /** 削除する記事か下書きの ID。 */
-  id: string;
-  /** 載っている一覧。 */
-  list: "articles" | "drafts";
+type Target = Pick<ArticleDeletion, "id" | "status"> & {
+  /** 確かめを開いているか。 */
+  readonly isOpen?: boolean;
+  /** 確かめを閉じる関数。 */
+  readonly onClose?: () => void;
 };
 
-const useHarness = ({ id, list }: Target) => {
+const noop = () => undefined;
+
+const useHarness = ({ id, status, isOpen = true, onClose = noop }: Target) => {
   const { api } = useAppContext();
 
   const drafts = useApiQuery({
@@ -41,7 +43,11 @@ const useHarness = ({ id, list }: Target) => {
     load: () => loadArticles(api),
   });
 
-  const deleting = useDeleteArticle({ id, title: "Target", list });
+  const deleting = useDeleteArticle({
+    deletion: { id, title: "Target", status, onBeforeRemove: noop },
+    isOpen,
+    onClose,
+  });
 
   return {
     drafts: drafts._tag === "Loaded" ? drafts.data.drafts : undefined,
@@ -74,7 +80,7 @@ const setUp = async (routes: FakeRoutes) => {
   await app.router.load();
 
   const view = renderHook((target: Target) => useHarness(target), {
-    initialProps: { id: "", list: "articles" },
+    initialProps: { id: "", status: "published" },
     wrapper: withAppProviders(app),
   });
 
@@ -85,9 +91,6 @@ const setUp = async (routes: FakeRoutes) => {
 
   const remove = (target: Target) => {
     view.rerender(target);
-    act(() => {
-      view.result.current.deleting.confirm();
-    });
     act(() => {
       view.result.current.deleting.remove();
     });
@@ -112,7 +115,7 @@ describe("useDeleteArticle", () => {
     const { calls, result, remove } = await setUp(createServer().routes);
     const [first, target] = result.current.articles ?? [];
 
-    remove({ id: target?.id ?? "", list: "articles" });
+    remove({ id: target?.id ?? "", status: "published" });
 
     await waitFor(() => {
       expect(result.current.articles).toHaveLength(1);
@@ -129,7 +132,7 @@ describe("useDeleteArticle", () => {
     const { calls, result, remove } = await setUp(createServer().routes);
     const [target, other] = result.current.drafts ?? [];
 
-    remove({ id: target?.id ?? "", list: "drafts" });
+    remove({ id: target?.id ?? "", status: "draft" });
 
     await waitFor(() => {
       expect(result.current.drafts).toHaveLength(1);
@@ -142,21 +145,10 @@ describe("useDeleteArticle", () => {
     ]);
   });
 
-  test("確かめを開く前や、閉じた後に届いた削除は送らない", async () => {
-    const { calls, result } = await setUp(createServer().routes);
+  test("確かめを開いていない間に届いた削除は送らない", async () => {
+    const { calls, remove } = await setUp(createServer().routes);
 
-    act(() => {
-      result.current.deleting.remove();
-    });
-    act(() => {
-      result.current.deleting.confirm();
-    });
-    act(() => {
-      result.current.deleting.cancel();
-    });
-    act(() => {
-      result.current.deleting.remove();
-    });
+    remove({ id: "", status: "published", isOpen: false });
 
     expect(calls).not.toContain("admin/articles/delete");
   });
@@ -169,7 +161,7 @@ describe("useDeleteArticle", () => {
 
     await backups.save(id, { value: { id }, seen: null });
     await backups.save(otherId, { value: { id: otherId }, seen: null });
-    remove({ id, list: "articles" });
+    remove({ id, status: "published" });
 
     await waitFor(() => {
       expect(result.current.articles).toHaveLength(1);
@@ -182,16 +174,17 @@ describe("useDeleteArticle", () => {
   test("もう無い記事のときは、確かめを閉じ、載っている一覧だけを取り直す", async () => {
     const { routes } = createServer();
     const { calls, result, remove } = await setUp(routes);
+    const onClose = mock<() => void>();
     const id = result.current.articles?.[1]?.id ?? "";
 
     routes["admin/articles/delete"]({ id });
-    remove({ id, list: "articles" });
+    remove({ id, status: "published", onClose });
 
     await waitFor(() => {
       expect(result.current.articles).toHaveLength(1);
     });
 
-    expect(result.current.deleting.isConfirming).toBe(false);
+    expect(onClose).toHaveBeenCalledTimes(1);
     expect(listCalls(calls)).toEqual([
       "admin/articles/drafts",
       "admin/articles/list",

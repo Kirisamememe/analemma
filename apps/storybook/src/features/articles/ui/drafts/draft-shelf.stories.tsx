@@ -5,13 +5,7 @@ import { type ReactNode, useState } from "react";
 
 import { VStack } from "@analemma/ui/layout";
 
-import { useAppContext } from "@/api/app-context";
-import { useApiQuery } from "@/api/server-state/server-state";
-import {
-  DRAFTS_QUERY_KEY,
-  loadDrafts,
-} from "@/features/articles/queries/articles-query";
-import { DraftShelf } from "@/features/articles/ui/drafts/draft-shelf";
+import { DraftsSection } from "@/features/articles/drafts-section";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import {
@@ -23,7 +17,6 @@ import { sampleImage } from "@/testing/sample-images";
 
 const NOTES = { id: "019c0000-0000-7000-8000-0000000000a1", name: "記事" };
 const DAILY = { id: "019c0000-0000-7000-8000-0000000000a2", name: "日常" };
-const PINNED: ReadonlySet<string> = new Set([NOTES.id]);
 
 const DRAFTS: readonly FakeArticleSeed[] = [
   {
@@ -55,37 +48,18 @@ const DRAFTS: readonly FakeArticleSeed[] = [
 type Args = {
   /** 棚に置く下書きの数。 */
   count: 1 | 2 | 3;
-  /** 非公開として保存したときの応答。 */
+  /** 非公開として保存したときと、削除したときの応答。 */
   reply: "saved" | "pending" | "failed";
 };
 
 const hrefOf = (id: string) => `#${id}`;
-
-const Shelf = (): ReactNode => {
-  const { api } = useAppContext();
-
-  const drafts = useApiQuery({
-    key: DRAFTS_QUERY_KEY,
-    load: () => loadDrafts(api),
-  });
-
-  return (
-    drafts._tag === "Loaded" && (
-      <DraftShelf
-        drafts={drafts.data.drafts}
-        hrefOf={hrefOf}
-        pinnedTagIds={PINNED}
-      />
-    )
-  );
-};
 
 const ShelfWhenReady = (): ReactNode => {
   const ready = useRouterState({
     select: (router) => router.matches.length > 0,
   });
 
-  return <VStack>{ready && <Shelf />}</VStack>;
+  return <VStack>{ready && <DraftsSection hrefOf={hrefOf} />}</VStack>;
 };
 
 type Unpublish = NonNullable<FakeRoutes["admin/articles/unpublish"]>;
@@ -96,6 +70,16 @@ const unpublishWith = (reply: Args["reply"], saved: Unpublish): Unpublish => {
   }
 
   return reply === "failed" ? () => failedReply() : saved;
+};
+
+type Deletion = NonNullable<FakeRoutes["admin/articles/delete"]>;
+
+const deletionWith = (reply: Args["reply"], done: Deletion): Deletion => {
+  if (reply === "pending") {
+    return () => pendingReply<FakeReply<"admin/articles/delete">>();
+  }
+
+  return reply === "failed" ? () => failedReply() : done;
 };
 
 const Example = ({ count, reply }: Args): ReactNode => {
@@ -112,6 +96,10 @@ const Example = ({ count, reply }: Args): ReactNode => {
         "admin/articles/unpublish": unpublishWith(
           reply,
           routes["admin/articles/unpublish"],
+        ),
+        "admin/articles/delete": deletionWith(
+          reply,
+          routes["admin/articles/delete"],
         ),
       },
     });

@@ -6,19 +6,17 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, spyOn, test } from "bun:test";
+import { afterEach, describe, expect, mock, spyOn, test } from "bun:test";
 import type { ReactNode } from "react";
 
-import * as cards from "../draft-card";
-import { DraftShelf } from "../draft-shelf";
+import { DraftsSection } from "../drafts-section";
+import * as cards from "../ui/drafts/draft-card";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import {
   ARTICLES_QUERY_KEY,
-  DRAFTS_QUERY_KEY,
   loadArticles,
-  loadDrafts,
 } from "@/features/articles/queries/articles-query";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
@@ -29,7 +27,6 @@ afterEach(cleanup);
 
 const NOTES = { id: "019c0000-0000-7000-8000-0000000000a1", name: "手記" };
 const FILM = { id: "019c0000-0000-7000-8000-0000000000a2", name: "フィルム" };
-const PINNED: ReadonlySet<string> = new Set([NOTES.id]);
 
 const createServer = () =>
   createArticleRoutes({
@@ -53,18 +50,8 @@ const createServer = () =>
 
 const hrefOf = (id: string) => `/articles/${id}`;
 
-type ShelfProps = {
-  /** 固定タグの ID の集合。 */
-  pinnedTagIds?: ReadonlySet<string>;
-};
-
-const Shelf = ({ pinnedTagIds = PINNED }: ShelfProps): ReactNode => {
+const Shelf = (): ReactNode => {
   const { api } = useAppContext();
-
-  const drafts = useApiQuery({
-    key: DRAFTS_QUERY_KEY,
-    load: () => loadDrafts(api),
-  });
 
   const articles = useApiQuery({
     key: ARTICLES_QUERY_KEY,
@@ -73,13 +60,7 @@ const Shelf = ({ pinnedTagIds = PINNED }: ShelfProps): ReactNode => {
 
   return (
     <>
-      {drafts._tag === "Loaded" && (
-        <DraftShelf
-          drafts={drafts.data.drafts}
-          hrefOf={hrefOf}
-          pinnedTagIds={pinnedTagIds}
-        />
-      )}
+      <DraftsSection hrefOf={hrefOf} />
       <ul aria-label="記事">
         {articles._tag === "Loaded" &&
           articles.data.articles.map(({ id, title }) => (
@@ -117,7 +98,7 @@ const articleTitles = () =>
 const articleCalls = (calls: readonly string[]) =>
   calls.filter((path) => path.startsWith("admin/articles")).toSorted();
 
-describe("DraftShelf の削除", () => {
+describe("下書きの棚での削除", () => {
   test("メニューから削除を選ぶと確かめ、削除で下書きを棚から外して知らせる", async () => {
     const { calls, wrapper } = await setUp(createServer().routes);
 
@@ -204,5 +185,27 @@ describe("DraftShelf の削除", () => {
 
     expect(screen.queryByRole("link", { name: "冬至の夜" })).toBeNull();
     expect(rendered()).toBe(others);
+  });
+
+  test("最後の下書きを削除すると、棚を閉じて focus の移し先を呼び、確かめも閉じる", async () => {
+    const onLastRemoved = mock<() => void>();
+
+    const { routes } = createArticleRoutes({
+      articles: [{ title: null, datetime: "2026-12-02T01:24:00Z" }],
+    });
+
+    render(
+      <DraftsSection hrefOf={hrefOf} onLastRemoved={onLastRemoved} />,
+      await setUp(routes),
+    );
+
+    await confirmDelete("無題");
+    await screen.findByText("「無題」を削除しました。");
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    expect(screen.queryByRole("heading", { name: "下書き" })).toBeNull();
+    expect(onLastRemoved).toHaveBeenCalledTimes(1);
   });
 });

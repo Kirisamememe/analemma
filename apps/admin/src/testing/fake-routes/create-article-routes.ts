@@ -165,6 +165,7 @@ export const createArticleRoutes = ({
   pinned = [],
 }: FakeArticleState) => {
   let ticks = 0;
+  let created = seeds.length; // 削除した記事の ID を、次に作る記事に使い回さない
 
   const now = (): string => {
     const moment = new Date(FIRST_MOMENT + ticks * MINUTE).toISOString();
@@ -292,9 +293,12 @@ export const createArticleRoutes = ({
     input: FakeInput<"admin/articles/create">,
   ): ArticleReplies["admin/articles/create"] => {
     const moment = now();
+    const id = idOf(created);
+
+    created += 1;
 
     const summary: Extract<Summary, Record<"status", "draft">> = {
-      id: idOf(articles.length),
+      id,
       slug: input.slug,
       title: input.title,
       datetime: input.datetime,

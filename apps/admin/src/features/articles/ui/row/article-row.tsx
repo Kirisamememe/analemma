@@ -9,13 +9,11 @@ import {
 } from "@analemma/ui/primitives/overlays";
 import { Text } from "@analemma/ui/typography";
 
-import { DeleteArticleDialog } from "../delete-article-dialog";
 import { splitPinnedTags } from "../logic/pinned-tags";
 import { ArticleCover } from "./article-cover";
 import { ArticleDate } from "./article-date";
 import { ArticleTags } from "./article-tags";
 
-import { useDeleteArticle } from "@/features/articles/hooks/use-delete-article";
 import { useToggleArticlePublication } from "@/features/articles/hooks/use-toggle-article-publication";
 import type { ArticleSummary } from "@/features/articles/queries/articles-query";
 import { useTranslate } from "@/i18n/use-translate";
@@ -41,8 +39,8 @@ type Props = {
   register?: (id: string, handle: ArticleRowHandle | null) => void;
   /** 公開状態を変える直前に呼ぶ関数(完了後に focus を戻す関数を返す)。 */
   onBeforeChange?: (id: string) => (() => void) | undefined;
-  /** 削除した行を一覧から外す直前に呼ぶ関数。 */
-  onBeforeDelete?: (id: string) => void;
+  /** 行の記事を削除してよいか確かめる関数。 */
+  onDelete: (article: ArticleSummary) => void;
 };
 
 const ArticleRowContent = ({
@@ -52,7 +50,7 @@ const ArticleRowContent = ({
   pinnedTagIds,
   register,
   onBeforeChange,
-  onBeforeDelete,
+  onDelete,
 }: Props): ReactNode => {
   const t = useTranslate();
   const linkRef = useRef<HTMLAnchorElement>(null);
@@ -65,15 +63,6 @@ const ArticleRowContent = ({
     title,
     published,
     onBeforeChange: () => onBeforeChange?.(article.id),
-  });
-
-  const deleting = useDeleteArticle({
-    id: article.id,
-    title,
-    list: "articles",
-    onBeforeRemove: () => {
-      onBeforeDelete?.(article.id);
-    },
   });
 
   const registerRow = (row: HTMLElement | null) => {
@@ -101,7 +90,7 @@ const ArticleRowContent = ({
   ];
 
   const act = (action: "toggle" | "delete") => {
-    if (action === "delete") deleting.confirm();
+    if (action === "delete") onDelete(article);
     else publication.toggle();
   };
 
@@ -155,19 +144,11 @@ const ArticleRowContent = ({
       </VStack>
       <ActionMenu
         className="relative shrink-0"
-        isPending={publication.isPending || deleting.isPending}
+        isPending={publication.isPending}
         items={actions}
         label={t("articles.actions", { title })}
         pendingLabel={t("ui.pending")}
         onAction={act}
-      />
-      <DeleteArticleDialog
-        isOpen={deleting.isConfirming}
-        isPending={deleting.isPending}
-        status={article.status}
-        title={title}
-        onCancel={deleting.cancel}
-        onDelete={deleting.remove}
       />
     </HStack>
   );

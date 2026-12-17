@@ -5,6 +5,10 @@ import { Button } from "@analemma/ui/primitives/button";
 import { Dialog } from "@analemma/ui/primitives/overlays";
 import { Text } from "@analemma/ui/typography";
 
+import {
+  type ArticleDeletion,
+  useDeleteArticle,
+} from "@/features/articles/hooks/use-delete-article";
 import { useTranslate } from "@/i18n/use-translate";
 
 const DESCRIPTIONS = {
@@ -14,31 +18,28 @@ const DESCRIPTIONS = {
 } as const;
 
 type Props = {
-  /** 確かめるときに見せるタイトル。 */
-  title: string;
-  /** 削除するものの状態(公開中は、公開サイトからも消えることを知らせる)。 */
-  status: keyof typeof DESCRIPTIONS;
   /** 開いているか。 */
   isOpen: boolean;
-  /** 削除を送っているか。 */
-  isPending: boolean;
-  /** 削除せずに閉じる操作。 */
-  onCancel: () => void;
-  /** 削除する操作。 */
-  onDelete: () => void;
+  /** 削除する記事か下書き。 */
+  deletion: ArticleDeletion;
+  /** 閉じる関数。 */
+  onClose: () => void;
 };
 
-/** タイトルを見せて、記事か下書きを削除してよいか確かめる Dialog。 */
+/** タイトルを見せて確かめてから、記事か下書きを削除する Dialog。 */
 export const DeleteArticleDialog = ({
-  title,
-  status,
   isOpen,
-  isPending,
-  onCancel,
-  onDelete,
+  deletion,
+  onClose,
 }: Props): ReactNode => {
   const t = useTranslate();
   const descriptionId = useId();
+
+  const { isPending, remove, cancel } = useDeleteArticle({
+    deletion,
+    isOpen,
+    onClose,
+  });
 
   return (
     <Dialog
@@ -46,20 +47,20 @@ export const DeleteArticleDialog = ({
       isOpen={isOpen}
       isPending={isPending}
       onOpenChange={(open) => {
-        if (!open) onCancel();
+        if (!open) cancel();
       }}
-      title={t("articles.deleteTitle", { title })}
+      title={t("articles.deleteTitle", { title: deletion.title })}
     >
-      <Text id={descriptionId}>{t(DESCRIPTIONS[status])}</Text>
+      <Text id={descriptionId}>{t(DESCRIPTIONS[deletion.status])}</Text>
       <HStack gap={2} justify="end">
-        <Button isDisabled={isPending} onPress={onCancel}>
+        <Button isDisabled={isPending} onPress={cancel}>
           {t("articles.cancel")}
         </Button>
         <Button
           isPending={isPending}
           pendingLabel={t("ui.pending")}
           tone="danger"
-          onPress={onDelete}
+          onPress={remove}
         >
           {t("articles.delete")}
         </Button>

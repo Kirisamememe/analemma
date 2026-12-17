@@ -34,6 +34,8 @@ type Props = {
   hrefOf: (id: string) => string;
   /** 固定タグの ID の集合。 */
   pinnedTagIds: ReadonlySet<string>;
+  /** 下書きを削除してよいか確かめる関数(棚から外す直前に呼ぶ関数も渡す)。 */
+  onDelete: (draft: DraftSummary, onBeforeRemove: () => void) => void;
   /** 最後の下書きが外れたときに focus を移す関数。 */
   onLastRemoved?: () => void;
 };
@@ -43,6 +45,7 @@ export const DraftShelf = ({
   drafts,
   hrefOf,
   pinnedTagIds,
+  onDelete,
   onLastRemoved,
 }: Props): ReactNode => {
   const t = useTranslate();
@@ -122,6 +125,12 @@ export const DraftShelf = ({
     deleted.current = { id: draftId, neighbor: neighborOf(current) };
   };
 
+  const askDelete = (draft: DraftSummary) => {
+    onDelete(draft, () => {
+      focusAfterDelete(draft.id);
+    });
+  };
+
   return (
     <VStack aria-labelledby={id} as="section" gap={3}>
       <ListHeading
@@ -140,8 +149,8 @@ export const DraftShelf = ({
             pinnedTagIds={pinnedTagIds}
             register={register}
             wide={columns === "one"}
-            onBeforeDelete={focusAfterDelete}
             onBeforeRemove={focusAfterRemove}
+            onDelete={askDelete}
           />
         ))}
       </Grid>

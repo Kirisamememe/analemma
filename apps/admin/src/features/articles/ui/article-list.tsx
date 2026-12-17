@@ -42,6 +42,8 @@ type Props = {
   filtered: boolean;
   /** 絞り込みを解除して、すべての記事を出す操作。 */
   onShowAll: () => void;
+  /** 記事を削除してよいか確かめる関数(一覧から外す直前に呼ぶ関数も渡す)。 */
+  onDelete: (article: ArticleSummary, onBeforeRemove: () => void) => void;
   /** 最後の行が外れたときに focus を移す関数。 */
   onLastRemoved?: () => void;
 };
@@ -54,6 +56,7 @@ export const ArticleList = ({
   pinnedTagIds,
   filtered,
   onShowAll,
+  onDelete,
   onLastRemoved,
 }: Props): ReactNode => {
   const t = useTranslate();
@@ -110,6 +113,12 @@ export const ArticleList = ({
     if (current === undefined) return;
 
     deleted.current = { id: articleId, neighbor: neighborOf(current) };
+  };
+
+  const askDelete = (article: ArticleSummary) => {
+    onDelete(article, () => {
+      focusAfterDelete(article.id);
+    });
   };
 
   const prepareFocus = (articleId: string): (() => void) | undefined => {
@@ -183,7 +192,7 @@ export const ArticleList = ({
               pinnedTagIds={pinnedTagIds}
               register={register}
               onBeforeChange={prepareFocus}
-              onBeforeDelete={focusAfterDelete}
+              onDelete={askDelete}
             />
           ))}
         </YearSection>
