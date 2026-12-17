@@ -58,6 +58,7 @@ const PUBLISHED: FakeArticleSeed = {
 const routesWith =
   (article: FakeArticleSeed, overrides: FakeRoutes = {}): (() => FakeRoutes) =>
   () => ({
+    ...createImageRoutes(SAMPLE_IMAGES).routes,
     ...createArticleRoutes({ articles: [article] }).routes,
     ...overrides,
   });
@@ -81,19 +82,45 @@ type Story = StoryObj<typeof meta>;
 /** 書きかけを server に保存する下書き。 */
 export const Draft: Story = {};
 
-/** 記事情報の欄を開いた下書き。 */
-export const InfoOpen: Story = {
-  /** 操作の段の右の端のボタンで、記事情報の欄を開く。 */
-  play: async ({ canvasElement }) => {
-    const { translation } =
-      RESOURCES[toLocale(canvasElement.ownerDocument.documentElement.lang)];
+/** 操作の段の右の端のボタンで、記事情報の欄を開く。 */
+const openInfo: NonNullable<Story["play"]> = async ({ canvasElement }) => {
+  const { translation } =
+    RESOURCES[toLocale(canvasElement.ownerDocument.documentElement.lang)];
 
-    (
-      await within(canvasElement).findByRole("button", {
-        name: translation["articles.editor.info"],
-      })
-    ).click();
+  (
+    await within(canvasElement).findByRole("button", {
+      name: translation["articles.editor.info"],
+    })
+  ).click();
+};
+
+/** 記事情報の欄を開いた下書き。 */
+export const InfoOpen: Story = { play: openInfo };
+
+/** カバーの画像を選んである下書きの、記事情報の欄。 */
+export const InfoWithCover: Story = {
+  args: {
+    /** 画像の一覧と、その1枚をカバーにした下書きを、作り物の server に置く。 */
+    createRoutes: () => {
+      const images = createImageRoutes(SAMPLE_IMAGES);
+      const [image] = images.images();
+
+      const cover =
+        image === undefined
+          ? null
+          : {
+              id: image.id,
+              alt: image.alt,
+              deliveryImages: image.deliveryImages,
+            };
+
+      return {
+        ...images.routes,
+        ...createArticleRoutes({ articles: [{ ...DRAFT, cover }] }).routes,
+      };
+    },
   },
+  play: openInfo,
 };
 
 const MISSING_IMAGE_ID = "019b0000-0000-7000-8000-0000000000ff";

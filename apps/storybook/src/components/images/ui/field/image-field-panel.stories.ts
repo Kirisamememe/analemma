@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 
-import { resolveImageFieldState } from "@/features/page-modules/editor/logic/resolve-image-field-state";
+import { resolveImageFieldState } from "@/components/images/logic/resolve-image-field-state";
 import {
   ImageFieldPanel,
   type ImageFieldState,
-} from "@/features/page-modules/ui/image-field-panel";
+} from "@/components/images/ui/field/image-field-panel";
 import type { AdminImage } from "@/queries/image-query";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { SAMPLE_IMAGES } from "@/testing/sample-images";
@@ -23,7 +23,7 @@ const fromImage = (target: AdminImage | undefined): ImageFieldState =>
       });
 
 const meta = {
-  title: "features/page-modules/ImageFieldPanel",
+  title: "components/images/ImageFieldPanel",
   component: ImageFieldPanel,
   parameters: { stage: "fill" },
   args: {

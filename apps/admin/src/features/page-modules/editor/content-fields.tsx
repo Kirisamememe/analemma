@@ -9,8 +9,8 @@ import {
 
 import { Branch } from "../ui/branch";
 import { BoundContentGroup } from "./bound-content-group";
+import { ContentImageField } from "./content-image-field";
 import type { EditorField, EditorForm } from "./hooks/use-editor-form";
-import { ImageField } from "./image-field";
 import { RepeatField } from "./repeat/repeat-field";
 
 import { createFieldGuide } from "@/components/forms/logic/field-guide";
@@ -72,7 +72,7 @@ const drawInput = (
       );
     case "image":
       return (
-        <ImageField
+        <ContentImageField
           name={name}
           label={label}
           required={required}

@@ -1,28 +1,25 @@
 import { type ReactNode, useId } from "react";
 
-import { ImageFieldPanel } from "../ui/image-field-panel";
+import { useImage } from "./hooks/use-image";
 import { type ImageFieldInput, useImageField } from "./hooks/use-image-field";
+import { ImagePicker } from "./image-picker";
 import { resolveImageFieldState } from "./logic/resolve-image-field-state";
-
-import { useServerError } from "@/components/forms";
-import { useImage } from "@/components/images/hooks/use-image";
-import { ImagePicker } from "@/components/images/image-picker";
+import { ImageFieldPanel } from "./ui/field/image-field-panel";
 
 type Props = ImageFieldInput & {
-  /** 誤りを購読する項目の場所。 */
-  name: string;
   /** 項目のラベル。 */
   label: string;
   /** 必須の項目か。 */
   required: boolean;
   /** 操作する項目と、そこまでの group や repeat の要素名。 */
   target: string;
+  /** 入力エラーの文言。 */
+  error?: string | undefined;
 };
 
-/** ページモジュールで画像を1枚選ぶ項目。 */
+/** 画像を1枚選ぶ・差し替える・外す項目。 */
 export const ImageField = (props: Props): ReactNode => {
-  const { name, label, required, target, value } = props;
-  const error = useServerError(name);
+  const { label, required, target, error, value } = props;
 
   const { open, trigger, retryRef, choose, remove, confirm, close } =
     useImageField(props);

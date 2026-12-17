@@ -1,4 +1,4 @@
-import type { ImageFieldState } from "../../ui/image-field-panel";
+import type { ImageFieldState } from "../ui/field/image-field-panel";
 
 import type { ApiQueryResult } from "@/api/server-state/server-state";
 import { toSrcSet } from "@/components/images/logic/delivery-image";

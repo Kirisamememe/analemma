@@ -9,6 +9,7 @@ import {
 import type { useInfoForm } from "./hooks/use-info-form";
 
 import { createFieldGuide } from "@/components/forms/logic/field-guide";
+import { ImageField } from "@/components/images/image-field";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 /** 記事情報の項目に渡す値。 */
@@ -21,7 +22,7 @@ type Props = {
   onTitleChange: (title: string) => void;
 };
 
-/** 記事情報の欄に並べる、タイトル・slug・概要の入力欄。 */
+/** 記事情報の欄に並べる、カバー・タイトル・slug・日時・概要の入力欄。 */
 export const ArticleInfoFields = ({
   form,
   onChange,
@@ -30,9 +31,21 @@ export const ArticleInfoFields = ({
   const t = useTranslate();
   const guide = createFieldGuide(t, useLocale());
   const changed = { onChange };
+  const cover = t("articles.editor.fields.cover");
 
   return (
     <form.AppForm>
+      <form.AppField listeners={changed} name="coverImageId">
+        {(field) => (
+          <ImageField
+            label={cover}
+            required={false}
+            target={cover}
+            value={field.state.value}
+            onChange={field.handleChange}
+          />
+        )}
+      </form.AppField>
       <form.AppField
         name="title"
         listeners={{

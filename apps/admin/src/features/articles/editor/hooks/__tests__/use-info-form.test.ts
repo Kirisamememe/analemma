@@ -7,6 +7,8 @@ import type { ArticleContent } from "@/features/articles/logic/article-content";
 
 afterEach(cleanup);
 
+const IMAGE_ID = "019c0000-0000-7000-8000-000000000001";
+
 const ARTICLE: ArticleContent = {
   slug: "winter-morning",
   title: "冬の朝",
@@ -16,13 +18,14 @@ const ARTICLE: ArticleContent = {
   body: "# 冬の朝\n\n書き始め",
 };
 
-test("開いた記事の値を欄に入れ、まだ欄の無い項目と合わせて読む", () => {
+test("開いた記事の値を欄に入れ、欄の値をそのまま読む", () => {
   const { result } = renderHook(() => useInfoForm(ARTICLE));
 
   expect(result.current.form.state.values).toEqual({
     title: "冬の朝",
     slug: "winter-morning",
     datetime: "2026-12-08T00:00:00.000Z",
+    coverImageId: null,
     summary: "",
   });
 
@@ -44,6 +47,16 @@ test("本文の H1 から書いたタイトルを、欄の値にする", () => {
 
   expect(result.current.form.state.values.title).toBe("冬の夜");
   expect(result.current.fields.read().title).toBe("冬の夜");
+});
+
+test("選んだカバーの画像を、欄の値として読む", () => {
+  const { result } = renderHook(() => useInfoForm(ARTICLE));
+
+  act(() => {
+    result.current.form.setFieldValue("coverImageId", IMAGE_ID);
+  });
+
+  expect(result.current.fields.read().coverImageId).toBe(IMAGE_ID);
 });
 
 test("記事を読み直しても、欄に打った値を開いたときの値に戻さない", () => {
