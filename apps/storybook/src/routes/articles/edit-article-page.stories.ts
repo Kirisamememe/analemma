@@ -192,18 +192,13 @@ export const InfoWithTags: Story = {
 
 const MISSING_IMAGE_ID = "019b0000-0000-7000-8000-0000000000ff";
 
-/** 本文に、公開の画像・非公開の画像・消えた画像・ID を打ち間違えた画像・変換中の画像を書いた下書き。 */
+/** 本文に、公開の画像・非公開の画像・消えた画像・ID を打ち間違えた画像を書いた下書き。 */
 export const WithImages: Story = {
   args: {
     /** 作り物の server に置いた画像の ID で、本文を作る。 */
     createRoutes: () => {
-      const library = createImageRoutes([
-        ...SAMPLE_IMAGES,
-        { title: "変換中の画像", status: "processing" },
-      ]);
-
+      const library = createImageRoutes(SAMPLE_IMAGES);
       const [ridge, , harbor] = library.images();
-      const converting = library.images().at(-1);
 
       const body = [
         "# 冬の朝に、フィルムを1本",
@@ -216,8 +211,6 @@ export const WithImages: Story = {
         "キャプションは残る。ID を打ち間違えても同じ。",
         `::image[峠の茶屋。画像は消した]{#${MISSING_IMAGE_ID}}`,
         "::image[打ち間違えた画像]{#harbor-2026}",
-        "変換中の画像は、書いた文字のまま出る。",
-        `::image[変換を待つ1枚]{#${converting?.id ?? ""}}`,
         "",
       ].join("\n\n");
 
@@ -226,6 +219,86 @@ export const WithImages: Story = {
         ...createArticleRoutes({ articles: [{ ...DRAFT, body }] }).routes,
       };
     },
+  },
+};
+
+const CONVERSION_MS = 8000;
+
+/** 変換中のまま・開いて8秒後に変換が終わる・変換できなかった・消えた画像を書いた下書き。 */
+export const ImageStates: Story = {
+  args: {
+    /** 作り物の server に変換中の画像を置き、8秒後に1枚だけ変換を終えたことにする。 */
+    createRoutes: () => {
+      const [finished] = SAMPLE_IMAGES;
+
+      const library = createImageRoutes([
+        { title: "変換中の画像", status: "processing" },
+        { ...finished },
+        { title: "変換できなかった画像", status: "unreadable" },
+      ]);
+
+      const [converting, settling, failed] = library.images();
+      const getMany = library.routes["admin/images/getMany"];
+      const openedAt = Date.now();
+
+      const body = [
+        "# 現像を待つ間に",
+        "変換中の画像には、輪の回る絵が出る。",
+        `::image[変換を待つ1枚]{#${converting?.id ?? ""}}`,
+        "次の画像は、開いて8秒後に変換が終わり、本物に替わる。",
+        `::image[もうすぐ届く、峠の夕暮れ]{#${settling?.id ?? ""}}`,
+        "変換できなかった画像と、消えた画像。",
+        `::image[読めなかった1枚]{#${failed?.id ?? ""}}`,
+        `::image[消した1枚]{#${MISSING_IMAGE_ID}}`,
+        "ID の無い画像は、書いた文字のまま出る。",
+        "::image[ID を書き忘れた1枚]",
+        "",
+      ].join("\n\n");
+
+      return {
+        ...library.routes,
+        ...createArticleRoutes({ articles: [{ ...DRAFT, body }] }).routes,
+        "admin/images/getMany": (input) => {
+          const reply = getMany(input);
+          const isConverted = Date.now() - openedAt > CONVERSION_MS;
+
+          if (!("output" in reply) || isConverted) return reply;
+
+          const images = reply.output.images.filter(
+            ({ id }) => id !== settling?.id,
+          );
+
+          if (settling && input.ids.includes(settling.id)) {
+            images.push({
+              ...settling,
+              status: "processing",
+              deliveryImages: [],
+            });
+          }
+
+          return { output: { images } };
+        },
+      };
+    },
+  },
+};
+
+/** 本文の画像を読んでいる間の下書き(応答が届かない)。 */
+export const ImagesLoading: Story = {
+  args: {
+    /** 画像を読む応答だけを、届かないままにする。 */
+    createRoutes: () => ({
+      ...createArticleRoutes({
+        articles: [
+          {
+            ...DRAFT,
+            body: `# 読み込みを待つ間に\n\n::image[灰色の面だけが出る]{#${MISSING_IMAGE_ID}}\n`,
+          },
+        ],
+      }).routes,
+      "admin/images/getMany": () =>
+        pendingReply<FakeReply<"admin/images/getMany">>(),
+    }),
   },
 };
 
