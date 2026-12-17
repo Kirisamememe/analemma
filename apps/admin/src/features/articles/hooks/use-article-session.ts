@@ -6,8 +6,12 @@ import {
   type ArticleDetail,
   articleQueryKey,
 } from "@/features/articles/queries/article-query";
-import { DRAFTS_QUERY_KEY } from "@/features/articles/queries/articles-query";
+import {
+  ARTICLES_QUERY_KEY,
+  DRAFTS_QUERY_KEY,
+} from "@/features/articles/queries/articles-query";
 import { saveDraft } from "@/features/articles/queries/save-draft";
+import { updateArticle } from "@/features/articles/queries/update-article";
 import { ARTICLE_BACKUPS } from "@/features/articles/saving/article-backup";
 import {
   type ArticleSession,
@@ -54,6 +58,19 @@ export const useArticleSession = (
           value: { ...content, id, updatedAt: basedOn },
           seen,
         }),
+      updateArticle: async (content, baseUpdatedAt) => {
+        const result = await updateArticle(api, {
+          id,
+          ...content,
+          baseUpdatedAt,
+        });
+
+        if (result._tag === "Saved") void refresh(ARTICLES_QUERY_KEY); // 一覧へ戻ったときに、書き換える前の記事を出さない
+
+        return result;
+      },
+      removeBackup: async (seen) =>
+        (await backups.removeSeen(id, seen))._tag === "Removed",
       onLeftDraft: () => {
         void refresh(articleQueryKey(id));
       },

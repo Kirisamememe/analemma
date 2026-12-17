@@ -3,7 +3,7 @@ import { type ReactNode, type RefObject, useSyncExternalStore } from "react";
 import { focusFirstInvalidField } from "@analemma/ui/primitives/form-fields";
 import { RefAnchor } from "@analemma/ui/primitives/ref-anchor";
 
-import type { ServerErrorStore } from "./hooks/server-error-context";
+import type { ServerErrorStore } from "../hooks/server-error-context";
 
 type Props = {
   /** server が断った誤りを購読する store。 */

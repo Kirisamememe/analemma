@@ -3,8 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, spyOn, test } from "bun:test";
 
 import * as editorViews from "../article-editor";
-import * as infoFields from "../article-info-fields";
 import { EditArticleSection } from "../edit-article-section";
+import * as infoFields from "../info/article-info-fields";
 
 import * as sessions from "@/features/articles/hooks/use-article-session";
 import * as infoPanels from "@/features/articles/ui/editor/article-info-panel";

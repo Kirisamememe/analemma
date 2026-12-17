@@ -1,0 +1,32 @@
+import type { UpdateOutcome } from "@/features/articles/saving/create-article-session";
+
+/** 記事情報の欄に出す誤りの訳のキー。 */
+type ProblemKey =
+  | "articles.editor.problem.slug"
+  | "articles.editor.problem.title"
+  | "articles.editor.problem.datetime"
+  | "articles.editor.problem.slugTaken";
+
+/** 記事情報の欄の名前ごとの、誤りの訳のキー。 */
+export type UpdateProblems = Readonly<Record<string, ProblemKey>>;
+
+const INCOMPLETE = {
+  slug: "articles.editor.problem.slug",
+  title: "articles.editor.problem.title",
+  datetime: "articles.editor.problem.datetime",
+} as const;
+
+/** 「更新」の結果から、記事情報の欄に出す誤りを取り出す(欄の誤りで止まったのでなければ undefined)。 */
+export const toUpdateProblems = (
+  outcome: UpdateOutcome,
+): UpdateProblems | undefined => {
+  if (outcome._tag === "SlugTaken") {
+    return { slug: "articles.editor.problem.slugTaken" };
+  }
+
+  if (outcome._tag !== "Incomplete") return undefined;
+
+  return Object.fromEntries(
+    outcome.fields.map((field) => [field, INCOMPLETE[field]]),
+  );
+};

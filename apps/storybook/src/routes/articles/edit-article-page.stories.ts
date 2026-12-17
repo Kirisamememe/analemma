@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { within } from "storybook/test";
+import { userEvent, waitFor, within } from "storybook/test";
 
 import { ARTICLE_BACKUPS } from "@/features/articles/saving/article-backup";
 import { toLocale } from "@/i18n/locales";
@@ -62,6 +62,48 @@ const routesWith =
     ...createArticleRoutes({ articles: [article] }).routes,
     ...overrides,
   });
+
+/** 記事情報の欄を開き、概要を書き足す。 */
+const writeSummary = async (canvasElement: HTMLElement) => {
+  const { translation } =
+    RESOURCES[toLocale(canvasElement.ownerDocument.documentElement.lang)];
+
+  const screen = within(canvasElement.ownerDocument.body);
+
+  (
+    await screen.findByRole("button", {
+      name: translation["articles.editor.info"],
+    })
+  ).click();
+
+  await userEvent.type(
+    await screen.findByRole("textbox", {
+      name: new RegExp(translation["articles.editor.fields.summary"], "v"),
+    }),
+    "霜の朝",
+  );
+
+  return { screen, translation };
+};
+
+/** 記事情報の欄で概要を書き足し、シートなら閉じてから、上段の「更新」を押す。 */
+const pressUpdate = async (canvasElement: HTMLElement): Promise<void> => {
+  const { screen, translation } = await writeSummary(canvasElement);
+
+  screen
+    .queryByRole("button", { name: translation["articles.editor.closeInfo"] })
+    ?.click(); // 狭い幅では、シートを閉じないと上段の操作を押せない
+
+  await waitFor(() => {
+    if (screen.queryByRole("dialog") !== null) {
+      throw new Error("閉じている途中");
+    }
+  });
+
+  screen
+    .getByRole("button", { name: translation["articles.editor.update"] })
+    .click();
+};
 
 const meta = {
   title: "screens/ArticleEditor",
@@ -203,6 +245,52 @@ export const Restored: Story = {
       });
     },
   },
+};
+
+/** 書きかけの slug がほかの記事と重なっていて、「更新」を断られた公開中の記事。 */
+export const UpdateRefused: Story = {
+  args: {
+    createRoutes: routesWith(PUBLISHED, {
+      "admin/articles/update": () => ({ error: "SLUG_TAKEN" }),
+    }),
+  },
+  /** 上段の「更新」を押す。 */
+  play: ({ canvasElement }) => pressUpdate(canvasElement),
+};
+
+/** 日時の年を消した途中で「更新」を押し、送らずに止まった、公開中の記事(広い幅で見る)。 */
+export const UpdateWithPartialDatetime: Story = {
+  args: { createRoutes: routesWith(PUBLISHED) },
+  /** 記事情報の欄で概要を書き足し、日時の年を消してから「更新」を押す。 */
+  play: async ({ canvasElement }) => {
+    const { screen, translation } = await writeSummary(canvasElement);
+    const [year] = screen.getAllByRole("spinbutton");
+
+    if (year === undefined) throw new Error("日時の欄が無い");
+
+    await userEvent.click(year);
+    await userEvent.keyboard("{Backspace>5/}");
+
+    if (screen.queryByRole("dialog") === null) {
+      await userEvent.click(
+        screen.getByRole("button", {
+          name: translation["articles.editor.update"],
+        }),
+      ); // 狭い幅では、シートが上段を覆うので押せない
+    }
+  },
+};
+
+/** 「更新」を送っている間の、公開中の記事。 */
+export const Updating: Story = {
+  args: {
+    createRoutes: routesWith(PUBLISHED, {
+      "admin/articles/update": () =>
+        pendingReply<FakeReply<"admin/articles/update">>(),
+    }),
+  },
+  /** 上段の「更新」を押す。 */
+  play: ({ canvasElement }) => pressUpdate(canvasElement),
 };
 
 /** 下書きを保存できない server につないだ画面。 */

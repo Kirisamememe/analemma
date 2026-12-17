@@ -588,6 +588,17 @@ export const en = {
     "Couldn't save in this browser. It will try again on your next change.",
   "articles.editor.notSaved": "Couldn't save",
   "articles.editor.notBackedUp": "Couldn't save in this browser",
+  "articles.editor.update": "Update",
+  "articles.editor.updating": "Updating",
+  "articles.editor.updated": "Article updated.",
+  "articles.editor.updateFailed":
+    "Couldn't update the article. Please try again.",
+  "articles.editor.problem.title": "Enter a title.",
+  "articles.editor.problem.slug":
+    "Enter a slug using lowercase letters, numbers, and hyphens.",
+  "articles.editor.problem.datetime": "Enter a date and time.",
+  "articles.editor.problem.slugTaken":
+    "Another article already uses this slug.",
   "articles.editor.wrap": "Wrap source lines",
   "articles.editor.unwrap": "Stop wrapping source lines",
   "articles.editor.characters": "{{length}} chars",

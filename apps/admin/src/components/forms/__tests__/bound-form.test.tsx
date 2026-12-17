@@ -6,7 +6,7 @@ import { Profiler, type ReactNode } from "react";
 import { Button } from "@analemma/ui/primitives/button";
 import * as uiForm from "@analemma/ui/primitives/form";
 
-import * as serverErrorFocus from "../server-error-focus";
+import * as serverErrorFocus from "../server-errors/server-error-focus";
 
 import {
   type UncommittedInputStore,
