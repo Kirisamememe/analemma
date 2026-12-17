@@ -41,6 +41,8 @@ import * as patternsErrorState from "../components/states/ui/error-state.stories
 import * as patternsLoadingState from "../components/states/ui/loading-state.stories";
 import * as patternsStatePanel from "../components/states/ui/state-panel.stories";
 import * as tagSearchField from "../components/tags/tag-search-field.stories";
+import * as assignedTag from "../components/tags/ui/assigned-tag.stories";
+import * as imageTagPopoverBody from "../components/tags/ui/tag-popover-body.stories";
 import * as tagSuggestions from "../components/tags/ui/tag-suggestion.stories";
 import * as articleList from "../features/articles/ui/article-list.stories";
 import * as draftShelf from "../features/articles/ui/drafts/draft-shelf.stories";
@@ -49,8 +51,6 @@ import * as featuresDeployTokensTokenValue from "../features/deploy-tokens/ui/to
 import * as featuresImagesImageDetail from "../features/images/detail/image-detail.stories";
 import * as featuresImagesColumnInfoList from "../features/images/ui/info/column-info-list.stories";
 import * as featuresImagesStackedInfoList from "../features/images/ui/info/stacked-info-list.stories";
-import * as assignedTag from "../features/images/ui/tags/assigned-tag.stories";
-import * as imageTagPopoverBody from "../features/images/ui/tags/image-tag-popover-body.stories";
 import * as featuresImagesImageCarousel from "../features/images/ui/upload/image-carousel.stories";
 import * as UploadImageStatusStories from "../features/images/ui/upload/upload-image-status.stories";
 import * as featuresImagesUploadNotice from "../features/images/ui/upload/upload-notice.stories";
@@ -138,9 +138,8 @@ const MODULES = {
   "components/tags/tag-search-field.stories.tsx": tagSearchField,
   "features/tags/dialogs/unpin-blocked-dialog.stories.tsx": unpinBlockedDialog,
   "routes/tags/tags-page.stories.ts": routesTagsPage,
-  "features/images/ui/tags/assigned-tag.stories.ts": assignedTag,
-  "features/images/ui/tags/image-tag-popover-body.stories.tsx":
-    imageTagPopoverBody,
+  "components/tags/ui/assigned-tag.stories.ts": assignedTag,
+  "components/tags/ui/tag-popover-body.stories.tsx": imageTagPopoverBody,
   "ui/primitives/navigation/scroll/scroll-view.stories.tsx":
     primitivesScrollView,
   "components/list-filters/ui/count-badge.stories.ts": countBadge,

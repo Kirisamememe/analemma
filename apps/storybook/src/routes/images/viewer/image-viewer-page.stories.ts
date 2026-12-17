@@ -46,7 +46,7 @@ export const WithTags: Story = {
       RESOURCES[toLocale(ownerDocument.documentElement.lang)].translation;
 
     (
-      await canvas.findByRole("button", { name: text["imageTagEditor.add"] })
+      await canvas.findByRole("button", { name: text["tagEditor.add"] })
     ).click();
     await within(ownerDocument.body).findByRole("textbox", {
       name: text["tagSearch.label"],

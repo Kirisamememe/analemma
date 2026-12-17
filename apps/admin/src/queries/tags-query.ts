@@ -5,6 +5,9 @@ import type { useApiCache } from "@/api/server-state/server-state";
 /** 固定タグかどうかと、画像の使用枚数を持つタグ。 */
 export type Tag = ApiOutputs["admin"]["tags"]["list"]["tags"][number];
 
+/** 画像や記事に付けるタグ。 */
+export type AttachedTag = Pick<Tag, "id" | "name">;
+
 /** タグの一覧の query キー。 */
 export const tagsQueryKey = () => ["admin", "tags", "list"] as const;
 

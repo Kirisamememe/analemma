@@ -1,4 +1,4 @@
-import type { AttachedTag } from "@/features/images/tags/queries/change-image-tag";
+import type { AttachedTag } from "@/queries/tags-query";
 
 /** タグの編集前後の差と、前の保存の成否が分からなかったタグ。 */
 type Selection = {

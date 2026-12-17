@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { AssignedTag } from "@/features/images/ui/tags/assigned-tag";
+import { AssignedTag } from "@/components/tags/ui/assigned-tag";
 
 const meta = {
-  title: "features/images/AssignedTag",
+  title: "components/tags/AssignedTag",
   component: AssignedTag,
   args: {
     name: "朝の散歩",

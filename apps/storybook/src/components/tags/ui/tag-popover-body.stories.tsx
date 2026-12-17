@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { TagPicker } from "@/features/images/tags/tag-picker";
-import { ImageTagPopoverBody } from "@/features/images/ui/tags/image-tag-popover-body";
+import { TagPicker } from "@/components/tags/tag-picker";
+import { TagPopoverBody } from "@/components/tags/ui/tag-popover-body";
 
 const meta = {
-  title: "features/images/ImageTagPopoverBody",
-  component: ImageTagPopoverBody,
+  title: "components/tags/TagPopoverBody",
+  component: TagPopoverBody,
   parameters: { stage: "fill" },
   args: {
     label: "画像に付けるタグ",
@@ -22,7 +22,7 @@ const meta = {
       />
     ),
   },
-} satisfies Meta<typeof ImageTagPopoverBody>;
+} satisfies Meta<typeof TagPopoverBody>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
