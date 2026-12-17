@@ -11,6 +11,8 @@ import {
 export type ImageDrawingOptions = {
   /** 画像の ID から引ける、画像の一覧。 */
   readonly images: ReadonlyMap<string, MarkdownImage>;
+  /** 一覧に無い画像の所に描く画像。 */
+  readonly loading: MarkdownImage;
   /** 描ける書き方なのに、一覧に無かった画像の ID を受け取る関数。 */
   readonly onMissing?: (id: string) => void;
 };
@@ -26,6 +28,7 @@ export type ImageDrawing = {
 /** WYSIWYG エディタに渡す、画像の directive の描き方を作る。 */
 export const imageDrawing = ({
   images,
+  loading,
   onMissing,
 }: ImageDrawingOptions): ImageDrawing => ({
   name: IMAGE_DIRECTIVE,
@@ -35,8 +38,10 @@ export const imageDrawing = ({
     const id = imageIdOf(use);
     const image = images.get(id);
 
-    if (image === undefined) onMissing?.(id);
+    if (image !== undefined) return image;
 
-    return image;
+    onMissing?.(id);
+
+    return loading;
   },
 });

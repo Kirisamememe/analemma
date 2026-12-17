@@ -106,11 +106,12 @@ import { createMarkdownEditor } from "@analemma/markdown-editor";
 
 const editor = createMarkdownEditor({
   doc: source,
-  directives: [imageDrawing({ images })],
+  directives: [imageDrawing({ images, loading })],
 });
 ```
 
 - `images` は、`imageDirective` に渡す一覧と、同じ形。
+- `loading` は、一覧に無い ID の所に描く画像。使う側が `onMissing` で ID を受け取り、読み終わったら一覧に足す。
 
 ```ts
 import { imageBlock } from "@analemma/directives/editor";
@@ -119,7 +120,7 @@ editor.insertBlock(imageBlock("harbor", "港の朝")); // ::image[港の朝]{#ha
 ```
 
 - `imageBlock` は、画像の ID とキャプション(Markdown)から、本文に差し込む directive を作る。改行は空白1つにし、釣り合わない角括弧と末尾の backslash を escape する。
-- 一覧に無い ID・ID が無いもの・ほかの属性を書いたものは、画像にせず、書いた文字のまま出す。
+- ID が無いもの・ほかの属性を書いたものは、画像にせず、書いた文字のまま出す。
 
 ### 誤り
 
