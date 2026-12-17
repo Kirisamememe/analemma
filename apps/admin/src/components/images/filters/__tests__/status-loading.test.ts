@@ -304,7 +304,7 @@ test("タグも枚数も読み込めなかったら、タグの列の場所で�
     routes: {
       ...server.routes,
       "admin/tags/list": () => {
-        if (!failTags) return server.routes["admin/tags/list"]();
+        if (!failTags) return server.routes["admin/tags/list"]({});
 
         failTags = false;
 
@@ -332,7 +332,7 @@ test("タグだけを読み込めなくても、状態の絞り込みと並び�
     routes: {
       ...server.routes,
       "admin/tags/list": () => {
-        if (!failTags) return server.routes["admin/tags/list"]();
+        if (!failTags) return server.routes["admin/tags/list"]({});
 
         failTags = false;
 

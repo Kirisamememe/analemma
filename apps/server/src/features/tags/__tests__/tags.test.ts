@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
 
+import type { ContractInputs } from "@analemma/contract";
+
 import { deliveryImage } from "@/db/schema/delivery-image";
 import { image } from "@/db/schema/image";
 import { imageTagAssignment } from "@/db/schema/image-tags";
@@ -83,6 +85,40 @@ test("作ったタグは普通のタグになり、画像の件数の多い順�
     star.id,
   ]);
   expect(await catchErrorCode(tags.delete({ id: sea.id }))).toBe("NOT_FOUND");
+});
+
+test("非公開を除くと、使用枚数と並びを残りの画像で決めること", async () => {
+  await using server = await createTestClient();
+  await signInAsAdmin(server);
+  const { images, tags } = server.client.admin;
+  const sea = await tags.create({ name: "海" });
+  const sky = await tags.create({ name: "空" });
+  const hidden = { status: "unpublished", publishedAt: null } as const;
+
+  const [x = "", y = "", z = ""] = await insertImages(server, [
+    hidden,
+    hidden,
+    {},
+  ]);
+
+  await images.addTag({ id: x, tagId: sea.id });
+  await images.addTag({ id: y, tagId: sea.id });
+  await images.addTag({ id: z, tagId: sky.id });
+
+  const counted = async (scope?: ContractInputs["admin"]["tags"]["list"]) =>
+    (await tags.list(scope)).tags.map(({ name, imageCount }) => [
+      name,
+      imageCount,
+    ]);
+
+  expect(await counted()).toEqual([
+    ["海", 2],
+    ["空", 1],
+  ]);
+  expect(await counted({ excludesUnpublished: true })).toEqual([
+    ["空", 1],
+    ["海", 0],
+  ]);
 });
 
 test("タグの使用枚数には変換中の画像も含め、サムネイルは変換済みの新しい2枚から最小幅を返すこと", async () => {

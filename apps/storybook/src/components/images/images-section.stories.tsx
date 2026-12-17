@@ -18,6 +18,16 @@ import { paginatedImages, sampleImageLibrary } from "@/testing/sample-images";
 
 const MANY = { ...sampleImageLibrary, images: paginatedImages(60) };
 
+const INSERTABLE = { excludesUnpublished: true };
+
+const LIBRARIES: Partial<
+  Record<State, Parameters<typeof createImageRoutes>[0]>
+> = {
+  empty: [],
+  insertable: sampleImageLibrary,
+  noInsertable: [{ title: "港の灯り", published: false }],
+};
+
 type ListProps = {
   /** Story の状態。 */
   state: State;
@@ -35,13 +45,20 @@ const List = ({ state, initial }: ListProps): ReactNode => {
     select: (router) => router.matches.length > 0,
   });
 
-  if (
-    ready &&
-    (state === "single" ||
-      state === "selected" ||
-      state === "multiple" ||
-      state === "pending")
-  ) {
+  const isInsertable = state === "insertable" || state === "noInsertable";
+  const isSingle = state === "single" || state === "selected" || isInsertable;
+
+  const candidates = isInsertable
+    ? {
+        scope: INSERTABLE,
+        emptyMessage: {
+          title: t("articles.editor.image.emptyTitle"),
+          description: t("articles.editor.image.emptyDescription"),
+        },
+      }
+    : {};
+
+  if (ready && (isSingle || state === "multiple" || state === "pending")) {
     const close = (): void => {
       setOpen(false);
     };
@@ -57,8 +74,9 @@ const List = ({ state, initial }: ListProps): ReactNode => {
         </Button>
         <output>{t("imagePicker.selected", { count })}</output>
         {open &&
-          (state === "single" || state === "selected" ? (
+          (isSingle ? (
             <ImagePicker
+              {...candidates}
               mode="single"
               initialImage={image}
               onClose={close}
@@ -91,6 +109,8 @@ type State =
   | "pending"
   | "selected"
   | "single"
+  | "insertable"
+  | "noInsertable"
   | "multiple"
   | "more"
   | "empty"
@@ -100,7 +120,7 @@ type State =
 
 const Example = ({ state }: Record<"state", State>): ReactNode => {
   const [app] = useState(() => {
-    const { routes, images } = createImageRoutes(state === "empty" ? [] : MANY);
+    const { routes, images } = createImageRoutes(LIBRARIES[state] ?? MANY);
 
     const list = routes["admin/images/list"];
 
@@ -165,5 +185,15 @@ export const LoadFailed: Story = { args: { state: "loadFailed" } };
 export const Pending: Story = { args: { state: "pending" } };
 export const Single: Story = { args: { state: "single" } };
 export const Multiple: Story = { args: { state: "multiple" } };
+
+/** 本文に差し込む画像を選ぶときの、非公開の画像を除いた候補。 */
+export const SingleWithoutUnpublished: Story = {
+  args: { state: "insertable" },
+};
+
+/** 非公開の画像しか無いときの、本文に差し込む画像の候補。 */
+export const SingleWithoutUnpublishedEmpty: Story = {
+  args: { state: "noInsertable" },
+};
 
 export const SingleSelected: Story = { args: { state: "selected" } };

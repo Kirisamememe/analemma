@@ -6,6 +6,7 @@ import type { ApiInputs, ApiOutputs } from "@/api/api-types";
 import {
   matchesImageFilter,
   matchesImageTags,
+  isInScope,
   filterStatus,
 } from "@/components/images/logic/image-pages";
 
@@ -32,7 +33,10 @@ const compare =
 
 const ordered = (images: readonly FakeImage[], options: ImageInputs["list"]) =>
   images
-    .filter((image) => matchesImageFilter(image, options))
+    .filter(
+      (image) =>
+        isInScope(image, options) && matchesImageFilter(image, options),
+    )
     .toSorted((a, b) => compare(options.order)(a, b));
 
 /** タグ・状態・並び順と cursor に対応する作り物の一覧。 */
@@ -83,9 +87,11 @@ export const browseNeighbors = (
 
 /** 作り物の画像全体からタグの一致条件と状態ごとの件数を返す。 */
 export const imageCounts = (
-  images: readonly FakeImage[],
+  library: readonly FakeImage[],
   options: Options,
 ): ApiOutputs["admin"]["images"]["counts"] => {
+  const images = library.filter((image) => isInScope(image, options));
+
   const counts = { published: 0, unpublished: 0, processing: 0, failed: 0 };
 
   for (const image of images.filter((item) =>

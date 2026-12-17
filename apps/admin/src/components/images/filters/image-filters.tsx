@@ -23,12 +23,16 @@ import {
   IMAGE_COUNTS_KEY,
   loadImageCounts,
 } from "@/queries/image-counts-query";
-import type { ImageListOptions } from "@/queries/images-query";
+import type { ImageListOptions, ImageScope } from "@/queries/images-query";
 import { tagsQueryKey, loadTags } from "@/queries/tags-query";
+
+const WHOLE_LIBRARY: ImageScope = {};
 
 type Props = {
   /** 一覧に表示する条件。 */
   options: ImageListOptions;
+  /** 一覧と枚数の対象にする画像の範囲。 */
+  scope?: ImageScope;
   /** 一覧の条件を変える操作。 */
   onChange: ChangeImageFilter;
   /** 絞り込みを解除して先頭のチップに戻る操作。 */
@@ -40,6 +44,7 @@ type Props = {
 /** 画像一覧のタグ、状態別の枚数と並び順を表示する。 */
 export const ImageFilters = ({
   options,
+  scope = WHOLE_LIBRARY,
   onChange,
   onClear,
   all,
@@ -48,16 +53,16 @@ export const ImageFilters = ({
   const { api } = useAppContext();
 
   const tags = useApiQuery({
-    key: tagsQueryKey(),
-    load: () => loadTags(api),
+    key: tagsQueryKey(scope),
+    load: () => loadTags(api, scope),
   });
 
   const { tags: selectedTags, match, statuses } = options;
   const filter = { tags: selectedTags, match, statuses };
 
   const query = useApiQuery({
-    key: [...IMAGE_COUNTS_KEY, filter],
-    load: () => loadImageCounts(api, filter),
+    key: [...IMAGE_COUNTS_KEY, { ...filter, ...scope }],
+    load: () => loadImageCounts(api, { ...filter, ...scope }),
   });
 
   const counts = query._tag === "Loaded" ? query.data : undefined;
@@ -138,6 +143,7 @@ export const ImageFilters = ({
 
   const conditions = (
     <FilterConditions
+      excludesUnpublished={scope.excludesUnpublished}
       multiple={multiple}
       match={options.match}
       matchCounts={matchCounts}

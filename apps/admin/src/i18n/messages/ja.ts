@@ -634,6 +634,9 @@ export const ja = {
   "articles.editor.link.cancel": "キャンセル",
   "articles.editor.link.urlRequired": "URL を入力してください。",
   "articles.editor.missingImage": "画像がありません",
+  "articles.editor.image.emptyTitle": "差し込める画像がありません",
+  "articles.editor.image.emptyDescription":
+    "非公開の画像は、公開すると選べます",
   "articles.editor.image.title": "画像の挿入",
   "articles.editor.image.caption": "キャプション",
   "articles.editor.image.captionHint": "空のままなら、キャプションを付けません",
