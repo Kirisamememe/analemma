@@ -57,10 +57,10 @@ export const ArticleFilters = ({
 
   if (tags._tag !== "Failed") {
     if (articles._tag === "Failed" || empty) return null;
-  }
 
-  if (articles._tag === "Loading" || tags._tag === "Loading") {
-    return <FilterBandSkeleton />;
+    if (articles._tag === "Loading" || tags._tag === "Loading") {
+      return <FilterBandSkeleton />;
+    }
   }
 
   const pickTag = (condition: TagCondition) => {

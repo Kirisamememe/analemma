@@ -401,6 +401,32 @@ test("記事が0件で未絞り込みのときは、タグ欄も絞り込み・�
   expect(screen.queryByRole("group", { name: "並べ替え" })).toBeNull();
 });
 
+test("記事を待つ間にタグを読み込めなかったら、記事を待たずに知らせ、記事が届いたら同じ知らせの下に条件の行を出す", async () => {
+  const base = createServer().routes;
+  const gate = Promise.withResolvers<undefined>();
+
+  const { queryClient } = renderApp({
+    path: "/articles",
+    routes: {
+      ...base,
+      "admin/articles/list": async () => {
+        await gate.promise;
+
+        return base["admin/articles/list"]();
+      },
+      "admin/tags/list": () => failedReply(),
+    },
+  });
+
+  queryClient.setDefaultOptions({ queries: { retry: false } });
+  const notice = await screen.findByText("タグを読み込めませんでした");
+  await screen.findByText("読み込んでいます");
+  expectNoBand();
+  gate.resolve(undefined);
+  await screen.findByRole("button", { name: /^絞り込みの条件/v });
+  expect(screen.getByText("タグを読み込めませんでした")).toBe(notice);
+});
+
 test("記事が0件でタグだけを読み込めないときは、知らせだけを出し、絞り込み・並び順の欄は出さない", async () => {
   const { queryClient } = renderApp({
     path: "/articles",
