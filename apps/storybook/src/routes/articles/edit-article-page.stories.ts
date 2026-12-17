@@ -10,7 +10,9 @@ import {
   createArticleRoutes,
   type FakeArticleSeed,
 } from "@/testing/fake-routes/create-article-routes";
+import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
+import { SAMPLE_IMAGES } from "@/testing/sample-images";
 
 const OPENED_ID = "019c0000-0000-7000-8000-000000000001"; // 作り物の server が、1件目の記事に付ける ID
 
@@ -91,6 +93,35 @@ export const InfoOpen: Story = {
         name: translation["articles.editor.info"],
       })
     ).click();
+  },
+};
+
+const MISSING_IMAGE_ID = "019b0000-0000-7000-8000-0000000000ff";
+
+/** 本文に、公開の画像・キャプション付きの非公開の画像・消えた画像を書いた下書き。 */
+export const WithImages: Story = {
+  args: {
+    /** 作り物の server に置いた画像の ID で、本文を作る。 */
+    createRoutes: () => {
+      const library = createImageRoutes(SAMPLE_IMAGES);
+      const [ridge, , harbor] = library.images();
+
+      const body = [
+        "# 冬の朝に、フィルムを1本",
+        "現像から戻った。まず、峠で撮った1枚。",
+        `::image{#${ridge?.id ?? ""}}`,
+        "港では、灯りが点くまで待った。",
+        `::image[港の灯り。まだ公開していない1枚]{#${harbor?.id ?? ""}}`,
+        "消した画像の行は、書いた文字のまま残る。",
+        `::image{#${MISSING_IMAGE_ID}}`,
+        "",
+      ].join("\n\n");
+
+      return {
+        ...library.routes,
+        ...createArticleRoutes({ articles: [{ ...DRAFT, body }] }).routes,
+      };
+    },
   },
 };
 

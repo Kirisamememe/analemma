@@ -7,7 +7,10 @@ import {
 } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView } from "@codemirror/view";
 
-import { FIGURE_PADDING_TOP } from "@analemma/markdown-theme";
+import {
+  FIGURE_MAX_HEIGHT,
+  FIGURE_PADDING_TOP,
+} from "@analemma/markdown-theme";
 
 import { pxAt } from "../../theme-values";
 import { blocksOf } from "../blocks/block-context";
@@ -36,13 +39,16 @@ export const planFigures = (state: EditorState): Figure[] => {
 
 const build = (state: EditorState): DecorationSet => {
   const widths = state.field(contentWidth);
-  const padding = pxAt(FIGURE_PADDING_TOP, state.field(rootFontSize));
+  const root = state.field(rootFontSize);
+  const padding = pxAt(FIGURE_PADDING_TOP, root);
+  const maxHeight = pxAt(FIGURE_MAX_HEIGHT, root);
 
   return Decoration.set(
     planFigures(state).map((figure) =>
       Decoration.widget({
         widget: figureWidget(figure, {
           padding,
+          maxHeight,
           contentWidth: figureWidth(figure.context, widths),
         }),
         block: true,

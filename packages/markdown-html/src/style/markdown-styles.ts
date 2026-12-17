@@ -216,11 +216,12 @@ const blocks = {
     blockSize: "auto",
     borderRadius: ROUND,
   },
+  "img[width][height]": { maxInlineSize: sizes.figureMaxWidth },
+  "img:not([width]):not([height])": { maxBlockSize: sizes.figureMaxHeight },
   figcaption: {
     color: cssValue(theme.caption),
     fontSize: SMALL_SIZE,
     lineHeight: SMALL_LEADING,
-    textAlign: "center",
   },
   hr: {
     blockSize: LEADING,

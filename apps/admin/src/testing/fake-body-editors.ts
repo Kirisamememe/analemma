@@ -50,6 +50,7 @@ export const createFakeBodyEditors = () => {
       length: () => text.length,
       setSourceWrapping: () => undefined,
       markSaved: () => undefined,
+      setImages: () => undefined,
       firstHeading: () => HEADING.exec(text)?.[1] ?? null,
       setFirstHeading: (title) => {
         headings.push(title);

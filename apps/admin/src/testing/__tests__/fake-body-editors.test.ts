@@ -13,6 +13,8 @@ const openOne = (doc: string) => {
       changes.count += 1;
     },
     coveredBottom: () => null,
+    images: new Map(),
+    onMissingImage: () => undefined,
   });
 
   return { editors, editor, changes, opened: editors.opened[0] };

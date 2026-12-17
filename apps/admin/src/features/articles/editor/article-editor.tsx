@@ -8,6 +8,7 @@ import { ArticleSaveStatus } from "./article-save-status";
 import { SourceWrapControl } from "./source-wrap-control";
 import { FormatControls } from "./toolbar/format-controls";
 
+import { useAppContext } from "@/api/app-context";
 import { useBodyMount } from "@/features/articles/editor/hooks/use-body-mount";
 import { useInfoForm } from "@/features/articles/editor/hooks/use-info-form";
 import type { ArticleOpening } from "@/features/articles/editor/logic/article-opening";
@@ -23,6 +24,7 @@ import { WysiwygPane } from "@/features/articles/ui/editor/panes/wysiwyg-pane";
 import { ArticleEditorToolbar } from "@/features/articles/ui/editor/toolbar/article-editor-toolbar";
 import { PaneToggle } from "@/features/articles/ui/editor/toolbar/pane-toggle";
 import { useTranslate } from "@/i18n/use-translate";
+import { loadImagesById } from "@/queries/image-query";
 
 /** 編集の画面に渡す値。 */
 type Props = {
@@ -53,6 +55,7 @@ export const ArticleEditor = ({
   onStale,
 }: Props): ReactNode => {
   const t = useTranslate();
+  const { api } = useAppContext();
   const { content, restoredAt, backupSavedAt } = opening;
 
   const session = useArticleSession(article, {
@@ -68,6 +71,7 @@ export const ArticleEditor = ({
     open: openEditor,
     session,
     fields,
+    loadImages: (ids) => loadImagesById(api, ids),
   });
 
   const [isSourceOpen, setIsSourceOpen] = useState(true);

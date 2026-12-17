@@ -33,12 +33,14 @@ test("付け外しの操作が持つ値が変わったら、新しい値を返�
         length: () => text.value.length,
         setSourceWrapping: () => undefined,
         markSaved: () => undefined,
+        setImages: () => undefined,
         firstHeading: () => null,
         setFirstHeading: () => undefined,
         destroy: () => undefined,
       };
     },
     session: { touch: () => undefined, connect: () => () => undefined },
+    loadImages: () => Promise.resolve([]),
     fields: {
       read: () => ({
         slug: "",

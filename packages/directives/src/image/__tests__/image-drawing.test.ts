@@ -41,3 +41,24 @@ test("ID が無い directive と、ほかの属性を書いた directive では�
     }),
   ).toBeUndefined();
 });
+
+test("描ける書き方で一覧に無い ID だけを、知らせること", () => {
+  const missing: string[] = [];
+
+  const reporting = imageDrawing({
+    images: new Map([["harbor", harbor]]),
+    onMissing: (id) => {
+      missing.push(id);
+    },
+  });
+
+  reporting.figure({ name: "image", attributes: { id: "harbor" } });
+  reporting.figure({ name: "image", attributes: { id: "pier" } });
+  reporting.figure({ name: "image", attributes: {} });
+  reporting.figure({
+    name: "image",
+    attributes: { id: "quay", class: "wide" },
+  });
+
+  expect(missing).toEqual(["pier"]);
+});
