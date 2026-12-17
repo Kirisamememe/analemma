@@ -45,6 +45,8 @@ export type FakeArticleState = {
   readonly articles: readonly FakeArticleSeed[];
   /** 固定タグにしておくタグの ID の並び。 */
   readonly pinned?: readonly string[];
+  /** どの記事にも付いていないタグ。 */
+  readonly tags?: readonly TagSeed[];
 };
 
 type ArticlePath =
@@ -56,7 +58,9 @@ type ArticlePath =
   | "admin/articles/publish"
   | "admin/articles/unpublish"
   | "admin/articles/delete"
+  | "admin/articles/addTag"
   | "admin/tags/list"
+  | "admin/tags/create"
   | "admin/session/get";
 
 type ArticleReplies = { [Path in ArticlePath]: FakeReply<Path> };
@@ -163,6 +167,7 @@ const compareTagIds =
 export const createArticleRoutes = ({
   articles: seeds,
   pinned = [],
+  tags: unused = [],
 }: FakeArticleState) => {
   let ticks = 0;
   let created = seeds.length; // 削除した記事の ID を、次に作る記事に使い回さない
@@ -192,7 +197,10 @@ export const createArticleRoutes = ({
   });
 
   const tags = new Map(
-    articles.flatMap((article) => article.tags).map((tag) => [tag.id, tag]),
+    [...unused, ...articles.flatMap((article) => article.tags)].map((tag) => [
+      tag.id,
+      tag,
+    ]),
   );
 
   const bodies = new Map(
@@ -317,6 +325,47 @@ export const createArticleRoutes = ({
     return { output: { ...summary, body: input.body } };
   };
 
+  const changeTag =
+    (assigned: boolean) =>
+    ({
+      id,
+      tagId,
+    }: FakeInput<"admin/articles/addTag">): ArticleReplies["admin/articles/addTag"] => {
+      const found = articles.find((article) => article.id === id);
+      const tag = tags.get(tagId);
+
+      if (found === undefined || tag === undefined) {
+        return { error: "NOT_FOUND" };
+      }
+
+      const kept = found.tags.filter((attached) => attached.id !== tagId);
+
+      const next = {
+        ...found,
+        tags: (assigned ? [...kept, tag] : kept).toSorted(compareTags),
+      };
+
+      articles = articles.map((article) =>
+        article.id === id ? next : article,
+      );
+
+      return { output: undefined };
+    };
+
+  const createTag = ({
+    name,
+  }: FakeInput<"admin/tags/create">): ArticleReplies["admin/tags/create"] => {
+    if ([...tags.values()].some((tag) => tag.name === name)) {
+      return { error: "NAME_TAKEN" };
+    }
+
+    const tag = { id: crypto.randomUUID(), name };
+
+    tags.set(tag.id, tag);
+
+    return { output: tag };
+  };
+
   const routes = {
     "admin/session/get": () => ({
       output: { expiresAt: SESSION_EXPIRES_AT },
@@ -361,6 +410,9 @@ export const createArticleRoutes = ({
 
       return { output: undefined };
     },
+    "admin/articles/addTag": changeTag(true),
+    "admin/articles/removeTag": changeTag(false),
+    "admin/tags/create": createTag,
   } satisfies FakeRoutes;
 
   return { routes };

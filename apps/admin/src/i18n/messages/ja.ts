@@ -575,6 +575,10 @@ export const ja = {
   "articles.editor.fields.slug": "slug",
   "articles.editor.fields.datetime": "日時",
   "articles.editor.fields.summary": "概要",
+  "articles.editor.tags.title": "記事に付けるタグ",
+  "articles.editor.tags.remove": "{{name}}を記事から外す",
+  "articles.editor.tags.gone": "記事またはタグが見つかりません。",
+  "articles.editor.tags.hint": "タグの変更はすぐに反映されます",
   "articles.editor.guide.slug":
     "半角の英小文字と数字を使い、語の間はハイフン1つでつなげます",
   "articles.editor.sourceEditor": "ソースエディタ",
