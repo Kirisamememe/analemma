@@ -1,5 +1,7 @@
-import type { PublishOutcome } from "@/features/articles/queries/publish-edits";
-import type { UpdateOutcome } from "@/features/articles/saving/create-article-session";
+import type {
+  PublishOutcome,
+  UpdateOutcome,
+} from "@/features/articles/saving/create-article-session";
 
 /** 記事情報の欄に出す誤りの訳のキー。 */
 type ProblemKey =

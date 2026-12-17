@@ -26,7 +26,7 @@ import type { AttachedTag } from "@/queries/tags-query";
 /** プレビューの画面に渡す値。 */
 type Props = {
   /** 開いた記事。 */
-  article: Pick<ArticleDetail, "id" | "status">;
+  article: Pick<ArticleDetail, "status">;
   /** プレビューの開閉と、本文の描き方。 */
   preview: PreviewAccess;
   /** 記事の公開状態。 */
@@ -77,11 +77,9 @@ export const ArticlePreviewScreen = ({
       />
     ) : (
       <PublishArticleButton
-        id={article.id}
         isBlocked={isBlocked}
         problems={problems}
         session={session}
-        status={article.status}
         title={content.title ?? t("articles.untitled")}
         onPublished={preview.onPublished}
       />

@@ -18,8 +18,6 @@ type Props = PublishTarget & {
 /** 下書きか非公開の記事を、プレビューで確かめた内容で公開するボタン。 */
 export const PublishArticleButton = ({
   isBlocked,
-  id,
-  status,
   title,
   session,
   problems,
@@ -28,8 +26,6 @@ export const PublishArticleButton = ({
   const t = useTranslate();
 
   const { isPending, publish } = useArticlePublish({
-    id,
-    status,
     title,
     session,
     problems,
