@@ -21,6 +21,8 @@ export type BodyImages = {
   readonly current: () => BodyImageMap;
   /** 一覧に無かった ID の画像を読む。 */
   readonly request: (id: string) => void;
+  /** 読んである画像を、読み直さずに一覧に足す。 */
+  readonly put: (image: StoredImage) => void;
 };
 
 /** 本文に現れた画像の ID を、足りない分だけまとめて読み、描く画像の一覧に足していく。 */
@@ -75,6 +77,12 @@ export const createBodyImages = ({
 
   return {
     current: () => images,
+    put: (image) => {
+      if (toBodyImage(image) === undefined) return; // 配信用の画像がまだ無ければ、描くときに読む
+
+      seen.add(image.id);
+      add([image.id], [image]);
+    },
     request: (id) => {
       if (seen.has(id)) return;
 

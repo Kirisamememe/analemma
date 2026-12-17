@@ -545,6 +545,7 @@ export const zhHans = {
   "articles.editor.format.ordered": "有序列表",
   "articles.editor.format.task": "任务列表",
   "articles.editor.format.link": "链接",
+  "articles.editor.format.image": "图片",
   "articles.editor.format.table": "表格",
   "articles.editor.format.code": "行内代码",
   "articles.editor.format.fence": "代码块",
@@ -555,4 +556,9 @@ export const zhHans = {
   "articles.editor.link.insert": "插入",
   "articles.editor.link.cancel": "取消",
   "articles.editor.link.urlRequired": "请输入 URL。",
+  "articles.editor.image.title": "插入图片",
+  "articles.editor.image.caption": "说明文字",
+  "articles.editor.image.captionHint": "留空则不添加说明文字",
+  "articles.editor.image.insert": "插入",
+  "articles.editor.image.cancel": "取消",
 } satisfies Translation;

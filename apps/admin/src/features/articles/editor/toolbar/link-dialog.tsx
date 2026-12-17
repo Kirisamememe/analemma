@@ -51,6 +51,7 @@ export const LinkDialog = ({
           <form.AppField name="text">
             {(field) => (
               <field.TextField
+                autoFocus={initialText === ""}
                 autoComplete="off"
                 label={t("articles.editor.link.text")}
               />
@@ -68,6 +69,7 @@ export const LinkDialog = ({
           >
             {(field) => (
               <field.TextField
+                autoFocus={initialText !== ""}
                 autoComplete="off"
                 isRequired
                 label={t("articles.editor.link.url")}

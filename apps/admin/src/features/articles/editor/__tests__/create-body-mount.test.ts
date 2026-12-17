@@ -47,11 +47,12 @@ const createFakeEditor = ({
   onMissingImage,
 }: BodyEditorOptions) => {
   const drawn = [images];
+  const inserted: (readonly [id: string, caption: string])[] = [];
   let text = doc;
   const saved: string[] = [];
   const wrapping: boolean[] = [];
   const quoted: string[] = [];
-  const state = { destroyed: false, selection: "" };
+  const state = { destroyed: false, selection: "", focused: 0 };
   const undone: string[] = [];
   const redone: string[] = [];
 
@@ -80,6 +81,7 @@ const createFakeEditor = ({
     write,
     coveredBottom,
     drawn,
+    inserted,
     onMissingImage,
     editor: {
       source: document.createElement("div"),
@@ -102,7 +104,13 @@ const createFakeEditor = ({
       toggleList: unused,
       setHeading: unused,
       insertBlock: unused,
+      insertImage: (id: string, caption: string) => {
+        inserted.push([id, caption]);
+      },
       insertLink: unused,
+      focus: () => {
+        state.focused += 1;
+      },
       selectedText: () => state.selection,
       undo: () => {
         travel(undone, redone);
@@ -384,6 +392,19 @@ describe("createBodyMount", () => {
     expect(history()).toEqual([false, false]);
   });
 
+  test("フォーカスは、開いているエディタに移し、エディタが無ければ何もしない", () => {
+    const { mount, opened, attach } = setUp();
+
+    mount.focus();
+
+    const cleanups = attach();
+    mount.focus();
+    detach(cleanups);
+    mount.focus();
+
+    expect(opened.map(({ state }) => state.focused)).toEqual([1]);
+  });
+
   test("書式の操作と選んでいる文字は、開いているエディタに頼み、エディタが無ければ何もしない", () => {
     const { mount, opened, attach } = setUp();
 
@@ -440,5 +461,20 @@ describe("本文の画像", () => {
 
     expect(opened[1]?.drawn).toEqual([new Map([[IMAGE_ID, DRAWN]])]);
     expect(loads).toHaveLength(1);
+  });
+
+  test("選んだ画像は、読み直さずに一覧に足してから、キャプションを添えて差し込む", async () => {
+    const { attach, opened, loads, mount } = setUp();
+
+    attach();
+    mount.insertImage({ ...IMAGE, id: IMAGE_ID.toLowerCase() }, "屋根の霜");
+    opened[0]?.onMissingImage(IMAGE_ID.toLowerCase());
+    await Bun.sleep(0);
+
+    expect(opened[0]?.inserted).toEqual([[IMAGE_ID.toLowerCase(), "屋根の霜"]]);
+    expect(opened[0]?.drawn.at(-1)).toEqual(
+      new Map([[IMAGE_ID.toLowerCase(), DRAWN]]),
+    );
+    expect(loads).toEqual([]);
   });
 });

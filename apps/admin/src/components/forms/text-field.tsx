@@ -15,6 +15,7 @@ import { useTranslate } from "@/i18n/use-translate";
 type Props = Pick<
   TextFieldProps,
   | "autoComplete"
+  | "autoFocus"
   | "inputRef"
   | "description"
   | "isReadOnly"
@@ -29,6 +30,7 @@ type Props = Pick<
 /** TanStack Form につないだ1行の入力欄。 */
 export const AppTextField = ({
   autoComplete,
+  autoFocus,
   inputRef,
   description,
   isReadOnly,
@@ -46,6 +48,7 @@ export const AppTextField = ({
   return (
     <TextField
       autoComplete={autoComplete}
+      autoFocus={autoFocus}
       description={description}
       errorMessage={errorMessage}
       inputRef={inputRef}

@@ -61,6 +61,7 @@
   - 管理画面・ui の package・Storybook のアプリの `src/` の `.ts` で React の値を import できるのは、hook のファイルと context のファイルだけ(`no-react-in-logic`)。こうすると、ロジックを React なしでテストできる。拡張子は JSX の有無で決めるので(`require-jsx-in-tsx`)、JSX を書かない hook や context も `.ts` に置く。
   - `console`(ログは context で渡す logger を使う)、`process.env`(環境変数は起動時に検証する1か所だけで読む)、引数のプロパティの書き換えを禁止する。
 - **足したルール**:`no-unnecessary-condition`(要らない `?.` や条件)、`no-abusive-eslint-disable`(ルールを指定しない抑制)、React の `only-export-components`・`no-danger`・`button-has-type`。
+- **`autoFocus`**:`jsx-a11y/no-autofocus` は、`input` のような DOM の要素だけを止め、部品に渡す `autoFocus` は許す(`ignoreNonDOM`。ユーザーが決めた)。Dialog を開いたら最初の欄から打てるようにするのに、React Aria Components の `autoFocus` を使うため。使うのは Dialog の中の最初の欄に限る。画面を開いた直後に focus を奪う使い方はしない。
 - **`ul` の `role="list"`**:`jsx-a11y/no-redundant-roles` は、`ul` に書いた `role="list"` だけを許す。WebKit は、マーカーを消した `ul` を list として読み上げないので、`role` を書いて戻す。
 - **React の書き方をそろえるルール**(ユーザーが決めた。厳しめに):`restriction` と `style` の category は有効にしていないので、React のルールを名前で足す。
   - 書き方:`function-component-definition`(arrow function)・`prefer-function-component`(class で書かない)・`jsx-boolean-value`・`jsx-curly-brace-presence`・`jsx-fragments`・`jsx-pascal-case`・`self-closing-comp`・`jsx-filename-extension`(`.tsx` だけ)。

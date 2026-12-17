@@ -3,6 +3,7 @@ import { type ReactNode, useState } from "react";
 import type { IconName } from "@analemma/ui/primitives/graphics";
 
 import { HistoryToolControl } from "./history-tool-control";
+import { ImageInsertion } from "./image-insertion";
 import { LinkDialog } from "./link-dialog";
 
 import type { BodyMount } from "@/features/articles/editor/create-body-mount";
@@ -14,7 +15,6 @@ import {
   applyFormatTool,
   applyHeadingChoice,
   headingChoiceValue,
-  isDialogTool,
 } from "@/features/articles/editor/logic/format-tools";
 import { linkTextFrom } from "@/features/articles/editor/logic/link-input";
 import { FormatToolButton } from "@/features/articles/ui/editor/toolbar/format-tool-button";
@@ -33,6 +33,7 @@ const ICONS = {
   ordered: "list-ordered",
   task: "list-checks",
   link: "link-2",
+  image: "image",
   table: "table-2",
   code: "code",
   fence: "square-code",
@@ -50,6 +51,7 @@ const LABELS = {
   ordered: "articles.editor.format.ordered",
   task: "articles.editor.format.task",
   link: "articles.editor.format.link",
+  image: "articles.editor.format.image",
   table: "articles.editor.format.table",
   code: "articles.editor.format.code",
   fence: "articles.editor.format.fence",
@@ -59,7 +61,10 @@ const LABELS = {
 /** 書式の操作に渡す値。 */
 type Props = {
   /** 本文のエディタを付け外しする操作。 */
-  mount: Pick<BodyMount, "canUndo" | "canRedo" | "format" | "selectedText">;
+  mount: Pick<
+    BodyMount,
+    "canUndo" | "canRedo" | "focus" | "format" | "insertImage" | "selectedText"
+  >;
 };
 
 /** 書式のボタンを並べ、押した操作を開いているエディタで行う。 */
@@ -68,9 +73,18 @@ export const FormatControls = ({ mount }: Props): ReactNode => {
   const [isLinking, setIsLinking] = useState(false);
   const [linkCount, setLinkCount] = useState(0); // LinkDialog の key。開くたびに前の入力を消す
   const [linkText, setLinkText] = useState(""); // 開いたときに選んでいた文字。閉じる animation の間も出す
+  const [isPickingImage, setIsPickingImage] = useState(false);
+  const [imageCount, setImageCount] = useState(0); // ImageInsertion の key。始めるたびに作り直す
 
   const press = (tool: FormatTool): void => {
-    if (isDialogTool(tool)) {
+    if (tool === "image") {
+      setImageCount((count) => count + 1);
+      setIsPickingImage(true);
+
+      return;
+    }
+
+    if (tool === "link") {
       setLinkText(linkTextFrom(mount.selectedText()));
       setLinkCount((count) => count + 1);
       setIsLinking(true);
@@ -138,8 +152,14 @@ export const FormatControls = ({ mount }: Props): ReactNode => {
     tools: items.map((item) => control(item)),
   }));
 
-  const closeLink = (): void => {
+  const closeLink = (resume: () => void): void => {
     setIsLinking(false);
+    requestAnimationFrame(resume); // Dialog が focus を放した後で、エディタに focus を渡す
+  };
+
+  const closeImage = (resume: () => void): void => {
+    setIsPickingImage(false);
+    requestAnimationFrame(resume);
   };
 
   return (
@@ -149,13 +169,26 @@ export const FormatControls = ({ mount }: Props): ReactNode => {
         key={linkCount}
         initialText={linkText}
         isOpen={isLinking}
-        onClose={closeLink}
+        onClose={() => {
+          closeLink(mount.focus);
+        }}
         onInsert={(link) => {
-          closeLink();
-          requestAnimationFrame(() => {
+          closeLink(() => {
             mount.format((editor) => {
               editor.insertLink(link);
             });
+          });
+        }}
+      />
+      <ImageInsertion
+        key={`image:${String(imageCount)}`}
+        isOpen={isPickingImage}
+        onClose={() => {
+          closeImage(mount.focus);
+        }}
+        onInsert={(image, caption) => {
+          closeImage(() => {
+            mount.insertImage(image, caption);
           });
         }}
       />

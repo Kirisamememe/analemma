@@ -16,6 +16,8 @@ const OPTIONS: BodyMountOptions = {
   open: () => ({
     ...IDLE_FORMAT_COMMANDS,
     ...EMPTY_SELECTION_AND_HISTORY,
+    focus: () => undefined,
+    insertImage: () => undefined,
     source: document.createElement("div"),
     wysiwyg: document.createElement("div"),
     value: () => "",

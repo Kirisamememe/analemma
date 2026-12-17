@@ -1,4 +1,4 @@
-import { imageDrawing } from "@analemma/directives/editor";
+import { imageBlock, imageDrawing } from "@analemma/directives/editor";
 import { createMarkdownEditor } from "@analemma/markdown-editor";
 
 import { cspNonceOf } from "@/app/csp-nonce";
@@ -25,6 +25,9 @@ export const openMarkdownEditor: OpenBodyEditor = ({
 
   return {
     ...editor,
+    insertImage: (id, caption) => {
+      editor.insertBlock(imageBlock(id, caption));
+    },
     setImages: (next) => {
       editor.setDirectives(drawings(next));
     },

@@ -12,13 +12,14 @@ export type FormatTool =
   | "ordered"
   | "task"
   | "link"
+  | "image"
   | "table"
   | "code"
   | "fence"
   | "line";
 
 /** 押すと、本文を変える前に Dialog を開く操作。 */
-export type DialogTool = Extract<FormatTool, "link">;
+export type DialogTool = Extract<FormatTool, "link" | "image">;
 
 /** 押すとすぐに本文を変える操作。 */
 export type DirectTool = Exclude<FormatTool, DialogTool>;
@@ -31,7 +32,7 @@ export const FORMAT_TOOL_GROUPS = [
   ["undo", "redo"],
   ["heading", "strong", "emphasis", "strikethrough"],
   ["quote", "bullet", "ordered", "task"],
-  ["link", "table"],
+  ["link", "image", "table"],
   ["code", "fence", "line"],
 ] as const satisfies readonly (readonly ToolbarItem[])[];
 
@@ -55,10 +56,6 @@ const BLOCKS = {
   fence: "```\n\n```",
   line: "---",
 } as const;
-
-/** Dialog を開く操作かを返す。 */
-export const isDialogTool = (item: ToolbarItem): item is DialogTool =>
-  item === "link";
 
 /** 選んだ見出しの選択肢で、選んだ行を段落か見出しに変える。 */
 export const applyHeadingChoice = (

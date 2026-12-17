@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { type StoredImage, createBodyImages } from "../body-images";
+import { type StoredImage, createBodyImages } from "../create-body-images";
 
 import type { BodyImageMap } from "@/features/articles/editor/logic/body-editor";
 
@@ -116,6 +116,24 @@ describe("createBodyImages", () => {
     await settle();
 
     expect(loads).toEqual([[id("a")], [id("b")]]);
+    expect(changes.at(-1)).toEqual(
+      new Map([
+        [id("a"), DRAWN],
+        [id("b"), DRAWN],
+      ]),
+    );
+  });
+
+  test("足した画像は読み直さず、配信用の画像がまだ無い画像だけは、描くときに読む", async () => {
+    const { images, loads, changes, settle } = setUp([stored(id("b"))]);
+
+    images.put(stored(id("a")));
+    images.put(stored(id("b"), []));
+    images.request(id("a"));
+    images.request(id("b"));
+    await settle();
+
+    expect(loads).toEqual([[id("b")]]);
     expect(changes.at(-1)).toEqual(
       new Map([
         [id("a"), DRAWN],

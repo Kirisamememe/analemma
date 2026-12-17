@@ -3,12 +3,10 @@ import { describe, expect, test } from "bun:test";
 import type { FormatCommands } from "../body-editor";
 import {
   type DirectTool,
-  FORMAT_TOOL_GROUPS,
   HEADING_CHOICES,
   applyFormatTool,
   applyHeadingChoice,
   headingChoiceValue,
-  isDialogTool,
 } from "../format-tools";
 
 /** 呼ばれた操作を、名前と引数で書き留める作り物のエディタ。 */
@@ -98,13 +96,5 @@ describe("applyHeadingChoice", () => {
     applyHeadingChoice(editor, "7");
 
     expect(calls).toEqual([]);
-  });
-});
-
-describe("FORMAT_TOOL_GROUPS", () => {
-  test("リンクだけが、本文を変える前に Dialog を開く", () => {
-    const tools = FORMAT_TOOL_GROUPS.flat();
-
-    expect(tools.filter((tool) => isDialogTool(tool))).toEqual(["link"]);
   });
 });
