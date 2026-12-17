@@ -16,8 +16,8 @@ import {
 } from "@/components/list-filters/logic/tag-selection";
 import { TagFilter } from "@/components/list-filters/tag-filter";
 import { FilterBand } from "@/components/list-filters/ui/filter-band";
+import { FilterBandSkeleton } from "@/components/list-filters/ui/filter-band-skeleton";
 import { TagRailError } from "@/components/list-filters/ui/tag-rail/tag-rail-error";
-import { TagRailSlot } from "@/components/list-filters/ui/tag-rail/tag-rail-slot";
 import { useTranslate } from "@/i18n/use-translate";
 import {
   IMAGE_COUNTS_KEY,
@@ -26,9 +26,8 @@ import {
 import type { ImageListOptions } from "@/queries/images-query";
 import { tagsQueryKey, loadTags } from "@/queries/tags-query";
 
-type Props = {
-  /** 一覧に表示する条件。 */
-  options: ImageListOptions;
+/** 絞り込みの帯から、一覧の条件を選び直す操作。 */
+export type ImageFilterActions = {
   /** 一覧の条件を変える操作。 */
   onChange: ChangeImageFilter;
   /** 絞り込みを解除して先頭のチップに戻る操作。 */
@@ -37,9 +36,17 @@ type Props = {
   all: RefObject<HTMLButtonElement | null>;
 };
 
+type Props = ImageFilterActions & {
+  /** 一覧に表示する条件。 */
+  options: ImageListOptions;
+  /** 絞り込む一覧が、最初の結果を出したか。 */
+  listReady: boolean;
+};
+
 /** 画像一覧のタグ、状態別の枚数と並び順を表示する。 */
 export const ImageFilters = ({
   options,
+  listReady,
   onChange,
   onClear,
   all,
@@ -77,9 +84,6 @@ export const ImageFilters = ({
       onRetry={failure.retry}
     />
   );
-
-  const waitingForCounts =
-    query._tag === "Loading" || (query._tag === "Failed" && query.isRetrying);
 
   const pickTag = (condition: TagCondition) => {
     onChange((current) => ({
@@ -125,11 +129,16 @@ export const ImageFilters = ({
   const filtered = isImageFiltered(options);
   const empty = !filtered && total === 0;
 
-  if (failure === undefined && empty) return null;
+  if (failure === undefined) {
+    if (!listReady || rail === undefined) return <FilterBandSkeleton />;
 
-  const showFilters = multiple
-    ? tags._tag === "Loaded" && total !== undefined
-    : !empty && (last !== undefined || waitingForCounts);
+    if (empty) return null;
+  }
+
+  const showFilters =
+    listReady &&
+    last !== undefined &&
+    (multiple ? tags._tag === "Loaded" : !empty);
 
   const shownRail = showFilters ? rail : undefined;
 
@@ -146,7 +155,6 @@ export const ImageFilters = ({
       pendingStatuses={pendingStatuses}
       previousSummary={previousSummary}
       selected={statuses}
-      loadingStatuses={waitingForCounts && last === undefined}
       filtered={filtered}
       onClear={onClear}
       onChange={onChange}
@@ -155,9 +163,7 @@ export const ImageFilters = ({
 
   return (
     <FilterBand>
-      {(showFilters || error) && (
-        <TagRailSlot>{shownRail ?? error}</TagRailSlot>
-      )}
+      {shownRail ?? error}
       {showFilters && conditions}
       {shownRail !== undefined && error}
     </FilterBand>

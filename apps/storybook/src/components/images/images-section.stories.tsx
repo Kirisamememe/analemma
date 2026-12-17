@@ -38,6 +38,7 @@ const List = ({ state, initial }: ListProps): ReactNode => {
   if (
     ready &&
     (state === "single" ||
+      state === "singleLoading" ||
       state === "selected" ||
       state === "multiple" ||
       state === "pending")
@@ -57,7 +58,9 @@ const List = ({ state, initial }: ListProps): ReactNode => {
         </Button>
         <output>{t("imagePicker.selected", { count })}</output>
         {open &&
-          (state === "single" || state === "selected" ? (
+          (state === "single" ||
+          state === "singleLoading" ||
+          state === "selected" ? (
             <ImagePicker
               mode="single"
               initialImage={image}
@@ -91,6 +94,7 @@ type State =
   | "pending"
   | "selected"
   | "single"
+  | "singleLoading"
   | "multiple"
   | "more"
   | "empty"
@@ -109,7 +113,7 @@ const Example = ({ state }: Record<"state", State>): ReactNode => {
       routes: {
         ...routes,
         "admin/images/list": (input) => {
-          if (state === "loading") {
+          if (state === "loading" || state === "singleLoading") {
             return pendingReply<FakeReply<"admin/images/list">>();
           }
 
@@ -164,6 +168,7 @@ export const LoadFailed: Story = { args: { state: "loadFailed" } };
 
 export const Pending: Story = { args: { state: "pending" } };
 export const Single: Story = { args: { state: "single" } };
+export const SingleLoading: Story = { args: { state: "singleLoading" } };
 export const Multiple: Story = { args: { state: "multiple" } };
 
 export const SingleSelected: Story = { args: { state: "selected" } };
