@@ -17,7 +17,10 @@ import * as sessions from "@/features/articles/hooks/use-article-session";
 import * as infoPanels from "@/features/articles/ui/editor/article-info-panel";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
-import { createFakeBodyEditors } from "@/testing/fake-body-editors";
+import {
+  CLOSED_PREVIEW,
+  createFakeBodyEditors,
+} from "@/testing/fake-body-editors";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
 import { withAppProviders } from "@/testing/hook-wrappers";
 
@@ -50,9 +53,17 @@ const setUp = async (overrides: FakeRoutes = {}) => {
 
   const editors = createFakeBodyEditors();
 
-  render(<EditArticleSection back={null} id={id} openEditor={editors.open} />, {
-    wrapper: withAppProviders(app),
-  });
+  render(
+    <EditArticleSection
+      back={null}
+      id={id}
+      openEditor={editors.open}
+      preview={CLOSED_PREVIEW}
+    />,
+    {
+      wrapper: withAppProviders(app),
+    },
+  );
 
   await waitFor(() => {
     expect(editors.opened).toHaveLength(1);

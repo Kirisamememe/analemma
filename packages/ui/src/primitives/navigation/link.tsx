@@ -35,12 +35,14 @@ export type LinkProps = {
   /** 押したときに呼ぶ関数。 */
   onPress?: (() => void) | undefined;
   /** 取得を待つ間も focus を保つリンクの移動方法。 */
-  navigation?: {
-    /** 一時的に移動できないか。 */
-    disabled: boolean;
-    /** 通常のクリックで同じタブに行き先を開く。 */
-    open: () => void;
-  };
+  navigation?:
+    | {
+        /** 一時的に移動できないか。 */
+        disabled: boolean;
+        /** 通常のクリックで同じタブに行き先を開く。 */
+        open: () => void;
+      }
+    | undefined;
   /** リンクの見た目の種類。 */
   variant?: "inline" | "block" | "stretched" | "none";
   /** 横並びの中で中身より狭く縮められるか。 */
