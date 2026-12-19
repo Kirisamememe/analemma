@@ -1,7 +1,7 @@
 const PROTECTED_PATTERNS = [
   /(?:^|\/)(?:AGENTS|CLAUDE)\.md$/v,
   /^(?:oxlint(?:\.[^\/]+)?|commitlint)\.config\.[cm]?[jt]s$/v,
-  /^tooling\/(?:lint|structure|git-hooks|ci)\//v,
+  /^tooling\/(?:lint|structure|git-hooks|ci|review\/plan)\//v,
   /^\.github\/workflows\//v,
   /^packages\/ui\//v,
 ];

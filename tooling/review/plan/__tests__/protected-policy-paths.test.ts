@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { findProtectedPolicyPaths } from "../protected-policy-paths";
 
 describe("保護対象ファイルの判定", () => {
-  test("AGENTS.md・CLAUDE.md・lint・commitlint・structure・git-hooks・ci・workflows・packages/ui を検出すること", () => {
+  test("AGENTS.md・CLAUDE.md・lint・commitlint・structure・git-hooks・ci・review/plan・workflows・packages/ui を検出すること", () => {
     const paths = [
       "AGENTS.md",
       "CLAUDE.md",
@@ -17,6 +17,8 @@ describe("保護対象ファイルの判定", () => {
       "tooling/structure/directories.ts",
       "tooling/git-hooks/pre-commit.ts",
       "tooling/ci/check-pull-request-messages.ts",
+      "tooling/review/plan/protected-policy-paths.ts",
+      "tooling/review/plan/assess.ts",
       ".github/workflows/check.yml",
       "packages/ui/src/primitives/button.tsx",
       "packages/ui/src/primitives/actions/dashed-button.tsx",
