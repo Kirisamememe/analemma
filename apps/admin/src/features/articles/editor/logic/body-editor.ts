@@ -1,3 +1,4 @@
+import type { BodyImage } from "@/features/articles/body-images/logic/body-image";
 import type { HeadingSource } from "@/features/articles/editor/title-sync";
 
 /** 行内の書式。 */
@@ -15,18 +16,6 @@ export type LinkInput = {
   readonly text: string;
   /** リンク先の URL。 */
   readonly url: string;
-};
-
-/** 本文の画像の directive の行の上に描く画像。 */
-export type BodyImage = {
-  /** 画像の URL。 */
-  readonly src: string;
-  /** 幅(px)。 */
-  readonly width: number;
-  /** 高さ(px)。 */
-  readonly height: number;
-  /** alt。 */
-  readonly alt: string;
 };
 
 /** 本文に書いた画像の ID から引ける、描く画像の一覧。 */
@@ -93,6 +82,8 @@ export type BodyEditorOptions = {
   readonly coveredBottom: () => Element | null;
   /** 開いたときに描ける、本文の画像の一覧。 */
   readonly images: BodyImageMap;
+  /** 一覧に無い画像の所に、読み終わるまで描く絵。 */
+  readonly loadingImage: BodyImage;
   /** 本文に書いてあるのに、一覧に無かった画像の ID を受け取る関数(同じ ID で何度も呼ばれる)。 */
   readonly onMissingImage: (id: string) => void;
 };

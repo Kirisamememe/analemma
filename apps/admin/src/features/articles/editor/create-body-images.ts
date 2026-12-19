@@ -1,23 +1,24 @@
 import { imageId } from "@analemma/contract";
 
-import type {
-  BodyImage,
-  BodyImageMap,
-} from "@/features/articles/editor/logic/body-editor";
-import { toBodyImage } from "@/features/articles/editor/logic/body-image";
-import type { AdminImage } from "@/queries/image-query";
+import {
+  type BodyImageStates,
+  type StoredImage,
+  toBodyImage,
+} from "@/features/articles/body-images/logic/body-image";
+import type { BodyImageMap } from "@/features/articles/editor/logic/body-editor";
 
-/** 本文に描くのに使う、画像のプロパティ。 */
-export type StoredImage = Pick<AdminImage, "id" | "alt" | "deliveryImages">;
+const CONVERSION_POLL_MS = 2000;
 
 /** 本文の画像の一覧を作るときに渡すもの。 */
 export type BodyImagesOptions = {
   /** ID で指定した画像を読む関数。 */
   readonly load: (ids: readonly string[]) => Promise<readonly StoredImage[]>;
-  /** 無い画像の代わりに描く画像。 */
-  readonly missing: BodyImage;
-  /** 一覧に画像が増えたときに、新しい一覧を受け取る関数。 */
+  /** 画像を出せない間に、代わりに描く絵。 */
+  readonly states: BodyImageStates;
+  /** 描く画像が変わったときに、新しい一覧を受け取る関数。 */
   readonly onChange: (images: BodyImageMap) => void;
+  /** 変換中の画像を取り直す間隔(ms)。 */
+  readonly pollMs?: number | undefined;
 };
 
 /** 本文に書いた画像の ID から、描く画像を引く一覧。 */
@@ -28,18 +29,43 @@ export type BodyImages = {
   readonly request: (id: string) => void;
   /** 読んである画像を、読み直さずに一覧に足す。 */
   readonly put: (image: StoredImage) => void;
+  /** 変換中の画像を、変換が終わるまで取り直す。 */
+  readonly watch: () => void;
+  /** 変換中の画像の取り直しを止める。 */
+  readonly unwatch: () => void;
 };
 
 /** 本文に現れた画像の ID を、足りない分だけまとめて読み、描く画像の一覧に足していく。 */
 export const createBodyImages = ({
   load,
-  missing,
+  states,
   onChange,
+  pollMs = CONVERSION_POLL_MS,
 }: BodyImagesOptions): BodyImages => {
   let images: BodyImageMap = new Map();
   let waiting: string[] = [];
   let isLoading = false;
+  let isWatching = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const seen = new Set<string>(); // 読んだか読んでいる ID と、画像の ID の形でない ID
+
+  const converting = (): string[] =>
+    [...images].flatMap(([id, image]) =>
+      image === states.converting ? [id] : [],
+    );
+
+  const read = (
+    ids: readonly string[],
+  ): Promise<readonly StoredImage[] | undefined> =>
+    load(ids).catch(() => undefined);
+
+  const pollLater = (): void => {
+    if (!isWatching || timer !== undefined || converting().length === 0) return;
+
+    timer = setTimeout(() => {
+      void poll();
+    }, pollMs);
+  };
 
   const add = (
     ids: readonly string[],
@@ -47,17 +73,31 @@ export const createBodyImages = ({
   ): void => {
     const byId = new Map(loaded.map((image) => [image.id, image]));
 
-    const drawable = ids.flatMap((id) => {
-      const found = byId.get(id.toLowerCase());
-      const image = found === undefined ? missing : toBodyImage(found);
+    const changed = ids
+      .map(
+        (id) => [id, toBodyImage(byId.get(id.toLowerCase()), states)] as const,
+      )
+      .filter(([id, image]) => images.get(id) !== image);
 
-      return image === undefined ? [] : [[id, image] as const];
-    });
+    if (changed.length > 0) {
+      images = new Map([...images, ...changed]);
+      onChange(images);
+    }
 
-    if (drawable.length === 0) return;
+    pollLater();
+  };
 
-    images = new Map([...images, ...drawable]);
-    onChange(images);
+  const poll = async (): Promise<void> => {
+    const current = timer;
+    const ids = converting();
+    const loaded = await read(ids);
+
+    if (timer !== current) return; // 待つ間に止めた
+
+    timer = undefined;
+
+    if (loaded === undefined) pollLater();
+    else add(ids, loaded);
   };
 
   const loadWaiting = async (): Promise<void> => {
@@ -68,7 +108,7 @@ export const createBodyImages = ({
     waiting = [];
     isLoading = true;
 
-    const loaded = await load(ids).catch(() => undefined);
+    const loaded = await read(ids);
 
     isLoading = false;
 
@@ -84,10 +124,17 @@ export const createBodyImages = ({
   return {
     current: () => images,
     put: (image) => {
-      if (toBodyImage(image) === undefined) return; // 配信用の画像がまだ無ければ、描くときに読む
-
       seen.add(image.id);
       add([image.id], [image]);
+    },
+    watch: () => {
+      isWatching = true;
+      pollLater();
+    },
+    unwatch: () => {
+      isWatching = false;
+      clearTimeout(timer);
+      timer = undefined;
     },
     request: (id) => {
       if (seen.has(id)) return;
