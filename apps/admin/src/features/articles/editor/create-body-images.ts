@@ -2,12 +2,11 @@ import { imageId } from "@analemma/contract";
 
 import {
   type BodyImageStates,
+  CONVERSION_POLL_MS,
   type StoredImage,
   toBodyImage,
 } from "@/features/articles/body-images/logic/body-image";
 import type { BodyImageMap } from "@/features/articles/editor/logic/body-editor";
-
-const CONVERSION_POLL_MS = 2000;
 
 /** 本文の画像の一覧を作るときに渡すもの。 */
 export type BodyImagesOptions = {
