@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import type { IconName } from "@analemma/ui/primitives/graphics";
 
-import { useValueStore } from "@/features/articles/editor/hooks/use-value-store";
+import { useValueStore } from "@/features/articles/hooks/use-value-store";
 import { FormatToolButton } from "@/features/articles/ui/editor/toolbar/format-tool-button";
 import type { ValueStore } from "@/features/articles/value-store";
 

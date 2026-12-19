@@ -10,6 +10,7 @@ import {
   ARTICLES_QUERY_KEY,
   DRAFTS_QUERY_KEY,
 } from "@/features/articles/queries/articles-query";
+import { publishEditedArticle } from "@/features/articles/queries/publish-edited-article";
 import { saveDraft } from "@/features/articles/queries/save-draft";
 import { updateArticle } from "@/features/articles/queries/update-article";
 import { ARTICLE_BACKUPS } from "@/features/articles/saving/article-backup";
@@ -69,6 +70,7 @@ export const useArticleSession = (
 
         return result;
       },
+      publishArticle: () => publishEditedArticle(api, id),
       removeBackup: async (seen) =>
         (await backups.removeSeen(id, seen))._tag === "Removed",
       onLeftDraft: () => {

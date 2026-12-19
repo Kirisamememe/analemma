@@ -1,4 +1,4 @@
-import { useParams } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -14,6 +14,7 @@ import { BackRouteLink } from "@/routes/navigation/back-route-link";
 export const EditArticlePage = (): ReactNode => {
   const { t } = useTranslation();
   const { id } = useParams({ from: "/signed-in/articles/$id" });
+  const navigate = useNavigate();
   const { isOpen, href, open, close } = useArticlePreview(id);
 
   const back = (
@@ -31,7 +32,16 @@ export const EditArticlePage = (): ReactNode => {
       id={id}
       back={back}
       openEditor={openMarkdownEditor}
-      preview={{ isOpen, open, back: backToEditing, format: articleBodyFormat }}
+      preview={{
+        isOpen,
+        open,
+        close,
+        onPublished: () => {
+          void navigate({ to: "/articles" });
+        },
+        back: backToEditing,
+        format: articleBodyFormat,
+      }}
     />
   );
 };

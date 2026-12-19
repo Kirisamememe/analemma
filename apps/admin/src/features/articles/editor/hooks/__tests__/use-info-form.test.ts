@@ -89,3 +89,17 @@ test("記事を読み直しても、欄に打った値を開いたときの値�
   expect(result.current.form.state.values.slug).toBe("winter-night");
   expect(result.current.fields.read().slug).toBe("winter-night");
 });
+
+test("日時が入力の途中の間は、消している途中の値を渡さずに、日時を空として読む", () => {
+  const { result } = renderHook(() => useInfoForm(ARTICLE));
+
+  act(() => {
+    result.current.uncommittedInputs.set("datetime", true);
+  });
+  expect(result.current.fields.read().datetime).toBeNull();
+
+  act(() => {
+    result.current.uncommittedInputs.set("datetime", false);
+  });
+  expect(result.current.fields.read().datetime).toBe(ARTICLE.datetime);
+});

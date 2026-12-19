@@ -4,8 +4,8 @@ import { useAppContext } from "@/api/app-context";
 import { useApiCache } from "@/api/server-state/server-state";
 import { useTagEdit } from "@/components/tags/hooks/use-tag-edit";
 import { TagEditor } from "@/components/tags/tag-editor";
-import { useValueStore } from "@/features/articles/editor/hooks/use-value-store";
 import { changeAttachedTags } from "@/features/articles/editor/logic/attached-tags";
+import { useValueStore } from "@/features/articles/hooks/use-value-store";
 import {
   changeArticleTag,
   refreshArticleTags,
