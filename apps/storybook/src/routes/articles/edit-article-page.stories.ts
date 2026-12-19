@@ -405,6 +405,11 @@ export const IncompletePreview: Story = {
   },
 };
 
+/** 変換中・変換できなかった・消えた画像を書いた下書きのプレビュー。 */
+export const ImageStatesPreview: Story = {
+  args: { ...ImageStates.args, path: `${OPENED}?preview=true` },
+};
+
 /** 下書きを保存できない server につないだ画面。 */
 export const SaveFailed: Story = {
   args: {
