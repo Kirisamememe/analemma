@@ -1,5 +1,5 @@
-import { findProtectedPolicyPaths } from "../../ci/protected-policy-paths";
 import type { ChangedFile } from "./parse-diff";
+import { findProtectedPolicyPaths } from "./protected-policy-paths";
 
 /** アーキテクチャ設計レビューの判定ティア。 */
 export type ArchitectureReviewTier = "skip" | "light" | "full";
