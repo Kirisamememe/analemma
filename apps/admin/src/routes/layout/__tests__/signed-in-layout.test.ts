@@ -1,4 +1,10 @@
-import { cleanup, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  screen,
+  waitForElementToBeRemoved,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "bun:test";
 
@@ -38,15 +44,18 @@ describe("ログインした後のナビ", () => {
     const open = banner.getByRole("button", { name: "ナビを開く" });
 
     await userEvent.click(open);
-    const dialog = within(await screen.findByRole("dialog", { name: "ナビ" }));
-    await userEvent.click(dialog.getByRole("link", { name: "セキュリティ" }));
+    const sheet = await screen.findByRole("dialog", { name: "ナビ" });
+    await userEvent.click(
+      within(sheet).getByRole("link", { name: "セキュリティ" }),
+    );
 
     const main = within(await screen.findByRole("main"));
     expect(
       await main.findByRole("heading", { name: "セキュリティ" }),
     ).toBeDefined();
     expect(history.location.pathname).toBe("/security");
-    expect(screen.queryByRole("dialog", { name: "ナビ" })).toBeNull();
+    fireEvent(sheet, new Event("scrollend", { bubbles: true }));
+    await waitForElementToBeRemoved(sheet);
   });
 
   test("コンテンツのナビは、記事・画像・ページモジュールの順に並ぶ", async () => {
