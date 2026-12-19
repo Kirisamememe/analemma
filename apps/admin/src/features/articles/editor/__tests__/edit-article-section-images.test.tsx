@@ -14,11 +14,8 @@ import { withAppProviders } from "@/testing/hook-wrappers";
 
 afterEach(cleanup);
 
-test("変換中の画像を取り直している間は、エディタに一覧を渡さず、画面も再レンダリングしない", async () => {
-  using editor = spyOn(editorViews, "ArticleEditor");
-  using editorPanes = spyOn(panes, "ArticleEditorPanes");
-  using controls = spyOn(formatControls, "FormatControls");
-
+/** 変換中の画像を1枚書いた編集の画面を開き、その画像を読ませる。 */
+const openWithConvertingImage = async () => {
   const library = createImageRoutes([
     { title: "変換中の画像", status: "processing" },
   ]);
@@ -42,7 +39,8 @@ test("変換中の画像を取り直している間は、エディタに一覧�
   });
 
   await app.router.load();
-  render(
+
+  const screen = render(
     <EditArticleSection
       back={null}
       id="019c0000-0000-7000-8000-000000000001"
@@ -50,6 +48,7 @@ test("変換中の画像を取り直している間は、エディタに一覧�
     />,
     { wrapper: withAppProviders(app) },
   );
+
   await waitFor(() => {
     expect(editors.opened.length).toBe(1);
   });
@@ -60,6 +59,16 @@ test("変換中の画像を取り直している間は、エディタに一覧�
   await waitFor(() => {
     expect(opened?.imageMaps().length).toBe(1);
   });
+
+  return { opened, loads, screen };
+};
+
+test("変換中の画像を取り直している間は、エディタに一覧を渡さず、画面も再レンダリングしない", async () => {
+  using editor = spyOn(editorViews, "ArticleEditor");
+  using editorPanes = spyOn(panes, "ArticleEditorPanes");
+  using controls = spyOn(formatControls, "FormatControls");
+
+  const { opened, loads } = await openWithConvertingImage();
 
   const rendered = () =>
     [editor, editorPanes, controls].map((spy) => spy.mock.calls.length);
@@ -76,4 +85,13 @@ test("変換中の画像を取り直している間は、エディタに一覧�
 
   expect(opened?.imageMaps().length).toBe(1);
   expect(rendered()).toEqual(before);
+});
+
+test("編集の画面を離れたら、変換中の画像を取り直さない", async () => {
+  const { loads, screen } = await openWithConvertingImage();
+
+  screen.unmount();
+  await Bun.sleep(2500);
+
+  expect(loads.count).toBe(1);
 });
