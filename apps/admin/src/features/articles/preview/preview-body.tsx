@@ -19,7 +19,10 @@ type Props = {
 export const PreviewBody = ({ source, format }: Props): ReactNode => {
   const t = useTranslate();
   const states = useBodyImageStates();
-  const { query, images } = useBodyImages(format.imageIds(source), states);
+
+  const { query, images } = useBodyImages(format.imageIds(source), {
+    states,
+  });
 
   const body = format.render({
     source,
