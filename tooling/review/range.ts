@@ -115,16 +115,6 @@ const pinHead = (
     : { head: commit, headBranch: undefined, resultsBranch };
 };
 
-const resolveBaseCommit = (cwd: string, base: string): string | undefined => {
-  const baseCommit = resolveCommit(cwd, base);
-
-  if (baseCommit === undefined) {
-    return undefined;
-  }
-
-  return baseCommit;
-};
-
 /** レビューの要否判定など読み取り専用用途で、base と head のコミット範囲を解決する。 */
 export const resolveDiffRange = (
   cwd: string,
@@ -143,7 +133,7 @@ export const resolveDiffRange = (
     return `${target} をコミットに解決できなかった。`;
   }
 
-  const baseCommit = resolveBaseCommit(cwd, base);
+  const baseCommit = resolveCommit(cwd, base);
 
   if (baseCommit === undefined) {
     return `${base} が無い。`;
