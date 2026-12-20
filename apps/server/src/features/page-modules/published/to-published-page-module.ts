@@ -1,11 +1,10 @@
-import type {
-  ContractOutputs,
-  FieldDefinition,
-  PublishedImageValue,
-} from "@analemma/contract";
+import type { ContractOutputs, FieldDefinition } from "@analemma/contract";
 
-import type { readPublishedImages } from "@/features/images/published/queries/published-images.query";
-import { toPublishedImage } from "@/features/images/to-image";
+import {
+  type ImageWithDelivery,
+  toPublishedImageValue,
+  toPublishedImagesById,
+} from "@/features/images/to-image";
 import {
   type PageModuleContent,
   resolveContentImages,
@@ -53,7 +52,7 @@ export type ParsedPublishedPageModule = {
 /** ページモジュールが参照する公開画像の行と配信用の origin。 */
 type PageImages = {
   /** 配信用の画像と結合した、公開している画像の行。 */
-  readonly images: Awaited<ReturnType<typeof readPublishedImages>>;
+  readonly images: readonly ImageWithDelivery[];
   /** 配信用の画像の URL に使う origin。 */
   readonly origin: string;
 };
@@ -63,26 +62,14 @@ export const toPublishedPageModule = (
   { page, fields, content }: ParsedPublishedPageModule,
   { images, origin }: PageImages,
 ): PublishedPageModule => {
-  const imageRows = Map.groupBy(images, ({ image }) => image.id);
-  const resolvedById = new Map<string, PublishedImageValue>();
-
-  const resolve = (id: string): PublishedImageValue => {
-    const cached = resolvedById.get(id);
-
-    if (cached !== undefined) return cached;
-
-    const image = toPublishedImage(imageRows.get(id) ?? [], origin);
-
-    const value: PublishedImageValue =
-      image === undefined ? { available: false } : { available: true, image };
-
-    resolvedById.set(id, value);
-
-    return value;
-  };
+  const imageById = toPublishedImagesById(images, origin);
 
   return {
     ...toPublishedSummary(page),
-    content: resolveContentImages({ fields, content, resolve }),
+    content: resolveContentImages({
+      fields,
+      content,
+      resolve: (id) => toPublishedImageValue(imageById.get(id)),
+    }),
   };
 };
