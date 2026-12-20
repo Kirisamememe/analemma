@@ -19,6 +19,7 @@ import {
 } from "../directories";
 import { readGlossary } from "../glossary";
 import { findBannedTerms } from "../glossary-search";
+import { FEATURE_ROOTS, findFeatureCycles } from "../imports/feature-cycles";
 import { findOutwardImports } from "../imports/self-contained-imports";
 import { findTestOnlyImports } from "../imports/test-only-imports";
 import { loadPrivateNames } from "../private-name-list";
@@ -173,6 +174,19 @@ test("外を import しないフォルダのファイルが、フォルダの外
         path,
         text: readFileSync(join(repoRoot, path), "utf8"),
       }).map((target) => `${path}: ${target}`),
+    ),
+  ).toEqual([]);
+});
+
+test("server の feature と contract のフォルダの間で、依存が循環していないこと", () => {
+  expect(
+    findFeatureCycles(
+      sourcePaths
+        .filter((path) => FEATURE_ROOTS.some((root) => path.startsWith(root)))
+        .map((path) => ({
+          path,
+          text: readFileSync(join(repoRoot, path), "utf8"),
+        })),
     ),
   ).toEqual([]);
 });

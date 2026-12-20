@@ -26,7 +26,7 @@
 
 ## 依存の向き
 
-- tags はすべての素材が使う土台にし、素材の feature(`images`・`articles`)が tags を import する。tags は素材の feature を import しない。素材を足すたびに tags が素材を知る形にすると、素材の feature も tags(並べ方・ロック・絞り込み)を使うので、feature の間で依存が双方向になる。
+- tags はすべての素材が使う土台にし、素材の feature(`images`・`articles`)が tags を import する。tags は素材の feature を import しない(素材は tags を import するので、tags が素材を import すると、`tooling/structure/` の feature の循環の検査が止める)。素材を足すたびに tags が素材を知る形にすると、素材の feature も tags(並べ方・ロック・絞り込み)を使うので、feature の間で依存が双方向になる。
 - そのため tags には、どの素材にも同じ決まり(並べ方の `orderTags`、付け外しのロックの `lockTagForAssignment`、絞り込みの `matchTagFilter`、固定タグかどうかを決める `toAdminTag`)だけを置き、素材ごとの件数や表と列は呼び出し側から受け取る。
 - 素材に固有の読み取り(件数・サムネイル・範囲の条件)は、素材の feature が持つ。タグの一覧(`admin.tags.list`)は、入力(非公開を除くか)と、出力の使用枚数・サムネイルと、並びに使う件数が画像のものなので、`features/images` が持つ(`features/images/DECISIONS.md` の「タグの一覧」)。
 - タグを消すときの使用中の判定(`deleteUnusedTag`)だけは、画像と記事の関連の表を DB の表として直に読む。使用中かどうかは全素材を見ないと決まらず、表を読むのは server の決まりでどこからでもよい(feature への依存にはならない)。素材を足したら、ここにも足す。

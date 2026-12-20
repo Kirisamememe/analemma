@@ -14,6 +14,7 @@ feature ごとにフォルダを分け、中を controller / service / repositor
 
 - **フォルダ**:`src/main.ts`(起動)、`src/platform/`(Bun 専用の API、DB の接続、clock、logger)、`src/db/schema/`(全テーブルの定義)、`src/procedures.ts`(アクセス区分ごとの base)、`src/enroll.ts`(登録用 URL を出すコマンド)、`src/router.ts`、`src/features/<名前>/`。ビジネスイベントの型と dispatcher は、まだ無い。`src/` の直下は10件で埋まっているので、置き場所は作るときに決める。
 - **共通の概念も feature にする**:公開状態の判定や slug の履歴のように、複数のコンテンツの型が使う概念も `features/` に置く。`shared/`・`common/` のような置き場を作ると、何でも入る場所になる。
+- **feature の間の依存を循環させない**:土台の feature(タグなど)を、使う側の feature を知らずに読んで直せるようにする。循環があると、どちらが土台かが決まらず、片方を変えるたびにもう片方の都合を読むことになる。`tooling/structure/` のテストが、テストの外のファイルの import で止める(`tooling/DECISIONS.md` の「フォルダの整理」)。
 - **ファイル**:1ファイルに、1つの procedure を置く。関係する小さな関数(同じテーブルの query、同じ概念の小さな純粋関数)は、コードの行数が200行以下なら、1つのファイルにまとめてよい(ユーザーの依頼で、エージェントが決めた)。関数ごとにファイルを分けると、小さなファイルで feature のフォルダの10件がすぐに埋まる。200行は、export できる関数の数を問わない境目(`tooling/DECISIONS.md` の `max-exported-functions`)と同じ。名前は、procedure と1つの関数だけのファイルは動詞から始まる kebab-case(`get-post.ts`、`decide-publish.ts`、`to-post-detail.ts`)、まとめたファイルはテーブルか概念の名前(`session.query.ts`、`secret-token.ts`)にする。
 - **DB に触れるファイルは用途ごとの `queries/` に置く**:同じ用途の procedure や判断に近い場所に置き、DB を操作するファイルを見つけやすくする(ユーザーが決めた)。feature の外で Drizzle と DB のドライバを値として import できるのは、`*.query.ts`・`src/db/`・`src/platform/`(DB の接続を作る場所)だけにする。`src/main.ts` は Bun の API は使えるが、DB には触れない。DB を差し替えるときに直す場所が、名前で分かる。
 - **server とコマンドの起動**:環境変数の検証・待ち受ける順・管理画面のビルドの読み込みを `src/platform/startup/` にまとめる。環境変数の検証は、migration と登録用 URL のコマンドも起動時に使う。DB の接続・clock・logger はリクエストの処理でも使うので、platform の直下に置く。
