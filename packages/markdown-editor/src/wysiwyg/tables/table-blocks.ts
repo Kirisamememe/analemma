@@ -8,6 +8,7 @@ import {
 import { Decoration, type DecorationSet, EditorView } from "@codemirror/view";
 import type { SyntaxNode } from "@lezer/common";
 
+import type { Span } from "../../span";
 import {
   blockContext,
   blocksOf,
@@ -15,7 +16,7 @@ import {
 } from "../blocks/block-context";
 import { focused } from "../focus";
 import { definitions } from "../looks/definitions";
-import { selectionTouches, type Span } from "../looks/planning";
+import { selectionTouches } from "../looks/planning";
 import { measuredRootFontSize, rootFontSize } from "../root-font-size";
 import { tableWidget } from "./table-widget";
 

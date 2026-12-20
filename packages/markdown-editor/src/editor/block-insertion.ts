@@ -1,7 +1,7 @@
 import type { EditorState, TransactionSpec } from "@codemirror/state";
 import type { SyntaxNode } from "@lezer/common";
 
-import type { Span } from "../wysiwyg/looks/planning";
+import type { Span } from "../span";
 import { markdownLanguage, wholeSyntaxTree } from "./markdown-language";
 
 const LISTS = new Set(["BulletList", "OrderedList"]);

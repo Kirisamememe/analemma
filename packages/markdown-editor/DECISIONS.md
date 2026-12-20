@@ -5,6 +5,7 @@
 - 場所は `packages/markdown-editor`、パッケージ名は `@analemma/markdown-editor`(ユーザーが決めた)。
 - 依存してよいワークスペースは、本文の文法と解析の package(`@analemma/markdown-parser`)と、本文の見た目の変数の package(`@analemma/markdown-theme`)だけにする。いつでも単独のライブラリとして配れる形に保つため(`docs/design/editor.md` の「ライブラリとして配れる形に保つ」)。`tooling/structure/` のテストが確かめる。
 - 配る形(build するか、npm にどう固めるか)は、まだ決めていない。npm で公開する手順と一緒に決める(直下の `AGENTS.md` の「まだ決めていないこと」)。
+- 本文の中の範囲の型(`Span`)は、`src/span.ts` に置き、`editor/`・`wysiwyg/`・`cursor-link/` が共に使う。WYSIWYG エディタの見た目を作る処理(`wysiwyg/looks/planning.ts`)に置くと、命令とカーソルのある行の対応が、型のために見た目の処理を import する。
 
 ## 構文の読み方
 

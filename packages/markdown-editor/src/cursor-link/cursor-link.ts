@@ -1,7 +1,7 @@
 import type { Extension } from "@codemirror/state";
 import { EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 
-import type { Span } from "../wysiwyg/looks/planning";
+import type { Span } from "../span";
 import { drawnRowPosition } from "../wysiwyg/tables/drawn-row";
 import { createAlignment, type Press } from "./alignment";
 import {

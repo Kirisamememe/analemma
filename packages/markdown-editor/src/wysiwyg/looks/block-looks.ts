@@ -1,5 +1,6 @@
 import type { SyntaxNode } from "@lezer/common";
 
+import type { Span } from "../../span";
 import { figureLooks } from "../figures/figure-looks";
 import { tableLooks } from "../tables/table-looks";
 import type { Look } from "./look";
@@ -8,7 +9,6 @@ import {
   lineSpan,
   lineStarts,
   type Planning,
-  type Span,
   withSpace,
 } from "./planning";
 

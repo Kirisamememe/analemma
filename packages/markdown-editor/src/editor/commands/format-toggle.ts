@@ -6,7 +6,7 @@ import {
 } from "@codemirror/state";
 import type { SyntaxNode, Tree } from "@lezer/common";
 
-import type { Span } from "../../wysiwyg/looks/planning";
+import type { Span } from "../../span";
 import { LITERAL_BLOCKS, wholeSyntaxTree } from "../markdown-language";
 import { commandSpec } from "./command-spec";
 

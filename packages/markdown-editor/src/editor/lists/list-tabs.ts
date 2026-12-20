@@ -3,6 +3,7 @@ import type { SyntaxNode } from "@lezer/common";
 
 import { containerIndent, fenceIndent } from "@analemma/markdown-parser/syntax";
 
+import type { Span } from "../../span";
 import { LITERAL_BLOCKS, wholeSyntaxTree } from "../markdown-language";
 
 /** 字下げのタブ文字を、空白に書き換える1か所。 */
@@ -13,14 +14,6 @@ export type TabEdit = {
   readonly to: number;
   /** タブ文字の代わりに入れる空白。 */
   readonly insert: string;
-};
-
-/** 本文の中の範囲。 */
-type Span = {
-  /** 始まり。 */
-  readonly from: number;
-  /** 終わり。 */
-  readonly to: number;
 };
 
 /** 箇条書きの範囲から読んだ、字下げの手がかり。 */
