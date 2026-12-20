@@ -7,6 +7,7 @@
 - 配る形(build するか、npm にどう固めるか)は、まだ決めていない。npm で公開する手順と一緒に決める(直下の `AGENTS.md` の「まだ決めていないこと」)。それまでは、リポジトリの中のワークスペースが、`exports` の指すソース(`src/index.ts`)をそのまま読む。
 - HTML への変換は、`@analemma/markdown-html` に分ける(理由は `packages/markdown-html/DECISIONS.md` の「package の形」)。この package は、HTML の道具に依存しない。
 - 入口は、層ごとに分ける。`@analemma/markdown-parser/syntax` は文法の層(`src/syntax/`)で、Lezer の文法と、構文木から範囲・名前・定義を読む関数を出す。文法を UI から独立させ、CodeMirror を使わずに同じ構文木を取得できるようにする。`@analemma/markdown-parser` は、解析器と、構文木のノードから mdast を作る関数(`tableContent`・`directImage`)を出す。使う側が要るものの組み合わせで、入口を決めない。
+- 入口から出す関数の引数と戻り値には、入口から出す型か、文法の層の型を使い、読み取りの層の内側の型(読む範囲や、リンクの中かを持つ型)を使わない。`/syntax` の `directiveHeader` が返す `DirectiveUse` は、`/syntax` からも出す。
 
 ## 実行環境
 
