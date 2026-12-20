@@ -81,10 +81,13 @@ describe("EditArticleSection のプレビュー", () => {
     const { editors, show } = await setUp();
 
     show(true);
-    expect(screen.queryByRole("button", { name: "記事情報" })).toBeNull();
+    const info = screen.getByRole("button", { name: "記事情報" }); // happy-dom は、inert の中の要素も役割で引ける
+    info.focus();
+    expect(document.activeElement).not.toBe(info);
 
     show(false);
-    expect(screen.getByRole("button", { name: "記事情報" })).toBeDefined();
+    info.focus();
+    expect(document.activeElement).toBe(info);
     expect(editors.opened).toHaveLength(1);
     expect(editors.opened[0]?.isDestroyed()).toBe(false);
   });
