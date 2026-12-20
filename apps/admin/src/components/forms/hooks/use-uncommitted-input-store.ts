@@ -8,6 +8,7 @@ const createStore = (): UncommittedInputStore => {
 
   return {
     hasAny: () => active.size > 0,
+    has: (name) => active.has(name),
     set: (name, uncommitted) => {
       if (active.has(name) === uncommitted) return;
 

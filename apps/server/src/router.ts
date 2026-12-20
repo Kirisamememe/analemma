@@ -56,6 +56,7 @@ import {
   deleteImage,
   getPublishedImage,
   getImage,
+  getImages,
   getBrowseNeighbors,
   countImages,
   listImages,
@@ -135,6 +136,7 @@ export const router = implement(contract)
       images: {
         list: listImages,
         get: getImage,
+        getMany: getImages,
         upload: uploadImage,
         browseNeighbors: getBrowseNeighbors,
         counts: countImages,

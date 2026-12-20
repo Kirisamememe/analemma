@@ -4,11 +4,9 @@ import {
   toImageText,
 } from "@/features/images/detail/logic/image-text";
 import { saveImage } from "@/features/images/detail/queries/image-actions";
-import {
-  changeImageTag,
-  type AttachedTag,
-} from "@/features/images/tags/queries/change-image-tag";
+import { changeImageTag } from "@/features/images/tags/queries/change-image-tag";
 import { loadImage } from "@/queries/image-query";
+import type { AttachedTag } from "@/queries/tags-query";
 
 /** 画像を送った後に入力するタイトルと説明。 */
 export type UploadText = Pick<ImageText, "title" | "description">;

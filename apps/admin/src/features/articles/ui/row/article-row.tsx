@@ -39,6 +39,8 @@ type Props = {
   register?: (id: string, handle: ArticleRowHandle | null) => void;
   /** 公開状態を変える直前に呼ぶ関数(完了後に focus を戻す関数を返す)。 */
   onBeforeChange?: (id: string) => (() => void) | undefined;
+  /** 行の記事を削除してよいか確かめる関数。 */
+  onDelete: (article: ArticleSummary) => void;
 };
 
 const ArticleRowContent = ({
@@ -48,6 +50,7 @@ const ArticleRowContent = ({
   pinnedTagIds,
   register,
   onBeforeChange,
+  onDelete,
 }: Props): ReactNode => {
   const t = useTranslate();
   const linkRef = useRef<HTMLAnchorElement>(null);
@@ -79,11 +82,17 @@ const ArticleRowContent = ({
     };
   };
 
-  const actions: readonly ActionMenuItem<"publish" | "unpublish">[] = [
+  const actions: readonly ActionMenuItem<"toggle" | "delete">[] = [
     published
-      ? { id: "unpublish", label: t("articles.unpublish"), icon: "eye-off" }
-      : { id: "publish", label: t("articles.publish"), icon: "globe" },
+      ? { id: "toggle", label: t("articles.unpublish"), icon: "eye-off" }
+      : { id: "toggle", label: t("articles.publish"), icon: "globe" },
+    { id: "delete", label: t("articles.delete"), icon: "trash-2" },
   ];
+
+  const act = (action: "toggle" | "delete") => {
+    if (action === "delete") onDelete(article);
+    else publication.toggle();
+  };
 
   const details = (
     <VStack className="grow" gap={0.5}>
@@ -139,9 +148,7 @@ const ArticleRowContent = ({
         items={actions}
         label={t("articles.actions", { title })}
         pendingLabel={t("ui.pending")}
-        onAction={() => {
-          publication.toggle();
-        }}
+        onAction={act}
       />
     </HStack>
   );

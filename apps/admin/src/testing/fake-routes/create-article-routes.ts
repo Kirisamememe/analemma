@@ -45,6 +45,8 @@ export type FakeArticleState = {
   readonly articles: readonly FakeArticleSeed[];
   /** 固定タグにしておくタグの ID の並び。 */
   readonly pinned?: readonly string[];
+  /** どの記事にも付いていないタグ。 */
+  readonly tags?: readonly TagSeed[];
 };
 
 type ArticlePath =
@@ -53,9 +55,13 @@ type ArticlePath =
   | "admin/articles/drafts"
   | "admin/articles/get"
   | "admin/articles/saveDraft"
+  | "admin/articles/update"
   | "admin/articles/publish"
   | "admin/articles/unpublish"
+  | "admin/articles/delete"
+  | "admin/articles/addTag"
   | "admin/tags/list"
+  | "admin/tags/create"
   | "admin/session/get";
 
 type ArticleReplies = { [Path in ArticlePath]: FakeReply<Path> };
@@ -162,8 +168,10 @@ const compareTagIds =
 export const createArticleRoutes = ({
   articles: seeds,
   pinned = [],
+  tags: unused = [],
 }: FakeArticleState) => {
   let ticks = 0;
+  let created = seeds.length; // 削除した記事の ID を、次に作る記事に使い回さない
 
   const now = (): string => {
     const moment = new Date(FIRST_MOMENT + ticks * MINUTE).toISOString();
@@ -190,7 +198,10 @@ export const createArticleRoutes = ({
   });
 
   const tags = new Map(
-    articles.flatMap((article) => article.tags).map((tag) => [tag.id, tag]),
+    [...unused, ...articles.flatMap((article) => article.tags)].map((tag) => [
+      tag.id,
+      tag,
+    ]),
   );
 
   const bodies = new Map(
@@ -242,6 +253,46 @@ export const createArticleRoutes = ({
     return { output: { ...summary, body } };
   };
 
+  const isTaken = (id: string, slug: string): boolean =>
+    articles.some(
+      (other) =>
+        other.id !== id && other.status !== "draft" && other.slug === slug,
+    );
+
+  const update = ({
+    id,
+    body,
+    baseUpdatedAt,
+    ...fields
+  }: FakeInput<"admin/articles/update">): ArticleReplies["admin/articles/update"] => {
+    const found = articles.find((article) => article.id === id);
+
+    if (found === undefined) return { error: "NOT_FOUND" };
+
+    if (Date.parse(found.updatedAt) !== Date.parse(baseUpdatedAt)) {
+      return { error: "STALE" };
+    }
+
+    if (found.status === "draft") {
+      throw new Error("下書きの書き換えは、作り物の server では扱わない");
+    }
+
+    const check = checkListedFields(fields);
+
+    if (check._tag === "Incomplete") {
+      return { error: "INCOMPLETE_ARTICLE", data: { fields: check.fields } };
+    }
+
+    if (isTaken(id, check.values.slug)) return { error: "SLUG_TAKEN" };
+
+    const next = { ...found, ...fields, ...check.values, updatedAt: now() };
+
+    articles = articles.map((article) => (article.id === id ? next : article));
+    bodies.set(id, body);
+
+    return { output: detailOf(next) };
+  };
+
   const setStatus =
     (status: "published" | "unpublished") =>
     ({
@@ -259,16 +310,7 @@ export const createArticleRoutes = ({
 
       const { values } = check;
 
-      if (
-        articles.some(
-          (other) =>
-            other.id !== id &&
-            other.status !== "draft" &&
-            other.slug === values.slug,
-        )
-      ) {
-        return { error: "SLUG_TAKEN" };
-      }
+      if (isTaken(id, values.slug)) return { error: "SLUG_TAKEN" };
 
       const next = {
         ...found,
@@ -291,9 +333,12 @@ export const createArticleRoutes = ({
     input: FakeInput<"admin/articles/create">,
   ): ArticleReplies["admin/articles/create"] => {
     const moment = now();
+    const id = idOf(created);
+
+    created += 1;
 
     const summary: Extract<Summary, Record<"status", "draft">> = {
-      id: idOf(articles.length),
+      id,
       slug: input.slug,
       title: input.title,
       datetime: input.datetime,
@@ -310,6 +355,47 @@ export const createArticleRoutes = ({
     bodies.set(summary.id, input.body);
 
     return { output: { ...summary, body: input.body } };
+  };
+
+  const changeTag =
+    (assigned: boolean) =>
+    ({
+      id,
+      tagId,
+    }: FakeInput<"admin/articles/addTag">): ArticleReplies["admin/articles/addTag"] => {
+      const found = articles.find((article) => article.id === id);
+      const tag = tags.get(tagId);
+
+      if (found === undefined || tag === undefined) {
+        return { error: "NOT_FOUND" };
+      }
+
+      const kept = found.tags.filter((attached) => attached.id !== tagId);
+
+      const next = {
+        ...found,
+        tags: (assigned ? [...kept, tag] : kept).toSorted(compareTags),
+      };
+
+      articles = articles.map((article) =>
+        article.id === id ? next : article,
+      );
+
+      return { output: undefined };
+    };
+
+  const createTag = ({
+    name,
+  }: FakeInput<"admin/tags/create">): ArticleReplies["admin/tags/create"] => {
+    if ([...tags.values()].some((tag) => tag.name === name)) {
+      return { error: "NAME_TAKEN" };
+    }
+
+    const tag = { id: crypto.randomUUID(), name };
+
+    tags.set(tag.id, tag);
+
+    return { output: tag };
   };
 
   const routes = {
@@ -344,8 +430,22 @@ export const createArticleRoutes = ({
     "admin/articles/create": createDraft,
     "admin/articles/get": getArticle,
     "admin/articles/saveDraft": saveDraft,
+    "admin/articles/update": update,
     "admin/articles/publish": setStatus("published"),
     "admin/articles/unpublish": setStatus("unpublished"),
+    "admin/articles/delete": ({ id }) => {
+      if (!articles.some((article) => article.id === id)) {
+        return { error: "NOT_FOUND" as const };
+      }
+
+      articles = articles.filter((article) => article.id !== id);
+      bodies.delete(id);
+
+      return { output: undefined };
+    },
+    "admin/articles/addTag": changeTag(true),
+    "admin/articles/removeTag": changeTag(false),
+    "admin/tags/create": createTag,
   } satisfies FakeRoutes;
 
   return { routes };

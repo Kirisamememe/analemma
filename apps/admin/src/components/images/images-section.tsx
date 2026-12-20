@@ -1,16 +1,20 @@
-import type { ReactNode, RefObject } from "react";
+import { type ReactNode, type Ref, type RefObject, useState } from "react";
 
 import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
+import { type ImageFilterActions, ImageFilters } from "./filters/image-filters";
+import { isImageFiltered } from "./filters/logic/image-filter";
 import { useImagePageFocus } from "./hooks/use-image-page-focus";
 import { ConversionWatch } from "./list/conversion-watch";
 import { GalleryImage } from "./list/gallery-image";
 import type { GalleryOptions } from "./list/gallery-options";
 import { MoreImages } from "./list/more-images";
 import {
+  isInScope,
   lastPageIndex,
   matchesStatus,
+  pagesInScope,
   previewImagesPage,
   uniqueImagePages,
 } from "./logic/image-pages";
@@ -26,24 +30,46 @@ import {
   imagePickerKey,
   imagesListKey,
   type ImageListOptions,
+  type ImageScope,
   loadImagesPage,
 } from "@/queries/images-query";
 
-/** 画像の一覧に渡す値。 */
-type Props = GalleryOptions & {
-  /** 空の一覧から絞り込みを解除する操作。 */
-  onClearFilters?: (() => void) | undefined;
-  /** 一覧を絞り込む条件と並び順。 */
-  options?: ImageListOptions;
-  /** 選べる画像が無いときの focus の戻り先。 */
-  fallbackFocus?: RefObject<HTMLButtonElement | null>;
+/** 一覧が空のときの案内。 */
+export type EmptyMessage = {
+  /** 見出し。 */
+  readonly title: string;
+  /** 補足。 */
+  readonly description: string;
 };
 
-/** 画像の一覧と、続きを読む操作。 */
+const WHOLE_LIBRARY: ImageScope = {};
+
+/** 画像の一覧に渡す値。 */
+type Props = GalleryOptions & {
+  /** 一覧を絞り込む条件と並び順。 */
+  options?: ImageListOptions;
+  /** 一覧の対象にする画像の範囲。 */
+  scope?: ImageScope;
+  /** 絞り込んでいない一覧が空のときの案内。 */
+  emptyMessage?: EmptyMessage | undefined;
+  /** 選べる画像が無いときの focus の戻り先。 */
+  fallbackFocus?: RefObject<HTMLButtonElement | null>;
+  /** 一覧の上に置く絞り込みの帯の操作。 */
+  filter?: ImageFilterActions | undefined;
+  /** 帯と一覧を囲む要素の参照。 */
+  rootRef?: Ref<HTMLDivElement> | undefined;
+};
+
+const NO_OPTIONS: ImageListOptions = {};
+
+/** 絞り込みの帯と、画像の一覧と、続きを読む操作。 */
 export const ImagesSection = ({
   options,
-  onClearFilters,
+  scope = WHOLE_LIBRARY,
+  emptyMessage,
   fallbackFocus,
+  filter,
+  rootRef,
   imageHref,
   singleChoice,
   renderChoice,
@@ -55,11 +81,12 @@ export const ImagesSection = ({
     key:
       renderChoice === undefined
         ? imagesListKey(options ?? {})
-        : imagePickerKey(options ?? {}),
-    load: (cursor) => loadImagesPage(api, { ...options, cursor }),
+        : imagePickerKey(options ?? {}, scope),
+    load: (cursor) => loadImagesPage(api, { ...options, ...scope, cursor }),
     preview: {
       group: options?.order ?? "uploaded",
-      firstPage: (pages) => previewImagesPage(pages, options ?? {}),
+      firstPage: (pages) =>
+        previewImagesPage(pagesInScope(pages, scope), options ?? {}),
     },
     next: ({ nextCursor }) => nextCursor ?? undefined,
   });
@@ -69,26 +96,52 @@ export const ImagesSection = ({
     query._tag === "Loaded" && query.isPreview === true,
   );
 
+  const [listReady, setListReady] = useState(false);
+
+  if (!listReady && query._tag !== "Loading") setListReady(true);
+
+  const band = filter && (
+    <ImageFilters
+      all={filter.all}
+      options={options ?? NO_OPTIONS}
+      scope={scope}
+      listReady={listReady}
+      onChange={filter.onChange}
+      onClear={filter.onClear}
+    />
+  );
+
   if (query._tag === "Loading") {
-    return <ImageRowsPlaceholder label={t("images.loading")} />;
+    return (
+      <VStack gap={4} ref={rootRef}>
+        {band}
+        <ImageRowsPlaceholder label={t("images.loading")} />
+      </VStack>
+    );
   }
 
   if (query._tag === "Failed") {
     return (
-      <ErrorState
-        isRetrying={query.isRetrying}
-        layout="inline"
-        level={2}
-        onRetry={() => {
-          rememberFocus(0);
-          query.retry();
-        }}
-        title={t("images.loadFailed")}
-      />
+      <VStack gap={4} ref={rootRef}>
+        {band}
+        <ErrorState
+          isRetrying={query.isRetrying}
+          layout="inline"
+          level={2}
+          onRetry={() => {
+            rememberFocus(0);
+            query.retry();
+          }}
+          title={t("images.loadFailed")}
+        />
+      </VStack>
     );
   }
 
   const pages = uniqueImagePages(query.pages);
+
+  const canRemove =
+    scope.excludesUnpublished === true || options?.statuses !== undefined;
 
   const rememberRemoval = (tile: HTMLLIElement | null) => {
     if (tile === null) return;
@@ -100,11 +153,14 @@ export const ImagesSection = ({
 
   const tiles = pages.flatMap(({ images }, pageIndex) =>
     images
-      .filter((image) => matchesStatus(image, options?.statuses))
+      .filter(
+        (image) =>
+          isInScope(image, scope) && matchesStatus(image, options?.statuses),
+      )
       .map((image, index) => (
         <GalleryImage
           key={image.id}
-          ref={options?.statuses === undefined ? undefined : rememberRemoval}
+          ref={canRemove ? rememberRemoval : undefined}
           image={image}
           first={index === 0}
           pageIndex={pageIndex}
@@ -121,27 +177,33 @@ export const ImagesSection = ({
     query.next._tag === "None" &&
     tiles.length === 0;
 
-  const title = t(
-    onClearFilters === undefined ? "images.emptyTitle" : "imageFilter.empty",
-  );
+  const clearFilters =
+    filter !== undefined && isImageFiltered(options ?? NO_OPTIONS)
+      ? filter.onClear
+      : undefined;
+
+  const empties = emptyMessage ?? {
+    title: t("images.emptyTitle"),
+    description: t("images.emptyDescription"),
+  };
 
   const content = empty ? (
     <EmptyState
       actions={
-        onClearFilters && (
-          <Button size="sm" onPress={onClearFilters}>
+        clearFilters && (
+          <Button size="sm" onPress={clearFilters}>
             {t("imageFilter.showAll")}
           </Button>
         )
       }
-      description={
-        onClearFilters === undefined ? t("images.emptyDescription") : undefined
-      }
+      description={clearFilters === undefined ? empties.description : undefined}
       focusRef={(element) => {
         focusResult(0, element);
       }}
       icon="image"
-      title={title}
+      title={
+        clearFilters === undefined ? empties.title : t("imageFilter.empty")
+      }
     />
   ) : (
     <>
@@ -182,9 +244,12 @@ export const ImagesSection = ({
   );
 
   return (
-    <VStack gap={8}>
-      {query.isPreview !== true && <ConversionWatch pages={pages} />}
-      {content}
+    <VStack gap={4} ref={rootRef}>
+      {band}
+      <VStack gap={8}>
+        {query.isPreview !== true && <ConversionWatch pages={pages} />}
+        {content}
+      </VStack>
     </VStack>
   );
 };

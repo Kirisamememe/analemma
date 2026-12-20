@@ -4,6 +4,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { useBodyMount } from "../use-body-mount";
 
 import type { BodyMountOptions } from "@/features/articles/editor/create-body-mount";
+import { BODY_IMAGE_STATES } from "@/testing/body-editor/body-image-states";
 import {
   EMPTY_SELECTION_AND_HISTORY,
   IDLE_FORMAT_COMMANDS,
@@ -16,12 +17,15 @@ const OPTIONS: BodyMountOptions = {
   open: () => ({
     ...IDLE_FORMAT_COMMANDS,
     ...EMPTY_SELECTION_AND_HISTORY,
+    focus: () => undefined,
+    insertImage: () => undefined,
     source: document.createElement("div"),
     wysiwyg: document.createElement("div"),
     value: () => "",
     length: () => 0,
     setSourceWrapping: () => undefined,
     markSaved: () => undefined,
+    setImages: () => undefined,
     firstHeading: () => null,
     setFirstHeading: () => undefined,
     destroy: () => undefined,
@@ -30,6 +34,8 @@ const OPTIONS: BodyMountOptions = {
     touch: () => undefined,
     connect: () => () => undefined,
   },
+  loadImages: () => Promise.resolve([]),
+  imageStates: BODY_IMAGE_STATES,
   fields: {
     read: () => ({
       slug: "winter-morning",

@@ -19,6 +19,16 @@ const DATETIMES = {
   published: (article: ArticleSummary) => article.publishedAt,
 } as const;
 
+/** 削除して一覧から外れる行と、focus の移し先。 */
+type DeletedRow =
+  | {
+      /** 削除した記事の ID。 */
+      readonly id: string;
+      /** 次(末尾なら前)の行。 */
+      readonly neighbor: ArticleRowHandle | undefined;
+    }
+  | undefined;
+
 type Props = {
   /** 並べる記事(並べる順)。 */
   articles: readonly ArticleSummary[];
@@ -32,6 +42,8 @@ type Props = {
   filtered: boolean;
   /** 絞り込みを解除して、すべての記事を出す操作。 */
   onShowAll: () => void;
+  /** 記事を削除してよいか確かめる関数(一覧から外す直前に呼ぶ関数も渡す)。 */
+  onDelete: (article: ArticleSummary, onBeforeRemove: () => void) => void;
   /** 最後の行が外れたときに focus を移す関数。 */
   onLastRemoved?: () => void;
 };
@@ -44,17 +56,69 @@ export const ArticleList = ({
   pinnedTagIds,
   filtered,
   onShowAll,
+  onDelete,
   onLastRemoved,
 }: Props): ReactNode => {
   const t = useTranslate();
   const listRef = useRef<HTMLDivElement>(null);
   const showAllRef = useRef<HTMLButtonElement>(null);
   const handles = useRef(new Map<string, ArticleRowHandle>());
+
+  const deleted = useRef<DeletedRow>(undefined);
   const datetimeOf = DATETIMES[order];
 
   const register = (articleId: string, handle: ArticleRowHandle | null) => {
-    if (handle === null) handles.current.delete(articleId);
-    else handles.current.set(articleId, handle);
+    if (handle !== null) {
+      handles.current.set(articleId, handle);
+
+      return;
+    }
+
+    handles.current.delete(articleId);
+
+    if (deleted.current?.id !== articleId) return;
+
+    queueMicrotask(() => {
+      if (handles.current.has(articleId)) return;
+
+      const neighbor = deleted.current?.neighbor;
+      deleted.current = undefined;
+
+      if (neighbor?.row.isConnected === true) neighbor.focus();
+      else if (showAllRef.current === null) onLastRemoved?.();
+      else showAllRef.current.focus();
+    });
+  };
+
+  const neighborOf = (current: ArticleRowHandle) => {
+    const byRow = new Map<Element, ArticleRowHandle>(
+      [...handles.current.values()].map((handle) => [handle.row, handle]),
+    );
+
+    const ordered = [...(listRef.current?.children ?? [])]
+      .flatMap((section) =>
+        Array.from(section.lastElementChild?.children ?? []),
+      )
+      .map((node) => byRow.get(node))
+      .filter((handle) => handle !== undefined);
+
+    const index = ordered.indexOf(current);
+
+    return ordered[index + 1] ?? ordered[index - 1];
+  };
+
+  const focusAfterDelete = (articleId: string) => {
+    const current = handles.current.get(articleId);
+
+    if (current === undefined) return;
+
+    deleted.current = { id: articleId, neighbor: neighborOf(current) };
+  };
+
+  const askDelete = (article: ArticleSummary) => {
+    onDelete(article, () => {
+      focusAfterDelete(article.id);
+    });
   };
 
   const prepareFocus = (articleId: string): (() => void) | undefined => {
@@ -72,19 +136,7 @@ export const ArticleList = ({
       return undefined;
     }
 
-    const byRow = new Map<Element, ArticleRowHandle>(
-      [...handles.current.values()].map((handle) => [handle.row, handle]),
-    );
-
-    const ordered = [...(listRef.current?.children ?? [])]
-      .flatMap((section) =>
-        Array.from(section.lastElementChild?.children ?? []),
-      )
-      .map((node) => byRow.get(node))
-      .filter((handle) => handle !== undefined);
-
-    const index = ordered.indexOf(current);
-    const neighbor = ordered[index + 1] ?? ordered[index - 1];
+    const neighbor = neighborOf(current);
 
     return () => {
       queueMicrotask(() => {
@@ -140,6 +192,7 @@ export const ArticleList = ({
               pinnedTagIds={pinnedTagIds}
               register={register}
               onBeforeChange={prepareFocus}
+              onDelete={askDelete}
             />
           ))}
         </YearSection>

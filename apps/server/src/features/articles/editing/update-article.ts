@@ -18,6 +18,11 @@ type MissingArticle = {
   readonly _tag: "Missing";
 };
 
+type StaleArticle = {
+  /** どの結果か。 */
+  readonly _tag: "Stale";
+};
+
 type SavedArticle = {
   /** どの結果か。 */
   readonly _tag: "Saved";
@@ -26,18 +31,29 @@ type SavedArticle = {
 };
 
 const MISSING: MissingArticle = { _tag: "Missing" };
+const STALE: StaleArticle = { _tag: "Stale" };
 
-/** 記事の内容を書き換える procedure。 */
+/** 記事の内容を、元にした後に書き換わっていなければ書き換える procedure。 */
 export const updateArticle = adminProcedures.articles.update.handler(
   async ({ context, errors, input }) => {
     const datetime = input.datetime === null ? null : new Date(input.datetime);
 
     const result = await context.db.transaction(
-      async (tx): Promise<MissingArticle | ListingProblem | SavedArticle> => {
+      async (
+        tx,
+      ): Promise<
+        MissingArticle | StaleArticle | ListingProblem | SavedArticle
+      > => {
         const existing = await lockArticle(tx, input.id);
 
         if (existing === undefined) {
           return MISSING;
+        }
+
+        if (
+          existing.updatedAt.getTime() !== Date.parse(input.baseUpdatedAt) // 開いたままのほかのタブや端末が、古い内容で上書きしないため
+        ) {
+          return STALE;
         }
 
         const problem =
@@ -69,6 +85,8 @@ export const updateArticle = adminProcedures.articles.update.handler(
     switch (result._tag) {
       case "Missing":
         throw errors.NOT_FOUND();
+      case "Stale":
+        throw errors.STALE();
       case "Incomplete":
         throw errors.INCOMPLETE_ARTICLE({ data: { fields: result.fields } });
       case "SlugTaken":

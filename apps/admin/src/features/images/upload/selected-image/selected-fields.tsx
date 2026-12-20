@@ -7,7 +7,7 @@ import type { ImageUpload } from "../logic/image-uploads";
 import { UploadImageFields } from "./upload-image-fields";
 
 import { ImageTagEditor } from "@/features/images/tags/image-tag-editor";
-import type { AttachedTag } from "@/features/images/tags/queries/change-image-tag";
+import type { AttachedTag } from "@/queries/tags-query";
 
 type Props = {
   /** 入力中の画像。 */

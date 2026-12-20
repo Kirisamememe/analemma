@@ -38,6 +38,11 @@ const ARTICLE: PublishedArticle = {
       ],
     },
   },
+  missingImage: {
+    url: "http://localhost:5173/media/missing-image.svg",
+    width: 1200,
+    height: 800,
+  },
   publishedAt: "2026-12-01T00:00:00.000Z",
   updatedAt: "2026-12-02T00:00:00.000Z",
 };

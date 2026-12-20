@@ -41,6 +41,8 @@ type Props = {
   register?: (id: string, handle: DraftCardHandle | null) => void;
   /** カードを棚から外す直前に呼ぶ関数。 */
   onBeforeRemove?: (id: string) => void;
+  /** カードの下書きを削除してよいか確かめる関数。 */
+  onDelete: (draft: DraftSummary) => void;
 };
 
 const DraftCardContent = ({
@@ -50,6 +52,7 @@ const DraftCardContent = ({
   pinnedTagIds,
   register,
   onBeforeRemove,
+  onDelete,
 }: Props): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();
@@ -83,9 +86,15 @@ const DraftCardContent = ({
     };
   };
 
-  const actions: readonly ActionMenuItem<"unpublish">[] = [
+  const actions: readonly ActionMenuItem<"unpublish" | "delete">[] = [
     { id: "unpublish", label: t("articles.saveUnpublished"), icon: "eye-off" },
+    { id: "delete", label: t("articles.delete"), icon: "trash-2" },
   ];
+
+  const act = (action: "unpublish" | "delete") => {
+    if (action === "delete") onDelete(draft);
+    else saving.save();
+  };
 
   return (
     <HStack
@@ -127,9 +136,7 @@ const DraftCardContent = ({
             items={actions}
             label={t("articles.actions", { title })}
             pendingLabel={t("ui.pending")}
-            onAction={() => {
-              saving.save();
-            }}
+            onAction={act}
           />
         </Grid>
         <Text

@@ -10,7 +10,7 @@
 - **作業開始前に PR の内容・ボリューム・粒度感を合意する**:実装や改修を始める前に、PR の作業内容だけでなく、ボリューム(変更規模や追加行数の見込み)と粒度感(1つの PR にまとめるか分割するか)も含めて、必ずユーザーと合意する。
 - **設計判断など複雑な質問には質問機能を使わない**:タスク中に設計判断などの複雑な質問をユーザーにするときは、選択式の質問ツールを使ってはならない。必ずタスクを一時中止し、前提・背景・選択肢ごとのメリットとデメリットを本文で丁寧に説明する。ユーザーが明言していない限り、ユーザーがこちらの PR や改修内容を全部読んでいると仮定してはならない。
 - **動作確認の依頼には視覚的な証跡を添える**:ユーザーに画面や UI の動作確認・承認を依頼するときは、必ず**スクリーンショット**か、**実行中の Storybook のリンク(URL)**を渡す。テキストの説明だけで確認を依頼してはならない。
-- **保護対象ファイルの無断変更を禁止する**:`AGENTS.md`・`CLAUDE.md`・`oxlint*.config.ts`・`commitlint.config.ts`・`tooling/lint/`・`tooling/structure/`・`tooling/git-hooks/`・`tooling/ci/`・`.github/workflows/`・`packages/ui/` は、ユーザーの明示的な許可なしに変更しない。
+- **保護対象ファイルの無断変更を禁止する**:`AGENTS.md`・`CLAUDE.md`・`oxlint*.config.ts`・`commitlint.config.ts`・`tooling/lint/`・`tooling/structure/`・`tooling/git-hooks/`・`tooling/ci/`・`tooling/review/plan/`・`.github/workflows/`・`packages/ui/` は、ユーザーの明示的な許可なしに変更しない。
 
 ## 作業の確認
 
@@ -70,7 +70,7 @@
 - **通常レビューでのアクセシビリティ指摘の絶対禁止**:`accessibility` 以外の通常レビューでは、アクセシビリティ周り(特にフォーカス管理・フォーカス移動・キーボード操作・ショートカット・ARIA 属性・スクリーンリーダー対応)の指摘を絶対禁止とする。
 - **採否と判断基準**:`bun run review` の指摘を片付けたら `bun run review:decide` で採否を記録する。高と中が0件なら LGTM とし、**低・実害無しの指摘は全観点でエージェントが独断で自動修正しない**(`architecture` は未修正のまま全件ユーザーへ報告して判断を仰ぎ、他観点は `kept-low` を記録して PR 本文の「直さなかった指摘」に載せ、LGTM 扱いで進めてよい)。上限2回で残った高・中は退けるか「割り切ったこと」に書くかユーザーに聞く。判断に迷う指摘は、バグ・悪用検出系の観点(`logic`・`security` 等)では再現の経路・実害・直す工数と割り切り案、設計・整合・言葉系の観点(`architecture`・`coherence`・`wording`)では構造・配置・整合上の根拠・直す工数と割り切り案をそろえてからユーザーに報告する。エビデンスで誤りと確かめられるもの、またはバグ・悪用検出系の観点で通常のコード・テスト・story・操作に再現経路が全く無いものは根拠を PR 本文に書いて退けてよい(`architecture`・`coherence`・`wording` ではランタイムの再現経路が無いことを理由に退けない)。結果が出なかった観点や未実施の観点は LGTM 相当に数えずユーザーに聞く。LGTM 後にコミットを足したら PR 本文の表に理由を書く。
 - **画面の承認**:管理画面の画面や操作を変える PR は、エージェントによる自動 UI レビューを行わず、人間が確認・承認してから merge する。依頼時はコミットの SHA・対象画面と story・確認操作に加え、必ずスクリーンショットか実行中の Storybook のリンクを渡す。承認後に表示に影響するコミットを足したときは、表示が変わる画面だけを承認時と並べて再確認してもらう。GitHub Copilot レビューはユーザーが頼んだときだけ使う。
-- **merge と環境反映**:選んだ全観点で LGTM 相当になり、`architecture` 報告と CI(`check`・`commit-messages`)が通ったら(画面変更 PR はユーザー承認、保護対象ファイル変更 PR は GitHub の `policy-approval` 承認も必須)、base へ rebase(`--force-with-lease`)して CI 通過後に PR 本文(`.github/pull_request_template.md`)と label `agent-merged` を整えて merge してよい。merge 後はフェーズブランチの push CI(`check`)が通るまで見届ける。`develop`・`staging<番号>` への反映は作業が一段落した時点で差分・SHA・DB 変更の有無を示してユーザーに確認し、承認を受けた環境だけ merge commit で入れて成否を見届ける。`main` への merge はユーザーが判断する。
+- **merge と環境反映**:選んだ全観点で LGTM 相当になり、`architecture` 報告と CI(`check`・`commit-messages`)が通ったら(画面変更 PR はユーザー承認も必須)、base へ rebase(`--force-with-lease`)して CI 通過後に PR 本文(`.github/pull_request_template.md`)と label `agent-merged` を整えて merge してよい。merge 後はフェーズブランチの push CI(`check`)が通るまで見届ける。`develop`・`staging<番号>` への反映は作業が一段落した時点で差分・SHA・DB 変更の有無を示してユーザーに確認し、承認を受けた環境だけ merge commit で入れて成否を見届ける。`main` への merge はユーザーが判断する。
 
 ## 設計の原則
 

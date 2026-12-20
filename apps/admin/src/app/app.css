@@ -1,4 +1,5 @@
 @import "@analemma/ui/app.css";
+@import "@analemma/markdown-html/style.css";
 @import "./animation.css";
 
 @theme static {

@@ -75,5 +75,6 @@ export default defineConfig({
     target: BROWSER_TARGET,
     cssTarget: BROWSER_TARGET,
     modulePreload: { polyfill: false },
+    assetsInlineLimit: 0,
   },
 });

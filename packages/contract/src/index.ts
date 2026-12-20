@@ -64,6 +64,7 @@ export {
 } from "./kinds/content-values";
 export { defaultImageTitle } from "./images/default-image-title";
 export {
+  IMAGE_BATCH_MAX,
   PHOTO_MAX_BYTES,
   type PublishedImageValue,
   publishedImageValue,
@@ -74,6 +75,7 @@ export {
   imageStatus,
   imageTitle,
 } from "./images/image-values";
+export { MISSING_IMAGE } from "./images/missing-image";
 export { type TagFilter, tagId, tagName, tagSummary } from "./tags/tag-values";
 export { imageListStatus, readImageCursor } from "./images/image-list";
 export { deployTokenName } from "./kinds/deploy-tokens";

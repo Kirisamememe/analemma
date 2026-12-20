@@ -111,6 +111,11 @@ describe("toPublishedArticle", () => {
           ],
         },
       },
+      missingImage: {
+        url: `${ORIGIN}/media/missing-image.svg`,
+        width: 1200,
+        height: 800,
+      },
       publishedAt: PUBLISHED_AT.toISOString(),
       updatedAt: UPDATED_AT.toISOString(),
     });

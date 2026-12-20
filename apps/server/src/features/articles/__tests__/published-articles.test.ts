@@ -88,6 +88,11 @@ test("公開している記事だけを返し、非公開や無い slug は NOT_
     summary: "概要の文",
     body: "本文のテキスト",
     images: {},
+    missingImage: {
+      url: `${TEST_ORIGIN}/media/missing-image.svg`,
+      width: 1200,
+      height: 800,
+    },
     publishedAt: TEST_NOW.toISOString(),
     updatedAt: TEST_NOW.toISOString(),
   });
@@ -96,6 +101,7 @@ test("公開している記事だけを返し、非公開や無い slug は NOT_
     "cover",
     "datetime",
     "images",
+    "missingImage",
     "publishedAt",
     "slug",
     "summary",
@@ -178,8 +184,9 @@ test("カバーは未設定なら null、非公開や無ければ available: fal
     available: false,
   });
 
-  await admin.articles.update({
+  const recovered = await admin.articles.update({
     id: created.id,
+    baseUpdatedAt: created.updatedAt,
     slug: "cover-test",
     title: "カバーの記事",
     datetime: "2026-12-01T00:00:00.000Z",
@@ -187,12 +194,14 @@ test("カバーは未設定なら null、非公開や無ければ available: fal
     summary: null,
     body: "本文に画像は無い",
   });
+
   expect((await api.articles.get({ slug: "cover-test" })).cover).toEqual({
     available: false,
   });
 
   await admin.articles.update({
     id: created.id,
+    baseUpdatedAt: recovered.updatedAt,
     slug: "cover-test",
     title: "カバーの記事",
     datetime: "2026-12-01T00:00:00.000Z",
@@ -275,4 +284,39 @@ test("本文の画像は公開しているものだけを返し、UUID の形で
   expect((await api.articles.get({ slug: "body-images" })).images).toEqual({
     [sharedId]: sharedImage,
   });
+});
+
+test("本文の画像が非公開のときと消えたときで、公開 API の応答が同じになること", async () => {
+  await using server = await createTestClient();
+  await signInAsAdmin(server);
+
+  const id = crypto.randomUUID();
+
+  await insertImage(server.databaseName, {
+    id,
+    status: "unpublished",
+    title: "非公開の写真",
+    widths: [640],
+  });
+
+  const admin = server.client.admin;
+  const api = server.internal().public.articles;
+
+  const created = await admin.articles.create({
+    slug: "missing-image",
+    title: "画像の無い記事",
+    datetime: "2026-12-01T00:00:00.000Z",
+    coverImageId: null,
+    summary: null,
+    body: `::image[雪道]{#${id}}`,
+  });
+
+  await admin.articles.publish({ id: created.id });
+
+  const whileUnpublished = await api.get({ slug: "missing-image" });
+
+  await admin.images.delete({ id });
+
+  expect(whileUnpublished.images).toEqual({});
+  expect(await api.get({ slug: "missing-image" })).toEqual(whileUnpublished);
 });

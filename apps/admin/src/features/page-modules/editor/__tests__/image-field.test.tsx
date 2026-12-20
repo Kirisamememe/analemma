@@ -14,7 +14,7 @@ import * as inputs from "@analemma/ui/primitives/form-fields";
 
 import * as groups from "../../ui/content-group";
 import * as repeatItemCards from "../../ui/repeat/repeat-item-card";
-import { ImageField } from "../image-field";
+import { ContentImageField } from "../content-image-field";
 
 import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
@@ -282,7 +282,7 @@ test("画像の初回取得と再取得の失敗を欄で再試行し、最新�
   const id = server.images()[0]?.id ?? "";
 
   const field = (label: string) => (
-    <ImageField
+    <ContentImageField
       name={label}
       value={id}
       label={label}

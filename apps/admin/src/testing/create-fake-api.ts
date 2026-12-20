@@ -180,6 +180,7 @@ const procedures = {
   "admin/images/browseNeighbors": bindReply(images.browseNeighbors),
   "admin/images/delete": bindReply(images.delete),
   "admin/images/get": bindReply(images.get),
+  "admin/images/getMany": bindReply(images.getMany),
   "admin/images/list": bindReply(images.list),
   "admin/images/publish": bindReply(images.publish),
   "admin/images/unpublish": bindReply(images.unpublish),

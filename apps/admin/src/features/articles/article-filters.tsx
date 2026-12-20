@@ -1,47 +1,26 @@
 import type { ReactNode, RefObject } from "react";
 
-import type { ArticleListStatus } from "@analemma/contract";
-
-import {
-  countArticleConditions,
-  countArticleTags,
-  sortArticleTags,
-} from "./logic/article-counts";
+import { ArticleConditions } from "./article-conditions";
+import { countArticleTags, sortArticleTags } from "./logic/article-counts";
 import {
   type ArticleListOptions,
   type ChangeArticleList,
   isArticleFiltered,
 } from "./logic/article-filter";
-import {
-  ARTICLES_QUERY_KEY,
-  type ArticleSummary,
-  loadArticles,
-} from "./queries/articles-query";
-import type { ArticleOrder } from "./ui/article-list";
+import { ARTICLES_QUERY_KEY, loadArticles } from "./queries/articles-query";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
-import {
-  FilterPopover,
-  type TagMatch,
-  type TagMatchControl,
-} from "@/components/list-filters/filter-popover";
 import {
   type TagCondition,
   toggleTag,
 } from "@/components/list-filters/logic/tag-selection";
 import { TagFilter } from "@/components/list-filters/tag-filter";
 import { FilterBand } from "@/components/list-filters/ui/filter-band";
-import { ListConditions } from "@/components/list-filters/ui/list-conditions";
-import { ListOrder } from "@/components/list-filters/ui/list-order";
-import { TagRailSlot } from "@/components/list-filters/ui/tag-rail-slot";
-import { ErrorState } from "@/components/states/ui/error-state";
+import { FilterBandSkeleton } from "@/components/list-filters/ui/filter-band-skeleton";
+import { TagRailError } from "@/components/list-filters/ui/tag-rail/tag-rail-error";
 import { useTranslate } from "@/i18n/use-translate";
-import { loadTags, type Tag, tagsQueryKey } from "@/queries/tags-query";
-
-const NO_ARTICLES: readonly ArticleSummary[] = [];
-const NO_TAGS: readonly Tag[] = [];
-const NO_STATUSES: readonly ArticleListStatus[] = [];
+import { loadTags, tagsQueryKey } from "@/queries/tags-query";
 
 type Props = {
   /** 選んでいる並び順と、状態とタグの絞り込み。 */
@@ -74,39 +53,15 @@ export const ArticleFilters = ({
   const loadedArticles =
     articles._tag === "Loaded" ? articles.data.articles : undefined;
 
-  const loadedTags = tags._tag === "Loaded" ? tags.data.tags : undefined;
-  const summaries = loadedArticles ?? NO_ARTICLES;
-  const tagList = loadedTags ?? NO_TAGS;
+  const empty = !isArticleFiltered(options) && loadedArticles?.length === 0;
 
-  const {
-    order: rawOrder,
-    statuses: selectedStatuses,
-    tags: selectedTags,
-    match,
-  } = options;
+  if (tags._tag !== "Failed") {
+    if (articles._tag === "Failed" || empty) return null;
 
-  const order: ArticleOrder = rawOrder ?? "written";
-  const tagCounts = countArticleTags(summaries);
-  const countedTags = sortArticleTags(tagList, tagCounts.byTag);
-
-  const conditions =
-    loadedArticles === undefined
-      ? undefined
-      : countArticleConditions(loadedArticles, {
-          tags: selectedTags,
-          match,
-          statuses: selectedStatuses,
-        });
-
-  const filtered = isArticleFiltered(options);
-  const multiple = Array.isArray(selectedTags) && selectedTags.length > 1;
-  const ready = loadedArticles !== undefined && loadedTags !== undefined;
-
-  if (tags._tag !== "Failed" && !filtered && loadedArticles?.length === 0) {
-    return null;
+    if (articles._tag === "Loading" || tags._tag === "Loading") {
+      return <FilterBandSkeleton />;
+    }
   }
-
-  const countLabel = (count: number) => t("articles.count", { count });
 
   const pickTag = (condition: TagCondition) => {
     onChange((current) => ({
@@ -122,89 +77,45 @@ export const ArticleFilters = ({
     }));
   };
 
-  const statuses = [
-    {
-      status: "published" as const,
-      label: t("articles.published"),
-      count: conditions?.byStatus.published,
-    },
-    {
-      status: "unpublished" as const,
-      label: t("articles.unpublished"),
-      count: conditions?.byStatus.unpublished,
-    },
-  ];
+  let rail: ReactNode;
 
-  const orders = [
-    { value: "written" as const, label: t("articles.writtenOrder") },
-    { value: "published" as const, label: t("articles.publishedOrder") },
-  ];
+  if (loadedArticles !== undefined && tags._tag === "Loaded") {
+    const tagCounts = countArticleTags(loadedArticles);
 
-  const matchControl: TagMatchControl | undefined = multiple
-    ? {
-        match: match ?? "any",
-        counts: conditions?.byMatch ?? {},
-        onMatch: (next: TagMatch) => {
-          onChange((current) => ({ ...current, match: next }));
-        },
-      }
-    : undefined;
+    rail = (
+      <TagFilter
+        tags={sortArticleTags(tags.data.tags, tagCounts.byTag)}
+        selected={options.tags}
+        total={tagCounts.total}
+        untagged={tagCounts.untagged}
+        countLabel={(count) => t("articles.count", { count })}
+        onPick={pickTag}
+        onClear={clearTags}
+        allRef={allRef}
+      />
+    );
+  }
+
+  const shownArticles = empty ? undefined : loadedArticles;
 
   return (
     <FilterBand>
-      <TagRailSlot>
-        {ready && (
-          <TagFilter
-            tags={countedTags}
-            selected={selectedTags}
-            total={tagCounts.total}
-            untagged={tagCounts.untagged}
-            countLabel={countLabel}
-            onPick={pickTag}
-            onClear={clearTags}
-            allRef={allRef}
-          />
-        )}
-      </TagRailSlot>
+      {rail}
       {tags._tag === "Failed" && (
-        <ErrorState
+        <TagRailError
           isRetrying={tags.isRetrying}
-          layout="inline"
-          level={2}
-          title={t("articles.tagsLoadFailed")}
+          title={t("listFilter.tagsFailed")}
           onRetry={tags.retry}
         />
       )}
-      <ListConditions
-        filters={
-          <FilterPopover
-            statuses={statuses}
-            selection={{
-              selected: selectedStatuses ?? NO_STATUSES,
-              onSelect: (next) => {
-                onChange((current) => ({ ...current, statuses: next }));
-              },
-            }}
-            countLabel={countLabel}
-            tags={matchControl}
-            filtered={filtered}
-            onClear={onClear}
-          />
-        }
-        order={
-          <ListOrder
-            label={t("articles.order")}
-            options={orders}
-            value={order}
-            onChange={(value) => {
-              onChange((current) => ({
-                ...current,
-                order: value === "published" ? "published" : undefined,
-              }));
-            }}
-          />
-        }
-      />
+      {shownArticles && (
+        <ArticleConditions
+          articles={shownArticles}
+          options={options}
+          onChange={onChange}
+          onClear={onClear}
+        />
+      )}
     </FilterBand>
   );
 };

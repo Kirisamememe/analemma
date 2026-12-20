@@ -240,6 +240,10 @@ describe("アーキテクチャ設計レビューの要否と回数を判定す�
       files: [modified("AGENTS.md", 1)],
     });
 
+    const reviewPlanChange = assessArchitectureReview({
+      files: [modified("tooling/review/plan/protected-policy-paths.ts", 1)],
+    });
+
     const movedFromUi = assessArchitectureReview({
       files: [
         {
@@ -253,6 +257,7 @@ describe("アーキテクチャ設計レビューの要否と回数を判定す�
 
     expect(uiChange).toMatchObject({ tier: "full", maxRounds: 2 });
     expect(agentsChange).toMatchObject({ tier: "full", maxRounds: 2 });
+    expect(reviewPlanChange).toMatchObject({ tier: "full", maxRounds: 2 });
     expect(movedFromUi).toMatchObject({ tier: "full", maxRounds: 2 });
   });
 

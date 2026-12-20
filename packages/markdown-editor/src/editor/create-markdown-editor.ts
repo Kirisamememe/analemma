@@ -57,6 +57,8 @@ export type MarkdownEditorOptions = {
   readonly wrapsSource?: boolean;
   /** 両方のエディタの下の端に重ねて、本文を覆う要素を返す関数。 */
   readonly coveredBottom?: () => Element | null;
+  /** エディタの見た目の style 要素に付ける、CSP の nonce。 */
+  readonly cspNonce?: string;
 };
 
 /** 本文のエディタ。 */
@@ -77,6 +79,8 @@ export type MarkdownEditor = {
   readonly toggleFormat: (format: InlineFormat) => void;
   /** 選んだ範囲をリンクに置き換える。 */
   readonly insertLink: (input: LinkInput) => void;
+  /** 最後に操作したエディタに、選択を変えずにフォーカスを移す。 */
+  readonly focus: () => void;
   /** 最後に操作したエディタで選んでいる文字を返す。 */
   readonly selectedText: () => string;
   /** 最後に操作したエディタの、カーソルのある行か、その行を含むブロックの隣に、ブロックを差し込む。 */
@@ -186,15 +190,30 @@ const coveredBottomOf = (
           : { bottom: element.getBoundingClientRect().top, elt: element };
       });
 
+const focusKeepingSelection = (view: EditorView): void => {
+  const { anchor, head } = view.state.selection.main;
+
+  view.focus();
+
+  const from = view.domAtPos(anchor);
+  const to = view.domAtPos(head);
+
+  view.dom.ownerDocument
+    .getSelection()
+    ?.setBaseAndExtent(from.node, from.offset, to.node, to.offset);
+};
+
 /** ソースエディタと WYSIWYG エディタを作り、本文の変更を送り合わせる。 */
 export const createMarkdownEditor = ({
   coveredBottom,
+  cspNonce = "",
   directives = [],
   doc,
   onChange,
   wrapsSource = true,
 }: MarkdownEditorOptions): MarkdownEditor => {
   const covered = coveredBottomOf(coveredBottom);
+  const nonce = EditorView.cspNonce.of(cspNonce);
   const wrapping = new Compartment();
   const pair = (): Pair => ({ owner: source, follower: wysiwyg });
   const link = cursorLink((): Views => ({ source, wysiwyg }));
@@ -212,6 +231,7 @@ export const createMarkdownEditor = ({
         sourceSyntax,
         sourceTheme,
         covered,
+        nonce,
       ],
     }),
     dispatchTransactions: (transactions, view) => {
@@ -243,6 +263,7 @@ export const createMarkdownEditor = ({
         link.wysiwyg,
         wysiwygTheme,
         covered,
+        nonce,
       ],
     }),
     dispatchTransactions: (transactions, view) => {
@@ -303,6 +324,9 @@ export const createMarkdownEditor = ({
     },
     insertLink: (input) => {
       operate((state) => linkInsertion(state, input));
+    },
+    focus: () => {
+      focusKeepingSelection(link.active());
     },
     selectedText: () => {
       const { state } = link.active();

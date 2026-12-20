@@ -9,11 +9,10 @@ import {
   FilterPopover,
   type TagMatch,
 } from "@/components/list-filters/filter-popover";
-import { ConditionsMessage } from "@/components/list-filters/ui/conditions-message";
 import { ListConditions } from "@/components/list-filters/ui/list-conditions";
 import { ListOrder } from "@/components/list-filters/ui/list-order";
 import { useTranslate } from "@/i18n/use-translate";
-import type { ImageListOptions } from "@/queries/images-query";
+import type { ImageListOptions, ImageScope } from "@/queries/images-query";
 
 /** 現在の一覧の条件をもとに絞り込みと並び順を選び直す操作。 */
 export type ChangeImageFilter = (
@@ -34,6 +33,8 @@ const NONE: readonly never[] = [];
 const NO_COUNTS = {};
 
 type Props = {
+  /** 非公開の画像を除いた一覧か。 */
+  excludesUnpublished: ImageScope["excludesUnpublished"];
   /** タグを2つ以上選んでいるか。 */
   multiple: boolean;
   /** 選択中の一致条件。 */
@@ -48,8 +49,6 @@ type Props = {
   pendingStatuses?: ImageListOptions["statuses"];
   /** 選んでいる状態。 */
   selected: ImageListOptions["statuses"];
-  /** 状態別の枚数を待っているか。 */
-  loadingStatuses: boolean;
   /** タグか状態で絞り込んでいるか。 */
   filtered: boolean;
   /** 選択中の並び順。 */
@@ -62,6 +61,7 @@ type Props = {
 
 /** 状態別の枚数とタグの一致条件を並べたボタンと、一覧の並び順。 */
 export const FilterConditions = ({
+  excludesUnpublished = false,
   multiple,
   match,
   matchCounts,
@@ -69,7 +69,6 @@ export const FilterConditions = ({
   previousSummary,
   pendingStatuses,
   selected,
-  loadingStatuses,
   filtered,
   order,
   onChange,
@@ -89,15 +88,19 @@ export const FilterConditions = ({
   const previousMatch = previousSummary?.match;
   const summaryCounts = byStatus ?? previousCounts;
 
+  const listed = imageListStatus.options.filter(
+    (status) => !(excludesUnpublished && status === "unpublished"),
+  );
+
   const counts =
     summaryCounts === undefined
-      ? imageListStatus.options.flatMap((status) =>
+      ? listed.flatMap((status) =>
           (selected?.includes(status) ?? false) ||
           (pendingStatuses?.includes(status) ?? false)
             ? [{ status, label: t(LABELS[status]) }]
             : [],
         )
-      : imageListStatus.options.map((status) => ({
+      : listed.map((status) => ({
           status,
           label: t(LABELS[status]),
           count:
@@ -127,26 +130,19 @@ export const FilterConditions = ({
     { value: "taken", label: t("imageFilter.taken") },
   ] as const;
 
-  const filters = (
-    <>
-      <FilterPopover
-        statuses={statuses}
-        previousSummary={summary}
-        selection={{ selected: selected ?? NONE, onSelect }}
-        countLabel={(count) => t("imageFilter.count", { count })}
-        tags={tags}
-        filtered={filtered}
-        onClear={onClear}
-      />
-      {loadingStatuses && (
-        <ConditionsMessage>{t("imageFilter.loadingStatus")}</ConditionsMessage>
-      )}
-    </>
-  );
-
   return (
     <ListConditions
-      filters={filters}
+      filters={
+        <FilterPopover
+          statuses={statuses}
+          previousSummary={summary}
+          selection={{ selected: selected ?? NONE, onSelect }}
+          countLabel={(count) => t("imageFilter.count", { count })}
+          tags={tags}
+          filtered={filtered}
+          onClear={onClear}
+        />
+      }
       order={
         <ListOrder
           label={t("imageFilter.order")}

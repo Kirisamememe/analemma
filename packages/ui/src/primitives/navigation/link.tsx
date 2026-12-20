@@ -2,7 +2,6 @@ import type { MouseEvent, ReactNode, Ref } from "react";
 import { Link as AriaLink } from "react-aria-components";
 
 import type { ClassName } from "@analemma/ui/merge";
-import { Icon } from "@analemma/ui/primitives/graphics";
 import { tv } from "@analemma/ui/tv";
 
 const link = tv({
@@ -10,20 +9,17 @@ const link = tv({
   variants: {
     variant: {
       inline: "text-fg underline underline-offset-2 is-hovered:decoration-2",
-      forward:
-        "inline-flex min-w-0 items-center gap-1 text-fg is-hovered:underline",
-      back: "inline-flex items-center gap-1 text-fg-muted transition is-hovered:text-fg",
       block: "group block rounded-control transition is-pressed:state-pressed",
       stretched: [
         "inline-flex max-w-full min-w-0 text-fg underline-offset-2 is-hovered:underline",
         "after:absolute after:inset-0 after:rounded-control",
       ],
+      none: "",
+    },
+    shrink: {
+      true: "max-w-full min-w-0",
     },
   },
-});
-
-const chevron = tv({
-  base: "-ml-1 flex",
 });
 
 /** リンクに渡す値。 */
@@ -39,14 +35,18 @@ export type LinkProps = {
   /** 押したときに呼ぶ関数。 */
   onPress?: (() => void) | undefined;
   /** 取得を待つ間も focus を保つリンクの移動方法。 */
-  navigation?: {
-    /** 一時的に移動できないか。 */
-    disabled: boolean;
-    /** 通常のクリックで同じタブに行き先を開く。 */
-    open: () => void;
-  };
-  /** 見た目(文中・前後の画面へ・中身を包む・祖先の全体を押せる範囲にする)。 */
-  variant?: "inline" | "back" | "forward" | "block" | "stretched";
+  navigation?:
+    | {
+        /** 一時的に移動できないか。 */
+        disabled: boolean;
+        /** 通常のクリックで同じタブに行き先を開く。 */
+        open: () => void;
+      }
+    | undefined;
+  /** リンクの見た目の種類。 */
+  variant?: "inline" | "block" | "stretched" | "none";
+  /** 横並びの中で中身より狭く縮められるか。 */
+  shrink?: boolean;
   /** リンクの中身(文言か、包む中身)。 */
   children: ReactNode;
   /** リンクの要素(focus を移すときに使う)。 */
@@ -64,6 +64,7 @@ export const Link = ({
   "aria-describedby": describedBy,
   "aria-current": ariaCurrent,
   variant = "inline",
+  shrink = false,
   children,
   ref,
   className,
@@ -94,6 +95,7 @@ export const Link = ({
         aria-label={ariaLabel}
         className={link({
           variant,
+          shrink,
           className: [
             navigation.disabled
               ? "focus-visible:focus-ring"
@@ -128,17 +130,11 @@ export const Link = ({
   return (
     <AriaLink
       {...aria}
-      className={link({ variant, className })}
+      className={link({ variant, shrink, className })}
       href={href}
       ref={ref}
     >
-      {variant === "back" && (
-        <span className={chevron()}>
-          <Icon name="chevron-left" />
-        </span>
-      )}
       {children}
-      {variant === "forward" && <Icon name="chevron-right" size="sm" />}
     </AriaLink>
   );
 };

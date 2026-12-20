@@ -1,34 +1,16 @@
-import { type ReactNode, useRef } from "react";
+import type { ReactNode } from "react";
 
-import { HStack, VStack } from "@analemma/ui/layout";
-import { Button } from "@analemma/ui/primitives/button";
-import { Icon } from "@analemma/ui/primitives/graphics";
-import { Popover, useToast } from "@analemma/ui/primitives/overlays";
+import { VStack } from "@analemma/ui/layout";
 import { Text } from "@analemma/ui/typography";
 
-import {
-  changeImageTag,
-  DRAFT_TAG_KEY,
-  type AttachedTag,
-} from "./queries/change-image-tag";
-import { RemovableTag } from "./removable-tag";
-import { TagPicker } from "./tag-picker";
+import { changeImageTag, DRAFT_TAG_KEY } from "./queries/change-image-tag";
 
 import { useAppContext } from "@/api/app-context";
-import {
-  useApiCache,
-  useApiMutation,
-  useApiQuery,
-} from "@/api/server-state/server-state";
-import { QueryContent } from "@/components/query-content";
-import { ImageTagPopoverBody } from "@/features/images/ui/tags/image-tag-popover-body";
+import { useApiCache } from "@/api/server-state/server-state";
+import { useTagEdit } from "@/components/tags/hooks/use-tag-edit";
+import { TagEditor } from "@/components/tags/tag-editor";
 import { useTranslate } from "@/i18n/use-translate";
-import {
-  createTag,
-  tagsQueryKey,
-  invalidateTags,
-  loadTags,
-} from "@/queries/tags-query";
+import { type AttachedTag, invalidateTags } from "@/queries/tags-query";
 
 type Target =
   | Readonly<Record<"imageId", string>>
@@ -46,178 +28,64 @@ type Props = {
   isReadOnly?: boolean;
 };
 
-type Action =
-  | (Pick<AttachedTag, "name"> & {
-      /** 作成したタグを画像に付けたことを知らせる。 */
-      readonly onAssigned: () => void;
-    })
-  | {
-      /** 変更するタグ。 */
-      readonly tag: AttachedTag;
-      /** この画像に付けるか。 */
-      readonly assigned: boolean;
-    };
-
-/** タグを付ける入口と、付けたタグを server が返す順に表示する。 */
+/** 画像のタグを付け外しし、ビューアではその場で保存し、画像追加では入力の保管先に書く。 */
 export const ImageTagEditor = ({
   target,
   selected,
   isReadOnly = false,
 }: Props): ReactNode => {
   const t = useTranslate();
-  const add = useRef<HTMLButtonElement>(null);
   const { api } = useAppContext();
   const cache = useApiCache();
-  const toast = useToast();
-
-  const failureToastId = `image-tag-editor:${"imageId" in target ? target.imageId : "draft"}`;
-
-  const query = useApiQuery({
-    key: tagsQueryKey(),
-    load: () => loadTags(api),
-  });
-
-  const catalog = query._tag === "Loaded" ? query.data.tags : [];
-  const ids = new Set(selected.map((tag) => tag.id));
-
-  const assigned = [
-    ...catalog.filter((tag) => ids.has(tag.id)),
-    ...selected.filter((tag) => !catalog.some(({ id }) => id === tag.id)),
-  ];
-
-  const edit = useApiMutation({
-    key:
-      "imageId" in target
-        ? ["admin", "images", "tags", target.imageId]
-        : DRAFT_TAG_KEY,
-    ...("imageId" in target && { scope: `image:${target.imageId}` }),
-    send: async (action: Action) => {
-      let tag: AttachedTag;
-
-      if ("tag" in action) tag = action.tag;
-      else {
-        const created = await createTag(api, action.name);
-
-        if (created._tag === "Failed") {
-          return "imageTagEditor.nameTaken" as const;
-        }
-
-        tag = created.data;
-      }
-
-      const attach = "assigned" in action ? action.assigned : true;
-
-      if ("changeDraft" in target) target.changeDraft(tag, attach);
-      else {
-        const changed = await changeImageTag(api, {
-          id: target.imageId,
-          tagId: tag.id,
-          assigned: attach,
-        });
-
-        if (changed._tag === "Failed") return "imageTagEditor.gone" as const;
-      }
-
-      return undefined;
-    },
-    onSuccess: async (error, action) => {
-      if (error !== undefined) {
-        toast.show({
-          id: failureToastId,
-          tone: "danger",
-          message: t(error),
-        });
-      } else if ("name" in action) action.onAssigned();
-
-      if ("imageId" in target || "name" in action) {
-        await invalidateTags(cache);
-      }
-    },
-    onError: () => {
-      toast.show({
-        id: failureToastId,
-        tone: "danger",
-        message: t("imageTagEditor.changeFailed"),
-      });
-      void invalidateTags(cache);
-    },
-  });
-
-  const { mutate } = edit;
+  const imageId = "imageId" in target ? target.imageId : undefined;
   const changeDraft = "changeDraft" in target ? target.changeDraft : undefined;
 
-  const change = (tag: AttachedTag, attach: boolean): void => {
-    toast.close(failureToastId);
+  const edit = useTagEdit({
+    key:
+      imageId === undefined
+        ? DRAFT_TAG_KEY
+        : ["admin", "images", "tags", imageId],
+    ...(imageId !== undefined && { scope: `image:${imageId}` }),
+    target: imageId === undefined ? "image-draft" : `image:${imageId}`,
+    apply: async (tag, assigned) => {
+      if ("changeDraft" in target) {
+        target.changeDraft(tag, assigned);
 
-    if (changeDraft) changeDraft(tag, attach);
-    else mutate({ tag, assigned: attach });
+        return undefined;
+      }
+
+      const changed = await changeImageTag(api, {
+        id: target.imageId,
+        tagId: tag.id,
+        assigned,
+      });
+
+      return changed._tag === "Failed" ? "imageTagEditor.gone" : undefined;
+    },
+    refresh: () => invalidateTags(cache),
+  });
+
+  const change = (tag: AttachedTag, assigned: boolean): void => {
+    if (changeDraft === undefined) edit.change(tag, assigned);
+    else {
+      edit.dismiss();
+      changeDraft(tag, assigned);
+    }
   };
-
-  const disabled = isReadOnly || edit.isPending;
-
-  const picker = (
-    <QueryContent
-      query={query}
-      loading="list"
-      failedTitle={t("imageTagEditor.loadFailed")}
-      level={3}
-    >
-      {({ tags }) => (
-        <TagPicker
-          tags={tags}
-          selected={assigned}
-          isDisabled={disabled}
-          onChange={change}
-          onCreate={(name, onAssigned) => {
-            toast.close(failureToastId);
-            edit.mutate({ name, onAssigned });
-          }}
-        />
-      )}
-    </QueryContent>
-  );
-
-  const addButton = (
-    <Button
-      ref={add}
-      isDisabled={isReadOnly}
-      size="sm"
-      rounded="full"
-      tone="secondary"
-      aria-label={t("imageTagEditor.add")}
-    >
-      <Icon name="plus" />
-    </Button>
-  );
 
   return (
     <VStack gap={2}>
-      <Text variant="label">{t("imageTagEditor.label")}</Text>
-      <HStack align="start" gap={2}>
-        <Popover
-          dark={"imageId" in target}
-          label={t("imageTagEditor.title")}
-          placement="top start"
-          shouldFlip={false}
-          trigger={addButton}
-          width="panel"
-        >
-          <ImageTagPopoverBody label={t("imageTagEditor.title")}>
-            {picker}
-          </ImageTagPopoverBody>
-        </Popover>
-        {assigned.map((tag) => (
-          <RemovableTag
-            key={tag.id}
-            id={tag.id}
-            name={tag.name}
-            isDisabled={disabled}
-            removeLabel={t("imageTagEditor.remove", { name: tag.name })}
-            focusRef={add}
-            onRemove={change}
-          />
-        ))}
-      </HStack>
+      <Text variant="label">{t("tagEditor.label")}</Text>
+      <TagEditor
+        dark={imageId !== undefined}
+        isPending={edit.isPending}
+        isReadOnly={isReadOnly}
+        removeLabel={(name) => t("imageTagEditor.remove", { name })}
+        selected={selected}
+        title={t("imageTagEditor.title")}
+        onChange={change}
+        onCreate={edit.create}
+      />
     </VStack>
   );
 };

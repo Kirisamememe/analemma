@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { HStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Button } from "@analemma/ui/primitives/button";
+import { Icon } from "@analemma/ui/primitives/graphics";
 import { Link } from "@analemma/ui/primitives/navigation";
 import { Tooltip } from "@analemma/ui/primitives/overlays";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
@@ -48,10 +49,16 @@ export const UploadImageStatus = ({
     >
       <HStack align="center" gap={2} wrap={false}>
         {upload.imageId ? (
-          <Link variant="forward" href={imageHref(upload.imageId)}>
+          <Link
+            className="inline-flex items-center gap-1 text-fg is-hovered:underline"
+            href={imageHref(upload.imageId)}
+            shrink
+            variant="none"
+          >
             <Text as="span" truncate variant="label">
               {upload.file.name}
             </Text>
+            <Icon name="chevron-right" size="sm" />
             <VisuallyHidden>{t("imageUpload.showImage")}</VisuallyHidden>
           </Link>
         ) : (
