@@ -1,35 +1,15 @@
 import { z } from "zod";
 
 import { tagSummary } from "../tags/tag-values";
+import {
+  checkText,
+  MULTI_LINE,
+  SINGLE_LINE,
+  type TextRule,
+} from "../text-rules";
 
-/** 文字列に使える文字の決まりと、合わないときの文言。 */
-type TextRule = {
-  /** 使える文字だけからなる文字列に合う正規表現。 */
-  readonly pattern: RegExp;
-  /** 合わないときの文言。 */
-  readonly error: string;
-};
-
-const SINGLE_LINE: TextRule = {
-  pattern: /^\P{Cc}*$/v,
-  error: "改行と制御文字は使えない",
-};
-
-const MULTI_LINE: TextRule = {
-  pattern: /^[\P{Cc}\t\n\r]*$/v,
-  error: "改行とタブを除く制御文字は使えない",
-};
-
-const isWellFormed = (value: string): boolean => value.isWellFormed();
-
-const trimmedText = (max: number, { error, pattern }: TextRule) =>
-  z
-    .string()
-    .trim()
-    .min(1)
-    .max(max)
-    .regex(pattern, { error })
-    .refine(isWellFormed, { error: "対になっていないサロゲートは使えない" });
+const trimmedText = (max: number, rule: TextRule): z.ZodString =>
+  checkText(z.string().trim().min(1).max(max), rule);
 
 /** 画像の ID。 */
 export const imageId = z.uuid().describe("画像の ID。");

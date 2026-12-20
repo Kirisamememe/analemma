@@ -2,43 +2,37 @@ import { z } from "zod";
 
 import { deliveryImage, imageId } from "../images/image-values";
 import { tagSummary } from "../tags/tag-values";
+import {
+  checkText,
+  KEBAB_CASE,
+  matchRule,
+  MULTI_LINE,
+  SINGLE_LINE,
+} from "../text-rules";
 
-const SINGLE_LINE = /^\P{Cc}*$/v;
-const MULTI_LINE = /^[\P{Cc}\t\n\r]*$/v;
 const MIN_ARTICLE_DATETIME_MS = Date.parse("0001-01-01T00:00:00.000Z");
-
-const isWellFormed = (value: string): boolean => value.isWellFormed();
 
 /** 記事の ID。 */
 export const articleId = z.uuid().describe("記事の ID。");
 
 /** 下書きの記事の slug(書式と重なりは、公開中・非公開にするときに確かめる)。 */
-export const articleDraftSlug = z
-  .string()
-  .min(1)
-  .max(100)
-  .regex(SINGLE_LINE, { error: "改行と制御文字は使えない" })
-  .refine(isWellFormed, { error: "対になっていないサロゲートは使えない" })
-  .describe(
-    "下書きの記事の slug。書式と重なりは、公開中・非公開にするときに確かめる。",
-  );
+export const articleDraftSlug = checkText(
+  z.string().min(1).max(100),
+  SINGLE_LINE,
+).describe(
+  "下書きの記事の slug。書式と重なりは、公開中・非公開にするときに確かめる。",
+);
 
 /** 記事の slug。 */
-export const articleSlug = articleDraftSlug
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/v, {
-    error: "英小文字・数字・ハイフンで書く",
-  })
-  .describe("公開サイトが記事を引く名前(kebab-case)。");
+export const articleSlug = matchRule(articleDraftSlug, KEBAB_CASE).describe(
+  "公開サイトが記事を引く名前(kebab-case)。",
+);
 
 /** 記事のタイトル。 */
-export const articleTitle = z
-  .string()
-  .trim()
-  .min(1)
-  .max(200)
-  .regex(SINGLE_LINE, { error: "改行と制御文字は使えない" })
-  .refine(isWellFormed, { error: "対になっていないサロゲートは使えない" })
-  .describe("記事のタイトル。");
+export const articleTitle = checkText(
+  z.string().trim().min(1).max(200),
+  SINGLE_LINE,
+).describe("記事のタイトル。");
 
 /** 記事の日時(ISO 8601、時差付き)。 */
 export const articleDatetime = z.iso
@@ -54,22 +48,16 @@ export const articleDatetime = z.iso
   .describe("記事の日時(ISO 8601、時差付き)。");
 
 /** 記事の概要。 */
-export const articleSummaryText = z
-  .string()
-  .trim()
-  .min(1)
-  .max(2000)
-  .regex(MULTI_LINE, { error: "改行とタブを除く制御文字は使えない" })
-  .refine(isWellFormed, { error: "対になっていないサロゲートは使えない" })
-  .describe("記事の概要。");
+export const articleSummaryText = checkText(
+  z.string().trim().min(1).max(2000),
+  MULTI_LINE,
+).describe("記事の概要。");
 
 /** 記事の本文(Markdown)。 */
-export const articleBody = z
-  .string()
-  .max(300_000)
-  .regex(MULTI_LINE, { error: "改行とタブを除く制御文字は使えない" })
-  .refine(isWellFormed, { error: "対になっていないサロゲートは使えない" })
-  .describe("記事の本文(Markdown)。");
+export const articleBody = checkText(
+  z.string().max(300_000),
+  MULTI_LINE,
+).describe("記事の本文(Markdown)。");
 
 /** 記事の、公開状態にかかわらず同じ形の項目。 */
 const articleCommon = z.object({

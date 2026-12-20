@@ -1,22 +1,17 @@
 import { z } from "zod";
 
-const SINGLE_LINE = /^\P{Cc}*$/v;
-const MAX_FIELDS = 100;
+import { checkText, SINGLE_LINE } from "../text-rules";
 
-const isWellFormed = (value: string): boolean => value.isWellFormed();
+const MAX_FIELDS = 100;
 
 const isUnique = (values: readonly string[]): boolean =>
   new Set(values).size === values.length;
 
 /** 管理画面に出す、種類・項目・選択肢のラベル。 */
-export const displayLabel = z
-  .string()
-  .trim()
-  .min(1)
-  .max(100)
-  .regex(SINGLE_LINE, { error: "改行と制御文字は使えない" })
-  .refine(isWellFormed, { error: "対になっていないサロゲートは使えない" })
-  .describe("管理画面に出すラベル。");
+export const displayLabel = checkText(
+  z.string().trim().min(1).max(100),
+  SINGLE_LINE,
+).describe("管理画面に出すラベル。");
 
 /** 項目のキーで、中身のオブジェクトのキーになるもの。 */
 export const fieldKey = z
@@ -31,13 +26,9 @@ export const fieldKey = z
   .describe("中身のオブジェクトのキー。");
 
 const selectOption = z.object({
-  value: z
-    .string()
-    .min(1)
-    .max(100)
-    .regex(SINGLE_LINE, { error: "改行と制御文字は使えない" })
-    .refine(isWellFormed, { error: "対になっていないサロゲートは使えない" })
-    .describe("中身に入る値。"),
+  value: checkText(z.string().min(1).max(100), SINGLE_LINE).describe(
+    "中身に入る値。",
+  ),
   label: displayLabel,
 });
 
