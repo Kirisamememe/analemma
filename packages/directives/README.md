@@ -30,10 +30,18 @@ const images = new Map([
   ],
 ]);
 
+const missing = {
+  src: "/media/missing-image.svg",
+  width: 1200,
+  height: 800,
+  alt: "画像がありません",
+};
+
 const markdown = createMarkdown({
   directives: [
     imageDirective({
       images,
+      missing,
       render: imageFigure({ sizes: "(min-width: 48rem) 40rem, 100vw" }),
     }),
   ],
@@ -47,12 +55,14 @@ const html = toHtml(tree);
 ```
 
 - `images` は、画像の ID から、URL・幅・高さ・alt を引くための一覧。使う側が、自分の持つ画像から作る。`sources` は、幅ごとに用意した画像の候補で、`srcset` になる。
+- `missing` は、一覧に無い画像の所に、代わりに描く画像。キャプションは、そのまま残る。`alt` は、本文の言語に合わせて渡す。
 - `render` を省くと、`figure` の中の `img` になる。キャプションがあれば、`figcaption` も置く。`imageFigure` に `sizes` を渡すと、`sources` を持つ画像の `img` に、`sizes` を書く。
 - 別の HTML にするなら、`render` に、画像と、`[ ]` の中(HTML の構文木)から、要素を作る関数を渡す。
 
 ```ts
 imageDirective({
   images,
+  missing,
   render: (image, caption) => [
     {
       type: "element",
@@ -96,12 +106,21 @@ import { createMarkdownEditor } from "@analemma/markdown-editor";
 
 const editor = createMarkdownEditor({
   doc: source,
-  directives: [imageDrawing({ images })],
+  directives: [imageDrawing({ images, loading })],
 });
 ```
 
 - `images` は、`imageDirective` に渡す一覧と、同じ形。
-- 一覧に無い ID・ID が無いもの・ほかの属性を書いたものは、画像にせず、書いた文字のまま出す。
+- `loading` は、一覧に無い ID の所に描く画像。使う側が `onMissing` で ID を受け取り、読み終わったら一覧に足す。
+
+```ts
+import { imageBlock } from "@analemma/directives/editor";
+
+editor.insertBlock(imageBlock("harbor", "港の朝")); // ::image[港の朝]{#harbor}
+```
+
+- `imageBlock` は、画像の ID とキャプション(Markdown)から、本文に差し込む directive を作る。改行は空白1つにし、釣り合わない角括弧と末尾の backslash を escape する。
+- ID が無いもの・ほかの属性を書いたものは、画像にせず、書いた文字のまま出す。
 
 ### 誤り
 
@@ -113,5 +132,5 @@ const editor = createMarkdownEditor({
 | `unknown-directive-attribute` | `id` のほかの属性がある       | `name`・`attribute` |
 | `image-not-found`             | 画像の一覧に、ID の画像が無い | `id`                |
 
-- 一覧に無い画像は、何も出ない。属性を誤ったものは、書いた文字のまま出る。
+- 一覧に無い画像の所には、`missing` の画像が出る。属性を誤ったものは、書いた文字のまま出る。
 - `image-not-found` は、定数でも export している(`IMAGE_NOT_FOUND`)。ほかの2つは、解析器が export している。

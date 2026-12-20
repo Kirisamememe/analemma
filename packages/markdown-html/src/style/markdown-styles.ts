@@ -27,7 +27,9 @@ const ROUND = sizes.radius;
 const HAIRLINE = sizes.lineWidth;
 const TASK = sizes.taskSize;
 const AROUND_TABLE = `calc(${GAP} + ${rem(TABLE_PADDING_BLOCK)})`;
-const CHECK = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`;
+
+const CHECK =
+  "polygon(20.6% 57.5%, 29.4% 48.7%, 40.6% 59.9%, 70.6% 30%, 79.4% 38.8%, 40.6% 77.6%)";
 
 // ---------------------------------------------
 // 文字と、ブロックの間
@@ -158,8 +160,15 @@ const lists = {
     verticalAlign: sizes.taskVerticalAlign,
   },
   'input[type="checkbox"]:checked': {
-    background: `${cssValue(theme.accent)} ${CHECK} center / ${TASK} no-repeat`,
+    background: cssValue(theme.accent),
     boxShadow: "none",
+  },
+  'input[type="checkbox"]:checked::before': {
+    content: '""',
+    display: "block",
+    blockSize: TASK,
+    background: "white",
+    clipPath: CHECK,
   },
   "ul > .task-list-item > input:first-child, ul > .task-list-item > p:first-child > input:first-child":
     {
@@ -216,11 +225,12 @@ const blocks = {
     blockSize: "auto",
     borderRadius: ROUND,
   },
+  "img[width][height]": { maxInlineSize: sizes.figureMaxWidth },
+  "img:not([width]):not([height])": { maxBlockSize: sizes.figureMaxHeight },
   figcaption: {
     color: cssValue(theme.caption),
     fontSize: SMALL_SIZE,
     lineHeight: SMALL_LEADING,
-    textAlign: "center",
   },
   hr: {
     blockSize: LEADING,

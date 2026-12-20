@@ -12,3 +12,23 @@ Object.defineProperty(document, "startViewTransition", {
     update();
   },
 });
+
+const INSPECTED_HTML_LIMIT = 200;
+
+Object.defineProperty(
+  Node.prototype,
+  Symbol.for("nodejs.util.inspect.custom"),
+  {
+    configurable: true,
+    value(this: Node) {
+      return this instanceof Element
+        ? this.outerHTML.slice(0, INSPECTED_HTML_LIMIT)
+        : this.nodeName;
+    },
+  },
+);
+
+Object.defineProperty(Document, Symbol.hasInstance, {
+  value: (value: unknown) =>
+    value instanceof Node && value.nodeType === Node.DOCUMENT_NODE,
+});

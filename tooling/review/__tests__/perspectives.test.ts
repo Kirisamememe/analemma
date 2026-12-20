@@ -119,6 +119,7 @@ describe("観点とモデルの割り当て", () => {
     expect(architecture).toContain("配置の妥当性");
     expect(architecture).toContain("AGENTS.md");
     expect(architecture).toContain("tooling/lint/");
+    expect(architecture).toContain("tooling/review/plan/");
     expect(architecture).toContain("packages/ui/");
     expect(architecture).toContain("必ず指摘として挙げ");
     expect(architecture).toContain("ランタイム実害");

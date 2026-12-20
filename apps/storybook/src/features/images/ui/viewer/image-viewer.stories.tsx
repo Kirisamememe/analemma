@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { Icon } from "@analemma/ui/primitives/graphics";
-import { Link } from "@analemma/ui/primitives/navigation";
 import { Text } from "@analemma/ui/typography";
 
+import { BackLink } from "@/components/shell/ui/back-link";
 import { ImageViewer } from "@/features/images/ui/viewer/image-viewer";
 import { ViewerActionButton } from "@/features/images/ui/viewer/viewer-action-button";
 import { ViewerActions } from "@/features/images/ui/viewer/viewer-actions";
@@ -11,13 +11,7 @@ import { ViewerFrame } from "@/features/images/ui/viewer/viewer-frame";
 import { ViewerLoading } from "@/features/images/ui/viewer/viewer-loading";
 import { sampleImage } from "@/testing/sample-images";
 
-const back = (
-  <Text variant="caption">
-    <Link href="/" variant="back">
-      一覧へ
-    </Link>
-  </Text>
-);
+const back = <BackLink href="/">一覧へ</BackLink>;
 
 type ViewerStoryContext = {
   /** 待機中の操作ボタンを表示する設定。 */

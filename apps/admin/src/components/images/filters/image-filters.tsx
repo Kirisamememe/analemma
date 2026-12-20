@@ -5,6 +5,7 @@ import {
   availableImageCounts,
   type CountedImages,
 } from "./logic/available-image-counts";
+import { filterFailure } from "./logic/filter-failure";
 import { isImageFiltered } from "./logic/image-filter";
 
 import { useAppContext } from "@/api/app-context";
@@ -15,19 +16,20 @@ import {
 } from "@/components/list-filters/logic/tag-selection";
 import { TagFilter } from "@/components/list-filters/tag-filter";
 import { FilterBand } from "@/components/list-filters/ui/filter-band";
-import { TagRailSlot } from "@/components/list-filters/ui/tag-rail-slot";
-import { ErrorState } from "@/components/states/ui/error-state";
+import { FilterBandSkeleton } from "@/components/list-filters/ui/filter-band-skeleton";
+import { TagRailError } from "@/components/list-filters/ui/tag-rail/tag-rail-error";
 import { useTranslate } from "@/i18n/use-translate";
 import {
   IMAGE_COUNTS_KEY,
   loadImageCounts,
 } from "@/queries/image-counts-query";
-import type { ImageListOptions } from "@/queries/images-query";
+import type { ImageListOptions, ImageScope } from "@/queries/images-query";
 import { tagsQueryKey, loadTags } from "@/queries/tags-query";
 
-type Props = {
-  /** 一覧に表示する条件。 */
-  options: ImageListOptions;
+const WHOLE_LIBRARY: ImageScope = {};
+
+/** 絞り込みの帯から、一覧の条件を選び直す操作。 */
+export type ImageFilterActions = {
   /** 一覧の条件を変える操作。 */
   onChange: ChangeImageFilter;
   /** 絞り込みを解除して先頭のチップに戻る操作。 */
@@ -36,9 +38,20 @@ type Props = {
   all: RefObject<HTMLButtonElement | null>;
 };
 
+type Props = ImageFilterActions & {
+  /** 一覧に表示する条件。 */
+  options: ImageListOptions;
+  /** 一覧と枚数の対象にする画像の範囲。 */
+  scope?: ImageScope;
+  /** 絞り込む一覧が、最初の結果を出したか。 */
+  listReady: boolean;
+};
+
 /** 画像一覧のタグ、状態別の枚数と並び順を表示する。 */
 export const ImageFilters = ({
   options,
+  scope = WHOLE_LIBRARY,
+  listReady,
   onChange,
   onClear,
   all,
@@ -47,16 +60,16 @@ export const ImageFilters = ({
   const { api } = useAppContext();
 
   const tags = useApiQuery({
-    key: tagsQueryKey(),
-    load: () => loadTags(api),
+    key: tagsQueryKey(scope),
+    load: () => loadTags(api, scope),
   });
 
   const { tags: selectedTags, match, statuses } = options;
   const filter = { tags: selectedTags, match, statuses };
 
   const query = useApiQuery({
-    key: [...IMAGE_COUNTS_KEY, filter],
-    load: () => loadImageCounts(api, filter),
+    key: [...IMAGE_COUNTS_KEY, { ...filter, ...scope }],
+    load: () => loadImageCounts(api, { ...filter, ...scope }),
   });
 
   const counts = query._tag === "Loaded" ? query.data : undefined;
@@ -65,20 +78,17 @@ export const ImageFilters = ({
 
   if (counts && counts !== last?.counts) setLast({ filter, counts });
 
-  const failed = tags._tag === "Failed" ? tags : query;
+  const failure = filterFailure(tags, query);
 
-  const error = failed._tag === "Failed" && (
-    <ErrorState
-      layout="inline"
-      level={2}
-      title={t("imageFilter.failed")}
-      isRetrying={failed.isRetrying}
-      onRetry={failed.retry}
+  const error = failure && (
+    <TagRailError
+      title={t(
+        failure.tags ? "listFilter.tagsFailed" : "imageFilter.countsFailed",
+      )}
+      isRetrying={failure.isRetrying}
+      onRetry={failure.retry}
     />
   );
-
-  const waitingForCounts =
-    query._tag === "Loading" || (query._tag === "Failed" && query.isRetrying);
 
   const pickTag = (condition: TagCondition) => {
     onChange((current) => ({
@@ -121,19 +131,28 @@ export const ImageFilters = ({
     );
   }
 
-  const showFilters = multiple
-    ? tags._tag === "Loaded" && total !== undefined
-    : tags._tag !== "Failed" && (last !== undefined || waitingForCounts);
-
   const filtered = isImageFiltered(options);
+  const empty = !filtered && total === 0;
 
-  if (failed._tag !== "Failed" && !filtered && total === 0) return null;
+  if (failure === undefined) {
+    if (!listReady || rail === undefined) return <FilterBandSkeleton />;
+
+    if (empty) return null;
+  }
+
+  const showFilters =
+    listReady &&
+    last !== undefined &&
+    (multiple ? tags._tag === "Loaded" : !empty);
+
+  const shownRail = showFilters ? rail : undefined;
 
   const { byStatus, pendingStatuses, matchCounts, previousSummary } =
     availableImageCounts(filter, { last, loading: query._tag === "Loading" });
 
   const conditions = (
     <FilterConditions
+      excludesUnpublished={scope.excludesUnpublished}
       multiple={multiple}
       match={options.match}
       matchCounts={matchCounts}
@@ -142,7 +161,6 @@ export const ImageFilters = ({
       pendingStatuses={pendingStatuses}
       previousSummary={previousSummary}
       selected={statuses}
-      loadingStatuses={waitingForCounts && last === undefined}
       filtered={filtered}
       onClear={onClear}
       onChange={onChange}
@@ -151,13 +169,9 @@ export const ImageFilters = ({
 
   return (
     <FilterBand>
-      {showFilters && (
-        <>
-          <TagRailSlot>{rail}</TagRailSlot>
-          {conditions}
-        </>
-      )}
-      {error}
+      {shownRail ?? error}
+      {showFilters && conditions}
+      {shownRail !== undefined && error}
     </FilterBand>
   );
 };

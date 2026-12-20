@@ -183,6 +183,14 @@ export const LoadFailed: Story = {
   },
 };
 
+export const TagsFailed: Story = {
+  args: {
+    createRoutes: routesWith([...DRAFTS, ...ARTICLES], {
+      "admin/tags/list": () => failedReply(),
+    }),
+  },
+};
+
 export const DraftsFailed: Story = {
   args: {
     createRoutes: routesWith(ARTICLES, {

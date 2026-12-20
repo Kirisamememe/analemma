@@ -25,6 +25,7 @@ import { IMAGES_QUERY_KEY } from "@/queries/images-query";
 import { ArticlesPage } from "@/routes/articles/articles-page";
 import { EditArticlePage } from "@/routes/articles/edit-article-page";
 import { articleSearch } from "@/routes/articles/logic/article-search";
+import { editArticleSearch } from "@/routes/articles/logic/edit-article-search";
 import { EnrollPage } from "@/routes/auth/enroll-page";
 import { LoginPage } from "@/routes/auth/login-page";
 import { DeployTokensPage } from "@/routes/deploy-tokens/deploy-tokens-page";
@@ -181,6 +182,7 @@ const editArticleRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: "/articles/$id",
   staticData: { fillsScreen: true },
+  validateSearch: editArticleSearch,
   component: EditArticlePage,
 });
 

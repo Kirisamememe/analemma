@@ -9,6 +9,8 @@ type Props = {
   back: ReactNode;
   /** 記事の公開状態。 */
   status: ReactNode;
+  /** 上段の終わりの端に並べる、記事を server に書く操作。 */
+  actions?: ReactNode;
   /** 本文の表示を切り替える操作。 */
   toolbar?: ReactNode;
   /** 記事情報の欄(広い幅では本文の右に並べる)。 */
@@ -17,10 +19,11 @@ type Props = {
   children: ReactNode;
 };
 
-/** 上段に戻るリンクと公開状態、その下に操作の段・本文・記事情報の欄を、画面の高さに収めて並べる。 */
+/** 上段に戻るリンクと公開状態と記事を書く操作、その下に操作の段・本文・記事情報の欄を、画面の高さに収めて並べる。 */
 export const ArticleEditorLayout = ({
   back,
   status,
+  actions,
   toolbar,
   info,
   children,
@@ -36,6 +39,9 @@ export const ArticleEditorLayout = ({
       {back}
       <Separator className="mx-2 h-4" orientation="vertical" />
       {status}
+      <HStack className="ms-auto" gap={2} wrap={false}>
+        {actions}
+      </HStack>
       <Overlay placement="bottom">
         <Separator />
       </Overlay>

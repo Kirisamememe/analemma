@@ -22,12 +22,12 @@ export type DirectiveResolution =
   | {
       /** directive の場所に置く要素を作る関数。 */
       readonly render: DirectiveRender;
-      /** 描けない理由は持たない。 */
-      readonly fault?: never;
+      /** 代わりのものを描くときに知らせる誤り。 */
+      readonly fault?: DirectiveFault;
     };
 
 /** 解析と HTML への変換に使う、leaf の directive(`::名前`)の定義。 */
 export type DirectiveDefinition = DirectiveSyntax & {
-  /** 描けるかを決め、描けない理由か、描く関数を返す。 */
+  /** 描けるかを決め、描く関数と誤りの、片方か両方を返す。 */
   readonly resolve: (use: DirectiveUse) => DirectiveResolution;
 };

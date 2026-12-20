@@ -16,7 +16,7 @@ import {
   type TagCondition,
   type TagSelection,
 } from "./logic/tag-selection";
-import { TagRail } from "./ui/tag-rail";
+import { TagRail } from "./ui/tag-rail/tag-rail";
 
 import { useTranslate } from "@/i18n/use-translate";
 

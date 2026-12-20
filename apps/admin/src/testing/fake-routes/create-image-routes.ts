@@ -28,6 +28,7 @@ type ImagePath =
   | "admin/images/counts"
   | "admin/images/delete"
   | "admin/images/get"
+  | "admin/images/getMany"
   | "admin/images/list"
   | "admin/images/publish"
   | "admin/images/unpublish"
@@ -197,6 +198,9 @@ export const createImageRoutes = (
 
         return image === undefined ? { error: "NOT_FOUND" } : { output: image };
       }),
+      "admin/images/getMany": handle("admin/images/getMany", ({ ids }) => ({
+        output: { images: ids.flatMap((id) => findImage(id) ?? []) },
+      })),
       "admin/images/update": handle(
         "admin/images/update",
         ({ id, title, description, alt }) =>

@@ -7,6 +7,7 @@ import {
   gt,
   inArray,
   lt,
+  ne,
   sql,
 } from "drizzle-orm";
 
@@ -54,17 +55,24 @@ export const matchImageTags = (
     ownerId: image.id,
   });
 
-/** 一覧の状態の条件に合う画像を選ぶ SQL の条件。 */
-export const matchImageStatuses = (
-  statuses: ListInput["statuses"],
-): SQL | undefined => {
-  if (statuses === undefined || statuses.length === 0) return undefined;
+/** 読むか数える範囲に入る画像を選ぶ SQL の条件。 */
+export const matchImageScope = ({
+  excludesUnpublished = false,
+}: Pick<ListInput, "excludesUnpublished">): SQL | undefined =>
+  excludesUnpublished ? ne(image.status, "unpublished") : undefined;
+
+/** 一覧の範囲と状態の条件に合う画像を選ぶ SQL の条件。 */
+export const matchImageStatuses = ({
+  statuses = [],
+  ...scope
+}: Pick<ListInput, "statuses" | "excludesUnpublished">): SQL | undefined => {
+  if (statuses.length === 0) return matchImageScope(scope);
 
   const values = statuses.flatMap<ImageRow["status"]>((status) =>
     status === "failed" ? ["unreadable", "interrupted"] : status,
   );
 
-  return inArray(image.status, values);
+  return and(matchImageScope(scope), inArray(image.status, values));
 };
 
 /** 一覧を指定した向きに読むときの並び順。 */
@@ -109,7 +117,7 @@ export const listImageRows = (
     .where(
       and(
         matchImageTags(db, input),
-        matchImageStatuses(input.statuses),
+        matchImageStatuses(input),
         input.cursor === undefined
           ? undefined
           : seekImages(

@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { Link } from "@analemma/ui/primitives/navigation";
-
+import { BackLink } from "@/components/shell/ui/back-link";
 import { ImageDetail } from "@/features/images/detail/image-detail";
 import { ViewerFrame } from "@/features/images/ui/viewer/viewer-frame";
 import {
@@ -23,13 +22,7 @@ const meta = {
   component: ImageDetail,
   decorators: [
     (Story) => (
-      <ViewerFrame
-        back={
-          <Link href="/" variant="back">
-            一覧へ
-          </Link>
-        }
-      >
+      <ViewerFrame back={<BackLink href="/">一覧へ</BackLink>}>
         <Story />
       </ViewerFrame>
     ),

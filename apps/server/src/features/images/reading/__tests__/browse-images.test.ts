@@ -167,6 +167,36 @@ describe("画像一覧の枚数", () => {
     });
   });
 
+  test("非公開を除くと、一覧・前後移動・総枚数・タグ無し・状態ごとの枚数のすべてから外れ、変換中と変換失敗は残ること", async () => {
+    await using server = await createTestClient();
+    await signInAsAdmin(server);
+    const { images } = server.client.admin;
+    const { noDate, oldest, sameOlder } = await seedLibrary(server);
+    const scope = { excludesUnpublished: true };
+
+    const listed = (await images.list(scope)).images.map(({ id }) => id);
+
+    expect(listed).toHaveLength(4);
+    expect(listed).not.toContain(noDate);
+    expect(
+      (await images.list({ ...scope, statuses: ["unpublished"] })).images,
+    ).toEqual([]);
+    expect(
+      await images.browseNeighbors({ ...scope, order: "taken", id: oldest }),
+    ).toEqual({ previous: sameOlder, next: null });
+    expect(await images.counts(scope)).toEqual({
+      total: 4,
+      untagged: 0,
+      any: 4,
+      all: 4,
+      byStatus: [
+        { status: "published", count: 1 },
+        { status: "processing", count: 1 },
+        { status: "failed", count: 2 },
+      ],
+    });
+  });
+
   test("ページの外も数え、変換失敗をまとめ、該当する画像がある状態だけを返すこと", async () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);

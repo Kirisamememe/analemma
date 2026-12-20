@@ -54,7 +54,7 @@ export const ActionMenu = <Id extends string>({
         label={label}
         onAction={onAction}
         placement="bottom end"
-        width="menu"
+        width="sm"
       />
     </MenuTrigger>
   );

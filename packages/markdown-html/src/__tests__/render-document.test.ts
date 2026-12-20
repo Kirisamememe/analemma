@@ -40,6 +40,28 @@ const render = (source: string, options = DEFAULTS): Outcome => {
   return { html: toHtml(tree), codes: issues.map(({ code }) => code) };
 };
 
+test("描く関数と誤りの両方を返した directive は、描いたうえで、誤りにもすること", () => {
+  const substitute: DirectiveDefinition = {
+    name: "figure",
+    resolve: () => ({
+      render: (children) => [
+        {
+          type: "element",
+          tagName: "figure",
+          properties: {},
+          children: [...children],
+        },
+      ],
+      fault: { code: NOT_FOUND },
+    }),
+  };
+
+  expect(render("::figure[港]{#gone}", { directives: [substitute] })).toEqual({
+    html: "<figure>港</figure>",
+    codes: [NOT_FOUND],
+  });
+});
+
 describe("Markdown の記法", () => {
   test("見出し・強調・リンクを、HTML の要素にすること", () => {
     expect(render("# 夏の**記録**\n\n[港](/harbor)に着いた。").html).toBe(

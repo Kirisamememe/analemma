@@ -7,7 +7,10 @@ import { EditArticleSection } from "../edit-article-section";
 import type { ArticleDetail } from "@/features/articles/queries/article-query";
 import { ARTICLE_BACKUPS } from "@/features/articles/saving/article-backup";
 import { createTestApp } from "@/testing/create-test-app";
-import { createFakeBodyEditors } from "@/testing/fake-body-editors";
+import {
+  CLOSED_PREVIEW,
+  createFakeBodyEditors,
+} from "@/testing/fake-body-editors";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
 import { withAppProviders } from "@/testing/hook-wrappers";
 
@@ -61,9 +64,17 @@ const setUp = async (backedUpOn: string) => {
 
   const editors = createFakeBodyEditors();
 
-  render(<EditArticleSection back={null} id={id} openEditor={editors.open} />, {
-    wrapper: withAppProviders(app),
-  });
+  render(
+    <EditArticleSection
+      back={null}
+      id={id}
+      openEditor={editors.open}
+      preview={CLOSED_PREVIEW}
+    />,
+    {
+      wrapper: withAppProviders(app),
+    },
+  );
 
   await waitFor(() => {
     expect(editors.opened).toHaveLength(1);

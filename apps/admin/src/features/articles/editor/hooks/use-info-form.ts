@@ -1,40 +1,46 @@
 import { useState } from "react";
 
-import { useAppForm } from "@/components/forms";
+import {
+  useAppForm,
+  useServerErrorStore,
+  useUncommittedInputStore,
+} from "@/components/forms";
 import type { FieldsSource } from "@/features/articles/editor/create-body-mount";
 import {
   type ArticleContent,
-  type ArticleFields,
   toArticleFields,
 } from "@/features/articles/logic/article-content";
 
-/** 記事情報の欄のうち、フォームで入れる項目。 */
-type InfoFormValues = Pick<
-  ArticleFields,
-  "title" | "slug" | "datetime" | "summary"
->;
-
-/** 開いた記事の、記事情報のフォームと、付け外しの操作に渡す欄を作る。 */
+/** 開いた記事の、記事情報のフォームと、付け外しの操作に渡す欄と、欄に出す誤りと、入力の途中かどうかを作る。 */
 export const useInfoForm = (article: ArticleContent) => {
-  const [{ title, slug, datetime, summary, ...held }] = useState(() =>
-    toArticleFields(article),
-  );
-
-  const [defaultValues] = useState<InfoFormValues>(() => ({
-    title,
-    slug,
-    datetime,
-    summary,
-  }));
-
+  const [defaultValues] = useState(() => toArticleFields(article));
   const form = useAppForm({ defaultValues });
+  const problems = useServerErrorStore();
+  const uncommittedInputs = useUncommittedInputStore();
 
   const [fields] = useState<FieldsSource>(() => ({
-    read: () => ({ ...held, ...form.state.values }), // まだ欄の無い項目は、開いたときの値をそのまま送る
+    read: () => {
+      const { values } = form.state;
+
+      return uncommittedInputs.has("datetime")
+        ? { ...values, datetime: null } // 消している途中の値(西暦2年など)を、保存も公開もしない
+        : values;
+    },
     writeTitle: (next) => {
+      problems.clearFor("title"); // 欄を閉じている間に本文で直しても、誤りを消す
       form.setFieldValue("title", next);
     },
   }));
 
-  return { form, fields };
+  const [dropPartialDatetime] = useState(() => (anchor: Element | null) => {
+    if (anchor === null) return;
+
+    return () => {
+      if (uncommittedInputs.has("datetime")) {
+        form.setFieldValue("datetime", null); // 消している途中の値(西暦2年など)を残さない
+      }
+    };
+  }); // 描き直しでは外さず、欄が外れるときにだけ流す
+
+  return { form, fields, problems, uncommittedInputs, dropPartialDatetime };
 };

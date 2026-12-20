@@ -1,3 +1,4 @@
+import type { BodyImage } from "@/features/articles/body-images/logic/body-image";
 import type { HeadingSource } from "@/features/articles/editor/title-sync";
 
 /** 行内の書式。 */
@@ -16,6 +17,9 @@ export type LinkInput = {
   /** リンク先の URL。 */
   readonly url: string;
 };
+
+/** 本文に書いた画像の ID から引ける、描く画像の一覧。 */
+export type BodyImageMap = ReadonlyMap<string, BodyImage>;
 
 /** 本文の書式を変え、変更を取り消す操作。 */
 export type FormatCommands = {
@@ -40,6 +44,10 @@ export type FormatCommands = {
 /** 編集の画面が使う、本文のエディタ。 */
 export type BodyEditor = HeadingSource &
   FormatCommands & {
+    /** ID で指定した画像を、キャプションを添えて差し込む。 */
+    readonly insertImage: (id: string, caption: string) => void;
+    /** 最後に操作したエディタに、選択を変えずにフォーカスを移す。 */
+    readonly focus: () => void;
     /** 最後に操作したエディタで選んでいる文字を返す。 */
     readonly selectedText: () => string;
     /** 取り消せるかを返す。 */
@@ -58,6 +66,8 @@ export type BodyEditor = HeadingSource &
     readonly setSourceWrapping: (isWrapping: boolean) => void;
     /** 保存した本文を知らせる。 */
     readonly markSaved: (saved: string) => void;
+    /** 本文の画像の一覧を差し替え、描き直す。 */
+    readonly setImages: (images: BodyImageMap) => void;
     /** エディタを片付ける。 */
     readonly destroy: () => void;
   };
@@ -70,6 +80,12 @@ export type BodyEditorOptions = {
   readonly onChange: () => void;
   /** 両方のエディタの下の端に重ねて、本文を覆う要素を返す関数。 */
   readonly coveredBottom: () => Element | null;
+  /** 開いたときに描ける、本文の画像の一覧。 */
+  readonly images: BodyImageMap;
+  /** 一覧に無い画像の所に、読み終わるまで描く絵。 */
+  readonly loadingImage: BodyImage;
+  /** 本文に書いてあるのに、一覧に無かった画像の ID を受け取る関数(同じ ID で何度も呼ばれる)。 */
+  readonly onMissingImage: (id: string) => void;
 };
 
 /** 本文のエディタを開く関数(エディタの package は routes/ が渡す)。 */

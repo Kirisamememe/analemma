@@ -7,6 +7,7 @@ export { spaces } from "./spaces";
 export { themeCss } from "./theme-css";
 export {
   type DeclaredVariable,
+  FIGURE_MAX_HEIGHT,
   FIGURE_PADDING_TOP,
   markdownVariables,
   type OptionalVariable,

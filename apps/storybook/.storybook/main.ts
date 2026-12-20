@@ -33,6 +33,10 @@ const config: StorybookConfig & {
       from: "../../admin/sample-images",
       to: "/media/samples",
     },
+    {
+      from: "../../server/src/features/images/delivery/missing-image.svg",
+      to: "/media/missing-image.svg",
+    },
   ],
   viteFinal: adaptViteConfig,
 };

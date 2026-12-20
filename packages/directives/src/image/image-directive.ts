@@ -53,6 +53,8 @@ export type ImageFigureOptions = {
 export type ImageDirectiveOptions = {
   /** 画像の ID から引ける、画像の一覧。 */
   readonly images: ReadonlyMap<string, MarkdownImage>;
+  /** 一覧に無い画像の代わりに描く画像。 */
+  readonly missing: MarkdownImage;
   /** 画像の directive の場所に置く要素を作る関数。 */
   readonly render?: ImageRender;
 };
@@ -138,6 +140,7 @@ export const imageSyntax: DirectiveSyntax = {
 /** 画像の directive(`::image[キャプション]{#画像のID}`)の定義を作る。 */
 export const imageDirective = ({
   images,
+  missing,
   render = imageFigure(),
 }: ImageDirectiveOptions): DirectiveDefinition => ({
   ...imageSyntax,
@@ -146,7 +149,10 @@ export const imageDirective = ({
     const image = images.get(id);
 
     return image === undefined
-      ? { fault: { code: IMAGE_NOT_FOUND, values: { id } } }
+      ? {
+          render: (caption) => render(missing, caption),
+          fault: { code: IMAGE_NOT_FOUND, values: { id } },
+        }
       : { render: (caption) => render(image, caption) };
   },
 });

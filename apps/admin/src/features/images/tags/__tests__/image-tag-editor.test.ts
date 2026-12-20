@@ -2,8 +2,8 @@ import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, spyOn, test } from "bun:test";
 
+import * as assignedTags from "@/components/tags/ui/assigned-tag";
 import * as shot from "@/features/images/detail/logic/shot-info";
-import * as assignedTags from "@/features/images/ui/tags/assigned-tag";
 import * as image from "@/features/images/ui/viewer/viewer-image";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { renderApp } from "@/testing/render-app";

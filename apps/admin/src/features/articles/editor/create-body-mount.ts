@@ -1,4 +1,12 @@
 import type {
+  BodyImageStates,
+  StoredImage,
+} from "@/features/articles/body-images/logic/body-image";
+import {
+  type BodyImagesOptions,
+  createBodyImages,
+} from "@/features/articles/editor/create-body-images";
+import type {
   BodyEditor,
   FormatCommands,
   OpenBodyEditor,
@@ -8,6 +16,7 @@ import {
   createTitleSync,
 } from "@/features/articles/editor/title-sync";
 import {
+  type ArticleContent,
   type ArticleFields,
   toArticleContent,
 } from "@/features/articles/logic/article-content";
@@ -35,6 +44,10 @@ export type BodyMountOptions = {
   readonly session: Pick<ArticleSession, "touch" | "connect">;
   /** 記事情報の欄。 */
   readonly fields: FieldsSource;
+  /** 本文が使う画像を、ID で読む関数。 */
+  readonly loadImages: BodyImagesOptions["load"];
+  /** 画像を出せない間に、代わりに描く絵。 */
+  readonly imageStates: BodyImageStates;
 };
 
 /** エディタの要素を置く場所に付ける ref の関数。 */
@@ -46,6 +59,8 @@ export type BodyMount = {
   readonly source: Slot;
   /** WYSIWYG エディタを置く場所に付ける。 */
   readonly wysiwyg: Slot;
+  /** 今の記事情報の欄と本文から、送る内容を読む。 */
+  readonly read: () => ArticleContent;
   /** タイトルの欄に入れた文字を、本文の最初の H1 に書く。 */
   readonly setTitle: (title: string) => void;
   /** 本文の長さ。 */
@@ -60,6 +75,10 @@ export type BodyMount = {
   readonly canRedo: ValueStore<boolean>;
   /** 開いているエディタで、本文の書式を変える。 */
   readonly format: (change: (editor: FormatCommands) => void) => void;
+  /** 開いているエディタの本文に、選んだ画像をキャプションを添えて差し込む。 */
+  readonly insertImage: (image: StoredImage, caption: string) => void;
+  /** 開いているエディタに、選択を変えずにフォーカスを移す。 */
+  readonly focus: () => void;
   /** 開いているエディタで選んでいる文字を返す。 */
   readonly selectedText: () => string;
   /** 両方のエディタの下の端に重ねて、本文を覆う要素に付ける。 */
@@ -82,6 +101,8 @@ export const createBodyMount = ({
   open,
   session,
   fields,
+  loadImages,
+  imageStates,
 }: BodyMountOptions): BodyMount => {
   let body = doc;
   let opened: Opened | undefined;
@@ -91,12 +112,22 @@ export const createBodyMount = ({
   const undoable = createValueStore(false);
   const redoable = createValueStore(false);
 
+  const images = createBodyImages({
+    load: loadImages,
+    states: imageStates,
+    onChange: (next) => {
+      opened?.editor.setImages(next);
+    },
+  });
+
   const readHistory = (editor: BodyEditor): void => {
     undoable.set(editor.canUndo());
     redoable.set(editor.canRedo());
   };
 
   const text = (): string => opened?.editor.value() ?? body; // 片付けた後の保存は、最後の本文を送る
+
+  const read = (): ArticleContent => toArticleContent(fields.read(), text());
 
   const openEditor = (): Opened => {
     const editor = open({
@@ -111,6 +142,9 @@ export const createBodyMount = ({
         readHistory(opened.editor);
       },
       coveredBottom: () => cover,
+      images: images.current(),
+      loadingImage: imageStates.loading,
+      onMissingImage: images.request,
     });
 
     editor.setSourceWrapping(wrapping.store.get());
@@ -119,11 +153,13 @@ export const createBodyMount = ({
     const sync = createTitleSync(editor, fields.writeTitle);
 
     const disconnect = session.connect({
-      read: () => toArticleContent(fields.read(), text()),
+      read,
       onSaved: (content) => {
         opened?.editor.markSaved(content.body);
       },
     });
+
+    images.watch();
 
     return { editor, sync, disconnect };
   };
@@ -133,6 +169,7 @@ export const createBodyMount = ({
     opened = undefined;
     undoable.set(false);
     redoable.set(false);
+    images.unwatch();
     current.disconnect();
     current.editor.destroy();
   };
@@ -161,6 +198,7 @@ export const createBodyMount = ({
   return {
     source: slot("source"),
     wysiwyg: slot("wysiwyg"),
+    read,
     setTitle: (title) => {
       opened?.sync.fromTitle(title);
     },
@@ -174,6 +212,13 @@ export const createBodyMount = ({
     canRedo: redoable.store,
     format: (change) => {
       if (opened !== undefined) change(opened.editor);
+    },
+    insertImage: (image, caption) => {
+      images.put(image);
+      opened?.editor.insertImage(image.id, caption);
+    },
+    focus: () => {
+      opened?.editor.focus();
     },
     selectedText: () => opened?.editor.selectedText() ?? "",
     bottomCover: (element) => {

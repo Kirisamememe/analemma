@@ -37,6 +37,12 @@ export type LocalRead<Value> =
       readonly _tag: "Failed";
     };
 
+/** 表から消した結果。 */
+export type LocalRemoval = {
+  /** 消せたか(はじめから無いキーも消せたとする)、消せなかったか。 */
+  readonly _tag: "Removed" | "Failed";
+};
+
 /** 表に書く値と、書き手が最後に見た値。 */
 export type LocalSave<Value> = {
   /** 書く値。 */
@@ -51,6 +57,13 @@ export type LocalTable<Value> = {
   readonly save: (key: string, save: LocalSave<Value>) => Promise<LocalWrite>;
   /** キーの値を読む。 */
   readonly load: (key: string) => Promise<LocalRead<Value>>;
+  /** キーの値を消す。 */
+  readonly remove: (key: string) => Promise<LocalRemoval>;
+  /** 表の値が、書き手が最後に見た値のままなら消す。 */
+  readonly removeSeen: (
+    key: string,
+    seen: string | null,
+  ) => Promise<LocalRemoval | Readonly<Record<"_tag", "Stale">>>;
 };
 
 const storedRow = z.object({
@@ -61,6 +74,7 @@ const storedRow = z.object({
 
 const FAILED = { _tag: "Failed" } as const;
 const STALE = { _tag: "Stale" } as const;
+const REMOVED = { _tag: "Removed" } as const;
 
 const savedAfter = (current: LocalRead<unknown>): string => {
   const previous =
@@ -118,6 +132,32 @@ export const localTable = <Schema extends z.ZodType>(
     load: async (key) => {
       try {
         return read(await table.get(key));
+      } catch {
+        return FAILED;
+      }
+    },
+    remove: async (key) => {
+      try {
+        await table.delete(key);
+
+        return REMOVED;
+      } catch {
+        return FAILED;
+      }
+    },
+    removeSeen: async (key, seen) => {
+      try {
+        return await table.db.transaction("rw", table, async () => {
+          const current = read(await table.get(key));
+
+          if (current._tag === "Found" && current.savedAt !== seen) {
+            return STALE; // ほかのタブが後から書いた値は残す
+          }
+
+          await table.delete(key);
+
+          return REMOVED;
+        });
       } catch {
         return FAILED;
       }

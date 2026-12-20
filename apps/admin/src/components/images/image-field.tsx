@@ -1,0 +1,60 @@
+import { type ReactNode, useId } from "react";
+
+import { useImage } from "./hooks/use-image";
+import { type ImageFieldInput, useImageField } from "./hooks/use-image-field";
+import { ImagePicker } from "./image-picker";
+import { resolveImageFieldState } from "./logic/resolve-image-field-state";
+import { ImageFieldPanel } from "./ui/field/image-field-panel";
+
+type Props = ImageFieldInput & {
+  /** 項目のラベル。 */
+  label: string;
+  /** 必須の項目か。 */
+  required: boolean;
+  /** 操作する項目と、そこまでの group や repeat の要素名。 */
+  target: string;
+  /** 入力エラーの文言。 */
+  error?: string | undefined;
+};
+
+/** 画像を1枚選ぶ・差し替える・外す項目。 */
+export const ImageField = (props: Props): ReactNode => {
+  const { label, required, target, error, value } = props;
+
+  const { open, trigger, retryRef, choose, remove, confirm, close } =
+    useImageField(props);
+
+  const errorId = useId();
+  const query = useImage(value);
+  const state = resolveImageFieldState(value, query);
+
+  const image =
+    query._tag === "Loaded" && query.data._tag === "Succeeded"
+      ? query.data.data
+      : undefined;
+
+  return (
+    <>
+      <ImageFieldPanel
+        label={label}
+        required={required}
+        error={error}
+        errorId={errorId}
+        state={state}
+        target={target}
+        trigger={trigger}
+        retryRef={retryRef}
+        onChoose={choose}
+        onRemove={remove}
+      />
+      {open && (
+        <ImagePicker
+          mode="single"
+          initialImage={image}
+          onConfirm={confirm}
+          onClose={close}
+        />
+      )}
+    </>
+  );
+};

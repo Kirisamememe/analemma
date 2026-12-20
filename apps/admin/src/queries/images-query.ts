@@ -14,11 +14,25 @@ const FILTERED_PICKER_KEY = [...IMAGE_PICKER_KEY, "filtered"] as const;
 const isDefaultList = ({ tags, statuses, order }: ImageListOptions) =>
   tags === undefined && statuses === undefined && order === undefined;
 
-/** 絞り込みと並び順に対応する、画像を選ぶ Dialog の query のキー。 */
-export const imagePickerKey = (options: ImageListOptions) =>
-  isDefaultList(options)
+/** 画面が決めておく、一覧と枚数の対象にする画像の範囲。 */
+export type ImageScope = Pick<
+  ApiInputs["admin"]["images"]["list"],
+  "excludesUnpublished"
+>;
+
+/** 絞り込み・並び順・範囲に対応する、画像を選ぶ Dialog の query のキー。 */
+export const imagePickerKey = (
+  options: ImageListOptions,
+  { excludesUnpublished = false }: ImageScope = {},
+) => {
+  if (excludesUnpublished) {
+    return [...FILTERED_PICKER_KEY, options, { excludesUnpublished }] as const;
+  }
+
+  return isDefaultList(options)
     ? IMAGE_PICKER_KEY
     : ([...FILTERED_PICKER_KEY, options] as const);
+};
 
 /** 一覧とビューアの前後移動に渡す絞り込みと並び順。 */
 export type ImageListOptions = Pick<

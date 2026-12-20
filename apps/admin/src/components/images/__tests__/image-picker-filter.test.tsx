@@ -243,3 +243,70 @@ test("Dialog で変換失敗の両方の理由に絞り込み、一覧の URL �
   await screen.findByRole("radio", { name: /港/v });
   expect(document.activeElement).toBe(all);
 });
+
+test("非公開を除く Dialog では、一覧・枚数・タグ・状態の候補のどれにも非公開の画像を出さない", async () => {
+  const server = createImageRoutes({
+    tags: [sea, moon],
+    images: [
+      { title: "水平線", tags: [sea] },
+      { title: "波", tags: [sea], published: false },
+      { title: "月夜", tags: [moon], published: false },
+      { title: "変換中の空", status: "processing" },
+    ],
+  });
+
+  const { wrapper } = await setup(server.routes);
+  const user = userEvent.setup();
+
+  render(
+    <ImagePicker
+      scope={{ excludesUnpublished: true }}
+      mode="single"
+      onClose={noop}
+      onConfirm={noop}
+    />,
+    { wrapper },
+  );
+
+  await screen.findByRole("button", { name: "すべて", description: "2枚" });
+
+  expect(screen.queryAllByRole("radio", { name: /波|月夜/v }).length).toBe(0);
+  expect(screen.getByRole("radio", { name: /水平線/v })).toBeDefined();
+  expect(screen.getByRole("radio", { name: /変換中の空/v })).toBeDefined();
+  expect(
+    screen.getByRole("button", { name: "海", description: "1枚" }),
+  ).toBeDefined();
+  expect(screen.queryAllByRole("button", { name: "月" }).length).toBe(0);
+
+  await user.click(screen.getByRole("button", { name: /^絞り込みの条件/v }));
+
+  const conditions = await screen.findByRole("dialog", {
+    name: "絞り込みの条件",
+  });
+
+  expect(
+    within(conditions).getByRole("checkbox", { name: /公開中/v }),
+  ).toBeDefined();
+  expect(
+    within(conditions).queryAllByRole("checkbox", { name: /非公開/v }).length,
+  ).toBe(0);
+});
+
+test("非公開を除くと選べる画像が無いとき、呼び出し元の案内を出す", async () => {
+  const server = createImageRoutes([{ title: "波", published: false }]);
+  const { wrapper } = await setup(server.routes);
+
+  render(
+    <ImagePicker
+      scope={{ excludesUnpublished: true }}
+      emptyMessage={{ title: "選べません", description: "公開してください" }}
+      mode="single"
+      onClose={noop}
+      onConfirm={noop}
+    />,
+    { wrapper },
+  );
+
+  expect(await screen.findByText("選べません")).toBeDefined();
+  expect(screen.getByText("公開してください")).toBeDefined();
+});

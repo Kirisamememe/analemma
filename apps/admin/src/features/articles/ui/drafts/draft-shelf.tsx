@@ -17,6 +17,16 @@ const gridClassNames = {
 
 const COLUMNS = ["one", "one", "two"] as const;
 
+/** 削除して棚から外れるカードと、focus の移し先。 */
+type DeletedCard =
+  | {
+      /** 削除した下書きの ID。 */
+      readonly id: string;
+      /** 次(末尾なら前)のカード。 */
+      readonly neighbor: DraftCardHandle | undefined;
+    }
+  | undefined;
+
 type Props = {
   /** 並べる下書き(最後に編集した順)。 */
   drafts: readonly DraftSummary[];
@@ -24,6 +34,8 @@ type Props = {
   hrefOf: (id: string) => string;
   /** 固定タグの ID の集合。 */
   pinnedTagIds: ReadonlySet<string>;
+  /** 下書きを削除してよいか確かめる関数(棚から外す直前に呼ぶ関数も渡す)。 */
+  onDelete: (draft: DraftSummary, onBeforeRemove: () => void) => void;
   /** 最後の下書きが外れたときに focus を移す関数。 */
   onLastRemoved?: () => void;
 };
@@ -33,17 +45,58 @@ export const DraftShelf = ({
   drafts,
   hrefOf,
   pinnedTagIds,
+  onDelete,
   onLastRemoved,
 }: Props): ReactNode => {
   const t = useTranslate();
   const id = useId();
   const cardsRef = useRef<HTMLDivElement>(null);
   const handles = useRef(new Map<string, DraftCardHandle>());
+  const deleted = useRef<DeletedCard>(undefined);
   const columns = COLUMNS[drafts.length] ?? "three";
 
+  const focusNeighbor = (neighbor: DraftCardHandle | undefined) => {
+    if (neighbor === undefined) {
+      onLastRemoved?.();
+    } else {
+      neighbor.focus();
+    }
+  };
+
   const register = (draftId: string, handle: DraftCardHandle | null) => {
-    if (handle === null) handles.current.delete(draftId);
-    else handles.current.set(draftId, handle);
+    if (handle !== null) {
+      handles.current.set(draftId, handle);
+
+      return;
+    }
+
+    handles.current.delete(draftId);
+
+    if (deleted.current?.id !== draftId) return;
+
+    queueMicrotask(() => {
+      if (handles.current.has(draftId)) return;
+
+      const neighbor = deleted.current?.neighbor;
+      deleted.current = undefined;
+      focusNeighbor(neighbor);
+    });
+  };
+
+  const neighborOf = (current: DraftCardHandle) => {
+    const byCard = new Map<Element, DraftCardHandle>(
+      [...handles.current.values()].map((handle) => [handle.card, handle]),
+    );
+
+    const ordered = [...(cardsRef.current?.children ?? [])].flatMap((node) => {
+      const handle = byCard.get(node);
+
+      return handle === undefined ? [] : [handle];
+    });
+
+    const index = ordered.indexOf(current);
+
+    return ordered[index + 1] ?? ordered[index - 1];
   };
 
   const focusAfterRemove = (draftId: string) => {
@@ -61,24 +114,21 @@ export const DraftShelf = ({
       return;
     }
 
-    const byCard = new Map<Element, DraftCardHandle>(
-      [...handles.current.values()].map((handle) => [handle.card, handle]),
-    );
+    focusNeighbor(neighborOf(current));
+  };
 
-    const ordered = [...(cardsRef.current?.children ?? [])].flatMap((node) => {
-      const handle = byCard.get(node);
+  const focusAfterDelete = (draftId: string) => {
+    const current = handles.current.get(draftId);
 
-      return handle === undefined ? [] : [handle];
+    if (current === undefined) return;
+
+    deleted.current = { id: draftId, neighbor: neighborOf(current) };
+  };
+
+  const askDelete = (draft: DraftSummary) => {
+    onDelete(draft, () => {
+      focusAfterDelete(draft.id);
     });
-
-    const index = ordered.indexOf(current);
-    const neighbor = ordered[index + 1] ?? ordered[index - 1];
-
-    if (neighbor === undefined) {
-      onLastRemoved?.();
-    } else {
-      neighbor.focus();
-    }
   };
 
   return (
@@ -100,6 +150,7 @@ export const DraftShelf = ({
             register={register}
             wide={columns === "one"}
             onBeforeRemove={focusAfterRemove}
+            onDelete={askDelete}
           />
         ))}
       </Grid>

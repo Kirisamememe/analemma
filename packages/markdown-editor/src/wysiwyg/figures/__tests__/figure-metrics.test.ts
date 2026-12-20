@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { figureHeight, figureWidth } from "../figure-metrics";
 
-const SIZES = { contentWidth: 600, padding: 8 };
+const SIZES = { contentWidth: 600, maxHeight: 640, padding: 8 };
 
 describe("画像の高さ", () => {
   test("本文の幅より広い画像は、本文の幅に縮めた高さに、余白を足すこと", () => {
@@ -11,6 +11,23 @@ describe("画像の高さ", () => {
 
   test("本文の幅より狭い画像は、元の高さに、余白を足すこと", () => {
     expect(figureHeight({ width: 300, height: 150 }, SIZES)).toBe(158);
+  });
+
+  test("高さの上限を超える縦長の画像は、上限の高さに、余白を足すこと", () => {
+    expect(figureHeight({ width: 1000, height: 1500 }, SIZES)).toBe(648);
+  });
+
+  test("本文の幅より狭くても、高さの上限を超える画像は、上限の高さにすること", () => {
+    expect(figureHeight({ width: 300, height: 1200 }, SIZES)).toBe(648);
+  });
+
+  test("字下げで幅が狭くなり、上限に届かない縦長の画像は、幅に合わせた高さにすること", () => {
+    expect(
+      figureHeight(
+        { width: 1000, height: 1500 },
+        { ...SIZES, contentWidth: 300 },
+      ),
+    ).toBe(458);
   });
 
   test("幅が 0 の画像は、余白だけにすること", () => {

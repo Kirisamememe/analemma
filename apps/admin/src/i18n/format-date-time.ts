@@ -50,6 +50,12 @@ const formatterOf = (
   return formatter;
 };
 
+/** ISO 8601 の日時を、言語の書き方で、月の名前を使った日付と時刻にする(「2025年8月12日 21:30」)。 */
+export const formatLongDateTime = (locale: Locale, iso: string): string =>
+  formatterOf(locale, { dateStyle: "long", timeStyle: "short" }).format(
+    new Date(iso),
+  );
+
 /** ISO 8601 の日時を、言語の書き方で、月と日にする。 */
 export const formatMonthDay = (locale: Locale, iso: string): string =>
   formatterOf(locale, { month: "short", day: "numeric" }).format(new Date(iso));

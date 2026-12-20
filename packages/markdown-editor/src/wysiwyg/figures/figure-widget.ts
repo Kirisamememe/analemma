@@ -25,6 +25,7 @@ class FigureWidget extends WidgetType {
       other.figure.width === this.figure.width &&
       other.figure.height === this.figure.height &&
       other.sizes.contentWidth === this.sizes.contentWidth &&
+      other.sizes.maxHeight === this.sizes.maxHeight &&
       other.sizes.padding === this.sizes.padding
     );
   }

@@ -325,7 +325,7 @@ test("一覧の読み込みをやり直し、保存に失敗した名前を同�
     routes: {
       ...routes,
       "admin/tags/list": () =>
-        offline ? failedReply() : routes["admin/tags/list"](),
+        offline ? failedReply() : routes["admin/tags/list"]({}),
       "admin/tags/create": (input) =>
         cannotSave ? failedReply() : routes["admin/tags/create"](input),
     },

@@ -2,6 +2,7 @@ import type { ApiOutputs } from "@/api/api-types";
 import {
   IMAGE_PAGE_SIZE,
   type ImageListOptions,
+  type ImageScope,
   type ImageSummary,
 } from "@/queries/images-query";
 
@@ -45,6 +46,12 @@ export const matchesStatus = (
   statuses.length === 0 ||
   statuses.includes(filterStatus(image.status));
 
+/** 画像が、画面の決めた範囲に入るか。 */
+export const isInScope = (
+  image: Pick<ImageSummary, "status">,
+  { excludesUnpublished = false }: ImageScope,
+): boolean => !(excludesUnpublished && image.status === "unpublished");
+
 /** 画像がタグと状態の両方の条件に合うか。 */
 export const matchesImageFilter = (
   image: ImageSummary,
@@ -76,6 +83,16 @@ export const uniqueImagePages = (
     return images.length === page.images.length ? page : { ...page, images };
   });
 };
+
+/** 読んだページから、範囲に入らない画像を除く。 */
+export const pagesInScope = (
+  pages: readonly ImagesPage[],
+  scope: ImageScope,
+): readonly ImagesPage[] =>
+  pages.map((page) => ({
+    ...page,
+    images: page.images.filter((image) => isInScope(image, scope)),
+  }));
 
 /** 読んだ画像のうち新しい条件に合うものを、先頭の1ページ分まで返す。 */
 export const previewImagesPage = (

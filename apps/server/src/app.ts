@@ -9,12 +9,13 @@ import { HTTPException } from "hono/http-exception";
 import { NONCE, secureHeaders } from "hono/secure-headers";
 import { tryDecodeURIComponent } from "hono/utils/url";
 
-import { PHOTO_MAX_BYTES } from "@analemma/contract";
+import { MISSING_IMAGE, PHOTO_MAX_BYTES } from "@analemma/contract";
 
 import type { AppContext } from "@/context";
 import { isSessionActive } from "@/features/auth/session/resume-session";
 import { DELIVERY_IMAGE_PREFIX } from "@/features/images/delivery/delivery-image-path";
 import { serveDeliveryImage } from "@/features/images/delivery/serve-delivery-image";
+import { serveMissingImage } from "@/features/images/delivery/serve-missing-image";
 import { readSessionCookie, toSessionCookie } from "@/platform/session-cookie";
 import type { AdminDist } from "@/platform/startup/load-admin-dist";
 import { router } from "@/router";
@@ -184,6 +185,7 @@ const allowEmbeddingImages = (app: Hono): void => {
 };
 
 const mountDeliveryImages = (app: Hono, context: AppContext): void => {
+  app.get(MISSING_IMAGE.path, () => serveMissingImage());
   app.get(`${DELIVERY_IMAGE_PREFIX}/*`, async (c) =>
     serveDeliveryImage(context, c.req.raw),
   );

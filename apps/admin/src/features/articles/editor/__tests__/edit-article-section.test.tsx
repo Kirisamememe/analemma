@@ -12,9 +12,9 @@ import { afterEach, describe, expect, spyOn, test } from "bun:test";
 
 import * as lengths from "../article-character-count";
 import * as editorViews from "../article-editor";
-import * as infoFields from "../article-info-fields";
 import * as saveStatuses from "../article-save-status";
 import { EditArticleSection } from "../edit-article-section";
+import * as infoFields from "../info/article-info-fields";
 import * as wraps from "../source-wrap-control";
 import * as formatControls from "../toolbar/format-controls";
 import * as histories from "../toolbar/history-tool-control";
@@ -26,7 +26,10 @@ import * as panes from "@/features/articles/ui/editor/panes/article-editor-panes
 import * as toggles from "@/features/articles/ui/editor/toolbar/pane-toggle";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
-import { createFakeBodyEditors } from "@/testing/fake-body-editors";
+import {
+  CLOSED_PREVIEW,
+  createFakeBodyEditors,
+} from "@/testing/fake-body-editors";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
 import { failedReply } from "@/testing/fake-routes/fake-replies";
 import { withAppProviders } from "@/testing/hook-wrappers";
@@ -115,6 +118,7 @@ const setUp = async ({ routes = createRoutes(), id }: SetUpOptions = {}) => {
       back={null}
       id={id ?? drafts[0]?.id ?? MISSING_ID}
       openEditor={editors.open}
+      preview={CLOSED_PREVIEW}
     />,
     { wrapper: withAppProviders(app) },
   );

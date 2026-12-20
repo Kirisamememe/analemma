@@ -38,6 +38,9 @@ export const TABLE_PADDING_BLOCK = TABLE_ROW_HEIGHT / 2;
 /** 画像の上の余白(1rem が 16px のときの px)。 */
 export const FIGURE_PADDING_TOP = 8;
 
+/** 画像の高さの上限(1rem が 16px のときの px)。 */
+export const FIGURE_MAX_HEIGHT = 640;
+
 const background = declared("background", "light-dark(#ffffff, #16181b)");
 const ink = declared("ink", "light-dark(#1f2328, #e4e6e8)");
 const muted = declared("muted", "light-dark(#667085, #969da7)");
