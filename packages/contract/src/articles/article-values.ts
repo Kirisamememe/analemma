@@ -53,16 +53,6 @@ export const articleDatetime = z.iso
   )
   .describe("記事の日時(ISO 8601、時差付き)。");
 
-/** 記事の公開状態。 */
-export const articleStatus = z
-  .enum(["draft", "published", "unpublished"])
-  .describe(
-    "記事の公開状態。draft は下書き、published は公開中、unpublished は非公開。",
-  );
-
-/** 記事の公開状態の型。 */
-export type ArticleStatus = z.output<typeof articleStatus>;
-
 /** 記事の概要。 */
 export const articleSummaryText = z
   .string()
@@ -133,12 +123,6 @@ export const listedArticleSummary = articleCommon.extend({
   status: articleListStatus,
   ...listedArticleFields.shape,
 });
-
-/** 管理画面に返す、記事の要約(下書きでは、slug・タイトル・日時が無いことがある)。 */
-export const articleSummary = z.discriminatedUnion("status", [
-  draftArticleSummary,
-  listedArticleSummary,
-]);
 
 /** 本文の書き出しの最大の文字数。 */
 export const ARTICLE_OPENING_MAX_LENGTH = 160;

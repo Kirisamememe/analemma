@@ -134,14 +134,11 @@ export const publishedImageValue = z.discriminatedUnion("available", [
 export type PublishedImageValue = z.output<typeof publishedImageValue>;
 
 /** 画像の状態。 */
-export const imageStatus = z
+const imageStatus = z
   .enum(["processing", "unreadable", "interrupted", "unpublished", "published"])
   .describe(
     "画像の状態。processing は変換中、unreadable は写真を読めずに変換できなかった、interrupted は server の都合で変換を終えられなかった、unpublished は非公開、published は公開。",
   );
-
-/** 画像の状態の型。 */
-export type ImageStatus = z.output<typeof imageStatus>;
 
 /** 管理画面に返す画像。 */
 export const adminImage = imageDetails.extend({

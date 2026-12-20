@@ -145,7 +145,7 @@ const repeatField = z.object({
 });
 
 /** 種類の中の、1つの項目の定義。 */
-export const fieldDefinition: z.ZodType<FieldDefinition, FieldDefinitionInput> =
+const fieldDefinition: z.ZodType<FieldDefinition, FieldDefinitionInput> =
   z.discriminatedUnion("type", [
     textField,
     longTextField,
