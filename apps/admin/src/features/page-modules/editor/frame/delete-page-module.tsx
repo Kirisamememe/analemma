@@ -1,12 +1,11 @@
 import { type ReactNode, useRef, useState } from "react";
 
-import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
-import { Dialog, useToast } from "@analemma/ui/primitives/overlays";
-import { Text } from "@analemma/ui/typography";
+import { useToast } from "@analemma/ui/primitives/overlays";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
+import { ConfirmDialog } from "@/components/confirm-dialog/ui/confirm-dialog";
 import { deletePageModule } from "@/features/page-modules/editor/queries/delete-page-module";
 import {
   PAGE_MODULES_QUERY_KEY,
@@ -99,30 +98,16 @@ export const DeletePageModule = ({
         ref={trigger}
         onPress={open}
       />
-      <Dialog
+      <ConfirmDialog
+        confirmLabel={t("pageModules.delete")}
+        description={t("pageModules.deleteDescription")}
+        isConfirmDisabled={deleting.data?._tag === "NotFound"}
         isOpen={isOpen}
         isPending={deleting.isPending}
-        onOpenChange={(isShown) => {
-          if (!isShown) close();
-        }}
+        onCancel={close}
+        onConfirm={submit}
         title={t("pageModules.deleteTitle", { title: page.title })}
-      >
-        <Text>{t("pageModules.deleteDescription")}</Text>
-        <HStack gap={2} justify="end">
-          <Button isDisabled={deleting.isPending} onPress={close}>
-            {t("pageModules.cancel")}
-          </Button>
-          <Button
-            isDisabled={deleting.data?._tag === "NotFound"}
-            pendingLabel={t("ui.pending")}
-            isPending={deleting.isPending}
-            onPress={submit}
-            tone="danger"
-          >
-            {t("pageModules.delete")}
-          </Button>
-        </HStack>
-      </Dialog>
+      />
     </>
   );
 };

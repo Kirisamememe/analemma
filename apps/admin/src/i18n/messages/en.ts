@@ -310,7 +310,6 @@ export const en = {
   "pageModules.deleteTitle": "Delete “{{title}}”?",
   "pageModules.deleteDescription":
     "A deleted page module cannot be restored. It will also disappear from the public site.",
-  "pageModules.cancel": "Cancel",
   "pageModules.deleted": "“{{title}}” was deleted.",
   "pageModules.deleteFailed":
     "Could not delete the page module. Please try again.",
@@ -547,7 +546,6 @@ export const en = {
   "articles.deletePublishedDescription":
     "A deleted article cannot be restored. It will also disappear from the public site.",
   "articles.deleteDraftDescription": "A deleted draft cannot be restored.",
-  "articles.cancel": "Cancel",
   "articles.deleted": "“{{title}}” was deleted.",
   "articles.deleteFailed": "Could not delete “{{title}}”. Please try again.",
   "articles.noPinnedTag": "No pinned tags",

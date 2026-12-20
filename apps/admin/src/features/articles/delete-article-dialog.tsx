@@ -1,10 +1,6 @@
-import { type ReactNode, useId } from "react";
+import type { ReactNode } from "react";
 
-import { HStack } from "@analemma/ui/layout";
-import { Button } from "@analemma/ui/primitives/button";
-import { Dialog } from "@analemma/ui/primitives/overlays";
-import { Text } from "@analemma/ui/typography";
-
+import { ConfirmDialog } from "@/components/confirm-dialog/ui/confirm-dialog";
 import {
   type ArticleDeletion,
   useDeleteArticle,
@@ -33,7 +29,6 @@ export const DeleteArticleDialog = ({
   onClose,
 }: Props): ReactNode => {
   const t = useTranslate();
-  const descriptionId = useId();
 
   const { isPending, remove, cancel } = useDeleteArticle({
     deletion,
@@ -42,29 +37,14 @@ export const DeleteArticleDialog = ({
   });
 
   return (
-    <Dialog
-      descriptionId={descriptionId}
+    <ConfirmDialog
+      confirmLabel={t("articles.delete")}
+      description={t(DESCRIPTIONS[deletion.status])}
       isOpen={isOpen}
       isPending={isPending}
-      onOpenChange={(open) => {
-        if (!open) cancel();
-      }}
+      onCancel={cancel}
+      onConfirm={remove}
       title={t("articles.deleteTitle", { title: deletion.title })}
-    >
-      <Text id={descriptionId}>{t(DESCRIPTIONS[deletion.status])}</Text>
-      <HStack gap={2} justify="end">
-        <Button isDisabled={isPending} onPress={cancel}>
-          {t("articles.cancel")}
-        </Button>
-        <Button
-          isPending={isPending}
-          pendingLabel={t("ui.pending")}
-          tone="danger"
-          onPress={remove}
-        >
-          {t("articles.delete")}
-        </Button>
-      </HStack>
-    </Dialog>
+    />
   );
 };

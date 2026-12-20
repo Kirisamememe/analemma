@@ -282,7 +282,6 @@ export const zhHans = {
   "pageModules.deleteTitle": "删除“{{title}}”？",
   "pageModules.deleteDescription":
     "删除的页面模块无法恢复，也会从公开网站上消失。",
-  "pageModules.cancel": "取消",
   "pageModules.deleted": "已删除“{{title}}”。",
   "pageModules.deleteFailed": "无法删除页面模块，请重试。",
   "imageField.action": "{{action}}（{{target}}）",
@@ -503,7 +502,6 @@ export const zhHans = {
   "articles.deletePublishedDescription":
     "删除的文章无法恢复，也会从公开网站上消失。",
   "articles.deleteDraftDescription": "删除的草稿无法恢复。",
-  "articles.cancel": "取消",
   "articles.deleted": "已删除“{{title}}”。",
   "articles.deleteFailed": "无法删除“{{title}}”，请重试。",
   "articles.noPinnedTag": "无固定标签",

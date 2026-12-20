@@ -315,7 +315,6 @@ export const ja = {
   "pageModules.deleteTitle": "「{{title}}」を削除しますか?",
   "pageModules.deleteDescription":
     "削除したページモジュールは元に戻せません。公開サイトからも見えなくなります。",
-  "pageModules.cancel": "キャンセル",
   "pageModules.deleted": "「{{title}}」を削除しました。",
   "pageModules.deleteFailed":
     "ページモジュールを削除できませんでした。もう一度試してください。",
@@ -551,7 +550,6 @@ export const ja = {
   "articles.deletePublishedDescription":
     "削除した記事は元に戻せません。公開サイトからも見えなくなります。",
   "articles.deleteDraftDescription": "削除した下書きは元に戻せません。",
-  "articles.cancel": "キャンセル",
   "articles.deleted": "「{{title}}」を削除しました。",
   "articles.deleteFailed":
     "「{{title}}」を削除できませんでした。もう一度試してください。",
