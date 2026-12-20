@@ -22,6 +22,14 @@ export const tagSummary = z.object({
   name: tagName,
 });
 
+/** 管理画面に返す、素材によらないタグの項目。 */
+export const adminTag = tagSummary.extend({
+  pinned: z.boolean().describe("固定タグか。"),
+});
+
+/** 管理画面に返すタグの型。 */
+export type AdminTag = z.output<typeof adminTag>;
+
 /** タグによる絞り込みの条件。 */
 export const tagFilter = z.object({
   tags: z
