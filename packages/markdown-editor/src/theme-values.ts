@@ -9,7 +9,6 @@ export { rem, spaces } from "@analemma/markdown-theme";
 export const INK = cssValue(theme.ink);
 export const MUTED = cssValue(theme.muted);
 export const ACCENT = cssValue(theme.accent);
-export const TINT = cssValue(theme.tint);
 export const LINE = cssValue(theme.line);
 export const BACKGROUND = cssValue(theme.background);
 
