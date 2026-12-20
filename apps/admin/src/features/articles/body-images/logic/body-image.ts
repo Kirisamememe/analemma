@@ -30,6 +30,9 @@ export type StoredImage = Pick<
   "id" | "alt" | "deliveryImages" | "status"
 >;
 
+/** 変換中の画像を取り直す間隔(ms)。 */
+export const CONVERSION_POLL_MS = 2000;
+
 const SHARP_WIDTH = 1280; // 本文の幅(約 640px)を、画素の密度が2倍の画面でも粗く見せない幅
 
 /** 管理用 API から読んだ画像(無ければ undefined)から、本文に描く画像か、代わりの絵を選ぶ。 */

@@ -174,8 +174,16 @@
   }
 
   :where(.markdown) :where(input[type="checkbox"]:checked) {
-    background: var(--markdown-accent, light-dark(#2f6feb, #7fabff)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 1rem no-repeat;
+    background: var(--markdown-accent, light-dark(#2f6feb, #7fabff));
     box-shadow: none;
+  }
+
+  :where(.markdown) :where(input[type="checkbox"]:checked)::before {
+    content: "";
+    display: block;
+    block-size: 1rem;
+    background: white;
+    clip-path: polygon(20.6% 57.5%, 29.4% 48.7%, 40.6% 59.9%, 70.6% 30%, 79.4% 38.8%, 40.6% 77.6%);
   }
 
   :where(.markdown) :where(ul > .task-list-item > input:first-child, ul > .task-list-item > p:first-child > input:first-child) {

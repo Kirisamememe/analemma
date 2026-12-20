@@ -94,7 +94,7 @@ TanStack Router の、ファイルから route を作る仕組み(`routeTree.gen
 
 ## code splitting はしない
 
-route ごとの `lazy(() => import(…))` は使わない。記事のエディタ(`@analemma/markdown-editor`)を入れた後も、全部を1つの bundle にし、最初に読み込むのを待ってもらう(ユーザーが決めた)。管理画面を使うのは管理者1人で、待つのは最初に開いたときと読み込み直したときだけのため(画面の行き来では待たない)。bundle の JS は、エディタを入れる前が約 1,870 KB(gzip で約 570 KB)、入れた後が約 2,320 KB(gzip で約 725 KB)。
+route ごとの `lazy(() => import(…))` は使わない。記事のエディタ(`@analemma/markdown-editor`)を入れた後も、全部を1つの bundle にし、最初に読み込むのを待ってもらう(ユーザーが決めた)。管理画面を使うのは管理者1人で、待つのは最初に開いたときと読み込み直したときだけのため(画面の行き来では待たない)。bundle の JS は、エディタを入れる前が約 1,870 KB(gzip で約 570 KB)、入れた後が約 2,320 KB(gzip で約 725 KB)。プレビューで本文を HTML に変換する部品(`@analemma/markdown-html`)を足すと、約 230 KB(gzip で約 60 KB)増え、約 2,630 KB(gzip で約 800 KB)になる。
 
 ## 対応するブラウザ
 
