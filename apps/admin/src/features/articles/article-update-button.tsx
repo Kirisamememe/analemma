@@ -6,8 +6,8 @@ import type {
   ServerErrorStore,
   UncommittedInputStore,
 } from "@/components/forms";
-import { useValueStore } from "@/features/articles/editor/hooks/use-value-store";
 import { useArticleUpdate } from "@/features/articles/hooks/use-article-update";
+import { useValueStore } from "@/features/articles/hooks/use-value-store";
 import type { ArticleSession } from "@/features/articles/saving/create-article-session";
 import { useTranslate } from "@/i18n/use-translate";
 
@@ -19,8 +19,10 @@ type Props = {
   problems: Pick<ServerErrorStore, "replace" | "clearAll">;
   /** 記事情報の日時の入力の途中かどうか。 */
   uncommittedInputs: Pick<UncommittedInputStore, "hasAny">;
+  /** 記事情報に足りないものがあり、更新できないか。 */
+  isBlocked?: boolean;
   /** 記事情報の欄の誤りで止まったときに呼ぶ関数。 */
-  onRefused: () => void;
+  onRefused?: () => void;
 };
 
 /** 公開中・非公開の記事に、今の書きかけを書くボタン。 */
@@ -28,6 +30,7 @@ export const ArticleUpdateButton = ({
   session,
   problems,
   uncommittedInputs,
+  isBlocked = false,
   onRefused,
 }: Props): ReactNode => {
   const t = useTranslate();
@@ -43,7 +46,7 @@ export const ArticleUpdateButton = ({
 
   return (
     <Button
-      isDisabled={!hasUnsent}
+      isDisabled={isBlocked || !hasUnsent}
       isPending={isPending}
       pendingLabel={t("articles.editor.updating")}
       size="sm"

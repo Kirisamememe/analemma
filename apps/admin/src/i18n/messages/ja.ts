@@ -563,6 +563,11 @@ export const ja = {
   "articles.showAll": "すべての記事を表示",
   "articles.backToList": "記事の一覧",
   "articles.preview.back": "編集に戻る",
+  "articles.preview.problems": "記事情報に直すところがあります",
+  "articles.preview.fix": "記事情報を直す",
+  "articles.preview.publishing": "公開しています",
+  "articles.preview.notSaved":
+    "下書きを保存できなかったため、公開していません。もう一度試してください。",
   "articles.preview.label": "プレビュー",
   "articles.preview.unset": "未設定",
   "articles.preview.noDatetime": "日時は未設定",

@@ -2,16 +2,17 @@ import { type ReactNode, useState } from "react";
 
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Button } from "@analemma/ui/primitives/button";
+import { RefAnchor } from "@analemma/ui/primitives/ref-anchor";
 
 import { ArticleCharacterCount } from "./article-character-count";
 import { ArticleSaveStatus } from "./article-save-status";
-import { ArticleUpdateButton } from "./article-update-button";
 import { ArticleInfoFields } from "./info/article-info-fields";
 import { ArticleTagField } from "./info/article-tag-field";
 import { SourceWrapControl } from "./source-wrap-control";
 import { FormatControls } from "./toolbar/format-controls";
 
 import { useAppContext } from "@/api/app-context";
+import { ArticleUpdateButton } from "@/features/articles/article-update-button";
 import { useBodyImageStates } from "@/features/articles/body-images/hooks/use-body-image-states";
 import { useBodyMount } from "@/features/articles/editor/hooks/use-body-mount";
 import { useInfoForm } from "@/features/articles/editor/hooks/use-info-form";
@@ -90,10 +91,14 @@ export const ArticleEditor = ({
     imageStates,
   });
 
-  const previewRef = usePreviewFocus(mount.focus);
+  const { previewRef, infoRef, fixNext } = usePreviewFocus(mount.focus);
   const [tags] = useState(() => createValueStore(article.tags));
   const [isSourceOpen, setIsSourceOpen] = useState(true);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
+
+  const openInfo = (): void => {
+    setIsInfoOpen(true); // 直す欄が見えるように、閉じていれば開く
+  };
 
   const status = (
     <Badge
@@ -151,9 +156,7 @@ export const ArticleEditor = ({
           problems={problems}
           session={session}
           uncommittedInputs={uncommittedInputs}
-          onRefused={() => {
-            setIsInfoOpen(true); // 誤りの欄が見えるように、閉じていれば開く
-          }}
+          onRefused={openInfo}
         />
       )}
     </>
@@ -171,6 +174,7 @@ export const ArticleEditor = ({
           label={t("articles.editor.info")}
           onOpenChange={setIsInfoOpen}
         >
+          <RefAnchor ref={infoRef} />
           <ArticleInfoFields
             detachRef={dropPartialDatetime}
             form={form}
@@ -220,11 +224,18 @@ export const ArticleEditor = ({
       preview={
         preview.isOpen ? (
           <ArticlePreviewScreen
-            back={preview.back}
-            format={preview.format}
+            article={article}
+            preview={preview}
+            problems={problems}
             read={mount.read}
+            session={session}
             status={status}
             tags={tags.store}
+            uncommittedInputs={uncommittedInputs}
+            onFix={() => {
+              fixNext();
+              openInfo();
+            }}
           />
         ) : undefined
       }

@@ -95,6 +95,7 @@ const setUp = ({
 
       return { _tag: tag, updatedAt: clock.now.toISOString() };
     },
+    publishArticle: () => Promise.resolve({ _tag: "Published" }),
     removeBackup: (known) => {
       removed.push(known);
 
