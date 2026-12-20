@@ -1,8 +1,10 @@
+import { undo } from "@codemirror/commands";
 import { EditorState } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
+import { sceneState } from "../../../testing/editor-scene";
+import { markdownLanguage, wholeSyntaxTree } from "../../markdown-language";
 import { blockInsertion } from "../block-insertion";
-import { markdownLanguage, wholeSyntaxTree } from "../markdown-language";
 
 const CURSOR = "^";
 
@@ -157,5 +159,57 @@ describe("ブロックの差し込み", () => {
     expect(shown(state.update(blockInsertion(state, "::x")).state)).toBe(
       "abc\n\n::x\n\n^d",
     );
+  });
+});
+
+describe("取り消し", () => {
+  test("打った直後に差し込んでも、1回の取り消しで、差し込みだけが戻ること", () => {
+    const typed = sceneState("a‸");
+
+    const afterTyping = typed.update({
+      changes: { from: 1, insert: "b" },
+      selection: { anchor: 2 },
+      userEvent: "input.type",
+    }).state;
+
+    const withBlock = afterTyping.update(
+      blockInsertion(afterTyping, "::x"),
+    ).state;
+
+    let undone = withBlock;
+
+    undo({
+      state: withBlock,
+      dispatch: (transaction) => {
+        undone = transaction.state;
+      },
+    });
+
+    expect(withBlock.sliceDoc()).toBe("ab\n\n::x\n\n");
+    expect(undone.sliceDoc()).toBe("ab");
+  });
+
+  test("差し込んだ直後に打っても、1回の取り消しで、打った文字だけが戻ること", () => {
+    const start = sceneState("a‸");
+    const withBlock = start.update(blockInsertion(start, "::x")).state;
+    const at = withBlock.selection.main.head;
+
+    const afterTyping = withBlock.update({
+      changes: { from: at, insert: "b" },
+      selection: { anchor: at + 1 },
+      userEvent: "input.type",
+    }).state;
+
+    let undone = afterTyping;
+
+    undo({
+      state: afterTyping,
+      dispatch: (transaction) => {
+        undone = transaction.state;
+      },
+    });
+
+    expect(afterTyping.sliceDoc()).toBe("a\n\n::x\n\nb");
+    expect(undone.sliceDoc()).toBe("a\n\n::x\n\n");
   });
 });

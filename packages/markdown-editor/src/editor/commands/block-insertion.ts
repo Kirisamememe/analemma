@@ -1,8 +1,9 @@
 import type { EditorState, TransactionSpec } from "@codemirror/state";
 import type { SyntaxNode } from "@lezer/common";
 
-import type { Span } from "../span";
-import { markdownLanguage, wholeSyntaxTree } from "./markdown-language";
+import type { Span } from "../../span";
+import { markdownLanguage, wholeSyntaxTree } from "../markdown-language";
+import { commandSpec } from "./command-spec";
 
 const LISTS = new Set(["BulletList", "OrderedList"]);
 const SEPARATION = 2;
@@ -62,10 +63,8 @@ export const blockInsertion = (
   const after = SEPARATION - (gap.split("\n").length - 1);
   const insert = `${"\n".repeat(before)}${block}${"\n".repeat(after)}`;
 
-  return {
+  return commandSpec({
     changes: { from, to, insert },
     selection: { anchor: from + insert.length + gap.length },
-    scrollIntoView: true,
-    userEvent: "input",
-  };
+  });
 };
