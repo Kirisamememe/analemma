@@ -101,6 +101,7 @@ export const zhHans = {
   "ui.openNav": "打开导航",
   "ui.closeNav": "关闭导航",
   "ui.close": "关闭",
+  "ui.cancel": "取消",
   "ui.guide.withHint": "{{hint}}，{{length}}",
   "ui.guide.characterLimit": "最多 {{max}} 个字符",
   "ui.guide.characterMinimum": "至少 {{min}} 个字符",

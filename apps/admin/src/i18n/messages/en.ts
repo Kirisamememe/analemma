@@ -109,6 +109,7 @@ export const en = {
   "ui.openNav": "Open navigation",
   "ui.closeNav": "Close navigation",
   "ui.close": "Close",
+  "ui.cancel": "Cancel",
   "ui.guide.withHint": "{{hint}} {{length}}",
   "ui.guide.characterLimit": "Enter up to {{max}} characters.",
   "ui.guide.characterMinimum": "Enter at least {{min}} characters.",

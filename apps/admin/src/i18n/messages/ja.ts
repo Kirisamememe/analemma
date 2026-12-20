@@ -108,6 +108,7 @@ export const ja = {
   "ui.openNav": "ナビを開く",
   "ui.closeNav": "ナビを閉じる",
   "ui.close": "閉じる",
+  "ui.cancel": "キャンセル",
   "ui.guide.withHint": "{{hint}}（{{length}}）",
   "ui.guide.characterLimit": "{{max}}文字まで",
   "ui.guide.characterMinimum": "{{min}}文字以上",
