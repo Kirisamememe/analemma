@@ -7,10 +7,12 @@ import {
 } from "@/features/images/upload/logic/image-conversions";
 import type { ImageUpload } from "@/features/images/upload/logic/image-uploads";
 import { uploadConversionKey } from "@/features/images/upload/queries/upload-image";
-import { isConverting, loadImage } from "@/queries/image-query";
+import {
+  CONVERSION_POLL_MS,
+  isConverting,
+  loadImage,
+} from "@/queries/image-query";
 import { settleImageLists } from "@/queries/images-query";
-
-const CONVERSION_POLL_MS = 2000;
 
 /** 送った画像の一覧と、変換の結果を受け取る関数。 */
 type UploadConversions = {

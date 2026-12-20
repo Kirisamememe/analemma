@@ -51,6 +51,9 @@ export const loadImagesById = async (
 /** 画像を読んだ結果。 */
 export type LoadedImage = Awaited<ReturnType<typeof loadImage>>;
 
+/** 変換中の画像を取り直す間隔(ms)。 */
+export const CONVERSION_POLL_MS = 2000;
+
 /** 画像の変換が終わるのを待っているか。 */
 export const isConverting = (image: Pick<AdminImage, "status">): boolean =>
   image.status === "processing";

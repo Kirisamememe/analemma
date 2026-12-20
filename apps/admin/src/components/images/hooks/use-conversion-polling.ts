@@ -2,6 +2,7 @@ import { useAppContext } from "@/api/app-context";
 import { useApiCache } from "@/api/server-state/server-state";
 import { useApiPolling } from "@/api/server-state/use-api-polling";
 import {
+  CONVERSION_POLL_MS,
   conversionQueryKey,
   imageQueryKey,
   isConverting,
@@ -10,8 +11,6 @@ import {
   settleLoadedImage,
 } from "@/queries/image-query";
 import { settleImageLists } from "@/queries/images-query";
-
-const CONVERSION_POLL_MS = 2000;
 
 /** 変換中の画像を取り直す間隔と、読んである結果。 */
 type ConversionPollingOptions = {
