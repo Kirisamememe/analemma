@@ -41,17 +41,12 @@ const fillRow = (
   element.setAttribute(ROW_SOURCE, line);
 
   element.replaceChildren(
-    ...row.cells.map((_, index) => {
+    ...row.map((runs, index) => {
       const cellElement = document.createElement(tag);
-      const align = drawing.shape.aligns[index] ?? "none";
+      const align = drawing.aligns[index] ?? "none";
 
       cellElement.style.textAlign = align === "none" ? "" : align;
-
-      cellElement.replaceChildren(
-        ...(drawing.cells.get(row.from)?.[index] ?? []).map((run) =>
-          runNode(run),
-        ),
-      );
+      cellElement.replaceChildren(...runs.map((run) => runNode(run)));
 
       return cellElement;
     }),
@@ -63,17 +58,14 @@ const drawAll = (wrapper: HTMLElement, drawing: Drawing): void => {
   const head = table.createTHead();
   const body = table.createTBody();
   const lines = drawing.source.split("\n");
+  const [header = [], ...rows] = drawing.rows;
 
   table.className = "mde-table";
   table.setAttribute(ROW_SOURCE, splitTable(drawing.source).head);
 
-  fillRow(head.insertRow(), {
-    drawing,
-    row: drawing.shape.header,
-    line: lines[0] ?? "",
-  });
+  fillRow(head.insertRow(), { drawing, row: header, line: lines[0] ?? "" });
 
-  for (const [index, row] of drawing.shape.rows.entries()) {
+  for (const [index, row] of rows.entries()) {
     fillRow(body.insertRow(), {
       drawing,
       row,

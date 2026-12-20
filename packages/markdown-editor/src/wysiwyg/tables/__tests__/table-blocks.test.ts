@@ -139,7 +139,7 @@ describe("部品に置き換えて描く表", () => {
 
       const drawn = planTableBlocks(state, false).flatMap(({ source }) => {
         const table = drawingOf({ source, names: state.field(definitions) });
-        return [...(table?.cells.values() ?? [])].map((row) =>
+        return (table?.rows ?? []).map((row) =>
           row.map((cell) => cell.map((run) => run.text).join("")),
         );
       });
