@@ -10,6 +10,7 @@
 
 - CodeMirror に `@analemma/markdown-parser/syntax` の `markdownSyntax` を渡す。編集・公開の両方で、本文中の範囲、要素の種類と親子関係を同じ文法から取る。脚注や参照リンクの定義の照合もこの package に置く。
 - 入力のたびに mdast や HTML を作ると、変更箇所以外も変換することになる。編集時の装飾は、CodeMirror が差分を反映した構文木から作る。
+- 中身を Markdown として読まないブロック(コードブロックと、HTML の要素・コメント・`<?` で始まる HTML)の名前は、1か所(`markdown-language.ts` の `LITERAL_BLOCKS`)に置き、命令・Enter と Backspace・字下げ・箇条書きの見た目が、同じ集合を使う。処理ごとに持つと、`<?` で始まる HTML のように、一部の処理だけが HTML の中として扱わないブロックができる。
 - 速さは、`bun --cwd=packages/markdown-editor run bench` で測る。ブラウザを使わずに、解析の時間だけを測る。CI では流さない。マシンによって時間がばらつくので、落ちる・通るの判定に向かない。
 
 ## ソースエディタの色分け

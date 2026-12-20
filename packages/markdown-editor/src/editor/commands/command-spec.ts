@@ -6,13 +6,7 @@ import {
   type TransactionSpec,
 } from "@codemirror/state";
 
-/** 中身を Markdown として読まない、ブロックの名前。 */
-export const LITERAL_BLOCKS: ReadonlySet<string> = new Set([
-  "FencedCode",
-  "CodeBlock",
-  "HTMLBlock",
-  "CommentBlock",
-]);
+import { LITERAL_BLOCKS } from "../markdown-language";
 
 /** 行ごとには変えず、ブロックの全体で扱う、ブロックの名前。 */
 export const WHOLE_BLOCKS: ReadonlySet<string> = new Set([

@@ -82,10 +82,11 @@ describe("範囲", () => {
     expect(changed("«a\n»b", 2)).toBe("## «a\n»b");
   });
 
-  test("コードブロックと表の中は、変えない", () => {
+  test("コードブロック・表・HTML の中は、変えない", () => {
     expect(changed("```\n# a‸\n```", 2)).toBeNull();
     expect(changed("| a | b |\n| - | - |\n| c‸ | d |", 2)).toBeNull();
     expect(changed("<div>\nx‸\n</div>", 2)).toBeNull();
+    expect(changed("<?x\na‸\n?>", 2)).toBeNull();
   });
 
   test("段落とコードブロックをまたぐと、段落だけを変える", () => {

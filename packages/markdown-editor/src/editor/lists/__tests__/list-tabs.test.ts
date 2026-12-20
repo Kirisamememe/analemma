@@ -44,6 +44,19 @@ describe("箇条書きの字下げのタブ文字", () => {
     );
   });
 
+  test.each([
+    ["<div>", "</div>"],
+    ["<!--", "-->"],
+    ["<?x", "?>"],
+  ])(
+    "HTML の行でも、字下げとして読まれる桁より後ろのタブ文字を、残すこと(%s)",
+    (open, close) => {
+      expect(spaced(`- a\n\n\t${open}\n\t\tx\n\t${close}`)).toBe(
+        `- a\n\n    ${open}\n    \tx\n    ${close}`,
+      );
+    },
+  );
+
   test("記号と同じ行から始まるコードブロックでも、記号の直後のタブ文字を、空白にすること", () => {
     expect(spaced("- a\n-\t```\n\tx\n\t```")).toBe(
       "- a\n-   ```\n    x\n    ```",

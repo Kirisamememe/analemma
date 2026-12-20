@@ -3,7 +3,7 @@ import type { SyntaxNode } from "@lezer/common";
 
 import { containerIndent, fenceIndent } from "@analemma/markdown-parser/syntax";
 
-import { wholeSyntaxTree } from "../markdown-language";
+import { LITERAL_BLOCKS, wholeSyntaxTree } from "../markdown-language";
 
 /** 字下げのタブ文字を、空白に書き換える1か所。 */
 export type TabEdit = {
@@ -36,10 +36,8 @@ const TAB_WIDTH = 4;
 const BLANKS = new Set([" ", TAB]);
 const MARKS = new Set(["ListMark", "QuoteMark"]);
 
-const VERBATIM = new Set([
-  "FencedCode",
-  "HTMLBlock",
-  "CommentBlock",
+const VERBATIM: ReadonlySet<string> = new Set([
+  ...LITERAL_BLOCKS,
   "InlineCode",
 ]);
 
