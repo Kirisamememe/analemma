@@ -12,6 +12,7 @@
 - `app.css`(Tailwind の入口)は、このフォルダを指す `@source` を持つ。Tailwind は Vite の root(管理画面か Storybook のアプリ)から class を探すので、root の外にある ui の class は、`@source` で足さないと CSS に出ない。
 - テストの前処理(`test-setup/`)は ui が持ち、管理画面と Storybook のアプリの `bunfig.toml` が読む。管理画面の `test-setup/` には、管理画面の訳と画面のテストが使う `field-guide.ts` だけが残る。
 - 前処理で、happy-dom の `document instanceof Document` を、ブラウザと同じ `true` にする。`false` のままだと、React Aria Components の Dialog が、中の欄に focus があることを見落として自分へ focus を移し、開いたらすぐ打てること(`autoFocus`)をテストできない。
+- 前処理で、テストの失敗の文に出す DOM のノードを、要素なら HTML の始めの200字、それ以外ならノードの名前に縮める。`expect(要素).toBeNull()` のような失敗では、bun が画面全体をたどって表示を作り、編集の画面では約20億字・約8GB のメモリと十数秒を使って、マシンを止めかけた。
 - ui のテストは、i18next を使わない。ui の製品のコードが訳を引かないため(下の「層」の、管理画面の業務と配線を知らない決まり)。
 
 ## 考え方
