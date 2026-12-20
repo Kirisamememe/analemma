@@ -513,6 +513,7 @@ export const zhHans = {
   "articles.noMatches": "没有符合条件的文章",
   "articles.showAll": "显示所有文章",
   "articles.backToList": "文章列表",
+  "articles.preview.back": "返回编辑",
   "articles.preview.label": "预览",
   "articles.preview.unset": "未设置",
   "articles.preview.noDatetime": "未设置日期时间",

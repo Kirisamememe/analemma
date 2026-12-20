@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from "react";
 
 import { Badge } from "@analemma/ui/primitives/badge";
+import { Button } from "@analemma/ui/primitives/button";
 
 import { ArticleCharacterCount } from "./article-character-count";
 import { ArticleSaveStatus } from "./article-save-status";
@@ -14,9 +15,12 @@ import { useAppContext } from "@/api/app-context";
 import { useBodyImageStates } from "@/features/articles/body-images/hooks/use-body-image-states";
 import { useBodyMount } from "@/features/articles/editor/hooks/use-body-mount";
 import { useInfoForm } from "@/features/articles/editor/hooks/use-info-form";
+import { usePreviewFocus } from "@/features/articles/editor/hooks/use-preview-focus";
 import type { ArticleOpening } from "@/features/articles/editor/logic/article-opening";
 import type { OpenBodyEditor } from "@/features/articles/editor/logic/body-editor";
 import { useArticleSession } from "@/features/articles/hooks/use-article-session";
+import { ArticlePreviewScreen } from "@/features/articles/preview/article-preview-screen";
+import type { PreviewAccess } from "@/features/articles/preview/logic/preview-access";
 import type { ArticleDetail } from "@/features/articles/queries/article-query";
 import { ArticleEditorLayout } from "@/features/articles/ui/editor/article-editor-layout";
 import { ArticleInfoPanel } from "@/features/articles/ui/editor/article-info-panel";
@@ -26,6 +30,7 @@ import { SourcePane } from "@/features/articles/ui/editor/panes/source-pane";
 import { WysiwygPane } from "@/features/articles/ui/editor/panes/wysiwyg-pane";
 import { ArticleEditorToolbar } from "@/features/articles/ui/editor/toolbar/article-editor-toolbar";
 import { PaneToggle } from "@/features/articles/ui/editor/toolbar/pane-toggle";
+import { EditingWithPreview } from "@/features/articles/ui/preview/editing-with-preview";
 import { createValueStore } from "@/features/articles/value-store";
 import { useTranslate } from "@/i18n/use-translate";
 import { loadImagesById } from "@/queries/image-query";
@@ -40,6 +45,8 @@ type Props = {
   back: ReactNode;
   /** 本文のエディタを開く関数。 */
   openEditor: OpenBodyEditor;
+  /** プレビューの開閉と、本文の描き方。 */
+  preview: PreviewAccess;
   /** 保存先の方が新しく、保存を断られたときに呼ぶ関数。 */
   onStale: () => void;
 };
@@ -56,6 +63,7 @@ export const ArticleEditor = ({
   opening,
   back,
   openEditor,
+  preview,
   onStale,
 }: Props): ReactNode => {
   const t = useTranslate();
@@ -82,6 +90,7 @@ export const ArticleEditor = ({
     imageStates,
   });
 
+  const previewRef = usePreviewFocus(mount.focus);
   const [tags] = useState(() => createValueStore(article.tags));
   const [isSourceOpen, setIsSourceOpen] = useState(true);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
@@ -132,24 +141,32 @@ export const ArticleEditor = ({
     />
   );
 
-  return (
+  const actions = (
+    <>
+      <Button size="sm" onPress={preview.open}>
+        {t("articles.preview.label")}
+      </Button>
+      {article.status !== "draft" && (
+        <ArticleUpdateButton
+          problems={problems}
+          session={session}
+          uncommittedInputs={uncommittedInputs}
+          onRefused={() => {
+            setIsInfoOpen(true); // 誤りの欄が見えるように、閉じていれば開く
+          }}
+        />
+      )}
+    </>
+  );
+
+  const editing = (
     <ArticleEditorLayout
-      actions={
-        article.status !== "draft" && (
-          <ArticleUpdateButton
-            problems={problems}
-            session={session}
-            uncommittedInputs={uncommittedInputs}
-            onRefused={() => {
-              setIsInfoOpen(true); // 誤りの欄が見えるように、閉じていれば開く
-            }}
-          />
-        )
-      }
+      actions={actions}
       back={back}
       info={
         <ArticleInfoPanel
           closeLabel={t("articles.editor.closeInfo")}
+          isCovered={preview.isOpen}
           isOpen={isInfoOpen}
           label={t("articles.editor.info")}
           onOpenChange={setIsInfoOpen}
@@ -194,5 +211,23 @@ export const ArticleEditor = ({
         </ArticleEditorStats>
       </ArticleEditorPanes>
     </ArticleEditorLayout>
+  );
+
+  return (
+    <EditingWithPreview
+      editing={editing}
+      previewRef={previewRef}
+      preview={
+        preview.isOpen ? (
+          <ArticlePreviewScreen
+            back={preview.back}
+            format={preview.format}
+            read={mount.read}
+            status={status}
+            tags={tags.store}
+          />
+        ) : undefined
+      }
+    />
   );
 };

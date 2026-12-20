@@ -3,6 +3,7 @@ import type {
   BodyEditorOptions,
   BodyImageMap,
 } from "@/features/articles/editor/logic/body-editor";
+import type { PreviewAccess } from "@/features/articles/preview/logic/preview-access";
 import {
   EMPTY_SELECTION_AND_HISTORY,
   IDLE_FORMAT_COMMANDS,
@@ -82,4 +83,21 @@ export const createFakeBodyEditors = () => {
   };
 
   return { opened, open };
+};
+
+/** プレビューを開く操作を受けても、何もしない。 */
+const open = (): void => undefined;
+
+/** 本文が使う画像を無しとする。 */
+const imageIds = (): string[] => [];
+
+/** 本文を、書いた文字のまま描く。 */
+const render: PreviewAccess["format"]["render"] = ({ source }) => source;
+
+/** プレビューを使わないテストで、編集の画面に渡す閉じたプレビュー。 */
+export const CLOSED_PREVIEW: PreviewAccess = {
+  isOpen: false,
+  open,
+  back: null,
+  format: { imageIds, render },
 };
