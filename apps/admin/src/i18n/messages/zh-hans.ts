@@ -334,7 +334,6 @@ export const zhHans = {
   "imageFilter.order": "排序",
   "imageFilter.uploaded": "上传时间",
   "imageFilter.taken": "拍摄时间",
-  "imageFilter.loadingStatus": "正在获取状态…",
   "imageFilter.countsFailed": "无法加载图片数量",
   "imageFilter.empty": "没有符合条件的图片",
   "imageFilter.showAll": "显示所有图片",

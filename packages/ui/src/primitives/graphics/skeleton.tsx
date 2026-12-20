@@ -15,6 +15,7 @@ const skeleton = tv({
       caption: { box: "h-4.5", bar: "h-2.5 rounded-xs" },
       control: { box: "h-field", bar: "h-full rounded-control" },
       "control-sm": { box: "h-control-sm", bar: "h-full rounded-control" },
+      chip: { box: "h-control-sm", bar: "h-full rounded-full" },
     },
     width: {
       xs: { bar: "w-16" },
@@ -28,8 +29,8 @@ const skeleton = tv({
 
 /** 骨組みの1つに渡す値。 */
 type Props = {
-  /** なぞる中身(文字の1行、入力欄、ボタン、画像)。 */
-  shape: "text" | "caption" | "control" | "control-sm" | "media";
+  /** なぞる中身(文字の1行、入力欄、ボタン、チップ、画像)。 */
+  shape: "text" | "caption" | "control" | "control-sm" | "chip" | "media";
   /** 幅。 */
   width: "xs" | "sm" | "md" | "lg" | "full";
   /** 呼び出し元が足す class。 */

@@ -366,7 +366,6 @@ export const en = {
   "imageFilter.order": "Sort images",
   "imageFilter.uploaded": "Date uploaded",
   "imageFilter.taken": "Date taken",
-  "imageFilter.loadingStatus": "Loading statuses…",
   "imageFilter.countsFailed": "Could not load image counts",
   "imageFilter.empty": "No images match these filters",
   "imageFilter.showAll": "Show all images",

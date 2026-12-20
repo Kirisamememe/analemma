@@ -46,7 +46,12 @@ const List = ({ state, initial }: ListProps): ReactNode => {
   });
 
   const isInsertable = state === "insertable" || state === "noInsertable";
-  const isSingle = state === "single" || state === "selected" || isInsertable;
+
+  const isSingle =
+    state === "single" ||
+    state === "singleLoading" ||
+    state === "selected" ||
+    isInsertable;
 
   const candidates = isInsertable
     ? {
@@ -111,6 +116,7 @@ type State =
   | "single"
   | "insertable"
   | "noInsertable"
+  | "singleLoading"
   | "multiple"
   | "more"
   | "empty"
@@ -129,7 +135,7 @@ const Example = ({ state }: Record<"state", State>): ReactNode => {
       routes: {
         ...routes,
         "admin/images/list": (input) => {
-          if (state === "loading") {
+          if (state === "loading" || state === "singleLoading") {
             return pendingReply<FakeReply<"admin/images/list">>();
           }
 
@@ -184,6 +190,7 @@ export const LoadFailed: Story = { args: { state: "loadFailed" } };
 
 export const Pending: Story = { args: { state: "pending" } };
 export const Single: Story = { args: { state: "single" } };
+export const SingleLoading: Story = { args: { state: "singleLoading" } };
 export const Multiple: Story = { args: { state: "multiple" } };
 
 /** 本文に差し込む画像を選ぶときの、非公開の画像を除いた候補。 */
