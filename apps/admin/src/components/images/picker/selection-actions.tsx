@@ -35,7 +35,7 @@ export const SelectionActions = ({
   return (
     <ModalActions>
       <Button tone="quiet" isDisabled={pending} ref={cancel} onPress={onClose}>
-        {t("imageDetail.cancel")}
+        {t("ui.cancel")}
       </Button>
       <Button
         pendingLabel={t("ui.pending")}

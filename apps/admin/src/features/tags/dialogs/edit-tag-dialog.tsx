@@ -110,7 +110,7 @@ export const EditTagDialog = ({
           <Text>{t("tagManager.unused")}</Text>
           <HStack gap={2} justify="end">
             <Button isDisabled={saving.isPending} onPress={close}>
-              {t("imageDetail.cancel")}
+              {t("ui.cancel")}
             </Button>
             <Button
               tone="danger"
