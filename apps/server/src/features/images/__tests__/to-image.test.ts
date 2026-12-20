@@ -1,7 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
 import type { ImageRow } from "@/features/images/queries/images.query";
-import { toAdminImage, toPublishedImage } from "@/features/images/to-image";
+import {
+  toAdminImage,
+  toPublishedImage,
+  toPublishedImagesById,
+} from "@/features/images/to-image";
 
 const CREATED_AT = new Date("2026-01-01T00:00:00.000Z");
 
@@ -132,4 +136,61 @@ test("公開していない画像は publishedAt があっても undefined を�
       toPublishedImage([{ image, deliveryImage: null }], origin),
     ).toBeUndefined();
   }
+});
+
+const publishedRow = (id: string) =>
+  row({ id, status: "published", publishedAt: CREATED_AT });
+
+const deliveryRow = (imageId: string, width: number) => ({
+  imageId,
+  fileKey: `${imageId}-${width}.avif`,
+  width,
+  height: width / 2,
+});
+
+describe("toPublishedImagesById", () => {
+  const origin = "https://cms.example.test:8443";
+  const FIRST_ID = "019b0000-0000-7000-8000-000000000001";
+  const SECOND_ID = "019b0000-0000-7000-8000-000000000002";
+  const UNPUBLISHED_ID = "019b0000-0000-7000-8000-000000000003";
+
+  test("画像の ID ごとに配信用の画像をまとめ、行が交ざっていても画像ごとに幅の昇順で返すこと", () => {
+    const first = publishedRow(FIRST_ID);
+    const second = publishedRow(SECOND_ID);
+
+    const imageById = toPublishedImagesById(
+      [
+        { image: first, deliveryImage: deliveryRow(FIRST_ID, 1280) },
+        { image: second, deliveryImage: null },
+        { image: first, deliveryImage: deliveryRow(FIRST_ID, 640) },
+      ],
+      origin,
+    );
+
+    expect([...imageById.keys()]).toEqual([FIRST_ID, SECOND_ID]);
+    expect(imageById.get(FIRST_ID)?.deliveryImages).toEqual([
+      { width: 640, height: 320, url: `${origin}/media/${FIRST_ID}/640.avif` },
+      {
+        width: 1280,
+        height: 640,
+        url: `${origin}/media/${FIRST_ID}/1280.avif`,
+      },
+    ]);
+    expect(imageById.get(SECOND_ID)?.deliveryImages).toEqual([]);
+  });
+
+  test("公開していない画像は結果に含めないこと", () => {
+    const imageById = toPublishedImagesById(
+      [
+        { image: publishedRow(FIRST_ID), deliveryImage: null },
+        {
+          image: row({ id: UNPUBLISHED_ID, publishedAt: CREATED_AT }),
+          deliveryImage: deliveryRow(UNPUBLISHED_ID, 640),
+        },
+      ],
+      origin,
+    );
+
+    expect([...imageById.keys()]).toEqual([FIRST_ID]);
+  });
 });
