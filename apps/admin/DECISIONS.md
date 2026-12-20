@@ -56,6 +56,11 @@ Vite は `resolve.tsconfigPaths` で `paths` を読み、本番のビルド・�
 - トークン・パスキー・タグ・ページモジュールの追加と画像ファイル選択は、管理画面の `DashedButton`(`src/components/actions/ui/dashed-button.tsx`)で `@analemma/ui/primitives/button` の `Button` を包み、破線枠の全幅ボタンにする。画面の幅やポインタの種類によらず最小高さを 48px(`min-h-12`)に統一し、説明文を添えるファイル選択など2行以上になるときは中身に合わせて伸ばす(ユーザーが決めた)。この一覧と並べ直せる一覧の中の行は `ActionListRow` で間隔(`gapX={4} gapY={2}`)をそろえ、タグ管理の普通のタグのように行自身をカードで囲むときだけ `ActionList` に `card`、`ActionListRow` に `framed` を付けて縁(`edge-outer`)をそろえる。
 - Popover 内の選択肢行(`TagSuggestion`・`FilterAction`)も共通部品を増やさず管理画面側で `Button`(`tone="quiet"`)を直接包む。`TagSuggestion` は全幅で十分な押しやすさがあるため `pointer-coarse` の分岐を持たず一律 40px(`min-h-10`)にする(ユーザーが決めた)。
 - 管理画面で専用ボタンを作るときは、既定では `Button` を包む。`Pressable` は、ナビの行やカード全体を押せる操作など、`Button` の枠線・配置・押下時の沈み込みに収まらない構造部品で使う。
+- **操作のある行の一覧**(`ActionList`。`src/components/action-list/ui/`):`ul` で描くときだけ `role="list"` を付ける。Tailwind の Preflight が `ul` の `list-style` を消すので、Safari の VoiceOver は `role` の無い `ul` を一覧として読まない。`as="div"` のときは、一覧ではなく箱なので付けない。`ul` は暗黙の `list` の role を持つので、Testing Library の `getByRole("list")` は `role` の有無を区別できず、テストでは確かめない。
+
+## 画面の見出し(`PageHeader`)
+
+- `PageHeader`(`src/components/page-header/ui/`)は、画面の名前をひと目で読めるように、`page-header` の文字で表示する。画像詳細や画像追加 Dialog の見出しも使う `page` と役割を分けることで、ページ見出しだけを24px・行高28pxにできる。見出しの上に余白を設けず、補足文との間を8px空ける。見出しと操作は上端にそろえ、見出しの位置は操作の有無で変えない。操作が `false`・`null` のときや補足が空のときは、その分の余白を取らない。
 
 ## 業務の知識を足す層
 
