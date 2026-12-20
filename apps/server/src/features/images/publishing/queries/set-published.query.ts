@@ -14,7 +14,7 @@ export type PublishChange = {
   readonly now: Date;
 };
 
-/** 変換を終えた画像を公開するか非公開にし、書き換えた行を返す。 */
+/** 変換を終えた画像を公開するか非公開にし、書き換えた行か、変換を終えていないことを表す undefined を返す。 */
 export const setPublished = async (
   db: DatabaseExecutor,
   { id, now, published }: PublishChange,

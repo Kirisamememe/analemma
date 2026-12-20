@@ -8,9 +8,7 @@ import { adminProcedures } from "@/procedures";
 export const updateImage = adminProcedures.images.update.handler(
   async ({ context, errors, input }) => {
     const image = await context.db.transaction(async (tx) => {
-      await lockImage(tx, input.id);
-
-      const relations = await readImageRelations(tx, [input.id]);
+      if (!(await lockImage(tx, input.id))) return undefined;
 
       const row = await updateImageText(tx, {
         id: input.id,
@@ -20,7 +18,9 @@ export const updateImage = adminProcedures.images.update.handler(
         now: context.clock.now(),
       });
 
-      return row && toAdminImage(row, relations.get(row.id));
+      const relations = await readImageRelations(tx, [row.id]);
+
+      return toAdminImage(row, relations.get(row.id));
     });
 
     if (image === undefined) {

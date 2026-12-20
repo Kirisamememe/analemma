@@ -18,11 +18,11 @@ export type ImageTextChange = {
   readonly now: Date;
 };
 
-/** 画像のタイトル・説明・alt を書き換え、書き換えた行を返す。 */
+/** ロックした画像のタイトル・説明・alt を書き換え、書き換えた行を返す。 */
 export const updateImageText = async (
   db: DatabaseExecutor,
   { alt, description, id, now, title }: ImageTextChange,
-): Promise<ImageRow | undefined> => {
+): Promise<ImageRow> => {
   const [row] = await db
     .update(image)
     .set({
@@ -39,6 +39,10 @@ export const updateImageText = async (
     })
     .where(eq(image.id, id))
     .returning();
+
+  if (row === undefined) {
+    throw new Error("ロックした画像の行を書き換えられなかった");
+  }
 
   return row;
 };

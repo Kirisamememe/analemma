@@ -56,7 +56,5 @@ export const changeListing = async (
   const tags = await readArticleTags(db, existing.id);
   const row = await setPublished(db, change);
 
-  return row === undefined
-    ? { _tag: "Missing" }
-    : { _tag: "Changed", article: toListedArticleSummary(row, tags) };
+  return { _tag: "Changed", article: toListedArticleSummary(row, tags) };
 };
