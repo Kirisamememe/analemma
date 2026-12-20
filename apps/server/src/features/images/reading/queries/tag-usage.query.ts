@@ -6,18 +6,18 @@ import { deliveryImage } from "@/db/schema/delivery-image";
 import { image } from "@/db/schema/image";
 import { imageTagAssignment } from "@/db/schema/image-tags";
 import { tag } from "@/db/schema/tag";
-import { matchImageScope } from "@/features/images/reading/queries/image-list.query";
 import {
   imageCountOf,
   imageTagOrder,
-} from "@/features/tags/queries/tag-order.query";
+} from "@/features/images/queries/image-tag-order.query";
+import { matchImageScope } from "@/features/images/reading/queries/image-list.query";
 import type { DatabaseExecutor } from "@/platform/database";
 
-/** タグの一覧の行。 */
-export type TagListRow = Awaited<ReturnType<typeof listTagRows>>[number];
+/** タグごとの画像の使用枚数とサムネイルの行。 */
+export type TagUsageRow = Awaited<ReturnType<typeof listTagUsageRows>>[number];
 
 /** タグを並べる順に、使用枚数と、配信用の画像がある新しい2枚の最小幅を読む。 */
-export const listTagRows = (
+export const listTagUsageRows = (
   db: DatabaseExecutor,
   input: ContractInputs["admin"]["tags"]["list"] = {},
 ) => {
