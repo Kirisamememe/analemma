@@ -59,6 +59,8 @@ type Options = {
   readonly onLeftDraft: () => void;
   /** 保存先の方が、ほかのタブや端末で後から書き換えられていて、保存を断られたときに1回だけ呼ぶ関数。 */
   readonly onStale: () => void;
+  /** 書きかけを読む相手を外し始めたときに、残りの保存が終わるまでの Promise を渡して呼ぶ関数。 */
+  readonly onRelease?: (saving: Promise<void>) => void;
   /** 今の日時を返す関数。 */
   readonly now?: () => Date;
   /** 保存を待つタイマー。 */
@@ -110,6 +112,7 @@ export const createArticleSession = ({
   removeBackup,
   onLeftDraft,
   onStale,
+  onRelease,
   now = () => new Date(),
   timer,
 }: Options): ArticleSession => {
@@ -298,7 +301,9 @@ export const createArticleSession = ({
       source = next;
 
       return () => {
-        void release(next);
+        const saving = release(next);
+
+        onRelease?.(saving);
       };
     },
   };

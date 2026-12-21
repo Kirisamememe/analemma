@@ -6,6 +6,7 @@ import {
   type ArticleDetail,
   articleQueryKey,
 } from "@/features/articles/queries/article-query";
+import { trackLeavingSave } from "@/features/articles/queries/leaving-saves";
 import { publishEditedArticle } from "@/features/articles/queries/publish-edited-article";
 import { saveDraft } from "@/features/articles/queries/save-draft";
 import { updateArticle } from "@/features/articles/queries/update-article";
@@ -77,6 +78,9 @@ export const useArticleSession = (
         void refresh(articleQueryKey(id));
       },
       onStale,
+      onRelease: (saving) => {
+        void trackLeavingSave(api, saving);
+      },
     });
   });
 
