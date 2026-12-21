@@ -1,6 +1,13 @@
 import type { ApiClient, ApiInputs } from "@/api/api-types";
 import { callApi } from "@/api/call-api";
-import { createTag } from "@/queries/tags-query";
+import type { ApiCache } from "@/api/server-state/api-cache";
+import {
+  ARTICLES_QUERY_KEY,
+  DRAFTS_QUERY_KEY,
+} from "@/queries/article-list-keys";
+import { IMAGE_COUNTS_KEY } from "@/queries/image-counts-query";
+import { IMAGES_QUERY_KEY } from "@/queries/images-query";
+import { createTag, tagsQueryKey } from "@/queries/tags-query";
 
 /** タグの作成、改名、削除で使用する操作と入力。 */
 export type TagEdit =
@@ -39,3 +46,17 @@ export const reorderPinnedTags = (api: ApiClient, tagIds: readonly string[]) =>
   callApi(api.admin.tags.reorderPinned({ tagIds: [...tagIds] }), [
     "ORDER_MISMATCH",
   ]);
+
+/** タグの名前・固定・並び順の変更と削除を、タグを出すすべての一覧と画像の取得結果に反映する。 */
+export const refreshTags = async ({
+  refresh,
+}: Pick<ApiCache, "refresh">): Promise<void> => {
+  await Promise.all([
+    refresh(tagsQueryKey()),
+    refresh(["admin", "images"], "active"),
+    refresh(IMAGES_QUERY_KEY),
+    refresh(IMAGE_COUNTS_KEY),
+    refresh(ARTICLES_QUERY_KEY),
+    refresh(DRAFTS_QUERY_KEY),
+  ]);
+};

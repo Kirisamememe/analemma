@@ -2,7 +2,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { cleanup, renderHook } from "@testing-library/react";
 import { afterEach, expect, test } from "bun:test";
 
-import { removeImageFromLists } from "../image-removal";
+import { refreshImageTags, removeImageFromLists } from "../image-changes";
 
 import { useApiCache } from "@/api/server-state/server-state";
 import { withQueryClient } from "@/testing/hook-wrappers";
@@ -49,6 +49,30 @@ test("消えた画像を絞り込んだ一覧からも外し、枚数・タグ�
   }
 
   for (const key of related) {
+    expect(client.getQueryState(key)?.isInvalidated).toBe(true);
+  }
+});
+
+test("画像のタグの付け外しを、タグの一覧と、画像の一覧・詳細に反映する", async () => {
+  const client = new QueryClient();
+
+  const keys = [
+    ["admin", "tags", "list"],
+    ["admin", "images", "list"],
+    ["admin", "images", "get", "a"],
+  ];
+
+  for (const key of keys) {
+    client.setQueryData(key, {});
+  }
+
+  const { result } = renderHook(() => useApiCache(), {
+    wrapper: withQueryClient(client),
+  });
+
+  await refreshImageTags(result.current);
+
+  for (const key of keys) {
     expect(client.getQueryState(key)?.isInvalidated).toBe(true);
   }
 });

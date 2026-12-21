@@ -2,6 +2,7 @@ import { mergeImageChange } from "../logic/merge-image-change";
 import { IMAGE_NEIGHBORS_QUERY_KEY } from "../queries/image-neighbors-query";
 
 import { useApiCache } from "@/api/server-state/server-state";
+import { removeImageFromLists } from "@/features/images/queries/image-changes";
 import {
   ARTICLES_QUERY_KEY,
   DRAFTS_QUERY_KEY,
@@ -12,7 +13,6 @@ import {
   imageQueryKey,
   type LoadedImage,
 } from "@/queries/image-query";
-import { removeImageFromLists } from "@/queries/image-removal";
 import {
   FILTERED_IMAGES_KEY,
   IMAGES_QUERY_KEY,

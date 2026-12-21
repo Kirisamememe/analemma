@@ -20,3 +20,13 @@ export const removeImageFromLists = async (
     refresh(DRAFTS_QUERY_KEY),
   ]);
 };
+
+/** 画像のタグの付け外しを、タグの一覧と画像の取得結果に反映する。 */
+export const refreshImageTags = async ({
+  refresh,
+}: Pick<ApiCache, "refresh">): Promise<void> => {
+  await Promise.all([
+    refresh(tagsQueryKey(), "active"),
+    refresh(["admin", "images"], "active"),
+  ]);
+};

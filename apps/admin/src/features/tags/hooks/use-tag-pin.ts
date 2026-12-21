@@ -9,11 +9,11 @@ import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import type { PendingTagChange } from "@/features/tags/logic/apply-tag-change";
 import {
   pinTag,
+  refreshTags,
   reorderPinnedTags,
   unpinTag,
 } from "@/features/tags/queries/manage-tags";
 import { useTranslate } from "@/i18n/use-translate";
-import { refreshTags } from "@/queries/tags-query";
 
 const FAILURE_TOAST_ID = "tag-pin";
 

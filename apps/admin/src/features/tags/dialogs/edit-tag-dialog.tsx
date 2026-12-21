@@ -6,9 +6,13 @@ import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { ConfirmDialog } from "@/components/confirm-dialog/ui/confirm-dialog";
 import { TagNameForm } from "@/features/tags/dialogs/tag-name-form";
-import { editTag, type TagEdit } from "@/features/tags/queries/manage-tags";
+import {
+  editTag,
+  refreshTags,
+  type TagEdit,
+} from "@/features/tags/queries/manage-tags";
 import { useTranslate } from "@/i18n/use-translate";
-import { type Tag, refreshTags } from "@/queries/tags-query";
+import type { Tag } from "@/queries/tags-query";
 
 const FAILURES = {
   NAME_TAKEN: "tagManager.duplicate",

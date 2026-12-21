@@ -9,6 +9,10 @@ import { useIsApiMutationPending } from "@/api/server-state/pending-state";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { isValidImageText } from "@/features/images/detail/logic/image-text";
 import { mergeImageChange } from "@/features/images/detail/logic/merge-image-change";
+import {
+  refreshImageTags,
+  removeImageFromLists,
+} from "@/features/images/queries/image-changes";
 import { DRAFT_TAG_KEY } from "@/features/images/tags/queries/change-image-tag";
 import {
   isUploading,
@@ -21,13 +25,11 @@ import {
   type UploadText,
 } from "@/features/images/upload/queries/save-upload-metadata";
 import { imageQueryKey, type LoadedImage } from "@/queries/image-query";
-import { removeImageFromLists } from "@/queries/image-removal";
 import {
   FILTERED_IMAGES_KEY,
   IMAGES_QUERY_KEY,
   updateImagePage,
 } from "@/queries/images-query";
-import { refreshImageTags } from "@/queries/tags-query";
 
 const EMPTY: UploadMetadata = { title: "", description: "", tags: [] };
 const FIELDS = ["title", "description"] as const;

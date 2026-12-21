@@ -16,9 +16,9 @@ import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { useLeaveConfirmation } from "@/api/use-leave-confirmation";
 import { checkAfterSubmit, useAppForm } from "@/components/forms";
+import { removeImageFromLists } from "@/features/images/queries/image-changes";
 import { type MessageKey, useTranslate } from "@/i18n/use-translate";
 import { imageQueryKey, type LoadedImage } from "@/queries/image-query";
-import { removeImageFromLists } from "@/queries/image-removal";
 import {
   FILTERED_IMAGES_KEY,
   IMAGES_QUERY_KEY,

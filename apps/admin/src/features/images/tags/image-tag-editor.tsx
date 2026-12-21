@@ -9,8 +9,9 @@ import { useAppContext } from "@/api/app-context";
 import { useApiCache } from "@/api/server-state/server-state";
 import { useTagEdit } from "@/components/tags/hooks/use-tag-edit";
 import { TagEditor } from "@/components/tags/tag-editor";
+import { refreshImageTags } from "@/features/images/queries/image-changes";
 import { useTranslate } from "@/i18n/use-translate";
-import { type AttachedTag, refreshImageTags } from "@/queries/tags-query";
+import type { AttachedTag } from "@/queries/tags-query";
 
 type Target =
   | Readonly<Record<"imageId", string>>
