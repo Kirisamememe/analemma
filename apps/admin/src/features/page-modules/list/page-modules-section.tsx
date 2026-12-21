@@ -114,7 +114,7 @@ export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
         <Icon name="plus" />
         {t("pageModules.create")}
       </DashedButton>
-      <VStack gap={2}>
+      <VStack gap={4}>
         <RefreshFailureNotice
           keys={QUERY_KEYS}
           onRestoreFocus={() => {

@@ -154,7 +154,17 @@ export const ImageVisitContent = ({ back }: Props): ReactNode => {
     >
       {shown !== undefined && (
         <ImageDetail
-          navigationError={navigationError}
+          notices={
+            <>
+              <RefreshFailureNotice
+                keys={QUERY_KEYS}
+                onRestoreFocus={() => {
+                  back.current?.focus();
+                }}
+              />
+              {navigationError}
+            </>
+          }
           image={shown}
           tags={
             <ImageTagEditor
@@ -164,17 +174,7 @@ export const ImageVisitContent = ({ back }: Props): ReactNode => {
               isReadOnly={shown.id !== id}
             />
           }
-          error={
-            <>
-              {error}
-              <RefreshFailureNotice
-                keys={QUERY_KEYS}
-                onRestoreFocus={() => {
-                  back.current?.focus();
-                }}
-              />
-            </>
-          }
+          error={error}
           pending={pending}
           waiting={waiting()}
           direction={shownDirection}

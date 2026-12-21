@@ -14,8 +14,8 @@ type Image = ApiOutputs["admin"]["images"]["get"];
 
 /** 画像を見る画面に渡す値。 */
 type Props = {
-  /** 前後の画像の取得に失敗したときの案内。 */
-  navigationError?: ReactNode;
+  /** 取得に失敗したことの知らせ(画像の名前のすぐ下に出す)。 */
+  notices?: ReactNode;
   /** 撮影の情報の下に置くタグの選択欄。 */
   tags?: ReactNode;
   /** 画像を取り直せなかったときの表示。 */
@@ -41,7 +41,7 @@ type Props = {
 /** 1枚の画像を大きく出し、その情報を添える。 */
 export const ImageDetail = ({
   image,
-  navigationError,
+  notices,
   tags,
   error,
   pending,
@@ -88,7 +88,7 @@ export const ImageDetail = ({
       previous={previous}
     >
       <ImageInfo
-        navigationError={navigationError}
+        notices={notices}
         title={image.title}
         description={image.description}
         alt={image.alt}

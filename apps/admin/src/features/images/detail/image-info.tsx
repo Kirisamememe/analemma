@@ -19,11 +19,11 @@ type Props = Pick<
   "title" | "description" | "alt" | "status" | "createdAt"
 > &
   Parameters<typeof toShotInfo>[0] & {
-    /** 前後の画像の取得に失敗したときの案内。 */
-    navigationError?: ReactNode;
+    /** 取得に失敗したことの知らせ(画像の名前のすぐ下に出す)。 */
+    notices?: ReactNode;
   };
 
-const ImageInfoContent = ({ navigationError, ...image }: Props): ReactNode => {
+const ImageInfoContent = ({ notices, ...image }: Props): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();
   const name = image.title ?? t("imageDetail.untitled");
@@ -53,7 +53,7 @@ const ImageInfoContent = ({ navigationError, ...image }: Props): ReactNode => {
           </Text>
         </HStack>
       </VStack>
-      {navigationError}
+      {notices}
       {texts.length > 0 && <StackedInfoList items={texts} />}
       <VStack gap={3}>
         <Heading level={2}>{t("imageDetail.shotHeading")}</Heading>

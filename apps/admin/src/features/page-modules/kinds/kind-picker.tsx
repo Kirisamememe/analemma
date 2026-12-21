@@ -35,7 +35,7 @@ export const KindPicker = ({ onSelect }: Props): ReactNode => {
   };
 
   return (
-    <VStack gap={3}>
+    <VStack gap={4}>
       <RefreshFailureNotice keys={QUERY_KEYS} onRestoreFocus={restoreFocus} />
       <QueryContent
         failedTitle={t("pageModuleEditor.kindsLoadFailed")}
