@@ -12,10 +12,8 @@ import { useCreateNewArticle } from "../use-create-new-article";
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { loadArticle } from "@/features/articles/queries/article-query";
-import {
-  DRAFTS_QUERY_KEY,
-  loadDrafts,
-} from "@/features/articles/queries/articles-query";
+import { loadDrafts } from "@/features/articles/queries/articles-query";
+import { DRAFTS_QUERY_KEY } from "@/queries/article-list-keys";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";

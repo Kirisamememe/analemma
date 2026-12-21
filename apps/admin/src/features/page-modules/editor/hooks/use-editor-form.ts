@@ -108,6 +108,8 @@ export const useEditorForm = ({
         return;
       }
 
+      void refresh(PAGE_MODULES_QUERY_KEY); // ほかの端末で消されていたときも、一覧を合わせる
+
       if (root.current !== null) blockingStatus.clear();
 
       const refused = refusedSaveErrors(result, t);
@@ -120,6 +122,7 @@ export const useEditorForm = ({
       });
     },
     onError: () => {
+      void refresh(PAGE_MODULES_QUERY_KEY); // 保存できてから応答だけが失敗したときも、一覧を合わせる
       toast.show({
         id: failureToastId,
         tone: "danger",

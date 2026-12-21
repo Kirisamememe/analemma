@@ -12,12 +12,10 @@ import {
   articleQueryKey,
   loadArticle,
 } from "@/features/articles/queries/article-query";
-import {
-  DRAFTS_QUERY_KEY,
-  loadDrafts,
-} from "@/features/articles/queries/articles-query";
+import { loadDrafts } from "@/features/articles/queries/articles-query";
 import { articleBackup } from "@/features/articles/saving/article-backup";
 import { openLocalDatabase } from "@/local-store/local-database";
+import { DRAFTS_QUERY_KEY } from "@/queries/article-list-keys";
 import { createTestApp } from "@/testing/create-test-app";
 import {
   type FakeArticleSeed,
@@ -148,6 +146,29 @@ describe("useArticleSession", () => {
           drafts.data.drafts.map((draft) => draft.title),
       ).toEqual([EDITED.title]);
     });
+  });
+
+  test("保存を待つ間に編集を閉じたら、保存が終わるまで下書きの一覧を読まない", async () => {
+    const { app, api, article, result } = await setUp({
+      title: "下書き",
+      datetime: "2026-12-01T00:00:00Z",
+    });
+
+    const { session } = result.current;
+
+    const disconnect = session.connect({
+      read: () => EDITED,
+      onSaved: () => undefined,
+    });
+
+    cleanup();
+    session.touch();
+    disconnect();
+
+    const { drafts } = await loadDrafts(api);
+
+    expect(savedDrafts(app.calls)).toHaveLength(1);
+    expect(drafts).toMatchObject([{ id: article.id, title: EDITED.title }]);
   });
 
   test("公開中の記事は、server に送らず、開いたときの updatedAt と一緒にブラウザに残す", async () => {

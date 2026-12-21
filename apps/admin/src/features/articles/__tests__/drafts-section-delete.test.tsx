@@ -14,10 +14,8 @@ import * as cards from "../ui/drafts/draft-card";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
-import {
-  ARTICLES_QUERY_KEY,
-  loadArticles,
-} from "@/features/articles/queries/articles-query";
+import { loadArticles } from "@/features/articles/queries/articles-query";
+import { ARTICLES_QUERY_KEY } from "@/queries/article-list-keys";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";

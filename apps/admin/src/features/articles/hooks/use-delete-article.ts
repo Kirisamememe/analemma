@@ -5,12 +5,12 @@ import { useAppContext } from "@/api/app-context";
 import type { ApiCache } from "@/api/server-state/api-cache";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { deleteArticle } from "@/features/articles/queries/article-actions";
+import { ARTICLE_BACKUPS } from "@/features/articles/saving/article-backup";
+import { useTranslate } from "@/i18n/use-translate";
 import {
   ARTICLES_QUERY_KEY,
   DRAFTS_QUERY_KEY,
-} from "@/features/articles/queries/articles-query";
-import { ARTICLE_BACKUPS } from "@/features/articles/saving/article-backup";
-import { useTranslate } from "@/i18n/use-translate";
+} from "@/queries/article-list-keys";
 
 type ArticlesOutput = ApiOutputs["admin"]["articles"]["list"];
 type DraftsOutput = ApiOutputs["admin"]["articles"]["drafts"];

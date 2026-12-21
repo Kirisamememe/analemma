@@ -9,11 +9,11 @@ import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import type { PendingTagChange } from "@/features/tags/logic/apply-tag-change";
 import {
   pinTag,
+  refreshTags,
   reorderPinnedTags,
   unpinTag,
 } from "@/features/tags/queries/manage-tags";
 import { useTranslate } from "@/i18n/use-translate";
-import { invalidateTags } from "@/queries/tags-query";
 
 const FAILURE_TOAST_ID = "tag-pin";
 
@@ -65,7 +65,7 @@ export const useTagPin = (options?: UseTagPinOptions) => {
   const { mutate, isPending } = useApiMutation({
     send: async ({ change }: Request) => sendPinChange(api, change),
     onSuccess: async (result, { id, change }) => {
-      await invalidateTags(cache);
+      await refreshTags(cache);
       finish(id);
 
       if (result._tag === "Succeeded") {
@@ -90,7 +90,7 @@ export const useTagPin = (options?: UseTagPinOptions) => {
       }
     },
     onError: ({ id, change }) => {
-      void invalidateTags(cache);
+      void refreshTags(cache);
       finish(id);
 
       if (change.kind !== "reorder") {

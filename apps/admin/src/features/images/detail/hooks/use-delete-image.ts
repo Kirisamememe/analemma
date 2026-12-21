@@ -76,6 +76,7 @@ export const useDeleteImage = ({
       void cache.refreshImage(target.id, "active");
       void cache.refreshNeighbors();
       void cache.refreshList(); // 削除できてから応答だけが失敗したときも、一覧を合わせる
+      void cache.refreshArticles();
     },
   });
 

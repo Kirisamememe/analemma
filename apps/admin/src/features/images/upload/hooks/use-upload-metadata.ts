@@ -9,6 +9,10 @@ import { useIsApiMutationPending } from "@/api/server-state/pending-state";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { isValidImageText } from "@/features/images/detail/logic/image-text";
 import { mergeImageChange } from "@/features/images/detail/logic/merge-image-change";
+import {
+  refreshImageTags,
+  removeImageFromLists,
+} from "@/features/images/queries/image-changes";
 import { DRAFT_TAG_KEY } from "@/features/images/tags/queries/change-image-tag";
 import {
   isUploading,
@@ -26,7 +30,6 @@ import {
   IMAGES_QUERY_KEY,
   updateImagePage,
 } from "@/queries/images-query";
-import { invalidateTags } from "@/queries/tags-query";
 
 const EMPTY: UploadMetadata = { title: "", description: "", tags: [] };
 const FIELDS = ["title", "description"] as const;
@@ -164,7 +167,7 @@ export const useUploadMetadata = (
   const saving = useApiMutation({
     send: (item: Save) => saveUploadMetadata(api, { ...item, isActive }),
     onSuccess: async (result, item) => {
-      if (item.tagChanges.size > 0) await invalidateTags(cache);
+      if (item.tagChanges.size > 0) await refreshImageTags(cache);
 
       if (result._tag === "Stopped") return;
 
@@ -181,10 +184,7 @@ export const useUploadMetadata = (
         fail(item.id, "gone");
         await Promise.all([
           refresh(detail),
-          updatePages(
-            { prefix: IMAGES_QUERY_KEY },
-            updateImagePage(item.imageId),
-          ),
+          removeImageFromLists(cache, item.imageId),
         ]);
 
         return;
@@ -199,7 +199,10 @@ export const useUploadMetadata = (
               ? { ...current, data: apply(current.data) }
               : current,
           ),
-          updatePages(IMAGES_QUERY_KEY, updateImagePage(item.imageId, apply)),
+          updatePages(
+            { prefix: IMAGES_QUERY_KEY },
+            updateImagePage(item.imageId, apply),
+          ),
           refresh(FILTERED_IMAGES_KEY, "active"),
         ]);
       }
@@ -229,7 +232,7 @@ export const useUploadMetadata = (
     onError: (item) => {
       rememberAttempt(item);
 
-      if (item.tagChanges.size > 0) void invalidateTags(cache);
+      if (item.tagChanges.size > 0) void refreshImageTags(cache);
 
       fail(item.id, "failed");
       void refresh(imageQueryKey(item.imageId), "active");

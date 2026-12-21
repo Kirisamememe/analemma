@@ -6,9 +6,13 @@ import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { ConfirmDialog } from "@/components/confirm-dialog/ui/confirm-dialog";
 import { TagNameForm } from "@/features/tags/dialogs/tag-name-form";
-import { editTag, type TagEdit } from "@/features/tags/queries/manage-tags";
+import {
+  editTag,
+  refreshTags,
+  type TagEdit,
+} from "@/features/tags/queries/manage-tags";
 import { useTranslate } from "@/i18n/use-translate";
-import { type Tag, invalidateTags } from "@/queries/tags-query";
+import type { Tag } from "@/queries/tags-query";
 
 const FAILURES = {
   NAME_TAKEN: "tagManager.duplicate",
@@ -55,7 +59,7 @@ export const EditTagDialog = ({
   const saving = useApiMutation({
     send: async (change: TagEdit) => editTag(api, change),
     onSuccess: async (result, change) => {
-      await invalidateTags(cache);
+      await refreshTags(cache);
 
       if (result._tag === "Succeeded") {
         close();
@@ -75,7 +79,7 @@ export const EditTagDialog = ({
       }
     },
     onError: () => {
-      void invalidateTags(cache);
+      void refreshTags(cache);
       toast.show({
         id: FAILURE_TOAST_ID,
         tone: "danger",

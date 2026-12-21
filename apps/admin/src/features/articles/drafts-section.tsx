@@ -2,17 +2,14 @@ import { type ReactNode, useState } from "react";
 
 import { DeleteArticleDialog } from "./delete-article-dialog";
 import type { ArticleDeletion } from "./hooks/use-delete-article";
-import {
-  DRAFTS_QUERY_KEY,
-  type DraftSummary,
-  loadDrafts,
-} from "./queries/articles-query";
+import { type DraftSummary, loadDrafts } from "./queries/articles-query";
 import { DraftShelf } from "./ui/drafts/draft-shelf";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { ErrorState } from "@/components/states/ui/error-state";
 import { useTranslate } from "@/i18n/use-translate";
+import { DRAFTS_QUERY_KEY } from "@/queries/article-list-keys";
 import { loadTags, type Tag, tagsQueryKey } from "@/queries/tags-query";
 
 const NO_DRAFTS: readonly DraftSummary[] = [];

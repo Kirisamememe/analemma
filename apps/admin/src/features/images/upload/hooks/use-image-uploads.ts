@@ -9,6 +9,7 @@ import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { useLeaveConfirmation } from "@/api/use-leave-confirmation";
 import { deleteImage } from "@/features/images/queries/delete-image";
+import { removeImageFromLists } from "@/features/images/queries/image-changes";
 import { useUploadMetadata } from "@/features/images/upload/hooks/use-upload-metadata";
 import {
   type ConversionResult,
@@ -30,11 +31,11 @@ import {
 import { uploadImage } from "@/features/images/upload/queries/upload-image";
 import { useTranslate } from "@/i18n/use-translate";
 import { IMAGE_COUNTS_KEY } from "@/queries/image-counts-query";
+import { imageQueryKey } from "@/queries/image-query";
 import {
   IMAGES_QUERY_KEY,
   FILTERED_IMAGES_KEY,
   prependImage,
-  updateImagePage,
 } from "@/queries/images-query";
 
 type Transfer = ImageUpload & {
@@ -224,11 +225,8 @@ export const useImageUploads = ({
       deleteImage(api, imageId),
     onSuccess: async (_removed, replaced) => {
       await Promise.all([
-        updatePages(
-          { prefix: IMAGES_QUERY_KEY },
-          updateImagePage(replaced.imageId),
-        ),
-        refresh(IMAGE_COUNTS_KEY, "active"),
+        removeImageFromLists({ refresh, updatePages }, replaced.imageId),
+        refresh(imageQueryKey(replaced.imageId), "active"),
       ]);
 
       if (isReplacing(latest.current, replaced)) resend(replaced.id);

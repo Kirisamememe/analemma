@@ -1,8 +1,10 @@
-import { ARTICLES_QUERY_KEY, DRAFTS_QUERY_KEY } from "./articles-query";
-
 import type { ApiClient } from "@/api/api-types";
 import { callApi } from "@/api/call-api";
 import type { useApiCache } from "@/api/server-state/server-state";
+import {
+  ARTICLES_QUERY_KEY,
+  DRAFTS_QUERY_KEY,
+} from "@/queries/article-list-keys";
 import { tagsQueryKey } from "@/queries/tags-query";
 
 /** タグを付けるか外す記事。 */
@@ -32,7 +34,7 @@ export const refreshArticleTags = async (
   cache: ReturnType<typeof useApiCache>,
 ): Promise<void> => {
   await Promise.all([
-    cache.refresh(tagsQueryKey(), "active"),
+    cache.refresh(tagsQueryKey()),
     cache.refresh(ARTICLES_QUERY_KEY),
     cache.refresh(DRAFTS_QUERY_KEY),
   ]);

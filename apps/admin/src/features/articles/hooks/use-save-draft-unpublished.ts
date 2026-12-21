@@ -4,11 +4,11 @@ import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { unpublishArticle } from "@/features/articles/queries/article-actions";
+import { useTranslate } from "@/i18n/use-translate";
 import {
   ARTICLES_QUERY_KEY,
   DRAFTS_QUERY_KEY,
-} from "@/features/articles/queries/articles-query";
-import { useTranslate } from "@/i18n/use-translate";
+} from "@/queries/article-list-keys";
 
 type DraftsOutput = ApiOutputs["admin"]["articles"]["drafts"];
 

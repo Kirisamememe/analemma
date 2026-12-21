@@ -2,6 +2,11 @@ import { mergeImageChange } from "../logic/merge-image-change";
 import { IMAGE_NEIGHBORS_QUERY_KEY } from "../queries/image-neighbors-query";
 
 import { useApiCache } from "@/api/server-state/server-state";
+import { removeImageFromLists } from "@/features/images/queries/image-changes";
+import {
+  ARTICLES_QUERY_KEY,
+  DRAFTS_QUERY_KEY,
+} from "@/queries/article-list-keys";
 import { IMAGE_COUNTS_KEY } from "@/queries/image-counts-query";
 import {
   type AdminImage,
@@ -44,17 +49,13 @@ export const useImageCache = () => {
         await Promise.all([
           refresh(FILTERED_IMAGES_KEY, "active"),
           refresh(IMAGE_NEIGHBORS_QUERY_KEY, "active"),
+          refresh(tagsQueryKey({ excludesUnpublished: true }), "active"),
         ]);
       }
     },
     /** 無くなった画像を、読み込んだ一覧から外す。 */
-    dropFromList: async (id: string): Promise<void> => {
-      await Promise.all([
-        updatePages({ prefix: IMAGES_QUERY_KEY }, updateImagePage(id)),
-        refresh(IMAGE_COUNTS_KEY, "active"),
-        refresh(tagsQueryKey(), "active"),
-      ]);
-    },
+    dropFromList: (id: string): Promise<void> =>
+      removeImageFromLists({ refresh, updatePages }, id),
     /** 画像の詳細を、server が返した「無い」という結果に替える。 */
     replaceImage: (
       id: string,
@@ -63,8 +64,20 @@ export const useImageCache = () => {
     /** 画像の詳細を取り直す。 */
     refreshImage: (id: string, refetchType?: "all" | "active"): Promise<void> =>
       refresh(imageQueryKey(id), refetchType),
-    /** 表示している一覧を取り直す。 */
-    refreshList: (): Promise<void> => refresh(IMAGES_QUERY_KEY, "active"),
+    /** 一覧と枚数を取り直す。 */
+    refreshList: async (): Promise<void> => {
+      await Promise.all([
+        refresh(IMAGES_QUERY_KEY, "active"),
+        refresh(IMAGE_COUNTS_KEY, "active"),
+      ]);
+    },
+    /** カバーを出す記事の一覧を取り直す。 */
+    refreshArticles: async (): Promise<void> => {
+      await Promise.all([
+        refresh(ARTICLES_QUERY_KEY),
+        refresh(DRAFTS_QUERY_KEY),
+      ]);
+    },
     /** 表示している画像の前後を取り直す。 */
     refreshNeighbors: (): Promise<void> =>
       refresh(IMAGE_NEIGHBORS_QUERY_KEY, "active"),

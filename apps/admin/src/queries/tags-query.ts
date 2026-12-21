@@ -1,6 +1,5 @@
 import type { ApiClient, ApiOutputs } from "@/api/api-types";
 import { callApi } from "@/api/call-api";
-import type { useApiCache } from "@/api/server-state/server-state";
 import type { ImageScope } from "@/queries/images-query";
 
 /** 固定タグかどうかと、画像の使用枚数を持つタグ。 */
@@ -22,11 +21,3 @@ export const loadTags = (api: ApiClient, scope: ImageScope = {}) =>
 /** 普通のタグを作成する。 */
 export const createTag = (api: ApiClient, name: string) =>
   callApi(api.admin.tags.create({ name }), ["NAME_TAKEN"]);
-
-/** タグの編集をタグ一覧・画像の取得結果に反映する。 */
-export const invalidateTags = async (cache: ReturnType<typeof useApiCache>) => {
-  await Promise.all([
-    cache.refresh(tagsQueryKey(), "active"),
-    cache.refresh(["admin", "images"], "active"),
-  ]);
-};

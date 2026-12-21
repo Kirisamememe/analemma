@@ -3,9 +3,9 @@ import { useToast } from "@analemma/ui/primitives/overlays";
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { newSlugSuffix } from "@/features/articles/new-slug-suffix";
-import { DRAFTS_QUERY_KEY } from "@/features/articles/queries/articles-query";
 import { createNewArticle } from "@/features/articles/queries/create-new-article";
 import { useTranslate } from "@/i18n/use-translate";
+import { DRAFTS_QUERY_KEY } from "@/queries/article-list-keys";
 
 const CREATE_FAILED_TOAST_ID = "article-create"; // 記事を書くボタンは1つで、対象の記事を持たない
 
