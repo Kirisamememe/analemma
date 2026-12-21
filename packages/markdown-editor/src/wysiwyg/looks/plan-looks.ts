@@ -3,6 +3,7 @@ import type { EditorState } from "@codemirror/state";
 
 import { type Definitions, linkTarget } from "@analemma/markdown-parser/syntax";
 
+import type { Span } from "../../span";
 import { blockLinesFor } from "../blocks/block-lines";
 import type { DirectiveDrawing } from "../figures/directive-drawings";
 import { blankLooks } from "./blank-looks";
@@ -10,7 +11,7 @@ import { blockLooks } from "./block-looks";
 import { inlineLooks } from "./inline-looks";
 import { listLooksFor } from "./list-looks";
 import type { Look } from "./look";
-import { type Planning, selectionTouches, type Span } from "./planning";
+import { type Planning, selectionTouches } from "./planning";
 
 /** `planLooks` に渡すもの。 */
 export type LookRequest = {

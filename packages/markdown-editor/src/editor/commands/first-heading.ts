@@ -6,7 +6,7 @@ import type {
 } from "@codemirror/state";
 import type { SyntaxNode } from "@lezer/common";
 
-import type { Span } from "../../wysiwyg/looks/planning";
+import type { Span } from "../../span";
 import { wholeSyntaxTree } from "../markdown-language";
 import { escapedHeading, plainHeading } from "./heading-text";
 

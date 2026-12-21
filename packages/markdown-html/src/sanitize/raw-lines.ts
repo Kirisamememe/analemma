@@ -125,15 +125,12 @@ const splitContent = (
     return [node];
   }
 
-  const children = node.children.flatMap((child) =>
-    splitContent(child, source),
-  );
-
-  if (node.tagName === "pre") {
-    children.unshift({ type: "text", value: "\n" });
-  }
-
-  return [{ ...node, children }];
+  return [
+    {
+      ...node,
+      children: node.children.flatMap((child) => splitContent(child, source)),
+    },
+  ];
 };
 
 /** 本文の HTML を、1行ずつに分け、本文の文字列の中の位置を付け直す。 */

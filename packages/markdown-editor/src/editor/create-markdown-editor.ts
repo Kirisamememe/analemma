@@ -31,7 +31,7 @@ import { wysiwygFigures } from "../wysiwyg/figures/figure-blocks";
 import { wysiwygTables } from "../wysiwyg/tables/table-blocks";
 import { wysiwygLooks } from "../wysiwyg/wysiwyg-looks";
 import { wysiwygTheme } from "../wysiwyg/wysiwyg-theme";
-import { blockInsertion } from "./block-insertion";
+import { blockInsertion } from "./commands/block-insertion";
 import { firstHeadingChange, firstHeadingText } from "./commands/first-heading";
 import { formatToggle, type InlineFormat } from "./commands/format-toggle";
 import { type HeadingLevel, headingChange } from "./commands/heading-change";

@@ -198,6 +198,12 @@ describe("変えない行", () => {
     expect(toggled("| a | b |\n| - | - |\n| c‸ | d |", "bullet")).toBeNull();
   });
 
+  test("HTML の中は、変えない", () => {
+    expect(toggled("<div>\na‸\n</div>", "bullet")).toBeNull();
+    expect(toggled("<!--\na‸\n-->", "bullet")).toBeNull();
+    expect(toggled("<?x\na‸\n?>", "bullet")).toBeNull();
+  });
+
   test("段落とコードブロックをまたぐと、段落だけを変える", () => {
     expect(toggled("«a\n\n```\nb\n```»", "bullet")).toBe(
       "- «a\n\n```\nb\n```»",

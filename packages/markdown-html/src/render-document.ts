@@ -1,5 +1,6 @@
-import type { ElementContent, Root, RootContent } from "hast";
-import { toHast } from "mdast-util-to-hast";
+import type { Element, ElementContent, Root, RootContent } from "hast";
+import type { Code } from "mdast";
+import { type State, defaultHandlers, toHast } from "mdast-util-to-hast";
 
 import type {
   MarkdownDocument,
@@ -75,6 +76,13 @@ const distinct = (issues: readonly MarkdownIssue[]): MarkdownIssue[] => [
   ).values(),
 ];
 
+/** コードブロックを、本文の先頭の改行が消えない `pre` にする。 */
+const codeBlock = (state: State, node: Code): Element => {
+  const pre = defaultHandlers.code(state, node);
+
+  return { ...pre, children: [{ type: "text", value: "\n" }, ...pre.children] };
+};
+
 const fillNode = (
   node: RootContent,
   context: FillContext,
@@ -144,6 +152,7 @@ export const renderDocument = ({
         : (footnote, reference) => back(footnote + 1, reference),
     footnoteLabel: footnotes.heading,
     handlers: {
+      code: codeBlock,
       leafDirective: createPlaceholderHandler(registry, definitions),
     },
   });

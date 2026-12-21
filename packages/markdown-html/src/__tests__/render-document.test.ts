@@ -96,6 +96,14 @@ describe("Markdown の記法", () => {
     );
   });
 
+  test("脚注の中のコードフェンスの直後の空行も、コード本文に残すこと", () => {
+    expect(
+      render("本文[^a]\n\n[^a]: 脚注\n\n    ~~~ts\n\n    x\n    ~~~").html,
+    ).toContain(
+      '<pre data-language="ts"><code class="language-ts">\nx\n</code></pre>',
+    );
+  });
+
   test("表のそろえ方を、セルの属性に残すこと", () => {
     expect(render("| 名前 | 値 |\n| :--- | ---: |\n| a | 1 |").html).toContain(
       '<td align="right">1</td>',

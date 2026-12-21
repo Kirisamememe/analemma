@@ -1,8 +1,8 @@
 import { Text } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
+import type { Span } from "../../../span";
 import { lookRanges } from "../look-ranges";
-import type { Span } from "../planning";
 
 /** 試す本文と、描いている行。 */
 type Scene = {

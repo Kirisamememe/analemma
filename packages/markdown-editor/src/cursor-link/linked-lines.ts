@@ -1,6 +1,6 @@
 import { type EditorState, StateEffect, StateField } from "@codemirror/state";
 
-import type { Span } from "../wysiwyg/looks/planning";
+import type { Span } from "../span";
 
 /** もう片方のエディタで選択している行の範囲を、状態に書く effect。 */
 export const setLinkedLines = StateEffect.define<Span | undefined>();

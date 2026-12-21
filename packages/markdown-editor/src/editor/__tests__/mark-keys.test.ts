@@ -104,6 +104,11 @@ describe("箇条書きの Enter", () => {
     expect(entered("- ```ts|\n  x\n  ```")).toBe(undefined);
     expect(entered("段落|")).toBe(undefined);
   });
+
+  test("HTML の中では、何もしないこと", () => {
+    expect(entered("- <div>|\n  x\n  </div>")).toBe(undefined);
+    expect(entered("- <?x|\n  y\n  ?>")).toBe(undefined);
+  });
 });
 
 describe("引用の Enter", () => {
@@ -201,6 +206,7 @@ describe("記号を消す Backspace", () => {
     expect(deleted(">  |a")).toBe(undefined);
     expect(deleted("> - a\n>   |b")).toBe(undefined);
     expect(deleted("> ```\n> |x\n> ```")).toBe(undefined);
+    expect(deleted("> <?x\n> |y\n> ?>")).toBe(undefined);
     expect(deleted("|段落")).toBe(undefined);
   });
 });

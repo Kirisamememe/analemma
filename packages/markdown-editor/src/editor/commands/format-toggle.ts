@@ -6,9 +6,9 @@ import {
 } from "@codemirror/state";
 import type { SyntaxNode, Tree } from "@lezer/common";
 
-import type { Span } from "../../wysiwyg/looks/planning";
-import { wholeSyntaxTree } from "../markdown-language";
-import { commandSpec, LITERAL_BLOCKS } from "./command-spec";
+import type { Span } from "../../span";
+import { LITERAL_BLOCKS, wholeSyntaxTree } from "../markdown-language";
+import { commandSpec } from "./command-spec";
 
 /** 行内の書式。 */
 export type InlineFormat = "strong" | "emphasis" | "strikethrough" | "code";

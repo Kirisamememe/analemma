@@ -6,7 +6,7 @@ import type {
 } from "@codemirror/state";
 import type { SyntaxNode, Tree } from "@lezer/common";
 
-import type { Span } from "../../wysiwyg/looks/planning";
+import type { Span } from "../../span";
 import { bodyShift } from "../lists/list-indent";
 import { columnOf, contentColumn, markStart } from "../lists/list-items";
 import { wholeSyntaxTree } from "../markdown-language";

@@ -55,9 +55,6 @@ type RevertedTree = {
   readonly issues: readonly MarkdownIssue[];
 };
 
-const LINE_END = /[\n\r]/v;
-const CLOSING_FENCE = /:{3,}[\t ]*$/v;
-
 const isCarrier = (node: Root["children"][number]): node is Carrier =>
   node.type === "blockquote" ||
   node.type === "containerDirective" ||
@@ -77,17 +74,22 @@ const kept = <Node>(node: Node): Reverted<Node> => ({
 });
 
 const faultsOf = (
-  node: LeafDirective,
+  node: ContainerDirective | LeafDirective,
   { definitions }: Context,
 ): readonly DirectiveFault[] => {
   const definition = definitions.get(node.name);
 
-  return definition === undefined
-    ? [{ code: UNKNOWN_DIRECTIVE, values: { name: node.name } }]
-    : (definition.check?.(toDirectiveUse(node)) ?? []);
+  if (node.type === "containerDirective" || definition === undefined) {
+    return [{ code: UNKNOWN_DIRECTIVE, values: { name: node.name } }];
+  }
+
+  return definition.check?.(toDirectiveUse(node)) ?? [];
 };
 
-const revertLeaf = (node: LeafDirective, context: Context): Reverted<Flow> => {
+const revertDirective = (
+  node: ContainerDirective | LeafDirective,
+  context: Context,
+): Reverted<Flow> => {
   const { position } = node;
   const start = position?.start.offset;
   const end = position?.end.offset;
@@ -113,72 +115,6 @@ const revertLeaf = (node: LeafDirective, context: Context): Reverted<Flow> => {
   };
 };
 
-const revertContainer = (
-  node: ContainerDirective,
-  context: Context,
-): Reverted<Flow> => {
-  const { position } = node;
-  const start = position?.start.offset;
-  const end = position?.end.offset;
-
-  if (position === undefined || start === undefined || end === undefined) {
-    return kept(node);
-  }
-
-  const whole = context.source.slice(start, end);
-  const lineEnd = whole.search(LINE_END);
-  const openingLength = lineEnd === -1 ? whole.length : lineEnd;
-  const openingEnd = start + openingLength;
-
-  const body = node.children.filter(
-    (child) =>
-      !(child.type === "paragraph" && child.data?.directiveLabel === true),
-  );
-
-  const bodyEnd = body.at(-1)?.position?.end.offset ?? openingEnd;
-
-  const closing =
-    CLOSING_FENCE.exec(context.source.slice(bodyEnd, end))?.[0] ?? "";
-
-  const inner = revertInFlow(body, context);
-
-  const opening = literal(whole.slice(0, openingLength), {
-    start: position.start,
-    end: {
-      line: position.start.line,
-      column: position.start.column + openingLength,
-      offset: openingEnd,
-    },
-  });
-
-  const closingNodes =
-    closing === ""
-      ? []
-      : [
-          literal(closing, {
-            start: {
-              line: position.end.line,
-              column: position.end.column - closing.length,
-              offset: end - closing.length,
-            },
-            end: position.end,
-          }),
-        ];
-
-  return {
-    nodes: [opening, ...inner.nodes, ...closingNodes],
-    issues: [
-      {
-        code: UNKNOWN_DIRECTIVE,
-        start,
-        end: openingEnd,
-        values: { name: node.name },
-      },
-      ...inner.issues,
-    ],
-  };
-};
-
 const revertInList = (node: List, context: Context): Reverted<Flow> => {
   const items = node.children.map((item) => ({
     item,
@@ -200,12 +136,8 @@ const revertInList = (node: List, context: Context): Reverted<Flow> => {
 };
 
 const revertInCarrier = (node: Carrier, context: Context): Reverted<Flow> => {
-  if (node.type === "leafDirective") {
-    return revertLeaf(node, context);
-  }
-
-  if (node.type === "containerDirective") {
-    return revertContainer(node, context);
+  if (node.type === "leafDirective" || node.type === "containerDirective") {
+    return revertDirective(node, context);
   }
 
   if (node.type === "list") {

@@ -6,7 +6,6 @@ import {
 
 import type { BlockContext } from "../blocks/block-context";
 import { cellRuns, type Run } from "./table-runs";
-import { readTable, type TableRow, type TableShape } from "./table-shape";
 
 /** 表を描く元になるもの。 */
 export type TableMaterial = {
@@ -18,22 +17,28 @@ export type TableMaterial = {
   readonly names: Definitions;
 };
 
+/** 表の列の寄せ方。 */
+export type Align = "center" | "left" | "none" | "right";
+
+/** 表の1行の、列の数にそろえたセルの中身。 */
+export type RowCells = readonly (readonly Run[])[];
+
 /** 表を描く材料。 */
 export type Drawing = {
   /** 表の記法。 */
   readonly source: string;
-  /** 表の形。 */
-  readonly shape: TableShape;
-  /** 行の開始位置から引く、列ごとの中身。 */
-  readonly cells: ReadonlyMap<number, readonly Run[][]>;
+  /** 列の寄せ方。 */
+  readonly aligns: readonly Align[];
+  /** 見出しの行から順に並べた行。 */
+  readonly rows: readonly RowCells[];
 };
 
 /** 描く行。 */
 export type RowDrawing = {
   /** 表を描く材料。 */
   readonly drawing: Drawing;
-  /** 描く行。 */
-  readonly row: TableRow;
+  /** 描く行のセルの中身。 */
+  readonly row: RowCells;
   /** 行の記法。 */
   readonly line: string;
 };
@@ -79,24 +84,22 @@ export const drawingOf = ({
     .parseFragment(source, names.links)
     .topNode.getChild("Table");
 
-  const shape = readTable(source, table);
-
-  if (table === null || shape === undefined) {
+  if (table === null) {
     return undefined;
   }
 
   const content = tableContent(table, { source, names });
-  const cells = new Map<number, Run[][]>();
+  const aligns = content.align ?? [];
 
-  for (const [index, row] of [shape.header, ...shape.rows].entries()) {
-    const values = content.children[index]?.children ?? [];
-    cells.set(
-      row.from,
-      values.map((cell) => cellRuns(cell.children, source)),
-    );
-  }
-
-  return { source, shape, cells };
+  return {
+    source,
+    aligns: aligns.map((align) => align ?? "none"),
+    rows: content.children.map(({ children }) =>
+      Array.from({ length: aligns.length }, (_, index) =>
+        cellRuns(children[index]?.children ?? [], source),
+      ),
+    ),
+  };
 };
 
 /** 表の記法を、見出しと区切りの行と、中身の行に分ける。 */
@@ -123,7 +126,7 @@ const rowOf = (
   { head, names }: BodyChange,
 ): RowDrawing | undefined => {
   const drawing = drawingOf({ source: `${head}\n${line}`, names });
-  const row = drawing?.shape.rows[0];
+  const [, row] = drawing?.rows ?? [];
 
   return drawing === undefined || row === undefined
     ? undefined

@@ -1,13 +1,8 @@
 import type { SyntaxNode } from "@lezer/common";
 
+import type { Span } from "../../span";
 import type { Look } from "../looks/look";
-import {
-  hidden,
-  lineSpan,
-  lineStarts,
-  type Planning,
-  type Span,
-} from "../looks/planning";
+import { hidden, lineSpan, lineStarts, type Planning } from "../looks/planning";
 import { figureOf } from "./figure-plan";
 
 const captionSpans = (node: SyntaxNode, image: Span): Span[] => {
