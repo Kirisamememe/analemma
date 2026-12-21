@@ -6,10 +6,6 @@ import {
   type ArticleDetail,
   articleQueryKey,
 } from "@/features/articles/queries/article-query";
-import {
-  ARTICLES_QUERY_KEY,
-  DRAFTS_QUERY_KEY,
-} from "@/features/articles/queries/articles-query";
 import { publishEditedArticle } from "@/features/articles/queries/publish-edited-article";
 import { saveDraft } from "@/features/articles/queries/save-draft";
 import { updateArticle } from "@/features/articles/queries/update-article";
@@ -18,6 +14,10 @@ import {
   type ArticleSession,
   createArticleSession,
 } from "@/features/articles/saving/create-article-session";
+import {
+  ARTICLES_QUERY_KEY,
+  DRAFTS_QUERY_KEY,
+} from "@/queries/article-list-keys";
 
 /** 編集の作業を作るときに渡す値。 */
 type SessionOptions = {

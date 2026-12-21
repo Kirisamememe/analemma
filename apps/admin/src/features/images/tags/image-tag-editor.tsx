@@ -10,7 +10,7 @@ import { useApiCache } from "@/api/server-state/server-state";
 import { useTagEdit } from "@/components/tags/hooks/use-tag-edit";
 import { TagEditor } from "@/components/tags/tag-editor";
 import { useTranslate } from "@/i18n/use-translate";
-import { type AttachedTag, invalidateTags } from "@/queries/tags-query";
+import { type AttachedTag, refreshImageTags } from "@/queries/tags-query";
 
 type Target =
   | Readonly<Record<"imageId", string>>
@@ -62,7 +62,7 @@ export const ImageTagEditor = ({
 
       return changed._tag === "Failed" ? "imageTagEditor.gone" : undefined;
     },
-    refresh: () => invalidateTags(cache),
+    refresh: () => refreshImageTags(cache),
   });
 
   const change = (tag: AttachedTag, assigned: boolean): void => {

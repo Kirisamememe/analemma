@@ -11,17 +11,14 @@ import {
   filterAndSortArticles,
   isArticleFiltered,
 } from "./logic/article-filter";
-import {
-  ARTICLES_QUERY_KEY,
-  type ArticleSummary,
-  loadArticles,
-} from "./queries/articles-query";
+import { type ArticleSummary, loadArticles } from "./queries/articles-query";
 import { ArticleList } from "./ui/article-list";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { QueryContent } from "@/components/query-content";
 import { useTranslate } from "@/i18n/use-translate";
+import { ARTICLES_QUERY_KEY } from "@/queries/article-list-keys";
 import { loadTags, type Tag, tagsQueryKey } from "@/queries/tags-query";
 
 const NO_ARTICLES: readonly ArticleSummary[] = [];

@@ -18,6 +18,7 @@ import { useLeaveConfirmation } from "@/api/use-leave-confirmation";
 import { checkAfterSubmit, useAppForm } from "@/components/forms";
 import { type MessageKey, useTranslate } from "@/i18n/use-translate";
 import { imageQueryKey, type LoadedImage } from "@/queries/image-query";
+import { removeImageFromLists } from "@/queries/image-removal";
 import {
   FILTERED_IMAGES_KEY,
   IMAGES_QUERY_KEY,
@@ -71,7 +72,7 @@ export const useEditImage = ({ image, onClose }: EditImageDialogProps) => {
               : current,
           ),
           updatePages(
-            IMAGES_QUERY_KEY,
+            { prefix: IMAGES_QUERY_KEY },
             updateImagePage(result.image.id, apply),
           ),
           refresh(FILTERED_IMAGES_KEY, "active"),
@@ -90,7 +91,7 @@ export const useEditImage = ({ image, onClose }: EditImageDialogProps) => {
         onClose();
         await Promise.all([
           refresh(imageQueryKey(id)),
-          updatePages({ prefix: IMAGES_QUERY_KEY }, updateImagePage(id)),
+          removeImageFromLists({ refresh, updatePages }, id),
         ]);
       }
     },

@@ -21,12 +21,13 @@ import {
   type UploadText,
 } from "@/features/images/upload/queries/save-upload-metadata";
 import { imageQueryKey, type LoadedImage } from "@/queries/image-query";
+import { removeImageFromLists } from "@/queries/image-removal";
 import {
   FILTERED_IMAGES_KEY,
   IMAGES_QUERY_KEY,
   updateImagePage,
 } from "@/queries/images-query";
-import { invalidateTags } from "@/queries/tags-query";
+import { refreshImageTags } from "@/queries/tags-query";
 
 const EMPTY: UploadMetadata = { title: "", description: "", tags: [] };
 const FIELDS = ["title", "description"] as const;
@@ -164,7 +165,7 @@ export const useUploadMetadata = (
   const saving = useApiMutation({
     send: (item: Save) => saveUploadMetadata(api, { ...item, isActive }),
     onSuccess: async (result, item) => {
-      if (item.tagChanges.size > 0) await invalidateTags(cache);
+      if (item.tagChanges.size > 0) await refreshImageTags(cache);
 
       if (result._tag === "Stopped") return;
 
@@ -181,10 +182,7 @@ export const useUploadMetadata = (
         fail(item.id, "gone");
         await Promise.all([
           refresh(detail),
-          updatePages(
-            { prefix: IMAGES_QUERY_KEY },
-            updateImagePage(item.imageId),
-          ),
+          removeImageFromLists(cache, item.imageId),
         ]);
 
         return;
@@ -199,7 +197,10 @@ export const useUploadMetadata = (
               ? { ...current, data: apply(current.data) }
               : current,
           ),
-          updatePages(IMAGES_QUERY_KEY, updateImagePage(item.imageId, apply)),
+          updatePages(
+            { prefix: IMAGES_QUERY_KEY },
+            updateImagePage(item.imageId, apply),
+          ),
           refresh(FILTERED_IMAGES_KEY, "active"),
         ]);
       }
@@ -229,7 +230,7 @@ export const useUploadMetadata = (
     onError: (item) => {
       rememberAttempt(item);
 
-      if (item.tagChanges.size > 0) void invalidateTags(cache);
+      if (item.tagChanges.size > 0) void refreshImageTags(cache);
 
       fail(item.id, "failed");
       void refresh(imageQueryKey(item.imageId), "active");

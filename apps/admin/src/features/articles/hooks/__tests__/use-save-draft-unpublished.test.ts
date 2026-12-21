@@ -6,11 +6,13 @@ import { useSaveDraftUnpublished } from "../use-save-draft-unpublished";
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import {
-  ARTICLES_QUERY_KEY,
-  DRAFTS_QUERY_KEY,
   loadArticles,
   loadDrafts,
 } from "@/features/articles/queries/articles-query";
+import {
+  ARTICLES_QUERY_KEY,
+  DRAFTS_QUERY_KEY,
+} from "@/queries/article-list-keys";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";

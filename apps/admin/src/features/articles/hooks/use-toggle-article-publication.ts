@@ -8,8 +8,8 @@ import {
   type PublicationResult,
   unpublishArticle,
 } from "@/features/articles/queries/article-actions";
-import { ARTICLES_QUERY_KEY } from "@/features/articles/queries/articles-query";
 import { useTranslate } from "@/i18n/use-translate";
+import { ARTICLES_QUERY_KEY } from "@/queries/article-list-keys";
 
 type ArticlesOutput = ApiOutputs["admin"]["articles"]["list"];
 

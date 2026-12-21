@@ -12,12 +12,10 @@ import {
   articleQueryKey,
   loadArticle,
 } from "@/features/articles/queries/article-query";
-import {
-  DRAFTS_QUERY_KEY,
-  loadDrafts,
-} from "@/features/articles/queries/articles-query";
+import { loadDrafts } from "@/features/articles/queries/articles-query";
 import { articleBackup } from "@/features/articles/saving/article-backup";
 import { openLocalDatabase } from "@/local-store/local-database";
+import { DRAFTS_QUERY_KEY } from "@/queries/article-list-keys";
 import { createTestApp } from "@/testing/create-test-app";
 import {
   type FakeArticleSeed,

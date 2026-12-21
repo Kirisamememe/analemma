@@ -6,12 +6,12 @@ import {
   toProblemMessages,
   toUpdateProblems,
 } from "@/features/articles/logic/update-problems";
+import type { ArticleSession } from "@/features/articles/saving/create-article-session";
+import { useTranslate } from "@/i18n/use-translate";
 import {
   ARTICLES_QUERY_KEY,
   DRAFTS_QUERY_KEY,
-} from "@/features/articles/queries/articles-query";
-import type { ArticleSession } from "@/features/articles/saving/create-article-session";
-import { useTranslate } from "@/i18n/use-translate";
+} from "@/queries/article-list-keys";
 
 /** 公開する記事と、書きかけを持つもの。 */
 export type PublishTarget = {
@@ -47,12 +47,19 @@ export const useArticlePublish = ({
     toast.show({ id: FAILURE_TOAST_ID, tone: "danger", message });
   };
 
+  const refreshLists = (): void => {
+    void refresh(ARTICLES_QUERY_KEY);
+    void refresh(DRAFTS_QUERY_KEY);
+  };
+
   const publication = useApiMutation({
     send: session.publish,
     onSuccess: (outcome) => {
+      if (outcome._tag === "Published" || outcome._tag === "NotFound") {
+        refreshLists();
+      }
+
       if (outcome._tag === "Published") {
-        void refresh(ARTICLES_QUERY_KEY);
-        void refresh(DRAFTS_QUERY_KEY);
         toast.show({
           tone: "success",
           message: t("articles.publishDone", { title }),
@@ -75,6 +82,7 @@ export const useArticlePublish = ({
       problems.replace(toProblemMessages(refused, t));
     },
     onError: () => {
+      refreshLists(); // 公開できてから応答だけが失敗したときも、一覧を合わせる
       fail(t("articles.publicationFailed", { title }));
     },
   });
