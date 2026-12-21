@@ -2,6 +2,10 @@
 
 管理画面の共通の枠(`AppShell`・`SideNav`・`NavDrawer`・`NavLink`・`NavButton`・`NavSelect`・`BackLink`・`ContentContainer`・`PageContainer`・`PageTransition`・`AppLogo`)を置く。
 
+## ナビと本文
+
+- 広い画面では、`surface-sunken` の地にナビを置き、隣の `surface` の本文を角丸・影・半透明の縁で浮かせる。本文は document と一緒に scroll し、ナビは sticky で残して中だけ scroll できるようにする。狭い画面では sticky の帯の下に全幅の本文を置き、ナビは左の全高の drawer に収める。drawer の見出しは広い画面のナビと同じ左端に置き、閉じるボタンは右端に置く(ユーザーが決めた)。狭い画面では、focus した要素と ring が帯に隠れないよう、document の scroll-padding-top に帯の高さと ring の幅・offset を足した分を取る。ナビの各行(`NavLink`・`NavButton`・`NavSelect`)の設計は、下の「ナビの項目」に置く。
+
 ## ナビの項目(`ui/nav/`)
 
 - **管理画面側へ置く理由**:`NavLink`・`NavButton`・`NavSelect` は管理画面のサイドナビ専用の形(`surface-sunken` 上で現在地を浮かせた行、必須アイコン、下段の言語・配色選択など)を持つため、`packages/ui` の汎用部品(`Link`・`Pressable`・`Spinner`・`SelectRoot`・`SelectValue`・`ListBoxPopover`)の上に管理画面側で組む。
@@ -24,6 +28,10 @@
 
 - 記事の編集の画面のように、中身が自分でスクロールする画面は、`AppShell` の `fill` で、本文の領域を画面の高さに収め、上下左右の余白を外す。ページ全体をスクロールさせると、エディタのツールバーと保存の状態が本文と一緒に流れるため。
 - `fill` にするかは、route の `staticData` の `fillsScreen` で、画面ごとに決める。サインイン後の枠(`SignedInLayout`)は、移り終えた画面の値を読む。枠のほかの部分は同じなので、別の部品に分けない。
+
+## 画面が浮かび上がる動き(`PageTransition`)
+
+- opacity と 20px の上昇を、300ms の ease-out で動かす(ユーザーが決めた)。Dialog と同じ `--ease-standard` の 200ms では、出た瞬間にほぼ見えてしまい、不自然だった(ユーザーが見つけた)。終わった後に位置を残さない(`animation-fill-mode` を付けない。`translate` が残ると、中の要素の重ね順と `position: fixed` の基準が変わる)。
 
 ## container query の基準と段
 
