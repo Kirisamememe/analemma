@@ -306,4 +306,26 @@ describe("createQueryClient", () => {
 
     expect(fetched).toBe(1);
   });
+
+  test("開いている画面の取得を、つなぎ直しても取り直さない", async () => {
+    const queryClient = createQueryClient(countCalls());
+    let fetched = 0;
+
+    const close = new QueryObserver(queryClient, {
+      queryKey: ["kinds"],
+      queryFn: () => {
+        fetched += 1;
+
+        return Promise.resolve("種類");
+      },
+    }).subscribe(() => undefined);
+
+    await nextTick();
+    onlineManager.setOnline(false);
+    onlineManager.setOnline(true);
+    await nextTick();
+
+    expect(fetched).toBe(1);
+    close();
+  });
 });
