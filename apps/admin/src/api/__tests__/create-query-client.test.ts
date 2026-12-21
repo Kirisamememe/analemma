@@ -311,6 +311,8 @@ describe("createQueryClient", () => {
     const queryClient = createQueryClient(countCalls());
     let fetched = 0;
 
+    queryClient.mount(); // 通信の状態の変化を、画面と同じように受け取る
+
     const close = new QueryObserver(queryClient, {
       queryKey: ["kinds"],
       queryFn: () => {
@@ -327,5 +329,6 @@ describe("createQueryClient", () => {
 
     expect(fetched).toBe(1);
     close();
+    queryClient.unmount();
   });
 });

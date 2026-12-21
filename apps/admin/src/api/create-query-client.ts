@@ -97,6 +97,7 @@ export const createQueryClient = ({
       queries: {
         gcTime: 0, // 見る画面のデータだけ、`app/view-data.ts` で残す
         refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
         networkMode: "always",
         retry: (failures, error) =>
           !isUnauthorized(error) && failures < MAX_RETRIES,
