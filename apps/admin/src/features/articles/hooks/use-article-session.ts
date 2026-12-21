@@ -61,13 +61,15 @@ export const useArticleSession = (
           seen,
         }),
       updateArticle: async (content, baseUpdatedAt) => {
+        void refresh(ARTICLES_QUERY_KEY, "active"); // 応答の前に一覧へ戻ったときも、書き換える前の記事を出さない
+
         const result = await updateArticle(api, {
           id,
           ...content,
           baseUpdatedAt,
         });
 
-        if (result._tag === "Saved") void refresh(ARTICLES_QUERY_KEY); // 一覧へ戻ったときに、書き換える前の記事を出さない
+        if (result._tag === "Saved") void refresh(ARTICLES_QUERY_KEY);
 
         return result;
       },
@@ -78,6 +80,9 @@ export const useArticleSession = (
         void refresh(articleQueryKey(id));
       },
       onStale,
+      onDraftChange: () => {
+        void refresh(DRAFTS_QUERY_KEY, "active"); // 保存を待つ間に一覧へ戻ったときも、書き換える前の下書きを出さない
+      },
       onRelease: (saving) => {
         void trackLeavingSave(api, saving);
       },

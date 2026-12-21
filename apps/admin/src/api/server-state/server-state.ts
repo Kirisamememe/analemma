@@ -11,18 +11,17 @@ import type { ApiCache, PageKey, PageUpdate } from "./api-cache";
 
 import { isUnauthorized } from "@/api/api-errors";
 
-type RefreshErrorPolicy = "fail" | "keep" | "keepWithRetry";
-
 type QueryOptions<Data> = {
   /** query のキー。 */
   readonly key: readonly unknown[];
   /** データを取得する関数。 */
   readonly load: (() => Promise<Data>) | undefined;
-  /** 取得結果をキャッシュして使い回す期間(ミリ秒)。 */
-  readonly staleTime?: number;
-  /** 更新に失敗したときの、取得済みの値の扱い。 */
-  readonly onRefreshError?: RefreshErrorPolicy;
+  /** 取り直しに失敗したときに、取得済みのデータを返すか。 */
+  readonly keepsDataOnRefreshError?: boolean;
 };
+
+/** 取り直しに失敗しても前のデータを出す一覧であることを、query の既定の `meta` に示す名前。 */
+export const LIST_META = "isList";
 
 /** 失敗した取得をやり直す操作と状態。 */
 export type QueryRetry = {
@@ -44,8 +43,6 @@ export type ApiQueryResult<Data> =
       readonly _tag: "Loaded";
       /** 取得したデータ。 */
       readonly data: Data;
-      /** 前のデータを表示したまま、失敗した更新をやり直す操作。 */
-      readonly refreshFailure?: QueryRetry;
     };
 
 type MutationOptions<Input, Data> = {
@@ -78,40 +75,35 @@ type MutationResult<Input, Data> = {
 export const useApiQuery = <Data>({
   key,
   load,
-  staleTime,
-  onRefreshError = "fail",
+  keepsDataOnRefreshError = false,
 }: QueryOptions<Data>): ApiQueryResult<Data> => {
+  const client = useQueryClient();
+
   const query = useQuery<Data>({
     queryKey: key,
     queryFn: load ?? skipToken,
-    ...(load === undefined || staleTime === undefined
-      ? {}
-      : { staleTime, gcTime: Infinity }),
   });
 
   if (query.isPending && query.errorUpdateCount === 0) {
     return { _tag: "Loading" };
   }
 
+  const keepsData = (): boolean =>
+    keepsDataOnRefreshError ||
+    client.getQueryDefaults(key).meta?.[LIST_META] === true;
+
+  if (query.isRefetchError && !isUnauthorized(query.error) && keepsData()) {
+    return { _tag: "Loaded", data: query.data };
+  }
+
   if (query.isPending || query.isError) {
-    const retry: QueryRetry = {
+    return {
+      _tag: "Failed",
       isRetrying: query.fetchStatus !== "idle",
       retry: () => {
         void query.refetch();
       },
     };
-
-    if (query.isRefetchError && !isUnauthorized(query.error)) {
-      if (onRefreshError === "keepWithRetry") {
-        return { _tag: "Loaded", data: query.data, refreshFailure: retry };
-      }
-
-      if (onRefreshError === "keep") {
-        return { _tag: "Loaded", data: query.data };
-      }
-    }
-
-    return { _tag: "Failed", ...retry };
   }
 
   return { _tag: "Loaded", data: query.data };
@@ -190,8 +182,17 @@ export const useApiCache = (): ApiCache => {
           }
         }),
       );
-      await client.invalidateQueries(
-        { queryKey: key, refetchType },
+      await client.invalidateQueries({ queryKey: key, refetchType: "none" });
+
+      if (refetchType === "all") {
+        void client.refetchQueries(
+          { queryKey: key, type: "inactive" },
+          { cancelRefetch: false },
+        );
+      }
+
+      await client.refetchQueries(
+        { queryKey: key, type: "active" },
         { cancelRefetch: false },
       );
     },

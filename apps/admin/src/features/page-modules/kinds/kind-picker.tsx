@@ -6,11 +6,15 @@ import { Heading } from "@analemma/ui/typography";
 
 import { useKinds } from "./hooks/use-kinds";
 import { KindRefreshNotice } from "./kind-refresh-notice";
+import { KINDS_QUERY_KEY } from "./queries/kinds-query";
 
+import { useRefreshFailure } from "@/api/server-state/use-refresh-failure";
 import { useBlockingStatus } from "@/components/blocking-status";
 import { QueryContent } from "@/components/query-content";
 import { EmptyState } from "@/components/states/ui/empty-state";
 import { useTranslate } from "@/i18n/use-translate";
+
+const QUERY_KEYS = [KINDS_QUERY_KEY];
 
 /** 種類を選ぶ欄に渡す値。 */
 type Props = {
@@ -31,8 +35,7 @@ export const KindPicker = ({ onSelect }: Props): ReactNode => {
     else firstKind.current.focus();
   };
 
-  const refreshFailure =
-    query._tag === "Loaded" ? query.refreshFailure : undefined;
+  const refreshFailure = useRefreshFailure(QUERY_KEYS);
 
   return (
     <VStack gap={3}>

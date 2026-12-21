@@ -61,6 +61,8 @@ const setUp = ({
   const clock = { now: SAVED_AT };
   const left = { count: 0, backupsBefore: 0 };
   const stale = { count: 0 };
+  const draftEvents: string[] = [];
+  const sending: Partial<Record<"edit", () => void>> = {};
 
   const session = createArticleSession({
     place,
@@ -69,6 +71,8 @@ const setUp = ({
     backupSavedAt,
     saveDraft: (content, base): Promise<DraftWrite> => {
       toServer.push(content.body);
+      draftEvents.push("保存");
+      sending.edit?.();
       draftBasedOn.push(base);
 
       const tag = results.shift() ?? "Saved";
@@ -106,6 +110,9 @@ const setUp = ({
     onStale: () => {
       stale.count += 1;
     },
+    onDraftChange: () => {
+      draftEvents.push("変更");
+    },
     now: () => clock.now,
     timer: NEVER,
   });
@@ -140,6 +147,8 @@ const setUp = ({
     clock,
     left,
     stale,
+    draftEvents,
+    sending,
     disconnect,
     edit,
   };
@@ -352,6 +361,33 @@ describe("記事の書きかけの保存", () => {
     await session.flush();
 
     expect(toServer).toEqual(["離れる前の書きかけ"]);
+  });
+
+  test("下書きの変更を知らせ、保存の間に打った分は、保存できた後にもう一度知らせる", async () => {
+    const { session, draftEvents, sending, edit } = setUp({ place: "server" });
+
+    await edit("一行目");
+    expect(draftEvents).toEqual(["変更", "保存"]);
+
+    draftEvents.length = 0;
+
+    sending.edit = () => {
+      delete sending.edit;
+      session.touch();
+    };
+
+    await edit("二行目");
+    await session.flush();
+
+    expect(draftEvents).toEqual(["変更", "保存", "変更", "変更", "保存"]);
+  });
+
+  test("公開中・非公開の記事の書きかけは、下書きの変更として知らせない", async () => {
+    const { draftEvents, edit } = setUp({ place: "browser" });
+
+    await edit("一行目");
+
+    expect(draftEvents).toEqual([]);
   });
 
   test("下書きは、元にした最終更新日時を添えて送り、保存できたら次はその保存が返した日時を添える", async () => {
