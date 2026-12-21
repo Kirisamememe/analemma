@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { ImageHeading } from "./image-heading";
 import { ImageInfo } from "./image-info";
 
 import type { ApiOutputs } from "@/api/api-types";
@@ -87,13 +88,15 @@ export const ImageDetail = ({
       onSwipe={swipe}
       previous={previous}
     >
-      <ImageInfo
-        notices={notices}
+      <ImageHeading
         title={image.title}
-        description={image.description}
-        alt={image.alt}
         status={image.status}
         createdAt={image.createdAt}
+      />
+      {notices}
+      <ImageInfo
+        description={image.description}
+        alt={image.alt}
         takenAt={image.takenAt}
         takenAtOffset={image.takenAtOffset}
         camera={image.camera}
