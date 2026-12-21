@@ -38,7 +38,6 @@ export const KindPicker = ({ onSelect }: Props): ReactNode => {
     <VStack gap={3}>
       {refreshFailure !== undefined && (
         <KindRefreshNotice
-          source="list"
           refreshFailure={refreshFailure}
           onRestoreFocus={restoreFocus}
         />

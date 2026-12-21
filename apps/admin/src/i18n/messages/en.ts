@@ -23,8 +23,6 @@ export const en = {
   "pageModuleEditor.kindGone": "This kind no longer exists.",
   "pageModuleEditor.pageGone": "This page module no longer exists.",
   "pageModuleEditor.loadFailed": "Could not load the page module",
-  "pageModuleEditor.kindRefreshFailed":
-    "Could not refresh the kind definition.",
   "pageModuleEditor.kindsRefreshFailed": "Could not refresh the list of kinds.",
   "pageModuleEditor.reloadKinds": "Reload",
   "pageModuleEditor.kindsLoadFailed": "Could not load kinds",
@@ -48,8 +46,6 @@ export const en = {
     "Could not save the page module. Please try again.",
   "pageModuleEditor.invalidContent":
     "Some values could not be saved. Fix the fields marked with errors.",
-  "pageModuleEditor.updatedFields":
-    "The fields have changed. Copy your unsaved changes before reloading the page.",
   "pageModuleEditor.changedKind":
     "The kind definition may have changed. Reload the page to check the fields.",
   "pageModuleEditor.issue.type": "Enter a value.",

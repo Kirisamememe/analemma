@@ -19,8 +19,6 @@ type Props = {
   page: Pick<PageModuleSummary, "id" | "title">;
   /** 削除できたときに呼ぶ関数。 */
   onDeleted: () => void;
-  /** 確認を開いたときと閉じたときに呼ぶ関数。 */
-  onOpenChange?: (open: boolean) => void;
   /** 削除のボタンを押せないか。 */
   isDisabled?: boolean;
 };
@@ -29,7 +27,6 @@ type Props = {
 export const DeletePageModule = ({
   page,
   onDeleted,
-  onOpenChange,
   isDisabled = false,
 }: Props): ReactNode => {
   const t = useTranslate();
@@ -73,13 +70,11 @@ export const DeletePageModule = ({
   const open = (): void => {
     deleting.reset(); // 開き直したら、前の送信の結果を消す
     setIsOpen(true);
-    onOpenChange?.(true);
   };
 
   const close = (): void => {
     toast.close(failureToastId);
     setIsOpen(false);
-    onOpenChange?.(false);
   };
 
   const submit = (): void => {

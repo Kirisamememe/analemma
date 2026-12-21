@@ -25,7 +25,6 @@ export const ja = {
   "pageModuleEditor.kindGone": "この種類はもうありません。",
   "pageModuleEditor.pageGone": "このページモジュールはもうありません。",
   "pageModuleEditor.loadFailed": "ページモジュールを読み込めませんでした",
-  "pageModuleEditor.kindRefreshFailed": "種類の定義を更新できませんでした。",
   "pageModuleEditor.kindsRefreshFailed": "種類の一覧を更新できませんでした。",
   "pageModuleEditor.reloadKinds": "再読み込み",
   "pageModuleEditor.kindsLoadFailed": "種類を読み込めませんでした",
@@ -49,8 +48,6 @@ export const ja = {
     "ページモジュールを保存できませんでした。もう一度試してください。",
   "pageModuleEditor.invalidContent":
     "保存できない値があります。誤りの出た欄を直してください。",
-  "pageModuleEditor.updatedFields":
-    "項目が更新されました。入力を手元に控えてから、ページを読み込み直してください。",
   "pageModuleEditor.changedKind":
     "種類の定義が変わった可能性があります。読み込み直して項目を確認してください。",
   "pageModuleEditor.issue.type": "入力してください。",

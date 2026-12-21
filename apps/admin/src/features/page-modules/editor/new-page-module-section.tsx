@@ -81,7 +81,6 @@ export const NewPageModuleSection = ({
       <PageModuleEditor
         key={name}
         kind={kind.kind}
-        refreshFailure={kind.refreshFailure}
         picked={picked}
         onSaved={onSaved}
       />
