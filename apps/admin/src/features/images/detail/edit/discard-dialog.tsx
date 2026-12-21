@@ -1,12 +1,8 @@
-import { type ReactNode, useId } from "react";
-
-import { HStack } from "@analemma/ui/layout";
-import { Button } from "@analemma/ui/primitives/button";
-import { Dialog } from "@analemma/ui/primitives/overlays";
-import { Text } from "@analemma/ui/typography";
+import type { ReactNode } from "react";
 
 import type { ImageEditor } from "./hooks/use-edit-image";
 
+import { ConfirmDialog } from "@/components/confirm-dialog/ui/confirm-dialog";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 閉じる前と離れる前の確かめに渡す値。 */
@@ -19,7 +15,6 @@ export const DiscardDialog = ({
   discard,
 }: Props): ReactNode => {
   const t = useTranslate();
-  const descriptionId = useId();
 
   const prompt = whileSaving
     ? {
@@ -36,21 +31,15 @@ export const DiscardDialog = ({
       };
 
   return (
-    <Dialog
+    <ConfirmDialog
+      cancelLabel={prompt.stay}
+      confirmLabel={prompt.leave}
+      confirmTone={whileSaving ? "secondary" : "danger"}
+      description={prompt.description}
       isOpen={isOpen}
-      descriptionId={descriptionId}
+      onCancel={stay}
+      onConfirm={discard}
       title={prompt.title}
-      onOpenChange={(open) => {
-        if (!open) stay();
-      }}
-    >
-      <Text id={descriptionId}>{prompt.description}</Text>
-      <HStack gap={2} justify="end">
-        <Button onPress={stay}>{prompt.stay}</Button>
-        <Button tone={whileSaving ? "secondary" : "danger"} onPress={discard}>
-          {prompt.leave}
-        </Button>
-      </HStack>
-    </Dialog>
+    />
   );
 };

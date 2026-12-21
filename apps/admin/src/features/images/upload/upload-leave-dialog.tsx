@@ -1,11 +1,7 @@
-import { type ReactNode, useId } from "react";
-
-import { HStack } from "@analemma/ui/layout";
-import { Button } from "@analemma/ui/primitives/button";
-import { Dialog } from "@analemma/ui/primitives/overlays";
-import { Text } from "@analemma/ui/typography";
+import type { ReactNode } from "react";
 
 import type { LeaveConfirmation } from "@/api/use-leave-confirmation";
+import { ConfirmDialog } from "@/components/confirm-dialog/ui/confirm-dialog";
 import { useTranslate } from "@/i18n/use-translate";
 
 type Props = {
@@ -30,29 +26,21 @@ const DISCARD = {
 /** 未送信の画像や入力を残して画面を離れる前と、追加できなかった画像を残して完了する前に確かめる。 */
 export const UploadLeaveDialog = ({ leaving, discarded }: Props): ReactNode => {
   const t = useTranslate();
-  const descriptionId = useId();
   const keys = discarded === undefined ? LEAVE : DISCARD;
 
   return (
-    <Dialog
-      descriptionId={descriptionId}
-      isOpen={leaving._tag === "Asking"}
-      onOpenChange={(open) => {
-        if (!open) leaving.stay();
-      }}
-      title={t(keys.title)}
-    >
-      <Text id={descriptionId}>
-        {discarded === undefined
+    <ConfirmDialog
+      cancelLabel={t(keys.stay)}
+      confirmLabel={t(keys.leave)}
+      description={
+        discarded === undefined
           ? t("imageUpload.leaveDescription")
-          : t("imageUpload.discardDescription", { count: discarded })}
-      </Text>
-      <HStack gap={2} justify="end">
-        <Button onPress={leaving.stay}>{t(keys.stay)}</Button>
-        <Button tone="danger" onPress={leaving.leave}>
-          {t(keys.leave)}
-        </Button>
-      </HStack>
-    </Dialog>
+          : t("imageUpload.discardDescription", { count: discarded })
+      }
+      isOpen={leaving._tag === "Asking"}
+      onCancel={leaving.stay}
+      onConfirm={leaving.leave}
+      title={t(keys.title)}
+    />
   );
 };

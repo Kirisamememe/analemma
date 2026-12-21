@@ -11,6 +11,7 @@ import * as collectionsActionList from "../components/action-list/ui/action-list
 import * as collectionsTransitionItem from "../components/action-list/ui/transition-item.stories";
 import * as componentsDashedButton from "../components/actions/ui/dashed-button.stories";
 import * as componentsBlockingStatusDialog from "../components/blocking-status/ui/status-dialog.stories";
+import * as componentsConfirmDialog from "../components/confirm-dialog/ui/confirm-dialog.stories";
 import * as componentsFormFields from "../components/forms/form-fields.stories";
 import * as componentsForm from "../components/forms/form.stories";
 import * as componentsSubmitting from "../components/forms/submitting.stories";
@@ -262,6 +263,8 @@ const MODULES = {
     primitivesDialogFrame,
   "components/blocking-status/ui/status-dialog.stories.tsx":
     componentsBlockingStatusDialog,
+  "components/confirm-dialog/ui/confirm-dialog.stories.tsx":
+    componentsConfirmDialog,
   "ui/primitives/overlays/modal/modal.stories.tsx": primitivesModal,
   "ui/primitives/overlays/focus-scope.stories.tsx": primitivesFocusScope,
   "ui/primitives/overlays/overlay-layer.stories.tsx": primitivesOverlayLayer,

@@ -1,12 +1,13 @@
 import { type ReactNode, useState } from "react";
 
-import { HStack, VStack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
-import { Dialog, useToast } from "@analemma/ui/primitives/overlays";
+import { useToast } from "@analemma/ui/primitives/overlays";
 import { Heading, Text } from "@analemma/ui/typography";
 
 import { useAppContext, useGoToLogin } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
+import { ConfirmDialog } from "@/components/confirm-dialog/ui/confirm-dialog";
 import { sendLogOutAll } from "@/features/session/queries/log-out";
 import { useTranslate } from "@/i18n/use-translate";
 
@@ -36,10 +37,9 @@ export const LogOutAllSection = (): ReactNode => {
     },
   });
 
-  const changeOpen = (open: boolean): void => {
-    if (!open) toast.close(FAILURE_TOAST_ID);
-
-    setConfirming(open);
+  const cancel = (): void => {
+    toast.close(FAILURE_TOAST_ID);
+    setConfirming(false);
   };
 
   return (
@@ -54,36 +54,18 @@ export const LogOutAllSection = (): ReactNode => {
       >
         {t("sessions.logOutAll")}
       </Button>
-      <Dialog
+      <ConfirmDialog
+        confirmLabel={t("sessions.logOutAll")}
+        description={t("sessions.description")}
         isOpen={isConfirming}
         isPending={logOutAll.isPending}
-        onOpenChange={changeOpen}
+        onCancel={cancel}
+        onConfirm={() => {
+          toast.close(FAILURE_TOAST_ID);
+          logOutAll.mutate();
+        }}
         title={t("sessions.logOutAllTitle")}
-      >
-        <Text>{t("sessions.description")}</Text>
-        <HStack gap={2} justify="end">
-          <Button
-            isDisabled={logOutAll.isPending}
-            onPress={() => {
-              toast.close(FAILURE_TOAST_ID);
-              setConfirming(false);
-            }}
-          >
-            {t("passkeys.cancel")}
-          </Button>
-          <Button
-            pendingLabel={t("ui.pending")}
-            isPending={logOutAll.isPending}
-            onPress={() => {
-              toast.close(FAILURE_TOAST_ID);
-              logOutAll.mutate();
-            }}
-            tone="danger"
-          >
-            {t("sessions.logOutAll")}
-          </Button>
-        </HStack>
-      </Dialog>
+      />
     </VStack>
   );
 };
