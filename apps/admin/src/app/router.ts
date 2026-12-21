@@ -11,6 +11,8 @@ import {
   type ToastStore,
 } from "@analemma/ui/primitives/overlays";
 
+import { keepViewData } from "./view-data";
+
 import type { ApiClient } from "@/api/api-types";
 import { createQueryClient } from "@/api/create-query-client";
 import type { AuthGate } from "@/features/auth/create-auth-gate";
@@ -19,9 +21,7 @@ import {
   toLoginSearch,
 } from "@/features/auth/logic/login-search";
 import type { Authenticator } from "@/features/auth/webauthn";
-import { PAGE_MODULE_KINDS_KEY } from "@/features/page-modules/kinds/queries/kinds-query";
 import type { LocalDatabase } from "@/local-store/local-database";
-import { IMAGES_QUERY_KEY } from "@/queries/images-query";
 import { ArticlesPage } from "@/routes/articles/articles-page";
 import { EditArticlePage } from "@/routes/articles/edit-article-page";
 import { articleSearch } from "@/routes/articles/logic/article-search";
@@ -128,9 +128,6 @@ const homeRoute = createRoute({
 const pageModulesTab = createRoute({
   getParentRoute: () => signedInRoute,
   path: "/page-modules",
-  onLeave: ({ context }) => {
-    context.queryClient.removeQueries({ queryKey: PAGE_MODULE_KINDS_KEY });
-  },
 });
 
 const pageModulesRoute = createRoute({
@@ -292,15 +289,13 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
     toastStore,
   });
 
-  queryClient.setQueryDefaults(IMAGES_QUERY_KEY, {
-    staleTime: Infinity,
-    refetchOnMount: (query) =>
-      query.state.status !== "error" ||
-      query.state.fetchMeta?.fetchMore?.direction !== "forward",
-    gcTime: Infinity,
-  });
+  const viewData = keepViewData(queryClient);
+
   router.subscribe("onBeforeNavigate", ({ fromLocation, toLocation }) => {
     const target = normalizePathname(toLocation.pathname);
+
+    if (inImages(target)) viewData.enterImages();
+    else viewData.leaveImages();
 
     if (
       fromLocation !== undefined &&
@@ -334,7 +329,6 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
 
     if (inImages(fromPath) && !inImages(toPath)) {
       delete imageListPosition.current;
-      queryClient.removeQueries({ queryKey: IMAGES_QUERY_KEY });
     }
   });
 

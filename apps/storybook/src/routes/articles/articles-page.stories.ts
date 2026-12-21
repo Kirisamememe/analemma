@@ -198,3 +198,31 @@ export const DraftsFailed: Story = {
     }),
   },
 };
+
+const later = async <Reply>(reply: Reply): Promise<Reply> => {
+  await new Promise((resolve) => {
+    setTimeout(resolve, 1500);
+  });
+
+  return reply;
+};
+
+/** ナビでほかの画面へ移って戻り、取得済みの一覧の表示と裏での取り直しを試す画面。 */
+export const SlowServer: Story = {
+  args: {
+    /** 一覧とタグの応答に1.5秒かかる server。 */
+    createRoutes: () => {
+      const { routes } = createArticleRoutes({
+        articles: [...DRAFTS, ...ARTICLES],
+        pinned: PINNED,
+      });
+
+      return {
+        ...routes,
+        "admin/articles/list": () => later(routes["admin/articles/list"]()),
+        "admin/articles/drafts": () => later(routes["admin/articles/drafts"]()),
+        "admin/tags/list": () => later(routes["admin/tags/list"]()),
+      };
+    },
+  },
+};

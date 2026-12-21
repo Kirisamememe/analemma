@@ -46,7 +46,7 @@ export const EditArticleSection = ({
   const query = useApiQuery({
     key: articleQueryKey(id),
     load: () => loadArticle(api, id),
-    onRefreshError: "keep", // 下書きでなくなって取り直すのに失敗しても、書いている途中のエディタを閉じない
+    keepsDataOnRefreshError: true, // 下書きでなくなって取り直すのに失敗しても、書いている途中のエディタを閉じない
   });
 
   const backup = useArticleBackup(id);

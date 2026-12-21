@@ -6,9 +6,12 @@ import { callApi } from "@/api/call-api";
 /** 管理用 API が返す、1つの画像。 */
 export type AdminImage = ApiOutputs["admin"]["images"]["get"];
 
+/** 画像の query のキーの頭。 */
+export const IMAGE_QUERY_KEY = ["admin", "images", "get"] as const;
+
 /** 画像の、query のキー。 */
 export const imageQueryKey = (id: string | null) =>
-  ["admin", "images", "get", id?.toLowerCase() ?? null] as const;
+  [...IMAGE_QUERY_KEY, id?.toLowerCase() ?? null] as const;
 
 /** 変換中の画像の取り直しの、query のキー。 */
 export const conversionQueryKey = (id: string | null) =>

@@ -1,22 +1,15 @@
-import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, setSystemTime, test } from "bun:test";
+import { afterEach, expect, test } from "bun:test";
 
 import { kindDefinition } from "@analemma/contract";
 
-import {
-  PAGE_MODULE_KINDS_KEY,
-  KINDS_QUERY_KEY,
-} from "@/features/page-modules/kinds/queries/kinds-query";
 import type { FakeReply } from "@/testing/create-fake-api";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
 
-afterEach(() => {
-  cleanup();
-  setSystemTime();
-});
+afterEach(cleanup);
 
 const setup = async () => {
   const server = createPageModuleRoutes({ kinds: [kind], pageModules: [page] });
@@ -79,38 +72,51 @@ const backToList = async () => {
   await listRow();
 };
 
-test("種類の一覧は15分以内なら取り直さず、期限後は元の選択肢を出してから新しいラベルを反映する", async () => {
-  const { calls, server } = await setup();
-  const now = Date.now();
-  setSystemTime(now + 14 * 60_000);
+test("一覧へ戻ると、取得済みのページモジュールをすぐに出し、取り直した内容に替える", async () => {
+  const { server } = await setup();
   await openPicker();
+
+  const held = Promise.withResolvers<FakeReply<"admin/pageModules/list">>();
+  server.replyNext("admin/pageModules/list", () => held.promise);
   await backToList();
-  expect(calls.filter((path) => path === "admin/kinds/list")).toHaveLength(1);
+  expect(screen.queryByText("読み込んでいます")).toBeNull();
 
-  const held = Promise.withResolvers<FakeReply<"admin/kinds/list">>();
-  server.replyNext("admin/kinds/list", () => held.promise);
-  setSystemTime(now + 16 * 60_000);
-  await openPicker();
+  held.resolve({ output: { pageModules: [] } });
   await waitFor(() => {
-    expect(calls.filter((path) => path === "admin/kinds/list")).toHaveLength(2);
+    expect(
+      screen.queryByRole("button", { name: `「${page.title}」を編集` }),
+    ).toBeNull();
   });
-
-  held.resolve(updatedList);
-  await findButton("プロフィール");
 });
 
-test("ほかのタブを開くと種類の一覧を捨て、戻ったときに取り直す", async () => {
-  const { calls, queryClient } = await setup();
-  const nav = within(screen.getByRole("navigation"));
-  await userEvent.click(nav.getByRole("link", { name: "ホーム" }));
-  await screen.findByRole("heading", { name: "ホーム" });
-  expect(
-    queryClient.getQueriesData({ queryKey: PAGE_MODULE_KINDS_KEY }),
-  ).toEqual([]);
+test("保存した変更が一覧に届くまでは、変更の前の一覧を出さずに読み込み中にする", async () => {
+  const { server } = await setup();
+  await edit();
+  await userEvent.type(await findTitle(), "と経歴");
 
-  await userEvent.click(nav.getByRole("link", { name: "ページモジュール" }));
-  await listRow();
-  expect(calls.filter((path) => path === "admin/kinds/list")).toHaveLength(2);
+  const held = Promise.withResolvers<FakeReply<"admin/pageModules/list">>();
+  server.replyNext("admin/pageModules/list", () => held.promise);
+  await pressFirst("保存");
+  await screen.findByText("ページモジュールを更新しました。");
+  await userEvent.keyboard("{Escape}");
+  await userEvent.click(
+    screen.getByRole("link", { name: "ページモジュールの一覧" }),
+  );
+  await screen.findByText("読み込んでいます");
+  expect(
+    screen.queryByRole("button", { name: `「${page.title}」を編集` }),
+  ).toBeNull();
+
+  held.resolve({
+    output: {
+      pageModules: server
+        .pageModules()
+        .map(({ content: _content, ...summary }) => summary),
+    },
+  });
+  await screen.findByRole("button", {
+    name: `「${page.title}と経歴」を編集`,
+  });
 });
 
 test("編集を開くたびに種類の定義を取得し、届くまで前の定義のフォームを出さない", async () => {
@@ -157,10 +163,9 @@ test("見つからなかった種類を選び直すと、定義を取り直す",
 
 test("種類の一覧を更新できなかったときだけ、前の種類を選べるまま再読み込みできる", async () => {
   const { queryClient, server } = await setup();
+  queryClient.setDefaultOptions({ queries: { retry: false } });
   expect(screen.queryByRole("button", { name: "再読み込み" })).toBeNull();
-  queryClient.setQueryDefaults(KINDS_QUERY_KEY, { retry: false });
   server.replyNext("admin/kinds/list", () => offline);
-  setSystemTime(Date.now() + 16 * 60_000);
   const choice = await openPicker();
   const retry = await findButton("再読み込み");
   expect(choice.hasAttribute("disabled")).toBe(false);

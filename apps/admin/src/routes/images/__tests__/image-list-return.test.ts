@@ -15,7 +15,7 @@ const paged = () =>
 
 const more = () => screen.findByRole("button", { name: "さらに読み込む" });
 
-test("画像から戻ると、続きを読み直さずに元の画像へ戻り、別のタブへ出た後は最初から読む", async () => {
+test("画像から戻ると、続きを読み直さずに元の画像へ戻り、別のタブから戻ると最初の50枚を出して取り直す", async () => {
   const server = paged();
 
   const { calls, history } = renderApp({
@@ -48,6 +48,7 @@ test("画像から戻ると、続きを読み直さずに元の画像へ戻り�
     expect(document.activeElement === selected).toBe(true);
   });
   expect(lists()).toBe(2);
+  expect(calls.filter((path) => path === "admin/tags/list")).toHaveLength(1);
 
   act(() => {
     history.replace("/Images/");

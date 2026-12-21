@@ -1,0 +1,100 @@
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, expect, test } from "bun:test";
+
+import { ARTICLES_QUERY_KEY } from "@/queries/article-list-keys";
+import type { FakeReply } from "@/testing/create-fake-api";
+import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
+import { renderApp } from "@/testing/render-app";
+
+afterEach(cleanup);
+
+const LIST = "admin/articles/list";
+const OFFLINE = { error: "INTERNAL_SERVER_ERROR", defined: false } as const;
+
+const open = () => {
+  const { routes } = createArticleRoutes({
+    articles: [
+      { title: "初雪", datetime: "2026-11-28T07:30:00Z", status: "published" },
+    ],
+  });
+
+  const replies: Array<
+    () => FakeReply<typeof LIST> | Promise<FakeReply<typeof LIST>>
+  > = [];
+
+  const session = { isActive: true };
+
+  const app = renderApp({
+    path: "/articles",
+    routes: {
+      ...routes,
+      [LIST]: () =>
+        session.isActive
+          ? (replies.shift()?.() ?? routes[LIST]())
+          : { error: "UNAUTHORIZED" },
+      "admin/session/get": () =>
+        session.isActive
+          ? routes["admin/session/get"]()
+          : { error: "UNAUTHORIZED" },
+    },
+  });
+
+  app.queryClient.setDefaultOptions({ queries: { retry: false } });
+
+  return { ...app, replies, session };
+};
+
+const findArticle = () => screen.findByRole("link", { name: /初雪/v });
+const main = () => within(screen.getByRole("main"));
+
+const leaveAndReturn = async () => {
+  const nav = within(screen.getByRole("navigation", { name: "メイン" }));
+
+  await userEvent.click(nav.getByRole("link", { name: "タグ管理" }));
+  await screen.findByRole("button", { name: "タグを追加" });
+  await userEvent.click(nav.getByRole("link", { name: "記事" }));
+};
+
+test("一覧に戻ると、取得済みの記事をすぐに出し、裏で取り直した内容に替える", async () => {
+  const { calls, replies } = open();
+  await findArticle();
+
+  const held = Promise.withResolvers<FakeReply<typeof LIST>>();
+  replies.push(() => held.promise);
+  await leaveAndReturn();
+  expect(main().getByRole("link", { name: /初雪/v })).toBeDefined();
+  expect(calls.filter((path) => path === LIST)).toHaveLength(2);
+
+  held.resolve({ output: { articles: [] } });
+  await waitFor(() => {
+    expect(main().queryByRole("link", { name: /初雪/v })).toBeNull();
+  });
+});
+
+test("取り直せなくても、前に取得した記事を残す", async () => {
+  const { replies, queryClient } = open();
+  await findArticle();
+  replies.push(() => OFFLINE);
+  await leaveAndReturn();
+  await waitFor(() => {
+    expect(queryClient.getQueryState(ARTICLES_QUERY_KEY)?.status).toBe("error");
+  });
+  expect(main().getByRole("link", { name: /初雪/v })).toBeDefined();
+});
+
+test("セッションが切れたら、離れた後も残していた一覧を消す", async () => {
+  const { queryClient, history, session } = open();
+  await findArticle();
+  session.isActive = false;
+  await userEvent.click(
+    within(screen.getByRole("navigation", { name: "メイン" })).getByRole(
+      "link",
+      { name: "タグ管理" },
+    ),
+  );
+  await waitFor(() => {
+    expect(history.location.pathname).toBe("/login");
+  });
+  expect(queryClient.getQueryData(ARTICLES_QUERY_KEY)).toBeUndefined();
+});

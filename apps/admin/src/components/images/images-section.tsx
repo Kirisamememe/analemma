@@ -21,12 +21,15 @@ import {
 
 import { useAppContext } from "@/api/app-context";
 import { useApiInfiniteQuery } from "@/api/server-state/use-api-infinite-query";
+import { useRefreshFailure } from "@/api/server-state/use-refresh-failure";
 import { ImageRows } from "@/components/images/ui/image-rows";
 import { ImageRowsPlaceholder } from "@/components/images/ui/image-rows-placeholder";
 import { EmptyState } from "@/components/states/ui/empty-state";
 import { ErrorState } from "@/components/states/ui/error-state";
 import { useTranslate } from "@/i18n/use-translate";
+import { IMAGE_LIST_KEYS } from "@/queries/image-list-keys";
 import {
+  IMAGE_PICKER_KEY,
   imagePickerKey,
   imagesListKey,
   type ImageListOptions,
@@ -62,6 +65,8 @@ type Props = GalleryOptions & {
 
 const NO_OPTIONS: ImageListOptions = {};
 
+const QUERY_KEYS = [...IMAGE_LIST_KEYS, IMAGE_PICKER_KEY];
+
 /** 絞り込みの帯と、画像の一覧と、続きを読む操作。 */
 export const ImagesSection = ({
   options,
@@ -90,6 +95,8 @@ export const ImagesSection = ({
     },
     next: ({ nextCursor }) => nextCursor ?? undefined,
   });
+
+  const refreshFailure = useRefreshFailure(QUERY_KEYS);
 
   const { rememberFocus, focusResult, focusList } = useImagePageFocus(
     fallbackFocus,
@@ -173,7 +180,7 @@ export const ImagesSection = ({
   );
 
   const empty =
-    query.refreshFailure === undefined &&
+    refreshFailure === undefined &&
     query.next._tag === "None" &&
     tiles.length === 0;
 
@@ -212,21 +219,21 @@ export const ImagesSection = ({
         label={t("images.title")}
         listRef={(list) => {
           focusList(list, {
-            first: query.refreshFailure === undefined,
+            first: refreshFailure === undefined,
             lastPage: lastPageIndex(pages, query.next._tag !== "None"),
           });
         }}
       >
         {tiles}
       </ImageRows>
-      {query.refreshFailure !== undefined && (
+      {refreshFailure !== undefined && (
         <ErrorState
-          isRetrying={query.refreshFailure.isRetrying}
+          isRetrying={refreshFailure.isRetrying}
           layout="inline"
           level={2}
           onRetry={() => {
             rememberFocus(0);
-            query.refreshFailure?.retry();
+            refreshFailure.retry();
           }}
           title={t("images.refreshFailed")}
         />
