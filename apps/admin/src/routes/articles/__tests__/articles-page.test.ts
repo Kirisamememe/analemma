@@ -10,7 +10,7 @@ import { renderApp } from "@/testing/render-app";
 afterEach(cleanup);
 
 const LIST = "admin/articles/list";
-const FAILURE = "最新の内容を取得できませんでした";
+const FAILURE = "最新のコンテンツを取得できませんでした";
 const OFFLINE = { error: "INTERNAL_SERVER_ERROR", defined: false } as const;
 
 const open = () => {
@@ -83,7 +83,7 @@ test("取り直せなかったら、記事を残したまま知らせ、その�
   await screen.findByText(FAILURE);
   expect(main().getByRole("link", { name: /初雪/v })).toBeDefined();
 
-  await userEvent.click(screen.getByRole("button", { name: "もう一度試す" }));
+  await userEvent.click(screen.getByText("もう一度試す"));
   await waitFor(() => {
     expect(screen.queryByText(FAILURE)).toBeNull();
   });

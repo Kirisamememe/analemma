@@ -160,7 +160,7 @@ const MODULES = {
     featuresDeployTokensCopyButton,
   "features/deploy-tokens/ui/token-value.stories.ts":
     featuresDeployTokensTokenValue,
-  "components/states/ui/refresh-notice.stories.ts": refreshNotice,
+  "components/states/ui/refresh-notice.stories.tsx": refreshNotice,
   "features/page-modules/ui/content-group.stories.tsx":
     featuresPageModulesContentGroup,
   "features/images/upload/selected-image/upload-image-fields.stories.tsx":

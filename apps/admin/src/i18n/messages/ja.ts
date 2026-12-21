@@ -114,7 +114,7 @@ export const ja = {
   "ui.errorState.failedAgain": "まだ読み込めません。",
   "ui.errorState.retryLater": "時間をおいて試してください。",
   "ui.errorState.retry": "もう一度試す",
-  "ui.refreshNotice.message": "最新の内容を取得できませんでした",
+  "ui.refreshNotice.message": "最新のコンテンツを取得できませんでした",
   // ---------------------------------------------
   // ログインとセキュリティ
   // ---------------------------------------------

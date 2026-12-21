@@ -163,7 +163,7 @@ test("見つからなかった種類を選び直すと、定義を取り直す",
 
 test("種類の一覧を取り直せなかったときだけ、前の種類を選べるままやり直せる", async () => {
   const { queryClient, server } = await setup();
-  const message = "最新の内容を取得できませんでした";
+  const message = "最新のコンテンツを取得できませんでした";
   queryClient.setDefaultOptions({ queries: { retry: false } });
   expect(screen.queryByText(message)).toBeNull();
   server.replyNext("admin/kinds/list", () => offline);
@@ -171,7 +171,7 @@ test("種類の一覧を取り直せなかったときだけ、前の種類を�
   await screen.findByText(message);
   expect(choice.hasAttribute("disabled")).toBe(false);
   server.replyNext("admin/kinds/list", () => updatedList);
-  await userEvent.click(button("もう一度試す"));
+  await userEvent.click(screen.getByText("もう一度試す"));
   const updated = await findButton("プロフィール");
   await waitFor(() => {
     expect(document.activeElement === updated).toBe(true);

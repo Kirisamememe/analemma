@@ -208,14 +208,16 @@ test("タグの一覧を取り直せなかったら、候補を出したまま P
   server.isDown = true;
   await userEvent.click(await screen.findByRole("button", { name: "冬" }));
 
-  await screen.findByText("最新の内容を取得できませんでした");
+  await screen.findByText("最新のコンテンツを取得できませんでした");
   expect(screen.getByRole("textbox", { name: "タグを検索" })).toBeDefined();
   expect(screen.queryByText("タグを読み込めませんでした")).toBeNull();
 
   server.isDown = false;
-  await userEvent.click(screen.getByRole("button", { name: "もう一度試す" }));
+  await userEvent.click(screen.getByText("もう一度試す"));
   await waitFor(() => {
-    expect(screen.queryByText("最新の内容を取得できませんでした")).toBeNull();
+    expect(
+      screen.queryByText("最新のコンテンツを取得できませんでした"),
+    ).toBeNull();
   });
   expect(document.activeElement).toBe(
     screen.getByRole("textbox", { name: "タグを検索" }),

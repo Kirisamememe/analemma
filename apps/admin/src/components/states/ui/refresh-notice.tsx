@@ -3,9 +3,13 @@ import type { ReactNode } from "react";
 import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Notice } from "@analemma/ui/primitives/notice";
+import { Tooltip } from "@analemma/ui/primitives/overlays";
 import { Text } from "@analemma/ui/typography";
 
 import { useTranslate } from "@/i18n/use-translate";
+
+const retryClassName =
+  "-my-1.5 -me-1.5 shrink-0 text-warning is-focus-shown:focus-ring-inset"; // 知らせの高さを変えず、枠との隙間をそろえる
 
 type Props = {
   /** 取得をやり直しているか。 */
@@ -16,13 +20,20 @@ type Props = {
   readonly onRestoreFocus: () => void;
 };
 
-/** 最新の内容を取得できず、前に取得した内容を表示していることを伝え、やり直せる知らせ。 */
+/** 最新のコンテンツを取得できず、前に取得したものを表示していることを伝え、やり直せる知らせ。 */
 export const RefreshNotice = ({
   isRetrying,
   onRetry,
   onRestoreFocus,
 }: Props): ReactNode => {
   const t = useTranslate();
+  const retry = t("ui.errorState.retry");
+
+  const retrying = {
+    isPending: isRetrying,
+    pendingLabel: t("ui.pending"),
+    onPress: onRetry,
+  };
 
   const restoreOnDismiss = (notice: HTMLDivElement | null) => {
     if (notice === null) return;
@@ -37,15 +48,34 @@ export const RefreshNotice = ({
   };
 
   return (
-    <Notice ref={restoreOnDismiss} tone="warning">
-      <HStack align="center" gap={2} justify="between">
+    <Notice
+      className="py-3"
+      icon="cloud-alert"
+      ref={restoreOnDismiss}
+      tone="warning"
+    >
+      <HStack align="start" gap={2} justify="between" wrap={false}>
         <Text>{t("ui.refreshNotice.message")}</Text>
+        <Tooltip label={retry}>
+          <Button
+            {...retrying}
+            icon="rotate-cw"
+            rounded="xs"
+            size="sm"
+            tone="quiet"
+            aria-label={retry}
+            className={[retryClassName, "@sm:hidden"]}
+          />
+        </Tooltip>
         <Button
-          pendingLabel={t("ui.pending")}
-          isPending={isRetrying}
-          onPress={onRetry}
+          {...retrying}
+          icon="rotate-cw"
+          rounded="xs"
+          size="sm"
+          tone="quiet"
+          className={[retryClassName, "hidden @sm:inline-grid"]}
         >
-          {t("ui.errorState.retry")}
+          {retry}
         </Button>
       </HStack>
     </Notice>
