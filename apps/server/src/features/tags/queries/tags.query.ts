@@ -7,6 +7,9 @@ import { imageTagAssignment } from "@/db/schema/image-tags";
 import { tag } from "@/db/schema/tag";
 import type { Database, DatabaseExecutor } from "@/platform/database";
 
+/** タグの行。 */
+export type TagRow = typeof tag.$inferSelect;
+
 const summary = { id: tag.id, name: tag.name };
 
 /** タグのテーブルをロックする。 */

@@ -1,14 +1,15 @@
 import type { ContractOutputs } from "@analemma/contract";
 
 import { toDeliveryImagePath } from "@/features/images/delivery/delivery-image-path";
-import type { TagListRow } from "@/features/tags/queries/list-tags.query";
+import type { TagUsageRow } from "@/features/images/reading/queries/tag-usage.query";
+import { toAdminTag } from "@/features/tags/to-admin-tag";
 
 /** 管理画面に返すタグの一覧。 */
-export type TagList = ContractOutputs["admin"]["tags"]["list"];
+export type TagUsageList = ContractOutputs["admin"]["tags"]["list"];
 
-/** タグの一覧の行を、タグごとにまとめて管理画面に返す形にする。 */
-export const toTagList = (rows: readonly TagListRow[]): TagList => {
-  const tags = new Map<string, TagList["tags"][number]>();
+/** タグごとの画像の使用枚数とサムネイルの行を、タグごとにまとめて管理画面に返す形にする。 */
+export const toTagUsageList = (rows: readonly TagUsageRow[]): TagUsageList => {
+  const tags = new Map<string, TagUsageList["tags"][number]>();
 
   for (const row of rows) {
     const { id, imageId, width } = row;
@@ -16,9 +17,7 @@ export const toTagList = (rows: readonly TagListRow[]): TagList => {
 
     if (!tag) {
       tag = {
-        id,
-        name: row.name,
-        pinned: row.pinnedPosition !== null,
+        ...toAdminTag(row),
         imageCount: row.imageCount,
         thumbnailUrls: [],
       };

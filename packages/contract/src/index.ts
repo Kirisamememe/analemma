@@ -12,6 +12,7 @@ import { session } from "./auth/session";
 import { dropbox } from "./dropbox/admin-dropbox";
 import { health } from "./health";
 import { images } from "./images/admin-images";
+import { tagList } from "./images/admin-tag-list";
 import { publicImages } from "./images/public-images";
 import { kinds } from "./kinds/admin-kinds";
 import { deployKinds } from "./kinds/deploy-kinds";
@@ -76,7 +77,13 @@ export {
   imageTitle,
 } from "./images/image-values";
 export { MISSING_IMAGE } from "./images/missing-image";
-export { type TagFilter, tagId, tagName, tagSummary } from "./tags/tag-values";
+export {
+  type AdminTag,
+  type TagFilter,
+  tagId,
+  tagName,
+  tagSummary,
+} from "./tags/tag-values";
 export { imageListStatus, readImageCursor } from "./images/image-list";
 export { deployTokenName } from "./kinds/deploy-tokens";
 export {
@@ -113,7 +120,7 @@ export const contract = {
     kinds,
     passkeys,
     session,
-    tags,
+    tags: { list: tagList, ...tags },
   },
   auth: { enrollment, login },
   deploy: { kinds: deployKinds },
