@@ -48,13 +48,8 @@ export const useArticleSession = (
       updatedAt,
       restoredAt,
       backupSavedAt,
-      saveDraft: async (content, baseUpdatedAt) => {
-        const result = await saveDraft(api, { id, ...content, baseUpdatedAt });
-
-        if (result._tag === "Saved") void refresh(DRAFTS_QUERY_KEY); // 一覧へ戻った後に保存し終えても、下書きの棚を合わせる
-
-        return result;
-      },
+      saveDraft: (content, baseUpdatedAt) =>
+        saveDraft(api, { id, ...content, baseUpdatedAt }),
       saveBackup: (content, { updatedAt: basedOn, seen }) =>
         backups.save(id, {
           value: { ...content, id, updatedAt: basedOn },
@@ -82,6 +77,9 @@ export const useArticleSession = (
       onStale,
       onDraftChange: () => {
         void refresh(DRAFTS_QUERY_KEY, "active"); // 保存を待つ間に一覧へ戻ったときも、書き換える前の下書きを出さない
+      },
+      onDraftSaved: () => {
+        void refresh(DRAFTS_QUERY_KEY); // 一覧へ戻った後に保存し終えても、下書きの棚を合わせる
       },
       onRelease: (saving) => {
         void trackLeavingSave(api, saving);

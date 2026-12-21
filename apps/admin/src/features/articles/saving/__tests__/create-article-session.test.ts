@@ -71,7 +71,6 @@ const setUp = ({
     backupSavedAt,
     saveDraft: (content, base): Promise<DraftWrite> => {
       toServer.push(content.body);
-      draftEvents.push("保存");
       sending.edit?.();
       draftBasedOn.push(base);
 
@@ -112,6 +111,9 @@ const setUp = ({
     },
     onDraftChange: () => {
       draftEvents.push("変更");
+    },
+    onDraftSaved: () => {
+      draftEvents.push("保存");
     },
     now: () => clock.now,
     timer: NEVER,
@@ -363,7 +365,7 @@ describe("記事の書きかけの保存", () => {
     expect(toServer).toEqual(["離れる前の書きかけ"]);
   });
 
-  test("下書きの変更を知らせ、保存の間に打った分は、保存できた後にもう一度知らせる", async () => {
+  test("下書きの変更と保存を知らせ、保存の間も打ち続けたら、その分を保存できるまで保存を知らせない", async () => {
     const { session, draftEvents, sending, edit } = setUp({ place: "server" });
 
     await edit("一行目");
@@ -377,9 +379,10 @@ describe("記事の書きかけの保存", () => {
     };
 
     await edit("二行目");
-    await session.flush();
+    expect(draftEvents).toEqual(["変更", "変更"]);
 
-    expect(draftEvents).toEqual(["変更", "保存", "変更", "変更", "保存"]);
+    await session.flush();
+    expect(draftEvents).toEqual(["変更", "変更", "保存"]);
   });
 
   test("公開中・非公開の記事の書きかけは、下書きの変更として知らせない", async () => {

@@ -180,6 +180,37 @@ describe("useArticleSession", () => {
     });
   });
 
+  test("保存を待つ間も打ち続けたら、まだ保存していない分の無い下書きの一覧を残さない", async () => {
+    const { app, result } = await setUp({
+      title: "下書き",
+      datetime: "2026-12-01T00:00:00Z",
+    });
+
+    const { session } = result.current;
+
+    await waitFor(() => {
+      expect(result.current.drafts._tag).toBe("Loaded");
+    });
+
+    const disconnect = session.connect({
+      read: () => {
+        queueMicrotask(session.touch); // 読んだ内容を送っている間に、続きを打つ
+
+        return EDITED;
+      },
+      onSaved: () => undefined,
+    });
+
+    cleanup();
+    session.touch();
+    await session.flush();
+    await Bun.sleep(20);
+
+    expect(savedDrafts(app.calls)).toHaveLength(1);
+    expect(app.queryClient.getQueryData(DRAFTS_QUERY_KEY)).toBeUndefined();
+    disconnect();
+  });
+
   test("公開中の記事は、server に送らず、開いたときの updatedAt と一緒にブラウザに残す", async () => {
     const { app, article, save, backups } = await setUp({
       title: "公開中",

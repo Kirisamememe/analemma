@@ -61,6 +61,8 @@ type Options = {
   readonly onStale: () => void;
   /** server に保存していない下書きの変更があるときに呼ぶ関数。 */
   readonly onDraftChange?: () => void;
+  /** まだ保存していない変更を残さずに、下書きを server に保存できたときに呼ぶ関数。 */
+  readonly onDraftSaved?: () => void;
   /** 書きかけを読む相手を外し始めたときに、残りの保存が終わるまでの Promise を渡して呼ぶ関数。 */
   readonly onRelease?: (saving: Promise<void>) => void;
   /** 今の日時を返す関数。 */
@@ -115,6 +117,7 @@ export const createArticleSession = ({
   onLeftDraft,
   onStale,
   onDraftChange,
+  onDraftSaved,
   onRelease,
   now = () => new Date(),
   timer,
@@ -162,10 +165,6 @@ export const createArticleSession = ({
     return backedUp;
   };
 
-  const announceDraftChange = (): void => {
-    if (place === "server") onDraftChange?.();
-  };
-
   const save = async (): Promise<void> => {
     if (source === undefined || isStale) return;
 
@@ -196,7 +195,7 @@ export const createArticleSession = ({
       status.set({ phase: "Saved", place, lastSavedAt: now().toISOString() });
       onSaved(content);
 
-      if (edits !== written) announceDraftChange(); // 保存を待つ間に打った分は、まだ server に無い
+      if (place === "server" && edits === written) onDraftSaved?.();
     } else {
       status.set({
         phase: "Failed",
@@ -304,7 +303,8 @@ export const createArticleSession = ({
       edits += 1;
       unsent.set(true);
 
-      announceDraftChange();
+      if (place === "server") onDraftChange?.();
+
       scheduler.touch();
     },
     flush: scheduler.flush,
