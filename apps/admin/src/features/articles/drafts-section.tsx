@@ -4,6 +4,7 @@ import { DeleteArticleDialog } from "./delete-article-dialog";
 import type { ArticleDeletion } from "./hooks/use-delete-article";
 import { type DraftSummary, loadDrafts } from "./queries/articles-query";
 import { DraftShelf } from "./ui/drafts/draft-shelf";
+import { DraftShelfLoading } from "./ui/drafts/draft-shelf-loading";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
@@ -22,7 +23,7 @@ type Props = {
   onLastRemoved?: () => void;
 };
 
-/** 下書きがあるときだけ出す、下書きの棚。 */
+/** 下書きを読み込み、あれば棚に並べる欄。 */
 export const DraftsSection = ({ hrefOf, onLastRemoved }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
@@ -61,6 +62,9 @@ export const DraftsSection = ({ hrefOf, onLastRemoved }: Props): ReactNode => {
 
   return (
     <>
+      {drafts._tag === "Loading" && (
+        <DraftShelfLoading label={t("ui.loading")} />
+      )}
       {drafts._tag === "Failed" && (
         <ErrorState
           isRetrying={drafts.isRetrying}

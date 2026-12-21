@@ -461,3 +461,28 @@ test("記事が0件でも URL で絞り込んでいるときは帯を残し、�
   expect(screen.queryByRole("button", { name: /^絞り込みの条件/v })).toBeNull();
   expect(screen.queryByRole("group", { name: "並べ替え" })).toBeNull();
 });
+
+test("記事が先に届いても、下書きを待つ間は読み込み中を伝え、下書きが無ければ欄を残さない", async () => {
+  const base = createServer().routes;
+  const gate = Promise.withResolvers<undefined>();
+
+  renderApp({
+    path: "/articles",
+    routes: {
+      ...base,
+      "admin/articles/drafts": async () => {
+        await gate.promise;
+
+        return { output: { drafts: [] } };
+      },
+    },
+  });
+
+  await screen.findByRole("link", { name: "Winter" });
+  await screen.findByText("読み込んでいます");
+  gate.resolve(undefined);
+  await waitFor(() => {
+    expect(screen.queryByText("読み込んでいます")).toBeNull();
+  });
+  expect(screen.queryByRole("heading", { name: "下書き" })).toBeNull();
+});
