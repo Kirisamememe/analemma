@@ -161,19 +161,20 @@ test("見つからなかった種類を選び直すと、定義を取り直す",
   expect(calls.filter((path) => path === "admin/kinds/get")).toHaveLength(2);
 });
 
-test("種類の一覧を更新できなかったときだけ、前の種類を選べるまま再読み込みできる", async () => {
+test("種類の一覧を取り直せなかったときだけ、前の種類を選べるままやり直せる", async () => {
   const { queryClient, server } = await setup();
+  const message = "最新の内容を取得できませんでした";
   queryClient.setDefaultOptions({ queries: { retry: false } });
-  expect(screen.queryByRole("button", { name: "再読み込み" })).toBeNull();
+  expect(screen.queryByText(message)).toBeNull();
   server.replyNext("admin/kinds/list", () => offline);
   const choice = await openPicker();
-  const retry = await findButton("再読み込み");
+  await screen.findByText(message);
   expect(choice.hasAttribute("disabled")).toBe(false);
   server.replyNext("admin/kinds/list", () => updatedList);
-  await userEvent.click(retry);
+  await userEvent.click(button("もう一度試す"));
   const updated = await findButton("プロフィール");
   await waitFor(() => {
     expect(document.activeElement === updated).toBe(true);
   });
-  expect(screen.queryByRole("button", { name: "再読み込み" })).toBeNull();
+  expect(screen.queryByText(message)).toBeNull();
 });

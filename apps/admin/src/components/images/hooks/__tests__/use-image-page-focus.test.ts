@@ -15,10 +15,10 @@ test("待っている間に別のページが届いても focus を移さず、�
     const { result } = renderHook(() => useImagePageFocus({ current: cancel }));
     trigger.focus();
     result.current.rememberFocus(2);
-    result.current.focusList(list, { first: true, lastPage: 1 });
+    result.current.focusList(list, 1);
     expect(document.activeElement).toBe(trigger);
     trigger.remove();
-    result.current.focusList(list, { first: true, lastPage: 2 });
+    result.current.focusList(list, 2);
     expect(document.activeElement).toBe(cancel);
   } finally {
     trigger.remove();

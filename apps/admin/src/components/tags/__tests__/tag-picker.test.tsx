@@ -1,6 +1,7 @@
 import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, mock, spyOn, test } from "bun:test";
+import { createRef } from "react";
 
 import * as buttons from "@analemma/ui/primitives/button";
 
@@ -25,6 +26,7 @@ test("同名のタグは作らず既存の候補を選び、選択後も検索�
       tags={tags}
       selected={[]}
       isDisabled={false}
+      searchRef={createRef()}
       onChange={choose}
       onCreate={create}
     />,
@@ -76,6 +78,7 @@ test("タグ名を押しても外れず、右端のボタンで外すと検索�
       tags={[tag]}
       selected={[tag]}
       isDisabled={false}
+      searchRef={createRef()}
       onChange={choose}
       onCreate={() => undefined}
     />,
@@ -106,6 +109,7 @@ test("検索結果に残る候補と画像に付けたタグを入力のたび�
       tags={tags}
       selected={[forest]}
       isDisabled={false}
+      searchRef={createRef()}
       onChange={() => undefined}
       onCreate={() => undefined}
     />,

@@ -41,6 +41,7 @@ import * as patternsSideNav from "../components/shell/ui/side-nav.stories";
 import * as componentsEmptyState from "../components/states/ui/empty-state.stories";
 import * as patternsErrorState from "../components/states/ui/error-state.stories";
 import * as patternsLoadingState from "../components/states/ui/loading-state.stories";
+import * as refreshNotice from "../components/states/ui/refresh-notice.stories";
 import * as patternsStatePanel from "../components/states/ui/state-panel.stories";
 import * as tagSearchField from "../components/tags/tag-search-field.stories";
 import * as assignedTag from "../components/tags/ui/assigned-tag.stories";
@@ -62,7 +63,6 @@ import * as featuresImagesImageViewer from "../features/images/ui/viewer/image-v
 import * as uploadImageFields from "../features/images/upload/selected-image/upload-image-fields.stories";
 import * as UploadFileInputStories from "../features/images/upload/upload-file-input.stories";
 import * as uploadLeaveDialog from "../features/images/upload/upload-leave-dialog.stories";
-import * as kindRefreshNotice from "../features/page-modules/kinds/kind-refresh-notice.stories";
 import * as featuresPageModulesContentGroup from "../features/page-modules/ui/content-group.stories";
 import * as pageModuleKindGuide from "../features/page-modules/ui/kind-guide.stories";
 import * as unpinBlockedDialog from "../features/tags/dialogs/unpin-blocked-dialog.stories";
@@ -160,8 +160,7 @@ const MODULES = {
     featuresDeployTokensCopyButton,
   "features/deploy-tokens/ui/token-value.stories.ts":
     featuresDeployTokensTokenValue,
-  "features/page-modules/kinds/kind-refresh-notice.stories.ts":
-    kindRefreshNotice,
+  "components/states/ui/refresh-notice.stories.ts": refreshNotice,
   "features/page-modules/ui/content-group.stories.tsx":
     featuresPageModulesContentGroup,
   "features/images/upload/selected-image/upload-image-fields.stories.tsx":

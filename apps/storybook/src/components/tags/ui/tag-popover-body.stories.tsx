@@ -17,6 +17,7 @@ const meta = {
         ]}
         selected={[]}
         isDisabled={false}
+        searchRef={{ current: null }}
         onChange={() => undefined}
         onCreate={() => undefined}
       />

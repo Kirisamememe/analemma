@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { userEvent, within } from "storybook/test";
 
 import { AppPreview } from "@/testing/app-preview";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
@@ -199,6 +200,12 @@ export const DraftsFailed: Story = {
   },
 };
 
+const createServer = () =>
+  createArticleRoutes({
+    articles: [...DRAFTS, ...ARTICLES],
+    pinned: PINNED,
+  }).routes;
+
 const later = async <Reply>(reply: Reply): Promise<Reply> => {
   await new Promise((resolve) => {
     setTimeout(resolve, 1500);
@@ -212,10 +219,7 @@ export const SlowServer: Story = {
   args: {
     /** 一覧とタグの応答に1.5秒かかる server。 */
     createRoutes: () => {
-      const { routes } = createArticleRoutes({
-        articles: [...DRAFTS, ...ARTICLES],
-        pinned: PINNED,
-      });
+      const routes = createServer();
 
       return {
         ...routes,
@@ -224,5 +228,44 @@ export const SlowServer: Story = {
         "admin/tags/list": () => later(routes["admin/tags/list"]()),
       };
     },
+  },
+};
+
+/** ほかの画面から戻ったときの、裏での取り直しに失敗した画面。 */
+export const RefreshFailed: Story = {
+  args: {
+    /** 一覧に戻ったときの取り直しと再試行に失敗し、その次から成功する server。 */
+    createRoutes: () => {
+      const routes = createServer();
+      let loads = 0;
+
+      return {
+        ...routes,
+        "admin/articles/list": () => {
+          loads += 1;
+
+          return loads > 1 && loads < 5
+            ? failedReply()
+            : routes["admin/articles/list"]();
+        },
+      };
+    },
+  },
+  /** タグ管理へ移り、記事の一覧に戻る。 */
+  play: async ({ canvas }) => {
+    await within(await canvas.findByRole("main")).findAllByRole("listitem");
+
+    const visit = async (path: string) => {
+      const target = canvas
+        .getAllByRole("link")
+        .find((item) => item.getAttribute("href") === path);
+
+      if (target === undefined) throw new Error(`${path} のリンクが無い`);
+
+      await userEvent.click(target);
+    };
+
+    await visit("/tags");
+    await visit("/articles");
   },
 };

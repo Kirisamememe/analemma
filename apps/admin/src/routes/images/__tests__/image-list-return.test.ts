@@ -111,17 +111,11 @@ test("画像一覧を裏で更新できなくても、画像を残してその�
     await queryClient.invalidateQueries();
   });
   expect(screen.getByRole("link", { name: /山の朝/v })).toBeDefined();
-  await screen.findByRole("heading", {
-    name: "画像の一覧を更新できませんでした",
-  });
+  await screen.findByText("最新の内容を取得できませんでした");
   offline = false;
   await userEvent.click(screen.getByRole("button", { name: "もう一度試す" }));
   await waitFor(() => {
-    expect(
-      screen.queryByRole("heading", {
-        name: "画像の一覧を更新できませんでした",
-      }),
-    ).toBeNull();
+    expect(screen.queryByText("最新の内容を取得できませんでした")).toBeNull();
   });
   expect(document.activeElement).toBe(
     screen.getByRole("link", { name: /山の朝/v }),

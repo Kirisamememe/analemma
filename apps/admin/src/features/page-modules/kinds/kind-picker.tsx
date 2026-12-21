@@ -5,12 +5,11 @@ import { Button } from "@analemma/ui/primitives/button";
 import { Heading } from "@analemma/ui/typography";
 
 import { useKinds } from "./hooks/use-kinds";
-import { KindRefreshNotice } from "./kind-refresh-notice";
 import { KINDS_QUERY_KEY } from "./queries/kinds-query";
 
-import { useRefreshFailure } from "@/api/server-state/use-refresh-failure";
 import { useBlockingStatus } from "@/components/blocking-status";
 import { QueryContent } from "@/components/query-content";
+import { RefreshFailureNotice } from "@/components/states/refresh-failure-notice";
 import { EmptyState } from "@/components/states/ui/empty-state";
 import { useTranslate } from "@/i18n/use-translate";
 
@@ -35,16 +34,9 @@ export const KindPicker = ({ onSelect }: Props): ReactNode => {
     else firstKind.current.focus();
   };
 
-  const refreshFailure = useRefreshFailure(QUERY_KEYS);
-
   return (
     <VStack gap={3}>
-      {refreshFailure !== undefined && (
-        <KindRefreshNotice
-          refreshFailure={refreshFailure}
-          onRestoreFocus={restoreFocus}
-        />
-      )}
+      <RefreshFailureNotice keys={QUERY_KEYS} onRestoreFocus={restoreFocus} />
       <QueryContent
         failedTitle={t("pageModuleEditor.kindsLoadFailed")}
         level={2}

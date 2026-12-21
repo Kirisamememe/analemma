@@ -23,8 +23,6 @@ export const en = {
   "pageModuleEditor.kindGone": "This kind no longer exists.",
   "pageModuleEditor.pageGone": "This page module no longer exists.",
   "pageModuleEditor.loadFailed": "Could not load the page module",
-  "pageModuleEditor.kindsRefreshFailed": "Could not refresh the list of kinds.",
-  "pageModuleEditor.reloadKinds": "Reload",
   "pageModuleEditor.kindsLoadFailed": "Could not load kinds",
   "pageModuleEditor.kindLoadFailed": "Could not load the kind definition",
   "pageModuleEditor.kindLoadFailedDescription":
@@ -116,6 +114,7 @@ export const en = {
   "ui.errorState.failedAgain": "Still could not load.",
   "ui.errorState.retryLater": "Wait a moment, then try again.",
   "ui.errorState.retry": "Try again",
+  "ui.refreshNotice.message": "Could not load the latest content",
   // ---------------------------------------------
   // ログインとセキュリティ
   // ---------------------------------------------
@@ -388,7 +387,6 @@ export const en = {
     "Your image library. Drag and drop images here to upload them.",
   "images.loading": "Loading images.",
   "images.loadFailed": "Could not load images",
-  "images.refreshFailed": "Could not refresh the image list",
   "images.moreFailed": "Could not load more images",
   "images.emptyTitle": "No images yet",
   "images.emptyDescription":

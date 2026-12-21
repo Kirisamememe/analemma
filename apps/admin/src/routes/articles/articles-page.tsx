@@ -8,11 +8,19 @@ import { articleSearch } from "./logic/article-search";
 
 import { PageHeader } from "@/components/page-header/ui/page-header";
 import { PageContainer } from "@/components/shell/ui/page-container";
+import { RefreshFailureNotice } from "@/components/states/refresh-failure-notice";
 import { ArticleListSection } from "@/features/articles/article-list-section";
 import { DraftsSection } from "@/features/articles/drafts-section";
 import type { ChangeArticleList } from "@/features/articles/logic/article-filter";
 import { WriteArticleButton } from "@/features/articles/write-article-button";
 import { ManageTagsLink } from "@/features/tags/ui/manage-tags-link";
+import {
+  ARTICLES_QUERY_KEY,
+  DRAFTS_QUERY_KEY,
+} from "@/queries/article-list-keys";
+import { tagsQueryKey } from "@/queries/tags-query";
+
+const QUERY_KEYS = [ARTICLES_QUERY_KEY, DRAFTS_QUERY_KEY, tagsQueryKey()];
 
 /** 下書きの棚と、記事の一覧の画面。 */
 export const ArticlesPage = (): ReactNode => {
@@ -61,6 +69,7 @@ export const ArticlesPage = (): ReactNode => {
           description={t("articles.description")}
           title={t("articles.title")}
         />
+        <RefreshFailureNotice keys={QUERY_KEYS} onRestoreFocus={focusAll} />
         <DraftsSection hrefOf={articleHref} onLastRemoved={focusAll} />
         <ArticleListSection
           allRef={allRef}

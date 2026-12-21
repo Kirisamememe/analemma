@@ -4,14 +4,13 @@ import { VStack } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
 import { useKinds } from "../kinds/hooks/use-kinds";
-import { KindRefreshNotice } from "../kinds/kind-refresh-notice";
 import { KINDS_QUERY_KEY } from "../kinds/queries/kinds-query";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
-import { useRefreshFailure } from "@/api/server-state/use-refresh-failure";
 import { ActionList } from "@/components/action-list/ui/action-list";
 import { DashedButton } from "@/components/actions/ui/dashed-button";
+import { RefreshFailureNotice } from "@/components/states/refresh-failure-notice";
 import { EmptyState } from "@/components/states/ui/empty-state";
 import { ErrorState } from "@/components/states/ui/error-state";
 import { LoadingState } from "@/components/states/ui/loading-state";
@@ -22,7 +21,7 @@ import {
 } from "@/features/page-modules/queries/page-modules-query";
 import { useTranslate } from "@/i18n/use-translate";
 
-const KIND_KEYS = [KINDS_QUERY_KEY];
+const QUERY_KEYS = [PAGE_MODULES_QUERY_KEY, KINDS_QUERY_KEY];
 
 /** ページモジュールの一覧に渡す値。 */
 type Props = {
@@ -109,8 +108,6 @@ export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
     );
   };
 
-  const kindRefreshFailure = useRefreshFailure(KIND_KEYS);
-
   return (
     <VStack gap={6}>
       <DashedButton ref={createButton} onPress={onCreate}>
@@ -118,14 +115,12 @@ export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
         {t("pageModules.create")}
       </DashedButton>
       <VStack gap={2}>
-        {kindRefreshFailure !== undefined && (
-          <KindRefreshNotice
-            refreshFailure={kindRefreshFailure}
-            onRestoreFocus={() => {
-              (firstRowEdit.current ?? createButton.current)?.focus();
-            }}
-          />
-        )}
+        <RefreshFailureNotice
+          keys={QUERY_KEYS}
+          onRestoreFocus={() => {
+            (firstRowEdit.current ?? createButton.current)?.focus();
+          }}
+        />
         {content()}
       </VStack>
     </VStack>

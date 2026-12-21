@@ -25,8 +25,6 @@ export const ja = {
   "pageModuleEditor.kindGone": "この種類はもうありません。",
   "pageModuleEditor.pageGone": "このページモジュールはもうありません。",
   "pageModuleEditor.loadFailed": "ページモジュールを読み込めませんでした",
-  "pageModuleEditor.kindsRefreshFailed": "種類の一覧を更新できませんでした。",
-  "pageModuleEditor.reloadKinds": "再読み込み",
   "pageModuleEditor.kindsLoadFailed": "種類を読み込めませんでした",
   "pageModuleEditor.kindLoadFailed": "種類の定義を読み込めませんでした",
   "pageModuleEditor.kindLoadFailedDescription":
@@ -116,6 +114,7 @@ export const ja = {
   "ui.errorState.failedAgain": "まだ読み込めません。",
   "ui.errorState.retryLater": "時間をおいて試してください。",
   "ui.errorState.retry": "もう一度試す",
+  "ui.refreshNotice.message": "最新の内容を取得できませんでした",
   // ---------------------------------------------
   // ログインとセキュリティ
   // ---------------------------------------------
@@ -394,7 +393,6 @@ export const ja = {
     "画像コンテンツの一覧、ドラッグ&ドロップでアップロード可能",
   "images.loading": "画像を読み込んでいます。",
   "images.loadFailed": "画像を読み込めませんでした",
-  "images.refreshFailed": "画像の一覧を更新できませんでした",
   "images.moreFailed": "続きの画像を読み込めませんでした",
   "images.emptyTitle": "画像はまだありません",
   "images.emptyDescription":

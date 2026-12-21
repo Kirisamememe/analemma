@@ -1,4 +1,4 @@
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useState } from "react";
 
 import { tagName } from "@analemma/contract";
 import { HStack, VStack } from "@analemma/ui/layout";
@@ -23,6 +23,8 @@ type Props = {
   selected: readonly AttachedTag[];
   /** タグの変更を送っているか。 */
   isDisabled: boolean;
+  /** 検索欄の参照。 */
+  searchRef: RefObject<HTMLInputElement | null>;
   /** 選択したタグを付けるか外す。 */
   onChange: (tag: AttachedTag, assigned: boolean) => void;
   /** 新しいタグを作って付ける。 */
@@ -35,12 +37,12 @@ export const TagPicker = ({
   pinnedIds,
   selected,
   isDisabled,
+  searchRef,
   onChange,
   onCreate,
 }: Props): ReactNode => {
   const t = useTranslate();
   const [query, setQuery] = useState("");
-  const search = useRef<HTMLInputElement>(null);
   const name = query.trim();
   const ids = new Set(selected.map((tag) => tag.id));
 
@@ -59,13 +61,13 @@ export const TagPicker = ({
     choices.length === 0 && !canCreate && errorMessage === undefined;
 
   const choose = (id: string, chosenName: string): void => {
-    search.current?.focus();
+    searchRef.current?.focus();
     setQuery("");
     onChange({ id, name: chosenName }, true);
   };
 
   const create = () => {
-    search.current?.focus();
+    searchRef.current?.focus();
     onCreate(name, () => {
       setQuery((current) => (current.trim() === name ? "" : current));
     });
@@ -75,7 +77,7 @@ export const TagPicker = ({
     <VStack gap={3}>
       <TagSearchField
         errorMessage={errorMessage}
-        inputRef={search}
+        inputRef={searchRef}
         value={query}
         onChange={setQuery}
       />
@@ -113,7 +115,7 @@ export const TagPicker = ({
               pinned={pinnedIds?.has(tag.id) === true}
               isDisabled={isDisabled}
               removeLabel={t("tagEditor.unselect", { name: tag.name })}
-              focusRef={search}
+              focusRef={searchRef}
               onRemove={onChange}
             />
           ))}
