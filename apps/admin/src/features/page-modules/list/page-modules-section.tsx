@@ -117,7 +117,6 @@ export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
       <VStack gap={2}>
         {kindRefreshFailure !== undefined && (
           <KindRefreshNotice
-            source="list"
             refreshFailure={kindRefreshFailure}
             onRestoreFocus={() => {
               (firstRowEdit.current ?? createButton.current)?.focus();

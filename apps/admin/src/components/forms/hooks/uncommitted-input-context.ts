@@ -8,8 +8,6 @@ export type UncommittedInputStore = {
   readonly has: (name: string) => boolean;
   /** 欄の未確定入力の状態を設定する。 */
   readonly set: (name: string, uncommitted: boolean) => void;
-  /** 未確定入力の有無が変わったときに呼ぶ関数を登録する。 */
-  readonly subscribe: (listener: () => void) => () => void;
 };
 
 export const UncommittedInputContext = createContext<

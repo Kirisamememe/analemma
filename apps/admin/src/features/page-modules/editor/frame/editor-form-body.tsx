@@ -1,7 +1,6 @@
 import { memo, type ReactNode, useRef } from "react";
 
 import { VStack } from "@analemma/ui/layout";
-import { Notice } from "@analemma/ui/primitives/notice";
 
 import type { useEditorForm } from "../hooks/use-editor-form";
 import type { PageModuleEditorProps } from "../page-module-editor-props";
@@ -10,8 +9,6 @@ import { EditorHeader } from "./editor-header";
 import { SaveButton } from "./save-button";
 
 import { useBlockingStatus } from "@/components/blocking-status";
-import { KindRefreshNotice } from "@/features/page-modules/kinds/kind-refresh-notice";
-import { useTranslate } from "@/i18n/use-translate";
 
 type Editor = ReturnType<typeof useEditorForm>;
 
@@ -28,10 +25,6 @@ type Props = Pick<
 > & {
   /** 編集するページモジュールと種類。 */
   pageProps: PageModuleEditorProps;
-  /** 削除の確認を開いたときと閉じたときに呼ぶ関数。 */
-  onDeleteOpen: (open: boolean) => void;
-  /** 入力を始めた後に項目が更新されたか。 */
-  fieldsChanged: boolean;
 };
 
 const EditorFormBodyContent = ({
@@ -43,18 +36,13 @@ const EditorFormBodyContent = ({
   changed,
   check,
   pageProps,
-  onDeleteOpen,
-  fieldsChanged,
 }: Props): ReactNode => {
-  const t = useTranslate();
   const blockingStatus = useBlockingStatus();
-  const firstInput = useRef<HTMLInputElement>(null);
   const unregisterFocus = useRef<(() => void) | undefined>(undefined);
   const focusedOnPick = useRef(false);
   const save = <SaveButton />;
 
   const bindFirstInput = (input: HTMLInputElement | null): void => {
-    firstInput.current = input;
     unregisterFocus.current?.();
     unregisterFocus.current =
       input === null
@@ -80,25 +68,7 @@ const EditorFormBodyContent = ({
         uncommittedInputs={uncommittedInputs}
       >
         <VStack gap={8} ref={root}>
-          <EditorHeader
-            pageProps={pageProps}
-            onDeleteOpen={onDeleteOpen}
-            save={save}
-          />
-          {pageProps.refreshFailure !== undefined && (
-            <KindRefreshNotice
-              source="definition"
-              refreshFailure={pageProps.refreshFailure}
-              onRestoreFocus={() => {
-                firstInput.current?.focus();
-              }}
-            />
-          )}
-          {fieldsChanged && (
-            <Notice tone="warning">
-              {t("pageModuleEditor.updatedFields")}
-            </Notice>
-          )}
+          <EditorHeader pageProps={pageProps} save={save} />
           <EditorFields
             form={form}
             fields={fields}

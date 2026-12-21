@@ -10,18 +10,12 @@ import { useTranslate } from "@/i18n/use-translate";
 type Props = {
   /** 編集するページモジュールと種類。 */
   pageProps: PageModuleEditorProps;
-  /** 削除の確認を開いたときと閉じたときに呼ぶ関数。 */
-  onDeleteOpen: (open: boolean) => void;
   /** 保存のボタン。 */
   save: ReactNode;
 };
 
 /** 作成か編集かを示す見出しと、編集のときの削除と保存の操作。 */
-export const EditorHeader = ({
-  pageProps: props,
-  onDeleteOpen,
-  save,
-}: Props): ReactNode => {
+export const EditorHeader = ({ pageProps: props, save }: Props): ReactNode => {
   const t = useTranslate();
 
   return (
@@ -29,11 +23,7 @@ export const EditorHeader = ({
       actions={
         props.page !== undefined && (
           <>
-            <DeletePageModule
-              onDeleted={props.onDeleted}
-              onOpenChange={onDeleteOpen}
-              page={props.page}
-            />
+            <DeletePageModule onDeleted={props.onDeleted} page={props.page} />
             {save}
           </>
         )

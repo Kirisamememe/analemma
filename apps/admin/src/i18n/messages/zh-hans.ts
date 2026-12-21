@@ -25,7 +25,6 @@ export const zhHans = {
   "pageModuleEditor.kindGone": "此类型已不存在。",
   "pageModuleEditor.pageGone": "此页面模块已不存在。",
   "pageModuleEditor.loadFailed": "无法加载页面模块",
-  "pageModuleEditor.kindRefreshFailed": "未能更新类型定义。",
   "pageModuleEditor.kindsRefreshFailed": "未能更新类型列表。",
   "pageModuleEditor.reloadKinds": "重新加载",
   "pageModuleEditor.kindsLoadFailed": "无法加载类型",
@@ -44,8 +43,6 @@ export const zhHans = {
   "pageModuleEditor.created": "页面模块已创建。",
   "pageModuleEditor.saveFailed": "无法保存页面模块，请重试。",
   "pageModuleEditor.invalidContent": "有无法保存的值。请修改标出错误的字段。",
-  "pageModuleEditor.updatedFields":
-    "字段已更新。请先复制尚未保存的内容，然后重新加载页面。",
   "pageModuleEditor.changedKind":
     "类型定义可能已更改。请重新加载页面并检查字段。",
   "pageModuleEditor.issue.type": "请输入值。",

@@ -1,5 +1,4 @@
 import type { ApiOutputs } from "@/api/api-types";
-import type { QueryRetry } from "@/api/server-state/server-state";
 
 type Page = ApiOutputs["admin"]["pageModules"]["get"];
 
@@ -7,8 +6,6 @@ type Page = ApiOutputs["admin"]["pageModules"]["get"];
 export type PageModuleEditorProps = {
   /** 種類の定義。 */
   kind: ApiOutputs["admin"]["kinds"]["get"];
-  /** 取得済みの定義の更新をやり直す操作。 */
-  refreshFailure?: QueryRetry | undefined;
   /** 保存できたときに呼ぶ関数。 */
   onSaved: (page: Page) => void;
   /** 種類を選んで開いたか(focus の行き先が無ければ slug に移す)。 */

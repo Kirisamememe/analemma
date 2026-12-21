@@ -11,8 +11,6 @@ import { useTranslate } from "@/i18n/use-translate";
 type Props = {
   /** 失敗した更新をやり直す操作。 */
   readonly refreshFailure: QueryRetry;
-  /** 一覧か定義かの区別。 */
-  readonly source: "list" | "definition";
   /** 知らせが消えたときに focus を引き継ぐ関数。 */
   readonly onRestoreFocus?: (() => void) | undefined;
 };
@@ -20,15 +18,9 @@ type Props = {
 /** 前に取得した種類を表示しながら、一覧の更新をやり直す知らせ。 */
 export const KindRefreshNotice = ({
   refreshFailure: { isRetrying, retry },
-  source,
   onRestoreFocus,
 }: Props): ReactNode => {
   const t = useTranslate();
-
-  const message =
-    source === "list"
-      ? "pageModuleEditor.kindsRefreshFailed"
-      : "pageModuleEditor.kindRefreshFailed";
 
   const restoreOnDismiss = (notice: HTMLDivElement | null) => {
     if (notice === null || onRestoreFocus === undefined) return;
@@ -47,7 +39,7 @@ export const KindRefreshNotice = ({
   return (
     <Notice ref={restoreOnDismiss} tone="warning">
       <HStack align="center" gap={2} justify="between">
-        <Text>{t(message)}</Text>
+        <Text>{t("pageModuleEditor.kindsRefreshFailed")}</Text>
         <Button
           pendingLabel={t("ui.pending")}
           isPending={isRetrying}
