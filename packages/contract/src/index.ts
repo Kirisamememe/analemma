@@ -36,8 +36,6 @@ export {
   type ArticleListStatus,
   articleListStatus,
   articleSlug,
-  type ArticleStatus,
-  articleStatus,
   articleSummaryText,
   articleTitle,
   draftArticleDetail,
@@ -72,8 +70,6 @@ export {
   imageAlt,
   imageDescription,
   imageId,
-  type ImageStatus,
-  imageStatus,
   imageTitle,
 } from "./images/image-values";
 export { MISSING_IMAGE } from "./images/missing-image";
@@ -89,7 +85,6 @@ export { deployTokenName } from "./kinds/deploy-tokens";
 export {
   type FieldDefinition,
   type FieldDefinitionInput,
-  fieldDefinition,
   fieldDefinitions,
 } from "./kinds/field-definition";
 export {

@@ -1,20 +1,15 @@
 import { z } from "zod";
 
-const SINGLE_LINE = /^\P{Cc}*$/v;
-const isWellFormed = (value: string): boolean => value.isWellFormed();
+import { checkText, SINGLE_LINE } from "../text-rules";
 
 /** タグの ID。 */
 export const tagId = z.uuid().describe("タグの ID。");
 
 /** タグの名前。 */
-export const tagName = z
-  .string()
-  .trim()
-  .min(1)
-  .max(16)
-  .regex(SINGLE_LINE, { error: "改行と制御文字は使えない" })
-  .refine(isWellFormed, { error: "対になっていないサロゲートは使えない" })
-  .describe("タグの名前。");
+export const tagName = checkText(
+  z.string().trim().min(1).max(16),
+  SINGLE_LINE,
+).describe("タグの名前。");
 
 /** タグの ID と名前。 */
 export const tagSummary = z.object({
