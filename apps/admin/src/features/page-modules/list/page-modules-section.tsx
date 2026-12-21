@@ -47,6 +47,9 @@ export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
 
   const kindsRetrying = kinds._tag === "Failed" && kinds.isRetrying;
 
+  const showsPages =
+    pageModules._tag === "Loaded" && kinds._tag !== "Loading" && !kindsRetrying;
+
   const rows =
     pageModules._tag === "Loaded" ? pageModules.data.pageModules : [];
 
@@ -115,12 +118,14 @@ export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
         {t("pageModules.create")}
       </DashedButton>
       <VStack gap={4}>
-        <RefreshFailureNotice
-          keys={QUERY_KEYS}
-          onRestoreFocus={() => {
-            (firstRowEdit.current ?? createButton.current)?.focus();
-          }}
-        />
+        {showsPages && (
+          <RefreshFailureNotice
+            keys={QUERY_KEYS}
+            onRestoreFocus={() => {
+              (firstRowEdit.current ?? createButton.current)?.focus();
+            }}
+          />
+        )}
         {content()}
       </VStack>
     </VStack>

@@ -29,6 +29,7 @@ const updatedKind = withFields([
 ]);
 
 const updatedList = { output: { kinds: [{ ...kind, label: "プロフィール" }] } };
+const REFRESH_FAILURE = "最新のコンテンツを取得できませんでした";
 const offline = { error: "INTERNAL_SERVER_ERROR", defined: false } as const;
 
 const findTitle = () => screen.findByRole("textbox", { name: "タイトル" });
@@ -163,12 +164,11 @@ test("見つからなかった種類を選び直すと、定義を取り直す",
 
 test("種類の一覧を取り直せなかったときだけ、前の種類を選べるままやり直せる", async () => {
   const { queryClient, server } = await setup();
-  const message = "最新のコンテンツを取得できませんでした";
   queryClient.setDefaultOptions({ queries: { retry: false } });
-  expect(screen.queryByText(message)).toBeNull();
+  expect(screen.queryByText(REFRESH_FAILURE)).toBeNull();
   server.replyNext("admin/kinds/list", () => offline);
   const choice = await openPicker();
-  await screen.findByText(message);
+  await screen.findByText(REFRESH_FAILURE);
   expect(choice.hasAttribute("disabled")).toBe(false);
   server.replyNext("admin/kinds/list", () => updatedList);
   await userEvent.click(screen.getByText("もう一度試す"));
@@ -176,5 +176,35 @@ test("種類の一覧を取り直せなかったときだけ、前の種類を�
   await waitFor(() => {
     expect(document.activeElement === updated).toBe(true);
   });
-  expect(screen.queryByText(message)).toBeNull();
+  expect(screen.queryByText(REFRESH_FAILURE)).toBeNull();
+});
+
+test("一覧を読み込めないときは知らせを重ねず、読み込めた後に、取り直せなかった種類をやり直せる", async () => {
+  const server = createPageModuleRoutes({ kinds: [kind], pageModules: [page] });
+
+  const { queryClient } = renderApp({
+    path: "/page-modules/new",
+    routes: server.routes,
+  });
+
+  await findButton(kind.label);
+  queryClient.setDefaultOptions({ queries: { retry: false } });
+  server.replyNext("admin/pageModules/list", () => offline);
+  server.replyNext("admin/kinds/list", () => offline);
+  await userEvent.click(
+    screen.getByRole("link", { name: "ページモジュールの一覧" }),
+  );
+  await screen.findByText("ページモジュールを読み込めませんでした");
+  await waitFor(() => {
+    expect(queryClient.isFetching()).toBe(0);
+  });
+  expect(screen.queryByText(REFRESH_FAILURE)).toBeNull();
+
+  await userEvent.click(button("もう一度試す"));
+  await listRow();
+  await screen.findByText(REFRESH_FAILURE);
+  await userEvent.click(screen.getByText("もう一度試す"));
+  await waitFor(() => {
+    expect(screen.queryByText(REFRESH_FAILURE)).toBeNull();
+  });
 });
