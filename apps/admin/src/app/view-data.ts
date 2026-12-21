@@ -7,10 +7,9 @@ import {
   ARTICLES_QUERY_KEY,
   DRAFTS_QUERY_KEY,
 } from "@/queries/article-list-keys";
-import { IMAGE_COUNTS_KEY } from "@/queries/image-counts-query";
+import { IMAGE_LIST_KEYS } from "@/queries/image-list-keys";
 import { IMAGE_QUERY_KEY } from "@/queries/image-query";
 import { IMAGES_QUERY_KEY } from "@/queries/images-query";
-import { tagsQueryKey } from "@/queries/tags-query";
 
 const KEPT = { gcTime: 15 * 60_000 } as const;
 const LIST = { ...KEPT, meta: { [LIST_META]: true } } as const;
@@ -33,7 +32,7 @@ export const keepViewData = (queryClient: QueryClient) => {
     queryClient.setQueryDefaults(key, LIST);
   }
 
-  for (const key of [IMAGES_QUERY_KEY, IMAGE_COUNTS_KEY, tagsQueryKey()]) {
+  for (const key of IMAGE_LIST_KEYS) {
     queryClient.setQueryDefaults(key, { ...LIST, staleTime });
   }
 

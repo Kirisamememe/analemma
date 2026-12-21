@@ -27,17 +27,15 @@ import { ImageRowsPlaceholder } from "@/components/images/ui/image-rows-placehol
 import { EmptyState } from "@/components/states/ui/empty-state";
 import { ErrorState } from "@/components/states/ui/error-state";
 import { useTranslate } from "@/i18n/use-translate";
-import { IMAGE_COUNTS_KEY } from "@/queries/image-counts-query";
+import { IMAGE_LIST_KEYS } from "@/queries/image-list-keys";
 import {
   IMAGE_PICKER_KEY,
-  IMAGES_QUERY_KEY,
   imagePickerKey,
   imagesListKey,
   type ImageListOptions,
   type ImageScope,
   loadImagesPage,
 } from "@/queries/images-query";
-import { tagsQueryKey } from "@/queries/tags-query";
 
 /** 一覧が空のときの案内。 */
 export type EmptyMessage = {
@@ -67,12 +65,7 @@ type Props = GalleryOptions & {
 
 const NO_OPTIONS: ImageListOptions = {};
 
-const QUERY_KEYS = [
-  IMAGES_QUERY_KEY,
-  IMAGE_PICKER_KEY,
-  IMAGE_COUNTS_KEY,
-  tagsQueryKey(),
-];
+const QUERY_KEYS = [...IMAGE_LIST_KEYS, IMAGE_PICKER_KEY];
 
 /** 絞り込みの帯と、画像の一覧と、続きを読む操作。 */
 export const ImagesSection = ({
