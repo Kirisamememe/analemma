@@ -56,27 +56,31 @@ export const RefreshNotice = ({
     >
       <HStack align="start" gap={2} justify="between" wrap={false}>
         <Text>{t("ui.refreshNotice.message")}</Text>
-        <Tooltip label={retry}>
+        <div className="contents @sm:hidden">
+          <Tooltip label={retry}>
+            <Button
+              {...retrying}
+              icon="rotate-cw"
+              rounded="xs"
+              size="sm"
+              tone="quiet"
+              aria-label={retry}
+              className={retryClassName}
+            />
+          </Tooltip>
+        </div>
+        <div className="hidden @sm:contents">
           <Button
             {...retrying}
             icon="rotate-cw"
             rounded="xs"
             size="sm"
             tone="quiet"
-            aria-label={retry}
-            className={[retryClassName, "@sm:hidden"]}
-          />
-        </Tooltip>
-        <Button
-          {...retrying}
-          icon="rotate-cw"
-          rounded="xs"
-          size="sm"
-          tone="quiet"
-          className={[retryClassName, "hidden @sm:inline-grid"]}
-        >
-          {retry}
-        </Button>
+            className={retryClassName}
+          >
+            {retry}
+          </Button>
+        </div>
       </HStack>
     </Notice>
   );
