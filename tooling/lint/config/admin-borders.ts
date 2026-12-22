@@ -60,6 +60,7 @@ export const BORDER_CLASSES: Readonly<Record<string, readonly string[]>> = {
   ],
   "packages/ui/src/primitives/graphics/spinner.tsx": [
     "border-2",
+    "border-icon",
     "border-current",
     "border-t-transparent",
   ],

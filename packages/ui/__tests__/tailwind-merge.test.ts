@@ -63,6 +63,7 @@ type SingleNameGroup = {
 
 const SINGLE_NAME_GROUPS: readonly SingleNameGroup[] = [
   { variable: "blur", utility: "backdrop-blur", partner: "backdrop-blur-none" },
+  { variable: "border-width", utility: "border", partner: "border-2" },
 ];
 
 const UTILITY_PARTNERS: Readonly<Record<string, string | null>> = {
