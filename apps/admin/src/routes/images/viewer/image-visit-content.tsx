@@ -8,6 +8,7 @@ import { Heading } from "@analemma/ui/typography";
 import { ImageViewerContext } from "./image-viewer-context";
 import { useViewerNavigation } from "./use-viewer-navigation";
 
+import { RefreshFailureNotice } from "@/components/states/refresh-failure-notice";
 import { ErrorState } from "@/components/states/ui/error-state";
 import {
   type ImageNeighbors,
@@ -18,6 +19,9 @@ import { ImageTagEditor } from "@/features/images/tags/image-tag-editor";
 import { ViewerLoading } from "@/features/images/ui/viewer/viewer-loading";
 import { ViewerMessage } from "@/features/images/ui/viewer/viewer-message";
 import { ViewerVisit } from "@/features/images/ui/viewer/viewer-visit";
+import { IMAGE_QUERY_KEY } from "@/queries/image-query";
+
+const QUERY_KEYS = [IMAGE_QUERY_KEY];
 
 /** 一覧へ戻るリンクを受け取る部品に渡す値。 */
 type Props = {
@@ -150,7 +154,17 @@ export const ImageVisitContent = ({ back }: Props): ReactNode => {
     >
       {shown !== undefined && (
         <ImageDetail
-          navigationError={navigationError}
+          notices={
+            <>
+              <RefreshFailureNotice
+                keys={QUERY_KEYS}
+                onRestoreFocus={() => {
+                  back.current?.focus();
+                }}
+              />
+              {navigationError}
+            </>
+          }
           image={shown}
           tags={
             <ImageTagEditor

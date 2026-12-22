@@ -29,6 +29,7 @@ const updatedKind = withFields([
 ]);
 
 const updatedList = { output: { kinds: [{ ...kind, label: "プロフィール" }] } };
+const REFRESH_FAILURE = "最新のコンテンツを取得できませんでした";
 const offline = { error: "INTERNAL_SERVER_ERROR", defined: false } as const;
 
 const findTitle = () => screen.findByRole("textbox", { name: "タイトル" });
@@ -161,19 +162,49 @@ test("見つからなかった種類を選び直すと、定義を取り直す",
   expect(calls.filter((path) => path === "admin/kinds/get")).toHaveLength(2);
 });
 
-test("種類の一覧を更新できなかったときだけ、前の種類を選べるまま再読み込みできる", async () => {
+test("種類の一覧を取り直せなかったときだけ、前の種類を選べるままやり直せる", async () => {
   const { queryClient, server } = await setup();
   queryClient.setDefaultOptions({ queries: { retry: false } });
-  expect(screen.queryByRole("button", { name: "再読み込み" })).toBeNull();
+  expect(screen.queryByText(REFRESH_FAILURE)).toBeNull();
   server.replyNext("admin/kinds/list", () => offline);
   const choice = await openPicker();
-  const retry = await findButton("再読み込み");
+  await screen.findByText(REFRESH_FAILURE);
   expect(choice.hasAttribute("disabled")).toBe(false);
   server.replyNext("admin/kinds/list", () => updatedList);
-  await userEvent.click(retry);
+  await userEvent.click(screen.getByText("もう一度試す"));
   const updated = await findButton("プロフィール");
   await waitFor(() => {
     expect(document.activeElement === updated).toBe(true);
   });
-  expect(screen.queryByRole("button", { name: "再読み込み" })).toBeNull();
+  expect(screen.queryByText(REFRESH_FAILURE)).toBeNull();
+});
+
+test("一覧を読み込めないときは知らせを重ねず、読み込めた後に、取り直せなかった種類をやり直せる", async () => {
+  const server = createPageModuleRoutes({ kinds: [kind], pageModules: [page] });
+
+  const { queryClient } = renderApp({
+    path: "/page-modules/new",
+    routes: server.routes,
+  });
+
+  await findButton(kind.label);
+  queryClient.setDefaultOptions({ queries: { retry: false } });
+  server.replyNext("admin/pageModules/list", () => offline);
+  server.replyNext("admin/kinds/list", () => offline);
+  await userEvent.click(
+    screen.getByRole("link", { name: "ページモジュールの一覧" }),
+  );
+  await screen.findByText("ページモジュールを読み込めませんでした");
+  await waitFor(() => {
+    expect(queryClient.isFetching()).toBe(0);
+  });
+  expect(screen.queryByText(REFRESH_FAILURE)).toBeNull();
+
+  await userEvent.click(button("もう一度試す"));
+  await listRow();
+  await screen.findByText(REFRESH_FAILURE);
+  await userEvent.click(screen.getByText("もう一度試す"));
+  await waitFor(() => {
+    expect(screen.queryByText(REFRESH_FAILURE)).toBeNull();
+  });
 });

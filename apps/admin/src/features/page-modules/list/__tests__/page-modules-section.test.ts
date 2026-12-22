@@ -1,6 +1,9 @@
-import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, spyOn, test } from "bun:test";
+
+import * as rowModule from "../page-module-row";
+import * as sectionModule from "../page-modules-section";
 
 import { type FakeReply, wrapFakeRoute } from "@/testing/create-fake-api";
 import {
@@ -11,6 +14,8 @@ import { renderApp } from "@/testing/render-app";
 
 afterEach(cleanup);
 
+const REFRESH_FAILURE = "最新のコンテンツを取得できませんでした";
+const OFFLINE = { error: "INTERNAL_SERVER_ERROR", defined: false } as const;
 const KINDS = [{ name: "page", label: "基本のページ", fields: [] }];
 
 const STATE: FakePageModuleState = {
@@ -334,4 +339,33 @@ describe("PageModulesSection", () => {
       }),
     ).toBeDefined();
   });
+});
+
+test("取り直せなかった一覧をやり直している間は、一覧も行も再レンダリングしない", async () => {
+  using section = spyOn(sectionModule, "PageModulesSection");
+  using row = spyOn(rowModule, "PageModuleRow");
+  const { server, queryClient } = setUp();
+  queryClient.setDefaultOptions({ queries: { retry: false } });
+  await findRow("About");
+  server.replyNext("admin/pageModules/list", () => OFFLINE);
+  await act(async () => {
+    await queryClient.refetchQueries();
+  });
+  await screen.findByText(REFRESH_FAILURE);
+
+  const renders = () => [section.mock.calls.length, row.mock.calls.length];
+  const before = renders();
+  expect(before.every((count) => count > 0)).toBe(true);
+
+  const held = Promise.withResolvers<FakeReply<"admin/pageModules/list">>();
+  server.replyNext("admin/pageModules/list", () => held.promise);
+  await userEvent.click(screen.getByText("もう一度試す"));
+  await waitFor(() => {
+    expect(queryClient.isFetching()).toBe(1);
+  });
+  expect(renders()).toEqual(before);
+
+  held.resolve({ output: { pageModules: [] } });
+  await screen.findByText("ページモジュールはまだありません");
+  expect(screen.queryByText(REFRESH_FAILURE)).toBeNull();
 });

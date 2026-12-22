@@ -7,12 +7,7 @@ type PendingFocus = {
   from: Element | null;
 };
 
-type ListFocus = {
-  /** 先頭の入力欄かリンクに focus を戻せるか。 */
-  first: boolean;
-  /** 最後の入力欄かリンクに focus を戻す対象のページ。 */
-  lastPage: number | undefined;
-};
+const FOCUSABLE = "a, input:not([disabled])";
 
 /** 読み込みの後、操作した場所から結果へ focus を移す。 */
 export const useImagePageFocus = (
@@ -20,6 +15,7 @@ export const useImagePageFocus = (
   isPreview = false,
 ) => {
   const pendingFocus = useRef<PendingFocus>(undefined);
+  const shownList = useRef<HTMLElement>(null);
 
   const rememberFocus = (page: number): void => {
     pendingFocus.current = { page, from: document.activeElement };
@@ -53,16 +49,16 @@ export const useImagePageFocus = (
 
   const focusList = (
     list: HTMLElement | null,
-    { first, lastPage }: ListFocus,
+    lastPage: number | undefined,
   ): void => {
+    shownList.current = list;
+
     if (list === null) return;
 
-    const selector = "a, input:not([disabled])";
-
-    if (first) focusResult(0, list.querySelector<HTMLElement>(selector));
+    focusResult(0, list.querySelector<HTMLElement>(FOCUSABLE));
 
     if (lastPage !== undefined) {
-      const last = Array.from(list.querySelectorAll<HTMLElement>(selector)).at(
+      const last = Array.from(list.querySelectorAll<HTMLElement>(FOCUSABLE)).at(
         -1,
       );
 
@@ -70,5 +66,9 @@ export const useImagePageFocus = (
     }
   };
 
-  return { rememberFocus, focusResult, focusList };
+  const focusFirst = (): void => {
+    shownList.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+  };
+
+  return { rememberFocus, focusResult, focusList, focusFirst };
 };

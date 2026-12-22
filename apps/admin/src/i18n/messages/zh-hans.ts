@@ -25,8 +25,6 @@ export const zhHans = {
   "pageModuleEditor.kindGone": "此类型已不存在。",
   "pageModuleEditor.pageGone": "此页面模块已不存在。",
   "pageModuleEditor.loadFailed": "无法加载页面模块",
-  "pageModuleEditor.kindsRefreshFailed": "未能更新类型列表。",
-  "pageModuleEditor.reloadKinds": "重新加载",
   "pageModuleEditor.kindsLoadFailed": "无法加载类型",
   "pageModuleEditor.kindLoadFailed": "无法加载类型定义",
   "pageModuleEditor.kindLoadFailedDescription":
@@ -109,6 +107,7 @@ export const zhHans = {
   "ui.errorState.failedAgain": "仍然无法加载。",
   "ui.errorState.retryLater": "请稍后再试。",
   "ui.errorState.retry": "重试",
+  "ui.refreshNotice.message": "未能获取最新内容",
   // ---------------------------------------------
   // ログインとセキュリティ
   // ---------------------------------------------
@@ -356,7 +355,6 @@ export const zhHans = {
   "images.description": "图片内容列表，支持拖放上传",
   "images.loading": "正在加载图片。",
   "images.loadFailed": "无法加载图片",
-  "images.refreshFailed": "无法更新图片列表",
   "images.moreFailed": "无法加载更多图片",
   "images.emptyTitle": "还没有图片",
   "images.emptyDescription": "上传或从 Dropbox 导入的图片会显示在这里。",

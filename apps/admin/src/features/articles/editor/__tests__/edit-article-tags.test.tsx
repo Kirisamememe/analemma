@@ -22,6 +22,7 @@ import {
   createFakeBodyEditors,
 } from "@/testing/fake-body-editors";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
+import { failedReply } from "@/testing/fake-routes/fake-replies";
 import { withAppProviders } from "@/testing/hook-wrappers";
 
 afterEach(cleanup);
@@ -73,6 +74,7 @@ const setUp = async (overrides: FakeRoutes = {}) => {
   await screen.findByRole("button", { name: "手記を記事から外す" });
 
   return {
+    queryClient: app.queryClient,
     calls: (path: string): number =>
       app.calls.filter((call) => call === path).length,
     tagNames: async (): Promise<string[]> =>
@@ -186,4 +188,38 @@ test("タグを外しても、編集の画面と記事情報の欄の全体を�
   });
 
   expect(count()).toEqual(before);
+});
+
+test("タグの一覧を取り直せなかったら、候補を出したまま Popover の中で知らせ、その場でやり直せる", async () => {
+  const { routes } = createArticleRoutes({
+    articles: [],
+    tags: [WINTER, SEA],
+  });
+
+  const server = { isDown: false };
+
+  const { queryClient } = await setUp({
+    "admin/tags/list": () =>
+      server.isDown ? failedReply() : routes["admin/tags/list"](),
+  });
+
+  queryClient.setDefaultOptions({ queries: { retry: false } });
+  await openPicker();
+  server.isDown = true;
+  await userEvent.click(await screen.findByRole("button", { name: "冬" }));
+
+  await screen.findByText("最新のコンテンツを取得できませんでした");
+  expect(screen.getByRole("textbox", { name: "タグを検索" })).toBeDefined();
+  expect(screen.queryByText("タグを読み込めませんでした")).toBeNull();
+
+  server.isDown = false;
+  await userEvent.click(screen.getByText("もう一度試す"));
+  await waitFor(() => {
+    expect(
+      screen.queryByText("最新のコンテンツを取得できませんでした"),
+    ).toBeNull();
+  });
+  expect(document.activeElement).toBe(
+    screen.getByRole("textbox", { name: "タグを検索" }),
+  );
 });

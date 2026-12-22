@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { VStack } from "@analemma/ui/layout";
 import { ScrollView } from "@analemma/ui/primitives/navigation";
 
 type Props = {
@@ -17,6 +18,8 @@ export const TagPopoverBody = ({ label, children }: Props): ReactNode => (
     inset="horizontal"
     label={label}
   >
-    <div className="py-3">{children}</div>
+    <VStack className="py-3" gap={3}>
+      {children}
+    </VStack>
   </ScrollView>
 );

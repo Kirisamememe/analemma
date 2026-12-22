@@ -21,9 +21,9 @@ import {
 
 import { useAppContext } from "@/api/app-context";
 import { useApiInfiniteQuery } from "@/api/server-state/use-api-infinite-query";
-import { useRefreshFailure } from "@/api/server-state/use-refresh-failure";
 import { ImageRows } from "@/components/images/ui/image-rows";
 import { ImageRowsPlaceholder } from "@/components/images/ui/image-rows-placeholder";
+import { RefreshFailureNotice } from "@/components/states/refresh-failure-notice";
 import { EmptyState } from "@/components/states/ui/empty-state";
 import { ErrorState } from "@/components/states/ui/error-state";
 import { useTranslate } from "@/i18n/use-translate";
@@ -96,12 +96,11 @@ export const ImagesSection = ({
     next: ({ nextCursor }) => nextCursor ?? undefined,
   });
 
-  const refreshFailure = useRefreshFailure(QUERY_KEYS);
-
-  const { rememberFocus, focusResult, focusList } = useImagePageFocus(
-    fallbackFocus,
-    query._tag === "Loaded" && query.isPreview === true,
-  );
+  const { rememberFocus, focusResult, focusList, focusFirst } =
+    useImagePageFocus(
+      fallbackFocus,
+      query._tag === "Loaded" && query.isPreview === true,
+    );
 
   const [listReady, setListReady] = useState(false);
 
@@ -179,10 +178,7 @@ export const ImagesSection = ({
       )),
   );
 
-  const empty =
-    refreshFailure === undefined &&
-    query.next._tag === "None" &&
-    tiles.length === 0;
+  const empty = query.next._tag === "None" && tiles.length === 0;
 
   const clearFilters =
     filter !== undefined && isImageFiltered(options ?? NO_OPTIONS)
@@ -218,26 +214,11 @@ export const ImagesSection = ({
         busy={query.isPreview}
         label={t("images.title")}
         listRef={(list) => {
-          focusList(list, {
-            first: refreshFailure === undefined,
-            lastPage: lastPageIndex(pages, query.next._tag !== "None"),
-          });
+          focusList(list, lastPageIndex(pages, query.next._tag !== "None"));
         }}
       >
         {tiles}
       </ImageRows>
-      {refreshFailure !== undefined && (
-        <ErrorState
-          isRetrying={refreshFailure.isRetrying}
-          layout="inline"
-          level={2}
-          onRetry={() => {
-            rememberFocus(0);
-            refreshFailure.retry();
-          }}
-          title={t("images.refreshFailed")}
-        />
-      )}
       <MoreImages
         next={query.next}
         retryRef={(button) => {
@@ -253,6 +234,7 @@ export const ImagesSection = ({
   return (
     <VStack gap={4} ref={rootRef}>
       {band}
+      <RefreshFailureNotice keys={QUERY_KEYS} onRestoreFocus={focusFirst} />
       <VStack gap={8}>
         {query.isPreview !== true && <ConversionWatch pages={pages} />}
         {content}

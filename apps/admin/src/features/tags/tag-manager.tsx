@@ -9,6 +9,7 @@ import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { DashedButton } from "@/components/actions/ui/dashed-button";
 import { QueryContent } from "@/components/query-content";
+import { RefreshFailureNotice } from "@/components/states/refresh-failure-notice";
 import { EmptyState } from "@/components/states/ui/empty-state";
 import { EditTagDialog } from "@/features/tags/dialogs/edit-tag-dialog";
 import { TagPinContext } from "@/features/tags/hooks/tag-pin-context";
@@ -41,6 +42,8 @@ type ToggleAnnouncement = {
   readonly revision: number;
 };
 
+const QUERY_KEYS = [tagsQueryKey()];
+
 /** タグの一覧と、編集の Dialog。 */
 export const TagManager = (): ReactNode => {
   const t = useTranslate();
@@ -61,6 +64,7 @@ export const TagManager = (): ReactNode => {
   const focusAfterToggle = useRef<ToggleTarget | null>(null);
   const focusAfterRollback = useRef<ToggleTarget | null>(null);
   const movedElement = useRef<HTMLElement | null>(null);
+  const addButton = useRef<HTMLButtonElement>(null);
 
   const { pending, isUpdating, pin, unpin, reorder } = useTagPin({
     onToggleSucceeded: (kind, id) => {
@@ -224,7 +228,14 @@ export const TagManager = (): ReactNode => {
         <Announcement revision={announcement?.revision ?? 0}>
           {toggleNotice}
         </Announcement>
+        <RefreshFailureNotice
+          keys={QUERY_KEYS}
+          onRestoreFocus={() => {
+            addButton.current?.focus();
+          }}
+        />
         <DashedButton
+          ref={addButton}
           onPress={() => {
             open({ kind: "create", name: "" });
           }}

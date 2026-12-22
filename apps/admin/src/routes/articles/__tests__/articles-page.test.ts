@@ -10,6 +10,7 @@ import { renderApp } from "@/testing/render-app";
 afterEach(cleanup);
 
 const LIST = "admin/articles/list";
+const FAILURE = "最新のコンテンツを取得できませんでした";
 const OFFLINE = { error: "INTERNAL_SERVER_ERROR", defined: false } as const;
 
 const open = () => {
@@ -72,15 +73,20 @@ test("一覧に戻ると、取得済みの記事をすぐに出し、裏で取�
   });
 });
 
-test("取り直せなくても、前に取得した記事を残す", async () => {
-  const { replies, queryClient } = open();
+test("取り直せなかったら、記事を残したまま知らせ、その場でやり直せる", async () => {
+  const { replies } = open();
   await findArticle();
+  expect(screen.queryByText(FAILURE)).toBeNull();
+
   replies.push(() => OFFLINE);
   await leaveAndReturn();
-  await waitFor(() => {
-    expect(queryClient.getQueryState(ARTICLES_QUERY_KEY)?.status).toBe("error");
-  });
+  await screen.findByText(FAILURE);
   expect(main().getByRole("link", { name: /初雪/v })).toBeDefined();
+
+  await userEvent.click(screen.getByText("もう一度試す"));
+  await waitFor(() => {
+    expect(screen.queryByText(FAILURE)).toBeNull();
+  });
 });
 
 test("セッションが切れたら、離れた後も残していた一覧を消す", async () => {
