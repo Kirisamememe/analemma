@@ -5,9 +5,9 @@ import { transformSync } from "oxc-transform-react";
 
 const STORYBOOK_ROOT = fileURLToPath(new URL("../", import.meta.url));
 
-test("Storybook の設定は、どのファイルも、React Compiler が診断を出さずに変換できる", async () => {
+test("Storybook の設定と見比べる表は、どのファイルも、React Compiler が診断を出さずに変換できる", async () => {
   const paths = await Array.fromAsync(
-    new Glob(".storybook/**/*.{ts,tsx}").scan({
+    new Glob("{.storybook,comparison-table}/**/*.{ts,tsx}").scan({
       cwd: STORYBOOK_ROOT,
       dot: true,
     }),

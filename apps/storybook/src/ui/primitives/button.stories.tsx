@@ -2,218 +2,223 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 
 import { HStack, VStack } from "@analemma/ui/layout";
-import { Button, Pressable } from "@analemma/ui/primitives/button";
-import { Icon } from "@analemma/ui/primitives/graphics";
+import { Button } from "@analemma/ui/primitives/button";
 import { Text } from "@analemma/ui/typography";
+
+import {
+  ComparisonCell,
+  ComparisonRow,
+  ComparisonTable,
+} from "../../../comparison-table";
+
+const TONES = [
+  { tone: "primary", label: "保存する", use: "画面で一番の操作" },
+  { tone: "secondary", label: "保存する", use: "ふつうの操作" },
+  { tone: "muted", label: "保存する", use: "開いている間の切り替えボタン" },
+  { tone: "quiet", label: "保存する", use: "面の無いテキストボタン" },
+  { tone: "danger", label: "削除する", use: "削除など、元に戻せない操作" },
+] as const;
+
+const SIZES = ["md", "sm"] as const;
 
 const meta = {
   title: "primitives/Button",
   component: Button,
-  args: { children: "保存する", onPress: fn<() => void>() },
+  args: {
+    children: "保存する",
+    isDisabled: false,
+    isPending: false,
+    onPress: fn<() => void>(),
+    pendingLabel: "処理中",
+    rounded: "control",
+    shrink: false,
+    size: "md",
+    tone: "secondary",
+  },
+  argTypes: {
+    className: { control: false },
+    form: { control: false },
+    ref: { control: false },
+  },
 } satisfies Meta<typeof Button>;
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+export const Default: Story = {};
+
+export const Tones: Story = {
+  /** 見た目を、大きさと使う所と並べる見本。 */
+  render: () => (
+    <ComparisonTable
+      groups={[
+        { label: "大きさ", columns: SIZES },
+        { label: "説明", columns: ["使う所"] },
+      ]}
+    >
+      {TONES.map(({ tone, label, use }) => (
+        <ComparisonRow key={tone} name={tone} note={use}>
+          {SIZES.map((size) => (
+            <ComparisonCell key={size}>
+              <Button size={size} tone={tone}>
+                {label}
+              </Button>
+            </ComparisonCell>
+          ))}
+        </ComparisonRow>
+      ))}
+    </ComparisonTable>
+  ),
+};
+
+export const Contents: Story = {
+  /** 文字・アイコン・その両方の余白を、大きさごとに見比べる見本。 */
+  render: () => (
+    <ComparisonTable groups={[{ label: "大きさ", columns: SIZES }]}>
+      <ComparisonRow name="文字">
+        {SIZES.map((size) => (
+          <ComparisonCell key={size}>
+            <Button size={size}>保存する</Button>
+          </ComparisonCell>
+        ))}
+      </ComparisonRow>
+      <ComparisonRow name="アイコンと文字">
+        {SIZES.map((size) => (
+          <ComparisonCell key={size}>
+            <Button icon="plus" size={size}>
+              追加する
+            </Button>
+          </ComparisonCell>
+        ))}
+      </ComparisonRow>
+      <ComparisonRow name="アイコンだけ">
+        {SIZES.map((size) => (
+          <ComparisonCell key={size}>
+            <Button aria-label="追加" icon="plus" size={size} />
+          </ComparisonCell>
+        ))}
+      </ComparisonRow>
+      <ComparisonRow name="アイコンだけ(太い線)">
+        {SIZES.map((size) => (
+          <ComparisonCell key={size}>
+            <Button
+              aria-label="追加"
+              icon="plus"
+              iconWeight="bold"
+              size={size}
+            />
+          </ComparisonCell>
+        ))}
+      </ComparisonRow>
+    </ComparisonTable>
+  ),
+};
+
+export const States: Story = {
+  /** 通常・Pending・Disabled を、見た目と中身ごとに見比べる見本。 */
+  render: () => (
+    <ComparisonTable
+      groups={[
+        { label: "文字", columns: ["通常", "Pending", "Disabled"] },
+        { label: "アイコンと文字", columns: ["通常", "Pending"] },
+        { label: "アイコンだけ", columns: ["通常", "Pending"] },
+      ]}
+    >
+      {TONES.map(({ tone, label }) => (
+        <ComparisonRow key={tone} name={tone}>
+          <ComparisonCell>
+            <Button tone={tone}>{label}</Button>
+          </ComparisonCell>
+          <ComparisonCell>
+            <Button isPending pendingLabel="処理中" tone={tone}>
+              {label}
+            </Button>
+          </ComparisonCell>
+          <ComparisonCell>
+            <Button isDisabled tone={tone}>
+              {label}
+            </Button>
+          </ComparisonCell>
+          <ComparisonCell>
+            <Button icon="plus" tone={tone}>
+              追加する
+            </Button>
+          </ComparisonCell>
+          <ComparisonCell>
+            <Button icon="plus" isPending pendingLabel="処理中" tone={tone}>
+              追加する
+            </Button>
+          </ComparisonCell>
+          <ComparisonCell>
+            <Button aria-label="追加" icon="plus" tone={tone} />
+          </ComparisonCell>
+          <ComparisonCell>
+            <Button
+              aria-label="追加"
+              icon="plus"
+              isPending
+              pendingLabel="処理中"
+              tone={tone}
+            />
+          </ComparisonCell>
+        </ComparisonRow>
+      ))}
+    </ComparisonTable>
+  ),
+};
+
+export const Corners: Story = {
+  /** 角の丸みを、使う所と並べる見本。 */
+  render: () => (
+    <ComparisonTable
+      groups={[{ label: "角の丸み", columns: ["見本", "使う所"] }]}
+    >
+      <ComparisonRow name="control(8px)" note="ふつうの置き方">
+        <ComparisonCell>
+          <Button size="sm">保存する</Button>
+        </ComparisonCell>
+      </ComparisonRow>
+      <ComparisonRow name="xs(4px)" note="角の丸い面の内側に置くとき">
+        <ComparisonCell>
+          <Button rounded="xs" size="sm">
+            保存する
+          </Button>
+        </ComparisonCell>
+      </ComparisonRow>
+      <ComparisonRow name="full" note="タグ・閉じる・前後へ送る">
+        <ComparisonCell>
+          <Button rounded="full" size="sm">
+            写真
+          </Button>
+        </ComparisonCell>
+      </ComparisonRow>
+    </ComparisonTable>
+  ),
+};
+
 const LONG_LABEL =
-  "枠の幅より長い文言。縮めないボタンは枠からはみ出し、縮めるボタンは枠に収まって、収まらない分を省略する";
+  "枠の幅より長い文言。既定のボタンは折り返して高さを伸ばし、縮めるボタンは1行のまま、枠に収まらない分を省略する";
 
-export const Primary: Story = { args: { tone: "primary" } };
-
-export const WithIcon: Story = {
-  /** 文言だけのボタンと先頭アイコン付きのボタンの左右余白を見比べる見本。 */
-  render: () => (
-    <VStack align="start" gap={3}>
-      <HStack align="center" gap={3}>
-        <Button tone="primary" icon="plus">
-          画像を追加
-        </Button>
-        <Button tone="primary" icon="plus">
-          記事を書く
-        </Button>
-        <Button tone="primary">保存する</Button>
-      </HStack>
-      <HStack align="center" gap={3}>
-        <Button size="sm" icon="plus">
-          タグを追加
-        </Button>
-        <Button size="sm">保存する</Button>
-      </HStack>
-    </VStack>
-  ),
-};
-
-export const Secondary: Story = { args: { tone: "secondary" } };
-
-export const MutedIcon: Story = {
-  args: {
-    tone: "muted",
-    size: "sm",
-    children: undefined,
-    icon: "funnel-x",
-    "aria-label": "絞り込みを解除",
-  },
-};
-
-export const Quiet: Story = { args: { tone: "quiet" } };
-
-export const Danger: Story = { args: { tone: "danger", children: "削除する" } };
-
-export const Small: Story = { args: { size: "sm" } };
-
-export const IconOnly: Story = {
-  args: { children: undefined, icon: "trash-2", "aria-label": "削除する" },
-};
-
-export const Round: Story = {
-  args: {
-    children: undefined,
-    icon: "x",
-    "aria-label": "閉じる",
-    rounded: "full",
-    size: "sm",
-    tone: "quiet",
-  },
-};
-
-export const IconOnlySmall: Story = {
-  args: {
-    children: undefined,
-    icon: "trash-2",
-    "aria-label": "削除する",
-    size: "sm",
-  },
-};
-
-export const BoldIcon: Story = {
-  name: "Bold Icon (1.5px)",
-  args: {
-    children: undefined,
-    icon: "arrow-up",
-    iconWeight: "bold",
-    "aria-label": "上へ",
-    tone: "quiet",
-    size: "sm",
-  },
-};
-
-export const InsetCorner: Story = {
-  args: {
-    children: undefined,
-    icon: "trash-2",
-    iconWeight: "bold",
-    "aria-label": "削除",
-    tone: "quiet",
-    size: "sm",
-    rounded: "xs",
-  },
-};
-
-export const Pending: Story = {
-  args: { tone: "primary", isPending: true, pendingLabel: "処理中" },
-};
-
-export const Disabled: Story = { args: { tone: "primary", isDisabled: true } };
-
-export const DangerPending: Story = {
-  args: {
-    tone: "danger",
-    children: "削除する",
-    isPending: true,
-    pendingLabel: "処理中",
-  },
-};
-
-export const PendingWidth: Story = {
-  /** 送信中でないボタン(上)と送信中のボタン(下)を縦に並べ、幅を見比べる見本。 */
-  render: () => (
-    <HStack align="start" gap={6}>
-      <VStack align="start" gap={2}>
-        <Button tone="primary">保存する</Button>
-        <Button pendingLabel="処理中" isPending tone="primary">
-          保存する
-        </Button>
-      </VStack>
-      <VStack align="start" gap={2}>
-        <Button>保存する</Button>
-        <Button pendingLabel="処理中" isPending>
-          保存する
-        </Button>
-      </VStack>
-      <VStack align="start" gap={2}>
-        <Button tone="danger">削除する</Button>
-        <Button pendingLabel="処理中" isPending tone="danger">
-          削除する
-        </Button>
-      </VStack>
-      <VStack align="start" gap={2}>
-        <Button size="sm">保存する</Button>
-        <Button pendingLabel="処理中" isPending size="sm">
-          保存する
-        </Button>
-      </VStack>
-      <VStack align="start" gap={2}>
-        <Button>
-          <Icon name="trash-2" />
-          削除する
-        </Button>
-        <Button pendingLabel="処理中" isPending>
-          <Icon name="trash-2" />
-          削除する
-        </Button>
-      </VStack>
-      <VStack align="start" gap={2}>
-        <Button aria-label="削除する" icon="trash-2" />
-        <Button
-          aria-label="削除する"
-          icon="trash-2"
-          pendingLabel="処理中"
-          isPending
-        />
-      </VStack>
-      <VStack align="start" gap={2}>
-        <Button aria-label="削除する" icon="trash-2" size="sm" />
-        <Button
-          aria-label="削除する"
-          icon="trash-2"
-          pendingLabel="処理中"
-          isPending
-          size="sm"
-        />
-      </VStack>
-    </HStack>
-  ),
-};
-
-export const ShrinkWidth: Story = {
+export const LongLabel: Story = {
   parameters: { stage: "fill" },
-  /** 縮めないボタン(上)と縮めるボタン(下)を、決めた幅の枠の中で見比べる見本。 */
+  /** 長い文言を、折り返すボタンと、縮めて省略するボタンで見比べる見本。 */
   render: () => (
-    <VStack gap={2}>
-      <HStack wrap={false}>
-        <Button size="sm">
-          <Text as="span" truncate>
-            {LONG_LABEL}
-          </Text>
-        </Button>
-      </HStack>
+    <VStack gap={3}>
+      <Text tone="muted" variant="caption">
+        既定: 折り返す
+      </Text>
+      <Button>{LONG_LABEL}</Button>
+      <Text tone="muted" variant="caption">
+        shrink: 縮めて省略する
+      </Text>
       <HStack wrap={false}>
         <Button shrink size="sm">
-          <Text as="span" truncate>
+          <Text as="span" truncate variant="label">
             {LONG_LABEL}
           </Text>
         </Button>
       </HStack>
     </VStack>
-  ),
-};
-
-export const LogicalButton: Story = {
-  /** 見た目を持たない論理上のボタン Pressable の見本。 */
-  render: () => (
-    <Pressable>
-      <Text as="span">論理上のボタン</Text>
-    </Pressable>
   ),
 };

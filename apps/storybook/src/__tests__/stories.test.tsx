@@ -121,6 +121,7 @@ import * as primitivesSheetFrame from "../ui/primitives/overlays/sheet/sheet-fra
 import * as primitivesSheet from "../ui/primitives/overlays/sheet/sheet.stories";
 import * as primitivesToast from "../ui/primitives/overlays/toast/toast.stories";
 import * as primitivesTooltip from "../ui/primitives/overlays/tooltip.stories";
+import * as primitivesPressable from "../ui/primitives/pressable.stories";
 import * as primitivesRefAnchor from "../ui/primitives/ref-anchor.stories";
 import * as primitivesSeparator from "../ui/primitives/separator.stories";
 import * as primitivesVisuallyHidden from "../ui/primitives/visually-hidden.stories";
@@ -226,6 +227,7 @@ const MODULES = {
   "ui/primitives/form.stories.tsx": primitivesForm,
   "ui/primitives/notice.stories.ts": primitivesNotice,
   "ui/primitives/inert-scope.stories.tsx": primitivesInertScope,
+  "ui/primitives/pressable.stories.tsx": primitivesPressable,
   "ui/primitives/ref-anchor.stories.ts": primitivesRefAnchor,
   "ui/primitives/separator.stories.tsx": primitivesSeparator,
   "ui/primitives/visually-hidden.stories.tsx": primitivesVisuallyHidden,
@@ -250,7 +252,7 @@ const MODULES = {
   "components/shell/ui/app-logo.stories.ts": primitivesAppLogo,
   "ui/primitives/graphics/icon.stories.tsx": primitivesIcon,
   "ui/primitives/graphics/skeleton.stories.ts": primitivesSkeleton,
-  "ui/primitives/graphics/spinner.stories.ts": primitivesSpinner,
+  "ui/primitives/graphics/spinner.stories.tsx": primitivesSpinner,
   "ui/primitives/navigation/link.stories.ts": primitivesLink,
   "components/shell/ui/nav/nav-drawer.stories.tsx": componentsShellNavDrawer,
   "components/shell/ui/nav/nav-item.stories.tsx": componentsShellNavItem,
