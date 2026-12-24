@@ -68,18 +68,17 @@ describe("PageModulesSection", () => {
   test("server が返す順に並べ、カードに種類のラベルと最終更新日時を出す", async () => {
     setUp();
 
-    expect(
-      within(await findCard("About")).getByText(/^基本のページ・.+月.+日$/v),
-    ).toBeDefined();
+    const about = within(await findCard("About"));
+
+    expect(about.getByText("基本のページ")).toBeDefined();
+    expect(about.getByText(/^・.+月.+日$/v)).toBeDefined();
     expect(cardTitles()).toEqual(["About", "Colophon", "連絡先"]);
   });
 
   test("種類の一覧に無い種類は、ラベルの代わりに種類の名前を出す", async () => {
     setUp({ ...STATE, kinds: [] });
 
-    expect(
-      within(await findCard("連絡先")).getByText(/^legacy・/v),
-    ).toBeDefined();
+    expect(within(await findCard("連絡先")).getByText("legacy")).toBeDefined();
   });
 
   test("公開していないページモジュールにだけ、非公開と出す", async () => {
@@ -178,7 +177,7 @@ describe("PageModulesSection", () => {
     await userEvent.click(screen.getByRole("button", { name: "もう一度試す" }));
 
     expect(
-      within(await findCard("About")).getByText(/^基本のページ・/v),
+      within(await findCard("About")).getByText("基本のページ"),
     ).toBeDefined();
   });
 
@@ -239,7 +238,7 @@ describe("PageModulesSection", () => {
     kindsReply.resolve(kinds(undefined));
 
     expect(
-      within(await findCard("About")).getByText(/^基本のページ・/v),
+      within(await findCard("About")).getByText("基本のページ"),
     ).toBeDefined();
   }, 20000);
 

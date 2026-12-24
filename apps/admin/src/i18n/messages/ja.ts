@@ -292,7 +292,7 @@ export const ja = {
   "pageModules.emptyTitle": "ページモジュールはまだありません",
   "pageModules.emptyDescription": "作ったページモジュールは、ここに並びます。",
   "pageModules.unpublished": "非公開",
-  "pageModules.details": "{{detail}}・{{updated}}",
+  "pageModules.updated": "・{{updated}}",
   "pageModules.publish": "公開する",
   "pageModules.unpublish": "非公開にする",
   "pageModules.publishDone": "「{{title}}」を公開しました。",

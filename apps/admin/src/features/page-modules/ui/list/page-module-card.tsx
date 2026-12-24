@@ -66,12 +66,21 @@ export const PageModuleCard = ({
             </Badge>
           )}
         </HStack>
-        <Text tone="muted" truncate variant="caption">
-          {t("pageModules.details", {
-            detail,
-            updated: formatShortDateTime(locale, { iso: updatedAt, now }),
-          })}
-        </Text>
+        <HStack gap={0} wrap={false}>
+          <Text as="span" tone="muted" truncate variant="caption">
+            {detail}
+          </Text>
+          <Text
+            as="span"
+            className="shrink-0 whitespace-pre"
+            tone="muted"
+            variant="caption"
+          >
+            {t("pageModules.updated", {
+              updated: formatShortDateTime(locale, { iso: updatedAt, now }),
+            })}
+          </Text>
+        </HStack>
       </VStack>
       <ActionMenu
         className="relative shrink-0 text-fg-muted"

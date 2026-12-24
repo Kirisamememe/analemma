@@ -287,7 +287,7 @@ export const en = {
   "pageModules.emptyDescription":
     "Page modules you create will be listed here.",
   "pageModules.unpublished": "Unpublished",
-  "pageModules.details": "{{detail}} · {{updated}}",
+  "pageModules.updated": " · {{updated}}",
   "pageModules.publish": "Publish",
   "pageModules.unpublish": "Unpublish",
   "pageModules.publishDone": "“{{title}}” was published.",

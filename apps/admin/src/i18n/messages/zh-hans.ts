@@ -261,7 +261,7 @@ export const zhHans = {
   "pageModules.emptyTitle": "还没有页面模块",
   "pageModules.emptyDescription": "创建的页面模块会列在这里。",
   "pageModules.unpublished": "未公开",
-  "pageModules.details": "{{detail}} · {{updated}}",
+  "pageModules.updated": " · {{updated}}",
   "pageModules.publish": "公开",
   "pageModules.unpublish": "取消公开",
   "pageModules.publishDone": "已公开“{{title}}”。",
