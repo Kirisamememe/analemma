@@ -5,6 +5,7 @@ import { Icon, type IconName, Spinner } from "@analemma/ui/primitives/graphics";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
+import { LeadingIcon } from "./leading-icon";
 import { Pressable, type PressableProps } from "./pressable";
 
 const button = tv({
@@ -15,7 +16,7 @@ const button = tv({
       "is-hovered:state-hover is-pressed:state-pressed is-pending:cursor-wait is-disabled:state-disabled",
     ],
     face: "col-start-1 row-start-1 flex items-center gap-2 py-1",
-    leading: "flex shrink-0",
+    leading: "",
     progress: "col-start-1 row-start-1",
   },
   variants: {
@@ -46,8 +47,10 @@ const button = tv({
     leadingIcon: {
       true: {},
     },
-    isPending: {
-      true: { face: "opacity-0" },
+    pending: {
+      cover: { face: "opacity-0" },
+      leading: {},
+      pulse: { face: "animate-pulse", progress: "opacity-0" },
     },
     shrink: {
       true: { base: "max-w-full min-w-0", face: "max-w-full min-w-0" },
@@ -66,6 +69,26 @@ const button = tv({
     },
   ],
 });
+
+/** 送信中の見せ方。 */
+type PendingLook = "cover" | "leading" | "pulse";
+
+/** 送信中の見せ方を決めるための、ボタンの形。 */
+type Shape = {
+  /** 見た目の用途。 */
+  tone: Props["tone"];
+  /** アイコンだけか。 */
+  iconOnly: boolean;
+  /** 先頭アイコンがあるか。 */
+  leadingIcon: boolean;
+};
+
+/** 送信中の見せ方を、ボタンの形から選ぶ。 */
+const pendingLookOf = ({ tone, iconOnly, leadingIcon }: Shape): PendingLook => {
+  if (tone !== "quiet" || iconOnly) return "cover"; // 面が無いと、文言を消したとき spinner だけが浮く
+
+  return leadingIcon ? "leading" : "pulse";
+};
 
 /** ボタンの中身(文言か、アクセシブルな名前を付けたアイコン)。 */
 type ButtonContent =
@@ -153,18 +176,25 @@ export const Button = ({
   className,
   children,
 }: Props): ReactNode => {
-  const shownPendingLabel = isPending ? pendingLabel : undefined;
-
   const iconOnly = icon !== undefined && children === undefined;
   const leadingIcon = icon !== undefined && children !== undefined;
   const leadingIconSize = size === "sm" ? "sm" : "md";
+
+  const pending = isPending
+    ? pendingLookOf({ tone, iconOnly, leadingIcon })
+    : undefined;
+
+  const leadingPendingLabel = pending === "leading" ? pendingLabel : undefined;
+
+  const facePendingLabel =
+    isPending && pending !== "leading" ? pendingLabel : undefined;
 
   const style = button({
     tone,
     size,
     iconOnly,
     leadingIcon,
-    isPending,
+    pending,
     rounded,
     shrink,
   });
@@ -186,15 +216,19 @@ export const Button = ({
       ref={ref}
       type={type}
     >
-      {shownPendingLabel !== undefined && (
-        <Spinner className={style.progress()} label={shownPendingLabel} />
+      {facePendingLabel !== undefined && (
+        <Spinner className={style.progress()} label={facePendingLabel} />
       )}
       <span className={style.face()}>
         {iconOnly && <Icon name={icon} weight={iconWeight} />}
         {leadingIcon && (
-          <span className={style.leading()}>
-            <Icon name={icon} size={leadingIconSize} weight={iconWeight} />
-          </span>
+          <LeadingIcon
+            className={style.leading()}
+            name={icon}
+            pendingLabel={leadingPendingLabel}
+            size={leadingIconSize}
+            weight={iconWeight}
+          />
         )}
         {children}
       </span>

@@ -149,6 +149,8 @@
   --radius-control: 0.5rem;
   --radius-surface: 0.875rem;
 
+  --border-width-icon: 1.5px;
+
   --shadow-control: 0 1px 2px 0 oklch(0 0 0 / 0.05);
   --shadow-overlay:
     0 10px 15px -3px oklch(0 0 0 / 0.1), 0 4px 6px -4px oklch(0 0 0 / 0.1);
