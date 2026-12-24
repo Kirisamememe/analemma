@@ -113,7 +113,7 @@ describe("観点とモデルの割り当て", () => {
     expect(wording).toContain("日本語");
   });
 
-  test("アーキテクチャ設計の prompt に、配置の妥当性・packages/ui を含む保護対象必須報告・ランタイム実害不要・カプセル化の確認があること", () => {
+  test("アーキテクチャ設計の prompt に、配置の妥当性・packages/ui を含む保護対象必須報告・ランタイム実害不要・カプセル化・ルールの見直しの確認があること", () => {
     const architecture = readFileSync(join(PROMPTS, "architecture.md"), "utf8");
 
     expect(architecture).toContain("配置の妥当性");
@@ -126,6 +126,7 @@ describe("観点とモデルの割り当て", () => {
     expect(architecture).toContain("カプセル化");
     expect(architecture).toContain("hooks/");
     expect(architecture).toContain("logic/");
+    expect(architecture).toContain("ルールそのものを疑う");
     expect(architecture).toContain("対症療法");
     expect(architecture).toContain("根本的な設計の合理性");
   });
