@@ -65,20 +65,47 @@ const chooseAction = async (title: string, action: string): Promise<void> => {
 };
 
 describe("PageModulesSection", () => {
-  test("server が返す順に並べ、カードに種類のラベルと最終更新日時を出す", async () => {
+  test("1件だけの種類は見出し無しで先に出し、2件以上ある種類は、種類の見出しの下に server が返す順で並べる", async () => {
     setUp();
+    await findCard("About");
+
+    const section = within(
+      screen.getByRole("region", { name: "基本のページ" }),
+    );
+
+    expect(cardTitles()).toEqual(["連絡先", "About", "Colophon"]);
+    expect(main().getAllByRole("heading", { level: 2 })).toHaveLength(1);
+    expect(
+      section.getAllByRole("link").map(({ textContent }) => textContent),
+    ).toEqual(["About", "Colophon"]);
+  });
+
+  test("カードには、1件だけの種類なら種類のラベルを、見出しの下なら slug を、最終更新日時と一緒に出す", async () => {
+    setUp({
+      ...STATE,
+      pageModules: [
+        { kind: "page", slug: "about", title: "About" },
+        { kind: "legacy", slug: "notes", title: "手記" },
+        { kind: "legacy", slug: "tech", title: "技術のメモ" },
+      ],
+    });
 
     const about = within(await findCard("About"));
+    const note = within(await findCard("手記"));
 
     expect(about.getByText("基本のページ")).toBeDefined();
     expect(about.getByText(/^・.+月.+日$/v)).toBeDefined();
-    expect(cardTitles()).toEqual(["About", "Colophon", "連絡先"]);
+    expect(note.getByText("notes")).toBeDefined();
+    expect(note.getByText(/^・.+月.+日$/v)).toBeDefined();
   });
 
   test("種類の一覧に無い種類は、ラベルの代わりに種類の名前を出す", async () => {
     setUp({ ...STATE, kinds: [] });
 
     expect(within(await findCard("連絡先")).getByText("legacy")).toBeDefined();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "page" }),
+    ).toBeDefined();
   });
 
   test("公開していないページモジュールにだけ、非公開と出す", async () => {
@@ -88,6 +115,20 @@ describe("PageModulesSection", () => {
     expect(
       within(await findCard("Colophon")).getByText("非公開"),
     ).toBeDefined();
+  });
+
+  test("種類の見出しの「追加」から、その種類を選んだ作成の画面を開く", async () => {
+    const { history } = setUp();
+
+    await findCard("About");
+    await userEvent.click(
+      screen.getByRole("button", { name: "基本のページを追加" }),
+    );
+
+    expect(
+      await screen.findByRole("textbox", { name: /タイトル/v }),
+    ).toBeDefined();
+    expect(history.location.href).toBe("/page-modules/new?kind=page");
   });
 
   test("ページモジュールが無ければ、まだ無いことを出す", async () => {
@@ -176,8 +217,9 @@ describe("PageModulesSection", () => {
     isBroken = false;
     await userEvent.click(screen.getByRole("button", { name: "もう一度試す" }));
 
+    await findCard("About");
     expect(
-      within(await findCard("About")).getByText("基本のページ"),
+      screen.getByRole("heading", { level: 2, name: "基本のページ" }),
     ).toBeDefined();
   });
 
@@ -237,8 +279,9 @@ describe("PageModulesSection", () => {
 
     kindsReply.resolve(kinds(undefined));
 
+    await findCard("About");
     expect(
-      within(await findCard("About")).getByText("基本のページ"),
+      screen.getByRole("heading", { level: 2, name: "基本のページ" }),
     ).toBeDefined();
   }, 20000);
 

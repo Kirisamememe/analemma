@@ -269,6 +269,8 @@ export const zhHans = {
   "pageModules.gone": "“{{title}}”已不存在。已重新加载列表。",
   "pageModules.publicationFailed": "无法更改“{{title}}”的公开状态，请重试。",
   "pageModules.actions": "“{{title}}”的操作",
+  "pageModules.add": "添加",
+  "pageModules.addToKind": "添加{{kind}}",
   "pageModules.create": "新建页面模块",
   "pageModules.delete": "删除",
   "pageModules.deleteTitle": "删除“{{title}}”？",

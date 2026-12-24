@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 
 import { VStack } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
@@ -12,12 +12,11 @@ import { DashedButton } from "@/components/actions/ui/dashed-button";
 import { RefreshFailureNotice } from "@/components/states/refresh-failure-notice";
 import { EmptyState } from "@/components/states/ui/empty-state";
 import { ErrorState } from "@/components/states/ui/error-state";
-import { PageModuleItem } from "@/features/page-modules/list/page-module-item";
+import { PageModuleList } from "@/features/page-modules/list/page-module-list";
 import {
   PAGE_MODULES_QUERY_KEY,
   loadPageModules,
 } from "@/features/page-modules/queries/page-modules-query";
-import { PageModuleGrid } from "@/features/page-modules/ui/list/page-module-grid";
 import { PageModuleListLoading } from "@/features/page-modules/ui/list/page-module-list-loading";
 import { useTranslate } from "@/i18n/use-translate";
 
@@ -27,15 +26,14 @@ const QUERY_KEYS = [PAGE_MODULES_QUERY_KEY, KINDS_QUERY_KEY];
 type Props = {
   /** ページモジュールの編集の画面の行き先を作る関数。 */
   hrefOf: (id: string) => string;
-  /** ページモジュールの作成の画面を開く関数。 */
-  onCreate: () => void;
+  /** ページモジュールの作成の画面を開く関数(種類を渡すと、選んだ状態で開く)。 */
+  onCreate: (kind?: string) => void;
 };
 
 /** ページモジュールの一覧と、公開と非公開の操作。 */
 export const PageModulesSection = ({ hrefOf, onCreate }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
-  const [now] = useState(() => new Date());
 
   const pageModules = useApiQuery({
     key: PAGE_MODULES_QUERY_KEY,
@@ -96,23 +94,22 @@ export const PageModulesSection = ({ hrefOf, onCreate }: Props): ReactNode => {
     }
 
     return (
-      <PageModuleGrid>
-        {list.map((pageModule) => (
-          <PageModuleItem
-            key={pageModule.id}
-            detail={kindLabels.get(pageModule.kind) ?? pageModule.kind}
-            href={hrefOf(pageModule.id)}
-            now={now}
-            pageModule={pageModule}
-          />
-        ))}
-      </PageModuleGrid>
+      <PageModuleList
+        hrefOf={hrefOf}
+        kindLabels={kindLabels}
+        pageModules={list}
+        onAddToKind={onCreate}
+      />
     );
   };
 
   return (
     <VStack gap={6}>
-      <DashedButton onPress={onCreate}>
+      <DashedButton
+        onPress={() => {
+          onCreate();
+        }}
+      >
         <Icon name="plus" />
         {t("pageModules.create")}
       </DashedButton>

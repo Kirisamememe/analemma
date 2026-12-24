@@ -302,6 +302,8 @@ export const ja = {
   "pageModules.publicationFailed":
     "「{{title}}」の公開状態を変えられませんでした。もう一度試してください。",
   "pageModules.actions": "「{{title}}」の操作",
+  "pageModules.add": "追加",
+  "pageModules.addToKind": "{{kind}}を追加",
   "pageModules.create": "新しいページモジュール",
   "pageModules.delete": "削除",
   "pageModules.deleteTitle": "「{{title}}」を削除しますか?",

@@ -296,6 +296,8 @@ export const en = {
   "pageModules.publicationFailed":
     "Could not change whether “{{title}}” is published. Please try again.",
   "pageModules.actions": "Actions for “{{title}}”",
+  "pageModules.add": "Add",
+  "pageModules.addToKind": "Add {{kind}}",
   "pageModules.create": "New page module",
   "pageModules.delete": "Delete",
   "pageModules.deleteTitle": "Delete “{{title}}”?",
