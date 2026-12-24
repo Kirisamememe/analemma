@@ -39,7 +39,7 @@ export const NavDrawer = ({
     <Button
       aria-expanded={isOpen}
       aria-label={openLabel}
-      className="size-10 shrink-0"
+      className="size-10 shrink-0 is-focus-shown:focus-ring-current"
       icon="menu"
       onPress={() => {
         onOpenChange(true);
@@ -48,11 +48,11 @@ export const NavDrawer = ({
     />
     <SheetFrame
       aria-label={label}
-      className="overflow-y-auto"
+      className="overflow-y-auto scheme-dark"
       isLocked={isPending}
       isOpen={isOpen}
       onOpenChange={onOpenChange}
-      panelClassName="w-60 bg-surface-sunken"
+      panelClassName="w-60 bg-surface-nav"
       position="start"
     >
       <HStack
@@ -65,7 +65,7 @@ export const NavDrawer = ({
         {heading}
         <Button
           aria-label={closeLabel}
-          className="size-10 shrink-0"
+          className="size-10 shrink-0 is-focus-shown:focus-ring-current"
           icon="x"
           isDisabled={isPending}
           onPress={() => {
