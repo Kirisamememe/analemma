@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 import { imageIds } from "@analemma/directives";
 
 import { useBodyImages } from "./hooks/use-body-images";
-import { MarkdownBody } from "./markdown-body";
 
 import { ErrorState } from "@/components/states/ui/error-state";
 import { useBodyImageStates } from "@/features/articles/body-images/hooks/use-body-image-states";
+import { ArticlePreviewBody } from "@/features/articles/ui/preview/article-preview-body";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** プレビューの本文に渡す値。 */
@@ -32,7 +32,7 @@ export const PreviewBody = ({ source }: Props): ReactNode => {
           onRetry={query.retry}
         />
       )}
-      <MarkdownBody
+      <ArticlePreviewBody
         footnotes={{
           heading: t("articles.preview.footnotes"),
           back: (footnote) =>

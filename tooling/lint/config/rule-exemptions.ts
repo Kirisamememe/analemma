@@ -52,7 +52,7 @@ export const RULE_EXEMPTIONS: readonly RuleExemption[] = [
   {
     rule: "react/no-danger",
     reason:
-      "記事のプレビューの本文は、公開サイトと同じ HTML で描く。文字列は、許可した要素だけにした構文木から、このファイルの中で作る。",
+      "記事のプレビューの本文は、公開サイトと同じ HTML で描く。本文を受け取り、許可した要素だけを残して HTML にするところまで、このファイルの中で行う。",
     files: [
       "apps/admin/src/features/articles/ui/preview/article-preview-body.tsx",
     ],
