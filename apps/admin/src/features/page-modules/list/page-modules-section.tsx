@@ -8,31 +8,31 @@ import { KINDS_QUERY_KEY } from "../kinds/queries/kinds-query";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
-import { ActionList } from "@/components/action-list/ui/action-list";
 import { DashedButton } from "@/components/actions/ui/dashed-button";
 import { RefreshFailureNotice } from "@/components/states/refresh-failure-notice";
 import { EmptyState } from "@/components/states/ui/empty-state";
 import { ErrorState } from "@/components/states/ui/error-state";
-import { LoadingState } from "@/components/states/ui/loading-state";
-import { PageModuleRow } from "@/features/page-modules/list/page-module-row";
+import { PageModuleItem } from "@/features/page-modules/list/page-module-item";
 import {
   PAGE_MODULES_QUERY_KEY,
   loadPageModules,
 } from "@/features/page-modules/queries/page-modules-query";
+import { PageModuleGrid } from "@/features/page-modules/ui/list/page-module-grid";
+import { PageModuleListLoading } from "@/features/page-modules/ui/list/page-module-list-loading";
 import { useTranslate } from "@/i18n/use-translate";
 
 const QUERY_KEYS = [PAGE_MODULES_QUERY_KEY, KINDS_QUERY_KEY];
 
 /** ページモジュールの一覧に渡す値。 */
 type Props = {
-  /** ページモジュールの編集の画面を開く関数。 */
-  onEdit: (id: string) => void;
+  /** ページモジュールの編集の画面の行き先を作る関数。 */
+  hrefOf: (id: string) => string;
   /** ページモジュールの作成の画面を開く関数。 */
   onCreate: () => void;
 };
 
 /** ページモジュールの一覧と、公開と非公開の操作。 */
-export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
+export const PageModulesSection = ({ hrefOf, onCreate }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
 
@@ -48,10 +48,10 @@ export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
   const showsPages =
     pageModules._tag === "Loaded" && kinds._tag !== "Loading" && !kindsRetrying;
 
-  const rows =
+  const list =
     pageModules._tag === "Loaded" ? pageModules.data.pageModules : [];
 
-  const labels = new Map(
+  const kindLabels = new Map(
     kinds._tag === "Loaded"
       ? kinds.data.kinds.map(({ name, label }) => [name, label])
       : [],
@@ -65,7 +65,7 @@ export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
 
   const content = (): ReactNode => {
     if (pageModules._tag === "Loading" || kinds._tag === "Loading") {
-      return <LoadingState label={t("ui.loading")} layout="list" />;
+      return <PageModuleListLoading />;
     }
 
     if (pageModules._tag === "Failed") {
@@ -81,10 +81,10 @@ export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
     }
 
     if (kindsRetrying) {
-      return <LoadingState label={t("ui.loading")} layout="list" />;
+      return <PageModuleListLoading />;
     }
 
-    if (rows.length === 0) {
+    if (list.length === 0) {
       return (
         <EmptyState
           description={t("pageModules.emptyDescription")}
@@ -95,16 +95,16 @@ export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
     }
 
     return (
-      <ActionList>
-        {rows.map((page) => (
-          <PageModuleRow
-            key={page.id}
-            kindLabel={labels.get(page.kind) ?? page.kind}
-            onEdit={onEdit}
-            page={page}
+      <PageModuleGrid>
+        {list.map((pageModule) => (
+          <PageModuleItem
+            key={pageModule.id}
+            detail={kindLabels.get(pageModule.kind) ?? pageModule.kind}
+            href={hrefOf(pageModule.id)}
+            pageModule={pageModule}
           />
         ))}
-      </ActionList>
+      </PageModuleGrid>
     );
   };
 

@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -13,21 +13,22 @@ export const PageModulesPage = (): ReactNode => {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const create = (): void => {
-    void navigate({ to: "/page-modules/new" });
-  };
+  const router = useRouter();
 
   return (
-    <PageContainer width="form">
+    <PageContainer width="page">
       <VStack gap={8}>
         <PageHeader
           description={t("pageModules.description")}
           title={t("pageModules.title")}
         />
         <PageModulesSection
-          onCreate={create}
-          onEdit={(id) => {
-            void navigate({ to: "/page-modules/$id", params: { id } });
+          hrefOf={(id) =>
+            router.buildLocation({ to: "/page-modules/$id", params: { id } })
+              .href
+          }
+          onCreate={() => {
+            void navigate({ to: "/page-modules/new" });
           }}
         />
       </VStack>

@@ -14,7 +14,7 @@ afterEach(cleanup);
 const setup = async () => {
   const server = createPageModuleRoutes({ kinds: [kind], pageModules: [page] });
   const app = renderApp({ path: "/page-modules", routes: server.routes });
-  await listRow();
+  await findCardLink();
 
   return { ...app, server };
 };
@@ -45,8 +45,7 @@ const holdDefinition = (server: PageModuleServer) => {
   return held;
 };
 
-const listRow = () =>
-  screen.findByRole("button", { name: `「${page.title}」を編集` });
+const findCardLink = () => screen.findByRole("link", { name: page.title });
 
 const pressFirst = async (name: string | RegExp) => {
   const [first] = screen.getAllByRole("button", { name });
@@ -62,7 +61,7 @@ const openPicker = async () => {
 };
 
 const edit = async () => {
-  await userEvent.click(await findButton("「紹介」を編集"));
+  await userEvent.click(await findCardLink());
   await findTitle();
 };
 
@@ -70,7 +69,7 @@ const backToList = async () => {
   await userEvent.click(
     screen.getByRole("link", { name: "ページモジュールの一覧" }),
   );
-  await listRow();
+  await findCardLink();
 };
 
 test("一覧へ戻ると、取得済みのページモジュールをすぐに出し、取り直した内容に替える", async () => {
@@ -84,9 +83,7 @@ test("一覧へ戻ると、取得済みのページモジュールをすぐに�
 
   held.resolve({ output: { pageModules: [] } });
   await waitFor(() => {
-    expect(
-      screen.queryByRole("button", { name: `「${page.title}」を編集` }),
-    ).toBeNull();
+    expect(screen.queryByRole("link", { name: page.title })).toBeNull();
   });
 });
 
@@ -104,9 +101,7 @@ test("保存した変更が一覧に届くまでは、変更の前の一覧を�
     screen.getByRole("link", { name: "ページモジュールの一覧" }),
   );
   await screen.findByText("読み込んでいます");
-  expect(
-    screen.queryByRole("button", { name: `「${page.title}」を編集` }),
-  ).toBeNull();
+  expect(screen.queryByRole("link", { name: page.title })).toBeNull();
 
   held.resolve({
     output: {
@@ -115,9 +110,7 @@ test("保存した変更が一覧に届くまでは、変更の前の一覧を�
         .map(({ content: _content, ...summary }) => summary),
     },
   });
-  await screen.findByRole("button", {
-    name: `「${page.title}と経歴」を編集`,
-  });
+  await screen.findByRole("link", { name: `${page.title}と経歴` });
 });
 
 test("編集を開くたびに種類の定義を取得し、届くまで前の定義のフォームを出さない", async () => {
@@ -127,7 +120,7 @@ test("編集を開くたびに種類の定義を取得し、届くまで前の�
   await backToList();
 
   const held = holdDefinition(server);
-  await userEvent.click(await findButton("「紹介」を編集"));
+  await userEvent.click(await findCardLink());
   await screen.findByText("読み込んでいます");
   expect(screen.queryByRole("textbox", { name: "タイトル" })).toBeNull();
 
@@ -198,7 +191,7 @@ test("一覧を読み込めないときは知らせを重ねず、読み込め�
   expect(screen.queryByText(REFRESH_FAILURE)).toBeNull();
 
   await userEvent.click(button("もう一度試す"));
-  await listRow();
+  await findCardLink();
   await screen.findByText(REFRESH_FAILURE);
   await userEvent.click(screen.getByText("もう一度試す"));
   await waitFor(() => {
