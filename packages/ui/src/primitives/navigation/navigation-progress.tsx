@@ -8,7 +8,7 @@ const progress = tv({
   slots: {
     track: [
       "pointer-events-none fixed inset-x-0 top-0 z-toast h-0.5",
-      "navigation-progress-animation overflow-hidden",
+      "navigation-progress-animation overflow-hidden bg-canvas",
     ],
     indicator:
       "h-full navigation-progress-indicator-animation rounded-full bg-primary",

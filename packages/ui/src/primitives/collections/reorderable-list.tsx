@@ -20,7 +20,7 @@ const row = tv({
     "rounded-control bg-surface py-3 pr-3 pl-1 shadow-control",
     "outline-hidden transition list-move-animation is-focus-shown:focus-ring",
     "after:pointer-events-none after:absolute after:inset-0 after:rounded-control after:outline after:outline-fg/10 forced-colors:after:outline-line",
-    "is-dragging:bg-surface-sunken is-dragging:shadow-none is-dragging:after:outline-fg/40 is-dragging:after:outline-dashed",
+    "is-dragging:bg-surface-muted is-dragging:shadow-none is-dragging:after:outline-fg/40 is-dragging:after:outline-dashed",
   ],
 });
 

@@ -3,19 +3,26 @@
    --------------------------------------------- */
 :root {
   --palette-neutral-0: oklch(1 0 0);
-  --palette-neutral-50: oklch(0.985 0 0);
-  --palette-neutral-100: oklch(0.97 0 0);
-  --palette-neutral-200: oklch(0.922 0 0);
-  --palette-neutral-300: oklch(0.87 0 0);
-  --palette-neutral-400: oklch(0.708 0 0);
-  --palette-neutral-500: oklch(0.556 0 0);
-  --palette-neutral-600: oklch(0.439 0 0);
-  --palette-neutral-700: oklch(0.371 0 0);
-  --palette-neutral-800: oklch(0.269 0 0);
-  --palette-neutral-900: oklch(0.205 0 0);
-  --palette-neutral-950: oklch(0.145 0 0);
-  --palette-red-400: oklch(0.704 0.191 22.216);
-  --palette-red-700: oklch(0.505 0.213 27.518);
+  --palette-neutral-25: oklch(0.9911 0 0);
+  --palette-neutral-50: oklch(0.9784 0.0011 197.14);
+  --palette-neutral-100: oklch(0.9702 0.0041 271.37);
+  --palette-neutral-200: oklch(0.8697 0.003 264.54);
+  --palette-neutral-300: oklch(0.7086 0.0062 264.52);
+  --palette-neutral-400: oklch(0.6814 0.0131 259.82);
+  --palette-neutral-500: oklch(0.5092 0.0121 261.77);
+  --palette-neutral-600: oklch(0.448 0.0097 286);
+  --palette-neutral-650: oklch(0.379 0.0089 268.42);
+  --palette-neutral-700: oklch(0.2651 0.0076 274.67);
+  --palette-neutral-800: oklch(0.2574 0.0056 286);
+  --palette-neutral-850: oklch(0.2171 0.0025 247.94);
+  --palette-neutral-900: oklch(0.1723 0.0026 247.98);
+  --palette-neutral-950: oklch(0.139 0.0029 246.26);
+  --palette-indigo-400: oklch(0.6906 0.1637 276.24);
+  --palette-indigo-600: oklch(0.5243 0.1431 275.64);
+  --palette-red-400: oklch(0.7392 0.1248 21.11);
+  --palette-red-600: oklch(0.5577 0.1688 21.22);
+  --palette-red-650: oklch(0.5503 0.1501 20.99);
+  --palette-red-700: oklch(0.5308 0.1648 20.6);
   --palette-green-400: oklch(0.792 0.209 151.711);
   --palette-green-800: oklch(0.448 0.119 151.328);
   --palette-amber-400: oklch(0.828 0.189 84.429);
@@ -42,16 +49,16 @@
   --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 
   --color-canvas: light-dark(
-    var(--palette-neutral-0),
-    var(--palette-neutral-950)
+    var(--palette-neutral-25),
+    var(--palette-neutral-900)
   );
   --color-surface: light-dark(
     var(--palette-neutral-0),
-    var(--palette-neutral-900)
+    var(--palette-neutral-850)
   );
   --color-surface-sunken: light-dark(
-    var(--palette-neutral-50),
-    var(--palette-neutral-950)
+    var(--palette-neutral-100),
+    var(--palette-neutral-900)
   );
   --color-surface-muted: light-dark(
     var(--palette-neutral-100),
@@ -65,33 +72,43 @@
     var(--palette-neutral-0),
     var(--palette-neutral-800)
   );
+  --color-surface-nav: light-dark(
+    var(--palette-neutral-700),
+    var(--palette-neutral-950)
+  );
   --color-fg: light-dark(var(--palette-neutral-950), var(--palette-neutral-50));
   --color-fg-muted: light-dark(
-    var(--palette-neutral-600),
-    var(--palette-neutral-400)
-  );
-  --color-line: light-dark(
-    var(--palette-neutral-300),
-    var(--palette-neutral-700)
-  );
-  --color-line-strong: light-dark(
-    var(--palette-neutral-400),
-    var(--palette-neutral-600)
-  );
-  --color-focus: light-dark(
     var(--palette-neutral-500),
     var(--palette-neutral-400)
   );
+  --color-line: light-dark(
+    var(--palette-neutral-200),
+    var(--palette-neutral-650)
+  );
+  --color-line-strong: light-dark(
+    var(--palette-neutral-300),
+    var(--palette-neutral-600)
+  );
+  --color-focus: light-dark(
+    var(--palette-neutral-700),
+    var(--palette-indigo-400)
+  );
   --color-primary: light-dark(
-    var(--palette-neutral-900),
-    var(--palette-neutral-200)
+    var(--palette-neutral-700),
+    var(--palette-indigo-600)
   );
-  --color-on-primary: light-dark(
-    var(--palette-neutral-50),
-    var(--palette-neutral-900)
+  --color-on-primary: var(--palette-neutral-0);
+  --color-danger-strong: light-dark(
+    var(--palette-red-600),
+    var(--palette-red-650)
   );
-  --color-danger-strong: var(--palette-red-700);
-  --color-on-danger-strong: oklch(1 0 0);
+  --color-on-danger-strong: var(--palette-neutral-0);
+  --color-accent: light-dark(
+    var(--palette-indigo-600),
+    var(--palette-indigo-400)
+  );
+  --color-accent-strong: var(--palette-indigo-600);
+  --color-on-accent-strong: var(--palette-neutral-0);
   --color-info: light-dark(var(--palette-blue-700), var(--palette-blue-400));
   --color-success: light-dark(
     var(--palette-green-800),
@@ -316,6 +333,28 @@
   translate: 0 1px;
 }
 
+@utility accent-soft {
+  border-color: color-mix(
+    in srgb,
+    var(--color-accent) 75%,
+    var(--color-surface)
+  );
+  background-color: light-dark(
+    color-mix(in srgb, var(--color-accent) 8%, var(--color-surface)),
+    color-mix(in srgb, var(--color-accent) 15%, var(--color-surface))
+  );
+  color: light-dark(
+    var(--color-accent),
+    color-mix(in srgb, var(--color-accent) 45%, white)
+  );
+
+  @media (forced-colors: active) {
+    border-color: Highlight;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
+
 @utility state-disabled {
   opacity: 0.5;
   pointer-events: none;
@@ -339,6 +378,11 @@
   outline-offset: -2px;
 }
 
+@utility focus-ring-flush {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 0;
+}
+
 @utility focus-ring-current {
   outline: 2px solid currentColor;
   outline-offset: 2px;
@@ -352,6 +396,19 @@
 @utility scheme-light {
   color-scheme: light;
   color: var(--color-fg);
+}
+
+@utility scheme-page {
+  color-scheme: light dark;
+  color: var(--color-fg);
+
+  :root[data-theme="light"] & {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] & {
+    color-scheme: dark;
+  }
 }
 
 @utility scheme-inverse {
@@ -464,7 +521,10 @@
   }
 
   ::selection {
-    background: color-mix(in oklab, var(--color-primary) 20%, transparent);
+    background: light-dark(
+      color-mix(in oklab, var(--color-primary) 20%, transparent),
+      color-mix(in oklab, var(--color-accent) 35%, transparent)
+    );
   }
 
   ::placeholder {
@@ -502,6 +562,8 @@
       --color-on-primary: HighlightText;
       --color-danger-strong: Highlight;
       --color-on-danger-strong: HighlightText;
+      --color-accent-strong: Highlight;
+      --color-on-accent-strong: HighlightText;
       --color-focus: Highlight;
       --color-line: CanvasText;
       --color-line-strong: CanvasText;

@@ -25,9 +25,33 @@ const SURFACES = [
   "surface-raised",
 ] as const;
 
-const MEANINGS = ["info", "success", "warning", "danger"] as const;
+const INKS = ["accent", "info", "success", "warning", "danger"] as const;
 const TINT = 0.1;
 const WITHOUT_FILL = ["on-media"];
+
+const STACKED_SURFACES = [
+  ["surface", "canvas"],
+  ["surface-muted", "canvas"],
+  ["surface-muted", "surface"],
+  ["surface-inset", "surface"],
+  ["surface-raised", "surface-inset"],
+  ["surface-nav", "canvas"],
+] as const; // 実際に重ねて使う、上の面と下の面
+
+const VISIBLE_STEP = 1.02;
+
+const LINES = [
+  {
+    line: "line",
+    lowest: { light: 1.35, dark: 1.55 },
+    on: ["canvas", "surface", "surface-muted"],
+  },
+  {
+    line: "line-strong",
+    lowest: { light: 2.5, dark: 2.3 },
+    on: ["canvas", "surface"],
+  },
+] as const;
 
 const SYSTEM_COLOR =
   /^(?:Canvas|CanvasText|LinkText|VisitedText|ActiveText|ButtonFace|ButtonText|ButtonBorder|Field|FieldText|Highlight|HighlightText|SelectedItem|SelectedItemText|Mark|MarkText|GrayText|AccentColor|AccentColorText)$/v;
@@ -141,6 +165,16 @@ const HOVER_OVERLAY =
     )?.groups?.["percent"],
   ) / 100;
 
+const ACCENT_SOFT =
+  /@utility accent-soft \{[\s\S]*?background-color: light-dark\(\s*color-mix\(in srgb, var\(--color-accent\) (?<light>\d+)%, var\(--color-surface\)\),\s*color-mix\(in srgb, var\(--color-accent\) (?<dark>\d+)%, var\(--color-surface\)\)\s*\);\s*color: light-dark\(\s*var\(--color-accent\),\s*color-mix\(in srgb, var\(--color-accent\) (?<ink>\d+)%, white\)\s*\);/v.exec(
+    source,
+  )?.groups;
+
+const percentOf = (name: "light" | "dark" | "ink"): number =>
+  Number(ACCENT_SOFT?.[name]) / 100;
+
+const WHITE: LinearRgb = [1, 1, 1];
+
 const TEXTS_ON_FILLS = [...colors.keys()].filter((name) =>
   name.startsWith("on-"),
 );
@@ -211,15 +245,15 @@ describe("theme.css の色のコントラスト(WCAG の AA)", () => {
   );
 
   test.each(
-    MEANINGS.flatMap((meaning) =>
+    INKS.flatMap((ink) =>
       SCHEMES.flatMap((scheme) =>
-        SURFACES.map((surface) => ({ meaning, scheme, surface })),
+        SURFACES.map((surface) => ({ ink, scheme, surface })),
       ),
     ),
   )(
-    "$scheme の $surface の上で、$meaning の文字が、地の上でも /10 の薄い面の上でも 4.5:1 に届く",
-    ({ meaning, scheme, surface }) => {
-      const foreground = colorOf(meaning, scheme);
+    "$scheme の $surface の上で、$ink の文字が、地の上でも /10 の薄い面の上でも 4.5:1 に届く",
+    ({ ink, scheme, surface }) => {
+      const foreground = colorOf(ink, scheme);
       const background = colorOf(surface, scheme);
 
       expect(contrast(foreground, background)).toBeGreaterThanOrEqual(AA);
@@ -247,6 +281,80 @@ describe("theme.css の色のコントラスト(WCAG の AA)", () => {
       expect(
         contrast(colorOf("fg-muted", scheme), background),
       ).toBeGreaterThanOrEqual(AA);
+    },
+  );
+
+  test.each(SCHEMES.map((scheme) => ({ scheme })))(
+    "$scheme の surface-nav の上で、dark の fg と fg-muted の文字が 4.5:1 に届く",
+    ({ scheme }) => {
+      const background = colorOf("surface-nav", scheme);
+
+      expect(
+        contrast(colorOf("fg", "dark"), background),
+      ).toBeGreaterThanOrEqual(AA);
+      expect(
+        contrast(colorOf("fg-muted", "dark"), background),
+      ).toBeGreaterThanOrEqual(AA);
+    },
+  );
+
+  test.each(SCHEMES.map((scheme) => ({ scheme })))(
+    "$scheme の accent-soft の面の上で、文字が 4.5:1 に届く(hover の重ねも)",
+    ({ scheme }) => {
+      const accent = colorOf("accent", scheme);
+
+      const background = over(
+        { color: accent, alpha: percentOf(scheme) },
+        colorOf("surface", scheme),
+      );
+
+      const foreground =
+        scheme === "light"
+          ? accent
+          : over({ color: accent, alpha: percentOf("ink") }, WHITE);
+
+      expect(contrast(foreground, background)).toBeGreaterThanOrEqual(AA);
+      expect(
+        contrast(
+          foreground,
+          over({ color: foreground, alpha: HOVER_OVERLAY }, background),
+        ),
+      ).toBeGreaterThanOrEqual(AA);
+    },
+  );
+});
+
+describe("theme.css の面と線の見分け", () => {
+  test.each(
+    STACKED_SURFACES.flatMap(([surface, base]) =>
+      SCHEMES.map((scheme) => ({ surface, base, scheme })),
+    ),
+  )(
+    "$scheme の $surface は、下に来る $base と見分けられる",
+    ({ surface, base, scheme }) => {
+      expect(
+        contrast(colorOf(surface, scheme), colorOf(base, scheme)),
+      ).toBeGreaterThanOrEqual(VISIBLE_STEP);
+    },
+  );
+
+  test.each(
+    LINES.flatMap(({ line, lowest, on }) =>
+      on.flatMap((surface) =>
+        SCHEMES.map((scheme) => ({
+          line,
+          surface,
+          scheme,
+          lowest: lowest[scheme],
+        })),
+      ),
+    ),
+  )(
+    "$scheme の $surface の上で、$line の線の濃さが $lowest:1 に届く",
+    ({ line, surface, scheme, lowest }) => {
+      expect(
+        contrast(colorOf(line, scheme), colorOf(surface, scheme)),
+      ).toBeGreaterThanOrEqual(lowest);
     },
   );
 });

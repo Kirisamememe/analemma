@@ -9,6 +9,7 @@ const THEME = "src/theme.css";
 const OUTLINE_UTILITIES = new Set([
   "focus-ring",
   "focus-ring-inset",
+  "focus-ring-flush",
   "focus-ring-current",
 ]);
 
@@ -37,6 +38,14 @@ const EDGE_UTILITIES: Readonly<
     "border-inline-end-width": "1px",
   },
 };
+
+const ACCENT_BORDERS = new Map([
+  [
+    "utility",
+    "color-mix(in srgb, var(--color-accent) 75%, var(--color-surface))",
+  ],
+  ["media", "Highlight"],
+]);
 
 const utilityOf = (node: ChildNode): string | undefined => {
   const parent = node.parent;
@@ -93,6 +102,18 @@ const violations = (source: string, file: string): string[] => {
         ) {
           return;
         }
+      }
+
+      if (
+        owner === "accent-soft" &&
+        decl.prop === "border-color" &&
+        rule instanceof AtRule &&
+        ACCENT_BORDERS.get(rule.name) ===
+          decl.value
+            .replaceAll(/(?<=\()\s+|\s+(?=\))/gv, "")
+            .replaceAll(/\s+/gv, " ")
+      ) {
+        return;
       }
 
       if (
@@ -158,6 +179,15 @@ test("ドロップ先に装飾の border や別の輪郭を足すと検出する
       THEME,
     ),
   ).toEqual([`${THEME}:1 border`, `${THEME}:1 outline-color`]);
+});
+
+test("accent の薄い面に、決めた色のほかの border を足すと検出する", () => {
+  expect(
+    violations(
+      "@utility accent-soft { border: 1px solid; border-color: var(--color-line); }",
+      THEME,
+    ),
+  ).toEqual([`${THEME}:1 border`, `${THEME}:1 border-color`]);
 });
 
 test("区切りや縁の utility に、決めた色と幅のほかの線を足すと検出する", () => {
