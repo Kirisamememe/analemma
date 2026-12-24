@@ -41,8 +41,6 @@ type Props = {
   isLocked: boolean;
   /** backdrop の押下で閉じるか。 */
   isDismissable?: boolean | undefined;
-  /** backdrop を押しても、パネルから focus を外さないか。 */
-  isFocusHeld?: boolean;
   /** パネルの最大幅。 */
   size: "xs" | "md" | "xl" | "2xl";
   /** パネルの並びとはみ出しの扱い。 */
@@ -57,7 +55,6 @@ export const OverlayFrame = ({
   onOpenChange,
   isLocked,
   isDismissable = true,
-  isFocusHeld = false,
   size,
   layout,
   children,
@@ -67,11 +64,6 @@ export const OverlayFrame = ({
   return (
     <ModalOverlay
       className={backdrop()}
-      onPointerDownCapture={(event) => {
-        if (isFocusHeld && event.target === event.currentTarget) {
-          event.preventDefault();
-        }
-      }}
       isDismissable={isOpen && !isLocked && isDismissable}
       isKeyboardDismissDisabled={isLocked}
       isOpen={isOpen}

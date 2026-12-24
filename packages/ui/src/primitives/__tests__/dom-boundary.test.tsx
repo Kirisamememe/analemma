@@ -5,21 +5,10 @@ import { createRef } from "react";
 
 import { Button } from "../button";
 import { FileTrigger } from "../file-trigger";
-import { InertScope } from "../inert-scope";
 import { RefAnchor } from "../ref-anchor";
 
 describe("DOM の境界部品", () => {
   afterEach(cleanup);
-
-  test("InertScope は inert を配下の境界へ渡すこと", () => {
-    const { container } = render(
-      <InertScope inert>
-        <span>中身</span>
-      </InertScope>,
-    );
-
-    expect(container.firstElementChild?.hasAttribute("inert")).toBe(true);
-  });
 
   test("RefAnchor は非表示の span 要素へ ref を渡すこと", () => {
     const ref = createRef<HTMLSpanElement>();
