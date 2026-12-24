@@ -69,6 +69,38 @@ export const formatMonthDayTime = (locale: Locale, iso: string): string =>
     minute: "2-digit",
   }).format(new Date(iso));
 
+/** 今と比べて短くする日時。 */
+type ShortDateTime = {
+  /** 短くする日時(ISO 8601)。 */
+  readonly iso: string;
+  /** 比べる今の日時。 */
+  readonly now: Date;
+};
+
+/** ISO 8601 の日時を、言語の書き方で短くする(今日なら時刻、今年なら月と日、ほかの年なら年と月と日)。 */
+export const formatShortDateTime = (
+  locale: Locale,
+  { iso, now }: ShortDateTime,
+): string => {
+  const date = new Date(iso);
+
+  if (date.toDateString() === now.toDateString()) {
+    return formatterOf(locale, { hour: "numeric", minute: "2-digit" }).format(
+      date,
+    );
+  }
+
+  if (date.getFullYear() === now.getFullYear()) {
+    return formatMonthDay(locale, iso);
+  }
+
+  return formatterOf(locale, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  }).format(date);
+};
+
 /** 年を、言語の書き方にする(「2026年」「2026」)。 */
 export const formatYear = (locale: Locale, year: number): string => {
   const date = new Date(0);
