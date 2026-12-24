@@ -53,7 +53,7 @@ test("画像から戻ると、続きを読み直さずに元の画像へ戻り�
   act(() => {
     history.replace("/Images/");
   });
-  await user.click(screen.getByRole("link", { name: "ホーム" }));
+  await user.click(screen.getByRole("link", { name: "ダッシュボード" }));
   await user.click(await screen.findByRole("link", { name: "画像" }));
   await more();
   expect(screen.queryByRole("link", { name: /画像 52/v })).toBeNull();

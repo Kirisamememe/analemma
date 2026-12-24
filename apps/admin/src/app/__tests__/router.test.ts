@@ -104,7 +104,7 @@ describe("router", () => {
       const nav = within(screen.getByRole("navigation"));
       await userEvent.click(nav.getByRole("link", { name: "セキュリティ" }));
       await screen.findByRole("heading", { name: "セキュリティ" });
-      await userEvent.click(nav.getByRole("link", { name: "ホーム" }));
+      await userEvent.click(nav.getByRole("link", { name: "ダッシュボード" }));
       await screen.findByRole("heading", { name: "ホーム" });
 
       await waitFor(() => {
