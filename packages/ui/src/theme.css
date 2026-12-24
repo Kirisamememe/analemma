@@ -56,10 +56,6 @@
     var(--palette-neutral-0),
     var(--palette-neutral-850)
   );
-  --color-surface-sunken: light-dark(
-    var(--palette-neutral-100),
-    var(--palette-neutral-900)
-  );
   --color-surface-muted: light-dark(
     var(--palette-neutral-100),
     var(--palette-neutral-800)

@@ -19,7 +19,6 @@ const SCHEMES = ["light", "dark"] as const;
 const SURFACES = [
   "canvas",
   "surface",
-  "surface-sunken",
   "surface-muted",
   "surface-inset",
   "surface-raised",

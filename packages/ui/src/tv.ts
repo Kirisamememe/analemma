@@ -24,7 +24,6 @@ const MERGE_CONFIG: TWMergeConfig = {
       color: [
         "canvas",
         "surface",
-        "surface-sunken",
         "surface-muted",
         "surface-inset",
         "surface-raised",

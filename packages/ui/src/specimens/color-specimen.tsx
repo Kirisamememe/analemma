@@ -9,7 +9,6 @@ const swatch = tv({
     color: {
       canvas: "bg-canvas",
       surface: "bg-surface",
-      "surface-sunken": "bg-surface-sunken",
       "surface-muted": "bg-surface-muted",
       "surface-inset": "bg-surface-inset",
       "surface-raised": "bg-surface-raised",
@@ -67,7 +66,6 @@ const GROUPS: readonly ColorGroup[] = [
     colors: [
       "canvas",
       "surface",
-      "surface-sunken",
       "surface-muted",
       "surface-inset",
       "surface-raised",
