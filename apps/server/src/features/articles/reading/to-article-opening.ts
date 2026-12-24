@@ -1,9 +1,15 @@
 import { ARTICLE_OPENING_MAX_LENGTH } from "@analemma/contract";
-
+import { imageSyntax } from "@analemma/directives";
 import {
-  type MarkdownNode,
-  parseMarkdown,
-} from "@/platform/markdown/parse-markdown";
+  type MarkdownDocument,
+  createMarkdownParser,
+} from "@analemma/markdown-parser";
+
+type MarkdownNode =
+  | MarkdownDocument["tree"]
+  | MarkdownDocument["tree"]["children"][number];
+
+const parser = createMarkdownParser({ directives: [imageSyntax] });
 
 const readNode = (node: MarkdownNode): string => {
   switch (node.type) {
@@ -65,7 +71,9 @@ const truncate = (text: string, max: number): string => {
 export const toArticleOpening = (body: string): string => {
   if (body.trim() === "") return "";
 
-  const plain = readNode(parseMarkdown(body)).replaceAll(/\s+/gv, " ").trim();
+  const plain = readNode(parser.parse(body).tree)
+    .replaceAll(/\s+/gv, " ")
+    .trim();
 
   return truncate(plain, ARTICLE_OPENING_MAX_LENGTH);
 };
