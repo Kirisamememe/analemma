@@ -6,7 +6,9 @@ import {
 } from "@analemma/directives";
 import { type FootnoteLabels, createMarkdown } from "@analemma/markdown-html";
 
-import { MarkdownArticle } from "@/markdown/markdown-article";
+import { toPreviewTree } from "./logic/preview-tree";
+
+import { ArticlePreviewBody } from "@/features/articles/ui/preview/article-preview-body";
 
 /** 記事の本文に渡す値。 */
 type Props = {
@@ -34,5 +36,5 @@ export const MarkdownBody = ({
 
   const { tree } = markdown.render(markdown.parse(source));
 
-  return <MarkdownArticle tree={tree} />;
+  return <ArticlePreviewBody tree={toPreviewTree(tree)} />;
 };
