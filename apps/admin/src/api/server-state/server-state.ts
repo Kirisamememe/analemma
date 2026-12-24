@@ -61,6 +61,8 @@ type MutationOptions<Input, Data> = {
 type MutationResult<Input, Data> = {
   /** 操作を送る関数。 */
   readonly mutate: (input: Input) => void;
+  /** 操作を送り、送信後の処理が終わるまで待つ関数(失敗しても reject しない)。 */
+  readonly mutateAndWait: (input: Input) => Promise<void>;
   /** 送信の状態と結果を消す関数。 */
   readonly reset: () => void;
   /** 送信または送信後の処理を待っているか。 */
@@ -117,7 +119,7 @@ export const useApiMutation = <Data, Input = void>({
   onSuccess,
   onError,
 }: MutationOptions<Input, Data>): MutationResult<Input, Data> => {
-  const { mutate, reset, isPending, isError, data } = useMutation({
+  const { mutate, mutateAsync, reset, isPending, isError, data } = useMutation({
     ...(key && { mutationKey: key }),
     ...(scope === undefined ? {} : { scope: { id: scope } }),
     mutationFn: (input: Input) => send(input),
@@ -129,7 +131,11 @@ export const useApiMutation = <Data, Input = void>({
     },
   });
 
-  return { mutate, reset, isPending, isError, data };
+  const mutateAndWait = async (input: Input): Promise<void> => {
+    await Promise.allSettled([mutateAsync(input)]); // 失敗は onError が受け取る
+  };
+
+  return { mutate, mutateAndWait, reset, isPending, isError, data };
 };
 
 const loadingMore = (query: Pick<Query, "state">): boolean =>

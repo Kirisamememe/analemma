@@ -152,7 +152,7 @@ describe("送信の途中の入力欄", () => {
     await user.keyboard("{ArrowUp}");
     await user.click(screen.getByRole("checkbox", { name: "先頭に表示する" }));
     await user.click(screen.getByRole("button", { name: /季節/v }));
-    await user.click(screen.getByRole("option", { name: "夏" }));
+    expect(screen.queryByRole("option")).toBeNull();
 
     validation.resolve(undefined);
     await waitFor(() => {
