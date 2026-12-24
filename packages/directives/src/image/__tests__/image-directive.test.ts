@@ -109,6 +109,17 @@ describe("画像を描く", () => {
       ' alt="" ',
     );
   });
+
+  test("alt とキャプションに書いた script を、動かない HTML にすること", () => {
+    const attack = '"><img src="x" onerror="alert(1)">';
+    const images = new Map([["harbor", { ...harbor, alt: attack }]]);
+
+    const { html } = render(`::image[${attack}]{#harbor}`, { images, missing });
+    expect(html).toContain(
+      ' alt="&#x22;><img src=&#x22;x&#x22; onerror=&#x22;alert(1)&#x22;>" ',
+    );
+    expect(html).toContain('<figcaption>"><img src="x"></figcaption>');
+  });
 });
 
 // ---------------------------------------------
