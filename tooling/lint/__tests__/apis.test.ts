@@ -251,13 +251,15 @@ describe("feature の import", () => {
     {
       app: "server",
       file: "external-imports.ts",
-      lines: [1, 2, 3, 4, 5, 6, 7, 9],
+      lines: [1, 2, 3, 4, 5, 6, 7],
     },
     {
       app: "server",
       file: "queries/external-imports.query.ts",
       lines: [1, 3, 4],
     },
+    { app: "server", file: "markdown-libraries.ts", lines: [1, 2] },
+    { app: "server", file: "lookalike-packages.ts", lines: [1, 2, 3] },
     { app: "server", file: "misplaced.query.ts", lines: [1] },
     { app: "server", file: "queries/not-a-query.ts", lines: [1, 5] },
   ])(
@@ -278,13 +280,16 @@ describe("feature の import", () => {
       ).toEqual([...lines]);
     },
   );
-  test("管理画面の feature での、自作の package とそのサブパスの import を通すこと", () => {
-    const { diagnostics } = lintFixture(
-      "valid/apps/admin/src/features/dependencies/own-packages.ts",
-    );
+  test.each(["admin", "server"])(
+    "%s の feature での、自作の package とそのサブパスの import を通すこと",
+    (app) => {
+      const { diagnostics } = lintFixture(
+        `valid/apps/${app}/src/features/dependencies/own-packages.ts`,
+      );
 
-    expect(diagnostics).toEqual([]);
-  });
+      expect(diagnostics).toEqual([]);
+    },
+  );
   test("queries/ の外で Drizzle の型を書く import() に診断を出すこと", () => {
     const result = lintFixture(
       "invalid/apps/server/src/features/dependencies/misplaced.query.ts",

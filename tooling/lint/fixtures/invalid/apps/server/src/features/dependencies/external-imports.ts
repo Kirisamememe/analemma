@@ -6,7 +6,7 @@ import { getCookie } from "@orpc/server/helpers";
 import type { SQL } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 
-import { contract } from "@analemma/contract/internal";
+import { contract } from "@analemma/contract";
 
 export type Login = InferContractRouterInputs<typeof contract>["auth"]["login"];
 export type Filter = SQL;
