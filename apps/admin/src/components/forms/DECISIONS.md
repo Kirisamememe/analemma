@@ -8,7 +8,7 @@
 - 入力欄が出す決まった文言(「必須」と「任意」、Select の placeholder と「選択なし」、日付が未完のときの知らせ、数値の増減のボタンの名前)は、`field.*` の部品が訳から引いて、デザインシステム(`packages/ui`)の入力欄に渡す。feature は `isRequired` を渡すだけでよい。`field.*` の部品は、Checkbox を除いて、`isRequired` が `true` でない欄に「任意」を渡す。デザインシステムの入力欄を直に使う部品(パスキーの名前の入力欄など)は、自分で文言を渡す。
 - 日付の一部入力や数値の確定前入力のように TanStack Form の確定値に反映されない途中入力は、`DateField`・`DateTimeField`・`NumberField` の `onUncommittedChange` から `UncommittedInputStore`(`useUncommittedInputStore`)へ報告し、`form.Form` の `uncommittedInputs` でフォーム全体から参照・購読できるようにする。DOM 属性や `MutationObserver` に依存せず、ほかのフォームでも同じ仕組みを使える(`DateSegments`・`NumberInput` では React Aria Components の `forwardRef` 経由でも確実に解除できるよう、`null` を受けたときに `false` を通知する)。
 
-フォームは `form.AppForm` の中に `form.Form` を置いて組む。`form.Form` は、送ったときに `form.handleSubmit` を呼び、送信の検証と `onSubmit` の間は Enter で送り直させない。`onSubmit` が応答を待たずに終わるときは、送っている間を `isPending` で渡す(呼び出し元が別の手段で二重送信を防ぎ、送信中の切り替えでフォーム全体を描き直したくない場合は省ける)。server が断った入力の誤りは、`useServerErrorStore` で作った store を `form.Form` の `serverErrors` に渡し、各入力欄やまとまりが自分の場所の誤りだけを `useServerError` で購読する(`field.*` の入力部品は `useFieldError` の中で購読し、呼び出し元独自の入力欄やまとまりは `useServerError` を直接呼ぶ)。`field.TextField` は React Aria Components の `validationBehavior="aria"` を指定する。必須の状態を伝えながら、ブラウザが送信を先に止めるのを防ぎ、TanStack Form の validator や server の誤りの知らせを入力欄に結び付ける。blur で出た誤りを直した直後の Enter でも、現在の値を検証して送れるように `canSubmitWhenInvalid` を使う。
+フォームは `form.AppForm` の中に `form.Form` を置いて組む。`form.Form` は、送ったときに `form.handleSubmit` を呼び、送信の検証と `onSubmit` の間は Enter で送り直させない。`onSubmit` で `useApiMutation` の `mutateAndWait` を待つと、server の応答と送信後の処理が終わるまで、入力欄の変更と送り直しが止まる。`onSubmit` が応答を待たずに終わるときは、送っている間を `isPending` で渡す。server が断った入力の誤りは、`useServerErrorStore` で作った store を `form.Form` の `serverErrors` に渡し、各入力欄やまとまりが自分の場所の誤りだけを `useServerError` で購読する(`field.*` の入力部品は `useFieldError` の中で購読し、呼び出し元独自の入力欄やまとまりは `useServerError` を直接呼ぶ)。`field.TextField` は React Aria Components の `validationBehavior="aria"` を指定する。必須の状態を伝えながら、ブラウザが送信を先に止めるのを防ぎ、TanStack Form の validator や server の誤りの知らせを入力欄に結び付ける。blur で出た誤りを直した直後の Enter でも、現在の値を検証して送れるように `canSubmitWhenInvalid` を使う。
 
 ```tsx
 import { Button } from "@analemma/ui/primitives/button";
@@ -65,7 +65,9 @@ Dialog の名前の入力(パスキーの追加と名前の変更、トークン
 
 `form.handleSubmit` を呼んでから、送信の検証と `onSubmit` が終わるまで(TanStack Form の `isSubmitting`)、`field.*` の部品は入力を受け付けない。送信の検証は、onChange・onBlur・onSubmit の validator を、その時点の値ですべて流し直す。止めないと、応答を待つ間に変えた入力が、検証した値と異なる値として `onSubmit` に渡る。`isSubmitting` は送信の検証の間も立つので、上の例の `Button` の `isPending` も、検証の応答を待つ間から送信中になる。
 
-止めるときは、部品ごとに読み取り専用(`isReadOnly`)を渡す。`isDisabled`・`fieldset` の `disabled`・`inert` は、focus を外すので使わない。React Aria Components の context で `Form` からまとめて渡す案もあるが、primitives は `isReadOnly` の既定値の `false` を渡し、その `false` が context の値より勝つ。まとめて渡すには primitives が既定値を渡さないように直す必要があり、部品ごとに渡すより差分が大きい。読み取り専用だけでは止まらない `field.Select` と `field.NumberField` は、送信の途中の変更を受け取らない。React Aria Components の Select は読み取り専用を持たず、NumberField は読み取り専用でも、全選択して貼り付けた値を確定する。読み取り専用の見た目は primitives のまま変えない(NumberField の増減のボタンは無効の色になる)。
+入力欄のほかに値を変えるボタン(画像を選ぶ、repeat の要素を足すなど)は、`useIsSubmitting` を読んで `isDisabled` で止める。押したボタンか入力欄に focus があるので、ほかのボタンを無効にしても focus は外れない。
+
+入力欄を止めるときは、部品ごとに読み取り専用(`isReadOnly`)を渡す。`isDisabled`・`fieldset` の `disabled`・`inert` は、focus を外すので使わない。React Aria Components の context で `Form` からまとめて渡す案もあるが、primitives は `isReadOnly` の既定値の `false` を渡し、その `false` が context の値より勝つ。まとめて渡すには primitives が既定値を渡さないように直す必要があり、部品ごとに渡すより差分が大きい。`field.Select` は、React Aria Components の Select が読み取り専用を持たないので、`isDisabled` で止める。Select に focus がある間は Enter で送れず、送るときの focus はほかの欄かボタンにあるので、無効にしても focus は外れない。`field.NumberField` は、読み取り専用でも全選択して貼り付けた値を確定するので、送信の途中の変更を受け取らない。読み取り専用の見た目は primitives のまま変えない(NumberField の増減のボタンは無効の色になる)。
 
 入力や blur で流れる非同期の validator(`onChangeAsync`・`onBlurAsync`)が答えるまでの間は、入力を止めない。止めると、打つたびに入力欄が止まり、続けて打てなくなる。送信のときに検証を流し直すので、送信の途中だけ止めれば、検証した値と `onSubmit` に渡る値はそろう。送信の途中に6種の部品が入力を受け付けないことを試せる story は Storybook のアプリの `components/forms/submitting.stories.tsx` に置く。
 

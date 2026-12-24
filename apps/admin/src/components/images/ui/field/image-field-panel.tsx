@@ -82,6 +82,8 @@ type Props = {
   error?: string | undefined;
   /** 入力エラーの ID。 */
   errorId: string;
+  /** 項目の操作を止めるか。 */
+  isDisabled?: boolean | undefined;
   /** 画像の欄の表示状態。 */
   state: ImageFieldState;
   /** 操作の対象を表す項目の名前。 */
@@ -102,6 +104,7 @@ export const ImageFieldPanel = ({
   required,
   error,
   errorId,
+  isDisabled = false,
   state,
   target,
   trigger = null,
@@ -125,6 +128,7 @@ export const ImageFieldPanel = ({
     removeLabel,
     removeName: actionName(removeLabel),
     canRemove: selected && !required,
+    isDisabled,
     describedBy: error === undefined ? undefined : errorId,
     trigger,
     onChoose,

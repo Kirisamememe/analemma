@@ -183,6 +183,46 @@ describe("useApiMutation", () => {
     });
   });
 
+  test("mutateAndWait は、成功後の処理が終わるまで待ち、失敗しても reject しない", async () => {
+    const afterSuccess = Promise.withResolvers<undefined>();
+    const events: string[] = [];
+
+    const { result } = renderHook(
+      () =>
+        useApiMutation({
+          send: (name: string) =>
+            name === ""
+              ? Promise.reject(new Error("操作できない"))
+              : Promise.resolve(),
+          onSuccess: async () => {
+            await afterSuccess.promise;
+            events.push("成功後の処理");
+          },
+          onError: () => {
+            events.push("失敗の処理");
+          },
+        }),
+      { wrapper: withQueryClient(new QueryClient()) },
+    );
+
+    await act(async () => {
+      const sending = result.current.mutateAndWait("MacBook");
+
+      afterSuccess.resolve(undefined);
+      await sending;
+      events.push("待ち終えた");
+      await result.current.mutateAndWait("");
+      events.push("待ち終えた");
+    });
+
+    expect(events).toEqual([
+      "成功後の処理",
+      "待ち終えた",
+      "失敗の処理",
+      "待ち終えた",
+    ]);
+  });
+
   test("引数なしで送れ、失敗したことを返す", async () => {
     const { result } = renderHook(
       () =>

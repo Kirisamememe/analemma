@@ -60,14 +60,16 @@ const Repeat = ({
   onForm?.(form);
 
   return (
-    <RepeatField
-      form={form}
-      path="items"
-      definition={definition}
-      changed={changed}
-    >
-      {probe}
-    </RepeatField>
+    <form.AppForm>
+      <RepeatField
+        form={form}
+        path="items"
+        definition={definition}
+        changed={changed}
+      >
+        {probe}
+      </RepeatField>
+    </form.AppForm>
   );
 };
 

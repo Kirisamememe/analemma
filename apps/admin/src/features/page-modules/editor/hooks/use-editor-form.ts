@@ -17,7 +17,6 @@ import { savePageModule } from "../queries/save-page-module";
 import { useAppContext } from "@/api/app-context";
 import { useApiMutation, useApiCache } from "@/api/server-state/server-state";
 import { useLeaveConfirmation } from "@/api/use-leave-confirmation";
-import { useBlockingStatus } from "@/components/blocking-status";
 import {
   useAppForm,
   useServerErrorStore,
@@ -36,7 +35,6 @@ export const useEditorForm = ({
 }: PageModuleEditorProps) => {
   const t = useTranslate();
   const { api } = useAppContext();
-  const blockingStatus = useBlockingStatus();
 
   const { refresh, replace } = useApiCache();
   const root = useRef<HTMLDivElement>(null);
@@ -54,53 +52,35 @@ export const useEditorForm = ({
   const uncommittedInputs = useUncommittedInputStore();
 
   const saving = useApiMutation({
-    send: async (values: EditorValues) => {
-      try {
-        const result = await savePageModule(api, {
-          ...base,
-          target: page === undefined ? { kind: kind.name } : { id: page.id },
-          values,
-        });
-
-        return { values, result };
-      } catch (error) {
-        if (root.current !== null) blockingStatus.clear();
-
-        throw error;
-      }
-    },
+    send: async (values: EditorValues) => ({
+      values,
+      result: await savePageModule(api, {
+        ...base,
+        target: page === undefined ? { kind: kind.name } : { id: page.id },
+        values,
+      }),
+    }),
     onSuccess: async ({ values, result }) => {
       if (result._tag === "Succeeded") {
-        const isOpen = root.current !== null;
-
         saved.current = toSaveSnapshot(base, values);
-
-        if (isOpen) {
-          blockingStatus.show(
+        toast.show({
+          tone: "success",
+          message: t(
             page === undefined
-              ? {
-                  status: "success",
-                  title: t("pageModuleEditor.created"),
-                  keepAcrossNextNavigation: true,
-                  onClose: () => {
-                    requestAnimationFrame(() => {
-                      blockingStatus.focusTarget();
-                    });
-                  },
-                }
-              : {
-                  status: "success",
-                  title: t("pageModuleEditor.saved"),
-                },
-          );
-          onSaved(result.data);
-        }
+              ? "pageModuleEditor.created"
+              : "pageModuleEditor.saved",
+          ),
+        });
 
-        if (isOpen && page !== undefined) {
-          await replace(pageModuleQueryKey(page.id), {
-            _tag: "Succeeded",
-            data: result.data,
-          } satisfies LoadedPageModule);
+        if (root.current !== null) {
+          onSaved(result.data);
+
+          if (page !== undefined) {
+            await replace(pageModuleQueryKey(page.id), {
+              _tag: "Succeeded",
+              data: result.data,
+            } satisfies LoadedPageModule);
+          }
         }
 
         await refresh(PAGE_MODULES_QUERY_KEY);
@@ -109,8 +89,6 @@ export const useEditorForm = ({
       }
 
       void refresh(PAGE_MODULES_QUERY_KEY); // ほかの端末で消されていたときも、一覧を合わせる
-
-      if (root.current !== null) blockingStatus.clear();
 
       const refused = refusedSaveErrors(result, t);
 
@@ -134,16 +112,10 @@ export const useEditorForm = ({
   const form = useAppForm({
     defaultValues: initial,
     canSubmitWhenInvalid: true,
-    onSubmit: ({ value }) => {
-      if (saving.isPending) return;
-
+    onSubmit: async ({ value }) => {
       toast.close(failureToastId);
-      blockingStatus.show({
-        status: "pending",
-        title: t("pageModuleEditor.saving"),
-      });
       serverErrors.clearAll();
-      saving.mutate(value);
+      await saving.mutateAndWait(value); // 待つ間は `isSubmitting` が立ち、欄とボタンの操作を止める
     },
   });
 
@@ -181,7 +153,6 @@ export const useEditorForm = ({
     changed,
     check,
     root,
-    saving,
     leaving,
   };
 };

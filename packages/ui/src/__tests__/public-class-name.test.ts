@@ -8,7 +8,6 @@ const NON_VISUAL_COMPONENTS = new Set([
   "Announcement",
   "FileTrigger",
   "FocusScope",
-  "InertScope",
   "LoadingStatus",
   "OverlayLayer",
   "RefAnchor",

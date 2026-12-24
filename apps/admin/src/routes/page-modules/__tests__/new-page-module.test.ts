@@ -74,11 +74,7 @@ test("一覧から種類を選んで作り、編集の画面から一覧に戻�
   );
   await clickSave(user);
 
-  const saved = await screen.findByRole("dialog", {
-    name: "ページモジュールを作成しました。",
-  });
-
-  await user.click(within(saved).getByRole("button", { name: "閉じる" }));
+  await screen.findByText("ページモジュールを作成しました。");
   const [created] = server.pageModules();
   expect(created?.content).toEqual({ lead: "こんにちは" });
   await screen.findByRole("heading", { name: "ページモジュールを編集" });

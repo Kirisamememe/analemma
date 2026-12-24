@@ -7,7 +7,6 @@ import { Heading } from "@analemma/ui/typography";
 import { useKinds } from "./hooks/use-kinds";
 import { KINDS_QUERY_KEY } from "./queries/kinds-query";
 
-import { useBlockingStatus } from "@/components/blocking-status";
 import { QueryContent } from "@/components/query-content";
 import { RefreshFailureNotice } from "@/components/states/refresh-failure-notice";
 import { EmptyState } from "@/components/states/ui/empty-state";
@@ -19,18 +18,19 @@ const QUERY_KEYS = [KINDS_QUERY_KEY];
 type Props = {
   /** 種類を選んだときに呼ぶ関数。 */
   onSelect: (name: string) => void;
+  /** 選べる種類が無いときに、focus の引き継ぎ先へ移す関数。 */
+  onFocusFallback: () => void;
 };
 
 /** 作るページモジュールの種類を選ぶ欄。 */
-export const KindPicker = ({ onSelect }: Props): ReactNode => {
+export const KindPicker = ({ onSelect, onFocusFallback }: Props): ReactNode => {
   const t = useTranslate();
-  const blockingStatus = useBlockingStatus();
   const query = useKinds();
   const firstKind = useRef<HTMLButtonElement>(null);
   const buttonRef = (index: number) => (index === 0 ? firstKind : undefined);
 
   const restoreFocus = (): void => {
-    if (firstKind.current === null) blockingStatus.focusTarget();
+    if (firstKind.current === null) onFocusFallback();
     else firstKind.current.focus();
   };
 

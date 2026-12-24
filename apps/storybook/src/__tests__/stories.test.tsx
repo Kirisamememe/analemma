@@ -10,7 +10,6 @@ import preview from "../../.storybook/preview";
 import * as collectionsActionList from "../components/action-list/ui/action-list.stories";
 import * as collectionsTransitionItem from "../components/action-list/ui/transition-item.stories";
 import * as componentsDashedButton from "../components/actions/ui/dashed-button.stories";
-import * as componentsBlockingStatusDialog from "../components/blocking-status/ui/status-dialog.stories";
 import * as componentsConfirmDialog from "../components/confirm-dialog/ui/confirm-dialog.stories";
 import * as componentsFormFields from "../components/forms/form-fields.stories";
 import * as componentsForm from "../components/forms/form.stories";
@@ -105,7 +104,6 @@ import * as primitivesForm from "../ui/primitives/form.stories";
 import * as primitivesIcon from "../ui/primitives/graphics/icon.stories";
 import * as primitivesSkeleton from "../ui/primitives/graphics/skeleton.stories";
 import * as primitivesSpinner from "../ui/primitives/graphics/spinner.stories";
-import * as primitivesInertScope from "../ui/primitives/inert-scope.stories";
 import * as primitivesLink from "../ui/primitives/navigation/link.stories";
 import * as primitivesNavigationProgress from "../ui/primitives/navigation/navigation-progress.stories";
 import * as primitivesScrollView from "../ui/primitives/navigation/scroll/scroll-view.stories";
@@ -227,7 +225,6 @@ const MODULES = {
   "ui/primitives/file-trigger.stories.tsx": primitivesFileTrigger,
   "ui/primitives/form.stories.tsx": primitivesForm,
   "ui/primitives/notice.stories.ts": primitivesNotice,
-  "ui/primitives/inert-scope.stories.tsx": primitivesInertScope,
   "ui/primitives/ref-anchor.stories.ts": primitivesRefAnchor,
   "ui/primitives/separator.stories.tsx": primitivesSeparator,
   "ui/primitives/visually-hidden.stories.tsx": primitivesVisuallyHidden,
@@ -262,8 +259,6 @@ const MODULES = {
   "ui/primitives/overlays/dialog/dialog.stories.tsx": primitivesDialog,
   "ui/primitives/overlays/dialog/dialog-frame.stories.tsx":
     primitivesDialogFrame,
-  "components/blocking-status/ui/status-dialog.stories.tsx":
-    componentsBlockingStatusDialog,
   "components/confirm-dialog/ui/confirm-dialog.stories.tsx":
     componentsConfirmDialog,
   "ui/primitives/overlays/modal/modal.stories.tsx": primitivesModal,

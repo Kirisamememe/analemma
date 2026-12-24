@@ -36,7 +36,6 @@ export const zhHans = {
   "pageModuleEditor.invalidTitle": "请输入 1 至 200 个字符的标题，不要换行。",
   "pageModuleEditor.slugTaken": "其他页面模块已在使用此 slug。",
   "pageModuleEditor.save": "保存",
-  "pageModuleEditor.saving": "正在保存页面模块",
   "pageModuleEditor.saved": "页面模块已更新。",
   "pageModuleEditor.created": "页面模块已创建。",
   "pageModuleEditor.saveFailed": "无法保存页面模块，请重试。",

@@ -15,11 +15,13 @@ type Props = ImageFieldInput & {
   target: string;
   /** 入力エラーの文言。 */
   error?: string | undefined;
+  /** 画像を選ぶ・差し替える・外す操作を止めるか。 */
+  isDisabled?: boolean | undefined;
 };
 
 /** 画像を1枚選ぶ・差し替える・外す項目。 */
 export const ImageField = (props: Props): ReactNode => {
-  const { label, required, target, error, value } = props;
+  const { label, required, target, error, isDisabled = false, value } = props;
 
   const { open, trigger, retryRef, choose, remove, confirm, close } =
     useImageField(props);
@@ -40,6 +42,7 @@ export const ImageField = (props: Props): ReactNode => {
         required={required}
         error={error}
         errorId={errorId}
+        isDisabled={isDisabled}
         state={state}
         target={target}
         trigger={trigger}
