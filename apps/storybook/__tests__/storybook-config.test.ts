@@ -82,7 +82,7 @@ const ALIASED_MODULES = [
 describe("Storybook の import", () => {
   test.each([
     ".storybook/story-frame.tsx",
-    "src/ui/primitives/button.stories.tsx",
+    "src/ui/primitives/button/button.stories.tsx",
   ])(
     "%s から別名で、管理画面の src/ のモジュール(`@/`)と ui の package のモジュール(`@analemma/ui/`)を解決すること",
     async (path) => {

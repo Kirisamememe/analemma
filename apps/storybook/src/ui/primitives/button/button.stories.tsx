@@ -9,7 +9,7 @@ import {
   ComparisonCell,
   ComparisonRow,
   ComparisonTable,
-} from "../../../comparison-table";
+} from "../../../../comparison-table";
 
 const TONES = [
   { tone: "primary", label: "保存する", use: "画面で一番の操作" },

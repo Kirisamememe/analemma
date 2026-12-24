@@ -84,7 +84,8 @@ import * as layoutOverlay from "../ui/layout/overlay.stories";
 import * as layoutVStack from "../ui/layout/v-stack.stories";
 import * as layoutZStack from "../ui/layout/z-stack.stories";
 import * as primitivesBadge from "../ui/primitives/badge.stories";
-import * as primitivesButton from "../ui/primitives/button.stories";
+import * as primitivesButton from "../ui/primitives/button/button.stories";
+import * as primitivesPressable from "../ui/primitives/button/pressable.stories";
 import * as primitivesReorderableList from "../ui/primitives/collections/reorderable-list.stories";
 import * as primitivesFileTrigger from "../ui/primitives/file-trigger.stories";
 import * as checkboxList from "../ui/primitives/form-fields/choices/checkbox-list.stories";
@@ -121,7 +122,6 @@ import * as primitivesSheetFrame from "../ui/primitives/overlays/sheet/sheet-fra
 import * as primitivesSheet from "../ui/primitives/overlays/sheet/sheet.stories";
 import * as primitivesToast from "../ui/primitives/overlays/toast/toast.stories";
 import * as primitivesTooltip from "../ui/primitives/overlays/tooltip.stories";
-import * as primitivesPressable from "../ui/primitives/pressable.stories";
 import * as primitivesRefAnchor from "../ui/primitives/ref-anchor.stories";
 import * as primitivesSeparator from "../ui/primitives/separator.stories";
 import * as primitivesVisuallyHidden from "../ui/primitives/visually-hidden.stories";
@@ -222,12 +222,12 @@ const MODULES = {
   "components/shell/ui/side-nav.stories.tsx": patternsSideNav,
   "components/actions/ui/dashed-button.stories.tsx": componentsDashedButton,
   "ui/primitives/badge.stories.ts": primitivesBadge,
-  "ui/primitives/button.stories.tsx": primitivesButton,
+  "ui/primitives/button/button.stories.tsx": primitivesButton,
+  "ui/primitives/button/pressable.stories.tsx": primitivesPressable,
   "ui/primitives/file-trigger.stories.tsx": primitivesFileTrigger,
   "ui/primitives/form.stories.tsx": primitivesForm,
   "ui/primitives/notice.stories.ts": primitivesNotice,
   "ui/primitives/inert-scope.stories.tsx": primitivesInertScope,
-  "ui/primitives/pressable.stories.tsx": primitivesPressable,
   "ui/primitives/ref-anchor.stories.ts": primitivesRefAnchor,
   "ui/primitives/separator.stories.tsx": primitivesSeparator,
   "ui/primitives/visually-hidden.stories.tsx": primitivesVisuallyHidden,
