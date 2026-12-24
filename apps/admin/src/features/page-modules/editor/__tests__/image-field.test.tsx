@@ -16,6 +16,7 @@ import * as groups from "../../ui/content-group";
 import * as repeatItemCards from "../../ui/repeat/repeat-item-card";
 import { ContentImageField } from "../content-image-field";
 
+import { useAppForm } from "@/components/forms";
 import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
@@ -281,8 +282,15 @@ test("画像の初回取得と再取得の失敗を欄で再試行し、最新�
   await app.router.load();
   const id = server.images()[0]?.id ?? "";
 
+  const Fields = ({ labels }: Record<"labels", readonly string[]>) => {
+    const form = useAppForm({});
+
+    return <form.AppForm>{labels.map((label) => field(label))}</form.AppForm>;
+  };
+
   const field = (label: string) => (
     <ContentImageField
+      key={label}
       name={label}
       value={id}
       label={label}
@@ -294,7 +302,7 @@ test("画像の初回取得と再取得の失敗を欄で再試行し、最新�
 
   failNext();
 
-  const { rerender } = render(<>{field("表紙")}</>, {
+  const { rerender } = render(<Fields labels={["表紙"]} />, {
     wrapper: withAppProviders(app),
   });
 
@@ -307,12 +315,7 @@ test("画像の初回取得と再取得の失敗を欄で再試行し、最新�
   expect(document.activeElement).toBe(button("差し替える（表紙）"));
   server.routes["admin/images/unpublish"]({ id });
   failNext();
-  rerender(
-    <>
-      {field("表紙")}
-      {field("挿絵")}
-    </>,
-  );
+  rerender(<Fields labels={["表紙", "挿絵"]} />);
   await waitFor(() => {
     expect(screen.getAllByText("画像を読み込めませんでした")).toHaveLength(2);
   });

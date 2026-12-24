@@ -12,6 +12,8 @@ export type ImageFieldActions = {
   readonly removeName: string;
   /** 外すボタンを出すか。 */
   readonly canRemove: boolean;
+  /** 選ぶ・外すボタンを無効にするか。 */
+  readonly isDisabled: boolean;
   /** 選ぶボタンを説明する誤りの ID。 */
   readonly describedBy: string | undefined;
   /** 選ぶボタンの参照。 */

@@ -179,6 +179,29 @@ test("種類の一覧を取り直せなかったときだけ、前の種類を�
   expect(screen.queryByText(REFRESH_FAILURE)).toBeNull();
 });
 
+test("種類が無い画面で取り直しに成功したら、一覧へ戻るリンクに focus を移す", async () => {
+  const server = createPageModuleRoutes({ kinds: [] });
+
+  const { history, queryClient } = renderApp({
+    path: "/page-modules/new",
+    routes: server.routes,
+  });
+
+  await screen.findByText("選べる種類がありません");
+  queryClient.setDefaultOptions({ queries: { retry: false } });
+  history.push("/page-modules");
+  await screen.findByText("ページモジュールはまだありません");
+  server.replyNext("admin/kinds/list", () => offline);
+  history.push("/page-modules/new");
+  await screen.findByText(REFRESH_FAILURE);
+  await userEvent.click(screen.getByText("もう一度試す"));
+  await waitFor(() => {
+    expect(document.activeElement).toBe(
+      screen.getByRole("link", { name: "ページモジュールの一覧" }),
+    );
+  });
+});
+
 test("一覧を読み込めないときは知らせを重ねず、読み込めた後に、取り直せなかった種類をやり直せる", async () => {
   const server = createPageModuleRoutes({ kinds: [kind], pageModules: [page] });
 

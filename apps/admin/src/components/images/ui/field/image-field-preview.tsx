@@ -43,6 +43,7 @@ export const ImageFieldPreview = ({
     removeLabel,
     removeName,
     canRemove,
+    isDisabled,
     describedBy,
     trigger,
     onChoose,
@@ -100,6 +101,7 @@ export const ImageFieldPreview = ({
               icon="arrow-left-right"
               aria-label={chooseName}
               aria-describedby={describedBy}
+              isDisabled={isDisabled}
               onPress={onChoose}
             />
           </div>
@@ -111,6 +113,7 @@ export const ImageFieldPreview = ({
                 rounded="full"
                 icon="x"
                 aria-label={removeName}
+                isDisabled={isDisabled}
                 onPress={onRemove}
               />
             </div>

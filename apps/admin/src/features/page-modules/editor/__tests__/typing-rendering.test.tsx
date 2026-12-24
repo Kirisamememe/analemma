@@ -25,6 +25,8 @@ const fields = fieldDefinitions.parse([
   },
 ]);
 
+const once = (commits: readonly number[]) => commits.map((n) => n + 1);
+
 const UNRELATED = ["slug", "タイトル", "説明", "行 2"];
 
 test("repeat の要素に文字を入力しても、ほかの入力欄とほかの要素を再レンダリングしない", async () => {
@@ -92,7 +94,7 @@ test("repeat の要素に文字を入力しても、ほかの入力欄とほか�
   expect(unrelated()).toEqual(before);
 });
 
-test("server の誤りが特定の欄とまとまりに付いたときも編集して消したときも、無関係な入力欄と要素を再レンダリングしない", async () => {
+test("保存の始めと終わりには入力欄だけを1回ずつ、server の誤りが付いて消えるときはその場所だけを再レンダリングする", async () => {
   const counts = new Map<string, number>();
   const groupCounts = new Map<string, number>();
 
@@ -175,15 +177,21 @@ test("server の誤りが特定の欄とまとまりに付いたときも編集�
 
   if (save === undefined) throw new Error("保存のボタンがありません");
 
+  const beforeSave = unrelated();
+  const groupsBeforeSave = new Map(groupCounts);
+
   await userEvent.click(save);
   await requested.promise;
   await waitFor(() => {
     expect(save.getAttribute("aria-disabled")).toBe("true");
-    expect(body.hasAttribute("readonly")).toBe(false);
+    expect(body.hasAttribute("readonly")).toBe(true);
   });
 
   const beforeError = unrelated();
-  const rowsBeforeError = groupCounts.get("行") ?? 0;
+
+  expect(beforeError).toEqual(once(beforeSave));
+  expect(groupCounts).toEqual(groupsBeforeSave);
+
   const row1BeforeError = groupCounts.get("行 1") ?? 0;
   const bodyBeforeError = counts.get("本文") ?? 0;
 
@@ -193,8 +201,12 @@ test("server の誤りが特定の欄とまとまりに付いたときも編集�
 
   expect(counts.get("本文") ?? 0).toBeGreaterThan(bodyBeforeError);
   expect(groupCounts.get("行 1") ?? 0).toBeGreaterThan(row1BeforeError);
-  expect(unrelated()).toEqual(beforeError);
-  expect(groupCounts.get("行") ?? 0).toBe(rowsBeforeError);
+  await waitFor(() => {
+    expect(body.hasAttribute("readonly")).toBe(false);
+  });
+  expect(unrelated()).toEqual(once(beforeError));
+  expect(groupCounts.get("行")).toBe(groupsBeforeSave.get("行"));
+  expect(groupCounts.get("行 2")).toBe(groupsBeforeSave.get("行 2"));
 
   const afterError = unrelated();
   const rowsAfterError = groupCounts.get("行") ?? 0;

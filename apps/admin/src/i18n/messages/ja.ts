@@ -39,7 +39,6 @@ export const ja = {
   "pageModuleEditor.slugTaken":
     "この slug は、ほかのページモジュールが使っています。",
   "pageModuleEditor.save": "保存",
-  "pageModuleEditor.saving": "ページモジュールを保存しています",
   "pageModuleEditor.saved": "ページモジュールを更新しました。",
   "pageModuleEditor.created": "ページモジュールを作成しました。",
   "pageModuleEditor.saveFailed":

@@ -37,7 +37,6 @@ export const en = {
     "Enter a title of 1–200 characters without line breaks.",
   "pageModuleEditor.slugTaken": "Another page module already uses this slug.",
   "pageModuleEditor.save": "Save",
-  "pageModuleEditor.saving": "Saving page module",
   "pageModuleEditor.saved": "Page module updated.",
   "pageModuleEditor.created": "Page module created.",
   "pageModuleEditor.saveFailed":

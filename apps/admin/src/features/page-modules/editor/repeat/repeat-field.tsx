@@ -1,8 +1,6 @@
 import { type ReactNode, useCallback, useRef } from "react";
 
 import { type FieldDefinition, REPEAT_MAX_ITEMS } from "@analemma/contract";
-import { Button } from "@analemma/ui/primitives/button";
-import { Icon } from "@analemma/ui/primitives/graphics";
 
 import { Branch } from "../../ui/branch";
 import { RepeatLimitNote } from "../../ui/repeat/repeat-limit-note";
@@ -18,6 +16,7 @@ import {
   type RepeatFocus,
   repeatFocusKey,
 } from "../logic/repeat-items";
+import { RepeatAddButton } from "./repeat-add-button";
 import { RepeatItem } from "./repeat-item";
 
 import { useTranslate } from "@/i18n/use-translate";
@@ -141,18 +140,14 @@ export const RepeatField = ({
               </RepeatItem>
             ))}
             <Branch parent="repeat" target="add" isLast>
-              <Button
+              <RepeatAddButton
                 ref={remember("add")}
-                size="sm"
-                tone="secondary"
-                isDisabled={isRepeatFull(ids)}
-                onPress={() => {
+                isFull={isRepeatFull(ids)}
+                label={definition.label}
+                onAdd={() => {
                   add(ids);
                 }}
-              >
-                <Icon name="plus" size="md" weight="bold" />
-                {t("pageModuleEditor.add", { label: definition.label })}
-              </Button>
+              />
             </Branch>
             <RepeatLimitNote>
               {isRepeatFull(ids)

@@ -2,7 +2,7 @@ import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, mock, test } from "bun:test";
 
-import { ImageFieldPanel } from "../image-field-panel";
+import { ImageFieldPanel, type ImageFieldState } from "../image-field-panel";
 
 import { renderWithI18n } from "@/testing/render-with-i18n";
 
@@ -31,6 +31,40 @@ test("任意の未入力欄に画像一覧への入口が一つある", async ()
   expect(screen.queryByText("必須")).toBeNull();
   expect(screen.getByText("任意")).toBeDefined();
   expect(screen.getByRole("group", { name: "肖像" })).toBeDefined();
+});
+
+test.each<ImageFieldState>([
+  { _tag: "Empty" },
+  { _tag: "Missing" },
+  {
+    _tag: "Preview",
+    name: "青い海",
+    alt: "",
+    src: "/sea.avif",
+    srcSet: "/sea.avif 400w",
+    width: 400,
+    height: 300,
+    badge: undefined,
+  },
+])("操作を止めると、$_tag の欄の選ぶ・外すボタンを無効にする", (state) => {
+  renderWithI18n(
+    <ImageFieldPanel
+      isDisabled
+      label="肖像"
+      target="紹介 / 肖像"
+      errorId="portrait-error"
+      onRemove={() => undefined}
+      onChoose={() => undefined}
+      required={false}
+      state={state}
+    />,
+    "ja",
+  );
+
+  const buttons = screen.getAllByRole("button");
+
+  expect(buttons.length).toBeGreaterThan(0);
+  expect(buttons.every((button) => button.hasAttribute("disabled"))).toBe(true);
 });
 
 test("配信用の画像がなくても名前と非公開の状態を保ち、必須の画像を差し替えられる", () => {

@@ -23,6 +23,7 @@ export const ImageFieldStatus = ({
     removeLabel,
     removeName,
     canRemove,
+    isDisabled,
     describedBy,
     trigger,
     onChoose,
@@ -46,6 +47,7 @@ export const ImageFieldStatus = ({
         size="sm"
         aria-label={chooseName}
         aria-describedby={describedBy}
+        isDisabled={isDisabled}
         onPress={onChoose}
       >
         <Icon name="arrow-left-right" size="sm" />
@@ -56,6 +58,7 @@ export const ImageFieldStatus = ({
           tone="secondary"
           size="sm"
           aria-label={removeName}
+          isDisabled={isDisabled}
           onPress={onRemove}
         >
           <Icon name="x" size="sm" />

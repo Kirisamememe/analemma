@@ -8,8 +8,6 @@ import { EditorFields } from "./editor-fields";
 import { EditorHeader } from "./editor-header";
 import { SaveButton } from "./save-button";
 
-import { useBlockingStatus } from "@/components/blocking-status";
-
 type Editor = ReturnType<typeof useEditorForm>;
 
 /** フォーム本体に渡す値。 */
@@ -37,22 +35,10 @@ const EditorFormBodyContent = ({
   check,
   pageProps,
 }: Props): ReactNode => {
-  const blockingStatus = useBlockingStatus();
-  const unregisterFocus = useRef<(() => void) | undefined>(undefined);
   const focusedOnPick = useRef(false);
   const save = <SaveButton />;
 
   const bindFirstInput = (input: HTMLInputElement | null): void => {
-    unregisterFocus.current?.();
-    unregisterFocus.current =
-      input === null
-        ? undefined
-        : blockingStatus.registerFocusTarget(() => {
-            input.focus();
-
-            return document.activeElement === input;
-          });
-
     if (input !== null && pageProps.picked === true && !focusedOnPick.current) {
       focusedOnPick.current = true;
       const active = document.activeElement;
