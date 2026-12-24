@@ -83,7 +83,7 @@ export const PageModuleCard = ({
         </HStack>
       </VStack>
       <ActionMenu
-        className="relative shrink-0 text-fg-muted"
+        className="relative shrink-0"
         isPending={isPending}
         items={actions}
         label={t("pageModules.actions", { title })}
