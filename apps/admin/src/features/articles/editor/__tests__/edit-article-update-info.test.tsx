@@ -5,11 +5,9 @@ import { afterEach, expect, mock, spyOn, test } from "bun:test";
 import { EditArticleSection } from "../edit-article-section";
 
 import * as displays from "@/features/articles/ui/editor/hooks/use-is-displayed";
+import { findBodyEditor } from "@/testing/body-editor/find-body-editor";
+import { CLOSED_PREVIEW } from "@/testing/closed-preview";
 import { createTestApp } from "@/testing/create-test-app";
-import {
-  CLOSED_PREVIEW,
-  createFakeBodyEditors,
-} from "@/testing/fake-body-editors";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { withAppProviders } from "@/testing/hook-wrappers";
@@ -53,27 +51,16 @@ const setUp = async () => {
 
   await app.router.load();
 
-  const editors = createFakeBodyEditors();
-
-  render(
-    <EditArticleSection
-      back={null}
-      id={id}
-      openEditor={editors.open}
-      preview={CLOSED_PREVIEW}
-    />,
-    {
-      wrapper: withAppProviders(app),
-    },
-  );
-
-  await waitFor(() => {
-    expect(editors.opened).toHaveLength(1);
+  render(<EditArticleSection back={null} id={id} preview={CLOSED_PREVIEW} />, {
+    wrapper: withAppProviders(app),
   });
+
+  const editor = await findBodyEditor();
+
   await userEvent.click(screen.getByRole("button", { name: "記事情報" }));
 
   return {
-    editors,
+    editor,
     imageId: images.images()[0]?.id,
     load: () => api.admin.articles.get({ id }),
     canUpdate: () =>
@@ -106,7 +93,7 @@ test("カバーの画像を選ぶと「更新」を押せるようになり、�
 });
 
 test("タグの付け外しだけでは「更新」を押せるようにせず、後の「更新」も断られない", async () => {
-  const { editors, load, canUpdate, update } = await setUp();
+  const { editor, load, canUpdate, update } = await setUp();
 
   await userEvent.click(
     await screen.findByRole("button", { name: "手記を記事から外す" }),
@@ -116,7 +103,7 @@ test("タグの付け外しだけでは「更新」を押せるようにせず�
   });
   expect(canUpdate()).toBe(false);
 
-  editors.opened[0]?.write("# 冬の朝\n\n書き足した");
+  editor.write("# 冬の朝\n\n書き足した");
   await waitFor(() => {
     expect(canUpdate()).toBe(true);
   });
@@ -126,5 +113,5 @@ test("タグの付け外しだけでは「更新」を押せるようにせず�
     body: "# 冬の朝\n\n書き足した",
     tags: [],
   });
-  expect(editors.opened).toHaveLength(1);
+  expect((await findBodyEditor()).field).toBe(editor.field);
 });

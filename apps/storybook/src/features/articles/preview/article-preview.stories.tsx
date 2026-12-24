@@ -5,7 +5,6 @@ import { type ReactNode, useState } from "react";
 
 import type { ArticleContent } from "@/features/articles/logic/article-content";
 import { ArticlePreview } from "@/features/articles/preview/article-preview";
-import { articleBodyFormat } from "@/routes/articles/article-body-format";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
@@ -86,11 +85,7 @@ const PreviewSample = ({
   return (
     <QueryClientProvider client={app.queryClient}>
       <RouterContextProvider router={app.router}>
-        <ArticlePreview
-          content={content}
-          format={articleBodyFormat}
-          tags={TAGS}
-        />
+        <ArticlePreview content={content} tags={TAGS} />
       </RouterContextProvider>
     </QueryClientProvider>
   );

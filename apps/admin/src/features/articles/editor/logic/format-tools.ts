@@ -1,4 +1,6 @@
-import type { FormatCommands, HeadingLevel } from "./body-editor";
+import type { HeadingLevel } from "@analemma/markdown-editor";
+
+import type { FormatCommands } from "./body-editor";
 
 /** 書式のツールバーのボタンで行う操作。 */
 export type FormatTool =

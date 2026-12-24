@@ -223,6 +223,7 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
           effectfulModules: [
             "features/articles/editor/create-body-images.ts",
             "features/articles/editor/create-body-mount.ts",
+            "features/articles/editor/open-markdown-editor.ts",
             "features/articles/editor/title-sync.ts",
             "features/articles/saving/create-article-session.ts",
             "features/articles/saving/create-save-scheduler.ts",

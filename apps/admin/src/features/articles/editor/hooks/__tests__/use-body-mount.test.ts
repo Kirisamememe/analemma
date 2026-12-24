@@ -23,6 +23,8 @@ const OPTIONS: BodyMountOptions = {
     wysiwyg: document.createElement("div"),
     value: () => "",
     length: () => 0,
+    isChanged: () => false,
+    moveTo: () => undefined,
     setSourceWrapping: () => undefined,
     markSaved: () => undefined,
     setImages: () => undefined,

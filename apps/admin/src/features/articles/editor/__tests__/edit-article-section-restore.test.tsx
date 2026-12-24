@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "bun:test";
 
@@ -6,11 +6,9 @@ import { EditArticleSection } from "../edit-article-section";
 
 import type { ArticleDetail } from "@/features/articles/queries/article-query";
 import { ARTICLE_BACKUPS } from "@/features/articles/saving/article-backup";
+import { findBodyEditor } from "@/testing/body-editor/find-body-editor";
+import { CLOSED_PREVIEW } from "@/testing/closed-preview";
 import { createTestApp } from "@/testing/create-test-app";
-import {
-  CLOSED_PREVIEW,
-  createFakeBodyEditors,
-} from "@/testing/fake-body-editors";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
 import { withAppProviders } from "@/testing/hook-wrappers";
 
@@ -62,33 +60,21 @@ const setUp = async (backedUpOn: string) => {
 
   await app.router.load();
 
-  const editors = createFakeBodyEditors();
-
-  render(
-    <EditArticleSection
-      back={null}
-      id={id}
-      openEditor={editors.open}
-      preview={CLOSED_PREVIEW}
-    />,
-    {
-      wrapper: withAppProviders(app),
-    },
-  );
-
-  await waitFor(() => {
-    expect(editors.opened).toHaveLength(1);
+  render(<EditArticleSection back={null} id={id} preview={CLOSED_PREVIEW} />, {
+    wrapper: withAppProviders(app),
   });
 
-  return { editors, load: () => backups.load(id) };
+  const editor = await findBodyEditor();
+
+  return { editor, load: () => backups.load(id) };
 };
 
 describe("EditArticleSection の、ブラウザの書きかけからの再開", () => {
   test("開いた記事と同じ版を元にした書きかけがあれば、書きかけから再開し、書きかけをブラウザに残した日時を出す", async () => {
     const user = userEvent.setup();
-    const { editors } = await setUp(UPDATED_AT);
+    const { editor } = await setUp(UPDATED_AT);
 
-    expect(editors.opened[0]?.value()).toBe(BACKED_UP_BODY);
+    expect(editor.value()).toBe(BACKED_UP_BODY);
     expect(screen.getByText(/にこのブラウザに保存$/v)).toBeDefined();
 
     await user.click(screen.getByRole("button", { name: "記事情報" }));
@@ -100,15 +86,12 @@ describe("EditArticleSection の、ブラウザの書きかけからの再開", 
   });
 
   test("書きかけの後に server の記事が変わっていたら、書きかけを使わずに最新の記事を開き、次の保存で書きかけを上書きする", async () => {
-    const { editors, load } = await setUp("2026-12-04T01:00:00.000Z");
+    const { editor, load } = await setUp("2026-12-04T01:00:00.000Z");
 
-    expect(editors.opened[0]?.value()).toBe("# 冬の朝\n\n公開した本文");
+    expect(editor.value()).toBe("# 冬の朝\n\n公開した本文");
     expect(screen.queryByText(/このブラウザに保存$/v)).toBeNull();
 
-    act(() => {
-      editors.opened[0]?.write("# 冬の朝\n\n最新に書き足した");
-    });
-
+    editor.write("# 冬の朝\n\n最新に書き足した");
     cleanup(); // 画面を離れると、待っている保存を済ませる
 
     await waitFor(async () => {

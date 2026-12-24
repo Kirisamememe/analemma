@@ -1,19 +1,20 @@
 import { imageBlock, imageDrawing } from "@analemma/directives/editor";
 import { createMarkdownEditor } from "@analemma/markdown-editor";
 
-import { cspNonceOf } from "@/app/csp-nonce";
 import type {
+  BodyEditor,
+  BodyEditorOptions,
   BodyImageMap,
-  OpenBodyEditor,
 } from "@/features/articles/editor/logic/body-editor";
+import { cspNonceOf } from "@/features/articles/editor/logic/csp-nonce";
 
 /** 本文のエディタを、この文書の CSP の nonce と、画像の directive の描き方を渡して開く。 */
-export const openMarkdownEditor: OpenBodyEditor = ({
+export const openMarkdownEditor = ({
   images,
   loadingImage,
   onMissingImage,
   ...options
-}) => {
+}: BodyEditorOptions): BodyEditor => {
   const drawings = (drawn: BodyImageMap) => [
     imageDrawing({
       images: drawn,

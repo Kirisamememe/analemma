@@ -125,7 +125,7 @@
 
 ### 管理画面の feature の import
 
-feature が使う外のライブラリは `src/i18n/`・`src/api/`・`src/local-store/` のモジュールに集める。
+feature が使う外のライブラリは `src/i18n/`・`src/api/`・`src/local-store/`・`src/markdown/` のモジュールに集める。
 ライブラリを差し替えるときに調べて直す場所を限るため、feature に渡す形は今使うものに絞る。
 差し替えへの備えは、抽象化の層を増やさず、依存する場所を限ることで担保する。
 

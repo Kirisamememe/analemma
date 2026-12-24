@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 
+import { imageIds } from "@analemma/directives";
+
 import { useBodyImages } from "./hooks/use-body-images";
-import type { ArticleBodyFormat } from "./logic/article-body";
+import { MarkdownBody } from "./markdown-body";
 
 import { ErrorState } from "@/components/states/ui/error-state";
 import { useBodyImageStates } from "@/features/articles/body-images/hooks/use-body-image-states";
@@ -11,29 +13,13 @@ import { useTranslate } from "@/i18n/use-translate";
 type Props = {
   /** 本文の文字列。 */
   source: string;
-  /** 本文の形式を知る側の関数。 */
-  format: ArticleBodyFormat;
 };
 
 /** 本文の画像を読み、公開サイトと同じ変換で本文を描く。 */
-export const PreviewBody = ({ source, format }: Props): ReactNode => {
+export const PreviewBody = ({ source }: Props): ReactNode => {
   const t = useTranslate();
   const states = useBodyImageStates();
-
-  const { query, images } = useBodyImages(format.imageIds(source), {
-    states,
-  });
-
-  const body = format.render({
-    source,
-    images,
-    missing: states.missing,
-    footnotes: {
-      heading: t("articles.preview.footnotes"),
-      back: (footnote) =>
-        t("articles.preview.footnoteBack", { footnote: String(footnote) }),
-    },
-  });
+  const { query, images } = useBodyImages(imageIds(source), { states });
 
   return (
     <>
@@ -46,7 +32,16 @@ export const PreviewBody = ({ source, format }: Props): ReactNode => {
           onRetry={query.retry}
         />
       )}
-      {body}
+      <MarkdownBody
+        footnotes={{
+          heading: t("articles.preview.footnotes"),
+          back: (footnote) =>
+            t("articles.preview.footnoteBack", { footnote: String(footnote) }),
+        }}
+        images={images}
+        missing={states.missing}
+        source={source}
+      />
     </>
   );
 };
