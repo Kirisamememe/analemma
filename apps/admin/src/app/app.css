@@ -57,11 +57,6 @@
     var(--color-fg-muted) 70%,
     var(--color-fg)
   );
-  --mde-line-number: color-mix(
-    in oklab,
-    var(--color-fg-muted) 86%,
-    var(--color-surface-muted)
-  );
   --mde-caret: var(--color-fg);
   --mde-padding-top: --spacing(14);
   --mde-source-anchor: --article-source;
@@ -83,6 +78,7 @@
 @layer base {
   :root {
     --size-nav-bar: --spacing(14);
+    --markdown-accent: var(--color-accent);
 
     @variant sm {
       --spacing-panel: --spacing(6);

@@ -95,7 +95,7 @@ export const ImageCarousel = ({
                 aria-pressed={image.id === selectedId}
                 className={merge(
                   "group block h-image-preview rounded-xs outline-hidden",
-                  image.id === selectedId && "focus-ring-current",
+                  image.id === selectedId && "text-accent focus-ring-current",
                 )}
                 onClick={() => {
                   onSelect(image.id);

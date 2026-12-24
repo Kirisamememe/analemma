@@ -9,7 +9,7 @@ const elbowClassName =
   "absolute top-0 rounded-es-control border-s-2 border-b-2";
 
 const fieldDot = tv({
-  base: "absolute rounded-full border-2 bg-surface",
+  base: "absolute rounded-full border-2 bg-canvas",
 });
 
 const nestLine = tv({
