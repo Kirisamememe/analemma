@@ -71,7 +71,7 @@ export const COLOR_USAGE: Readonly<Record<string, readonly string[]>> = {
   line: ["border", "divide", "outline"],
   "line-strong": ["border"],
   focus: [],
-  primary: ["bg", "text", "border", "fill", "stroke"],
+  primary: ["bg", "border"],
   "on-primary": ["text", "fill", "stroke"],
   "danger-strong": ["bg"],
   "on-danger-strong": ["text", "fill", "stroke"],
