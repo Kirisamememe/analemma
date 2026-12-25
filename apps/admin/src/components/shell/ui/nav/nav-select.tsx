@@ -79,7 +79,6 @@ export const NavSelect = <Value extends string>({
           }
         }}
         options={options}
-        panelClassName="scheme-page"
         placement="top"
       />
     </SelectRoot>

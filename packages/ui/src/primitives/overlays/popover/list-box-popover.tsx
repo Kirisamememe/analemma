@@ -50,9 +50,7 @@ type Props = {
   heading?: string | undefined;
   /** 押した選択肢の値を受け取る関数。 */
   onOptionPress?: (value: string) => void;
-  /** 面に足すクラス名。 */
-  panelClassName?: ClassName | undefined;
-  /** 一覧に足すクラス名。 */
+  /** 外から足すクラス名。 */
   className?: ClassName | undefined;
 };
 
@@ -63,10 +61,9 @@ export const ListBoxPopover = ({
   width = "trigger",
   heading,
   onOptionPress,
-  panelClassName,
   className,
 }: Props): ReactNode => (
-  <PopoverPanel className={panelClassName} width={width} placement={placement}>
+  <PopoverPanel width={width} placement={placement}>
     {(isExiting) => (
       <>
         {heading !== undefined && (

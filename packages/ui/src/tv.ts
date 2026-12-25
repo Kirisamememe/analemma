@@ -84,12 +84,7 @@ const MERGE_CONFIG: TWMergeConfig = {
         "focus-ring-current",
       ],
       separator: ["separator-t", "separator-b", "separator-s", "separator-e"],
-      "color-scheme": [
-        "scheme-dark",
-        "scheme-light",
-        "scheme-page",
-        "scheme-inverse",
-      ],
+      "color-scheme": ["scheme-dark", "scheme-light", "scheme-inverse"],
     },
   },
 };

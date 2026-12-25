@@ -90,7 +90,6 @@ const UTILITY_PARTNERS: Readonly<Record<string, string | null>> = {
   "focus-ring-current": "focus-ring",
   "scheme-dark": "scheme-light",
   "scheme-light": "scheme-dark",
-  "scheme-page": "scheme-dark",
   "scheme-inverse": "scheme-dark",
   "drop-target": null,
   "edge-outer": null,

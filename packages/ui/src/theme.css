@@ -394,19 +394,6 @@
   color: var(--color-fg);
 }
 
-@utility scheme-page {
-  color-scheme: light dark;
-  color: var(--color-fg);
-
-  :root[data-theme="light"] & {
-    color-scheme: light;
-  }
-
-  :root[data-theme="dark"] & {
-    color-scheme: dark;
-  }
-}
-
 @utility scheme-inverse {
   color-scheme: dark;
   color: var(--color-fg);
