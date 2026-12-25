@@ -120,7 +120,6 @@ import * as primitivesSheetFrame from "../ui/primitives/overlays/sheet/sheet-fra
 import * as primitivesSheet from "../ui/primitives/overlays/sheet/sheet.stories";
 import * as primitivesToast from "../ui/primitives/overlays/toast/toast.stories";
 import * as primitivesTooltip from "../ui/primitives/overlays/tooltip.stories";
-import * as primitivesRefAnchor from "../ui/primitives/ref-anchor.stories";
 import * as primitivesSeparator from "../ui/primitives/separator.stories";
 import * as primitivesVisuallyHidden from "../ui/primitives/visually-hidden.stories";
 import * as specimensColors from "../ui/specimens/colors.stories";
@@ -225,7 +224,6 @@ const MODULES = {
   "ui/primitives/file-trigger.stories.tsx": primitivesFileTrigger,
   "ui/primitives/form.stories.tsx": primitivesForm,
   "ui/primitives/notice.stories.ts": primitivesNotice,
-  "ui/primitives/ref-anchor.stories.ts": primitivesRefAnchor,
   "ui/primitives/separator.stories.tsx": primitivesSeparator,
   "ui/primitives/visually-hidden.stories.tsx": primitivesVisuallyHidden,
   "ui/primitives/collections/reorderable-list.stories.tsx":
