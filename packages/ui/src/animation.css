@@ -17,6 +17,19 @@
 
 :root {
   --overlay-exit-duration: 150ms;
+  --focus-ring-animation: focus-ring-open var(--transition-duration-normal)
+    var(--ease-standard);
+
+  @media (prefers-reduced-motion: reduce) {
+    --focus-ring-animation: none;
+  }
+}
+
+@keyframes focus-ring-open {
+  from {
+    outline-color: transparent;
+    outline-offset: -6px;
+  }
 }
 
 @utility dialog-backdrop-animation {

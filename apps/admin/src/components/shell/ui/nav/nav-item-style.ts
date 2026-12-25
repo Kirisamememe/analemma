@@ -4,7 +4,7 @@ export const navItem = tv({
   base: [
     "relative block h-control w-full rounded-control px-3",
     "text-left text-fg/60 transition",
-    "is-hovered:bg-fg/5 is-hovered:text-fg is-focus-shown:focus-ring-current",
+    "is-hovered:bg-fg/5 is-hovered:text-fg is-focus-shown:focus-ring",
   ],
   variants: {
     current: {

@@ -54,6 +54,7 @@ export const SideLink = ({
       <Link
         href={href}
         variant="block"
+        className="rounded-full focus-visible:focus-ring-inset"
         ref={attach}
         navigation={{ disabled: disabled ?? false, open: onMove }}
       >
@@ -62,8 +63,7 @@ export const SideLink = ({
           className={[
             "size-control rounded-full",
             "bg-scrim/60 text-on-media outline outline-fg/20", // 暗い地の上でも画像の上でも、縁が見える
-            "transition group-hover:bg-scrim",
-            "group-focus-visible:bg-scrim group-focus-visible:outline-2 group-focus-visible:-outline-offset-2 group-focus-visible:outline-current",
+            "transition group-hover:bg-scrim group-focus-visible:bg-scrim",
           ]}
           gap={0}
           justify="center"

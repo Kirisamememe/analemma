@@ -87,7 +87,7 @@
   );
   --color-focus: light-dark(
     var(--palette-neutral-700),
-    var(--palette-indigo-400)
+    var(--palette-neutral-50)
   );
   --color-primary: light-dark(
     var(--palette-neutral-700),
@@ -343,11 +343,13 @@
 @utility focus-ring {
   outline: 2px solid var(--color-focus);
   outline-offset: var(--focus-ring-offset, 2px);
+  animation: var(--focus-ring-animation);
 }
 
 @utility focus-ring-inset {
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;
+  animation: var(--focus-ring-animation);
 }
 
 @utility focus-ring-flush {
@@ -358,6 +360,7 @@
 @utility focus-ring-current {
   outline: 2px solid currentColor;
   outline-offset: 2px;
+  animation: var(--focus-ring-animation);
 }
 
 @utility scheme-dark {

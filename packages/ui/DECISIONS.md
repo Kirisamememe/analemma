@@ -64,14 +64,14 @@
 - 管理画面の `primary` は、light で黒に近い neutral-700、dark で青紫の indigo-600 にし、どちらも白い文字を載せる(ユーザーが決めた)。ボタンのほかに、Checkbox・Radio・進み具合・置く位置の線にも使う。dark の `primary` は、`canvas` の上で 3.4:1、`surface` の上で 3.1:1 なので、塗りと、その塗りに合わせた線にだけ使い、文字の色にはしない(lint で止まる)。
 - `surface-strong` は、画面の配色が light でも dark でも暗い面の色で、今はナビに使う(ユーザーが決めた)。light でも暗いので、ほかの面の値では表せず、役割を分ける。名前は使う場所でなく面の強さで付け、`danger-strong`・`line-strong` とそろえる。面の上の文字や線には新しい色を足さず、面の中を `scheme-dark` にして dark の `fg` をそのまま使う。
 - `accent` は、選んでいるものや、目を向けてほしいものを強調する色(ユーザーが決めた)。特定の部品の色にせず、`danger` と同じ形で持つ。文字・アイコン・線と、不透明度を付けた薄い面に使う。
-  - `primary` は押す操作と、入力の値が入っていることを示す色。light では黒に近いので、押す操作のそばに置いても、`accent` と見分けられる。dark の `focus` と `accent` は同じ段を使うが、片方だけを変えられるよう、役割は分ける。
+  - `primary` は押す操作と、入力の値が入っていることを示す色。light では黒に近いので、押す操作のそばに置いても、`accent` と見分けられる。`focus` は neutral なので、どちらの配色でも `accent` と見分けられる。
   - `info` は、知らせの種類(`Notice` や `Badge` の状態)を示す色。`accent` は状態を表さない。
   - 線・薄い面・文字を組にするときも、専用の utility を作らず、不透明度の修飾で書く(ユーザーが決めた)。`Button` の `accent` は `border-accent/80 bg-accent/5 text-accent` にする。面を 10% にすると、light で hover を重ねたときに文字が 4.5:1 に届かない。`canvas` と `surface` の上に置く。`surface-muted` のような濃い面の上では、5% でも hover を重ねると届かない(light で 4.36:1)。
 - light の意味の色は、薄い面の上の文字でも 4.5:1(WCAG の AA)に届く段にする(red-700・green-800・amber-800・blue-700)。
 - コントラストは、theme.css を読むテスト(`packages/ui/__tests__/theme-contrast.test.ts`)で確かめる。塗りと、その上の文字の組(`on-*`)は、hover の重ねも含めて 4.5:1 に届く。意味の色と `accent` は、面(`canvas`・`surface`・`surface-muted`・`surface-inset`・`surface-raised`)と、その上の `/10` の薄い面の上の文字として、light でも dark でも 4.5:1 に届く。`surface-strong` の上の dark の `fg`・`fg-muted` と、`canvas` と `surface` の上の `accent` の `/5` の薄い面に hover を重ねた上の `accent` の文字も、同じく 4.5:1 に届く。OKLCH を sRGB に直し、sRGB に入らない色は 0〜1 に clamp して計算する。計算は役割の色の定義を読むので、同じテストで、役割の色をほかの場所で上書きしないこと(forced-colors のシステムの色を除く)、`on-*` が、`on-` を除いた名前の塗りと組になること(画像の上の `on-media` を除く)、hover の重ねが文字の色を透明と混ぜたものであることも確かめる。上書きは forced-colors の中だけに許し、そこでは塗りを `Highlight` に、その上の文字を `HighlightText` に差し替えること、パレットの色も1か所だけで定義すること、hover の utility が1か所だけであることも確かめる(CSS のコメントは除いて読む)。どれかが崩れると、計算した色と実際の色が食い違う。面の役割は、実際に下に来る面と同じ色にならないこと(1.02:1 以上)を、`line` と `line-strong` は、線を引く面の上で決めた濃さを下回らないことを、同じテストで確かめる。下に来る面は、使っている組だけを並べる。面を新しい組で重ねるときは、組も足す。
 - `fg-muted` は light で neutral-500、dark で neutral-400 にする(ユーザーが決めた)。`fg` と `fg-muted` の文字が、どの面の上でも light と dark で 4.5:1 に届くことを、コントラストのテストで確かめる。
 - 文字の選択(`::selection`)は、light で `primary` の 20%、dark で `accent` の 35% を重ねる。dark の `primary` の 20% は、`canvas` との差が 1.2:1 しかなく、選んだ範囲が見えない(`accent` の 35% は 1.8:1)。
-- `focus` は、light では `primary` と同じ neutral-700、dark では `primary` より明るい indigo-400 にする(ユーザーが決めた)。輪は細い線なので、地に対して 3:1 に届く色が要る。indigo-600 は dark の `surface-muted` の上で 2.8:1 しかない。
+- `focus` は、light では `primary` と同じ neutral-700、dark では `fg` と同じ neutral-50 にする(ユーザーが決めた)。選択中を表す `accent` と同じ色だと、選択中の画像やタグに focus が当たっても見分けられない。輪は細い線なので、地に対して 3:1 に届く色が要る。
 - 枠を使える条件は下の「枠と面の境界」に従う。`border` の既定の色は `line`(light で neutral-200、dark で neutral-650)、入力を受ける部品(入力欄・Checkbox・Radio・Switch・Select など)の枠は `line-strong`(light で neutral-300、dark で neutral-600)で描く。濃さはユーザーが決めた。`surface` の上で、`line` は約 1.5:1(dark は約 1.7:1)、`line-strong` は約 2.6:1(dark は約 2.3:1)になる。パレットの灰色を変えるときも、この濃さを保つ。文字の色の `fg-muted` を枠に流用しない(役割を混ぜない。ユーザーが決めた)。
 - `line-strong` は、入力を受ける部品の専用にする(ユーザーが決めた)。入力を受ける部品は React Aria Components を包むので、どれも `primitives/` にある。`line-strong` の class を書けるのは `primitives/` だけで、patterns・layout・`features/*/ui/`・`components/*/ui/` では書けない(lint で止まる)。
 - border の色は、`theme.css` の base の層(`@layer base`)で `line` を既定にする。線を引くときは幅の class(`border`・`border-s`・`border-b` など)だけを書き、`border-line` は書かない。色の class を書くのは、`line` のほかの色(`line-strong`・意味の色・`transparent` など)にするときと、`tv` の variant や状態の variant(`is-*:`)でほかの色にした線を `line` に戻すときだけにする(ユーザーが決めた)。既定と同じ class が並ぶと、どこで色を変えているのかが読み取りにくい。
@@ -112,11 +112,12 @@
 
 - hover は、その要素の文字の色(`currentColor`)を薄く重ねる utility(`state-hover`)で表す。塗りのボタンでも、透明な行でも、どの面の上でも同じに働く。`background-image` を使うので、`bg-linear-*` と一緒には使えない。
 - pressed は `state-pressed` で、要素の大きさを保ったまま `translate` で 1px 下に沈める。押している間に色を変えると、ナビのリンクを click してから画面が移るまでに色が何度も変わってちらついたので、色は変えない。scale も使わない(どちらもユーザーが決めた)。部品は `transition` で、色と位置を、押したときも離したときも、既定の長さ(120ms)と曲線(`--ease-standard` と同じ値)で動かす。数値の入力欄の増減のボタンは、入力欄の枠の一部なので沈めない(沈めると、枠からずれた)。
-- 閉じるボタンのように色の付いた面の上に載る操作は、`focus-ring-current` で文字の色(`currentColor`)の focus の ring を描く。赤い面や、light でも暗いナビの面の上では、`focus` の色が見えにくいため。
+- Toast の閉じるボタンのように色の付いた面の上に載る操作は、`focus-ring-current` で文字の色(`currentColor`)の focus の ring を描く。赤い面の上では、`focus` の色が見えにくいため。
 - 選んだ画像のように、2px 離した輪を持つ要素の focus は、輪と要素の間を埋める `focus-ring-flush` で描く。画像の内側に描くと、暗い画像の上で light の `focus` が見えない(1.4:1 以下)。
+- focus の ring は、focus がそこへ移ったと分かるよう、要素の内側から決まった位置まで 200ms で広げる(ユーザーが決めた)。どの ring も同じ動きにする。外側から縮めると、scroll する領域の端で、動いている間の ring が欠ける。
 - 状態の variant(`is-hovered`・`is-selected`・`is-disabled` など)は、部品のライブラリが付ける属性に名前を付けたもの。`theme.css` に、勝たせたい順に並べ、無効を最後に置く。生の `data-*:` の variant は名前の順に並ぶので、`data-disabled:` が一番弱くなる。値を持つ属性(並べ替えの向き・placement・orientation など)は variant にせず、部品の render props から渡す。公開サイトでは、そちらの部品のライブラリの属性に合わせて、同じ名前で定義し直す。
 - `is-current` は `aria-current` も見るので、`:where()` で包んで、ほかの variant と詳細度をそろえる。包まないと `is-disabled` に勝つ。
-- reduced motion では、base で transition を一律に止める。animation は見せ方が部品ごとに違うので、部品が使う class で決める。spinner は `motion-reduce:` で `animate-pulse` に替える。`animation.css` で Dialog の scale を `1` に固定し、引き出したナビと画面が浮かび上がる動きは opacity だけを変え、遷移の帯は流さずに、画面の左端に止めて出す(全幅にすると、light では同じ色のナビの上で見えない)。
+- reduced motion では、base で transition を一律に止める。animation は見せ方が部品ごとに違うので、部品が使う class で決める。spinner は `motion-reduce:` で `animate-pulse` に替える。`animation.css` で Dialog の scale を `1` に固定し、引き出したナビと画面が浮かび上がる動きは opacity だけを変え、focus の ring は動かさずに出し、遷移の帯は流さずに、画面の左端に止めて出す(全幅にすると、light では同じ色のナビの上で見えない)。
 - forced-colors では、役割の変数をシステムの色(`Highlight` など)に差し替える。塗りの `danger-strong` と、その上の文字は、`primary` と `on-primary` と同じく `Highlight` と `HighlightText` にする。`accent` も、選んでいるものを見分けられるよう `Highlight` にする。
 
 ## 部品の層

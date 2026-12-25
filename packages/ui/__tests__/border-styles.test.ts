@@ -5,6 +5,7 @@ import { AtRule, Rule, parse, type ChildNode } from "postcss";
 
 const UI_ROOT = fileURLToPath(new URL("..", import.meta.url));
 const THEME = "src/theme.css";
+const ANIMATION = "src/animation.css";
 
 const OUTLINE_UTILITIES = new Set([
   "focus-ring",
@@ -47,12 +48,30 @@ const utilityOf = (node: ChildNode): string | undefined => {
   return parent.name === "utility" ? parent.params : utilityOf(parent);
 };
 
+const isInFocusRingKeyframes = (node: ChildNode): boolean => {
+  const parent = node.parent;
+
+  if (parent instanceof AtRule && parent.name === "keyframes") {
+    return parent.params === "focus-ring-open";
+  }
+
+  return parent instanceof Rule && isInFocusRingKeyframes(parent);
+};
+
 const violations = (source: string, file: string): string[] => {
   const invalid: string[] = [];
   const root = parse(source);
 
   root.walkDecls(/^(?:border|outline)(?:-|$)/iv, (decl) => {
     if (/(?:-radius|-collapse|-spacing)$/iv.test(decl.prop)) return;
+
+    if (
+      file === ANIMATION &&
+      /^outline-(?:color|offset)$/v.test(decl.prop) &&
+      isInFocusRingKeyframes(decl)
+    ) {
+      return;
+    }
 
     if (file === THEME) {
       const owner = utilityOf(decl);
@@ -159,6 +178,15 @@ test("ドロップ先に装飾の border や別の輪郭を足すと検出する
       THEME,
     ),
   ).toEqual([`${THEME}:1 border`, `${THEME}:1 outline-color`]);
+});
+
+test("focus の ring の動きに太さを足したり、ほかの動きで輪郭を描いたりすると検出する", () => {
+  expect(
+    violations(
+      "@keyframes focus-ring-open { from { outline-offset: -6px; outline-width: 4px; } } @keyframes pulse { 50% { outline-color: red; } }",
+      ANIMATION,
+    ),
+  ).toEqual([`${ANIMATION}:1 outline-width`, `${ANIMATION}:1 outline-color`]);
 });
 
 test("区切りや縁の utility に、決めた色と幅のほかの線を足すと検出する", () => {

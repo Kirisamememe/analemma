@@ -14,6 +14,7 @@ const forcedColors = FORCED_COLORS.exec(source)?.groups?.["block"] ?? "";
 const normal = source.replace(FORCED_COLORS, "");
 
 const AA = 4.5;
+const AA_SHAPE = 3; // 文字でない図形や状態
 const SCHEMES = ["light", "dark"] as const;
 
 const SURFACES = [
@@ -306,6 +307,39 @@ describe("theme.css の色のコントラスト(WCAG の AA)", () => {
       expect(
         contrast(accent, over({ color: accent, alpha: HOVER_OVERLAY }, fill)),
       ).toBeGreaterThanOrEqual(AA);
+    },
+  );
+});
+
+describe("theme.css の focus の ring の見分け", () => {
+  test.each(
+    SCHEMES.flatMap((scheme) =>
+      SURFACES.map((surface) => ({ scheme, surface })),
+    ),
+  )(
+    "$scheme の $surface の上で、focus が 3:1 に届く",
+    ({ scheme, surface }) => {
+      expect(
+        contrast(colorOf("focus", scheme), colorOf(surface, scheme)),
+      ).toBeGreaterThanOrEqual(AA_SHAPE);
+    },
+  );
+
+  test.each(SCHEMES.map((scheme) => ({ scheme })))(
+    "$scheme の surface-strong の上で、dark の focus が 3:1 に届く",
+    ({ scheme }) => {
+      expect(
+        contrast(colorOf("focus", "dark"), colorOf("surface-strong", scheme)),
+      ).toBeGreaterThanOrEqual(AA_SHAPE);
+    },
+  );
+
+  test.each(SCHEMES.map((scheme) => ({ scheme })))(
+    "$scheme で、選択中を表す accent と focus の濃さが 2:1 より離れている",
+    ({ scheme }) => {
+      expect(
+        contrast(colorOf("focus", scheme), colorOf("accent", scheme)),
+      ).toBeGreaterThan(2);
     },
   );
 });

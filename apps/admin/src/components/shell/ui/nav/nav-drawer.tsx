@@ -39,7 +39,7 @@ export const NavDrawer = ({
     <Button
       aria-expanded={isOpen}
       aria-label={openLabel}
-      className="size-10 shrink-0 is-focus-shown:focus-ring-current"
+      className="size-10 shrink-0"
       icon="menu"
       onPress={() => {
         onOpenChange(true);
@@ -65,7 +65,7 @@ export const NavDrawer = ({
         {heading}
         <Button
           aria-label={closeLabel}
-          className="size-10 shrink-0 is-focus-shown:focus-ring-current"
+          className="size-10 shrink-0"
           icon="x"
           isDisabled={isPending}
           onPress={() => {

@@ -75,12 +75,7 @@ const MERGE_CONFIG: TWMergeConfig = {
       delay: ["loading-delay"],
       duration: [{ duration: ["fast", "normal"] }],
       translate: ["state-pressed"],
-      "focus-ring": [
-        "focus-ring",
-        "focus-ring-inset",
-        "focus-ring-flush",
-        "focus-ring-current",
-      ],
+      "focus-ring": ["focus-ring", "focus-ring-inset", "focus-ring-flush", "focus-ring-current"],
       separator: ["separator-t", "separator-b", "separator-s", "separator-e"],
       "color-scheme": ["scheme-dark", "scheme-light", "scheme-inverse"],
     },
