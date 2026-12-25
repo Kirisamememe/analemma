@@ -21,9 +21,7 @@ const featureImports = (exceptions: readonly string[] = []) =>
         {
           group: [
             "**",
-            "!@analemma/contract",
-            "@analemma/contract/**",
-            "*/**/@analemma/contract",
+            "!@analemma/**",
             ...exceptions,
             "!.",
             "!..",
@@ -34,7 +32,7 @@ const featureImports = (exceptions: readonly string[] = []) =>
             "!@/**",
           ],
           message:
-            "server の features で import できるのは、@analemma/contract と、相対パスか @/ で指定する server 内のモジュールです。Drizzle は queries/ の *.query.ts で、bun:test はテストで使います。",
+            "server の features で import できるのは、自作の package(@analemma/)と、相対パスか @/ で指定する server 内のモジュールです。Drizzle は queries/ の *.query.ts で、bun:test はテストで使います。",
         },
       ],
     },

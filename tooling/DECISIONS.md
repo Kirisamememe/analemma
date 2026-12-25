@@ -141,7 +141,7 @@ features の import には、この pattern を使う。React Aria Components・
 
 ### server の feature の import
 
-`src/features/` では、server 内への相対パスと `@/`、それに `@analemma/contract` を許す。管理画面と同じ `no-restricted-imports` の pattern で、許していないモジュールは型だけの import も含め、import ごとに1件の診断を出す。相対パスと `@/` が server の外を指していないかは、ワークスペースの境界のルールが確かめる。
+`src/features/` では、server 内への相対パスと `@/`、それに自作の package(`@analemma/`)を許す。自作の package は、管理画面と同じ `!@analemma/**` の1つで、サブパスも含めて通す(理由は「管理画面の feature の import」)。`/` を含む pattern は指定子の先頭から比べられるので、`example/@analemma/contract` のように途中に同じ名前がある外のライブラリは、`!react` と違い、例外を取り消す pattern を足さなくても止まる。管理画面と同じ `no-restricted-imports` の pattern で、許していないモジュールは型だけの import も含め、import ごとに1件の診断を出す。相対パスと `@/` が server の外を指していないかは、ワークスペースの境界のルールが確かめる。
 
 用途ごとの `queries/` にある `*.query.ts` では Drizzle、`__tests__/` のテストでは `bun:test` も許す。
 
@@ -385,6 +385,7 @@ GitHub Actions の workflow を、`.github/workflows/` に2つ置く。job の�
 
 - **TSDoc の言い回しの検査**:`tsdoc-role-only` は条件・例・補足・理由の言い回しを正規表現で見るので、すり抜けも誤検知もある。文の意味を読むには、日本語の構文の解析が要る。すり抜けはセルフレビューで見て、誤検知は言い回しを外して直す。
 - **字下げのコードのブロック**:用語集の検査は、Markdown の、4つの空白で字下げしたコードのブロックを扱わない。コードはフェンスで書くので、受け入れる。
+- **server からの、管理画面だけが使うサブパスの import**:server の features が `@analemma/directives/editor`(エディタでの描き方)を import しても、lint と型検査は止めない。サブパスごとに許す相手を分けると、package の入口を足すたびに一覧を直す必要がある。中身は DOM を使わない自作の関数で、import しても server の動きは変わらない。
 - **`Promise.allSettled`・`Promise.any`**:どちらも失敗を値に変えられるが、`no-catch-outside-entry` は止めていない。結果の型に失敗が出るので、握りつぶしがコードから見える。使う場面が出たら、止めるかを決める。
 - **`import()` のほかの読み込み**:`no-dynamic-import` は `import()` だけを止める。`import.meta.require` や `node:module` の `createRequire` を使えば、境界の外のモジュールを読み込めるが、普通は書かない形なので止めていない。
 - **React の effect の間接的な呼び出し**:effect を `const run = useEffect` で別の変数に代入したり、`const { useEffect } = React` と分割代入したりすると、その変数からの呼び出しは診断を出さない。React の import をそのまま使うのが普段の書き方で、代入後の値まで追跡する手間に見合わない。`React.useEffect(…)` のようにドットで呼ぶ形は検査し、`React["useEffect"](…)` の形は見ない。

@@ -1,9 +1,9 @@
 import { imageId } from "@analemma/contract";
+import { imageIds } from "@analemma/directives";
 
 import { findPublishedArticle } from "@/features/articles/published/queries/published-articles.query";
 import { toPublishedArticle } from "@/features/articles/published/to-published-article";
 import { readPublishedImages } from "@/features/images/published/queries/published-images.query";
-import { extractImageIds } from "@/platform/markdown/extract-image-ids";
 import { publicProcedures } from "@/procedures";
 
 /** 公開している記事を slug で返す procedure。 */
@@ -15,7 +15,7 @@ export const getPublishedArticle = publicProcedures.articles.get.handler(
       throw errors.NOT_FOUND();
     }
 
-    const bodyImageIds = extractImageIds(row.body).filter(
+    const bodyImageIds = imageIds(row.body).filter(
       (id) => imageId.safeParse(id).success,
     );
 
