@@ -186,6 +186,28 @@ describe("theme.css の色の定義", () => {
     ).toEqual([]);
   });
 
+  test("灰色の段は、色相がどれも同じで、彩度は中間の明るさから白と黒へ向かって下がる", () => {
+    const grays = [...palette]
+      .filter(([name]) => name.startsWith("neutral-"))
+      .map(([, [value]]) => (value ?? "").match(/[\d.]+/gv)?.map(Number) ?? [])
+      .toSorted(([first = 0], [second = 0]) => first - second);
+
+    const hues = grays
+      .filter(([, chroma]) => chroma !== 0)
+      .map(([, , hue]) => hue);
+
+    const chromas = grays.map(([, chroma = 0]) => chroma);
+    const peak = chromas.indexOf(Math.max(...chromas));
+
+    expect(new Set(hues).size).toBe(1);
+    expect(chromas.slice(0, peak + 1)).toEqual(
+      chromas.slice(0, peak + 1).toSorted((first, second) => first - second),
+    );
+    expect(chromas.slice(peak)).toEqual(
+      chromas.slice(peak).toSorted((first, second) => second - first),
+    );
+  });
+
   test("forced-colors では、塗りをシステムの Highlight に、その上の文字を HighlightText に差し替える", () => {
     expect([...forced.keys()].length).toBeGreaterThan(0);
     expect(
