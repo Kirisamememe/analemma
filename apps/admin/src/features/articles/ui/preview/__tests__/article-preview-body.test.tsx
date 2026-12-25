@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { MarkdownBody } from "../markdown-body";
+import { ArticlePreviewBody } from "../article-preview-body";
 
 afterEach(cleanup);
 
@@ -25,7 +25,7 @@ const FOOTNOTES = {
 
 const renderBody = (source: string): void => {
   render(
-    <MarkdownBody
+    <ArticlePreviewBody
       footnotes={FOOTNOTES}
       images={IMAGES}
       missing={MISSING}
@@ -34,7 +34,7 @@ const renderBody = (source: string): void => {
   );
 };
 
-describe("MarkdownBody", () => {
+describe("ArticlePreviewBody", () => {
   test("見出し・表・コードブロックを、公開サイトと同じ要素で描く", () => {
     renderBody(
       "# 冬の朝\n\n| a | b |\n| :- | -: |\n| 1 | 2 |\n\n```ts\nx\n```",

@@ -5,7 +5,8 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/editor-text.ts"
   },
   "scripts": {
     "bench": "bun benchmarks/parse-speed.ts",

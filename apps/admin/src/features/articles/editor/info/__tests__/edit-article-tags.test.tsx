@@ -9,18 +9,16 @@ import {
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, spyOn, test } from "bun:test";
 
-import * as editorViews from "../article-editor";
-import { EditArticleSection } from "../edit-article-section";
-import * as infoFields from "../info/article-info-fields";
+import * as editorViews from "../../article-editor";
+import { EditArticleSection } from "../../edit-article-section";
+import * as infoFields from "../article-info-fields";
 
 import * as sessions from "@/features/articles/hooks/use-article-session";
 import * as infoPanels from "@/features/articles/ui/editor/article-info-panel";
+import { findBodyEditor } from "@/testing/body-editor/find-body-editor";
+import { CLOSED_PREVIEW } from "@/testing/closed-preview";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
-import {
-  CLOSED_PREVIEW,
-  createFakeBodyEditors,
-} from "@/testing/fake-body-editors";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
 import { failedReply } from "@/testing/fake-routes/fake-replies";
 import { withAppProviders } from "@/testing/hook-wrappers";
@@ -52,23 +50,11 @@ const setUp = async (overrides: FakeRoutes = {}) => {
 
   await app.router.load();
 
-  const editors = createFakeBodyEditors();
-
-  render(
-    <EditArticleSection
-      back={null}
-      id={id}
-      openEditor={editors.open}
-      preview={CLOSED_PREVIEW}
-    />,
-    {
-      wrapper: withAppProviders(app),
-    },
-  );
-
-  await waitFor(() => {
-    expect(editors.opened).toHaveLength(1);
+  render(<EditArticleSection back={null} id={id} preview={CLOSED_PREVIEW} />, {
+    wrapper: withAppProviders(app),
   });
+
+  await findBodyEditor();
 
   await userEvent.click(screen.getByRole("button", { name: "記事情報" }));
   await screen.findByRole("button", { name: "手記を記事から外す" });

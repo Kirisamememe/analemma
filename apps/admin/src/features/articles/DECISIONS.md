@@ -112,11 +112,13 @@
 - タイトルの欄と本文の最初の H1 は、片方を変えたらもう片方に写す。ただし、本文の H1 から写したタイトルの欄の変更は、本文に書き戻さない。書き戻さない守りは、両方の向きとも `editor/title-sync.ts` に持つ(状態を持つので `logic/` に置かない)。フォームは書き換えた欄の変更を同じ流れで知らせるので、書き戻すと、本文のエディタの変更を知らせる途中で本文を書き換えることになるため。
 - 記事情報のフォームの初期値は、最初に作った値を使い続ける。記事を読み直しても、欄に打った値を開いたときの値に戻さないため。
 - エディタを付ける場所(`ui/editor/panes/editor-slot.tsx`)には `isolation: isolate` を付け、エディタの中の重なり順を置く場所の外に出さない。2つのエディタの間の線は、ソースエディタの面の端に `Overlay` で `Separator` を置き、z-index を付けずに、置く場所の後ろに描いて重ねる。
-- エディタの package は、編集の画面の route から `openEditor` で渡す。features が import できるのは React・contract・`@analemma/ui`・`@/` だけのため。
+- エディタの package に、画像の directive の描き方と CSP の nonce を渡す所は、`editor/open-markdown-editor.ts` の1か所に置き、編集の画面が直に使う。付け外しの操作(`editor/create-body-mount.ts`)は、エディタを開く関数を引数で受け取る。開閉・保存・画像の読み込みの順番を、エディタへの頼みごとを書き留める作り物で確かめるため。
+- エディタの操作の型(`editor/logic/body-editor.ts`)は、エディタの package の型から作る。同じ形を手で写すと、package を変えたときに食い違う。
+- 編集の画面のテストは、本物のエディタを開き、本文を `@analemma/markdown-editor/testing` の関数で読み書きする(`src/testing/body-editor/find-body-editor.ts`)。画面に、テストでエディタを差し替えるためだけの props を持たせない。happy-dom で1文字ずつ打つと、CodeMirror が更新の途中で次の更新を受けて error を出すので、本文は1回の変更で書き換える。
 
 ## 本文の画像
 
-- 本文の `::image{#画像のID}` は、WYSIWYG エディタで実際の画像で描く。画像の directive の描き方(`@analemma/directives/editor` の `imageDrawing`)は、エディタの package と同じく route(`routes/articles/open-markdown-editor.ts`)が渡し、features は、描く画像の一覧(本文に書いた ID から、URL・幅・高さ・alt を引く `Map`)だけを扱う。
+- 本文の `::image{#画像のID}` は、WYSIWYG エディタで実際の画像で描く。画像の directive の描き方(`@analemma/directives/editor` の `imageDrawing`)は、`editor/open-markdown-editor.ts` がエディタの package に渡し、ほかの部品は、描く画像の一覧(本文に書いた ID から、URL・幅・高さ・alt を引く `Map`)だけを扱う。
 - 本文が使う画像は、本文を自分で解析して探さず、エディタが「描ける書き方なのに一覧に無い」と知らせた ID だけを読む(`editor/create-body-images.ts`)。エディタは本文が変わるたびに、自分の構文木から画像の directive の描き方を呼ぶので、管理画面が入力のたびに本文を文字列にしたり走査したりせずに、新しく現れた ID が分かる。知らせは同じ ID で何度も届くので、受け取った ID を覚えて、1つの ID を1回だけ読む。
 - 続けて届いた ID は、1回の通信にまとめる(`admin.images.getMany`)。通信は同時に1本にし、読んでいる間に届いた ID は、読み終えてから次の1回にまとめる。読めたら、エディタの描き方を差し替える。読めなかった ID は忘れ、次に描くとき(次に本文が変わったとき)に読み直す。
 - 一覧は、本文に書いた ID のまま引けるようにする(大文字で書いた ID も描く)。公開 API の `images` と同じ。
@@ -143,8 +145,10 @@
   - slug・タイトル・日時が足りないか書式が合わなければ、押せなくし、直すところを先頭に知らせる。server が断った理由も、同じ所に出す。誤りの入れ物は編集の画面と同じものを使うので、「記事情報を直す」で戻ると、記事情報の欄が開いて、同じ誤りが欄に付き、最初の誤りの欄に focus が入る。入力の途中の日時は、欄が自分で誤りを出しているので、入れ物には足さない。
   - 公開できたら一覧へ移って知らせる。「更新」はプレビューに留まって知らせる(ユーザーが決めた)。
   - 日時が入力の途中の間は、書きかけの日時を空として読む(`editor/hooks/use-info-form.ts`。ユーザーが決めた)。広い幅では途中の入力を残したままプレビューを開けるので、消している途中の日時(西暦2年など)を、下書きの保存を通して公開しないため。
-- 本文は、公開サイトと同じ変換(`@analemma/markdown-html` と画像の directive)で描く。features は package を import できないので、本文の形式を知る関数(画像の ID を読む・本文を描く)を、route(`routes/articles/article-body-format.tsx`)から渡す。
-- 変換した HTML は文字列にせず、許可した要素だけの構文木を `hast-util-to-jsx-runtime` で React の要素にする。`dangerouslySetInnerHTML` を使うと lint の例外が要り、表の揃えなどの `style` 属性も server の CSP で止まる。React は style を属性ではなくプロパティで当てるので、CSP の下でも効く。
+- 本文は、公開サイトと同じ変換(`@analemma/markdown-html` と画像の directive)で描く(`ui/preview/article-preview-body.tsx`)。本文に書いた画像の ID は、`@analemma/directives` の `imageIds` で読む。
+- 変換した本文は、`@analemma/markdown-html` の `toHtml` が作る HTML の文字列を、そのまま差し込んで描く(ユーザーが決めた)。構文木を React の要素に変える処理を別に持つと、HTML にする処理が package と重なり、そのための外のライブラリも要る。本文の中に React の部品は無いので、要素に変えて得るものも無い。本文の中に React の部品を置くときに、選び直す。
+  - React は、差し込む文字列を検査しない。安全は、許可した要素と属性だけを残す `@analemma/markdown-html` で守る。server の CSP も、script を止める。script が動く書き方が残らないことは、その package のテスト(`packages/markdown-html/src/__tests__/scripts-in-body.test.ts`)で確かめる。
+  - 差し込むファイルは1つに限り、ほかのファイルでは lint(`react/no-danger`)が止める。このファイルは、本文の文字列を受け取り、許可の一覧を通すところから HTML にするところまでを自分で行う。ほかで作った HTML や、許可の一覧を通していない構文木を、渡せないようにするため。
 - 本文の外へのリンクは、別のタブで開く。その場で開くと、編集の画面ごと離れるため。脚注へのリンクは、その場で移る。
 - 本文の非公開の画像は、元の画像を描く。画像を出せない間は、エディタと同じ状態ごとの絵(`body-images/`)を描く(ユーザーが決めた)。読み終えるまでと読めなかったときは、読み込み中の絵にする。変換中の画像は、編集の画面と同じ間隔で取り直し、変換が終わったら、開き直さなくても本物の画像に替える(ユーザーが決めた)。輪が回り続けるのに替わらないのは不自然なため。取り直すのは変換中の画像だけで、プレビューを閉じたら止める。
 - カバーも、非公開の画像は元の画像を描き、もう無い画像なら枠ごと出さない(ユーザーが決めた)。
@@ -200,7 +204,7 @@
 - リンクは、Dialog でリンクの文字(選んでいる文字から始める。欄が1行なので、改行は空白1つにそろえる。`editor/logic/link-input.ts`)と URL を受け取る。URL は空でなければよく、形は確かめない。相対のパスやページの中の見出しへのリンクも書けるようにするため。
 - 見出しを一覧から選んだ後と、リンクを差し込んだ後は、エディタの操作を次の frame で行う(`ui/editor/toolbar/heading-menu.tsx`・`editor/toolbar/format-controls.tsx`)。一覧や Dialog は、開いている間は react-aria がフォーカスを中に留め、閉じると開いたボタンに戻すので、閉じ始めた後でエディタにフォーカスを渡すため。happy-dom ではこのフォーカスの戻り方を再現できないので、ブラウザで確かめた。
 - 画像は、今ある画像を選ぶ画面(`components/images/image-picker.tsx`)で1枚選び、続けて出す Dialog でキャプションを受け取ってから、`::image{#画像のID}` か `::image[キャプション]{#画像のID}` をブロックとして差し込む(`editor/toolbar/image-insertion.tsx`)。差し込む場所(文を割らない、表やコードブロックの途中ではその後ろ)は、エディタの package が決める。キャプションは任意で、空のまま挿入できる。試作にはキャプションの入れ方が無かったので、リンクの Dialog と同じ形にそろえた。
-- キャプションは Markdown のまま本文に入れる(リンクや強調を書ける)。欄が1行なので改行は空白1つにそろえ、釣り合わない角括弧と末尾の backslash だけを escape する(`packages/directives` の `imageBlock`。route が、エディタの `insertImage` としてつなぐ)。そのまま入れると、directive の `[ ]` が途中で閉じて、画像にならないため。
+- キャプションは Markdown のまま本文に入れる(リンクや強調を書ける)。欄が1行なので改行は空白1つにそろえ、釣り合わない角括弧と末尾の backslash だけを escape する(`packages/directives` の `imageBlock`。`editor/open-markdown-editor.ts` が、エディタの `insertImage` としてつなぐ)。そのまま入れると、directive の `[ ]` が途中で閉じて、画像にならないため。
 - 選んだ画像は、読み直さずに本文の画像の一覧に足してから差し込む(「本文の画像」)。差し込んだ直後に、通信を待たずに描く。変換中の画像も、変換中の絵ですぐに描く。
 - 画像を差し込んだ後のエディタの操作も、リンクと同じく次の frame で行う。
 - リンクと画像の Dialog は、開いたらすぐ打てるよう、最初に打つ欄へ focus を入れる(`autoFocus`)。画像ではキャプション、リンクでは空いている方の欄にする。文字を選んで開けばリンクの文字は入っているので URL、選ばずに開けばリンクの文字から打つ。

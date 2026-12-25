@@ -8,7 +8,6 @@ import {
 import { afterEach, expect, test } from "bun:test";
 
 import { ArticlePreview } from "../article-preview";
-import type { ArticleBodyFormat } from "../logic/article-body";
 
 import type { ArticleContent } from "@/features/articles/logic/article-content";
 import { createTestApp } from "@/testing/create-test-app";
@@ -27,20 +26,6 @@ const CONTENT: ArticleContent = {
 };
 
 const TAGS = [{ id: "019c0000-0000-7000-8000-0000000000a1", name: "手記" }];
-
-/** 本文の1行を、画像の ID か文字として読む、作り物の本文の形式。 */
-const FORMAT: ArticleBodyFormat = {
-  imageIds: (source) => (source.startsWith("019b") ? [source] : []),
-  render: ({ source, images }) => {
-    const image = images.get(source);
-
-    return image === undefined ? (
-      source
-    ) : (
-      <img alt={image.alt} src={image.src} />
-    );
-  },
-};
 
 /** 非公開の画像が1枚ある server で、プレビューの中身を描く。 */
 const setUp = async (
@@ -64,7 +49,6 @@ const setUp = async (
   const { container } = render(
     <ArticlePreview
       content={{ ...CONTENT, ...change(images.images()[0]?.id) }}
-      format={FORMAT}
       tags={TAGS}
     />,
     { wrapper: withAppProviders(app) },
@@ -114,7 +98,7 @@ test("カバーの画像がもう無ければ、枠ごと出さない", async ()
 
 test("本文の非公開の画像も、まとめて読んで元の画像を描く", async () => {
   const { calls } = await setUp((imageId) => ({
-    body: imageId?.toUpperCase().replace("019B", "019b") ?? "",
+    body: `::image{#${imageId?.toUpperCase() ?? ""}}`,
   }));
 
   const image = await screen.findByRole("img", { name: "赤い空と稜線" });

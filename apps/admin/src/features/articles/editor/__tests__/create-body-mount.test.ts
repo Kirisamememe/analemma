@@ -90,6 +90,8 @@ const createFakeEditor = ({
       wysiwyg: document.createElement("div"),
       value: () => text,
       length: () => text.length,
+      isChanged: () => text !== doc,
+      moveTo: unused,
       setSourceWrapping: (isWrapping: boolean) => {
         wrapping.push(isWrapping);
       },

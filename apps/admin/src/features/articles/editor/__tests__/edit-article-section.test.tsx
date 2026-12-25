@@ -1,5 +1,4 @@
 import {
-  act,
   cleanup,
   fireEvent,
   render,
@@ -24,12 +23,10 @@ import * as layouts from "@/features/articles/ui/editor/article-editor-layout";
 import * as infoPanels from "@/features/articles/ui/editor/article-info-panel";
 import * as panes from "@/features/articles/ui/editor/panes/article-editor-panes";
 import * as toggles from "@/features/articles/ui/editor/toolbar/pane-toggle";
+import { findBodyEditor } from "@/testing/body-editor/find-body-editor";
+import { CLOSED_PREVIEW } from "@/testing/closed-preview";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
-import {
-  CLOSED_PREVIEW,
-  createFakeBodyEditors,
-} from "@/testing/fake-body-editors";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
 import { failedReply } from "@/testing/fake-routes/fake-replies";
 import { withAppProviders } from "@/testing/hook-wrappers";
@@ -111,20 +108,21 @@ const setUp = async ({ routes = createRoutes(), id }: SetUpOptions = {}) => {
   await app.router.load();
   app.queryClient.setDefaultOptions({ queries: { retry: false } });
 
-  const editors = createFakeBodyEditors();
-
   render(
     <EditArticleSection
       back={null}
       id={id ?? drafts[0]?.id ?? MISSING_ID}
-      openEditor={editors.open}
       preview={CLOSED_PREVIEW}
     />,
     { wrapper: withAppProviders(app) },
   );
 
-  return { app, editors };
+  return { app };
 };
+
+/** 本文のエディタを置く面(開いていなければ null)。 */
+const queryBodyEditor = () =>
+  screen.queryByRole("region", { name: "ソースエディタ" });
 
 /** 画面が作った編集の作業で、5秒を待たずに保存する関数を作る。 */
 const watchSession = () => {
@@ -150,7 +148,7 @@ describe("EditArticleSection", () => {
     const base = createRoutes();
     const attempts = { count: 0 };
 
-    const { editors } = await setUp({
+    await setUp({
       routes: {
         ...base,
         "admin/articles/get": (input) => {
@@ -164,13 +162,11 @@ describe("EditArticleSection", () => {
     });
 
     await screen.findByRole("heading", { name: "記事を読み込めませんでした" });
-    expect(editors.opened).toHaveLength(0);
+    expect(queryBodyEditor()).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "もう一度試す" }));
+    await findBodyEditor();
 
-    await waitFor(() => {
-      expect(editors.opened).toHaveLength(1);
-    });
     expect(screen.getByText("下書き")).toBeDefined();
   });
 
@@ -179,7 +175,7 @@ describe("EditArticleSection", () => {
     const base = createRoutes();
     const attempts = { count: 0 };
 
-    const { app, editors } = await setUp({
+    const { app } = await setUp({
       routes: {
         ...base,
         "admin/articles/get": (input) => {
@@ -192,16 +188,14 @@ describe("EditArticleSection", () => {
       },
     });
 
-    await waitFor(() => {
-      expect(editors.opened).toHaveLength(1);
-    });
+    const editor = await findBodyEditor();
 
     const { api } = app.router.options.context;
     const { drafts } = await api.admin.articles.drafts();
 
     await api.admin.articles.publish({ id: drafts[0]?.id ?? MISSING_ID });
 
-    editors.opened[0]?.write("# 冬の朝\n\n別のタブで公開した後の書きかけ");
+    editor.write("# 冬の朝\n\n別のタブで公開した後の書きかけ");
     await session.flush();
 
     await screen.findByText(/にこのブラウザに保存$/v);
@@ -212,17 +206,15 @@ describe("EditArticleSection", () => {
     expect(
       screen.queryByRole("heading", { name: "記事を読み込めませんでした" }),
     ).toBeNull();
-    expect(editors.opened[0]?.isDestroyed()).toBe(false);
+    expect((await findBodyEditor()).field).toBe(editor.field);
   });
 
   test("ほかのタブが先に下書きを保存していたら、このタブで打った分は保存せずに、知らせずに最新の記事で開き直す", async () => {
     using session = watchSession();
 
-    const { app, editors } = await setUp();
+    const { app } = await setUp();
 
-    await waitFor(() => {
-      expect(editors.opened).toHaveLength(1);
-    });
+    const editor = await findBodyEditor();
 
     const { api } = app.router.options.context;
     const { drafts } = await api.admin.articles.drafts();
@@ -241,17 +233,17 @@ describe("EditArticleSection", () => {
       baseUpdatedAt: opened.updatedAt,
     });
 
-    editors.opened[0]?.write("# 冬の朝\n\n放っておいたタブで打った");
+    editor.write("# 冬の朝\n\n放っておいたタブで打った");
     await session.flush();
 
-    await waitFor(() => {
-      expect(editors.opened).toHaveLength(2);
-    });
-    expect(editors.opened[0]?.isDestroyed()).toBe(true);
-    expect(editors.opened[1]?.value()).toBe("# 冬の朝\n\nほかのタブで書いた");
+    await waitForElementToBeRemoved(editor.field);
+
+    const reopened = await findBodyEditor();
+
+    expect(reopened.value()).toBe("# 冬の朝\n\nほかのタブで書いた");
     expect(screen.queryByText(/保存できませんでした/v)).toBeNull();
 
-    editors.opened[1]?.write("# 冬の朝\n\nほかのタブで書いた続き");
+    reopened.write("# 冬の朝\n\nほかのタブで書いた続き");
     await session.flush();
 
     expect(await api.admin.articles.get({ id })).toMatchObject({
@@ -260,19 +252,17 @@ describe("EditArticleSection", () => {
   });
 
   test("記事が無ければ、無いことを知らせ、エディタを開かない", async () => {
-    const { editors } = await setUp({ id: MISSING_ID });
+    await setUp({ id: MISSING_ID });
 
     await screen.findByText("この記事はもうありません");
-    expect(editors.opened).toHaveLength(0);
+    expect(queryBodyEditor()).toBeNull();
   });
 
   test("ソースエディタを出し入れしても、エディタを開き直さない", async () => {
     const user = userEvent.setup();
-    const { editors } = await setUp();
+    await setUp();
 
-    await waitFor(() => {
-      expect(editors.opened).toHaveLength(1);
-    });
+    const editor = await findBodyEditor();
 
     const toggle = screen.getByRole("button", { name: "ソース" });
 
@@ -283,20 +273,16 @@ describe("EditArticleSection", () => {
     await user.click(toggle);
 
     expect(toggle.getAttribute("aria-pressed")).toBe("true");
-    expect(editors.opened).toHaveLength(1);
+    expect((await findBodyEditor()).field).toBe(editor.field);
   });
 
   test("記事情報のシートを開け閉めしても、エディタを開き直さず、取り消せるままにする", async () => {
     const user = userEvent.setup();
-    const { editors } = await setUp();
+    await setUp();
 
-    await waitFor(() => {
-      expect(editors.opened).toHaveLength(1);
-    });
+    const editor = await findBodyEditor();
 
-    act(() => {
-      editors.opened[0]?.write("# 冬の朝\n\n書き足した");
-    });
+    editor.write("# 冬の朝\n\n書き足した");
 
     const toggle = screen.getByRole("button", { name: "記事情報" });
 
@@ -311,7 +297,7 @@ describe("EditArticleSection", () => {
     await waitForElementToBeRemoved(sheet);
 
     expect(toggle.getAttribute("aria-pressed")).toBe("false");
-    expect(editors.opened).toHaveLength(1);
+    expect((await findBodyEditor()).field).toBe(editor.field);
     expect(
       screen.getByRole("button", { name: "元に戻す" }).hasAttribute("disabled"),
     ).toBe(false);
@@ -320,11 +306,9 @@ describe("EditArticleSection", () => {
   test("記事情報の欄だけを変えても保存し、本文を書いた後は、欄の値と本文を一緒に保存する", async () => {
     using session = watchSession();
     const user = userEvent.setup();
-    const { app, editors } = await setUp();
+    const { app } = await setUp();
 
-    await waitFor(() => {
-      expect(editors.opened).toHaveLength(1);
-    });
+    const editor = await findBodyEditor();
 
     const { api } = app.router.options.context;
     const { drafts } = await api.admin.articles.drafts();
@@ -348,9 +332,7 @@ describe("EditArticleSection", () => {
       title: "冬の朝",
     });
 
-    act(() => {
-      editors.opened[0]?.write("# 冬の朝\n\n霜を踏んで歩いた");
-    });
+    editor.write("# 冬の朝\n\n霜を踏んで歩いた");
 
     await session.flush();
 
@@ -364,11 +346,9 @@ describe("EditArticleSection", () => {
 
   test("タイトルの欄に打った文字を本文の最初の H1 に書き、本文の H1 を変えるとタイトルの欄に写す", async () => {
     const user = userEvent.setup();
-    const { editors } = await setUp();
+    await setUp();
 
-    await waitFor(() => {
-      expect(editors.opened).toHaveLength(1);
-    });
+    const editor = await findBodyEditor();
 
     await user.click(screen.getByRole("button", { name: "記事情報" }));
 
@@ -377,26 +357,20 @@ describe("EditArticleSection", () => {
     await user.clear(title);
     await user.type(title, "霜の朝");
 
-    expect(editors.opened[0]?.headings().at(-1)).toBe("霜の朝");
+    expect(editor.value()).toMatch(/^# 霜の朝$/mv);
 
-    const written = editors.opened[0]?.headings().length;
-
-    act(() => {
-      editors.opened[0]?.write("# 冬の終わり\n\n書き換えた本文");
-    });
+    editor.write("# 冬の終わり\n\n書き換えた本文");
 
     expect(title).toHaveProperty("value", "冬の終わり");
-    expect(editors.opened[0]?.headings()).toHaveLength(written ?? 0);
+    expect(editor.value()).toBe("# 冬の終わり\n\n書き換えた本文");
   });
 
   test("日時の欄で分を変えると、ブラウザの時間帯で入れた日時を保存する", async () => {
     using session = watchSession();
     const user = userEvent.setup();
-    const { app, editors } = await setUp();
+    const { app } = await setUp();
 
-    await waitFor(() => {
-      expect(editors.opened).toHaveLength(1);
-    });
+    await findBodyEditor();
 
     const { api } = app.router.options.context;
     const { drafts } = await api.admin.articles.drafts();
@@ -423,11 +397,9 @@ describe("EditArticleSection", () => {
   test("記事情報の欄に打っても、その欄のほかを再レンダリングしない", async () => {
     using views = watchViews();
     const user = userEvent.setup();
-    const { editors } = await setUp();
+    await setUp();
 
-    await waitFor(() => {
-      expect(editors.opened).toHaveLength(1);
-    });
+    await findBodyEditor();
 
     await user.click(screen.getByRole("button", { name: "記事情報" }));
 
@@ -442,11 +414,9 @@ describe("EditArticleSection", () => {
     using views = watchViews();
     using session = watchSession();
 
-    const { editors } = await setUp();
+    await setUp();
 
-    await waitFor(() => {
-      expect(editors.opened).toHaveLength(1);
-    });
+    const editor = await findBodyEditor();
 
     await userEvent.click(screen.getByRole("button", { name: "記事情報" }));
 
@@ -456,7 +426,7 @@ describe("EditArticleSection", () => {
 
     expect(Math.min(...before)).toBeGreaterThan(0);
 
-    editors.opened[0]?.write("# 冬の朝\n\n書き足した");
+    editor.write("# 冬の朝\n\n書き足した");
     await session.flush();
 
     await screen.findByText(/に保存$/v);
@@ -468,11 +438,9 @@ describe("EditArticleSection", () => {
   test("本文を打っても、文字数と取り消しのボタンのほかを再レンダリングしない", async () => {
     using views = watchViews();
 
-    const { editors } = await setUp();
+    await setUp();
 
-    await waitFor(() => {
-      expect(editors.opened).toHaveLength(1);
-    });
+    const editor = await findBodyEditor();
 
     await userEvent.click(screen.getByRole("button", { name: "記事情報" }));
 
@@ -484,9 +452,7 @@ describe("EditArticleSection", () => {
 
     expect(undo.hasAttribute("disabled")).toBe(true);
 
-    act(() => {
-      editors.opened[0]?.write("# 冬の朝\n\n書き足した本文");
-    });
+    editor.write("# 冬の朝\n\n書き足した本文");
 
     expect(screen.getByText(/^14 字$/v)).toBeDefined();
     expect(undo.hasAttribute("disabled")).toBe(false);

@@ -10,7 +10,6 @@ import { ErrorState } from "@/components/states/ui/error-state";
 import { useArticleBackup } from "@/features/articles/editor/hooks/use-article-backup";
 import { useArticleReopening } from "@/features/articles/editor/hooks/use-article-reopening";
 import { openArticle } from "@/features/articles/editor/logic/article-opening";
-import type { OpenBodyEditor } from "@/features/articles/editor/logic/body-editor";
 import type { PreviewAccess } from "@/features/articles/preview/logic/preview-access";
 import {
   articleQueryKey,
@@ -27,19 +26,12 @@ type Props = {
   id: string;
   /** 一覧へ戻るリンク。 */
   back: ReactNode;
-  /** 本文のエディタを開く関数。 */
-  openEditor: OpenBodyEditor;
-  /** プレビューの開閉と、本文の描き方。 */
+  /** プレビューの開閉。 */
   preview: PreviewAccess;
 };
 
 /** 記事とブラウザの書きかけを読み、読めたら編集の画面を、読めるまでは同じ骨組みに読み込み中か失敗を出す。 */
-export const EditArticleSection = ({
-  id,
-  back,
-  openEditor,
-  preview,
-}: Props): ReactNode => {
+export const EditArticleSection = ({ id, back, preview }: Props): ReactNode => {
   const { api } = useAppContext();
   const t = useTranslate();
 
@@ -65,7 +57,6 @@ export const EditArticleSection = ({
         article={article}
         back={back}
         opening={openArticle(article, backup)}
-        openEditor={openEditor}
         preview={preview}
         onStale={reopening.reopen}
       />

@@ -1,12 +1,43 @@
 import type { ReactNode } from "react";
 
-/** 本文の枠に渡す値。 */
+import {
+  type ImageDirectiveOptions,
+  imageDirective,
+} from "@analemma/directives";
+import {
+  type FootnoteLabels,
+  createMarkdown,
+  toHtml,
+} from "@analemma/markdown-html";
+
+import { toPreviewTree } from "./logic/preview-tree";
+
+/** 記事の本文に渡す値。 */
 type Props = {
-  /** 公開サイトと同じ変換で描いた本文。 */
-  children: ReactNode;
+  /** 本文の文字列。 */
+  source: string;
+  /** 本文に描く画像の一覧。 */
+  images: ImageDirectiveOptions["images"];
+  /** 一覧に無い画像の代わりに描く画像。 */
+  missing: ImageDirectiveOptions["missing"];
+  /** 脚注に付ける文言。 */
+  footnotes: FootnoteLabels;
 };
 
-/** プレビューの中で、1つの記事としてまとめた本文。 */
-export const ArticlePreviewBody = ({ children }: Props): ReactNode => (
-  <article>{children}</article>
-);
+/** 公開サイトと同じ変換で、許可した要素だけにした記事の本文。 */
+export const ArticlePreviewBody = ({
+  source,
+  images,
+  missing,
+  footnotes,
+}: Props): ReactNode => {
+  const markdown = createMarkdown({
+    directives: [imageDirective({ images, missing })],
+    footnotes,
+  });
+
+  const { tree } = markdown.render(markdown.parse(source));
+  const html = toHtml(toPreviewTree(tree));
+
+  return <article dangerouslySetInnerHTML={{ __html: html }} />;
+};

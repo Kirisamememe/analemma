@@ -8,8 +8,8 @@ import {
 } from "@/features/articles/editor/create-body-images";
 import type {
   BodyEditor,
+  BodyEditorOptions,
   FormatCommands,
-  OpenBodyEditor,
 } from "@/features/articles/editor/logic/body-editor";
 import {
   type TitleSync,
@@ -39,7 +39,7 @@ export type BodyMountOptions = {
   /** 最初の本文。 */
   readonly doc: string;
   /** 本文のエディタを開く関数。 */
-  readonly open: OpenBodyEditor;
+  readonly open: (options: BodyEditorOptions) => BodyEditor;
   /** 書きかけを保存する、編集の作業。 */
   readonly session: Pick<ArticleSession, "touch" | "connect">;
   /** 記事情報の欄。 */

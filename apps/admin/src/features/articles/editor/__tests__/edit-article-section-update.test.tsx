@@ -17,11 +17,9 @@ import * as infoFields from "../info/article-info-fields";
 import { ARTICLE_BACKUPS } from "@/features/articles/saving/article-backup";
 import * as displays from "@/features/articles/ui/editor/hooks/use-is-displayed";
 import * as panes from "@/features/articles/ui/editor/panes/article-editor-panes";
+import { findBodyEditor } from "@/testing/body-editor/find-body-editor";
+import { CLOSED_PREVIEW } from "@/testing/closed-preview";
 import { createTestApp } from "@/testing/create-test-app";
-import {
-  CLOSED_PREVIEW,
-  createFakeBodyEditors,
-} from "@/testing/fake-body-editors";
 import {
   type FakeArticleSeed,
   createArticleRoutes,
@@ -59,24 +57,11 @@ const setUp = async (seeds: readonly FakeArticleSeed[]) => {
 
   await app.router.load();
 
-  const editors = createFakeBodyEditors();
-
-  render(
-    <EditArticleSection
-      back={null}
-      id={id}
-      openEditor={editors.open}
-      preview={CLOSED_PREVIEW}
-    />,
-    {
-      wrapper: withAppProviders(app),
-    },
-  );
-
-  await waitFor(() => {
-    expect(editors.opened).toHaveLength(1);
+  render(<EditArticleSection back={null} id={id} preview={CLOSED_PREVIEW} />, {
+    wrapper: withAppProviders(app),
   });
 
+  const editor = await findBodyEditor();
   const user = userEvent.setup();
 
   const rewrite = async (field: RegExp, text: string): Promise<void> => {
@@ -98,7 +83,7 @@ const setUp = async (seeds: readonly FakeArticleSeed[]) => {
     api,
     id,
     other,
-    editors,
+    editor,
     user,
     rewrite,
     loadBackup: () => localDatabase.table(ARTICLE_BACKUPS).load(id),
@@ -150,13 +135,13 @@ describe("EditArticleSection の「更新」", () => {
   });
 
   test("書き換えるまでは押せず、押すと記事を書き換えてブラウザの書きかけを消し、また押せなくなる", async () => {
-    const { api, id, editors, user, loadBackup, button } = await setUp([
+    const { api, id, editor, user, loadBackup, button } = await setUp([
       PUBLISHED,
     ]);
 
     expect(button().hasAttribute("disabled")).toBe(true);
 
-    editors.opened[0]?.write("# 冬の朝\n\n書き直した本文");
+    editor.write("# 冬の朝\n\n書き直した本文");
     await waitFor(() => {
       expect(button().hasAttribute("disabled")).toBe(false);
     });
@@ -171,7 +156,7 @@ describe("EditArticleSection の「更新」", () => {
     expect(await loadBackup()).toEqual({ _tag: "Missing" });
     expect(button().hasAttribute("disabled")).toBe(true);
 
-    editors.opened[0]?.write("# 冬の朝\n\nもう一度書き直した本文");
+    editor.write("# 冬の朝\n\nもう一度書き直した本文");
     await waitFor(() => {
       expect(button().hasAttribute("disabled")).toBe(false);
     });
@@ -223,7 +208,7 @@ describe("EditArticleSection の「更新」", () => {
   });
 
   test("ほかのタブが先に書き換えていたら、書き換えずに、知らせずに最新の記事で開き直す", async () => {
-    const { api, id, editors, user, button } = await setUp([PUBLISHED]);
+    const { api, id, editor, user, button } = await setUp([PUBLISHED]);
     const opened = await api.admin.articles.get({ id });
 
     const written = await api.admin.articles.update({
@@ -237,16 +222,16 @@ describe("EditArticleSection の「更新」", () => {
       body: "# 冬の朝\n\nほかのタブの本文",
     });
 
-    editors.opened[0]?.write("# 冬の朝\n\n放っておいたタブの本文");
+    editor.write("# 冬の朝\n\n放っておいたタブの本文");
     await waitFor(() => {
       expect(button().hasAttribute("disabled")).toBe(false);
     });
     await user.click(button());
 
-    await waitFor(() => {
-      expect(editors.opened).toHaveLength(2);
-    });
-    expect(editors.opened[1]?.value()).toBe("# 冬の朝\n\nほかのタブの本文");
+    await waitForElementToBeRemoved(editor.field);
+    expect((await findBodyEditor()).value()).toBe(
+      "# 冬の朝\n\nほかのタブの本文",
+    );
     expect(await api.admin.articles.get({ id })).toEqual(written);
     expect(screen.queryByText("記事を更新しました。")).toBeNull();
   });
@@ -289,13 +274,13 @@ describe("EditArticleSection の「更新」", () => {
   describe("再レンダリング", () => {
     test("書きかけが変わったとき・送っている間・書けたときに、「更新」のボタンのほかの編集の画面を再レンダリングしない", async () => {
       using watched = await watch([PUBLISHED]);
-      const { editors, user, button, counts, buttonCount } = watched;
+      const { editor, user, button, counts, buttonCount } = watched;
       const before = counts();
       const drawn = buttonCount();
 
       expect(Math.min(...before)).toBeGreaterThan(0);
 
-      editors.opened[0]?.write("# 冬の朝\n\n書き直した本文");
+      editor.write("# 冬の朝\n\n書き直した本文");
       await waitFor(() => {
         expect(button().hasAttribute("disabled")).toBe(false);
       });
@@ -305,12 +290,12 @@ describe("EditArticleSection の「更新」", () => {
       expect(button().hasAttribute("disabled")).toBe(true);
       expect(counts()).toEqual(before);
       expect(buttonCount()).toBeGreaterThan(drawn);
-      expect(editors.opened).toHaveLength(1);
+      expect((await findBodyEditor()).field).toBe(editor.field);
     });
 
     test("記事情報の欄を開いたまま欄の誤りで止まっても、編集の画面を再レンダリングせず、エディタを開き直さない", async () => {
       using watched = await watch([PUBLISHED, OTHER]);
-      const { editors, other, user, button, counts } = watched;
+      const { editor, other, user, button, counts } = watched;
       const slug = screen.getByRole("textbox", { name: /slug/v });
 
       await user.clear(slug);
@@ -322,7 +307,7 @@ describe("EditArticleSection の「更新」", () => {
       await screen.findByText("この slug は、ほかの記事が使っています。");
 
       expect(counts()).toEqual(before);
-      expect(editors.opened).toHaveLength(1);
+      expect((await findBodyEditor()).field).toBe(editor.field);
     });
   });
 });

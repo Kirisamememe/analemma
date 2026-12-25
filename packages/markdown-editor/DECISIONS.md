@@ -187,6 +187,7 @@
 ## テストの部品
 
 - 複数のテストのファイルで使う部品(本文と選択から、見た目の一覧を作って、比べる文字にする関数など)は、`src/testing/` に置く。`__tests__` には、テストのほかのファイルを置けない。`src/testing/` は、テストだけが import できるフォルダの一覧(`tooling/structure/imports/test-only-imports.ts`)に入れ、製品のコードと、package の入口から、使えないようにする。
+- 画面に置いたエディタの本文を読み書きする関数(`src/testing/editor-text.ts`)は、`@analemma/markdown-editor/testing` から出す。エディタを使う画面のテストが、CodeMirror に依存せずに、本物のエディタで確かめられる。
 - 公開サイトの表示とそろうことは、公開用の解析器が作る構文木(mdast)と比べて確かめる(`src/testing/public-tree.ts`)。要素と親子関係は構文木で決まり、HTML への変換(`@analemma/markdown-html`)を、テストのためだけに依存に足さずに済む。
 - 見た目のテストは、行の中の記法と、ブロックの記法に分ける。1つのファイルに置くと、行数の上限を超える。
 - 命令のテストは、本文の中に、カーソルを `‸`、選択を `«` と `»` で書く(`src/testing/editor-scene.ts`)。`^`・`|`・`[` は、脚注・表・リンクの記号と見分けられない。
