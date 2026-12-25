@@ -2,7 +2,6 @@ import { type ReactNode, useState } from "react";
 
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Button } from "@analemma/ui/primitives/button";
-import { RefAnchor } from "@analemma/ui/primitives/ref-anchor";
 
 import { ArticleCharacterCount } from "./article-character-count";
 import { ArticleSaveStatus } from "./article-save-status";
@@ -74,8 +73,7 @@ export const ArticleEditor = ({
     onStale,
   });
 
-  const { form, fields, problems, uncommittedInputs, dropPartialDatetime } =
-    useInfoForm(content);
+  const { form, fields, problems, uncommittedInputs } = useInfoForm(content);
 
   const imageStates = useBodyImageStates();
 
@@ -166,14 +164,13 @@ export const ArticleEditor = ({
       info={
         <ArticleInfoPanel
           closeLabel={t("articles.editor.closeInfo")}
+          contentRef={infoRef}
           isCovered={preview.isOpen}
           isOpen={isInfoOpen}
           label={t("articles.editor.info")}
           onOpenChange={setIsInfoOpen}
         >
-          <RefAnchor ref={infoRef} />
           <ArticleInfoFields
-            detachRef={dropPartialDatetime}
             form={form}
             problems={problems}
             uncommittedInputs={uncommittedInputs}
