@@ -175,7 +175,7 @@
 - 文字数は、Markdown のソースの長さ(UTF-16 の単位の数)にする。エディタの `length()` で本文を文字列にせずに数え、長さが変わったときだけ文字数を再レンダリングする(`editor/create-body-mount.ts` の `length` と `useValueStore`)。1文字の入力ごとに、編集の画面全体を再レンダリングしないため。
 - ソースの折り返しの切り替えは、ソースの1行目の上の余白に置き、本文と一緒にスクロールさせる(`app/app.css` の `article-source-wrap-toggle`)。右上に止めておくと、スクロールした本文の行末を覆うため。
 - ソースの折り返しは、エディタの既定(折り返す)から始め、切り替えた状態は画面を開いている間だけ持つ。状態の持ち主は付け外しの操作(`sourceWrapping`)だけにし、切り替えの操作はそこから読む。エディタを開き直しても、表示とエディタの状態をそろえるため。
-- エディタの面と文字は、管理画面の色にする(`app/app.css` の `article-editor-colors`)。ソースエディタは、WYSIWYG エディタより一段沈めた面と薄い文字にし、上に折り返しの切り替えを置く余白を空ける(`article-source-editor`)。2つを並べたときは、WYSIWYG エディタの上の余白を広げ、1行目の中心をソースの1行目の中心にそろえる(`article-wysiwyg-beside-source`)。
+- エディタの面と文字は、管理画面の色にする(`app/app.css` の `article-editor-colors`)。リンクとチェックボックスの色(`--markdown-accent`)は、プレビューとそろうよう、`:root` で `accent` にする。既定の青は、light の地の上で 4.46:1 で、4.5:1 に届かない。ソースエディタは、WYSIWYG エディタより一段沈めた面と薄い文字にし、上に折り返しの切り替えを置く余白を空ける(`article-source-editor`)。2つを並べたときは、WYSIWYG エディタの上の余白を広げ、1行目の中心をソースの1行目の中心にそろえる(`article-wysiwyg-beside-source`)。
 
 ## 保存の状態
 

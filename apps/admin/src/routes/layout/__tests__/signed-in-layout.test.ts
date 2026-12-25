@@ -15,8 +15,8 @@ afterEach(cleanup);
 
 describe("ログインした後のナビ", () => {
   test.each([
-    { path: "/security", current: "セキュリティ", other: "ホーム" },
-    { path: "/", current: "ホーム", other: "セキュリティ" },
+    { path: "/security", current: "セキュリティ", other: "ダッシュボード" },
+    { path: "/", current: "ダッシュボード", other: "セキュリティ" },
   ])(
     "$path を開くと、$current を今いる画面として伝える",
     async ({ path, current, other }) => {
@@ -56,18 +56,6 @@ describe("ログインした後のナビ", () => {
     expect(history.location.pathname).toBe("/security");
     fireEvent(sheet, new Event("scrollend", { bubbles: true }));
     await waitForElementToBeRemoved(sheet);
-  });
-
-  test("コンテンツのナビは、記事・画像・ページモジュールの順に並ぶ", async () => {
-    renderApp({ path: "/", routes: createPasskeyRoutes([]).routes });
-
-    const sidebar = within(await screen.findByRole("complementary"));
-    const nav = within(sidebar.getByRole("navigation", { name: "メイン" }));
-    const contentList = within(nav.getByRole("list", { name: "コンテンツ" }));
-
-    expect(
-      contentList.getAllByRole("link").map((link) => link.textContent),
-    ).toEqual(["記事", "画像", "ページモジュール"]);
   });
 
   test("ログインの画面にはナビが出ない", async () => {

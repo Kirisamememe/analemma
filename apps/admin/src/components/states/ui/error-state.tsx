@@ -10,7 +10,7 @@ import { StatePanel } from "@/components/states/ui/state-panel";
 import { useTranslate } from "@/i18n/use-translate";
 
 const LAYOUTS = {
-  inline: "outlined",
+  inline: "dashed",
   screen: "screen",
   embedded: "embedded",
 } as const;

@@ -48,11 +48,11 @@ export const NavDrawer = ({
     />
     <SheetFrame
       aria-label={label}
-      className="overflow-y-auto"
+      className="overflow-y-auto scheme-dark"
       isLocked={isPending}
       isOpen={isOpen}
       onOpenChange={onOpenChange}
-      panelClassName="w-60 bg-surface-sunken"
+      panelClassName="w-60 bg-surface-strong"
       position="start"
     >
       <HStack

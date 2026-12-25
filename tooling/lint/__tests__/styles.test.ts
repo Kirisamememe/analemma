@@ -64,6 +64,7 @@ describe("デザインシステムの部品の class", () => {
       [44, "余白は"],
       [45, "余白は"],
       [46, "文字の大きさと太さは"],
+      [47, "primary は bg・border"],
     ];
 
     expect(diagnosticsOf({ file, rule: RESTRICTED }, expected)).toEqual(

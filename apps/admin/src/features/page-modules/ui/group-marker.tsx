@@ -27,7 +27,7 @@ export const GroupMarker = ({ kind, inGroup, invalid }: Props): ReactNode => (
         className={nestGeometry.markerSize({
           className: [
             "shrink-0 rounded-full",
-            "border-2 bg-surface text-fg-muted",
+            "border-2 bg-canvas text-fg-muted",
             invalid && "border-danger text-danger",
           ],
         })}

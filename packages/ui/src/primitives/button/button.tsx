@@ -27,6 +27,7 @@ const button = tv({
       muted: "border-transparent bg-surface-muted text-fg",
       danger:
         "border-transparent bg-danger-strong text-on-danger-strong shadow-control",
+      accent: "border-accent/80 bg-accent/5 text-accent",
     },
     size: {
       md: "h-control px-4",
@@ -140,7 +141,7 @@ type Props = ButtonContent &
     | "aria-describedby"
   > & {
     /** 見た目の用途。 */
-    tone?: "primary" | "secondary" | "quiet" | "danger" | "muted";
+    tone?: "primary" | "secondary" | "quiet" | "danger" | "muted" | "accent";
     /** 高さ。 */
     size?: "md" | "sm";
     /** `icon` で指定したアイコンの線の太さ。 */

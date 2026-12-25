@@ -98,6 +98,7 @@ export const ImageTileBody = ({
             as="span"
             className={merge(
               "absolute inset-0 justify-center",
+              "rounded-control border border-dashed",
               "p-2 text-center text-fg-muted",
             )}
             gap={1}
@@ -112,7 +113,7 @@ export const ImageTileBody = ({
           <img
             alt={imageAlt}
             className={merge(
-              "absolute inset-0 size-full object-cover object-focal",
+              "absolute inset-0 size-full bg-surface-muted object-cover object-focal",
               singleChoice && "object-contain",
             )}
             decoding="async"

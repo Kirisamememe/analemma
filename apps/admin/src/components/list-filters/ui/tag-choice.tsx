@@ -39,9 +39,10 @@ export const TagChoice = ({
   return (
     <Button
       ref={ref}
+      className="group"
       rounded="full"
       size="sm"
-      tone={selected ? "primary" : "secondary"}
+      tone={selected ? "accent" : "secondary"}
       aria-label={name}
       aria-describedby={descriptionId}
       aria-pressed={selected}
@@ -58,7 +59,7 @@ export const TagChoice = ({
         description={description}
         id={descriptionId}
         count={count}
-        inverted={selected}
+        selected={selected}
       />
     </Button>
   );

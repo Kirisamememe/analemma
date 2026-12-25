@@ -15,15 +15,14 @@
   position: sticky;
   top: var(--viewport-top-inset, 0px);
   height: min(100%, calc(100dvh - var(--viewport-top-inset, 0px)));
-
-  @variant sm {
-    top: --spacing(2);
-    height: min(100%, calc(100dvh - --spacing(4)));
-  }
 }
 
 @utility h-image-preview {
   height: clamp(7rem, 29vw, 10.5rem);
+}
+
+@utility image-dimmed {
+  opacity: 0.5;
 }
 
 @utility object-focal {
@@ -62,11 +61,6 @@
     var(--color-fg-muted) 70%,
     var(--color-fg)
   );
-  --mde-line-number: color-mix(
-    in oklab,
-    var(--color-fg-muted) 86%,
-    var(--color-surface-muted)
-  );
   --mde-caret: var(--color-fg);
   --mde-padding-top: --spacing(14);
   --mde-source-anchor: --article-source;
@@ -88,6 +82,7 @@
 @layer base {
   :root {
     --size-nav-bar: --spacing(14);
+    --markdown-accent: var(--color-accent);
 
     @variant sm {
       --spacing-panel: --spacing(6);

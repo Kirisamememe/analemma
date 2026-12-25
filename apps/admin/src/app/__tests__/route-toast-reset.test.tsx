@@ -59,7 +59,9 @@ describe("画面遷移時の失敗 Toast クローズ", () => {
 
     const sidebar = within(screen.getByRole("complementary"));
 
-    await userEvent.click(sidebar.getByRole("link", { name: "ホーム" }));
+    await userEvent.click(
+      sidebar.getByRole("link", { name: "ダッシュボード" }),
+    );
 
     const main = within(await screen.findByRole("main"));
 

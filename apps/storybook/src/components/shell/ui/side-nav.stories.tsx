@@ -22,11 +22,16 @@ const meta = {
     groups: [
       {
         items: [
-          { href: "/", icon: "house", label: "ホーム", isCurrent: false },
+          {
+            href: "/",
+            icon: "house",
+            label: "ダッシュボード",
+            isCurrent: false,
+          },
         ],
       },
       {
-        heading: "設定",
+        heading: "システム",
         items: [
           {
             href: "/security",

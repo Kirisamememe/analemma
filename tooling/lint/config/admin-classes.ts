@@ -62,19 +62,20 @@ export const TEXT_PAIRS = [
 export const COLOR_USAGE: Readonly<Record<string, readonly string[]>> = {
   canvas: ["bg"],
   surface: ["bg"],
-  "surface-sunken": ["bg"],
   "surface-muted": ["bg"],
   "surface-inset": ["bg"],
   "surface-raised": ["bg"],
+  "surface-strong": ["bg"],
   fg: ["text", "fill", "stroke", "bg", "outline"],
   "fg-muted": ["text", "fill", "stroke"],
   line: ["border", "divide", "outline"],
   "line-strong": ["border"],
   focus: [],
-  primary: ["bg", "text", "border", "fill", "stroke"],
+  primary: ["bg", "border"],
   "on-primary": ["text", "fill", "stroke"],
   "danger-strong": ["bg"],
   "on-danger-strong": ["text", "fill", "stroke"],
+  accent: ["bg", "text", "border", "outline", "fill", "stroke"],
   info: ["bg", "text", "border", "fill", "stroke"],
   success: ["bg", "text", "border", "fill", "stroke"],
   warning: ["bg", "text", "border", "fill", "stroke"],
@@ -91,10 +92,10 @@ export const COLOR_USAGE: Readonly<Record<string, readonly string[]>> = {
 const OPAQUE_COLORS = [
   "canvas",
   "surface",
-  "surface-sunken",
   "surface-muted",
   "surface-inset",
   "surface-raised",
+  "surface-strong",
 ];
 
 /** 部品が読んでよい、実行時に決まる CSS 変数。 */
@@ -205,7 +206,7 @@ const UI_RESTRICTIONS: readonly Restriction[] = [
   {
     pattern: `${VARIANTS}[a-z\\-]+-(?:${OPAQUE_COLORS.join("|")})/`,
     message:
-      "面の色(canvas・surface・surface-sunken・surface-muted・surface-inset・surface-raised)には不透明度を付けません。",
+      "面の色(canvas・surface・surface-muted・surface-inset・surface-raised・surface-strong)には不透明度を付けません。",
   },
   {
     pattern: `${VARIANTS}(?!text-(?:${SCALE})/)[a-z\\-]+-(?:${COLORS.join("|")}|current|transparent|inherit|\\([^)]*\\))/(?!(?:${OPACITY.join("|")})$)[^/]+$`,

@@ -32,7 +32,7 @@ type Props = {
 
 const actionClassName = [
   "rounded-full bg-scrim/60 text-on-media backdrop-blur-media",
-  "has-focus-visible:bg-scrim/80 has-focus-visible:focus-ring-inset",
+  "has-focus-visible:focus-ring-inset has-focus-visible:bg-scrim/80",
 ];
 
 /** 画像を出し、hover・focus・タップで、差し替える・外す操作と名前を重ねる。 */

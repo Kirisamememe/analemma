@@ -27,6 +27,7 @@ export const BORDER_CLASSES: Readonly<Record<string, readonly string[]>> = {
   "packages/ui/src/primitives/button/button.tsx": [
     "border",
     "border-transparent",
+    "border-accent/80",
   ],
   "apps/admin/src/components/actions/ui/dashed-button.tsx": [
     "border-dashed",
@@ -39,6 +40,18 @@ export const BORDER_CLASSES: Readonly<Record<string, readonly string[]>> = {
     ...STATE_BORDER_COLORS,
   ],
   "packages/ui/src/primitives/notice.tsx": ["border", ...STATE_BORDER_COLORS],
+  "apps/admin/src/components/images/ui/field/image-field-status.tsx": [
+    "border",
+    "border-dashed",
+  ],
+  "apps/admin/src/components/images/ui/image-tile-body.tsx": [
+    "border",
+    "border-dashed",
+  ],
+  "apps/admin/src/features/images/ui/upload/image-preview.tsx": [
+    "border",
+    "border-dashed",
+  ],
   "apps/admin/src/components/images/ui/image-radio.tsx": [
     "border-2",
     "border-current",
@@ -82,14 +95,15 @@ export const BORDER_CLASSES: Readonly<Record<string, readonly string[]>> = {
     "after:outline",
     "after:outline-fg/10",
     "forced-colors:after:outline-line",
-    "is-hovered:after:outline-fg/20",
+  ],
+  "apps/admin/src/features/images/ui/upload/image-carousel.tsx": [
+    "outline-2",
+    "outline-offset-2",
+    "outline-accent",
   ],
   "apps/admin/src/features/images/ui/viewer/side-link.tsx": [
     "outline",
     "outline-fg/20",
-    "group-focus-visible:outline-2",
-    "group-focus-visible:-outline-offset-2",
-    "group-focus-visible:outline-current",
   ],
   "packages/ui/src/specimens/color-specimen.tsx": [
     "outline",

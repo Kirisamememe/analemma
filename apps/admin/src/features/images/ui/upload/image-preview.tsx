@@ -24,7 +24,7 @@ const PreviewContent = ({ source, previewUrl, missing }: Props): ReactNode => {
     return (
       <img
         alt=""
-        className="block h-full w-auto max-w-none rounded-xs group-focus-visible:focus-ring-inset"
+        className="block h-full w-auto max-w-none rounded-xs"
         key={key}
         onError={onError}
         ref={attach}
@@ -36,10 +36,7 @@ const PreviewContent = ({ source, previewUrl, missing }: Props): ReactNode => {
   return (
     <HStack
       as="span"
-      className={[
-        "aspect-image h-full",
-        "rounded-xs bg-surface-muted px-2 group-focus-visible:focus-ring-inset",
-      ]}
+      className="aspect-image h-full rounded-xs border border-dashed px-2"
       gap={2}
       justify="center"
       wrap={false}

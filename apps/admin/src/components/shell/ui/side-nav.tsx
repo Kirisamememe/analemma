@@ -1,11 +1,11 @@
 import { type ReactNode, useState } from "react";
 
-import { HStack, VStack } from "@analemma/ui/layout";
-import { merge } from "@analemma/ui/merge";
+import { HStack } from "@analemma/ui/layout";
 import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 
 import { AppLogo } from "./app-logo";
 import { NavDrawer } from "./nav/nav-drawer";
+import { NavSurface } from "./nav/nav-surface";
 import { SideNavContent, type SideNavContentProps } from "./side-nav-content";
 
 /** ナビに渡す値。 */
@@ -44,47 +44,41 @@ export const SideNav = ({
 
   return (
     <>
-      <VStack
-        as="aside"
-        className={[
-          "sticky top-0 hidden h-dvh w-60 shrink-0 overflow-y-auto",
-          "sm:flex",
-        ]}
-        gap={0}
-      >
-        <HStack className="h-14 shrink-0 px-4" gap={0} wrap={false}>
-          {heading}
-        </HStack>
-        <SideNavContent footer={footer} groups={groups} label={label} />
-      </VStack>
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 sm:block">
+        <NavSurface className="h-full" contentClassName="overflow-y-auto">
+          <HStack className="h-14 shrink-0 px-4" gap={0} wrap={false}>
+            {heading}
+          </HStack>
+          <SideNavContent footer={footer} groups={groups} label={label} />
+        </NavSurface>
+      </aside>
       <header
         data-top-bar=""
-        className={merge(
-          "sticky top-0 z-sticky shrink-0 bg-surface-sunken sm:hidden",
-          "after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:separator-b",
-        )}
+        className="sticky top-0 z-sticky shrink-0 sm:hidden"
       >
-        <HStack className="h-14 px-3" gap={2} wrap={false}>
-          <NavDrawer
-            heading={heading}
-            isOpen={isOpen}
-            isPending={isDrawerPending}
-            closeLabel={drawerCloseLabel}
-            label={drawerLabel}
-            onOpenChange={setIsOpen}
-            openLabel={drawerOpenLabel}
-          >
-            <SideNavContent
-              footer={footer}
-              groups={groups}
-              label={label}
-              onPress={() => {
-                setIsOpen(false);
-              }}
-            />
-          </NavDrawer>
-          {heading}
-        </HStack>
+        <NavSurface>
+          <HStack className="h-14 px-3" gap={2} wrap={false}>
+            <NavDrawer
+              heading={heading}
+              isOpen={isOpen}
+              isPending={isDrawerPending}
+              closeLabel={drawerCloseLabel}
+              label={drawerLabel}
+              onOpenChange={setIsOpen}
+              openLabel={drawerOpenLabel}
+            >
+              <SideNavContent
+                footer={footer}
+                groups={groups}
+                label={label}
+                onPress={() => {
+                  setIsOpen(false);
+                }}
+              />
+            </NavDrawer>
+            {heading}
+          </HStack>
+        </NavSurface>
       </header>
     </>
   );

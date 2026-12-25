@@ -9,6 +9,7 @@ import {
   NavSelect,
   type NavSelectOption,
 } from "@/components/shell/ui/nav/nav-select";
+import { NavSurface } from "@/components/shell/ui/nav/nav-surface";
 
 const LANGUAGES: readonly NavSelectOption<string>[] = [
   { value: "en", label: "English", lang: "en" },
@@ -67,6 +68,13 @@ const ThemeSelect = ({ initial }: DemoProps): ReactNode => {
 const meta = {
   title: "components/shell/NavSelect",
   parameters: { stage: "fill" },
+  decorators: [
+    (Story) => (
+      <NavSurface>
+        <Story />
+      </NavSurface>
+    ),
+  ],
 } satisfies Meta;
 
 export default meta;

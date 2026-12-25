@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Grid, VStack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
 
 import { ContentContainer } from "./content-container";
@@ -54,24 +54,21 @@ export const AppShell = ({
   return (
     <VStack
       className={merge(
-        "min-h-dvh bg-surface-sunken text-fg sm:flex-row",
+        "min-h-dvh bg-canvas text-fg sm:flex-row",
         fill && "h-dvh",
       )}
       gap={0}
     >
       {nav}
-      <Grid className={merge("grow sm:p-2 sm:pl-0", fill && "min-h-0")}>
-        <ContentContainer
-          as="main"
-          className={merge(
-            "relative grow bg-surface",
-            "sm:rounded-surface sm:shadow-control sm:edge-outer",
-            fill ? "min-h-0 overflow-clip" : "px-2 py-8 sm:px-4",
-          )}
-        >
-          {content}
-        </ContentContainer>
-      </Grid>
+      <ContentContainer
+        as="main"
+        className={merge(
+          "relative grow",
+          fill ? "min-h-0 overflow-clip" : "px-2 py-8 sm:px-4",
+        )}
+      >
+        {content}
+      </ContentContainer>
     </VStack>
   );
 };

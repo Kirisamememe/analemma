@@ -21,7 +21,7 @@ export const ArticlePreviewDetails = ({ slug, summary }: Props): ReactNode => {
   return (
     <VStack
       as="dl"
-      className="rounded-control bg-surface-sunken px-4 py-3"
+      className="rounded-control bg-surface-muted px-4 py-3"
       gap={1.5}
     >
       <ArticlePreviewDetail
