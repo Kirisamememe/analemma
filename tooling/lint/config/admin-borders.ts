@@ -104,9 +104,6 @@ export const BORDER_CLASSES: Readonly<Record<string, readonly string[]>> = {
   "apps/admin/src/features/images/ui/viewer/side-link.tsx": [
     "outline",
     "outline-fg/20",
-    "group-focus-visible:outline-2",
-    "group-focus-visible:-outline-offset-2",
-    "group-focus-visible:outline-current",
   ],
   "packages/ui/src/specimens/color-specimen.tsx": [
     "outline",
