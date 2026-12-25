@@ -12,25 +12,24 @@ export const useImageOverlay = () => {
   const firstTap = useRef(false);
   const [input, setInput] = useState<"mouse" | "touch" | null>(null);
 
-  const frame = useCallback(
-    (node: HTMLDivElement | null) => {
-      if (!node || input !== "touch") return undefined;
+  const frame = useCallback((node: HTMLDivElement | null) => {
+    if (!node) return undefined;
 
-      const dismiss = (event: Event) => {
-        if (!event.composedPath().includes(node)) setInput(null);
-      };
+    const dismiss = (event: Event) => {
+      if (event.composedPath().includes(node)) return;
 
-      const document = node.ownerDocument;
-      document.addEventListener("pointerdown", dismiss, true);
-      document.addEventListener("focusin", dismiss, true);
+      setInput((current) => (current === "touch" ? null : current));
+    };
 
-      return () => {
-        document.removeEventListener("pointerdown", dismiss, true);
-        document.removeEventListener("focusin", dismiss, true);
-      };
-    },
-    [input],
-  );
+    const document = node.ownerDocument;
+    document.addEventListener("pointerdown", dismiss, true);
+    document.addEventListener("focusin", dismiss, true);
+
+    return () => {
+      document.removeEventListener("pointerdown", dismiss, true);
+      document.removeEventListener("focusin", dismiss, true);
+    };
+  }, []);
 
   const hover = (event: PointerEvent) => {
     if (event.pointerType === "mouse") setInput("mouse");

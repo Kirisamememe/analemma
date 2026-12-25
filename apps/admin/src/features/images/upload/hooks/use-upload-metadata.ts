@@ -106,11 +106,6 @@ export const useUploadMetadata = (
   const [error, setError] = useState<SaveError>();
   const pending = useRef<Save[] | undefined>(undefined);
 
-  const reset = useCallback(() => {
-    entries.set(new Map());
-    setError(undefined);
-  }, [entries]);
-
   const forgetSaved = useCallback(
     (id: number) => {
       const current = entries.read();
@@ -320,6 +315,5 @@ export const useUploadMetadata = (
     isDirty: () => uploads.some(({ id }) => hasChanges(id)),
     error,
     isSaving: saving.isPending || creatingTag,
-    reset,
   };
 };

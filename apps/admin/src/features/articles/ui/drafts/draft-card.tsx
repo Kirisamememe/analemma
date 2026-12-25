@@ -1,4 +1,4 @@
-import { memo, type ReactNode, useRef } from "react";
+import { memo, type ReactNode } from "react";
 
 import { Grid, HStack, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
@@ -20,14 +20,6 @@ import type { DraftSummary } from "@/features/articles/queries/articles-query";
 import { formatMonthDayTime } from "@/i18n/format-date-time";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
-/** 下書きのカードと focus の移し先(focus を移すときに使う)。 */
-export type DraftCardHandle = {
-  /** カードの要素。 */
-  readonly card: HTMLElement;
-  /** カードのリンクへ focus を移す関数。 */
-  readonly focus: () => void;
-};
-
 type Props = {
   /** 出す下書き。 */
   draft: DraftSummary;
@@ -37,10 +29,6 @@ type Props = {
   wide: boolean;
   /** 固定タグの ID の集合。 */
   pinnedTagIds: ReadonlySet<string>;
-  /** カードとリンクの要素を棚へ登録する関数。 */
-  register?: (id: string, handle: DraftCardHandle | null) => void;
-  /** カードを棚から外す直前に呼ぶ関数。 */
-  onBeforeRemove?: (id: string) => void;
   /** カードの下書きを削除してよいか確かめる関数。 */
   onDelete: (draft: DraftSummary) => void;
 };
@@ -50,13 +38,10 @@ const DraftCardContent = ({
   href,
   wide,
   pinnedTagIds,
-  register,
-  onBeforeRemove,
   onDelete,
 }: Props): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();
-  const linkRef = useRef<HTMLAnchorElement>(null);
   const title = draft.title ?? t("articles.untitled");
   const { pinned } = splitPinnedTags(draft.tags, pinnedTagIds);
   const cover = wide ? coverSourceOf(draft.cover) : undefined; // 広くないカードは、カバーを出さない
@@ -64,27 +49,7 @@ const DraftCardContent = ({
   const saving = useSaveDraftUnpublished({
     id: draft.id,
     title,
-    onBeforeRemove: () => {
-      onBeforeRemove?.(draft.id);
-    },
   });
-
-  const registerCard = (card: HTMLElement | null) => {
-    if (register === undefined || card === null) {
-      return undefined;
-    }
-
-    register(draft.id, {
-      card,
-      focus: () => {
-        linkRef.current?.focus();
-      },
-    });
-
-    return () => {
-      register(draft.id, null);
-    };
-  };
 
   const actions: readonly ActionMenuItem<"unpublish" | "delete">[] = [
     { id: "unpublish", label: t("articles.saveUnpublished"), icon: "eye-off" },
@@ -105,7 +70,6 @@ const DraftCardContent = ({
         "rounded-control bg-surface shadow-control edge-outer",
       ]}
       gap={0}
-      ref={registerCard}
       wrap={false}
     >
       <VStack className={["grow @sm:min-h-44", "ps-4 pe-3 pt-3 pb-4"]} gap={2}>
@@ -126,7 +90,7 @@ const DraftCardContent = ({
             level={3}
             variant="section"
           >
-            <Link ref={linkRef} href={href} variant="stretched">
+            <Link href={href} variant="stretched">
               {title}
             </Link>
           </Heading>

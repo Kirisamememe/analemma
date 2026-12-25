@@ -5,12 +5,14 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, expect, spyOn, test } from "bun:test";
+import { afterEach, expect, mock, spyOn, test } from "bun:test";
 
 import * as collections from "@analemma/ui/primitives/collections";
 
+import { useAppContext } from "@/api/app-context";
+import { useApiQuery } from "@/api/server-state/server-state";
 import { useTagPin } from "@/features/tags/hooks/use-tag-pin";
-import { tagsQueryKey } from "@/queries/tags-query";
+import { loadTags, tagsQueryKey } from "@/queries/tags-query";
 import type { FakeReply } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
@@ -191,87 +193,69 @@ test("固定と並べ替えの失敗では pending を戻して Toast で知ら�
   expect(result.current.pending).toBeUndefined();
 });
 
-test("固定と解除の成否だけを callback で知らせ、並べ替えでは呼ばない", async () => {
+test("固定に成功したときだけ、一覧の取り直しが終わった後に渡した関数を呼ぶ", async () => {
   const mountain = { id: crypto.randomUUID(), name: "山" };
-  const sea = { id: crypto.randomUUID(), name: "海" };
-  const server = createImageRoutes({ tags: [mountain, sea], pinned: [sea.id] });
-  let failPin = false;
-  let failUnpin = false;
-  const events: string[] = [];
+  const server = createImageRoutes({ tags: [mountain] });
+  const refreshed = Promise.withResolvers<undefined>();
+  let fail = true;
 
   const parts = createTestApp({
     path: "/tags",
     routes: {
       ...server.routes,
       "admin/tags/pin": (input) =>
-        failPin ? failedReply() : server.routes["admin/tags/pin"](input),
-      "admin/tags/unpin": (input) =>
-        failUnpin ? failedReply() : server.routes["admin/tags/unpin"](input),
+        fail ? failedReply() : server.routes["admin/tags/pin"](input),
+      "admin/tags/list": async (input) => {
+        const reply = server.routes["admin/tags/list"](input);
+
+        if (!fail) await refreshed.promise;
+
+        return reply;
+      },
     },
   });
 
   await parts.router.load();
 
   const { result } = renderHook(
-    () =>
-      useTagPin({
-        onToggleSucceeded: (kind, id) => {
-          events.push(`ok:${kind}:${id}`);
-        },
-        onToggleFailed: (kind, id) => {
-          events.push(`ng:${kind}:${id}`);
-        },
-      }),
+    () => {
+      const { api } = useAppContext();
+      useApiQuery({ key: tagsQueryKey(), load: () => loadTags(api) });
+
+      return useTagPin();
+    },
     { wrapper: withAppProviders(parts) },
   );
 
-  act(() => {
-    result.current.pin(mountain.id);
-  });
-  await waitFor(() => {
-    expect(events).toEqual([`ok:pin:${mountain.id}`]);
-  });
+  const succeed = mock(() => undefined);
+
+  const lists = () =>
+    parts.calls.filter((path) => path === "admin/tags/list").length;
 
   act(() => {
-    result.current.reorder([mountain.id, sea.id]);
+    result.current.pin(mountain.id, succeed);
   });
+  await screen.findByText(
+    "タグの固定状態を変えられませんでした。もう一度試してください。",
+  );
   await waitFor(() => {
     expect(result.current.isUpdating).toBe(false);
   });
-  expect(events).toEqual([`ok:pin:${mountain.id}`]);
+  expect(succeed).not.toHaveBeenCalled();
 
+  const before = lists();
+
+  fail = false;
   act(() => {
-    result.current.unpin(mountain.id);
+    result.current.pin(mountain.id, succeed);
   });
   await waitFor(() => {
-    expect(events).toEqual([
-      `ok:pin:${mountain.id}`,
-      `ok:unpin:${mountain.id}`,
-    ]);
+    expect(lists()).toBeGreaterThan(before);
   });
+  expect(succeed).not.toHaveBeenCalled();
 
-  failPin = true;
-  act(() => {
-    result.current.pin(mountain.id);
-  });
+  refreshed.resolve(undefined);
   await waitFor(() => {
-    expect(events).toEqual([
-      `ok:pin:${mountain.id}`,
-      `ok:unpin:${mountain.id}`,
-      `ng:pin:${mountain.id}`,
-    ]);
-  });
-
-  failUnpin = true;
-  act(() => {
-    result.current.unpin(sea.id);
-  });
-  await waitFor(() => {
-    expect(events).toEqual([
-      `ok:pin:${mountain.id}`,
-      `ok:unpin:${mountain.id}`,
-      `ng:pin:${mountain.id}`,
-      `ng:unpin:${sea.id}`,
-    ]);
+    expect(succeed).toHaveBeenCalledTimes(1);
   });
 });

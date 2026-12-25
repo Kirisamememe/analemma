@@ -1,4 +1,4 @@
-import { type ReactNode, type RefObject, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 
 import { tagName } from "@analemma/contract";
 import { HStack, VStack } from "@analemma/ui/layout";
@@ -23,8 +23,6 @@ type Props = {
   selected: readonly AttachedTag[];
   /** タグの変更を送っているか。 */
   isDisabled: boolean;
-  /** 検索欄の参照。 */
-  searchRef: RefObject<HTMLInputElement | null>;
   /** 選択したタグを付けるか外す。 */
   onChange: (tag: AttachedTag, assigned: boolean) => void;
   /** 新しいタグを作って付ける。 */
@@ -37,11 +35,11 @@ export const TagPicker = ({
   pinnedIds,
   selected,
   isDisabled,
-  searchRef,
   onChange,
   onCreate,
 }: Props): ReactNode => {
   const t = useTranslate();
+  const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const name = query.trim();
   const ids = new Set(selected.map((tag) => tag.id));

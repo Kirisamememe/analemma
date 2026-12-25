@@ -77,7 +77,6 @@ const profileTiles = () => {
           href={props.href}
           images={props.images}
           isPending={props.isPending}
-          linkRef={props.linkRef}
           missing={props.missing}
           tagNames={props.tagNames}
           title={props.title}
@@ -243,39 +242,9 @@ describe("ImagesSection", () => {
     broken = false;
     await userEvent.click(screen.getByRole("button", { name: "もう一度試す" }));
     expect(await linkNames()).toHaveLength(4);
-    expect(document.activeElement).toBe(
-      screen.getByRole("link", { name: /夕暮れの稜線/v }),
-    );
   }, 15_000);
 
-  test("最初の再試行で画像が無ければ、空の一覧の案内に focus を移す", async () => {
-    let broken = true;
-    const { routes } = createImageRoutes([]);
-    await renderSection({
-      ...routes,
-      "admin/images/list": (input) =>
-        broken
-          ? { error: "INTERNAL_SERVER_ERROR", defined: false }
-          : routes["admin/images/list"](input),
-    });
-
-    const retry = await screen.findByRole(
-      "button",
-      { name: "もう一度試す" },
-      { timeout: 8000 },
-    );
-
-    broken = false;
-    await userEvent.click(retry);
-
-    const empty = await screen.findByRole("region", {
-      name: "画像はまだありません",
-    });
-
-    expect(document.activeElement).toBe(empty);
-  }, 15_000);
-
-  test("続きを読むと下に足して、足した最初の画像に focus を移し、最後まで読むと操作を消す", async () => {
+  test("続きを読むと下に足し、最後まで読むと操作を消す", async () => {
     using tiles = profileTiles();
 
     await renderSection(createImageRoutes(many(55)).routes);
@@ -288,55 +257,13 @@ describe("ImagesSection", () => {
     await waitFor(async () => {
       expect(await linkNames()).toHaveLength(55);
     });
-    await waitFor(() => {
-      expect(document.activeElement?.textContent).toBe("画像 51");
-    });
     expect(screen.queryByRole("button", { name: "さらに読み込む" })).toBeNull();
     expect(new Set(tiles.commits)).toEqual(
       new Set(["画像 51", "画像 52", "画像 53", "画像 54", "画像 55"]),
     );
   });
 
-  test("続きを待つ間に表示済みの画像へ戻ったら、読み終えてもその画像に focus を残す", async () => {
-    const gate = Promise.withResolvers<undefined>();
-    const { routes } = createImageRoutes(many(55));
-
-    await renderSection({
-      ...routes,
-      "admin/images/list": async (input) => {
-        if (input.cursor !== undefined) await gate.promise;
-
-        return routes["admin/images/list"](input);
-      },
-    });
-    await userEvent.click(
-      await screen.findByRole("button", { name: "さらに読み込む" }),
-    );
-    const previous = screen.getByRole("link", { name: "画像 50" });
-    previous.focus();
-    gate.resolve(undefined);
-    await screen.findByRole("link", { name: "画像 51" });
-    expect(document.activeElement).toBe(previous);
-  });
-
-  test("続きを押す前に残りが削除されていたら、表示済みの最後の画像に focus を移す", async () => {
-    const server = createImageRoutes(many(51));
-    await renderSection(server.routes);
-    expect(await linkNames()).toHaveLength(50);
-    const last = server.images().at(-1);
-
-    if (last === undefined) throw new Error("画像がありません");
-
-    server.routes["admin/images/delete"]({ id: last.id });
-    await userEvent.click(
-      screen.getByRole("button", { name: "さらに読み込む" }),
-    );
-    await waitFor(() => {
-      expect(document.activeElement?.textContent).toBe("画像 50");
-    });
-  });
-
-  test("続きを読めなければ50枚を残し、通信が戻れば残りを読んで最初の新しい画像に focus を移す", async () => {
+  test("続きを読めなければ50枚を残し、通信が戻れば残りを読む", async () => {
     const { routes } = createImageRoutes(many(55));
     let broken = true;
     await renderSection({
@@ -360,14 +287,10 @@ describe("ImagesSection", () => {
       }),
     ).toBeDefined();
     expect(await linkNames()).toHaveLength(50);
-    expect(document.activeElement).toBe(
-      screen.getByRole("button", { name: "もう一度試す" }),
-    );
     broken = false;
     await userEvent.click(screen.getByRole("button", { name: "もう一度試す" }));
     await waitFor(async () => {
       expect(await linkNames()).toHaveLength(55);
     });
-    expect(document.activeElement?.textContent).toBe("画像 51");
   }, 15_000);
 });

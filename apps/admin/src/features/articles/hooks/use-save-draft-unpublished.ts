@@ -17,16 +17,10 @@ type Options = {
   readonly id: string;
   /** 知らせに出す下書きのタイトル。 */
   readonly title: string;
-  /** 下書きを棚から外す直前に呼ぶ関数(focus の退避に使う)。 */
-  readonly onBeforeRemove?: () => void;
 };
 
 /** 下書きを非公開の記事として保存し、棚のキャッシュと記事の一覧をそろえる。 */
-export const useSaveDraftUnpublished = ({
-  id,
-  title,
-  onBeforeRemove,
-}: Options) => {
+export const useSaveDraftUnpublished = ({ id, title }: Options) => {
   const t = useTranslate();
   const toast = useToast();
   const failureToastId = `article-save-unpublished:${id}`;
@@ -37,7 +31,6 @@ export const useSaveDraftUnpublished = ({
     send: () => unpublishArticle(api, id),
     onSuccess: async ({ _tag }) => {
       if (_tag === "NotFound") {
-        onBeforeRemove?.();
         await refresh(DRAFTS_QUERY_KEY);
         toast.show({
           id: failureToastId,
@@ -49,7 +42,6 @@ export const useSaveDraftUnpublished = ({
       }
 
       await refresh(ARTICLES_QUERY_KEY);
-      onBeforeRemove?.();
       await update<DraftsOutput>(DRAFTS_QUERY_KEY, ({ drafts }) => ({
         drafts: drafts.filter((item) => item.id !== id),
       }));

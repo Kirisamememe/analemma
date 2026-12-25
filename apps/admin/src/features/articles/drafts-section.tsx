@@ -19,12 +19,10 @@ const NO_TAGS: readonly Tag[] = [];
 type Props = {
   /** 下書きを開く行き先を作る関数。 */
   hrefOf: (id: string) => string;
-  /** 最後の下書きが棚から外れたときに focus を移す関数。 */
-  onLastRemoved?: () => void;
 };
 
 /** 下書きを読み込み、あれば棚に並べる欄。 */
-export const DraftsSection = ({ hrefOf, onLastRemoved }: Props): ReactNode => {
+export const DraftsSection = ({ hrefOf }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
   const [deletion, setDeletion] = useState<ArticleDeletion>(); // 閉じても持ち、閉じる animation の間も出す
@@ -44,17 +42,12 @@ export const DraftsSection = ({ hrefOf, onLastRemoved }: Props): ReactNode => {
   );
 
   const rows = drafts._tag === "Loaded" ? drafts.data.drafts : NO_DRAFTS;
-  const focusProps = onLastRemoved === undefined ? {} : { onLastRemoved };
 
-  const askDelete = (
-    { id, title }: DraftSummary,
-    onBeforeRemove: () => void,
-  ) => {
+  const askDelete = ({ id, title }: DraftSummary) => {
     setDeletion({
       id,
       title: title ?? t("articles.untitled"),
       status: "draft",
-      onBeforeRemove,
     });
     setIsDeleteOpen(true);
     setOpenCount((count) => count + 1);
@@ -80,7 +73,6 @@ export const DraftsSection = ({ hrefOf, onLastRemoved }: Props): ReactNode => {
           hrefOf={hrefOf}
           pinnedTagIds={pinnedTagIds}
           onDelete={askDelete}
-          {...focusProps}
         />
       )}
       {deletion !== undefined && (

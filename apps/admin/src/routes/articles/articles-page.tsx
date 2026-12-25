@@ -1,5 +1,5 @@
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
-import { type ReactNode, useRef } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { HStack, VStack } from "@analemma/ui/layout";
@@ -26,7 +26,6 @@ const QUERY_KEYS = [ARTICLES_QUERY_KEY, DRAFTS_QUERY_KEY, tagsQueryKey()];
 export const ArticlesPage = (): ReactNode => {
   const { t } = useTranslation();
   const search = useSearch({ from: "/signed-in/articles" });
-  const allRef = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();
   const router = useRouter();
 
@@ -42,10 +41,6 @@ export const ArticlesPage = (): ReactNode => {
 
   const articleHref = (id: string): string =>
     router.buildLocation({ to: "/articles/$id", params: { id } }).href;
-
-  const focusAll = () => {
-    allRef.current?.focus();
-  };
 
   const actions = (
     <HStack gap={3}>
@@ -69,10 +64,9 @@ export const ArticlesPage = (): ReactNode => {
           description={t("articles.description")}
           title={t("articles.title")}
         />
-        <RefreshFailureNotice keys={QUERY_KEYS} onRestoreFocus={focusAll} />
-        <DraftsSection hrefOf={articleHref} onLastRemoved={focusAll} />
+        <RefreshFailureNotice keys={QUERY_KEYS} />
+        <DraftsSection hrefOf={articleHref} />
         <ArticleListSection
-          allRef={allRef}
           hrefOf={articleHref}
           options={search}
           onChange={change}

@@ -25,10 +25,6 @@ export type Neighbor = {
   readonly disabled?: boolean;
   /** リンクのアクセシブルな名前。 */
   readonly label: string;
-  /** キーボードで移った後に focus を戻すリンク。 */
-  readonly attach?: ((element: HTMLAnchorElement | null) => void) | undefined;
-  /** キーボードでこのリンクを開くときに呼ぶ関数。 */
-  readonly onKeyboardNavigate?: (() => void) | undefined;
 };
 
 /** 情報と一緒に表示する前に、読み込んでおく画像。 */

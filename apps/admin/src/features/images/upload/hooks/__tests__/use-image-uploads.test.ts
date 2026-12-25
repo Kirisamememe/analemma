@@ -125,10 +125,6 @@ test("2枚ずつ送り、後に選んだ画像が先に応答しても空いた�
   });
   expect(held.mostInFlight()).toBe(2);
   expect(held.server.images()).toHaveLength(3);
-  act(() => {
-    result.current.clear();
-  });
-  expect(result.current.uploads).toEqual([]);
 });
 
 test("server の受付が埋まっていた画像は失敗にせず、待つ間は送り終えて空いた枠でだけ送り、待ち時間の後に2枚で送り直す", async () => {
@@ -260,10 +256,10 @@ test("並行して送った画像の1枚が401なら、もう1枚の成功後も
   expect(result.current.uploads[2]?.status).toBe("waiting");
 });
 
-test("描き直しても、画像を足す・送り直す・閉じる関数は変わらない", async () => {
+test("描き直しても、画像を足す・送り直す関数は変わらない", async () => {
   const held = holdUploads();
   const { result, rerender } = await render(held.routes);
-  const { add, retry, clear, track } = result.current;
+  const { add, retry, track } = result.current;
 
   act(() => {
     result.current.add([image("a.jpg")]);
@@ -272,7 +268,6 @@ test("描き直しても、画像を足す・送り直す・閉じる関数は�
 
   expect(result.current.add).toBe(add);
   expect(result.current.retry).toBe(retry);
-  expect(result.current.clear).toBe(clear);
   expect(result.current.track).toBe(track);
 });
 

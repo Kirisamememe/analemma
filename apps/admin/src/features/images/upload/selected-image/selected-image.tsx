@@ -35,8 +35,7 @@ export const SelectedImage = ({
       <UploadImageStatus
         isSaving={dialog.metadata.isSaving}
         upload={selected}
-        retry={dialog.focus.retry}
-        restore={dialog.focus.restore}
+        retry={dialog.retry}
         imageHref={imageHref}
       />
     </UploadCarousel>

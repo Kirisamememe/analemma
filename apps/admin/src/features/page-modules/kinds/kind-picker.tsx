@@ -1,4 +1,4 @@
-import { type ReactNode, useRef } from "react";
+import type { ReactNode } from "react";
 
 import { HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
@@ -18,25 +18,16 @@ const QUERY_KEYS = [KINDS_QUERY_KEY];
 type Props = {
   /** 種類を選んだときに呼ぶ関数。 */
   onSelect: (name: string) => void;
-  /** 選べる種類が無いときに、focus の引き継ぎ先へ移す関数。 */
-  onFocusFallback: () => void;
 };
 
 /** 作るページモジュールの種類を選ぶ欄。 */
-export const KindPicker = ({ onSelect, onFocusFallback }: Props): ReactNode => {
+export const KindPicker = ({ onSelect }: Props): ReactNode => {
   const t = useTranslate();
   const query = useKinds();
-  const firstKind = useRef<HTMLButtonElement>(null);
-  const buttonRef = (index: number) => (index === 0 ? firstKind : undefined);
-
-  const restoreFocus = (): void => {
-    if (firstKind.current === null) onFocusFallback();
-    else firstKind.current.focus();
-  };
 
   return (
     <VStack gap={4}>
-      <RefreshFailureNotice keys={QUERY_KEYS} onRestoreFocus={restoreFocus} />
+      <RefreshFailureNotice keys={QUERY_KEYS} />
       <QueryContent
         failedTitle={t("pageModuleEditor.kindsLoadFailed")}
         level={2}
@@ -53,10 +44,9 @@ export const KindPicker = ({ onSelect, onFocusFallback }: Props): ReactNode => {
             <VStack gap={3}>
               <Heading level={2}>{t("pageModuleEditor.chooseKind")}</Heading>
               <HStack gap={2}>
-                {kinds.map((kind, index) => (
+                {kinds.map((kind) => (
                   <Button
                     key={kind.name}
-                    ref={buttonRef(index)}
                     onPress={() => {
                       onSelect(kind.name);
                     }}

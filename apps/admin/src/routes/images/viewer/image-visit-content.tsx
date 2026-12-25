@@ -1,12 +1,16 @@
-import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
-import { type ReactNode, type RefObject, use, useState } from "react";
+import {
+  useNavigate,
+  useParams,
+  useRouter,
+  useSearch,
+} from "@tanstack/react-router";
+import { type ReactNode, use, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Notice } from "@analemma/ui/primitives/notice";
 import { Heading } from "@analemma/ui/typography";
 
 import { ImageViewerContext } from "./image-viewer-context";
-import { useViewerNavigation } from "./use-viewer-navigation";
 
 import { RefreshFailureNotice } from "@/components/states/refresh-failure-notice";
 import { ErrorState } from "@/components/states/ui/error-state";
@@ -16,21 +20,15 @@ import {
 } from "@/features/images/detail/hooks/use-image-neighbors";
 import { ImageDetail } from "@/features/images/detail/image-detail";
 import { ImageTagEditor } from "@/features/images/tags/image-tag-editor";
+import type { Neighbor } from "@/features/images/ui/viewer/image-viewer";
 import { ViewerLoading } from "@/features/images/ui/viewer/viewer-loading";
 import { ViewerMessage } from "@/features/images/ui/viewer/viewer-message";
-import { ViewerVisit } from "@/features/images/ui/viewer/viewer-visit";
 import { IMAGE_QUERY_KEY } from "@/queries/image-query";
 
 const QUERY_KEYS = [IMAGE_QUERY_KEY];
 
-/** 一覧へ戻るリンクを受け取る部品に渡す値。 */
-type Props = {
-  /** 一覧へ戻るリンク。 */
-  back: RefObject<HTMLAnchorElement | null>;
-};
-
 /** 表示中の画像と情報、前後へのリンク、読み込みと失敗の知らせ。 */
-export const ImageVisitContent = ({ back }: Props): ReactNode => {
+export const ImageVisitContent = (): ReactNode => {
   const state = use(ImageViewerContext);
 
   const id = useParams({
@@ -40,6 +38,7 @@ export const ImageVisitContent = ({ back }: Props): ReactNode => {
 
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const router = useRouter();
   const search = useSearch({ from: "/images/$id" });
 
   const currentNeighbors = useImageNeighbors(id, {
@@ -52,7 +51,23 @@ export const ImageVisitContent = ({ back }: Props): ReactNode => {
     state.query._tag === "Loaded" &&
     currentNeighbors !== undefined;
 
-  const navigation = useViewerNavigation(back, { disabled: !canMove, search });
+  const neighbor = (
+    side: "previous" | "next",
+    target: string | undefined,
+  ): Neighbor | undefined =>
+    target === undefined
+      ? undefined
+      : {
+          href: router.buildLocation({
+            to: "/images/$id",
+            params: { id: target },
+            search,
+          }).href,
+          disabled: !canMove,
+          label: t(
+            side === "next" ? "imageDetail.next" : "imageDetail.previous",
+          ),
+        };
 
   const [lastLinks, setLastLinks] = useState<
     Pick<ImageNeighbors, "previous" | "next"> & {
@@ -91,17 +106,6 @@ export const ImageVisitContent = ({ back }: Props): ReactNode => {
     });
   }
 
-  const ready =
-    query._tag !== "Loading" &&
-    (shown === undefined || canMove || query._tag === "Failed");
-
-  const targets = {
-    retry:
-      query._tag === "Failed" || (failure !== undefined && shown !== undefined),
-    previous: shown !== undefined && neighbors?.previous !== undefined,
-    next: shown !== undefined && neighbors?.next !== undefined,
-  }; // 変わると、focus を戻し直す
-
   const waiting = () => {
     if (query._tag === "Failed") return undefined;
 
@@ -119,13 +123,10 @@ export const ImageVisitContent = ({ back }: Props): ReactNode => {
   const error =
     query._tag === "Failed" ? (
       <ErrorState
-        retryRef={navigation.retryRef}
         isRetrying={query.isRetrying}
         layout={shown === undefined ? "screen" : "inline"}
         level={shown === undefined ? 1 : 2}
-        onRetry={() => {
-          navigation.retry(id, query.retry);
-        }}
+        onRetry={query.retry}
         title={t("imageDetail.loadFailed")}
       />
     ) : undefined;
@@ -134,11 +135,8 @@ export const ImageVisitContent = ({ back }: Props): ReactNode => {
     <ErrorState
       layout="inline"
       level={2}
-      retryRef={navigation.retryRef}
       isRetrying={failure.isRetrying}
-      onRetry={() => {
-        navigation.retry(id, failure.retry);
-      }}
+      onRetry={failure.retry}
       title={t("imageDetail.neighborsFailed")}
     />
   );
@@ -147,21 +145,12 @@ export const ImageVisitContent = ({ back }: Props): ReactNode => {
   const empty = shown === undefined ? query._tag : undefined; // 画像を出せていないときの、取得の状態
 
   return (
-    <ViewerVisit
-      ref={(element) => {
-        if (element !== null && ready) navigation.restore(id, targets);
-      }}
-    >
+    <>
       {shown !== undefined && (
         <ImageDetail
           notices={
             <>
-              <RefreshFailureNotice
-                keys={QUERY_KEYS}
-                onRestoreFocus={() => {
-                  back.current?.focus();
-                }}
-              />
+              <RefreshFailureNotice keys={QUERY_KEYS} />
               {navigationError}
             </>
           }
@@ -179,8 +168,8 @@ export const ImageVisitContent = ({ back }: Props): ReactNode => {
           waiting={waiting()}
           direction={shownDirection}
           onSettled={settle}
-          next={navigation.neighbor("next", neighbors?.next)}
-          previous={navigation.neighbor("previous", neighbors?.previous)}
+          next={neighbor("next", neighbors?.next)}
+          previous={neighbor("previous", neighbors?.previous)}
           onMove={(href) => {
             void navigate({ href });
           }}
@@ -199,6 +188,6 @@ export const ImageVisitContent = ({ back }: Props): ReactNode => {
           </Notice>
         </ViewerMessage>
       )}
-    </ViewerVisit>
+    </>
   );
 };

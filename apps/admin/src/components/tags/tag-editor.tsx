@@ -54,7 +54,6 @@ export const TagEditor = ({
 }: Props): ReactNode => {
   const t = useTranslate();
   const add = useRef<HTMLButtonElement>(null);
-  const search = useRef<HTMLInputElement>(null);
   const { api } = useAppContext();
 
   const query = useApiQuery({
@@ -100,12 +99,7 @@ export const TagEditor = ({
         width="md"
       >
         <TagPopoverBody label={title}>
-          <RefreshFailureNotice
-            keys={QUERY_KEYS}
-            onRestoreFocus={() => {
-              search.current?.focus();
-            }}
-          />
+          <RefreshFailureNotice keys={QUERY_KEYS} />
           <QueryContent
             query={query}
             loading="list"
@@ -118,7 +112,6 @@ export const TagEditor = ({
                 pinnedIds={pinnedIds}
                 selected={assigned}
                 isDisabled={disabled}
-                searchRef={search}
                 onChange={onChange}
                 onCreate={onCreate}
               />

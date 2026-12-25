@@ -1,4 +1,4 @@
-import { type ReactNode, type Ref, useSyncExternalStore } from "react";
+import { type ReactNode, useSyncExternalStore } from "react";
 
 import { Button } from "@analemma/ui/primitives/button";
 import { ModalActions } from "@analemma/ui/primitives/overlays";
@@ -12,8 +12,6 @@ type Selection = ReturnType<typeof useImageSelection>;
 /** 選択の取り消しと確定の操作に渡す値。 */
 type Props = Pick<Selection, "confirm" | "count"> &
   Pick<Selection["source"], "subscribe"> & {
-    /** キャンセルボタンへの参照。 */
-    cancel: Ref<HTMLButtonElement>;
     /** 選択を取り消す。 */
     onClose: () => void;
     /** 選んだ画像を送っているか。 */
@@ -25,7 +23,6 @@ export const SelectionActions = ({
   subscribe,
   confirm,
   count,
-  cancel,
   onClose,
   pending,
 }: Props): ReactNode => {
@@ -34,7 +31,7 @@ export const SelectionActions = ({
 
   return (
     <ModalActions>
-      <Button tone="quiet" isDisabled={pending} ref={cancel} onPress={onClose}>
+      <Button tone="quiet" isDisabled={pending} onPress={onClose}>
         {t("ui.cancel")}
       </Button>
       <Button
