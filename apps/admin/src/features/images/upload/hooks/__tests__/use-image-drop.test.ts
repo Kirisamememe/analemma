@@ -150,3 +150,39 @@ test("重ねている間に受け取り先が Dialog から画面に替わって
   expect(result.current).toBeNull();
   main.remove();
 });
+
+test("重ねたまま受け取り先が画面から Dialog に替わったら、示す範囲も Dialog に替える", () => {
+  const main = document.createElement("main");
+  const panel = document.createElement("section");
+  document.body.append(main, panel);
+
+  const { result, rerender } = renderHook(
+    (target: HTMLElement) =>
+      useImageDrop(
+        () => target,
+        () => undefined,
+      ),
+    { initialProps: main },
+  );
+
+  const drag = { dataTransfer: new DataTransfer() };
+
+  drag.dataTransfer.items.add(new File(["a"], "a.jpg"));
+  fireEvent.dragEnter(main, drag);
+  expect(result.current === main).toBe(true);
+
+  rerender(panel);
+  fireEvent.dragOver(panel, drag);
+  expect(result.current === panel).toBe(true);
+
+  const child = document.createElement("span");
+
+  panel.append(child);
+  fireEvent.dragEnter(child, drag);
+  fireEvent.dragLeave(panel, drag);
+  expect(result.current === panel).toBe(true);
+  fireEvent.dragLeave(child, drag);
+  expect(result.current).toBeNull();
+  main.remove();
+  panel.remove();
+});

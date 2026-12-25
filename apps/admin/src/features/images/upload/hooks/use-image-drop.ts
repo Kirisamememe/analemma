@@ -59,11 +59,15 @@ export const useImageDrop = (
 
       event.preventDefault();
 
-      const isAccepted = accept(event) !== null;
+      const target = accept(event);
 
-      dataTransfer.dropEffect = isAccepted ? "copy" : "none";
+      dataTransfer.dropEffect = target === null ? "none" : "copy";
 
-      if (!isAccepted) reset(); // 重ねている間に保存が始まるなどして、受け取れなくなったとき
+      if (target === shown) return;
+
+      show(target); // 重ねている間に、保存が始まったか、Dialog が開いたか閉じたとき
+
+      if (target !== null) depth = 1;
     };
 
     const leave = (event: DragEvent): void => {

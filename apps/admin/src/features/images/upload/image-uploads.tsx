@@ -80,7 +80,7 @@ export const ImageUploads = ({ imageHref, manageHref }: Props): ReactNode => {
           ),
         }}
       >
-        {dialog.dragged && <ImageDropHint />}
+        {dialog.isOpen && dialog.dragged && <ImageDropHint />}
         <ModalSection ref={panel}>
           <VStack gap={3}>
             <UploadFileInput
