@@ -9,9 +9,11 @@ import {
   spyOn,
   test,
 } from "bun:test";
+import { createRef } from "react";
 
 import { Form } from "@analemma/ui/primitives/form";
 import { DateField } from "@analemma/ui/primitives/form-fields/date/date-field";
+import type { UncommittedInputHandle } from "@analemma/ui/primitives/form-fields/parts/uncommitted-input";
 
 afterEach(cleanup);
 
@@ -183,35 +185,34 @@ describe("日付の未完の検証", () => {
     expect(values).toEqual(["2024-03-02"]);
   });
 
-  test("年だけを入力すると onUncommittedChange(true) を呼び、再描画で重複通知せず、取り除かれたときに false で呼ぶこと", async () => {
+  test("年だけを入力している間は確定前と答え、月と日もそろえると確定と答え、欄が外れたら ref を空にすること", async () => {
     const user = userEvent.setup();
-    const events: boolean[] = [];
+    const input = createRef<UncommittedInputHandle>();
 
-    const draw = () => (
+    const { unmount } = render(
       <DateField
         incompleteMessage="年・月・日を入力してください。"
         label="公開日"
         name="published"
-        onUncommittedChange={(active) => {
-          events.push(active);
-        }}
-      />
+        uncommittedRef={input}
+      />,
     );
 
-    const { rerender, unmount } = render(draw());
+    const enter = async (name: RegExp, value: string) => {
+      await user.click(screen.getByRole("spinbutton", { name }));
+      await user.keyboard(value);
+    };
 
-    expect(events).toEqual([]);
+    expect(input.current?.isUncommitted()).toBe(false);
 
-    const year = screen.getByRole("spinbutton", { name: /year.*公開日/iv });
+    await enter(/year.*公開日/iv, "2026");
+    expect(input.current?.isUncommitted()).toBe(true);
 
-    await user.click(year);
-    await user.keyboard("2026");
-    expect(events).toEqual([true]);
-
-    rerender(draw());
-    expect(events).toEqual([true]);
+    await enter(/month.*公開日/iv, "12");
+    await enter(/day.*公開日/iv, "24");
+    expect(input.current?.isUncommitted()).toBe(false);
 
     unmount();
-    expect(events).toEqual([true, false]);
+    expect(input.current).toBeNull();
   });
 });

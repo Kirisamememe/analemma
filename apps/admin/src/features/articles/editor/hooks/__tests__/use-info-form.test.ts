@@ -93,13 +93,12 @@ test("記事を読み直しても、欄に打った値を開いたときの値�
 test("日時が入力の途中の間は、消している途中の値を渡さずに、日時を空として読む", () => {
   const { result } = renderHook(() => useInfoForm(ARTICLE));
 
-  act(() => {
-    result.current.uncommittedInputs.set("datetime", true);
+  const remove = result.current.uncommittedInputs.register("datetime", {
+    isUncommitted: () => true,
   });
+
   expect(result.current.fields.read().datetime).toBeNull();
 
-  act(() => {
-    result.current.uncommittedInputs.set("datetime", false);
-  });
+  remove();
   expect(result.current.fields.read().datetime).toBe(ARTICLE.datetime);
 });

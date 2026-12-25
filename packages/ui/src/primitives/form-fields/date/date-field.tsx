@@ -1,5 +1,5 @@
 import { parseDate, type CalendarDate } from "@internationalized/date";
-import { useMemo, type ReactNode } from "react";
+import { useMemo, type ReactNode, type Ref } from "react";
 import { DateField as AriaDateField } from "react-aria-components";
 
 import type { ClassName } from "@analemma/ui/merge";
@@ -7,6 +7,7 @@ import { fieldRoot } from "@analemma/ui/primitives/form-fields/field-control";
 import { FieldDescription } from "@analemma/ui/primitives/form-fields/parts/field-description";
 import { FieldErrorMessage } from "@analemma/ui/primitives/form-fields/parts/field-error-message";
 import { FieldLabel } from "@analemma/ui/primitives/form-fields/parts/field-label";
+import type { UncommittedInputHandle } from "@analemma/ui/primitives/form-fields/parts/uncommitted-input";
 
 import { DateInput } from "./date-input";
 import { useDateDraft } from "./hooks/use-date-draft";
@@ -39,8 +40,8 @@ export type DateFieldProps = {
   onChange?: ((value: string | null) => void) | undefined;
   /** focus が外れたときに呼ぶ関数。 */
   onBlur?: (() => void) | undefined;
-  /** 未確定の入力の有無が変わったときに呼ぶ関数。 */
-  onUncommittedChange?: ((uncommitted: boolean) => void) | undefined;
+  /** 確定前の入力があるかを尋ねるための ref。 */
+  uncommittedRef?: Ref<UncommittedInputHandle> | undefined;
   /** 呼び出し元から渡す誤りの知らせ。 */
   errorMessage?: string | undefined;
   /** 送る前に日付を確かめる関数。 */
@@ -64,7 +65,7 @@ export const DateField = ({
   validationBehavior,
   onChange,
   onBlur,
-  onUncommittedChange,
+  uncommittedRef,
   errorMessage,
   validate,
   className,
@@ -109,10 +110,7 @@ export const DateField = ({
       <FieldLabel optionalLabel={optionalLabel} requiredLabel={requiredLabel}>
         {label}
       </FieldLabel>
-      <DateInput
-        onBlur={draft.onBlur}
-        onUncommittedChange={onUncommittedChange}
-      />
+      <DateInput onBlur={draft.onBlur} uncommittedRef={uncommittedRef} />
       {description !== undefined && (
         <FieldDescription>{description}</FieldDescription>
       )}

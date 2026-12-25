@@ -7,6 +7,7 @@ export { NumberField, type NumberFieldProps } from "./number/number-field";
 export { TextArea, type TextAreaProps } from "./text-area";
 export { TextField, type TextFieldProps } from "./text-field";
 export { TextInput } from "./text-input";
+export type { UncommittedInputHandle } from "./parts/uncommitted-input";
 export { Checkbox, type CheckboxProps } from "./choices/checkbox";
 export { CheckboxList, type CheckboxListOption } from "./choices/checkbox-list";
 export { RadioList, type RadioListOption } from "./choices/radio-list";
