@@ -5,40 +5,51 @@ const carriesFiles = (data: DataTransfer | null): data is DataTransfer =>
   (data.types.includes("Files") ||
     Array.from(data.items).some((item) => item.kind === "file"));
 
-/** 画像の一覧と、その上に開いた Dialog のどこに落とした画像も受け取る。 */
+/** 画像の一覧と、その上に開いた Dialog に落とした画像を受け取り、重ねている要素を返す。 */
 export const useImageDrop = (
-  target: HTMLElement | null,
+  findTarget: () => HTMLElement | null,
   onFiles: (files: readonly File[]) => void,
-): boolean => {
+): HTMLElement | null => {
   const [dragged, setDragged] = useState<HTMLElement | null>(null);
   const receive = useEffectEvent(onFiles);
+  const currentTarget = useEffectEvent(findTarget);
 
   useEffect(() => {
     let depth = 0;
+    let shown: HTMLElement | null = null;
 
-    const reset = (): void => {
-      depth = 0;
-      setDragged(null);
+    const show = (target: HTMLElement | null): void => {
+      if (target !== shown) depth = 0; // 重ねている間に Dialog が閉じると、前の受け取り先を出たことは届かない
+
+      shown = target;
+      setDragged(target);
     };
 
-    const accepts = (event: DragEvent): boolean =>
-      target !== null &&
-      event.target instanceof Node &&
-      target.contains(event.target) &&
-      !target.closest("[inert], [aria-hidden=true]");
+    const reset = (): void => {
+      show(null);
+    };
+
+    const accept = (event: DragEvent): HTMLElement | null => {
+      const target = currentTarget();
+
+      return target !== null &&
+        event.target instanceof Node &&
+        target.contains(event.target) &&
+        !target.closest("[inert], [aria-hidden=true]")
+        ? target
+        : null;
+    };
 
     const enter = (event: DragEvent): void => {
       if (!carriesFiles(event.dataTransfer)) return;
 
       event.preventDefault();
 
-      if (!accepts(event)) {
-        reset();
-        return;
-      }
+      const target = accept(event);
 
-      depth += 1;
-      setDragged(target);
+      show(target);
+
+      if (target !== null) depth += 1;
     };
 
     const over = (event: DragEvent): void => {
@@ -47,15 +58,20 @@ export const useImageDrop = (
       if (!carriesFiles(dataTransfer)) return;
 
       event.preventDefault();
-      dataTransfer.dropEffect = accepts(event) ? "copy" : "none";
+
+      const isAccepted = accept(event) !== null;
+
+      dataTransfer.dropEffect = isAccepted ? "copy" : "none";
+
+      if (!isAccepted) reset(); // 重ねている間に保存が始まるなどして、受け取れなくなったとき
     };
 
     const leave = (event: DragEvent): void => {
-      if (!accepts(event)) return;
+      if (accept(event) === null) return;
 
       depth = Math.max(0, depth - 1);
 
-      if (depth === 0) setDragged(null);
+      if (depth === 0) reset();
     };
 
     const drop = (event: DragEvent): void => {
@@ -66,7 +82,7 @@ export const useImageDrop = (
 
       reset();
 
-      if (accepts(event) && files.length > 0) receive(files);
+      if (accept(event) !== null && files.length > 0) receive(files);
     };
 
     const controller = new AbortController();
@@ -81,7 +97,7 @@ export const useImageDrop = (
     return () => {
       controller.abort();
     };
-  }, [target]);
+  }, []);
 
-  return target !== null && target === dragged;
+  return dragged;
 };

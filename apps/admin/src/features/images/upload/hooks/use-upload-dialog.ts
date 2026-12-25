@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { countDiscarded, isUploading } from "../logic/image-uploads";
 import { useImageDrop } from "./use-image-drop";
@@ -16,38 +16,16 @@ const ERROR_MESSAGES = {
 export const useUploadDialog = () => {
   const [isOpen, setOpen] = useState(false);
   const addButton = useRef<HTMLButtonElement>(null);
-  const [page, setPage] = useState<HTMLElement | null>(null);
-  const [panel, setPanel] = useState<HTMLElement | null>(null);
-
-  const attachPanel = useCallback((section: HTMLDivElement | null) => {
-    setPanel(section?.closest("[role=dialog]") ?? null);
-  }, []);
-
+  const panel = useRef<HTMLDivElement>(null);
   const [selectedId, select] = useState<number>();
 
-  const {
-    uploads,
-    add,
-    retry,
-    closeFailure,
-    track,
-    leaving,
-    metadata,
-    settle,
-  } = useImageUploads({
-    onComplete: () => {
-      setOpen(false);
-      select(undefined);
-    },
-  });
-
-  const attach = useCallback(
-    (root: HTMLElement | null) => {
-      setPage(root?.closest("main") ?? null);
-      return track(root);
-    },
-    [track],
-  );
+  const { uploads, add, retry, closeFailure, leaving, metadata, settle } =
+    useImageUploads({
+      onComplete: () => {
+        setOpen(false);
+        select(undefined);
+      },
+    });
 
   const open = (): void => {
     if (isOpen) return;
@@ -63,10 +41,15 @@ export const useUploadDialog = () => {
     add(files);
   };
 
-  const isDragging = useImageDrop(
-    metadata.isSaving ? null : isOpen ? panel : page,
-    receive,
-  );
+  const findDropTarget = (): HTMLElement | null => {
+    if (metadata.isSaving) return null;
+
+    return isOpen
+      ? (panel.current?.closest<HTMLElement>("[role=dialog]") ?? null)
+      : (addButton.current?.closest("main") ?? null);
+  };
+
+  const dragged = useImageDrop(findDropTarget, receive);
 
   const [discarded, setDiscarded] = useState(0);
   const [isDiscarding, setDiscarding] = useState(false);
@@ -94,10 +77,8 @@ export const useUploadDialog = () => {
       setOpen(next);
     },
     receive,
-    page,
-    attach,
-    attachPanel,
     addButton,
+    panel,
     retry,
     leaving,
     finish,
@@ -113,7 +94,7 @@ export const useUploadDialog = () => {
       },
     } as const,
     metadata,
-    isDragging: isDragging && !metadata.isSaving,
+    dragged: metadata.isSaving ? null : dragged,
     select,
     selected,
     settle,

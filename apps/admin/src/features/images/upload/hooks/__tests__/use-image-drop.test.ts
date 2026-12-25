@@ -7,7 +7,11 @@ afterEach(cleanup);
 
 test("子要素に重ね直しても画像を落とせることを示し、画面を出ると消す", () => {
   const receive = mock<(files: readonly File[]) => void>();
-  const { result } = renderHook(() => useImageDrop(document.body, receive));
+
+  const { result } = renderHook(() =>
+    useImageDrop(() => document.body, receive),
+  );
+
   const child = document.createElement("span");
 
   document.body.append(child);
@@ -17,9 +21,9 @@ test("子要素に重ね直しても画像を落とせることを示し、画�
   fireEvent.dragEnter(document.body, drag);
   fireEvent.dragEnter(child, drag);
   fireEvent.dragLeave(document.body, drag);
-  expect(result.current).toBe(true);
+  expect(result.current === document.body).toBe(true);
   fireEvent.dragLeave(child, drag);
-  expect(result.current).toBe(false);
+  expect(result.current).toBeNull();
   child.remove();
 });
 
@@ -28,7 +32,7 @@ test("落とした画像をまとめて渡し、続けて落とした画像も�
   const next = mock<(files: readonly File[]) => void>();
 
   const { result, rerender, unmount } = renderHook(
-    (receive: typeof first) => useImageDrop(document.body, receive),
+    (receive: typeof first) => useImageDrop(() => document.body, receive),
     {
       initialProps: first,
     },
@@ -46,7 +50,7 @@ test("落とした画像をまとめて渡し、続けて落とした画像も�
   expect(fireEvent.dragOver(document.body, drag)).toBe(false);
   expect(fireEvent.drop(document.body, drag)).toBe(false);
   expect(first.mock.calls).toEqual([[[a, b]]]);
-  expect(result.current).toBe(false);
+  expect(result.current).toBeNull();
 
   rerender(next);
   fireEvent.dragEnter(document.body, drag);
@@ -61,7 +65,11 @@ test("落とした画像をまとめて渡し、続けて落とした画像も�
 
 test("テキストを移す操作はブラウザに任せる", () => {
   const receive = mock<(files: readonly File[]) => void>();
-  const { result } = renderHook(() => useImageDrop(document.body, receive));
+
+  const { result } = renderHook(() =>
+    useImageDrop(() => document.body, receive),
+  );
+
   const data = new DataTransfer();
 
   data.setData("text/plain", "画像の説明");
@@ -70,7 +78,7 @@ test("テキストを移す操作はブラウザに任せる", () => {
   expect(fireEvent.dragEnter(document.body, drag)).toBe(true);
   expect(fireEvent.dragOver(document.body, drag)).toBe(true);
   expect(fireEvent.drop(document.body, drag)).toBe(true);
-  expect(result.current).toBe(false);
+  expect(result.current).toBeNull();
   expect(receive).not.toHaveBeenCalled();
 });
 
@@ -82,7 +90,7 @@ test("画像をナビや Dialog の背景に落としても公開せず、ファ
   const receive = mock<(files: readonly File[]) => void>();
 
   const { result, rerender } = renderHook(
-    (target: HTMLElement) => useImageDrop(target, receive),
+    (target: HTMLElement) => useImageDrop(() => target, receive),
     { initialProps: main },
   );
 
@@ -90,9 +98,9 @@ test("画像をナビや Dialog の背景に落としても公開せず、ファ
   data.items.add(new File(["image"], "private.jpg"));
   const drag = { dataTransfer: data };
   fireEvent.dragEnter(main, drag);
-  expect(result.current).toBe(true);
+  expect(result.current === main).toBe(true);
   fireEvent.dragEnter(nav, drag);
-  expect(result.current).toBe(false);
+  expect(result.current).toBeNull();
 
   const over = () =>
     Object.assign(new Event("dragover", { bubbles: true, cancelable: true }), {
@@ -112,4 +120,33 @@ test("画像をナビや Dialog の背景に落としても公開せず、ファ
   main.remove();
   panel.remove();
   nav.remove();
+});
+
+test("重ねている間に受け取り先が Dialog から画面に替わっても、画面を出ると消す", () => {
+  const main = document.createElement("main");
+  const panel = document.createElement("section");
+  document.body.append(main, panel);
+
+  const { result, rerender } = renderHook(
+    (target: HTMLElement) =>
+      useImageDrop(
+        () => target,
+        () => undefined,
+      ),
+    { initialProps: panel },
+  );
+
+  const drag = { dataTransfer: new DataTransfer() };
+
+  drag.dataTransfer.items.add(new File(["a"], "a.jpg"));
+  fireEvent.dragEnter(panel, drag);
+  expect(result.current === panel).toBe(true);
+
+  rerender(main);
+  panel.remove();
+  fireEvent.dragEnter(main, drag);
+  expect(result.current === main).toBe(true);
+  fireEvent.dragLeave(main, drag);
+  expect(result.current).toBeNull();
+  main.remove();
 });
