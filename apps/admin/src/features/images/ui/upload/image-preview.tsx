@@ -36,7 +36,7 @@ const PreviewContent = ({ source, previewUrl, missing }: Props): ReactNode => {
   return (
     <HStack
       as="span"
-      className="aspect-image h-full rounded-xs bg-surface-muted px-2"
+      className="aspect-image h-full rounded-xs border border-dashed px-2"
       gap={2}
       justify="center"
       wrap={false}

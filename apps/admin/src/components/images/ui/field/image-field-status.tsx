@@ -15,7 +15,7 @@ type Props = {
   children: ReactNode;
 };
 
-/** 画像の代わりに、項目の状態と、差し替える・外す操作を、縁の付いた面に並べる。 */
+/** 画像の代わりに、項目の状態と、差し替える・外す操作を、点線の枠の中に並べる。 */
 export const ImageFieldStatus = ({
   actions: {
     chooseLabel,
@@ -35,7 +35,7 @@ export const ImageFieldStatus = ({
     align="center"
     className={merge(
       "w-full text-center",
-      "rounded-control bg-surface px-4 py-6 edge-outer @sm:max-w-80",
+      "rounded-control border border-dashed px-4 py-6 @sm:max-w-80",
     )}
     gap={4}
   >

@@ -6,7 +6,6 @@ import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
 
 const layoutClassNames = {
   dashed: "rounded-surface border border-dashed px-6 py-12",
-  outlined: "rounded-surface border px-6 py-12",
   screen: "py-12",
   embedded: "",
 } as const;
@@ -22,8 +21,8 @@ type Props = {
   icon: IconName;
   /** アイコンの丸の色の用途。 */
   tone: "neutral" | "danger";
-  /** 置き方(一覧の中の点線の枠・線の枠、画面の中身の全体、親の枠の中)。 */
-  layout: "dashed" | "outlined" | "screen" | "embedded";
+  /** 置き方(一覧の中の点線の枠、画面の中身の全体、親の枠の中)。 */
+  layout: "dashed" | "screen" | "embedded";
   /** 見出しと補足。 */
   children: ReactNode;
   /** 次にできる操作(ボタンなど)。 */

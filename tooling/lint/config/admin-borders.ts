@@ -40,6 +40,18 @@ export const BORDER_CLASSES: Readonly<Record<string, readonly string[]>> = {
     ...STATE_BORDER_COLORS,
   ],
   "packages/ui/src/primitives/notice.tsx": ["border", ...STATE_BORDER_COLORS],
+  "apps/admin/src/components/images/ui/field/image-field-status.tsx": [
+    "border",
+    "border-dashed",
+  ],
+  "apps/admin/src/components/images/ui/image-tile-body.tsx": [
+    "border",
+    "border-dashed",
+  ],
+  "apps/admin/src/features/images/ui/upload/image-preview.tsx": [
+    "border",
+    "border-dashed",
+  ],
   "apps/admin/src/components/images/ui/image-radio.tsx": [
     "border-2",
     "border-current",
