@@ -12,7 +12,6 @@ import {
 
 import { Form } from "@analemma/ui/primitives/form";
 import { DateField } from "@analemma/ui/primitives/form-fields/date/date-field";
-import { DateInput } from "@analemma/ui/primitives/form-fields/date/date-input";
 
 afterEach(cleanup);
 
@@ -114,7 +113,7 @@ describe("日付の未完の検証", () => {
     mock.restore();
   });
 
-  test("単独の DateInput でも一部を消した日付を送れず、補うと送れること", async () => {
+  test("一部を消した日付は送れず、補うと送れること", async () => {
     const values: (FormDataEntryValue | null)[] = [];
     const user = userEvent.setup();
 
@@ -124,9 +123,10 @@ describe("日付の未完の検証", () => {
           values.push(data.get("published"));
         }}
       >
-        <DateInput
-          aria-label="公開日"
+        <DateField
+          incompleteMessage="年・月・日を入力してください。"
           defaultValue="2024-02-01"
+          label="公開日"
           name="published"
         />
         <button type="submit">保存</button>

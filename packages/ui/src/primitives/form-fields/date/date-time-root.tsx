@@ -10,8 +10,8 @@ import { DateField as AriaDateField } from "react-aria-components";
 import type { ClassName } from "@analemma/ui/merge";
 import { fieldRoot } from "@analemma/ui/primitives/form-fields/field-control";
 
-/** 日時の入力に渡す値。 */
-export type DateTimeInputProps = {
+/** 日時の状態に渡す値。 */
+export type DateTimeRootProps = {
   /** フォームのキー。 */
   name?: string | undefined;
   /** 呼び出し元で管理する日時(時差付きの ISO 8601)。 */
@@ -26,17 +26,10 @@ export type DateTimeInputProps = {
   isInvalid?: boolean | undefined;
   /** 日時が変わったときに、UTC の ISO 8601 を渡して呼ぶ関数。 */
   onChange?: ((value: string | null) => void) | undefined;
-  /** focus が外れたときに呼ぶ関数。 */
-  onBlur?: (() => void) | undefined;
-  /** 未確定の入力の有無が変わったときに呼ぶ関数。 */
-  onUncommittedChange?: ((uncommitted: boolean) => void) | undefined;
   /** 入力の検証に使う React Aria Components の指定。 */
   validationBehavior?: "aria" | "native" | undefined;
   /** 外から足すクラス名。 */
   className?: ClassName | undefined;
-};
-
-type Props = Omit<DateTimeInputProps, "onBlur" | "onUncommittedChange"> & {
   /** 日時が未完か。 */
   incomplete: boolean;
   /** 日時の入力を構成する部品。 */
@@ -56,7 +49,7 @@ export const DateTimeRoot = ({
   validationBehavior,
   className,
   children,
-}: Props): ReactNode => {
+}: DateTimeRootProps): ReactNode => {
   const dateTime = useMemo(
     () =>
       value === undefined || value === null

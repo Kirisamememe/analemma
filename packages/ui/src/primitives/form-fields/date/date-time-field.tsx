@@ -4,14 +4,14 @@ import { FieldDescription } from "@analemma/ui/primitives/form-fields/parts/fiel
 import { FieldErrorMessage } from "@analemma/ui/primitives/form-fields/parts/field-error-message";
 import { FieldLabel } from "@analemma/ui/primitives/form-fields/parts/field-label";
 
-import { DateSegments } from "./date-segments";
-import { type DateTimeInputProps, DateTimeRoot } from "./date-time-root";
+import { DateInput } from "./date-input";
+import { DateTimeRoot, type DateTimeRootProps } from "./date-time-root";
 import { useDateDraft } from "./hooks/use-date-draft";
 
 /** ラベル付きの日時の入力欄に渡す値。 */
 export type DateTimeFieldProps = Omit<
-  DateTimeInputProps,
-  "isInvalid" | "isRequired" | "name"
+  DateTimeRootProps,
+  "children" | "incomplete" | "isInvalid" | "isRequired" | "name"
 > & {
   /** フォームのキー。 */
   name: string;
@@ -25,6 +25,10 @@ export type DateTimeFieldProps = Omit<
   incompleteMessage: string;
   /** 補足。 */
   description?: string | undefined;
+  /** focus が外れたときに呼ぶ関数。 */
+  onBlur?: (() => void) | undefined;
+  /** 未確定の入力の有無が変わったときに呼ぶ関数。 */
+  onUncommittedChange?: ((uncommitted: boolean) => void) | undefined;
   /** 呼び出し元から渡す誤りの知らせ。 */
   errorMessage?: string | undefined;
 };
@@ -67,7 +71,7 @@ export const DateTimeField = ({
       <FieldLabel optionalLabel={optionalLabel} requiredLabel={requiredLabel}>
         {label}
       </FieldLabel>
-      <DateSegments
+      <DateInput
         onBlur={draft.onBlur}
         onUncommittedChange={onUncommittedChange}
       />

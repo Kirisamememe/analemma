@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import type { DateInputProps } from "@analemma/ui/primitives/form-fields/date/date-root";
+import type { DateFieldProps } from "@analemma/ui/primitives/form-fields/date/date-field";
 
-type DateDraftOptions = Pick<DateInputProps, "value" | "onBlur" | "onChange">;
+type DateDraftOptions = Pick<DateFieldProps, "value" | "onBlur" | "onChange">;
 
 type DateDraft = {
   /** 日付が未完か。 */
