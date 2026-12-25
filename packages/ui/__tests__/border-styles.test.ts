@@ -10,7 +10,6 @@ const ANIMATION = "src/animation.css";
 const OUTLINE_UTILITIES = new Set([
   "focus-ring",
   "focus-ring-inset",
-  "focus-ring-flush",
   "focus-ring-current",
 ]);
 

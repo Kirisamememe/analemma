@@ -84,6 +84,11 @@ export const BORDER_CLASSES: Readonly<Record<string, readonly string[]>> = {
     "after:outline-fg/10",
     "forced-colors:after:outline-line",
   ],
+  "apps/admin/src/features/images/ui/upload/image-carousel.tsx": [
+    "outline-2",
+    "outline-offset-2",
+    "outline-accent",
+  ],
   "apps/admin/src/features/images/ui/viewer/side-link.tsx": [
     "outline",
     "outline-fg/20",

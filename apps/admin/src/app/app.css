@@ -21,6 +21,10 @@
   height: clamp(7rem, 29vw, 10.5rem);
 }
 
+@utility image-dimmed {
+  opacity: 0.5;
+}
+
 @utility object-focal {
   object-position: var(--focal-x, 50%) var(--focal-y, 50%);
 }

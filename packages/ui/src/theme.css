@@ -352,11 +352,6 @@
   animation: var(--focus-ring-animation);
 }
 
-@utility focus-ring-flush {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 0;
-}
-
 @utility focus-ring-current {
   outline: 2px solid currentColor;
   outline-offset: 2px;

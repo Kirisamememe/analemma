@@ -10,7 +10,7 @@ const scroll = tv({
   slots: {
     root: "flex min-h-0 min-w-0",
     viewport: "min-h-0 min-w-0 scrollbar-none",
-    content: "flow-root scroll-focus-inset",
+    content: "flow-root",
     track: [
       "relative shrink-0 touch-none rounded-xs select-none",
       "group scroll-thumb-animation outline-hidden",
@@ -55,6 +55,7 @@ const scroll = tv({
     },
     inset: { none: {}, horizontal: { root: "px-4" }, panel: {} },
     snap: { true: { viewport: "snap-rail", content: "snap-rail-strip" } },
+    focusRing: { inside: { content: "scroll-focus-inset" }, outside: {} },
   },
   compoundVariants: [
     {
@@ -103,6 +104,8 @@ type Props = ScrollLayout & {
   label: string;
   /** 中身の要素を、領域の左端に1つずつ止めるか(横方向だけ)。 */
   snap?: boolean;
+  /** 中身の focus の ring を、中身の内側と外側のどちらに描くか。 */
+  focusRing?: "inside" | "outside";
   /** 縦方向の領域の高さの上限(px)。 */
   maxHeight?: number;
   /** スクロールする要素を受け取る関数。 */
@@ -120,6 +123,7 @@ export const ScrollView = ({
   scrollbar = "gutter",
   inset = "none",
   snap = false,
+  focusRing = "inside",
   maxHeight,
   viewportRef,
   children,
@@ -141,7 +145,7 @@ export const ScrollView = ({
   } = useScrollView(orientation, viewportRef);
 
   const { attach: attachRegion, visible } = useScrollThumbVisibility();
-  const style = scroll({ orientation, scrollbar, inset, snap });
+  const style = scroll({ orientation, scrollbar, inset, snap, focusRing });
 
   return (
     <div

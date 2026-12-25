@@ -79,6 +79,7 @@ export const ImageCarousel = ({
         snap={images.length > 1}
         label={label}
         orientation="horizontal"
+        focusRing="outside"
         viewportRef={attachRail}
       >
         <HStack
@@ -94,8 +95,10 @@ export const ImageCarousel = ({
                 aria-label={image.name}
                 aria-pressed={image.id === selectedId}
                 className={merge(
-                  "group block h-image-preview rounded-xs outline-hidden",
-                  image.id === selectedId && "text-accent focus-ring-current",
+                  "block h-image-preview rounded-xs transition-opacity focus-visible:focus-ring",
+                  image.id === selectedId
+                    ? "outline-2 outline-offset-2 outline-accent"
+                    : "image-dimmed",
                 )}
                 onClick={() => {
                   onSelect(image.id);
