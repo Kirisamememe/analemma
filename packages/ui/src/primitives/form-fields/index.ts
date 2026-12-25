@@ -8,7 +8,6 @@ export { TextArea, type TextAreaProps } from "./text-area";
 export { TextField, type TextFieldProps } from "./text-field";
 export { TextInput } from "./text-input";
 export { Checkbox, type CheckboxProps } from "./choices/checkbox";
-export { CheckboxInput } from "./choices/checkbox-input";
 export { CheckboxList, type CheckboxListOption } from "./choices/checkbox-list";
 export { RadioList, type RadioListOption } from "./choices/radio-list";
 export { Select, type SelectProps } from "./choices/select/select";

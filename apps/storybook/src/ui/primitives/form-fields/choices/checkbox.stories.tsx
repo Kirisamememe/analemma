@@ -3,7 +3,6 @@ import { fn } from "storybook/test";
 
 import { Form } from "@analemma/ui/primitives/form";
 import { Checkbox } from "@analemma/ui/primitives/form-fields/choices/checkbox";
-import { CheckboxInput } from "@analemma/ui/primitives/form-fields/choices/checkbox-input";
 
 const meta = {
   title: "primitives/Checkbox",
@@ -21,11 +20,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
-
-export const InputOnly: Story = {
-  /** ラベルを描かない Checkbox の見本。 */
-  render: () => <CheckboxInput aria-label="先頭に表示する" />,
-};
 
 export const Checked: Story = { args: { defaultSelected: true } };
 

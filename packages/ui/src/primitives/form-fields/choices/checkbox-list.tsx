@@ -1,33 +1,22 @@
 import type { ReactNode } from "react";
-import {
-  CheckboxButton,
-  CheckboxField,
-  CheckboxGroup,
-} from "react-aria-components";
+import { CheckboxField, CheckboxGroup } from "react-aria-components";
 
 import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 import { typography } from "@analemma/ui/typography";
 
-import { CheckMark } from "./check-mark";
-import { checkboxBox } from "./choice-mark-style";
+import { CheckboxInput } from "./checkbox-input";
 import { checkedValues } from "./logic/checked-values";
 
 const checkboxList = tv({
   slots: {
     group: "flex flex-col gap-1",
-    row: [
-      "group flex cursor-default items-start gap-2",
-      "rounded-xs px-2 py-1 text-fg",
-      "is-hovered:state-hover is-pressed:state-pressed is-disabled:state-disabled",
-    ],
-    mark: "flex h-5 shrink-0 items-center",
-    label: "min-w-0 grow wrap-anywhere",
-    detail: "shrink-0 self-center ps-2 whitespace-nowrap text-fg-muted",
+    row: "rounded-xs px-2 py-1 is-hovered:state-hover is-pressed:state-pressed",
+    detail: "ms-auto shrink-0 self-center ps-2 whitespace-nowrap text-fg-muted",
   },
 });
 
-const { group, row, mark, label: labelStyle, detail } = checkboxList();
+const { group, row, detail } = checkboxList();
 
 /** チェックの一覧の1つ。 */
 export type CheckboxListOption<Value extends string> = {
@@ -76,15 +65,10 @@ export const CheckboxList = <Value extends string>({
         value={option.value}
         isDisabled={option.isDisabled ?? false}
       >
-        <CheckboxButton
+        <CheckboxInput
           className={typography({ role: "body", className: row() })}
+          label={option.label}
         >
-          <span aria-hidden="true" className={mark()}>
-            <span className={checkboxBox()}>
-              <CheckMark />
-            </span>
-          </span>
-          <span className={labelStyle()}>{option.label}</span>{" "}
           {option.detail !== undefined && (
             <span
               className={typography({ role: "caption", className: detail() })}
@@ -92,7 +76,7 @@ export const CheckboxList = <Value extends string>({
               {option.detail}
             </span>
           )}
-        </CheckboxButton>
+        </CheckboxInput>
       </CheckboxField>
     ))}
   </CheckboxGroup>
