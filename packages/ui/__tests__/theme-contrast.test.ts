@@ -34,7 +34,7 @@ const STACKED_SURFACES = [
   ["surface-muted", "surface"],
   ["surface-inset", "surface"],
   ["surface-raised", "surface-inset"],
-  ["surface-nav", "canvas"],
+  ["surface-strong", "canvas"],
 ] as const; // 実際に重ねて使う、上の面と下の面
 
 const VISIBLE_STEP = 1.02;
@@ -284,9 +284,9 @@ describe("theme.css の色のコントラスト(WCAG の AA)", () => {
   );
 
   test.each(SCHEMES.map((scheme) => ({ scheme })))(
-    "$scheme の surface-nav の上で、dark の fg と fg-muted の文字が 4.5:1 に届く",
+    "$scheme の surface-strong の上で、dark の fg と fg-muted の文字が 4.5:1 に届く",
     ({ scheme }) => {
-      const background = colorOf("surface-nav", scheme);
+      const background = colorOf("surface-strong", scheme);
 
       expect(
         contrast(colorOf("fg", "dark"), background),

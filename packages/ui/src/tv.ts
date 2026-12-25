@@ -27,7 +27,7 @@ const MERGE_CONFIG: TWMergeConfig = {
         "surface-muted",
         "surface-inset",
         "surface-raised",
-        "surface-nav",
+        "surface-strong",
         "fg",
         "fg-muted",
         "line",

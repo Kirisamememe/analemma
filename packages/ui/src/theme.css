@@ -68,7 +68,7 @@
     var(--palette-neutral-0),
     var(--palette-neutral-800)
   );
-  --color-surface-nav: light-dark(
+  --color-surface-strong: light-dark(
     var(--palette-neutral-700),
     var(--palette-neutral-950)
   );

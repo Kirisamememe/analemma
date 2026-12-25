@@ -65,7 +65,7 @@ export const COLOR_USAGE: Readonly<Record<string, readonly string[]>> = {
   "surface-muted": ["bg"],
   "surface-inset": ["bg"],
   "surface-raised": ["bg"],
-  "surface-nav": ["bg"],
+  "surface-strong": ["bg"],
   fg: ["text", "fill", "stroke", "bg", "outline"],
   "fg-muted": ["text", "fill", "stroke"],
   line: ["border", "divide", "outline"],
@@ -97,7 +97,7 @@ const OPAQUE_COLORS = [
   "surface-muted",
   "surface-inset",
   "surface-raised",
-  "surface-nav",
+  "surface-strong",
 ];
 
 /** 部品が読んでよい、実行時に決まる CSS 変数。 */
@@ -208,7 +208,7 @@ const UI_RESTRICTIONS: readonly Restriction[] = [
   {
     pattern: `${VARIANTS}[a-z\\-]+-(?:${OPAQUE_COLORS.join("|")})/`,
     message:
-      "面の色(canvas・surface・surface-muted・surface-inset・surface-raised・surface-nav)には不透明度を付けません。",
+      "面の色(canvas・surface・surface-muted・surface-inset・surface-raised・surface-strong)には不透明度を付けません。",
   },
   {
     pattern: `${VARIANTS}(?!text-(?:${SCALE})/)[a-z\\-]+-(?:${COLORS.join("|")}|current|transparent|inherit|\\([^)]*\\))/(?!(?:${OPACITY.join("|")})$)[^/]+$`,

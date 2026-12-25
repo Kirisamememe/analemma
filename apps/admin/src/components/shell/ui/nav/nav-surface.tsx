@@ -19,7 +19,7 @@ export const NavSurface = ({
   contentClassName,
   children,
 }: Props): ReactNode => (
-  <Grid className={merge("bg-surface-nav", className)}>
+  <Grid className={merge("bg-surface-strong", className)}>
     <VStack
       className={merge("scheme-dark edge-outer", contentClassName)}
       gap={0}

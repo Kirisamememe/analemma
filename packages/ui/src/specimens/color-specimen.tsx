@@ -12,7 +12,7 @@ const swatch = tv({
       "surface-muted": "bg-surface-muted",
       "surface-inset": "bg-surface-inset",
       "surface-raised": "bg-surface-raised",
-      "surface-nav": "bg-surface-nav",
+      "surface-strong": "bg-surface-strong",
       fg: "bg-fg",
       "fg-muted": "bg-fg-muted",
       line: "bg-line",
@@ -69,7 +69,7 @@ const GROUPS: readonly ColorGroup[] = [
       "surface-muted",
       "surface-inset",
       "surface-raised",
-      "surface-nav",
+      "surface-strong",
     ],
   },
   {

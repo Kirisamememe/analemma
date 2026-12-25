@@ -52,7 +52,7 @@ export const NavDrawer = ({
       isLocked={isPending}
       isOpen={isOpen}
       onOpenChange={onOpenChange}
-      panelClassName="w-60 bg-surface-nav"
+      panelClassName="w-60 bg-surface-strong"
       position="start"
     >
       <HStack
