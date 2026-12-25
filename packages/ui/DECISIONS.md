@@ -116,7 +116,7 @@
 - 選んだ画像のように、2px 離した輪を持つ要素の focus は、輪と要素の間を埋める `focus-ring-flush` で描く。画像の内側に描くと、暗い画像の上で light の `focus` が見えない(1.4:1 以下)。
 - 状態の variant(`is-hovered`・`is-selected`・`is-disabled` など)は、部品のライブラリが付ける属性に名前を付けたもの。`theme.css` に、勝たせたい順に並べ、無効を最後に置く。生の `data-*:` の variant は名前の順に並ぶので、`data-disabled:` が一番弱くなる。値を持つ属性(並べ替えの向き・placement・orientation など)は variant にせず、部品の render props から渡す。公開サイトでは、そちらの部品のライブラリの属性に合わせて、同じ名前で定義し直す。
 - `is-current` は `aria-current` も見るので、`:where()` で包んで、ほかの variant と詳細度をそろえる。包まないと `is-disabled` に勝つ。
-- reduced motion では、base で transition を一律に止める。animation は見せ方が部品ごとに違うので、部品が使う class で決める。spinner は `motion-reduce:` で `animate-pulse` に替える。`animation.css` で Dialog の scale を `1` に固定し、引き出したナビと画面が浮かび上がる動きは opacity だけを変え、遷移の帯は流さずに全幅で止めて出す。
+- reduced motion では、base で transition を一律に止める。animation は見せ方が部品ごとに違うので、部品が使う class で決める。spinner は `motion-reduce:` で `animate-pulse` に替える。`animation.css` で Dialog の scale を `1` に固定し、引き出したナビと画面が浮かび上がる動きは opacity だけを変え、遷移の帯は流さずに、画面の左端に止めて出す(全幅にすると、light では同じ色のナビの上で見えない)。
 - forced-colors では、役割の変数をシステムの色(`Highlight` など)に差し替える。塗りの `danger-strong`・`accent-strong` と、その上の文字は、`primary` と `on-primary` と同じく `Highlight` と `HighlightText` にする。
 
 ## 部品の層

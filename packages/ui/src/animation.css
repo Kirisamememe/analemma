@@ -227,7 +227,6 @@
   animation: navigation-progress 1.2s ease-in-out infinite;
 
   @media (prefers-reduced-motion: reduce) {
-    width: 100%;
     animation: none;
   }
 }
