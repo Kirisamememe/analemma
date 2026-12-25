@@ -198,11 +198,6 @@ test("固定と解除は Dialog 無しで即時に移り、完了を Toast 無�
   expect(screen.getByRole("heading", { name: "タグ" })).toBeDefined();
   expect(pinnedRows()).toEqual(["山画像 1外す"]);
   const pinningButton = button("山の固定を外す 固定中");
-  await waitFor(() => {
-    expect(document.activeElement).toBe(
-      screen.getByRole("row", { name: "山" }),
-    );
-  });
   expect(pinningButton.getAttribute("aria-disabled")).toBe("true");
   expect(screen.getByRole("progressbar", { name: "固定中" })).toBeDefined();
   expect(button(`${unused.name}を固定`).hasAttribute("disabled")).toBe(true);
@@ -219,16 +214,12 @@ test("固定と解除は Dialog 無しで即時に移り、完了を Toast 無�
       "「山」を固定しました。",
     );
   });
-  expect(document.activeElement).toBe(screen.getByRole("row", { name: "山" }));
   expect(screen.queryByRole("alert")).toBeNull();
 
   await user.click(button("山の固定を外す"));
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(screen.queryByRole("heading", { name: "固定タグ" })).toBeNull();
   const unpinningButton = button("山を固定 解除中");
-  await waitFor(() => {
-    expect(document.activeElement).toBe(unpinningButton);
-  });
   expect(unpinningButton.getAttribute("aria-disabled")).toBe("true");
   expect(screen.getByRole("progressbar", { name: "解除中" })).toBeDefined();
   expect(button(`${unused.name}を固定`).hasAttribute("disabled")).toBe(true);
@@ -245,7 +236,6 @@ test("固定と解除は Dialog 無しで即時に移り、完了を Toast 無�
       "「山」の固定を外しました。",
     );
   });
-  expect(document.activeElement).toBe(button("山を固定"));
   expect(screen.queryByRole("alert")).toBeNull();
   expect(rows()).toEqual(["山画像 1固定", `${unused.name}未使用固定`]);
 });
@@ -266,9 +256,6 @@ test("固定タグが1件だけのときは並べ替えできず、2件以上な
   await user.click(button("水辺を固定"));
   await waitFor(() => {
     expect(pinnedRows()).toEqual(["山画像 1外す", "水辺画像 1外す"]);
-    expect(document.activeElement).toBe(
-      screen.getByRole("row", { name: "水辺" }),
-    );
     expect(screen.getByRole("status").textContent).toBe(
       "「水辺」を固定しました。",
     );

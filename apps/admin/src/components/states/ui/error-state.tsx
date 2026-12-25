@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import type { ReactNode } from "react";
 
 import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
@@ -29,8 +29,6 @@ type Props = {
   isRetrying: boolean;
   /** 取り直す関数。 */
   onRetry: () => void;
-  /** 再試行のボタンに focus を移すための ref。 */
-  retryRef?: Ref<HTMLButtonElement> | undefined;
 };
 
 /** 読み込めなかったことと次にすることを伝え、取り直せる欄。 */
@@ -41,7 +39,6 @@ export const ErrorState = ({
   layout,
   isRetrying,
   onRetry,
-  retryRef,
 }: Props): ReactNode => {
   const t = useTranslate();
   const failedRetries = useFailedRetries(isRetrying);
@@ -53,7 +50,6 @@ export const ErrorState = ({
           pendingLabel={t("ui.pending")}
           isPending={isRetrying}
           onPress={onRetry}
-          ref={retryRef ?? null}
         >
           {t("ui.errorState.retry")}
         </Button>

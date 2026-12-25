@@ -1,5 +1,5 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { EditorFrame } from "./editor-frame";
@@ -15,19 +15,15 @@ export const NewPageModule = (): ReactNode => {
   const navigate = useNavigate();
   const { kind } = useSearch({ from: "/signed-in/page-modules/new" });
   const [picked, setPicked] = useState(false);
-  const backLink = useRef<HTMLAnchorElement>(null);
 
   return (
-    <EditorFrame backLinkRef={backLink}>
+    <EditorFrame>
       {kind === undefined ? (
         <TitledSection
           description={t("pageModuleEditor.newDescription")}
           title={t("pageModuleEditor.new")}
         >
           <KindPicker
-            onFocusFallback={() => {
-              backLink.current?.focus();
-            }}
             onSelect={(name) => {
               setPicked(true);
               void navigate({

@@ -56,7 +56,6 @@ test("変換中の画像を選んだまま画像を選ぶ Dialog を開いてい
           date={props.date}
           href={props.href}
           images={props.images}
-          linkRef={props.linkRef}
           missing={props.missing}
           tagNames={props.tagNames}
           title={props.title}

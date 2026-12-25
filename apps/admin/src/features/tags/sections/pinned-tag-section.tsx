@@ -22,8 +22,6 @@ type Props = {
   onPin: (id: string, name: string) => void;
   /** 固定タグの固定を外す関数。 */
   onUnpin: (id: string, name: string) => void;
-  /** 固定タグの解除ボタンが mount・unmount されたときに呼ぶ関数。 */
-  onPinnedRef: (id: string, element: HTMLButtonElement | null) => void;
   /** 固定タグの新しい並びを保存する関数。 */
   onReorder: (tagIds: readonly string[]) => void;
 };
@@ -35,7 +33,6 @@ export const PinnedTagSection = ({
   onEdit,
   onPin,
   onUnpin,
-  onPinnedRef,
   onReorder,
 }: Props): ReactNode => {
   const t = useTranslate();
@@ -58,7 +55,6 @@ export const PinnedTagSection = ({
               name={tag.name}
               pinned={tag.pinned}
               imageCount={tag.imageCount}
-              onPinButtonRef={onPinnedRef}
               onEdit={onEdit}
               onPin={onPin}
               onUnpin={onUnpin}

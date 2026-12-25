@@ -1,4 +1,4 @@
-import { memo, type ReactNode, useRef } from "react";
+import { memo, type ReactNode } from "react";
 
 import { HStack, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
@@ -18,14 +18,6 @@ import { useToggleArticlePublication } from "@/features/articles/hooks/use-toggl
 import type { ArticleSummary } from "@/features/articles/queries/articles-query";
 import { useTranslate } from "@/i18n/use-translate";
 
-/** 記事の行と focus の移し先(行が外れるときの focus 退避に使う)。 */
-export type ArticleRowHandle = {
-  /** 行の要素。 */
-  readonly row: HTMLElement;
-  /** 行のリンクへ focus を移す関数。 */
-  readonly focus: () => void;
-};
-
 type Props = {
   /** 行に出す記事。 */
   article: ArticleSummary;
@@ -35,10 +27,6 @@ type Props = {
   datetime: string | null;
   /** 固定タグの ID の集合。 */
   pinnedTagIds: ReadonlySet<string>;
-  /** 行とリンクの要素を一覧へ登録する関数。 */
-  register?: (id: string, handle: ArticleRowHandle | null) => void;
-  /** 公開状態を変える直前に呼ぶ関数(完了後に focus を戻す関数を返す)。 */
-  onBeforeChange?: (id: string) => (() => void) | undefined;
   /** 行の記事を削除してよいか確かめる関数。 */
   onDelete: (article: ArticleSummary) => void;
 };
@@ -48,12 +36,9 @@ const ArticleRowContent = ({
   href,
   datetime,
   pinnedTagIds,
-  register,
-  onBeforeChange,
   onDelete,
 }: Props): ReactNode => {
   const t = useTranslate();
-  const linkRef = useRef<HTMLAnchorElement>(null);
   const { title } = article;
   const published = article.status === "published";
   const tags = splitPinnedTags(article.tags, pinnedTagIds);
@@ -62,25 +47,7 @@ const ArticleRowContent = ({
     id: article.id,
     title,
     published,
-    onBeforeChange: () => onBeforeChange?.(article.id),
   });
-
-  const registerRow = (row: HTMLElement | null) => {
-    if (register === undefined || row === null) {
-      return undefined;
-    }
-
-    register(article.id, {
-      row,
-      focus: () => {
-        linkRef.current?.focus();
-      },
-    });
-
-    return () => {
-      register(article.id, null);
-    };
-  };
 
   const actions: readonly ActionMenuItem<"toggle" | "delete">[] = [
     published
@@ -97,7 +64,7 @@ const ArticleRowContent = ({
   const details = (
     <VStack className="grow" gap={0.5}>
       <HStack gap={2} wrap={false}>
-        <Link ref={linkRef} href={href} variant="stretched">
+        <Link href={href} variant="stretched">
           <Text as="span" truncate variant="label">
             {title}
           </Text>
@@ -117,13 +84,7 @@ const ArticleRowContent = ({
   );
 
   return (
-    <HStack
-      as="li"
-      className="relative isolate py-2"
-      gap={3}
-      ref={registerRow}
-      wrap={false}
-    >
+    <HStack as="li" className="relative isolate py-2" gap={3} wrap={false}>
       {datetime === null ? (
         <span className="w-8 shrink-0" />
       ) : (

@@ -1,10 +1,4 @@
-import {
-  cleanup,
-  render,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, mock, spyOn, test } from "bun:test";
 import type { ReactNode } from "react";
@@ -317,11 +311,6 @@ describe("ArticleList", () => {
     );
 
     expect(screen.queryByRole("link", { name: "書きかけの案" })).toBeNull();
-    await waitFor(() => {
-      expect(
-        document.activeElement === screen.getByRole("link", { name: "春の川" }),
-      ).toBe(true);
-    });
     expect(articleCalls(calls)).toEqual([
       "admin/articles/list",
       "admin/articles/list",
@@ -366,21 +355,6 @@ describe("ArticleList", () => {
       ),
     ).toBeNull();
     expect(hasText("冬至の夜", "非公開")).toBe(true);
-  });
-
-  test("公開順で公開したことのない記事を公開したら、年のまとまりを移ってもその記事のリンクに focus を戻す", async () => {
-    const { wrapper } = await setUp(createServer().routes);
-
-    render(<List order="published" />, { wrapper });
-    await choose("書きかけの案", "公開する");
-    await screen.findByText("「書きかけの案」を公開しました。");
-
-    await waitFor(() => {
-      expect(
-        document.activeElement ===
-          screen.getByRole("link", { name: "書きかけの案" }),
-      ).toBe(true);
-    });
   });
 
   // ---------------------------------------------

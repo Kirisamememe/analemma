@@ -1,9 +1,8 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { countDiscarded, isUploading } from "../logic/image-uploads";
 import { useImageDrop } from "./use-image-drop";
 import { useImageUploads } from "./use-image-uploads";
-import { useRetryFocus } from "./use-retry-focus";
 
 const ERROR_MESSAGES = {
   title: "imageDetail.invalidTitle",
@@ -16,6 +15,7 @@ const ERROR_MESSAGES = {
 /** 画像を追加する Dialog の開閉、選択中の画像、送信・保存の表示をまとめる。 */
 export const useUploadDialog = () => {
   const [isOpen, setOpen] = useState(false);
+  const addButton = useRef<HTMLButtonElement>(null);
   const [page, setPage] = useState<HTMLElement | null>(null);
   const [panel, setPanel] = useState<HTMLElement | null>(null);
 
@@ -29,7 +29,6 @@ export const useUploadDialog = () => {
     uploads,
     add,
     retry,
-    clear,
     closeFailure,
     track,
     leaving,
@@ -42,8 +41,6 @@ export const useUploadDialog = () => {
     },
   });
 
-  const focus = useRetryFocus({ retry, clear });
-
   const attach = useCallback(
     (root: HTMLElement | null) => {
       setPage(root?.closest("main") ?? null);
@@ -55,7 +52,7 @@ export const useUploadDialog = () => {
   const open = (): void => {
     if (isOpen) return;
 
-    focus.addButton.current?.focus({ preventScroll: true });
+    addButton.current?.focus({ preventScroll: true });
     setOpen(true);
   };
 
@@ -100,7 +97,8 @@ export const useUploadDialog = () => {
     page,
     attach,
     attachPanel,
-    focus,
+    addButton,
+    retry,
     leaving,
     finish,
     discarding: {

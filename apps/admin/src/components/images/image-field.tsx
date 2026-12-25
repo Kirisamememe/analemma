@@ -23,8 +23,7 @@ type Props = ImageFieldInput & {
 export const ImageField = (props: Props): ReactNode => {
   const { label, required, target, error, isDisabled = false, value } = props;
 
-  const { open, trigger, retryRef, choose, remove, confirm, close } =
-    useImageField(props);
+  const { open, choose, remove, confirm, close } = useImageField(props);
 
   const errorId = useId();
   const query = useImage(value);
@@ -45,8 +44,6 @@ export const ImageField = (props: Props): ReactNode => {
         isDisabled={isDisabled}
         state={state}
         target={target}
-        trigger={trigger}
-        retryRef={retryRef}
         onChoose={choose}
         onRemove={remove}
       />

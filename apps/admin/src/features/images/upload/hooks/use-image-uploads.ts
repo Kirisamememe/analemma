@@ -57,7 +57,7 @@ type ImageUploadsOptions = {
   readonly busyWait?: number;
 };
 
-/** 送る画像の一覧と、画像を足す・送り直す・結果を閉じる操作。 */
+/** 送る画像の一覧と、画像を足す・送り直す操作。 */
 export const useImageUploads = ({
   onComplete,
   busyWait = BUSY_WAIT,
@@ -270,14 +270,6 @@ export const useImageUploads = ({
     [apply],
   );
 
-  const { reset } = metadata;
-
-  const clear = useCallback((): void => {
-    closeFailure();
-    reset();
-    apply(clearFinished);
-  }, [apply, closeFailure, reset]);
-
   const track = useCallback((element: HTMLElement | null) => {
     if (element === null) return;
 
@@ -303,7 +295,6 @@ export const useImageUploads = ({
     add,
     retry,
     settle,
-    clear,
     closeFailure,
     track,
   };

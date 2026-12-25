@@ -19,7 +19,6 @@ const meta = {
   args: {
     isRetrying: false,
     onRetry: fn<() => void>(),
-    onRestoreFocus: fn<() => void>(),
   },
   parameters: { layout: "padded", contentLang: null, stage: null },
 } satisfies Meta<typeof RefreshNotice>;

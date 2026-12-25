@@ -45,7 +45,6 @@ export const ImageFieldPreview = ({
     canRemove,
     isDisabled,
     describedBy,
-    trigger,
     onChoose,
     onRemove,
   },
@@ -94,7 +93,6 @@ export const ImageFieldPreview = ({
         <HStack className="p-2" gap={2} justify="between" wrap={false}>
           <div className={merge(actionClassName)} title={chooseLabel}>
             <Button
-              ref={trigger}
               tone="quiet"
               size="md"
               rounded="full"

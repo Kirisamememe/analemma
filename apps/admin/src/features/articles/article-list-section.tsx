@@ -1,4 +1,4 @@
-import { type ReactNode, type RefObject, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 
 import { VStack } from "@analemma/ui/layout";
 
@@ -31,8 +31,6 @@ type Props = {
   hrefOf: (id: string) => string;
   /** 一覧の条件を選び直す関数。 */
   onChange: ChangeArticleList;
-  /** 条件の解除後に focus を戻すボタン。 */
-  allRef: RefObject<HTMLButtonElement | null>;
 };
 
 /** 下書きでない記事を、状態とタグで絞り込み、並び順を選んで出す欄。 */
@@ -40,10 +38,10 @@ export const ArticleListSection = ({
   options,
   hrefOf,
   onChange,
-  allRef,
 }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
+  const allRef = useRef<HTMLButtonElement>(null);
   const [deletion, setDeletion] = useState<ArticleDeletion>(); // 閉じても持ち、閉じる animation の間も出す
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [openCount, setOpenCount] = useState(0); // Dialog の key。前の記事の送信の状態を持ち越さない
@@ -65,20 +63,13 @@ export const ArticleListSection = ({
     options,
   );
 
-  const focusAll = () => {
-    allRef.current?.focus();
-  };
-
   const showAll = () => {
     onChange(({ order: currentOrder }) => ({ order: currentOrder }));
     allRef.current?.focus();
   };
 
-  const askDelete = (
-    { id, title, status }: ArticleSummary,
-    onBeforeRemove: () => void,
-  ) => {
-    setDeletion({ id, title, status, onBeforeRemove });
+  const askDelete = ({ id, title, status }: ArticleSummary) => {
+    setDeletion({ id, title, status });
     setIsDeleteOpen(true);
     setOpenCount((count) => count + 1);
   };
@@ -105,7 +96,6 @@ export const ArticleListSection = ({
             order={options.order ?? "written"}
             pinnedTagIds={pinnedTagIds}
             onDelete={askDelete}
-            onLastRemoved={focusAll}
             onShowAll={showAll}
           />
         )}

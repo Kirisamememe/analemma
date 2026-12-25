@@ -16,16 +16,10 @@ type Props = {
   readonly isRetrying: boolean;
   /** 取得をやり直す関数。 */
   readonly onRetry: () => void;
-  /** 知らせが消えたときに focus を引き継ぐ関数。 */
-  readonly onRestoreFocus: () => void;
 };
 
 /** 最新のコンテンツを取得できず、前に取得したものを表示していることを伝え、やり直せる知らせ。 */
-export const RefreshNotice = ({
-  isRetrying,
-  onRetry,
-  onRestoreFocus,
-}: Props): ReactNode => {
+export const RefreshNotice = ({ isRetrying, onRetry }: Props): ReactNode => {
   const t = useTranslate();
   const retry = t("ui.errorState.retry");
 
@@ -35,25 +29,8 @@ export const RefreshNotice = ({
     onPress: onRetry,
   };
 
-  const restoreOnDismiss = (notice: HTMLDivElement | null) => {
-    if (notice === null) return;
-
-    return () => {
-      if (!notice.contains(document.activeElement)) return;
-
-      queueMicrotask(() => {
-        if (document.activeElement === document.body) onRestoreFocus();
-      });
-    };
-  };
-
   return (
-    <Notice
-      className="py-3"
-      icon="cloud-alert"
-      ref={restoreOnDismiss}
-      tone="warning"
-    >
+    <Notice className="py-3" icon="cloud-alert" tone="warning">
       <HStack align="start" gap={2} justify="between" wrap={false}>
         <Text>{t("ui.refreshNotice.message")}</Text>
         <div className="contents @sm:hidden">

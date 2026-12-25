@@ -17,10 +17,6 @@ type Props = {
   onPin: (id: string, name: string) => void;
   /** 固定タグの固定を外す操作。 */
   onUnpin: (id: string, name: string) => void;
-  /** 固定・解除ボタンの要素が mount・unmount されたときに呼ぶ関数。 */
-  onPinButtonRef?:
-    | ((id: string, element: HTMLButtonElement | null) => void)
-    | undefined;
 };
 
 /** タグの固定・解除を行うボタン。 */
@@ -30,7 +26,6 @@ export const TagPinButton = ({
   pinned,
   onPin,
   onUnpin,
-  onPinButtonRef,
 }: Props): ReactNode => {
   const t = useTranslate();
   const { isUpdating, pendingTagId } = useContext(TagPinContext);
@@ -47,13 +42,6 @@ export const TagPinButton = ({
     ? t("tagManager.unpinTag", { name })
     : t("tagManager.pinTag", { name });
 
-  const pinButtonRef =
-    onPinButtonRef === undefined
-      ? undefined
-      : (element: HTMLButtonElement | null): void => {
-          onPinButtonRef(id, element);
-        };
-
   const togglePin = (): void => {
     if (pinned) onUnpin(id, name);
     else onPin(id, name);
@@ -66,7 +54,6 @@ export const TagPinButton = ({
       isDisabled={isDisabled}
       isPending={isPinPending}
       pendingLabel={pendingLabel}
-      ref={pinButtonRef}
       onPress={togglePin}
     >
       <Icon name={pinIcon} size="sm" />

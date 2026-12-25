@@ -25,7 +25,6 @@ export const ImageFieldStatus = ({
     canRemove,
     isDisabled,
     describedBy,
-    trigger,
     onChoose,
     onRemove,
   },
@@ -42,7 +41,6 @@ export const ImageFieldStatus = ({
     {children}
     <HStack className="justify-center" gap={2}>
       <Button
-        ref={trigger}
         tone="secondary"
         size="sm"
         aria-label={chooseName}

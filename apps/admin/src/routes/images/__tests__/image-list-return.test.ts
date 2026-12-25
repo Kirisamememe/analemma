@@ -119,9 +119,6 @@ test("画像一覧を裏で更新できなくても、画像を残してその�
       screen.queryByText("最新のコンテンツを取得できませんでした"),
     ).toBeNull();
   });
-  expect(document.activeElement).toBe(
-    screen.getByRole("link", { name: /山の朝/v }),
-  );
 }, 15_000);
 
 test("セッション確認中も保存済みの一覧を表示し、失効の応答が届いたら消す", async () => {

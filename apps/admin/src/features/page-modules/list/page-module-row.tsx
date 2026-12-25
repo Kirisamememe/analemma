@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import type { ReactNode } from "react";
 
 import { HStack, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
@@ -31,8 +31,6 @@ type Props = {
   kindLabel: string;
   /** 編集の画面を開く関数。 */
   onEdit: (id: string) => void;
-  /** 編集ボタンの要素(focus を戻すときに使う)。 */
-  editRef?: Ref<HTMLButtonElement> | undefined;
 };
 
 /** ページモジュールの一覧の1行(タイトル・公開状態・slug・種類・更新日時と、操作)。 */
@@ -40,7 +38,6 @@ export const PageModuleRow = ({
   page,
   kindLabel,
   onEdit,
-  editRef,
 }: Props): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();
@@ -97,7 +94,6 @@ export const PageModuleRow = ({
           onPress={() => {
             onEdit(page.id);
           }}
-          ref={editRef}
           size="sm"
         >
           {t("pageModules.edit")}

@@ -36,11 +36,7 @@ export const ImageUploads = ({ imageHref, manageHref }: Props): ReactNode => {
 
   useUploadConversions({ uploads: dialog.uploads, onSettled: dialog.settle });
 
-  const {
-    attach,
-    attachPanel,
-    focus: { addButton },
-  } = dialog;
+  const { attach, attachPanel, addButton } = dialog;
 
   const dropPage =
     dialog.isDragging && !dialog.isOpen ? dialog.page : undefined;

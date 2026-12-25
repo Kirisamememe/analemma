@@ -15,7 +15,6 @@ const meta = {
   args: {
     upload: image,
     retry: () => {},
-    restore: () => {},
     imageHref: (id) => `/images/${id}`,
   },
 } satisfies Meta<typeof UploadImageStatus>;

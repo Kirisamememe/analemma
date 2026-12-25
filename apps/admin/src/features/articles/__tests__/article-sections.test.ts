@@ -369,7 +369,7 @@ test("記事・下書き・タグの取得に失敗したら、それぞれの�
   await screen.findByRole("button", { name: "海" });
 });
 
-test("最後の下書きを非公開として保存すると、棚が閉じて「すべて」チップへ focus を移す", async () => {
+test("最後の下書きを非公開として保存すると、棚が閉じる", async () => {
   const user = userEvent.setup();
 
   renderApp({ path: "/articles", routes: createServer().routes });
@@ -381,11 +381,7 @@ test("最後の下書きを非公開として保存すると、棚が閉じて�
   );
 
   await screen.findByText("「Idea」を非公開として保存しました。");
-  const all = screen.getByRole("button", { name: "すべて" });
-
-  await waitFor(() => {
-    expect(document.activeElement === all).toBe(true);
-  });
+  expect(screen.queryByRole("heading", { name: "下書き" })).toBeNull();
 });
 
 test("記事が0件で未絞り込みのときは、タグ欄も絞り込み・並び順の欄も隠す", async () => {

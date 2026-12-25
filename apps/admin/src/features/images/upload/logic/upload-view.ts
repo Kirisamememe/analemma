@@ -56,18 +56,3 @@ export const retryAction = ({
     ? "pending"
     : "none";
 };
-
-/** 送り直しが済んだ画像の行で、focus を引き継ぐ先(まだ済んでいなければ無し)。 */
-export const focusAfterRetry = ({
-  status,
-  imageId,
-}: Pick<ImageUpload, "status" | "imageId">):
-  | "result"
-  | "add-button"
-  | undefined => {
-  if (status === "waiting" || status === "sending" || status === "replacing") {
-    return undefined;
-  }
-
-  return imageId === undefined ? "add-button" : "result";
-};

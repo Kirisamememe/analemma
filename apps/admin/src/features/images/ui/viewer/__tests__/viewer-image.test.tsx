@@ -41,13 +41,9 @@ describe("ViewerImage", () => {
     expect(screen.getByRole("alert").textContent).toContain(
       "まだ読み込めません",
     );
-    const retry = screen.getByRole("button", { name: "もう一度試す" });
-    retry.focus();
-    fireEvent.click(retry);
+    fireEvent.click(screen.getByRole("button", { name: "もう一度試す" }));
     fireEvent.load(screen.getByAltText("山並み"));
     expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.queryByRole("status")).toBeNull();
-
-    expect(document.activeElement).toBe(screen.getByAltText("山並み"));
   });
 });

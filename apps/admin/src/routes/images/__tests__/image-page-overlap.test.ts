@@ -66,9 +66,6 @@ test("別のタブでタイトルとタグが変わり、後のページにも�
   expect(links).toHaveLength(52);
   expect(links.at(-1)).toBe(renamed);
   expect(renamed).toBe(image);
-  expect(document.activeElement).toBe(
-    within(list).getByRole("link", { name: /A50$/v }),
-  );
   expect(screen.queryByRole("button", { name: "さらに読み込む" })).toBeNull();
   const mountain = within(list).getByRole("link", { name: /A07$/v });
   await user.click(screen.getByRole("button", { name: tag.name }));

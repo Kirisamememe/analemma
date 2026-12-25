@@ -11,11 +11,10 @@ export const ImageRadio = ({
   disabled,
   name,
   id,
-  ref,
   onChange,
 }: Pick<
   ComponentProps<"input">,
-  "checked" | "disabled" | "id" | "name" | "ref" | "onChange"
+  "checked" | "disabled" | "id" | "name" | "onChange"
 >): ReactNode => (
   <>
     <VisuallyHidden>
@@ -24,7 +23,6 @@ export const ImageRadio = ({
         disabled={disabled}
         id={id}
         name={name}
-        ref={ref}
         type="radio"
         onChange={onChange}
       />

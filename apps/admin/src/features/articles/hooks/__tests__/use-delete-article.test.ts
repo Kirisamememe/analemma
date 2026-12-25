@@ -46,7 +46,7 @@ const useHarness = ({ id, status, isOpen = true, onClose = noop }: Target) => {
   });
 
   const deleting = useDeleteArticle({
-    deletion: { id, title: "Target", status, onBeforeRemove: noop },
+    deletion: { id, title: "Target", status },
     isOpen,
     onClose,
   });

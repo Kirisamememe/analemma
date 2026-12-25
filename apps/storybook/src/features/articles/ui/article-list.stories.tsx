@@ -266,8 +266,8 @@ const Library = ({
         hrefOf={hrefOf}
         pinnedTagIds={PINNED}
         filtered={selected.length > 0}
-        onDelete={({ id, title, status }, onBeforeRemove) => {
-          setDeletion({ id, title, status, onBeforeRemove });
+        onDelete={({ id, title, status }) => {
+          setDeletion({ id, title, status });
           setIsDeleteOpen(true);
         }}
         onShowAll={() => {

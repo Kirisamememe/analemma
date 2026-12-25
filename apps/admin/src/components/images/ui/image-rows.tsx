@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import type { ReactNode } from "react";
 
 import { HStack } from "@analemma/ui/layout";
 
@@ -8,8 +8,6 @@ type Props = {
   busy?: boolean | undefined;
   /** 一覧のアクセシブルな名前。 */
   label: string;
-  /** 一覧の要素。 */
-  listRef?: Ref<HTMLUListElement>;
   /** 並べるタイル(`ImageTile`)。 */
   children: ReactNode;
 };
@@ -18,7 +16,6 @@ type Props = {
 export const ImageRows = ({
   busy = false,
   label,
-  listRef,
   children,
 }: Props): ReactNode => (
   <HStack
@@ -28,7 +25,6 @@ export const ImageRows = ({
     as="ul"
     className={["gap-x-3 gap-y-6", "after:grow-999"]}
     gap={0}
-    ref={listRef}
   >
     {children}
   </HStack>

@@ -1,4 +1,4 @@
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { VStack } from "@analemma/ui/layout";
 import { Announcement } from "@analemma/ui/patterns";
@@ -21,17 +21,6 @@ import { useTranslate } from "@/i18n/use-translate";
 import { tagsQueryKey, loadTags } from "@/queries/tags-query";
 
 type ToggleKind = "pin" | "unpin";
-
-type PendingToggle = {
-  /** 固定か解除か。 */
-  readonly kind: ToggleKind;
-  /** 送信中のタグの ID。 */
-  readonly id: string;
-  /** 送信中のタグの名前。 */
-  readonly name: string;
-};
-
-type ToggleTarget = Pick<PendingToggle, "kind" | "id">;
 
 type ToggleAnnouncement = {
   /** 固定か解除か。 */
@@ -60,53 +49,7 @@ export const TagManager = (): ReactNode => {
 
   const [announcement, setAnnouncement] = useState<ToggleAnnouncement>();
 
-  const pendingToggle = useRef<PendingToggle | null>(null);
-  const focusAfterToggle = useRef<ToggleTarget | null>(null);
-  const focusAfterRollback = useRef<ToggleTarget | null>(null);
-  const movedElement = useRef<HTMLElement | null>(null);
-  const addButton = useRef<HTMLButtonElement>(null);
-
-  const { pending, isUpdating, pin, unpin, reorder } = useTagPin({
-    onToggleSucceeded: (kind, id) => {
-      if (
-        pendingToggle.current?.kind !== kind ||
-        pendingToggle.current.id !== id
-      ) {
-        return;
-      }
-
-      const { name } = pendingToggle.current;
-      pendingToggle.current = null;
-      movedElement.current = null;
-      setAnnouncement((previous) => ({
-        kind,
-        name,
-        revision: (previous?.revision ?? 0) + 1,
-      }));
-    },
-    onToggleFailed: (kind, id) => {
-      if (
-        pendingToggle.current?.kind === kind &&
-        pendingToggle.current.id === id
-      ) {
-        pendingToggle.current = null;
-      }
-
-      if (
-        focusAfterToggle.current?.kind === kind &&
-        focusAfterToggle.current.id === id
-      ) {
-        focusAfterToggle.current = null;
-      }
-
-      const target = movedElement.current;
-      movedElement.current = null;
-
-      if (target?.contains(document.activeElement) === true) {
-        focusAfterRollback.current = { kind, id };
-      }
-    },
-  });
+  const { pending, isUpdating, pin, unpin, reorder } = useTagPin();
 
   const open = (next: TagEdit): void => {
     setEdit(next);
@@ -114,91 +57,23 @@ export const TagManager = (): ReactNode => {
     setVisit((previous) => previous + 1);
   };
 
-  const startToggle = (next: PendingToggle): void => {
-    pendingToggle.current = next;
-    focusAfterToggle.current = { kind: next.kind, id: next.id };
-    focusAfterRollback.current = null;
-    movedElement.current = null;
+  const announce = (kind: ToggleKind, name: string): void => {
+    setAnnouncement((previous) => ({
+      kind,
+      name,
+      revision: (previous?.revision ?? 0) + 1,
+    }));
   };
 
   const handlePin = (id: string, name: string): void => {
     pin(id, () => {
-      startToggle({ kind: "pin", id, name });
+      announce("pin", name);
     });
   };
 
   const handleUnpin = (id: string, name: string): void => {
     unpin(id, () => {
-      startToggle({ kind: "unpin", id, name }); // TODO: コレクション条件で使われていれば外せず知らせる
-    });
-  };
-
-  const handlePinnedRef = (
-    id: string,
-    element: HTMLButtonElement | null,
-  ): void => {
-    if (element === null || !element.isConnected) return;
-
-    const isPinTarget =
-      focusAfterToggle.current?.kind === "pin" &&
-      focusAfterToggle.current.id === id;
-
-    const isUnpinRollback =
-      focusAfterRollback.current?.kind === "unpin" &&
-      focusAfterRollback.current.id === id;
-
-    if (!isPinTarget && !isUnpinRollback) return;
-
-    if (isPinTarget) focusAfterToggle.current = null;
-    else focusAfterRollback.current = null;
-
-    queueMicrotask(() => {
-      const row = element.closest('[role="row"]');
-      const target = row instanceof HTMLElement ? row : element;
-
-      if (isPinTarget) movedElement.current = target;
-
-      if (target.isConnected) target.focus();
-    });
-  };
-
-  const handleRegularPinRef = (
-    id: string,
-    element: HTMLButtonElement | null,
-  ): void => {
-    if (element === null || !element.isConnected) return;
-
-    const isUnpinTarget =
-      focusAfterToggle.current?.kind === "unpin" &&
-      focusAfterToggle.current.id === id;
-
-    const isPinRollback =
-      focusAfterRollback.current?.kind === "pin" &&
-      focusAfterRollback.current.id === id;
-
-    if (!isUnpinTarget && !isPinRollback) return;
-
-    if (isUnpinTarget) focusAfterToggle.current = null;
-    else focusAfterRollback.current = null;
-
-    queueMicrotask(() => {
-      if (!element.isConnected) return;
-
-      if (isUnpinTarget) {
-        movedElement.current = element;
-        element.focus();
-
-        return;
-      }
-
-      if (!element.disabled) {
-        element.focus();
-        return;
-      }
-
-      requestAnimationFrame(() => {
-        if (element.isConnected && !element.disabled) element.focus();
-      });
+      announce("unpin", name); // TODO: コレクション条件で使われていれば外せず知らせる
     });
   };
 
@@ -228,14 +103,8 @@ export const TagManager = (): ReactNode => {
         <Announcement revision={announcement?.revision ?? 0}>
           {toggleNotice}
         </Announcement>
-        <RefreshFailureNotice
-          keys={QUERY_KEYS}
-          onRestoreFocus={() => {
-            addButton.current?.focus();
-          }}
-        />
+        <RefreshFailureNotice keys={QUERY_KEYS} />
         <DashedButton
-          ref={addButton}
           onPress={() => {
             open({ kind: "create", name: "" });
           }}
@@ -262,8 +131,6 @@ export const TagManager = (): ReactNode => {
                   isPinDisabled={isUpdating}
                   onEdit={open}
                   onPin={handlePin}
-                  onPinnedRef={handlePinnedRef}
-                  onRegularPinRef={handleRegularPinRef}
                   onReorder={reorder}
                   onUnpin={handleUnpin}
                   tags={displayed}

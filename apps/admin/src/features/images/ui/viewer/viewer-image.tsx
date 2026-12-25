@@ -1,4 +1,4 @@
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { HStack, Overlay } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
@@ -49,30 +49,10 @@ export const ViewerImage = ({
   >("loading");
 
   const [attempt, setAttempt] = useState(0);
-  const retrySource = useRef<Element | null>(null);
   const isLoaded = status === "loaded";
   const hasFailed = status === "failed" || status === "retrying";
 
-  const focusAfterRetry = (image: HTMLImageElement | null): void => {
-    const source = retrySource.current;
-
-    if (image === null || status !== "loaded" || source === null) return;
-
-    retrySource.current = null;
-
-    if (
-      document.activeElement === source ||
-      (document.activeElement === document.body && !source.isConnected)
-    ) {
-      image.focus();
-    }
-  };
-
   const retry = (): void => {
-    retrySource.current =
-      document.activeElement instanceof HTMLButtonElement
-        ? document.activeElement
-        : null;
     setStatus("retrying");
     setAttempt((count) => count + 1);
   };
@@ -107,8 +87,6 @@ export const ViewerImage = ({
           setStatus("loaded");
           onSettled?.();
         }}
-        ref={focusAfterRetry}
-        tabIndex={-1}
         sizes="(min-width: 64rem) calc(100vw - 25rem), 100vw"
         src={smallest.url}
         srcSet={toSrcSet(images)}

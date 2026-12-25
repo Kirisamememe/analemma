@@ -1,18 +1,16 @@
-import { type ReactNode, type Ref, type RefObject, useState } from "react";
+import { type ReactNode, type Ref, useState } from "react";
 
 import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
 import { type ImageFilterActions, ImageFilters } from "./filters/image-filters";
 import { isImageFiltered } from "./filters/logic/image-filter";
-import { useImagePageFocus } from "./hooks/use-image-page-focus";
 import { ConversionWatch } from "./list/conversion-watch";
 import { GalleryImage } from "./list/gallery-image";
 import type { GalleryOptions } from "./list/gallery-options";
 import { MoreImages } from "./list/more-images";
 import {
   isInScope,
-  lastPageIndex,
   matchesStatus,
   pagesInScope,
   previewImagesPage,
@@ -55,8 +53,6 @@ type Props = GalleryOptions & {
   scope?: ImageScope;
   /** 絞り込んでいない一覧が空のときの案内。 */
   emptyMessage?: EmptyMessage | undefined;
-  /** 選べる画像が無いときの focus の戻り先。 */
-  fallbackFocus?: RefObject<HTMLButtonElement | null>;
   /** 一覧の上に置く絞り込みの帯の操作。 */
   filter?: ImageFilterActions | undefined;
   /** 帯と一覧を囲む要素の参照。 */
@@ -72,7 +68,6 @@ export const ImagesSection = ({
   options,
   scope = WHOLE_LIBRARY,
   emptyMessage,
-  fallbackFocus,
   filter,
   rootRef,
   imageHref,
@@ -95,12 +90,6 @@ export const ImagesSection = ({
     },
     next: ({ nextCursor }) => nextCursor ?? undefined,
   });
-
-  const { rememberFocus, focusResult, focusList, focusFirst } =
-    useImagePageFocus(
-      fallbackFocus,
-      query._tag === "Loaded" && query.isPreview === true,
-    );
 
   const [listReady, setListReady] = useState(false);
 
@@ -134,10 +123,7 @@ export const ImagesSection = ({
           isRetrying={query.isRetrying}
           layout="inline"
           level={2}
-          onRetry={() => {
-            rememberFocus(0);
-            query.retry();
-          }}
+          onRetry={query.retry}
           title={t("images.loadFailed")}
         />
       </VStack>
@@ -146,31 +132,16 @@ export const ImagesSection = ({
 
   const pages = uniqueImagePages(query.pages);
 
-  const canRemove =
-    scope.excludesUnpublished === true || options?.statuses !== undefined;
-
-  const rememberRemoval = (tile: HTMLLIElement | null) => {
-    if (tile === null) return;
-
-    return () => {
-      if (tile.contains(document.activeElement)) rememberFocus(0);
-    };
-  };
-
-  const tiles = pages.flatMap(({ images }, pageIndex) =>
+  const tiles = pages.flatMap(({ images }) =>
     images
       .filter(
         (image) =>
           isInScope(image, scope) && matchesStatus(image, options?.statuses),
       )
-      .map((image, index) => (
+      .map((image) => (
         <GalleryImage
           key={image.id}
-          ref={canRemove ? rememberRemoval : undefined}
           image={image}
-          first={index === 0}
-          pageIndex={pageIndex}
-          onFirstLink={focusResult}
           imageHref={imageHref}
           renderChoice={renderChoice}
           singleChoice={singleChoice}
@@ -200,9 +171,6 @@ export const ImagesSection = ({
         )
       }
       description={clearFilters === undefined ? empties.description : undefined}
-      focusRef={(element) => {
-        focusResult(0, element);
-      }}
       icon="image"
       title={
         clearFilters === undefined ? empties.title : t("imageFilter.empty")
@@ -210,31 +178,17 @@ export const ImagesSection = ({
     />
   ) : (
     <>
-      <ImageRows
-        busy={query.isPreview}
-        label={t("images.title")}
-        listRef={(list) => {
-          focusList(list, lastPageIndex(pages, query.next._tag !== "None"));
-        }}
-      >
+      <ImageRows busy={query.isPreview} label={t("images.title")}>
         {tiles}
       </ImageRows>
-      <MoreImages
-        next={query.next}
-        retryRef={(button) => {
-          focusResult(pages.length, button);
-        }}
-        onLoad={() => {
-          rememberFocus(pages.length);
-        }}
-      />
+      <MoreImages next={query.next} />
     </>
   );
 
   return (
     <VStack gap={4} ref={rootRef}>
       {band}
-      <RefreshFailureNotice keys={QUERY_KEYS} onRestoreFocus={focusFirst} />
+      <RefreshFailureNotice keys={QUERY_KEYS} />
       <VStack gap={8}>
         {query.isPreview !== true && <ConversionWatch pages={pages} />}
         {content}

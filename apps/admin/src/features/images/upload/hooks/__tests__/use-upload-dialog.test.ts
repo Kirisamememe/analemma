@@ -131,7 +131,7 @@ test("追加できなかった画像があれば完了の前に確かめ、戻�
     expect(result.current.metadata.isSaving).toBe(true);
   });
   act(() => {
-    result.current.focus.retry(2);
+    result.current.retry(2);
   });
   expect(result.current.uploads.find(({ id }) => id === 2)?.status).toBe(
     "failed",

@@ -27,6 +27,8 @@ type Request = {
   readonly id: number;
   /** 送信する変更。 */
   readonly change: PendingTagChange;
+  /** 成功し、一覧の取り直しが終わった後に呼ぶ関数。 */
+  readonly onSucceeded?: (() => void) | undefined;
 };
 
 const sendPinChange = (api: ApiClient, change: PendingTagChange) => {
@@ -40,15 +42,8 @@ const sendPinChange = (api: ApiClient, change: PendingTagChange) => {
   }
 };
 
-type UseTagPinOptions = {
-  /** タグの固定・解除が server で成功し、一覧の取り直しが終わった後に呼ぶ関数。 */
-  readonly onToggleSucceeded?: (kind: "pin" | "unpin", id: string) => void;
-  /** タグの固定・解除が失敗し、仮の表示を戻す直前に呼ぶ関数。 */
-  readonly onToggleFailed?: (kind: "pin" | "unpin", id: string) => void;
-};
-
 /** タグの固定・解除と固定タグの並べ替えを送信し、仮の表示状態を管理する。 */
-export const useTagPin = (options?: UseTagPinOptions) => {
+export const useTagPin = () => {
   const t = useTranslate();
   const { api } = useAppContext();
   const cache = useApiCache();
@@ -64,21 +59,14 @@ export const useTagPin = (options?: UseTagPinOptions) => {
 
   const { mutate, isPending } = useApiMutation({
     send: async ({ change }: Request) => sendPinChange(api, change),
-    onSuccess: async (result, { id, change }) => {
+    onSuccess: async (result, { id, onSucceeded }) => {
       await refreshTags(cache);
       finish(id);
 
       if (result._tag === "Succeeded") {
         setPending(undefined);
-
-        if (change.kind !== "reorder") {
-          options?.onToggleSucceeded?.(change.kind, change.id);
-        }
+        onSucceeded?.();
       } else {
-        if (change.kind !== "reorder") {
-          options?.onToggleFailed?.(change.kind, change.id);
-        }
-
         runTransition(() => {
           setPending(undefined);
         });
@@ -92,11 +80,6 @@ export const useTagPin = (options?: UseTagPinOptions) => {
     onError: ({ id, change }) => {
       void refreshTags(cache);
       finish(id);
-
-      if (change.kind !== "reorder") {
-        options?.onToggleFailed?.(change.kind, change.id);
-      }
-
       runTransition(() => {
         setPending(undefined);
       });
@@ -112,10 +95,9 @@ export const useTagPin = (options?: UseTagPinOptions) => {
     },
   });
 
-  const start = (change: PendingTagChange, onStart?: () => void): void => {
+  const start = (change: PendingTagChange, onSucceeded?: () => void): void => {
     if (activeId.current !== null) return;
 
-    onStart?.();
     toast.close(FAILURE_TOAST_ID);
     nextId.current += 1;
     const id = nextId.current;
@@ -129,17 +111,17 @@ export const useTagPin = (options?: UseTagPinOptions) => {
       });
     }
 
-    mutate({ id, change });
+    mutate({ id, change, onSucceeded });
   };
 
   return {
     pending,
     isUpdating: isPending,
-    pin: (id: string, onStart?: () => void) => {
-      start({ kind: "pin", id }, onStart);
+    pin: (id: string, onSucceeded?: () => void) => {
+      start({ kind: "pin", id }, onSucceeded);
     },
-    unpin: (id: string, onStart?: () => void) => {
-      start({ kind: "unpin", id }, onStart);
+    unpin: (id: string, onSucceeded?: () => void) => {
+      start({ kind: "unpin", id }, onSucceeded);
     },
     reorder: (tagIds: readonly string[]) => {
       start({ kind: "reorder", tagIds });

@@ -1,4 +1,4 @@
-import { type ReactNode, useRef } from "react";
+import type { ReactNode } from "react";
 
 import { VStack } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
@@ -35,8 +35,6 @@ type Props = {
 export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
-  const createButton = useRef<HTMLButtonElement>(null);
-  const firstRowEdit = useRef<HTMLButtonElement>(null);
 
   const pageModules = useApiQuery({
     key: PAGE_MODULES_QUERY_KEY,
@@ -98,10 +96,9 @@ export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
 
     return (
       <ActionList>
-        {rows.map((page, index) => (
+        {rows.map((page) => (
           <PageModuleRow
             key={page.id}
-            editRef={index === 0 ? firstRowEdit : undefined}
             kindLabel={labels.get(page.kind) ?? page.kind}
             onEdit={onEdit}
             page={page}
@@ -113,19 +110,12 @@ export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
 
   return (
     <VStack gap={6}>
-      <DashedButton ref={createButton} onPress={onCreate}>
+      <DashedButton onPress={onCreate}>
         <Icon name="plus" />
         {t("pageModules.create")}
       </DashedButton>
       <VStack gap={4}>
-        {showsPages && (
-          <RefreshFailureNotice
-            keys={QUERY_KEYS}
-            onRestoreFocus={() => {
-              (firstRowEdit.current ?? createButton.current)?.focus();
-            }}
-          />
-        )}
+        {showsPages && <RefreshFailureNotice keys={QUERY_KEYS} />}
         {content()}
       </VStack>
     </VStack>
