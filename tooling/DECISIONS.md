@@ -129,7 +129,7 @@ feature が使う外のライブラリは `src/i18n/`・`src/api/`・`src/local-
 ライブラリを差し替えるときに調べて直す場所を限るため、feature に渡す形は今使うものに絞る。
 差し替えへの備えは、抽象化の層を増やさず、依存する場所を限ることで担保する。
 
-`eslint/no-restricted-imports` の否定の pattern で、`@analemma/contract`・`@analemma/ui`・管理画面内の相対パスと `@/`・`react` を通す。`!react` は `@storybook/react` のように最後の path segment が `react` の import にも一致するので、`*/**/react` でその例外を取り消す。
+`eslint/no-restricted-imports` の否定の pattern で、自作の package(`@analemma/`)・管理画面内の相対パスと `@/`・`react` を通す。自作の package は、サブパスも含めて `!@analemma/**` の1つで通す。止めたいのは外のライブラリだけで(`apps/admin/DECISIONS.md` の「features の依存」)、1つずつ挙げると、package を足すたびに一覧を直す必要があり、直し忘れると、新しい package を使うコードを features に置けない。宣言していない package は、isolated linker が止める(直下の `DECISIONS.md` の「依存の入れ方」)。自作の package が中で使う外のライブラリ(`@codemirror/view` など)は、features からは止まる。`!react` は `@storybook/react` のように最後の path segment が `react` の import にも一致するので、`*/**/react` でその例外を取り消す。
 既存のルールで書けるので、自作のルールは足さない。
 features の import には、この pattern を使う。React Aria Components・lucide-react・tailwind-variants・Node・Bun の import も `**` が止めるため、同じ import への診断は1件で済む。
 テストと story は、描画や作り物の server の組み立てに外のライブラリを使える。
@@ -326,7 +326,7 @@ GitHub Actions の workflow を、`.github/workflows/` に2つ置く。job の�
 
 `bun run review`(`tooling/review/review.ts`)が、1つの観点のレビューを1回流す。進め方と理由は、直下の `DECISIONS.md` の「ブランチとレビュー」にある。
 
-- **prompt**:`tooling/review/prompts/` に、観点ごとのファイル(見る範囲・見ない範囲・重要度の基準)と、どの観点にも共通の `common.md`(読み取り専用や根拠の明示などの最小ルールと出力の形)を置く。スクリプトは、読むものの場所と「割り切ったこと」を添えて組み立て、出力の形を最後に置く。prompt を Markdown にするのは、コードの文字列より読み書きしやすく、用語集の検査にも掛かるため。ランタイムの実害や再現経路を求める基準を `common.md` に置くと、`architecture` 等の設計・配置の歪みまで「今は動くから実害無し」として抑え込まれるため、重要度の基準とエッジケースの扱いは観点ごとに分ける。また、`architecture.md` では違和感や不自然な依存に対して表面的な対症療法を安易に提案させず、状態設計や責務配置といった根本的な設計の合理性から問題を問い直させる。
+- **prompt**:`tooling/review/prompts/` に、観点ごとのファイル(見る範囲・見ない範囲・重要度の基準)と、どの観点にも共通の `common.md`(読み取り専用や根拠の明示などの最小ルールと出力の形)を置く。スクリプトは、読むものの場所と「割り切ったこと」を添えて組み立て、出力の形を最後に置く。prompt を Markdown にするのは、コードの文字列より読み書きしやすく、用語集の検査にも掛かるため。ランタイムの実害や再現経路を求める基準を `common.md` に置くと、`architecture` 等の設計・配置の歪みまで「今は動くから実害無し」として抑え込まれるため、重要度の基準とエッジケースの扱いは観点ごとに分ける。また、`architecture.md` では違和感や不自然な依存に対して表面的な対症療法を安易に提案させず、状態設計や責務配置といった根本的な設計の合理性から問題を問い直させる。lint のルールや `DECISIONS.md` に従うためだけの置き場所や受け渡しを見つけたときは、ルールの側を疑わせる。レビューがルールを前提にすると、ルールが古くなって生まれた配置の歪みを、ルールどおりとして見逃すため。
 - **レビューさせる中身**:レビューするコミットの中身を、`git archive` で一時フォルダに書き出し、そこを外の CLI の作業フォルダにする。作業ツリーの状態(コミットしていない変更や、別のブランチを checkout した worktree)に左右されず、どの worktree から流しても、同じものを見せられる。コミットしない手元のファイル(`AGENTS.local.md`・`.private/`)も見せない。
 - **差分とコミットのメッセージ**:書き出した中身には git の履歴が無いので、差分(`git diff base...head`)とコミットのメッセージを、別のファイルにして渡す。Cursor の ask モードは shell を使えないので、どのみち差分はファイルで渡す必要がある。
 - **割り切ったこと**:レビューするコミットの全 `DECISIONS.md` から「## 割り切ったこと」の節を集め、prompt に書き込む。ファイルの場所を渡すだけより、確実に読ませられる。コードのブロックの中の、見出しの形の行では区切らない。

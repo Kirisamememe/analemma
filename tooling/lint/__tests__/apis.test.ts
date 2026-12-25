@@ -247,6 +247,7 @@ describe("feature の import", () => {
     { app: "admin", file: "dependencies.ts", lines: [1, 2, 4] },
     { app: "admin", file: "react-libraries.ts", lines: [1, 2, 3, 5, 6] },
     { app: "admin", file: "ui-libraries.ts", lines: [1, 2, 3, 4] },
+    { app: "admin", file: "markdown-libraries.ts", lines: [1, 2, 3] },
     {
       app: "server",
       file: "external-imports.ts",
@@ -277,6 +278,13 @@ describe("feature の import", () => {
       ).toEqual([...lines]);
     },
   );
+  test("管理画面の feature での、自作の package とそのサブパスの import を通すこと", () => {
+    const { diagnostics } = lintFixture(
+      "valid/apps/admin/src/features/dependencies/own-packages.ts",
+    );
+
+    expect(diagnostics).toEqual([]);
+  });
   test("queries/ の外で Drizzle の型を書く import() に診断を出すこと", () => {
     const result = lintFixture(
       "invalid/apps/server/src/features/dependencies/misplaced.query.ts",

@@ -259,8 +259,9 @@ effect を使う hook の表は、次のとおり。
 
 ## features の依存
 
-features のビジネスロジックを外のライブラリから独立させるため、features の外部依存を減らす(ユーザーが決めた)。ライブラリを差し替えるときに調べて直す場所を限るために、外のライブラリへの依存を `src/i18n/`・`src/api/`・`src/local-store/` に集める。差し替えへの備えは、抽象化の層を増やすのではなく、依存の場所を限ることで担保する。
+features の重要な業務部品に、要らない外部依存を持ち込まない(ユーザーが決めた)。外部依存は、外のライブラリを指す。自作の package(`@analemma/`)は外部依存に数えない(ユーザーが決めた)。ライブラリを差し替えるときに調べて直す場所を限るために、外のライブラリへの依存を `src/i18n/`・`src/api/`・`src/local-store/` に集める。差し替えへの備えは、抽象化の層を増やすのではなく、依存の場所を限ることで担保する。
 
+- 自作の package は、features から直に import する。lint は、package を1つずつ挙げずにまとめて通す(`tooling/DECISIONS.md` の「管理画面の feature の import」)。挙げた package だけを通すと、package を足したのに一覧を直し忘れたとき、業務のコードを `routes/` に置いて props で features に渡すことになり、置き場所と受け渡しが lint の都合で決まる。使える package は、管理画面の `package.json` に書いたものに限られる(直下の `DECISIONS.md` の「依存の入れ方」)。
 - features に渡すのは、今使う操作と値に絞る。ライブラリの型を返したり、名前を変えて出し直したりすると、呼び出し側もライブラリの型や振る舞いに依存するため。
 - query のキーと、server の API を呼ぶ操作の中身は features が持つ。複数の feature が使うもの(再認証と画像一覧の読み込み)は `src/queries/` に置く(「hook・純粋な関数・server の API を呼ぶ処理の置き場所」)。パスキーなど、feature 専用の hook を `src/api/` に置くと、feature のロジックを呼ぶために `src/api/` が features を import し、依存の向きが逆になる。`src/queries/reauthenticate.ts` は、認証器の型だけを `@/features/auth/webauthn` から `import type` する。型だけなので、実行時には features に依存しない。
 - `callApi` は呼び出し側が扱う code だけを `Failed` で返し、ほかの失敗は元の error を throw する。セッション切れを表す `UNAUTHORIZED` を query client に届け、ログインの画面への移動を query client に任せるため。
