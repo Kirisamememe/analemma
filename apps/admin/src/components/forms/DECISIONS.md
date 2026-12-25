@@ -55,7 +55,7 @@ blur で出る誤りと、送信時に受け取る誤りと、入力すると送
 - 誤りの欄を探して focus を移すのは、primitives の `focusFirstInvalidField`。誤りの欄の外枠に React Aria Components が付ける `data-invalid` を読むので、primitives に置く。欄の中の、Tab で届く要素(Select のボタン、日付の最初の欄など)に移し、Select の隠れた `select` や、数値の入力欄の増減のボタンには移さない。
 - TanStack Form の状態が変わってから、React が誤りを描き終えるのを待つため、次の描画の前(`requestAnimationFrame`)に探す。
 - scroll は、欄の外枠(ラベルから誤りの知らせまで)が見えるだけ動かす(`block: "nearest"`)。見えている欄では動かさない。focus を移すときの scroll は止める(`preventScroll`)。入力欄だけが見える位置で止まり、ラベルが画面の外に残るため。
-- 送ってから server が断った誤りは、`form.Form` の `serverErrors` に渡した store に `replace` で反映する。誤りが反映された直後に `ServerErrorFocus` が `focusFirstInvalidField` を呼び、最初の誤りの欄へ focus を移す。どう知らせるかは `apps/admin/DECISIONS.md` の「知らせの出し分け」。
+- 送ってから server が断った誤りは、`form.Form` の `serverErrors` に渡した store に `replace` で反映する。`form.Form` は、`onSubmit` が終わったときに誤りが残っていれば `focusFirstInvalidField` を呼び、最初の誤りの欄へ focus を移す。`onSubmit` は、`replace` を呼び終えるまで終わらせない(送信の Promise を待つ)。どう知らせるかは `apps/admin/DECISIONS.md` の「知らせの出し分け」。
 
 ## 送った後に始める検証
 
@@ -83,7 +83,7 @@ Dialog の名前の入力(パスキーの追加と名前の変更、トークン
 
 ## 再レンダリングの期待
 
-server が断った誤りを購読する `ServerErrorStore` は、場所ごとに listener を分けて持つ。誤りの反映・消去では、内容が変わった場所の入力欄と、誤りが新しく付いたときの `ServerErrorFocus` だけを再レンダリングし、フォーム全体や無関係な入力欄を再レンダリングしない(`__tests__/bound-form.test.tsx`・`hooks/__tests__/use-server-error-store.test.ts`)。`UncommittedInputStore` は React の state を持たず未確定入力の有無が変わったときだけ購読先へ通知するため、途中入力の開始・終了でフォーム全体や無関係な入力欄を再レンダリングしない。
+server が断った誤りを購読する `ServerErrorStore` は、場所ごとに listener を分けて持つ。誤りの反映・消去では、内容が変わった場所の入力欄だけを再レンダリングし、フォーム全体や無関係な入力欄を再レンダリングしない(`__tests__/bound-form.test.tsx`・`hooks/__tests__/use-server-error-store.test.ts`)。`UncommittedInputStore` は React の state を持たず未確定入力の有無が変わったときだけ購読先へ通知するため、途中入力の開始・終了でフォーム全体や無関係な入力欄を再レンダリングしない。
 
 ## 割り切ったこと
 
