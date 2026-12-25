@@ -1,32 +1,52 @@
-import type { ReactNode } from "react";
+import { parseDate, type CalendarDate } from "@internationalized/date";
+import { useMemo, type ReactNode } from "react";
+import { DateField as AriaDateField } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
+import { fieldRoot } from "@analemma/ui/primitives/form-fields/field-control";
 import { FieldDescription } from "@analemma/ui/primitives/form-fields/parts/field-description";
 import { FieldErrorMessage } from "@analemma/ui/primitives/form-fields/parts/field-error-message";
 import { FieldLabel } from "@analemma/ui/primitives/form-fields/parts/field-label";
 
-import { type DateInputProps, DateRoot } from "./date-root";
-import { DateSegments } from "./date-segments";
+import { DateInput } from "./date-input";
 import { useDateDraft } from "./hooks/use-date-draft";
 
-/** ラベル付きの日付の入力欄に渡す値。 */
-export type DateFieldProps = Omit<
-  DateInputProps,
-  "aria-label" | "isInvalid" | "isRequired" | "name"
-> & {
+/** 日付の入力欄に渡す値。 */
+export type DateFieldProps = {
   /** フォームのキー。 */
   name: string;
   /** ラベル。 */
   label: string;
+  /** 補足。 */
+  description?: string | undefined;
+  /** 最初に入れておく日付(`YYYY-MM-DD`)。 */
+  defaultValue?: string | undefined;
+  /** 呼び出し元で管理する日付。 */
+  value?: string | null | undefined;
   /** 入力が要ることを示す文言。 */
   requiredLabel?: string | undefined;
   /** 入力が任意であることを示す文言。 */
   optionalLabel?: string | undefined;
   /** 年・月・日が埋まっていないときに出す、誤りの知らせ。 */
   incompleteMessage: string;
-  /** 補足。 */
-  description?: string | undefined;
+  /** 無効か。 */
+  isDisabled?: boolean | undefined;
+  /** 読み取り専用か。 */
+  isReadOnly?: boolean | undefined;
+  /** 入力の検証に使う React Aria Components の指定。 */
+  validationBehavior?: "aria" | "native" | undefined;
+  /** 日付が変わったときに呼ぶ関数。 */
+  onChange?: ((value: string | null) => void) | undefined;
+  /** focus が外れたときに呼ぶ関数。 */
+  onBlur?: (() => void) | undefined;
+  /** 未確定の入力の有無が変わったときに呼ぶ関数。 */
+  onUncommittedChange?: ((uncommitted: boolean) => void) | undefined;
   /** 呼び出し元から渡す誤りの知らせ。 */
   errorMessage?: string | undefined;
+  /** 送る前に日付を確かめる関数。 */
+  validate?: ((value: string) => string | undefined) | undefined;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** ラベルと補足と誤りの知らせを持つ、日付の入力欄。 */
@@ -34,44 +54,62 @@ export const DateField = ({
   name,
   label,
   description,
-  errorMessage,
   defaultValue,
   value,
-  isDisabled,
   requiredLabel,
   optionalLabel,
   incompleteMessage,
-  isReadOnly,
-  onBlur,
-  onChange,
-  onUncommittedChange,
+  isDisabled = false,
+  isReadOnly = false,
   validationBehavior,
+  onChange,
+  onBlur,
+  onUncommittedChange,
+  errorMessage,
   validate,
   className,
 }: DateFieldProps): ReactNode => {
   const draft = useDateDraft({ value, onBlur, onChange });
 
+  const date = useMemo(
+    () => (value === undefined || value === null ? value : parseDate(value)),
+    [value],
+  );
+
+  const defaultDate = useMemo(
+    () => (defaultValue === undefined ? null : parseDate(defaultValue)),
+    [defaultValue],
+  );
+
   const message = draft.incomplete ? incompleteMessage : errorMessage;
+  const behavior = draft.incomplete ? "native" : validationBehavior;
+
+  const fieldState = {
+    ...(message === undefined ? {} : { isInvalid: true }),
+    ...(behavior === undefined ? {} : { validationBehavior: behavior }),
+    ...(date === undefined ? {} : { value: date }),
+  };
 
   return (
-    <DateRoot
-      className={className}
-      defaultValue={defaultValue}
-      incomplete={draft.incomplete}
+    <AriaDateField<CalendarDate>
+      className={fieldRoot({ className })}
+      defaultValue={defaultDate}
+      granularity="day"
+      hourCycle={24} // 言語を替えても、入力途中の値を作り直させない
       isDisabled={isDisabled}
-      isInvalid={message === undefined ? undefined : true}
       isReadOnly={isReadOnly}
       isRequired={requiredLabel !== undefined}
       name={name}
-      onChange={draft.onChange}
-      validate={validate}
-      validationBehavior={validationBehavior}
-      value={value}
+      onChange={(next) => {
+        draft.onChange(next?.toString() ?? null);
+      }}
+      validate={(next) => validate?.(next.toString())}
+      {...fieldState}
     >
       <FieldLabel optionalLabel={optionalLabel} requiredLabel={requiredLabel}>
         {label}
       </FieldLabel>
-      <DateSegments
+      <DateInput
         onBlur={draft.onBlur}
         onUncommittedChange={onUncommittedChange}
       />
@@ -79,6 +117,6 @@ export const DateField = ({
         <FieldDescription>{description}</FieldDescription>
       )}
       <FieldErrorMessage>{message}</FieldErrorMessage>
-    </DateRoot>
+    </AriaDateField>
   );
 };

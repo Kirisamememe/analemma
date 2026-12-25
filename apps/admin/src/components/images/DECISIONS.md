@@ -29,6 +29,7 @@ API のページ応答に同じ ID の画像が重複して含まれた場合で
 ## 見た目の部品
 
 - 画像の一覧の行(`ImageRows`)・タイル(`ImageTile`)・選択のマーク(`ImageRadio`)・選択中の表示(`ImageSelectionStatus`)・サムネイル(`ImageThumbnail`)は `ui/` に置く。文言と値は props で受け、訳と画像の状態は、呼ぶ側(`list/gallery-image.tsx` など)が渡す。
+- 画像を選ぶ radio とチェック欄(`ImageRadio`・`ImageCheckbox`)には、フォームの入力(`packages/ui` の `CheckboxInput` など)を使わない(ユーザーが決めた)。画像の上では、画像に重ねても見分けられるように色を変える必要があり、フォームの面に合わせた色では足りない。
 - タイルは、開くリンクか選ぶ label の枠(`ImageTile`)と、画像の枠とタイトルの中身(`ImageTileBody`)に分ける。押したときの動き(開く・選ぶ)を枠が、見せるものを中身が受け持つ。1つの部品に書くと、JSX の入れ子が、この場所の上限(5段)を超える。
 - 配信用の画像から `srcset`・`sizes`・枠の縦横比を作る関数は `logic/delivery-image.ts`。画像を大きく見せる画面と、ページモジュールの画像の欄(どちらも features)も使う。
 - 画像の上に重ねる短い文言(画像の一覧のタイルのタグ、ページモジュールの画像の項目の「非公開」などの状態)は、`MediaLabel`(`ui/media-label.tsx`)で、`scrim` の 80% の面に `on-media` の文字で描く(ユーザーが決めた)。画像の明るさによらず読める。`Badge` の色は面の上で選んだもので、画像の上では、明るい画像で文字が地に溶ける(`neutral` の `fg-muted` の文字は、白い画像の上で約 2.9:1)。

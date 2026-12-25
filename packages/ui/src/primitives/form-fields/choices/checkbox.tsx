@@ -1,61 +1,92 @@
 import type { ReactNode } from "react";
+import { CheckboxField } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
+import { fieldRoot } from "@analemma/ui/primitives/form-fields/field-control";
 import { FieldDescription } from "@analemma/ui/primitives/form-fields/parts/field-description";
 import { FieldErrorMessage } from "@analemma/ui/primitives/form-fields/parts/field-error-message";
+import { NecessityBadge } from "@analemma/ui/primitives/form-fields/parts/necessity-badge";
 
-import { CheckboxControl } from "./checkbox-control";
-import { type CheckboxInputProps, CheckboxRoot } from "./checkbox-root";
+import { CheckboxInput } from "./checkbox-input";
 
-/** ラベル付きの Checkbox に渡す値。 */
-export type CheckboxProps = Omit<
-  CheckboxInputProps,
-  "aria-label" | "isInvalid" | "isRequired" | "name"
-> & {
+/** Checkbox に渡す値。 */
+export type CheckboxProps = {
   /** フォームのキー。 */
   name: string;
-  /** ラベル。 */
+  /** 箱に添えるテキスト。 */
   label: string;
-  /** 入力が要ることを示す文言。 */
-  requiredLabel?: string | undefined;
   /** 補足。 */
   description?: string | undefined;
+  /** 最初からチェックしているか。 */
+  defaultSelected?: boolean | undefined;
+  /** 呼び出し元で管理するチェックの状態。 */
+  isSelected?: boolean | undefined;
+  /** 入力が要ることを示す文言。 */
+  requiredLabel?: string | undefined;
+  /** 無効か。 */
+  isDisabled?: boolean | undefined;
+  /** 読み取り専用か。 */
+  isReadOnly?: boolean | undefined;
+  /** 入力の検証に使う React Aria Components の指定。 */
+  validationBehavior?: "aria" | "native" | undefined;
+  /** チェックの状態が変わったときに呼ぶ関数。 */
+  onChange?: ((value: boolean) => void) | undefined;
+  /** focus が外れたときに呼ぶ関数。 */
+  onBlur?: (() => void) | undefined;
   /** 呼び出し元から渡す誤りの知らせ。 */
   errorMessage?: string | undefined;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
-/** ラベルと補足と誤りの知らせを持つ Checkbox。 */
+/** 補足と誤りの知らせを持つ Checkbox。 */
 export const Checkbox = ({
   name,
   label,
   description,
-  errorMessage,
-  defaultSelected,
+  defaultSelected = false,
   isSelected,
-  isDisabled,
-  isReadOnly,
   requiredLabel,
-  onBlur,
-  onChange,
+  isDisabled = false,
+  isReadOnly = false,
   validationBehavior,
+  onChange,
+  onBlur,
+  errorMessage,
   className,
-}: CheckboxProps): ReactNode => (
-  <CheckboxRoot
-    className={className}
-    isInvalid={errorMessage === undefined ? undefined : true}
-    name={name}
-    defaultSelected={defaultSelected}
-    isSelected={isSelected}
-    isDisabled={isDisabled}
-    isReadOnly={isReadOnly}
-    isRequired={requiredLabel !== undefined}
-    onBlur={onBlur}
-    onChange={onChange}
-    validationBehavior={validationBehavior}
-  >
-    <CheckboxControl label={label} requiredLabel={requiredLabel} />
-    {description !== undefined && (
-      <FieldDescription>{description}</FieldDescription>
-    )}
-    <FieldErrorMessage>{errorMessage}</FieldErrorMessage>
-  </CheckboxRoot>
-);
+}: CheckboxProps): ReactNode => {
+  const fieldState = {
+    ...(errorMessage === undefined ? {} : { isInvalid: true }),
+    ...(validationBehavior === undefined ? {} : { validationBehavior }),
+    ...(isSelected === undefined ? {} : { isSelected }),
+  };
+
+  return (
+    <CheckboxField
+      className={fieldRoot({ className })}
+      defaultSelected={defaultSelected}
+      isDisabled={isDisabled}
+      isReadOnly={isReadOnly}
+      isRequired={requiredLabel !== undefined}
+      name={name}
+      onBlur={() => {
+        onBlur?.();
+      }}
+      onChange={(selected) => {
+        onChange?.(selected);
+      }}
+      value="true"
+      {...fieldState}
+    >
+      <CheckboxInput label={label}>
+        {requiredLabel !== undefined && (
+          <NecessityBadge necessity="required">{requiredLabel}</NecessityBadge>
+        )}
+      </CheckboxInput>
+      {description !== undefined && (
+        <FieldDescription>{description}</FieldDescription>
+      )}
+      <FieldErrorMessage>{errorMessage}</FieldErrorMessage>
+    </CheckboxField>
+  );
+};

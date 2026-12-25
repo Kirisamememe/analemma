@@ -1,17 +1,13 @@
 import type { ReactNode } from "react";
-import { Group, NumberField as AriaNumberField } from "react-aria-components";
+import { NumberField as AriaNumberField } from "react-aria-components";
 
 import type { ClassName } from "@analemma/ui/merge";
-import {
-  fieldControl,
-  fieldRoot,
-} from "@analemma/ui/primitives/form-fields/field-control";
+import { fieldRoot } from "@analemma/ui/primitives/form-fields/field-control";
 import { FieldDescription } from "@analemma/ui/primitives/form-fields/parts/field-description";
 import { FieldErrorMessage } from "@analemma/ui/primitives/form-fields/parts/field-error-message";
 import { FieldLabel } from "@analemma/ui/primitives/form-fields/parts/field-label";
 
 import { NumberInput } from "./number-input";
-import { StepButton } from "./step-button";
 
 const FORMAT_OPTIONS: Intl.NumberFormatOptions = {
   maximumSignificantDigits: 17,
@@ -109,19 +105,10 @@ export const NumberField = ({
       <FieldLabel optionalLabel={optionalLabel} requiredLabel={requiredLabel}>
         {label}
       </FieldLabel>
-      <Group
-        className={fieldControl({
-          className:
-            "flex h-field items-stretch overflow-hidden focus-within:focus-ring",
-        })}
-      >
-        <NumberInput
-          committed={value}
-          onUncommittedChange={onUncommittedChange}
-        />
-        <StepButton slot="decrement" />
-        <StepButton slot="increment" />
-      </Group>
+      <NumberInput
+        committed={value}
+        onUncommittedChange={onUncommittedChange}
+      />
       {description !== undefined && (
         <FieldDescription>{description}</FieldDescription>
       )}
