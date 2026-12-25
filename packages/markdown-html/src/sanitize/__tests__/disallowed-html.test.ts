@@ -175,6 +175,94 @@ describe("許可していない属性", () => {
   });
 });
 
+describe("本文に書いていない要素が、本文の HTML を閉じるとき", () => {
+  for (const element of [
+    "title",
+    "textarea",
+    "script",
+    "iframe",
+    "style",
+    "xmp",
+  ]) {
+    test(`セルの足りない行に、閉じていない <${element}> を書いても、後ろの本文を残し、開始タグを指すこと`, () => {
+      const source = `| 名前 | 意味 |\n| --- | --- |\n| <${element}> |\n\n後の段落`;
+      const start = source.indexOf("<");
+
+      expect(htmlOf(source)).toEndWith("</table>\n<p>後の段落</p>");
+      expect(issuesOf(source)).toEqual([
+        {
+          code: DISALLOWED_HTML_ELEMENT,
+          start,
+          end: start + `<${element}>`.length,
+          values: { element },
+        },
+      ]);
+    });
+  }
+
+  for (const { place, rest, slices, source } of [
+    {
+      place: "セルのそろった行の、閉じていない要素",
+      source: "| 名前 | 意味 |\n| --- | --- |\n| <title> | 残る文字 |",
+      rest: "<td>残る文字</td>",
+      slices: ["<title>"],
+    },
+    {
+      place: "セルの足りない行の、閉じた要素",
+      source: "| 名前 | 意味 |\n| --- | --- |\n| <title>残る文字</title> |",
+      rest: "<td>残る文字</td>",
+      slices: ["<title>"],
+    },
+    {
+      place: "セルの足りない行の、コードとして書いたタグ",
+      source: "| 名前 | 意味 |\n| --- | --- |\n| `<title>` |",
+      rest: "<td><code>&#x3C;title></code></td>",
+      slices: [],
+    },
+    {
+      place: "セルの足りない行の、表の外にしか書けない要素",
+      source: "| 名前 | 意味 |\n| --- | --- |\n| <caption> |\n\n後の段落",
+      rest: "<p>後の段落</p>",
+      slices: ["<caption>"],
+    },
+    {
+      place: "脚注の、閉じていない許可した要素",
+      source: "本文[^a]\n\n[^a]: <s>残る文字",
+      rest: "<s>残る文字 ",
+      slices: [],
+    },
+    {
+      place: "脚注の、閉じていない要素の属性",
+      source: "本文[^a]\n\n[^a]: <s onclick=x>残る文字",
+      rest: "<s>残る文字 ",
+      slices: ["<s onclick=x>"],
+    },
+    {
+      place: "脚注の、閉じていない許可していない要素",
+      source: "残る文字[^a]\n\n[^a]: <title>",
+      rest: "<p>残る文字<sup>",
+      slices: ["<title>"],
+    },
+    {
+      place: "脚注の、開始タグの無い終了タグ",
+      source: "残る文字[^a]\n\n[^a]: </ol>",
+      rest: "<p>残る文字<sup>",
+      slices: [],
+    },
+    {
+      place: "タスクリストの、閉じていない要素",
+      source: "- [ ] <select>\n- [ ] 残る文字",
+      rest: "残る文字",
+      slices: ["<select>"],
+    },
+  ]) {
+    test(`${place}でも、残りの本文を描き、消したものの開始タグだけを指すこと`, () => {
+      expect(htmlOf(source)).toContain(rest);
+      expect(slicesOf(source)).toEqual(slices);
+    });
+  }
+});
+
 describe("誤りの位置", () => {
   test("引用のタブの一部が HTML の字下げになっても、開始タグの範囲を指すこと", () => {
     const source = '🙂\n\n>\t<div class="x">本文</div>後';

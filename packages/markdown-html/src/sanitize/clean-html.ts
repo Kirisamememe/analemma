@@ -4,6 +4,7 @@ import { type Schema, defaultSchema, sanitize } from "hast-util-sanitize";
 import { VFile } from "vfile";
 
 import { PLACEHOLDER_INDEX } from "../directives/directive-placeholders";
+import { completePositions } from "./complete-positions";
 import { splitRawLines } from "./raw-lines";
 
 /** 許可の一覧を通すのに使うもの。 */
@@ -45,8 +46,8 @@ export const cleanHtml = (
 ): Cleaned => {
   const split = splitRawLines(children, source);
 
-  const before = rootOf(
-    raw({ type: "root", children: split }, { file: new VFile() }),
+  const before = completePositions(
+    rootOf(raw({ type: "root", children: split }, { file: new VFile() })),
   );
 
   return {
