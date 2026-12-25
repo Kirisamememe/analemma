@@ -1,9 +1,11 @@
 import { type ReactNode, useCallback, useContext, useRef } from "react";
-import { Input, NumberFieldStateContext } from "react-aria-components";
+import { Group, Input, NumberFieldStateContext } from "react-aria-components";
 
+import { fieldControl } from "@analemma/ui/primitives/form-fields/field-control";
 import { typography } from "@analemma/ui/typography";
 
-/** 数値を打ち込む入力欄に渡す値。 */
+import { StepButton } from "./step-button";
+
 type Props = {
   /** フォームが持つ確定済みの数値。 */
   committed: number | undefined;
@@ -11,7 +13,7 @@ type Props = {
   onUncommittedChange?: ((uncommitted: boolean) => void) | undefined;
 };
 
-/** 確定前の入力を見分けられる、数値を打ち込む入力欄。 */
+/** 数値を打ち込む欄と増減ボタンを1つの枠に収め、確定前の入力を見分ける入力。 */
 export const NumberInput = ({
   committed,
   onUncommittedChange,
@@ -43,7 +45,12 @@ export const NumberInput = ({
   );
 
   return (
-    <>
+    <Group
+      className={fieldControl({
+        className:
+          "flex h-field items-stretch overflow-hidden focus-within:focus-ring",
+      })}
+    >
       <span aria-hidden="true" hidden ref={syncCallback} />
       <Input
         ref={syncUncommitted}
@@ -52,6 +59,8 @@ export const NumberInput = ({
           className: "min-w-0 flex-1 px-3 tabular-nums outline-hidden",
         })}
       />
-    </>
+      <StepButton slot="decrement" />
+      <StepButton slot="increment" />
+    </Group>
   );
 };
