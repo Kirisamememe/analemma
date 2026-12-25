@@ -1,72 +1,116 @@
-import type { ReactNode } from "react";
+import {
+  getLocalTimeZone,
+  now,
+  parseAbsoluteToLocal,
+  type ZonedDateTime,
+} from "@internationalized/date";
+import { useMemo, useState, type ReactNode } from "react";
+import { DateField as AriaDateField } from "react-aria-components";
 
+import type { ClassName } from "@analemma/ui/merge";
+import { fieldRoot } from "@analemma/ui/primitives/form-fields/field-control";
 import { FieldDescription } from "@analemma/ui/primitives/form-fields/parts/field-description";
 import { FieldErrorMessage } from "@analemma/ui/primitives/form-fields/parts/field-error-message";
 import { FieldLabel } from "@analemma/ui/primitives/form-fields/parts/field-label";
 
 import { DateInput } from "./date-input";
-import { DateTimeRoot, type DateTimeRootProps } from "./date-time-root";
 import { useDateDraft } from "./hooks/use-date-draft";
 
-/** ラベル付きの日時の入力欄に渡す値。 */
-export type DateTimeFieldProps = Omit<
-  DateTimeRootProps,
-  "children" | "incomplete" | "isInvalid" | "isRequired" | "name"
-> & {
+/** 日時の入力欄に渡す値。 */
+export type DateTimeFieldProps = {
   /** フォームのキー。 */
   name: string;
   /** ラベル。 */
   label: string;
+  /** 補足。 */
+  description?: string | undefined;
+  /** 呼び出し元で管理する日時(時差付きの ISO 8601)。 */
+  value?: string | null | undefined;
   /** 入力が要ることを示す文言。 */
   requiredLabel?: string | undefined;
   /** 入力が任意であることを示す文言。 */
   optionalLabel?: string | undefined;
   /** 年・月・日・時・分が埋まっていないときに出す、誤りの知らせ。 */
   incompleteMessage: string;
-  /** 補足。 */
-  description?: string | undefined;
+  /** 無効か。 */
+  isDisabled?: boolean | undefined;
+  /** 読み取り専用か。 */
+  isReadOnly?: boolean | undefined;
+  /** 入力の検証に使う React Aria Components の指定。 */
+  validationBehavior?: "aria" | "native" | undefined;
+  /** 日時が変わったときに、UTC の ISO 8601 を渡して呼ぶ関数。 */
+  onChange?: ((value: string | null) => void) | undefined;
   /** focus が外れたときに呼ぶ関数。 */
   onBlur?: (() => void) | undefined;
   /** 未確定の入力の有無が変わったときに呼ぶ関数。 */
   onUncommittedChange?: ((uncommitted: boolean) => void) | undefined;
   /** 呼び出し元から渡す誤りの知らせ。 */
   errorMessage?: string | undefined;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
-/** ラベルと補足と誤りの知らせを持つ、分まで選ぶ日時の入力欄。 */
+/** ラベルと補足と誤りの知らせを持ち、ブラウザの時間帯で分まで選ぶ日時の入力欄。 */
 export const DateTimeField = ({
   name,
   label,
   description,
-  errorMessage,
   value,
-  isDisabled,
   requiredLabel,
   optionalLabel,
   incompleteMessage,
-  isReadOnly,
-  onBlur,
-  onChange,
-  onUncommittedChange,
+  isDisabled = false,
+  isReadOnly = false,
   validationBehavior,
+  onChange,
+  onBlur,
+  onUncommittedChange,
+  errorMessage,
   className,
 }: DateTimeFieldProps): ReactNode => {
   const draft = useDateDraft({ value, onBlur, onChange });
 
+  const dateTime = useMemo(
+    () =>
+      value === undefined || value === null
+        ? value
+        : parseAbsoluteToLocal(value),
+    [value],
+  );
+
+  const [placeholder] = useState(() =>
+    now(getLocalTimeZone()).set({
+      hour: 0,
+      minute: 0,
+      second: 0,
+      millisecond: 0,
+    }),
+  ); // 空の欄に打ち始めても、時間帯の付いた日時にする
+
   const message = draft.incomplete ? incompleteMessage : errorMessage;
+  const behavior = draft.incomplete ? "native" : validationBehavior;
+
+  const fieldState = {
+    ...(message === undefined ? {} : { isInvalid: true }),
+    ...(behavior === undefined ? {} : { validationBehavior: behavior }),
+    ...(dateTime === undefined ? {} : { value: dateTime }),
+  };
 
   return (
-    <DateTimeRoot
-      className={className}
-      incomplete={draft.incomplete}
+    <AriaDateField<ZonedDateTime>
+      className={fieldRoot({ className })}
+      granularity="minute"
+      hideTimeZone
+      hourCycle={24} // 言語を替えても、入力途中の値を作り直させない
       isDisabled={isDisabled}
-      isInvalid={message === undefined ? undefined : true}
       isReadOnly={isReadOnly}
       isRequired={requiredLabel !== undefined}
       name={name}
-      onChange={draft.onChange}
-      validationBehavior={validationBehavior}
-      value={value}
+      onChange={(next) => {
+        draft.onChange(next?.toAbsoluteString() ?? null);
+      }}
+      placeholderValue={placeholder}
+      {...fieldState}
     >
       <FieldLabel optionalLabel={optionalLabel} requiredLabel={requiredLabel}>
         {label}
@@ -79,6 +123,6 @@ export const DateTimeField = ({
         <FieldDescription>{description}</FieldDescription>
       )}
       <FieldErrorMessage>{message}</FieldErrorMessage>
-    </DateTimeRoot>
+    </AriaDateField>
   );
 };
