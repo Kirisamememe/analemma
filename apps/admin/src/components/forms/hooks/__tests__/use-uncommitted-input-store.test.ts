@@ -5,21 +5,34 @@ import { useUncommittedInputStore } from "../use-uncommitted-input-store";
 
 afterEach(cleanup);
 
-test("未確定の入力があるかを、欄ごととフォーム全体で答える", () => {
+test("確定前の入力があるかを、欄ごととフォーム全体で答える", () => {
   const { result } = renderHook(() => useUncommittedInputStore());
   const store = result.current;
 
   expect(store.hasAny()).toBe(false);
 
-  store.set("day", true);
-  store.set("count", true);
+  let isDayPartial = true;
+
+  store.register("day", { isUncommitted: () => isDayPartial });
+  const removeCount = store.register("count", { isUncommitted: () => true });
+
   expect(store.has("day")).toBe(true);
   expect(store.has("slug")).toBe(false);
 
-  store.set("day", false);
+  isDayPartial = false;
   expect(store.has("day")).toBe(false);
   expect(store.hasAny()).toBe(true);
 
-  store.set("count", false);
+  removeCount();
   expect(store.hasAny()).toBe(false);
+});
+
+test("同じ欄を登録し直した後に前の登録を外しても、今の入力に尋ねる", () => {
+  const { result } = renderHook(() => useUncommittedInputStore());
+  const store = result.current;
+  const removeOld = store.register("day", { isUncommitted: () => false });
+
+  store.register("day", { isUncommitted: () => true });
+  removeOld();
+  expect(store.has("day")).toBe(true);
 });

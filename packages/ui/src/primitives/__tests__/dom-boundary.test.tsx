@@ -1,24 +1,12 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, mock, test } from "bun:test";
-import { createRef } from "react";
 
 import { Button } from "../button";
 import { FileTrigger } from "../file-trigger";
-import { RefAnchor } from "../ref-anchor";
 
 describe("DOM の境界部品", () => {
   afterEach(cleanup);
-
-  test("RefAnchor は非表示の span 要素へ ref を渡すこと", () => {
-    const ref = createRef<HTMLSpanElement>();
-
-    render(<RefAnchor ref={ref} />);
-
-    expect(ref.current?.tagName).toBe("SPAN");
-    expect(ref.current?.hidden).toBe(true);
-    expect(ref.current?.getAttribute("aria-hidden")).toBe("true");
-  });
 
   test("FileTrigger はボタン押下でファイル選択を開き、同じファイルの再選択も受け取ること", async () => {
     const onSelect = mock<(files: readonly File[]) => void>();

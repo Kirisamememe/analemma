@@ -10,7 +10,6 @@ const NON_VISUAL_COMPONENTS = new Set([
   "FocusScope",
   "LoadingStatus",
   "OverlayLayer",
-  "RefAnchor",
   "ToastProvider",
   "UiProvider",
   "VisuallyHidden",

@@ -1,13 +1,18 @@
 import { createContext } from "react";
 
-/** フォーム内の未確定入力の有無を欄ごとに追跡する store。 */
+import type { UncommittedInputHandle } from "@analemma/ui/primitives/form-fields";
+
+/** フォームの中の入力に、確定前の入力があるかを尋ねる store。 */
 export type UncommittedInputStore = {
-  /** 未確定の入力がある欄が1つでもあるかを返す。 */
+  /** 確定前の入力がある欄が1つでもあるかを返す。 */
   readonly hasAny: () => boolean;
-  /** 欄に未確定の入力があるかを返す。 */
+  /** 欄に確定前の入力があるかを返す。 */
   readonly has: (name: string) => boolean;
-  /** 欄の未確定入力の状態を設定する。 */
-  readonly set: (name: string, uncommitted: boolean) => void;
+  /** 欄の入力を登録し、外す関数を返す。 */
+  readonly register: (
+    name: string,
+    input: UncommittedInputHandle,
+  ) => () => void;
 };
 
 export const UncommittedInputContext = createContext<
