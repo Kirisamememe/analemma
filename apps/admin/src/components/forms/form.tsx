@@ -13,7 +13,6 @@ import {
   type UncommittedInputStore,
 } from "./hooks/uncommitted-input-context";
 import { useFormContext } from "./hooks/use-field-context";
-import { ServerErrorFocus } from "./server-errors/server-error-focus";
 
 /** TanStack Form につないだフォームに渡す値。 */
 type Props = {
@@ -44,7 +43,7 @@ export const BoundForm = ({
   const submit = async (): Promise<void> => {
     await form.handleSubmit();
 
-    if (!form.state.isValid) {
+    if (!form.state.isValid || serverErrors?.hasAny() === true) {
       focusFirstInvalidField(element.current);
     }
   };
@@ -53,10 +52,7 @@ export const BoundForm = ({
     serverErrors === undefined ? (
       children
     ) : (
-      <ServerErrorContext value={serverErrors}>
-        {children}
-        <ServerErrorFocus container={element} store={serverErrors} />
-      </ServerErrorContext>
+      <ServerErrorContext value={serverErrors}>{children}</ServerErrorContext>
     );
 
   const body =

@@ -16,6 +16,7 @@ const ADMIN_EFFECT_HOOKS = [
   "useHtmlPreferences",
   "useImageDrop",
   "useLoadingAnnouncement",
+  "useUploadStop",
 ];
 
 /** ほかの層を import させないパスの形。 */

@@ -10,7 +10,7 @@ const createPreviewFocus = (focusEditing: () => void) => {
     if (!isFixing || info === null) return;
 
     isFixing = false;
-    focusFirstInvalidField(info.parentElement);
+    focusFirstInvalidField(info);
   };
 
   return {
@@ -27,11 +27,11 @@ const createPreviewFocus = (focusEditing: () => void) => {
         }); // 編集の画面が、操作を受けるように戻ってから移す
       };
     },
-    /** 記事情報の欄と並べた目印に付ける。 */
-    infoRef: (anchor: HTMLElement | null) => {
-      if (anchor === null) return;
+    /** 記事情報の項目を並べる要素に付ける。 */
+    infoRef: (content: HTMLElement | null) => {
+      if (content === null) return;
 
-      info = anchor;
+      info = content;
       focusProblem(); // 狭い幅では、プレビューを閉じてから欄が付く
 
       return () => {

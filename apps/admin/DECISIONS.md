@@ -218,6 +218,14 @@ effect でないと書けない処理は、次のとおり。
 | i18next の言語を props に合わせる  | 言語ごとに instance を `useMemo` で作る(Storybook の枠) |
 | 画面を離れる前の確かめ             | Router の `useBlocker`(`src/api/leave-confirmation.ts`) |
 
+ref の callback に state や props を読ませ、その値が変わるたびに呼び直させる書き方は、名前の無い effect になるので使わない。ref の callback は、要素が付いたときと外れたときの処理だけに使う。ref を付けるためだけの、何も出さない要素も置かない。次の所は値が変わるたびに呼び直されるが、直すと、今より込み入るか、決めた動きが変わるので残す。新しく書くときの手本にはしない。
+
+| 場所                                                               | 処理                                                       | 残す理由                                                                                                    |
+| ------------------------------------------------------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `src/features/images/ui/viewer/image-viewer.tsx`                   | 画像が変わったら、情報の欄を一番上まで scroll する         | `key` で作り直すと、作り直さないことを確かめている欄まで作り直される                                        |
+| `src/routes/images/use-image-list-position.ts`                     | 一覧に戻ったら、元の画像と scroll の位置へ戻す             | 無効になった一覧を取り直し終えるまで待ち、失敗や0件のときは別のボタンへ移す                                 |
+| `src/components/list-filters/ui/filter-popover/filter-summary.tsx` | 条件が変わったら、描く前に幅を測ってアニメーションを始める | `useLayoutEffect` へ移すと、アニメーションの無いときも後から1回余分に描き、再レンダリングの期待を満たさない |
+
 effect を使う hook の表は、次のとおり。
 
 | hook                     | 置き場所                                                            | 処理                                                                                               |
@@ -225,6 +233,7 @@ effect を使う hook の表は、次のとおり。
 | `useImageDrop`           | `src/features/images/upload/hooks/use-image-drop.ts`                | (1) 画像一覧とその Dialog でブラウザからファイルのドロップを受け取り、一覧を離れたら購読を解除する |
 | `useHtmlPreferences`     | `apps/storybook/.storybook/use-html-preferences.ts`                 | (4) ブラウザが描く前に html の `lang` と `data-theme` を story の値に合わせる                      |
 | `useLoadingAnnouncement` | `packages/ui/src/patterns/states/hooks/use-loading-announcement.ts` | (2) 空の通知欄を先に置き、150ms 続いた読み込みを伝える。欄が消えたら timer を止める。              |
+| `useUploadStop`          | `src/features/images/upload/hooks/use-upload-stop.ts`               | (2) 画像の一覧を離れたら、残りの画像を送るのをやめ、server の受付が空くのを待つ timer を止める     |
 
 表の hook は `tooling/lint/config/admin-overrides.ts` の `ADMIN_EFFECT_HOOKS` にも足す。表の hook の外には書かない。どうしても要るなら、目的の分かる名前の hook にして、表に足す。
 
