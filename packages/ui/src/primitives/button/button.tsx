@@ -27,7 +27,7 @@ const button = tv({
       muted: "border-transparent bg-surface-muted text-fg",
       danger:
         "border-transparent bg-danger-strong text-on-danger-strong shadow-control",
-      accent: "accent-soft",
+      accent: "border-accent/80 bg-accent/5 text-accent",
     },
     size: {
       md: "h-control px-4",

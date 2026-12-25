@@ -23,8 +23,6 @@ const swatch = tv({
       "danger-strong": "bg-danger-strong",
       "on-danger-strong": "bg-on-danger-strong",
       accent: "bg-accent",
-      "accent-strong": "bg-accent-strong",
-      "on-accent-strong": "bg-on-accent-strong",
       info: "bg-info",
       success: "bg-success",
       warning: "bg-warning",
@@ -82,7 +80,7 @@ const GROUPS: readonly ColorGroup[] = [
   },
   {
     name: "強調",
-    colors: ["accent", "accent-strong", "on-accent-strong"],
+    colors: ["accent"],
   },
   {
     name: "意味",

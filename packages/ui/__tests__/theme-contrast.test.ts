@@ -24,6 +24,8 @@ const SURFACES = [
   "surface-raised",
 ] as const;
 
+const ACCENT_TINT_SURFACES = ["canvas", "surface"] as const; // Button の accent を置く面
+
 const INKS = ["accent", "info", "success", "warning", "danger"] as const;
 const TINT = 0.1;
 const WITHOUT_FILL = ["on-media"];
@@ -164,16 +166,6 @@ const HOVER_OVERLAY =
     )?.groups?.["percent"],
   ) / 100;
 
-const ACCENT_SOFT =
-  /@utility accent-soft \{[\s\S]*?background-color: light-dark\(\s*color-mix\(in srgb, var\(--color-accent\) (?<light>\d+)%, var\(--color-surface\)\),\s*color-mix\(in srgb, var\(--color-accent\) (?<dark>\d+)%, var\(--color-surface\)\)\s*\);\s*color: light-dark\(\s*var\(--color-accent\),\s*color-mix\(in srgb, var\(--color-accent\) (?<ink>\d+)%, white\)\s*\);/v.exec(
-    source,
-  )?.groups;
-
-const percentOf = (name: "light" | "dark" | "ink"): number =>
-  Number(ACCENT_SOFT?.[name]) / 100;
-
-const WHITE: LinearRgb = [1, 1, 1];
-
 const TEXTS_ON_FILLS = [...colors.keys()].filter((name) =>
   name.startsWith("on-"),
 );
@@ -297,27 +289,22 @@ describe("theme.css の色のコントラスト(WCAG の AA)", () => {
     },
   );
 
-  test.each(SCHEMES.map((scheme) => ({ scheme })))(
-    "$scheme の accent-soft の面の上で、文字が 4.5:1 に届く(hover の重ねも)",
-    ({ scheme }) => {
+  test.each(
+    SCHEMES.flatMap((scheme) =>
+      ACCENT_TINT_SURFACES.map((surface) => ({ scheme, surface })),
+    ),
+  )(
+    "$scheme の $surface の上で、accent の文字が、/5 の薄い面に hover を重ねても 4.5:1 に届く",
+    ({ scheme, surface }) => {
       const accent = colorOf("accent", scheme);
 
-      const background = over(
-        { color: accent, alpha: percentOf(scheme) },
-        colorOf("surface", scheme),
+      const fill = over(
+        { color: accent, alpha: 0.05 },
+        colorOf(surface, scheme),
       );
 
-      const foreground =
-        scheme === "light"
-          ? accent
-          : over({ color: accent, alpha: percentOf("ink") }, WHITE);
-
-      expect(contrast(foreground, background)).toBeGreaterThanOrEqual(AA);
       expect(
-        contrast(
-          foreground,
-          over({ color: foreground, alpha: HOVER_OVERLAY }, background),
-        ),
+        contrast(accent, over({ color: accent, alpha: HOVER_OVERLAY }, fill)),
       ).toBeGreaterThanOrEqual(AA);
     },
   );

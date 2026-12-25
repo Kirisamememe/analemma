@@ -103,8 +103,6 @@
     var(--palette-indigo-600),
     var(--palette-indigo-400)
   );
-  --color-accent-strong: var(--palette-indigo-600);
-  --color-on-accent-strong: var(--palette-neutral-0);
   --color-info: light-dark(var(--palette-blue-700), var(--palette-blue-400));
   --color-success: light-dark(
     var(--palette-green-800),
@@ -329,28 +327,6 @@
   translate: 0 1px;
 }
 
-@utility accent-soft {
-  border-color: color-mix(
-    in srgb,
-    var(--color-accent) 75%,
-    var(--color-surface)
-  );
-  background-color: light-dark(
-    color-mix(in srgb, var(--color-accent) 8%, var(--color-surface)),
-    color-mix(in srgb, var(--color-accent) 15%, var(--color-surface))
-  );
-  color: light-dark(
-    var(--color-accent),
-    color-mix(in srgb, var(--color-accent) 45%, white)
-  );
-
-  @media (forced-colors: active) {
-    border-color: Highlight;
-    background-color: Highlight;
-    color: HighlightText;
-  }
-}
-
 @utility state-disabled {
   opacity: 0.5;
   pointer-events: none;
@@ -545,8 +521,7 @@
       --color-on-primary: HighlightText;
       --color-danger-strong: Highlight;
       --color-on-danger-strong: HighlightText;
-      --color-accent-strong: Highlight;
-      --color-on-accent-strong: HighlightText;
+      --color-accent: Highlight;
       --color-focus: Highlight;
       --color-line: CanvasText;
       --color-line-strong: CanvasText;

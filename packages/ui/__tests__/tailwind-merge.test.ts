@@ -82,7 +82,6 @@ const UTILITY_PARTNERS: Readonly<Record<string, string | null>> = {
   "loading-delay": "delay-0",
   "state-hover": null,
   "state-pressed": "translate-none",
-  "accent-soft": null,
   "state-disabled": null,
   "focus-ring": "focus-ring-inset",
   "focus-ring-inset": "focus-ring",

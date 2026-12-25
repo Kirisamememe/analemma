@@ -38,8 +38,6 @@ const MERGE_CONFIG: TWMergeConfig = {
         "danger-strong",
         "on-danger-strong",
         "accent",
-        "accent-strong",
-        "on-accent-strong",
         "info",
         "success",
         "warning",

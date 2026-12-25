@@ -76,8 +76,6 @@ export const COLOR_USAGE: Readonly<Record<string, readonly string[]>> = {
   "danger-strong": ["bg"],
   "on-danger-strong": ["text", "fill", "stroke"],
   accent: ["bg", "text", "border", "outline", "fill", "stroke"],
-  "accent-strong": ["bg"],
-  "on-accent-strong": ["text", "fill", "stroke"],
   info: ["bg", "text", "border", "fill", "stroke"],
   success: ["bg", "text", "border", "fill", "stroke"],
   warning: ["bg", "text", "border", "fill", "stroke"],

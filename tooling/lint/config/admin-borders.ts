@@ -27,6 +27,7 @@ export const BORDER_CLASSES: Readonly<Record<string, readonly string[]>> = {
   "packages/ui/src/primitives/button/button.tsx": [
     "border",
     "border-transparent",
+    "border-accent/80",
   ],
   "apps/admin/src/components/actions/ui/dashed-button.tsx": [
     "border-dashed",

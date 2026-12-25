@@ -28,10 +28,8 @@ export const CountBadge = ({
       as="span"
       className={merge(
         "inline-flex min-w-5 items-center justify-center rounded-full px-1.5",
-        "tabular-nums",
-        selected
-          ? "bg-accent-strong text-on-accent-strong"
-          : "bg-current/15 group-is-hovered:bg-transparent", // hover の塗りと重ねると、件数が読みにくい
+        "tabular-nums group-is-hovered:bg-transparent", // hover の塗りと重ねると、件数が読みにくい
+        selected ? "bg-current/10" : "bg-current/15",
       )}
       tone={selected ? "default" : "muted"}
       variant="count"
