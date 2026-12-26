@@ -1,14 +1,27 @@
-import type { Element, Nodes, Properties } from "hast";
+import type { Element, Nodes, Properties, Root, RootContent } from "hast";
+import { raw } from "hast-util-raw";
+import { type Schema, sanitize } from "hast-util-sanitize";
 import { find, html } from "property-information";
+import { VFile } from "vfile";
 
 import type { MarkdownIssue } from "@analemma/markdown-parser";
 
+import { rootOf } from "../sanitize/clean-html";
+import { completePositions } from "./complete-positions";
 import {
   DISALLOWED_HTML_ATTRIBUTE,
   DISALLOWED_HTML_ELEMENT,
-} from "../html-issue";
-import type { Cleaned } from "./clean-html";
+} from "./html-issue";
+import { splitRawLines } from "./raw-lines";
 import { writtenRangeOf, writtenRangesOf } from "./written-ranges";
+
+/** 許可していない HTML を探すのに使うもの。 */
+export type SearchContext = {
+  /** 本文の文字列。 */
+  readonly source: string;
+  /** 許可の一覧。 */
+  readonly schema: Schema;
+};
 
 /** 本文の中の位置が分かる要素。 */
 type Located = {
@@ -77,14 +90,25 @@ const lostOf = (element: Element, after: Properties | undefined): Lost[] =>
         },
       }));
 
-/** 許可の一覧を通して消えた要素・属性・属性の値を、誤りにする。 */
-export const findDisallowedHtml = ({
-  after,
-  before,
-  written,
-}: Cleaned): MarkdownIssue[] => {
+/** 本文に書いた HTML を、本文の中の位置を持つ要素にする。 */
+const locateHtml = (written: RootContent[]): Root =>
+  completePositions(
+    rootOf(raw({ type: "root", children: written }, { file: new VFile() })),
+  );
+
+/** 許可の一覧を通すと消える要素・属性・属性の値を、誤りにする。 */
+export const findDisallowedHtml = (
+  children: readonly RootContent[],
+  { schema, source }: SearchContext,
+): MarkdownIssue[] => {
+  const written = splitRawLines(children, source);
+  const before = locateHtml(written);
+
   const kept = new Map(
-    locatedOf(after).map(({ element, key }) => [key, element.properties]),
+    locatedOf(sanitize(before, schema)).map(({ element, key }) => [
+      key,
+      element.properties,
+    ]),
   );
 
   const losses = locatedOf(before).flatMap(({ element, key }): Loss[] => {

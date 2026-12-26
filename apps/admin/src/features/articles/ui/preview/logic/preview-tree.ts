@@ -1,7 +1,7 @@
-import type { RenderedMarkdown } from "@analemma/markdown-html";
+import type { Markdown } from "@analemma/markdown-html";
 
 /** HTML の構文木にした本文。 */
-type BodyTree = RenderedMarkdown["tree"];
+type BodyTree = ReturnType<Markdown["render"]>;
 
 /** 構文木の中の要素か文字。 */
 type BodyNode = BodyTree["children"][number];

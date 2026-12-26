@@ -36,7 +36,7 @@ export const ArticlePreviewBody = ({
     footnotes,
   });
 
-  const { tree } = markdown.render(markdown.parse(source));
+  const tree = markdown.render(markdown.parse(source));
   const html = toHtml(toPreviewTree(tree));
 
   return <article dangerouslySetInnerHTML={{ __html: html }} />;

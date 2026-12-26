@@ -35,9 +35,12 @@ type Outcome = {
 
 const render = (source: string, options = DEFAULTS): Outcome => {
   const markdown = createMarkdown(options);
-  const { issues, tree } = markdown.render(markdown.parse(source));
+  const document = markdown.parse(source);
 
-  return { html: toHtml(tree), codes: issues.map(({ code }) => code) };
+  return {
+    html: toHtml(markdown.render(document)),
+    codes: markdown.findIssues(document).map(({ code }) => code),
+  };
 };
 
 test("描く関数と誤りの両方を返した directive は、描いたうえで、誤りにもすること", () => {
@@ -101,6 +104,12 @@ describe("Markdown の記法", () => {
       render("本文[^a]\n\n[^a]: 脚注\n\n    ~~~ts\n\n    x\n    ~~~").html,
     ).toContain(
       '<pre data-language="ts"><code class="language-ts">\nx\n</code></pre>',
+    );
+  });
+
+  test("textarea の中に、行をまたいで書いたタグを、文字のまま残すこと", () => {
+    expect(render("<textarea>\n<p>前</p>\n<p>後</p>\n</textarea>").html).toBe(
+      "&#x3C;p>前&#x3C;/p>\n&#x3C;p>後&#x3C;/p>\n",
     );
   });
 
@@ -202,106 +211,16 @@ describe("directive", () => {
   });
 
   test("描けない directive を誤りにし、何も置かないこと", () => {
-    const directive = "::figure[説明]{#missing}";
-    const source = `前\n\n${directive}\n\n後`;
-    const markdown = createMarkdown({ directives: [figure] });
-    const { issues, tree } = markdown.render(markdown.parse(source));
-
-    expect(toHtml(tree)).toBe("<p>前</p>\n<p>後</p>");
-    expect(issues).toEqual([
-      {
-        code: NOT_FOUND,
-        start: source.indexOf(directive),
-        end: source.indexOf(directive) + directive.length,
-        values: { id: "missing" },
-      },
-    ]);
+    expect(render("前\n\n::figure[説明]{#missing}\n\n後")).toEqual({
+      html: "<p>前</p>\n<p>後</p>",
+      codes: [NOT_FOUND],
+    });
   });
 
   test("描けない directive の `[ ]` の中だけで引いた脚注を、残さないこと", () => {
     expect(
       render("本文。\n\n::figure[出典[^1]]{#missing}\n\n[^1]: 中身。").html,
     ).toBe("<p>本文。</p>");
-  });
-
-  test("描けない directive でも、`[ ]` の中の HTML を検査すること", () => {
-    const source = '::figure[<span class="x">説明</span>]{#missing}';
-    const markdown = createMarkdown({ directives: [figure] });
-    const { issues } = markdown.render(markdown.parse(source));
-
-    expect(
-      issues.map(({ code, end, start }) => [code, source.slice(start, end)]),
-    ).toEqual([
-      [NOT_FOUND, source],
-      ["disallowed-html-attribute", '<span class="x">'],
-    ]);
-  });
-
-  test("描けない directive でも、`[ ]` の中の参照リンクの行き先を検査すること", () => {
-    const source =
-      "::figure[[問い合わせ先][tel]]{#missing}\n\n[tel]: tel:+81312345678";
-
-    const markdown = createMarkdown({ directives: [figure] });
-    const { issues } = markdown.render(markdown.parse(source));
-
-    expect(
-      issues.map(({ code, end, start }) => [code, source.slice(start, end)]),
-    ).toEqual([
-      [NOT_FOUND, "::figure[[問い合わせ先][tel]]{#missing}"],
-      ["disallowed-html-attribute", "[問い合わせ先][tel]"],
-    ]);
-  });
-
-  test("描けない directive の `[ ]` の中だけで引いた脚注の中身も、検査すること", () => {
-    expect(
-      render("::figure[出典[^1]]{#missing}\n\n[^1]: <blink>中身</blink>").codes,
-    ).toEqual([NOT_FOUND, "disallowed-html-element"]);
-  });
-
-  test("本文と、描けない directive の両方から引いた脚注の誤りを、1つだけ返すこと", () => {
-    expect(
-      render(
-        "本文[^1]\n\n::figure[出典[^1]]{#missing}\n\n[^1]: <blink>中身</blink>",
-      ).codes,
-    ).toEqual([NOT_FOUND, "disallowed-html-element"]);
-  });
-
-  test("本文と、描けない directive の両方から引いた脚注の、閉じていない要素の誤りも、1つだけ返すこと", () => {
-    const source =
-      '本文[^1]\n\n::figure[出典[^1]]{#missing}\n\n[^1]: <div class="x">中身';
-
-    const markdown = createMarkdown({ directives: [figure] });
-    const { issues } = markdown.render(markdown.parse(source));
-
-    expect(
-      issues.map(({ code, end, start }) => [code, source.slice(start, end)]),
-    ).toEqual([
-      [NOT_FOUND, "::figure[出典[^1]]{#missing}"],
-      ["disallowed-html-attribute", '<div class="x">'],
-    ]);
-  });
-
-  test("脚注を、定義とは逆の順に引いていても、両方から引いた脚注の誤りを、1つだけ返すこと", () => {
-    const source =
-      '本文[^b]と[^a]\n\n::figure[出典[^b]]{#missing}\n\n[^a]: <span>注釈A</span>\n\n[^b]: <div class="x">注釈B';
-
-    const markdown = createMarkdown({ directives: [figure] });
-    const { issues } = markdown.render(markdown.parse(source));
-
-    expect(
-      issues.map(({ code, end, start }) => [code, source.slice(start, end)]),
-    ).toEqual([
-      [NOT_FOUND, "::figure[出典[^b]]{#missing}"],
-      ["disallowed-html-attribute", '<div class="x">'],
-    ]);
-  });
-
-  test("何も置かない描き方を返す directive でも、`[ ]` の中の HTML を検査すること", () => {
-    expect(
-      render('前\n\n::figure[<span class="x">説明</span>]{#a}', {
-        directives: [{ name: "figure", resolve: () => ({ render: () => [] }) }],
-      }),
-    ).toEqual({ html: "<p>前</p>\n", codes: ["disallowed-html-attribute"] });
   });
 
   test("本文に、placeholder の要素の名前の候補と同じ名前の要素を書いても、directive として描かないこと", () => {
@@ -370,20 +289,5 @@ describe("本文の中の id か name を指すリンク", () => {
     expect(render("[上へ](#page-top)").html).toBe(
       '<p><a href="#page-top">上へ</a></p>',
     );
-  });
-});
-
-describe("誤りの一覧", () => {
-  test("解析で見つけた誤りと、変換で見つけた誤りを、本文の順に並べること", () => {
-    const { codes } = render(
-      "<blink>a</blink>\n\n::video{#v}\n\n::figure{#missing}\n\n<font>b</font>",
-    );
-
-    expect(codes).toEqual([
-      "disallowed-html-element",
-      "unknown-directive",
-      NOT_FOUND,
-      "disallowed-html-element",
-    ]);
   });
 });

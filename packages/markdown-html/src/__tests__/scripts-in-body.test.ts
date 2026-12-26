@@ -39,6 +39,6 @@ const ATTACKS = [
 test.each(ATTACKS)(
   "%j の script を、動かない HTML にすること",
   (source, html) => {
-    expect(toHtml(render(parse(source)).tree)).toBe(html);
+    expect(toHtml(render(parse(source)))).toBe(html);
   },
 );

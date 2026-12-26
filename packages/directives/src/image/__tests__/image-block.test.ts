@@ -66,15 +66,13 @@ describe("作った directive の解析", () => {
   ])(
     "$label のキャプションでも、ID の画像と入力したキャプションに読み戻せる",
     ({ caption, expected }) => {
-      const { issues, tree } = markdown.render(
-        markdown.parse(imageBlock(ID, caption)),
-      );
+      const document = markdown.parse(imageBlock(ID, caption));
 
       const figcaption =
         expected === "" ? "" : `<figcaption>${expected}</figcaption>`;
 
-      expect(issues).toEqual([]);
-      expect(toHtml(tree)).toBe(
+      expect(markdown.findIssues(document)).toEqual([]);
+      expect(toHtml(markdown.render(document))).toBe(
         `<figure><img src="/a.avif" width="3" height="2" alt="" loading="lazy" decoding="async">${figcaption}</figure>`,
       );
     },
