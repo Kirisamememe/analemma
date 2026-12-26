@@ -25,12 +25,15 @@ type Props = {
   href: string;
   /** 最終更新日時の前に出す、種類のラベル。 */
   detail: string;
+  /** 最終更新日時を短く書くときに、今日とみなす日時。 */
+  now: Date;
 };
 
 const PageModuleItemContent = ({
   pageModule: { id, title, published, updatedAt },
   href,
   detail,
+  now,
 }: Props): ReactNode => {
   const t = useTranslate();
   const toast = useToast();
@@ -68,6 +71,7 @@ const PageModuleItemContent = ({
       detail={detail}
       href={href}
       isPending={publication.isPending}
+      now={now}
       published={published}
       title={title}
       updatedAt={updatedAt}

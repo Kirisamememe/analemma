@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
 import { VStack } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
@@ -35,6 +35,7 @@ type Props = {
 export const PageModulesSection = ({ hrefOf, onCreate }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
+  const [now] = useState(() => new Date());
 
   const pageModules = useApiQuery({
     key: PAGE_MODULES_QUERY_KEY,
@@ -101,6 +102,7 @@ export const PageModulesSection = ({ hrefOf, onCreate }: Props): ReactNode => {
             key={pageModule.id}
             detail={kindLabels.get(pageModule.kind) ?? pageModule.kind}
             href={hrefOf(pageModule.id)}
+            now={now}
             pageModule={pageModule}
           />
         ))}

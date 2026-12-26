@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 
 import { HStack, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
@@ -25,6 +25,8 @@ type Props = {
   detail: string;
   /** 最終更新日時(ISO 8601)。 */
   updatedAt: string;
+  /** 最終更新日時を短く書くときに、今日とみなす日時。 */
+  now: Date;
   /** 公開状態の変更を送っているか。 */
   isPending: boolean;
   /** 公開と非公開を切り替える関数。 */
@@ -38,12 +40,12 @@ export const PageModuleCard = ({
   published,
   detail,
   updatedAt,
+  now,
   isPending,
   onTogglePublication,
 }: Props): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();
-  const [now] = useState(() => new Date());
 
   const actions: readonly ActionMenuItem<"toggle">[] = [
     published
