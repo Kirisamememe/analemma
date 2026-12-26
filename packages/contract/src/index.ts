@@ -80,7 +80,11 @@ export {
   tagName,
   tagSummary,
 } from "./tags/tag-values";
-export { imageListStatus, readImageCursor } from "./images/image-list";
+export {
+  imageListStatus,
+  readImageCursor,
+  writeImageCursor,
+} from "./images/image-list";
 export { deployTokenName } from "./kinds/deploy-tokens";
 export {
   type FieldDefinition,
