@@ -23,7 +23,7 @@ type Props = {
   pageModule: PageModuleSummary;
   /** 編集の画面の行き先。 */
   href: string;
-  /** 最終更新日時の前に出す、種類のラベル。 */
+  /** 最終更新日時の前に出す、種類のラベルか slug。 */
   detail: string;
   /** 最終更新日時を短く書くときに、今日とみなす日時。 */
   now: Date;

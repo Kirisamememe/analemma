@@ -15,6 +15,13 @@ export const PageModulesPage = (): ReactNode => {
 
   const router = useRouter();
 
+  const create = (kind?: string): void => {
+    void navigate({
+      to: "/page-modules/new",
+      search: kind === undefined ? {} : { kind },
+    });
+  };
+
   return (
     <PageContainer width="page">
       <VStack gap={8}>
@@ -27,9 +34,7 @@ export const PageModulesPage = (): ReactNode => {
             router.buildLocation({ to: "/page-modules/$id", params: { id } })
               .href
           }
-          onCreate={() => {
-            void navigate({ to: "/page-modules/new" });
-          }}
+          onCreate={create}
         />
       </VStack>
     </PageContainer>

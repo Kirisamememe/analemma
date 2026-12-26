@@ -21,7 +21,7 @@ type Props = {
   href: string;
   /** 公開しているか。 */
   published: boolean;
-  /** 最終更新日時の前に出す、種類のラベル。 */
+  /** 最終更新日時の前に出す、種類のラベルか slug。 */
   detail: string;
   /** 最終更新日時(ISO 8601)。 */
   updatedAt: string;

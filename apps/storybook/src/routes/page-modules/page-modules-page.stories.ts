@@ -100,7 +100,7 @@ const meta = {
   component: AppPreview,
   args: {
     path: "/page-modules",
-    /** 公開と非公開のページモジュールがある server。 */
+    /** 1件だけの種類が7つと、2件ある種類が1つある server。 */
     createRoutes: routesOf(PAGES),
   },
   argTypes: {
@@ -116,8 +116,27 @@ type Story = StoryObj<typeof meta>;
 
 export const SeveralPages: Story = {};
 
+export const SinglePageKinds: Story = {
+  args: { createRoutes: routesOf(SINGLE_PAGES) },
+};
+
 export const OnePage: Story = {
   args: { createRoutes: routesOf(SINGLE_PAGES.slice(0, 1)) },
+};
+
+export const OnlyKindSections: Story = {
+  args: {
+    createRoutes: routesOf([
+      ...ARTICLE_LISTS,
+      ...["春の山", "夏の海", "秋の街", "冬の湖"].map((title, index) => ({
+        kind: "portfolio",
+        slug: `season-${String(index + 1)}`,
+        title,
+        published: index !== 1,
+        updatedAt: "2026-08-04T03:00:00.000Z",
+      })),
+    ]),
+  },
 };
 
 export const Empty: Story = {
