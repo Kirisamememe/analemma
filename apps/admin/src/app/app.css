@@ -25,10 +25,6 @@
   opacity: 0.5;
 }
 
-@utility object-focal {
-  object-position: var(--focal-x, 50%) var(--focal-y, 50%);
-}
-
 @utility image-caption-background {
   background-image: linear-gradient(
     to bottom,
