@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-import { lintFixture } from "../fixture-lint";
+import { lintFixture, lintFixturesBeforeAll } from "../fixture-lint";
+
+lintFixturesBeforeAll();
 
 test.each([
   {

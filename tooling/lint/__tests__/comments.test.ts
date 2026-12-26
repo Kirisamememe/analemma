@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-import { lintFixture, ruleIdsOf } from "../fixture-lint";
+import { lintFixture, lintFixturesBeforeAll, ruleIdsOf } from "../fixture-lint";
+
+lintFixturesBeforeAll();
 
 const commentMessages = (file: string): string[] =>
   lintFixture(`invalid/${file}`)

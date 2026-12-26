@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-import { lintFixture, ruleIdsOf } from "../fixture-lint";
+import { lintFixture, lintFixturesBeforeAll, ruleIdsOf } from "../fixture-lint";
+
+lintFixturesBeforeAll();
 
 describe("使える API と書き方", () => {
   test.each([
