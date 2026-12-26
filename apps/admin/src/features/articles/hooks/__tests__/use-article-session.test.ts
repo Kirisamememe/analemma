@@ -93,7 +93,6 @@ const setUp = async (seed: FakeArticleSeed) => {
     await act(async () => {
       result.current.session.connect({
         read: () => EDITED,
-        onSaved: () => undefined,
       });
       result.current.session.touch();
       await result.current.session.flush();
@@ -162,7 +161,6 @@ describe("useArticleSession", () => {
 
     const disconnect = session.connect({
       read: () => EDITED,
-      onSaved: () => undefined,
     });
 
     cleanup();
@@ -198,7 +196,6 @@ describe("useArticleSession", () => {
 
         return EDITED;
       },
-      onSaved: () => undefined,
     });
 
     cleanup();

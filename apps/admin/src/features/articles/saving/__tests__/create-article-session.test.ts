@@ -56,7 +56,6 @@ const setUp = ({
   const basedOn: string[] = [];
   const draftBasedOn: string[] = [];
   const seen: (string | null)[] = [];
-  const saved: string[] = [];
   const statuses: SaveStatus[] = [];
   const clock = { now: SAVED_AT };
   const left = { count: 0, backupsBefore: 0 };
@@ -125,9 +124,6 @@ const setUp = ({
 
   const disconnect = session.connect({
     read: () => contentOf(editing.body),
-    onSaved: (content) => {
-      saved.push(content.body);
-    },
   });
 
   const edit = async (body: string): Promise<void> => {
@@ -144,7 +140,6 @@ const setUp = ({
     basedOn,
     draftBasedOn,
     seen,
-    saved,
     statuses,
     clock,
     left,
@@ -157,8 +152,8 @@ const setUp = ({
 };
 
 describe("記事の書きかけの保存", () => {
-  test("下書きは server に保存し、保存した日時を状態に出し、保存できた内容を知らせる", async () => {
-    const { session, toServer, toBrowser, saved, statuses, edit } = setUp({
+  test("下書きは server に保存し、保存した日時を状態に出す", async () => {
+    const { session, toServer, toBrowser, statuses, edit } = setUp({
       place: "server",
     });
 
@@ -172,7 +167,6 @@ describe("記事の書きかけの保存", () => {
 
     expect(toServer).toEqual(["一行目"]);
     expect(toBrowser).toEqual([]);
-    expect(saved).toEqual(["一行目"]);
     expect(statuses).toEqual([
       { phase: "Saving", place: "server", lastSavedAt: OPENED_AT },
       { phase: "Saved", place: "server", lastSavedAt: SAVED_AT.toISOString() },
@@ -321,7 +315,7 @@ describe("記事の書きかけの保存", () => {
   });
 
   test("失敗したら、前に保存できた日時を保ったまま失敗を示し、次の変更でまた保存する", async () => {
-    const { session, saved, clock, edit } = setUp({
+    const { session, clock, edit } = setUp({
       place: "server",
       draftResults: ["Saved", "Failed"],
     });
@@ -335,7 +329,6 @@ describe("記事の書きかけの保存", () => {
       place: "server",
       lastSavedAt: SAVED_AT.toISOString(),
     });
-    expect(saved).toEqual(["保存できる"]);
 
     await edit("また送れる");
 
@@ -428,16 +421,8 @@ describe("記事の書きかけの保存", () => {
   ] as const)(
     "保存先の方が後から書き換えられていたら($target)、保存の状態を変えずに開き直しだけを1回頼み、その後は保存しない",
     async (options) => {
-      const {
-        session,
-        toServer,
-        toBrowser,
-        saved,
-        left,
-        stale,
-        edit,
-        disconnect,
-      } = setUp(options);
+      const { session, toServer, toBrowser, left, stale, edit, disconnect } =
+        setUp(options);
 
       const opened = session.status.get();
 
@@ -446,7 +431,6 @@ describe("記事の書きかけの保存", () => {
       expect(stale.count).toBe(1);
       expect(left.count).toBe(0);
       expect(session.status.get()).toEqual(opened);
-      expect(saved).toEqual([]);
 
       await edit("開き直すまでに打った");
       disconnect();

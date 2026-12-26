@@ -71,10 +71,6 @@ export type MarkdownEditor = {
   readonly value: () => string;
   /** 本文の長さ(UTF-16 の単位の数)を、本文を文字列にせずに返す。 */
   readonly length: () => number;
-  /** 本文が、最後に保存した本文と違うかを返す。 */
-  readonly isChanged: () => boolean;
-  /** 保存した本文を知らせる。 */
-  readonly markSaved: (saved: string) => void;
   /** 選んだ範囲を行内の書式で囲むか、囲まれていれば記号を外す。 */
   readonly toggleFormat: (format: InlineFormat) => void;
   /** 選んだ範囲をリンクに置き換える。 */
@@ -280,8 +276,6 @@ export const createMarkdownEditor = ({
     },
   });
 
-  const saved = { text: source.state.doc };
-
   const operate = (
     specOf: (state: EditorState) => TransactionSpec | null,
   ): void => {
@@ -315,10 +309,6 @@ export const createMarkdownEditor = ({
     wysiwyg: wysiwyg.dom,
     value: () => source.state.sliceDoc(),
     length: () => source.state.doc.length,
-    isChanged: () => !source.state.doc.eq(saved.text),
-    markSaved: (text) => {
-      saved.text = source.state.toText(text);
-    },
     toggleFormat: (format) => {
       operate((state) => formatToggle(state, format));
     },
