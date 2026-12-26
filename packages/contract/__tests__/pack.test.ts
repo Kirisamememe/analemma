@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { cpSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { z } from "zod";
 
 const manifestSchema = z.object({
@@ -19,8 +19,29 @@ type Packed = {
   readonly manifest: z.infer<typeof manifestSchema>;
 };
 
-const packageRoot = join(import.meta.dirname, "..");
-const destination = mkdtempSync(join(tmpdir(), "analemma-contract-pack-"));
+const COPIED_PATHS = [
+  "package.json",
+  "bun.lock",
+  "tsconfig.base.json",
+  "packages/contract",
+];
+
+const repoRoot = join(import.meta.dirname, "../../..");
+const workspace = mkdtempSync(join(tmpdir(), "analemma-contract-pack-"));
+const packageRoot = join(workspace, "packages/contract");
+const destination = join(workspace, "packed");
+
+const copyWorkspace = (): void => {
+  for (const path of COPIED_PATHS) {
+    cpSync(join(repoRoot, path), join(workspace, path), {
+      recursive: true,
+      verbatimSymlinks: true,
+      filter: (source) => basename(source) !== "dist",
+    });
+  }
+
+  symlinkSync(join(repoRoot, "node_modules"), join(workspace, "node_modules"));
+};
 
 const pack = async (): Promise<Packed> => {
   const child = Bun.spawn(
@@ -70,18 +91,19 @@ const exportTargets = (
 
 const TYPESCRIPT_CONDITIONS = new Set(["types", "import", "default"]);
 
-const sources = [...new Bun.Glob("src/**/*.ts").scanSync(packageRoot)].filter(
-  (path) => !path.includes("/__tests__/"),
-);
+const sources = [
+  ...new Bun.Glob("src/**/*.ts").scanSync(join(repoRoot, "packages/contract")),
+].filter((path) => !path.includes("/__tests__/"));
 
 let packed: Packed;
 
 beforeAll(async () => {
+  copyWorkspace();
   packed = await pack();
 }, 60_000);
 
 afterAll(() => {
-  rmSync(destination, { recursive: true, force: true });
+  rmSync(workspace, { recursive: true, force: true });
 });
 
 describe("contract を固めたもの", () => {
