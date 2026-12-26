@@ -44,7 +44,6 @@ const setUp = ({
   const toBrowser: string[] = [];
   const basedOn: string[] = [];
   const seen: (string | null)[] = [];
-  const saved: string[] = [];
   const updated: string[] = [];
   const updateBasedOn: string[] = [];
   const removed: (string | null)[] = [];
@@ -111,9 +110,6 @@ const setUp = ({
 
   const disconnect = session.connect({
     read: () => contentOf(editing.body),
-    onSaved: (content) => {
-      saved.push(content.body);
-    },
   });
 
   const edit = async (body: string): Promise<void> => {
@@ -128,7 +124,6 @@ const setUp = ({
     toBrowser,
     basedOn,
     seen,
-    saved,
     updated,
     updateBasedOn,
     removed,
@@ -161,23 +156,14 @@ describe("公開中・非公開の記事の「更新」", () => {
   });
 
   test("書けたら、ブラウザの書きかけを消し、server に保存した日時を出し、次はその版を元にする", async () => {
-    const {
-      session,
-      clock,
-      saved,
-      removed,
-      basedOn,
-      seen,
-      updateBasedOn,
-      edit,
-    } = setUp();
+    const { session, clock, removed, basedOn, seen, updateBasedOn, edit } =
+      setUp();
 
     await edit("公開中の書き直し");
     clock.now = LATER;
     await session.update();
 
     expect(removed).toEqual([SAVED_AT.toISOString()]);
-    expect(saved).toEqual(["公開中の書き直し", "公開中の書き直し"]);
     expect(session.status.get()).toEqual({
       phase: "Saved",
       place: "server",
@@ -225,7 +211,7 @@ describe("公開中・非公開の記事の「更新」", () => {
   test.each(["Incomplete", "SlugTaken"] as const)(
     "%s で止まったら、書きかけと保存の状態をそのまま残す",
     async (refusal) => {
-      const { session, removed, saved, edit } = setUp({
+      const { session, removed, edit } = setUp({
         updateResults: [refusal],
       });
 
@@ -235,7 +221,6 @@ describe("公開中・非公開の記事の「更新」", () => {
 
       expect((await session.update())._tag).toBe(refusal);
       expect(removed).toEqual([]);
-      expect(saved).toEqual(["公開中の書き直し"]);
       expect(session.status.get()).toEqual(before);
       expect(session.hasUnsent.get()).toBe(true);
     },

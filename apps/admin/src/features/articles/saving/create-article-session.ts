@@ -19,12 +19,10 @@ export type BackupBase = {
   readonly seen: string | null;
 };
 
-/** 書きかけを読み、保存できたことを受け取る、編集の画面の側。 */
+/** 書きかけを持つ、編集の画面の側。 */
 export type ContentSource = {
   /** 今の書きかけを読む。 */
   readonly read: () => ArticleContent;
-  /** 保存できた書きかけを受け取る。 */
-  readonly onSaved: (content: ArticleContent) => void;
 };
 
 type Options = {
@@ -174,8 +172,7 @@ export const createArticleSession = ({
       return;
     }
 
-    const { read, onSaved } = source;
-    const content = read();
+    const content = source.read();
     const before = status.store.get();
     const written = edits;
 
@@ -193,7 +190,6 @@ export const createArticleSession = ({
 
     if (result === "Saved") {
       status.set({ phase: "Saved", place, lastSavedAt: now().toISOString() });
-      onSaved(content);
 
       if (place === "server" && edits === written) onDraftSaved?.();
     } else {
@@ -212,8 +208,7 @@ export const createArticleSession = ({
 
     if (source === undefined || isStale) return SKIPPED;
 
-    const { read, onSaved } = source;
-    const content = read();
+    const content = source.read();
     const sent = edits;
 
     let isSaved = false;
@@ -239,7 +234,6 @@ export const createArticleSession = ({
         place: "server",
         lastSavedAt: now().toISOString(),
       });
-      onSaved(content);
 
       if (edits === sent) {
         scheduler.cancel(); // 送った内容を、書きかけとして残し直さない
