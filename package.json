@@ -14,7 +14,7 @@
     "lint:fix": "oxlint --disable-nested-config --fix",
     "typecheck": "tsc --noEmit -p tsconfig.json && bun run --workspaces --if-present typecheck",
     "test": "bun run test:root && bun run test:admin && bun run test:ui && bun run test:storybook",
-    "test:root": "bun --cwd=apps/server run test:prepare && bun test",
+    "test:root": "bun --cwd=apps/server run test:prepare && bun test && bun --cwd=packages/markdown-editor run test",
     "test:admin": "bun --cwd=apps/admin run test",
     "test:ui": "bun --cwd=packages/ui run test",
     "test:storybook": "bun --cwd=apps/storybook run test",

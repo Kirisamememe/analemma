@@ -35,7 +35,7 @@ describe("buildCommands", () => {
     expect(buildCommands("all", []).slice(3)).toEqual([["bun", "run", "test"]]);
   });
 
-  test("server を除くときは、bunfig.toml で外したテストも、apps/server のテストも流さず、ほかのテストと管理画面と ui の package と Storybook のテストを流す", () => {
+  test("server を除くときは、bunfig.toml で外したテストも、apps/server のテストも流さず、ほかのテストと、本文のエディタ・管理画面・ui の package・Storybook のテストを流す", () => {
     write("bunfig.toml", '[test]\npathIgnorePatterns = ["fixtures/**"]\n');
     write("fixtures/fixture.test.ts", FAILING);
     write("apps/server/src/server.test.ts", FAILING);
@@ -45,10 +45,8 @@ describe("buildCommands", () => {
       '[test]\npathIgnorePatterns = ["fixtures/**"]\n',
     );
 
-    const [rootTests, adminTests, uiTests, storybookTests] = buildCommands(
-      "without-server",
-      readIgnorePatterns(bunfig),
-    ).slice(3);
+    const [rootTests, editorTests, adminTests, uiTests, storybookTests] =
+      buildCommands("without-server", readIgnorePatterns(bunfig)).slice(3);
 
     const result = spawnSync(rootTests?.[0] ?? "", rootTests?.slice(1) ?? [], {
       cwd: temporaryRoot,
@@ -57,6 +55,12 @@ describe("buildCommands", () => {
 
     expect(result.stderr).toContain("1 pass");
     expect(result.status).toBe(0);
+    expect(editorTests).toEqual([
+      "bun",
+      "--cwd=packages/markdown-editor",
+      "run",
+      "test",
+    ]);
     expect(adminTests).toEqual(["bun", "--cwd=apps/admin", "run", "test"]);
     expect(uiTests).toEqual(["bun", "--cwd=packages/ui", "run", "test"]);
     expect(storybookTests).toEqual([
@@ -80,11 +84,14 @@ describe("readIgnorePatterns", () => {
     expect(readIgnorePatterns({ test: {} })).toEqual([]);
   });
 
-  test("リポジトリの bunfig.toml から、管理画面・ui の package・Storybook の src の除外を読む", async () => {
+  test("リポジトリの bunfig.toml から、本文のエディタ・管理画面・ui の package・Storybook の src の除外を読む", async () => {
     const bunfig: unknown = Bun.TOML.parse(
       await Bun.file(join(import.meta.dirname, "../../../bunfig.toml")).text(),
     );
 
+    expect(readIgnorePatterns(bunfig)).toContain(
+      "packages/markdown-editor/src/**",
+    );
     expect(readIgnorePatterns(bunfig)).toContain("apps/admin/src/**");
     expect(readIgnorePatterns(bunfig)).toContain("packages/ui/src/**");
     expect(readIgnorePatterns(bunfig)).toContain("apps/storybook/src/**");
