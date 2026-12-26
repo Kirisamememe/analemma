@@ -85,9 +85,7 @@ test("一覧から種類を選んで作り、編集の画面から一覧に戻�
   await user.click(
     screen.getByRole("link", { name: "ページモジュールの一覧" }),
   );
-  await user.click(
-    await screen.findByRole("button", { name: "「紹介」を編集" }),
-  );
+  await user.click(await screen.findByRole("link", { name: "紹介" }));
 
   expect(
     (await screen.findByRole<HTMLInputElement>("textbox", { name: "リード文" }))
