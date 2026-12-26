@@ -1,11 +1,11 @@
 import type { ElementContent, Root, RootContent } from "hast";
 
+import { cleanHtml, schemaFor } from "./clean-html";
 import { codeLanguageOf } from "./code-language";
 import type { DirectiveRender } from "./directives/directive-definition";
 import { placeholderIndexOf } from "./directives/directive-placeholders";
 import { type DocumentInput, toDocumentHast } from "./document-hast";
 import { collectAnchors, linkToAnchor } from "./local-links";
-import { cleanHtml, schemaFor } from "./sanitize/clean-html";
 
 /** 許可の一覧を通した、directive の `[ ]` の中。 */
 type CleanedPlaceholder = {

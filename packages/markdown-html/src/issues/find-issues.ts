@@ -1,8 +1,8 @@
 import type { MarkdownIssue } from "@analemma/markdown-parser";
 
+import { schemaFor } from "../clean-html";
 import type { ResolvedDirective } from "../directives/directive-placeholders";
 import { type DocumentInput, toDocumentHast } from "../document-hast";
-import { schemaFor } from "../sanitize/clean-html";
 import { findDisallowedHtml } from "./disallowed-html";
 import { createApartReader } from "./read-apart";
 

@@ -2,7 +2,7 @@ import type { Nodes, Root, RootContent } from "hast";
 import { raw } from "hast-util-raw";
 import { type Schema, defaultSchema, sanitize } from "hast-util-sanitize";
 
-import { PLACEHOLDER_INDEX } from "../directives/directive-placeholders";
+import { PLACEHOLDER_INDEX } from "./directives/directive-placeholders";
 
 /** id と name の前に付く文字列。 */
 export const CLOBBER_PREFIX = defaultSchema.clobberPrefix ?? "";

@@ -6,7 +6,7 @@ import { VFile } from "vfile";
 
 import type { MarkdownIssue } from "@analemma/markdown-parser";
 
-import { rootOf } from "../sanitize/clean-html";
+import { rootOf } from "../clean-html";
 import { completePositions } from "./complete-positions";
 import {
   DISALLOWED_HTML_ATTRIBUTE,
