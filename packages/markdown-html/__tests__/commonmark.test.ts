@@ -208,9 +208,7 @@ for (const example of examples) {
   const rule = difference?.reason ?? "仕様と同じ HTML になる";
 
   test(`CommonMark 0.31.2 §${example.section} #${String(example.number)} が公開用の期待値に合うこと（${rule}）`, () => {
-    const rendered = markdown.render(markdown.parse(example.markdown));
-    expect(toHtml(rendered.tree)).toBe(
-      difference?.html ?? officialHtml(example.html),
-    );
+    const tree = markdown.render(markdown.parse(example.markdown));
+    expect(toHtml(tree)).toBe(difference?.html ?? officialHtml(example.html));
   });
 }

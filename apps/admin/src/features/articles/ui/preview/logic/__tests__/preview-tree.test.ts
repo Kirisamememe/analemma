@@ -7,7 +7,7 @@ import { toPreviewTree } from "../preview-tree";
 const { parse, render } = createMarkdown();
 
 const htmlOf = (source: string): string =>
-  toHtml(toPreviewTree(render(parse(source)).tree));
+  toHtml(toPreviewTree(render(parse(source))));
 
 test("本文の CSS が当たる要素で、本文の全体を包む", () => {
   expect(htmlOf("前\n\n後")).toBe(

@@ -47,11 +47,9 @@ const markdown = createMarkdown({
   ],
 });
 
-const { issues, tree } = markdown.render(
-  markdown.parse("::image[港の朝]{#harbor}"),
+const html = toHtml(
+  markdown.render(markdown.parse("::image[港の朝]{#harbor}")),
 );
-
-const html = toHtml(tree);
 ```
 
 - `images` は、画像の ID から、URL・幅・高さ・alt を引くための一覧。使う側が、自分の持つ画像から作る。`sources` は、幅ごとに用意した画像の候補で、`srcset` になる。
@@ -124,7 +122,7 @@ editor.insertBlock(imageBlock("harbor", "港の朝")); // ::image[港の朝]{#ha
 
 ### 誤り
 
-解析(`parse`)と HTML への変換(`render`)の誤りの一覧に、次のコードで出る。位置と、付随する値の形は、解析器の README にある。
+`@analemma/markdown-html` の `findIssues` が返す誤りに、次のコードで出る。書き方の誤りは、解析(`parse`)の誤りにも出る。位置と、付随する値の形は、解析器の README にある。
 
 | コード                        | 何の誤りか                    | `values`            |
 | ----------------------------- | ----------------------------- | ------------------- |

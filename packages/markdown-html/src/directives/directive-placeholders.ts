@@ -1,12 +1,8 @@
-import type { Element, ElementContent, RootContent } from "hast";
+import type { Element, ElementContent } from "hast";
 import type { LeafDirective } from "mdast-util-directive";
 import type { State } from "mdast-util-to-hast";
 
-import {
-  type MarkdownIssue,
-  toDirectiveUse,
-  UNKNOWN_DIRECTIVE,
-} from "@analemma/markdown-parser";
+import { toDirectiveUse, UNKNOWN_DIRECTIVE } from "@analemma/markdown-parser";
 
 import type {
   DirectiveDefinition,
@@ -22,18 +18,22 @@ export type DirectivePlaceholder = {
   readonly children: readonly ElementContent[];
 };
 
+/** 描けるかを決めた directive。 */
+export type ResolvedDirective = {
+  /** Markdown の構文木の directive。 */
+  readonly node: LeafDirective;
+  /** 描けるかを決めた結果。 */
+  readonly resolution: DirectiveResolution;
+};
+
 /** directive を placeholder の要素に置き換えた記録。 */
 export type PlaceholderRegistry = {
   /** placeholder の要素の名前。 */
   readonly tag: string;
   /** placeholder の要素に置き換えた directive。 */
   readonly placeholders: DirectivePlaceholder[];
-  /** directive の定義が返した誤り。 */
-  readonly faults: MarkdownIssue[];
-  /** 描けない directive の `[ ]` の中を、本文とは別に、HTML の構文木にしたもの。 */
-  readonly unplaced: (readonly RootContent[])[];
-  /** directive の `[ ]` の中を、本文とは別に、HTML の構文木にする関数。 */
-  readonly readApart: (node: LeafDirective) => readonly RootContent[];
+  /** 描けないものも含む、本文の directive。 */
+  readonly resolved: ResolvedDirective[];
 };
 
 /** placeholder の要素が、何番目の directive かを持つプロパティ。 */
@@ -59,24 +59,15 @@ const resolutionOf = (
 /** 描ける directive を、placeholder の要素に置き換える handler を作る。 */
 export const createPlaceholderHandler =
   (
-    { faults, placeholders, readApart, tag, unplaced }: PlaceholderRegistry,
+    { placeholders, resolved, tag }: PlaceholderRegistry,
     definitions: ReadonlyMap<string, DirectiveDefinition>,
   ) =>
   (state: State, node: LeafDirective): Element | undefined => {
     const resolution = resolutionOf(node, definitions);
 
-    if (resolution.fault !== undefined) {
-      faults.push({
-        code: resolution.fault.code,
-        start: node.position?.start.offset ?? 0,
-        end: node.position?.end.offset ?? 0,
-        values: resolution.fault.values ?? {},
-      });
-    }
+    resolved.push({ node, resolution });
 
     if (resolution.render === undefined) {
-      unplaced.push(readApart(node));
-
       return undefined;
     }
 

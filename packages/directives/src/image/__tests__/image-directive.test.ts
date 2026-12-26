@@ -48,9 +48,12 @@ type Outcome = {
 
 const render = (source: string, options = DEFAULTS): Outcome => {
   const markdown = createMarkdown({ directives: [imageDirective(options)] });
-  const { issues, tree } = markdown.render(markdown.parse(source));
+  const document = markdown.parse(source);
 
-  return { html: toHtml(tree), issues };
+  return {
+    html: toHtml(markdown.render(document)),
+    issues: markdown.findIssues(document),
+  };
 };
 
 describe("画像を描く", () => {

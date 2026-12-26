@@ -3,19 +3,19 @@ import { describe, expect, test } from "bun:test";
 import type { MarkdownIssue } from "@analemma/markdown-parser";
 
 import { createMarkdown } from "../../create-markdown";
+import { toHtml } from "../../to-html";
 import {
   DISALLOWED_HTML_ATTRIBUTE,
   DISALLOWED_HTML_ELEMENT,
-} from "../../html-issue";
-import { toHtml } from "../../to-html";
+} from "../html-issue";
 
 const markdown = createMarkdown();
 
 const htmlOf = (source: string): string =>
-  toHtml(markdown.render(markdown.parse(source)).tree);
+  toHtml(markdown.render(markdown.parse(source)));
 
 const issuesOf = (source: string): readonly MarkdownIssue[] =>
-  markdown.render(markdown.parse(source)).issues;
+  markdown.findIssues(markdown.parse(source));
 
 const slicesOf = (source: string): string[] =>
   issuesOf(source).map(({ end, start }) => source.slice(start, end));
