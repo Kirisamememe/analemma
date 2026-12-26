@@ -241,6 +241,14 @@ lint のルールは、書いているときにすぐ気づくための早めの
 - 確かめるのは、書いてあるかまで。期待が妥当か、テストが期待を守っているかは、レビューで見る。
 - 管理画面だけに掛かる検査(この検査)は、`tooling/structure/admin/` にまとめる。story を置くファイルの検査は、フォルダの検査と同じ `directories.ts` に置く。
 
+## 片方しか true にならない boolean の props の検査
+
+`tooling/structure/admin/exclusive-boolean-props.ts` が、管理画面と `packages/ui` の部品(`__tests__/`・`testing/`・`specimens/` の外)の props を oxc-parser で調べ、片方しか true にならない boolean の組を止める(ユーザーが決めた)。同時に渡せない2つを別々の boolean にすると、使ってはいけない組み合わせまで型が許すため。1つの props の値(`variant` など)で表す。
+
+- 正しい組を止めないように(ユーザーが求めた)、JSX の呼び出しで1か所でも両方を渡している組と、どちらか一方がどこでも使われていない組は止めない。
+- そのうえで、次のどれかに当たる組だけを止める。JSX で一方にもう一方の否定を渡している。`defaultOpen` と `isOpen` のような、制御と非制御の組。部品の中で、一方でなければもう一方、と分けている。両方で同じ種類の class(`bg`・`text`・`rounded`・`border`・`gap-x`・`gap-y`)を切り替えている。
+- 部品の定義と、別のファイルにある呼び出しを見比べるので、lint ではなくこのテストで確かめる。
+
 ## Toast ID の衝突の検査
 
 `tooling/structure/admin/toast-ids.ts` が、管理画面の製品のコード(`apps/admin/src/` の `__tests__/` と `testing/` の外)で `useToast()` に渡す `id` と `close(id)` を oxc-parser で解析し、静的に解決できることと、別のファイル同士で固定 ID やテンプレート文字列のプレフィックスが衝突しないことを確かめる。
