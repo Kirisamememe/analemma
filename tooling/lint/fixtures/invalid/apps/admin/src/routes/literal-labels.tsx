@@ -8,7 +8,9 @@ export const LiteralLabels = ({
   Part,
 }: Record<"Part", ComponentType<LabelledProps>>): ReactNode => (
   <Part
+    cancelLabel="編集を続ける"
     closeLabel="閉じる"
+    confirmLabel="削除"
     drawerCloseLabel="ナビを閉じる"
     drawerOpenLabel="ナビを開く"
     openLabel="ナビを開く"

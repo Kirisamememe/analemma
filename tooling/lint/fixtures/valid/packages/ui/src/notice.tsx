@@ -17,19 +17,19 @@ type ItemState = {
 type Props = {
   /** 知らせの中身。 */
   readonly children: ReactNode;
-  /** 進み具合(0〜1)。 */
-  readonly progress: number;
+  /** つまみの長さ。 */
+  readonly thumbSize: string;
 };
 
 /** 画面の中に知らせを出す部品。 */
-export const Notice = ({ children, progress }: Props) => (
+export const Notice = ({ children, thumbSize }: Props) => (
   <div
     className="flex gap-2 rounded-control bg-danger/10 px-3 py-1.5"
-    style={{ "--progress": progress }}
+    style={{ "--scroll-thumb-size": thumbSize }}
   >
     <span className="focus-ring text-danger is-hovered:state-hover" />
-    <span className="w-(--progress) bg-fg/10" />
-    <svg className="stroke-(length:--progress)" />
+    <span className="w-(--scroll-thumb-size) bg-fg/10" />
+    <svg className="stroke-(length:--scroll-thumb-size)" />
     <span className="w-1/2 rounded-surface" />
     <span className="-mt-2 -mb-1" />
     <span className="m-auto mx-2 mt-0 mb-auto" />
