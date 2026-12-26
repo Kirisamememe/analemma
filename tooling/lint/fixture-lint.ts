@@ -1,3 +1,4 @@
+import { beforeAll } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -99,8 +100,21 @@ const lintAllFixtures = (): FixturesReport => {
 
 let fixturesReport: FixturesReport | undefined;
 
-const fixturesReportOnce = (): FixturesReport => {
-  fixturesReport ??= lintAllFixtures();
+const LINT_TIMEOUT_MS = 30_000; // 単独では約2秒。ほかの検査と重なったマシンでは、hook の既定の5秒を超える
+
+/** 呼んだファイルのテストの前に、fixture をまとめて lint する hook を登録する。 */
+export const lintFixturesBeforeAll = (): void => {
+  beforeAll(() => {
+    fixturesReport ??= lintAllFixtures();
+  }, LINT_TIMEOUT_MS);
+};
+
+const readReport = (): FixturesReport => {
+  if (fixturesReport === undefined) {
+    throw new Error(
+      "fixture をまだ lint していない。テストのファイルの先頭で lintFixturesBeforeAll() を呼ぶ。",
+    );
+  }
 
   return fixturesReport;
 };
@@ -113,7 +127,7 @@ export const lintFixture = (target: string): FixtureLintResult => {
     throw new Error(`fixture が見つからない:${base}`);
   }
 
-  const found = fixturesReportOnce().diagnostics.filter(
+  const found = readReport().diagnostics.filter(
     ({ filename }) => filename === base || filename.startsWith(`${base}/`),
   );
 
@@ -126,7 +140,7 @@ export const lintFixture = (target: string): FixtureLintResult => {
 };
 
 /** fixture をまとめて lint したときに、oxlint が lint したファイルの数。 */
-export const lintedFixtureCount = (): number => fixturesReportOnce().files;
+export const lintedFixtureCount = (): number => readReport().files;
 
 /** lint の結果から、診断を出したルールの ID を取り出す。 */
 export const ruleIdsOf = (result: FixtureLintResult): string[] =>

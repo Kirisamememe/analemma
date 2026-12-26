@@ -11,8 +11,11 @@ import {
   diagnosticsOf,
   type Expected,
   lintFixture,
+  lintFixturesBeforeAll,
   ruleIdsOf,
 } from "../fixture-lint";
+
+lintFixturesBeforeAll();
 
 const RESTRICTED = "better-tailwindcss(no-restricted-classes)";
 const BOUNDARY = "project(styling-boundary)";
