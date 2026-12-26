@@ -12,7 +12,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "bun test",
+    "test": "bun test --parallel=4 --no-isolate",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p ."
   },
   "dependencies": {
