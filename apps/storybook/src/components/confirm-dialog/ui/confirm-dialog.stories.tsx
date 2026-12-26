@@ -1,27 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { type ReactNode, useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 
 import { Button } from "@analemma/ui/primitives/button";
 
 import { ConfirmDialog } from "@/components/confirm-dialog/ui/confirm-dialog";
 
 /** `OpenConfirmDialog` に渡す値。 */
-type OpenConfirmDialogProps = {
-  /** 何を確かめるかを伝える見出し。 */
-  title: string;
-  /** 確定すると何が起きるかの説明。 */
-  description?: string | undefined;
-  /** 確定のボタンの文言。 */
-  confirmLabel: string;
-  /** 確定のボタンの見た目の用途。 */
-  confirmTone?: "danger" | "primary" | "secondary" | undefined;
-  /** やめるボタンの文言。 */
-  cancelLabel?: string | undefined;
-  /** 確定を送っているか。 */
-  isPending?: boolean | undefined;
-  /** 確定のボタンを押せないか。 */
-  isConfirmDisabled?: boolean | undefined;
-};
+type OpenConfirmDialogProps = Omit<
+  ComponentProps<typeof ConfirmDialog>,
+  "isOpen" | "onCancel" | "onConfirm"
+>;
 
 const OpenConfirmDialog = ({
   title,
