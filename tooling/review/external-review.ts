@@ -1,12 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
-import {
-  buildReviewCommand,
-  chooseCursorModel,
-  type ResolvedReviewer,
-  type ReviewPaths,
-} from "./commands";
+import { buildReviewCommand, type ReviewPaths } from "./commands";
 import type { Reviewer } from "./perspectives";
 import { readVerdict } from "./records/results";
 import type { TrialEnd } from "./records/trials";
@@ -33,34 +28,10 @@ const execute = ({ args, command, cwd, input }: Invocation) =>
     input,
   });
 
-/** 観点に割り当てたモデルのうち、使えるものを選ぶ。 */
-export const chooseReviewer = (
-  reviewer: Reviewer,
-): ResolvedReviewer | string => {
-  if (reviewer.runner !== "cursor") {
-    return reviewer;
-  }
-
-  const listing = execute({ command: "cursor-agent", args: ["models"] });
-
-  if (listing.error !== undefined || listing.status !== 0) {
-    return `cursor-agent models が失敗した:${listing.error?.message ?? listing.stderr}`;
-  }
-
-  const model = chooseCursorModel({
-    candidates: reviewer.models,
-    listing: listing.stdout,
-  });
-
-  return model === undefined
-    ? `Cursor の \`cursor-agent models\` に、${reviewer.models.join("・")} が無い。モデルを変えるかを、ユーザーに聞いてください。`
-    : { runner: "cursor", model };
-};
-
 /** 外の CLI で流すレビュー。 */
 type ExternalReview = {
   /** レビューを流すものとモデル。 */
-  readonly reviewer: ResolvedReviewer;
+  readonly reviewer: Reviewer;
   /** 外の CLI に渡す場所。 */
   readonly paths: ReviewPaths;
   /** 外の CLI の出力を書くファイル。 */

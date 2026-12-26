@@ -8,14 +8,6 @@ export type CodexReviewer = {
   readonly effort: string;
 };
 
-/** Cursor の CLI で流すレビュー。 */
-export type CursorReviewer = {
-  /** レビューを流すもの。 */
-  readonly runner: "cursor";
-  /** モデルの ID を、先に試す順に並べたもの。 */
-  readonly models: readonly string[];
-};
-
 /** Antigravity の CLI(`agy`)で流すレビュー。 */
 export type AgyReviewer = {
   /** レビューを流すもの。 */
@@ -35,11 +27,7 @@ export type ClaudeReviewer = {
 };
 
 /** レビューを流すものとモデル。 */
-export type Reviewer =
-  | CodexReviewer
-  | CursorReviewer
-  | AgyReviewer
-  | ClaudeReviewer;
+export type Reviewer = CodexReviewer | AgyReviewer | ClaudeReviewer;
 
 /** 観点に共通の項目。 */
 type PerspectiveBase = {
