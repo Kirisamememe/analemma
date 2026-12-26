@@ -37,8 +37,16 @@ export const imageListOptions = imageListFilter.extend({
     .describe("アップロード順(uploaded、既定)か、撮影日時順(taken)か。"),
 });
 
+/** cursor が指す画像。 */
+type CursorImage = {
+  /** 画像の ID。 */
+  readonly id: string;
+  /** 撮影日時(無ければ null)。 */
+  readonly takenAt: string | null;
+};
+
 /** cursor に含まれる画像の ID と撮影日時を読む。 */
-export const readImageCursor = (cursor: string) => {
+export const readImageCursor = (cursor: string): CursorImage => {
   const separator = cursor.indexOf(":");
 
   return separator < 0
@@ -48,6 +56,12 @@ export const readImageCursor = (cursor: string) => {
         takenAt: cursor.slice(separator + 1) || null,
       };
 };
+
+/** 一覧の画像から、その次のページを読む cursor を作る。 */
+export const writeImageCursor = (
+  { id, takenAt }: CursorImage,
+  order: z.infer<typeof imageListOptions>["order"],
+): string => (order === "taken" ? `${id}:${takenAt ?? ""}` : id);
 
 const takenCursor = z.string().refine((value) => {
   const { id, takenAt } = readImageCursor(value);

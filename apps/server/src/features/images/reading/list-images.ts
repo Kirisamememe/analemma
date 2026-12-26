@@ -1,3 +1,5 @@
+import { writeImageCursor } from "@analemma/contract";
+
 import { readImageRelations } from "@/features/images/queries/read-image-relations.query";
 import { listImageRows } from "@/features/images/reading/queries/image-list.query";
 import { toAdminImage } from "@/features/images/to-image";
@@ -29,9 +31,7 @@ export const listImages = adminProcedures.images.list.handler(
         const nextCursor =
           last === undefined || rows.length <= input.limit
             ? null
-            : input.order === "taken"
-              ? `${last.id}:${last.takenAt ?? ""}`
-              : last.id;
+            : writeImageCursor(last, input.order);
 
         return { images, nextCursor };
       },
