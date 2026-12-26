@@ -37,6 +37,7 @@ client の型(`.d.ts`)は contract を import するので、利用者は client
   - build は、先に `dist/types/` を消す。消したソースの `.d.ts` を残さないため。消すのも、固めたものに入れるのも `dist/types/` だけにする。`bun pm pack --destination ./dist` で `dist/` に書き出した `.tgz` を、次の build(client の build を含む)で消さず、次に固めたものにも入れないため。
 - `version` を持たせる。`bun pm pack` と `bun publish` は、client の `workspace:*` を contract の `version` に書き換えるので、無いと client を固められない。`private: true` は、client と同じく、公開するときに外す。
 - 固めたものに、テストを除いたソースと、ソースごとの `.d.ts` と、README と package.json だけが入ること、`exports` の指すファイルがどれも入ること、利用者の TypeScript が読む型が `.d.ts` であること(`exports` の condition の順)を、テスト(`__tests__/pack.test.ts`)で確かめる。client の build が contract の `.d.ts` を作り直すことは、client のテストで確かめる。テストは `bun pm pack` を Bun の API で流すので、`src/`(Bun と Node の API を使えない)の外に置く。
+- 固めるテスト(contract と client)は、パッケージを一時フォルダにコピーし、そこで固める。build は `dist/` を消して作り直すので、同じ checkout で check が2つ同時に流れると、互いの `dist/` を消し合って落ちるため。
 
 ## 割り切ったこと
 
