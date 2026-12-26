@@ -70,9 +70,13 @@ export const createTestApp = ({
     fetch: gateAdminRequests(gate, fetch),
   });
 
-  return {
-    ...createApp({ history, api, authenticator, gate, localDatabase }),
-    history,
-    calls,
-  };
+  const app = createApp({ history, api, authenticator, gate, localDatabase });
+  const { queries, ...defaults } = app.queryClient.getDefaultOptions();
+
+  app.queryClient.setDefaultOptions({
+    ...defaults,
+    queries: { ...queries, retryDelay: 0 }, // 失敗した取得を、本番と同じ回数だけ、待たずにやり直す
+  });
+
+  return { ...app, history, calls };
 };

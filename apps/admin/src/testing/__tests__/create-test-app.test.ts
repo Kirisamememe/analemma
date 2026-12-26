@@ -21,4 +21,22 @@ describe("createTestApp", () => {
       expect(router.state.location.pathname).toBe("/login");
     });
   });
+
+  test("失敗した取得を、待たずに2回までやり直す", async () => {
+    const { queryClient } = createTestApp({ path: "/", routes: {} });
+    let attempts = 0;
+
+    await queryClient
+      .query({
+        queryKey: ["failing"],
+        queryFn: () => {
+          attempts += 1;
+
+          return Promise.reject(new Error("失敗"));
+        },
+      })
+      .catch(() => undefined);
+
+    expect(attempts).toBe(3);
+  }, 2000);
 });
