@@ -91,6 +91,15 @@ export const RULE_EXEMPTIONS: readonly RuleExemption[] = [
       "apps/server/src/features/dropbox/importing/run-dropbox-import.ts",
     ],
   },
+  {
+    rule: SEQUENTIAL,
+    reason:
+      "画面差分の撮影は、同時に開くページの数を抑えるため、ブラウザと幅の組ごとに順に流し、それぞれのページでも1枚ずつ撮る。",
+    files: [
+      "tooling/visual-diff/visual-diff.ts",
+      "tooling/visual-diff/capture.ts",
+    ],
+  },
 ];
 
 /** 一覧から作る、ファイルごとにルールを外す設定。 */
