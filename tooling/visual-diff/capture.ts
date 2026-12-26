@@ -160,53 +160,39 @@ type WorkerInput = {
   /** 共有するブラウザの context。 */
   readonly context: BrowserContext;
   /** 撮影バッチの設定。 */
-  readonly batch: Pick<
-    CaptureBatchInput,
-    "baseUrl" | "headUrl" | "jobs" | "onPair"
-  >;
-  /** 次のジョブ番号を返す関数。 */
-  readonly nextIndex: () => number;
+  readonly batch: Pick<CaptureBatchInput, "baseUrl" | "headUrl" | "onPair">;
+  /** worker が分け合う、まだ撮っていない組み合わせ。 */
+  readonly queue: IterableIterator<CaptureJob>;
 };
 
 const runWorker = async ({
   context,
   batch,
-  nextIndex,
+  queue,
 }: WorkerInput): Promise<void> => {
   const basePage = await context.newPage();
   const headPage = await context.newPage();
 
-  const step = async (): Promise<void> => {
-    const index = nextIndex();
-    const job = batch.jobs[index];
-
-    if (job === undefined) {
-      return;
-    }
-
-    try {
-      const [basePng, headPng] = await Promise.all([
-        captureOne({ page: basePage, serverUrl: batch.baseUrl, job }),
-        captureOne({ page: headPage, serverUrl: batch.headUrl, job }),
-      ]);
-
-      batch.onPair({ job, basePng, headPng, error: undefined });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-
-      batch.onPair({
-        job,
-        basePng: undefined,
-        headPng: undefined,
-        error: message,
-      });
-    }
-
-    return step();
-  };
-
   try {
-    await step();
+    for (const job of queue) {
+      try {
+        const [basePng, headPng] = await Promise.all([
+          captureOne({ page: basePage, serverUrl: batch.baseUrl, job }),
+          captureOne({ page: headPage, serverUrl: batch.headUrl, job }),
+        ]);
+
+        batch.onPair({ job, basePng, headPng, error: undefined });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+
+        batch.onPair({
+          job,
+          basePng: undefined,
+          headPng: undefined,
+          error: message,
+        });
+      }
+    }
   } finally {
     await Promise.all([basePage.close(), headPage.close()]);
   }
@@ -228,21 +214,13 @@ export const captureBatch = async (input: CaptureBatchInput): Promise<void> => {
 
     await context.addInitScript(FREEZE_STYLE_SCRIPT);
 
-    let cursor = 0;
-
-    const nextIndex = (): number => {
-      const current = cursor;
-      cursor += 1;
-
-      return current;
-    };
-
+    const queue = input.jobs.values();
     const workerCount = Math.min(input.concurrency, input.jobs.length);
 
     try {
       await Promise.all(
         Array.from({ length: workerCount }, () =>
-          runWorker({ context, batch: input, nextIndex }),
+          runWorker({ context, batch: input, queue }),
         ),
       );
     } finally {

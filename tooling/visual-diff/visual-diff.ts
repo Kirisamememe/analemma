@@ -147,77 +147,71 @@ const executeVisualDiff = async (
       `対象: ${String(commonIds.length)} story (${String(jobs.length * batches.length)} 枚) / 追加 ${String(addedIds.length)} / 削除 ${String(removedIds.length)}`,
     );
 
-    await batches.reduce(
-      (chain, { browserName, viewportWidth }) =>
-        chain.then(async () => {
-          say(
-            `[${browserName} ${String(viewportWidth)}px] 撮影開始 (${String(jobs.length)} 枚)...`,
-          );
-          await captureBatch({
-            browserName,
-            viewportWidth,
-            baseUrl: baseServer.url,
-            headUrl: headServer.url,
-            jobs,
-            concurrency: args.concurrency,
-            onPair: ({ job, basePng, headPng, error }) => {
-              if (
-                error !== undefined ||
-                basePng === undefined ||
-                headPng === undefined
-              ) {
-                errors.push({
-                  browser: browserName,
-                  viewport: viewportWidth,
-                  storyId: job.storyId,
-                  theme: job.theme,
-                  message: error ?? "画像の取得に失敗した",
-                });
+    for (const { browserName, viewportWidth } of batches) {
+      say(
+        `[${browserName} ${String(viewportWidth)}px] 撮影開始 (${String(jobs.length)} 枚)...`,
+      );
+      await captureBatch({
+        browserName,
+        viewportWidth,
+        baseUrl: baseServer.url,
+        headUrl: headServer.url,
+        jobs,
+        concurrency: args.concurrency,
+        onPair: ({ job, basePng, headPng, error }) => {
+          if (
+            error !== undefined ||
+            basePng === undefined ||
+            headPng === undefined
+          ) {
+            errors.push({
+              browser: browserName,
+              viewport: viewportWidth,
+              storyId: job.storyId,
+              theme: job.theme,
+              message: error ?? "画像の取得に失敗した",
+            });
 
-                return;
-              }
+            return;
+          }
 
-              const result = comparePng({
-                base: basePng,
-                head: headPng,
-                threshold: args.threshold,
-              });
-
-              if (result.diffPng === undefined) {
-                return;
-              }
-
-              const dir = join(
-                runDir,
-                "diffs",
-                safeSegment(
-                  `${job.storyId}__${browserName}__${String(viewportWidth)}__${job.theme}`,
-                ),
-              );
-
-              mkdirSync(dir, { recursive: true });
-              writeFileSync(join(dir, "base.png"), basePng);
-              writeFileSync(join(dir, "head.png"), headPng);
-              writeFileSync(join(dir, "diff.png"), result.diffPng);
-
-              diffs.push({
-                browser: browserName,
-                viewport: viewportWidth,
-                storyId: job.storyId,
-                theme: job.theme,
-                diffPixels: result.diffPixels,
-                totalPixels: result.totalPixels,
-                sizeMismatch: result.sizeMismatch,
-                dir,
-              });
-            },
+          const result = comparePng({
+            base: basePng,
+            head: headPng,
+            threshold: args.threshold,
           });
-          say(`[${browserName} ${String(viewportWidth)}px] 完了`);
 
-          return undefined;
-        }),
-      Promise.resolve(),
-    );
+          if (result.diffPng === undefined) {
+            return;
+          }
+
+          const dir = join(
+            runDir,
+            "diffs",
+            safeSegment(
+              `${job.storyId}__${browserName}__${String(viewportWidth)}__${job.theme}`,
+            ),
+          );
+
+          mkdirSync(dir, { recursive: true });
+          writeFileSync(join(dir, "base.png"), basePng);
+          writeFileSync(join(dir, "head.png"), headPng);
+          writeFileSync(join(dir, "diff.png"), result.diffPng);
+
+          diffs.push({
+            browser: browserName,
+            viewport: viewportWidth,
+            storyId: job.storyId,
+            theme: job.theme,
+            diffPixels: result.diffPixels,
+            totalPixels: result.totalPixels,
+            sizeMismatch: result.sizeMismatch,
+            dir,
+          });
+        },
+      });
+      say(`[${browserName} ${String(viewportWidth)}px] 完了`);
+    }
 
     mkdirSync(runDir, { recursive: true });
     writeFileSync(

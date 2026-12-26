@@ -1,43 +1,4 @@
-import type {
-  AgyReviewer,
-  ClaudeReviewer,
-  CursorReviewer,
-  Reviewer,
-} from "./perspectives";
-
-/** Cursor のモデルを選ぶための材料。 */
-type CursorModelChoice = {
-  /** 使いたいモデルの ID を、先に試す順に並べたもの。 */
-  readonly candidates: readonly string[];
-  /** `cursor-agent models` の出力。 */
-  readonly listing: string;
-};
-
-const LINE_BREAK = /\r?\n/v;
-const MODEL_LINE = /^(?<id>\S+) - /v;
-
-/** 候補のうち、`cursor-agent models` に載っている最初のモデルを選ぶ。 */
-export const chooseCursorModel = ({
-  candidates,
-  listing,
-}: CursorModelChoice): string | undefined => {
-  const available = new Set(
-    listing
-      .split(LINE_BREAK)
-      .map((line) => MODEL_LINE.exec(line.trim())?.groups?.["id"])
-      .filter((id) => id !== undefined),
-  );
-
-  return candidates.find((candidate) => available.has(candidate));
-};
-
-/** Cursor の CLI で、選んだモデルで流すレビュー。 */
-export type CursorCall = {
-  /** レビューを流すもの。 */
-  readonly runner: "cursor";
-  /** 選んだモデルの ID。 */
-  readonly model: string;
-};
+import type { AgyReviewer, ClaudeReviewer, Reviewer } from "./perspectives";
 
 /** 外の CLI に渡す場所。 */
 export type ReviewPaths = {
@@ -49,13 +10,10 @@ export type ReviewPaths = {
   readonly result: string;
 };
 
-/** 実行するモデルが決まったレビュー担当。 */
-export type ResolvedReviewer = Exclude<Reviewer, CursorReviewer> | CursorCall;
-
 /** コマンドを組み立てる材料。 */
 type CommandRequest = {
   /** レビューを流すものとモデル。 */
-  readonly reviewer: ResolvedReviewer;
+  readonly reviewer: Reviewer;
   /** 外の CLI に渡す場所。 */
   readonly paths: ReviewPaths;
 };
@@ -152,26 +110,6 @@ export const buildReviewCommand = ({
           "-",
         ],
         output: "file",
-      };
-    }
-    case "cursor": {
-      return {
-        command: "cursor-agent",
-        args: [
-          "-p",
-          "--mode",
-          "ask",
-          "--trust",
-          "--workspace",
-          paths.tree,
-          "--add-dir",
-          paths.context,
-          "--model",
-          reviewer.model,
-          "--output-format",
-          "text",
-        ],
-        output: "stdout",
       };
     }
   }

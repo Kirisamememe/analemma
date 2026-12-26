@@ -268,11 +268,12 @@ const restrictClasses = (
 
 const UI_SOURCE = "packages/ui/src/";
 const COLOR_SPECIMEN = `${UI_SOURCE}specimens/color-specimen.tsx`;
+const TYPOGRAPHY_ROLES = `${UI_SOURCE}typography/styles.ts`;
 
 const uiClassRestrictions = (file: string): readonly Restriction[] => [
   ...UI_RESTRICTIONS,
   ...(file === COLOR_SPECIMEN ? [] : COLOR_USAGE_RESTRICTIONS),
-  TYPOGRAPHY_OUTSIDE_ROLES,
+  file === TYPOGRAPHY_ROLES ? UNLISTED_TEXT_PAIR : TYPOGRAPHY_OUTSIDE_ROLES,
   ...(file.startsWith(`${UI_SOURCE}primitives/`) || file === COLOR_SPECIMEN
     ? []
     : [LINE_STRONG_OUTSIDE_PRIMITIVES]),
@@ -371,15 +372,11 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
     },
   },
   {
-    files: ["**/packages/ui/src/typography/styles.ts"],
+    files: [`**/${TYPOGRAPHY_ROLES}`],
     rules: {
-      "better-tailwindcss/no-restricted-classes": restrictClasses([
-        ...UI_RESTRICTIONS,
-        ...COLOR_USAGE_RESTRICTIONS,
-        UNLISTED_TEXT_PAIR,
-        LINE_STRONG_OUTSIDE_PRIMITIVES,
-        borderRestriction(),
-      ]),
+      "better-tailwindcss/no-restricted-classes": restrictClasses(
+        uiClassRestrictions(TYPOGRAPHY_ROLES),
+      ),
     },
   },
 ];
