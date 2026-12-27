@@ -23,9 +23,7 @@ export const ImageDropHint = ({ page }: Props): ReactNode => {
       <Center
         className={merge(
           "drop-target px-4",
-          coversPage
-            ? "page-drop-frame sm:rounded-surface"
-            : "h-full rounded-surface",
+          coversPage ? "page-drop-frame" : "h-full rounded-surface",
         )}
       >
         <div

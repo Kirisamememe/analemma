@@ -48,9 +48,12 @@ type Outcome = {
 
 const render = (source: string, options = DEFAULTS): Outcome => {
   const markdown = createMarkdown({ directives: [imageDirective(options)] });
-  const { issues, tree } = markdown.render(markdown.parse(source));
+  const document = markdown.parse(source);
 
-  return { html: toHtml(tree), issues };
+  return {
+    html: toHtml(markdown.render(document)),
+    issues: markdown.findIssues(document),
+  };
 };
 
 describe("画像を描く", () => {
@@ -108,6 +111,17 @@ describe("画像を描く", () => {
     expect(render("::image{#harbor}", { images, missing }).html).toContain(
       ' alt="" ',
     );
+  });
+
+  test("alt とキャプションに書いた script を、動かない HTML にすること", () => {
+    const attack = '"><img src="x" onerror="alert(1)">';
+    const images = new Map([["harbor", { ...harbor, alt: attack }]]);
+
+    const { html } = render(`::image[${attack}]{#harbor}`, { images, missing });
+    expect(html).toContain(
+      ' alt="&#x22;><img src=&#x22;x&#x22; onerror=&#x22;alert(1)&#x22;>" ',
+    );
+    expect(html).toContain('<figcaption>"><img src="x"></figcaption>');
   });
 });
 

@@ -2,7 +2,6 @@ import { type ReactNode, useState } from "react";
 
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Button } from "@analemma/ui/primitives/button";
-import { RefAnchor } from "@analemma/ui/primitives/ref-anchor";
 
 import { ArticleCharacterCount } from "./article-character-count";
 import { ArticleSaveStatus } from "./article-save-status";
@@ -18,7 +17,7 @@ import { useBodyMount } from "@/features/articles/editor/hooks/use-body-mount";
 import { useInfoForm } from "@/features/articles/editor/hooks/use-info-form";
 import { usePreviewFocus } from "@/features/articles/editor/hooks/use-preview-focus";
 import type { ArticleOpening } from "@/features/articles/editor/logic/article-opening";
-import type { OpenBodyEditor } from "@/features/articles/editor/logic/body-editor";
+import { openMarkdownEditor } from "@/features/articles/editor/open-markdown-editor";
 import { useArticleSession } from "@/features/articles/hooks/use-article-session";
 import { ArticlePreviewScreen } from "@/features/articles/preview/article-preview-screen";
 import type { PreviewAccess } from "@/features/articles/preview/logic/preview-access";
@@ -44,9 +43,7 @@ type Props = {
   opening: ArticleOpening;
   /** 一覧へ戻るリンク。 */
   back: ReactNode;
-  /** 本文のエディタを開く関数。 */
-  openEditor: OpenBodyEditor;
-  /** プレビューの開閉と、本文の描き方。 */
+  /** プレビューの開閉。 */
   preview: PreviewAccess;
   /** 保存先の方が新しく、保存を断られたときに呼ぶ関数。 */
   onStale: () => void;
@@ -63,7 +60,6 @@ export const ArticleEditor = ({
   article,
   opening,
   back,
-  openEditor,
   preview,
   onStale,
 }: Props): ReactNode => {
@@ -77,14 +73,13 @@ export const ArticleEditor = ({
     onStale,
   });
 
-  const { form, fields, problems, uncommittedInputs, dropPartialDatetime } =
-    useInfoForm(content);
+  const { form, fields, problems, uncommittedInputs } = useInfoForm(content);
 
   const imageStates = useBodyImageStates();
 
   const mount = useBodyMount({
     doc: content.body,
-    open: openEditor,
+    open: openMarkdownEditor,
     session,
     fields,
     loadImages: (ids) => loadImagesById(api, ids),
@@ -169,14 +164,13 @@ export const ArticleEditor = ({
       info={
         <ArticleInfoPanel
           closeLabel={t("articles.editor.closeInfo")}
+          contentRef={infoRef}
           isCovered={preview.isOpen}
           isOpen={isInfoOpen}
           label={t("articles.editor.info")}
           onOpenChange={setIsInfoOpen}
         >
-          <RefAnchor ref={infoRef} />
           <ArticleInfoFields
-            detachRef={dropPartialDatetime}
             form={form}
             problems={problems}
             uncommittedInputs={uncommittedInputs}

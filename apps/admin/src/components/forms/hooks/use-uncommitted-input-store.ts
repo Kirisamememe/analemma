@@ -1,39 +1,26 @@
 import { useState } from "react";
 
+import type { UncommittedInputHandle } from "@analemma/ui/primitives/form-fields";
+
 import type { UncommittedInputStore } from "./uncommitted-input-context";
 
 const createStore = (): UncommittedInputStore => {
-  const active = new Set<string>();
-  const listeners = new Set<() => void>();
+  const inputs = new Map<string, UncommittedInputHandle>();
 
   return {
-    hasAny: () => active.size > 0,
-    has: (name) => active.has(name),
-    set: (name, uncommitted) => {
-      if (active.has(name) === uncommitted) return;
-
-      const hadAny = active.size > 0;
-
-      if (uncommitted) active.add(name);
-      else active.delete(name);
-
-      if (active.size > 0 !== hadAny) {
-        for (const listener of listeners) {
-          listener();
-        }
-      }
-    },
-    subscribe: (listener) => {
-      listeners.add(listener);
+    hasAny: () => [...inputs.values()].some((input) => input.isUncommitted()),
+    has: (name) => inputs.get(name)?.isUncommitted() === true,
+    register: (name, input) => {
+      inputs.set(name, input);
 
       return () => {
-        listeners.delete(listener);
+        if (inputs.get(name) === input) inputs.delete(name);
       };
     },
   };
 };
 
-/** フォーム内の未確定入力の有無を追跡する store を作る。 */
+/** フォームの中の入力に、確定前の入力があるかを尋ねる store を作る。 */
 export const useUncommittedInputStore = (): UncommittedInputStore => {
   const [store] = useState(createStore);
 

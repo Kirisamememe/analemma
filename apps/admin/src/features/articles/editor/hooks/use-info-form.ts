@@ -32,15 +32,5 @@ export const useInfoForm = (article: ArticleContent) => {
     },
   }));
 
-  const [dropPartialDatetime] = useState(() => (anchor: Element | null) => {
-    if (anchor === null) return;
-
-    return () => {
-      if (uncommittedInputs.has("datetime")) {
-        form.setFieldValue("datetime", null); // 消している途中の値(西暦2年など)を残さない
-      }
-    };
-  }); // 描き直しでは外さず、欄が外れるときにだけ流す
-
-  return { form, fields, problems, uncommittedInputs, dropPartialDatetime };
+  return { form, fields, problems, uncommittedInputs };
 };

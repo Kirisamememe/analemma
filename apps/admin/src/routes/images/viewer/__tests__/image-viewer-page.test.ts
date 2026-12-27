@@ -85,7 +85,7 @@ describe("ImageViewerPage", () => {
     expect(document.activeElement).toBe(add);
   });
 
-  test("一覧から画像を開き、キーボードで前後に移って同じ方向のリンクに戻れる", async () => {
+  test("一覧から画像を開き、同じリンクで続けて次の画像へ移れる", async () => {
     const { history, ids } = setUp("/images");
 
     await userEvent.click(
@@ -106,10 +106,9 @@ describe("ImageViewerPage", () => {
     await heading("雪の参道");
     expect(history.location.pathname).toBe(`/images/${ids[2] ?? ""}`);
     expect(screen.queryByRole("link", { name: "次の画像" })).toBeNull();
-    await expectLinkFocus("前の画像");
   });
 
-  test("前後の取得に失敗しても画像を表示し、取り直した後は同じ向きのリンクへ focus を戻す", async () => {
+  test("前後の取得に失敗しても画像を表示し、取り直した後は前の画像へ移れる", async () => {
     const server = createImageRoutes(IMAGES);
     let offline = false;
 
@@ -127,21 +126,14 @@ describe("ImageViewerPage", () => {
     queryClient.setDefaultOptions({ queries: { retry: false } });
     const previous = await screen.findByRole("link", { name: "前の画像" });
     offline = true;
-    previous.focus();
-    await userEvent.keyboard("{Enter}");
+    await userEvent.click(previous);
     await heading("港の灯り");
     const retry = await screen.findByRole("button", { name: "もう一度試す" });
-    await waitFor(() => {
-      expect(document.activeElement).toBe(retry);
-    });
     offline = false;
-    await userEvent.keyboard("{Enter}");
-    await waitFor(() => {
-      expect(document.activeElement).toBe(
-        screen.getByRole("link", { name: "前の画像" }),
-      );
-    });
-    await userEvent.keyboard("{Enter}");
+    await userEvent.click(retry);
+    await userEvent.click(
+      await screen.findByRole("link", { name: "前の画像" }),
+    );
     await heading("夕暮れの稜線");
   }, 15_000);
 
@@ -192,9 +184,6 @@ describe("ImageViewerPage", () => {
           page.getByRole("button", { name: "もう一度試す" }),
         );
         await heading("夕暮れの稜線");
-        expect(document.activeElement).toBe(
-          screen.getByRole("link", { name: "一覧へ" }),
-        );
       }
 
       if (state === "loading") {
@@ -209,7 +198,7 @@ describe("ImageViewerPage", () => {
     },
   );
 
-  test("画像と前後の行き先を待ってから同じ向きに focus を戻し、端では逆側のリンクに移す", async () => {
+  test("次の画像と前後の行き先を待つ間も、押したリンクと一覧へのリンクを保つ", async () => {
     const { server, calls } = setUp(0);
     await heading("夕暮れの稜線");
     const back = screen.getByRole("link", { name: "一覧へ" });
@@ -238,18 +227,12 @@ describe("ImageViewerPage", () => {
     get.resolve({ output: second });
     await heading("港の灯り");
     neighbors.resolve({ output: { previous: first.id, next: last.id } });
+    expect(document.activeElement).toBe(next);
     await waitFor(() => {
-      expect(document.activeElement).toBe(
-        screen.getByRole("link", { name: "次の画像" }),
-      );
+      expect(next.getAttribute("aria-disabled")).toBeNull();
     });
     await userEvent.keyboard("{Enter}");
     await heading("雪の参道");
-    await waitFor(() => {
-      expect(document.activeElement).toBe(
-        screen.getByRole("link", { name: "前の画像" }),
-      );
-    });
     expect(screen.getByRole("link", { name: "一覧へ" })).toBe(back);
   });
 

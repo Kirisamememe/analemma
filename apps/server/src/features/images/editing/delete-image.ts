@@ -7,13 +7,15 @@ import { adminProcedures } from "@/procedures";
 export const deleteImage = adminProcedures.images.delete.handler(
   async ({ context, errors, input }) => {
     const fileKeys = await context.db.transaction(async (tx) => {
-      await lockImage(tx, input.id);
+      if (!(await lockImage(tx, input.id))) return undefined;
 
       const deliveryImages = await listDeliveryImages(tx, [input.id]);
 
-      return (await deleteImageRow(tx, input.id))
-        ? deliveryImages.map(({ fileKey }) => fileKey)
-        : undefined;
+      if (!(await deleteImageRow(tx, input.id))) {
+        throw new Error("ロックした画像の行を消せなかった");
+      }
+
+      return deliveryImages.map(({ fileKey }) => fileKey);
     });
 
     if (fileKeys === undefined) {

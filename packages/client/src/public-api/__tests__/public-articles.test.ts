@@ -14,6 +14,7 @@ const ARTICLE: PublishedArticle = {
   datetime: "2026-12-01T00:00:00.000Z",
   cover: { available: false },
   summary: "朝の光",
+  listedIn: [{ kind: "article-list", slug: "notes" }],
   body: `本文\n\n::image{#${IMAGE_ID}}`,
   images: {
     [IMAGE_ID]: {

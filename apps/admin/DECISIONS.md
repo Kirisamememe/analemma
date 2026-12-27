@@ -31,7 +31,7 @@
 - Storybook のアプリ(`apps/storybook`)は同じ Vite の設定を読むので、story も同じ変換を通る。Bun のテストは Vite を通らないので、テストの前に読み込む plugin(`packages/ui/test-setup/compile-react.ts`)が、製品のコードに同じコンパイラを通す。テストも、ブラウザで動くのと同じ、変換した後のコードを確かめる。変換していないコードを確かめると、コンパイラが memo 化して初めて起きる違い(ref の callback が呼び直されない、親からの再レンダリングが届かない)を検出できない。
 - どこを再レンダリングしないかは、今までどおり設計で決め、「再レンダリングの期待」に書いてテストで守る。コンパイラは、state の置き場所や購読の範囲までは決めない。
 - 手で書く memo 化(`useCallback`・`useMemo`・`memo`)は、まず書かない(ユーザーが決めた)。「再レンダリングの期待」や、関数の identity を確かめるテストを先に書き、テストが落ちたときにだけ、その境界に書く。テストは変換した後のコードを確かめるので、コンパイラだけで保てる境界かどうかは、テストで分かる。コンパイラの memo 化は、手で書くより粒度が粗いことがあり、保てない境界がある。今ある手書きのうち、外すとテストが落ちるのは、3つの境界(画像を選ぶ Dialog のタイル、送る画像を扱う関数の identity、転送率のリングとプレビュー)。今ある手書きは、そのまま残す(コンパイラは手で書いた memo 化を保つ)。TODO: 要らない手書きを削り、テストが守っていない境界にテストを足す(ユーザーが決めた。余裕のあるときに進める)。
-- ref の callback が、再レンダリングのたびに呼び直されることに頼らない。コンパイラは inline の callback も memo 化するので、callback が読む値が変わらない再レンダリングでは、React は呼び直さない。描いた後に毎回確かめたい処理(画像のビューアで、再試行の後に focus を戻す処理)は、結果を決める値(何が出ているか)を callback に渡して読ませ、その値が変わったときに呼び直されるようにする。テストは変換した後のコードを確かめるので、この違いを検出できる。
+- ref の callback が、再レンダリングのたびに呼び直されることに頼らない。コンパイラは inline の callback も memo 化するので、callback が読む値が変わらない再レンダリングでは、React は呼び直さない。
 
 ## import の別名
 
@@ -53,9 +53,14 @@ Vite は `resolve.tsconfigPaths` で `paths` を読み、本番のビルド・�
 
 ## 一覧の先頭から追加する操作と選択肢行
 
-- トークン・パスキー・タグ・ページモジュールの追加と画像ファイル選択は、管理画面の `DashedButton`(`src/components/actions/ui/dashed-button.tsx`)で `@analemma/ui/primitives/button` の `Button` を包み、破線枠の全幅ボタンにする。画面の幅やポインタの種類によらず最小高さを 48px(`min-h-12`)に統一し、説明文を添えるファイル選択など2行以上になるときは中身に合わせて伸ばす(ユーザーが決めた)。この一覧と並べ直せる一覧の中の行は `ActionListRow` で間隔(`gapX={4} gapY={2}`)をそろえ、タグ管理の普通のタグのように行自身をカードで囲むときだけ `ActionList` に `card`、`ActionListRow` に `framed` を付けて縁(`edge-outer`)をそろえる。
+- トークン・パスキー・タグ・ページモジュールの追加と画像ファイル選択は、管理画面の `DashedButton`(`src/components/actions/ui/dashed-button.tsx`)で `@analemma/ui/primitives/button` の `Button` を包み、破線枠の全幅ボタンにする。画面の幅やポインタの種類によらず最小高さを 48px(`min-h-12`)に統一し、説明文を添えるファイル選択など2行以上になるときは中身に合わせて伸ばす(ユーザーが決めた)。トークン・パスキー・タグの一覧と並べ直せる一覧の中の行は `ActionListRow` で間隔(`gapX={4} gapY={2}`)をそろえ、タグ管理の普通のタグのように行自身をカードで囲むときだけ `ActionList` に `card`、`ActionListRow` に `framed` を付けて枠(`border`)をそろえる。
 - Popover 内の選択肢行(`TagSuggestion`・`FilterAction`)も共通部品を増やさず管理画面側で `Button`(`tone="quiet"`)を直接包む。`TagSuggestion` は全幅で十分な押しやすさがあるため `pointer-coarse` の分岐を持たず一律 40px(`min-h-10`)にする(ユーザーが決めた)。
 - 管理画面で専用ボタンを作るときは、既定では `Button` を包む。`Pressable` は、ナビの行やカード全体を押せる操作など、`Button` の枠線・配置・押下時の沈み込みに収まらない構造部品で使う。
+- **操作のある行の一覧**(`ActionList`。`src/components/action-list/ui/`):`ul` で描くときだけ `role="list"` を付ける。Tailwind の Preflight が `ul` の `list-style` を消すので、Safari の VoiceOver は `role` の無い `ul` を一覧として読まない。`as="div"` のときは、一覧ではなく箱なので付けない。`ul` は暗黙の `list` の role を持つので、Testing Library の `getByRole("list")` は `role` の有無を区別できず、テストでは確かめない。
+
+## 画面の見出し(`PageHeader`)
+
+- `PageHeader`(`src/components/page-header/ui/`)は、画面の名前をひと目で読めるように、`page-header` の文字で表示する。画像詳細や画像追加 Dialog の見出しも使う `page` と役割を分けることで、ページ見出しだけを24px・行高28pxにできる。見出しの上に余白を設けず、補足文との間を8px空ける。見出しと操作は上端にそろえ、見出しの位置は操作の有無で変えない。操作が `false`・`null` のときや補足が空のときは、その分の余白を取らない。
 
 ## 業務の知識を足す層
 
@@ -74,13 +79,24 @@ Vite は `resolve.tsconfigPaths` で `paths` を読み、本番のビルド・�
 - ui/ の部品は、props で受けた値と関数・訳・表示用の純粋な関数だけを使う。業務部品は query・フォーム・router・focus の受け渡しを扱い、見た目は部品の props で選ぶだけにして、class も `style` も書かない(lint で止まる)。見た目の調整と業務の処理が同じファイルに混ざると、どちらを直すときも、もう片方を読まなければならない。
 - 置き場所は、class を書くかではなく、何を知っているかで決める。データにも操作のつなぎにも触れず、見た目を組み立てるだけの部品は、class を書かなくても ui/ に置く(ユーザーが決めた)。
 
+## 確認の Dialog
+
+取り消せない操作の前と、保存していない入力を残して画面を離れる前の確認は、`ConfirmDialog`(`src/components/confirm-dialog/ui/confirm-dialog.tsx`)で出す。見出し・説明・やめるボタン・確定のボタンの並びと、送っている間はどちらのボタンも押せず Escape でも閉じないことを、1か所で決める。画面ごとに手で組むと、同じ形を確認の数だけ書き写すことになり、どれかを直したときに残りと食い違う。
+
+- 管理画面の訳を持つので `packages/ui` ではなく `components/` に置き、データにも操作のつなぎにも触れないので `ui/` に置く(「ui/ と業務部品」)。デザインシステムの `Dialog`・`Text`・`HStack`・`Button` だけで組み、class を書かない。
+- 「キャンセル」と送信中の文言は、部品が持つ決まった文面にする(訳のキーは `ui.cancel`・`ui.pending`)。画面を離れる前の確認のように、やめると今の画面に残ることを伝える文言(「編集を続ける」など)が要るときだけ、呼ぶ側が `cancelLabel` で替える。確定のボタンの文言は、操作ごとに起きることが違う(「削除」「取り消す」など)ので、呼ぶ側が渡す。
+- 確定のボタンの見た目は、取り消せない操作が多いので既定を `danger` にし、呼ぶ側が `primary`・`secondary` に替えられる。
+- やめるボタンと、Escape や backdrop の押下で閉じたときの両方で、同じ `onCancel` を呼ぶ。閉じ方によって、失敗の Toast を閉じ忘れるような違いを出さない。
+- 説明を渡したときは、説明の文を Dialog の説明(`aria-describedby`)につなぐ。
+- 送る前に失敗の Toast を閉じる処理と、開き直したときに中身を作り直す `key` は、操作ごとに違うので呼ぶ側に残す。
+
 ## hook・純粋な関数・server の API を呼ぶ処理の置き場所
 
 `features/`・`components/` と `packages/ui/` では、ファイルを役割ごとのフォルダに分ける(ユーザーが決めた。`project/admin-module-location` で止まる)。部品と、それと一緒に変わる処理を同じ場所からたどれ、フォルダの名前で、React なしでテストできるものと server を呼ぶものが分かる。
 
 - hook は、使う部品に近い `hooks/` に置く。
 - 純粋な関数(値の検証・変換・知らせの選び分けなど)は、使う部品に近い `logic/` に置く。
-- server の API を呼ぶ処理(読み込み・書き込み・query のキー)は、feature の中の、使う部品に近い `queries/` に置く。feature の中の複数の部品が使うときだけ、どの部品からも近い `queries/` に上げる。複数の feature が使う再認証と画像一覧の読み込みは、`src/queries/` に置く。
+- server の API を呼ぶ処理(読み込み・書き込み・query のキー)は、feature の中の、使う部品に近い `queries/` に置く。feature の中の複数の部品が使うときだけ、どの部品からも近い `queries/` に上げる。複数の feature が使う再認証・画像一覧の読み込み・記事一覧の読み込みなどは、`src/queries/` に置く。
 - 純粋な関数でも server の API を呼ぶ処理でもない `.ts`(ログインの gate・WebAuthn のブラウザでの処理・クリップボードへの書き込み・ページモジュールの repeat の要素に ID を振ってフォームの最初の値を作る処理、最初の誤りの欄までスクロールして focus を移す処理)は、今の場所に置き、lint の設定の `effectfulModules` に足す。どれも、呼び出しのあいだ状態を持つ・ブラウザの API を呼ぶ・渡された関数で外に書き込む・`crypto.randomUUID()` で ID を作るのどれかで、同じ入力に同じ値を返すとは限らない。`logic/` に入れると、純粋な関数だけを置く約束が崩れる。
 - `src/queries/` を足すと `src/` の中身が10件を超えるので、React を描き始める入口(`main.tsx`)を `src/app/` に移した。`App` と `createApp` と同じく、組み立てに関わるコードを `src/app/` にまとめる(「フォルダを指定する import」)。
 
@@ -91,6 +107,7 @@ TanStack Router の、ファイルから route を作る仕組み(`routeTree.gen
 - 生成するファイルは、整形・lint・用語集の検査から外す設定が要り、生成し忘れると型が古いまま残る。
 - ファイルの名前に `__root.tsx`・`$id.tsx`・`_layout.tsx` のような形を求めるので、kebab-case の検査とぶつかり、route が増えると1つのフォルダに10件を超えて並ぶ。
 - route の型(`Link` の `to` など)は、コードで組んでも同じように付く。型を登録する `declare module` の `interface Register` は、宣言のマージでしか書けないので、`consistent-type-definitions` を、そのファイルで外している(ルールを外すファイルの一覧)。
+- 一覧の URL の search は、記事と画像で同じ形なので、タグ・一致条件・状態を1つの関数(`src/routes/logic/list-search.ts` の `readListSearch`)で読む。一覧ごとに違う状態の定義は引数で受け取り、並び順は一覧の側で読む。絞り込みの部品(`src/components/list-filters/`)は、URL を持たない画像を選ぶ Dialog でも使うので、URL の読み方を入れない。
 
 ## code splitting はしない
 
@@ -202,6 +219,14 @@ effect でないと書けない処理は、次のとおり。
 | i18next の言語を props に合わせる  | 言語ごとに instance を `useMemo` で作る(Storybook の枠) |
 | 画面を離れる前の確かめ             | Router の `useBlocker`(`src/api/leave-confirmation.ts`) |
 
+ref の callback に state や props を読ませ、その値が変わるたびに呼び直させる書き方は、名前の無い effect になるので使わない。ref の callback は、要素が付いたときと外れたときの処理だけに使う。ref を付けるためだけの、何も出さない要素も置かない。次の所は値が変わるたびに呼び直されるが、直すと、今より込み入るか、決めた動きが変わるので残す。新しく書くときの手本にはしない。
+
+| 場所                                                               | 処理                                                       | 残す理由                                                                                                    |
+| ------------------------------------------------------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `src/features/images/ui/viewer/image-viewer.tsx`                   | 画像が変わったら、情報の欄を一番上まで scroll する         | `key` で作り直すと、作り直さないことを確かめている欄まで作り直される                                        |
+| `src/routes/images/use-image-list-position.ts`                     | 一覧に戻ったら、元の画像と scroll の位置へ戻す             | 無効になった一覧を取り直し終えるまで待ち、失敗や0件のときは別のボタンへ移す                                 |
+| `src/components/list-filters/ui/filter-popover/filter-summary.tsx` | 条件が変わったら、描く前に幅を測ってアニメーションを始める | `useLayoutEffect` へ移すと、アニメーションの無いときも後から1回余分に描き、再レンダリングの期待を満たさない |
+
 effect を使う hook の表は、次のとおり。
 
 | hook                     | 置き場所                                                            | 処理                                                                                               |
@@ -209,6 +234,7 @@ effect を使う hook の表は、次のとおり。
 | `useImageDrop`           | `src/features/images/upload/hooks/use-image-drop.ts`                | (1) 画像一覧とその Dialog でブラウザからファイルのドロップを受け取り、一覧を離れたら購読を解除する |
 | `useHtmlPreferences`     | `apps/storybook/.storybook/use-html-preferences.ts`                 | (4) ブラウザが描く前に html の `lang` と `data-theme` を story の値に合わせる                      |
 | `useLoadingAnnouncement` | `packages/ui/src/patterns/states/hooks/use-loading-announcement.ts` | (2) 空の通知欄を先に置き、150ms 続いた読み込みを伝える。欄が消えたら timer を止める。              |
+| `useUploadStop`          | `src/features/images/upload/hooks/use-upload-stop.ts`               | (2) 画像の一覧を離れたら、残りの画像を送るのをやめ、server の受付が空くのを待つ timer を止める     |
 
 表の hook は `tooling/lint/config/admin-overrides.ts` の `ADMIN_EFFECT_HOOKS` にも足す。表の hook の外には書かない。どうしても要るなら、目的の分かる名前の hook にして、表に足す。
 
@@ -231,36 +257,39 @@ effect を使う hook の表は、次のとおり。
 - server の API は、contract の型を付けた oRPC の client(`src/api/create-api-client.ts`)で、同じ origin の `/api` に、oRPC のプロトコルで呼ぶ。応答の型を手で書かない。
 - server の状態は TanStack Query で持つ。query client(`src/api/create-query-client.ts`)は、取得と送信のどちらかがセッションの無いこと(`UNAUTHORIZED`)を返したら、持っている状態を消して、ログインの画面に、今のパスを持たせて移す。セッションの無い失敗は、やり直さない。
 - 画面に focus が戻っても、取り直さない(`refetchOnWindowFocus: false`)。パスキーの操作は OS の画面を開くので、ログインの最中に focus が出入りし、取り直すと、ログインの最中にほかの管理用 API を呼ぶことになる(「server の認証に合わせること」)。
-- server のデータ(取得と送信の結果)は原則として、使う画面が無くなったらすぐに捨て、画面をまたいでメモリに持たない(ユーザーが決めた)。query client の既定の `gcTime` を 0 にし、取得の途中で使う画面が無くなったときも、query cache から取り除いて取得を取り消す。TanStack Query は、取得の途中のデータを捨てないので、前の値を持ったまま取り直している一覧を、開き直したときに前の値で描いてしまう。取り除くのは次の tick で、まだ使う画面が無いことを確かめてからにする。開発のときの React の StrictMode は、購読を外してすぐ付け直すので、すぐ取り除くと使っている取得を捨てる。server のデータは画面ごとの状態で、全体で持ち回る状態ではない。前は TanStack Query の既定どおり5分持ち、画面を開き直したときにまず描いていたので、ほかの端末ですべてのセッションからログアウトした後も、開き直した一覧が、セッションの確認が届くまで前のデータで出た。送信の結果(`useApiMutation` の `data`)も、画面を閉じた後に5分残っていた。この既定を使う画面を開き直したときは、読み直す。送った操作の応答に新しい値があるときは、`useApiCache` の `replace` で、送っている取得を中断してから差し替える。
-- ページモジュールのタブでは、種類の一覧と定義をタブを離れるまで再利用する(ユーザーが決めた。`src/features/page-modules/DECISIONS.md` の「一覧」)。
-- 画像一覧は画像タブを離れるまで、読み込んだ全ページを保持する。一覧と画像の間を往復するたびに取得し直すのを防ぐ。保持の範囲と表示位置は `src/features/images/DECISIONS.md` の「一覧」にある。
-- [ ] 後日の作業として、ほかの管理画面でも、戻ったときに取得済みのデータをすぐ表示し、通信できない間は参照できるようにする。セッション失効の応答が届いたら消す。すでに端末に届いた情報は再表示を遅らせても回収できないので、戻る操作の速さを優先する。保持期間と破棄のタイミングは画面ごとに決める。
-- `useApiCache` の `refresh` は、使う画面の無い取得も取り直す(`refetchType: "all"`)。使う画面の無い取得は捨てるので、取り直すのは、終わっていない取得と、送った操作の後に同じ画面が描き続ける取得になる。取り直しが届くまで、送った操作は送信中のままになる。
+- server のデータ(取得と送信の結果)は、次の項目の見る画面を除いて、使う画面が無くなったらすぐに捨て、画面をまたいでメモリに持たない(ユーザーが決めた)。query client の既定の `gcTime` を 0 にし、取得の途中で使う画面が無くなったときも、query cache から取り除いて取得を取り消す。TanStack Query は、取得の途中のデータを捨てないので、前の値を持ったまま取り直している一覧を、開き直したときに前の値で描いてしまう。取り除くのは次の tick で、まだ使う画面が無いことを確かめてからにする。開発のときの React の StrictMode は、購読を外してすぐ付け直すので、すぐ取り除くと使っている取得を捨てる。編集と作成の画面・編集の Dialog は、古い内容を元に書き換えないよう、開くたびに取得する。パスキーとデプロイ用のトークンの一覧も、無効にしたものが使えるように見えないよう、開くたびに取得する。送った操作の応答に新しい値があるときは、`useApiCache` の `replace` で、送っている取得を中断してから差し替える。
+- 見る画面(記事・下書き・ページモジュール・種類・画像・タグの一覧と、画像の詳細)のデータは、画面を離れてから15分残し、戻ったときにすぐ表示して、裏で取り直す(ユーザーが決めた)。一覧に戻るたびに読み込み中を出さないため。15分を過ぎたら読み込み中から始める。どの query を残すかは `src/app/view-data.ts` の1か所で決め、画面ごとに時間を書かない。ログアウトかセッション切れでは、すべて消す。
+- 自分の変更をまだ反映していないデータは、画面を離れたら残さない(ユーザーが決めた)。変更した後は `refresh` で取り直しを始め、一覧に戻るまでに届けば新しい内容を、届かなければ読み込み中を出す。`src/api/create-query-client.ts` が、変更で無効になってから取り直せていない query を覚え、使う画面が無くなったら、取り直しを続けたまま値だけを捨てる。取り直しに失敗しただけの値は変更の前のものとは限らないので残し、失敗の状態だけを消す。TanStack Query は失敗したときも `isInvalidated` を立て、立っている間は次の `invalidateQueries` を知らせないので、変更によらない失敗では下ろす。
+- 画像のタブにいる間に取得した一覧・枚数・絞り込みのタグは、画像の詳細から戻っても取り直さない(ユーザーが決めた)。取り直すかは、画像のタブに入った時刻より後に取得したかで決める(`staleTime` の関数)。詳細を開いている間は `useRetainedData` で一覧を使っている扱いにし、15分を過ぎても、変更で無効になっても残す。元の画像へ focus を戻せるようにするため。無効になった一覧は、戻ったときに裏で取り直す。ほかのタブから入り直したときは、最初のページだけを残して取り直す。続きまで残すと、入り直すたびに全ページを順に取り直す。
+- 裏での取り直しに失敗したら、表示している内容を残し、取り直せなかったことと「もう一度試す」を出す(`src/components/states/refresh-failure-notice.tsx`)。古い内容のまま、新しいと思わせないため。画面を開いたまま置いたときや、ブラウザのタブに戻ったときは取り直さない(ユーザーが決めた)。通信がつながり直したときも取り直さない(`refetchOnReconnect: false`)。編集の画面で取り直すと、失敗したときに入力中のフォームが消えるため。
+- `useApiCache` の `refresh` は、変更を受けた query を無効にしてから、表示中のものを取り直して待つ。残してある表示していない query も取り直すが、届くのは待たない。ほかの画面のための取り直しで、送った操作を送信中のままにしないため。`"active"` を渡すと、表示していないものは無効にするだけにする。画像の1枚ごとの操作で、残してある絞り込み済みの一覧をすべて取り直さないときと、送信の前に変更の前の値だけを捨てるときに使う。
 - 送信の失敗は、やり直さない。登録やログインを2回送ると、使い切った challenge で失敗する。
 - TanStack Query が読む側に変化を知らせるのは、microtask にする(`notifyManager.setScheduler(queueMicrotask)`)。既定は 0ms の timer で、キャッシュの更新を待ってから続ける処理(一覧を取り直してから Dialog を閉じる)が、一覧の再レンダリングより先に描かれうる。React Compiler が親からの再レンダリングを止めるので、一覧は、自分への知らせでしか再レンダリングしない。消した行が Dialog を閉じた後まで残ると、focus が、消える行に戻って失われる(パスキーの削除・デプロイ用のトークンの取り消し)。実際のブラウザでは、Dialog を閉じる animation の間に知らせが届くが、順序を timer に頼らない。
 - 送信と取得は、オフラインでも保留せずに送り、失敗をその場で返す(`networkMode: "always"`)。TanStack Query の既定では、オフラインのときの送信を保留し、つながったときに確かめずに送る(すべてのセッションからのログアウトなどが、利用者の知らないうちに送られる。Codex のレビューで見つかった)。取得も保留すると、送信の後に一覧を取り直す処理が待ったままになり、送信が終わらない(Copilot のレビューで見つかった)。
 
 ## features の依存
 
-features のビジネスロジックを外のライブラリから独立させるため、features の外部依存を減らす(ユーザーが決めた)。ライブラリを差し替えるときに調べて直す場所を限るために、外のライブラリへの依存を `src/i18n/`・`src/api/`・`src/local-store/` に集める。差し替えへの備えは、抽象化の層を増やすのではなく、依存の場所を限ることで担保する。
+features の重要な業務部品に、要らない外部依存を持ち込まない(ユーザーが決めた)。外部依存は、外のライブラリを指す。自作の package(`@analemma/`)は外部依存に数えない(ユーザーが決めた)。ライブラリを差し替えるときに調べて直す場所を限るために、外のライブラリへの依存を `src/i18n/`・`src/api/`・`src/local-store/` に集める。差し替えへの備えは、抽象化の層を増やすのではなく、依存の場所を限ることで担保する。
 
+- 自作の package は、features から直に import する。lint は、package を1つずつ挙げずにまとめて通す(`tooling/DECISIONS.md` の「管理画面の feature の import」)。挙げた package だけを通すと、package を足したのに一覧を直し忘れたとき、業務のコードを `routes/` に置いて props で features に渡すことになり、置き場所と受け渡しが lint の都合で決まる。使える package は、管理画面の `package.json` に書いたものに限られる(直下の `DECISIONS.md` の「依存の入れ方」)。
 - features に渡すのは、今使う操作と値に絞る。ライブラリの型を返したり、名前を変えて出し直したりすると、呼び出し側もライブラリの型や振る舞いに依存するため。
 - query のキーと、server の API を呼ぶ操作の中身は features が持つ。複数の feature が使うもの(再認証と画像一覧の読み込み)は `src/queries/` に置く(「hook・純粋な関数・server の API を呼ぶ処理の置き場所」)。パスキーなど、feature 専用の hook を `src/api/` に置くと、feature のロジックを呼ぶために `src/api/` が features を import し、依存の向きが逆になる。`src/queries/reauthenticate.ts` は、認証器の型だけを `@/features/auth/webauthn` から `import type` する。型だけなので、実行時には features に依存しない。
 - `callApi` は呼び出し側が扱う code だけを `Failed` で返し、ほかの失敗は元の error を throw する。セッション切れを表す `UNAUTHORIZED` を query client に届け、ログインの画面への移動を query client に任せるため。
 - `useApiMutation` は、送信か送信後の処理が想定外の失敗で終わったら `onError` を呼ぶ。操作の失敗を、Dialog の中で送ったものも外で送ったものも、Toast で知らせるため。セッション切れ(`UNAUTHORIZED`)では呼ばない。query client がログインの画面に移すので、閉じるまで残る失敗の Toast を、ログインの画面に持ち越さない。
 - `useApiMutation` は `send` の Promise が resolve したら `onSuccess` を呼ぶ。もう無いパスキーを操作したときの `NotFound` など、操作が断られた結果も `onSuccess` に渡り、その処理が完了すると `data` に入る。`send` や `onSuccess` が error で終わると `isError` が立つ。同じ操作を続けて送らせないよう、`onSuccess` の処理が終わるまで `isPending` を保つ。 部品を保ったまま対象が替わるときは操作名と画像IDを変更のキーにし、結果を送信時の対象に適用する。
+- `mutateAndWait` は、送信と送信後の処理が終わるまで待つ。フォームの `onSubmit` で待つと、その間は入力欄とボタンが止まる(`src/components/forms/DECISIONS.md` の「送信の途中の入力」)。失敗は `onError` が受け取るので、待つ側には reject しない。
 - 取得に失敗したら、`useApiQuery` の `Failed` が返す `retry` で取り直す。TanStack Query は、データの無い取得を取り直すと pending に戻すが、前に失敗していたら(`errorUpdateCount`)、取り直している間も `Failed` を返し、`isRetrying` を立てる。`isRetrying` は、取得が終わるまで(`fetchStatus` が `idle` に戻るまで)立てる。TanStack Query は、画面が隠れている間の次の試行を一時停止し(`paused`)、その間は `isFetching` が false になるので、`isFetching` で見ると一時停止を失敗と取り違える。Loading に戻すと、読み込めなかった欄が「読み込んでいます」に替わり、押したボタンと送信中の表示が消える。取得結果を保持しない画面は、開き直すと読み込み中から始まる。
-- 通常の取得では、再取得に失敗したときも `useApiQuery` が `Failed` を返す。前のデータを表示すると、再取得できたように見えるため。キャッシュの保持(`staleTime`)・キャッシュを使い回せるかの判定(`canReuse`)・更新失敗時の扱い(`onRefreshError`: `"fail"`・`"keep"`・`"keepWithRetry"`)は別々のオプションに分ける。タブ内で使い回す種類の一覧と定義は、`staleTime` と `onRefreshError: "keepWithRetry"` を指定し、取得済みの一覧か、保存した値を表せる定義があれば、期限後の更新に一時的に失敗しても `Loaded` で前の値を返す。前の定義で保存した値を表せないとき(`canReuse` が `false`)は、更新できるまで編集を待つ。401 ではキャッシュを消す。
-- `useApiQuery` は、取得中かどうか(`isFetching`)を、取り直しを読み込み中として出す取得でだけ読む。TanStack Query は、読んだ値の変化だけを知らせるので、取得済みのデータを取り直して同じ内容が届いたときは、読む側を再レンダリングしない。送った操作の後の取り直しで、一覧や Dialog を巻き込まないため(`api/server-state/__tests__/use-api-query-refetch.test.ts`)。
+- 通常の取得では、再取得に失敗したときも `useApiQuery` が `Failed` を返す。前のデータを表示すると、再取得できたように見えるため。見る画面の一覧は、`src/app/view-data.ts` が query の既定の `meta` に付けた `LIST_META` を読み、失敗しても `Loaded` で前の値を返す。同じ一覧を複数の画面が読むので、読む側ごとに指定すると、片方だけ失敗の扱いが変わる。画像の詳細は、画像の画面と編集の画面の画像の欄とで扱いが違うので、`keepsDataOnRefreshError` で画面が決める。401 では、どちらも前の値を返さない。失敗したことは `useRefreshFailure` で、知らせを出す部品だけが読む。
+- `useApiQuery` は、取得中かどうか(`isFetching`)を読まない。TanStack Query は、読んだ値の変化だけを知らせるので、取得済みのデータを取り直して同じ内容が届いたときは、読む側を再レンダリングしない。送った操作の後の取り直しで、一覧や Dialog を巻き込まないため(`api/server-state/__tests__/use-api-query-refetch.test.ts`)。
 - 一定の間隔での取り直しは、`useApiPolling`(`src/api/server-state/use-api-polling.ts`)で、結果を読む取得とは別のキーに分ける。この hook は結果を返さず、TanStack Query に何も知らせさせない(`notifyOnChangeProps: []`)ので、最初の応答・内容の変化・失敗のどれでも、呼ぶ側を再レンダリングしない。取得する関数が、変わった結果だけを、読む取得のキャッシュに当てる。同じキーで取り直すと、取り直しの失敗が読む取得の失敗になり、読む側は、取得済みの内容を出せているのに、取り直すたびに再レンダリングされ、読み込めなかった表示に替わる。失敗しても retry せず、次の取り直しを待つ。呼ぶ側が、読んだばかりのデータを `seed` に渡したら、同じ取得を続けて送らず、最初の取り直しを1回分の間隔だけ待つ(`api/server-state/__tests__/use-api-polling.test.ts`)。
-- cursor で続きを読む一覧(画像)は、`useApiInfiniteQuery`(`src/api/server-state/use-api-infinite-query.ts`)で TanStack Query の infinite query を包む。features は TanStack Query を直に使えないため。最初の取得の失敗は `Failed` で返す。読んだページがあるときは画像を残し、全体の更新の失敗は `refreshFailure`、続きの失敗は `next` で返す。その場で失敗した取得だけをやり直せる。取り直すときは、TanStack Query が、読み直したページから次の cursor を求め直すので、途中の画像が消えても、同じ画像が重ねて出ない。一覧を取り直している間は続きの取得を待たせる。続きの取得が取り直しを中断すると、消した画像を含む古いページに続きが足される。
+- cursor で続きを読む一覧(画像)は、`useApiInfiniteQuery`(`src/api/server-state/use-api-infinite-query.ts`)で TanStack Query の infinite query を包む。features は TanStack Query を直に使えないため。最初の取得の失敗は `Failed` で返す。読んだページがあるときは画像を残し、全体の更新の失敗は `useRefreshFailure`、続きの失敗は `next` で受け取る。その場で失敗した取得だけをやり直せる。取り直すときは、TanStack Query が、読み直したページから次の cursor を求め直すので、途中の画像が消えても、同じ画像が重ねて出ない。一覧を取り直している間は続きの取得を待たせる。続きの取得が取り直しを中断すると、消した画像を含む古いページに続きが足される。
 - 画面を離れる前の確かめは、TanStack Router の `useBlocker` を `useLeaveConfirmation`(`src/api/leave-confirmation.ts`)で包む。features は確かめが要るかを返す関数を渡し、確かめの状態(`Idle`・`Asking`)と、離れる・残る操作だけを受け取る。管理画面の中の移動は管理画面の Dialog で確かめ、タブを閉じる・読み込み直すときはブラウザに確かめさせる。確かめが要るかは移るときに関数を呼んで決め、state に持たないので、入力のたびに state を更新せず、effect も要らない。
 - `useAppContext`(`src/api/app-context.ts`)は `useRouteContext` を使わず、`useRouter().options.context` から `{ api, authenticator, gate, localDatabase }` を取り出して `WeakMap` に保持して返す。`useRouteContext` の `select` は URL の search が変わるたびに新しいオブジェクトを返して呼び出し元の `memo` 部品を再レンダリングさせるため。`queryClient` などを除いた同じ参照を router ごとに保ちつつ、router が解放されると `WeakMap` の項目も解放される。`api`・`authenticator`・`gate`・`localDatabase` は router の組み立て時に固定とし、route の `beforeLoad` で差し替えない前提とする。
 - 今回の適用範囲は `src/features/`。route ごとの画面を置く `src/routes/` は今は外のライブラリを直接 import する。
 
 ## ログインとセッション
 
-- route を、ログインの前の画面(`/login`・`/enroll`)と、ログインした後の画面(ナビを持つ `signed-in` の下と、画像を大きく表示する `/images/$id`)に分ける。ログインした後の画面へ移るたびに、`admin.session.get` でセッションを確かめる。管理者が1人で数が少なく、切れたことにすぐ気づけるため。確かめる応答は待たずに画面を描き、確かめるのは query client の取得として裏で流す(「画面の遷移と読み込み」)。前の画面の取得が続いていても新しく確かめるため、セッション確認の query のキーは毎回変える。セッションが無ければ(401)、query client が状態を消し、ログインの画面に、今のパスを `redirect` に持たせて移る。移るときは、今の履歴をログインの画面で置き換える。足すと、「戻る」で、セッションの切れた画面に戻ってまたログインの画面へ送られ、前の画面にたどり着けない。ログインしていない人が URL で開くと、ログインの画面へ移るまでの間(普段は数十ミリ秒)、移動先の画面の枠が見える。初めての取得は server が 401 で断る。画像タブの一覧と、ページモジュールのタブで取得済みの種類の一覧や定義は確認を待たずに表示し、通信できない間も参照できる。401 が届いたらキャッシュを消す(ユーザーと決めた)。
+- route を、ログインの前の画面(`/login`・`/enroll`)と、ログインした後の画面(ナビを持つ `signed-in` の下と、画像を大きく表示する `/images/$id`)に分ける。ログインした後の画面へ移るたびに、`admin.session.get` でセッションを確かめる。管理者が1人で数が少なく、切れたことにすぐ気づけるため。確かめる応答は待たずに画面を描き、確かめるのは query client の取得として裏で流す(「画面の遷移と読み込み」)。前の画面の取得が続いていても新しく確かめるため、セッション確認の query のキーは毎回変える。セッションが無ければ(401)、query client が状態を消し、ログインの画面に、今のパスを `redirect` に持たせて移る。移るときは、今の履歴をログインの画面で置き換える。足すと、「戻る」で、セッションの切れた画面に戻ってまたログインの画面へ送られ、前の画面にたどり着けない。ログインしていない人が URL で開くと、ログインの画面へ移るまでの間(普段は数十ミリ秒)、移動先の画面の枠が見える。初めての取得は server が 401 で断る。残してある見る画面のデータは、確認を待たずに表示し、通信できない間も参照できる。401 が届いたらキャッシュを消す(ユーザーと決めた)。ほかの端末ですべてのセッションからログアウトしたときは、確認の応答が届くまで、残してある一覧が見える。すでに端末に届いた内容なので、戻る操作の速さを優先する。
 - ログインした後は、まだログインの画面にいるときだけ、`redirect` のパスに戻る(応答を待つ間に履歴でほかの画面へ移っていたら、そこから動かさない)。ログインの画面にいるかは、パスを比べずに、router が今の route として選んだかで確かめる。router は大文字と小文字を区別せず、末尾の `/` も受け付けるので、パスを比べると `/LOGIN` や `/login/` で食い違った(Copilot のレビューで見つかった)。登録用 URL の画面も同じ。管理画面の中の、ログインした後の画面のパス(`/` で始まり、`//`・`/\` で始まらず、ログインと登録用 URL の画面でないもの。大文字と小文字は区別しない。router が区別せずに照らし合わせるので)だけを受け付け、ほかは捨てる(外のサイトに移させない)。
 - セッションが無いという応答(401)が、ログインの前の画面(`/login`・`/enroll`)を開いているときに届いたら(前の画面から遅れて届いた 401)、状態を消すだけで、ログインの画面には移らない。登録用 URL の画面から移ると、`redirect` に URL の `#` の後ろの token まで入り、URL の search params として server に届いてしまう(Codex のレビューで見つかった)。
 - ログインと登録の流れ(`src/features/auth/queries/log-in.ts`・`enroll.ts`)は、server の API と認証器を受け取る関数にし、作り物で単体テストする。server の失敗のうち、利用者に伝えるもの(期限切れ・登録されていないパスキーなど)は `_tag` の結果にし、origin の食い違いのような設定の誤りは throw する(失敗の Toast に「ログインできませんでした」と出る)。
@@ -303,7 +332,7 @@ features のビジネスロジックを外のライブラリから独立させ�
 - Dialog の中で送った操作の失敗も、Toast で知らせ、Dialog は開いたままにする。画面の上で送った操作の失敗と、出し方をそろえる。送り直せるように、Dialog は閉じない。
 - 失敗の Toast は、各呼び出し元で直接文字列またはテンプレートリテラルの `id` を付けて `useToast` で出し、同じ操作を送り直すときと、その Dialog を閉じるときに `close(id)` で閉じる。閉じないと、送り直して成功したとき、失敗と成功の Toast が並ぶ。また、`createApp`(`src/app/router.ts`)で `createToastStore()` を作って `RouterContext` 経由で `RootLayout`(`useRouter().options.context.toastStore`)から `UiProvider` へ渡し、`router.subscribe("onResolved", ...)` で正規化後のパス(`normalizePathname`)が替わったときに `toastStore.controller.closeAll({ tone: "danger" })` を呼ぶことで、別のパスへ画面遷移したときに前の画面の失敗の Toast を自動で閉じる(削除後の遷移などで見せたい成功の Toast は残し、同じパス上の検索パラメータ変更では閉じず、`useEffect` を使わずルーターの遷移後処理に集約する。`RouterContext` に `toastStore` を置くのは router の購読と `UiProvider` で同じストアを共有するためだけで、画面や feature からは `useToast()` のみを使う)。対象を切り替えられる画面上の操作(記事・画像・ページモジュールなど)では、前の対象の失敗が遅れて届いても今の対象の Toast を閉じないよう、また別画面から戻って送り直しても同じ対象の失敗を閉じられるよう、対象 ID を含める。一方、同時に1つしか開かず閉じるときに `close(id)` で消す Dialog 内の操作(パスキーの追加・削除・名前変更、タグの編集、デプロイトークンの発行・無効化など)は固定 ID とする。全 feature を 1 ファイルに結合させないため ID の一覧を共有ファイルで持たず、別ファイル同士の ID やプレフィックスが衝突しないことを管理画面全体の構造検査(`tooling/structure/admin/toast-ids.ts`)で確かめる。Dialog の中で送った操作の失敗は、Dialog を閉じれば用が済む。引き出したナビからのログアウトに失敗したときも、広い画面と同じく Toast で知らせ、送り直すときは送信中の間に古い失敗が残らないよう前の失敗の Toast を閉じる。
 - 再認証をキャンセルしたときは、何も知らせない。利用者が自分で OS の画面を閉じたもので、Dialog は送る前のまま開いている。Toast には `success` と `danger` しかなく、キャンセルは失敗ではない。
-- ページモジュールの作成と更新では、送信中の Dialog でそのまま成功を知らせる(`src/features/page-modules/DECISIONS.md` の「編集の画面」)。タグの固定と固定タグの並べ替えでは成功の Toast を出さない(`src/features/tags/DECISIONS.md`)。ほかの操作の成功は Toast で知らせる。ページモジュールの公開を切り替えたときに表示する。
+- タグの固定と固定タグの並べ替えでは成功の Toast を出さない(`src/features/tags/DECISIONS.md`)。ほかの操作の成功は Toast で知らせる。ページモジュールの公開を切り替えたときに表示する。
 - 画面の状態は、その場の `Notice` で知らせる。もう無いページや種類のように、直すか見直すまで続くもの。
 - 読み込めなかったことは、中身の代わりに読み込めなかった欄(`ErrorState`)を出し、その中で取り直せるようにする(ユーザーが決めた)。`Notice` の1行では、次にすることも、取り直す手段も無かった。一覧の上のタグの列のように一行しか無い場所では、その高さに収めた一行(`TagRailError`)を出し、同じく、その中で取り直せるようにする(`src/components/list-filters/DECISIONS.md` の「タグの列を読み込めなかったとき」)。
 - 押したボタンだけにかかわる結果(トークンのコピー)は、ボタンの文言とアイコンで返す(`src/features/deploy-tokens/DECISIONS.md`)。
@@ -330,6 +359,8 @@ features のビジネスロジックを外のライブラリから独立させ�
 - コンポーネントには、lint でテストを求めない(求めるのは、関数を export する `.ts` と hook)。出し分けのある部品にテストを求めると、lint を通すためだけのテストが書かれる。飾りのように、利用者に見える違いの無い出し分けには、テストを書かない。
 - 決まった文言を描画して確かめるだけのテストは lint を通ってしまうので、セルフレビューで見る。
 - 管理画面の `src/` のテストは、リポジトリの直下の `bun test` から外し(直下の `bunfig.toml`)、`apps/admin` で別に流す(`apps/admin/bunfig.toml` の `root` を `src` にする)。DOM(happy-dom)を用意する preload を、画面のコードのテストにだけ掛けるため。happy-dom は `fetch`・`Request`・`Response`・`setTimeout` などのグローバルを置き換えるので、直下で掛けると server のテストまで happy-dom の上で流れる。`bunfig.toml` は、`bun test` を流すフォルダのものだけが読まれる(手元で確かめた)。
+- **テストのファイルを4つのプロセスに分けて流す**(ユーザーが決めた):画面のテストの時間は、CPU を使う時間より、画像の変換の取り直し(2秒)などのタイマーを待つ時間が長いので、並べて流すと縮む。`--no-isolate` を付け、プロセスの中では、読み込んだモジュールをファイルの間で使い回す。付けないと、ファイルごとに React などを読み込み直し、CPU の時間が3倍あまりに、全体の時間が2倍近くになる。プロセスの数をコア数に合わせず4つに決めるのは、10に増やしても6秒ほどしか縮まず、CPU を3割あまり多く使って、同じマシンのほかのセッションを遅くするため。どのファイルが同じプロセスで流れるかは毎回変わるので、テストは、ほかのファイルが残した状態に頼らない。
+- **取得のやり直しを、テストと story では待たない**(ユーザーが決めた):query client は、失敗した取得を2回までやり直し、TanStack Query の既定で1秒と2秒待つ。テストの多くは失敗の表示を確かめるので、失敗した取得1回ごとに3秒待っていた。`create-test-app.ts` で、待ち時間(`retryDelay`)だけを0にする。やり直す回数は本番と同じなので、回数を確かめるテストはそのまま効く。画像の変換の取り直しの間隔は変えない。短くしても、分けて流した全体では2秒ほどしか縮まず、間隔を外から渡すために製品のコードを変えることになるため。
 - Vite の設定とビルドのテスト(`apps/admin/__tests__/`)は、直下の `bun test` で、DOM なしで流す。Vite は Node の `setTimeout` を前提にしていて(`unref()` を呼ぶ)、happy-dom の上では開発のサーバーが起動しない。
 - 画面のテストは、`src/testing/render-app.tsx` で、作り物の server と作り物の認証器につないだ管理画面の全体(router・query client・言語)を描く。パスキーの画面のテストには、パスキーとセッションの procedure を状態ごと真似る作り物(`fake-routes/create-passkey-routes.ts`。1つの再認証で1回だけ操作できる・無いパスキーは `NOT_FOUND`・最後のパスキーは `LAST_PASSKEY`・ログアウト(今のセッションからでも、すべてのセッションからでも)した後は `UNAUTHORIZED`)と、決めた答えを返す作り物の認証器(`create-fake-authenticator.ts`)を使う。client は本物を使う。画面・router・client のつなぎを、利用者に見える結果と、呼ばれた procedure の並びで確かめられる。作り物の server は、ログイン(`create-sign-in-routes.ts`)と登録用 URL(`create-enrollment-routes.ts`)のものも `src/testing/fake-routes/` に置き、テストと画面の story で使い回す。router と query client の組み立ては `create-test-app.ts` にまとめ、テストの `render-app.tsx` と story の `app-preview.tsx` が使う。`src/testing/` は、テストと story だけが import できる(`tooling/structure/` のテストが止める)。
 - 作り物の server は、`implement(contract)` で procedure ごとに handler を作り、応答を決めた procedure だけを `RPCHandler` に渡す。入力・出力・定義した失敗の code を contract から推論でき、contract 全体の handler を用意せずにテストできる。テストと story では、パスをキーにした応答を spread で組み合わせられる。成功は `{ output }`、contract に定義した失敗は `{ error }` を書けばよく、HTTP のステータスは contract の失敗の定義(`errorMap`)から決まる。失敗に値を添えるときは `data` を書く(`INVALID_CONTENT` の `issues` など)。`data` の形は、型では確かめず(`unknown`)、実行時に oRPC が contract で確かめる。形が合わなければ、定義していない失敗として client に届くので、テストで気づける。oRPC の失敗を作る関数(`errors`)は、`data` が必須の失敗では引数の型が合わないので使わない。`{ error: "INTERNAL_SERVER_ERROR", defined: false }` で定義していない失敗を返す。応答を決めていない procedure は、本物の server と同じくテキストの 404(`text/plain`)を返し、そのパスも `calls` に残す。
@@ -349,7 +380,7 @@ server の判断は `apps/server/src/features/auth/DECISIONS.md` にある。
 
 server が外部用のポートで管理画面を配るときの CSP(`apps/server/DECISIONS.md`)は、Storybook と Vite の開発のサーバーには付かない。server がビルドを配ったときにだけ効くので、守ることをここに書く。
 
-- **style 要素を足すライブラリには nonce を渡す**:CSP は、nonce の無い style 要素を止める。server は、応答ごとの nonce を `<meta name="csp-nonce">` に差し込むので、`src/app/csp-nonce.ts` で読む。React Aria は、この meta を自分で読む。本文のエディタ(CodeMirror)は読まないので、routes/ がエディタを開くとき(`src/routes/articles/open-markdown-editor.ts`)に渡す。渡さないと、エディタの見た目がすべて外れる。nonce が style 要素に付くことを、テスト(`src/routes/articles/__tests__/open-markdown-editor.test.ts`)で確かめる。
+- **style 要素を足すライブラリには nonce を渡す**:CSP は、nonce の無い style 要素を止める。server は、応答ごとの nonce を `<meta name="csp-nonce">` に差し込むので、`src/features/articles/editor/logic/csp-nonce.ts` で読む。React Aria は、この meta を自分で読む。本文のエディタ(CodeMirror)は読まないので、エディタを開くとき(`src/features/articles/editor/open-markdown-editor.ts`)に渡す。渡さないと、エディタの見た目がすべて外れる。nonce が style 要素に付くことを、テスト(`src/features/articles/editor/__tests__/open-markdown-editor.test.ts`)で確かめる。
 - **フォントや画像を data URL にしない**:CSP は、フォントを同じ origin、画像を同じ origin と blob URL に限るので、data URL は止まる。Vite は、既定では 4 KiB より小さいアセットを data URL にして埋め込み、Manrope の小さい subset(cyrillic-ext、約 2.5 KB)がこれに当たる。`build.assetsInlineLimit` を 0 にして、すべてのアセットをファイルとして出す。CSS に data URL が無いことを、テスト(`__tests__/vite-config.test.ts`)で確かめる。CodeMirror の theme には、タブを示す背景の data URL(`.cm-highlightTab`)が入っているが、空白を示す拡張(`highlightWhitespace`)を使わないので、読み込まれない。
 
 ## 再レンダリングの期待
@@ -370,6 +401,8 @@ server が外部用のポートで管理画面を配るときの CSP(`apps/serve
 
 ## 割り切ったこと
 
+- **スリープの間の15分**:離れた画面のデータを捨てるタイマーは、端末がスリープしている間は進まないことがある。復帰してすぐ戻ると、15分より前の一覧を表示してから裏で取り直す。取り直しは必ず行うので、古い内容が残り続けることはない。
+- **画像の詳細にいる間の変更**:タグの付け外しや公開状態の変更で、手元で合わせられない絞り込み済みの一覧は、詳細から戻ったときに変更の前の並びを表示してから裏で取り直す。読み込み中にすると、元の画像へ focus と scroll を戻せない。
 - **secure context でない origin**:`main.tsx` は起動のときに `PublicKeyCredential` を読むので、`localhost` 以外の HTTP で開くと、描く前に止まる。管理画面は HTTPS と `localhost` でだけ使う(Codex のレビューで見つかった)。
 - **開発のときの head の script**:開発のサーバーは、HTML を返すたびに、head の script を Vite の lib のビルドでまとめ直す(数十ミリ秒)。まとめた結果を使い回すと、`src/preferences/boot.ts` と、それが読むファイルを直したときに開発のサーバーを起動し直す必要がある。待ち時間が気になったら、依存が変わったときだけまとめ直す形にする。
 - **`localStorage` が使えない設定**:head の script は、`localStorage` を読めないと(ストレージを切った設定など)throw し、言語と配色を当てずに終わる。React は html の `lang` が無ければ英語にするので、画面は英語で出る。言語を切り替えたときも、`languageChanged` の event の中で `localStorage` に置けずに throw し、後に登録した listener(画面の描き直し)まで event が届かない。管理者が自分のブラウザで使うだけなので、受け入れる。
@@ -377,9 +410,10 @@ server が外部用のポートで管理画面を配るときの CSP(`apps/serve
 - **画面の外へ移る focus**:パスキーを削除して行が消えると、React Aria Components は「パスキーを追加」に focus を移すが、scroll はしない。パスキーが多く(幅 390px の画面で8個ほど、desktop で12個ほど)、一覧を下まで scroll して下の行を削除すると、focus は画面の外へ移る(Chrome と WebKit で確かめた)。次の Tab でブラウザが scroll して戻り、スクリーンリーダーは focus の先を読む。scroll させるには React Aria Components の内部の event に頼る必要があり、起きるのはパスキーが多いときだけなので受け入れる(ユーザーが決めた)。
 - **ほかのタブの管理用 API**:ログインの最中に管理用 API を送らせない gate は、タブごとにある。ほかのタブが同じ時に管理用 API を送ると、その応答の `Set-Cookie`(期限を延ばした古い token、または切れたセッションを消す指示)が、ログインした応答の後に届き、新しい Cookie を上書きしうる。起きても、次の操作が 401 になってログインし直すだけで、管理者は1人で、ログインの最中にほかのタブを操作することは少ない。タブをまたいで止めるには、Web Locks API などで管理用 API を全部くるむ必要があり、手間に見合わないので受け入れる。
 - **ログアウトを送っている間のほかの操作**:ナビのログアウトを送ってから応答が届くまでの間も、セキュリティ画面のパスキーの追加と、すべてのセッションからのログアウトを始められる。ログアウトの応答が、パスキーの追加で、再認証とパスキーの作成の OS の画面を済ませるまで遅れると、登録が 401 になり、認証器にログインに使えないパスキーが残る。すべてのセッションからのログアウトを確定するまで遅れると、それが 401 になり、ほかのセッションが残ったまま、知らせずにログインの画面に移る。ログアウトの応答は普段は数十ミリ秒で届き、その間にこれらの操作を進めることは、通信がひどく遅いときにしか起きないので受け入れる(ユーザーが決めた)。
+- **押した要素が消えた後の focus**:再試行・続きの読み込み・削除・公開の切り替え・固定などで、押した要素が成功して消えると、focus は文書に戻る(Dialog を閉じたときに React Aria Components が移すものは除く)。代わりの要素へ focus を移す処理は書かない。消えたことを画面ごとに捕まえる副作用が要り、複雑さに見合うほど役に立たないため(ユーザーが決めた)。次に入力する場所が決まっているとき(送信で見つかった誤りの欄、本文のエディタに戻るとき、一覧の元の画像に戻るときなど)は移す。
 - **画面を移ったときの focus**:引き出したナビのリンクで画面を移ると、閉じ終えた後の focus は開くボタンに戻る。広い画面のナビで移ると、focus はリンクに残る。どちらも、スクリーンリーダーには画面が移ったことが読まれない(見た目には影響しない)。画面を移るたびに見出しへ focus を移すか、画面の名前を読ませるかは、管理画面の全体の扱いとして別に決める(ユーザーが決めた)。
 - **セッション切れ後に届くログアウトの失敗の Toast**:ログアウトの応答を待つ間にほかの画面でセッション切れが分かり、ログインの画面へ移った後にログアウトが 500 を返したとき、ログインの画面に失敗の Toast が出る。防ぐには応答を受けた時点のセッションも確かめる必要があり、表示された Toast は閉じるボタンで消せるため受け入れる。
 - **引き出したナビの上のログアウトの失敗の Toast**:狭い画面で、引き出したナビからログアウトに失敗すると、Toast はナビを開いたまま画面の上の中央に出て、ナビの最初のリンクに重なる。重なりは Toast を閉じるか、ログアウトを送り直すまで続く。Toast は閉じるボタンで消せ、ナビの閉じるボタンは覆わない。ナビを開いているときだけ Toast の位置を変えるには、Toast の位置の決まり(`packages/ui/DECISIONS.md` の「Toast の位置」)をナビと一緒に組み直す必要があり、ログアウトの失敗のときだけなので受け入れる。
 - **Zod の設定を当てる順**:`main.tsx` の最初の import で Zod の設定を当てることは、テストで確かめていない。順が崩れると、CSP の違反が console に1件戻るだけで、検査の結果は変わらない。確かめるには、CSP を掛けたブラウザでビルドを開くテストが要り、手間に見合わない。
 - **言語を切り替えたときに出ている知らせ**:入力欄の誤りの知らせか、失敗の Toast を出したまま、ナビで言語を切り替えると、その文は前の言語のまま残る(ページモジュールの編集で、タイトルを空にして保存し、English に替えて確かめた)。フォームの部品と、ページモジュール・パスキー・デプロイ用のトークンの検証は、確かめたときに訳した文字列を持ち、React Aria Components もその文字列を持ち続ける。Toast も、出したときに訳した文字列を queue に持つ。誤りの知らせは、次に確かめたとき(送り直す・入力を直す)か、Dialog や画面を開き直したときに、今の言語になる。Toast は閉じれば消える。出るのは、知らせを出したまま言語を替えたときだけで、中身は正しい。直すには、誤りと Toast を訳のキーと引数で持ち、描くときに訳す形に、フォームの部品・Toast・各 feature をそろえて替える必要があり、手間に見合わないので受け入れる。
-- **管理画面固有の utility の merge 登録**:`apps/admin/src/app/app.css` に移した管理画面固有の utility(`aspect-image`・`h-image-preview`・`max-h-field-image`・`max-h-viewer-image`・`image-caption-background`・`object-focal`・`article-editor-colors`・`article-source-editor`・`article-wysiwyg-beside-source`・`article-source-wrap-toggle`)は、`packages/ui` に管理画面固有の名前を持ち込まないため `@analemma/ui/tv` の `classGroups` には登録しない。現状これらを同じ組の Tailwind CSS の class と `merge` や `tv` で上書き合成する箇所は無く、必要になった時点で管理画面側に拡張した `merge`・`tv` を置く。
+- **管理画面固有の utility の merge 登録**:`apps/admin/src/app/app.css` に移した管理画面固有の utility(`aspect-image`・`h-image-preview`・`max-h-field-image`・`max-h-viewer-image`・`image-caption-background`・`article-editor-colors`・`article-source-editor`・`article-wysiwyg-beside-source`・`article-source-wrap-toggle`)は、`packages/ui` に管理画面固有の名前を持ち込まないため `@analemma/ui/tv` の `classGroups` には登録しない。現状これらを同じ組の Tailwind CSS の class と `merge` や `tv` で上書き合成する箇所は無く、必要になった時点で管理画面側に拡張した `merge`・`tv` を置く。

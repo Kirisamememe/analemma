@@ -9,11 +9,11 @@ import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import type { PendingTagChange } from "@/features/tags/logic/apply-tag-change";
 import {
   pinTag,
+  refreshTags,
   reorderPinnedTags,
   unpinTag,
 } from "@/features/tags/queries/manage-tags";
 import { useTranslate } from "@/i18n/use-translate";
-import { invalidateTags } from "@/queries/tags-query";
 
 const FAILURE_TOAST_ID = "tag-pin";
 
@@ -22,7 +22,15 @@ const FAILURES = {
   ORDER_MISMATCH: "tagManager.orderMismatch",
 } as const;
 
-type Request = {
+/** 固定・解除の結果を受け取る関数。 */
+type Handlers = {
+  /** 成功し、一覧の取り直しが終わった後に呼ぶ関数。 */
+  readonly onSucceeded?: (() => void) | undefined;
+  /** ページモジュールの条件に使われていて外せなかったときに呼ぶ関数。 */
+  readonly onInUse?: (() => void) | undefined;
+};
+
+type Request = Handlers & {
   /** 送信ごとの識別番号。 */
   readonly id: number;
   /** 送信する変更。 */
@@ -40,15 +48,8 @@ const sendPinChange = (api: ApiClient, change: PendingTagChange) => {
   }
 };
 
-type UseTagPinOptions = {
-  /** タグの固定・解除が server で成功し、一覧の取り直しが終わった後に呼ぶ関数。 */
-  readonly onToggleSucceeded?: (kind: "pin" | "unpin", id: string) => void;
-  /** タグの固定・解除が失敗し、仮の表示を戻す直前に呼ぶ関数。 */
-  readonly onToggleFailed?: (kind: "pin" | "unpin", id: string) => void;
-};
-
 /** タグの固定・解除と固定タグの並べ替えを送信し、仮の表示状態を管理する。 */
-export const useTagPin = (options?: UseTagPinOptions) => {
+export const useTagPin = () => {
   const t = useTranslate();
   const { api } = useAppContext();
   const cache = useApiCache();
@@ -62,26 +63,44 @@ export const useTagPin = (options?: UseTagPinOptions) => {
     if (activeId.current === id) activeId.current = null;
   };
 
+  const revert = ({ kind }: PendingTagChange): void => {
+    if (kind === "unpin") {
+      setPending(undefined);
+    } else {
+      runTransition(() => {
+        setPending(undefined);
+      });
+    }
+  };
+
+  const moveUnpinned = async (id: string): Promise<void> => {
+    const moved = Promise.withResolvers<undefined>();
+
+    runTransition(() => {
+      setPending({ kind: "unpin", id, isAccepted: true });
+      moved.resolve(undefined);
+    });
+    await moved.promise;
+  };
+
   const { mutate, isPending } = useApiMutation({
     send: async ({ change }: Request) => sendPinChange(api, change),
-    onSuccess: async (result, { id, change }) => {
-      await invalidateTags(cache);
-      finish(id);
-
+    onSuccess: async (result, { id, change, onSucceeded, onInUse }) => {
       if (result._tag === "Succeeded") {
+        if (change.kind === "unpin") await moveUnpinned(change.id);
+
+        await refreshTags(cache);
+        finish(id);
         setPending(undefined);
-
-        if (change.kind !== "reorder") {
-          options?.onToggleSucceeded?.(change.kind, change.id);
-        }
+        onSucceeded?.();
+      } else if (result.code === "TAG_IN_USE") {
+        finish(id);
+        revert(change);
+        onInUse?.();
       } else {
-        if (change.kind !== "reorder") {
-          options?.onToggleFailed?.(change.kind, change.id);
-        }
-
-        runTransition(() => {
-          setPending(undefined);
-        });
+        await refreshTags(cache);
+        finish(id);
+        revert(change);
         toast.show({
           id: FAILURE_TOAST_ID,
           tone: "danger",
@@ -90,16 +109,9 @@ export const useTagPin = (options?: UseTagPinOptions) => {
       }
     },
     onError: ({ id, change }) => {
-      void invalidateTags(cache);
+      void refreshTags(cache);
       finish(id);
-
-      if (change.kind !== "reorder") {
-        options?.onToggleFailed?.(change.kind, change.id);
-      }
-
-      runTransition(() => {
-        setPending(undefined);
-      });
+      revert(change);
       toast.show({
         id: FAILURE_TOAST_ID,
         tone: "danger",
@@ -112,34 +124,33 @@ export const useTagPin = (options?: UseTagPinOptions) => {
     },
   });
 
-  const start = (change: PendingTagChange, onStart?: () => void): void => {
+  const start = (change: PendingTagChange, handlers?: Handlers): void => {
     if (activeId.current !== null) return;
 
-    onStart?.();
     toast.close(FAILURE_TOAST_ID);
     nextId.current += 1;
     const id = nextId.current;
     activeId.current = id;
 
-    if (change.kind === "reorder") {
-      setPending(change);
-    } else {
+    if (change.kind === "pin") {
       runTransition(() => {
         if (activeId.current === id) setPending(change);
       });
+    } else {
+      setPending(change);
     }
 
-    mutate({ id, change });
+    mutate({ id, change, ...handlers });
   };
 
   return {
     pending,
     isUpdating: isPending,
-    pin: (id: string, onStart?: () => void) => {
-      start({ kind: "pin", id }, onStart);
+    pin: (id: string, onSucceeded?: () => void) => {
+      start({ kind: "pin", id }, { onSucceeded });
     },
-    unpin: (id: string, onStart?: () => void) => {
-      start({ kind: "unpin", id }, onStart);
+    unpin: (id: string, handlers?: Handlers) => {
+      start({ kind: "unpin", id, isAccepted: false }, handlers);
     },
     reorder: (tagIds: readonly string[]) => {
       start({ kind: "reorder", tagIds });

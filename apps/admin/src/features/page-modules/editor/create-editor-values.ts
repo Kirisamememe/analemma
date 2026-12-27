@@ -6,6 +6,7 @@ import {
   imageId,
   longTextValue,
   numberValue,
+  tagId,
   textValue,
   urlValue,
 } from "@analemma/contract";
@@ -85,6 +86,9 @@ export const toFlatContent = (
       switch (field.type) {
         case "image":
           flat.content[path] = imageId.safeParse(value).data ?? null;
+          break;
+        case "articleCollection":
+          flat.content[path] = tagId.safeParse(value).data ?? null;
           break;
         case "text":
           flat.content[path] = textValue.safeParse(value).data ?? "";

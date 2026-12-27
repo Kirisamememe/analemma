@@ -1,6 +1,5 @@
 import type { ArticleListStatus } from "@analemma/contract";
 
-import type { ArticleSummary } from "../queries/articles-query";
 import {
   type ArticleListOptions,
   matchesArticleStatus,
@@ -8,6 +7,7 @@ import {
 } from "./article-filter";
 
 import type { CountedTag } from "@/components/list-filters/logic/tag-choices";
+import type { ArticleSummary } from "@/queries/articles-query";
 import type { Tag } from "@/queries/tags-query";
 
 /** 下書きでない記事の、タグごとの件数。 */

@@ -1,4 +1,4 @@
-import { type ReactNode, type Ref, useId } from "react";
+import { type ReactNode, useId } from "react";
 
 import { VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
@@ -13,8 +13,6 @@ type ImageTileInteraction =
       href: string;
       /** リンクの説明と画像の左上に出すタグの名前。 */
       tagNames?: readonly string[] | undefined;
-      /** 開くリンクの要素(focus を移すときに使う)。 */
-      linkRef?: Ref<HTMLAnchorElement> | undefined;
       /** 画像を選ぶ入力欄(リンクのタイルでは渡さない)。 */
       choice?: undefined;
       /** 1枚の選択用に画像全体を見せるか(リンクのタイルでは渡さない)。 */
@@ -25,8 +23,6 @@ type ImageTileInteraction =
       href?: undefined;
       /** タグの名前(選択のタイルでは渡さない)。 */
       tagNames?: undefined;
-      /** 開くリンクの要素(選択のタイルでは渡さない)。 */
-      linkRef?: undefined;
       /** 画像を選ぶ入力欄。 */
       choice?: ReactNode;
       /** 1枚の選択用に画像全体を見せるか。 */
@@ -35,8 +31,6 @@ type ImageTileInteraction =
 
 /** 画像のタイルに渡す値。 */
 type Props = ImageTileInteraction & {
-  /** タイルの要素。 */
-  ref?: Ref<HTMLLIElement> | undefined;
   /** 配信用の画像(幅の昇順)。 */
   images: DeliveryImages;
   /** タイトル(無ければ null)。 */
@@ -58,7 +52,6 @@ type Props = ImageTileInteraction & {
 /** 画像と、タイトル・バッジ・日付を出し、押すと開くタイル。 */
 export const ImageTile = ({
   href,
-  ref,
   singleChoice = false,
   tagNames,
   choice,
@@ -70,7 +63,6 @@ export const ImageTile = ({
   badge,
   isPending = false,
   date,
-  linkRef,
 }: Props): ReactNode => {
   const description = useId();
   const [smallest] = images;
@@ -105,7 +97,6 @@ export const ImageTile = ({
 
   return (
     <li
-      ref={ref}
       className={merge(
         "max-w-full grow-(--media-aspect)",
         linked && "motion-safe:image-tile-enter-animation",
@@ -122,12 +113,7 @@ export const ImageTile = ({
           {choice}
         </VStack>
       ) : (
-        <Link
-          aria-describedby={tags?.id}
-          href={href}
-          ref={linkRef}
-          variant="block"
-        >
+        <Link aria-describedby={tags?.id} href={href} variant="block">
           {body}
         </Link>
       )}

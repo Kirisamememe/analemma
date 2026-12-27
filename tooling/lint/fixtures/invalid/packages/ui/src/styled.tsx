@@ -1,4 +1,4 @@
-const variables = { "--progress": 0.5 };
+const variables = { "--media-aspect": "1.5" };
 const padded = "p-4";
 const props = { className: "p-4" };
 

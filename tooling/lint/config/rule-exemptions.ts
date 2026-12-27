@@ -50,6 +50,14 @@ export const RULE_EXEMPTIONS: readonly RuleExemption[] = [
     files: ["apps/admin/src/features/images/ui/viewer/image-viewer.tsx"],
   },
   {
+    rule: "react/no-danger",
+    reason:
+      "記事のプレビューの本文は、公開サイトと同じ HTML で描く。本文を受け取り、許可した要素だけを残して HTML にするところまで、このファイルの中で行う。",
+    files: [
+      "apps/admin/src/features/articles/ui/preview/article-preview-body.tsx",
+    ],
+  },
+  {
     rule: "project/no-dynamic-import",
     reason:
       "CLI が読む利用者の定義のファイルは、実行するときにしかパスが分からない。",
@@ -81,6 +89,15 @@ export const RULE_EXEMPTIONS: readonly RuleExemption[] = [
     files: [
       "apps/server/src/features/images/creating/pending-photos.ts",
       "apps/server/src/features/dropbox/importing/run-dropbox-import.ts",
+    ],
+  },
+  {
+    rule: SEQUENTIAL,
+    reason:
+      "画面差分の撮影は、同時に開くページの数を抑えるため、ブラウザと幅の組ごとに順に流し、それぞれのページでも1枚ずつ撮る。",
+    files: [
+      "tooling/visual-diff/visual-diff.ts",
+      "tooling/visual-diff/capture.ts",
     ],
   },
 ];

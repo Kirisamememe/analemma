@@ -7,13 +7,12 @@ import { type ArticleDeletion, useDeleteArticle } from "../use-delete-article";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
+import { openLocalDatabase } from "@/local-store/local-database";
 import {
   ARTICLES_QUERY_KEY,
   DRAFTS_QUERY_KEY,
-  loadArticles,
-  loadDrafts,
-} from "@/features/articles/queries/articles-query";
-import { openLocalDatabase } from "@/local-store/local-database";
+} from "@/queries/article-list-keys";
+import { loadArticles, loadDrafts } from "@/queries/articles-query";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
@@ -44,7 +43,7 @@ const useHarness = ({ id, status, isOpen = true, onClose = noop }: Target) => {
   });
 
   const deleting = useDeleteArticle({
-    deletion: { id, title: "Target", status, onBeforeRemove: noop },
+    deletion: { id, title: "Target", status },
     isOpen,
     onClose,
   });

@@ -1,3 +1,4 @@
+import { QueryObserver } from "@tanstack/react-query";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, expect, mock, test } from "bun:test";
 
@@ -54,6 +55,12 @@ const setup = async () => {
     pageParams: [undefined],
     pages: [{ images: server.images(), nextCursor: null }],
   });
+
+  for (const queryKey of [imageQueryKey(first.id), IMAGES_QUERY_KEY]) {
+    new QueryObserver(queryClient, { queryKey, enabled: false }).subscribe(
+      () => undefined,
+    ); // 画像の画面で開いている一覧と画像
+  }
 
   const file = new File(["x"], "sea.jpg");
 

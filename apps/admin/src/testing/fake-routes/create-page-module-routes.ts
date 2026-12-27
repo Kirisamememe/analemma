@@ -24,6 +24,8 @@ export type FakePageModuleSeed = {
   readonly title: string;
   /** 公開しているか。 */
   readonly published?: boolean;
+  /** 最終更新日時(ISO 8601)。 */
+  readonly updatedAt?: string;
   /** 中身。 */
   readonly content?: PageModuleContent;
 };
@@ -162,7 +164,7 @@ export const createPageModuleRoutes = ({
       published: seed.published ?? false,
       publishedAt: seed.published === true ? moment : null,
       createdAt: moment,
-      updatedAt: moment,
+      updatedAt: seed.updatedAt ?? moment,
       content: seed.content ?? {},
     };
   });

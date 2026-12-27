@@ -65,7 +65,6 @@ const setUp = ({
       summary: null,
       body: editing.body,
     }),
-    onSaved: () => undefined,
   });
 
   return {

@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-import { lintFixture, ruleIdsOf } from "../fixture-lint";
+import { lintFixture, lintFixturesBeforeAll, ruleIdsOf } from "../fixture-lint";
+
+lintFixturesBeforeAll();
 
 const countRule = (file: string, rule: string): number =>
   ruleIdsOf(lintFixture(`invalid/${file}`)).filter((id) => id === rule).length;

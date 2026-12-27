@@ -11,8 +11,8 @@ type Props = {
   count: number;
   /** 単位を含む読み上げ用の件数。 */
   description: string;
-  /** 濃い色の選択面に重ねるか。 */
-  inverted?: boolean;
+  /** 選んでいる項目の件数か。 */
+  selected?: boolean;
 };
 
 /** 選択肢に件数を添えるバッジ。 */
@@ -20,7 +20,7 @@ export const CountBadge = ({
   id,
   count,
   description,
-  inverted = false,
+  selected = false,
 }: Props): ReactNode => (
   <>
     <Text
@@ -28,10 +28,10 @@ export const CountBadge = ({
       as="span"
       className={merge(
         "inline-flex min-w-5 items-center justify-center rounded-full px-1.5",
-        "bg-current/15 tabular-nums",
-        inverted && "text-on-primary/80",
+        "tabular-nums group-is-hovered:bg-transparent", // hover の塗りと重ねると、件数が読みにくい
+        selected ? "bg-current/10" : "bg-current/15",
       )}
-      tone={inverted ? "default" : "muted"}
+      tone={selected ? "default" : "muted"}
       variant="count"
     >
       {count}

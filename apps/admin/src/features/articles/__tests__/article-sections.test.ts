@@ -369,7 +369,7 @@ test("記事・下書き・タグの取得に失敗したら、それぞれの�
   await screen.findByRole("button", { name: "海" });
 });
 
-test("最後の下書きを非公開として保存すると、棚が閉じて「すべて」チップへ focus を移す", async () => {
+test("最後の下書きを非公開として保存すると、棚が閉じる", async () => {
   const user = userEvent.setup();
 
   renderApp({ path: "/articles", routes: createServer().routes });
@@ -381,11 +381,7 @@ test("最後の下書きを非公開として保存すると、棚が閉じて�
   );
 
   await screen.findByText("「Idea」を非公開として保存しました。");
-  const all = screen.getByRole("button", { name: "すべて" });
-
-  await waitFor(() => {
-    expect(document.activeElement === all).toBe(true);
-  });
+  expect(screen.queryByRole("heading", { name: "下書き" })).toBeNull();
 });
 
 test("記事が0件で未絞り込みのときは、タグ欄も絞り込み・並び順の欄も隠す", async () => {
@@ -460,4 +456,29 @@ test("記事が0件でも URL で絞り込んでいるときは帯を残し、�
   expect(screen.queryByRole("button", { name: "すべて" })).toBeNull();
   expect(screen.queryByRole("button", { name: /^絞り込みの条件/v })).toBeNull();
   expect(screen.queryByRole("group", { name: "並べ替え" })).toBeNull();
+});
+
+test("記事が先に届いても、下書きを待つ間は読み込み中を伝え、下書きが無ければ欄を残さない", async () => {
+  const base = createServer().routes;
+  const gate = Promise.withResolvers<undefined>();
+
+  renderApp({
+    path: "/articles",
+    routes: {
+      ...base,
+      "admin/articles/drafts": async () => {
+        await gate.promise;
+
+        return { output: { drafts: [] } };
+      },
+    },
+  });
+
+  await screen.findByRole("link", { name: "Winter" });
+  await screen.findByText("読み込んでいます");
+  gate.resolve(undefined);
+  await waitFor(() => {
+    expect(screen.queryByText("読み込んでいます")).toBeNull();
+  });
+  expect(screen.queryByRole("heading", { name: "下書き" })).toBeNull();
 });

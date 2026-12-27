@@ -38,12 +38,7 @@ export const SideNavGroup = ({
   return (
     <VStack gap={2}>
       {heading !== undefined && (
-        <Text
-          className="px-3"
-          id={headingId}
-          tone="muted"
-          variant="caption-bold"
-        >
+        <Text className="px-3 text-fg/60" id={headingId} variant="caption-bold">
           {heading}
         </Text>
       )}

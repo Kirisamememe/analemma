@@ -32,7 +32,7 @@ type Props = {
 
 const actionClassName = [
   "rounded-full bg-scrim/60 text-on-media backdrop-blur-media",
-  "has-focus-visible:bg-scrim/80 has-focus-visible:focus-ring-inset",
+  "has-focus-visible:focus-ring-inset has-focus-visible:bg-scrim/80",
 ];
 
 /** 画像を出し、hover・focus・タップで、差し替える・外す操作と名前を重ねる。 */
@@ -43,8 +43,8 @@ export const ImageFieldPreview = ({
     removeLabel,
     removeName,
     canRemove,
+    isDisabled,
     describedBy,
-    trigger,
     onChoose,
     onRemove,
   },
@@ -93,13 +93,13 @@ export const ImageFieldPreview = ({
         <HStack className="p-2" gap={2} justify="between" wrap={false}>
           <div className={merge(actionClassName)} title={chooseLabel}>
             <Button
-              ref={trigger}
               tone="quiet"
               size="md"
               rounded="full"
               icon="arrow-left-right"
               aria-label={chooseName}
               aria-describedby={describedBy}
+              isDisabled={isDisabled}
               onPress={onChoose}
             />
           </div>
@@ -111,6 +111,7 @@ export const ImageFieldPreview = ({
                 rounded="full"
                 icon="x"
                 aria-label={removeName}
+                isDisabled={isDisabled}
                 onPress={onRemove}
               />
             </div>

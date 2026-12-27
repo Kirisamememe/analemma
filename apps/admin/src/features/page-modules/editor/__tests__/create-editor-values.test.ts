@@ -48,6 +48,7 @@ describe("toFlatContent", () => {
     { type: "date", key: "day", label: "日付" },
     { type: "url", key: "link", label: "URL" },
     { type: "image", key: "cover", label: "表紙" },
+    { type: "articleCollection", key: "notes", label: "手記" },
     {
       type: "select",
       key: "color",
@@ -67,6 +68,7 @@ describe("toFlatContent", () => {
     day: null,
     link: "",
     cover: null,
+    notes: null,
     color: null,
     "details/flag": false,
   };
@@ -92,6 +94,7 @@ describe("toFlatContent", () => {
         day: "2025-02-29",
         link: "ftp://example.com",
         cover: "not-a-uuid",
+        notes: "手記",
         color: "blue",
         details: [],
         rows: {},

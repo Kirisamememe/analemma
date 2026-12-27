@@ -1,7 +1,6 @@
 import { getDefaultSelectors } from "eslint-plugin-better-tailwindcss/api/defaults";
 import type { AllowWarnDeny, OxlintOverride } from "oxlint";
 
-import { BORDER_CLASSES, borderRestriction } from "./admin-borders.ts";
 import {
   type ClassRestriction as Restriction,
   CONTENT_CONTAINER,
@@ -62,19 +61,20 @@ export const TEXT_PAIRS = [
 export const COLOR_USAGE: Readonly<Record<string, readonly string[]>> = {
   canvas: ["bg"],
   surface: ["bg"],
-  "surface-sunken": ["bg"],
   "surface-muted": ["bg"],
   "surface-inset": ["bg"],
   "surface-raised": ["bg"],
-  fg: ["text", "fill", "stroke", "bg", "outline"],
+  "surface-strong": ["bg"],
+  fg: ["text", "fill", "stroke", "bg"],
   "fg-muted": ["text", "fill", "stroke"],
-  line: ["border", "divide", "outline"],
+  line: ["border", "divide"],
   "line-strong": ["border"],
   focus: [],
-  primary: ["bg", "text", "border", "fill", "stroke"],
+  primary: ["bg", "border"],
   "on-primary": ["text", "fill", "stroke"],
   "danger-strong": ["bg"],
   "on-danger-strong": ["text", "fill", "stroke"],
+  accent: ["bg", "text", "border", "outline", "fill", "stroke"],
   info: ["bg", "text", "border", "fill", "stroke"],
   success: ["bg", "text", "border", "fill", "stroke"],
   warning: ["bg", "text", "border", "fill", "stroke"],
@@ -87,25 +87,30 @@ export const COLOR_USAGE: Readonly<Record<string, readonly string[]>> = {
   "on-media": ["text", "fill", "stroke"],
 };
 
+const EDGE_HINT =
+  "ほかの中身の上に浮いた面の縁は edge-outer、領域の1辺は edge-t・edge-b・edge-l・edge-r、無地の面を囲む線は border で描きます(packages/ui/DECISIONS.md の「枠と面の境界」)。";
+
+/** 色を outline に手書きしたときに、診断の文言へ足す直し方。 */
+const COLOR_HINTS: Readonly<Record<string, string>> = {
+  fg: EDGE_HINT,
+  line: EDGE_HINT,
+};
+
 /** 不透明度を付けない、面の色。 */
 const OPAQUE_COLORS = [
   "canvas",
   "surface",
-  "surface-sunken",
   "surface-muted",
   "surface-inset",
   "surface-raised",
+  "surface-strong",
 ];
 
 /** 部品が読んでよい、実行時に決まる CSS 変数。 */
 export const READABLE_VARIABLES = [
   "--trigger-width",
   "--visual-viewport-height",
-  "--progress",
   "--media-aspect",
-  "--media-color",
-  "--focal-x",
-  "--focal-y",
   "--scroll-thumb-size",
   "--scroll-thumb-position",
   "--scroll-view-limit",
@@ -136,7 +141,7 @@ const colorRestriction = (color: string): Restriction => {
     message:
       allowed.length === 0
         ? `${color} は class にせず、theme.css の utility の中でだけ使います。`
-        : `${color} は ${allowed.join("・")} の色にだけ使います。`,
+        : `${color} は ${allowed.join("・")} の色にだけ使います。${COLOR_HINTS[color] ?? ""}`,
   };
 };
 
@@ -205,7 +210,7 @@ const UI_RESTRICTIONS: readonly Restriction[] = [
   {
     pattern: `${VARIANTS}[a-z\\-]+-(?:${OPAQUE_COLORS.join("|")})/`,
     message:
-      "面の色(canvas・surface・surface-sunken・surface-muted・surface-inset・surface-raised)には不透明度を付けません。",
+      "面の色(canvas・surface・surface-muted・surface-inset・surface-raised・surface-strong)には不透明度を付けません。",
   },
   {
     pattern: `${VARIANTS}(?!text-(?:${SCALE})/)[a-z\\-]+-(?:${COLORS.join("|")}|current|transparent|inherit|\\([^)]*\\))/(?!(?:${OPACITY.join("|")})$)[^/]+$`,
@@ -224,7 +229,12 @@ const TYPOGRAPHY_OUTSIDE_ROLES: Restriction = {
 const LINE_STRONG_OUTSIDE_PRIMITIVES: Restriction = {
   pattern: `${VARIANTS}[a-z\\-]+-line-strong${MODIFIER}$`,
   message:
-    "line-strong は、ui/primitives/ の、入力を受ける部品の枠にだけ使います。",
+    "line-strong は、ui/primitives/ の、入力を受ける部品の枠と、つかんでいる行の枠にだけ使います。",
+};
+
+const NO_BORDER_BESIDE_IMAGE: Restriction = {
+  pattern: `${VARIANTS}(?:border|divide)(?!-(?:spacing(?:-|$)|collapse$|separate$))(?:-|$)`,
+  message: `画像ビューアの線は、隣に画像が来るので border で描きません。${EDGE_HINT}`,
 };
 
 const UNLISTED_TEXT_PAIR: Restriction = {
@@ -267,15 +277,17 @@ const restrictClasses = (
 
 const UI_SOURCE = "packages/ui/src/";
 const COLOR_SPECIMEN = `${UI_SOURCE}specimens/color-specimen.tsx`;
+const IMAGE_VIEWER = "apps/admin/src/features/images/ui/viewer/";
+const TYPOGRAPHY_ROLES = `${UI_SOURCE}typography/styles.ts`;
 
 const uiClassRestrictions = (file: string): readonly Restriction[] => [
   ...UI_RESTRICTIONS,
   ...(file === COLOR_SPECIMEN ? [] : COLOR_USAGE_RESTRICTIONS),
-  TYPOGRAPHY_OUTSIDE_ROLES,
+  file === TYPOGRAPHY_ROLES ? UNLISTED_TEXT_PAIR : TYPOGRAPHY_OUTSIDE_ROLES,
   ...(file.startsWith(`${UI_SOURCE}primitives/`) || file === COLOR_SPECIMEN
     ? []
     : [LINE_STRONG_OUTSIDE_PRIMITIVES]),
-  borderRestriction(BORDER_CLASSES[file]),
+  ...(file.startsWith(IMAGE_VIEWER) ? [NO_BORDER_BESIDE_IMAGE] : []),
   NO_MAX_VARIANT,
   NO_NAMED_CONTAINER_QUERY,
   file === CONTENT_CONTAINER ? NO_NAMED_CONTAINER_DEF : NO_CONTAINER_DEF,
@@ -353,14 +365,22 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
       ),
     },
   },
-  ...Object.keys(BORDER_CLASSES).map((file) => ({
-    files: [`**/${file}`],
+  {
+    files: [`**/${IMAGE_VIEWER}**`],
     rules: {
       "better-tailwindcss/no-restricted-classes": restrictClasses(
-        uiClassRestrictions(file),
+        uiClassRestrictions(IMAGE_VIEWER),
       ),
     },
-  })),
+  },
+  {
+    files: [`**/${COLOR_SPECIMEN}`],
+    rules: {
+      "better-tailwindcss/no-restricted-classes": restrictClasses(
+        uiClassRestrictions(COLOR_SPECIMEN),
+      ),
+    },
+  },
   {
     files: [`**/${CONTENT_CONTAINER}`],
     rules: {
@@ -370,15 +390,11 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
     },
   },
   {
-    files: ["**/packages/ui/src/typography/styles.ts"],
+    files: [`**/${TYPOGRAPHY_ROLES}`],
     rules: {
-      "better-tailwindcss/no-restricted-classes": restrictClasses([
-        ...UI_RESTRICTIONS,
-        ...COLOR_USAGE_RESTRICTIONS,
-        UNLISTED_TEXT_PAIR,
-        LINE_STRONG_OUTSIDE_PRIMITIVES,
-        borderRestriction(),
-      ]),
+      "better-tailwindcss/no-restricted-classes": restrictClasses(
+        uiClassRestrictions(TYPOGRAPHY_ROLES),
+      ),
     },
   },
 ];

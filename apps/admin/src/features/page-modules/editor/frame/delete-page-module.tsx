@@ -1,12 +1,11 @@
 import { type ReactNode, useRef, useState } from "react";
 
-import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
-import { Dialog, useToast } from "@analemma/ui/primitives/overlays";
-import { Text } from "@analemma/ui/typography";
+import { useToast } from "@analemma/ui/primitives/overlays";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
+import { ConfirmDialog } from "@/components/confirm-dialog/ui/confirm-dialog";
 import { deletePageModule } from "@/features/page-modules/editor/queries/delete-page-module";
 import {
   PAGE_MODULES_QUERY_KEY,
@@ -20,8 +19,6 @@ type Props = {
   page: Pick<PageModuleSummary, "id" | "title">;
   /** 削除できたときに呼ぶ関数。 */
   onDeleted: () => void;
-  /** 確認を開いたときと閉じたときに呼ぶ関数。 */
-  onOpenChange?: (open: boolean) => void;
   /** 削除のボタンを押せないか。 */
   isDisabled?: boolean;
 };
@@ -30,7 +27,6 @@ type Props = {
 export const DeletePageModule = ({
   page,
   onDeleted,
-  onOpenChange,
   isDisabled = false,
 }: Props): ReactNode => {
   const t = useTranslate();
@@ -74,13 +70,11 @@ export const DeletePageModule = ({
   const open = (): void => {
     deleting.reset(); // 開き直したら、前の送信の結果を消す
     setIsOpen(true);
-    onOpenChange?.(true);
   };
 
   const close = (): void => {
     toast.close(failureToastId);
     setIsOpen(false);
-    onOpenChange?.(false);
   };
 
   const submit = (): void => {
@@ -99,30 +93,16 @@ export const DeletePageModule = ({
         ref={trigger}
         onPress={open}
       />
-      <Dialog
+      <ConfirmDialog
+        confirmLabel={t("pageModules.delete")}
+        description={t("pageModules.deleteDescription")}
+        isConfirmDisabled={deleting.data?._tag === "NotFound"}
         isOpen={isOpen}
         isPending={deleting.isPending}
-        onOpenChange={(isShown) => {
-          if (!isShown) close();
-        }}
+        onCancel={close}
+        onConfirm={submit}
         title={t("pageModules.deleteTitle", { title: page.title })}
-      >
-        <Text>{t("pageModules.deleteDescription")}</Text>
-        <HStack gap={2} justify="end">
-          <Button isDisabled={deleting.isPending} onPress={close}>
-            {t("pageModules.cancel")}
-          </Button>
-          <Button
-            isDisabled={deleting.data?._tag === "NotFound"}
-            pendingLabel={t("ui.pending")}
-            isPending={deleting.isPending}
-            onPress={submit}
-            tone="danger"
-          >
-            {t("pageModules.delete")}
-          </Button>
-        </HStack>
-      </Dialog>
+      />
     </>
   );
 };

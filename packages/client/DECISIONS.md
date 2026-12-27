@@ -8,15 +8,21 @@
   - 真偽値の項目の関数(`boolean`)は、値のスキーマに既定値を付けた(`.default()`)スキーマを返す。中身の型は、値の無いページでも boolean になる。`optional` で包むと、型でも、実行したときも断る(server の kinds の `DECISIONS.md`)。
   - 項目の関数で作っていないスキーマ(素の zod や、`.min()` などで絞ったもの)は、`defineKind` で失敗させる。公開サイトだけにある検査を、CMS は知らずに保存してしまうため。
 - `defineKind` は、作った定義を contract の `kindDefinition` で検査する。CMS が断る名前や入れ子を、デプロイを待たずに、定義を読み込んだ時点で知らせる。
-- 公開サイトの中身のスキーマと、CMS が定義の JSON から作るスキーマ(contract の `toContentSchema`)が、画像以外の値を同じように扱うことを、テストで確かめる。画像は、CMS が保存時に ID の形を検査し、client は公開 API が返した値を検査する。
+- 公開サイトの中身のスキーマと、CMS が定義の JSON から作るスキーマ(contract の `toContentSchema`)が、画像と記事コレクション以外の値を同じように扱うことを、テストで確かめる。この2つは、CMS が保存時に ID の形を検査し、client は公開 API が返した値を検査する。
 - `defineKind`・`group`・`repeat` は、渡された項目のオブジェクトの写しを取ってから、定義とスキーマを作る。渡したオブジェクトを後から書き換えると、CMS に送った定義と、公開サイトの中身のスキーマが食い違うため(Codex のレビューで見つかった)。symbol のキーの項目は、定義に入らないので断る。
 - 項目の順は、`fields` のオブジェクトに書いた順にする。CMS には配列で送る(jsonb がキーの順を保たないため。server の kinds の `DECISIONS.md`)。
 
+## 用意してある種類(`presets/`)
+
+- よく使う種類の定義を、`defineKind` で作った値として配る。型の推論・定義の送信・破壊的変更の検査は、公開サイトが自分で書いた種類と同じ処理を通る。公開サイトがその種類を描くコードを持たないと使えないので、server には組み込まず、使う公開サイトだけが push する一覧に並べる(`docs/design/content-model.md` の「プリセットの種類」)。
+- 記事一覧(`articleList`)の説明は、無い一覧も多いので省けるようにする。記事は、条件の無い一覧に意味が無いので必須にする。
+
 ## 公開 API の client(`public-api/`)
 
-- CMS の公開 API は、今の定義にある画像の項目を解き、ほかの値は定義に無いキーも含めてそのまま返す(server の page-modules の `DECISIONS.md`)。client が、自分の定義で検査して、定義に無いキーを取り除く。新しい定義を送ってから新しいサイトに切り替えるまでの間も、古いサイトが自分の定義で読めるように。
+- CMS の公開 API は、今の定義にある画像と記事コレクションの項目を解き、ほかの値は定義に無いキーも含めてそのまま返す(server の page-modules の `DECISIONS.md`)。client が、自分の定義で検査して、定義に無いキーを取り除く。新しい定義を送ってから新しいサイトに切り替えるまでの間も、古いサイトが自分の定義で読めるように。
 - 中身は、受け取った後に、渡された種類の中身のスキーマで検査してから返す。検査しなければ、推論した型を付けるのにキャストが要る。CMS は保存のときに検査しているので、ここで失敗するのは、公開サイトの定義が CMS に送った定義と食い違うとき(送り忘れなど)だけで、そのときは失敗として投げる。
 - 画像の項目を定義から消すと、CMS はそのキーに保存した ID を返す。切り替え前の公開サイトでは、その画像を取得できなかったものとして扱う。必須の項目を消したときも、ページのほかの中身を読めるようにするため。
+- 記事コレクションの項目を定義から消したときも、CMS はタグの ID を返すので、同じ理由で、切り替え前の公開サイトでは記事の無い一覧として扱う。
 - 画像の取得でも、ページモジュールと同じく、ID の形に合わないときと `NOT_FOUND` には `undefined` を返す。公開サイトは取得できたかどうかで表示を切り替えられる。
 - 記事の取得でも、ページモジュールと同じく、slug の形に合わないとき(`articleSlug` で確かめる)は公開 API を呼ばずに `undefined` を返し、`NOT_FOUND` にも `undefined` を返す。
 - 無いページは `undefined` を返す。公開していないページと区別しない(server の約束のまま)。CMS の想定外の失敗は投げる。
@@ -41,7 +47,7 @@
 
 ここにあるのは、npm で公開する手順を決めるまでの仮の形。`bin` の名前、型の配り方(型も1つのファイルにまとめるか、contract も公開するか)、CLI の文言の言語は、npm で公開する手順と一緒に、ユーザーと決める(直下の `AGENTS.md` の「まだ決めていないこと」)。
 
-- `package.json` の `exports`・`bin`・`files` を、`dist/` に書き出したものに向ける。リポジトリの中で client を import するワークスペースは無いので、`dist/` に向けても困らない。
+- `package.json` の `exports`・`bin`・`files` を、`dist/` に書き出したものに向ける。リポジトリの中で client を import するのは Storybook のアプリだけで、そこでは `tsconfig.json` の `paths` でソースに向けるので(`apps/storybook/DECISIONS.md`)、`dist/` に向けても困らない。
 - JS は Bun で bundle する(SDK と CLI を別々に)。`zod` と `@orpc/*` は external にし(bundle に含めず)、contract は bundle に含める。Node は、拡張子の無い相対 import と、`node_modules` の中の TypeScript を読めないため。CLI には、ビルドのときに shebang を足す(ソースに書くと、単独の行のコメントとして lint に止められる)。
 - 型(`.d.ts`)は `tsc`(`tsconfig.build.json`)で書き出す。型は `@analemma/contract` を参照するので、client を公開するには、contract も公開する必要がある。contract も `bun pm pack` で固められ、型を build した `.d.ts` で出す(`packages/contract/DECISIONS.md`)。
 - build は、先に contract の build を流し、contract の `.d.ts` も作り直す。このフォルダをつないで使う公開サイトの tsc は、client の `.d.ts` から contract の `.d.ts` を読むので、client だけを作り直すと、contract の型が古いまま残る。

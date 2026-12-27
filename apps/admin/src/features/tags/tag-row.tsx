@@ -19,10 +19,6 @@ type Props = Pick<Tag, "id" | "name" | "imageCount" | "pinned"> & {
   onPin: (id: string, name: string) => void;
   /** 固定タグの固定を外す操作。 */
   onUnpin: (id: string, name: string) => void;
-  /** 固定・解除ボタンの要素が mount・unmount されたときに呼ぶ関数(focus の移動に使う)。 */
-  onPinButtonRef?:
-    | ((id: string, element: HTMLButtonElement | null) => void)
-    | undefined;
 };
 
 const TagRowContent = ({
@@ -30,7 +26,6 @@ const TagRowContent = ({
   name,
   imageCount,
   pinned,
-  onPinButtonRef,
   onEdit,
   onPin,
   onUnpin,
@@ -64,7 +59,6 @@ const TagRowContent = ({
           name={name}
           pinned={pinned}
           onPin={onPin}
-          onPinButtonRef={onPinButtonRef}
           onUnpin={onUnpin}
         />
         <Button

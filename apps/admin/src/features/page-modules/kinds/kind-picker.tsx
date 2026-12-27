@@ -1,16 +1,18 @@
-import { type ReactNode, useRef } from "react";
+import type { ReactNode } from "react";
 
 import { HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Heading } from "@analemma/ui/typography";
 
 import { useKinds } from "./hooks/use-kinds";
-import { KindRefreshNotice } from "./kind-refresh-notice";
+import { KINDS_QUERY_KEY } from "./queries/kinds-query";
 
-import { useBlockingStatus } from "@/components/blocking-status";
 import { QueryContent } from "@/components/query-content";
+import { RefreshFailureNotice } from "@/components/states/refresh-failure-notice";
 import { EmptyState } from "@/components/states/ui/empty-state";
 import { useTranslate } from "@/i18n/use-translate";
+
+const QUERY_KEYS = [KINDS_QUERY_KEY];
 
 /** 種類を選ぶ欄に渡す値。 */
 type Props = {
@@ -21,28 +23,11 @@ type Props = {
 /** 作るページモジュールの種類を選ぶ欄。 */
 export const KindPicker = ({ onSelect }: Props): ReactNode => {
   const t = useTranslate();
-  const blockingStatus = useBlockingStatus();
   const query = useKinds();
-  const firstKind = useRef<HTMLButtonElement>(null);
-  const buttonRef = (index: number) => (index === 0 ? firstKind : undefined);
-
-  const restoreFocus = (): void => {
-    if (firstKind.current === null) blockingStatus.focusTarget();
-    else firstKind.current.focus();
-  };
-
-  const refreshFailure =
-    query._tag === "Loaded" ? query.refreshFailure : undefined;
 
   return (
-    <VStack gap={3}>
-      {refreshFailure !== undefined && (
-        <KindRefreshNotice
-          source="list"
-          refreshFailure={refreshFailure}
-          onRestoreFocus={restoreFocus}
-        />
-      )}
+    <VStack gap={4}>
+      <RefreshFailureNotice keys={QUERY_KEYS} />
       <QueryContent
         failedTitle={t("pageModuleEditor.kindsLoadFailed")}
         level={2}
@@ -59,10 +44,9 @@ export const KindPicker = ({ onSelect }: Props): ReactNode => {
             <VStack gap={3}>
               <Heading level={2}>{t("pageModuleEditor.chooseKind")}</Heading>
               <HStack gap={2}>
-                {kinds.map((kind, index) => (
+                {kinds.map((kind) => (
                   <Button
                     key={kind.name}
-                    ref={buttonRef(index)}
                     onPress={() => {
                       onSelect(kind.name);
                     }}

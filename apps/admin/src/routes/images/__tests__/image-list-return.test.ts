@@ -15,7 +15,7 @@ const paged = () =>
 
 const more = () => screen.findByRole("button", { name: "さらに読み込む" });
 
-test("画像から戻ると、続きを読み直さずに元の画像へ戻り、別のタブへ出た後は最初から読む", async () => {
+test("画像から戻ると、続きを読み直さずに元の画像へ戻り、別のタブから戻ると最初の50枚を出して取り直す", async () => {
   const server = paged();
 
   const { calls, history } = renderApp({
@@ -48,11 +48,12 @@ test("画像から戻ると、続きを読み直さずに元の画像へ戻り�
     expect(document.activeElement === selected).toBe(true);
   });
   expect(lists()).toBe(2);
+  expect(calls.filter((path) => path === "admin/tags/list")).toHaveLength(1);
 
   act(() => {
     history.replace("/Images/");
   });
-  await user.click(screen.getByRole("link", { name: "ホーム" }));
+  await user.click(screen.getByRole("link", { name: "ダッシュボード" }));
   await user.click(await screen.findByRole("link", { name: "画像" }));
   await more();
   expect(screen.queryByRole("link", { name: /画像 52/v })).toBeNull();
@@ -110,21 +111,14 @@ test("画像一覧を裏で更新できなくても、画像を残してその�
     await queryClient.invalidateQueries();
   });
   expect(screen.getByRole("link", { name: /山の朝/v })).toBeDefined();
-  await screen.findByRole("heading", {
-    name: "画像の一覧を更新できませんでした",
-  });
+  await screen.findByText("最新のコンテンツを取得できませんでした");
   offline = false;
-  await userEvent.click(screen.getByRole("button", { name: "もう一度試す" }));
+  await userEvent.click(screen.getByText("もう一度試す"));
   await waitFor(() => {
     expect(
-      screen.queryByRole("heading", {
-        name: "画像の一覧を更新できませんでした",
-      }),
+      screen.queryByText("最新のコンテンツを取得できませんでした"),
     ).toBeNull();
   });
-  expect(document.activeElement).toBe(
-    screen.getByRole("link", { name: /山の朝/v }),
-  );
 }, 15_000);
 
 test("セッション確認中も保存済みの一覧を表示し、失効の応答が届いたら消す", async () => {

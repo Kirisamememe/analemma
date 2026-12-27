@@ -1,8 +1,13 @@
 import { useState } from "react";
 
-import type { DateInputProps } from "@analemma/ui/primitives/form-fields/date/date-root";
-
-type DateDraftOptions = Pick<DateInputProps, "value" | "onBlur" | "onChange">;
+type DateDraftOptions = {
+  /** 呼び出し元で管理する日付か日時。 */
+  value?: string | null | undefined;
+  /** focus が外れたときに呼ぶ関数。 */
+  onBlur?: (() => void) | undefined;
+  /** 日付か日時が変わったときに呼ぶ関数。 */
+  onChange?: ((value: string | null) => void) | undefined;
+};
 
 type DateDraft = {
   /** 日付が未完か。 */

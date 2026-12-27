@@ -32,3 +32,19 @@ Object.defineProperty(Document, Symbol.hasInstance, {
   value: (value: unknown) =>
     value instanceof Node && value.nodeType === Node.DOCUMENT_NODE,
 });
+
+Object.defineProperty(Selection.prototype, "collapse", {
+  configurable: true,
+  value(this: Selection, node: Node | null, offset = 0) {
+    const isSamePosition =
+      this.isCollapsed &&
+      this.anchorNode === node &&
+      this.anchorOffset === offset;
+
+    if (node === null) {
+      this.removeAllRanges();
+    } else if (!isSamePosition) {
+      this.setBaseAndExtent(node, offset, node, offset);
+    }
+  },
+});

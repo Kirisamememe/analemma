@@ -62,8 +62,8 @@ test("種類を選ぶと slug の欄に focus を移し、作成の送信中の�
   const length = history.length;
   const create = screen.getByRole("button", { name: "保存" });
   await userEvent.keyboard("{Enter}");
-  await screen.findByRole("dialog", {
-    name: "ページモジュールを保存しています",
+  await waitFor(() => {
+    expect(create.getAttribute("aria-disabled")).toBe("true");
   });
 
   await userEvent.click(create);
@@ -79,10 +79,7 @@ test("種類を選ぶと slug の欄に focus を移し、作成の送信中の�
     content: {},
   });
   pending.resolve(undefined);
-  await screen.findByRole("dialog", {
-    name: "ページモジュールを作成しました。",
-  });
-  await userEvent.keyboard("{Escape}");
+  await screen.findByText("ページモジュールを作成しました。");
   await screen.findByRole("heading", { name: "ページモジュールを編集" });
   expect(history.location.pathname).toBe("/page-modules/" + page.id);
   expect(history.length).toBe(length);

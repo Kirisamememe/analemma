@@ -2,17 +2,15 @@ import { type ReactNode, useState } from "react";
 
 import { DeleteArticleDialog } from "./delete-article-dialog";
 import type { ArticleDeletion } from "./hooks/use-delete-article";
-import {
-  DRAFTS_QUERY_KEY,
-  type DraftSummary,
-  loadDrafts,
-} from "./queries/articles-query";
 import { DraftShelf } from "./ui/drafts/draft-shelf";
+import { DraftShelfLoading } from "./ui/drafts/draft-shelf-loading";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { ErrorState } from "@/components/states/ui/error-state";
 import { useTranslate } from "@/i18n/use-translate";
+import { DRAFTS_QUERY_KEY } from "@/queries/article-list-keys";
+import { type DraftSummary, loadDrafts } from "@/queries/articles-query";
 import { loadTags, type Tag, tagsQueryKey } from "@/queries/tags-query";
 
 const NO_DRAFTS: readonly DraftSummary[] = [];
@@ -21,12 +19,10 @@ const NO_TAGS: readonly Tag[] = [];
 type Props = {
   /** 下書きを開く行き先を作る関数。 */
   hrefOf: (id: string) => string;
-  /** 最後の下書きが棚から外れたときに focus を移す関数。 */
-  onLastRemoved?: () => void;
 };
 
-/** 下書きがあるときだけ出す、下書きの棚。 */
-export const DraftsSection = ({ hrefOf, onLastRemoved }: Props): ReactNode => {
+/** 下書きを読み込み、あれば棚に並べる欄。 */
+export const DraftsSection = ({ hrefOf }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
   const [deletion, setDeletion] = useState<ArticleDeletion>(); // 閉じても持ち、閉じる animation の間も出す
@@ -46,17 +42,12 @@ export const DraftsSection = ({ hrefOf, onLastRemoved }: Props): ReactNode => {
   );
 
   const rows = drafts._tag === "Loaded" ? drafts.data.drafts : NO_DRAFTS;
-  const focusProps = onLastRemoved === undefined ? {} : { onLastRemoved };
 
-  const askDelete = (
-    { id, title }: DraftSummary,
-    onBeforeRemove: () => void,
-  ) => {
+  const askDelete = ({ id, title }: DraftSummary) => {
     setDeletion({
       id,
       title: title ?? t("articles.untitled"),
       status: "draft",
-      onBeforeRemove,
     });
     setIsDeleteOpen(true);
     setOpenCount((count) => count + 1);
@@ -64,6 +55,9 @@ export const DraftsSection = ({ hrefOf, onLastRemoved }: Props): ReactNode => {
 
   return (
     <>
+      {drafts._tag === "Loading" && (
+        <DraftShelfLoading label={t("ui.loading")} />
+      )}
       {drafts._tag === "Failed" && (
         <ErrorState
           isRetrying={drafts.isRetrying}
@@ -79,7 +73,6 @@ export const DraftsSection = ({ hrefOf, onLastRemoved }: Props): ReactNode => {
           hrefOf={hrefOf}
           pinnedTagIds={pinnedTagIds}
           onDelete={askDelete}
-          {...focusProps}
         />
       )}
       {deletion !== undefined && (

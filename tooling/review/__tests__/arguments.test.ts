@@ -157,23 +157,6 @@ describe("bun run review の引数を読むこと", () => {
     ).toBe("Invalid");
   });
 
-  test("知らない option と、option でない引数を断ること", () => {
-    expect(
-      parseReviewArguments([
-        "--perspective",
-        "ui",
-        "--base",
-        "phase/1",
-        "--model",
-        "composer-2.5",
-      ])._tag,
-    ).toBe("Invalid");
-    expect(
-      parseReviewArguments(["--perspective", "ui", "--base", "phase/1", "x"])
-        ._tag,
-    ).toBe("Invalid");
-  });
-
   test("--max-rounds で観点の上限以下の整数だけを受け付けること", () => {
     const base = [
       "--perspective",

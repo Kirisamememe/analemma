@@ -5,7 +5,11 @@ import type { ContractInputs } from "@analemma/contract";
 import { articleTagAssignment } from "@/db/schema/article";
 import { imageTagAssignment } from "@/db/schema/image-tags";
 import { tag } from "@/db/schema/tag";
+import { isCollectionTag } from "@/features/page-modules/queries/collection-pages.query";
 import type { Database, DatabaseExecutor } from "@/platform/database";
+
+/** タグの行。 */
+export type TagRow = typeof tag.$inferSelect;
 
 const summary = { id: tag.id, name: tag.name };
 
@@ -70,7 +74,7 @@ export const changeTagName = (
     return { _tag: "Renamed", row } as const;
   });
 
-/** 画像や記事に付いていないタグを消す。 */
+/** 画像や記事に付いていず、記事コレクションの条件にも使っていないタグを消す。 */
 export const deleteUnusedTag = (db: Database, id: string) =>
   db.transaction(async (tx) => {
     await lockTags(tx);
@@ -97,7 +101,9 @@ export const deleteUnusedTag = (db: Database, id: string) =>
       .where(eq(articleTagAssignment.tagId, id))
       .limit(1);
 
-    if (articleAssignment) return { _tag: "InUse" } as const;
+    if (articleAssignment || (await isCollectionTag(tx, id))) {
+      return { _tag: "InUse" } as const;
+    }
 
     await tx.delete(tag).where(eq(tag.id, id));
 

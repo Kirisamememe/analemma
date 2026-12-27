@@ -1,27 +1,34 @@
-import {
-  type ContractOutputs,
-  MISSING_IMAGE,
-  type PublishedImageValue,
+import type {
+  ContractOutputs,
+  PublishedArticleSummary,
+  PublishedImageValue,
 } from "@analemma/contract";
 
+import type { ListedInByArticle } from "@/features/articles/published/queries/listed-in.query";
 import {
   type ArticleRow,
+  type ArticleSummaryRow,
   isPublished,
 } from "@/features/articles/queries/articles.query";
-import type { readPublishedImages } from "@/features/images/published/queries/published-images.query";
-import { toPublishedImage } from "@/features/images/to-image";
+import {
+  type ImageWithDelivery,
+  type PublishedImage,
+  toMissingImage,
+  toPublishedImageValue,
+  toPublishedImagesById,
+} from "@/features/images/to-image";
 
 /** 公開サイトに返す、公開している記事。 */
 export type PublishedArticle = ContractOutputs["public"]["articles"]["get"];
 
-type PublishedImage = ContractOutputs["public"]["images"]["get"];
-
 /** 記事が参照する公開画像の行と配信用の origin。 */
-type ArticleImages = {
+type ArticleMaterials = {
   /** 本文から取り出した、UUID の形の画像の ID。 */
   readonly bodyImageIds: readonly string[];
   /** 配信用の画像と結合した、公開している画像の行。 */
-  readonly images: Awaited<ReturnType<typeof readPublishedImages>>;
+  readonly images: readonly ImageWithDelivery[];
+  /** 記事の ID から引ける、載っている一覧。 */
+  readonly listedIn: ListedInByArticle;
   /** 配信用の画像の URL に使う origin。 */
   readonly origin: string;
 };
@@ -29,47 +36,55 @@ type ArticleImages = {
 const toCover = (
   coverImageId: string | null,
   imageById: ReadonlyMap<string, PublishedImage>,
-): PublishedImageValue | null => {
-  if (coverImageId === null) return null;
+): PublishedImageValue | null =>
+  coverImageId === null
+    ? null
+    : toPublishedImageValue(imageById.get(coverImageId.toLowerCase()));
 
-  const image = imageById.get(coverImageId.toLowerCase());
-
-  return image === undefined
-    ? { available: false }
-    : { available: true, image };
+/** 記事の概要に使う、ID から引ける公開画像と載っている一覧。 */
+type SummaryMaterials = {
+  /** 画像の ID(小文字)から引ける公開画像。 */
+  readonly imageById: ReadonlyMap<string, PublishedImage>;
+  /** 記事の ID から引ける、載っている一覧。 */
+  readonly listedIn: ListedInByArticle;
 };
 
-const toMissingImage = (origin: string): PublishedArticle["missingImage"] => {
-  const { path, width, height } = MISSING_IMAGE;
-
-  return { url: new URL(path, origin).href, width, height };
-};
-
-/** 記事の行と画像の行を、公開サイトに返す形にする。 */
-export const toPublishedArticle = (
-  row: ArticleRow,
-  { bodyImageIds, images, origin }: ArticleImages,
-): PublishedArticle => {
-  const { slug, title, datetime, publishedAt } = row;
+/** 記事の行と公開画像を、公開サイトの一覧に出す概要の形にする。 */
+export const toPublishedArticleSummary = (
+  row: ArticleSummaryRow,
+  { imageById, listedIn }: SummaryMaterials,
+): PublishedArticleSummary => {
+  const { slug, title, datetime } = row;
 
   if (
     !isPublished(row) ||
     slug === null ||
     title === null ||
-    datetime === null ||
-    publishedAt === null
+    datetime === null
   ) {
     throw new Error("公開していない記事を公開 API で返そうとした");
   }
 
-  const imageById = new Map<string, PublishedImage>();
+  return {
+    slug,
+    title,
+    datetime: datetime.toISOString(),
+    cover: toCover(row.coverImageId, imageById),
+    summary: row.summary,
+    listedIn: listedIn.get(row.id) ?? [],
+  };
+};
 
-  for (const [id, rows] of Map.groupBy(images, ({ image }) => image.id)) {
-    const published = toPublishedImage(rows, origin);
+/** 記事の行と画像の行を、公開サイトに返す形にする。 */
+export const toPublishedArticle = (
+  row: ArticleRow,
+  { bodyImageIds, images, listedIn, origin }: ArticleMaterials,
+): PublishedArticle => {
+  const imageById = toPublishedImagesById(images, origin);
+  const summary = toPublishedArticleSummary(row, { imageById, listedIn });
 
-    if (published !== undefined) {
-      imageById.set(id, published);
-    }
+  if (row.publishedAt === null) {
+    throw new Error("公開していない記事を公開 API で返そうとした");
   }
 
   const bodyImages: PublishedArticle["images"] = Object.fromEntries(
@@ -81,15 +96,11 @@ export const toPublishedArticle = (
   );
 
   return {
-    slug,
-    title,
-    datetime: datetime.toISOString(),
-    cover: toCover(row.coverImageId, imageById),
-    summary: row.summary,
+    ...summary,
     body: row.body,
     images: bodyImages,
     missingImage: toMissingImage(origin),
-    publishedAt: publishedAt.toISOString(),
+    publishedAt: row.publishedAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
 };

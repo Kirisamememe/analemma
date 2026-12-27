@@ -1,9 +1,18 @@
 @import "@analemma/admin/app.css";
 @source ".";
+@source "../comparison-table";
 @source "../../admin";
 
 @utility w-story-stage {
   width: min(32rem, calc(100dvw - 2rem));
+}
+
+@utility max-w-story-table {
+  max-width: calc(100dvw - 4rem);
+
+  @variant sm {
+    max-width: calc(100dvw - 6rem);
+  }
 }
 
 body.sb-main-centered,

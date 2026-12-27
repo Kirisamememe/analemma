@@ -4,7 +4,6 @@ import { fn } from "storybook/test";
 import { Button } from "@analemma/ui/primitives/button";
 import { Form } from "@analemma/ui/primitives/form";
 import { DateField } from "@analemma/ui/primitives/form-fields/date/date-field";
-import { DateInput } from "@analemma/ui/primitives/form-fields/date/date-input";
 
 const meta = {
   title: "primitives/DateField",
@@ -23,11 +22,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
-
-export const InputOnly: Story = {
-  /** ラベルを描かない日付入力の見本。 */
-  render: () => <DateInput aria-label="公開日" />,
-};
 
 export const Filled: Story = { args: { defaultValue: "2024-02-29" } };
 

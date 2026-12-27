@@ -27,7 +27,7 @@ type NavigationGroup = {
 const GROUPS = [
   {
     heading: undefined,
-    items: [{ to: "/", label: "home.title", icon: "house" }],
+    items: [{ to: "/", label: "navigation.dashboard", icon: "house" }],
   },
   {
     heading: "navigation.content",
@@ -35,12 +35,12 @@ const GROUPS = [
       { to: "/articles", label: "articles.title", icon: "newspaper" },
       { to: "/images", label: "images.title", icon: "image" },
       { to: "/page-modules", label: "pageModules.title", icon: "file-text" },
+      { to: "/tags", label: "tagManager.title", icon: "tag" },
     ],
   },
   {
-    heading: "navigation.settings",
+    heading: "navigation.system",
     items: [
-      { to: "/tags", label: "tagManager.title", icon: "tag" },
       { to: "/security", label: "security.title", icon: "shield-check" },
       { to: "/deploy-tokens", label: "deployTokens.title", icon: "key-round" },
     ],

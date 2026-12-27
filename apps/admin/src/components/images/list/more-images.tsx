@@ -11,14 +11,10 @@ import { useTranslate } from "@/i18n/use-translate";
 type Props = {
   /** 続きのページの状態。 */
   next: NextPage;
-  /** 続きを読み始めたときに呼ぶ関数。 */
-  onLoad: () => void;
-  /** 再試行のボタンに focus を引き継ぐ関数。 */
-  retryRef: (button: HTMLButtonElement | null) => void;
 };
 
 /** 続きの画像を読む操作と、読めなかったときの知らせ。 */
-export const MoreImages = ({ next, onLoad, retryRef }: Props): ReactNode => {
+export const MoreImages = ({ next }: Props): ReactNode => {
   const t = useTranslate();
 
   if (next._tag === "None") return null;
@@ -29,11 +25,7 @@ export const MoreImages = ({ next, onLoad, retryRef }: Props): ReactNode => {
         isRetrying={next.isRetrying}
         layout="inline"
         level={2}
-        onRetry={() => {
-          onLoad();
-          next.retry();
-        }}
-        retryRef={next.isRetrying ? undefined : retryRef}
+        onRetry={next.retry}
         title={t("images.moreFailed")}
       />
     );
@@ -44,10 +36,7 @@ export const MoreImages = ({ next, onLoad, retryRef }: Props): ReactNode => {
       <Button
         pendingLabel={t("ui.pending")}
         isPending={next.isLoading}
-        onPress={() => {
-          onLoad();
-          next.load();
-        }}
+        onPress={next.load}
       >
         {t("images.loadMore")}
       </Button>

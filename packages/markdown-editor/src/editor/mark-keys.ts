@@ -8,14 +8,14 @@ import { keymap } from "@codemirror/view";
 import type { SyntaxNode } from "@lezer/common";
 
 import { listNumbering } from "../wysiwyg/looks/list-number";
-import { wholeSyntaxTree } from "./markdown-language";
+import { LITERAL_BLOCKS, wholeSyntaxTree } from "./markdown-language";
 
 /** カーソルの手前にある、行の一番内側の、箇条書きか引用の記号。 */
 type Marked = {
   /** 記号のノード。 */
   readonly mark: SyntaxNode;
-  /** 行に、コードがあるか。 */
-  readonly code: boolean;
+  /** 行に、中身を Markdown として読まないブロックがあるか。 */
+  readonly literal: boolean;
 };
 
 /** 本文の1か所の書き換え。 */
@@ -43,7 +43,6 @@ const BLANKS = /^[\t ]*/v;
 const BLANK = /^[\t ]$/v;
 const NO_TEXT = /^[\t >]*$/v;
 const BODY = /^(?<gap>[\t ]*)(?<task>\[[ Xx]\](?:[\t ]+|$))?/v;
-const CODE = new Set(["FencedCode", "HTMLBlock", "CommentBlock"]);
 const LIST_MARK = "ListMark";
 const MARKS = new Set([LIST_MARK, "QuoteMark"]);
 
@@ -54,14 +53,14 @@ const MARKS = new Set([LIST_MARK, "QuoteMark"]);
 const markedAt = (state: EditorState, position: number): Marked | undefined => {
   const line = state.doc.lineAt(position);
   const marks: SyntaxNode[] = [];
-  const codes: string[] = [];
+  const literals: string[] = [];
 
   wholeSyntaxTree(state).iterate({
     from: line.from,
     to: line.to,
     enter: ({ name, node }) => {
-      if (CODE.has(name)) {
-        codes.push(name);
+      if (LITERAL_BLOCKS.has(name)) {
+        literals.push(name);
       }
 
       if (MARKS.has(name) && node.from >= line.from && node.to <= position) {
@@ -72,7 +71,7 @@ const markedAt = (state: EditorState, position: number): Marked | undefined => {
 
   const mark = marks.at(-1);
 
-  return mark && { mark, code: codes.length > 0 };
+  return mark && { mark, literal: literals.length > 0 };
 };
 
 const blanksAt = (state: EditorState, position: number): number =>
@@ -249,16 +248,18 @@ const endedQuote = (
 
 const enteredQuote = (
   state: EditorState,
-  { code, mark }: Marked,
+  { literal, mark }: Marked,
 ): TransactionSpec => {
   const { empty, from, to } = state.selection.main;
   const rest = state.sliceDoc(mark.to, state.doc.lineAt(from).to);
 
   const ended =
-    empty && !code && rest.trim() === "" ? endedQuote(state, mark) : undefined;
+    empty && !literal && rest.trim() === ""
+      ? endedQuote(state, mark)
+      : undefined;
 
   const gap = BLANKS.exec(state.sliceDoc(mark.to, from))?.[0] ?? "";
-  const blanks = code ? 0 : blanksAt(state, to);
+  const blanks = literal ? 0 : blanksAt(state, to);
   const next = `${prefixOf(state, mark)}${state.sliceDoc(mark.from, mark.to)}${gap}`;
 
   return (
@@ -285,7 +286,7 @@ export const continueMark: StateCommand = ({ dispatch, state }) => {
     return true;
   }
 
-  const entered = marked.code ? undefined : enteredItem(state, marked.mark);
+  const entered = marked.literal ? undefined : enteredItem(state, marked.mark);
 
   if (entered) {
     dispatch(state.update(entered));
@@ -302,7 +303,7 @@ export const deleteMark: StateCommand = ({ dispatch, state }) => {
   if (
     !empty ||
     marked === undefined ||
-    marked.code ||
+    marked.literal ||
     state.readOnly ||
     from === marked.mark.to ||
     from !== contentStart(state, marked.mark)

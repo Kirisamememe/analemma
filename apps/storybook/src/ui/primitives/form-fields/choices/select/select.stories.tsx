@@ -3,7 +3,6 @@ import { fn } from "storybook/test";
 
 import { Form } from "@analemma/ui/primitives/form";
 import { Select } from "@analemma/ui/primitives/form-fields/choices/select/select";
-import { SelectInput } from "@analemma/ui/primitives/form-fields/choices/select/select-input";
 
 const meta = {
   title: "primitives/Select",
@@ -29,18 +28,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
-
-export const InputOnly: Story = {
-  /** ラベルを描かない Select の見本。 */
-  render: ({ options }) => (
-    <SelectInput
-      noneLabel="選択なし"
-      placeholder="選択してください"
-      aria-label="季節"
-      options={options}
-    />
-  ),
-};
 
 export const Selected: Story = { args: { defaultValue: "spring" } };
 

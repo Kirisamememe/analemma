@@ -15,7 +15,7 @@ export const ADMIN_ONLY_CLASSES = [
   "aspect-image",
   "page-drop-frame",
   "h-image-preview",
-  "object-focal",
+  "image-dimmed",
   "image-caption-background",
   "max-h-field-image",
   "max-h-viewer-image",

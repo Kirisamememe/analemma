@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import type { ReactNode } from "react";
 
 import type { ApiQueryResult } from "@/api/server-state/server-state";
 import { ErrorState } from "@/components/states/ui/error-state";
@@ -17,8 +17,6 @@ type Props<Data> = {
   level: 2 | 3;
   /** 読み込めなかった欄の置き方(既定は枠付きの inline)。 */
   errorLayout?: "inline" | "embedded";
-  /** 再試行後の focus を引き継ぐ ref。 */
-  retryRef?: Ref<HTMLButtonElement>;
   /** 読み込めたときに描く中身。 */
   children: (data: Data) => ReactNode;
 };
@@ -29,7 +27,6 @@ export const QueryContent = <Data,>({
   loading,
   failedTitle,
   errorLayout = "inline",
-  retryRef,
   level,
   children,
 }: Props<Data>): ReactNode => {
@@ -46,7 +43,6 @@ export const QueryContent = <Data,>({
         layout={errorLayout}
         level={level}
         onRetry={query.retry}
-        retryRef={retryRef}
         title={failedTitle}
       />
     );

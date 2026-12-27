@@ -1,6 +1,7 @@
 import { and, eq, isNotNull, isNull, max, sql } from "drizzle-orm";
 
 import { tag } from "@/db/schema/tag";
+import { isCollectionTag } from "@/features/page-modules/queries/collection-pages.query";
 import { lockTags } from "@/features/tags/queries/tags.query";
 import type { Database, DatabaseExecutor } from "@/platform/database";
 
@@ -20,18 +21,25 @@ export const appendPinnedTag = (db: Database, id: string) =>
     return row !== undefined || (await tx.$count(tag, eq(tag.id, id))) > 0;
   });
 
-/** 固定タグを普通のタグに戻す。 */
+/** 記事コレクションの条件に使っていない固定タグを、普通のタグに戻す。 */
 export const clearPinnedPosition = (db: Database, id: string) =>
   db.transaction(async (tx) => {
     await lockTags(tx);
 
     const [row] = await tx
-      .update(tag)
-      .set({ pinnedPosition: null })
-      .where(eq(tag.id, id))
-      .returning({ id: tag.id });
+      .select({ pinnedPosition: tag.pinnedPosition })
+      .from(tag)
+      .where(eq(tag.id, id));
 
-    return row !== undefined;
+    if (row === undefined) return { _tag: "Missing" } as const;
+
+    if (row.pinnedPosition !== null) {
+      if (await isCollectionTag(tx, id)) return { _tag: "InUse" } as const;
+
+      await tx.update(tag).set({ pinnedPosition: null }).where(eq(tag.id, id));
+    }
+
+    return { _tag: "Unpinned" } as const;
   });
 
 /** lockTags 済みの Tx 内で、今の固定タグの ID をすべて読む。 */

@@ -1,10 +1,7 @@
 import type { ReactNode } from "react";
 
-import { RefAnchor } from "@analemma/ui/primitives/ref-anchor";
-
 import { EditorFormBody } from "./frame/editor-form-body";
 import { LeaveDialog } from "./frame/leave-dialog";
-import { SavePendingContext } from "./hooks/save-pending-context";
 import { useEditorForm } from "./hooks/use-editor-form";
 import type { PageModuleEditorProps } from "./page-module-editor-props";
 
@@ -20,15 +17,11 @@ export const PageModuleEditor = (props: PageModuleEditorProps): ReactNode => {
     uncommittedInputs,
     changed,
     check,
-    saving,
     leaving,
-    fieldsChanged,
-    onDeleteOpen,
-    syncFields,
   } = useEditorForm(props);
 
   return (
-    <SavePendingContext value={saving.isPending}>
+    <>
       <EditorFormBody
         form={form}
         fields={fields}
@@ -38,11 +31,8 @@ export const PageModuleEditor = (props: PageModuleEditorProps): ReactNode => {
         changed={changed}
         check={check}
         pageProps={props}
-        fieldsChanged={fieldsChanged}
-        onDeleteOpen={onDeleteOpen}
       />
       <LeaveDialog leaving={leaving} />
-      <RefAnchor ref={syncFields} />
-    </SavePendingContext>
+    </>
   );
 };

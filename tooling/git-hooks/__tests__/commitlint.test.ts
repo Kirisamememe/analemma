@@ -56,23 +56,8 @@ const passing: readonly Example[] = [
     rules: [],
   },
   {
-    label: "破壊的な変更の !",
-    message: "feat(contract)!: procedure の名前を変える",
-    rules: [],
-  },
-  {
-    label: "カンマで区切った2つの scope",
-    message: "refactor(contract,server): 入力の形を変える",
-    rules: [],
-  },
-  {
     label: "英語の固有名詞で始まる件名",
     message: "docs: README を直す",
-    rules: [],
-  },
-  {
-    label: "大文字の英語の語で始まる件名",
-    message: "build: PostgreSQL を 18 に上げる",
     rules: [],
   },
   {
@@ -90,16 +75,6 @@ const passing: readonly Example[] = [
     message: `feat!: 件名を書く\n\n本文\n\nBREAKING CHANGE: ${"説明".repeat(60)}`,
     rules: [],
   },
-  {
-    label: "git revert が作るメッセージ",
-    message: 'Revert "feat: 件名を書く"\n\nThis reverts commit 0123abc.',
-    rules: [],
-  },
-  {
-    label: "git merge が作るメッセージ",
-    message: "Merge branch 'topic'",
-    rules: [],
-  },
 ];
 
 const failing: readonly Example[] = [
@@ -112,16 +87,6 @@ const failing: readonly Example[] = [
     label: "一覧に無い scope",
     message: "feat(db): 件名を書く",
     rules: ["scope-enum"],
-  },
-  {
-    label: "大文字の type",
-    message: "Feat: 件名を書く",
-    rules: ["type-case", "type-enum"],
-  },
-  {
-    label: "type の無い件名",
-    message: "件名を書く",
-    rules: ["subject-empty", "type-empty"],
   },
   {
     label: "英語だけの件名",

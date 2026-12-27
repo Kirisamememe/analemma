@@ -8,6 +8,7 @@ import {
 } from "@analemma/contract";
 
 import { Branch } from "../ui/branch";
+import { ArticleCollectionField } from "./article-collection-field";
 import { BoundContentGroup } from "./bound-content-group";
 import { ContentImageField } from "./content-image-field";
 import type { EditorField, EditorForm } from "./hooks/use-editor-form";
@@ -28,6 +29,8 @@ export type ContentFieldsProps = {
   parentLabel?: string;
   /** 値の変更を知らせる関数。 */
   changed: (name: string) => void;
+  /** 固定タグを管理する画面の行き先。 */
+  manageTagsHref: string;
   /** group の直下の項目か。 */
   inGroup?: boolean;
 };
@@ -43,6 +46,8 @@ type InputOptions = {
   >;
   /** 操作する項目と、そこまでの group や repeat の要素名。 */
   readonly target: string;
+  /** 固定タグを管理する画面の行き先。 */
+  readonly manageTagsHref: string;
   /** 各テキスト系項目の補足。 */
   readonly guides: {
     /** 短いテキストの項目の補足。 */
@@ -56,7 +61,7 @@ type InputOptions = {
 
 const drawInput = (
   field: EditorField,
-  { name, definition, target, guides }: InputOptions,
+  { name, definition, target, manageTagsHref, guides }: InputOptions,
 ): ReactNode => {
   const required = definition.optional !== true;
   const { label } = definition;
@@ -77,6 +82,20 @@ const drawInput = (
           label={label}
           required={required}
           target={target}
+          value={
+            typeof field.state.value === "string" ? field.state.value : null
+          }
+          onChange={field.handleChange}
+        />
+      );
+    case "articleCollection":
+      return (
+        <ArticleCollectionField
+          name={name}
+          label={label}
+          required={required}
+          target={target}
+          manageTagsHref={manageTagsHref}
           value={
             typeof field.state.value === "string" ? field.state.value : null
           }
@@ -121,6 +140,7 @@ const ContentFieldsContent = ({
   prefix,
   form,
   changed,
+  manageTagsHref,
   parentLabel = "",
   inGroup = false,
 }: ContentFieldsProps): ReactNode => {
@@ -148,6 +168,7 @@ const ContentFieldsContent = ({
           parentLabel={target(label ?? definition.label)}
           form={form}
           changed={changed}
+          manageTagsHref={manageTagsHref}
           inGroup={definition.type === "group"}
         />
       );
@@ -193,6 +214,7 @@ const ContentFieldsContent = ({
             name,
             definition,
             target: target(label),
+            manageTagsHref,
             guides,
           })
         }

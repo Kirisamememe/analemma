@@ -20,6 +20,7 @@
     "minConfidence": 60,
     "entry": [
       "apps/admin/src/preferences/boot.ts",
+      "packages/markdown-editor/test-setup/stop-clock.ts",
       "packages/ui/test-setup/compile-react.ts",
       "packages/ui/test-setup/register-dom.ts",
       "tooling/git-hooks/commit-msg.ts",

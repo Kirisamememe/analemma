@@ -3,13 +3,11 @@ import { imageId } from "@analemma/contract";
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiQuery } from "@/api/server-state/server-state";
 import { useApiPolling } from "@/api/server-state/use-api-polling";
-import {
-  type BodyImageStates,
-  CONVERSION_POLL_MS,
-} from "@/features/articles/body-images/logic/body-image";
+import type { BodyImageStates } from "@/features/articles/body-images/logic/body-image";
 import { toBodyImageMap } from "@/features/articles/preview/logic/body-image-map";
 import {
   type AdminImage,
+  CONVERSION_POLL_MS,
   imagesByIdQueryKey,
   isConverting,
   loadImagesById,

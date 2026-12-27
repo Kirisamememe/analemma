@@ -12,8 +12,11 @@ import { TagPopoverBody } from "./ui/tag-popover-body";
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { QueryContent } from "@/components/query-content";
+import { RefreshFailureNotice } from "@/components/states/refresh-failure-notice";
 import { useTranslate } from "@/i18n/use-translate";
 import { type AttachedTag, loadTags, tagsQueryKey } from "@/queries/tags-query";
+
+const QUERY_KEYS = [tagsQueryKey()];
 
 /** タグを付け外しする欄に渡す値。 */
 type Props = {
@@ -96,6 +99,7 @@ export const TagEditor = ({
         width="md"
       >
         <TagPopoverBody label={title}>
+          <RefreshFailureNotice keys={QUERY_KEYS} />
           <QueryContent
             query={query}
             loading="list"

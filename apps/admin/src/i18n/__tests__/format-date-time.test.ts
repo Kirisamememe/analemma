@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import {
   formatDateTime,
   formatLocalDateTime,
+  formatShortDateTime,
   formatYear,
 } from "@/i18n/format-date-time";
 import { LOCALES } from "@/i18n/locales";
@@ -20,6 +21,35 @@ describe("formatDateTime", () => {
     expect(formatDateTime("ja", iso)).toBe(expected("ja"));
     expect(formatDateTime("en", iso)).toBe(expected("en"));
     expect(formatDateTime("ja", iso)).not.toBe(formatDateTime("en", iso));
+  });
+});
+
+describe("formatShortDateTime", () => {
+  const now = new Date(2026, 0, 1, 14, 30);
+
+  const format = (date: Date): string[] =>
+    (["ja", "en", "zh-Hans"] as const).map((locale) =>
+      formatShortDateTime(locale, { iso: date.toISOString(), now }),
+    );
+
+  test("今日の日時は、時刻だけにする", () => {
+    expect(format(new Date(2026, 0, 1, 0, 5))).toEqual([
+      "0:05",
+      "12:05 AM",
+      "0:05",
+    ]);
+  });
+
+  test("同じ年の日時は、月と日にする", () => {
+    expect(format(new Date(2026, 2, 4))).toEqual(["3月4日", "Mar 4", "3月4日"]);
+  });
+
+  test("前の日でも、年が違えば年を付ける", () => {
+    expect(format(new Date(2025, 11, 31, 23, 59))).toEqual([
+      "2025年12月31日",
+      "Dec 31, 2025",
+      "2025年12月31日",
+    ]);
   });
 });
 

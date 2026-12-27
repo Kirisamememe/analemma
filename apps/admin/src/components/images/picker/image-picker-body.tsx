@@ -1,4 +1,4 @@
-import { type ReactNode, type RefObject, useRef } from "react";
+import { type ReactNode, useRef } from "react";
 
 import { useImageFilter } from "../filters/hooks/use-image-filter";
 import { type EmptyMessage, ImagesSection } from "../images-section";
@@ -18,17 +18,13 @@ export type PickerCandidates = {
 };
 
 type Props = Pick<GalleryOptions, "singleChoice" | "renderChoice"> &
-  PickerCandidates & {
-    /** 選べる画像が無いときの focus の戻り先。 */
-    fallbackFocus: RefObject<HTMLButtonElement | null>;
-  };
+  PickerCandidates;
 
 /** 画像を選ぶ Dialog の絞り込みと一覧。 */
 export const ImagePickerBody = ({
   scope = WHOLE_LIBRARY,
   emptyMessage,
   singleChoice,
-  fallbackFocus,
   renderChoice,
 }: Props): ReactNode => {
   const all = useRef<HTMLButtonElement>(null);
@@ -41,7 +37,6 @@ export const ImagePickerBody = ({
         scope={scope}
         emptyMessage={emptyMessage}
         singleChoice={singleChoice}
-        fallbackFocus={fallbackFocus}
         renderChoice={renderChoice}
         filter={{ all, onChange: change, onClear: clear }}
       />

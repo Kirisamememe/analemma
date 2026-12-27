@@ -36,10 +36,11 @@ test("別の設定で解析した本文の、定義に無い directive を、解
   const source = "前\n\n::image{#a}";
   const document = createMarkdownParser({ directives: [image] }).parse(source);
   const markdown = createMarkdown();
-  const { issues, tree } = markdown.render(document);
 
-  expect(toHtml(tree)).toBe("<p>前</p>\n<p>::image{#a}</p>");
-  expect(issues).toEqual([
+  expect(toHtml(markdown.render(document))).toBe(
+    "<p>前</p>\n<p>::image{#a}</p>",
+  );
+  expect(markdown.findIssues(document)).toEqual([
     {
       code: UNKNOWN_DIRECTIVE,
       start: source.indexOf("::image"),
@@ -47,7 +48,11 @@ test("別の設定で解析した本文の、定義に無い directive を、解
       values: { name: "image" },
     },
   ]);
-  expect(markdown.render(markdown.parse(source))).toEqual({ issues, tree });
+
+  const own = markdown.parse(source);
+
+  expect(markdown.render(own)).toEqual(markdown.render(document));
+  expect(markdown.findIssues(own)).toEqual(markdown.findIssues(document));
 });
 
 test("別の設定で解析した本文の、どこからも引かれていない脚注の中の、定義に無い directive も、誤りにすること", () => {
@@ -57,8 +62,8 @@ test("別の設定で解析した本文の、どこからも引かれていな�
 
   expect(
     createMarkdown()
-      .render(document)
-      .issues.map(({ code, values }) => [code, values]),
+      .findIssues(document)
+      .map(({ code, values }) => [code, values]),
   ).toEqual([[UNKNOWN_DIRECTIVE, { name: "image" }]]);
 });
 
@@ -66,9 +71,7 @@ test("同じ設定で解析した本文の誤りを、2回数えないこと", (
   const markdown = createMarkdown({ directives: [image] });
 
   expect(
-    markdown
-      .render(markdown.parse("::video{#v}"))
-      .issues.map(({ code }) => code),
+    markdown.findIssues(markdown.parse("::video{#v}")).map(({ code }) => code),
   ).toEqual([UNKNOWN_DIRECTIVE]);
 });
 
@@ -86,9 +89,14 @@ test("別の設定で解析した本文の、自分の定義では書き方を�
   }).parse(source);
 
   const markdown = createMarkdown({ directives: [strict] });
-  const rendered = markdown.render(document);
+  const tree = markdown.render(document);
+  const issues = markdown.findIssues(document);
 
-  expect(toHtml(rendered.tree)).toBe("<p>::image[説明]</p>");
-  expect(rendered.issues.map(({ code }) => code)).toEqual(["missing-id"]);
-  expect(rendered).toEqual(markdown.render(markdown.parse(source)));
+  expect(toHtml(tree)).toBe("<p>::image[説明]</p>");
+  expect(issues.map(({ code }) => code)).toEqual(["missing-id"]);
+
+  const own = markdown.parse(source);
+
+  expect(markdown.render(own)).toEqual(tree);
+  expect(markdown.findIssues(own)).toEqual(issues);
 });

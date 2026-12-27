@@ -1,12 +1,8 @@
-import { type ReactNode, useId } from "react";
-
-import { HStack } from "@analemma/ui/layout";
-import { Button } from "@analemma/ui/primitives/button";
-import { Dialog } from "@analemma/ui/primitives/overlays";
-import { Text } from "@analemma/ui/typography";
+import type { ReactNode } from "react";
 
 import { useDeleteImage } from "./hooks/use-delete-image";
 
+import { ConfirmDialog } from "@/components/confirm-dialog/ui/confirm-dialog";
 import { ViewerActionButton } from "@/features/images/ui/viewer/viewer-action-button";
 import { useTranslate } from "@/i18n/use-translate";
 
@@ -30,7 +26,6 @@ export const DeleteImage = ({
   onDeleted,
 }: Props): ReactNode => {
   const t = useTranslate();
-  const descriptionId = useId();
   const deleting = useDeleteImage({ id, name, isDisabled, onDeleted });
 
   return (
@@ -42,31 +37,16 @@ export const DeleteImage = ({
         isPending={deleting.isDeleting && !deleting.isConfirming}
         onPress={deleting.confirm}
       />
-      <Dialog
-        descriptionId={descriptionId}
+      <ConfirmDialog
+        confirmLabel={t("imageDetail.confirmDelete")}
+        description={t("imageDetail.deleteDescription")}
+        isConfirmDisabled={deleting.isGone}
         isOpen={deleting.isConfirming}
         isPending={deleting.isPending}
-        onOpenChange={(open) => {
-          if (!open) deleting.cancel();
-        }}
+        onCancel={deleting.cancel}
+        onConfirm={deleting.remove}
         title={t("imageDetail.deleteTitle", { title: name })}
-      >
-        <Text id={descriptionId}>{t("imageDetail.deleteDescription")}</Text>
-        <HStack gap={2} justify="end">
-          <Button isDisabled={deleting.isPending} onPress={deleting.cancel}>
-            {t("imageDetail.cancel")}
-          </Button>
-          <Button
-            isDisabled={deleting.isGone}
-            pendingLabel={t("ui.pending")}
-            isPending={deleting.isPending}
-            onPress={deleting.remove}
-            tone="danger"
-          >
-            {t("imageDetail.confirmDelete")}
-          </Button>
-        </HStack>
-      </Dialog>
+      />
     </>
   );
 };

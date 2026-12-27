@@ -51,7 +51,6 @@ test("1枚を選択・解除すると、その画像の選択状態と枚数が�
           date={props.date}
           href={props.href}
           images={props.images}
-          linkRef={props.linkRef}
           missing={props.missing}
           tagNames={props.tagNames}
           title={props.title}

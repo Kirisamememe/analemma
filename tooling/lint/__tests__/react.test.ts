@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-import { lintFixture } from "../fixture-lint";
+import { lintFixture, lintFixturesBeforeAll } from "../fixture-lint";
+
+lintFixturesBeforeAll();
 
 test.each([
   {
@@ -91,25 +93,15 @@ const multipleComponentsIn = (file: string): number =>
   ).length;
 
 describe("1ファイルに component を1つ", () => {
-  test.each(["patterns", "primitives/overlays", "layout"])(
-    "ルールを掛けた ui/%s の .tsx に、export しない補助の component があれば診断を出すこと",
+  test.each([
+    "packages/ui/src/primitives/overlays",
+    "apps/admin/src/features/pages",
+  ])(
+    "%s の .tsx に、export しない補助の component があれば診断を出すこと",
     (folder) => {
-      expect(
-        multipleComponentsIn(
-          `invalid/packages/ui/src/${folder}/two-components.tsx`,
-        ),
-      ).toBe(1);
-    },
-  );
-
-  test.each(["features/pages", "routes", "components"])(
-    "管理画面の %s の .tsx にも、補助の component があれば診断を出すこと",
-    (folder) => {
-      expect(
-        multipleComponentsIn(
-          `invalid/apps/admin/src/${folder}/two-components.tsx`,
-        ),
-      ).toBe(1);
+      expect(multipleComponentsIn(`invalid/${folder}/two-components.tsx`)).toBe(
+        1,
+      );
     },
   );
 
@@ -161,10 +153,12 @@ test("文言を受け取る属性に直接書いた文言を止め、class や�
   ).toEqual([]);
 });
 
-test("閉じるボタンや送信中の名前を受ける props に直接書いた文言を止めること", () => {
+test("ボタンや欄の名前を受ける props に直接書いた文言を止めること", () => {
   expect(
     literalsIn("invalid/apps/admin/src/routes/literal-labels.tsx"),
-  ).toEqual([11, 12, 13, 14, 15, 16, 17]);
+  ).toEqual([
+    11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+  ]);
 });
 
 const tooDeepIn = (file: string): number =>

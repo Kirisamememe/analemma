@@ -1,9 +1,8 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
-import { Overlay, VStack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { ScrollView } from "@analemma/ui/primitives/navigation";
 import { Sheet } from "@analemma/ui/primitives/overlays";
-import { Separator } from "@analemma/ui/primitives/separator";
 
 import { useIsDisplayed } from "./hooks/use-is-displayed";
 
@@ -19,6 +18,8 @@ type Props = {
   isCovered?: boolean;
   /** 欄の開け閉めを知らせる関数。 */
   onOpenChange: (isOpen: boolean) => void;
+  /** 項目を並べる要素の ref。 */
+  contentRef?: Ref<HTMLDivElement>;
   /** 記事情報の項目。 */
   children?: ReactNode;
 };
@@ -30,6 +31,7 @@ export const ArticleInfoPanel = ({
   isOpen,
   isCovered = false,
   onOpenChange,
+  contentRef,
   children,
 }: Props): ReactNode => {
   const { attach, isDisplayed: isWide } = useIsDisplayed();
@@ -44,17 +46,14 @@ export const ArticleInfoPanel = ({
       {isWide ? (
         <aside
           aria-label={label}
-          className="relative min-h-0 w-sheet flex-none"
+          className="relative min-h-0 w-sheet flex-none edge-l"
           hidden={!isOpen}
         >
           <ScrollView label={label} orientation="vertical" scrollbar="overlay">
-            <VStack className="px-4 py-6" gap={6}>
+            <VStack className="px-4 py-6" gap={6} ref={contentRef}>
               {children}
             </VStack>
           </ScrollView>
-          <Overlay placement="start">
-            <Separator className="h-full" orientation="vertical" />
-          </Overlay>
         </aside>
       ) : (
         <Sheet
@@ -63,7 +62,9 @@ export const ArticleInfoPanel = ({
           onOpenChange={onOpenChange}
           title={label}
         >
-          <VStack gap={6}>{children}</VStack>
+          <VStack gap={6} ref={contentRef}>
+            {children}
+          </VStack>
         </Sheet>
       )}
     </>

@@ -1,4 +1,4 @@
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, spyOn, test } from "bun:test";
 
 import * as editorViews from "../article-editor";
@@ -6,18 +6,16 @@ import { EditArticleSection } from "../edit-article-section";
 import * as formatControls from "../toolbar/format-controls";
 
 import * as panes from "@/features/articles/ui/editor/panes/article-editor-panes";
+import { findBodyEditor } from "@/testing/body-editor/find-body-editor";
+import { CLOSED_PREVIEW } from "@/testing/closed-preview";
 import { createTestApp } from "@/testing/create-test-app";
-import {
-  CLOSED_PREVIEW,
-  createFakeBodyEditors,
-} from "@/testing/fake-body-editors";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { withAppProviders } from "@/testing/hook-wrappers";
 
 afterEach(cleanup);
 
-/** 変換中の画像を1枚書いた編集の画面を開き、その画像を読ませる。 */
+/** 編集の画面を開いて変換中の画像を1枚書き、変換中の絵が出るまで待つ。 */
 const openWithConvertingImage = async () => {
   const library = createImageRoutes([
     { title: "変換中の画像", status: "processing" },
@@ -25,7 +23,6 @@ const openWithConvertingImage = async () => {
 
   const getMany = library.routes["admin/images/getMany"];
   const loads = { count: 0 };
-  const editors = createFakeBodyEditors();
 
   const app = createTestApp({
     path: "/",
@@ -43,36 +40,40 @@ const openWithConvertingImage = async () => {
 
   await app.router.load();
 
-  const screen = render(
+  const { unmount } = render(
     <EditArticleSection
       back={null}
       id="019c0000-0000-7000-8000-000000000001"
-      openEditor={editors.open}
       preview={CLOSED_PREVIEW}
     />,
     { wrapper: withAppProviders(app) },
   );
 
-  await waitFor(() => {
-    expect(editors.opened.length).toBe(1);
-  });
+  const editor = await findBodyEditor();
 
-  const [opened] = editors.opened;
+  editor.write(`# 冬の朝\n\n::image{#${library.images()[0]?.id ?? ""}}\n`);
+  await screen.findByRole("img", { name: "画像を変換しています" });
 
-  opened?.requestImage(library.images()[0]?.id ?? "");
-  await waitFor(() => {
-    expect(opened?.imageMaps().length).toBe(1);
-  });
-
-  return { opened, loads, screen };
+  return { loads, unmount };
 };
 
-test("変換中の画像を取り直している間は、エディタに一覧を渡さず、画面も再レンダリングしない", async () => {
+test("変換中の画像を取り直している間は、エディタの中の表示を変えず、画面も再レンダリングしない", async () => {
   using editor = spyOn(editorViews, "ArticleEditor");
   using editorPanes = spyOn(panes, "ArticleEditorPanes");
   using controls = spyOn(formatControls, "FormatControls");
 
-  const { opened, loads } = await openWithConvertingImage();
+  const { loads } = await openWithConvertingImage();
+  const changes: MutationRecord[] = [];
+
+  const observer = new MutationObserver((records) => {
+    changes.push(...records);
+  });
+
+  observer.observe(screen.getByRole("region", { name: "WYSIWYG エディタ" }), {
+    attributes: true,
+    childList: true,
+    subtree: true,
+  });
 
   const rendered = () =>
     [editor, editorPanes, controls].map((spy) => spy.mock.calls.length);
@@ -87,14 +88,14 @@ test("変換中の画像を取り直している間は、エディタに一覧�
   );
   await Bun.sleep(20);
 
-  expect(opened?.imageMaps().length).toBe(1);
+  expect(changes).toEqual([]);
   expect(rendered()).toEqual(before);
 });
 
 test("編集の画面を離れたら、変換中の画像を取り直さない", async () => {
-  const { loads, screen } = await openWithConvertingImage();
+  const { loads, unmount } = await openWithConvertingImage();
 
-  screen.unmount();
+  unmount();
   await Bun.sleep(2500);
 
   expect(loads.count).toBe(1);

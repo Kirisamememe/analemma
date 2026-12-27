@@ -8,9 +8,8 @@ import { useApiQuery } from "@/api/server-state/server-state";
 import {
   ARTICLES_QUERY_KEY,
   DRAFTS_QUERY_KEY,
-  loadArticles,
-  loadDrafts,
-} from "@/features/articles/queries/articles-query";
+} from "@/queries/article-list-keys";
+import { loadArticles, loadDrafts } from "@/queries/articles-query";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";

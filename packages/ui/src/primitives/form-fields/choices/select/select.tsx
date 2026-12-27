@@ -4,27 +4,33 @@ import { FieldDescription } from "@analemma/ui/primitives/form-fields/parts/fiel
 import { FieldErrorMessage } from "@analemma/ui/primitives/form-fields/parts/field-error-message";
 import { FieldLabel } from "@analemma/ui/primitives/form-fields/parts/field-label";
 
-import { SelectControl } from "./select-control";
-import { type SelectInputProps, SelectRoot } from "./select-root";
+import { SelectInput, type SelectInputProps } from "./select-input";
+import { SelectRoot, type SelectRootProps } from "./select-root";
 
 /** ラベル付きの Select に渡す値。 */
 export type SelectProps = Omit<
-  SelectInputProps,
-  "aria-label" | "isInvalid" | "isRequired" | "name"
-> & {
-  /** フォームのキー。 */
-  name: string;
-  /** ラベル。 */
-  label: string;
-  /** 入力が要ることを示す文言。 */
-  requiredLabel?: string | undefined;
-  /** 入力が任意であることを示す文言。 */
-  optionalLabel?: string | undefined;
-  /** 補足。 */
-  description?: string | undefined;
-  /** 呼び出し元から渡す誤りの知らせ。 */
-  errorMessage?: string | undefined;
-};
+  SelectRootProps,
+  | "aria-label"
+  | "children"
+  | "containPortal"
+  | "isInvalid"
+  | "isRequired"
+  | "name"
+> &
+  Omit<SelectInputProps, "isRequired"> & {
+    /** フォームのキー。 */
+    name: string;
+    /** ラベル。 */
+    label: string;
+    /** 入力が要ることを示す文言。 */
+    requiredLabel?: string | undefined;
+    /** 入力が任意であることを示す文言。 */
+    optionalLabel?: string | undefined;
+    /** 補足。 */
+    description?: string | undefined;
+    /** 呼び出し元から渡す誤りの知らせ。 */
+    errorMessage?: string | undefined;
+  };
 
 /** ラベルと補足と誤りの知らせを持つ Select。 */
 export const Select = ({
@@ -60,7 +66,7 @@ export const Select = ({
     <FieldLabel optionalLabel={optionalLabel} requiredLabel={requiredLabel}>
       {label}
     </FieldLabel>
-    <SelectControl
+    <SelectInput
       isRequired={requiredLabel !== undefined}
       noneLabel={noneLabel}
       options={options}

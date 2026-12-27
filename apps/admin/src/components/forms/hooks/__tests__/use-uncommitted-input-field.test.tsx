@@ -11,7 +11,7 @@ import { useUncommittedInputStore } from "../use-uncommitted-input-store";
 
 afterEach(cleanup);
 
-test("Provider が無ければ undefined を返し、あれば同じ欄名で安定した報告関数を返す", () => {
+test("Provider が無ければ undefined を返し、あれば、欄の名前が同じなら変わらない ref で入力を登録する", () => {
   const withoutProvider = renderHook(() => useUncommittedInputField("day"));
 
   expect(withoutProvider.result.current).toBeUndefined();
@@ -35,9 +35,10 @@ test("Provider が無ければ undefined を返し、あれば同じ欄名で安
   rerender({ name: "day" });
   expect(result.current).toBe(first);
 
-  first?.(true);
-  expect(store.hasAny()).toBe(true);
+  const remove = first?.({ isUncommitted: () => true });
 
-  first?.(false);
+  expect(store.has("day")).toBe(true);
+
+  remove?.();
   expect(store.hasAny()).toBe(false);
 });

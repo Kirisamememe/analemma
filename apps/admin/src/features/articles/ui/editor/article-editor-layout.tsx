@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { HStack, Overlay, VStack } from "@analemma/ui/layout";
+import { HStack, VStack } from "@analemma/ui/layout";
 import { Separator } from "@analemma/ui/primitives/separator";
 
 /** 編集の画面の骨組みに渡す値。 */
@@ -32,7 +32,7 @@ export const ArticleEditorLayout = ({
     <HStack
       align="center"
       as="header"
-      className="relative min-h-12 shrink-0 px-4 py-2 whitespace-nowrap"
+      className="relative z-sticky min-h-12 shrink-0 edge-b px-4 py-2 whitespace-nowrap"
       gap={2}
       wrap={false}
     >
@@ -42,25 +42,16 @@ export const ArticleEditorLayout = ({
       <HStack className="ms-auto" gap={2} wrap={false}>
         {actions}
       </HStack>
-      <Overlay placement="bottom">
-        <Separator />
-      </Overlay>
     </HStack>
     <HStack align="stretch" className="min-h-0 grow" gap={0} wrap={false}>
       <VStack className="grow" gap={0}>
         {toolbar !== undefined && (
           <HStack
-            className="relative order-last shrink-0 @sm:order-0"
+            className="relative z-sticky order-last shrink-0 edge-t @sm:order-0 @sm:edge-b"
             gap={0}
             wrap={false}
           >
             {toolbar}
-            <Overlay className="@sm:hidden" placement="top">
-              <Separator />
-            </Overlay>
-            <Overlay className="hidden @sm:block" placement="bottom">
-              <Separator />
-            </Overlay>
           </HStack>
         )}
         <HStack

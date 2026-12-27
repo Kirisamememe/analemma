@@ -62,17 +62,11 @@ describe("layout の中央寄せ・格子・重ね合わせ部品", () => {
     expect(ref.current?.tagName).toBe("SPAN");
   });
 
-  test("Overlay は placement・align・interactive・id・ref を渡すこと", () => {
+  test("Overlay は placement・align・id・ref を渡すこと", () => {
     const ref = createRef<HTMLDivElement>();
 
     render(
-      <Overlay
-        align="center"
-        id="badge-layer"
-        interactive
-        placement="top-end"
-        ref={ref}
-      >
+      <Overlay align="center" id="badge-layer" placement="top-end" ref={ref}>
         <span>バッジ</span>
       </Overlay>,
     );

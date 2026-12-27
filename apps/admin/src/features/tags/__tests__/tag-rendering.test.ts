@@ -320,7 +320,7 @@ test("タグの固定と解除の送信から完了まで、移動しない行�
   });
 
   await user.click(button("街角の固定を外す"));
-  expect(button("街角を固定 解除中")).toBeDefined();
+  expect(button("街角の固定を外す 解除中")).toBeDefined();
 
   await act(async () => {
     heldUnpin.resolve({ output: undefined });

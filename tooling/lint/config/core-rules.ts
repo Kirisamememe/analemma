@@ -119,6 +119,7 @@ export const CORE_RULES = {
   ],
   "typescript/dot-notation": "error",
   "typescript/method-signature-style": "error",
+  "typescript/no-deprecated": "error",
   "typescript/no-dynamic-delete": "error",
   "typescript/no-empty-object-type": "error",
   "typescript/no-explicit-any": "error",

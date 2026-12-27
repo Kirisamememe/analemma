@@ -4,9 +4,17 @@ import type { Tag } from "@/queries/tags-query";
 export type PendingTagChange =
   | {
       /** どの変更か。 */
-      readonly kind: "pin" | "unpin";
+      readonly kind: "pin";
       /** 対象のタグの ID。 */
       readonly id: string;
+    }
+  | {
+      /** どの変更か。 */
+      readonly kind: "unpin";
+      /** 対象のタグの ID。 */
+      readonly id: string;
+      /** server が固定を外したか。 */
+      readonly isAccepted: boolean;
     }
   | {
       /** どの変更か。 */
@@ -39,6 +47,8 @@ export const applyTagChange = (
     }
 
     case "unpin": {
+      if (!pending.isAccepted) return tags;
+
       const target = pinned.find((tag) => tag.id === pending.id);
 
       if (target === undefined) return tags;

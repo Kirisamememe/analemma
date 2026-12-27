@@ -60,6 +60,7 @@ import {
   getBrowseNeighbors,
   countImages,
   listImages,
+  listTagUsage,
   publishImage,
   unpublishImage,
   updateImage,
@@ -72,15 +73,16 @@ import {
   updatePageModule,
   getPageModule,
   listPageModules,
-  getPublishedPageModule,
-  listPublishedPageModules,
   publishPageModule,
   unpublishPageModule,
 } from "@/features/page-modules";
 import {
+  getPublishedPageModule,
+  listPublishedPageModules,
+} from "@/features/published-page";
+import {
   createTag,
   deleteTag,
-  listTags,
   pinTag,
   renameTag,
   reorderPinnedTags,
@@ -162,7 +164,7 @@ export const router = implement(contract)
         logOutAll: logOutAllSessions,
       },
       tags: {
-        list: listTags,
+        list: listTagUsage,
         create: createTag,
         rename: renameTag,
         pin: pinTag,

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 import { Pressable } from "@analemma/ui/primitives/button";
 import {
-  SelectInput,
+  Select,
   SelectRoot,
   SelectValue,
 } from "@analemma/ui/primitives/form-fields";
@@ -57,12 +57,13 @@ const ComposedSelect = ({
 describe("ListBoxPopover", () => {
   test("選んでいる選択肢だけを、選んだ状態として伝える", async () => {
     render(
-      <SelectInput
+      <Select
         noneLabel="選択なし"
         placeholder="選択してください"
-        aria-label="言語"
-        isRequired
+        label="言語"
+        name="language"
         options={LANGUAGES}
+        requiredLabel="必須"
         value="ja"
       />,
     );
@@ -84,12 +85,13 @@ describe("ListBoxPopover", () => {
 
     cleanup();
     render(
-      <SelectInput
+      <Select
         noneLabel="選択なし"
         placeholder="選択してください"
-        aria-label="言語"
-        isRequired
+        label="言語"
+        name="language"
         options={LANGUAGES}
+        requiredLabel="必須"
         value="ja"
       />,
     );

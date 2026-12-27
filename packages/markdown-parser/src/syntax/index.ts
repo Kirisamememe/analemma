@@ -4,7 +4,7 @@ export {
   fenceIndent,
   verbatimStart,
 } from "./blocks/container-indent";
-export { directiveHeader } from "./directives";
+export { directiveHeader, type DirectiveUse } from "./directives";
 export {
   type Definitions,
   collectReferences,

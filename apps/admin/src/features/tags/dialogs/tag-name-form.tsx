@@ -75,7 +75,7 @@ export const TagNameForm = ({
         </form.AppField>
         <HStack gap={2} justify="end">
           <Button isDisabled={isPending} onPress={onClose}>
-            {t("imageDetail.cancel")}
+            {t("ui.cancel")}
           </Button>
           <form.Subscribe selector={(state) => state.values.name}>
             {(name) => (

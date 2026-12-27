@@ -11,20 +11,17 @@ import type { ApiCache, PageKey, PageUpdate } from "./api-cache";
 
 import { isUnauthorized } from "@/api/api-errors";
 
-type RefreshErrorPolicy = "fail" | "keep" | "keepWithRetry";
-
 type QueryOptions<Data> = {
   /** query のキー。 */
   readonly key: readonly unknown[];
   /** データを取得する関数。 */
   readonly load: (() => Promise<Data>) | undefined;
-  /** 取得結果をキャッシュして使い回す期間(ミリ秒)。 */
-  readonly staleTime?: number;
-  /** キャッシュ済みの値をそのまま使い回してよいかを判定する関数。 */
-  readonly canReuse?: (data: Data) => boolean;
-  /** 更新に失敗したときの、取得済みの値の扱い。 */
-  readonly onRefreshError?: RefreshErrorPolicy;
+  /** 取り直しに失敗したときに、取得済みのデータを返すか。 */
+  readonly keepsDataOnRefreshError?: boolean;
 };
+
+/** 取り直しに失敗しても前のデータを出す一覧であることを、query の既定の `meta` に示す名前。 */
+export const LIST_META = "isList";
 
 /** 失敗した取得をやり直す操作と状態。 */
 export type QueryRetry = {
@@ -46,8 +43,6 @@ export type ApiQueryResult<Data> =
       readonly _tag: "Loaded";
       /** 取得したデータ。 */
       readonly data: Data;
-      /** 前のデータを表示したまま、失敗した更新をやり直す操作。 */
-      readonly refreshFailure?: QueryRetry;
     };
 
 type MutationOptions<Input, Data> = {
@@ -66,6 +61,8 @@ type MutationOptions<Input, Data> = {
 type MutationResult<Input, Data> = {
   /** 操作を送る関数。 */
   readonly mutate: (input: Input) => void;
+  /** 操作を送り、送信後の処理が終わるまで待つ関数(失敗しても reject しない)。 */
+  readonly mutateAndWait: (input: Input) => Promise<void>;
   /** 送信の状態と結果を消す関数。 */
   readonly reset: () => void;
   /** 送信または送信後の処理を待っているか。 */
@@ -80,58 +77,35 @@ type MutationResult<Input, Data> = {
 export const useApiQuery = <Data>({
   key,
   load,
-  staleTime,
-  canReuse,
-  onRefreshError = "fail",
+  keepsDataOnRefreshError = false,
 }: QueryOptions<Data>): ApiQueryResult<Data> => {
+  const client = useQueryClient();
+
   const query = useQuery<Data>({
     queryKey: key,
     queryFn: load ?? skipToken,
-    ...(load === undefined || staleTime === undefined
-      ? {}
-      : {
-          staleTime:
-            canReuse === undefined
-              ? staleTime
-              : (stored) =>
-                  stored.state.data !== undefined && canReuse(stored.state.data)
-                    ? staleTime
-                    : 0,
-          gcTime: Infinity,
-        }),
   });
 
-  const isReusable =
-    canReuse === undefined
-      ? true
-      : query.data !== undefined && canReuse(query.data);
-
-  if (
-    (query.isPending && query.errorUpdateCount === 0) ||
-    (!isReusable && query.isSuccess && query.isFetching) // 読んだ値だけを購読する。取得中かは、使い回せないときだけ読む
-  ) {
+  if (query.isPending && query.errorUpdateCount === 0) {
     return { _tag: "Loading" };
   }
 
+  const keepsData = (): boolean =>
+    keepsDataOnRefreshError ||
+    client.getQueryDefaults(key).meta?.[LIST_META] === true;
+
+  if (query.isRefetchError && !isUnauthorized(query.error) && keepsData()) {
+    return { _tag: "Loaded", data: query.data };
+  }
+
   if (query.isPending || query.isError) {
-    const retry: QueryRetry = {
+    return {
+      _tag: "Failed",
       isRetrying: query.fetchStatus !== "idle",
       retry: () => {
         void query.refetch();
       },
     };
-
-    if (query.isRefetchError && !isUnauthorized(query.error) && isReusable) {
-      if (onRefreshError === "keepWithRetry") {
-        return { _tag: "Loaded", data: query.data, refreshFailure: retry };
-      }
-
-      if (onRefreshError === "keep") {
-        return { _tag: "Loaded", data: query.data };
-      }
-    }
-
-    return { _tag: "Failed", ...retry };
   }
 
   return { _tag: "Loaded", data: query.data };
@@ -145,7 +119,7 @@ export const useApiMutation = <Data, Input = void>({
   onSuccess,
   onError,
 }: MutationOptions<Input, Data>): MutationResult<Input, Data> => {
-  const { mutate, reset, isPending, isError, data } = useMutation({
+  const { mutate, mutateAsync, reset, isPending, isError, data } = useMutation({
     ...(key && { mutationKey: key }),
     ...(scope === undefined ? {} : { scope: { id: scope } }),
     mutationFn: (input: Input) => send(input),
@@ -157,7 +131,11 @@ export const useApiMutation = <Data, Input = void>({
     },
   });
 
-  return { mutate, reset, isPending, isError, data };
+  const mutateAndWait = async (input: Input): Promise<void> => {
+    await Promise.allSettled([mutateAsync(input)]); // 失敗は onError が受け取る
+  };
+
+  return { mutate, mutateAndWait, reset, isPending, isError, data };
 };
 
 const loadingMore = (query: Pick<Query, "state">): boolean =>
@@ -210,8 +188,17 @@ export const useApiCache = (): ApiCache => {
           }
         }),
       );
-      await client.invalidateQueries(
-        { queryKey: key, refetchType },
+      await client.invalidateQueries({ queryKey: key, refetchType: "none" });
+
+      if (refetchType === "all") {
+        void client.refetchQueries(
+          { queryKey: key, type: "inactive" },
+          { cancelRefetch: false },
+        );
+      }
+
+      await client.refetchQueries(
+        { queryKey: key, type: "active" },
         { cancelRefetch: false },
       );
     },

@@ -1,12 +1,10 @@
 import type { ReactNode } from "react";
 
-import { HStack } from "@analemma/ui/layout";
-import { Button } from "@analemma/ui/primitives/button";
-import { Dialog, useToast } from "@analemma/ui/primitives/overlays";
-import { Text } from "@analemma/ui/typography";
+import { useToast } from "@analemma/ui/primitives/overlays";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
+import { ConfirmDialog } from "@/components/confirm-dialog/ui/confirm-dialog";
 import { toRevokeFailure } from "@/features/deploy-tokens/logic/to-deploy-token-notice";
 import {
   DEPLOY_TOKENS_QUERY_KEY,
@@ -73,33 +71,17 @@ export const RevokeDeployTokenDialog = ({
   });
 
   return (
-    <Dialog
+    <ConfirmDialog
+      confirmLabel={t("deployTokens.revoke")}
+      description={t("deployTokens.revokeDescription")}
       isOpen={isOpen}
       isPending={revoking.isPending}
-      onOpenChange={(open) => {
-        if (!open) {
-          close();
-        }
+      onCancel={close}
+      onConfirm={() => {
+        toast.close(FAILURE_TOAST_ID);
+        revoking.mutate();
       }}
       title={t("deployTokens.revokeTitle", { name: token.name })}
-    >
-      <Text>{t("deployTokens.revokeDescription")}</Text>
-      <HStack gap={2} justify="end">
-        <Button isDisabled={revoking.isPending} onPress={close}>
-          {t("deployTokens.cancel")}
-        </Button>
-        <Button
-          pendingLabel={t("ui.pending")}
-          isPending={revoking.isPending}
-          onPress={() => {
-            toast.close(FAILURE_TOAST_ID);
-            revoking.mutate();
-          }}
-          tone="danger"
-        >
-          {t("deployTokens.revoke")}
-        </Button>
-      </HStack>
-    </Dialog>
+    />
   );
 };

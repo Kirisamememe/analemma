@@ -1,11 +1,7 @@
 import type { ReactNode } from "react";
 
-import { HStack } from "@analemma/ui/layout";
-import { Button } from "@analemma/ui/primitives/button";
-import { Dialog } from "@analemma/ui/primitives/overlays";
-import { Text } from "@analemma/ui/typography";
-
 import type { LeaveConfirmation } from "@/api/use-leave-confirmation";
+import { ConfirmDialog } from "@/components/confirm-dialog/ui/confirm-dialog";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 離れる前の確かめに渡す値。 */
@@ -18,30 +14,19 @@ type Props = {
 export const LeaveDialog = ({ leaving }: Props): ReactNode => {
   const t = useTranslate();
 
-  const stay = (): void => {
-    if (leaving._tag === "Asking") leaving.stay();
-  };
-
   return (
-    <Dialog
+    <ConfirmDialog
+      cancelLabel={t("pageModuleEditor.stay")}
+      confirmLabel={t("pageModuleEditor.leave")}
+      description={t("pageModuleEditor.leaveDescription")}
       isOpen={leaving._tag === "Asking"}
-      onOpenChange={(open) => {
-        if (!open) stay();
+      onCancel={() => {
+        if (leaving._tag === "Asking") leaving.stay();
+      }}
+      onConfirm={() => {
+        if (leaving._tag === "Asking") leaving.leave();
       }}
       title={t("pageModuleEditor.leaveTitle")}
-    >
-      <Text>{t("pageModuleEditor.leaveDescription")}</Text>
-      <HStack gap={2} justify="end">
-        <Button onPress={stay}>{t("pageModuleEditor.stay")}</Button>
-        <Button
-          onPress={() => {
-            if (leaving._tag === "Asking") leaving.leave();
-          }}
-          tone="danger"
-        >
-          {t("pageModuleEditor.leave")}
-        </Button>
-      </HStack>
-    </Dialog>
+    />
   );
 };

@@ -32,19 +32,18 @@ test("プレビューを付けると枠に focus を移し、外すと編集の�
   preview.remove();
 });
 
-/** 誤りの付いた入力欄と、その隣の目印。 */
+/** 誤りの付いた入力欄のある、記事情報の項目。 */
 const createInfo = () => {
   const panel = document.createElement("div");
-  const anchor = document.createElement("span");
   const field = document.createElement("div");
   const input = document.createElement("input");
 
   field.dataset["invalid"] = "true";
   field.append(input);
-  panel.append(anchor, field);
+  panel.append(field);
   document.body.append(panel);
 
-  return { panel, anchor, input };
+  return { panel, input };
 };
 
 test.each(["広い幅", "狭い幅"])(
@@ -52,12 +51,12 @@ test.each(["広い幅", "狭い幅"])(
   async (width) => {
     const focusEditing = mock(() => undefined);
     const preview = document.createElement("div");
-    const { panel, anchor, input } = createInfo();
+    const { panel, input } = createInfo();
     const { result } = renderHook(() => usePreviewFocus(focusEditing));
     const { previewRef, infoRef, fixNext } = result.current;
     const isWide = width === "広い幅";
 
-    if (isWide) infoRef(anchor);
+    if (isWide) infoRef(panel);
 
     const detach = previewRef(preview);
 
@@ -65,7 +64,7 @@ test.each(["広い幅", "狭い幅"])(
     detach?.();
     await Promise.resolve();
 
-    if (!isWide) infoRef(anchor); // シートは、プレビューを閉じてから付く
+    if (!isWide) infoRef(panel); // シートは、プレビューを閉じてから付く
 
     await waitFor(() => {
       expect(document.activeElement === input).toBe(true);

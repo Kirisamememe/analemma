@@ -2,8 +2,9 @@ import type { SyntaxNode } from "@lezer/common";
 
 import { linkTarget, footnoteTarget } from "@analemma/markdown-parser/syntax";
 
+import type { Span } from "../../span";
 import type { Look } from "./look";
-import { hidden, type Planning, type Span } from "./planning";
+import { hidden, type Planning } from "./planning";
 
 /** 記号で囲む、行の中の記法の描き方。 */
 type Wrapped = {

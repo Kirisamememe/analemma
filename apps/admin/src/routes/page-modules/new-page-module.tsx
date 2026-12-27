@@ -1,4 +1,4 @@
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -13,6 +13,7 @@ import { KindGuide } from "@/features/page-modules/ui/kind-guide";
 export const NewPageModule = (): ReactNode => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const router = useRouter();
   const { kind } = useSearch({ from: "/signed-in/page-modules/new" });
   const [picked, setPicked] = useState(false);
 
@@ -37,6 +38,7 @@ export const NewPageModule = (): ReactNode => {
       ) : (
         <NewPageModuleSection
           name={kind}
+          manageTagsHref={router.buildLocation({ to: "/tags" }).href}
           picked={picked}
           onChooseAgain={() => {
             void navigate({ to: "/page-modules/new", search: {} });

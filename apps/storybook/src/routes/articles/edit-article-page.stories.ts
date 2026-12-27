@@ -139,6 +139,35 @@ const openInfo: NonNullable<Story["play"]> = async ({ canvasElement }) => {
 /** 記事情報の欄を開いた下書き。 */
 export const InfoOpen: Story = { play: openInfo };
 
+/** 「＋」からタグを付けると、候補の取り直しに失敗する画面。 */
+export const TagsRefreshFailed: Story = {
+  args: {
+    /** 最初の1回だけ、タグの一覧を返す server。 */
+    createRoutes: () => {
+      const { routes } = createArticleRoutes({
+        articles: [DRAFT],
+        tags: ["手記", "写真", "冬"].map((name) => ({
+          id: crypto.randomUUID(),
+          name,
+        })),
+      });
+
+      let loads = 0;
+
+      return {
+        ...createImageRoutes(SAMPLE_IMAGES).routes,
+        ...routes,
+        "admin/tags/list": () => {
+          loads += 1;
+
+          return loads > 1 ? failedReply() : routes["admin/tags/list"]();
+        },
+      };
+    },
+  },
+  play: openInfo,
+};
+
 /** カバーの画像を選んである下書きの、記事情報の欄。 */
 export const InfoWithCover: Story = {
   args: {

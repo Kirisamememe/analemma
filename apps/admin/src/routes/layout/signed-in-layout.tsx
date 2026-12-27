@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 
 import { AppNavigation } from "./app-navigation";
 
-import { BlockingStatusProvider } from "@/components/blocking-status";
 import { AppShell } from "@/components/shell/ui/app-shell";
 
 /** ログインした後の画面をナビと一緒に置く骨組み。 */
@@ -16,15 +15,9 @@ export const SignedInLayout = (): ReactNode => {
     select: (state) => state.matches.at(-1)?.staticData.fillsScreen === true,
   });
 
-  const locationKey = useRouterState({
-    select: ({ resolvedLocation }) => resolvedLocation?.href,
-  });
-
   return (
-    <BlockingStatusProvider locationKey={locationKey}>
-      <AppShell nav={<AppNavigation />} pageKey={pathname} fill={fillsScreen}>
-        <Outlet />
-      </AppShell>
-    </BlockingStatusProvider>
+    <AppShell nav={<AppNavigation />} pageKey={pathname} fill={fillsScreen}>
+      <Outlet />
+    </AppShell>
   );
 };

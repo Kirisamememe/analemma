@@ -12,6 +12,14 @@ import { markdownSyntax } from "@analemma/markdown-parser/syntax";
 
 const PARSE_BUDGET = 50;
 
+/** 中身を Markdown として読まない、ブロックの名前。 */
+export const LITERAL_BLOCKS: ReadonlySet<string> = new Set([
+  "FencedCode",
+  "HTMLBlock",
+  "CommentBlock",
+  "ProcessingInstructionBlock",
+]);
+
 const data = defineLanguageFacet({
   commentTokens: { block: { open: "<!--", close: "-->" } },
 });

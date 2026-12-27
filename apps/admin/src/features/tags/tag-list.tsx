@@ -19,10 +19,6 @@ type Props = {
   onPin: (id: string, name: string) => void;
   /** 固定タグの固定を外す関数。 */
   onUnpin: (id: string, name: string) => void;
-  /** 固定タグの解除ボタンが mount・unmount されたときに呼ぶ関数。 */
-  onPinnedRef: (id: string, element: HTMLButtonElement | null) => void;
-  /** 普通のタグの固定ボタンが mount・unmount されたときに呼ぶ関数。 */
-  onRegularPinRef: (id: string, element: HTMLButtonElement | null) => void;
   /** 固定タグの新しい並びを保存する関数。 */
   onReorder: (tagIds: readonly string[]) => void;
 };
@@ -34,8 +30,6 @@ export const TagList = ({
   onEdit,
   onPin,
   onUnpin,
-  onPinnedRef,
-  onRegularPinRef,
   onReorder,
 }: Props): ReactNode => {
   const pinned = useSharedApiData(tags.filter((tag) => tag.pinned));
@@ -50,7 +44,6 @@ export const TagList = ({
           isPinDisabled={isPinDisabled}
           onEdit={onEdit}
           onPin={onPin}
-          onPinnedRef={onPinnedRef}
           onReorder={onReorder}
           onUnpin={onUnpin}
           tags={pinned}
@@ -60,7 +53,6 @@ export const TagList = ({
         <RegularTagSection
           onEdit={onEdit}
           onPin={onPin}
-          onRegularPinRef={onRegularPinRef}
           onUnpin={onUnpin}
           showHeading={hasPinned}
           tags={regular}

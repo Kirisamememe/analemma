@@ -1,41 +1,15 @@
 import { z } from "zod";
 
 import { adminAccess } from "../access-errors";
-import { imageScope } from "../images/image-list";
-import { deliveryImage } from "../images/image-values";
 import { tagId, tagSummary } from "./tag-values";
 
 const existing = adminAccess.errors({ NOT_FOUND: { status: 404 } });
 const nameTaken = { NAME_TAKEN: { status: 409 } };
+const inUse = { TAG_IN_USE: { status: 409 } };
 const selected = tagSummary.pick({ id: true });
 
-/** 管理画面でタグを扱う procedure の contract。 */
+/** 管理画面でタグを扱う procedure の contract(一覧は images の `tagList`)。 */
 export const tags = {
-  list: adminAccess
-    .route({
-      method: "GET",
-      path: "/admin/tags",
-      summary:
-        "固定タグを先に、普通のタグを付けた画像の多い順に並べてタグを返す",
-    })
-    .input(imageScope.default({}))
-    .output(
-      z.object({
-        tags: z.array(
-          tagSummary.extend({
-            pinned: z.boolean().describe("固定タグか。"),
-            imageCount: z
-              .int()
-              .nonnegative()
-              .describe("このタグを付けた画像の総数。"),
-            thumbnailUrls: z
-              .array(deliveryImage.shape.url)
-              .max(2)
-              .describe("このタグを付けた画像のサムネイル。新しく追加した順。"),
-          }),
-        ),
-      }),
-    ),
   create: adminAccess
     .errors(nameTaken)
     .route({
@@ -63,10 +37,12 @@ export const tags = {
     .input(selected)
     .output(z.void()),
   unpin: existing
+    .errors(inUse)
     .route({
       method: "POST",
       path: "/admin/tags/unpin",
-      summary: "固定タグを普通のタグに戻す",
+      summary:
+        "記事コレクションの条件に使っていない固定タグを、普通のタグに戻す",
     })
     .input(selected)
     .output(z.void()),
@@ -80,11 +56,12 @@ export const tags = {
     .input(z.object({ tagIds: z.array(tagId) }))
     .output(z.void()),
   delete: existing
-    .errors({ TAG_IN_USE: { status: 409 } })
+    .errors(inUse)
     .route({
       method: "POST",
       path: "/admin/tags/delete",
-      summary: "画像や記事に付いていないタグを消す",
+      summary:
+        "画像や記事に付いていず、記事コレクションの条件にも使っていないタグを消す",
     })
     .input(selected)
     .output(z.void()),

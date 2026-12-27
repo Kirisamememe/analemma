@@ -1,28 +1,18 @@
 import { z } from "zod";
 
-const SINGLE_LINE = /^\P{Cc}*$/v;
-const MULTI_LINE = /^[\P{Cc}\t\n\r]*$/v;
-
-const isWellFormed = (value: string): boolean => value.isWellFormed();
+import { checkText, MULTI_LINE, SINGLE_LINE } from "../text-rules";
 
 /** repeat の項目に並べられる要素の数の上限。 */
 export const REPEAT_MAX_ITEMS = 100;
 
 /** テキストの項目の値。 */
-export const textValue = z
-  .string()
-  .min(1)
-  .max(1000)
-  .regex(SINGLE_LINE, { error: "改行と制御文字は使えない" })
-  .refine(isWellFormed, { error: "対になっていないサロゲートは使えない" });
+export const textValue = checkText(z.string().min(1).max(1000), SINGLE_LINE);
 
 /** 長いテキストの項目の値。 */
-export const longTextValue = z
-  .string()
-  .min(1)
-  .max(100_000)
-  .regex(MULTI_LINE, { error: "改行とタブを除く制御文字は使えない" })
-  .refine(isWellFormed, { error: "対になっていないサロゲートは使えない" });
+export const longTextValue = checkText(
+  z.string().min(1).max(100_000),
+  MULTI_LINE,
+);
 
 /** 数値の項目の値。 */
 export const numberValue = z.number();
@@ -34,9 +24,6 @@ export const booleanValue = z.boolean();
 export const dateValue = z.iso.date();
 
 /** URL の項目の値(http か https)。 */
-export const urlValue = z
-  .string()
-  .max(2000)
-  .regex(SINGLE_LINE, { error: "改行と制御文字は使えない" })
-  .refine(isWellFormed, { error: "対になっていないサロゲートは使えない" })
-  .pipe(z.url({ protocol: /^https?$/v }));
+export const urlValue = checkText(z.string().max(2000), SINGLE_LINE).pipe(
+  z.url({ protocol: /^https?$/v }),
+);

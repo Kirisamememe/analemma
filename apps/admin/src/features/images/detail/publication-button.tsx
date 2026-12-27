@@ -1,11 +1,8 @@
 import type { ReactNode } from "react";
 
-import { HStack } from "@analemma/ui/layout";
-import { Button } from "@analemma/ui/primitives/button";
-import { Dialog } from "@analemma/ui/primitives/overlays";
-
 import { usePublication } from "./hooks/use-publication";
 
+import { ConfirmDialog } from "@/components/confirm-dialog/ui/confirm-dialog";
 import { ViewerActionButton } from "@/features/images/ui/viewer/viewer-action-button";
 import { useTranslate } from "@/i18n/use-translate";
 import type { AdminImage } from "@/queries/image-query";
@@ -37,33 +34,17 @@ export const PublicationButton = ({
       >
         {t(isPublished ? "imageDetail.unpublish" : "imageDetail.publish")}
       </ViewerActionButton>
-      <Dialog
+      <ConfirmDialog
+        confirmLabel={t("imageDetail.unpublish")}
+        confirmTone="primary"
         isOpen={publication.isConfirming}
         isPending={publication.isPending}
-        onOpenChange={(open) => {
-          if (!open) publication.cancel();
-        }}
+        onCancel={publication.cancel}
+        onConfirm={publication.unpublish}
         title={t("imageDetail.unpublishTitle", {
           title: image.title ?? t("imageDetail.untitled"),
         })}
-      >
-        <HStack gap={2} justify="end">
-          <Button
-            isDisabled={publication.isPending}
-            onPress={publication.cancel}
-          >
-            {t("imageDetail.cancel")}
-          </Button>
-          <Button
-            pendingLabel={t("ui.pending")}
-            isPending={publication.isPending}
-            onPress={publication.unpublish}
-            tone="primary"
-          >
-            {t("imageDetail.unpublish")}
-          </Button>
-        </HStack>
-      </Dialog>
+      />
     </>
   );
 };

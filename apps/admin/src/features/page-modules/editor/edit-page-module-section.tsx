@@ -22,12 +22,18 @@ import { useTranslate } from "@/i18n/use-translate";
 type Props = {
   /** 編集するページモジュールの ID。 */
   id: string;
+  /** 固定タグを管理する画面の行き先。 */
+  manageTagsHref: string;
   /** 削除できたときに呼ぶ関数。 */
   onDeleted: () => void;
 };
 
 /** ページモジュールと種類の定義を読んで編集するフォームを出す。 */
-export const EditPageModuleSection = ({ id, onDeleted }: Props): ReactNode => {
+export const EditPageModuleSection = ({
+  id,
+  manageTagsHref,
+  onDeleted,
+}: Props): ReactNode => {
   const { api } = useAppContext();
   const t = useTranslate();
 
@@ -41,7 +47,7 @@ export const EditPageModuleSection = ({ id, onDeleted }: Props): ReactNode => {
       ? query.data.data
       : undefined;
 
-  const kind = useKind(page?.kind, page?.content);
+  const kind = useKind(page?.kind);
   const isReady = page !== undefined && kind._tag === "Loaded";
 
   const announcement = (
@@ -55,7 +61,7 @@ export const EditPageModuleSection = ({ id, onDeleted }: Props): ReactNode => {
         <PageModuleEditor
           key={page.id}
           kind={kind.kind}
-          refreshFailure={kind.refreshFailure}
+          manageTagsHref={manageTagsHref}
           onDeleted={onDeleted}
           onSaved={() => undefined}
           page={page}
@@ -95,8 +101,7 @@ export const EditPageModuleSection = ({ id, onDeleted }: Props): ReactNode => {
     );
   }
 
-  const retryable =
-    kind._tag === "Failed" || kind._tag === "Incompatible" ? kind : undefined;
+  const failure = kind._tag === "Failed" ? kind : undefined;
 
   return (
     <>
@@ -104,7 +109,7 @@ export const EditPageModuleSection = ({ id, onDeleted }: Props): ReactNode => {
       <TitledSection
         actions={
           <DeletePageModule
-            isDisabled={retryable !== undefined && retryable.isRetrying} // 取り直して編集のフォームに替わると、削除の Dialog ごと消える
+            isDisabled={failure !== undefined && failure.isRetrying} // 取り直して編集のフォームに替わると、削除の Dialog ごと消える
             onDeleted={onDeleted}
             page={page}
           />
@@ -112,15 +117,15 @@ export const EditPageModuleSection = ({ id, onDeleted }: Props): ReactNode => {
         description={t("pageModuleEditor.kindOf", { kind: page.kind })}
         title={t("pageModuleEditor.edit")}
       >
-        {retryable === undefined ? (
+        {failure === undefined ? (
           <Notice tone="warning">{t("pageModuleEditor.kindGone")}</Notice>
         ) : (
           <ErrorState
             description={t("pageModuleEditor.kindLoadFailedDescription")}
-            isRetrying={retryable.isRetrying}
+            isRetrying={failure.isRetrying}
             layout="screen"
             level={2}
-            onRetry={retryable.retry}
+            onRetry={failure.retry}
             title={t("pageModuleEditor.kindLoadFailed")}
           />
         )}

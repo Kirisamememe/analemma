@@ -4,10 +4,18 @@ import { VStack } from "@analemma/ui/layout";
 
 import { NavButton } from "@/components/shell/ui/nav/nav-button";
 import { NavLink } from "@/components/shell/ui/nav/nav-link";
+import { NavSurface } from "@/components/shell/ui/nav/nav-surface";
 
 const meta = {
   title: "components/shell/NavItem",
   parameters: { stage: "fill" },
+  decorators: [
+    (Story) => (
+      <NavSurface>
+        <Story />
+      </NavSurface>
+    ),
+  ],
 } satisfies Meta;
 
 export default meta;
@@ -51,7 +59,7 @@ export const Comparison: Story = {
   render: () => (
     <VStack gap={2}>
       <NavLink href="/" icon="house" isCurrent={false}>
-        ホーム
+        ダッシュボード
       </NavLink>
       <NavLink href="/security" icon="shield-check" isCurrent>
         セキュリティ

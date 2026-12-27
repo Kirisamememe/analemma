@@ -1,9 +1,8 @@
-import { useCallback, useState } from "react";
+import { useRef, useState } from "react";
 
 import { countDiscarded, isUploading } from "../logic/image-uploads";
 import { useImageDrop } from "./use-image-drop";
 import { useImageUploads } from "./use-image-uploads";
-import { useRetryFocus } from "./use-retry-focus";
 
 const ERROR_MESSAGES = {
   title: "imageDetail.invalidTitle",
@@ -16,46 +15,22 @@ const ERROR_MESSAGES = {
 /** 画像を追加する Dialog の開閉、選択中の画像、送信・保存の表示をまとめる。 */
 export const useUploadDialog = () => {
   const [isOpen, setOpen] = useState(false);
-  const [page, setPage] = useState<HTMLElement | null>(null);
-  const [panel, setPanel] = useState<HTMLElement | null>(null);
-
-  const attachPanel = useCallback((section: HTMLDivElement | null) => {
-    setPanel(section?.closest("[role=dialog]") ?? null);
-  }, []);
-
+  const addButton = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const [selectedId, select] = useState<number>();
 
-  const {
-    uploads,
-    add,
-    retry,
-    clear,
-    closeFailure,
-    track,
-    leaving,
-    metadata,
-    settle,
-  } = useImageUploads({
-    onComplete: () => {
-      setOpen(false);
-      select(undefined);
-    },
-  });
-
-  const focus = useRetryFocus({ retry, clear });
-
-  const attach = useCallback(
-    (root: HTMLElement | null) => {
-      setPage(root?.closest("main") ?? null);
-      return track(root);
-    },
-    [track],
-  );
+  const { uploads, add, retry, closeFailure, leaving, metadata, settle } =
+    useImageUploads({
+      onComplete: () => {
+        setOpen(false);
+        select(undefined);
+      },
+    });
 
   const open = (): void => {
     if (isOpen) return;
 
-    focus.addButton.current?.focus({ preventScroll: true });
+    addButton.current?.focus({ preventScroll: true });
     setOpen(true);
   };
 
@@ -66,10 +41,15 @@ export const useUploadDialog = () => {
     add(files);
   };
 
-  const isDragging = useImageDrop(
-    metadata.isSaving ? null : isOpen ? panel : page,
-    receive,
-  );
+  const findDropTarget = (): HTMLElement | null => {
+    if (metadata.isSaving) return null;
+
+    return isOpen
+      ? (panel.current?.closest<HTMLElement>("[role=dialog]") ?? null)
+      : (addButton.current?.closest("main") ?? null);
+  };
+
+  const dragged = useImageDrop(findDropTarget, receive);
 
   const [discarded, setDiscarded] = useState(0);
   const [isDiscarding, setDiscarding] = useState(false);
@@ -97,10 +77,9 @@ export const useUploadDialog = () => {
       setOpen(next);
     },
     receive,
-    page,
-    attach,
-    attachPanel,
-    focus,
+    addButton,
+    panel,
+    retry,
     leaving,
     finish,
     discarding: {
@@ -115,7 +94,7 @@ export const useUploadDialog = () => {
       },
     } as const,
     metadata,
-    isDragging: isDragging && !metadata.isSaving,
+    dragged: metadata.isSaving ? null : dragged,
     select,
     selected,
     settle,

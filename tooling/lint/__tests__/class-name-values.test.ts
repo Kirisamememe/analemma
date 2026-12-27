@@ -1,6 +1,13 @@
 import { describe, expect, test } from "bun:test";
 
-import { diagnosticsOf, type Expected, lintFixture } from "../fixture-lint";
+import {
+  diagnosticsOf,
+  type Expected,
+  lintFixture,
+  lintFixturesBeforeAll,
+} from "../fixture-lint";
+
+lintFixturesBeforeAll();
 
 const file = "invalid/packages/ui/src/conditional-class-name.tsx";
 

@@ -7,6 +7,8 @@ import {
   publishedImageValue,
 } from "../images/image-values";
 import { publishedMissingImage } from "../images/missing-image";
+import { kindName } from "../kinds/kind-definition";
+import { pageModuleSlug } from "../page-modules/page-module-values";
 import {
   articleBody,
   articleDatetime,
@@ -15,7 +17,8 @@ import {
   articleTitle,
 } from "./article-values";
 
-const publishedArticle = z.object({
+/** 公開サイトの一覧に出す、公開している記事の概要。 */
+export const publishedArticleSummary = z.object({
   slug: articleSlug,
   title: articleTitle,
   datetime: articleDatetime,
@@ -27,6 +30,17 @@ const publishedArticle = z.object({
   summary: articleSummaryText
     .nullable()
     .describe("記事の概要。無ければ null。"),
+  listedIn: z
+    .array(z.object({ kind: kindName, slug: pageModuleSlug }))
+    .describe(
+      "載っている一覧。この記事を記事コレクションの条件で拾う、公開しているページモジュールを、作った順に並べる。",
+    ),
+});
+
+/** 公開している記事の概要の型。 */
+export type PublishedArticleSummary = z.output<typeof publishedArticleSummary>;
+
+const publishedArticle = publishedArticleSummary.extend({
   body: articleBody,
   images: z
     .record(imageId, publishedImage)

@@ -20,7 +20,7 @@ export const ManageTagsLink = ({ href, label }: Props): ReactNode => (
       as="span"
       className={[
         "aspect-square h-control rounded-control",
-        "bg-surface shadow-control edge-outer",
+        "border bg-surface shadow-control",
         "group-is-hovered:state-hover @sm:hidden",
       ]}
     >

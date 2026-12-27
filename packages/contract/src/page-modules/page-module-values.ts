@@ -1,30 +1,22 @@
 import { z } from "zod";
 
 import { kindName } from "../kinds/kind-definition";
-
-const isWellFormed = (value: string): boolean => value.isWellFormed();
+import { checkText, KEBAB_CASE, matchRule, SINGLE_LINE } from "../text-rules";
 
 /** ページモジュールの ID。 */
 export const pageModuleId = z.uuid().describe("ページモジュールの ID。");
 
 /** ページモジュールの slug。 */
-export const pageModuleSlug = z
-  .string()
-  .max(100)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/v, {
-    error: "英小文字・数字・ハイフンで書く",
-  })
-  .describe("公開サイトがページモジュールを引く名前(kebab-case)。");
+export const pageModuleSlug = matchRule(
+  z.string().max(100),
+  KEBAB_CASE,
+).describe("公開サイトがページモジュールを引く名前(kebab-case)。");
 
 /** ページモジュールのタイトル。 */
-export const pageModuleTitle = z
-  .string()
-  .trim()
-  .min(1)
-  .max(200)
-  .regex(/^\P{Cc}*$/v, { error: "改行と制御文字は使えない" })
-  .refine(isWellFormed, { error: "対になっていないサロゲートは使えない" })
-  .describe("ページモジュールのタイトル。");
+export const pageModuleTitle = checkText(
+  z.string().trim().min(1).max(200),
+  SINGLE_LINE,
+).describe("ページモジュールのタイトル。");
 
 /** ページモジュールの中身で、項目のキーと値の組。 */
 export const pageModuleContent = z

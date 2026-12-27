@@ -1,7 +1,7 @@
 import { EditorState } from "@codemirror/state";
 import { describe, expect, test } from "bun:test";
 
-import type { Span } from "../../wysiwyg/looks/planning";
+import type { Span } from "../../span";
 import { markdownLanguage } from "../markdown-language";
 import { sourceMarks } from "../source-syntax";
 

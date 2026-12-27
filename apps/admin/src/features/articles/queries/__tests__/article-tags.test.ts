@@ -91,6 +91,6 @@ test("付け外しの後に、タグの一覧・記事の一覧・下書きの�
   expect(loads.toSorted()).toEqual([
     "admin/articles/drafts",
     "admin/articles/list",
+    "admin/tags/list",
   ]);
-  expect(client.getQueryState(keys[0] ?? [])?.isInvalidated).toBe(true);
 });

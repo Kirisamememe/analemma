@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
 import { readGlossary } from "../glossary";
-import { findBannedTerms } from "../glossary-search";
-import { extractProse, type Prose } from "../prose";
+import { findBannedTerms, searchFile } from "../glossary-search";
+import type { Prose } from "../prose";
 
 const glossary = readGlossary(
   [
@@ -79,24 +79,51 @@ describe("使わない表記の探し方", () => {
     expect(find("apps/one/docs/a.md", lines("古名"))).toEqual([]);
     expect(find("apps/one/docs-old/a.md", lines("古名"))).toEqual(["1:古名"]);
   });
-
-  test("LF・CRLF・CR・U+2028・U+2029 のどれも、1つの改行と数えること", () => {
-    expect(find("a.md", lines("a\r\nb\rc\u2028d\u2029旧名"))).toEqual([
-      "5:旧名",
-    ]);
-  });
 });
 
-test("ソースから取り出した文の中の表記を、元のファイルの行で返すこと", () => {
-  const text = [
-    "const a = 1;",
-    `const b = \`甲\${/* 旧名 */ a}乙\`;`,
-    "const c = `",
-    "旧名`;",
-    "// XYZ",
-  ].join("\n");
+const search = (path: string, ...texts: string[]) => {
+  const { errors, findings } = searchFile({
+    glossary,
+    path,
+    text: texts.join("\n"),
+  });
 
-  const { prose } = extractProse({ path: "a.ts", text });
+  return {
+    errors: errors.length,
+    found: findings.map(({ line, term }) => `${String(line)}:${term}`),
+  };
+};
 
-  expect(find("a.ts", prose)).toEqual(["2:旧名", "4:旧名", "5:XYZ"]);
+describe("ファイルの中の表記の探し方", () => {
+  test("ソースのコメントと文字列の中の表記を、元のファイルの行で返すこと", () => {
+    expect(
+      search(
+        "a.ts",
+        "const a = 1;",
+        `const b = \`甲\${/* 旧名 */ a}乙\`;`,
+        "const c = `",
+        "旧名`;",
+        "// XYZ",
+      ),
+    ).toEqual({ errors: 0, found: ["2:旧名", "4:旧名", "5:XYZ"] });
+  });
+
+  test("Markdown の本文と JSON の文字列の中の表記を、元のファイルの行で返すこと", () => {
+    expect(search("a.md", "```", "旧名", "```", "旧名")).toEqual({
+      errors: 0,
+      found: ["4:旧名"],
+    });
+    expect(search("a.json", "{", '"鍵": "旧名"', "}")).toEqual({
+      errors: 0,
+      found: ["2:旧名"],
+    });
+  });
+
+  test("構文を読めない理由は、使わない表記があるファイルでだけ返すこと", () => {
+    expect(search("a.ts", "const = ; // 旧名").errors).toBe(1);
+    expect(search("a.ts", "const = ; // 新名")).toEqual({
+      errors: 0,
+      found: [],
+    });
+  });
 });

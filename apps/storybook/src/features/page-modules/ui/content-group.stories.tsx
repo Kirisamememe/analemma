@@ -81,7 +81,7 @@ const meta = {
       </>
     ),
   },
-  parameters: { stage: "fill" },
+  parameters: { layout: "padded", stage: null },
 } satisfies Meta<typeof ContentGroup>;
 
 export default meta;

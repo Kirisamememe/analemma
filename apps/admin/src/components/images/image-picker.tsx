@@ -1,4 +1,4 @@
-import { type ReactNode, type Ref, useCallback, useRef } from "react";
+import { type ReactNode, useCallback } from "react";
 
 import { Modal, ModalSection } from "@analemma/ui/primitives/overlays";
 
@@ -27,15 +27,13 @@ type Props = PickerSelection &
     onClose: () => void;
   };
 
-const renderChoice = (
-  image: ImageSummary,
-  focus: Ref<HTMLInputElement>,
-): ReactNode => <ImageChoice image={image} focus={focus} />;
+const renderChoice = (image: ImageSummary): ReactNode => (
+  <ImageChoice image={image} />
+);
 
 /** 画像の一覧から1枚または複数枚を選ぶ Dialog。 */
 export const ImagePicker = (props: Props): ReactNode => {
   const t = useTranslate();
-  const cancel = useRef<HTMLButtonElement>(null);
   const { scope, emptyMessage, isPending = false, onClose } = props;
   const selection = useImageSelection(props);
   const { source, conditions, count, confirm } = selection;
@@ -57,7 +55,6 @@ export const ImagePicker = (props: Props): ReactNode => {
         start: <SelectionStatus selection={selection} />,
         end: (
           <SelectionActions
-            cancel={cancel}
             onClose={onClose}
             pending={isPending}
             subscribe={source.subscribe}
@@ -76,7 +73,6 @@ export const ImagePicker = (props: Props): ReactNode => {
               scope={scope}
               emptyMessage={emptyMessage}
               singleChoice={props.mode === "single"}
-              fallbackFocus={cancel}
               renderChoice={renderChoice}
             />
           </ModalSection>

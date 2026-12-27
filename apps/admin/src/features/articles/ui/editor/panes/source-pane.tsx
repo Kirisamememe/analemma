@@ -1,8 +1,5 @@
 import type { ReactNode, Ref } from "react";
 
-import { Overlay } from "@analemma/ui/layout";
-import { Separator } from "@analemma/ui/primitives/separator";
-
 import { EditorSlot } from "./editor-slot";
 
 /** ソースエディタの面に渡す値。 */
@@ -31,8 +28,5 @@ export const SourcePane = ({
   >
     <EditorSlot ref={editorRef} />
     <div className="article-source-wrap-toggle">{wrapToggle}</div>
-    <Overlay className="hidden @sm:block" placement="end">
-      <Separator className="h-full" orientation="vertical" />
-    </Overlay>
   </section>
 );

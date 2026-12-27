@@ -19,12 +19,10 @@ export type BackupBase = {
   readonly seen: string | null;
 };
 
-/** 書きかけを読み、保存できたことを受け取る、編集の画面の側。 */
+/** 書きかけを持つ、編集の画面の側。 */
 export type ContentSource = {
   /** 今の書きかけを読む。 */
   readonly read: () => ArticleContent;
-  /** 保存できた書きかけを受け取る。 */
-  readonly onSaved: (content: ArticleContent) => void;
 };
 
 type Options = {
@@ -59,6 +57,12 @@ type Options = {
   readonly onLeftDraft: () => void;
   /** 保存先の方が、ほかのタブや端末で後から書き換えられていて、保存を断られたときに1回だけ呼ぶ関数。 */
   readonly onStale: () => void;
+  /** server に保存していない下書きの変更があるときに呼ぶ関数。 */
+  readonly onDraftChange?: () => void;
+  /** まだ保存していない変更を残さずに、下書きを server に保存できたときに呼ぶ関数。 */
+  readonly onDraftSaved?: () => void;
+  /** 書きかけを読む相手を外し始めたときに、残りの保存が終わるまでの Promise を渡して呼ぶ関数。 */
+  readonly onRelease?: (saving: Promise<void>) => void;
   /** 今の日時を返す関数。 */
   readonly now?: () => Date;
   /** 保存を待つタイマー。 */
@@ -110,6 +114,9 @@ export const createArticleSession = ({
   removeBackup,
   onLeftDraft,
   onStale,
+  onDraftChange,
+  onDraftSaved,
+  onRelease,
   now = () => new Date(),
   timer,
 }: Options): ArticleSession => {
@@ -165,9 +172,9 @@ export const createArticleSession = ({
       return;
     }
 
-    const { read, onSaved } = source;
-    const content = read();
+    const content = source.read();
     const before = status.store.get();
+    const written = edits;
 
     status.set({ phase: "Saving", place, lastSavedAt: before.lastSavedAt });
 
@@ -183,7 +190,8 @@ export const createArticleSession = ({
 
     if (result === "Saved") {
       status.set({ phase: "Saved", place, lastSavedAt: now().toISOString() });
-      onSaved(content);
+
+      if (place === "server" && edits === written) onDraftSaved?.();
     } else {
       status.set({
         phase: "Failed",
@@ -200,8 +208,7 @@ export const createArticleSession = ({
 
     if (source === undefined || isStale) return SKIPPED;
 
-    const { read, onSaved } = source;
-    const content = read();
+    const content = source.read();
     const sent = edits;
 
     let isSaved = false;
@@ -227,7 +234,6 @@ export const createArticleSession = ({
         place: "server",
         lastSavedAt: now().toISOString(),
       });
-      onSaved(content);
 
       if (edits === sent) {
         scheduler.cancel(); // 送った内容を、書きかけとして残し直さない
@@ -290,6 +296,9 @@ export const createArticleSession = ({
     touch: () => {
       edits += 1;
       unsent.set(true);
+
+      if (place === "server") onDraftChange?.();
+
       scheduler.touch();
     },
     flush: scheduler.flush,
@@ -298,7 +307,9 @@ export const createArticleSession = ({
       source = next;
 
       return () => {
-        void release(next);
+        const saving = release(next);
+
+        onRelease?.(saving);
       };
     },
   };

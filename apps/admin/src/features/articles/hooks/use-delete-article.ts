@@ -5,12 +5,12 @@ import { useAppContext } from "@/api/app-context";
 import type { ApiCache } from "@/api/server-state/api-cache";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { deleteArticle } from "@/features/articles/queries/article-actions";
+import { ARTICLE_BACKUPS } from "@/features/articles/saving/article-backup";
+import { useTranslate } from "@/i18n/use-translate";
 import {
   ARTICLES_QUERY_KEY,
   DRAFTS_QUERY_KEY,
-} from "@/features/articles/queries/articles-query";
-import { ARTICLE_BACKUPS } from "@/features/articles/saving/article-backup";
-import { useTranslate } from "@/i18n/use-translate";
+} from "@/queries/article-list-keys";
 
 type ArticlesOutput = ApiOutputs["admin"]["articles"]["list"];
 type DraftsOutput = ApiOutputs["admin"]["articles"]["drafts"];
@@ -40,8 +40,6 @@ export type ArticleDeletion = {
   readonly title: string;
   /** 公開状態(載っている一覧も、これで決まる)。 */
   readonly status: "draft" | "unpublished" | "published";
-  /** 一覧から外す直前に呼ぶ関数(focus の移し先を控えるのに使う)。 */
-  readonly onBeforeRemove: () => void;
 };
 
 type Options = {
@@ -55,7 +53,7 @@ type Options = {
 
 /** 確かめた記事か下書きを削除し、載っている一覧のキャッシュから外す。 */
 export const useDeleteArticle = ({ deletion, isOpen, onClose }: Options) => {
-  const { id, title, status, onBeforeRemove } = deletion;
+  const { id, title, status } = deletion;
   const { key, drop } = LISTS[status === "draft" ? "drafts" : "articles"];
   const t = useTranslate();
   const toast = useToast();
@@ -67,7 +65,6 @@ export const useDeleteArticle = ({ deletion, isOpen, onClose }: Options) => {
     send: () => deleteArticle(api, id),
     onSuccess: async ({ _tag }) => {
       void localDatabase.table(ARTICLE_BACKUPS).remove(id); // 消せなくても知らせない。消した記事の書きかけを読む画面は無い
-      onBeforeRemove();
       onClose();
 
       if (_tag === "NotFound") {

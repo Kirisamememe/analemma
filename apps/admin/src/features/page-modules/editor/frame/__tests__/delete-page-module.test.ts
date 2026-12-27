@@ -36,12 +36,15 @@ const openDelete = async (): Promise<HTMLElement> => {
 };
 
 describe("DeletePageModule", () => {
-  test("一覧の行には削除を置かず、編集の画面にだけ置く", async () => {
+  test("一覧のカードのメニューには削除を置かず、編集の画面にだけ置く", async () => {
     setUp("list");
 
-    await screen.findByRole("button", { name: "「About」を編集" });
+    await userEvent.click(
+      await screen.findByRole("button", { name: "「About」の操作" }),
+    );
+    await screen.findByRole("menu");
 
-    expect(screen.queryByRole("button", { name: /削除/v })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: /削除/v })).toBeNull();
   });
 
   test("タイトルを見せて確かめ、削除したら一覧に戻り、Toast で知らせる", async () => {
@@ -56,12 +59,8 @@ describe("DeletePageModule", () => {
     await waitFor(() => {
       expect(history.location.pathname).toBe("/page-modules");
     });
-    expect(
-      await screen.findByRole("button", { name: "「Colophon」を編集" }),
-    ).toBeDefined();
-    expect(
-      screen.queryByRole("button", { name: "「About」を編集" }),
-    ).toBeNull();
+    expect(await screen.findByRole("link", { name: "Colophon" })).toBeDefined();
+    expect(screen.queryByRole("link", { name: "About" })).toBeNull();
     expect(server.pageModules().map(({ slug }) => slug)).toEqual(["colophon"]);
   });
 
@@ -69,7 +68,7 @@ describe("DeletePageModule", () => {
     const { server, history, id } = setUp("list");
     const listing = Promise.withResolvers<undefined>();
 
-    await screen.findByRole("button", { name: "「About」を編集" });
+    await screen.findByRole("link", { name: "About" });
     history.push("/page-modules/" + id);
     const dialog = await openDelete();
 
@@ -83,16 +82,10 @@ describe("DeletePageModule", () => {
       expect(server.pageModules()).toHaveLength(1);
     });
 
-    expect(
-      screen.queryByRole("button", { name: "「About」を編集" }),
-    ).toBeNull();
+    expect(screen.queryByRole("link", { name: "About" })).toBeNull();
     listing.resolve(undefined);
-    expect(
-      await screen.findByRole("button", { name: "「Colophon」を編集" }),
-    ).toBeDefined();
-    expect(
-      screen.queryByRole("button", { name: "「About」を編集" }),
-    ).toBeNull();
+    expect(await screen.findByRole("link", { name: "Colophon" })).toBeDefined();
+    expect(screen.queryByRole("link", { name: "About" })).toBeNull();
   });
 
   test("値を変えたままでも、削除したら確かめずに一覧に戻る", async () => {
