@@ -61,3 +61,28 @@ test("公開に失敗したら、状態を変えずに知らせ、もう一度�
   await press("公開する");
   expect(await info.findByText("公開中")).toBeDefined();
 });
+
+test("公開を送っている間に保存しても、公開の応答を待ってから送り、公開中のままにする", async () => {
+  const { server, title, info } = await setup();
+  const publish = server.routes["admin/pageModules/publish"];
+  const held = Promise.withResolvers<undefined>();
+  const id = String(server.pageModules()[0]?.id);
+
+  server.replyNext("admin/pageModules/publish", async () => {
+    await held.promise;
+
+    return publish({ id });
+  });
+  await userEvent.type(title, "の続き");
+  await press("公開する");
+  await press("保存");
+  expect(server.pageModules()[0]?.title).toBe("紹介");
+
+  held.resolve(undefined);
+  await screen.findByText("ページモジュールを更新しました。");
+  expect(server.pageModules()[0]).toMatchObject({
+    title: "紹介の続き",
+    published: true,
+  });
+  expect(info.getByText("公開中")).toBeDefined();
+});

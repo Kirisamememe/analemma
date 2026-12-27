@@ -3,6 +3,7 @@ import { useToast } from "@analemma/ui/primitives/overlays";
 import {
   type LoadedPageModule,
   pageModuleQueryKey,
+  pageModuleScope,
 } from "../editor/queries/page-module-query";
 import { setPublication } from "../queries/page-module-actions";
 import {
@@ -32,6 +33,7 @@ export const usePublication = ({
   const { api } = useAppContext();
 
   const publication = useApiMutation({
+    scope: pageModuleScope(id),
     send: () => setPublication(api, { id, published: !published }),
     onSuccess: async (result) => {
       if (result._tag === "NotFound") {
@@ -45,18 +47,13 @@ export const usePublication = ({
         return;
       }
 
-      const { publishedAt, updatedAt } = result.page;
+      const { published: next, publishedAt } = result.page;
 
       await update<LoadedPageModule>(pageModuleQueryKey(id), (loaded) =>
         loaded._tag === "Succeeded"
           ? {
               ...loaded,
-              data: {
-                ...loaded.data,
-                published: result.page.published,
-                publishedAt,
-                updatedAt,
-              },
+              data: { ...loaded.data, published: next, publishedAt },
             }
           : loaded,
       );
