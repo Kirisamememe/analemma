@@ -3,10 +3,14 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { articleList } from "@analemma/contract";
 
 import { AppPreview } from "@/testing/app-preview";
-import type { FakeOutput, FakeRoutes } from "@/testing/create-fake-api";
+import type {
+  FakeOutput,
+  FakeReply,
+  FakeRoutes,
+} from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
-import { failedReply } from "@/testing/fake-routes/fake-replies";
+import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
 import { SAMPLE_IMAGES } from "@/testing/sample-images";
 
 // --------------------
@@ -332,8 +336,18 @@ export const DeleteFailed: Story = {
 };
 
 // --------------------
-// 読み込みの失敗
+// 読み込みの途中と失敗
 // --------------------
+
+export const Loading: Story = {
+  args: {
+    /** 種類の定義がいつまでも届かない server。 */
+    createRoutes: () => ({
+      ...signedIn,
+      "admin/kinds/get": () => pendingReply<FakeReply<"admin/kinds/get">>(),
+    }),
+  },
+};
 
 export const KindLoadFailed: Story = {
   args: {

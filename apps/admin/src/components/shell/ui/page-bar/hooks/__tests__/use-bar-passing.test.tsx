@@ -14,7 +14,7 @@ const placeBottom = (element: HTMLElement, bottom: number) =>
     new DOMRect(0, 0, 0, bottom),
   );
 
-test("見出しの下の端が帯の下の端より上へ出たら隠れたと知らせ、戻ると見えていると知らせ、画面を閉じたら知らせない", () => {
+test("見出しの下の端が帯の下の端より上へ出たら隠れたと知らせ、戻ると見えていると知らせ、見出しが消えたら、見えている状態に戻して知らせるのをやめる", () => {
   const bar = document.createElement("div");
   const setIsHeadingPast = mock<(isPast: boolean) => void>();
   placeBottom(bar, 48);
@@ -48,7 +48,9 @@ test("見出しの下の端が帯の下の端より上へ出たら隠れたと�
   scrollTo(60);
   expect(setIsHeadingPast).toHaveBeenLastCalledWith(false);
 
+  scrollTo(40);
   unmount();
+  expect(setIsHeadingPast).toHaveBeenLastCalledWith(false);
   setIsHeadingPast.mockClear();
   scrollTo(20);
   expect(setIsHeadingPast).not.toHaveBeenCalled();
