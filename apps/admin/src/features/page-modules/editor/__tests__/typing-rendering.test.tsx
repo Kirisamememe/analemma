@@ -10,6 +10,7 @@ import * as groups from "../../ui/content-group";
 import * as repeatItemCards from "../../ui/repeat/repeat-item-card";
 
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
+import { confirmSave } from "@/testing/forms/confirm-save";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
 
@@ -181,6 +182,7 @@ test("保存の始めと終わりには入力欄だけを1回ずつ、server の
   const groupsBeforeSave = new Map(groupCounts);
 
   await userEvent.click(save);
+  await confirmSave();
   await requested.promise;
   await waitFor(() => {
     expect(save.getAttribute("aria-disabled")).toBe("true");

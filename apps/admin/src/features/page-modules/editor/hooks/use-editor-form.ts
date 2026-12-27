@@ -3,6 +3,8 @@ import { useRef, useState } from "react";
 import { pageModuleSlug, pageModuleTitle } from "@analemma/contract";
 import { useToast } from "@analemma/ui/primitives/overlays";
 
+import { useSaveReview } from "../changes/hooks/use-save-review";
+import { collectChanges } from "../changes/logic/changes";
 import { isPageField, resetContent } from "../changes/logic/reset-field";
 import { createEditorValues } from "../create-editor-values";
 import { refusedSaveErrors } from "../logic/editor-errors";
@@ -53,6 +55,7 @@ export const useEditorForm = ({
 
   const serverErrors = useServerErrorStore();
   const uncommittedInputs = useUncommittedInputStore();
+  const review = useSaveReview();
 
   const saving = useApiMutation({
     scope: pageModuleScope(page?.id ?? "new"),
@@ -117,9 +120,19 @@ export const useEditorForm = ({
     defaultValues: initial,
     canSubmitWhenInvalid: true,
     onSubmit: async ({ value }) => {
+      if (page !== undefined) {
+        const pair = { saved: saved.get(), current: value };
+        const changed = collectChanges(base.fields, pair);
+
+        if (changed.length === 0) return; // 確定前の入力だけなら、送る変更が無い
+
+        if (!(await review.ask({ ...pair, changes: changed }))) return;
+      }
+
       toast.close(failureToastId);
       serverErrors.clearAll();
       await saving.mutateAndWait(value); // 待つ間は `isSubmitting` が立ち、欄とボタンの操作を止める
+      await review.close(); // focus が戻った後に、誤りの欄へ移せるようにする
     },
   });
 
@@ -169,6 +182,7 @@ export const useEditorForm = ({
     fields: base.fields,
     serverErrors,
     uncommittedInputs,
+    review,
     changes,
     changed,
     reset,

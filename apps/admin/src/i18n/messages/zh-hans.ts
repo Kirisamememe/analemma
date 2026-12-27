@@ -121,6 +121,12 @@ export const zhHans = {
   "pageModuleEditor.resetTitle": "要重置“{{field}}”吗？",
   "pageModuleEditor.resetDescription":
     "将恢复为已保存的内容。对此字段的更改会丢失。",
+  "pageModuleEditor.review.title": "要保存 {{count}} 项更改吗？",
+  "pageModuleEditor.review.published":
+    "此页面模块已发布。保存后，传给公开网站的内容也会改变。",
+  "pageModuleEditor.review.empty": "未填写",
+  "pageModuleEditor.review.on": "开",
+  "pageModuleEditor.review.off": "关",
   "pageModuleEditor.metadata": "元数据",
   "pageModuleEditor.kindFields": "{{kind}}的字段",
   "pageModuleEditor.kindOf": "类型：{{kind}}",

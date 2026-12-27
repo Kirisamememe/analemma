@@ -6,6 +6,7 @@ import { kindDefinition } from "@analemma/contract";
 
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
+import { confirmSave } from "@/testing/forms/confirm-save";
 import { submitByEnter } from "@/testing/forms/submit-by-enter";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
@@ -92,7 +93,7 @@ const FORM_BUTTONS = [
 
 const disabledButtons = () =>
   FORM_BUTTONS.filter((name) =>
-    screen.getByRole("button", { name }).hasAttribute("disabled"),
+    screen.getByRole("button", { name, hidden: true }).hasAttribute("disabled"),
   );
 
 test("保存中はフォームの入力とボタンを止め、成功を Toast で知らせて、そのまま編集を続けられる", async () => {
@@ -108,6 +109,7 @@ test("保存中はフォームの入力とボタンを止め、成功を Toast �
   expect(disabledButtons()).toEqual([]);
   await userEvent.type(title, "X");
   submitByEnter(title);
+  await confirmSave();
   await waitFor(() => {
     expect(title.readOnly).toBe(true);
   });
@@ -143,6 +145,7 @@ test("保存に失敗したら、入力とボタンを使えるように戻し�
 
   await userEvent.type(title, "X");
   submitByEnter(title);
+  await confirmSave();
   await screen.findByRole("alertdialog");
   await waitFor(() => {
     expect(title.readOnly).toBe(false);
@@ -150,6 +153,7 @@ test("保存に失敗したら、入力とボタンを使えるように戻し�
   expect(disabledButtons()).toEqual([]);
   await userEvent.type(title, "Y");
   submitByEnter(title);
+  await confirmSave();
   expect(title.value).toBe(page.title + "XY");
   await waitFor(() => {
     expect(
@@ -165,11 +169,13 @@ test("セッション切れで保存できず編集を続けたら、残った�
 
   await userEvent.type(title, "の下書き");
   submitByEnter(title);
+  await confirmSave();
   await userEvent.click(await button("編集を続ける"));
   expect(screen.queryByRole("dialog")).toBeNull();
   await userEvent.type(title, "を保持");
   expect(title.value).toBe("紹介の下書きを保持");
   submitByEnter(title);
+  await confirmSave();
   await button("編集を続ける");
   expect(
     calls.filter((path) => path === "admin/pageModules/update"),

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { SaveReviewDialog } from "./changes/review/save-review-dialog";
 import { EditorFormBody } from "./frame/editor-form-body";
 import { LeaveDialog } from "./frame/leave-dialog";
 import { useEditorForm } from "./hooks/use-editor-form";
@@ -15,6 +16,7 @@ export const PageModuleEditor = (props: PageModuleEditorProps): ReactNode => {
     root,
     serverErrors,
     uncommittedInputs,
+    review,
     changes,
     changed,
     reset,
@@ -31,10 +33,15 @@ export const PageModuleEditor = (props: PageModuleEditorProps): ReactNode => {
         serverErrors={serverErrors}
         uncommittedInputs={uncommittedInputs}
         changes={changes}
+        review={review}
         changed={changed}
         reset={reset}
         check={check}
         pageProps={props}
+      />
+      <SaveReviewDialog
+        isPublished={props.page?.published === true}
+        review={review}
       />
       <LeaveDialog leaving={leaving} />
     </>

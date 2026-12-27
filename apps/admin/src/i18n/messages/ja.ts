@@ -130,6 +130,12 @@ export const ja = {
   "pageModuleEditor.resetTitle": "「{{field}}」をリセットしますか？",
   "pageModuleEditor.resetDescription":
     "保存済みの内容に戻します。このフィールドの変更は失われます。",
+  "pageModuleEditor.review.title": "{{count}}件の変更を保存しますか？",
+  "pageModuleEditor.review.published":
+    "公開中のページモジュールです。保存すると、公開サイトに渡す内容も変わります。",
+  "pageModuleEditor.review.empty": "未入力",
+  "pageModuleEditor.review.on": "オン",
+  "pageModuleEditor.review.off": "オフ",
   "pageModuleEditor.metadata": "メタデータ",
   "pageModuleEditor.kindFields": "{{kind}}のフィールド",
   "pageModuleEditor.kindOf": "種類:{{kind}}",

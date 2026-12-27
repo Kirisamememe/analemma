@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test } from "bun:test";
 
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
+import { confirmSave } from "@/testing/forms/confirm-save";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
 
@@ -76,6 +77,7 @@ test("公開を送っている間に保存しても、公開の応答を待っ�
   await userEvent.type(title, "の続き");
   await press("公開する");
   await press("保存");
+  await confirmSave();
   expect(server.pageModules()[0]?.title).toBe("紹介");
 
   held.resolve(undefined);

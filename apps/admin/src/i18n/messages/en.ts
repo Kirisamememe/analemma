@@ -129,6 +129,12 @@ export const en = {
   "pageModuleEditor.resetTitle": "Reset “{{field}}”?",
   "pageModuleEditor.resetDescription":
     "This restores the saved content. Your changes to this field will be lost.",
+  "pageModuleEditor.review.title": "Save {{count}} changes?",
+  "pageModuleEditor.review.published":
+    "This page module is published. Saving also changes the content sent to your site.",
+  "pageModuleEditor.review.empty": "Empty",
+  "pageModuleEditor.review.on": "On",
+  "pageModuleEditor.review.off": "Off",
   "pageModuleEditor.metadata": "Metadata",
   "pageModuleEditor.kindFields": "{{kind}} fields",
   "pageModuleEditor.kindOf": "Kind: {{kind}}",
