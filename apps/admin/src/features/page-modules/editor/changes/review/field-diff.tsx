@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 
+import { ImageDiff } from "../../../ui/editor/review/image-diff";
 import { ValueDiff } from "../../../ui/editor/review/value-diff";
 import type { FlatFieldValue } from "../../logic/flat-content";
 import type { ChangedField } from "../logic/changes";
 import { CollectionDiff } from "./collection-diff";
+import { ImageValue } from "./image-value";
 
 import { TextDiff } from "@/components/diff/ui/text-diff";
 import { useTranslate } from "@/i18n/use-translate";
@@ -46,6 +48,15 @@ export const FieldDiff = ({ definition, before, after }: Props): ReactNode => {
 
   if (definition?.type === "boolean") {
     return <ValueDiff after={onOff(after)} before={onOff(before)} />;
+  }
+
+  if (definition?.type === "image") {
+    return (
+      <ImageDiff
+        after={<ImageValue id={toId(after)} />}
+        before={<ImageValue id={toId(before)} />}
+      />
+    );
   }
 
   if (definition?.type === "articleCollection") {
