@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -8,6 +9,16 @@ import {
   NON_PRODUCT_PATTERNS,
 } from "../assess";
 import { type ChangedFile, parseGitDiff } from "../parse-diff";
+
+const repoRoot = join(import.meta.dirname, "../../../..");
+
+const listFiles = (...pathspecs: string[]): string[] =>
+  spawnSync("git", ["ls-files", "-z", "--", ...pathspecs], {
+    cwd: repoRoot,
+    encoding: "utf8",
+  })
+    .stdout.split("\0")
+    .filter((path) => path !== "");
 
 const modified = (path: string, addedLines: number): ChangedFile => ({
   path,
@@ -365,33 +376,24 @@ describe("アーキテクチャ設計レビューの要否と回数を判定す�
     expect(text).toContain("根拠:");
   });
 
-  test("非製品コードの除外パターンが check-pull-request-size.sh の除外一覧と同期していること", () => {
+  test("製品のコードとして数えるファイルが、check-pull-request-size.sh と同じであること", () => {
     const script = readFileSync(
-      join(import.meta.dirname, "../../../ci/check-pull-request-size.sh"),
+      join(repoRoot, "tooling/ci/check-pull-request-size.sh"),
       "utf8",
     );
 
-    const excludes = [
-      ...script.matchAll(/':\(top,exclude(?:,glob)?\)(?<spec>[^']+)'/gv),
-    ].map((match) => match.groups?.["spec"] ?? "");
+    const excludes = [...script.matchAll(/':\(top,exclude[^']*'/gv)].map(
+      ([quoted]) => quoted.slice(1, -1),
+    );
 
-    const samplePaths: readonly string[] = [
-      "bun.lock",
-      "apps/server/src/db/migrations/20261208/migration.sql",
-      "packages/markdown-theme/theme.css",
-      "packages/markdown-html/style.css",
-      "apps/admin/src/features/tags/__tests__/tag.test.ts",
-      "apps/storybook/src/ui/button.stories.ts",
-      "apps/storybook/src/ui/button.stories.tsx",
-      "DECISIONS.md",
-      "tooling/lint/fixtures/valid/sample.ts",
-    ];
+    const allFiles = listFiles(":/");
+    const countedByScript = listFiles(":/", ...excludes);
 
-    expect(excludes).toHaveLength(9);
+    expect(countedByScript.length).toBeLessThan(allFiles.length);
     expect(
-      samplePaths.every((path) =>
-        NON_PRODUCT_PATTERNS.some((pattern) => pattern.test(path)),
+      allFiles.filter(
+        (path) => !NON_PRODUCT_PATTERNS.some((pattern) => pattern.test(path)),
       ),
-    ).toBe(true);
+    ).toEqual(countedByScript);
   });
 });
