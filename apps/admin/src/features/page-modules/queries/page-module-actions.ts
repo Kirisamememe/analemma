@@ -1,11 +1,20 @@
+import type { PageModuleSummary } from "./page-modules-query";
+
 import type { ApiClient } from "@/api/api-types";
 import { callApi } from "@/api/call-api";
 
 /** 公開状態を変えた結果。 */
-export type PublicationResult = {
-  /** どの結果か。 */
-  readonly _tag: "Published" | "Unpublished" | "NotFound";
-};
+export type PublicationResult =
+  | {
+      /** 変えられたか。 */
+      readonly _tag: "Published" | "Unpublished";
+      /** 変えた後のページモジュール。 */
+      readonly page: PageModuleSummary;
+    }
+  | {
+      /** ページモジュールが無かったか。 */
+      readonly _tag: "NotFound";
+    };
 
 /** 公開状態の変え方。 */
 export type PublicationChange = {
@@ -31,5 +40,8 @@ export const setPublication = async (
     return { _tag: "NotFound" };
   }
 
-  return { _tag: result.data.published ? "Published" : "Unpublished" };
+  return {
+    _tag: result.data.published ? "Published" : "Unpublished",
+    page: result.data,
+  };
 };

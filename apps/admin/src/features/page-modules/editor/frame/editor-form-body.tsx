@@ -1,9 +1,9 @@
 import { memo, type ReactNode, useId, useRef } from "react";
 
-import { VStack } from "@analemma/ui/layout";
-
+import { EditorLayout } from "../../ui/editor/editor-layout";
 import type { useEditorForm } from "../hooks/use-editor-form";
 import type { PageModuleEditorProps } from "../page-module-editor-props";
+import { EditorPanel } from "../panel/editor-panel";
 import { EditorFields } from "./editor-fields";
 import { EditorHeader } from "./editor-header";
 
@@ -53,8 +53,13 @@ const EditorFormBodyContent = ({
         serverErrors={serverErrors}
         uncommittedInputs={uncommittedInputs}
       >
-        <VStack gap={8} ref={root}>
-          <EditorHeader form={form} formId={formId} pageProps={pageProps} />
+        <EditorLayout
+          heading={
+            <EditorHeader form={form} formId={formId} pageProps={pageProps} />
+          }
+          panel={<EditorPanel pageProps={pageProps} />}
+          ref={root}
+        >
           <EditorFields
             form={form}
             fields={fields}
@@ -64,7 +69,7 @@ const EditorFormBodyContent = ({
             firstInputRef={bindFirstInput}
             manageTagsHref={pageProps.manageTagsHref}
           />
-        </VStack>
+        </EditorLayout>
       </form.Form>
     </form.AppForm>
   );

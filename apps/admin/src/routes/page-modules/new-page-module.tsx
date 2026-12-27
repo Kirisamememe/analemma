@@ -19,7 +19,7 @@ export const NewPageModule = (): ReactNode => {
   return (
     <EditorFrame
       backTo={kind === undefined ? "list" : "kinds"}
-      width={kind === undefined ? "page" : "form"}
+      width={kind === undefined ? "page" : "form-with-panel"}
     >
       {kind === undefined ? (
         <TitledSection

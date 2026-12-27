@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { setPublication } from "@/features/page-modules/list/queries/page-module-actions";
+import { setPublication } from "@/features/page-modules/queries/page-module-actions";
 import { createFakeApi } from "@/testing/create-fake-api";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
 
@@ -29,13 +29,17 @@ describe("setPublication", () => {
   test("公開と非公開を切り替え、無いページは NotFound にする", async () => {
     const { api, server, about, colophon } = setUp();
 
-    expect(await setPublication(api, { id: about, published: true })).toEqual({
+    expect(
+      await setPublication(api, { id: about, published: true }),
+    ).toMatchObject({
       _tag: "Published",
+      page: { id: about, published: true },
     });
     expect(
       await setPublication(api, { id: colophon, published: false }),
-    ).toEqual({
+    ).toMatchObject({
       _tag: "Unpublished",
+      page: { id: colophon, published: false },
     });
     expect(server.pageModules().map(({ published }) => published)).toEqual([
       true,

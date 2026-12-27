@@ -6,8 +6,8 @@ import { BarBackRouteLink } from "@/routes/navigation/bar-back-route-link";
 
 /** 作成と編集の画面の枠に渡す値。 */
 type Props = {
-  /** 中身の幅(フォームか、カードの一覧か)。 */
-  width?: "form" | "page";
+  /** 中身の幅(情報の欄を添えたフォームか、カードの一覧か)。 */
+  width?: "form-with-panel" | "page";
   /** 戻り先(ページモジュールの一覧か、種類を選ぶ画面か)。 */
   backTo?: "list" | "kinds";
   /** 帯の下に置く、見出しと中身。 */
@@ -16,7 +16,7 @@ type Props = {
 
 /** 前の画面へ戻るリンクのある帯の下に、見出しと中身を置く、作成と編集の画面の枠。 */
 export const EditorFrame = ({
-  width = "form",
+  width = "form-with-panel",
   backTo = "list",
   children,
 }: Props): ReactNode => {

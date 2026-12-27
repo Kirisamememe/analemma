@@ -18,11 +18,15 @@ export type PageModuleEditorProps = {
       page?: undefined;
       /** 削除できたときに呼ぶ関数(作成では無し)。 */
       onDeleted?: undefined;
+      /** 種類を選び直すときに呼ぶ関数。 */
+      onChooseAgain: () => void;
     }
   | {
       /** 編集するページモジュール。 */
       page: Page;
       /** 削除できたときに呼ぶ関数。 */
       onDeleted: () => void;
+      /** 種類を選び直すときに呼ぶ関数(編集では無し)。 */
+      onChooseAgain?: undefined;
     }
 );
