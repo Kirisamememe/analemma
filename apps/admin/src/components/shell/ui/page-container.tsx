@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import type { ReactNode } from "react";
 
 import { type ClassName, merge } from "@analemma/ui/merge";
 
@@ -14,8 +14,6 @@ type Props = {
   width: "narrow" | "form" | "page";
   /** 呼び出し元が足す class。 */
   className?: ClassName | undefined;
-  /** 箱の要素の参照。 */
-  ref?: Ref<HTMLDivElement> | undefined;
   /** 寄せる中身。 */
   children: ReactNode;
 };
@@ -24,12 +22,10 @@ type Props = {
 export const PageContainer = ({
   width,
   className,
-  ref,
   children,
 }: Props): ReactNode => (
   <div
     className={merge("mx-auto w-full px-4", widthClassNames[width], className)}
-    ref={ref}
   >
     {children}
   </div>

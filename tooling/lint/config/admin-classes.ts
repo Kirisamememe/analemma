@@ -102,11 +102,7 @@ const OPAQUE_COLORS = [
 export const READABLE_VARIABLES = [
   "--trigger-width",
   "--visual-viewport-height",
-  "--progress",
   "--media-aspect",
-  "--media-color",
-  "--focal-x",
-  "--focal-y",
   "--scroll-thumb-size",
   "--scroll-thumb-position",
   "--scroll-view-limit",

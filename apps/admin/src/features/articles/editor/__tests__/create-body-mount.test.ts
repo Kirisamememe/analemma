@@ -51,7 +51,6 @@ const createFakeEditor = ({
   const drawn = [images];
   const inserted: (readonly [id: string, caption: string])[] = [];
   let text = doc;
-  const saved: string[] = [];
   const wrapping: boolean[] = [];
   const quoted: string[] = [];
   const state = { destroyed: false, selection: "", focused: 0 };
@@ -76,7 +75,6 @@ const createFakeEditor = ({
   };
 
   return {
-    saved,
     wrapping,
     quoted,
     state,
@@ -90,13 +88,9 @@ const createFakeEditor = ({
       wysiwyg: document.createElement("div"),
       value: () => text,
       length: () => text.length,
-      isChanged: () => text !== doc,
       moveTo: unused,
       setSourceWrapping: (isWrapping: boolean) => {
         wrapping.push(isWrapping);
-      },
-      markSaved: (body: string) => {
-        saved.push(body);
       },
       setImages: (next: BodyImageMap) => {
         drawn.push(next);
@@ -239,15 +233,13 @@ describe("createBodyMount", () => {
     expect(titles).toEqual([]);
   });
 
-  test("保存では欄の値と今の本文を読み、保存できた本文をエディタに知らせる", () => {
+  test("保存では欄の値と今の本文を読む", () => {
     const { opened, connected, attach } = setUp();
 
     attach();
     opened[0]?.write("# 冬の朝\n\n書き足した");
 
-    const content = connected[0]?.read();
-
-    expect(content).toEqual({
+    expect(connected[0]?.read()).toEqual({
       slug: "winter-morning",
       title: "冬の朝",
       datetime: null,
@@ -255,10 +247,6 @@ describe("createBodyMount", () => {
       summary: null,
       body: "# 冬の朝\n\n書き足した",
     });
-
-    if (content) connected[0]?.onSaved(content);
-
-    expect(opened[0]?.saved).toEqual(["# 冬の朝\n\n書き足した"]);
   });
 
   test("片方の場所から外しても、エディタを開いたままにする", () => {

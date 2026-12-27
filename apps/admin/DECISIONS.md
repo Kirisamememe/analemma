@@ -107,6 +107,7 @@ TanStack Router の、ファイルから route を作る仕組み(`routeTree.gen
 - 生成するファイルは、整形・lint・用語集の検査から外す設定が要り、生成し忘れると型が古いまま残る。
 - ファイルの名前に `__root.tsx`・`$id.tsx`・`_layout.tsx` のような形を求めるので、kebab-case の検査とぶつかり、route が増えると1つのフォルダに10件を超えて並ぶ。
 - route の型(`Link` の `to` など)は、コードで組んでも同じように付く。型を登録する `declare module` の `interface Register` は、宣言のマージでしか書けないので、`consistent-type-definitions` を、そのファイルで外している(ルールを外すファイルの一覧)。
+- 一覧の URL の search は、記事と画像で同じ形なので、タグ・一致条件・状態を1つの関数(`src/routes/logic/list-search.ts` の `readListSearch`)で読む。一覧ごとに違う状態の定義は引数で受け取り、並び順は一覧の側で読む。絞り込みの部品(`src/components/list-filters/`)は、URL を持たない画像を選ぶ Dialog でも使うので、URL の読み方を入れない。
 
 ## code splitting はしない
 
@@ -415,4 +416,4 @@ server が外部用のポートで管理画面を配るときの CSP(`apps/serve
 - **引き出したナビの上のログアウトの失敗の Toast**:狭い画面で、引き出したナビからログアウトに失敗すると、Toast はナビを開いたまま画面の上の中央に出て、ナビの最初のリンクに重なる。重なりは Toast を閉じるか、ログアウトを送り直すまで続く。Toast は閉じるボタンで消せ、ナビの閉じるボタンは覆わない。ナビを開いているときだけ Toast の位置を変えるには、Toast の位置の決まり(`packages/ui/DECISIONS.md` の「Toast の位置」)をナビと一緒に組み直す必要があり、ログアウトの失敗のときだけなので受け入れる。
 - **Zod の設定を当てる順**:`main.tsx` の最初の import で Zod の設定を当てることは、テストで確かめていない。順が崩れると、CSP の違反が console に1件戻るだけで、検査の結果は変わらない。確かめるには、CSP を掛けたブラウザでビルドを開くテストが要り、手間に見合わない。
 - **言語を切り替えたときに出ている知らせ**:入力欄の誤りの知らせか、失敗の Toast を出したまま、ナビで言語を切り替えると、その文は前の言語のまま残る(ページモジュールの編集で、タイトルを空にして保存し、English に替えて確かめた)。フォームの部品と、ページモジュール・パスキー・デプロイ用のトークンの検証は、確かめたときに訳した文字列を持ち、React Aria Components もその文字列を持ち続ける。Toast も、出したときに訳した文字列を queue に持つ。誤りの知らせは、次に確かめたとき(送り直す・入力を直す)か、Dialog や画面を開き直したときに、今の言語になる。Toast は閉じれば消える。出るのは、知らせを出したまま言語を替えたときだけで、中身は正しい。直すには、誤りと Toast を訳のキーと引数で持ち、描くときに訳す形に、フォームの部品・Toast・各 feature をそろえて替える必要があり、手間に見合わないので受け入れる。
-- **管理画面固有の utility の merge 登録**:`apps/admin/src/app/app.css` に移した管理画面固有の utility(`aspect-image`・`h-image-preview`・`max-h-field-image`・`max-h-viewer-image`・`image-caption-background`・`object-focal`・`article-editor-colors`・`article-source-editor`・`article-wysiwyg-beside-source`・`article-source-wrap-toggle`)は、`packages/ui` に管理画面固有の名前を持ち込まないため `@analemma/ui/tv` の `classGroups` には登録しない。現状これらを同じ組の Tailwind CSS の class と `merge` や `tv` で上書き合成する箇所は無く、必要になった時点で管理画面側に拡張した `merge`・`tv` を置く。
+- **管理画面固有の utility の merge 登録**:`apps/admin/src/app/app.css` に移した管理画面固有の utility(`aspect-image`・`h-image-preview`・`max-h-field-image`・`max-h-viewer-image`・`image-caption-background`・`article-editor-colors`・`article-source-editor`・`article-wysiwyg-beside-source`・`article-source-wrap-toggle`)は、`packages/ui` に管理画面固有の名前を持ち込まないため `@analemma/ui/tv` の `classGroups` には登録しない。現状これらを同じ組の Tailwind CSS の class と `merge` や `tv` で上書き合成する箇所は無く、必要になった時点で管理画面側に拡張した `merge`・`tv` を置く。

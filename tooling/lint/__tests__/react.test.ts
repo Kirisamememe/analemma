@@ -163,10 +163,12 @@ test("文言を受け取る属性に直接書いた文言を止め、class や�
   ).toEqual([]);
 });
 
-test("閉じるボタンや送信中の名前を受ける props に直接書いた文言を止めること", () => {
+test("ボタンや欄の名前を受ける props に直接書いた文言を止めること", () => {
   expect(
     literalsIn("invalid/apps/admin/src/routes/literal-labels.tsx"),
-  ).toEqual([11, 12, 13, 14, 15, 16, 17]);
+  ).toEqual([
+    11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+  ]);
 });
 
 const tooDeepIn = (file: string): number =>

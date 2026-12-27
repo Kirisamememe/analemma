@@ -152,12 +152,7 @@ export const createBodyMount = ({
 
     const sync = createTitleSync(editor, fields.writeTitle);
 
-    const disconnect = session.connect({
-      read,
-      onSaved: (content) => {
-        opened?.editor.markSaved(content.body);
-      },
-    });
+    const disconnect = session.connect({ read });
 
     images.watch();
 

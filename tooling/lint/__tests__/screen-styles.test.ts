@@ -71,7 +71,7 @@ describe("管理画面の画面のコードの class", () => {
     expect(
       diagnosticsOf(
         {
-          file: "invalid/packages/ui/src/specimens/loose.tsx",
+          file: "invalid/packages/ui/src/specimens/color-specimen.tsx",
           rule: RESTRICTED,
         },
         expected,

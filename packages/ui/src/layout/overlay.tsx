@@ -4,7 +4,7 @@ import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
 
 const overlay = tv({
-  base: "absolute",
+  base: "pointer-events-none absolute",
   variants: {
     placement: {
       fill: "inset-0",
@@ -14,14 +14,9 @@ const overlay = tv({
       end: "inset-y-0 inset-e-0",
       "top-inset": "inset-x-2 top-2",
       "top-end": "inset-e-2 top-2",
-      "inset-y": "inset-y-0",
     },
     align: {
       center: "flex items-center justify-center",
-    },
-    interactive: {
-      false: "pointer-events-none",
-      true: "",
     },
   },
 });
@@ -50,12 +45,9 @@ type Props = OverlayElement & {
     | "start"
     | "end"
     | "top-inset"
-    | "top-end"
-    | "inset-y";
+    | "top-end";
   /** 重ねた中身の揃え方。 */
   align?: "center" | undefined;
-  /** ポインタ操作を受け付けるか(既定は透過)。 */
-  interactive?: boolean;
   /** 要素の ID。 */
   id?: string | undefined;
   /** 読み上げから隠すか。 */
@@ -66,13 +58,12 @@ type Props = OverlayElement & {
   children?: ReactNode;
 };
 
-/** 位置の基準となる親の上に重ねて配置する層。 */
+/** 位置の基準となる親の上に重ね、ポインタの操作を下に通す層。 */
 export const Overlay = ({
   as,
   ref,
   placement = "fill",
   align,
-  interactive = false,
   id,
   "aria-hidden": ariaHidden,
   className,
@@ -80,7 +71,7 @@ export const Overlay = ({
 }: Props): ReactNode => {
   const attributes = { "aria-hidden": ariaHidden, id };
 
-  const variants = { placement, align, interactive, className };
+  const variants = { placement, align, className };
 
   switch (as) {
     case undefined:

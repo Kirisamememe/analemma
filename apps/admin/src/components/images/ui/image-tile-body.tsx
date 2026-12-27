@@ -113,7 +113,7 @@ export const ImageTileBody = ({
           <img
             alt={imageAlt}
             className={merge(
-              "absolute inset-0 size-full bg-surface-muted object-cover object-focal",
+              "absolute inset-0 size-full bg-surface-muted object-cover",
               singleChoice && "object-contain",
             )}
             decoding="async"
