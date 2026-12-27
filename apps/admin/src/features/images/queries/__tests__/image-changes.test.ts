@@ -24,8 +24,8 @@ test("消えた画像を絞り込んだ一覧からも外し、枚数・タグ�
   const related = [
     ["admin", "images", "counts", {}],
     ["admin", "tags", "list"],
-    ["admin", "articles", "list"],
-    ["admin", "articles", "drafts"],
+    ["admin", "articles", "list", "all"],
+    ["admin", "articles", "list", "listed"],
   ];
 
   for (const key of lists) {

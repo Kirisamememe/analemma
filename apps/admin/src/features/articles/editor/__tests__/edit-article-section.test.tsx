@@ -103,7 +103,7 @@ const watchViews = () => {
 const setUp = async ({ routes = createRoutes(), id }: SetUpOptions = {}) => {
   const app = createTestApp({ path: "/", routes });
   const { api } = app.router.options.context;
-  const { drafts } = await api.admin.articles.drafts();
+  const { drafts } = await api.admin.articles.list({});
 
   await app.router.load();
   app.queryClient.setDefaultOptions({ queries: { retry: false } });
@@ -191,7 +191,7 @@ describe("EditArticleSection", () => {
     const editor = await findBodyEditor();
 
     const { api } = app.router.options.context;
-    const { drafts } = await api.admin.articles.drafts();
+    const { drafts } = await api.admin.articles.list({});
 
     await api.admin.articles.publish({ id: drafts[0]?.id ?? MISSING_ID });
 
@@ -217,7 +217,7 @@ describe("EditArticleSection", () => {
     const editor = await findBodyEditor();
 
     const { api } = app.router.options.context;
-    const { drafts } = await api.admin.articles.drafts();
+    const { drafts } = await api.admin.articles.list({});
 
     const opened = await api.admin.articles.get({
       id: drafts[0]?.id ?? MISSING_ID,
@@ -311,7 +311,7 @@ describe("EditArticleSection", () => {
     const editor = await findBodyEditor();
 
     const { api } = app.router.options.context;
-    const { drafts } = await api.admin.articles.drafts();
+    const { drafts } = await api.admin.articles.list({});
     const id = drafts[0]?.id ?? MISSING_ID;
 
     await user.click(screen.getByRole("button", { name: "記事情報" }));
@@ -373,7 +373,7 @@ describe("EditArticleSection", () => {
     await findBodyEditor();
 
     const { api } = app.router.options.context;
-    const { drafts } = await api.admin.articles.drafts();
+    const { drafts } = await api.admin.articles.list({});
     const id = drafts[0]?.id ?? MISSING_ID;
 
     await user.click(screen.getByRole("button", { name: "記事情報" }));

@@ -170,8 +170,6 @@ export const Loading: Story = {
     createRoutes: routesWith([], {
       "admin/articles/list": () =>
         pendingReply<FakeReply<"admin/articles/list">>(),
-      "admin/articles/drafts": () =>
-        pendingReply<FakeReply<"admin/articles/drafts">>(),
     }),
   },
 };
@@ -188,14 +186,6 @@ export const TagsFailed: Story = {
   args: {
     createRoutes: routesWith([...DRAFTS, ...ARTICLES], {
       "admin/tags/list": () => failedReply(),
-    }),
-  },
-};
-
-export const DraftsFailed: Story = {
-  args: {
-    createRoutes: routesWith(ARTICLES, {
-      "admin/articles/drafts": () => failedReply(),
     }),
   },
 };
@@ -224,7 +214,6 @@ export const SlowServer: Story = {
       return {
         ...routes,
         "admin/articles/list": () => later(routes["admin/articles/list"]()),
-        "admin/articles/drafts": () => later(routes["admin/articles/drafts"]()),
         "admin/tags/list": () => later(routes["admin/tags/list"]()),
       };
     },

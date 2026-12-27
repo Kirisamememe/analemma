@@ -50,7 +50,7 @@ const setUp = () =>
   ).api;
 
 test("記事の一覧は、下書きを除いて日時の新しい順に返し、カバーの画像を付ける", async () => {
-  const { articles } = await setUp().admin.articles.list();
+  const { articles } = await setUp().admin.articles.list({});
 
   expect(
     articles.map(({ title, status, cover }) => [title, status, cover]),
@@ -61,7 +61,7 @@ test("記事の一覧は、下書きを除いて日時の新しい順に返し�
 });
 
 test("下書きの一覧は、更新日時の新しい順に書き出しと一緒に返す", async () => {
-  const { drafts } = await setUp().admin.articles.drafts();
+  const { drafts } = await setUp().admin.articles.list({});
 
   expect(drafts.map(({ title, opening }) => [title, opening])).toEqual([
     ["New", "Winter came early."],
@@ -69,21 +69,28 @@ test("下書きの一覧は、更新日時の新しい順に書き出しと一�
   ]);
 });
 
+test("下書きを除いて読むと、記事だけを返す", async () => {
+  const api = setUp();
+  const all = await api.admin.articles.list({});
+  const listed = await api.admin.articles.list({ excludesDrafts: true });
+
+  expect(listed).toEqual({ articles: all.articles, drafts: [] });
+});
+
 test("下書きを公開すると、下書きの一覧から記事の一覧へ移り、非公開に戻しても公開した日時を残す", async () => {
   const api = setUp();
-  const [draft] = (await api.admin.articles.drafts()).drafts;
+  const [draft] = (await api.admin.articles.list({})).drafts;
   const id = draft?.id ?? MISSING;
 
   const published = await api.admin.articles.publish({ id });
-  const listed = await api.admin.articles.list();
-  const drafts = await api.admin.articles.drafts();
+  const listed = await api.admin.articles.list({});
   const unpublished = await api.admin.articles.unpublish({ id });
   const republished = await api.admin.articles.publish({ id });
 
   expect(published.status).toBe("published");
   expect(published.publishedAt).not.toBeNull();
   expect(listed.articles.map(({ title }) => title)).toContain("New");
-  expect(drafts.drafts.map(({ title }) => title)).toEqual(["Later"]);
+  expect(listed.drafts.map(({ title }) => title)).toEqual(["Later"]);
   expect(unpublished.publishedAt).toBe(published.publishedAt);
   expect(republished.publishedAt).not.toBeNull();
   expect(Date.parse(republished.publishedAt ?? "")).toBeGreaterThan(
@@ -99,10 +106,9 @@ test("下書きを公開すると、下書きの一覧から記事の一覧へ�
 test("タグの一覧と記事ごとのタグを、固定タグの順・件数の多い順・ID の昇順で返す", async () => {
   const api = setUp();
 
-  const [{ tags }, { articles }, { drafts }] = await Promise.all([
+  const [{ tags }, { articles, drafts }] = await Promise.all([
     api.admin.tags.list(),
-    api.admin.articles.list(),
-    api.admin.articles.drafts(),
+    api.admin.articles.list({}),
   ]);
 
   expect(tags.map(({ name, pinned }) => [name, pinned])).toEqual([
@@ -164,5 +170,5 @@ test("下書きは slug が重なっても作れ、公開中・非公開にす�
   expect(
     (await safe(api.admin.articles.publish({ id: copy.id }))).error,
   ).toMatchObject({ code: "SLUG_TAKEN" });
-  expect((await api.admin.articles.drafts()).drafts).toHaveLength(2);
+  expect((await api.admin.articles.list({})).drafts).toHaveLength(2);
 });

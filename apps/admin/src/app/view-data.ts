@@ -3,10 +3,7 @@ import type { InfiniteData, Query, QueryClient } from "@tanstack/react-query";
 import { LIST_META } from "@/api/server-state/server-state";
 import { KINDS_QUERY_KEY } from "@/features/page-modules/kinds/queries/kinds-query";
 import { PAGE_MODULES_QUERY_KEY } from "@/features/page-modules/queries/page-modules-query";
-import {
-  ARTICLES_QUERY_KEY,
-  DRAFTS_QUERY_KEY,
-} from "@/queries/article-list-keys";
+import { ARTICLE_LISTS_KEY } from "@/queries/article-list-keys";
 import { IMAGE_LIST_KEYS } from "@/queries/image-list-keys";
 import { IMAGE_QUERY_KEY } from "@/queries/image-query";
 import { IMAGES_QUERY_KEY } from "@/queries/images-query";
@@ -24,8 +21,7 @@ export const keepViewData = (queryClient: QueryClient) => {
       : 0;
 
   for (const key of [
-    ARTICLES_QUERY_KEY,
-    DRAFTS_QUERY_KEY,
+    ARTICLE_LISTS_KEY,
     PAGE_MODULES_QUERY_KEY,
     KINDS_QUERY_KEY,
   ]) {

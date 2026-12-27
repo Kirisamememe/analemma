@@ -17,7 +17,7 @@ const CONTENT = {
 
 const setUp = async (routes = createRoutes()) => {
   const { api, calls } = createFakeApi(routes);
-  const { articles } = await api.admin.articles.list();
+  const { articles } = await api.admin.articles.list({});
   const [other, target] = articles;
 
   return {

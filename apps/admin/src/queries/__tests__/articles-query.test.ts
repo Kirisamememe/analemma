@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { loadArticles, loadDrafts } from "../articles-query";
+import { loadAllArticles, loadListedArticles } from "../articles-query";
 
 import { createFakeApi } from "@/testing/create-fake-api";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
@@ -16,18 +16,19 @@ const { routes } = createArticleRoutes({
   ],
 });
 
-test("公開中と非公開の記事の一覧を server から読む", async () => {
+test("公開中・非公開の記事と下書きの一覧を、1回で server から読む", async () => {
   const { api, calls } = createFakeApi(routes);
-  const { articles } = await loadArticles(api);
+  const { articles, drafts } = await loadAllArticles(api);
 
   expect(articles.map(({ title }) => title)).toEqual(["Published"]);
+  expect(drafts.map(({ title }) => title)).toEqual(["Draft"]);
   expect(calls).toEqual(["admin/articles/list"]);
 });
 
-test("下書きの一覧を server から読む", async () => {
-  const { api, calls } = createFakeApi(routes);
-  const { drafts } = await loadDrafts(api);
+test("下書きを使わない画面では、下書きを除いて読む", async () => {
+  const { api } = createFakeApi(routes);
+  const { articles, drafts } = await loadListedArticles(api);
 
-  expect(drafts.map(({ title }) => title)).toEqual(["Draft"]);
-  expect(calls).toEqual(["admin/articles/drafts"]);
+  expect(articles.map(({ title }) => title)).toEqual(["Published"]);
+  expect(drafts).toEqual([]);
 });

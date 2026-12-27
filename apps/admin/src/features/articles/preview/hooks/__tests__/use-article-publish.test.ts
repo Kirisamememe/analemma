@@ -2,7 +2,7 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { DRAFTS_QUERY_KEY } from "@/queries/article-list-keys";
+import { ALL_ARTICLES_KEY } from "@/queries/article-list-keys";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import {
   type FakeArticleSeed,
@@ -98,13 +98,13 @@ describe("プレビューからの公開", () => {
       [PUBLISH]: () => ({ error: "INTERNAL_SERVER_ERROR", defined: false }),
     }));
 
-    queryClient.setQueryData(DRAFTS_QUERY_KEY, { drafts: [] });
+    queryClient.setQueryData(ALL_ARTICLES_KEY, { drafts: [] });
     await userEvent.click(publishButton());
 
     await screen.findByText(/「冬の朝」の公開状態を変えられませんでした/v);
     expect(history.location.search).toBe("?preview=true");
     await waitFor(() => {
-      expect(queryClient.getQueryData(DRAFTS_QUERY_KEY)).toBeUndefined();
+      expect(queryClient.getQueryData(ALL_ARTICLES_KEY)).toBeUndefined();
     });
   });
 });

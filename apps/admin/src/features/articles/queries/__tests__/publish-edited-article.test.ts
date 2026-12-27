@@ -12,7 +12,7 @@ const setUp = async (seed: FakeArticleSeed) => {
   const { routes } = createArticleRoutes({ articles: [seed] });
   const app = createTestApp({ path: "/", routes });
   const { api } = app.router.options.context;
-  const { drafts } = await api.admin.articles.drafts();
+  const { drafts } = await api.admin.articles.list({});
 
   return { api, id: drafts[0]?.id ?? "" };
 };

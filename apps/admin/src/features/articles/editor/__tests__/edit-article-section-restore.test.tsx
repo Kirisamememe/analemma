@@ -49,7 +49,7 @@ const setUp = async (backedUpOn: string) => {
 
   const app = createTestApp({ path: "/", routes });
   const { api, localDatabase } = app.router.options.context;
-  const { articles } = await api.admin.articles.list();
+  const { articles } = await api.admin.articles.list({});
   const id = articles[0]?.id ?? "";
   const backups = localDatabase.table(ARTICLE_BACKUPS);
 

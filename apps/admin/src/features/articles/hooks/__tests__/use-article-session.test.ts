@@ -14,8 +14,8 @@ import {
 } from "@/features/articles/queries/article-query";
 import { articleBackup } from "@/features/articles/saving/article-backup";
 import { openLocalDatabase } from "@/local-store/local-database";
-import { DRAFTS_QUERY_KEY } from "@/queries/article-list-keys";
-import { loadDrafts } from "@/queries/articles-query";
+import { ALL_ARTICLES_KEY } from "@/queries/article-list-keys";
+import { loadAllArticles } from "@/queries/articles-query";
 import { createTestApp } from "@/testing/create-test-app";
 import {
   type FakeArticleSeed,
@@ -45,8 +45,8 @@ const useHarness = (article: ArticleDetail, onStale: () => void) => {
   });
 
   const drafts = useApiQuery({
-    key: DRAFTS_QUERY_KEY,
-    load: () => loadDrafts(api),
+    key: ALL_ARTICLES_KEY,
+    load: () => loadAllArticles(api),
   }); // 一覧へ戻った後の下書きの棚
 
   return {
@@ -67,10 +67,7 @@ const setUp = async (seed: FakeArticleSeed) => {
   const app = createTestApp({ path: "/", routes, localDatabase });
   const { api } = app.router.options.context;
 
-  const [{ drafts }, { articles }] = await Promise.all([
-    api.admin.articles.drafts(),
-    api.admin.articles.list(),
-  ]);
+  const { drafts, articles } = await api.admin.articles.list({});
 
   const id = drafts[0]?.id ?? articles[0]?.id ?? "";
   const article = await api.admin.articles.get({ id });
@@ -167,12 +164,13 @@ describe("useArticleSession", () => {
     session.touch();
     disconnect();
 
-    const { drafts } = await loadDrafts(api);
+    const { drafts } = await loadAllArticles(api);
 
     expect(savedDrafts(app.calls)).toHaveLength(1);
     expect(drafts).toMatchObject([{ id: article.id, title: EDITED.title }]);
     await waitFor(() => {
-      expect(app.queryClient.getQueryData(DRAFTS_QUERY_KEY)).toEqual({
+      expect(app.queryClient.getQueryData(ALL_ARTICLES_KEY)).toEqual({
+        articles: [],
         drafts,
       });
     });
@@ -204,7 +202,7 @@ describe("useArticleSession", () => {
     await Bun.sleep(20);
 
     expect(savedDrafts(app.calls)).toHaveLength(1);
-    expect(app.queryClient.getQueryData(DRAFTS_QUERY_KEY)).toBeUndefined();
+    expect(app.queryClient.getQueryData(ALL_ARTICLES_KEY)).toBeUndefined();
     disconnect();
   });
 

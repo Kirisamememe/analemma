@@ -9,4 +9,3 @@ export { getPublishedArticle } from "@/features/articles/published/get-published
 export { publishArticle } from "@/features/articles/publishing/publish-article";
 export { unpublishArticle } from "@/features/articles/publishing/unpublish-article";
 export { listArticles } from "@/features/articles/reading/list-articles";
-export { listDrafts } from "@/features/articles/reading/list-drafts";

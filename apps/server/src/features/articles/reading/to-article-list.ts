@@ -18,7 +18,7 @@ type ArticleOutputs = ContractOutputs["admin"]["articles"];
 export type ArticleListItem = ArticleOutputs["list"]["articles"][number];
 
 /** 管理画面に返す、下書きの一覧の1件。 */
-export type ArticleDraft = ArticleOutputs["drafts"]["drafts"][number];
+export type ArticleDraft = ArticleOutputs["list"]["drafts"][number];
 
 /** 下書きの一覧に並べる記事の行。 */
 export type ArticleDraftRow = Pick<

@@ -6,8 +6,8 @@ import { resolveArticleCollection } from "./logic/article-collection-state";
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { useIsSubmitting, useServerError } from "@/components/forms";
-import { ARTICLES_QUERY_KEY } from "@/queries/article-list-keys";
-import { loadArticles } from "@/queries/articles-query";
+import { LISTED_ARTICLES_KEY } from "@/queries/article-list-keys";
+import { loadListedArticles } from "@/queries/articles-query";
 import { loadTags, tagsQueryKey } from "@/queries/tags-query";
 
 /** 記事コレクションの項目に渡す値。 */
@@ -44,8 +44,8 @@ export const ArticleCollectionField = ({
   const tags = useApiQuery({ key: tagsQueryKey(), load: () => loadTags(api) });
 
   const articles = useApiQuery({
-    key: ARTICLES_QUERY_KEY,
-    load: () => loadArticles(api),
+    key: LISTED_ARTICLES_KEY,
+    load: () => loadListedArticles(api),
   });
 
   return (

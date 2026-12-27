@@ -149,7 +149,6 @@ const procedures = {
   "admin/articles/addTag": bindReply(articles.addTag),
   "admin/articles/create": bindReply(articles.create),
   "admin/articles/delete": bindReply(articles.delete),
-  "admin/articles/drafts": bindReply(articles.drafts),
   "admin/articles/get": bindReply(articles.get),
   "admin/articles/list": bindReply(articles.list),
   "admin/articles/publish": bindReply(articles.publish),

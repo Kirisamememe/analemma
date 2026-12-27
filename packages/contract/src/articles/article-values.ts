@@ -127,6 +127,14 @@ const nullableCover = articleCover
   .nullable()
   .describe("カバーの画像。未設定か画像が無いときは null。");
 
+/** 記事の一覧に返す記事の範囲。 */
+export const articleListScope = z.object({
+  excludesDrafts: z
+    .boolean()
+    .optional()
+    .describe("下書きを除くか。省くと下書きも返す。"),
+});
+
 /** 管理画面に返す、記事の一覧の1件。 */
 export const articleListItem = listedArticleSummary.extend({
   cover: nullableCover,
