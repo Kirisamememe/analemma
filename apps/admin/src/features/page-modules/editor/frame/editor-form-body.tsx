@@ -21,6 +21,7 @@ type Props = Pick<
   | "uncommittedInputs"
   | "changes"
   | "changed"
+  | "reset"
   | "check"
 > & {
   /** 編集するページモジュールと種類。 */
@@ -35,6 +36,7 @@ const EditorFormBodyContent = ({
   uncommittedInputs,
   changes,
   changed,
+  reset,
   check,
   pageProps,
 }: Props): ReactNode => {
@@ -66,7 +68,14 @@ const EditorFormBodyContent = ({
               pageProps={pageProps}
             />
           }
-          panel={<EditorPanel form={form} pageProps={pageProps} />}
+          panel={
+            <EditorPanel
+              changes={changes}
+              form={form}
+              pageProps={pageProps}
+              onReset={reset}
+            />
+          }
           ref={root}
         >
           <ChangedFieldsContext

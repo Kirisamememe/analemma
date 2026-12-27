@@ -12,6 +12,8 @@ type Props = {
   icon: IconName;
   /** 終わったことを示すか。 */
   isDone?: boolean;
+  /** 押せないか。 */
+  isDisabled?: boolean;
   /** 押したときに呼ぶ関数。 */
   onPress: () => void;
 };
@@ -21,16 +23,19 @@ export const SplitAction = ({
   label,
   icon,
   isDone = false,
+  isDisabled = false,
   onPress,
 }: Props): ReactNode => (
   <Pressable
     aria-label={label}
     className={[
       "relative inline-grid w-9 shrink-0 place-items-center",
-      "transition scroll-focus-inset is-hovered:state-hover",
-      "after:pointer-events-none after:absolute after:inset-x-0 after:inset-y-px after:border-s",
+      "transition scroll-focus-inset is-hovered:state-hover is-disabled:state-disabled",
+      "after:pointer-events-none after:absolute after:inset-x-0 after:top-px after:bottom-0 after:border-s",
+      "group-last:after:bottom-px",
       merge(isDone ? "text-success" : "text-fg-muted is-hovered:text-fg"),
     ]}
+    isDisabled={isDisabled}
     onPress={onPress}
   >
     <Icon name={icon} size="sm" />

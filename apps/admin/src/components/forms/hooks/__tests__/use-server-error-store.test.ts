@@ -70,3 +70,25 @@ test("変化した場所の購読者にだけ通知し、誤りが残ってい�
     unsubscribe();
   }
 });
+
+test("ある場所の周りを消すと、その中と親の誤りも消し、隣の誤りは残す", () => {
+  const { result } = renderHook(() => useServerErrorStore());
+  const store = result.current;
+
+  store.replace({
+    "content.profile": "親",
+    "content.profile/rows": "本人",
+    "content.profile/rows/a/name": "中",
+    "content.profile/name": "隣",
+  });
+  store.clearAround("content.profile/rows");
+
+  expect(
+    [
+      "content.profile",
+      "content.profile/rows",
+      "content.profile/rows/a/name",
+      "content.profile/name",
+    ].map((name) => store.get(name)),
+  ).toEqual([undefined, undefined, undefined, "隣"]);
+});

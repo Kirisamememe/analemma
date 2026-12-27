@@ -5,8 +5,10 @@ import { ChooseAgainButton } from "../../ui/editor/panel/choose-again-button";
 import { PanelFrame } from "../../ui/editor/panel/panel-frame";
 import { PanelRows } from "../../ui/editor/panel/panel-rows";
 import { PublicationControl } from "../../ui/editor/panel/publication-control";
+import type { ChangeTracker } from "../hooks/use-change-tracker";
 import type { EditorForm } from "../hooks/use-editor-form";
 import type { PageModuleEditorProps } from "../page-module-editor-props";
+import { ChangedFieldsSection } from "./changed-fields-section";
 import { FetchCodeSection } from "./fetch-code-section";
 import { PublicationSection } from "./publication-section";
 
@@ -17,14 +19,20 @@ const NO_DATE = "—";
 
 /** 情報の欄に渡す値。 */
 type Props = {
+  /** 保存した値との違いを答える store。 */
+  changes: ChangeTracker;
+  /** フィールドを保存した値に戻す関数。 */
+  onReset: (name: string) => void;
   /** slug の入力を読むフォーム。 */
   form: EditorForm;
   /** 編集するページモジュールと種類。 */
   pageProps: PageModuleEditorProps;
 };
 
-/** 編集するページモジュールの公開状態・種類・日時と、公開サイトで取得するコード。 */
+/** 編集するページモジュールの公開状態・種類・日時・変えたフィールドと、公開サイトで取得するコード。 */
 export const EditorPanel = ({
+  changes,
+  onReset,
   form,
   pageProps: { kind, page, onChooseAgain },
 }: Props): ReactNode => {
@@ -89,6 +97,9 @@ export const EditorPanel = ({
           ...dates,
         ]}
       />
+      {page !== undefined && (
+        <ChangedFieldsSection changes={changes} onReset={onReset} />
+      )}
       <form.Subscribe selector={({ values }) => values.slug}>
         {(slug) => <FetchCodeSection kind={kind.name} slug={slug} />}
       </form.Subscribe>
