@@ -12,6 +12,7 @@ const { fields } = kindDefinition.parse({
     { key: "headline", label: "見出し", type: "text" },
     { key: "bio", label: "本文", type: "longText", optional: true },
     { key: "photo", label: "写真", type: "image", optional: true },
+    { key: "notes", label: "手記", type: "articleCollection", optional: true },
     { key: "age", label: "年", type: "number", optional: true },
     { key: "open", label: "受付中", type: "boolean", default: true },
     { key: "born", label: "生まれた日", type: "date", optional: true },
@@ -49,6 +50,7 @@ const strip = toContentSchema({ fields, unknownKeys: "strip" });
 const fullContent = {
   headline: "こんにちは",
   photo: "019b0000-0000-7000-8000-000000000001",
+  notes: "019b0000-0000-7000-8000-000000000002",
   bio: "1行目\n2行目\tタブ",
   age: 30,
   open: false,

@@ -1,3 +1,4 @@
+export type { PublishedArticleSummary } from "@analemma/contract";
 export {
   type AnyKind,
   type Kind,
@@ -11,6 +12,7 @@ export {
   type NestedOptions,
   type SelectOption,
   type SelectOptions,
+  articleCollection,
   boolean,
   date,
   group,

@@ -40,7 +40,10 @@ export {
   articleTitle,
   draftArticleDetail,
 } from "./articles/article-values";
-export type { PublishedArticleSummary } from "./articles/public-articles";
+export {
+  type PublishedArticleSummary,
+  publishedArticleSummary,
+} from "./articles/public-articles";
 export {
   type PageModuleContent,
   pageModuleContent,

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { imageId } from "../images/image-values";
+import { tagId } from "../tags/tag-values";
 import {
   booleanValue,
   dateValue,
@@ -40,6 +41,8 @@ const toValueSchema = (
       return dateValue;
     case "image":
       return imageId;
+    case "articleCollection":
+      return tagId;
     case "url":
       return urlValue;
     case "select":

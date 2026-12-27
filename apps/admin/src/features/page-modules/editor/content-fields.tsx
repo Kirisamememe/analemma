@@ -83,6 +83,8 @@ const drawInput = (
           onChange={field.handleChange}
         />
       );
+    case "articleCollection":
+      return null; // TODO: 記事の一覧を選ぶ欄を出す
     case "url":
       return (
         <field.TextField

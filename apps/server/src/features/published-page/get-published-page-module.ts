@@ -1,5 +1,6 @@
 import { pageModuleContent } from "@analemma/contract";
 
+import { collectPublishedArticles } from "@/features/articles/published/queries/published-articles.query";
 import { readPublishedImages } from "@/features/images/published/queries/published-images.query";
 import { collectContentReferences } from "@/features/kinds/content-references";
 import { readKindFields } from "@/features/kinds/read-kind-fields";
@@ -18,7 +19,19 @@ export const getPublishedPageModule = publicProcedures.pageModules.get.handler(
 
     const fields = readKindFields(row.fields);
     const content = pageModuleContent.parse(row.page.content);
-    const { imageIds } = collectContentReferences(fields, content);
+    const references = collectContentReferences(fields, content);
+
+    const collected = await collectPublishedArticles(
+      context.db,
+      references.collectionTagIds,
+    );
+
+    const imageIds = [
+      ...new Set([
+        ...references.imageIds,
+        ...collected.flatMap(({ article }) => article.coverImageId ?? []),
+      ]),
+    ];
 
     const images =
       imageIds.length === 0
@@ -27,7 +40,7 @@ export const getPublishedPageModule = publicProcedures.pageModules.get.handler(
 
     return toPublishedPageModule(
       { page: row.page, fields, content },
-      { images, origin: context.relyingParty.origin },
+      { collected, images, origin: context.relyingParty.origin },
     );
   },
 );

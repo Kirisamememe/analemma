@@ -4,6 +4,8 @@ import type {
   PageModuleContent,
 } from "@analemma/contract";
 
+import type { CollectedArticle } from "@/features/articles/published/queries/published-articles.query";
+import { toPublishedArticleSummary } from "@/features/articles/published/to-published-article";
 import {
   type ImageWithDelivery,
   toPublishedImageValue,
@@ -52,18 +54,22 @@ export type ParsedPublishedPageModule = {
 
 /** ページモジュールの項目を公開用の値に置き換えるための行と、配信用の origin。 */
 type PageMaterials = {
-  /** 配信用の画像と結合した、公開している画像の行。 */
+  /** 記事コレクションの条件のタグと、集めた記事の組。 */
+  readonly collected: readonly CollectedArticle[];
+  /** 配信用の画像と結合した、公開している画像の行(記事のカバーを含む)。 */
   readonly images: readonly ImageWithDelivery[];
   /** 配信用の画像の URL に使う origin。 */
   readonly origin: string;
 };
 
-/** ページモジュールの行と、参照先の画像の行を、公開サイトに返す形にする。 */
+/** ページモジュールの行と、参照先の画像と記事の行を、公開サイトに返す形にする。 */
 export const toPublishedPageModule = (
   { page, fields, content }: ParsedPublishedPageModule,
-  { images, origin }: PageMaterials,
+  { collected, images, origin }: PageMaterials,
 ): PublishedPageModule => {
   const imageById = toPublishedImagesById(images, origin);
+
+  const collectedByTag = Map.groupBy(collected, ({ tagId }) => tagId);
 
   return {
     ...toPublishedSummary(page),
@@ -72,6 +78,10 @@ export const toPublishedPageModule = (
       content,
       resolvers: {
         image: (id) => toPublishedImageValue(imageById.get(id)),
+        articleCollection: (tagId) =>
+          (collectedByTag.get(tagId) ?? []).map(({ article }) =>
+            toPublishedArticleSummary(article, imageById),
+          ),
       },
     }),
   };

@@ -63,6 +63,11 @@ const urlField = z.object({ ...common, type: z.literal("url") });
 
 const imageField = z.object({ ...common, type: z.literal("image") });
 
+const articleCollectionField = z.object({
+  ...common,
+  type: z.literal("articleCollection"),
+});
+
 const selectField = z.object({
   ...common,
   type: z.literal("select"),
@@ -84,6 +89,7 @@ type ScalarField = z.output<
   | typeof booleanField
   | typeof dateField
   | typeof imageField
+  | typeof articleCollectionField
   | typeof urlField
   | typeof selectField
 >;
@@ -95,6 +101,7 @@ type ScalarFieldInput = z.input<
   | typeof booleanField
   | typeof dateField
   | typeof imageField
+  | typeof articleCollectionField
   | typeof urlField
   | typeof selectField
 >;
@@ -145,6 +152,7 @@ const fieldDefinition: z.ZodType<FieldDefinition, FieldDefinitionInput> =
     dateField,
     urlField,
     imageField,
+    articleCollectionField,
     selectField,
     groupField,
     repeatField,

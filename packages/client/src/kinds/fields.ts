@@ -2,7 +2,9 @@ import { z } from "zod";
 
 import {
   type FieldDefinition,
+  type PublishedArticleSummary,
   type PublishedImageValue,
+  publishedArticleSummary,
   publishedImageValue,
   imageId,
   booleanValue,
@@ -10,6 +12,7 @@ import {
   longTextValue,
   numberValue,
   REPEAT_MAX_ITEMS,
+  tagId,
   textValue,
   urlValue,
 } from "@analemma/contract";
@@ -72,6 +75,14 @@ export const image = defineScalar(
   publishedImageValue.or(
     imageId.transform((): PublishedImageValue => ({ available: false })),
   ),
+);
+
+/** 固定タグを1つ選び、そのタグが付いた公開中の記事を集める項目。 */
+export const articleCollection = defineScalar(
+  "articleCollection",
+  z
+    .array(publishedArticleSummary)
+    .or(tagId.transform((): PublishedArticleSummary[] => [])),
 );
 
 /** 選択肢の1つ。 */

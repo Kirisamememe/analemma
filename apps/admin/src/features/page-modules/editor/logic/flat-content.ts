@@ -93,7 +93,8 @@ export const toPageModuleContent = (
         case "url":
         case "date":
         case "select":
-        case "image": {
+        case "image":
+        case "articleCollection": {
           const value = flat.content[path];
 
           if (typeof value === "string" && value !== "") {
