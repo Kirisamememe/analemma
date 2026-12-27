@@ -1,6 +1,6 @@
 import type { z } from "zod";
 
-import type { FieldDefinition } from "@analemma/contract";
+import type { FieldDefinition } from "../kinds/field-definition";
 
 type WithoutKey<T> = T extends unknown ? Omit<T, "key"> : never;
 

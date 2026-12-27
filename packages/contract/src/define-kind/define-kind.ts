@@ -1,7 +1,6 @@
 import { z } from "zod";
 
-import { type KindDefinition, kindDefinition } from "@analemma/contract";
-
+import { type KindDefinition, kindDefinition } from "../kinds/kind-definition";
 import type { FieldShape } from "./field-registry";
 import { toFieldDefinitions } from "./to-field-definitions";
 
