@@ -95,13 +95,14 @@ export const ImagesSection = ({
 
   if (!listReady && query._tag !== "Loading") setListReady(true);
 
+  const list = query._tag === "Failed" ? "failed" : "ready";
+
   const band = filter && (
     <ImageFilters
       all={filter.all}
       options={options ?? NO_OPTIONS}
       scope={scope}
-      listReady={listReady}
-      listFailed={query._tag === "Failed"}
+      list={listReady ? list : "waiting"}
       onChange={filter.onChange}
       onClear={filter.onClear}
     />

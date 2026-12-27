@@ -2,6 +2,7 @@ import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test } from "bun:test";
 
+import { tagsQueryKey } from "@/queries/tags-query";
 import { wrapFakeRoute } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply } from "@/testing/fake-routes/fake-replies";
@@ -59,4 +60,32 @@ test("条件を選び直した後に画像も枚数も読み込めなかった�
   });
   expect(screen.getAllByRole("alert")).toHaveLength(1);
   expect(screen.getByRole("button", { name: "海" })).toBe(tag);
+});
+
+test("画像を待つ間にタグを読み込めなくても、画像が届くまでは知らせず、届いたら知らせる", async () => {
+  const { routes } = createImageRoutes({ tags, images: [{ tags }, {}] });
+  const gate = Promise.withResolvers<undefined>();
+
+  const { queryClient } = renderApp({
+    path: "/images",
+    routes: {
+      ...routes,
+      "admin/images/list": async (input) => {
+        await gate.promise;
+
+        return routes["admin/images/list"](input);
+      },
+      "admin/tags/list": () => failedReply(),
+    },
+  });
+
+  queryClient.setDefaultOptions({ queries: { retry: false } });
+  await waitFor(() => {
+    expect(queryClient.getQueryState(tagsQueryKey())?.status).toBe("error");
+  });
+  expect(screen.queryByRole("alert")).toBeNull();
+
+  gate.resolve(undefined);
+  await screen.findByRole("list", { name: "画像", busy: false });
+  expect(await screen.findByText("タグを読み込めませんでした")).toBeDefined();
 });
