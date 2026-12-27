@@ -23,6 +23,8 @@ const testCommands = (
         [
           "bun",
           "test",
+          "--parallel=4",
+          "--no-isolate",
           ...[...ignorePatterns, "apps/server/**"].map(
             (pattern) => `--path-ignore-patterns=${pattern}`,
           ),
