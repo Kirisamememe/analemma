@@ -5,7 +5,11 @@ import { resolveArticleCollection } from "./logic/article-collection-state";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
-import { useIsSubmitting, useServerError } from "@/components/forms";
+import {
+  useChangedLabel,
+  useIsSubmitting,
+  useServerError,
+} from "@/components/forms";
 import { LISTED_ARTICLES_KEY } from "@/queries/article-list-keys";
 import { loadListedArticles } from "@/queries/articles-query";
 import { loadTags, tagsQueryKey } from "@/queries/tags-query";
@@ -50,6 +54,7 @@ export const ArticleCollectionField = ({
 
   return (
     <ArticleCollectionPanel
+      changedLabel={useChangedLabel(name)}
       error={useServerError(name)}
       isDisabled={useIsSubmitting()}
       label={label}
