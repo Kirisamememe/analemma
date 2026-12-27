@@ -1,6 +1,6 @@
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, spyOn, test } from "bun:test";
+import { afterEach, expect, test } from "bun:test";
 
 import { fieldDefinitions } from "@analemma/contract";
 
@@ -91,32 +91,20 @@ test("各型の入力、変更した slug とタイトルを送り、任意の�
   );
   await user.type(screen.getByRole("textbox", { name: "件数" }), "0");
   await user.click(screen.getByRole("checkbox", { name: "先頭に表示" }));
-  const selection = window.getSelection();
-
-  if (selection === null) throw new Error("Selection がありません");
-
-  const collapse = spyOn(selection, "collapse").mockImplementation(
-    () => undefined,
+  await user.click(screen.getByRole("spinbutton", { name: /日.*日付/v }));
+  await user.keyboard("{ArrowUp}");
+  await user.click(
+    within(screen.getByRole("main")).getByRole("button", { name: /色/v }),
   );
+  await user.click(screen.getByRole("option", { name: "赤" }));
+  const [save] = await screen.findAllByRole("button", { name: "保存" });
 
-  try {
-    await user.click(screen.getByRole("spinbutton", { name: /日.*日付/v }));
-    await user.keyboard("{ArrowUp}");
-    await user.click(
-      within(screen.getByRole("main")).getByRole("button", { name: /色/v }),
-    );
-    await user.click(screen.getByRole("option", { name: "赤" }));
-    const [save] = await screen.findAllByRole("button", { name: "保存" });
+  if (save === undefined) throw new Error("保存のボタンがありません");
 
-    if (save === undefined) throw new Error("保存のボタンがありません");
-
-    await userEvent.click(save);
-    expect(
-      await screen.findByText("ページモジュールを更新しました。"),
-    ).toBeDefined();
-  } finally {
-    collapse.mockRestore();
-  }
+  await userEvent.click(save);
+  expect(
+    await screen.findByText("ページモジュールを更新しました。"),
+  ).toBeDefined();
 
   expect(sent).toEqual({
     id: page.id,
@@ -161,31 +149,20 @@ test.each(["入力中", "別の欄に移った後"])(
     });
 
     const year = await screen.findByRole("spinbutton", { name: /年.*日付/v });
-    const selection = window.getSelection();
 
-    if (selection === null) throw new Error("Selection がありません");
+    await user.click(year);
+    await user.keyboard("2026");
 
-    const collapse = spyOn(selection, "collapse").mockImplementation(
-      () => undefined,
-    );
-
-    try {
-      await user.click(year);
-      await user.keyboard("2026");
-
-      if (when === "別の欄に移った後") {
-        await user.click(screen.getByRole("textbox", { name: "タイトル" }));
-      }
-
-      history.push("/");
-      expect(
-        await screen.findByRole("dialog", {
-          name: "保存していない変更があります",
-        }),
-      ).toBeDefined();
-    } finally {
-      collapse.mockRestore();
+    if (when === "別の欄に移った後") {
+      await user.click(screen.getByRole("textbox", { name: "タイトル" }));
     }
+
+    history.push("/");
+    expect(
+      await screen.findByRole("dialog", {
+        name: "保存していない変更があります",
+      }),
+    ).toBeDefined();
   },
 );
 
@@ -209,25 +186,14 @@ test("空の日付に年だけ入れてから、ナビで言語を替えても�
   });
 
   const year = await screen.findByRole("spinbutton", { name: /年.*日付/v });
-  const selection = window.getSelection();
 
-  if (selection === null) throw new Error("Selection がありません");
+  await user.click(year);
+  await user.keyboard("2026");
+  await user.click(screen.getByRole("textbox", { name: "タイトル" }));
 
-  const collapse = spyOn(selection, "collapse").mockImplementation(
-    () => undefined,
-  );
-
-  try {
-    await user.click(year);
-    await user.keyboard("2026");
-    await user.click(screen.getByRole("textbox", { name: "タイトル" }));
-
-    const sidebar = within(screen.getByRole("complementary"));
-    await user.click(sidebar.getByRole("button", { name: /言語/v }));
-    await user.click(await screen.findByRole("option", { name: "English" }));
-  } finally {
-    collapse.mockRestore();
-  }
+  const sidebar = within(screen.getByRole("complementary"));
+  await user.click(sidebar.getByRole("button", { name: /言語/v }));
+  await user.click(await screen.findByRole("option", { name: "English" }));
 
   expect(
     (await screen.findByRole("spinbutton", { name: /year.*日付/v }))

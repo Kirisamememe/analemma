@@ -88,5 +88,4 @@ server が断った誤りを購読する `ServerErrorStore` は、場所ごと�
 ## 割り切ったこと
 
 - **送信の検証で同期の validator が throw するとき**。TanStack Form 1.33.5 は、送信の検証で同期の validator が throw すると、`isSubmitting` を戻さない。フォームを作り直す(画面を開き直す)まで、入力欄は変更を受け付けない。上の例のようにボタンにも `isSubmitting` を渡していると、ボタンの表示も送信中のままになる。非同期の validator の reject は誤りとして受け取るので、入力を再開できる。今の validator は誤りを文言で返し(zod の `safeParse` など)、throw しない。直すには、送信の状態を戻す処理を `form.Form` に足す必要がある。
-- **日付の欄へ移す focus のテスト**。送信の検証で止めたときに日付の欄へ focus を移すことは、happy-dom では、日付の欄(contenteditable)の selection の扱いで event の再帰が起き、テストのログが崩れるので、テストで確かめない。focus 自体は移るので、ほかの欄はテストで確かめ、日付の欄は Storybook で見る。
 - **年 `0000` の日付**。contract が受け付ける年 `0000` は、日付の入力欄では扱わない(ユーザーが決めた)。React Aria Components が日付に使う `CalendarDate` で扱うには、別の入力表現を決める必要がある。

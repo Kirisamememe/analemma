@@ -134,6 +134,11 @@ const CASES: readonly {
     target: () => screen.getByRole("button", { name: /季節/v }),
   },
   {
+    kind: "日付の最初の欄",
+    empty: { date: null },
+    target: () => screen.getByRole("spinbutton", { name: /month.*公開日/v }),
+  },
+  {
     kind: "Checkbox",
     empty: { agreed: false },
     target: () => screen.getByRole("checkbox", { name: "同意する" }),

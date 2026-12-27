@@ -1,14 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  mock,
-  spyOn,
-  test,
-} from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 import { createRef } from "react";
 
 import { Form } from "@analemma/ui/primitives/form";
@@ -101,20 +93,6 @@ describe("DateField", () => {
 });
 
 describe("日付の未完の検証", () => {
-  beforeEach(() => {
-    const selection = window.getSelection();
-
-    if (selection === null) {
-      throw new Error("Selection を取得できませんでした。");
-    }
-
-    spyOn(selection, "collapse").mockImplementation(() => undefined);
-  });
-
-  afterEach(() => {
-    mock.restore();
-  });
-
   test("一部を消した日付は送れず、補うと送れること", async () => {
     const values: (FormDataEntryValue | null)[] = [];
     const user = userEvent.setup();
