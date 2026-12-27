@@ -47,7 +47,7 @@
 
 ここにあるのは、npm で公開する手順を決めるまでの仮の形。`bin` の名前、型の配り方(型も1つのファイルにまとめるか、contract も公開するか)、CLI の文言の言語は、npm で公開する手順と一緒に、ユーザーと決める(直下の `AGENTS.md` の「まだ決めていないこと」)。
 
-- `package.json` の `exports`・`bin`・`files` を、`dist/` に書き出したものに向ける。リポジトリの中で client を import するワークスペースは無いので、`dist/` に向けても困らない。
+- `package.json` の `exports`・`bin`・`files` を、`dist/` に書き出したものに向ける。リポジトリの中で client を import するのは Storybook のアプリだけで、そこでは `tsconfig.json` の `paths` でソースに向けるので(`apps/storybook/DECISIONS.md`)、`dist/` に向けても困らない。
 - JS は Bun で bundle する(SDK と CLI を別々に)。`zod` と `@orpc/*` は external にし(bundle に含めず)、contract は bundle に含める。Node は、拡張子の無い相対 import と、`node_modules` の中の TypeScript を読めないため。CLI には、ビルドのときに shebang を足す(ソースに書くと、単独の行のコメントとして lint に止められる)。
 - 型(`.d.ts`)は `tsc`(`tsconfig.build.json`)で書き出す。型は `@analemma/contract` を参照するので、client を公開するには、contract も公開する必要がある。contract も `bun pm pack` で固められ、型を build した `.d.ts` で出す(`packages/contract/DECISIONS.md`)。
 - build は、先に contract の build を流し、contract の `.d.ts` も作り直す。このフォルダをつないで使う公開サイトの tsc は、client の `.d.ts` から contract の `.d.ts` を読むので、client だけを作り直すと、contract の型が古いまま残る。

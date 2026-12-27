@@ -72,6 +72,7 @@ import * as routesLoginPage from "../routes/auth/login-page.stories";
 import * as routesDeployTokensPage from "../routes/deploy-tokens/deploy-tokens-page.stories";
 import * as routesImagesPage from "../routes/images/images-page.stories";
 import * as routesImageViewerPage from "../routes/images/viewer/image-viewer-page.stories";
+import * as routesArticleListEditor from "../routes/page-modules/article-list-editor.stories";
 import * as routesPageModuleEditor from "../routes/page-modules/page-module-editor.stories";
 import * as routesPageModulesPage from "../routes/page-modules/page-modules-page.stories";
 import * as routesSecurityPage from "../routes/security-page.stories";
@@ -192,6 +193,7 @@ const MODULES = {
   "routes/auth/login-page.stories.ts": routesLoginPage,
   "routes/security-page.stories.ts": routesSecurityPage,
   "routes/deploy-tokens/deploy-tokens-page.stories.ts": routesDeployTokensPage,
+  "routes/page-modules/article-list-editor.stories.ts": routesArticleListEditor,
   "routes/page-modules/page-module-editor.stories.ts": routesPageModuleEditor,
   "routes/page-modules/page-modules-page.stories.ts": routesPageModulesPage,
   "routes/images/viewer/image-viewer-page.stories.ts": routesImageViewerPage,

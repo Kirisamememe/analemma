@@ -32,7 +32,7 @@ export const useEditorForm = ({
   kind,
   page,
   onSaved,
-}: PageModuleEditorProps) => {
+}: Pick<PageModuleEditorProps, "kind" | "page" | "onSaved">) => {
   const t = useTranslate();
   const { api } = useAppContext();
 

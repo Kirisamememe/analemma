@@ -29,8 +29,32 @@ export const en = {
     "The content fields come from the kind definition. Check your connection, then try again.",
   "pageModuleEditor.slug": "Slug",
   "pageModuleEditor.title": "Title",
+  "pageModuleEditor.collection.action": "{{action}} ({{target}})",
+  "pageModuleEditor.collection.choose": "Choose an article list",
+  "pageModuleEditor.collection.replace": "Replace",
+  "pageModuleEditor.collection.remove": "Remove",
+  "pageModuleEditor.collection.chooseAgain": "Choose again",
+  "pageModuleEditor.collection.description":
+    "Sends published articles with a pinned tag to the public site, newest first",
+  "pageModuleEditor.collection.sends":
+    "Articles sent to the public site, newest first: {{count}}",
   "pageModuleEditor.collection.rest": "{{count}} more",
   "pageModuleEditor.collection.empty": "No published articles yet",
+  "pageModuleEditor.collection.emptyNote":
+    "Articles tagged “{{name}}” appear here once published",
+  "pageModuleEditor.collection.tagsFailed": "Could not load pinned tags",
+  "pageModuleEditor.collection.tagsFailedNote":
+    "Saving now keeps the list you chose",
+  "pageModuleEditor.collection.articlesFailedNote":
+    "Your chosen list is unchanged. The public site still receives it",
+  "pageModuleEditor.collection.noPinnedTags": "No pinned tags yet",
+  "pageModuleEditor.collection.noPinnedTagsNote":
+    "Pin a tag to choose its article list here",
+  "pageModuleEditor.collection.unpinned":
+    "“{{name}}” is no longer pinned. No articles are sent until you choose again.",
+  "pageModuleEditor.collection.missingName": "Deleted tag",
+  "pageModuleEditor.collection.missing":
+    "The pinned tag you chose no longer exists. No articles are sent until you choose again.",
   "pageModuleEditor.guide.slug":
     "Use lowercase letters and digits, with single hyphens between words.",
   "pageModuleEditor.invalidSlug":

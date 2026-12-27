@@ -8,6 +8,8 @@ export type PageModuleEditorProps = {
   kind: ApiOutputs["admin"]["kinds"]["get"];
   /** 保存できたときに呼ぶ関数。 */
   onSaved: (page: Page) => void;
+  /** 固定タグを管理する画面の行き先。 */
+  manageTagsHref: string;
   /** 種類を選んで開いたか(focus の行き先が無ければ slug に移す)。 */
   picked?: boolean | undefined;
 } & (

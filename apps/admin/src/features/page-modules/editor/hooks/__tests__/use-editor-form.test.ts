@@ -24,7 +24,6 @@ const renderEditorForm = async (target: PageModuleEditorProps["page"]) => {
               kind,
               page: target,
               onSaved: () => undefined,
-              onDeleted: () => undefined,
             },
       ),
     { wrapper: withAppProviders(app) },

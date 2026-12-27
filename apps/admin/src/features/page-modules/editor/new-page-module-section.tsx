@@ -22,6 +22,8 @@ type Props = {
   name: string;
   /** この画面で種類を選んだか。 */
   picked: boolean;
+  /** 固定タグを管理する画面の行き先。 */
+  manageTagsHref: string;
   /** 種類を選び直すときに呼ぶ関数。 */
   onChooseAgain: () => void;
   /** 保存できたときに呼ぶ関数。 */
@@ -32,6 +34,7 @@ type Props = {
 export const NewPageModuleSection = ({
   name,
   picked,
+  manageTagsHref,
   onChooseAgain,
   onSaved,
 }: Props): ReactNode => {
@@ -81,6 +84,7 @@ export const NewPageModuleSection = ({
       <PageModuleEditor
         key={name}
         kind={kind.kind}
+        manageTagsHref={manageTagsHref}
         picked={picked}
         onSaved={onSaved}
       />
