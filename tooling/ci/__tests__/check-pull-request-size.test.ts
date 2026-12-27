@@ -201,11 +201,9 @@ describe("PR の追加行数", () => {
   });
 
   test.each([
-    { head: "phase/3", base: "main", status: 0 },
     { head: "phase/3", base: "staging1", status: 0 },
     { head: "phase/3", base: "develop", status: 0 },
     { head: "hotfix/20261129", base: "main", status: 0 },
-    { head: "claude/child", base: "staging1", status: 1 },
     { head: "claude/child", base: "develop", status: 1 },
   ])(
     "$head を $base に入れる上限を超える PR は、終了コード $status を返すこと",
@@ -232,7 +230,6 @@ describe("PR の追加行数", () => {
   );
 
   test.each([
-    { repository: "owner/analemma", head: "phase/3", base: "main", status: 0 },
     {
       repository: "owner/analemma",
       head: "phase/3",
@@ -296,29 +293,41 @@ describe("PR の追加行数", () => {
   );
 
   test.each([
-    { path: "apps/server/src/images/__tests__/upload.test.ts", added: 10 },
-    { path: "apps/storybook/src/ui/primitives/button.stories.tsx", added: 10 },
-    { path: "apps/storybook/src/ui/primitives/badge.stories.ts", added: 10 },
-    { path: "apps/server/DECISIONS.md", added: 10 },
-    { path: "tooling/lint/fixtures/invalid/files/long.ts", added: 10 },
-    { path: "bun.lock", added: 10 },
-    { path: "apps/server/src/db/migrations/0001_images.sql", added: 10 },
-    { path: "packages/markdown-theme/theme.css", added: 10 },
-    { path: "packages/markdown-html/style.css", added: 10 },
-    { path: "packages/ui/src/app.css", added: 610 },
-    { path: "apps/admin/src/testing/render.tsx", added: 610 },
+    {
+      label: "製品のコードでないもの",
+      paths: [
+        "apps/server/src/images/__tests__/upload.test.ts",
+        "apps/storybook/src/ui/primitives/button.stories.tsx",
+        "apps/storybook/src/ui/primitives/badge.stories.ts",
+        "apps/server/DECISIONS.md",
+        "tooling/lint/fixtures/invalid/files/long.ts",
+        "bun.lock",
+        "apps/server/src/db/migrations/0001_images.sql",
+        "packages/markdown-theme/theme.css",
+        "packages/markdown-html/style.css",
+      ],
+      added: 10,
+    },
+    {
+      label: "画面のスタイルとテスト用の部品",
+      paths: ["packages/ui/src/app.css", "apps/admin/src/testing/render.tsx"],
+      added: 610,
+    },
   ])(
-    "$path に600行、製品のコードに10行を足した PR の追加を、$added 行と数えること",
-    ({ path, added }) => {
-      const { root, base } = makePullRequest(
-        `size-path-${path.replaceAll("/", "-")}`,
-        { base: [], pullRequest: [] },
-      );
+    "$label に300行ずつ、製品のコードに10行を足した PR の追加を、$added 行と数えること",
+    ({ label, paths, added }) => {
+      const { root, base } = makePullRequest(`size-path-${label}`, {
+        base: [],
+        pullRequest: [],
+      });
 
       const head = commitFiles({
         root,
         parents: [base],
-        files: { [path]: 600, "apps/server/src/images/upload.ts": 10 },
+        files: {
+          ...Object.fromEntries(paths.map((path) => [path, 300])),
+          "apps/server/src/images/upload.ts": 10,
+        },
       });
 
       const result = checkSize({

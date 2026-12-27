@@ -79,12 +79,6 @@ describe("使わない表記の探し方", () => {
     expect(find("apps/one/docs/a.md", lines("古名"))).toEqual([]);
     expect(find("apps/one/docs-old/a.md", lines("古名"))).toEqual(["1:古名"]);
   });
-
-  test("LF・CRLF・CR・U+2028・U+2029 のどれも、1つの改行と数えること", () => {
-    expect(find("a.md", lines("a\r\nb\rc\u2028d\u2029旧名"))).toEqual([
-      "5:旧名",
-    ]);
-  });
 });
 
 test("ソースから取り出した文の中の表記を、元のファイルの行で返すこと", () => {

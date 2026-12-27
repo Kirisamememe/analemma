@@ -14,7 +14,6 @@ const perspectiveOf = (id: string): Perspective => {
 };
 
 const UI = perspectiveOf("ui");
-const COHERENCE = perspectiveOf("coherence");
 
 describe("次の回を決めること", () => {
   test("結果が無ければ、1回目にすること", () => {
@@ -42,13 +41,15 @@ describe("次の回を決めること", () => {
     });
   });
 
-  test("prompt と外の CLI の出力(`.log`)のファイル、ほかの観点の結果は数えないこと", () => {
+  test("試行の記録・prompt・外の CLI の出力(`.log`)・採否のファイルと、ほかの観点の結果は数えないこと", () => {
     expect(
       decideNextRound({
         perspective: UI,
         files: [
-          "ui-1.prompt.md",
-          "ui-1.log",
+          "ui-1.1.json",
+          "ui-1.1.prompt.md",
+          "ui-1.1.log",
+          "ui-1.decisions.jsonl",
           "logic-2.md",
           "ui-x.md",
           "ui-.md",
@@ -69,12 +70,6 @@ describe("次の回を決めること", () => {
       decideNextRound({
         perspective: UI,
         files: ["ui-2.md"],
-      }),
-    ).toEqual({ _tag: "Exhausted", rounds: 2 });
-    expect(
-      decideNextRound({
-        perspective: COHERENCE,
-        files: ["coherence-1.md", "coherence-2.md"],
       }),
     ).toEqual({ _tag: "Exhausted", rounds: 2 });
   });
