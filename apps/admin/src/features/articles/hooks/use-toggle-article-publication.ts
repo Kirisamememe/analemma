@@ -7,9 +7,9 @@ import {
   type PublicationResult,
   unpublishArticle,
 } from "@/features/articles/queries/article-actions";
+import { updateArticleLists } from "@/features/articles/queries/article-list-changes";
 import { useTranslate } from "@/i18n/use-translate";
 import { ARTICLE_LISTS_KEY } from "@/queries/article-list-keys";
-import { updateArticleLists } from "@/queries/articles-query";
 
 const DONE = {
   Published: "articles.publishDone",

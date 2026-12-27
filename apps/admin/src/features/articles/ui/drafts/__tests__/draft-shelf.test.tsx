@@ -151,7 +151,6 @@ describe("DraftShelf", () => {
     expect(articleTitles()).toEqual(["二台のカメラ", "初雪"]);
     expect(articleCalls(calls)).toEqual([
       "admin/articles/list",
-      "admin/articles/list",
       "admin/articles/unpublish",
     ]);
   });

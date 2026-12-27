@@ -14,7 +14,10 @@ import {
 } from "@/features/articles/queries/article-query";
 import { articleBackup } from "@/features/articles/saving/article-backup";
 import { openLocalDatabase } from "@/local-store/local-database";
-import { ALL_ARTICLES_KEY } from "@/queries/article-list-keys";
+import {
+  ALL_ARTICLES_KEY,
+  LISTED_ARTICLES_KEY,
+} from "@/queries/article-list-keys";
 import { loadAllArticles } from "@/queries/articles-query";
 import { createTestApp } from "@/testing/create-test-app";
 import {
@@ -142,6 +145,31 @@ describe("useArticleSession", () => {
           drafts.data.drafts.map((draft) => draft.title),
       ).toEqual([EDITED.title]);
     });
+  });
+
+  test("下書きの書きかけも保存も、残してある、下書きを含まない一覧を捨てず、取り直さない", async () => {
+    const { app, result, save } = await setUp({
+      title: "下書き",
+      datetime: "2026-12-01T00:00:00Z",
+    });
+
+    await waitFor(() => {
+      expect(result.current.drafts._tag).toBe("Loaded");
+    });
+
+    const listed = { articles: [], drafts: [] };
+
+    app.queryClient.setQueryData(LISTED_ARTICLES_KEY, listed);
+    await save();
+    await waitFor(() => {
+      expect(app.queryClient.isFetching()).toBe(0);
+    });
+
+    expect(app.queryClient.getQueryState(LISTED_ARTICLES_KEY)).toMatchObject({
+      isInvalidated: false,
+      dataUpdateCount: 1,
+    });
+    expect(app.queryClient.getQueryData(LISTED_ARTICLES_KEY)).toBe(listed);
   });
 
   test("保存を待つ間に編集を閉じたら、保存が終わるまで下書きの一覧を読まず、残す一覧も新しくする", async () => {

@@ -3,9 +3,13 @@ import { useToast } from "@analemma/ui/primitives/overlays";
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { unpublishArticle } from "@/features/articles/queries/article-actions";
+import { moveDraftToArticles } from "@/features/articles/queries/article-list-changes";
 import { useTranslate } from "@/i18n/use-translate";
-import { ARTICLE_LISTS_KEY } from "@/queries/article-list-keys";
-import { dropDraft, updateArticleLists } from "@/queries/articles-query";
+import {
+  ALL_ARTICLES_KEY,
+  ARTICLE_LISTS_KEY,
+  LISTED_ARTICLES_KEY,
+} from "@/queries/article-list-keys";
 
 type Options = {
   /** 非公開として保存する下書きの ID。 */
@@ -14,7 +18,7 @@ type Options = {
   readonly title: string;
 };
 
-/** 下書きを非公開の記事として保存し、下書きの棚から外して、記事の一覧を取り直す。 */
+/** 下書きを非公開の記事として保存し、取得済みの一覧で下書きから記事に移す。 */
 export const useSaveDraftUnpublished = ({ id, title }: Options) => {
   const t = useTranslate();
   const toast = useToast();
@@ -24,8 +28,8 @@ export const useSaveDraftUnpublished = ({ id, title }: Options) => {
 
   const saving = useApiMutation({
     send: () => unpublishArticle(api, id),
-    onSuccess: async ({ _tag }) => {
-      if (_tag === "NotFound") {
+    onSuccess: async (result) => {
+      if (result._tag === "NotFound") {
         await cache.refresh(ARTICLE_LISTS_KEY);
         toast.show({
           id: failureToastId,
@@ -36,8 +40,8 @@ export const useSaveDraftUnpublished = ({ id, title }: Options) => {
         return;
       }
 
-      await updateArticleLists(cache, dropDraft(id)); // 先に外し、取り直した一覧でも残りの下書きの参照を保つ
-      await cache.refresh(ARTICLE_LISTS_KEY);
+      await cache.update(ALL_ARTICLES_KEY, moveDraftToArticles(result.article));
+      void cache.refresh(LISTED_ARTICLES_KEY); // 下書きを含まない一覧は、カバーを持つ下書きが無いので取り直す
       toast.show({
         tone: "success",
         message: t("articles.savedUnpublished", { title }),

@@ -36,7 +36,7 @@ const setUp = async (routes: FakeRoutes) => {
 };
 
 describe("useSaveDraftUnpublished", () => {
-  test("保存に成功したら、一覧を1回だけ取り直して対象を下書きから記事に移し、残りの下書きの参照を保つ", async () => {
+  test("保存に成功したら、取り直さずに対象を下書きから記事に移し、残りの下書きの参照を保つ", async () => {
     const server = createArticleRoutes({
       articles: [
         { title: "First", datetime: "2026-12-03T01:00:00Z" },
@@ -82,12 +82,15 @@ describe("useSaveDraftUnpublished", () => {
         ]);
       }
     });
+    expect(result.current.lists.data.articles).toMatchObject([
+      { id: target.id, status: "unpublished", cover: target.cover },
+    ]);
 
     expect(result.current.lists.data.drafts[0]).toBe(first);
     expect(result.current.lists.data.drafts[1]).toBe(last);
     expect(
       app.calls.filter((path) => path === "admin/articles/list"),
-    ).toHaveLength(2);
+    ).toHaveLength(1);
   });
 
   test("もう無い下書きのときは、一覧を取り直す", async () => {

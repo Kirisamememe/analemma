@@ -63,8 +63,8 @@ test("付け外しの後に、タグの一覧と、記事と下書きの一覧�
 
   const keys = [
     ["admin", "tags", "list"],
-    ["admin", "articles", "list"],
-    ["admin", "articles", "drafts"],
+    ["admin", "articles", "list", "all"],
+    ["admin", "articles", "list", "listed"],
     ["admin", "articles", "detail", "1"],
   ];
 
@@ -88,5 +88,9 @@ test("付け外しの後に、タグの一覧と、記事と下書きの一覧�
   loads.length = 0;
   await refreshArticleTags(result.current);
 
-  expect(loads.toSorted()).toEqual(["admin/articles/list", "admin/tags/list"]);
+  expect(loads.toSorted()).toEqual([
+    "admin/articles/list/all",
+    "admin/articles/list/listed",
+    "admin/tags/list",
+  ]);
 });

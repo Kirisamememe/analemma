@@ -3,14 +3,17 @@ import { useToast } from "@analemma/ui/primitives/overlays";
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { deleteArticle } from "@/features/articles/queries/article-actions";
-import { ARTICLE_BACKUPS } from "@/features/articles/saving/article-backup";
-import { useTranslate } from "@/i18n/use-translate";
-import { ARTICLE_LISTS_KEY } from "@/queries/article-list-keys";
 import {
-  type ArticleLists,
+  dropArticle,
   dropDraft,
   updateArticleLists,
-} from "@/queries/articles-query";
+} from "@/features/articles/queries/article-list-changes";
+import { ARTICLE_BACKUPS } from "@/features/articles/saving/article-backup";
+import { useTranslate } from "@/i18n/use-translate";
+import {
+  ALL_ARTICLES_KEY,
+  ARTICLE_LISTS_KEY,
+} from "@/queries/article-list-keys";
 
 /** 削除してよいか確かめる、記事か下書き。 */
 export type ArticleDeletion = {
@@ -21,13 +24,6 @@ export type ArticleDeletion = {
   /** 公開状態(載っている一覧も、これで決まる)。 */
   readonly status: "draft" | "unpublished" | "published";
 };
-
-const dropArticle =
-  (id: string) =>
-  (lists: ArticleLists): ArticleLists => ({
-    ...lists,
-    articles: lists.articles.filter((article) => article.id !== id),
-  });
 
 type Options = {
   /** 削除する記事か下書き。 */
@@ -64,10 +60,10 @@ export const useDeleteArticle = ({ deletion, isOpen, onClose }: Options) => {
         return;
       }
 
-      await updateArticleLists(
-        cache,
-        status === "draft" ? dropDraft(id) : dropArticle(id),
-      );
+      await (status === "draft"
+        ? cache.update(ALL_ARTICLES_KEY, dropDraft(id))
+        : updateArticleLists(cache, dropArticle(id)));
+
       toast.show({
         tone: "success",
         message: t("articles.deleted", { title }),
