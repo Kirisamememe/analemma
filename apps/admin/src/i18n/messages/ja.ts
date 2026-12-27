@@ -108,7 +108,7 @@ export const ja = {
   "pageModuleEditor.guide.url": "http:// か https:// で始まる URL を入力します",
   "pageModuleEditor.unboundIssue": "({{path}}:{{message}})",
   "pageModuleEditor.newDescription":
-    "種類を選び、slug・タイトル・中身を入力します。",
+    "種類を選び、slug・タイトル・中身を入力します",
   "pageModuleEditor.kindOf": "種類:{{kind}}",
   "pageModuleEditor.editReady": "編集フォームを表示しました。",
   "pageModuleEditor.formReady": "作成フォームを表示しました。",

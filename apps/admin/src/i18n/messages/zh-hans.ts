@@ -100,7 +100,7 @@ export const zhHans = {
   "pageModuleEditor.leave": "放弃更改",
   "pageModuleEditor.guide.url": "请输入以 http:// 或 https:// 开头的 URL",
   "pageModuleEditor.unboundIssue": "（{{path}}：{{message}}）",
-  "pageModuleEditor.newDescription": "选择类型后，输入 slug、标题和内容。",
+  "pageModuleEditor.newDescription": "选择类型后，输入 slug、标题和内容",
   "pageModuleEditor.kindOf": "类型：{{kind}}",
   "pageModuleEditor.editReady": "编辑表单已就绪。",
   "pageModuleEditor.formReady": "新建页面模块表单已就绪。",
