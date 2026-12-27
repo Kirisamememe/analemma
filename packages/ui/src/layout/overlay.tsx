@@ -8,10 +8,7 @@ const overlay = tv({
   variants: {
     placement: {
       fill: "inset-0",
-      top: "inset-x-0 top-0",
       bottom: "inset-x-0 bottom-0",
-      start: "inset-y-0 inset-s-0",
-      end: "inset-y-0 inset-e-0",
       "top-inset": "inset-x-2 top-2",
       "top-end": "inset-e-2 top-2",
     },
@@ -38,14 +35,7 @@ type OverlayElement =
 /** 親の大きさに影響させず重ねる層に渡す値。 */
 type Props = OverlayElement & {
   /** 親のどの位置に重ねるか。 */
-  placement?:
-    | "fill"
-    | "top"
-    | "bottom"
-    | "start"
-    | "end"
-    | "top-inset"
-    | "top-end";
+  placement?: "fill" | "bottom" | "top-inset" | "top-end";
   /** 重ねた中身の揃え方。 */
   align?: "center" | undefined;
   /** 要素の ID。 */
