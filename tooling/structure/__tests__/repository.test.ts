@@ -18,13 +18,13 @@ import {
   findStrayStoryFiles,
 } from "../directories";
 import { readGlossary } from "../glossary";
-import { findBannedTerms } from "../glossary-search";
+import { findBannedTerms, searchFile } from "../glossary-search";
 import { FEATURE_ROOTS, findFeatureCycles } from "../imports/feature-cycles";
 import { findOutwardImports } from "../imports/self-contained-imports";
 import { findTestOnlyImports } from "../imports/test-only-imports";
 import { loadPrivateNames } from "../private-name-list";
 import { findPrivateNames } from "../private-names";
-import { extractProse, hasProse } from "../prose";
+import { hasProse } from "../prose";
 import {
   HARD_LIMIT,
   LONG_FILES,
@@ -317,22 +317,23 @@ test("用語集の表を読めて、探す範囲と除く範囲のフォルダ�
 });
 
 test("文書・コメント・文字列に、用語集で使わない表記が無いこと", () => {
-  const extracted = paths
+  const searched = paths
     .filter((path) => path !== GLOSSARY && hasProse(path))
     .map((path) => ({
       path,
-      file: extractProse({
+      result: searchFile({
+        glossary,
         path,
         text: readFileSync(join(repoRoot, path), "utf8"),
       }),
     }));
 
-  const unreadable = extracted.flatMap(({ file, path }) =>
-    file.errors.map((error) => `${path}: ${error}`),
+  const unreadable = searched.flatMap(({ path, result }) =>
+    result.errors.map((error) => `${path}: ${error}`),
   );
 
-  const findings = extracted.flatMap(({ file, path }) =>
-    findBannedTerms({ glossary, path, prose: file.prose }).map(
+  const findings = searched.flatMap(({ path, result }) =>
+    result.findings.map(
       ({ line, replacement, term }) =>
         `${path}:${String(line)}: 「${term}」→ ${replacement}`,
     ),
