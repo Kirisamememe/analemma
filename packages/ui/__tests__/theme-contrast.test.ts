@@ -194,9 +194,11 @@ const FILLS = TEXTS_ON_FILLS.flatMap((text) => {
 });
 
 describe("theme.css の色の定義", () => {
-  test("役割の色とパレットの色は、forced-colors の外では1か所だけで定義する", () => {
+  test("役割の色とパレットの色と縁の色は、forced-colors の外では1か所だけで定義する", () => {
     expect(
-      [...colors, ...palette].filter(([, values]) => values.length !== 1),
+      [...colors, ...palette, ...edges].filter(
+        ([, values]) => values.length !== 1,
+      ),
     ).toEqual([]);
   });
 
