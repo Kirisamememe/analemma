@@ -169,7 +169,7 @@ test("種類の一覧を取り直せなかったときだけ、前の種類を�
   expect(screen.queryByText(REFRESH_FAILURE)).toBeNull();
 });
 
-test("一覧を読み込めないときは知らせを重ねず、読み込めた後に、取り直せなかった種類をやり直せる", async () => {
+test("一覧を読み込めないときは知らせを重ねず、1回の操作で、取り直せなかった種類もまとめてやり直す", async () => {
   const server = createPageModuleRoutes({ kinds: [kind], pageModules: [page] });
 
   const { queryClient } = renderApp({
@@ -192,9 +192,8 @@ test("一覧を読み込めないときは知らせを重ねず、読み込め�
 
   await userEvent.click(button("もう一度試す"));
   await findCardLink();
-  await screen.findByText(REFRESH_FAILURE);
-  await userEvent.click(screen.getByText("もう一度試す"));
   await waitFor(() => {
-    expect(screen.queryByText(REFRESH_FAILURE)).toBeNull();
+    expect(queryClient.isFetching()).toBe(0);
   });
+  expect(screen.queryByText(REFRESH_FAILURE)).toBeNull();
 });

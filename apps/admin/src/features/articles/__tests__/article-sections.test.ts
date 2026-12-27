@@ -315,7 +315,7 @@ test("記事を待つ間は帯の操作を出さず、タグが後から届く�
   expect(screen.getByRole("group", { name: "並べ替え" })).toBeDefined();
 });
 
-test("記事とタグの取得に失敗したら、それぞれの再試行で復帰できる", async () => {
+test("記事もタグも読み込めなかったら、記事の知らせだけを出し、1回の操作で両方を取り直す", async () => {
   const user = userEvent.setup();
   const base = createServer().routes;
   let failArticles = true;
@@ -346,13 +346,14 @@ test("記事とタグの取得に失敗したら、それぞれの再試行で�
 
   queryClient.setDefaultOptions({ queries: { retry: false } });
 
-  await screen.findByText("タグを読み込めませんでした");
   await screen.findByRole("heading", { name: "記事を読み込めませんでした" });
+  await waitFor(() => {
+    expect(queryClient.isFetching()).toBe(0);
+  });
+  expect(screen.getAllByRole("alert")).toHaveLength(1);
   expectNoBand();
 
-  for (const retry of screen.getAllByRole("button", { name: "もう一度試す" })) {
-    await user.click(retry);
-  }
+  await user.click(screen.getByRole("button", { name: "もう一度試す" }));
 
   await screen.findByRole("link", { name: "Idea" });
   await screen.findByRole("link", { name: "Winter" });
@@ -387,7 +388,7 @@ test("記事が0件で未絞り込みのときは、タグ欄も絞り込み・�
   expect(screen.queryByRole("group", { name: "並べ替え" })).toBeNull();
 });
 
-test("記事を待つ間にタグを読み込めなかったら、記事を待たずに知らせ、記事が届いたら同じ知らせの下に条件の行を出す", async () => {
+test("記事を待つ間にタグを読み込めなくても、記事が届くまでは知らせず、届いたら条件の行と一緒に知らせる", async () => {
   const base = createServer().routes;
   const gate = Promise.withResolvers<undefined>();
 
@@ -405,12 +406,15 @@ test("記事を待つ間にタグを読み込めなかったら、記事を待�
   });
 
   queryClient.setDefaultOptions({ queries: { retry: false } });
-  const notice = await screen.findByText("タグを読み込めませんでした");
+  await waitFor(() => {
+    expect(queryClient.getQueryState(tagsQueryKey())?.status).toBe("error");
+  });
   await screen.findByText("読み込んでいます");
+  expect(screen.queryByText("タグを読み込めませんでした")).toBeNull();
   expectNoBand();
   gate.resolve(undefined);
   await screen.findByRole("button", { name: /^絞り込みの条件/v });
-  expect(screen.getByText("タグを読み込めませんでした")).toBe(notice);
+  expect(screen.getByText("タグを読み込めませんでした")).toBeDefined();
 });
 
 test("記事が0件でタグだけを読み込めないときは、知らせだけを出し、絞り込み・並び順の欄は出さない", async () => {

@@ -21,9 +21,9 @@ import { useAppContext } from "@/api/app-context";
 import { useApiInfiniteQuery } from "@/api/server-state/use-api-infinite-query";
 import { ImageRows } from "@/components/images/ui/image-rows";
 import { ImageRowsPlaceholder } from "@/components/images/ui/image-rows-placeholder";
+import { ListErrorState } from "@/components/states/list-error-state";
 import { RefreshFailureNotice } from "@/components/states/refresh-failure-notice";
 import { EmptyState } from "@/components/states/ui/empty-state";
-import { ErrorState } from "@/components/states/ui/error-state";
 import { useTranslate } from "@/i18n/use-translate";
 import { IMAGE_LIST_KEYS } from "@/queries/image-list-keys";
 import {
@@ -95,12 +95,14 @@ export const ImagesSection = ({
 
   if (!listReady && query._tag !== "Loading") setListReady(true);
 
+  const list = query._tag === "Failed" ? "failed" : "ready";
+
   const band = filter && (
     <ImageFilters
       all={filter.all}
       options={options ?? NO_OPTIONS}
       scope={scope}
-      listReady={listReady}
+      list={listReady ? list : "waiting"}
       onChange={filter.onChange}
       onClear={filter.onClear}
     />
@@ -119,13 +121,7 @@ export const ImagesSection = ({
     return (
       <VStack gap={4} ref={rootRef}>
         {band}
-        <ErrorState
-          isRetrying={query.isRetrying}
-          layout="inline"
-          level={2}
-          onRetry={query.retry}
-          title={t("images.loadFailed")}
-        />
+        <ListErrorState keys={QUERY_KEYS} title={t("images.loadFailed")} />
       </VStack>
     );
   }

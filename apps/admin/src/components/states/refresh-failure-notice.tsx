@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { useRefreshFailure } from "@/api/server-state/use-refresh-failure";
+import { useQueryFailure } from "@/api/server-state/use-query-failure";
 import { RefreshNotice } from "@/components/states/ui/refresh-notice";
 
 type Props = {
@@ -10,7 +10,7 @@ type Props = {
 
 /** 画面の取得のどれかを取り直せなかったときだけ、まとめて1つの知らせを出す。 */
 export const RefreshFailureNotice = ({ keys }: Props): ReactNode => {
-  const failure = useRefreshFailure(keys);
+  const failure = useQueryFailure({ keys, scope: "refresh" });
 
   return (
     failure && (

@@ -15,7 +15,9 @@ import { ArticleList } from "./ui/article-list";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
-import { QueryContent } from "@/components/query-content";
+import { ListErrorState } from "@/components/states/list-error-state";
+import { LoadingState } from "@/components/states/ui/loading-state";
+import { ARTICLE_PAGE_KEYS } from "@/features/articles/queries/article-page-keys";
 import { useTranslate } from "@/i18n/use-translate";
 import { ALL_ARTICLES_KEY } from "@/queries/article-list-keys";
 import { type ArticleSummary, loadAllArticles } from "@/queries/articles-query";
@@ -82,24 +84,26 @@ export const ArticleListSection = ({
         onChange={onChange}
         onClear={showAll}
       />
-      <QueryContent
-        query={articles}
-        loading="list"
-        failedTitle={t("articles.loadFailed")}
-        level={2}
-      >
-        {() => (
-          <ArticleList
-            articles={rows}
-            filtered={isArticleFiltered(options)}
-            hrefOf={hrefOf}
-            order={options.order ?? "written"}
-            pinnedTagIds={pinnedTagIds}
-            onDelete={askDelete}
-            onShowAll={showAll}
-          />
-        )}
-      </QueryContent>
+      {articles._tag === "Loading" && (
+        <LoadingState label={t("ui.loading")} layout="list" />
+      )}
+      {articles._tag === "Failed" && (
+        <ListErrorState
+          keys={ARTICLE_PAGE_KEYS}
+          title={t("articles.loadFailed")}
+        />
+      )}
+      {articles._tag === "Loaded" && (
+        <ArticleList
+          articles={rows}
+          filtered={isArticleFiltered(options)}
+          hrefOf={hrefOf}
+          order={options.order ?? "written"}
+          pinnedTagIds={pinnedTagIds}
+          onDelete={askDelete}
+          onShowAll={showAll}
+        />
+      )}
       {deletion !== undefined && (
         <DeleteArticleDialog
           deletion={deletion}

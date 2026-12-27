@@ -182,6 +182,16 @@ export const LoadFailed: Story = {
   },
 };
 
+/** 記事と下書きも、タグも読み込めない画面。 */
+export const EverythingFailed: Story = {
+  args: {
+    createRoutes: routesWith([], {
+      "admin/articles/list": () => failedReply(),
+      "admin/tags/list": () => failedReply(),
+    }),
+  },
+};
+
 export const TagsFailed: Story = {
   args: {
     createRoutes: routesWith([...DRAFTS, ...ARTICLES], {

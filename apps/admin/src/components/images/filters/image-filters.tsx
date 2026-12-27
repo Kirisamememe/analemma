@@ -5,6 +5,7 @@ import {
   availableImageCounts,
   type CountedImages,
 } from "./logic/available-image-counts";
+import { type FilteredList, filterBandView } from "./logic/filter-band-view";
 import { filterFailure } from "./logic/filter-failure";
 import { isImageFiltered } from "./logic/image-filter";
 
@@ -43,15 +44,15 @@ type Props = ImageFilterActions & {
   options: ImageListOptions;
   /** 一覧と枚数の対象にする画像の範囲。 */
   scope?: ImageScope;
-  /** 絞り込む一覧が、最初の結果を出したか。 */
-  listReady: boolean;
+  /** 絞り込む一覧の状態。 */
+  list: FilteredList;
 };
 
 /** 画像一覧のタグ、状態別の枚数と並び順を表示する。 */
 export const ImageFilters = ({
   options,
   scope = WHOLE_LIBRARY,
-  listReady,
+  list,
   onChange,
   onClear,
   all,
@@ -80,16 +81,6 @@ export const ImageFilters = ({
 
   const failure = filterFailure(tags, query);
 
-  const error = failure && (
-    <TagRailError
-      title={t(
-        failure.tags ? "listFilter.tagsFailed" : "imageFilter.countsFailed",
-      )}
-      isRetrying={failure.isRetrying}
-      onRetry={failure.retry}
-    />
-  );
-
   const pickTag = (condition: TagCondition) => {
     onChange((current) => ({
       ...current,
@@ -109,6 +100,7 @@ export const ImageFilters = ({
 
   const total = last?.counts.total;
   const untagged = last?.counts.untagged;
+
   let rail: ReactNode;
 
   if (tags._tag === "Loaded" && total !== undefined && untagged !== undefined) {
@@ -132,20 +124,29 @@ export const ImageFilters = ({
   }
 
   const filtered = isImageFiltered(options);
-  const empty = !filtered && total === 0;
 
-  if (failure === undefined) {
-    if (!listReady || rail === undefined) return <FilterBandSkeleton />;
+  const view = filterBandView({
+    list,
+    tags: tags._tag,
+    hasFailed: failure !== undefined,
+    isCounted: last !== undefined,
+    isEmpty: !filtered && total === 0,
+    hasMultipleTags: multiple,
+  });
 
-    if (empty) return null;
-  }
+  if (view._tag === "Skeleton") return <FilterBandSkeleton />;
 
-  const showFilters =
-    listReady &&
-    last !== undefined &&
-    (multiple ? tags._tag === "Loaded" : !empty);
+  if (view._tag === "Hidden") return null;
 
-  const shownRail = showFilters ? rail : undefined;
+  const error = view.showsFailure && failure && (
+    <TagRailError
+      title={t(
+        failure.tags ? "listFilter.tagsFailed" : "imageFilter.countsFailed",
+      )}
+      isRetrying={failure.isRetrying}
+      onRetry={failure.retry}
+    />
+  );
 
   const { byStatus, pendingStatuses, matchCounts, previousSummary } =
     availableImageCounts(filter, { last, loading: query._tag === "Loading" });
@@ -169,9 +170,9 @@ export const ImageFilters = ({
 
   return (
     <FilterBand>
-      {shownRail ?? error}
-      {showFilters && conditions}
-      {shownRail !== undefined && error}
+      {view.showsRail ? rail : error}
+      {view.showsConditions && conditions}
+      {view.showsRail && error}
     </FilterBand>
   );
 };

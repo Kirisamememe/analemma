@@ -104,3 +104,49 @@ test("セッションが切れたら、離れた後も残していた一覧を�
   });
   expect(queryClient.getQueryData(ALL_ARTICLES_KEY)).toBeUndefined();
 });
+
+test("タグだけが残っていて、記事もタグも読み込めないときは、最新を取得できなかった知らせを重ねず、1回の操作で取り直す", async () => {
+  const { routes } = createArticleRoutes({
+    articles: [
+      { title: "初雪", datetime: "2026-11-28T07:30:00Z", status: "published" },
+    ],
+  });
+
+  const server = { isBroken: false };
+
+  const { queryClient } = renderApp({
+    path: "/tags",
+    routes: {
+      ...routes,
+      [LIST]: () => (server.isBroken ? OFFLINE : routes[LIST]()),
+      "admin/tags/list": () =>
+        server.isBroken ? OFFLINE : routes["admin/tags/list"](),
+    },
+  });
+
+  queryClient.setDefaultOptions({ queries: { retry: false } });
+  await screen.findByRole("button", { name: "タグを追加" });
+  await waitFor(() => {
+    expect(queryClient.isFetching()).toBe(0);
+  });
+  server.isBroken = true;
+  await userEvent.click(
+    within(screen.getByRole("navigation", { name: "メイン" })).getByRole(
+      "link",
+      { name: "記事" },
+    ),
+  );
+  await screen.findByRole("heading", { name: "記事を読み込めませんでした" });
+  await waitFor(() => {
+    expect(queryClient.isFetching()).toBe(0);
+  });
+  expect(screen.queryByText(FAILURE)).toBeNull();
+
+  server.isBroken = false;
+  await userEvent.click(screen.getByRole("button", { name: "もう一度試す" }));
+  await findArticle();
+  await waitFor(() => {
+    expect(queryClient.isFetching()).toBe(0);
+  });
+  expect(screen.queryByText(FAILURE)).toBeNull();
+});
