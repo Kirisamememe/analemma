@@ -43,12 +43,12 @@
 
 ## 色
 
-不透明な色を26個だけ持つ。
+色を26個だけ持ち、`line` のほかは不透明にする。
 
 | 種類                       | 名前                                                                                                                                                                                                                                |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 面                         | `canvas`(画面の地)・`surface`(カード・ダイアログ・入力欄)・`surface-muted`(面の上の控えめな塗り)・`surface-inset`(面の上に一段沈めた下地)・`surface-raised`(その下地の上に一段浮かせた面)・`surface-strong`(どちらの配色でも暗い面) |
-| 文字と線                   | `fg`・`fg-muted`(補足と placeholder)・`line`(線の既定)・`line-strong`(入力を受ける部品の枠)・`focus`                                                                                                                                |
+| 文字と線                   | `fg`・`fg-muted`(補足と placeholder)・`line`(装飾の線)・`line-strong`(機能の線)・`focus`                                                                                                                                            |
 | 塗り                       | `primary`・`on-primary`・`danger-strong`・`on-danger-strong`(取り消せない操作のボタンと失敗の Toast)                                                                                                                                |
 | 強調                       | `accent`(選んでいるものや、目を向けてほしいもの)                                                                                                                                                                                    |
 | 意味                       | `info`・`success`・`warning`・`danger` と、その塗りの上の文字の `on-info`・`on-success`・`on-warning`・`on-danger`                                                                                                                  |
@@ -56,12 +56,12 @@
 
 - `surface-muted` は、面の中に置く内容の下地(トークンの値の欄、中身の無い欄のアイコンの丸、ドラッグしている行など)に使う。light で neutral-100、dark で neutral-800 にする(ユーザーが決めた。dark では `surface` より一段明るい、浮いた下地になる)。この下地の上にも、ほかの面と同じく `fg` と `fg-muted` の文字を載せられる。`fg` は前景(文字・アイコン)の色なので、薄めて面の塗りに使わない(ユーザーが決めた)。
 - `surface-inset` と `surface-raised` は組で使う。`surface-inset` は面の上に一段沈めた下地、`surface-raised` はその上に一段浮かせて載せる面で、切り替えやタブのように、下地の上に選んだものを載せる部品に使う(ユーザーが決めた)。今は、この組を使う画面が無く、色の見本とコントラストのテストだけが読む。light は下地が neutral-100、載せる面が白で、`surface-muted` と `surface` と同じ。dark は下地を `canvas` より暗い neutral-950 に沈め、載せる面を neutral-800 に浮かせる。`surface-muted` と `surface` の組のままだと、dark では載せる面の方が下地より暗く、へこんで見えた。載せる面をもっと明るくすると、その上の件数のバッジ(`fg-muted` の文字と、同じ色の 15% の面)のコントラストが下がる。
-- 透明度付きの色の変数は作らない。薄い色は、部品の中で Tailwind の不透明度の修飾(`bg-danger/10` など)で作る。透明度付きの変数を足していくと、同じような色の変数が増える。
+- 透明度付きの色の変数は、線の `line` のほかに作らない。`line` を半透明にするのは、どの面の上でも、面との濃さの差をそろえるため。薄い色は、部品の中で Tailwind の不透明度の修飾(`bg-danger/10` など)で作る。透明度付きの変数を足していくと、同じような色の変数が増える。
 - 面の色は不透明にする。`surface-strong` は狭い画面の sticky の帯にも使うので、下が透けない。
 - 意味の色の塗りの上の文字は、色ごとの `on-*`(`on-info` など)にする。今の値はどれも同じ(light では白、dark では黒に近い neutral-950)。dark の意味の色は明るく、白い文字では読めないため。色ごとに名前を分けておき、塗りによって文字の色を変えたくなったときに、部品を書き換えずに済むようにする(ユーザーが決めた)。
 - 取り消せない操作(削除・すべてのセッションからのログアウトなど)のボタンと失敗の Toast(どちらも `danger` の tone)は、`danger` と別の塗り `danger-strong`(light で red-600、dark で red-650)に、白い文字 `on-danger-strong` を載せる。dark では、暗い面の上の赤い文字が 4.5:1 に届くには明るい赤(red-400)が要り、塗りの上の白い文字が 4.5:1 に届くには濃い赤が要るので、1つの赤では両立できない。red-400 の塗りに黒い文字では色が薄く見えたので、濃い赤の塗りに白い文字にした(ユーザーが決めた)。赤は、ほかの色となじむよう、彩度を抑えて少し青に寄せる(ユーザーが決めた)。`danger` は、文字・枠・薄い面(`Notice`・`Badge`・入力欄の誤り)の色として残す。名前は `primary` と `on-primary` に合わせる(`on-X` は、`X` の塗りの上に載せる文字の色)。
 - `black`・`white` という名前は使わず、用途の名前(`scrim`・`on-media`)にする。`bg-white` をカードに、`text-white` を塗りの上に、と書かれやすく、dark の意味の色の塗りの上の白い文字は、コントラストが 1.7〜2.9:1 しかない。
-- パレットの neutral は、わずかに青に寄せた灰色にする(ユーザーが決めた)。色相は、どの段も light の `primary` と同じ 274.67 にそろえ、`accent` の青紫(276)とも合わせる。彩度は中間の明るさを頂点に、白と黒へ向かって滑らかに下げる。段ごとに色相や彩度がずれると、隣り合う面の片方だけが青く見える。隣り合う役割の明るさの差が小さいので、段は 25・650・850 のように細かく分ける。役割の名前は、自分たちの名前(`canvas`・`surface`・`fg` など)を使う。
+- パレットの neutral は、わずかに青に寄せた灰色にする(ユーザーが決めた)。色相は、どの段も light の `primary` と同じ 274.67 にそろえ、`accent` の青紫(276)とも合わせる。彩度は中間の明るさを頂点に、白と黒へ向かって滑らかに下げる。段ごとに色相や彩度がずれると、隣り合う面の片方だけが青く見える。隣り合う役割の明るさの差が小さいので、段は 25・850 のように細かく分ける。役割の名前は、自分たちの名前(`canvas`・`surface`・`fg` など)を使う。
 - 管理画面の `primary` は、light で黒に近い neutral-700、dark で青紫の indigo-600 にし、どちらも白い文字を載せる(ユーザーが決めた)。ボタンのほかに、Checkbox・Radio・進み具合・置く位置の線にも使う。dark の `primary` は、`canvas` の上で 3.4:1、`surface` の上で 3.1:1 なので、塗りと、その塗りに合わせた線にだけ使い、文字の色にはしない(lint で止まる)。
 - `surface-strong` は、画面の配色が light でも dark でも暗い面の色で、今はナビに使う(ユーザーが決めた)。light でも暗いので、ほかの面の値では表せず、役割を分ける。名前は使う場所でなく面の強さで付け、`danger-strong`・`line-strong` とそろえる。面の上の文字や線には新しい色を足さず、面の中を `scheme-dark` にして dark の `fg` をそのまま使う。
 - `accent` は、選んでいるものや、目を向けてほしいものを強調する色(ユーザーが決めた)。特定の部品の色にせず、`danger` と同じ形で持つ。文字・アイコン・線と、不透明度を付けた薄い面に使う。
@@ -69,29 +69,53 @@
   - `info` は、知らせの種類(`Notice` や `Badge` の状態)を示す色。`accent` は状態を表さない。
   - 線・薄い面・文字を組にするときも、専用の utility を作らず、不透明度の修飾で書く(ユーザーが決めた)。`Button` の `accent` は `border-accent/80 bg-accent/5 text-accent` にする。面を 10% にすると、light で hover を重ねたときに文字が 4.5:1 に届かない。`canvas` と `surface` の上に置く。`surface-muted` のような濃い面の上では、5% でも hover を重ねると届かない(light で 4.36:1)。
 - light の意味の色は、薄い面の上の文字でも 4.5:1(WCAG の AA)に届く段にする(red-700・green-800・amber-800・blue-700)。
-- コントラストは、theme.css を読むテスト(`packages/ui/__tests__/theme-contrast.test.ts`)で確かめる。塗りと、その上の文字の組(`on-*`)は、hover の重ねも含めて 4.5:1 に届く。意味の色と `accent` は、面(`canvas`・`surface`・`surface-muted`・`surface-inset`・`surface-raised`)と、その上の `/10` の薄い面の上の文字として、light でも dark でも 4.5:1 に届く。`surface-strong` の上の dark の `fg`・`fg-muted` と、`canvas` と `surface` の上の `accent` の `/5` の薄い面に hover を重ねた上の `accent` の文字も、同じく 4.5:1 に届く。OKLCH を sRGB に直し、sRGB に入らない色は 0〜1 に clamp して計算する。計算は役割の色の定義を読むので、同じテストで、役割の色をほかの場所で上書きしないこと(forced-colors のシステムの色を除く)、`on-*` が、`on-` を除いた名前の塗りと組になること(画像の上の `on-media` を除く)、hover の重ねが文字の色を透明と混ぜたものであることも確かめる。上書きは forced-colors の中だけに許し、そこでは塗りを `Highlight` に、その上の文字を `HighlightText` に差し替えること、パレットの色も1か所だけで定義すること、hover の utility が1か所だけであることも確かめる(CSS のコメントは除いて読む)。どれかが崩れると、計算した色と実際の色が食い違う。面の役割は、実際に下に来る面と同じ色にならないこと(1.02:1 以上)を、`line` と `line-strong` は、線を引く面の上で決めた濃さを下回らないことを、同じテストで確かめる。下に来る面は、使っている組だけを並べる。面を新しい組で重ねるときは、組も足す。
+- コントラストは、theme.css を読むテスト(`packages/ui/__tests__/theme-contrast.test.ts`)で確かめる。塗りと、その上の文字の組(`on-*`)は、hover の重ねも含めて 4.5:1 に届く。意味の色と `accent` は、面(`canvas`・`surface`・`surface-muted`・`surface-inset`・`surface-raised`)と、その上の `/10` の薄い面の上の文字として、light でも dark でも 4.5:1 に届く。`surface-strong` の上の dark の `fg`・`fg-muted` と、`canvas` と `surface` の上の `accent` の `/5` の薄い面に hover を重ねた上の `accent` の文字も、同じく 4.5:1 に届く。OKLCH を sRGB に直し、sRGB に入らない色は 0〜1 に clamp して計算する。計算は役割の色の定義を読むので、同じテストで、役割の色をほかの場所で上書きしないこと(forced-colors のシステムの色を除く)、`on-*` が、`on-` を除いた名前の塗りと組になること(画像の上の `on-media` を除く)、hover の重ねが文字の色を透明と混ぜたものであることも確かめる。上書きは forced-colors の中だけに許し、そこでは塗りを `Highlight` に、その上の文字を `HighlightText` に差し替えること、パレットの色も1か所だけで定義すること、hover の utility が1か所だけであることも確かめる(CSS のコメントは除いて読む)。どれかが崩れると、計算した色と実際の色が食い違う。面の役割は、実際に下に来る面と同じ色にならないこと(1.02:1 以上)を、`line`・`line-strong`・`edge-t` などの線は、決めた面の上で、light と dark の濃さがそろい、決めた濃さになることを、同じテストで確かめる。下に来る面は、使っている組だけを並べる。面を新しい組で重ねるときは、組も足す。
 - `fg-muted` は light で neutral-500、dark で neutral-400 にする(ユーザーが決めた)。`fg` と `fg-muted` の文字が、どの面の上でも light と dark で 4.5:1 に届くことを、コントラストのテストで確かめる。
 - 文字の選択(`::selection`)は、light で `primary` の 20%、dark で `accent` の 35% を重ねる。dark の `primary` の 20% は、`canvas` との差が 1.2:1 しかなく、選んだ範囲が見えない(`accent` の 35% は 1.8:1)。
 - `focus` は、light では `primary` と同じ neutral-700、dark では `fg` と同じ neutral-50 にする(ユーザーが決めた)。選択中を表す `accent` と同じ色だと、選択中の画像やタグに focus が当たっても見分けられない。輪は細い線なので、地に対して 3:1 に届く色が要る。
-- 枠を使える条件は下の「枠と面の境界」に従う。`border` の既定の色は `line`(light で neutral-200、dark で neutral-650)、入力を受ける部品(入力欄・Checkbox・Radio・Switch・Select など)の枠は `line-strong`(light で neutral-300、dark で neutral-600)で描く。濃さはユーザーが決めた。`surface` の上で、`line` は約 1.5:1(dark は約 1.7:1)、`line-strong` は約 2.6:1(dark は約 2.3:1)になる。パレットの灰色を変えるときも、この濃さを保つ。文字の色の `fg-muted` を枠に流用しない(役割を混ぜない。ユーザーが決めた)。
-- `line-strong` は、入力を受ける部品の専用にする(ユーザーが決めた)。入力を受ける部品は React Aria Components を包むので、どれも `primitives/` にある。`line-strong` の class を書けるのは `primitives/` だけで、patterns・layout・`features/*/ui/`・`components/*/ui/` では書けない(lint で止まる)。
+- **線の色は、装飾と機能の2つに分ける**(ユーザーが決めた)。
+  - `line` は装飾の線。カード・ボタン・絞り込みのタグ・区切り・破線の枠など、無くても操作に困らない線に使う。`border` の既定の色で、`surface` の上の濃さは約 1.3:1。`fg` を light で 12%、dark で 9.75% 重ねる。
+  - `line-strong` は機能の線。入力欄・Checkbox のように、線が無いと入力できる場所が分からないものと、つかんでいる行に使う。`surface` の上の濃さは約 2.1:1(light で neutral-300、dark で neutral-600)。
+  - 太い線と、広い範囲を囲む破線は、意味を伝える線でも `line` で足りる(ユーザーが決めた)。
+- **線の濃さは、light と dark で同じコントラストにそろえる**(ユーザーが決めた)。濃さは、線が実際に載る面の上で測る。`border` は自分の面、`edge-*` は面の外の中身の上に載る。
+- ボタンの枠に `line-strong` を使わない(ユーザーが決めた)。枠のあるカードの中に置くと、カードよりボタンの枠が目立つ。
+- `line-strong` の class を書けるのは `primitives/` だけで、layout・`features/*/ui/`・`components/*/ui/` では書けない(lint で止まる。ユーザーが決めた)。文字の色の `fg-muted` を枠に流用しない(役割を混ぜない。ユーザーが決めた)。
 - border の色は、`theme.css` の base の層(`@layer base`)で `line` を既定にする。線を引くときは幅の class(`border`・`border-s`・`border-b` など)だけを書き、`border-line` は書かない。色の class を書くのは、`line` のほかの色(`line-strong`・意味の色・`transparent` など)にするときと、`tv` の variant や状態の variant(`is-*:`)でほかの色にした線を `line` に戻すときだけにする(ユーザーが決めた)。既定と同じ class が並ぶと、どこで色を変えているのかが読み取りにくい。
 
 ### 枠と面の境界
 
-- **目的は、色を喧嘩させないこと**(ユーザーが決めた)。不透明の線は、下や隣に来る画像・色の面・背後を通る中身と色がぶつかる。そういうコンテンツに接しうる線は、半透明にして、コンテンツの上に重ねる。
-- **CSS の `border` は、Figma の stroke と同じものではない。** stroke は inner・center・outer のどれでも、ほかのコンテンツの上に重なる。`border` は場所を取り、子の上には重ならない。線が要るときに、`border` から考え始めない。
-- **線を引く前に、線の内側と外側に何が来うるかを見る。** 画像、色の面、半透明の面、スクロールで背後を通る中身のどれかが来うるなら、下の「領域の区切り」「浮いた面の縁」「子の上に重ねる縁」から選ぶ。`border` の class を書けるのは、内側も外側も無地と確定していて、枠が主体の部品だけ。
-- **領域の区切り**(バーやパネルの1辺)。`separator-t`・`separator-b`・`separator-s`・`separator-e` で描く。中身は、色を `fg` の 18% に固定した半透明の `border`。`surface` の上では `line` とほぼ同じ濃さになり、面が半透明でも、背後を通る中身の上で濁らない。両側が無地か、中身が下を通るかを、使うたびに判断しないで済むよう、区切りはいつもこの utility で描く(ユーザーが決めた)。1つの要素に引けるのは1辺で、後から当たった辺が前の辺を消す(`separator-t sm:separator-s` と書ける)。
-- 領域の間に線を単独で置くときは、`Separator` で区切る。上下の間は横の線(`hr`)、左右の間は `orientation="vertical"` の縦の線にする。隣の入力欄などと間隔をそろえられるよう、線の前後の余白は親の `VStack` などで決める。縦の線の長さは、置く場所ごとに違う(ボタンの並びの間は短く、2つの領域の間は端から端まで)ので、`Separator` は決めず、置く場所が className で渡す。
-- 中身の上に重ねて引く区切り(スクロールする中身や、色の面に接する辺)は、`Overlay` を辺に置き(`top`・`bottom`・`start`・`end`)、その中に `Separator` を置く。線は場所を取らず、後に描く分だけ中身の上に出る。`::after` に位置と線の class を並べて組まない。
-- **浮いた面の縁**。Dialog・Popover・drawer は、面の外側に `fg` の 10% の線を重ねる `edge-outer` で描く。画像や本文が背後を通っても、縁の色が周囲になじむ。不透明の `border` は、背景の色と混ざってぼやけ、塗りの外に枠を足したように見えた(ユーザーが決めた)。`edge-outer` は `outline` で描くので、focus の ring を出す要素には使えない。その要素では、同じ線を `::after` に描く(ナビの行、並べ直せる一覧の行)。`Modal` の見出しと下端の帯は背景のぼかしで本文との重なりを示し、境目を強めるための線は引かない。中身の上に浮かべる帯や段の背景は、面の色を 80% にした塗りとぼかしの `surface-translucent` で描く。`Modal` の帯のほかに、管理画面で本文の上に浮かべる段でも使うので、部品の名前を付けない。画像に重ねる案内にも、Dialog と同じ面と縁を使う。
+線は、どこに引くかで書き方を選ぶ(ユーザーが決めた)。迷ったら `border` でよい。
+
+| 線を引く場所                                       | 書き方                                 |
+| -------------------------------------------------- | -------------------------------------- |
+| 無地の面を囲む線、無地の面の中の線                 | `border`・`border-t` など              |
+| 入力を受ける部品の枠                               | `border border-line-strong`            |
+| ほかの中身の上に浮いた面の縁、画像の隣に置く面の縁 | `edge-outer`                           |
+| スクロールする中身に接する、領域の1辺              | `edge-t`・`edge-b`・`edge-l`・`edge-r` |
+| 並べた2つのものの間                                | `Separator`                            |
+
+- **`border` を既定にする理由**:線のほとんどは無地の面に引く。Tailwind CSS の標準の書き方がそのまま正しければ、書くたびに決まりを調べたり、lint の診断で直したりしないで済む。
+- **目的は、色を喧嘩させないこと**(ユーザーが決めた)。画像・色の面・スクロールする中身の隣に引く線は、半透明にして、その中身の上に重ねる。
+- **`border` は、半透明の色でも隣の中身には重ならない。** `border` は要素の中に場所を取り、自分の背景の上に描かれるので、隣に画像が来ると、画像と面の間に別の色の筋が見える。`edge-*` は要素の外側に描くので、隣の中身に重なる。
+- **`edge-outer`**(4辺)。Dialog・Popover・drawer・ナビ・画像ビューアの帯と情報パネル・画像の上の矢印に使う。`fg` を light で 10%、dark で 14% 重ねる。線は面の外に載るので、面と背後の両方と見分けられる濃さが要る。dark では面が背後より明るく、light と同じ割合だと線が面の色に近づいて消える。背後の色は場所で変わるので1つの値ではそろえきれず、一番見えにくい Dialog と Modal で light とそろえた。
+- **`edge-t`・`edge-b`・`edge-l`・`edge-r`**(1辺)。記事のエディタの上段・操作の段・本文・記事情報の欄に使う。`fg` を light で 10%、dark で 9.5% 重ね、`canvas` の上で約 1.25:1 になる。
+  - 外側に 1px ずらした `box-shadow` で描く。`shadow-*` とは一緒に使えず(`merge` は後に書いた方だけを残す)、1つの要素に引けるのは1辺で、後から当たった辺が前の辺を消す(`edge-t @sm:edge-b` と書ける)。
+  - `box-shadow` は forced-colors で消えるので、そのときだけ同じ辺を `border` で描く。ある幅から先で線を消すときは `@sm:edge-none` を書く。`shadow-none` だけでは、forced-colors の線が残る。
+  - 後に描く隣の領域に隠れるときは、`z-sticky` を付ける。
+- `edge-outer` は `outline` で描く。focus の ring も `outline` なので、同じ要素で両方は見えない。ring が出ている間だけ縁が消えてよい要素(画像ビューアの情報パネル)には、そのまま付ける。両方を見せたい要素では、縁を `::after` に付ける(ナビの行の `after:edge-outer`)。
+- **`Separator`** は、並べた2つのものの間だけに置く(ユーザーが決めた)。領域の縁には使わない。縦の線は `div` なので、ボタンの中のように `span` しか置けない場所では、`span` に `border-s` を付ける。上下の間は横の線(`hr`)、左右の間は `orientation="vertical"` の縦の線にする。隣の入力欄などと間隔をそろえられるよう、線の前後の余白は親の `VStack` などで決める。縦の線の長さは、置く場所ごとに違うので、`Separator` は決めず、置く場所が className で渡す。
+- `Modal` の見出しと下端の帯は背景のぼかしで本文との重なりを示し、境目を強めるための線は引かない。中身の上に浮かべる帯や段の背景は、面の色を 80% にした塗りとぼかしの `surface-translucent` で描く。`Modal` の帯のほかに、管理画面で本文の上に浮かべる段でも使うので、部品の名前を付けない。画像に重ねる案内にも、Dialog と同じ面と縁を使う。
 - **子の上に重ねる縁**。画像のように色を持つ子を入れた箱の内側に線を引くときは、`::after` を `inset-0` で重ねる。箱に `outline` と負の offset を付ける書き方は、子が `position` か `transform` を持つと子に隠れる。inset の `box-shadow` は、子にも、`<img>` 自身の画像にも隠れる。`<img>` 自身に線を付けるときは、`outline` と負の offset で画像の上に出せる(どれも Chromium で描いて確かめた)。
-- **枠が主体の部品**。入力できる範囲、ドロップ先の広さ、どの領域が空かを輪郭そのもので伝える部品は、`border` で描く。入力欄・Checkbox・Select は `line-strong` と不透明な面を組にする。破線の Button は選択・ドロップできる範囲、EmptyState・ErrorState と、画像を出せない欄やタイルの破線は、中身が置かれる範囲を示す。中身の無い場所には、面を塗らず、破線の枠だけを引く(ユーザーが決めた)。面を塗ると、中身があるように見える。
+- **破線の枠**。破線の Button は選択・ドロップできる範囲、EmptyState・ErrorState と、画像を出せない欄やタイルの破線は、中身が置かれる範囲を示す。中身の無い場所には、面を塗らず、破線の枠だけを引く(ユーザーが決めた)。面を塗ると、中身があるように見える。並べ直せる一覧の行は、つかんでいる間だけ枠を `line-strong` の破線にする。
 - **Notice と枠付きの Badge**。薄い塗りと同じ色相の線を `border` で引く。無地の面にだけ置き、画像やほかのコンテンツの上に重ねない(ユーザーが決めた)。
 - **線が図形や状態を表す場合**。ページモジュールの枝線は項目の親子関係、Spinner の円弧は処理中を表す。画像に使う `drop-target` の青い輪郭は、ファイルを重ねている間だけ、落とすと公開される領域の内側を囲む。強制配色ではシステムの選択色を使う。フォーカスの輪郭には `focus-ring` を使う。forced-colors でも必要な状態が識別できるかを確かめる。ScrollView のつまみは背景色で識別できなくなる forced-colors のときだけ、つまみの辺に線を描く。
 - **画像の選択マーク**。選択済みの緑の円には、白い 2px の輪郭を付ける。白い画像では緑の面、緑の画像では白い輪郭で選択状態を識別できる。forced-colors ではシステム色の outline で円を示す。
-- lint は、border・divide・outline の class を、部品ごとに許可した辺・状態・色だけ通す(`tooling/lint/config/admin-borders.ts`)。`separator-*` と `edge-outer` は、どの部品にも書ける。許可する class を足す前に、線の内側と外側に来うるものと、上の utility で描けない理由を確かめる。背景の実際の組み合わせと色の調和は、その部品を置いた Story で確認する。
+- lint は、書き間違えると見た目が崩れる次の4つだけを止める。部品ごとに書ける線を許可する一覧は持たない。`border` の既定が正しいので、一覧は正しい線まで止め、部品を足すたびに書き足すことになる。
+  - `fg` と `line` の色を `outline` に手書きすること(色の見本を除く)。
+  - 画像ビューア(`features/images/ui/viewer/`)で `border`・`divide` を書くこと。線の隣に必ず画像が来る。
+  - `Overlay` の直下に `Separator` を置くこと。
+  - `line-strong` を `primitives/` の外で書くこと。
+- 画像ビューアのほかで、画像の隣に `border` を引く間違いは lint で止まらない。隣に何が来るかは class から分からないので、置いた Story とレビューで確かめる。
 
 ## light と dark
 
@@ -246,7 +270,7 @@
 - `--*: initial` の後も Tailwind CSS が作る class(`duration-150`・`delay-*`・`ease-linear`・`ring-2`・`opacity-50`・`bg-linear-*`・`from-*` など)。`opacity-0` と `opacity-100` は、出入りの動きに使うので許す。
 - 色の不透明度の修飾は 5・10・15・20・30・40・60・80 だけ(theme.css の色のほか、`current`・`transparent`・CSS 変数の色にも)。面の色(`canvas`・`surface`・`surface-muted`・`surface-inset`・`surface-raised`・`surface-strong`)には付けない。面は不透明にすると決めているため。
 - 色の見本(`specimens/color-specimen.tsx`)だけは、色ごとに使ってよい utility の決まりと、`line-strong` を `primitives/` の外で止める決まりを外す。どの色も `bg-` で塗って並べるため。見本の正方形の縁は、外周の border でなく、塗りの上に重ねる半透明の線(内側に1px の `outline`、`fg` の 10%)で描く。不透明な `line` の border だと、塗りの外に枠が足されて見えた(ユーザーが決めた)。見本が theme.css の色をすべて並べることを、テスト(`specimens/__tests__/color-specimen.test.tsx`)で確かめる。
-- 色ごとに、使ってよい utility を決める。`canvas`・`surface`・`surface-muted`・`surface-inset`・`surface-raised`・`surface-strong`・`scrim`・`danger-strong` は `bg-` だけ、`primary` は `bg-` と `border-` だけ、`line` は `border-`・`divide-`・`outline-` だけ、`line-strong` は `border-` だけ、`danger` は invalid の focus の ring のために `outline-` も、`fg` は面の縁の半透明の線のために `outline-` も、`focus` は `focus-ring` の中だけ、など(一覧は `admin-classes.ts` の `COLOR_USAGE`)。色を取る utility を列挙すると漏れる(`ring-offset-*`・`text-shadow-*` など)ので、末尾が色の名前の class をすべて見て、決めた utility の外を止める。角丸の `rounded-surface` と、空白の扱いの `whitespace-pre-line` は、色でないので除く。色を足したら、ここにも決まりを足す(テストで止まる)。
+- 色ごとに、使ってよい utility を決める。`canvas`・`surface`・`surface-muted`・`surface-inset`・`surface-raised`・`surface-strong`・`scrim`・`danger-strong` は `bg-` だけ、`primary` は `bg-` と `border-` だけ、`line` は `border-`・`divide-` だけ、`line-strong` は `border-` だけ、`danger` は invalid の focus の ring のために `outline-` も、`focus` は `focus-ring` の中だけ、など(一覧は `admin-classes.ts` の `COLOR_USAGE`)。色を取る utility を列挙すると漏れる(`ring-offset-*`・`text-shadow-*` など)ので、末尾が色の名前の class をすべて見て、決めた utility の外を止める。角丸の `rounded-surface` と、空白の扱いの `whitespace-pre-line` は、色でないので除く。色を足したら、ここにも決まりを足す(テストで止まる)。
 - `className` には、文字列のリテラル・文字列の配列・受け取った `className` の転送・同じファイルの `const` で名前が `…ClassName(s)` の変数(文字列・文字列の配列と、文字列の一覧の引き当て)・`merge` と `tv` で作った関数とその slots の呼び出しを渡す。React Aria Components の render props で値を持つ属性を渡すときは、呼び出しを返す関数(`({ placement }) => popover({ placement })`)にする。これらは、その場の条件(`? :`・`&&`・`||`・`??`)やテンプレートリテラルで選んでもよい(ユーザーが決めた)。`merge` の引数と、`tv` で作った関数と slots に渡す `className` の option も、同じ形にする(ユーザーが決めた)。class の検査は条件の枝の中の文字列も読む。テンプレートリテラルの補間の前後は空白で区切る(補間につなげて作る class は、検査が読めない)。ほかの変数・ほかの関数の戻り値・文字列を返す関数(render props)は、class の検査が中身を読めない(`tooling/DECISIONS.md`)。
 - 管理画面では、素の `flex-col`・`flex` および非レスポンシブな variant 付き(`hover:flex` など)を書かず(`inline-flex` は許す)、縦の並べ方は `VStack`、横の並べ方は `HStack` に任せる(ユーザーが決めた。`VStack` や `HStack` の中で使う `packages/ui` は止めない)。ただし管理画面の `ui/` に限り、モバイルファーストで `hidden` から表示を戻すとき(`sm:flex`・`@sm:flex` など)と幅に応じて向きを切り替えるとき(`@sm:flex-col` など)の、レスポンシブ variant(`sm:`・`@sm:`・`@md:`)が単独で付いた上書きだけは許す(ユーザーが決めた)。並べ方を部品に集めると、間隔の目盛りと揃え方が画面ごとにぶれない。
 - 1つの文字列に書ける class は8個まで(ユーザーが決めた。`project/max-classes-per-string` で止まる)。長い文字列は、どこからどこまでが並べ方で、どこからが状態かを読み分けにくい。`tv` の設定(`base`・`slots`・`variants`・`compoundVariants`)と、`tv` の関数に渡す `className` の文字列は、配列にし、意味のまとまり(並べ方・箱・色・状態など)ごとの文字列に分ける。整形が、配列の要素を1行ずつに折り返す。JSX の `className` の文字列は、自作の部品には文字列の配列(`ClassName`)で、React の要素には意味のまとまりごとの文字列を `merge` に引数で渡す。入れている tailwind-variants(4.0)は、`base` や `className` に配列を受け、つないでから merge する。分ける前と後で、全部の story を描いた要素の class の組が変わらないことを確かめた。
@@ -264,7 +288,7 @@
 - **後から出す `status` の知らせ**:`Notice` の `status`(発行したトークンを一度だけ表示するときの注意など)は、中身と一緒に描くので、スクリーンリーダーによっては読まれない(live region は、中身を変える前からあるものが確実に読まれる)。`Notice` はその場に残す知らせで、スクリーンリーダーへの割り込みは要らないので受け入れる。急ぎの誤りは `alert` で読まれる。
 - **層の検査が見ない import**:層の境界の lint は、import 文の名前だけを見る。`import("react-aria-components").LinkProps` のような型の中の import と、ほかの層を通した再 export は見ない。どちらも今のコードに無く、追うには依存の木を解く検査が要る。
 - **検査が見ない class の渡し方**:JSX の属性と、`tv`・`merge` などの呼び出しの中と、名前が `…ClassName(s)` の変数の中の文字列だけを検査する。DOM を直に触る `element.classList.add()` や `element.style` は見ない。画像の帯の高さは計測結果を渡すため、ルート要素の `style` に CSS 変数を設定する。部品の `className` に渡す値は検査が読める形に限るが、`tv` の設定に置いた変数や呼び出し(`tv({ base: pick() })`)は、検査が中身を読まず、lint も止めない。今、`tv` の設定に置いている変数と呼び出しは、検査が読む値(名前が `…ClassName` の変数や、ほかの `tv` の設定の値)だけ。参照先まで追う検査は、作る手間に見合わない。
-- **入力を受ける部品の枠の濃さ**:入力を受ける部品の枠(`line-strong`)は、地とのコントラストが、部品の枠に要る 3:1 に届かない(light の白の上で約 2.6:1、dark の `surface` の上で約 2.3:1)。3:1 に届く濃さ(パレットに無い灰色や、`fg-muted` の濃さ)より、この濃さをユーザーが選んだ。入力欄は面(`surface`)と影とラベルでも見分けられ、管理者1人が使う画面なので受け入れる。
+- **入力を受ける部品の枠の濃さ**:入力を受ける部品の枠(`line-strong`)は、地とのコントラストが、部品の枠に要る 3:1 に届かない(`surface` の上で、light も dark も約 2.1:1)。3:1 に届く濃さ(パレットに無い灰色や、`fg-muted` の濃さ)より、この濃さをユーザーが選んだ。入力欄は面(`surface`)と影とラベルでも見分けられ、管理者1人が使う画面なので受け入れる。
 - **部品と見本の配色の取り違え**:コントラストのテストは theme.css の色の組を確かめ、部品がどの組を使うかは確かめない。`Button` の `danger` を `bg-danger text-on-danger` に戻しても、テストは通る(どちらの組も lint で許す)。色の見本のテストも、theme.css の色の名前が light と dark の欄にそろっていることだけを確かめ、塗りの色が名前と合っているかは確かめない。happy-dom は CSS を読まないので、描いた色を確かめるにはブラウザでのテストが要り、class の名前で確かめるとマークアップをなぞるテストになる。部品と見本の見た目は Storybook で見る。
 - **sRGB に入らない色のコントラスト**:コントラストのテストは、sRGB に入らない色(blue-400 など)を 0〜1 に clamp して計算する。CSS Color 4 の gamut mapping(彩度を落として収める)で計算すると、4.5:1 の境目の色では、コントラスト比が 0.2 ほど変わることがある(light の `danger-strong` の白い文字は hover で 4.51:1 と境目に近いが、sRGB に入る色なので、どちらの計算でも変わらない)。gamut mapping をテストに入れる手間に見合わないので、境目に近い色を足すときは、両方の計算で確かめる(Codex のレビューで見つかった)。
 - **等幅の要素の子の行頭の括弧**:日本語の中の `code` などの子要素(`<code><span>「…」</span></code>`)では、`:lang(ja)` の `trim-start` が子に当たり、行頭の括弧が詰まる。今の画面に等幅の中で括弧から始まる文は無く、詰めない指定を子にまで広げると、字体の切り替えの決まりも組み直しになる(Cursor のレビューで見つかった)。

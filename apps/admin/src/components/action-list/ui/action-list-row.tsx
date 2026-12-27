@@ -21,7 +21,7 @@ export const ActionListRow = ({
   <HStack
     as={as}
     className={merge(
-      framed && ["rounded-control bg-surface p-3", "shadow-control edge-outer"],
+      framed && "rounded-control border bg-surface p-3 shadow-control",
     )}
     gapX={4}
     gapY={2}

@@ -91,10 +91,11 @@ const UTILITY_PARTNERS: Readonly<Record<string, string | null>> = {
   "scheme-inverse": "scheme-dark",
   "drop-target": null,
   "edge-outer": null,
-  "separator-t": "separator-b",
-  "separator-b": "separator-t",
-  "separator-s": "separator-t",
-  "separator-e": "separator-s",
+  "edge-t": "edge-b",
+  "edge-b": "edge-t",
+  "edge-l": "edge-t",
+  "edge-r": "edge-l",
+  "edge-none": "edge-t",
   "dialog-backdrop-animation": null,
   "overlay-panel-animation": null,
   "modal-title-animation": null,
@@ -188,6 +189,11 @@ describe("デザインシステムの class の merge", () => {
     expect(merge("state-hover state-pressed state-disabled")).toBe(
       "state-hover state-pressed state-disabled",
     );
+  });
+
+  test("edge-* と shadow-* は、同じ影の指定として、後に書いた方だけが残る", () => {
+    expect(merge("shadow-control edge-b")).toBe("edge-b");
+    expect(merge("edge-b shadow-control")).toBe("shadow-control");
   });
 
   test("state-pressed の後で translate を指定すると、後の位置が残る", () => {

@@ -43,17 +43,12 @@ const STACKED_SURFACES = [
 const VISIBLE_STEP = 1.02;
 
 const LINES = [
-  {
-    line: "line",
-    lowest: { light: 1.35, dark: 1.55 },
-    on: ["canvas", "surface", "surface-muted"],
-  },
-  {
-    line: "line-strong",
-    lowest: { light: 2.5, dark: 2.3 },
-    on: ["canvas", "surface"],
-  },
-] as const;
+  { line: "line", on: "surface", contrast: 1.3 },
+  { line: "line-strong", on: "surface", contrast: 2.1 },
+  { line: "edge-side-color", on: "canvas", contrast: 1.25 },
+] as const; // 決めた濃さと、それを測る面
+
+const LINE_TOLERANCE = 0.015; // light と dark の濃さの差として認める幅
 
 const SYSTEM_COLOR =
   /^(?:Canvas|CanvasText|LinkText|VisitedText|ActiveText|ButtonFace|ButtonText|ButtonBorder|Field|FieldText|Highlight|HighlightText|SelectedItem|SelectedItemText|Mark|MarkText|GrayText|AccentColor|AccentColorText)$/v;
@@ -90,6 +85,7 @@ const definitionsOf = (css: string, prefix: string): Map<string, string[]> => {
 };
 
 const palette = definitionsOf(normal, "palette");
+const edges = definitionsOf(normal, "edge");
 const colors = definitionsOf(normal, "color");
 const forced = definitionsOf(forcedColors, "color");
 
@@ -137,6 +133,24 @@ const colorOf = (name: string, scheme: Scheme): LinearRgb => {
   return resolve((both?.groups?.[scheme] ?? value).trim());
 };
 
+const layerOf = (name: string, scheme: Scheme): Layer => {
+  const value =
+    colors.get(name)?.[0] ?? edges.get(name.replace(/^edge-/v, ""))?.[0] ?? "";
+
+  const percents = [
+    ...value.matchAll(
+      /color-mix\(in oklab, var\(--color-fg\) (?<percent>[\d.]+)%, transparent\)/gv,
+    ),
+  ].map(({ groups }) => Number(groups?.["percent"]) / 100);
+
+  if (percents.length === 0) return { color: colorOf(name, scheme), alpha: 1 };
+
+  return {
+    color: colorOf("fg", scheme),
+    alpha: percents[SCHEMES.indexOf(scheme)] ?? Number.NaN,
+  };
+};
+
 const encode = (channel: number): number =>
   channel <= 0.003_130_8
     ? channel * 12.92
@@ -180,9 +194,11 @@ const FILLS = TEXTS_ON_FILLS.flatMap((text) => {
 });
 
 describe("theme.css の色の定義", () => {
-  test("役割の色とパレットの色は、forced-colors の外では1か所だけで定義する", () => {
+  test("役割の色とパレットの色と縁の色は、forced-colors の外では1か所だけで定義する", () => {
     expect(
-      [...colors, ...palette].filter(([, values]) => values.length !== 1),
+      [...colors, ...palette, ...edges].filter(
+        ([, values]) => values.length !== 1,
+      ),
     ).toEqual([]);
   });
 
@@ -380,23 +396,18 @@ describe("theme.css の面と線の見分け", () => {
     },
   );
 
-  test.each(
-    LINES.flatMap(({ line, lowest, on }) =>
-      on.flatMap((surface) =>
-        SCHEMES.map((scheme) => ({
-          line,
-          surface,
-          scheme,
-          lowest: lowest[scheme],
-        })),
-      ),
-    ),
-  )(
-    "$scheme の $surface の上で、$line の線の濃さが $lowest:1 に届く",
-    ({ line, surface, scheme, lowest }) => {
-      expect(
-        contrast(colorOf(line, scheme), colorOf(surface, scheme)),
-      ).toBeGreaterThanOrEqual(lowest);
+  test.each(LINES)(
+    "$on の上の $line の線は、light と dark の濃さがそろい、決めた $contrast:1 になる",
+    ({ line, on, contrast: expected }) => {
+      const [light = 0, dark = 0] = SCHEMES.map((scheme) => {
+        const background = colorOf(on, scheme);
+
+        return contrast(over(layerOf(line, scheme), background), background);
+      });
+
+      expect(Math.abs(light - expected)).toBeLessThanOrEqual(LINE_TOLERANCE);
+      expect(Math.abs(dark - expected)).toBeLessThanOrEqual(LINE_TOLERANCE);
+      expect(Math.abs(light - dark)).toBeLessThanOrEqual(LINE_TOLERANCE);
     },
   );
 });

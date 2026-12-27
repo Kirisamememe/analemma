@@ -1,9 +1,8 @@
 import type { ReactNode, Ref } from "react";
 
-import { Overlay, VStack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { ScrollView } from "@analemma/ui/primitives/navigation";
 import { Sheet } from "@analemma/ui/primitives/overlays";
-import { Separator } from "@analemma/ui/primitives/separator";
 
 import { useIsDisplayed } from "./hooks/use-is-displayed";
 
@@ -47,7 +46,7 @@ export const ArticleInfoPanel = ({
       {isWide ? (
         <aside
           aria-label={label}
-          className="relative min-h-0 w-sheet flex-none"
+          className="relative min-h-0 w-sheet flex-none edge-l"
           hidden={!isOpen}
         >
           <ScrollView label={label} orientation="vertical" scrollbar="overlay">
@@ -55,9 +54,6 @@ export const ArticleInfoPanel = ({
               {children}
             </VStack>
           </ScrollView>
-          <Overlay placement="start">
-            <Separator className="h-full" orientation="vertical" />
-          </Overlay>
         </aside>
       ) : (
         <Sheet

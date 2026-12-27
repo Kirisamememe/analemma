@@ -49,7 +49,7 @@ export const SideLink = ({
           as="span"
           className={[
             "size-control rounded-full",
-            "bg-scrim/60 text-on-media outline outline-fg/20", // 暗い地の上でも画像の上でも、縁が見える
+            "bg-scrim/60 text-on-media edge-outer", // 暗い地の上でも画像の上でも、縁が見える
             "transition group-hover:bg-scrim group-focus-visible:bg-scrim",
           ]}
           gap={0}

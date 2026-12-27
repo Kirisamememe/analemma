@@ -13,31 +13,35 @@ const OUTLINE_UTILITIES = new Set([
   "focus-ring-current",
 ]);
 
-const SEPARATOR_COLOR = "color-mix(in oklab, var(--color-fg) 18%, transparent)";
+/** 1辺の縁の描き方。 */
+type EdgeSide = {
+  /** 線にする影。 */
+  readonly shadow: string;
+  /** forced-colors で線を引く辺。 */
+  readonly border: string;
+};
 
-const EDGE_UTILITIES: Readonly<
-  Record<string, Readonly<Record<string, string>>>
-> = {
-  "edge-outer": {
-    outline: "1px solid color-mix(in oklab, var(--color-fg) 10%, transparent)",
+const EDGE_SIDES: Readonly<Record<string, EdgeSide>> = {
+  "edge-t": {
+    shadow: "0 -1px var(--edge-side-color)",
+    border: "border-top-width",
   },
-  "separator-t": {
-    border: `0 solid ${SEPARATOR_COLOR}`,
-    "border-block-start-width": "1px",
+  "edge-b": {
+    shadow: "0 1px var(--edge-side-color)",
+    border: "border-bottom-width",
   },
-  "separator-b": {
-    border: `0 solid ${SEPARATOR_COLOR}`,
-    "border-block-end-width": "1px",
+  "edge-l": {
+    shadow: "-1px 0 var(--edge-side-color)",
+    border: "border-left-width",
   },
-  "separator-s": {
-    border: `0 solid ${SEPARATOR_COLOR}`,
-    "border-inline-start-width": "1px",
-  },
-  "separator-e": {
-    border: `0 solid ${SEPARATOR_COLOR}`,
-    "border-inline-end-width": "1px",
+  "edge-r": {
+    shadow: "1px 0 var(--edge-side-color)",
+    border: "border-right-width",
   },
 };
+
+const EDGE_OUTER =
+  "1px solid light-dark( color-mix(in oklab, var(--color-fg) 10%, transparent), color-mix(in oklab, var(--color-fg) 14%, transparent) )";
 
 const utilityOf = (node: ChildNode): string | undefined => {
   const parent = node.parent;
@@ -61,7 +65,7 @@ const violations = (source: string, file: string): string[] => {
   const invalid: string[] = [];
   const root = parse(source);
 
-  root.walkDecls(/^(?:border|outline)(?:-|$)/iv, (decl) => {
+  root.walkDecls(/^(?:border|outline|box-shadow)(?:-|$)/iv, (decl) => {
     if (/(?:-radius|-collapse|-spacing)$/iv.test(decl.prop)) return;
 
     if (
@@ -89,7 +93,42 @@ const violations = (source: string, file: string): string[] => {
         owner !== undefined &&
         rule instanceof AtRule &&
         rule.name === "utility" &&
-        EDGE_UTILITIES[owner]?.[decl.prop] === decl.value
+        owner === "edge-outer" &&
+        decl.prop === "outline" &&
+        decl.value.replaceAll(/\s+/gv, " ") === EDGE_OUTER
+      ) {
+        return;
+      }
+
+      if (
+        owner === "edge-none" &&
+        rule instanceof AtRule &&
+        rule.name === "media" &&
+        rule.params === "(forced-colors: active)" &&
+        decl.prop === "border-width" &&
+        decl.value === "0"
+      ) {
+        return;
+      }
+
+      const side = EDGE_SIDES[owner ?? ""];
+
+      if (
+        decl.prop === "box-shadow" &&
+        rule instanceof AtRule &&
+        rule.name === "utility" &&
+        decl.value === (owner === "edge-none" ? "none" : side?.shadow)
+      ) {
+        return;
+      }
+
+      if (
+        side !== undefined &&
+        rule instanceof AtRule &&
+        rule.name === "media" &&
+        rule.params === "(forced-colors: active)" &&
+        ((decl.prop === "border" && decl.value === "0 solid") ||
+          (decl.prop === side.border && decl.value === "1px"))
       ) {
         return;
       }
@@ -188,11 +227,29 @@ test("focus の ring の動きに太さを足したり、ほかの動きで輪�
   ).toEqual([`${ANIMATION}:1 outline-width`, `${ANIMATION}:1 outline-color`]);
 });
 
-test("区切りや縁の utility に、決めた色と幅のほかの線を足すと検出する", () => {
+test("縁の utility に、決めた色と幅のほかの線を足すと検出する", () => {
   expect(
     violations(
-      "@utility separator-b { border: 0 solid var(--color-line); border-block-end-width: 1px; outline: 1px solid; }",
+      "@utility edge-outer { outline: 2px solid var(--color-line); } @utility edge-b { border-bottom-width: 1px; @media (forced-colors: active) { border: 0 solid; border-bottom-width: 1px; border-top-width: 1px; } }",
       THEME,
     ),
-  ).toEqual([`${THEME}:1 border`, `${THEME}:1 outline`]);
+  ).toEqual([
+    `${THEME}:1 outline`,
+    `${THEME}:1 border-bottom-width`,
+    `${THEME}:1 border-top-width`,
+  ]);
+});
+
+test("1辺の縁の影の向き・太さ・色を変えたり、縁のほかで影を描いたりすると検出する", () => {
+  expect(
+    violations(
+      "@utility edge-t { box-shadow: 0 1px var(--edge-side-color); } @utility edge-l { box-shadow: -2px 0 var(--edge-side-color); } @utility edge-r { box-shadow: 1px 0 var(--color-line); } @utility card { box-shadow: 0 1px var(--edge-side-color); }",
+      THEME,
+    ),
+  ).toEqual([
+    `${THEME}:1 box-shadow`,
+    `${THEME}:1 box-shadow`,
+    `${THEME}:1 box-shadow`,
+    `${THEME}:1 box-shadow`,
+  ]);
 });

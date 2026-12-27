@@ -27,7 +27,7 @@ export const ComparisonTable = ({ groups, children }: Props): ReactNode => (
           <td aria-hidden="true" />
           {groups.map(({ label, columns }) => (
             <th
-              className="separator-b pb-1 text-start"
+              className="border-b pb-1 text-start"
               colSpan={columns.length}
               key={label}
               scope="colgroup"
