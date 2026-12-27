@@ -1,8 +1,7 @@
 import { describe, expect, expectTypeOf, test } from "bun:test";
 import { z } from "zod";
 
-import { toContentSchema } from "@analemma/contract";
-
+import { toContentSchema } from "../../kinds/to-content-schema";
 import { type KindContent, defineKind } from "../define-kind";
 import {
   group,

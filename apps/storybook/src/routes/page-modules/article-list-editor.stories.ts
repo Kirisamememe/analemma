@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { screen, userEvent } from "storybook/test";
 
-import { articleList } from "@analemma/client";
+import { articleList } from "@analemma/contract";
 
 import { AppPreview } from "@/testing/app-preview";
 import type { FakeRoutes } from "@/testing/create-fake-api";

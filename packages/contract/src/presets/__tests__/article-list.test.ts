@@ -1,12 +1,11 @@
 import { expect, expectTypeOf, test } from "bun:test";
 
-import {
-  type PublishedArticleSummary,
-  kindDefinitionList,
-  toContentSchema,
-} from "@analemma/contract";
-
-import { type KindContent, articleList, defineKind, text } from "../../index";
+import type { PublishedArticleSummary } from "../../articles/public-articles";
+import { type KindContent, defineKind } from "../../define-kind/define-kind";
+import { text } from "../../define-kind/fields";
+import { kindDefinitionList } from "../../kinds/kind-definition";
+import { toContentSchema } from "../../kinds/to-content-schema";
+import { articleList } from "../article-list";
 
 test("自分で定義した種類と一緒に CMS に送れ、管理画面で保存する中身を検査できること", () => {
   const about = defineKind({

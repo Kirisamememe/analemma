@@ -8,18 +8,16 @@ import {
   type PageModuleContent,
   type PublishedArticleSummary,
   type PublishedImageValue,
-} from "@analemma/contract";
-
-import { defineKind } from "../../kinds/define-kind";
-import {
   articleCollection,
   boolean,
-  optional,
-  text,
-  image,
+  defineKind,
   group,
+  image,
+  optional,
   repeat,
-} from "../../kinds/fields";
+  text,
+} from "@analemma/contract";
+
 import {
   type AnalemmaClient,
   type PublishedImage,

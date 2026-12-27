@@ -8,13 +8,13 @@ import type {
 import { z } from "zod";
 
 import {
+  type AnyKind,
   type contract,
+  type KindContent,
   articleSlug,
   pageModuleSlug,
   imageId,
 } from "@analemma/contract";
-
-import type { AnyKind, KindContent } from "../kinds/define-kind";
 
 type PublicRouter = Pick<typeof contract, "public">;
 type PublicOutputs = InferContractRouterOutputs<PublicRouter>["public"];

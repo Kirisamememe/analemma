@@ -1,22 +1,25 @@
 import { z } from "zod";
 
 import {
-  type FieldDefinition,
   type PublishedArticleSummary,
-  type PublishedImageValue,
   publishedArticleSummary,
-  publishedImageValue,
+} from "../articles/public-articles";
+import {
+  type PublishedImageValue,
   imageId,
+  publishedImageValue,
+} from "../images/image-values";
+import {
   booleanValue,
   dateValue,
   longTextValue,
   numberValue,
   REPEAT_MAX_ITEMS,
-  tagId,
   textValue,
   urlValue,
-} from "@analemma/contract";
-
+} from "../kinds/content-values";
+import type { FieldDefinition } from "../kinds/field-definition";
+import { tagId } from "../tags/tag-values";
 import {
   registerField,
   type FieldShape,

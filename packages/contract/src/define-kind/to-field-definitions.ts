@@ -1,5 +1,4 @@
-import type { FieldDefinition } from "@analemma/contract";
-
+import type { FieldDefinition } from "../kinds/field-definition";
 import { type FieldShape, readFieldMeta } from "./field-registry";
 
 /** 項目の値のスキーマの並びを、送るための項目の定義の並びにする。 */
