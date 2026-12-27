@@ -18,7 +18,7 @@ export const PageModuleCardFrame = ({
     as={as}
     className={[
       "relative isolate min-h-17",
-      "rounded-control bg-surface shadow-control edge-outer",
+      "rounded-control border bg-surface shadow-control",
       "py-3 ps-4 pe-3",
     ]}
     gap={3}

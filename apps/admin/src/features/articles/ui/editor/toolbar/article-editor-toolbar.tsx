@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
-import { HStack, Overlay } from "@analemma/ui/layout";
-import { Separator } from "@analemma/ui/primitives/separator";
+import { HStack } from "@analemma/ui/layout";
 
 /** 操作の段に渡す値。 */
 type Props = {
@@ -31,16 +30,13 @@ export const ArticleEditorToolbar = ({
   >
     <HStack
       className={[
-        "relative ms-auto min-w-fit shrink-0 self-stretch ps-2",
-        "@sm:flex-1 @sm:ps-0",
+        "relative ms-auto min-w-fit shrink-0 self-stretch edge-l ps-2",
+        "@sm:flex-1 @sm:border-0 @sm:ps-0 @sm:shadow-none",
       ]}
       gap={1}
       wrap={false}
     >
       {sourceToggle}
-      <Overlay className="@sm:hidden" placement="start">
-        <Separator className="h-full" orientation="vertical" />
-      </Overlay>
     </HStack>
     <div className="order-first scrollbar-none overflow-x-auto overscroll-x-contain px-2 py-1 @sm:order-0">
       {tools}

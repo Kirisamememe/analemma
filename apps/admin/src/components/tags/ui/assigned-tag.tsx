@@ -36,7 +36,7 @@ export const AssignedTag = ({
     {pinned && <Icon className="ms-3 shrink-0" name="pin" size="sm" />}
     <Text
       as="span"
-      className={pinned ? "separator-e ps-1 pe-2" : "separator-e ps-3 pe-2"}
+      className={pinned ? "border-e ps-1 pe-2" : "border-e ps-3 pe-2"}
       truncate
       variant="label"
     >

@@ -44,7 +44,7 @@ export const SideNav = ({
 
   return (
     <>
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 sm:block">
+      <aside className="sticky top-0 z-sticky hidden h-dvh w-60 shrink-0 sm:block">
         <NavSurface className="h-full" contentClassName="overflow-y-auto">
           <HStack className="h-14 shrink-0 px-4" gap={0} wrap={false}>
             {heading}

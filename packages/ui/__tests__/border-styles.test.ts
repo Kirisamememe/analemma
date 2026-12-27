@@ -13,31 +13,15 @@ const OUTLINE_UTILITIES = new Set([
   "focus-ring-current",
 ]);
 
-const SEPARATOR_COLOR = "color-mix(in oklab, var(--color-fg) 18%, transparent)";
-
-const EDGE_UTILITIES: Readonly<
-  Record<string, Readonly<Record<string, string>>>
-> = {
-  "edge-outer": {
-    outline: "1px solid color-mix(in oklab, var(--color-fg) 10%, transparent)",
-  },
-  "separator-t": {
-    border: `0 solid ${SEPARATOR_COLOR}`,
-    "border-block-start-width": "1px",
-  },
-  "separator-b": {
-    border: `0 solid ${SEPARATOR_COLOR}`,
-    "border-block-end-width": "1px",
-  },
-  "separator-s": {
-    border: `0 solid ${SEPARATOR_COLOR}`,
-    "border-inline-start-width": "1px",
-  },
-  "separator-e": {
-    border: `0 solid ${SEPARATOR_COLOR}`,
-    "border-inline-end-width": "1px",
-  },
+const EDGE_SIDES: Readonly<Record<string, string>> = {
+  "edge-t": "border-top-width",
+  "edge-b": "border-bottom-width",
+  "edge-l": "border-left-width",
+  "edge-r": "border-right-width",
 };
+
+const EDGE_OUTER =
+  "1px solid light-dark( color-mix(in oklab, var(--color-fg) 10%, transparent), color-mix(in oklab, var(--color-fg) 14%, transparent) )";
 
 const utilityOf = (node: ChildNode): string | undefined => {
   const parent = node.parent;
@@ -89,7 +73,22 @@ const violations = (source: string, file: string): string[] => {
         owner !== undefined &&
         rule instanceof AtRule &&
         rule.name === "utility" &&
-        EDGE_UTILITIES[owner]?.[decl.prop] === decl.value
+        owner === "edge-outer" &&
+        decl.prop === "outline" &&
+        decl.value.replaceAll(/\s+/gv, " ") === EDGE_OUTER
+      ) {
+        return;
+      }
+
+      const side = EDGE_SIDES[owner ?? ""];
+
+      if (
+        side !== undefined &&
+        rule instanceof AtRule &&
+        rule.name === "media" &&
+        rule.params === "(forced-colors: active)" &&
+        ((decl.prop === "border" && decl.value === "0 solid") ||
+          (decl.prop === side && decl.value === "1px"))
       ) {
         return;
       }
@@ -188,11 +187,15 @@ test("focus の ring の動きに太さを足したり、ほかの動きで輪�
   ).toEqual([`${ANIMATION}:1 outline-width`, `${ANIMATION}:1 outline-color`]);
 });
 
-test("区切りや縁の utility に、決めた色と幅のほかの線を足すと検出する", () => {
+test("縁の utility に、決めた色と幅のほかの線を足すと検出する", () => {
   expect(
     violations(
-      "@utility separator-b { border: 0 solid var(--color-line); border-block-end-width: 1px; outline: 1px solid; }",
+      "@utility edge-outer { outline: 2px solid var(--color-line); } @utility edge-b { border-bottom-width: 1px; @media (forced-colors: active) { border: 0 solid; border-bottom-width: 1px; border-top-width: 1px; } }",
       THEME,
     ),
-  ).toEqual([`${THEME}:1 border`, `${THEME}:1 outline`]);
+  ).toEqual([
+    `${THEME}:1 outline`,
+    `${THEME}:1 border-bottom-width`,
+    `${THEME}:1 border-top-width`,
+  ]);
 });

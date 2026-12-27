@@ -10,8 +10,7 @@ export const navItem = tv({
     current: {
       true: [
         "bg-fg/10 text-fg is-hovered:bg-fg/10",
-        "after:pointer-events-none after:absolute after:inset-px after:rounded-control",
-        "after:outline after:outline-fg/10 forced-colors:after:outline-line",
+        "after:pointer-events-none after:absolute after:inset-px after:rounded-control after:edge-outer",
       ],
     },
     opensList: {

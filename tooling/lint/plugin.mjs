@@ -19,6 +19,7 @@ import propsTypeName from "./rules/react/props-type-name.mjs";
 import requireMultipleChildren from "./rules/react/require-multiple-children.mjs";
 import maxClassesPerString from "./rules/styles/max-classes-per-string.mjs";
 import noRawTypography from "./rules/styles/no-raw-typography.mjs";
+import noSeparatorInOverlay from "./rules/styles/no-separator-in-overlay.mjs";
 import stylingBoundary from "./rules/styles/styling-boundary.mjs";
 import noFocusedTest from "./rules/tests/no-focused-test.mjs";
 import noMarkupTest from "./rules/tests/no-markup-test.mjs";
@@ -48,6 +49,7 @@ const plugin = {
     "no-native-element-outside-ui": noNativeElementOutsideUi,
     "no-raw-typography": noRawTypography,
     "no-react-in-logic": noReactInLogic,
+    "no-separator-in-overlay": noSeparatorInOverlay,
     "no-standalone-comment": noStandaloneComment,
     "one-procedure-per-file": oneProcedurePerFile,
     "props-type-name": propsTypeName,

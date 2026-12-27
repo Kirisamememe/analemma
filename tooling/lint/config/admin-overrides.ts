@@ -293,6 +293,7 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
     excludeFiles: ["**/__tests__/**", "**/apps/admin/src/testing/**"],
     rules: {
       "project/no-jsx-logic": "error",
+      "project/no-separator-in-overlay": "error",
       "project/props-type-name": "error",
       "project/require-multiple-children": "error",
     },

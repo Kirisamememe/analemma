@@ -1,7 +1,6 @@
 import { getDefaultSelectors } from "eslint-plugin-better-tailwindcss/api/defaults";
 import type { AllowWarnDeny, OxlintOverride } from "oxlint";
 
-import { BORDER_CLASSES, borderRestriction } from "./admin-borders.ts";
 import {
   type ClassRestriction as Restriction,
   CONTENT_CONTAINER,
@@ -66,9 +65,9 @@ export const COLOR_USAGE: Readonly<Record<string, readonly string[]>> = {
   "surface-inset": ["bg"],
   "surface-raised": ["bg"],
   "surface-strong": ["bg"],
-  fg: ["text", "fill", "stroke", "bg", "outline"],
+  fg: ["text", "fill", "stroke", "bg"],
   "fg-muted": ["text", "fill", "stroke"],
-  line: ["border", "divide", "outline"],
+  line: ["border", "divide"],
   "line-strong": ["border"],
   focus: [],
   primary: ["bg", "border"],
@@ -86,6 +85,15 @@ export const COLOR_USAGE: Readonly<Record<string, readonly string[]>> = {
   "on-danger": ["text", "fill", "stroke"],
   scrim: ["bg"],
   "on-media": ["text", "fill", "stroke"],
+};
+
+const EDGE_HINT =
+  "ほかの中身の上に浮いた面の縁は edge-outer、領域の1辺は edge-t・edge-b・edge-l・edge-r、無地の面を囲む線は border で描きます(packages/ui/DECISIONS.md の「枠と面の境界」)。";
+
+/** 色を outline に手書きしたときに、診断の文言へ足す直し方。 */
+const COLOR_HINTS: Readonly<Record<string, string>> = {
+  fg: EDGE_HINT,
+  line: EDGE_HINT,
 };
 
 /** 不透明度を付けない、面の色。 */
@@ -133,7 +141,7 @@ const colorRestriction = (color: string): Restriction => {
     message:
       allowed.length === 0
         ? `${color} は class にせず、theme.css の utility の中でだけ使います。`
-        : `${color} は ${allowed.join("・")} の色にだけ使います。`,
+        : `${color} は ${allowed.join("・")} の色にだけ使います。${COLOR_HINTS[color] ?? ""}`,
   };
 };
 
@@ -221,7 +229,12 @@ const TYPOGRAPHY_OUTSIDE_ROLES: Restriction = {
 const LINE_STRONG_OUTSIDE_PRIMITIVES: Restriction = {
   pattern: `${VARIANTS}[a-z\\-]+-line-strong${MODIFIER}$`,
   message:
-    "line-strong は、ui/primitives/ の、入力を受ける部品の枠にだけ使います。",
+    "line-strong は、ui/primitives/ の、入力を受ける部品の枠と、つかんでいる行の枠にだけ使います。",
+};
+
+const NO_BORDER_BESIDE_IMAGE: Restriction = {
+  pattern: `${VARIANTS}(?:border|divide)(?!-(?:spacing(?:-|$)|collapse$|separate$))(?:-|$)`,
+  message: `画像ビューアの線は、隣に画像が来るので border で描きません。${EDGE_HINT}`,
 };
 
 const UNLISTED_TEXT_PAIR: Restriction = {
@@ -264,6 +277,7 @@ const restrictClasses = (
 
 const UI_SOURCE = "packages/ui/src/";
 const COLOR_SPECIMEN = `${UI_SOURCE}specimens/color-specimen.tsx`;
+const IMAGE_VIEWER = "apps/admin/src/features/images/ui/viewer/";
 const TYPOGRAPHY_ROLES = `${UI_SOURCE}typography/styles.ts`;
 
 const uiClassRestrictions = (file: string): readonly Restriction[] => [
@@ -273,7 +287,7 @@ const uiClassRestrictions = (file: string): readonly Restriction[] => [
   ...(file.startsWith(`${UI_SOURCE}primitives/`) || file === COLOR_SPECIMEN
     ? []
     : [LINE_STRONG_OUTSIDE_PRIMITIVES]),
-  borderRestriction(BORDER_CLASSES[file]),
+  ...(file.startsWith(IMAGE_VIEWER) ? [NO_BORDER_BESIDE_IMAGE] : []),
   NO_MAX_VARIANT,
   NO_NAMED_CONTAINER_QUERY,
   file === CONTENT_CONTAINER ? NO_NAMED_CONTAINER_DEF : NO_CONTAINER_DEF,
@@ -351,14 +365,22 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
       ),
     },
   },
-  ...Object.keys(BORDER_CLASSES).map((file) => ({
-    files: [`**/${file}`],
+  {
+    files: [`**/${IMAGE_VIEWER}**`],
     rules: {
       "better-tailwindcss/no-restricted-classes": restrictClasses(
-        uiClassRestrictions(file),
+        uiClassRestrictions(IMAGE_VIEWER),
       ),
     },
-  })),
+  },
+  {
+    files: [`**/${COLOR_SPECIMEN}`],
+    rules: {
+      "better-tailwindcss/no-restricted-classes": restrictClasses(
+        uiClassRestrictions(COLOR_SPECIMEN),
+      ),
+    },
+  },
   {
     files: [`**/${CONTENT_CONTAINER}`],
     rules: {

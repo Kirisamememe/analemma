@@ -39,6 +39,6 @@ export const GroupMarker = ({ kind, inGroup, invalid }: Props): ReactNode => (
         />
       </Center>
     </div>
-    <span className="grow border-s-2" />
+    <span className="grow border-s-2 bg-canvas" />
   </VStack>
 );

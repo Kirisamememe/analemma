@@ -67,7 +67,7 @@ const DraftCardContent = ({
       align="stretch"
       className={[
         "relative isolate",
-        "rounded-control bg-surface shadow-control edge-outer",
+        "rounded-control border bg-surface shadow-control",
       ]}
       gap={0}
       wrap={false}
