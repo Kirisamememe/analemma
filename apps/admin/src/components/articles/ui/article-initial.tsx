@@ -4,7 +4,7 @@ import { Center } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
 
-import { initialOf } from "./logic/article-initial";
+import { initialOf } from "../logic/article-initial";
 
 type Props = {
   /** 記事のタイトル。 */

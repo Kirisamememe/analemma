@@ -1,4 +1,4 @@
-import type { ArticleSummary } from "@/features/articles/queries/articles-query";
+import type { ArticleSummary } from "@/queries/articles-query";
 
 /** 記事に付けたタグ。 */
 export type ArticleTag = ArticleSummary["tags"][number];

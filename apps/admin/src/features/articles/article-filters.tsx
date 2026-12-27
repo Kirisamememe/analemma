@@ -7,7 +7,6 @@ import {
   type ChangeArticleList,
   isArticleFiltered,
 } from "./logic/article-filter";
-import { loadArticles } from "./queries/articles-query";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
@@ -21,6 +20,7 @@ import { FilterBandSkeleton } from "@/components/list-filters/ui/filter-band-ske
 import { TagRailError } from "@/components/list-filters/ui/tag-rail/tag-rail-error";
 import { useTranslate } from "@/i18n/use-translate";
 import { ARTICLES_QUERY_KEY } from "@/queries/article-list-keys";
+import { loadArticles } from "@/queries/articles-query";
 import { loadTags, tagsQueryKey } from "@/queries/tags-query";
 
 type Props = {

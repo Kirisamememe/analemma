@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { merge } from "@analemma/ui/merge";
 
-import type { CoverSource } from "./logic/cover-source";
+import type { CoverSource } from "../logic/cover-source";
 
 const placeClassNames = {
   card: "h-40 w-60 rounded-xs",

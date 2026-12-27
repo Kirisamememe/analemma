@@ -5,8 +5,8 @@ import { useToggleArticlePublication } from "../use-toggle-article-publication";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
-import { loadArticles } from "@/features/articles/queries/articles-query";
 import { ARTICLES_QUERY_KEY } from "@/queries/article-list-keys";
+import { loadArticles } from "@/queries/articles-query";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
