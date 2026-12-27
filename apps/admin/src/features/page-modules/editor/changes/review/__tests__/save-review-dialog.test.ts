@@ -139,7 +139,7 @@ test("repeat は、消した・動かした・足した要素を示し、残し�
     dialog.getAllByRole("heading", { level: 3 }).map((h) => h.textContent),
   ).toEqual(["行", "行 2 / 本文"]);
   expect(dialog.getByText("行 1「A」を削除")).toBeDefined();
-  expect(dialog.getByText(/^行 \d「.*」を\d番目へ移動$/v)).toBeDefined();
+  expect(dialog.getByText("行 3「C」を1番目へ移動")).toBeDefined();
   expect(dialog.getByText("行 3を追加")).toBeDefined();
 });
 

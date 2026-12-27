@@ -137,6 +137,7 @@ export const en = {
   "pageModuleEditor.review.off": "Off",
   "pageModuleEditor.review.itemAdded": "{{item}} added",
   "pageModuleEditor.review.itemRemoved": "{{item}} removed",
+  "pageModuleEditor.review.itemReordered": "{{item}} reordered",
   "pageModuleEditor.review.itemMoved": "{{item}} moved to position {{to}}",
   "pageModuleEditor.review.namedItem": "{{item}} “{{summary}}”",
   "pageModuleEditor.metadata": "Metadata",

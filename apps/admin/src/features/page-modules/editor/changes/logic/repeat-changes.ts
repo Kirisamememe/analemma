@@ -5,8 +5,7 @@ import {
   collectContentChanges,
   type ValuePair,
 } from "./changes";
-
-import { findMoved } from "@/components/text-diff/logic/find-moved";
+import { findMovedItems } from "./moved-items";
 
 /** 要素の並びの変更。 */
 export type RepeatItemChange = {
@@ -68,10 +67,7 @@ export const collectRepeatChanges = (
 
   const kept = after.filter((id) => before.includes(id));
 
-  const moved = findMoved({
-    before: before.filter((id) => after.includes(id)),
-    after: kept,
-  });
+  const moved = findMovedItems({ before, after });
 
   return {
     items: [

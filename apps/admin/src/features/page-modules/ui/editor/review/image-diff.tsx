@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { DiffBox } from "@/components/text-diff/ui/diff-box";
-import { DiffCell } from "@/components/text-diff/ui/diff-cell";
+import { DiffBox } from "@/components/diff/ui/diff-box";
+import { DiffCell } from "@/components/diff/ui/diff-cell";
 
 /** 前後の画像の違いに渡す値。 */
 type Props = {

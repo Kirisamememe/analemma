@@ -129,6 +129,7 @@ export const zhHans = {
   "pageModuleEditor.review.off": "关",
   "pageModuleEditor.review.itemAdded": "添加 {{item}}",
   "pageModuleEditor.review.itemRemoved": "删除 {{item}}",
+  "pageModuleEditor.review.itemReordered": "更改 {{item}} 的顺序",
   "pageModuleEditor.review.itemMoved": "将 {{item}} 移到第 {{to}} 位",
   "pageModuleEditor.review.namedItem": "{{item}}“{{summary}}”",
   "pageModuleEditor.metadata": "元数据",

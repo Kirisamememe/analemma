@@ -138,6 +138,7 @@ export const ja = {
   "pageModuleEditor.review.off": "オフ",
   "pageModuleEditor.review.itemAdded": "{{item}}を追加",
   "pageModuleEditor.review.itemRemoved": "{{item}}を削除",
+  "pageModuleEditor.review.itemReordered": "{{item}}の順番を変更",
   "pageModuleEditor.review.itemMoved": "{{item}}を{{to}}番目へ移動",
   "pageModuleEditor.review.namedItem": "{{item}}「{{summary}}」",
   "pageModuleEditor.metadata": "メタデータ",

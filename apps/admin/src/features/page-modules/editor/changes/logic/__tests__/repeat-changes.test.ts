@@ -61,6 +61,13 @@ describe("collectRepeatChanges", () => {
     ]);
   });
 
+  test("消すのと並べ替えを同時にしても、位置の変わった要素を動かしたとする", () => {
+    expect(changesTo({ c: "C", b: "B" }).items).toEqual([
+      ["Removed", 1, 1, "A"],
+      ["Moved", 3, 1, "C"],
+    ]);
+  });
+
   test("残した要素の中の変更を、別に返す", () => {
     expect(changesTo({ b: "B2", a: "A" }).fields).toEqual([
       "content.rows/b/name",
