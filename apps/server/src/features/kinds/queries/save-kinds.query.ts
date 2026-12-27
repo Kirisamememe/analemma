@@ -8,11 +8,11 @@ import type { DatabaseExecutor } from "@/platform/database";
 const byName = (left: KindDefinition, right: KindDefinition): number =>
   left.name < right.name ? -1 : Number(left.name > right.name);
 
-/** 新しく作るかもしれない種類と、送られた日時。 */
+/** 新しく作るかもしれない種類と、保存する日時。 */
 export type KindInsert = {
-  /** 送られた種類の定義。 */
+  /** 保存する種類の定義。 */
   readonly kinds: readonly KindDefinition[];
-  /** 送られた日時。 */
+  /** 保存する日時。 */
   readonly now: Date;
 };
 
@@ -48,11 +48,11 @@ type UpdatedKind = {
   readonly name: string;
 };
 
-/** 書き換えるかもしれない種類の定義と、送られた日時。 */
+/** 書き換えるかもしれない種類の定義と、保存する日時。 */
 export type KindUpdate = {
-  /** 送られた種類の定義。 */
+  /** 保存する種類の定義。 */
   readonly kinds: readonly KindDefinition[];
-  /** 送られた日時。 */
+  /** 保存する日時。 */
   readonly now: Date;
 };
 

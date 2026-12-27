@@ -1,21 +1,16 @@
 import { expect, expectTypeOf, test } from "bun:test";
 
 import type { PublishedArticleSummary } from "../../articles/public-articles";
-import { type KindContent, defineKind } from "../../define-kind/define-kind";
-import { text } from "../../define-kind/fields";
+import type { KindContent } from "../../define-kind/define-kind";
 import { kindDefinitionList } from "../../kinds/kind-definition";
 import { toContentSchema } from "../../kinds/to-content-schema";
 import { articleList } from "../article-list";
+import { presetKinds } from "../preset-kinds";
 
-test("自分で定義した種類と一緒に CMS に送れ、管理画面で保存する中身を検査できること", () => {
-  const about = defineKind({
-    name: "about",
-    label: "自己紹介",
-    fields: { headline: text({ label: "見出し" }) },
-  });
-
-  const kinds = [about.definition, articleList.definition];
-  expect(kindDefinitionList.parse(kinds)).toEqual(kinds);
+test("種類の定義として正しく、管理画面で保存する中身を検査できること", () => {
+  expect(kindDefinitionList.parse(presetKinds)).toEqual([
+    articleList.definition,
+  ]);
 
   const saved = toContentSchema({
     fields: articleList.definition.fields,

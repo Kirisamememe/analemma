@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { articleList } from "@analemma/contract";
+
 import { AppPreview } from "@/testing/app-preview";
 import type { FakeOutput, FakeRoutes } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
@@ -96,6 +98,12 @@ const ABOUT = {
 
 const COLOPHON = { ...ABOUT, name: "colophon", label: "Colophon" };
 
+const KINDS: readonly FakeOutput<"admin/kinds/get">[] = [
+  ABOUT,
+  { ...ABOUT, ...articleList.definition },
+  COLOPHON,
+];
+
 const PAGE = {
   id: PAGE_ID,
   kind: ABOUT.name,
@@ -139,10 +147,11 @@ const signedIn = {
     output: { expiresAt: "2026-03-02T09:00:00Z" },
   }),
   "admin/kinds/list": () => ({
-    output: { kinds: [ABOUT, COLOPHON].map(({ fields: _, ...kind }) => kind) },
+    output: { kinds: KINDS.map(({ fields: _, ...kind }) => kind) },
   }),
-  "admin/kinds/get": ({ name }) =>
-    name === COLOPHON.name ? { output: COLOPHON } : { output: ABOUT },
+  "admin/kinds/get": ({ name }) => ({
+    output: KINDS.find((kind) => kind.name === name) ?? ABOUT,
+  }),
   "admin/pageModules/get": () => ({ output: PAGE }),
   "admin/pageModules/create": ({ slug, title, content }) => ({
     output: { ...PAGE, slug, title, content },
@@ -224,17 +233,6 @@ export const RequiredImageError: Story = { args: imageArgs() };
 
 export const ChooseKind: Story = {
   args: { path: "/page-modules/new" },
-};
-
-export const NoKinds: Story = {
-  args: {
-    path: "/page-modules/new",
-    /** 種類が1つも無い server。 */
-    createRoutes: () => ({
-      ...signedIn,
-      "admin/kinds/list": () => ({ output: { kinds: [] } }),
-    }),
-  },
 };
 
 export const Create: Story = {

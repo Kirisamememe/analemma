@@ -128,6 +128,7 @@ export {
   url,
 } from "./define-kind/fields";
 export { articleList } from "./presets/article-list";
+export { presetKinds } from "./presets/preset-kinds";
 export {
   type ContentSchemaOptions,
   type UnknownKeys,

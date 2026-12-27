@@ -1,17 +1,18 @@
+import { findPresetNames } from "@/features/kinds/presets/find-preset-names";
 import {
   type IncompatiblePage,
   findIncompatiblePages,
 } from "@/features/kinds/push/find-incompatible-pages";
-import {
-  insertNewKinds,
-  updateKinds,
-} from "@/features/kinds/push/queries/kinds.query";
 import { listKindPages } from "@/features/kinds/push/queries/list-kind-pages.query";
 import {
   type KindChange,
   toKindChanges,
 } from "@/features/kinds/push/to-kind-changes";
 import { lockKinds } from "@/features/kinds/queries/kinds.query";
+import {
+  insertNewKinds,
+  updateKinds,
+} from "@/features/kinds/queries/save-kinds.query";
 import { deployProcedures } from "@/procedures";
 
 /** 送られた定義を受け付けたか、既存のページに合わずに断ったか。 */
@@ -32,6 +33,18 @@ type PushOutcome =
 /** 公開サイトのデプロイのときに、種類の定義を受け取る procedure。 */
 export const pushKinds = deployProcedures.kinds.push.handler(
   async ({ context, errors, input }) => {
+    const presetNames = findPresetNames(input.kinds);
+
+    if (presetNames.length > 0) {
+      context.logger.write({
+        level: "warn",
+        message: "プリセットの種類と同じ名前の定義を断った",
+        details: { deployTokenId: context.deployToken.id, names: presetNames },
+      });
+
+      throw errors.PRESET_KIND_NAMES({ data: { names: presetNames } });
+    }
+
     const now = context.clock.now();
     const names = input.kinds.map(({ name }) => name);
 

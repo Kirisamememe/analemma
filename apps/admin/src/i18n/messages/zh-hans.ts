@@ -13,7 +13,7 @@ export const zhHans = {
   "pageModuleEditor.chooseKind": "选择类型",
   "pageModuleEditor.addKindTitle": "如何添加页面模块类型",
   "pageModuleEditor.addKindSummary":
-    "在公开站点的定义文件中添加类型，部署时将定义发送到 CMS。",
+    "如需使用上面没有的类型，请在公开站点的定义文件中添加，并在部署时将定义发送到 CMS。",
   "pageModuleEditor.addKindExample": "定义方式和命令示例",
   "pageModuleEditor.defineKind":
     "在公开站点的定义文件中，用 @analemma/client 的 defineKind 定义新类型，再将它加入默认导出的数组。",
@@ -21,7 +21,6 @@ export const zhHans = {
     "发送成功后，刷新此页面即可选择新类型。",
   "pageModuleEditor.deployKind":
     "部署公开站点时，将 ANALEMMA_URL 设为 CMS 的内部 URL，将 ANALEMMA_DEPLOY_TOKEN 设为部署令牌。运行以下命令发送定义，并将示例路径替换为实际的定义文件路径。",
-  "pageModuleEditor.emptyKinds": "还没有可选的类型",
   "pageModuleEditor.kindGone": "此类型已不存在。",
   "pageModuleEditor.pageGone": "此页面模块已不存在。",
   "pageModuleEditor.loadFailed": "无法加载页面模块",

@@ -13,7 +13,7 @@ export const ja = {
   "pageModuleEditor.chooseKind": "種類を選択",
   "pageModuleEditor.addKindTitle": "ページモジュールの種類を追加するには",
   "pageModuleEditor.addKindSummary":
-    "公開サイトの定義ファイルに種類を追加し、デプロイ時に CMS へ送ります。",
+    "上に無い種類は、公開サイトの定義ファイルに追加し、デプロイ時に CMS へ送ります。",
   "pageModuleEditor.addKindExample": "定義の書き方とコマンド例",
   "pageModuleEditor.defineKind":
     "公開サイトの定義ファイルで、@analemma/client の defineKind を使って種類を定義し、default export の配列に加えます。",
@@ -21,7 +21,6 @@ export const ja = {
     "送信に成功したら、この画面を再読み込みして追加した種類を選びます。",
   "pageModuleEditor.deployKind":
     "公開サイトのデプロイ時に、ANALEMMA_URL に CMS の内部 URL、ANALEMMA_DEPLOY_TOKEN にデプロイ用のトークンを設定して、定義を送ります。次の例のパスは、定義ファイルに合わせてください。",
-  "pageModuleEditor.emptyKinds": "選べる種類がありません",
   "pageModuleEditor.kindGone": "この種類はもうありません。",
   "pageModuleEditor.pageGone": "このページモジュールはもうありません。",
   "pageModuleEditor.loadFailed": "ページモジュールを読み込めませんでした",
