@@ -31,6 +31,8 @@ export const ja = {
     "中身の項目は、種類の定義から作ります。接続を確かめてから、もう一度試してください。",
   "pageModuleEditor.slug": "slug",
   "pageModuleEditor.title": "タイトル",
+  "pageModuleEditor.collection.rest": "ほか{{count}}件",
+  "pageModuleEditor.collection.empty": "公開中の記事はまだありません",
   "pageModuleEditor.guide.slug":
     "半角の英小文字と数字を使い、語の間はハイフン1つでつなげます",
   "pageModuleEditor.invalidSlug": "slug の文字と長さを確認してください。",
