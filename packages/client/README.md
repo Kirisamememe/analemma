@@ -50,6 +50,18 @@ export type AboutContent = KindContent<typeof about>;
 - 真偽値の項目を足すと、そのキーが無いページでは既定値を使う。同じキーに真偽値が残っていればその値を使い、ほかの型の値が残っていれば定義を断る。
 - ページのある種類に必須の項目を足すと、CMS が断る。デプロイを2回に分ける。1回目で `optional(...)` の項目として足し、管理画面で各ページにデータを入れてから、2回目で必須にする。
 
+### 用意してある種類
+
+よく使う種類は、定義を書かずに import して、自分で定義した種類と一緒に並べられる。
+
+```ts
+import { articleList } from "@analemma/client";
+
+export default [about, articleList];
+```
+
+- `articleList`(`article-list`。記事一覧)は、省ける説明(`description`)と、固定タグで集めた記事(`articles`)を持つ。
+
 ## 公開しているページを読む
 
 公開サイトのサーバーから、CMS の内部用のポートの公開 API を呼ぶ。
