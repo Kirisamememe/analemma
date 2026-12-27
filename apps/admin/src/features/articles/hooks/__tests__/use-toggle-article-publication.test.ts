@@ -5,8 +5,8 @@ import { useToggleArticlePublication } from "../use-toggle-article-publication";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
-import { ARTICLES_QUERY_KEY } from "@/queries/article-list-keys";
-import { loadArticles } from "@/queries/articles-query";
+import { ALL_ARTICLES_KEY } from "@/queries/article-list-keys";
+import { loadAllArticles } from "@/queries/articles-query";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
@@ -36,8 +36,8 @@ const useArticlesHarness = ({ id, title, published }: HarnessProps) => {
   const { api } = useAppContext();
 
   const articles = useApiQuery({
-    key: ARTICLES_QUERY_KEY,
-    load: () => loadArticles(api),
+    key: ALL_ARTICLES_KEY,
+    load: () => loadAllArticles(api),
   });
 
   const publication = useToggleArticlePublication({ id, title, published });

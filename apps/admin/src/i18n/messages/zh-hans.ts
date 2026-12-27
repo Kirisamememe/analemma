@@ -494,7 +494,6 @@ export const zhHans = {
   "articles.writtenOrder": "按写作时间",
   "articles.publishedOrder": "按公开时间",
   "articles.loadFailed": "无法加载文章",
-  "articles.draftsLoadFailed": "无法加载草稿",
   "articles.count": "{{count}} 篇",
   "articles.drafts": "草稿",
   "articles.draftsOrder": "按最后编辑时间排序",

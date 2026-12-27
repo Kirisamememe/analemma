@@ -40,7 +40,7 @@ test("記事を下書きで作成し、取得・不正入力を扱えること",
   await using server = await createTestClient();
   const api = server.client.admin.articles;
 
-  expect(await catchErrorCode(api.list())).toBe("UNAUTHORIZED");
+  expect(await catchErrorCode(api.list({}))).toBe("UNAUTHORIZED");
   await signInAsAdmin(server);
 
   const created = await api.create(
@@ -152,7 +152,7 @@ test("一覧は下書きと本文を含まず、日時の新しい順と同時�
   await api.publish({ id: hidden.id });
   await api.unpublish({ id: hidden.id });
 
-  const all = await api.list();
+  const all = await api.list({});
 
   const sameTimeExpected = [sameTimeFirst.id, sameTimeSecond.id]
     .toSorted()
@@ -377,7 +377,7 @@ test("公開と非公開で updatedAt を変えず、最後に公開した日時
   await api.delete({ id: created.id });
   await api.delete({ id: draftToUnpublished.id });
   expect(await catchErrorCode(api.get({ id: created.id }))).toBe("NOT_FOUND");
-  expect((await api.list()).articles).toEqual([]);
+  expect((await api.list({})).articles).toEqual([]);
   expect(await catchErrorCode(api.delete({ id: created.id }))).toBe(
     "NOT_FOUND",
   );

@@ -47,10 +47,7 @@ const setUp = async (seeds: readonly FakeArticleSeed[]) => {
   const app = createTestApp({ path: "/", routes });
   const { api, localDatabase } = app.router.options.context;
 
-  const [{ drafts }, { articles }] = await Promise.all([
-    api.admin.articles.drafts(),
-    api.admin.articles.list(),
-  ]);
+  const { drafts, articles } = await api.admin.articles.list({});
 
   const id = drafts[0]?.id ?? articles[0]?.id ?? "";
   const other = articles[1];

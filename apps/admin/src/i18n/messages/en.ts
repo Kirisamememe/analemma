@@ -537,7 +537,6 @@ export const en = {
   "articles.writtenOrder": "Written date",
   "articles.publishedOrder": "Published date",
   "articles.loadFailed": "Could not load articles",
-  "articles.draftsLoadFailed": "Could not load drafts",
   "articles.count": "{{count}}",
   "articles.drafts": "Drafts",
   "articles.draftsOrder": "Last edited first",

@@ -34,8 +34,9 @@ const setUp = async () => {
 
   const app = createTestApp({ path: "/", routes });
 
-  const { drafts } =
-    await app.router.options.context.api.admin.articles.drafts();
+  const { drafts } = await app.router.options.context.api.admin.articles.list(
+    {},
+  );
 
   const id = drafts[0]?.id ?? "";
   await app.router.load();

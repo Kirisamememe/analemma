@@ -28,10 +28,7 @@ const setUp = () =>
   });
 
 const idsOf = async (api: ReturnType<typeof createFakeApi>["api"]) => {
-  const [{ drafts }, { articles }] = await Promise.all([
-    api.admin.articles.drafts(),
-    api.admin.articles.list(),
-  ]);
+  const { drafts, articles } = await api.admin.articles.list({});
 
   return {
     draftId: drafts[0]?.id ?? "",

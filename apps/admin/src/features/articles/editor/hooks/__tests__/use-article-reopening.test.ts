@@ -66,7 +66,7 @@ const setUp = async () => {
 
   const app = createTestApp({ path: "/", routes });
   const { api, localDatabase } = app.router.options.context;
-  const { drafts } = await api.admin.articles.drafts();
+  const { drafts } = await api.admin.articles.list({});
   const article = await api.admin.articles.get({ id: drafts[0]?.id ?? "" });
 
   await app.router.load();

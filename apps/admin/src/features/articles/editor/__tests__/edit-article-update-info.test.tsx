@@ -46,7 +46,7 @@ const setUp = async () => {
   });
 
   const { api } = app.router.options.context;
-  const { articles } = await api.admin.articles.list();
+  const { articles } = await api.admin.articles.list({});
   const id = articles[0]?.id ?? "";
 
   await app.router.load();

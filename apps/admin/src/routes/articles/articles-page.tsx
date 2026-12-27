@@ -14,13 +14,10 @@ import { DraftsSection } from "@/features/articles/drafts-section";
 import type { ChangeArticleList } from "@/features/articles/logic/article-filter";
 import { WriteArticleButton } from "@/features/articles/write-article-button";
 import { ManageTagsLink } from "@/features/tags/ui/manage-tags-link";
-import {
-  ARTICLES_QUERY_KEY,
-  DRAFTS_QUERY_KEY,
-} from "@/queries/article-list-keys";
+import { ALL_ARTICLES_KEY } from "@/queries/article-list-keys";
 import { tagsQueryKey } from "@/queries/tags-query";
 
-const QUERY_KEYS = [ARTICLES_QUERY_KEY, DRAFTS_QUERY_KEY, tagsQueryKey()];
+const QUERY_KEYS = [ALL_ARTICLES_KEY, tagsQueryKey()];
 
 /** 下書きの棚と、記事の一覧の画面。 */
 export const ArticlesPage = (): ReactNode => {

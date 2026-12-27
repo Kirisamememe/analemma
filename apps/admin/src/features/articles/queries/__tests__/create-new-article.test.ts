@@ -36,7 +36,7 @@ describe("createNewArticle", () => {
       calls.filter((path) => path === "admin/articles/create"),
     ).toHaveLength(1);
 
-    const { drafts } = await api.admin.articles.drafts();
+    const { drafts } = await api.admin.articles.list({});
 
     expect(drafts.map(({ title }) => title)).toContain("新規記事");
   });

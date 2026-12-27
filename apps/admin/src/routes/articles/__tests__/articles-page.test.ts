@@ -2,7 +2,7 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test } from "bun:test";
 
-import { ARTICLES_QUERY_KEY } from "@/queries/article-list-keys";
+import { ALL_ARTICLES_KEY } from "@/queries/article-list-keys";
 import type { FakeReply } from "@/testing/create-fake-api";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
 import { renderApp } from "@/testing/render-app";
@@ -67,7 +67,7 @@ test("一覧に戻ると、取得済みの記事をすぐに出し、裏で取�
   expect(main().getByRole("link", { name: /初雪/v })).toBeDefined();
   expect(calls.filter((path) => path === LIST)).toHaveLength(2);
 
-  held.resolve({ output: { articles: [] } });
+  held.resolve({ output: { articles: [], drafts: [] } });
   await waitFor(() => {
     expect(main().queryByRole("link", { name: /初雪/v })).toBeNull();
   });
@@ -102,5 +102,5 @@ test("セッションが切れたら、離れた後も残していた一覧を�
   await waitFor(() => {
     expect(history.location.pathname).toBe("/login");
   });
-  expect(queryClient.getQueryData(ARTICLES_QUERY_KEY)).toBeUndefined();
+  expect(queryClient.getQueryData(ALL_ARTICLES_KEY)).toBeUndefined();
 });

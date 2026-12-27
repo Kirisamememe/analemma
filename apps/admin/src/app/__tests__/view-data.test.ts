@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, jest, test } from "bun:test";
 import { keepViewData } from "../view-data";
 
 import { createQueryClient } from "@/api/create-query-client";
-import { ARTICLES_QUERY_KEY } from "@/queries/article-list-keys";
+import { ALL_ARTICLES_KEY } from "@/queries/article-list-keys";
 import { IMAGES_QUERY_KEY, imagesListKey } from "@/queries/images-query";
 
 const MINUTE = 60_000;
@@ -51,16 +51,16 @@ const setUp = () => {
 
 test("一覧のデータは、画面を離れてから15分までは残し、開くたびに裏で取り直す", async () => {
   const { queryClient, visit, loads } = setUp();
-  await visit(ARTICLES_QUERY_KEY);
+  await visit(ALL_ARTICLES_KEY);
   jest.advanceTimersByTime(14 * MINUTE);
-  expect(queryClient.getQueryData(ARTICLES_QUERY_KEY)).toBeDefined();
+  expect(queryClient.getQueryData(ALL_ARTICLES_KEY)).toBeDefined();
 
-  await visit(ARTICLES_QUERY_KEY);
+  await visit(ALL_ARTICLES_KEY);
   expect(loads).toHaveLength(2);
   jest.advanceTimersByTime(14 * MINUTE);
-  expect(queryClient.getQueryData(ARTICLES_QUERY_KEY)).toBeDefined();
+  expect(queryClient.getQueryData(ALL_ARTICLES_KEY)).toBeDefined();
   jest.advanceTimersByTime(MINUTE);
-  expect(queryClient.getQueryData(ARTICLES_QUERY_KEY)).toBeUndefined();
+  expect(queryClient.getQueryData(ALL_ARTICLES_KEY)).toBeUndefined();
 });
 
 test("画像のタブにいる間に取得した一覧は取り直さず、入り直したら最初のページだけを残して取り直す", async () => {

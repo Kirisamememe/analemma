@@ -3,10 +3,7 @@ import { IMAGE_NEIGHBORS_QUERY_KEY } from "../queries/image-neighbors-query";
 
 import { useApiCache } from "@/api/server-state/server-state";
 import { removeImageFromLists } from "@/features/images/queries/image-changes";
-import {
-  ARTICLES_QUERY_KEY,
-  DRAFTS_QUERY_KEY,
-} from "@/queries/article-list-keys";
+import { ARTICLE_LISTS_KEY } from "@/queries/article-list-keys";
 import { IMAGE_COUNTS_KEY } from "@/queries/image-counts-query";
 import {
   type AdminImage,
@@ -72,12 +69,7 @@ export const useImageCache = () => {
       ]);
     },
     /** カバーを出す記事の一覧を取り直す。 */
-    refreshArticles: async (): Promise<void> => {
-      await Promise.all([
-        refresh(ARTICLES_QUERY_KEY),
-        refresh(DRAFTS_QUERY_KEY),
-      ]);
-    },
+    refreshArticles: (): Promise<void> => refresh(ARTICLE_LISTS_KEY),
     /** 表示している画像の前後を取り直す。 */
     refreshNeighbors: (): Promise<void> =>
       refresh(IMAGE_NEIGHBORS_QUERY_KEY, "active"),

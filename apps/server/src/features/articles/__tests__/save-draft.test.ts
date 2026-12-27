@@ -130,7 +130,7 @@ test("下書きを欠けた項目のまま保存し、タグを保ち、内容�
   });
 
   expect(unchanged.updatedAt).toBe("2026-12-01T01:00:00.000Z");
-  expect((await articles.drafts()).drafts.map((draft) => draft.id)).toEqual([
+  expect((await articles.list({})).drafts.map((draft) => draft.id)).toEqual([
     created.id,
   ]);
 

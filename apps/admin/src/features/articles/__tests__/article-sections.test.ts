@@ -315,11 +315,10 @@ test("記事を待つ間は帯の操作を出さず、タグが後から届く�
   expect(screen.getByRole("group", { name: "並べ替え" })).toBeDefined();
 });
 
-test("記事・下書き・タグの取得に失敗したら、それぞれの再試行で復帰できる", async () => {
+test("記事とタグの取得に失敗したら、それぞれの再試行で復帰できる", async () => {
   const user = userEvent.setup();
   const base = createServer().routes;
   let failArticles = true;
-  let failDrafts = true;
   let failTags = true;
 
   const { queryClient } = renderApp({
@@ -334,14 +333,6 @@ test("記事・下書き・タグの取得に失敗したら、それぞれの�
 
         return base["admin/articles/list"]();
       },
-      "admin/articles/drafts": () => {
-        if (failDrafts) {
-          failDrafts = false;
-          return failedReply();
-        }
-
-        return base["admin/articles/drafts"]();
-      },
       "admin/tags/list": () => {
         if (failTags) {
           failTags = false;
@@ -355,7 +346,6 @@ test("記事・下書き・タグの取得に失敗したら、それぞれの�
 
   queryClient.setDefaultOptions({ queries: { retry: false } });
 
-  await screen.findByRole("heading", { name: "下書きを読み込めませんでした" });
   await screen.findByText("タグを読み込めませんでした");
   await screen.findByRole("heading", { name: "記事を読み込めませんでした" });
   expectNoBand();
@@ -458,7 +448,7 @@ test("記事が0件でも URL で絞り込んでいるときは帯を残し、�
   expect(screen.queryByRole("group", { name: "並べ替え" })).toBeNull();
 });
 
-test("記事が先に届いても、下書きを待つ間は読み込み中を伝え、下書きが無ければ欄を残さない", async () => {
+test("一覧を待つ間は読み込み中を1回だけ伝え、下書きが無ければ下書きの欄を残さない", async () => {
   const base = createServer().routes;
   const gate = Promise.withResolvers<undefined>();
 
@@ -466,19 +456,19 @@ test("記事が先に届いても、下書きを待つ間は読み込み中を�
     path: "/articles",
     routes: {
       ...base,
-      "admin/articles/drafts": async () => {
+      "admin/articles/list": async () => {
         await gate.promise;
 
-        return { output: { drafts: [] } };
+        return {
+          output: { ...base["admin/articles/list"]().output, drafts: [] },
+        };
       },
     },
   });
 
-  await screen.findByRole("link", { name: "Winter" });
   await screen.findByText("読み込んでいます");
   gate.resolve(undefined);
-  await waitFor(() => {
-    expect(screen.queryByText("読み込んでいます")).toBeNull();
-  });
+  await screen.findByRole("link", { name: "Winter" });
+  expect(screen.queryByText("読み込んでいます")).toBeNull();
   expect(screen.queryByRole("heading", { name: "下書き" })).toBeNull();
 });

@@ -542,7 +542,6 @@ export const ja = {
   "articles.writtenOrder": "執筆順",
   "articles.publishedOrder": "公開順",
   "articles.loadFailed": "記事を読み込めませんでした",
-  "articles.draftsLoadFailed": "下書きを読み込めませんでした",
   "articles.count": "{{count}}件",
   "articles.drafts": "下書き",
   "articles.draftsOrder": "最後に編集した順",

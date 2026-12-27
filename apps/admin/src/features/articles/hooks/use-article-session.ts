@@ -15,8 +15,8 @@ import {
   createArticleSession,
 } from "@/features/articles/saving/create-article-session";
 import {
-  ARTICLES_QUERY_KEY,
-  DRAFTS_QUERY_KEY,
+  ALL_ARTICLES_KEY,
+  ARTICLE_LISTS_KEY,
 } from "@/queries/article-list-keys";
 import { trackLeavingSave } from "@/queries/leaving-saves";
 
@@ -56,7 +56,7 @@ export const useArticleSession = (
           seen,
         }),
       updateArticle: async (content, baseUpdatedAt) => {
-        void refresh(ARTICLES_QUERY_KEY, "active"); // 応答の前に一覧へ戻ったときも、書き換える前の記事を出さない
+        void refresh(ARTICLE_LISTS_KEY, "active"); // 応答の前に一覧へ戻ったときも、書き換える前の記事を出さない
 
         const result = await updateArticle(api, {
           id,
@@ -64,7 +64,7 @@ export const useArticleSession = (
           baseUpdatedAt,
         });
 
-        if (result._tag === "Saved") void refresh(ARTICLES_QUERY_KEY);
+        if (result._tag === "Saved") void refresh(ARTICLE_LISTS_KEY);
 
         return result;
       },
@@ -76,10 +76,10 @@ export const useArticleSession = (
       },
       onStale,
       onDraftChange: () => {
-        void refresh(DRAFTS_QUERY_KEY, "active"); // 保存を待つ間に一覧へ戻ったときも、書き換える前の下書きを出さない
+        void refresh(ALL_ARTICLES_KEY, "active"); // 保存を待つ間に一覧へ戻ったときも、書き換える前の下書きを出さない
       },
       onDraftSaved: () => {
-        void refresh(DRAFTS_QUERY_KEY); // 一覧へ戻った後に保存し終えても、下書きの棚を合わせる
+        void refresh(ALL_ARTICLES_KEY); // 一覧へ戻った後に保存し終えても、下書きの棚を合わせる
       },
       onRelease: (saving) => {
         void trackLeavingSave(api, saving);
