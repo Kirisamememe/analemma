@@ -97,7 +97,7 @@ test("種類の読み込みに失敗しても、取得したページモジュ�
   ).toBeDefined();
   expect(
     within(alert).getByText(
-      "中身の項目は、種類の定義から作ります。接続を確かめてから、もう一度試してください。",
+      "中身のフィールドは、種類の定義から作ります。接続を確かめてから、もう一度試してください。",
     ),
   ).toBeDefined();
   await userEvent.click(

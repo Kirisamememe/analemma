@@ -210,9 +210,10 @@ export const createPageModuleRoutes = ({
         a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id),
     );
 
-  const kindSummaryOf = ({ name, label }: KindDefinition) => ({
+  const kindDetailOf = ({ name, label, fields }: KindDefinition) => ({
     name,
     label,
+    fields,
     createdAt: kindsCreatedAt,
     updatedAt: kindsCreatedAt,
   });
@@ -223,14 +224,14 @@ export const createPageModuleRoutes = ({
         output: { expiresAt: SESSION_EXPIRES_AT },
       })),
       "admin/kinds/list": handle("admin/kinds/list", () => ({
-        output: { kinds: kinds.map((kind) => kindSummaryOf(kind)) },
+        output: { kinds: kinds.map((kind) => kindDetailOf(kind)) },
       })),
       "admin/kinds/get": handle("admin/kinds/get", (input) => {
         const kind = kinds.find(({ name }) => name === input.name);
 
         return kind === undefined
           ? { error: "NOT_FOUND" }
-          : { output: { ...kindSummaryOf(kind), fields: kind.fields } };
+          : { output: kindDetailOf(kind) };
       }),
       "admin/pageModules/list": handle("admin/pageModules/list", () => ({
         output: { pageModules: sorted().map((page) => summaryOf(page)) },

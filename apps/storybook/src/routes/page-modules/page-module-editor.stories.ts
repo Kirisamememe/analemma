@@ -147,7 +147,7 @@ const signedIn = {
     output: { expiresAt: "2026-03-02T09:00:00Z" },
   }),
   "admin/kinds/list": () => ({
-    output: { kinds: KINDS.map(({ fields: _, ...kind }) => kind) },
+    output: { kinds: [...KINDS] },
   }),
   "admin/kinds/get": ({ name }) => ({
     output: KINDS.find((kind) => kind.name === name) ?? ABOUT,
@@ -230,10 +230,6 @@ export const RequiredImageError: Story = { args: imageArgs() };
 // --------------------
 // ページモジュールの作成・保存・削除
 // --------------------
-
-export const ChooseKind: Story = {
-  args: { path: "/page-modules/new" },
-};
 
 export const Create: Story = {
   args: { path: "/page-modules/new?kind=about" },

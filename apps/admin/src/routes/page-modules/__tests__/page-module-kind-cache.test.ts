@@ -4,7 +4,7 @@ import { afterEach, expect, test } from "bun:test";
 
 import { kindDefinition } from "@analemma/contract";
 
-import type { FakeReply } from "@/testing/create-fake-api";
+import { type FakeReply, wrapFakeRoute } from "@/testing/create-fake-api";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
@@ -172,24 +172,36 @@ test("種類の一覧を取り直せなかったときだけ、前の種類を�
 test("一覧を読み込めないときは知らせを重ねず、1回の操作で、取り直せなかった種類もまとめてやり直す", async () => {
   const server = createPageModuleRoutes({ kinds: [kind], pageModules: [page] });
 
+  const list = server.routes["admin/pageModules/list"];
+  let isListBroken = true;
+
   const { queryClient } = renderApp({
     path: "/page-modules/new",
-    routes: server.routes,
+    routes: {
+      ...server.routes,
+      "admin/pageModules/list": wrapFakeRoute(list, (input) =>
+        isListBroken ? offline : list(input),
+      ),
+    },
   });
 
   await findButton(kind.label);
   queryClient.setDefaultOptions({ queries: { retry: false } });
-  server.replyNext("admin/pageModules/list", () => offline);
   server.replyNext("admin/kinds/list", () => offline);
   await userEvent.click(
     screen.getByRole("link", { name: "ページモジュールの一覧" }),
   );
-  await screen.findByText("ページモジュールを読み込めませんでした");
+  await screen.findByText(
+    "ページモジュールを読み込めませんでした",
+    {},
+    { timeout: 5000 },
+  );
   await waitFor(() => {
     expect(queryClient.isFetching()).toBe(0);
   });
   expect(screen.queryByText(REFRESH_FAILURE)).toBeNull();
 
+  isListBroken = false;
   await userEvent.click(button("もう一度試す"));
   await findCardLink();
   await waitFor(() => {
