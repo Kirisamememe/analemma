@@ -29,6 +29,8 @@ export const en = {
     "The content fields come from the kind definition. Check your connection, then try again.",
   "pageModuleEditor.slug": "Slug",
   "pageModuleEditor.title": "Title",
+  "pageModuleEditor.collection.rest": "{{count}} more",
+  "pageModuleEditor.collection.empty": "No published articles yet",
   "pageModuleEditor.guide.slug":
     "Use lowercase letters and digits, with single hyphens between words.",
   "pageModuleEditor.invalidSlug":

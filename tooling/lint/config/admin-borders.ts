@@ -61,6 +61,10 @@ export const BORDER_CLASSES: Readonly<Record<string, readonly string[]>> = {
     "border",
     "border-dashed",
   ],
+  "apps/admin/src/features/page-modules/ui/article-collection/collection-card.tsx":
+    ["border"],
+  "apps/admin/src/features/page-modules/ui/article-collection/collection-row.tsx":
+    ["border", "border-dashed"],
   "apps/admin/src/features/page-modules/ui/group-marker.tsx": [
     "border-2",
     "border-s-2",
