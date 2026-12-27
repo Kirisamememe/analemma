@@ -9,11 +9,11 @@ import {
   toPublishedImageValue,
   toPublishedImagesById,
 } from "@/features/images/to-image";
-import { resolveContent } from "@/features/page-modules/published/resolve-content";
 import {
   type PageModuleSummaryRow,
   isPublished,
 } from "@/features/page-modules/queries/page-modules.query";
+import { resolveContent } from "@/features/published-page/resolve-content";
 
 type PublicOutputs = ContractOutputs["public"]["pageModules"];
 

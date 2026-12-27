@@ -3,8 +3,8 @@ import { pageModuleContent } from "@analemma/contract";
 import { readPublishedImages } from "@/features/images/published/queries/published-images.query";
 import { collectContentReferences } from "@/features/kinds/content-references";
 import { readKindFields } from "@/features/kinds/read-kind-fields";
-import { findPublishedPageModule } from "@/features/page-modules/published/queries/published-page-modules.query";
-import { toPublishedPageModule } from "@/features/page-modules/published/to-published-page-module";
+import { findPublishedPageModule } from "@/features/published-page/queries/published-page-modules.query";
+import { toPublishedPageModule } from "@/features/published-page/to-published-page-module";
 import { publicProcedures } from "@/procedures";
 
 /** 公開しているページモジュールを、種類と slug で返す procedure。 */

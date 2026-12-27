@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { readKindFields } from "@/features/kinds/read-kind-fields";
-import { resolveContent } from "@/features/page-modules/published/resolve-content";
+import { resolveContent } from "@/features/published-page/resolve-content";
 
 test("元のオブジェクトや配列を書き換えずに、画像の項目だけを置き換えること", () => {
   const id = "0195a000-0000-7000-8000-000000000001";

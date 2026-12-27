@@ -73,11 +73,13 @@ import {
   updatePageModule,
   getPageModule,
   listPageModules,
-  getPublishedPageModule,
-  listPublishedPageModules,
   publishPageModule,
   unpublishPageModule,
 } from "@/features/page-modules";
+import {
+  getPublishedPageModule,
+  listPublishedPageModules,
+} from "@/features/published-page";
 import {
   createTag,
   deleteTag,

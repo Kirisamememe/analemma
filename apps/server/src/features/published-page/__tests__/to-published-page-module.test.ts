@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { readKindFields } from "@/features/kinds/read-kind-fields";
-import { toPublishedPageModule } from "@/features/page-modules/published/to-published-page-module";
+import { toPublishedPageModule } from "@/features/published-page/to-published-page-module";
 
 test("入れ子の画像だけを公開用の値に置き換え、ページモジュールの行には保存した ID を残すこと", () => {
   const id = crypto.randomUUID();
