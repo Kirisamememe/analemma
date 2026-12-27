@@ -12,6 +12,7 @@ import { QueryContent } from "@/components/query-content";
 import { RefreshFailureNotice } from "@/components/states/refresh-failure-notice";
 import { EmptyState } from "@/components/states/ui/empty-state";
 import { EditTagDialog } from "@/features/tags/dialogs/edit-tag-dialog";
+import { UnpinBlockedDialog } from "@/features/tags/dialogs/unpin-blocked-dialog";
 import { TagPinContext } from "@/features/tags/hooks/tag-pin-context";
 import { useTagPin } from "@/features/tags/hooks/use-tag-pin";
 import { applyTagChange } from "@/features/tags/logic/apply-tag-change";
@@ -31,6 +32,13 @@ type ToggleAnnouncement = {
   readonly revision: number;
 };
 
+type BlockedUnpin = {
+  /** 固定を外せなかったタグの名前(閉じる間も見出しに出す)。 */
+  readonly name: string;
+  /** Dialog を開いているか。 */
+  readonly isOpen: boolean;
+};
+
 const QUERY_KEYS = [tagsQueryKey()];
 
 /** タグの一覧と、編集の Dialog。 */
@@ -48,6 +56,8 @@ export const TagManager = (): ReactNode => {
   const [visit, setVisit] = useState(0);
 
   const [announcement, setAnnouncement] = useState<ToggleAnnouncement>();
+
+  const [blocked, setBlocked] = useState<BlockedUnpin>();
 
   const { pending, isUpdating, pin, unpin, reorder } = useTagPin();
 
@@ -72,20 +82,20 @@ export const TagManager = (): ReactNode => {
   };
 
   const handleUnpin = (id: string, name: string): void => {
-    unpin(id, () => {
-      announce("unpin", name); // TODO: コレクション条件で使われていれば外せず知らせる
+    unpin(id, {
+      onSucceeded: () => {
+        announce("unpin", name);
+      },
+      onInUse: () => {
+        setBlocked({ name, isOpen: true });
+      },
     });
   };
 
   const tags = query._tag === "Loaded" ? query.data.tags : [];
   const displayed = applyTagChange(tags, pending);
 
-  const pendingTagId =
-    pending !== undefined && pending.kind !== "reorder"
-      ? pending.id
-      : undefined;
-
-  const pinState = { isUpdating, pendingTagId };
+  const pinState = { isUpdating, pending };
 
   const toggleNotice =
     announcement === undefined
@@ -147,6 +157,15 @@ export const TagManager = (): ReactNode => {
             isOpen={opened}
             onClose={() => {
               setOpened(false);
+            }}
+          />
+        )}
+        {blocked && (
+          <UnpinBlockedDialog
+            name={blocked.name}
+            isOpen={blocked.isOpen}
+            onClose={() => {
+              setBlocked({ ...blocked, isOpen: false });
             }}
           />
         )}

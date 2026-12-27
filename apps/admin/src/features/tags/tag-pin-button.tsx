@@ -28,15 +28,19 @@ export const TagPinButton = ({
   onUnpin,
 }: Props): ReactNode => {
   const t = useTranslate();
-  const { isUpdating, pendingTagId } = useContext(TagPinContext);
-  const isPinPending = pendingTagId === id;
+  const { isUpdating, pending } = useContext(TagPinContext);
+
+  const isPinPending =
+    pending !== undefined && pending.kind !== "reorder" && pending.id === id;
+
   const isDisabled = isUpdating && !isPinPending;
   const pinIcon = pinned ? "pin-off" : "pin";
   const pinText = pinned ? t("tagManager.unpin") : t("tagManager.pin");
 
-  const pendingLabel = pinned
-    ? t("tagManager.pinning")
-    : t("tagManager.unpinning");
+  const pendingLabel =
+    pending?.kind === "unpin"
+      ? t("tagManager.unpinning")
+      : t("tagManager.pinning");
 
   const pinLabel = pinned
     ? t("tagManager.unpinTag", { name })

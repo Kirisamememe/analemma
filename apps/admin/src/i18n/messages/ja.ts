@@ -191,7 +191,8 @@ export const ja = {
   "tagManager.invalidName":
     "タグ名は制御文字を含まない16文字以内で入力してください。",
   "tagManager.gone": "このタグはもうありません。",
-  "tagManager.inUse": "このタグが付いた画像があるため、削除できません。",
+  "tagManager.inUse":
+    "このタグは画像・記事・ページモジュールのどれかで使われているため、削除できません。",
   "tagManager.editFailed":
     "タグの変更を保存できませんでした。もう一度試してください。",
   "tagManager.pinFailed":

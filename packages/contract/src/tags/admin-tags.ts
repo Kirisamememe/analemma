@@ -5,6 +5,7 @@ import { tagId, tagSummary } from "./tag-values";
 
 const existing = adminAccess.errors({ NOT_FOUND: { status: 404 } });
 const nameTaken = { NAME_TAKEN: { status: 409 } };
+const inUse = { TAG_IN_USE: { status: 409 } };
 const selected = tagSummary.pick({ id: true });
 
 /** 管理画面でタグを扱う procedure の contract(一覧は images の `tagList`)。 */
@@ -36,10 +37,12 @@ export const tags = {
     .input(selected)
     .output(z.void()),
   unpin: existing
+    .errors(inUse)
     .route({
       method: "POST",
       path: "/admin/tags/unpin",
-      summary: "固定タグを普通のタグに戻す",
+      summary:
+        "記事コレクションの条件に使っていない固定タグを、普通のタグに戻す",
     })
     .input(selected)
     .output(z.void()),
@@ -53,11 +56,12 @@ export const tags = {
     .input(z.object({ tagIds: z.array(tagId) }))
     .output(z.void()),
   delete: existing
-    .errors({ TAG_IN_USE: { status: 409 } })
+    .errors(inUse)
     .route({
       method: "POST",
       path: "/admin/tags/delete",
-      summary: "画像や記事に付いていないタグを消す",
+      summary:
+        "画像や記事に付いていず、記事コレクションの条件にも使っていないタグを消す",
     })
     .input(selected)
     .output(z.void()),

@@ -39,7 +39,7 @@ export const pinTag = (api: ApiClient, id: string) =>
 
 /** 固定タグを普通のタグに戻す。 */
 export const unpinTag = (api: ApiClient, id: string) =>
-  callApi(api.admin.tags.unpin({ id }), ["NOT_FOUND"]);
+  callApi(api.admin.tags.unpin({ id }), ["NOT_FOUND", "TAG_IN_USE"]);
 
 /** すべての固定タグを指定した順に並べ直す。 */
 export const reorderPinnedTags = (api: ApiClient, tagIds: readonly string[]) =>

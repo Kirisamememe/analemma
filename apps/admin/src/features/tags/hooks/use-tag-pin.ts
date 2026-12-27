@@ -22,13 +22,19 @@ const FAILURES = {
   ORDER_MISMATCH: "tagManager.orderMismatch",
 } as const;
 
-type Request = {
+/** 固定・解除の結果を受け取る関数。 */
+type Handlers = {
+  /** 成功し、一覧の取り直しが終わった後に呼ぶ関数。 */
+  readonly onSucceeded?: (() => void) | undefined;
+  /** ページモジュールの条件に使われていて外せなかったときに呼ぶ関数。 */
+  readonly onInUse?: (() => void) | undefined;
+};
+
+type Request = Handlers & {
   /** 送信ごとの識別番号。 */
   readonly id: number;
   /** 送信する変更。 */
   readonly change: PendingTagChange;
-  /** 成功し、一覧の取り直しが終わった後に呼ぶ関数。 */
-  readonly onSucceeded?: (() => void) | undefined;
 };
 
 const sendPinChange = (api: ApiClient, change: PendingTagChange) => {
@@ -57,19 +63,44 @@ export const useTagPin = () => {
     if (activeId.current === id) activeId.current = null;
   };
 
+  const revert = ({ kind }: PendingTagChange): void => {
+    if (kind === "unpin") {
+      setPending(undefined);
+    } else {
+      runTransition(() => {
+        setPending(undefined);
+      });
+    }
+  };
+
+  const moveUnpinned = async (id: string): Promise<void> => {
+    const moved = Promise.withResolvers<undefined>();
+
+    runTransition(() => {
+      setPending({ kind: "unpin", id, isAccepted: true });
+      moved.resolve(undefined);
+    });
+    await moved.promise;
+  };
+
   const { mutate, isPending } = useApiMutation({
     send: async ({ change }: Request) => sendPinChange(api, change),
-    onSuccess: async (result, { id, onSucceeded }) => {
-      await refreshTags(cache);
-      finish(id);
-
+    onSuccess: async (result, { id, change, onSucceeded, onInUse }) => {
       if (result._tag === "Succeeded") {
+        if (change.kind === "unpin") await moveUnpinned(change.id);
+
+        await refreshTags(cache);
+        finish(id);
         setPending(undefined);
         onSucceeded?.();
+      } else if (result.code === "TAG_IN_USE") {
+        finish(id);
+        revert(change);
+        onInUse?.();
       } else {
-        runTransition(() => {
-          setPending(undefined);
-        });
+        await refreshTags(cache);
+        finish(id);
+        revert(change);
         toast.show({
           id: FAILURE_TOAST_ID,
           tone: "danger",
@@ -80,9 +111,7 @@ export const useTagPin = () => {
     onError: ({ id, change }) => {
       void refreshTags(cache);
       finish(id);
-      runTransition(() => {
-        setPending(undefined);
-      });
+      revert(change);
       toast.show({
         id: FAILURE_TOAST_ID,
         tone: "danger",
@@ -95,7 +124,7 @@ export const useTagPin = () => {
     },
   });
 
-  const start = (change: PendingTagChange, onSucceeded?: () => void): void => {
+  const start = (change: PendingTagChange, handlers?: Handlers): void => {
     if (activeId.current !== null) return;
 
     toast.close(FAILURE_TOAST_ID);
@@ -103,25 +132,25 @@ export const useTagPin = () => {
     const id = nextId.current;
     activeId.current = id;
 
-    if (change.kind === "reorder") {
-      setPending(change);
-    } else {
+    if (change.kind === "pin") {
       runTransition(() => {
         if (activeId.current === id) setPending(change);
       });
+    } else {
+      setPending(change);
     }
 
-    mutate({ id, change, onSucceeded });
+    mutate({ id, change, ...handlers });
   };
 
   return {
     pending,
     isUpdating: isPending,
     pin: (id: string, onSucceeded?: () => void) => {
-      start({ kind: "pin", id }, onSucceeded);
+      start({ kind: "pin", id }, { onSucceeded });
     },
-    unpin: (id: string, onSucceeded?: () => void) => {
-      start({ kind: "unpin", id }, onSucceeded);
+    unpin: (id: string, handlers?: Handlers) => {
+      start({ kind: "unpin", id, isAccepted: false }, handlers);
     },
     reorder: (tagIds: readonly string[]) => {
       start({ kind: "reorder", tagIds });
