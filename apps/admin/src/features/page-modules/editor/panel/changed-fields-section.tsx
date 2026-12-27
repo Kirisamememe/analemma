@@ -3,11 +3,28 @@ import { type ReactNode, useState, useSyncExternalStore } from "react";
 import { ChangedFields } from "../../ui/editor/panel/changed-fields";
 import { describeChange } from "../changes/logic/describe-change";
 import type { ChangeTracker } from "../hooks/use-change-tracker";
-import { useFieldJump } from "../hooks/use-field-jump";
+import { fieldAnchorId } from "../logic/field-anchor";
 
 import { ConfirmDialog } from "@/components/confirm-dialog/ui/confirm-dialog";
 import { useIsSubmitting } from "@/components/forms";
 import { useTranslate } from "@/i18n/use-translate";
+
+const FOCUSABLE =
+  "input:not([type=hidden]), textarea, button, [role=spinbutton]";
+
+const isFocusable = (element: HTMLElement): boolean =>
+  element.tabIndex >= 0 &&
+  !element.matches(":disabled") &&
+  element.closest("[aria-hidden=true]") === null;
+
+const showField = (name: string): void => {
+  const anchor = document.querySelector(`#${CSS.escape(fieldAnchorId(name))}`);
+
+  anchor?.scrollIntoView({ block: "start" });
+  [...(anchor?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])]
+    .find((element) => isFocusable(element))
+    ?.focus({ preventScroll: true });
+};
 
 /** 変えたフィールドの欄に渡す値。 */
 type Props = {
@@ -23,7 +40,6 @@ export const ChangedFieldsSection = ({
   onReset,
 }: Props): ReactNode => {
   const t = useTranslate();
-  const show = useFieldJump();
   const isSubmitting = useIsSubmitting();
 
   const [asked, setAsked] = useState({ isOpen: false, name: "", label: "" });
@@ -55,7 +71,7 @@ export const ChangedFieldsSection = ({
           onReset={(field) => {
             setAsked({ isOpen: true, ...field });
           }}
-          onShow={show}
+          onShow={showField}
         />
       )}
       <ConfirmDialog

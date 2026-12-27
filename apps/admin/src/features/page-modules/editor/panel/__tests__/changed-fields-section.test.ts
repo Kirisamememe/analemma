@@ -1,6 +1,6 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, expect, spyOn, test } from "bun:test";
 
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
 import { page } from "@/testing/page-module-samples";
@@ -75,6 +75,22 @@ test("変えたフィールドを画面の順に並べ、無くなれば一覧�
   await userEvent.type(input("リード文"), "{Backspace}");
   await userEvent.type(input("タイトル"), "{Backspace}");
   expect(screen.queryByText("変更したフィールド")).toBeNull();
+});
+
+test("変えたフィールドの名前を押すと、その欄を見せて、最初の入力欄に focus を移す", async () => {
+  await edit();
+
+  const second = within(screen.getByRole("group", { name: "行 2" }));
+  const body = second.getByRole("textbox", { name: "本文" });
+
+  await userEvent.type(body, "!");
+  await userEvent.type(input("タイトル"), "!");
+
+  using scroll = spyOn(Element.prototype, "scrollIntoView");
+
+  await press("行 2 / 本文");
+  expect(scroll).toHaveBeenCalledTimes(1);
+  expect(document.activeElement).toBe(body);
 });
 
 test("リセットは、確かめてから選んだフィールドだけを保存した値に戻し、キャンセルでは残す", async () => {
