@@ -85,6 +85,7 @@
       "name": "@analemma/storybook",
       "dependencies": {
         "@analemma/admin": "workspace:*",
+        "@analemma/client": "workspace:*",
         "@analemma/ui": "workspace:*",
         "@tanstack/react-query": "5.108.2",
         "@tanstack/react-router": "1.170.46",
@@ -110,6 +111,9 @@
     "packages/client": {
       "name": "@analemma/client",
       "version": "0.0.0",
+      "bin": {
+        "analemma": "./dist/cli/main.js",
+      },
       "dependencies": {
         "@analemma/contract": "workspace:*",
         "@orpc/client": "1.16.4",

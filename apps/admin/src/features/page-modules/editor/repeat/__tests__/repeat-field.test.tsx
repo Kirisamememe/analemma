@@ -54,7 +54,6 @@ const Repeat = ({
       },
     },
     onSaved: () => undefined,
-    onDeleted: () => undefined,
   });
 
   onForm?.(form);

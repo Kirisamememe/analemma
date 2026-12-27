@@ -31,8 +31,31 @@ export const zhHans = {
     "内容的字段根据类型定义生成。请检查网络连接，然后重试。",
   "pageModuleEditor.slug": "slug",
   "pageModuleEditor.title": "标题",
+  "pageModuleEditor.collection.action": "{{action}}（{{target}}）",
+  "pageModuleEditor.collection.choose": "选择文章列表",
+  "pageModuleEditor.collection.replace": "更换",
+  "pageModuleEditor.collection.remove": "移除",
+  "pageModuleEditor.collection.chooseAgain": "重新选择",
+  "pageModuleEditor.collection.description":
+    "将带有固定标签的已发布文章，按从新到旧的顺序提供给公开网站",
+  "pageModuleEditor.collection.sends":
+    "将这 {{count}} 篇文章按从新到旧的顺序提供给公开网站",
   "pageModuleEditor.collection.rest": "另有 {{count}} 篇",
   "pageModuleEditor.collection.empty": "还没有已发布的文章",
+  "pageModuleEditor.collection.emptyNote":
+    "发布带有“{{name}}”标签的文章后，会显示在这里",
+  "pageModuleEditor.collection.tagsFailed": "无法加载固定标签",
+  "pageModuleEditor.collection.tagsFailedNote": "现在保存也不会改变已选的列表",
+  "pageModuleEditor.collection.articlesFailedNote":
+    "已选的列表没有改变，公开网站仍会照常收到文章",
+  "pageModuleEditor.collection.noPinnedTags": "还没有固定标签",
+  "pageModuleEditor.collection.noPinnedTagsNote":
+    "固定标签后，可以在这里选择该标签的文章列表",
+  "pageModuleEditor.collection.unpinned":
+    "“{{name}}”已不再是固定标签。重新选择之前，不会提供文章。",
+  "pageModuleEditor.collection.missingName": "已删除的标签",
+  "pageModuleEditor.collection.missing":
+    "所选的固定标签已不存在。重新选择之前，不会提供文章。",
   "pageModuleEditor.guide.slug": "可用小写英文字母和数字，词之间可用一个连字符",
   "pageModuleEditor.invalidSlug": "请检查 slug 的字符和长度。",
   "pageModuleEditor.invalidTitle": "请输入 1 至 200 个字符的标题，不要换行。",

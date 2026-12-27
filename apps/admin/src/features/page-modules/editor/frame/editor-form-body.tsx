@@ -61,6 +61,7 @@ const EditorFormBodyContent = ({
             check={check}
             changed={changed}
             firstInputRef={bindFirstInput}
+            manageTagsHref={pageProps.manageTagsHref}
             save={save}
           />
         </VStack>

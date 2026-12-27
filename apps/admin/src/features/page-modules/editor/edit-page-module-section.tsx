@@ -22,12 +22,18 @@ import { useTranslate } from "@/i18n/use-translate";
 type Props = {
   /** 編集するページモジュールの ID。 */
   id: string;
+  /** 固定タグを管理する画面の行き先。 */
+  manageTagsHref: string;
   /** 削除できたときに呼ぶ関数。 */
   onDeleted: () => void;
 };
 
 /** ページモジュールと種類の定義を読んで編集するフォームを出す。 */
-export const EditPageModuleSection = ({ id, onDeleted }: Props): ReactNode => {
+export const EditPageModuleSection = ({
+  id,
+  manageTagsHref,
+  onDeleted,
+}: Props): ReactNode => {
   const { api } = useAppContext();
   const t = useTranslate();
 
@@ -55,6 +61,7 @@ export const EditPageModuleSection = ({ id, onDeleted }: Props): ReactNode => {
         <PageModuleEditor
           key={page.id}
           kind={kind.kind}
+          manageTagsHref={manageTagsHref}
           onDeleted={onDeleted}
           onSaved={() => undefined}
           page={page}

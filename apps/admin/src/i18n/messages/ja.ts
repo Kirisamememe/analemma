@@ -31,8 +31,32 @@ export const ja = {
     "中身の項目は、種類の定義から作ります。接続を確かめてから、もう一度試してください。",
   "pageModuleEditor.slug": "slug",
   "pageModuleEditor.title": "タイトル",
+  "pageModuleEditor.collection.action": "{{action}}（{{target}}）",
+  "pageModuleEditor.collection.choose": "記事の一覧を選ぶ",
+  "pageModuleEditor.collection.replace": "差し替える",
+  "pageModuleEditor.collection.remove": "外す",
+  "pageModuleEditor.collection.chooseAgain": "選び直す",
+  "pageModuleEditor.collection.description":
+    "固定タグの付いた公開中の記事を、新しい順に公開サイトへ渡します",
+  "pageModuleEditor.collection.sends":
+    "公開サイトには、この{{count}}件を新しい順に渡します",
   "pageModuleEditor.collection.rest": "ほか{{count}}件",
   "pageModuleEditor.collection.empty": "公開中の記事はまだありません",
+  "pageModuleEditor.collection.emptyNote":
+    "「{{name}}」を付けた記事を公開すると、ここに並びます",
+  "pageModuleEditor.collection.tagsFailed": "固定タグを読み込めませんでした",
+  "pageModuleEditor.collection.tagsFailedNote":
+    "選んである一覧は、このまま保存しても変わりません",
+  "pageModuleEditor.collection.articlesFailedNote":
+    "選んだ一覧は変わりません。公開サイトにも、いつもどおり渡します",
+  "pageModuleEditor.collection.noPinnedTags": "固定タグがまだありません",
+  "pageModuleEditor.collection.noPinnedTagsNote":
+    "タグを固定すると、そのタグの記事の一覧をここで選べます",
+  "pageModuleEditor.collection.unpinned":
+    "「{{name}}」は固定タグではなくなりました。選び直すまで、記事は渡されません。",
+  "pageModuleEditor.collection.missingName": "もう無いタグ",
+  "pageModuleEditor.collection.missing":
+    "選んでいた固定タグはもうありません。選び直すまで、記事は渡されません。",
   "pageModuleEditor.guide.slug":
     "半角の英小文字と数字を使い、語の間はハイフン1つでつなげます",
   "pageModuleEditor.invalidSlug": "slug の文字と長さを確認してください。",
