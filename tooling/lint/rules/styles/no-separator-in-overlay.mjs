@@ -4,6 +4,18 @@ const nameOf = (node) =>
     ? node.openingElement.name.name
     : undefined;
 
+const TRANSPARENT_PARENTS = new Set([
+  "ConditionalExpression",
+  "JSXExpressionContainer",
+  "JSXFragment",
+  "LogicalExpression",
+]);
+
+const drawnParentOf = (node) =>
+  TRANSPARENT_PARENTS.has(node.parent?.type)
+    ? drawnParentOf(node.parent)
+    : node.parent;
+
 /** Overlay の直下に Separator を置いて、領域の縁を描くのを止めるルール。 */
 const rule = {
   meta: {
@@ -16,7 +28,10 @@ const rule = {
   /** JSX 要素を走査する。 */
   create: (context) => ({
     JSXElement(node) {
-      if (nameOf(node) !== "Separator" || nameOf(node.parent) !== "Overlay") {
+      if (
+        nameOf(node) !== "Separator" ||
+        nameOf(drawnParentOf(node)) !== "Overlay"
+      ) {
         return;
       }
 

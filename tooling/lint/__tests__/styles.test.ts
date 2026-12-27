@@ -142,9 +142,11 @@ describe("デザインシステムの部品の class", () => {
     ).toEqual(expected);
   });
 
-  test("領域の縁を、Overlay の直下の Separator で描くと診断を出すこと", () => {
+  test("領域の縁を、Overlay の直下の Separator で描くと、条件や Fragment を挟んでも診断を出すこと", () => {
     const expected: Expected[] = [
-      [9, "Separator は、並べた2つのものの間に置く線です"],
+      [15, "Separator は、並べた2つのものの間に置く線です"],
+      [17, "Separator は、並べた2つのものの間に置く線です"],
+      [21, "Separator は、並べた2つのものの間に置く線です"],
     ];
 
     expect(
