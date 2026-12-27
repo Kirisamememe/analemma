@@ -170,6 +170,7 @@ describe("公開しているページモジュールを引く", () => {
         datetime: "2026-01-01T00:00:00.000Z",
         cover: { available: false },
         summary: null,
+        listedIn: [{ kind: "about", slug: "about" }],
       },
     ];
 

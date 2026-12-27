@@ -4,6 +4,7 @@ import type {
   PageModuleContent,
 } from "@analemma/contract";
 
+import type { ListedInByArticle } from "@/features/articles/published/queries/listed-in.query";
 import type { CollectedArticle } from "@/features/articles/published/queries/published-articles.query";
 import { toPublishedArticleSummary } from "@/features/articles/published/to-published-article";
 import {
@@ -56,6 +57,8 @@ export type ParsedPublishedPageModule = {
 type PageMaterials = {
   /** 記事コレクションの条件のタグと、集めた記事の組。 */
   readonly collected: readonly CollectedArticle[];
+  /** 集めた記事の、載っている一覧。 */
+  readonly listedIn: ListedInByArticle;
   /** 配信用の画像と結合した、公開している画像の行(記事のカバーを含む)。 */
   readonly images: readonly ImageWithDelivery[];
   /** 配信用の画像の URL に使う origin。 */
@@ -65,7 +68,7 @@ type PageMaterials = {
 /** ページモジュールの行と、参照先の画像と記事の行を、公開サイトに返す形にする。 */
 export const toPublishedPageModule = (
   { page, fields, content }: ParsedPublishedPageModule,
-  { collected, images, origin }: PageMaterials,
+  { collected, listedIn, images, origin }: PageMaterials,
 ): PublishedPageModule => {
   const imageById = toPublishedImagesById(images, origin);
 
@@ -80,7 +83,7 @@ export const toPublishedPageModule = (
         image: (id) => toPublishedImageValue(imageById.get(id)),
         articleCollection: (tagId) =>
           (collectedByTag.get(tagId) ?? []).map(({ article }) =>
-            toPublishedArticleSummary(article, imageById),
+            toPublishedArticleSummary(article, { imageById, listedIn }),
           ),
       },
     }),

@@ -86,6 +86,7 @@ test("公開している記事だけを返し、非公開や無い slug は NOT_
     datetime: "2026-12-01T00:00:00.000Z",
     cover: null,
     summary: "概要の文",
+    listedIn: [],
     body: "本文のテキスト",
     images: {},
     missingImage: {
@@ -101,6 +102,7 @@ test("公開している記事だけを返し、非公開や無い slug は NOT_
     "cover",
     "datetime",
     "images",
+    "listedIn",
     "missingImage",
     "publishedAt",
     "slug",
