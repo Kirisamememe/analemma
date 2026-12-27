@@ -47,7 +47,14 @@ const makeRepository = (name: string): string => {
   writeFileSync(join(root, ".gitignore"), ".private/\n");
   git(root, "init", "--quiet");
   git(root, "add", ".gitignore");
-  git(root, "commit", "--quiet", "--message", "chore: リポジトリを作る");
+  git(
+    root,
+    "commit",
+    "--quiet",
+    "--no-verify",
+    "--message",
+    "chore: リポジトリを作る",
+  );
 
   return root;
 };
