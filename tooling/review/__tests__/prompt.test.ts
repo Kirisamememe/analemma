@@ -48,6 +48,14 @@ describe("prompt を組み立てること", () => {
     expect(order).toEqual(order.toSorted((left, right) => left - right));
     expect(prompt).toEndWith("最後の行の約束。\n");
   });
+
+  test("ブランチでなくコミットをレビューするときは、差分の範囲を SHA で示すこと", () => {
+    const { baseCommit, headCommit } = MATERIAL;
+    const prompt = buildPrompt({ ...MATERIAL, headBranch: undefined });
+
+    expect(prompt).toContain(`git diff ${baseCommit}...${headCommit}`);
+    expect(prompt).not.toContain("undefined");
+  });
 });
 
 describe("2回目からの prompt を組み立てること", () => {
@@ -64,6 +72,23 @@ describe("2回目からの prompt を組み立てること", () => {
     },
     rules: "## 前の回の指摘\n\n- 前の回の約束。\n",
   };
+
+  test("前の回の結果・採否・直したコミットの場所を、「割り切ったこと」より前に書くこと", () => {
+    const prompt = buildPrompt({ ...MATERIAL, rereview: REREVIEW });
+
+    const beforeTradeOffs = prompt.slice(
+      0,
+      prompt.indexOf("## 割り切ったこと"),
+    );
+
+    expect(beforeTradeOffs).toContain(REREVIEW.result);
+    expect(beforeTradeOffs).toContain(REREVIEW.decisions);
+    expect(beforeTradeOffs).toContain(REREVIEW.fixes.diff);
+    expect(beforeTradeOffs).toContain(REREVIEW.fixes.commits);
+    expect(beforeTradeOffs).toContain(
+      `git diff ${PREVIOUS} ${MATERIAL.headCommit}`,
+    );
+  });
 
   test("ブランチの全体を見るときは前の回の後に足したコミットを書かず、採否の記録が無ければそう書くこと", () => {
     const prompt = buildPrompt({
