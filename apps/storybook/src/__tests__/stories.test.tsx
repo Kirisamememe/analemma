@@ -46,6 +46,7 @@ import * as tagSearchField from "../components/tags/tag-search-field.stories";
 import * as assignedTag from "../components/tags/ui/assigned-tag.stories";
 import * as imageTagPopoverBody from "../components/tags/ui/tag-popover-body.stories";
 import * as tagSuggestions from "../components/tags/ui/tag-suggestion.stories";
+import * as componentsTextDiff from "../components/text-diff/ui/text-diff.stories";
 import * as articlePreview from "../features/articles/preview/article-preview.stories";
 import * as articleList from "../features/articles/ui/article-list.stories";
 import * as draftShelf from "../features/articles/ui/drafts/draft-shelf.stories";
@@ -253,6 +254,7 @@ const MODULES = {
   "ui/primitives/graphics/skeleton.stories.ts": primitivesSkeleton,
   "ui/primitives/graphics/spinner.stories.tsx": primitivesSpinner,
   "ui/primitives/navigation/link.stories.ts": primitivesLink,
+  "components/text-diff/ui/text-diff.stories.ts": componentsTextDiff,
   "components/shell/ui/nav/nav-drawer.stories.tsx": componentsShellNavDrawer,
   "components/shell/ui/nav/nav-item.stories.tsx": componentsShellNavItem,
   "components/shell/ui/nav/nav-select.stories.tsx": componentsShellNavSelect,
