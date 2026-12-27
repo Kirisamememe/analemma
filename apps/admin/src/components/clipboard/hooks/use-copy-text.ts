@@ -1,23 +1,31 @@
 import { useState } from "react";
 
-import {
-  type CopyTextResult,
-  copyText,
-} from "@/components/clipboard/logic/copy-text";
-
 const COPIED_SHOWN_MS = 2000;
+
+/** コピーした結果。 */
+type CopyResult = {
+  /** 書けたか。 */
+  readonly _tag: "Copied" | "Failed";
+};
 
 /** 文字列をクリップボードに書き、その結果を返す操作。 */
 export const useCopyText = (text: string) => {
-  const [result, setResult] = useState<CopyTextResult>();
+  const [result, setResult] = useState<CopyResult>();
+
+  const write = async (): Promise<CopyResult> => {
+    try {
+      await navigator.clipboard.writeText(text);
+
+      return { _tag: "Copied" };
+    } catch {
+      return { _tag: "Failed" }; // 許可が無いか、クリップボードが使えない
+    }
+  };
 
   return {
     result: result?._tag,
-    copy: async (): Promise<CopyTextResult["_tag"]> => {
-      const next = await copyText(
-        (value) => navigator.clipboard.writeText(value),
-        text,
-      );
+    copy: async (): Promise<CopyResult["_tag"]> => {
+      const next = await write();
 
       setResult(next);
 
