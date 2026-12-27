@@ -1,8 +1,4 @@
-import type {
-  AcceptedKinds,
-  IncompatibleKinds,
-  UnauthorizedPush,
-} from "./push-kind-definitions";
+import type { PushResult } from "./push-kind-definitions";
 
 const CHANGE_LABELS = {
   created: "作った",
@@ -11,9 +7,7 @@ const CHANGE_LABELS = {
 } as const;
 
 /** 定義を送った結果を、標準出力と標準エラーに書く行にする。 */
-export const formatPushResult = (
-  result: AcceptedKinds | IncompatibleKinds | UnauthorizedPush,
-): string[] => {
+export const formatPushResult = (result: PushResult): string[] => {
   switch (result._tag) {
     case "Accepted":
       return [
@@ -32,6 +26,11 @@ export const formatPushResult = (
               `  - ${path.map(String).join(".")}: ${message}`,
           ),
         ]),
+      ];
+    case "PresetNames":
+      return [
+        "種類の定義を断られた。次の名前は、CMS に組み込んだプリセットの種類が使っている。プリセットは送らずに使えるので、送る配列から外してください。自分で定義した種類なら、別の名前にしてください。",
+        ...result.names.map((name) => `- ${name}`),
       ];
     case "Unauthorized":
       return [

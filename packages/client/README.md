@@ -7,7 +7,7 @@
 
 ## 種類を定義する
 
-ページモジュールの種類は、公開サイトのコードで定義する。中身の型は、定義から推論される。
+ページモジュールの種類は、プリセット(下の「プリセットの種類」)のほかは、公開サイトのコードで定義する。中身の型は、定義から推論される。
 
 ```ts
 import {
@@ -50,17 +50,19 @@ export type AboutContent = KindContent<typeof about>;
 - 真偽値の項目を足すと、そのキーが無いページでは既定値を使う。同じキーに真偽値が残っていればその値を使い、ほかの型の値が残っていれば定義を断る。
 - ページのある種類に必須の項目を足すと、CMS が断る。デプロイを2回に分ける。1回目で `optional(...)` の項目として足し、管理画面で各ページにデータを入れてから、2回目で必須にする。
 
-### 用意してある種類
+### プリセットの種類
 
-よく使う種類は、定義を書かずに import して、自分で定義した種類と一緒に並べられる。
+よく使う種類は CMS に組み込んであり、定義を書いたり送ったりしなくても、管理画面でページモジュールを作れる。公開サイトは、読むときに client から定義を import する。
 
 ```ts
-import { articleList } from "@analemma/client";
+import { articleList, createAnalemmaClient } from "@analemma/client";
 
-export default [about, articleList];
+const cms = createAnalemmaClient({ url: "http://127.0.0.1:8788" });
+const page = await cms.pageModules.get(articleList, "notes");
 ```
 
 - `articleList`(`article-list`。記事一覧)は、省ける説明(`description`)と、固定タグで集めた記事(`articles`)を持つ。
+- プリセットの定義は変えられず、送る配列に入れると CMS が断る。違う形が要るときは、別の名前の種類を定義する。
 
 ## 公開しているページを読む
 

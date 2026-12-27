@@ -11,7 +11,7 @@ export const en = {
   "pageModuleEditor.chooseKind": "Choose a kind",
   "pageModuleEditor.addKindTitle": "How to add a page module kind",
   "pageModuleEditor.addKindSummary":
-    "Add the kind to the public site’s definitions file and send it to the CMS during deployment.",
+    "For a kind not listed above, add it to the public site’s definitions file and send it to the CMS during deployment.",
   "pageModuleEditor.addKindExample": "Definition and example command",
   "pageModuleEditor.defineKind":
     "In the public site’s definitions file, use defineKind from @analemma/client to define the kind and add it to the file’s default export array.",
@@ -19,7 +19,6 @@ export const en = {
     "After the command succeeds, reload this page to select the new kind.",
   "pageModuleEditor.deployKind":
     "During deployment, set ANALEMMA_URL to the internal CMS URL and ANALEMMA_DEPLOY_TOKEN to your deploy token. Run the command with the path to your definitions file, as in this example.",
-  "pageModuleEditor.emptyKinds": "No kinds yet",
   "pageModuleEditor.kindGone": "This kind no longer exists.",
   "pageModuleEditor.pageGone": "This page module no longer exists.",
   "pageModuleEditor.loadFailed": "Could not load the page module",

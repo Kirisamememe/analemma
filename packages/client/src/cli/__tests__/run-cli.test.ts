@@ -24,7 +24,7 @@ const about = defineKind({
 });
 
 /** テスト用の CMS の答え方。 */
-type Answer = "accept" | "incompatible" | "unauthorized";
+type Answer = "accept" | "incompatible" | "preset" | "unauthorized";
 
 /** CLI を流した結果。 */
 type CliRun = {
@@ -87,6 +87,10 @@ const serveFakeCms = (answer: Answer, inbox?: Inbox) => {
                       },
                     ],
                   },
+                });
+              case "preset":
+                throw errors.PRESET_KIND_NAMES({
+                  data: { names: ["article-list"] },
                 });
               case "unauthorized":
                 throw errors.UNAUTHORIZED();
@@ -157,6 +161,14 @@ describe("種類の定義を送る CLI", () => {
       "- about / about(自己紹介)",
       "  - headline: Invalid input",
     ]);
+  });
+
+  test("プリセットの種類と同じ名前で断られたら、その名前を標準エラーに書き、1 で終わること", async () => {
+    const result = await run("preset");
+
+    expect(result.code).toBe(1);
+    expect(result.stdout).toEqual([]);
+    expect(result.stderr).toContain("- article-list");
   });
 
   test("トークンを断られたら、1 で終わること", async () => {

@@ -1,3 +1,4 @@
+import { findPresetNames } from "@/features/kinds/presets/find-preset-names";
 import {
   type IncompatiblePage,
   findIncompatiblePages,
@@ -32,6 +33,12 @@ type PushOutcome =
 /** 公開サイトのデプロイのときに、種類の定義を受け取る procedure。 */
 export const pushKinds = deployProcedures.kinds.push.handler(
   async ({ context, errors, input }) => {
+    const presetNames = findPresetNames(input.kinds);
+
+    if (presetNames.length > 0) {
+      throw errors.PRESET_KIND_NAMES({ data: { names: presetNames } });
+    }
+
     const now = context.clock.now();
     const names = input.kinds.map(({ name }) => name);
 

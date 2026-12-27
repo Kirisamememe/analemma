@@ -12,7 +12,7 @@ const session = {
   }),
 };
 
-test("種類を読み込んでいる間と選べる種類が無いときの知らせを出す", async () => {
+test("種類を読み込んでいる間を知らせ、読めたら種類と、種類を追加する方法を出す", async () => {
   const pending = Promise.withResolvers<undefined>();
   renderApp({
     path: "/page-modules/new",
@@ -20,15 +20,24 @@ test("種類を読み込んでいる間と選べる種類が無いときの知�
       ...session,
       "admin/kinds/list": async () => {
         await pending.promise;
-        return { output: { kinds: [] } };
+        return {
+          output: {
+            kinds: [
+              {
+                name: "article-list",
+                label: "記事一覧",
+                createdAt: "2026-01-01T00:00:00.000Z",
+                updatedAt: "2026-01-01T00:00:00.000Z",
+              },
+            ],
+          },
+        };
       },
     },
   });
   expect(await screen.findByText("読み込んでいます")).toBeDefined();
   pending.resolve(undefined);
-  expect(
-    await screen.findByRole("heading", { name: "選べる種類がありません" }),
-  ).toBeDefined();
+  expect(await screen.findByRole("button", { name: "記事一覧" })).toBeDefined();
   expect(
     screen.getByRole("heading", {
       name: "ページモジュールの種類を追加するには",
