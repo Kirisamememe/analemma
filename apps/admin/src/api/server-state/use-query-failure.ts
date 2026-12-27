@@ -10,7 +10,15 @@ import type { QueryRetry } from "./server-state";
 
 import { isUnauthorized } from "@/api/api-errors";
 
-type Keys = readonly (readonly unknown[])[];
+type FailureOptions = {
+  /** 失敗を調べる取得のキー。 */
+  readonly keys: readonly (readonly unknown[])[];
+  /** 取り直しの失敗だけを調べるか、最初の取得の失敗も含めるか。 */
+  readonly scope: "refresh" | "all";
+};
+
+const hasFailedLoad = ({ state }: Query): boolean =>
+  state.data === undefined && state.errorUpdateCount > 0;
 
 const hasFailedRefresh = ({ state }: Query): boolean =>
   state.data !== undefined &&
@@ -18,22 +26,30 @@ const hasFailedRefresh = ({ state }: Query): boolean =>
   !isUnauthorized(state.error) &&
   state.fetchMeta?.fetchMore?.direction !== "forward"; // 続きの読み込みの失敗は、一覧の下で知らせる
 
-const findFailures = (client: QueryClient, keys: Keys): Query[] =>
+const findFailures = (
+  client: QueryClient,
+  { keys, scope }: FailureOptions,
+): Query[] =>
   keys.flatMap((queryKey) =>
-    client
-      .getQueryCache()
-      .findAll({ queryKey, type: "active", predicate: hasFailedRefresh }),
+    client.getQueryCache().findAll({
+      queryKey,
+      type: "active",
+      predicate: (query) =>
+        hasFailedRefresh(query) || (scope === "all" && hasFailedLoad(query)),
+    }),
   );
 
-/** 表示している取得のどれかを取り直せず、前のデータを出しているときに、やり直す操作を返す。 */
-export const useRefreshFailure = (keys: Keys): QueryRetry | undefined => {
+/** 表示している取得のどれかに失敗しているときに、失敗したものをまとめてやり直す操作を返す。 */
+export const useQueryFailure = (
+  options: FailureOptions,
+): QueryRetry | undefined => {
   const client = useQueryClient();
 
   const status = useSyncExternalStore(
     (onChange) =>
       client.getQueryCache().subscribe(notifyManager.batchCalls(onChange)),
     () => {
-      const failures = findFailures(client, keys);
+      const failures = findFailures(client, options);
 
       if (failures.length === 0) return "none";
 
@@ -48,7 +64,7 @@ export const useRefreshFailure = (keys: Keys): QueryRetry | undefined => {
   return {
     isRetrying: status === "retrying",
     retry: () => {
-      for (const { queryKey } of findFailures(client, keys)) {
+      for (const { queryKey } of findFailures(client, options)) {
         void client.refetchQueries(
           { queryKey, exact: true },
           { cancelRefetch: false },

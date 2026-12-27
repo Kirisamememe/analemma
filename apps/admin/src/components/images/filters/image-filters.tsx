@@ -45,6 +45,8 @@ type Props = ImageFilterActions & {
   scope?: ImageScope;
   /** 絞り込む一覧が、最初の結果を出したか。 */
   listReady: boolean;
+  /** 絞り込む一覧を読み込めなかったか。 */
+  listFailed: boolean;
 };
 
 /** 画像一覧のタグ、状態別の枚数と並び順を表示する。 */
@@ -52,6 +54,7 @@ export const ImageFilters = ({
   options,
   scope = WHOLE_LIBRARY,
   listReady,
+  listFailed,
   onChange,
   onClear,
   all,
@@ -80,7 +83,7 @@ export const ImageFilters = ({
 
   const failure = filterFailure(tags, query);
 
-  const error = failure && (
+  const error = failure && !listFailed && (
     <TagRailError
       title={t(
         failure.tags ? "listFilter.tagsFailed" : "imageFilter.countsFailed",
@@ -134,16 +137,18 @@ export const ImageFilters = ({
   const filtered = isImageFiltered(options);
   const empty = !filtered && total === 0;
 
+  if (!listReady) return <FilterBandSkeleton />;
+
   if (failure === undefined) {
-    if (!listReady || rail === undefined) return <FilterBandSkeleton />;
+    if (rail === undefined) return listFailed ? null : <FilterBandSkeleton />;
 
     if (empty) return null;
   }
 
   const showFilters =
-    listReady &&
-    last !== undefined &&
-    (multiple ? tags._tag === "Loaded" : !empty);
+    last !== undefined && (multiple ? tags._tag === "Loaded" : !empty);
+
+  if (listFailed && !showFilters) return null;
 
   const shownRail = showFilters ? rail : undefined;
 

@@ -3,7 +3,7 @@ import { QueryObserver } from "@tanstack/react-query";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, expect, test } from "bun:test";
 
-import { useRefreshFailure } from "../use-refresh-failure";
+import { useQueryFailure } from "../use-query-failure";
 
 import { createQueryClient } from "@/api/create-query-client";
 import { withQueryClient } from "@/testing/hook-wrappers";
@@ -32,9 +32,12 @@ const open = async (failure: Error) => {
     );
   }
 
-  const { result } = renderHook(() => useRefreshFailure(KEYS), {
-    wrapper: withQueryClient(client),
-  });
+  const { result } = renderHook(
+    () => useQueryFailure({ keys: KEYS, scope: "refresh" }),
+    {
+      wrapper: withQueryClient(client),
+    },
+  );
 
   await waitFor(() => {
     expect(client.isFetching()).toBe(0);
@@ -100,4 +103,50 @@ test("セッションが切れた失敗は知らせない", async () => {
   setOffline(true);
   await refetch();
   expect(result.current).toBeUndefined();
+});
+
+test("最初の取得の失敗は、すべての失敗を調べるときだけ知らせ、取り直しの失敗とまとめてやり直す", async () => {
+  const client = createQueryClient({ onUnauthorized: () => undefined });
+  client.setDefaultOptions({ queries: { retry: false } });
+  client.setQueryDefaults(["tags"], { initialData: "前の内容" });
+
+  let isOffline = true;
+  const loads: unknown[] = [];
+
+  const load = ({ queryKey }: Record<"queryKey", readonly unknown[]>) => {
+    loads.push(queryKey[0]);
+
+    return isOffline
+      ? Promise.reject(new Error("失敗"))
+      : Promise.resolve("内容");
+  };
+
+  for (const queryKey of KEYS) {
+    new QueryObserver(client, { queryKey, queryFn: load }).subscribe(
+      () => undefined,
+    );
+  }
+
+  const { result } = renderHook(
+    () => ({
+      refresh: useQueryFailure({ keys: [["articles"]], scope: "refresh" }),
+      all: useQueryFailure({ keys: KEYS, scope: "all" }),
+    }),
+    { wrapper: withQueryClient(client) },
+  );
+
+  await waitFor(() => {
+    expect(result.current.all?.isRetrying).toBe(false);
+  });
+  expect(result.current.refresh).toBeUndefined();
+
+  isOffline = false;
+  loads.length = 0;
+  act(() => {
+    result.current.all?.retry();
+  });
+  await waitFor(() => {
+    expect(result.current.all).toBeUndefined();
+  });
+  expect(loads).toEqual(["articles", "tags"]);
 });
