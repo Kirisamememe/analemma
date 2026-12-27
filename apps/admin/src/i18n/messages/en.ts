@@ -97,6 +97,7 @@ export const en = {
   "pageModuleEditor.add": "Add {{label}}",
   "pageModuleEditor.addLimit": "You can add up to {{limit}}.",
   "pageModuleEditor.backToList": "Page modules",
+  "pageModuleEditor.backToKinds": "Kind selection",
   "pageModuleEditor.delete": "Delete page module",
   "pageModuleEditor.leaveTitle": "You have unsaved changes",
   "pageModuleEditor.leaveDescription":
@@ -108,6 +109,8 @@ export const en = {
   "pageModuleEditor.unboundIssue": "{{path}}: {{message}}",
   "pageModuleEditor.newDescription":
     "Choose a kind, then enter the slug, title, and content.",
+  "pageModuleEditor.metadata": "Metadata",
+  "pageModuleEditor.kindFields": "{{kind}} fields",
   "pageModuleEditor.kindOf": "Kind: {{kind}}",
   "pageModuleEditor.editReady": "The edit form is ready.",
   "pageModuleEditor.formReady": "The new page module form is ready.",

@@ -23,7 +23,7 @@ const session = {
   }),
 };
 
-test("ページモジュールと種類の定義を読み終えるまで、種類の名前を出さずに読み込み中のままにする", async () => {
+test("ページモジュールと種類の定義を読み終えるまで、タイトルもフォームも出さずに読み込み中のままにする", async () => {
   const pageReply = Promise.withResolvers<FakeReply<"admin/pageModules/get">>();
   const kindReply = Promise.withResolvers<FakeReply<"admin/kinds/get">>();
 
@@ -50,12 +50,43 @@ test("ページモジュールと種類の定義を読み終えるまで、種�
     expect(calls).toContain("admin/kinds/get");
   });
   expect(screen.getByText("読み込んでいます")).toBe(loading); // 種類を読む間も、同じ読み込み中の欄を出し続ける
-  expect(screen.queryByText(`種類:${page.kind}`)).toBeNull();
+  expect(screen.queryByText(page.title)).toBeNull();
+  expect(screen.queryByRole("textbox")).toBeNull();
 
-  kindReply.resolve({ output: { ...kind, label: "紹介のページ" } });
+  kindReply.resolve({
+    output: {
+      ...kind,
+      label: "紹介のページ",
+      fields: [
+        { key: "lead", type: "text", label: "リード文", optional: false },
+      ],
+    },
+  });
 
-  expect(await screen.findByText("種類:紹介のページ")).toBeDefined();
+  expect(
+    await screen.findByRole("heading", { name: "紹介のページのフィールド" }),
+  ).toBeDefined();
   expect(screen.queryByText("読み込んでいます")).toBeNull();
+});
+
+test("見出しは入力中のタイトルに合わせて替わり、空にすると保存済みのタイトルに戻る", async () => {
+  renderApp({
+    path: "/page-modules/" + page.id,
+    routes: {
+      ...session,
+      "admin/pageModules/get": () => ({ output: page }),
+      "admin/kinds/get": () => ({ output: kind }),
+    },
+  });
+
+  const title = await screen.findByRole("textbox", { name: "タイトル" });
+  const heading = screen.getByRole("heading", { level: 1 });
+
+  await userEvent.type(title, "のページ");
+  expect(heading.textContent).toBe("紹介のページ");
+
+  await userEvent.clear(title);
+  expect(heading.textContent).toBe("紹介");
 });
 
 test("編集するページモジュールが無いときは種類を取得しない", async () => {

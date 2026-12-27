@@ -99,6 +99,7 @@ export const ja = {
   "pageModuleEditor.add": "{{label}}を追加",
   "pageModuleEditor.addLimit": "追加できるのは{{limit}}件までです",
   "pageModuleEditor.backToList": "ページモジュールの一覧",
+  "pageModuleEditor.backToKinds": "種類の選択",
   "pageModuleEditor.delete": "ページモジュールを削除",
   "pageModuleEditor.leaveTitle": "保存していない変更があります",
   "pageModuleEditor.leaveDescription":
@@ -109,6 +110,8 @@ export const ja = {
   "pageModuleEditor.unboundIssue": "({{path}}:{{message}})",
   "pageModuleEditor.newDescription":
     "種類を選び、slug・タイトル・中身を入力します",
+  "pageModuleEditor.metadata": "メタデータ",
+  "pageModuleEditor.kindFields": "{{kind}}のフィールド",
   "pageModuleEditor.kindOf": "種類:{{kind}}",
   "pageModuleEditor.editReady": "編集フォームを表示しました。",
   "pageModuleEditor.formReady": "作成フォームを表示しました。",

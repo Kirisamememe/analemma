@@ -133,9 +133,9 @@ test("種類を選ぶたびに定義を取得し、届くまで前の定義の�
   const { server } = await setup();
   await userEvent.click(await openPicker());
   await findTitle();
-  await backToList();
+  await userEvent.click(screen.getByRole("link", { name: "種類の選択" }));
 
-  const choice = await openPicker();
+  const choice = await findButton(kind.label);
   const held = holdDefinition(server);
   await userEvent.click(choice);
   await screen.findByText("読み込んでいます");

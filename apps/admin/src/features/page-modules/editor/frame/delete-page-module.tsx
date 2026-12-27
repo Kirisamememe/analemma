@@ -91,6 +91,7 @@ export const DeletePageModule = ({
         icon="trash-2"
         isDisabled={isDisabled}
         ref={trigger}
+        size="sm"
         onPress={open}
       />
       <ConfirmDialog

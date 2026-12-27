@@ -17,7 +17,10 @@ export const NewPageModule = (): ReactNode => {
   const [picked, setPicked] = useState(false);
 
   return (
-    <EditorFrame width={kind === undefined ? "page" : "form"}>
+    <EditorFrame
+      backTo={kind === undefined ? "list" : "kinds"}
+      width={kind === undefined ? "page" : "form"}
+    >
       {kind === undefined ? (
         <TitledSection
           description={t("pageModuleEditor.newDescription")}
