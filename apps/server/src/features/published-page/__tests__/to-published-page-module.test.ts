@@ -32,7 +32,12 @@ test("入れ子の画像だけを公開用の値に置き換え、ページモ�
 
   const published = toPublishedPageModule(
     { page, fields, content },
-    { collected: [], images: [], origin: "https://cms.example.com" },
+    {
+      collected: [],
+      listedIn: new Map(),
+      images: [],
+      origin: "https://cms.example.com",
+    },
   );
 
   expect(published.content).toEqual({

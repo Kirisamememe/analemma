@@ -1,6 +1,7 @@
 import { imageId } from "@analemma/contract";
 import { imageIds } from "@analemma/directives";
 
+import { readListedIn } from "@/features/articles/published/queries/listed-in.query";
 import { findPublishedArticle } from "@/features/articles/published/queries/published-articles.query";
 import { toPublishedArticle } from "@/features/articles/published/to-published-article";
 import { readPublishedImages } from "@/features/images/published/queries/published-images.query";
@@ -34,6 +35,7 @@ export const getPublishedArticle = publicProcedures.articles.get.handler(
     return toPublishedArticle(row, {
       bodyImageIds,
       images,
+      listedIn: await readListedIn(context.db, [row.id]),
       origin: context.relyingParty.origin,
     });
   },

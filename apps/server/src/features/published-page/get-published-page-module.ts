@@ -1,5 +1,6 @@
 import { pageModuleContent } from "@analemma/contract";
 
+import { readListedIn } from "@/features/articles/published/queries/listed-in.query";
 import { collectPublishedArticles } from "@/features/articles/published/queries/published-articles.query";
 import { readPublishedImages } from "@/features/images/published/queries/published-images.query";
 import { collectContentReferences } from "@/features/kinds/content-references";
@@ -26,6 +27,10 @@ export const getPublishedPageModule = publicProcedures.pageModules.get.handler(
       references.collectionTagIds,
     );
 
+    const listedIn = await readListedIn(context.db, [
+      ...new Set(collected.map(({ article }) => article.id)),
+    ]);
+
     const imageIds = [
       ...new Set([
         ...references.imageIds,
@@ -40,7 +45,7 @@ export const getPublishedPageModule = publicProcedures.pageModules.get.handler(
 
     return toPublishedPageModule(
       { page: row.page, fields, content },
-      { collected, images, origin: context.relyingParty.origin },
+      { collected, listedIn, images, origin: context.relyingParty.origin },
     );
   },
 );

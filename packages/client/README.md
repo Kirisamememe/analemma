@@ -63,6 +63,13 @@ const page = await cms.pageModules.get(about, "about");
 
 公開していないページと、無いページは、どちらも `undefined` になる。slug の形(英小文字と数字の kebab-case、100文字まで)に合わない名前も、公開 API を呼ばずに `undefined` を返すので、URL の一部をそのまま渡し、`undefined` なら 404 にすればよい。
 
+## 公開している記事を読む
+
+同じ client の `cms.articles.get(slug)` で記事を取得する。見つからなければ `undefined` になる。記事と、記事コレクションの項目が返す記事の概要には、その記事が載っている一覧の `listedIn` が、公開しているページモジュールの種類と slug の配列で入る。
+
+- 記事のページは、`listedIn` にその URL の一覧が無ければ 404 にする。
+- 記事のページを持つ種類だけを見て、その先頭を canonical URL に使う。配列はページモジュールを作った順なので、タグを並べ替えても変わらない。
+
 ## 公開している画像を読む
 
 同じ client の `cms.images.get(id)` で画像を取得する。見つからなければ `undefined` になる。画像の `deliveryImages` には、ブラウザで読める絶対 URL と幅・高さが幅の昇順で入る。

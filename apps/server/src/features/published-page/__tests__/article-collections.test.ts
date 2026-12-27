@@ -135,6 +135,7 @@ test("固定タグが付いた公開している記事の概要だけを、日�
     datetime: "2026-01-01T00:00:00.000Z",
     cover: null,
     summary: null,
+    listedIn: [{ kind: "home", slug: "home" }],
   };
 
   expect(await readContent(server)).toEqual({
