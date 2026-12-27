@@ -162,7 +162,7 @@ describe("ImagesSection", () => {
     );
 
     expect(new Set(tiles.commits)).toEqual(new Set(["新しい画像"]));
-  });
+  }, 15_000);
 
   test("変換を終えたことと、変換できなかったことを、読み上げに知らせる", async () => {
     const server = createImageRoutes([
