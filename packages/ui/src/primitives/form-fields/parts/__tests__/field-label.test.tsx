@@ -109,6 +109,21 @@ describe("入力欄のラベル", () => {
     ).toBe(false);
   });
 
+  test("「変更あり」を渡すと「必須」の後にも添え、入力欄の名前には含めない", () => {
+    renderElement(
+      <TextField
+        changedLabel="変更あり"
+        requiredLabel="必須"
+        label="名前"
+        name="name"
+      />,
+    );
+
+    expect(screen.getByText("必須")).toBeDefined();
+    expect(screen.getByText("変更あり")).toBeDefined();
+    expect(screen.getByRole("textbox", { name: "名前" })).toBeDefined();
+  });
+
   test("「必須」と「任意」の両方を渡すと、「必須」だけを添える", () => {
     renderElement(
       <TextField

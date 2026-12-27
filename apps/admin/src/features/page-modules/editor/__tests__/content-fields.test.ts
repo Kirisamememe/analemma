@@ -4,6 +4,7 @@ import { afterEach, expect, test } from "bun:test";
 
 import { fieldDefinitions } from "@analemma/contract";
 
+import { pressSave } from "@/testing/forms/press-save";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
 
@@ -97,11 +98,7 @@ test("各型の入力、変更した slug とタイトルを送り、任意の�
     within(screen.getByRole("main")).getByRole("button", { name: /色/v }),
   );
   await user.click(screen.getByRole("option", { name: "赤" }));
-  const [save] = await screen.findAllByRole("button", { name: "保存" });
-
-  if (save === undefined) throw new Error("保存のボタンがありません");
-
-  await userEvent.click(save);
+  await pressSave();
   expect(
     await screen.findByText("ページモジュールを更新しました。"),
   ).toBeDefined();

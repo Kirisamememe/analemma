@@ -15,6 +15,7 @@ export const PageModuleEditor = (props: PageModuleEditorProps): ReactNode => {
     root,
     serverErrors,
     uncommittedInputs,
+    changes,
     changed,
     check,
     leaving,
@@ -28,6 +29,7 @@ export const PageModuleEditor = (props: PageModuleEditorProps): ReactNode => {
         root={root}
         serverErrors={serverErrors}
         uncommittedInputs={uncommittedInputs}
+        changes={changes}
         changed={changed}
         check={check}
         pageProps={props}

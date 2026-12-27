@@ -7,6 +7,8 @@ import { EditorPanel } from "../panel/editor-panel";
 import { EditorFields } from "./editor-fields";
 import { EditorHeader } from "./editor-header";
 
+import { ChangedFieldsContext } from "@/components/forms";
+
 type Editor = ReturnType<typeof useEditorForm>;
 
 /** フォーム本体に渡す値。 */
@@ -17,6 +19,7 @@ type Props = Pick<
   | "root"
   | "serverErrors"
   | "uncommittedInputs"
+  | "changes"
   | "changed"
   | "check"
 > & {
@@ -30,6 +33,7 @@ const EditorFormBodyContent = ({
   root,
   serverErrors,
   uncommittedInputs,
+  changes,
   changed,
   check,
   pageProps,
@@ -55,20 +59,27 @@ const EditorFormBodyContent = ({
       >
         <EditorLayout
           heading={
-            <EditorHeader form={form} formId={formId} pageProps={pageProps} />
+            <EditorHeader
+              changes={changes}
+              form={form}
+              formId={formId}
+              pageProps={pageProps}
+            />
           }
           panel={<EditorPanel form={form} pageProps={pageProps} />}
           ref={root}
         >
-          <EditorFields
-            form={form}
-            fields={fields}
-            check={check}
-            changed={changed}
-            kindLabel={pageProps.kind.label}
-            firstInputRef={bindFirstInput}
-            manageTagsHref={pageProps.manageTagsHref}
-          />
+          <ChangedFieldsContext value={changes}>
+            <EditorFields
+              form={form}
+              fields={fields}
+              check={check}
+              changed={changed}
+              kindLabel={pageProps.kind.label}
+              firstInputRef={bindFirstInput}
+              manageTagsHref={pageProps.manageTagsHref}
+            />
+          </ChangedFieldsContext>
         </EditorLayout>
       </form.Form>
     </form.AppForm>

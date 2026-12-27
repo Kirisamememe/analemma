@@ -6,6 +6,7 @@ import {
   type TextFieldProps,
 } from "@analemma/ui/primitives/form-fields";
 
+import { useChangedLabel } from "./changed-fields/hooks/use-changed-label";
 import { useFieldContext } from "./hooks/use-field-context";
 import { useFieldError } from "./hooks/use-field-error";
 import { useIsSubmitting } from "./hooks/use-is-submitting";
@@ -40,6 +41,7 @@ export const AppTextField = ({
   placeholder,
 }: Props): ReactNode => {
   const field = useFieldContext<string | undefined>();
+  const changedLabel = useChangedLabel(field.name);
   const value = useSelector(field.store, (state) => state.value);
   const errorMessage = useFieldError();
   const isSubmitting = useIsSubmitting();
@@ -53,6 +55,7 @@ export const AppTextField = ({
       errorMessage={errorMessage}
       inputRef={inputRef}
       isReadOnly={isSubmitting || isReadOnly === true}
+      changedLabel={changedLabel}
       optionalLabel={isRequired === true ? undefined : t("ui.optional")}
       requiredLabel={isRequired === true ? t("ui.required") : undefined}
       label={label}

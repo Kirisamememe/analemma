@@ -28,6 +28,8 @@ export type DateFieldProps = {
   requiredLabel?: string | undefined;
   /** 入力が任意であることを示す文言。 */
   optionalLabel?: string | undefined;
+  /** 値を変えたことを示す文言。 */
+  changedLabel?: string | undefined;
   /** 年・月・日が埋まっていないときに出す、誤りの知らせ。 */
   incompleteMessage: string;
   /** 無効か。 */
@@ -59,6 +61,7 @@ export const DateField = ({
   value,
   requiredLabel,
   optionalLabel,
+  changedLabel,
   incompleteMessage,
   isDisabled = false,
   isReadOnly = false,
@@ -107,7 +110,11 @@ export const DateField = ({
       validate={(next) => validate?.(next.toString())}
       {...fieldState}
     >
-      <FieldLabel optionalLabel={optionalLabel} requiredLabel={requiredLabel}>
+      <FieldLabel
+        changedLabel={changedLabel}
+        optionalLabel={optionalLabel}
+        requiredLabel={requiredLabel}
+      >
         {label}
       </FieldLabel>
       <DateInput onBlur={draft.onBlur} uncommittedRef={uncommittedRef} />

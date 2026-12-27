@@ -2,6 +2,7 @@ export { Fieldset } from "./fieldset";
 export { focusFirstInvalidField } from "./focus-first-invalid-field";
 export { Label } from "./label";
 export { Legend } from "./legend";
+export { ChangedBadge } from "./parts/changed-badge";
 export { NecessityBadge } from "./parts/necessity-badge";
 export { NumberField, type NumberFieldProps } from "./number/number-field";
 export { TextArea, type TextAreaProps } from "./text-area";

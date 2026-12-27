@@ -4,6 +4,7 @@ import { afterEach, expect, test } from "bun:test";
 
 import { fieldDefinitions } from "@analemma/contract";
 
+import { pressSave } from "@/testing/forms/press-save";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
 
@@ -40,11 +41,7 @@ test("要素の誤りをまとまりの説明にしてまとまりに focus を�
       }),
     },
   });
-  const [save] = await screen.findAllByRole("button", { name: "保存" });
-
-  if (save === undefined) throw new Error("保存のボタンがありません");
-
-  await userEvent.click(save);
+  await pressSave();
 
   const row = await screen.findByRole("group", {
     name: "行 1",

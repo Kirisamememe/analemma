@@ -6,7 +6,6 @@ import { useToast } from "@analemma/ui/primitives/overlays";
 import { createEditorValues } from "../create-editor-values";
 import { refusedSaveErrors } from "../logic/editor-errors";
 import type { EditorValues } from "../logic/flat-content";
-import { hasUnsavedChanges, toSaveSnapshot } from "../logic/save-input";
 import type { PageModuleEditorProps } from "../page-module-editor-props";
 import {
   pageModuleQueryKey,
@@ -14,6 +13,8 @@ import {
   type LoadedPageModule,
 } from "../queries/page-module-query";
 import { savePageModule } from "../queries/save-page-module";
+import { useChangeTracker } from "./use-change-tracker";
+import { useSavedValues } from "./use-saved-values";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiMutation, useApiCache } from "@/api/server-state/server-state";
@@ -44,7 +45,7 @@ export const useEditorForm = ({
     createEditorValues(kind.fields, page),
   );
 
-  const saved = useRef(toSaveSnapshot(base, initial)); // 開いたときか、最後に保存できたときのスナップショット
+  const saved = useSavedValues(initial);
   const toast = useToast();
 
   const failureToastId = `save-page-module:${page === undefined ? `new:${kind.name}` : page.id}`;
@@ -64,7 +65,7 @@ export const useEditorForm = ({
     }),
     onSuccess: async ({ values, result }) => {
       if (result._tag === "Succeeded") {
-        saved.current = toSaveSnapshot(base, values);
+        saved.replace(values);
         toast.show({
           tone: "success",
           message: t(
@@ -121,16 +122,14 @@ export const useEditorForm = ({
     },
   });
 
-  const hasChanges = (): boolean => {
-    const current = form.state.values;
+  const changes = useChangeTracker({
+    fields: base.fields,
+    form,
+    saved,
+    uncommittedInputs,
+  });
 
-    return (
-      uncommittedInputs.hasAny() ||
-      hasUnsavedChanges(base, { saved: saved.current, current })
-    );
-  };
-
-  const leaving = useLeaveConfirmation(hasChanges);
+  const leaving = useLeaveConfirmation(changes.hasChanges);
 
   const check =
     (key: "slug" | "title") =>
@@ -152,6 +151,7 @@ export const useEditorForm = ({
     fields: base.fields,
     serverErrors,
     uncommittedInputs,
+    changes,
     changed,
     check,
     root,

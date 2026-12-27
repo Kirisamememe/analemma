@@ -26,6 +26,8 @@ export type SelectProps = Omit<
     requiredLabel?: string | undefined;
     /** 入力が任意であることを示す文言。 */
     optionalLabel?: string | undefined;
+    /** 値を変えたことを示す文言。 */
+    changedLabel?: string | undefined;
     /** 補足。 */
     description?: string | undefined;
     /** 呼び出し元から渡す誤りの知らせ。 */
@@ -43,6 +45,7 @@ export const Select = ({
   isDisabled,
   requiredLabel,
   optionalLabel,
+  changedLabel,
   onBlur,
   onChange,
   validationBehavior,
@@ -63,7 +66,11 @@ export const Select = ({
     onChange={onChange}
     validationBehavior={validationBehavior}
   >
-    <FieldLabel optionalLabel={optionalLabel} requiredLabel={requiredLabel}>
+    <FieldLabel
+      changedLabel={changedLabel}
+      optionalLabel={optionalLabel}
+      requiredLabel={requiredLabel}
+    >
       {label}
     </FieldLabel>
     <SelectInput

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import type { ChangeTracker } from "../hooks/use-change-tracker";
 import type { EditorForm } from "../hooks/use-editor-form";
 import type { PageModuleEditorProps } from "../page-module-editor-props";
 import { DeletePageModule } from "./delete-page-module";
@@ -12,6 +13,8 @@ import { useTranslate } from "@/i18n/use-translate";
 
 /** 編集画面の見出しに渡す値。 */
 type Props = {
+  /** 保存した値との違いを答える store。 */
+  changes: ChangeTracker;
   /** タイトルの入力を読むフォーム。 */
   form: EditorForm;
   /** 保存のボタンが送るフォームの ID。 */
@@ -22,6 +25,7 @@ type Props = {
 
 /** 入力中のタイトルを出す見出しと、帯に出す削除と保存の操作。 */
 export const EditorHeader = ({
+  changes,
   form,
   formId,
   pageProps: { page, onDeleted },
@@ -40,7 +44,7 @@ export const EditorHeader = ({
             page={page}
           />
         )}
-        <SaveButton form={formId} />
+        <SaveButton changes={changes} form={formId} />
       </BarActions>
       <form.Subscribe selector={({ values }) => values.title.trim()}>
         {(typed) => <BarHeading title={typed === "" ? untitled : typed} />}

@@ -20,6 +20,7 @@ import { useAppForm } from "@/components/forms";
 import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
+import { pressSave } from "@/testing/forms/press-save";
 import { withAppProviders } from "@/testing/hook-wrappers";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
@@ -90,14 +91,6 @@ const edit = (saved: PageModuleContent = content, definitions = fields) => {
 
 const button = (name: string) => screen.getByRole("button", { name });
 
-const save = async () => {
-  const [saveButton] = screen.getAllByRole("button", { name: "保存" });
-
-  if (saveButton === undefined) throw new Error("保存のボタンがありません");
-
-  await userEvent.click(saveButton);
-};
-
 const pickRidge = async (
   trigger: HTMLElement,
   action: "選択を確定" | "キャンセル",
@@ -160,7 +153,7 @@ test.each(["group の未入力", "必須の誤り", "repeat の画像"])(
     if (scenario === "必須の誤り") {
       const fieldset = section.getByRole("group", { name: /肖像/v });
       using scroll = spyOn(fieldset, "scrollIntoView");
-      await save();
+      await pressSave();
       expect(section.getByText("必須")).toBeDefined();
       await section.findByRole("button", {
         name: "画像一覧から選ぶ（紹介 / 肖像）",
@@ -219,7 +212,7 @@ test("表紙の差し替えを取り消すと、次に開いたときも保存�
   await userEvent.click(replace);
   await screen.findByRole("radio", ridge);
   await userEvent.click(button("キャンセル"));
-  await save();
+  await pressSave();
   await screen.findByText("ページモジュールを更新しました。");
   expect(server.pageModules()[0]?.content).toEqual(saved);
 });
@@ -231,7 +224,7 @@ test("非公開と削除済みの画像を保って保存でき、取り替え�
   const second = within(screen.getByRole("group", { name: "行 2" }));
   await first.findByText("非公開");
   await second.findByText("画像がありません");
-  await save();
+  await pressSave();
   await screen.findByText("ページモジュールを更新しました。");
   expect(server.pageModules()[0]?.content).toEqual(saved);
   await userEvent.keyboard("{Escape}");
@@ -241,7 +234,7 @@ test("非公開と削除済みの画像を保って保存でき、取り替え�
   const image = await second.findByRole("img", { name: /夕日の残る空/v });
   expect(image.getAttribute("src")).toContain("dusk-ridge");
   await userEvent.click(button("外す（行 1 / 肖像）"));
-  await save();
+  await pressSave();
   await waitFor(() => {
     expect(server.pageModules()[0]?.content).toEqual({
       ...saved,
@@ -253,10 +246,10 @@ test("非公開と削除済みの画像を保って保存でき、取り替え�
 test("必須画像の誤りが出た後、任意の group を空に戻して保存できる", async () => {
   const server = edit();
   const note = await screen.findByRole("textbox", { name: "補足" });
-  await save();
+  await pressSave();
   await screen.findByText("入力してください。");
   await userEvent.clear(note);
-  await save();
+  await pressSave();
   await screen.findByText("ページモジュールを更新しました。");
   expect(server.pageModules()[0]?.content).toEqual({
     caption: content.caption,
