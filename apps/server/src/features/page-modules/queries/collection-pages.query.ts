@@ -1,4 +1,4 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { type SQL, and, asc, eq, sql } from "drizzle-orm";
 
 import { pageModuleContent } from "@analemma/contract";
 
@@ -9,7 +9,7 @@ import { readKindFields } from "@/features/kinds/read-kind-fields";
 import { matchPublished } from "@/features/page-modules/queries/page-modules.query";
 import type { DatabaseExecutor } from "@/platform/database";
 
-/** 記事コレクションの条件に固定タグを使っているページモジュール。 */
+/** 種類に記事コレクションの項目があるページモジュール。 */
 export type CollectionPage = {
   /** 種類の名前。 */
   readonly kind: string;
@@ -21,9 +21,9 @@ export type CollectionPage = {
 
 const hasCollectionField = sql`jsonb_path_exists(${kind.fields}, '$.**.type ? (@ == "articleCollection")')`;
 
-/** 公開しているページモジュールのうち、記事コレクションの条件を持つものを、作った順に並べる。 */
-export const listPublishedCollectionPages = async (
+const listCollectionPages = async (
   db: DatabaseExecutor,
+  condition?: SQL,
 ): Promise<CollectionPage[]> => {
   const rows = await db
     .select({
@@ -34,17 +34,31 @@ export const listPublishedCollectionPages = async (
     })
     .from(pageModule)
     .innerJoin(kind, eq(pageModule.kind, kind.name))
-    .where(and(hasCollectionField, matchPublished()))
+    .where(and(hasCollectionField, condition))
     .orderBy(asc(pageModule.createdAt), asc(pageModule.id));
 
-  return rows.flatMap(({ content, fields, ...page }) => {
-    const { collectionTagIds } = collectContentReferences(
+  return rows.map(({ kind: name, slug, content, fields }) => ({
+    kind: name,
+    slug,
+    tagIds: collectContentReferences(
       readKindFields(fields),
       pageModuleContent.parse(content),
-    );
+    ).collectionTagIds,
+  }));
+};
 
-    return collectionTagIds.length === 0
-      ? []
-      : [{ ...page, tagIds: collectionTagIds }];
-  });
+/** 公開しているページモジュールのうち、種類に記事コレクションの項目があるものを、作った順に並べる。 */
+export const listPublishedCollectionPages = async (
+  db: DatabaseExecutor,
+): Promise<CollectionPage[]> => listCollectionPages(db, matchPublished());
+
+/** 非公開を含むどれかのページモジュールが、タグを記事コレクションの条件に使っているかを返す。 */
+export const isCollectionTag = async (
+  db: DatabaseExecutor,
+  tagId: string,
+): Promise<boolean> => {
+  const id = tagId.toLowerCase();
+  const pages = await listCollectionPages(db);
+
+  return pages.some(({ tagIds }) => tagIds.includes(id));
 };

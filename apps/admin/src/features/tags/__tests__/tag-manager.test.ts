@@ -176,7 +176,7 @@ test("普通のタグが無ければ、追加ボタンと固定タグの欄だ�
   expect(pinnedRows()).toEqual(["山画像 1外す", "水辺未使用外す"]);
 });
 
-test("固定と解除は Dialog 無しで即時に移り、完了を Toast 無しで読み上げに伝える", async () => {
+test("固定は押すとすぐに、解除は server が外してから Dialog 無しで移り、完了を Toast 無しで読み上げに伝える", async () => {
   const user = userEvent.setup();
   const server = createServer();
   const heldPin = Promise.withResolvers<FakeReply<"admin/tags/pin">>();
@@ -218,8 +218,8 @@ test("固定と解除は Dialog 無しで即時に移り、完了を Toast 無�
 
   await user.click(button("山の固定を外す"));
   expect(screen.queryByRole("dialog")).toBeNull();
-  expect(screen.queryByRole("heading", { name: "固定タグ" })).toBeNull();
-  const unpinningButton = button("山を固定 解除中");
+  expect(pinnedRows()).toEqual(["山画像 1外す"]);
+  const unpinningButton = button("山の固定を外す 解除中");
   expect(unpinningButton.getAttribute("aria-disabled")).toBe("true");
   expect(screen.getByRole("progressbar", { name: "解除中" })).toBeDefined();
   expect(button(`${unused.name}を固定`).hasAttribute("disabled")).toBe(true);
@@ -237,6 +237,7 @@ test("固定と解除は Dialog 無しで即時に移り、完了を Toast 無�
     );
   });
   expect(screen.queryByRole("alert")).toBeNull();
+  expect(screen.queryByRole("heading", { name: "固定タグ" })).toBeNull();
   expect(rows()).toEqual(["山画像 1固定", `${unused.name}未使用固定`]);
 });
 
@@ -358,7 +359,9 @@ test("削除を確認する間にタグが使われたら、理由を知らせ�
     held.resolve({ error: "TAG_IN_USE" });
     await held.promise;
   });
-  await screen.findByText("このタグが付いた画像があるため、削除できません。");
+  await screen.findByText(
+    "このタグは画像・記事・ページモジュールのどれかで使われているため、削除できません。",
+  );
   expect(
     screen.queryByRole("button", { name: "プリント候補を削除" }),
   ).toBeNull();

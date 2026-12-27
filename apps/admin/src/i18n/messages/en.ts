@@ -188,7 +188,8 @@ export const en = {
   "tagManager.invalidName":
     "Enter a tag name of up to 16 characters without control characters.",
   "tagManager.gone": "This tag no longer exists.",
-  "tagManager.inUse": "This tag is in use and cannot be deleted.",
+  "tagManager.inUse":
+    "This tag is used by an image, an article, or a page module and cannot be deleted.",
   "tagManager.editFailed": "Could not save the tag change. Please try again.",
   "tagManager.pinFailed":
     "Could not update the tag's pinned state. Please try again.",

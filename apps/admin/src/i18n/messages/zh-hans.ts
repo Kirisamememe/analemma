@@ -176,7 +176,7 @@ export const zhHans = {
   "tagManager.duplicate": "已存在同名标签。",
   "tagManager.invalidName": "标签名称不能超过 16 个字符，也不能包含控制字符。",
   "tagManager.gone": "此标签已不存在。",
-  "tagManager.inUse": "此标签已被图片使用，无法删除。",
+  "tagManager.inUse": "此标签正在被图片、文章或页面模块使用，无法删除。",
   "tagManager.editFailed": "未能保存标签更改，请重试。",
   "tagManager.pinFailed": "未能更改标签的固定状态，请重试。",
   "tagManager.orderMismatch": "固定标签已在别处更改，已重新加载最新列表。",
