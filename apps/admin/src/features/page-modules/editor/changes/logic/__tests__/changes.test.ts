@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { fieldDefinitions } from "@analemma/contract";
 
-import { collectChanges } from "@/features/page-modules/editor/logic/changes";
+import { collectChanges } from "@/features/page-modules/editor/changes/logic/changes";
 import type { EditorValues } from "@/features/page-modules/editor/logic/flat-content";
 
 const name = { type: "text", key: "name", label: "名前" };

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { type ChangedField, collectChanges } from "../logic/changes";
+import { type ChangedField, collectChanges } from "../changes/logic/changes";
 import type { EditorBase, EditorValues } from "../logic/flat-content";
 import type { SavedValues } from "./use-saved-values";
 

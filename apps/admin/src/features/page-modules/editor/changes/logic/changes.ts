@@ -1,6 +1,6 @@
 import type { FieldDefinition } from "@analemma/contract";
 
-import type { EditorValues } from "./flat-content";
+import type { EditorValues } from "../../logic/flat-content";
 
 /** 変えたフィールドまでの、まとまりの1段。 */
 export type ChangeStep = {
