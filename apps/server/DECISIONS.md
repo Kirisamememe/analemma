@@ -148,6 +148,7 @@ contract を4つのアクセス区分に分け、server ではそれぞれの ba
 - `bun run test` は、`bun test` の前に `test:prepare`(`src/platform/test-database/prepare.ts`)を流す。テスト用の PostgreSQL を起動し、migration を適用したテンプレートの DB を作る。preload で作らないのは、`bun test --parallel` では preload の `beforeAll` がファイルごとに走るため。
 - Docker Compose で起動できなかったら、間を置いて3回までやり直す(コンテナがまだ無いときに複数の worktree から同時に起動すると、1つ以外が失敗するため)。3回とも失敗したら、最後の出力と文言を出して止まる。
 - `createTestClient()` は、呼ぶたびにテンプレートから DB を作り、`await using` で抜けると消す。テストごとに DB が分かれるので、`--parallel` でもぶつからない。テストごとにトランザクションを rollback する方式は、アプリにトランザクションを注入する必要があり、API 越しのテストに向かない。
+- `createTestClient()` は、`main.ts` が起動のときに流す処理(プリセットの種類の保存と、変換を待つ画像の拾い直し)を流さない。流すと、関係の無いテストの server が残すログや種類の一覧に、起動の分が混ざる。起動した後の状態を確かめるテストは、`resume()` を呼ぶ。起動の処理を足したら、`main.ts` と `resume()` の両方に足す。
 - DB を作ったり消したりするのは superuser で、アプリは superuser でないロールでつなぐ。superuser の接続は、DB を作るときと消すときだけ開く。テストの DB へのプールは2本までにする(`--parallel` や `--concurrent` を重ねたときに、`max_connections` を超えないように)。
 - テンプレートの名前は、migration の名前と SQL の hash と、drizzle-orm のバージョンから決める。worktree ごとに migration が違っても、同じテスト用の PostgreSQL を使える。migration か drizzle-orm を変えると名前が変わるので、古いテンプレートを使い続けることもない。テンプレートが無ければ、テストは `bun run test` で作るよう伝えて失敗する。
 - 複数の worktree で同時に check を流しても(Stop hook)、advisory lock で1つだけがテンプレートを作る。advisory lock は接続(セッション)に付くので、lock を取ってから名前を変えるまで、`reserve()` で取り置いた同じ接続を使う。プールに任せると、途中で接続が切れたときに、lock を持たない新しい接続で続きを流してしまう。

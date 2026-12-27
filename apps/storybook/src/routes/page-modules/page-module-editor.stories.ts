@@ -98,7 +98,11 @@ const ABOUT = {
 
 const COLOPHON = { ...ABOUT, name: "colophon", label: "Colophon" };
 
-const ARTICLE_LIST = { ...ABOUT, ...articleList.definition };
+const KINDS: readonly FakeOutput<"admin/kinds/get">[] = [
+  ABOUT,
+  { ...ABOUT, ...articleList.definition },
+  COLOPHON,
+];
 
 const PAGE = {
   id: PAGE_ID,
@@ -143,14 +147,11 @@ const signedIn = {
     output: { expiresAt: "2026-03-02T09:00:00Z" },
   }),
   "admin/kinds/list": () => ({
-    output: {
-      kinds: [ABOUT, ARTICLE_LIST, COLOPHON].map(
-        ({ fields: _, ...kind }) => kind,
-      ),
-    },
+    output: { kinds: KINDS.map(({ fields: _, ...kind }) => kind) },
   }),
-  "admin/kinds/get": ({ name }) =>
-    name === COLOPHON.name ? { output: COLOPHON } : { output: ABOUT },
+  "admin/kinds/get": ({ name }) => ({
+    output: KINDS.find((kind) => kind.name === name) ?? ABOUT,
+  }),
   "admin/pageModules/get": () => ({ output: PAGE }),
   "admin/pageModules/create": ({ slug, title, content }) => ({
     output: { ...PAGE, slug, title, content },

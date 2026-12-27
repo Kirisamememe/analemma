@@ -94,6 +94,10 @@ test("プリセットの種類と同じ名前の定義は、中身が同じで�
     code: "PRESET_KIND_NAMES",
     data: { names: ["article-list"] },
   });
+  expect(server.logs.at(-1)).toMatchObject({
+    level: "warn",
+    details: { names: ["article-list"] },
+  });
 
   const { kinds } = await server.client.admin.kinds.list();
   expect(kinds.map(({ name }) => name)).toEqual(["article-list"]);

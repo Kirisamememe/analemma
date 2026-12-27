@@ -36,6 +36,12 @@ export const pushKinds = deployProcedures.kinds.push.handler(
     const presetNames = findPresetNames(input.kinds);
 
     if (presetNames.length > 0) {
+      context.logger.write({
+        level: "warn",
+        message: "プリセットの種類と同じ名前の定義を断った",
+        details: { deployTokenId: context.deployToken.id, names: presetNames },
+      });
+
       throw errors.PRESET_KIND_NAMES({ data: { names: presetNames } });
     }
 
