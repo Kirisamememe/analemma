@@ -280,14 +280,6 @@
     );
 }
 
-/* 変えた欄の枠。light と dark で、地との濃さの差をそろえる */
-@utility border-changed {
-  border-color: light-dark(
-    color-mix(in oklab, var(--color-success) 75%, transparent),
-    color-mix(in oklab, var(--color-success) 57%, transparent)
-  );
-}
-
 @utility edge-t {
   box-shadow: 0 -1px var(--edge-side-color);
 
