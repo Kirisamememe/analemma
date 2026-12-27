@@ -78,6 +78,7 @@
 @layer base {
   :root {
     --size-nav-bar: --spacing(14);
+    --size-page-bar: --spacing(12);
     --markdown-accent: var(--color-accent);
 
     @variant sm {
@@ -92,6 +93,18 @@
     @variant sm {
       --viewport-top-inset: 0px;
       scroll-padding-top: 0px;
+    }
+  }
+
+  :root:has([data-page-bar]) {
+    --page-bar-bottom: calc(
+      var(--viewport-top-inset, 0px) + var(--size-page-bar)
+    );
+
+    scroll-padding-top: calc(var(--page-bar-bottom) + --spacing(4));
+
+    .top-toast {
+      --viewport-top-inset: var(--page-bar-bottom);
     }
   }
 

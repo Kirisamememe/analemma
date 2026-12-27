@@ -150,6 +150,7 @@ type NewPageModuleSearch = {
 const newPageModuleRoute = createRoute({
   getParentRoute: () => pageModulesTab,
   path: "new",
+  staticData: { hasPageBar: true },
   validateSearch: ({ kind }): NewPageModuleSearch => {
     if (typeof kind === "string") return { kind };
 
@@ -165,6 +166,7 @@ const newPageModuleRoute = createRoute({
 const editPageModuleRoute = createRoute({
   getParentRoute: () => pageModulesTab,
   path: "$id",
+  staticData: { hasPageBar: true },
   component: EditPageModule,
 });
 
@@ -344,5 +346,7 @@ declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
     /** 画面を画面の高さに収め、中身が自分でスクロールするか。 */
     readonly fillsScreen?: boolean;
+    /** 画面の上に、端まで伸びる帯を持つか。 */
+    readonly hasPageBar?: boolean;
   }
 }
