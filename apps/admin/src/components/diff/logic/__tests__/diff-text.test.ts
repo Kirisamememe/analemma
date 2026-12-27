@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { diffText } from "@/components/text-diff/logic/diff-text";
+import { diffText } from "@/components/diff/logic/diff-text";
 
 const SIGNS = {
   Removed: "- ",
@@ -17,6 +17,12 @@ const show = (before: string, after: string) =>
       SIGNS[line._tag] +
       ("parts" in line ? line.parts.map(({ text }) => text).join("") : ""),
   );
+
+const manyLines = (word: string) =>
+  Array.from(
+    { length: 2100 },
+    (_, index) => `${word}の${String(index)}行目です。`,
+  ).join("\n");
 
 describe("diffText", () => {
   test("変えた行と、その前後の1行だけを残し、間を省く", () => {
@@ -50,6 +56,21 @@ describe("diffText", () => {
   test("空だった値と空にした値を、空の行と区別する", () => {
     expect(show("", "本文")).toEqual(["- (空)", "+ 本文"]);
     expect(show("1\n2", "")).toEqual(["- 1", "- 2", "+ (空)"]);
+  });
+
+  test("書き直した行が多すぎるときは、文字で比べずに全体の置き換えとして示す", () => {
+    const lines = diffText({ before: manyLines("前"), after: manyLines("後") });
+
+    expect(lines.map(({ _tag }) => _tag)).toEqual([
+      ...Array.from({ length: 2100 }, () => "Removed" as const),
+      ...Array.from({ length: 2100 }, () => "Added" as const),
+    ]);
+    expect(
+      lines.some(
+        (line) =>
+          "parts" in line && line.parts.some(({ isMarked }) => isMarked),
+      ),
+    ).toBe(false);
   });
 
   test("置き換えた行は、対の行と比べて違う文字を示す", () => {

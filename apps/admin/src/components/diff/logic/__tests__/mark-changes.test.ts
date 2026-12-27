@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import {
   type DiffPart,
   markChanges,
-} from "@/components/text-diff/logic/mark-changes";
+} from "@/components/diff/logic/mark-changes";
 
 const show = (parts: readonly DiffPart[]) =>
   parts.map(({ text, isMarked }) => (isMarked ? `[${text}]` : text)).join("");
@@ -28,6 +28,17 @@ describe("markChanges", () => {
       "前半[ABCDE]後半",
       "前半[XBYDZ]後半",
     ]);
+  });
+
+  test("片側だけに文字を足したり消したりした所では、間の1文字に色を付けない", () => {
+    const plain = "写真と文章を置いています。";
+    const quoted = "「写真」と「文章」を置いています。";
+
+    expect(marked(plain, quoted)).toEqual([
+      plain,
+      "[「]写真[」と「]文章[」]を置いています。",
+    ]);
+    expect(marked(quoted, plain)[1]).toBe(plain);
   });
 
   test("ほとんど書き直した行は、色を付けずに出す", () => {

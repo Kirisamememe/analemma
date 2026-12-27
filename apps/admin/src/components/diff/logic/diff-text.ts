@@ -90,7 +90,9 @@ const compareLines = ({ before, after }: TextPair): readonly Line[] => {
 
   const runs = diffArrays(left, right, { maxEditLength: MAX_LINE_EDITS });
 
-  if (runs === undefined) return replacedLines(left, right);
+  if (runs === undefined) {
+    return [...linesOf("Removed", left), ...linesOf("Added", right)];
+  }
 
   return foldSame(
     runs.flatMap((run, index) => {

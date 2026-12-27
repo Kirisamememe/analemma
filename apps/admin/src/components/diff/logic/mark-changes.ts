@@ -72,13 +72,17 @@ export const markChanges = ({
   const partsOf = (other: "added" | "removed"): readonly DiffPart[] => {
     const own = runs.filter((run) => !run[other]);
 
+    const isChanged = (index: number): boolean =>
+      own[index]?.added === true || own[index]?.removed === true;
+
     return joinParts(
       own.map((run, index) => ({
         text: run.value.join(""),
         isMarked:
-          run.added ||
-          run.removed ||
-          (run.value.length === 1 && index > 0 && index < own.length - 1), // 変えた所に挟まれた1文字で、色を途切れさせない
+          isChanged(index) ||
+          (run.value.length === 1 &&
+            isChanged(index - 1) &&
+            isChanged(index + 1)), // 変えた所に挟まれた1文字で、色を途切れさせない
       })),
     );
   };
