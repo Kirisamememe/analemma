@@ -393,6 +393,7 @@ server が外部用のポートで管理画面を配るときの CSP(`apps/serve
 
 `DECISIONS.md` を持たないフォルダの期待は、次のとおり。どれも、頻繁に変わる state も、件数に比例して増える部品も無い。
 
+- `src/components/clipboard/`:state は、最後にコピーした結果だけ。押したときと、2秒後に戻すときに変わる。
 - `src/features/passkeys/`:state は、開いている Dialog と、選んだパスキーだけ。Dialog を開け閉めしたときに変わり、一覧は数件。
 - `src/features/session/`:state は、確認の Dialog の開閉だけ。
 - `src/routes/auth/`:state は、登録用 URL から読んだ token だけ。URL の `#` の後ろが替わったときに変わる。
