@@ -1,4 +1,8 @@
-import { imageListStatus, readImageCursor } from "@analemma/contract";
+import {
+  imageListStatus,
+  readImageCursor,
+  writeImageCursor,
+} from "@analemma/contract";
 
 import type { FakeImage } from "../create-image-routes";
 
@@ -54,12 +58,12 @@ export const imagePage = (
   const page = after.slice(0, limit);
   const last = page.at(-1);
 
-  const next =
-    last && (order === "taken" ? `${last.id}:${last.takenAt ?? ""}` : last.id);
-
   return {
     images: page,
-    nextCursor: after.length > limit ? (next ?? null) : null,
+    nextCursor:
+      last === undefined || after.length <= limit
+        ? null
+        : writeImageCursor(last, order),
   };
 };
 

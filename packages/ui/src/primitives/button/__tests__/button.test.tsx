@@ -60,8 +60,34 @@ describe("Button", () => {
     expect(screen.getByRole("button", { name: "保存" }).textContent).toBe(idle);
   });
 
+  test.each([
+    { content: "面の無い、文言だけ", icon: undefined, tone: "quiet" },
+    { content: "面の無い、アイコンと文言", icon: "rotate-cw", tone: "quiet" },
+    { content: "面のある、アイコンと文言", icon: "rotate-cw", tone: "primary" },
+  ] as const)(
+    "送信中もボタンの名前を変えず、待っていることを1回だけ伝える($content)",
+    ({ icon, tone }) => {
+      render(
+        <Button icon={icon} pendingLabel="処理中" tone={tone} isPending>
+          もう一度試す
+        </Button>,
+      );
+
+      expect(
+        screen.getAllByRole("progressbar", { name: "処理中" }),
+      ).toHaveLength(1);
+      expect(
+        screen.getByRole("button", { name: "もう一度試す" }),
+      ).toBeDefined();
+    },
+  );
+
   test("送信中でなければ、待っていることを伝えない", () => {
-    render(<Button>保存</Button>);
+    render(
+      <Button isPending={false} pendingLabel="処理中">
+        保存
+      </Button>,
+    );
 
     expect(screen.queryByRole("progressbar")).toBeNull();
   });

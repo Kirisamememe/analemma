@@ -27,7 +27,7 @@ export const AppDateTimeField = (props: Props): ReactNode => {
   const value = useSelector(field.store, (state) => state.value);
   const errorMessage = useFieldError();
   const isSubmitting = useIsSubmitting();
-  const onUncommittedChange = useUncommittedInputField(field.name);
+  const uncommittedRef = useUncommittedInputField(field.name);
   const t = useTranslate();
 
   return (
@@ -43,7 +43,7 @@ export const AppDateTimeField = (props: Props): ReactNode => {
       name={field.name}
       onBlur={field.handleBlur}
       onChange={field.handleChange}
-      onUncommittedChange={onUncommittedChange}
+      uncommittedRef={uncommittedRef}
       validationBehavior="aria"
       value={value ?? null}
     />

@@ -1,18 +1,13 @@
 import type { ReactNode, Ref } from "react";
-import {
-  TextArea as AriaTextArea,
-  TextField as AriaTextField,
-} from "react-aria-components";
+import { TextField as AriaTextField } from "react-aria-components";
 
 import type { ClassName } from "@analemma/ui/merge";
-import {
-  fieldControl,
-  fieldRoot,
-} from "@analemma/ui/primitives/form-fields/field-control";
+import { fieldRoot } from "@analemma/ui/primitives/form-fields/field-control";
 import { FieldDescription } from "@analemma/ui/primitives/form-fields/parts/field-description";
 import { FieldErrorMessage } from "@analemma/ui/primitives/form-fields/parts/field-error-message";
 import { FieldLabel } from "@analemma/ui/primitives/form-fields/parts/field-label";
-import { typography } from "@analemma/ui/typography";
+
+import { TextAreaInput } from "./text-area-input";
 
 /** 長いテキストの入力欄に渡す値。 */
 export type TextAreaProps = {
@@ -101,14 +96,10 @@ export const TextArea = ({
       <FieldLabel optionalLabel={optionalLabel} requiredLabel={requiredLabel}>
         {label}
       </FieldLabel>
-      <AriaTextArea
-        className={fieldControl({
-          className: ["resize-y px-3 py-2", typography({ role: "body-long" })],
-        })}
+      <TextAreaInput
         maxLength={maxLength}
         placeholder={placeholder}
         ref={inputRef}
-        rows={4}
       />
       {description !== undefined && (
         <FieldDescription>{description}</FieldDescription>

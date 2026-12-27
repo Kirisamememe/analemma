@@ -1,5 +1,5 @@
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
-import { type ReactNode, useRef } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { HStack, VStack } from "@analemma/ui/layout";
@@ -8,17 +8,24 @@ import { articleSearch } from "./logic/article-search";
 
 import { PageHeader } from "@/components/page-header/ui/page-header";
 import { PageContainer } from "@/components/shell/ui/page-container";
+import { RefreshFailureNotice } from "@/components/states/refresh-failure-notice";
 import { ArticleListSection } from "@/features/articles/article-list-section";
 import { DraftsSection } from "@/features/articles/drafts-section";
 import type { ChangeArticleList } from "@/features/articles/logic/article-filter";
 import { WriteArticleButton } from "@/features/articles/write-article-button";
 import { ManageTagsLink } from "@/features/tags/ui/manage-tags-link";
+import {
+  ARTICLES_QUERY_KEY,
+  DRAFTS_QUERY_KEY,
+} from "@/queries/article-list-keys";
+import { tagsQueryKey } from "@/queries/tags-query";
+
+const QUERY_KEYS = [ARTICLES_QUERY_KEY, DRAFTS_QUERY_KEY, tagsQueryKey()];
 
 /** 下書きの棚と、記事の一覧の画面。 */
 export const ArticlesPage = (): ReactNode => {
   const { t } = useTranslation();
   const search = useSearch({ from: "/signed-in/articles" });
-  const allRef = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();
   const router = useRouter();
 
@@ -34,10 +41,6 @@ export const ArticlesPage = (): ReactNode => {
 
   const articleHref = (id: string): string =>
     router.buildLocation({ to: "/articles/$id", params: { id } }).href;
-
-  const focusAll = () => {
-    allRef.current?.focus();
-  };
 
   const actions = (
     <HStack gap={3}>
@@ -61,9 +64,9 @@ export const ArticlesPage = (): ReactNode => {
           description={t("articles.description")}
           title={t("articles.title")}
         />
-        <DraftsSection hrefOf={articleHref} onLastRemoved={focusAll} />
+        <RefreshFailureNotice keys={QUERY_KEYS} />
+        <DraftsSection hrefOf={articleHref} />
         <ArticleListSection
-          allRef={allRef}
           hrefOf={articleHref}
           options={search}
           onChange={change}

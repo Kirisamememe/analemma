@@ -1,48 +1,69 @@
-import type { ReactNode } from "react";
+import {
+  type ReactNode,
+  type Ref,
+  useContext,
+  useImperativeHandle,
+} from "react";
+import { useFocusWithin } from "react-aria";
+import {
+  DateFieldStateContext,
+  DateInput as AriaDateInput,
+  DateSegment,
+} from "react-aria-components";
 
-import { type DateInputProps, DateRoot } from "./date-root";
-import { DateSegments } from "./date-segments";
-import { useDateDraft } from "./hooks/use-date-draft";
+import { fieldControl } from "@analemma/ui/primitives/form-fields/field-control";
+import type { UncommittedInputHandle } from "@analemma/ui/primitives/form-fields/parts/uncommitted-input";
+import { typography } from "@analemma/ui/typography";
 
-/** 日付を編集する入力。 */
-export const DateInput = ({
-  "aria-label": ariaLabel,
-  name,
-  defaultValue,
-  value,
-  isDisabled,
-  isInvalid,
-  isRequired,
-  onBlur,
-  onChange,
-  onUncommittedChange,
-  validationBehavior,
-  isReadOnly,
-  validate,
-  className,
-}: DateInputProps): ReactNode => {
-  const draft = useDateDraft({ value, onBlur, onChange });
+type Props = {
+  /** focus が外れたときに呼ぶ関数。 */
+  onBlur?: (incomplete: boolean) => void;
+  /** 確定前の入力があるかを尋ねるための ref。 */
+  uncommittedRef?: Ref<UncommittedInputHandle> | undefined;
+};
+
+/** キーボードで日付の segment を編集する入力。 */
+export const DateInput = ({ onBlur, uncommittedRef }: Props): ReactNode => {
+  const state = useContext(DateFieldStateContext);
+
+  const segments =
+    state?.segments.filter((segment) => segment.isEditable) ?? [];
+
+  const incomplete =
+    segments.some((segment) => segment.isPlaceholder) &&
+    segments.some((segment) => !segment.isPlaceholder);
+
+  useImperativeHandle(
+    uncommittedRef,
+    () => ({ isUncommitted: () => incomplete }),
+    [incomplete],
+  );
+
+  const {
+    focusWithinProps: { onBlur: blurWithin, onFocus: focusWithin },
+  } = useFocusWithin({
+    onBlurWithin: () => {
+      onBlur?.(incomplete);
+    },
+  });
 
   return (
-    <DateRoot
-      aria-label={ariaLabel}
-      className={className}
-      defaultValue={defaultValue}
-      incomplete={draft.incomplete}
-      isDisabled={isDisabled}
-      isInvalid={isInvalid}
-      isReadOnly={isReadOnly}
-      isRequired={isRequired}
-      name={name}
-      onChange={draft.onChange}
-      validate={validate}
-      validationBehavior={validationBehavior}
-      value={value}
-    >
-      <DateSegments
-        onBlur={draft.onBlur}
-        onUncommittedChange={onUncommittedChange}
-      />
-    </DateRoot>
+    <div onBlur={blurWithin} onFocus={focusWithin}>
+      <AriaDateInput
+        className={fieldControl({
+          className: [
+            "flex h-field items-center px-2 tabular-nums focus-within:focus-ring",
+            typography({ role: "body" }),
+          ],
+        })}
+      >
+        {(segment) => (
+          <DateSegment
+            className="rounded-xs px-1 outline-hidden is-focused:focus-ring-inset is-placeholder:text-fg-muted"
+            segment={segment}
+          />
+        )}
+      </AriaDateInput>
+    </div>
   );
 };

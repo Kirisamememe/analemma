@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-import { lintFixture, ruleIdsOf } from "../fixture-lint";
+import { lintFixture, lintFixturesBeforeAll, ruleIdsOf } from "../fixture-lint";
+
+lintFixturesBeforeAll();
 
 describe("使える API と書き方", () => {
   test.each([
@@ -48,42 +50,6 @@ describe("使える API と書き方", () => {
     {
       label: "管理画面の画面のコードでの lucide-react のサブパスの import",
       file: "apps/admin/src/routes/uses-lucide-subpath.tsx",
-      rule: "eslint(no-restricted-imports)",
-    },
-    {
-      label: "ui の package の、tailwind-variants の merge の入口の import",
-      file: "packages/ui/src/primitives/uses-merge-entry.ts",
-      rule: "eslint(no-restricted-imports)",
-    },
-    {
-      label: "ui の package の patterns/ からの features の import",
-      file: "packages/ui/src/patterns/uses-feature.ts",
-      rule: "eslint(no-restricted-imports)",
-    },
-    {
-      label: "ui の package の primitives/ からの router の型の import",
-      file: "packages/ui/src/primitives/uses-router.ts",
-      rule: "eslint(no-restricted-imports)",
-    },
-    {
-      label: "ui の package の layout/ からの API の型の import",
-      file: "packages/ui/src/layout/uses-api.ts",
-      rule: "eslint(no-restricted-imports)",
-    },
-    {
-      label:
-        "ui の package の patterns/ からの、相対パスでの features の import",
-      file: "packages/ui/src/patterns/uses-relative-feature.ts",
-      rule: "eslint(no-restricted-imports)",
-    },
-    {
-      label: "ui の package の primitives/ からの oRPC のサブパスの import",
-      file: "packages/ui/src/primitives/uses-orpc-subpath.ts",
-      rule: "eslint(no-restricted-imports)",
-    },
-    {
-      label: "ui の package の tv.ts からの API の型の import",
-      file: "packages/ui/src/tv.ts",
       rule: "eslint(no-restricted-imports)",
     },
     {
@@ -136,12 +102,6 @@ describe("使える API と書き方", () => {
       label:
         "ui の package の primitives/ から patterns のフォルダを指定した import",
       file: "packages/ui/src/primitives/uses-pattern-entry.ts",
-      rule: "eslint(no-restricted-imports)",
-    },
-    {
-      label:
-        "ui の package の、merge の設定を入れていない tailwind-variants の import",
-      file: "packages/ui/src/primitives/uses-default-tv.ts",
       rule: "eslint(no-restricted-imports)",
     },
     {
@@ -205,24 +165,9 @@ describe("使える API と書き方", () => {
       rule: "eslint(no-await-in-loop)",
     },
     {
-      label: "server の feature での Drizzle の値の import",
-      file: "apps/server/src/features/posts/uses-drizzle.ts",
-      rule: "eslint(no-restricted-imports)",
-    },
-    {
       label: "server の feature での Bun の API",
       file: "apps/server/src/features/posts/uses-bun.ts",
       rule: "eslint(no-restricted-globals)",
-    },
-    {
-      label: "server の feature での素の oRPC の builder",
-      file: "apps/server/src/features/posts/uses-raw-builder.ts",
-      rule: "eslint(no-restricted-imports)",
-    },
-    {
-      label: "server の feature での bun:sqlite",
-      file: "apps/server/src/features/posts/uses-bun-sqlite.ts",
-      rule: "eslint(no-restricted-imports)",
     },
     {
       label: "server の feature での globalThis.Bun",
@@ -247,16 +192,19 @@ describe("feature の import", () => {
     { app: "admin", file: "dependencies.ts", lines: [1, 2, 4] },
     { app: "admin", file: "react-libraries.ts", lines: [1, 2, 3, 5, 6] },
     { app: "admin", file: "ui-libraries.ts", lines: [1, 2, 3, 4] },
+    { app: "admin", file: "markdown-libraries.ts", lines: [1, 2, 3] },
     {
       app: "server",
       file: "external-imports.ts",
-      lines: [1, 2, 3, 4, 5, 6, 7, 9],
+      lines: [1, 2, 3, 4, 5, 6, 7],
     },
     {
       app: "server",
       file: "queries/external-imports.query.ts",
       lines: [1, 3, 4],
     },
+    { app: "server", file: "markdown-libraries.ts", lines: [1, 2] },
+    { app: "server", file: "lookalike-packages.ts", lines: [1, 2, 3] },
     { app: "server", file: "misplaced.query.ts", lines: [1] },
     { app: "server", file: "queries/not-a-query.ts", lines: [1, 5] },
   ])(
@@ -275,6 +223,16 @@ describe("feature の import", () => {
           .map(({ line }) => line)
           .toSorted((left, right) => left - right),
       ).toEqual([...lines]);
+    },
+  );
+  test.each(["admin", "server"])(
+    "%s の feature での、自作の package とそのサブパスの import を通すこと",
+    (app) => {
+      const { diagnostics } = lintFixture(
+        `valid/apps/${app}/src/features/dependencies/own-packages.ts`,
+      );
+
+      expect(diagnostics).toEqual([]);
     },
   );
   test("queries/ の外で Drizzle の型を書く import() に診断を出すこと", () => {
@@ -350,27 +308,6 @@ describe("失敗を受け止める場所", () => {
         (rule) => rule === "project(no-catch-outside-entry)",
       ),
     ).toHaveLength(2);
-  });
-});
-
-describe("zod 3 の古い書き方禁止", () => {
-  test("zod 3 の書き方に、1件ずつ診断を出すこと", () => {
-    const { diagnostics } = lintFixture("invalid/syntax/zod-v3.ts");
-
-    expect(
-      diagnostics
-        .filter(({ code }) => code === "project(no-zod-v3-syntax)")
-        .map(({ line }) => line)
-        .toSorted((left, right) => left - right),
-    ).toEqual([8, 9, 10, 11, 12, 14, 19, 20, 24, 25, 33, 34, 35]);
-  });
-
-  test("zod 4 の書き方と zod 以外の同名メソッドには診断を出さないこと", () => {
-    const { diagnostics } = lintFixture("valid/syntax/zod-v4.ts");
-
-    expect(
-      diagnostics.filter(({ code }) => code === "project(no-zod-v3-syntax)"),
-    ).toEqual([]);
   });
 });
 

@@ -23,7 +23,7 @@ export const UnpinBlockedDialog = ({
   onClose,
 }: Props): ReactNode => {
   const t = useTranslate();
-  const descriptionId = useId(); // TODO: コレクション条件の実装後に TagManager から開く
+  const descriptionId = useId();
 
   return (
     <Dialog

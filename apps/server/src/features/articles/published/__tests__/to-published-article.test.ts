@@ -73,6 +73,7 @@ describe("toPublishedArticle", () => {
           },
         },
       ],
+      listedIn: new Map(),
       origin: ORIGIN,
     });
 
@@ -82,6 +83,7 @@ describe("toPublishedArticle", () => {
       datetime: PUBLISHED_AT.toISOString(),
       cover: null,
       summary: "朝の光",
+      listedIn: [],
       body: `本文\n\n::image{#${BODY_ID}}`,
       images: {
         [upperBodyId]: {
@@ -129,6 +131,7 @@ describe("toPublishedArticle", () => {
       {
         bodyImageIds: [],
         images: [{ image: coverImage, deliveryImage: null }],
+        listedIn: new Map(),
         origin: ORIGIN,
       },
     );
@@ -155,7 +158,7 @@ describe("toPublishedArticle", () => {
 
     const unavailable = toPublishedArticle(
       articleRow({ coverImageId: MISSING_ID, body: "画像なし" }),
-      { bodyImageIds: [], images: [], origin: ORIGIN },
+      { bodyImageIds: [], images: [], listedIn: new Map(), origin: ORIGIN },
     );
 
     expect(unavailable.cover).toEqual({ available: false });
@@ -171,6 +174,7 @@ describe("toPublishedArticle", () => {
         toPublishedArticle(invalid, {
           bodyImageIds: [],
           images: [],
+          listedIn: new Map(),
           origin: ORIGIN,
         }),
       ).toThrow("公開していない記事を公開 API で返そうとした");

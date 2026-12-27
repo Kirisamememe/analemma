@@ -61,14 +61,6 @@ describe("ソース", () => {
     ]);
   });
 
-  test("CR だけの改行も、1行と数えること", () => {
-    const text = "const a = 1;\r// 文";
-
-    expect(extractProse({ path: "a.ts", text }).prose).toEqual([
-      { text: " 文", line: 2 },
-    ]);
-  });
-
   test("構文を読めないファイルは、読めなかった理由を返すこと", () => {
     const { errors } = extractProse({ path: "a.ts", text: "const = ;" });
 

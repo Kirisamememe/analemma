@@ -23,10 +23,13 @@ const testCommands = (
         [
           "bun",
           "test",
+          "--parallel=4",
+          "--no-isolate",
           ...[...ignorePatterns, "apps/server/**"].map(
             (pattern) => `--path-ignore-patterns=${pattern}`,
           ),
         ],
+        ["bun", "--cwd=packages/markdown-editor", "run", "test"],
         ["bun", "--cwd=apps/admin", "run", "test"],
         ["bun", "--cwd=packages/ui", "run", "test"],
         ["bun", "--cwd=apps/storybook", "run", "test"],

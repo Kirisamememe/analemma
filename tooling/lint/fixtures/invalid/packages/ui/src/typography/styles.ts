@@ -8,6 +8,8 @@ export const text = tv({
       lead: "text-lg/lg",
       medium: "font-500",
       count: "text-2xs/5xl",
+      wide: "@md:font-bold",
+      frame: "@container",
     },
   },
 });

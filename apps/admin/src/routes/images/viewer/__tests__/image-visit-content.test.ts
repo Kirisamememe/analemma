@@ -68,18 +68,14 @@ describe("画像を送るときの表示", () => {
     expect(forward.getAttribute("aria-disabled")).toBeNull();
   });
 
-  test("履歴で戻った画像を読み直すまでは、以前の表示から公開状態を変更できない", async () => {
+  test("15分を過ぎて履歴で戻った画像を読み直すまでは、以前の表示から公開状態を変更できない", async () => {
     const { server, first, second, history, queryClient } = open();
     await screen.findByRole("heading", { name: first.title ?? "" });
     act(() => {
       history.push("/images/" + second.id);
     });
     await screen.findByAltText(second.alt ?? second.title ?? "無題の画像");
-    await waitFor(() => {
-      expect(
-        queryClient.getQueryState(imageQueryKey(first.id)),
-      ).toBeUndefined();
-    });
+    queryClient.removeQueries({ queryKey: imageQueryKey(first.id) });
     const response = Promise.withResolvers<FakeReply<"admin/images/get">>();
     server.replyNext("admin/images/get", () => response.promise);
     act(() => {
@@ -110,6 +106,28 @@ describe("画像を送るときの表示", () => {
     });
     await userEvent.click(screen.getByRole("button", { name: "非公開にする" }));
     expect(await screen.findByRole("dialog")).toBeDefined();
+  });
+
+  test("15分以内に履歴で戻った画像は、取得済みの情報をすぐに出し、裏で取り直した内容に替える", async () => {
+    const { server, first, second, history } = open();
+    await screen.findByRole("heading", { name: first.title ?? "" });
+    act(() => {
+      history.push("/images/" + second.id);
+    });
+    await screen.findByAltText(second.alt ?? second.title ?? "無題の画像");
+    const response = Promise.withResolvers<FakeReply<"admin/images/get">>();
+    server.replyNext("admin/images/get", () => response.promise);
+    act(() => {
+      history.back();
+    });
+    await screen.findByAltText(first.alt ?? "");
+    expect(
+      screen.queryByText("画像の情報を読み込んでいます。", {
+        selector: "span:not(.sr-only)",
+      }),
+    ).toBeNull();
+    response.resolve({ output: { ...first, title: "取り直したタイトル" } });
+    await screen.findByRole("heading", { name: "取り直したタイトル" });
   });
 
   test("編集している画像を取り直せなくても入力が残り、変更を破棄して別の画像に移ると Dialog を閉じる", async () => {

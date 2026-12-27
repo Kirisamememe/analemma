@@ -36,7 +36,7 @@ test("1枚を選ぶ場合は選び直した画像だけを確定する", async (
   expect(confirm).toHaveBeenCalledWith(server.images()[1]);
 });
 
-test("続きを読んでも先に選んだ画像を保ち、新しいページの最初の画像へ focus が移る", async () => {
+test("続きを読んでも、先に選んだ画像を保つ", async () => {
   const library = createImageRoutes(
     Array.from({ length: 51 }, (_, index) => ({
       title: `画像 ${String(index + 1)}`,
@@ -57,43 +57,12 @@ test("続きを読んでも先に選んだ画像を保ち、新しいページ�
   );
   await userEvent.click(screen.getByRole("button", { name: "さらに読み込む" }));
   const last = await screen.findByRole("checkbox", { name: /画像 51$/v });
-  expect(last.matches(":focus")).toBe(true);
-  await userEvent.keyboard(" ");
+  await userEvent.click(last);
   await userEvent.click(screen.getByRole("button", { name: "選択を確定" }));
   expect(confirm).toHaveBeenCalledWith([
     library.images()[0],
     library.images()[50],
   ]);
-});
-
-test("最後のページがすべて追加済みなら、直前の選べる画像に focus が戻る", async () => {
-  const library = createImageRoutes(
-    Array.from({ length: 51 }, (_, i) => ({ title: `画像 ${String(i + 1)}` })),
-  );
-
-  const included = new Set(
-    library
-      .images()
-      .slice(50)
-      .map(({ id }) => id),
-  );
-
-  render(
-    <ImagePicker
-      mode="multiple"
-      included={included}
-      onClose={() => undefined}
-      onConfirm={() => undefined}
-    />,
-    await setup(library),
-  );
-  await userEvent.click(
-    await screen.findByRole("button", { name: "さらに読み込む" }),
-  );
-  await screen.findByRole("checkbox", { name: /画像 51.*追加済み/v });
-  expect(
-    screen.getByRole("checkbox", { name: /画像 50$/v }).matches(":focus"),
-  ).toBe(true);
 });
 
 test("現在の表紙を選んだ状態で開き、選び直しても取り消せば確定しない", async () => {

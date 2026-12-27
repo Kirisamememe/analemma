@@ -39,8 +39,8 @@ export const TagPicker = ({
   onCreate,
 }: Props): ReactNode => {
   const t = useTranslate();
+  const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
-  const search = useRef<HTMLInputElement>(null);
   const name = query.trim();
   const ids = new Set(selected.map((tag) => tag.id));
 
@@ -59,13 +59,13 @@ export const TagPicker = ({
     choices.length === 0 && !canCreate && errorMessage === undefined;
 
   const choose = (id: string, chosenName: string): void => {
-    search.current?.focus();
+    searchRef.current?.focus();
     setQuery("");
     onChange({ id, name: chosenName }, true);
   };
 
   const create = () => {
-    search.current?.focus();
+    searchRef.current?.focus();
     onCreate(name, () => {
       setQuery((current) => (current.trim() === name ? "" : current));
     });
@@ -75,7 +75,7 @@ export const TagPicker = ({
     <VStack gap={3}>
       <TagSearchField
         errorMessage={errorMessage}
-        inputRef={search}
+        inputRef={searchRef}
         value={query}
         onChange={setQuery}
       />
@@ -113,7 +113,7 @@ export const TagPicker = ({
               pinned={pinnedIds?.has(tag.id) === true}
               isDisabled={isDisabled}
               removeLabel={t("tagEditor.unselect", { name: tag.name })}
-              focusRef={search}
+              focusRef={searchRef}
               onRemove={onChange}
             />
           ))}

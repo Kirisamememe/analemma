@@ -19,7 +19,7 @@ export const FilterSection = ({
   separated = false,
   children,
 }: Props): ReactNode => (
-  <VStack className={merge("p-1", separated && "separator-t")} gap={1}>
+  <VStack className={merge("p-1", separated && "border-t")} gap={1}>
     {heading !== undefined && (
       <Text aria-hidden className="px-2 pt-1" tone="muted" variant="caption">
         {heading}

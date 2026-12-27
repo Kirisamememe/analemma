@@ -1,11 +1,10 @@
-import type { ReactNode, RefCallback } from "react";
+import type { ReactNode } from "react";
 
 import {
   articleSlug,
   articleSummaryText,
   articleTitle,
 } from "@analemma/contract";
-import { RefAnchor } from "@analemma/ui/primitives/ref-anchor";
 
 import type { useInfoForm } from "../hooks/use-info-form";
 
@@ -26,8 +25,6 @@ type Props = {
   problems: ServerErrorStore;
   /** 日時の入力の途中かどうか。 */
   uncommittedInputs: UncommittedInputStore;
-  /** 欄が外れる直前に片付ける ref。 */
-  detachRef: RefCallback<HTMLSpanElement>;
   /** 欄の値が変わったことを受け取る。 */
   onChange: () => void;
   /** タイトルの欄の値を受け取る。 */
@@ -39,7 +36,6 @@ export const ArticleInfoFields = ({
   form,
   problems,
   uncommittedInputs,
-  detachRef,
   onChange,
   onTitleChange,
 }: Props): ReactNode => {
@@ -53,6 +49,13 @@ export const ArticleInfoFields = ({
     },
   });
 
+  const dropPartialDatetime = () => {
+    if (!uncommittedInputs.has("datetime")) return;
+
+    form.setFieldValue("datetime", null); // 消している途中の値(西暦2年など)を残さない
+    changed("datetime").onChange(); // 外れた欄の値を変えても、欄の onChange は呼ばれない
+  };
+
   const cover = t("articles.editor.fields.cover");
 
   return (
@@ -61,7 +64,6 @@ export const ArticleInfoFields = ({
         serverErrors={problems}
         uncommittedInputs={uncommittedInputs}
       >
-        <RefAnchor ref={detachRef} />
         <form.AppField listeners={changed("coverImageId")} name="coverImageId">
           {(field) => (
             <ImageField
@@ -103,7 +105,13 @@ export const ArticleInfoFields = ({
             />
           )}
         </form.AppField>
-        <form.AppField listeners={changed("datetime")} name="datetime">
+        <form.AppField
+          name="datetime"
+          listeners={{
+            ...changed("datetime"),
+            onUnmount: dropPartialDatetime,
+          }}
+        >
           {(field) => (
             <field.DateTimeField
               isRequired

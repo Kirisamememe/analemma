@@ -1,41 +1,38 @@
 import { cleanup, renderHook } from "@testing-library/react";
-import { afterEach, expect, mock, test } from "bun:test";
+import { afterEach, expect, test } from "bun:test";
 
 import { useUncommittedInputStore } from "../use-uncommitted-input-store";
 
 afterEach(cleanup);
 
-test("未確定入力の有無を欄ごとに追跡し、全体の有無が変わったときだけ購読先へ知らせる", () => {
+test("確定前の入力があるかを、欄ごととフォーム全体で答える", () => {
   const { result } = renderHook(() => useUncommittedInputStore());
   const store = result.current;
-  const listener = mock(() => undefined);
-  const unsubscribe = store.subscribe(listener);
 
   expect(store.hasAny()).toBe(false);
 
-  store.set("day", false);
-  expect(listener).not.toHaveBeenCalled();
+  let isDayPartial = true;
 
-  store.set("day", true);
-  expect(store.hasAny()).toBe(true);
-  expect(listener).toHaveBeenCalledTimes(1);
+  store.register("day", { isUncommitted: () => isDayPartial });
+  const removeCount = store.register("count", { isUncommitted: () => true });
 
   expect(store.has("day")).toBe(true);
-  expect(store.has("count")).toBe(false);
+  expect(store.has("slug")).toBe(false);
 
-  store.set("count", true);
+  isDayPartial = false;
+  expect(store.has("day")).toBe(false);
   expect(store.hasAny()).toBe(true);
-  expect(listener).toHaveBeenCalledTimes(1);
 
-  store.set("day", false);
-  expect(store.hasAny()).toBe(true);
-  expect(listener).toHaveBeenCalledTimes(1);
-
-  store.set("count", false);
+  removeCount();
   expect(store.hasAny()).toBe(false);
-  expect(listener).toHaveBeenCalledTimes(2);
+});
 
-  unsubscribe();
-  store.set("day", true);
-  expect(listener).toHaveBeenCalledTimes(2);
+test("同じ欄を登録し直した後に前の登録を外しても、今の入力に尋ねる", () => {
+  const { result } = renderHook(() => useUncommittedInputStore());
+  const store = result.current;
+  const removeOld = store.register("day", { isUncommitted: () => false });
+
+  store.register("day", { isUncommitted: () => true });
+  removeOld();
+  expect(store.has("day")).toBe(true);
 });

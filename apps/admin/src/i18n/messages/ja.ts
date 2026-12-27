@@ -25,15 +25,38 @@ export const ja = {
   "pageModuleEditor.kindGone": "この種類はもうありません。",
   "pageModuleEditor.pageGone": "このページモジュールはもうありません。",
   "pageModuleEditor.loadFailed": "ページモジュールを読み込めませんでした",
-  "pageModuleEditor.kindRefreshFailed": "種類の定義を更新できませんでした。",
-  "pageModuleEditor.kindsRefreshFailed": "種類の一覧を更新できませんでした。",
-  "pageModuleEditor.reloadKinds": "再読み込み",
   "pageModuleEditor.kindsLoadFailed": "種類を読み込めませんでした",
   "pageModuleEditor.kindLoadFailed": "種類の定義を読み込めませんでした",
   "pageModuleEditor.kindLoadFailedDescription":
     "中身の項目は、種類の定義から作ります。接続を確かめてから、もう一度試してください。",
   "pageModuleEditor.slug": "slug",
   "pageModuleEditor.title": "タイトル",
+  "pageModuleEditor.collection.action": "{{action}}（{{target}}）",
+  "pageModuleEditor.collection.choose": "記事の一覧を選ぶ",
+  "pageModuleEditor.collection.replace": "差し替える",
+  "pageModuleEditor.collection.remove": "外す",
+  "pageModuleEditor.collection.chooseAgain": "選び直す",
+  "pageModuleEditor.collection.description":
+    "固定タグの付いた公開中の記事を、新しい順に公開サイトへ渡します",
+  "pageModuleEditor.collection.sends":
+    "公開サイトには、この{{count}}件を新しい順に渡します",
+  "pageModuleEditor.collection.rest": "ほか{{count}}件",
+  "pageModuleEditor.collection.empty": "公開中の記事はまだありません",
+  "pageModuleEditor.collection.emptyNote":
+    "「{{name}}」を付けた記事を公開すると、ここに並びます",
+  "pageModuleEditor.collection.tagsFailed": "固定タグを読み込めませんでした",
+  "pageModuleEditor.collection.tagsFailedNote":
+    "選んである一覧は、このまま保存しても変わりません",
+  "pageModuleEditor.collection.articlesFailedNote":
+    "選んだ一覧は変わりません。公開サイトにも、いつもどおり渡します",
+  "pageModuleEditor.collection.noPinnedTags": "固定タグがまだありません",
+  "pageModuleEditor.collection.noPinnedTagsNote":
+    "タグを固定すると、そのタグの記事の一覧をここで選べます",
+  "pageModuleEditor.collection.unpinned":
+    "「{{name}}」は固定タグではなくなりました。選び直すまで、記事は渡されません。",
+  "pageModuleEditor.collection.missingName": "もう無いタグ",
+  "pageModuleEditor.collection.missing":
+    "選んでいた固定タグはもうありません。選び直すまで、記事は渡されません。",
   "pageModuleEditor.guide.slug":
     "半角の英小文字と数字を使い、語の間はハイフン1つでつなげます",
   "pageModuleEditor.invalidSlug": "slug の文字と長さを確認してください。",
@@ -42,15 +65,12 @@ export const ja = {
   "pageModuleEditor.slugTaken":
     "この slug は、ほかのページモジュールが使っています。",
   "pageModuleEditor.save": "保存",
-  "pageModuleEditor.saving": "ページモジュールを保存しています",
   "pageModuleEditor.saved": "ページモジュールを更新しました。",
   "pageModuleEditor.created": "ページモジュールを作成しました。",
   "pageModuleEditor.saveFailed":
     "ページモジュールを保存できませんでした。もう一度試してください。",
   "pageModuleEditor.invalidContent":
     "保存できない値があります。誤りの出た欄を直してください。",
-  "pageModuleEditor.updatedFields":
-    "項目が更新されました。入力を手元に控えてから、ページを読み込み直してください。",
   "pageModuleEditor.changedKind":
     "種類の定義が変わった可能性があります。読み込み直して項目を確認してください。",
   "pageModuleEditor.issue.type": "入力してください。",
@@ -87,7 +107,8 @@ export const ja = {
   "home.title": "ホーム",
   "navigation.main": "メイン",
   "navigation.drawer": "ナビ",
-  "navigation.settings": "設定",
+  "navigation.dashboard": "ダッシュボード",
+  "navigation.system": "システム",
   "navigation.content": "コンテンツ",
   "preferences.locale": "言語",
   "preferences.theme": "配色",
@@ -108,6 +129,7 @@ export const ja = {
   "ui.openNav": "ナビを開く",
   "ui.closeNav": "ナビを閉じる",
   "ui.close": "閉じる",
+  "ui.cancel": "キャンセル",
   "ui.guide.withHint": "{{hint}}（{{length}}）",
   "ui.guide.characterLimit": "{{max}}文字まで",
   "ui.guide.characterMinimum": "{{min}}文字以上",
@@ -118,6 +140,7 @@ export const ja = {
   "ui.errorState.failedAgain": "まだ読み込めません。",
   "ui.errorState.retryLater": "時間をおいて試してください。",
   "ui.errorState.retry": "もう一度試す",
+  "ui.refreshNotice.message": "最新のコンテンツを取得できませんでした",
   // ---------------------------------------------
   // ログインとセキュリティ
   // ---------------------------------------------
@@ -194,7 +217,8 @@ export const ja = {
   "tagManager.invalidName":
     "タグ名は制御文字を含まない16文字以内で入力してください。",
   "tagManager.gone": "このタグはもうありません。",
-  "tagManager.inUse": "このタグが付いた画像があるため、削除できません。",
+  "tagManager.inUse":
+    "このタグは画像・記事・ページモジュールのどれかで使われているため、削除できません。",
   "tagManager.editFailed":
     "タグの変更を保存できませんでした。もう一度試してください。",
   "tagManager.pinFailed":
@@ -294,27 +318,24 @@ export const ja = {
   "pageModules.loadFailed": "ページモジュールを読み込めませんでした",
   "pageModules.emptyTitle": "ページモジュールはまだありません",
   "pageModules.emptyDescription": "作ったページモジュールは、ここに並びます。",
-  "pageModules.published": "公開中",
   "pageModules.unpublished": "非公開",
-  "pageModules.details": "{{slug}}・{{kind}}・{{updated}} に更新",
+  "pageModules.updated": "・{{updated}}",
   "pageModules.publish": "公開する",
   "pageModules.unpublish": "非公開にする",
-  "pageModules.publishPage": "「{{title}}」を公開する",
-  "pageModules.unpublishPage": "「{{title}}」を非公開にする",
   "pageModules.publishDone": "「{{title}}」を公開しました。",
   "pageModules.unpublishDone": "「{{title}}」を非公開にしました。",
   "pageModules.gone":
     "「{{title}}」はもうありません。一覧を読み込み直しました。",
   "pageModules.publicationFailed":
     "「{{title}}」の公開状態を変えられませんでした。もう一度試してください。",
-  "pageModules.edit": "編集",
-  "pageModules.editPage": "「{{title}}」を編集",
+  "pageModules.actions": "「{{title}}」の操作",
+  "pageModules.add": "追加",
+  "pageModules.addToKind": "{{kind}}を追加",
   "pageModules.create": "新しいページモジュール",
   "pageModules.delete": "削除",
   "pageModules.deleteTitle": "「{{title}}」を削除しますか?",
   "pageModules.deleteDescription":
     "削除したページモジュールは元に戻せません。公開サイトからも見えなくなります。",
-  "pageModules.cancel": "キャンセル",
   "pageModules.deleted": "「{{title}}」を削除しました。",
   "pageModules.deleteFailed":
     "ページモジュールを削除できませんでした。もう一度試してください。",
@@ -397,7 +418,6 @@ export const ja = {
     "画像コンテンツの一覧、ドラッグ&ドロップでアップロード可能",
   "images.loading": "画像を読み込んでいます。",
   "images.loadFailed": "画像を読み込めませんでした",
-  "images.refreshFailed": "画像の一覧を更新できませんでした",
   "images.moreFailed": "続きの画像を読み込めませんでした",
   "images.emptyTitle": "画像はまだありません",
   "images.emptyDescription":
@@ -550,7 +570,6 @@ export const ja = {
   "articles.deletePublishedDescription":
     "削除した記事は元に戻せません。公開サイトからも見えなくなります。",
   "articles.deleteDraftDescription": "削除した下書きは元に戻せません。",
-  "articles.cancel": "キャンセル",
   "articles.deleted": "「{{title}}」を削除しました。",
   "articles.deleteFailed":
     "「{{title}}」を削除できませんでした。もう一度試してください。",

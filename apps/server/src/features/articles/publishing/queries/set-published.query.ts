@@ -17,11 +17,11 @@ export type PublishChange = {
   readonly now: Date;
 };
 
-/** 記事を公開するか非公開に戻し、本文を除いた行を返す。 */
+/** ロックした記事を公開するか非公開に戻し、本文を除いた行を返す。 */
 export const setPublished = async (
   db: DatabaseExecutor,
   { id, now, published }: PublishChange,
-): Promise<ArticleSummaryRow | undefined> => {
+): Promise<ArticleSummaryRow> => {
   const [row] = await db
     .update(article)
     .set(
@@ -34,6 +34,10 @@ export const setPublished = async (
     )
     .where(eq(article.id, id))
     .returning(articleSummaryColumns);
+
+  if (row === undefined) {
+    throw new Error("ロックした記事の行を書き換えられなかった");
+  }
 
   return row;
 };

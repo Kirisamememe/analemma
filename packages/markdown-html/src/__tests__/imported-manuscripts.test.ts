@@ -21,10 +21,10 @@ const photo: DirectiveDefinition = {
 const markdown = createMarkdown({ directives: [photo] });
 
 const htmlOf = (source: string): string =>
-  toHtml(markdown.render(markdown.parse(source)).tree);
+  toHtml(markdown.render(markdown.parse(source)));
 
 const codesOf = (source: string): string[] =>
-  markdown.render(markdown.parse(source)).issues.map(({ code }) => code);
+  markdown.findIssues(markdown.parse(source)).map(({ code }) => code);
 
 describe("記号を、HTML や記法として読まない書き方", () => {
   for (const { html, source } of [

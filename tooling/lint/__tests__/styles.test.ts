@@ -11,8 +11,11 @@ import {
   diagnosticsOf,
   type Expected,
   lintFixture,
+  lintFixturesBeforeAll,
   ruleIdsOf,
 } from "../fixture-lint";
+
+lintFixturesBeforeAll();
 
 const RESTRICTED = "better-tailwindcss(no-restricted-classes)";
 const BOUNDARY = "project(styling-boundary)";
@@ -64,6 +67,7 @@ describe("デザインシステムの部品の class", () => {
       [44, "余白は"],
       [45, "余白は"],
       [46, "文字の大きさと太さは"],
+      [47, "primary は bg・border"],
     ];
 
     expect(diagnosticsOf({ file, rule: RESTRICTED }, expected)).toEqual(
@@ -103,35 +107,58 @@ describe("デザインシステムの部品の class", () => {
     ).toEqual(expected);
   });
 
-  test.each([
-    [
-      "packages/ui/src/primitives/overlays/dialog.tsx",
-      [3, 3, 4, 5, 5, 6, 6, 7, 7, 8],
-    ],
-    ["packages/ui/src/primitives/navigation/scroll/scroll-view.tsx", [4]],
-    ["apps/admin/src/components/images/ui/image-radio.tsx", [4]],
-    [
-      "apps/admin/src/features/images/ui/upload/image-drop-hint.tsx",
-      [3, 3, 4, 4, 4],
-    ],
-    [
-      "packages/ui/src/primitives/form-fields/choices/choice-mark-style.ts",
-      [5],
-    ],
-  ] as const)(
-    "装飾の枠や許可した状態以外の線を %s で止めること",
-    (path, lines) => {
-      const result = lintFixture(`invalid/${path}`);
-      expect(
-        result.diagnostics
-          .filter(({ message }) =>
-            message.startsWith("線は、写真や色の面と色が喧嘩しない"),
-          )
-          .map(({ line }) => line)
-          .toSorted((a, b) => a - b),
-      ).toEqual([...lines]);
-    },
-  );
+  test("面の縁を outline の色で手書きすると、代わりに使う縁を添えて診断を出すこと", () => {
+    const expected: Expected[] = [
+      [3, "fg は text・fill・stroke・bg の色にだけ使います。ほかの中身の上に"],
+      [4, "line は border・divide の色にだけ使います。ほかの中身の上に"],
+    ];
+
+    expect(
+      diagnosticsOf(
+        {
+          file: "invalid/packages/ui/src/primitives/overlays/dialog.tsx",
+          rule: RESTRICTED,
+        },
+        expected,
+      ),
+    ).toEqual(expected);
+  });
+
+  test("画像ビューアでは、画像の隣に来る線を border で描くと診断を出すこと", () => {
+    const expected: Expected[] = [
+      [3, "画像ビューアの線は"],
+      [4, "画像ビューアの線は"],
+      [5, "画像ビューアの線は"],
+    ];
+
+    expect(
+      diagnosticsOf(
+        {
+          file: "invalid/apps/admin/src/features/images/ui/viewer/bordered-bar.tsx",
+          rule: RESTRICTED,
+        },
+        expected,
+      ),
+    ).toEqual(expected);
+  });
+
+  test("領域の縁を、Overlay の直下の Separator で描くと、条件や Fragment を挟んでも診断を出すこと", () => {
+    const expected: Expected[] = [
+      [15, "Separator は、並べた2つのものの間に置く線です"],
+      [17, "Separator は、並べた2つのものの間に置く線です"],
+      [21, "Separator は、並べた2つのものの間に置く線です"],
+    ];
+
+    expect(
+      diagnosticsOf(
+        {
+          file: "invalid/apps/admin/src/features/pages/ui/separator-edge.tsx",
+          rule: "project(no-separator-in-overlay)",
+        },
+        expected,
+      ),
+    ).toEqual(expected);
+  });
 
   test("theme.css に無い class に診断を出すこと", () => {
     expect(ruleIdsOf(lintFixture(file))).toContain(
@@ -139,12 +166,14 @@ describe("デザインシステムの部品の class", () => {
     );
   });
 
-  test("文字の役割の対応では、決めていない大きさと行間の組と、数値の太さに診断を出すこと", () => {
+  test("文字の役割の対応では、決めていない大きさと行間の組と、数値の太さと、container query に診断を出すこと", () => {
     const expected: Expected[] = [
       [7, "文字の大きさと行間の組は"],
       [8, "文字の大きさと行間の組は"],
       [9, "文字の太さは"],
       [10, "文字の大きさと行間の組は"],
+      [11, "container query"],
+      [12, "@container の定義は"],
     ];
 
     expect(

@@ -1,11 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
-import type { ArticleSummary } from "../../queries/articles-query";
 import {
   countArticleConditions,
   countArticleTags,
   sortArticleTags,
 } from "../article-counts";
+
+import type { ArticleSummary } from "@/queries/articles-query";
 
 const SEA = { id: "019d0000-0000-7000-8000-00000000000a", name: "海" };
 const SKY = { id: "019d0000-0000-7000-8000-00000000000b", name: "空" };

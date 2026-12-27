@@ -1,32 +1,11 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  mock,
-  spyOn,
-  test,
-} from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 import { type ReactNode, useState } from "react";
 
 import { DateTimeField } from "@analemma/ui/primitives/form-fields/date/date-time-field";
 
-beforeEach(() => {
-  const selection = window.getSelection();
-
-  if (selection === null) {
-    throw new Error("Selection を取得できませんでした。");
-  }
-
-  spyOn(selection, "collapse").mockImplementation(() => undefined);
-});
-
-afterEach(() => {
-  cleanup();
-  mock.restore();
-});
+afterEach(cleanup);
 
 const INCOMPLETE = "年・月・日・時・分を入力してください。";
 

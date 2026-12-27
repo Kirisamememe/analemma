@@ -1,18 +1,11 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  mock,
-  spyOn,
-  test,
-} from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
+import { createRef } from "react";
 
 import { Form } from "@analemma/ui/primitives/form";
 import { DateField } from "@analemma/ui/primitives/form-fields/date/date-field";
-import { DateInput } from "@analemma/ui/primitives/form-fields/date/date-input";
+import type { UncommittedInputHandle } from "@analemma/ui/primitives/form-fields/parts/uncommitted-input";
 
 afterEach(cleanup);
 
@@ -100,21 +93,7 @@ describe("DateField", () => {
 });
 
 describe("日付の未完の検証", () => {
-  beforeEach(() => {
-    const selection = window.getSelection();
-
-    if (selection === null) {
-      throw new Error("Selection を取得できませんでした。");
-    }
-
-    spyOn(selection, "collapse").mockImplementation(() => undefined);
-  });
-
-  afterEach(() => {
-    mock.restore();
-  });
-
-  test("単独の DateInput でも一部を消した日付を送れず、補うと送れること", async () => {
+  test("一部を消した日付は送れず、補うと送れること", async () => {
     const values: (FormDataEntryValue | null)[] = [];
     const user = userEvent.setup();
 
@@ -124,9 +103,10 @@ describe("日付の未完の検証", () => {
           values.push(data.get("published"));
         }}
       >
-        <DateInput
-          aria-label="公開日"
+        <DateField
+          incompleteMessage="年・月・日を入力してください。"
           defaultValue="2024-02-01"
+          label="公開日"
           name="published"
         />
         <button type="submit">保存</button>
@@ -183,35 +163,34 @@ describe("日付の未完の検証", () => {
     expect(values).toEqual(["2024-03-02"]);
   });
 
-  test("年だけを入力すると onUncommittedChange(true) を呼び、再描画で重複通知せず、取り除かれたときに false で呼ぶこと", async () => {
+  test("年だけを入力している間は確定前と答え、月と日もそろえると確定と答え、欄が外れたら ref を空にすること", async () => {
     const user = userEvent.setup();
-    const events: boolean[] = [];
+    const input = createRef<UncommittedInputHandle>();
 
-    const draw = () => (
+    const { unmount } = render(
       <DateField
         incompleteMessage="年・月・日を入力してください。"
         label="公開日"
         name="published"
-        onUncommittedChange={(active) => {
-          events.push(active);
-        }}
-      />
+        uncommittedRef={input}
+      />,
     );
 
-    const { rerender, unmount } = render(draw());
+    const enter = async (name: RegExp, value: string) => {
+      await user.click(screen.getByRole("spinbutton", { name }));
+      await user.keyboard(value);
+    };
 
-    expect(events).toEqual([]);
+    expect(input.current?.isUncommitted()).toBe(false);
 
-    const year = screen.getByRole("spinbutton", { name: /year.*公開日/iv });
+    await enter(/year.*公開日/iv, "2026");
+    expect(input.current?.isUncommitted()).toBe(true);
 
-    await user.click(year);
-    await user.keyboard("2026");
-    expect(events).toEqual([true]);
-
-    rerender(draw());
-    expect(events).toEqual([true]);
+    await enter(/month.*公開日/iv, "12");
+    await enter(/day.*公開日/iv, "24");
+    expect(input.current?.isUncommitted()).toBe(false);
 
     unmount();
-    expect(events).toEqual([true, false]);
+    expect(input.current).toBeNull();
   });
 });

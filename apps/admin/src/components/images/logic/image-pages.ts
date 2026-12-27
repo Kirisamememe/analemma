@@ -6,17 +6,6 @@ import {
   type ImageSummary,
 } from "@/queries/images-query";
 
-type ImagePage = Record<"images", readonly Record<"id", string>[]>;
-
-/** 続きを読み終えた一覧の、最後のページの番号を返す。 */
-export const lastPageIndex = (
-  pages: readonly ImagePage[],
-  hasNext: boolean,
-): number | undefined =>
-  pages.length > 0 && (!hasNext || pages.at(-1)?.images.length === 0)
-    ? pages.length - 1
-    : undefined;
-
 /** 画像が一覧のタグの条件に合うかを返す。 */
 export const matchesImageTags = (
   image: Pick<ImageSummary, "tags">,

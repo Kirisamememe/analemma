@@ -30,7 +30,7 @@ import type { AttachedTag } from "@/queries/tags-query";
 type Props = {
   /** 開いた記事。 */
   article: Pick<ArticleDetail, "status">;
-  /** プレビューの開閉と、本文の描き方。 */
+  /** プレビューの開閉。 */
   preview: PreviewAccess;
   /** 記事の公開状態。 */
   status: ReactNode;
@@ -107,7 +107,6 @@ export const ArticlePreviewScreen = ({
     <ArticleEditorLayout actions={actions} back={preview.back} status={status}>
       <ArticlePreview
         content={content}
-        format={preview.format}
         notice={
           <FieldsScope
             serverErrors={problems}

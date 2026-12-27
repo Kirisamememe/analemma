@@ -14,7 +14,7 @@ type Visit = {
 
 /** URL と表示中の画像を照らし合わせ、次の画像の準備を待つ。 */
 export const useImageVisit = (id: string) => {
-  const query = useImage(id, { keepDataOnRefreshError: true });
+  const query = useImage(id, { keepsDataOnRefreshError: true });
   const [visit, setVisit] = useState<Visit>({ id });
 
   const current =

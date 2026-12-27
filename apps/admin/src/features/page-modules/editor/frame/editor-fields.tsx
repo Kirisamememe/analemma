@@ -12,6 +12,8 @@ type Editor = ReturnType<typeof useEditorForm>;
 type Props = Pick<Editor, "form" | "fields" | "check" | "changed"> & {
   /** 先頭の入力欄の要素を受け取る ref callback。 */
   firstInputRef?: ((input: HTMLInputElement | null) => void) | undefined;
+  /** 固定タグを管理する画面の行き先。 */
+  manageTagsHref: string;
   /** 保存のボタン。 */
   save: ReactNode;
 };
@@ -23,6 +25,7 @@ export const EditorFields = ({
   check,
   changed,
   firstInputRef,
+  manageTagsHref,
   save,
 }: Props): ReactNode => (
   <VStack gap={6}>
@@ -32,7 +35,13 @@ export const EditorFields = ({
       changed={changed}
       firstInputRef={firstInputRef}
     />
-    <ContentFields form={form} fields={fields} prefix="" changed={changed} />
+    <ContentFields
+      form={form}
+      fields={fields}
+      prefix=""
+      changed={changed}
+      manageTagsHref={manageTagsHref}
+    />
     <HStack justify="end">{save}</HStack>
   </VStack>
 );

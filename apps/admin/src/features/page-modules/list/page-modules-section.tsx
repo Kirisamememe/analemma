@@ -1,39 +1,39 @@
-import { type ReactNode, useRef } from "react";
+import type { ReactNode } from "react";
 
 import { VStack } from "@analemma/ui/layout";
 import { Icon } from "@analemma/ui/primitives/graphics";
 
 import { useKinds } from "../kinds/hooks/use-kinds";
-import { KindRefreshNotice } from "../kinds/kind-refresh-notice";
+import { KINDS_QUERY_KEY } from "../kinds/queries/kinds-query";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
-import { ActionList } from "@/components/action-list/ui/action-list";
 import { DashedButton } from "@/components/actions/ui/dashed-button";
+import { RefreshFailureNotice } from "@/components/states/refresh-failure-notice";
 import { EmptyState } from "@/components/states/ui/empty-state";
 import { ErrorState } from "@/components/states/ui/error-state";
-import { LoadingState } from "@/components/states/ui/loading-state";
-import { PageModuleRow } from "@/features/page-modules/list/page-module-row";
+import { PageModuleList } from "@/features/page-modules/list/page-module-list";
 import {
   PAGE_MODULES_QUERY_KEY,
   loadPageModules,
 } from "@/features/page-modules/queries/page-modules-query";
+import { PageModuleListLoading } from "@/features/page-modules/ui/list/page-module-list-loading";
 import { useTranslate } from "@/i18n/use-translate";
+
+const QUERY_KEYS = [PAGE_MODULES_QUERY_KEY, KINDS_QUERY_KEY];
 
 /** ページモジュールの一覧に渡す値。 */
 type Props = {
-  /** ページモジュールの編集の画面を開く関数。 */
-  onEdit: (id: string) => void;
-  /** ページモジュールの作成の画面を開く関数。 */
-  onCreate: () => void;
+  /** ページモジュールの編集の画面の行き先を作る関数。 */
+  hrefOf: (id: string) => string;
+  /** ページモジュールの作成の画面を開く関数(種類を渡すと、選んだ状態で開く)。 */
+  onCreate: (kind?: string) => void;
 };
 
 /** ページモジュールの一覧と、公開と非公開の操作。 */
-export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
+export const PageModulesSection = ({ hrefOf, onCreate }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
-  const createButton = useRef<HTMLButtonElement>(null);
-  const firstRowEdit = useRef<HTMLButtonElement>(null);
 
   const pageModules = useApiQuery({
     key: PAGE_MODULES_QUERY_KEY,
@@ -44,10 +44,13 @@ export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
 
   const kindsRetrying = kinds._tag === "Failed" && kinds.isRetrying;
 
-  const rows =
+  const showsPages =
+    pageModules._tag === "Loaded" && kinds._tag !== "Loading" && !kindsRetrying;
+
+  const list =
     pageModules._tag === "Loaded" ? pageModules.data.pageModules : [];
 
-  const labels = new Map(
+  const kindLabels = new Map(
     kinds._tag === "Loaded"
       ? kinds.data.kinds.map(({ name, label }) => [name, label])
       : [],
@@ -61,7 +64,7 @@ export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
 
   const content = (): ReactNode => {
     if (pageModules._tag === "Loading" || kinds._tag === "Loading") {
-      return <LoadingState label={t("ui.loading")} layout="list" />;
+      return <PageModuleListLoading />;
     }
 
     if (pageModules._tag === "Failed") {
@@ -77,10 +80,10 @@ export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
     }
 
     if (kindsRetrying) {
-      return <LoadingState label={t("ui.loading")} layout="list" />;
+      return <PageModuleListLoading />;
     }
 
-    if (rows.length === 0) {
+    if (list.length === 0) {
       return (
         <EmptyState
           description={t("pageModules.emptyDescription")}
@@ -91,39 +94,27 @@ export const PageModulesSection = ({ onEdit, onCreate }: Props): ReactNode => {
     }
 
     return (
-      <ActionList>
-        {rows.map((page, index) => (
-          <PageModuleRow
-            key={page.id}
-            editRef={index === 0 ? firstRowEdit : undefined}
-            kindLabel={labels.get(page.kind) ?? page.kind}
-            onEdit={onEdit}
-            page={page}
-          />
-        ))}
-      </ActionList>
+      <PageModuleList
+        hrefOf={hrefOf}
+        kindLabels={kindLabels}
+        pageModules={list}
+        onAddToKind={onCreate}
+      />
     );
   };
 
-  const kindRefreshFailure =
-    kinds._tag === "Loaded" ? kinds.refreshFailure : undefined;
-
   return (
     <VStack gap={6}>
-      <DashedButton ref={createButton} onPress={onCreate}>
+      <DashedButton
+        onPress={() => {
+          onCreate();
+        }}
+      >
         <Icon name="plus" />
         {t("pageModules.create")}
       </DashedButton>
-      <VStack gap={2}>
-        {kindRefreshFailure !== undefined && (
-          <KindRefreshNotice
-            source="list"
-            refreshFailure={kindRefreshFailure}
-            onRestoreFocus={() => {
-              (firstRowEdit.current ?? createButton.current)?.focus();
-            }}
-          />
-        )}
+      <VStack gap={4}>
+        {showsPages && <RefreshFailureNotice keys={QUERY_KEYS} />}
         {content()}
       </VStack>
     </VStack>

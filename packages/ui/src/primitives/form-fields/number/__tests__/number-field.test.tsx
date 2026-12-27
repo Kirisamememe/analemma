@@ -1,9 +1,11 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "bun:test";
+import { createRef } from "react";
 
 import { Form } from "@analemma/ui/primitives/form";
 import { NumberField } from "@analemma/ui/primitives/form-fields/number/number-field";
+import type { UncommittedInputHandle } from "@analemma/ui/primitives/form-fields/parts/uncommitted-input";
 
 afterEach(cleanup);
 
@@ -126,35 +128,26 @@ describe("NumberField", () => {
     ).toBeDefined();
   });
 
-  test("確定前の数値を打つと onUncommittedChange(true) を呼び、再描画で重複通知せず、取り除かれたときに false で呼ぶ", async () => {
-    const events: boolean[] = [];
+  test("数値を打っている間は確定前と答え、欄が外れたら ref を空にする", async () => {
+    const input = createRef<UncommittedInputHandle>();
 
-    const draw = () => (
+    const { unmount } = render(
       <NumberField
         decrementLabel="値を減らす"
         incrementLabel="値を増やす"
         label="値"
         name="value"
+        uncommittedRef={input}
         value={7}
-        onUncommittedChange={(active) => {
-          events.push(active);
-        }}
-      />
+      />,
     );
 
-    const { rerender, unmount } = render(draw());
+    expect(input.current?.isUncommitted()).toBe(false);
 
-    expect(events).toEqual([]);
-
-    const input = screen.getByRole("textbox", { name: "値" });
-
-    await userEvent.type(input, "{End}2");
-    expect(events).toEqual([true]);
-
-    rerender(draw());
-    expect(events).toEqual([true]);
+    await userEvent.type(screen.getByRole("textbox", { name: "値" }), "{End}2");
+    expect(input.current?.isUncommitted()).toBe(true);
 
     unmount();
-    expect(events).toEqual([true, false]);
+    expect(input.current).toBeNull();
   });
 });

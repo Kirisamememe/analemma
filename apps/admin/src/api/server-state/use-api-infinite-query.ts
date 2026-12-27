@@ -62,13 +62,6 @@ type InfiniteQueryResult<Page> =
       readonly pages: readonly Page[];
       /** 応答を待つ間に、前回の取得から選んだ結果を出しているか。 */
       readonly isPreview?: boolean;
-      /** 一覧全体を更新できなかったときの再試行。 */
-      readonly refreshFailure?: {
-        /** 更新をやり直しているか。 */
-        isRetrying: boolean;
-        /** 読み込み済みのページを更新する。 */
-        retry: () => void;
-      };
       /** 続きのページの状態。 */
       readonly next: NextPage;
     };
@@ -151,12 +144,6 @@ export const useApiInfiniteQuery = <Page>({
       _tag: "Loaded",
       pages: query.data,
       next: { _tag: "None" },
-      refreshFailure: {
-        isRetrying: query.fetchStatus !== "idle",
-        retry: () => {
-          void query.refetch();
-        },
-      },
     };
   }
 

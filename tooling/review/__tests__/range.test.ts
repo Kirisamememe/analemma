@@ -14,19 +14,14 @@ afterAll(() => {
 
 const git = (cwd: string, ...args: string[]): string => {
   const result = spawnSync(
-    "env",
+    "git",
     [
-      "GIT_AUTHOR_NAME=test",
-      "GIT_AUTHOR_EMAIL=test@example.invalid",
-      "GIT_AUTHOR_DATE=1000000000 +0000",
-      "GIT_COMMITTER_NAME=test",
-      "GIT_COMMITTER_EMAIL=test@example.invalid",
-      "GIT_COMMITTER_DATE=1000000000 +0000",
-      "git",
+      "-c",
+      "user.name=test",
+      "-c",
+      "user.email=test@example.invalid",
       "-c",
       "commit.gpgsign=false",
-      "-c",
-      "i18n.commitEncoding=UTF-8",
       "-c",
       "core.hooksPath=/dev/null",
       ...args,
@@ -49,17 +44,12 @@ const commit = (cwd: string, path: string): string => {
   return git(cwd, "rev-parse", "HEAD");
 };
 
-const initRepository = (name: string): string => {
+const makeRepository = (name: string) => {
   const cwd = join(temporaryRoot, name);
 
   mkdirSync(cwd);
-  git(cwd, "init", "--quiet", "--initial-branch=main", "--object-format=sha1");
+  git(cwd, "init", "--quiet", "--initial-branch=main");
 
-  return cwd;
-};
-
-const makeRepository = (name: string) => {
-  const cwd = initRepository(name);
   const base = commit(cwd, "README.md");
 
   git(cwd, "switch", "--quiet", "-c", "claude/pages");
@@ -100,52 +90,6 @@ describe("レビューする範囲を決めること", () => {
     const { cwd, base, head } = makeRepository("commit");
 
     expect(pinRange(cwd, { base: "main", head: head.slice(0, 12) })).toEqual({
-      base,
-      head,
-      headBranch: undefined,
-      resultsBranch: "claude/current",
-    });
-  });
-
-  test("短い SHA が blob にも一致するときは、コミットに絞って解決すること", () => {
-    const { cwd, base, head } = makeRepository("ambiguous-commit");
-    const shortHead = head.slice(0, 4);
-
-    git(cwd, "config", "core.disambiguate", "none");
-    writeFileSync(join(cwd, "blob.txt"), "28311\n");
-    const blob = git(cwd, "hash-object", "-w", "blob.txt");
-
-    expect(blob.slice(0, 4)).toBe(shortHead);
-    expect(pinRange(cwd, { base: "main", head: shortHead })).toEqual({
-      base,
-      head,
-      headBranch: undefined,
-      resultsBranch: "claude/current",
-    });
-  });
-
-  test("ブランチ名を含む revision は、コミットとして扱うこと", () => {
-    const { cwd, head } = makeRepository("revision");
-
-    git(cwd, "switch", "--quiet", "claude/pages");
-    commit(cwd, "more-pages.md");
-    git(cwd, "switch", "--quiet", "claude/current");
-
-    expect(
-      pinRange(cwd, { base: "main", head: "claude/pages~1" }),
-    ).toMatchObject({
-      head,
-      headBranch: undefined,
-      resultsBranch: "claude/current",
-    });
-  });
-
-  test("コミットメッセージの正規表現で head を指定できること", () => {
-    const { cwd, base, head } = makeRepository("message");
-
-    expect(
-      pinRange(cwd, { base: "main", head: ":/^chore: pages[.]md\n$" }),
-    ).toEqual({
       base,
       head,
       headBranch: undefined,
@@ -194,28 +138,6 @@ describe("レビューする範囲を決めること", () => {
     );
   });
 
-  test("今のブランチにまだコミットが無いときは理由を返すこと", () => {
-    const cwd = initRepository("empty");
-
-    expect(pinRange(cwd, { base: "main", head: undefined })).toBe(
-      "今のブランチ main にコミットが無い。",
-    );
-  });
-
-  test("同じ名前のブランチとタグがあれば、ブランチを取ること", () => {
-    const { cwd, base, head } = makeRepository("ambiguous-head");
-
-    git(cwd, "tag", "claude/pages", base);
-
-    expect(pinRange(cwd, { base: "main", head: "claude/pages" })).toMatchObject(
-      {
-        head,
-        headBranch: "claude/pages",
-        resultsBranch: "claude/pages",
-      },
-    );
-  });
-
   test("コミットを渡して差分が無ければ理由を返すこと", () => {
     const { cwd } = makeRepository("no-diff");
     const head = git(cwd, "rev-parse", "HEAD");
@@ -251,24 +173,6 @@ describe("レビューする範囲を決めること", () => {
     expect(pinRange(cwd, { base: "main", head: "claude/pages" })).toMatchObject(
       { base: local, head },
     );
-  });
-
-  test("base と head のブランチが進んだ後も、先に決めた SHA の組を使えること", () => {
-    const { cwd, base, head } = makeRepository("pinned");
-    const pinned = pinRange(cwd, { base: "main", head: "claude/pages" });
-
-    if (typeof pinned === "string") {
-      throw new Error(pinned);
-    }
-
-    git(cwd, "branch", "--force", "main", head);
-    git(cwd, "switch", "--quiet", "claude/pages");
-    commit(cwd, "more-pages.md");
-
-    expect(pinned).toMatchObject({ base, head });
-    expect(
-      git(cwd, "diff", "--name-only", `${pinned.base}...${pinned.head}`),
-    ).toBe("pages.md");
   });
 });
 

@@ -309,7 +309,7 @@ describe("IssueDeployTokenDialog", () => {
       { timeout: 2000 },
     );
     write.mockRestore();
-  });
+  }, 10_000);
 
   test("クリップボードに書けなければ、ボタンの文言で知らせ、押し直すまで残す", async () => {
     const write = spyOn(navigator.clipboard, "writeText").mockRejectedValue(

@@ -14,20 +14,41 @@ const forcedColors = FORCED_COLORS.exec(source)?.groups?.["block"] ?? "";
 const normal = source.replace(FORCED_COLORS, "");
 
 const AA = 4.5;
+const AA_SHAPE = 3; // 文字でない図形や状態
 const SCHEMES = ["light", "dark"] as const;
 
 const SURFACES = [
   "canvas",
   "surface",
-  "surface-sunken",
   "surface-muted",
   "surface-inset",
   "surface-raised",
 ] as const;
 
-const MEANINGS = ["info", "success", "warning", "danger"] as const;
+const ACCENT_TINT_SURFACES = ["canvas", "surface"] as const; // Button の accent を置く面
+
+const INKS = ["accent", "info", "success", "warning", "danger"] as const;
 const TINT = 0.1;
 const WITHOUT_FILL = ["on-media"];
+
+const STACKED_SURFACES = [
+  ["surface", "canvas"],
+  ["surface-muted", "canvas"],
+  ["surface-muted", "surface"],
+  ["surface-inset", "surface"],
+  ["surface-raised", "surface-inset"],
+  ["surface-strong", "canvas"],
+] as const; // 実際に重ねて使う、上の面と下の面
+
+const VISIBLE_STEP = 1.02;
+
+const LINES = [
+  { line: "line", on: "surface", contrast: 1.3 },
+  { line: "line-strong", on: "surface", contrast: 2.1 },
+  { line: "edge-side-color", on: "canvas", contrast: 1.25 },
+] as const; // 決めた濃さと、それを測る面
+
+const LINE_TOLERANCE = 0.015; // light と dark の濃さの差として認める幅
 
 const SYSTEM_COLOR =
   /^(?:Canvas|CanvasText|LinkText|VisitedText|ActiveText|ButtonFace|ButtonText|ButtonBorder|Field|FieldText|Highlight|HighlightText|SelectedItem|SelectedItemText|Mark|MarkText|GrayText|AccentColor|AccentColorText)$/v;
@@ -64,6 +85,7 @@ const definitionsOf = (css: string, prefix: string): Map<string, string[]> => {
 };
 
 const palette = definitionsOf(normal, "palette");
+const edges = definitionsOf(normal, "edge");
 const colors = definitionsOf(normal, "color");
 const forced = definitionsOf(forcedColors, "color");
 
@@ -111,6 +133,24 @@ const colorOf = (name: string, scheme: Scheme): LinearRgb => {
   return resolve((both?.groups?.[scheme] ?? value).trim());
 };
 
+const layerOf = (name: string, scheme: Scheme): Layer => {
+  const value =
+    colors.get(name)?.[0] ?? edges.get(name.replace(/^edge-/v, ""))?.[0] ?? "";
+
+  const percents = [
+    ...value.matchAll(
+      /color-mix\(in oklab, var\(--color-fg\) (?<percent>[\d.]+)%, transparent\)/gv,
+    ),
+  ].map(({ groups }) => Number(groups?.["percent"]) / 100);
+
+  if (percents.length === 0) return { color: colorOf(name, scheme), alpha: 1 };
+
+  return {
+    color: colorOf("fg", scheme),
+    alpha: percents[SCHEMES.indexOf(scheme)] ?? Number.NaN,
+  };
+};
+
 const encode = (channel: number): number =>
   channel <= 0.003_130_8
     ? channel * 12.92
@@ -154,10 +194,34 @@ const FILLS = TEXTS_ON_FILLS.flatMap((text) => {
 });
 
 describe("theme.css の色の定義", () => {
-  test("役割の色とパレットの色は、forced-colors の外では1か所だけで定義する", () => {
+  test("役割の色とパレットの色と縁の色は、forced-colors の外では1か所だけで定義する", () => {
     expect(
-      [...colors, ...palette].filter(([, values]) => values.length !== 1),
+      [...colors, ...palette, ...edges].filter(
+        ([, values]) => values.length !== 1,
+      ),
     ).toEqual([]);
+  });
+
+  test("灰色の段は、色相がどれも同じで、彩度は中間の明るさから白と黒へ向かって下がる", () => {
+    const grays = [...palette]
+      .filter(([name]) => name.startsWith("neutral-"))
+      .map(([, [value]]) => (value ?? "").match(/[\d.]+/gv)?.map(Number) ?? [])
+      .toSorted(([first = 0], [second = 0]) => first - second);
+
+    const hues = grays
+      .filter(([, chroma]) => chroma !== 0)
+      .map(([, , hue]) => hue);
+
+    const chromas = grays.map(([, chroma = 0]) => chroma);
+    const peak = chromas.indexOf(Math.max(...chromas));
+
+    expect(new Set(hues).size).toBe(1);
+    expect(chromas.slice(0, peak + 1)).toEqual(
+      chromas.slice(0, peak + 1).toSorted((first, second) => first - second),
+    );
+    expect(chromas.slice(peak)).toEqual(
+      chromas.slice(peak).toSorted((first, second) => second - first),
+    );
   });
 
   test("forced-colors では、塗りをシステムの Highlight に、その上の文字を HighlightText に差し替える", () => {
@@ -211,15 +275,15 @@ describe("theme.css の色のコントラスト(WCAG の AA)", () => {
   );
 
   test.each(
-    MEANINGS.flatMap((meaning) =>
+    INKS.flatMap((ink) =>
       SCHEMES.flatMap((scheme) =>
-        SURFACES.map((surface) => ({ meaning, scheme, surface })),
+        SURFACES.map((surface) => ({ ink, scheme, surface })),
       ),
     ),
   )(
-    "$scheme の $surface の上で、$meaning の文字が、地の上でも /10 の薄い面の上でも 4.5:1 に届く",
-    ({ meaning, scheme, surface }) => {
-      const foreground = colorOf(meaning, scheme);
+    "$scheme の $surface の上で、$ink の文字が、地の上でも /10 の薄い面の上でも 4.5:1 に届く",
+    ({ ink, scheme, surface }) => {
+      const foreground = colorOf(ink, scheme);
       const background = colorOf(surface, scheme);
 
       expect(contrast(foreground, background)).toBeGreaterThanOrEqual(AA);
@@ -247,6 +311,103 @@ describe("theme.css の色のコントラスト(WCAG の AA)", () => {
       expect(
         contrast(colorOf("fg-muted", scheme), background),
       ).toBeGreaterThanOrEqual(AA);
+    },
+  );
+
+  test.each(SCHEMES.map((scheme) => ({ scheme })))(
+    "$scheme の surface-strong の上で、dark の fg と fg-muted の文字が 4.5:1 に届く",
+    ({ scheme }) => {
+      const background = colorOf("surface-strong", scheme);
+
+      expect(
+        contrast(colorOf("fg", "dark"), background),
+      ).toBeGreaterThanOrEqual(AA);
+      expect(
+        contrast(colorOf("fg-muted", "dark"), background),
+      ).toBeGreaterThanOrEqual(AA);
+    },
+  );
+
+  test.each(
+    SCHEMES.flatMap((scheme) =>
+      ACCENT_TINT_SURFACES.map((surface) => ({ scheme, surface })),
+    ),
+  )(
+    "$scheme の $surface の上で、accent の文字が、/5 の薄い面に hover を重ねても 4.5:1 に届く",
+    ({ scheme, surface }) => {
+      const accent = colorOf("accent", scheme);
+
+      const fill = over(
+        { color: accent, alpha: 0.05 },
+        colorOf(surface, scheme),
+      );
+
+      expect(
+        contrast(accent, over({ color: accent, alpha: HOVER_OVERLAY }, fill)),
+      ).toBeGreaterThanOrEqual(AA);
+    },
+  );
+});
+
+describe("theme.css の focus の ring の見分け", () => {
+  test.each(
+    SCHEMES.flatMap((scheme) =>
+      SURFACES.map((surface) => ({ scheme, surface })),
+    ),
+  )(
+    "$scheme の $surface の上で、focus が 3:1 に届く",
+    ({ scheme, surface }) => {
+      expect(
+        contrast(colorOf("focus", scheme), colorOf(surface, scheme)),
+      ).toBeGreaterThanOrEqual(AA_SHAPE);
+    },
+  );
+
+  test.each(SCHEMES.map((scheme) => ({ scheme })))(
+    "$scheme の surface-strong の上で、dark の focus が 3:1 に届く",
+    ({ scheme }) => {
+      expect(
+        contrast(colorOf("focus", "dark"), colorOf("surface-strong", scheme)),
+      ).toBeGreaterThanOrEqual(AA_SHAPE);
+    },
+  );
+
+  test.each(SCHEMES.map((scheme) => ({ scheme })))(
+    "$scheme で、選択中を表す accent と focus の濃さが 2:1 より離れている",
+    ({ scheme }) => {
+      expect(
+        contrast(colorOf("focus", scheme), colorOf("accent", scheme)),
+      ).toBeGreaterThan(2);
+    },
+  );
+});
+
+describe("theme.css の面と線の見分け", () => {
+  test.each(
+    STACKED_SURFACES.flatMap(([surface, base]) =>
+      SCHEMES.map((scheme) => ({ surface, base, scheme })),
+    ),
+  )(
+    "$scheme の $surface は、下に来る $base と見分けられる",
+    ({ surface, base, scheme }) => {
+      expect(
+        contrast(colorOf(surface, scheme), colorOf(base, scheme)),
+      ).toBeGreaterThanOrEqual(VISIBLE_STEP);
+    },
+  );
+
+  test.each(LINES)(
+    "$on の上の $line の線は、light と dark の濃さがそろい、決めた $contrast:1 になる",
+    ({ line, on, contrast: expected }) => {
+      const [light = 0, dark = 0] = SCHEMES.map((scheme) => {
+        const background = colorOf(on, scheme);
+
+        return contrast(over(layerOf(line, scheme), background), background);
+      });
+
+      expect(Math.abs(light - expected)).toBeLessThanOrEqual(LINE_TOLERANCE);
+      expect(Math.abs(dark - expected)).toBeLessThanOrEqual(LINE_TOLERANCE);
+      expect(Math.abs(light - dark)).toBeLessThanOrEqual(LINE_TOLERANCE);
     },
   );
 });

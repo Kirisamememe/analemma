@@ -1,4 +1,4 @@
-import type { Span } from "./planning";
+import type { Span } from "../../span";
 
 /** 見た目を作る範囲を決めるのに要る、エディタの表示の範囲と選択。 */
 export type LookView = {

@@ -95,7 +95,7 @@ export const FilterSummary = ({ items, activeLabel }: Props): ReactNode => {
     const content =
       item === undefined ? (
         <Center as="span" className="mx-2 h-lh align-top" inline>
-          <span className="h-3 separator-s" />
+          <span className="h-3 border-s" />
         </Center>
       ) : (
         <Text

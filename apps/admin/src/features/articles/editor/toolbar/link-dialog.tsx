@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
+import type { LinkInput } from "@analemma/markdown-editor";
 import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Dialog } from "@analemma/ui/primitives/overlays";
 
 import { checkAfterSubmit, useAppForm } from "@/components/forms";
-import type { LinkInput } from "@/features/articles/editor/logic/body-editor";
 import { checkLinkUrl } from "@/features/articles/editor/logic/link-input";
 import { useTranslate } from "@/i18n/use-translate";
 

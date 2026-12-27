@@ -8,7 +8,6 @@ import maxExportedFunctions from "./rules/modules/max-exported-functions.mjs";
 import noCrossWorkspaceImport from "./rules/modules/no-cross-workspace-import.mjs";
 import noDynamicImport from "./rules/modules/no-dynamic-import.mjs";
 import noInlineParameterType from "./rules/modules/no-inline-parameter-type.mjs";
-import noZodV3Syntax from "./rules/modules/no-zod-v3-syntax.mjs";
 import oneProcedurePerFile from "./rules/modules/one-procedure-per-file.mjs";
 import requireJsxInTsx from "./rules/modules/require-jsx-in-tsx.mjs";
 import noEffectOutsideAllowedHook from "./rules/react/no-effect-outside-allowed-hook.mjs";
@@ -20,6 +19,7 @@ import propsTypeName from "./rules/react/props-type-name.mjs";
 import requireMultipleChildren from "./rules/react/require-multiple-children.mjs";
 import maxClassesPerString from "./rules/styles/max-classes-per-string.mjs";
 import noRawTypography from "./rules/styles/no-raw-typography.mjs";
+import noSeparatorInOverlay from "./rules/styles/no-separator-in-overlay.mjs";
 import stylingBoundary from "./rules/styles/styling-boundary.mjs";
 import noFocusedTest from "./rules/tests/no-focused-test.mjs";
 import noMarkupTest from "./rules/tests/no-markup-test.mjs";
@@ -49,8 +49,8 @@ const plugin = {
     "no-native-element-outside-ui": noNativeElementOutsideUi,
     "no-raw-typography": noRawTypography,
     "no-react-in-logic": noReactInLogic,
+    "no-separator-in-overlay": noSeparatorInOverlay,
     "no-standalone-comment": noStandaloneComment,
-    "no-zod-v3-syntax": noZodV3Syntax,
     "one-procedure-per-file": oneProcedurePerFile,
     "props-type-name": propsTypeName,
     "require-jsx-in-tsx": requireJsxInTsx,

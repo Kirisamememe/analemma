@@ -15,7 +15,7 @@ type Props = {
   children: ReactNode;
 };
 
-/** 画像の代わりに、項目の状態と、差し替える・外す操作を沈んだ面に並べる。 */
+/** 画像の代わりに、項目の状態と、差し替える・外す操作を、点線の枠の中に並べる。 */
 export const ImageFieldStatus = ({
   actions: {
     chooseLabel,
@@ -23,8 +23,8 @@ export const ImageFieldStatus = ({
     removeLabel,
     removeName,
     canRemove,
+    isDisabled,
     describedBy,
-    trigger,
     onChoose,
     onRemove,
   },
@@ -34,18 +34,18 @@ export const ImageFieldStatus = ({
     align="center"
     className={merge(
       "w-full text-center",
-      "rounded-control bg-surface-sunken px-4 py-6 edge-outer @sm:max-w-80",
+      "rounded-control border border-dashed px-4 py-6 @sm:max-w-80",
     )}
     gap={4}
   >
     {children}
     <HStack className="justify-center" gap={2}>
       <Button
-        ref={trigger}
         tone="secondary"
         size="sm"
         aria-label={chooseName}
         aria-describedby={describedBy}
+        isDisabled={isDisabled}
         onPress={onChoose}
       >
         <Icon name="arrow-left-right" size="sm" />
@@ -56,6 +56,7 @@ export const ImageFieldStatus = ({
           tone="secondary"
           size="sm"
           aria-label={removeName}
+          isDisabled={isDisabled}
           onPress={onRemove}
         >
           <Icon name="x" size="sm" />

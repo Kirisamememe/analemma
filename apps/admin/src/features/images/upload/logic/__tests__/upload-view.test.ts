@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
 import {
-  focusAfterRetry,
   formatFileSize,
   retryAction,
   toProgressTone,
@@ -40,13 +39,6 @@ describe("送る画像の一覧の見せ方", () => {
     expect(toStatusLabel("converting")).toBe("imageUpload.status.converting");
     expect(retryAction({ status: "unreadable" })).toBe("none");
     expect(retryAction({ status: "converting" })).toBe("none");
-  });
-
-  test("送り直しが済んだら、足せた画像は結果へ、ほかは追加のボタンへ focus を引き継ぐこと", () => {
-    expect(focusAfterRetry({ status: "sending" })).toBeUndefined();
-    expect(focusAfterRetry({ status: "replacing" })).toBeUndefined();
-    expect(focusAfterRetry({ status: "added", imageId: "x" })).toBe("result");
-    expect(focusAfterRetry({ status: "unsupported" })).toBe("add-button");
   });
 });
 

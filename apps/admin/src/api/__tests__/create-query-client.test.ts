@@ -12,6 +12,37 @@ type Counter = {
   readonly onUnauthorized: () => void;
 };
 
+const nextTick = () =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, 0);
+  });
+
+const KEPT_KEY = ["admin", "articles", "list"];
+
+const openKept = async () => {
+  const queryClient = createQueryClient({ onUnauthorized: () => undefined });
+  const replies: Array<() => Promise<string>> = [];
+  queryClient.setQueryDefaults(KEPT_KEY, { gcTime: 60_000, retry: false });
+
+  const observer = new QueryObserver(queryClient, {
+    queryKey: KEPT_KEY,
+    queryFn: () => replies.shift()?.() ?? Promise.resolve("前の一覧"),
+  });
+
+  const close = observer.subscribe(() => undefined);
+  await nextTick();
+
+  return {
+    queryClient,
+    replies,
+    close: async () => {
+      close();
+      await nextTick();
+    },
+    state: () => queryClient.getQueryState(KEPT_KEY),
+  };
+};
+
 const countCalls = (): Counter => {
   let calls = 0;
 
@@ -22,6 +53,77 @@ const countCalls = (): Counter => {
     },
   };
 };
+
+describe("画面を離れた後も残す取得", () => {
+  test("取得済みのデータを、使う画面が無くなっても残す", async () => {
+    const { close, state } = await openKept();
+    await close();
+    expect(state()?.data).toBe("前の一覧");
+  });
+
+  test("変更した後にまだ取り直せていないデータは、使う画面が無くなったら捨て、届いた結果から残す", async () => {
+    const { queryClient, replies, close, state } = await openKept();
+    const reply = Promise.withResolvers<string>();
+    replies.push(() => reply.promise);
+
+    const refreshed = queryClient.invalidateQueries({ queryKey: KEPT_KEY });
+    expect(state()?.data).toBe("前の一覧");
+    await close();
+    expect(state()).toMatchObject({ data: undefined, status: "pending" });
+
+    reply.resolve("変更した一覧");
+    await refreshed;
+    expect(state()?.data).toBe("変更した一覧");
+  });
+
+  test("使う画面が無い間に変更したデータは、すぐに捨てる", async () => {
+    const { queryClient, close, state } = await openKept();
+    await close();
+    await queryClient.invalidateQueries({ queryKey: KEPT_KEY });
+    expect(state()?.data).toBeUndefined();
+  });
+
+  test("取り直しに失敗しただけのデータは残し、開き直したときに失敗の表示から始めない", async () => {
+    const { queryClient, replies, close, state } = await openKept();
+    replies.push(() => Promise.reject(new Error("失敗")));
+    await queryClient.refetchQueries({ queryKey: KEPT_KEY });
+    expect(state()?.status).toBe("error");
+
+    await close();
+    expect(state()).toMatchObject({ data: "前の一覧", status: "success" });
+  });
+
+  test("取り直しに失敗した後で変更したデータは、使う画面が無くなったら捨てる", async () => {
+    const { queryClient, replies, close, state } = await openKept();
+    replies.push(() => Promise.reject(new Error("失敗")));
+    await queryClient.refetchQueries({ queryKey: KEPT_KEY });
+    await queryClient.invalidateQueries({
+      queryKey: KEPT_KEY,
+      refetchType: "none",
+    });
+
+    await close();
+    expect(state()?.data).toBeUndefined();
+  });
+
+  test("一度も取得できなかった失敗は、使う画面が無くなったら捨てる", async () => {
+    const queryClient = createQueryClient(countCalls());
+
+    const observer = new QueryObserver(queryClient, {
+      queryKey: KEPT_KEY,
+      queryFn: () => Promise.reject(new Error("失敗")),
+      gcTime: 60_000,
+      retry: false,
+    });
+
+    const close = observer.subscribe(() => undefined);
+    await nextTick();
+    expect(queryClient.getQueryState(KEPT_KEY)?.status).toBe("error");
+    close();
+    await nextTick();
+    expect(queryClient.getQueryState(KEPT_KEY)).toBeUndefined();
+  });
+});
 
 describe("createQueryClient", () => {
   test("取得がセッションの無いことを返したら、やり直さずに知らせる", async () => {
@@ -203,5 +305,30 @@ describe("createQueryClient", () => {
     }
 
     expect(fetched).toBe(1);
+  });
+
+  test("開いている画面の取得を、つなぎ直しても取り直さない", async () => {
+    const queryClient = createQueryClient(countCalls());
+    let fetched = 0;
+
+    queryClient.mount(); // 通信の状態の変化を、画面と同じように受け取る
+
+    const close = new QueryObserver(queryClient, {
+      queryKey: ["kinds"],
+      queryFn: () => {
+        fetched += 1;
+
+        return Promise.resolve("種類");
+      },
+    }).subscribe(() => undefined);
+
+    await nextTick();
+    onlineManager.setOnline(false);
+    onlineManager.setOnline(true);
+    await nextTick();
+
+    expect(fetched).toBe(1);
+    close();
+    queryClient.unmount();
   });
 });

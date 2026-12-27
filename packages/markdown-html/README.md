@@ -11,7 +11,7 @@
 
 ### HTML にする
 
-`createMarkdown` に、本文で使える directive の定義を渡す。`parse` が本文を解析し、`render` が、HTML の構文木(hast)と、誤りの一覧を返す。`toHtml` で、HTML の文字列にする。`note` は、下の「directive を足す」で作る定義。
+`createMarkdown` に、本文で使える directive の定義を渡す。`parse` が本文を解析し、`render` が、HTML の構文木(hast)を返す。`toHtml` で、HTML の文字列にする。`note` は、下の「directive を足す」で作る定義。
 
 ```ts
 import { createMarkdown, toHtml } from "@analemma/markdown-html";
@@ -25,13 +25,11 @@ const markdown = createMarkdown({
   },
 });
 
-const { issues, tree } = markdown.render(markdown.parse(source));
-const html = toHtml(tree);
+const html = toHtml(markdown.render(markdown.parse(source)));
 ```
 
 - `parse` は、`@analemma/markdown-parser` の `createMarkdownParser` に、同じ directive を渡して作った解析器のもの。返すものは、解析器の README にある。
-- `render` には、同じ `createMarkdown` の `parse` が返したものを渡す。別の設定で解析した本文を渡すと、この定義で確かめ直し、定義に無い directive と、書き方を誤った directive を、書いた文字に戻して、誤りにする。
-- `issues` は、解析で見つけた誤りと、変換で見つけた誤りを、本文の順に並べたもの。
+- `render` には、同じ `createMarkdown` の `parse` が返したものを渡す。別の設定で解析した本文を渡すと、この定義で確かめ直し、定義に無い directive と、書き方を誤った directive を、書いた文字に戻す。
 - 本文に書いた HTML は、許可した要素と属性だけが残る。`toHtml` が返す文字列は、そのまま差し込める。
 - directive の定義が返した要素は、許可の一覧を通らない。定義の中では、本文から来た値(属性)を、そのまま URL や script に入れない。
 - `footnotes` を渡さないと、脚注の見出しと、本文へ戻るリンクの名前は、英語になる。
@@ -56,7 +54,16 @@ HTML の見た目は、`style.css` にある。本文を包む要素に、class 
 - コードブロックの言語の名前は、`data-language` から、コードブロックの右上に出す。
 - `style.css` は、`src/style/markdown-styles.ts` から作る。直したら、`bun --cwd=packages/markdown-html run generate` で作り直す。
 
-### 誤り
+### 誤りを探す
+
+`render` は、誤りを返さない。本文の誤りは、`findIssues` で探す。解析の誤りと、HTML にするときの誤りを、本文の順に返す。
+
+```ts
+const issues = markdown.findIssues(markdown.parse(source));
+```
+
+- `parse` と `render` と同じに、本文の全体を読む。ブラウザで編集中の本文を調べるときは、画面が止まらないように、Worker の中で呼ぶ。
+- `render` と同じに、別の設定で解析した本文を、この定義で確かめ直す。書いた文字に戻した directive は、誤りになる。
 
 解析の誤り(解析器の README の「誤り」)に加えて、次の誤りを返す。形は、解析の誤りと同じ。
 

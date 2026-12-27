@@ -13,15 +13,15 @@ type Props = {
 
 /** 画像を選んでいない項目に、画像を選ぶボタンを置く。 */
 export const EmptyImageField = ({
-  actions: { chooseLabel, chooseName, describedBy, trigger, onChoose },
+  actions: { chooseLabel, chooseName, isDisabled, describedBy, onChoose },
 }: Props): ReactNode => (
   <Button
     className="self-start"
-    ref={trigger}
     tone="secondary"
     size="md"
     aria-label={chooseName}
     aria-describedby={describedBy}
+    isDisabled={isDisabled}
     onPress={onChoose}
   >
     <Icon name="image" size="sm" />

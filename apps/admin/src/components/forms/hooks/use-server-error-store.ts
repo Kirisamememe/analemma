@@ -10,8 +10,6 @@ import type { ServerErrorStore } from "./server-error-context";
 const createStore = (): ServerErrorStore => {
   const errors = new Map<string, string>();
   const listeners = new Map<string, Set<() => void>>();
-  let revision = 0;
-  const revisionListeners = new Set<() => void>();
 
   const notifyKeys = (keys: readonly string[]): void => {
     for (const key of keys) {
@@ -22,6 +20,7 @@ const createStore = (): ServerErrorStore => {
   };
 
   return {
+    hasAny: () => errors.size > 0,
     get: (name) => errors.get(name),
     subscribe: (name, listener) => {
       const bucket = listeners.get(name) ?? new Set<() => void>();
@@ -35,33 +34,16 @@ const createStore = (): ServerErrorStore => {
         if (bucket.size === 0) listeners.delete(name);
       };
     },
-    getRevision: () => revision,
-    subscribeRevision: (listener) => {
-      revisionListeners.add(listener);
-
-      return () => {
-        revisionListeners.delete(listener);
-      };
-    },
     replace: (next: ServerErrors) => {
       const changed = changedErrorKeys(errors, next);
-      const entries = Object.entries(next);
 
       errors.clear();
 
-      for (const [key, message] of entries) {
+      for (const [key, message] of Object.entries(next)) {
         errors.set(key, message);
       }
 
-      if (entries.length > 0) revision += 1;
-
       notifyKeys(changed);
-
-      if (entries.length > 0) {
-        for (const listener of revisionListeners) {
-          listener();
-        }
-      }
     },
     clearFor: (name) => {
       if (errors.size === 0) return;

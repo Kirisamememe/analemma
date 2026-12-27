@@ -1,13 +1,15 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { z } from "zod";
 
 const exportsSchema = z.record(
@@ -29,12 +31,34 @@ type Packed = {
   readonly manifest: z.infer<typeof manifestSchema>;
 };
 
-const packageRoot = join(import.meta.dirname, "..");
-const contractRoot = join(packageRoot, "../contract");
+const COPIED_PATHS = [
+  "package.json",
+  "bun.lock",
+  "tsconfig.base.json",
+  "packages/client",
+  "packages/contract",
+];
+
+const repoRoot = join(import.meta.dirname, "../../..");
+const workspace = mkdtempSync(join(tmpdir(), "analemma-client-pack-"));
+const packageRoot = join(workspace, "packages/client");
+const contractRoot = join(workspace, "packages/contract");
 const contractDeclarations = join(contractRoot, "dist/types");
 const contractTarball = join(contractRoot, "dist/pack-test.tgz");
 const STALE_DECLARATION = "export declare const stale: true;\n";
-const destination = mkdtempSync(join(tmpdir(), "analemma-client-pack-"));
+const destination = join(workspace, "packed");
+
+const copyWorkspace = (): void => {
+  for (const path of COPIED_PATHS) {
+    cpSync(join(repoRoot, path), join(workspace, path), {
+      recursive: true,
+      verbatimSymlinks: true,
+      filter: (source) => basename(source) !== "dist",
+    });
+  }
+
+  symlinkSync(join(repoRoot, "node_modules"), join(workspace, "node_modules"));
+};
 
 const pack = async (): Promise<Packed> => {
   const child = Bun.spawn(
@@ -86,7 +110,7 @@ const filesIn = (root: string, pattern: string): string[] =>
   [...new Bun.Glob(pattern).scanSync(root)].toSorted();
 
 const sdkSources = [
-  ...new Bun.Glob("src/**/*.ts").scanSync(packageRoot),
+  ...new Bun.Glob("src/**/*.ts").scanSync(join(repoRoot, "packages/client")),
 ].filter(
   (path) => !path.includes("/__tests__/") && !path.startsWith("src/cli/"),
 );
@@ -94,6 +118,7 @@ const sdkSources = [
 let packed: Packed;
 
 beforeAll(async () => {
+  copyWorkspace();
   mkdirSync(contractDeclarations, { recursive: true });
   writeFileSync(join(contractDeclarations, "index.d.ts"), STALE_DECLARATION);
   writeFileSync(join(contractDeclarations, "removed.d.ts"), STALE_DECLARATION);
@@ -102,8 +127,7 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(() => {
-  rmSync(destination, { recursive: true, force: true });
-  rmSync(contractTarball, { force: true });
+  rmSync(workspace, { recursive: true, force: true });
 });
 
 describe("client を固めたもの", () => {

@@ -3,7 +3,14 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { ADMIN_ONLY_CLASSES } from "../config/admin-classes";
-import { diagnosticsOf, type Expected, lintFixture } from "../fixture-lint";
+import {
+  diagnosticsOf,
+  type Expected,
+  lintFixture,
+  lintFixturesBeforeAll,
+} from "../fixture-lint";
+
+lintFixturesBeforeAll();
 
 const RESTRICTED = "better-tailwindcss(no-restricted-classes)";
 const BOUNDARY = "project(styling-boundary)";
@@ -64,7 +71,7 @@ describe("管理画面の画面のコードの class", () => {
     expect(
       diagnosticsOf(
         {
-          file: "invalid/packages/ui/src/specimens/loose.tsx",
+          file: "invalid/packages/ui/src/specimens/color-specimen.tsx",
           rule: RESTRICTED,
         },
         expected,

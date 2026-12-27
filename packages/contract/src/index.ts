@@ -12,6 +12,7 @@ import { session } from "./auth/session";
 import { dropbox } from "./dropbox/admin-dropbox";
 import { health } from "./health";
 import { images } from "./images/admin-images";
+import { tagList } from "./images/admin-tag-list";
 import { publicImages } from "./images/public-images";
 import { kinds } from "./kinds/admin-kinds";
 import { deployKinds } from "./kinds/deploy-kinds";
@@ -35,12 +36,14 @@ export {
   type ArticleListStatus,
   articleListStatus,
   articleSlug,
-  type ArticleStatus,
-  articleStatus,
   articleSummaryText,
   articleTitle,
   draftArticleDetail,
 } from "./articles/article-values";
+export {
+  type PublishedArticleSummary,
+  publishedArticleSummary,
+} from "./articles/public-articles";
 export {
   type PageModuleContent,
   pageModuleContent,
@@ -71,18 +74,25 @@ export {
   imageAlt,
   imageDescription,
   imageId,
-  type ImageStatus,
-  imageStatus,
   imageTitle,
 } from "./images/image-values";
 export { MISSING_IMAGE } from "./images/missing-image";
-export { type TagFilter, tagId, tagName, tagSummary } from "./tags/tag-values";
-export { imageListStatus, readImageCursor } from "./images/image-list";
+export {
+  type AdminTag,
+  type TagFilter,
+  tagId,
+  tagName,
+  tagSummary,
+} from "./tags/tag-values";
+export {
+  imageListStatus,
+  readImageCursor,
+  writeImageCursor,
+} from "./images/image-list";
 export { deployTokenName } from "./kinds/deploy-tokens";
 export {
   type FieldDefinition,
   type FieldDefinitionInput,
-  fieldDefinition,
   fieldDefinitions,
 } from "./kinds/field-definition";
 export {
@@ -113,7 +123,7 @@ export const contract = {
     kinds,
     passkeys,
     session,
-    tags,
+    tags: { list: tagList, ...tags },
   },
   auth: { enrollment, login },
   deploy: { kinds: deployKinds },

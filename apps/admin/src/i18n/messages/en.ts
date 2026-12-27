@@ -23,16 +23,38 @@ export const en = {
   "pageModuleEditor.kindGone": "This kind no longer exists.",
   "pageModuleEditor.pageGone": "This page module no longer exists.",
   "pageModuleEditor.loadFailed": "Could not load the page module",
-  "pageModuleEditor.kindRefreshFailed":
-    "Could not refresh the kind definition.",
-  "pageModuleEditor.kindsRefreshFailed": "Could not refresh the list of kinds.",
-  "pageModuleEditor.reloadKinds": "Reload",
   "pageModuleEditor.kindsLoadFailed": "Could not load kinds",
   "pageModuleEditor.kindLoadFailed": "Could not load the kind definition",
   "pageModuleEditor.kindLoadFailedDescription":
     "The content fields come from the kind definition. Check your connection, then try again.",
   "pageModuleEditor.slug": "Slug",
   "pageModuleEditor.title": "Title",
+  "pageModuleEditor.collection.action": "{{action}} ({{target}})",
+  "pageModuleEditor.collection.choose": "Choose an article list",
+  "pageModuleEditor.collection.replace": "Replace",
+  "pageModuleEditor.collection.remove": "Remove",
+  "pageModuleEditor.collection.chooseAgain": "Choose again",
+  "pageModuleEditor.collection.description":
+    "Sends published articles with a pinned tag to the public site, newest first",
+  "pageModuleEditor.collection.sends":
+    "Articles sent to the public site, newest first: {{count}}",
+  "pageModuleEditor.collection.rest": "{{count}} more",
+  "pageModuleEditor.collection.empty": "No published articles yet",
+  "pageModuleEditor.collection.emptyNote":
+    "Articles tagged “{{name}}” appear here once published",
+  "pageModuleEditor.collection.tagsFailed": "Could not load pinned tags",
+  "pageModuleEditor.collection.tagsFailedNote":
+    "Saving now keeps the list you chose",
+  "pageModuleEditor.collection.articlesFailedNote":
+    "Your chosen list is unchanged. The public site still receives it",
+  "pageModuleEditor.collection.noPinnedTags": "No pinned tags yet",
+  "pageModuleEditor.collection.noPinnedTagsNote":
+    "Pin a tag to choose its article list here",
+  "pageModuleEditor.collection.unpinned":
+    "“{{name}}” is no longer pinned. No articles are sent until you choose again.",
+  "pageModuleEditor.collection.missingName": "Deleted tag",
+  "pageModuleEditor.collection.missing":
+    "The pinned tag you chose no longer exists. No articles are sent until you choose again.",
   "pageModuleEditor.guide.slug":
     "Use lowercase letters and digits, with single hyphens between words.",
   "pageModuleEditor.invalidSlug":
@@ -41,15 +63,12 @@ export const en = {
     "Enter a title of 1–200 characters without line breaks.",
   "pageModuleEditor.slugTaken": "Another page module already uses this slug.",
   "pageModuleEditor.save": "Save",
-  "pageModuleEditor.saving": "Saving page module",
   "pageModuleEditor.saved": "Page module updated.",
   "pageModuleEditor.created": "Page module created.",
   "pageModuleEditor.saveFailed":
     "Could not save the page module. Please try again.",
   "pageModuleEditor.invalidContent":
     "Some values could not be saved. Fix the fields marked with errors.",
-  "pageModuleEditor.updatedFields":
-    "The fields have changed. Copy your unsaved changes before reloading the page.",
   "pageModuleEditor.changedKind":
     "The kind definition may have changed. Reload the page to check the fields.",
   "pageModuleEditor.issue.type": "Enter a value.",
@@ -87,7 +106,8 @@ export const en = {
   "home.title": "Home",
   "navigation.main": "Main",
   "navigation.drawer": "Navigation",
-  "navigation.settings": "Settings",
+  "navigation.dashboard": "Dashboard",
+  "navigation.system": "System",
   "navigation.content": "Content",
   "preferences.locale": "Language",
   "preferences.theme": "Theme",
@@ -109,6 +129,7 @@ export const en = {
   "ui.openNav": "Open navigation",
   "ui.closeNav": "Close navigation",
   "ui.close": "Close",
+  "ui.cancel": "Cancel",
   "ui.guide.withHint": "{{hint}} {{length}}",
   "ui.guide.characterLimit": "Enter up to {{max}} characters.",
   "ui.guide.characterMinimum": "Enter at least {{min}} characters.",
@@ -119,6 +140,7 @@ export const en = {
   "ui.errorState.failedAgain": "Still could not load.",
   "ui.errorState.retryLater": "Wait a moment, then try again.",
   "ui.errorState.retry": "Try again",
+  "ui.refreshNotice.message": "Could not load the latest content",
   // ---------------------------------------------
   // ログインとセキュリティ
   // ---------------------------------------------
@@ -192,7 +214,8 @@ export const en = {
   "tagManager.invalidName":
     "Enter a tag name of up to 16 characters without control characters.",
   "tagManager.gone": "This tag no longer exists.",
-  "tagManager.inUse": "This tag is in use and cannot be deleted.",
+  "tagManager.inUse":
+    "This tag is used by an image, an article, or a page module and cannot be deleted.",
   "tagManager.editFailed": "Could not save the tag change. Please try again.",
   "tagManager.pinFailed":
     "Could not update the tag's pinned state. Please try again.",
@@ -290,26 +313,23 @@ export const en = {
   "pageModules.emptyTitle": "No page modules yet",
   "pageModules.emptyDescription":
     "Page modules you create will be listed here.",
-  "pageModules.published": "Published",
   "pageModules.unpublished": "Unpublished",
-  "pageModules.details": "{{slug}} · {{kind}} · Updated {{updated}}",
+  "pageModules.updated": " · {{updated}}",
   "pageModules.publish": "Publish",
   "pageModules.unpublish": "Unpublish",
-  "pageModules.publishPage": "Publish “{{title}}”",
-  "pageModules.unpublishPage": "Unpublish “{{title}}”",
   "pageModules.publishDone": "“{{title}}” was published.",
   "pageModules.unpublishDone": "“{{title}}” was unpublished.",
   "pageModules.gone": "“{{title}}” no longer exists. The list was reloaded.",
   "pageModules.publicationFailed":
     "Could not change whether “{{title}}” is published. Please try again.",
-  "pageModules.edit": "Edit",
-  "pageModules.editPage": "Edit “{{title}}”",
+  "pageModules.actions": "Actions for “{{title}}”",
+  "pageModules.add": "Add",
+  "pageModules.addToKind": "Add {{kind}}",
   "pageModules.create": "New page module",
   "pageModules.delete": "Delete",
   "pageModules.deleteTitle": "Delete “{{title}}”?",
   "pageModules.deleteDescription":
     "A deleted page module cannot be restored. It will also disappear from the public site.",
-  "pageModules.cancel": "Cancel",
   "pageModules.deleted": "“{{title}}” was deleted.",
   "pageModules.deleteFailed":
     "Could not delete the page module. Please try again.",
@@ -392,7 +412,6 @@ export const en = {
     "Your image library. Drag and drop images here to upload them.",
   "images.loading": "Loading images.",
   "images.loadFailed": "Could not load images",
-  "images.refreshFailed": "Could not refresh the image list",
   "images.moreFailed": "Could not load more images",
   "images.emptyTitle": "No images yet",
   "images.emptyDescription":
@@ -546,7 +565,6 @@ export const en = {
   "articles.deletePublishedDescription":
     "A deleted article cannot be restored. It will also disappear from the public site.",
   "articles.deleteDraftDescription": "A deleted draft cannot be restored.",
-  "articles.cancel": "Cancel",
   "articles.deleted": "“{{title}}” was deleted.",
   "articles.deleteFailed": "Could not delete “{{title}}”. Please try again.",
   "articles.noPinnedTag": "No pinned tags",

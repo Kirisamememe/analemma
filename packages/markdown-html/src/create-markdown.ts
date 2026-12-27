@@ -1,15 +1,16 @@
+import type { Root } from "hast";
+
 import {
   createMarkdownParser,
   type MarkdownDocument,
+  type MarkdownIssue,
   type MarkdownParser,
 } from "@analemma/markdown-parser";
 
 import type { DirectiveDefinition } from "./directives/directive-definition";
-import {
-  type FootnoteLabels,
-  type RenderedMarkdown,
-  renderDocument,
-} from "./render-document";
+import type { FootnoteLabels } from "./document-hast";
+import { findIssues } from "./issues/find-issues";
+import { renderDocument } from "./render-document";
 
 /** `createMarkdown` に渡す設定。 */
 export type MarkdownOptions = {
@@ -19,13 +20,15 @@ export type MarkdownOptions = {
   readonly footnotes?: FootnoteLabels;
 };
 
-/** 設定を持った、本文の解析器と、HTML への変換。 */
+/** 設定を持った、本文の解析器と、HTML への変換と、誤りを探す処理。 */
 export type Markdown = MarkdownParser & {
   /** 解析した本文を、HTML の構文木にする。 */
-  readonly render: (document: MarkdownDocument) => RenderedMarkdown;
+  readonly render: (document: MarkdownDocument) => Root;
+  /** 解析した本文から、解析の誤りと、HTML にするときの誤りを探す。 */
+  readonly findIssues: (document: MarkdownDocument) => readonly MarkdownIssue[];
 };
 
-/** 本文の解析器と、HTML への変換を作る。 */
+/** 本文の解析器と、HTML への変換と、誤りを探す処理を作る。 */
 export const createMarkdown = ({
   directives = [],
   footnotes = {},
@@ -44,5 +47,7 @@ export const createMarkdown = ({
         document: parser.recheck(document),
         footnotes,
       }),
+    findIssues: (document) =>
+      findIssues({ definitions, document: parser.recheck(document) }),
   };
 };

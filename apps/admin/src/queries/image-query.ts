@@ -6,9 +6,12 @@ import { callApi } from "@/api/call-api";
 /** 管理用 API が返す、1つの画像。 */
 export type AdminImage = ApiOutputs["admin"]["images"]["get"];
 
+/** 画像の query のキーの頭。 */
+export const IMAGE_QUERY_KEY = ["admin", "images", "get"] as const;
+
 /** 画像の、query のキー。 */
 export const imageQueryKey = (id: string | null) =>
-  ["admin", "images", "get", id?.toLowerCase() ?? null] as const;
+  [...IMAGE_QUERY_KEY, id?.toLowerCase() ?? null] as const;
 
 /** 変換中の画像の取り直しの、query のキー。 */
 export const conversionQueryKey = (id: string | null) =>
@@ -50,6 +53,9 @@ export const loadImagesById = async (
 
 /** 画像を読んだ結果。 */
 export type LoadedImage = Awaited<ReturnType<typeof loadImage>>;
+
+/** 変換中の画像を取り直す間隔(ms)。 */
+export const CONVERSION_POLL_MS = 2000;
 
 /** 画像の変換が終わるのを待っているか。 */
 export const isConverting = (image: Pick<AdminImage, "status">): boolean =>

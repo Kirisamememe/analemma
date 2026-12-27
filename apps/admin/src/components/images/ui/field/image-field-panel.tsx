@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import type { ReactNode } from "react";
 
 import { HStack, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
@@ -82,14 +82,12 @@ type Props = {
   error?: string | undefined;
   /** 入力エラーの ID。 */
   errorId: string;
+  /** 項目の操作を止めるか。 */
+  isDisabled?: boolean | undefined;
   /** 画像の欄の表示状態。 */
   state: ImageFieldState;
   /** 操作の対象を表す項目の名前。 */
   target: string;
-  /** 画像を選ぶボタンの参照。 */
-  trigger?: Ref<HTMLButtonElement>;
-  /** 再試行ボタンの参照。 */
-  retryRef?: Ref<HTMLButtonElement>;
   /** 画像一覧を開く操作。 */
   onChoose: () => void;
   /** 項目の画像を外す操作。 */
@@ -102,10 +100,9 @@ export const ImageFieldPanel = ({
   required,
   error,
   errorId,
+  isDisabled = false,
   state,
   target,
-  trigger = null,
-  retryRef = null,
   onChoose,
   onRemove,
 }: Props): ReactNode => {
@@ -125,8 +122,8 @@ export const ImageFieldPanel = ({
     removeLabel,
     removeName: actionName(removeLabel),
     canRemove: selected && !required,
+    isDisabled,
     describedBy: error === undefined ? undefined : errorId,
-    trigger,
     onChoose,
     onRemove,
   };
@@ -157,7 +154,6 @@ export const ImageFieldPanel = ({
               level={3}
               loading="list"
               errorLayout="embedded"
-              retryRef={retryRef}
               failedTitle={t("imageDetail.loadFailed")}
             >
               {() => null}

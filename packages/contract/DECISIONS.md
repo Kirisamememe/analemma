@@ -3,14 +3,23 @@
 ## 管理用 API のタグと一覧
 
 - 画像に付けたタグとタグ管理の入出力では、ID と名前の定義を共有する。タグ管理の一覧でだけ、固定タグかどうか(`pinned`)・使用枚数・サムネイルの URL を加えると、個々の画像に同じ集計結果を繰り返し載せずに済む。タグの固定を解除する・固定タグを並べ直す API を呼ぶ側は、一覧の `pinned` で今の固定タグを知る。画像への付け外しは `existingTag` を共通の base とし、画像かタグが消えていれば、どちらの操作も `NOT_FOUND` を返せるようにする。
+- `tags/` はすべての素材が使う土台にし、`images/` と `articles/` が `tags/` を import する。`tags/` は素材のフォルダを import しない(フォルダの間の循環として、`tooling/structure/` のテストが止める)。タグの一覧(`admin.tags.list`)は、入力(非公開を除くか)と出力の使用枚数・サムネイルが画像のものなので、`images/admin-tag-list.ts` の `tagList` に置き、`index.ts` で `tags` のほかの procedure と合わせる。`tags/` に置くと、画像の範囲や配信用の画像の定義を読むために `tags/` が `images/` を import し、`images/` も `tags/` のタグの定義を import するので、フォルダの間で依存が双方向になる。素材によらないタグの項目(ID・名前・固定タグか)は `tags/tag-values.ts` の `adminTag` に置き、画像の側で使用枚数とサムネイルを足す。API の path と形は変えない。
 - 一覧・枚数・前後移動でタグ条件の定義を共有する。タグの ID を省くか空の配列を渡すとタグで絞り込まない。`untagged` を渡すとタグ無しを表す。選んだ UUID は小文字にそろえて重複を除く。同じタグを大小文字の違う ID で選んでも、「すべて含む」の判定で2件に数えないため。
-- アップロード順(`uploaded`)の cursor は従来どおり UUID とし、撮影日時順(`taken`)だけ `画像ID:撮影日時` にする。最初の `:` で区切るので、撮影日時の時刻に含まれる `:` をそのまま読める。撮影日時が null なら区切りの後を空にする。撮影日時は時差を含まない現地の日時(`imageTakenAt`、0001 年以降で末尾に `Z` を持たない ISO 8601)で検証し、指定の並び順と cursor の形式が違えば入力で断る。
+- アップロード順(`uploaded`)の cursor は従来どおり UUID とし、撮影日時順(`taken`)だけ `画像ID:撮影日時` にする。最初の `:` で区切るので、撮影日時の時刻に含まれる `:` をそのまま読める。撮影日時が null なら区切りの後を空にする。撮影日時は時差を含まない現地の日時(`imageTakenAt`、0001 年以降で末尾に `Z` を持たない ISO 8601)で検証し、指定の並び順と cursor の形式が違えば入力で断る。cursor を作る `writeImageCursor` と読む `readImageCursor` は並べて置き、server と管理画面の作り物の server は、この形を書き写さない。
 - 直接アップロードではファイル名から `defaultImageTitle` で既定のタイトルを作り、長いファイル名や制御文字を含む名前も無題に落とさず可能な限りタイトルとして活かせるよう、パス区切り・拡張子・制御文字を除いて上限に収めて検証する(有効な文字が残らない名前だけ null)。Dropbox からの取り込みではタイトルを null で登録する。
 
 ## 記事の公開状態ごとの形
 
 - 公開中・非公開の記事に欠かせない項目(slug・タイトル・日時)と、その書式は、`listedArticleFields` に1度だけ書く。公開中・非公開の記事の要約の形、足りない項目のエラーが返す項目の名前(`incompleteArticleField`)、公開中・非公開にする前に確かめる関数(`checkListedFields`)は、そこから作る(ユーザーが決めた)。server と管理画面の作り物の server は、この関数で確かめ、項目や書式を書き写さない。欠かせない項目を足したときに、確かめる側の直し忘れで、公開が想定外の失敗になるのを防ぐため。
 - 作成と書き換えの入力(`articleContent`)は、本文を含む下書きの形(`draftArticleDetail`)から、書き換えられる項目を選んで作る。公開中・非公開の記事の書き換えでも入力は同じ緩い形にし、server が保存してある公開状態を見て確かめる(エージェントが決めた)。編集の途中でほかの画面から公開されても、同じ入力のまま送れるため。
+
+## 文字列に使える文字の決まり
+
+- 1行の文字列・複数行の文字列・kebab-case の決まり(正規表現と、合わないときの文言の組)と、対になっていないサロゲートの確かめ方は、`src/text-rules.ts` に1度だけ書き、各スキーマはそこから作る。スキーマごとに写すと、使える文字や文言を変えるときに直し忘れが起き、同じ種類の文字列なのに断り方が食い違うため。
+- `src/text-rules.ts` は index から export しない。server・管理画面・client が使うのは決まりを足したスキーマで、決まりそのものを npm の形に出すと、contract の中の都合で変えにくくなるため。
+- 足す関数は2つに分ける(エージェントが決めた)。`checkText` は決まりとサロゲートを、`matchRule` は決まりだけを確かめる。kebab-case の決まりは ASCII しか受けないので、サロゲートの確かめ方まで足すと、同じ値に2つ目の文言が出るため。
+  - 記事の slug(`articleSlug`)は、下書きの slug(`articleDraftSlug`)に `matchRule` で kebab-case の決まりを足して作り、改行・制御文字・サロゲートは下書きの slug の分で確かめる。公開中・非公開の記事の書き換えも下書きの slug で受けるので(上の「記事の公開状態ごとの形」)、記事の slug が下書きの slug に必ず通る形にしておくため。そのため、kebab-case に合わない値には、下書きの slug の文言と kebab-case の文言が並ぶことがある(ページモジュールの slug は kebab-case の文言だけ)。
+- 正規表現の後にサロゲートを確かめる順と文言は、使うスキーマを表に並べたテスト(`src/__tests__/text-rules.test.ts`)で確かめる。
 
 ## npm で公開する形
 
@@ -28,6 +37,7 @@ client の型(`.d.ts`)は contract を import するので、利用者は client
   - build は、先に `dist/types/` を消す。消したソースの `.d.ts` を残さないため。消すのも、固めたものに入れるのも `dist/types/` だけにする。`bun pm pack --destination ./dist` で `dist/` に書き出した `.tgz` を、次の build(client の build を含む)で消さず、次に固めたものにも入れないため。
 - `version` を持たせる。`bun pm pack` と `bun publish` は、client の `workspace:*` を contract の `version` に書き換えるので、無いと client を固められない。`private: true` は、client と同じく、公開するときに外す。
 - 固めたものに、テストを除いたソースと、ソースごとの `.d.ts` と、README と package.json だけが入ること、`exports` の指すファイルがどれも入ること、利用者の TypeScript が読む型が `.d.ts` であること(`exports` の condition の順)を、テスト(`__tests__/pack.test.ts`)で確かめる。client の build が contract の `.d.ts` を作り直すことは、client のテストで確かめる。テストは `bun pm pack` を Bun の API で流すので、`src/`(Bun と Node の API を使えない)の外に置く。
+- 固めるテスト(contract と client)は、パッケージを一時フォルダにコピーし、そこで固める。build は `dist/` を消して作り直すので、同じ checkout で check が2つ同時に流れると、互いの `dist/` を消し合って落ちるため。
 
 ## 割り切ったこと
 

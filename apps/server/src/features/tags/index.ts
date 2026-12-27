@@ -1,7 +1,6 @@
-export { createTag } from "./create-tag";
-export { deleteTag } from "./delete-tag";
-export { listTags } from "./list-tags";
-export { pinTag } from "./pinning/pin-tag";
-export { reorderPinnedTags } from "./pinning/reorder-pinned-tags";
-export { unpinTag } from "./pinning/unpin-tag";
-export { renameTag } from "./rename-tag";
+export { createTag } from "@/features/tags/create-tag";
+export { deleteTag } from "@/features/tags/delete-tag";
+export { pinTag } from "@/features/tags/pinning/pin-tag";
+export { reorderPinnedTags } from "@/features/tags/pinning/reorder-pinned-tags";
+export { unpinTag } from "@/features/tags/pinning/unpin-tag";
+export { renameTag } from "@/features/tags/rename-tag";

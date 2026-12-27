@@ -2,7 +2,10 @@ import type { SyntaxNode } from "@lezer/common";
 import type { Image, PhrasingContent } from "mdast";
 import { toString } from "mdast-util-to-string";
 
-import { linkTarget } from "../../syntax/inline/references";
+import {
+  linkTarget,
+  type ReferenceContext,
+} from "../../syntax/inline/references";
 import { linkResource } from "./link-values";
 import { appendPhrase, type InlineContext, readPhrase } from "./phrases";
 
@@ -50,7 +53,7 @@ const linked = (
 /** 画像を直接書いた記法から、行き先と alt を読む。 */
 export const directImage = (
   node: SyntaxNode,
-  context: InlineContext,
+  context: ReferenceContext,
 ): Image | undefined => {
   if (node.name !== "Image") {
     return undefined;

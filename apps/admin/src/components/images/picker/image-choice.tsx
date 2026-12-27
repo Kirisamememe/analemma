@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import type { ReactNode } from "react";
 
 import { useImageChoice } from "../hooks/use-image-choice";
 
@@ -11,12 +11,10 @@ import type { ImageSummary } from "@/queries/images-query";
 type Props = {
   /** この入力欄が選ぶ画像。 */
   image: ImageSummary;
-  /** ページを読み込んだ後の focus の移動先。 */
-  focus: Ref<HTMLInputElement>;
 };
 
 /** 一覧の1枚の画像を選ぶ、radio か checkbox の入力欄。 */
-export const ImageChoice = ({ image, focus }: Props): ReactNode => {
+export const ImageChoice = ({ image }: Props): ReactNode => {
   const t = useTranslate();
 
   const { checked, disabled, group, type, missing, included, onChange } =
@@ -28,7 +26,6 @@ export const ImageChoice = ({ image, focus }: Props): ReactNode => {
         checked={checked}
         disabled={disabled}
         name={group}
-        ref={focus}
         onChange={onChange}
       />
     );
@@ -44,7 +41,6 @@ export const ImageChoice = ({ image, focus }: Props): ReactNode => {
       disabled={disabled}
       name={group}
       note={note}
-      ref={focus}
       onChange={onChange}
     />
   );

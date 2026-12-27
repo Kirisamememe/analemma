@@ -18,11 +18,10 @@ const runsOfBody = (
   source: string,
   { index = 0, names = NO_NAMES } = {},
 ): string[][] => {
-  const drawing = drawingOf({ source, names });
-  const row = drawing?.shape.rows[index];
+  const row = drawingOf({ source, names })?.rows[index + 1] ?? [];
 
-  return (row === undefined ? [] : (drawing?.cells.get(row.from) ?? [])).map(
-    (cell) => cell.map((run) => `${run.names.join("+")}:${run.text}`),
+  return row.map((cell) =>
+    cell.map((run) => `${run.names.join("+")}:${run.text}`),
   );
 };
 

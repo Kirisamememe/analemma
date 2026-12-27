@@ -30,8 +30,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Dashed: Story = {};
 
-export const Outlined: Story = {
-  args: { icon: "cloud-alert", tone: "danger", layout: "outlined" },
+export const DashedDanger: Story = {
+  args: { icon: "cloud-alert", tone: "danger" },
 };
 
 export const Screen: Story = {

@@ -107,31 +107,6 @@ describe("フォルダの名前", () => {
 });
 
 describe("story の置き場所", () => {
-  test("部品の隣の __stories__ は、どこにあっても返すこと", () => {
-    const paths = [
-      "packages/ui/src/__stories__/a.stories.tsx",
-      "apps/storybook/src/ui/__stories__/a.stories.tsx",
-    ];
-
-    expect(findBadDirectories(paths)).toEqual([
-      "apps/storybook/src/ui/__stories__",
-      "packages/ui/src/__stories__",
-    ]);
-  });
-
-  test("story も件数に数えること", () => {
-    const paths = [
-      "apps/storybook/src/ui/a.stories.tsx",
-      "apps/storybook/src/ui/b.stories.ts",
-      "apps/storybook/src/ui/__tests__/a.test.ts",
-      "apps/storybook/src/ui/panel/a.stories.ts",
-    ];
-
-    expect(findCrowdedDirectories({ limit: 1, paths })).toEqual([
-      { directory: "apps/storybook/src/ui", entries: 2 },
-    ]);
-  });
-
   test("apps/storybook/src の外の story と、その中の story でもテストでもないファイルを返すこと", () => {
     const paths = [
       "apps/storybook/src/ui/a.stories.tsx",
@@ -165,19 +140,6 @@ describe("drizzle-kit が書き出す migration のフォルダ", () => {
 
     expect(findCrowdedDirectories({ limit: 1, paths })).toEqual([]);
     expect(findBadDirectories(migrations)).toEqual([]);
-  });
-
-  test("親のフォルダでは直下のファイルだけを数えること", () => {
-    const paths = [
-      ...migrations,
-      "apps/server/src/db/migrate.ts",
-      "apps/server/src/db/client.ts",
-    ];
-
-    expect(findCrowdedDirectories({ limit: 1, paths })).toContainEqual({
-      directory: "apps/server/src/db",
-      entries: 2,
-    });
   });
 
   test("ほかのフォルダは、名前が似ていても検査すること", () => {

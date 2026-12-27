@@ -8,10 +8,10 @@ export type {
   DirectiveRender,
   DirectiveResolution,
 } from "./directives/directive-definition";
+export type { FootnoteLabels } from "./document-hast";
 export {
   DISALLOWED_HTML_ATTRIBUTE,
   DISALLOWED_HTML_ELEMENT,
   type MarkdownHtmlIssueCode,
-} from "./html-issue";
-export type { FootnoteLabels, RenderedMarkdown } from "./render-document";
+} from "./issues/html-issue";
 export { toHtml } from "./to-html";

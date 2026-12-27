@@ -1,4 +1,8 @@
-import type { ContractOutputs } from "@analemma/contract";
+import {
+  type ContractOutputs,
+  MISSING_IMAGE,
+  type PublishedImageValue,
+} from "@analemma/contract";
 
 import { toDeliveryImagePath } from "@/features/images/delivery/delivery-image-path";
 import type { DeliveryImageRow } from "@/features/images/queries/delivery-images.query";
@@ -50,11 +54,14 @@ const toDeliveryImages = (rows: readonly DeliveryImageRow[], origin?: string) =>
       };
     });
 
-/** 1枚の画像と幅ごとの配信用の画像を結合した行。 */
-type ImageWithDelivery = {
-  /** 公開している画像の行。 */
-  readonly image: ImageRow | null;
-  /** 配信用の画像の行。 */
+/** 公開サイトに返す画像。 */
+export type PublishedImage = ContractOutputs["public"]["images"]["get"];
+
+/** 画像の行と、幅ごとの配信用の画像の行を結合した行。 */
+export type ImageWithDelivery = {
+  /** 画像の行。 */
+  readonly image: ImageRow;
+  /** 配信用の画像の行か、配信用の画像が無いことを表す null。 */
   readonly deliveryImage: DeliveryImageRow | null;
 };
 
@@ -62,10 +69,10 @@ type ImageWithDelivery = {
 export const toPublishedImage = (
   rows: readonly ImageWithDelivery[],
   origin: string,
-): ContractOutputs["public"]["images"]["get"] | undefined => {
+): PublishedImage | undefined => {
   const image = rows[0]?.image;
 
-  if (!image || !isPublished(image)) return undefined;
+  if (image === undefined || !isPublished(image)) return undefined;
 
   const deliveries = rows.flatMap(({ deliveryImage }) => deliveryImage ?? []);
 
@@ -73,6 +80,37 @@ export const toPublishedImage = (
     ...toImageDetails(image),
     deliveryImages: toDeliveryImages(deliveries, origin),
   };
+};
+
+/** 複数の画像の結合した行から、公開している画像を ID で引ける Map を作る。 */
+export const toPublishedImagesById = (
+  rows: readonly ImageWithDelivery[],
+  origin: string,
+): ReadonlyMap<string, PublishedImage> => {
+  const imageById = new Map<string, PublishedImage>();
+
+  for (const [id, imageRows] of Map.groupBy(rows, ({ image }) => image.id)) {
+    const published = toPublishedImage(imageRows, origin);
+
+    if (published !== undefined) {
+      imageById.set(id, published);
+    }
+  }
+
+  return imageById;
+};
+
+/** 引いた公開画像を、取得できたかを判別できる画像の項目の値にする。 */
+export const toPublishedImageValue = (
+  image: PublishedImage | undefined,
+): PublishedImageValue =>
+  image === undefined ? { available: false } : { available: true, image };
+
+/** 本文の画像を出せないときに代わりに出す画像を、公開サイトに返す形にする。 */
+export const toMissingImage = (origin: string) => {
+  const { path, width, height } = MISSING_IMAGE;
+
+  return { url: new URL(path, origin).href, width, height };
 };
 
 type ImageRelations = {

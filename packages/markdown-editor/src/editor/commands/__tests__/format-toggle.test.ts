@@ -100,6 +100,12 @@ describe("変えない", () => {
     expect(toggled("```\na‸\n```", "code")).toBeNull();
   });
 
+  test("HTML の中", () => {
+    expect(toggled("<div>\n«a»\n</div>", "strong")).toBeNull();
+    expect(toggled("<!--\n«a»\n-->", "strong")).toBeNull();
+    expect(toggled("<?x\n«a»\n?>", "code")).toBeNull();
+  });
+
   test("インラインコードの中では、インラインコードを外す以外は何もしない", () => {
     expect(toggled("`«ab»`", "strong")).toBeNull();
     expect(toggled("`«ab»`", "code")).toBe("«ab»");

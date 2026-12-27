@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-import type { ArticleBodyFormat } from "./logic/article-body";
 import { PreviewBody } from "./preview-body";
 import { PreviewCover } from "./preview-cover";
 
@@ -19,15 +18,12 @@ type Props = {
   tags: readonly AttachedTag[];
   /** 先頭に出す知らせ。 */
   notice?: ReactNode;
-  /** 本文の形式を知る側の関数。 */
-  format: ArticleBodyFormat;
 };
 
 /** 今編集している記事を、読む形で出すプレビューの中身。 */
 export const ArticlePreview = ({
   content: { slug, summary, datetime, coverImageId, body },
   tags,
-  format,
   notice,
 }: Props): ReactNode => {
   const t = useTranslate();
@@ -40,7 +36,7 @@ export const ArticlePreview = ({
       notice={notice}
       meta={<ArticlePreviewMeta datetime={datetime} tags={tags} />}
     >
-      <PreviewBody format={format} source={body} />
+      <PreviewBody source={body} />
     </ArticlePreviewLayout>
   );
 };

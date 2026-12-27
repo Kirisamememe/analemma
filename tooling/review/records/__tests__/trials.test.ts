@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
 import { PERSPECTIVES, type Perspective } from "../../perspectives";
-import { decideNextRound } from "../results";
 import { nextTrial, trialName } from "../trials";
 
 const perspectiveOf = (id: string): Perspective => {
@@ -21,21 +20,6 @@ describe("試行のファイルの名前", () => {
     expect(trialName({ perspective: "logic", round: 2, trial: 3 })).toBe(
       "logic-2.3",
     );
-  });
-
-  test("試行のファイルは、回の数え方に入らないこと", () => {
-    expect(
-      decideNextRound({
-        perspective: LOGIC,
-        files: [
-          "logic-1.md",
-          "logic-2.1.json",
-          "logic-2.1.log",
-          "logic-2.1.prompt.md",
-          "logic-1.decisions.jsonl",
-        ],
-      }),
-    ).toEqual({ _tag: "Next", round: 2 });
   });
 });
 

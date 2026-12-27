@@ -132,7 +132,7 @@ export const wysiwygStyles = {
     textUnderlineOffset: sizes.linkUnderlineOffset,
   },
   ".mde-footnote": {
-    color: ACCENT,
+    color: LINK,
     fontSize: LABEL_SIZE,
     lineHeight: "0",
     verticalAlign: "super",

@@ -1,7 +1,10 @@
 import { afterAll, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 import {
   checkPullRequest,
+  git,
   makePullRequest,
   removeTemporaryRepositories,
 } from "../pull-request-fixture";
@@ -56,21 +59,6 @@ describe("PR のコミットのメッセージ", () => {
       pullRequest.commits.filter((sha) => result.stderr.includes(sha)),
     ).toEqual(pullRequest.commits.slice(1));
   });
-
-  test.concurrent("コミットのメッセージからも、commit-msg の hook と同じく、ほかのリポジトリの名前を探すこと", async () => {
-    const pullRequest = makePullRequest("message-name", {
-      base: [],
-      pullRequest: ["docs: hidden-repo から写す"],
-    });
-
-    const result = await checkPullRequest({
-      pullRequest,
-      title: "docs: 説明を書く",
-    });
-
-    expect(result.status).toBe(1);
-    expect(result.stderr).toContain(":1: 「hidden-repo」");
-  });
 });
 
 describe("PR のタイトル", () => {
@@ -109,5 +97,35 @@ describe("PR のタイトル", () => {
     expect(fits.status).toBe(0);
     expect(overflows.status).toBe(1);
     expect(overflows.stdout).toContain("[header-max-width]");
+  });
+});
+
+describe("PR の追加行数", () => {
+  test.concurrent("コミットとタイトルが形に合っても、追加行数が上限を超えれば落とすこと", async () => {
+    const { root, base } = makePullRequest("size", {
+      base: [],
+      pullRequest: [],
+    });
+
+    writeFileSync(join(root, "changes.txt"), "追加\n".repeat(501));
+    git(root, "add", "changes.txt");
+
+    const head = git(
+      root,
+      "commit-tree",
+      git(root, "write-tree"),
+      "-p",
+      base,
+      "-m",
+      "docs: 説明を書く",
+    );
+
+    const result = await checkPullRequest({
+      pullRequest: { root, base, commits: [head] },
+      title: "docs: 説明を書く",
+    });
+
+    expect(result.stdout).toContain("追加 501 行");
+    expect(result.status).toBe(1);
   });
 });

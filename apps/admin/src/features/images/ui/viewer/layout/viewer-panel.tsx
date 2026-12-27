@@ -29,8 +29,8 @@ export const ViewerPanel = ({
     aria-label={ariaLabel}
     as="aside"
     className={merge(
-      "separator-t bg-surface p-6",
-      "sm:w-88 sm:shrink-0 sm:overflow-y-auto sm:separator-s",
+      "relative bg-surface p-6 edge-outer",
+      "sm:w-88 sm:shrink-0 sm:overflow-y-auto",
       className,
     )}
     gap={6}

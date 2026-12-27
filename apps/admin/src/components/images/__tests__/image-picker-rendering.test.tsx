@@ -98,7 +98,6 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
           href={props.href}
           images={props.images}
           isPending={props.isPending}
-          linkRef={props.linkRef}
           missing={props.missing}
           tagNames={props.tagNames}
           title={props.title}

@@ -9,7 +9,9 @@ import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { useLeaveConfirmation } from "@/api/use-leave-confirmation";
 import { deleteImage } from "@/features/images/queries/delete-image";
+import { removeImageFromLists } from "@/features/images/queries/image-changes";
 import { useUploadMetadata } from "@/features/images/upload/hooks/use-upload-metadata";
+import { useUploadStop } from "@/features/images/upload/hooks/use-upload-stop";
 import {
   type ConversionResult,
   isReplacing,
@@ -30,11 +32,11 @@ import {
 import { uploadImage } from "@/features/images/upload/queries/upload-image";
 import { useTranslate } from "@/i18n/use-translate";
 import { IMAGE_COUNTS_KEY } from "@/queries/image-counts-query";
+import { imageQueryKey } from "@/queries/image-query";
 import {
   IMAGES_QUERY_KEY,
   FILTERED_IMAGES_KEY,
   prependImage,
-  updateImagePage,
 } from "@/queries/images-query";
 
 type Transfer = ImageUpload & {
@@ -56,7 +58,7 @@ type ImageUploadsOptions = {
   readonly busyWait?: number;
 };
 
-/** 送る画像の一覧と、画像を足す・送り直す・結果を閉じる操作。 */
+/** 送る画像の一覧と、画像を足す・送り直す操作。 */
 export const useImageUploads = ({
   onComplete,
   busyWait = BUSY_WAIT,
@@ -72,9 +74,8 @@ export const useImageUploads = ({
 
   const [uploads, setUploads] = useState<readonly ImageUpload[]>([]);
   const latest = useRef(uploads); // 送り終えたときに、次に送る画像を選ぶ
-  const active = useRef(true); // 画面を離れたら、次の画像を送らない
   const expired = useRef(false); // セッションが切れたら、ログインの画面へ移るのを止めない
-  const busy = useRef<ReturnType<typeof setTimeout>>(undefined); // server の受付が空くのを待つ間は、送り終えて空いた枠でだけ送る
+  const sendStop = useUploadStop(); // 画面を離れたら、次の画像を送らない
 
   const apply = useCallback((change: Change): void => {
     latest.current = change(latest.current);
@@ -82,7 +83,7 @@ export const useImageUploads = ({
   }, []);
 
   const metadata = useUploadMetadata(uploads, {
-    isActive: () => active.current,
+    isActive: sendStop.isActive,
     onComplete: () => {
       closeFailure();
       apply(clearFinished);
@@ -91,11 +92,7 @@ export const useImageUploads = ({
   });
 
   const leaving = useLeaveConfirmation((destination) => {
-    if (destination === LOGIN_PATH) {
-      active.current = false; // ログインの画面へ移るなら、確かめずに残りの画像を送らない
-
-      return false;
-    }
+    if (destination === LOGIN_PATH) return false; // セッションが切れているので、残りは送れない
 
     return (
       !expired.current &&
@@ -106,11 +103,9 @@ export const useImageUploads = ({
   });
 
   const waitForServer = (): void => {
-    clearTimeout(busy.current);
-    busy.current = setTimeout(() => {
-      busy.current = undefined;
+    sendStop.wait(busyWait, () => {
       sendNext();
-    }, busyWait);
+    });
   };
 
   const sending = useApiMutation({
@@ -151,7 +146,7 @@ export const useImageUploads = ({
 
       await Promise.all([
         refresh(IMAGE_COUNTS_KEY, "active"),
-        active.current && upload.retried !== true
+        sendStop.isActive() && upload.retried !== true
           ? Promise.all([
               updatePages(IMAGES_QUERY_KEY, prependImage(result.image)),
               refresh(FILTERED_IMAGES_KEY, "active"),
@@ -171,9 +166,9 @@ export const useImageUploads = ({
 
   const sendNext = useCallback(
     (slot?: "freed"): void => {
-      if (!active.current || expired.current) return;
+      if (!sendStop.isActive() || expired.current) return;
 
-      const isWaiting = busy.current !== undefined;
+      const isWaiting = sendStop.isWaiting(); // server の受付が空くのを待つ間は、送り終えて空いた枠でだけ送る
 
       if (isWaiting && slot !== "freed") return;
 
@@ -193,7 +188,7 @@ export const useImageUploads = ({
         mutate(transfer);
       }
     },
-    [apply, mutate],
+    [apply, mutate, sendStop],
   );
 
   const add = useCallback(
@@ -224,11 +219,8 @@ export const useImageUploads = ({
       deleteImage(api, imageId),
     onSuccess: async (_removed, replaced) => {
       await Promise.all([
-        updatePages(
-          { prefix: IMAGES_QUERY_KEY },
-          updateImagePage(replaced.imageId),
-        ),
-        refresh(IMAGE_COUNTS_KEY, "active"),
+        removeImageFromLists({ refresh, updatePages }, replaced.imageId),
+        refresh(imageQueryKey(replaced.imageId), "active"),
       ]);
 
       if (isReplacing(latest.current, replaced)) resend(replaced.id);
@@ -272,28 +264,8 @@ export const useImageUploads = ({
     [apply],
   );
 
-  const { reset } = metadata;
-
-  const clear = useCallback((): void => {
-    closeFailure();
-    reset();
-    apply(clearFinished);
-  }, [apply, closeFailure, reset]);
-
-  const track = useCallback((element: HTMLElement | null) => {
-    if (element === null) return;
-
-    active.current = true;
-
-    return () => {
-      active.current = false;
-      clearTimeout(busy.current);
-      busy.current = undefined;
-    };
-  }, []);
-
   const leave = () => {
-    if (leaving._tag === "Asking") active.current = false;
+    if (leaving._tag === "Asking") sendStop.stop();
 
     leaving.leave();
   };
@@ -305,8 +277,6 @@ export const useImageUploads = ({
     add,
     retry,
     settle,
-    clear,
     closeFailure,
-    track,
   };
 };

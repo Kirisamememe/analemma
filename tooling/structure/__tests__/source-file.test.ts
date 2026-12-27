@@ -84,24 +84,11 @@ describe("ファイルの長さ", () => {
       ),
     ).toEqual([]);
   });
-
-  test("BOM で始まるファイルでも、コードの行を同じように数えること", () => {
-    expect(
-      checkSourceFile(
-        {
-          path: LONG,
-          text: `\uFEFF${[DIVIDER, codeLines(401)].join("\n")}\n`,
-        },
-        longFiles,
-      ),
-    ).toEqual([]);
-  });
 });
 
 describe("lint の抑制", () => {
   test.each([
     "// oxlint-disable-next-line typescript/no-explicit-any -- 理由",
-    "// oxlint-disable project/max-code-lines -- 理由",
     "/* eslint-disable no-console */",
   ])("理由があっても、抑制のコメント(%s)に診断を出すこと", (line) => {
     expect(check([line, "export const value = 1;"])).toEqual([

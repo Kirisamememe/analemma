@@ -36,9 +36,11 @@ export const about = defineKind({
 export type AboutContent = KindContent<typeof about>;
 ```
 
-項目の型は `text`・`longText`・`number`・`boolean`・`date`・`url`・`select`・`image`・`group`・`repeat`。項目は既定で必須で、`optional(...)` で省けるようにする。真偽値の項目は省けず、いつも値を持つ。`boolean({ label: "連絡先を出す", default: true })` のように既定値を書け(省くと `false`)、値の無いページは既定値として読む。3つ目の状態が要るなら `select` を使う。項目には、これらの関数で作ったものだけを使える(zod のスキーマを直接渡したり、`.min()` などで絞ったりすると、CMS が同じ検査をできないので、`defineKind` が失敗する)。
+項目の型は `text`・`longText`・`number`・`boolean`・`date`・`url`・`select`・`image`・`articleCollection`・`group`・`repeat`。項目は既定で必須で、`optional(...)` で省けるようにする。真偽値の項目は省けず、いつも値を持つ。`boolean({ label: "連絡先を出す", default: true })` のように既定値を書け(省くと `false`)、値の無いページは既定値として読む。3つ目の状態が要るなら `select` を使う。項目には、これらの関数で作ったものだけを使える(zod のスキーマを直接渡したり、`.min()` などで絞ったりすると、CMS が同じ検査をできないので、`defineKind` が失敗する)。
 
 `image({ label: "写真" })` は画像1枚の項目。取得できたかは `available` で判別でき、`true` なら `image` に公開している画像が入る。未入力の任意の項目は省かれる。複数の画像を並べるときは `repeat` の中に置く。
+
+`articleCollection({ label: "記事" })` は、管理画面で固定タグを1つ選び、そのタグが付いた公開中の記事を集める項目。記事の概要(slug・タイトル・日時・カバー・概要)が、日時の新しい順の配列で入る。該当する記事が無いときと、選んだタグが固定タグでなくなったときは、空の配列になる。
 
 ### 定義を変えるとき
 
@@ -47,6 +49,18 @@ export type AboutContent = KindContent<typeof about>;
 - 画像の ID を入れた `text` を `image` に移すときは、別のキーで画像の項目を足す。同じキーでは定義が通っても、送った直後から公開 API がオブジェクトを返し、文字列を期待する切り替え前のサイトでページを読めなくなる。元のキーと値は、新しいキーを読むサイトに切り替わるまで残す。
 - 真偽値の項目を足すと、そのキーが無いページでは既定値を使う。同じキーに真偽値が残っていればその値を使い、ほかの型の値が残っていれば定義を断る。
 - ページのある種類に必須の項目を足すと、CMS が断る。デプロイを2回に分ける。1回目で `optional(...)` の項目として足し、管理画面で各ページにデータを入れてから、2回目で必須にする。
+
+### 用意してある種類
+
+よく使う種類は、定義を書かずに import して、自分で定義した種類と一緒に並べられる。
+
+```ts
+import { articleList } from "@analemma/client";
+
+export default [about, articleList];
+```
+
+- `articleList`(`article-list`。記事一覧)は、省ける説明(`description`)と、固定タグで集めた記事(`articles`)を持つ。
 
 ## 公開しているページを読む
 
@@ -60,6 +74,13 @@ const page = await cms.pageModules.get(about, "about");
 ```
 
 公開していないページと、無いページは、どちらも `undefined` になる。slug の形(英小文字と数字の kebab-case、100文字まで)に合わない名前も、公開 API を呼ばずに `undefined` を返すので、URL の一部をそのまま渡し、`undefined` なら 404 にすればよい。
+
+## 公開している記事を読む
+
+同じ client の `cms.articles.get(slug)` で記事を取得する。見つからなければ `undefined` になる。記事と、記事コレクションの項目が返す記事の概要には、その記事が載っている一覧の `listedIn` が、公開しているページモジュールの種類と slug の配列で入る。
+
+- 記事のページは、`listedIn` にその URL の一覧が無ければ 404 にする。
+- 記事のページを持つ種類だけを見て、その先頭を canonical URL に使う。配列はページモジュールを作った順なので、タグを並べ替えても変わらない。
 
 ## 公開している画像を読む
 

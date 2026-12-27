@@ -1,9 +1,58 @@
 import { describe, expect, test } from "bun:test";
 
-import { type BodyPatch, bodyPatch, splitTable } from "../table-drawing";
+import { createMarkdownParser } from "@analemma/markdown-parser";
+
+import {
+  type BodyPatch,
+  bodyPatch,
+  drawingOf,
+  type RowCells,
+  splitTable,
+} from "../table-drawing";
+
+/** 公開サイトと同じ解析器の構文木のうち、表の見比べに使うもの。 */
+type Published = {
+  /** ノードの名前。 */
+  readonly type: string;
+  /** 文字のノードの中身。 */
+  readonly value?: string | undefined;
+  /** 表の、列の寄せ方。 */
+  readonly align?: readonly (string | null)[] | null | undefined;
+  /** 子のノード。 */
+  readonly children?: readonly Published[] | undefined;
+};
 
 const HEAD = "| 名前 | 値 |\n| --- | --- |";
 const NAMES = { links: new Set<string>(), footnotes: new Set<string>() };
+const parser = createMarkdownParser();
+
+const textsOf = (row: RowCells | undefined): string[] =>
+  (row ?? []).map((cell) => cell.map(({ text }) => text).join(""));
+
+const drawnTable = (source: string): unknown => {
+  const drawing = drawingOf({ source, names: NAMES });
+
+  return (
+    drawing && {
+      aligns: drawing.aligns,
+      rows: drawing.rows.map((row) => textsOf(row)),
+    }
+  );
+};
+
+const plainText = (node: Published): string =>
+  node.value ?? (node.children ?? []).map((child) => plainText(child)).join("");
+
+const publishedTable = (source: string): unknown => {
+  const [table]: readonly Published[] = parser.parse(source).tree.children;
+
+  return {
+    aligns: (table?.align ?? []).map((align) => align ?? "none"),
+    rows: (table?.children ?? []).map((row) =>
+      (row.children ?? []).map((cell) => plainText(cell)),
+    ),
+  };
+};
 
 const patchOf = (
   previous: readonly string[],
@@ -27,6 +76,90 @@ const outlineOf = (
 };
 
 const ROWS = ["| a | 1 |", "| b | 2 |", "| c | 3 |"];
+
+describe("表を描く材料", () => {
+  test("見出しの行と、中身の行の、セルの中身を、記号を除いて読むこと", () => {
+    expect(
+      drawnTable(
+        "| 名前 | 値 |\n| --- | --- |\n| **a** | `b\\|c` |\n| d | e |",
+      ),
+    ).toEqual({
+      aligns: ["none", "none"],
+      rows: [
+        ["名前", "値"],
+        ["a", "b|c"],
+        ["d", "e"],
+      ],
+    });
+  });
+
+  test("両端の `|` を書いていない表も、同じに読むこと", () => {
+    expect(drawnTable("a | b\n--- | ---\n1 | 2")).toEqual({
+      aligns: ["none", "none"],
+      rows: [
+        ["a", "b"],
+        ["1", "2"],
+      ],
+    });
+  });
+
+  test("区切りの行から、列の寄せ方を読むこと", () => {
+    expect(
+      drawingOf({
+        source: "| a | b | c | d |\n| :-- | :-: | --: | --- |",
+        names: NAMES,
+      })?.aligns,
+    ).toEqual(["left", "center", "right", "none"]);
+  });
+
+  test("セルの足りない行は、空のセルで埋め、多い行は、列の数で切ること", () => {
+    expect(drawnTable("| a | b |\n| - | - |\n| 1 |\n| 2 | 3 | 4 |")).toEqual({
+      aligns: ["none", "none"],
+      rows: [
+        ["a", "b"],
+        ["1", ""],
+        ["2", "3"],
+      ],
+    });
+  });
+
+  test("セルの前後の、全角の空白を、中身として残すこと", () => {
+    expect(
+      drawnTable(
+        "| a | b |\n| - | - |\n| \u3000内訳\u3000 | 100 |\n\u3000 | x",
+      ),
+    ).toEqual({
+      aligns: ["none", "none"],
+      rows: [
+        ["a", "b"],
+        ["\u3000内訳\u3000", "100"],
+        ["\u3000", "x"],
+      ],
+    });
+  });
+
+  test.each([
+    "| 名前 | 値 |\n| --- | --- |\n| **a** | `b\\|c` |\n| d | e |",
+    "a | b\n--- | ---\n1 | 2",
+    "| a | b | c | d |\n| :-- | :-: | --: | --- |\n| 1 | 2 | 3 | 4 |",
+    "| a | b |\n| - | - |\n| \u3000内訳\u3000 | 100 |\n\u3000 | x",
+    "| a | b |\n| - | - |\n|  | x |\n| y |   |",
+    "|a|b|\n|-|-|\n|\t1 \t|2|",
+  ])("公開サイトと同じ解析器と、同じセルと寄せ方に読むこと(%j)", (source) => {
+    expect(drawnTable(source)).toEqual(publishedTable(source));
+  });
+
+  test("中身の行が無い表は、見出しの行だけを読むこと", () => {
+    expect(drawnTable("| a |\n| - |")).toEqual({
+      aligns: ["none"],
+      rows: [["a"]],
+    });
+  });
+
+  test("表でない記法は、読まないこと", () => {
+    expect(drawingOf({ source: "本文 | だけ", names: NAMES })).toBe(undefined);
+  });
+});
 
 describe("表の記法の分け方", () => {
   test("見出しと区切りの行と、中身の行に分けること", () => {
@@ -85,13 +218,20 @@ describe("描いた表の、中身の行の入れ替え", () => {
     expect(patchOf(rows, ["| 新 | y |", ...rows])?.rows.length).toBe(1);
   });
 
-  test("入れる行に、描く材料として、その行のセルを持たせること", () => {
+  test("入れる行に、描く材料として、その行のセルの中身を持たせること", () => {
     const [row] =
       patchOf(ROWS, ["| a | **太字** |", ...ROWS.slice(1)])?.rows ?? [];
 
-    expect(
-      row?.row.cells.map(({ from, to }) => row.drawing.source.slice(from, to)),
-    ).toEqual(["a", "**太字**"]);
+    expect(textsOf(row?.row)).toEqual(["a", "太字"]);
+    expect(row?.row[1]?.map(({ names }) => names)).toEqual([["mde-strong"]]);
+  });
+
+  test("入れる行のセルも、列の数にそろえること", () => {
+    const [short, long] =
+      patchOf(ROWS, ["| a |", "| b | 2 | x |", ...ROWS.slice(2)])?.rows ?? [];
+
+    expect(textsOf(short?.row)).toEqual(["a", ""]);
+    expect(textsOf(long?.row)).toEqual(["b", "2"]);
   });
 
   test("見出しと区切りの行が、表として読めなければ、入れ替えを作らないこと", () => {

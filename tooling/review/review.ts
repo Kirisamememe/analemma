@@ -14,7 +14,7 @@ import { basename, join } from "node:path";
 
 import { findMainCheckout } from "../structure/private-name-list";
 import { parseReviewArguments, type ReviewArguments } from "./arguments";
-import { chooseReviewer, runExternalReview } from "./external-review";
+import { runExternalReview } from "./external-review";
 import { formatArchitectureReviewPlan } from "./plan/assess";
 import { planArchitectureReview } from "./plan/plan";
 import { buildPrompt, type Rereview, type TradeOffSection } from "./prompt";
@@ -37,7 +37,6 @@ const USAGE =
 
 const RUNNER_NAMES = {
   codex: "Codex",
-  cursor: "Cursor",
   agy: "Antigravity",
   claude: "Claude Code",
 } as const;
@@ -296,14 +295,7 @@ const review = (request: ReviewArguments): number => {
     }
   }
 
-  const reviewer = chooseReviewer(request.reviewer);
-
-  if (typeof reviewer === "string") {
-    report(reviewer);
-
-    return 1;
-  }
-
+  const { reviewer } = request;
   const workspace = prepareWorkspace(pinned);
   const round = { perspective: perspective.id, round: next.round };
   const trial = nextTrial({ perspective, round: next.round, files });

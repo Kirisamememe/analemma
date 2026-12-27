@@ -38,7 +38,15 @@ const makeRepository = (name: string): string => {
   git(temporaryRoot, "init", "--quiet", "--bare", remote);
   git(root, "init", "--quiet");
   git(root, "remote", "add", "origin", remote);
-  git(root, "commit", "--quiet", "--allow-empty", "--message", "chore: 作る");
+  git(
+    root,
+    "commit",
+    "--quiet",
+    "--no-verify",
+    "--allow-empty",
+    "--message",
+    "chore: 作る",
+  );
   git(root, "push", "--quiet", "origin", "main");
 
   return root;
@@ -63,7 +71,7 @@ const addBranch = ({ from, lines, name, root }: Branch): void => {
     "追加\n".repeat(lines),
   );
   git(root, "add", ".");
-  git(root, "commit", "--quiet", "--message", "feat: 足す");
+  git(root, "commit", "--quiet", "--no-verify", "--message", "feat: 足す");
 };
 
 const remoteBranches = (root: string): readonly string[] =>
@@ -148,7 +156,7 @@ describe("初めての push のときの追加行数", () => {
     addBranch({ root, name: "main", from: "hotfix-1", lines: 10 });
     git(root, "push", "origin", "main");
     git(root, "checkout", "--quiet", "-B", "sync", "phase/3");
-    git(root, "merge", "--quiet", "--no-edit", "main");
+    git(root, "merge", "--quiet", "--no-verify", "--no-edit", "main");
 
     const result = git(root, "push", "origin", "sync");
 

@@ -2,16 +2,9 @@ import type { EditorState } from "@codemirror/state";
 
 import type { Definitions } from "@analemma/markdown-parser/syntax";
 
+import type { Span } from "../../span";
 import type { DirectiveDrawing } from "../figures/directive-drawings";
 import type { Look } from "./look";
-
-/** 本文の中の範囲。 */
-export type Span = {
-  /** 範囲の始まり。 */
-  readonly from: number;
-  /** 範囲の終わり。 */
-  readonly to: number;
-};
 
 /** 見た目を作っている途中で使うもの。 */
 export type Planning = {

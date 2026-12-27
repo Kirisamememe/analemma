@@ -27,7 +27,7 @@ export const AppNumberField = (props: Props): ReactNode => {
   const value = useSelector(field.store, (state) => state.value);
   const errorMessage = useFieldError();
   const isSubmitting = useIsSubmitting();
-  const onUncommittedChange = useUncommittedInputField(field.name);
+  const uncommittedRef = useUncommittedInputField(field.name);
   const t = useTranslate();
 
   return (
@@ -43,7 +43,7 @@ export const AppNumberField = (props: Props): ReactNode => {
       label={props.label}
       name={field.name}
       onBlur={field.handleBlur}
-      onUncommittedChange={onUncommittedChange}
+      uncommittedRef={uncommittedRef}
       onChange={(next) => {
         if (!field.form.state.isSubmitting) {
           field.handleChange(Number.isNaN(next) ? null : next);

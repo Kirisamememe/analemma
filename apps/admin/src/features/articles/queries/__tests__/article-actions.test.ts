@@ -5,8 +5,8 @@ import {
   publishArticle,
   unpublishArticle,
 } from "../article-actions";
-import { loadArticles, loadDrafts } from "../articles-query";
 
+import { loadArticles, loadDrafts } from "@/queries/articles-query";
 import { createFakeApi } from "@/testing/create-fake-api";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
 

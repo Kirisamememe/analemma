@@ -1,4 +1,4 @@
-import type { ChangeEvent, ReactNode, Ref } from "react";
+import type { ChangeEvent, ReactNode } from "react";
 
 /** 複数枚の画像を選ぶチェック欄に渡す値。 */
 type Props = {
@@ -10,8 +10,6 @@ type Props = {
   name: string;
   /** 選べない理由などの補足。 */
   note?: string | false | undefined;
-  /** ページを読み込んだ後の focus の移動先。 */
-  ref?: Ref<HTMLInputElement> | undefined;
   /** 選び直したときに呼ぶ関数。 */
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
 };
@@ -22,7 +20,6 @@ export const ImageCheckbox = ({
   disabled,
   name,
   note,
-  ref,
   onChange,
 }: Props): ReactNode => (
   <span>
@@ -30,7 +27,6 @@ export const ImageCheckbox = ({
       checked={checked}
       disabled={disabled}
       name={name}
-      ref={ref}
       type="checkbox"
       onChange={onChange}
     />

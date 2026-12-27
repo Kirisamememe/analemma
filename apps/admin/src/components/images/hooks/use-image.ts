@@ -7,8 +7,8 @@ import { syncImageLists } from "@/queries/images-query";
 
 /** 画像の取得の、失敗したときの扱いと、変換中に取り直す間隔。 */
 type ImageQueryOptions = {
-  /** 更新に失敗したときも、取得済みの内容を表示するか。 */
-  readonly keepDataOnRefreshError?: boolean;
+  /** 取り直しに失敗したときも、取得済みの内容を返すか。 */
+  readonly keepsDataOnRefreshError?: boolean;
   /** 変換中の画像を取り直す間隔(ms)。 */
   readonly pollMs?: number;
 };
@@ -16,14 +16,13 @@ type ImageQueryOptions = {
 /** ID で画像を取得し、変換中の間は、変換が終わるまで取り直す。 */
 export const useImage = (
   id: string | null,
-  { keepDataOnRefreshError = false, pollMs }: ImageQueryOptions = {},
+  { keepsDataOnRefreshError = false, pollMs }: ImageQueryOptions = {},
 ) => {
   const { api } = useAppContext();
   const cache = useApiCache();
 
   const query = useApiQuery({
     key: imageQueryKey(id),
-    onRefreshError: keepDataOnRefreshError ? "keep" : "fail",
     load:
       id === null
         ? undefined
@@ -34,6 +33,7 @@ export const useImage = (
 
             return loaded;
           },
+    keepsDataOnRefreshError,
   });
 
   const converting =

@@ -77,6 +77,11 @@ describe("引用の切り替え", () => {
         scene: "<div>\nx‸\n</div>",
         expected: "> <div>\n> x‸\n> </div>",
       },
+      {
+        name: "<? で始まる HTML の1行で、その HTML の全体を引用にする",
+        scene: "<?x\na‸\n?>",
+        expected: "> <?x\n> a‸\n> ?>",
+      },
     ])("$name", ({ scene, expected }) => {
       expect(toggled(scene)).toBe(expected);
     });

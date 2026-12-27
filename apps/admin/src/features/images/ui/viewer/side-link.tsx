@@ -24,7 +24,7 @@ type Props = {
 
 /** 画像の左右に重ねる、前後の画像へのリンク。 */
 export const SideLink = ({
-  neighbor: { href, label, attach, onKeyboardNavigate, disabled },
+  neighbor: { href, label, disabled },
   onMove,
   icon,
   place,
@@ -37,33 +37,20 @@ export const SideLink = ({
       controlsVisible ? "opacity-100" : "pointer-coarse:pointer-events-none",
       place === "previous" ? "left-0" : "right-0",
     )}
-    onClickCapture={(event) => {
-      if (
-        disabled !== true &&
-        event.detail === 0 &&
-        !event.altKey &&
-        !event.ctrlKey &&
-        !event.metaKey &&
-        !event.shiftKey
-      ) {
-        onKeyboardNavigate?.();
-      }
-    }}
   >
     <Center as="span" className="h-full px-3">
       <Link
         href={href}
         variant="block"
-        ref={attach}
+        className="rounded-full focus-visible:focus-ring-inset"
         navigation={{ disabled: disabled ?? false, open: onMove }}
       >
         <HStack
           as="span"
           className={[
             "size-control rounded-full",
-            "bg-scrim/60 text-on-media outline outline-fg/20", // 暗い地の上でも画像の上でも、縁が見える
-            "transition group-hover:bg-scrim",
-            "group-focus-visible:bg-scrim group-focus-visible:outline-2 group-focus-visible:-outline-offset-2 group-focus-visible:outline-current",
+            "bg-scrim/60 text-on-media edge-outer", // 暗い地の上でも画像の上でも、縁が見える
+            "transition group-hover:bg-scrim group-focus-visible:bg-scrim",
           ]}
           gap={0}
           justify="center"

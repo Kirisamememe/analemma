@@ -7,26 +7,12 @@ import { fieldRoot } from "@analemma/ui/primitives/form-fields/field-control";
 
 import { toSelectedValue } from "./logic/selected-value";
 
-/** Select の選択肢。 */
-export type SelectOption = {
-  /** 選択肢の値。 */
-  readonly value: string;
-  /** 選択肢のラベル。 */
-  readonly label: string;
-};
-
-/** 選択肢の入力に渡す値。 */
-export type SelectInputProps = {
+/** Select の状態に渡す値。 */
+export type SelectRootProps = {
   /** フォームのキー。 */
   name?: string | undefined;
   /** アクセシブルな名前。 */
   "aria-label"?: string | undefined;
-  /** 選択肢。 */
-  options: readonly SelectOption[];
-  /** 何も選んでいないときに出す文言。 */
-  placeholder: string;
-  /** 必須でないときに足す、選ばない選択肢の文言。 */
-  noneLabel: string;
   /** 最初に選んでおく値。 */
   defaultValue?: string | undefined;
   /** 呼び出し元で管理する選択値。 */
@@ -45,9 +31,6 @@ export type SelectInputProps = {
   validationBehavior?: "aria" | "native" | undefined;
   /** 外から足すクラス名。 */
   className?: ClassName | undefined;
-};
-
-type Props = Omit<SelectInputProps, "noneLabel" | "options" | "placeholder"> & {
   /** Popover を Select の要素の内側へ描くか。 */
   containPortal?: boolean | undefined;
   /** Select を構成する部品。 */
@@ -69,7 +52,7 @@ export const SelectRoot = ({
   containPortal = false,
   className,
   children,
-}: Props): ReactNode => {
+}: SelectRootProps): ReactNode => {
   const rootRef = useRef<HTMLDivElement>(null);
   const selectedValue = value === null && !isRequired ? "" : value;
 

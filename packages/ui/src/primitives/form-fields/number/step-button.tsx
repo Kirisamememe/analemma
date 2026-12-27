@@ -6,7 +6,7 @@ import { tv } from "@analemma/ui/tv";
 const stepButton = tv({
   base: [
     "flex shrink-0 items-center justify-center",
-    "border-s px-2 outline-hidden transition-colors",
+    "border-s border-line-strong px-2 outline-hidden transition-colors",
     "is-hovered:state-hover is-focus-shown:focus-ring-inset is-disabled:text-fg-muted",
   ],
 });

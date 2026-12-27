@@ -1,12 +1,10 @@
 import type { ReactNode } from "react";
 
-import { HStack } from "@analemma/ui/layout";
-import { Button } from "@analemma/ui/primitives/button";
-import { Dialog, useToast } from "@analemma/ui/primitives/overlays";
-import { Text } from "@analemma/ui/typography";
+import { useToast } from "@analemma/ui/primitives/overlays";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
+import { ConfirmDialog } from "@/components/confirm-dialog/ui/confirm-dialog";
 import { toDeleteFailure } from "@/features/passkeys/logic/to-passkey-notice";
 import type { PasskeySummary } from "@/features/passkeys/passkey-row";
 import { deletePasskey } from "@/features/passkeys/queries/delete-passkey";
@@ -72,33 +70,17 @@ export const DeletePasskeyDialog = ({
   });
 
   return (
-    <Dialog
+    <ConfirmDialog
+      confirmLabel={t("passkeys.delete")}
+      description={t("passkeys.deleteDescription")}
       isOpen={isOpen}
       isPending={deleting.isPending}
-      onOpenChange={(open) => {
-        if (!open) {
-          close();
-        }
+      onCancel={close}
+      onConfirm={() => {
+        toast.close(FAILURE_TOAST_ID);
+        deleting.mutate();
       }}
       title={t("passkeys.deleteTitle", { name: passkey.name })}
-    >
-      <Text>{t("passkeys.deleteDescription")}</Text>
-      <HStack gap={2} justify="end">
-        <Button isDisabled={deleting.isPending} onPress={close}>
-          {t("passkeys.cancel")}
-        </Button>
-        <Button
-          pendingLabel={t("ui.pending")}
-          isPending={deleting.isPending}
-          onPress={() => {
-            toast.close(FAILURE_TOAST_ID);
-            deleting.mutate();
-          }}
-          tone="danger"
-        >
-          {t("passkeys.delete")}
-        </Button>
-      </HStack>
-    </Dialog>
+    />
   );
 };

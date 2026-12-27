@@ -12,7 +12,7 @@ type Props = {
   ref?: Ref<HTMLElement> | undefined;
 };
 
-/** 上下か左右の領域を区切る線。 */
+/** 上下か左右に並べた2つのものの間に置く線(領域の縁には `edge-*` を使う)。 */
 export const Separator = ({
   orientation = "horizontal",
   className,
@@ -20,7 +20,7 @@ export const Separator = ({
 }: Props): ReactNode => (
   <AriaSeparator
     className={merge(
-      orientation === "vertical" ? "separator-s" : "separator-t",
+      orientation === "vertical" ? "border-s" : "border-t",
       className,
     )}
     orientation={orientation}

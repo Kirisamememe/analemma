@@ -6,7 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, mock, spyOn, test } from "bun:test";
+import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import type { ReactNode } from "react";
 
 import { DraftsSection } from "../drafts-section";
@@ -14,10 +14,8 @@ import * as cards from "../ui/drafts/draft-card";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
-import {
-  ARTICLES_QUERY_KEY,
-  loadArticles,
-} from "@/features/articles/queries/articles-query";
+import { ARTICLES_QUERY_KEY } from "@/queries/article-list-keys";
+import { loadArticles } from "@/queries/articles-query";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
@@ -128,28 +126,6 @@ describe("下書きの棚での削除", () => {
     ]);
   });
 
-  test("下書きを削除すると、次のカード(末尾なら前)のリンクへ focus を移す", async () => {
-    render(<Shelf />, await setUp(createServer().routes));
-
-    await confirmDelete("冬至の夜");
-    await screen.findByText("「冬至の夜」を削除しました。");
-    await waitFor(() => {
-      expect(
-        document.activeElement ===
-          screen.getByRole("link", { name: "朝の散歩" }),
-      ).toBe(true);
-    });
-
-    await confirmDelete("朝の散歩");
-    await screen.findByText("「朝の散歩」を削除しました。");
-    await waitFor(() => {
-      expect(
-        document.activeElement ===
-          screen.getByRole("link", { name: "二台のカメラ" }),
-      ).toBe(true);
-    });
-  });
-
   test("1枚の削除を送っている間も、棚から外した後も、前と後ろに残るカードを再レンダリングしない", async () => {
     using card = spyOn(cards.DraftCard, "type");
     const { routes } = createServer();
@@ -187,17 +163,12 @@ describe("下書きの棚での削除", () => {
     expect(rendered()).toBe(others);
   });
 
-  test("最後の下書きを削除すると、棚を閉じて focus の移し先を呼び、確かめも閉じる", async () => {
-    const onLastRemoved = mock<() => void>();
-
+  test("最後の下書きを削除すると、棚も確かめも閉じる", async () => {
     const { routes } = createArticleRoutes({
       articles: [{ title: null, datetime: "2026-12-02T01:24:00Z" }],
     });
 
-    render(
-      <DraftsSection hrefOf={hrefOf} onLastRemoved={onLastRemoved} />,
-      await setUp(routes),
-    );
+    render(<DraftsSection hrefOf={hrefOf} />, await setUp(routes));
 
     await confirmDelete("無題");
     await screen.findByText("「無題」を削除しました。");
@@ -206,6 +177,5 @@ describe("下書きの棚での削除", () => {
     });
 
     expect(screen.queryByRole("heading", { name: "下書き" })).toBeNull();
-    expect(onLastRemoved).toHaveBeenCalledTimes(1);
   });
 });

@@ -9,10 +9,10 @@ const swatch = tv({
     color: {
       canvas: "bg-canvas",
       surface: "bg-surface",
-      "surface-sunken": "bg-surface-sunken",
       "surface-muted": "bg-surface-muted",
       "surface-inset": "bg-surface-inset",
       "surface-raised": "bg-surface-raised",
+      "surface-strong": "bg-surface-strong",
       fg: "bg-fg",
       "fg-muted": "bg-fg-muted",
       line: "bg-line",
@@ -22,6 +22,7 @@ const swatch = tv({
       "on-primary": "bg-on-primary",
       "danger-strong": "bg-danger-strong",
       "on-danger-strong": "bg-on-danger-strong",
+      accent: "bg-accent",
       info: "bg-info",
       success: "bg-success",
       warning: "bg-warning",
@@ -39,7 +40,7 @@ const swatch = tv({
 const panel = tv({
   base: [
     "flex min-w-0 grow flex-col gap-4",
-    "rounded-surface bg-canvas p-6 outline outline-fg/10",
+    "rounded-surface border bg-canvas p-6",
   ],
   variants: {
     scheme: { light: "scheme-light", dark: "scheme-dark" },
@@ -63,10 +64,10 @@ const GROUPS: readonly ColorGroup[] = [
     colors: [
       "canvas",
       "surface",
-      "surface-sunken",
       "surface-muted",
       "surface-inset",
       "surface-raised",
+      "surface-strong",
     ],
   },
   {
@@ -76,6 +77,10 @@ const GROUPS: readonly ColorGroup[] = [
   {
     name: "塗り",
     colors: ["primary", "on-primary", "danger-strong", "on-danger-strong"],
+  },
+  {
+    name: "強調",
+    colors: ["accent"],
   },
   {
     name: "意味",

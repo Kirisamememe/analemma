@@ -1,17 +1,14 @@
-import type { ReactNode } from "react";
-import { Group, NumberField as AriaNumberField } from "react-aria-components";
+import type { ReactNode, Ref } from "react";
+import { NumberField as AriaNumberField } from "react-aria-components";
 
 import type { ClassName } from "@analemma/ui/merge";
-import {
-  fieldControl,
-  fieldRoot,
-} from "@analemma/ui/primitives/form-fields/field-control";
+import { fieldRoot } from "@analemma/ui/primitives/form-fields/field-control";
 import { FieldDescription } from "@analemma/ui/primitives/form-fields/parts/field-description";
 import { FieldErrorMessage } from "@analemma/ui/primitives/form-fields/parts/field-error-message";
 import { FieldLabel } from "@analemma/ui/primitives/form-fields/parts/field-label";
+import type { UncommittedInputHandle } from "@analemma/ui/primitives/form-fields/parts/uncommitted-input";
 
 import { NumberInput } from "./number-input";
-import { StepButton } from "./step-button";
 
 const FORMAT_OPTIONS: Intl.NumberFormatOptions = {
   maximumSignificantDigits: 17,
@@ -48,8 +45,8 @@ export type NumberFieldProps = {
   onChange?: (value: number) => void;
   /** 入力欄から focus が外れたときに呼ぶ関数。 */
   onBlur?: () => void;
-  /** 未確定の入力の有無が変わったときに呼ぶ関数。 */
-  onUncommittedChange?: ((uncommitted: boolean) => void) | undefined;
+  /** 確定前の入力があるかを尋ねるための ref。 */
+  uncommittedRef?: Ref<UncommittedInputHandle> | undefined;
   /** 呼び出し元から渡す誤りの知らせ。 */
   errorMessage?: string | undefined;
   /** 送る前に値を確かめ、誤りの知らせを返す関数(合っていれば undefined)。 */
@@ -74,7 +71,7 @@ export const NumberField = ({
   value,
   onChange,
   onBlur,
-  onUncommittedChange,
+  uncommittedRef,
   errorMessage,
   validate,
   className,
@@ -109,19 +106,7 @@ export const NumberField = ({
       <FieldLabel optionalLabel={optionalLabel} requiredLabel={requiredLabel}>
         {label}
       </FieldLabel>
-      <Group
-        className={fieldControl({
-          className:
-            "flex h-field items-stretch overflow-hidden focus-within:focus-ring",
-        })}
-      >
-        <NumberInput
-          committed={value}
-          onUncommittedChange={onUncommittedChange}
-        />
-        <StepButton slot="decrement" />
-        <StepButton slot="increment" />
-      </Group>
+      <NumberInput committed={value} uncommittedRef={uncommittedRef} />
       {description !== undefined && (
         <FieldDescription>{description}</FieldDescription>
       )}

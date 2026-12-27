@@ -8,6 +8,7 @@ export { getBrowseNeighbors } from "@/features/images/reading/get-browse-neighbo
 export { getImage } from "@/features/images/reading/get-image";
 export { getImages } from "@/features/images/reading/get-images";
 export { listImages } from "@/features/images/reading/list-images";
+export { listTagUsage } from "@/features/images/reading/list-tag-usage";
 export { publishImage } from "@/features/images/publishing/publish-image";
 export { unpublishImage } from "@/features/images/publishing/unpublish-image";
 export { getPublishedImage } from "@/features/images/published/get-published-image";

@@ -1,4 +1,4 @@
-import { imageTagOrder } from "@/features/tags/queries/tag-order.query";
+import { imageTagOrder } from "@/features/images/queries/image-tag-order.query";
 import type { DatabaseExecutor } from "@/platform/database";
 
 /** 指定した画像の配信用の画像と、タグの一覧と同じ順のタグ。 */

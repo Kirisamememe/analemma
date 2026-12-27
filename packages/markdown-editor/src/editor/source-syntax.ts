@@ -10,8 +10,8 @@ import {
 
 import { QUOTE_BLOCK } from "@analemma/markdown-parser/syntax";
 
+import type { Span } from "../span";
 import type { StyleLook } from "../wysiwyg/looks/look";
-import type { Span } from "../wysiwyg/looks/planning";
 
 const mark = "mde-syntax-mark";
 const heading = "mde-syntax-heading";

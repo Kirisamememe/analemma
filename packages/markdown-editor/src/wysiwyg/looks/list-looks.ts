@@ -6,6 +6,7 @@ import {
   verbatimStart,
 } from "@analemma/markdown-parser/syntax";
 
+import { LITERAL_BLOCKS } from "../../editor/markdown-language";
 import { blockContext } from "../blocks/block-context";
 import { blockLayout, offsetCss } from "../blocks/block-layout";
 import type { Look } from "./look";
@@ -14,13 +15,6 @@ import { hidden, lineStarts, type Planning } from "./planning";
 const BLANKS = /[\t ]+/gv;
 const PREFIX = /^[\t >\uFEFF]*/v;
 const INITIAL = /^[\t ]*/v;
-
-const VERBATIM = new Set([
-  "FencedCode",
-  "HTMLBlock",
-  "CommentBlock",
-  "ProcessingInstructionBlock",
-]);
 
 const enclosingItem = (node: SyntaxNode | null): SyntaxNode | null => {
   for (let next = node; next !== null; next = next.parent) {
@@ -68,7 +62,7 @@ export const listLooksFor = (planning: Planning) => {
     const looks: Look[] = [];
 
     if (node.name !== "ListMark") {
-      const literal = VERBATIM.has(node.name);
+      const literal = LITERAL_BLOCKS.has(node.name);
       const base = literal ? containerIndent(node, source) : undefined;
       const extra = literal ? fenceIndent(node, source) : 0;
 

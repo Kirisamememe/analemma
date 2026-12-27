@@ -1,5 +1,6 @@
 import type { Glossary } from "./glossary";
-import { LINE_BREAK, type Prose } from "./prose";
+import { extractProse, LINE_BREAK, type Prose } from "./prose";
+import type { SourceFile } from "./source-file";
 
 /** 文の中で見つけた、使わない表記。 */
 export type GlossaryFinding = {
@@ -19,6 +20,20 @@ export type GlossarySearch = {
   readonly prose: readonly Prose[];
   /** 読んだ用語集。 */
   readonly glossary: Glossary;
+};
+
+/** ファイル1つの中から使わない表記を探すための入力。 */
+export type FileSearch = SourceFile & {
+  /** 読んだ用語集。 */
+  readonly glossary: Glossary;
+};
+
+/** ファイル1つの中から使わない表記を探した結果。 */
+export type FileSearchResult = {
+  /** 見つけた表記。 */
+  readonly findings: readonly GlossaryFinding[];
+  /** ファイルを読めなかった理由。 */
+  readonly errors: readonly string[];
 };
 
 /** 文の中の1か所。 */
@@ -131,4 +146,19 @@ export const findBannedTerms = ({
   }
 
   return [...found.values()].toSorted((left, right) => left.line - right.line);
+};
+
+/** ファイルの中身から、用語集で使わないと決めた表記を探す。 */
+export const searchFile = ({
+  glossary,
+  path,
+  text,
+}: FileSearch): FileSearchResult => {
+  if (!glossary.banned.some(({ term }) => text.includes(term))) {
+    return { findings: [], errors: [] };
+  }
+
+  const { errors, prose } = extractProse({ path, text });
+
+  return { findings: findBannedTerms({ glossary, path, prose }), errors };
 };

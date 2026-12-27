@@ -2,7 +2,13 @@ import { expect, test } from "bun:test";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { lintedFixtureCount, lintFixture } from "../fixture-lint";
+import {
+  lintedFixtureCount,
+  lintFixture,
+  lintFixturesBeforeAll,
+} from "../fixture-lint";
+
+lintFixturesBeforeAll();
 
 const fixtureFiles = readdirSync(join(import.meta.dirname, "../fixtures"), {
   recursive: true,

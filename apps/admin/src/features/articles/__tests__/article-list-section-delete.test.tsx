@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { createRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { ArticleListSection } from "../article-list-section";
 import * as rows from "../ui/row/article-row";
@@ -50,12 +50,7 @@ const createServer = () =>
   });
 
 const List = (): ReactNode => (
-  <ArticleListSection
-    allRef={createRef()}
-    hrefOf={hrefOf}
-    options={{}}
-    onChange={noop}
-  />
+  <ArticleListSection hrefOf={hrefOf} options={{}} onChange={noop} />
 );
 
 const setUp = async (routes: FakeRoutes) => {
@@ -145,27 +140,6 @@ describe("記事の一覧での削除", () => {
 
     expect(screen.getByRole("dialog")).toBeDefined();
     expect(screen.getByRole("link", { name: "冬至の夜" })).toBeDefined();
-  });
-
-  test("記事を削除すると、次の行(末尾なら前)のリンクへ focus を移す", async () => {
-    render(<List />, await setUp(createServer().routes));
-
-    await confirmDelete("書きかけの案");
-    await screen.findByText("「書きかけの案」を削除しました。");
-    await waitFor(() => {
-      expect(
-        document.activeElement === screen.getByRole("link", { name: "春の川" }),
-      ).toBe(true);
-    });
-
-    await confirmDelete("春の川");
-    await screen.findByText("「春の川」を削除しました。");
-    await waitFor(() => {
-      expect(
-        document.activeElement ===
-          screen.getByRole("link", { name: "冬至の夜" }),
-      ).toBe(true);
-    });
   });
 
   test("1行の削除を確かめている間も、送っている間も、行を外した後も、ほかの行を再レンダリングしない", async () => {

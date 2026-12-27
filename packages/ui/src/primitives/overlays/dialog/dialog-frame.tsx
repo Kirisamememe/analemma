@@ -16,8 +16,6 @@ type Props = {
   isLocked?: boolean | undefined;
   /** backdrop の押下で閉じるか。 */
   isDismissable?: boolean | undefined;
-  /** backdrop を押しても、パネルから focus を外さないか。 */
-  isFocusHeld?: boolean | undefined;
   /** パネルの最大幅。 */
   size?: "xs" | "md" | undefined;
   /** Dialog 要素の参照。 */
@@ -35,7 +33,6 @@ export const DialogFrame = ({
   descriptionId,
   isLocked = false,
   isDismissable = true,
-  isFocusHeld = false,
   size = "md",
   ref,
   children,
@@ -43,7 +40,6 @@ export const DialogFrame = ({
 }: Props): ReactNode => (
   <OverlayFrame
     isDismissable={isDismissable}
-    isFocusHeld={isFocusHeld}
     isLocked={isLocked}
     isOpen={isOpen}
     layout="scroll"

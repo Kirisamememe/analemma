@@ -6,6 +6,7 @@
     "jsx": "react-jsx",
     "allowImportingTsExtensions": true,
     "paths": {
+      "@analemma/client": ["../../packages/client/src/index.ts"],
       "@analemma/ui/*": ["../../packages/ui/src/*"],
       "@/*": ["../admin/src/*"]
     }
@@ -14,6 +15,7 @@
     "src",
     "__tests__",
     ".storybook/**/*",
+    "comparison-table",
     "../../packages/ui/src/css-variables.ts"
   ]
 }
