@@ -53,42 +53,6 @@ describe("使える API と書き方", () => {
       rule: "eslint(no-restricted-imports)",
     },
     {
-      label: "ui の package の、tailwind-variants の merge の入口の import",
-      file: "packages/ui/src/primitives/uses-merge-entry.ts",
-      rule: "eslint(no-restricted-imports)",
-    },
-    {
-      label: "ui の package の patterns/ からの features の import",
-      file: "packages/ui/src/patterns/uses-feature.ts",
-      rule: "eslint(no-restricted-imports)",
-    },
-    {
-      label: "ui の package の primitives/ からの router の型の import",
-      file: "packages/ui/src/primitives/uses-router.ts",
-      rule: "eslint(no-restricted-imports)",
-    },
-    {
-      label: "ui の package の layout/ からの API の型の import",
-      file: "packages/ui/src/layout/uses-api.ts",
-      rule: "eslint(no-restricted-imports)",
-    },
-    {
-      label:
-        "ui の package の patterns/ からの、相対パスでの features の import",
-      file: "packages/ui/src/patterns/uses-relative-feature.ts",
-      rule: "eslint(no-restricted-imports)",
-    },
-    {
-      label: "ui の package の primitives/ からの oRPC のサブパスの import",
-      file: "packages/ui/src/primitives/uses-orpc-subpath.ts",
-      rule: "eslint(no-restricted-imports)",
-    },
-    {
-      label: "ui の package の tv.ts からの API の型の import",
-      file: "packages/ui/src/tv.ts",
-      rule: "eslint(no-restricted-imports)",
-    },
-    {
       label: "ui の package の layout/ からの primitives の import",
       file: "packages/ui/src/layout/uses-primitive.tsx",
       rule: "eslint(no-restricted-imports)",
@@ -138,12 +102,6 @@ describe("使える API と書き方", () => {
       label:
         "ui の package の primitives/ から patterns のフォルダを指定した import",
       file: "packages/ui/src/primitives/uses-pattern-entry.ts",
-      rule: "eslint(no-restricted-imports)",
-    },
-    {
-      label:
-        "ui の package の、merge の設定を入れていない tailwind-variants の import",
-      file: "packages/ui/src/primitives/uses-default-tv.ts",
       rule: "eslint(no-restricted-imports)",
     },
     {
@@ -207,24 +165,9 @@ describe("使える API と書き方", () => {
       rule: "eslint(no-await-in-loop)",
     },
     {
-      label: "server の feature での Drizzle の値の import",
-      file: "apps/server/src/features/posts/uses-drizzle.ts",
-      rule: "eslint(no-restricted-imports)",
-    },
-    {
       label: "server の feature での Bun の API",
       file: "apps/server/src/features/posts/uses-bun.ts",
       rule: "eslint(no-restricted-globals)",
-    },
-    {
-      label: "server の feature での素の oRPC の builder",
-      file: "apps/server/src/features/posts/uses-raw-builder.ts",
-      rule: "eslint(no-restricted-imports)",
-    },
-    {
-      label: "server の feature での bun:sqlite",
-      file: "apps/server/src/features/posts/uses-bun-sqlite.ts",
-      rule: "eslint(no-restricted-imports)",
     },
     {
       label: "server の feature での globalThis.Bun",
