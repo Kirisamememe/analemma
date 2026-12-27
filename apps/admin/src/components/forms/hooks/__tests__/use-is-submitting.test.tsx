@@ -1,14 +1,6 @@
 import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  mock,
-  spyOn,
-  test,
-} from "bun:test";
+import { afterEach, describe, expect, mock, test } from "bun:test";
 import type { ReactNode } from "react";
 
 import { Button } from "@analemma/ui/primitives/button";
@@ -114,20 +106,7 @@ const Example = ({
 const titleInput = (): HTMLInputElement =>
   screen.getByRole<HTMLInputElement>("textbox", { name: "タイトル" });
 
-beforeEach(() => {
-  const selection = window.getSelection();
-
-  if (selection === null) {
-    throw new Error("Selection を取得できませんでした。");
-  }
-
-  spyOn(selection, "collapse").mockImplementation(() => undefined);
-});
-
-afterEach(() => {
-  cleanup();
-  mock.restore();
-});
+afterEach(cleanup);
 
 describe("送信の途中の入力欄", () => {
   test("送信の検証を待つ間に入力しようとしても値は変わらず、検証した値を onSubmit に渡すこと", async () => {
