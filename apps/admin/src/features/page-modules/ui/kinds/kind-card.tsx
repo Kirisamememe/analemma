@@ -36,7 +36,7 @@ export const KindCard = ({
         "relative block w-full px-4 pt-4 pb-2 text-start",
         "rounded-control border bg-surface shadow-control",
         "transition is-pressed:state-pressed",
-        "after:pointer-events-none after:absolute after:inset-0 after:rounded-control is-hovered:after:state-hover",
+        "after:pointer-events-none after:absolute after:-inset-px after:rounded-control is-hovered:after:state-hover",
       ]}
       onPress={onSelect}
     >
