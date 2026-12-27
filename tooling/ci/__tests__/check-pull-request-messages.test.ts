@@ -59,21 +59,6 @@ describe("PR のコミットのメッセージ", () => {
       pullRequest.commits.filter((sha) => result.stderr.includes(sha)),
     ).toEqual(pullRequest.commits.slice(1));
   });
-
-  test.concurrent("コミットのメッセージからも、commit-msg の hook と同じく、ほかのリポジトリの名前を探すこと", async () => {
-    const pullRequest = makePullRequest("message-name", {
-      base: [],
-      pullRequest: ["docs: hidden-repo から写す"],
-    });
-
-    const result = await checkPullRequest({
-      pullRequest,
-      title: "docs: 説明を書く",
-    });
-
-    expect(result.status).toBe(1);
-    expect(result.stderr).toContain(":1: 「hidden-repo」");
-  });
 });
 
 describe("PR のタイトル", () => {

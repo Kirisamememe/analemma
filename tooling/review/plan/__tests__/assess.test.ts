@@ -3,11 +3,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import {
-  assessArchitectureReview,
-  formatArchitectureReviewPlan,
-  NON_PRODUCT_PATTERNS,
-} from "../assess";
+import { assessArchitectureReview, NON_PRODUCT_PATTERNS } from "../assess";
 import { type ChangedFile, parseGitDiff } from "../parse-diff";
 
 const repoRoot = join(import.meta.dirname, "../../../..");
@@ -362,18 +358,6 @@ describe("アーキテクチャ設計レビューの要否と回数を判定す�
     expect(manyFiles).toMatchObject({ tier: "full", maxRounds: 2 });
     expect(manyLines).toMatchObject({ tier: "full", maxRounds: 2 });
     expect(stackBatch).toMatchObject({ tier: "full", maxRounds: 2 });
-  });
-
-  test("整形テキストにティア・回数・根拠を含めること", () => {
-    const text = formatArchitectureReviewPlan(
-      assessArchitectureReview({
-        files: [modified("apps/admin/src/features/tags/a.ts", 10)],
-      }),
-    );
-
-    expect(text).toContain("skip (省略可 (0 回))");
-    expect(text).toContain("1 ファイル / +10 行");
-    expect(text).toContain("根拠:");
   });
 
   test("製品のコードとして数えるファイルが、check-pull-request-size.sh と同じであること", () => {

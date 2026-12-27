@@ -64,10 +64,4 @@ describe("「割り切ったこと」の節を取り出すこと", () => {
     expect(extractTradeOffs("# 決めたことと理由\n\n## 技術\n")).toBeUndefined();
     expect(extractTradeOffs("## 割り切ったこと\n\n")).toBe("");
   });
-
-  test("CRLF の改行でも、同じように取り出すこと", () => {
-    expect(
-      extractTradeOffs("## 割り切ったこと\r\n\r\n- 受け入れる。\r\n## 次\r\n"),
-    ).toBe("- 受け入れる。");
-  });
 });

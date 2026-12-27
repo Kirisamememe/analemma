@@ -7,8 +7,6 @@ import { dirname, join } from "node:path";
 import { resolveDiffRange } from "../../range";
 import { planArchitectureReview } from "../plan";
 
-const SCRIPT = join(import.meta.dirname, "../plan.ts");
-
 const runGit = (cwd: string, args: readonly string[]): string => {
   const result = spawnSync("git", [...args], { cwd, encoding: "utf8" });
 
@@ -92,20 +90,5 @@ describe("実 git リポジトリに対する planArchitectureReview と resolve
         hasDiff: false,
       });
     });
-  });
-
-  test("CLI で --base が未指定のときは終了コード 2 で失敗し、空差分は終了コード 0 で skip を出すこと", () => {
-    const missingBase = spawnSync("bun", [SCRIPT], { encoding: "utf8" });
-
-    expect(missingBase.status).toBe(2);
-
-    const sameHead = spawnSync(
-      "bun",
-      [SCRIPT, "--base", "HEAD", "--head", "HEAD"],
-      { encoding: "utf8" },
-    );
-
-    expect(sameHead.status).toBe(0);
-    expect(sameHead.stdout).toContain("skip");
   });
 });

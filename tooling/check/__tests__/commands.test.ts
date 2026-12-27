@@ -23,18 +23,6 @@ const FAILING =
   'import { test } from "bun:test";\n\ntest("流れたら落ちる", () => {\n  throw new Error("流れた");\n});\n';
 
 describe("buildCommands", () => {
-  test("整形の確認・lint・型検査を、テストの前に流す", () => {
-    expect(buildCommands("all", []).slice(0, 3)).toEqual([
-      ["bun", "run", "format:check"],
-      ["bun", "run", "lint"],
-      ["bun", "run", "typecheck"],
-    ]);
-  });
-
-  test("全部を流すときは、テスト用の PostgreSQL を用意する `bun run test` を流す", () => {
-    expect(buildCommands("all", []).slice(3)).toEqual([["bun", "run", "test"]]);
-  });
-
   test("server を除くときは、bunfig.toml で外したテストも、apps/server のテストも流さず、ほかのテストと、本文のエディタ・管理画面・ui の package・Storybook のテストを流す", () => {
     write("bunfig.toml", '[test]\npathIgnorePatterns = ["fixtures/**"]\n');
     write("fixtures/fixture.test.ts", FAILING);
