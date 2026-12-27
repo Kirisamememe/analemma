@@ -25,7 +25,7 @@
 
 - 使用中の画像も非公開にでき、削除できる。画像が取れなくなっても、必須か任意かによらずページモジュールを公開し続ける。未入力の任意の項目は省く。
 - 中身には画像の ID を文字列で保存する。作成・書き換えでは ID の形と必須の指定だけを検査する。画像を削除した後も、管理者がその ID を残してほかの項目を編集できるようにするため。
-- 公開時の画像解決は、procedure で `readKindFields` と `pageModuleContent.parse` を1回ずつ通した定義・中身に対し、`published/content-images.ts` の `collectContentImageIds` で参照 ID を集め、`resolveContentImages` で元のオブジェクトを書き換えずに公開用の値へ置き換える。
+- 公開用の値への置き換えは、procedure で `readKindFields` と `pageModuleContent.parse` を1回ずつ通した定義・中身に対して行う。kinds の `collectContentReferences` で参照している ID を集め、画像をまとめて読み、`published/resolve-content.ts` の `resolveContent` で、元のオブジェクトを書き換えずに置き換える。
 - TODO: 公開 API の値を、取得できれば `{ available: true, image }`、非公開か、ID に対応する画像が無ければ `{ available: false }` とする形で確定する。公開サイトが代わりの表示を選べるようにし、非公開と削除は区別しない。入れ子も含めて画像の ID をまとめ、画像の公開 API と同じ形にする。
 
 ## 公開状態

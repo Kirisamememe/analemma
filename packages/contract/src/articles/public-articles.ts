@@ -15,7 +15,8 @@ import {
   articleTitle,
 } from "./article-values";
 
-const publishedArticle = z.object({
+/** 公開サイトの一覧に出す、公開している記事の概要。 */
+export const publishedArticleSummary = z.object({
   slug: articleSlug,
   title: articleTitle,
   datetime: articleDatetime,
@@ -27,6 +28,12 @@ const publishedArticle = z.object({
   summary: articleSummaryText
     .nullable()
     .describe("記事の概要。無ければ null。"),
+});
+
+/** 公開している記事の概要の型。 */
+export type PublishedArticleSummary = z.output<typeof publishedArticleSummary>;
+
+const publishedArticle = publishedArticleSummary.extend({
   body: articleBody,
   images: z
     .record(imageId, publishedImage)

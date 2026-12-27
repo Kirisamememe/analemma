@@ -1,14 +1,15 @@
-import type { ContractOutputs, FieldDefinition } from "@analemma/contract";
+import type {
+  ContractOutputs,
+  FieldDefinition,
+  PageModuleContent,
+} from "@analemma/contract";
 
 import {
   type ImageWithDelivery,
   toPublishedImageValue,
   toPublishedImagesById,
 } from "@/features/images/to-image";
-import {
-  type PageModuleContent,
-  resolveContentImages,
-} from "@/features/page-modules/published/content-images";
+import { resolveContent } from "@/features/page-modules/published/resolve-content";
 import {
   type PageModuleSummaryRow,
   isPublished,
@@ -49,27 +50,29 @@ export type ParsedPublishedPageModule = {
   readonly content: PageModuleContent;
 };
 
-/** ページモジュールが参照する公開画像の行と配信用の origin。 */
-type PageImages = {
+/** ページモジュールの項目を公開用の値に置き換えるための行と、配信用の origin。 */
+type PageMaterials = {
   /** 配信用の画像と結合した、公開している画像の行。 */
   readonly images: readonly ImageWithDelivery[];
   /** 配信用の画像の URL に使う origin。 */
   readonly origin: string;
 };
 
-/** ページモジュールの行と画像の行を、公開サイトに返す形にする。 */
+/** ページモジュールの行と、参照先の画像の行を、公開サイトに返す形にする。 */
 export const toPublishedPageModule = (
   { page, fields, content }: ParsedPublishedPageModule,
-  { images, origin }: PageImages,
+  { images, origin }: PageMaterials,
 ): PublishedPageModule => {
   const imageById = toPublishedImagesById(images, origin);
 
   return {
     ...toPublishedSummary(page),
-    content: resolveContentImages({
+    content: resolveContent({
       fields,
       content,
-      resolve: (id) => toPublishedImageValue(imageById.get(id)),
+      resolvers: {
+        image: (id) => toPublishedImageValue(imageById.get(id)),
+      },
     }),
   };
 };
