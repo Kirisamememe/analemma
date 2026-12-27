@@ -4,7 +4,7 @@ import type { AppContext } from "@/context";
 import {
   insertNewKinds,
   updateKinds,
-} from "@/features/kinds/push/queries/kinds.query";
+} from "@/features/kinds/queries/save-kinds.query";
 
 /** プリセットの種類の定義を、この server が持つ定義にそろえて DB に保存する。 */
 export const savePresetKinds = async (
