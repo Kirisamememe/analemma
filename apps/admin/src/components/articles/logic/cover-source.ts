@@ -2,7 +2,7 @@ import {
   type DeliveryImages,
   toSrcSet,
 } from "@/components/images/logic/delivery-image";
-import type { ArticleSummary } from "@/features/articles/queries/articles-query";
+import type { ArticleSummary } from "@/queries/articles-query";
 
 /** カバーの img に渡す、一番小さな画像と、幅の違う候補。 */
 export type CoverSource = {

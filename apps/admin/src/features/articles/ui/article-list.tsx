@@ -8,8 +8,8 @@ import { ArticleRow } from "./row/article-row";
 import { YearSection } from "./year-section";
 
 import { EmptyState } from "@/components/states/ui/empty-state";
-import type { ArticleSummary } from "@/features/articles/queries/articles-query";
 import { useTranslate } from "@/i18n/use-translate";
+import type { ArticleSummary } from "@/queries/articles-query";
 
 /** 記事の一覧の並び順(書いた日時か、公開した日時)。 */
 export type ArticleOrder = "written" | "published";

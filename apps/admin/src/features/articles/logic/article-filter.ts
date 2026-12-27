@@ -1,9 +1,8 @@
 import type { ArticleListStatus, TagFilter } from "@analemma/contract";
 
-import type { ArticleSummary } from "../queries/articles-query";
-
 import { normalizeStatuses } from "@/components/list-filters/logic/statuses";
 import { normalizeTagFilter } from "@/components/list-filters/logic/tag-filter";
+import type { ArticleSummary } from "@/queries/articles-query";
 
 /** 記事の一覧の並び順と、状態とタグの絞り込み。 */
 export type ArticleListOptions = Readonly<TagFilter> & {

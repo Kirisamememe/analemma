@@ -8,7 +8,6 @@ import {
   type ChangeArticleList,
   isArticleFiltered,
 } from "./logic/article-filter";
-import type { ArticleSummary } from "./queries/articles-query";
 import type { ArticleOrder } from "./ui/article-list";
 
 import {
@@ -19,6 +18,7 @@ import {
 import { ListConditions } from "@/components/list-filters/ui/list-conditions";
 import { ListOrder } from "@/components/list-filters/ui/list-order";
 import { useTranslate } from "@/i18n/use-translate";
+import type { ArticleSummary } from "@/queries/articles-query";
 
 const NO_STATUSES: readonly ArticleListStatus[] = [];
 

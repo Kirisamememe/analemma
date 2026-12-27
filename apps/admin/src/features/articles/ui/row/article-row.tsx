@@ -10,13 +10,13 @@ import {
 import { Text } from "@analemma/ui/typography";
 
 import { splitPinnedTags } from "../logic/pinned-tags";
-import { ArticleCover } from "./article-cover";
 import { ArticleDate } from "./article-date";
 import { ArticleTags } from "./article-tags";
 
+import { ArticleCover } from "@/components/articles/ui/article-cover";
 import { useToggleArticlePublication } from "@/features/articles/hooks/use-toggle-article-publication";
-import type { ArticleSummary } from "@/features/articles/queries/articles-query";
 import { useTranslate } from "@/i18n/use-translate";
+import type { ArticleSummary } from "@/queries/articles-query";
 
 type Props = {
   /** 行に出す記事。 */
@@ -90,7 +90,11 @@ const ArticleRowContent = ({
       ) : (
         <ArticleDate datetime={datetime} />
       )}
-      <ArticleCover cover={article.cover} title={title} />
+      <ArticleCover
+        className="hidden h-12 w-16 @sm:flex"
+        cover={article.cover}
+        title={title}
+      />
       <VStack
         className={["grow", "@sm:flex-row @sm:items-center @sm:gap-4"]}
         gap={1}

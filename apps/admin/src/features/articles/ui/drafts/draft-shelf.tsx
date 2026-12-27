@@ -6,8 +6,8 @@ import { merge } from "@analemma/ui/merge";
 import { ListHeading } from "../list-heading";
 import { DraftCard } from "./draft-card";
 
-import type { DraftSummary } from "@/features/articles/queries/articles-query";
 import { useTranslate } from "@/i18n/use-translate";
+import type { DraftSummary } from "@/queries/articles-query";
 
 const gridClassNames = {
   one: "",

@@ -1,7 +1,7 @@
 import type { ApiClient, ApiOutputs } from "@/api/api-types";
-import { waitForLeavingSaves } from "@/features/articles/queries/leaving-saves";
+import { waitForLeavingSaves } from "@/queries/leaving-saves";
 
-/** 記事の一覧に出す、公開中か非公開の記事。 */
+/** 公開中か非公開の記事。 */
 export type ArticleSummary =
   ApiOutputs["admin"]["articles"]["list"]["articles"][number];
 

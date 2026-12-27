@@ -9,11 +9,8 @@ import * as sections from "../year-section";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
-import {
-  type ArticleSummary,
-  loadArticles,
-} from "@/features/articles/queries/articles-query";
 import { ARTICLES_QUERY_KEY } from "@/queries/article-list-keys";
+import { type ArticleSummary, loadArticles } from "@/queries/articles-query";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";

@@ -10,15 +10,15 @@ import {
 } from "@analemma/ui/primitives/overlays";
 import { Heading, Text } from "@analemma/ui/typography";
 
-import { CoverImage } from "../cover-image";
-import { coverSourceOf } from "../logic/cover-source";
 import { splitPinnedTags } from "../logic/pinned-tags";
 import { PinnedTag } from "../pinned-tag";
 
+import { coverSourceOf } from "@/components/articles/logic/cover-source";
+import { CoverImage } from "@/components/articles/ui/cover-image";
 import { useSaveDraftUnpublished } from "@/features/articles/hooks/use-save-draft-unpublished";
-import type { DraftSummary } from "@/features/articles/queries/articles-query";
 import { formatMonthDayTime } from "@/i18n/format-date-time";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
+import type { DraftSummary } from "@/queries/articles-query";
 
 type Props = {
   /** 出す下書き。 */

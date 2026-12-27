@@ -13,14 +13,11 @@ import { ListOrder } from "@/components/list-filters/ui/list-order";
 import { DeleteArticleDialog } from "@/features/articles/delete-article-dialog";
 import type { ArticleDeletion } from "@/features/articles/hooks/use-delete-article";
 import {
-  type ArticleSummary,
-  loadArticles,
-} from "@/features/articles/queries/articles-query";
-import {
   ArticleList,
   type ArticleOrder,
 } from "@/features/articles/ui/article-list";
 import { ARTICLES_QUERY_KEY } from "@/queries/article-list-keys";
+import { type ArticleSummary, loadArticles } from "@/queries/articles-query";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import {
