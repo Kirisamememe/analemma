@@ -1,7 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
 
-import { useCopyText } from "@/features/deploy-tokens/issue/hooks/use-copy-text";
+import { useCopyText } from "@/components/clipboard/hooks/use-copy-text";
 
 afterEach(cleanup);
 

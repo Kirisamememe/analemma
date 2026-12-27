@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { copyText } from "@/features/deploy-tokens/issue/copy-text";
+import { copyText } from "@/components/clipboard/logic/copy-text";
 
 describe("copyText", () => {
   test("クリップボードに書けたら Copied を返す", async () => {

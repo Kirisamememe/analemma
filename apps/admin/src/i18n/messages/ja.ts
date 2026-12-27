@@ -118,6 +118,11 @@ export const ja = {
   "pageModuleEditor.updatedAt": "最終更新日時",
   "pageModuleEditor.createdAt": "作成日時",
   "pageModuleEditor.chooseAgainShort": "選び直す",
+  "pageModuleEditor.fetchCode": "公開サイトでの呼び出し",
+  "pageModuleEditor.copyCode": "コードをコピー",
+  "pageModuleEditor.codeCopied": "コードをクリップボードにコピーしました。",
+  "pageModuleEditor.codeCopyFailed":
+    "コピーできませんでした。コードを選んで、手でコピーしてください。",
   "pageModuleEditor.metadata": "メタデータ",
   "pageModuleEditor.kindFields": "{{kind}}のフィールド",
   "pageModuleEditor.kindOf": "種類:{{kind}}",

@@ -3,7 +3,7 @@ import { useState } from "react";
 import {
   type CopyTextResult,
   copyText,
-} from "@/features/deploy-tokens/issue/copy-text";
+} from "@/components/clipboard/logic/copy-text";
 
 const COPIED_SHOWN_MS = 2000;
 
@@ -13,7 +13,7 @@ export const useCopyText = (text: string) => {
 
   return {
     result: result?._tag,
-    copy: async (): Promise<void> => {
+    copy: async (): Promise<CopyTextResult["_tag"]> => {
       const next = await copyText(
         (value) => navigator.clipboard.writeText(value),
         text,
@@ -26,6 +26,8 @@ export const useCopyText = (text: string) => {
           setResult((current) => (current === next ? undefined : current)); // 押し直した後の結果は消さない
         }, COPIED_SHOWN_MS);
       }
+
+      return next._tag;
     },
   };
 };

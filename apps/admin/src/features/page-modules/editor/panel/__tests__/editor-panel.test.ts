@@ -1,6 +1,6 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, expect, spyOn, test } from "bun:test";
 
 import { articleList } from "@analemma/contract";
 
@@ -61,4 +61,37 @@ test("作成の画面では日時を出さず、公開できず、種類を選�
   await waitFor(() => {
     expect(history.location.search).toBe("");
   });
+});
+
+test("取得のコードは入力中の slug に合わせて替わり、そのままコピーできる", async () => {
+  using write = spyOn(navigator.clipboard, "writeText").mockResolvedValue(
+    undefined,
+  );
+
+  const info = await edit();
+
+  await userEvent.type(screen.getByRole("textbox", { name: "slug" }), "-2");
+
+  const code = 'pageModules.get(profile, "about-2")';
+
+  expect(info.getByText(code)).toBeDefined();
+  await userEvent.click(info.getByRole("button", { name: "コードをコピー" }));
+  expect(write.mock.calls).toEqual([[code]]);
+  expect(
+    await info.findByText("コードをクリップボードにコピーしました。"),
+  ).toBeDefined();
+});
+
+test("コピーできなければ、手でコピーするように知らせる", async () => {
+  using write = spyOn(navigator.clipboard, "writeText").mockRejectedValue(
+    new DOMException("denied", "NotAllowedError"),
+  );
+
+  const info = await edit();
+
+  await userEvent.click(info.getByRole("button", { name: "コードをコピー" }));
+  expect(
+    await screen.findByText(/コードを選んで、手でコピーしてください/v),
+  ).toBeDefined();
+  expect(write).toHaveBeenCalled();
 });
