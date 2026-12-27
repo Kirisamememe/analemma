@@ -6,11 +6,13 @@ import { z } from "zod";
 import {
   contract,
   type PageModuleContent,
+  type PublishedArticleSummary,
   type PublishedImageValue,
 } from "@analemma/contract";
 
 import { defineKind } from "../../kinds/define-kind";
 import {
+  articleCollection,
   boolean,
   optional,
   text,
@@ -152,6 +154,36 @@ describe("公開しているページモジュールを引く", () => {
     }).pageModules.get(kind, "about");
 
     expect(page?.content.photo).toEqual({ available: false });
+  });
+
+  test("記事コレクションを記事の概要の並びとして返し、項目を消した定義を送った後の古い定義では空の並びとして読めること", async () => {
+    const kind = defineKind({
+      name: "about",
+      label: "自己紹介",
+      fields: { notes: articleCollection({ label: "手記" }) },
+    });
+
+    const notes: PublishedArticleSummary[] = [
+      {
+        slug: "winter-walk",
+        title: "冬の散歩",
+        datetime: "2026-01-01T00:00:00.000Z",
+        cover: { available: false },
+        summary: null,
+      },
+    ];
+
+    const page = await clientFor({ notes }).pageModules.get(kind, "about");
+
+    const old = await clientFor({
+      notes: crypto.randomUUID(),
+    }).pageModules.get(kind, "about");
+
+    expect(page?.content.notes).toEqual(notes);
+    expect(old?.content.notes).toEqual([]);
+    expectTypeOf(page?.content.notes).toEqualTypeOf<
+      PublishedArticleSummary[] | undefined
+    >();
   });
 
   test("値の無い真偽値の項目は、項目の既定値を入れて返すこと", async () => {

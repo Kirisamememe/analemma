@@ -1,6 +1,7 @@
 import type {
   FieldDefinition,
   PageModuleContent,
+  PublishedArticleSummary,
   PublishedImageValue,
 } from "@analemma/contract";
 
@@ -12,6 +13,8 @@ type ContentValue = PageModuleContent[string];
 export type ContentResolvers = {
   /** 画像の ID を、取得できたかを判別できる値にする。 */
   readonly image: (id: string) => PublishedImageValue;
+  /** タグの ID を、そのタグで集めた記事の概要の並びにする。 */
+  readonly articleCollection: (tagId: string) => PublishedArticleSummary[];
 };
 
 /** 中身の置き換えの入力。 */
@@ -36,6 +39,7 @@ const resolveFieldValue = (
 ): ContentValue => {
   switch (field.type) {
     case "image":
+    case "articleCollection":
       return typeof value === "string"
         ? resolvers[field.type](value.toLowerCase())
         : value;
@@ -66,7 +70,7 @@ const resolveFieldValue = (
   }
 };
 
-/** 元のオブジェクトを変えずに、画像の項目を公開用の値へ置き換えた新しいオブジェクトを返す。 */
+/** 元のオブジェクトを変えずに、画像と記事コレクションの項目を公開用の値へ置き換えた新しいオブジェクトを返す。 */
 export const resolveContent = ({
   fields,
   content,
