@@ -25,7 +25,7 @@ import { useTranslate } from "@/i18n/use-translate";
 
 type Kind = ApiOutputs["admin"]["kinds"]["list"]["kinds"][number];
 
-const QUERY_KEYS = [KINDS_QUERY_KEY];
+const QUERY_KEYS = [KINDS_QUERY_KEY, PAGE_MODULES_QUERY_KEY];
 
 /** 種類を選ぶ欄に渡す値。 */
 type Props = {
@@ -79,7 +79,7 @@ export const KindPicker = ({ onSelect }: Props): ReactNode => {
 
   return (
     <VStack gap={4}>
-      <RefreshFailureNotice keys={QUERY_KEYS} />
+      {query._tag === "Loaded" && <RefreshFailureNotice keys={QUERY_KEYS} />}
       <QueryContent
         failedTitle={t("pageModuleEditor.kindsLoadFailed")}
         level={2}
