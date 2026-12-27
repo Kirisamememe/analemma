@@ -449,8 +449,8 @@
 @custom-variant is-required (&[data-required]);
 @custom-variant is-readonly (&[data-readonly]);
 @custom-variant is-pending (&[data-pending]);
-/* ラベルに「変更あり」を添えた欄の中。誤りの枠より弱くする */
-@custom-variant is-changed (:where(:has(> label [data-changed])) &);
+/* ラベルに「変更あり」を添えた欄の中。ラベルは、日付と選択では span になる。誤りの枠より弱くする */
+@custom-variant is-changed (:where(:has(> * > [data-changed])) &);
 @custom-variant is-invalid (&[data-invalid], &[aria-invalid="true"]);
 @custom-variant is-disabled (&[data-disabled]);
 
