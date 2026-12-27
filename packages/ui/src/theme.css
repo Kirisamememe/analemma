@@ -315,6 +315,14 @@
   }
 }
 
+@utility edge-none {
+  box-shadow: none;
+
+  @media (forced-colors: active) {
+    border-width: 0;
+  }
+}
+
 @utility trim-cap-height {
   text-box: trim-both cap alphabetic;
 }

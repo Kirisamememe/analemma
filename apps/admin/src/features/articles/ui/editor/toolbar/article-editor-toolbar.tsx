@@ -31,7 +31,7 @@ export const ArticleEditorToolbar = ({
     <HStack
       className={[
         "relative ms-auto min-w-fit shrink-0 self-stretch edge-l ps-2",
-        "@sm:flex-1 @sm:border-0 @sm:ps-0 @sm:shadow-none",
+        "@sm:flex-1 @sm:edge-none @sm:ps-0",
       ]}
       gap={1}
       wrap={false}

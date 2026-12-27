@@ -80,6 +80,17 @@ const violations = (source: string, file: string): string[] => {
         return;
       }
 
+      if (
+        owner === "edge-none" &&
+        rule instanceof AtRule &&
+        rule.name === "media" &&
+        rule.params === "(forced-colors: active)" &&
+        decl.prop === "border-width" &&
+        decl.value === "0"
+      ) {
+        return;
+      }
+
       const side = EDGE_SIDES[owner ?? ""];
 
       if (

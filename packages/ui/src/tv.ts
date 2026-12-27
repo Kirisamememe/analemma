@@ -76,8 +76,12 @@ const MERGE_CONFIG: TWMergeConfig = {
       duration: [{ duration: ["fast", "normal"] }],
       translate: ["state-pressed"],
       "focus-ring": ["focus-ring", "focus-ring-inset", "focus-ring-current"],
-      "edge-side": ["edge-t", "edge-b", "edge-l", "edge-r"],
+      "edge-side": ["edge-t", "edge-b", "edge-l", "edge-r", "edge-none"],
       "color-scheme": ["scheme-dark", "scheme-light", "scheme-inverse"],
+    },
+    conflictingClassGroups: {
+      "edge-side": ["shadow"],
+      shadow: ["edge-side"],
     },
   },
 };
