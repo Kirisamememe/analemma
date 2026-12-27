@@ -6,6 +6,7 @@ import {
   type DateTimeFieldProps,
 } from "@analemma/ui/primitives/form-fields";
 
+import { useChangedLabel } from "./changed-fields/hooks/use-changed-label";
 import { useFieldContext } from "./hooks/use-field-context";
 import { useFieldError } from "./hooks/use-field-error";
 import { useIsSubmitting } from "./hooks/use-is-submitting";
@@ -24,6 +25,7 @@ type Props = Pick<
 /** TanStack Form につないだ、分まで選ぶ日時の入力欄。 */
 export const AppDateTimeField = (props: Props): ReactNode => {
   const field = useFieldContext<string | null>();
+  const changedLabel = useChangedLabel(field.name);
   const value = useSelector(field.store, (state) => state.value);
   const errorMessage = useFieldError();
   const isSubmitting = useIsSubmitting();
@@ -35,6 +37,7 @@ export const AppDateTimeField = (props: Props): ReactNode => {
       description={props.description}
       isDisabled={props.isDisabled}
       isReadOnly={isSubmitting || props.isReadOnly === true}
+      changedLabel={changedLabel}
       optionalLabel={props.isRequired === true ? undefined : t("ui.optional")}
       requiredLabel={props.isRequired === true ? t("ui.required") : undefined}
       incompleteMessage={t("ui.dateTimeField.incomplete")}

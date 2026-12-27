@@ -13,11 +13,7 @@ type Props = {
 
 /** 保存した値から変えたことを示すラベル。 */
 export const ChangedBadge = ({ children, className }: Props): ReactNode => (
-  <span
-    aria-hidden="true"
-    className={merge("flex shrink-0", className)}
-    data-changed=""
-  >
+  <span aria-hidden="true" className={merge("flex shrink-0", className)}>
     <Badge tone="success" variant="soft">
       {children}
     </Badge>

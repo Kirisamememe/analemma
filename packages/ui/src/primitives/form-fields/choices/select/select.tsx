@@ -13,6 +13,7 @@ export type SelectProps = Omit<
   | "aria-label"
   | "children"
   | "containPortal"
+  | "isChanged"
   | "isInvalid"
   | "isRequired"
   | "name"
@@ -56,6 +57,7 @@ export const Select = ({
 }: SelectProps): ReactNode => (
   <SelectRoot
     className={className}
+    isChanged={changedLabel !== undefined}
     isInvalid={errorMessage === undefined ? undefined : true}
     name={name}
     defaultValue={defaultValue}

@@ -50,3 +50,5 @@ export const Invalid: Story = {
   ],
   args: { defaultValue: -1.25 },
 };
+
+export const Changed: Story = { args: { changedLabel: "変更あり" } };

@@ -95,3 +95,5 @@ export const Invalid: Story = {
     errorMessage: "日時を確認してください",
   },
 };
+
+export const Changed: Story = { args: { changedLabel: "変更あり" } };

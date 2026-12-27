@@ -74,6 +74,7 @@ export const TextArea = ({
   className,
 }: TextAreaProps): ReactNode => {
   const fieldState = {
+    ...(changedLabel === undefined ? {} : { "data-changed": true }),
     ...(errorMessage === undefined ? {} : { isInvalid: true }),
     ...(validationBehavior === undefined ? {} : { validationBehavior }),
     ...(value === undefined ? {} : { value }),

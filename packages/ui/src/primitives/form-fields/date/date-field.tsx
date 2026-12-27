@@ -89,6 +89,7 @@ export const DateField = ({
   const behavior = draft.incomplete ? "native" : validationBehavior;
 
   const fieldState = {
+    ...(changedLabel === undefined ? {} : { "data-changed": true }),
     ...(message === undefined ? {} : { isInvalid: true }),
     ...(behavior === undefined ? {} : { validationBehavior: behavior }),
     ...(date === undefined ? {} : { value: date }),
