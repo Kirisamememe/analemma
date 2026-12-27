@@ -107,6 +107,7 @@ TanStack Router の、ファイルから route を作る仕組み(`routeTree.gen
 - 生成するファイルは、整形・lint・用語集の検査から外す設定が要り、生成し忘れると型が古いまま残る。
 - ファイルの名前に `__root.tsx`・`$id.tsx`・`_layout.tsx` のような形を求めるので、kebab-case の検査とぶつかり、route が増えると1つのフォルダに10件を超えて並ぶ。
 - route の型(`Link` の `to` など)は、コードで組んでも同じように付く。型を登録する `declare module` の `interface Register` は、宣言のマージでしか書けないので、`consistent-type-definitions` を、そのファイルで外している(ルールを外すファイルの一覧)。
+- 一覧の URL の search は、記事と画像で同じ形なので、タグ・一致条件・状態を1つの関数(`src/routes/logic/list-search.ts` の `readListSearch`)で読む。一覧ごとに違う状態の定義は引数で受け取り、並び順は一覧の側で読む。絞り込みの部品(`src/components/list-filters/`)は、URL を持たない画像を選ぶ Dialog でも使うので、URL の読み方を入れない。
 
 ## code splitting はしない
 
