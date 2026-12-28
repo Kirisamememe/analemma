@@ -23,11 +23,11 @@ export const NarrowPanel = ({
   children,
 }: Props): ReactNode => (
   <Popover
-    className="px-6"
+    className="w-info-popover px-6"
     isOpen={isOpen}
     label={label}
     onOpenChange={onOpenChange}
-    panelClassName="w-info-popover"
+    panelClassName="w-auto"
     placement="bottom end"
     trigger={
       <Button aria-label={label} className="@md:hidden" icon="info" size="sm" />
