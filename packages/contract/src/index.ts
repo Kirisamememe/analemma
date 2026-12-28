@@ -19,6 +19,7 @@ import { deployKinds } from "./kinds/deploy-kinds";
 import { deployTokens } from "./kinds/deploy-tokens";
 import { pageModules } from "./page-modules/admin-page-modules";
 import { publicPageModules } from "./page-modules/public-page-modules";
+import { publishedValues } from "./published-page/admin-published-values";
 import { tags } from "./tags/admin-tags";
 
 export {
@@ -127,6 +128,16 @@ export {
   text,
   url,
 } from "./define-kind/fields";
+export {
+  type ContentReferences,
+  collectContentReferences,
+} from "./published-page/content-references";
+export {
+  type ContentResolvers,
+  type ResolvedContent,
+  type ResolvedValue,
+  resolveContent,
+} from "./published-page/resolve-content";
 export { articleList } from "./presets/article-list";
 export { presetKinds } from "./presets/preset-kinds";
 export {
@@ -146,7 +157,7 @@ export const contract = {
     articles,
     deployTokens,
     dropbox,
-    pageModules,
+    pageModules: { ...pageModules, publishedValues },
     images,
     kinds,
     passkeys,

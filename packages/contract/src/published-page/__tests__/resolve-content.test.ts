@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
-import { readKindFields } from "@/features/kinds/read-kind-fields";
-import { resolveContent } from "@/features/published-page/resolve-content";
+import { fieldDefinitions } from "../../kinds/field-definition";
+import { resolveContent } from "../resolve-content";
 
 test("元のオブジェクトや配列を書き換えずに、画像と記事コレクションの項目だけを置き換えること", () => {
   const id = "0195a000-0000-7000-8000-000000000001";
@@ -16,8 +16,8 @@ test("元のオブジェクトや配列を書き換えずに、画像と記事�
 
   const asked: string[] = [];
 
-  const resolved = resolveContent({
-    fields: readKindFields([
+  const resolved = resolveContent<Record<"available", boolean> | string[]>({
+    fields: fieldDefinitions.parse([
       { type: "image", key: "cover", label: "表紙" },
       { type: "text", key: "note", label: "メモ" },
       {

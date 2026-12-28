@@ -35,7 +35,7 @@
   - 日付は `YYYY-MM-DD`。数値は有限の数。
   - repeat に並べられる要素は100件まで(`REPEAT_MAX_ITEMS`)。ページモジュールの repeat は、数件を並べる使い方を前提にする。上限が無いと、1つの中身が参照する画像の数と、公開サイトへ返す応答の大きさに限りが無くなる(ユーザーが決めた)。
 - 定義から中身のスキーマを作る関数(`toContentSchema`)は contract に置く。画像と記事コレクションの項目は、server が保存時に ID の形を、公開サイトの client が取得時に公開 API の返した値を検査する。ほかの項目では server と client が同じ値の規則を使う。
-- 中身が参照している画像とタグの ID は、`content-references.ts` の `collectContentReferences` で集める。定義に沿って中身をたどる処理を kinds に置くと、ページモジュールの feature を import せずに、ほかの feature からも使える。定義から消えた項目に残る値は、参照に数えない。
+- 中身が参照している画像とタグの ID は、contract の `collectContentReferences` で集める。定義から消えた項目に残る値は、参照に数えない。
 - 再帰する項目の定義(グループと繰り返し)は、zod の推論が循環するので、`FieldDefinition` の型を書き、スキーマをその型で注釈する。スキーマが型と食い違えば、型検査で落ちる。
 
 ## 定義を受け取る(`push/`)

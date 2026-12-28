@@ -1,4 +1,5 @@
-import type { FieldDefinition, PageModuleContent } from "@analemma/contract";
+import type { FieldDefinition } from "../kinds/field-definition";
+import type { PageModuleContent } from "../page-modules/page-module-values";
 
 type ContentValue = PageModuleContent[string];
 

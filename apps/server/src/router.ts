@@ -77,6 +77,7 @@ import {
 } from "@/features/page-modules";
 import {
   getPublishedPageModule,
+  getPublishedValues,
   listPublishedPageModules,
 } from "@/features/published-page";
 import {
@@ -127,6 +128,7 @@ export const router = implement(contract)
       pageModules: {
         list: listPageModules,
         get: getPageModule,
+        publishedValues: getPublishedValues,
         create: createPageModule,
         update: updatePageModule,
         publish: publishPageModule,

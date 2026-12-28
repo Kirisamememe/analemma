@@ -35,6 +35,11 @@
 - `defineKind`・`group`・`repeat` は、渡された項目のオブジェクトの写しを取ってから、定義とスキーマを作る。渡したオブジェクトを後から書き換えると、CMS に送った定義と、公開サイトの中身のスキーマが食い違うため(Codex のレビューで見つかった)。symbol のキーの項目は、定義に入らないので断る。
 - 項目の順は、`fields` のオブジェクトに書いた順にする。CMS には配列で送る(jsonb がキーの順を保たないため。server の kinds の `DECISIONS.md`)。
 
+## 中身を公開用の値に置き換える関数(`published-page/`)
+
+- 中身が指す ID を集める `collectContentReferences` と、ID を置き換える `resolveContent` は、server と管理画面の両方が使うので contract に置く。どちらも定義と中身だけを読む純粋な関数で、置き換える値は呼び出し元が渡す。別々に書くと、項目の型を足したときに、管理画面が見せる形と公開 API の形が食い違う。
+- `page-modules/` に入れず、隣のフォルダにする。公開用の値の contract は記事の概要の形(`articles/`)を読み、記事の概要はページモジュールの slug(`page-modules/`)を読むので、同じフォルダにすると依存が循環する。
+
 ## プリセットの種類(`presets/`)
 
 - よく使う種類の定義を、`defineKind` で作った値として置く。server は `presetKinds` の定義を DB に保存し、公開サイトは client から `articleList` などを import して、中身の型と検査に使う。1つの値を両方が読むので、CMS のフォームと公開サイトの型が食い違わない(`docs/design/content-model.md` の「プリセットの種類」)。

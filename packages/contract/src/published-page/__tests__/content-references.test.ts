@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
-import { collectContentReferences } from "@/features/kinds/content-references";
-import { readKindFields } from "@/features/kinds/read-kind-fields";
+import { fieldDefinitions } from "../../kinds/field-definition";
+import { collectContentReferences } from "../content-references";
 
 const FIRST = "0195a000-0000-7000-8000-000000000001";
 const SECOND = "0195a000-0000-7000-8000-000000000002";
@@ -12,7 +12,7 @@ const nested = [
   { type: "articleCollection", key: "notes", label: "手記", optional: true },
 ] as const;
 
-const fields = readKindFields([
+const fields = fieldDefinitions.parse([
   { type: "text", key: "note", label: "メモ" },
   ...nested,
   {
