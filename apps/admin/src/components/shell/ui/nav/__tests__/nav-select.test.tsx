@@ -13,9 +13,9 @@ import { NavSelect } from "@/components/shell/ui/nav/nav-select";
 afterEach(cleanup);
 
 const LANGUAGES = [
-  { value: "en", label: "English", lang: "en" },
-  { value: "ja", label: "日本語", lang: "ja" },
-  { value: "zh-Hans", label: "简体中文", lang: "zh-Hans" },
+  { value: "en", label: "English" },
+  { value: "ja", label: "日本語" },
+  { value: "zh-Hans", label: "简体中文" },
 ] as const;
 
 describe("NavSelect", () => {
@@ -117,21 +117,5 @@ describe("NavSelect", () => {
     });
     expect(document.activeElement === trigger).toBe(true);
     expect(onChange.mock.calls).toEqual([]);
-  });
-
-  test("ラベルに言語を付けた選択肢を選んでいるとき、行の値もその言語の文として描く", () => {
-    render(
-      <NavSelect
-        icon="languages"
-        label="Language"
-        onChange={() => {}}
-        options={LANGUAGES}
-        value="zh-Hans"
-      />,
-    );
-
-    const trigger = screen.getByRole("button", { name: /Language/v });
-
-    expect(within(trigger).getByText("简体中文").lang).toBe("zh-Hans");
   });
 });

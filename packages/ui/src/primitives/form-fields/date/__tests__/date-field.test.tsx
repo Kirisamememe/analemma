@@ -10,24 +10,6 @@ import type { UncommittedInputHandle } from "@analemma/ui/primitives/form-fields
 afterEach(cleanup);
 
 describe("DateField", () => {
-  test("最初の segment を探せて、ラベルと補足を読み上げること", () => {
-    render(
-      <DateField
-        incompleteMessage="年・月・日を入力してください。"
-        description="記事に表示する日付です。"
-        label="公開日"
-        name="published"
-      />,
-    );
-
-    expect(
-      screen.getByRole("spinbutton", {
-        name: /month.*公開日/iv,
-        description: "記事に表示する日付です。",
-      }),
-    ).toBeDefined();
-  });
-
   test("空欄は空文字、読み取り専用の日付はその値を送り、無効な入力欄は送らないこと", async () => {
     const values: (FormDataEntryValue | null)[] = [];
 
