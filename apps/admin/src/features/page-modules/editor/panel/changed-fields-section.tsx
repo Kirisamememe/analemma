@@ -29,7 +29,14 @@ const showField = (name: string): void => {
 
   const heading = typeof headingId === "string" ? elementOf(headingId) : null; // 長い repeat でも見出しが見えるようにする
 
-  (heading ?? anchor)?.scrollIntoView({ block: "center" });
+  const reducesMotion = globalThis.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+
+  (heading ?? anchor)?.scrollIntoView({
+    behavior: reducesMotion ? "instant" : "smooth",
+    block: "center",
+  });
   [...(anchor?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])]
     .find((element) => isFocusable(element))
     ?.focus({ preventScroll: true });

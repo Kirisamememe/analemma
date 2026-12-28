@@ -89,7 +89,9 @@ test("変えたフィールドの名前を押すと、その欄を画面の真�
   using scroll = spyOn(Element.prototype, "scrollIntoView");
 
   await press("行 2 / 本文");
-  expect(scroll.mock.calls).toEqual([[{ block: "center" }]]);
+  expect(scroll.mock.calls).toEqual([
+    [{ behavior: "smooth", block: "center" }],
+  ]);
   expect(scroll.mock.contexts[0]).toHaveProperty(
     "textContent",
     "本文必須変更あり1,000文字まで",
@@ -104,7 +106,9 @@ test("repeat の名前を押すと、見出しを画面の真ん中に見せる"
   using scroll = spyOn(Element.prototype, "scrollIntoView");
 
   await press("行");
-  expect(scroll.mock.calls).toEqual([[{ block: "center" }]]);
+  expect(scroll.mock.calls).toEqual([
+    [{ behavior: "smooth", block: "center" }],
+  ]);
   expect(scroll.mock.contexts[0]).toHaveProperty("textContent", "行");
 });
 
