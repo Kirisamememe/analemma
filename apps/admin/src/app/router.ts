@@ -264,11 +264,13 @@ const normalizePathname = (pathname: string): string =>
 const screenOf = ({
   pathname,
   search,
-}: Pick<ParsedLocation, "pathname" | "search">): string =>
-  JSON.stringify([
-    normalizePathname(pathname),
-    "kind" in search ? search.kind : undefined, // 種類を選ぶ画面と、選んだ後の作成の画面は、パスが同じ
-  ]);
+}: Pick<ParsedLocation, "pathname" | "search">): string => {
+  const path = normalizePathname(pathname);
+
+  return path === "/page-modules/new" && "kind" in search
+    ? `${path}?kind=${String(search.kind)}` // 種類を選ぶ画面と、選んだ後の作成の画面は、パスが同じ
+    : path;
+};
 
 const inImages = (pathname: string): boolean =>
   pathname === "/images" || pathname.startsWith("/images/");

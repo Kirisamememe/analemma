@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { DiffBox, DiffRow } from "@analemma/ui/patterns/diff";
+import { InsetFrame } from "@analemma/ui/layout";
+import { DiffRow } from "@analemma/ui/patterns/diff";
 
 import type { RepeatItemChange } from "../logic/repeat-changes";
 
@@ -42,12 +43,12 @@ export const RepeatDiff = ({ label, items }: Props): ReactNode => {
   };
 
   return (
-    <DiffBox>
+    <InsetFrame>
       {items.map((item) => (
         <DiffRow key={item.id} kind={KINDS[item._tag]}>
           {describe(item)}
         </DiffRow>
       ))}
-    </DiffBox>
+    </InsetFrame>
   );
 };

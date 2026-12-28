@@ -20,7 +20,7 @@ type LinePair = {
 
 const MAX_EDITS = 1000; // 長い1行の書き直しで、比べるのに時間をかけすぎない
 const MIN_SIMILARITY = 0.35;
-const segmenter = new Intl.Segmenter("ja", { granularity: "grapheme" });
+const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
 const toCharacters = (text: string): string[] =>
   Array.from(segmenter.segment(text), ({ segment }) => segment);

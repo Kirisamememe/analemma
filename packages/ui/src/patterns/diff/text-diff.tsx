@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
+import { InsetFrame } from "@analemma/ui/layout";
 import type { ClassName } from "@analemma/ui/merge";
 
-import { DiffBox } from "./diff-box";
 import { DiffRow } from "./diff-row";
 import { type DiffLine, diffText, type TextPair } from "./logic/diff-text";
 
@@ -65,12 +65,12 @@ export const TextDiff = ({
   };
 
   return (
-    <DiffBox className={className}>
+    <InsetFrame className={className}>
       {diffText({ before, after }).map((line) => (
         <DiffRow key={line.position} kind={KINDS[line._tag]}>
           {draw(line)}
         </DiffRow>
       ))}
-    </DiffBox>
+    </InsetFrame>
   );
 };
