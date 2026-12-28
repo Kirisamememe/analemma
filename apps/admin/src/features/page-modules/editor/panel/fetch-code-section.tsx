@@ -17,10 +17,16 @@ type Props = {
   kind: string;
   /** 入力中の slug。 */
   slug: string;
+  /** コードの下に出す、受け取る結果。 */
+  children: ReactNode;
 };
 
 /** 公開サイトでこのページモジュールを取得するコードと、コピーの操作。 */
-export const FetchCodeSection = ({ kind, slug }: Props): ReactNode => {
+export const FetchCodeSection = ({
+  kind,
+  slug,
+  children,
+}: Props): ReactNode => {
   const t = useTranslate();
   const toast = useToast();
   const code = toFetchCode({ kind, slug });
@@ -46,7 +52,9 @@ export const FetchCodeSection = ({ kind, slug }: Props): ReactNode => {
         onCopy={() => {
           void copyCode();
         }}
-      />
+      >
+        {children}
+      </CodeBox>
     </PanelSection>
   );
 };

@@ -12,7 +12,7 @@ import { useTranslate } from "@/i18n/use-translate";
 type Editor = ReturnType<typeof useEditorForm>;
 
 /** フォームの欄の並びに渡す値。 */
-type Props = Pick<Editor, "form" | "fields" | "check" | "changed"> & {
+type Props = Pick<Editor, "form" | "base" | "check" | "changed"> & {
   /** 種類のラベル。 */
   kindLabel: string;
   /** 先頭の入力欄の要素を受け取る ref callback。 */
@@ -24,7 +24,7 @@ type Props = Pick<Editor, "form" | "fields" | "check" | "changed"> & {
 /** どの種類にもあるメタデータの欄と、種類の定義のフィールドを、見出しで分けて並べる。 */
 export const EditorFields = ({
   form,
-  fields,
+  base: { fields },
   check,
   changed,
   kindLabel,

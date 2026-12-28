@@ -17,7 +17,7 @@ type Editor = ReturnType<typeof useEditorForm>;
 type Props = Pick<
   Editor,
   | "form"
-  | "fields"
+  | "base"
   | "root"
   | "serverErrors"
   | "uncommittedInputs"
@@ -32,7 +32,7 @@ type Props = Pick<
 
 const EditorFormBodyContent = ({
   form,
-  fields,
+  base,
   root,
   serverErrors,
   uncommittedInputs,
@@ -68,6 +68,7 @@ const EditorFormBodyContent = ({
               actions={
                 !isWide && (
                   <PanelPopover
+                    base={base}
                     changes={changes}
                     form={form}
                     pageProps={pageProps}
@@ -84,6 +85,7 @@ const EditorFormBodyContent = ({
           panel={
             isWide && (
               <EditorPanel
+                base={base}
                 changes={changes}
                 form={form}
                 pageProps={pageProps}
@@ -98,7 +100,7 @@ const EditorFormBodyContent = ({
           >
             <EditorFields
               form={form}
-              fields={fields}
+              base={base}
               check={check}
               changed={changed}
               kindLabel={pageProps.kind.label}

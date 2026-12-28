@@ -11,6 +11,7 @@ import type {
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
+import { createPublishedValuesRoute } from "@/testing/fake-routes/published-values";
 import { SAMPLE_IMAGES } from "@/testing/sample-images";
 
 // --------------------
@@ -147,6 +148,7 @@ const PAGE = {
 
 const signedIn = {
   ...library.routes,
+  ...createPublishedValuesRoute({ images: library.images() }),
   "admin/session/get": () => ({
     output: { expiresAt: "2026-03-02T09:00:00Z" },
   }),
@@ -213,7 +215,11 @@ const imageArgs = (coverId?: string, optional = false) => ({
       pageModules: [{ ...PAGE, content }],
     });
 
-    return { ...library.routes, ...server.routes };
+    return {
+      ...library.routes,
+      ...server.routes,
+      ...createPublishedValuesRoute({ images: library.images() }),
+    };
   },
 });
 

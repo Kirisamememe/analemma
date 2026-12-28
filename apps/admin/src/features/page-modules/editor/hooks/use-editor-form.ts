@@ -28,6 +28,7 @@ import {
   useUncommittedInputStore,
 } from "@/components/forms";
 import { PAGE_MODULES_QUERY_KEY } from "@/features/page-modules/queries/page-modules-query";
+import { PUBLISHED_VALUES_QUERY_KEY } from "@/features/page-modules/queries/published-values-query";
 import { useTranslate } from "@/i18n/use-translate";
 
 const SCHEMAS = { slug: pageModuleSlug, title: pageModuleTitle };
@@ -44,9 +45,11 @@ export const useEditorForm = ({
   const { refresh, replace } = useApiCache();
   const root = useRef<HTMLDivElement>(null);
 
-  const [{ values: initial, ...base }] = useState(() =>
-    createEditorValues(kind.fields, page),
-  );
+  const [{ initial, base }] = useState(() => {
+    const { values, ...rest } = createEditorValues(kind.fields, page);
+
+    return { initial: values, base: rest };
+  });
 
   const saved = useSavedValues(initial);
   const toast = useToast();
@@ -95,6 +98,7 @@ export const useEditorForm = ({
         }
 
         await refresh(PAGE_MODULES_QUERY_KEY);
+        await refresh(PUBLISHED_VALUES_QUERY_KEY); // slug を変えると、記事の載っている一覧も変わる
 
         return;
       }
@@ -183,7 +187,7 @@ export const useEditorForm = ({
 
   return {
     form,
-    fields: base.fields,
+    base,
     serverErrors,
     uncommittedInputs,
     review,

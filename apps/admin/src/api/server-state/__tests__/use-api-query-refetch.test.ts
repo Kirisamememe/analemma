@@ -53,3 +53,32 @@ test("取得済みのデータを取り直して同じ内容が届いても、�
   expect(loads).toBe(2);
   expect(renders).toBe(rendered);
 });
+
+test("前のデータを残すと決めた取得では、キーが変わっても、新しいデータが届くまで前のデータを返す", async () => {
+  const next = Promise.withResolvers<string>();
+  const responses = { first: Promise.resolve("1"), second: next.promise };
+
+  const { result, rerender } = renderHook(
+    ({ id }: Record<"id", keyof typeof responses>) =>
+      useApiQuery({
+        key: [...KEY, id],
+        load: () => responses[id],
+        keepsPreviousData: true,
+      }),
+    {
+      initialProps: { id: "first" },
+      wrapper: withQueryClient(new QueryClient()),
+    },
+  );
+
+  await waitFor(() => {
+    expect(result.current).toEqual({ _tag: "Loaded", data: "1" });
+  });
+  rerender({ id: "second" });
+  expect(result.current).toEqual({ _tag: "Loaded", data: "1" });
+
+  next.resolve("2");
+  await waitFor(() => {
+    expect(result.current).toEqual({ _tag: "Loaded", data: "2" });
+  });
+});

@@ -13,7 +13,7 @@ export type { PageModuleEditorProps } from "./page-module-editor-props";
 export const PageModuleEditor = (props: PageModuleEditorProps): ReactNode => {
   const {
     form,
-    fields,
+    base,
     root,
     serverErrors,
     uncommittedInputs,
@@ -28,7 +28,7 @@ export const PageModuleEditor = (props: PageModuleEditorProps): ReactNode => {
   const body = (
     <EditorFormBody
       form={form}
-      fields={fields}
+      base={base}
       root={root}
       serverErrors={serverErrors}
       uncommittedInputs={uncommittedInputs}
