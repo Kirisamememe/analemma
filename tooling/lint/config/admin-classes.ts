@@ -352,14 +352,6 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
     },
   },
   {
-    files: ["**/packages/ui/src/primitives/**"],
-    rules: {
-      "better-tailwindcss/no-restricted-classes": restrictClasses(
-        uiClassRestrictions(`${UI_SOURCE}primitives/`),
-      ),
-    },
-  },
-  {
     files: [`**/${IMAGE_VIEWER}**`],
     rules: {
       "better-tailwindcss/no-restricted-classes": restrictClasses(
