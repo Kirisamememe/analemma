@@ -23,7 +23,7 @@ const modal = tv({
       "modal-title-animation",
     ],
     title: "wrap-anywhere text-fg",
-    close: "h-lh shrink-0",
+    close: "flex h-lh shrink-0 items-center",
     content: "flex shrink-0 flex-col gap-4",
   },
 });
@@ -85,7 +85,7 @@ export const Modal = ({
           <div className={close()}>
             <Button
               aria-label={closeLabel}
-              className="h-full min-h-0 place-content-center"
+              className="h-7"
               icon="x"
               iconWeight="bold"
               isDisabled={isPending}
