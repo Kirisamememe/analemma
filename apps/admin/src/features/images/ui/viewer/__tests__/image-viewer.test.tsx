@@ -11,16 +11,13 @@ const IMAGES = [
   { width: 2560, height: 1707, url: "/media/a/2560.avif" },
 ];
 
-type ViewerOptions = Partial<
-  Pick<Parameters<typeof ImageViewer>[0], "images" | "next">
->;
+type ViewerOptions = Partial<Pick<Parameters<typeof ImageViewer>[0], "images">>;
 
-const viewer = ({ images = IMAGES, next }: ViewerOptions) => (
+const viewer = ({ images = IMAGES }: ViewerOptions) => (
   <ImageViewer
     alt="山並み"
     images={images}
     missing="表示用の画像がまだありません"
-    next={next}
     onSwipe={() => undefined}
   >
     情報
@@ -28,17 +25,6 @@ const viewer = ({ images = IMAGES, next }: ViewerOptions) => (
 );
 
 describe("ImageViewer", () => {
-  test("前後の画像は、渡したときだけリンクを置く", () => {
-    renderWithI18n(
-      viewer({
-        next: { href: "/", label: "次の画像" },
-      }),
-    );
-
-    expect(screen.getByRole("link", { name: "次の画像" })).toBeDefined();
-    expect(screen.queryByRole("link", { name: "前の画像" })).toBeNull();
-  });
-
   test("配信に失敗した画像から別の画像に移ると、新しい画像を読み込む", () => {
     const { rerender } = renderWithI18n(viewer({}));
     fireEvent.error(screen.getByAltText("山並み"));

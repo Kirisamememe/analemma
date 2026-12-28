@@ -7,10 +7,9 @@ import { DraftShelfLoading } from "./ui/drafts/draft-shelf-loading";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
-import { ErrorState } from "@/components/states/ui/error-state";
 import { useTranslate } from "@/i18n/use-translate";
-import { DRAFTS_QUERY_KEY } from "@/queries/article-list-keys";
-import { type DraftSummary, loadDrafts } from "@/queries/articles-query";
+import { ALL_ARTICLES_KEY } from "@/queries/article-list-keys";
+import { type DraftSummary, loadAllArticles } from "@/queries/articles-query";
 import { loadTags, type Tag, tagsQueryKey } from "@/queries/tags-query";
 
 const NO_DRAFTS: readonly DraftSummary[] = [];
@@ -29,9 +28,9 @@ export const DraftsSection = ({ hrefOf }: Props): ReactNode => {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [openCount, setOpenCount] = useState(0); // Dialog の key。前の記事の送信の状態を持ち越さない
 
-  const drafts = useApiQuery({
-    key: DRAFTS_QUERY_KEY,
-    load: () => loadDrafts(api),
+  const lists = useApiQuery({
+    key: ALL_ARTICLES_KEY,
+    load: () => loadAllArticles(api),
   });
 
   const tags = useApiQuery({ key: tagsQueryKey(), load: () => loadTags(api) });
@@ -41,7 +40,7 @@ export const DraftsSection = ({ hrefOf }: Props): ReactNode => {
     tagList.filter(({ pinned }) => pinned).map(({ id }) => id),
   );
 
-  const rows = drafts._tag === "Loaded" ? drafts.data.drafts : NO_DRAFTS;
+  const rows = lists._tag === "Loaded" ? lists.data.drafts : NO_DRAFTS;
 
   const askDelete = ({ id, title }: DraftSummary) => {
     setDeletion({
@@ -55,18 +54,7 @@ export const DraftsSection = ({ hrefOf }: Props): ReactNode => {
 
   return (
     <>
-      {drafts._tag === "Loading" && (
-        <DraftShelfLoading label={t("ui.loading")} />
-      )}
-      {drafts._tag === "Failed" && (
-        <ErrorState
-          isRetrying={drafts.isRetrying}
-          layout="inline"
-          level={2}
-          title={t("articles.draftsLoadFailed")}
-          onRetry={drafts.retry}
-        />
-      )}
+      {lists._tag === "Loading" && <DraftShelfLoading />}
       {rows.length > 0 && (
         <DraftShelf
           drafts={rows}

@@ -12,8 +12,8 @@ import { useCreateNewArticle } from "../use-create-new-article";
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { loadArticle } from "@/features/articles/queries/article-query";
-import { DRAFTS_QUERY_KEY } from "@/queries/article-list-keys";
-import { loadDrafts } from "@/queries/articles-query";
+import { ALL_ARTICLES_KEY } from "@/queries/article-list-keys";
+import { loadAllArticles } from "@/queries/articles-query";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
@@ -26,8 +26,8 @@ const useHarness = (opened: string[]) => {
   const { api } = useAppContext();
 
   const drafts = useApiQuery({
-    key: DRAFTS_QUERY_KEY,
-    load: () => loadDrafts(api),
+    key: ALL_ARTICLES_KEY,
+    load: () => loadAllArticles(api),
   });
 
   const creating = useCreateNewArticle({

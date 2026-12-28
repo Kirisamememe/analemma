@@ -9,10 +9,10 @@ import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { openLocalDatabase } from "@/local-store/local-database";
 import {
-  ARTICLES_QUERY_KEY,
-  DRAFTS_QUERY_KEY,
+  ALL_ARTICLES_KEY,
+  LISTED_ARTICLES_KEY,
 } from "@/queries/article-list-keys";
-import { loadArticles, loadDrafts } from "@/queries/articles-query";
+import { loadAllArticles } from "@/queries/articles-query";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
@@ -32,14 +32,9 @@ const noop = () => undefined;
 const useHarness = ({ id, status, isOpen = true, onClose = noop }: Target) => {
   const { api } = useAppContext();
 
-  const drafts = useApiQuery({
-    key: DRAFTS_QUERY_KEY,
-    load: () => loadDrafts(api),
-  });
-
-  const articles = useApiQuery({
-    key: ARTICLES_QUERY_KEY,
-    load: () => loadArticles(api),
+  const lists = useApiQuery({
+    key: ALL_ARTICLES_KEY,
+    load: () => loadAllArticles(api),
   });
 
   const deleting = useDeleteArticle({
@@ -49,8 +44,8 @@ const useHarness = ({ id, status, isOpen = true, onClose = noop }: Target) => {
   });
 
   return {
-    drafts: drafts._tag === "Loaded" ? drafts.data.drafts : undefined,
-    articles: articles._tag === "Loaded" ? articles.data.articles : undefined,
+    drafts: lists._tag === "Loaded" ? lists.data.drafts : undefined,
+    articles: lists._tag === "Loaded" ? lists.data.articles : undefined,
     deleting,
   };
 };
@@ -97,6 +92,7 @@ const setUp = async (routes: FakeRoutes) => {
 
   return {
     calls: app.calls,
+    queryClient: app.queryClient,
     backups: localDatabase.table({
       name: "articleBackups",
       schema: z.object({ id: z.string() }),
@@ -107,7 +103,7 @@ const setUp = async (routes: FakeRoutes) => {
 };
 
 const listCalls = (calls: readonly string[]) =>
-  calls.filter((path) => /list|drafts/v.test(path)).toSorted();
+  calls.filter((path) => path === "admin/articles/list");
 
 describe("useDeleteArticle", () => {
   test("記事を削除したら、取り直さずに記事の一覧のキャッシュから対象だけを外し、残りの参照を保つ", async () => {
@@ -121,10 +117,25 @@ describe("useDeleteArticle", () => {
     });
 
     expect(result.current.articles?.[0]).toBe(first);
-    expect(listCalls(calls)).toEqual([
-      "admin/articles/drafts",
-      "admin/articles/list",
-    ]);
+    expect(listCalls(calls)).toEqual(["admin/articles/list"]);
+  });
+
+  test("記事を削除したら、残してある、下書きを除いた一覧からも外す", async () => {
+    const { queryClient, result, remove } = await setUp(createServer().routes);
+    const [first, target] = result.current.articles ?? [];
+    const articles = [first, target];
+
+    queryClient.setQueryData(LISTED_ARTICLES_KEY, { articles, drafts: [] });
+    remove({ id: target?.id ?? "", status: "published" });
+
+    await waitFor(() => {
+      expect(result.current.articles).toHaveLength(1);
+    });
+
+    expect(queryClient.getQueryData(LISTED_ARTICLES_KEY)).toEqual({
+      articles: [first],
+      drafts: [],
+    });
   });
 
   test("下書きを削除したら、取り直さずに下書きのキャッシュから対象だけを外し、残りの参照を保つ", async () => {
@@ -138,10 +149,7 @@ describe("useDeleteArticle", () => {
     });
 
     expect(result.current.drafts?.[0]).toBe(other);
-    expect(listCalls(calls)).toEqual([
-      "admin/articles/drafts",
-      "admin/articles/list",
-    ]);
+    expect(listCalls(calls)).toEqual(["admin/articles/list"]);
   });
 
   test("確かめを開いていない間に届いた削除は送らない", async () => {
@@ -170,7 +178,7 @@ describe("useDeleteArticle", () => {
     expect(await backups.load(otherId)).toMatchObject({ _tag: "Found" });
   });
 
-  test("もう無い記事のときは、確かめを閉じ、載っている一覧だけを取り直す", async () => {
+  test("もう無い記事のときは、確かめを閉じ、一覧を取り直す", async () => {
     const { routes } = createServer();
     const { calls, result, remove } = await setUp(routes);
     const onClose = mock<() => void>();
@@ -185,7 +193,6 @@ describe("useDeleteArticle", () => {
 
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(listCalls(calls)).toEqual([
-      "admin/articles/drafts",
       "admin/articles/list",
       "admin/articles/list",
     ]);

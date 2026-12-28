@@ -156,7 +156,7 @@ test("記事のタグは固定タグを先に、普通のタグは記事での�
 
   expect((await articles.get({ id: first.id })).tags).toEqual(expectedOrder);
 
-  const listedDraft = (await articles.drafts()).drafts.find(
+  const listedDraft = (await articles.list({})).drafts.find(
     ({ id }) => id === first.id,
   );
 
@@ -179,7 +179,7 @@ test("記事のタグは固定タグを先に、普通のタグは記事での�
 
   expect(published.tags).toEqual(expectedOrder);
 
-  const listed = (await articles.list()).articles.find(
+  const listed = (await articles.list({})).articles.find(
     ({ id }) => id === first.id,
   );
 

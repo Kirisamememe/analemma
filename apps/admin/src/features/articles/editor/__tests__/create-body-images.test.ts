@@ -6,26 +6,24 @@ import type { StoredImage } from "@/features/articles/body-images/logic/body-ima
 import type { BodyImageMap } from "@/features/articles/editor/logic/body-editor";
 import { BODY_IMAGE_STATES as STATES } from "@/testing/body-editor/body-image-states";
 
+const DELIVERY = [{ width: 1280, height: 853, url: "/media/a/1280.avif" }];
+
 const id = (suffix: string): string =>
   `019b0000-0000-7000-8000-00000000000${suffix}`;
 
 const stored = (
   imageId: string,
-  status: StoredImage["status"] = "published",
+  deliveryImages: StoredImage["deliveryImages"] = DELIVERY,
 ): StoredImage => ({
   id: imageId,
   alt: null,
-  status,
-  deliveryImages: status === "published" ? DELIVERY : [],
+  deliveryImages,
 });
-
-const DELIVERY = [{ width: 1280, height: 853, url: "/media/a/1280.avif" }];
 
 const DRAWN = { src: "/media/a/1280.avif", width: 1280, height: 853, alt: "" };
 
 /** 読んだ ID の並びと、知らせた一覧を残す、作り物の読み取り。 */
-const setUp = (initial: readonly StoredImage[]) => {
-  let library = initial;
+const setUp = (library: readonly StoredImage[]) => {
   const loads: (readonly string[])[] = [];
   const changes: BodyImageMap[] = [];
   const state = { isFailing: false };
@@ -46,7 +44,6 @@ const setUp = (initial: readonly StoredImage[]) => {
       return library.filter((image) => lower.has(image.id));
     },
     states: STATES,
-    pollMs: 5,
     onChange: (next) => {
       changes.push(next);
     },
@@ -58,22 +55,7 @@ const setUp = (initial: readonly StoredImage[]) => {
     await Bun.sleep(0);
   };
 
-  return {
-    images,
-    loads,
-    changes,
-    state,
-    settle,
-    /** server の画像を入れ替える。 */
-    replace: (next: readonly StoredImage[]) => {
-      library = next;
-    },
-    /** 次の取り直しが始まるのを待ち、答える。 */
-    poll: async (): Promise<void> => {
-      await Bun.sleep(10);
-      await settle();
-    },
-  };
+  return { images, loads, changes, state, settle };
 };
 
 describe("createBodyImages", () => {
@@ -100,10 +82,8 @@ describe("createBodyImages", () => {
     expect([images.current()]).toEqual(changes);
   });
 
-  test("無い画像と変換できなかった画像は、それぞれの絵にし、どちらも読み直さない", async () => {
-    const { images, loads, changes, settle } = setUp([
-      stored(id("a"), "unreadable"),
-    ]);
+  test("無い画像も配信用の画像が無い画像も、同じ絵にし、どちらも読み直さない", async () => {
+    const { images, loads, changes, settle } = setUp([stored(id("a"), [])]);
 
     images.request(id("a"));
     images.request(id("c"));
@@ -115,7 +95,7 @@ describe("createBodyImages", () => {
     expect(loads).toHaveLength(1);
     expect(changes).toEqual([
       new Map([
-        [id("a"), STATES.failed],
+        [id("a"), STATES.missing],
         [id("c"), STATES.missing],
       ]),
     ]);
@@ -175,18 +155,11 @@ describe("createBodyImages", () => {
     const { images, loads, changes, settle } = setUp([]);
 
     images.put(stored(id("a")));
-    images.put(stored(id("b"), "processing"));
     images.request(id("a"));
-    images.request(id("b"));
     await settle();
 
     expect(loads).toEqual([]);
-    expect(changes.at(-1)).toEqual(
-      new Map([
-        [id("a"), DRAWN],
-        [id("b"), STATES.converting],
-      ]),
-    );
+    expect(changes).toEqual([new Map([[id("a"), DRAWN]])]);
   });
 
   test("読めなかった ID は、次に受け取ったときに読み直す", async () => {
@@ -204,84 +177,5 @@ describe("createBodyImages", () => {
 
     expect(loads).toEqual([[id("a")], [id("a")]]);
     expect(changes).toEqual([new Map([[id("a"), DRAWN]])]);
-  });
-});
-
-describe("変換中の画像の取り直し", () => {
-  const CONVERTING = [
-    stored(id("a"), "processing"),
-    stored(id("b"), "processing"),
-  ];
-
-  const start = async () => {
-    const tools = setUp(CONVERTING);
-
-    tools.images.watch();
-    tools.images.request(id("a"));
-    tools.images.request(id("b"));
-    await tools.settle();
-
-    return tools;
-  };
-
-  test("変換中の間は知らせず、終えた画像だけを差し替え、すべて終わったら取り直しを止める", async () => {
-    const { changes, loads, poll, replace } = await start();
-
-    expect(changes).toHaveLength(1);
-
-    await poll();
-    expect(loads).toHaveLength(2);
-    expect(changes).toHaveLength(1);
-
-    replace([stored(id("a")), stored(id("b"), "processing")]);
-    await poll();
-    expect(changes.at(-1)).toEqual(
-      new Map([
-        [id("a"), DRAWN],
-        [id("b"), STATES.converting],
-      ]),
-    );
-
-    replace([stored(id("a")), stored(id("b"), "interrupted")]);
-    await poll();
-    expect(loads.at(-1)).toEqual([id("b")]);
-    expect(changes.at(-1)?.get(id("b"))).toBe(STATES.failed);
-
-    const finished = loads.length;
-
-    await poll();
-    expect(loads).toHaveLength(finished);
-  });
-
-  test("取り直せなくても変換中のまま続け、消えていたら無い画像の絵にする", async () => {
-    const { changes, poll, replace, state } = await start();
-
-    state.isFailing = true;
-    await poll();
-    expect(changes).toHaveLength(1);
-
-    state.isFailing = false;
-    replace([stored(id("b"), "processing")]);
-    await poll();
-    expect(changes.at(-1)?.get(id("a"))).toBe(STATES.missing);
-  });
-
-  test("止めると取り直さず、待っていた答えも使わず、また始めると続ける", async () => {
-    const { changes, images, loads, poll, replace, settle } = await start();
-
-    await Bun.sleep(10);
-    expect(loads).toHaveLength(2);
-
-    replace([stored(id("a")), stored(id("b"))]);
-    images.unwatch();
-    await settle();
-    await poll();
-
-    expect(loads).toHaveLength(2);
-    expect(changes).toHaveLength(1);
-
-    images.watch();
-    await poll();
-    expect(changes.at(-1)?.get(id("a"))).toEqual(DRAWN);
   });
 });

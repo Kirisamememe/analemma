@@ -17,7 +17,7 @@ const { routes } = createArticleRoutes({
 
 test("本文を含む記事を server から読む", async () => {
   const { api, calls } = createFakeApi(routes);
-  const { drafts } = await api.admin.articles.drafts();
+  const { drafts } = await api.admin.articles.list({});
   const [draft] = drafts;
 
   if (draft === undefined) throw new Error("下書きがありません");
@@ -28,7 +28,7 @@ test("本文を含む記事を server から読む", async () => {
     _tag: "Succeeded",
     data: { id: draft.id, title: "冬の朝", body: "# 冬の朝\n\n外に出た。" },
   });
-  expect(calls).toEqual(["admin/articles/drafts", "admin/articles/get"]);
+  expect(calls).toEqual(["admin/articles/list", "admin/articles/get"]);
 });
 
 test("消えた記事は、NOT_FOUND の結果にする", async () => {

@@ -41,7 +41,7 @@ describe("下書きの一覧", () => {
     await using server = await createTestClient({ clock });
     const { articles, tags } = server.client.admin;
 
-    expect(await catchErrorCode(articles.drafts())).toBe("UNAUTHORIZED");
+    expect(await catchErrorCode(articles.list({}))).toBe("UNAUTHORIZED");
     await signInAsAdmin(server);
 
     const note = await tags.create({ name: "メモ" });
@@ -122,7 +122,7 @@ describe("下書きの一覧", () => {
       body: "更新後の本文",
     });
 
-    const { drafts } = await articles.drafts();
+    const { drafts } = await articles.list({});
 
     const sameExpected = [sameUpdatedA.id, sameUpdatedB.id]
       .toSorted()
@@ -152,5 +152,31 @@ describe("下書きの一覧", () => {
     const itemOlder = drafts.find(({ id }) => id === older.id);
     expect(itemOlder?.opening).toBe("");
     expect(itemOlder?.cover).toBeNull();
+  });
+
+  test("excludesDrafts を渡すと、公開中と非公開の記事は返し、下書きは返さないこと", async () => {
+    await using server = await createTestClient();
+    const { articles } = server.client.admin;
+    await signInAsAdmin(server);
+
+    const draft = await articles.create(articleInput({ slug: "draft" }));
+
+    const published = await articles.create(
+      articleInput({ slug: "published" }),
+    );
+
+    const hidden = await articles.create(articleInput({ slug: "unpublished" }));
+    await articles.publish({ id: published.id });
+    await articles.unpublish({ id: hidden.id });
+
+    const all = await articles.list({});
+    const listed = await articles.list({ excludesDrafts: true });
+
+    expect(all.drafts.map(({ id }) => id)).toEqual([draft.id]);
+    expect(listed.drafts).toEqual([]);
+    expect(listed.articles).toEqual(all.articles);
+    expect(listed.articles.map(({ id }) => id).toSorted()).toEqual(
+      [published.id, hidden.id].toSorted(),
+    );
   });
 });

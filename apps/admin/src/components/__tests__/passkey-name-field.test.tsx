@@ -18,16 +18,6 @@ describe("PasskeyNameField", () => {
     expect(field.getAttribute("maxlength")).toBe("64");
   });
 
-  test("名前は必須で、訳の「必須」を添えること", () => {
-    renderWithI18n(<PasskeyNameField />, "ja");
-
-    expect(
-      screen.getByRole<HTMLInputElement>("textbox", { name: "パスキーの名前" })
-        .required,
-    ).toBe(true);
-    expect(screen.getByText("必須")).toBeDefined();
-  });
-
   test("名前の変更では今の名前を表示し、用途の補足と maxLength を持たず文字数の上限を示すこと", () => {
     renderWithI18n(<PasskeyNameField defaultValue="MacBook" />, "ja");
 

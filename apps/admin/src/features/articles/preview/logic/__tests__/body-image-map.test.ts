@@ -9,8 +9,6 @@ const picture = (src: string) => ({ src, width: 3, height: 2, alt: src });
 const STATES: BodyImageStates = {
   missing: picture("missing"),
   loading: picture("loading"),
-  converting: picture("converting"),
-  failed: picture("failed"),
 };
 
 const ID = "019b0000-0000-7000-8000-00000000000a";
@@ -26,7 +24,6 @@ describe("toBodyImageMap", () => {
         {
           id: ID,
           alt: null,
-          status: "unpublished",
           deliveryImages: [{ width: 640, height: 320, url: "/media/a.avif" }],
         },
       ],
@@ -51,18 +48,5 @@ describe("toBodyImageMap", () => {
       [ID, STATES.loading],
       ["foo", STATES.missing],
     ]);
-  });
-
-  test("変換中と変換できなかった画像は、それぞれの絵にする", () => {
-    const images = toBodyImageMap({
-      ids: [ID, GONE],
-      loaded: [
-        { id: ID, alt: null, status: "processing", deliveryImages: [] },
-        { id: GONE, alt: null, status: "unreadable", deliveryImages: [] },
-      ],
-      states: STATES,
-    });
-
-    expect([...images.values()]).toEqual([STATES.converting, STATES.failed]);
   });
 });

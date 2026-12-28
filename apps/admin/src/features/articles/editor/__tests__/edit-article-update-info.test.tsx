@@ -4,7 +4,7 @@ import { afterEach, expect, mock, spyOn, test } from "bun:test";
 
 import { EditArticleSection } from "../edit-article-section";
 
-import * as displays from "@/features/articles/ui/editor/hooks/use-is-displayed";
+import * as displays from "@/components/shell/ui/hooks/use-is-displayed";
 import { findBodyEditor } from "@/testing/body-editor/find-body-editor";
 import { CLOSED_PREVIEW } from "@/testing/closed-preview";
 import { createTestApp } from "@/testing/create-test-app";
@@ -46,7 +46,7 @@ const setUp = async () => {
   });
 
   const { api } = app.router.options.context;
-  const { articles } = await api.admin.articles.list();
+  const { articles } = await api.admin.articles.list({});
   const id = articles[0]?.id ?? "";
 
   await app.router.load();

@@ -167,33 +167,28 @@ describe("画像一覧の枚数", () => {
     });
   });
 
-  test("非公開を除くと、一覧・前後移動・総枚数・タグ無し・状態ごとの枚数のすべてから外れ、変換中と変換失敗は残ること", async () => {
+  test("公開中に限ると、非公開・変換中・変換失敗の画像が、一覧・前後移動・総枚数・タグ無し・状態ごとの枚数のすべてから外れること", async () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);
     const { images } = server.client.admin;
-    const { noDate, oldest, sameOlder } = await seedLibrary(server);
-    const scope = { excludesUnpublished: true };
+    const { oldest } = await seedLibrary(server);
+    const scope = { publishedOnly: true };
 
     const listed = (await images.list(scope)).images.map(({ id }) => id);
 
-    expect(listed).toHaveLength(4);
-    expect(listed).not.toContain(noDate);
+    expect(listed).toEqual([oldest]);
     expect(
       (await images.list({ ...scope, statuses: ["unpublished"] })).images,
     ).toEqual([]);
     expect(
       await images.browseNeighbors({ ...scope, order: "taken", id: oldest }),
-    ).toEqual({ previous: sameOlder, next: null });
+    ).toEqual({ previous: null, next: null });
     expect(await images.counts(scope)).toEqual({
-      total: 4,
+      total: 1,
       untagged: 0,
-      any: 4,
-      all: 4,
-      byStatus: [
-        { status: "published", count: 1 },
-        { status: "processing", count: 1 },
-        { status: "failed", count: 2 },
-      ],
+      any: 1,
+      all: 1,
+      byStatus: [{ status: "published", count: 1 }],
     });
   });
 

@@ -44,3 +44,11 @@ export const ReadOnly: Story = {
 export const Invalid: Story = {
   args: { errorMessage: "この名前は使えません" },
 };
+
+export const Changed: Story = {
+  args: { changedLabel: "変更あり", defaultValue: "MacBook Air" },
+};
+
+export const ChangedInvalid: Story = {
+  args: { changedLabel: "変更あり", errorMessage: "この名前は使えません" },
+};

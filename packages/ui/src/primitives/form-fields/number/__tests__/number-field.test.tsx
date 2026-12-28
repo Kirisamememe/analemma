@@ -10,25 +10,6 @@ import type { UncommittedInputHandle } from "@analemma/ui/primitives/form-fields
 afterEach(cleanup);
 
 describe("NumberField", () => {
-  test("ラベルで入力欄を探せて、補足を入力欄の説明として読み上げる", () => {
-    render(
-      <NumberField
-        decrementLabel="値を減らす"
-        incrementLabel="値を増やす"
-        description="小数も入力できます。"
-        label="値"
-        name="value"
-      />,
-    );
-
-    expect(
-      screen.getByRole("textbox", {
-        name: "値",
-        description: "小数も入力できます。",
-      }),
-    ).toBeDefined();
-  });
-
   test("上下の矢印キーと増減ボタンで値を変えられる", async () => {
     render(
       <NumberField

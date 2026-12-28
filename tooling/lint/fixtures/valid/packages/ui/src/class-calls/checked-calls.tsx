@@ -32,11 +32,15 @@ type Props = {
 
 /** class の検査が中身を読める呼び出しと変数を、className に渡す。 */
 export const CheckedCalls = ({ className, tone, active, Box }: Props) => {
-  const options = { className: [nest.marker(), className] };
+  const panelClassName = panel({ className: [nest.marker(), className] });
+  const markerClassName = nest.marker();
+  const mergedClassName = merge(panelClassName, active && markerClassName);
 
   return (
     <>
-      <span className={panel(options)} />
+      <span className={panelClassName} />
+      <span className={mergedClassName} />
+      <span className={panel({ className: markerClassName })} />
       <span className={panel({ className })} />
       <span className={panel({ className: "p-4" })} />
       <span className={nest.marker()} />

@@ -1,19 +1,31 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, spyOn, test } from "bun:test";
+import { afterEach, beforeEach, expect, mock, spyOn, test } from "bun:test";
 import { Profiler } from "react";
 
 import { fieldDefinitions } from "@analemma/contract";
 import * as inputs from "@analemma/ui/primitives/form-fields";
 
 import * as groups from "../../ui/content-group";
+import * as changedFields from "../../ui/editor/panel/changed-fields";
+import * as codeBoxes from "../../ui/editor/panel/code-box";
 import * as repeatItemCards from "../../ui/repeat/repeat-item-card";
 
+import * as displays from "@/components/shell/ui/hooks/use-is-displayed";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
+import { confirmSave } from "@/testing/forms/confirm-save";
+import { WIDE_LAYOUT } from "@/testing/forms/wide-layout";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
 
-afterEach(cleanup);
+beforeEach(() => {
+  spyOn(displays, "useIsDisplayed").mockReturnValue(WIDE_LAYOUT);
+});
+
+afterEach(() => {
+  cleanup();
+  mock.restore();
+});
 
 const fields = fieldDefinitions.parse([
   { type: "text", key: "caption", label: "説明" },
@@ -29,7 +41,7 @@ const once = (commits: readonly number[]) => commits.map((n) => n + 1);
 
 const UNRELATED = ["slug", "タイトル", "説明", "行 2"];
 
-test("repeat の要素に文字を入力しても、ほかの入力欄とほかの要素を再レンダリングしない", async () => {
+test("repeat の要素に文字を入力しても、ほかの入力欄とほかの要素を再レンダリングせず、続けて入力しても、変えたフィールドの一覧を再レンダリングしない", async () => {
   const counts = new Map<string, number>();
 
   const count = (id: string) => {
@@ -53,6 +65,15 @@ test("repeat の要素に文字を入力しても、ほかの入力欄とほか�
     (props) => (
       <Profiler id={props.label} onRender={count}>
         {RepeatItemCard(props)}
+      </Profiler>
+    ),
+  );
+
+  const { ChangedFields } = changedFields;
+  using lists = spyOn(changedFields, "ChangedFields").mockImplementation(
+    (props) => (
+      <Profiler id="一覧" onRender={count}>
+        {ChangedFields(props)}
       </Profiler>
     ),
   );
@@ -88,10 +109,16 @@ test("repeat の要素に文字を入力しても、ほかの入力欄とほか�
   expect(screen.getByDisplayValue("1山")).toBe(body);
   expect(counts.get("本文") ?? 0).toBeGreaterThan(typed);
   expect(unrelated()).toEqual(before);
+  expect(lists).toHaveBeenCalled();
+
+  const listed = counts.get("一覧") ?? 0;
+
+  expect(listed).toBeGreaterThan(0);
 
   await userEvent.type(body, "川");
   expect(screen.getByDisplayValue("1山川")).toBe(body);
   expect(unrelated()).toEqual(before);
+  expect(counts.get("一覧")).toBe(listed);
 });
 
 test("保存の始めと終わりには入力欄だけを1回ずつ、server の誤りが付いて消えるときはその場所だけを再レンダリングする", async () => {
@@ -173,14 +200,15 @@ test("保存の始めと終わりには入力欄だけを1回ずつ、server の
   expect(rows).toHaveBeenCalled();
   expect(itemCards).toHaveBeenCalled();
 
-  const [save] = screen.getAllByRole("button", { name: "保存" });
+  const save = screen.getByRole("button", { name: "保存" });
 
-  if (save === undefined) throw new Error("保存のボタンがありません");
+  await userEvent.type(body, "X");
 
   const beforeSave = unrelated();
   const groupsBeforeSave = new Map(groupCounts);
 
   await userEvent.click(save);
+  await confirmSave();
   await requested.promise;
   await waitFor(() => {
     expect(save.getAttribute("aria-disabled")).toBe("true");
@@ -220,4 +248,34 @@ test("保存の始めと終わりには入力欄だけを1回ずつ、server の
   expect(groupCounts.get("行 1") ?? 0).toBeGreaterThan(row1BeforeClear);
   expect(unrelated()).toEqual(afterError);
   expect(groupCounts.get("行") ?? 0).toBe(rowsAfterError);
+});
+
+test("slug のほかを入力しても、取得のコードの箱を再レンダリングせず、レスポンスの JSON だけを替える", async () => {
+  let commits = 0;
+
+  const { CodeBox } = codeBoxes;
+  using boxes = spyOn(codeBoxes, "CodeBox").mockImplementation((props) => {
+    commits += 1;
+
+    return CodeBox(props);
+  });
+
+  const server = createPageModuleRoutes({ kinds: [kind], pageModules: [page] });
+
+  renderApp({
+    path: "/page-modules/" + String(server.pageModules()[0]?.id),
+    routes: server.routes,
+  });
+
+  const title = await screen.findByRole("textbox", { name: "タイトル" });
+  const before = commits;
+
+  expect(boxes).toHaveBeenCalled();
+
+  await userEvent.type(title, "!");
+  expect(screen.getByText(`"${page.title}!"`)).toBeDefined();
+  expect(commits).toBe(before);
+
+  await userEvent.type(screen.getByRole("textbox", { name: "slug" }), "-2");
+  expect(commits).toBeGreaterThan(before);
 });

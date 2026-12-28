@@ -8,10 +8,7 @@ import {
 } from "@/features/articles/logic/update-problems";
 import type { ArticleSession } from "@/features/articles/saving/create-article-session";
 import { useTranslate } from "@/i18n/use-translate";
-import {
-  ARTICLES_QUERY_KEY,
-  DRAFTS_QUERY_KEY,
-} from "@/queries/article-list-keys";
+import { ARTICLE_LISTS_KEY } from "@/queries/article-list-keys";
 
 /** 公開する記事と、書きかけを持つもの。 */
 export type PublishTarget = {
@@ -48,8 +45,7 @@ export const useArticlePublish = ({
   };
 
   const refreshLists = (): void => {
-    void refresh(ARTICLES_QUERY_KEY);
-    void refresh(DRAFTS_QUERY_KEY);
+    void refresh(ARTICLE_LISTS_KEY);
   };
 
   const publication = useApiMutation({

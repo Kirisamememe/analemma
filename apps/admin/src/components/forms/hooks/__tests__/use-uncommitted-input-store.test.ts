@@ -1,5 +1,5 @@
 import { cleanup, renderHook } from "@testing-library/react";
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, expect, mock, test } from "bun:test";
 
 import { useUncommittedInputStore } from "../use-uncommitted-input-store";
 
@@ -35,4 +35,23 @@ test("同じ欄を登録し直した後に前の登録を外しても、今の�
   store.register("day", { isUncommitted: () => true });
   removeOld();
   expect(store.has("day")).toBe(true);
+});
+
+test("確定前の入力が現れたときと消えたときに、購読中だけ知らせる", () => {
+  const { result } = renderHook(() => useUncommittedInputStore());
+  const store = result.current;
+  const listener = mock<() => void>();
+  const stop = store.subscribe(listener);
+
+  store.register("day", { isUncommitted: () => false })();
+  expect(listener).not.toHaveBeenCalled();
+
+  const remove = store.register("day", { isUncommitted: () => true });
+  expect(listener).toHaveBeenCalledTimes(1);
+  remove();
+  expect(listener).toHaveBeenCalledTimes(2);
+
+  stop();
+  store.register("day", { isUncommitted: () => true });
+  expect(listener).toHaveBeenCalledTimes(2);
 });

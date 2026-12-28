@@ -1,36 +1,19 @@
 import { useToast } from "@analemma/ui/primitives/overlays";
 
-import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
-import type { ApiCache } from "@/api/server-state/api-cache";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { deleteArticle } from "@/features/articles/queries/article-actions";
+import {
+  dropArticle,
+  dropDraft,
+  updateArticleLists,
+} from "@/features/articles/queries/article-list-changes";
 import { ARTICLE_BACKUPS } from "@/features/articles/saving/article-backup";
 import { useTranslate } from "@/i18n/use-translate";
 import {
-  ARTICLES_QUERY_KEY,
-  DRAFTS_QUERY_KEY,
+  ALL_ARTICLES_KEY,
+  ARTICLE_LISTS_KEY,
 } from "@/queries/article-list-keys";
-
-type ArticlesOutput = ApiOutputs["admin"]["articles"]["list"];
-type DraftsOutput = ApiOutputs["admin"]["articles"]["drafts"];
-
-const LISTS = {
-  articles: {
-    key: ARTICLES_QUERY_KEY,
-    drop: ({ update }: ApiCache, id: string) =>
-      update<ArticlesOutput>(ARTICLES_QUERY_KEY, ({ articles }) => ({
-        articles: articles.filter((item) => item.id !== id),
-      })),
-  },
-  drafts: {
-    key: DRAFTS_QUERY_KEY,
-    drop: ({ update }: ApiCache, id: string) =>
-      update<DraftsOutput>(DRAFTS_QUERY_KEY, ({ drafts }) => ({
-        drafts: drafts.filter((item) => item.id !== id),
-      })),
-  },
-} as const;
 
 /** 削除してよいか確かめる、記事か下書き。 */
 export type ArticleDeletion = {
@@ -54,7 +37,6 @@ type Options = {
 /** 確かめた記事か下書きを削除し、載っている一覧のキャッシュから外す。 */
 export const useDeleteArticle = ({ deletion, isOpen, onClose }: Options) => {
   const { id, title, status } = deletion;
-  const { key, drop } = LISTS[status === "draft" ? "drafts" : "articles"];
   const t = useTranslate();
   const toast = useToast();
   const failureToastId = `article-delete:${id}`;
@@ -68,7 +50,7 @@ export const useDeleteArticle = ({ deletion, isOpen, onClose }: Options) => {
       onClose();
 
       if (_tag === "NotFound") {
-        await cache.refresh(key);
+        await cache.refresh(ARTICLE_LISTS_KEY);
         toast.show({
           id: failureToastId,
           tone: "danger",
@@ -78,14 +60,17 @@ export const useDeleteArticle = ({ deletion, isOpen, onClose }: Options) => {
         return;
       }
 
-      await drop(cache, id);
+      await (status === "draft"
+        ? cache.update(ALL_ARTICLES_KEY, dropDraft(id))
+        : updateArticleLists(cache, dropArticle(id)));
+
       toast.show({
         tone: "success",
         message: t("articles.deleted", { title }),
       });
     },
     onError: () => {
-      void cache.refresh(key); // 削除できてから応答だけが失敗したときも、一覧を合わせる
+      void cache.refresh(ARTICLE_LISTS_KEY); // 削除できてから応答だけが失敗したときも、一覧を合わせる
       toast.show({
         id: failureToastId,
         tone: "danger",

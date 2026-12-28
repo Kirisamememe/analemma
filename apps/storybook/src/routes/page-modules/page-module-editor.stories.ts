@@ -1,10 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { articleList } from "@analemma/contract";
+
 import { AppPreview } from "@/testing/app-preview";
-import type { FakeOutput, FakeRoutes } from "@/testing/create-fake-api";
+import type {
+  FakeOutput,
+  FakeReply,
+  FakeRoutes,
+} from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
-import { failedReply } from "@/testing/fake-routes/fake-replies";
+import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
+import { createPublishedValuesRoute } from "@/testing/fake-routes/published-values";
 import { SAMPLE_IMAGES } from "@/testing/sample-images";
 
 // --------------------
@@ -96,6 +103,12 @@ const ABOUT = {
 
 const COLOPHON = { ...ABOUT, name: "colophon", label: "Colophon" };
 
+const KINDS: readonly FakeOutput<"admin/kinds/get">[] = [
+  ABOUT,
+  { ...ABOUT, ...articleList.definition },
+  COLOPHON,
+];
+
 const PAGE = {
   id: PAGE_ID,
   kind: ABOUT.name,
@@ -135,20 +148,28 @@ const PAGE = {
 
 const signedIn = {
   ...library.routes,
+  ...createPublishedValuesRoute({ images: library.images() }),
   "admin/session/get": () => ({
     output: { expiresAt: "2026-03-02T09:00:00Z" },
   }),
   "admin/kinds/list": () => ({
-    output: { kinds: [ABOUT, COLOPHON].map(({ fields: _, ...kind }) => kind) },
+    output: { kinds: [...KINDS] },
   }),
-  "admin/kinds/get": ({ name }) =>
-    name === COLOPHON.name ? { output: COLOPHON } : { output: ABOUT },
+  "admin/kinds/get": ({ name }) => ({
+    output: KINDS.find((kind) => kind.name === name) ?? ABOUT,
+  }),
   "admin/pageModules/get": () => ({ output: PAGE }),
   "admin/pageModules/create": ({ slug, title, content }) => ({
     output: { ...PAGE, slug, title, content },
   }),
   "admin/pageModules/update": ({ slug, title, content }) => ({
     output: { ...PAGE, slug, title, content },
+  }),
+  "admin/pageModules/publish": () => ({
+    output: { ...PAGE, published: true, publishedAt: "2026-03-02T09:00:00Z" },
+  }),
+  "admin/pageModules/unpublish": () => ({
+    output: { ...PAGE, published: false },
   }),
   "admin/pageModules/delete": () => ({ output: undefined }),
   "admin/pageModules/list": () => ({ output: { pageModules: [] } }),
@@ -194,7 +215,11 @@ const imageArgs = (coverId?: string, optional = false) => ({
       pageModules: [{ ...PAGE, content }],
     });
 
-    return { ...library.routes, ...server.routes };
+    return {
+      ...library.routes,
+      ...server.routes,
+      ...createPublishedValuesRoute({ images: library.images() }),
+    };
   },
 });
 
@@ -221,21 +246,6 @@ export const RequiredImageError: Story = { args: imageArgs() };
 // --------------------
 // ページモジュールの作成・保存・削除
 // --------------------
-
-export const ChooseKind: Story = {
-  args: { path: "/page-modules/new" },
-};
-
-export const NoKinds: Story = {
-  args: {
-    path: "/page-modules/new",
-    /** 種類が1つも無い server。 */
-    createRoutes: () => ({
-      ...signedIn,
-      "admin/kinds/list": () => ({ output: { kinds: [] } }),
-    }),
-  },
-};
 
 export const Create: Story = {
   args: { path: "/page-modules/new?kind=about" },
@@ -338,8 +348,18 @@ export const DeleteFailed: Story = {
 };
 
 // --------------------
-// 読み込みの失敗
+// 読み込みの途中と失敗
 // --------------------
+
+export const Loading: Story = {
+  args: {
+    /** 種類の定義がいつまでも届かない server。 */
+    createRoutes: () => ({
+      ...signedIn,
+      "admin/kinds/get": () => pendingReply<FakeReply<"admin/kinds/get">>(),
+    }),
+  },
+};
 
 export const KindLoadFailed: Story = {
   args: {

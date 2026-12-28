@@ -13,10 +13,10 @@ export const imageListStatus = z.enum([
 
 /** 読むか数える画像の範囲。 */
 export const imageScope = z.object({
-  excludesUnpublished: z
+  publishedOnly: z
     .boolean()
     .optional()
-    .describe("非公開の画像を除くか。省くと全部の画像。"),
+    .describe("公開中の画像だけにするか。省くと全部の画像。"),
 });
 
 /** 画像一覧のタグと状態の条件。 */

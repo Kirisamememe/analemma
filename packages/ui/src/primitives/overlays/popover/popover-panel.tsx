@@ -7,7 +7,7 @@ import { tv } from "@analemma/ui/tv";
 
 const popoverPanel = tv({
   base: [
-    "z-overlay flex max-w-full flex-col overflow-clip",
+    "flex max-w-full flex-col overflow-clip",
     "rounded-control",
     overlayPanel({ animated: true }),
   ],
@@ -63,6 +63,7 @@ export const PopoverPanel = ({
     offset={4}
     placement={placement}
     shouldFlip={shouldFlip}
+    style={{ zIndex: "var(--z-index-overlay)" }}
   >
     {({ isExiting }) => children(isExiting)}
   </Popover>

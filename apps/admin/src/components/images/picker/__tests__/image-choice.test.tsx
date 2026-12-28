@@ -12,7 +12,7 @@ afterEach(cleanup);
 
 const server = createImageRoutes([
   { title: "湖" },
-  { title: "海", published: false },
+  { title: "海" },
   { title: "山" },
 ]);
 

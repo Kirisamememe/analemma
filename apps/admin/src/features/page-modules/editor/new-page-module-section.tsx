@@ -6,12 +6,13 @@ import { Button } from "@analemma/ui/primitives/button";
 import { Notice } from "@analemma/ui/primitives/notice";
 
 import { useKind } from "../kinds/hooks/use-kind";
+import { EditorLoading } from "../ui/editor/editor-loading";
 import { TitledSection } from "./frame/titled-section";
 import { PageModuleEditor } from "./page-module-editor";
 
 import type { ApiOutputs } from "@/api/api-types";
+import { PageTransition } from "@/components/shell/ui/page-transition";
 import { ErrorState } from "@/components/states/ui/error-state";
-import { LoadingState } from "@/components/states/ui/loading-state";
 import { useTranslate } from "@/i18n/use-translate";
 
 type Page = ApiOutputs["admin"]["pageModules"]["get"];
@@ -41,53 +42,52 @@ export const NewPageModuleSection = ({
   const t = useTranslate();
   const kind = useKind(name);
 
-  const announcement = (
-    <Announcement>
-      {kind._tag === "Loaded" && t("pageModuleEditor.formReady")}
-    </Announcement>
-  );
-
-  if (kind._tag !== "Loaded") {
-    return (
-      <>
-        {announcement}
-        <TitledSection title={t("pageModuleEditor.new")}>
-          {kind._tag === "Loading" && (
-            <LoadingState label={t("ui.loading")} layout="form" />
-          )}
-          {kind._tag === "Failed" && (
-            <ErrorState
-              description={t("pageModuleEditor.kindLoadFailedDescription")}
-              isRetrying={kind.isRetrying}
-              layout="screen"
-              level={2}
-              onRetry={kind.retry}
-              title={t("pageModuleEditor.kindLoadFailed")}
-            />
-          )}
-          {kind._tag === "NotFound" && (
-            <VStack align="start" gap={3}>
-              <Notice tone="warning">{t("pageModuleEditor.kindGone")}</Notice>
-              <Button onPress={onChooseAgain}>
-                {t("pageModuleEditor.chooseAgain")}
-              </Button>
-            </VStack>
-          )}
-        </TitledSection>
-      </>
-    );
-  }
-
-  return (
-    <>
-      {announcement}
+  const content =
+    kind._tag === "Loaded" ? (
       <PageModuleEditor
         key={name}
         kind={kind.kind}
         manageTagsHref={manageTagsHref}
         picked={picked}
+        onChooseAgain={onChooseAgain}
         onSaved={onSaved}
       />
+    ) : (
+      <TitledSection title={t("pageModuleEditor.new")}>
+        {kind._tag === "Failed" && (
+          <ErrorState
+            description={t("pageModuleEditor.kindLoadFailedDescription")}
+            isRetrying={kind.isRetrying}
+            layout="screen"
+            level={2}
+            onRetry={kind.retry}
+            title={t("pageModuleEditor.kindLoadFailed")}
+          />
+        )}
+        {kind._tag === "NotFound" && (
+          <VStack align="start" gap={3}>
+            <Notice tone="warning">{t("pageModuleEditor.kindGone")}</Notice>
+            <Button onPress={onChooseAgain}>
+              {t("pageModuleEditor.chooseAgain")}
+            </Button>
+          </VStack>
+        )}
+      </TitledSection>
+    );
+
+  return (
+    <>
+      <Announcement>
+        {kind._tag === "Loaded" && t("pageModuleEditor.formReady")}
+      </Announcement>
+      {kind._tag === "Loading" ? (
+        <EditorLoading
+          label={t("ui.loading")}
+          title={t("pageModuleEditor.new")}
+        />
+      ) : (
+        <PageTransition>{content}</PageTransition>
+      )}
     </>
   );
 };

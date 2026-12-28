@@ -1,10 +1,7 @@
 import type { ApiClient, ApiInputs } from "@/api/api-types";
 import { callApi } from "@/api/call-api";
 import type { ApiCache } from "@/api/server-state/api-cache";
-import {
-  ARTICLES_QUERY_KEY,
-  DRAFTS_QUERY_KEY,
-} from "@/queries/article-list-keys";
+import { ARTICLE_LISTS_KEY } from "@/queries/article-list-keys";
 import { IMAGE_COUNTS_KEY } from "@/queries/image-counts-query";
 import { IMAGES_QUERY_KEY } from "@/queries/images-query";
 import { createTag, tagsQueryKey } from "@/queries/tags-query";
@@ -56,7 +53,6 @@ export const refreshTags = async ({
     refresh(["admin", "images"], "active"),
     refresh(IMAGES_QUERY_KEY),
     refresh(IMAGE_COUNTS_KEY),
-    refresh(ARTICLES_QUERY_KEY),
-    refresh(DRAFTS_QUERY_KEY),
+    refresh(ARTICLE_LISTS_KEY),
   ]);
 };

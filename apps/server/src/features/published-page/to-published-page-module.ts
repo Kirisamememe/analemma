@@ -1,22 +1,18 @@
-import type {
-  ContractOutputs,
-  FieldDefinition,
-  PageModuleContent,
+import {
+  type ContractOutputs,
+  type FieldDefinition,
+  type PageModuleContent,
+  type PublishedArticleSummary,
+  type PublishedImageValue,
+  resolveContent,
 } from "@analemma/contract";
 
-import type { ListedInByArticle } from "@/features/articles/published/queries/listed-in.query";
-import type { CollectedArticle } from "@/features/articles/published/queries/published-articles.query";
-import { toPublishedArticleSummary } from "@/features/articles/published/to-published-article";
-import {
-  type ImageWithDelivery,
-  toPublishedImageValue,
-  toPublishedImagesById,
-} from "@/features/images/to-image";
 import {
   type PageModuleSummaryRow,
   isPublished,
 } from "@/features/page-modules/queries/page-modules.query";
-import { resolveContent } from "@/features/published-page/resolve-content";
+import type { PageMaterials } from "@/features/published-page/read-page-materials";
+import { toPublishedValues } from "@/features/published-page/to-published-values";
 
 type PublicOutputs = ContractOutputs["public"]["pageModules"];
 
@@ -53,39 +49,15 @@ export type ParsedPublishedPageModule = {
   readonly content: PageModuleContent;
 };
 
-/** ページモジュールの項目を公開用の値に置き換えるための行と、配信用の origin。 */
-type PageMaterials = {
-  /** 記事コレクションの条件のタグと、集めた記事の組。 */
-  readonly collected: readonly CollectedArticle[];
-  /** 集めた記事の、載っている一覧。 */
-  readonly listedIn: ListedInByArticle;
-  /** 配信用の画像と結合した、公開している画像の行(記事のカバーを含む)。 */
-  readonly images: readonly ImageWithDelivery[];
-  /** 配信用の画像の URL に使う origin。 */
-  readonly origin: string;
-};
-
 /** ページモジュールの行と、参照先の画像と記事の行を、公開サイトに返す形にする。 */
 export const toPublishedPageModule = (
   { page, fields, content }: ParsedPublishedPageModule,
-  { collected, listedIn, images, origin }: PageMaterials,
-): PublishedPageModule => {
-  const imageById = toPublishedImagesById(images, origin);
-
-  const collectedByTag = Map.groupBy(collected, ({ tagId }) => tagId);
-
-  return {
-    ...toPublishedSummary(page),
-    content: resolveContent({
-      fields,
-      content,
-      resolvers: {
-        image: (id) => toPublishedImageValue(imageById.get(id)),
-        articleCollection: (tagId) =>
-          (collectedByTag.get(tagId) ?? []).map(({ article }) =>
-            toPublishedArticleSummary(article, { imageById, listedIn }),
-          ),
-      },
-    }),
-  };
-};
+  materials: PageMaterials,
+): PublishedPageModule => ({
+  ...toPublishedSummary(page),
+  content: resolveContent<PublishedImageValue | PublishedArticleSummary[]>({
+    fields,
+    content,
+    resolvers: toPublishedValues(materials),
+  }),
+});

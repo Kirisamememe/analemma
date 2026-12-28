@@ -170,8 +170,6 @@ export const Loading: Story = {
     createRoutes: routesWith([], {
       "admin/articles/list": () =>
         pendingReply<FakeReply<"admin/articles/list">>(),
-      "admin/articles/drafts": () =>
-        pendingReply<FakeReply<"admin/articles/drafts">>(),
     }),
   },
 };
@@ -184,18 +182,20 @@ export const LoadFailed: Story = {
   },
 };
 
-export const TagsFailed: Story = {
+/** 記事と下書きも、タグも読み込めない画面。 */
+export const EverythingFailed: Story = {
   args: {
-    createRoutes: routesWith([...DRAFTS, ...ARTICLES], {
+    createRoutes: routesWith([], {
+      "admin/articles/list": () => failedReply(),
       "admin/tags/list": () => failedReply(),
     }),
   },
 };
 
-export const DraftsFailed: Story = {
+export const TagsFailed: Story = {
   args: {
-    createRoutes: routesWith(ARTICLES, {
-      "admin/articles/drafts": () => failedReply(),
+    createRoutes: routesWith([...DRAFTS, ...ARTICLES], {
+      "admin/tags/list": () => failedReply(),
     }),
   },
 };
@@ -224,7 +224,6 @@ export const SlowServer: Story = {
       return {
         ...routes,
         "admin/articles/list": () => later(routes["admin/articles/list"]()),
-        "admin/articles/drafts": () => later(routes["admin/articles/drafts"]()),
         "admin/tags/list": () => later(routes["admin/tags/list"]()),
       };
     },

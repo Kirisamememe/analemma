@@ -107,7 +107,7 @@ export const WORKSPACE_BUN_GLOBALS: readonly RestrictedGlobal[] = [
   { name: "Bun", message: WORKSPACE_BUN },
 ];
 
-/** `ui/primitives/` の中でだけ使う、UI の外部ライブラリ。 */
+/** `ui/` の決まった場所の中でだけ使う、UI の外部ライブラリ。 */
 export const UI_LIBRARY_PATTERNS: readonly RestrictedPattern[] = [
   {
     group: [
@@ -128,6 +128,11 @@ export const UI_LIBRARY_PATTERNS: readonly RestrictedPattern[] = [
     group: ["lucide-react", "lucide-react/*"],
     message:
       "lucide-react は Icon の部品(ui/primitives/graphics/icon.tsx)の中でだけ使います。ほかの場所は Icon を使います。",
+  },
+  {
+    group: ["diff", "diff/*", "!@analemma/ui/**"], // 同じ名前の、ui の部品のフォルダは通す
+    message:
+      "diff は ui/patterns/diff/logic/ の中でだけ使います。ほかの場所は TextDiff などの部品を使います。",
   },
 ];
 

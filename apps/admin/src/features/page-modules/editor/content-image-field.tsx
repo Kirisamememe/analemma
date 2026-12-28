@@ -1,9 +1,16 @@
 import type { ComponentProps, ReactNode } from "react";
 
-import { useIsSubmitting, useServerError } from "@/components/forms";
+import {
+  useChangedLabel,
+  useIsSubmitting,
+  useServerError,
+} from "@/components/forms";
 import { ImageField } from "@/components/images/image-field";
 
-type Props = Omit<ComponentProps<typeof ImageField>, "error" | "isDisabled"> & {
+type Props = Omit<
+  ComponentProps<typeof ImageField>,
+  "changedLabel" | "error" | "isDisabled"
+> & {
   /** 誤りを購読する項目の場所。 */
   name: string;
 };
@@ -18,6 +25,7 @@ export const ContentImageField = ({
   onChange,
 }: Props): ReactNode => (
   <ImageField
+    changedLabel={useChangedLabel(name)}
     error={useServerError(name)}
     isDisabled={useIsSubmitting()}
     label={label}

@@ -15,7 +15,7 @@ import {
   TEST_NOW,
 } from "@/test-client";
 
-test("非公開を除くと、使用枚数と並びを残りの画像で決めること", async () => {
+test("公開中に限ると、使用枚数と並びを公開中の画像だけで決めること", async () => {
   await using server = await createTestClient();
   await signInAsAdmin(server);
   const { images, tags } = server.client.admin;
@@ -23,9 +23,11 @@ test("非公開を除くと、使用枚数と並びを残りの画像で決め�
   const sky = await tags.create({ name: "空" });
   const hidden = { status: "unpublished", publishedAt: null } as const;
 
+  const pending = { status: "processing", publishedAt: null } as const;
+
   const [x = "", y = "", z = ""] = await insertImages(server, [
     hidden,
-    hidden,
+    pending,
     {},
   ]);
 
@@ -43,7 +45,7 @@ test("非公開を除くと、使用枚数と並びを残りの画像で決め�
     ["海", 2],
     ["空", 1],
   ]);
-  expect(await counted({ excludesUnpublished: true })).toEqual([
+  expect(await counted({ publishedOnly: true })).toEqual([
     ["空", 1],
     ["海", 0],
   ]);

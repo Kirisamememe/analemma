@@ -73,6 +73,7 @@ import * as routesDeployTokensPage from "../routes/deploy-tokens/deploy-tokens-p
 import * as routesImagesPage from "../routes/images/images-page.stories";
 import * as routesImageViewerPage from "../routes/images/viewer/image-viewer-page.stories";
 import * as routesArticleListEditor from "../routes/page-modules/article-list-editor.stories";
+import * as routesKindPicker from "../routes/page-modules/kind-picker.stories";
 import * as routesPageModuleEditor from "../routes/page-modules/page-module-editor.stories";
 import * as routesPageModulesPage from "../routes/page-modules/page-modules-page.stories";
 import * as routesSecurityPage from "../routes/security-page.stories";
@@ -83,6 +84,7 @@ import * as layoutHStack from "../ui/layout/h-stack.stories";
 import * as layoutOverlay from "../ui/layout/overlay.stories";
 import * as layoutVStack from "../ui/layout/v-stack.stories";
 import * as layoutZStack from "../ui/layout/z-stack.stories";
+import * as patternsTextDiff from "../ui/patterns/text-diff.stories";
 import * as primitivesBadge from "../ui/primitives/badge.stories";
 import * as primitivesButton from "../ui/primitives/button/button.stories";
 import * as primitivesPressable from "../ui/primitives/button/pressable.stories";
@@ -194,6 +196,7 @@ const MODULES = {
   "routes/security-page.stories.ts": routesSecurityPage,
   "routes/deploy-tokens/deploy-tokens-page.stories.ts": routesDeployTokensPage,
   "routes/page-modules/article-list-editor.stories.ts": routesArticleListEditor,
+  "routes/page-modules/kind-picker.stories.ts": routesKindPicker,
   "routes/page-modules/page-module-editor.stories.ts": routesPageModuleEditor,
   "routes/page-modules/page-modules-page.stories.ts": routesPageModulesPage,
   "routes/images/viewer/image-viewer-page.stories.ts": routesImageViewerPage,
@@ -251,6 +254,7 @@ const MODULES = {
   "ui/primitives/graphics/skeleton.stories.ts": primitivesSkeleton,
   "ui/primitives/graphics/spinner.stories.tsx": primitivesSpinner,
   "ui/primitives/navigation/link.stories.ts": primitivesLink,
+  "ui/patterns/text-diff.stories.ts": patternsTextDiff,
   "components/shell/ui/nav/nav-drawer.stories.tsx": componentsShellNavDrawer,
   "components/shell/ui/nav/nav-item.stories.tsx": componentsShellNavItem,
   "components/shell/ui/nav/nav-select.stories.tsx": componentsShellNavSelect,

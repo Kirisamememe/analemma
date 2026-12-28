@@ -1,6 +1,6 @@
 import type { FakeImage } from "./create-image-routes";
+import { imagesInScope } from "./images/image-browse";
 
-import { isInScope } from "@/components/images/logic/image-pages";
 import type {
   FakeRoutes,
   FakeInput,
@@ -37,13 +37,10 @@ export const createTagRoutes = (
     tags.has(id),
   );
 
-  const usedBy = (tagId: string, scope: ImageScope = {}) =>
-    library
-      .images()
-      .filter(
-        (image) =>
-          isInScope(image, scope) && image.tags.some(({ id }) => id === tagId),
-      );
+  const usedBy = (tagId: string, scope?: ImageScope) =>
+    imagesInScope(library.images(), scope).filter((image) =>
+      image.tags.some(({ id }) => id === tagId),
+    );
 
   const ordered = (scope?: ImageScope) =>
     [...tags.values()]

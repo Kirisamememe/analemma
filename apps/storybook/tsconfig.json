@@ -6,7 +6,6 @@
     "jsx": "react-jsx",
     "allowImportingTsExtensions": true,
     "paths": {
-      "@analemma/client": ["../../packages/client/src/index.ts"],
       "@analemma/ui/*": ["../../packages/ui/src/*"],
       "@/*": ["../admin/src/*"]
     }

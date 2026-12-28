@@ -14,6 +14,8 @@ export type ServerErrorStore = {
   readonly replace: (next: ServerErrors) => void;
   /** 指定した欄と、その欄を含む親の誤りを消す。 */
   readonly clearFor: (name: string) => void;
+  /** 指定した場所と、その中と、それを含む親の誤りを消す。 */
+  readonly clearAround: (name: string) => void;
   /** すべての誤りを消す。 */
   readonly clearAll: () => void;
 };

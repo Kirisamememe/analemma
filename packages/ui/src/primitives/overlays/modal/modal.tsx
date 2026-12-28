@@ -17,19 +17,18 @@ const modal = tv({
       "modal-scroller overflow-y-auto overscroll-y-contain",
     ],
     header: [
-      "flex shrink-0 items-center justify-between gap-4",
-      "sticky -top-3 z-sticky surface-translucent px-panel pt-6 pb-3 short-viewport:static",
-    ],
-    title: [
-      "wrap-anywhere text-fg",
+      "flex shrink-0 items-start justify-between gap-4 px-panel pt-6 pb-4",
+      "sticky -top-2 z-sticky surface-translucent short-viewport:static",
       typography({ role: "page" }),
       "modal-title-animation",
     ],
-    content: "flex shrink-0 flex-col gap-4 py-4",
+    title: "wrap-anywhere text-fg",
+    close: "flex h-lh shrink-0 items-center",
+    content: "flex shrink-0 flex-col gap-4",
   },
 });
 
-const { scroller, header, title: titleStyle, content } = modal();
+const { scroller, header, title: titleStyle, close, content } = modal();
 
 /** `Modal` に渡す値。 */
 type Props = {
@@ -37,6 +36,8 @@ type Props = {
   isOpen: boolean;
   /** 開け閉めを知らせる関数。 */
   onOpenChange: (isOpen: boolean) => void;
+  /** 閉じる動きが終わり、画面から消えたときに呼ぶ関数。 */
+  onClosed?: (() => void) | undefined;
   /** モーダルの名前。 */
   title: string;
   /** 閉じるボタンの、アクセシブルな名前。 */
@@ -49,14 +50,17 @@ type Props = {
   children: ReactNode;
   /** 本文をスクロールしている間も下端に表示する内容。 */
   footer?: ModalFooterSlots;
-  /** 外から足すクラス名。 */
+  /** スクロール領域に、外から足すクラス名。 */
   className?: ClassName | undefined;
+  /** 本文に、外から足すクラス名。 */
+  contentClassName?: ClassName | undefined;
 };
 
 /** 見出しと下端の帯の間で本文をスクロールする、ひとまとまりの作業のためのモーダル。 */
 export const Modal = ({
   isOpen,
   onOpenChange,
+  onClosed,
   title,
   closeLabel,
   isPending = false,
@@ -64,6 +68,7 @@ export const Modal = ({
   children,
   footer,
   className,
+  contentClassName,
 }: Props): ReactNode => {
   const { attachHeader, attachFooter } = useModalScrollInsets();
 
@@ -72,6 +77,7 @@ export const Modal = ({
       isLocked={isPending}
       isOpen={isOpen}
       layout="column"
+      onClosed={onClosed}
       onOpenChange={onOpenChange}
       size={size}
     >
@@ -80,9 +86,10 @@ export const Modal = ({
           <Heading className={titleStyle()} slot="title">
             {title}
           </Heading>
-          <div className="shrink-0">
+          <div className={close()}>
             <Button
               aria-label={closeLabel}
+              className="h-7"
               icon="x"
               iconWeight="bold"
               isDisabled={isPending}
@@ -95,7 +102,9 @@ export const Modal = ({
             />
           </div>
         </div>
-        <div className={content()}>{children}</div>
+        <div className={content({ className: contentClassName })}>
+          {children}
+        </div>
         <ModalFooter
           end={footer?.end}
           ref={attachFooter}

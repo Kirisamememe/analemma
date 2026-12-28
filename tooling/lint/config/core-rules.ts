@@ -153,6 +153,7 @@ export const CORE_RULES = {
   "typescript/use-unknown-in-catch-callback-variable": "error",
   "oxc/bad-bitwise-operator": "error",
   "oxc/no-const-enum": "error",
+  "oxc/no-map-spread": "off",
   "promise/no-return-in-finally": "error",
   "promise/no-return-wrap": "error",
   "promise/param-names": "error",

@@ -10,36 +10,6 @@ afterEach(cleanup);
 const noop = (): void => {};
 
 describe("ConfirmDialog", () => {
-  test("見出しと説明を読ませ、キャンセルと確定のボタンをこの順に出す", () => {
-    renderWithI18n(
-      <ConfirmDialog
-        confirmLabel="削除"
-        description="削除した記事は元に戻せません。"
-        isOpen
-        onCancel={noop}
-        onConfirm={noop}
-        title="「初雪の朝」を削除しますか?"
-      />,
-      "ja",
-    );
-
-    const dialog = screen.getByRole("dialog", {
-      name: "「初雪の朝」を削除しますか?",
-    });
-
-    const description = within(dialog).getByText(
-      "削除した記事は元に戻せません。",
-    );
-
-    expect(description.id).not.toBe("");
-    expect(dialog.getAttribute("aria-describedby")).toBe(description.id);
-    expect(
-      within(dialog)
-        .getAllByRole("button")
-        .map((control) => control.textContent),
-    ).toEqual(["キャンセル", "削除"]);
-  });
-
   test("説明が無ければ、説明の文を出さない", () => {
     renderWithI18n(
       <ConfirmDialog

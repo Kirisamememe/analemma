@@ -14,8 +14,8 @@ import * as editorViews from "../article-editor";
 import { EditArticleSection } from "../edit-article-section";
 import * as infoFields from "../info/article-info-fields";
 
+import * as displays from "@/components/shell/ui/hooks/use-is-displayed";
 import { ARTICLE_BACKUPS } from "@/features/articles/saving/article-backup";
-import * as displays from "@/features/articles/ui/editor/hooks/use-is-displayed";
 import * as panes from "@/features/articles/ui/editor/panes/article-editor-panes";
 import { findBodyEditor } from "@/testing/body-editor/find-body-editor";
 import { CLOSED_PREVIEW } from "@/testing/closed-preview";
@@ -47,10 +47,7 @@ const setUp = async (seeds: readonly FakeArticleSeed[]) => {
   const app = createTestApp({ path: "/", routes });
   const { api, localDatabase } = app.router.options.context;
 
-  const [{ drafts }, { articles }] = await Promise.all([
-    api.admin.articles.drafts(),
-    api.admin.articles.list(),
-  ]);
+  const { drafts, articles } = await api.admin.articles.list({});
 
   const id = drafts[0]?.id ?? articles[0]?.id ?? "";
   const other = articles[1];

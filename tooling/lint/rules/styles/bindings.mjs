@@ -44,11 +44,24 @@ export const bindingOf = (identifier, context) => {
     : { variable: found.variable, definition };
 };
 
+/** 宣言が、使う所より前で終わっているか(自分を指す宣言をたどらない)。 */
+export const isDeclaredBefore = (declarator, identifier) =>
+  declarator.range[1] <= identifier.range[0];
+
 /** 識別子が指す、同じファイルの const の宣言子。 */
 export const constDeclarator = (identifier, context) => {
   const definition = bindingOf(identifier, context)?.definition;
 
-  return definition?.type === "Variable" && definition.parent.kind === "const"
+  return definition?.type === "Variable" &&
+    definition.parent.kind === "const" &&
+    isDeclaredBefore(definition.node, identifier)
     ? definition.node
     : undefined;
 };
+
+/** 型の注釈(as・satisfies)を外した式。 */
+export const withoutAssertion = (expression) =>
+  expression.type === "TSAsExpression" ||
+  expression.type === "TSSatisfiesExpression"
+    ? withoutAssertion(expression.expression)
+    : expression;

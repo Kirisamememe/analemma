@@ -1,6 +1,6 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, expect, mock, test } from "bun:test";
 import { type ReactNode, useState } from "react";
 
 import { Modal } from "../modal";
@@ -46,4 +46,36 @@ test("送信中は、Escape でも backdrop の押下でも閉じない", async 
   await userEvent.click(document.body);
 
   expect(screen.getByRole("dialog", { name: "画像を追加" })).toBeDefined();
+});
+
+const draw = (isOpen: boolean, onClosed: () => void) => (
+  <Modal
+    closeLabel="閉じる"
+    isOpen={isOpen}
+    onClosed={onClosed}
+    onOpenChange={() => undefined}
+    title="画像を追加"
+  >
+    <p>本文</p>
+  </Modal>
+);
+
+test("画面から消えたときに1度だけ知らせ、知らせる関数が替わっただけでは知らせない", async () => {
+  const first = mock<() => void>();
+  const second = mock<() => void>();
+
+  const { rerender } = render(draw(true, first));
+
+  await screen.findByRole("dialog");
+  rerender(draw(true, second));
+  await screen.findByRole("dialog");
+  expect(first).not.toHaveBeenCalled();
+  expect(second).not.toHaveBeenCalled();
+
+  rerender(draw(false, second));
+  await waitFor(() => {
+    expect(second).toHaveBeenCalledTimes(1);
+  });
+  expect(first).not.toHaveBeenCalled();
+  expect(screen.queryByRole("dialog")).toBeNull();
 });

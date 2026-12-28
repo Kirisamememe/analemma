@@ -101,35 +101,35 @@ export const Text = ({
     title,
   };
 
-  const variants = {
+  const textClassName = tone({
     tone: color,
     truncate,
     className: [typography({ role: variant, numeric }), className],
-  };
+  });
 
   switch (as) {
     case undefined:
     case "p":
       return (
-        <p {...attributes} className={tone(variants)} ref={ref}>
+        <p {...attributes} className={textClassName} ref={ref}>
           {children}
         </p>
       );
     case "span":
       return (
-        <span {...attributes} className={tone(variants)} ref={ref}>
+        <span {...attributes} className={textClassName} ref={ref}>
           {children}
         </span>
       );
     case "div":
       return (
-        <div {...attributes} className={tone(variants)} ref={ref}>
+        <div {...attributes} className={textClassName} ref={ref}>
           {children}
         </div>
       );
     case "output":
       return (
-        <output {...attributes} className={tone(variants)} ref={ref}>
+        <output {...attributes} className={textClassName} ref={ref}>
           {children}
         </output>
       );

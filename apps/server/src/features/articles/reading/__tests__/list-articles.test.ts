@@ -24,11 +24,11 @@ const articleInput = (
 });
 
 describe("記事の一覧", () => {
-  test("未認証は UNAUTHORIZED を返し、認証後は下書きを除いた全件をカバー付きで日時降順に返すこと", async () => {
+  test("未認証は UNAUTHORIZED を返し、認証後は公開中と非公開の全件をカバー付きで日時降順に返し、下書きを混ぜないこと", async () => {
     await using server = await createTestClient();
     const { articles, images } = server.client.admin;
 
-    expect(await catchErrorCode(articles.list())).toBe("UNAUTHORIZED");
+    expect(await catchErrorCode(articles.list({}))).toBe("UNAUTHORIZED");
     await signInAsAdmin(server);
 
     const [pubImg = "", unpubImg = "", procImg = "", deletedImg = ""] =
@@ -102,7 +102,7 @@ describe("記事の一覧", () => {
     await articles.publish({ id: withDeleted.id });
     await articles.publish({ id: withoutCover.id });
 
-    const listed = await articles.list();
+    const listed = await articles.list({});
 
     expect(listed.articles.some(({ id }) => id === draft.id)).toBe(false);
     expect(

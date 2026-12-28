@@ -4,10 +4,10 @@ import {
   and,
   asc,
   desc,
+  eq,
   gt,
   inArray,
   lt,
-  ne,
   sql,
 } from "drizzle-orm";
 
@@ -57,15 +57,15 @@ export const matchImageTags = (
 
 /** 読むか数える範囲に入る画像を選ぶ SQL の条件。 */
 export const matchImageScope = ({
-  excludesUnpublished = false,
-}: Pick<ListInput, "excludesUnpublished">): SQL | undefined =>
-  excludesUnpublished ? ne(image.status, "unpublished") : undefined;
+  publishedOnly = false,
+}: Pick<ListInput, "publishedOnly">): SQL | undefined =>
+  publishedOnly ? eq(image.status, "published") : undefined;
 
 /** 一覧の範囲と状態の条件に合う画像を選ぶ SQL の条件。 */
 export const matchImageStatuses = ({
   statuses = [],
   ...scope
-}: Pick<ListInput, "statuses" | "excludesUnpublished">): SQL | undefined => {
+}: Pick<ListInput, "statuses" | "publishedOnly">): SQL | undefined => {
   if (statuses.length === 0) return matchImageScope(scope);
 
   const values = statuses.flatMap<ImageRow["status"]>((status) =>

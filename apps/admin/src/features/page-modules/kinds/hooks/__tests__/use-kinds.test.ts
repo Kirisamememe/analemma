@@ -27,14 +27,7 @@ test("種類の一覧を読み込んで返す", async () => {
     expect(result.current).toEqual({
       _tag: "Loaded",
       data: {
-        kinds: [
-          {
-            name: kind.name,
-            label: kind.label,
-            createdAt: kind.createdAt,
-            updatedAt: kind.updatedAt,
-          },
-        ],
+        kinds: [kind],
       },
     });
   });

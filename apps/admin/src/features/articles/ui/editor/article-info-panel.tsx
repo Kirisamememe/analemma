@@ -4,7 +4,7 @@ import { VStack } from "@analemma/ui/layout";
 import { ScrollView } from "@analemma/ui/primitives/navigation";
 import { Sheet } from "@analemma/ui/primitives/overlays";
 
-import { useIsDisplayed } from "./hooks/use-is-displayed";
+import { useIsDisplayed } from "@/components/shell/ui/hooks/use-is-displayed";
 
 /** 記事情報の欄に渡す値。 */
 type Props = {

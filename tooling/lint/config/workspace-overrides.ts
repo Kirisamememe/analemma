@@ -73,7 +73,10 @@ export const WORKSPACE_OVERRIDES: readonly OxlintOverride[] = [
   {
     files: ["**/*.test.ts", "**/*.test.tsx"],
     rules: {
+      "eslint/max-params": "off",
       "eslint/no-await-in-loop": "off",
+      "jsdoc-type/require-jsdoc": "off",
+      "project/no-inline-parameter-type": "off",
       "typescript/consistent-type-assertions": [
         "error",
         { assertionStyle: "as", objectLiteralTypeAssertions: "allow" },

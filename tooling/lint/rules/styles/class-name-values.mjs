@@ -10,7 +10,7 @@ import {
   isStaticString,
   isStaticStringExpression,
 } from "./class-strings.mjs";
-import { isClassVariable } from "./class-variables.mjs";
+import { classVariableInit, isClassVariable } from "./class-variables.mjs";
 import { isUiClassFunction } from "./modules.mjs";
 import { isImportedSlots, isTvCall, isTvFunction } from "./tv-functions.mjs";
 
@@ -61,72 +61,16 @@ const isClassValue = (expression, context) =>
       isStaticStringExpression(leaf) || isCheckedExpression(leaf, context),
   );
 
-const hasOwnString = (expression) => {
-  switch (expression.type) {
-    case "Literal":
-      return typeof expression.value === "string";
-    case "TemplateLiteral":
-      return true;
-    case "ConditionalExpression":
-      return (
-        hasOwnString(expression.consequent) ||
-        hasOwnString(expression.alternate)
-      );
-    case "LogicalExpression":
-      return hasOwnString(expression.left) || hasOwnString(expression.right);
-    case "ArrayExpression":
-      return expression.elements.some(
-        (element) => element !== null && hasOwnString(element),
-      );
-    default:
-      return false;
-  }
-}; // 呼び出しの中に置かず、その場に書いた文字列があるか
-
-const hasNoClassString = ({ properties }) =>
-  properties.every(
-    (property) =>
-      !CLASS_OPTION.test(propertyKey(property) ?? "") ||
-      !hasOwnString(property.value),
-  );
-
-const isOnlyPassed = (identifier, context) => {
-  const binding = bindingOf(identifier, context);
-
-  return (
-    binding?.variable.references.every(
-      ({ identifier: used }) =>
-        used === binding.definition.name ||
-        (used.parent.type === "CallExpression" && used.parent.callee !== used),
-    ) === true
-  );
-}; // 呼び出しに渡すほかに使わない(書き換えない)
-
-const isCheckedOptions = (argument, context) => {
-  if (argument.type === "Identifier") {
-    const declarator = constDeclarator(argument, context);
+const isCheckedOptions = (argument, context) =>
+  argument.type === "ObjectExpression" &&
+  argument.properties.every((property) => {
+    const key = propertyKey(property);
 
     return (
-      declarator?.id.type === "Identifier" &&
-      declarator.init?.type === "ObjectExpression" &&
-      hasNoClassString(declarator.init) &&
-      isOnlyPassed(argument, context) &&
-      isCheckedOptions(declarator.init, context)
+      key !== undefined &&
+      (!CLASS_OPTION.test(key) || isClassValue(property.value, context))
     );
-  } // 変数で渡す option の文字列は、検査が読まない
-
-  return (
-    argument.type === "ObjectExpression" &&
-    argument.properties.every((property) => {
-      const key = propertyKey(property);
-
-      return (
-        key !== undefined &&
-        (!CLASS_OPTION.test(key) || isClassValue(property.value, context))
-      );
-    })
-  );
-}; // className の option も、className と同じ決まり
+  }); // className の option も、className と同じ決まり
 
 const isCreatingCall = ({ callee, arguments: options }, context) =>
   (isTvCall(callee, context) ||
@@ -182,6 +126,16 @@ const isCheckedCall = ({ callee, arguments: values }, context) => {
   );
 }; // class の検査が中身を読める関数の呼び出し
 
+const isCallVariable = (expression, context) => {
+  if (expression.type !== "Identifier") {
+    return false;
+  }
+
+  const init = classVariableInit(expression, context);
+
+  return init?.type === "CallExpression" && isCheckedCall(init, context);
+}; // 検査が読める呼び出しの結果を入れた const
+
 const isCheckedExpression = (expression, context) => {
   if (expression.type === "CallExpression") {
     return isCheckedCall(expression, context);
@@ -205,7 +159,8 @@ const isCheckedExpression = (expression, context) => {
 
   return (
     isForwardedClassName(expression, context) ||
-    isClassVariable(expression, context)
+    isClassVariable(expression, context) ||
+    isCallVariable(expression, context)
   );
 };
 

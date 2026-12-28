@@ -11,7 +11,7 @@ const TITLE = "トークンを読み込めませんでした";
 
 const describedView = (isRetrying: boolean) => (
   <ErrorState
-    description="中身の項目は、種類の定義から作ります。"
+    description="中身のフィールドは、種類の定義から作ります。"
     isRetrying={isRetrying}
     layout="screen"
     level={2}
@@ -21,32 +21,12 @@ const describedView = (isRetrying: boolean) => (
 );
 
 describe("ErrorState", () => {
-  test("読み込めなかったことと次にすることを、すぐに読み上げる知らせで出す", () => {
-    renderWithI18n(
-      <ErrorState
-        isRetrying={false}
-        layout="inline"
-        level={3}
-        onRetry={() => undefined}
-        title={TITLE}
-      />,
-      "ja",
-    );
-
-    const alert = within(screen.getByRole("alert"));
-
-    expect(alert.getByRole("heading", { level: 3, name: TITLE })).toBeDefined();
-    expect(
-      alert.getByText("接続を確かめてから、もう一度試してください。"),
-    ).toBeDefined();
-  });
-
   test("次にすることを渡すと、既定の補足の代わりに出し、取り直しも失敗したら共通の文に替える", () => {
     const { rerender } = renderWithI18n(describedView(false), "ja");
     const alert = within(screen.getByRole("alert"));
 
     expect(
-      alert.getByText("中身の項目は、種類の定義から作ります。"),
+      alert.getByText("中身のフィールドは、種類の定義から作ります。"),
     ).toBeDefined();
     expect(
       alert.queryByText("接続を確かめてから、もう一度試してください。"),
@@ -59,7 +39,7 @@ describe("ErrorState", () => {
 
     expect(again.getByText("まだ読み込めません。")).toBeDefined();
     expect(
-      again.queryByText("中身の項目は、種類の定義から作ります。"),
+      again.queryByText("中身のフィールドは、種類の定義から作ります。"),
     ).toBeNull();
   });
 
@@ -110,7 +90,7 @@ describe("ErrorState", () => {
     expect(retries).toBe(0);
   });
 
-  test("取り直しも失敗したら、まだ読み込めないことを、知らせを出し直して伝える", () => {
+  test("次にすることを渡さなければ既定の補足を出し、取り直しも失敗したら、まだ読み込めないことを、知らせを出し直して伝える", () => {
     const view = (isRetrying: boolean) => (
       <ErrorState
         isRetrying={isRetrying}
@@ -123,6 +103,10 @@ describe("ErrorState", () => {
 
     const { rerender } = renderWithI18n(view(false), "ja");
     const first = screen.getByRole("alert");
+
+    expect(
+      within(first).getByText("接続を確かめてから、もう一度試してください。"),
+    ).toBeDefined();
 
     rerender(view(true));
 

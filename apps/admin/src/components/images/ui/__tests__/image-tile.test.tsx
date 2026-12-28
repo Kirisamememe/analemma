@@ -13,26 +13,17 @@ const IMAGES = [
 ];
 
 type TileOptions = Partial<
-  Pick<
-    Parameters<typeof ImageTile>[0],
-    "alt" | "badge" | "date" | "images" | "title" | "tagNames"
-  >
+  Pick<Parameters<typeof ImageTile>[0], "alt" | "images" | "title">
 >;
 
 const tile = ({
   alt = null,
-  badge,
-  date,
-  tagNames,
   images = IMAGES,
   title = "夕暮れの稜線",
 }: TileOptions) => (
   <ImageRows label="画像">
     <ImageTile
       alt={alt}
-      badge={badge}
-      tagNames={tagNames}
-      date={date}
       href="/page-modules/selected-image"
       images={images}
       missing="表示用の画像がまだありません"
@@ -43,29 +34,6 @@ const tile = ({
 );
 
 describe("ImageTile", () => {
-  test("タグを渡した順にリンクの説明として伝え、画像の名前を保つ", () => {
-    renderWithI18n(tile({ tagNames: ["山", "夕景"] }));
-    expect(
-      screen.getByRole("link", {
-        name: "夕暮れの稜線",
-        description: "山 夕景",
-      }),
-    ).toBeDefined();
-  });
-
-  test("タイトル・バッジ・日付を、開くリンクの中に出す", () => {
-    renderWithI18n(tile({ badge: { label: "非公開" }, date: "2025/05/01" }));
-
-    const list = screen.getByRole("list", { name: "画像" });
-    const link = within(list).getByRole("link");
-
-    expect(link.getAttribute("href")).toBe("/page-modules/selected-image");
-    expect(within(link).getByText("夕暮れの稜線")).toBeDefined();
-    expect(within(link).getByText("非公開")).toBeDefined();
-    expect(within(link).getByText("2025/05/01")).toBeDefined();
-    expect(screen.queryByText("表示用の画像がまだありません")).toBeNull();
-  });
-
   test("タイトルが無ければ無題と出し、バッジと日付は渡したときだけ出す", () => {
     renderWithI18n(tile({ title: null }));
 

@@ -36,7 +36,7 @@ const scroll = tv({
         ],
       },
       vertical: {
-        root: "h-full max-h-(--scroll-view-limit) flex-row",
+        root: "h-full max-h-full flex-row",
         viewport: "grow overflow-y-auto overscroll-y-contain",
         track: "w-6",
         thumb: [
@@ -50,7 +50,7 @@ const scroll = tv({
       gutter: {},
       overlay: {
         root: "relative",
-        track: "absolute inset-y-0 inset-e-0 w-2",
+        track: "absolute inset-y-2 inset-e-0 w-2",
       },
     },
     inset: { none: {}, horizontal: { root: "px-4" }, panel: {} },
@@ -151,10 +151,7 @@ export const ScrollView = ({
     <div
       className={style.root({ className })}
       ref={attachRegion}
-      style={{
-        "--scroll-view-limit":
-          maxHeight === undefined ? "100%" : `${String(maxHeight)}px`,
-      }}
+      style={orientation === "vertical" ? { maxHeight } : undefined}
     >
       <div id={id} className={style.viewport()} onScroll={measure} ref={attach}>
         <div className={style.content()} ref={content}>

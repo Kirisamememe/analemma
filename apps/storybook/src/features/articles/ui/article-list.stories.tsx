@@ -16,8 +16,8 @@ import {
   ArticleList,
   type ArticleOrder,
 } from "@/features/articles/ui/article-list";
-import { ARTICLES_QUERY_KEY } from "@/queries/article-list-keys";
-import { type ArticleSummary, loadArticles } from "@/queries/articles-query";
+import { ALL_ARTICLES_KEY } from "@/queries/article-list-keys";
+import { type ArticleSummary, loadAllArticles } from "@/queries/articles-query";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import {
@@ -288,8 +288,8 @@ const LoadedLibrary = ({ order, selected }: Initial): ReactNode => {
   const { api } = useAppContext();
 
   const articles = useApiQuery({
-    key: ARTICLES_QUERY_KEY,
-    load: () => loadArticles(api),
+    key: ALL_ARTICLES_KEY,
+    load: () => loadAllArticles(api),
   });
 
   return (

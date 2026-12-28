@@ -1,14 +1,26 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, mock, spyOn, test } from "bun:test";
 
 import { fieldDefinitions } from "@analemma/contract";
 
+import * as displays from "@/components/shell/ui/hooks/use-is-displayed";
 import type { FakeRoutes } from "@/testing/create-fake-api";
+import { changeTitle } from "@/testing/forms/change-title";
+import { pressSave } from "@/testing/forms/press-save";
+import { submitByEnter } from "@/testing/forms/submit-by-enter";
+import { WIDE_LAYOUT } from "@/testing/forms/wide-layout";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
 
-afterEach(cleanup);
+beforeEach(() => {
+  spyOn(displays, "useIsDisplayed").mockReturnValue(WIDE_LAYOUT);
+});
+
+afterEach(() => {
+  cleanup();
+  mock.restore();
+});
 
 const routes = {
   "admin/session/get": () => ({ output: { expiresAt: page.createdAt } }),
@@ -21,15 +33,6 @@ const edit = (overrides: FakeRoutes) =>
     path: "/page-modules/" + page.id,
     routes: { ...routes, ...overrides },
   });
-
-const save = async (position: "top" | "bottom" = "top") => {
-  const buttons = await screen.findAllByRole("button", { name: "保存" });
-  const button = position === "top" ? buttons.at(0) : buttons.at(-1);
-
-  if (button === undefined) throw new Error("保存のボタンがありません");
-
-  await userEvent.click(button);
-};
 
 test("種類を選ぶと slug の欄に focus を移し、作成の送信中の二重送信を防ぎ、履歴を置き換えて編集画面を開く", async () => {
   const pending = Promise.withResolvers<undefined>();
@@ -50,7 +53,11 @@ test("種類を選ぶと slug の欄に focus を移し、作成の送信中の�
   });
 
   await userEvent.click(await screen.findByRole("button", { name: "紹介" }));
-  const slug = await screen.findByRole("textbox", { name: "slug" });
+
+  const slug = await screen.findByRole<HTMLInputElement>("textbox", {
+    name: "slug",
+  });
+
   await waitFor(() => {
     expect(document.activeElement).toBe(slug);
   });
@@ -61,14 +68,14 @@ test("種類を選ぶと slug の欄に focus を移し、作成の送信中の�
   );
   const length = history.length;
   const create = screen.getByRole("button", { name: "保存" });
-  await userEvent.keyboard("{Enter}");
+  submitByEnter(slug);
   await waitFor(() => {
     expect(create.getAttribute("aria-disabled")).toBe("true");
   });
 
   await userEvent.click(create);
 
-  await userEvent.keyboard("{Enter}");
+  submitByEnter(slug);
   expect(
     calls.filter((path) => path === "admin/pageModules/create"),
   ).toHaveLength(1);
@@ -80,7 +87,7 @@ test("種類を選ぶと slug の欄に focus を移し、作成の送信中の�
   });
   pending.resolve(undefined);
   await screen.findByText("ページモジュールを作成しました。");
-  await screen.findByRole("heading", { name: "ページモジュールを編集" });
+  await screen.findByRole("button", { name: "ページモジュールを削除" });
   expect(history.location.pathname).toBe("/page-modules/" + page.id);
   expect(history.length).toBe(length);
   expect(screen.queryByRole("dialog")).toBeNull();
@@ -147,7 +154,7 @@ test("行を動かし、追加・削除して保存しても各段の定義に�
     }),
     "D",
   );
-  await save();
+  await pressSave();
 
   const invalid = await screen.findByRole("textbox", {
     name: "名前",
@@ -190,7 +197,8 @@ test("行を動かし、追加・削除して保存しても各段の定義に�
 
 test("更新時の NOT_FOUND は、失敗の Toast で知らせる", async () => {
   edit({ "admin/pageModules/update": () => ({ error: "NOT_FOUND" }) });
-  await save();
+  await changeTitle();
+  await pressSave();
 
   const toast = await within(
     await screen.findByRole("region", { name: /通知/v }),
@@ -210,7 +218,8 @@ test("保存の失敗を Toast で知らせ、送り直して成功したら失�
       return { error: "INTERNAL_SERVER_ERROR", defined: false };
     },
   });
-  await save();
+  await changeTitle();
+  await pressSave();
 
   const toast = await within(
     await screen.findByRole("region", { name: /通知/v }),
@@ -220,7 +229,7 @@ test("保存の失敗を Toast で知らせ、送り直して成功したら失�
     "ページモジュールを保存できませんでした。もう一度試してください。",
   );
   expect(screen.getAllByRole("alert")).toEqual([toast]);
-  await save("bottom");
+  await pressSave();
   await screen.findByText("ページモジュールを更新しました。");
   await waitFor(() => {
     expect(toast.isConnected).toBe(false);
@@ -229,7 +238,8 @@ test("保存の失敗を Toast で知らせ、送り直して成功したら失�
 
 test("slug の重複は Toast と入力欄で知らせて入力欄に focus を移し、変更すると入力欄の知らせを消す", async () => {
   edit({ "admin/pageModules/update": () => ({ error: "SLUG_TAKEN" }) });
-  await save();
+  await changeTitle();
+  await pressSave();
   const taken = "この slug は、ほかのページモジュールが使っています。";
 
   const input = await screen.findByRole("textbox", {
@@ -272,7 +282,7 @@ test("slug は blur、空のタイトルは送信時に知らせてタイトル�
   ).toBeDefined();
   await userEvent.clear(slug);
   await userEvent.type(slug, "about");
-  await save();
+  await pressSave();
   expect(
     await screen.findByText(
       "タイトルは1〜200文字で、改行を使わずに入力してください。",
@@ -288,7 +298,7 @@ test("slug は blur、空のタイトルは送信時に知らせてタイトル�
     screen.getByRole("textbox", { name: "タイトル" }),
     "紹介",
   );
-  await save();
+  await pressSave();
   expect((await screen.findByRole("alert")).textContent).toBe(
     "この種類はもうありません。",
   );
@@ -351,7 +361,7 @@ test("値を変えていないときと、変えた値を保存した後は、�
     await screen.findByRole("textbox", { name: "タイトル" }),
     "の続き",
   );
-  await save();
+  await pressSave();
   await screen.findByText("ページモジュールを更新しました。");
   history.push("/");
 

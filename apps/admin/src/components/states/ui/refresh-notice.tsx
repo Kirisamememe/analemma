@@ -23,11 +23,15 @@ export const RefreshNotice = ({ isRetrying, onRetry }: Props): ReactNode => {
   const t = useTranslate();
   const retry = t("ui.errorState.retry");
 
-  const retrying = {
+  const button = {
+    icon: "rotate-cw",
+    rounded: "xs",
+    size: "sm",
+    tone: "quiet",
     isPending: isRetrying,
     pendingLabel: t("ui.pending"),
     onPress: onRetry,
-  };
+  } as const;
 
   return (
     <Notice className="py-3" icon="cloud-alert" tone="warning">
@@ -35,26 +39,11 @@ export const RefreshNotice = ({ isRetrying, onRetry }: Props): ReactNode => {
         <Text>{t("ui.refreshNotice.message")}</Text>
         <div className="contents @sm:hidden">
           <Tooltip label={retry}>
-            <Button
-              {...retrying}
-              icon="rotate-cw"
-              rounded="xs"
-              size="sm"
-              tone="quiet"
-              aria-label={retry}
-              className={retryClassName}
-            />
+            <Button {...button} aria-label={retry} className={retryClassName} />
           </Tooltip>
         </div>
         <div className="hidden @sm:contents">
-          <Button
-            {...retrying}
-            icon="rotate-cw"
-            rounded="xs"
-            size="sm"
-            tone="quiet"
-            className={retryClassName}
-          >
+          <Button {...button} className={retryClassName}>
             {retry}
           </Button>
         </div>

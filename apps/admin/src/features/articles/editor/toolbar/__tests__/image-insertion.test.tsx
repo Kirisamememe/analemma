@@ -13,7 +13,12 @@ afterEach(cleanup);
 
 /** 見本の画像を置いた作り物の server につないで、差し込みの操作を始めた状態で描く。 */
 const setUp = () => {
-  const library = createImageRoutes(SAMPLE_IMAGES);
+  const library = createImageRoutes([
+    { title: "変換中の空", status: "processing" },
+    { title: "読めない写真", status: "unreadable" },
+    ...SAMPLE_IMAGES,
+  ]);
+
   const inserted: (readonly [id: string, caption: string])[] = [];
   const counts = { closed: 0 };
 
@@ -75,14 +80,16 @@ describe("ImageInsertion", () => {
     });
   });
 
-  test("非公開の画像は、候補に出さない", async () => {
+  test("公開中の画像だけを、候補に出す", async () => {
     setUp();
 
     await screen.findByRole("radio", { name: /夕暮れの稜線/v });
 
-    expect(screen.queryAllByRole("radio", { name: /港の灯り/v }).length).toBe(
-      0,
-    );
+    expect(
+      screen.queryAllByRole("radio", {
+        name: /港の灯り|変換中の空|読めない写真/v,
+      }).length,
+    ).toBe(0);
   });
 
   test("キャプションを空のまま挿入できる", async () => {

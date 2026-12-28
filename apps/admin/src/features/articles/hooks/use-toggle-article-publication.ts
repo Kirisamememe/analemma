@@ -1,6 +1,5 @@
 import { useToast } from "@analemma/ui/primitives/overlays";
 
-import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import {
@@ -8,10 +7,9 @@ import {
   type PublicationResult,
   unpublishArticle,
 } from "@/features/articles/queries/article-actions";
+import { updateArticleLists } from "@/features/articles/queries/article-list-changes";
 import { useTranslate } from "@/i18n/use-translate";
-import { ARTICLES_QUERY_KEY } from "@/queries/article-list-keys";
-
-type ArticlesOutput = ApiOutputs["admin"]["articles"]["list"];
+import { ARTICLE_LISTS_KEY } from "@/queries/article-list-keys";
 
 const DONE = {
   Published: "articles.publishDone",
@@ -36,7 +34,7 @@ export const useToggleArticlePublication = ({
   const t = useTranslate();
   const toast = useToast();
   const failureToastId = `article-publication:${id}`;
-  const { refresh, update } = useApiCache();
+  const cache = useApiCache();
   const { api } = useAppContext();
 
   const publication = useApiMutation({
@@ -44,7 +42,7 @@ export const useToggleArticlePublication = ({
       published ? unpublishArticle(api, id) : publishArticle(api, id),
     onSuccess: async (result) => {
       if (result._tag === "NotFound") {
-        await refresh(ARTICLES_QUERY_KEY);
+        await cache.refresh(ARTICLE_LISTS_KEY);
         toast.show({
           id: failureToastId,
           tone: "danger",
@@ -56,8 +54,9 @@ export const useToggleArticlePublication = ({
 
       const { article } = result;
 
-      await update<ArticlesOutput>(ARTICLES_QUERY_KEY, ({ articles }) => ({
-        articles: articles.map((item) =>
+      await updateArticleLists(cache, (lists) => ({
+        ...lists,
+        articles: lists.articles.map((item) =>
           item.id === id ? { ...article, cover: item.cover } : item,
         ),
       }));
@@ -68,7 +67,7 @@ export const useToggleArticlePublication = ({
       });
     },
     onError: () => {
-      void refresh(ARTICLES_QUERY_KEY); // 変えてから応答だけが失敗したときも、一覧を合わせる
+      void cache.refresh(ARTICLE_LISTS_KEY); // 変えてから応答だけが失敗したときも、一覧を合わせる
       toast.show({
         id: failureToastId,
         tone: "danger",

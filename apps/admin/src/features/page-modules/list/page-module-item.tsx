@@ -1,21 +1,9 @@
 import { memo, type ReactNode } from "react";
 
-import { useToast } from "@analemma/ui/primitives/overlays";
-
-import { useAppContext } from "@/api/app-context";
-import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
-import { setPublication } from "@/features/page-modules/list/queries/page-module-actions";
-import {
-  PAGE_MODULES_QUERY_KEY,
-  type PageModuleSummary,
-} from "@/features/page-modules/queries/page-modules-query";
+import { usePublication } from "@/features/page-modules/publication/hooks/use-publication";
+import { PublicationDialog } from "@/features/page-modules/publication/publication-dialog";
+import type { PageModuleSummary } from "@/features/page-modules/queries/page-modules-query";
 import { PageModuleCard } from "@/features/page-modules/ui/list/page-module-card";
-import { useTranslate } from "@/i18n/use-translate";
-
-const DONE = {
-  Published: "pageModules.publishDone",
-  Unpublished: "pageModules.unpublishDone",
-} as const;
 
 /** ページモジュールの一覧の1件に渡す値。 */
 type Props = {
@@ -35,51 +23,22 @@ const PageModuleItemContent = ({
   detail,
   now,
 }: Props): ReactNode => {
-  const t = useTranslate();
-  const toast = useToast();
-  const failureToastId = `page-module-publication:${id}`;
-  const { refresh } = useApiCache();
-  const { api } = useAppContext();
-
-  const publication = useApiMutation({
-    send: () => setPublication(api, { id, published: !published }),
-    onSuccess: async ({ _tag }) => {
-      await refresh(PAGE_MODULES_QUERY_KEY);
-
-      if (_tag === "NotFound") {
-        toast.show({
-          id: failureToastId,
-          tone: "danger",
-          message: t("pageModules.gone", { title }),
-        });
-      } else {
-        toast.show({ tone: "success", message: t(DONE[_tag], { title }) });
-      }
-    },
-    onError: () => {
-      void refresh(PAGE_MODULES_QUERY_KEY); // 変えられてから応答だけが失敗したときも、一覧を合わせる
-      toast.show({
-        id: failureToastId,
-        tone: "danger",
-        message: t("pageModules.publicationFailed", { title }),
-      });
-    },
-  });
+  const publication = usePublication({ id, title, published });
 
   return (
-    <PageModuleCard
-      detail={detail}
-      href={href}
-      isPending={publication.isPending}
-      now={now}
-      published={published}
-      title={title}
-      updatedAt={updatedAt}
-      onTogglePublication={() => {
-        toast.close(failureToastId);
-        publication.mutate();
-      }}
-    />
+    <>
+      <PageModuleCard
+        detail={detail}
+        href={href}
+        isPending={publication.isPending}
+        now={now}
+        onTogglePublication={publication.ask}
+        published={published}
+        title={title}
+        updatedAt={updatedAt}
+      />
+      <PublicationDialog publication={publication} title={title} />
+    </>
   );
 };
 
