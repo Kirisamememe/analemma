@@ -20,6 +20,7 @@ type Props = Pick<
   | "serverErrors"
   | "uncommittedInputs"
   | "changes"
+  | "review"
   | "changed"
   | "reset"
   | "check"
@@ -35,6 +36,7 @@ const EditorFormBodyContent = ({
   serverErrors,
   uncommittedInputs,
   changes,
+  review,
   changed,
   reset,
   check,
@@ -63,6 +65,7 @@ const EditorFormBodyContent = ({
           heading={
             <EditorHeader
               changes={changes}
+              review={review}
               form={form}
               formId={formId}
               pageProps={pageProps}

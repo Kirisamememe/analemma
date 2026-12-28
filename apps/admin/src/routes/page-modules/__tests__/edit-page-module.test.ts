@@ -4,6 +4,7 @@ import { afterEach, expect, test } from "bun:test";
 
 import { type FakeReply, wrapFakeRoute } from "@/testing/create-fake-api";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
+import { confirmSave } from "@/testing/forms/confirm-save";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
 
@@ -278,6 +279,7 @@ test("保存した直後にほかの画面へ移って戻っても、保存し�
   await user.clear(title);
   await user.type(title, "New title");
   await clickSave(user);
+  await confirmSave();
   await screen.findByText("ページモジュールを更新しました。");
   history.push("/");
   await screen.findByRole("heading", { name: "ホーム" });
@@ -329,6 +331,7 @@ test("保存の応答を待つ間に画面を離れたら、届いた応答を�
   await user.clear(title);
   await user.type(title, "Saved");
   await clickSave(user);
+  await confirmSave();
   history.push("/");
   await user.click(
     within(

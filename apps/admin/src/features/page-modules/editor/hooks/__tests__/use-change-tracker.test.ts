@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test } from "bun:test";
 
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
+import { confirmSave } from "@/testing/forms/confirm-save";
 import { page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
 
@@ -72,6 +73,7 @@ test("保存すると、送った値を元にして変更を消し、次に開�
 
   await userEvent.type(lead, "!");
   await userEvent.click(button("保存"));
+  await confirmSave();
   await screen.findByText("ページモジュールを更新しました。");
   await waitFor(() => {
     expect(canSave()).toBe(false);

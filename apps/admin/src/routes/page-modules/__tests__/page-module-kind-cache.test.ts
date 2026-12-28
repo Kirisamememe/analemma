@@ -7,6 +7,7 @@ import { kindDefinition } from "@analemma/contract";
 import { KINDS_QUERY_KEY } from "@/features/page-modules/kinds/queries/kinds-query";
 import { type FakeReply, wrapFakeRoute } from "@/testing/create-fake-api";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
+import { confirmSave } from "@/testing/forms/confirm-save";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
 
@@ -96,6 +97,7 @@ test("保存した変更が一覧に届くまでは、変更の前の一覧を�
   const held = Promise.withResolvers<FakeReply<"admin/pageModules/list">>();
   server.replyNext("admin/pageModules/list", () => held.promise);
   await pressFirst("保存");
+  await confirmSave();
   await screen.findByText("ページモジュールを更新しました。");
   await userEvent.keyboard("{Escape}");
   await userEvent.click(

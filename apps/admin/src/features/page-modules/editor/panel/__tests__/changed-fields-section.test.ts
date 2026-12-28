@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, spyOn, test } from "bun:test";
 
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
+import { confirmSave } from "@/testing/forms/confirm-save";
 import { page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
 
@@ -167,6 +168,7 @@ test("repeat のリセットは、足した要素を消し、外した要素と�
 
   await userEvent.type(input("リード文"), "!");
   await press("保存");
+  await confirmSave();
   await screen.findByText("ページモジュールを更新しました。");
   expect(server.pageModules()[0]?.content).toEqual({
     ...content,
