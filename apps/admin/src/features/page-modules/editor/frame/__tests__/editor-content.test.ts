@@ -5,6 +5,7 @@ import { afterEach, expect, test } from "bun:test";
 import { fieldDefinitions } from "@analemma/contract";
 
 import type { FakeRoutes } from "@/testing/create-fake-api";
+import { submitByEnter } from "@/testing/forms/submit-by-enter";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
 
@@ -22,13 +23,8 @@ const edit = (overrides: FakeRoutes) =>
     routes: { ...routes, ...overrides },
   });
 
-const save = async (position: "top" | "bottom" = "top") => {
-  const buttons = await screen.findAllByRole("button", { name: "保存" });
-  const button = position === "top" ? buttons.at(0) : buttons.at(-1);
-
-  if (button === undefined) throw new Error("保存のボタンがありません");
-
-  await userEvent.click(button);
+const save = async () => {
+  await userEvent.click(await screen.findByRole("button", { name: "保存" }));
 };
 
 test("種類を選ぶと slug の欄に focus を移し、作成の送信中の二重送信を防ぎ、履歴を置き換えて編集画面を開く", async () => {
@@ -50,7 +46,11 @@ test("種類を選ぶと slug の欄に focus を移し、作成の送信中の�
   });
 
   await userEvent.click(await screen.findByRole("button", { name: "紹介" }));
-  const slug = await screen.findByRole("textbox", { name: "slug" });
+
+  const slug = await screen.findByRole<HTMLInputElement>("textbox", {
+    name: "slug",
+  });
+
   await waitFor(() => {
     expect(document.activeElement).toBe(slug);
   });
@@ -61,14 +61,14 @@ test("種類を選ぶと slug の欄に focus を移し、作成の送信中の�
   );
   const length = history.length;
   const create = screen.getByRole("button", { name: "保存" });
-  await userEvent.keyboard("{Enter}");
+  submitByEnter(slug);
   await waitFor(() => {
     expect(create.getAttribute("aria-disabled")).toBe("true");
   });
 
   await userEvent.click(create);
 
-  await userEvent.keyboard("{Enter}");
+  submitByEnter(slug);
   expect(
     calls.filter((path) => path === "admin/pageModules/create"),
   ).toHaveLength(1);
@@ -80,7 +80,7 @@ test("種類を選ぶと slug の欄に focus を移し、作成の送信中の�
   });
   pending.resolve(undefined);
   await screen.findByText("ページモジュールを作成しました。");
-  await screen.findByRole("heading", { name: "ページモジュールを編集" });
+  await screen.findByRole("button", { name: "ページモジュールを削除" });
   expect(history.location.pathname).toBe("/page-modules/" + page.id);
   expect(history.length).toBe(length);
   expect(screen.queryByRole("dialog")).toBeNull();
@@ -220,7 +220,7 @@ test("保存の失敗を Toast で知らせ、送り直して成功したら失�
     "ページモジュールを保存できませんでした。もう一度試してください。",
   );
   expect(screen.getAllByRole("alert")).toEqual([toast]);
-  await save("bottom");
+  await save();
   await screen.findByText("ページモジュールを更新しました。");
   await waitFor(() => {
     expect(toast.isConnected).toBe(false);

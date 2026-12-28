@@ -14,6 +14,8 @@ type Props = {
   pageKey?: string | undefined;
   /** 中身を画面の高さに収め、余白を持たせないか(中身が自分でスクロールする編集の画面)。 */
   fill?: boolean;
+  /** 余白を持たせず、中身を端まで置くか(上に帯のある画面)。 */
+  flush?: boolean;
   /** 画面の中身。 */
   children: ReactNode;
 };
@@ -23,6 +25,7 @@ export const AppShell = ({
   nav,
   pageKey,
   fill = false,
+  flush = false,
   children,
 }: Props): ReactNode => {
   const content = (
@@ -64,7 +67,9 @@ export const AppShell = ({
         as="main"
         className={merge(
           "relative grow",
-          fill ? "min-h-0 overflow-clip" : "px-2 py-8 sm:px-4",
+          fill && "min-h-0 overflow-clip",
+          flush && "isolate", // 中の帯を、ナビの縁より下に重ねる
+          !fill && !flush && "px-2 py-8 sm:px-4",
         )}
       >
         {content}

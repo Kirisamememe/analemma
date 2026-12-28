@@ -1,4 +1,4 @@
-import { memo, type ReactNode, useRef } from "react";
+import { memo, type ReactNode, useId, useRef } from "react";
 
 import { VStack } from "@analemma/ui/layout";
 
@@ -6,7 +6,6 @@ import type { useEditorForm } from "../hooks/use-editor-form";
 import type { PageModuleEditorProps } from "../page-module-editor-props";
 import { EditorFields } from "./editor-fields";
 import { EditorHeader } from "./editor-header";
-import { SaveButton } from "./save-button";
 
 type Editor = ReturnType<typeof useEditorForm>;
 
@@ -36,7 +35,7 @@ const EditorFormBodyContent = ({
   pageProps,
 }: Props): ReactNode => {
   const focusedOnPick = useRef(false);
-  const save = <SaveButton />;
+  const formId = useId();
 
   const bindFirstInput = (input: HTMLInputElement | null): void => {
     if (input !== null && pageProps.picked === true && !focusedOnPick.current) {
@@ -50,19 +49,20 @@ const EditorFormBodyContent = ({
   return (
     <form.AppForm>
       <form.Form
+        id={formId}
         serverErrors={serverErrors}
         uncommittedInputs={uncommittedInputs}
       >
         <VStack gap={8} ref={root}>
-          <EditorHeader pageProps={pageProps} save={save} />
+          <EditorHeader form={form} formId={formId} pageProps={pageProps} />
           <EditorFields
             form={form}
             fields={fields}
             check={check}
             changed={changed}
+            kindLabel={pageProps.kind.label}
             firstInputRef={bindFirstInput}
             manageTagsHref={pageProps.manageTagsHref}
-            save={save}
           />
         </VStack>
       </form.Form>

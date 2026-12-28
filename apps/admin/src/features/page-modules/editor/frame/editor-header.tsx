@@ -1,45 +1,50 @@
 import type { ReactNode } from "react";
 
+import type { EditorForm } from "../hooks/use-editor-form";
 import type { PageModuleEditorProps } from "../page-module-editor-props";
 import { DeletePageModule } from "./delete-page-module";
+import { SaveButton } from "./save-button";
 
 import { useIsSubmitting } from "@/components/forms";
-import { PageHeader } from "@/components/page-header/ui/page-header";
+import { BarActions } from "@/components/shell/ui/page-bar/bar-actions";
+import { BarHeading } from "@/components/shell/ui/page-bar/bar-heading";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 編集画面の見出しに渡す値。 */
 type Props = {
+  /** タイトルの入力を読むフォーム。 */
+  form: EditorForm;
+  /** 保存のボタンが送るフォームの ID。 */
+  formId: string;
   /** 編集するページモジュールと種類。 */
   pageProps: PageModuleEditorProps;
-  /** 保存のボタン。 */
-  save: ReactNode;
 };
 
-/** 作成か編集かを示す見出しと、編集のときの削除と保存の操作。 */
-export const EditorHeader = ({ pageProps: props, save }: Props): ReactNode => {
+/** 入力中のタイトルを出す見出しと、帯に出す削除と保存の操作。 */
+export const EditorHeader = ({
+  form,
+  formId,
+  pageProps: { page, onDeleted },
+}: Props): ReactNode => {
   const t = useTranslate();
   const isSubmitting = useIsSubmitting();
+  const untitled = page === undefined ? t("pageModuleEditor.new") : page.title;
 
   return (
-    <PageHeader
-      actions={
-        props.page !== undefined && (
-          <>
-            <DeletePageModule
-              isDisabled={isSubmitting}
-              onDeleted={props.onDeleted}
-              page={props.page}
-            />
-            {save}
-          </>
-        )
-      }
-      description={t("pageModuleEditor.kindOf", { kind: props.kind.label })}
-      title={t(
-        props.page === undefined
-          ? "pageModuleEditor.new"
-          : "pageModuleEditor.edit",
-      )}
-    />
+    <>
+      <BarActions>
+        {page !== undefined && (
+          <DeletePageModule
+            isDisabled={isSubmitting}
+            onDeleted={onDeleted}
+            page={page}
+          />
+        )}
+        <SaveButton form={formId} />
+      </BarActions>
+      <form.Subscribe selector={({ values }) => values.title.trim()}>
+        {(typed) => <BarHeading title={typed === "" ? untitled : typed} />}
+      </form.Subscribe>
+    </>
   );
 };

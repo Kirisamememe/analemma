@@ -103,5 +103,7 @@ test("カードを押すと、その種類の作成の画面を開く", async ()
     await screen.findByRole("button", { name: "道具の一覧" }),
   );
   expect(await screen.findByRole("textbox", { name: /slug/v })).toBeDefined();
-  expect(screen.getByText("種類:道具の一覧")).toBeDefined();
+  expect(
+    screen.getByRole("heading", { name: "道具の一覧のフィールド" }),
+  ).toBeDefined();
 });
