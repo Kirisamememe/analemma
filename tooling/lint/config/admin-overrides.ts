@@ -13,6 +13,7 @@ import {
 } from "./restricted-apis.ts";
 
 const ADMIN_EFFECT_HOOKS = [
+  "useBarPassing",
   "useHtmlPreferences",
   "useImageDrop",
   "useLoadingAnnouncement",

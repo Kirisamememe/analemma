@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactNode, useState } from "react";
+import { type ComponentProps, type ReactNode, useRef, useState } from "react";
 
 import { HStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
@@ -18,7 +18,7 @@ type Props = {
 
 /** スクロールしても残る帯を上に置き、帯の中身の左右を下の中身とそろえる画面の枠。 */
 export const PageWithBar = ({ width, back, children }: Props): ReactNode => {
-  const [bar, setBar] = useState<HTMLElement | null>(null);
+  const bar = useRef<HTMLDivElement>(null);
   const [titleSlot, setTitleSlot] = useState<HTMLElement | null>(null);
   const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null);
   const [isHeadingPast, setIsHeadingPast] = useState(false);
@@ -40,7 +40,7 @@ export const PageWithBar = ({ width, back, children }: Props): ReactNode => {
           "sticky top-14 z-sticky sm:top-0", // 狭い画面では、ヘッダーのすぐ下に残す
           "h-12 page-enter-animation edge-b bg-canvas px-2 sm:px-4",
         )}
-        ref={setBar}
+        ref={bar}
       >
         <PageContainer className="h-full" width={width}>
           <HStack className="h-full" gap={4} justify="between" wrap={false}>

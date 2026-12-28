@@ -234,6 +234,7 @@ effect を使う hook の表は、次のとおり。
 | `useImageDrop`           | `src/features/images/upload/hooks/use-image-drop.ts`                | (1) 画像一覧とその Dialog でブラウザからファイルのドロップを受け取り、一覧を離れたら購読を解除する |
 | `useHtmlPreferences`     | `apps/storybook/.storybook/use-html-preferences.ts`                 | (4) ブラウザが描く前に html の `lang` と `data-theme` を story の値に合わせる                      |
 | `useLoadingAnnouncement` | `packages/ui/src/patterns/states/hooks/use-loading-announcement.ts` | (2) 空の通知欄を先に置き、150ms 続いた読み込みを伝える。欄が消えたら timer を止める。              |
+| `useBarPassing`          | `src/components/shell/ui/page-bar/hooks/use-bar-passing.ts`         | (1) スクロールと画面の大きさの変化を購読し、画面の見出しが上の帯の下に隠れたかを帯に知らせる。     |
 | `useUploadStop`          | `src/features/images/upload/hooks/use-upload-stop.ts`               | (2) 画像の一覧を離れたら、残りの画像を送るのをやめ、server の受付が空くのを待つ timer を止める     |
 
 表の hook は `tooling/lint/config/admin-overrides.ts` の `ADMIN_EFFECT_HOOKS` にも足す。表の hook の外には書かない。どうしても要るなら、目的の分かる名前の hook にして、表に足す。

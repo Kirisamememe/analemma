@@ -7,7 +7,7 @@ import { PageBarContext } from "@/components/shell/ui/page-bar/page-bar-context"
 
 afterEach(cleanup);
 
-const Target = (): ReactNode => <h1 ref={useBarPassing()}>紹介</h1>;
+const Target = (): ReactNode => <div ref={useBarPassing()}>紹介</div>;
 
 const placeBottom = (element: HTMLElement, bottom: number) =>
   spyOn(element, "getBoundingClientRect").mockReturnValue(
@@ -22,7 +22,7 @@ test("見出しの下の端が帯の下の端より上へ出たら隠れたと�
   const { unmount } = render(
     <PageBarContext
       value={{
-        bar,
+        bar: { current: bar },
         titleSlot: null,
         actionsSlot: null,
         isHeadingPast: false,
@@ -34,7 +34,7 @@ test("見出しの下の端が帯の下の端より上へ出たら隠れたと�
     </PageBarContext>,
   );
 
-  const heading = screen.getByRole("heading", { name: "紹介" });
+  const heading = screen.getByText("紹介");
 
   const scrollTo = (bottom: number) => {
     placeBottom(heading, bottom);
