@@ -53,6 +53,11 @@ export const PageFields = ({
                 : guide(pageModuleTitle)
             }
             inputRef={name === "slug" ? firstInputRef : undefined}
+            placeholder={t(
+              name === "slug"
+                ? "pageModuleEditor.slugPlaceholder"
+                : "pageModuleEditor.titlePlaceholder",
+            )}
             isRequired
           />
         )}

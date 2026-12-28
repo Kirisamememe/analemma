@@ -15,26 +15,26 @@ type Field = {
   readonly name: string;
   /** 外側のまとまりから並べた名前。 */
   readonly label: string;
+  /** 欄を見せに行く関数。 */
+  readonly onShow: () => void;
+  /** 前後の違いを開く関数。 */
+  readonly onCompare: () => void;
+  /** リセットを始める関数。 */
+  readonly onReset: () => void;
 };
 
 /** 変えたフィールドの一覧に渡す値。 */
 type Props = {
-  /** 変えたフィールド。 */
+  /** 変えたフィールドと、その操作。 */
   fields: readonly Field[];
   /** リセットを止めるか。 */
   isResetDisabled: boolean;
-  /** フィールドを見せに行く関数。 */
-  onShow: (name: string) => void;
-  /** フィールドのリセットを始める関数。 */
-  onReset: (field: Field) => void;
 };
 
-/** 変えたフィールドを並べ、押すとその欄を見せ、右の端からリセットできる一覧。 */
+/** 変えたフィールドを並べ、押すとその欄を見せ、右の端から違いの表示とリセットができる一覧。 */
 export const ChangedFields = ({
   fields,
   isResetDisabled,
-  onShow,
-  onReset,
 }: Props): ReactNode => {
   const t = useTranslate();
 
@@ -45,30 +45,31 @@ export const ChangedFields = ({
         title={t("pageModuleEditor.changedFields")}
       >
         <SplitBox>
-          {fields.map((field) => (
+          {fields.map(({ name, label, onShow, onCompare, onReset }) => (
             <SplitRow
               action={
-                <SplitAction
-                  icon="undo-2"
-                  isDisabled={isResetDisabled}
-                  label={t("pageModuleEditor.resetField", {
-                    field: field.label,
-                  })}
-                  onPress={() => {
-                    onReset(field);
-                  }}
-                />
+                <>
+                  <SplitAction
+                    icon="diff"
+                    label={t("pageModuleEditor.compareField", { field: label })}
+                    onPress={onCompare}
+                  />
+                  <SplitAction
+                    icon="undo-2"
+                    isDisabled={isResetDisabled}
+                    label={t("pageModuleEditor.resetField", { field: label })}
+                    onPress={onReset}
+                  />
+                </>
               }
-              key={field.name}
+              key={name}
             >
               <Pressable
                 className="grow px-3 py-2 text-start transition scroll-focus-inset is-hovered:state-hover"
-                onPress={() => {
-                  onShow(field.name);
-                }}
+                onPress={onShow}
               >
                 <Text as="div" variant="caption">
-                  {field.label}
+                  {label}
                 </Text>
               </Pressable>
             </SplitRow>

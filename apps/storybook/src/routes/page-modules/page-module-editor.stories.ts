@@ -163,6 +163,12 @@ const signedIn = {
   "admin/pageModules/update": ({ slug, title, content }) => ({
     output: { ...PAGE, slug, title, content },
   }),
+  "admin/pageModules/publish": () => ({
+    output: { ...PAGE, published: true, publishedAt: "2026-03-02T09:00:00Z" },
+  }),
+  "admin/pageModules/unpublish": () => ({
+    output: { ...PAGE, published: false },
+  }),
   "admin/pageModules/delete": () => ({ output: undefined }),
   "admin/pageModules/list": () => ({ output: { pageModules: [] } }),
 } satisfies FakeRoutes;

@@ -15,7 +15,7 @@ type Props = {
 export const ChooseAgainButton = ({ onPress, children }: Props): ReactNode => (
   <Pressable
     className={[
-      "ms-3 rounded-xs text-fg-muted underline underline-offset-2",
+      "rounded-xs text-fg-muted underline underline-offset-2",
       "transition is-hovered:text-fg",
     ]}
     onPress={onPress}

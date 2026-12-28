@@ -1,6 +1,7 @@
 import { memo, type ReactNode } from "react";
 
-import { usePublication } from "@/features/page-modules/hooks/use-publication";
+import { usePublication } from "@/features/page-modules/publication/hooks/use-publication";
+import { PublicationDialog } from "@/features/page-modules/publication/publication-dialog";
 import type { PageModuleSummary } from "@/features/page-modules/queries/page-modules-query";
 import { PageModuleCard } from "@/features/page-modules/ui/list/page-module-card";
 
@@ -25,16 +26,19 @@ const PageModuleItemContent = ({
   const publication = usePublication({ id, title, published });
 
   return (
-    <PageModuleCard
-      detail={detail}
-      href={href}
-      isPending={publication.isPending}
-      now={now}
-      published={published}
-      title={title}
-      updatedAt={updatedAt}
-      onTogglePublication={publication.toggle}
-    />
+    <>
+      <PageModuleCard
+        detail={detail}
+        href={href}
+        isPending={publication.isPending}
+        now={now}
+        onTogglePublication={publication.ask}
+        published={published}
+        title={title}
+        updatedAt={updatedAt}
+      />
+      <PublicationDialog publication={publication} title={title} />
+    </>
   );
 };
 
