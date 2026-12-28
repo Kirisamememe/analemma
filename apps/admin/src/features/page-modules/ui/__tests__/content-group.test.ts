@@ -4,6 +4,7 @@ import { afterEach, expect, test } from "bun:test";
 
 import { fieldDefinitions } from "@analemma/contract";
 
+import { changeTitle } from "@/testing/forms/change-title";
 import { pressSave } from "@/testing/forms/press-save";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
@@ -41,6 +42,7 @@ test("要素の誤りをまとまりの説明にしてまとまりに focus を�
       }),
     },
   });
+  await changeTitle();
   await pressSave();
 
   const row = await screen.findByRole("group", {

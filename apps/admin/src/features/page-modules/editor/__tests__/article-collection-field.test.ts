@@ -11,6 +11,7 @@ import {
 } from "@/testing/fake-routes/create-article-routes";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
 import { failedReply } from "@/testing/fake-routes/fake-replies";
+import { changeTitle } from "@/testing/forms/change-title";
 import { pressSave } from "@/testing/forms/press-save";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
@@ -224,6 +225,7 @@ test("必須の項目を選ばずに保存すると誤りを出し、一覧を�
   edit({ pinned: [NOTE.id] });
 
   await screen.findByRole("button", { name: "記事の一覧を選ぶ（記事）" });
+  await changeTitle();
   await pressSave();
 
   const field = within(screen.getByRole("group", { name: /記事/v }));
@@ -255,6 +257,7 @@ test("保存中は、差し替えと外す操作を止める", async () => {
 
   await screen.findByRole("button", { name: "差し替える（記事）" });
   expect(stopped()).toEqual([]);
+  await changeTitle();
   await pressSave();
   await waitFor(() => {
     expect(stopped()).toEqual(names);

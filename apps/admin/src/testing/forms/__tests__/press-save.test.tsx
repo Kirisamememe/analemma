@@ -1,7 +1,8 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, mock, test } from "bun:test";
 import { type ReactNode, useState } from "react";
 
+import { changeTitle } from "@/testing/forms/change-title";
 import { pressSave } from "@/testing/forms/press-save";
 
 afterEach(cleanup);
@@ -33,12 +34,14 @@ const Editor = (): ReactNode => {
   );
 };
 
-test("変更が無ければタイトルを変えてから押し、あればそのまま押す", async () => {
+test("保存のボタンを押せないときは、変更を足さずに失敗し、変えた後は押す", async () => {
   render(<Editor />);
-  await pressSave();
-  expect(saved).toHaveBeenLastCalledWith("紹介!");
 
+  const refused = await pressSave().catch((error: unknown) => error);
+
+  expect(refused).toBeInstanceOf(Error);
+
+  await changeTitle();
   await pressSave();
-  expect(screen.getByRole<HTMLInputElement>("textbox").value).toBe("紹介!");
-  expect(saved).toHaveBeenCalledTimes(2);
+  expect(saved.mock.calls).toEqual([["紹介!"]]);
 });

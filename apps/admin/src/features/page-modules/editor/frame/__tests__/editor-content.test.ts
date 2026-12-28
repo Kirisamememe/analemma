@@ -5,6 +5,7 @@ import { afterEach, expect, test } from "bun:test";
 import { fieldDefinitions } from "@analemma/contract";
 
 import type { FakeRoutes } from "@/testing/create-fake-api";
+import { changeTitle } from "@/testing/forms/change-title";
 import { pressSave } from "@/testing/forms/press-save";
 import { submitByEnter } from "@/testing/forms/submit-by-enter";
 import { kind, page } from "@/testing/page-module-samples";
@@ -187,6 +188,7 @@ test("行を動かし、追加・削除して保存しても各段の定義に�
 
 test("更新時の NOT_FOUND は、失敗の Toast で知らせる", async () => {
   edit({ "admin/pageModules/update": () => ({ error: "NOT_FOUND" }) });
+  await changeTitle();
   await pressSave();
 
   const toast = await within(
@@ -207,6 +209,7 @@ test("保存の失敗を Toast で知らせ、送り直して成功したら失�
       return { error: "INTERNAL_SERVER_ERROR", defined: false };
     },
   });
+  await changeTitle();
   await pressSave();
 
   const toast = await within(
@@ -226,6 +229,7 @@ test("保存の失敗を Toast で知らせ、送り直して成功したら失�
 
 test("slug の重複は Toast と入力欄で知らせて入力欄に focus を移し、変更すると入力欄の知らせを消す", async () => {
   edit({ "admin/pageModules/update": () => ({ error: "SLUG_TAKEN" }) });
+  await changeTitle();
   await pressSave();
   const taken = "この slug は、ほかのページモジュールが使っています。";
 

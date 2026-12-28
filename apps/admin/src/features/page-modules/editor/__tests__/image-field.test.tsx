@@ -20,6 +20,7 @@ import { useAppForm } from "@/components/forms";
 import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
+import { changeTitle } from "@/testing/forms/change-title";
 import { pressSave } from "@/testing/forms/press-save";
 import { withAppProviders } from "@/testing/hook-wrappers";
 import { kind, page } from "@/testing/page-module-samples";
@@ -153,6 +154,7 @@ test.each(["group の未入力", "必須の誤り", "repeat の画像"])(
     if (scenario === "必須の誤り") {
       const fieldset = section.getByRole("group", { name: /肖像/v });
       using scroll = spyOn(fieldset, "scrollIntoView");
+      await changeTitle();
       await pressSave();
       expect(section.getByText("必須")).toBeDefined();
       await section.findByRole("button", {
@@ -191,10 +193,8 @@ test.each(["group の未入力", "必須の誤り", "repeat の画像"])(
 );
 
 test("表紙の差し替えを取り消すと、次に開いたときも保存した表紙が選択される", async () => {
-  const saved = { cover: imageId("夕暮れの稜線") };
-
-  const server = edit(
-    saved,
+  edit(
+    { cover: imageId("夕暮れの稜線") },
     fieldDefinitions.parse([{ type: "image", key: "cover", label: "表紙" }]),
   );
 
@@ -212,9 +212,7 @@ test("表紙の差し替えを取り消すと、次に開いたときも保存�
   await userEvent.click(replace);
   await screen.findByRole("radio", ridge);
   await userEvent.click(button("キャンセル"));
-  await pressSave();
-  await screen.findByText("ページモジュールを更新しました。");
-  expect(server.pageModules()[0]?.content).toEqual(saved);
+  expect(button("保存").hasAttribute("disabled")).toBe(true); // 取り消した差し替えは、変更に数えない
 });
 
 test("非公開と削除済みの画像を保って保存でき、取り替え・取り消し・取り外しを反映する", async () => {
@@ -224,6 +222,7 @@ test("非公開と削除済みの画像を保って保存でき、取り替え�
   const second = within(screen.getByRole("group", { name: "行 2" }));
   await first.findByText("非公開");
   await second.findByText("画像がありません");
+  await changeTitle();
   await pressSave();
   await screen.findByText("ページモジュールを更新しました。");
   expect(server.pageModules()[0]?.content).toEqual(saved);
@@ -246,6 +245,7 @@ test("非公開と削除済みの画像を保って保存でき、取り替え�
 test("必須画像の誤りが出た後、任意の group を空に戻して保存できる", async () => {
   const server = edit();
   const note = await screen.findByRole("textbox", { name: "補足" });
+  await changeTitle();
   await pressSave();
   await screen.findByText("入力してください。");
   await userEvent.clear(note);
