@@ -17,8 +17,8 @@ export const nestLineGeometry = tv({
   base: "-inset-s-4.75",
   variants: {
     shape: {
-      gapUnderGroup: "h-6",
-      gapUnderRepeat: "h-8",
+      gapBeforeChild: "h-6",
+      gapAfterItem: "h-8",
       through: "",
       lead: "",
       elbowToField: "h-3 w-2",

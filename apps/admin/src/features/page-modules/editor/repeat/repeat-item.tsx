@@ -33,7 +33,7 @@ const RepeatItemContent = ({
   const itemLabel = t("pageModuleEditor.item", { label, position });
 
   return (
-    <Branch parent="repeat" target="item">
+    <Branch isFirst={position === 1} parent="repeat" target="item">
       <BoundRepeatItemCard
         name={`content.${item}`}
         actions={

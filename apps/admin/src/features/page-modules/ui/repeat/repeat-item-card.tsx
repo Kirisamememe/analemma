@@ -62,7 +62,7 @@ export const RepeatItemCard = ({
           {actions}
         </HStack>
       </HStack>
-      <VStack className={nestGeometry.itemInset({ className: "pt-4" })} gap={6}>
+      <VStack className={nestGeometry.itemInset({ className: "pt-6" })} gap={6}>
         {message}
         {children}
       </VStack>

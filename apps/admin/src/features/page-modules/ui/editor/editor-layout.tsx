@@ -25,7 +25,7 @@ export const EditorLayout = ({
   ref,
 }: Props): ReactNode => (
   <div
-    className="grid grid-cols-1 @md:grid-cols-with-panel @md:gap-x-12"
+    className="grid grid-cols-1 @md:grid-cols-with-panel @md:justify-between @md:gap-x-12"
     ref={ref}
   >
     <VStack gap={8}>

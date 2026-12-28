@@ -105,7 +105,7 @@ export const zhHans = {
   "pageModuleEditor.unboundIssue": "（{{path}}：{{message}}）",
   "pageModuleEditor.newDescription": "选择类型后，输入 slug、标题和内容",
   "pageModuleEditor.info": "页面模块信息",
-  "pageModuleEditor.kind": "类型",
+  "pageModuleEditor.kind": "类型：",
   "pageModuleEditor.kindUpdatedAt": "定义更新时间",
   "pageModuleEditor.publishedAt": "发布时间",
   "pageModuleEditor.updatedAt": "最后更新时间",
