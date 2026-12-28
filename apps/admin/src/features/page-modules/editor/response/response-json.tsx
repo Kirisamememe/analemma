@@ -15,7 +15,7 @@ import {
 } from "../logic/flat-content";
 import type { PageModuleEditorProps } from "../page-module-editor-props";
 import { toPublicResponse } from "./logic/public-response";
-import { toResponseValues } from "./logic/response-values";
+import { toShownValues } from "./logic/response-values";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
@@ -59,7 +59,7 @@ export const ResponseJson = ({
     content: resolveContent({
       fields,
       content,
-      resolvers: toResponseValues(loaded, {
+      resolvers: toShownValues(loaded, {
         loading: t("ui.loading"),
         failed: t("pageModuleEditor.responseFailed"),
         rest: (count) => t("pageModuleEditor.responseRest", { count }),

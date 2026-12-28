@@ -30,7 +30,7 @@ test("公開中の画像だけを、管理用の値を除いて絶対 URL で返
   expect(toFakePublishedImage(hidden)).toEqual({ available: false });
 });
 
-test("記事は初めの3件と件数を返すこと", async () => {
+test("記事を、件数を絞らずに返すこと", async () => {
   const articles = ["a", "b", "c", "d"].map((slug) => ({
     slug,
     title: slug,
@@ -53,6 +53,5 @@ test("記事は初めの3件と件数を返すこと", async () => {
   });
 
   expect(images[shown.id]).toEqual(toFakePublishedImage(shown));
-  expect(collections[TAG]?.total).toBe(4);
-  expect(collections[TAG]?.articles).toHaveLength(3);
+  expect(collections[TAG]).toEqual(articles);
 });
