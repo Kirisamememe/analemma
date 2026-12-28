@@ -50,8 +50,6 @@ export type ImageFieldState =
       readonly badge: MessageKey | undefined;
       /** バッジの色の用途。 */
       readonly tone: "neutral" | "info" | "danger";
-      /** 配信用の画像ができるのを待っているか。 */
-      readonly isPending: boolean;
       /** 状態の案内文のキー。 */
       readonly message: MessageKey;
     }
@@ -180,7 +178,6 @@ export const ImageFieldPanel = ({
       field = (
         <ImageFieldStatus actions={actions}>
           <ImageFieldNotice
-            isPending={state.isPending}
             message={t(state.message)}
             caption={
               <HStack className="max-w-full" gapX={2} gapY={1} justify="center">

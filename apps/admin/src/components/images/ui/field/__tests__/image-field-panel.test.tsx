@@ -81,7 +81,6 @@ test("配信用の画像がなくても名前と非公開の状態を保ち、�
         name: "青い海",
         badge: "images.unpublished",
         tone: "neutral",
-        isPending: false,
         message: "images.noDeliveryImage",
       }}
     />,

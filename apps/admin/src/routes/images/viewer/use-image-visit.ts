@@ -1,7 +1,8 @@
 import { useState } from "react";
 
+import { useWatchedImage } from "./use-watched-image";
+
 import type { ApiOutputs } from "@/api/api-types";
-import { useImage } from "@/components/images/hooks/use-image";
 
 type Image = ApiOutputs["admin"]["images"]["get"];
 
@@ -14,7 +15,7 @@ type Visit = {
 
 /** URL と表示中の画像を照らし合わせ、次の画像の準備を待つ。 */
 export const useImageVisit = (id: string) => {
-  const query = useImage(id, { keepsDataOnRefreshError: true });
+  const query = useWatchedImage(id);
   const [visit, setVisit] = useState<Visit>({ id });
 
   const current =

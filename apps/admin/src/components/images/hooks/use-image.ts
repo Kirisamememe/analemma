@@ -1,27 +1,23 @@
-import { useConversionPolling } from "./use-conversion-polling";
-
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiQuery } from "@/api/server-state/server-state";
-import { imageQueryKey, isConverting, loadImage } from "@/queries/image-query";
+import { imageQueryKey, loadImage } from "@/queries/image-query";
 import { syncImageLists } from "@/queries/images-query";
 
-/** 画像の取得の、失敗したときの扱いと、変換中に取り直す間隔。 */
+/** 画像の取得の、失敗したときの扱い。 */
 type ImageQueryOptions = {
   /** 取り直しに失敗したときも、取得済みの内容を返すか。 */
   readonly keepsDataOnRefreshError?: boolean;
-  /** 変換中の画像を取り直す間隔(ms)。 */
-  readonly pollMs?: number;
 };
 
-/** ID で画像を取得し、変換中の間は、変換が終わるまで取り直す。 */
+/** ID で画像を取得する。 */
 export const useImage = (
   id: string | null,
-  { keepsDataOnRefreshError = false, pollMs }: ImageQueryOptions = {},
+  { keepsDataOnRefreshError = false }: ImageQueryOptions = {},
 ) => {
   const { api } = useAppContext();
   const cache = useApiCache();
 
-  const query = useApiQuery({
+  return useApiQuery({
     key: imageQueryKey(id),
     load:
       id === null
@@ -35,18 +31,4 @@ export const useImage = (
           },
     keepsDataOnRefreshError,
   });
-
-  const converting =
-    query._tag === "Loaded" &&
-    query.data._tag === "Succeeded" &&
-    isConverting(query.data.data)
-      ? query.data
-      : undefined;
-
-  useConversionPolling(converting === undefined ? null : id, {
-    pollMs,
-    loaded: converting,
-  });
-
-  return query;
 };

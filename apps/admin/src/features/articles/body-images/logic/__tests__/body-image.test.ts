@@ -16,7 +16,6 @@ describe("toBodyImage", () => {
       toBodyImage(
         {
           alt: "港の朝",
-          status: "published",
           deliveryImages: [sized(640), sized(1280), sized(1920)],
         },
         STATES,
@@ -34,7 +33,6 @@ describe("toBodyImage", () => {
       toBodyImage(
         {
           alt: null,
-          status: "unpublished",
           deliveryImages: [sized(640), sized(900)],
         },
         STATES,
@@ -42,20 +40,10 @@ describe("toBodyImage", () => {
     ).toEqual({ src: "/media/a/900.avif", width: 900, height: 450, alt: "" });
   });
 
-  test("画像が無ければ、無い画像の絵にする", () => {
+  test("画像が無いか、配信用の画像が無ければ、無い画像の絵にする", () => {
     expect(toBodyImage(undefined, STATES)).toBe(STATES.missing);
+    expect(toBodyImage({ alt: "港の朝", deliveryImages: [] }, STATES)).toBe(
+      STATES.missing,
+    );
   });
-
-  test.each([
-    { status: "processing", state: "converting" },
-    { status: "unreadable", state: "failed" },
-    { status: "interrupted", state: "failed" },
-  ] as const)(
-    "配信用の画像が無い $status の画像は、$state の絵にする",
-    ({ status, state }) => {
-      expect(
-        toBodyImage({ alt: "港の朝", status, deliveryImages: [] }, STATES),
-      ).toBe(STATES[state]);
-    },
-  );
 });

@@ -726,8 +726,6 @@ export const ja = {
   "articles.editor.link.urlRequired": "URL を入力してください。",
   "articles.bodyImage.missing": "画像がありません",
   "articles.bodyImage.loading": "画像を読み込んでいます",
-  "articles.bodyImage.converting": "画像を変換しています",
-  "articles.bodyImage.failed": "画像を変換できませんでした",
   "articles.editor.image.title": "画像の挿入",
   "articles.editor.image.caption": "キャプション",
   "articles.editor.image.captionHint": "空のままなら、キャプションを付けません",

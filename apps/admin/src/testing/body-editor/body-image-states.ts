@@ -14,6 +14,4 @@ const picture = (name: string): BodyImage => ({
 export const BODY_IMAGE_STATES: BodyImageStates = {
   missing: picture("missing"),
   loading: picture("loading"),
-  converting: picture("converting"),
-  failed: picture("failed"),
 };

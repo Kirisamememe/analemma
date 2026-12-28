@@ -1,12 +1,10 @@
 import type { ReactNode } from "react";
 
 import { Center, VStack } from "@analemma/ui/layout";
-import { Icon, Spinner } from "@analemma/ui/primitives/graphics";
+import { Icon } from "@analemma/ui/primitives/graphics";
 import { Text } from "@analemma/ui/typography";
 
 type Props = {
-  /** 配信用の画像ができるのを待っているか。 */
-  isPending?: boolean;
   /** 状態の案内文。 */
   message: string;
   /** 取得できた画像の名前と状態のバッジ。 */
@@ -14,11 +12,7 @@ type Props = {
 };
 
 /** 画像を表示できないときのアイコンと状態の案内。 */
-export const ImageFieldNotice = ({
-  isPending = false,
-  message,
-  caption,
-}: Props): ReactNode => {
+export const ImageFieldNotice = ({ message, caption }: Props): ReactNode => {
   const hasCaption = caption !== undefined && caption !== false;
 
   return (
@@ -27,7 +21,7 @@ export const ImageFieldNotice = ({
         as="span"
         className="size-control rounded-full bg-surface-muted text-fg-muted"
       >
-        {isPending ? <Spinner /> : <Icon name="image-off" size="lg" />}
+        <Icon name="image-off" size="lg" />
       </Center>
       <VStack align="center" className="max-w-full" gap={1}>
         {caption}
