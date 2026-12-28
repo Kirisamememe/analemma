@@ -35,52 +35,71 @@ const isSameOrder = (
   left.length === right.length &&
   left.every((id, index) => id === right[index]);
 
+/** 調べ始める段。 */
+type Origin = {
+  /** この段の定義。 */
+  readonly fields: readonly FieldDefinition[];
+  /** 親の場所。 */
+  readonly parent: string;
+  /** この段までのまとまり。 */
+  readonly steps: readonly ChangeStep[];
+};
+
+/** ある段から内側で変えたフィールドを、定義の順に集める。 */
+export const collectContentChanges = (
+  { fields, parent, steps }: Origin,
+  pair: ValuePair,
+): readonly ChangedField[] =>
+  fields.flatMap((definition): readonly ChangedField[] => {
+    const { label } = definition;
+    const path = parent + definition.key;
+
+    const changed = {
+      name: `content.${path}`,
+      steps: [...steps, { label }],
+      definition,
+    };
+
+    if (definition.type === "group") {
+      return collectContentChanges(
+        {
+          fields: definition.fields,
+          parent: path + "/",
+          steps: changed.steps,
+        },
+        pair,
+      );
+    }
+
+    if (definition.type === "repeat") {
+      const ids = pair.current.items[path] ?? [];
+
+      if (!isSameOrder(pair.saved.items[path] ?? [], ids)) return [changed];
+
+      return ids.flatMap((id, index) =>
+        collectContentChanges(
+          {
+            fields: definition.fields,
+            parent: `${path}/${id}/`,
+            steps: [...steps, { label, position: index + 1 }],
+          },
+          pair,
+        ),
+      );
+    }
+
+    return pair.saved.content[path] === pair.current.content[path]
+      ? []
+      : [changed];
+  });
+
 /** 変えたフィールドを、画面に並ぶ順に集める。 */
 export const collectChanges = (
   fields: readonly FieldDefinition[],
-  { saved, current }: ValuePair,
-): readonly ChangedField[] => {
-  const changes: ChangedField[] = (["slug", "title"] as const)
-    .filter((name) => saved[name] !== current[name])
-    .map((name) => ({ name, steps: [] }));
-
-  const visit = (
-    definitions: readonly FieldDefinition[],
-    { parent, steps }: Record<"parent", string> & Pick<ChangedField, "steps">,
-  ): void => {
-    for (const definition of definitions) {
-      const { label } = definition;
-      const path = parent + definition.key;
-
-      const changed = {
-        name: `content.${path}`,
-        steps: [...steps, { label }],
-        definition,
-      };
-
-      if (definition.type === "group") {
-        visit(definition.fields, { parent: path + "/", steps: changed.steps });
-      } else if (definition.type === "repeat") {
-        const ids = current.items[path] ?? [];
-
-        if (!isSameOrder(saved.items[path] ?? [], ids)) {
-          changes.push(changed);
-          continue;
-        }
-
-        for (const [index, id] of ids.entries()) {
-          visit(definition.fields, {
-            parent: `${path}/${id}/`,
-            steps: [...steps, { label, position: index + 1 }],
-          });
-        }
-      } else if (saved.content[path] !== current.content[path]) {
-        changes.push(changed);
-      }
-    }
-  };
-
-  visit(fields, { parent: "", steps: [] });
-
-  return changes;
-};
+  pair: ValuePair,
+): readonly ChangedField[] => [
+  ...(["slug", "title"] as const)
+    .filter((name) => pair.saved[name] !== pair.current[name])
+    .map((name) => ({ name, steps: [] })),
+  ...collectContentChanges({ fields, parent: "", steps: [] }, pair),
+];

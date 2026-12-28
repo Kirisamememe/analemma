@@ -25,6 +25,13 @@ const kinds = [
         label: "年",
         optional: true,
       } as const,
+      {
+        type: "repeat",
+        key: "rows",
+        label: "行",
+        optional: true,
+        fields: [text("body", "本文")],
+      } as const,
     ],
   },
 ];
@@ -36,6 +43,7 @@ const setup = async (published = false) => {
       {
         ...page,
         published,
+        content: { rows: [{ body: "A" }, { body: "B" }, { body: "C" }] },
       },
     ],
   });
@@ -113,6 +121,26 @@ test("キャンセルすると送らず、変更を残して、続けて編集�
   await userEvent.type(input("リード文"), "に");
   expect(screen.getByDisplayValue("はじめに")).toBeDefined();
   expect(updates()).toBe(0);
+});
+
+test("repeat は、消した・動かした・足した要素を示し、残した要素の中の変更も見せる", async () => {
+  await setup();
+  await userEvent.type(
+    within(screen.getByRole("group", { name: "行 2" })).getByRole("textbox"),
+    "2",
+  );
+  await press("行 1 を削除");
+  await press("行 2 を上へ");
+  await press("行を追加");
+
+  const dialog = await openReview(1);
+
+  expect(
+    dialog.getAllByRole("heading", { level: 3 }).map((h) => h.textContent),
+  ).toEqual(["行", "行 2 / 本文"]);
+  expect(dialog.getByText("行 1「A」を削除")).toBeDefined();
+  expect(dialog.getByText("行 3「C」を1番目へ移動")).toBeDefined();
+  expect(dialog.getByText("行 3を追加")).toBeDefined();
 });
 
 test.each([
