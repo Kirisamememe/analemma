@@ -58,7 +58,7 @@ export const useEditorForm = ({
   const review = useSaveReview();
 
   const saving = useApiMutation({
-    scope: pageModuleScope(page?.id ?? "new"),
+    ...(page === undefined ? {} : { scope: pageModuleScope(page.id) }), // 作成には、順番を守る公開の操作が無い
     send: async (values: EditorValues) => ({
       values,
       result: await savePageModule(api, {
