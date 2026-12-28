@@ -7,13 +7,13 @@ import {
   publishedValuesQueryKey,
 } from "../../queries/published-values-query";
 import { JsonView } from "../../ui/editor/panel/json/json-view";
+import { toJsonLines } from "../../ui/editor/panel/json/logic/json-lines";
 import {
   type EditorBase,
   type EditorValues,
   toPageModuleContent,
 } from "../logic/flat-content";
 import type { PageModuleEditorProps } from "../page-module-editor-props";
-import { toJsonLines } from "./logic/json-lines";
 import { toPublicResponse } from "./logic/public-response";
 import { toResponseValues } from "./logic/response-values";
 

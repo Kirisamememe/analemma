@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { tv } from "@analemma/ui/tv";
 import { Text } from "@analemma/ui/typography";
 
+import type { JsonLine } from "./logic/json-lines";
+
 const token = tv({
   variants: {
     kind: {
@@ -17,19 +19,7 @@ const token = tv({
 /** JSON の表示に渡す値。 */
 type Props = {
   /** 上から並べる行。 */
-  lines: readonly {
-    /** 並べた中での位置。 */
-    readonly position: number;
-    /** 字下げの深さ。 */
-    readonly depth: number;
-    /** 色を分ける部分。 */
-    readonly tokens: readonly {
-      /** 部分の種類。 */
-      readonly kind: "key" | "text" | "literal" | "mark";
-      /** 文字。 */
-      readonly text: string;
-    }[];
-  }[];
+  lines: readonly JsonLine[];
 };
 
 /** JSON を色分けし、入りきらない行を「…」で省略して見せる。 */

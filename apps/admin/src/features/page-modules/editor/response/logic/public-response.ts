@@ -1,7 +1,7 @@
 import type { ResolvedContent } from "@analemma/contract";
 
+import type { JsonNode } from "../../../ui/editor/panel/json/logic/json-lines";
 import type { EditorValues } from "../../logic/flat-content";
-import type { JsonNode } from "./json-lines";
 
 import type { ApiOutputs } from "@/api/api-types";
 

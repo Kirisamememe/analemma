@@ -4,7 +4,7 @@ import {
   type JsonNode,
   JsonNote,
   toJsonLines,
-} from "@/features/page-modules/editor/response/logic/json-lines";
+} from "@/features/page-modules/ui/editor/panel/json/logic/json-lines";
 
 const written = (value: JsonNode): string =>
   toJsonLines(value)

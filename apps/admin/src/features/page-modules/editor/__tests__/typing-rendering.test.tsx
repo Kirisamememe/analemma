@@ -8,6 +8,7 @@ import * as inputs from "@analemma/ui/primitives/form-fields";
 
 import * as groups from "../../ui/content-group";
 import * as changedFields from "../../ui/editor/panel/changed-fields";
+import * as codeBoxes from "../../ui/editor/panel/code-box";
 import * as repeatItemCards from "../../ui/repeat/repeat-item-card";
 
 import * as displays from "@/components/shell/ui/hooks/use-is-displayed";
@@ -247,4 +248,34 @@ test("保存の始めと終わりには入力欄だけを1回ずつ、server の
   expect(groupCounts.get("行 1") ?? 0).toBeGreaterThan(row1BeforeClear);
   expect(unrelated()).toEqual(afterError);
   expect(groupCounts.get("行") ?? 0).toBe(rowsAfterError);
+});
+
+test("slug のほかを入力しても、取得のコードの箱を再レンダリングせず、レスポンスの JSON だけを替える", async () => {
+  let commits = 0;
+
+  const { CodeBox } = codeBoxes;
+  using boxes = spyOn(codeBoxes, "CodeBox").mockImplementation((props) => {
+    commits += 1;
+
+    return CodeBox(props);
+  });
+
+  const server = createPageModuleRoutes({ kinds: [kind], pageModules: [page] });
+
+  renderApp({
+    path: "/page-modules/" + String(server.pageModules()[0]?.id),
+    routes: server.routes,
+  });
+
+  const title = await screen.findByRole("textbox", { name: "タイトル" });
+  const before = commits;
+
+  expect(boxes).toHaveBeenCalled();
+
+  await userEvent.type(title, "!");
+  expect(screen.getByText(`"${page.title}!"`)).toBeDefined();
+  expect(commits).toBe(before);
+
+  await userEvent.type(screen.getByRole("textbox", { name: "slug" }), "-2");
+  expect(commits).toBeGreaterThan(before);
 });

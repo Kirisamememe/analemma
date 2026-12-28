@@ -7,6 +7,7 @@ import type { ChangeTracker } from "../hooks/use-change-tracker";
 import type { EditorForm } from "../hooks/use-editor-form";
 import type { EditorBase } from "../logic/flat-content";
 import type { PageModuleEditorProps } from "../page-module-editor-props";
+import { ResponseJson } from "../response/response-json";
 import { ChangedFieldsSection } from "./changed-fields-section";
 import { FetchCodeSection } from "./fetch-code-section";
 import { PublicationSection } from "./publication-section";
@@ -87,14 +88,20 @@ export const EditorPanel = ({
       }
       label={t("pageModuleEditor.info")}
       response={
-        <form.Subscribe selector={({ values }) => values}>
-          {(values) => (
-            <FetchCodeSection
-              base={base}
-              kind={kind}
-              page={page}
-              values={values}
-            />
+        <form.Subscribe selector={({ values }) => values.slug}>
+          {(slug) => (
+            <FetchCodeSection kind={kind.name} slug={slug}>
+              <form.Subscribe selector={({ values }) => values}>
+                {(values) => (
+                  <ResponseJson
+                    base={base}
+                    kind={kind}
+                    page={page}
+                    values={values}
+                  />
+                )}
+              </form.Subscribe>
+            </FetchCodeSection>
           )}
         </form.Subscribe>
       }

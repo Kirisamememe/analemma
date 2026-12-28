@@ -1,7 +1,10 @@
 import type { ContentResolvers } from "@analemma/contract";
 
 import type { PublishedValues } from "../../../queries/published-values-query";
-import { type JsonNode, JsonNote } from "./json-lines";
+import {
+  type JsonNode,
+  JsonNote,
+} from "../../../ui/editor/panel/json/logic/json-lines";
 
 import type { ApiQueryResult } from "@/api/server-state/server-state";
 

@@ -1,27 +1,35 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { useToast } from "@analemma/ui/primitives/overlays";
 
 import { CodeBox } from "../../ui/editor/panel/code-box";
 import { PanelSection } from "../../ui/editor/panel/panel-section";
 import { toFetchCode } from "../logic/fetch-code";
-import { ResponseJson } from "../response/response-json";
 
 import { useCopyText } from "@/components/clipboard/hooks/use-copy-text";
 import { useTranslate } from "@/i18n/use-translate";
 
 const FAILURE_TOAST_ID = "copy-page-module-code";
 
-/** 公開サイトでこのページモジュールを取得するコードと、受け取る JSON。 */
+/** 取得のコードの欄に渡す値。 */
+type Props = {
+  /** 種類の名前。 */
+  kind: string;
+  /** 入力中の slug。 */
+  slug: string;
+  /** コードの下に出す、受け取る結果。 */
+  children: ReactNode;
+};
+
+/** 公開サイトでこのページモジュールを取得するコードと、コピーの操作。 */
 export const FetchCodeSection = ({
-  base,
   kind,
-  page,
-  values,
-}: ComponentProps<typeof ResponseJson>): ReactNode => {
+  slug,
+  children,
+}: Props): ReactNode => {
   const t = useTranslate();
   const toast = useToast();
-  const code = toFetchCode({ kind: kind.name, slug: values.slug });
+  const code = toFetchCode({ kind, slug });
   const { result, copy } = useCopyText(code);
 
   const copyCode = async (): Promise<void> => {
@@ -45,7 +53,7 @@ export const FetchCodeSection = ({
           void copyCode();
         }}
       >
-        <ResponseJson base={base} kind={kind} page={page} values={values} />
+        {children}
       </CodeBox>
     </PanelSection>
   );

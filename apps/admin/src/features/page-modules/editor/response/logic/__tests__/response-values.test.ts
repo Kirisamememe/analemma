@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
 import type { ApiQueryResult } from "@/api/server-state/server-state";
-import { JsonNote } from "@/features/page-modules/editor/response/logic/json-lines";
 import { toResponseValues } from "@/features/page-modules/editor/response/logic/response-values";
 import type { PublishedValues } from "@/features/page-modules/queries/published-values-query";
+import { JsonNote } from "@/features/page-modules/ui/editor/panel/json/logic/json-lines";
 
 const article = {
   slug: "first-snow",
