@@ -6,19 +6,6 @@ import {
   type DateTimeFieldProps,
 } from "@analemma/ui/primitives/form-fields/date/date-time-field";
 
-/** 入れた日時を欄に戻す、呼び出し元の代わりに渡す値。 */
-type ControlledProps = Pick<
-  DateTimeFieldProps,
-  | "name"
-  | "label"
-  | "incompleteMessage"
-  | "value"
-  | "requiredLabel"
-  | "isReadOnly"
-  | "isDisabled"
-  | "errorMessage"
->;
-
 /** 入れた日時を欄に戻す、呼び出し元の代わり。 */
 const Controlled = ({
   name,
@@ -26,14 +13,16 @@ const Controlled = ({
   incompleteMessage,
   value: initial,
   requiredLabel,
+  changedLabel,
   isReadOnly,
   isDisabled,
   errorMessage,
-}: ControlledProps): ReactNode => {
+}: DateTimeFieldProps): ReactNode => {
   const [value, setValue] = useState(initial ?? null);
 
   return (
     <DateTimeField
+      changedLabel={changedLabel}
       errorMessage={errorMessage}
       incompleteMessage={incompleteMessage}
       isDisabled={isDisabled}
@@ -49,7 +38,7 @@ const Controlled = ({
 
 const meta = {
   title: "primitives/DateTimeField",
-  component: DateTimeField,
+  component: Controlled,
   parameters: { stage: "fill" },
   args: {
     name: "datetime",
@@ -57,19 +46,7 @@ const meta = {
     incompleteMessage: "年・月・日・時・分を入力してください",
     value: null,
   },
-  render: (args) => (
-    <Controlled
-      errorMessage={args.errorMessage}
-      incompleteMessage={args.incompleteMessage}
-      isDisabled={args.isDisabled}
-      isReadOnly={args.isReadOnly}
-      label={args.label}
-      name={args.name}
-      requiredLabel={args.requiredLabel}
-      value={args.value}
-    />
-  ),
-} satisfies Meta<typeof DateTimeField>;
+} satisfies Meta<typeof Controlled>;
 
 export default meta;
 
