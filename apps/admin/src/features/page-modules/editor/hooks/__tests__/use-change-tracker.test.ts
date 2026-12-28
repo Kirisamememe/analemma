@@ -93,6 +93,22 @@ test("repeat の要素を足すと、repeat の見出しに1つだけ出す", as
   expect(canSave()).toBe(true);
 });
 
+test("作成の画面では、入力しても、repeat の要素を足しても「変更あり」を出さない", async () => {
+  const kinds = [{ name: page.kind, label: "紹介", fields: [...fields] }];
+  const { routes } = createPageModuleRoutes({ kinds, pageModules: [] });
+
+  renderApp({ path: "/page-modules/new", routes });
+  await userEvent.click(await screen.findByRole("button", { name: /紹介/v }));
+  await userEvent.type(
+    await screen.findByRole("textbox", { name: "リード文" }),
+    "!",
+  );
+  await userEvent.click(button("行を追加"));
+
+  expect(screen.queryByText(CHANGED)).toBeNull();
+  expect(canSave()).toBe(true);
+});
+
 test("数になる前の入力だけでも、保存を押せる", async () => {
   await edit();
 

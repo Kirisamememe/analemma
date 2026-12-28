@@ -69,7 +69,9 @@ const EditorFormBodyContent = ({
           panel={<EditorPanel form={form} pageProps={pageProps} />}
           ref={root}
         >
-          <ChangedFieldsContext value={changes}>
+          <ChangedFieldsContext
+            value={pageProps.page === undefined ? undefined : changes}
+          >
             <EditorFields
               form={form}
               fields={fields}
