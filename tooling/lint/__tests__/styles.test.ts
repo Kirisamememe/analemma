@@ -227,10 +227,8 @@ describe("デザインシステムの部品の class", () => {
     ).toEqual([]);
   });
 
-  test("style と className と spread の、検査できない形に診断を出すこと", () => {
+  test("className と spread の検査できない形に診断を出し、style は止めないこと", () => {
     const expected: Expected[] = [
-      [8, "style に書けるのは"],
-      [9, "style には、その場に"],
       [10, "部品の className には"],
       [11, "部品の className には"],
       [12, "JSX の props に spread できるのは"],
