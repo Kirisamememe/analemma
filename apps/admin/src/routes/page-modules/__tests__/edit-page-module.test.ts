@@ -69,6 +69,34 @@ test("ページモジュールと種類の定義を読み終えるまで、タ�
   expect(screen.queryByText("読み込んでいます")).toBeNull();
 });
 
+const risings = (element: Element | null): Element[] =>
+  element === null
+    ? []
+    : [
+        ...(element.matches(".page-enter-animation") ? [element] : []),
+        ...risings(element.parentElement),
+      ];
+
+test("読み込み中の欄は動かさず、読み終えて出したフォームを、1回だけ浮かび上がらせる", async () => {
+  const reply = Promise.withResolvers<FakeReply<"admin/pageModules/get">>();
+
+  const { routes } = createPageModuleRoutes({
+    kinds: [kind],
+    pageModules: [page],
+  });
+
+  renderApp({
+    path: "/page-modules/" + page.id,
+    routes: { ...routes, "admin/pageModules/get": () => reply.promise },
+  });
+
+  expect(risings(await screen.findByText("読み込んでいます"))).toEqual([]); // ここで動かすと、フォームが出る前に終わる
+  reply.resolve({ output: page });
+  expect(
+    risings(await screen.findByRole("textbox", { name: "slug" })),
+  ).toHaveLength(1);
+});
+
 test("見出しは入力中のタイトルに合わせて替わり、空にすると保存済みのタイトルに戻る", async () => {
   renderApp({
     path: "/page-modules/" + page.id,

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import { VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
@@ -28,7 +28,9 @@ export const AppShell = ({
   flush = false,
   children,
 }: Props): ReactNode => {
-  const content = (
+  const content = flush ? (
+    <Fragment key={pageKey}>{children}</Fragment> // 帯のある画面は、読み込みを終えてから、帯の下の中身を自分で動かす
+  ) : (
     <PageTransition pageKey={pageKey} fill={fill}>
       {children}
     </PageTransition>

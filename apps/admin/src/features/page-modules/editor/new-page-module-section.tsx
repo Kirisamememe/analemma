@@ -11,6 +11,7 @@ import { TitledSection } from "./frame/titled-section";
 import { PageModuleEditor } from "./page-module-editor";
 
 import type { ApiOutputs } from "@/api/api-types";
+import { PageTransition } from "@/components/shell/ui/page-transition";
 import { ErrorState } from "@/components/states/ui/error-state";
 import { useTranslate } from "@/i18n/use-translate";
 
@@ -63,26 +64,28 @@ export const NewPageModuleSection = ({
     return (
       <>
         {announcement}
-        <TitledSection title={t("pageModuleEditor.new")}>
-          {kind._tag === "Failed" && (
-            <ErrorState
-              description={t("pageModuleEditor.kindLoadFailedDescription")}
-              isRetrying={kind.isRetrying}
-              layout="screen"
-              level={2}
-              onRetry={kind.retry}
-              title={t("pageModuleEditor.kindLoadFailed")}
-            />
-          )}
-          {kind._tag === "NotFound" && (
-            <VStack align="start" gap={3}>
-              <Notice tone="warning">{t("pageModuleEditor.kindGone")}</Notice>
-              <Button onPress={onChooseAgain}>
-                {t("pageModuleEditor.chooseAgain")}
-              </Button>
-            </VStack>
-          )}
-        </TitledSection>
+        <PageTransition>
+          <TitledSection title={t("pageModuleEditor.new")}>
+            {kind._tag === "Failed" && (
+              <ErrorState
+                description={t("pageModuleEditor.kindLoadFailedDescription")}
+                isRetrying={kind.isRetrying}
+                layout="screen"
+                level={2}
+                onRetry={kind.retry}
+                title={t("pageModuleEditor.kindLoadFailed")}
+              />
+            )}
+            {kind._tag === "NotFound" && (
+              <VStack align="start" gap={3}>
+                <Notice tone="warning">{t("pageModuleEditor.kindGone")}</Notice>
+                <Button onPress={onChooseAgain}>
+                  {t("pageModuleEditor.chooseAgain")}
+                </Button>
+              </VStack>
+            )}
+          </TitledSection>
+        </PageTransition>
       </>
     );
   }
@@ -90,14 +93,16 @@ export const NewPageModuleSection = ({
   return (
     <>
       {announcement}
-      <PageModuleEditor
-        key={name}
-        kind={kind.kind}
-        manageTagsHref={manageTagsHref}
-        picked={picked}
-        onChooseAgain={onChooseAgain}
-        onSaved={onSaved}
-      />
+      <PageTransition>
+        <PageModuleEditor
+          key={name}
+          kind={kind.kind}
+          manageTagsHref={manageTagsHref}
+          picked={picked}
+          onChooseAgain={onChooseAgain}
+          onSaved={onSaved}
+        />
+      </PageTransition>
     </>
   );
 };
