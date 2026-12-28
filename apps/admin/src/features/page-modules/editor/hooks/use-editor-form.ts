@@ -3,6 +3,11 @@ import { useRef, useState } from "react";
 import { pageModuleSlug, pageModuleTitle } from "@analemma/contract";
 import { useToast } from "@analemma/ui/primitives/overlays";
 
+import {
+  pageModuleQueryKey,
+  pageModuleScope,
+  type LoadedPageModule,
+} from "../../queries/page-module-query";
 import { useSaveReview } from "../changes/hooks/use-save-review";
 import { collectChanges } from "../changes/logic/changes";
 import { isPageField, resetContent } from "../changes/logic/reset-field";
@@ -10,11 +15,6 @@ import { createEditorValues } from "../create-editor-values";
 import { refusedSaveErrors } from "../logic/editor-errors";
 import type { EditorValues } from "../logic/flat-content";
 import type { PageModuleEditorProps } from "../page-module-editor-props";
-import {
-  pageModuleQueryKey,
-  pageModuleScope,
-  type LoadedPageModule,
-} from "../queries/page-module-query";
 import { savePageModule } from "../queries/save-page-module";
 import { useChangeTracker } from "./use-change-tracker";
 import { useSavedValues } from "./use-saved-values";

@@ -5,13 +5,11 @@ import type { EditorValues, FlatFieldValue } from "../../logic/flat-content";
 import type { ChangedField, ValuePair } from "../logic/changes";
 import { describeChange } from "../logic/describe-change";
 import { collectRepeatChanges } from "../logic/repeat-changes";
-import { isPageField } from "../logic/reset-field";
+import { contentPathOf, isPageField } from "../logic/reset-field";
 import { FieldDiff } from "./field-diff";
 import { RepeatDiff } from "./repeat-diff";
 
 import { useTranslate } from "@/i18n/use-translate";
-
-const CONTENT = "content.";
 
 /** 確認に出す1つの変更に渡す値。 */
 type Props = {
@@ -24,7 +22,7 @@ type Props = {
 const valueOf = (values: EditorValues, name: string): FlatFieldValue =>
   isPageField(name)
     ? values[name]
-    : (values.content[name.slice(CONTENT.length)] ?? null);
+    : (values.content[contentPathOf(name)] ?? null);
 
 /** 変えたフィールドの名前と、前後の違い。 */
 export const ReviewedChange = ({ change, pair }: Props): ReactNode => {
@@ -47,7 +45,7 @@ export const ReviewedChange = ({ change, pair }: Props): ReactNode => {
   const { items, fields } = collectRepeatChanges(
     {
       definition,
-      path: name.slice(CONTENT.length),
+      path: contentPathOf(name),
       steps: steps.slice(0, -1),
     },
     pair,

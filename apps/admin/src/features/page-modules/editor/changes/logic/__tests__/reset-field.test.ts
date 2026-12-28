@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+  contentPathOf,
   isPageField,
   resetContent,
 } from "@/features/page-modules/editor/changes/logic/reset-field";
@@ -12,6 +13,10 @@ const saved: EditorValues = {
   content: { lead: "前", "rows/a/name": "A", "rows/b/name": "B" },
   items: { rows: ["a", "b"], "rows/a/links": [] },
 };
+
+test("contentPathOf は、中身の中の場所だけを返す", () => {
+  expect(contentPathOf("content.rows/a/name")).toBe("rows/a/name");
+});
 
 describe("resetContent", () => {
   test("1つのフィールドだけを戻し、ほかの変更を残す", () => {

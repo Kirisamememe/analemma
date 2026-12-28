@@ -1,11 +1,11 @@
 import { useToast } from "@analemma/ui/primitives/overlays";
 
+import { setPublication } from "../queries/page-module-actions";
 import {
   type LoadedPageModule,
   pageModuleQueryKey,
   pageModuleScope,
-} from "../editor/queries/page-module-query";
-import { setPublication } from "../queries/page-module-actions";
+} from "../queries/page-module-query";
 import {
   PAGE_MODULES_QUERY_KEY,
   type PageModuleSummary,

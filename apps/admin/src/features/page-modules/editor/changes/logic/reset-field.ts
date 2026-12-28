@@ -3,6 +3,10 @@ import type { ValuePair } from "./changes";
 
 const CONTENT = "content.";
 
+/** フォームの中の場所から、中身の中の場所を取り出す。 */
+export const contentPathOf = (name: string): string =>
+  name.slice(CONTENT.length);
+
 const replaceWithin = <Value>(
   path: string,
   { saved, current }: Record<"saved" | "current", Record<string, Value>>,
@@ -21,7 +25,7 @@ export const resetContent = (
   name: string,
   { saved, current }: ValuePair,
 ): FlatContent => {
-  const path = name.slice(CONTENT.length);
+  const path = contentPathOf(name);
 
   return {
     content: replaceWithin(path, {

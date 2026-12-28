@@ -4,14 +4,14 @@ import { Announcement } from "@analemma/ui/patterns";
 import { Notice } from "@analemma/ui/primitives/notice";
 
 import { useKind } from "../kinds/hooks/use-kind";
+import {
+  loadPageModule,
+  pageModuleQueryKey,
+} from "../queries/page-module-query";
 import { EditorLoading } from "../ui/editor/editor-loading";
 import { DeletePageModule } from "./frame/delete-page-module";
 import { TitledSection } from "./frame/titled-section";
 import { PageModuleEditor } from "./page-module-editor";
-import {
-  loadPageModule,
-  pageModuleQueryKey,
-} from "./queries/page-module-query";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
