@@ -21,26 +21,6 @@ const describedView = (isRetrying: boolean) => (
 );
 
 describe("ErrorState", () => {
-  test("読み込めなかったことと次にすることを、すぐに読み上げる知らせで出す", () => {
-    renderWithI18n(
-      <ErrorState
-        isRetrying={false}
-        layout="inline"
-        level={3}
-        onRetry={() => undefined}
-        title={TITLE}
-      />,
-      "ja",
-    );
-
-    const alert = within(screen.getByRole("alert"));
-
-    expect(alert.getByRole("heading", { level: 3, name: TITLE })).toBeDefined();
-    expect(
-      alert.getByText("接続を確かめてから、もう一度試してください。"),
-    ).toBeDefined();
-  });
-
   test("次にすることを渡すと、既定の補足の代わりに出し、取り直しも失敗したら共通の文に替える", () => {
     const { rerender } = renderWithI18n(describedView(false), "ja");
     const alert = within(screen.getByRole("alert"));

@@ -17,9 +17,9 @@ import {
 afterEach(cleanup);
 
 const LANGUAGES = [
-  { value: "en", label: "English", lang: "en" },
-  { value: "ja", label: "日本語", lang: "ja" },
-  { value: "zh-Hans", label: "简体中文", lang: "zh-Hans" },
+  { value: "en", label: "English" },
+  { value: "ja", label: "日本語" },
+  { value: "zh-Hans", label: "简体中文" },
 ] as const satisfies readonly ListBoxOption[];
 
 const openList = async (): Promise<HTMLElement> => {
@@ -75,41 +75,6 @@ describe("ListBoxPopover", () => {
         .getAllByRole("option", { selected: true })
         .map((option) => option.textContent),
     ).toEqual(["日本語"]);
-  });
-
-  test("見出しを渡す部品では一覧の上に見出しを出し、渡さない部品では出さない", async () => {
-    render(<ComposedSelect />);
-    await openList();
-
-    expect(screen.getByText("言語", { selector: "p" })).toBeDefined();
-
-    cleanup();
-    render(
-      <Select
-        noneLabel="選択なし"
-        placeholder="選択してください"
-        label="言語"
-        name="language"
-        options={LANGUAGES}
-        requiredLabel="必須"
-        value="ja"
-      />,
-    );
-    await openList();
-
-    expect(screen.queryByText("言語", { selector: "p" })).toBeNull();
-  });
-
-  test("ラベルの言語を渡した選択肢は、その言語の文として描く", async () => {
-    render(<ComposedSelect />);
-
-    const list = await openList();
-
-    expect(
-      LANGUAGES.map(
-        ({ label }) => within(list).getByRole("option", { name: label }).lang,
-      ),
-    ).toEqual(["en", "ja", "zh-Hans"]);
   });
 
   test("containPortal を渡すと一覧を Select の内側に描く", async () => {

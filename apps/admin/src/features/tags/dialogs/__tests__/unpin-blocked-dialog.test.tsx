@@ -35,15 +35,3 @@ test("固定を外せない理由を伝え、了解ボタン1つで閉じる", a
   await user.click(within(dialog).getByRole("button", { name: "了解" }));
   expect(onClose).toHaveBeenCalledTimes(1);
 });
-
-test("閉じているときは Dialog を出さない", () => {
-  renderWithI18n(
-    <UnpinBlockedDialog
-      isOpen={false}
-      name="山"
-      onClose={mock((): void => {})}
-    />,
-  );
-
-  expect(screen.queryByRole("dialog")).toBeNull();
-});

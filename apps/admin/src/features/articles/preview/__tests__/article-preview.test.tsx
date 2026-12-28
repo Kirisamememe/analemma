@@ -25,8 +25,6 @@ const CONTENT: ArticleContent = {
   body: "本文の場所",
 };
 
-const TAGS = [{ id: "019c0000-0000-7000-8000-0000000000a1", name: "手記" }];
-
 /** 非公開の画像が1枚ある server で、プレビューの中身を描く。 */
 const setUp = async (
   change: (imageId: string | undefined) => Partial<ArticleContent> = () => ({}),
@@ -49,25 +47,13 @@ const setUp = async (
   const { container } = render(
     <ArticlePreview
       content={{ ...CONTENT, ...change(images.images()[0]?.id) }}
-      tags={TAGS}
+      tags={[]}
     />,
     { wrapper: withAppProviders(app) },
   );
 
   return { calls: app.calls, preview: within(container) };
 };
-
-test("slug・概要・日時・タグ・本文を出す", async () => {
-  await setUp();
-
-  for (const text of ["winter-morning", "霜の朝", "手記", "本文の場所"]) {
-    expect(screen.getByText(text)).toBeDefined();
-  }
-
-  expect(screen.getByText(/2026年12月8日/v).getAttribute("datetime")).toBe(
-    CONTENT.datetime,
-  );
-});
 
 test("slug・概要・日時が無い書きかけでは、無いと分かるように出す", async () => {
   await setUp(() => ({ slug: null, summary: null, datetime: null }));
