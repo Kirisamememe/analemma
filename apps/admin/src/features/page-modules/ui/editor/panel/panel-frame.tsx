@@ -17,13 +17,14 @@ type Props = {
 export const PanelFrame = ({ label, details, response }: Props): ReactNode => (
   <ScrollView
     className="-mx-4"
-    inset="around"
+    inset="horizontal"
     label={label}
     orientation="vertical"
     scrollbar="overlay"
+    trackClassName="inset-y-8"
   >
     <section aria-label={label}>
-      <Grid className="grid-cols-panel-halves" gap={4}>
+      <Grid className="grid-cols-panel-halves py-8" gap={4}>
         <div>
           <VStack className="sticky top-8" gap={4}>
             {details}

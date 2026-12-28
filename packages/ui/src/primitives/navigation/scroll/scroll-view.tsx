@@ -53,12 +53,7 @@ const scroll = tv({
         track: "absolute inset-y-2 inset-e-0 w-2",
       },
     },
-    inset: {
-      none: {},
-      horizontal: { root: "px-4" },
-      around: { root: "px-4", content: "py-8", track: "inset-y-8" },
-      panel: {},
-    },
+    inset: { none: {}, horizontal: { root: "px-4" }, panel: {} },
     snap: { true: { viewport: "snap-rail", content: "snap-rail-strip" } },
     focusRing: { inside: { content: "scroll-focus-inset" }, outside: {} },
   },
@@ -99,8 +94,8 @@ type ScrollLayout =
       orientation: "vertical";
       /** 領域の右端に重ねるバー。 */
       scrollbar: "overlay";
-      /** 領域の左右の余白と、中身とバーの上下の余白。 */
-      inset?: "none" | "horizontal" | "around";
+      /** 領域の左右の余白。 */
+      inset?: "none" | "horizontal";
     };
 
 /** スクロール領域に渡す値。 */
@@ -119,6 +114,8 @@ type Props = ScrollLayout & {
   children: ReactNode;
   /** 外から足すクラス名。 */
   className?: ClassName | undefined;
+  /** スクロールバーのレールに外から足すクラス名。 */
+  trackClassName?: ClassName | undefined;
 };
 
 /** ブラウザでスクロールでき、端に操作用のバーを持つ領域。 */
@@ -133,6 +130,7 @@ export const ScrollView = ({
   viewportRef,
   children,
   className,
+  trackClassName,
 }: Props): ReactNode => {
   const id = useId();
 
@@ -174,7 +172,7 @@ export const ScrollView = ({
           aria-valuemax={100}
           aria-valuenow={Math.round(metrics.position * 100)}
           tabIndex={0}
-          className={style.track()}
+          className={style.track({ className: trackClassName })}
           data-active={visible || undefined}
           onPointerDown={startPointer}
           onPointerMove={movePointer}
