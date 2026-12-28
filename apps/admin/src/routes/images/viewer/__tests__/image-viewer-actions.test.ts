@@ -28,6 +28,11 @@ const open = (published = true) => {
   };
 };
 
+const UNEXPECTED = { error: "INTERNAL_SERVER_ERROR", defined: false } as const;
+const LOAD_FAILED = "画像を読み込めませんでした";
+
+const settle = () => Bun.sleep(20); // 応答が届いた後の処理を待つ
+
 const button = (name: string) => screen.getByRole("button", { name });
 describe("表示中の画像への操作", () => {
   test.each(["編集", "非公開にする", "画像を削除"])(
@@ -140,6 +145,77 @@ describe("表示中の画像への操作", () => {
     });
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+  test("編集前の情報を読み込めなければ知らせ、もう一度開ける", async () => {
+    const { server } = open();
+    await screen.findByRole("heading", { name: "港" });
+    server.replyNext("admin/images/get", () => UNEXPECTED);
+    await userEvent.click(button("編集"));
+    await screen.findByText(LOAD_FAILED);
+    await userEvent.click(button("編集"));
+
+    expect(await screen.findByRole("dialog")).toBeDefined();
+    expect(screen.queryByText(LOAD_FAILED)).toBeNull();
+  });
+
+  test("編集を開く前に画像が削除されていたら、もう無いことを知らせ、取り直さずに画面へ反映する", async () => {
+    const { server, first } = open();
+    await screen.findByRole("heading", { name: "港" });
+    server.routes["admin/images/delete"]({ id: first.id });
+    server.replyNext("admin/images/get", () => {
+      server.replyNext(
+        "admin/images/get",
+        () => Promise.withResolvers<never>().promise,
+      );
+
+      return { error: "NOT_FOUND" };
+    });
+    await userEvent.click(button("編集"));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: "編集" })).toBeNull();
+    });
+    expect(
+      await screen.findAllByText("この画像はもうありません。"),
+    ).not.toBeEmpty();
+  });
+
+  test.each([
+    { label: "次の画像を待つ間", path: "next", heading: undefined },
+    { label: "次の画像が届いた後", path: "next", heading: "朝の湖" },
+    { label: "一覧へ戻った後", path: "list", heading: "画像" },
+  ] as const)(
+    "$labelに、前の画像の編集前の情報を読み込めなくても知らせない",
+    async ({ path, heading }) => {
+      const { server, second, history } = open();
+      await screen.findByRole("heading", { name: "港" });
+      const editing = Promise.withResolvers<FakeReply<"admin/images/get">>();
+      const next = Promise.withResolvers<FakeReply<"admin/images/get">>();
+      server.replyNext("admin/images/get", () => editing.promise);
+      await userEvent.click(button("編集"));
+
+      if (heading === undefined) {
+        server.replyNext("admin/images/get", () => next.promise);
+      }
+
+      act(() => {
+        history.push(path === "next" ? "/images/" + second.id : "/images");
+      });
+
+      if (heading !== undefined) {
+        await screen.findByRole("heading", { name: heading });
+      }
+
+      await act(async () => {
+        editing.resolve(UNEXPECTED);
+        await settle();
+      });
+
+      expect(screen.queryByText(LOAD_FAILED)).toBeNull();
+      expect(screen.queryByRole("dialog")).toBeNull();
+      next.resolve({ output: second });
+    },
+  );
+
   test("画像を待つ間は変更を受け付けず、届いた後は同じ3つのボタンから新しい画像だけを変更する", async () => {
     const { server, first, second } = open();
     await screen.findByRole("heading", { name: "港" });

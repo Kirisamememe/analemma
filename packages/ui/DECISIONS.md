@@ -265,7 +265,7 @@
 
 ### 画面のコード(`ui/` の外)
 
-- 書いてよい class は、子の大きさと見せ方の4つ(`grow`・`shrink-0`・`min-w-0`・`truncate`)だけ。管理画面の `features/*`・`components/*` の `ui/` の外では、class も `style` も書かない(`apps/admin/DECISIONS.md` の「ui/ と業務部品」)。並べ方(`flex`・`grid`・gap・padding)・文字(`text-*`・`font-*`)・色は、部品と props で決める(`<VStack gap={2}>`・`<Text variant="caption">`・`<Badge tone="danger">` など)。許す側の一覧にするので、新しい class を使いたくなったら、部品を足すか、一覧を足すかを決めることになる。
+- 書いてよい class は、子の大きさと見せ方の3つ(`grow`・`shrink-0`・`truncate`)だけ。管理画面の `features/*`・`components/*` の `ui/` の外では、class も `style` も書かない(`apps/admin/DECISIONS.md` の「ui/ と業務部品」)。並べ方(`flex`・`grid`・gap・padding)・文字(`text-*`・`font-*`)・色は、部品と props で決める(`<VStack gap={2}>`・`<Text variant="caption">`・`<Badge tone="danger">` など)。許す側の一覧にするので、新しい class を使いたくなったら、部品を足すか、一覧を足すかを決めることになる。
 - `className` には、文字列のリテラルと、それをその場の条件(`? :`・`&&`・`||`・`??`)やテンプレートリテラル(補間の前後は空白で区切る)で選ぶ式だけを渡す。変数や関数の値を渡すと、class の検査が中身を読めない。
 - `style` は書かない。
 - 受け取った props を、JSX にそのまま spread しない(`{...props}`・`{...rest}`)。spread で渡した `className` や `style` は、検査が見ない(部品でも同じ)。spread できるのは、その場か同じファイルの `const` に書いて書き換えない、`className`・`style`・`…ClassName` を含まないオブジェクトと、見た目の props を返さないと確かめた React Aria の hook の値だけ(`tooling/DECISIONS.md`)。
