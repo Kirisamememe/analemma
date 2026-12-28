@@ -11,7 +11,7 @@ const TITLE = "トークンを読み込めませんでした";
 
 const describedView = (isRetrying: boolean) => (
   <ErrorState
-    description="中身の項目は、種類の定義から作ります。"
+    description="中身のフィールドは、種類の定義から作ります。"
     isRetrying={isRetrying}
     layout="screen"
     level={2}
@@ -46,7 +46,7 @@ describe("ErrorState", () => {
     const alert = within(screen.getByRole("alert"));
 
     expect(
-      alert.getByText("中身の項目は、種類の定義から作ります。"),
+      alert.getByText("中身のフィールドは、種類の定義から作ります。"),
     ).toBeDefined();
     expect(
       alert.queryByText("接続を確かめてから、もう一度試してください。"),
@@ -59,7 +59,7 @@ describe("ErrorState", () => {
 
     expect(again.getByText("まだ読み込めません。")).toBeDefined();
     expect(
-      again.queryByText("中身の項目は、種類の定義から作ります。"),
+      again.queryByText("中身のフィールドは、種類の定義から作ります。"),
     ).toBeNull();
   });
 

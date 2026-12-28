@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import type { KindDefinitionInput } from "@analemma/contract";
+import { type KindDefinitionInput, kindDefinition } from "@analemma/contract";
 
 import {
   catchErrorCode,
@@ -119,12 +119,14 @@ describe("種類の定義を送る", () => {
         {
           name: "about",
           label: "自己紹介",
+          fields: kindDefinition.parse(about).fields,
           createdAt: TEST_NOW.toISOString(),
           updatedAt: TEST_NOW.toISOString(),
         },
         {
           name: "colophon",
           label: "このサイトについて",
+          fields: kindDefinition.parse(colophon).fields,
           createdAt: TEST_NOW.toISOString(),
           updatedAt: TEST_NOW.toISOString(),
         },

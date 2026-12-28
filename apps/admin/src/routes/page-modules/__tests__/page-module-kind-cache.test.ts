@@ -4,7 +4,8 @@ import { afterEach, expect, test } from "bun:test";
 
 import { kindDefinition } from "@analemma/contract";
 
-import type { FakeReply } from "@/testing/create-fake-api";
+import { KINDS_QUERY_KEY } from "@/features/page-modules/kinds/queries/kinds-query";
+import { type FakeReply, wrapFakeRoute } from "@/testing/create-fake-api";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
@@ -169,27 +170,74 @@ test("種類の一覧を取り直せなかったときだけ、前の種類を�
   expect(screen.queryByText(REFRESH_FAILURE)).toBeNull();
 });
 
+test("件数を数える一覧を取り直せなかったときも知らせ、やり直すと新しい件数を出す", async () => {
+  const { queryClient, server } = await setup();
+  queryClient.setDefaultOptions({ queries: { retry: false } });
+  server.replyNext("admin/pageModules/list", () => offline);
+  await openPicker();
+  await screen.findByText(REFRESH_FAILURE);
+  expect(screen.getByText("作成済み 1件")).toBeDefined();
+
+  server.replyNext("admin/pageModules/list", () => ({
+    output: { pageModules: [] },
+  }));
+  await userEvent.click(screen.getByText("もう一度試す"));
+  await waitFor(() => {
+    expect(screen.queryByText("作成済み 1件")).toBeNull();
+  });
+  expect(screen.queryByText(REFRESH_FAILURE)).toBeNull();
+});
+
+test("種類を読めず、件数の一覧も取り直せないときは、やり直すボタンを1つだけ出す", async () => {
+  const { queryClient, server } = await setup();
+  queryClient.setDefaultOptions({ queries: { retry: false } });
+  queryClient.removeQueries({ queryKey: KINDS_QUERY_KEY });
+  server.replyNext("admin/kinds/list", () => offline);
+  server.replyNext("admin/pageModules/list", () => offline);
+  await pressFirst("新しいページモジュール");
+  await screen.findByRole("button", { name: "もう一度試す" });
+  await waitFor(() => {
+    expect(queryClient.isFetching()).toBe(0);
+  });
+  expect(screen.getAllByRole("button", { name: "もう一度試す" })).toHaveLength(
+    1,
+  );
+  expect(screen.queryByText(REFRESH_FAILURE)).toBeNull();
+});
+
 test("一覧を読み込めないときは知らせを重ねず、1回の操作で、取り直せなかった種類もまとめてやり直す", async () => {
   const server = createPageModuleRoutes({ kinds: [kind], pageModules: [page] });
 
+  const list = server.routes["admin/pageModules/list"];
+  let isListBroken = true;
+
   const { queryClient } = renderApp({
     path: "/page-modules/new",
-    routes: server.routes,
+    routes: {
+      ...server.routes,
+      "admin/pageModules/list": wrapFakeRoute(list, (input) =>
+        isListBroken ? offline : list(input),
+      ),
+    },
   });
 
   await findButton(kind.label);
   queryClient.setDefaultOptions({ queries: { retry: false } });
-  server.replyNext("admin/pageModules/list", () => offline);
   server.replyNext("admin/kinds/list", () => offline);
   await userEvent.click(
     screen.getByRole("link", { name: "ページモジュールの一覧" }),
   );
-  await screen.findByText("ページモジュールを読み込めませんでした");
+  await screen.findByText(
+    "ページモジュールを読み込めませんでした",
+    {},
+    { timeout: 5000 },
+  );
   await waitFor(() => {
     expect(queryClient.isFetching()).toBe(0);
   });
   expect(screen.queryByText(REFRESH_FAILURE)).toBeNull();
 
+  isListBroken = false;
   await userEvent.click(button("もう一度試す"));
   await findCardLink();
   await waitFor(() => {

@@ -7,7 +7,6 @@ import { EditorFrame } from "./editor-frame";
 import { TitledSection } from "@/features/page-modules/editor/frame/titled-section";
 import { NewPageModuleSection } from "@/features/page-modules/editor/new-page-module-section";
 import { KindPicker } from "@/features/page-modules/kinds/kind-picker";
-import { KindGuide } from "@/features/page-modules/ui/kind-guide";
 
 /** 種類を選んでページモジュールを作る画面。 */
 export const NewPageModule = (): ReactNode => {
@@ -18,7 +17,7 @@ export const NewPageModule = (): ReactNode => {
   const [picked, setPicked] = useState(false);
 
   return (
-    <EditorFrame>
+    <EditorFrame width={kind === undefined ? "page" : "form"}>
       {kind === undefined ? (
         <TitledSection
           description={t("pageModuleEditor.newDescription")}
@@ -33,7 +32,6 @@ export const NewPageModule = (): ReactNode => {
               });
             }}
           />
-          <KindGuide />
         </TitledSection>
       ) : (
         <NewPageModuleSection
