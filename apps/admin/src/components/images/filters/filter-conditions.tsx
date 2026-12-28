@@ -112,7 +112,7 @@ export const FilterConditions = ({
       : counts.map(({ status, label }) => ({ status, label }));
 
   const summary =
-    previousCounts === undefined
+    previousCounts === undefined || publishedOnly
       ? undefined
       : { statuses: counts, match: previousMatch };
 

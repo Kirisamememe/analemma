@@ -249,6 +249,34 @@ test("公開中の画像だけを並べ、枚数とタグごとの枚数もそ�
   expect(screen.queryByRole("button", { name: /^絞り込みの条件/v })).toBeNull();
 });
 
+test("2つ目のタグを選ぶと、枚数を待たずに、一致条件をボタンに出す", async () => {
+  const server = createImageRoutes(library);
+  const gate = Promise.withResolvers<undefined>();
+
+  const { wrapper } = await setup({
+    ...server.routes,
+    "admin/images/counts": async (input) => {
+      if (input.tags?.length === 2) await gate.promise;
+
+      return server.routes["admin/images/counts"](input);
+    },
+  });
+
+  const user = userEvent.setup();
+
+  render(<ImagePicker mode="single" onClose={noop} onConfirm={noop} />, {
+    wrapper,
+  });
+
+  await user.click(await screen.findByRole("button", { name: "海" }));
+  await user.click(screen.getByRole("button", { name: "空" }));
+
+  await screen.findByRole("button", {
+    name: /^絞り込みの条件.*いずれかのタグを含む$/v,
+  });
+  gate.resolve(undefined);
+});
+
 test("開いた後に変換を終えた画像は、次に開いたときに、一覧にも枚数にも出る", async () => {
   const server = createImageRoutes([
     { title: "港" },

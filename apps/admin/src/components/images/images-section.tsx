@@ -124,6 +124,7 @@ export const ImagesSection = ({
       )),
   );
 
+  const watchesConversion = !isPicker && query.isPreview !== true;
   const empty = query.next._tag === "None" && tiles.length === 0;
 
   const clearFilters =
@@ -170,7 +171,7 @@ export const ImagesSection = ({
       {band}
       <RefreshFailureNotice keys={queryKeys} />
       <VStack gap={8}>
-        {query.isPreview !== true && <ConversionWatch pages={pages} />}
+        {watchesConversion && <ConversionWatch pages={pages} />}
         {content}
       </VStack>
     </VStack>
