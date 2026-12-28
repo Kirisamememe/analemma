@@ -103,11 +103,10 @@ const toPublishedSummary = (
           title,
           description: null,
           alt: title,
-          deliveryImages: photo.deliveryImages.map((delivery) =>
-            Object.assign({}, delivery, {
-              url: new URL(delivery.url, "https://cms.example.com").href,
-            }),
-          ),
+          deliveryImages: photo.deliveryImages.map((delivery) => ({
+            ...delivery,
+            url: new URL(delivery.url, "https://cms.example.com").href,
+          })),
         },
       }
     : null,

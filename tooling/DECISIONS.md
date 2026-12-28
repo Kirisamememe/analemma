@@ -111,6 +111,7 @@
   - `typescript/consistent-return`:網羅した switch で値を返す関数に、末尾の `return` を求める。`switch-exhaustiveness-check` は網羅した switch に `default` を書かせないので、両方を満たすには、switch をやめて関数の表で書くしかなかった(パスキーの認証で実際に起きた)。返し忘れは、tsc の `noImplicitReturns` と戻り値の型が、網羅した switch を分かったうえで止める。型付きのルールなので fixture では確かめられない。網羅した switch で値を返す関数に、外す前は診断が出て、外した後は出ないことと、返し忘れを tsc が止めることを、一時的なファイルで確かめた。
   - `unicorn/no-useless-undefined`:TypeScript では、`Promise<Session | undefined>` のように `undefined` を明示しないと型が合わない場面がある。server の骨組みを作るときに、正しいコードが書けなくなった。
   - `typescript/promise-function-async`:一度足したが外した。`require-await` と組み合わさると、すぐに値を返す Promise(`() => Promise.resolve(undefined)`)をどう書いても、どちらかのルールに引っかかった。
+  - `oxc/no-map-spread`:`map` の中の `{ ...line, position }` を止める。代わりに勧める `Object.assign(line, { position })` は、元の値を書き換え、`readonly` の項目でも型検査を通る。配列の要素の数が少ない管理画面と server では、spread を避けて得る速さより、書き換えの誤りの方が害が大きい。
   - `eslint/no-inline-comments`:行末の短いコメントを許す方針と正面から食い違う。コメントは `no-standalone-comment` で扱う。
   - 同じ中身のルールが2系統あるものは、型付きの方か片方だけを残す(`require-await`・`prefer-promise-reject-errors`・`no-implied-eval`・`prefer-includes`・`prefer-string-starts-ends-with`・`no-lonely-if`・`no-negated-condition`)。1つの違反が2回報告されるのを防ぐ。
 - **import の並び**:oxfmt の `sortImports` に任せ、eslint-plugin-perfectionist は外した。並びは整形の仕事で、保存のたびに直る。`{ }` の中の並びは見た目だけなので揃えない。
