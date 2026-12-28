@@ -253,6 +253,7 @@
 }
 
 @utility modal-scroller {
+  overflow-anchor: none;
   scroll-padding-block: var(--modal-header-height, 0px)
     var(--modal-footer-height, 0px);
 

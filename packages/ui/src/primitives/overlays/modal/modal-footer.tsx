@@ -6,14 +6,13 @@ const footer = tv({
   slots: {
     container: [
       "pointer-events-none sticky bottom-0 z-sticky flex w-full shrink-0 flex-wrap",
-      "items-center gap-4 px-panel short-viewport:static",
+      "items-center gap-4 px-panel pb-6 short-viewport:static",
     ],
     slot: "pointer-events-auto flex min-w-0 flex-wrap items-center gap-2",
   },
   variants: {
     isFilled: {
-      true: { container: "pt-3 pb-6" },
-      false: { container: "pb-2" }, // 本文の下の余白(4)と合わせて、左右の余白と同じ 6 にする
+      true: { container: "pt-6" },
     },
   },
 });

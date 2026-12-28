@@ -30,7 +30,7 @@ export const DashedButton = ({
     <Button
       className={[
         "h-auto min-h-12 w-full justify-items-start px-3 py-2",
-        "border-dashed border-line text-start",
+        "border-dashed border-line text-start is-focus-shown:focus-ring-inset",
       ]}
       isDisabled={isDisabled}
       ref={ref}
