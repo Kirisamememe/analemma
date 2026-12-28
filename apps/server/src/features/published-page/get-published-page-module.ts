@@ -1,11 +1,12 @@
-import { pageModuleContent } from "@analemma/contract";
+import {
+  collectContentReferences,
+  pageModuleContent,
+} from "@analemma/contract";
 
-import { readListedIn } from "@/features/articles/published/queries/listed-in.query";
 import { collectPublishedArticles } from "@/features/articles/published/queries/published-articles.query";
-import { readPublishedImages } from "@/features/images/published/queries/published-images.query";
-import { collectContentReferences } from "@/features/kinds/content-references";
 import { readKindFields } from "@/features/kinds/read-kind-fields";
 import { findPublishedPageModule } from "@/features/published-page/queries/published-page-modules.query";
+import { readPageMaterials } from "@/features/published-page/read-page-materials";
 import { toPublishedPageModule } from "@/features/published-page/to-published-page-module";
 import { publicProcedures } from "@/procedures";
 
@@ -20,32 +21,20 @@ export const getPublishedPageModule = publicProcedures.pageModules.get.handler(
 
     const fields = readKindFields(row.fields);
     const content = pageModuleContent.parse(row.page.content);
-    const references = collectContentReferences(fields, content);
 
-    const collected = await collectPublishedArticles(
-      context.db,
-      references.collectionTagIds,
+    const { imageIds, collectionTagIds } = collectContentReferences(
+      fields,
+      content,
     );
 
-    const listedIn = await readListedIn(context.db, [
-      ...new Set(collected.map(({ article }) => article.id)),
-    ]);
-
-    const imageIds = [
-      ...new Set([
-        ...references.imageIds,
-        ...collected.flatMap(({ article }) => article.coverImageId ?? []),
-      ]),
-    ];
-
-    const images =
-      imageIds.length === 0
-        ? []
-        : await readPublishedImages(context.db, imageIds);
+    const materials = await readPageMaterials(context, {
+      imageIds,
+      collected: await collectPublishedArticles(context.db, collectionTagIds),
+    });
 
     return toPublishedPageModule(
       { page: row.page, fields, content },
-      { collected, listedIn, images, origin: context.relyingParty.origin },
+      materials,
     );
   },
 );

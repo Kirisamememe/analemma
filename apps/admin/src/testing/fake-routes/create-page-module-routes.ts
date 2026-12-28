@@ -47,6 +47,7 @@ type PageModulePath =
   | "admin/pageModules/get"
   | "admin/pageModules/list"
   | "admin/pageModules/publish"
+  | "admin/pageModules/publishedValues"
   | "admin/pageModules/unpublish"
   | "admin/pageModules/update"
   | "admin/kinds/get"
@@ -316,6 +317,19 @@ export const createPageModuleRoutes = ({
             }),
           };
         },
+      ),
+      "admin/pageModules/publishedValues": handle(
+        "admin/pageModules/publishedValues",
+        ({ imageIds, tagIds }) => ({
+          output: {
+            images: Object.fromEntries(
+              imageIds.map((id) => [id, { available: false as const }]),
+            ),
+            collections: Object.fromEntries(
+              tagIds.map((id) => [id, { articles: [], total: 0 }]),
+            ),
+          },
+        }),
       ),
       "admin/pageModules/publish": handle(
         "admin/pageModules/publish",

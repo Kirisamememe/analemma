@@ -164,6 +164,7 @@ const procedures = {
   "admin/pageModules/get": bindReply(pageModules.get),
   "admin/pageModules/list": bindReply(pageModules.list),
   "admin/pageModules/publish": bindReply(pageModules.publish),
+  "admin/pageModules/publishedValues": bindReply(pageModules.publishedValues),
   "admin/pageModules/unpublish": bindReply(pageModules.unpublish),
   "admin/pageModules/update": bindReply(pageModules.update),
   "admin/tags/list": bindReply(tags.list),
