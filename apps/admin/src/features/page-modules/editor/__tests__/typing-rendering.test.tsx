@@ -7,6 +7,7 @@ import { fieldDefinitions } from "@analemma/contract";
 import * as inputs from "@analemma/ui/primitives/form-fields";
 
 import * as groups from "../../ui/content-group";
+import * as changedFields from "../../ui/editor/panel/changed-fields";
 import * as repeatItemCards from "../../ui/repeat/repeat-item-card";
 
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
@@ -30,7 +31,7 @@ const once = (commits: readonly number[]) => commits.map((n) => n + 1);
 
 const UNRELATED = ["slug", "タイトル", "説明", "行 2"];
 
-test("repeat の要素に文字を入力しても、ほかの入力欄とほかの要素を再レンダリングしない", async () => {
+test("repeat の要素に文字を入力しても、ほかの入力欄とほかの要素を再レンダリングせず、続けて入力しても、変えたフィールドの一覧を再レンダリングしない", async () => {
   const counts = new Map<string, number>();
 
   const count = (id: string) => {
@@ -54,6 +55,15 @@ test("repeat の要素に文字を入力しても、ほかの入力欄とほか�
     (props) => (
       <Profiler id={props.label} onRender={count}>
         {RepeatItemCard(props)}
+      </Profiler>
+    ),
+  );
+
+  const { ChangedFields } = changedFields;
+  using lists = spyOn(changedFields, "ChangedFields").mockImplementation(
+    (props) => (
+      <Profiler id="一覧" onRender={count}>
+        {ChangedFields(props)}
       </Profiler>
     ),
   );
@@ -89,10 +99,16 @@ test("repeat の要素に文字を入力しても、ほかの入力欄とほか�
   expect(screen.getByDisplayValue("1山")).toBe(body);
   expect(counts.get("本文") ?? 0).toBeGreaterThan(typed);
   expect(unrelated()).toEqual(before);
+  expect(lists).toHaveBeenCalled();
+
+  const listed = counts.get("一覧") ?? 0;
+
+  expect(listed).toBeGreaterThan(0);
 
   await userEvent.type(body, "川");
   expect(screen.getByDisplayValue("1山川")).toBe(body);
   expect(unrelated()).toEqual(before);
+  expect(counts.get("一覧")).toBe(listed);
 });
 
 test("保存の始めと終わりには入力欄だけを1回ずつ、server の誤りが付いて消えるときはその場所だけを再レンダリングする", async () => {
