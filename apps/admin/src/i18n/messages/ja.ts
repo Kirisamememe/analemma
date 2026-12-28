@@ -123,6 +123,13 @@ export const ja = {
   "pageModuleEditor.codeCopied": "コードをクリップボードにコピーしました。",
   "pageModuleEditor.codeCopyFailed":
     "コピーできませんでした。コードを選んで、手でコピーしてください。",
+  "pageModuleEditor.changedFields": "変更したフィールド",
+  "pageModuleEditor.changedCount": "{{count}}件",
+  "pageModuleEditor.reset": "リセット",
+  "pageModuleEditor.resetField": "「{{field}}」をリセット",
+  "pageModuleEditor.resetTitle": "「{{field}}」をリセットしますか？",
+  "pageModuleEditor.resetDescription":
+    "保存済みの内容に戻します。このフィールドの変更は失われます。",
   "pageModuleEditor.metadata": "メタデータ",
   "pageModuleEditor.kindFields": "{{kind}}のフィールド",
   "pageModuleEditor.kindOf": "種類:{{kind}}",

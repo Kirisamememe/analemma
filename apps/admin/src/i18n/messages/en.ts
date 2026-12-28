@@ -122,6 +122,13 @@ export const en = {
   "pageModuleEditor.codeCopied": "The code was copied to the clipboard.",
   "pageModuleEditor.codeCopyFailed":
     "Could not copy. Select the code and copy it manually.",
+  "pageModuleEditor.changedFields": "Changed fields",
+  "pageModuleEditor.changedCount": "{{count}}",
+  "pageModuleEditor.reset": "Reset",
+  "pageModuleEditor.resetField": "Reset “{{field}}”",
+  "pageModuleEditor.resetTitle": "Reset “{{field}}”?",
+  "pageModuleEditor.resetDescription":
+    "This restores the saved content. Your changes to this field will be lost.",
   "pageModuleEditor.metadata": "Metadata",
   "pageModuleEditor.kindFields": "{{kind}} fields",
   "pageModuleEditor.kindOf": "Kind: {{kind}}",

@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { pageModuleSlug, pageModuleTitle } from "@analemma/contract";
 import { useToast } from "@analemma/ui/primitives/overlays";
 
+import { isPageField, resetContent } from "../changes/logic/reset-field";
 import { createEditorValues } from "../create-editor-values";
 import { refusedSaveErrors } from "../logic/editor-errors";
 import type { EditorValues } from "../logic/flat-content";
@@ -146,6 +147,23 @@ export const useEditorForm = ({
     serverErrors.clearFor(name);
   };
 
+  const reset = (name: string): void => {
+    if (isPageField(name)) {
+      form.setFieldValue(name, saved.get()[name]);
+      void form.validateField(name, "blur");
+    } else {
+      const next = resetContent(name, {
+        saved: saved.get(),
+        current: form.state.values,
+      });
+
+      form.setFieldValue("content", next.content);
+      form.setFieldValue("items", next.items);
+    }
+
+    serverErrors.clearAround(name);
+  };
+
   return {
     form,
     fields: base.fields,
@@ -153,6 +171,7 @@ export const useEditorForm = ({
     uncommittedInputs,
     changes,
     changed,
+    reset,
     check,
     root,
     leaving,

@@ -17,6 +17,7 @@ export const PageModuleEditor = (props: PageModuleEditorProps): ReactNode => {
     uncommittedInputs,
     changes,
     changed,
+    reset,
     check,
     leaving,
   } = useEditorForm(props);
@@ -31,6 +32,7 @@ export const PageModuleEditor = (props: PageModuleEditorProps): ReactNode => {
         uncommittedInputs={uncommittedInputs}
         changes={changes}
         changed={changed}
+        reset={reset}
         check={check}
         pageProps={props}
       />

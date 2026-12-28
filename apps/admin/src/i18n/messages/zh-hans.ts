@@ -114,6 +114,13 @@ export const zhHans = {
   "pageModuleEditor.copyCode": "复制代码",
   "pageModuleEditor.codeCopied": "代码已复制到剪贴板。",
   "pageModuleEditor.codeCopyFailed": "无法复制。请选中代码手动复制。",
+  "pageModuleEditor.changedFields": "已更改的字段",
+  "pageModuleEditor.changedCount": "{{count}} 项",
+  "pageModuleEditor.reset": "重置",
+  "pageModuleEditor.resetField": "重置“{{field}}”",
+  "pageModuleEditor.resetTitle": "要重置“{{field}}”吗？",
+  "pageModuleEditor.resetDescription":
+    "将恢复为已保存的内容。对此字段的更改会丢失。",
   "pageModuleEditor.metadata": "元数据",
   "pageModuleEditor.kindFields": "{{kind}}的字段",
   "pageModuleEditor.kindOf": "类型：{{kind}}",

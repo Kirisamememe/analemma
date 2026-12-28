@@ -15,6 +15,16 @@ export const changedErrorKeys = (
   return [...keys].filter((key) => previous.get(key) !== next[key]);
 };
 
+/** 指定した場所と、その中と、それを含む親の場所のうち、誤りを持つものを返す。 */
+export const errorKeysAround = (
+  errors: ReadonlyMap<string, string>,
+  name: string,
+): string[] =>
+  [...errors.keys()].filter(
+    (key) =>
+      key === name || key.startsWith(name + "/") || name.startsWith(key + "/"),
+  );
+
 /** 値が変わった欄と、その欄を含む親の場所のうち、誤りを持つものを返す。 */
 export const clearedErrorKeys = (
   errors: ReadonlyMap<string, string>,

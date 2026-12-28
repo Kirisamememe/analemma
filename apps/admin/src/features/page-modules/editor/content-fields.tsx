@@ -8,10 +8,12 @@ import {
 } from "@analemma/contract";
 
 import { Branch } from "../ui/branch";
+import { FieldAnchor } from "../ui/editor/field-anchor";
 import { ArticleCollectionField } from "./article-collection-field";
 import { BoundContentGroup } from "./bound-content-group";
 import { ContentImageField } from "./content-image-field";
 import type { EditorField, EditorForm } from "./hooks/use-editor-form";
+import { fieldAnchorId } from "./logic/field-anchor";
 import { RepeatField } from "./repeat/repeat-field";
 
 import { createFieldGuide } from "@/components/forms/logic/field-guide";
@@ -174,51 +176,53 @@ const ContentFieldsContent = ({
       );
 
       return (
-        <BoundContentGroup
-          key={path}
-          name={name}
-          inGroup={inGroup}
-          kind={definition.type}
-          label={definition.label}
-        >
-          {definition.type === "group" ? (
-            nested(path)
-          ) : (
-            <RepeatField
-              form={form}
-              path={path}
-              definition={definition}
-              changed={changed}
-            >
-              {nested}
-            </RepeatField>
-          )}
-        </BoundContentGroup>
+        <FieldAnchor id={fieldAnchorId(name)} key={path}>
+          <BoundContentGroup
+            name={name}
+            inGroup={inGroup}
+            kind={definition.type}
+            label={definition.label}
+          >
+            {definition.type === "group" ? (
+              nested(path)
+            ) : (
+              <RepeatField
+                form={form}
+                path={path}
+                definition={definition}
+                changed={changed}
+              >
+                {nested}
+              </RepeatField>
+            )}
+          </BoundContentGroup>
+        </FieldAnchor>
       );
     }
 
     const label = definition.label;
 
     return (
-      <form.AppField
-        key={path}
-        name={name}
-        listeners={{
-          onChange: () => {
-            changed(name);
-          },
-        }}
-      >
-        {(field) =>
-          drawInput(field, {
-            name,
-            definition,
-            target: target(label),
-            manageTagsHref,
-            guides,
-          })
-        }
-      </form.AppField>
+      <FieldAnchor id={fieldAnchorId(name)} key={path}>
+        <form.AppField
+          name={name}
+          listeners={{
+            onChange: () => {
+              changed(name);
+            },
+          }}
+        >
+          {(field) =>
+            drawInput(field, {
+              name,
+              definition,
+              target: target(label),
+              manageTagsHref,
+              guides,
+            })
+          }
+        </form.AppField>
+      </FieldAnchor>
     );
   };
 

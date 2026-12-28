@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
-import { HStack } from "@analemma/ui/layout";
 import { Announcement } from "@analemma/ui/patterns";
 import { Text } from "@analemma/ui/typography";
 
 import { SplitAction } from "./split/split-action";
 import { SplitBox } from "./split/split-box";
+import { SplitRow } from "./split/split-row";
 
 import { useTranslate } from "@/i18n/use-translate";
 
@@ -25,7 +25,16 @@ export const CodeBox = ({ code, isCopied, onCopy }: Props): ReactNode => {
 
   return (
     <SplitBox>
-      <HStack align="stretch" className="min-h-9" gap={0} wrap={false}>
+      <SplitRow
+        action={
+          <SplitAction
+            icon={isCopied ? "check" : "copy"}
+            isDone={isCopied}
+            label={t("pageModuleEditor.copyCode")}
+            onPress={onCopy}
+          />
+        }
+      >
         <Text
           as="span"
           className="grow self-center px-3 py-2 font-mono"
@@ -33,13 +42,7 @@ export const CodeBox = ({ code, isCopied, onCopy }: Props): ReactNode => {
         >
           <code>{code}</code>
         </Text>
-        <SplitAction
-          icon={isCopied ? "check" : "copy"}
-          isDone={isCopied}
-          label={t("pageModuleEditor.copyCode")}
-          onPress={onCopy}
-        />
-      </HStack>
+      </SplitRow>
       <Announcement>
         {isCopied && t("pageModuleEditor.codeCopied")}
       </Announcement>
