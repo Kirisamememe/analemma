@@ -19,7 +19,7 @@ const row = tv({
     "relative flex items-center gap-1",
     "rounded-control border bg-surface py-3 pr-3 pl-1 shadow-control",
     "outline-hidden transition list-move-animation is-focus-shown:focus-ring",
-    "is-dragging:border-dashed is-dragging:border-line-strong is-dragging:bg-surface-muted is-dragging:shadow-none",
+    "is-dragging:border-dashed is-dragging:bg-surface-muted is-dragging:shadow-none",
   ],
 });
 

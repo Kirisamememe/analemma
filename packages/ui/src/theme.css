@@ -17,6 +17,7 @@
   --palette-neutral-950: oklch(0.139 0.004 274.67);
   --palette-indigo-400: oklch(0.6906 0.1637 276.24);
   --palette-indigo-600: oklch(0.5243 0.1431 275.64);
+  --palette-indigo-950: oklch(0.2 0.018 274.67);
   --palette-red-400: oklch(0.7392 0.1248 21.11);
   --palette-red-600: oklch(0.5577 0.1688 21.22);
   --palette-red-650: oklch(0.5503 0.1501 20.99);
@@ -67,7 +68,7 @@
     var(--palette-neutral-800)
   );
   --color-surface-strong: light-dark(
-    var(--palette-neutral-700),
+    var(--palette-indigo-950),
     var(--palette-neutral-950)
   );
   --color-fg: light-dark(var(--palette-neutral-950), var(--palette-neutral-50));
@@ -76,12 +77,8 @@
     var(--palette-neutral-400)
   );
   --color-line: light-dark(
-    color-mix(in oklab, var(--color-fg) 12%, transparent),
-    color-mix(in oklab, var(--color-fg) 9.75%, transparent)
-  );
-  --color-line-strong: light-dark(
-    var(--palette-neutral-300),
-    var(--palette-neutral-600)
+    color-mix(in oklab, var(--color-fg) 16.5%, transparent),
+    color-mix(in oklab, var(--color-fg) 16%, transparent)
   );
   --color-focus: light-dark(
     var(--palette-neutral-700),
@@ -187,7 +184,7 @@
 :root {
   --size-control: 2.25rem;
   --size-control-sm: 2rem;
-  --size-field: 2.5rem;
+  --size-field: 2.75rem;
   --size-icon-xs: 0.75rem;
   --size-icon-sm: 0.875rem;
   --size-icon: 1rem;
@@ -248,6 +245,16 @@
 
   @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
     background-color: var(--color-surface);
+    backdrop-filter: none;
+  }
+}
+
+@utility canvas-translucent {
+  background-color: color-mix(in oklab, var(--color-canvas) 80%, transparent);
+  backdrop-filter: blur(16px) saturate(1.15);
+
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    background-color: var(--color-canvas);
     backdrop-filter: none;
   }
 }
@@ -602,7 +609,6 @@
       --color-accent: Highlight;
       --color-focus: Highlight;
       --color-line: CanvasText;
-      --color-line-strong: CanvasText;
     }
   }
 }

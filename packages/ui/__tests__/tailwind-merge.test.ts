@@ -108,6 +108,7 @@ const UTILITY_PARTNERS: Readonly<Record<string, string | null>> = {
   "overlay-panel-animation": null,
   "modal-title-animation": null,
   "surface-translucent": null,
+  "canvas-translucent": null,
   "modal-scroller": null,
   "toast-animation": null,
   "list-move-animation": null,

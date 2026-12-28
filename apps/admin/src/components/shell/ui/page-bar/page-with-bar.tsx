@@ -38,7 +38,7 @@ export const PageWithBar = ({ width, back, children }: Props): ReactNode => {
         data-page-bar=""
         className={merge(
           "sticky top-14 z-sticky sm:top-0", // 狭い画面では、ヘッダーのすぐ下に残す
-          "h-12 page-enter-animation edge-b bg-canvas px-2 sm:px-4",
+          "h-12 page-enter-animation edge-b canvas-translucent px-2 sm:px-4",
         )}
         ref={bar}
       >

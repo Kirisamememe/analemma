@@ -43,12 +43,11 @@ const STACKED_SURFACES = [
 const VISIBLE_STEP = 1.02;
 
 const LINES = [
-  { line: "line", on: "surface", contrast: 1.3 },
-  { line: "line-strong", on: "surface", contrast: 2.1 },
-  { line: "edge-side-color", on: "canvas", contrast: 1.25 },
+  { line: "line", on: "surface", light: 1.45, dark: 1.615 },
+  { line: "edge-side-color", on: "canvas", light: 1.25, dark: 1.25 },
 ] as const; // 決めた濃さと、それを測る面
 
-const LINE_TOLERANCE = 0.015; // light と dark の濃さの差として認める幅
+const LINE_TOLERANCE = 0.015; // 決めた濃さとの差として認める幅
 
 const SYSTEM_COLOR =
   /^(?:Canvas|CanvasText|LinkText|VisitedText|ActiveText|ButtonFace|ButtonText|ButtonBorder|Field|FieldText|Highlight|HighlightText|SelectedItem|SelectedItemText|Mark|MarkText|GrayText|AccentColor|AccentColorText)$/v;
@@ -396,18 +395,24 @@ describe("theme.css の面と線の見分け", () => {
     },
   );
 
-  test.each(LINES)(
-    "$on の上の $line の線は、light と dark の濃さがそろい、決めた $contrast:1 になる",
-    ({ line, on, contrast: expected }) => {
-      const [light = 0, dark = 0] = SCHEMES.map((scheme) => {
-        const background = colorOf(on, scheme);
+  test.each(
+    LINES.flatMap(({ line, on, ...contrasts }) =>
+      SCHEMES.map((scheme) => ({
+        line,
+        on,
+        scheme,
+        expected: contrasts[scheme],
+      })),
+    ),
+  )(
+    "$scheme の $on の上の $line の線は、決めた $expected:1 になる",
+    ({ line, on, scheme, expected }) => {
+      const background = colorOf(on, scheme);
+      const drawn = over(layerOf(line, scheme), background);
 
-        return contrast(over(layerOf(line, scheme), background), background);
-      });
-
-      expect(Math.abs(light - expected)).toBeLessThanOrEqual(LINE_TOLERANCE);
-      expect(Math.abs(dark - expected)).toBeLessThanOrEqual(LINE_TOLERANCE);
-      expect(Math.abs(light - dark)).toBeLessThanOrEqual(LINE_TOLERANCE);
+      expect(
+        Math.abs(contrast(drawn, background) - expected),
+      ).toBeLessThanOrEqual(LINE_TOLERANCE);
     },
   );
 });
