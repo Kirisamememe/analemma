@@ -27,7 +27,7 @@ export const NarrowPanel = ({
     isOpen={isOpen}
     label={label}
     onOpenChange={onOpenChange}
-    panelClassName="w-info-popover inert:invisible"
+    panelClassName="w-info-popover"
     placement="bottom end"
     trigger={
       <Button aria-label={label} className="@md:hidden" icon="info" size="sm" />
