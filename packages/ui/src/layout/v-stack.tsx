@@ -110,73 +110,73 @@ export const VStack = ({
     tabIndex,
   };
 
-  const variants = { gap, align, className };
+  const boxClassName = vStack({ gap, align, className });
 
   switch (as) {
     case undefined:
     case "div":
       return (
-        <div {...attributes} className={vStack(variants)} ref={ref}>
+        <div {...attributes} className={boxClassName} ref={ref}>
           {children}
         </div>
       );
     case "span":
       return (
-        <span {...attributes} className={vStack(variants)} ref={ref}>
+        <span {...attributes} className={boxClassName} ref={ref}>
           {children}
         </span>
       );
     case "section":
       return (
-        <section {...attributes} className={vStack(variants)} ref={ref}>
+        <section {...attributes} className={boxClassName} ref={ref}>
           {children}
         </section>
       );
     case "main":
       return (
-        <main {...attributes} className={vStack(variants)} ref={ref}>
+        <main {...attributes} className={boxClassName} ref={ref}>
           {children}
         </main>
       );
     case "aside":
       return (
-        <aside {...attributes} className={vStack(variants)} ref={ref}>
+        <aside {...attributes} className={boxClassName} ref={ref}>
           {children}
         </aside>
       );
     case "nav":
       return (
-        <nav {...attributes} className={vStack(variants)} ref={ref}>
+        <nav {...attributes} className={boxClassName} ref={ref}>
           {children}
         </nav>
       );
     case "ul":
       return (
-        <ul {...attributes} className={vStack(variants)} ref={ref}>
+        <ul {...attributes} className={boxClassName} ref={ref}>
           {children}
         </ul>
       );
     case "ol":
       return (
-        <ol {...attributes} className={vStack(variants)} ref={ref}>
+        <ol {...attributes} className={boxClassName} ref={ref}>
           {children}
         </ol>
       );
     case "dl":
       return (
-        <dl {...attributes} className={vStack(variants)} ref={ref}>
+        <dl {...attributes} className={boxClassName} ref={ref}>
           {children}
         </dl>
       );
     case "label":
       return (
-        <label {...attributes} className={vStack(variants)} ref={ref}>
+        <label {...attributes} className={boxClassName} ref={ref}>
           {children}
         </label>
       );
     case "output":
       return (
-        <output {...attributes} className={vStack(variants)} ref={ref}>
+        <output {...attributes} className={boxClassName} ref={ref}>
           {children}
         </output>
       );

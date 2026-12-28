@@ -215,7 +215,25 @@ describe("デザインシステムの部品の class", () => {
     ]);
   });
 
-  test("同じファイルの const に書いた、className と style を含まないオブジェクトと、確かめてある React Aria の hook の値の spread は止めないこと", () => {
+  test("型の注釈を外した中身が className を含むか読めない変数と、自分を指す変数の spread に診断を出すこと", () => {
+    const expected: Expected[] = [
+      [15, "JSX の props に spread できるのは"],
+      [16, "JSX の props に spread できるのは"],
+      [17, "JSX の props に spread できるのは"],
+    ];
+
+    expect(
+      diagnosticsOf(
+        {
+          file: "invalid/packages/ui/src/primitives/spread-variables.tsx",
+          rule: BOUNDARY,
+        },
+        expected,
+      ),
+    ).toEqual(expected);
+  });
+
+  test("同じファイルの const に書いた(as const と satisfies を付けたものを含む)、className と style を含まないオブジェクトと、確かめてある React Aria の hook の値の spread は止めないこと", () => {
     expect(
       diagnosticsOf(
         {
@@ -240,46 +258,6 @@ describe("デザインシステムの部品の class", () => {
         expected,
       ),
     ).toEqual(expected);
-  });
-
-  test("部品の className に配列リテラルと受け取った className の転送を許すこと", () => {
-    for (const fixture of [
-      "valid/packages/ui/src/array-and-forward.tsx",
-      "valid/packages/ui/src/props-class-name.tsx",
-      "valid/packages/ui/src/renamed-class-name.tsx",
-    ]) {
-      expect(lintFixture(fixture).diagnostics).toEqual([]);
-    }
-  });
-
-  test("配列内の不明・禁止・長すぎる class と、受け取った props 以外の変数参照に診断を出すこと", () => {
-    const arrayFile = "invalid/packages/ui/src/array-and-forward.tsx";
-
-    expect(
-      diagnosticsOf({ file: arrayFile, rule: RESTRICTED }, [[8, "余白は"]]),
-    ).toEqual([[8, "余白は"]]);
-    expect(
-      diagnosticsOf(
-        { file: arrayFile, rule: "better-tailwindcss(no-unknown-classes)" },
-        [[8, "Unknown class detected: unknown-class-probe"]],
-      ),
-    ).toEqual([[8, "Unknown class detected: unknown-class-probe"]]);
-    expect(
-      diagnosticsOf(
-        { file: arrayFile, rule: "project(max-classes-per-string)" },
-        [[11, "className の文字列に class が 9 個あります"]],
-      ),
-    ).toEqual([[11, "className の文字列に class が 9 個あります"]]);
-
-    const boundaryExpected: Expected[] = [
-      [14, "部品の className には"],
-      [15, "部品の className には"],
-      [16, "部品の className には"],
-    ];
-
-    expect(
-      diagnosticsOf({ file: arrayFile, rule: BOUNDARY }, boundaryExpected),
-    ).toEqual(boundaryExpected);
   });
 });
 

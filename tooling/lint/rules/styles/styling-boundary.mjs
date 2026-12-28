@@ -1,4 +1,10 @@
-import { CLASS_ATTRIBUTE, findVariable, propertyKey } from "./bindings.mjs";
+import {
+  CLASS_ATTRIBUTE,
+  findVariable,
+  isDeclaredBefore,
+  propertyKey,
+  withoutAssertion,
+} from "./bindings.mjs";
 import { isCheckedClassName } from "./class-name-values.mjs";
 import { isReadableString } from "./class-strings.mjs";
 
@@ -55,7 +61,9 @@ const isOnlySpread = (variable, declared) =>
       identifier === declared || READ_ONLY_USES.has(identifier.parent.type),
   );
 
-const isPlainProps = (node, scope) => {
+const isPlainProps = (value, scope) => {
+  const node = withoutAssertion(value);
+
   if (node.type === "ConditionalExpression") {
     return (
       isPlainProps(node.consequent, scope) &&
@@ -82,7 +90,11 @@ const isPlainProps = (node, scope) => {
   const found = findVariable(scope, node.name);
   const [definition] = found?.variable.defs ?? [];
 
-  if (definition?.type !== "Variable" || definition.parent.kind !== "const") {
+  if (
+    definition?.type !== "Variable" ||
+    definition.parent.kind !== "const" ||
+    !isDeclaredBefore(definition.node, node)
+  ) {
     return false;
   }
 
@@ -101,7 +113,7 @@ const isPlainProps = (node, scope) => {
 
   return (
     init !== null &&
-    init.type !== "Identifier" &&
+    withoutAssertion(init).type !== "Identifier" &&
     isPlainProps(init, found.scope)
   );
 };
@@ -199,9 +211,9 @@ const stylingBoundary = {
       classOutsideUi:
         "features と components の ui/ の外では、class を書きません。見た目は packages/ui の部品の props で選び、class が要るなら ui/ に部品を置きます。",
       uncheckedClassName:
-        "部品の className には、文字列のリテラル・文字列の配列・受け取った className の転送・同じファイルの const で名前が …ClassName(s) の変数(文字列・文字列の配列と、文字列の一覧の引き当て)・@analemma/ui の merge と、その tv で作った関数と slots の呼び出し(render props なら、呼び出しを返す関数)と、それらをその場の条件(? :・&&・||・??)やテンプレートリテラル(補間の前後は空白で区切る)で選ぶ式を渡します。merge の引数と、tv で作った関数に渡す className の option も、同じ形にします(option を変数で渡すなら、className に文字列を直に書きません)。ほかの変数・ほかの関数・補間につなげて作る class は、class の検査が中身を読めません。",
+        "部品の className には、文字列のリテラル・文字列の配列・受け取った className の転送・同じファイルの、使う所より前の const で名前が …ClassName(s) の変数(文字列・文字列の配列・ここに挙げた呼び出しの結果と、文字列の一覧の引き当て)・@analemma/ui の merge と、その tv で作った関数と slots の呼び出し(render props なら、呼び出しを返す関数)と、それらをその場の条件(? :・&&・||・??)やテンプレートリテラル(補間の前後は空白で区切る)で選ぶ式を渡します。merge の引数と、tv で作った関数に渡す className の option も、同じ形にし、option はその場に書きます。ほかの変数・ほかの関数・補間につなげて作る class は、class の検査が中身を読めません。",
       spread:
-        "JSX の props に spread できるのは、その場か同じファイルの const に書いて書き換えない、className・style・…ClassName を含まないオブジェクトと、見た目の props を返さないと確かめた React Aria の hook の値だけです。中身を検査できない値を渡すと、className や style が検査をすり抜けます。",
+        "JSX の props に spread できるのは、その場か、同じファイルの、使う所より前の const に書いて書き換えない、className・style・…ClassName を含まないオブジェクトと、見た目の props を返さないと確かめた React Aria の hook の値だけです。中身を検査できない値を渡すと、className や style が検査をすり抜けます。",
       styleOutsideUi:
         "style は ui/ の部品の中でだけ使います。画面のコードは、部品の props を使います。",
       styleNotObject:

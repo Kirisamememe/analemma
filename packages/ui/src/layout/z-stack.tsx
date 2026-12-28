@@ -65,25 +65,25 @@ export const ZStack = ({
 }: Props): ReactNode => {
   const attributes = { "aria-hidden": ariaHidden, inert };
 
-  const variants = { inline, align, className };
+  const boxClassName = zStack({ inline, align, className });
 
   switch (as) {
     case undefined:
     case "div":
       return (
-        <div {...attributes} className={zStack(variants)} ref={ref}>
+        <div {...attributes} className={boxClassName} ref={ref}>
           {children}
         </div>
       );
     case "span":
       return (
-        <span {...attributes} className={zStack(variants)} ref={ref}>
+        <span {...attributes} className={boxClassName} ref={ref}>
           {children}
         </span>
       );
     case "figure":
       return (
-        <figure {...attributes} className={zStack(variants)} ref={ref}>
+        <figure {...attributes} className={boxClassName} ref={ref}>
           {children}
         </figure>
       );
