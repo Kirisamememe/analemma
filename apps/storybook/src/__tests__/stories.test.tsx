@@ -11,7 +11,6 @@ import * as collectionsActionList from "../components/action-list/ui/action-list
 import * as collectionsTransitionItem from "../components/action-list/ui/transition-item.stories";
 import * as componentsDashedButton from "../components/actions/ui/dashed-button.stories";
 import * as componentsConfirmDialog from "../components/confirm-dialog/ui/confirm-dialog.stories";
-import * as componentsTextDiff from "../components/diff/ui/text-diff.stories";
 import * as componentsFormFields from "../components/forms/form-fields.stories";
 import * as componentsForm from "../components/forms/form.stories";
 import * as componentsSubmitting from "../components/forms/submitting.stories";
@@ -85,6 +84,7 @@ import * as layoutHStack from "../ui/layout/h-stack.stories";
 import * as layoutOverlay from "../ui/layout/overlay.stories";
 import * as layoutVStack from "../ui/layout/v-stack.stories";
 import * as layoutZStack from "../ui/layout/z-stack.stories";
+import * as patternsTextDiff from "../ui/patterns/text-diff.stories";
 import * as primitivesBadge from "../ui/primitives/badge.stories";
 import * as primitivesButton from "../ui/primitives/button/button.stories";
 import * as primitivesPressable from "../ui/primitives/button/pressable.stories";
@@ -254,7 +254,7 @@ const MODULES = {
   "ui/primitives/graphics/skeleton.stories.ts": primitivesSkeleton,
   "ui/primitives/graphics/spinner.stories.tsx": primitivesSpinner,
   "ui/primitives/navigation/link.stories.ts": primitivesLink,
-  "components/diff/ui/text-diff.stories.ts": componentsTextDiff,
+  "ui/patterns/text-diff.stories.ts": patternsTextDiff,
   "components/shell/ui/nav/nav-drawer.stories.tsx": componentsShellNavDrawer,
   "components/shell/ui/nav/nav-item.stories.tsx": componentsShellNavItem,
   "components/shell/ui/nav/nav-select.stories.tsx": componentsShellNavSelect,

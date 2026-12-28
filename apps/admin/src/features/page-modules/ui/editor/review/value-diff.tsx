@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
-import { DiffBox } from "@/components/diff/ui/diff-box";
-import { DiffRow } from "@/components/diff/ui/diff-row";
+import { DiffBox, DiffRow } from "@analemma/ui/patterns/diff";
 
 /** 前後の値の違いに渡す値。 */
 type Props = {

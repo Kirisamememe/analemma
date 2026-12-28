@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { HStack, ZStack } from "@analemma/ui/layout";
+import type { ClassName } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { tv } from "@analemma/ui/tv";
 
@@ -20,14 +21,16 @@ type Props = {
   kind: "removed" | "added";
   /** 片側の中身。 */
   children: ReactNode;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** 左に「−」か「+」を置き、前と後を面の色で分ける片側。 */
-export const DiffCell = ({ kind, children }: Props): ReactNode => {
+export const DiffCell = ({ kind, children, className }: Props): ReactNode => {
   const { cell, sign } = diffCell({ kind });
 
   return (
-    <HStack align="start" className={cell()} gap={2} wrap={false}>
+    <HStack align="start" className={cell({ className })} gap={2} wrap={false}>
       <span className={sign()}>
         <Icon
           name={kind === "removed" ? "minus" : "plus"}

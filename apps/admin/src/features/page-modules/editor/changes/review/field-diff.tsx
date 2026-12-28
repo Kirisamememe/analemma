@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { TextDiff } from "@analemma/ui/patterns/diff";
+
 import { ImageDiff } from "../../../ui/editor/review/image-diff";
 import { ValueDiff } from "../../../ui/editor/review/value-diff";
 import type { FlatFieldValue } from "../../logic/flat-content";
@@ -7,7 +9,6 @@ import type { ChangedField } from "../logic/changes";
 import { CollectionDiff } from "./collection-diff";
 import { ImageValue } from "./image-value";
 
-import { TextDiff } from "@/components/diff/ui/text-diff";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 1つのフィールドの違いに渡す値。 */
