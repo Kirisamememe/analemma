@@ -17,10 +17,19 @@ const isFocusable = (element: HTMLElement): boolean =>
   !element.matches(":disabled") &&
   element.closest("[aria-hidden=true]") === null;
 
-const showField = (name: string): void => {
-  const anchor = document.querySelector(`#${CSS.escape(fieldAnchorId(name))}`);
+const elementOf = (id: string): Element | null =>
+  document.querySelector(`#${CSS.escape(id)}`);
 
-  anchor?.scrollIntoView({ block: "start" });
+const showField = (name: string): void => {
+  const anchor = elementOf(fieldAnchorId(name));
+
+  const headingId = anchor
+    ?.querySelector("fieldset[aria-labelledby]")
+    ?.getAttribute("aria-labelledby");
+
+  const heading = typeof headingId === "string" ? elementOf(headingId) : null; // 長い repeat でも見出しが見えるようにする
+
+  (heading ?? anchor)?.scrollIntoView({ block: "center" });
   [...(anchor?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])]
     .find((element) => isFocusable(element))
     ?.focus({ preventScroll: true });

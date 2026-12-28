@@ -77,7 +77,7 @@ test("変えたフィールドを画面の順に並べ、無くなれば一覧�
   expect(screen.queryByText("変更したフィールド")).toBeNull();
 });
 
-test("変えたフィールドの名前を押すと、その欄を見せて、最初の入力欄に focus を移す", async () => {
+test("変えたフィールドの名前を押すと、その欄を画面の真ん中に見せて、最初の入力欄に focus を移す", async () => {
   await edit();
 
   const second = within(screen.getByRole("group", { name: "行 2" }));
@@ -89,8 +89,23 @@ test("変えたフィールドの名前を押すと、その欄を見せて、�
   using scroll = spyOn(Element.prototype, "scrollIntoView");
 
   await press("行 2 / 本文");
-  expect(scroll).toHaveBeenCalledTimes(1);
+  expect(scroll.mock.calls).toEqual([[{ block: "center" }]]);
+  expect(scroll.mock.contexts[0]).toHaveProperty(
+    "textContent",
+    "本文必須変更あり1,000文字まで",
+  );
   expect(document.activeElement).toBe(body);
+});
+
+test("repeat の名前を押すと、見出しを画面の真ん中に見せる", async () => {
+  await edit();
+  await press("行を追加");
+
+  using scroll = spyOn(Element.prototype, "scrollIntoView");
+
+  await press("行");
+  expect(scroll.mock.calls).toEqual([[{ block: "center" }]]);
+  expect(scroll.mock.contexts[0]).toHaveProperty("textContent", "行");
 });
 
 test("リセットは、確かめてから選んだフィールドだけを保存した値に戻し、キャンセルでは残す", async () => {
