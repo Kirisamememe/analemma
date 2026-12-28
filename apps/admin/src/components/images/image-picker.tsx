@@ -11,30 +11,26 @@ import {
   SelectionSourceContext,
 } from "./image-choice-context";
 import { ImageChoice } from "./picker/image-choice";
-import {
-  ImagePickerBody,
-  type PickerCandidates,
-} from "./picker/image-picker-body";
+import { ImagePickerBody } from "./picker/image-picker-body";
 import { SelectionActions } from "./picker/selection-actions";
 import { SelectionStatus } from "./picker/selection-status";
 
 import { useTranslate } from "@/i18n/use-translate";
 import type { ImageSummary } from "@/queries/images-query";
 
-type Props = PickerSelection &
-  PickerCandidates & {
-    /** 選択を取り消す。 */
-    onClose: () => void;
-  };
+type Props = PickerSelection & {
+  /** 選択を取り消す。 */
+  onClose: () => void;
+};
 
 const renderChoice = (image: ImageSummary): ReactNode => (
   <ImageChoice image={image} />
 );
 
-/** 画像の一覧から1枚または複数枚を選ぶ Dialog。 */
+/** 公開中の画像から1枚または複数枚を選ぶ Dialog。 */
 export const ImagePicker = (props: Props): ReactNode => {
   const t = useTranslate();
-  const { scope, emptyMessage, isPending = false, onClose } = props;
+  const { isPending = false, onClose } = props;
   const selection = useImageSelection(props);
   const { source, conditions, count, confirm } = selection;
 
@@ -70,8 +66,6 @@ export const ImagePicker = (props: Props): ReactNode => {
         <ChoiceConditionsContext value={conditions}>
           <ModalSection>
             <ImagePickerBody
-              scope={scope}
-              emptyMessage={emptyMessage}
               singleChoice={props.mode === "single"}
               renderChoice={renderChoice}
             />

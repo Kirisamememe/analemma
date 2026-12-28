@@ -7,10 +7,8 @@ import {
   FILTERED_IMAGES_KEY,
   findNextConverting,
   type ImageListOptions,
-  imagePickerKey,
   imagesListKey,
   loadImagesPage,
-  IMAGE_PICKER_KEY,
   IMAGES_QUERY_KEY,
   prependImage,
   settleImageLists,
@@ -160,38 +158,16 @@ describe("settleListedImage", () => {
   });
 });
 
-test("状態だけの絞り込みも一覧と画像を選ぶ Dialog の条件に含める", () => {
+test("状態だけの絞り込みも一覧の条件に含める", () => {
   const options: ImageListOptions = { statuses: ["processing"] };
   expect(imagesListKey(options)).toEqual([...FILTERED_IMAGES_KEY, options]);
-  expect(imagePickerKey(options)).toEqual([
-    ...IMAGE_PICKER_KEY,
-    "filtered",
-    options,
-  ]);
-});
-
-describe("imagePickerKey", () => {
-  test("既定の条件では IMAGE_PICKER_KEY を、絞り込みや並べ替えがあれば同じ接頭辞のキーを返す", () => {
-    expect(imagePickerKey({})).toBe(IMAGE_PICKER_KEY);
-    expect(imagePickerKey({ order: "taken" })).toEqual([
-      ...IMAGE_PICKER_KEY,
-      "filtered",
-      { order: "taken" },
-    ]);
-    expect(imagePickerKey({ tags: "untagged" })).toEqual([
-      ...IMAGE_PICKER_KEY,
-      "filtered",
-      { tags: "untagged" },
-    ]);
-  });
 });
 
 describe("settleImageLists", () => {
-  test("変換中のままなら、どの一覧にも触れず、変換を終えていたら、一覧と画像を選ぶ Dialog の一覧のその画像を差し替える", async () => {
+  test("変換中のままなら、どの一覧にも触れず、変換を終えていたら、読み込んだ一覧のその画像を差し替える", async () => {
     const { converting, page } = listedImages();
     const client = new QueryClient();
-    const filteredPicker = imagePickerKey({ order: "taken" });
-    const keys = [IMAGES_QUERY_KEY, IMAGE_PICKER_KEY, filteredPicker];
+    const keys = [IMAGES_QUERY_KEY, imagesListKey({ order: "taken" })];
 
     for (const key of keys) {
       client.setQueryData(key, { pageParams: [undefined], pages: [page] });
@@ -211,7 +187,7 @@ describe("settleImageLists", () => {
       id: converting.id,
       loaded: { _tag: "Succeeded", data: converting },
     });
-    expect(firstPages()).toEqual([page, page, page]);
+    expect(firstPages()).toEqual([page, page]);
 
     await settleImageLists(result.current, {
       id: converting.id,
@@ -222,7 +198,6 @@ describe("settleImageLists", () => {
     });
 
     expect(firstPages().map((current) => current?.images[0]?.status)).toEqual([
-      "published",
       "published",
       "published",
     ]);
@@ -241,9 +216,8 @@ test("変換を終えたら条件付きの一覧を無効にし、既定の一�
   const original = imagesListKey({});
   const processing = imagesListKey({ statuses: ["processing"] });
   const failed = imagesListKey({ statuses: ["failed"] });
-  const picker = imagePickerKey({ statuses: ["processing"] });
 
-  for (const key of [original, processing, picker]) {
+  for (const key of [original, processing]) {
     client.setQueryData(key, { pageParams: [undefined], pages: [page] });
   }
 
@@ -259,7 +233,7 @@ test("変換を終えたら条件付きの一覧を無効にし、既定の一�
     },
   });
 
-  for (const key of [processing, failed, picker]) {
+  for (const key of [processing, failed]) {
     expect(client.getQueryState(key)?.isInvalidated).toBe(true);
   }
 
@@ -278,9 +252,8 @@ test("syncImageLists は変換や削除のない通常の画像を読んだだ�
 
   const sorted = imagesListKey({ order: "taken" });
   const filtered = imagesListKey({ statuses: ["published"] });
-  const picker = imagePickerKey({ statuses: ["published"] });
 
-  for (const key of [sorted, filtered, picker]) {
+  for (const key of [sorted, filtered]) {
     client.setQueryData(key, {
       pageParams: [undefined],
       pages: [initialPage],
@@ -292,7 +265,7 @@ test("syncImageLists は変換や削除のない通常の画像を読んだだ�
     loaded: { _tag: "Succeeded", data: published },
   });
 
-  for (const key of [sorted, filtered, picker]) {
+  for (const key of [sorted, filtered]) {
     expect(client.getQueryState(key)?.isInvalidated).toBe(false);
   }
 
@@ -305,7 +278,7 @@ test("syncImageLists は変換や削除のない通常の画像を読んだだ�
     },
   });
 
-  for (const key of [sorted, filtered, picker]) {
+  for (const key of [sorted, filtered]) {
     expect(client.getQueryState(key)?.isInvalidated).toBe(true);
   }
 });

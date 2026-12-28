@@ -18,14 +18,11 @@ import { paginatedImages, sampleImageLibrary } from "@/testing/sample-images";
 
 const MANY = { ...sampleImageLibrary, images: paginatedImages(60) };
 
-const INSERTABLE = { excludesUnpublished: true };
-
 const LIBRARIES: Partial<
   Record<State, Parameters<typeof createImageRoutes>[0]>
 > = {
   empty: [],
-  insertable: sampleImageLibrary,
-  noInsertable: [{ title: "港の灯り", published: false }],
+  singleEmpty: [{ title: "港の灯り", published: false }],
 };
 
 type ListProps = {
@@ -45,23 +42,11 @@ const List = ({ state, initial }: ListProps): ReactNode => {
     select: (router) => router.matches.length > 0,
   });
 
-  const isInsertable = state === "insertable" || state === "noInsertable";
-
   const isSingle =
     state === "single" ||
     state === "singleLoading" ||
-    state === "selected" ||
-    isInsertable;
-
-  const candidates = isInsertable
-    ? {
-        scope: INSERTABLE,
-        emptyMessage: {
-          title: t("articles.editor.image.emptyTitle"),
-          description: t("articles.editor.image.emptyDescription"),
-        },
-      }
-    : {};
+    state === "singleEmpty" ||
+    state === "selected";
 
   if (ready && (isSingle || state === "multiple" || state === "pending")) {
     const close = (): void => {
@@ -81,7 +66,6 @@ const List = ({ state, initial }: ListProps): ReactNode => {
         {open &&
           (isSingle ? (
             <ImagePicker
-              {...candidates}
               mode="single"
               initialImage={image}
               onClose={close}
@@ -114,8 +98,7 @@ type State =
   | "pending"
   | "selected"
   | "single"
-  | "insertable"
-  | "noInsertable"
+  | "singleEmpty"
   | "singleLoading"
   | "multiple"
   | "more"
@@ -193,14 +176,7 @@ export const Single: Story = { args: { state: "single" } };
 export const SingleLoading: Story = { args: { state: "singleLoading" } };
 export const Multiple: Story = { args: { state: "multiple" } };
 
-/** 本文に差し込む画像を選ぶときの、非公開の画像を除いた候補。 */
-export const SingleWithoutUnpublished: Story = {
-  args: { state: "insertable" },
-};
-
-/** 非公開の画像しか無いときの、本文に差し込む画像の候補。 */
-export const SingleWithoutUnpublishedEmpty: Story = {
-  args: { state: "noInsertable" },
-};
+/** 公開中の画像が1枚も無いときの、画像を選ぶ Dialog。 */
+export const SingleEmpty: Story = { args: { state: "singleEmpty" } };
 
 export const SingleSelected: Story = { args: { state: "selected" } };
