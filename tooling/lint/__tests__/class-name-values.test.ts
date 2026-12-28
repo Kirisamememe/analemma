@@ -79,26 +79,26 @@ describe("その場の条件で選ぶ className", () => {
 describe("部品の className に渡す呼び出しと変数", () => {
   const callsFile = "invalid/packages/ui/src/class-calls/unchecked-calls.tsx";
 
-  test("import した tv の関数と slots・その className の option(変数で渡すなら、受け取った className と呼び出し)・同じファイルの …ClassName(s) の変数と一覧の引き当てを、className と merge の引数に渡せること", () => {
+  test("import した tv の関数と slots・その className の option・同じファイルの …ClassName(s) の変数(呼び出しの結果を含む)と一覧の引き当てを、className と merge の引数に渡せること", () => {
     expect(
       lintFixture("valid/packages/ui/src/class-calls/checked-calls.tsx")
         .diagnostics,
     ).toEqual([]);
   });
 
-  test("手で書いた関数・別の名前にした merge・中身を読めない merge の引数と className の option・名前の合わない変数・呼び出しで作る変数と一覧・文字列を置くか書き換える、変数で渡す option・作るときに class を足した、import した slots に診断を出すこと", () => {
+  test("手で書いた関数・別の名前にした merge・中身を読めない merge の引数と className の option・名前の合わない変数・手で書いた関数で作る変数と一覧・変数で渡す option・作るときに class を足した、import した slots に診断を出すこと", () => {
     const expected: Expected[] = [
+      [22, "部品の className には"],
+      [23, "部品の className には"],
       [24, "部品の className には"],
       [25, "部品の className には"],
       [26, "部品の className には"],
       [27, "部品の className には"],
       [28, "部品の className には"],
       [29, "部品の className には"],
-      [30, "部品の className には"],
-      [31, "部品の className には"],
+      [32, "部品の className には"],
+      [33, "部品の className には"],
       [34, "部品の className には"],
-      [35, "部品の className には"],
-      [36, "部品の className には"],
     ];
 
     expect(
@@ -112,9 +112,9 @@ describe("部品の className に渡す呼び出しと変数", () => {
   test("…ClassNames の一覧の値と、tv の関数と slots に渡す class・className の option の class(配列の要素を含む)も、theme.css に無いものに診断を出すこと", () => {
     const expected: Expected[] = [
       [9, "Unknown class detected: unknown-class-probe"],
-      [33, "Unknown class detected: unknown-class-probe"],
-      [37, "Unknown class detected: unknown-class-probe"],
-      [38, "Unknown class detected: unknown-class-probe"],
+      [31, "Unknown class detected: unknown-class-probe"],
+      [35, "Unknown class detected: unknown-class-probe"],
+      [36, "Unknown class detected: unknown-class-probe"],
     ];
 
     expect(
@@ -123,6 +123,37 @@ describe("部品の className に渡す呼び出しと変数", () => {
         expected,
       ),
     ).toEqual(expected);
+  });
+
+  test("中身を読めない呼び出しを入れた変数・名前の合わない変数・自分や、後で宣言した変数を指す変数に診断を出し、呼び出しの中の class も調べること", () => {
+    const variablesFile =
+      "invalid/packages/ui/src/class-calls/call-variables.tsx";
+
+    const expected: Expected[] = [
+      [18, "部品の className には"],
+      [19, "部品の className には"],
+      [20, "部品の className には"],
+      [21, "部品の className には"],
+      [22, "部品の className には"],
+      [23, "部品の className には"],
+    ];
+
+    const unknown: Expected[] = [
+      [14, "Unknown class detected: unknown-class-probe"],
+    ];
+
+    expect(
+      diagnosticsOf(
+        { file: variablesFile, rule: "project(styling-boundary)" },
+        expected,
+      ),
+    ).toEqual(expected);
+    expect(
+      diagnosticsOf(
+        { file: variablesFile, rule: "better-tailwindcss(no-unknown-classes)" },
+        unknown,
+      ),
+    ).toEqual(unknown);
   });
 
   test("`@analemma/ui` から import していない merge と tv の関数に、診断を出すこと", () => {
@@ -147,5 +178,53 @@ describe("部品の className に渡す呼び出しと変数", () => {
       lintFixture("valid/packages/ui/src/class-calls/computed-keys.ts")
         .diagnostics,
     ).toEqual([]);
+  });
+});
+
+describe("部品の className に渡す配列と、受け取った className", () => {
+  test("部品の className に配列リテラルと受け取った className の転送を許すこと", () => {
+    for (const fixture of [
+      "valid/packages/ui/src/array-and-forward.tsx",
+      "valid/packages/ui/src/props-class-name.tsx",
+      "valid/packages/ui/src/renamed-class-name.tsx",
+    ]) {
+      expect(lintFixture(fixture).diagnostics).toEqual([]);
+    }
+  });
+
+  test("配列内の不明・禁止・長すぎる class と、受け取った props 以外の変数参照に診断を出すこと", () => {
+    const arrayFile = "invalid/packages/ui/src/array-and-forward.tsx";
+
+    expect(
+      diagnosticsOf(
+        { file: arrayFile, rule: "better-tailwindcss(no-restricted-classes)" },
+        [[8, "余白は"]],
+      ),
+    ).toEqual([[8, "余白は"]]);
+    expect(
+      diagnosticsOf(
+        { file: arrayFile, rule: "better-tailwindcss(no-unknown-classes)" },
+        [[8, "Unknown class detected: unknown-class-probe"]],
+      ),
+    ).toEqual([[8, "Unknown class detected: unknown-class-probe"]]);
+    expect(
+      diagnosticsOf(
+        { file: arrayFile, rule: "project(max-classes-per-string)" },
+        [[11, "className の文字列に class が 9 個あります"]],
+      ),
+    ).toEqual([[11, "className の文字列に class が 9 個あります"]]);
+
+    const boundaryExpected: Expected[] = [
+      [14, "部品の className には"],
+      [15, "部品の className には"],
+      [16, "部品の className には"],
+    ];
+
+    expect(
+      diagnosticsOf(
+        { file: arrayFile, rule: "project(styling-boundary)" },
+        boundaryExpected,
+      ),
+    ).toEqual(boundaryExpected);
   });
 });

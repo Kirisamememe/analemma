@@ -1,13 +1,7 @@
-import { constDeclarator, propertyKey } from "./bindings.mjs";
+import { constDeclarator, propertyKey, withoutAssertion } from "./bindings.mjs";
 import { isStringChoice } from "./class-strings.mjs";
 
 const CLASS_VARIABLE = /^.+ClassNames?$/v; // 設定の、変数の selector と同じ名前
-
-const withoutAssertion = (expression) =>
-  expression.type === "TSAsExpression" ||
-  expression.type === "TSSatisfiesExpression"
-    ? withoutAssertion(expression.expression)
-    : expression;
 
 const isStringList = (expression) =>
   isStringChoice(expression) ||
@@ -26,7 +20,8 @@ const isStringTable = (expression) =>
       propertyKey(property) !== undefined && isStringChoice(property.value),
   );
 
-const classVariableInit = (identifier, context) => {
+/** 名前が ClassName(s) の、同じファイルの const に書いた値。 */
+export const classVariableInit = (identifier, context) => {
   const declarator = constDeclarator(identifier, context);
 
   return declarator?.id.type === "Identifier" &&
