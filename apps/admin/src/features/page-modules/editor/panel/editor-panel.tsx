@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 
-import { isPresetKind } from "../../kinds/logic/kind-sections";
-import { ChooseAgainButton } from "../../ui/editor/panel/choose-again-button";
 import { PanelFrame } from "../../ui/editor/panel/panel-frame";
 import { PanelRows } from "../../ui/editor/panel/panel-rows";
 import { PublicationControl } from "../../ui/editor/panel/publication-control";
@@ -29,27 +27,15 @@ type Props = {
   pageProps: PageModuleEditorProps;
 };
 
-/** 編集するページモジュールの公開状態・種類・日時・変えたフィールドと、公開サイトで取得するコード。 */
+/** 編集するページモジュールの公開状態・日時・変えたフィールドと、公開サイトで取得するコード。 */
 export const EditorPanel = ({
   changes,
   onReset,
   form,
-  pageProps: { kind, page, onChooseAgain },
+  pageProps: { kind, page, onDeleted },
 }: Props): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();
-  const isPreset = isPresetKind(kind.name);
-
-  const kindValue = (
-    <>
-      {kind.label}
-      {onChooseAgain !== undefined && (
-        <ChooseAgainButton onPress={onChooseAgain}>
-          {t("pageModuleEditor.chooseAgainShort")}
-        </ChooseAgainButton>
-      )}
-    </>
-  );
 
   const dateOf = (iso: string | null): string =>
     iso === null ? NO_DATE : formatDateTime(locale, iso);
@@ -77,19 +63,10 @@ export const EditorPanel = ({
       {page === undefined ? (
         <PublicationControl isDisabled published={false} />
       ) : (
-        <PublicationSection page={page} />
+        <PublicationSection onDeleted={onDeleted} page={page} />
       )}
       <PanelRows
         rows={[
-          { label: t("pageModuleEditor.kind"), value: kindValue },
-          {
-            label: t("pageModuleEditor.kindOrigin"),
-            value: t(
-              isPreset
-                ? "pageModuleEditor.presetKinds"
-                : "pageModuleEditor.customKinds",
-            ),
-          },
           {
             label: t("pageModuleEditor.kindUpdatedAt"),
             value: dateOf(kind.updatedAt),

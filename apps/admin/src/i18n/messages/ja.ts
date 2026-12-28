@@ -44,6 +44,8 @@ export const ja = {
     "中身のフィールドは、種類の定義から作ります。接続を確かめてから、もう一度試してください。",
   "pageModuleEditor.slug": "slug",
   "pageModuleEditor.title": "タイトル",
+  "pageModuleEditor.slugPlaceholder": "例：about",
+  "pageModuleEditor.titlePlaceholder": "例：このサイトについて",
   "pageModuleEditor.collection.action": "{{action}}（{{target}}）",
   "pageModuleEditor.collection.choose": "記事の一覧を選ぶ",
   "pageModuleEditor.collection.replace": "差し替える",
@@ -112,7 +114,6 @@ export const ja = {
     "種類を選び、slug・タイトル・中身を入力します",
   "pageModuleEditor.info": "ページモジュールの情報",
   "pageModuleEditor.kind": "種類",
-  "pageModuleEditor.kindOrigin": "区分",
   "pageModuleEditor.kindUpdatedAt": "定義の最終更新",
   "pageModuleEditor.publishedAt": "公開した日時",
   "pageModuleEditor.updatedAt": "最終更新日時",
@@ -126,6 +127,8 @@ export const ja = {
   "pageModuleEditor.changedFields": "変更したフィールド",
   "pageModuleEditor.changedCount": "{{count}}件",
   "pageModuleEditor.reset": "リセット",
+  "pageModuleEditor.compareField": "「{{field}}」の変更内容を見る",
+  "pageModuleEditor.fieldChanges": "変更内容",
   "pageModuleEditor.resetField": "「{{field}}」をリセット",
   "pageModuleEditor.resetTitle": "「{{field}}」をリセットしますか？",
   "pageModuleEditor.resetDescription":
@@ -371,6 +374,11 @@ export const ja = {
   "pageModules.updated": "・{{updated}}",
   "pageModules.publish": "公開する",
   "pageModules.unpublish": "非公開にする",
+  "pageModules.publishTitle": "「{{title}}」を公開しますか？",
+  "pageModules.publishDescription":
+    "保存してある内容を、公開サイトから取得できるようになります。",
+  "pageModules.unpublishTitle": "「{{title}}」を非公開にしますか？",
+  "pageModules.unpublishDescription": "公開サイトから取得できなくなります。",
   "pageModules.publishDone": "「{{title}}」を公開しました。",
   "pageModules.unpublishDone": "「{{title}}」を非公開にしました。",
   "pageModules.gone":

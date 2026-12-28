@@ -1,6 +1,10 @@
 import { useState } from "react";
 
-import { type ChangedField, collectChanges } from "../changes/logic/changes";
+import {
+  type ChangedField,
+  collectChanges,
+  type ValuePair,
+} from "../changes/logic/changes";
 import type { EditorBase, EditorValues } from "../logic/flat-content";
 import type { SavedValues } from "./use-saved-values";
 
@@ -10,6 +14,8 @@ import type { ChangedFields, UncommittedInputStore } from "@/components/forms";
 export type ChangeTracker = ChangedFields & {
   /** 変えたフィールドを返す。 */
   readonly getChanges: () => readonly ChangedField[];
+  /** 比べている、保存した値と今の値を返す。 */
+  readonly getPair: () => ValuePair;
   /** 変えたフィールドか、確定前の入力があるかを返す。 */
   readonly hasChanges: () => boolean;
 };
@@ -43,7 +49,7 @@ const createTracker = ({
   saved,
   uncommittedInputs,
 }: Sources): ChangeTracker => {
-  let compared = { saved: saved.get(), current: saved.get() };
+  let compared: ValuePair = { saved: saved.get(), current: saved.get() };
   let changes: readonly ChangedField[] = [];
   let names: ReadonlySet<string> = new Set();
 
@@ -68,6 +74,11 @@ const createTracker = ({
 
   return {
     getChanges: read,
+    getPair: () => {
+      read();
+
+      return compared;
+    },
     hasChanges: () => uncommittedInputs.hasAny() || read().length > 0,
     isChanged: (name) => read().length > 0 && names.has(name),
     subscribe: (listener) => {

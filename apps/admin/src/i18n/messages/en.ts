@@ -42,6 +42,8 @@ export const en = {
     "The content fields come from the kind definition. Check your connection, then try again.",
   "pageModuleEditor.slug": "Slug",
   "pageModuleEditor.title": "Title",
+  "pageModuleEditor.slugPlaceholder": "Example: about",
+  "pageModuleEditor.titlePlaceholder": "Example: About this site",
   "pageModuleEditor.collection.action": "{{action}} ({{target}})",
   "pageModuleEditor.collection.choose": "Choose an article list",
   "pageModuleEditor.collection.replace": "Replace",
@@ -111,7 +113,6 @@ export const en = {
     "Choose a kind, then enter the slug, title, and content.",
   "pageModuleEditor.info": "Page module information",
   "pageModuleEditor.kind": "Kind",
-  "pageModuleEditor.kindOrigin": "Source",
   "pageModuleEditor.kindUpdatedAt": "Definition updated",
   "pageModuleEditor.publishedAt": "Published",
   "pageModuleEditor.updatedAt": "Last updated",
@@ -125,6 +126,8 @@ export const en = {
   "pageModuleEditor.changedFields": "Changed fields",
   "pageModuleEditor.changedCount": "{{count}}",
   "pageModuleEditor.reset": "Reset",
+  "pageModuleEditor.compareField": "Show changes in “{{field}}”",
+  "pageModuleEditor.fieldChanges": "Changes",
   "pageModuleEditor.resetField": "Reset “{{field}}”",
   "pageModuleEditor.resetTitle": "Reset “{{field}}”?",
   "pageModuleEditor.resetDescription":
@@ -366,6 +369,12 @@ export const en = {
   "pageModules.updated": " · {{updated}}",
   "pageModules.publish": "Publish",
   "pageModules.unpublish": "Unpublish",
+  "pageModules.publishTitle": "Publish “{{title}}”?",
+  "pageModules.publishDescription":
+    "Your site will be able to get the saved content.",
+  "pageModules.unpublishTitle": "Unpublish “{{title}}”?",
+  "pageModules.unpublishDescription":
+    "Your site will no longer be able to get it.",
   "pageModules.publishDone": "“{{title}}” was published.",
   "pageModules.unpublishDone": "“{{title}}” was unpublished.",
   "pageModules.gone": "“{{title}}” no longer exists. The list was reloaded.",

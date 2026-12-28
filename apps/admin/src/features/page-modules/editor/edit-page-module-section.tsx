@@ -9,7 +9,7 @@ import {
   pageModuleQueryKey,
 } from "../queries/page-module-query";
 import { EditorLoading } from "../ui/editor/editor-loading";
-import { DeletePageModule } from "./frame/delete-page-module";
+import { DeletePageModule } from "./delete-page-module";
 import { TitledSection } from "./frame/titled-section";
 import { PageModuleEditor } from "./page-module-editor";
 

@@ -24,19 +24,19 @@ const edit = async () => {
   return findInfo();
 };
 
-test("編集の画面では、種類・区分と、公開した日時・最終更新日時・作成日時を出す", async () => {
+test("編集の画面では、見出しの下に種類を、情報の欄に公開した日時・最終更新日時・作成日時を出す", async () => {
   const info = await edit();
 
   expect(info.getAllByRole("term").map((term) => term.textContent)).toEqual([
-    "種類",
-    "区分",
     "定義の最終更新",
     "公開した日時",
     "最終更新日時",
     "作成日時",
   ]);
-  expect(info.getByText("カスタム")).toBeDefined();
-  expect(info.queryByRole("button", { name: "選び直す" })).toBeNull();
+  expect(screen.getByText("種類").parentElement?.textContent).toBe(
+    "種類" + kind.label,
+  );
+  expect(screen.queryByRole("button", { name: "選び直す" })).toBeNull();
 });
 
 test("作成の画面では日時を出さず、公開できず、種類を選び直せる", async () => {
@@ -48,16 +48,13 @@ test("作成の画面では日時を出さず、公開できず、種類を選�
   const info = await findInfo();
 
   expect(info.getAllByRole("term").map((term) => term.textContent)).toEqual([
-    "種類",
-    "区分",
     "定義の最終更新",
   ]);
-  expect(info.getByText("プリセット")).toBeDefined();
   expect(
     info.getByRole("button", { name: "公開する" }).hasAttribute("disabled"),
   ).toBe(true);
 
-  await userEvent.click(info.getByRole("button", { name: "選び直す" }));
+  await userEvent.click(screen.getByRole("button", { name: "選び直す" }));
   await waitFor(() => {
     expect(history.location.search).toBe("");
   });

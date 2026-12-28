@@ -10,6 +10,7 @@ import {
   createPageModuleRoutes,
   type FakePageModuleState,
 } from "@/testing/fake-routes/create-page-module-routes";
+import { confirmPublication } from "@/testing/forms/confirm-publication";
 import { renderApp } from "@/testing/render-app";
 
 afterEach(cleanup);
@@ -62,6 +63,14 @@ const chooseAction = async (title: string, action: string): Promise<void> => {
   await findCard(title);
   await userEvent.click(menuButton(title));
   await userEvent.click(await screen.findByRole("menuitem", { name: action }));
+};
+
+const changePublication = async (
+  title: string,
+  action: "公開する" | "非公開にする",
+): Promise<void> => {
+  await chooseAction(title, action);
+  await confirmPublication(action);
 };
 
 describe("PageModulesSection", () => {
@@ -288,7 +297,7 @@ describe("PageModulesSection", () => {
   test("メニューから公開と非公開を切り替え、結果を Toast で知らせる", async () => {
     const { server } = setUp();
 
-    await chooseAction("Colophon", "公開する");
+    await changePublication("Colophon", "公開する");
 
     expect((await screen.findByRole("alert")).textContent).toBe(
       "「Colophon」を公開しました。",
@@ -300,7 +309,7 @@ describe("PageModulesSection", () => {
       false,
     ]);
 
-    await chooseAction("Colophon", "非公開にする");
+    await changePublication("Colophon", "非公開にする");
 
     expect(
       await screen.findByText("「Colophon」を非公開にしました。"),
@@ -317,7 +326,7 @@ describe("PageModulesSection", () => {
       Promise.withResolvers<FakeReply<"admin/pageModules/publish">>();
 
     server.replyNext("admin/pageModules/publish", () => held.promise);
-    await chooseAction("Colophon", "公開する");
+    await changePublication("Colophon", "公開する");
 
     const button = await within(await findCard("Colophon")).findByRole(
       "button",
@@ -344,7 +353,7 @@ describe("PageModulesSection", () => {
     const [page] = server.pageModules();
 
     server.routes["admin/pageModules/delete"]({ id: page?.id ?? "" });
-    await chooseAction("About", "非公開にする");
+    await changePublication("About", "非公開にする");
 
     expect((await screen.findByRole("alert")).textContent).toBe(
       "「About」はもうありません。一覧を読み込み直しました。",
@@ -358,13 +367,13 @@ describe("PageModulesSection", () => {
     await findCard("About");
 
     server.replyNext("admin/pageModules/unpublish", () => OFFLINE);
-    await chooseAction("About", "非公開にする");
+    await changePublication("About", "非公開にする");
 
     expect((await screen.findByRole("alert")).textContent).toBe(
       "「About」の公開状態を変えられませんでした。もう一度試してください。",
     );
 
-    await chooseAction("About", "非公開にする");
+    await changePublication("About", "非公開にする");
     await screen.findByText("「About」を非公開にしました。");
 
     expect(screen.getAllByRole("alert")).toHaveLength(1);
@@ -380,7 +389,7 @@ describe("PageModulesSection", () => {
 
       return OFFLINE;
     });
-    await chooseAction("About", "非公開にする");
+    await changePublication("About", "非公開にする");
 
     expect((await screen.findByRole("alert")).textContent).toBe(
       "「About」の公開状態を変えられませんでした。もう一度試してください。",
@@ -412,7 +421,7 @@ test("メニューを開いても、公開状態の変更を送って一覧に�
       id: colophon?.id ?? "",
     });
   });
-  await chooseAction("Colophon", "公開する");
+  await changePublication("Colophon", "公開する");
   await screen.findByRole("progressbar", { name: "処理中" });
   expect(rendersOf(["About", "連絡先"])).toBe(before);
 

@@ -61,7 +61,7 @@ const confirm = async (field: string, answer: string) => {
 
 const listed = () =>
   within(screen.getByRole("region", { name: "変更したフィールド" }))
-    .getAllByRole("button", { name: /^(?!.*をリセット$)/v })
+    .getAllByRole("button", { name: /^(?!.*(?:をリセット|を見る)$)/v })
     .map(({ textContent }) => textContent);
 
 test("変えたフィールドを画面の順に並べ、無くなれば一覧ごと消す", async () => {
@@ -125,6 +125,28 @@ test("リセットは、確かめてから選んだフィールドだけを保�
   expect(input("リード文").value).toBe("はじめに");
   expect(input("タイトル").value).toBe("紹介!");
   expect(listed()).toEqual(["タイトル"]);
+});
+
+test("変更内容のボタンは、選んだフィールドだけの前後の違いを見せる", async () => {
+  await edit();
+  await userEvent.type(input("リード文"), "!");
+  await userEvent.type(input("タイトル"), "!");
+  await press("「リード文」の変更内容を見る");
+
+  const dialog = await screen.findByRole("dialog", { name: "変更内容" });
+
+  expect(
+    within(dialog)
+      .getAllByRole("heading", { level: 3 })
+      .map(({ textContent }) => textContent),
+  ).toEqual(["リード文"]);
+  expect(dialog.textContent).toContain("はじめに!");
+
+  await userEvent.click(within(dialog).getByRole("button", { name: "閉じる" }));
+  await waitFor(() => {
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+  expect(input("リード文").value).toBe("はじめに!");
 });
 
 test("slug のリセットは、入力の誤りも消す", async () => {

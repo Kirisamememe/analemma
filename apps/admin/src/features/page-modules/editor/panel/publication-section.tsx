@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 
-import { usePublication } from "../../hooks/use-publication";
+import { usePublication } from "../../publication/hooks/use-publication";
+import { PublicationDialog } from "../../publication/publication-dialog";
 import type { PageModuleSummary } from "../../queries/page-modules-query";
 import { PublicationControl } from "../../ui/editor/panel/publication-control";
+import { DeletePageModule } from "../delete-page-module";
 
 import { useIsSubmitting } from "@/components/forms";
 
@@ -10,18 +12,30 @@ import { useIsSubmitting } from "@/components/forms";
 type Props = {
   /** 編集するページモジュール。 */
   page: Pick<PageModuleSummary, "id" | "title" | "published">;
+  /** 削除できたときに呼ぶ関数。 */
+  onDeleted: () => void;
 };
 
-/** 編集するページモジュールの公開状態と、その切り替え。 */
-export const PublicationSection = ({ page }: Props): ReactNode => {
-  const { isPending, toggle } = usePublication(page);
+/** 編集するページモジュールの公開状態と、その切り替えと削除。 */
+export const PublicationSection = ({ page, onDeleted }: Props): ReactNode => {
+  const publication = usePublication(page);
+  const isSubmitting = useIsSubmitting();
 
   return (
-    <PublicationControl
-      isDisabled={useIsSubmitting()}
-      isPending={isPending}
-      published={page.published}
-      onToggle={toggle}
-    />
+    <>
+      <PublicationControl
+        isDisabled={isSubmitting}
+        isPending={publication.isPending}
+        onToggle={publication.ask}
+        published={page.published}
+      >
+        <DeletePageModule
+          isDisabled={isSubmitting}
+          onDeleted={onDeleted}
+          page={page}
+        />
+      </PublicationControl>
+      <PublicationDialog publication={publication} title={page.title} />
+    </>
   );
 };

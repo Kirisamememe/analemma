@@ -1,8 +1,9 @@
-import { cleanup, screen, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test } from "bun:test";
 
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
+import { confirmPublication } from "@/testing/forms/confirm-publication";
 import { confirmSave } from "@/testing/forms/confirm-save";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
@@ -29,13 +30,18 @@ const setup = async () => {
 const press = (name: string) =>
   userEvent.click(screen.getByRole("button", { name }));
 
+const change = async (name: "公開する" | "非公開にする") => {
+  await press(name);
+  await confirmPublication(name);
+};
+
 test("編集の画面で公開と非公開を切り替えると、状態と日時を替え、入力の途中の値を残す", async () => {
   const { server, title, info } = await setup();
 
   expect(info.getByText("非公開")).toBeDefined();
   expect(info.getByText("—")).toBeDefined();
   await userEvent.type(title, "の続き");
-  await press("公開する");
+  await change("公開する");
 
   expect(await info.findByText("公開中")).toBeDefined();
   expect(info.queryByText("—")).toBeNull();
@@ -43,7 +49,7 @@ test("編集の画面で公開と非公開を切り替えると、状態と日�
   expect(title.value).toBe("紹介の続き");
   await screen.findByText("「紹介」を公開しました。");
 
-  await press("非公開にする");
+  await change("非公開にする");
   expect(await info.findByText("非公開")).toBeDefined();
   expect(server.pageModules()[0]?.published).toBe(false);
 });
@@ -55,11 +61,11 @@ test("公開に失敗したら、状態を変えずに知らせ、もう一度�
     error: "INTERNAL_SERVER_ERROR",
     defined: false,
   }));
-  await press("公開する");
+  await change("公開する");
   await screen.findByText(/「紹介」の公開状態を変えられませんでした/v);
   expect(info.getByText("非公開")).toBeDefined();
 
-  await press("公開する");
+  await change("公開する");
   expect(await info.findByText("公開中")).toBeDefined();
 });
 
@@ -75,7 +81,7 @@ test("公開を送っている間に保存しても、公開の応答を待っ�
     return publish({ id });
   });
   await userEvent.type(title, "の続き");
-  await press("公開する");
+  await change("公開する");
   await press("保存");
   await confirmSave();
   expect(server.pageModules()[0]?.title).toBe("紹介");
@@ -87,4 +93,28 @@ test("公開を送っている間に保存しても、公開の応答を待っ�
     published: true,
   });
   expect(info.getByText("公開中")).toBeDefined();
+});
+
+test("公開と非公開は、何が起きるかを見せて確かめ、キャンセルでは変えない", async () => {
+  const { server, info } = await setup();
+
+  await press("公開する");
+
+  const dialog = await screen.findByRole("dialog", {
+    name: "「紹介」を公開しますか？",
+  });
+
+  expect(
+    within(dialog).getByText(
+      "保存してある内容を、公開サイトから取得できるようになります。",
+    ),
+  ).toBeDefined();
+  await userEvent.click(
+    within(dialog).getByRole("button", { name: "キャンセル" }),
+  );
+  await waitFor(() => {
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+  expect(info.getByText("非公開")).toBeDefined();
+  expect(server.pageModules()[0]?.published).toBe(false);
 });
