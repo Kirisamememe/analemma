@@ -69,7 +69,9 @@ export const useEditorForm = ({
     }),
     onSuccess: async ({ values, result }) => {
       if (result._tag === "Succeeded") {
-        saved.replace(values);
+        const { title } = result.data; // server が前後の空白を除いた値
+
+        saved.replace({ ...values, title });
         toast.show({
           tone: "success",
           message: t(
@@ -80,6 +82,8 @@ export const useEditorForm = ({
         });
 
         if (root.current !== null) {
+          if (title !== values.title) form.setFieldValue("title", title);
+
           onSaved(result.data);
 
           if (page !== undefined) {
