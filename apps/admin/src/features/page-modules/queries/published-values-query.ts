@@ -13,9 +13,18 @@ export const PUBLISHED_VALUES_QUERY_KEY = [
   "publishedValues",
 ] as const;
 
-/** 中身が指すものごとの、公開サイトが受け取る値の、query のキー。 */
-export const publishedValuesQueryKey = (references: ContentReferences) =>
-  [...PUBLISHED_VALUES_QUERY_KEY, references] as const;
+/** 中身が指すものごとの、公開サイトが受け取る値の、query のキー(ID の順は問わない)。 */
+export const publishedValuesQueryKey = ({
+  imageIds,
+  collectionTagIds,
+}: ContentReferences) =>
+  [
+    ...PUBLISHED_VALUES_QUERY_KEY,
+    {
+      imageIds: imageIds.toSorted(),
+      collectionTagIds: collectionTagIds.toSorted(),
+    },
+  ] as const;
 
 /** 中身が指す画像と記事を、公開サイトが受け取る値で読む。 */
 export const loadPublishedValues = (

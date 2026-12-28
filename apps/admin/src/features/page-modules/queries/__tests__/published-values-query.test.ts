@@ -31,3 +31,14 @@ test("指す画像かタグが違えば、キーを分けること", () => {
     publishedValuesQueryKey({ ...references, imageIds: [] }),
   );
 });
+
+test("並べ替えで ID の順だけが変わっても、同じキーにして読み直さないこと", () => {
+  const ids = [IMAGE, TAG];
+  const reversed = ids.toReversed();
+
+  expect(
+    publishedValuesQueryKey({ imageIds: ids, collectionTagIds: ids }),
+  ).toEqual(
+    publishedValuesQueryKey({ imageIds: reversed, collectionTagIds: reversed }),
+  );
+});
