@@ -1,0 +1,88 @@
+import { cleanup, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, expect, test } from "bun:test";
+
+import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
+import { kind, page } from "@/testing/page-module-samples";
+import { renderApp } from "@/testing/render-app";
+
+afterEach(cleanup);
+
+const setup = async () => {
+  const server = createPageModuleRoutes({ kinds: [kind], pageModules: [page] });
+  const path = "/page-modules/" + String(server.pageModules()[0]?.id);
+
+  renderApp({ path, routes: server.routes });
+
+  const title = await screen.findByRole<HTMLInputElement>("textbox", {
+    name: "タイトル",
+  });
+
+  const info = within(
+    screen.getByRole("region", { name: "ページモジュールの情報" }),
+  );
+
+  return { server, title, info };
+};
+
+const press = (name: string) =>
+  userEvent.click(screen.getByRole("button", { name }));
+
+test("編集の画面で公開と非公開を切り替えると、状態と日時を替え、入力の途中の値を残す", async () => {
+  const { server, title, info } = await setup();
+
+  expect(info.getByText("非公開")).toBeDefined();
+  expect(info.getByText("—")).toBeDefined();
+  await userEvent.type(title, "の続き");
+  await press("公開する");
+
+  expect(await info.findByText("公開中")).toBeDefined();
+  expect(info.queryByText("—")).toBeNull();
+  expect(server.pageModules()[0]?.published).toBe(true);
+  expect(title.value).toBe("紹介の続き");
+  await screen.findByText("「紹介」を公開しました。");
+
+  await press("非公開にする");
+  expect(await info.findByText("非公開")).toBeDefined();
+  expect(server.pageModules()[0]?.published).toBe(false);
+});
+
+test("公開に失敗したら、状態を変えずに知らせ、もう一度押せる", async () => {
+  const { server, info } = await setup();
+
+  server.replyNext("admin/pageModules/publish", () => ({
+    error: "INTERNAL_SERVER_ERROR",
+    defined: false,
+  }));
+  await press("公開する");
+  await screen.findByText(/「紹介」の公開状態を変えられませんでした/v);
+  expect(info.getByText("非公開")).toBeDefined();
+
+  await press("公開する");
+  expect(await info.findByText("公開中")).toBeDefined();
+});
+
+test("公開を送っている間に保存しても、公開の応答を待ってから送り、公開中のままにする", async () => {
+  const { server, title, info } = await setup();
+  const publish = server.routes["admin/pageModules/publish"];
+  const held = Promise.withResolvers<undefined>();
+  const id = String(server.pageModules()[0]?.id);
+
+  server.replyNext("admin/pageModules/publish", async () => {
+    await held.promise;
+
+    return publish({ id });
+  });
+  await userEvent.type(title, "の続き");
+  await press("公開する");
+  await press("保存");
+  expect(server.pageModules()[0]?.title).toBe("紹介");
+
+  held.resolve(undefined);
+  await screen.findByText("ページモジュールを更新しました。");
+  expect(server.pageModules()[0]).toMatchObject({
+    title: "紹介の続き",
+    published: true,
+  });
+  expect(info.getByText("公開中")).toBeDefined();
+});

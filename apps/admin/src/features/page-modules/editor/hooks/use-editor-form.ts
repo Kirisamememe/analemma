@@ -10,6 +10,7 @@ import { hasUnsavedChanges, toSaveSnapshot } from "../logic/save-input";
 import type { PageModuleEditorProps } from "../page-module-editor-props";
 import {
   pageModuleQueryKey,
+  pageModuleScope,
   type LoadedPageModule,
 } from "../queries/page-module-query";
 import { savePageModule } from "../queries/save-page-module";
@@ -52,6 +53,7 @@ export const useEditorForm = ({
   const uncommittedInputs = useUncommittedInputStore();
 
   const saving = useApiMutation({
+    scope: pageModuleScope(page?.id ?? "new"),
     send: async (values: EditorValues) => ({
       values,
       result: await savePageModule(api, {

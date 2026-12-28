@@ -109,6 +109,14 @@ export const en = {
   "pageModuleEditor.unboundIssue": "{{path}}: {{message}}",
   "pageModuleEditor.newDescription":
     "Choose a kind, then enter the slug, title, and content.",
+  "pageModuleEditor.info": "Page module information",
+  "pageModuleEditor.kind": "Kind",
+  "pageModuleEditor.kindOrigin": "Source",
+  "pageModuleEditor.kindUpdatedAt": "Definition updated",
+  "pageModuleEditor.publishedAt": "Published",
+  "pageModuleEditor.updatedAt": "Last updated",
+  "pageModuleEditor.createdAt": "Created",
+  "pageModuleEditor.chooseAgainShort": "Change",
   "pageModuleEditor.metadata": "Metadata",
   "pageModuleEditor.kindFields": "{{kind}} fields",
   "pageModuleEditor.kindOf": "Kind: {{kind}}",
@@ -329,6 +337,7 @@ export const en = {
   "pageModules.emptyTitle": "No page modules yet",
   "pageModules.emptyDescription":
     "Page modules you create will be listed here.",
+  "pageModules.published": "Published",
   "pageModules.unpublished": "Unpublished",
   "pageModules.updated": " · {{updated}}",
   "pageModules.publish": "Publish",

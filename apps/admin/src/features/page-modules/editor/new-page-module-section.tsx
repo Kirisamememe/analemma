@@ -86,6 +86,7 @@ export const NewPageModuleSection = ({
         kind={kind.kind}
         manageTagsHref={manageTagsHref}
         picked={picked}
+        onChooseAgain={onChooseAgain}
         onSaved={onSaved}
       />
     </>

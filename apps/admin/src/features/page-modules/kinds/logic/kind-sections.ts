@@ -15,12 +15,15 @@ export type KindSections<Kind extends Named> = {
   readonly customs: readonly Kind[];
 };
 
+/** CMS に組み込んだ種類か。 */
+export const isPresetKind = (name: string): boolean => PRESET_NAMES.has(name);
+
 /** 種類を、プリセットと公開サイトが定義したものに分ける。 */
 export const splitKinds = <Kind extends Named>(
   kinds: readonly Kind[],
 ): KindSections<Kind> => ({
-  presets: kinds.filter(({ name }) => PRESET_NAMES.has(name)),
-  customs: kinds.filter(({ name }) => !PRESET_NAMES.has(name)),
+  presets: kinds.filter(({ name }) => isPresetKind(name)),
+  customs: kinds.filter(({ name }) => !isPresetKind(name)),
 });
 
 /** ページモジュールの件数を、種類の名前ごとに数える。 */
