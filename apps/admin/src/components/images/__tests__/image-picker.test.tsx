@@ -12,7 +12,7 @@ afterEach(cleanup);
 
 const server = createImageRoutes([
   { title: "湖" },
-  { title: "海", published: false },
+  { title: "海" },
   { title: "山" },
 ]);
 
@@ -30,10 +30,34 @@ test("1枚を選ぶ場合は選び直した画像だけを確定する", async (
     await setup(),
   );
   await userEvent.click(await screen.findByRole("radio", { name: /湖/v }));
-  await userEvent.click(screen.getByRole("radio", { name: /海.*非公開/v }));
+  await userEvent.click(screen.getByRole("radio", { name: /海/v }));
   expect(screen.getByRole("status").textContent).toBe("海");
   await userEvent.click(screen.getByRole("button", { name: "選択を確定" }));
   expect(confirm).toHaveBeenCalledWith(server.images()[1]);
+});
+
+test("選んであった非公開の画像は、一覧に無くても選択中のまま残し、そのまま確定できる", async () => {
+  const library = createImageRoutes([
+    { title: "湖" },
+    { title: "海", published: false },
+  ]);
+
+  const [, saved] = library.images();
+  const confirm = mock((_value: unknown): void => undefined);
+  render(
+    <ImagePicker
+      initialImage={saved}
+      mode="single"
+      onClose={() => undefined}
+      onConfirm={confirm}
+    />,
+    await setup(library),
+  );
+  await screen.findByRole("radio", { name: /湖/v, checked: false });
+  expect(screen.queryByRole("radio", { name: /海/v })).toBeNull();
+  expect(screen.getByRole("status").textContent).toBe("海");
+  await userEvent.click(screen.getByRole("button", { name: "選択を確定" }));
+  expect(confirm).toHaveBeenCalledWith(saved);
 });
 
 test("続きを読んでも、先に選んだ画像を保つ", async () => {

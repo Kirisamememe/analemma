@@ -10,13 +10,21 @@ import type { ApiInputs, ApiOutputs } from "@/api/api-types";
 import {
   matchesImageFilter,
   matchesImageTags,
-  isInScope,
   filterStatus,
 } from "@/components/images/logic/image-pages";
 
 type ImageInputs = ApiInputs["admin"]["images"];
 type Options = ImageInputs["counts"];
 type Anchor = Pick<FakeImage, "id" | "takenAt">;
+
+/** 読むか数える範囲に入る画像だけを返す。 */
+export const imagesInScope = (
+  images: readonly FakeImage[],
+  { publishedOnly = false }: Pick<Options, "publishedOnly"> = {},
+): readonly FakeImage[] =>
+  publishedOnly
+    ? images.filter(({ status }) => status === "published")
+    : images;
 
 const compareTakenAt = (a: string | null, b: string | null): number => {
   if (a === b) return 0;
@@ -36,11 +44,8 @@ const compare =
   };
 
 const ordered = (images: readonly FakeImage[], options: ImageInputs["list"]) =>
-  images
-    .filter(
-      (image) =>
-        isInScope(image, options) && matchesImageFilter(image, options),
-    )
+  imagesInScope(images, options)
+    .filter((image) => matchesImageFilter(image, options))
     .toSorted((a, b) => compare(options.order)(a, b));
 
 /** タグ・状態・並び順と cursor に対応する作り物の一覧。 */
@@ -94,7 +99,7 @@ export const imageCounts = (
   library: readonly FakeImage[],
   options: Options,
 ): ApiOutputs["admin"]["images"]["counts"] => {
-  const images = library.filter((image) => isInScope(image, options));
+  const images = imagesInScope(library, options);
 
   const counts = { published: 0, unpublished: 0, processing: 0, failed: 0 };
 

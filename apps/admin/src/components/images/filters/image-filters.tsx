@@ -153,7 +153,7 @@ export const ImageFilters = ({
 
   const conditions = (
     <FilterConditions
-      excludesUnpublished={scope.excludesUnpublished}
+      publishedOnly={scope.publishedOnly}
       multiple={multiple}
       match={options.match}
       matchCounts={matchCounts}

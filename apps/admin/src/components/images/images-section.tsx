@@ -10,9 +10,7 @@ import { GalleryImage } from "./list/gallery-image";
 import type { GalleryOptions } from "./list/gallery-options";
 import { MoreImages } from "./list/more-images";
 import {
-  isInScope,
   matchesStatus,
-  pagesInScope,
   previewImagesPage,
   uniqueImagePages,
 } from "./logic/image-pages";
@@ -35,24 +33,13 @@ import {
   loadImagesPage,
 } from "@/queries/images-query";
 
-/** 一覧が空のときの案内。 */
-export type EmptyMessage = {
-  /** 見出し。 */
-  readonly title: string;
-  /** 補足。 */
-  readonly description: string;
-};
-
 const WHOLE_LIBRARY: ImageScope = {};
+const CHOOSABLE: ImageScope = { publishedOnly: true };
 
 /** 画像の一覧に渡す値。 */
 type Props = GalleryOptions & {
   /** 一覧を絞り込む条件と並び順。 */
   options?: ImageListOptions;
-  /** 一覧の対象にする画像の範囲。 */
-  scope?: ImageScope;
-  /** 絞り込んでいない一覧が空のときの案内。 */
-  emptyMessage?: EmptyMessage | undefined;
   /** 一覧の上に置く絞り込みの帯の操作。 */
   filter?: ImageFilterActions | undefined;
   /** 帯と一覧を囲む要素の参照。 */
@@ -66,8 +53,6 @@ const QUERY_KEYS = [...IMAGE_LIST_KEYS, IMAGE_PICKER_KEY];
 /** 絞り込みの帯と、画像の一覧と、続きを読む操作。 */
 export const ImagesSection = ({
   options,
-  scope = WHOLE_LIBRARY,
-  emptyMessage,
   filter,
   rootRef,
   imageHref,
@@ -76,17 +61,17 @@ export const ImagesSection = ({
 }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
+  const isPicker = renderChoice !== undefined;
+  const scope = isPicker ? CHOOSABLE : WHOLE_LIBRARY;
 
   const query = useApiInfiniteQuery({
-    key:
-      renderChoice === undefined
-        ? imagesListKey(options ?? {})
-        : imagePickerKey(options ?? {}, scope),
+    key: isPicker
+      ? imagePickerKey(options ?? {})
+      : imagesListKey(options ?? {}),
     load: (cursor) => loadImagesPage(api, { ...options, ...scope, cursor }),
     preview: {
       group: options?.order ?? "uploaded",
-      firstPage: (pages) =>
-        previewImagesPage(pagesInScope(pages, scope), options ?? {}),
+      firstPage: (pages) => previewImagesPage(pages, options ?? {}),
     },
     next: ({ nextCursor }) => nextCursor ?? undefined,
   });
@@ -130,10 +115,7 @@ export const ImagesSection = ({
 
   const tiles = pages.flatMap(({ images }) =>
     images
-      .filter(
-        (image) =>
-          isInScope(image, scope) && matchesStatus(image, options?.statuses),
-      )
+      .filter((image) => matchesStatus(image, options?.statuses))
       .map((image) => (
         <GalleryImage
           key={image.id}
@@ -152,10 +134,15 @@ export const ImagesSection = ({
       ? filter.onClear
       : undefined;
 
-  const empties = emptyMessage ?? {
-    title: t("images.emptyTitle"),
-    description: t("images.emptyDescription"),
-  };
+  const empties = isPicker
+    ? {
+        title: t("imagePicker.emptyTitle"),
+        description: t("imagePicker.emptyDescription"),
+      }
+    : {
+        title: t("images.emptyTitle"),
+        description: t("images.emptyDescription"),
+      };
 
   const content = empty ? (
     <EmptyState

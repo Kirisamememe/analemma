@@ -1,11 +1,4 @@
-import {
-  act,
-  cleanup,
-  render,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, spyOn, test } from "bun:test";
 import { Profiler } from "react";
@@ -118,16 +111,11 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
   const wave = await screen.findByRole("checkbox", { name: /波/v });
   await screen.findByRole("button", { name: "月" });
 
-  const conditions = await screen.findByRole("button", {
-    name: /^絞り込みの条件.*公開中/v,
-  });
-
   commits.length = 0;
   dialog.mockClear();
   filterBar.mockClear();
   chip.mockClear();
   group.mockClear();
-  filterPopover.mockClear();
 
   await user.click(wave);
   expect(screen.getByRole("status").textContent).toBe("選択中の画像 1 枚");
@@ -136,7 +124,6 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
   expect(filterBar).not.toHaveBeenCalled();
   expect(chip).not.toHaveBeenCalled();
   expect(group).not.toHaveBeenCalled();
-  expect(filterPopover).not.toHaveBeenCalled();
 
   gallery.mockClear();
   tiles.mockClear();
@@ -152,9 +139,7 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
 
   await user.click(screen.getByRole("button", { name: "海" }));
   await screen.findByRole("button", { name: "海", pressed: true });
-  await waitFor(() => {
-    expect(conditions.textContent).toBe("絞り込みの条件公開中 2");
-  });
+  await screen.findByRole("list", { name: "画像", busy: false });
 
   expect(dialog).not.toHaveBeenCalled();
   expect(status).not.toHaveBeenCalled();
@@ -168,7 +153,6 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
   status.mockClear();
   footerActions.mockClear();
   chip.mockClear();
-  filterPopover.mockClear();
 
   await user.click(screen.getByRole("radio", { name: "撮影日時順" }));
   await screen.findByRole("radio", { name: "撮影日時順", checked: true });
@@ -177,48 +161,25 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
   expect(status).not.toHaveBeenCalled();
   expect(footerActions).not.toHaveBeenCalled();
   expect(chip).not.toHaveBeenCalled();
-  expect(filterPopover).not.toHaveBeenCalled();
 
   await user.click(screen.getByRole("button", { name: "空" }));
-  await waitFor(() => {
-    expect(conditions.textContent).toBe(
-      "絞り込みの条件公開中 2いずれかのタグを含む",
-    );
-  });
-  await user.click(conditions);
 
-  const popover = await screen.findByRole("dialog", {
-    name: "絞り込みの条件",
+  const conditions = await screen.findByRole("button", {
+    name: /^絞り込みの条件.*いずれかのタグを含む$/v,
   });
 
-  const published = await within(popover).findByRole("checkbox", {
-    name: "公開中 2枚",
-  });
-
-  dialog.mockClear();
-  status.mockClear();
-  footerActions.mockClear();
-
-  await user.click(published);
-  await within(popover).findByRole("checkbox", {
-    name: "公開中 2枚",
-    checked: true,
-  });
-  expect(dialog).not.toHaveBeenCalled();
-  expect(status).not.toHaveBeenCalled();
-  expect(footerActions).not.toHaveBeenCalled();
-  await user.keyboard("{Escape}");
+  await screen.findByRole("list", { name: "画像", busy: false });
   filterPopover.mockClear();
   await user.click(screen.getByRole("radio", { name: "アップロード順" }));
   await screen.findByRole("radio", { name: "アップロード順", checked: true });
   expect(filterPopover).not.toHaveBeenCalled();
   await user.click(conditions);
 
-  const reopened = await screen.findByRole("dialog", {
+  const popover = await screen.findByRole("dialog", {
     name: "絞り込みの条件",
   });
 
-  const matchAll = await within(reopened).findByRole("radio", {
+  const matchAll = await within(popover).findByRole("radio", {
     name: "すべて含む 1枚",
   });
 
@@ -227,7 +188,7 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
   footerActions.mockClear();
 
   await user.click(matchAll);
-  await within(reopened).findByRole("radio", {
+  await within(popover).findByRole("radio", {
     name: "すべて含む 1枚",
     checked: true,
   });

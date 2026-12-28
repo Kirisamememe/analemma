@@ -9,9 +9,9 @@ export type Tag = ApiOutputs["admin"]["tags"]["list"]["tags"][number];
 export type AttachedTag = Pick<Tag, "id" | "name">;
 
 /** タグの一覧の query キー。 */
-export const tagsQueryKey = ({ excludesUnpublished }: ImageScope = {}) =>
-  excludesUnpublished === true
-    ? (["admin", "tags", "list", { excludesUnpublished }] as const)
+export const tagsQueryKey = ({ publishedOnly }: ImageScope = {}) =>
+  publishedOnly === true
+    ? (["admin", "tags", "list", { publishedOnly }] as const)
     : (["admin", "tags", "list"] as const);
 
 /** タグの一覧と、各タグに属する画像の枚数を読む。 */

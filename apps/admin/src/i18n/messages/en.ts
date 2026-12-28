@@ -406,6 +406,8 @@ export const en = {
   "imagePicker.selected": "Images selected: {{count}}",
   "imagePicker.confirm": "Confirm selection",
   "imagePicker.included": "Already added",
+  "imagePicker.emptyTitle": "No images to choose",
+  "imagePicker.emptyDescription": "Only published images can be chosen.",
   "tagEditor.label": "Tags",
   "tagEditor.add": "Add a tag",
   "imageTagEditor.title": "Tags for this image",
@@ -721,9 +723,6 @@ export const en = {
   "articles.bodyImage.loading": "Loading the image",
   "articles.bodyImage.converting": "Converting the image",
   "articles.bodyImage.failed": "The image could not be converted",
-  "articles.editor.image.emptyTitle": "No images to insert",
-  "articles.editor.image.emptyDescription":
-    "Unpublished images can be chosen after you publish them.",
   "articles.editor.image.title": "Insert image",
   "articles.editor.image.caption": "Caption",
   "articles.editor.image.captionHint":

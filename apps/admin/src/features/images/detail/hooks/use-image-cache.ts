@@ -15,7 +15,6 @@ import {
   IMAGES_QUERY_KEY,
   updateImagePage,
 } from "@/queries/images-query";
-import { tagsQueryKey } from "@/queries/tags-query";
 
 /** 画像を変えた応答を、画像を見る画面と一覧のキャッシュに当てる関数を返す。 */
 export const useImageCache = () => {
@@ -46,7 +45,6 @@ export const useImageCache = () => {
         await Promise.all([
           refresh(FILTERED_IMAGES_KEY, "active"),
           refresh(IMAGE_NEIGHBORS_QUERY_KEY, "active"),
-          refresh(tagsQueryKey({ excludesUnpublished: true }), "active"),
         ]);
       }
     },

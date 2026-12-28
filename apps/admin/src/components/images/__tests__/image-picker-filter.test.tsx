@@ -213,100 +213,70 @@ test("同じ並び順でタグを絞る間は該当する画像を仮表示し�
   expect(horizonRenders()).toBe(before);
 });
 
-test("Dialog で変換失敗の両方の理由に絞り込み、一覧の URL を変えずに解除できる", async () => {
-  const server = createImageRoutes([
-    { title: "港" },
-    { title: "山", status: "unreadable" },
-    { title: "川", status: "interrupted" },
-  ]);
-
-  const { app, wrapper } = await setup(server.routes);
-  const user = userEvent.setup();
-  render(<ImagePicker mode="single" onClose={noop} onConfirm={noop} />, {
-    wrapper,
-  });
-  const all = await screen.findByRole("button", { name: "すべて" });
-  const opener = screen.getByRole("button", { name: /^絞り込みの条件/v });
-  await user.click(opener);
-  await user.click(
-    await screen.findByRole("checkbox", { name: "変換失敗 2枚" }),
-  );
-  await user.keyboard("{Escape}");
-  const list = await screen.findByRole("list", { name: "画像", busy: false });
-  expect(within(list).getAllByRole("radio")).toHaveLength(2);
-  expect(within(list).queryByRole("radio", { name: /港/v })).toBeNull();
-  expect(app.history.location.search).toBe("");
-  await user.click(opener);
-  await user.click(
-    await screen.findByRole("button", { name: "絞り込みを解除" }),
-  );
-  await screen.findByRole("radio", { name: /港/v });
-  expect(document.activeElement).toBe(all);
-});
-
-test("非公開を除く Dialog では、一覧・枚数・タグ・状態の候補のどれにも非公開の画像を出さない", async () => {
+test("公開中の画像だけを並べ、枚数とタグごとの枚数もそれに合わせ、状態の絞り込みは出さない", async () => {
   const server = createImageRoutes({
     tags: [sea, moon],
     images: [
       { title: "水平線", tags: [sea] },
       { title: "波", tags: [sea], published: false },
-      { title: "月夜", tags: [moon], published: false },
-      { title: "変換中の空", status: "processing" },
+      { title: "月夜", tags: [moon], status: "unreadable" },
+      { title: "空", tags: [sea], status: "processing" },
+      { title: "霧", status: "interrupted" },
     ],
   });
 
   const { wrapper } = await setup(server.routes);
   const user = userEvent.setup();
 
-  render(
-    <ImagePicker
-      scope={{ excludesUnpublished: true }}
-      mode="single"
-      onClose={noop}
-      onConfirm={noop}
-    />,
-    { wrapper },
-  );
+  render(<ImagePicker mode="single" onClose={noop} onConfirm={noop} />, {
+    wrapper,
+  });
 
-  await screen.findByRole("button", { name: "すべて", description: "2枚" });
+  await screen.findByRole("button", { name: "すべて", description: "1枚" });
 
-  expect(screen.queryAllByRole("radio", { name: /波|月夜/v }).length).toBe(0);
-  expect(screen.getByRole("radio", { name: /水平線/v })).toBeDefined();
-  expect(screen.getByRole("radio", { name: /変換中の空/v })).toBeDefined();
   expect(
     screen.getByRole("button", { name: "海", description: "1枚" }),
   ).toBeDefined();
-  expect(screen.queryAllByRole("button", { name: "月" }).length).toBe(0);
+  expect(screen.queryByRole("button", { name: "月" })).toBeNull();
 
-  await user.click(screen.getByRole("button", { name: /^絞り込みの条件/v }));
+  const list = screen.getByRole("list", { name: "画像" });
+  expect(within(list).getAllByRole("radio")).toHaveLength(1);
+  expect(within(list).getByRole("radio", { name: /水平線/v })).toBeDefined();
 
-  const conditions = await screen.findByRole("dialog", {
-    name: "絞り込みの条件",
-  });
-
-  expect(
-    within(conditions).getByRole("checkbox", { name: /公開中/v }),
-  ).toBeDefined();
-  expect(
-    within(conditions).queryAllByRole("checkbox", { name: /非公開/v }).length,
-  ).toBe(0);
+  await user.click(screen.getByRole("button", { name: "海" }));
+  await screen.findByRole("list", { name: "画像", busy: false });
+  expect(screen.queryByRole("button", { name: /^絞り込みの条件/v })).toBeNull();
 });
 
-test("非公開を除くと選べる画像が無いとき、呼び出し元の案内を出す", async () => {
+test("開いた後に変換を終えた画像は、次に開いたときに、一覧にも枚数にも出る", async () => {
+  const server = createImageRoutes([
+    { title: "港" },
+    { title: "空", status: "processing" },
+  ]);
+
+  const { wrapper } = await setup(server.routes);
+  const picker = <ImagePicker mode="single" onClose={noop} onConfirm={noop} />;
+  const { unmount } = render(picker, { wrapper });
+  await screen.findByRole("button", { name: "すべて", description: "1枚" });
+  expect(screen.queryByRole("radio", { name: /空/v })).toBeNull();
+  unmount();
+
+  server.convert(server.images()[1]?.id ?? "", { status: "published" });
+  render(picker, { wrapper });
+
+  await screen.findByRole("radio", { name: /空/v });
+  await screen.findByRole("button", { name: "すべて", description: "2枚" });
+});
+
+test("公開中の画像が1枚も無ければ、選べるのは公開中の画像だけだと伝える", async () => {
   const server = createImageRoutes([{ title: "波", published: false }]);
   const { wrapper } = await setup(server.routes);
 
-  render(
-    <ImagePicker
-      scope={{ excludesUnpublished: true }}
-      emptyMessage={{ title: "選べません", description: "公開してください" }}
-      mode="single"
-      onClose={noop}
-      onConfirm={noop}
-    />,
-    { wrapper },
-  );
+  render(<ImagePicker mode="single" onClose={noop} onConfirm={noop} />, {
+    wrapper,
+  });
 
-  expect(await screen.findByText("選べません")).toBeDefined();
-  expect(screen.getByText("公開してください")).toBeDefined();
+  expect(
+    await screen.findByText("選べるのは、公開中の画像だけです"),
+  ).toBeDefined();
 });

@@ -222,6 +222,11 @@ test("非公開と削除済みの画像を保って保存でき、取り替え�
   const second = within(screen.getByRole("group", { name: "行 2" }));
   await first.findByText("非公開");
   await second.findByText("画像がありません");
+  await userEvent.click(button("差し替える（行 1 / 肖像）"));
+  await screen.findByRole("radio", { name: /夕暮れの稜線/v });
+  expect(screen.queryByRole("radio", { name: /港の灯り/v })).toBeNull(); // 使っている非公開の画像も、候補には出ない
+  await userEvent.click(button("キャンセル"));
+  expect(first.getByText("非公開")).toBeDefined();
   await changeTitle();
   await pressSave();
   await screen.findByText("ページモジュールを更新しました。");

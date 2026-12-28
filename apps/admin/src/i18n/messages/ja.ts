@@ -411,6 +411,8 @@ export const ja = {
   "imagePicker.selected": "選択中の画像 {{count}} 枚",
   "imagePicker.confirm": "選択を確定",
   "imagePicker.included": "追加済み",
+  "imagePicker.emptyTitle": "選べる画像がありません",
+  "imagePicker.emptyDescription": "選べるのは、公開中の画像だけです",
   "tagEditor.label": "タグ",
   "tagEditor.add": "タグを付ける",
   "imageTagEditor.title": "画像に付けるタグ",
@@ -726,9 +728,6 @@ export const ja = {
   "articles.bodyImage.loading": "画像を読み込んでいます",
   "articles.bodyImage.converting": "画像を変換しています",
   "articles.bodyImage.failed": "画像を変換できませんでした",
-  "articles.editor.image.emptyTitle": "差し込める画像がありません",
-  "articles.editor.image.emptyDescription":
-    "非公開の画像は、公開すると選べます",
   "articles.editor.image.title": "画像の挿入",
   "articles.editor.image.caption": "キャプション",
   "articles.editor.image.captionHint": "空のままなら、キャプションを付けません",
