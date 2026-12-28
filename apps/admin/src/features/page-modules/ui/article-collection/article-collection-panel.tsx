@@ -4,6 +4,7 @@ import { HStack, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import { Button } from "@analemma/ui/primitives/button";
 import {
+  ChangedBadge,
   Fieldset,
   Legend,
   NecessityBadge,
@@ -46,6 +47,8 @@ type Props = {
   required: boolean;
   /** 操作の対象を表す項目の名前。 */
   target: string;
+  /** 値を変えたことを示す文言。 */
+  changedLabel?: string | undefined;
   /** 入力エラーの文言。 */
   error: string | undefined;
   /** 項目の操作を止めるか。 */
@@ -67,6 +70,7 @@ export const ArticleCollectionPanel = ({
   label,
   required,
   target,
+  changedLabel,
   error,
   isDisabled,
   manageTagsHref,
@@ -268,6 +272,9 @@ export const ArticleCollectionPanel = ({
           <NecessityBadge isSpoken necessity={necessity}>
             {t(`ui.${necessity}`)}
           </NecessityBadge>
+          {changedLabel !== undefined && (
+            <ChangedBadge>{changedLabel}</ChangedBadge>
+          )}
         </HStack>
       </Legend>
       <VStack gap={1.5}>

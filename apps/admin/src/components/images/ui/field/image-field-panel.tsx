@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { HStack, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
 import {
+  ChangedBadge,
   Fieldset,
   Legend,
   NecessityBadge,
@@ -78,6 +79,8 @@ type Props = {
   label: string;
   /** 必須の項目か。 */
   required: boolean;
+  /** 値を変えたことを示す文言。 */
+  changedLabel?: string | undefined;
   /** 入力エラーの文言。 */
   error?: string | undefined;
   /** 入力エラーの ID。 */
@@ -98,6 +101,7 @@ type Props = {
 export const ImageFieldPanel = ({
   label,
   required,
+  changedLabel,
   error,
   errorId,
   isDisabled = false,
@@ -222,6 +226,9 @@ export const ImageFieldPanel = ({
           <NecessityBadge isSpoken necessity={necessity}>
             {t(`ui.${necessity}`)}
           </NecessityBadge>
+          {changedLabel !== undefined && (
+            <ChangedBadge>{changedLabel}</ChangedBadge>
+          )}
         </HStack>
       </Legend>
       <VStack gap={1.5}>

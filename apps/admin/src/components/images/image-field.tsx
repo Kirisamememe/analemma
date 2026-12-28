@@ -15,6 +15,8 @@ type Props = ImageFieldInput & {
   target: string;
   /** 入力エラーの文言。 */
   error?: string | undefined;
+  /** 値を変えたことを示す文言。 */
+  changedLabel?: string | undefined;
   /** 画像を選ぶ・差し替える・外す操作を止めるか。 */
   isDisabled?: boolean | undefined;
 };
@@ -37,6 +39,7 @@ export const ImageField = (props: Props): ReactNode => {
   return (
     <>
       <ImageFieldPanel
+        changedLabel={props.changedLabel}
         label={label}
         required={required}
         error={error}
