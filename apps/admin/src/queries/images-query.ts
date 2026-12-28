@@ -6,21 +6,21 @@ import type { LoadedImage } from "@/queries/image-query";
 /** 画像の一覧の、query のキー。 */
 export const IMAGES_QUERY_KEY = ["admin", "images", "list"] as const;
 
-/** 画像を選ぶ Dialog の query のキー。 */
+/** 画像を選ぶ Dialog の、query のキーの頭。 */
 export const IMAGE_PICKER_KEY = ["admin", "images", "picker"] as const;
+
+/** 画像を選ぶ Dialog の、タグの一覧の query のキー。 */
+export const IMAGE_PICKER_TAGS_KEY = [...IMAGE_PICKER_KEY, "tags"] as const;
+
+/** 画像を選ぶ Dialog の、画像の枚数の query のキーの頭。 */
+export const IMAGE_PICKER_COUNTS_KEY = [...IMAGE_PICKER_KEY, "counts"] as const;
 
 const isDefaultList = ({ tags, statuses, order }: ImageListOptions) =>
   tags === undefined && statuses === undefined && order === undefined;
 
-/** 画面が決めておく、一覧と枚数の対象にする画像の範囲。 */
-export type ImageScope = Pick<
-  ApiInputs["admin"]["images"]["list"],
-  "publishedOnly"
->;
-
-/** 絞り込みと並び順に対応する、画像を選ぶ Dialog の query のキー。 */
+/** 絞り込みと並び順に対応する、画像を選ぶ Dialog の一覧の query のキー。 */
 export const imagePickerKey = (options: ImageListOptions) =>
-  [...IMAGE_PICKER_KEY, options] as const;
+  [...IMAGE_PICKER_KEY, "list", options] as const;
 
 /** 一覧とビューアの前後移動に渡す絞り込みと並び順。 */
 export type ImageListOptions = Pick<

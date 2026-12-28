@@ -11,6 +11,7 @@ import { afterEach, expect, mock, spyOn, test } from "bun:test";
 import { ImagePicker } from "../image-picker";
 import * as tileBodies from "../ui/image-tile-body";
 
+import { IMAGE_PICKER_KEY } from "@/queries/images-query";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
@@ -266,6 +267,48 @@ test("開いた後に変換を終えた画像は、次に開いたときに、�
 
   await screen.findByRole("radio", { name: /空/v });
   await screen.findByRole("button", { name: "すべて", description: "2枚" });
+});
+
+test("前に開いたときのタグの枚数は、次に開いたときに出さない", async () => {
+  const server = createImageRoutes({
+    tags: [sea],
+    images: [
+      { title: "港", tags: [sea] },
+      { title: "波", tags: [sea], status: "processing" },
+    ],
+  });
+
+  const gate = Promise.withResolvers<undefined>();
+  let isReopened = false;
+
+  const { app, wrapper } = await setup({
+    ...server.routes,
+    "admin/tags/list": async (input) => {
+      if (isReopened) await gate.promise;
+
+      return server.routes["admin/tags/list"](input);
+    },
+  });
+
+  const picker = <ImagePicker mode="single" onClose={noop} onConfirm={noop} />;
+  const { unmount } = render(picker, { wrapper });
+  await screen.findByRole("button", { name: "海", description: "1枚" });
+  unmount();
+  await waitFor(() => {
+    expect(
+      app.queryClient.getQueriesData({ queryKey: IMAGE_PICKER_KEY }),
+    ).toEqual([]);
+  });
+
+  server.convert(server.images()[1]?.id ?? "", { status: "published" });
+  isReopened = true;
+  render(picker, { wrapper });
+
+  await screen.findByRole("radio", { name: /波/v });
+  expect(screen.queryByRole("button", { name: "海" })).toBeNull();
+
+  gate.resolve(undefined);
+  await screen.findByRole("button", { name: "海", description: "2枚" });
 });
 
 test("公開中の画像が1枚も無ければ、選べるのは公開中の画像だけだと伝える", async () => {

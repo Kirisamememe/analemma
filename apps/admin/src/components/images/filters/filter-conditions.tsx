@@ -12,7 +12,7 @@ import {
 import { ListConditions } from "@/components/list-filters/ui/list-conditions";
 import { ListOrder } from "@/components/list-filters/ui/list-order";
 import { useTranslate } from "@/i18n/use-translate";
-import type { ImageListOptions, ImageScope } from "@/queries/images-query";
+import type { ImageListOptions } from "@/queries/images-query";
 
 /** 現在の一覧の条件をもとに絞り込みと並び順を選び直す操作。 */
 export type ChangeImageFilter = (
@@ -34,7 +34,7 @@ const NO_COUNTS = {};
 
 type Props = {
   /** 公開中の画像だけの一覧か。 */
-  publishedOnly: ImageScope["publishedOnly"];
+  publishedOnly: boolean;
   /** タグを2つ以上選んでいるか。 */
   multiple: boolean;
   /** 選択中の一致条件。 */
@@ -61,7 +61,7 @@ type Props = {
 
 /** 状態別の枚数とタグの一致条件を並べたボタンと、一覧の並び順。 */
 export const FilterConditions = ({
-  publishedOnly = false,
+  publishedOnly,
   multiple,
   match,
   matchCounts,

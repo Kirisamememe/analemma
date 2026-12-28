@@ -24,10 +24,12 @@ import {
   IMAGE_COUNTS_KEY,
   loadImageCounts,
 } from "@/queries/image-counts-query";
-import type { ImageListOptions, ImageScope } from "@/queries/images-query";
+import {
+  IMAGE_PICKER_COUNTS_KEY,
+  IMAGE_PICKER_TAGS_KEY,
+  type ImageListOptions,
+} from "@/queries/images-query";
 import { tagsQueryKey, loadTags } from "@/queries/tags-query";
-
-const WHOLE_LIBRARY: ImageScope = {};
 
 /** 絞り込みの帯から、一覧の条件を選び直す操作。 */
 export type ImageFilterActions = {
@@ -42,8 +44,8 @@ export type ImageFilterActions = {
 type Props = ImageFilterActions & {
   /** 一覧に表示する条件。 */
   options: ImageListOptions;
-  /** 一覧と枚数の対象にする画像の範囲。 */
-  scope?: ImageScope;
+  /** 公開中の画像だけを選ぶ Dialog に出すか。 */
+  publishedOnly?: boolean;
   /** 絞り込む一覧の状態。 */
   list: FilteredList;
 };
@@ -51,7 +53,7 @@ type Props = ImageFilterActions & {
 /** 画像一覧のタグ、状態別の枚数と並び順を表示する。 */
 export const ImageFilters = ({
   options,
-  scope = WHOLE_LIBRARY,
+  publishedOnly = false,
   list,
   onChange,
   onClear,
@@ -61,16 +63,19 @@ export const ImageFilters = ({
   const { api } = useAppContext();
 
   const tags = useApiQuery({
-    key: tagsQueryKey(scope),
-    load: () => loadTags(api, scope),
+    key: publishedOnly ? IMAGE_PICKER_TAGS_KEY : tagsQueryKey(),
+    load: () => loadTags(api, { publishedOnly }),
   });
 
   const { tags: selectedTags, match, statuses } = options;
   const filter = { tags: selectedTags, match, statuses };
 
   const query = useApiQuery({
-    key: [...IMAGE_COUNTS_KEY, { ...filter, ...scope }],
-    load: () => loadImageCounts(api, { ...filter, ...scope }),
+    key: [
+      ...(publishedOnly ? IMAGE_PICKER_COUNTS_KEY : IMAGE_COUNTS_KEY),
+      filter,
+    ],
+    load: () => loadImageCounts(api, { ...filter, publishedOnly }),
   });
 
   const counts = query._tag === "Loaded" ? query.data : undefined;
@@ -153,7 +158,7 @@ export const ImageFilters = ({
 
   const conditions = (
     <FilterConditions
-      publishedOnly={scope.publishedOnly}
+      publishedOnly={publishedOnly}
       multiple={multiple}
       match={options.match}
       matchCounts={matchCounts}

@@ -29,12 +29,8 @@ import {
   imagePickerKey,
   imagesListKey,
   type ImageListOptions,
-  type ImageScope,
   loadImagesPage,
 } from "@/queries/images-query";
-
-const WHOLE_LIBRARY: ImageScope = {};
-const CHOOSABLE: ImageScope = { publishedOnly: true };
 
 /** 画像の一覧に渡す値。 */
 type Props = GalleryOptions & {
@@ -48,7 +44,7 @@ type Props = GalleryOptions & {
 
 const NO_OPTIONS: ImageListOptions = {};
 
-const QUERY_KEYS = [...IMAGE_LIST_KEYS, IMAGE_PICKER_KEY];
+const PICKER_KEYS = [IMAGE_PICKER_KEY];
 
 /** 絞り込みの帯と、画像の一覧と、続きを読む操作。 */
 export const ImagesSection = ({
@@ -62,13 +58,14 @@ export const ImagesSection = ({
   const t = useTranslate();
   const { api } = useAppContext();
   const isPicker = renderChoice !== undefined;
-  const scope = isPicker ? CHOOSABLE : WHOLE_LIBRARY;
+  const queryKeys = isPicker ? PICKER_KEYS : IMAGE_LIST_KEYS;
 
   const query = useApiInfiniteQuery({
     key: isPicker
       ? imagePickerKey(options ?? {})
       : imagesListKey(options ?? {}),
-    load: (cursor) => loadImagesPage(api, { ...options, ...scope, cursor }),
+    load: (cursor) =>
+      loadImagesPage(api, { ...options, publishedOnly: isPicker, cursor }),
     preview: {
       group: options?.order ?? "uploaded",
       firstPage: (pages) => previewImagesPage(pages, options ?? {}),
@@ -86,7 +83,7 @@ export const ImagesSection = ({
     <ImageFilters
       all={filter.all}
       options={options ?? NO_OPTIONS}
-      scope={scope}
+      publishedOnly={isPicker}
       list={listReady ? list : "waiting"}
       onChange={filter.onChange}
       onClear={filter.onClear}
@@ -106,7 +103,7 @@ export const ImagesSection = ({
     return (
       <VStack gap={4} ref={rootRef}>
         {band}
-        <ListErrorState keys={QUERY_KEYS} title={t("images.loadFailed")} />
+        <ListErrorState keys={queryKeys} title={t("images.loadFailed")} />
       </VStack>
     );
   }
@@ -171,7 +168,7 @@ export const ImagesSection = ({
   return (
     <VStack gap={4} ref={rootRef}>
       {band}
-      <RefreshFailureNotice keys={QUERY_KEYS} />
+      <RefreshFailureNotice keys={queryKeys} />
       <VStack gap={8}>
         {query.isPreview !== true && <ConversionWatch pages={pages} />}
         {content}
