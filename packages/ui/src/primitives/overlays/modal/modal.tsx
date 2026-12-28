@@ -17,19 +17,18 @@ const modal = tv({
       "modal-scroller overflow-y-auto overscroll-y-contain",
     ],
     header: [
-      "flex shrink-0 items-center justify-between gap-4",
-      "sticky -top-3 z-sticky surface-translucent px-panel pt-6 pb-3 short-viewport:static",
-    ],
-    title: [
-      "wrap-anywhere text-fg",
+      "flex shrink-0 items-start justify-between gap-4 px-panel pt-6 pb-4",
+      "sticky -top-2 z-sticky surface-translucent short-viewport:static",
       typography({ role: "page" }),
       "modal-title-animation",
     ],
-    content: "flex shrink-0 flex-col gap-4 py-4",
+    title: "wrap-anywhere text-fg",
+    close: "h-lh shrink-0",
+    content: "flex shrink-0 flex-col gap-4",
   },
 });
 
-const { scroller, header, title: titleStyle, content } = modal();
+const { scroller, header, title: titleStyle, close, content } = modal();
 
 /** `Modal` に渡す値。 */
 type Props = {
@@ -49,8 +48,10 @@ type Props = {
   children: ReactNode;
   /** 本文をスクロールしている間も下端に表示する内容。 */
   footer?: ModalFooterSlots;
-  /** 外から足すクラス名。 */
+  /** スクロール領域に、外から足すクラス名。 */
   className?: ClassName | undefined;
+  /** 本文に、外から足すクラス名。 */
+  contentClassName?: ClassName | undefined;
 };
 
 /** 見出しと下端の帯の間で本文をスクロールする、ひとまとまりの作業のためのモーダル。 */
@@ -64,6 +65,7 @@ export const Modal = ({
   children,
   footer,
   className,
+  contentClassName,
 }: Props): ReactNode => {
   const { attachHeader, attachFooter } = useModalScrollInsets();
 
@@ -80,9 +82,10 @@ export const Modal = ({
           <Heading className={titleStyle()} slot="title">
             {title}
           </Heading>
-          <div className="shrink-0">
+          <div className={close()}>
             <Button
               aria-label={closeLabel}
+              className="h-full min-h-0 place-content-center"
               icon="x"
               iconWeight="bold"
               isDisabled={isPending}
@@ -95,7 +98,9 @@ export const Modal = ({
             />
           </div>
         </div>
-        <div className={content()}>{children}</div>
+        <div className={content({ className: contentClassName })}>
+          {children}
+        </div>
         <ModalFooter
           end={footer?.end}
           ref={attachFooter}
