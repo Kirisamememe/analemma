@@ -113,7 +113,6 @@ export const READABLE_VARIABLES = [
   "--media-aspect",
   "--scroll-thumb-size",
   "--scroll-thumb-position",
-  "--scroll-view-limit",
 ] as const;
 
 /** 画面のコード(ui/ の外)が書いてよい class。 */
