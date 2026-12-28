@@ -99,6 +99,7 @@ const write = (
 
 /** 値を、字下げした JSON の行に分ける。 */
 export const toJsonLines = (value: JsonNode): readonly JsonLine[] =>
-  write(value, { depth: 0, lead: [], separator: "" }).map((line, position) =>
-    Object.assign(line, { position }),
-  );
+  write(value, { depth: 0, lead: [], separator: "" }).map((line, position) => ({
+    ...line,
+    position,
+  }));

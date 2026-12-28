@@ -7,7 +7,8 @@ export const toFieldDefinitions = (shape: FieldShape): FieldDefinition[] => {
     throw new Error("項目のキーには、symbol でなく文字列を使う");
   }
 
-  return Object.entries(shape).map(([key, schema]) =>
-    Object.assign({ key }, readFieldMeta(schema)),
-  );
+  return Object.entries(shape).map(([key, schema]) => ({
+    key,
+    ...readFieldMeta(schema),
+  }));
 };

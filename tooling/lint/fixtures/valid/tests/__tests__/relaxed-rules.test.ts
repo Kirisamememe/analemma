@@ -23,3 +23,26 @@ test("ループの中で、順に await できること", async () => {
 
   expect(seen).toEqual([1, 2]);
 });
+
+/** 期間。 */
+type Period = {
+  readonly start: number;
+  readonly end: number;
+};
+
+const lengthOf = ({ start, end }: Period): number => end - start;
+
+const sumOf = (first: number, second: number, third: number): number =>
+  first + second + third;
+
+const labelOf = ({ title, count }: { title: string; count: number }): string =>
+  `${title}(${String(count)})`;
+
+test("テストの中だけの型の項目に、説明を書かなくてよいこと", () => {
+  expect(lengthOf({ start: 1, end: 3 })).toBe(2);
+});
+
+test("テストの補助の関数に、引数を3つ以上と、その場に書いた型を使えること", () => {
+  expect(sumOf(1, 2, 3)).toBe(6);
+  expect(labelOf({ title: "海", count: 2 })).toBe("海(2)");
+});

@@ -1,10 +1,8 @@
 import { defineConfig } from "oxlint";
 
-import {
-  ADMIN_CLASS_OVERRIDES,
-  ADMIN_CLASS_SETTINGS,
-} from "./tooling/lint/config/admin-classes.ts";
+import { ADMIN_CLASS_OVERRIDES } from "./tooling/lint/config/admin-classes.ts";
 import { ADMIN_OVERRIDES } from "./tooling/lint/config/admin-overrides.ts";
+import { ADMIN_CLASS_SETTINGS } from "./tooling/lint/config/class-settings.ts";
 import { CORE_RULES } from "./tooling/lint/config/core-rules.ts";
 import { PROJECT_RULES } from "./tooling/lint/config/project-rules.ts";
 import { RULE_EXEMPTION_OVERRIDES } from "./tooling/lint/config/rule-exemptions.ts";

@@ -115,4 +115,4 @@ const compareLines = ({ before, after }: TextPair): readonly Line[] => {
 
 /** 前後の文字列を行で比べ、変えた行とその前後1行だけを並べる。 */
 export const diffText = (pair: TextPair): readonly DiffLine[] =>
-  compareLines(pair).map((line, position) => Object.assign(line, { position }));
+  compareLines(pair).map((line, position) => ({ ...line, position }));
