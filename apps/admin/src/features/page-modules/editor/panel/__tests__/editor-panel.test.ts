@@ -43,8 +43,8 @@ test("編集の画面では、見出しの下に種類を、情報の欄に公�
     "最終更新日時",
     "作成日時",
   ]);
-  expect(screen.getByText("種類").parentElement?.textContent).toBe(
-    "種類" + kind.label,
+  expect(screen.getByText("種類:").parentElement?.textContent).toBe(
+    "種類:" + kind.label,
   );
   expect(screen.queryByRole("button", { name: "選び直す" })).toBeNull();
 });

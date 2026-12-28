@@ -112,7 +112,7 @@ export const en = {
   "pageModuleEditor.newDescription":
     "Choose a kind, then enter the slug, title, and content.",
   "pageModuleEditor.info": "Page module information",
-  "pageModuleEditor.kind": "Kind",
+  "pageModuleEditor.kind": "Kind:",
   "pageModuleEditor.kindUpdatedAt": "Definition updated",
   "pageModuleEditor.publishedAt": "Published",
   "pageModuleEditor.updatedAt": "Last updated",

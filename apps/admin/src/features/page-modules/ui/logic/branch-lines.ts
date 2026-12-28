@@ -1,7 +1,7 @@
 /** 入れ子のまとまりに引く線の形。 */
 export type NestShape =
-  | "gapUnderGroup"
-  | "gapUnderRepeat"
+  | "gapBeforeChild"
+  | "gapAfterItem"
   | "through"
   | "lead"
   | "elbowToField"
@@ -15,6 +15,8 @@ type BranchPlace = {
   readonly parent: "group" | "repeat";
   /** 枝をつなぐ先。 */
   readonly target: "field" | "heading" | "item" | "add" | undefined;
+  /** 親の見出しのすぐ下の子か。 */
+  readonly isFirst: boolean;
   /** 親の最後の子か。 */
   readonly isLast: boolean;
 };
@@ -27,13 +29,14 @@ type BranchLines = {
   readonly beside: readonly NestShape[];
 };
 
-/** 一区間に引く線の形を、親と、枝をつなぐ先と、最後の子かどうかから決める。 */
+/** 一区間に引く線の形を、親と、枝をつなぐ先と、子の並びの中の位置から決める。 */
 export const branchLines = ({
   parent,
   target,
+  isFirst,
   isLast,
 }: BranchPlace): BranchLines => ({
-  gap: parent === "group" ? "gapUnderGroup" : "gapUnderRepeat",
+  gap: parent === "group" || isFirst ? "gapBeforeChild" : "gapAfterItem",
   beside: [
     ...(!isLast || target === undefined ? (["through"] as const) : []),
     ...(target === "field" ? (["elbowToField"] as const) : []),

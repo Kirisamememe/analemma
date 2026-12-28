@@ -113,7 +113,7 @@ export const ja = {
   "pageModuleEditor.newDescription":
     "種類を選び、slug・タイトル・中身を入力します",
   "pageModuleEditor.info": "ページモジュールの情報",
-  "pageModuleEditor.kind": "種類",
+  "pageModuleEditor.kind": "種類:",
   "pageModuleEditor.kindUpdatedAt": "定義の最終更新",
   "pageModuleEditor.publishedAt": "公開した日時",
   "pageModuleEditor.updatedAt": "最終更新日時",

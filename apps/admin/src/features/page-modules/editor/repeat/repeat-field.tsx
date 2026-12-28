@@ -139,7 +139,12 @@ export const RepeatField = ({
                 {children}
               </RepeatItem>
             ))}
-            <Branch parent="repeat" target="add" isLast>
+            <Branch
+              isFirst={ids.length === 0}
+              parent="repeat"
+              target="add"
+              isLast
+            >
               <RepeatAddButton
                 ref={remember("add")}
                 isFull={isRepeatFull(ids)}

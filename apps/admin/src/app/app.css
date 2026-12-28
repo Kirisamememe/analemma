@@ -11,7 +11,7 @@
     45rem,
     calc(100dvw - 1.5rem)
   ); /* 狭い画面では左右に 12px を残す */
-  --grid-template-columns-with-panel: minmax(0, 1fr) --spacing(84);
+  --grid-template-columns-with-panel: minmax(0, 43.5rem) --spacing(90);
   --grid-template-columns-panel-halves: repeat(
     auto-fit,
     minmax(min(100%, 18rem), 1fr)
