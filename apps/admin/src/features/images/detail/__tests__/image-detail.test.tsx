@@ -32,8 +32,12 @@ const open = (seed: FakeImageSeed) => {
 };
 
 describe("ImageDetail", () => {
-  test("公開中の画像では、公開中であることと、足した日時を言語の書き方で出し、分かる撮影の情報だけを並べる", async () => {
-    const image = open({ camera: "FUJIFILM X-T5" });
+  test("公開中の画像では、公開中であることと、足した日時を言語の書き方で出し、説明・alt・撮影の情報は、あるものだけを並べる", async () => {
+    const image = open({
+      description: "峠から見た。",
+      camera: "FUJIFILM X-T5",
+    });
+
     const panel = await screen.findByRole("complementary");
 
     expect(within(panel).getByText("公開中")).toBeDefined();
@@ -42,6 +46,8 @@ describe("ImageDetail", () => {
         `${formatDateTime("ja", image.createdAt)} に追加`,
       ),
     ).toBeDefined();
+    expect(within(panel).getByText("峠から見た。")).toBeDefined();
+    expect(within(panel).queryByText("alt")).toBeNull();
     expect(within(panel).getByText("FUJIFILM X-T5")).toBeDefined();
     expect(within(panel).queryByText("レンズ")).toBeNull();
     expect(within(panel).queryByText("撮影の情報はありません。")).toBeNull();
