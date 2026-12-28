@@ -6,7 +6,7 @@ import { Icon } from "@analemma/ui/primitives/graphics";
 import { tv } from "@analemma/ui/tv";
 
 const diffCell = tv({
-  slots: { cell: "h-full p-2", sign: "inline-flex pt-1" },
+  slots: { cell: "h-full p-2 wrap-anywhere", sign: "inline-flex pt-1" },
   variants: {
     kind: {
       removed: { cell: "diff-removed", sign: "diff-removed-sign" },

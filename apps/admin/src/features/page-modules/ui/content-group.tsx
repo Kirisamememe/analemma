@@ -65,7 +65,7 @@ export const ContentGroup = ({
           {label}
         </Text>
         {changedLabel !== undefined && (
-          <Center className="ps-2">
+          <Center className="shrink-0 ps-2">
             <ChangedBadge>{changedLabel}</ChangedBadge>
           </Center>
         )}
