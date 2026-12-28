@@ -3,6 +3,7 @@ import {
   createRootRouteWithContext,
   createRoute,
   createRouter,
+  type ParsedLocation,
   type RouterHistory,
 } from "@tanstack/react-router";
 
@@ -260,6 +261,15 @@ export type AppParts = {
 const normalizePathname = (pathname: string): string =>
   pathname.toLowerCase().replace(/\/+$/v, "");
 
+const screenOf = ({
+  pathname,
+  search,
+}: Pick<ParsedLocation, "pathname" | "search">): string =>
+  JSON.stringify([
+    normalizePathname(pathname),
+    "kind" in search ? search.kind : undefined, // 種類を選ぶ画面と、選んだ後の作成の画面は、パスが同じ
+  ]);
+
 const inImages = (pathname: string): boolean =>
   pathname === "/images" || pathname.startsWith("/images/");
 
@@ -325,7 +335,7 @@ export const createApp = (dependencies: AppDependencies): AppParts => {
     const fromPath = normalizePathname(fromLocation.pathname);
     const toPath = normalizePathname(toLocation.pathname);
 
-    if (fromPath !== toPath) {
+    if (screenOf(fromLocation) !== screenOf(toLocation)) {
       toastStore.controller.closeAll({ tone: "danger" });
     }
 
