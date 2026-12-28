@@ -1,4 +1,4 @@
-import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, mock, spyOn, test } from "bun:test";
 
@@ -6,11 +6,10 @@ import { articleList } from "@analemma/contract";
 
 import * as displays from "@/components/shell/ui/hooks/use-is-displayed";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
+import { createResizableLayout } from "@/testing/forms/resizable-layout";
 import { WIDE_LAYOUT } from "@/testing/forms/wide-layout";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
-
-const NativeResizeObserver = globalThis.ResizeObserver;
 
 beforeEach(() => {
   spyOn(displays, "useIsDisplayed").mockReturnValue(WIDE_LAYOUT);
@@ -19,7 +18,6 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   mock.restore();
-  globalThis.ResizeObserver = NativeResizeObserver;
 });
 
 const findInfo = async () =>
@@ -105,14 +103,6 @@ test("コピーできなければ、手でコピーするように知らせる",
   expect(write).toHaveBeenCalled();
 });
 
-const WIDE_ENTRY: ResizeObserverEntry = {
-  target: document.body,
-  contentRect: new DOMRect(0, 0, 336, 1),
-  borderBoxSize: [],
-  contentBoxSize: [],
-  devicePixelContentBoxSize: [],
-};
-
 const editNarrow = async () => {
   mock.restore(); // 広い画面の欄を出さない
 
@@ -154,24 +144,12 @@ test("狭い画面では、欄を帯のボタンから開き、フィールド�
 });
 
 test("Popover を開いたまま画面が広くなったら、Popover を片付けて、右の欄に替える", async () => {
-  const callbacks: ResizeObserverCallback[] = [];
+  using layout = createResizableLayout();
 
-  class RecordingObserver extends NativeResizeObserver {
-    constructor(callback: ResizeObserverCallback) {
-      super(callback);
-      callbacks.push(callback);
-    }
-  }
-
-  Object.assign(globalThis, { ResizeObserver: RecordingObserver });
   await editNarrow();
   await openPopover();
 
-  act(() => {
-    for (const callback of callbacks) {
-      callback([WIDE_ENTRY], new NativeResizeObserver(() => {}));
-    }
-  });
+  layout.widen();
   expect(screen.queryByRole("dialog")).toBeNull();
   await findInfo();
 });

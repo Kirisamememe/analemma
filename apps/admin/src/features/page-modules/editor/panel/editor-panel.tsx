@@ -19,8 +19,6 @@ const NO_DATE = "—";
 type Props = {
   /** 保存した値との違いを答える store。 */
   changes: ChangeTracker;
-  /** フィールドを保存した値に戻す関数。 */
-  onReset: (name: string) => void;
   /** slug の入力を読むフォーム。 */
   form: EditorForm;
   /** 編集するページモジュールと種類。 */
@@ -32,9 +30,8 @@ type Props = {
 /** 編集するページモジュールの公開状態・日時・変えたフィールドと、公開サイトで取得するコード。 */
 export const EditorPanel = ({
   changes,
-  onReset,
   form,
-  pageProps: { kind, page, onDeleted },
+  pageProps: { kind, page },
   onLeave,
 }: Props): ReactNode => {
   const t = useTranslate();
@@ -68,7 +65,7 @@ export const EditorPanel = ({
           {page === undefined ? (
             <PublicationControl isDisabled published={false} />
           ) : (
-            <PublicationSection onDeleted={onDeleted} page={page} />
+            <PublicationSection published={page.published} />
           )}
           <PanelRows
             rows={[
@@ -80,11 +77,7 @@ export const EditorPanel = ({
             ]}
           />
           {page !== undefined && (
-            <ChangedFieldsSection
-              changes={changes}
-              onLeave={onLeave}
-              onReset={onReset}
-            />
+            <ChangedFieldsSection changes={changes} onLeave={onLeave} />
           )}
         </>
       }

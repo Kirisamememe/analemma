@@ -24,7 +24,6 @@ type Props = Pick<
   | "changes"
   | "review"
   | "changed"
-  | "reset"
   | "check"
 > & {
   /** 編集するページモジュールと種類。 */
@@ -40,7 +39,6 @@ const EditorFormBodyContent = ({
   changes,
   review,
   changed,
-  reset,
   check,
   pageProps,
 }: Props): ReactNode => {
@@ -72,7 +70,6 @@ const EditorFormBodyContent = ({
                   <PanelPopover
                     changes={changes}
                     form={form}
-                    onReset={reset}
                     pageProps={pageProps}
                   />
                 )
@@ -89,7 +86,6 @@ const EditorFormBodyContent = ({
               <EditorPanel
                 changes={changes}
                 form={form}
-                onReset={reset}
                 pageProps={pageProps}
               />
             )

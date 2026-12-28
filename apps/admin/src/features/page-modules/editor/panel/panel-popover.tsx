@@ -10,7 +10,6 @@ export const PanelPopover = ({
   changes,
   form,
   pageProps,
-  onReset,
 }: Omit<ComponentProps<typeof EditorPanel>, "onLeave">): ReactNode => {
   const t = useTranslate();
   const [isOpen, setIsOpen] = useState(false);
@@ -30,7 +29,6 @@ export const PanelPopover = ({
         changes={changes}
         form={form}
         onLeave={leave}
-        onReset={onReset}
         pageProps={pageProps}
       />
     </NarrowPanel>
