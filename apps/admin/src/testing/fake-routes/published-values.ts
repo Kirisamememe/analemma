@@ -52,14 +52,7 @@ export const createPublishedValuesRoute = ({
         ]),
       ),
       collections: Object.fromEntries(
-        tagIds.map((id) => {
-          const articles = collections[id] ?? [];
-
-          return [
-            id,
-            { articles: articles.slice(0, 3), total: articles.length },
-          ];
-        }),
+        tagIds.map((id) => [id, [...(collections[id] ?? [])]]),
       ),
     },
   }),

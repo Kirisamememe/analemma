@@ -114,6 +114,8 @@ type Props = ScrollLayout & {
   children: ReactNode;
   /** 外から足すクラス名。 */
   className?: ClassName | undefined;
+  /** スクロールバーのレールに外から足すクラス名。 */
+  trackClassName?: ClassName | undefined;
 };
 
 /** ブラウザでスクロールでき、端に操作用のバーを持つ領域。 */
@@ -128,6 +130,7 @@ export const ScrollView = ({
   viewportRef,
   children,
   className,
+  trackClassName,
 }: Props): ReactNode => {
   const id = useId();
 
@@ -169,7 +172,7 @@ export const ScrollView = ({
           aria-valuemax={100}
           aria-valuenow={Math.round(metrics.position * 100)}
           tabIndex={0}
-          className={style.track()}
+          className={style.track({ className: trackClassName })}
           data-active={visible || undefined}
           onPointerDown={startPointer}
           onPointerMove={movePointer}

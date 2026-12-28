@@ -15,14 +15,14 @@ test("中身が指す画像とタグの ID を送り、公開サイトが受け�
     "admin/pageModules/publishedValues": ({ imageIds, tagIds }) => ({
       output: {
         images: { [imageIds.join()]: { available: false } },
-        collections: { [tagIds.join()]: { articles: [], total: 0 } },
+        collections: { [tagIds.join()]: [] },
       },
     }),
   });
 
   expect(await loadPublishedValues(api, references)).toEqual({
     images: { [IMAGE]: { available: false } },
-    collections: { [TAG]: { articles: [], total: 0 } },
+    collections: { [TAG]: [] },
   });
 });
 

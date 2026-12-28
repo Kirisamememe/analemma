@@ -119,13 +119,14 @@ export const ja = {
   "pageModuleEditor.updatedAt": "最終更新日時",
   "pageModuleEditor.createdAt": "作成日時",
   "pageModuleEditor.chooseAgainShort": "選び直す",
-  "pageModuleEditor.fetchCode": "取得コードとレスポンス",
+  "pageModuleEditor.response": "レスポンス",
   "pageModuleEditor.responseRest": "… ほか{{count}}件",
   "pageModuleEditor.responseFailed": "読み込めませんでした",
-  "pageModuleEditor.copyCode": "コードをコピー",
-  "pageModuleEditor.codeCopied": "コードをクリップボードにコピーしました。",
-  "pageModuleEditor.codeCopyFailed":
-    "コピーできませんでした。コードを選んで、手でコピーしてください。",
+  "pageModuleEditor.copyResponse": "レスポンスをコピー",
+  "pageModuleEditor.responseCopied":
+    "レスポンスをクリップボードにコピーしました。",
+  "pageModuleEditor.responseCopyFailed":
+    "コピーできませんでした。ブラウザの設定で、クリップボードの使用を許可してください。",
   "pageModuleEditor.changedFields": "変更したフィールド",
   "pageModuleEditor.changedCount": "{{count}}件",
   "pageModuleEditor.reset": "リセット",

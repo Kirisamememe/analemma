@@ -38,10 +38,10 @@ test("編集の画面では、見出しの下に種類を、情報の欄に公�
   const info = await edit();
 
   expect(info.getAllByRole("term").map((term) => term.textContent)).toEqual([
-    "定義の最終更新",
     "公開した日時",
     "最終更新日時",
     "作成日時",
+    "定義の最終更新",
   ]);
   expect(screen.getByText("種類:").parentElement?.textContent).toBe(
     "種類:" + kind.label,
@@ -70,35 +70,18 @@ test("作成の画面では日時を出さず、公開できず、種類を選�
   });
 });
 
-test("取得のコードは入力中の slug に合わせて替わり、そのままコピーできる", async () => {
-  using write = spyOn(navigator.clipboard, "writeText").mockResolvedValue(
-    undefined,
-  );
-
-  const info = await edit();
-
-  await userEvent.type(screen.getByRole("textbox", { name: "slug" }), "-2");
-
-  const code = 'pageModules.get(profile, "about-2")';
-
-  expect(info.getByText(code)).toBeDefined();
-  await userEvent.click(info.getByRole("button", { name: "コードをコピー" }));
-  expect(write.mock.calls).toEqual([[code]]);
-  expect(
-    await info.findByText("コードをクリップボードにコピーしました。"),
-  ).toBeDefined();
-});
-
-test("コピーできなければ、手でコピーするように知らせる", async () => {
+test("コピーできなければ、クリップボードの使用を許可するように知らせる", async () => {
   using write = spyOn(navigator.clipboard, "writeText").mockRejectedValue(
     new DOMException("denied", "NotAllowedError"),
   );
 
   const info = await edit();
 
-  await userEvent.click(info.getByRole("button", { name: "コードをコピー" }));
+  await userEvent.click(
+    info.getByRole("button", { name: "レスポンスをコピー" }),
+  );
   expect(
-    await screen.findByText(/コードを選んで、手でコピーしてください/v),
+    await screen.findByText(/クリップボードの使用を許可してください/v),
   ).toBeDefined();
   expect(write).toHaveBeenCalled();
 });

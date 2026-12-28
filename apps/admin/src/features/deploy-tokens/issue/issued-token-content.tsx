@@ -25,7 +25,7 @@ type Props = {
 /** 発行したトークンの値と、コピーと閉じる操作。 */
 export const IssuedTokenContent = ({ issued, onClose }: Props): ReactNode => {
   const t = useTranslate();
-  const { result, copy } = useCopyText(issued.token);
+  const { result, copy } = useCopyText();
 
   return (
     <>
@@ -38,7 +38,7 @@ export const IssuedTokenContent = ({ issued, onClose }: Props): ReactNode => {
         <Button onPress={onClose}>{t("deployTokens.close")}</Button>
         <CopyButton
           onPress={() => {
-            void copy();
+            void copy(issued.token);
           }}
           ref={focusOnMount}
           result={result}

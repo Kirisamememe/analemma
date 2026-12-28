@@ -94,16 +94,13 @@ test("公開 API がページモジュールの中身に入れる値と、同じ
     tagIds: [notes.toUpperCase()],
   });
 
-  const collection = values.collections[notes];
-
   expect(content).toEqual({
     cover: values.images[visible] ?? null,
-    notes: collection?.articles ?? null,
+    notes: values.collections[notes] ?? null,
   });
-  expect(collection?.total).toBe(2);
 });
 
-test("記事は新しい順の3件までにし、公開サイトに渡す件数を添えること", async () => {
+test("記事は、件数が多くても、新しい順にすべて返すこと", async () => {
   await using server = await createTestClient();
   await prepareTestKinds(server, [home]);
 
@@ -117,11 +114,12 @@ test("記事は新しい順の3件までにし、公開サイトに渡す件数�
     },
   );
 
-  expect(collections[notes]?.total).toBe(5);
-  expect(collections[notes]?.articles).toMatchObject([
+  expect(collections[notes]).toMatchObject([
     { slug: "note-5", cover: { available: false } },
     { slug: "note-4" },
     { slug: "note-3" },
+    { slug: "note-2" },
+    { slug: "note-1" },
   ]);
 });
 
@@ -143,6 +141,6 @@ test("非公開の画像、無い画像、固定していないタグも、公�
       [hidden]: { available: false },
       [missing]: { available: false },
     },
-    collections: { [loose.id]: { articles: [], total: 0 } },
+    collections: { [loose.id]: [] },
   });
 });
