@@ -4,15 +4,16 @@ import { Icon } from "@analemma/ui/primitives/graphics";
 import { useToast } from "@analemma/ui/primitives/overlays";
 
 import { EditImageDialog } from "./edit/edit-image-dialog";
+import { useImageCache } from "./hooks/use-image-cache";
 import { imageSaveKey } from "./queries/image-actions";
 
 import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
 import { useIsApiMutationPending } from "@/api/server-state/pending-state";
-import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
+import { useApiMutation } from "@/api/server-state/server-state";
 import { ViewerActionButton } from "@/features/images/ui/viewer/viewer-action-button";
 import { useTranslate } from "@/i18n/use-translate";
-import { imageQueryKey, loadImage } from "@/queries/image-query";
+import { loadImage } from "@/queries/image-query";
 
 type Image = ApiOutputs["admin"]["images"]["get"];
 
@@ -28,7 +29,7 @@ type Props = {
 export const EditImage = ({ image, isDisabled = false }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
-  const { refresh } = useApiCache();
+  const cache = useImageCache();
   const toast = useToast();
   const failureToastId = `image-edit-load:${image.id}`;
   const [editing, setEditing] = useState<Image>();
@@ -60,7 +61,7 @@ export const EditImage = ({ image, isDisabled = false }: Props): ReactNode => {
           setEditing(result.data);
         } else {
           fail(t("imageDetail.gone"));
-          void refresh(imageQueryKey(id));
+          void cache.replaceImage(id, result);
         }
       },
       onError: () => {

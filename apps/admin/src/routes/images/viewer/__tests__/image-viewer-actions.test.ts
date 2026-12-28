@@ -157,6 +157,28 @@ describe("表示中の画像への操作", () => {
     expect(screen.queryByText(LOAD_FAILED)).toBeNull();
   });
 
+  test("編集を開く前に画像が削除されていたら、もう無いことを知らせ、取り直さずに画面へ反映する", async () => {
+    const { server, first } = open();
+    await screen.findByRole("heading", { name: "港" });
+    server.routes["admin/images/delete"]({ id: first.id });
+    server.replyNext("admin/images/get", () => {
+      server.replyNext(
+        "admin/images/get",
+        () => Promise.withResolvers<never>().promise,
+      );
+
+      return { error: "NOT_FOUND" };
+    });
+    await userEvent.click(button("編集"));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: "編集" })).toBeNull();
+    });
+    expect(
+      await screen.findAllByText("この画像はもうありません。"),
+    ).not.toBeEmpty();
+  });
+
   test.each([
     { label: "次の画像を待つ間", path: "next", heading: undefined },
     { label: "次の画像が届いた後", path: "next", heading: "朝の湖" },
