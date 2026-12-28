@@ -6,6 +6,20 @@ import {
   type DateTimeFieldProps,
 } from "@analemma/ui/primitives/form-fields/date/date-time-field";
 
+/** 入れた日時を欄に戻す、呼び出し元の代わりに渡す値。 */
+type ControlledProps = Pick<
+  DateTimeFieldProps,
+  | "name"
+  | "label"
+  | "incompleteMessage"
+  | "value"
+  | "requiredLabel"
+  | "changedLabel"
+  | "isReadOnly"
+  | "isDisabled"
+  | "errorMessage"
+>;
+
 /** 入れた日時を欄に戻す、呼び出し元の代わり。 */
 const Controlled = ({
   name,
@@ -17,7 +31,7 @@ const Controlled = ({
   isReadOnly,
   isDisabled,
   errorMessage,
-}: DateTimeFieldProps): ReactNode => {
+}: ControlledProps): ReactNode => {
   const [value, setValue] = useState(initial ?? null);
 
   return (
