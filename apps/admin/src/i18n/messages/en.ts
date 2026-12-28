@@ -117,6 +117,11 @@ export const en = {
   "pageModuleEditor.updatedAt": "Last updated",
   "pageModuleEditor.createdAt": "Created",
   "pageModuleEditor.chooseAgainShort": "Change",
+  "pageModuleEditor.fetchCode": "Use on your site",
+  "pageModuleEditor.copyCode": "Copy code",
+  "pageModuleEditor.codeCopied": "The code was copied to the clipboard.",
+  "pageModuleEditor.codeCopyFailed":
+    "Could not copy. Select the code and copy it manually.",
   "pageModuleEditor.metadata": "Metadata",
   "pageModuleEditor.kindFields": "{{kind}} fields",
   "pageModuleEditor.kindOf": "Kind: {{kind}}",

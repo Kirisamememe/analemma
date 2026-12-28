@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { EditorFrame } from "./editor-frame";
 
+import { PageTransition } from "@/components/shell/ui/page-transition";
 import { TitledSection } from "@/features/page-modules/editor/frame/titled-section";
 import { NewPageModuleSection } from "@/features/page-modules/editor/new-page-module-section";
 import { KindPicker } from "@/features/page-modules/kinds/kind-picker";
@@ -19,20 +20,22 @@ export const NewPageModule = (): ReactNode => {
   return (
     <EditorFrame backTo={kind === undefined ? "list" : "kinds"}>
       {kind === undefined ? (
-        <TitledSection
-          description={t("pageModuleEditor.newDescription")}
-          title={t("pageModuleEditor.new")}
-        >
-          <KindPicker
-            onSelect={(name) => {
-              setPicked(true);
-              void navigate({
-                to: "/page-modules/new",
-                search: { kind: name },
-              });
-            }}
-          />
-        </TitledSection>
+        <PageTransition>
+          <TitledSection
+            description={t("pageModuleEditor.newDescription")}
+            title={t("pageModuleEditor.new")}
+          >
+            <KindPicker
+              onSelect={(name) => {
+                setPicked(true);
+                void navigate({
+                  to: "/page-modules/new",
+                  search: { kind: name },
+                });
+              }}
+            />
+          </TitledSection>
+        </PageTransition>
       ) : (
         <NewPageModuleSection
           name={kind}

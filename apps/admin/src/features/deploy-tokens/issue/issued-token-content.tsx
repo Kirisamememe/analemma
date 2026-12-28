@@ -4,7 +4,7 @@ import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Notice } from "@analemma/ui/primitives/notice";
 
-import { useCopyText } from "@/features/deploy-tokens/issue/hooks/use-copy-text";
+import { useCopyText } from "@/components/clipboard/hooks/use-copy-text";
 import type { IssuedToken } from "@/features/deploy-tokens/issue/hooks/use-issue-deploy-token";
 import { CopyButton } from "@/features/deploy-tokens/ui/copy-button";
 import { TokenValue } from "@/features/deploy-tokens/ui/token-value";

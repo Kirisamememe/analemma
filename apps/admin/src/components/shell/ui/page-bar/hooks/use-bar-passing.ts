@@ -25,6 +25,7 @@ export const useBarPassing = () => {
 
     return () => {
       listening.abort();
+      setIsHeadingPast(false); // 見出しの無い読み込み中の欄に替わっても、行き先の文言を出す
     };
   };
 };

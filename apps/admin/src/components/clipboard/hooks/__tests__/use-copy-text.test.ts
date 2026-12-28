@@ -1,7 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
 
-import { useCopyText } from "@/features/deploy-tokens/issue/hooks/use-copy-text";
+import { useCopyText } from "@/components/clipboard/hooks/use-copy-text";
 
 afterEach(cleanup);
 
@@ -25,5 +25,19 @@ describe("useCopyText", () => {
     await act(() => result.current.copy());
     expect(write.mock.calls).toEqual([["最初の値"], ["新しい値"]]);
     expect(result.current.result).toBe("Copied");
+  });
+
+  test("書く関数がその場で throw しても、失敗として返す", async () => {
+    using write = spyOn(navigator.clipboard, "writeText").mockImplementation(
+      () => {
+        throw new TypeError("clipboard が無い");
+      },
+    );
+
+    const { result } = renderHook(() => useCopyText("値"));
+
+    await act(() => result.current.copy());
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(result.current.result).toBe("Failed");
   });
 });

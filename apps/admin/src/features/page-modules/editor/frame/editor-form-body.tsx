@@ -57,7 +57,7 @@ const EditorFormBodyContent = ({
           heading={
             <EditorHeader form={form} formId={formId} pageProps={pageProps} />
           }
-          panel={<EditorPanel pageProps={pageProps} />}
+          panel={<EditorPanel form={form} pageProps={pageProps} />}
           ref={root}
         >
           <EditorFields
