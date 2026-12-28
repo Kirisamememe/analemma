@@ -95,6 +95,7 @@
   - `no-await-in-loop`:テストでは、順に待つこと自体を確かめたい場面がある。
   - `consistent-type-assertions`:項目の一部だけを持つ作り物を `as` で作れるようにする。
   - `unicorn/prefer-type-error`:テストの中で throw する値の型は、テストの都合で決める。
+  - `max-params`・`no-inline-parameter-type`・`jsdoc-type/require-jsdoc`:テストの補助の関数と型は、そのファイルの中でしか使わない。引数が3つになるたびに名前付きの型を作り、項目ごとに説明を書くと、確かめたいことより準備の行が増える。行数の上限(400行)は、エージェントが長いファイルを読み落とすのはテストでも同じなので、緩めない。
 - **自作のルールのファイル(`tooling/lint/**/*.mjs`)で変えるルール**
   - `import/extensions`:`.mjs` の拡張子を付ける。Node の ES モジュールは、相対 import に拡張子が無いと読み込めない。全体に掛けると、`.mjs` で配布されているパッケージ(oRPC など)の import にまで拡張子を求められたので、範囲を絞った。
   - `typescript/no-unsafe-*` と `strict-boolean-expressions` を外す。Oxlint は JS プラグインへ型の無い構文木を渡すので、型付きのルールを当てても意味が無い。
