@@ -12,21 +12,21 @@ const FAILURE_TOAST_ID = "copy-page-module-response";
 
 /** レスポンスのコピーに渡す値。 */
 type Props = {
-  /** コピーする JSON(値が届くまでは undefined)。 */
-  text: string | undefined;
+  /** コピーする JSON を書く関数(値が届くまでは undefined)。 */
+  write: (() => string) | undefined;
 };
 
 /** 公開サイトが受け取る JSON の全体をコピーするボタン。 */
-export const CopyResponse = ({ text = "" }: Props): ReactNode => {
+export const CopyResponse = ({ write }: Props): ReactNode => {
   const t = useTranslate();
   const toast = useToast();
-  const { result, copy } = useCopyText(text);
+  const { result, copy } = useCopyText();
   const isCopied = result === "Copied";
 
-  const copyResponse = async (): Promise<void> => {
+  const copyResponse = async (text: string): Promise<void> => {
     toast.close(FAILURE_TOAST_ID);
 
-    if ((await copy()) === "Failed") {
+    if ((await copy(text)) === "Failed") {
       toast.show({
         id: FAILURE_TOAST_ID,
         tone: "danger",
@@ -39,10 +39,10 @@ export const CopyResponse = ({ text = "" }: Props): ReactNode => {
     <>
       <CopyButton
         isCopied={isCopied}
-        isDisabled={text === ""}
+        isDisabled={write === undefined}
         label={t("pageModuleEditor.copyResponse")}
         onCopy={() => {
-          void copyResponse();
+          if (write !== undefined) void copyResponse(write());
         }}
       />
       <Announcement>

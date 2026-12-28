@@ -106,7 +106,7 @@ test("コピーでは、画面で省いた記事も含めて、入力中の内�
   const [[text] = [""]] = write.mock.calls;
 
   expect(JSON.parse(text)).toMatchObject({
-    slug: page.slug,
+    title: page.title + "!",
     content: { notes: values(5).collections[NOTE.id] },
   });
   expect(

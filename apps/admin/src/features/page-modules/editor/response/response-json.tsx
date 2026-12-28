@@ -83,10 +83,10 @@ export const ResponseJson = ({
     <PanelCard
       action={
         <CopyResponse
-          text={
+          write={
             copied === undefined
               ? undefined
-              : JSON.stringify(respondWith(copied), null, 2)
+              : () => JSON.stringify(respondWith(copied), null, 2)
           }
         />
       }
