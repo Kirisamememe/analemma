@@ -53,7 +53,12 @@ const scroll = tv({
         track: "absolute inset-y-2 inset-e-0 w-2",
       },
     },
-    inset: { none: {}, horizontal: { root: "px-4" }, panel: {} },
+    inset: {
+      none: {},
+      horizontal: { root: "px-4" },
+      around: { root: "px-4", content: "py-8", track: "inset-y-8" },
+      panel: {},
+    },
     snap: { true: { viewport: "snap-rail", content: "snap-rail-strip" } },
     focusRing: { inside: { content: "scroll-focus-inset" }, outside: {} },
   },
@@ -94,8 +99,8 @@ type ScrollLayout =
       orientation: "vertical";
       /** 領域の右端に重ねるバー。 */
       scrollbar: "overlay";
-      /** 領域の左右の余白。 */
-      inset?: "none" | "horizontal";
+      /** 領域の左右の余白と、中身とバーの上下の余白。 */
+      inset?: "none" | "horizontal" | "around";
     };
 
 /** スクロール領域に渡す値。 */

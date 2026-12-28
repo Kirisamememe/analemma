@@ -85,4 +85,8 @@ export const OverlayWithHorizontalInset: Story = {
   args: { ...Vertical.args, scrollbar: "overlay", inset: "horizontal" },
 };
 
+export const OverlayWithInsetAround: Story = {
+  args: { ...Vertical.args, scrollbar: "overlay", inset: "around" },
+};
+
 export const Fits: Story = { args: { children: <Text>1月の画像</Text> } };

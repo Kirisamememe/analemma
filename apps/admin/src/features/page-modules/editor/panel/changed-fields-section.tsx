@@ -4,7 +4,7 @@ import { showField } from "@analemma/ui/primitives/form-fields";
 
 import { ChangedFields } from "../../ui/editor/panel/changed-fields";
 import type { ChangedField } from "../changes/logic/changes";
-import { describeChange } from "../changes/logic/describe-change";
+import { nameChange } from "../changes/logic/describe-change";
 import type { ChangeTracker } from "../hooks/use-change-tracker";
 import { fieldAnchorId } from "../logic/field-anchor";
 import { usePageOperations } from "../operations/hooks/use-page-operations";
@@ -51,7 +51,7 @@ export const ChangedFieldsSection = ({
     <ChangedFields
       fields={changed.map((change) => ({
         name: change.name,
-        label: describeChange(change, t),
+        ...nameChange(change, t),
         onShow: () => {
           show(change);
         },

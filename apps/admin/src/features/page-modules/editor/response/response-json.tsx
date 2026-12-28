@@ -1,21 +1,30 @@
 import type { ReactNode } from "react";
 
-import { collectContentReferences, resolveContent } from "@analemma/contract";
+import {
+  collectContentReferences,
+  type ContentResolvers,
+  resolveContent,
+} from "@analemma/contract";
 
 import {
   loadPublishedValues,
   publishedValuesQueryKey,
 } from "../../queries/published-values-query";
 import { JsonView } from "../../ui/editor/panel/json/json-view";
-import { toJsonLines } from "../../ui/editor/panel/json/logic/json-lines";
+import {
+  type JsonNode,
+  toJsonLines,
+} from "../../ui/editor/panel/json/logic/json-lines";
+import { PanelCard } from "../../ui/editor/panel/panel-card";
 import {
   type EditorBase,
   type EditorValues,
   toPageModuleContent,
 } from "../logic/flat-content";
 import type { PageModuleEditorProps } from "../page-module-editor-props";
+import { CopyResponse } from "./copy-response";
 import { toPublicResponse } from "./logic/public-response";
-import { toShownValues } from "./logic/response-values";
+import { toCopiedValues, toShownValues } from "./logic/response-values";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
@@ -29,7 +38,7 @@ type Props = Pick<PageModuleEditorProps, "kind" | "page"> & {
   values: EditorValues;
 };
 
-/** 入力中の内容で、公開サイトが受け取る JSON。 */
+/** 入力中の内容で、公開サイトが受け取る JSON のカード。 */
 export const ResponseJson = ({
   kind,
   page,
@@ -52,20 +61,38 @@ export const ResponseJson = ({
     keepsPreviousData: true,
   });
 
-  const response = toPublicResponse({
-    kind: kind.name,
-    page,
-    values,
-    content: resolveContent({
-      fields,
-      content,
-      resolvers: toShownValues(loaded, {
-        loading: t("ui.loading"),
-        failed: t("pageModuleEditor.responseFailed"),
-        rest: (count) => t("pageModuleEditor.responseRest", { count }),
-      }),
-    }),
-  });
+  const respondWith = (resolvers: ContentResolvers<JsonNode>) =>
+    toPublicResponse({
+      kind: kind.name,
+      page,
+      values,
+      content: resolveContent({ fields, content, resolvers }),
+    });
 
-  return <JsonView lines={toJsonLines(response)} />;
+  const shown = respondWith(
+    toShownValues(loaded, {
+      loading: t("ui.loading"),
+      failed: t("pageModuleEditor.responseFailed"),
+      rest: (count) => t("pageModuleEditor.responseRest", { count }),
+    }),
+  );
+
+  const copied = toCopiedValues(loaded, references);
+
+  return (
+    <PanelCard
+      action={
+        <CopyResponse
+          text={
+            copied === undefined
+              ? undefined
+              : JSON.stringify(respondWith(copied), null, 2)
+          }
+        />
+      }
+      title={t("pageModuleEditor.response")}
+    >
+      <JsonView lines={toJsonLines(shown)} />
+    </PanelCard>
+  );
 };

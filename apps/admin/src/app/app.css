@@ -65,6 +65,23 @@
   --markdown-muted: var(--color-fg-muted);
 }
 
+/* レスポンスの JSON の色。名前・文字・ほかの値の濃さをそろえ、括弧と区切りだけを薄くする */
+@utility json-key {
+  color: light-dark(oklch(0.5 0.115 274), oklch(0.77 0.09 274));
+}
+
+@utility json-text {
+  color: light-dark(oklch(0.5 0.08 155), oklch(0.79 0.08 155));
+}
+
+@utility json-literal {
+  color: light-dark(oklch(0.55 0.1 62), oklch(0.8 0.085 72));
+}
+
+@utility json-mark {
+  color: light-dark(oklch(0.72 0.012 274), oklch(0.5 0.012 274));
+}
+
 /* ソースエディタを本文より一段沈め、上に折り返しの切り替えを置く余白を空ける */
 @utility article-source-editor {
   --markdown-background: var(--color-surface-muted);

@@ -21,7 +21,7 @@ type Messages = {
   readonly rest: (count: number) => string;
 };
 
-/** 画面に見せる値を中身の ID から引く関数。無い間は代わりの文言を返し、記事は初めの数件に絞る。 */
+/** 画面に見せる値か代わりの文言を、中身の ID から引く関数にする。 */
 export const toShownValues = (
   loaded: ApiQueryResult<PublishedValues>,
   { loading, failed, rest }: Messages,
@@ -37,6 +37,7 @@ export const toShownValues = (
       const articles = collections[tagId];
 
       if (articles === undefined) return missing;
+
       if (articles.length <= SHOWN_ARTICLES) return articles;
 
       return [
@@ -47,7 +48,7 @@ export const toShownValues = (
   };
 };
 
-/** コピーする値を中身の ID から引く関数。まだ届いていない値があれば、値の欠けた JSON を渡さないように undefined を返す。 */
+/** コピーする値を、中身の ID から引く関数にする。 */
 export const toCopiedValues = (
   loaded: ApiQueryResult<PublishedValues>,
   { imageIds, collectionTagIds }: ContentReferences,

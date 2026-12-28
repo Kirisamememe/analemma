@@ -90,10 +90,39 @@ test("記事を読み込む間はそう書き、届いたら、初めの3件と�
   expect(info.queryByText("読み込んでいます")).toBeNull();
 });
 
-test("読み込めなければ、値の代わりにそう書く", async () => {
+test("コピーでは、画面で省いた記事も含めて、入力中の内容の JSON を渡す", async () => {
+  using write = spyOn(navigator.clipboard, "writeText").mockResolvedValue(
+    undefined,
+  );
+
+  const { info } = await edit(() => ({ output: values(5) }));
+
+  await info.findByText("… ほか2件");
+  await changeTitle();
+  await userEvent.click(
+    info.getByRole("button", { name: "レスポンスをコピー" }),
+  );
+
+  const [[text] = [""]] = write.mock.calls;
+
+  expect(JSON.parse(text)).toMatchObject({
+    slug: page.slug,
+    content: { notes: values(5).collections[NOTE.id] },
+  });
+  expect(
+    await info.findByText("レスポンスをクリップボードにコピーしました。"),
+  ).toBeDefined();
+});
+
+test("読み込めなければ、値の代わりにそう書き、コピーさせない", async () => {
   const { info } = await edit(failedReply);
 
   await info.findByText("読み込めませんでした");
+  expect(
+    info
+      .getByRole("button", { name: "レスポンスをコピー" })
+      .hasAttribute("disabled"),
+  ).toBe(true);
 });
 
 test("文字を入力しても読み直さず、保存したときと公開を切り替えたときに読み直す", async () => {
