@@ -1,5 +1,7 @@
 import { type ReactNode, useState, useSyncExternalStore } from "react";
 
+import { showField } from "@analemma/ui/primitives/form-fields";
+
 import { ChangedFields } from "../../ui/editor/panel/changed-fields";
 import { describeChange } from "../changes/logic/describe-change";
 import type { ChangeTracker } from "../hooks/use-change-tracker";
@@ -9,37 +11,10 @@ import { ConfirmDialog } from "@/components/confirm-dialog/ui/confirm-dialog";
 import { useIsSubmitting } from "@/components/forms";
 import { useTranslate } from "@/i18n/use-translate";
 
-const FOCUSABLE =
-  "input:not([type=hidden]), textarea, button, [role=spinbutton]";
+const jumpTo = (name: string): void => {
+  const anchor = document.querySelector(`#${CSS.escape(fieldAnchorId(name))}`);
 
-const isFocusable = (element: HTMLElement): boolean =>
-  element.tabIndex >= 0 &&
-  !element.matches(":disabled") &&
-  element.closest("[aria-hidden=true]") === null;
-
-const elementOf = (id: string): Element | null =>
-  document.querySelector(`#${CSS.escape(id)}`);
-
-const showField = (name: string): void => {
-  const anchor = elementOf(fieldAnchorId(name));
-
-  const headingId = anchor
-    ?.querySelector("fieldset[aria-labelledby]")
-    ?.getAttribute("aria-labelledby");
-
-  const heading = typeof headingId === "string" ? elementOf(headingId) : null; // 長い repeat でも見出しが見えるようにする
-
-  const reducesMotion = globalThis.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
-
-  (heading ?? anchor)?.scrollIntoView({
-    behavior: reducesMotion ? "instant" : "smooth",
-    block: "center",
-  });
-  [...(anchor?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])]
-    .find((element) => isFocusable(element))
-    ?.focus({ preventScroll: true });
+  if (anchor !== null) showField(anchor, { block: "center", isSmooth: true });
 };
 
 /** 変えたフィールドの欄に渡す値。 */
@@ -87,7 +62,7 @@ export const ChangedFieldsSection = ({
           onReset={(field) => {
             setAsked({ isOpen: true, ...field });
           }}
-          onShow={showField}
+          onShow={jumpTo}
         />
       )}
       <ConfirmDialog
