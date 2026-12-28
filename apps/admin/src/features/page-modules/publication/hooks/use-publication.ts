@@ -12,6 +12,7 @@ import {
   PAGE_MODULES_QUERY_KEY,
   type PageModuleSummary,
 } from "../../queries/page-modules-query";
+import { PUBLISHED_VALUES_QUERY_KEY } from "../../queries/published-values-query";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
@@ -66,6 +67,7 @@ export const usePublication = ({
           : loaded,
       );
       await refresh(PAGE_MODULES_QUERY_KEY);
+      await refresh(PUBLISHED_VALUES_QUERY_KEY); // 記事の載っている一覧には、公開中のものだけが入る
       toast.show({
         tone: "success",
         message: t(DONE[result._tag], { title }),

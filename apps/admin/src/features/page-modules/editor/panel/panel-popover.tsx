@@ -7,6 +7,7 @@ import { useTranslate } from "@/i18n/use-translate";
 
 /** 狭い画面で帯のボタンから開く、情報の欄。 */
 export const PanelPopover = ({
+  base,
   changes,
   form,
   pageProps,
@@ -26,6 +27,7 @@ export const PanelPopover = ({
       onOpenChange={setIsOpen}
     >
       <EditorPanel
+        base={base}
         changes={changes}
         form={form}
         onLeave={leave}

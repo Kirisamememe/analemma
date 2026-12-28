@@ -17,10 +17,17 @@ type Props = {
   isCopied: boolean;
   /** コピーのボタンを押したときに呼ぶ関数。 */
   onCopy: () => void;
+  /** コードの下に並べる結果。 */
+  children?: ReactNode;
 };
 
 /** コードと、その右の端に付くコピーの操作。 */
-export const CodeBox = ({ code, isCopied, onCopy }: Props): ReactNode => {
+export const CodeBox = ({
+  code,
+  isCopied,
+  onCopy,
+  children,
+}: Props): ReactNode => {
   const t = useTranslate();
 
   return (
@@ -43,6 +50,7 @@ export const CodeBox = ({ code, isCopied, onCopy }: Props): ReactNode => {
           <code>{code}</code>
         </Text>
       </SplitRow>
+      {children !== undefined && <div className="border-t">{children}</div>}
       <Announcement>
         {isCopied && t("pageModuleEditor.codeCopied")}
       </Announcement>

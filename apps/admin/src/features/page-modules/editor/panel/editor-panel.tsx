@@ -5,6 +5,7 @@ import { PanelRows } from "../../ui/editor/panel/panel-rows";
 import { PublicationControl } from "../../ui/editor/panel/publication-control";
 import type { ChangeTracker } from "../hooks/use-change-tracker";
 import type { EditorForm } from "../hooks/use-editor-form";
+import type { EditorBase } from "../logic/flat-content";
 import type { PageModuleEditorProps } from "../page-module-editor-props";
 import { ChangedFieldsSection } from "./changed-fields-section";
 import { FetchCodeSection } from "./fetch-code-section";
@@ -17,6 +18,8 @@ const NO_DATE = "—";
 
 /** 情報の欄に渡す値。 */
 type Props = {
+  /** フォームを作ったときに決まる値。 */
+  base: EditorBase;
   /** 保存した値との違いを答える store。 */
   changes: ChangeTracker;
   /** slug の入力を読むフォーム。 */
@@ -29,6 +32,7 @@ type Props = {
 
 /** 編集するページモジュールの公開状態・日時・変えたフィールドと、公開サイトで取得するコード。 */
 export const EditorPanel = ({
+  base,
   changes,
   form,
   pageProps: { kind, page },
@@ -83,8 +87,15 @@ export const EditorPanel = ({
       }
       label={t("pageModuleEditor.info")}
       response={
-        <form.Subscribe selector={({ values }) => values.slug}>
-          {(slug) => <FetchCodeSection kind={kind.name} slug={slug} />}
+        <form.Subscribe selector={({ values }) => values}>
+          {(values) => (
+            <FetchCodeSection
+              base={base}
+              kind={kind}
+              page={page}
+              values={values}
+            />
+          )}
         </form.Subscribe>
       }
     />

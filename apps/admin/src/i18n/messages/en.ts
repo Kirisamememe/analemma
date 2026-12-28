@@ -118,7 +118,9 @@ export const en = {
   "pageModuleEditor.updatedAt": "Last updated",
   "pageModuleEditor.createdAt": "Created",
   "pageModuleEditor.chooseAgainShort": "Change",
-  "pageModuleEditor.fetchCode": "Use on your site",
+  "pageModuleEditor.fetchCode": "Request and response",
+  "pageModuleEditor.responseRest": "… {{count}} more",
+  "pageModuleEditor.responseFailed": "Could not load",
   "pageModuleEditor.copyCode": "Copy code",
   "pageModuleEditor.codeCopied": "The code was copied to the clipboard.",
   "pageModuleEditor.codeCopyFailed":

@@ -119,7 +119,9 @@ export const ja = {
   "pageModuleEditor.updatedAt": "最終更新日時",
   "pageModuleEditor.createdAt": "作成日時",
   "pageModuleEditor.chooseAgainShort": "選び直す",
-  "pageModuleEditor.fetchCode": "公開サイトでの呼び出し",
+  "pageModuleEditor.fetchCode": "取得コードとレスポンス",
+  "pageModuleEditor.responseRest": "… ほか{{count}}件",
+  "pageModuleEditor.responseFailed": "読み込めませんでした",
   "pageModuleEditor.copyCode": "コードをコピー",
   "pageModuleEditor.codeCopied": "コードをクリップボードにコピーしました。",
   "pageModuleEditor.codeCopyFailed":

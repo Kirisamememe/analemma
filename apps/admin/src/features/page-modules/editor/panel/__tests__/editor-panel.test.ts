@@ -103,6 +103,24 @@ test("コピーできなければ、手でコピーするように知らせる",
   expect(write).toHaveBeenCalled();
 });
 
+test("レスポンスの JSON は、入力中の内容に合わせて替わる", async () => {
+  const info = await edit();
+
+  await userEvent.type(screen.getByRole("textbox", { name: "slug" }), "-2");
+  expect(info.getByText('"about-2"')).toBeDefined();
+});
+
+test("公開した日時の無い新しいページモジュールは、JSON の日時を null にする", async () => {
+  renderApp({
+    path: "/page-modules/new?kind=" + kind.name,
+    routes: createPageModuleRoutes({ kinds: [kind] }).routes,
+  });
+
+  const info = await findInfo();
+
+  expect(info.getAllByText("null")).toHaveLength(2);
+});
+
 const editNarrow = async () => {
   mock.restore(); // 広い画面の欄を出さない
 

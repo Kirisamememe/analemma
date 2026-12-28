@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   skipToken,
   type InfiniteData,
   type Query,
@@ -18,6 +19,8 @@ type QueryOptions<Data> = {
   readonly load: (() => Promise<Data>) | undefined;
   /** 取り直しに失敗したときに、取得済みのデータを返すか。 */
   readonly keepsDataOnRefreshError?: boolean;
+  /** 新しいキーのデータが届くまで、前のキーのデータを返すか。 */
+  readonly keepsPreviousData?: boolean;
 };
 
 /** 取り直しに失敗しても前のデータを出す一覧であることを、query の既定の `meta` に示す名前。 */
@@ -78,12 +81,14 @@ export const useApiQuery = <Data>({
   key,
   load,
   keepsDataOnRefreshError = false,
+  keepsPreviousData = false,
 }: QueryOptions<Data>): ApiQueryResult<Data> => {
   const client = useQueryClient();
 
   const query = useQuery<Data>({
     queryKey: key,
     queryFn: load ?? skipToken,
+    ...(keepsPreviousData && { placeholderData: keepPreviousData }),
   });
 
   if (query.isPending && query.errorUpdateCount === 0) {
