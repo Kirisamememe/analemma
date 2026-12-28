@@ -30,11 +30,10 @@ export const findMovedItems = ({ before, after }: Order): readonly string[] => {
   const kept = after.filter((id) => before.includes(id));
   const chains: Chain[] = [];
 
-  for (const [index, id] of kept.entries()) {
+  for (const id of kept) {
     const earlier = longest(
       chains.filter(
-        (_, at) =>
-          at < index && before.indexOf(kept[at] ?? "") < before.indexOf(id),
+        (_, at) => before.indexOf(kept[at] ?? "") < before.indexOf(id),
       ),
     );
 
