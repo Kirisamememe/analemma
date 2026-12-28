@@ -37,12 +37,15 @@ type Props = {
   changes: ChangeTracker;
   /** フィールドを保存した値に戻す関数。 */
   onReset: (name: string) => void;
+  /** 欄を片付けてから、渡した処理を呼ぶ関数(無ければすぐに呼ぶ)。 */
+  onLeave?: ((next: () => void) => void) | undefined;
 };
 
 /** 変えたフィールドの一覧と、違いの表示と、確かめてからのリセット。 */
 export const ChangedFieldsSection = ({
   changes,
   onReset,
+  onLeave,
 }: Props): ReactNode => {
   const t = useTranslate();
   const isSubmitting = useIsSubmitting();
@@ -50,6 +53,15 @@ export const ChangedFieldsSection = ({
   const changed = useSyncExternalStore(changes.subscribe, changes.getChanges);
 
   if (changed.length === 0 && opened === undefined) return null;
+
+  const show = ({ name }: ChangedField): void => {
+    if (onLeave === undefined) jumpTo(name);
+    else {
+      onLeave(() => {
+        jumpTo(name);
+      });
+    }
+  };
 
   const open = (action: Opened["action"], change: ChangedField): void => {
     setOpened({ action, isOpen: true, change, pair: changes.getPair() });
@@ -74,7 +86,7 @@ export const ChangedFieldsSection = ({
             name: change.name,
             label: describeChange(change, t),
             onShow: () => {
-              jumpTo(change.name);
+              show(change);
             },
             onCompare: () => {
               open("Compare", change);

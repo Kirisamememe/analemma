@@ -50,7 +50,7 @@ const scroll = tv({
       gutter: {},
       overlay: {
         root: "relative",
-        track: "absolute inset-y-0 inset-e-0 w-2",
+        track: "absolute inset-y-2 inset-e-0 w-2",
       },
     },
     inset: { none: {}, horizontal: { root: "px-4" }, panel: {} },

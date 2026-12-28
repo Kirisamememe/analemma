@@ -1,17 +1,26 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, mock, spyOn, test } from "bun:test";
 
 import { fieldDefinitions } from "@analemma/contract";
 
+import * as displays from "@/components/shell/ui/hooks/use-is-displayed";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { changeTitle } from "@/testing/forms/change-title";
 import { pressSave } from "@/testing/forms/press-save";
 import { submitByEnter } from "@/testing/forms/submit-by-enter";
+import { WIDE_LAYOUT } from "@/testing/forms/wide-layout";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
 
-afterEach(cleanup);
+beforeEach(() => {
+  spyOn(displays, "useIsDisplayed").mockReturnValue(WIDE_LAYOUT);
+});
+
+afterEach(() => {
+  cleanup();
+  mock.restore();
+});
 
 const routes = {
   "admin/session/get": () => ({ output: { expiresAt: page.createdAt } }),

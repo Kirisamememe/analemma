@@ -7,7 +7,15 @@
 
   --container-sm: 42rem;
   --container-md: 64rem;
+  --container-info-popover: min(
+    45rem,
+    calc(100dvw - 1.5rem)
+  ); /* 狭い画面では左右に 12px を残す */
   --grid-template-columns-with-panel: minmax(0, 1fr) --spacing(84);
+  --grid-template-columns-panel-halves: repeat(
+    auto-fit,
+    minmax(min(100%, 18rem), 1fr)
+  ); /* 2列が入る幅のときだけ左右に分ける */
 
   --breakpoint-sm: 64rem;
 }
@@ -18,13 +26,11 @@
   height: min(100%, calc(100dvh - var(--viewport-top-inset, 0px)));
 }
 
-/* 上の帯の下に貼り付け、画面の下の端まで 16px を残す */
+/* 上の帯から画面の下の端までに貼り付ける */
 @utility below-page-bar {
-  --below-page-bar-top: calc(var(--page-bar-bottom, 0px) + --spacing(8));
-
   position: sticky;
-  top: var(--below-page-bar-top);
-  max-height: calc(100dvh - var(--below-page-bar-top) - --spacing(4));
+  top: var(--page-bar-bottom, 0px);
+  max-height: calc(100dvh - var(--page-bar-bottom, 0px));
 }
 
 @utility h-image-preview {

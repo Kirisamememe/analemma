@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { confirmSave } from "./confirm-save";
 
 const isEditing = (): boolean =>
-  screen.queryByRole("button", { name: "ページモジュールを削除" }) !== null;
+  screen.queryByRole("button", { name: "選び直す" }) === null;
 
 /** 保存のボタンを押し、編集の画面では確認にも答える。 */
 export const pressSave = async (): Promise<void> => {

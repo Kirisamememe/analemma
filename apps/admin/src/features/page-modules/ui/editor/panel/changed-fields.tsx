@@ -39,43 +39,41 @@ export const ChangedFields = ({
   const t = useTranslate();
 
   return (
-    <div className="hidden @md:block">
-      <PanelSection
-        note={t("pageModuleEditor.changedCount", { count: fields.length })}
-        title={t("pageModuleEditor.changedFields")}
-      >
-        <SplitBox>
-          {fields.map(({ name, label, onShow, onCompare, onReset }) => (
-            <SplitRow
-              action={
-                <>
-                  <SplitAction
-                    icon="diff"
-                    label={t("pageModuleEditor.compareField", { field: label })}
-                    onPress={onCompare}
-                  />
-                  <SplitAction
-                    icon="undo-2"
-                    isDisabled={isResetDisabled}
-                    label={t("pageModuleEditor.resetField", { field: label })}
-                    onPress={onReset}
-                  />
-                </>
-              }
-              key={name}
+    <PanelSection
+      note={t("pageModuleEditor.changedCount", { count: fields.length })}
+      title={t("pageModuleEditor.changedFields")}
+    >
+      <SplitBox>
+        {fields.map(({ name, label, onShow, onCompare, onReset }) => (
+          <SplitRow
+            action={
+              <>
+                <SplitAction
+                  icon="diff"
+                  label={t("pageModuleEditor.compareField", { field: label })}
+                  onPress={onCompare}
+                />
+                <SplitAction
+                  icon="undo-2"
+                  isDisabled={isResetDisabled}
+                  label={t("pageModuleEditor.resetField", { field: label })}
+                  onPress={onReset}
+                />
+              </>
+            }
+            key={name}
+          >
+            <Pressable
+              className="grow px-3 py-2 text-start transition scroll-focus-inset is-hovered:state-hover"
+              onPress={onShow}
             >
-              <Pressable
-                className="grow px-3 py-2 text-start transition scroll-focus-inset is-hovered:state-hover"
-                onPress={onShow}
-              >
-                <Text as="div" variant="caption">
-                  {label}
-                </Text>
-              </Pressable>
-            </SplitRow>
-          ))}
-        </SplitBox>
-      </PanelSection>
-    </div>
+              <Text as="div" variant="caption">
+                {label}
+              </Text>
+            </Pressable>
+          </SplitRow>
+        ))}
+      </SplitBox>
+    </PanelSection>
   );
 };

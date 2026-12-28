@@ -25,6 +25,8 @@ type Props = {
   form: EditorForm;
   /** 編集するページモジュールと種類。 */
   pageProps: PageModuleEditorProps;
+  /** 欄を片付けてから、渡した処理を呼ぶ関数(無ければすぐに呼ぶ)。 */
+  onLeave?: ((next: () => void) => void) | undefined;
 };
 
 /** 編集するページモジュールの公開状態・日時・変えたフィールドと、公開サイトで取得するコード。 */
@@ -33,6 +35,7 @@ export const EditorPanel = ({
   onReset,
   form,
   pageProps: { kind, page, onDeleted },
+  onLeave,
 }: Props): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();
@@ -59,27 +62,38 @@ export const EditorPanel = ({
         ];
 
   return (
-    <PanelFrame label={t("pageModuleEditor.info")}>
-      {page === undefined ? (
-        <PublicationControl isDisabled published={false} />
-      ) : (
-        <PublicationSection onDeleted={onDeleted} page={page} />
-      )}
-      <PanelRows
-        rows={[
-          {
-            label: t("pageModuleEditor.kindUpdatedAt"),
-            value: dateOf(kind.updatedAt),
-          },
-          ...dates,
-        ]}
-      />
-      {page !== undefined && (
-        <ChangedFieldsSection changes={changes} onReset={onReset} />
-      )}
-      <form.Subscribe selector={({ values }) => values.slug}>
-        {(slug) => <FetchCodeSection kind={kind.name} slug={slug} />}
-      </form.Subscribe>
-    </PanelFrame>
+    <PanelFrame
+      details={
+        <>
+          {page === undefined ? (
+            <PublicationControl isDisabled published={false} />
+          ) : (
+            <PublicationSection onDeleted={onDeleted} page={page} />
+          )}
+          <PanelRows
+            rows={[
+              {
+                label: t("pageModuleEditor.kindUpdatedAt"),
+                value: dateOf(kind.updatedAt),
+              },
+              ...dates,
+            ]}
+          />
+          {page !== undefined && (
+            <ChangedFieldsSection
+              changes={changes}
+              onLeave={onLeave}
+              onReset={onReset}
+            />
+          )}
+        </>
+      }
+      label={t("pageModuleEditor.info")}
+      response={
+        <form.Subscribe selector={({ values }) => values.slug}>
+          {(slug) => <FetchCodeSection kind={kind.name} slug={slug} />}
+        </form.Subscribe>
+      }
+    />
   );
 };

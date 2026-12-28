@@ -1,12 +1,21 @@
 import { act, cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, mock, spyOn, test } from "bun:test";
 
+import * as displays from "@/components/shell/ui/hooks/use-is-displayed";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
+import { WIDE_LAYOUT } from "@/testing/forms/wide-layout";
 import { kind } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
 
-afterEach(cleanup);
+beforeEach(() => {
+  spyOn(displays, "useIsDisplayed").mockReturnValue(WIDE_LAYOUT);
+});
+
+afterEach(() => {
+  cleanup();
+  mock.restore();
+});
 
 const clickSave = async (user: ReturnType<typeof userEvent.setup>) => {
   const [save] = screen.getAllByRole("button", { name: "保存" });

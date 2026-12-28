@@ -1,15 +1,22 @@
 import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, expect, mock, spyOn, test } from "bun:test";
 
+import * as displays from "@/components/shell/ui/hooks/use-is-displayed";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
 import { confirmPublication } from "@/testing/forms/confirm-publication";
+import { WIDE_LAYOUT } from "@/testing/forms/wide-layout";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  mock.restore();
+});
 
 test("公開の確認で公開を選び、Dialog が閉じるまで待つ", async () => {
+  spyOn(displays, "useIsDisplayed").mockReturnValue(WIDE_LAYOUT);
+
   const server = createPageModuleRoutes({ kinds: [kind], pageModules: [page] });
 
   renderApp({

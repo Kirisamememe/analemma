@@ -14,6 +14,7 @@ const Editor = (): ReactNode => {
 
   return (
     <>
+      <button type="button">選び直す</button>
       <input
         aria-label="タイトル"
         onChange={(event) => {
