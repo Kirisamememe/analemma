@@ -13,6 +13,7 @@ import {
 } from "./restricted-apis.ts";
 
 const ADMIN_EFFECT_HOOKS = [
+  "useBarPassing",
   "useHtmlPreferences",
   "useImageDrop",
   "useLoadingAnnouncement",
@@ -70,7 +71,7 @@ const uiImports = (
         `@analemma/ui/${layer}/**`,
       ]),
     ],
-    message: `ui/ で import できるのは、React と、\`@analemma/ui/\` か \`./\` で書く ui/ の中のモジュールと、場所ごとに決めたライブラリだけです(ui/primitives/ は react-aria-components・react-aria・@internationalized/date、Icon の部品は lucide-react、ui/tv.ts は tailwind-variants/config。サブパスは通しません)。業務と配線の値は props で受けます。${note}`,
+    message: `ui/ で import できるのは、React と、\`@analemma/ui/\` か \`./\` で書く ui/ の中のモジュールと、場所ごとに決めたライブラリだけです(ui/primitives/ は react-aria-components・react-aria・@internationalized/date、Icon の部品は lucide-react、ui/tv.ts は tailwind-variants/config、ui/patterns/diff/logic/ は diff。サブパスは通しません)。業務と配線の値は props で受けます。${note}`,
   },
 ];
 
@@ -221,6 +222,7 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
   inUi("layout/**/*.{ts,tsx}", uiImports(REACT, LAYOUT_LAYERS)),
   inUi("typography/**/*.{ts,tsx}", uiImports(REACT, LAYOUT_LAYERS)),
   inUi("tv.ts", uiImports([...REACT, "tailwind-variants/config"])),
+  inUi("patterns/diff/logic/*.ts", uiImports([...REACT, "diff"])),
   {
     files: [
       "**/apps/admin/src/{features,components}/**/*.{ts,tsx}",
@@ -243,10 +245,10 @@ export const ADMIN_OVERRIDES: readonly OxlintOverride[] = [
             "features/auth/create-auth-gate.ts",
             "features/auth/webauthn/create-authenticator.ts",
             "features/auth/webauthn/create-browser-web-authn.ts",
-            "features/deploy-tokens/issue/copy-text.ts",
             "features/page-modules/editor/create-editor-values.ts",
             "features/images/upload/upload-value.ts",
-            "ui/primitives/form-fields/focus-first-invalid-field.ts",
+            "ui/primitives/form-fields/focus/focus-first-invalid-field.ts",
+            "ui/primitives/form-fields/focus/show-field.ts",
             "ui/primitives/overlays/toast/toast-store.ts",
           ],
         },

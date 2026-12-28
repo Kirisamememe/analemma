@@ -110,6 +110,7 @@ export const KindPicker = ({ onSelect }: Props): ReactNode => {
           );
         }}
       </QueryContent>
+      {query._tag === "Failed" && <KindGuide />}
     </VStack>
   );
 };

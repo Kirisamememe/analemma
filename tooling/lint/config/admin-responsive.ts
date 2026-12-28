@@ -14,6 +14,7 @@ export const CONTENT_CONTAINER =
 export const ADMIN_ONLY_CLASSES = [
   "aspect-image",
   "page-drop-frame",
+  "below-page-bar",
   "h-image-preview",
   "image-dimmed",
   "image-caption-background",

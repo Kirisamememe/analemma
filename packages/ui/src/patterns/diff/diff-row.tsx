@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Center, HStack } from "@analemma/ui/layout";
+import type { ClassName } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { tv } from "@analemma/ui/tv";
 import { Text } from "@analemma/ui/typography";
@@ -24,15 +25,17 @@ type Props = {
   kind: "removed" | "added" | "none";
   /** 行の中身。 */
   children: ReactNode;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** 左に「−」か「+」を置き、消した行と足した行を面の色で分ける行。 */
-export const DiffRow = ({ kind, children }: Props): ReactNode => {
+export const DiffRow = ({ kind, children, className }: Props): ReactNode => {
   const { row, sign } = diffRow({ kind });
   const icon = ICONS[kind];
 
   return (
-    <HStack align="start" className={row()} gap={0} wrap={false}>
+    <HStack align="start" className={row({ className })} gap={0} wrap={false}>
       <Center className={sign()}>
         {icon !== undefined && <Icon name={icon} size="sm" weight="bold" />}
       </Center>

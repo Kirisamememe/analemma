@@ -3,6 +3,11 @@ import { useRef, useState } from "react";
 import { pageModuleSlug, pageModuleTitle } from "@analemma/contract";
 import { useToast } from "@analemma/ui/primitives/overlays";
 
+import {
+  pageModuleQueryKey,
+  pageModuleScope,
+  type LoadedPageModule,
+} from "../../queries/page-module-query";
 import { useSaveReview } from "../changes/hooks/use-save-review";
 import { collectChanges } from "../changes/logic/changes";
 import { isPageField, resetContent } from "../changes/logic/reset-field";
@@ -10,11 +15,6 @@ import { createEditorValues } from "../create-editor-values";
 import { refusedSaveErrors } from "../logic/editor-errors";
 import type { EditorValues } from "../logic/flat-content";
 import type { PageModuleEditorProps } from "../page-module-editor-props";
-import {
-  pageModuleQueryKey,
-  pageModuleScope,
-  type LoadedPageModule,
-} from "../queries/page-module-query";
 import { savePageModule } from "../queries/save-page-module";
 import { useChangeTracker } from "./use-change-tracker";
 import { useSavedValues } from "./use-saved-values";
@@ -58,7 +58,7 @@ export const useEditorForm = ({
   const review = useSaveReview();
 
   const saving = useApiMutation({
-    scope: pageModuleScope(page?.id ?? "new"),
+    ...(page === undefined ? {} : { scope: pageModuleScope(page.id) }), // 作成には、順番を守る公開の操作が無い
     send: async (values: EditorValues) => ({
       values,
       result: await savePageModule(api, {
@@ -69,7 +69,9 @@ export const useEditorForm = ({
     }),
     onSuccess: async ({ values, result }) => {
       if (result._tag === "Succeeded") {
-        saved.replace(values);
+        const { title } = result.data; // server が前後の空白を除いた値
+
+        saved.replace({ ...values, title });
         toast.show({
           tone: "success",
           message: t(
@@ -80,6 +82,8 @@ export const useEditorForm = ({
         });
 
         if (root.current !== null) {
+          if (title !== values.title) form.setFieldValue("title", title);
+
           onSaved(result.data);
 
           if (page !== undefined) {

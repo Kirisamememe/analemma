@@ -36,6 +36,8 @@ type Props = {
   isOpen: boolean;
   /** 開け閉めを知らせる関数。 */
   onOpenChange: (isOpen: boolean) => void;
+  /** 閉じる動きが終わり、画面から消えたときに呼ぶ関数。 */
+  onClosed?: (() => void) | undefined;
   /** モーダルの名前。 */
   title: string;
   /** 閉じるボタンの、アクセシブルな名前。 */
@@ -58,6 +60,7 @@ type Props = {
 export const Modal = ({
   isOpen,
   onOpenChange,
+  onClosed,
   title,
   closeLabel,
   isPending = false,
@@ -74,6 +77,7 @@ export const Modal = ({
       isLocked={isPending}
       isOpen={isOpen}
       layout="column"
+      onClosed={onClosed}
       onOpenChange={onOpenChange}
       size={size}
     >

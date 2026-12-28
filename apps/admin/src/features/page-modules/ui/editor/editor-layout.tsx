@@ -21,13 +21,13 @@ export const EditorLayout = ({
   children,
   ref,
 }: Props): ReactNode => (
-  <div className="grid gap-6 @md:grid-cols-with-panel @md:gap-x-12" ref={ref}>
+  <div
+    className="grid grid-cols-1 gap-6 @md:grid-cols-with-panel @md:gap-x-12"
+    ref={ref}
+  >
     <div>{heading}</div>
     <div className="@md:col-start-2 @md:row-span-2 @md:row-start-1">
-      <VStack
-        className="@md:sticky @md:top-8 @md:-mt-12 @md:max-h-dvh @md:py-12"
-        gap={0} // 上の余白で帯を避け、下の余白で画面の下の端に収める
-      >
+      <VStack className="@md:below-page-bar" gap={0}>
         {panel}
       </VStack>
     </div>

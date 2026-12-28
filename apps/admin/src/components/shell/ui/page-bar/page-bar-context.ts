@@ -1,9 +1,9 @@
-import { createContext } from "react";
+import { createContext, type RefObject } from "react";
 
 /** 画面の上の帯と、画面の中身が埋める帯の中の場所。 */
 type PageBar = {
   /** 帯の要素。 */
-  readonly bar: HTMLElement | null;
+  readonly bar: RefObject<HTMLElement | null>;
   /** 戻るリンクの中の、画面の名前を出す場所。 */
   readonly titleSlot: HTMLElement | null;
   /** 帯の右端の、操作を出す場所。 */
@@ -18,7 +18,7 @@ type PageBar = {
 
 /** 画面の中身から、帯の中の場所を読むための context。 */
 export const PageBarContext = createContext<PageBar>({
-  bar: null,
+  bar: { current: null },
   titleSlot: null,
   actionsSlot: null,
   isHeadingPast: false,

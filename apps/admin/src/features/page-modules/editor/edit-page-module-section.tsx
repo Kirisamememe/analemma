@@ -4,14 +4,14 @@ import { Announcement } from "@analemma/ui/patterns";
 import { Notice } from "@analemma/ui/primitives/notice";
 
 import { useKind } from "../kinds/hooks/use-kind";
+import {
+  loadPageModule,
+  pageModuleQueryKey,
+} from "../queries/page-module-query";
 import { EditorLoading } from "../ui/editor/editor-loading";
 import { DeletePageModule } from "./frame/delete-page-module";
 import { TitledSection } from "./frame/titled-section";
 import { PageModuleEditor } from "./page-module-editor";
-import {
-  loadPageModule,
-  pageModuleQueryKey,
-} from "./queries/page-module-query";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
@@ -52,79 +52,52 @@ export const EditPageModuleSection = ({
   const kind = useKind(page?.kind);
   const isReady = page !== undefined && kind._tag === "Loaded";
 
-  const announcement = (
-    <Announcement>{isReady && t("pageModuleEditor.editReady")}</Announcement>
-  );
+  const isLoading =
+    query._tag === "Loading" || (page !== undefined && kind._tag === "Loading");
 
-  if (page !== undefined && kind._tag === "Loaded") {
-    return (
-      <>
-        {announcement}
-        <PageTransition>
-          <PageModuleEditor
-            key={page.id}
-            kind={kind.kind}
-            manageTagsHref={manageTagsHref}
-            onDeleted={onDeleted}
-            onSaved={() => undefined}
-            page={page}
-          />
-        </PageTransition>
-      </>
-    );
-  }
+  const content = (): ReactNode => {
+    if (page === undefined) {
+      return (
+        <TitledSection title={t("pageModuleEditor.edit")}>
+          {query._tag === "Failed" ? (
+            <ErrorState
+              isRetrying={query.isRetrying}
+              layout="screen"
+              level={2}
+              onRetry={query.retry}
+              title={t("pageModuleEditor.loadFailed")}
+            />
+          ) : (
+            <Notice tone="warning">{t("pageModuleEditor.pageGone")}</Notice>
+          )}
+        </TitledSection>
+      );
+    }
 
-  if (
-    query._tag === "Loading" ||
-    (page !== undefined && kind._tag === "Loading")
-  ) {
-    return (
-      <>
-        {announcement}
-        <EditorLoading
-          label={t("ui.loading")}
-          title={t("pageModuleEditor.edit")}
-        />
-      </>
-    );
-  }
-
-  if (page === undefined) {
-    return (
-      <>
-        {announcement}
-        <PageTransition>
-          <TitledSection title={t("pageModuleEditor.edit")}>
-            {query._tag === "Failed" ? (
-              <ErrorState
-                isRetrying={query.isRetrying}
-                layout="screen"
-                level={2}
-                onRetry={query.retry}
-                title={t("pageModuleEditor.loadFailed")}
-              />
-            ) : (
-              <Notice tone="warning">{t("pageModuleEditor.pageGone")}</Notice>
-            )}
-          </TitledSection>
-        </PageTransition>
-      </>
-    );
-  }
-
-  const failure = kind._tag === "Failed" ? kind : undefined;
-
-  return (
-    <>
-      {announcement}
-      <BarActions>
-        <DeletePageModule
-          isDisabled={failure !== undefined && failure.isRetrying} // 取り直して編集のフォームに替わると、削除の Dialog ごと消える
+    if (kind._tag === "Loaded") {
+      return (
+        <PageModuleEditor
+          key={page.id}
+          kind={kind.kind}
+          manageTagsHref={manageTagsHref}
           onDeleted={onDeleted}
+          onSaved={() => undefined}
           page={page}
         />
-      </BarActions>
-      <PageTransition>
+      );
+    }
+
+    const failure = kind._tag === "Failed" ? kind : undefined;
+
+    return (
+      <>
+        <BarActions>
+          <DeletePageModule
+            isDisabled={failure !== undefined && failure.isRetrying} // 取り直して編集のフォームに替わると、削除の Dialog ごと消える
+            onDeleted={onDeleted}
+            page={page}
+          />
+        </BarActions>
         <TitledSection
           description={t("pageModuleEditor.kindOf", { kind: page.kind })}
           title={page.title}
@@ -142,7 +115,21 @@ export const EditPageModuleSection = ({
             />
           )}
         </TitledSection>
-      </PageTransition>
+      </>
+    );
+  };
+
+  return (
+    <>
+      <Announcement>{isReady && t("pageModuleEditor.editReady")}</Announcement>
+      {isLoading ? (
+        <EditorLoading
+          label={t("ui.loading")}
+          title={t("pageModuleEditor.edit")}
+        />
+      ) : (
+        <PageTransition>{content()}</PageTransition>
+      )}
     </>
   );
 };

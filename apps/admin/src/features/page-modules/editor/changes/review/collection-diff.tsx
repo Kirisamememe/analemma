@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
+import { TextDiff } from "@analemma/ui/patterns/diff";
+
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
-import { TextDiff } from "@/components/diff/ui/text-diff";
 import { useTranslate } from "@/i18n/use-translate";
 import { loadTags, tagsQueryKey } from "@/queries/tags-query";
 

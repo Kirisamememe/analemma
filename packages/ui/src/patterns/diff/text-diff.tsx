@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 
-import { type DiffLine, diffText, type TextPair } from "../logic/diff-text";
-import { DiffBox } from "./diff-box";
+import { InsetFrame } from "@analemma/ui/layout";
+import type { ClassName } from "@analemma/ui/merge";
+
 import { DiffRow } from "./diff-row";
+import { type DiffLine, diffText, type TextPair } from "./logic/diff-text";
 
 const SKIPPED = "⋯";
 const BLANK = "\u{A0}";
@@ -20,10 +22,17 @@ const KINDS = {
 type Props = TextPair & {
   /** 値が空のときに出す文言。 */
   emptyLabel: string;
+  /** 外から足すクラス名。 */
+  className?: ClassName | undefined;
 };
 
 /** 前後の文字列の違いを、変えた行だけ並べ、違う文字に濃い色を敷いて見せる。 */
-export const TextDiff = ({ before, after, emptyLabel }: Props): ReactNode => {
+export const TextDiff = ({
+  before,
+  after,
+  emptyLabel,
+  className,
+}: Props): ReactNode => {
   const draw = (line: DiffLine): ReactNode => {
     switch (line._tag) {
       case "RemovedEmpty":
@@ -56,12 +65,12 @@ export const TextDiff = ({ before, after, emptyLabel }: Props): ReactNode => {
   };
 
   return (
-    <DiffBox>
+    <InsetFrame className={className}>
       {diffText({ before, after }).map((line) => (
         <DiffRow key={line.position} kind={KINDS[line._tag]}>
           {draw(line)}
         </DiffRow>
       ))}
-    </DiffBox>
+    </InsetFrame>
   );
 };

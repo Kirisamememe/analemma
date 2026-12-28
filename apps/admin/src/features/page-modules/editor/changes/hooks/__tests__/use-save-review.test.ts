@@ -10,10 +10,8 @@ const reviewed = { saved: values, current: values, changes: [] };
 
 const setup = () => {
   const { result } = renderHook(() => useSaveReview());
-  const review = result.current;
-  const hide = review.attach(document.createElement("div"));
 
-  return { review, hide };
+  return result.current;
 };
 
 const isSettled = (promise: Promise<unknown>): Promise<boolean> =>
@@ -25,7 +23,7 @@ const isSettled = (promise: Promise<unknown>): Promise<boolean> =>
   ]);
 
 test("保存を選ぶと、送っている状態に替えて、すぐに答えを返す", async () => {
-  const { review } = setup();
+  const review = setup();
   const asked = review.ask(reviewed);
 
   expect(review.isAsking()).toBe(true);
@@ -35,30 +33,30 @@ test("保存を選ぶと、送っている状態に替えて、すぐに答え�
 });
 
 test("やめると閉じ、Dialog が消えてから答えを返す", async () => {
-  const { review, hide } = setup();
+  const review = setup();
   const asked = review.ask(reviewed);
 
   review.answer(false);
   expect(await isSettled(asked)).toBe(false);
   expect(review.getState()._tag).toBe("Closed");
 
-  hide?.();
+  review.closed();
   expect(await asked).toBe(false);
 });
 
 test("Dialog がもう消えていれば、待たずに閉じる", async () => {
-  const { review, hide } = setup();
+  const review = setup();
 
-  hide?.();
+  review.closed();
   expect(await isSettled(review.close())).toBe(true);
 });
 
 test("閉じた後に遅れて届いた答えは、次の確認に影響しない", async () => {
-  const { review, hide } = setup();
+  const review = setup();
   const first = review.ask(reviewed);
 
   review.answer(false);
-  hide?.();
+  review.closed();
   await first;
   review.answer(true);
 

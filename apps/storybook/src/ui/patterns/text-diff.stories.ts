@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-import { TextDiff } from "@/components/diff/ui/text-diff";
+import { TextDiff } from "@analemma/ui/patterns/diff";
 
 const meta = {
-  title: "components/diff/TextDiff",
+  title: "patterns/TextDiff",
   component: TextDiff,
   args: {
     before: "更新はゆっくりです。",

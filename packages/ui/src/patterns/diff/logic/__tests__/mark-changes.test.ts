@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import {
   type DiffPart,
   markChanges,
-} from "@/components/diff/logic/mark-changes";
+} from "@analemma/ui/patterns/diff/logic/mark-changes";
 
 const show = (parts: readonly DiffPart[]) =>
   parts.map(({ text, isMarked }) => (isMarked ? `[${text}]` : text)).join("");

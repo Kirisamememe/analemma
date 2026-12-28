@@ -34,11 +34,11 @@ const changesTo = (names: Record<string, string>) => {
   );
 
   return {
-    items: items.map(({ _tag, position, to, summary }) => [
-      _tag,
-      position,
-      to,
-      summary,
+    items: items.map((item) => [
+      item._tag,
+      item.position,
+      item._tag === "Moved" ? item.to : undefined,
+      item.summary,
     ]),
     fields: fields.map(({ name }) => name),
   };
@@ -48,8 +48,8 @@ describe("collectRepeatChanges", () => {
   test("消した要素は保存したときの位置で、足した要素は今の位置で示す", () => {
     expect(changesTo({ a: "A", c: "C", d: "1行目\n2行目" })).toEqual({
       items: [
-        ["Removed", 2, 2, "B"],
-        ["Added", 3, 3, "1行目"],
+        ["Removed", 2, undefined, "B"],
+        ["Added", 3, undefined, "1行目"],
       ],
       fields: [],
     });
@@ -63,7 +63,7 @@ describe("collectRepeatChanges", () => {
 
   test("消すのと並べ替えを同時にしても、位置の変わった要素を動かしたとする", () => {
     expect(changesTo({ c: "C", b: "B" }).items).toEqual([
-      ["Removed", 1, 1, "A"],
+      ["Removed", 1, undefined, "A"],
       ["Moved", 3, 1, "C"],
     ]);
   });
@@ -76,7 +76,7 @@ describe("collectRepeatChanges", () => {
 
   test("文字を入力していない要素の見分けは、空にする", () => {
     expect(changesTo({ a: "A", b: "B", c: "C", d: "" }).items).toEqual([
-      ["Added", 4, 4, ""],
+      ["Added", 4, undefined, ""],
     ]);
   });
 });

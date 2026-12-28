@@ -71,6 +71,7 @@ const MERGE_CONFIG: TWMergeConfig = {
       ],
       w: ["w-sheet"],
       "border-w": ["border-icon"],
+      "border-color": ["border-changed"],
       z: [{ z: ["sticky", "overlay", "toast"] }],
       delay: ["loading-delay"],
       duration: [{ duration: ["fast", "normal"] }],

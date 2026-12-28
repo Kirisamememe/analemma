@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { diffText } from "@/components/diff/logic/diff-text";
+import { diffText } from "@analemma/ui/patterns/diff/logic/diff-text";
 
 const SIGNS = {
   Removed: "- ",

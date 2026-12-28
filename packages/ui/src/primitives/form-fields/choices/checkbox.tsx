@@ -60,7 +60,6 @@ export const Checkbox = ({
   className,
 }: CheckboxProps): ReactNode => {
   const fieldState = {
-    ...(changedLabel === undefined ? {} : { "data-changed": true }),
     ...(errorMessage === undefined ? {} : { isInvalid: true }),
     ...(validationBehavior === undefined ? {} : { validationBehavior }),
     ...(isSelected === undefined ? {} : { isSelected }),

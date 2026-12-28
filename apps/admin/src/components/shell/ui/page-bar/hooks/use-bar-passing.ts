@@ -1,21 +1,22 @@
-import { use } from "react";
+import { use, useEffect, useRef } from "react";
 
 import { PageBarContext } from "../page-bar-context";
 
-/** 付けた見出しがスクロールで帯の下に隠れたかを、帯に知らせる ref callback を返す。 */
+/** 付けた見出しがスクロールで帯の下に隠れたかを、帯に知らせる ref を返す。 */
 export const useBarPassing = () => {
   const { bar, setIsHeadingPast } = use(PageBarContext);
+  const heading = useRef<HTMLDivElement>(null);
 
-  return (heading: HTMLElement | null) => {
-    if (heading === null || bar === null) return;
-
+  useEffect(() => {
     const listening = new AbortController();
     const options = { passive: true, signal: listening.signal };
 
     const update = (): void => {
+      if (heading.current === null || bar.current === null) return;
+
       setIsHeadingPast(
-        heading.getBoundingClientRect().bottom <
-          bar.getBoundingClientRect().bottom,
+        heading.current.getBoundingClientRect().bottom <
+          bar.current.getBoundingClientRect().bottom,
       );
     };
 
@@ -27,5 +28,7 @@ export const useBarPassing = () => {
       listening.abort();
       setIsHeadingPast(false); // 見出しの無い読み込み中の欄に替わっても、行き先の文言を出す
     };
-  };
+  }, [bar, setIsHeadingPast]);
+
+  return heading;
 };

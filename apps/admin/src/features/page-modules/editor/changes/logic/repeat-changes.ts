@@ -9,17 +9,24 @@ import { findMovedItems } from "./moved-items";
 
 /** 要素の並びの変更。 */
 export type RepeatItemChange = {
-  /** 足したか、消したか、動かしたか。 */
-  readonly _tag: "Added" | "Removed" | "Moved";
   /** 要素の ID。 */
   readonly id: string;
   /** 1から数えた位置(足した要素は今の、ほかは保存したときの位置)。 */
   readonly position: number;
-  /** 動かした先の位置(動かした要素以外では、今と同じ位置)。 */
-  readonly to: number;
   /** 要素を見分けるための、最初に入力した文字列。 */
   readonly summary: string;
-};
+} & (
+  | {
+      /** 足したか、消したか。 */
+      readonly _tag: "Added" | "Removed";
+    }
+  | {
+      /** 動かした。 */
+      readonly _tag: "Moved";
+      /** 動かした先の位置。 */
+      readonly to: number;
+    }
+);
 
 /** 要素の並びを変えた repeat の、変更の内訳。 */
 type RepeatChanges = {
@@ -77,7 +84,6 @@ export const collectRepeatChanges = (
           _tag: "Removed" as const,
           id,
           position: before.indexOf(id) + 1,
-          to: before.indexOf(id) + 1,
           summary: summaryOf("saved", id),
         })),
       ...moved.map((id) => ({
@@ -93,7 +99,6 @@ export const collectRepeatChanges = (
           _tag: "Added" as const,
           id,
           position: after.indexOf(id) + 1,
-          to: after.indexOf(id) + 1,
           summary: summaryOf("current", id),
         })),
     ],

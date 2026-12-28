@@ -59,6 +59,8 @@ const ARTICLES = [
 type Opened = {
   /** 選んであるタグの ID。 */
   readonly chosen?: string;
+  /** タグの付いた記事。 */
+  readonly articles?: readonly FakeArticleSeed[];
   /** 固定しておくタグの ID。 */
   readonly pinned?: readonly string[];
   /** 記事の項目を任意にするか。 */
@@ -71,6 +73,7 @@ const PAGE_ID = "019a0000-0000-7000-8000-000000000001";
 
 const opened = ({
   chosen,
+  articles = ARTICLES,
   pinned = PINNED,
   optional = false,
   routes = {},
@@ -113,7 +116,7 @@ const opened = ({
 
     return {
       ...createArticleRoutes({
-        articles: ARTICLES,
+        articles,
         pinned,
         tags: [NOTE, TRAVEL, NEWS],
       }).routes,
@@ -141,6 +144,20 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Chosen: Story = {};
+
+/** 360px に狭めても、タイトルが「…」で省略され、画面が横にスクロールしないことを見る。 */
+export const LongTitles: Story = {
+  args: opened({
+    chosen: NOTE.id,
+    articles: [
+      published(
+        "夜明けの湖畔で霧が晴れるのを待って撮影した写真と、その日の天気や機材や歩いた道のりを、忘れないうちに細かく書き残した長い記録",
+        { datetime: "2026-12-24T06:30:00+09:00", tags: [NOTE] },
+      ),
+      ...ARTICLES,
+    ],
+  }),
+};
 
 export const Optional: Story = {
   args: opened({ chosen: NOTE.id, optional: true }),
