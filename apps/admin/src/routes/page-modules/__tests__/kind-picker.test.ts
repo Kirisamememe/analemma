@@ -107,3 +107,31 @@ test("カードを押すと、その種類の作成の画面を開く", async ()
     screen.getByRole("heading", { name: "道具の一覧のフィールド" }),
   ).toBeDefined();
 });
+
+test("種類の一覧を読めないときも、種類を追加する方法を出す", async () => {
+  const { routes } = createPageModuleRoutes({ kinds: [] });
+
+  renderApp({
+    path: "/page-modules/new",
+    routes: {
+      ...routes,
+      "admin/kinds/list": () => ({
+        error: "INTERNAL_SERVER_ERROR",
+        defined: false,
+      }),
+    },
+  });
+
+  expect(
+    await screen.findByRole(
+      "button",
+      { name: "もう一度試す" },
+      { timeout: 5000 },
+    ),
+  ).toBeDefined();
+  expect(
+    screen.getByRole("complementary", {
+      name: "ページモジュールの種類を追加するには",
+    }),
+  ).toBeDefined();
+});
