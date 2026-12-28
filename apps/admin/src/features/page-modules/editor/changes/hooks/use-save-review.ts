@@ -30,8 +30,8 @@ export type SaveReview = {
   readonly answer: (isConfirmed: boolean) => void;
   /** 閉じ、Dialog が画面から消えるまで待つ。 */
   readonly close: () => Promise<void>;
-  /** Dialog の中身の要素を受け取る ref callback。 */
-  readonly attach: (content: HTMLElement | null) => (() => void) | undefined;
+  /** Dialog が画面から消えたことを伝える。 */
+  readonly closed: () => void;
 };
 
 const createSaveReview = (): SaveReview => {
@@ -71,6 +71,7 @@ const createSaveReview = (): SaveReview => {
     ask: async (reviewed) => {
       asked = Promise.withResolvers();
       state = { ...state, reviewed };
+      isShown = true;
       move("Asking");
 
       const isConfirmed = await asked.promise;
@@ -84,15 +85,9 @@ const createSaveReview = (): SaveReview => {
       if (state._tag === "Asking") asked?.resolve(isConfirmed);
     },
     close,
-    attach: (content) => {
-      if (content === null) return undefined;
-
-      isShown = true;
-
-      return () => {
-        isShown = false;
-        closing?.resolve(undefined);
-      };
+    closed: () => {
+      isShown = false;
+      closing?.resolve(undefined);
     },
   };
 };

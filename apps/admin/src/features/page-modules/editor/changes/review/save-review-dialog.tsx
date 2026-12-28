@@ -54,6 +54,7 @@ export const SaveReviewDialog = ({ review, isPublished }: Props): ReactNode => {
       }}
       isOpen={_tag !== "Closed"}
       isPending={isSending}
+      onClosed={review.closed}
       onOpenChange={(isOpen) => {
         if (!isOpen) cancel();
       }}
@@ -62,7 +63,6 @@ export const SaveReviewDialog = ({ review, isPublished }: Props): ReactNode => {
       })}
     >
       <ReviewBody
-        attach={review.attach}
         note={isPublished ? t("pageModuleEditor.review.published") : undefined}
       >
         {reviewed.changes.map((change) => (
