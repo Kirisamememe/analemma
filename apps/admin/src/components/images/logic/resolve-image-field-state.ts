@@ -35,7 +35,6 @@ export const resolveImageFieldState = (
       name,
       badge: view.badge,
       tone: view.tone,
-      isPending: view.isPending,
       message: view.missing,
     };
   }

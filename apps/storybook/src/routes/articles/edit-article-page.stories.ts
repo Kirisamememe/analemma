@@ -251,34 +251,21 @@ export const WithImages: Story = {
   },
 };
 
-const CONVERSION_MS = 8000;
-
-/** 変換中のまま・開いて8秒後に変換が終わる・変換できなかった・消えた画像を書いた下書き。 */
-export const ImageStates: Story = {
+/** 出せない画像(変換できなかった・消えた・ID の形でない)と、ID の無い画像を書いた下書き。 */
+export const MissingImages: Story = {
   args: {
-    /** 作り物の server に変換中の画像を置き、8秒後に1枚だけ変換を終えたことにする。 */
+    /** 作り物の server に、変換できなかった画像だけを置く。 */
     createRoutes: () => {
-      const [finished] = SAMPLE_IMAGES;
-
       const library = createImageRoutes([
-        { title: "変換中の画像", status: "processing" },
-        { ...finished },
         { title: "変換できなかった画像", status: "unreadable" },
       ]);
 
-      const [converting, settling, failed] = library.images();
-      const getMany = library.routes["admin/images/getMany"];
-      const openedAt = Date.now();
-
       const body = [
-        "# 現像を待つ間に",
-        "変換中の画像には、輪の回る絵が出る。",
-        `::image[変換を待つ1枚]{#${converting?.id ?? ""}}`,
-        "次の画像は、開いて8秒後に変換が終わり、本物に替わる。",
-        `::image[もうすぐ届く、峠の夕暮れ]{#${settling?.id ?? ""}}`,
-        "変換できなかった画像と、消えた画像。",
-        `::image[読めなかった1枚]{#${failed?.id ?? ""}}`,
+        "# 出せない画像",
+        "変換できなかった画像も、消した画像も、ID の形でない画像も、同じ絵になる。",
+        `::image[変換できなかった1枚]{#${library.images()[0]?.id ?? ""}}`,
         `::image[消した1枚]{#${MISSING_IMAGE_ID}}`,
+        "::image[ID を打ち間違えた1枚]{#harbor-2026}",
         "ID の無い画像は、書いた文字のまま出る。",
         "::image[ID を書き忘れた1枚]",
         "",
@@ -287,26 +274,6 @@ export const ImageStates: Story = {
       return {
         ...library.routes,
         ...createArticleRoutes({ articles: [{ ...DRAFT, body }] }).routes,
-        "admin/images/getMany": (input) => {
-          const reply = getMany(input);
-          const isConverted = Date.now() - openedAt > CONVERSION_MS;
-
-          if (!("output" in reply) || isConverted) return reply;
-
-          const images = reply.output.images.filter(
-            ({ id }) => id !== settling?.id,
-          );
-
-          if (settling && input.ids.includes(settling.id)) {
-            images.push({
-              ...settling,
-              status: "processing",
-              deliveryImages: [],
-            });
-          }
-
-          return { output: { images } };
-        },
       };
     },
   },
@@ -434,9 +401,9 @@ export const IncompletePreview: Story = {
   },
 };
 
-/** 変換中・変換できなかった・消えた画像を書いた下書きのプレビュー。 */
-export const ImageStatesPreview: Story = {
-  args: { ...ImageStates.args, path: `${OPENED}?preview=true` },
+/** 出せない画像を書いた下書きのプレビュー。 */
+export const MissingImagesPreview: Story = {
+  args: { ...MissingImages.args, path: `${OPENED}?preview=true` },
 };
 
 /** 下書きを保存できない server につないだ画面。 */

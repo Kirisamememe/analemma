@@ -1,7 +1,5 @@
 import { MISSING_IMAGE } from "@analemma/contract";
 
-import converting from "../../../../../pictures/converting.svg";
-import failed from "../../../../../pictures/failed.svg";
 import loading from "../../../../../pictures/loading.svg";
 
 import type { BodyImageStates } from "@/features/articles/body-images/logic/body-image";
@@ -15,11 +13,5 @@ export const useBodyImageStates = (): BodyImageStates => {
   return {
     missing: { ...size, src: path, alt: t("articles.bodyImage.missing") },
     loading: { ...size, src: loading, alt: t("articles.bodyImage.loading") },
-    converting: {
-      ...size,
-      src: converting,
-      alt: t("articles.bodyImage.converting"),
-    },
-    failed: { ...size, src: failed, alt: t("articles.bodyImage.failed") },
   };
 };

@@ -154,8 +154,6 @@ export const createBodyMount = ({
 
     const disconnect = session.connect({ read });
 
-    images.watch();
-
     return { editor, sync, disconnect };
   };
 
@@ -164,7 +162,6 @@ export const createBodyMount = ({
     opened = undefined;
     undoable.set(false);
     redoable.set(false);
-    images.unwatch();
     current.disconnect();
     current.editor.destroy();
   };

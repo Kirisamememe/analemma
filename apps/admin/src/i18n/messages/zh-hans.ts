@@ -667,8 +667,6 @@ export const zhHans = {
   "articles.editor.link.urlRequired": "请输入 URL。",
   "articles.bodyImage.missing": "图片不存在",
   "articles.bodyImage.loading": "正在加载图片",
-  "articles.bodyImage.converting": "正在转换图片",
-  "articles.bodyImage.failed": "图片无法转换",
   "articles.editor.image.title": "插入图片",
   "articles.editor.image.caption": "说明文字",
   "articles.editor.image.captionHint": "留空则不添加说明文字",

@@ -721,8 +721,6 @@ export const en = {
   "articles.editor.link.urlRequired": "Enter a URL.",
   "articles.bodyImage.missing": "Image not found",
   "articles.bodyImage.loading": "Loading the image",
-  "articles.bodyImage.converting": "Converting the image",
-  "articles.bodyImage.failed": "The image could not be converted",
   "articles.editor.image.title": "Insert image",
   "articles.editor.image.caption": "Caption",
   "articles.editor.image.captionHint":
