@@ -9,7 +9,7 @@ import { overlayPanel } from "./overlay-panel-style";
 
 const tooltip = tv({
   base: [
-    "z-overlay max-w-xs rounded-control px-2 py-1",
+    "max-w-xs rounded-control px-2 py-1",
     overlayPanel(),
     typography({ role: "caption" }),
   ],
@@ -29,7 +29,11 @@ type Props = {
 export const Tooltip = ({ label, children, className }: Props): ReactNode => (
   <TooltipTrigger closeDelay={300} delay={400}>
     {children}
-    <AriaTooltip className={tooltip({ className })} offset={6}>
+    <AriaTooltip
+      className={tooltip({ className })}
+      offset={6}
+      style={{ zIndex: "var(--z-index-overlay)" }}
+    >
       {label}
     </AriaTooltip>
   </TooltipTrigger>
