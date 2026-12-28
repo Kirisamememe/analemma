@@ -11,6 +11,7 @@ import {
 } from "@/testing/fake-routes/create-article-routes";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
 import { failedReply } from "@/testing/fake-routes/fake-replies";
+import { pressSave } from "@/testing/forms/press-save";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
 
@@ -81,14 +82,6 @@ const edit = ({
 
 const press = async (name: string | RegExp) => {
   await userEvent.click(await screen.findByRole("button", { name }));
-};
-
-const pressSave = async () => {
-  const [button] = screen.getAllByRole("button", { name: "保存" });
-
-  if (button === undefined) throw new Error("保存のボタンがありません");
-
-  await userEvent.click(button);
 };
 
 const save = async () => {

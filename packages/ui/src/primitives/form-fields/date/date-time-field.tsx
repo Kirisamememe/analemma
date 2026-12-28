@@ -31,6 +31,8 @@ export type DateTimeFieldProps = {
   requiredLabel?: string | undefined;
   /** 入力が任意であることを示す文言。 */
   optionalLabel?: string | undefined;
+  /** 値を変えたことを示す文言。 */
+  changedLabel?: string | undefined;
   /** 年・月・日・時・分が埋まっていないときに出す、誤りの知らせ。 */
   incompleteMessage: string;
   /** 無効か。 */
@@ -59,6 +61,7 @@ export const DateTimeField = ({
   value,
   requiredLabel,
   optionalLabel,
+  changedLabel,
   incompleteMessage,
   isDisabled = false,
   isReadOnly = false,
@@ -92,6 +95,7 @@ export const DateTimeField = ({
   const behavior = draft.incomplete ? "native" : validationBehavior;
 
   const fieldState = {
+    ...(changedLabel === undefined ? {} : { "data-changed": true }),
     ...(message === undefined ? {} : { isInvalid: true }),
     ...(behavior === undefined ? {} : { validationBehavior: behavior }),
     ...(dateTime === undefined ? {} : { value: dateTime }),
@@ -113,7 +117,11 @@ export const DateTimeField = ({
       placeholderValue={placeholder}
       {...fieldState}
     >
-      <FieldLabel optionalLabel={optionalLabel} requiredLabel={requiredLabel}>
+      <FieldLabel
+        changedLabel={changedLabel}
+        optionalLabel={optionalLabel}
+        requiredLabel={requiredLabel}
+      >
         {label}
       </FieldLabel>
       <DateInput onBlur={draft.onBlur} uncommittedRef={uncommittedRef} />

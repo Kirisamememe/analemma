@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
 import { isPresetKind } from "../../kinds/logic/kind-sections";
-import { ChooseAgainButton } from "../../ui/editor/choose-again-button";
-import { PanelFrame } from "../../ui/editor/panel-frame";
-import { PanelRows } from "../../ui/editor/panel-rows";
-import { PublicationControl } from "../../ui/editor/publication-control";
+import { ChooseAgainButton } from "../../ui/editor/panel/choose-again-button";
+import { PanelFrame } from "../../ui/editor/panel/panel-frame";
+import { PanelRows } from "../../ui/editor/panel/panel-rows";
+import { PublicationControl } from "../../ui/editor/panel/publication-control";
 import type { EditorForm } from "../hooks/use-editor-form";
 import type { PageModuleEditorProps } from "../page-module-editor-props";
 import { FetchCodeSection } from "./fetch-code-section";

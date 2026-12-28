@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 
-import { HStack, VStack } from "@analemma/ui/layout";
+import { Center, HStack, VStack } from "@analemma/ui/layout";
+import { ChangedBadge } from "@analemma/ui/primitives/form-fields";
 import { Text } from "@analemma/ui/typography";
 
 import { Branch } from "./branch";
@@ -14,6 +15,8 @@ export type ContentGroupProps = {
   label: string;
   /** まとまりに結び付いた誤り。 */
   error: string | undefined;
+  /** 値を変えたことを示す文言。 */
+  changedLabel?: string | undefined;
   /** 項目の型。 */
   kind: "group" | "repeat";
   /** 親の group から見出しに枝をつなぐか。 */
@@ -26,6 +29,7 @@ export type ContentGroupProps = {
 export const ContentGroup = ({
   label,
   error,
+  changedLabel,
   kind,
   inGroup = false,
   children,
@@ -60,6 +64,11 @@ export const ContentGroup = ({
         >
           {label}
         </Text>
+        {changedLabel !== undefined && (
+          <Center className="ps-2">
+            <ChangedBadge>{changedLabel}</ChangedBadge>
+          </Center>
+        )}
       </HStack>
       <HStack
         align="stretch"

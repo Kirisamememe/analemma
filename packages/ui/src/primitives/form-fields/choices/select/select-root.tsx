@@ -23,6 +23,8 @@ export type SelectRootProps = {
   isDisabled?: boolean | undefined;
   /** 誤りがあるか。 */
   isInvalid?: boolean | undefined;
+  /** 値を変えたか。 */
+  isChanged?: boolean | undefined;
   /** 選択値が変わったときに呼ぶ関数。 */
   onChange?: ((value: string | null) => void) | undefined;
   /** focus が外れたときに呼ぶ関数。 */
@@ -46,6 +48,7 @@ export const SelectRoot = ({
   isDisabled = false,
   value,
   isInvalid,
+  isChanged = false,
   onBlur,
   onChange,
   validationBehavior,
@@ -61,6 +64,7 @@ export const SelectRoot = ({
     ...(name === undefined ? {} : { name }),
     ...(selectedValue === undefined ? {} : { value: selectedValue }),
     ...(isInvalid === undefined ? {} : { isInvalid }),
+    ...(isChanged ? { "data-changed": true } : {}),
     ...(validationBehavior === undefined ? {} : { validationBehavior }),
     ...(containPortal ? { ref: rootRef } : {}),
   };

@@ -43,6 +43,9 @@ const EDGE_SIDES: Readonly<Record<string, EdgeSide>> = {
 const EDGE_OUTER =
   "1px solid light-dark( color-mix(in oklab, var(--color-fg) 10%, transparent), color-mix(in oklab, var(--color-fg) 14%, transparent) )";
 
+const BORDER_CHANGED =
+  "light-dark( color-mix(in oklab, var(--palette-green-800) 70%, var(--palette-green-400)), color-mix(in oklab, var(--palette-green-400) 60%, transparent) )";
+
 const utilityOf = (node: ChildNode): string | undefined => {
   const parent = node.parent;
 
@@ -96,6 +99,16 @@ const violations = (source: string, file: string): string[] => {
         owner === "edge-outer" &&
         decl.prop === "outline" &&
         decl.value.replaceAll(/\s+/gv, " ") === EDGE_OUTER
+      ) {
+        return;
+      }
+
+      if (
+        owner === "border-changed" &&
+        rule instanceof AtRule &&
+        rule.name === "utility" &&
+        decl.prop === "border-color" &&
+        decl.value.replaceAll(/\s+/gv, " ") === BORDER_CHANGED
       ) {
         return;
       }
@@ -238,6 +251,15 @@ test("縁の utility に、決めた色と幅のほかの線を足すと検出�
     `${THEME}:1 border-bottom-width`,
     `${THEME}:1 border-top-width`,
   ]);
+});
+
+test("変えた欄の枠の utility に、決めた色のほかの枠を足すと検出する", () => {
+  expect(
+    violations(
+      "@utility border-changed { border-color: var(--color-success); border-width: 2px; }",
+      THEME,
+    ),
+  ).toEqual([`${THEME}:1 border-color`, `${THEME}:1 border-width`]);
 });
 
 test("1辺の縁の影の向き・太さ・色を変えたり、縁のほかで影を描いたりすると検出する", () => {

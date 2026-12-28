@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { usePublication } from "../../hooks/use-publication";
 import type { PageModuleSummary } from "../../queries/page-modules-query";
-import { PublicationControl } from "../../ui/editor/publication-control";
+import { PublicationControl } from "../../ui/editor/panel/publication-control";
 
 import { useIsSubmitting } from "@/components/forms";
 

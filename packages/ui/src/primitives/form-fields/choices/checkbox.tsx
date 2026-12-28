@@ -3,6 +3,7 @@ import { CheckboxField } from "react-aria-components";
 
 import type { ClassName } from "@analemma/ui/merge";
 import { fieldRoot } from "@analemma/ui/primitives/form-fields/field-control";
+import { ChangedBadge } from "@analemma/ui/primitives/form-fields/parts/changed-badge";
 import { FieldDescription } from "@analemma/ui/primitives/form-fields/parts/field-description";
 import { FieldErrorMessage } from "@analemma/ui/primitives/form-fields/parts/field-error-message";
 import { NecessityBadge } from "@analemma/ui/primitives/form-fields/parts/necessity-badge";
@@ -23,6 +24,8 @@ export type CheckboxProps = {
   isSelected?: boolean | undefined;
   /** 入力が要ることを示す文言。 */
   requiredLabel?: string | undefined;
+  /** 値を変えたことを示す文言。 */
+  changedLabel?: string | undefined;
   /** 無効か。 */
   isDisabled?: boolean | undefined;
   /** 読み取り専用か。 */
@@ -47,6 +50,7 @@ export const Checkbox = ({
   defaultSelected = false,
   isSelected,
   requiredLabel,
+  changedLabel,
   isDisabled = false,
   isReadOnly = false,
   validationBehavior,
@@ -56,6 +60,7 @@ export const Checkbox = ({
   className,
 }: CheckboxProps): ReactNode => {
   const fieldState = {
+    ...(changedLabel === undefined ? {} : { "data-changed": true }),
     ...(errorMessage === undefined ? {} : { isInvalid: true }),
     ...(validationBehavior === undefined ? {} : { validationBehavior }),
     ...(isSelected === undefined ? {} : { isSelected }),
@@ -81,6 +86,9 @@ export const Checkbox = ({
       <CheckboxInput label={label}>
         {requiredLabel !== undefined && (
           <NecessityBadge necessity="required">{requiredLabel}</NecessityBadge>
+        )}
+        {changedLabel !== undefined && (
+          <ChangedBadge>{changedLabel}</ChangedBadge>
         )}
       </CheckboxInput>
       {description !== undefined && (

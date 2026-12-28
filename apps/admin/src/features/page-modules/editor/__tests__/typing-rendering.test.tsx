@@ -173,9 +173,9 @@ test("保存の始めと終わりには入力欄だけを1回ずつ、server の
   expect(rows).toHaveBeenCalled();
   expect(itemCards).toHaveBeenCalled();
 
-  const [save] = screen.getAllByRole("button", { name: "保存" });
+  const save = screen.getByRole("button", { name: "保存" });
 
-  if (save === undefined) throw new Error("保存のボタンがありません");
+  await userEvent.type(body, "X");
 
   const beforeSave = unrelated();
   const groupsBeforeSave = new Map(groupCounts);

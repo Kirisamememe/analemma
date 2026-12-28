@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 
 import { useToast } from "@analemma/ui/primitives/overlays";
 
-import { CodeBox } from "../../ui/editor/code-box";
-import { PanelSection } from "../../ui/editor/panel-section";
+import { CodeBox } from "../../ui/editor/panel/code-box";
+import { PanelSection } from "../../ui/editor/panel/panel-section";
 import { toFetchCode } from "../logic/fetch-code";
 
 import { useCopyText } from "@/components/clipboard/hooks/use-copy-text";

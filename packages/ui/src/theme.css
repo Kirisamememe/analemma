@@ -262,6 +262,14 @@
   }
 }
 
+/* 値を変えた欄の枠。light は薄めると灰色に見えるので、2つの緑を混ぜて濃くする */
+@utility border-changed {
+  border-color: light-dark(
+    color-mix(in oklab, var(--palette-green-800) 70%, var(--palette-green-400)),
+    color-mix(in oklab, var(--palette-green-400) 60%, transparent)
+  );
+}
+
 @utility drop-target {
   background-color: color-mix(in oklab, var(--color-info) 15%, transparent);
   outline: 4px solid var(--color-info);
@@ -441,6 +449,8 @@
 @custom-variant is-required (&[data-required]);
 @custom-variant is-readonly (&[data-readonly]);
 @custom-variant is-pending (&[data-pending]);
+/* 値を変えた欄の、外枠の中の入力欄。誤りの枠より弱くする */
+@custom-variant is-changed (&:where([data-changed] *));
 @custom-variant is-invalid (&[data-invalid], &[aria-invalid="true"]);
 @custom-variant is-disabled (&[data-disabled]);
 

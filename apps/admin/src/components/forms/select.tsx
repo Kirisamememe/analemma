@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { Select, type SelectProps } from "@analemma/ui/primitives/form-fields";
 
+import { useChangedLabel } from "./changed-fields/hooks/use-changed-label";
 import { useFieldContext } from "./hooks/use-field-context";
 import { useFieldError } from "./hooks/use-field-error";
 import { useIsSubmitting } from "./hooks/use-is-submitting";
@@ -20,6 +21,7 @@ type Props = Pick<
 /** TanStack Form につないだ Select。 */
 export const AppSelect = (props: Props): ReactNode => {
   const field = useFieldContext<string | null>();
+  const changedLabel = useChangedLabel(field.name);
   const value = useSelector(field.store, (state) => state.value);
   const errorMessage = useFieldError();
   const isSubmitting = useIsSubmitting();
@@ -29,6 +31,7 @@ export const AppSelect = (props: Props): ReactNode => {
     <Select
       description={props.description}
       isDisabled={isSubmitting || props.isDisabled === true}
+      changedLabel={changedLabel}
       optionalLabel={props.isRequired === true ? undefined : t("ui.optional")}
       requiredLabel={props.isRequired === true ? t("ui.required") : undefined}
       noneLabel={t("ui.select.none")}
