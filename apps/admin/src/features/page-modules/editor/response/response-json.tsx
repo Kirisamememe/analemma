@@ -14,6 +14,7 @@ import {
 } from "../logic/flat-content";
 import type { PageModuleEditorProps } from "../page-module-editor-props";
 import { toJsonLines } from "./logic/json-lines";
+import { toPublicResponse } from "./logic/public-response";
 import { toResponseValues } from "./logic/response-values";
 
 import { useAppContext } from "@/api/app-context";
@@ -51,12 +52,10 @@ export const ResponseJson = ({
     keepsPreviousData: true,
   });
 
-  const lines = toJsonLines({
+  const response = toPublicResponse({
     kind: kind.name,
-    slug: values.slug,
-    title: values.title.trim(),
-    publishedAt: page?.publishedAt ?? null,
-    updatedAt: page?.updatedAt ?? null,
+    page,
+    values,
     content: resolveContent({
       fields,
       content,
@@ -68,5 +67,5 @@ export const ResponseJson = ({
     }),
   });
 
-  return <JsonView lines={lines} />;
+  return <JsonView lines={toJsonLines(response)} />;
 };
