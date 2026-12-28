@@ -2,6 +2,7 @@ import { cleanup, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "bun:test";
 
 import { ImageDetail } from "@/features/images/detail/image-detail";
+import { formatDateTime } from "@/i18n/format-date-time";
 import {
   createImageRoutes,
   type FakeImageSeed,
@@ -19,16 +20,33 @@ const open = (seed: FakeImageSeed) => {
 
   renderWithI18n(
     <ImageDetail
-      image={image}
+      image={{ ...image, updatedAt: "2031-12-31T23:59:00.000Z" }}
       next={undefined}
       onMove={() => undefined}
       previous={undefined}
     />,
     "ja",
   );
+
+  return image;
 };
 
 describe("ImageDetail", () => {
+  test("公開中の画像では、公開中であることと、足した日時を言語の書き方で出し、分かる撮影の情報だけを並べる", async () => {
+    const image = open({ camera: "FUJIFILM X-T5" });
+    const panel = await screen.findByRole("complementary");
+
+    expect(within(panel).getByText("公開中")).toBeDefined();
+    expect(
+      within(panel).getByText(
+        `${formatDateTime("ja", image.createdAt)} に追加`,
+      ),
+    ).toBeDefined();
+    expect(within(panel).getByText("FUJIFILM X-T5")).toBeDefined();
+    expect(within(panel).queryByText("レンズ")).toBeNull();
+    expect(within(panel).queryByText("撮影の情報はありません。")).toBeNull();
+  });
+
   test.each([
     ["山あいの湖", "山あいの湖"],
     [null, "無題の画像"],

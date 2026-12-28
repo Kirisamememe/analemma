@@ -55,6 +55,14 @@ const setUp = async (
   return { calls: app.calls, preview: within(container) };
 };
 
+test("日時を、言語の書き方で出す", async () => {
+  await setUp();
+
+  expect(screen.getByText(/2026年12月8日/v).getAttribute("datetime")).toBe(
+    CONTENT.datetime,
+  );
+});
+
 test("slug・概要・日時が無い書きかけでは、無いと分かるように出す", async () => {
   await setUp(() => ({ slug: null, summary: null, datetime: null }));
 
