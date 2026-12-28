@@ -89,6 +89,7 @@ const UTILITY_PARTNERS: Readonly<Record<string, string | null>> = {
   "scheme-dark": "scheme-light",
   "scheme-light": "scheme-dark",
   "scheme-inverse": "scheme-dark",
+  "border-changed": null,
   "drop-target": null,
   "edge-outer": null,
   "edge-t": "edge-b",
