@@ -130,7 +130,7 @@ const checkUnstyled = (context, node) => {
   }
 };
 
-const checkUi = (context, node) => {
+const checkDesignSystem = (context, node) => {
   const name = attributeName(node);
 
   if (
@@ -139,11 +139,13 @@ const checkUi = (context, node) => {
     !isCheckedClassName(node.value, context)
   ) {
     context.report({ node, messageId: "uncheckedClassName" });
-
-    return;
   }
+};
 
-  if (name !== "style") {
+const checkUi = (context, node) => {
+  if (attributeName(node) !== "style") {
+    checkDesignSystem(context, node);
+
     return;
   }
 
@@ -167,14 +169,19 @@ const checkUi = (context, node) => {
   }
 };
 
-const CHECKS = { screen: checkScreen, unstyled: checkUnstyled, ui: checkUi };
+const CHECKS = {
+  screen: checkScreen,
+  unstyled: checkUnstyled,
+  ui: checkUi,
+  "design-system": checkDesignSystem,
+};
 
 const stylingBoundary = {
   meta: {
     type: "problem",
     docs: {
       description:
-        "画面のコードでは、class の検査が中身を読めない className と style を、features と components の ui/ の外では className と style のすべてを止め、ui/ では className を検査できる形に、style を CSS 変数だけに限る。どちらでも、中身を検査できない JSX の props の spread を止める。",
+        "画面のコードでは、class の検査が中身を読めない className と style を、features と components の ui/ の外では className と style のすべてを止め、ui/ では className を検査できる形に、style を CSS 変数だけに限る。packages/ui では style を止めない。どこでも、中身を検査できない JSX の props の spread を止める。",
     },
     schema: [
       {
@@ -182,7 +189,7 @@ const stylingBoundary = {
         additionalProperties: false,
         required: ["area"],
         properties: {
-          area: { enum: ["screen", "unstyled", "ui"] },
+          area: { enum: ["screen", "unstyled", "ui", "design-system"] },
         },
       },
     ],

@@ -3,7 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, mock, spyOn, test } from "bun:test";
 
 import { ArticleInfoPanel } from "../article-info-panel";
-import * as displays from "../hooks/use-is-displayed";
+
+import * as displays from "@/components/shell/ui/hooks/use-is-displayed";
 
 afterEach(() => {
   cleanup();

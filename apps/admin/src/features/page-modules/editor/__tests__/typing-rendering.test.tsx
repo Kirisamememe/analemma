@@ -1,6 +1,6 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, spyOn, test } from "bun:test";
+import { afterEach, beforeEach, expect, mock, spyOn, test } from "bun:test";
 import { Profiler } from "react";
 
 import { fieldDefinitions } from "@analemma/contract";
@@ -10,12 +10,21 @@ import * as groups from "../../ui/content-group";
 import * as changedFields from "../../ui/editor/panel/changed-fields";
 import * as repeatItemCards from "../../ui/repeat/repeat-item-card";
 
+import * as displays from "@/components/shell/ui/hooks/use-is-displayed";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
 import { confirmSave } from "@/testing/forms/confirm-save";
+import { WIDE_LAYOUT } from "@/testing/forms/wide-layout";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
 
-afterEach(cleanup);
+beforeEach(() => {
+  spyOn(displays, "useIsDisplayed").mockReturnValue(WIDE_LAYOUT);
+});
+
+afterEach(() => {
+  cleanup();
+  mock.restore();
+});
 
 const fields = fieldDefinitions.parse([
   { type: "text", key: "caption", label: "説明" },

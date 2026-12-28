@@ -1,11 +1,29 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, test } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  mock,
+  spyOn,
+  test,
+} from "bun:test";
 
+import * as displays from "@/components/shell/ui/hooks/use-is-displayed";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
+import { createResizableLayout } from "@/testing/forms/resizable-layout";
+import { WIDE_LAYOUT } from "@/testing/forms/wide-layout";
 import { renderApp } from "@/testing/render-app";
 
-afterEach(cleanup);
+beforeEach(() => {
+  spyOn(displays, "useIsDisplayed").mockReturnValue(WIDE_LAYOUT);
+});
+
+afterEach(() => {
+  cleanup();
+  mock.restore();
+});
 
 const setUp = (opens: "list" | "editor") => {
   const server = createPageModuleRoutes({
@@ -35,7 +53,7 @@ const openDelete = async (): Promise<HTMLElement> => {
   return screen.findByRole("dialog", { name: "「About」を削除しますか?" });
 };
 
-describe("DeletePageModule", () => {
+describe("usePageDeletion", () => {
   test("一覧のカードのメニューには削除を置かず、編集の画面にだけ置く", async () => {
     setUp("list");
 
@@ -126,6 +144,32 @@ describe("DeletePageModule", () => {
       "「About」を削除しました。",
     );
     expect(history.location.pathname).toBe("/");
+  });
+
+  test("応答を待つ間に画面が広くなって情報の欄が替わっても、削除できたら一覧に戻る", async () => {
+    mock.restore(); // 狭い画面で始める
+    using layout = createResizableLayout();
+    const { server, history, id } = setUp("editor");
+    const deleting = Promise.withResolvers<undefined>();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "ページモジュールの情報" }),
+    );
+
+    const dialog = await openDelete();
+
+    server.replyNext("admin/pageModules/delete", async () => {
+      await deleting.promise;
+
+      return server.routes["admin/pageModules/delete"]({ id });
+    });
+    await userEvent.click(within(dialog).getByRole("button", { name: "削除" }));
+    layout.widen();
+    deleting.resolve(undefined);
+
+    await waitFor(() => {
+      expect(history.location.pathname).toBe("/page-modules");
+    });
   });
 
   test("キャンセルしたら、削除しない", async () => {

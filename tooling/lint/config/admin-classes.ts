@@ -345,7 +345,7 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
       "better-tailwindcss/no-restricted-classes": restrictClasses(
         uiClassRestrictions(UI_SOURCE),
       ),
-      "project/styling-boundary": ["error", { area: "ui" }],
+      "project/styling-boundary": ["error", { area: "design-system" }],
       "project/max-classes-per-string": ["error", { max: 8 }],
     },
   },
@@ -355,6 +355,7 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
       "better-tailwindcss/no-restricted-classes": restrictClasses(
         uiClassRestrictions("apps/admin/src/"),
       ),
+      "project/styling-boundary": ["error", { area: "ui" }],
     },
   },
   {

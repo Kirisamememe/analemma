@@ -173,7 +173,7 @@
 
 - **スクロール領域**に操作できるバーを出すときは `ScrollView` を使う。スクロールはブラウザに任せ、バーの配置を `scrollbar`、余白を `inset` で選ぶ。余白は既定では付けない(`none`)。
   - `gutter`(既定)は内容の横か下にバーの場所を取る。OS の設定にかかわらずバーは内容に重ならず、内容が収まればバーの分の幅や高さも戻る。`inset="panel"` を指定すると、スクロール方向の両端で、内容の padding・スクロール領域の scroll-padding・レールの margin がパネルの余白にそろう。
-  - `overlay` は縦のバーを領域の右端に重ねる。行の右に余白があれば、そこにバーを重ねる。行の幅が変わらず、区切りの線も短くならない。`inset="horizontal"` で領域の左右に padding を取り、右の padding にバーを収める。検索でバーが出入りしても、候補と上の入力欄の位置がずれない。
+  - `overlay` は縦のバーを領域の右端に重ねる。行の右に余白があれば、そこにバーを重ねる。行の幅が変わらず、区切りの線も短くならない。`inset="horizontal"` で領域の左右に padding を取り、右の padding にバーを収める。バーの上下は領域の端から 8px 空け、領域が画面や面の端まで届くときも、端に付けない(ユーザーが決めた)。検索でバーが出入りしても、候補と上の入力欄の位置がずれない。
   - 横方向で `snap` を付けると、`SnapItem` で包んだ中身が1つずつ左端に止まる。`inset="panel"` のときは左の余白にそろう。末尾も同じ位置に止められるように、中身の後ろに領域の幅の余白を足す(`snap-rail-strip`)。
   - 内容が収まればバーを外す。つまみは領域にポインタが入ると表示し、離れてから5秒後に隠す。レールの線は描かず、つまみにポインタを重ねると色を濃くする。キーボードでバーに focus している間もつまみを表示する。端の操作にも focus が見えるよう、内容の中の focus ring は内側に描く(`scroll-focus-inset`)。画像のように、内側に描くと ring が見えない中身では、`focusRing="outside"` で外側に描き、ring が欠けない余白を中身の側に付ける。
 
@@ -235,6 +235,7 @@
 - **Popover の面**(`overlays/popover/popover-panel.tsx`):Popover は、面・縁・影・animation と、角丸・開いたボタンとの間(4px)を `PopoverPanel` で共有する。角丸は、開いたボタンと同じ `rounded-control` にする。行(`rounded-xs`)を `p-1` で囲む一覧では、外の角丸が、行の角丸と余白を足した値になる。幅は汎用名(`trigger`・`content`・`sm`・`md`)から選び、必要なら `className` を渡せる。選択肢と操作の一覧(`ListBoxPopover`・`ActionMenu`)は、一覧の要素そのものをスクロールさせる。キーボードで移った行を見える位置へ送る処理を、React Aria Components が一覧の要素に対して行うため。
 - **操作のメニュー**(`ActionMenu`):行やカードの操作を、「…」のボタンから開くメニューにまとめる。送っている間は、開くボタンを `isPending` にして、続けて選ばせない。`isDisabled` にすると、メニューを閉じたときに focus を戻すボタンが押せなくなり、focus が失われる。
 - **文字のボタンから開く操作の一覧**(`MenuButton`):値を持たない操作(書式を変えるなど)を、文字のボタンから開く一覧で選ばせる。`Select` は値を選んで持ち続ける部品なので、選んだままにしない操作の一覧に流用しない。一覧の面と行は `ActionMenu` と同じ部品(`overlays/popover/menu-popover.tsx`)で描き、違いは開くボタン(文字か「…」か)・幅・出す向きだけにする。
+- **Popover の重なりの順**:React Aria Components は Popover の `style` に `z-index: 100000` を書くので、`PopoverPanel` の `style` で `--z-index-overlay` に上書きする(ユーザーが決めた)。Dialog と同じ値なので、後から開いたほうが上に出る。Popover から開いた Dialog は Popover の上に、Modal の中で開いた Popover は Modal の上に出て、Toast はどちらよりも上に出る。
 - **Popover の animation**。`Popover` の面には `overlayPanel({ animated: true })` を使う。Dialog・Modal と同じ animation で、React Aria Components の `--trigger-anchor-point` を拡縮の中心にする。上下の配置が入れ替わっても、開いたボタンの側から広がる。Dialog と Modal は中央が起点になる。同じ面を使う Tooltip には動きを付けず、開閉する部品が animation を選ぶ。reduced motion では opacity だけが変わる。閉じ終わるまでの描画と focus の復帰は React Aria Components に任せ、閉じている間は `isExiting` を中身の `inert` に渡して操作を止める。
 - **`Tooltip`**(`primitives/overlays/tooltip.tsx`):アイコンだけの操作に、操作の名前を添える。pointer を重ねて 400ms 後か、キーボードで focus したときに出し、離れたらすぐ隠す。面と縁は Popover と同じ `overlayPanel` で、文字は `caption`。読み上げの名前は、操作の `aria-label` が持つ(吹き出しは、見える利用者に名前を伝えるためのもの)。
 - **`overlays/`**:画面に重ねる Dialog・シート・Toast と、Select とナビの選択が開く選択肢の一覧と、Dialog を閉じたときの focus の戻り先を決める `FocusScope` を `primitives/overlays/` にまとめ、`primitives/` の直下を10件に収める。`SheetFrame` とその上に組む `Sheet` は `sheet/` に、Toast の部品と hook は `toast/` に置く。
@@ -284,7 +285,7 @@
 - 管理画面では、素の `flex-col`・`flex` および非レスポンシブな variant 付き(`hover:flex` など)を書かず(`inline-flex` は許す)、縦の並べ方は `VStack`、横の並べ方は `HStack` に任せる(ユーザーが決めた。`VStack` や `HStack` の中で使う `packages/ui` は止めない)。ただし管理画面の `ui/` に限り、モバイルファーストで `hidden` から表示を戻すとき(`sm:flex`・`@sm:flex` など)と幅に応じて向きを切り替えるとき(`@sm:flex-col` など)の、レスポンシブ variant(`sm:`・`@sm:`・`@md:`)が単独で付いた上書きだけは許す(ユーザーが決めた)。並べ方を部品に集めると、間隔の目盛りと揃え方が画面ごとにぶれない。
 - 1つの文字列に書ける class は8個まで(ユーザーが決めた。`project/max-classes-per-string` で止まる)。長い文字列は、どこからどこまでが並べ方で、どこからが状態かを読み分けにくい。`tv` の設定(`base`・`slots`・`variants`・`compoundVariants`)と、`tv` の関数に渡す `className` の文字列は、配列にし、意味のまとまり(並べ方・箱・色・状態など)ごとの文字列に分ける。整形が、配列の要素を1行ずつに折り返す。JSX の `className` の文字列は、自作の部品には文字列の配列(`ClassName`)で、React の要素には意味のまとまりごとの文字列を `merge` に引数で渡す。入れている tailwind-variants(4.0)は、`base` や `className` に配列を受け、つないでから merge する。分ける前と後で、全部の story を描いた要素の class の組が変わらないことを確かめた。
 - 見た目を持つ `packages/ui` の公開コンポーネントはすべて `@analemma/ui/merge` の `ClassName` 型で `className` を受け取れるようにし、抜け漏れを `packages/ui/src/__tests__/public-class-name.test.ts` で検査する。layout や基本部品では ref のためだけのラッパー要素を無くせるよう、型安全な `ref` も公開する。
-- `style` には、その場で書いたオブジェクトだけを渡し、キーは `--` で始まる CSS 変数だけにする。見た目は class で書き、`style` は実行時に決まる値を CSS 変数として渡すためだけに使う。画像の縦横比は `width`・`height` の属性で付ける。
+- 見た目は class で書き、`style` は、実行時に決まる値を CSS 変数として渡すときに使う。管理画面の `ui/` では、`style` にその場で書いたオブジェクトだけを渡し、キーは `--` で始まる CSS 変数だけにする(lint で止まる)。`packages/ui` では止めず、ライブラリが `style` に直に書く値を上書きするときにも使う(ユーザーが決めた)。画像の縦横比は `width`・`height` の属性で付ける。
 
 ### ファイル
 

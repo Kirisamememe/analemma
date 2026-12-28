@@ -4,10 +4,12 @@ import { EditorLayout } from "../../ui/editor/editor-layout";
 import type { useEditorForm } from "../hooks/use-editor-form";
 import type { PageModuleEditorProps } from "../page-module-editor-props";
 import { EditorPanel } from "../panel/editor-panel";
+import { PanelPopover } from "../panel/panel-popover";
 import { EditorFields } from "./editor-fields";
 import { EditorHeader } from "./editor-header";
 
 import { ChangedFieldsContext } from "@/components/forms";
+import { useIsDisplayed } from "@/components/shell/ui/hooks/use-is-displayed";
 
 type Editor = ReturnType<typeof useEditorForm>;
 
@@ -22,7 +24,6 @@ type Props = Pick<
   | "changes"
   | "review"
   | "changed"
-  | "reset"
   | "check"
 > & {
   /** 編集するページモジュールと種類。 */
@@ -38,12 +39,12 @@ const EditorFormBodyContent = ({
   changes,
   review,
   changed,
-  reset,
   check,
   pageProps,
 }: Props): ReactNode => {
   const focusedOnPick = useRef(false);
   const formId = useId();
+  const { attach, isDisplayed: isWide } = useIsDisplayed();
 
   const bindFirstInput = (input: HTMLInputElement | null): void => {
     if (input !== null && pageProps.picked === true && !focusedOnPick.current) {
@@ -64,21 +65,32 @@ const EditorFormBodyContent = ({
         <EditorLayout
           heading={
             <EditorHeader
+              actions={
+                !isWide && (
+                  <PanelPopover
+                    changes={changes}
+                    form={form}
+                    pageProps={pageProps}
+                  />
+                )
+              }
               changes={changes}
-              review={review}
               form={form}
               formId={formId}
               pageProps={pageProps}
+              review={review}
             />
           }
           panel={
-            <EditorPanel
-              changes={changes}
-              form={form}
-              pageProps={pageProps}
-              onReset={reset}
-            />
+            isWide && (
+              <EditorPanel
+                changes={changes}
+                form={form}
+                pageProps={pageProps}
+              />
+            )
           }
+          panelRef={attach}
           ref={root}
         >
           <ChangedFieldsContext

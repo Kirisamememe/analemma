@@ -181,6 +181,23 @@ describe("管理画面の画面のコードの class", () => {
     ).toEqual(expected);
   });
 
+  test("管理画面の ui/ では、style に書いた CSS 変数でないキーと、その場に書かないオブジェクトに診断を出すこと", () => {
+    const expected: Expected[] = [
+      [6, "style に書けるのは"],
+      [7, "style には、その場に"],
+    ];
+
+    expect(
+      diagnosticsOf(
+        {
+          file: "invalid/apps/admin/src/features/pages/ui/styled-row.tsx",
+          rule: BOUNDARY,
+        },
+        expected,
+      ),
+    ).toEqual(expected);
+  });
+
   test("components の部品の ui/ では、部品の class に診断を出さないこと", () => {
     expect(
       lintFixture("valid/apps/admin/src/components/images/ui/image-frame.tsx")

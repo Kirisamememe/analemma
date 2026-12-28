@@ -10,27 +10,32 @@ type Props = {
   panel: ReactNode;
   /** フォームの欄。 */
   children: ReactNode;
+  /** 情報の欄の場所(狭い画面では描かれない)。 */
+  panelRef?: Ref<HTMLDivElement> | undefined;
   /** 箱の要素。 */
   ref?: Ref<HTMLDivElement> | undefined;
 };
 
-/** 見出し・情報の欄・フォームを縦に並べ、広い画面では情報の欄を右に残す並べ方。 */
+/** 見出しの下にフォームを置き、広い画面でだけ、右に情報の欄を残す並べ方。 */
 export const EditorLayout = ({
   heading,
   panel,
+  panelRef,
   children,
   ref,
 }: Props): ReactNode => (
   <div
-    className="grid grid-cols-1 gap-6 @md:grid-cols-with-panel @md:gap-x-12"
+    className="grid grid-cols-1 @md:grid-cols-with-panel @md:gap-x-12"
     ref={ref}
   >
-    <div>{heading}</div>
-    <div className="@md:col-start-2 @md:row-span-2 @md:row-start-1">
-      <VStack className="@md:below-page-bar" gap={0}>
+    <VStack gap={8}>
+      {heading}
+      {children}
+    </VStack>
+    <div className="-my-8 hidden @md:block" ref={panelRef}>
+      <VStack className="below-page-bar" gap={0}>
         {panel}
       </VStack>
     </div>
-    <div className="pt-2">{children}</div>
   </div>
 );
