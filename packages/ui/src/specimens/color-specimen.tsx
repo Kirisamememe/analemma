@@ -16,7 +16,6 @@ const swatch = tv({
       fg: "bg-fg",
       "fg-muted": "bg-fg-muted",
       line: "bg-line",
-      "line-strong": "bg-line-strong",
       focus: "bg-focus",
       primary: "bg-primary",
       "on-primary": "bg-on-primary",
@@ -72,7 +71,7 @@ const GROUPS: readonly ColorGroup[] = [
   },
   {
     name: "文字と線",
-    colors: ["fg", "fg-muted", "line", "line-strong", "focus"],
+    colors: ["fg", "fg-muted", "line", "focus"],
   },
   {
     name: "塗り",
