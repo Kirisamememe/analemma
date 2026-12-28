@@ -12,7 +12,11 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { App } from "@/app";
 import { createI18n } from "@/i18n/create-i18n";
 import { createTestApp } from "@/testing/create-test-app";
+import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
 import { createPasskeyRoutes } from "@/testing/fake-routes/create-passkey-routes";
+import { changeTitle } from "@/testing/forms/change-title";
+import { pressSave } from "@/testing/forms/press-save";
+import { kind } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
 
 afterEach(cleanup);
@@ -113,6 +117,40 @@ describe("画面遷移時の失敗 Toast クローズ", () => {
           "ログアウトできませんでした。もう一度試してください。",
         ),
       ).toBeNull();
+    });
+  });
+
+  test("作成の画面から種類を選ぶ画面へ戻ると、パスが同じでも失敗の Toast を閉じる", async () => {
+    const { routes } = createPageModuleRoutes({
+      kinds: [{ ...kind, fields: [] }],
+    });
+
+    renderApp({
+      path: `/page-modules/new?kind=${kind.name}`,
+      routes: {
+        ...routes,
+        "admin/pageModules/create": () => ({ error: "SLUG_TAKEN" }),
+      },
+    });
+
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: "slug" }),
+      "about",
+    );
+    await changeTitle();
+    await pressSave();
+
+    const toast = await within(
+      await screen.findByRole("region", { name: /通知/v }),
+    ).findByRole("alert");
+
+    await userEvent.click(screen.getByRole("link", { name: "種類の選択" }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "変更を破棄" }),
+    );
+    await screen.findByRole("heading", { name: "新しいページモジュール" });
+    await waitFor(() => {
+      expect(toast.isConnected).toBe(false);
     });
   });
 });

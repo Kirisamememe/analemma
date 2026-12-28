@@ -60,8 +60,8 @@ test("タグの変更を、タグを出すすべての一覧に反映する", as
     ["admin", "images", "list"],
     ["admin", "images", "get", "a"],
     ["admin", "images", "counts", {}],
-    ["admin", "articles", "list"],
-    ["admin", "articles", "drafts"],
+    ["admin", "articles", "list", "all"],
+    ["admin", "articles", "list", "listed"],
   ];
 
   for (const key of keys) {

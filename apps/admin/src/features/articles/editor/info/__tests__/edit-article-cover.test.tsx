@@ -17,12 +17,24 @@ import { withAppProviders } from "@/testing/hook-wrappers";
 
 afterEach(cleanup);
 
-/** 画像が1枚ある server に下書きを置き、編集の画面の記事情報の欄を開く。 */
-const setUp = async () => {
-  const images = createImageRoutes([{ title: "夕暮れの稜線" }]);
+/** 公開中の画像と、選べない画像がある server に下書きを置き、編集の画面の記事情報の欄を開く。 */
+const setUp = async ({ hasHiddenCover = false } = {}) => {
+  const images = createImageRoutes([
+    { title: "夕暮れの稜線" },
+    { title: "港の灯り", published: false },
+    { title: "変換中の空", status: "processing" },
+  ]);
+
+  const [ridge, harbor] = images.images();
 
   const { routes } = createArticleRoutes({
-    articles: [{ title: "冬の朝", datetime: "2026-12-01T00:00:00Z" }],
+    articles: [
+      {
+        title: "冬の朝",
+        datetime: "2026-12-01T00:00:00Z",
+        cover: hasHiddenCover && harbor ? harbor : null,
+      },
+    ],
   });
 
   const app = createTestApp({
@@ -31,7 +43,7 @@ const setUp = async () => {
   });
 
   const { api } = app.router.options.context;
-  const { drafts } = await api.admin.articles.drafts();
+  const { drafts } = await api.admin.articles.list({});
   const id = drafts[0]?.id ?? "";
 
   await app.router.load();
@@ -45,7 +57,8 @@ const setUp = async () => {
   await userEvent.click(screen.getByRole("button", { name: "記事情報" }));
 
   return {
-    imageId: images.images()[0]?.id,
+    imageId: ridge?.id,
+    hiddenId: harbor?.id,
     load: () => api.admin.articles.get({ id }),
   };
 };
@@ -95,6 +108,30 @@ test("カバーの画像を選ぶと記事と一緒に保存し、外すとカ�
   await session.flush();
 
   expect(await load()).toMatchObject({ coverImageId: null });
+});
+
+test("公開中の画像だけを選べ、選べない画像を付けたカバーは、Dialog を閉じても残り、ほかの変更と一緒に保存できる", async () => {
+  using session = watchSession();
+  const { hiddenId, load } = await setUp({ hasHiddenCover: true });
+  await screen.findByText("港の灯り");
+
+  await userEvent.click(
+    screen.getByRole("button", { name: "差し替える（カバー）" }),
+  );
+  await screen.findByRole("radio", { name: /夕暮れの稜線/v });
+  expect(screen.getAllByRole("radio", { name: /稜線|港|空/v })).toHaveLength(1);
+  await userEvent.click(screen.getByRole("button", { name: "キャンセル" }));
+
+  await userEvent.type(
+    screen.getByRole("textbox", { name: /^タイトル/v }),
+    "に",
+  );
+  await session.flush();
+
+  expect(await load()).toMatchObject({
+    coverImageId: hiddenId,
+    title: "冬の朝に",
+  });
 });
 
 test("カバーの画像を選んでも、編集の画面と記事情報の欄の全体を再レンダリングしない", async () => {

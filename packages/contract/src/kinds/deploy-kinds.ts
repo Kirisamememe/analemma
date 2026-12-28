@@ -27,6 +27,14 @@ export const deployKinds = {
         status: 409,
         data: z.object({ pageModules: z.array(incompatiblePageModule) }),
       },
+      PRESET_KIND_NAMES: {
+        status: 409,
+        data: z.object({
+          names: z
+            .array(kindName)
+            .describe("プリセットの種類が使っている、送れない名前。"),
+        }),
+      },
     })
     .route({
       method: "POST",

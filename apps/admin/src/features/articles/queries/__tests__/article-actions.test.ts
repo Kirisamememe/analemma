@@ -6,7 +6,7 @@ import {
   unpublishArticle,
 } from "../article-actions";
 
-import { loadArticles, loadDrafts } from "@/queries/articles-query";
+import { loadAllArticles } from "@/queries/articles-query";
 import { createFakeApi } from "@/testing/create-fake-api";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
 
@@ -28,10 +28,7 @@ const setUp = () => {
 };
 
 const statuses = async (api: ReturnType<typeof setUp>["api"]) => {
-  const [{ articles }, { drafts }] = await Promise.all([
-    loadArticles(api),
-    loadDrafts(api),
-  ]);
+  const { articles, drafts } = await loadAllArticles(api);
 
   return {
     articles: articles.map(({ title, status }) => [title, status]),
@@ -42,7 +39,7 @@ const statuses = async (api: ReturnType<typeof setUp>["api"]) => {
 describe("publishArticle", () => {
   test("記事を公開し、もう無い記事は NotFound にする", async () => {
     const { api } = setUp();
-    const { articles } = await loadArticles(api);
+    const { articles } = await loadAllArticles(api);
     const id = articles[0]?.id ?? MISSING_ID;
 
     expect(await publishArticle(api, id)).toMatchObject({
@@ -62,7 +59,7 @@ describe("publishArticle", () => {
 describe("unpublishArticle", () => {
   test("下書きを非公開の記事にし、もう無い記事は NotFound にする", async () => {
     const { api } = setUp();
-    const { drafts } = await loadDrafts(api);
+    const { drafts } = await loadAllArticles(api);
     const id = drafts[0]?.id ?? MISSING_ID;
 
     expect(await unpublishArticle(api, id)).toMatchObject({
@@ -85,8 +82,8 @@ describe("unpublishArticle", () => {
 describe("deleteArticle", () => {
   test("記事と下書きを削除し、もう無い記事は NotFound にする", async () => {
     const { api } = setUp();
-    const { articles } = await loadArticles(api);
-    const { drafts } = await loadDrafts(api);
+    const { articles } = await loadAllArticles(api);
+    const { drafts } = await loadAllArticles(api);
 
     expect(await deleteArticle(api, articles[0]?.id ?? MISSING_ID)).toEqual({
       _tag: "Deleted",

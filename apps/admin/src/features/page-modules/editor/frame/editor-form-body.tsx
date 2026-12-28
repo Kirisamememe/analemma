@@ -1,12 +1,15 @@
-import { memo, type ReactNode, useRef } from "react";
+import { memo, type ReactNode, useId, useRef } from "react";
 
-import { VStack } from "@analemma/ui/layout";
-
+import { EditorLayout } from "../../ui/editor/editor-layout";
 import type { useEditorForm } from "../hooks/use-editor-form";
 import type { PageModuleEditorProps } from "../page-module-editor-props";
+import { EditorPanel } from "../panel/editor-panel";
+import { PanelPopover } from "../panel/panel-popover";
 import { EditorFields } from "./editor-fields";
 import { EditorHeader } from "./editor-header";
-import { SaveButton } from "./save-button";
+
+import { ChangedFieldsContext } from "@/components/forms";
+import { useIsDisplayed } from "@/components/shell/ui/hooks/use-is-displayed";
 
 type Editor = ReturnType<typeof useEditorForm>;
 
@@ -14,10 +17,12 @@ type Editor = ReturnType<typeof useEditorForm>;
 type Props = Pick<
   Editor,
   | "form"
-  | "fields"
+  | "base"
   | "root"
   | "serverErrors"
   | "uncommittedInputs"
+  | "changes"
+  | "review"
   | "changed"
   | "check"
 > & {
@@ -27,16 +32,19 @@ type Props = Pick<
 
 const EditorFormBodyContent = ({
   form,
-  fields,
+  base,
   root,
   serverErrors,
   uncommittedInputs,
+  changes,
+  review,
   changed,
   check,
   pageProps,
 }: Props): ReactNode => {
   const focusedOnPick = useRef(false);
-  const save = <SaveButton />;
+  const formId = useId();
+  const { attach, isDisplayed: isWide } = useIsDisplayed();
 
   const bindFirstInput = (input: HTMLInputElement | null): void => {
     if (input !== null && pageProps.picked === true && !focusedOnPick.current) {
@@ -50,21 +58,57 @@ const EditorFormBodyContent = ({
   return (
     <form.AppForm>
       <form.Form
+        id={formId}
         serverErrors={serverErrors}
         uncommittedInputs={uncommittedInputs}
       >
-        <VStack gap={8} ref={root}>
-          <EditorHeader pageProps={pageProps} save={save} />
-          <EditorFields
-            form={form}
-            fields={fields}
-            check={check}
-            changed={changed}
-            firstInputRef={bindFirstInput}
-            manageTagsHref={pageProps.manageTagsHref}
-            save={save}
-          />
-        </VStack>
+        <EditorLayout
+          heading={
+            <EditorHeader
+              actions={
+                !isWide && (
+                  <PanelPopover
+                    base={base}
+                    changes={changes}
+                    form={form}
+                    pageProps={pageProps}
+                  />
+                )
+              }
+              changes={changes}
+              form={form}
+              formId={formId}
+              pageProps={pageProps}
+              review={review}
+            />
+          }
+          panel={
+            isWide && (
+              <EditorPanel
+                base={base}
+                changes={changes}
+                form={form}
+                pageProps={pageProps}
+              />
+            )
+          }
+          panelRef={attach}
+          ref={root}
+        >
+          <ChangedFieldsContext
+            value={pageProps.page === undefined ? undefined : changes}
+          >
+            <EditorFields
+              form={form}
+              base={base}
+              check={check}
+              changed={changed}
+              kindLabel={pageProps.kind.label}
+              firstInputRef={bindFirstInput}
+              manageTagsHref={pageProps.manageTagsHref}
+            />
+          </ChangedFieldsContext>
+        </EditorLayout>
       </form.Form>
     </form.AppForm>
   );

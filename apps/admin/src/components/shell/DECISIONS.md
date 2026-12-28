@@ -1,6 +1,6 @@
 # 決めたことと理由(shell)
 
-管理画面の共通の枠(`AppShell`・`SideNav`・`NavDrawer`・`NavLink`・`NavButton`・`NavSelect`・`BackLink`・`ContentContainer`・`PageContainer`・`PageTransition`・`AppLogo`)を置く。
+管理画面の共通の枠(`AppShell`・`SideNav`・`NavDrawer`・`NavLink`・`NavButton`・`NavSelect`・`BackLink`・`ContentContainer`・`PageContainer`・`PageWithBar`・`PageTransition`・`AppLogo`)を置く。
 
 ## ナビと本文
 
@@ -31,9 +31,18 @@
 - 記事の編集の画面のように、中身が自分でスクロールする画面は、`AppShell` の `fill` で、本文の領域を画面の高さに収め、上下左右の余白を外す。ページ全体をスクロールさせると、エディタのツールバーと保存の状態が本文と一緒に流れるため。
 - `fill` にするかは、route の `staticData` の `fillsScreen` で、画面ごとに決める。サインイン後の枠(`SignedInLayout`)は、移り終えた画面の値を読む。枠のほかの部分は同じなので、別の部品に分けない。
 
+## 画面の上の帯(`ui/page-bar/`)
+
+- ページモジュールの作成と編集の画面は、前の画面へ戻るリンクと画面の操作を、上に貼り付く 48px の帯に置く。帯は本文の領域の端まで伸ばし、中身の左右は下の本文とそろえる(ユーザーが決めた)。ボタンは、記事のエディタの帯と同じ `sm` にする。
+- 画面の見出しが帯の下に隠れている間は、戻るリンクの文言を画面の名前に替える(ユーザーが決めた)。リンクのアクセシブルな名前は、行き先のままにする。
+- 帯とリンクは `PageWithBar` が持ち続け、画面の名前と操作は、画面の中身が `BarHeading` と `BarActions` で portal を通して出す。読み込みの前後で中身が替わっても、リンクに移した focus が残る。名前の portal は `pointer-events-none` にし、押した先をリンクにする。portal の中で押すと、React のイベントがリンクに届かず、ブラウザがページを読み込み直す。
+- 帯を持つ画面は、route の `staticData` の `hasPageBar` で決め、`AppShell` が余白を外す(`flush`)。スクロールは document のままにする。帯の高さは `scroll-padding-top` と Toast の位置に足し(`app/app.css`)、focus した欄と知らせが帯と重ならないようにする。
+- 見出しが隠れたかは、スクロールのたびに見出しと帯の位置を比べて決める。`IntersectionObserver` の `rootMargin` は作るときに決まり、狭い画面のヘッダーの有無で帯の位置が変わると作り直しが要る。
+
 ## 画面が浮かび上がる動き(`PageTransition`)
 
 - opacity と 20px の上昇を、300ms の ease-out で動かす(ユーザーが決めた)。Dialog と同じ `--ease-standard` の 200ms では、出た瞬間にほぼ見えてしまい、不自然だった(ユーザーが見つけた)。終わった後に位置を残さない(`animation-fill-mode` を付けない。`translate` が残ると、中の要素の重ね順と `position: fixed` の基準が変わる)。
+- 上に帯のある画面(ページモジュールの作成と編集)では、`AppShell` は動かさず、帯は出たときに、帯の下の中身は読み込みを終えて出したときに、それぞれ1回だけ浮かび上がらせる。画面を移った時点で全体を動かすと、読み込みを待つ間に動きが終わり、フォームが動かずに現れる。帯の下の中身を出す側が、読み込み中の欄を除いて `PageTransition` で包む。
 
 ## container query の基準と段
 
@@ -44,6 +53,7 @@
 ## 再レンダリングの期待
 
 - `SideNav` は狭い画面で drawer を開閉するための `isOpen` だけを持つ。開閉で再レンダリングするのは `SideNav` とその配下のナビ項目だけで、画面本体(`AppShell` の `children`)には影響しないため、追加の memo 化は行わない。
+- `PageWithBar` は、見出しが隠れているかを持つ。切り替わるときに再レンダリングするのは、帯と、帯の context を読む見出しと操作だけで、フォームは再レンダリングしない。
 
 ## 割り切ったこと
 

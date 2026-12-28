@@ -4,18 +4,20 @@ import { Announcement } from "@analemma/ui/patterns";
 import { Notice } from "@analemma/ui/primitives/notice";
 
 import { useKind } from "../kinds/hooks/use-kind";
-import { DeletePageModule } from "./frame/delete-page-module";
-import { TitledSection } from "./frame/titled-section";
-import { PageModuleEditor } from "./page-module-editor";
 import {
   loadPageModule,
   pageModuleQueryKey,
-} from "./queries/page-module-query";
+} from "../queries/page-module-query";
+import { EditorLoading } from "../ui/editor/editor-loading";
+import { DeletePageModule } from "./deletion/delete-page-module";
+import { TitledSection } from "./frame/titled-section";
+import { PageModuleEditor } from "./page-module-editor";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
+import { BarActions } from "@/components/shell/ui/page-bar/bar-actions";
+import { PageTransition } from "@/components/shell/ui/page-transition";
 import { ErrorState } from "@/components/states/ui/error-state";
-import { LoadingState } from "@/components/states/ui/loading-state";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 編集の画面に渡す値。 */
@@ -50,14 +52,30 @@ export const EditPageModuleSection = ({
   const kind = useKind(page?.kind);
   const isReady = page !== undefined && kind._tag === "Loaded";
 
-  const announcement = (
-    <Announcement>{isReady && t("pageModuleEditor.editReady")}</Announcement>
-  );
+  const isLoading =
+    query._tag === "Loading" || (page !== undefined && kind._tag === "Loading");
 
-  if (page !== undefined && kind._tag === "Loaded") {
-    return (
-      <>
-        {announcement}
+  const content = (): ReactNode => {
+    if (page === undefined) {
+      return (
+        <TitledSection title={t("pageModuleEditor.edit")}>
+          {query._tag === "Failed" ? (
+            <ErrorState
+              isRetrying={query.isRetrying}
+              layout="screen"
+              level={2}
+              onRetry={query.retry}
+              title={t("pageModuleEditor.loadFailed")}
+            />
+          ) : (
+            <Notice tone="warning">{t("pageModuleEditor.pageGone")}</Notice>
+          )}
+        </TitledSection>
+      );
+    }
+
+    if (kind._tag === "Loaded") {
+      return (
         <PageModuleEditor
           key={page.id}
           kind={kind.kind}
@@ -66,70 +84,52 @@ export const EditPageModuleSection = ({
           onSaved={() => undefined}
           page={page}
         />
-      </>
-    );
-  }
-
-  const unloaded = (): ReactNode => {
-    if (query._tag === "Failed") {
-      return (
-        <ErrorState
-          isRetrying={query.isRetrying}
-          layout="screen"
-          level={2}
-          onRetry={query.retry}
-          title={t("pageModuleEditor.loadFailed")}
-        />
       );
     }
 
-    return query._tag === "Loaded" && page === undefined ? (
-      <Notice tone="warning">{t("pageModuleEditor.pageGone")}</Notice>
-    ) : (
-      <LoadingState label={t("ui.loading")} layout="form" />
-    );
-  };
+    const failure = kind._tag === "Failed" ? kind : undefined;
 
-  if (page === undefined || kind._tag === "Loading") {
     return (
       <>
-        {announcement}
-        <TitledSection title={t("pageModuleEditor.edit")}>
-          {unloaded()}
-        </TitledSection>
-      </>
-    );
-  }
-
-  const failure = kind._tag === "Failed" ? kind : undefined;
-
-  return (
-    <>
-      {announcement}
-      <TitledSection
-        actions={
+        <BarActions>
           <DeletePageModule
             isDisabled={failure !== undefined && failure.isRetrying} // 取り直して編集のフォームに替わると、削除の Dialog ごと消える
             onDeleted={onDeleted}
             page={page}
           />
-        }
-        description={t("pageModuleEditor.kindOf", { kind: page.kind })}
-        title={t("pageModuleEditor.edit")}
-      >
-        {failure === undefined ? (
-          <Notice tone="warning">{t("pageModuleEditor.kindGone")}</Notice>
-        ) : (
-          <ErrorState
-            description={t("pageModuleEditor.kindLoadFailedDescription")}
-            isRetrying={failure.isRetrying}
-            layout="screen"
-            level={2}
-            onRetry={failure.retry}
-            title={t("pageModuleEditor.kindLoadFailed")}
-          />
-        )}
-      </TitledSection>
+        </BarActions>
+        <TitledSection
+          description={t("pageModuleEditor.kindOf", { kind: page.kind })}
+          title={page.title}
+        >
+          {failure === undefined ? (
+            <Notice tone="warning">{t("pageModuleEditor.kindGone")}</Notice>
+          ) : (
+            <ErrorState
+              description={t("pageModuleEditor.kindLoadFailedDescription")}
+              isRetrying={failure.isRetrying}
+              layout="screen"
+              level={2}
+              onRetry={failure.retry}
+              title={t("pageModuleEditor.kindLoadFailed")}
+            />
+          )}
+        </TitledSection>
+      </>
+    );
+  };
+
+  return (
+    <>
+      <Announcement>{isReady && t("pageModuleEditor.editReady")}</Announcement>
+      {isLoading ? (
+        <EditorLoading
+          label={t("ui.loading")}
+          title={t("pageModuleEditor.edit")}
+        />
+      ) : (
+        <PageTransition>{content()}</PageTransition>
+      )}
     </>
   );
 };

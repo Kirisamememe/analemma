@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import { VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
@@ -14,6 +14,8 @@ type Props = {
   pageKey?: string | undefined;
   /** 中身を画面の高さに収め、余白を持たせないか(中身が自分でスクロールする編集の画面)。 */
   fill?: boolean;
+  /** 余白を持たせず、中身を端まで置くか(上に帯のある画面)。 */
+  flush?: boolean;
   /** 画面の中身。 */
   children: ReactNode;
 };
@@ -23,9 +25,12 @@ export const AppShell = ({
   nav,
   pageKey,
   fill = false,
+  flush = false,
   children,
 }: Props): ReactNode => {
-  const content = (
+  const content = flush ? (
+    <Fragment key={pageKey}>{children}</Fragment> // 帯のある画面は、読み込みを終えてから、帯の下の中身を自分で動かす
+  ) : (
     <PageTransition pageKey={pageKey} fill={fill}>
       {children}
     </PageTransition>
@@ -64,7 +69,9 @@ export const AppShell = ({
         as="main"
         className={merge(
           "relative grow",
-          fill ? "min-h-0 overflow-clip" : "px-2 py-8 sm:px-4",
+          fill && "min-h-0 overflow-clip",
+          flush && "isolate", // 中の帯を、ナビの縁より下に重ねる
+          !fill && !flush && "px-2 py-8 sm:px-4",
         )}
       >
         {content}

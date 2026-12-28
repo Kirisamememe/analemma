@@ -9,6 +9,7 @@ import { createDropboxContext } from "@/features/dropbox/dropbox-context";
 import { createPendingPhotos } from "@/features/images/creating/pending-photos";
 import { resumePendingImages } from "@/features/images/creating/resume-pending-images";
 import { createConversionQueue } from "@/features/images/processing/conversion-queue";
+import { savePresetKinds } from "@/features/kinds/presets/save-preset-kinds";
 import { systemClock } from "@/platform/clock";
 import { openDatabase } from "@/platform/database";
 import { createDropboxApi } from "@/platform/dropbox/create-dropbox-api";
@@ -81,6 +82,7 @@ resources.defer(async () => {
   await context.pending.stop(); // 変換している1枚を終え、残りは次の起動で続ける
 });
 
+await savePresetKinds(context);
 await resumePendingImages(context);
 
 const internalOptions = {

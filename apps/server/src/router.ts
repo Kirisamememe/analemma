@@ -10,7 +10,6 @@ import {
   getArticle,
   getPublishedArticle,
   listArticles,
-  listDrafts,
   publishArticle,
   removeArticleTag,
   saveDraft,
@@ -78,6 +77,7 @@ import {
 } from "@/features/page-modules";
 import {
   getPublishedPageModule,
+  getPublishedValues,
   listPublishedPageModules,
 } from "@/features/published-page";
 import {
@@ -101,7 +101,6 @@ export const router = implement(contract)
     admin: adminProcedures.router({
       articles: {
         list: listArticles,
-        drafts: listDrafts,
         get: getArticle,
         create: createArticle,
         update: updateArticle,
@@ -129,6 +128,7 @@ export const router = implement(contract)
       pageModules: {
         list: listPageModules,
         get: getPageModule,
+        publishedValues: getPublishedValues,
         create: createPageModule,
         update: updatePageModule,
         publish: publishPageModule,

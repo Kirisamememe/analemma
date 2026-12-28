@@ -9,9 +9,9 @@ import { KINDS_QUERY_KEY } from "../kinds/queries/kinds-query";
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { DashedButton } from "@/components/actions/ui/dashed-button";
+import { ListErrorState } from "@/components/states/list-error-state";
 import { RefreshFailureNotice } from "@/components/states/refresh-failure-notice";
 import { EmptyState } from "@/components/states/ui/empty-state";
-import { ErrorState } from "@/components/states/ui/error-state";
 import { PageModuleList } from "@/features/page-modules/list/page-module-list";
 import {
   PAGE_MODULES_QUERY_KEY,
@@ -56,12 +56,6 @@ export const PageModulesSection = ({ hrefOf, onCreate }: Props): ReactNode => {
       : [],
   );
 
-  const retryAll = (): void => {
-    if (pageModules._tag === "Failed") pageModules.retry();
-
-    if (kinds._tag === "Failed") kinds.retry(); // 種類のラベルも読めていなければ、一緒に取り直す
-  };
-
   const content = (): ReactNode => {
     if (pageModules._tag === "Loading" || kinds._tag === "Loading") {
       return <PageModuleListLoading />;
@@ -69,13 +63,7 @@ export const PageModulesSection = ({ hrefOf, onCreate }: Props): ReactNode => {
 
     if (pageModules._tag === "Failed") {
       return (
-        <ErrorState
-          isRetrying={pageModules.isRetrying || kindsRetrying}
-          layout="inline"
-          level={2}
-          onRetry={retryAll}
-          title={t("pageModules.loadFailed")}
-        />
+        <ListErrorState keys={QUERY_KEYS} title={t("pageModules.loadFailed")} />
       );
     }
 

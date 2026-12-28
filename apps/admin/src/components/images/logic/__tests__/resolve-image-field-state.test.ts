@@ -111,40 +111,35 @@ describe("resolveImageFieldState", () => {
       status: "processing" as const,
       badge: "images.converting",
       tone: "info",
-      isPending: true,
       message: "images.convertingImage",
     },
     {
       status: "unreadable" as const,
       badge: "images.conversionFailed",
       tone: "danger",
-      isPending: false,
       message: "images.unreadable",
     },
     {
       status: "interrupted" as const,
       badge: "images.conversionFailed",
       tone: "danger",
-      isPending: false,
       message: "images.interrupted",
     },
     {
       status: "unpublished" as const,
       badge: "images.unpublished",
       tone: "neutral",
-      isPending: false,
       message: "images.noDeliveryImage",
     },
     {
       status: "published" as const,
       badge: undefined,
       tone: "neutral",
-      isPending: false,
       message: "images.noDeliveryImage",
     },
   ])(
     "配信用の画像が無い $status のときは Unavailable を返す",
-    ({ status, badge, tone, isPending, message }) => {
+    ({ status, badge, tone, message }) => {
       const image: AdminImage = {
         ...sample,
         title: "青い海",
@@ -157,7 +152,6 @@ describe("resolveImageFieldState", () => {
         name: "青い海",
         badge,
         tone,
-        isPending,
         message,
       });
     },

@@ -37,6 +37,8 @@ type Props = {
   isOpen: boolean;
   /** 開け閉めを知らせる関数。 */
   onOpenChange: (isOpen: boolean) => void;
+  /** 閉じる動きが終わり、画面から消えたときに呼ぶ関数。 */
+  onClosed?: (() => void) | undefined;
   /** Escape と backdrop の押下で閉じないか。 */
   isLocked: boolean;
   /** backdrop の押下で閉じるか。 */
@@ -53,6 +55,7 @@ type Props = {
 export const OverlayFrame = ({
   isOpen,
   onOpenChange,
+  onClosed,
   isLocked,
   isDismissable = true,
   size,
@@ -60,6 +63,16 @@ export const OverlayFrame = ({
   children,
 }: Props): ReactNode => {
   const { backdrop, panel } = frame({ layout, size });
+
+  const watch = (element: HTMLElement | null) => {
+    if (element === null) return;
+
+    return () => {
+      queueMicrotask(() => {
+        if (!element.isConnected) onClosed?.(); // 関数が替わって ref を付け直しただけなら、まだ画面にある
+      });
+    };
+  };
 
   return (
     <ModalOverlay
@@ -69,7 +82,9 @@ export const OverlayFrame = ({
       isOpen={isOpen}
       onOpenChange={onOpenChange}
     >
-      <Modal className={panel()}>{children}</Modal>
+      <Modal className={panel()} ref={watch}>
+        {children}
+      </Modal>
     </ModalOverlay>
   );
 };

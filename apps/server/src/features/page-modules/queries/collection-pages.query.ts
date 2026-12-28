@@ -1,10 +1,12 @@
 import { type SQL, and, asc, eq, sql } from "drizzle-orm";
 
-import { pageModuleContent } from "@analemma/contract";
+import {
+  collectContentReferences,
+  pageModuleContent,
+} from "@analemma/contract";
 
 import { kind } from "@/db/schema/kind";
 import { pageModule } from "@/db/schema/page-module";
-import { collectContentReferences } from "@/features/kinds/content-references";
 import { readKindFields } from "@/features/kinds/read-kind-fields";
 import { matchPublished } from "@/features/page-modules/queries/page-modules.query";
 import type { DatabaseExecutor } from "@/platform/database";

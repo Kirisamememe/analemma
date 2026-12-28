@@ -50,7 +50,11 @@ export const SAMPLE_IMAGES: readonly FakeImageSeed[] = [
     takenAt: "2024-04-02T05:55:00",
     published: false,
   }),
-  { title: "変換を待っている画像", takenAt: "2024-03-18T15:00:00" },
+  {
+    title: "変換を待っている画像",
+    takenAt: "2024-03-18T15:00:00",
+    status: "processing",
+  },
   image("rain-alley", { title: "細い路地", takenAt: "2024-03-17T16:20:00" }),
   image("evening-hut", { title: "残照", takenAt: "2023-12-31T16:41:00" }),
   image("river-bridge", { title: "川面", takenAt: "2023-12-30T08:00:00" }),

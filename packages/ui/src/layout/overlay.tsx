@@ -61,19 +61,19 @@ export const Overlay = ({
 }: Props): ReactNode => {
   const attributes = { "aria-hidden": ariaHidden, id };
 
-  const variants = { placement, align, className };
+  const boxClassName = overlay({ placement, align, className });
 
   switch (as) {
     case undefined:
     case "div":
       return (
-        <div {...attributes} className={overlay(variants)} ref={ref}>
+        <div {...attributes} className={boxClassName} ref={ref}>
           {children}
         </div>
       );
     case "span":
       return (
-        <span {...attributes} className={overlay(variants)} ref={ref}>
+        <span {...attributes} className={boxClassName} ref={ref}>
           {children}
         </span>
       );

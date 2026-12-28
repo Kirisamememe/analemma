@@ -60,3 +60,7 @@ export const InForm: Story = {
   ],
   args: { requiredLabel: "必須" },
 };
+
+export const Changed: Story = {
+  args: { changedLabel: "変更あり", defaultValue: "2024-02-29" },
+};

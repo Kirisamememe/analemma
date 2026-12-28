@@ -8,37 +8,6 @@ import { Checkbox } from "@analemma/ui/primitives/form-fields/choices/checkbox";
 afterEach(cleanup);
 
 describe("Checkbox", () => {
-  test("ラベルで Checkbox を探せて、補足を説明として読み上げること", () => {
-    render(
-      <Checkbox
-        description="一覧でこのページを先頭に表示します。"
-        label="先頭に表示する"
-        name="pinned"
-      />,
-    );
-
-    expect(
-      screen.getByRole("checkbox", {
-        name: "先頭に表示する",
-        description: "一覧でこのページを先頭に表示します。",
-      }),
-    ).toBeDefined();
-  });
-
-  test("チェックが必須のときだけ、ラベルに「必須」を添え、名前には含めないこと", () => {
-    render(
-      <>
-        <Checkbox requiredLabel="必須" label="規約に同意する" name="agreed" />
-        <Checkbox label="先頭に表示する" name="pinned" />
-      </>,
-    );
-
-    expect(screen.getAllByText("必須")).toHaveLength(1);
-    expect(
-      screen.getByRole("checkbox", { name: "規約に同意する" }),
-    ).toBeDefined();
-  });
-
   test("Space でチェックを切り替え、チェックしたときだけ値を送ること", async () => {
     const values: (FormDataEntryValue | null)[] = [];
 

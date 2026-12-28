@@ -27,6 +27,8 @@ export type TextAreaProps = {
   requiredLabel?: string | undefined;
   /** 入力が任意であることを示す文言。 */
   optionalLabel?: string | undefined;
+  /** 値を変えたことを示す文言。 */
+  changedLabel?: string | undefined;
   /** 入力欄が無効か。 */
   isDisabled?: boolean | undefined;
   /** 読み取り専用か。 */
@@ -59,6 +61,7 @@ export const TextArea = ({
   placeholder,
   requiredLabel,
   optionalLabel,
+  changedLabel,
   isDisabled = false,
   isReadOnly = false,
   validationBehavior,
@@ -71,6 +74,7 @@ export const TextArea = ({
   className,
 }: TextAreaProps): ReactNode => {
   const fieldState = {
+    ...(changedLabel === undefined ? {} : { "data-changed": true }),
     ...(errorMessage === undefined ? {} : { isInvalid: true }),
     ...(validationBehavior === undefined ? {} : { validationBehavior }),
     ...(value === undefined ? {} : { value }),
@@ -93,7 +97,11 @@ export const TextArea = ({
       validate={(next) => validate?.(next)}
       {...fieldState}
     >
-      <FieldLabel optionalLabel={optionalLabel} requiredLabel={requiredLabel}>
+      <FieldLabel
+        changedLabel={changedLabel}
+        optionalLabel={optionalLabel}
+        requiredLabel={requiredLabel}
+      >
         {label}
       </FieldLabel>
       <TextAreaInput

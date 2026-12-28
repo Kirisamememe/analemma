@@ -8,15 +8,8 @@ import { DraftShelf } from "../draft-shelf";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
-import {
-  ARTICLES_QUERY_KEY,
-  DRAFTS_QUERY_KEY,
-} from "@/queries/article-list-keys";
-import {
-  type DraftSummary,
-  loadArticles,
-  loadDrafts,
-} from "@/queries/articles-query";
+import { ALL_ARTICLES_KEY } from "@/queries/article-list-keys";
+import { type DraftSummary, loadAllArticles } from "@/queries/articles-query";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
@@ -60,31 +53,24 @@ type ShelfProps = {
 const Shelf = ({ pinnedTagIds = PINNED }: ShelfProps): ReactNode => {
   const { api } = useAppContext();
 
-  const drafts = useApiQuery({
-    key: DRAFTS_QUERY_KEY,
-    load: () => loadDrafts(api),
-  });
-
-  const articles = useApiQuery({
-    key: ARTICLES_QUERY_KEY,
-    load: () => loadArticles(api),
+  const lists = useApiQuery({
+    key: ALL_ARTICLES_KEY,
+    load: () => loadAllArticles(api),
   });
 
   return (
     <>
-      {drafts._tag === "Loaded" && (
+      {lists._tag === "Loaded" && (
         <DraftShelf
-          drafts={drafts.data.drafts}
+          drafts={lists.data.drafts}
           hrefOf={hrefOf}
           pinnedTagIds={pinnedTagIds}
           onDelete={noop}
         />
       )}
       <ul aria-label="記事">
-        {articles._tag === "Loaded" &&
-          articles.data.articles.map(({ id, title }) => (
-            <li key={id}>{title}</li>
-          ))}
+        {lists._tag === "Loaded" &&
+          lists.data.articles.map(({ id, title }) => <li key={id}>{title}</li>)}
       </ul>
     </>
   );
@@ -164,14 +150,12 @@ describe("DraftShelf", () => {
     expect(screen.queryByRole("link", { name: "二台のカメラ" })).toBeNull();
     expect(articleTitles()).toEqual(["二台のカメラ", "初雪"]);
     expect(articleCalls(calls)).toEqual([
-      "admin/articles/drafts",
-      "admin/articles/list",
       "admin/articles/list",
       "admin/articles/unpublish",
     ]);
   });
 
-  test("もう無い下書きを保存しようとしたら知らせ、棚だけを読み込み直す", async () => {
+  test("もう無い下書きを保存しようとしたら知らせ、一覧を読み込み直す", async () => {
     const server = createServer();
     let gone = false;
 
@@ -182,11 +166,12 @@ describe("DraftShelf", () => {
 
         return { error: "NOT_FOUND" };
       },
-      "admin/articles/drafts": () => {
-        const { output } = server.routes["admin/articles/drafts"]();
+      "admin/articles/list": () => {
+        const { output } = server.routes["admin/articles/list"]();
 
         return {
           output: {
+            ...output,
             drafts: output.drafts.filter(
               ({ title }) => !gone || title !== "二台のカメラ",
             ),
@@ -206,8 +191,7 @@ describe("DraftShelf", () => {
 
     expect(screen.queryByRole("link", { name: "二台のカメラ" })).toBeNull();
     expect(articleCalls(calls)).toEqual([
-      "admin/articles/drafts",
-      "admin/articles/drafts",
+      "admin/articles/list",
       "admin/articles/list",
       "admin/articles/unpublish",
     ]);

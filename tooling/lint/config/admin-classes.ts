@@ -1,4 +1,3 @@
-import { getDefaultSelectors } from "eslint-plugin-better-tailwindcss/api/defaults";
 import type { AllowWarnDeny, OxlintOverride } from "oxlint";
 
 import {
@@ -12,6 +11,7 @@ import {
   NO_NAMED_CONTAINER_QUERY,
   NO_VIEWPORT_QUERY_IN_UI,
 } from "./admin-responsive.ts";
+import { UI_STYLESHEET_RULES } from "./class-settings.ts";
 
 export { ADMIN_ONLY_CLASSES } from "./admin-responsive.ts";
 
@@ -113,7 +113,6 @@ export const READABLE_VARIABLES = [
   "--media-aspect",
   "--scroll-thumb-size",
   "--scroll-thumb-position",
-  "--scroll-view-limit",
 ] as const;
 
 /** 画面のコード(ui/ の外)が書いてよい class。 */
@@ -334,6 +333,10 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
     },
   },
   {
+    files: ["**/packages/ui/src/**"],
+    rules: UI_STYLESHEET_RULES,
+  },
+  {
     files: ["**/apps/admin/src/features/**", "**/apps/admin/src/components/**"],
     rules: {
       "project/styling-boundary": ["error", { area: "unstyled" }],
@@ -345,7 +348,7 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
       "better-tailwindcss/no-restricted-classes": restrictClasses(
         uiClassRestrictions(UI_SOURCE),
       ),
-      "project/styling-boundary": ["error", { area: "ui" }],
+      "project/styling-boundary": ["error", { area: "design-system" }],
       "project/max-classes-per-string": ["error", { max: 8 }],
     },
   },
@@ -355,6 +358,7 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
       "better-tailwindcss/no-restricted-classes": restrictClasses(
         uiClassRestrictions("apps/admin/src/"),
       ),
+      "project/styling-boundary": ["error", { area: "ui" }],
     },
   },
   {
@@ -398,39 +402,3 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
     },
   },
 ];
-
-const UNRELATED_VARIABLES = new Set(["^classes$", "^styles?$"]);
-
-/** class を検査するプラグインの設定。 */
-export const ADMIN_CLASS_SETTINGS = {
-  entryPoint: "src/app/app.css",
-  cwd: "apps/admin",
-  selectors: [
-    ...getDefaultSelectors().filter(
-      (selector) =>
-        !("name" in selector && UNRELATED_VARIABLES.has(selector.name)),
-    ),
-    { kind: "attribute", name: ".+ClassName$" },
-    {
-      kind: "attribute",
-      name: ".+ClassName$",
-      match: [{ type: "strings" }],
-    },
-    {
-      kind: "variable",
-      name: ".+ClassNames?$",
-      match: [{ type: "strings" }, { type: "objectValues" }],
-    },
-    { kind: "callee", name: "^merge$", match: [{ type: "strings" }] },
-    {
-      kind: "callee",
-      name: "^.+$",
-      match: [
-        {
-          type: "objectValues",
-          path: String.raw`^class(?:Name)?(?:\[\d+\])*$`,
-        },
-      ],
-    },
-  ],
-};

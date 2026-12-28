@@ -6,33 +6,21 @@ import type { LoadedImage } from "@/queries/image-query";
 /** 画像の一覧の、query のキー。 */
 export const IMAGES_QUERY_KEY = ["admin", "images", "list"] as const;
 
-/** 画像を選ぶ Dialog の query のキー。 */
+/** 画像を選ぶ Dialog の、query のキーの頭。 */
 export const IMAGE_PICKER_KEY = ["admin", "images", "picker"] as const;
 
-const FILTERED_PICKER_KEY = [...IMAGE_PICKER_KEY, "filtered"] as const;
+/** 画像を選ぶ Dialog の、タグの一覧の query のキー。 */
+export const IMAGE_PICKER_TAGS_KEY = [...IMAGE_PICKER_KEY, "tags"] as const;
+
+/** 画像を選ぶ Dialog の、画像の枚数の query のキーの頭。 */
+export const IMAGE_PICKER_COUNTS_KEY = [...IMAGE_PICKER_KEY, "counts"] as const;
 
 const isDefaultList = ({ tags, statuses, order }: ImageListOptions) =>
   tags === undefined && statuses === undefined && order === undefined;
 
-/** 画面が決めておく、一覧と枚数の対象にする画像の範囲。 */
-export type ImageScope = Pick<
-  ApiInputs["admin"]["images"]["list"],
-  "excludesUnpublished"
->;
-
-/** 絞り込み・並び順・範囲に対応する、画像を選ぶ Dialog の query のキー。 */
-export const imagePickerKey = (
-  options: ImageListOptions,
-  { excludesUnpublished = false }: ImageScope = {},
-) => {
-  if (excludesUnpublished) {
-    return [...FILTERED_PICKER_KEY, options, { excludesUnpublished }] as const;
-  }
-
-  return isDefaultList(options)
-    ? IMAGE_PICKER_KEY
-    : ([...FILTERED_PICKER_KEY, options] as const);
-};
+/** 絞り込みと並び順に対応する、画像を選ぶ Dialog の一覧の query のキー。 */
+export const imagePickerKey = (options: ImageListOptions) =>
+  [...IMAGE_PICKER_KEY, "list", options] as const;
 
 /** 一覧とビューアの前後移動に渡す絞り込みと並び順。 */
 export type ImageListOptions = Pick<
@@ -142,10 +130,9 @@ const refreshImageQueries = (
   Promise.all([
     refresh(IMAGE_COUNTS_KEY, "active"),
     refresh(FILTERED_IMAGES_KEY, "active"),
-    refresh(FILTERED_PICKER_KEY, "active"),
   ]);
 
-/** 変換を終えた画像の結果を、読み込んだ一覧と、画像を選ぶ Dialog の一覧に当てる。 */
+/** 変換を終えた画像の結果を、読み込んだ一覧に当てる。 */
 export const settleImageLists = async (
   {
     updatePages,
@@ -157,11 +144,7 @@ export const settleImageLists = async (
 
   if (settle === undefined) return;
 
-  await Promise.all([
-    updatePages({ prefix: IMAGES_QUERY_KEY }, settle),
-    updatePages({ prefix: IMAGE_PICKER_KEY }, settle),
-  ]);
-
+  await updatePages({ prefix: IMAGES_QUERY_KEY }, settle);
   await refreshImageQueries(refresh);
 };
 
@@ -187,10 +170,7 @@ export const syncImageLists = async (
     return next;
   };
 
-  await Promise.all([
-    updatePages({ prefix: IMAGES_QUERY_KEY }, apply),
-    updatePages({ prefix: IMAGE_PICKER_KEY }, apply),
-  ]);
+  await updatePages({ prefix: IMAGES_QUERY_KEY }, apply);
 
   if (changed) await refreshImageQueries(refresh);
 };

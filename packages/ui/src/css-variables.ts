@@ -8,8 +8,6 @@ declare module "react" {
     "--scroll-thumb-size"?: string;
     /** つまみが動く範囲に対する現在の位置。 */
     "--scroll-thumb-position"?: string;
-    /** 縦にスクロールする領域の高さの上限。 */
-    "--scroll-view-limit"?: string;
     /** 要素の移動をつなぐ view-transition-name。 */
     "--transition-name"?: string | undefined;
   }

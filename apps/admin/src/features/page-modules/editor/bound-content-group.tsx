@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 
 import { ContentGroup, type ContentGroupProps } from "../ui/content-group";
 
-import { useServerError } from "@/components/forms";
+import { useChangedLabel, useServerError } from "@/components/forms";
 
 /** 誤りを購読する group・repeat に渡す値。 */
-type Props = Omit<ContentGroupProps, "error"> & {
+type Props = Omit<ContentGroupProps, "changedLabel" | "error"> & {
   /** 誤りを購読する項目の場所。 */
   name: string;
 };
@@ -21,7 +21,13 @@ export const BoundContentGroup = ({
   const error = useServerError(name);
 
   return (
-    <ContentGroup error={error} inGroup={inGroup} kind={kind} label={label}>
+    <ContentGroup
+      changedLabel={useChangedLabel(name)}
+      error={error}
+      inGroup={inGroup}
+      kind={kind}
+      label={label}
+    >
       {children}
     </ContentGroup>
   );

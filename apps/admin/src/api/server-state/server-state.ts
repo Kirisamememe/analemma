@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   skipToken,
   type InfiniteData,
   type Query,
@@ -18,6 +19,8 @@ type QueryOptions<Data> = {
   readonly load: (() => Promise<Data>) | undefined;
   /** 取り直しに失敗したときに、取得済みのデータを返すか。 */
   readonly keepsDataOnRefreshError?: boolean;
+  /** 新しいキーのデータが届くまで、前のキーのデータを返すか。 */
+  readonly keepsPreviousData?: boolean;
 };
 
 /** 取り直しに失敗しても前のデータを出す一覧であることを、query の既定の `meta` に示す名前。 */
@@ -53,14 +56,25 @@ type MutationOptions<Input, Data> = {
   /** 操作を送る関数。 */
   readonly send: (input: Input) => Promise<Data>;
   /** `send` の Promise が resolve した後に呼ぶ関数。 */
-  readonly onSuccess: (data: Data, input: Input) => void | Promise<void>;
+  readonly onSuccess?: (data: Data, input: Input) => void | Promise<void>;
   /** 送信か送信後の処理が、セッション切れのほかの失敗で終わったときに呼ぶ関数。 */
+  readonly onError?: (input: Input) => void;
+};
+
+/** 送った部品が画面を離れるか、`key` が変わると呼ばない関数。 */
+type SendCallbacks<Input, Data> = {
+  /** 送信が成功した後に呼ぶ関数。 */
+  readonly onSuccess?: (data: Data, input: Input) => void;
+  /** 送信が、セッション切れのほかの失敗で終わったときに呼ぶ関数。 */
   readonly onError?: (input: Input) => void;
 };
 
 type MutationResult<Input, Data> = {
   /** 操作を送る関数。 */
-  readonly mutate: (input: Input) => void;
+  readonly mutate: (
+    input: Input,
+    callbacks?: SendCallbacks<Input, Data>,
+  ) => void;
   /** 操作を送り、送信後の処理が終わるまで待つ関数(失敗しても reject しない)。 */
   readonly mutateAndWait: (input: Input) => Promise<void>;
   /** 送信の状態と結果を消す関数。 */
@@ -78,12 +92,14 @@ export const useApiQuery = <Data>({
   key,
   load,
   keepsDataOnRefreshError = false,
+  keepsPreviousData = false,
 }: QueryOptions<Data>): ApiQueryResult<Data> => {
   const client = useQueryClient();
 
   const query = useQuery<Data>({
     queryKey: key,
     queryFn: load ?? skipToken,
+    ...(keepsPreviousData && { placeholderData: keepPreviousData }),
   });
 
   if (query.isPending && query.errorUpdateCount === 0) {
@@ -111,6 +127,12 @@ export const useApiQuery = <Data>({
   return { _tag: "Loaded", data: query.data };
 };
 
+const unlessUnauthorized =
+  <Input>(report?: (input: Input) => void) =>
+  (error: unknown, input: Input): void => {
+    if (!isUnauthorized(error)) report?.(input);
+  };
+
 /** server に操作を送り、送信の状態と結果を返す。 */
 export const useApiMutation = <Data, Input = void>({
   key,
@@ -123,19 +145,27 @@ export const useApiMutation = <Data, Input = void>({
     ...(key && { mutationKey: key }),
     ...(scope === undefined ? {} : { scope: { id: scope } }),
     mutationFn: (input: Input) => send(input),
-    onSuccess,
-    onError: (error, input) => {
-      if (!isUnauthorized(error)) {
-        onError?.(input);
-      }
-    },
+    ...(onSuccess && { onSuccess }),
+    onError: unlessUnauthorized(onError),
   });
 
   const mutateAndWait = async (input: Input): Promise<void> => {
     await Promise.allSettled([mutateAsync(input)]); // 失敗は onError が受け取る
   };
 
-  return { mutate, mutateAndWait, reset, isPending, isError, data };
+  return {
+    mutate: (input, callbacks = {}) => {
+      mutate(input, {
+        ...callbacks,
+        onError: unlessUnauthorized(callbacks.onError),
+      });
+    },
+    mutateAndWait,
+    reset,
+    isPending,
+    isError,
+    data,
+  };
 };
 
 const loadingMore = (query: Pick<Query, "state">): boolean =>

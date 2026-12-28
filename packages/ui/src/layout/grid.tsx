@@ -97,7 +97,7 @@ export const Grid = ({
   className,
   children,
 }: Props): ReactNode => {
-  const variants = {
+  const boxClassName = grid({
     inline,
     gap,
     gapX,
@@ -105,37 +105,37 @@ export const Grid = ({
     align,
     justifyItems,
     className,
-  };
+  });
 
   switch (as) {
     case undefined:
     case "div":
       return (
-        <div className={grid(variants)} ref={ref}>
+        <div className={boxClassName} ref={ref}>
           {children}
         </div>
       );
     case "span":
       return (
-        <span className={grid(variants)} ref={ref}>
+        <span className={boxClassName} ref={ref}>
           {children}
         </span>
       );
     case "ul":
       return (
-        <ul className={grid(variants)} ref={ref}>
+        <ul className={boxClassName} ref={ref}>
           {children}
         </ul>
       );
     case "ol":
       return (
-        <ol className={grid(variants)} ref={ref}>
+        <ol className={boxClassName} ref={ref}>
           {children}
         </ol>
       );
     case "section":
       return (
-        <section className={grid(variants)} ref={ref}>
+        <section className={boxClassName} ref={ref}>
           {children}
         </section>
       );

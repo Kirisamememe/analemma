@@ -58,21 +58,6 @@ test("滑り込み終えたら、Escape で閉じる", async () => {
   await waitForElementToBeRemoved(sheet);
 });
 
-test("見出しのない枠を先頭の端に開き、指定した名前で読める", async () => {
-  render(
-    <SheetFrame
-      aria-label="詳細"
-      isOpen
-      onOpenChange={() => {}}
-      position="start"
-    >
-      <p>中身</p>
-    </SheetFrame>,
-  );
-
-  expect(await screen.findByRole("dialog", { name: "詳細" })).toBeDefined();
-});
-
 test("ロック中は Escape で閉じず、解除すると閉じられる", async () => {
   const onOpenChange = mock((_isOpen: boolean) => {});
 

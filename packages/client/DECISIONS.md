@@ -1,21 +1,8 @@
 # 決めたことと理由(client)
 
-## 種類の定義(`kinds/`)
+## 種類の定義
 
-- 種類の定義は、公開サイトのコードを正とし、`defineKind` で書く。型は TypeScript が定義から推論し、型を書き出すコマンドは作らない(ユーザーと決めた)。
-- 項目は zod のスキーマにする。項目の関数(`text` など)は、contract の値のスキーマ(`content-values.ts`)を `clone()` して返し、そのスキーマをキーにして、項目の定義(キーを除いたもの)を `WeakMap` に入れる。`defineKind` は、項目の並びをそのまま `z.object` に渡して中身のスキーマにし、`WeakMap` から項目の定義を読んで、CMS に送る定義を作る。
-  - 中身の型は、zod の推論から得る。定義の JSON から型を計算する型を別に書くと、型と検査が別々の場所にあることになり、両者が合っていることを型検査で確かめられない(最後にキャストが要る)。
-  - 真偽値の項目の関数(`boolean`)は、値のスキーマに既定値を付けた(`.default()`)スキーマを返す。中身の型は、値の無いページでも boolean になる。`optional` で包むと、型でも、実行したときも断る(server の kinds の `DECISIONS.md`)。
-  - 項目の関数で作っていないスキーマ(素の zod や、`.min()` などで絞ったもの)は、`defineKind` で失敗させる。公開サイトだけにある検査を、CMS は知らずに保存してしまうため。
-- `defineKind` は、作った定義を contract の `kindDefinition` で検査する。CMS が断る名前や入れ子を、デプロイを待たずに、定義を読み込んだ時点で知らせる。
-- 公開サイトの中身のスキーマと、CMS が定義の JSON から作るスキーマ(contract の `toContentSchema`)が、画像と記事コレクション以外の値を同じように扱うことを、テストで確かめる。この2つは、CMS が保存時に ID の形を検査し、client は公開 API が返した値を検査する。
-- `defineKind`・`group`・`repeat` は、渡された項目のオブジェクトの写しを取ってから、定義とスキーマを作る。渡したオブジェクトを後から書き換えると、CMS に送った定義と、公開サイトの中身のスキーマが食い違うため(Codex のレビューで見つかった)。symbol のキーの項目は、定義に入らないので断る。
-- 項目の順は、`fields` のオブジェクトに書いた順にする。CMS には配列で送る(jsonb がキーの順を保たないため。server の kinds の `DECISIONS.md`)。
-
-## 用意してある種類(`presets/`)
-
-- よく使う種類の定義を、`defineKind` で作った値として配る。型の推論・定義の送信・破壊的変更の検査は、公開サイトが自分で書いた種類と同じ処理を通る。公開サイトがその種類を描くコードを持たないと使えないので、server には組み込まず、使う公開サイトだけが push する一覧に並べる(`docs/design/content-model.md` の「プリセットの種類」)。
-- 記事一覧(`articleList`)の説明は、無い一覧も多いので省けるようにする。記事は、条件の無い一覧に意味が無いので必須にする。
+- `defineKind` と項目の関数とプリセットの種類は contract に置き、client は同じ名前で export し直すだけにする。公開サイトは、これまでどおり client だけを import する。置き場所の理由は `packages/contract/DECISIONS.md` の「種類を定義する関数」。
 
 ## 公開 API の client(`public-api/`)
 
@@ -47,7 +34,7 @@
 
 ここにあるのは、npm で公開する手順を決めるまでの仮の形。`bin` の名前、型の配り方(型も1つのファイルにまとめるか、contract も公開するか)、CLI の文言の言語は、npm で公開する手順と一緒に、ユーザーと決める(直下の `AGENTS.md` の「まだ決めていないこと」)。
 
-- `package.json` の `exports`・`bin`・`files` を、`dist/` に書き出したものに向ける。リポジトリの中で client を import するのは Storybook のアプリだけで、そこでは `tsconfig.json` の `paths` でソースに向けるので(`apps/storybook/DECISIONS.md`)、`dist/` に向けても困らない。
+- `package.json` の `exports`・`bin`・`files` を、`dist/` に書き出したものに向ける。リポジトリの中で client を import するワークスペースは無いので、`dist/` に向けても困らない。
 - JS は Bun で bundle する(SDK と CLI を別々に)。`zod` と `@orpc/*` は external にし(bundle に含めず)、contract は bundle に含める。Node は、拡張子の無い相対 import と、`node_modules` の中の TypeScript を読めないため。CLI には、ビルドのときに shebang を足す(ソースに書くと、単独の行のコメントとして lint に止められる)。
 - 型(`.d.ts`)は `tsc`(`tsconfig.build.json`)で書き出す。型は `@analemma/contract` を参照するので、client を公開するには、contract も公開する必要がある。contract も `bun pm pack` で固められ、型を build した `.d.ts` で出す(`packages/contract/DECISIONS.md`)。
 - build は、先に contract の build を流し、contract の `.d.ts` も作り直す。このフォルダをつないで使う公開サイトの tsc は、client の `.d.ts` から contract の `.d.ts` を読むので、client だけを作り直すと、contract の型が古いまま残る。

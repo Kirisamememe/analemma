@@ -7,6 +7,9 @@ type Props = {
   label?: string | undefined;
 };
 
+const fixed = { role: "group", tabIndex: 0 } as const;
+const checked = { id: "list" } satisfies Props;
+
 /** 未指定の props を省いて渡す部品。 */
 export const PlainSpread = ({ id, label }: Props) => {
   const { dropProps } = useDrop({ ref: { current: null } });
@@ -17,6 +20,9 @@ export const PlainSpread = ({ id, label }: Props) => {
   };
 
   return (
-    <div {...dropProps} {...named} {...(id === undefined ? {} : { id })} />
+    <>
+      <div {...dropProps} {...named} {...(id === undefined ? {} : { id })} />
+      <div {...fixed} {...checked} />
+    </>
   );
 };

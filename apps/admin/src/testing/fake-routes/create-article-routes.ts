@@ -11,7 +11,7 @@ import type {
 
 type ListItem = FakeOutput<"admin/articles/list">["articles"][number];
 
-type Draft = FakeOutput<"admin/articles/drafts">["drafts"][number];
+type Draft = FakeOutput<"admin/articles/list">["drafts"][number];
 
 type Listed = FakeOutput<"admin/articles/publish">;
 
@@ -52,7 +52,6 @@ export type FakeArticleState = {
 type ArticlePath =
   | "admin/articles/create"
   | "admin/articles/list"
-  | "admin/articles/drafts"
   | "admin/articles/get"
   | "admin/articles/saveDraft"
   | "admin/articles/update"
@@ -413,18 +412,18 @@ export const createArticleRoutes = ({
         })),
       },
     }),
-    "admin/articles/list": () => ({
+    "admin/articles/list": ({
+      excludesDrafts = false,
+    }: FakeInput<"admin/articles/list"> = {}) => ({
       output: {
         articles: articles
           .flatMap((article) => toListItem(article))
           .toSorted(newerFirst("datetime")),
-      },
-    }),
-    "admin/articles/drafts": () => ({
-      output: {
-        drafts: articles
-          .flatMap((article) => toDraft(article))
-          .toSorted(newerFirst("updatedAt")),
+        drafts: excludesDrafts
+          ? []
+          : articles
+              .flatMap((article) => toDraft(article))
+              .toSorted(newerFirst("updatedAt")),
       },
     }),
     "admin/articles/create": createDraft,

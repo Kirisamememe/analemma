@@ -29,6 +29,7 @@ import {
   type ConversionQueue,
   createConversionQueue,
 } from "@/features/images/processing/conversion-queue";
+import { savePresetKinds } from "@/features/kinds/presets/save-preset-kinds";
 import type { Clock } from "@/platform/clock";
 import { createDropboxApi } from "@/platform/dropbox/create-dropbox-api";
 import {
@@ -87,7 +88,7 @@ export type TestClient = AsyncDisposable &
     readonly pending: PendingPhotos;
     /** server を止めるときと同じに、新しい変換を始めさせず、進めている変換を待つ。 */
     readonly stop: () => Promise<void>;
-    /** 起動し直したときと同じに、変換を待つ画像を拾い直す。 */
+    /** 起動し直したときと同じに、プリセットの種類を保存し、変換を待つ画像を拾い直す。 */
     readonly resume: () => Promise<void>;
     /** 同じアプリにつないだ、別のブラウザを開く。 */
     readonly openBrowser: (cookie?: string) => TestBrowser;
@@ -219,6 +220,7 @@ export const createTestClient = async (
     },
     resume: async () => {
       context.pending = createPendingPhotos(storage, options.pendingLimit);
+      await savePresetKinds(context);
       await resumePendingImages(context);
     },
     openBrowser,

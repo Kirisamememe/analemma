@@ -19,8 +19,8 @@ import { FilterBand } from "@/components/list-filters/ui/filter-band";
 import { FilterBandSkeleton } from "@/components/list-filters/ui/filter-band-skeleton";
 import { TagRailError } from "@/components/list-filters/ui/tag-rail/tag-rail-error";
 import { useTranslate } from "@/i18n/use-translate";
-import { ARTICLES_QUERY_KEY } from "@/queries/article-list-keys";
-import { loadArticles } from "@/queries/articles-query";
+import { ALL_ARTICLES_KEY } from "@/queries/article-list-keys";
+import { loadAllArticles } from "@/queries/articles-query";
 import { loadTags, tagsQueryKey } from "@/queries/tags-query";
 
 type Props = {
@@ -45,24 +45,22 @@ export const ArticleFilters = ({
   const { api } = useAppContext();
 
   const articles = useApiQuery({
-    key: ARTICLES_QUERY_KEY,
-    load: () => loadArticles(api),
+    key: ALL_ARTICLES_KEY,
+    load: () => loadAllArticles(api),
   });
 
   const tags = useApiQuery({ key: tagsQueryKey(), load: () => loadTags(api) });
 
-  const loadedArticles =
-    articles._tag === "Loaded" ? articles.data.articles : undefined;
+  if (articles._tag === "Failed") return null;
 
-  const empty = !isArticleFiltered(options) && loadedArticles?.length === 0;
+  if (articles._tag === "Loading") return <FilterBandSkeleton />;
 
-  if (tags._tag !== "Failed") {
-    if (articles._tag === "Failed" || empty) return null;
+  const listed = articles.data.articles;
+  const empty = !isArticleFiltered(options) && listed.length === 0;
 
-    if (articles._tag === "Loading" || tags._tag === "Loading") {
-      return <FilterBandSkeleton />;
-    }
-  }
+  if (empty && tags._tag !== "Failed") return null;
+
+  if (tags._tag === "Loading") return <FilterBandSkeleton />;
 
   const pickTag = (condition: TagCondition) => {
     onChange((current) => ({
@@ -80,8 +78,8 @@ export const ArticleFilters = ({
 
   let rail: ReactNode;
 
-  if (loadedArticles !== undefined && tags._tag === "Loaded") {
-    const tagCounts = countArticleTags(loadedArticles);
+  if (tags._tag === "Loaded") {
+    const tagCounts = countArticleTags(listed);
 
     rail = (
       <TagFilter
@@ -97,8 +95,6 @@ export const ArticleFilters = ({
     );
   }
 
-  const shownArticles = empty ? undefined : loadedArticles;
-
   return (
     <FilterBand>
       {rail}
@@ -109,9 +105,9 @@ export const ArticleFilters = ({
           onRetry={tags.retry}
         />
       )}
-      {shownArticles && (
+      {!empty && (
         <ArticleConditions
-          articles={shownArticles}
+          articles={listed}
           options={options}
           onChange={onChange}
           onClear={onClear}

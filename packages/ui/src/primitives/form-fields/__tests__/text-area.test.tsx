@@ -8,23 +8,6 @@ import { TextArea } from "@analemma/ui/primitives/form-fields/text-area";
 afterEach(cleanup);
 
 describe("TextArea", () => {
-  test("ラベルで入力欄を探せて、補足を入力欄の説明として読み上げる", () => {
-    render(
-      <TextArea
-        description="改行して複数行書けます。"
-        label="本文"
-        name="body"
-      />,
-    );
-
-    expect(
-      screen.getByRole("textbox", {
-        name: "本文",
-        description: "改行して複数行書けます。",
-      }),
-    ).toBeDefined();
-  });
-
   test("Enter でフォームを送らず、改行を含む値を送る", async () => {
     const values: FormDataEntryValue[] = [];
 

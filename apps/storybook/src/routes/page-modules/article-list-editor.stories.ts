@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { screen, userEvent } from "storybook/test";
 
-import { articleList } from "@analemma/client";
+import { articleList, type PublishedArticleSummary } from "@analemma/contract";
 
 import { AppPreview } from "@/testing/app-preview";
 import type { FakeRoutes } from "@/testing/create-fake-api";
@@ -11,6 +11,7 @@ import {
 } from "@/testing/fake-routes/create-article-routes";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
+import { createPublishedValuesRoute } from "@/testing/fake-routes/published-values";
 import { type SampleImageName, sampleImage } from "@/testing/sample-images";
 
 const NOTE = { id: "019d0000-0000-7000-8000-000000000001", name: "手記" };
@@ -22,6 +23,17 @@ const cover = (index: number, name: SampleImageName) => ({
   id: `019d0000-0000-7000-8000-00000000010${String(index)}`,
   deliveryImages: sampleImage(name),
 });
+
+const CAMERA = {
+  takenAt: "2026-10-11T17:42:08",
+  takenAtOffset: "+09:00",
+  camera: "FUJIFILM X-T5",
+  lens: "XF23mmF1.4 R LM WR",
+  focalLength: 23,
+  fNumber: 8,
+  exposureTime: 0.004,
+  iso: 125,
+};
 
 const published = (
   title: string,
@@ -59,6 +71,8 @@ const ARTICLES = [
 type Opened = {
   /** 選んであるタグの ID。 */
   readonly chosen?: string;
+  /** タグの付いた記事。 */
+  readonly articles?: readonly FakeArticleSeed[];
   /** 固定しておくタグの ID。 */
   readonly pinned?: readonly string[];
   /** 記事の項目を任意にするか。 */
@@ -67,10 +81,44 @@ type Opened = {
   readonly routes?: FakeRoutes;
 };
 
+const isPublishedWith =
+  (tagId: string) =>
+  ({ status, tags = [] }: FakeArticleSeed): boolean =>
+    status === "published" && tags.some(({ id }) => id === tagId);
+
+/** 記事の見本を、公開サイトが受け取る記事の概要にする。 */
+const toPublishedSummary = (
+  { title, datetime, cover: photo }: FakeArticleSeed,
+  index: number,
+): PublishedArticleSummary => ({
+  slug: `article-${String(index + 1)}`,
+  title: title ?? "",
+  datetime,
+  cover: photo
+    ? {
+        available: true,
+        image: {
+          ...CAMERA,
+          id: photo.id,
+          title,
+          description: null,
+          alt: title,
+          deliveryImages: photo.deliveryImages.map((delivery) => ({
+            ...delivery,
+            url: new URL(delivery.url, "https://cms.example.com").href,
+          })),
+        },
+      }
+    : null,
+  summary: null,
+  listedIn: [],
+});
+
 const PAGE_ID = "019a0000-0000-7000-8000-000000000001";
 
 const opened = ({
   chosen,
+  articles = ARTICLES,
   pinned = PINNED,
   optional = false,
   routes = {},
@@ -113,11 +161,24 @@ const opened = ({
 
     return {
       ...createArticleRoutes({
-        articles: ARTICLES,
+        articles,
         pinned,
         tags: [NOTE, TRAVEL, NEWS],
       }).routes,
       ...server.routes,
+      ...createPublishedValuesRoute({
+        images: [],
+        collections: Object.fromEntries(
+          [NOTE, TRAVEL, NEWS].map(({ id }) => [
+            id,
+            pinned.includes(id)
+              ? articles
+                  .filter(isPublishedWith(id))
+                  .map((article, index) => toPublishedSummary(article, index))
+              : [],
+          ]),
+        ),
+      }),
       "admin/pageModules/get": () =>
         page === undefined ? { error: "NOT_FOUND" } : { output: page },
       ...routes,
@@ -141,6 +202,20 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Chosen: Story = {};
+
+/** 360px に狭めても、タイトルが「…」で省略され、画面が横にスクロールしないことを見る。 */
+export const LongTitles: Story = {
+  args: opened({
+    chosen: NOTE.id,
+    articles: [
+      published(
+        "夜明けの湖畔で霧が晴れるのを待って撮影した写真と、その日の天気や機材や歩いた道のりを、忘れないうちに細かく書き残した長い記録",
+        { datetime: "2026-12-24T06:30:00+09:00", tags: [NOTE] },
+      ),
+      ...ARTICLES,
+    ],
+  }),
+};
 
 export const Optional: Story = {
   args: opened({ chosen: NOTE.id, optional: true }),

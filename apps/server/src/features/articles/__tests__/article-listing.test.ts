@@ -39,7 +39,7 @@ test("下書きは、slug・タイトル・日時が無くても、slug の書�
     datetime: null,
   });
   expect(await api.get({ id: blank.id })).toEqual(blank);
-  expect((await api.drafts()).drafts).toMatchObject([
+  expect((await api.list({})).drafts).toMatchObject([
     { id: blank.id, title: null },
   ]);
 

@@ -253,12 +253,21 @@
 }
 
 @utility modal-scroller {
+  overflow-anchor: none;
   scroll-padding-block: var(--modal-header-height, 0px)
     var(--modal-footer-height, 0px);
 
   @variant short-viewport {
     scroll-padding-block: 0;
   }
+}
+
+/* 値を変えた欄の枠。light は薄めると灰色に見えるので、2つの緑を混ぜて濃くする */
+@utility border-changed {
+  border-color: light-dark(
+    color-mix(in oklab, var(--palette-green-800) 70%, var(--palette-green-400)),
+    color-mix(in oklab, var(--palette-green-400) 60%, transparent)
+  );
 }
 
 @utility drop-target {
@@ -277,6 +286,45 @@
       color-mix(in oklab, var(--color-fg) 10%, transparent),
       color-mix(in oklab, var(--color-fg) 14%, transparent)
     );
+}
+
+/* 前後の違いを見せる行。赤と緑の面・文字・違う文字の面を、light と dark で別々に合わせる */
+@utility diff-removed {
+  background-color: light-dark(oklch(0.948 0.026 18), oklch(0.282 0.042 18));
+  color: light-dark(oklch(0.42 0.125 21), oklch(0.86 0.05 18));
+}
+
+@utility diff-removed-mark {
+  background-color: light-dark(oklch(0.84 0.085 19), oklch(0.435 0.1 20));
+  color: light-dark(oklch(0.27 0.09 21), oklch(0.98 0.01 18));
+  padding-block: 2px;
+  border-radius: 3px;
+  box-decoration-break: clone;
+}
+
+@utility diff-removed-sign {
+  color: light-dark(oklch(0.55 0.17 21), oklch(0.72 0.14 21));
+}
+
+@utility diff-added {
+  background-color: light-dark(oklch(0.948 0.037 154), oklch(0.282 0.041 156));
+  color: light-dark(oklch(0.385 0.08 152), oklch(0.86 0.062 154));
+}
+
+@utility diff-added-mark {
+  background-color: light-dark(oklch(0.84 0.095 152), oklch(0.435 0.088 152));
+  color: light-dark(oklch(0.26 0.062 152), oklch(0.98 0.02 154));
+  padding-block: 2px;
+  border-radius: 3px;
+  box-decoration-break: clone;
+}
+
+@utility diff-added-sign {
+  color: light-dark(oklch(0.5 0.115 151), oklch(0.74 0.14 151));
+}
+
+@utility diff-empty {
+  opacity: 0.82;
 }
 
 @utility edge-t {
@@ -440,6 +488,8 @@
 @custom-variant is-required (&[data-required]);
 @custom-variant is-readonly (&[data-readonly]);
 @custom-variant is-pending (&[data-pending]);
+/* 値を変えた欄の、外枠の中の入力欄。誤りの枠より弱くする */
+@custom-variant is-changed (&:where([data-changed] *));
 @custom-variant is-invalid (&[data-invalid], &[aria-invalid="true"]);
 @custom-variant is-disabled (&[data-disabled]);
 

@@ -1,15 +1,26 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, mock, spyOn, test } from "bun:test";
 
 import { kindDefinition } from "@analemma/contract";
 
+import * as displays from "@/components/shell/ui/hooks/use-is-displayed";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createPageModuleRoutes } from "@/testing/fake-routes/create-page-module-routes";
+import { confirmSave } from "@/testing/forms/confirm-save";
+import { submitByEnter } from "@/testing/forms/submit-by-enter";
+import { WIDE_LAYOUT } from "@/testing/forms/wide-layout";
 import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
 
-afterEach(cleanup);
+beforeEach(() => {
+  spyOn(displays, "useIsDisplayed").mockReturnValue(WIDE_LAYOUT);
+});
+
+afterEach(() => {
+  cleanup();
+  mock.restore();
+});
 
 const fullKind = {
   ...kind,
@@ -71,7 +82,8 @@ const create = async () => {
     await screen.findByRole("textbox", { name: "slug" }),
     "about",
   );
-  await userEvent.type(await titleInput(), "紹介{Enter}");
+  await userEvent.type(await titleInput(), "紹介");
+  submitByEnter(await titleInput());
   await waitFor(async () => {
     expect((await titleInput()).readOnly).toBe(true);
   });
@@ -90,7 +102,7 @@ const FORM_BUTTONS = [
 
 const disabledButtons = () =>
   FORM_BUTTONS.filter((name) =>
-    screen.getByRole("button", { name }).hasAttribute("disabled"),
+    screen.getByRole("button", { name, hidden: true }).hasAttribute("disabled"),
   );
 
 test("保存中はフォームの入力とボタンを止め、成功を Toast で知らせて、そのまま編集を続けられる", async () => {
@@ -104,13 +116,16 @@ test("保存中はフォームの入力とボタンを止め、成功を Toast �
   const title = await titleInput();
 
   expect(disabledButtons()).toEqual([]);
-  await userEvent.type(title, "X{Enter}");
+  await userEvent.type(title, "X");
+  submitByEnter(title);
+  await confirmSave();
   await waitFor(() => {
     expect(title.readOnly).toBe(true);
   });
 
   expect(disabledButtons()).toEqual(FORM_BUTTONS);
-  await userEvent.keyboard("追記{Enter}");
+  await userEvent.keyboard("追記");
+  submitByEnter(title);
   expect(title.value).toBe(page.title + "X");
   expect(
     calls.filter((path) => path === "admin/pageModules/update"),
@@ -137,13 +152,17 @@ test("保存に失敗したら、入力とボタンを使えるように戻し�
 
   const title = await titleInput();
 
-  await userEvent.type(title, "X{Enter}");
+  await userEvent.type(title, "X");
+  submitByEnter(title);
+  await confirmSave();
   await screen.findByRole("alertdialog");
   await waitFor(() => {
     expect(title.readOnly).toBe(false);
   });
   expect(disabledButtons()).toEqual([]);
-  await userEvent.type(title, "Y{Enter}");
+  await userEvent.type(title, "Y");
+  submitByEnter(title);
+  await confirmSave();
   expect(title.value).toBe(page.title + "XY");
   await waitFor(() => {
     expect(
@@ -157,12 +176,15 @@ test("セッション切れで保存できず編集を続けたら、残った�
 
   const title = await titleInput();
 
-  await userEvent.type(title, "の下書き{Enter}");
+  await userEvent.type(title, "の下書き");
+  submitByEnter(title);
+  await confirmSave();
   await userEvent.click(await button("編集を続ける"));
   expect(screen.queryByRole("dialog")).toBeNull();
   await userEvent.type(title, "を保持");
   expect(title.value).toBe("紹介の下書きを保持");
-  await userEvent.type(title, "{Enter}");
+  submitByEnter(title);
+  await confirmSave();
   await button("編集を続ける");
   expect(
     calls.filter((path) => path === "admin/pageModules/update"),
@@ -186,7 +208,7 @@ test("作成できたら編集の画面へ移り、作成の Toast を出した�
   const { history, pending, server } = await create();
 
   pending.resolve(undefined);
-  await screen.findByRole("heading", { name: "ページモジュールを編集" });
+  await screen.findByRole("button", { name: "ページモジュールを削除" });
   expect(history.location.pathname).toBe(
     "/page-modules/" + String(server.pageModules()[0]?.id),
   );

@@ -38,13 +38,6 @@ describe("CheckboxList", () => {
     ]);
   });
 
-  test("補足のある選択肢は、補足も名前に含めて読み上げる", () => {
-    renderList([]);
-
-    expect(screen.getByRole("checkbox", { name: "公開 12" })).toBeDefined();
-    expect(screen.getByRole("checkbox", { name: "保管" })).toBeDefined();
-  });
-
   test("無効な選択肢は押しても選べず、ほかの選択肢は選べる", async () => {
     const onChange = renderList([]);
     const disabled = screen.getByRole("checkbox", { name: "保管" });

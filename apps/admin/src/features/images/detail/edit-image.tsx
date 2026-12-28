@@ -1,18 +1,19 @@
-import { type ReactNode, useCallback, useRef, useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { useToast } from "@analemma/ui/primitives/overlays";
 
 import { EditImageDialog } from "./edit/edit-image-dialog";
+import { useImageCache } from "./hooks/use-image-cache";
 import { imageSaveKey } from "./queries/image-actions";
 
 import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
 import { useIsApiMutationPending } from "@/api/server-state/pending-state";
-import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
+import { useApiMutation } from "@/api/server-state/server-state";
 import { ViewerActionButton } from "@/features/images/ui/viewer/viewer-action-button";
 import { useTranslate } from "@/i18n/use-translate";
-import { imageQueryKey, loadImage } from "@/queries/image-query";
+import { loadImage } from "@/queries/image-query";
 
 type Image = ApiOutputs["admin"]["images"]["get"];
 
@@ -24,77 +25,49 @@ type Props = {
   image: Image;
 };
 
-type EditRequest = Pick<Image, "id">;
-
 /** 押すとタイトル・説明・alt を編集する Dialog を開く。 */
 export const EditImage = ({ image, isDisabled = false }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
-  const { refresh } = useApiCache();
+  const cache = useImageCache();
   const toast = useToast();
   const failureToastId = `image-edit-load:${image.id}`;
   const [editing, setEditing] = useState<Image>();
-  const [openingId, setOpeningId] = useState<string>();
-  const request = useRef<EditRequest>(undefined);
   const id = image.id;
+  const editableId = isDisabled ? undefined : id;
   const isSaving = useIsApiMutationPending(imageSaveKey(id));
 
-  const attach = useCallback(
-    (button: HTMLButtonElement | null) => {
-      if (button === null || isDisabled || request.current?.id !== id) {
-        request.current = undefined;
-      }
-    },
-    [id, isDisabled],
-  );
-
-  if (editing !== undefined && (isDisabled || editing.id !== id)) {
+  if (editing !== undefined && editing.id !== editableId) {
     setEditing(undefined);
   }
 
-  if (openingId !== undefined && (isDisabled || openingId !== id)) {
-    setOpeningId(undefined);
-  }
-
   const opening = useApiMutation({
-    key: ["admin", "images", "edit", id],
+    key: ["admin", "images", "edit", editableId],
     scope: `image:${id}`,
-    send: (target: EditRequest) => loadImage(api, target.id),
-    onSuccess: async (result, target) => {
-      if (request.current !== target) return;
-
-      request.current = undefined;
-
-      if (result._tag === "Succeeded") setEditing(result.data);
-      else {
-        toast.show({
-          id: failureToastId,
-          tone: "danger",
-          message: t("imageDetail.gone"),
-        });
-        await refresh(imageQueryKey(target.id));
-      }
-    },
-    onError: (target) => {
-      if (request.current === target) {
-        request.current = undefined;
-        toast.show({
-          id: failureToastId,
-          tone: "danger",
-          message: t("imageDetail.loadFailed"),
-        });
-      }
-    },
+    send: (target: string) => loadImage(api, target),
   });
 
   const open = (): void => {
     if (isDisabled) return;
 
+    const fail = (message: string): void => {
+      toast.show({ id: failureToastId, tone: "danger", message });
+    };
+
     toast.close(failureToastId);
-    const target = { id };
-    setOpeningId(id);
-    request.current = target;
-    opening.mutate(target);
+    opening.mutate(id, {
+      onSuccess: (result) => {
+        if (result._tag === "Succeeded") {
+          setEditing(result.data);
+        } else {
+          fail(t("imageDetail.gone"));
+          void cache.replaceImage(id, result);
+        }
+      },
+      onError: () => {
+        fail(t("imageDetail.loadFailed"));
+      },
+    });
   };
 
   const close = (): void => {
@@ -105,10 +78,7 @@ export const EditImage = ({ image, isDisabled = false }: Props): ReactNode => {
     <>
       <ViewerActionButton
         pendingLabel={t("ui.pending")}
-        isPending={
-          isSaving || (opening.isPending && !isDisabled && openingId === id)
-        }
-        ref={attach}
+        isPending={isSaving || opening.isPending}
         onPress={open}
       >
         <Icon name="pencil" />

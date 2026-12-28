@@ -15,8 +15,17 @@ export const SignedInLayout = (): ReactNode => {
     select: (state) => state.matches.at(-1)?.staticData.fillsScreen === true,
   });
 
+  const hasPageBar = useRouterState({
+    select: (state) => state.matches.at(-1)?.staticData.hasPageBar === true,
+  });
+
   return (
-    <AppShell nav={<AppNavigation />} pageKey={pathname} fill={fillsScreen}>
+    <AppShell
+      nav={<AppNavigation />}
+      pageKey={pathname}
+      fill={fillsScreen}
+      flush={hasPageBar}
+    >
       <Outlet />
     </AppShell>
   );

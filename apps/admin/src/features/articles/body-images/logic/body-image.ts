@@ -14,21 +14,14 @@ export type BodyImage = {
 
 /** 画像を出せない間に、代わりに描く絵。 */
 export type BodyImageStates = {
-  /** 無い画像の絵。 */
+  /** 無い画像と、配信用の画像が無い画像の絵。 */
   readonly missing: BodyImage;
   /** 読み込み中の絵。 */
   readonly loading: BodyImage;
-  /** 変換中の絵。 */
-  readonly converting: BodyImage;
-  /** 変換できなかった画像の絵。 */
-  readonly failed: BodyImage;
 };
 
 /** 本文に描くのに使う、画像のプロパティ。 */
-export type StoredImage = Pick<
-  AdminImage,
-  "id" | "alt" | "deliveryImages" | "status"
->;
+export type StoredImage = Pick<AdminImage, "id" | "alt" | "deliveryImages">;
 
 const SHARP_WIDTH = 1280; // 本文の幅(約 640px)を、画素の密度が2倍の画面でも粗く見せない幅
 
@@ -37,15 +30,11 @@ export const toBodyImage = (
   image: Omit<StoredImage, "id"> | undefined,
   states: BodyImageStates,
 ): BodyImage => {
-  if (image === undefined) return states.missing;
-
   const chosen =
-    image.deliveryImages.find(({ width }) => width >= SHARP_WIDTH) ??
-    image.deliveryImages.at(-1);
+    image?.deliveryImages.find(({ width }) => width >= SHARP_WIDTH) ??
+    image?.deliveryImages.at(-1);
 
-  if (chosen === undefined) {
-    return image.status === "processing" ? states.converting : states.failed;
-  }
+  if (image === undefined || chosen === undefined) return states.missing;
 
   return {
     src: chosen.url,

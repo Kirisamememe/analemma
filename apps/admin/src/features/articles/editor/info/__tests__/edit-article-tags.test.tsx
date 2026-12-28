@@ -45,7 +45,7 @@ const setUp = async (overrides: FakeRoutes = {}) => {
 
   const app = createTestApp({ path: "/", routes: { ...routes, ...overrides } });
   const { api } = app.router.options.context;
-  const { drafts } = await api.admin.articles.drafts();
+  const { drafts } = await api.admin.articles.list({});
   const id = drafts[0]?.id ?? "";
 
   await app.router.load();

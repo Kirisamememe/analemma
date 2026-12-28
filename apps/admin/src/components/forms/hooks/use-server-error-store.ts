@@ -3,6 +3,7 @@ import { useState } from "react";
 import {
   changedErrorKeys,
   clearedErrorKeys,
+  errorKeysAround,
   type ServerErrors,
 } from "../logic/server-errors";
 import type { ServerErrorStore } from "./server-error-context";
@@ -17,6 +18,14 @@ const createStore = (): ServerErrorStore => {
         listener();
       }
     }
+  };
+
+  const remove = (keys: readonly string[]): void => {
+    for (const key of keys) {
+      errors.delete(key);
+    }
+
+    notifyKeys(keys);
   };
 
   return {
@@ -46,25 +55,13 @@ const createStore = (): ServerErrorStore => {
       notifyKeys(changed);
     },
     clearFor: (name) => {
-      if (errors.size === 0) return;
-
-      const cleared = clearedErrorKeys(errors, name);
-
-      if (cleared.length === 0) return;
-
-      for (const key of cleared) {
-        errors.delete(key);
-      }
-
-      notifyKeys(cleared);
+      remove(clearedErrorKeys(errors, name));
+    },
+    clearAround: (name) => {
+      remove(errorKeysAround(errors, name));
     },
     clearAll: () => {
-      if (errors.size === 0) return;
-
-      const keys = [...errors.keys()];
-
-      errors.clear();
-      notifyKeys(keys);
+      remove([...errors.keys()]);
     },
   };
 };

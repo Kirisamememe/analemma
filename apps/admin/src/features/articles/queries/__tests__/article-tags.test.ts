@@ -21,7 +21,7 @@ const setUp = async () => {
     }).routes,
   );
 
-  const { drafts } = await api.admin.articles.drafts();
+  const { drafts } = await api.admin.articles.list({});
   const id = drafts[0]?.id ?? "";
 
   return {
@@ -57,14 +57,14 @@ test("記事かタグが無ければ、NOT_FOUND を呼び出し元に返す", a
   ).toMatchObject({ _tag: "Failed", code: "NOT_FOUND" });
 });
 
-test("付け外しの後に、タグの一覧・記事の一覧・下書きの棚を取り直し、開いている記事は取り直さない", async () => {
+test("付け外しの後に、タグの一覧と、記事と下書きの一覧を取り直し、開いている記事は取り直さない", async () => {
   const client = new QueryClient();
   const loads: string[] = [];
 
   const keys = [
     ["admin", "tags", "list"],
-    ["admin", "articles", "list"],
-    ["admin", "articles", "drafts"],
+    ["admin", "articles", "list", "all"],
+    ["admin", "articles", "list", "listed"],
     ["admin", "articles", "detail", "1"],
   ];
 
@@ -89,8 +89,8 @@ test("付け外しの後に、タグの一覧・記事の一覧・下書きの�
   await refreshArticleTags(result.current);
 
   expect(loads.toSorted()).toEqual([
-    "admin/articles/drafts",
-    "admin/articles/list",
+    "admin/articles/list/all",
+    "admin/articles/list/listed",
     "admin/tags/list",
   ]);
 });

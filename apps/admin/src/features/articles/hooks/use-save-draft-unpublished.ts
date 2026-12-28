@@ -1,16 +1,15 @@
 import { useToast } from "@analemma/ui/primitives/overlays";
 
-import type { ApiOutputs } from "@/api/api-types";
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import { unpublishArticle } from "@/features/articles/queries/article-actions";
+import { moveDraftToArticles } from "@/features/articles/queries/article-list-changes";
 import { useTranslate } from "@/i18n/use-translate";
 import {
-  ARTICLES_QUERY_KEY,
-  DRAFTS_QUERY_KEY,
+  ALL_ARTICLES_KEY,
+  ARTICLE_LISTS_KEY,
+  LISTED_ARTICLES_KEY,
 } from "@/queries/article-list-keys";
-
-type DraftsOutput = ApiOutputs["admin"]["articles"]["drafts"];
 
 type Options = {
   /** 非公開として保存する下書きの ID。 */
@@ -19,19 +18,19 @@ type Options = {
   readonly title: string;
 };
 
-/** 下書きを非公開の記事として保存し、棚のキャッシュと記事の一覧をそろえる。 */
+/** 下書きを非公開の記事として保存し、取得済みの一覧で下書きから記事に移す。 */
 export const useSaveDraftUnpublished = ({ id, title }: Options) => {
   const t = useTranslate();
   const toast = useToast();
   const failureToastId = `article-save-unpublished:${id}`;
-  const { refresh, update } = useApiCache();
+  const cache = useApiCache();
   const { api } = useAppContext();
 
   const saving = useApiMutation({
     send: () => unpublishArticle(api, id),
-    onSuccess: async ({ _tag }) => {
-      if (_tag === "NotFound") {
-        await refresh(DRAFTS_QUERY_KEY);
+    onSuccess: async (result) => {
+      if (result._tag === "NotFound") {
+        await cache.refresh(ARTICLE_LISTS_KEY);
         toast.show({
           id: failureToastId,
           tone: "danger",
@@ -41,20 +40,15 @@ export const useSaveDraftUnpublished = ({ id, title }: Options) => {
         return;
       }
 
-      await refresh(ARTICLES_QUERY_KEY);
-      await update<DraftsOutput>(DRAFTS_QUERY_KEY, ({ drafts }) => ({
-        drafts: drafts.filter((item) => item.id !== id),
-      }));
+      await cache.update(ALL_ARTICLES_KEY, moveDraftToArticles(result.article));
+      void cache.refresh(LISTED_ARTICLES_KEY); // 下書きを含まない一覧は、カバーを持つ下書きが無いので取り直す
       toast.show({
         tone: "success",
         message: t("articles.savedUnpublished", { title }),
       });
     },
     onError: () => {
-      void Promise.all([
-        refresh(DRAFTS_QUERY_KEY),
-        refresh(ARTICLES_QUERY_KEY),
-      ]); // 保存してから応答だけが失敗したときも、一覧を合わせる
+      void cache.refresh(ARTICLE_LISTS_KEY); // 保存してから応答だけが失敗したときも、一覧を合わせる
       toast.show({
         id: failureToastId,
         tone: "danger",

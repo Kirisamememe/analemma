@@ -54,3 +54,5 @@ export const InvalidChecked: Story = {
     errorMessage: "表示位置を確認してください。",
   },
 };
+
+export const Changed: Story = { args: { changedLabel: "変更あり" } };

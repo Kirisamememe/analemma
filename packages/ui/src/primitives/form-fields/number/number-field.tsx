@@ -29,6 +29,8 @@ export type NumberFieldProps = {
   requiredLabel?: string | undefined;
   /** 入力が任意であることを示す文言。 */
   optionalLabel?: string | undefined;
+  /** 値を変えたことを示す文言。 */
+  changedLabel?: string | undefined;
   /** 値を減らすボタンの、アクセシブルな名前。 */
   decrementLabel: string;
   /** 値を増やすボタンの、アクセシブルな名前。 */
@@ -63,6 +65,7 @@ export const NumberField = ({
   defaultValue = Number.NaN,
   requiredLabel,
   optionalLabel,
+  changedLabel,
   decrementLabel,
   incrementLabel,
   isDisabled = false,
@@ -77,6 +80,7 @@ export const NumberField = ({
   className,
 }: NumberFieldProps): ReactNode => {
   const fieldState = {
+    ...(changedLabel === undefined ? {} : { "data-changed": true }),
     ...(errorMessage === undefined ? {} : { isInvalid: true }),
     ...(validationBehavior === undefined ? {} : { validationBehavior }),
     ...(value === undefined ? {} : { value }),
@@ -103,7 +107,11 @@ export const NumberField = ({
       validate={(next) => validate?.(next)}
       {...fieldState}
     >
-      <FieldLabel optionalLabel={optionalLabel} requiredLabel={requiredLabel}>
+      <FieldLabel
+        changedLabel={changedLabel}
+        optionalLabel={optionalLabel}
+        requiredLabel={requiredLabel}
+      >
         {label}
       </FieldLabel>
       <NumberInput committed={value} uncommittedRef={uncommittedRef} />

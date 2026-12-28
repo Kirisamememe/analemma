@@ -135,7 +135,7 @@ export const HStack = ({
     "aria-label": ariaLabel,
   };
 
-  const variants = {
+  const boxClassName = hStack({
     inline,
     gap: resolvedGap,
     gapX,
@@ -144,67 +144,67 @@ export const HStack = ({
     align,
     wrap,
     className,
-  };
+  });
 
   switch (as) {
     case undefined:
     case "div":
       return (
-        <div {...attributes} className={hStack(variants)} ref={ref}>
+        <div {...attributes} className={boxClassName} ref={ref}>
           {children}
         </div>
       );
     case "span":
       return (
-        <span {...attributes} className={hStack(variants)} ref={ref}>
+        <span {...attributes} className={boxClassName} ref={ref}>
           {children}
         </span>
       );
     case "ul":
       return (
-        <ul {...attributes} className={hStack(variants)} ref={ref}>
+        <ul {...attributes} className={boxClassName} ref={ref}>
           {children}
         </ul>
       );
     case "ol":
       return (
-        <ol {...attributes} className={hStack(variants)} ref={ref}>
+        <ol {...attributes} className={boxClassName} ref={ref}>
           {children}
         </ol>
       );
     case "li":
       return (
-        <li {...attributes} className={hStack(variants)} ref={ref}>
+        <li {...attributes} className={boxClassName} ref={ref}>
           {children}
         </li>
       );
     case "fieldset":
       return (
-        <fieldset {...attributes} className={hStack(variants)} ref={ref}>
+        <fieldset {...attributes} className={boxClassName} ref={ref}>
           {children}
         </fieldset>
       );
     case "article":
       return (
-        <article {...attributes} className={hStack(variants)} ref={ref}>
+        <article {...attributes} className={boxClassName} ref={ref}>
           {children}
         </article>
       );
     case "figcaption":
       return (
-        <figcaption {...attributes} className={hStack(variants)} ref={ref}>
+        <figcaption {...attributes} className={boxClassName} ref={ref}>
           {children}
         </figcaption>
       );
     case "header":
       return (
-        <header {...attributes} className={hStack(variants)} ref={ref}>
+        <header {...attributes} className={boxClassName} ref={ref}>
           {children}
         </header>
       );
     case "section":
       return (
-        <section {...attributes} className={hStack(variants)} ref={ref}>
+        <section {...attributes} className={boxClassName} ref={ref}>
           {children}
         </section>
       );

@@ -12,7 +12,7 @@ import {
 import { ListConditions } from "@/components/list-filters/ui/list-conditions";
 import { ListOrder } from "@/components/list-filters/ui/list-order";
 import { useTranslate } from "@/i18n/use-translate";
-import type { ImageListOptions, ImageScope } from "@/queries/images-query";
+import type { ImageListOptions } from "@/queries/images-query";
 
 /** 現在の一覧の条件をもとに絞り込みと並び順を選び直す操作。 */
 export type ChangeImageFilter = (
@@ -33,8 +33,8 @@ const NONE: readonly never[] = [];
 const NO_COUNTS = {};
 
 type Props = {
-  /** 非公開の画像を除いた一覧か。 */
-  excludesUnpublished: ImageScope["excludesUnpublished"];
+  /** 公開中の画像だけの一覧か。 */
+  publishedOnly: boolean;
   /** タグを2つ以上選んでいるか。 */
   multiple: boolean;
   /** 選択中の一致条件。 */
@@ -61,7 +61,7 @@ type Props = {
 
 /** 状態別の枚数とタグの一致条件を並べたボタンと、一覧の並び順。 */
 export const FilterConditions = ({
-  excludesUnpublished = false,
+  publishedOnly,
   multiple,
   match,
   matchCounts,
@@ -88,9 +88,8 @@ export const FilterConditions = ({
   const previousMatch = previousSummary?.match;
   const summaryCounts = byStatus ?? previousCounts;
 
-  const listed = imageListStatus.options.filter(
-    (status) => !(excludesUnpublished && status === "unpublished"),
-  );
+  const listed = publishedOnly ? NONE : imageListStatus.options; // 状態が1つだけなら、選び分けない
+  const hasConditions = !publishedOnly || multiple;
 
   const counts =
     summaryCounts === undefined
@@ -113,7 +112,7 @@ export const FilterConditions = ({
       : counts.map(({ status, label }) => ({ status, label }));
 
   const summary =
-    previousCounts === undefined
+    previousCounts === undefined || publishedOnly
       ? undefined
       : { statuses: counts, match: previousMatch };
 
@@ -133,15 +132,17 @@ export const FilterConditions = ({
   return (
     <ListConditions
       filters={
-        <FilterPopover
-          statuses={statuses}
-          previousSummary={summary}
-          selection={{ selected: selected ?? NONE, onSelect }}
-          countLabel={(count) => t("imageFilter.count", { count })}
-          tags={tags}
-          filtered={filtered}
-          onClear={onClear}
-        />
+        hasConditions && (
+          <FilterPopover
+            statuses={statuses}
+            previousSummary={summary}
+            selection={{ selected: selected ?? NONE, onSelect }}
+            countLabel={(count) => t("imageFilter.count", { count })}
+            tags={tags}
+            filtered={filtered}
+            onClear={onClear}
+          />
+        )
       }
       order={
         <ListOrder
