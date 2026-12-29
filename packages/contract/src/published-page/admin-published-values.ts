@@ -33,15 +33,7 @@ export const publishedValues = adminAccess
         .record(imageId, publishedImageValue)
         .describe("画像の ID ごとの、画像の項目の値。"),
       collections: z
-        .record(
-          tagId,
-          z.object({
-            articles: z
-              .array(publishedArticleSummary)
-              .describe("新しい順の、初めの数件の記事。"),
-            total: z.int().min(0).describe("公開サイトに渡す記事の件数。"),
-          }),
-        )
-        .describe("タグの ID ごとの、記事コレクションの項目の値。"),
+        .record(tagId, z.array(publishedArticleSummary))
+        .describe("タグの ID ごとの、記事コレクションの項目の値(新しい順)。"),
     }),
   );

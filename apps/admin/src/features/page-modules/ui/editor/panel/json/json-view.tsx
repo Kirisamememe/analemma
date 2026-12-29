@@ -8,10 +8,11 @@ import type { JsonLine } from "./logic/json-lines";
 const token = tv({
   variants: {
     kind: {
-      key: "text-info",
-      text: "text-success",
-      literal: "text-warning",
-      mark: "text-fg-muted",
+      key: "json-key",
+      text: "json-text",
+      literal: "json-literal",
+      mark: "json-mark",
+      note: "text-fg-muted",
     },
   },
 });
@@ -24,7 +25,7 @@ type Props = {
 
 /** JSON を色分けし、入りきらない行を「…」で省略して見せる。 */
 export const JsonView = ({ lines }: Props): ReactNode => (
-  <Text as="div" className="px-3 py-2 font-mono" variant="caption">
+  <Text as="div" className="px-4 py-3 font-mono" variant="caption">
     {lines.map(({ position, depth, tokens }) => (
       <code className="block truncate whitespace-pre" key={position}>
         {"  ".repeat(depth)}

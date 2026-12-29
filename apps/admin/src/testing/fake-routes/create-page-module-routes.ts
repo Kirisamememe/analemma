@@ -325,9 +325,7 @@ export const createPageModuleRoutes = ({
             images: Object.fromEntries(
               imageIds.map((id) => [id, { available: false as const }]),
             ),
-            collections: Object.fromEntries(
-              tagIds.map((id) => [id, { articles: [], total: 0 }]),
-            ),
+            collections: Object.fromEntries(tagIds.map((id) => [id, []])),
           },
         }),
       ),

@@ -11,6 +11,8 @@ type Props = {
   parent: "group" | "repeat";
   /** 枝をつなぐ先。 */
   target?: "field" | "heading" | "item" | "add" | undefined;
+  /** 親の見出しのすぐ下の子か。 */
+  isFirst?: boolean;
   /** 親の最後の子か。 */
   isLast?: boolean;
   /** 線の横に置く中身。 */
@@ -21,10 +23,11 @@ type Props = {
 export const Branch = ({
   parent,
   target,
+  isFirst = false,
   isLast = false,
   children,
 }: Props): ReactNode => {
-  const lines = branchLines({ parent, target, isLast });
+  const lines = branchLines({ parent, target, isFirst, isLast });
 
   const inner = (
     <>

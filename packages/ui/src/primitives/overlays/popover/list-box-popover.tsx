@@ -17,7 +17,7 @@ const listBoxPopover = tv({
     ],
     option: [
       "group flex items-start gap-2",
-      "rounded-xs px-2 py-1 text-fg outline-hidden",
+      "rounded-xs p-2 text-fg outline-hidden",
       "is-hovered:state-hover is-focus-shown:focus-ring-inset is-pressed:state-pressed is-selected:bg-fg/10",
     ],
     mark: "flex h-5 shrink-0 items-center",

@@ -11,7 +11,7 @@ import { checkedValues } from "./logic/checked-values";
 const checkboxList = tv({
   slots: {
     group: "flex flex-col gap-1",
-    row: "rounded-xs px-2 py-1 is-hovered:state-hover is-pressed:state-pressed",
+    row: "rounded-xs p-2 is-hovered:state-hover is-pressed:state-pressed",
     detail: "ms-auto shrink-0 self-center ps-2 whitespace-nowrap text-fg-muted",
   },
 });

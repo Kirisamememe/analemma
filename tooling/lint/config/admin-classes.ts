@@ -68,7 +68,6 @@ export const COLOR_USAGE: Readonly<Record<string, readonly string[]>> = {
   fg: ["text", "fill", "stroke", "bg"],
   "fg-muted": ["text", "fill", "stroke"],
   line: ["border", "divide"],
-  "line-strong": ["border"],
   focus: [],
   primary: ["bg", "border"],
   "on-primary": ["text", "fill", "stroke"],
@@ -225,12 +224,6 @@ const TYPOGRAPHY_OUTSIDE_ROLES: Restriction = {
     "文字の大きさと太さは ui/typography/styles.ts の役割だけで決めます。Text・Heading などの部品を使います。",
 };
 
-const LINE_STRONG_OUTSIDE_PRIMITIVES: Restriction = {
-  pattern: `${VARIANTS}[a-z\\-]+-line-strong${MODIFIER}$`,
-  message:
-    "line-strong は、ui/primitives/ の、入力を受ける部品の枠と、つかんでいる行の枠にだけ使います。",
-};
-
 const NO_BORDER_BESIDE_IMAGE: Restriction = {
   pattern: `${VARIANTS}(?:border|divide)(?!-(?:spacing(?:-|$)|collapse$|separate$))(?:-|$)`,
   message: `画像ビューアの線は、隣に画像が来るので border で描きません。${EDGE_HINT}`,
@@ -283,9 +276,6 @@ const uiClassRestrictions = (file: string): readonly Restriction[] => [
   ...UI_RESTRICTIONS,
   ...(file === COLOR_SPECIMEN ? [] : COLOR_USAGE_RESTRICTIONS),
   file === TYPOGRAPHY_ROLES ? UNLISTED_TEXT_PAIR : TYPOGRAPHY_OUTSIDE_ROLES,
-  ...(file.startsWith(`${UI_SOURCE}primitives/`) || file === COLOR_SPECIMEN
-    ? []
-    : [LINE_STRONG_OUTSIDE_PRIMITIVES]),
   ...(file.startsWith(IMAGE_VIEWER) ? [NO_BORDER_BESIDE_IMAGE] : []),
   NO_MAX_VARIANT,
   NO_NAMED_CONTAINER_QUERY,
@@ -359,14 +349,6 @@ export const ADMIN_CLASS_OVERRIDES: readonly OxlintOverride[] = [
         uiClassRestrictions("apps/admin/src/"),
       ),
       "project/styling-boundary": ["error", { area: "ui" }],
-    },
-  },
-  {
-    files: ["**/packages/ui/src/primitives/**"],
-    rules: {
-      "better-tailwindcss/no-restricted-classes": restrictClasses(
-        uiClassRestrictions(`${UI_SOURCE}primitives/`),
-      ),
     },
   },
   {

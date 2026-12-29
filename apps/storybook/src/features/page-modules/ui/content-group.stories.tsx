@@ -41,7 +41,7 @@ const actions = (label: string) => (
 
 const accounts = (error?: string, limit?: string) => (
   <ContentGroup kind="repeat" label="アカウント" error={undefined} inGroup>
-    <Branch parent="repeat" target="item">
+    <Branch parent="repeat" target="item" isFirst>
       <RepeatItemCard
         label="アカウント 1"
         error={error}
