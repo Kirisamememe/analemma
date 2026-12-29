@@ -15,13 +15,13 @@ type Props = {
 
 /** 画面の見出しの下に添える、ページモジュールの種類。 */
 export const KindLine = ({ label, kind, children }: Props): ReactNode => (
-  <HStack align="baseline" gap={2}>
-    <Text as="span" tone="muted">
-      {label}
-    </Text>
-    <Text as="span" tone="muted">
-      {kind}
-    </Text>
+  <HStack align="baseline" gap={3}>
+    <HStack align="baseline" gap={1.5}>
+      <Text as="span" tone="muted">
+        {label}
+      </Text>
+      <Text as="span">{kind}</Text>
+    </HStack>
     {children}
   </HStack>
 );

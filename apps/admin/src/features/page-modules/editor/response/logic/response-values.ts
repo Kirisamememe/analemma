@@ -1,4 +1,4 @@
-import type { ContentResolvers } from "@analemma/contract";
+import type { ContentReferences, ContentResolvers } from "@analemma/contract";
 
 import type { PublishedValues } from "../../../queries/published-values-query";
 import {
@@ -7,6 +7,9 @@ import {
 } from "../../../ui/editor/panel/json/logic/json-lines";
 
 import type { ApiQueryResult } from "@/api/server-state/server-state";
+
+const SHOWN_ARTICLES = 3;
+const NOTHING: PublishedValues = { images: {}, collections: {} };
 
 /** 値の代わりや続きに書く文言。 */
 type Messages = {
@@ -18,26 +21,49 @@ type Messages = {
   readonly rest: (count: number) => string;
 };
 
-/** 読み込んだ公開用の値を中身の ID から引き、無い間は代わりの文言を返す関数にする。 */
-export const toResponseValues = (
+/** 画面に見せる値か代わりの文言を、中身の ID から引く関数にする。 */
+export const toShownValues = (
   loaded: ApiQueryResult<PublishedValues>,
   { loading, failed, rest }: Messages,
 ): ContentResolvers<JsonNode> => {
-  const values = loaded._tag === "Loaded" ? loaded.data : undefined;
+  const { images, collections } =
+    loaded._tag === "Loaded" ? loaded.data : NOTHING;
+
   const missing = new JsonNote(loaded._tag === "Failed" ? failed : loading);
 
   return {
-    image: (id) => values?.images[id] ?? missing,
+    image: (id) => images[id] ?? missing,
     articleCollection: (tagId) => {
-      const collection = values?.collections[tagId];
+      const articles = collections[tagId];
 
-      if (collection === undefined) return missing;
+      if (articles === undefined) return missing;
 
-      const { articles, total } = collection;
+      if (articles.length <= SHOWN_ARTICLES) return articles;
 
-      return total === articles.length
-        ? articles
-        : [...articles, new JsonNote(rest(total - articles.length))];
+      return [
+        ...articles.slice(0, SHOWN_ARTICLES),
+        new JsonNote(rest(articles.length - SHOWN_ARTICLES)),
+      ];
     },
   };
+};
+
+/** コピーする値を、中身の ID から引く関数にする。 */
+export const toCopiedValues = (
+  loaded: ApiQueryResult<PublishedValues>,
+  { imageIds, collectionTagIds }: ContentReferences,
+): ContentResolvers<JsonNode> | undefined => {
+  const { images, collections } =
+    loaded._tag === "Loaded" ? loaded.data : NOTHING;
+
+  const isComplete =
+    imageIds.every((id) => id in images) &&
+    collectionTagIds.every((id) => id in collections);
+
+  return isComplete
+    ? {
+        image: (id) => images[id] ?? null,
+        articleCollection: (tagId) => collections[tagId] ?? [],
+      }
+    : undefined;
 };

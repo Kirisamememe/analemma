@@ -15,8 +15,8 @@ const fieldDot = tv({
 const nestLine = tv({
   variants: {
     shape: {
-      gapUnderGroup: "relative block w-0 border-s-2 bg-canvas",
-      gapUnderRepeat: "relative block w-0 border-s-2 bg-canvas",
+      gapBeforeChild: "relative block w-0 border-s-2 bg-canvas",
+      gapAfterItem: "relative block w-0 border-s-2 bg-canvas",
       through: "absolute inset-y-0 border-s-2 bg-canvas",
       lead: "relative grow self-start border-s-2 bg-canvas",
       elbowToField: elbowClassName,

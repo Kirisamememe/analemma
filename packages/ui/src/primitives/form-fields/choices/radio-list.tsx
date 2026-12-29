@@ -12,7 +12,7 @@ const radioList = tv({
     group: "flex flex-col gap-1",
     row: [
       "group flex cursor-default items-start gap-2",
-      "rounded-xs px-2 py-1 text-fg",
+      "rounded-xs p-2 text-fg",
       "is-hovered:state-hover is-pressed:state-pressed is-disabled:state-disabled",
     ],
     mark: "flex h-5 shrink-0 items-center",

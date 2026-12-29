@@ -14,13 +14,12 @@ type Props = {
   }[];
 };
 
-/** 名前を左、値を右に置き、線で区切る情報の行。 */
+/** 名前を左、値を右に置く情報の行。 */
 export const PanelRows = ({ rows }: Props): ReactNode => (
-  <VStack as="dl" className="divide-y border-y" gap={0}>
+  <VStack as="dl" className="px-4 py-3" gap={2}>
     {rows.map(({ label, value }) => (
       <HStack
         align="baseline"
-        className="py-2"
         gap={4}
         justify="between"
         key={label}

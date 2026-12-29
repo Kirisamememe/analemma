@@ -1,7 +1,10 @@
 import { describe, expect, test } from "bun:test";
 
 import type { ApiQueryResult } from "@/api/server-state/server-state";
-import { toResponseValues } from "@/features/page-modules/editor/response/logic/response-values";
+import {
+  toCopiedValues,
+  toShownValues,
+} from "@/features/page-modules/editor/response/logic/response-values";
 import type { PublishedValues } from "@/features/page-modules/queries/published-values-query";
 import { JsonNote } from "@/features/page-modules/ui/editor/panel/json/logic/json-lines";
 
@@ -15,31 +18,36 @@ const article = {
 };
 
 const read = (loaded: ApiQueryResult<PublishedValues>) =>
-  toResponseValues(loaded, {
+  toShownValues(loaded, {
     loading: "読み込み中",
     failed: "失敗",
     rest: (count) => `ほか${String(count)}件`,
   });
 
-const loadedWith = (total: number) =>
-  read({
-    _tag: "Loaded",
-    data: {
-      images: { cover: { available: false } },
-      collections: { notes: { articles: [article], total } },
-    },
-  });
+const loadedWith = (total: number): ApiQueryResult<PublishedValues> => ({
+  _tag: "Loaded",
+  data: {
+    images: { cover: { available: false } },
+    collections: { notes: Array.from({ length: total }, () => article) },
+  },
+});
 
-describe("toResponseValues", () => {
+describe("toShownValues", () => {
   test("読み込んだ値を、中身の ID から引く", () => {
-    const values = loadedWith(1);
+    const values = read(loadedWith(3));
 
     expect(values.image("cover")).toEqual({ available: false });
-    expect(values.articleCollection("notes")).toEqual([article]);
+    expect(values.articleCollection("notes")).toEqual([
+      article,
+      article,
+      article,
+    ]);
   });
 
-  test("省かれた記事があれば、残りの件数を続きに書く", () => {
-    expect(loadedWith(3).articleCollection("notes")).toEqual([
+  test("記事が3件より多ければ、残りの件数を続きに書く", () => {
+    expect(read(loadedWith(5)).articleCollection("notes")).toEqual([
+      article,
+      article,
       article,
       new JsonNote("ほか2件"),
     ]);
@@ -52,10 +60,35 @@ describe("toResponseValues", () => {
       retry: () => {},
     } as const;
 
-    expect(loadedWith(1).image("new")).toEqual(new JsonNote("読み込み中"));
+    expect(read(loadedWith(1)).image("new")).toEqual(
+      new JsonNote("読み込み中"),
+    );
     expect(read({ _tag: "Loading" }).articleCollection("notes")).toEqual(
       new JsonNote("読み込み中"),
     );
     expect(read(failed).image("cover")).toEqual(new JsonNote("失敗"));
+  });
+});
+
+describe("toCopiedValues", () => {
+  const references = { imageIds: ["cover"], collectionTagIds: ["notes"] };
+
+  test("記事を省かずに、すべて渡す", () => {
+    const values = toCopiedValues(loadedWith(5), references);
+
+    expect(values?.articleCollection("notes")).toHaveLength(5);
+  });
+
+  test("まだ届いていない値があれば渡さず、何も指していなければ、読み込みを待たない", () => {
+    expect(
+      toCopiedValues(loadedWith(1), { ...references, imageIds: ["new"] }),
+    ).toBeUndefined();
+    expect(toCopiedValues({ _tag: "Loading" }, references)).toBeUndefined();
+    expect(
+      toCopiedValues(
+        { _tag: "Loading" },
+        { imageIds: [], collectionTagIds: [] },
+      ),
+    ).toBeDefined();
   });
 });

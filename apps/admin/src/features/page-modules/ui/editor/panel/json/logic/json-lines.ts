@@ -1,7 +1,7 @@
 /** 色を分ける、JSON の中の1つの部分。 */
 export type JsonToken = {
   /** 部分の種類。 */
-  readonly kind: "key" | "text" | "literal" | "mark";
+  readonly kind: "key" | "text" | "literal" | "mark" | "note";
   /** 文字。 */
   readonly text: string;
 };
@@ -55,7 +55,7 @@ const isLeaf = (value: JsonNode): value is JsonLeaf =>
   value === null || typeof value !== "object" || value instanceof JsonNote;
 
 const toLeafToken = (value: JsonLeaf): JsonToken => {
-  if (value instanceof JsonNote) return mark(value.text);
+  if (value instanceof JsonNote) return { kind: "note", text: value.text };
 
   return {
     kind: typeof value === "string" ? "text" : "literal",

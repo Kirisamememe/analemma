@@ -39,6 +39,12 @@ describe("toJsonLines", () => {
     expect(count?.tokens[2]).toEqual({ kind: "literal", text: "3" });
   });
 
+  test("値の代わりの文言は、JSON の記号と違う種類にする", () => {
+    const [line] = toJsonLines(new JsonNote("読み込み中"));
+
+    expect(line?.tokens[0]).toEqual({ kind: "note", text: "読み込み中" });
+  });
+
   test("値の代わりの文言は、引用符を付けずに、キーの後や並びの続きに書く", () => {
     expect(
       written({

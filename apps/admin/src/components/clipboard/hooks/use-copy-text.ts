@@ -8,24 +8,24 @@ type CopyResult = {
   readonly _tag: "Copied" | "Failed";
 };
 
-/** 文字列をクリップボードに書き、その結果を返す操作。 */
-export const useCopyText = (text: string) => {
+const write = async (text: string): Promise<CopyResult> => {
+  try {
+    await navigator.clipboard.writeText(text);
+
+    return { _tag: "Copied" };
+  } catch {
+    return { _tag: "Failed" }; // 許可が無いか、クリップボードが使えない
+  }
+};
+
+/** 押したときに渡した文字列をクリップボードに書き、その結果を持つ操作。 */
+export const useCopyText = () => {
   const [result, setResult] = useState<CopyResult>();
-
-  const write = async (): Promise<CopyResult> => {
-    try {
-      await navigator.clipboard.writeText(text);
-
-      return { _tag: "Copied" };
-    } catch {
-      return { _tag: "Failed" }; // 許可が無いか、クリップボードが使えない
-    }
-  };
 
   return {
     result: result?._tag,
-    copy: async (): Promise<CopyResult["_tag"]> => {
-      const next = await write();
+    copy: async (text: string): Promise<CopyResult["_tag"]> => {
+      const next = await write(text);
 
       setResult(next);
 

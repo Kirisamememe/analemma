@@ -30,7 +30,16 @@ const NOTE = { id: "019a0000-0000-7000-8000-000000000001", name: "手記" };
 
 const values = (total: number): FakeOutput<typeof PATH> => ({
   images: {},
-  collections: { [NOTE.id]: { articles: [], total } },
+  collections: {
+    [NOTE.id]: Array.from({ length: total }, (_, index) => ({
+      slug: `note-${String(index + 1)}`,
+      title: `手記 ${String(index + 1)}`,
+      datetime: "2026-11-28T07:30:00+09:00",
+      cover: null,
+      summary: null,
+      listedIn: [],
+    })),
+  },
 });
 
 const edit = async (reply: NonNullable<FakeRoutes[typeof PATH]>) => {
@@ -65,13 +74,13 @@ const edit = async (reply: NonNullable<FakeRoutes[typeof PATH]>) => {
   };
 };
 
-test("記事を読み込む間はそう書き、届いたら、渡さない記事の件数に替える", async () => {
+test("記事を読み込む間はそう書き、届いたら、初めの3件と残りの件数に替える", async () => {
   const reply = Promise.withResolvers<undefined>();
 
   const { info } = await edit(async () => {
     await reply.promise;
 
-    return { output: values(2) };
+    return { output: values(5) };
   });
 
   expect(info.getByText("読み込んでいます")).toBeDefined();
@@ -81,14 +90,43 @@ test("記事を読み込む間はそう書き、届いたら、渡さない記�
   expect(info.queryByText("読み込んでいます")).toBeNull();
 });
 
-test("読み込めなければ、値の代わりにそう書く", async () => {
+test("コピーでは、画面で省いた記事も含めて、入力中の内容の JSON を渡す", async () => {
+  using write = spyOn(navigator.clipboard, "writeText").mockResolvedValue(
+    undefined,
+  );
+
+  const { info } = await edit(() => ({ output: values(5) }));
+
+  await info.findByText("… ほか2件");
+  await changeTitle();
+  await userEvent.click(
+    info.getByRole("button", { name: "レスポンスをコピー" }),
+  );
+
+  const [[text] = [""]] = write.mock.calls;
+
+  expect(JSON.parse(text)).toMatchObject({
+    title: page.title + "!",
+    content: { notes: values(5).collections[NOTE.id] },
+  });
+  expect(
+    await info.findByText("レスポンスをクリップボードにコピーしました。"),
+  ).toBeDefined();
+});
+
+test("読み込めなければ、値の代わりにそう書き、コピーさせない", async () => {
   const { info } = await edit(failedReply);
 
   await info.findByText("読み込めませんでした");
+  expect(
+    info
+      .getByRole("button", { name: "レスポンスをコピー" })
+      .hasAttribute("disabled"),
+  ).toBe(true);
 });
 
 test("文字を入力しても読み直さず、保存したときと公開を切り替えたときに読み直す", async () => {
-  let total = 0;
+  let total = 3;
 
   const { info, readCount } = await edit(() => {
     total += 1;

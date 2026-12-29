@@ -112,19 +112,20 @@ export const en = {
   "pageModuleEditor.newDescription":
     "Choose a kind, then enter the slug, title, and content.",
   "pageModuleEditor.info": "Page module information",
-  "pageModuleEditor.kind": "Kind",
+  "pageModuleEditor.kind": "Kind:",
   "pageModuleEditor.kindUpdatedAt": "Definition updated",
   "pageModuleEditor.publishedAt": "Published",
   "pageModuleEditor.updatedAt": "Last updated",
   "pageModuleEditor.createdAt": "Created",
   "pageModuleEditor.chooseAgainShort": "Change",
-  "pageModuleEditor.fetchCode": "Request and response",
+  "pageModuleEditor.response": "Response",
   "pageModuleEditor.responseRest": "… {{count}} more",
   "pageModuleEditor.responseFailed": "Could not load",
-  "pageModuleEditor.copyCode": "Copy code",
-  "pageModuleEditor.codeCopied": "The code was copied to the clipboard.",
-  "pageModuleEditor.codeCopyFailed":
-    "Could not copy. Select the code and copy it manually.",
+  "pageModuleEditor.copyResponse": "Copy response",
+  "pageModuleEditor.responseCopied":
+    "The response was copied to the clipboard.",
+  "pageModuleEditor.responseCopyFailed":
+    "Could not copy. Allow clipboard access in your browser settings.",
   "pageModuleEditor.changedFields": "Changed fields",
   "pageModuleEditor.changedCount": "{{count}}",
   "pageModuleEditor.reset": "Reset",

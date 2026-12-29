@@ -19,7 +19,7 @@ const menuPopover = tv({
     ],
     item: [
       "flex cursor-default items-start gap-2",
-      "rounded-xs px-2 py-1 text-fg outline-hidden",
+      "rounded-xs p-2 text-fg outline-hidden",
       "is-hovered:state-hover is-focus-shown:focus-ring-inset is-pressed:state-pressed",
     ],
     mark: "flex h-5 shrink-0 items-center",

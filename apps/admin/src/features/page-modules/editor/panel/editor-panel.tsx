@@ -2,14 +2,13 @@ import type { ReactNode } from "react";
 
 import { PanelFrame } from "../../ui/editor/panel/panel-frame";
 import { PanelRows } from "../../ui/editor/panel/panel-rows";
-import { PublicationControl } from "../../ui/editor/panel/publication-control";
+import { PublicationCard } from "../../ui/editor/panel/publication-card";
 import type { ChangeTracker } from "../hooks/use-change-tracker";
 import type { EditorForm } from "../hooks/use-editor-form";
 import type { EditorBase } from "../logic/flat-content";
 import type { PageModuleEditorProps } from "../page-module-editor-props";
 import { ResponseJson } from "../response/response-json";
 import { ChangedFieldsSection } from "./changed-fields-section";
-import { FetchCodeSection } from "./fetch-code-section";
 import { PublicationSection } from "./publication-section";
 
 import { formatDateTime } from "@/i18n/format-date-time";
@@ -23,7 +22,7 @@ type Props = {
   base: EditorBase;
   /** 保存した値との違いを答える store。 */
   changes: ChangeTracker;
-  /** slug の入力を読むフォーム。 */
+  /** 入力を読むフォーム。 */
   form: EditorForm;
   /** 編集するページモジュールと種類。 */
   pageProps: PageModuleEditorProps;
@@ -31,7 +30,7 @@ type Props = {
   onLeave?: ((next: () => void) => void) | undefined;
 };
 
-/** 編集するページモジュールの公開状態・日時・変えたフィールドと、公開サイトで取得するコード。 */
+/** 編集するページモジュールの公開状態・日時・変えたフィールドと、公開サイトが受け取るレスポンス。 */
 export const EditorPanel = ({
   base,
   changes,
@@ -45,63 +44,54 @@ export const EditorPanel = ({
   const dateOf = (iso: string | null): string =>
     iso === null ? NO_DATE : formatDateTime(locale, iso);
 
-  const dates =
-    page === undefined
-      ? []
-      : [
-          {
-            label: t("pageModuleEditor.publishedAt"),
-            value: dateOf(page.publishedAt),
-          },
-          {
-            label: t("pageModuleEditor.updatedAt"),
-            value: dateOf(page.updatedAt),
-          },
-          {
-            label: t("pageModuleEditor.createdAt"),
-            value: dateOf(page.createdAt),
-          },
-        ];
+  const dates = (
+    <PanelRows
+      rows={[
+        ...(page === undefined
+          ? []
+          : [
+              {
+                label: t("pageModuleEditor.publishedAt"),
+                value: dateOf(page.publishedAt),
+              },
+              {
+                label: t("pageModuleEditor.updatedAt"),
+                value: dateOf(page.updatedAt),
+              },
+              {
+                label: t("pageModuleEditor.createdAt"),
+                value: dateOf(page.createdAt),
+              },
+            ]),
+        {
+          label: t("pageModuleEditor.kindUpdatedAt"),
+          value: dateOf(kind.updatedAt),
+        },
+      ]}
+    />
+  );
 
   return (
     <PanelFrame
       details={
-        <>
-          {page === undefined ? (
-            <PublicationControl isDisabled published={false} />
-          ) : (
-            <PublicationSection published={page.published} />
-          )}
-          <PanelRows
-            rows={[
-              {
-                label: t("pageModuleEditor.kindUpdatedAt"),
-                value: dateOf(kind.updatedAt),
-              },
-              ...dates,
-            ]}
-          />
-          {page !== undefined && (
+        page === undefined ? (
+          <PublicationCard isDisabled published={false}>
+            {dates}
+          </PublicationCard>
+        ) : (
+          <>
+            <PublicationSection published={page.published}>
+              {dates}
+            </PublicationSection>
             <ChangedFieldsSection changes={changes} onLeave={onLeave} />
-          )}
-        </>
+          </>
+        )
       }
       label={t("pageModuleEditor.info")}
       response={
-        <form.Subscribe selector={({ values }) => values.slug}>
-          {(slug) => (
-            <FetchCodeSection kind={kind.name} slug={slug}>
-              <form.Subscribe selector={({ values }) => values}>
-                {(values) => (
-                  <ResponseJson
-                    base={base}
-                    kind={kind}
-                    page={page}
-                    values={values}
-                  />
-                )}
-              </form.Subscribe>
-            </FetchCodeSection>
+        <form.Subscribe selector={({ values }) => values}>
+          {(values) => (
+            <ResponseJson base={base} kind={kind} page={page} values={values} />
           )}
         </form.Subscribe>
       }

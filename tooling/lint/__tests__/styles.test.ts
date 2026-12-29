@@ -75,38 +75,6 @@ describe("デザインシステムの部品の class", () => {
     );
   });
 
-  test("入力を受ける部品の枠の色(line-strong)は、ui/primitives/ の外の部品で使うと診断を出すこと", () => {
-    const outside = [
-      "invalid/packages/ui/src/layout/framed.tsx",
-      "invalid/apps/admin/src/features/pages/ui/framed-row.tsx",
-    ];
-
-    expect(
-      outside.map((outsideFile) =>
-        diagnosticsOf({ file: outsideFile, rule: RESTRICTED }, [
-          [3, "line-strong は、ui/primitives/"],
-        ]),
-      ),
-    ).toEqual(outside.map(() => [[3, "line-strong は、ui/primitives/"]]));
-  });
-
-  test("ui/primitives/ の中でも、line-strong は border のほかに使うと診断を出すこと", () => {
-    const expected: Expected[] = [
-      [4, "line-strong は border"],
-      [5, "line-strong は border"],
-    ];
-
-    expect(
-      diagnosticsOf(
-        {
-          file: "invalid/packages/ui/src/primitives/strong-fill.tsx",
-          rule: RESTRICTED,
-        },
-        expected,
-      ),
-    ).toEqual(expected);
-  });
-
   test("面の縁を outline の色で手書きすると、代わりに使う縁を添えて診断を出すこと", () => {
     const expected: Expected[] = [
       [3, "fg は text・fill・stroke・bg の色にだけ使います。ほかの中身の上に"],

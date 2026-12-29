@@ -3,22 +3,30 @@ import { describe, expect, test } from "bun:test";
 import { branchLines } from "../branch-lines";
 
 describe("branchLines", () => {
-  test("上の区間との隙間には、親のまとまりの型に合う長さの線を通す", () => {
-    const place = { target: "item", isLast: false } as const;
+  test("見出しの下と group の子の間は同じ長さで空け、repeat の要素の後だけを広く空ける", () => {
+    const place = { target: "item", isFirst: false, isLast: false } as const;
 
     expect(branchLines({ ...place, parent: "group" }).gap).toBe(
-      "gapUnderGroup",
+      "gapBeforeChild",
+    );
+    expect(branchLines({ ...place, parent: "repeat", isFirst: true }).gap).toBe(
+      "gapBeforeChild",
     );
     expect(branchLines({ ...place, parent: "repeat" }).gap).toBe(
-      "gapUnderRepeat",
+      "gapAfterItem",
     );
   });
 
   test("後に子が続く区間は、親の列を下まで通し、その上に、つなぐ先への枝を重ねる", () => {
-    const place = { parent: "repeat", isLast: false } as const;
+    const place = { parent: "repeat", isFirst: false, isLast: false } as const;
 
     expect(
-      branchLines({ parent: "group", target: "field", isLast: false }).beside,
+      branchLines({
+        parent: "group",
+        target: "field",
+        isFirst: false,
+        isLast: false,
+      }).beside,
     ).toEqual(["through", "elbowToField"]);
     expect(branchLines({ ...place, target: "item" }).beside).toEqual([
       "through",
@@ -31,10 +39,15 @@ describe("branchLines", () => {
   });
 
   test("最後の子の区間は、枝で止め、親の列を下へ通さない", () => {
-    const place = { parent: "repeat", isLast: true } as const;
+    const place = { parent: "repeat", isFirst: false, isLast: true } as const;
 
     expect(
-      branchLines({ parent: "group", target: "field", isLast: true }).beside,
+      branchLines({
+        parent: "group",
+        target: "field",
+        isFirst: false,
+        isLast: true,
+      }).beside,
     ).toEqual(["elbowToField"]);
     expect(branchLines({ ...place, target: "item" }).beside).toEqual([
       "elbowToItem",
@@ -45,7 +58,11 @@ describe("branchLines", () => {
   });
 
   test("見出しへの枝は、まとまりの印が引くので、区間には重ねない", () => {
-    const place = { parent: "group", target: "heading" } as const;
+    const place = {
+      parent: "group",
+      target: "heading",
+      isFirst: false,
+    } as const;
 
     expect(branchLines({ ...place, isLast: false }).beside).toEqual([
       "through",
@@ -55,7 +72,12 @@ describe("branchLines", () => {
 
   test("つなぐ先の無い区間は、最後でも、親の列を下まで通す", () => {
     expect(
-      branchLines({ parent: "group", target: undefined, isLast: true }).beside,
+      branchLines({
+        parent: "group",
+        target: undefined,
+        isFirst: false,
+        isLast: true,
+      }).beside,
     ).toEqual(["through"]);
   });
 });
