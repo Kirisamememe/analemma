@@ -17,7 +17,7 @@ test("ガイドの末尾だけを調べ、同じ入力欄の入力例とエラ�
       label="タイトル"
       placeholder="朝霧の湖。"
       description="200文字まで。"
-      errorMessage="長すぎます"
+      errorMessage="長すぎます。200文字以内で入力してください。"
     />,
     "ja",
   );
