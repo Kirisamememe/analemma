@@ -1,4 +1,5 @@
 @import "@analemma/ui/app.css";
+@import "@analemma/markdown-theme/theme.css";
 @import "@analemma/markdown-html/style.css";
 @import "./animation.css";
 
@@ -108,7 +109,6 @@
     --size-nav-bar: --spacing(14);
     --size-page-bar: --spacing(12);
     --markdown-accent: var(--color-accent);
-    --markdown-measure: 40rem; /* 本文と書式の操作の段が、同じ幅を読む */
 
     @variant sm {
       --spacing-panel: --spacing(6);
