@@ -24,13 +24,13 @@ import type { PreviewAccess } from "@/features/articles/preview/logic/preview-ac
 import type { ArticleDetail } from "@/features/articles/queries/article-query";
 import { ArticleEditorLayout } from "@/features/articles/ui/editor/article-editor-layout";
 import { ArticleInfoPanel } from "@/features/articles/ui/editor/article-info-panel";
+import { PaneToggle } from "@/features/articles/ui/editor/header/pane-toggle";
+import { PreviewButton } from "@/features/articles/ui/editor/header/preview-button";
 import { ArticleEditorPanes } from "@/features/articles/ui/editor/panes/article-editor-panes";
 import { ArticleEditorStats } from "@/features/articles/ui/editor/panes/article-editor-stats";
 import { SourcePane } from "@/features/articles/ui/editor/panes/source-pane";
 import { WysiwygPane } from "@/features/articles/ui/editor/panes/wysiwyg-pane";
-import { PreviewButton } from "@/features/articles/ui/editor/preview-button";
 import { ArticleEditorToolbar } from "@/features/articles/ui/editor/toolbar/article-editor-toolbar";
-import { PaneToggle } from "@/features/articles/ui/editor/toolbar/pane-toggle";
 import { EditingWithPreview } from "@/features/articles/ui/preview/editing-with-preview";
 import { createValueStore } from "@/features/articles/value-store";
 import { useTranslate } from "@/i18n/use-translate";

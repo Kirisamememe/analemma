@@ -98,9 +98,9 @@
   --mde-padding-top: --spacing(10);
 }
 
-/* 本文の一番広い幅(40rem)に、両端のボタンの中の余白(8px ずつ)と段の余白(4px ずつ)を足し、アイコンの端を本文の端にそろえる */
+/* 本文の一番広い幅に、両端のボタンの中の余白(8px ずつ)と段の余白(4px ずつ)を足し、アイコンの端を本文の端にそろえる */
 @utility max-w-article-toolbar {
-  max-width: calc(40rem + --spacing(6));
+  max-width: calc(var(--markdown-measure, 40rem) + --spacing(6));
 }
 
 @layer base {

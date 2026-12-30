@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { useValueStore } from "@/features/articles/hooks/use-value-store";
-import { SourceWrapToggle } from "@/features/articles/ui/editor/source-wrap-toggle";
+import { SourceWrapToggle } from "@/features/articles/ui/editor/header/source-wrap-toggle";
 import type { ValueStore } from "@/features/articles/value-store";
 import { useTranslate } from "@/i18n/use-translate";
 
