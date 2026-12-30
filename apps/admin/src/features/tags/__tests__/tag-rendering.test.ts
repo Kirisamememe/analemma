@@ -12,15 +12,16 @@ import * as tagList from "@/features/tags/tag-list";
 import * as tagPinButton from "@/features/tags/tag-pin-button";
 import type { FakeReply } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
+import { sampleTag } from "@/testing/fake-routes/tags/sample-tag";
 import { renderApp } from "@/testing/render-app";
 import { sampleImage } from "@/testing/sample-images";
 
 afterEach(cleanup);
 
-const mountain = { id: crypto.randomUUID(), name: "山" };
-const water = { id: crypto.randomUUID(), name: "水辺" };
-const street = { id: crypto.randomUUID(), name: "街角" };
-const unused = { id: crypto.randomUUID(), name: "プリント候補" };
+const mountain = sampleTag("山");
+const water = sampleTag("水辺");
+const street = sampleTag("街角");
+const unused = sampleTag("プリント候補");
 
 const createServer = () =>
   createImageRoutes({

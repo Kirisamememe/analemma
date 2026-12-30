@@ -41,8 +41,8 @@ const useTagInPage = async (server: TestClient) => {
 };
 
 const listPinned = async ({ client: { admin } }: TestClient) =>
-  (await admin.tags.list({})).tags.flatMap(({ id, pinned }) =>
-    pinned ? [id] : [],
+  (await admin.tags.list({ scope: "articles" })).tags.flatMap(
+    ({ id, pinned }) => (pinned ? [id] : []),
   );
 
 describe("記事コレクションの条件に使っているタグ", () => {
@@ -71,7 +71,7 @@ describe("記事コレクションの条件に使っているタグ", () => {
     await tags.unpin({ id: tagId });
     expect(await listPinned(server)).toEqual([]);
     await tags.delete({ id: tagId });
-    expect((await tags.list({})).tags).toEqual([]);
+    expect((await tags.list({ scope: "all" })).tags).toEqual([]);
   });
 
   test("種類の定義から項目を消した後は、中身に残る条件では断らないこと", async () => {

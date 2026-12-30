@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test } from "bun:test";
 
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
+import { sampleTag } from "@/testing/fake-routes/tags/sample-tag";
 import { renderApp } from "@/testing/render-app";
 
 afterEach(cleanup);
@@ -20,8 +21,8 @@ const findRow = (name: string) =>
 
 test("画像一覧からタグ管理を開き、使用件数を確かめてナビから画像一覧に戻る", async () => {
   const user = userEvent.setup();
-  const mountain = { id: crypto.randomUUID(), name: "山" };
-  const unused = { id: crypto.randomUUID(), name: "プリント候補" };
+  const mountain = sampleTag("山");
+  const unused = sampleTag("プリント候補");
 
   const server = createImageRoutes({
     tags: [mountain, unused],

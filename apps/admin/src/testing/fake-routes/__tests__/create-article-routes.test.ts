@@ -107,7 +107,7 @@ test("タグの一覧と記事ごとのタグを、固定タグの順・件数�
   const api = setUp();
 
   const [{ tags }, { articles, drafts }] = await Promise.all([
-    api.admin.tags.list(),
+    api.admin.tags.list({ scope: "articles" }),
     api.admin.articles.list({}),
   ]);
 

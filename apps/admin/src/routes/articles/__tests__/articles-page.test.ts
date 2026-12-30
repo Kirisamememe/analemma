@@ -119,8 +119,8 @@ test("タグだけが残っていて、記事もタグも読み込めないと�
     routes: {
       ...routes,
       [LIST]: () => (server.isBroken ? OFFLINE : routes[LIST]()),
-      "admin/tags/list": () =>
-        server.isBroken ? OFFLINE : routes["admin/tags/list"](),
+      "admin/tags/list": (input) =>
+        server.isBroken ? OFFLINE : routes["admin/tags/list"](input),
     },
   });
 

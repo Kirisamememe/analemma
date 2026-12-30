@@ -59,7 +59,6 @@ import {
   getBrowseNeighbors,
   countImages,
   listImages,
-  listTagUsage,
   publishImage,
   unpublishImage,
   updateImage,
@@ -83,6 +82,7 @@ import {
 import {
   createTag,
   deleteTag,
+  listTags,
   pinTag,
   renameTag,
   reorderPinnedTags,
@@ -164,7 +164,7 @@ export const router = implement(contract)
         logOutAll: logOutAllSessions,
       },
       tags: {
-        list: listTagUsage,
+        list: listTags,
         create: createTag,
         rename: renameTag,
         pin: pinTag,

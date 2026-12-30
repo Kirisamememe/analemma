@@ -191,8 +191,8 @@ test("タグを読み込めなければ、選んである値を保ったまま�
     articles: notes(1),
     content: { notes: NOTE.id },
     routes: {
-      "admin/tags/list": () =>
-        isDown ? failedReply() : routes["admin/tags/list"](),
+      "admin/tags/list": (input) =>
+        isDown ? failedReply() : routes["admin/tags/list"](input),
     },
   });
 

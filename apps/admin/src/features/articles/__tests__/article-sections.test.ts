@@ -7,7 +7,7 @@ import * as rows from "../ui/row/article-row";
 
 import * as filterPopovers from "@/components/list-filters/filter-popover";
 import * as tagChoices from "@/components/list-filters/ui/tag-choice";
-import { tagsQueryKey } from "@/queries/tags-query";
+import { tagsKey } from "@/queries/tags-query";
 import type { FakeReply } from "@/testing/create-fake-api";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
@@ -286,7 +286,7 @@ test("記事を待つ間は帯の操作を出さず、タグが後から届く�
 
   await screen.findByText("読み込んでいます");
   await waitFor(() => {
-    expect(waiting.queryClient.getQueryData(tagsQueryKey())).toBeDefined();
+    expect(waiting.queryClient.getQueryData(tagsKey("articles"))).toBeDefined();
   });
   expectNoBand();
   cleanup();
@@ -297,10 +297,10 @@ test("記事を待つ間は帯の操作を出さず、タグが後から届く�
     path: "/articles",
     routes: {
       ...base,
-      "admin/tags/list": async () => {
+      "admin/tags/list": async (input) => {
         await gate.promise;
 
-        return base["admin/tags/list"]();
+        return base["admin/tags/list"](input);
       },
     },
   });
@@ -333,13 +333,13 @@ test("記事もタグも読み込めなかったら、記事の知らせだけ�
 
         return base["admin/articles/list"]();
       },
-      "admin/tags/list": () => {
+      "admin/tags/list": (input) => {
         if (failTags) {
           failTags = false;
           return failedReply();
         }
 
-        return base["admin/tags/list"]();
+        return base["admin/tags/list"](input);
       },
     },
   });
@@ -407,7 +407,9 @@ test("記事を待つ間にタグを読み込めなくても、記事が届く�
 
   queryClient.setDefaultOptions({ queries: { retry: false } });
   await waitFor(() => {
-    expect(queryClient.getQueryState(tagsQueryKey())?.status).toBe("error");
+    expect(queryClient.getQueryState(tagsKey("articles"))?.status).toBe(
+      "error",
+    );
   });
   await screen.findByText("読み込んでいます");
   expect(screen.queryByText("タグを読み込めませんでした")).toBeNull();

@@ -2,6 +2,7 @@ import { type ReactNode, useState } from "react";
 
 import { DeleteArticleDialog } from "./delete-article-dialog";
 import type { ArticleDeletion } from "./hooks/use-delete-article";
+import { usePinnedTagIds } from "./hooks/use-pinned-tag-ids";
 import { DraftShelf } from "./ui/drafts/draft-shelf";
 import { DraftShelfLoading } from "./ui/drafts/draft-shelf-loading";
 
@@ -10,10 +11,8 @@ import { useApiQuery } from "@/api/server-state/server-state";
 import { useTranslate } from "@/i18n/use-translate";
 import { ALL_ARTICLES_KEY } from "@/queries/article-list-keys";
 import { type DraftSummary, loadAllArticles } from "@/queries/articles-query";
-import { loadTags, type Tag, tagsQueryKey } from "@/queries/tags-query";
 
 const NO_DRAFTS: readonly DraftSummary[] = [];
-const NO_TAGS: readonly Tag[] = [];
 
 type Props = {
   /** 下書きを開く行き先を作る関数。 */
@@ -33,12 +32,7 @@ export const DraftsSection = ({ hrefOf }: Props): ReactNode => {
     load: () => loadAllArticles(api),
   });
 
-  const tags = useApiQuery({ key: tagsQueryKey(), load: () => loadTags(api) });
-  const tagList = tags._tag === "Loaded" ? tags.data.tags : NO_TAGS;
-
-  const pinnedTagIds: ReadonlySet<string> = new Set(
-    tagList.filter(({ pinned }) => pinned).map(({ id }) => id),
-  );
+  const pinnedTagIds = usePinnedTagIds();
 
   const rows = lists._tag === "Loaded" ? lists.data.drafts : NO_DRAFTS;
 

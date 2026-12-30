@@ -1,6 +1,6 @@
 import { checkListedFields } from "@analemma/contract";
 
-import type { TagSeed } from "./create-tag-routes";
+import { createTagRoutes, type TagSeed } from "./create-tag-routes";
 
 import type {
   FakeInput,
@@ -59,8 +59,6 @@ type ArticlePath =
   | "admin/articles/unpublish"
   | "admin/articles/delete"
   | "admin/articles/addTag"
-  | "admin/tags/list"
-  | "admin/tags/create"
   | "admin/session/get";
 
 type ArticleReplies = { [Path in ArticlePath]: FakeReply<Path> };
@@ -140,29 +138,6 @@ const seed = (article: FakeArticleSeed, index: number): FakeArticle => {
   return { ...common, status, title };
 };
 
-const compareTagIds =
-  (pinned: readonly string[], counts: ReadonlyMap<string, number>) =>
-  (left: TagSeed, right: TagSeed): number => {
-    const leftPin = pinned.indexOf(left.id);
-    const rightPin = pinned.indexOf(right.id);
-
-    if (leftPin >= 0 || rightPin >= 0) {
-      if (leftPin < 0) return 1;
-
-      if (rightPin < 0) return -1;
-
-      return leftPin - rightPin;
-    }
-
-    const byCount = (counts.get(right.id) ?? 0) - (counts.get(left.id) ?? 0);
-
-    if (byCount !== 0) return byCount;
-
-    if (left.id === right.id) return 0;
-
-    return left.id < right.id ? -1 : 1;
-  };
-
 /** 記事とタグの procedure を、状態ごと真似る作り物の server の応答を作る。 */
 export const createArticleRoutes = ({
   articles: seeds,
@@ -180,28 +155,29 @@ export const createArticleRoutes = ({
     return moment;
   };
 
-  const counts = new Map<string, number>();
+  let articles: FakeArticle[] = seeds.map((article, index) =>
+    seed(article, index),
+  );
 
-  for (const article of seeds) {
-    for (const id of new Set((article.tags ?? []).map((tag) => tag.id))) {
-      counts.set(id, (counts.get(id) ?? 0) + 1);
-    }
-  }
-
-  const compareTags = compareTagIds(pinned, counts);
-
-  let articles: FakeArticle[] = seeds.map((article, index) => {
-    const seeded = seed(article, index);
-
-    return { ...seeded, tags: seeded.tags.toSorted(compareTags) };
+  const tagRoutes = createTagRoutes({
+    tags: [...unused, ...articles.flatMap(({ tags }) => tags)],
+    pinned,
+    uses: {
+      articles: () => articles.map(({ tags }) => tags.map(({ id }) => id)),
+    },
+    onChange: () => {
+      sortTags();
+    },
   });
 
-  const tags = new Map(
-    [...unused, ...articles.flatMap((article) => article.tags)].map((tag) => [
-      tag.id,
-      tag,
-    ]),
-  );
+  const sortTags = (): void => {
+    articles = articles.map((article) => ({
+      ...article,
+      tags: tagRoutes.arrange("articles", article.tags),
+    }));
+  };
+
+  sortTags();
 
   const bodies = new Map(
     articles.map((article, index) => [article.id, seeds[index]?.body ?? ""]),
@@ -324,6 +300,7 @@ export const createArticleRoutes = ({
       articles = articles.map((article) =>
         article.id === id ? next : article,
       );
+      sortTags();
 
       return { output: toSummary(next) };
     };
@@ -363,7 +340,7 @@ export const createArticleRoutes = ({
       tagId,
     }: FakeInput<"admin/articles/addTag">): ArticleReplies["admin/articles/addTag"] => {
       const found = articles.find((article) => article.id === id);
-      const tag = tags.get(tagId);
+      const tag = tagRoutes.get(tagId);
 
       if (found === undefined || tag === undefined) {
         return { error: "NOT_FOUND" };
@@ -373,7 +350,7 @@ export const createArticleRoutes = ({
 
       const next = {
         ...found,
-        tags: (assigned ? [...kept, tag] : kept).toSorted(compareTags),
+        tags: assigned ? [...kept, tag] : kept,
       };
 
       articles = articles.map((article) =>
@@ -383,34 +360,10 @@ export const createArticleRoutes = ({
       return { output: undefined };
     };
 
-  const createTag = ({
-    name,
-  }: FakeInput<"admin/tags/create">): ArticleReplies["admin/tags/create"] => {
-    if ([...tags.values()].some((tag) => tag.name === name)) {
-      return { error: "NAME_TAKEN" };
-    }
-
-    const tag = { id: crypto.randomUUID(), name };
-
-    tags.set(tag.id, tag);
-
-    return { output: tag };
-  };
-
   const routes = {
+    ...tagRoutes.routes,
     "admin/session/get": () => ({
       output: { expiresAt: SESSION_EXPIRES_AT },
-    }),
-    "admin/tags/list": () => ({
-      output: {
-        tags: [...tags.values()].toSorted(compareTags).map(({ id, name }) => ({
-          id,
-          name,
-          pinned: pinned.includes(id),
-          imageCount: 0,
-          thumbnailUrls: [],
-        })),
-      },
     }),
     "admin/articles/list": ({
       excludesDrafts = false,
@@ -444,7 +397,6 @@ export const createArticleRoutes = ({
     },
     "admin/articles/addTag": changeTag(true),
     "admin/articles/removeTag": changeTag(false),
-    "admin/tags/create": createTag,
   } satisfies FakeRoutes;
 
   return { routes };

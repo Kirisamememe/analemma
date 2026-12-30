@@ -50,5 +50,5 @@ test("画像か記事に付けている途中のタグを消すと、付け終�
     expect(await deleting.deletion).toBe("TAG_IN_USE");
   }
 
-  expect((await tags.list()).tags).toHaveLength(2);
+  expect((await tags.list({ scope: "all" })).tags).toHaveLength(2);
 });

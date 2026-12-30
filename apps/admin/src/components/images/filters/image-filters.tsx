@@ -31,7 +31,7 @@ import {
   IMAGE_PICKER_TAGS_KEY,
   type ImageListOptions,
 } from "@/queries/images-query";
-import { tagsQueryKey, loadTags } from "@/queries/tags-query";
+import { loadTags, tagsKey } from "@/queries/tags-query";
 
 const NO_COUNTS: CountedImages["counts"]["byTag"] = [];
 
@@ -67,8 +67,8 @@ export const ImageFilters = ({
   const { api } = useAppContext();
 
   const tags = useApiQuery({
-    key: publishedOnly ? IMAGE_PICKER_TAGS_KEY : tagsQueryKey(),
-    load: () => loadTags(api),
+    key: publishedOnly ? IMAGE_PICKER_TAGS_KEY : tagsKey("images"),
+    load: () => loadTags(api, "images"),
   });
 
   const { tags: selectedTags, match, statuses } = options;

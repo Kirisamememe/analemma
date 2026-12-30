@@ -1,10 +1,31 @@
+import type { TagUsage } from "@analemma/contract";
+
 import type { ApiClient, ApiInputs } from "@/api/api-types";
 import { callApi } from "@/api/call-api";
 import type { ApiCache } from "@/api/server-state/api-cache";
 import { ARTICLE_LISTS_KEY } from "@/queries/article-list-keys";
 import { IMAGE_COUNTS_KEY } from "@/queries/image-counts-query";
 import { IMAGES_QUERY_KEY } from "@/queries/images-query";
-import { createTag, tagsQueryKey } from "@/queries/tags-query";
+import { createTag, TAG_LISTS_KEY, type Tag } from "@/queries/tags-query";
+
+/** 使用件数の内訳を添えたタグ。 */
+export type TagWithUsage = Tag & {
+  /** タグを使っているものごとの件数。 */
+  readonly usage: TagUsage;
+};
+
+/** すべてのタグを、使用件数の内訳を添えて読む。 */
+export const loadTagUsage = async (
+  api: ApiClient,
+): Promise<readonly TagWithUsage[]> => {
+  const list = await api.admin.tags.list({ scope: "all" });
+
+  if (list.scope !== "all") {
+    throw new Error("求めた範囲と違うタグの一覧が届いた");
+  }
+
+  return list.tags;
+};
 
 /** タグの作成、改名、削除で使用する操作と入力。 */
 export type TagEdit =
@@ -49,7 +70,7 @@ export const refreshTags = async ({
   refresh,
 }: Pick<ApiCache, "refresh">): Promise<void> => {
   await Promise.all([
-    refresh(tagsQueryKey()),
+    refresh(TAG_LISTS_KEY),
     refresh(["admin", "images"], "active"),
     refresh(IMAGES_QUERY_KEY),
     refresh(IMAGE_COUNTS_KEY),

@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test } from "bun:test";
 
 import { IMAGE_COUNTS_KEY } from "@/queries/image-counts-query";
-import { tagsQueryKey } from "@/queries/tags-query";
+import { tagsKey } from "@/queries/tags-query";
 import type { FakeReply } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { renderApp } from "@/testing/render-app";
@@ -69,7 +69,7 @@ test("集計が先に届いても、最初の画像が届くまで帯の操作�
 
   await screen.findByText("画像を読み込んでいます。");
   await waitFor(() => {
-    expect(queryClient.getQueryData(tagsQueryKey())).toBeDefined();
+    expect(queryClient.getQueryData(tagsKey("images"))).toBeDefined();
     expect(
       queryClient
         .getQueriesData({ queryKey: IMAGE_COUNTS_KEY })
@@ -369,8 +369,8 @@ test("タグも枚数も読み込めなかったら、タグの列の場所で�
     path: "/images",
     routes: {
       ...server.routes,
-      "admin/tags/list": () => {
-        if (!failTags) return server.routes["admin/tags/list"]();
+      "admin/tags/list": (input) => {
+        if (!failTags) return server.routes["admin/tags/list"](input);
 
         failTags = false;
 
@@ -397,8 +397,8 @@ test("タグだけを読み込めなくても、状態の絞り込みと並び�
     path: "/images",
     routes: {
       ...server.routes,
-      "admin/tags/list": () => {
-        if (!failTags) return server.routes["admin/tags/list"]();
+      "admin/tags/list": (input) => {
+        if (!failTags) return server.routes["admin/tags/list"](input);
 
         failTags = false;
 

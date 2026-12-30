@@ -10,6 +10,7 @@ import viewer, {
 } from "../routes/images/viewer/image-viewer-page.stories";
 import { FromImages } from "../routes/tags/tags-page.stories";
 
+import { loadTagUsage } from "@/features/tags/queries/manage-tags";
 import { createFakeApi } from "@/testing/create-fake-api";
 
 test.each([
@@ -48,7 +49,8 @@ test.each([
     }
 
     const { api } = createFakeApi(createRoutes());
-    const { tags } = await api.admin.tags.list({});
+    const { tags } = await api.admin.tags.list({ scope: "images" });
+    const usage = await loadTagUsage(api);
     const { images: library } = await api.admin.images.list({ limit: 100 });
     expect(library).toHaveLength(count);
     const [ridge, lake] = library;
@@ -66,10 +68,10 @@ test.each([
     );
     expect(lake.tags.map(({ name }) => name)).toContain("湖");
     expect(
-      tags.find(({ name }) => name === "山")?.imageCount ?? 0,
+      usage.find(({ name }) => name === "山")?.usage.images ?? 0,
     ).toBeGreaterThan(0);
-    expect(tags.find(({ name }) => name === "プリント候補")?.imageCount).toBe(
-      0,
-    );
+    expect(
+      usage.find(({ name }) => name === "プリント候補")?.usage.images,
+    ).toBe(0);
   },
 );

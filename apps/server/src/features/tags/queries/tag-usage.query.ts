@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 
-import type { TagUsage } from "@analemma/contract";
+import type { TagMaterial, TagUsage } from "@analemma/contract";
 
 import { tag } from "@/db/schema/tag";
 import { countCollectionPages } from "@/features/page-modules/queries/collection-pages.query";
@@ -9,6 +9,13 @@ import {
   orderTags,
 } from "@/features/tags/queries/tag-order.query";
 import type { DatabaseExecutor } from "@/platform/database";
+
+/** すべてのタグを、1つの素材に付けた件数の順に読む。 */
+export const listTagRows = (db: DatabaseExecutor, material: TagMaterial) =>
+  db
+    .select()
+    .from(tag)
+    .orderBy(...orderTags(tag, material));
 
 /** すべてのタグか ID のタグを、使用件数の内訳を添えて読む。 */
 export const listTagUsageRows = async (db: DatabaseExecutor, id?: string) => {

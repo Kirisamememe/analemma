@@ -94,6 +94,7 @@ export const useTagPin = () => {
         setPending(undefined);
         onSucceeded?.();
       } else if (result.code === "TAG_IN_USE") {
+        void refreshTags(cache);
         finish(id);
         revert(change);
         onInUse?.();

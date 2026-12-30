@@ -127,7 +127,7 @@ test("記事の固定タグを条件に使う公開しているページモジ�
     { kind: "list", slug: "notes" },
   ]);
 
-  const { tags } = await admin.tags.list({});
+  const { tags } = await admin.tags.list({ scope: "articles" });
   await admin.tags.reorderPinned({
     tagIds: tags.map(({ id }) => id).toReversed(),
   });

@@ -250,6 +250,8 @@ export const en = {
     "This tag is used as a collection filter in a page module. Remove it from the page module first.",
   "tagManager.unpinBlockedClose": "Got it",
   "tagManager.usageImages": "Images {{count}}",
+  "tagManager.usageArticles": "Articles {{count}}",
+  "tagManager.usagePageModules": "Page modules {{count}}",
   "tagManager.unusedLabel": "Unused",
   "tagManager.usageSeparator": " · ",
   "tagManager.add": "Add tag",
@@ -262,7 +264,7 @@ export const en = {
   "tagManager.deleteTag": "Delete {{name}}",
   "tagManager.deleteTitle": "Delete “{{name}}”?",
   "tagManager.deleted": "Deleted “{{name}}”.",
-  "tagManager.unused": "No images use this tag.",
+  "tagManager.unused": "This tag is not used anywhere.",
   "tagManager.confirmDelete": "Delete",
   "tagManager.duplicate": "A tag with this name already exists.",
   "tagManager.invalidName":

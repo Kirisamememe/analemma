@@ -64,6 +64,7 @@ export const ArticleTagField = ({ articleId, tags }: Props): ReactNode => {
         isPending={edit.isPending}
         isReadOnly={false}
         marksPinned
+        material="articles"
         removeLabel={(name) => t("articles.editor.tags.remove", { name })}
         selected={attached}
         title={t("articles.editor.tags.title")}

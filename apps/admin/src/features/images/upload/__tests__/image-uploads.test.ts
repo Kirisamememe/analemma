@@ -11,6 +11,7 @@ import { afterEach, expect, test } from "bun:test";
 
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
+import { sampleTag } from "@/testing/fake-routes/tags/sample-tag";
 import { renderApp } from "@/testing/render-app";
 
 afterEach(cleanup);
@@ -108,7 +109,7 @@ test("待機中の画像を選んでも、送信率は転送中の画像にだ�
 });
 
 test("送信中に付けたタグを画像ごとに保ち、失敗した画像も送り直して完了すると保存する", async () => {
-  const tag = { id: crypto.randomUUID(), name: "森" };
+  const tag = sampleTag("森");
   const held = holdUploads({ tags: [tag] });
   renderApp({ path: "/images", routes: held.routes });
   await dropImages("woods.jpg", "lake.jpg");
