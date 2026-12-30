@@ -17,7 +17,7 @@ test("ガイドだけを調べ、同じ入力欄の入力例とエラーの句�
       label="タイトル"
       placeholder="朝霧の湖。"
       description="200文字まで。"
-      errorMessage="長すぎます。200文字以内で入力してください。"
+      errorMessage="200文字以内で入力してください。"
     />,
     "ja",
   );
