@@ -1,11 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
+import { followsPeriodRule } from "../../../test-setup/period-rule";
+
 import { LOCALES } from "@/i18n/locales";
 import { en } from "@/i18n/messages/en";
 import { RESOURCES } from "@/i18n/resources";
 
 const PLACEHOLDER = /\{\{(?<name>[A-Za-z][A-Za-z0-9]*)\}\}/gv;
-const SENTENCE_END = /[。！？]/gv;
 const BRACE = /[\{\}]/v;
 
 const placeholdersOf = (message: string): string[] =>
@@ -41,20 +42,21 @@ describe.each(LOCALES)("%s の訳", (locale) => {
     ).toEqual([]);
   });
 
-  test("句点を、2文以上の訳にだけ使い、最後の文にも付ける", () => {
-    expect(
-      [...translation].filter(
-        ([key, message]) =>
-          !SAMPLE_SENTENCES.has(key) &&
-          message.includes("。") &&
-          !(message.endsWith("。") && message.split(SENTENCE_END).length > 2),
-      ),
-    ).toEqual([]);
-  });
-
   test("空の訳を持たない", () => {
     expect([...translation].filter(([, message]) => message === "")).toEqual(
       [],
     );
   });
 });
+
+test.each(["ja", "zh-Hans"] as const)(
+  "%s の訳が、句点を2文以上のときにだけ使い、最後の文にも付ける",
+  (locale) => {
+    expect(
+      Object.entries(RESOURCES[locale].translation).filter(
+        ([key, message]) =>
+          !SAMPLE_SENTENCES.has(key) && !followsPeriodRule(message),
+      ),
+    ).toEqual([]);
+  },
+);

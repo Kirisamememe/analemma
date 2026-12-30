@@ -1,14 +1,15 @@
 import { within } from "@testing-library/react";
 
+import { followsPeriodRule } from "./period-rule";
+
 const CJK_LANGUAGE = /^(?:ja|ko|zh)(?:-|$)/iv;
-const FULL_STOP = /[.。．｡]$/v;
 
-/** CJK のガイドが句点で終わっているか。 */
-const endsWithGuidePeriod = (lang: string, guide: string): boolean =>
-  CJK_LANGUAGE.test(lang) && FULL_STOP.test(guide.trimEnd());
+/** CJK のガイドの句点の付け方が、画面の文言の決まりに合わないか。 */
+const breaksPeriodRule = (lang: string, guide: string): boolean =>
+  CJK_LANGUAGE.test(lang) && !followsPeriodRule(guide.trimEnd());
 
-/** 表示中のフォームで、CJK の文字数や書式の案内に残った句点を探す。 */
-export const findFieldGuidesWithPeriods = (
+/** 表示中のフォームで、句点の付け方が決まりに合わない、CJK の文字数や書式の案内を探す。 */
+export const findMispunctuatedFieldGuides = (
   root: HTMLElement,
   lang: string,
 ): string[] => {
@@ -40,7 +41,7 @@ export const findFieldGuidesWithPeriods = (
     );
 
     return guide?.slot === "description" &&
-      endsWithGuidePeriod(guide.lang || lang, guide.textContent)
+      breaksPeriodRule(guide.lang || lang, guide.textContent)
       ? [guide.textContent]
       : [];
   });
