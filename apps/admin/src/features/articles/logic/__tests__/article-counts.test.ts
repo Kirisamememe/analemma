@@ -1,10 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import {
-  countArticleConditions,
-  countArticleTags,
-  sortArticleTags,
-} from "../article-counts";
+import { countArticleConditions, countArticleTags } from "../article-counts";
 
 import type { ArticleSummary } from "@/queries/articles-query";
 
@@ -80,56 +76,5 @@ describe("countArticleConditions", () => {
       byMatch: { any: 1, all: 0 },
       byStatus: { published: 1, unpublished: 1 },
     });
-  });
-});
-
-describe("sortArticleTags", () => {
-  test("固定タグは元の順のまま前に保ち、普通のタグは記事の件数降順・同数は ID 昇順に並べる", () => {
-    const pinnedLater = {
-      id: "019d0000-0000-7000-8000-000000000002",
-      name: "固定2",
-      pinned: true,
-    };
-
-    const pinnedFirst = {
-      id: "019d0000-0000-7000-8000-000000000001",
-      name: "固定1",
-      pinned: true,
-    };
-
-    const few = {
-      id: "019d0000-0000-7000-8000-000000000003",
-      name: "写真",
-      pinned: false,
-    };
-
-    const tieB = {
-      id: "019d0000-0000-7000-8000-000000000005",
-      name: "旅",
-      pinned: false,
-    };
-
-    const tieA = {
-      id: "019d0000-0000-7000-8000-000000000004",
-      name: "開発",
-      pinned: false,
-    };
-
-    const sorted = sortArticleTags(
-      [pinnedLater, pinnedFirst, few, tieB, tieA],
-      new Map([
-        [few.id, 1],
-        [tieB.id, 5],
-        [tieA.id, 5],
-      ]),
-    );
-
-    expect(sorted.map(({ name, count }) => ({ name, count }))).toEqual([
-      { name: "固定2", count: 0 },
-      { name: "固定1", count: 0 },
-      { name: "開発", count: 5 },
-      { name: "旅", count: 5 },
-      { name: "写真", count: 1 },
-    ]);
   });
 });

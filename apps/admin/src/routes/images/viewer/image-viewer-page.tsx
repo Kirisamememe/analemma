@@ -6,7 +6,10 @@ import { useImageVisit } from "./use-image-visit";
 import { ViewerScreen } from "./viewer-screen";
 
 import { useRetainedData } from "@/api/server-state/use-retained-data";
-import { IMAGE_LIST_KEYS } from "@/queries/image-list-keys";
+import { IMAGES_QUERY_KEY } from "@/queries/images-query";
+import { tagsQueryKey } from "@/queries/tags-query";
+
+const RETAINED_KEYS = [IMAGES_QUERY_KEY, tagsQueryKey()];
 
 /** ナビの外に置く画像のビューア。 */
 export const ImageViewerPage = (): ReactNode => {
@@ -17,7 +20,7 @@ export const ImageViewerPage = (): ReactNode => {
 
   const state = useImageVisit(id);
 
-  useRetainedData(IMAGE_LIST_KEYS); // 一覧へ戻ったときに、取り直さずに出す
+  useRetainedData(RETAINED_KEYS); // 一覧へ戻ったときに、取り直さずに出す
 
   return (
     <ImageViewerContext value={state}>

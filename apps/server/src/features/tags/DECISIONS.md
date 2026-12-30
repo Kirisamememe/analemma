@@ -7,7 +7,7 @@
 
 - 普通のタグ(`pinned_position` が空)は、手で決める順を持たない。その型(画像・記事)で付けている件数の多い順に並べ、同じ件数なら作った順(ID の昇順。ID は `uuidv7()`)にする。よく使うタグほど、絞り込みと付けるときの候補で先に見つかる。名前順は作らない。
 - 固定タグ(`pinned_position` に値がある)は、いつも普通のタグより前に出し、`pinned_position` の順に並べる(同じなら ID の昇順)。固定タグは、ページの構成に使う、管理者にとって大事なタグなので、件数によらず先に出す(`docs/design/content-model.md` の「固定タグ」)。
-- 並べ方の決まり(固定タグを先に、普通のタグを件数の多い順に、同じ件数なら ID の昇順に)は、`queries/tag-order.query.ts` の `orderTags` に1度だけ書く。件数は素材の feature が数えて渡す(画像は `features/images` の `imageTagOrder`、記事は `features/articles` の `articleTagOrder`)。素材に付いたタグは、Drizzle の relational query の `orderBy` にそれを渡して1回の SQL の中で並べるので、素材ごとに DB を読まない。
+- 並べ方の決まり(固定タグを先に、普通のタグを件数の多い順に、同じ件数なら ID の昇順に)は、`queries/tag-order.query.ts` の `orderTags` に1度だけ書く。件数も同じファイルの `countAssigned` が、素材ごとの関連の表(`TAG_ASSIGNMENTS`)から数える。画像や記事に付いたタグは、Drizzle の relational query の `orderBy` に `orderTags` を渡して1回の SQL の中で並べるので、素材ごとに DB を読まない。
 - 件数は、並べるときに関連の表から数える(タグの ID、画像の ID の順の index で数えられる)。件数の列をタグの表に持つと、付け外しのたびに書き換えが要り、ずれを直す仕組みも要る。
 
 ## 固定タグ
@@ -22,15 +22,17 @@
 ## ロック
 
 - タグを作る・名前を変える・固定する・解除する・並べ直す・消す操作は、タグのテーブルのロックを取ってから行う。タグがまだ無いときの同時作成や、固定タグの集合を確かめてから更新するまでの固定・解除・削除も競合するため。固定タグの末尾の値も、ロックの中で読む。固定タグの並べ直し(`reorderPinned`)のように、読み取りと書き込みの間に判断の純粋関数(`isPinnedOrder`)をはさむ操作は、procedure 側でトランザクションと `lockTags` を持ち、query 関数(`listPinnedTagIds`・`updatePinnedOrder`)はロック済みの `tx` を受け取る形にして query 層から純粋関数への依存を持たない。
-- タグを消すときは対象の行もロックする。画像や記事に付ける側がそのタグの行を先にロックしていれば、その確定を待ち、PostgreSQL の既定の `READ COMMITTED` で改めて画像・記事の関連を調べる。使用中(記事コレクションの条件を含む)なら `TAG_IN_USE`、すでに消えていれば `NOT_FOUND` として管理画面が区別できる。固定してあるだけのタグは、消すのを止めない。
-- 関連の表への書き込みは、各素材の feature(`images`・`articles`)がそれぞれ所有する。付け外しでは、先に素材の行をロックし、次に `queries/tags.query.ts` の `lockTagForAssignment` でタグの行に `FOR KEY SHARE` を取ってから、自分の関連の表に書き込む順を守る。タグでの絞り込み条件の組み立て(`queries/match-tag-filter.query.ts` の `matchTagFilter`)は、関連の表と列を呼び出し側から受け取る。
+- タグを消すときは対象の行もロックする。画像や記事に付ける側がそのタグの行を先にロックしていれば、その確定を待ち、PostgreSQL の既定の `READ COMMITTED` で改めて画像・記事の関連を調べる。行のロックと件数の読み取りは、別の文にする。1つの文にすると、待つ前の snapshot で数え、確定したばかりの関連を見落とす。使用中(記事コレクションの条件を含む)なら `TAG_IN_USE`、すでに消えていれば `NOT_FOUND` として管理画面が区別できる。固定してあるだけのタグは、消すのを止めない。
+- 関連の表への書き込みは、各素材の feature(`images`・`articles`)がそれぞれ所有する。付け外しでは、先に素材の行をロックし、次に `queries/tags.query.ts` の `lockTagForAssignment` でタグの行に `FOR KEY SHARE` を取ってから、自分の関連の表に書き込む順を守る。素材が import する `tags.query.ts` を page-modules に依存させないよう、タグを消す query は `queries/delete-unused-tag.query.ts` に分ける。タグでの絞り込み条件の組み立て(`queries/match-tag-filter.query.ts` の `matchTagFilter`)は、関連の表と列を呼び出し側から受け取る。
 
 ## 依存の向き
 
 - tags はすべての素材が使う土台にし、素材の feature(`images`・`articles`)が tags を import する。tags は素材の feature を import しない(素材は tags を import するので、tags が素材を import すると、`tooling/structure/` の feature の循環の検査が止める)。素材を足すたびに tags が素材を知る形にすると、素材の feature も tags(並べ方・ロック・絞り込み)を使うので、feature の間で依存が双方向になる。
-- そのため tags には、どの素材にも同じ決まり(並べ方の `orderTags`、付け外しのロックの `lockTagForAssignment`、絞り込みの `matchTagFilter`、固定タグかどうかを決める `toAdminTag`)だけを置き、素材ごとの件数や表と列は呼び出し側から受け取る。
-- 素材に固有の読み取り(件数・サムネイル・範囲の条件)は、素材の feature が持つ。タグの一覧(`admin.tags.list`)は、入力(公開中に限るか)と、出力の使用枚数・サムネイルと、並びに使う件数が画像のものなので、`features/images` が持つ(`features/images/DECISIONS.md` の「タグの一覧」)。
-- タグを消すときの使用中の判定(`deleteUnusedTag`)だけは、画像と記事の関連の表を DB の表として直に読む。使用中かどうかは全素材を見ないと決まらず、表を読むのは server の決まりでどこからでもよい(feature への依存にはならない)。素材を足したら、ここにも足す。記事コレクションの条件に使っているかは、中身を種類の定義に沿って読まないと決まらないので、page-modules の `isCollectionTag` を呼ぶ(page-modules は tags も素材も import しない)。
+- そのため tags には、どの素材にも同じ決まり(並べ方の `orderTags`、付け外しのロックの `lockTagForAssignment`、絞り込みの `matchTagFilter`、固定タグかどうかを決める `toAdminTag`、使用件数の `listTagUsageRows`)だけを置く。
+- 使用件数は、関連の表を DB の表として直に読んで、tags が数える。どこで使っているかは全素材を見ないと決まらず、表を読むのは server の決まりでどこからでもよい(feature への依存にはならない)。素材の feature に数えさせると、並び・使用件数・消せるかの判定が、素材ごとに散らばる。素材の上に集める feature を作ると、タグを消す操作のために、タグの行の持ち主の外から使用中の判定を渡すことになる。
+- 関連の表は、`TAG_ASSIGNMENTS` に1度だけ挙げる。contract の `tagMaterial` に素材を足すと型で足し忘れが分かり、表だけを足したときは `src/db/__tests__/tag-references.test.ts` が落ちる。
+- 記事コレクションの条件に使っているページモジュールの数は、中身を種類の定義に沿って読まないと決まらないので、page-modules の `countCollectionPages` を呼ぶ(page-modules は tags も素材も import しない)。固定を外せるかと消せるかを、同じ数え方で決める。
+- 素材に固有の読み取り(サムネイル、公開状態で絞った件数)は、素材の feature が持つ。タグの一覧(`admin.tags.list`)は、出力の使用枚数・サムネイルが画像のものなので、`features/images` が持つ(`features/images/DECISIONS.md` の「タグの一覧」)。
 
 ## 操作ログ
 

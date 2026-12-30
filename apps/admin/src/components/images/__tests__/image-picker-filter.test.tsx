@@ -311,10 +311,10 @@ test("前に開いたときのタグの枚数は、次に開いたときに出�
 
   const { app, wrapper } = await setup({
     ...server.routes,
-    "admin/tags/list": async (input) => {
+    "admin/images/counts": async (input) => {
       if (isReopened) await gate.promise;
 
-      return server.routes["admin/tags/list"](input);
+      return server.routes["admin/images/counts"](input);
     },
   });
 

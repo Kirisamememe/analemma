@@ -38,7 +38,7 @@ export const useImageCache = () => {
           { prefix: IMAGES_QUERY_KEY },
           updateImagePage(result.id, apply),
         ),
-        refresh(IMAGE_COUNTS_KEY, "active"),
+        refresh(IMAGE_COUNTS_KEY),
       ]);
 
       if (kind === "publication") {
@@ -63,7 +63,7 @@ export const useImageCache = () => {
     refreshList: async (): Promise<void> => {
       await Promise.all([
         refresh(IMAGES_QUERY_KEY, "active"),
-        refresh(IMAGE_COUNTS_KEY, "active"),
+        refresh(IMAGE_COUNTS_KEY),
       ]);
     },
     /** カバーを出す記事の一覧を取り直す。 */

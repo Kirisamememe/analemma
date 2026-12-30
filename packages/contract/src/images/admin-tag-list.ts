@@ -2,7 +2,6 @@ import { z } from "zod";
 
 import { adminAccess } from "../access-errors";
 import { adminTag } from "../tags/tag-values";
-import { imageScope } from "./image-list";
 import { deliveryImage } from "./image-values";
 
 /** 画像の使用枚数とサムネイルを付けた、タグの一覧の contract。 */
@@ -12,7 +11,6 @@ export const tagList = adminAccess
     path: "/admin/tags",
     summary: "固定タグを先に、普通のタグを付けた画像の多い順に並べてタグを返す",
   })
-  .input(imageScope.default({}))
   .output(
     z.object({
       tags: z.array(

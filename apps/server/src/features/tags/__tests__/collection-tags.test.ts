@@ -54,6 +54,12 @@ describe("記事コレクションの条件に使っているタグ", () => {
 
     expect(await catchErrorCode(tags.unpin({ id: tagId }))).toBe("TAG_IN_USE");
     expect(await catchErrorCode(tags.delete({ id: tagId }))).toBe("TAG_IN_USE");
+    expect(await catchErrorCode(tags.unpin({ id: tagId.toUpperCase() }))).toBe(
+      "TAG_IN_USE",
+    );
+    expect(await catchErrorCode(tags.delete({ id: tagId.toUpperCase() }))).toBe(
+      "TAG_IN_USE",
+    );
     expect(await listPinned(server)).toEqual([tagId]);
 
     await pageModules.update({

@@ -13,7 +13,8 @@ afterEach(cleanup);
 const conditionsName = "絞り込みの条件";
 const countsFailed = "枚数を読み込めませんでした";
 const tagsFailed = "タグを読み込めませんでした";
-const tags = [{ id: "019b0000-0000-7000-8000-00000000000a", name: "海" }];
+const sea = { id: "019b0000-0000-7000-8000-00000000000a", name: "海" };
+const tags = [sea];
 
 const conditions = (): HTMLElement =>
   screen.getByRole("button", { name: /^絞り込みの条件/v });
@@ -41,6 +42,7 @@ test("初回の集計を待つ間は帯の操作を出さず、届いたらタ�
         any: 0,
         all: 0,
         byStatus: [{ status: "published", count: 2 }],
+        byTag: [{ tagId: sea.id, count: 1 }],
       },
     });
   });
@@ -90,7 +92,14 @@ test("画像が0件と確定したら、タグ欄も絞り込み・並び順の�
   expectNoBand();
   act(() => {
     pending.resolve({
-      output: { total: 0, untagged: 0, any: 0, all: 0, byStatus: [] },
+      output: {
+        total: 0,
+        untagged: 0,
+        any: 0,
+        all: 0,
+        byStatus: [],
+        byTag: [],
+      },
     });
   });
   await waitFor(() => {
@@ -137,6 +146,7 @@ test("タグの集計を待つ間は直前の内訳を保ち、応答後は残�
         any: 1,
         all: 1,
         byStatus: [{ status: "published", count: 1 }],
+        byTag: [{ tagId: sea.id, count: 1 }],
       },
     });
   });
@@ -219,6 +229,7 @@ test("複数タグのURLを直接開いたらタグ列が揃ってから解除�
         any: 1,
         all: 1,
         byStatus: [{ status: "published", count: 1 }],
+        byTag: [sea, sky].map(({ id }) => ({ tagId: id, count: 1 })),
       },
     });
   });
@@ -286,6 +297,10 @@ test("一致条件の集計を待つ間はボタンの要約を保ち、Popover 
         any: 2,
         all: 1,
         byStatus: [{ status: "published", count: 1 }],
+        byTag: [
+          { tagId: sea.id, count: 2 },
+          { tagId: sky.id, count: 1 },
+        ],
       },
     });
   });
@@ -355,7 +370,7 @@ test("タグも枚数も読み込めなかったら、タグの列の場所で�
     routes: {
       ...server.routes,
       "admin/tags/list": () => {
-        if (!failTags) return server.routes["admin/tags/list"]({});
+        if (!failTags) return server.routes["admin/tags/list"]();
 
         failTags = false;
 
@@ -383,7 +398,7 @@ test("タグだけを読み込めなくても、状態の絞り込みと並び�
     routes: {
       ...server.routes,
       "admin/tags/list": () => {
-        if (!failTags) return server.routes["admin/tags/list"]({});
+        if (!failTags) return server.routes["admin/tags/list"]();
 
         failTags = false;
 

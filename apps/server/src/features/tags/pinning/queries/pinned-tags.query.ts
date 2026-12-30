@@ -1,7 +1,7 @@
 import { and, eq, isNotNull, isNull, max, sql } from "drizzle-orm";
 
 import { tag } from "@/db/schema/tag";
-import { isCollectionTag } from "@/features/page-modules/queries/collection-pages.query";
+import { countCollectionPages } from "@/features/page-modules/queries/collection-pages.query";
 import { lockTags } from "@/features/tags/queries/tags.query";
 import type { Database, DatabaseExecutor } from "@/platform/database";
 
@@ -27,14 +27,16 @@ export const clearPinnedPosition = (db: Database, id: string) =>
     await lockTags(tx);
 
     const [row] = await tx
-      .select({ pinnedPosition: tag.pinnedPosition })
+      .select({ id: tag.id, pinnedPosition: tag.pinnedPosition })
       .from(tag)
       .where(eq(tag.id, id));
 
     if (row === undefined) return { _tag: "Missing" } as const;
 
     if (row.pinnedPosition !== null) {
-      if (await isCollectionTag(tx, id)) return { _tag: "InUse" } as const;
+      const pages = await countCollectionPages(tx);
+
+      if (pages.has(row.id)) return { _tag: "InUse" } as const;
 
       await tx.update(tag).set({ pinnedPosition: null }).where(eq(tag.id, id));
     }

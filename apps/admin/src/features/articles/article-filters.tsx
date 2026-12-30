@@ -1,7 +1,7 @@
 import type { ReactNode, RefObject } from "react";
 
 import { ArticleConditions } from "./article-conditions";
-import { countArticleTags, sortArticleTags } from "./logic/article-counts";
+import { countArticleTags } from "./logic/article-counts";
 import {
   type ArticleListOptions,
   type ChangeArticleList,
@@ -10,6 +10,7 @@ import {
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
+import { countTags } from "@/components/list-filters/logic/tag-choices";
 import {
   type TagCondition,
   toggleTag,
@@ -83,7 +84,7 @@ export const ArticleFilters = ({
 
     rail = (
       <TagFilter
-        tags={sortArticleTags(tags.data.tags, tagCounts.byTag)}
+        tags={countTags(tags.data.tags, tagCounts.byTag)}
         selected={options.tags}
         total={tagCounts.total}
         untagged={tagCounts.untagged}
