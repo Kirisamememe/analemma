@@ -253,6 +253,8 @@ export const ja = {
     "このタグはページモジュールのコレクションの条件に使われています。先にページモジュール側の条件から外してください。",
   "tagManager.unpinBlockedClose": "了解",
   "tagManager.usageImages": "画像 {{count}}",
+  "tagManager.usageArticles": "記事 {{count}}",
+  "tagManager.usagePageModules": "ページモジュール {{count}}",
   "tagManager.unusedLabel": "未使用",
   "tagManager.usageSeparator": "・",
   "tagManager.add": "タグを追加",
@@ -265,7 +267,7 @@ export const ja = {
   "tagManager.deleteTag": "{{name}}を削除",
   "tagManager.deleteTitle": "「{{name}}」を削除しますか？",
   "tagManager.deleted": "「{{name}}」を削除しました。",
-  "tagManager.unused": "このタグが付いた画像はありません。",
+  "tagManager.unused": "このタグはどこにも使われていません。",
   "tagManager.confirmDelete": "削除する",
   "tagManager.duplicate": "同じ名前のタグがあります",
   "tagManager.invalidName":

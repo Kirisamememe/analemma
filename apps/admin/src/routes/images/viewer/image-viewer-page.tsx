@@ -7,9 +7,9 @@ import { ViewerScreen } from "./viewer-screen";
 
 import { useRetainedData } from "@/api/server-state/use-retained-data";
 import { IMAGES_QUERY_KEY } from "@/queries/images-query";
-import { tagsQueryKey } from "@/queries/tags-query";
+import { tagsKey } from "@/queries/tags-query";
 
-const RETAINED_KEYS = [IMAGES_QUERY_KEY, tagsQueryKey()];
+const RETAINED_KEYS = [IMAGES_QUERY_KEY, tagsKey("images")];
 
 /** ナビの外に置く画像のビューア。 */
 export const ImageViewerPage = (): ReactNode => {

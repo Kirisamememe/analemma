@@ -5,6 +5,7 @@ import { VStack } from "@analemma/ui/layout";
 import { ArticleFilters } from "./article-filters";
 import { DeleteArticleDialog } from "./delete-article-dialog";
 import type { ArticleDeletion } from "./hooks/use-delete-article";
+import { usePinnedTagIds } from "./hooks/use-pinned-tag-ids";
 import {
   type ArticleListOptions,
   type ChangeArticleList,
@@ -21,10 +22,8 @@ import { ARTICLE_PAGE_KEYS } from "@/features/articles/queries/article-page-keys
 import { useTranslate } from "@/i18n/use-translate";
 import { ALL_ARTICLES_KEY } from "@/queries/article-list-keys";
 import { type ArticleSummary, loadAllArticles } from "@/queries/articles-query";
-import { loadTags, type Tag, tagsQueryKey } from "@/queries/tags-query";
 
 const NO_ARTICLES: readonly ArticleSummary[] = [];
-const NO_TAGS: readonly Tag[] = [];
 
 type Props = {
   /** 選んでいる並び順と、状態とタグの絞り込み。 */
@@ -53,12 +52,7 @@ export const ArticleListSection = ({
     load: () => loadAllArticles(api),
   });
 
-  const tags = useApiQuery({ key: tagsQueryKey(), load: () => loadTags(api) });
-  const tagList = tags._tag === "Loaded" ? tags.data.tags : NO_TAGS;
-
-  const pinnedTagIds: ReadonlySet<string> = new Set(
-    tagList.filter(({ pinned }) => pinned).map(({ id }) => id),
-  );
+  const pinnedTagIds = usePinnedTagIds();
 
   const rows = filterAndSortArticles(
     articles._tag === "Loaded" ? articles.data.articles : NO_ARTICLES,

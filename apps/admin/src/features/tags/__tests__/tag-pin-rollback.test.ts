@@ -5,13 +5,14 @@ import { afterEach, expect, spyOn, test } from "bun:test";
 import type { FakeReply } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply } from "@/testing/fake-routes/fake-replies";
+import { sampleTag } from "@/testing/fake-routes/tags/sample-tag";
 import { renderApp } from "@/testing/render-app";
 
 afterEach(cleanup);
 
 test("固定に失敗したら、普通のタグに戻して理由を知らせる", async () => {
   const user = userEvent.setup();
-  const mountain = { id: crypto.randomUUID(), name: "山" };
+  const mountain = sampleTag("山");
   const held = Promise.withResolvers<FakeReply<"admin/tags/pin">>();
 
   const server = createImageRoutes({
@@ -45,7 +46,7 @@ test("固定に失敗したら、普通のタグに戻して理由を知らせ�
 
 test("固定解除に失敗したら、固定タグのまま動かさずに理由を知らせる", async () => {
   const user = userEvent.setup();
-  const mountain = { id: crypto.randomUUID(), name: "山" };
+  const mountain = sampleTag("山");
   const held = Promise.withResolvers<FakeReply<"admin/tags/unpin">>();
 
   const server = createImageRoutes({
@@ -81,7 +82,7 @@ test("固定解除に失敗したら、固定タグのまま動かさずに理�
 
 test("固定解除しようとしたタグがすでに消えていたら、理由を知らせて一覧を取り直す", async () => {
   const user = userEvent.setup();
-  const mountain = { id: crypto.randomUUID(), name: "山" };
+  const mountain = sampleTag("山");
 
   const server = createImageRoutes({
     tags: [mountain],
@@ -112,7 +113,7 @@ test("固定解除しようとしたタグがすでに消えていたら、理�
 test("ページモジュールの条件に使われていて外せなければ、一覧を動かさずに Dialog で知らせる", async () => {
   using transition = spyOn(document, "startViewTransition");
   const user = userEvent.setup();
-  const mountain = { id: crypto.randomUUID(), name: "山" };
+  const mountain = sampleTag("山");
   const held = Promise.withResolvers<FakeReply<"admin/tags/unpin">>();
 
   const server = createImageRoutes({ tags: [mountain], pinned: [mountain.id] });

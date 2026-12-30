@@ -12,6 +12,7 @@ import {
 } from "@/testing/fake-routes/create-article-routes";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
+import { sampleTag } from "@/testing/fake-routes/tags/sample-tag";
 import { SAMPLE_IMAGES } from "@/testing/sample-images";
 
 const OPENED_ID = "019c0000-0000-7000-8000-000000000001"; // 作り物の server が、1件目の記事に付ける ID
@@ -163,10 +164,7 @@ export const TagsRefreshFailed: Story = {
     createRoutes: () => {
       const { routes } = createArticleRoutes({
         articles: [DRAFT],
-        tags: ["手記", "写真", "冬"].map((name) => ({
-          id: crypto.randomUUID(),
-          name,
-        })),
+        tags: ["手記", "写真", "冬"].map((name) => sampleTag(name)),
       });
 
       let loads = 0;
@@ -174,10 +172,10 @@ export const TagsRefreshFailed: Story = {
       return {
         ...createImageRoutes(SAMPLE_IMAGES).routes,
         ...routes,
-        "admin/tags/list": () => {
+        "admin/tags/list": (input) => {
           loads += 1;
 
-          return loads > 1 ? failedReply() : routes["admin/tags/list"]();
+          return loads > 1 ? failedReply() : routes["admin/tags/list"](input);
         },
       };
     },

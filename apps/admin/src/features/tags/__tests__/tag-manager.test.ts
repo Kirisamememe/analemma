@@ -8,14 +8,15 @@ import * as tagList from "@/features/tags/tag-list";
 import type { FakeReply } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply } from "@/testing/fake-routes/fake-replies";
+import { sampleTag } from "@/testing/fake-routes/tags/sample-tag";
 import { renderApp } from "@/testing/render-app";
 import { sampleImage } from "@/testing/sample-images";
 
 afterEach(cleanup);
 
-const mountain = { id: crypto.randomUUID(), name: "山" };
-const water = { id: crypto.randomUUID(), name: "水辺" };
-const unused = { id: crypto.randomUUID(), name: "プリント候補" };
+const mountain = sampleTag("山");
+const water = sampleTag("水辺");
+const unused = sampleTag("プリント候補");
 
 const createServer = (pinned: readonly string[] = []) =>
   createImageRoutes({
@@ -312,8 +313,8 @@ test("一覧の読み込みをやり直し、保存に失敗した名前を同�
     path: "/tags",
     routes: {
       ...routes,
-      "admin/tags/list": () =>
-        offline ? failedReply() : routes["admin/tags/list"](),
+      "admin/tags/list": (input) =>
+        offline ? failedReply() : routes["admin/tags/list"](input),
       "admin/tags/create": (input) =>
         cannotSave ? failedReply() : routes["admin/tags/create"](input),
     },

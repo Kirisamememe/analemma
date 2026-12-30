@@ -4,28 +4,31 @@ import {
   applyTagChange,
   tagTransitionName,
 } from "@/features/tags/logic/apply-tag-change";
-import type { Tag } from "@/queries/tags-query";
+import type { TagWithUsage } from "@/features/tags/queries/manage-tags";
 
-const makeTag = (tag: Omit<Tag, "thumbnailUrls">): Tag => ({
+const makeTag = ({
+  images,
+  ...tag
+}: Omit<TagWithUsage, "usage"> & Record<"images", number>): TagWithUsage => ({
   ...tag,
-  thumbnailUrls: [],
+  usage: { images, articles: 1, pageModules: 0 },
 });
 
-const PINNED_A = makeTag({ id: "a", name: "山", pinned: true, imageCount: 2 });
-const PINNED_B = makeTag({ id: "b", name: "海", pinned: true, imageCount: 5 });
+const PINNED_A = makeTag({ id: "a", name: "山", pinned: true, images: 2 });
+const PINNED_B = makeTag({ id: "b", name: "海", pinned: true, images: 5 });
 
 const REGULAR_HIGH = makeTag({
   id: "c",
   name: "街角",
   pinned: false,
-  imageCount: 4,
+  images: 4,
 });
 
 const REGULAR_LOW = makeTag({
   id: "d",
   name: "プリント候補",
   pinned: false,
-  imageCount: 0,
+  images: 0,
 });
 
 const TAGS = [PINNED_A, PINNED_B, REGULAR_HIGH, REGULAR_LOW];
@@ -80,7 +83,7 @@ describe("applyTagChange", () => {
   });
 
   test("外したタグと件数が同じ普通のタグがあれば、取り直した後と同じ ID の順に入れる", () => {
-    const tied = makeTag({ ...PINNED_A, pinned: false, id: "0", name: "空" });
+    const tied = { ...PINNED_A, pinned: false, id: "0", name: "空" };
 
     const next = applyTagChange([PINNED_A, tied], {
       kind: "unpin",

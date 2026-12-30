@@ -20,6 +20,7 @@ import { CLOSED_PREVIEW } from "@/testing/closed-preview";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
+import { createTagRoutes } from "@/testing/fake-routes/create-tag-routes";
 import { failedReply } from "@/testing/fake-routes/fake-replies";
 import { withAppProviders } from "@/testing/hook-wrappers";
 
@@ -185,8 +186,8 @@ test("タグの一覧を取り直せなかったら、候補を出したまま P
   const server = { isDown: false };
 
   const { queryClient } = await setUp({
-    "admin/tags/list": () =>
-      server.isDown ? failedReply() : routes["admin/tags/list"](),
+    "admin/tags/list": (input) =>
+      server.isDown ? failedReply() : routes["admin/tags/list"](input),
   });
 
   queryClient.setDefaultOptions({ queries: { retry: false } });
@@ -208,4 +209,27 @@ test("タグの一覧を取り直せなかったら、候補を出したまま P
   expect(document.activeElement).toBe(
     screen.getByRole("textbox", { name: "タグを検索" }),
   );
+});
+
+test("付けるタグの候補を、記事で多く使う順に出す", async () => {
+  const travel = { id: "019c0000-0000-7000-8000-0000000000a4", name: "旅" };
+
+  const { routes } = createTagRoutes({
+    tags: [DIARY, SEA, WINTER, travel],
+    pinned: [DIARY.id],
+    uses: {
+      images: () => [[WINTER.id], [WINTER.id]],
+      articles: () => [[DIARY.id, SEA.id], [travel.id]],
+    },
+  });
+
+  await setUp({ "admin/tags/list": routes["admin/tags/list"] });
+  await openPicker();
+  await screen.findByRole("button", { name: "旅" });
+
+  expect(
+    screen
+      .getAllByRole("button", { name: /^(?:冬|旅)$/v })
+      .map((choice) => choice.getAttribute("aria-label")),
+  ).toEqual(["旅", "冬"]);
 });

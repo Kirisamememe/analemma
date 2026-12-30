@@ -2,7 +2,7 @@ import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test } from "bun:test";
 
-import { tagsQueryKey } from "@/queries/tags-query";
+import { tagsKey } from "@/queries/tags-query";
 import { wrapFakeRoute } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply } from "@/testing/fake-routes/fake-replies";
@@ -24,8 +24,8 @@ test("画像もタグも枚数も読み込めなかったら、画像の知ら�
     path: "/images",
     routes: {
       ...server.routes,
-      "admin/tags/list": wrapFakeRoute(loadTags, () =>
-        areTagsBroken ? failedReply() : loadTags(),
+      "admin/tags/list": wrapFakeRoute(loadTags, (input) =>
+        areTagsBroken ? failedReply() : loadTags(input),
       ),
     },
   });
@@ -81,7 +81,7 @@ test("画像を待つ間にタグを読み込めなくても、画像が届く�
 
   queryClient.setDefaultOptions({ queries: { retry: false } });
   await waitFor(() => {
-    expect(queryClient.getQueryState(tagsQueryKey())?.status).toBe("error");
+    expect(queryClient.getQueryState(tagsKey("images"))?.status).toBe("error");
   });
   expect(screen.queryByRole("alert")).toBeNull();
 

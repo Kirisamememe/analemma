@@ -1,35 +1,25 @@
 import { expect, test } from "bun:test";
 
-import { formatTagUsage } from "@/features/tags/logic/format-tag-usage";
+import {
+  formatTagUsage,
+  totalUsage,
+} from "@/features/tags/logic/format-tag-usage";
+import { createI18n } from "@/i18n/create-i18n";
 
-test("1件以上の素材の型だけを区切りでつなぎ、すべて0件なら未使用を返す", () => {
-  expect(
-    formatTagUsage({
-      entries: [
-        { label: "記事 3", count: 3 },
-        { label: "画像 5", count: 5 },
-      ],
-      separator: "・",
-      unusedLabel: "未使用",
-    }),
-  ).toBe("記事 3・画像 5");
+const { t } = createI18n("ja");
 
-  expect(
-    formatTagUsage({
-      entries: [
-        { label: "記事 0", count: 0 },
-        { label: "画像 2", count: 2 },
-      ],
-      separator: "・",
-      unusedLabel: "未使用",
-    }),
-  ).toBe("画像 2");
+test("使っているものの件数だけを決まった順でつなぎ、どこにも使っていなければ未使用と出す", () => {
+  expect(formatTagUsage(t, { images: 5, articles: 3, pageModules: 1 })).toBe(
+    "画像 5・記事 3・ページモジュール 1",
+  );
+  expect(formatTagUsage(t, { images: 0, articles: 2, pageModules: 0 })).toBe(
+    "記事 2",
+  );
+  expect(formatTagUsage(t, { images: 0, articles: 0, pageModules: 0 })).toBe(
+    "未使用",
+  );
+});
 
-  expect(
-    formatTagUsage({
-      entries: [{ label: "画像 0", count: 0 }],
-      separator: "・",
-      unusedLabel: "未使用",
-    }),
-  ).toBe("未使用");
+test("素材とページモジュールの件数をすべて足す", () => {
+  expect(totalUsage({ images: 5, articles: 3, pageModules: 1 })).toBe(9);
 });

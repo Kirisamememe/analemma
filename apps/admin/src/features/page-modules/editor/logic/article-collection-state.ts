@@ -3,7 +3,7 @@ import type {
   QueryRetry,
 } from "@/api/server-state/server-state";
 import type { ArticleSummary } from "@/queries/articles-query";
-import type { Tag } from "@/queries/tags-query";
+import type { TagList } from "@/queries/tags-query";
 
 /** 選べる固定タグと、そのタグを付けた公開中の記事。 */
 export type CollectionChoice = {
@@ -71,7 +71,7 @@ type Input = {
   /** 選んであるタグの ID(未選択なら null)。 */
   readonly value: string | null;
   /** タグの一覧。 */
-  readonly tags: ApiQueryResult<Record<"tags", readonly Tag[]>>;
+  readonly tags: ApiQueryResult<TagList>;
   /** 新しい順の記事の一覧。 */
   readonly articles: ApiQueryResult<
     Record<"articles", readonly ArticleSummary[]>

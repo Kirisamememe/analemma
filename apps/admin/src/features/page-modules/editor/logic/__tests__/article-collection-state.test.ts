@@ -14,8 +14,6 @@ const tag = (id: string, pinned: boolean): Tag => ({
   id,
   name: `${id}の名前`,
   pinned,
-  imageCount: 0,
-  thumbnailUrls: [],
 });
 
 type Seed = Pick<ArticleSummary, "id" | "status"> & Record<"tagId", string>;

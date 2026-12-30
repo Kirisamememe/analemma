@@ -10,9 +10,9 @@ import {
   useIsSubmitting,
   useServerError,
 } from "@/components/forms";
+import { useTags } from "@/components/tags/hooks/use-tags";
 import { LISTED_ARTICLES_KEY } from "@/queries/article-list-keys";
 import { loadListedArticles } from "@/queries/articles-query";
-import { loadTags, tagsQueryKey } from "@/queries/tags-query";
 
 /** 記事コレクションの項目に渡す値。 */
 type Props = {
@@ -45,7 +45,7 @@ export const ArticleCollectionField = ({
   const { api } = useAppContext();
   const [now] = useState(() => new Date());
 
-  const tags = useApiQuery({ key: tagsQueryKey(), load: () => loadTags(api) });
+  const tags = useTags("articles");
 
   const articles = useApiQuery({
     key: LISTED_ARTICLES_KEY,

@@ -27,7 +27,7 @@ import {
   useServerErrorStore,
   useUncommittedInputStore,
 } from "@/components/forms";
-import { PAGE_MODULES_QUERY_KEY } from "@/features/page-modules/queries/page-modules-query";
+import { refreshPageModules } from "@/features/page-modules/queries/page-modules-query";
 import { PUBLISHED_VALUES_QUERY_KEY } from "@/features/page-modules/queries/published-values-query";
 import { useTranslate } from "@/i18n/use-translate";
 
@@ -42,7 +42,7 @@ export const useEditorForm = ({
   const t = useTranslate();
   const { api } = useAppContext();
 
-  const { refresh, replace } = useApiCache();
+  const cache = useApiCache();
   const root = useRef<HTMLDivElement>(null);
 
   const [{ initial, base }] = useState(() => {
@@ -90,20 +90,20 @@ export const useEditorForm = ({
           onSaved(result.data);
 
           if (page !== undefined) {
-            await replace(pageModuleQueryKey(page.id), {
+            await cache.replace(pageModuleQueryKey(page.id), {
               _tag: "Succeeded",
               data: result.data,
             } satisfies LoadedPageModule);
           }
         }
 
-        await refresh(PAGE_MODULES_QUERY_KEY);
-        await refresh(PUBLISHED_VALUES_QUERY_KEY); // slug を変えると、記事の載っている一覧も変わる
+        await refreshPageModules(cache);
+        await cache.refresh(PUBLISHED_VALUES_QUERY_KEY); // slug を変えると、記事の載っている一覧も変わる
 
         return;
       }
 
-      void refresh(PAGE_MODULES_QUERY_KEY); // ほかの端末で消されていたときも、一覧を合わせる
+      void refreshPageModules(cache); // ほかの端末で消されていたときも、一覧を合わせる
 
       const refused = refusedSaveErrors(result, t);
 
@@ -115,7 +115,7 @@ export const useEditorForm = ({
       });
     },
     onError: () => {
-      void refresh(PAGE_MODULES_QUERY_KEY); // 保存できてから応答だけが失敗したときも、一覧を合わせる
+      void refreshPageModules(cache); // 保存できてから応答だけが失敗したときも、一覧を合わせる
       toast.show({
         id: failureToastId,
         tone: "danger",

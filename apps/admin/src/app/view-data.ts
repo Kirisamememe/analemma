@@ -7,6 +7,7 @@ import { ARTICLE_LISTS_KEY } from "@/queries/article-list-keys";
 import { IMAGE_LIST_KEYS } from "@/queries/image-list-keys";
 import { IMAGE_QUERY_KEY } from "@/queries/image-query";
 import { IMAGES_QUERY_KEY } from "@/queries/images-query";
+import { TAG_LISTS_KEY } from "@/queries/tags-query";
 
 const KEPT = { gcTime: 15 * 60_000 } as const;
 const LIST = { ...KEPT, meta: { [LIST_META]: true } } as const;
@@ -24,6 +25,7 @@ export const keepViewData = (queryClient: QueryClient) => {
     ARTICLE_LISTS_KEY,
     PAGE_MODULES_QUERY_KEY,
     KINDS_QUERY_KEY,
+    TAG_LISTS_KEY,
   ]) {
     queryClient.setQueryDefaults(key, LIST);
   }

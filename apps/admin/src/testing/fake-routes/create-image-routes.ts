@@ -128,13 +128,24 @@ export const createImageRoutes = (
     .map((seed) => create(seed))
     .toReversed();
 
-  const tagRoutes = createTagRoutes("tags" in library ? library.tags : [], {
-    images: () => images,
-    update: (apply) => {
-      images = images.map((image) => apply(image));
-    },
+  const sortTags = (): void => {
+    images = images.map((image) => ({
+      ...image,
+      tags: tagRoutes.arrange("images", image.tags),
+    }));
+  };
+
+  const tagRoutes = createTagRoutes({
+    tags: [
+      ...("tags" in library ? library.tags : []),
+      ...images.flatMap(({ tags }) => tags),
+    ],
     pinned: "tags" in library ? (library.pinned ?? []) : [],
+    uses: { images: () => images.map(({ tags }) => tags.map(({ id }) => id)) },
+    onChange: sortTags,
   });
+
+  sortTags();
 
   const overrides: ReplyOverrides = {};
 
@@ -177,9 +188,29 @@ export const createImageRoutes = (
         : { output: replaceImage(change(image)) };
     };
 
+  const changeTag =
+    (adding: boolean) =>
+    ({ id, tagId }: FakeInput<"admin/images/addTag">) => {
+      const image = findImage(id);
+      const tag = tagRoutes.get(tagId);
+
+      if (image === undefined || tag === undefined) {
+        return { error: "NOT_FOUND" } as const;
+      }
+
+      const others = image.tags.filter((assigned) => assigned.id !== tagId);
+
+      replaceImage({ ...image, tags: adding ? [...others, tag] : others });
+      sortTags();
+
+      return { output: undefined };
+    };
+
   return {
     routes: {
       ...tagRoutes.routes,
+      "admin/images/addTag": changeTag(true),
+      "admin/images/removeTag": changeTag(false),
       "admin/session/get": handle("admin/session/get", () => ({
         output: { expiresAt: SESSION_EXPIRES_AT },
       })),
@@ -258,7 +289,7 @@ export const createImageRoutes = (
         }
 
         images = images.filter((other) => other.id !== image.id);
-        tagRoutes.sync(); // 件数が変わると、ほかの画像のタグの並びも変わる
+        sortTags(); // 件数が変わると、ほかの画像のタグの並びも変わる
 
         return { output: undefined };
       }),

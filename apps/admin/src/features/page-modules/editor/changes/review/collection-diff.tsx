@@ -2,10 +2,8 @@ import type { ReactNode } from "react";
 
 import { TextDiff } from "@analemma/ui/patterns/diff";
 
-import { useAppContext } from "@/api/app-context";
-import { useApiQuery } from "@/api/server-state/server-state";
+import { useTags } from "@/components/tags/hooks/use-tags";
 import { useTranslate } from "@/i18n/use-translate";
-import { loadTags, tagsQueryKey } from "@/queries/tags-query";
 
 /** 記事コレクションの違いに渡す値。 */
 type Props = {
@@ -17,9 +15,8 @@ type Props = {
 
 /** 選んだ固定タグを、名前で比べて見せる。 */
 export const CollectionDiff = ({ before, after }: Props): ReactNode => {
-  const { api } = useAppContext();
   const t = useTranslate();
-  const tags = useApiQuery({ key: tagsQueryKey(), load: () => loadTags(api) });
+  const tags = useTags("articles");
 
   const nameOf = (id: string | null): string => {
     if (id === null) return "";

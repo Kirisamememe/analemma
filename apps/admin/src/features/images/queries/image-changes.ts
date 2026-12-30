@@ -2,7 +2,7 @@ import type { ApiCache } from "@/api/server-state/api-cache";
 import { ARTICLE_LISTS_KEY } from "@/queries/article-list-keys";
 import { IMAGE_COUNTS_KEY } from "@/queries/image-counts-query";
 import { IMAGES_QUERY_KEY, updateImagePage } from "@/queries/images-query";
-import { tagsQueryKey } from "@/queries/tags-query";
+import { TAG_LISTS_KEY } from "@/queries/tags-query";
 
 /** 無くなった画像を一覧から外し、枚数・タグと、カバーを出す記事の一覧に反映する。 */
 export const removeImageFromLists = async (
@@ -12,7 +12,7 @@ export const removeImageFromLists = async (
   await Promise.all([
     updatePages({ prefix: IMAGES_QUERY_KEY }, updateImagePage(id)),
     refresh(IMAGE_COUNTS_KEY),
-    refresh(tagsQueryKey(), "active"),
+    refresh(TAG_LISTS_KEY, "active"),
     refresh(ARTICLE_LISTS_KEY),
   ]);
 };
@@ -22,7 +22,7 @@ export const refreshImageTags = async ({
   refresh,
 }: Pick<ApiCache, "refresh">): Promise<void> => {
   await Promise.all([
-    refresh(tagsQueryKey(), "active"),
+    refresh(TAG_LISTS_KEY, "active"),
     refresh(["admin", "images"], "active"),
     refresh(IMAGE_COUNTS_KEY),
   ]);

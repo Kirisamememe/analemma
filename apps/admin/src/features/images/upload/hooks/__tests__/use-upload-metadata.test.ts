@@ -9,6 +9,7 @@ import { imageQueryKey } from "@/queries/image-query";
 import { IMAGES_QUERY_KEY } from "@/queries/images-query";
 import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
+import { sampleTag } from "@/testing/fake-routes/tags/sample-tag";
 import { withAppProviders } from "@/testing/hook-wrappers";
 
 afterEach(cleanup);
@@ -195,9 +196,9 @@ test("追加できた画像の変更を保存し、途中で失敗したら入�
 });
 
 test("タグの保存中に応答を受け取れなくても、入力を直して完了すると変更したタグだけをそろえる", async () => {
-  const first = { id: crypto.randomUUID(), name: "森" };
-  const second = { id: crypto.randomUUID(), name: "川" };
-  const other = { id: crypto.randomUUID(), name: "他の画面で付けたタグ" };
+  const first = sampleTag("森");
+  const second = sampleTag("川");
+  const other = sampleTag("他の画面で付けたタグ");
 
   const server = createImageRoutes({
     tags: [first, second, other],

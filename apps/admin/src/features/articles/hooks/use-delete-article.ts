@@ -14,6 +14,7 @@ import {
   ALL_ARTICLES_KEY,
   ARTICLE_LISTS_KEY,
 } from "@/queries/article-list-keys";
+import { TAG_LISTS_KEY } from "@/queries/tags-query";
 
 /** 削除してよいか確かめる、記事か下書き。 */
 export type ArticleDeletion = {
@@ -49,6 +50,8 @@ export const useDeleteArticle = ({ deletion, isOpen, onClose }: Options) => {
       void localDatabase.table(ARTICLE_BACKUPS).remove(id); // 消せなくても知らせない。消した記事の書きかけを読む画面は無い
       onClose();
 
+      void cache.refresh(TAG_LISTS_KEY); // 記事に付いていたタグの件数が減る
+
       if (_tag === "NotFound") {
         await cache.refresh(ARTICLE_LISTS_KEY);
         toast.show({
@@ -71,6 +74,7 @@ export const useDeleteArticle = ({ deletion, isOpen, onClose }: Options) => {
     },
     onError: () => {
       void cache.refresh(ARTICLE_LISTS_KEY); // 削除できてから応答だけが失敗したときも、一覧を合わせる
+      void cache.refresh(TAG_LISTS_KEY);
       toast.show({
         id: failureToastId,
         tone: "danger",

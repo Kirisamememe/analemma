@@ -21,6 +21,7 @@ import { ImageUploads } from "@/features/images/upload/image-uploads";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
+import { sampleTag } from "@/testing/fake-routes/tags/sample-tag";
 import { withAppProviders } from "@/testing/hook-wrappers";
 
 afterEach(cleanup);
@@ -232,7 +233,7 @@ test("変換の結果を取り直している間は、Dialog もカルーセル�
 }, 10_000);
 
 test("画像追加でタグを付け外ししても他のカプセルと入力欄、カルーセルを保つ", async () => {
-  const tags = ["森", "海"].map((name) => ({ id: crypto.randomUUID(), name }));
+  const tags = ["森", "海"].map((name) => sampleTag(name));
   const server = createImageRoutes({ tags, images: [] });
   const app = createTestApp({ path: "/images", routes: server.routes });
   await app.router.load();

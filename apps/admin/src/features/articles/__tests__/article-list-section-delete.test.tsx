@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 import { ArticleListSection } from "../article-list-section";
 import * as rows from "../ui/row/article-row";
 
+import { tagsKey } from "@/queries/tags-query";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
@@ -21,6 +22,8 @@ import { withAppProviders } from "@/testing/hook-wrappers";
 afterEach(cleanup);
 
 const NOTES = { id: "019c0000-0000-7000-8000-0000000000a1", name: "手記" };
+const SKY = { id: "019c0000-0000-7000-8000-0000000000a2", name: "空" };
+const SEA = { id: "019c0000-0000-7000-8000-0000000000a3", name: "海" };
 
 const hrefOf = (id: string) => `/articles/${id}`;
 const noop = () => undefined;
@@ -38,6 +41,7 @@ const createServer = () =>
         title: "書きかけの案",
         datetime: "2026-11-01T12:00:00Z",
         status: "unpublished",
+        tags: [SEA],
       },
       {
         title: "春の川",
@@ -47,6 +51,7 @@ const createServer = () =>
       { title: "朝の散歩", datetime: "2026-10-01T12:00:00Z" },
     ],
     pinned: [NOTES.id],
+    tags: [SKY],
   });
 
 const List = (): ReactNode => (
@@ -57,7 +62,11 @@ const setUp = async (routes: FakeRoutes) => {
   const app = createTestApp({ path: "/", routes });
   await app.router.load();
 
-  return { calls: app.calls, wrapper: withAppProviders(app) };
+  return {
+    calls: app.calls,
+    queryClient: app.queryClient,
+    wrapper: withAppProviders(app),
+  };
 };
 
 const confirmDelete = async (title: string) => {
@@ -142,12 +151,12 @@ describe("記事の一覧での削除", () => {
     expect(screen.getByRole("link", { name: "冬至の夜" })).toBeDefined();
   });
 
-  test("1行の削除を確かめている間も、送っている間も、行を外した後も、ほかの行を再レンダリングしない", async () => {
+  test("1行の削除を確かめている間も、送っている間も、行を外してタグの並びが変わった後も、ほかの行を再レンダリングしない", async () => {
     using row = spyOn(rows.ArticleRow, "type");
     const { routes } = createServer();
     const sent = Promise.withResolvers<undefined>();
 
-    const { wrapper } = await setUp({
+    const { queryClient, wrapper } = await setUp({
       ...routes,
       "admin/articles/delete": async (input) => {
         await sent.promise;
@@ -164,6 +173,9 @@ describe("記事の一覧での削除", () => {
         .length;
 
     const calls = others();
+    const tags = queryClient.getQueryData(tagsKey("articles"));
+
+    expect(tags).toBeDefined();
 
     await confirmDelete("書きかけの案");
     await within(screen.getByRole("dialog")).findByRole("progressbar", {
@@ -176,6 +188,9 @@ describe("記事の一覧での削除", () => {
     await screen.findByText("「書きかけの案」を削除しました。");
 
     expect(screen.queryByRole("link", { name: "書きかけの案" })).toBeNull();
+    await waitFor(() => {
+      expect(queryClient.getQueryData(tagsKey("articles"))).not.toEqual(tags);
+    });
     expect(others()).toBe(calls);
   });
 
