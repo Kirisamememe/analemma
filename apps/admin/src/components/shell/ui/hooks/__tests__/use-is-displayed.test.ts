@@ -60,6 +60,20 @@ describe("useIsDisplayed", () => {
     expect(result.current.isDisplayed).toBe(false);
   });
 
+  test("付けた時点で大きさを持っていれば、知らせを待たずに、描かれていると読む", () => {
+    Object.assign(globalThis, { ResizeObserver: FakeResizeObserver });
+
+    const { result } = renderHook(() => useIsDisplayed());
+    const probe = document.createElement("span");
+
+    probe.getBoundingClientRect = () => new DOMRect(0, 0, 1, 1);
+    act(() => {
+      result.current.attach(probe);
+    });
+
+    expect(result.current.isDisplayed).toBe(true);
+  });
+
   test("要素から外すと、見るのをやめる", () => {
     Object.assign(globalThis, { ResizeObserver: FakeResizeObserver });
 
