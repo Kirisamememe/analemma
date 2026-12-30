@@ -29,8 +29,8 @@ export const ADMIN_ONLY_CLASSES = [
   "json-mark",
   "article-editor-colors",
   "article-source-editor",
-  "article-wysiwyg-beside-source",
-  "article-source-wrap-toggle",
+  "article-wysiwyg-editor",
+  "max-w-article-toolbar",
 ] as const;
 
 /** モバイルファースト違反の `max-*`・`@max-*` を止める制限。 */

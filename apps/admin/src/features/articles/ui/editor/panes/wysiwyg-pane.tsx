@@ -1,5 +1,7 @@
 import type { ReactNode, Ref } from "react";
 
+import { merge } from "@analemma/ui/merge";
+
 import { EditorSlot } from "./editor-slot";
 
 /** WYSIWYG エディタの面に渡す値。 */
@@ -20,11 +22,10 @@ export const WysiwygPane = ({
 }: Props): ReactNode => (
   <section
     aria-label={label}
-    className={
-      isSourceOpen
-        ? "invisible relative min-h-0 overflow-clip @sm:visible @sm:edge-l @sm:article-wysiwyg-beside-source"
-        : "relative min-h-0 overflow-clip"
-    }
+    className={merge(
+      "relative min-h-0 overflow-clip article-wysiwyg-editor",
+      isSourceOpen && "invisible @sm:visible @sm:edge-l",
+    )}
   >
     <EditorSlot ref={editorRef} />
   </section>

@@ -122,7 +122,15 @@ const setUp = async ({ routes = createRoutes(), id }: SetUpOptions = {}) => {
 
 /** 本文のエディタを置く面(開いていなければ null)。 */
 const queryBodyEditor = () =>
+  screen.queryByRole("region", { name: "WYSIWYG エディタ" });
+
+/** 見えているソースエディタの面(閉じていれば null)。 */
+const querySourcePane = () =>
   screen.queryByRole("region", { name: "ソースエディタ" });
+
+/** ソースの折り返しの切り替え(出していなければ null)。 */
+const queryWrap = () =>
+  screen.queryByRole("button", { name: "ソースを折り返す" });
 
 /** 画面が作った編集の作業で、5秒を待たずに保存する関数を作る。 */
 const watchSession = () => {
@@ -258,7 +266,7 @@ describe("EditArticleSection", () => {
     expect(queryBodyEditor()).toBeNull();
   });
 
-  test("ソースエディタを出し入れしても、エディタを開き直さない", async () => {
+  test("ソースエディタは閉じて始め、出し入れしても、エディタを開き直さない", async () => {
     const user = userEvent.setup();
     await setUp();
 
@@ -266,14 +274,34 @@ describe("EditArticleSection", () => {
 
     const toggle = screen.getByRole("button", { name: "ソース" });
 
-    await user.click(toggle);
-    await waitFor(() => {
-      expect(toggle.getAttribute("aria-pressed")).toBe("false");
-    });
-    await user.click(toggle);
+    expect(querySourcePane()).toBeNull();
 
+    await user.click(toggle);
     expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    expect(querySourcePane()).not.toBeNull();
+
+    await user.click(toggle);
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    expect(querySourcePane()).toBeNull();
     expect((await findBodyEditor()).field).toBe(editor.field);
+  });
+
+  test("ソースの折り返しの切り替えは、ソースエディタを開いている間だけ出し、開き直しても選んだ状態を保つ", async () => {
+    const user = userEvent.setup();
+    await setUp();
+    await findBodyEditor();
+
+    const source = screen.getByRole("button", { name: "ソース" });
+
+    expect(queryWrap()).toBeNull();
+
+    await user.click(source);
+    await user.click(screen.getByRole("button", { name: "ソースを折り返す" }));
+    await user.click(source);
+    expect(queryWrap()).toBeNull();
+
+    await user.click(source);
+    expect(queryWrap()?.getAttribute("aria-pressed")).toBe("false");
   });
 
   test("記事情報のシートを開け閉めしても、エディタを開き直さず、取り消せるままにする", async () => {
@@ -418,6 +446,7 @@ describe("EditArticleSection", () => {
 
     const editor = await findBodyEditor();
 
+    await userEvent.click(screen.getByRole("button", { name: "ソース" })); // 折り返しの切り替えも数える
     await userEvent.click(screen.getByRole("button", { name: "記事情報" }));
 
     const others = () => views.counts(["status", "length", "history"]);
@@ -442,6 +471,7 @@ describe("EditArticleSection", () => {
 
     const editor = await findBodyEditor();
 
+    await userEvent.click(screen.getByRole("button", { name: "ソース" })); // 折り返しの切り替えも数える
     await userEvent.click(screen.getByRole("button", { name: "記事情報" }));
 
     const others = () => views.counts(["length", "history"]);

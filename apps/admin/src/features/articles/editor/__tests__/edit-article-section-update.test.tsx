@@ -88,7 +88,7 @@ const setUp = async (seeds: readonly FakeArticleSeed[]) => {
   };
 };
 
-/** 広い幅で記事情報の欄を開き、編集の画面の部品が描かれた回数を数える。 */
+/** 記事情報の欄が開く広い幅で、編集の画面の部品が描かれた回数を数える。 */
 const watch = async (seeds: readonly FakeArticleSeed[]) => {
   const cleanups = new DisposableStack();
 
@@ -108,10 +108,7 @@ const watch = async (seeds: readonly FakeArticleSeed[]) => {
   const buttons = cleanups.use(spyOn(updateButtons, "ArticleUpdateButton"));
   const screenUnderTest = await setUp(seeds);
 
-  await screenUnderTest.user.click(
-    screen.getByRole("button", { name: "記事情報" }),
-  );
-
+  screen.getByRole("complementary", { name: "記事情報" }); // 広い幅では、開いた状態で始まる
   expect(displayed).toHaveBeenCalled();
 
   return {

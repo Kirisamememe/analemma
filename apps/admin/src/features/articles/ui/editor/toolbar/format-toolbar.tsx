@@ -17,9 +17,9 @@ type Props = {
   groups: readonly FormatToolGroup[];
 };
 
-/** 書式のボタンを、まとまりごとに縦の線で区切って1行に並べる。 */
+/** 書式のボタンを、まとまりごとに縦の線で区切り、段の幅いっぱいに1行で並べる。 */
 export const FormatToolbar = ({ groups }: Props): ReactNode => (
-  <HStack className="w-max" gap={0} wrap={false}>
+  <HStack className="w-max min-w-full" gap={0} justify="between" wrap={false}>
     {groups.map(({ key, tools }, index) => (
       <Fragment key={key}>
         {index > 0 && (

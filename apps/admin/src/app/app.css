@@ -82,30 +82,25 @@
   color: light-dark(oklch(0.72 0.012 274), oklch(0.5 0.012 274));
 }
 
-/* ソースエディタを本文より一段沈め、上に折り返しの切り替えを置く余白を空ける */
+/* ソースエディタを本文より一段沈め、1行目の中心を、WYSIWYG エディタの H1 の中心にそろえる */
 @utility article-source-editor {
-  --markdown-background: var(--color-surface-muted);
+  --markdown-background: var(--color-surface-inset);
   --markdown-ink: color-mix(
     in oklab,
     var(--color-fg-muted) 70%,
     var(--color-fg)
   );
   --mde-caret: var(--color-fg);
-  --mde-padding-top: --spacing(14);
-  --mde-source-anchor: --article-source;
-}
-
-/* 折り返しの切り替えを、ソースの1行目の上の右に置き、本文と一緒にスクロールさせる */
-@utility article-source-wrap-toggle {
-  position: absolute;
-  position-anchor: --article-source;
-  inset-inline-end: --spacing(5);
-  top: calc(anchor(top, 0px) + --spacing(3));
-}
-
-/* 2つを並べたとき、WYSIWYG エディタの1行目の中心を、ソースの1行目の中心にそろえる */
-@utility article-wysiwyg-beside-source {
   --mde-padding-top: --spacing(12);
+}
+
+@utility article-wysiwyg-editor {
+  --mde-padding-top: --spacing(10);
+}
+
+/* 本文の一番広い幅(40rem)に、両端のボタンの中の余白(8px ずつ)と段の余白(4px ずつ)を足し、アイコンの端を本文の端にそろえる */
+@utility max-w-article-toolbar {
+  max-width: calc(40rem + --spacing(6));
 }
 
 @layer base {
