@@ -30,7 +30,7 @@ describe("useTranslate", () => {
 
     expect(result.current).toEqual([
       "ページが見つかりません",
-      "「MacBook」を削除しますか?",
+      "「MacBook」を削除しますか？",
     ]);
   });
 

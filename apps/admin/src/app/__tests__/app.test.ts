@@ -28,7 +28,7 @@ describe("App", () => {
     await act(async () => i18n.changeLanguage("zh-Hans"));
 
     expect(screen.getByRole("heading", { name: "找不到页面" })).toBeDefined();
-    expect(screen.getByText("/missing 处没有页面。")).toBeDefined();
+    expect(screen.getByText("/missing 对应的页面不存在")).toBeDefined();
   });
 
   test("言語を切り替えると、React Aria Components が出す文言も、その言語にする", async () => {

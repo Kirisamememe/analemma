@@ -16,7 +16,7 @@ import { renderApp } from "@/testing/render-app";
 
 afterEach(cleanup);
 
-const INFO = "ページモジュールの情報";
+const INFO = "ページモジュール情報";
 
 const openPopover = async () => {
   await userEvent.click(await screen.findByRole("button", { name: INFO }));

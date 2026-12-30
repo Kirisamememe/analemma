@@ -10,7 +10,7 @@ const meta = {
   args: {
     icon: "file-text",
     title: "ページモジュールはまだありません",
-    description: "作ったページモジュールは、ここに並びます。",
+    description: "作成したページモジュールは、ここに表示されます",
   },
   parameters: { stage: "fill" },
 } satisfies Meta<typeof EmptyState>;

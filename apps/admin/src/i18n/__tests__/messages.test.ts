@@ -1,18 +1,20 @@
 import { describe, expect, test } from "bun:test";
 
-import { endsWithGuidePeriod } from "../../../test-setup/field-guide";
-
 import { LOCALES } from "@/i18n/locales";
 import { en } from "@/i18n/messages/en";
 import { RESOURCES } from "@/i18n/resources";
 
 const PLACEHOLDER = /\{\{(?<name>[A-Za-z][A-Za-z0-9]*)\}\}/gv;
+const SENTENCE_END = /[。！？]/gv;
 const BRACE = /[\{\}]/v;
 
 const placeholdersOf = (message: string): string[] =>
   [...message.matchAll(PLACEHOLDER)]
     .map(({ groups }) => groups?.["name"] ?? "")
     .toSorted();
+
+/** 管理者が書く文章の例なので、1文でも句点を付ける訳のキー。 */
+const SAMPLE_SENTENCES = new Set(["imageDetail.descriptionPlaceholder"]);
 
 const english = Object.entries(en);
 
@@ -39,11 +41,13 @@ describe.each(LOCALES)("%s の訳", (locale) => {
     ).toEqual([]);
   });
 
-  test("CJK の入力ガイドの末尾に句点を付けない", () => {
+  test("句点を、2文以上の訳にだけ使い、最後の文にも付ける", () => {
     expect(
       [...translation].filter(
         ([key, message]) =>
-          key.includes(".guide.") && endsWithGuidePeriod(locale, message),
+          !SAMPLE_SENTENCES.has(key) &&
+          message.includes("。") &&
+          !(message.endsWith("。") && message.split(SENTENCE_END).length > 2),
       ),
     ).toEqual([]);
   });

@@ -43,7 +43,7 @@ describe("AddPasskeyDialog", () => {
 
     expect(await screen.findByText("iPhone")).toBeDefined();
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "パスキーを追加しました。",
+      "パスキーを追加しました",
     );
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(calls).toContain("admin/session/reauthenticationOptions");
@@ -64,7 +64,7 @@ describe("AddPasskeyDialog", () => {
     await openAndSubmit("iPhone");
 
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "本人確認ができませんでした。",
+      "本人確認ができませんでした",
     );
     expect(screen.getByRole("dialog")).toBeDefined();
     expect(server.passkeys()).toHaveLength(1);
@@ -117,7 +117,7 @@ describe("AddPasskeyDialog", () => {
     await waitFor(() => {
       expect(
         screen.getAllByRole("alert").map((toast) => toast.textContent),
-      ).toEqual(["パスキーを追加しました。"]);
+      ).toEqual(["パスキーを追加しました"]);
     });
   });
 

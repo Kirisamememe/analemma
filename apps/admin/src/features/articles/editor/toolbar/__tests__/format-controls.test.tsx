@@ -280,7 +280,7 @@ describe("FormatControls", () => {
     await user.click(screen.getByRole("button", { name: "リンク" }));
     await user.click(await screen.findByRole("button", { name: "挿入" }));
 
-    expect(await screen.findByText("URL を入力してください。")).toBeDefined();
+    expect(await screen.findByText("URL を入力してください")).toBeDefined();
     expect(calls).toEqual([]);
     expect(screen.getByRole("dialog", { name: "リンク" })).toBeDefined();
   });

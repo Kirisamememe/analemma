@@ -13,7 +13,7 @@ const meta = {
     name: "published",
     label: "公開日",
     description: "記事に表示する日付です",
-    incompleteMessage: "年・月・日を入力してください。",
+    incompleteMessage: "年・月・日を入力してください",
   },
 } satisfies Meta<typeof DateField>;
 

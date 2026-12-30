@@ -98,7 +98,7 @@ test("保存した変更が一覧に届くまでは、変更の前の一覧を�
   server.replyNext("admin/pageModules/list", () => held.promise);
   await pressFirst("保存");
   await confirmSave();
-  await screen.findByText("ページモジュールを更新しました。");
+  await screen.findByText("ページモジュールを更新しました");
   await userEvent.keyboard("{Escape}");
   await userEvent.click(
     screen.getByRole("link", { name: "ページモジュールの一覧" }),
@@ -151,7 +151,7 @@ test("見つからなかった種類を選び直すと、定義を取り直す",
   const { server, calls } = await setup();
   server.replyNext("admin/kinds/get", () => ({ error: "NOT_FOUND" }));
   await userEvent.click(await openPicker());
-  await screen.findByText("この種類はもうありません。");
+  await screen.findByText("この種類はもうありません");
   await userEvent.click(button("種類を選び直す"));
   await userEvent.click(await findButton(kind.label));
   await findTitle();

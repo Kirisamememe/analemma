@@ -173,7 +173,7 @@ describe("field.* の部品が訳から渡す文言", () => {
     await user.keyboard("{Backspace}");
     await user.click(screen.getByRole("button", { name: "次へ" }));
 
-    expect(screen.getByText("年・月・日を入力してください。")).toBeDefined();
+    expect(screen.getByText("年・月・日を入力してください")).toBeDefined();
   });
 
   test("DateTimeField は、日時が未完のまま離れると、訳の知らせを出す", async () => {
@@ -187,7 +187,7 @@ describe("field.* の部品が訳から渡す文言", () => {
     await user.click(screen.getByRole("button", { name: "次へ" }));
 
     expect(
-      screen.getByText("年・月・日・時・分を入力してください。"),
+      screen.getByText("年・月・日・時・分を入力してください"),
     ).toBeDefined();
   });
 });

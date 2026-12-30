@@ -64,7 +64,7 @@ test("読み込んだ範囲に該当する画像が無くても、応答が届�
   const user = userEvent.setup();
   await screen.findByRole("button", { name: "さらに読み込む" });
   await user.click(screen.getByRole("button", { name: tag.name }));
-  await screen.findByText("画像を読み込んでいます。");
+  await screen.findByText("画像を読み込んでいます");
   expect(
     screen.getByRole("button", { name: tag.name, pressed: true }),
   ).toBeDefined();

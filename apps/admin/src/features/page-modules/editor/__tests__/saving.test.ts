@@ -132,7 +132,7 @@ test("保存中はフォームの入力とボタンを止め、成功を Toast �
   ).toHaveLength(1);
 
   pending.resolve(undefined);
-  await screen.findByText("ページモジュールを更新しました。");
+  await screen.findByText("ページモジュールを更新しました");
   await waitFor(() => {
     expect(title.readOnly).toBe(false);
   });
@@ -198,7 +198,7 @@ test("保存中に履歴で種類を選ぶ画面に移ったら、前の応答�
   await userEvent.click(await button("変更を破棄"));
   const choice = await button(kind.label);
   pending.resolve(undefined);
-  await screen.findByText("ページモジュールを作成しました。");
+  await screen.findByText("ページモジュールを作成しました");
   await userEvent.click(choice);
   expect(await screen.findByRole("textbox", { name: "slug" })).toBeDefined();
   expect(history.location.pathname).toBe("/page-modules/new");
@@ -216,7 +216,7 @@ test("作成できたら編集の画面へ移り、作成の Toast を出した�
   const toast = screen.getByRole("alertdialog");
 
   expect(
-    within(toast).getByText("ページモジュールを作成しました。"),
+    within(toast).getByText("ページモジュールを作成しました"),
   ).toBeDefined();
   expect((await titleInput()).readOnly).toBe(false);
 });

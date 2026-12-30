@@ -87,12 +87,12 @@ test("Dialog の開閉とタグ名入力では一覧・各セクション・行�
   await user.type(input, "新しいタグ");
   await user.click(button("キャンセル"));
 
-  await user.click(button("街角の名前を変更"));
+  await user.click(button("「街角」の名前を変更"));
   const renameInput = screen.getByRole("textbox", { name: /タグ名/v });
   await user.type(renameInput, "2");
   await user.click(button("キャンセル"));
 
-  await user.click(button("プリント候補を削除"));
+  await user.click(button("「プリント候補」を削除"));
   await user.click(button("キャンセル"));
 
   expect(sections.counts()).toEqual({
@@ -117,9 +117,9 @@ test("普通のタグの追加・改名・削除では固定タグ欄と変わ�
   const untouchedControls = () =>
     controls.mock.calls.filter(
       ([props]) =>
-        props["aria-label"] === "山の名前を変更" ||
-        props["aria-label"] === "水辺の名前を変更" ||
-        props["aria-label"] === "街角の名前を変更",
+        props["aria-label"] === "「山」の名前を変更" ||
+        props["aria-label"] === "「水辺」の名前を変更" ||
+        props["aria-label"] === "「街角」の名前を変更",
     ).length;
 
   const untouchedPinButtons = () =>
@@ -143,18 +143,18 @@ test("普通のタグの追加・改名・削除では固定タグ欄と変わ�
   await user.click(button("タグを追加"));
   await user.type(screen.getByRole("textbox", { name: /タグ名/v }), "海");
   await user.click(button("保存"));
-  await screen.findByText("「海」を追加しました。");
+  await screen.findByText("「海」を追加しました");
 
-  await user.click(button("海の名前を変更"));
+  await user.click(button("「海」の名前を変更"));
   const rename = screen.getByRole("textbox", { name: /タグ名/v });
   await user.clear(rename);
   await user.type(rename, "大海");
   await user.click(button("保存"));
-  await screen.findByText("「大海」に名前を変更しました。");
+  await screen.findByText("「大海」に名前を変更しました");
 
-  await user.click(button("大海を削除"));
-  await user.click(button("削除する"));
-  await screen.findByText("「大海」を削除しました。");
+  await user.click(button("「大海」を削除"));
+  await user.click(button("削除"));
+  await screen.findByText("「大海」を削除しました");
 
   expect(sections.counts().pinned).toBe(before.pinned);
   expect(reorderable.mock.calls.length).toBe(before.reorderable);
@@ -174,9 +174,9 @@ test("固定タグの改名では普通のタグ欄と変わらない固定タ�
   const untouchedControls = () =>
     controls.mock.calls.filter(
       ([props]) =>
-        props["aria-label"] === "水辺の名前を変更" ||
-        props["aria-label"] === "街角の名前を変更" ||
-        props["aria-label"] === "プリント候補の名前を変更",
+        props["aria-label"] === "「水辺」の名前を変更" ||
+        props["aria-label"] === "「街角」の名前を変更" ||
+        props["aria-label"] === "「プリント候補」の名前を変更",
     ).length;
 
   const untouchedPinButtons = () =>
@@ -193,12 +193,12 @@ test("固定タグの改名では普通のタグ欄と変わらない固定タ�
     pinButtons: untouchedPinButtons(),
   };
 
-  await user.click(button("山の名前を変更"));
+  await user.click(button("「山」の名前を変更"));
   const rename = screen.getByRole("textbox", { name: /タグ名/v });
   await user.clear(rename);
   await user.type(rename, "山並み");
   await user.click(button("保存"));
-  await screen.findByText("「山並み」に名前を変更しました。");
+  await screen.findByText("「山並み」に名前を変更しました");
 
   expect(sections.counts().regular).toBe(before.regular);
   expect(untouchedControls()).toBe(before.controls);
@@ -230,11 +230,11 @@ test("固定タグの並べ替えでは普通のタグ欄と各行の本体・�
   const nonPinControls = () =>
     controls.mock.calls.filter(
       ([props]) =>
-        props["aria-label"] === "山の名前を変更" ||
-        props["aria-label"] === "水辺の名前を変更" ||
-        props["aria-label"] === "街角の名前を変更" ||
-        props["aria-label"] === "プリント候補の名前を変更" ||
-        props["aria-label"] === "プリント候補を削除",
+        props["aria-label"] === "「山」の名前を変更" ||
+        props["aria-label"] === "「水辺」の名前を変更" ||
+        props["aria-label"] === "「街角」の名前を変更" ||
+        props["aria-label"] === "「プリント候補」の名前を変更" ||
+        props["aria-label"] === "「プリント候補」を削除",
     ).length;
 
   const before = {
@@ -251,7 +251,7 @@ test("固定タグの並べ替えでは普通のタグ欄と各行の本体・�
       within(screen.getByRole("grid", { name: "固定タグ" }))
         .getAllByRole("row")
         .map((row) => row.textContent),
-    ).toEqual(["水辺画像 1外す", "山画像 1外す"]);
+    ).toEqual(["水辺画像 1解除", "山画像 1解除"]);
   });
 
   await act(async () => {
@@ -260,7 +260,7 @@ test("固定タグの並べ替えでは普通のタグ欄と各行の本体・�
   });
 
   await waitFor(() => {
-    expect(button("街角を固定").hasAttribute("disabled")).toBe(false);
+    expect(button("「街角」を固定").hasAttribute("disabled")).toBe(false);
   });
 
   expect(sections.counts().regular).toBe(before.regular);
@@ -298,17 +298,17 @@ test("タグの固定と解除の送信から完了まで、移動しない行�
   const untouchedNonPinControls = () =>
     controls.mock.calls.filter(
       ([props]) =>
-        props["aria-label"] === "山の名前を変更" ||
-        props["aria-label"] === "水辺の名前を変更" ||
-        props["aria-label"] === "プリント候補の名前を変更" ||
-        props["aria-label"] === "プリント候補を削除",
+        props["aria-label"] === "「山」の名前を変更" ||
+        props["aria-label"] === "「水辺」の名前を変更" ||
+        props["aria-label"] === "「プリント候補」の名前を変更" ||
+        props["aria-label"] === "「プリント候補」を削除",
     ).length;
 
   const beforeControls = untouchedNonPinControls();
   const beforeRows = rows.mock.calls.length;
 
-  await user.click(button("街角を固定"));
-  expect(button("街角の固定を外す 固定中")).toBeDefined();
+  await user.click(button("「街角」を固定"));
+  expect(button("「街角」の固定を解除 固定しています")).toBeDefined();
 
   await act(async () => {
     heldPin.resolve({ output: undefined });
@@ -316,12 +316,12 @@ test("タグの固定と解除の送信から完了まで、移動しない行�
   });
   await waitFor(() => {
     expect(screen.getByRole("status").textContent).toBe(
-      "「街角」を固定しました。",
+      "「街角」を固定しました",
     );
   });
 
-  await user.click(button("街角の固定を外す"));
-  expect(button("街角の固定を外す 解除中")).toBeDefined();
+  await user.click(button("「街角」の固定を解除"));
+  expect(button("「街角」の固定を解除 固定を解除しています")).toBeDefined();
 
   await act(async () => {
     heldUnpin.resolve({ output: undefined });
@@ -329,7 +329,7 @@ test("タグの固定と解除の送信から完了まで、移動しない行�
   });
   await waitFor(() => {
     expect(screen.getByRole("status").textContent).toBe(
-      "「街角」の固定を外しました。",
+      "「街角」の固定を解除しました",
     );
   });
 

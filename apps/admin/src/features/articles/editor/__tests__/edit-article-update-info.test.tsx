@@ -65,7 +65,7 @@ const setUp = async () => {
       !screen.getByRole("button", { name: "更新" }).hasAttribute("disabled"),
     update: async () => {
       await userEvent.click(screen.getByRole("button", { name: "更新" }));
-      await screen.findByText("記事を更新しました。");
+      await screen.findByText("記事を更新しました");
     },
   };
 };
@@ -94,7 +94,7 @@ test("タグの付け外しだけでは「更新」を押せるようにせず�
   const { editor, load, canUpdate, update } = await setUp();
 
   await userEvent.click(
-    await screen.findByRole("button", { name: "手記を記事から外す" }),
+    await screen.findByRole("button", { name: "「手記」を記事から外す" }),
   );
   await waitFor(async () => {
     expect((await load()).tags).toEqual([]);

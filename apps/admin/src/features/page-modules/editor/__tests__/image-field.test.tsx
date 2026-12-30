@@ -140,7 +140,7 @@ test.each(["group の未入力", "必須の誤り", "repeat の画像"])(
       </Profiler>
     ));
     edit();
-    await screen.findByText("画像がありません");
+    await screen.findByText("削除された画像です");
     await screen.findByText("港の灯り");
 
     const target = scenario === "repeat の画像" ? "行 2" : "紹介";
@@ -159,7 +159,7 @@ test.each(["group の未入力", "必須の誤り", "repeat の画像"])(
       expect(section.getByText("必須")).toBeDefined();
       await section.findByRole("button", {
         name: "画像一覧から選ぶ（紹介 / 肖像）",
-        description: "入力してください。",
+        description: "入力してください",
       });
       await waitFor(() => {
         expect(document.activeElement).toBe(trigger);
@@ -181,7 +181,7 @@ test.each(["group の未入力", "必須の誤り", "repeat の画像"])(
     expect(siblings()).toEqual(before);
 
     if (scenario === "必須の誤り") {
-      expect(section.queryByText("入力してください。")).toBeNull();
+      expect(section.queryByText("入力してください")).toBeNull();
       expect(section.queryByRole("button", { name: /外す/v })).toBeNull();
     }
 
@@ -221,7 +221,7 @@ test("非公開と削除済みの画像を保って保存でき、取り替え�
   const first = within(await screen.findByRole("group", { name: "行 1" }));
   const second = within(screen.getByRole("group", { name: "行 2" }));
   await first.findByText("非公開");
-  await second.findByText("画像がありません");
+  await second.findByText("削除された画像です");
   await userEvent.click(button("差し替える（行 1 / 肖像）"));
   await screen.findByRole("radio", { name: /夕暮れの稜線/v });
   expect(screen.queryByRole("radio", { name: /港の灯り/v })).toBeNull(); // 使っている非公開の画像も、候補には出ない
@@ -229,11 +229,11 @@ test("非公開と削除済みの画像を保って保存でき、取り替え�
   expect(first.getByText("非公開")).toBeDefined();
   await changeTitle();
   await pressSave();
-  await screen.findByText("ページモジュールを更新しました。");
+  await screen.findByText("ページモジュールを更新しました");
   expect(server.pageModules()[0]?.content).toEqual(saved);
   await userEvent.keyboard("{Escape}");
   await pickRidge(button("差し替える（行 2 / 肖像）"), "キャンセル");
-  expect(second.getByText("画像がありません")).toBeDefined();
+  expect(second.getByText("削除された画像です")).toBeDefined();
   await pickRidge(button("差し替える（行 2 / 肖像）"), "選択を確定");
   const image = await second.findByRole("img", { name: /夕日の残る空/v });
   expect(image.getAttribute("src")).toContain("dusk-ridge");
@@ -252,10 +252,10 @@ test("必須画像の誤りが出た後、任意の group を空に戻して保�
   const note = await screen.findByRole("textbox", { name: "補足" });
   await changeTitle();
   await pressSave();
-  await screen.findByText("入力してください。");
+  await screen.findByText("入力してください");
   await userEvent.clear(note);
   await pressSave();
-  await screen.findByText("ページモジュールを更新しました。");
+  await screen.findByText("ページモジュールを更新しました");
   expect(server.pageModules()[0]?.content).toEqual({
     caption: content.caption,
     rows: content.rows,
@@ -302,7 +302,7 @@ test("画像の初回取得と再取得の失敗を欄で再試行し、最新�
   });
 
   const retry = await screen.findByRole("button", { name: "もう一度試す" });
-  expect(screen.queryByText("画像がありません")).toBeNull();
+  expect(screen.queryByText("削除された画像です")).toBeNull();
   await userEvent.click(retry);
   await screen.findByText("海");
   server.routes["admin/images/unpublish"]({ id });

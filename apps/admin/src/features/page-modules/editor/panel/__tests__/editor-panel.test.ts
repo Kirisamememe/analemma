@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 const findInfo = async () =>
-  within(await screen.findByRole("region", { name: "ページモジュールの情報" }));
+  within(await screen.findByRole("region", { name: "ページモジュール情報" }));
 
 const edit = async () => {
   const server = createPageModuleRoutes({ kinds: [kind], pageModules: [page] });
@@ -43,8 +43,8 @@ test("編集の画面では、見出しの下に種類を、情報の欄に公�
     "作成日時",
     "定義の最終更新",
   ]);
-  expect(screen.getByText("種類:").parentElement?.textContent).toBe(
-    "種類:" + kind.label,
+  expect(screen.getByText("種類：").parentElement?.textContent).toBe(
+    "種類：" + kind.label,
   );
   expect(screen.queryByRole("button", { name: "選び直す" })).toBeNull();
 });
@@ -118,16 +118,16 @@ const editNarrow = async () => {
 
 const openPopover = async () => {
   await userEvent.click(
-    screen.getByRole("button", { name: "ページモジュールの情報" }),
+    screen.getByRole("button", { name: "ページモジュール情報" }),
   );
 
-  return screen.findByRole("dialog", { name: "ページモジュールの情報" });
+  return screen.findByRole("dialog", { name: "ページモジュール情報" });
 };
 
 test("狭い画面では、欄を帯のボタンから開き、フィールドの名前を押すと、閉じてからその入力欄に移る", async () => {
   await editNarrow();
   expect(
-    screen.queryByRole("region", { name: "ページモジュールの情報" }),
+    screen.queryByRole("region", { name: "ページモジュール情報" }),
   ).toBeNull();
 
   const title = screen.getByRole("textbox", { name: "タイトル" });

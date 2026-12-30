@@ -74,7 +74,7 @@ test("保存すると、送った値を元にして変更を消し、次に開�
   await userEvent.type(lead, "!");
   await userEvent.click(button("保存"));
   await confirmSave();
-  await screen.findByText("ページモジュールを更新しました。");
+  await screen.findByText("ページモジュールを更新しました");
   await waitFor(() => {
     expect(canSave()).toBe(false);
   });
@@ -94,7 +94,7 @@ test("前後に空白のあるタイトルを保存すると、server が保存�
   await userEvent.type(title, "の続き ");
   await userEvent.click(button("保存"));
   await confirmSave();
-  await screen.findByText("ページモジュールを更新しました。");
+  await screen.findByText("ページモジュールを更新しました");
   await waitFor(() => {
     expect(title.value).toBe(page.title + "の続き");
   });

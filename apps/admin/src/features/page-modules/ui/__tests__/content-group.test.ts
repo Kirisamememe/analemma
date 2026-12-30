@@ -47,7 +47,7 @@ test("要素の誤りをまとまりの説明にしてまとまりに focus を�
 
   const row = await screen.findByRole("group", {
     name: "行 1",
-    description: "入力してください。",
+    description: "入力してください",
   });
 
   await waitFor(() => {
@@ -63,7 +63,7 @@ test("要素の誤りをまとまりの説明にしてまとまりに focus を�
     within(row).getByRole("textbox", { name: "名前" }),
     "記入",
   );
-  expect(screen.queryByText("入力してください。")).toBeNull();
+  expect(screen.queryByText("入力してください")).toBeNull();
   await userEvent.click(title);
   expect(document.activeElement).not.toBe(row);
   await userEvent.click(

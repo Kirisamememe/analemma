@@ -49,7 +49,7 @@ test("画像一覧からタグ管理を開き、使用件数を確かめてナ�
   ).toBeDefined();
   expect(screen.queryByRole("link", { name: "一覧へ" })).toBeNull();
   expect(within(row).getByText("画像 1")).toBeDefined();
-  expect(screen.queryByRole("button", { name: "山を削除" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "「山」を削除" })).toBeNull();
   expect(within(await findRow(unused.name)).getByText("未使用")).toBeDefined();
 
   const nav = within(

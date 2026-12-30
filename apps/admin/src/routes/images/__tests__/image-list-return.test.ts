@@ -195,7 +195,7 @@ describe("ビューアで変えてから一覧へ戻った直後の、枚数が�
       await screen.findByRole("heading", { name: title });
       await user.click(screen.getByRole("button", { name: "タグを付ける" }));
       await user.click(await screen.findByRole("button", { name: "海" }));
-      await screen.findByRole("button", { name: "海を選択から外す" });
+      await screen.findByRole("button", { name: "「海」を選択から外す" });
       await user.keyboard("{Escape}");
 
       if (title === "尾根") await holdCounts();

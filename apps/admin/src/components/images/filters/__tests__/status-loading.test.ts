@@ -22,7 +22,7 @@ const conditions = (): HTMLElement =>
 /** タグのチップも、絞り込みの条件のボタンも、並び順も出ていないことを確かめる。 */
 const expectNoBand = (): void => {
   expect(screen.queryByRole("button", { name: "すべて" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "タグ無し" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "タグなし" })).toBeNull();
   expect(screen.queryByRole("button", { name: /^絞り込みの条件/v })).toBeNull();
   expect(screen.queryByRole("group", { name: "並べ替え" })).toBeNull();
 };
@@ -67,7 +67,7 @@ test("集計が先に届いても、最初の画像が届くまで帯の操作�
     },
   });
 
-  await screen.findByText("画像を読み込んでいます。");
+  await screen.findByText("画像を読み込んでいます");
   await waitFor(() => {
     expect(queryClient.getQueryData(tagsKey("images"))).toBeDefined();
     expect(
@@ -113,7 +113,7 @@ test("画像が0件でも URL で絞り込んでいるときは帯を残し、�
   const user = userEvent.setup();
   renderApp({ path: "/images?tags=untagged", routes: server.routes });
   await screen.findByRole("heading", { name: "条件に合う画像がありません" });
-  expect(await screen.findByRole("button", { name: "タグ無し" })).toBeDefined();
+  expect(await screen.findByRole("button", { name: "タグなし" })).toBeDefined();
   expect(conditions()).toBeDefined();
   await user.click(screen.getByRole("button", { name: "すべての画像を表示" }));
   await screen.findByRole("heading", { name: "画像はまだありません" });

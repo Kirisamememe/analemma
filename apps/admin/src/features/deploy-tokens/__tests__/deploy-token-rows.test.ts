@@ -70,9 +70,7 @@ describe("DeployTokenRows", () => {
       await screen.findByRole("heading", { name: "トークンはまだありません" }),
     ).toBeDefined();
     expect(
-      screen.getByText(
-        "公開サイトのデプロイに使うトークンを発行してください。",
-      ),
+      screen.getByText("公開サイトのデプロイに使うトークンを発行してください"),
     ).toBeDefined();
     expect(within(screen.getByRole("main")).queryByRole("list")).toBeNull();
   });

@@ -267,7 +267,7 @@ test("複数タグで一致条件を切り替えられ、「すべて」チッ�
 /** タグのチップも、絞り込みの条件のボタンも、並び順も出ていないことを確かめる。 */
 const expectNoBand = (): void => {
   expect(screen.queryByRole("button", { name: "すべて" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "タグ無し" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "タグなし" })).toBeNull();
   expect(screen.queryByRole("button", { name: /^絞り込みの条件/v })).toBeNull();
   expect(screen.queryByRole("group", { name: "並べ替え" })).toBeNull();
 };
@@ -371,7 +371,7 @@ test("最後の下書きを非公開として保存すると、棚が閉じる",
     await screen.findByRole("menuitem", { name: "非公開として保存" }),
   );
 
-  await screen.findByText("「Idea」を非公開として保存しました。");
+  await screen.findByText("「Idea」を非公開として保存しました");
   expect(screen.queryByRole("heading", { name: "下書き" })).toBeNull();
 });
 
@@ -380,10 +380,10 @@ test("記事が0件で未絞り込みのときは、タグ欄も絞り込み・�
     path: "/articles",
     routes: createArticleRoutes({ articles: [] }).routes,
   });
-  await screen.findByRole("heading", { name: "まだ記事がありません" });
+  await screen.findByRole("heading", { name: "記事はまだありません" });
 
   expect(screen.queryByRole("button", { name: "すべて" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "タグ無し" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "タグなし" })).toBeNull();
   expect(screen.queryByRole("button", { name: /^絞り込みの条件/v })).toBeNull();
   expect(screen.queryByRole("group", { name: "並べ替え" })).toBeNull();
 });
@@ -430,7 +430,7 @@ test("記事が0件でタグだけを読み込めないときは、知らせだ�
 
   queryClient.setDefaultOptions({ queries: { retry: false } });
   await screen.findByText("タグを読み込めませんでした");
-  await screen.findByRole("heading", { name: "まだ記事がありません" });
+  await screen.findByRole("heading", { name: "記事はまだありません" });
   expectNoBand();
 });
 
@@ -442,13 +442,13 @@ test("記事が0件でも URL で絞り込んでいるときは帯を残し、�
     routes: createArticleRoutes({ articles: [] }).routes,
   });
   await screen.findByRole("heading", { name: "条件に合う記事がありません" });
-  expect(await screen.findByRole("button", { name: "タグ無し" })).toBeDefined();
+  expect(await screen.findByRole("button", { name: "タグなし" })).toBeDefined();
   expect(
     screen.getByRole("button", { name: /^絞り込みの条件/v }),
   ).toBeDefined();
 
   await user.click(screen.getByRole("button", { name: "すべての記事を表示" }));
-  await screen.findByRole("heading", { name: "まだ記事がありません" });
+  await screen.findByRole("heading", { name: "記事はまだありません" });
   expect(screen.queryByRole("button", { name: "すべて" })).toBeNull();
   expect(screen.queryByRole("button", { name: /^絞り込みの条件/v })).toBeNull();
   expect(screen.queryByRole("group", { name: "並べ替え" })).toBeNull();

@@ -96,11 +96,11 @@ describe("記事の一覧での削除", () => {
     await choose("書きかけの案", "削除");
 
     const dialog = await screen.findByRole("dialog", {
-      name: "「書きかけの案」を削除しますか?",
+      name: "「書きかけの案」を削除しますか？",
     });
 
     expect(
-      within(dialog).getByText("削除した記事は元に戻せません。"),
+      within(dialog).getByText("削除した記事は元に戻せません"),
     ).toBeDefined();
 
     await userEvent.click(
@@ -113,7 +113,7 @@ describe("記事の一覧での削除", () => {
     expect(screen.getByRole("link", { name: "書きかけの案" })).toBeDefined();
 
     await confirmDelete("書きかけの案");
-    await screen.findByText("「書きかけの案」を削除しました。");
+    await screen.findByText("「書きかけの案」を削除しました");
 
     expect(screen.queryByRole("link", { name: "書きかけの案" })).toBeNull();
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -185,7 +185,7 @@ describe("記事の一覧での削除", () => {
     expect(others()).toBe(calls);
 
     sent.resolve(undefined);
-    await screen.findByText("「書きかけの案」を削除しました。");
+    await screen.findByText("「書きかけの案」を削除しました");
 
     expect(screen.queryByRole("link", { name: "書きかけの案" })).toBeNull();
     await waitFor(() => {
@@ -229,7 +229,7 @@ describe("記事の一覧での削除", () => {
     await userEvent.click(
       within(screen.getByRole("dialog")).getByRole("button", { name: "削除" }),
     );
-    await screen.findByText("「春の川」を削除しました。");
+    await screen.findByText("「春の川」を削除しました");
 
     expect(screen.queryByText(failure)).toBeNull();
     expect(screen.queryByRole("link", { name: "春の川" })).toBeNull();
@@ -261,7 +261,7 @@ describe("記事の一覧での削除", () => {
     await choose("春の川", "削除");
 
     const dialog = await screen.findByRole("dialog", {
-      name: "「春の川」を削除しますか?",
+      name: "「春の川」を削除しますか？",
     });
 
     expect(within(dialog).queryByRole("progressbar")).toBeNull();
@@ -275,7 +275,7 @@ describe("記事の一覧での削除", () => {
 
     refetched.resolve(undefined);
     await screen.findByText(
-      "「書きかけの案」はもうありません。一覧を読み込み直しました。",
+      "「書きかけの案」はもうありません。一覧を再読み込みしました。",
     );
   });
 });

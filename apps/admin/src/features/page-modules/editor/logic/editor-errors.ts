@@ -3,6 +3,7 @@ import type { ContentIssue } from "@analemma/contract";
 import type { savePageModule } from "../queries/save-page-module";
 import type { bindContentIssues } from "./bind-content-issues";
 
+import { joinSentences } from "@/i18n/join-sentences";
 import type { MessageKey, useTranslate } from "@/i18n/use-translate";
 
 const issueMessage = (code: string): MessageKey => {
@@ -38,18 +39,22 @@ export const contentErrors = (
   issues: ReturnType<typeof bindContentIssues>,
   t: ReturnType<typeof useTranslate>,
 ): RefusedSave => {
-  const fields: FieldErrors = {};
+  const messagesByField = new Map<string, Set<string>>();
   const translate = (issue: ContentIssue) => t(issueMessage(issue.code));
 
   for (const { location, issue } of issues.bound) {
     const name = "content." + location.join("/");
-    const message = translate(issue);
-    const previous = fields[name];
+    const messages = messagesByField.get(name) ?? new Set();
 
-    if (previous?.includes(message) === true) continue;
-
-    fields[name] = previous === undefined ? message : previous + " " + message;
+    messagesByField.set(name, messages.add(translate(issue)));
   }
+
+  const fields: FieldErrors = Object.fromEntries(
+    [...messagesByField].map(([name, messages]) => [
+      name,
+      joinSentences([...messages]),
+    ]),
+  );
 
   if (issues.unbound.length === 0 && issues.bound.length > 0) {
     return { fields, message: t("pageModuleEditor.invalidContent") };

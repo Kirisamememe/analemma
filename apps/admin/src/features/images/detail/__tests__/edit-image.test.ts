@@ -63,7 +63,7 @@ describe("EditImage", () => {
     expect(description.getAttribute("placeholder")).toContain("夜明けの湖畔");
     expect(
       editor.getByRole("textbox", {
-        name: "alt",
+        name: "代替テキスト",
         description: /画像を見られない人.*1,000文字まで/v,
       }),
     ).toBeDefined();
@@ -84,7 +84,9 @@ describe("EditImage", () => {
     expect(
       editor.getByRole<HTMLTextAreaElement>("textbox", { name: "説明" }).value,
     ).toBe("別のタブで保存");
-    await userEvent.clear(editor.getByRole("textbox", { name: "alt" }));
+    await userEvent.clear(
+      editor.getByRole("textbox", { name: "代替テキスト" }),
+    );
     await userEvent.type(
       editor.getByRole("textbox", { name: "タイトル" }),
       "の灯り",
@@ -100,13 +102,17 @@ describe("EditImage", () => {
   test("未保存の変更を閉じる前に確かめ、編集を続けると入力を保つ", async () => {
     setup();
     const editor = await openEditor();
-    await userEvent.type(editor.getByRole("textbox", { name: "alt" }), "夜景");
+    await userEvent.type(
+      editor.getByRole("textbox", { name: "代替テキスト" }),
+      "夜景",
+    );
     await userEvent.keyboard("{Escape}");
     await userEvent.click(
       (await confirmDiscard()).getByRole("button", { name: "編集を続ける" }),
     );
     expect(
-      editor.getByRole<HTMLInputElement>("textbox", { name: "alt" }).value,
+      editor.getByRole<HTMLInputElement>("textbox", { name: "代替テキスト" })
+        .value,
     ).toBe("夜景");
     await userEvent.click(editor.getByRole("button", { name: "キャンセル" }));
     await userEvent.click(
@@ -181,7 +187,7 @@ describe("EditImage", () => {
       deferred.resolve(undefined);
 
       if (order !== "先に削除された") {
-        await screen.findByText("画像を更新しました。");
+        await screen.findByText("画像を更新しました");
       }
 
       if (order === "先に離れる") {
@@ -206,7 +212,11 @@ describe("EditImage", () => {
     const deferred = Promise.withResolvers<FakeReply<"admin/images/update">>();
     server.replyNext("admin/images/update", () => deferred.promise);
     const editor = await openEditor();
-    const alt = editor.getByRole<HTMLInputElement>("textbox", { name: "alt" });
+
+    const alt = editor.getByRole<HTMLInputElement>("textbox", {
+      name: "代替テキスト",
+    });
+
     await userEvent.type(alt, "夜景");
     await userEvent.click(editor.getByRole("button", { name: "保存" }));
     await waitFor(() => {
@@ -235,7 +245,7 @@ describe("EditImage", () => {
     expect(alt.isConnected).toBe(true);
     expect(alt.value).toBe("夜景");
     await userEvent.click(editor.getByRole("button", { name: "保存" }));
-    await screen.findByText("画像を更新しました。");
+    await screen.findByText("画像を更新しました");
     expect(server.images()[0]?.alt).toBe("夜景");
   }, 15_000);
 });

@@ -30,7 +30,7 @@ test("同じ項目の issue をまとめ、結べない issue を Toast の文�
   );
 
   expect(errors.fields["content.hero/name"]).toBe(
-    "pageModuleEditor.issue.format pageModuleEditor.issue.large",
+    "pageModuleEditor.issue.format。pageModuleEditor.issue.large。",
   );
   expect(errors.fields["content.hero"]).toBe("pageModuleEditor.issue.format");
   expect(errors.message).toBe(

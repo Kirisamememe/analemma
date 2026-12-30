@@ -86,7 +86,7 @@ test("種類を選ぶと slug の欄に focus を移し、作成の送信中の�
     content: {},
   });
   pending.resolve(undefined);
-  await screen.findByText("ページモジュールを作成しました。");
+  await screen.findByText("ページモジュールを作成しました");
   await screen.findByRole("button", { name: "ページモジュールを削除" });
   expect(history.location.pathname).toBe("/page-modules/" + page.id);
   expect(history.length).toBe(length);
@@ -158,7 +158,7 @@ test("行を動かし、追加・削除して保存しても各段の定義に�
 
   const invalid = await screen.findByRole("textbox", {
     name: "名前",
-    description: "1,000文字まで 長すぎます。",
+    description: "1,000文字まで 長すぎます",
   });
 
   expect(invalid).toBe(screen.getByDisplayValue("B"));
@@ -176,7 +176,7 @@ test("行を動かし、追加・削除して保存しても各段の定義に�
       ],
     },
   });
-  const description = "値を確認してください。";
+  const description = "値を確認してください";
   const group = screen.getByRole("group", { name: "見出し", description });
   await waitFor(() => {
     expect(document.activeElement).toBe(group);
@@ -188,11 +188,11 @@ test("行を動かし、追加・削除して保存しても各段の定義に�
   await userEvent.click(screen.getByRole("button", { name: "行 1 を下へ" }));
   expect(
     within(screen.getByRole("group", { name: "行 2" })).getByRole("textbox", {
-      description: "1,000文字まで 長すぎます。",
+      description: "1,000文字まで 長すぎます",
     }),
   ).toBe(invalid);
   await userEvent.type(invalid, "2");
-  expect(screen.queryByText("長すぎます。")).toBeNull();
+  expect(screen.queryByText("長すぎます")).toBeNull();
 });
 
 test("更新時の NOT_FOUND は、失敗の Toast で知らせる", async () => {
@@ -204,7 +204,7 @@ test("更新時の NOT_FOUND は、失敗の Toast で知らせる", async () =>
     await screen.findByRole("region", { name: /通知/v }),
   ).findByRole("alert");
 
-  expect(toast.textContent).toBe("このページモジュールはもうありません。");
+  expect(toast.textContent).toBe("このページモジュールはもうありません");
 });
 
 test("保存の失敗を Toast で知らせ、送り直して成功したら失敗の知らせが消える", async () => {
@@ -230,7 +230,7 @@ test("保存の失敗を Toast で知らせ、送り直して成功したら失�
   );
   expect(screen.getAllByRole("alert")).toEqual([toast]);
   await pressSave();
-  await screen.findByText("ページモジュールを更新しました。");
+  await screen.findByText("ページモジュールを更新しました");
   await waitFor(() => {
     expect(toast.isConnected).toBe(false);
   });
@@ -240,7 +240,7 @@ test("slug の重複は Toast と入力欄で知らせて入力欄に focus を�
   edit({ "admin/pageModules/update": () => ({ error: "SLUG_TAKEN" }) });
   await changeTitle();
   await pressSave();
-  const taken = "この slug は、ほかのページモジュールが使っています。";
+  const taken = "この slug は、ほかのページモジュールですでに使われています";
 
   const input = await screen.findByRole("textbox", {
     name: "slug",
@@ -278,14 +278,14 @@ test("slug は blur、空のタイトルは送信時に知らせてタイトル�
   await userEvent.type(slug, "A");
   await userEvent.tab();
   expect(
-    await screen.findByText("slug の文字と長さを確認してください。"),
+    await screen.findByText("slug の文字と長さを確認してください"),
   ).toBeDefined();
   await userEvent.clear(slug);
   await userEvent.type(slug, "about");
   await pressSave();
   expect(
     await screen.findByText(
-      "タイトルは1〜200文字で、改行を使わずに入力してください。",
+      "タイトルは1〜200文字で、改行を使わずに入力してください",
     ),
   ).toBeDefined();
   await waitFor(() => {
@@ -300,7 +300,7 @@ test("slug は blur、空のタイトルは送信時に知らせてタイトル�
   );
   await pressSave();
   expect((await screen.findByRole("alert")).textContent).toBe(
-    "この種類はもうありません。",
+    "この種類はもうありません",
   );
 });
 
@@ -362,7 +362,7 @@ test("値を変えていないときと、変えた値を保存した後は、�
     "の続き",
   );
   await pressSave();
-  await screen.findByText("ページモジュールを更新しました。");
+  await screen.findByText("ページモジュールを更新しました");
   history.push("/");
 
   expect(await screen.findByRole("heading", { name: "ホーム" })).toBeDefined();

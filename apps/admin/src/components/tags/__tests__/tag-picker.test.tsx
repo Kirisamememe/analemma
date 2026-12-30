@@ -38,9 +38,7 @@ test("同名のタグは作らず既存の候補を選び、選択後も検索�
   await user.type(search, "あ".repeat(17));
   expect(screen.queryByRole("button", { name: /作成して付ける/v })).toBeNull();
   expect(
-    screen.getByText(
-      "タグ名は制御文字を含まない16文字以内で入力してください。",
-    ),
+    screen.getByText("タグ名は制御文字を含まない16文字以内で入力してください"),
   ).toBeDefined();
   await user.clear(search);
   await user.type(search, ` ${"あ".repeat(16)} `);
@@ -51,7 +49,7 @@ test("同名のタグは作らず既存の候補を選び、選択後も検索�
   ).toBeDefined();
   expect(
     screen.queryByText(
-      "タグ名は制御文字を含まない16文字以内で入力してください。",
+      "タグ名は制御文字を含まない16文字以内で入力してください",
     ),
   ).toBeNull();
   await user.clear(search);
@@ -84,7 +82,9 @@ test("タグ名を押しても外れず、右端のボタンで外すと検索�
   const user = userEvent.setup();
   await user.click(screen.getByText("山"));
   expect(choose).not.toHaveBeenCalled();
-  await user.click(screen.getByRole("button", { name: "山を選択から外す" }));
+  await user.click(
+    screen.getByRole("button", { name: "「山」を選択から外す" }),
+  );
   expect(choose).toHaveBeenCalledWith(tag, false);
   expect(document.activeElement).toBe(
     screen.getByRole("textbox", { name: "タグを検索" }),
@@ -115,11 +115,11 @@ test("検索結果に残る候補と画像に付けたタグを入力のたび�
   const renders = (label: string) =>
     button.mock.calls.filter(([props]) => props["aria-label"] === label).length;
 
-  const before = [renders("山の朝"), renders("森を選択から外す")];
+  const before = [renders("山の朝"), renders("「森」を選択から外す")];
   expect(before.every((count) => count > 0)).toBe(true);
   const user = userEvent.setup();
   await user.type(screen.getByRole("textbox", { name: "タグを検索" }), "山の");
   expect(screen.queryByRole("button", { name: "海" })).toBeNull();
   expect(screen.getByRole("button", { name: "山の朝" })).toBeDefined();
-  expect([renders("山の朝"), renders("森を選択から外す")]).toEqual(before);
+  expect([renders("山の朝"), renders("「森」を選択から外す")]).toEqual(before);
 });

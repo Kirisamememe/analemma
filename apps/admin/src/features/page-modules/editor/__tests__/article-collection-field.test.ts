@@ -87,7 +87,7 @@ const press = async (name: string | RegExp) => {
 
 const save = async () => {
   await pressSave();
-  await screen.findByText("ページモジュールを更新しました。");
+  await screen.findByText("ページモジュールを更新しました");
 };
 
 test("固定タグを並び順のまま、件数を添えて見せ、選んだタグの ID を保存する", async () => {
@@ -169,7 +169,7 @@ test("必須の項目には、外すボタンを出さない", async () => {
 test("固定タグが無ければ、タグ管理へのリンクを出す", async () => {
   edit({ pinned: [] });
 
-  await screen.findByText("固定タグがまだありません");
+  await screen.findByText("固定タグはまだありません");
 
   expect(
     screen
@@ -230,11 +230,11 @@ test("必須の項目を選ばずに保存すると誤りを出し、一覧を�
 
   const field = within(screen.getByRole("group", { name: /記事/v }));
 
-  await field.findByText("入力してください。");
+  await field.findByText("入力してください");
   await press("記事の一覧を選ぶ（記事）");
   await press(/^手記/v);
   await waitFor(() => {
-    expect(field.queryByText("入力してください。")).toBeNull();
+    expect(field.queryByText("入力してください")).toBeNull();
   });
 });
 

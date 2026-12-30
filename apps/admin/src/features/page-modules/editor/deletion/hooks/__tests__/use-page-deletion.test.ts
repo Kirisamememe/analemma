@@ -50,7 +50,7 @@ const openDelete = async (): Promise<HTMLElement> => {
     await screen.findByRole("button", { name: "ページモジュールを削除" }),
   );
 
-  return screen.findByRole("dialog", { name: "「About」を削除しますか?" });
+  return screen.findByRole("dialog", { name: "「About」を削除しますか？" });
 };
 
 describe("usePageDeletion", () => {
@@ -72,7 +72,7 @@ describe("usePageDeletion", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "削除" }));
 
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "「About」を削除しました。",
+      "「About」を削除しました",
     );
     await waitFor(() => {
       expect(history.location.pathname).toBe("/page-modules");
@@ -141,7 +141,7 @@ describe("usePageDeletion", () => {
     deleting.resolve(undefined);
 
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "「About」を削除しました。",
+      "「About」を削除しました",
     );
     expect(history.location.pathname).toBe("/");
   });
@@ -153,7 +153,7 @@ describe("usePageDeletion", () => {
     const deleting = Promise.withResolvers<undefined>();
 
     await userEvent.click(
-      await screen.findByRole("button", { name: "ページモジュールの情報" }),
+      await screen.findByRole("button", { name: "ページモジュール情報" }),
     );
 
     const dialog = await openDelete();
@@ -196,7 +196,7 @@ describe("usePageDeletion", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "削除" }));
 
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "このページモジュールはもうありません。",
+      "このページモジュールはもうありません",
     );
     expect(screen.getByRole("dialog")).toBe(dialog);
     expect(

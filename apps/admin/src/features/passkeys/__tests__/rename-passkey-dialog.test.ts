@@ -47,7 +47,7 @@ describe("RenamePasskeyDialog", () => {
 
     expect(await screen.findByText("Mac mini")).toBeDefined();
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "パスキーの名前を変更しました。",
+      "パスキーの名前を変更しました",
     );
     expect(screen.queryByRole("dialog")).toBeNull();
   });
@@ -63,7 +63,7 @@ describe("RenamePasskeyDialog", () => {
     await renameTo("Mac mini");
 
     expect(
-      await screen.findByText("このパスキーはもうありません。"),
+      await screen.findByText("このパスキーはもうありません"),
     ).toBeDefined();
     expect(screen.getByRole("dialog")).toBeDefined();
   });
@@ -77,7 +77,7 @@ describe("RenamePasskeyDialog", () => {
     renderApp({ path: "/security", routes: server.routes });
 
     await renameTo("Mac mini");
-    await screen.findByText("このパスキーはもうありません。");
+    await screen.findByText("このパスキーはもうありません");
     await userEvent.click(screen.getByRole("button", { name: "キャンセル" }));
     await userEvent.click(
       await screen.findByRole("button", { name: "「MacBook」の名前を変更" }),
@@ -90,7 +90,7 @@ describe("RenamePasskeyDialog", () => {
         })
       ).value,
     ).toBe("MacBook");
-    expect(screen.queryByText("このパスキーはもうありません。")).toBeNull();
+    expect(screen.queryByText("このパスキーはもうありません")).toBeNull();
   });
 
   test("もう無いパスキーの Dialog を閉じたら、「パスキーを追加」に focus を移す", async () => {
@@ -110,7 +110,7 @@ describe("RenamePasskeyDialog", () => {
     await api.admin.session.reauthenticationOptions();
     await api.admin.passkeys.delete({ id: "cGsx", assertion: FAKE_ASSERTION });
     await userEvent.click(screen.getByRole("button", { name: "保存" }));
-    await screen.findByText("このパスキーはもうありません。");
+    await screen.findByText("このパスキーはもうありません");
     await userEvent.click(screen.getByRole("button", { name: "キャンセル" }));
     await new Promise((resolve) => {
       setTimeout(resolve, 50);

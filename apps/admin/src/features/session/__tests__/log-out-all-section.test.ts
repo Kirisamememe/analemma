@@ -15,7 +15,7 @@ const confirmLogOutAll = async (): Promise<void> => {
   );
 
   const dialog = await screen.findByRole("dialog", {
-    name: "すべてのセッションからログアウトしますか?",
+    name: "すべてのセッションからログアウトしますか？",
   });
 
   await userEvent.click(

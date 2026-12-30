@@ -145,7 +145,7 @@ describe("ほかの画面で変えてからタグの画面へ戻った直後の�
   test("記事を消すと、減った件数を出す", async () => {
     const { returnToTags } = await deleteArticle(createArticles().routes);
 
-    await screen.findByText("「朝」を削除しました。");
+    await screen.findByText("「朝」を削除しました");
     await returnToTags();
     expect(screen.getByText("記事 1")).toBeDefined();
   });
@@ -177,7 +177,7 @@ describe("ほかの画面で変えてからタグの画面へ戻った直後の�
     await userEvent.type(title, "2");
     submitByEnter(title);
     await confirmSave();
-    await screen.findByText("ページモジュールを更新しました。");
+    await screen.findByText("ページモジュールを更新しました");
     await returnToTags();
     expect(screen.getByText("未使用")).toBeDefined();
   });
@@ -193,7 +193,7 @@ describe("ほかの画面で変えてからタグの画面へ戻った直後の�
         name: "削除",
       }),
     );
-    await screen.findByText(/を削除しました。/v);
+    await screen.findByText(/を削除しました$/v);
     await returnToTags();
     expect(screen.getByText("未使用")).toBeDefined();
   });

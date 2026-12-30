@@ -29,7 +29,7 @@ const article = (
 const ARTICLES = [
   article("海と空", { status: "published", tags: [SEA, SKY] }),
   article("海だけ", { status: "unpublished", tags: [SEA] }),
-  article("タグ無し", { status: "published", tags: [] }),
+  article("タグなし", { status: "published", tags: [] }),
 ];
 
 describe("countArticleTags", () => {

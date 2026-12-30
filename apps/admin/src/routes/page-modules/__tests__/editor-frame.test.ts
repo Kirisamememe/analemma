@@ -47,6 +47,6 @@ test("読み込む間に一覧へ戻るリンクへ移した focus を、編集�
   await screen.findByRole("textbox", { name: "タイトル" });
 
   expect(ready.isConnected).toBe(true);
-  expect(ready.textContent).toBe("編集フォームを表示しました。");
+  expect(ready.textContent).toBe("編集フォームを表示しました");
   expect(document.activeElement).toBe(back);
 });

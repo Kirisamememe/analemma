@@ -26,7 +26,7 @@ test("タグ名の入力では画像とそのタグ欄を描き直さず、作�
 
   const visibleCapsules = () =>
     capsuleRenders.mock.calls.filter(
-      ([{ removeLabel }]) => removeLabel === "森をこの画像から外す",
+      ([{ removeLabel }]) => removeLabel === "「森」をこの画像から外す",
     ).length;
 
   renderApp({
@@ -59,10 +59,10 @@ test("タグ名の入力では画像とそのタグ欄を描き直さず、作�
   });
 
   await user.click(create);
-  await screen.findByText("タグを変更できませんでした。");
+  await screen.findByText("タグを変更できませんでした");
   expect(screen.getByDisplayValue("朝の散歩")).toBe(search);
   await user.click(create);
-  await screen.findByRole("button", { name: "朝の散歩を選択から外す" });
+  await screen.findByRole("button", { name: "「朝の散歩」を選択から外す" });
   await waitFor(() => {
     expect(screen.getByDisplayValue("")).toBe(search);
   });
@@ -71,7 +71,7 @@ test("タグ名の入力では画像とそのタグ欄を描き直さず、作�
     shotRenders.mock.calls.length,
   ]).toEqual([images, info]);
   await user.click(
-    screen.getByRole("button", { name: "朝の散歩を選択から外す" }),
+    screen.getByRole("button", { name: "「朝の散歩」を選択から外す" }),
   );
   await screen.findByRole("button", { name: "朝の散歩" });
   expect([

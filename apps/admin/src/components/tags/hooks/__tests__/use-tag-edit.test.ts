@@ -84,7 +84,7 @@ test("同じ名前のタグがあれば、付けずに、候補から選ぶよ�
   });
 
   await screen.findByText(
-    "同じ名前のタグが既にあります。候補から選んでください。",
+    "同じ名前のタグがすでにあります。候補から選んでください。",
   );
   expect(applied).toEqual([]);
   expect(assigned).not.toHaveBeenCalled();
@@ -97,13 +97,13 @@ test("付け外しを断られたら、相手が返した文言で知らせ、�
     result.current.change(SEA, true);
   });
 
-  await screen.findByText("画像またはタグが見つかりません。");
+  await screen.findByText("画像またはタグが見つかりません");
 
   act(() => {
     result.current.dismiss();
   });
 
   await waitFor(() => {
-    expect(screen.queryByText("画像またはタグが見つかりません。")).toBeNull();
+    expect(screen.queryByText("画像またはタグが見つかりません")).toBeNull();
   });
 });

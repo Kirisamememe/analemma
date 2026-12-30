@@ -4,7 +4,7 @@ const CJK_LANGUAGE = /^(?:ja|ko|zh)(?:-|$)/iv;
 const FULL_STOP = /[.。．｡]$/v;
 
 /** CJK のガイドが句点で終わっているか。 */
-export const endsWithGuidePeriod = (lang: string, guide: string): boolean =>
+const endsWithGuidePeriod = (lang: string, guide: string): boolean =>
   CJK_LANGUAGE.test(lang) && FULL_STOP.test(guide.trimEnd());
 
 /** 表示中のフォームで、CJK の文字数や書式の案内に残った句点を探す。 */

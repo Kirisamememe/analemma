@@ -85,7 +85,7 @@ export const Loading: Story = {
 };
 
 export const WaitingForNext: Story = {
-  args: { waiting: "画像を読み込んでいます。" },
+  args: { waiting: "画像を読み込んでいます" },
   parameters: { waitingForNext: true },
 };
 
@@ -93,7 +93,7 @@ export const Converting: Story = {
   args: {
     images: [],
     isPending: true,
-    missing: "表示用の画像を作っています",
+    missing: "表示用の画像を作成しています",
   },
 };
 
