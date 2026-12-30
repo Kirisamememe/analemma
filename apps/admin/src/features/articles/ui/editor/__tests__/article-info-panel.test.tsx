@@ -1,26 +1,23 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, mock, spyOn, test } from "bun:test";
+import { afterEach, describe, expect, mock, test } from "bun:test";
 
 import { ArticleInfoPanel } from "../article-info-panel";
 
-import * as displays from "@/components/shell/ui/hooks/use-is-displayed";
-
-afterEach(() => {
-  cleanup();
-  mock.restore();
-});
+afterEach(cleanup);
 
 /** 記事情報の欄を描く。 */
-const renderPanel = (isOpen: boolean) => {
+const renderPanel = (isWide: boolean, isOpen: boolean) => {
   const onOpenChange = mock((_isOpen: boolean): void => undefined);
 
   const panel = (open: boolean) => (
     <ArticleInfoPanel
       closeLabel="記事情報を閉じる"
       isOpen={open}
+      isWide={isWide}
       label="記事情報"
       onOpenChange={onOpenChange}
+      widthRef={() => undefined}
     >
       <p>タイトルの欄</p>
     </ArticleInfoPanel>
@@ -38,7 +35,7 @@ const renderPanel = (isOpen: boolean) => {
 
 describe("ArticleInfoPanel", () => {
   test("狭い幅では、記事情報をシートで出し、閉じるボタンで閉じることを知らせる", async () => {
-    const { onOpenChange } = renderPanel(true);
+    const { onOpenChange } = renderPanel(false, true);
 
     expect(
       await screen.findByRole("dialog", { name: "記事情報" }),
@@ -54,12 +51,7 @@ describe("ArticleInfoPanel", () => {
   });
 
   test("広い幅では、記事情報を本文の右の欄に出し、閉じている間は隠す", () => {
-    spyOn(displays, "useIsDisplayed").mockReturnValue({
-      attach: () => undefined,
-      isDisplayed: true,
-    });
-
-    const { reopen } = renderPanel(false);
+    const { reopen } = renderPanel(true, false);
 
     expect(screen.queryByRole("complementary")).toBeNull();
 

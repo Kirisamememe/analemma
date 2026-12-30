@@ -86,14 +86,13 @@ editor.destroy();
 
 置かなければ、本文の見た目の変数から決まる値になる。
 
-| 変数                      | 中身                                                    | 置かないとき                 |
-| ------------------------- | ------------------------------------------------------- | ---------------------------- |
-| `--mde-caret`             | カーソル                                                | `--markdown-ink`             |
-| `--mde-line-number`       | ソースエディタの行番号                                  | `--markdown-muted`           |
-| `--mde-linked-line`       | WYSIWYG エディタで、もう片方のカーソルのある行を示す線  | `--markdown-accent`          |
-| `--mde-linked-background` | ソースエディタで、もう片方のカーソルのある行の背景      | 薄くした `--markdown-accent` |
-| `--mde-padding-top`       | 両方のエディタの、1行目の上の余白                       | `--markdown-space` の6倍     |
-| `--mde-source-anchor`     | ソースエディタの本文に付ける、anchor positioning の名前 | 付けない                     |
+| 変数                      | 中身                                                   | 置かないとき                 |
+| ------------------------- | ------------------------------------------------------ | ---------------------------- |
+| `--mde-caret`             | カーソル                                               | `--markdown-ink`             |
+| `--mde-line-number`       | ソースエディタの行番号                                 | `--markdown-muted`           |
+| `--mde-linked-line`       | WYSIWYG エディタで、もう片方のカーソルのある行を示す線 | `--markdown-accent`          |
+| `--mde-linked-background` | ソースエディタで、もう片方のカーソルのある行の背景     | 薄くした `--markdown-accent` |
+| `--mde-padding-top`       | 両方のエディタの、1行目の上の余白                      | `--markdown-space` の6倍     |
 
 ## 速さを測る
 

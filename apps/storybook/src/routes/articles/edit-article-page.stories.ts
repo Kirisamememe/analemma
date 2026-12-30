@@ -63,18 +63,32 @@ const routesWith =
     ...overrides,
   });
 
-/** 記事情報の欄を開き、概要を書き足す。 */
+/** 描き終えた story。 */
+type Played = {
+  /** story を描いた要素。 */
+  readonly canvasElement: HTMLElement;
+};
+
+/** 記事情報の欄が閉じていれば(狭い幅で開いた直後)、上段のボタンで開く。 */
+const openInfo = async ({ canvasElement }: Played): Promise<void> => {
+  const { translation } =
+    RESOURCES[toLocale(canvasElement.ownerDocument.documentElement.lang)];
+
+  const toggle = await within(canvasElement).findByRole("button", {
+    name: translation["articles.editor.info"],
+  });
+
+  if (toggle.getAttribute("aria-pressed") === "false") toggle.click();
+};
+
+/** 記事情報の欄で、概要を書き足す。 */
 const writeSummary = async (canvasElement: HTMLElement) => {
   const { translation } =
     RESOURCES[toLocale(canvasElement.ownerDocument.documentElement.lang)];
 
   const screen = within(canvasElement.ownerDocument.body);
 
-  (
-    await screen.findByRole("button", {
-      name: translation["articles.editor.info"],
-    })
-  ).click();
+  await openInfo({ canvasElement });
 
   await userEvent.type(
     await screen.findByRole("textbox", {
@@ -124,16 +138,19 @@ type Story = StoryObj<typeof meta>;
 /** 書きかけを server に保存する下書き。 */
 export const Draft: Story = {};
 
-/** 操作の段の右の端のボタンで、記事情報の欄を開く。 */
-const openInfo: NonNullable<Story["play"]> = async ({ canvasElement }) => {
-  const { translation } =
-    RESOURCES[toLocale(canvasElement.ownerDocument.documentElement.lang)];
+/** 上段の「ソース」で、ソースエディタを並べた(狭い幅では被せた)下書き。 */
+export const SourceOpen: Story = {
+  /** 「ソース」を押す。 */
+  play: async ({ canvasElement }) => {
+    const { translation } =
+      RESOURCES[toLocale(canvasElement.ownerDocument.documentElement.lang)];
 
-  (
-    await within(canvasElement).findByRole("button", {
-      name: translation["articles.editor.info"],
-    })
-  ).click();
+    (
+      await within(canvasElement).findByRole("button", {
+        name: translation["articles.editor.source"],
+      })
+    ).click();
+  },
 };
 
 /** 記事情報の欄を開いた下書き。 */

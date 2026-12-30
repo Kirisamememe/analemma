@@ -35,6 +35,7 @@ const STACKED_SURFACES = [
   ["surface", "canvas"],
   ["surface-muted", "canvas"],
   ["surface-muted", "surface"],
+  ["surface-inset", "canvas"],
   ["surface-inset", "surface"],
   ["surface-raised", "surface-inset"],
   ["surface-strong", "canvas"],

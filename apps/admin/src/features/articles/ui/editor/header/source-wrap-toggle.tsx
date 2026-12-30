@@ -25,6 +25,7 @@ export const SourceWrapToggle = ({
       aria-pressed={isWrapping}
       icon={isWrapping ? "text-wrap" : "move-horizontal"}
       size="sm"
+      tone="quiet"
       onPress={onToggle}
     />
   </Tooltip>

@@ -16,7 +16,9 @@ export const EditArticlePage = (): ReactNode => {
   const { isOpen, href, open, close } = useArticlePreview(id);
 
   const back = (
-    <BackRouteLink to="/articles">{t("articles.backToList")}</BackRouteLink>
+    <BackRouteLink collapsesLabel to="/articles">
+      {t("articles.backToList")}
+    </BackRouteLink>
   );
 
   const backToEditing = (
