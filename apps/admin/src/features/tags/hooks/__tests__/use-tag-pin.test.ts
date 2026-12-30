@@ -205,8 +205,8 @@ test("固定に成功したときだけ、一覧の取り直しが終わった�
       ...server.routes,
       "admin/tags/pin": (input) =>
         fail ? failedReply() : server.routes["admin/tags/pin"](input),
-      "admin/tags/list": async (input) => {
-        const reply = server.routes["admin/tags/list"](input);
+      "admin/tags/list": async () => {
+        const reply = server.routes["admin/tags/list"]();
 
         if (!fail) await refreshed.promise;
 

@@ -11,6 +11,8 @@ import { isImageFiltered } from "./logic/image-filter";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
+import { useSharedApiData } from "@/api/server-state/use-shared-api-data";
+import { countTags } from "@/components/list-filters/logic/tag-choices";
 import {
   type TagCondition,
   toggleTag,
@@ -30,6 +32,8 @@ import {
   type ImageListOptions,
 } from "@/queries/images-query";
 import { tagsQueryKey, loadTags } from "@/queries/tags-query";
+
+const NO_COUNTS: CountedImages["counts"]["byTag"] = [];
 
 /** 絞り込みの帯から、一覧の条件を選び直す操作。 */
 export type ImageFilterActions = {
@@ -64,7 +68,7 @@ export const ImageFilters = ({
 
   const tags = useApiQuery({
     key: publishedOnly ? IMAGE_PICKER_TAGS_KEY : tagsQueryKey(),
-    load: () => loadTags(api, { publishedOnly }),
+    load: () => loadTags(api),
   });
 
   const { tags: selectedTags, match, statuses } = options;
@@ -83,6 +87,8 @@ export const ImageFilters = ({
   const [last, setLast] = useState<CountedImages>();
 
   if (counts && counts !== last?.counts) setLast({ filter, counts });
+
+  const byTag = useSharedApiData(last?.counts.byTag ?? NO_COUNTS); // 条件を選び直しても、枚数が同じならチップを再レンダリングしない
 
   const failure = filterFailure(tags, query);
 
@@ -111,12 +117,10 @@ export const ImageFilters = ({
   if (tags._tag === "Loaded" && total !== undefined && untagged !== undefined) {
     rail = (
       <TagFilter
-        tags={tags.data.tags.map(({ id, name, pinned, imageCount }) => ({
-          id,
-          name,
-          pinned,
-          count: imageCount,
-        }))}
+        tags={countTags(
+          tags.data.tags,
+          new Map(byTag.map(({ tagId, count }) => [tagId, count])),
+        )}
         selected={options.tags}
         total={total}
         untagged={untagged}

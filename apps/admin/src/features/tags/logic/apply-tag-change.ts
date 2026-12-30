@@ -1,3 +1,4 @@
+import { sortTags } from "@/components/tags/logic/sort-tags";
 import type { Tag } from "@/queries/tags-query";
 
 /** 送信中の固定・解除・並べ替えの変更。 */
@@ -49,15 +50,14 @@ export const applyTagChange = (
     case "unpin": {
       if (!pending.isAccepted) return tags;
 
-      const target = pinned.find((tag) => tag.id === pending.id);
+      if (!pinned.some((tag) => tag.id === pending.id)) return tags;
 
-      if (target === undefined) return tags;
-
-      const nextRegular = [...regular, { ...target, pinned: false }].toSorted(
-        (a, b) => b.imageCount - a.imageCount,
+      return sortTags(
+        tags.map((tag) =>
+          tag.id === pending.id ? { ...tag, pinned: false } : tag,
+        ),
+        ({ imageCount }) => imageCount,
       );
-
-      return [...pinned.filter((tag) => tag.id !== pending.id), ...nextRegular];
     }
 
     case "reorder": {

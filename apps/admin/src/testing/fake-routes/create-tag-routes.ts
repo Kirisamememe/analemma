@@ -1,5 +1,4 @@
 import type { FakeImage } from "./create-image-routes";
-import { imagesInScope } from "./images/image-browse";
 
 import type {
   FakeRoutes,
@@ -9,8 +8,6 @@ import type {
 
 /** テストや story の画像に割り当てるタグ。 */
 export type TagSeed = FakeOutput<"admin/tags/create">;
-
-type ImageScope = FakeInput<"admin/tags/list">;
 
 type Library = {
   /** ライブラリに現在ある画像。 */
@@ -37,18 +34,18 @@ export const createTagRoutes = (
     tags.has(id),
   );
 
-  const usedBy = (tagId: string, scope?: ImageScope) =>
-    imagesInScope(library.images(), scope).filter((image) =>
-      image.tags.some(({ id }) => id === tagId),
-    );
+  const usedBy = (tagId: string) =>
+    library
+      .images()
+      .filter((image) => image.tags.some(({ id }) => id === tagId));
 
-  const ordered = (scope?: ImageScope) =>
+  const ordered = () =>
     [...tags.values()]
       .map((tag, created) => ({
         tag,
         created,
         pin: pinned.indexOf(tag.id),
-        count: usedBy(tag.id, scope).length,
+        count: usedBy(tag.id).length,
       }))
       .toSorted(
         (a, b) =>
@@ -95,14 +92,14 @@ export const createTagRoutes = (
     };
 
   const routes = {
-    "admin/tags/list": (scope) => ({
+    "admin/tags/list": () => ({
       output: {
-        tags: ordered(scope).map(({ tag, pin, count }) => ({
+        tags: ordered().map(({ tag, pin, count }) => ({
           id: tag.id,
           name: tag.name,
           pinned: pin >= 0,
           imageCount: count,
-          thumbnailUrls: usedBy(tag.id, scope)
+          thumbnailUrls: usedBy(tag.id)
             .flatMap((image) =>
               image.deliveryImages.slice(0, 1).map((item) => item.url),
             )

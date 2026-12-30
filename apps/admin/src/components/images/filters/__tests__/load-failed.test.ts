@@ -24,8 +24,8 @@ test("画像もタグも枚数も読み込めなかったら、画像の知ら�
     path: "/images",
     routes: {
       ...server.routes,
-      "admin/tags/list": wrapFakeRoute(loadTags, (input) =>
-        areTagsBroken ? failedReply() : loadTags(input),
+      "admin/tags/list": wrapFakeRoute(loadTags, () =>
+        areTagsBroken ? failedReply() : loadTags(),
       ),
     },
   });

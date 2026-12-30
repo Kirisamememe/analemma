@@ -128,7 +128,7 @@ const refreshImageQueries = (
   refresh: ReturnType<typeof useApiCache>["refresh"],
 ): Promise<unknown[]> =>
   Promise.all([
-    refresh(IMAGE_COUNTS_KEY, "active"),
+    refresh(IMAGE_COUNTS_KEY),
     refresh(FILTERED_IMAGES_KEY, "active"),
   ]);
 

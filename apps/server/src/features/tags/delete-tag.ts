@@ -1,4 +1,4 @@
-import { deleteUnusedTag } from "@/features/tags/queries/tags.query";
+import { deleteUnusedTag } from "@/features/tags/queries/delete-unused-tag.query";
 import { adminProcedures } from "@/procedures";
 
 /** 使っていないタグを消す procedure。 */

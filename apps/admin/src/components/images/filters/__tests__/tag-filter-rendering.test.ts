@@ -130,6 +130,13 @@ test("タグを加えて集計を待つ間は一致条件に枚数を添えず�
   ];
 
   const server = createImageRoutes({ tags: library.tags, images });
+
+  const byTag = [
+    { tagId: sea.id, count: 29 },
+    { tagId: sky.id, count: 1 },
+    { tagId: moon.id, count: 71 },
+  ];
+
   const tags = encodeURIComponent(JSON.stringify([sea.id, sky.id]));
 
   const { queryClient } = renderApp({
@@ -153,6 +160,7 @@ test("タグを加えて集計を待つ間は一致条件に枚数を添えず�
         any: 100,
         all: 0,
         byStatus: [{ status: "published", count: 100 }],
+        byTag: byTag.map((item) => ({ ...item })),
       },
     };
   });
@@ -196,6 +204,7 @@ test("タグを加えて集計を待つ間は一致条件に枚数を添えず�
       any: 100,
       all: 0,
       byStatus: [{ status: "published", count: 100 }],
+      byTag: byTag.map((item) => ({ ...item })),
     },
   }));
   await act(async () => {
@@ -209,6 +218,7 @@ test("タグを加えて集計を待つ間は一致条件に枚数を添えず�
       any: 100,
       all: 1,
       byStatus: [{ status: "published", count: 100 }],
+      byTag: byTag.map((item) => ({ ...item })),
     },
   }));
   await act(async () => {

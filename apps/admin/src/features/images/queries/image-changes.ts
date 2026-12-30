@@ -11,7 +11,7 @@ export const removeImageFromLists = async (
 ): Promise<void> => {
   await Promise.all([
     updatePages({ prefix: IMAGES_QUERY_KEY }, updateImagePage(id)),
-    refresh(IMAGE_COUNTS_KEY, "active"),
+    refresh(IMAGE_COUNTS_KEY),
     refresh(tagsQueryKey(), "active"),
     refresh(ARTICLE_LISTS_KEY),
   ]);
@@ -24,5 +24,6 @@ export const refreshImageTags = async ({
   await Promise.all([
     refresh(tagsQueryKey(), "active"),
     refresh(["admin", "images"], "active"),
+    refresh(IMAGE_COUNTS_KEY),
   ]);
 };

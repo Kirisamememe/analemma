@@ -26,6 +26,15 @@ export const imagesInScope = (
     ? images.filter(({ status }) => status === "published")
     : images;
 
+const countByTag = (images: readonly FakeImage[]) => {
+  const ids = images.flatMap(({ tags }) => tags.map(({ id }) => id));
+
+  return [...new Set(ids)].toSorted().map((tagId) => ({
+    tagId,
+    count: ids.filter((id) => id === tagId).length,
+  }));
+};
+
 const compareTakenAt = (a: string | null, b: string | null): number => {
   if (a === b) return 0;
 
@@ -111,6 +120,7 @@ export const imageCounts = (
 
   return {
     total: images.length,
+    byTag: countByTag(images),
     untagged: images.filter((image) => image.tags.length === 0).length,
     any: images.filter((image) =>
       matchesImageFilter(image, { ...options, match: "any" }),

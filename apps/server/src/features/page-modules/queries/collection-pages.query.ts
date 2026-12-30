@@ -54,13 +54,15 @@ export const listPublishedCollectionPages = async (
   db: DatabaseExecutor,
 ): Promise<CollectionPage[]> => listCollectionPages(db, matchPublished());
 
-/** 非公開を含むどれかのページモジュールが、タグを記事コレクションの条件に使っているかを返す。 */
-export const isCollectionTag = async (
+/** 記事コレクションの条件に使っているタグごとに、非公開を含むページモジュールを数える。 */
+export const countCollectionPages = async (
   db: DatabaseExecutor,
-  tagId: string,
-): Promise<boolean> => {
-  const id = tagId.toLowerCase();
-  const pages = await listCollectionPages(db);
+): Promise<ReadonlyMap<string, number>> => {
+  const counts = new Map<string, number>();
 
-  return pages.some(({ tagIds }) => tagIds.includes(id));
+  for (const { tagIds } of await listCollectionPages(db)) {
+    for (const id of tagIds) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+
+  return counts;
 };

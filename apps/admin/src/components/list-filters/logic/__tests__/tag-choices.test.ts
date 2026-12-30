@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 
 import {
+  countTags,
   tagChoices,
   tagConditions,
   UNTAGGED,
@@ -17,7 +18,7 @@ const shownConditions = (selected: TagSelection) =>
     selected,
   }).map(({ condition }) => condition);
 
-test("タグ無しに続けて server の順にタグを並べ、選んでいるタグに選択を付ける", () => {
+test("タグ無しに続けて渡した順にタグを並べ、選んでいるタグに選択を付ける", () => {
   expect(
     tagChoices({
       tags: tagConditions([sea, { ...sky, count: 1 }]),
@@ -76,4 +77,26 @@ test("選び直しても、条件はタグを読んだときのものを使い�
   );
   expect(after[0]?.condition).toBe(UNTAGGED);
   expect(after[1]?.condition).toBe(tags[0]?.condition);
+});
+
+test("件数を添えて多い順に並べ、件数の無いタグは0件にし、固定タグは元の順のまま前に出す", () => {
+  expect(
+    countTags(
+      [
+        { id: "b", name: "固定2", pinned: true },
+        { id: "a", name: "固定1", pinned: true },
+        { id: "c", name: "写真", pinned: false },
+        { id: "d", name: "旅", pinned: false },
+      ],
+      new Map([
+        ["a", 9],
+        ["d", 2],
+      ]),
+    ).map(({ name, count }) => [name, count]),
+  ).toEqual([
+    ["固定2", 0],
+    ["固定1", 9],
+    ["旅", 2],
+    ["写真", 0],
+  ]);
 });

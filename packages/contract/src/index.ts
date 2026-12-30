@@ -81,7 +81,11 @@ export { MISSING_IMAGE } from "./images/missing-image";
 export {
   type AdminTag,
   type TagFilter,
+  type TagMaterial,
+  type TagScope,
+  type TagUsage,
   tagId,
+  tagMaterial,
   tagName,
   tagSummary,
 } from "./tags/tag-values";

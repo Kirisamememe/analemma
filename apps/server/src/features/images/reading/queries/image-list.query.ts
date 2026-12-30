@@ -4,7 +4,6 @@ import {
   and,
   asc,
   desc,
-  eq,
   gt,
   inArray,
   lt,
@@ -15,7 +14,10 @@ import { type ContractInputs, readImageCursor } from "@analemma/contract";
 
 import { image } from "@/db/schema/image";
 import { imageTagAssignment } from "@/db/schema/image-tags";
-import type { ImageRow } from "@/features/images/queries/images.query";
+import {
+  type ImageRow,
+  matchPublished,
+} from "@/features/images/queries/images.query";
 import { matchTagFilter } from "@/features/tags/queries/match-tag-filter.query";
 import type { DatabaseExecutor } from "@/platform/database";
 
@@ -59,7 +61,7 @@ export const matchImageTags = (
 export const matchImageScope = ({
   publishedOnly = false,
 }: Pick<ListInput, "publishedOnly">): SQL | undefined =>
-  publishedOnly ? eq(image.status, "published") : undefined;
+  publishedOnly ? matchPublished() : undefined;
 
 /** 一覧の範囲と状態の条件に合う画像を選ぶ SQL の条件。 */
 export const matchImageStatuses = ({

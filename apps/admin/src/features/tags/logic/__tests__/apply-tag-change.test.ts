@@ -79,6 +79,18 @@ describe("applyTagChange", () => {
     ]);
   });
 
+  test("外したタグと件数が同じ普通のタグがあれば、取り直した後と同じ ID の順に入れる", () => {
+    const tied = makeTag({ ...PINNED_A, pinned: false, id: "0", name: "空" });
+
+    const next = applyTagChange([PINNED_A, tied], {
+      kind: "unpin",
+      id: PINNED_A.id,
+      isAccepted: true,
+    });
+
+    expect(next.map(({ id }) => id)).toEqual([tied.id, PINNED_A.id]);
+  });
+
   test("server が固定を外すまでは、解除を送っても何も変えない", () => {
     expect(
       applyTagChange(TAGS, { kind: "unpin", id: "b", isAccepted: false }),
