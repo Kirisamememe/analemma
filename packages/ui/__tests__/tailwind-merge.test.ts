@@ -103,7 +103,6 @@ const UTILITY_PARTNERS: Readonly<Record<string, string | null>> = {
   "edge-b": "edge-t",
   "edge-l": "edge-t",
   "edge-r": "edge-l",
-  "edge-none": "edge-t",
   "dialog-backdrop-animation": null,
   "overlay-panel-animation": null,
   "modal-title-animation": null,

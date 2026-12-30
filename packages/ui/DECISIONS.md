@@ -96,7 +96,7 @@
 - **`edge-outer`**(4辺)。Dialog・Popover・drawer・ナビ・画像ビューアの帯と情報パネル・画像の上の矢印に使う。`fg` を light で 10%、dark で 14% 重ねる。線は面の外に載るので、面と背後の両方と見分けられる濃さが要る。dark では面が背後より明るく、light と同じ割合だと線が面の色に近づいて消える。背後の色は場所で変わるので1つの値ではそろえきれず、一番見えにくい Dialog と Modal で light とそろえた。
 - **`edge-t`・`edge-b`・`edge-l`・`edge-r`**(1辺)。記事のエディタの上段・操作の段・本文・記事情報の欄に使う。`fg` を light で 10%、dark で 9.5% 重ね、`canvas` の上で約 1.25:1 になる。
   - 外側に 1px ずらした `box-shadow` で描く。`shadow-*` とは一緒に使えず(`merge` は後に書いた方だけを残す)、1つの要素に引けるのは1辺で、後から当たった辺が前の辺を消す(`edge-t @sm:edge-b` と書ける)。
-  - `box-shadow` は forced-colors で消えるので、そのときだけ同じ辺を `border` で描く。ある幅から先で線を消すときは `@sm:edge-none` を書く。`shadow-none` だけでは、forced-colors の線が残る。
+  - `box-shadow` は forced-colors で消えるので、そのときだけ同じ辺を `border` で描く。`shadow-none` では、forced-colors の線が残る。
   - 後に描く隣の領域に隠れるときは、`z-sticky` を付ける。
 - `edge-outer` は `outline` で描く。focus の ring も `outline` なので、同じ要素で両方は見えない。ring が出ている間だけ縁が消えてよい要素(画像ビューアの情報パネル)には、そのまま付ける。両方を見せたい要素では、縁を `::after` に付ける(ナビの行の `after:edge-outer`)。
 - **`Separator`** は、並べた2つのものの間だけに置く(ユーザーが決めた)。領域の縁には使わない。縦の線は `div` なので、ボタンの中のように `span` しか置けない場所では、`span` に `border-s` を付ける。上下の間は横の線(`hr`)、左右の間は `orientation="vertical"` の縦の線にする。隣の入力欄などと間隔をそろえられるよう、線の前後の余白は親の `VStack` などで決める。縦の線の長さは、置く場所ごとに違うので、`Separator` は決めず、置く場所が className で渡す。

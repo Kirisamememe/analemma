@@ -100,7 +100,7 @@
 
 /* 本文の一番広い幅に、両端のボタンの中の余白(8px ずつ)と段の余白(4px ずつ)を足し、アイコンの端を本文の端にそろえる */
 @utility max-w-article-toolbar {
-  max-width: calc(var(--markdown-measure, 40rem) + --spacing(6));
+  max-width: calc(var(--markdown-measure) + --spacing(6));
 }
 
 @layer base {
@@ -108,6 +108,7 @@
     --size-nav-bar: --spacing(14);
     --size-page-bar: --spacing(12);
     --markdown-accent: var(--color-accent);
+    --markdown-measure: 40rem; /* 本文と書式の操作の段が、同じ幅を読む */
 
     @variant sm {
       --spacing-panel: --spacing(6);
