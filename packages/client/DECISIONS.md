@@ -6,7 +6,7 @@
 
 ## 公開 API の client(`public-api/`)
 
-- CMS の公開 API は、今の定義にある画像と記事コレクションの項目を解き、ほかの値は定義に無いキーも含めてそのまま返す(server の page-modules の `DECISIONS.md`)。client が、自分の定義で検査して、定義に無いキーを取り除く。新しい定義を送ってから新しいサイトに切り替えるまでの間も、古いサイトが自分の定義で読めるように。
+- CMS の公開 API は、今の定義にある画像と記事コレクションの項目の ID を公開用の値に置き換え、ほかの値は定義に無いキーも含めてそのまま返す(server の page-modules の `DECISIONS.md`)。client が、自分の定義で検査して、定義に無いキーを取り除く。新しい定義を送ってから新しいサイトに切り替えるまでの間も、古いサイトが自分の定義で読めるように。
 - 中身は、受け取った後に、渡された種類の中身のスキーマで検査してから返す。検査しなければ、推論した型を付けるのにキャストが要る。CMS は保存のときに検査しているので、ここで失敗するのは、公開サイトの定義が CMS に送った定義と食い違うとき(送り忘れなど)だけで、そのときは失敗として投げる。
 - 画像の項目を定義から消すと、CMS はそのキーに保存した ID を返す。切り替え前の公開サイトでは、その画像を取得できなかったものとして扱う。必須の項目を消したときも、ページのほかの中身を読めるようにするため。
 - 記事コレクションの項目を定義から消したときも、CMS はタグの ID を返すので、同じ理由で、切り替え前の公開サイトでは記事の無い一覧として扱う。
@@ -26,21 +26,26 @@
 - CMS へのリクエストは、リダイレクトを追わない(`redirect: "error"`)。リダイレクトの先に、定義とトークンを送り直さないため(Codex のレビューで見つかった)。
 - URL にユーザー名やパスワードが入っていれば、使い方の誤りにする。Node の `Request` が投げる例外のメッセージに URL が入り、CI のログに出るため(Codex のレビューで見つかった)。
 - 引数は、知らない option、値の無い `--url`、2つ以上の `--url` を、使い方の誤りにする。`--url` を打ち間違えたときに、環境変数の URL に黙って送らないため(Codex のレビューで見つかった)。
-- 終了コードは、受け付けられたら 0、断られた(合わないページがある・トークンが違う・定義のファイルが読めない)ら 1、使い方の誤りなら 2。CMS に届かないときと、CMS の想定外の失敗は、Node が失敗を書いて 1 で終わる。
+- 終了コードは、受け付けられたら 0、断られたら 1(合わないページがある・トークンが違う・定義のファイルが読めない)、使い方の誤りなら 2。CMS に届かないときと、CMS の想定外の失敗は、Node がエラーを標準エラーに出力し、終了コード 1 で終わる。
 - 入出力(引数・環境変数・読み込み・fetch・出力)は、`main.ts` が `runCli` に渡す。`runCli` のテストは、contract を実装したテスト用の CMS(`@orpc/server`)を相手に流す。
 - CLI だけは Node の API(`node:util` など)を使う。lint の設定で、`src/cli/` に Node の API を許し、`process.env` は `main.ts` でだけ読める(`tooling/DECISIONS.md`)。
 
 ## npm で公開する形
 
-ここにあるのは、npm で公開する手順を決めるまでの仮の形。`bin` の名前、型の配り方(型も1つのファイルにまとめるか、contract も公開するか)、CLI の文言の言語は、npm で公開する手順と一緒に、ユーザーと決める(直下の `AGENTS.md` の「まだ決めていないこと」)。
+ここにあるのは、npm で公開する手順を決めるまでの仮の形。`bin` の名前、型の配り方(型も1つのファイルにまとめるか、contract も公開するか)、CLI の文言の言語は、npm で公開する手順と一緒に、ユーザーと決める(リポジトリ直下の `AGENTS.md` の「まだ決めていないこと」)。
 
 - `package.json` の `exports`・`bin`・`files` を、`dist/` に書き出したものに向ける。リポジトリの中で client を import するワークスペースは無いので、`dist/` に向けても困らない。
 - JS は Bun で bundle する(SDK と CLI を別々に)。`zod` と `@orpc/*` は external にし(bundle に含めず)、contract は bundle に含める。Node は、拡張子の無い相対 import と、`node_modules` の中の TypeScript を読めないため。CLI には、ビルドのときに shebang を足す(ソースに書くと、単独の行のコメントとして lint に止められる)。
 - 型(`.d.ts`)は `tsc`(`tsconfig.build.json`)で書き出す。型は `@analemma/contract` を参照するので、client を公開するには、contract も公開する必要がある。contract も `bun pm pack` で固められ、型を build した `.d.ts` で出す(`packages/contract/DECISIONS.md`)。
 - build は、先に contract の build を流し、contract の `.d.ts` も作り直す。このフォルダをつないで使う公開サイトの tsc は、client の `.d.ts` から contract の `.d.ts` を読むので、client だけを作り直すと、contract の型が古いまま残る。
-- ビルドした CLI は、CI(`check.yml`)で1回流す。`package.json` の `bin` のパスのファイルを shebang で直に実行し、相対パスで渡した、名前だけが形に合わない定義のファイルで、終了コード 1 になり、その名前の誤り(`0.name`)が出ることを確かめる。定義のファイルを読み、default export の配列の中身まで検査したことが分かる(読み込みが壊れて、配列に届かないときは、別の文言になる)。bin のパス・shebang・bundle の external・定義のファイルの読み込みは、`runCli` を直に呼ぶテストでは通らないため。CMS に送るところは `runCli` のテストが確かめるので、CI では送らない。
+- ビルドした CLI は、CI(`check.yml`)で1回流す。`package.json` の `bin` のパスのファイルを shebang で直に実行し、相対パスで渡した、名前だけが形に合わない定義のファイルで、終了コード 1 になり、その名前の誤り(`0.name`)が出ることを確かめる。定義のファイルを読み、default export の配列の中身まで検査したことが分かる(読み込みが壊れて、配列に届かないときは、別の文言になる)。bin のパス・shebang・bundle の external・定義のファイルの読み込みは、`runCli` を直接呼ぶテストでは確かめられないため。CMS に送るところは `runCli` のテストが確かめるので、CI では送らない。
 - 公開するときは `bun publish`、固めるときは `bun pm pack` を使う。`package.json` の `workspace:*` を、contract の `version` に書き換えるのは Bun だけで、`npm pack`・`npm publish` は `workspace:*` を残し、利用者の側で依存を解決できない。
-- 固めたものに、build した SDK と CLI と、SDK のソースごとの `.d.ts` と、README と package.json だけが入り、`exports` と `bin` の指すファイルがどれも入り、contract への依存が contract の `version` になることと、build が contract の `.d.ts` を今のソースから作り直し、contract の `dist/` に固めた `.tgz` を消さないことを、テスト(`__tests__/pack.test.ts`)で確かめる。テストは、contract と同じく `src/` の外に置く(`packages/contract/DECISIONS.md`)。
+- テスト(`__tests__/pack.test.ts`)で次のことを確かめる。テストは、contract と同じく `src/` の外に置く(`packages/contract/DECISIONS.md`)。
+  - client の tarball に、build した SDK と CLI と、SDK のソースごとの `.d.ts` と、README と package.json だけが入る。
+  - `exports` と `bin` の指すファイルが、どれも tarball に入る。
+  - contract への依存が、contract の `version` になる。
+  - build が、contract の `.d.ts` を今のソースから作り直す。
+  - build が、contract の `dist/` に固めた `.tgz` を消さない。
 - `private: true` は、公開するときに外す(ユーザーが決めるまで公開しない)。
 
 ## TypeScript の設定

@@ -52,9 +52,9 @@ const html = toHtml(
 );
 ```
 
-- `images` は、画像の ID から、URL・幅・高さ・alt を引くための一覧。使う側が、自分の持つ画像から作る。`sources` は、幅ごとに用意した画像の候補で、`srcset` になる。
-- `missing` は、一覧に無い画像の所に、代わりに描く画像。キャプションは、そのまま残る。`alt` は、本文の言語に合わせて渡す。
-- `render` を省くと、`figure` の中の `img` になる。キャプションがあれば、`figcaption` も置く。`imageFigure` に `sizes` を渡すと、`sources` を持つ画像の `img` に、`sizes` を書く。
+- `images` は、画像の ID から、URL・幅・高さ・alt を引くための一覧。使う側が自分の持つ画像から作る。`sources` は、幅ごとに用意した画像の候補で、`srcset` になる。
+- `missing` は、一覧に無い画像の所に代わりに描く画像。キャプションはそのまま残る。`alt` は本文の言語に合わせて渡す。
+- `render` を省くと、`figure` の中の `img` になる。キャプションがあれば、`figcaption` も置く。`imageFigure` に `sizes` を渡すと、`sources` を持つ画像の `img` に `sizes` を書く。
 - 別の HTML にするなら、`render` に、画像と、`[ ]` の中(HTML の構文木)から、要素を作る関数を渡す。
 
 ```ts
@@ -75,7 +75,7 @@ imageDirective({
 
 ### 解析だけをする
 
-画像の一覧を持たない場面では、書き方だけ(`imageSyntax`)を渡す。
+画像の一覧を持たない場面では、構文の定義だけ(`imageSyntax`)を渡す。
 
 ```ts
 import { imageSyntax } from "@analemma/directives";
@@ -93,8 +93,8 @@ import { imageIds } from "@analemma/directives";
 const ids = imageIds(source);
 ```
 
-- 本文の文字列を渡す。本文に出てくる順に、同じ ID を重ねずに返す。
-- 数えるのは、描ける書き方の画像の directive(`::image{#画像のID}`)だけ。ID が無いものと、ほかの属性を書いたものは、数えない。一覧に無い ID も、数える。
+- 本文の文字列を渡す。本文に出てくる順に、重複を除いて ID を返す。
+- 数えるのは、構文の正しい画像の directive(`::image{#画像のID}`)だけ。ID が無いものと、ほかの属性を書いたものは、数えない。一覧に無い ID も、数える。
 
 ### WYSIWYG エディタで描く
 
@@ -109,7 +109,7 @@ const editor = createMarkdownEditor({
 ```
 
 - `images` は、`imageDirective` に渡す一覧と、同じ形。
-- `loading` は、一覧に無い ID の所に描く画像。使う側が `onMissing` で ID を受け取り、読み終わったら一覧に足す。
+- `loading` は、一覧に無い ID の所に描く画像。使う側が `onMissing` で ID を受け取り、画像を取得できたら一覧に足す。
 
 ```ts
 import { imageBlock } from "@analemma/directives/editor";
@@ -122,13 +122,13 @@ editor.insertBlock(imageBlock("harbor", "港の朝")); // ::image[港の朝]{#ha
 
 ### 誤り
 
-`@analemma/markdown-html` の `findIssues` が返す誤りに、次のコードで出る。書き方の誤りは、解析(`parse`)の誤りにも出る。位置と、付随する値の形は、解析器の README にある。
+`@analemma/markdown-html` の `findIssues` が返す誤りに、次のコードで出る。構文の誤りは解析(`parse`)の誤りにも出る。位置と、付随する値の形は、解析器の README にある。
 
-| コード                        | 何の誤りか                    | `values`            |
+| コード                        | 誤りの内容                    | `values`            |
 | ----------------------------- | ----------------------------- | ------------------- |
 | `missing-directive-attribute` | ID が無いか、値が空           | `name`・`attribute` |
-| `unknown-directive-attribute` | `id` のほかの属性がある       | `name`・`attribute` |
+| `unknown-directive-attribute` | `id` 以外の属性がある         | `name`・`attribute` |
 | `image-not-found`             | 画像の一覧に、ID の画像が無い | `id`                |
 
-- 一覧に無い画像の所には、`missing` の画像が出る。属性を誤ったものは、書いた文字のまま出る。
-- `image-not-found` は、定数でも export している(`IMAGE_NOT_FOUND`)。ほかの2つは、解析器が export している。
+- 一覧に無い画像の所には `missing` の画像が出る。属性に誤りのあるものは書いた文字のまま出る。
+- `image-not-found` は、定数でも export している(`IMAGE_NOT_FOUND`)。ほかの2つは解析器が export している。
