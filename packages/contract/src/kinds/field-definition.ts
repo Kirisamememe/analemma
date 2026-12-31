@@ -7,13 +7,13 @@ const MAX_FIELDS = 100;
 const isUnique = (values: readonly string[]): boolean =>
   new Set(values).size === values.length;
 
-/** 管理画面に出す、種類・項目・選択肢のラベル。 */
+/** 管理画面に出す、種類・フィールド・選択肢のラベル。 */
 export const displayLabel = checkText(
   z.string().trim().min(1).max(100),
   SINGLE_LINE,
 ).describe("管理画面に出すラベル。");
 
-/** 項目のキーで、中身のオブジェクトのキーになるもの。 */
+/** フィールドのキーで、中身のオブジェクトのキーになるもの。 */
 export const fieldKey = z
   .string()
   .max(64)
@@ -53,7 +53,7 @@ const booleanField = z.object({
   optional: z
     .never({
       error:
-        "真偽値の項目には optional を指定できない。3つ目の状態が要るなら select を使う",
+        "真偽値のフィールドには optional を指定できない。3つ目の状態が要るなら select を使う",
     })
     .optional(),
 });
@@ -106,23 +106,23 @@ type ScalarFieldInput = z.input<
   | typeof selectField
 >;
 
-/** 検査した、項目の定義。 */
+/** 検査した、フィールドの定義。 */
 export type FieldDefinition =
   | ScalarField
   | (z.output<typeof commonFields> & {
-      /** 項目の型。 */
+      /** フィールドの型。 */
       readonly type: "group" | "repeat";
-      /** 中に並べる項目の定義。 */
+      /** 中に並べるフィールドの定義。 */
       readonly fields: readonly FieldDefinition[];
     });
 
-/** 送る前の、項目の定義。 */
+/** 送る前の、フィールドの定義。 */
 export type FieldDefinitionInput =
   | ScalarFieldInput
   | (z.input<typeof commonFields> & {
-      /** 項目の型。 */
+      /** フィールドの型。 */
       readonly type: "group" | "repeat";
-      /** 中に並べる項目の定義。 */
+      /** 中に並べるフィールドの定義。 */
       readonly fields: readonly FieldDefinitionInput[];
     });
 
@@ -142,7 +142,7 @@ const repeatField = z.object({
   },
 });
 
-/** 種類の中の、1つの項目の定義。 */
+/** 種類の中の、1つのフィールドの定義。 */
 const fieldDefinition: z.ZodType<FieldDefinition, FieldDefinitionInput> =
   z.discriminatedUnion("type", [
     textField,
@@ -166,14 +166,14 @@ const nestedFields: z.ZodType<
   .min(1)
   .max(MAX_FIELDS)
   .refine((fields) => isUnique(fields.map(({ key }) => key)), {
-    error: "項目のキーが重複している",
+    error: "フィールドのキーが重複している",
   });
 
-/** 種類の直下に並べる項目の定義。 */
+/** 種類の直下に並べるフィールドの定義。 */
 export const fieldDefinitions = z
   .array(fieldDefinition)
   .max(MAX_FIELDS)
   .refine((fields) => isUnique(fields.map(({ key }) => key)), {
-    error: "項目のキーが重複している",
+    error: "フィールドのキーが重複している",
   })
-  .describe("フォームに並べる順の、項目の定義。");
+  .describe("フォームに並べる順の、フィールドの定義。");

@@ -20,7 +20,7 @@ const isContent = (value: unknown): value is PageModuleContent =>
   pageModuleContent.safeParse(value).success;
 
 describe("toPageModuleContent", () => {
-  test("空にした任意の項目をキーごと省く", () => {
+  test("空にした任意のフィールドをキーごと省く", () => {
     const fields = fieldDefinitions.parse([
       { ...title, optional: true },
       { key: "body", type: "longText", label: "本文", optional: true },
@@ -79,7 +79,7 @@ describe("toPageModuleContent", () => {
     ).toBe(true);
   });
 
-  test("必須の group と repeat は空でも送り、未入力の必須の項目は server の検査が issue にする", () => {
+  test("必須の group と repeat は空でも送り、未入力の必須のフィールドは server の検査が issue にする", () => {
     const fields = fieldDefinitions.parse([title, group, repeat]);
     const flat = toFlatContent(fields);
 

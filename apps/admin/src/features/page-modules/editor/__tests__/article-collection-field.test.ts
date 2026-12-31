@@ -37,7 +37,7 @@ type Opened = {
   readonly articles?: readonly FakeArticleSeed[];
   /** 保存してある中身。 */
   readonly content?: PageModuleContent;
-  /** 記事コレクションの項目が任意か。 */
+  /** 記事コレクションのフィールドが任意か。 */
   readonly optional?: boolean;
   /** 差し替える応答。 */
   readonly routes?: FakeRoutes;
@@ -142,7 +142,7 @@ test("固定を外したタグが残っていれば知らせ、選び直すま�
   });
 });
 
-test("無くなったタグが残っていれば知らせ、任意の項目なら固定タグが無くても外せる", async () => {
+test("無くなったタグが残っていれば知らせ、任意のフィールドなら固定タグが無くても外せる", async () => {
   const server = edit({
     pinned: [],
     content: { notes: page.id },
@@ -158,7 +158,7 @@ test("無くなったタグが残っていれば知らせ、任意の項目な�
   expect(server.pageModules()[0]?.content).toEqual({});
 });
 
-test("必須の項目には、外すボタンを出さない", async () => {
+test("必須のフィールドには、外すボタンを出さない", async () => {
   edit({ pinned: [NOTE.id], content: { notes: NOTE.id } });
 
   await screen.findByRole("button", { name: "差し替える（記事）" });
@@ -221,7 +221,7 @@ test("記事だけを読み込めなければ、選んだタグの名前を残�
   ).toBeDefined();
 });
 
-test("必須の項目を選ばずに保存するとエラーを出し、一覧を選ぶと消す", async () => {
+test("必須のフィールドを選ばずに保存するとエラーを出し、一覧を選ぶと消す", async () => {
   edit({ pinned: [NOTE.id] });
 
   await screen.findByRole("button", { name: "記事の一覧を選ぶ（記事）" });

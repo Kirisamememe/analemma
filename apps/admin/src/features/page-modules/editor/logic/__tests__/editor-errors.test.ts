@@ -9,7 +9,7 @@ import {
 const t = (key: string, values?: object) =>
   values === undefined ? key : `${key}(${Object.values(values).join(",")})`;
 
-test("同じ項目の issue をまとめ、結べない issue を Toast の文にする", () => {
+test("同じフィールドの issue をまとめ、結べない issue を Toast の文にする", () => {
   const issue = {
     code: "invalid_format",
     path: ["hero", "name"],

@@ -14,15 +14,15 @@ import { useTags } from "@/components/tags/hooks/use-tags";
 import { LISTED_ARTICLES_KEY } from "@/queries/article-list-keys";
 import { loadListedArticles } from "@/queries/articles-query";
 
-/** 記事コレクションの項目に渡す値。 */
+/** 記事コレクションのフィールドに渡す値。 */
 type Props = {
-  /** エラーを購読する項目の場所。 */
+  /** エラーを購読するフィールドの場所。 */
   name: string;
-  /** 項目のラベル。 */
+  /** フィールドのラベル。 */
   label: string;
-  /** 必須の項目か。 */
+  /** 必須のフィールドか。 */
   required: boolean;
-  /** 操作する項目と、そこまでの group や repeat の要素名。 */
+  /** 操作するフィールドと、そこまでの group や repeat の要素名。 */
   target: string;
   /** 固定タグを管理する画面の行き先。 */
   manageTagsHref: string;
@@ -32,7 +32,7 @@ type Props = {
   onChange: (value: string | null) => void;
 };
 
-/** 固定タグを1つ選び、公開サイトに渡す記事の一覧を決める項目。 */
+/** 固定タグを1つ選び、公開サイトに渡す記事の一覧を決めるフィールド。 */
 export const ArticleCollectionField = ({
   name,
   label,

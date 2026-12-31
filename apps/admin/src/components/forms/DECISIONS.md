@@ -75,7 +75,7 @@ Dialog の名前の入力(パスキーの追加と名前の変更、トークン
 
 ## Checkbox、Select、DateField、DateTimeField
 
-`field.Checkbox` はチェックを外した値を `false` として渡す。値は boolean だけを受け取る(ページモジュールの真偽値の項目は、いつも値を持つ)。`field.Select` は選択を解除した値を `null` で渡す。任意の Select では `null` のときも「選択なし」を選択中として表示し、その選択肢から矢印キーで移れるようにする。`field.DateField` は入力した日付を `YYYY-MM-DD` で渡す。`field.DateTimeField` は、分まで入れた日時を UTC の ISO 8601 で渡す。日付の欄とは値の形が違うので、別の部品にした(`packages/ui/DECISIONS.md` の「日時の入力欄」)。
+`field.Checkbox` はチェックを外した値を `false` として渡す。値は boolean だけを受け取る(ページモジュールの真偽値のフィールドは、いつも値を持つ)。`field.Select` は選択を解除した値を `null` で渡す。任意の Select では `null` のときも「選択なし」を選択中として表示し、その選択肢から矢印キーで移れるようにする。`field.DateField` は入力した日付を `YYYY-MM-DD` で渡す。`field.DateTimeField` は、分まで入れた日時を UTC の ISO 8601 で渡す。日付の欄とは値の形が違うので、別の部品にした(`packages/ui/DECISIONS.md` の「日時の入力欄」)。
 
 日付が未完の間は、React Aria Components の確定値に直前の日付が残る。`DateField` は、focus が外れた時点で年・月・日の状態を調べ、未完のときだけ React Aria Components の native の検証で送信を止める。TanStack Form が受け取った誤りは、ほかの入力と同じように表示する。呼び出し元が別の日付を渡したら、前の日付の未完の状態は引き継がない。
 

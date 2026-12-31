@@ -14,7 +14,7 @@ type Submission = EditorBase & {
   values: EditorValues;
 };
 
-/** ページモジュールを保存し、中身のエラーを送った時点の項目に結び付ける。 */
+/** ページモジュールを保存し、中身のエラーを送った時点のフィールドに結び付ける。 */
 export const savePageModule = async (
   api: ApiClient,
   { target, values, ...base }: Submission,

@@ -52,9 +52,9 @@ describe("1行の文字列", () => {
     ["タグの名前", messagesOf(tagName)],
     ["画像のタイトル", messagesOf(imageTitle)],
     ["画像の alt", messagesOf(imageAlt)],
-    ["テキストの項目の値", messagesOf(textValue)],
-    ["URL の項目の値", messagesOf(urlValue)],
-    ["種類・項目・選択肢のラベル", messagesOf(displayLabel)],
+    ["テキストのフィールドの値", messagesOf(textValue)],
+    ["URL のフィールドの値", messagesOf(urlValue)],
+    ["種類・フィールド・選択肢のラベル", messagesOf(displayLabel)],
     ["選択肢の値", selectOptionValue],
   ])(
     "%s は、改行・制御文字・対になっていないサロゲートを、この順の文言で断ること",
@@ -75,7 +75,7 @@ describe("複数行の文字列", () => {
     ["記事の概要", messagesOf(articleSummaryText)],
     ["記事の本文", messagesOf(articleBody)],
     ["画像の説明", messagesOf(imageDescription)],
-    ["長いテキストの項目の値", messagesOf(longTextValue)],
+    ["長いテキストのフィールドの値", messagesOf(longTextValue)],
   ])(
     "%s は、改行とタブを受け、ほかの制御文字と対になっていないサロゲートを、この順の文言で断ること",
     (_, messages) => {

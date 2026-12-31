@@ -21,7 +21,7 @@ export type PageMaterials = {
 
 /** 置き換える画像の ID と、集めた記事。 */
 type Sources = Pick<PageMaterials, "collected"> & {
-  /** 画像の項目が指す画像の ID。 */
+  /** 画像のフィールドが指す画像の ID。 */
   readonly imageIds: readonly string[];
 };
 

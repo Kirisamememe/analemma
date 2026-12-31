@@ -35,7 +35,7 @@ export const kindDefinition = z.object({
   fields: fieldDefinitions.refine(
     (fields) => measureDepth(fields) <= MAX_DEPTH,
     {
-      error: `項目の入れ子は、種類の直下の項目を含めて ${String(MAX_DEPTH)} 段まで`,
+      error: `フィールドの入れ子は、種類の直下のフィールドを含めて ${String(MAX_DEPTH)} 段まで`,
     },
   ),
 });

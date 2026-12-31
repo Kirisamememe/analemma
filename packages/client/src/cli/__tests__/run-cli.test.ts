@@ -283,7 +283,7 @@ describe("種類の定義を送る CLI", () => {
     },
   );
 
-  test("真偽値の項目を省けるようにした定義では、select を使うよう書き、何も送らずに 1 で終わること", async () => {
+  test("真偽値のフィールドを省けるようにした定義では、select を使うよう書き、何も送らずに 1 で終わること", async () => {
     const fields = [
       { key: "open", label: "受付中", type: "boolean", optional: true },
     ];
@@ -299,7 +299,7 @@ describe("種類の定義を送る CLI", () => {
     expect(result.received).toEqual([]);
     expect(result.stderr.join("\n").split("\n")).toEqual([
       "種類の定義を読めないため、送信しませんでした。",
-      "0.fields.0.optional: 真偽値の項目には optional を指定できない。3つ目の状態が要るなら select を使う",
+      "0.fields.0.optional: 真偽値のフィールドには optional を指定できない。3つ目の状態が要るなら select を使う",
     ]);
   });
 });

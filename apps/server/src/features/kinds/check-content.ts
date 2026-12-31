@@ -20,9 +20,9 @@ export type InvalidContent = {
   readonly issues: ContentIssue[];
 };
 
-/** 検査する中身と、種類の項目の定義。 */
+/** 検査する中身と、種類のフィールドの定義。 */
 export type ContentCheck = {
-  /** 種類の直下の項目の定義。 */
+  /** 種類の直下のフィールドの定義。 */
   readonly fields: readonly FieldDefinition[];
   /** 検査する中身。 */
   readonly content: unknown;

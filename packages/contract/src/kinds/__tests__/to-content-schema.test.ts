@@ -70,11 +70,11 @@ const issuesOf = (value: unknown): string[] =>
   keep.safeParse(value).error?.issues.map(({ path }) => path.join(".")) ?? [];
 
 describe("中身の検査", () => {
-  test("どの型の項目も、定義に合う値を受け付けること", () => {
+  test("どの型のフィールドも、定義に合う値を受け付けること", () => {
     expect(keep.parse(fullContent)).toEqual(fullContent);
   });
 
-  test("必須の項目が無いと断り、任意の項目は省けること", () => {
+  test("必須のフィールドが無いと断り、任意のフィールドは省けること", () => {
     expect(issuesOf({})).toEqual(["headline"]);
     expect(keep.parse({ headline: "a" })).toEqual({
       headline: "a",
@@ -88,7 +88,7 @@ describe("中身の検査", () => {
     expect(REPEAT_MAX_ITEMS).toBe(100);
   });
 
-  test("値の無い真偽値の項目は、項目の既定値として読むこと", () => {
+  test("値の無い真偽値のフィールドは、フィールドの既定値として読むこと", () => {
     const flags = fieldDefinitions.parse([
       { key: "flag", label: "表示", type: "boolean" },
       {
@@ -191,7 +191,7 @@ describe("中身の検査", () => {
       value: { headline: "a", links: [{ url: 1 }] },
       path: "links.0.url",
     },
-  ])("$title は、その項目の誤りとして断ること", ({ path, value }) => {
+  ])("$title は、そのフィールドの誤りとして断ること", ({ path, value }) => {
     expect(issuesOf(value)).toEqual([path]);
   });
 
@@ -214,7 +214,7 @@ describe("中身の検査", () => {
   });
 });
 
-describe("項目のキー", () => {
+describe("フィールドのキー", () => {
   test.each(["constructor", "toString", "hasOwnProperty", "valueOf"])(
     "%s のような、オブジェクトが元から持つ名前は使えないこと",
     (key) => {

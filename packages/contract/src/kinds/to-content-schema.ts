@@ -16,9 +16,9 @@ import type { FieldDefinition } from "./field-definition";
 /** 定義に無いキーを、残すか取り除くか。 */
 export type UnknownKeys = "keep" | "strip";
 
-/** 中身のスキーマを作るための、項目の定義と定義に無いキーの扱い。 */
+/** 中身のスキーマを作るための、フィールドの定義と定義に無いキーの扱い。 */
 export type ContentSchemaOptions = {
-  /** 種類の直下の項目の定義。 */
+  /** 種類の直下のフィールドの定義。 */
   readonly fields: readonly FieldDefinition[];
   /** 定義に無いキーの扱い。 */
   readonly unknownKeys: UnknownKeys;
@@ -56,7 +56,7 @@ const toValueSchema = (
   }
 };
 
-/** 項目の定義から、ページの中身を検査するスキーマを作る。 */
+/** フィールドの定義から、ページの中身を検査するスキーマを作る。 */
 export const toContentSchema = ({
   fields,
   unknownKeys,

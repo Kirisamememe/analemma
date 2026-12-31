@@ -9,7 +9,7 @@ type TextLimits = {
 };
 
 type GuideOptions = {
-  /** 空欄にできない項目か。 */
+  /** 空欄にできないフィールドか。 */
   required?: boolean;
   /** 書式など、文字数と一緒に伝える案内。 */
   hint?: string;

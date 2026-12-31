@@ -19,13 +19,13 @@ import { RepeatField } from "./repeat/repeat-field";
 import { createFieldGuide } from "@/components/forms/logic/field-guide";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
-/** 同じ段にある項目に渡す値。 */
+/** 同じ段にあるフィールドに渡す値。 */
 export type ContentFieldsProps = {
-  /** 項目の定義。 */
+  /** フィールドの定義。 */
   fields: readonly FieldDefinition[];
   /** 親の場所。 */
   prefix: string;
-  /** 項目を登録するフォーム。 */
+  /** フィールドを登録するフォーム。 */
   form: EditorForm;
   /** ここまでの group と repeat の要素名。 */
   parentLabel?: string;
@@ -33,30 +33,30 @@ export type ContentFieldsProps = {
   changed: (name: string) => void;
   /** 固定タグを管理する画面の行き先。 */
   manageTagsHref: string;
-  /** group の直下の項目か。 */
+  /** group の直下のフィールドか。 */
   inGroup?: boolean;
 };
 
-/** 入力欄のレンダリングに要る、項目の定義と文言。 */
+/** 入力欄のレンダリングに要る、フィールドの定義と文言。 */
 type InputOptions = {
-  /** エラーを購読する項目の場所。 */
+  /** エラーを購読するフィールドの場所。 */
   readonly name: string;
-  /** 項目の定義。 */
+  /** フィールドの定義。 */
   readonly definition: Exclude<
     FieldDefinition,
     Record<"fields", readonly FieldDefinition[]>
   >;
-  /** 操作する項目と、そこまでの group や repeat の要素名。 */
+  /** 操作するフィールドと、そこまでの group や repeat の要素名。 */
   readonly target: string;
   /** 固定タグを管理する画面の行き先。 */
   readonly manageTagsHref: string;
-  /** 各テキスト系項目の補足。 */
+  /** テキスト系の各フィールドの補足。 */
   readonly guides: {
-    /** 短いテキストの項目の補足。 */
+    /** 短いテキストのフィールドの補足。 */
     readonly text: string | undefined;
-    /** 長いテキストの項目の補足。 */
+    /** 長いテキストのフィールドの補足。 */
     readonly longText: string | undefined;
-    /** URL の項目の補足。 */
+    /** URL のフィールドの補足。 */
     readonly url: string | undefined;
   };
 };
@@ -246,5 +246,5 @@ const ContentFieldsContent = ({
   });
 };
 
-/** 定義の順に、中身の各項目をレンダリングする。 */
+/** 定義の順に、中身の各フィールドをレンダリングする。 */
 export const ContentFields = memo(ContentFieldsContent); // repeat の要素を動かしても、中の repeat を再レンダリングしない

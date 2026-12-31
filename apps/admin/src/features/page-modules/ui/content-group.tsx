@@ -17,7 +17,7 @@ export type ContentGroupProps = {
   error: string | undefined;
   /** 値を変えたことを示す文言。 */
   changedLabel?: string | undefined;
-  /** 項目の型。 */
+  /** フィールドの型。 */
   kind: "group" | "repeat";
   /** 親の group から見出しに枝をつなぐか。 */
   inGroup?: boolean;

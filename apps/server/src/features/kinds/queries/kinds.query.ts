@@ -28,7 +28,7 @@ export const lockKinds = async (
   return rows.map(({ name }) => name);
 };
 
-/** 種類の行の共有ロック(`FOR SHARE`)を取り、検査した項目の定義を返す。 */
+/** 種類の行の共有ロック(`FOR SHARE`)を取り、検査したフィールドの定義を返す。 */
 export const lockKindFieldsForShare = async (
   db: DatabaseExecutor,
   name: string,

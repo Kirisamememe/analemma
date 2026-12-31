@@ -18,7 +18,7 @@ type Sources = {
   >;
 };
 
-/** 管理用の画像を、公開サイトが受け取る画像の項目の値にする。 */
+/** 管理用の画像を、公開サイトが受け取る画像のフィールドの値にする。 */
 export const toFakePublishedImage = (image: FakeImage | undefined) =>
   publishedImageValue.parse(
     image?.status === "published"

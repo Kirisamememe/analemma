@@ -6,7 +6,7 @@ import { useChangedLabel, useServerError } from "@/components/forms";
 
 /** エラーを購読する group・repeat に渡す値。 */
 type Props = Omit<ContentGroupProps, "changedLabel" | "error"> & {
-  /** エラーを購読する項目の場所。 */
+  /** エラーを購読するフィールドの場所。 */
   name: string;
 };
 
