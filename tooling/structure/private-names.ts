@@ -4,7 +4,7 @@ import { LINE_BREAK } from "./prose";
 export type PrivateNameFinding = {
   /** 一覧に書いた名前。 */
   readonly name: string;
-  /** 1から数えた行の番号。 */
+  /** 1から数えた行番号。 */
   readonly line: number;
 };
 

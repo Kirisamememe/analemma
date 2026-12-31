@@ -1,6 +1,6 @@
 import type { AgyReviewer, ClaudeReviewer, Reviewer } from "./perspectives";
 
-/** 外の CLI に渡す場所。 */
+/** 外部の CLI に渡す場所。 */
 export type ReviewPaths = {
   /** レビューするコミットの中身を書き出したフォルダ。 */
   readonly tree: string;
@@ -12,13 +12,13 @@ export type ReviewPaths = {
 
 /** コマンドを組み立てる材料。 */
 type CommandRequest = {
-  /** レビューを流すものとモデル。 */
+  /** レビューに使う CLI とモデル。 */
   readonly reviewer: Reviewer;
-  /** 外の CLI に渡す場所。 */
+  /** 外部の CLI に渡す場所。 */
   readonly paths: ReviewPaths;
 };
 
-/** 外の CLI を、読み取り専用で呼ぶコマンド。 */
+/** 外部の CLI を、読み取り専用で呼ぶコマンド。 */
 export type ReviewCommand = {
   /** 実行するファイル。 */
   readonly command: string;

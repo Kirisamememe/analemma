@@ -21,7 +21,7 @@ type RestrictOptions = {
   readonly restrict: readonly Restriction[];
 };
 
-/** 余白と gap で使う目盛り。 */
+/** 余白と gap で使うスケール。 */
 export const SPACING_SCALE = [
   "0",
   "0.5",
@@ -174,7 +174,7 @@ const UI_RESTRICTIONS: readonly Restriction[] = [
   },
   {
     pattern: `${VARIANTS}(?!(?:[pm]|scroll-p)[xy]-panel$)-?(?:${SPACING_UTILITIES})-(?!(?:${SPACING.join("|")}|auto)$)`,
-    message: `余白は ${SPACING.join("・").replaceAll("\\", "")} の目盛りを使います。パネルの両端には、padding・margin・scroll-padding の x・y に panel も使えます。`,
+    message: `余白は ${SPACING.join("・").replaceAll("\\", "")} のスケールを使います。パネルの両端には、padding・margin・scroll-padding の x・y に panel も使えます。`,
   },
   {
     pattern: `${VARIANTS}(?!my-panel$)(?:m|my|mt|mb|mbs|mbe)-(?!(?:0|auto)$)`,
@@ -195,7 +195,7 @@ const UI_RESTRICTIONS: readonly Restriction[] = [
   {
     pattern: `${VARIANTS}text-\\((?!color:)[a-z\\-]+:`,
     message:
-      "文字の大きさは、theme.css の目盛りで書きます(型を付けた CSS 変数では書きません)。",
+      "文字の大きさは、theme.css のスケールで書きます(型を付けた CSS 変数では書きません)。",
   },
   {
     pattern: `${VARIANTS}font-\\d+$`,
@@ -242,7 +242,7 @@ const SCREEN_RESTRICTION: Restriction = {
 const PLAIN_SR_ONLY: Restriction = {
   pattern: "^sr-only$",
   message:
-    "読み上げにだけ渡す中身は、sr-only を書かずに VisuallyHidden(@analemma/ui/primitives/visually-hidden)で包みます。変わるたびに読み上げに伝える知らせは Announcement を使います。",
+    "読み上げにだけ渡す中身は、sr-only を書かずに VisuallyHidden(@analemma/ui/primitives/visually-hidden)で包みます。変わるたびにスクリーンリーダーに通知する文には、Announcement を使います。",
 };
 
 const FLEX_COLUMN: Restriction = {

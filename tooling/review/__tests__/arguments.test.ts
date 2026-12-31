@@ -10,7 +10,7 @@ const problemOf = (parsed: ReviewArguments | InvalidArguments): string =>
   parsed._tag === "Invalid" ? parsed.problem : "引数を読めてしまった";
 
 describe("bun run review の引数を読むこと", () => {
-  test("観点と、比べる元のブランチと、レビューするブランチを読むこと", () => {
+  test("観点と、比較元のブランチと、レビューするブランチを読むこと", () => {
     const parsed = parseReviewArguments([
       "--perspective",
       "ui",
@@ -148,7 +148,7 @@ describe("bun run review の引数を読むこと", () => {
     expect(parseReviewArguments(["--base", "phase/1"])._tag).toBe("Invalid");
   });
 
-  test("比べる元のブランチを省くか、空にすると断ること", () => {
+  test("比較元のブランチを省くか、空にすると断ること", () => {
     expect(problemOf(parseReviewArguments(["--perspective", "ui"]))).toContain(
       "--base",
     );

@@ -8,7 +8,7 @@ export type GlossaryFinding = {
   readonly term: string;
   /** 代わりに使う表記。 */
   readonly replacement: string;
-  /** 1から数えた行の番号。 */
+  /** 1から数えた行番号。 */
   readonly line: number;
 };
 

@@ -115,7 +115,7 @@ describe("1ファイルに component を1つ", () => {
   });
 });
 
-test("React の書き方をそろえるルールが、当たる書き方ごとに診断を出すこと", () => {
+test("React の書き方をそろえるルールが、違反する書き方ごとに診断を出すこと", () => {
   const { diagnostics } = lintFixture(
     "invalid/packages/ui/src/patterns/strict-react.tsx",
   );

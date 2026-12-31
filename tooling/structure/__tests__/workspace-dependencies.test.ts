@@ -47,7 +47,7 @@ test("markdown-parser の package は、ほかのワークスペースに依存�
   expect(names.filter((name) => name.startsWith("@analemma/"))).toEqual([]);
 });
 
-test("markdown-html の package は、markdown-parser・markdown-theme のほかのワークスペースに依存しないこと", () => {
+test("markdown-html の package は、markdown-parser・markdown-theme 以外のワークスペースに依存しないこと", () => {
   const names = dependencyNamesOf("packages/markdown-html/package.json");
 
   expect(names.length).toBeGreaterThan(0);
@@ -68,7 +68,7 @@ test("markdown-theme の package は、ほかのワークスペースに依存�
   expect(names.filter((name) => name.startsWith("@analemma/"))).toEqual([]);
 });
 
-test("markdown-editor の package は、markdown-parser・markdown-theme のほかのワークスペースに依存しないこと", () => {
+test("markdown-editor の package は、markdown-parser・markdown-theme 以外のワークスペースに依存しないこと", () => {
   const names = dependencyNamesOf("packages/markdown-editor/package.json");
 
   expect(names.length).toBeGreaterThan(0);
@@ -82,7 +82,7 @@ test("markdown-editor の package は、markdown-parser・markdown-theme のほ�
   ).toEqual([]);
 });
 
-test("directives の package は、markdown-parser・markdown-html・markdown-editor のほかのワークスペースに依存しないこと", () => {
+test("directives の package は、markdown-parser・markdown-html・markdown-editor 以外のワークスペースに依存しないこと", () => {
   const names = dependencyNamesOf("packages/directives/package.json");
 
   expect(names.length).toBeGreaterThan(0);

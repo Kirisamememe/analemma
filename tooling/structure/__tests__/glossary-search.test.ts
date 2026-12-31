@@ -23,7 +23,7 @@ const lines = (...texts: string[]): Prose[] => [
 ];
 
 describe("使わない表記の探し方", () => {
-  test("取り出した文の行の番号に、文の中の行を足した番号を返すこと", () => {
+  test("取り出した文の行番号に、文の中の行を足した番号を返すこと", () => {
     expect(
       findBannedTerms({
         glossary,

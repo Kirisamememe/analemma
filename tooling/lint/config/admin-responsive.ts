@@ -1,6 +1,6 @@
 /** `no-restricted-classes` で止める class の形。 */
 export type ClassRestriction = {
-  /** class に当てる正規表現。 */
+  /** class と照合する正規表現。 */
   readonly pattern: string;
   /** 診断の文言。 */
   readonly message: string;

@@ -18,7 +18,7 @@ const BOUNDARY = "project(styling-boundary)";
 describe("管理画面の画面のコードの class", () => {
   const file = "invalid/apps/admin/src/routes/styled-screen.tsx";
 
-  test("決めた class の外に、条件の枝とテンプレートリテラルの補間の中も含めて、class ごとに診断を出すこと", () => {
+  test("決めた class 以外の class に、条件の枝とテンプレートリテラルの補間の中も含めて、class ごとに診断を出すこと", () => {
     const expected: Expected[] = [
       [5, "画面のコードは"],
       [5, "画面のコードは"],
@@ -43,7 +43,7 @@ describe("管理画面の画面のコードの class", () => {
     expect(diagnosticsOf({ file, rule: BOUNDARY }, expected)).toEqual(expected);
   });
 
-  test("部品の story でも、画面のコードと同じく、決めた class の外と style に診断を出すこと", () => {
+  test("部品の story でも、画面のコードと同じく、決めた class 以外の class と、style に診断を出すこと", () => {
     const stories = "invalid/apps/storybook/src/ui/styled.stories.tsx";
 
     const classes: Expected[] = [
@@ -61,7 +61,7 @@ describe("管理画面の画面のコードの class", () => {
     );
   });
 
-  test("色の見本でも、色ごとの決まりのほか(任意の値・文字の役割・面の不透明度)には診断を出すこと", () => {
+  test("色の見本でも、色ごとの決まり以外(任意の値・文字の役割・面の不透明度)には診断を出すこと", () => {
     const expected: Expected[] = [
       [4, "任意の値"],
       [5, "文字の大きさと太さは"],
@@ -207,7 +207,7 @@ describe("管理画面の画面のコードの class", () => {
 });
 
 describe("管理画面の縦の並べ方", () => {
-  test("ui/ では、素の flex-col と非レスポンシブ variant 付きに診断を出し、レスポンシブ単独切替には出さないこと", () => {
+  test("ui/ では、素の flex-col と、hover: などの付いた flex-col に診断を出し、ブレークポイントだけを付けた flex-col(@sm:flex-col)には出さないこと", () => {
     const expected: Expected[] = [
       [3, "縦に並べるときは"],
       [5, "縦に並べるときは"],
@@ -224,7 +224,7 @@ describe("管理画面の縦の並べ方", () => {
     ).toEqual(expected);
   });
 
-  test("ui/ では、素の flex と非レスポンシブ variant 付きに診断を出し、inline-flex やレスポンシブ単独復帰には出さないこと", () => {
+  test("ui/ では、素の flex と、hover: などの付いた flex に診断を出し、inline-flex と、ブレークポイントだけを付けた flex(sm:flex)には出さないこと", () => {
     const expected: Expected[] = [
       [3, "横に並べるときは"],
       [7, "横に並べるときは"],

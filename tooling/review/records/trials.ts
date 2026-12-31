@@ -13,7 +13,7 @@ export type TrialEnd = {
   readonly at: string;
   /** 終わった理由。 */
   readonly reason: EndReason;
-  /** 外の CLI の終了コード。 */
+  /** 外部の CLI の終了コード。 */
   readonly exitStatus: number | null;
 };
 
@@ -25,13 +25,13 @@ export type TrialRecord = {
   readonly round: number;
   /** 同じ回の中での試行の番号。 */
   readonly trial: number;
-  /** レビューを流したもの。 */
+  /** レビューに使った CLI。 */
   readonly runner: Reviewer["runner"];
   /** 実際に使ったモデルの ID。 */
   readonly model: string;
   /** Codex や Claude Code の reasoning effort。 */
   readonly effort?: string | undefined;
-  /** 比べる元。 */
+  /** 比較元。 */
   readonly base: {
     /** `--base` に渡した名前。 */
     readonly name: string;
@@ -45,7 +45,7 @@ export type TrialRecord = {
     /** コミットの SHA。 */
     readonly commit: string;
   };
-  /** ブランチの変更の全体と、直したコミットの、どちらをレビューしたか。 */
+  /** ブランチの変更全体と、直したコミットの、どちらをレビューしたか。 */
   readonly scope: "branch" | "fixes";
   /** 始めた時刻(ISO 8601)。 */
   readonly startedAt: string;

@@ -36,8 +36,7 @@ const rule = {
   meta: {
     type: "problem",
     docs: {
-      description:
-        "Disallow VStack and HStack with a single static child element",
+      description: "静的な子が1つだけの VStack と HStack を禁止する。",
     },
     schema: [],
   },

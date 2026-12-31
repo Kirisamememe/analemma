@@ -30,7 +30,7 @@ const rule = {
     type: "problem",
     docs: {
       description:
-        "Disallow hardcoded path strings in JSX href attributes in apps/admin",
+        "管理画面の JSX の href に、パスの文字列を直書きすることを禁止する。",
     },
     schema: [],
   },

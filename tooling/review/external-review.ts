@@ -28,13 +28,13 @@ const execute = ({ args, command, cwd, input }: Invocation) =>
     input,
   });
 
-/** 外の CLI で流すレビュー。 */
+/** 外部の CLI で流すレビュー。 */
 type ExternalReview = {
-  /** レビューを流すものとモデル。 */
+  /** レビューに使う CLI とモデル。 */
   readonly reviewer: Reviewer;
-  /** 外の CLI に渡す場所。 */
+  /** 外部の CLI に渡す場所。 */
   readonly paths: ReviewPaths;
-  /** 外の CLI の出力を書くファイル。 */
+  /** 外部の CLI の出力を書くファイル。 */
   readonly log: string;
   /** prompt。 */
   readonly prompt: string;
@@ -44,7 +44,7 @@ const report = (message: string): void => {
   process.stderr.write(`${message}\n`);
 };
 
-/** 外の CLI でレビューを流し、結果を書いて、試行が終わった理由を返す。 */
+/** 外部の CLI でレビューを流し、結果を書いて、試行が終わった理由を返す。 */
 export const runExternalReview = ({
   log,
   paths,
@@ -64,7 +64,9 @@ export const runExternalReview = ({
 
   if (executed.error !== undefined) {
     writeFileSync(log, executed.error.message);
-    report(`${command.command} を流せなかった:${executed.error.message}`);
+    report(
+      `${command.command} を実行できませんでした:${executed.error.message}`,
+    );
 
     return { reason: "failed", exitStatus: null };
   }
@@ -86,7 +88,7 @@ export const runExternalReview = ({
 
   if (executed.status !== 0 || text.trim() === "") {
     rmSync(paths.result, { force: true });
-    report(`レビューが失敗した。出力は ${log} にある。`);
+    report(`レビューが失敗しました。出力は ${log} にあります。`);
 
     return { reason: "failed", exitStatus: executed.status };
   }
@@ -97,7 +99,7 @@ export const runExternalReview = ({
 
   if (verdict === undefined) {
     report(
-      "結果の最後の行が VERDICT: LGTM でも VERDICT: CHANGES_REQUESTED でもない。結果を読んで判断してください。",
+      "結果の最後の行が VERDICT: LGTM でも VERDICT: CHANGES_REQUESTED でもありません。結果を読んで判断してください。",
     );
 
     return { reason: "unreadable-verdict", exitStatus: executed.status };
@@ -106,7 +108,7 @@ export const runExternalReview = ({
   process.stdout.write(
     verdict === "lgtm"
       ? "判定:LGTM(重要度が高と中の指摘が無い)\n"
-      : "判定:直してほしいことがある\n",
+      : "判定:要修正(重要度が高か中の指摘がある)\n",
   );
 
   return { reason: verdict, exitStatus: executed.status };

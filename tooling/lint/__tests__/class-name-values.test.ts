@@ -21,7 +21,7 @@ describe("その場の条件で選ぶ className", () => {
     }
   });
 
-  test("条件の枝・&& の右・テンプレートリテラルの補間の中の class も、決まりの外と、theme.css に無いものに診断を出すこと", () => {
+  test("条件の枝・&& の右辺・テンプレートリテラルの補間の中でも、決まりに合わない class と、theme.css に無い class に診断を出すこと", () => {
     const restricted: Expected[] = [
       [7, "余白は"],
       [12, "余白は"],
@@ -79,7 +79,7 @@ describe("その場の条件で選ぶ className", () => {
 describe("部品の className に渡す呼び出しと変数", () => {
   const callsFile = "invalid/packages/ui/src/class-calls/unchecked-calls.tsx";
 
-  test("import した tv の関数と slots・その className の option・同じファイルの …ClassName(s) の変数(呼び出しの結果を含む)と一覧の引き当てを、className と merge の引数に渡せること", () => {
+  test("import した tv の関数と slots・その className の option・同じファイルの …ClassName(s) の変数(呼び出しの結果を含む)と、文字列の一覧をキーで参照する式を、className と merge の引数に渡せること", () => {
     expect(
       lintFixture("valid/packages/ui/src/class-calls/checked-calls.tsx")
         .diagnostics,

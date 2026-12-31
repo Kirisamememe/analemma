@@ -1,7 +1,7 @@
 const padded = "p-4";
 const active = padded.length > 0;
 
-/** その場の条件に、検査できない値と決まりの外の class を書く。 */
+/** その場の条件に、検査できない値と決まりに合わない class を書く。 */
 export const InvalidConditionalClassName = () => (
   <>
     <span className={active ? "p-5" : "unknown-class-probe"} />

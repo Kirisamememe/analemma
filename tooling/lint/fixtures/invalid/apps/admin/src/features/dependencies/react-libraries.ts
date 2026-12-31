@@ -5,5 +5,5 @@ import { useTranslation } from "react-i18next";
 export { jsx } from "react/jsx-runtime";
 export type { Meta } from "@storybook/react";
 
-/** 画面が使う外のライブラリ。 */
+/** 画面が使う外部ライブラリ。 */
 export const dependencies = [useQuery, useRouteContext, useTranslation];

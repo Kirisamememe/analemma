@@ -14,15 +14,15 @@ const repoRoot = join(import.meta.dirname, "../../..");
 const MAX_BUFFER = 64 * 1024 * 1024;
 
 const USAGE =
-  "使い方:bun run review:plan -- --base <比べる元のブランチ> [--head <ブランチかコミット>] [--stack]";
+  "使い方:bun run review:plan -- --base <比較元のブランチ> [--head <ブランチかコミット>] [--stack]";
 
 /** 判定する git 範囲。 */
 type PlanRange = {
-  /** 比べる元のコミット SHA。 */
+  /** 比較元のコミット SHA。 */
   readonly base: string;
   /** 対象のコミット SHA。 */
   readonly head: string;
-  /** Stacked PR 全体のまとめレビューか。 */
+  /** Stacked PR 全体の一括レビューか。 */
   readonly isStack?: boolean | undefined;
 };
 
@@ -106,7 +106,7 @@ const runCli = (argv: readonly string[]): number => {
 
   if (values.base === undefined || values.base === "") {
     process.stderr.write(
-      `--base に、比べる元のブランチを渡してください。\n${USAGE}\n`,
+      `--base に、比較元のブランチを渡してください。\n${USAGE}\n`,
     );
 
     return 2;
