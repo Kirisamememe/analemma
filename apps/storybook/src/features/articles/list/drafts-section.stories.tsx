@@ -5,7 +5,7 @@ import { type ReactNode, useState } from "react";
 
 import { VStack } from "@analemma/ui/layout";
 
-import { DraftsSection } from "@/features/articles/drafts-section";
+import { DraftsSection } from "@/features/articles/list/drafts-section";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import {
@@ -119,7 +119,7 @@ const Example = ({ count, reply }: Args): ReactNode => {
 };
 
 const meta = {
-  title: "features/articles/DraftShelf",
+  title: "features/articles/DraftsSection",
   component: Example,
   parameters: { layout: "padded", stage: null },
   args: { count: 1, reply: "saved" },

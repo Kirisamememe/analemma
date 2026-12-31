@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { HStack, VStack } from "@analemma/ui/layout";
 import { Badge } from "@analemma/ui/primitives/badge";
@@ -14,7 +14,6 @@ import { ArticleDate } from "./article-date";
 import { ArticleTags } from "./article-tags";
 
 import { ArticleCover } from "@/components/articles/ui/article-cover";
-import { useToggleArticlePublication } from "@/features/articles/hooks/use-toggle-article-publication";
 import { useTranslate } from "@/i18n/use-translate";
 import type { ArticleSummary } from "@/queries/articles-query";
 
@@ -27,27 +26,28 @@ type Props = {
   datetime: string | null;
   /** 固定タグの ID の集合。 */
   pinnedTagIds: ReadonlySet<string>;
-  /** 行の記事を削除してよいか確かめる関数。 */
-  onDelete: (article: ArticleSummary) => void;
+  /** 公開状態の変更を送っているか。 */
+  isPending: boolean;
+  /** 公開と非公開を切り替える関数。 */
+  onTogglePublication: () => void;
+  /** 記事を削除してよいか確かめる関数。 */
+  onDelete: () => void;
 };
 
-const ArticleRowContent = ({
+/** 記事の一覧の1行。 */
+export const ArticleRow = ({
   article,
   href,
   datetime,
   pinnedTagIds,
+  isPending,
+  onTogglePublication,
   onDelete,
 }: Props): ReactNode => {
   const t = useTranslate();
   const { title } = article;
   const published = article.status === "published";
   const tags = splitPinnedTags(article.tags, pinnedTagIds);
-
-  const publication = useToggleArticlePublication({
-    id: article.id,
-    title,
-    published,
-  });
 
   const actions: readonly ActionMenuItem<"toggle" | "delete">[] = [
     published
@@ -57,8 +57,8 @@ const ArticleRowContent = ({
   ];
 
   const act = (action: "toggle" | "delete") => {
-    if (action === "delete") onDelete(article);
-    else publication.toggle();
+    if (action === "delete") onDelete();
+    else onTogglePublication();
   };
 
   const details = (
@@ -109,7 +109,7 @@ const ArticleRowContent = ({
       </VStack>
       <ActionMenu
         className="relative shrink-0"
-        isPending={publication.isPending}
+        isPending={isPending}
         items={actions}
         label={t("articles.actions", { title })}
         pendingLabel={t("ui.pending")}
@@ -118,6 +118,3 @@ const ArticleRowContent = ({
     </HStack>
   );
 };
-
-/** 記事の一覧の1行。 */
-export const ArticleRow = memo(ArticleRowContent);

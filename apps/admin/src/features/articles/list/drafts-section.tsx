@@ -1,13 +1,14 @@
 import { type ReactNode, useState } from "react";
 
 import { DeleteArticleDialog } from "./delete-article-dialog";
+import { DraftItem } from "./draft-item";
 import type { ArticleDeletion } from "./hooks/use-delete-article";
 import { usePinnedTagIds } from "./hooks/use-pinned-tag-ids";
-import { DraftShelf } from "./ui/drafts/draft-shelf";
-import { DraftShelfLoading } from "./ui/drafts/draft-shelf-loading";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
+import { DraftShelf } from "@/features/articles/ui/drafts/draft-shelf";
+import { DraftShelfLoading } from "@/features/articles/ui/drafts/draft-shelf-loading";
 import { useTranslate } from "@/i18n/use-translate";
 import { ALL_ARTICLES_KEY } from "@/queries/article-list-keys";
 import { type DraftSummary, loadAllArticles } from "@/queries/articles-query";
@@ -50,12 +51,18 @@ export const DraftsSection = ({ hrefOf }: Props): ReactNode => {
     <>
       {lists._tag === "Loading" && <DraftShelfLoading />}
       {rows.length > 0 && (
-        <DraftShelf
-          drafts={rows}
-          hrefOf={hrefOf}
-          pinnedTagIds={pinnedTagIds}
-          onDelete={askDelete}
-        />
+        <DraftShelf count={rows.length}>
+          {rows.map((draft) => (
+            <DraftItem
+              key={draft.id}
+              draft={draft}
+              href={hrefOf(draft.id)}
+              pinnedTagIds={pinnedTagIds}
+              wide={rows.length === 1}
+              onDelete={askDelete}
+            />
+          ))}
+        </DraftShelf>
       )}
       {deletion !== undefined && (
         <DeleteArticleDialog

@@ -3,11 +3,11 @@ import type { ReactNode } from "react";
 import { VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 
+import { ArticleItem } from "./article-item";
 import { groupByYear } from "./logic/article-years";
-import { ArticleRow } from "./row/article-row";
-import { YearSection } from "./year-section";
 
 import { EmptyState } from "@/components/states/ui/empty-state";
+import { YearSection } from "@/features/articles/ui/year-section";
 import { useTranslate } from "@/i18n/use-translate";
 import type { ArticleSummary } from "@/queries/articles-query";
 
@@ -76,7 +76,7 @@ export const ArticleList = ({
           year={group.year}
         >
           {group.rows.map((article) => (
-            <ArticleRow
+            <ArticleItem
               key={article.id}
               article={article}
               datetime={datetimeOf(article)}

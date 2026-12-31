@@ -8,12 +8,12 @@ import { articleSearch } from "./logic/article-search";
 
 import { PageHeader } from "@/components/page-header/ui/page-header";
 import { PageContainer } from "@/components/shell/ui/page-container";
-import { ArticleListSection } from "@/features/articles/article-list-section";
+import { ManageTagsLink } from "@/components/tags/ui/manage-tags-link";
 import { ArticleRefreshNotice } from "@/features/articles/article-refresh-notice";
-import { DraftsSection } from "@/features/articles/drafts-section";
-import type { ChangeArticleList } from "@/features/articles/logic/article-filter";
+import { ArticleListSection } from "@/features/articles/list/article-list-section";
+import { DraftsSection } from "@/features/articles/list/drafts-section";
+import type { ChangeArticleList } from "@/features/articles/list/logic/article-filter";
 import { WriteArticleButton } from "@/features/articles/write-article-button";
-import { ManageTagsLink } from "@/features/tags/ui/manage-tags-link";
 
 /** 下書きの棚と、記事の一覧の画面。 */
 export const ArticlesPage = (): ReactNode => {

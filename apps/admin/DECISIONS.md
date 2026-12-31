@@ -47,7 +47,7 @@ Vite は `resolve.tsconfigPaths` で `paths` を読み、本番のビルド・�
 
 ## 複数の feature から使う部品
 
-複数の feature から使う、管理画面に固有の部品は `src/components/` に置き、`@/components/...` から import する。パスキーの名前の入力欄のように、管理画面の訳と contract の検査を持つ部品を、ラベルや検査を呼び出し元から受け取るデザインシステム(`packages/ui`)の部品と分ける。`components/` は features を import しない。利用する feature 同士が、部品を通じて依存し合わずに済む。
+複数の feature から使う、管理画面に固有の部品は `src/components/` に置き、`@/components/...` から import する。タグを付け外しする欄(`TagEditor`)のように、管理画面の訳と contract の検査を持つ部品を、ラベルや検査を呼び出し元から受け取るデザインシステム(`packages/ui`)の部品と分ける。`components/` は features を import しない。利用する feature 同士が、部品を通じて依存し合わずに済む。
 
 その部品だけの見た目(class を書く部品)は、`components/<名前>/ui/` に置く(ユーザーが決めた)。feature の `ui/` と同じ決まりで class を書ける。画像の一覧のタイルと行(`components/images/ui/`)は、配信用の画像・変換を待つ状態・選択のような、管理画面の画像の言葉でできていて、使うのも `components/images` だけなので、デザインシステム(`packages/ui`)には置かない。
 

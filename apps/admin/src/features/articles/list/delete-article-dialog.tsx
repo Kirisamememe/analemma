@@ -4,7 +4,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog/ui/confirm-dialog";
 import {
   type ArticleDeletion,
   useDeleteArticle,
-} from "@/features/articles/hooks/use-delete-article";
+} from "@/features/articles/list/hooks/use-delete-article";
 import { useTranslate } from "@/i18n/use-translate";
 
 const DESCRIPTIONS = {

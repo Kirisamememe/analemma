@@ -10,12 +10,12 @@ import { useApiQuery } from "@/api/server-state/server-state";
 import { FilterPopover } from "@/components/list-filters/filter-popover";
 import { ListConditions } from "@/components/list-filters/ui/list-conditions";
 import { ListOrder } from "@/components/list-filters/ui/list-order";
-import { DeleteArticleDialog } from "@/features/articles/delete-article-dialog";
-import type { ArticleDeletion } from "@/features/articles/hooks/use-delete-article";
 import {
   ArticleList,
   type ArticleOrder,
-} from "@/features/articles/ui/article-list";
+} from "@/features/articles/list/article-list";
+import { DeleteArticleDialog } from "@/features/articles/list/delete-article-dialog";
+import type { ArticleDeletion } from "@/features/articles/list/hooks/use-delete-article";
 import { ALL_ARTICLES_KEY } from "@/queries/article-list-keys";
 import { type ArticleSummary, loadAllArticles } from "@/queries/articles-query";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";

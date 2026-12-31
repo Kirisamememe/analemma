@@ -3,13 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import type { ReactNode } from "react";
 
-import * as cards from "../draft-card";
-import { DraftShelf } from "../draft-shelf";
+import * as items from "../draft-item";
+import { DraftsSection } from "../drafts-section";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { ALL_ARTICLES_KEY } from "@/queries/article-list-keys";
-import { type DraftSummary, loadAllArticles } from "@/queries/articles-query";
+import { loadAllArticles } from "@/queries/articles-query";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
@@ -20,7 +20,6 @@ afterEach(cleanup);
 
 const NOTES = { id: "019c0000-0000-7000-8000-0000000000a1", name: "手記" };
 const FILM = { id: "019c0000-0000-7000-8000-0000000000a2", name: "フィルム" };
-const PINNED: ReadonlySet<string> = new Set([NOTES.id]);
 
 const createServer = () =>
   createArticleRoutes({
@@ -42,15 +41,9 @@ const createServer = () =>
     pinned: [NOTES.id],
   });
 
-const noop = () => undefined;
 const hrefOf = (id: string) => `/articles/${id}`;
 
-type ShelfProps = {
-  /** 固定タグの ID の集合。 */
-  pinnedTagIds?: ReadonlySet<string>;
-};
-
-const Shelf = ({ pinnedTagIds = PINNED }: ShelfProps): ReactNode => {
+const Shelf = (): ReactNode => {
   const { api } = useAppContext();
 
   const lists = useApiQuery({
@@ -60,14 +53,7 @@ const Shelf = ({ pinnedTagIds = PINNED }: ShelfProps): ReactNode => {
 
   return (
     <>
-      {lists._tag === "Loaded" && (
-        <DraftShelf
-          drafts={lists.data.drafts}
-          hrefOf={hrefOf}
-          pinnedTagIds={pinnedTagIds}
-          onDelete={noop}
-        />
-      )}
+      <DraftsSection hrefOf={hrefOf} />
       <ul aria-label="記事">
         {lists._tag === "Loaded" &&
           lists.data.articles.map(({ id, title }) => <li key={id}>{title}</li>)}
@@ -100,22 +86,7 @@ const articleTitles = () =>
 const articleCalls = (calls: readonly string[]) =>
   calls.filter((path) => path.startsWith("admin/articles")).toSorted();
 
-const draft = (id: string, title: string): DraftSummary => ({
-  id,
-  title,
-  opening: "The first lines.",
-  updatedAt: "2026-12-03T01:24:00Z",
-  cover: null,
-  tags: [],
-});
-
-const STATIC_DRAFTS = [
-  draft("d1", "Two cameras"),
-  draft("d2", "Winter"),
-  draft("d3", "Night walk"),
-];
-
-describe("DraftShelf", () => {
+describe("DraftsSection", () => {
   test("カードには固定タグだけを出し、普通のタグは出さない", async () => {
     render(<Shelf />, await setUp(createServer().routes));
 
@@ -237,31 +208,23 @@ describe("DraftShelf", () => {
     expect(screen.queryByRole("link", { name: "二台のカメラ" })).toBeNull();
   });
 
-  test("並び順の補足は、下書きが2つ以上のときだけ出す", async () => {
-    const { wrapper } = await setUp(createServer().routes);
+  test("並び順の補足は下書きが2つ以上のときだけ、続きを書く案内は1つだけのときに出す", async () => {
+    const { routes } = createArticleRoutes({
+      articles: [{ title: "冬至の夜", datetime: "2026-12-02T01:24:00Z" }],
+    });
 
-    const { rerender } = render(
-      <DraftShelf
-        drafts={STATIC_DRAFTS.slice(0, 1)}
-        hrefOf={hrefOf}
-        pinnedTagIds={PINNED}
-        onDelete={noop}
-      />,
-      { wrapper },
-    );
+    render(<Shelf />, await setUp(routes));
+    await screen.findByRole("link", { name: "冬至の夜" });
 
     expect(screen.queryByText("最後に編集した順")).toBeNull();
+    expect(screen.getByText("続きを書く")).toBeDefined();
+    cleanup();
 
-    rerender(
-      <DraftShelf
-        drafts={STATIC_DRAFTS}
-        hrefOf={hrefOf}
-        pinnedTagIds={PINNED}
-        onDelete={noop}
-      />,
-    );
+    render(<Shelf />, await setUp(createServer().routes));
+    await screen.findByRole("link", { name: "冬至の夜" });
 
     expect(screen.getByText("最後に編集した順")).toBeDefined();
+    expect(screen.queryByText("続きを書く")).toBeNull();
   });
 
   test("Tab で、タイトルのリンクの次にカードのメニューへ移る", async () => {
@@ -279,8 +242,8 @@ describe("DraftShelf", () => {
     );
   });
 
-  test("カードのメニューを開いても、親が同じ下書きと同じ固定タグの集合を渡して再レンダリングしても、カードを再レンダリングしない", async () => {
-    using card = spyOn(cards.DraftCard, "type");
+  test("カードのメニューを開いても、親が再レンダリングしても、カードを再レンダリングしない", async () => {
+    using card = spyOn(items.DraftItem, "type");
     const { wrapper } = await setUp(createServer().routes);
 
     const { rerender } = render(<Shelf />, { wrapper });
@@ -292,13 +255,13 @@ describe("DraftShelf", () => {
     );
     await screen.findByRole("menu");
     await userEvent.keyboard("{Escape}");
-    rerender(<Shelf pinnedTagIds={PINNED} />);
+    rerender(<Shelf />);
 
     expect(card.mock.calls.length).toBe(calls);
   });
 
   test("1枚の保存を送っている間も、送り終えて棚を更新した後も、外した下書きの前と後ろに残るカードを再レンダリングしない", async () => {
-    using card = spyOn(cards.DraftCard, "type");
+    using card = spyOn(items.DraftItem, "type");
     const { routes } = createServer();
     const sent = Promise.withResolvers<undefined>();
 
@@ -331,34 +294,5 @@ describe("DraftShelf", () => {
 
     expect(screen.queryByRole("link", { name: "冬至の夜" })).toBeNull();
     expect(rendered(["二台のカメラ", "朝の散歩"])).toBe(others);
-  });
-
-  test("下書きが減っても、残るカードを再レンダリングしない", async () => {
-    using card = spyOn(cards.DraftCard, "type");
-    const { wrapper } = await setUp(createServer().routes);
-
-    const { rerender } = render(
-      <DraftShelf
-        drafts={STATIC_DRAFTS}
-        hrefOf={hrefOf}
-        pinnedTagIds={PINNED}
-        onDelete={noop}
-      />,
-      { wrapper },
-    );
-
-    const calls = card.mock.calls.length;
-
-    rerender(
-      <DraftShelf
-        drafts={STATIC_DRAFTS.slice(0, 2)}
-        hrefOf={hrefOf}
-        pinnedTagIds={PINNED}
-        onDelete={noop}
-      />,
-    );
-
-    expect(screen.queryByRole("link", { name: "Night walk" })).toBeNull();
-    expect(card.mock.calls.length).toBe(calls);
   });
 });
