@@ -46,7 +46,7 @@ const DRAFTS: readonly FakeArticleSeed[] = [
 ];
 
 type Args = {
-  /** 棚に置く下書きの数。 */
+  /** 一覧に置く下書きの数。 */
   count: 1 | 2 | 3;
   /** 非公開として保存したときと、削除したときの応答。 */
   reply: "saved" | "pending" | "failed";

@@ -6,7 +6,7 @@ import {
   type DateTimeFieldProps,
 } from "@analemma/ui/primitives/form-fields/date/date-time-field";
 
-/** 入れた日時を欄に戻す、呼び出し元の代わりに渡す値。 */
+/** 入力した日時を state に持つ、見本の親の部品に渡す値。 */
 type ControlledProps = Pick<
   DateTimeFieldProps,
   | "name"
@@ -20,7 +20,7 @@ type ControlledProps = Pick<
   | "errorMessage"
 >;
 
-/** 入れた日時を欄に戻す、呼び出し元の代わり。 */
+/** 入力した日時を state に持って欄に渡す、見本の親の部品。 */
 const Controlled = ({
   name,
   label,

@@ -18,7 +18,7 @@ const KINDS = {
   Skipped: "none",
 } as const;
 
-/** 前後の文字列の違いに渡す値。 */
+/** 前後の文字列の差分に渡す値。 */
 type Props = TextPair & {
   /** 値が空のときに出す文言。 */
   emptyLabel: string;
@@ -26,7 +26,7 @@ type Props = TextPair & {
   className?: ClassName | undefined;
 };
 
-/** 前後の文字列の違いを、変えた行だけ並べ、違う文字に濃い色を敷いて見せる。 */
+/** 前後の文字列の差分を、変えた行だけ並べ、違う文字に濃い色を敷いて見せる。 */
 export const TextDiff = ({
   before,
   after,

@@ -8,7 +8,7 @@ import { TextField } from "@analemma/ui/primitives/form-fields";
 
 afterEach(cleanup);
 
-/** 送った入力を覚えるもの。 */
+/** 送った入力を保持するもの。 */
 type Submissions = {
   /** 送った名前の並び。 */
   readonly names: string[];
@@ -35,9 +35,9 @@ const NO_ERRORS: Readonly<Record<string, string>> = {};
 type FormCase = {
   /** 送信中か。 */
   readonly isPending?: boolean;
-  /** 入力が要るか。 */
+  /** 必須か。 */
   readonly isRequired?: boolean;
-  /** server が断った入力ごとの知らせ。 */
+  /** server が断った入力ごとのエラーメッセージ。 */
   readonly validationErrors?: Readonly<Record<string, string>>;
 };
 
@@ -102,7 +102,7 @@ describe("Form", () => {
     expect(submissions.names).toEqual([]);
   });
 
-  test("入力が要る欄が空なら、送らない", async () => {
+  test("必須の欄が空なら、送らない", async () => {
     const submissions = recordSubmissions();
 
     renderForm(submissions, { isRequired: true });
@@ -111,7 +111,7 @@ describe("Form", () => {
     expect(submissions.names).toEqual([]);
   });
 
-  test("server が断った入力を直すと、知らせが消え、送り直せる", async () => {
+  test("server が断った入力を直すと、エラーメッセージが消え、送り直せる", async () => {
     const submissions = recordSubmissions();
 
     renderForm(submissions, {

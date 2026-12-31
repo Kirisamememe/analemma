@@ -86,7 +86,7 @@ describe("NumberField", () => {
     expect(values).toEqual(["-1234.567890123"]);
   });
 
-  test("server が断った入力の知らせを、入力欄の説明として読み上げる", () => {
+  test("server が断った入力のエラーメッセージを、入力欄の説明として読み上げる", () => {
     render(
       <Form
         onSubmit={() => undefined}
@@ -109,7 +109,7 @@ describe("NumberField", () => {
     ).toBeDefined();
   });
 
-  test("数値を打っている間は確定前と答え、欄が外れたら ref を空にする", async () => {
+  test("数値を打っている間は確定前と判定し、欄がアンマウントされたら ref を空にする", async () => {
     const input = createRef<UncommittedInputHandle>();
 
     const { unmount } = render(

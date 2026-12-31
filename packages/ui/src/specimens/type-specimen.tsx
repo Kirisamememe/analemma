@@ -13,9 +13,9 @@ const ROLES = Object.keys(typography.variants.role).filter((name) =>
 type Props = {
   /** 文字の役割ごとに描く見本の文。 */
   sample: string;
-  /** 見本の文の言語(言語ごとの字体で描く)。 */
+  /** 見本の文の言語(言語ごとのフォントで描く)。 */
   lang: string;
-  /** 数字の字体で描くか。 */
+  /** 数字のフォントで描くか。 */
   numeric?: boolean;
 };
 

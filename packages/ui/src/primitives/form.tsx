@@ -16,7 +16,7 @@ type Props = {
   onSubmit: (data: FormData) => void;
   /** 送信中か(送信中は、Enter で送り直させない)。 */
   isPending?: boolean;
-  /** server が断った入力ごとの、誤りの知らせ。 */
+  /** server が断った入力ごとのエラーメッセージ。 */
   validationErrors?: Readonly<Record<string, string>> | undefined;
   /** 呼び出し元が足す class。 */
   className?: ClassName | undefined;

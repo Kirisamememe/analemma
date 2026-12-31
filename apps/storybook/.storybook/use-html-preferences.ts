@@ -26,7 +26,7 @@ type HtmlPreferences = {
   readonly theme: Exclude<Theme, "system">;
 };
 
-/** html に story の言語と配色を当てる。 */
+/** html に story の言語と配色を設定する。 */
 export const useHtmlPreferences = ({
   i18n,
   contentLang,

@@ -163,7 +163,7 @@ type Status = ArticleSummary["status"];
 type Args = {
   /** 最初の並び順。 */
   order: ArticleOrder;
-  /** 作り物の server に置く記事。 */
+  /** fake の server に置く記事。 */
   stored: keyof typeof STORED;
   /** 最初に絞り込む公開状態。 */
   selected: readonly Status[];

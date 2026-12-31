@@ -13,7 +13,7 @@ const ITEMS = ["About", "Colophon", "Contact"].map((title) => ({
 }));
 
 describe("ReorderableList", () => {
-  test("取っ手で Enter を押し、矢印で動かして Enter で置くと、並べ直した ID を渡す", async () => {
+  test("ドラッグハンドルで Enter を押し、矢印で動かして Enter で置くと、並べ直した ID を渡す", async () => {
     const reorders: (readonly string[])[] = [];
 
     const onReorder = (ids: readonly string[]): void => {
@@ -65,7 +65,7 @@ describe("ReorderableList", () => {
     expect(reorders).toEqual([]);
   });
 
-  test("並べ直しを止めている間は、取っ手で Enter を押しても動かせない", async () => {
+  test("並べ直しを止めている間は、ドラッグハンドルで Enter を押しても動かせない", async () => {
     const reorders: (readonly string[])[] = [];
 
     const onReorder = (ids: readonly string[]): void => {

@@ -57,7 +57,7 @@ type Props = TextElement & {
     | "label"
     | "section"
     | "page-header";
-  /** 数字の字体で組むか。 */
+  /** 数字のフォントで組むか。 */
   numeric?: boolean | undefined;
   /** 文字の色の用途。 */
   tone?: "default" | "muted" | "danger" | "warning";
@@ -67,9 +67,9 @@ type Props = TextElement & {
   lang?: string | undefined;
   /** 補足として表示する title 属性。 */
   title?: string | undefined;
-  /** 読み上げの役割。 */
+  /** ARIA の `role`。 */
   role?: "alert" | "status" | undefined;
-  /** 読み上げから隠すか。 */
+  /** スクリーンリーダーから隠すか。 */
   "aria-hidden"?: boolean | undefined;
   /** 呼び出し元が足す class。 */
   className?: ClassName | undefined;

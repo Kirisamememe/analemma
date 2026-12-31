@@ -18,67 +18,67 @@ const vStack = tv({
 
 type VStackElement =
   | {
-      /** 箱にする要素。 */
+      /** コンテナとして描画する要素。 */
       as?: "div" | undefined;
-      /** 箱の要素の参照。 */
+      /** コンテナの要素の参照。 */
       ref?: Ref<HTMLDivElement> | undefined;
     }
   | {
-      /** 箱にする要素。 */
+      /** コンテナとして描画する要素。 */
       as: "span";
-      /** 箱の要素の参照。 */
+      /** コンテナの要素の参照。 */
       ref?: Ref<HTMLSpanElement> | undefined;
     }
   | {
-      /** 箱にする要素。 */
+      /** コンテナとして描画する要素。 */
       as: "section" | "main" | "aside" | "nav";
-      /** 箱の要素の参照。 */
+      /** コンテナの要素の参照。 */
       ref?: Ref<HTMLElement> | undefined;
     }
   | {
-      /** 箱にする要素。 */
+      /** コンテナとして描画する要素。 */
       as: "ul";
-      /** 箱の要素の参照。 */
+      /** コンテナの要素の参照。 */
       ref?: Ref<HTMLUListElement> | undefined;
     }
   | {
-      /** 箱にする要素。 */
+      /** コンテナとして描画する要素。 */
       as: "ol";
-      /** 箱の要素の参照。 */
+      /** コンテナの要素の参照。 */
       ref?: Ref<HTMLOListElement> | undefined;
     }
   | {
-      /** 箱にする要素。 */
+      /** コンテナとして描画する要素。 */
       as: "dl";
-      /** 箱の要素の参照。 */
+      /** コンテナの要素の参照。 */
       ref?: Ref<HTMLDListElement> | undefined;
     }
   | {
-      /** 箱にする要素。 */
+      /** コンテナとして描画する要素。 */
       as: "label";
-      /** 箱の要素の参照。 */
+      /** コンテナの要素の参照。 */
       ref?: Ref<HTMLLabelElement> | undefined;
     }
   | {
-      /** 箱にする要素。 */
+      /** コンテナとして描画する要素。 */
       as: "output";
-      /** 箱の要素の参照。 */
+      /** コンテナの要素の参照。 */
       ref?: Ref<HTMLOutputElement> | undefined;
     };
 
-/** 縦に並べる箱に渡す値。 */
+/** 子を縦に並べるコンテナに渡す値。 */
 type Props = VStackElement & {
-  /** 子の間の空き。 */
+  /** 子の間の gap。 */
   gap?: Space;
   /** 子の横の揃え方。 */
   align?: "stretch" | "start" | "center";
   /** 呼び出し元が足す class。 */
   className?: ClassName | undefined;
-  /** 箱の名前になる見出しの ID。 */
+  /** コンテナの名前になる見出しの ID。 */
   "aria-labelledby"?: string | undefined;
-  /** 箱のアクセシブルな名前。 */
+  /** コンテナのアクセシブルな名前。 */
   "aria-label"?: string | undefined;
-  /** 読み上げから隠すか。 */
+  /** スクリーンリーダーから隠すか。 */
   "aria-hidden"?: boolean | undefined;
   /** 中身をすぐに読み上げさせる知らせにするか(alert)。 */
   role?: "alert" | undefined;
@@ -88,7 +88,7 @@ type Props = VStackElement & {
   children: ReactNode;
 };
 
-/** 子を縦に、決めた空きで並べる箱。 */
+/** 子を縦に、決めた gap で並べるコンテナ。 */
 export const VStack = ({
   as,
   ref,

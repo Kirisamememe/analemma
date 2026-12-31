@@ -25,7 +25,7 @@ type Props = {
   className?: ClassName | undefined;
 };
 
-/** 画面の終わりの端から引き出し、見出しの下で中身を縦にスクロールするシート。 */
+/** 画面の右端から引き出し、見出しの下で中身を縦にスクロールするシート。 */
 export const Sheet = ({
   isOpen,
   onOpenChange,

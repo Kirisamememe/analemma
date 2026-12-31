@@ -195,7 +195,7 @@ export const KindsLoadFailed: Story = {
 
 export const PublicationPending: Story = {
   args: {
-    /** 公開と非公開の切り替えに答えない server。 */
+    /** 公開と非公開の切り替えのリクエストに応答しない server。 */
     createRoutes: () => ({
       ...createPageModuleRoutes(STATE).routes,
       "admin/pageModules/publish": async () =>

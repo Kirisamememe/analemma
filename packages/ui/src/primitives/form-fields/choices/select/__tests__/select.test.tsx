@@ -111,7 +111,7 @@ describe("Select", () => {
     expect(document.activeElement === trigger).toBe(true);
   });
 
-  test("server が断った選択肢の知らせを説明として読み上げること", () => {
+  test("server が断った選択肢のエラーメッセージを説明として読み上げること", () => {
     render(
       <Form
         onSubmit={() => undefined}

@@ -165,7 +165,7 @@ describe("デザインシステムの class の merge", () => {
     expect(merge("text-xs/lg text-canvas")).toBe("text-xs/lg text-canvas");
   });
 
-  test("--font-* の字体は、同じ組の2つを渡すと後だけが残り、太さとは両方残る", () => {
+  test("--font-* のフォントは、同じ組の2つを渡すと後だけが残り、太さとは両方残る", () => {
     const fonts = namesOf("font").filter((name) => !name.startsWith("weight-"));
 
     expect(fonts.length).toBeGreaterThan(1);

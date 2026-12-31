@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-/** 読み込みが続き、スクリーンリーダーに知らせる時点を迎えたか。 */
+/** 読み込みが続き、スクリーンリーダーに通知する時点を迎えたか。 */
 export const useLoadingAnnouncement = (): boolean => {
   const [ready, setReady] = useState(false);
 

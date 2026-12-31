@@ -82,7 +82,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Language: Story = {
-  /** 言語の選択の見本(選択肢は、それぞれの言語の字体で描く)。 */
+  /** 言語の選択の見本(選択肢は、それぞれの言語のフォントで描く)。 */
   render: () => <LanguageSelect initial="ja" />,
 };
 

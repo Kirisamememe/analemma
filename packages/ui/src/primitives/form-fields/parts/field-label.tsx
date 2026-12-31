@@ -9,7 +9,7 @@ import { NecessityBadge } from "./necessity-badge";
 type Props = {
   /** ラベルの文言。 */
   children: string;
-  /** 入力が要ることを示す文言。 */
+  /** 必須であることを示す文言。 */
   requiredLabel?: string | undefined;
   /** 入力が任意であることを示す文言。 */
   optionalLabel?: string | undefined;

@@ -11,7 +11,7 @@ import { sampleImageLibrary } from "@/testing/sample-images";
 
 const IDS = createImageRoutes(sampleImageLibrary)
   .images()
-  .map(({ id }) => id); // 作り物の server は、作るたびに同じ ID を振る
+  .map(({ id }) => id); // fake の server は、作るたびに同じ ID を振る
 
 const pathOf = (index: number): string => `/images/${IDS[index] ?? ""}`;
 

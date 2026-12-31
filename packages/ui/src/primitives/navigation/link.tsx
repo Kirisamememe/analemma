@@ -43,7 +43,7 @@ export type LinkProps = {
         open: () => void;
       }
     | undefined;
-  /** リンクの見た目の種類。 */
+  /** リンクの見た目(variant)。 */
   variant?: "inline" | "block" | "stretched" | "none";
   /** 横並びの中で中身より狭く縮められるか。 */
   shrink?: boolean;

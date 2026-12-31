@@ -47,20 +47,20 @@ describe("CSS の置き場所", () => {
 });
 
 describe("theme.css の名前", () => {
-  test("色の名前と、文字の大きさの名前が重ならない", () => {
+  test("色の名前と、文字の大きさの名前が重複しない", () => {
     const colors = new Set(namesOf("color"));
 
     expect(colors.size).toBeGreaterThan(0);
     expect(namesOf("text").filter((name) => colors.has(name))).toEqual([]);
   });
 
-  test("文字の大きさと行間は、同じ名前の目盛り", () => {
+  test("文字の大きさと行間は、同じ名前のスケールを持つ", () => {
     expect(namesOf("leading")).toEqual(namesOf("text"));
   });
 });
 
 describe("最小幅", () => {
-  test("base の層で body に最小幅 360px を当てる", () => {
+  test("base の層で body に最小幅 360px を指定する", () => {
     const minWidths: string[] = [];
 
     parse(theme).walkDecls("min-width", (decl) => {

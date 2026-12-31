@@ -14,7 +14,7 @@ const meta = {
       <PageContainer width="page">
         <VStack gap={2}>
           <Heading level={1}>Stilus</Heading>
-          <Text>画面の地と、中身の上下の余白を持つ骨組みです。</Text>
+          <Text>画面の背景と、中身の上下の余白を持つレイアウトです。</Text>
         </VStack>
       </PageContainer>
     ),

@@ -61,9 +61,9 @@ describe("Button", () => {
   });
 
   test.each([
-    { content: "面の無い、文言だけ", icon: undefined, tone: "quiet" },
-    { content: "面の無い、アイコンと文言", icon: "rotate-cw", tone: "quiet" },
-    { content: "面のある、アイコンと文言", icon: "rotate-cw", tone: "primary" },
+    { content: "背景なし、文言だけ", icon: undefined, tone: "quiet" },
+    { content: "背景なし、アイコンと文言", icon: "rotate-cw", tone: "quiet" },
+    { content: "背景あり、アイコンと文言", icon: "rotate-cw", tone: "primary" },
   ] as const)(
     "送信中もボタンの名前を変えず、待っていることを1回だけ伝える($content)",
     ({ icon, tone }) => {

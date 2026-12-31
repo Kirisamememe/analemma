@@ -13,7 +13,7 @@ type Props = {
   name?: string;
   /** 入力欄のアクセシブルな名前。 */
   "aria-label"?: string;
-  /** ブラウザの自動入力の種類。 */
+  /** ブラウザの自動入力に渡す `autocomplete` の値。 */
   autoComplete?: string | undefined;
   /** 空欄のときに表示する入力例。 */
   placeholder?: string | undefined;

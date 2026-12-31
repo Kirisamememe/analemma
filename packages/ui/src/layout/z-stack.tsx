@@ -18,31 +18,31 @@ const zStack = tv({
 
 type ZStackElement =
   | {
-      /** 重ねる箱にする要素。 */
+      /** 子を重ねるコンテナとして描画する要素。 */
       as?: "div" | undefined;
-      /** 箱の要素の参照。 */
+      /** コンテナの要素の参照。 */
       ref?: Ref<HTMLDivElement> | undefined;
     }
   | {
-      /** 重ねる箱にする要素。 */
+      /** 子を重ねるコンテナとして描画する要素。 */
       as: "span";
-      /** 箱の要素の参照。 */
+      /** コンテナの要素の参照。 */
       ref?: Ref<HTMLSpanElement> | undefined;
     }
   | {
-      /** 重ねる箱にする要素。 */
+      /** 子を重ねるコンテナとして描画する要素。 */
       as: "figure";
-      /** 箱の要素の参照。 */
+      /** コンテナの要素の参照。 */
       ref?: Ref<HTMLElement> | undefined;
     };
 
-/** 複数の子を同じ領域に重ねる箱に渡す値。 */
+/** 複数の子を同じ領域に重ねるコンテナに渡す値。 */
 type Props = ZStackElement & {
-  /** インラインの箱にするか。 */
+  /** インラインのコンテナにするか。 */
   inline?: boolean;
   /** 重ねた子の揃え方。 */
   align?: "stretch" | "center" | "start" | "end";
-  /** 読み上げから隠すか。 */
+  /** スクリーンリーダーから隠すか。 */
   "aria-hidden"?: boolean | undefined;
   /** 中身の操作や読み上げをまとめて止めるか。 */
   inert?: boolean | undefined;
@@ -52,7 +52,7 @@ type Props = ZStackElement & {
   children: ReactNode;
 };
 
-/** 複数の子を同じセルに重ねて配置する箱。 */
+/** 複数の子を同じセルに重ねて配置するコンテナ。 */
 export const ZStack = ({
   as,
   ref,

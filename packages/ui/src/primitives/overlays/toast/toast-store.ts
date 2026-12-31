@@ -34,12 +34,12 @@ const resolveTimeout = ({
     : undefined;
 };
 
-/** Toast の queue と操作窓口を保持するストア。 */
+/** Toast の queue と controller を保持するストア。 */
 export class ToastStore {
   /** 名目型として区別するための内部フィールド。 */
   readonly #brand = true;
 
-  /** Toast を表示・クローズする操作窓口。 */
+  /** Toast を表示・クローズする controller。 */
   readonly controller: ToastController;
 
   private constructor(controller: ToastController) {
@@ -47,7 +47,7 @@ export class ToastStore {
     void this.#brand;
   }
 
-  /** 内部の queue と操作窓口をまとめて生成する。 */
+  /** 内部の queue と controller をまとめて生成する。 */
   static create(schedule?: ScheduleUpdate): ToastStore {
     const pendingUpdates: (() => void)[] = [];
 

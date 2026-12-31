@@ -86,7 +86,7 @@ const isPublishedWith =
   ({ status, tags = [] }: FakeArticleSeed): boolean =>
     status === "published" && tags.some(({ id }) => id === tagId);
 
-/** 記事の見本を、公開サイトが受け取る記事の概要にする。 */
+/** 記事の見本を、公開サイトが受け取る記事の要約にする。 */
 const toPublishedSummary = (
   { title, datetime, cover: photo }: FakeArticleSeed,
   index: number,

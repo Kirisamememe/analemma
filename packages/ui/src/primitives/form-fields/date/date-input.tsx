@@ -18,7 +18,7 @@ import { typography } from "@analemma/ui/typography";
 type Props = {
   /** focus が外れたときに呼ぶ関数。 */
   onBlur?: (incomplete: boolean) => void;
-  /** 確定前の入力があるかを尋ねるための ref。 */
+  /** 確定前の入力があるかを調べるための ref。 */
   uncommittedRef?: Ref<UncommittedInputHandle> | undefined;
 };
 
