@@ -119,7 +119,7 @@ const Example = ({ count, reply }: Args): ReactNode => {
 };
 
 const meta = {
-  title: "features/articles/DraftShelf",
+  title: "features/articles/DraftsSection",
   component: Example,
   parameters: { layout: "padded", stage: null },
   args: { count: 1, reply: "saved" },

@@ -1,9 +1,9 @@
 import { type ReactNode, useState } from "react";
 
-import type { ArticleDeletion } from "../hooks/use-delete-article";
-import { usePinnedTagIds } from "../hooks/use-pinned-tag-ids";
 import { DeleteArticleDialog } from "./delete-article-dialog";
 import { DraftItem } from "./draft-item";
+import type { ArticleDeletion } from "./hooks/use-delete-article";
+import { usePinnedTagIds } from "./hooks/use-pinned-tag-ids";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";

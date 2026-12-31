@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from "react";
 
-import { useToggleArticlePublication } from "@/features/articles/hooks/use-toggle-article-publication";
+import { useToggleArticlePublication } from "@/features/articles/list/hooks/use-toggle-article-publication";
 import { ArticleRow } from "@/features/articles/ui/row/article-row";
 import type { ArticleSummary } from "@/queries/articles-query";
 

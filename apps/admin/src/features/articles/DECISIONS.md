@@ -10,7 +10,7 @@
 - 1行の公開・非公開の切り替えを送っている間も、送り終えて一覧を更新した後も、ほかの行を再レンダリングしない(`list/__tests__/article-list.test.tsx`)。切り替えに成功したときは `useApiCache` の `update` で対象の記事だけを差し替えるので、ほかの記事は前と同じ参照のまま渡る。
 - 1枚の操作を送っている間も、送り終えて棚を更新した後も、棚から外れた下書きの前と後ろに残るカードを再レンダリングしない(`list/__tests__/drafts-section.test.tsx`)。保存に成功したときは、一覧を取り直さず、server が返した記事をキャッシュの下書きから記事へ移す(`queries/article-list-changes.ts`)。取り直すと、後ろの下書きの位置がずれ、同じ内容でも別の参照になる(TanStack Query は、配列の同じ位置どうしを比べて参照を保つ)。先に外してから取り直すと、応答が届くまで、どちらの一覧にも出ない。
 - 1行・1枚の削除を確かめている間も、送っている間も、一覧から外した後も、ほかの行・カードを再レンダリングしない(`list/__tests__/article-list-section-delete.test.tsx`・`list/__tests__/drafts-section-delete.test.tsx`)。確認の Dialog の開閉は欄(`ArticleListSection`・`DraftsSection`)が、送信の状態は Dialog が持つ。削除に成功したときは `useApiCache` の `update` で対象だけをキャッシュから外す。
-- 記事や下書きを消してタグの件数が変わり、普通のタグの並びだけが変わったときは、行とカードを再レンダリングしない。固定タグの ID の集合(`hooks/use-pinned-tag-ids.ts`)は、中身が同じなら前のものを返す(`list/__tests__/article-list-section-delete.test.tsx`)。
+- 記事や下書きを消してタグの件数が変わり、普通のタグの並びだけが変わったときは、行とカードを再レンダリングしない。固定タグの ID の集合(`list/hooks/use-pinned-tag-ids.ts`)は、中身が同じなら前のものを返す(`list/__tests__/article-list-section-delete.test.tsx`)。
 
 - 並び順・状態・タグを選び直しても、下書きの棚(`DraftShelf`)を再レンダリングしない。棚は一覧の条件を受け取らない別の欄(`DraftsSection`)が出す(`list/__tests__/article-sections.test.ts`)。
 - 「記事を書く」を送っている間の状態は、ボタン(`WriteArticleButton`)の hook で持ち、下書きの棚と記事の行を再レンダリングしない(`list/__tests__/article-sections.test.ts`)。
@@ -111,7 +111,7 @@
 
 ## 本文のエディタのつなぎ
 
-- 編集の画面だけが使うロジックと hook は、`editor/` の下の `logic/`・`hooks/` に置く。記事の一覧と編集の作業が使うものは、`features/articles/` の直下の `logic/`・`hooks/` に残す。
+- 編集の画面だけが使うロジックと hook は `editor/` の下の、記事の一覧だけが使うものは `list/` の下の `logic/`・`hooks/` に置く。両方が使うものと、編集の作業(`saving/`)が使うものは、`features/articles/` の直下の `logic/`・`hooks/` に置く。
 - 本文のエディタは、ソースエディタか WYSIWYG エディタの置き場所に ref が付いたときに開き、両方が外れたときに閉じる(`editor/create-body-mount.ts`)。エディタは置き場所の要素に結びつくので、要素の付け外しに開閉を合わせる。片方の置き場所を出し入れしても、もう片方が付いている間は閉じず、本文と取り消しの履歴を作り直さない。
 - 閉じるときは、本文を覚えてから編集の作業から外す(外すときに待っている保存を済ませる)。開き直すと、覚えた本文から始める。
 - 保存で読む内容は、記事情報の欄と本文をまとめて作る。カバー・タイトル・slug・日時・概要は、記事情報の欄のフォームが持つ(`editor/hooks/use-info-form.ts`)。日時は分まで選び、ブラウザの時間帯で出す(`packages/ui` の `DateTimeField`)。欄の値の持ち主は編集の画面にし、付け外しの操作は受け取った欄を読み書きするだけにする。

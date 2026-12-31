@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from "react";
 
-import { useSaveDraftUnpublished } from "@/features/articles/hooks/use-save-draft-unpublished";
+import { useSaveDraftUnpublished } from "@/features/articles/list/hooks/use-save-draft-unpublished";
 import { DraftCard } from "@/features/articles/ui/drafts/draft-card";
 import { useTranslate } from "@/i18n/use-translate";
 import type { DraftSummary } from "@/queries/articles-query";

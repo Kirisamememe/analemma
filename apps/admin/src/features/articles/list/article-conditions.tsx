@@ -2,13 +2,13 @@ import type { ReactNode } from "react";
 
 import type { ArticleListStatus } from "@analemma/contract";
 
-import { countArticleConditions } from "../logic/article-counts";
 import {
   type ArticleListOptions,
   type ChangeArticleList,
   isArticleFiltered,
 } from "../logic/article-filter";
 import type { ArticleOrder } from "./article-list";
+import { countArticleConditions } from "./logic/article-counts";
 
 import {
   FilterPopover,

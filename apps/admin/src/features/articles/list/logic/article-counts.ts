@@ -4,7 +4,7 @@ import {
   type ArticleListOptions,
   matchesArticleStatus,
   matchesArticleTags,
-} from "./article-filter";
+} from "../../logic/article-filter";
 
 import type { ArticleSummary } from "@/queries/articles-query";
 
