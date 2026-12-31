@@ -142,7 +142,7 @@ const readBlock = (node: SyntaxNode, context: ParseContext): Flow => {
 const readChildren = (node: SyntaxNode, context: ParseContext): Flow[] =>
   childrenOf(node).map((child) => readBlock(child, context));
 
-/** Markdown のブロックを、原稿の位置を持つ mdast にする。 */
+/** Markdown のブロックを、元の本文での位置を持つ mdast にする。 */
 export const readBlocks = (root: SyntaxNode, context: ParseContext): Root => ({
   type: "root",
   children: readChildren(root, context),

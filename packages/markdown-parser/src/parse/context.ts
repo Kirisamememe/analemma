@@ -4,11 +4,11 @@ import type { Definitions } from "../syntax/inline/references";
 
 type Position = NonNullable<Root["position"]>;
 
-/** 文法が読む本文と、元の原稿の位置を引くための情報。 */
+/** 改行をそろえた本文と、元の本文での位置を求めるための情報。 */
 type Manuscript = {
   /** 改行を LF にそろえた本文。 */
   readonly source: string;
-  /** 構文木の範囲に対応する原稿の位置。 */
+  /** 構文木の範囲に対応する、元の本文での位置。 */
   readonly position: (from: number, to: number) => Position;
   /** 指定した位置を含む行の始まり。 */
   readonly lineStart: (offset: number) => number;
@@ -18,7 +18,7 @@ type Manuscript = {
 
 /** 構文木を mdast に変換するための本文と定義。 */
 export type ParseContext = Manuscript & {
-  /** 原稿にあるリンクと脚注の定義。 */
+  /** 本文にあるリンクと脚注の定義。 */
   readonly definitions: Definitions;
 };
 
@@ -39,7 +39,7 @@ const lineIndex = (starts: readonly number[], offset: number): number => {
   return low;
 };
 
-/** 原稿を編集時と同じ改行で読み、構文木の位置を元の原稿へ対応付ける。 */
+/** 本文を編集時と同じ改行で読み、構文木の位置を元の本文での位置へ対応付ける。 */
 export const manuscriptOf = (original: string): Manuscript => {
   const starts = [0];
   const originalStarts = [0];

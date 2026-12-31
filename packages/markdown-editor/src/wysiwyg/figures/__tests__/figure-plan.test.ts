@@ -71,20 +71,20 @@ describe("directive の行の上に描く画像", () => {
 });
 
 describe("画像だけの段落の上に描く画像", () => {
-  test("行き先の URL と alt を読み、幅と高さは持たないこと", () => {
+  test("画像の URL と alt を読み、幅と高さは持たないこと", () => {
     expect(figuresIn("![図](https://example.com/a.png)")).toEqual([
       "0-31 https://example.com/a.png [図] undefinedxundefined",
     ]);
   });
 
-  test("画像の URL の文字参照を解き、alt には強調の内側の文字を使うこと", () => {
+  test("画像の URL の文字参照をデコードし、alt には強調の内側の文字を使うこと", () => {
     const doc = "![**海**](<a&amp;b.jpg>)";
     expect(figuresIn(doc)).toEqual([
       `0-${String(doc.length)} a&b.jpg [海] undefinedxundefined`,
     ]);
   });
 
-  test("alt の中に URL があっても、行き先の URL を読むこと", () => {
+  test("alt の中に URL があっても、画像の URL を読むこと", () => {
     expect(
       figuresIn("![出典: https://example.com](https://example.org/a.png)"),
     ).toEqual([
@@ -107,7 +107,7 @@ describe("画像だけの段落の上に描く画像", () => {
     ]);
   });
 
-  test("行き先を書いていない画像の記法は、読まないこと", () => {
+  test("画像の URL を書いていない記法は、読まないこと", () => {
     expect(
       figuresIn(
         "![参考: https://example.com]\n\n![参考: https://example.com][ref]",
@@ -135,7 +135,7 @@ describe("画像だけの段落の上に描く画像", () => {
     expect(figuresIn("前 ![図](a.png)\n\n- `![図](b.png)`")).toEqual([]);
   });
 
-  test("番号つきの箇条書きの中で画像を引用したとき、最初の画像だけに番号を付けること", () => {
+  test("番号付きリストの中で画像を引用したとき、最初の画像だけに番号を付けること", () => {
     const doc = "3. > ![図](a.png)\n   >\n   > ![絵](b.png)";
 
     const state = EditorState.create({

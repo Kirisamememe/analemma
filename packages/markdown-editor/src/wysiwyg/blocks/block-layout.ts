@@ -46,7 +46,7 @@ export const blockLayout = (context: BlockContext) => {
 export const offsetCss = ({ quotes, items }: Offset): string =>
   `calc(${String(quotes)} * ${sizes.quoteIndent} + ${String(items)} * ${sizes.listIndent})`;
 
-/** 原稿の行と、描いた部品に共通の字下げと引用の線。 */
+/** 本文の行と、描いた widget に共通の字下げと引用の線。 */
 export const blockStyle = (context: BlockContext) => {
   const { inset, lines, markers } = blockLayout(context);
 

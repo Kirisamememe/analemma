@@ -40,7 +40,7 @@ describe("箇条書きの表示の字下げ", () => {
     expect(layout({ doc: nested })).toEqual([level(0), level(0), level(1)]);
   });
 
-  test("同じ階層は原稿の字下げの幅によらずそろい、カーソルのある行だけ元の記法を出すこと", () => {
+  test("同じ階層は Markdown のソースの字下げの幅によらずそろい、カーソルのある行だけ元の記法を出すこと", () => {
     expect(layout({ doc })).toEqual([level(0), level(0), level(0)]);
     expect(looksOf({ doc })).toContain("hide     ");
     const editing = { doc, cursor: doc.indexOf("B") };
@@ -48,7 +48,7 @@ describe("箇条書きの表示の字下げ", () => {
     expect(looksOf(editing)).not.toContain("hide     ");
   });
 
-  test("引用の中の箇条書きは、親と子の深さで字下げし、原稿のタブを隠すこと", () => {
+  test("引用の中の箇条書きは、親と子の深さで字下げし、Markdown のソースのタブを隠すこと", () => {
     const nested = "> - 親\n> \t- 子\n> - 次";
     expect(layout({ doc: nested })).toEqual([
       level(0, 1),
@@ -68,7 +68,7 @@ describe("箇条書きの表示の字下げ", () => {
     ]);
   });
 
-  test("親と同じ行から始まる子の折り返しに、その行の子の1段を足すこと", () => {
+  test("親と同じ行から始まる子の項目では、折り返した行に、子の1段分の字下げを足すこと", () => {
     const nested = "- Parent\n- - ChildOne with a long paragraph\n  - ChildTwo";
 
     expect(layout({ doc: nested })).toEqual([level(0), level(1), level(1)]);
@@ -142,7 +142,7 @@ describe("箇条書きの表示の字下げ", () => {
     });
   });
 
-  test("チェック済みでもカーソルが本文にあれば記号、チェックボックス、字下げを原文に戻すこと", () => {
+  test("チェック済みでもカーソルが本文にあれば記号、チェックボックス、字下げを元の記法に戻すこと", () => {
     const task = ">   - [x] 確認";
     expect(layout({ doc: task })).toEqual([level(0, 1)]);
     expect(looksOf({ doc: task, cursor: task.length })).toEqual([

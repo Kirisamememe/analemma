@@ -4,11 +4,11 @@ import { createMarkdownParser } from "@analemma/markdown-parser";
 
 const parser = createMarkdownParser();
 
-/** 見出しの記法を、公開用の解析器で読み、記号を除いた平文にする。 */
+/** 見出しの記法を、公開用の解析器で読み、記号を除いたプレーンテキストにする。 */
 export const plainHeading = (source: string): string =>
   toString(parser.parse(source).tree, { includeHtml: false });
 
-/** 平文を、見出しの中で同じ平文に読まれる書き方にする。 */
+/** プレーンテキストを、見出しとして読んでも同じ文字になるように escape する。 */
 export const escapedHeading = (plain: string): string =>
   plain
     .replaceAll(/[\\`*_~\[\]<]/gv, String.raw`\$&`)

@@ -26,14 +26,14 @@ describe("見出しの見た目", () => {
     ]);
   });
 
-  test("下線で書いた見出しは、最初の行に class を付け、下線を隠すこと", () => {
+  test("Setext の見出しは、最初の行に class を付け、下線を隠すこと", () => {
     expect(looksOf({ doc: "見出し\n===\n本文" })).toEqual([
       "line mde-heading mde-heading-1 @0",
       "hide ===",
     ]);
   });
 
-  test("複数行の、下線で書いた見出しは、下線の前のすべての行に class を付けること", () => {
+  test("複数行の Setext の見出しは、下線の前のすべての行に class を付けること", () => {
     expect(looksOf({ doc: "見出し1行目\n見出し2行目\n===" })).toEqual([
       "line mde-heading mde-heading-1 @0",
       "line mde-heading mde-heading-1 @7",
@@ -93,7 +93,7 @@ describe("ブロックの見た目", () => {
     ]);
   });
 
-  test("引用の中の、字下げした段落と、行をまたぐ行内のコードも、2行目の `>` を隠すこと", () => {
+  test("引用の中の、字下げした段落と、行をまたぐインラインコードも、2行目の `>` を隠すこと", () => {
     expect(looksOf({ doc: ">     code\n>     more" })).toEqual([
       "line mde-quote @0",
       "line mde-quote @11",
@@ -111,7 +111,7 @@ describe("ブロックの見た目", () => {
     ]);
   });
 
-  test("箇条書きの記号を、部品に置き換えること", () => {
+  test("箇条書きの記号を、widget に置き換えること", () => {
     expect(
       looksOf({ doc: "- 一\n* 二" }).filter((look) =>
         look.startsWith("widget "),
@@ -204,7 +204,7 @@ describe("ブロックの見た目", () => {
     ]);
   });
 
-  test("水平線を部品に置き換え、カーソルがその行にあれば、そのまま出すこと", () => {
+  test("水平線を widget に置き換え、カーソルがその行にあれば、そのまま出すこと", () => {
     expect(looksOf({ doc: "本文\n\n---" })).toEqual([
       "widget rule ---",
       "line mde-blank @3",

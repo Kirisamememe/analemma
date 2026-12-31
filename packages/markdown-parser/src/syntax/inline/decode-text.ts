@@ -4,7 +4,7 @@ import { decodeNumericCharacterReference } from "micromark-util-decode-numeric-c
 const ESCAPE_OR_REFERENCE =
   /\\[\p{ASCII}&&[\p{P}\p{S}]]|&(?:#\d{1,7}|#[xX][\da-fA-F]{1,6}|[a-zA-Z][\da-zA-Z]{0,30});/gv;
 
-/** Markdown の文字列に書かれた escape と文字参照を解く。 */
+/** Markdown の文字列に書かれた escape と文字参照をデコードする。 */
 export const decodeText = (text: string): string =>
   text.replaceAll(ESCAPE_OR_REFERENCE, (token) => {
     if (token.startsWith("\\")) {

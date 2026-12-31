@@ -214,8 +214,8 @@ export const bodyShift = (
   );
 };
 
-/** 選択にある箇条書きの項目を、中の行と一緒に、1つ深くする。 */
+/** 選択範囲にある箇条書きの項目を、中の行と一緒に1段深くする。 */
 export const indentListItem: StateCommand = shiftItems("deeper");
 
-/** 選択にある箇条書きの項目を、中の行と一緒に、1つ浅くする。 */
+/** 選択範囲にある箇条書きの項目を、中の行と一緒に1段浅くする。 */
 export const outdentListItem: StateCommand = shiftItems("shallower");

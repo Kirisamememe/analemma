@@ -131,7 +131,7 @@ export const imageFigure =
     },
   ];
 
-/** 画像の directive(`::image[キャプション]{#画像のID}`)の書き方。 */
+/** 画像の directive(`::image[キャプション]{#画像のID}`)の構文の定義。 */
 export const imageSyntax: DirectiveSyntax = {
   name: IMAGE_DIRECTIVE,
   check: checkImage,

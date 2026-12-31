@@ -10,14 +10,14 @@ const phrases = (source: string) => {
   return first?.type === "paragraph" ? first.children : [];
 };
 
-describe("行の中の記法", () => {
-  test("ドメインの直後の query を自動リンクの行き先に含めること", () => {
+describe("インライン記法", () => {
+  test("ドメインの直後の query を自動リンクのリンク先に含めること", () => {
     expect(phrases("https://example.org?q=1")).toMatchObject([
       { type: "link", url: "https://example.org?q=1" },
     ]);
   });
 
-  test("www とメールアドレスの自動リンクに行き先を補うこと", () => {
+  test("www とメールアドレスの自動リンクにリンク先を補うこと", () => {
     expect(phrases("www.example.org と <a@example.org>")).toMatchObject([
       { type: "link", url: "http://www.example.org" },
       { type: "text", value: " と " },
@@ -35,7 +35,7 @@ describe("行の中の記法", () => {
     ]);
   });
 
-  test("行き先があるリンクの文字の中の URL に、リンクを重ねないこと", () => {
+  test("リンク先があるリンクの文字の中の URL に、リンクを重ねないこと", () => {
     expect(
       phrases("[http://label.example](<other&amp;site> '書名')"),
     ).toMatchObject([
@@ -48,7 +48,7 @@ describe("行の中の記法", () => {
     ]);
   });
 
-  test("文字参照と escape を解き、画像の alt の中の強調から文字を取ること", () => {
+  test("文字参照と escape をデコードし、画像の alt の中の強調から文字を取ること", () => {
     expect(
       phrases('a&amp;b\\*![**港**と&amp;](<image.png> "朝")'),
     ).toMatchObject([
@@ -114,7 +114,7 @@ test("引用をまたぐ参照名には、引用の記号とその字下げを�
   });
 });
 
-test("画像の alt の未定義参照では、どちらの角括弧でも文字参照を解くこと", () => {
+test("画像の alt の未定義参照では、どちらの角括弧でも文字参照をデコードすること", () => {
   expect(
     phrases("![[A &amp; B][型番]](p.png) ![[型番][A &amp; B]](p.png)"),
   ).toMatchObject([

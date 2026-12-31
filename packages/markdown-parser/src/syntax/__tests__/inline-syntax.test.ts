@@ -15,7 +15,7 @@ type OffsetPoint = {
   readonly offset?: number | undefined;
 };
 
-/** 公開サイトと同じ解析器の構文木のノードのうち、見比べに使うもの。 */
+/** 公開サイトと同じ解析器の構文木のノードのうち、比較に使うもの。 */
 type PublishedNode = {
   /** ノードの名前。 */
   readonly type: string;
@@ -114,13 +114,13 @@ const publishedInlines = (
 const readByPublished = (source: string): string[] =>
   publishedInlines(published.parse(source).tree, source);
 
-describe("公開サイトと同じ解析器との、行の中の記法の見比べ", () => {
+describe("公開サイトと同じ解析器との、インライン記法の比較", () => {
   for (const [label, source] of [
     ["文の途中と、強調の中の脚注の参照", "本文[^1]と、**強調[^注]**の中。"],
     ["隣り合う脚注の参照", "[^1][^2]"],
     ["見出しの中の脚注の参照", "# 見出し[^1]"],
     ["表のセルの中の脚注の参照", "| a[^1] | b |\n| - | - |\n| 1 | 2 |"],
-    ["打ち消し線の中の脚注の参照", "~~消す[^1]~~"],
+    ["取り消し線の中の脚注の参照", "~~消す[^1]~~"],
     ["リンクの文字の中の脚注の参照", "[文字[^1]続き](https://example.com)"],
     ["参照リンクの文字の中の脚注の参照", "[文字[^1]][ref]"],
     ["脚注の定義の中の脚注の参照", "[^3]: 参照[^2]"],
@@ -135,7 +135,10 @@ describe("公開サイトと同じ解析器との、行の中の記法の見比�
     ["脚注の参照の直後の括弧", "[^1](補足)"],
     ["脚注の参照の直後の、定義のある名前", "[^1][ref]"],
     ["定義のある参照リンクの直後の脚注の参照", "[ref][^1]"],
-    ["行き先を書いたリンクの直後の脚注の参照", "[a](https://example.com)[^1]"],
+    [
+      "リンク先を直接書いたリンクの直後の脚注の参照",
+      "[a](https://example.com)[^1]",
+    ],
     ["定義の無い角括弧の直後の脚注の参照", "配列[0][^1]"],
     ["空の角括弧の直後の脚注の参照", "配列[][^1]"],
     ["強調を含む角括弧の直後の脚注の参照", "[**a**][^1]"],
@@ -155,23 +158,23 @@ describe("公開サイトと同じ解析器との、行の中の記法の見比�
       "リンクを含む角括弧の直後の脚注の参照",
       "[x [a](https://example.com) y][^1] z](行き先)",
     ],
-    ["行内のコードの中の、脚注の参照に似た形", "`[^1]`"],
-    ["エスケープした、脚注の参照に似た形", String.raw`\[^1]`],
+    ["インラインコードの中の、脚注の参照に似た形", "`[^1]`"],
+    ["escape した、脚注の参照に似た形", String.raw`\[^1]`],
     ["HTML の属性の中の、脚注の参照に似た形", '<span title="[^1]">文字</span>'],
-    ["リンクの行き先の中の、脚注の参照に似た形", "[a]([^1])"],
+    ["リンク先の中の、脚注の参照に似た形", "[a]([^1])"],
     [
-      "名前に、エスケープした角括弧がある脚注の参照",
+      "名前に、escape した角括弧がある脚注の参照",
       String.raw`[^a\]b]` + "\n\n" + String.raw`[^a\]b]: 定義`,
     ],
     [
-      "半角の感嘆符の直後の、名前にエスケープした角括弧がある脚注の参照",
+      "半角の感嘆符の直後の、名前に escape した角括弧がある脚注の参照",
       String.raw`![^a\]b]` + "\n\n" + String.raw`[^a\]b]: 定義`,
     ],
     ["名前に全角の空白がある脚注の参照", "[^注　釈]\n\n[^注　釈]: 定義"],
     ["名前に `^` が続く脚注の参照", "[^^1]\n\n[^^1]: 定義"],
     ["定義と、大文字と小文字が違う名前の脚注の参照", "[^A]\n\n[^a]: 定義"],
   ] as const) {
-    test(`「${label}」を、同じ範囲に読むこと`, () => {
+    test(`「${label}」を読み取った範囲が、公開サイトと同じ解析器の結果と一致すること`, () => {
       const body = `${source}${DEFINITIONS}`;
 
       expect(readByEditor(body)).toEqual(readByPublished(body));
@@ -179,7 +182,7 @@ describe("公開サイトと同じ解析器との、行の中の記法の見比�
   }
 });
 
-describe("公開サイトと同じ解析器との、強調と打ち消し線の見比べ", () => {
+describe("公開サイトと同じ解析器との、強調と取り消し線の比較", () => {
   for (const source of [
     "**「強調」**する",
     "これは**「強調」**です",
@@ -235,7 +238,7 @@ describe("公開サイトと同じ解析器との、強調と打ち消し線の�
     "::image[**強調**「a」と *b*]{#a}",
     "[^3]: **強調** と *a*",
   ]) {
-    test(`${JSON.stringify(source)} を、同じ範囲に読むこと`, () => {
+    test(`${JSON.stringify(source)} を読み取った範囲が、公開サイトと同じ解析器の結果と一致すること`, () => {
       const body = `${source}${DEFINITIONS}`;
 
       expect(readByEditor(body)).toEqual(readByPublished(body));
@@ -243,7 +246,7 @@ describe("公開サイトと同じ解析器との、強調と打ち消し線の�
   }
 });
 
-describe("公開サイトと同じ解析器との、記号の前後の文字の見比べ", () => {
+describe("公開サイトと同じ解析器との、記号の前後の文字の比較", () => {
   const OUTSIDE = [
     "",
     " ",
@@ -288,7 +291,7 @@ describe("公開サイトと同じ解析器との、記号の前後の文字の�
   ];
 
   for (const mark of ["*", "**", "_", "__", "~~"]) {
-    test(`\`${mark}\` の外側の文字を替えても、同じ範囲に読むこと`, () => {
+    test(`\`${mark}\` の外側の文字を替えても、読み取った範囲が、公開サイトと同じ解析器の結果と一致すること`, () => {
       const sources = OUTSIDE.flatMap((before) =>
         OUTSIDE.map((after) => `${before}${mark}中${mark}${after}`),
       ).filter((source) => !source.startsWith("* "));
@@ -298,7 +301,7 @@ describe("公開サイトと同じ解析器との、記号の前後の文字の�
       );
     });
 
-    test(`\`${mark}\` の内側の文字を替えても、同じ範囲に読むこと`, () => {
+    test(`\`${mark}\` の内側の文字を替えても、読み取った範囲が、公開サイトと同じ解析器の結果と一致すること`, () => {
       const sources = INSIDE.flatMap((first) =>
         INSIDE.flatMap((last) => [
           `あ${mark}${first}中${last}${mark}い`,
@@ -314,7 +317,7 @@ describe("公開サイトと同じ解析器との、記号の前後の文字の�
   }
 });
 
-describe("参照を解決した行の中の記法", () => {
+describe("参照を解決したインライン記法", () => {
   test("定義の無い脚注の参照を本文の文字にすること", () => {
     const source = "定義の無い[^missing]参照";
 
@@ -336,7 +339,7 @@ describe("参照を解決した行の中の記法", () => {
     expect(readByPublished(source)).toEqual(readByEditor(source));
   });
 
-  test("画像の行き先を読めなければ、未定義の参照形式の画像を本文の文字にすること", () => {
+  test("画像の URL を読めなければ、未定義の参照形式の画像を本文の文字にすること", () => {
     const source = `要確認![^1](補足 説明)${DEFINITIONS}`;
 
     expect(readByEditor(source)).toEqual([]);
@@ -420,7 +423,7 @@ describe("リンクの文字に含まれる角括弧", () => {
   }
 });
 
-test("行内の断片を途中の位置から読むと、角括弧を含むリンクをその位置に返すこと", () => {
+test("インラインの断片を途中の位置から読むと、角括弧を含むリンクをその位置に返すこと", () => {
   const source = "[仕様書 [PDF]](/a.pdf)";
   const [link] = markdownSyntax.parseInline(source, 12);
   expect(markdownSyntax.nodeSet.types[link?.type ?? 0]?.name).toBe("Link");
@@ -428,7 +431,7 @@ test("行内の断片を途中の位置から読むと、角括弧を含むリ�
   expect(link?.to).toBe(12 + source.length);
 });
 
-test("原稿の一部を読むと、その範囲の定義から内側のリンクを選ぶこと", () => {
+test("本文の一部を読むと、その範囲の定義から内側のリンクを選ぶこと", () => {
   const prefix = "範囲の外\n";
   const source = "[仕様書 [PDF]](/a.pdf)\n\n[PDF]: /pdf";
 

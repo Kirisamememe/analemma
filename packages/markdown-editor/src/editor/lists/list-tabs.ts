@@ -18,9 +18,9 @@ export type TabEdit = {
 
 /** 箇条書きの範囲から読んだ、字下げの手がかり。 */
 type Reading = {
-  /** 引用と箇条書きの記号の、始まりの位置から引く終わりの位置。 */
+  /** 引用と箇条書きの記号の終わりの位置(キーは記号の始まりの位置)。 */
   readonly marks: ReadonlyMap<number, number>;
-  /** 中身をそのまま残すブロックの行番号から引く、字下げの終わりの桁。 */
+  /** 中身をそのまま残すブロックの、字下げの終わりの桁(キーは行番号)。 */
   readonly limits: ReadonlyMap<number, number>;
 };
 

@@ -41,11 +41,11 @@ const insertIndent: StateCommand = ({ dispatch, state }) => {
   return true;
 };
 
-/** Tab で、字下げを深くする命令。 */
+/** Tab で、字下げを深くするコマンド。 */
 export const indentWithTab: StateCommand = (target) =>
   indentListItem(target) || insertIndent(target);
 
-/** Shift+Tab で、字下げを浅くする命令。 */
+/** Shift+Tab で、字下げを浅くするコマンド。 */
 export const outdentWithTab: StateCommand = (target) =>
   outdentListItem(target) || indentLess(target);
 

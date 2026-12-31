@@ -122,7 +122,7 @@ describe("箇条書きの表示番号", () => {
     }
   });
 
-  test("前の項目を親に含めたとき、開始番号を変えたとき、リストを分けたときは、編集中の番号が変わること", () => {
+  test("前の項目を入れ子にしたとき、開始番号を変えたとき、リストを分けたときに、表示する番号が変わること", () => {
     let state = EditorState.create({
       doc: "1. A\n1. B\n1. C\n1. D",
       extensions: [markdownLanguage.extension, wysiwygLooks()],

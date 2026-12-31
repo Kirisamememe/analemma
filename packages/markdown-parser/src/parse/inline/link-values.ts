@@ -6,7 +6,7 @@ import { decodeText } from "../../syntax/inline/decode-text";
 import { labelOf, linkLabel } from "../../syntax/inline/references";
 import type { ParseContext } from "../context";
 
-/** リンクや画像の行き先と title を、区切りの記号を除いて読む。 */
+/** リンクや画像の URL と title を、区切りの記号を除いて読む。 */
 export const linkResource = (
   node: SyntaxNode,
   context: Pick<ParseContext, "text" | "lineStart">,

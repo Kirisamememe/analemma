@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { looksOf } from "../../../testing/look-scenes";
 import { publicTreeOf } from "../../../testing/public-tree";
 
-describe("行の中の記法の見た目", () => {
+describe("インライン記法の見た目", () => {
   test("ドメインの直後の query・fragment、ポート、日本語ドメインまで公開用の構文木と同じ範囲をリンクとして表示すること", () => {
     const urls = [
       "https://example.com?x=1",
@@ -31,7 +31,7 @@ describe("行の中の記法の見た目", () => {
     }
   });
 
-  test("強調・斜体・打ち消し線・行内のコードに class を付け、記号を隠すこと", () => {
+  test("強調・斜体・取り消し線・インラインコードに class を付け、記号を隠すこと", () => {
     expect(looksOf({ doc: "**太字**と*斜体*と~~消す~~と`code`" })).toEqual([
       "mde-strong **太字**",
       "hide **",
@@ -76,7 +76,7 @@ describe("行の中の記法の見た目", () => {
     ]);
   });
 
-  test("行内のコードの中の記法は、読まないこと", () => {
+  test("インラインコードの中の記法は、読まないこと", () => {
     expect(looksOf({ doc: "`**a**`" })).toEqual([
       "mde-code `**a**`",
       "hide `",
@@ -84,7 +84,7 @@ describe("行の中の記法の見た目", () => {
     ]);
   });
 
-  test("行き先を書いたリンクは、文字に class を付け、角括弧と行き先を隠すこと", () => {
+  test("リンク先を直接書いたリンクは、文字に class を付け、角括弧とリンク先を隠すこと", () => {
     expect(looksOf({ doc: "[文字](https://example.com)の後" })).toEqual([
       "mde-link 文字",
       "hide [",
@@ -92,7 +92,7 @@ describe("行の中の記法の見た目", () => {
     ]);
   });
 
-  test("行き先が空のリンクも、文字に class を付けること", () => {
+  test("リンク先が空のリンクも、文字に class を付けること", () => {
     expect(looksOf({ doc: "[文字]()" })).toEqual([
       "mde-link 文字",
       "hide [",
@@ -108,7 +108,7 @@ describe("行の中の記法の見た目", () => {
     ).toEqual([]);
   });
 
-  test("行き先の途中で改行したリンクは、隠す範囲を、行ごとに分けること", () => {
+  test("リンク先の途中で改行したリンクは、隠す範囲を、行ごとに分けること", () => {
     expect(looksOf({ doc: "[文字](\nhttps://example.com)" })).toEqual([
       "mde-link 文字",
       "hide [",
@@ -117,13 +117,13 @@ describe("行の中の記法の見た目", () => {
     ]);
   });
 
-  test("角括弧の中に URL があるだけの記述を、行き先のあるリンクとして読まないこと", () => {
+  test("角括弧の中に URL があるだけの記述を、リンク先のあるリンクとして読まないこと", () => {
     expect(
       looksOf({ doc: "[参考: https://example.com] と [a@example.com]" }),
     ).toEqual(["mde-link https://example.com", "mde-link a@example.com"]);
   });
 
-  test("文字の中に URL がある、行き先を書いたリンクは、URL に、リンクの class を重ねないこと", () => {
+  test("文字の中に URL がある、リンク先を直接書いたリンクは、URL に、リンクの class を重ねないこと", () => {
     expect(
       looksOf({ doc: "[参考: https://example.com](https://example.org)" }),
     ).toEqual([
@@ -154,13 +154,13 @@ describe("行の中の記法の見た目", () => {
     ]);
   });
 
-  test("文字が空か、空白だけの、参照の形のリンクは、定義があっても、見た目を付けず、記号も隠さないこと", () => {
+  test("文字が空か空白だけの参照リンクは、定義があっても見た目を付けず、記号も隠さないこと", () => {
     expect(
       looksOf({ doc: "[a]: https://example.com\n[][a] と [ ][a]" }),
     ).toEqual([]);
   });
 
-  test("名前の途中で改行した、参照の形のリンクは、隠す範囲を、行ごとに分けること", () => {
+  test("名前の途中で改行した参照リンクは、隠す範囲を行ごとに分けること", () => {
     expect(
       looksOf({ doc: "[foo bar]: https://example.com\n[文字][foo\nbar]" }),
     ).toEqual(["mde-link 文字", "hide [", "hide ][foo", "hide bar]"]);

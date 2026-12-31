@@ -11,7 +11,7 @@ export const CLOBBER_PREFIX = defaultSchema.clobberPrefix ?? "";
 export const rootOf = (node: Nodes): Root =>
   node.type === "root" ? node : { type: "root", children: [node] };
 
-/** 本文の HTML に使う許可の一覧に、placeholder の要素を足す。 */
+/** 本文の HTML に使う許可リストに、placeholder の要素を足す。 */
 export const schemaFor = (tag: string): Schema => ({
   ...defaultSchema,
   attributes: { ...defaultSchema.attributes, [tag]: [PLACEHOLDER_INDEX] },

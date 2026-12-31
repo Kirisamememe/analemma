@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 
 import { findFractionalLengths } from "../fractional-lengths";
 
-test("変数の代わりの値・余白の単位の倍(負の倍を含む)・足し算・引き算を、1rem が 16px のときの px で数えること", () => {
+test("変数の fallback・余白の単位の倍数(負の倍数を含む)・足し算・引き算を、1rem が 16px のときの px で数えること", () => {
   expect(
     findFractionalLengths({
       p: {

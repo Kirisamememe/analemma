@@ -29,7 +29,7 @@ export type DocumentInput = {
   readonly footnotes?: FootnoteLabels;
 };
 
-/** 許可の一覧を通す前の、HTML の構文木にした本文。 */
+/** 許可リストを通す前の、HTML の構文木にした本文。 */
 export type DocumentHast = PlaceholderRegistry & {
   /** directive を placeholder の要素に置き換えた本文。 */
   readonly children: readonly RootContent[];
@@ -42,7 +42,7 @@ const codeBlock = (state: State, node: Code): Element => {
   return { ...pre, children: [{ type: "text", value: "\n" }, ...pre.children] };
 };
 
-/** 解析した本文を、許可の一覧を通す前の、HTML の構文木にする。 */
+/** 解析した本文を、許可リストを通す前の、HTML の構文木にする。 */
 export const toDocumentHast = ({
   definitions,
   document,

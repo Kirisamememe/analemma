@@ -5,11 +5,11 @@ import type { Definitions } from "../../syntax/inline/references";
 import { manuscriptOf } from "../context";
 import { readTable } from "./table";
 
-/** 表のセルを読むための、表の原文と文書全体の定義。 */
+/** 表のセルを読むための、表のソースと文書全体の定義。 */
 type TableSource = {
-  /** 表の原文。 */
+  /** 表の Markdown のソース。 */
   readonly source: string;
-  /** 表の外からも引ける定義。 */
+  /** 本文にあるリンクと脚注の定義。 */
   readonly names: Definitions;
 };
 

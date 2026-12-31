@@ -1,7 +1,7 @@
 /** 対応する定義が無い、ブロックの directive を表す、誤りのコード。 */
 export const UNKNOWN_DIRECTIVE = "unknown-directive";
 
-/** directive に、要る属性が無いか、値が空であることを表す、誤りのコード。 */
+/** directive に必須の属性が無いか、その値が空であることを表す、誤りのコード。 */
 export const MISSING_DIRECTIVE_ATTRIBUTE = "missing-directive-attribute";
 
 /** directive に、使えない属性があることを表す、誤りのコード。 */

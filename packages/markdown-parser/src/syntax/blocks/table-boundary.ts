@@ -9,7 +9,7 @@ const UNDERLINE = /^(?:-+|=+)[\t ]*$/v;
 const hasReadTable = (parser: LeafBlockParser): boolean =>
   "rows" in parser && Array.isArray(parser.rows);
 
-/** 表の直後の、下線だけの行を、表の続きとして読まず、表を終わらせる拡張。 */
+/** 表の直後にある下線だけの行を、表の続きとして読まずに、そこで表を終わらせる拡張。 */
 export const tableBoundary: MarkdownConfig = {
   parseBlock: [
     {

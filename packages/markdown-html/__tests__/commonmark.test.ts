@@ -83,7 +83,7 @@ const expectations = {
     "309":
       "<ul>\n<li>\n<p>foo</p>\n<p>notcode</p>\n</li>\n<li>\n<p>foo</p>\n</li>\n</ul>\n\n<p>code</p>",
   },
-  "許可の一覧にない HTML 要素を取り除き、中の本文を残す": {
+  "許可リストにない HTML 要素を取り除き、中の本文を残す": {
     "150": " <div>\n  *hello*\n         <a></a></div>",
     "163": "\n*bar*\n",
     "171": "\n*foo*\n\n_bar_\n\n",
@@ -96,14 +96,14 @@ const expectations = {
     "615": "<p><a></a></p>",
     "617": "<p>Foo </p>",
   },
-  "許可の一覧にない HTML 属性を取り除く": {
+  "許可リストにない HTML 属性を取り除く": {
     "152": "<div>\n<p><em>Markdown</em></p>\n</div>",
     "164": "<i>\n*bar*\n</i>",
     "169":
       "<pre><code>\nimport Text.HTML.TagSoup\n\nmain :: IO ()\nmain = print $ parseTags tags\n</code></pre>\n<p>okay</p>",
     "616": "<p><a></a></p>",
   },
-  "id に user-content- を付け、許可の一覧にない class を取り除く": {
+  "id に user-content- を付け、許可リストにない class を取り除く": {
     "153": '<div id="user-content-foo">\n</div>',
     "154": '<div id="user-content-foo">\n</div>',
   },
@@ -128,16 +128,16 @@ const expectations = {
       "628": "<p>foo </p>",
       "629": "<p>foo &#x26;&#x3C;]]></p>",
     },
-  "相対 URL の最初の部分にあるコロンも許可の一覧で protocol の区切りとして扱う":
+  "相対 URL の最初の部分にあるコロンも許可リストで protocol の区切りとして扱う":
     {
       "500": "<p><a>link</a></p>",
     },
-  "許可の一覧にない URL の protocol を持つ href を取り除く": {
+  "許可リストにない URL の protocol を持つ href を取り除く": {
     "598": "<p><a>a+b+c:d</a></p>",
     "599": "<p><a>made-up-scheme://foo,bar</a></p>",
     "601": "<p><a>localhost:5001/foo</a></p>",
   },
-  "許可の一覧の小文字の mailto と一致しない href を取り除く": {
+  "許可リストの小文字の mailto と一致しない href を取り除く": {
     "597": "<p><a>MAILTO:FOO@BAR.BAZ</a></p>",
   },
   "GFM の自動リンクで、山括弧に囲まれていない URL やメールアドレスもリンクにする":
@@ -177,7 +177,7 @@ const officialHtml = (html: string): string =>
     }),
   );
 
-test("配布された652例の番号・節・原稿・HTML が CommonMark 0.31.2 の公式 JSON と一致すること", async () => {
+test("配布された652例の番号・節・Markdown・HTML が CommonMark 0.31.2 の公式 JSON と一致すること", async () => {
   const source = examples.map(({ number, section, markdown: input, html }) => [
     number,
     section,

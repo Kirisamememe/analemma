@@ -35,7 +35,7 @@ describe("ソースエディタでの Markdown の色分け", () => {
     );
   });
 
-  test("リンクの文字と行き先、本文に直接書いた URL を区別すること", () => {
+  test("リンクの文字とリンク先、本文に直接書いた URL を区別すること", () => {
     const state = open("[地図](/map) と https://example.com#top");
     expect(colors(state).toSorted()).toEqual(
       [
@@ -66,7 +66,7 @@ describe("ソースエディタでの Markdown の色分け", () => {
     );
   });
 
-  test("行内のコードとフェンスに色を付け、中の記法を読み直さないこと", () => {
+  test("インラインコードとフェンスに色を付け、中の記法を読み直さないこと", () => {
     const state = open("`**海**`\n\n~~~md\n# 見出し\n::image{#a}\n~~~");
     expect(colors(state).toSorted()).toEqual(
       [
