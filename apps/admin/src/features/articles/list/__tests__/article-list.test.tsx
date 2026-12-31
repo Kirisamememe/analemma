@@ -3,12 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, mock, spyOn, test } from "bun:test";
 import type { ReactNode } from "react";
 
+import * as items from "../article-item";
 import { ArticleList } from "../article-list";
-import * as rows from "../row/article-row";
-import * as sections from "../year-section";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
+import * as sections from "@/features/articles/ui/year-section";
 import { ALL_ARTICLES_KEY } from "@/queries/article-list-keys";
 import { type ArticleSummary, loadAllArticles } from "@/queries/articles-query";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
@@ -360,7 +360,7 @@ describe("ArticleList", () => {
   // ---------------------------------------------
 
   test("行のメニューを開いても、親が同じ記事と同じ固定タグの集合を渡して再レンダリングしても、行と年のまとまりを再レンダリングしない", async () => {
-    using row = spyOn(rows.ArticleRow, "type");
+    using row = spyOn(items.ArticleItem, "type");
     using section = spyOn(sections, "YearSection");
     const { wrapper } = await setUp(createServer().routes);
 
@@ -381,7 +381,7 @@ describe("ArticleList", () => {
   });
 
   test("1行の切り替えを送っている間も、送り終えて一覧を更新した後も、ほかの行を再レンダリングしない", async () => {
-    using row = spyOn(rows.ArticleRow, "type");
+    using row = spyOn(items.ArticleItem, "type");
     const { routes } = createServer();
     const sent = Promise.withResolvers<undefined>();
 
@@ -416,7 +416,7 @@ describe("ArticleList", () => {
   });
 
   test("絞り込みで記事が減っても、残る行を再レンダリングしない", async () => {
-    using row = spyOn(rows.ArticleRow, "type");
+    using row = spyOn(items.ArticleItem, "type");
 
     const { rerender } = render(
       <StaticList />,

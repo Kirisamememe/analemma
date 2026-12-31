@@ -9,8 +9,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import type { ReactNode } from "react";
 
+import * as items from "../article-item";
 import { ArticleListSection } from "../article-list-section";
-import * as rows from "../ui/row/article-row";
 
 import { tagsKey } from "@/queries/tags-query";
 import type { FakeRoutes } from "@/testing/create-fake-api";
@@ -152,7 +152,7 @@ describe("記事の一覧での削除", () => {
   });
 
   test("1行の削除を確かめている間も、送っている間も、行を外してタグの並びが変わった後も、ほかの行を再レンダリングしない", async () => {
-    using row = spyOn(rows.ArticleRow, "type");
+    using row = spyOn(items.ArticleItem, "type");
     const { routes } = createServer();
     const sent = Promise.withResolvers<undefined>();
 

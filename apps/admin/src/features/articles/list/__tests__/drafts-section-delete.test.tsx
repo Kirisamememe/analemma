@@ -9,8 +9,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import type { ReactNode } from "react";
 
+import * as items from "../draft-item";
 import { DraftsSection } from "../drafts-section";
-import * as cards from "../ui/drafts/draft-card";
 
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
@@ -126,7 +126,7 @@ describe("下書きの棚での削除", () => {
   });
 
   test("1枚の削除を送っている間も、棚から外した後も、前と後ろに残るカードを再レンダリングしない", async () => {
-    using card = spyOn(cards.DraftCard, "type");
+    using card = spyOn(items.DraftItem, "type");
     const { routes } = createServer();
     const sent = Promise.withResolvers<undefined>();
 

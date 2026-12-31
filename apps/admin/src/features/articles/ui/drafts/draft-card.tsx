@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { Grid, HStack, VStack } from "@analemma/ui/layout";
 import { merge } from "@analemma/ui/merge";
@@ -15,7 +15,6 @@ import { PinnedTag } from "../pinned-tag";
 
 import { coverSourceOf } from "@/components/articles/logic/cover-source";
 import { CoverImage } from "@/components/articles/ui/cover-image";
-import { useSaveDraftUnpublished } from "@/features/articles/hooks/use-save-draft-unpublished";
 import { formatMonthDayTime } from "@/i18n/format-date-time";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 import type { DraftSummary } from "@/queries/articles-query";
@@ -23,33 +22,37 @@ import type { DraftSummary } from "@/queries/articles-query";
 type Props = {
   /** 出す下書き。 */
   draft: DraftSummary;
+  /** カードに出すタイトル(無題の下書きは、無題と出す)。 */
+  title: string;
   /** 下書きを開く行き先。 */
   href: string;
   /** 棚に1枚だけ置くか。 */
   wide: boolean;
   /** 固定タグの ID の集合。 */
   pinnedTagIds: ReadonlySet<string>;
-  /** カードの下書きを削除してよいか確かめる関数。 */
-  onDelete: (draft: DraftSummary) => void;
+  /** 非公開としての保存を送っているか。 */
+  isPending: boolean;
+  /** 下書きを非公開として保存する関数。 */
+  onSaveUnpublished: () => void;
+  /** 下書きを削除してよいか確かめる関数。 */
+  onDelete: () => void;
 };
 
-const DraftCardContent = ({
+/** 書きかけの記事を、書き出しと一緒に見せるカード。 */
+export const DraftCard = ({
   draft,
+  title,
   href,
   wide,
   pinnedTagIds,
+  isPending,
+  onSaveUnpublished,
   onDelete,
 }: Props): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();
-  const title = draft.title ?? t("articles.untitled");
   const { pinned } = splitPinnedTags(draft.tags, pinnedTagIds);
   const cover = wide ? coverSourceOf(draft.cover) : undefined; // 広くないカードは、カバーを出さない
-
-  const saving = useSaveDraftUnpublished({
-    id: draft.id,
-    title,
-  });
 
   const actions: readonly ActionMenuItem<"unpublish" | "delete">[] = [
     { id: "unpublish", label: t("articles.saveUnpublished"), icon: "eye-off" },
@@ -57,8 +60,8 @@ const DraftCardContent = ({
   ];
 
   const act = (action: "unpublish" | "delete") => {
-    if (action === "delete") onDelete(draft);
-    else saving.save();
+    if (action === "delete") onDelete();
+    else onSaveUnpublished();
   };
 
   return (
@@ -96,7 +99,7 @@ const DraftCardContent = ({
           </Heading>
           <ActionMenu
             className="relative col-start-2 row-start-1"
-            isPending={saving.isPending}
+            isPending={isPending}
             items={actions}
             label={t("articles.actions", { title })}
             pendingLabel={t("ui.pending")}
@@ -139,6 +142,3 @@ const DraftCardContent = ({
     </HStack>
   );
 };
-
-/** 書きかけの記事を、書き出しと一緒に見せるカード。 */
-export const DraftCard = memo(DraftCardContent);

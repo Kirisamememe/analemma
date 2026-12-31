@@ -2,11 +2,11 @@ import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, spyOn, test } from "bun:test";
 
-import * as shelves from "../ui/drafts/draft-shelf";
-import * as rows from "../ui/row/article-row";
+import * as items from "../article-item";
 
 import * as filterPopovers from "@/components/list-filters/filter-popover";
 import * as tagChoices from "@/components/list-filters/ui/tag-choice";
+import * as shelves from "@/features/articles/ui/drafts/draft-shelf";
 import { tagsKey } from "@/queries/tags-query";
 import type { FakeReply } from "@/testing/create-fake-api";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
@@ -70,7 +70,7 @@ test("並び順を選び直すと記事を並べ直し、下書きの棚と絞�
 test("「記事を書く」を送っている間、下書きの棚と記事の行を再レンダリングせず、作れたら編集の画面を開く", async () => {
   const user = userEvent.setup();
   using shelf = spyOn(shelves, "DraftShelf");
-  using row = spyOn(rows.ArticleRow, "type");
+  using row = spyOn(items.ArticleItem, "type");
   const { routes } = createServer();
   const reply = Promise.withResolvers<undefined>();
 
@@ -139,7 +139,7 @@ test("タグを選ぶと記事を絞り込み、ほかのタグのチップ・�
   const user = userEvent.setup();
   using shelf = spyOn(shelves, "DraftShelf");
   using chip = spyOn(tagChoices, "TagChoice");
-  using row = spyOn(rows.ArticleRow, "type");
+  using row = spyOn(items.ArticleItem, "type");
 
   renderApp({ path: "/articles", routes: createServer().routes });
   await screen.findByRole("link", { name: "Autumn" });
@@ -167,7 +167,7 @@ test("タグを選ぶと記事を絞り込み、ほかのタグのチップ・�
 
 test("状態で絞り込んでも、残る記事の行を再レンダリングしない", async () => {
   const user = userEvent.setup();
-  using row = spyOn(rows.ArticleRow, "type");
+  using row = spyOn(items.ArticleItem, "type");
 
   renderApp({ path: "/articles", routes: createServer().routes });
   await screen.findByRole("link", { name: "Winter" });

@@ -5,7 +5,7 @@ import { type ReactNode, useState } from "react";
 
 import { VStack } from "@analemma/ui/layout";
 
-import { DraftsSection } from "@/features/articles/drafts-section";
+import { DraftsSection } from "@/features/articles/list/drafts-section";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import {
