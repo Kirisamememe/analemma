@@ -50,7 +50,7 @@ const links = (count: number) =>
   }));
 
 describe("種類の定義", () => {
-  test("項目を書いた順のまま、CMS に送る定義にすること", () => {
+  test("フィールドを書いた順のまま、CMS に送る定義にすること", () => {
     expect(about.definition).toEqual({
       name: "about",
       label: "自己紹介",
@@ -128,15 +128,15 @@ describe("種類の定義", () => {
       },
     },
     {
-      title: "必須の項目が無い値",
+      title: "必須のフィールドが無い値",
       value: { open: true, theme: "dark", links: [] },
     },
     {
-      title: "真偽値の項目が無い値",
+      title: "真偽値のフィールドが無い値",
       value: { headline: "a", theme: "dark", links: [] },
     },
     {
-      title: "真偽値の項目が null の値",
+      title: "真偽値のフィールドが null の値",
       value: { headline: "a", open: null, theme: "dark", links: [] },
     },
     {
@@ -193,7 +193,7 @@ describe("種類の定義", () => {
     },
   );
 
-  test("項目の関数で作っていないスキーマは、項目に使えないこと", () => {
+  test("フィールドの関数で作っていないスキーマは、フィールドに使えないこと", () => {
     expect(() =>
       defineKind({
         name: "raw",
@@ -201,7 +201,7 @@ describe("種類の定義", () => {
         fields: { title: z.string() },
       }),
     ).toThrow(
-      "項目には、@analemma/client の項目の関数で作ったスキーマだけを使える",
+      "フィールドには、@analemma/client のフィールドの関数で作ったスキーマだけを使える",
     );
     expect(() =>
       defineKind({
@@ -212,7 +212,7 @@ describe("種類の定義", () => {
     ).toThrow();
   });
 
-  test("グループや繰り返しに渡した項目を後から書き換えても、CMS に送る定義と中身のスキーマが食い違わないこと", () => {
+  test("グループや繰り返しに渡したフィールドを後から書き換えても、CMS に送る定義と中身のスキーマが食い違わないこと", () => {
     const fields: Record<string, ReturnType<typeof text>> = {
       caption: text({ label: "説明" }),
     };
@@ -230,7 +230,7 @@ describe("種類の定義", () => {
     );
   });
 
-  test("真偽値の項目は、optional で省けるようにできないこと", () => {
+  test("真偽値のフィールドは、optional で省けるようにできないこと", () => {
     expectTypeOf<
       Parameters<typeof optional<ReturnType<typeof boolean>>>[0]
     >().toBeNever();
@@ -242,18 +242,18 @@ describe("種類の定義", () => {
     const schema: z.ZodType = boolean({ label: "受付中" });
 
     expect(() => optional(schema)).toThrow(
-      "真偽値の項目には optional を指定できない。3つ目の状態が要るなら select を使う",
+      "真偽値のフィールドには optional を指定できない。3つ目の状態が要るなら select を使う",
     );
   });
 
-  test("symbol のキーの項目は、使えないこと", () => {
+  test("symbol のキーのフィールドは、使えないこと", () => {
     expect(() =>
       defineKind({
         name: "about",
         label: "自己紹介",
         fields: { [Symbol("caption")]: text({ label: "説明" }) },
       }),
-    ).toThrow("項目のキーには、symbol でなく文字列を使う");
+    ).toThrow("フィールドのキーには、symbol でなく文字列を使う");
   });
 
   test("CMS が断る名前の種類は、定義した時点で失敗すること", () => {

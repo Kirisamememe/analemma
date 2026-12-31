@@ -29,11 +29,11 @@ type Props = Pick<ContentFieldsProps, "form" | "changed"> & {
   >;
   /** repeat の場所。 */
   path: string;
-  /** 各要素の項目をレンダリングする関数。 */
+  /** 各要素のフィールドをレンダリングする関数。 */
   children: (path: string, label: string) => ReactNode;
 };
 
-/** ID ごとに項目をレンダリングし、追加・削除・並べ替えを扱う。 */
+/** ID ごとにフィールドをレンダリングし、追加・削除・並べ替えを扱う。 */
 export const RepeatField = ({
   form,
   path,

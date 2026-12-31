@@ -34,7 +34,7 @@ export type RefusedSave = {
   message: string;
 };
 
-/** 中身の issue を項目ごとにまとめ、結べないものは server の返した場所を添えて Toast の文にする。 */
+/** 中身の issue をフィールドごとにまとめ、結べないものは場所を添えて Toast の文にする。 */
 export const contentErrors = (
   issues: ReturnType<typeof bindContentIssues>,
   t: ReturnType<typeof useTranslate>,

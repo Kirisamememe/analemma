@@ -76,7 +76,7 @@ const push = async (
   catchErrorCode(server.internal(token).deploy.kinds.push({ kinds }));
 
 describe("既存のページモジュールに合わない定義", () => {
-  test("データの入った項目の型を変えると、合わないページの一覧を添えて断り、何も変えないこと", async () => {
+  test("データの入ったフィールドの型を変えると、合わないページの一覧を添えて断り、何も変えないこと", async () => {
     await using server = await createTestClient();
     const prepared = await preparePage(server, { headline: "やあ", age: 30 });
 
@@ -120,7 +120,7 @@ describe("既存のページモジュールに合わない定義", () => {
     });
   });
 
-  test("データの入っていない項目なら、型を変えても受け付けること", async () => {
+  test("データの入っていないフィールドなら、型を変えても受け付けること", async () => {
     await using server = await createTestClient();
     const prepared = await preparePage(server, { headline: "やあ" });
 
@@ -134,7 +134,7 @@ describe("既存のページモジュールに合わない定義", () => {
     ).toBe(SUCCEEDED);
   });
 
-  test("ページがある種類に必須の項目を足すと断り、任意の項目なら受け付けること", async () => {
+  test("ページがある種類に必須のフィールドを足すと断り、任意のフィールドなら受け付けること", async () => {
     await using server = await createTestClient();
     const prepared = await preparePage(server, { headline: "やあ" });
 
@@ -156,7 +156,7 @@ describe("既存のページモジュールに合わない定義", () => {
     ).toBe(SUCCEEDED);
   });
 
-  test("ページがある種類に真偽値の項目を足しても受け付け、値の無いページは、保存し直すと既定値を書くこと", async () => {
+  test("ページがある種類に真偽値のフィールドを足しても受け付け、値の無いページは、保存し直すと既定値を書くこと", async () => {
     await using server = await createTestClient();
     const prepared = await preparePage(server, { headline: "やあ" });
 
@@ -218,7 +218,7 @@ describe("既存のページモジュールに合わない定義", () => {
     ).toBe("INCOMPATIBLE_PAGE_MODULES");
   });
 
-  test("項目を削除しても断らず、データは残るので、元の定義に戻せること", async () => {
+  test("フィールドを削除しても断らず、データは残るので、元の定義に戻せること", async () => {
     await using server = await createTestClient();
 
     const prepared = await preparePage(server, {

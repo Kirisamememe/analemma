@@ -73,9 +73,9 @@ export type ImageFieldState =
     };
 
 type Props = {
-  /** 項目のラベル。 */
+  /** フィールドのラベル。 */
   label: string;
-  /** 必須の項目か。 */
+  /** 必須のフィールドか。 */
   required: boolean;
   /** 値を変えたことを示す文言。 */
   changedLabel?: string | undefined;
@@ -83,15 +83,15 @@ type Props = {
   error?: string | undefined;
   /** 入力エラーの ID。 */
   errorId: string;
-  /** 項目の操作を止めるか。 */
+  /** フィールドの操作を止めるか。 */
   isDisabled?: boolean | undefined;
   /** 画像の欄の表示状態。 */
   state: ImageFieldState;
-  /** 操作の対象を表す項目の名前。 */
+  /** 操作の対象を表すフィールドの名前。 */
   target: string;
   /** 画像一覧を開く操作。 */
   onChoose: () => void;
-  /** 項目の画像を外す操作。 */
+  /** フィールドの画像を外す操作。 */
   onRemove: () => void;
 };
 

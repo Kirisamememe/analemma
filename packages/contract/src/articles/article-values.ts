@@ -59,7 +59,7 @@ export const articleBody = checkText(
   MULTI_LINE,
 ).describe("記事の本文(Markdown)。");
 
-/** 記事の、公開状態にかかわらず同じ形のプロパティ。 */
+/** 記事の、公開状態にかかわらず同じ形のフィールド。 */
 const articleCommon = z.object({
   id: articleId,
   coverImageId: imageId
@@ -99,7 +99,7 @@ export const articleListStatus = z
 /** 記事の一覧に返す記事の公開状態の型。 */
 export type ArticleListStatus = z.output<typeof articleListStatus>;
 
-/** 公開中か非公開の記事に必須のプロパティ(下書きでは null にできる)。 */
+/** 公開中か非公開の記事に必須のフィールド(下書きでは null にできる)。 */
 export const listedArticleFields = z.object({
   slug: articleSlug,
   title: articleTitle,
@@ -156,7 +156,7 @@ export const draftArticleDetail = draftArticleSummary.extend({
   body: articleBody,
 });
 
-/** 記事の内容(作成と書き換えで送るプロパティ)。 */
+/** 記事の内容(作成と書き換えで送るフィールド)。 */
 export const articleContent = draftArticleDetail.pick({
   slug: true,
   title: true,

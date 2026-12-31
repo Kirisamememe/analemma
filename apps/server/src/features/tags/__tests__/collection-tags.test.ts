@@ -74,7 +74,7 @@ describe("記事コレクションの条件に使っているタグ", () => {
     expect((await tags.list({ scope: "all" })).tags).toEqual([]);
   });
 
-  test("種類の定義から項目を削除した後は、中身に残る条件では断らないこと", async () => {
+  test("種類の定義からフィールドを削除した後は、中身に残る条件では断らないこと", async () => {
     await using server = await createTestClient();
     const token = await prepareTestKinds(server, [home]);
     const { tagId } = await useTagInPage(server);

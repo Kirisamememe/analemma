@@ -197,7 +197,7 @@ type Story = StoryObj<typeof meta>;
 export const Edit: Story = {};
 
 // --------------------
-// 画像の項目
+// 画像のフィールド
 // --------------------
 
 const imageArgs = (coverId?: string, optional = false) => ({

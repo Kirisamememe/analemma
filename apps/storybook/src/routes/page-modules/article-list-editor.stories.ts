@@ -75,7 +75,7 @@ type Opened = {
   readonly articles?: readonly FakeArticleSeed[];
   /** 固定しておくタグの ID。 */
   readonly pinned?: readonly string[];
-  /** 記事の項目を任意にするか。 */
+  /** 記事のフィールドを任意にするか。 */
   readonly optional?: boolean;
   /** 差し替える応答。 */
   readonly routes?: FakeRoutes;

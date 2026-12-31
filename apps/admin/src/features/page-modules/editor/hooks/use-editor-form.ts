@@ -200,20 +200,20 @@ export const useEditorForm = ({
   };
 };
 
-/** ページモジュールの各項目が使うフォーム。 */
+/** ページモジュールの各フィールドが使うフォーム。 */
 export type EditorForm = ReturnType<typeof useEditorForm>["form"];
 
 type AnyEditorField = Parameters<
   Parameters<EditorForm["AppField"]>[0]["children"]
 >[0];
 
-/** 中身の項目の入力欄のレンダリングに使う、フォームの項目の部品と値。 */
+/** 中身のフィールドの入力欄のレンダリングに使う、フォームのフィールドの部品と値。 */
 export type EditorField = Pick<
   AnyEditorField,
   "TextField" | "TextArea" | "NumberField" | "Checkbox" | "DateField" | "Select"
 > & {
-  /** 項目の今の値。 */
+  /** フィールドの今の値。 */
   readonly state: Record<"value", unknown>;
-  /** 項目の値を替える関数。 */
+  /** フィールドの値を替える関数。 */
   readonly handleChange: (value: string | null) => void;
 };

@@ -189,7 +189,7 @@ describe("ページモジュールの公開", () => {
     });
   });
 
-  test("必須の項目を削除した定義を送っても、公開 API は保存した中身をそのまま返すこと", async () => {
+  test("必須のフィールドを削除した定義を送っても、公開 API は保存した中身をそのまま返すこと", async () => {
     await using server = await createTestClient();
     const token = await prepareTestKinds(server, [profile]);
     const admin = server.client.admin.pageModules;

@@ -8,7 +8,7 @@ import { NestLine } from "./nest-line";
 
 /** まとまりの見出しの左に置く `GroupMarker` に渡す値。 */
 type Props = {
-  /** 項目の型。 */
+  /** フィールドの型。 */
   kind: "group" | "repeat";
   /** 親の group から見出しに枝をつなぐか。 */
   inGroup: boolean;

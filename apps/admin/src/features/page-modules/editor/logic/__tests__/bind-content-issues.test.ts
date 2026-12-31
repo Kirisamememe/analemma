@@ -97,7 +97,7 @@ describe("bindContentIssues", () => {
     expect(result.unbound).toEqual([]);
   });
 
-  test("入れ子の repeat と画像の項目の issue を正しく結ぶ", () => {
+  test("入れ子の repeat と画像のフィールドの issue を正しく結ぶ", () => {
     const nestedFields = fieldDefinitions.parse([
       {
         key: "sections",

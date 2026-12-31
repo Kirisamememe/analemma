@@ -106,13 +106,13 @@ export const publishedImage = imageDetails.extend({
     .describe("配信用の画像。幅の昇順。まだ作っていなければ空。"),
 });
 
-/** ページモジュールの画像の項目を公開サイトに返す形。 */
+/** ページモジュールの画像のフィールドを公開サイトに返す形。 */
 export const publishedImageValue = z.discriminatedUnion("available", [
   z.object({ available: z.literal(true), image: publishedImage }),
   z.object({ available: z.literal(false) }),
 ]);
 
-/** 公開サイトが取得できたかを判別できる、画像の項目の値。 */
+/** 公開サイトが取得できたかを判別できる、画像のフィールドの値。 */
 export type PublishedImageValue = z.output<typeof publishedImageValue>;
 
 /** 画像の状態。 */

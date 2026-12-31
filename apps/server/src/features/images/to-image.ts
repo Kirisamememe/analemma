@@ -100,7 +100,7 @@ export const toPublishedImagesById = (
   return imageById;
 };
 
-/** 引いた公開中の画像を、取得できたかを判別できる画像の項目の値にする。 */
+/** 引いた公開中の画像を、取得できたかを判別できる画像のフィールドの値にする。 */
 export const toPublishedImageValue = (
   image: PublishedImage | undefined,
 ): PublishedImageValue =>

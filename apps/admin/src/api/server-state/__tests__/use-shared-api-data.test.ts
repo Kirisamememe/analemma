@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 
 import { useSharedApiData } from "../use-shared-api-data";
 
-test("別の応答で項目が更新されても、変わらなかった項目は前の値を引き継ぐ", () => {
+test("別の応答でプロパティが更新されても、変わらなかったプロパティは前の値を引き継ぐ", () => {
   const first = { title: "湖", tags: ["山"], images: [{ url: "/lake" }] };
 
   const { result, rerender } = renderHook(useSharedApiData<typeof first>, {

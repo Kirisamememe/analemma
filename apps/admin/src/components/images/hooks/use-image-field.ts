@@ -5,7 +5,7 @@ import {
   type ImageFieldAction,
 } from "../logic/image-field-change";
 
-/** 画像の項目とフォームを結ぶ値。 */
+/** 画像のフィールドとフォームを結ぶ値。 */
 export type ImageFieldInput = {
   /** フォームが保持する画像の ID。 */
   value: string | null;
@@ -13,7 +13,7 @@ export type ImageFieldInput = {
   onChange: (value: string | null) => void;
 };
 
-/** 画像の項目の操作をフォームの更新につなぐ。 */
+/** 画像のフィールドの操作をフォームの更新につなぐ。 */
 export const useImageField = ({ value, onChange }: ImageFieldInput) => {
   const [open, setOpen] = useState(false);
 

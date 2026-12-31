@@ -18,10 +18,10 @@ export const pageModuleTitle = checkText(
   SINGLE_LINE,
 ).describe("ページモジュールのタイトル。");
 
-/** ページモジュールの中身で、項目のキーと値の組。 */
+/** ページモジュールの中身で、フィールドのキーと値の組。 */
 export const pageModuleContent = z
   .record(z.string(), z.json())
-  .describe("種類の定義に合う、項目のキーと値の組。");
+  .describe("種類の定義に合う、フィールドのキーと値の組。");
 
 /** ページモジュールの中身の型。 */
 export type PageModuleContent = z.output<typeof pageModuleContent>;

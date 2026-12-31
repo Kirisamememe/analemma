@@ -11,7 +11,7 @@ import { readKindFields } from "@/features/kinds/read-kind-fields";
 import { matchPublished } from "@/features/page-modules/queries/page-modules.query";
 import type { DatabaseExecutor } from "@/platform/database";
 
-/** 種類に記事コレクションの項目があるページモジュール。 */
+/** 種類に記事コレクションのフィールドがあるページモジュール。 */
 export type CollectionPage = {
   /** 種類の名前。 */
   readonly kind: string;
@@ -49,7 +49,7 @@ const listCollectionPages = async (
   }));
 };
 
-/** 公開しているページモジュールのうち、種類に記事コレクションの項目があるものを、作った順に並べる。 */
+/** 公開しているページモジュールのうち、種類に記事コレクションのフィールドがあるものを、作った順に並べる。 */
 export const listPublishedCollectionPages = async (
   db: DatabaseExecutor,
 ): Promise<CollectionPage[]> => listCollectionPages(db, matchPublished());
