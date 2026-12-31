@@ -17,7 +17,7 @@ import { withQueryClient } from "@/testing/hook-wrappers";
 
 afterEach(cleanup);
 
-test("使用中のタグの削除と、削除済みのタグの改名は拒まれる", async () => {
+test("使用中のタグの削除と、削除済みのタグの改名は断られる", async () => {
   const tag = sampleTag("山");
   const removed = sampleTag("川");
   const server = createImageRoutes({ tags: [tag], images: [{ tags: [tag] }] });

@@ -10,7 +10,7 @@ type Props = {
   draft: DraftSummary;
   /** 下書きを開く行き先。 */
   href: string;
-  /** 棚に1枚だけ置くか。 */
+  /** 下書きの一覧に1枚だけ置くか。 */
   wide: boolean;
   /** 固定タグの ID の集合。 */
   pinnedTagIds: ReadonlySet<string>;
@@ -45,5 +45,5 @@ const DraftItemContent = ({
   );
 };
 
-/** 下書きの棚の1件(カードと、非公開として保存する操作)。 */
+/** 下書きの一覧の1件(カードと、非公開として保存する操作)。 */
 export const DraftItem = memo(DraftItemContent);

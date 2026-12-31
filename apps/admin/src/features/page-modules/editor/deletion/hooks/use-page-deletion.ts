@@ -66,11 +66,11 @@ export const usePageDeletion = ({
   });
 
   return {
-    /** 確かめの Dialog を開いているか。 */
+    /** 確認の Dialog を開いているか。 */
     isOpen,
-    /** 削除を送っているか。 */
+    /** 削除のリクエストを送信中か。 */
     isPending: deleting.isPending,
-    /** もう消えていて、削除を送れないか。 */
+    /** もう消えていて、削除のリクエストを送れないか。 */
     isGone: deleting.data?._tag === "NotFound",
     /** 削除してよいかを尋ねる。 */
     ask: (): void => {
@@ -82,7 +82,7 @@ export const usePageDeletion = ({
       toast.close(failureToastId);
       setIsOpen(false);
     },
-    /** 削除を送る。 */
+    /** 削除のリクエストを送る。 */
     confirm: (): void => {
       if (!isOpen) return; // 閉じ始めた後に遅れて届いた押下では送らない
 

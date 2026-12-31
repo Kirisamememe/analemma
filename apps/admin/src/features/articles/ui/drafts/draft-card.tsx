@@ -26,11 +26,11 @@ type Props = {
   title: string;
   /** 下書きを開く行き先。 */
   href: string;
-  /** 棚に1枚だけ置くか。 */
+  /** 下書きの一覧に1枚だけ置くか。 */
   wide: boolean;
   /** 固定タグの ID の集合。 */
   pinnedTagIds: ReadonlySet<string>;
-  /** 非公開としての保存を送っているか。 */
+  /** 非公開としての保存のリクエストを送信中か。 */
   isPending: boolean;
   /** 下書きを非公開として保存する関数。 */
   onSaveUnpublished: () => void;
@@ -38,7 +38,7 @@ type Props = {
   onDelete: () => void;
 };
 
-/** 書きかけの記事を、書き出しと一緒に見せるカード。 */
+/** 書きかけの記事を、本文の冒頭と一緒に見せるカード。 */
 export const DraftCard = ({
   draft,
   title,

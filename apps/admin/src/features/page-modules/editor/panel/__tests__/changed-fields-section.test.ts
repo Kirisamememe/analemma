@@ -158,7 +158,7 @@ test("変更内容のボタンは、選んだフィールドだけの前後の�
   expect(input("リード文").value).toBe("はじめに!");
 });
 
-test("slug のリセットは、入力の誤りも消す", async () => {
+test("slug のリセットは、入力のエラーも消す", async () => {
   await edit();
   await userEvent.type(input("slug"), "?");
   await userEvent.tab();

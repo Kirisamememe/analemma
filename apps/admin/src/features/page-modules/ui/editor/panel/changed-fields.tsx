@@ -16,7 +16,7 @@ type Field = {
   readonly group: string;
   /** フィールドの名前。 */
   readonly label: string;
-  /** 欄を見せに行く関数。 */
+  /** その欄までスクロールする関数。 */
   readonly onShow: () => void;
   /** 前後の違いを開く関数。 */
   readonly onCompare: () => void;

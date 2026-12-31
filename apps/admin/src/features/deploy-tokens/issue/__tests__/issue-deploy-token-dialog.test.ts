@@ -244,7 +244,7 @@ describe("IssueDeployTokenDialog", () => {
     expect(app.calls).not.toContain("admin/session/reauthenticationOptions");
   });
 
-  test("名前の誤りは、送るまでは focus が外れても出さず、送った後は入力すると消す", async () => {
+  test("名前のエラーは、送るまでは focus が外れても出さず、送った後は入力すると消す", async () => {
     renderIssuing();
     await userEvent.click(
       await screen.findByRole("button", { name: "トークンを発行" }),

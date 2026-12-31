@@ -94,7 +94,7 @@ describe("下書きの server への保存", () => {
     expect(await api.admin.articles.get({ id: draftId })).toEqual(other);
   });
 
-  test("server の誤りは、投げずに Failed を返す", async () => {
+  test("server のエラーは、throw せずに Failed を返す", async () => {
     const { api } = createFakeApi({
       ...setUp().routes,
       "admin/articles/saveDraft": () => ({
@@ -110,7 +110,7 @@ describe("下書きの server への保存", () => {
     });
   });
 
-  test("セッションが切れていても、投げずに Failed を返す", async () => {
+  test("セッションが切れていても、throw せずに Failed を返す", async () => {
     const { api } = createFakeApi({
       ...setUp().routes,
       "admin/articles/saveDraft": () => ({ error: "UNAUTHORIZED" }),

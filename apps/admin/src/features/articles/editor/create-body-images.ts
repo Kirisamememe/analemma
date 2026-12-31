@@ -11,7 +11,7 @@ import type { BodyImageMap } from "@/features/articles/editor/logic/body-editor"
 export type BodyImagesOptions = {
   /** ID で指定した画像を読む関数。 */
   readonly load: (ids: readonly string[]) => Promise<readonly StoredImage[]>;
-  /** 画像を出せない間に、代わりに描く絵。 */
+  /** 画像を出せない間に描くプレースホルダー画像。 */
   readonly states: BodyImageStates;
   /** 描く画像が変わったときに、新しい一覧を受け取る関数。 */
   readonly onChange: (images: BodyImageMap) => void;
@@ -36,7 +36,7 @@ export const createBodyImages = ({
   let images: BodyImageMap = new Map();
   let waiting: string[] = [];
   let isLoading = false;
-  const seen = new Set<string>(); // 読んだか読んでいる ID と、画像の ID の形でない ID
+  const seen = new Set<string>(); // 読んだか読んでいる ID と、画像の ID の形式に合わない ID
 
   const add = (
     ids: readonly string[],

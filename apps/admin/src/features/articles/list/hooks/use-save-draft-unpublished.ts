@@ -41,7 +41,7 @@ export const useSaveDraftUnpublished = ({ id, title }: Options) => {
       }
 
       await cache.update(ALL_ARTICLES_KEY, moveDraftToArticles(result.article));
-      void cache.refresh(LISTED_ARTICLES_KEY); // 下書きを含まない一覧は、カバーを持つ下書きが無いので取り直す
+      void cache.refresh(LISTED_ARTICLES_KEY); // 下書きを含まない一覧には、移す元の下書き(カバーを持つ)が無いので取り直す
       toast.show({
         tone: "success",
         message: t("articles.savedUnpublished", { title }),

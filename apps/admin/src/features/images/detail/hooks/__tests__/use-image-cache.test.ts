@@ -42,7 +42,7 @@ const setUp = () => {
   return { app, server, first, second, cache: result };
 };
 
-test("書き換えの応答は、その操作が変えた欄だけを、詳細と一覧の同じ画像に当てる", async () => {
+test("書き換えの応答は、その操作が変えた欄だけを、詳細と一覧の同じ画像に反映する", async () => {
   const { app, first, second, cache } = setUp();
 
   await act(() =>

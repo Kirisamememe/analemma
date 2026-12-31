@@ -9,7 +9,7 @@ import { useTheme } from "@/preferences/use-theme";
 
 /** 配色の選択肢の文言とアイコン。 */
 type ThemeChoice = {
-  /** 文言の訳のキー。 */
+  /** 文言の翻訳キー。 */
   readonly label: MessageKey;
   /** 行と一覧に添えるアイコン。 */
   readonly icon: IconName;

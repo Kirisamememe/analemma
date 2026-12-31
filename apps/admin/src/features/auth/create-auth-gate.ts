@@ -4,7 +4,7 @@ import type { ApiClientOptions } from "@/api/create-api-client";
 export type AuthGate = {
   /** 管理用 API を、ログインの最中なら終わるまで待ってから送る。 */
   readonly sendAdmin: <T>(send: () => Promise<T>) => Promise<T>;
-  /** 送っている管理用 API が終わるのを待ってから、ログインを流す。 */
+  /** 送信中の管理用 API のリクエストが終わるのを待ってから、ログインの処理を実行する。 */
   readonly authenticate: <T>(run: () => Promise<T>) => Promise<T>;
 };
 

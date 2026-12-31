@@ -25,7 +25,7 @@ const setUp = async () => {
   return { app, server, id, onDeleted, result };
 };
 
-test("確かめを開くまでは送らず、確かめてから削除して、削除した画像を知らせる", async () => {
+test("確認の Dialog を開くまでは送らず、確かめてから削除して、削除した画像を知らせる", async () => {
   const { app, server, id, onDeleted, result } = await setUp();
 
   act(() => {
@@ -44,7 +44,7 @@ test("確かめを開くまでは送らず、確かめてから削除して、�
   expect(server.images()).toHaveLength(0);
 });
 
-test("もう無い画像は、送り直させずに、確かめを閉じる", async () => {
+test("もう無い画像は、送り直させずに、確認の Dialog を閉じる", async () => {
   const { server, id, onDeleted, result } = await setUp();
 
   server.routes["admin/images/delete"]({ id });

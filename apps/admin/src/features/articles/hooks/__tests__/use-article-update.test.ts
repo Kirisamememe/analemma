@@ -73,7 +73,7 @@ describe("useArticleUpdate", () => {
     expect(refused).toEqual([]);
   });
 
-  test("欄の誤りで止まったら、欄ごとの誤りの知らせを出して知らせ、送り直すときに前の誤りを消す", async () => {
+  test("欄のエラーで止まったら、欄ごとにエラーを出して `onRefused` を呼び、送り直すときに前のエラーを消す", async () => {
     const outcomes: UpdateOutcome[] = [
       { _tag: "Incomplete", fields: ["title", "datetime"] },
       { _tag: "SlugTaken" },

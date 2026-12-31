@@ -27,7 +27,7 @@ const SUCCEEDED = {
 } as const;
 
 type Props = {
-  /** 操作の種類と対象。 */
+  /** どの操作か(作成・名前の変更・削除)と、対象のタグ。 */
   edit: TagEdit;
   /** 現在登録されているタグ。 */
   tags: readonly Tag[];

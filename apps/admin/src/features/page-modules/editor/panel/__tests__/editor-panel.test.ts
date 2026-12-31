@@ -124,7 +124,7 @@ const openPopover = async () => {
   return screen.findByRole("dialog", { name: "ページモジュール情報" });
 };
 
-test("狭い画面では、欄を帯のボタンから開き、フィールドの名前を押すと、閉じてからその入力欄に移る", async () => {
+test("狭い画面では、欄を上部のバーのボタンから開き、フィールドの名前を押すと、閉じてからその入力欄に移る", async () => {
   await editNarrow();
   expect(
     screen.queryByRole("region", { name: "ページモジュール情報" }),
@@ -144,7 +144,7 @@ test("狭い画面では、欄を帯のボタンから開き、フィールド�
   });
 });
 
-test("Popover を開いたまま画面が広くなったら、Popover を片付けて、右の欄に替える", async () => {
+test("Popover を開いたまま画面が広くなったら、Popover を閉じて、右の欄に切り替える", async () => {
   using layout = createResizableLayout();
 
   await editNarrow();

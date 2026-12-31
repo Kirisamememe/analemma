@@ -71,7 +71,7 @@ export const ImageVisitContent = (): ReactNode => {
 
   const [lastLinks, setLastLinks] = useState<
     Pick<ImageNeighbors, "previous" | "next"> & {
-      /** 前後の行き先を読んだ画像。 */
+      /** 前後の行き先を取得した画像の ID。 */
       id: string;
       /** この画像を開いたときの向き。 */
       direction: "previous" | "next" | undefined;

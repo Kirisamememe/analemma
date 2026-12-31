@@ -4,9 +4,9 @@ import type { LeaveConfirmation } from "@/api/use-leave-confirmation";
 import { ConfirmDialog } from "@/components/confirm-dialog/ui/confirm-dialog";
 import { useTranslate } from "@/i18n/use-translate";
 
-/** 離れる前の確かめに渡す値。 */
+/** 離れる前の確認の Dialog に渡す値。 */
 type Props = {
-  /** 確かめの状態。 */
+  /** 確認の状態。 */
   leaving: LeaveConfirmation;
 };
 

@@ -13,15 +13,15 @@ import { useTranslate } from "@/i18n/use-translate";
 
 /** 「更新」のボタンに渡す値。 */
 type Props = {
-  /** 書きかけを持つ、編集の作業。 */
+  /** 書きかけを持つ `ArticleSession`。 */
   session: Pick<ArticleSession, "update" | "hasUnsent">;
-  /** 記事情報の欄に出す誤り。 */
+  /** 記事情報の欄に出すエラー。 */
   problems: Pick<ServerErrorStore, "replace" | "clearAll">;
   /** 記事情報の日時の入力の途中かどうか。 */
   uncommittedInputs: Pick<UncommittedInputStore, "hasAny">;
   /** 記事情報に足りないものがあり、更新できないか。 */
   isBlocked?: boolean;
-  /** 記事情報の欄の誤りで止まったときに呼ぶ関数。 */
+  /** 記事情報の欄のエラーで止まったときに呼ぶ関数。 */
   onRefused?: () => void;
 };
 

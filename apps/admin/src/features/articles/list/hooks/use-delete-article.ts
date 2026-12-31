@@ -29,9 +29,9 @@ export type ArticleDeletion = {
 type Options = {
   /** 削除する記事か下書き。 */
   readonly deletion: ArticleDeletion;
-  /** 確かめを開いているか。 */
+  /** 確認の Dialog を開いているか。 */
   readonly isOpen: boolean;
-  /** 確かめを閉じる関数。 */
+  /** 確認の Dialog を閉じる関数。 */
   readonly onClose: () => void;
 };
 
@@ -84,7 +84,7 @@ export const useDeleteArticle = ({ deletion, isOpen, onClose }: Options) => {
   });
 
   return {
-    /** 削除を送っているか。 */
+    /** 削除のリクエストを送信中か。 */
     isPending: deleting.isPending,
     /** 確かめたうえで削除を送る。 */
     remove: (): void => {
@@ -93,7 +93,7 @@ export const useDeleteArticle = ({ deletion, isOpen, onClose }: Options) => {
       toast.close(failureToastId);
       deleting.mutate();
     },
-    /** 削除せずに確かめを閉じる。 */
+    /** 削除せずに確認の Dialog を閉じる。 */
     cancel: (): void => {
       toast.close(failureToastId);
       onClose();

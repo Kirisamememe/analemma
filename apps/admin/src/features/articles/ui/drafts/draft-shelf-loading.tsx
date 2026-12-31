@@ -5,7 +5,7 @@ import { Skeleton } from "@analemma/ui/primitives/graphics";
 
 const CARDS = ["first", "second"] as const;
 
-/** 下書きが届くまで、棚の場所を空けて、見出しとカードの形をなぞる骨組み。 */
+/** 下書きが届くまで、下書きの一覧の場所を空けて、見出しとカードの形で出す skeleton。 */
 export const DraftShelfLoading = (): ReactNode => (
   <VStack className="loading-state-animation" gap={3}>
     <Skeleton className="h-6" shape="text" width="sm" />

@@ -1,12 +1,12 @@
 /** 書きかけの保存先。 */
 export type SavePlace = "server" | "browser";
 
-/** 保存の進み具合。 */
+/** 保存の進捗。 */
 export type SavePhase = "Idle" | "Saving" | "Saved" | "Failed";
 
 /** 保存の状態。 */
 export type SaveStatus = {
-  /** 保存の進み具合。 */
+  /** 保存の進捗。 */
   readonly phase: SavePhase;
   /** 保存先か、開いた記事がある場所。 */
   readonly place: SavePlace;

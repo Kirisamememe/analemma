@@ -56,7 +56,7 @@ describe("プレビューからの公開", () => {
     },
   );
 
-  test("足りない記事情報があれば、公開できず、直すところを知らせ、戻ると、その欄に誤りと focus がある", async () => {
+  test("記事情報が足りなければ、公開できないようにして直す欄を知らせ、編集画面に戻るとその欄にエラーを出して focus を移す", async () => {
     const { publishButton, publishCount } = await setUp({
       ...DRAFT,
       title: null,
@@ -80,7 +80,7 @@ describe("プレビューからの公開", () => {
     expect(publishCount()).toBe(0);
   });
 
-  test("slug がほかの記事と重なっていたら、公開せずに、直すところを知らせる", async () => {
+  test("slug がほかの記事と重複していたら、公開せずに、直すところを知らせる", async () => {
     const { history, publishButton } = await setUp(DRAFT, () => ({
       [PUBLISH]: () => ({ error: "SLUG_TAKEN" }),
     }));
@@ -91,7 +91,7 @@ describe("プレビューからの公開", () => {
     expect(history.location.search).toBe("?preview=true");
   });
 
-  test("公開できなかったら、プレビューに留まって知らせ、残してある一覧も捨てる", async () => {
+  test("公開できなかったら、プレビューに留まって知らせ、一覧のキャッシュも破棄する", async () => {
     const { history, queryClient, publishButton } = await setUp(DRAFT, () => ({
       [PUBLISH]: () => ({ error: "INTERNAL_SERVER_ERROR", defined: false }),
     }));

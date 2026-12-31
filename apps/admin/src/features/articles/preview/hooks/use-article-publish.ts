@@ -14,9 +14,9 @@ import { ARTICLE_LISTS_KEY } from "@/queries/article-list-keys";
 export type PublishTarget = {
   /** 知らせに出す記事のタイトル。 */
   readonly title: string;
-  /** 書きかけを持つ、編集の作業。 */
+  /** 書きかけを持つ `ArticleSession`。 */
   readonly session: Pick<ArticleSession, "publish">;
-  /** 記事情報の欄に出す誤り。 */
+  /** 記事情報の欄に出すエラー。 */
   readonly problems: Pick<ServerErrorStore, "replace" | "clearAll">;
   /** 公開できた後に、ほかの画面へ移る関数。 */
   readonly onPublished: () => void;
@@ -29,7 +29,7 @@ const FAILURES = {
   NotFound: "articles.editor.gone",
 } as const;
 
-/** 下書きか非公開の記事を、今の書きかけで公開し、止まった理由を記事情報の誤りか Toast で知らせる操作を返す。 */
+/** 下書きか非公開の記事を、今の書きかけで公開し、止まった理由を記事情報の欄のエラーか Toast で知らせる操作を返す。 */
 export const useArticlePublish = ({
   title,
   session,
@@ -71,7 +71,7 @@ export const useArticlePublish = ({
         return;
       }
 
-      const refused = toUpdateProblems(outcome); // 古い内容で断られたときは、編集の作業が最新で開き直す
+      const refused = toUpdateProblems(outcome); // 古い内容で断られたときは、`ArticleSession` が最新で開き直す
 
       if (refused === undefined) return;
 

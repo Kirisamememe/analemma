@@ -26,7 +26,7 @@ export const changeArticleTag = (
     ["NOT_FOUND"],
   );
 
-/** 記事のタグの付け外しを、タグの一覧・記事の一覧・下書きの棚の取得結果に反映する。 */
+/** 記事のタグの付け外しを、タグの一覧・記事の一覧・下書きの一覧の取得結果に反映する。 */
 export const refreshArticleTags = async (
   cache: ReturnType<typeof useApiCache>,
 ): Promise<void> => {

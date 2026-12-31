@@ -5,7 +5,7 @@ import { TextDiff } from "@analemma/ui/patterns/diff";
 import { useTags } from "@/components/tags/hooks/use-tags";
 import { useTranslate } from "@/i18n/use-translate";
 
-/** 記事コレクションの違いに渡す値。 */
+/** 記事コレクションの違いを見せる部品に渡す値。 */
 type Props = {
   /** 前に選んでいたタグの ID。 */
   before: string | null;

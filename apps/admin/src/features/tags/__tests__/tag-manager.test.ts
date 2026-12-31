@@ -177,7 +177,7 @@ test("普通のタグが無ければ、追加ボタンと固定タグの欄だ�
   expect(pinnedRows()).toEqual(["山画像 1解除", "水辺未使用解除"]);
 });
 
-test("固定は押すとすぐに、解除は server が外してから Dialog 無しで移り、完了を Toast 無しで読み上げに伝える", async () => {
+test("固定では押した直後に、解除では server の応答の後に、タグの行が Dialog 無しで移動し、完了は Toast を出さずスクリーンリーダーにだけ伝える", async () => {
   const user = userEvent.setup();
   const server = createServer();
   const heldPin = Promise.withResolvers<FakeReply<"admin/tags/pin">>();
@@ -392,7 +392,7 @@ test("タグが無ければ、一覧の代わりにまだ無いことを出し�
   expect(screen.queryByText("タグはまだありません")).toBeNull();
 });
 
-test("固定タグだけ・普通のタグだけの境目をまたぐ追加と削除で、ほかの行の操作を描き直さない", async () => {
+test("固定タグだけ・普通のタグだけの境目をまたぐ追加と削除で、ほかの行の操作を再レンダリングしない", async () => {
   using controls = spyOn(buttons, "Button");
   const user = userEvent.setup();
 

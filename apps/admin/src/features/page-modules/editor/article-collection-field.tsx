@@ -16,7 +16,7 @@ import { loadListedArticles } from "@/queries/articles-query";
 
 /** 記事コレクションの項目に渡す値。 */
 type Props = {
-  /** 誤りを購読する項目の場所。 */
+  /** エラーを購読する項目の場所。 */
   name: string;
   /** 項目のラベル。 */
   label: string;

@@ -32,7 +32,7 @@ const open = (seed: FakeImageSeed) => {
 };
 
 describe("ImageDetail", () => {
-  test("公開中の画像では、公開中であることと、足した日時を言語の書き方で出し、説明・alt・撮影の情報は、あるものだけを並べる", async () => {
+  test("公開中の画像では、公開中であることと、追加した日時を表示言語の書式で出し、説明・alt・撮影の情報は、あるものだけを並べる", async () => {
     const image = open({
       description: "峠から見た。",
       camera: "FUJIFILM X-T5",

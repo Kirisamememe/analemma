@@ -10,7 +10,7 @@ describe("ブラウザの書きかけの query のキー", () => {
     expect(articleBackupQueryKey("a")).not.toEqual(articleBackupQueryKey("b"));
   });
 
-  test("同じ記事の、server の記事のキーとは重ならない", () => {
+  test("同じ記事の、server の記事のキーとは重複しない", () => {
     expect(articleBackupQueryKey("a")[0]).toBe("local");
     expect(articleBackupQueryKey("a")).not.toEqual(articleQueryKey("a"));
   });

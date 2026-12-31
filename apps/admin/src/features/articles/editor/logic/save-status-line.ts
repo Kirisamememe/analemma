@@ -3,29 +3,29 @@ import type { SaveStatus } from "@/features/articles/saving/save-status";
 /** 画面に出す、保存の状態。 */
 export type SaveStatusLine =
   | {
-      /** 保存の進み具合(添えるアイコンを決める)。 */
+      /** 保存の進捗(添えるアイコンを決める)。 */
       readonly state: "Saving";
-      /** 読み上げる文の訳のキー。 */
+      /** 読み上げる文の翻訳キー。 */
       readonly label: "articles.editor.saving";
       /** 出したままにする、前に保存できた日時(まだ無ければ null)。 */
       readonly savedAt: string | null;
     }
   | {
-      /** 保存の進み具合と保存先(添えるアイコンを決める)。 */
+      /** 保存の進捗と保存先(添えるアイコンを決める)。 */
       readonly state: "SavedOnServer" | "SavedInBrowser";
-      /** 読み上げる文の訳のキー。 */
+      /** 読み上げる文の翻訳キー。 */
       readonly label: "articles.editor.savedAt" | "articles.editor.backedUpAt";
       /** 保存できた日時。 */
       readonly savedAt: string;
     }
   | {
-      /** 保存の進み具合(添えるアイコンを決める)。 */
+      /** 保存の進捗(添えるアイコンを決める)。 */
       readonly state: "Failed";
-      /** 読み上げる文の訳のキー。 */
+      /** 読み上げる文の翻訳キー。 */
       readonly label:
         | "articles.editor.saveFailed"
         | "articles.editor.backupFailed";
-      /** 画面に出す短い文の訳のキー。 */
+      /** 画面に出す短い文の翻訳キー。 */
       readonly message:
         | "articles.editor.notSaved"
         | "articles.editor.notBackedUp";

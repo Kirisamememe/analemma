@@ -4,9 +4,9 @@ import { merge } from "@analemma/ui/merge";
 
 import { EditorSlot } from "./editor-slot";
 
-/** WYSIWYG エディタの面に渡す値。 */
+/** WYSIWYG エディタのペインに渡す値。 */
 type Props = {
-  /** 面の名前。 */
+  /** ペインの名前。 */
   label: string;
   /** ソースエディタを開いているか(並べられない幅では、上に被さる)。 */
   isSourceOpen: boolean;
@@ -14,7 +14,7 @@ type Props = {
   editorRef: Ref<HTMLDivElement>;
 };
 
-/** WYSIWYG エディタを置く面。 */
+/** WYSIWYG エディタを置くペイン。 */
 export const WysiwygPane = ({
   label,
   isSourceOpen,

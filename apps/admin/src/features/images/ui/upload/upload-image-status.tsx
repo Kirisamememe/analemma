@@ -20,11 +20,11 @@ import { useTranslate } from "@/i18n/use-translate";
 type Props = {
   /** 選択中の画像。 */
   upload: ImageUpload;
-  /** 原稿の保存中は再送を止める。 */
+  /** 入力内容の保存中は再送を止める。 */
   isSaving?: boolean;
   /** 失敗した画像の送信を再開する操作。 */
   retry: (id: number) => void;
-  /** 画像の詳細画面の行き先。 */
+  /** 画像ビューアの行き先を返す関数。 */
   imageHref: (id: string) => string;
 };
 

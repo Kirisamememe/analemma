@@ -33,7 +33,7 @@ import { useTranslate } from "@/i18n/use-translate";
 
 const SCHEMAS = { slug: pageModuleSlug, title: pageModuleTitle };
 
-/** ページモジュールの入力と保存の状態と、保存していない変更を残して離れるときの確かめを持つ。 */
+/** ページモジュールの入力・保存の状態と、保存していない変更があるまま離れるときの確認を扱う。 */
 export const useEditorForm = ({
   kind,
   page,
@@ -140,7 +140,7 @@ export const useEditorForm = ({
       toast.close(failureToastId);
       serverErrors.clearAll();
       await saving.mutateAndWait(value); // 待つ間は `isSubmitting` が立ち、欄とボタンの操作を止める
-      await review.close(); // focus が戻った後に、誤りの欄へ移せるようにする
+      await review.close(); // focus が戻った後に、エラーのある欄へ移せるようにする
     },
   });
 
@@ -207,7 +207,7 @@ type AnyEditorField = Parameters<
   Parameters<EditorForm["AppField"]>[0]["children"]
 >[0];
 
-/** 中身の項目の入力欄を描くのに使う、フォームの項目の部品と値。 */
+/** 中身の項目の入力欄のレンダリングに使う、フォームの項目の部品と値。 */
 export type EditorField = Pick<
   AnyEditorField,
   "TextField" | "TextArea" | "NumberField" | "Checkbox" | "DateField" | "Select"

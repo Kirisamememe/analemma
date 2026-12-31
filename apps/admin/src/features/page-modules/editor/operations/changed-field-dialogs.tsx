@@ -29,7 +29,7 @@ type Props = {
   onReset: (name: string) => void;
 };
 
-/** 選んだフィールドの、違いの表示と、リセットの確かめ。 */
+/** 選んだフィールドの、違いの表示と、リセットの確認。 */
 export const ChangedFieldDialogs = ({
   opened: { action, isOpen, change, pair },
   onClose,

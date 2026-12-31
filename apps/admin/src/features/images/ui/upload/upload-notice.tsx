@@ -13,7 +13,7 @@ type Props = {
   uploads: readonly ImageUpload[];
 };
 
-/** 送った画像の全体の進み具合と、状態ごとに次にできること。 */
+/** 送った画像の全体の進捗と、状態ごとに次にできること。 */
 export const UploadNotice = ({ uploads }: Props): ReactNode => {
   const t = useTranslate();
   const notice = uploadNotice(uploads);

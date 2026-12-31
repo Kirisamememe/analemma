@@ -18,7 +18,7 @@ import { settleImageLists } from "@/queries/images-query";
 type UploadConversions = {
   /** 送る画像の一覧。 */
   readonly uploads: readonly ImageUpload[];
-  /** 取り直した変換の結果を、画像に当てる関数。 */
+  /** 取り直した変換の結果を、画像に反映する関数。 */
   readonly onSettled: (result: ConversionResult) => void;
   /** 変換中の画像を取り直す間隔(ms)。 */
   readonly pollMs?: number;

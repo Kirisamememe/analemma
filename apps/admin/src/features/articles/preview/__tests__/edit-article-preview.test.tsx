@@ -60,7 +60,7 @@ const setUp = async () => {
 };
 
 describe("EditArticleSection のプレビュー", () => {
-  test("まだ保存していない書きかけを、読む形で出す", async () => {
+  test("まだ保存していない書きかけを、読者が読むときの体裁で出す", async () => {
     const { editor, show } = await setUp();
 
     editor.write("打ったばかりの本文");
@@ -74,7 +74,7 @@ describe("EditArticleSection のプレビュー", () => {
     const { editor, show } = await setUp();
 
     show(true);
-    const info = screen.getByRole("button", { name: "記事情報" }); // happy-dom は、inert の中の要素も役割で引ける
+    const info = screen.getByRole("button", { name: "記事情報" }); // happy-dom では、inert の中の要素も role で取得できる
     info.focus();
     expect(document.activeElement).not.toBe(info);
 
@@ -92,7 +92,7 @@ describe("EditArticleSection のプレビュー", () => {
     const sheet = await screen.findByRole("dialog", { name: "記事情報" });
 
     show(true);
-    fireEvent(sheet, new Event("scrollend", { bubbles: true })); // happy-dom は、シートを動かす scroll の終わりを出さない
+    fireEvent(sheet, new Event("scrollend", { bubbles: true })); // happy-dom は、シートの `scrollend` を発火しない
     await waitForElementToBeRemoved(sheet);
 
     show(false);

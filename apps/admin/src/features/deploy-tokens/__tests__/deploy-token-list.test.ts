@@ -9,7 +9,7 @@ import { renderApp } from "@/testing/render-app";
 afterEach(cleanup);
 
 describe("DeployTokenList", () => {
-  test("読み込みを待つ間は、そのことを出す", async () => {
+  test("読み込みを待つ間は、「読み込んでいます」と出す", async () => {
     const server = createDeployTokenRoutes([]);
 
     renderApp({

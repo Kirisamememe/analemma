@@ -65,7 +65,7 @@ const createTracker = ({
     const found = collectChanges(fields, next);
 
     if (keyOf(found) !== keyOf(changes)) {
-      changes = found; // 変えたフィールドが同じ間は同じ配列を返し、一覧を描き直さない
+      changes = found; // 変えたフィールドが同じ間は同じ配列を返し、一覧を再レンダリングしない
       names = new Set(found.map(({ name }) => name));
     }
 

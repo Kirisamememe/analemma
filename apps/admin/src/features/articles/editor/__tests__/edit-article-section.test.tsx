@@ -33,7 +33,7 @@ import { withAppProviders } from "@/testing/hook-wrappers";
 
 afterEach(cleanup);
 
-/** happy-dom が出さない、シートを動かす scroll の終わりを知らせる。 */
+/** happy-dom が発火しない、シートを動かすスクロールの `scrollend` を代わりに発火する。 */
 const endSheetSlide = (sheet: HTMLElement) => {
   fireEvent(sheet, new Event("scrollend", { bubbles: true }));
 };
@@ -47,7 +47,7 @@ const createRoutes = () =>
 
 /** 編集の画面を描く条件。 */
 type SetUpOptions = {
-  /** 作り物の server の route。 */
+  /** fake の server の route。 */
   readonly routes?: FakeRoutes;
   /** 開く記事の ID。 */
   readonly id?: string;
@@ -120,11 +120,11 @@ const setUp = async ({ routes = createRoutes(), id }: SetUpOptions = {}) => {
   return { app };
 };
 
-/** 本文のエディタを置く面(開いていなければ null)。 */
+/** 本文のエディタを置くペイン(開いていなければ null)。 */
 const queryBodyEditor = () =>
   screen.queryByRole("region", { name: "WYSIWYG エディタ" });
 
-/** 見えているソースエディタの面(閉じていれば null)。 */
+/** 見えているソースエディタのペイン(閉じていれば null)。 */
 const querySourcePane = () =>
   screen.queryByRole("region", { name: "ソースエディタ" });
 
@@ -132,7 +132,7 @@ const querySourcePane = () =>
 const queryWrap = () =>
   screen.queryByRole("button", { name: "ソースを折り返す" });
 
-/** 画面が作った編集の作業で、5秒を待たずに保存する関数を作る。 */
+/** 画面が作った `ArticleSession` で、5秒を待たずに保存する関数を作る。 */
 const watchSession = () => {
   const hook = spyOn(sessions, "useArticleSession");
 
@@ -141,9 +141,9 @@ const watchSession = () => {
       hook.mockRestore();
     },
     flush: async (): Promise<void> => {
-      const made = hook.mock.results.at(-1); // 開き直したら、新しい編集の作業で保存する
+      const made = hook.mock.results.at(-1); // 開き直したら、新しい `ArticleSession` で保存する
 
-      if (made?.type !== "return") throw new Error("編集の作業がありません");
+      if (made?.type !== "return") throw new Error("ArticleSession が無い");
 
       await made.value.flush();
     },
@@ -217,7 +217,7 @@ describe("EditArticleSection", () => {
     expect((await findBodyEditor()).field).toBe(editor.field);
   });
 
-  test("ほかのタブが先に下書きを保存していたら、このタブで打った分は保存せずに、知らせずに最新の記事で開き直す", async () => {
+  test("ほかのタブが先に下書きを保存していたら、このタブで打った分は保存せず、通知もせず、最新の記事で開き直す", async () => {
     using session = watchSession();
 
     const { app } = await setUp();
@@ -393,7 +393,7 @@ describe("EditArticleSection", () => {
     expect(editor.value()).toBe("# 冬の終わり\n\n書き換えた本文");
   });
 
-  test("日時の欄で分を変えると、ブラウザの時間帯で入れた日時を保存する", async () => {
+  test("日時の欄で分を変えると、ブラウザのタイムゾーンで入れた日時を保存する", async () => {
     using session = watchSession();
     const user = userEvent.setup();
     const { app } = await setUp();

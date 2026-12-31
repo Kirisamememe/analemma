@@ -6,13 +6,13 @@ import { Icon } from "@analemma/ui/primitives/graphics";
 import { nestGeometry } from "./nest-geometry";
 import { NestLine } from "./nest-line";
 
-/** まとまりの見出しの左に置く印に渡す値。 */
+/** まとまりの見出しの左に置く `GroupMarker` に渡す値。 */
 type Props = {
   /** 項目の型。 */
   kind: "group" | "repeat";
   /** 親の group から見出しに枝をつなぐか。 */
   inGroup: boolean;
-  /** まとまりに誤りがあるか。 */
+  /** まとまりにエラーがあるか。 */
   invalid: boolean;
 };
 

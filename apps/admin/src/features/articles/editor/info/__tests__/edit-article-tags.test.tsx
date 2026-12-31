@@ -97,7 +97,7 @@ test("タグを付け外しするとすぐ server へ送り、記事は保存し
 
   const made = hook.mock.results.at(-1);
 
-  if (made?.type !== "return") throw new Error("編集の作業がありません");
+  if (made?.type !== "return") throw new Error("ArticleSession が無い");
 
   await made.value.flush();
   expect(calls("admin/articles/saveDraft")).toBe(0);

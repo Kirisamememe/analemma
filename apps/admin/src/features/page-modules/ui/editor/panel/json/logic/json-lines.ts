@@ -1,6 +1,6 @@
 /** 色を分ける、JSON の中の1つの部分。 */
 export type JsonToken = {
-  /** 部分の種類。 */
+  /** どの部分か(キー・文字列・ほかの値・記号・値の代わりの文言)。 */
   readonly kind: "key" | "text" | "literal" | "mark" | "note";
   /** 文字。 */
   readonly text: string;

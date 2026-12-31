@@ -12,7 +12,7 @@ import { sampleImage } from "@/testing/sample-images";
 
 afterEach(cleanup);
 
-test("タグ名の入力では画像とそのタグ欄を描き直さず、作成に失敗しても名前を保って再試行できる", async () => {
+test("タグ名の入力では画像とそのタグ欄を再レンダリングせず、作成に失敗しても名前を保って再試行できる", async () => {
   const tag = sampleTag("森");
 
   const server = createImageRoutes([

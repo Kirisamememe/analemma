@@ -5,17 +5,17 @@ import { Text } from "@analemma/ui/typography";
 
 import { useTranslate } from "@/i18n/use-translate";
 
-/** 帯の1行に渡す値。 */
+/** 記事のページに出ない情報の1行に渡す値。 */
 type Props = {
-  /** 項目の名前。 */
+  /** 情報の名前。 */
   label: string;
-  /** 項目の値(無ければ null)。 */
+  /** 情報の値(無ければ null)。 */
   value: string | null;
-  /** 値を等幅の字体で出すか。 */
+  /** 値を等幅フォントで出すか。 */
   isCode?: boolean;
 };
 
-/** 記事のページに出ない情報の帯の、項目の名前と値の1行。 */
+/** 記事のページに出ない情報の、名前と値の1行。 */
 export const ArticlePreviewDetail = ({
   label,
   value,

@@ -21,9 +21,9 @@ import { withAppProviders } from "@/testing/hook-wrappers";
 afterEach(cleanup);
 
 type Target = Pick<ArticleDeletion, "id" | "status"> & {
-  /** 確かめを開いているか。 */
+  /** 確認の Dialog を開いているか。 */
   readonly isOpen?: boolean;
-  /** 確かめを閉じる関数。 */
+  /** 確認の Dialog を閉じる関数。 */
   readonly onClose?: () => void;
 };
 
@@ -120,7 +120,7 @@ describe("useDeleteArticle", () => {
     expect(listCalls(calls)).toEqual(["admin/articles/list"]);
   });
 
-  test("記事を削除したら、残してある、下書きを除いた一覧からも外す", async () => {
+  test("記事を削除したら、下書きを除いた一覧のキャッシュからも外す", async () => {
     const { queryClient, result, remove } = await setUp(createServer().routes);
     const [first, target] = result.current.articles ?? [];
     const articles = [first, target];
@@ -152,7 +152,7 @@ describe("useDeleteArticle", () => {
     expect(listCalls(calls)).toEqual(["admin/articles/list"]);
   });
 
-  test("確かめを開いていない間に届いた削除は送らない", async () => {
+  test("確認の Dialog を開いていない間に届いた削除は送らない", async () => {
     const { calls, remove } = await setUp(createServer().routes);
 
     remove({ id: "", status: "published", isOpen: false });
@@ -178,7 +178,7 @@ describe("useDeleteArticle", () => {
     expect(await backups.load(otherId)).toMatchObject({ _tag: "Found" });
   });
 
-  test("もう無い記事のときは、確かめを閉じ、一覧を取り直す", async () => {
+  test("もう無い記事のときは、確認の Dialog を閉じ、一覧を取り直す", async () => {
     const { routes } = createServer();
     const { calls, result, remove } = await setUp(routes);
     const onClose = mock<() => void>();

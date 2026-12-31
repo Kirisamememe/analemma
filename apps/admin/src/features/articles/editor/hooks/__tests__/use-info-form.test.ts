@@ -59,7 +59,7 @@ test("選んだカバーの画像を、欄の値として読む", () => {
   expect(result.current.fields.read().coverImageId).toBe(IMAGE_ID);
 });
 
-test("本文の H1 からタイトルを書いたら、タイトルの欄の誤りだけを消す", () => {
+test("本文の H1 からタイトルを書いたら、タイトルの欄のエラーだけを消す", () => {
   const { result } = renderHook(() => useInfoForm(ARTICLE));
 
   act(() => {

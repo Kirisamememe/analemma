@@ -19,7 +19,7 @@ import type { AttachedTag } from "@/queries/tags-query";
 type Props = {
   /** タグを付け外しする記事の ID。 */
   articleId: string;
-  /** 記事に付いているタグの入れ物。 */
+  /** 記事に付いているタグの store。 */
   tags: WritableValue<AttachedTag[]>;
 };
 

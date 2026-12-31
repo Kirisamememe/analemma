@@ -14,7 +14,7 @@ const tag = { id: "019b0000-0000-7000-8000-00000000000a", name: "海" };
 const takenAtOf = (rank: number): string =>
   `2025-05-01T00:${String(rank).padStart(2, "0")}:00`;
 
-test("タグの条件と撮影日時順を続きを読んだ後も保ち、ビューアから同じ一覧の位置に戻る", async () => {
+test("続きを読み込んだ後も、タグの条件と撮影日時順を保ち、ビューアから一覧の同じ位置に戻る", async () => {
   const server = createImageRoutes({
     tags: [tag],
     images: [
@@ -127,7 +127,7 @@ test("タグを外した後の一覧を取り直す間は focus の復元を待�
   });
 });
 
-test("公開中の画像だけを前後に移り、非公開にした画像を一覧と前後の行き先から外す", async () => {
+test("前後の移動では公開中の画像だけをたどり、非公開にした画像を一覧と前後の行き先から外す", async () => {
   const server = createImageRoutes([
     { title: "港" },
     { title: "川", published: false },
@@ -181,7 +181,7 @@ test("公開中の画像だけを前後に移り、非公開にした画像を�
   expect(screen.queryByRole("link", { name: /川/v })).toBeNull();
 });
 
-test("公開後に応答だけ失敗しても、非公開から外れた画像では前後移動を止める", async () => {
+test("公開は成功して応答だけが失敗しても、「非公開」の絞り込みから外れた画像では前後移動を止める", async () => {
   const server = createImageRoutes([
     { title: "港", published: false },
     { title: "浜", published: false },

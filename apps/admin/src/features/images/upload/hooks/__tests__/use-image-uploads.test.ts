@@ -253,7 +253,7 @@ test("並行して送った画像の1枚が401なら、もう1枚の成功後も
   expect(result.current.uploads[2]?.status).toBe("waiting");
 });
 
-test("描き直しても、画像を足す・送り直す関数は変わらない", async () => {
+test("再レンダリングしても、画像を足す・送り直す関数は変わらない", async () => {
   const held = holdUploads();
   const { result, rerender } = await render(held.routes);
   const { add, retry } = result.current;

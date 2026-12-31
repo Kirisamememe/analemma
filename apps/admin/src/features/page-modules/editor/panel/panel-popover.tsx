@@ -5,7 +5,7 @@ import { EditorPanel } from "./editor-panel";
 
 import { useTranslate } from "@/i18n/use-translate";
 
-/** 狭い画面で帯のボタンから開く、情報の欄。 */
+/** 狭い画面で上部のバーのボタンから開く、情報の欄。 */
 export const PanelPopover = ({
   base,
   changes,

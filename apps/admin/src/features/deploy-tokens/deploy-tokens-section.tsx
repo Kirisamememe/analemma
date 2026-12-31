@@ -20,7 +20,7 @@ export const DeployTokensSection = (): ReactNode => {
   const t = useTranslate();
   const [openDialog, setOpenDialog] = useState<DeployTokenDialog>();
   const [openCount, setOpenCount] = useState(0); // Dialog の key。開くたびに作り直す
-  const [token, setToken] = useState<DeployTokenSummary>(); // 閉じても持ち、閉じる animation の間も出す
+  const [token, setToken] = useState<DeployTokenSummary>(); // Dialog を閉じても値を残し、閉じる animation の間も表示する
 
   const open = (dialog: DeployTokenDialog): void => {
     setOpenDialog(dialog);

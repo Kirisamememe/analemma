@@ -11,7 +11,7 @@ import { SAMPLE_IMAGES } from "@/testing/sample-images";
 
 afterEach(cleanup);
 
-/** 見本の画像を置いた作り物の server につないで、差し込みの操作を始めた状態で描く。 */
+/** 見本の画像を置いた fake の server につないで、差し込みの操作を始めた状態で描く。 */
 const setUp = () => {
   const library = createImageRoutes([
     { title: "変換中の空", status: "processing" },

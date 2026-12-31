@@ -36,7 +36,7 @@ import { createValueStore } from "@/features/articles/value-store";
 import { useTranslate } from "@/i18n/use-translate";
 import { loadImagesById } from "@/queries/image-query";
 
-/** 編集の画面に渡す値。 */
+/** 編集画面に渡す値。 */
 type Props = {
   /** 開いた記事。 */
   article: ArticleDetail;

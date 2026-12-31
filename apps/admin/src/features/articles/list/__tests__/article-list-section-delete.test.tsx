@@ -134,7 +134,7 @@ describe("記事の一覧での削除", () => {
     ).toBeDefined();
   });
 
-  test("削除に失敗したら知らせ、確かめを開いたまま行を残す", async () => {
+  test("削除に失敗したら知らせ、確認の Dialog を開いたまま行を残す", async () => {
     const { routes } = createServer();
 
     render(
@@ -194,7 +194,7 @@ describe("記事の一覧での削除", () => {
     expect(others()).toBe(calls);
   });
 
-  test("削除に失敗した後、同じ確かめから送り直して削除できる", async () => {
+  test("削除に失敗した後、同じ確認の Dialog から送り直して削除できる", async () => {
     const { routes } = createServer();
     let failing = true;
 
@@ -235,7 +235,7 @@ describe("記事の一覧での削除", () => {
     expect(screen.queryByRole("link", { name: "春の川" })).toBeNull();
   });
 
-  test("もう無い記事の削除を知って一覧を取り直している間も、別の記事の確かめは押せる", async () => {
+  test("もう無い記事の削除を知って一覧を取り直している間も、別の記事の確認の Dialog は操作できる", async () => {
     const { routes } = createServer();
     const refetched = Promise.withResolvers<undefined>();
     let listed = 0;

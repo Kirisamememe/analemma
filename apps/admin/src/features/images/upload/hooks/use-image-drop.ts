@@ -5,7 +5,7 @@ const carriesFiles = (data: DataTransfer | null): data is DataTransfer =>
   (data.types.includes("Files") ||
     Array.from(data.items).some((item) => item.kind === "file"));
 
-/** 画像の一覧と、その上に開いた Dialog に落とした画像を受け取り、重ねている要素を返す。 */
+/** 画像の一覧と、その上に開いた Dialog にドロップした画像を受け取り、ドラッグ中の画像が上にある受け取り先を返す。 */
 export const useImageDrop = (
   findTarget: () => HTMLElement | null,
   onFiles: (files: readonly File[]) => void,
@@ -19,7 +19,7 @@ export const useImageDrop = (
     let shown: HTMLElement | null = null;
 
     const show = (target: HTMLElement | null): void => {
-      if (target !== shown) depth = 0; // 重ねている間に Dialog が閉じると、前の受け取り先を出たことは届かない
+      if (target !== shown) depth = 0; // ドラッグ中に Dialog が閉じると、前の受け取り先から出たことは届かない
 
       shown = target;
       setDragged(target);
@@ -65,7 +65,7 @@ export const useImageDrop = (
 
       if (target === shown) return;
 
-      show(target); // 重ねている間に、保存が始まったか、Dialog が開いたか閉じたとき
+      show(target); // ドラッグ中に、保存が始まったか、Dialog が開いたか閉じたとき
 
       if (target !== null) depth = 1;
     };

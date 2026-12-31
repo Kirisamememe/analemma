@@ -11,7 +11,7 @@ import { useTranslate } from "@/i18n/use-translate";
 
 const CARDS = ["first", "second", "third"] as const;
 
-/** ページモジュールと種類が届くまで、カードの形をなぞる骨組み。 */
+/** ページモジュールと種類が届くまで、カードの形に合わせて出す skeleton。 */
 export const PageModuleListLoading = (): ReactNode => {
   const t = useTranslate();
 

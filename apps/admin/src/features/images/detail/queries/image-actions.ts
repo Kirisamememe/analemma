@@ -39,5 +39,5 @@ export const setPublication = (
     ["NOT_FOUND"],
   );
 
-/** 画像のタイトル・説明・alt の保存の、送信の状態を引くキー。 */
+/** 画像のタイトル・説明・alt を保存する mutation のキー(送信中かを調べるときにも使う)。 */
 export const imageSaveKey = (id: string) => ["admin", "images", "update", id];

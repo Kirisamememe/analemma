@@ -61,7 +61,7 @@ type Options = {
   readonly onDraftChange?: () => void;
   /** まだ保存していない変更を残さずに、下書きを server に保存できたときに呼ぶ関数。 */
   readonly onDraftSaved?: () => void;
-  /** 書きかけを読む相手を外し始めたときに、残りの保存が終わるまでの Promise を渡して呼ぶ関数。 */
+  /** 書きかけの読み取り元を外し始めたときに、残りの保存が終わるまでの Promise を渡して呼ぶ関数。 */
   readonly onRelease?: (saving: Promise<void>) => void;
   /** 今の日時を返す関数。 */
   readonly now?: () => Date;
@@ -81,7 +81,7 @@ export type PublishOutcome =
 /** 保存の結果。 */
 type WriteResult = "Saved" | "Stale" | "Failed";
 
-/** 1つの記事の書きかけを保存する、編集の作業。 */
+/** 1つの記事の書きかけを保存する編集セッション。 */
 export type ArticleSession = {
   /** 保存の状態。 */
   readonly status: ValueStore<SaveStatus>;
@@ -95,13 +95,13 @@ export type ArticleSession = {
   readonly flush: () => Promise<void>;
   /** 今の書きかけを server に書き終えてから記事を公開し、書けなければ公開しない。 */
   readonly publish: () => Promise<PublishOutcome>;
-  /** 書きかけを読む相手をつなぎ、待っている保存を済ませて外す関数を返す。 */
+  /** 書きかけの読み取り元をつなぎ、待っている保存を済ませて外す関数を返す。 */
   readonly connect: (source: ContentSource) => () => void;
 };
 
 const SKIPPED = { _tag: "Skipped" } as const;
 
-/** 記事の公開状態で選んだ保存先に、書きかけを変更から5秒で保存し、保存先の方が新しければ保存をやめる作業を作る。 */
+/** 書きかけを保存先に自動で保存する `ArticleSession` を作る。 */
 export const createArticleSession = ({
   place: initialPlace,
   updatedAt: openedAt,

@@ -30,7 +30,7 @@ const open = () => {
   return { server, first, second, ...app };
 };
 
-describe("画像を送るときの表示", () => {
+describe("前後の画像に切り替えるときの表示", () => {
   test("次の画像を読み込むまで元の画像と情報を保ち、読み終えた img をそのまま表示する", async () => {
     const { first, second, history } = open();
     const panel = await screen.findByRole("complementary");

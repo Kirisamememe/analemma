@@ -27,7 +27,7 @@ const createPreviewFocus = (focusEditing: () => void) => {
         }); // 編集の画面が、操作を受けるように戻ってから移す
       };
     },
-    /** 記事情報の項目を並べる要素に付ける。 */
+    /** 記事情報の入力欄を並べる要素に付ける。 */
     infoRef: (content: HTMLElement | null) => {
       if (content === null) return;
 
@@ -38,7 +38,7 @@ const createPreviewFocus = (focusEditing: () => void) => {
         info = null;
       };
     },
-    /** プレビューを閉じた後の focus の行き先を、記事情報の誤りの欄にする。 */
+    /** プレビューを閉じた後の focus の行き先を、記事情報のエラーのある欄にする。 */
     fixNext: () => {
       isFixing = true;
     },

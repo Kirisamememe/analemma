@@ -62,7 +62,7 @@ test("閉じても選んだ画像を保ち、別の画像に入力の誤りが�
   expect(result.current.selected).toBeUndefined();
 });
 
-test("追加できなかった画像があれば完了の前に確かめ、戻れば原稿を保ち、破棄を選んだら保存できた画像だけを残す", async () => {
+test("追加できなかった画像があれば完了の前に確かめ、戻れば入力内容を保ち、破棄を選んだら保存できた画像だけを残す", async () => {
   const server = createImageRoutes();
   const ready = Promise.withResolvers<undefined>();
   const save = Promise.withResolvers<undefined>();

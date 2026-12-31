@@ -9,11 +9,11 @@ import { Text } from "@analemma/ui/typography";
 import { useTranslate } from "@/i18n/use-translate";
 
 type Props = {
-  /** 画像を重ねるページの本文。 */
+  /** 画像をドロップできるページの本文。 */
   page?: HTMLElement;
 };
 
-/** 画像を画面に重ねている間、落とすと追加できることを伝える。 */
+/** 画像を画面の上にドラッグしている間、ドロップすると追加できることを伝える。 */
 export const ImageDropHint = ({ page }: Props): ReactNode => {
   const t = useTranslate();
   const coversPage = page !== undefined;

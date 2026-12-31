@@ -16,7 +16,7 @@ type Props = {
   dialog: ReturnType<typeof useUploadDialog>;
   /** 選択中の画像。 */
   selected: ImageUpload;
-  /** 画像を見る画面への行き先を返す関数。 */
+  /** 画像ビューアの行き先を返す関数。 */
   imageHref: (id: string) => string;
 };
 

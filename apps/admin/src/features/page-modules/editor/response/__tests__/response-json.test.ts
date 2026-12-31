@@ -74,7 +74,7 @@ const edit = async (reply: NonNullable<FakeRoutes[typeof PATH]>) => {
   };
 };
 
-test("記事を読み込む間はそう書き、届いたら、初めの3件と残りの件数に替える", async () => {
+test("記事を読み込む間は「読み込んでいます」と書き、届いたら、最初の3件と残りの件数に替える", async () => {
   const reply = Promise.withResolvers<undefined>();
 
   const { info } = await edit(async () => {
@@ -114,7 +114,7 @@ test("コピーでは、画面で省いた記事も含めて、入力中の内�
   ).toBeDefined();
 });
 
-test("読み込めなければ、値の代わりにそう書き、コピーさせない", async () => {
+test("読み込めなければ、値の代わりに「読み込めませんでした」と書き、コピーさせない", async () => {
   const { info } = await edit(failedReply);
 
   await info.findByText("読み込めませんでした");
