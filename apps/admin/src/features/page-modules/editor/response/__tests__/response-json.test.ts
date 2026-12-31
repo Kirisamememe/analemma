@@ -68,7 +68,7 @@ const edit = async (reply: NonNullable<FakeRoutes[typeof PATH]>) => {
 
   return {
     info: within(
-      await screen.findByRole("region", { name: "ページモジュールの情報" }),
+      await screen.findByRole("region", { name: "ページモジュール情報" }),
     ),
     readCount: () => calls.filter((path) => path === PATH).length,
   };
@@ -110,7 +110,7 @@ test("コピーでは、画面で省いた記事も含めて、入力中の内�
     content: { notes: values(5).collections[NOTE.id] },
   });
   expect(
-    await info.findByText("レスポンスをクリップボードにコピーしました。"),
+    await info.findByText("レスポンスをクリップボードにコピーしました"),
   ).toBeDefined();
 });
 

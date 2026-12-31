@@ -4,7 +4,7 @@ import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import { readdir } from "node:fs/promises";
 import type { ComponentType } from "react";
 
-import { findFieldGuidesWithPeriods } from "@analemma/admin/test-setup/field-guide";
+import { findMispunctuatedFieldGuides } from "@analemma/admin/test-setup/field-guide";
 
 import preview from "../../.storybook/preview";
 import * as collectionsActionList from "../components/action-list/ui/action-list.stories";
@@ -348,7 +348,7 @@ describe("story", () => {
         });
 
         expect(
-          findFieldGuidesWithPeriods(
+          findMispunctuatedFieldGuides(
             document.body,
             document.documentElement.lang,
           ),

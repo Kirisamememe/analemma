@@ -162,13 +162,13 @@ test("slug のリセットは、入力の誤りも消す", async () => {
   await edit();
   await userEvent.type(input("slug"), "?");
   await userEvent.tab();
-  await screen.findByText("slug の文字と長さを確認してください。");
+  await screen.findByText("slug の文字と長さを確認してください");
 
   await confirm("slug", "リセット");
   expect(input("slug").value).toBe(page.slug);
   await waitFor(() => {
     expect(
-      screen.queryByText("slug の文字と長さを確認してください。"),
+      screen.queryByText("slug の文字と長さを確認してください"),
     ).toBeNull();
   });
 });
@@ -200,7 +200,7 @@ test("repeat のリセットは、足した要素を消し、外した要素と�
   await userEvent.type(input("リード文"), "!");
   await press("保存");
   await confirmSave();
-  await screen.findByText("ページモジュールを更新しました。");
+  await screen.findByText("ページモジュールを更新しました");
   expect(server.pageModules()[0]?.content).toEqual({
     ...content,
     lead: "はじめに!",

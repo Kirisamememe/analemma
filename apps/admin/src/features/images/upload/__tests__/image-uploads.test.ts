@@ -123,7 +123,7 @@ test("送信中に付けたタグを画像ごとに保ち、失敗した画像�
 
   await user.click(await within(picker).findByRole("button", { name: "森" }));
   await user.keyboard("{Escape}");
-  const capsule = { name: "森をこの画像から外す" };
+  const capsule = { name: "「森」をこの画像から外す" };
   expect(outer.getByRole("button", capsule)).toBeDefined();
   await user.click(outer.getByRole("button", { name: "lake.jpg" }));
   expect(outer.queryByRole("button", capsule)).toBeNull();
@@ -131,7 +131,7 @@ test("送信中に付けたタグを画像ごとに保ち、失敗した画像�
   await held.answer();
   await user.click(outer.getByRole("button", { name: "woods.jpg" }));
   await user.click(
-    await outer.findByRole("button", { name: "woods.jpg を送り直す" }),
+    await outer.findByRole("button", { name: "woods.jpg を再アップロード" }),
   );
   expect(outer.getByRole("button", capsule)).toBeDefined();
   await held.answer();
@@ -189,7 +189,7 @@ test("失敗した送信や完了した送信の通知は、送り直した画�
   await dropImages("dusk.jpg");
   await held.answer({ error: "INTERNAL_SERVER_ERROR", defined: false });
   await userEvent.click(
-    await screen.findByRole("button", { name: "dusk.jpg を送り直す" }),
+    await screen.findByRole("button", { name: "dusk.jpg を再アップロード" }),
   );
 
   const retried = await screen.findByRole("progressbar", { name: /dusk.jpg/v });
@@ -331,7 +331,7 @@ test("受け取られた画像は変換中と出して完了を押せ、変換�
 
   expect(await uploads.findByText("変換中")).toBeDefined();
   expect(
-    uploads.getByText("1枚を変換中。閉じても変換は続きます"),
+    uploads.getByText("1枚を変換しています。閉じても変換は続きます。"),
   ).toBeDefined();
   expect(uploads.getByText("1枚中0枚完了")).toBeDefined();
   expect(uploads.getByRole("button", { name: "完了" })).toHaveProperty(
@@ -365,7 +365,7 @@ test("server の都合で変換を終えられなかった画像は送り直せ�
   ).toBeDefined();
 
   await userEvent.click(
-    uploads.getByRole("button", { name: "lake.jpg を送り直す" }),
+    uploads.getByRole("button", { name: "lake.jpg を再アップロード" }),
   );
   expect(await uploads.findByText("変換中")).toBeDefined();
   await waitFor(() => {
@@ -378,7 +378,7 @@ test("画像を送っている間に Dialog を閉じて画面を離れようと
   const held = holdUploads();
   renderApp({ path: "/images", routes: held.routes });
   await dropImages("dusk.jpg");
-  expect(await screen.findByText("送信中")).toBeDefined();
+  expect(await screen.findByText("アップロード中")).toBeDefined();
   const upload = await uploadsRegion();
 
   await userEvent.click(within(upload).getByRole("button", { name: "閉じる" }));

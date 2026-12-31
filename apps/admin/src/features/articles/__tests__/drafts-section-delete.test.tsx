@@ -107,15 +107,15 @@ describe("下書きの棚での削除", () => {
     await userEvent.click(screen.getByRole("menuitem", { name: "削除" }));
 
     const dialog = await screen.findByRole("dialog", {
-      name: "「冬至の夜」を削除しますか?",
+      name: "「冬至の夜」を削除しますか？",
     });
 
     expect(
-      within(dialog).getByText("削除した下書きは元に戻せません。"),
+      within(dialog).getByText("削除した下書きは元に戻せません"),
     ).toBeDefined();
 
     await userEvent.click(within(dialog).getByRole("button", { name: "削除" }));
-    await screen.findByText("「冬至の夜」を削除しました。");
+    await screen.findByText("「冬至の夜」を削除しました");
 
     expect(screen.queryByRole("link", { name: "冬至の夜" })).toBeNull();
     expect(articleTitles()).toEqual(["初雪"]);
@@ -156,7 +156,7 @@ describe("下書きの棚での削除", () => {
     expect(rendered()).toBe(others);
 
     sent.resolve(undefined);
-    await screen.findByText("「冬至の夜」を削除しました。");
+    await screen.findByText("「冬至の夜」を削除しました");
 
     expect(screen.queryByRole("link", { name: "冬至の夜" })).toBeNull();
     expect(rendered()).toBe(others);
@@ -170,7 +170,7 @@ describe("下書きの棚での削除", () => {
     render(<DraftsSection hrefOf={hrefOf} />, await setUp(routes));
 
     await confirmDelete("無題");
-    await screen.findByText("「無題」を削除しました。");
+    await screen.findByText("「無題」を削除しました");
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });

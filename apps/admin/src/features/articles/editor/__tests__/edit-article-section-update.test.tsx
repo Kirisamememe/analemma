@@ -141,7 +141,7 @@ describe("EditArticleSection の「更新」", () => {
     });
 
     await user.click(button());
-    await screen.findByText("記事を更新しました。");
+    await screen.findByText("記事を更新しました");
 
     expect(await api.admin.articles.get({ id })).toMatchObject({
       status: "published",
@@ -172,7 +172,7 @@ describe("EditArticleSection の「更新」", () => {
     await rewrite(/slug/v, other?.slug ?? "");
     await user.click(button());
 
-    const problem = "この slug は、ほかの記事が使っています。";
+    const problem = "この slug は、ほかの記事ですでに使われています";
 
     await screen.findByText(problem);
     expect(await api.admin.articles.get({ id })).toMatchObject({
@@ -195,7 +195,7 @@ describe("EditArticleSection の「更新」", () => {
     await rewrite(/タイトル/v, "");
     await user.click(button());
 
-    await screen.findByText("タイトルを入力してください。");
+    await screen.findByText("タイトルを入力してください");
     expect(await api.admin.articles.get({ id })).toMatchObject({
       title: "冬の朝",
     });
@@ -227,7 +227,7 @@ describe("EditArticleSection の「更新」", () => {
       "# 冬の朝\n\nほかのタブの本文",
     );
     expect(await api.admin.articles.get({ id })).toEqual(written);
-    expect(screen.queryByText("記事を更新しました。")).toBeNull();
+    expect(screen.queryByText("記事を更新しました")).toBeNull();
   });
 
   test("止まった後に、欄を直さずに送り直して書けたら、前の誤りを残さない", async () => {
@@ -239,7 +239,7 @@ describe("EditArticleSection の「更新」", () => {
     await rewrite(/slug/v, other?.slug ?? "");
     await user.click(button());
 
-    const problem = "この slug は、ほかの記事が使っています。";
+    const problem = "この slug は、ほかの記事ですでに使われています";
     const sheet = await screen.findByRole("dialog", { name: "記事情報" });
 
     await screen.findByText(problem);
@@ -257,7 +257,7 @@ describe("EditArticleSection の「更新」", () => {
     fireEvent(sheet, new Event("scrollend", { bubbles: true }));
     await waitForElementToBeRemoved(sheet);
     await user.click(button());
-    await screen.findByText("記事を更新しました。");
+    await screen.findByText("記事を更新しました");
 
     await user.click(screen.getByRole("button", { name: "記事情報" }));
     await screen.findByRole("dialog", { name: "記事情報" });
@@ -279,7 +279,7 @@ describe("EditArticleSection の「更新」", () => {
         expect(button().hasAttribute("disabled")).toBe(false);
       });
       await user.click(button());
-      await screen.findByText("記事を更新しました。");
+      await screen.findByText("記事を更新しました");
 
       expect(button().hasAttribute("disabled")).toBe(true);
       expect(counts()).toEqual(before);
@@ -298,7 +298,7 @@ describe("EditArticleSection の「更新」", () => {
       const before = counts();
 
       await user.click(button());
-      await screen.findByText("この slug は、ほかの記事が使っています。");
+      await screen.findByText("この slug は、ほかの記事ですでに使われています");
 
       expect(counts()).toEqual(before);
       expect((await findBodyEditor()).field).toBe(editor.field);

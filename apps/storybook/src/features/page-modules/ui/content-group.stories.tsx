@@ -137,14 +137,14 @@ export const NestedGroup: Story = {
 
 export const Invalid: Story = {
   args: {
-    error: "値を確認してください。",
+    error: "値を確認してください",
     children: (
       <>
         <Branch parent="group" target="field">
           <TextField name="name" label="名前" defaultValue="Aoi" />
         </Branch>
         <Branch parent="group" target="heading" isLast>
-          {accounts("値を確認してください。")}
+          {accounts("値を確認してください")}
         </Branch>
       </>
     ),

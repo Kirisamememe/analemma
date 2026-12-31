@@ -87,7 +87,7 @@ describe("画像を送るときの表示", () => {
       ).toBe("fetching");
     });
     expect(
-      screen.getByText("画像の情報を読み込んでいます。", {
+      screen.getByText("画像情報を読み込んでいます", {
         selector: "span:not(.sr-only)",
       }),
     ).toBeDefined();
@@ -122,7 +122,7 @@ describe("画像を送るときの表示", () => {
     });
     await screen.findByAltText(first.alt ?? "");
     expect(
-      screen.queryByText("画像の情報を読み込んでいます。", {
+      screen.queryByText("画像情報を読み込んでいます", {
         selector: "span:not(.sr-only)",
       }),
     ).toBeNull();

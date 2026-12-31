@@ -87,7 +87,7 @@ describe("IssueDeployTokenDialog", () => {
     );
 
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "「本番のデプロイ」を発行しました。",
+      "「本番のデプロイ」を発行しました",
     );
     expect(app.calls).toContain("admin/session/reauthenticationOptions");
     expect(app.calls).toContain("admin/deployTokens/issue");
@@ -202,7 +202,7 @@ describe("IssueDeployTokenDialog", () => {
     const dialog = await openAndSubmit("本番のデプロイ");
 
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "本人確認ができませんでした。",
+      "本人確認ができませんでした",
     );
     expect(screen.getByRole("dialog", { name: "トークンを発行" })).toBe(dialog);
     expect(server.tokens()).toEqual([]);
@@ -235,7 +235,7 @@ describe("IssueDeployTokenDialog", () => {
 
     expect(
       await within(dialog).findByText(
-        "1〜64文字で、改行などを使わずに付けてください。",
+        "名前は1〜64文字で、改行や制御文字を使わずに入力してください",
       ),
     ).toBeDefined();
     await waitFor(() => {
@@ -258,7 +258,8 @@ describe("IssueDeployTokenDialog", () => {
       name: "トークンの名前",
     });
 
-    const problem = "1〜64文字で、改行などを使わずに付けてください。";
+    const problem =
+      "名前は1〜64文字で、改行や制御文字を使わずに入力してください";
 
     await userEvent.click(name);
     await userEvent.tab();

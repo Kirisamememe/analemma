@@ -37,7 +37,7 @@ const DeleteDialog = ({
         isOpen={isOpen}
         isPending={isPending}
         onOpenChange={setIsOpen}
-        title={`「${name}」を削除しますか?`}
+        title={`「${name}」を削除しますか？`}
       >
         <Text>
           登録済みのパスキーで本人確認をしてから削除します。ほかのブラウザからはログアウトします。

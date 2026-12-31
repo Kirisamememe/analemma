@@ -243,7 +243,7 @@ test("画像追加でタグを付け外ししても他のカプセルと入力�
 
   const forest = () =>
     capsule.mock.calls.filter(
-      ([props]) => props.removeLabel === "森をこの画像から外す",
+      ([props]) => props.removeLabel === "「森」をこの画像から外す",
     ).length;
 
   const user = userEvent.setup();
@@ -273,10 +273,10 @@ test("画像追加でタグを付け外ししても他のカプセルと入力�
   await user.click(picker.getByRole("button", { name: "海" }));
   await user.keyboard("{Escape}");
   await user.click(
-    screen.getByRole("button", { name: "海をこの画像から外す" }),
+    screen.getByRole("button", { name: "「海」をこの画像から外す" }),
   );
   expect(
-    screen.queryByRole("button", { name: "海をこの画像から外す" }),
+    screen.queryByRole("button", { name: "「海」をこの画像から外す" }),
   ).toBeNull();
   await user.type(screen.getByRole("textbox", { name: "タイトル" }), "森の道");
   expect([

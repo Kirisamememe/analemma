@@ -154,7 +154,7 @@ test("固定と並べ替えの失敗では pending を戻して Toast で知ら�
   act(() => {
     result.current.pin(mountain.id);
   });
-  expect(await screen.findByText("このタグはもうありません。")).toBeDefined();
+  expect(await screen.findByText("このタグはもうありません")).toBeDefined();
   expect(result.current.pending).toBeUndefined();
 
   pinReply = failedReply();
@@ -163,22 +163,22 @@ test("固定と並べ替えの失敗では pending を戻して Toast で知ら�
   });
   expect(
     await screen.findByText(
-      "タグの固定状態を変えられませんでした。もう一度試してください。",
+      "タグの固定状態を変更できませんでした。もう一度試してください。",
     ),
   ).toBeDefined();
-  expect(screen.queryByText("このタグはもうありません。")).toBeNull();
+  expect(screen.queryByText("このタグはもうありません")).toBeNull();
 
   act(() => {
     result.current.reorder([sea.id, mountain.id]);
   });
   expect(
     await screen.findByText(
-      "固定タグがほかで変わったため、最新の一覧を読み込み直しました。",
+      "固定タグが別の画面で変更されたため、最新の一覧を再読み込みしました",
     ),
   ).toBeDefined();
   expect(
     screen.queryByText(
-      "タグの固定状態を変えられませんでした。もう一度試してください。",
+      "タグの固定状態を変更できませんでした。もう一度試してください。",
     ),
   ).toBeNull();
 
@@ -240,7 +240,7 @@ test("固定に成功したときだけ、一覧の取り直しが終わった�
     result.current.pin(mountain.id, succeed);
   });
   await screen.findByText(
-    "タグの固定状態を変えられませんでした。もう一度試してください。",
+    "タグの固定状態を変更できませんでした。もう一度試してください。",
   );
   await waitFor(() => {
     expect(result.current.isUpdating).toBe(false);

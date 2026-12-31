@@ -118,7 +118,7 @@ test("画像の選択では絞り込み欄と Modal を、絞り込みや並べ�
   group.mockClear();
 
   await user.click(wave);
-  expect(screen.getByRole("status").textContent).toBe("選択中の画像 1 枚");
+  expect(screen.getByRole("status").textContent).toBe("選択中の画像 1枚");
   expect(new Set(commits)).toEqual(new Set(["波"]));
   expect(dialog).not.toHaveBeenCalled();
   expect(filterBar).not.toHaveBeenCalled();

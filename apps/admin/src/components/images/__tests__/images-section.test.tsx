@@ -135,7 +135,7 @@ describe("ImagesSection", () => {
     const app = await renderSection(server.routes);
     const names = await linkNames();
 
-    expect(names[0]).toBe("表示用の画像を作っています新しい画像変換中");
+    expect(names[0]).toBe("表示用の画像を作成しています新しい画像変換中");
     expect(names[1]).toBe("読み取れませんでした壊れた画像変換失敗");
     expect(names[2]).toBe("夕暮れの稜線");
 

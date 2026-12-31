@@ -16,7 +16,7 @@ const TONES = [
   { tone: "secondary", label: "保存する", use: "ふつうの操作" },
   { tone: "muted", label: "保存する", use: "開いている間の切り替えボタン" },
   { tone: "quiet", label: "保存する", use: "面の無いテキストボタン" },
-  { tone: "danger", label: "削除する", use: "削除など、元に戻せない操作" },
+  { tone: "danger", label: "削除", use: "削除など、元に戻せない操作" },
   { tone: "accent", label: "旅", use: "選んでいるタグのチップ" },
 ] as const;
 

@@ -101,7 +101,7 @@ describe("EnrollPage", () => {
       await screen.findByRole("region", { name: /通知/v }),
     ).findByRole("alert");
 
-    expect(toast.textContent).toBe("パスキーを登録できませんでした。");
+    expect(toast.textContent).toBe("パスキーを登録できませんでした");
     expect(screen.getAllByRole("alert")).toEqual([toast]);
   });
 
@@ -118,7 +118,7 @@ describe("EnrollPage", () => {
       await screen.findByRole("link", { name: "ログイン画面へ" }),
     ).toBeDefined();
     expect(screen.getByRole("alert").textContent).toContain(
-      "この認証器には、この管理画面のパスキーがもうあります。",
+      "この認証器には、この管理画面のパスキーがすでに登録されています",
     );
   });
 
@@ -156,7 +156,8 @@ describe("EnrollPage", () => {
     expect(
       await screen.findByRole("textbox", {
         name: "パスキーの名前",
-        description: /1〜64文字で、改行などを使わずに付けてください。/v,
+        description:
+          /名前は1〜64文字で、改行や制御文字を使わずに入力してください/v,
       }),
     ).toBeDefined();
     expect(calls).not.toContain("auth/enrollment/options");

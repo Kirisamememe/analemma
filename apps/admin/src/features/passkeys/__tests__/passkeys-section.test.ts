@@ -26,7 +26,7 @@ describe("PasskeysSection", () => {
     );
 
     const dialog = await screen.findByRole("dialog", {
-      name: "「MacBook」を削除しますか?",
+      name: "「MacBook」を削除しますか？",
     });
 
     await userEvent.click(within(dialog).getByRole("button", { name: "削除" }));

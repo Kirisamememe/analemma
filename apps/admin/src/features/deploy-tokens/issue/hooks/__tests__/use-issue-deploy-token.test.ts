@@ -48,7 +48,7 @@ describe("useIssueDeployToken", () => {
     });
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("alert").textContent).toBe(
-      "「本番」を発行しました。",
+      "「本番」を発行しました",
     );
   });
 });

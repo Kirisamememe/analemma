@@ -30,7 +30,7 @@ test("記事やページモジュールだけで使っているタグには、�
 
   expect(
     screen.getAllByRole("row").map(({ textContent }) => textContent),
-  ).toEqual(["トップページモジュール 1外す"]);
+  ).toEqual(["トップページモジュール 1解除"]);
   expect(
     within(screen.getByRole("main"))
       .getAllByRole("listitem")
@@ -44,7 +44,7 @@ test("記事やページモジュールだけで使っているタグには、�
     screen
       .getAllByRole("button", { name: /を削除$/v })
       .map((control) => control.getAttribute("aria-label")),
-  ).toEqual([`${unused.name}を削除`]);
+  ).toEqual([`「${unused.name}」を削除`]);
 });
 
 test("一覧を開いた後にページモジュールが使い始めたタグの固定を外せなかったら、使用件数も新しくする", async () => {
@@ -59,8 +59,10 @@ test("一覧を開いた後にページモジュールが使い始めたタグ�
   renderApp({ path: "/tags", routes });
   await screen.findByText("未使用");
   pages = [[mountain.id]];
-  await userEvent.click(screen.getByRole("button", { name: "山の固定を外す" }));
+  await userEvent.click(
+    screen.getByRole("button", { name: "「山」の固定を解除" }),
+  );
 
-  await screen.findByRole("dialog", { name: "「山」の固定は外せません" });
+  await screen.findByRole("dialog", { name: "「山」の固定は解除できません" });
   await screen.findByText("ページモジュール 1");
 });

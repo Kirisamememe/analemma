@@ -145,7 +145,7 @@ describe("DraftShelf", () => {
     render(<Shelf />, { wrapper });
     await save("二台のカメラ");
 
-    await screen.findByText("「二台のカメラ」を非公開として保存しました。");
+    await screen.findByText("「二台のカメラ」を非公開として保存しました");
 
     expect(screen.queryByRole("link", { name: "二台のカメラ" })).toBeNull();
     expect(articleTitles()).toEqual(["二台のカメラ", "初雪"]);
@@ -186,7 +186,7 @@ describe("DraftShelf", () => {
     await save("二台のカメラ");
 
     await screen.findByText(
-      "「二台のカメラ」はもうありません。一覧を読み込み直しました。",
+      "「二台のカメラ」はもうありません。一覧を再読み込みしました。",
     );
 
     expect(screen.queryByRole("link", { name: "二台のカメラ" })).toBeNull();
@@ -227,7 +227,7 @@ describe("DraftShelf", () => {
 
     await save("二台のカメラ");
 
-    await screen.findByText("「二台のカメラ」を非公開として保存しました。");
+    await screen.findByText("「二台のカメラ」を非公開として保存しました");
 
     expect(
       screen.queryByText(
@@ -327,7 +327,7 @@ describe("DraftShelf", () => {
     expect(rendered(["二台のカメラ", "朝の散歩"])).toBe(others);
 
     sent.resolve(undefined);
-    await screen.findByText("「冬至の夜」を非公開として保存しました。");
+    await screen.findByText("「冬至の夜」を非公開として保存しました");
 
     expect(screen.queryByRole("link", { name: "冬至の夜" })).toBeNull();
     expect(rendered(["二台のカメラ", "朝の散歩"])).toBe(others);

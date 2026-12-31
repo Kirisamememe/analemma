@@ -113,7 +113,7 @@ describe("useCreateNewArticle", () => {
       },
     });
 
-    const failure = "記事を作れませんでした。もう一度試してください。";
+    const failure = "記事を作成できませんでした。もう一度試してください。";
 
     await screen.findByText(failure);
     expect(harness.result.current.creating.isPending).toBe(false);

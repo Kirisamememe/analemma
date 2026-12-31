@@ -28,7 +28,7 @@ test("固定に失敗したら、普通のタグに戻して理由を知らせ�
     },
   });
 
-  await user.click(await screen.findByRole("button", { name: "山を固定" }));
+  await user.click(await screen.findByRole("button", { name: "「山」を固定" }));
   await screen.findByRole("heading", { name: "固定タグ" });
 
   await act(async () => {
@@ -37,9 +37,9 @@ test("固定に失敗したら、普通のタグに戻して理由を知らせ�
   });
 
   await screen.findByText(
-    "タグの固定状態を変えられませんでした。もう一度試してください。",
+    "タグの固定状態を変更できませんでした。もう一度試してください。",
   );
-  await screen.findByRole("button", { name: "山を固定" });
+  await screen.findByRole("button", { name: "「山」を固定" });
   expect(screen.queryByRole("heading", { name: "固定タグ" })).toBeNull();
   expect(screen.getByRole("status").textContent).toBe("");
 });
@@ -64,8 +64,10 @@ test("固定解除に失敗したら、固定タグのまま動かさずに理�
   });
 
   await screen.findByRole("heading", { name: "固定タグ" });
-  await user.click(screen.getByRole("button", { name: "山の固定を外す" }));
-  await screen.findByRole("button", { name: "山の固定を外す 解除中" });
+  await user.click(screen.getByRole("button", { name: "「山」の固定を解除" }));
+  await screen.findByRole("button", {
+    name: "「山」の固定を解除 固定を解除しています",
+  });
 
   await act(async () => {
     held.resolve(failedReply());
@@ -73,10 +75,12 @@ test("固定解除に失敗したら、固定タグのまま動かさずに理�
   });
 
   await screen.findByText(
-    "タグの固定状態を変えられませんでした。もう一度試してください。",
+    "タグの固定状態を変更できませんでした。もう一度試してください。",
   );
   await screen.findByRole("heading", { name: "固定タグ" });
-  expect(screen.getByRole("button", { name: "山の固定を外す" })).toBeDefined();
+  expect(
+    screen.getByRole("button", { name: "「山」の固定を解除" }),
+  ).toBeDefined();
   expect(screen.getByRole("status").textContent).toBe("");
 });
 
@@ -103,8 +107,8 @@ test("固定解除しようとしたタグがすでに消えていたら、理�
   });
 
   await screen.findByRole("heading", { name: "固定タグ" });
-  await user.click(screen.getByRole("button", { name: "山の固定を外す" }));
-  await screen.findByText("このタグはもうありません。");
+  await user.click(screen.getByRole("button", { name: "「山」の固定を解除" }));
+  await screen.findByText("このタグはもうありません");
   await waitFor(() => {
     expect(screen.queryByRole("heading", { name: "固定タグ" })).toBeNull();
   });
@@ -127,16 +131,18 @@ test("ページモジュールの条件に使われていて外せなければ�
   });
 
   await user.click(
-    await screen.findByRole("button", { name: "山の固定を外す" }),
+    await screen.findByRole("button", { name: "「山」の固定を解除" }),
   );
-  await screen.findByRole("button", { name: "山の固定を外す 解除中" });
+  await screen.findByRole("button", {
+    name: "「山」の固定を解除 固定を解除しています",
+  });
 
   await act(async () => {
     held.resolve({ error: "TAG_IN_USE" });
     await held.promise;
   });
 
-  await screen.findByRole("dialog", { name: "「山」の固定は外せません" });
+  await screen.findByRole("dialog", { name: "「山」の固定は解除できません" });
   expect(transition).not.toHaveBeenCalled();
   expect(screen.queryByRole("alert")).toBeNull();
   await user.click(screen.getByRole("button", { name: "了解" }));
@@ -145,5 +151,7 @@ test("ページモジュールの条件に使われていて外せなければ�
     expect(screen.queryByRole("dialog")).toBeNull();
   });
   expect(screen.getByRole("heading", { name: "固定タグ" })).toBeDefined();
-  expect(screen.getByRole("button", { name: "山の固定を外す" })).toBeDefined();
+  expect(
+    screen.getByRole("button", { name: "「山」の固定を解除" }),
+  ).toBeDefined();
 });

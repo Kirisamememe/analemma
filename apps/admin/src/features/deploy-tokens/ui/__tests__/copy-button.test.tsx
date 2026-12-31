@@ -29,7 +29,7 @@ describe("CopyButton", () => {
     expect(
       screen.getByRole("button", { name: "コピーしました" }),
     ).toBeDefined();
-    expect(announced()).toEqual(["トークンをクリップボードにコピーしました。"]);
+    expect(announced()).toEqual(["トークンをクリップボードにコピーしました"]);
   });
 
   test("コピーできなければ、ボタンの文言を替え、手でコピーするよう読み上げる", () => {
@@ -42,7 +42,7 @@ describe("CopyButton", () => {
       screen.getByRole("button", { name: "コピーできませんでした" }),
     ).toBeDefined();
     expect(announced()).toEqual([
-      "コピーできませんでした。トークンを選んで、手でコピーしてください。",
+      "コピーできませんでした。トークンを選択して、手動でコピーしてください。",
     ]);
   });
 });

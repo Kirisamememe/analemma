@@ -206,7 +206,7 @@ describe("EditArticleSection", () => {
     editor.write("# 冬の朝\n\n別のタブで公開した後の書きかけ");
     await session.flush();
 
-    await screen.findByText(/にこのブラウザに保存$/v);
+    await screen.findByText(/にこのブラウザへ保存$/v);
     await waitFor(() => {
       expect(attempts.count).toBe(2);
     });

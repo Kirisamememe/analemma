@@ -64,7 +64,7 @@ test("名前が重複している間は保存を止めて、作成・改名・�
 
   const otherRename = () =>
     controls.mock.calls.filter(
-      ([props]) => props["aria-label"] === "プリント候補の名前を変更",
+      ([props]) => props["aria-label"] === "「プリント候補」の名前を変更",
     ).length;
 
   const user = userEvent.setup();
@@ -86,13 +86,13 @@ test("名前が重複している間は保存を止めて、作成・改名・�
     const before = rendered.mock.calls.length;
     await user.type(name, "山");
     expect(button("保存").hasAttribute("disabled")).toBe(true);
-    expect(screen.getByText("同じ名前のタグがあります")).toBeDefined();
+    expect(screen.getByText("同じ名前のタグがすでにあります")).toBeDefined();
     await user.clear(name);
     await user.type(name, "あ".repeat(17));
     expect(button("保存").hasAttribute("disabled")).toBe(true);
     expect(
       screen.getByText(
-        "タグ名は制御文字を含まない16文字以内で入力してください。",
+        "タグ名は制御文字を含まない16文字以内で入力してください",
       ),
     ).toBeDefined();
     await user.clear(name);
@@ -100,8 +100,8 @@ test("名前が重複している間は保存を止めて、作成・改名・�
     expect(rendered.mock.calls.length).toBe(before);
     await user.click(button("保存"));
     await findRow("海");
-    expect(screen.getByText("「海」を追加しました。")).toBeDefined();
-    await user.click(button("山の名前を変更"));
+    expect(screen.getByText("「海」を追加しました")).toBeDefined();
+    await user.click(button("「山」の名前を変更"));
 
     const rename = screen.getByRole("textbox", {
       name: /タグ名/v,
@@ -113,18 +113,18 @@ test("名前が重複している間は保存を止めて、作成・改名・�
     await user.type(rename, "山並み");
     await user.click(button("保存"));
     await findRow("山並み");
-    expect(screen.getByText("「山並み」に名前を変更しました。")).toBeDefined();
-    await user.click(button("海を削除"));
+    expect(screen.getByText("「山並み」に名前を変更しました")).toBeDefined();
+    await user.click(button("「海」を削除"));
     expect(
       screen.getByRole("dialog", { name: "「海」を削除しますか？" }),
     ).toBeDefined();
     await user.click(button("キャンセル"));
-    await user.click(button("海を削除"));
-    await user.click(button("削除する"));
+    await user.click(button("「海」を削除"));
+    await user.click(button("削除"));
     await waitFor(() => {
       expect(screen.queryByText("海")).toBeNull();
     });
-    expect(screen.getByText("「海」を削除しました。")).toBeDefined();
+    expect(screen.getByText("「海」を削除しました")).toBeDefined();
     await waitFor(() => {
       expect(document.activeElement).toBe(button("タグを追加"));
     });
@@ -150,15 +150,15 @@ test("固定タグが無ければ固定タグの欄を出さず、行に固定�
     within(row)
       .getAllByRole("button")
       .map((control) => control.getAttribute("aria-label")),
-  ).toEqual(["山を固定", "山の名前を変更"]);
+  ).toEqual(["「山」を固定", "「山」の名前を変更"]);
   expect(
     within(await findRow(unused.name))
       .getAllByRole("button")
       .map((control) => control.getAttribute("aria-label")),
   ).toEqual([
-    `${unused.name}を固定`,
-    `${unused.name}の名前を変更`,
-    `${unused.name}を削除`,
+    `「${unused.name}」を固定`,
+    `「${unused.name}」の名前を変更`,
+    `「${unused.name}」を削除`,
   ]);
 });
 
@@ -174,7 +174,7 @@ test("普通のタグが無ければ、追加ボタンと固定タグの欄だ�
   expect(screen.queryByRole("heading", { name: "タグ" })).toBeNull();
   expect(screen.queryByText("タグはまだありません")).toBeNull();
   expect(button("タグを追加")).toBeDefined();
-  expect(pinnedRows()).toEqual(["山画像 1外す", "水辺未使用外す"]);
+  expect(pinnedRows()).toEqual(["山画像 1解除", "水辺未使用解除"]);
 });
 
 test("固定は押すとすぐに、解除は server が外してから Dialog 無しで移り、完了を Toast 無しで読み上げに伝える", async () => {
@@ -193,15 +193,19 @@ test("固定は押すとすぐに、解除は server が外してから Dialog �
   });
 
   await findRow("山");
-  await user.click(button("山を固定"));
+  await user.click(button("「山」を固定"));
 
   expect(screen.getByRole("heading", { name: "固定タグ" })).toBeDefined();
   expect(screen.getByRole("heading", { name: "タグ" })).toBeDefined();
-  expect(pinnedRows()).toEqual(["山画像 1外す"]);
-  const pinningButton = button("山の固定を外す 固定中");
+  expect(pinnedRows()).toEqual(["山画像 1解除"]);
+  const pinningButton = button("「山」の固定を解除 固定しています");
   expect(pinningButton.getAttribute("aria-disabled")).toBe("true");
-  expect(screen.getByRole("progressbar", { name: "固定中" })).toBeDefined();
-  expect(button(`${unused.name}を固定`).hasAttribute("disabled")).toBe(true);
+  expect(
+    screen.getByRole("progressbar", { name: "固定しています" }),
+  ).toBeDefined();
+  expect(button(`「${unused.name}」を固定`).hasAttribute("disabled")).toBe(
+    true,
+  );
 
   await act(async () => {
     server.routes["admin/tags/pin"]({ id: mountain.id });
@@ -210,20 +214,24 @@ test("固定は押すとすぐに、解除は server が外してから Dialog �
   });
 
   await waitFor(() => {
-    expect(button("山の固定を外す").getAttribute("aria-disabled")).toBeNull();
-    expect(screen.getByRole("status").textContent).toBe(
-      "「山」を固定しました。",
-    );
+    expect(
+      button("「山」の固定を解除").getAttribute("aria-disabled"),
+    ).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("「山」を固定しました");
   });
   expect(screen.queryByRole("alert")).toBeNull();
 
-  await user.click(button("山の固定を外す"));
+  await user.click(button("「山」の固定を解除"));
   expect(screen.queryByRole("dialog")).toBeNull();
-  expect(pinnedRows()).toEqual(["山画像 1外す"]);
-  const unpinningButton = button("山の固定を外す 解除中");
+  expect(pinnedRows()).toEqual(["山画像 1解除"]);
+  const unpinningButton = button("「山」の固定を解除 固定を解除しています");
   expect(unpinningButton.getAttribute("aria-disabled")).toBe("true");
-  expect(screen.getByRole("progressbar", { name: "解除中" })).toBeDefined();
-  expect(button(`${unused.name}を固定`).hasAttribute("disabled")).toBe(true);
+  expect(
+    screen.getByRole("progressbar", { name: "固定を解除しています" }),
+  ).toBeDefined();
+  expect(button(`「${unused.name}」を固定`).hasAttribute("disabled")).toBe(
+    true,
+  );
 
   await act(async () => {
     server.routes["admin/tags/unpin"]({ id: mountain.id });
@@ -232,9 +240,9 @@ test("固定は押すとすぐに、解除は server が外してから Dialog �
   });
 
   await waitFor(() => {
-    expect(button("山を固定").getAttribute("aria-disabled")).toBeNull();
+    expect(button("「山」を固定").getAttribute("aria-disabled")).toBeNull();
     expect(screen.getByRole("status").textContent).toBe(
-      "「山」の固定を外しました。",
+      "「山」の固定を解除しました",
     );
   });
   expect(screen.queryByRole("alert")).toBeNull();
@@ -255,11 +263,11 @@ test("固定タグが1件だけのときは並べ替えできず、2件以上な
   await screen.findByRole("heading", { name: "固定タグ" });
   expect(dragHandle("山").hasAttribute("disabled")).toBe(true);
 
-  await user.click(button("水辺を固定"));
+  await user.click(button("「水辺」を固定"));
   await waitFor(() => {
-    expect(pinnedRows()).toEqual(["山画像 1外す", "水辺画像 1外す"]);
+    expect(pinnedRows()).toEqual(["山画像 1解除", "水辺画像 1解除"]);
     expect(screen.getByRole("status").textContent).toBe(
-      "「水辺」を固定しました。",
+      "「水辺」を固定しました",
     );
   });
 
@@ -269,7 +277,7 @@ test("固定タグが1件だけのときは並べ替えできず、2件以上な
   await user.keyboard("{Tab}{Enter}{ArrowDown}{Enter}");
 
   await waitFor(() => {
-    expect(pinnedRows()).toEqual(["水辺画像 1外す", "山画像 1外す"]);
+    expect(pinnedRows()).toEqual(["水辺画像 1解除", "山画像 1解除"]);
   });
   expect(screen.getByRole("status").firstElementChild).toBe(statusSpan);
   expect(screen.queryByRole("alert")).toBeNull();
@@ -297,10 +305,10 @@ test("並べ替えが ORDER_MISMATCH で失敗したら、理由を知らせて�
   await user.keyboard("{Tab}{Enter}{ArrowDown}{Enter}");
 
   await screen.findByText(
-    "固定タグがほかで変わったため、最新の一覧を読み込み直しました。",
+    "固定タグが別の画面で変更されたため、最新の一覧を再読み込みしました",
   );
   await waitFor(() => {
-    expect(pinnedRows()).toEqual(["山画像 1外す", "水辺画像 1外す"]);
+    expect(pinnedRows()).toEqual(["山画像 1解除", "水辺画像 1解除"]);
   });
 });
 
@@ -348,9 +356,9 @@ test("削除を確認する間にタグが使われたら、理由を知らせ�
     routes: { ...routes, "admin/tags/delete": () => held.promise },
   });
   await user.click(
-    await screen.findByRole("button", { name: "プリント候補を削除" }),
+    await screen.findByRole("button", { name: "「プリント候補」を削除" }),
   );
-  await user.click(button("削除する"));
+  await user.click(button("削除"));
   const image = server.images()[0];
 
   if (!image) throw new Error("タグを付ける画像がありません");
@@ -361,10 +369,10 @@ test("削除を確認する間にタグが使われたら、理由を知らせ�
     await held.promise;
   });
   await screen.findByText(
-    "このタグは画像・記事・ページモジュールのどれかで使われているため、削除できません。",
+    "このタグは画像・記事・ページモジュールのどれかで使われているため、削除できません",
   );
   expect(
-    screen.queryByRole("button", { name: "プリント候補を削除" }),
+    screen.queryByRole("button", { name: "「プリント候補」を削除" }),
   ).toBeNull();
   expect(within(await findRow(unused.name)).getByText("画像 1")).toBeDefined();
 });
@@ -397,8 +405,8 @@ test("固定タグだけ・普通のタグだけの境目をまたぐ追加と�
   const mountainControls = () =>
     controls.mock.calls.filter(
       ([props]) =>
-        props["aria-label"] === "山の名前を変更" ||
-        props["aria-label"] === "山の固定を外す",
+        props["aria-label"] === "「山」の名前を変更" ||
+        props["aria-label"] === "「山」の固定を解除",
     ).length;
 
   renderApp({ path: "/tags", routes: server.routes });
@@ -412,8 +420,8 @@ test("固定タグだけ・普通のタグだけの境目をまたぐ追加と�
   await findRow("海");
   expect(mountainControls()).toBe(before);
 
-  await user.click(button("海を削除"));
-  await user.click(button("削除する"));
+  await user.click(button("「海」を削除"));
+  await user.click(button("削除"));
   await waitFor(() => {
     expect(screen.queryByText("海")).toBeNull();
   });

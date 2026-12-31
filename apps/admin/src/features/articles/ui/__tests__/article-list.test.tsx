@@ -233,7 +233,7 @@ describe("ArticleList", () => {
   test("記事がまだ1件も無いときは、そう出し、すべての記事を出す操作は出さない", async () => {
     render(<StaticList articles={[]} />, await setUp(createServer().routes));
 
-    expect(screen.getByText("まだ記事がありません")).toBeDefined();
+    expect(screen.getByText("記事はまだありません")).toBeDefined();
     expect(screen.queryByRole("button")).toBeNull();
   });
 
@@ -259,12 +259,12 @@ describe("ArticleList", () => {
 
     render(<List />, { wrapper });
     await choose("冬至の夜", "非公開にする");
-    await screen.findByText("「冬至の夜」を非公開にしました。");
+    await screen.findByText("「冬至の夜」を非公開にしました");
 
     expect(hasText("冬至の夜", "非公開")).toBe(true);
 
     await choose("書きかけの案", "公開する");
-    await screen.findByText("「書きかけの案」を公開しました。");
+    await screen.findByText("「書きかけの案」を公開しました");
 
     expect(hasText("書きかけの案", "非公開")).toBe(false);
     expect(articleCalls(calls)).toEqual([
@@ -305,7 +305,7 @@ describe("ArticleList", () => {
     await choose("書きかけの案", "公開する");
 
     await screen.findByText(
-      "「書きかけの案」はもうありません。一覧を読み込み直しました。",
+      "「書きかけの案」はもうありません。一覧を再読み込みしました。",
     );
 
     expect(screen.queryByRole("link", { name: "書きかけの案" })).toBeNull();
@@ -338,18 +338,18 @@ describe("ArticleList", () => {
     await choose("冬至の夜", "非公開にする");
 
     await screen.findByText(
-      "「冬至の夜」の公開状態を変えられませんでした。もう一度試してください。",
+      "「冬至の夜」の公開状態を変更できませんでした。もう一度試してください。",
     );
 
     expect(hasText("冬至の夜", "非公開")).toBe(false);
 
     await choose("冬至の夜", "非公開にする");
 
-    await screen.findByText("「冬至の夜」を非公開にしました。");
+    await screen.findByText("「冬至の夜」を非公開にしました");
 
     expect(
       screen.queryByText(
-        "「冬至の夜」の公開状態を変えられませんでした。もう一度試してください。",
+        "「冬至の夜」の公開状態を変更できませんでした。もう一度試してください。",
       ),
     ).toBeNull();
     expect(hasText("冬至の夜", "非公開")).toBe(true);
@@ -409,7 +409,7 @@ describe("ArticleList", () => {
     expect(others()).toBe(calls);
 
     sent.resolve(undefined);
-    await screen.findByText("「書きかけの案」を公開しました。");
+    await screen.findByText("「書きかけの案」を公開しました");
 
     expect(hasText("書きかけの案", "非公開")).toBe(false);
     expect(others()).toBe(calls);

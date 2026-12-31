@@ -80,7 +80,7 @@ test("1枚を選択・解除すると、その画像の選択状態と枚数が�
     dialog.mockClear();
     await userEvent.click(lake);
     expect(lake.matches(":checked")).toBe(count === 1);
-    expect(screen.getByText(`選択中の画像 ${String(count)} 枚`)).toBeDefined();
+    expect(screen.getByText(`選択中の画像 ${String(count)}枚`)).toBeDefined();
     expect(commits).toEqual(["湖"]);
     expect(dialog).not.toHaveBeenCalled();
   }

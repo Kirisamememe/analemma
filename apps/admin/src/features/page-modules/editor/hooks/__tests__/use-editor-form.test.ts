@@ -56,7 +56,7 @@ describe("useEditorForm", () => {
     const checkSlug = result.current.check("slug");
 
     expect(checkSlug({ value: "Not a slug" })).toBe(
-      "slug の文字と長さを確認してください。",
+      "slug の文字と長さを確認してください",
     );
     expect(checkSlug({ value: "about" })).toBeUndefined();
   });

@@ -116,7 +116,7 @@ export const OnlyRegular = withServer(withOnlyRegular);
 
 export const OnlyPinned = withServer(withOnlyPinned);
 
-/** 固定タグの「外す」を押すと、外せないことを Dialog で知らせる。 */
+/** 固定タグの「解除」を押すと、固定を解除できないことを Dialog で知らせる。 */
 export const UnpinBlocked = withServer(() => ({
   ...withOnlyPinned(),
   "admin/tags/unpin": () => ({ error: "TAG_IN_USE" }),

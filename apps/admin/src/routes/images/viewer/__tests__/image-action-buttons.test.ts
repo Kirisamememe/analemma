@@ -23,7 +23,7 @@ test("変換中の画像には、待っていることを伝え、公開と非�
   expect(
     within(screen.getByRole("complementary")).getByText("変換中"),
   ).toBeDefined();
-  expect(screen.getByText("表示用の画像を作っています")).toBeDefined();
+  expect(screen.getByText("表示用の画像を作成しています")).toBeDefined();
   expect(screen.queryByRole("button", { name: "公開する" })).toBeNull();
   expect(screen.queryByRole("button", { name: "非公開にする" })).toBeNull();
   expect(screen.getByRole("button", { name: "画像を削除" })).toBeDefined();

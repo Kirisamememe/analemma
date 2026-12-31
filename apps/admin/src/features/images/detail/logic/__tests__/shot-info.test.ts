@@ -58,7 +58,7 @@ describe("toShotInfo", () => {
     expect(rows(shot)).toEqual([
       [
         "imageDetail.takenAt",
-        `${formatLocalDateTime("ja", shot.takenAt)}(UTC+09:00)`,
+        `${formatLocalDateTime("ja", shot.takenAt)}（UTC+09:00）`,
       ],
       ["imageDetail.camera", "FUJIFILM X-T5"],
       ["imageDetail.lens", "XF16-55mmF2.8 R LM WR"],

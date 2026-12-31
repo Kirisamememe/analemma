@@ -7,7 +7,7 @@ const meta = {
   component: ColumnInfoList,
   args: {
     items: [
-      { label: "撮影日時", value: "2025/05/01 18:42(UTC+09:00)" },
+      { label: "撮影日時", value: "2025/05/01 18:42（UTC+09:00）" },
       { label: "レンズ", value: "XF16-55mmF2.8 R LM WR" },
       { label: "シャッター速度", value: "1/250秒" },
     ],
