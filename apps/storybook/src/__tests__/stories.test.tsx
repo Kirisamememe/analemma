@@ -27,7 +27,6 @@ import * as filterBandSkeleton from "../components/list-filters/ui/filter-band-s
 import * as tagRailError from "../components/list-filters/ui/tag-rail/tag-rail-error.stories";
 import * as tagControls from "../components/list-filters/ui/tag-rail/tag-rail.stories";
 import * as patternsPageHeader from "../components/page-header/ui/page-header.stories";
-import * as componentsPasskeyNameField from "../components/passkey-name-field.stories";
 import * as componentsQueryContent from "../components/query-content.stories";
 import * as primitivesAppLogo from "../components/shell/ui/app-logo.stories";
 import * as layoutAppShell from "../components/shell/ui/app-shell.stories";
@@ -156,7 +155,6 @@ const MODULES = {
   "components/forms/form-fields.stories.tsx": componentsFormFields,
   "components/forms/submitting.stories.tsx": componentsSubmitting,
   "components/query-content.stories.tsx": componentsQueryContent,
-  "components/passkey-name-field.stories.ts": componentsPasskeyNameField,
   "features/deploy-tokens/ui/copy-button.stories.ts":
     featuresDeployTokensCopyButton,
   "features/deploy-tokens/ui/token-value.stories.ts":
@@ -313,15 +311,15 @@ describe("story", () => {
   });
 
   test("ツールバーの配色と言語を、html の属性と部品の訳に渡す(見本の文の言語は lang に残す)", () => {
-    const { WithDescription } = composeStories(componentsPasskeyNameField, {
+    const { Failed } = composeStories(componentsQueryContent, {
       initialGlobals: { theme: "dark", locale: "zh-Hans" },
     });
 
-    render(<WithDescription />);
+    render(<Failed />);
 
     expect(document.documentElement.dataset["theme"]).toBe("dark");
     expect(document.documentElement.lang).toBe("ja");
-    expect(screen.getByRole("textbox", { name: "通行密钥名称" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "重试" })).toBeDefined();
   });
 
   test("Toast の Stacked は、開いた時点で3つの知らせが見える", async () => {

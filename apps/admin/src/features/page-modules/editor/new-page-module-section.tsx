@@ -7,12 +7,12 @@ import { Notice } from "@analemma/ui/primitives/notice";
 
 import { useKind } from "../kinds/hooks/use-kind";
 import { EditorLoading } from "../ui/editor/editor-loading";
-import { TitledSection } from "./frame/titled-section";
 import { PageModuleEditor } from "./page-module-editor";
 
 import type { ApiOutputs } from "@/api/api-types";
 import { PageTransition } from "@/components/shell/ui/page-transition";
 import { ErrorState } from "@/components/states/ui/error-state";
+import { TitledSection } from "@/features/page-modules/ui/titled-section";
 import { useTranslate } from "@/i18n/use-translate";
 
 type Page = ApiOutputs["admin"]["pageModules"]["get"];
