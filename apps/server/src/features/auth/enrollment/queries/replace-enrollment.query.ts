@@ -5,19 +5,19 @@ import {
 } from "@/features/auth/admin-user/queries/admin-user.query";
 import type { DatabaseExecutor } from "@/platform/database";
 
-/** 新しく出す登録用の token。 */
+/** 新しく発行する登録用の token。 */
 export type NewEnrollment = {
   /** token の前半の ID。 */
   readonly id: string;
   /** token の後半の secret の SHA-256。 */
   readonly secretHash: Uint8Array<ArrayBuffer>;
-  /** 出した日時。 */
+  /** 発行した日時。 */
   readonly now: Date;
   /** 切れる日時。 */
   readonly expiresAt: Date;
 };
 
-/** 管理者の行を用意し、前の登録用の token を消して、新しい token の行を作る。 */
+/** 管理者の行を用意し、前の登録用の token を削除して、新しい token の行を作る。 */
 export const replaceEnrollment = async (
   db: DatabaseExecutor,
   { expiresAt, id, now, secretHash }: NewEnrollment,

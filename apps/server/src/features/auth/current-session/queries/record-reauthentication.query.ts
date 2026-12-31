@@ -14,14 +14,14 @@ export type Reauthentication = {
   readonly use: PasskeyUse;
 };
 
-/** 確かめている間に、再認証を求めたセッションか、使ったパスキーが消されたこと。 */
+/** 確かめている間に、再認証を求めたセッションか、使ったパスキーが削除されたこと。 */
 export type ReauthenticationGone =
   | {
-      /** 再認証を求めたセッションが消された。 */
+      /** 再認証を求めたセッションが削除された。 */
       readonly _tag: "SessionGone";
     }
   | {
-      /** 再認証に使ったパスキーが消された。 */
+      /** 再認証に使ったパスキーが削除された。 */
       readonly _tag: "PasskeyGone";
     };
 

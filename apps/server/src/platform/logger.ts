@@ -3,7 +3,7 @@ export type LogDetails = Readonly<Record<string, unknown>>;
 
 /** 1件のログ。 */
 export type LogEntry = {
-  /** ログの重さ。 */
+  /** ログレベル。 */
   readonly level: "error" | "warn" | "info";
   /** 何が起きたか。 */
   readonly message: string;

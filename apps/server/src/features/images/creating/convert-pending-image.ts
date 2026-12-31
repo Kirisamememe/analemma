@@ -13,11 +13,11 @@ type PublishingContext = Pick<
 type ConvertedImage = {
   /** 画像の ID。 */
   readonly imageId: string;
-  /** 幅の段ごとの配信用の画像。 */
+  /** 幅ごとの配信用の画像。 */
   readonly images: readonly AvifImage[];
 };
 
-/** 作った配信用の画像を登録して、変換を待つ画像を公開にし、原本を消す。 */
+/** 作った配信用の画像を登録して、変換を待つ画像を公開中にし、原本を削除する。 */
 export const publishPendingImage = async (
   { clock, db, pending, storage }: PublishingContext,
   { imageId, images }: ConvertedImage,

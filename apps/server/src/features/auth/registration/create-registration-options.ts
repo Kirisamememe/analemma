@@ -22,7 +22,7 @@ export type RegisteredPasskey = {
 
 /** 登録の options を作るのに要る値。 */
 export type RegistrationOptionsInput = {
-  /** 出した challenge の base64url。 */
+  /** 発行した challenge の base64url。 */
   readonly challenge: string;
   /** RP ID。 */
   readonly rpId: string;

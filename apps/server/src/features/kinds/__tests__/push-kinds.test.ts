@@ -198,9 +198,9 @@ describe("種類の定義を送る", () => {
       title: "名前が kebab-case でない",
       kinds: [{ ...colophon, name: "Colophon" }],
     },
-    { title: "種類の名前が重なる", kinds: [colophon, colophon] },
+    { title: "種類の名前が重複する", kinds: [colophon, colophon] },
     {
-      title: "項目のキーが重なる",
+      title: "項目のキーが重複する",
       kinds: [
         {
           ...colophon,
@@ -230,7 +230,7 @@ describe("種類の定義を送る", () => {
       ],
     },
     {
-      title: "選択肢の値が重なる",
+      title: "選択肢の値が重複する",
       kinds: [
         {
           ...colophon,

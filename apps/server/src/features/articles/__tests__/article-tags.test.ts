@@ -89,7 +89,7 @@ test("記事にタグを付け外しでき、updatedAt を変えず、存在し�
   ).toBe("NOT_FOUND");
 });
 
-test("記事のタグは固定タグを先に、普通のタグは記事での件数の多い順・同率 ID 昇順で並ぶこと", async () => {
+test("記事のタグは固定タグを先に、普通のタグは記事での件数の多い順、件数が同じなら ID の昇順で並ぶこと", async () => {
   await using server = await createTestClient();
   await signInAsAdmin(server);
   const { articles, images, tags } = server.client.admin;
@@ -190,7 +190,7 @@ test("記事のタグは固定タグを先に、普通のタグは記事での�
   expect(unpublished.tags).toEqual(expectedOrder);
 });
 
-test("記事に付いているタグは削除できず、外すか記事を削除すれば消せること", async () => {
+test("記事に付いているタグは削除できず、外すか記事を削除すれば削除できること", async () => {
   await using server = await createTestClient();
   await signInAsAdmin(server);
   const { articles, tags } = server.client.admin;

@@ -194,7 +194,7 @@ describe("既存のページモジュールに合わない定義", () => {
     ).toEqual({ headline: "やあ", toc: false, showContact: true });
   });
 
-  test("使われている選択肢を消すと断ること", async () => {
+  test("使われている選択肢を削除すると断ること", async () => {
     await using server = await createTestClient();
 
     const prepared = await preparePage(server, {
@@ -218,7 +218,7 @@ describe("既存のページモジュールに合わない定義", () => {
     ).toBe("INCOMPATIBLE_PAGE_MODULES");
   });
 
-  test("項目を消しても断らず、データは残るので、元の定義に戻せること", async () => {
+  test("項目を削除しても断らず、データは残るので、元の定義に戻せること", async () => {
     await using server = await createTestClient();
 
     const prepared = await preparePage(server, {

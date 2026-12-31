@@ -25,7 +25,7 @@ const prepareAdminDist = async (directory: string) => {
   try {
     return await loadAdminDist(directory);
   } catch (cause) {
-    throw new Error("ADMIN_DIST_DIR から管理画面のビルドを読み込めなかった。", {
+    throw new Error("ADMIN_DIST_DIR から管理画面のビルドを読み込めなかった", {
       cause,
     });
   }
@@ -41,7 +41,7 @@ const prepareStorage = async (directory: string) => {
     return await openFileStorage(directory);
   } catch (cause) {
     throw new Error(
-      "MEDIA_DIR のフォルダを、配信用の画像の置き場所として開けなかった。",
+      "MEDIA_DIR のフォルダを、配信用の画像の置き場所として開けなかった",
       {
         cause,
       },

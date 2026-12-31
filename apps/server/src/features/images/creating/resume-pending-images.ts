@@ -5,7 +5,7 @@ import {
 } from "@/features/images/creating/queries/pending-image.query";
 import { startPendingConversion } from "@/features/images/creating/run-pending-conversion";
 
-/** 止まる前に受け取った画像の変換を続け、変換を待つ画像の無い原本を消す。 */
+/** 止まる前に受け取った画像の変換を続け、変換を待つ画像の無い原本を削除する。 */
 export const resumePendingImages = async (
   context: AppContext,
 ): Promise<void> => {

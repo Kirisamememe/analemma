@@ -1,7 +1,7 @@
 import { deleteUnusedTag } from "@/features/tags/queries/delete-unused-tag.query";
 import { adminProcedures } from "@/procedures";
 
-/** 使っていないタグを消す procedure。 */
+/** 使っていないタグを削除する procedure。 */
 export const deleteTag = adminProcedures.tags.delete.handler(
   async ({ context, errors, input }) => {
     const result = await deleteUnusedTag(context.db, input.id);
@@ -14,7 +14,7 @@ export const deleteTag = adminProcedures.tags.delete.handler(
       case "Deleted":
         context.logger.write({
           level: "info",
-          message: "タグを消した",
+          message: "タグを削除した",
           details: { tagId: input.id },
         });
     }

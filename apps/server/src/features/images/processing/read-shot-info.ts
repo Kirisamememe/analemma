@@ -23,7 +23,7 @@ export type ShotTagName = (typeof SHOT_TAGS)[number];
 
 /** 写真の EXIF から読んだ、撮影の情報。 */
 export type ShotInfo = {
-  /** 撮影した現地の日時(時差を含まない ISO 8601 の形)。 */
+  /** 撮影した現地の日時(UTC オフセットを含まない ISO 8601 の形)。 */
   readonly takenAt?: string;
   /** 撮影した場所の、UTC からの時差(分)。 */
   readonly takenAtOffsetMinutes?: number;

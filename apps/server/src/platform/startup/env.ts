@@ -139,7 +139,7 @@ const parseEnv = <T>(schema: z.ZodType<T>, source: EnvSource): T => {
     (issue) => `${issue.path.map(String).join(".")}: ${issue.message}`,
   );
 
-  throw new Error(`環境変数が正しくない。\n${problems.join("\n")}`);
+  throw new Error(`環境変数が正しくない\n${problems.join("\n")}`);
 };
 
 /** 登録用 URL のコマンドの環境変数を読み、スキーマで検証する。 */

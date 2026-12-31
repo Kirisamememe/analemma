@@ -2,7 +2,7 @@
 export type ClientDataInput = {
   /** `webauthn.create` か `webauthn.get`。 */
   readonly type: string;
-  /** server が出した challenge のバイト列。 */
+  /** server が発行した challenge のバイト列。 */
   readonly challenge: Uint8Array;
   /** リクエストを作ったページの origin。 */
   readonly origin: string;

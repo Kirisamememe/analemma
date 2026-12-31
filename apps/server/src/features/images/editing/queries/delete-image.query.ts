@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { image } from "@/db/schema/image";
 import type { DatabaseExecutor } from "@/platform/database";
 
-/** 画像の行を消し、消せたかを返す。 */
+/** 画像の行を削除し、削除できたかを返す。 */
 export const deleteImage = async (
   db: DatabaseExecutor,
   id: string,

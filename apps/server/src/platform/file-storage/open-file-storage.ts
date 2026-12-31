@@ -1,13 +1,13 @@
 import { readdir, rm, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
-/** 名前を付けたファイルを書き、読み、消す置き場所。 */
+/** 名前を付けたファイルを書き、読み、削除する置き場所。 */
 export type FileStorage = {
-  /** 名前のファイルに bytes を書く。 */
+  /** 指定した名前のファイルにバイト列を書き込む。 */
   readonly write: (key: string, bytes: Uint8Array) => Promise<void>;
-  /** 名前のファイルを読む。 */
+  /** 指定した名前のファイルを読む。 */
   readonly read: (key: string) => Promise<Blob | undefined>;
-  /** 名前のファイルを消す。 */
+  /** 指定した名前のファイルを削除する。 */
   readonly remove: (keys: readonly string[]) => Promise<void>;
   /** 置き場所の直下のフォルダにある、ファイルの名前を読む。 */
   readonly list: (folder: string) => Promise<string[]>;

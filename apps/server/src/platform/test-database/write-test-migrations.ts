@@ -31,7 +31,7 @@ export const writeTestMigrations = async (
   const failed = written.find((result) => result.status === "rejected");
 
   if (failed !== undefined) {
-    throw new Error("一時的な migration を書けなかった。", {
+    throw new Error("一時的な migration を書けなかった", {
       cause: failed.reason,
     });
   }

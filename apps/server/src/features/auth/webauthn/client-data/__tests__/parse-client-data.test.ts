@@ -37,7 +37,7 @@ describe("parseClientData", () => {
     });
   });
 
-  test("オブジェクトでない値や項目の型違いを拒むこと", () => {
+  test("オブジェクトでない値と、プロパティの型が違う値を断ること", () => {
     for (const invalidValue of [
       null,
       [],

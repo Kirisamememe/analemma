@@ -46,7 +46,7 @@ const listPinned = async ({ client: { admin } }: TestClient) =>
   );
 
 describe("記事コレクションの条件に使っているタグ", () => {
-  test("非公開のページモジュールだけが使っていても、固定を外す操作と消す操作を断り、条件から外せば受け付けること", async () => {
+  test("非公開のページモジュールだけが使っていても、固定を外す操作と削除する操作を断り、条件から外せば受け付けること", async () => {
     await using server = await createTestClient();
     await prepareTestKinds(server, [home]);
     const { tags, pageModules } = server.client.admin;
@@ -74,7 +74,7 @@ describe("記事コレクションの条件に使っているタグ", () => {
     expect((await tags.list({ scope: "all" })).tags).toEqual([]);
   });
 
-  test("種類の定義から項目を消した後は、中身に残る条件では断らないこと", async () => {
+  test("種類の定義から項目を削除した後は、中身に残る条件では断らないこと", async () => {
     await using server = await createTestClient();
     const token = await prepareTestKinds(server, [home]);
     const { tagId } = await useTagInPage(server);
@@ -87,7 +87,7 @@ describe("記事コレクションの条件に使っているタグ", () => {
     expect(await listPinned(server)).toEqual([]);
   });
 
-  test("固定していないタグが条件に残っていても、固定を外す操作は何も変えずに成功し、消す操作は断ること", async () => {
+  test("固定していないタグが条件に残っていても、固定を外す操作は何も変えずに成功し、削除する操作は断ること", async () => {
     await using server = await createTestClient();
     const token = await prepareTestKinds(server, [home]);
     const { tags } = server.client.admin;

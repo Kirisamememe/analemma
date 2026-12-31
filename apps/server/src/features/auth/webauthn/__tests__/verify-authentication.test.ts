@@ -164,7 +164,7 @@ describe("ログインの検証", () => {
     }
   });
 
-  test("別の認証器の署名を拒むこと", async () => {
+  test("別の認証器の署名を断ること", async () => {
     const owner = await createFakeAuthenticator();
     const other = await createFakeAuthenticator();
 
@@ -185,7 +185,7 @@ describe("ログインの検証", () => {
         ["UV の無い", { flags: F.UP }, "UV"],
       ] satisfies [string, Partial<FakeAuthenticationInput>, string][]
     ).map(([title, broken, problem]) => ({ title, broken, problem })),
-  )("$title 応答を拒むこと", async ({ broken, problem }) => {
+  )("$title 応答を断ること", async ({ broken, problem }) => {
     const authenticator = await createFakeAuthenticator();
 
     expect(
@@ -216,7 +216,7 @@ describe("ログインの検証", () => {
     ).rejects.toThrow("保存した");
   });
 
-  test("登録したときと BE が違っても拒まず、変わったことを返すこと", async () => {
+  test("登録したときと BE が違っても断らず、変わったことを返すこと", async () => {
     const authenticator = await createFakeAuthenticator();
 
     const changed = async (
@@ -249,7 +249,7 @@ describe("ログインの検証", () => {
     ).toMatchObject({ _tag: "Verified" });
   });
 
-  test("資格情報の入った authenticatorData のログインを拒むこと", async () => {
+  test("資格情報の入った authenticatorData のログインを断ること", async () => {
     const authenticator = await createFakeAuthenticator();
 
     expect(
@@ -265,7 +265,7 @@ describe("ログインの検証", () => {
     ).toContain("AT");
   });
 
-  test("signCount が戻っても拒まず、戻ったことを返すこと", async () => {
+  test("signCount が増えていなくても断らず、増えていないことを返すこと", async () => {
     const authenticator = await createFakeAuthenticator();
 
     const wentBack = async (

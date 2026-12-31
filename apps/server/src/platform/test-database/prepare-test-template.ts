@@ -88,7 +88,7 @@ export const prepareTestTemplate = async ({
 
   if (!sameMigrations(applied, migrations)) {
     throw new Error(
-      "テンプレートに適用した migration が、名前を決めたときの migration と違う。migration を書き換え終えてから、もう一度流す。",
+      "テンプレートに適用した migration が、名前を決めたときの migration と違う。migration を書き換え終えてから、テストをもう一度実行する。",
     );
   }
 

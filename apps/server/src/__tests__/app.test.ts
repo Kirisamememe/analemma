@@ -71,7 +71,7 @@ describe.each(PORTS)("$port の API の入口", ({ appOf, path, url }) => {
     expect(response.status).toBe(413);
   });
 
-  test("知らないパスには 404 を返すこと", async () => {
+  test("存在しないパスには 404 を返すこと", async () => {
     await using server = await createTestClient();
 
     const response = await appOf(server).fetch(

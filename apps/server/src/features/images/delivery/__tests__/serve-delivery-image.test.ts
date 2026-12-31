@@ -74,7 +74,7 @@ const summarize = async (response: Response) => ({
 
 const NOT_FOUND = { status: 404, cacheControl: "no-store", body: [] };
 
-describe("公開の画像", () => {
+describe("公開中の画像", () => {
   test("Cookie が無くても、行にある名前のファイルを AVIF として返し、キャッシュに1時間まで残させ、ほかの origin のページにも埋め込ませること", async () => {
     await using server = await createTestClient();
 
@@ -200,7 +200,7 @@ describe("非公開の画像", () => {
 });
 
 describe("返さないリクエスト", () => {
-  test("無い画像・無い幅・形の違う path は、非公開の画像と同じ 404 にし、内部用のポートでは配らないこと", async () => {
+  test("無い画像・無い幅・形式の正しくない path は、非公開の画像と同じ 404 にし、内部用のポートでは配らないこと", async () => {
     await using server = await createTestClient();
 
     const id = await insertDeliveredImage(server, true);

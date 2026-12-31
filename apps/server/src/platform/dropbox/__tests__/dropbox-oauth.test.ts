@@ -8,7 +8,7 @@ import {
 
 const REDIRECT_URI = "https://analemma.test/images/dropbox/callback";
 
-/** 作り物の Dropbox に届いたリクエスト。 */
+/** fake の Dropbox に届いたリクエスト。 */
 type SentRequest = {
   /** URL。 */
   readonly url: string;
@@ -66,7 +66,7 @@ describe("createDropboxApi の OAuth", () => {
     expect(token?.body).not.toContain(TEST_DROPBOX_APP.appSecret);
   });
 
-  test("認可の画面ごとに、推し量れない別の state を作ること", () => {
+  test("認可の画面ごとに、推測できない別々の state を作ること", () => {
     const { api } = prepare();
     const first = api.authorize(REDIRECT_URI).state;
 

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import sharp, { type Sharp } from "sharp";
 import { z } from "zod";
 
-/** 外のコマンドが書き出した文字列。 */
+/** 外部コマンドが出力した文字列。 */
 type CommandOutput = {
   /** 標準出力。 */
   readonly stdout: string;

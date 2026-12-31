@@ -118,7 +118,7 @@ test("すべてを数えると、下書きや非公開も含む使用件数の�
   });
 });
 
-test("使用件数がすべて0件のタグだけを消せること", async () => {
+test("使用件数がすべて0件のタグだけを削除できること", async () => {
   await using server = await createTestClient();
   await seedTags(server);
   const { tags } = server.client.admin;

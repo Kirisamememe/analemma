@@ -47,7 +47,7 @@ const imageRow = (id: string, title: string): ImageRow => ({
 });
 
 describe("toPublishedArticle", () => {
-  test("カバーが null なら null を返し、本文に使う画像だけを公開画像として返すこと", () => {
+  test("カバーが null なら null を返し、本文に使う画像だけを公開中の画像として返すこと", () => {
     const bodyImage = imageRow(BODY_ID, "雪道");
     const upperBodyId = BODY_ID.toUpperCase();
 
@@ -123,7 +123,7 @@ describe("toPublishedArticle", () => {
     });
   });
 
-  test("カバーの公開画像が取れれば available: true で返し、本文で使っていなければ images に入れないこと", () => {
+  test("公開中のカバーの画像が取れれば available: true で返し、本文で使っていなければ images に入れないこと", () => {
     const coverImage = imageRow(COVER_ID, "表紙");
 
     const available = toPublishedArticle(

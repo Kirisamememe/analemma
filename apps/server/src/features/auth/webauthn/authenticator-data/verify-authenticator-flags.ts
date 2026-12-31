@@ -21,7 +21,7 @@ const equalBytes = (left: Uint8Array, right: Uint8Array): boolean =>
   left.length === right.length &&
   left.every((byte, index) => byte === right[index]);
 
-/** authenticatorData の rpIdHash と flags を、RP ID と UV の要否に照らす。 */
+/** rpIdHash と flags が、RP ID と UV の要否に合うかを確かめる。 */
 export const verifyAuthenticatorFlags = async (
   { flags, rpIdHash }: AuthenticatorData,
   { requireUserVerification, rpId }: AuthenticatorExpectation,

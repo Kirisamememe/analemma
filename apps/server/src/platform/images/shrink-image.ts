@@ -27,7 +27,7 @@ export type ShrunkImage = {
   readonly height: number;
 };
 
-/** 写真の向きを画素に当て、長辺を上限まで縮め、色を変換した PNG にする。 */
+/** 写真の向きを画素に反映し、長辺を上限まで縮め、色を変換した PNG にする。 */
 export const shrinkImage = async (
   bytes: Uint8Array,
   { format, longestEdge, iccProfile }: ShrinkOptions,

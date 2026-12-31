@@ -16,7 +16,7 @@ describe("toArticleOpening", () => {
     ).toBe("");
   });
 
-  test("見出し・強調・リンクの URL・画像・directive・コードの囲みを除き地の文にすること", () => {
+  test("見出し・強調・コードブロックの記号と、リンクの URL・画像・directive を除いて、プレーンテキストにすること", () => {
     const body = [
       "# 春の記録",
       "",

@@ -25,7 +25,7 @@ const API_BODY_LIMIT = 1024 * 1024;
 const API_METHODS = new Set(["GET", "POST"]);
 const FILE_CONTENT_TYPE = "multipart/form-data"; // oRPC がファイルを読む本文の形
 const PHOTO_UPLOAD_PROCEDURE = "admin/images/upload";
-const PHOTO_BODY_LIMIT = PHOTO_MAX_BYTES + API_BODY_LIMIT; // 写真の外の部分は、ほかの API と同じ上限に収める
+const PHOTO_BODY_LIMIT = PHOTO_MAX_BYTES + API_BODY_LIMIT; // 本文のうち写真以外の部分は、ほかの API と同じ上限に収める
 const MAX_PHOTO_UPLOADS = 2; // 本文をメモリに読む写真の数
 const PHOTO_RETRY_AFTER_SECONDS = 10;
 

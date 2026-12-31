@@ -128,7 +128,7 @@ test.each([
     expected: [3, 140, 161],
   },
 ])(
-  "$name から作った4段の AVIF が元の色を保つこと",
+  "$name から作った4つの幅の AVIF が元の色を保つこと",
   async ({ input, expected }) => {
     const result = await createDeliveryImages(await input());
 
