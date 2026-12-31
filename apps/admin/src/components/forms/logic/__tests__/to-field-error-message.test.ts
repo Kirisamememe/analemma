@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { toFieldErrorMessage } from "@/components/forms/logic/to-field-error-message";
 
-describe("フォームの誤りの知らせ", () => {
+describe("フォームのエラーメッセージ", () => {
   test("文字列をつなぎ、文字列以外の値は表示に入れないこと", () => {
     expect(
       toFieldErrorMessage([

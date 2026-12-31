@@ -44,7 +44,7 @@ import { PageModulesPage } from "@/routes/page-modules/page-modules-page";
 import { SecurityPage } from "@/routes/security-page";
 import { TagsPage } from "@/routes/tags/tags-page";
 
-/** 画面が使う、server・認証器・ブラウザの中の DB の窓口。 */
+/** 画面が使う、server・認証器・IndexedDB を操作するためのオブジェクト。 */
 export type AppContext = {
   /** server の API。 */
   readonly api: ApiClient;
@@ -52,7 +52,7 @@ export type AppContext = {
   readonly authenticator: Authenticator;
   /** ログインの最中に、管理用 API を送らせない gate。 */
   readonly gate: AuthGate;
-  /** ブラウザの中の DB。 */
+  /** IndexedDB の DB。 */
   readonly localDatabase: LocalDatabase;
 };
 
@@ -205,7 +205,7 @@ const imageViewerRoute = createRoute({
   validateSearch: imageSearch,
   component: ImageViewerPage,
   errorComponent: SessionErrorPage,
-  beforeLoad: checkSession, // 画像を大きく見せるため、ナビの骨組みの外に置く
+  beforeLoad: checkSession, // 画像を大きく見せるため、ナビを持つレイアウトの外に置く
 });
 
 const deployTokensRoute = createRoute({
@@ -356,9 +356,9 @@ declare module "@tanstack/react-router" {
   }
 
   interface StaticDataRouteOption {
-    /** 画面を画面の高さに収め、中身が自分でスクロールするか。 */
+    /** 画面をビューポートの高さに収め、中身を内側でスクロールさせるか。 */
     readonly fillsScreen?: boolean;
-    /** 画面の上に、端まで伸びる帯を持つか。 */
+    /** 画面の上部に、端まで伸びるバーを持つか。 */
     readonly hasPageBar?: boolean;
   }
 }

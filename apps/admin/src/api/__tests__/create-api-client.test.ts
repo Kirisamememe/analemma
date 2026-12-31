@@ -13,7 +13,7 @@ type Sent = {
   readonly method: string;
 };
 
-/** 送ったリクエストを覚える、作り物の fetch。 */
+/** 送ったリクエストを記録する、fake の fetch。 */
 type Recorder = {
   /** 送ったリクエスト。 */
   readonly sent: readonly Sent[];

@@ -20,7 +20,7 @@ const setUp = async (needsConfirmation: (destination?: string) => boolean) => {
 };
 
 describe("useLeaveConfirmation", () => {
-  test("確かめが要らなければ、止めずに移る", async () => {
+  test("確認が要らなければ、止めずに移る", async () => {
     const { history, result } = await setUp(() => false);
 
     history.push("/enroll");
@@ -31,7 +31,7 @@ describe("useLeaveConfirmation", () => {
     expect(result.current._tag).toBe("Idle");
   });
 
-  test("移る先のパスを渡し、確かめが要らない先へは止めずに移る", async () => {
+  test("移る先のパスを渡し、確認が要らない先へは止めずに移る", async () => {
     const destinations: (string | undefined)[] = [];
 
     const { history, result } = await setUp((destination) => {
@@ -49,7 +49,7 @@ describe("useLeaveConfirmation", () => {
     expect(result.current._tag).toBe("Idle");
   });
 
-  test("確かめが要れば、移動を止め、離れると決めたら移る", async () => {
+  test("確認が要れば、移動を止め、離れると決めたら移る", async () => {
     const { history, result } = await setUp(() => true);
 
     history.push("/enroll");
@@ -91,7 +91,7 @@ describe("useLeaveConfirmation", () => {
     [true, true],
     [false, false],
   ])(
-    "確かめが要るか(%p)で、タブを閉じるときにブラウザに確かめさせるか(%p)を決める",
+    "確認が要るか(%p)で、タブを閉じるときにブラウザに確認させるか(%p)を決める",
     (needed, prevented) => {
       const history = createBrowserHistory();
       const { router } = createTestApp({ path: "/", routes: {}, history });

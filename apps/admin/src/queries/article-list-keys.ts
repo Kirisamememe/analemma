@@ -1,4 +1,4 @@
-/** 記事の一覧を読むすべての query に共通の、キーの頭。 */
+/** 記事の一覧を読むすべての query に共通の、キーの prefix。 */
 export const ARTICLE_LISTS_KEY = ["admin", "articles", "list"] as const;
 
 /** 公開中・非公開の記事と、下書きの一覧の query のキー。 */

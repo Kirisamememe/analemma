@@ -8,7 +8,7 @@ import { Heading, Text } from "@analemma/ui/typography";
 import { useBarPassing } from "./hooks/use-bar-passing";
 import { PageBarContext } from "./page-bar-context";
 
-/** 帯のある画面の見出しに渡す値。 */
+/** 上部のバーのある画面の見出しに渡す値。 */
 type Props = {
   /** 画面の名前。 */
   title: string;
@@ -16,7 +16,7 @@ type Props = {
   description?: string | undefined;
 };
 
-/** 画面の名前と補足を出し、同じ名前を帯の戻るリンクにも渡す見出し。 */
+/** 画面の名前と補足を出し、同じ名前を上部のバーの戻るリンクにも渡す見出し。 */
 export const BarHeading = ({ title, description }: Props): ReactNode => {
   const { titleSlot, isHeadingPast } = use(PageBarContext);
 

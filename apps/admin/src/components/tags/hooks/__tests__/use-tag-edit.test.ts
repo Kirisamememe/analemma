@@ -18,7 +18,7 @@ afterEach(cleanup);
 
 const SEA = { id: "019c0000-0000-7000-8000-0000000000a1", name: "海" };
 
-/** 「海」のタグがある server につなぎ、付け外しを記録する相手で hook を描く。 */
+/** 「海」のタグがある server につなぎ、付け外しを記録する `apply` を渡して hook を実行する。 */
 const setUp = async (rejection?: "imageTagEditor.gone") => {
   const app = createTestApp({
     path: "/",
@@ -90,7 +90,7 @@ test("同じ名前のタグがあれば、付けずに、候補から選ぶよ�
   expect(assigned).not.toHaveBeenCalled();
 });
 
-test("付け外しを断られたら、相手が返した文言で知らせ、次の操作で知らせを閉じる", async () => {
+test("付け外しを断られたら、apply が返した文言で知らせ、次の操作で知らせを閉じる", async () => {
   const { result } = await setUp("imageTagEditor.gone");
 
   act(() => {

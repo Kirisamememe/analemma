@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-/** 描いている間に、取り直しが終わった回数を数える。 */
+/** マウントされている間に、取り直しが失敗して終わった回数を数える。 */
 export const useFailedRetries = (isRetrying: boolean): number => {
   const [wasRetrying, setWasRetrying] = useState(isRetrying);
   const [failures, setFailures] = useState(0);

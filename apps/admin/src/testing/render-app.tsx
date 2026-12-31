@@ -26,7 +26,7 @@ export type RenderedApp = {
   readonly i18n: I18n;
 };
 
-/** 作り物の server と認証器につないだ管理画面を、全体で描く。 */
+/** fake の server と認証器につないだ管理画面の全体を描く。 */
 export const renderApp = ({
   locale = "ja",
   ...options

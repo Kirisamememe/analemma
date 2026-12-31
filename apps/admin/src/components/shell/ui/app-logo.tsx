@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** 角丸の四角に抜いた S の印とアプリの名前を並べた、アプリのロゴ。 */
+/** 角丸の四角から S を切り抜いたロゴマークと、アプリの名前を並べたロゴ。 */
 export const AppLogo = (): ReactNode => (
   <svg
     aria-hidden="true"

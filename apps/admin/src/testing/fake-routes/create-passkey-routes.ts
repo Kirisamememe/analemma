@@ -5,7 +5,7 @@ import type {
   FakeRoutes,
 } from "@/testing/create-fake-api";
 
-/** 作り物の server に最初に置く、1つのパスキー。 */
+/** fake の server に最初に置く、1つのパスキー。 */
 export type FakePasskeySeed = {
   /** 名前。 */
   readonly name: string;
@@ -13,7 +13,7 @@ export type FakePasskeySeed = {
   readonly backedUp: boolean;
 };
 
-/** 作り物の server が持つ、1つのパスキー。 */
+/** fake の server が持つ、1つのパスキー。 */
 export type FakePasskey = FakePasskeySeed & {
   /** 資格情報の ID(base64url)。 */
   readonly id: string;
@@ -44,10 +44,10 @@ const SESSION_REQUIRED = {
 
 const SESSION_EXPIRES_AT = "2026-01-02T03:04:00.000Z";
 
-/** 作り物のパスキーを登録した日時。 */
+/** fake のパスキーを登録した日時。 */
 export const PASSKEY_CREATED_AT = "2026-01-02T03:04:00.000Z";
 
-/** 作り物のパスキーを最後に使った日時。 */
+/** fake のパスキーを最後に使った日時。 */
 export const PASSKEY_LAST_USED_AT = "2026-02-03T04:05:00.000Z";
 
 const AUTHENTICATION_OPTIONS: FakeOutput<"admin/session/reauthenticationOptions"> =
@@ -80,7 +80,7 @@ const summaryOf = (passkey: FakePasskey) => ({
   lastUsedAt: PASSKEY_LAST_USED_AT,
 });
 
-/** パスキーの管理の procedure を、状態ごと真似る作り物の server の応答を作る。 */
+/** パスキーのデータを持ち、変更も反映する fake の server の応答を作る。 */
 export const createPasskeyRoutes = (seeds: readonly FakePasskeySeed[]) => {
   let created = 0;
 

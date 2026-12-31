@@ -7,20 +7,20 @@ const NAME = "analemma-admin";
 
 const TABLES = { articleBackups: "key" } as const;
 
-/** ブラウザの中の DB の表の名前。 */
+/** IndexedDB のテーブルの名前。 */
 export type LocalTableName = keyof typeof TABLES;
 
-/** 開く表の名前と、表に置く値の形。 */
+/** 開くテーブルの名前と、テーブルに置く値の形。 */
 export type LocalTableOptions<Schema> = {
-  /** 表の名前。 */
+  /** テーブルの名前。 */
   readonly name: LocalTableName;
-  /** 表に置く値の形。 */
+  /** テーブルに置く値の形。 */
   readonly schema: Schema;
 };
 
-/** ブラウザの中の DB。 */
+/** IndexedDB の DB。 */
 export type LocalDatabase = {
-  /** 形を確かめて値を読み書きする表を開く。 */
+  /** 形を確かめて値を読み書きするテーブルを開く。 */
   readonly table: <Schema extends z.ZodType>(
     options: LocalTableOptions<Schema>,
   ) => LocalTable<z.output<Schema>>;
@@ -30,13 +30,13 @@ export type LocalDatabase = {
 
 /** DB を開くときに差し替える IndexedDB の実装。 */
 export type LocalDatabaseOptions = {
-  /** IndexedDB の入口。 */
+  /** DB を開く `IDBFactory`。 */
   readonly indexedDB?: IDBFactory;
   /** キーの範囲を作るクラス。 */
   readonly IDBKeyRange?: typeof IDBKeyRange;
 };
 
-/** ブラウザの中の DB を、表とバージョンを宣言して開く。 */
+/** IndexedDB の DB を、テーブルとバージョンを宣言して開く。 */
 export const openLocalDatabase = (
   options: LocalDatabaseOptions = {},
 ): LocalDatabase => {

@@ -6,7 +6,7 @@ import { Heading, Text } from "@analemma/ui/typography";
 
 import { StatePanel } from "@/components/states/ui/state-panel";
 
-/** 中身の無い欄に渡す値。 */
+/** `EmptyState` に渡す値。 */
 type Props = {
   /** 欄の中身を表すアイコン。 */
   icon: IconName;
@@ -18,7 +18,7 @@ type Props = {
   actions?: ReactNode;
 };
 
-/** 一覧などの中身がまだ無いことを、点線の枠の真ん中で伝える欄。 */
+/** 一覧などの中身がまだ無いことを、破線の枠の真ん中で伝える欄。 */
 export const EmptyState = ({
   icon,
   title,

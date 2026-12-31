@@ -1,12 +1,12 @@
 import type { ChangeEvent, ReactNode } from "react";
 
-/** 複数枚の画像を選ぶチェック欄に渡す値。 */
+/** 複数枚の画像を選ぶチェックボックスに渡す値。 */
 type Props = {
   /** 選んでいるか。 */
   checked: boolean;
   /** 選べないか。 */
   disabled: boolean;
-  /** 同じまとまりの名前。 */
+  /** 同じグループのチェックボックスで共有する `name`。 */
   name: string;
   /** 選べない理由などの補足。 */
   note?: string | false | undefined;
@@ -14,7 +14,7 @@ type Props = {
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
 };
 
-/** 一覧の1枚の画像を選ぶチェック欄。 */
+/** 一覧の1枚の画像を選ぶチェックボックス。 */
 export const ImageCheckbox = ({
   checked,
   disabled,

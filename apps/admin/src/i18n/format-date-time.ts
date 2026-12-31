@@ -1,6 +1,6 @@
 import type { Locale } from "@/i18n/locales";
 
-/** ISO 8601 の日時を、言語の書き方で、日付と時刻にする。 */
+/** ISO 8601 の日時を、表示言語の書式で、日付と時刻にする。 */
 export const formatDateTime = (locale: Locale, iso: string): string =>
   new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
@@ -13,7 +13,7 @@ const formatLocal = (
 ): Intl.DateTimeFormat =>
   new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" });
 
-/** 時差を含まない ISO 8601 の日時(撮影した現地の日時)を、言語の書き方で、日付と時刻にする。 */
+/** 時差を含まない ISO 8601 の日時(撮影した現地の日時)を、表示言語の書式で、日付と時刻にする。 */
 export const formatLocalDateTime = (locale: Locale, local: string): string =>
   formatLocal(locale, { dateStyle: "medium", timeStyle: "short" }).format(
     new Date(`${local}Z`),
@@ -21,7 +21,7 @@ export const formatLocalDateTime = (locale: Locale, local: string): string =>
 
 const localDates = new Map<Locale, Intl.DateTimeFormat>();
 
-/** 時差を含まない ISO 8601 の日時(撮影した現地の日時)を、言語の書き方で、日付にする。 */
+/** 時差を含まない ISO 8601 の日時(撮影した現地の日時)を、表示言語の書式で、日付にする。 */
 export const formatLocalDate = (locale: Locale, local: string): string => {
   let formatter = localDates.get(locale);
 
@@ -50,17 +50,17 @@ const formatterOf = (
   return formatter;
 };
 
-/** ISO 8601 の日時を、言語の書き方で、月の名前を使った日付と時刻にする(「2025年8月12日 21:30」)。 */
+/** ISO 8601 の日時を、表示言語の書式で、月の名前を使った日付と時刻にする(「2025年8月12日 21:30」)。 */
 export const formatLongDateTime = (locale: Locale, iso: string): string =>
   formatterOf(locale, { dateStyle: "long", timeStyle: "short" }).format(
     new Date(iso),
   );
 
-/** ISO 8601 の日時を、言語の書き方で、月と日にする。 */
+/** ISO 8601 の日時を、表示言語の書式で、月と日にする。 */
 export const formatMonthDay = (locale: Locale, iso: string): string =>
   formatterOf(locale, { month: "short", day: "numeric" }).format(new Date(iso));
 
-/** ISO 8601 の日時を、言語の書き方で、月と日と時刻にする。 */
+/** ISO 8601 の日時を、表示言語の書式で、月と日と時刻にする。 */
 export const formatMonthDayTime = (locale: Locale, iso: string): string =>
   formatterOf(locale, {
     month: "short",
@@ -77,7 +77,7 @@ type ShortDateTime = {
   readonly now: Date;
 };
 
-/** ISO 8601 の日時を、言語の書き方で短くする(今日なら時刻、今年なら月と日、ほかの年なら年と月と日)。 */
+/** ISO 8601 の日時を、表示言語の書式で短くする(今日なら時刻、今年なら月と日、ほかの年なら年と月と日)。 */
 export const formatShortDateTime = (
   locale: Locale,
   { iso, now }: ShortDateTime,
@@ -101,7 +101,7 @@ export const formatShortDateTime = (
   }).format(date);
 };
 
-/** 年を、言語の書き方にする(「2026年」「2026」)。 */
+/** 年を、表示言語の書式にする(「2026年」「2026」)。 */
 export const formatYear = (locale: Locale, year: number): string => {
   const date = new Date(0);
   date.setUTCFullYear(year, 6, 1);
@@ -109,11 +109,11 @@ export const formatYear = (locale: Locale, year: number): string => {
   return formatterOf(locale, { year: "numeric", timeZone: "UTC" }).format(date);
 };
 
-/** ISO 8601 の日時を、言語の書き方で、月だけにする(「12月」「Dec」)。 */
+/** ISO 8601 の日時を、表示言語の書式で、月だけにする(「12月」「Dec」)。 */
 export const formatMonth = (locale: Locale, iso: string): string =>
   formatterOf(locale, { month: "short" }).format(new Date(iso));
 
-/** ISO 8601 の日時の日を、言語の書き方の数字だけにする(「21」)。 */
+/** ISO 8601 の日時から、日だけを、表示言語の書式の数字で返す(「21」)。 */
 export const formatDayNumber = (locale: Locale, iso: string): string =>
   formatterOf(locale, { day: "numeric" })
     .formatToParts(new Date(iso))

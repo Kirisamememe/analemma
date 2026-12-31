@@ -9,7 +9,7 @@ import {
 import { LOCALES } from "@/i18n/locales";
 
 describe("formatDateTime", () => {
-  test("言語ごとの書き方で、日付と時刻を出す", () => {
+  test("言語ごとの書式で、日付と時刻を出す", () => {
     const iso = "2026-03-04T05:06:00.000Z";
 
     const expected = (locale: string): string =>
@@ -54,7 +54,7 @@ describe("formatShortDateTime", () => {
 });
 
 describe("formatLocalDateTime", () => {
-  test("時差を含まない日時を、時差で動かさずに書く", () => {
+  test("時差を含まない日時を、タイムゾーンで変換せずに出す", () => {
     const local = "2025-05-01T23:42:07";
 
     for (const locale of LOCALES) {
@@ -140,7 +140,7 @@ describe("formatMonthDay / formatMonth / formatDayNumber / formatYear", () => {
     ]);
   });
 
-  test("年の見出しは、100年より前の年も含めて言語の書き方で出す", () => {
+  test("年の見出しは、100年より前の年も含めて表示言語の書式で出す", () => {
     expect(formatYear("ja", 2026)).toBe("2026年");
     expect(formatYear("en", 2026)).toBe("2026");
     expect(formatYear("zh-Hans", 2026)).toBe("2026年");

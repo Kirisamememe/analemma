@@ -5,7 +5,7 @@ import { useUncommittedInputStore } from "../use-uncommitted-input-store";
 
 afterEach(cleanup);
 
-test("確定前の入力があるかを、欄ごととフォーム全体で答える", () => {
+test("確定前の入力があるかを、欄ごととフォーム全体で返す", () => {
   const { result } = renderHook(() => useUncommittedInputStore());
   const store = result.current;
 
@@ -27,7 +27,7 @@ test("確定前の入力があるかを、欄ごととフォーム全体で答�
   expect(store.hasAny()).toBe(false);
 });
 
-test("同じ欄を登録し直した後に前の登録を外しても、今の入力に尋ねる", () => {
+test("同じ欄を登録し直した後に前の登録を外しても、今の入力の状態を返す", () => {
   const { result } = renderHook(() => useUncommittedInputStore());
   const store = result.current;
   const removeOld = store.register("day", { isUncommitted: () => false });

@@ -57,7 +57,7 @@ test("変えた欄だけに文言を返し、元に戻ると消す", () => {
   expect(labelOf("title")).toBe("");
 });
 
-test("変えたかを答える store が無いフォームでは、文言を返さない", () => {
+test("変えたかを返す store が無いフォームでは、文言を返さない", () => {
   renderWithI18n(<Label name="title" />, "ja");
   expect(labelOf("title")).toBe("");
 });

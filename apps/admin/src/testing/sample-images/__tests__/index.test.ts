@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { imageCatalog } from "../catalog";
 import { paginatedImages, SAMPLE_IMAGES } from "../index";
 
-test("ページ送りの見本は、元の12枚の状態を保ち、全種類の画像を使ってから繰り返す", () => {
+test("ページ送り用の見本は、元の12枚の状態を保ち、カタログの全画像を使い切ってから繰り返す", () => {
   const images = paginatedImages(96);
   expect(images).toHaveLength(96);
   expect(images.slice(0, SAMPLE_IMAGES.length)).toEqual([...SAMPLE_IMAGES]);

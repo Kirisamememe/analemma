@@ -7,7 +7,7 @@ type InfiniteQueryOptions<Page> = {
   /** 同じ並びの取得済みのページから、応答を待つ間に出せる先頭のページを選ぶ。 */
   readonly preview?:
     | {
-        /** 取得した順を引き継げる一覧の組。 */
+        /** 応答を待つ間に、読んだページを引き継げる一覧どうしに共通の名前。 */
         readonly group: string;
         /** 画面に出す先頭のページを選ぶ関数。 */
         readonly firstPage: (pages: readonly Page[]) => Page | undefined;

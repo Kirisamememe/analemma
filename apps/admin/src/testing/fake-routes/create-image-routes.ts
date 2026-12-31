@@ -10,10 +10,10 @@ import type {
   FakeRoutes,
 } from "@/testing/create-fake-api";
 
-/** 作り物の server が持つ、1つの画像。 */
+/** fake の server が持つ、1つの画像。 */
 export type FakeImage = FakeOutput<"admin/images/get">;
 
-/** 作り物の server に最初に置く画像のプロパティ。 */
+/** fake の server に最初に置く画像のプロパティ。 */
 export type FakeImageSeed = Partial<
   Omit<FakeImage, "id" | "status" | "publishedAt" | "createdAt" | "updatedAt">
 > & {
@@ -74,7 +74,7 @@ const IMAGE_TYPES = new Set([
 const isImageFile = ({ name, type }: File): boolean =>
   IMAGE_TYPES.has(type) || /\.(?:jpe?g|png|webp|avif|hei[cf])$/iv.test(name);
 
-/** 画像の procedure を、状態ごと真似る作り物の server の応答を作る。 */
+/** 画像のデータを持ち、変更も反映する fake の server の応答を作る。 */
 export const createImageRoutes = (
   library:
     | readonly FakeImageSeed[]

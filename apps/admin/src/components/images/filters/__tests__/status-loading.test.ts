@@ -27,7 +27,7 @@ const expectNoBand = (): void => {
   expect(screen.queryByRole("group", { name: "並べ替え" })).toBeNull();
 };
 
-test("初回の集計を待つ間は帯の操作を出さず、届いたらタグと枚数のそろった帯を出す", async () => {
+test("初回の集計を待つ間は絞り込みバーの操作を出さず、届いたらタグと枚数のそろったバーを出す", async () => {
   const server = createImageRoutes({ tags, images: [{ tags }, {}] });
   const pending = Promise.withResolvers<FakeReply<"admin/images/counts">>();
   server.replyNext("admin/images/counts", () => pending.promise);
@@ -51,7 +51,7 @@ test("初回の集計を待つ間は帯の操作を出さず、届いたらタ�
   expect(screen.getByRole("group", { name: "並べ替え" })).toBeDefined();
 });
 
-test("集計が先に届いても、最初の画像が届くまで帯の操作を出さない", async () => {
+test("集計が先に届いても、最初の画像が届くまで絞り込みバーの操作を出さない", async () => {
   const { routes } = createImageRoutes({ tags, images: [{ tags }, {}] });
   const gate = Promise.withResolvers<undefined>();
 
@@ -108,7 +108,7 @@ test("画像が0件と確定したら、タグ欄も絞り込み・並び順の�
   expectNoBand();
 });
 
-test("画像が0件でも URL で絞り込んでいるときは帯を残し、解除すると帯を隠す", async () => {
+test("画像が0件でも URL で絞り込んでいるときは絞り込みバーを残し、解除するとバーを隠す", async () => {
   const server = createImageRoutes();
   const user = userEvent.setup();
   renderApp({ path: "/images?tags=untagged", routes: server.routes });
@@ -180,7 +180,7 @@ test("画像だけの読み込みでは状態別の枚数を保ち、集計に�
   expect(conditions().textContent).toBe(conditionsName);
 });
 
-test("初回の集計を再試行する間も帯の操作を出さずに同じボタンに focus を保ち、再び失敗したらやり直せる", async () => {
+test("初回の集計を再試行する間も絞り込みバーの操作を出さずに同じボタンに focus を保ち、再び失敗したらやり直せる", async () => {
   const server = createImageRoutes();
   const failure = { error: "SERVICE_UNAVAILABLE", defined: false } as const;
   server.replyNext("admin/images/counts", () => failure);

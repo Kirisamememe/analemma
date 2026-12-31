@@ -14,7 +14,7 @@ import type {
 /** テストや story の素材に割り当てるタグ。 */
 export type TagSeed = FakeOutput<"admin/tags/create">;
 
-/** 作り物の server に置くタグと、タグを使うもの。 */
+/** fake の server に置くタグと、タグを使うもの。 */
 export type FakeTagState = {
   /** 作った順のタグ。 */
   readonly tags: readonly TagSeed[];
@@ -30,7 +30,7 @@ export type FakeTagState = {
 
 type FakeScope = FakeInput<"admin/tags/list">["scope"];
 
-/** タグの procedure を、状態ごと真似る作り物の server の応答を作る。 */
+/** タグのデータを持ち、変更も反映する fake の server の応答を作る。 */
 export const createTagRoutes = ({
   tags: seeds,
   pinned: initial = [],

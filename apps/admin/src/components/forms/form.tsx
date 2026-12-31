@@ -20,7 +20,7 @@ type Props = {
   id?: string | undefined;
   /** `onSubmit` の後も続く、送っている操作があるか。 */
   isPending?: boolean | undefined;
-  /** server が断った誤りを欄ごとに購読する store。 */
+  /** server が返したエラーを、欄ごとに購読できる store。 */
   serverErrors?: ServerErrorStore | undefined;
   /** 日付・数値の確定前入力の有無を追跡する store。 */
   uncommittedInputs?: UncommittedInputStore | undefined;

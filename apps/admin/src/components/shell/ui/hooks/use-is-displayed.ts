@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-/** 付けた要素が描かれているか(大きさを持つか)を読む。 */
+/** ref を付けた要素が表示されているか(大きさがあるか)を判定する。 */
 export const useIsDisplayed = () => {
   const [isDisplayed, setIsDisplayed] = useState(false);
 

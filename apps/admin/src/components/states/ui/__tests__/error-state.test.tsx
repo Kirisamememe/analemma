@@ -90,7 +90,7 @@ describe("ErrorState", () => {
     expect(retries).toBe(0);
   });
 
-  test("次にすることを渡さなければ既定の補足を出し、取り直しも失敗したら、まだ読み込めないことを、知らせを出し直して伝える", () => {
+  test("次にすることを渡さなければ既定の補足を出し、取り直しも失敗したら、まだ読み込めないことを、alert を出し直して伝える", () => {
     const view = (isRetrying: boolean) => (
       <ErrorState
         isRetrying={isRetrying}

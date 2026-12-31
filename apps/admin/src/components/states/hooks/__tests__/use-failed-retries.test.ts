@@ -33,7 +33,7 @@ describe("useFailedRetries", () => {
     expect(result.current).toBe(2);
   });
 
-  test("取り直している間に描き始めても、その取り直しが終わったら数える", () => {
+  test("取り直しの途中で mount されても、その取り直しが終わったら数える", () => {
     const { result, rerender } = renderHook(
       ({ isRetrying }: Props) => useFailedRetries(isRetrying),
       { initialProps: { isRetrying: true } },

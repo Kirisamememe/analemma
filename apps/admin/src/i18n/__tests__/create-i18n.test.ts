@@ -86,7 +86,7 @@ describe("createI18n", () => {
     expect<string>(createI18n("ja").t("notFound.title")).toBe(TITLE.ja);
   });
 
-  test("訳に無いキーと、引数の渡し忘れを、型の誤りにする", () => {
+  test("訳に無いキーと、引数の渡し忘れを、型エラーにする", () => {
     const i18n = createI18n("en");
     // @ts-expect-error -- 訳に無いキー
     const missingKey: string = i18n.t("notFound.missing");

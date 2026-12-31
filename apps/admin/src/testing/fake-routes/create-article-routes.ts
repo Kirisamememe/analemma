@@ -21,10 +21,10 @@ type WithoutBody<Value> = Value extends unknown ? Omit<Value, "body"> : never;
 
 type Summary = WithoutBody<Detail>;
 
-/** 作り物の server が持つ、1つの記事。 */
+/** fake の server が持つ、1つの記事。 */
 export type FakeArticle = Summary & Pick<Draft, "cover" | "opening">;
 
-/** 作り物の server に最初に置く記事のプロパティ。 */
+/** fake の server に最初に置く記事のプロパティ。 */
 export type FakeArticleSeed = Pick<Draft, "title"> &
   Pick<Listed, "datetime"> &
   Partial<
@@ -39,7 +39,7 @@ export type FakeArticleSeed = Pick<Draft, "title"> &
     readonly body?: string;
   };
 
-/** 作り物の server に置く記事とタグ。 */
+/** fake の server に置く記事とタグ。 */
 export type FakeArticleState = {
   /** 記事。 */
   readonly articles: readonly FakeArticleSeed[];
@@ -138,7 +138,7 @@ const seed = (article: FakeArticleSeed, index: number): FakeArticle => {
   return { ...common, status, title };
 };
 
-/** 記事とタグの procedure を、状態ごと真似る作り物の server の応答を作る。 */
+/** 記事とタグのデータを持ち、変更も反映する fake の server の応答を作る。 */
 export const createArticleRoutes = ({
   articles: seeds,
   pinned = [],
@@ -249,7 +249,7 @@ export const createArticleRoutes = ({
     }
 
     if (found.status === "draft") {
-      throw new Error("下書きの書き換えは、作り物の server では扱わない");
+      throw new Error("下書きの書き換えは、fake の server では扱わない");
     }
 
     const check = checkListedFields(fields);

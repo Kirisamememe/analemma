@@ -62,6 +62,6 @@ export const toggleTag = (
     : [...ids, condition.id];
 };
 
-/** React の key に使う、条件ごとに重ならない文字列。 */
+/** React の key に使う、条件ごとに重複しない文字列。 */
 export const conditionKey = (condition: ChipCondition): string =>
   condition._tag === "Tag" ? `Tag:${condition.id}` : condition._tag;

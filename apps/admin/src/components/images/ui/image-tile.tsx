@@ -15,7 +15,7 @@ type ImageTileInteraction =
       tagNames?: readonly string[] | undefined;
       /** 画像を選ぶ入力欄(リンクのタイルでは渡さない)。 */
       choice?: undefined;
-      /** 1枚の選択用に画像全体を見せるか(リンクのタイルでは渡さない)。 */
+      /** 1枚だけを選ぶ一覧のタイルとして、画像を切り取らずに全体を表示するか(リンクのタイルでは渡さない)。 */
       singleChoice?: undefined;
     }
   | {
@@ -25,7 +25,7 @@ type ImageTileInteraction =
       tagNames?: undefined;
       /** 画像を選ぶ入力欄。 */
       choice?: ReactNode;
-      /** 1枚の選択用に画像全体を見せるか。 */
+      /** 1枚だけを選ぶ一覧のタイルとして、画像を切り取らずに全体を表示するか。 */
       singleChoice?: boolean | undefined;
     };
 

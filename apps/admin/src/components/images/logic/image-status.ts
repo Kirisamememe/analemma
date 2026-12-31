@@ -9,7 +9,7 @@ export type ImageStatusView = {
   readonly tone: "neutral" | "info" | "danger";
   /** 配信用の画像が無いときに、画像の場所に出す文言。 */
   readonly missing: MessageKey;
-  /** 画像の画面で、画像の場所に出す、次にすることまで書いた文言。 */
+  /** 1枚の画像を見る画面で、画像の代わりに表示する文言(次にすることの案内を含む)。 */
   readonly detail: MessageKey;
   /** 配信用の画像ができるのを待っているか。 */
   readonly isPending: boolean;

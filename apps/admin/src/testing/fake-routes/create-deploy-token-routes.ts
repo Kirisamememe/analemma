@@ -5,7 +5,7 @@ import type {
   FakeRoutes,
 } from "@/testing/create-fake-api";
 
-/** 作り物の server に最初に置く、1つのデプロイ用のトークン。 */
+/** fake の server に最初に置く、1つのデプロイ用のトークン。 */
 export type FakeDeployTokenSeed = {
   /** 名前。 */
   readonly name: string;
@@ -13,7 +13,7 @@ export type FakeDeployTokenSeed = {
   readonly lastUsedAt: string | null;
 };
 
-/** 作り物の server が持つ、1つのデプロイ用のトークン。 */
+/** fake の server が持つ、1つのデプロイ用のトークン。 */
 export type FakeDeployToken =
   FakeOutput<"admin/deployTokens/list">["tokens"][number];
 
@@ -51,7 +51,7 @@ const toBase64Url = (text: string): string =>
     .encode(text)
     .toBase64({ alphabet: "base64url", omitPadding: true });
 
-/** デプロイ用のトークンの procedure を、状態ごと真似る作り物の server の応答を作る。 */
+/** デプロイ用のトークンのデータを持ち、変更も反映する fake の server の応答を作る。 */
 export const createDeployTokenRoutes = (
   seeds: readonly FakeDeployTokenSeed[],
 ) => {

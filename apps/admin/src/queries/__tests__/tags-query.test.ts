@@ -26,7 +26,7 @@ test("管理用のタグ一覧を読み、同じ名前での作成は NAME_TAKEN
   ]);
 });
 
-test("どのタグの一覧のキーも、まとめて取り直すキーで始まり、互いに重ならない", () => {
+test("どのタグの一覧のキーも、まとめて取り直すキーで始まり、互いに重複しない", () => {
   const keys = [tagsKey("images"), tagsKey("articles"), TAG_USAGE_KEY];
 
   for (const key of keys) {

@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { resolvePreferences } from "@/preferences/resolve-preferences";
 
 describe("resolvePreferences", () => {
-  test("何も置いていなければ、ブラウザの言語と OS の配色に従う", () => {
+  test("何も保存していなければ、ブラウザの言語と OS の配色に従う", () => {
     expect(
       resolvePreferences({ locale: null, theme: null }, ["ja-JP", "en-US"]),
     ).toEqual({ locale: "ja", theme: "system" });
@@ -21,7 +21,7 @@ describe("resolvePreferences", () => {
     ).toEqual({ locale: "ja", theme: "dark" });
   });
 
-  test("置いてあった値が管理画面に無い言語や配色なら、何も置いていないときと同じにする", () => {
+  test("保存してあった値が管理画面に無い言語や配色なら、何も保存していないときと同じにする", () => {
     expect(
       resolvePreferences({ locale: "fr", theme: "sepia" }, ["en-GB"]),
     ).toEqual({ locale: "en", theme: "system" });

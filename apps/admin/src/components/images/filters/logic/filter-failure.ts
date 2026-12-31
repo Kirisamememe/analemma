@@ -1,6 +1,6 @@
 import type { ApiQueryResult } from "@/api/server-state/server-state";
 
-/** 絞り込みの帯で読み込めなかった取得と、まとめて取り直す操作。 */
+/** 絞り込みバーで読み込めなかった取得と、まとめて取り直す操作。 */
 export type FilterFailure = {
   /** タグを読み込めなかったか。 */
   readonly tags: boolean;

@@ -208,22 +208,22 @@ const procedures = {
 type Href = keyof typeof procedures;
 type FakeProcedure = NonNullable<ReturnType<(typeof procedures)[Href]>>;
 
-/** 作り物の server が返す procedure ごとの応答。 */
+/** fake の server が返す procedure ごとの応答。 */
 export type FakeRoutes = {
   readonly [Path in Href]?: Parameters<(typeof procedures)[Path]>[0];
 };
 
-/** 作り物の server の procedure が受け取る入力。 */
+/** fake の server の procedure が受け取る入力。 */
 export type FakeInput<Path extends Href> = Parameters<
   NonNullable<FakeRoutes[Path]>
 >[0];
 
-/** 作り物の server の procedure が返す応答。 */
+/** fake の server の procedure が返す応答。 */
 export type FakeReply<Path extends Href> = Awaited<
   ReturnType<NonNullable<FakeRoutes[Path]>>
 >;
 
-/** 作り物の server の procedure が返す成功の出力。 */
+/** fake の server の procedure が返す成功の出力。 */
 export type FakeOutput<Path extends Href> = Extract<
   FakeReply<Path>,
   Record<"output", unknown>
@@ -267,22 +267,22 @@ const createFakeRouter = (routes: FakeRoutes) => {
   return router;
 };
 
-/** 作り物の server と、それにつないだ client。 */
+/** fake の server と、それにつないだ client。 */
 export type FakeApi = {
-  /** 作り物の server につないだ client。 */
+  /** fake の server につないだ client。 */
   readonly api: ApiClient;
   /** 呼ばれた procedure のパスの並び。 */
   readonly calls: readonly string[];
-  /** 作り物の server に送る fetch(client を作り直すときに使う)。 */
+  /** fake の server に送る fetch(client を作り直すときに使う)。 */
   readonly fetch: ApiClientOptions["fetch"];
 };
 
-/** 作り物の送信が進むごとに割合を通知する関数。 */
+/** fake の送信が進むごとに割合を通知する関数。 */
 export type FakeUploadProgress = (
   report: UploadProgressCallback,
 ) => void | Promise<void>;
 
-/** procedure ごとの応答を決めた、作り物の server につないだ client を作る。 */
+/** procedure ごとの応答を決めた、fake の server につないだ client を作る。 */
 export const createFakeApi = (
   routes: FakeRoutes,
   uploadProgress?: FakeUploadProgress,

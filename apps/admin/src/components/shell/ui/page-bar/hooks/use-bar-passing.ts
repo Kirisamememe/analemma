@@ -2,7 +2,7 @@ import { use, useEffect, useRef } from "react";
 
 import { PageBarContext } from "../page-bar-context";
 
-/** 付けた見出しがスクロールで帯の下に隠れたかを、帯に知らせる ref を返す。 */
+/** 付けた見出しがスクロールで上部のバーの下に隠れたかを、バーに知らせる ref を返す。 */
 export const useBarPassing = () => {
   const { bar, setIsHeadingPast } = use(PageBarContext);
   const heading = useRef<HTMLDivElement>(null);

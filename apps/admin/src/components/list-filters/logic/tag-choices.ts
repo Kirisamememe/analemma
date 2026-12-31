@@ -50,7 +50,7 @@ export type FilterChoice<Condition extends ChipCondition = TagCondition> = {
   readonly pinned: boolean;
 };
 
-/** 選ぶ条件を添えた、選ぶ前の選択肢。 */
+/** 選択状態(`selected`)をまだ持たない、条件付きの選択肢。 */
 type ConditionedChoice = Omit<FilterChoice, "selected">;
 
 /** タグ無しを選ぶ条件。 */
@@ -77,7 +77,7 @@ type ChoiceSource = {
   selected: TagSelection;
 };
 
-/** タグ無しに続けて、1件以上あるか選んでいるタグを並べる。 */
+/** タグ無しに続けて、件数が1件以上のタグと、選んでいるタグを並べる。 */
 export const tagChoices = ({
   tags,
   untagged,

@@ -75,7 +75,7 @@ test("タグの行幅を測り直し、Popover でタグを検索しても、画
   }
 });
 
-test("続きを読んでも、絞り込みの帯を再レンダリングしない", async () => {
+test("続きを読んでも、絞り込みバーを再レンダリングしない", async () => {
   using band = spyOn(bands, "ImageFilters");
 
   const server = createImageRoutes(

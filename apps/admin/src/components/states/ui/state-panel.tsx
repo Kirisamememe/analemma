@@ -21,7 +21,7 @@ type Props = {
   icon: IconName;
   /** アイコンの丸の色の用途。 */
   tone: "neutral" | "danger";
-  /** 置き方(一覧の中の点線の枠、画面の中身の全体、親の枠の中)。 */
+  /** 置き方(一覧の中の破線の枠、画面の中身の全体、親の枠の中)。 */
   layout: "dashed" | "screen" | "embedded";
   /** 見出しと補足。 */
   children: ReactNode;

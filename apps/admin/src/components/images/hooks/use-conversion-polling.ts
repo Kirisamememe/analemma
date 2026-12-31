@@ -20,7 +20,7 @@ type ConversionPollingOptions = {
   readonly loaded?: LoadedImage | undefined;
 };
 
-/** 変換中の画像を、変換を終えるまで取り直し、結果を読み込んだ画像と一覧に当てる。 */
+/** 変換中の画像を、変換を終えるまで取り直し、結果を、読み込んだ画像と一覧に反映する。 */
 export const useConversionPolling = (
   id: string | null,
   { pollMs = CONVERSION_POLL_MS, loaded: seed }: ConversionPollingOptions = {},

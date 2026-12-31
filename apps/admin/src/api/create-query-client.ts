@@ -95,7 +95,7 @@ export const createQueryClient = ({
     mutationCache: new MutationCache({ onError }),
     defaultOptions: {
       queries: {
-        gcTime: 0, // 見る画面のデータだけ、`app/view-data.ts` で残す
+        gcTime: 0, // 閲覧用の画面のデータだけ、`app/view-data.ts` で残す
         refetchOnWindowFocus: false,
         refetchOnReconnect: false,
         networkMode: "always",

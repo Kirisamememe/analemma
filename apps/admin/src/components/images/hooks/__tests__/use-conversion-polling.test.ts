@@ -102,7 +102,7 @@ test("読み込んでいない画像は、取り直しても読み込んだこ�
   expect(loaded()).toBeUndefined();
 });
 
-test("取り直した画像が無くなっていたら、読み込んだ画像を無いという結果に替え、取り直しを止める", async () => {
+test("取り直した画像が削除されていたら、読み込み済みの結果を NOT_FOUND に差し替え、取り直しを止める", async () => {
   const { server, image, loaded, gets, seed, poll } = await setUp();
 
   seed(image);

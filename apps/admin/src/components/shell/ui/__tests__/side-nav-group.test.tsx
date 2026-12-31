@@ -5,7 +5,7 @@ import { SideNavGroup } from "@/components/shell/ui/side-nav-group";
 
 afterEach(cleanup);
 
-test("見出しのあるまとまりのリストにだけ、見出しの名前を付ける", () => {
+test("見出しのあるグループのリストにだけ、見出しの名前を付ける", () => {
   render(
     <>
       <SideNavGroup

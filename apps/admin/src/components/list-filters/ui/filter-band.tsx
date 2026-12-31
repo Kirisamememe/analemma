@@ -7,7 +7,7 @@ type Props = {
   children: ReactNode;
 };
 
-/** 一覧の上で、絞り込みの操作を縦に並べる帯。 */
+/** 一覧の上で、操作を縦に並べる絞り込みバー。 */
 export const FilterBand = ({ children }: Props): ReactNode => (
   <VStack gap={2}>{children}</VStack>
 );

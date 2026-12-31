@@ -52,7 +52,7 @@ describe("createFakeApi", () => {
     expect(failure).toMatchObject({ code: "UNAUTHORIZED", defined: true });
   });
 
-  test("contract と異なる出力は型の誤りにする", () => {
+  test("contract と異なる出力は型エラーにする", () => {
     const routes = {
       // @ts-expect-error -- expiresAt を返していない
       "admin/session/get": () => ({ output: {} }),
@@ -123,7 +123,7 @@ describe("createFakeApi", () => {
   });
 });
 
-test("画像の進み具合を作り物の送信から通知し、ほかの procedure では通知しない", async () => {
+test("画像の進捗を fake の送信から通知し、ほかの procedure では通知しない", async () => {
   const progress: number[] = [];
 
   const { api } = createFakeApi({}, (report) => {

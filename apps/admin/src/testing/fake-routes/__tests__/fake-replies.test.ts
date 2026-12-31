@@ -9,7 +9,7 @@ test("想定外の失敗は、contract に定義していない失敗として�
   });
 });
 
-test("届かない応答は、待っても決着しないこと", async () => {
+test("届かない応答の Promise は、待っても settle しないこと", async () => {
   const settled = await Promise.race([
     pendingReply<string>().then(() => "settled"),
     new Promise<string>((resolve) => {

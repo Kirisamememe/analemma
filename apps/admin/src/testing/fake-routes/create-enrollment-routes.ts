@@ -25,7 +25,7 @@ const ENROLLMENT_OPTIONS = {
   },
 } satisfies FakeReply<"auth/enrollment/options">;
 
-/** 登録用 URL から登録する前の、作り物の server を作る。 */
+/** 登録用 URL から登録する前の、fake の server を作る。 */
 export const createEnrollmentRoutes = (
   register: FakeReply<"auth/enrollment/register">,
 ) => {

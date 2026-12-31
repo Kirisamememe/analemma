@@ -40,7 +40,7 @@ const createStore = (): UncommittedInputStore => {
   };
 };
 
-/** フォームの中の入力に、確定前の入力があるかを尋ねる store を作る。 */
+/** フォームの中の欄に、確定前の入力があるかを調べる store を作る。 */
 export const useUncommittedInputStore = (): UncommittedInputStore => {
   const [store] = useState(createStore);
 
