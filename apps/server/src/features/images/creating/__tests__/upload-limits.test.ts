@@ -27,14 +27,17 @@ describe("同時に受け取る写真の数と、置き場所の上限", () => {
       return {
         reading: reading.promise,
         finish: resolve,
-        stream: new ReadableStream<Uint8Array>({
-          pull: async (controller) => {
-            reading.resolve(undefined);
-            await promise;
-            controller.enqueue(new Uint8Array(16));
-            controller.close();
+        stream: new ReadableStream<Uint8Array>(
+          {
+            pull: async (controller) => {
+              reading.resolve(undefined);
+              await promise;
+              controller.enqueue(new Uint8Array(16));
+              controller.close();
+            },
           },
-        }),
+          { highWaterMark: 0 },
+        ),
       };
     });
 
