@@ -23,12 +23,12 @@ const issueMessage = (code: string): MessageKey => {
   }
 };
 
-/** 入力欄ごとの、訳した誤りの知らせ。 */
+/** 入力欄ごとの、翻訳したエラーメッセージ。 */
 export type FieldErrors = Record<string, string>;
 
-/** server が断った保存から作る、入力欄の知らせと、失敗の Toast の文。 */
+/** server が断った保存から作る、入力欄のエラーメッセージと、失敗の Toast の文。 */
 export type RefusedSave = {
-  /** slug・タイトルと、中身の場所ごとの知らせ。 */
+  /** slug・タイトルと、中身の場所ごとのエラーメッセージ。 */
   fields: FieldErrors;
   /** 失敗の Toast に出す文。 */
   message: string;
@@ -82,7 +82,7 @@ type Refused = Exclude<
   }
 >;
 
-/** server が断った保存の結果を、入力欄の知らせと失敗の Toast の文にする。 */
+/** server が断った保存の結果を、入力欄のエラーメッセージと失敗の Toast の文にする。 */
 export const refusedSaveErrors = (
   result: Refused,
   t: ReturnType<typeof useTranslate>,

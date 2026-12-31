@@ -4,7 +4,7 @@ import { Grid } from "@analemma/ui/layout";
 
 /** 2つのエディタを置く場所に渡す値。 */
 type Props = {
-  /** ソースエディタと WYSIWYG エディタの面と、その上に浮かべるもの。 */
+  /** ソースエディタと WYSIWYG エディタのペインと、その上に浮かべるもの。 */
   children: ReactNode;
 };
 

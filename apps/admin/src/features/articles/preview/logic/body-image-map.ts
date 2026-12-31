@@ -13,7 +13,7 @@ type BodyImageSource = {
   readonly ids: readonly string[];
   /** 読んだ画像(読み終えていなければ undefined)。 */
   readonly loaded: readonly StoredImage[] | undefined;
-  /** 画像を出せない間に、代わりに描く絵。 */
+  /** 画像を出せない間に描くプレースホルダー画像。 */
   readonly states: BodyImageStates;
 };
 

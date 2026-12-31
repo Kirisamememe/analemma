@@ -37,7 +37,7 @@ const expectClosed = async (): Promise<void> => {
 };
 
 describe("useArticlePreview", () => {
-  test("開くと URL に持ち、「編集に戻る」で、履歴を重ねずに元の画面に戻る", async () => {
+  test("プレビューを開くと URL に状態を残し、「編集に戻る」を押すと、履歴を増やさずに元の画面に戻る", async () => {
     const { history } = setUp();
 
     await openPreview();

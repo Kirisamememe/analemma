@@ -19,7 +19,7 @@ const renderSecurityPage = async () => {
     routes: createPasskeyRoutes([]).routes,
   });
 
-  syncLocale(i18n); // main.tsx と同じつなぎ
+  syncLocale(i18n); // main.tsx と同じく、言語の変更を反映させる
 
   return within(await screen.findByRole("complementary"));
 };
@@ -44,7 +44,7 @@ describe("言語の選択", () => {
     ).toBeDefined();
   });
 
-  test("選ぶと、その場で画面の言葉と html の lang が変わり、次に開いたときのために localStorage に置く", async () => {
+  test("選ぶと、その場で表示言語と html の lang が変わり、次に開いたときのために localStorage に置く", async () => {
     const sidebar = await renderSecurityPage();
 
     await userEvent.click(sidebar.getByRole("button", { name: /言語/v }));
@@ -84,7 +84,7 @@ describe("言語の選択", () => {
     expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBe("en");
   });
 
-  test("狭い画面の引き出したナビからも選べ、ナビを開いたまま画面の言葉が変わる", async () => {
+  test("狭い画面の drawer のナビからも選べ、ナビを開いたまま表示言語が変わる", async () => {
     await renderSecurityPage();
 
     const banner = within(screen.getByRole("banner"));

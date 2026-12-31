@@ -40,7 +40,7 @@ describe("toBodyImage", () => {
     ).toEqual({ src: "/media/a/900.avif", width: 900, height: 450, alt: "" });
   });
 
-  test("画像が無いか、配信用の画像が無ければ、無い画像の絵にする", () => {
+  test("画像が無いか、配信用の画像が無ければ、画像が無いときのプレースホルダー画像にする", () => {
     expect(toBodyImage(undefined, STATES)).toBe(STATES.missing);
     expect(toBodyImage({ alt: "港の朝", deliveryImages: [] }, STATES)).toBe(
       STATES.missing,

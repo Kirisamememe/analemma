@@ -42,7 +42,7 @@ const createServer = () =>
 // 再レンダリングの期待
 // ---------------------------------------------
 
-test("並び順を選び直すと記事を並べ直し、下書きの棚と絞り込み Popover は再レンダリングしない", async () => {
+test("並び順を選び直すと記事を並べ直し、下書きの一覧と絞り込み Popover は再レンダリングしない", async () => {
   const user = userEvent.setup();
   using shelf = spyOn(shelves, "DraftShelf");
   using popover = spyOn(filterPopovers, "FilterPopover");
@@ -67,7 +67,7 @@ test("並び順を選び直すと記事を並べ直し、下書きの棚と絞�
   expect([shelf.mock.calls.length, popover.mock.calls.length]).toEqual(before);
 });
 
-test("「記事を書く」を送っている間、下書きの棚と記事の行を再レンダリングせず、作れたら編集の画面を開く", async () => {
+test("「記事を書く」を送っている間、下書きの一覧と記事の行を再レンダリングせず、作れたら編集の画面を開く", async () => {
   const user = userEvent.setup();
   using shelf = spyOn(shelves, "DraftShelf");
   using row = spyOn(items.ArticleItem, "type");
@@ -135,7 +135,7 @@ test("「記事を書く」の応答の前に一覧を離れたら、作れて�
   expect(history.location.pathname).toBe(opened);
 });
 
-test("タグを選ぶと記事を絞り込み、ほかのタグのチップ・下書きの棚・残る記事の行を再レンダリングしない", async () => {
+test("タグを選ぶと記事を絞り込み、ほかのタグのチップ・下書きの一覧・残る記事の行を再レンダリングしない", async () => {
   const user = userEvent.setup();
   using shelf = spyOn(shelves, "DraftShelf");
   using chip = spyOn(tagChoices, "TagChoice");
@@ -272,7 +272,7 @@ const expectNoBand = (): void => {
   expect(screen.queryByRole("group", { name: "並べ替え" })).toBeNull();
 };
 
-test("記事を待つ間は帯の操作を出さず、タグが後から届くときは記事を先に出して帯はタグを待つ", async () => {
+test("記事を待つ間は絞り込みバーの操作を出さず、タグが後から届くときは記事を先に出し、絞り込みバーはタグを待つ", async () => {
   const base = createServer().routes;
 
   const waiting = renderApp({
@@ -360,7 +360,7 @@ test("記事もタグも読み込めなかったら、記事の知らせだけ�
   await screen.findByRole("button", { name: "海" });
 });
 
-test("最後の下書きを非公開として保存すると、棚が閉じる", async () => {
+test("最後の下書きを非公開として保存すると、下書きの一覧が消える", async () => {
   const user = userEvent.setup();
 
   renderApp({ path: "/articles", routes: createServer().routes });
@@ -434,7 +434,7 @@ test("記事が0件でタグだけを読み込めないときは、知らせだ�
   expectNoBand();
 });
 
-test("記事が0件でも URL で絞り込んでいるときは帯を残し、解除すると帯を隠す", async () => {
+test("記事が0件でも URL で絞り込んでいるときは絞り込みバーを残し、解除すると隠す", async () => {
   const user = userEvent.setup();
 
   renderApp({

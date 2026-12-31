@@ -12,15 +12,15 @@ import type { MessageKey } from "@/i18n/use-translate";
 type NavigationLink = Pick<NavLinkProps, "icon"> & {
   /** 行き先の画面の route のパス。 */
   readonly to: string;
-  /** リンクの文言の訳のキー。 */
+  /** リンクの文言の翻訳キー。 */
   readonly label: MessageKey;
 };
 
-/** 管理画面のナビのリンクのまとまり。 */
+/** 管理画面のナビのリンクのグループ。 */
 type NavigationGroup = {
-  /** 見出しの訳のキー。 */
+  /** 見出しの翻訳キー。 */
   readonly heading: MessageKey | undefined;
-  /** まとまりのリンクの定義。 */
+  /** グループのリンクの定義。 */
   readonly items: readonly NavigationLink[];
 };
 

@@ -39,7 +39,7 @@ export type EditImageDialogProps = {
   onClose: () => void;
 };
 
-/** 画像のタイトル・説明・alt の入力と保存と、閉じる前と離れる前の確かめを持つ。 */
+/** 画像のタイトル・説明・alt の入力と保存と、閉じる前と離れる前の確認を持つ。 */
 export const useEditImage = ({ image, onClose }: EditImageDialogProps) => {
   const t = useTranslate();
   const toast = useToast();
@@ -155,5 +155,5 @@ export const useEditImage = ({ image, onClose }: EditImageDialogProps) => {
   };
 };
 
-/** 画像のタイトル・説明・alt のフォームと、閉じる前と離れる前の確かめの状態と操作。 */
+/** 画像のタイトル・説明・alt のフォームと、閉じる前と離れる前の確認の状態と操作。 */
 export type ImageEditor = ReturnType<typeof useEditImage>;

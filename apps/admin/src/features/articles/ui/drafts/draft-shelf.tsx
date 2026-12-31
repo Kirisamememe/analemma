@@ -22,7 +22,7 @@ type Props = {
   children: ReactNode;
 };
 
-/** 書きかけの記事を、ほかの記事より上にまとめて見せる棚。 */
+/** 書きかけの記事を、ほかの記事より上にまとめて見せる、下書きの一覧。 */
 export const DraftShelf = ({ count, children }: Props): ReactNode => {
   const t = useTranslate();
   const id = useId();

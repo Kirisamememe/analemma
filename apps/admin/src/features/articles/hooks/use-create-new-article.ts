@@ -14,7 +14,7 @@ type Options = {
   readonly onCreated: (id: string) => void;
 };
 
-/** 初期値で新規の下書きを作り、編集の画面を開いて、下書きの棚を取り直す。 */
+/** 初期値で新規の下書きを作り、編集の画面を開いて、下書きの一覧を取り直す。 */
 export const useCreateNewArticle = ({ onCreated }: Options) => {
   const t = useTranslate();
   const toast = useToast();

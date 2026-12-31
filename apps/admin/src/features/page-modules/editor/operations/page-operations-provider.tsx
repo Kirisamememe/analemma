@@ -27,7 +27,7 @@ type Props = Pick<PageDeletionOptions, "screen" | "onDeleted"> & {
   children: ReactNode;
 };
 
-/** 公開・削除・リセットの進み具合と確かめの Dialog を、編集の画面を開いている間持つ。 */
+/** 公開・削除の送信状態と、公開・削除・リセットの確認の Dialog を、編集の画面を開いている間保持する。 */
 export const PageOperationsProvider = ({
   page,
   screen,

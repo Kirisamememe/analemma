@@ -37,9 +37,9 @@ export type ContentFieldsProps = {
   inGroup?: boolean;
 };
 
-/** 入力欄を描くのに要る、項目の定義と文言。 */
+/** 入力欄のレンダリングに要る、項目の定義と文言。 */
 type InputOptions = {
-  /** 誤りを購読する項目の場所。 */
+  /** エラーを購読する項目の場所。 */
   readonly name: string;
   /** 項目の定義。 */
   readonly definition: Exclude<
@@ -246,5 +246,5 @@ const ContentFieldsContent = ({
   });
 };
 
-/** 定義の順に、中身の各項目を描く。 */
-export const ContentFields = memo(ContentFieldsContent); // repeat の要素を動かしても、中の repeat の要素まで描き直さない
+/** 定義の順に、中身の各項目をレンダリングする。 */
+export const ContentFields = memo(ContentFieldsContent); // repeat の要素を動かしても、中の repeat を再レンダリングしない

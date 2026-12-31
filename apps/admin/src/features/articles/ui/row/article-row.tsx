@@ -26,7 +26,7 @@ type Props = {
   datetime: string | null;
   /** 固定タグの ID の集合。 */
   pinnedTagIds: ReadonlySet<string>;
-  /** 公開状態の変更を送っているか。 */
+  /** 公開状態の変更のリクエストを送信中か。 */
   isPending: boolean;
   /** 公開と非公開を切り替える関数。 */
   onTogglePublication: () => void;

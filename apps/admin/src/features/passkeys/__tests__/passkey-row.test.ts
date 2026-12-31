@@ -32,7 +32,7 @@ describe("PasskeyRow", () => {
     expect(within(yubikey!).queryByText("Synced")).toBeNull();
   });
 
-  test("言語を切り替えると、登録と最後に使った日時を、その言語の書き方で出し直す", async () => {
+  test("言語を切り替えると、登録と最後に使った日時を、その言語の書式で出し直す", async () => {
     const server = createPasskeyRoutes([{ name: "MacBook", backedUp: true }]);
 
     const { i18n } = renderApp({

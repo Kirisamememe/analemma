@@ -221,7 +221,7 @@ test("記事だけを読み込めなければ、選んだタグの名前を残�
   ).toBeDefined();
 });
 
-test("必須の項目を選ばずに保存すると誤りを出し、一覧を選ぶと消す", async () => {
+test("必須の項目を選ばずに保存するとエラーを出し、一覧を選ぶと消す", async () => {
   edit({ pinned: [NOTE.id] });
 
   await screen.findByRole("button", { name: "記事の一覧を選ぶ（記事）" });

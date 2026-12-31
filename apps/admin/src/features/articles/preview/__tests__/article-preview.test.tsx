@@ -55,7 +55,7 @@ const setUp = async (
   return { calls: app.calls, preview: within(container) };
 };
 
-test("日時を、言語の書き方で出す", async () => {
+test("日時を、表示言語の書式で出す", async () => {
   await setUp();
 
   expect(screen.getByText(/2026年12月8日/v).getAttribute("datetime")).toBe(

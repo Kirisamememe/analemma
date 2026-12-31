@@ -9,7 +9,7 @@ import {
   headingChoiceValue,
 } from "../format-tools";
 
-/** 呼ばれた操作を、名前と引数で書き留める作り物のエディタ。 */
+/** 呼ばれた操作の名前と引数を記録する、fake のエディタ。 */
 const recordCommands = () => {
   const calls: unknown[][] = [];
 
@@ -55,7 +55,7 @@ describe("applyFormatTool", () => {
     expect(callsOf("code")).toEqual([["toggleFormat", "code"]]);
   });
 
-  test("引用と3種類の箇条書きは、選んだ行をその形にするか外す", () => {
+  test("引用と3つの箇条書き(番号なし・番号付き・タスク)は、選んだ行に書式を付けるか外す", () => {
     expect(callsOf("quote")).toEqual([["toggleQuote"]]);
     expect(callsOf("bullet")).toEqual([["toggleList", "bullet"]]);
     expect(callsOf("ordered")).toEqual([["toggleList", "ordered"]]);
@@ -72,7 +72,7 @@ describe("applyFormatTool", () => {
 });
 
 describe("applyHeadingChoice", () => {
-  test("段落と6段の見出しから選んだものに、選んだ行を変える", () => {
+  test("選んだ行を、段落か見出し1〜6のうち選んだものに変える", () => {
     const { editor, calls } = recordCommands();
 
     for (const choice of HEADING_CHOICES) {

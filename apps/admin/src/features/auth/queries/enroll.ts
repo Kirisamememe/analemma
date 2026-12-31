@@ -20,7 +20,7 @@ export type EnrollInput = {
 
 /** 登録用 URL からの登録の結果。 */
 export type EnrollResult = {
-  /** 結果の種類。 */
+  /** どの結果か。 */
   readonly _tag:
     | "Enrolled"
     | "Cancelled"

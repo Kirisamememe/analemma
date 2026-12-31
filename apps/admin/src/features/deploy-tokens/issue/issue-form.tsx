@@ -9,17 +9,17 @@ import { createFieldGuide } from "@/components/forms/logic/field-guide";
 import { checkDeployTokenName } from "@/features/deploy-tokens/issue/logic/check-deploy-token-name";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
-/** 名前を入れて発行を送るフォームに渡す値。 */
+/** 名前を入れて発行のリクエストを送るフォームに渡す値。 */
 type Props = {
-  /** 発行を送っているか。 */
+  /** 発行のリクエストを送信中か。 */
   isPending: boolean;
-  /** 名前を受け取り、発行を送る関数。 */
+  /** 名前を受け取り、発行のリクエストを送る関数。 */
   onIssue: (name: string) => void;
   /** Dialog を閉じる関数。 */
   onClose: () => void;
 };
 
-/** トークンの名前を入れて、発行を送るフォーム。 */
+/** トークンの名前を入れて、発行のリクエストを送るフォーム。 */
 export const IssueForm = ({
   isPending,
   onIssue,

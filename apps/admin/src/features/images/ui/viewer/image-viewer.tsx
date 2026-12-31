@@ -37,7 +37,7 @@ export type PendingImage = {
   alt: string;
 };
 
-/** 画像を見る画面に渡す値。 */
+/** 画像ビューアに渡す値。 */
 type Props = {
   /** 表示している画像の ID。 */
   imageId?: string;
@@ -45,7 +45,7 @@ type Props = {
   pending?: PendingImage | undefined;
   /** 画像や情報の取得を待つ間の案内。 */
   waiting?: string | undefined;
-  /** 画像を送った向き。 */
+  /** 前後どちらの画像に移ったか。 */
   direction?: "previous" | "next" | undefined;
   /** 画像を切り替えられるときに呼ぶ関数。 */
   onSettled?: ((id: string) => void) | undefined;

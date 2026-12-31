@@ -14,17 +14,17 @@ type Props = {
   choices: readonly CollectionChoice[];
   /** 選んであるタグの ID。 */
   value: string | null;
-  /** 開いた面の名前(読み上げ)。 */
+  /** Popover のアクセシブルな名前。 */
   label: string;
-  /** 面を欄の幅に合わせるか、右の端のボタンにそろえるか。 */
+  /** Popover を欄の幅に合わせるか、右端のボタンにそろえるか。 */
   surface: "field" | "end";
-  /** 面を開くボタン。 */
+  /** Popover を開くボタン。 */
   trigger: ReactNode;
   /** 選んだタグの ID を受け取る関数。 */
   onPick: (id: string) => void;
 };
 
-/** 公開サイトに渡す記事の一覧を、固定タグの名前と件数から選ぶ面。 */
+/** 公開サイトに渡す記事の一覧を、固定タグの名前と件数から選ぶ Popover。 */
 export const CollectionPicker = ({
   choices,
   value,

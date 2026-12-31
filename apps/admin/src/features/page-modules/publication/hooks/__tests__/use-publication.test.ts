@@ -78,7 +78,7 @@ test("公開に失敗したら、状態を変えずに知らせ、もう一度�
   expect(await info.findByText("公開中")).toBeDefined();
 });
 
-test("公開を送っている間に保存しても、公開の応答を待ってから送り、公開中のままにする", async () => {
+test("公開のリクエストを送信している間に保存しても、公開の応答を待ってから送り、公開中のままにする", async () => {
   const { server, title, info } = await setup();
   const publish = server.routes["admin/pageModules/publish"];
   const held = Promise.withResolvers<undefined>();

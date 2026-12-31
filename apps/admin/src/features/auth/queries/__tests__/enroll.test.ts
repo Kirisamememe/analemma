@@ -42,7 +42,7 @@ const registering = (
 
 const answering = registering({ _tag: "Answered", credential: CREDENTIAL });
 
-/** 作り物の server の、登録の2つの procedure の応答。 */
+/** fake の server が返す、登録の2つの procedure の応答。 */
 type EnrollmentReplies = {
   /** options の応答。 */
   readonly options?: FakeReply<"auth/enrollment/options">;
@@ -87,7 +87,7 @@ describe("enroll", () => {
     ]);
   });
 
-  test("使えない登録用 URL なら、認証器に尋ねずに知らせる", async () => {
+  test("使えない登録用 URL なら、認証器を呼び出さずに知らせる", async () => {
     const server = serverReplying({
       options: { error: "INVALID_ENROLLMENT" },
     });
@@ -136,7 +136,7 @@ describe("enroll", () => {
     },
   );
 
-  test("origin を断られたら(設定の誤り)、想定外の失敗として throw する", () => {
+  test("server が origin を断ったら(設定の誤り)、想定外の失敗として throw する", () => {
     const server = serverReplying({
       options: { error: "FORBIDDEN" },
     });

@@ -20,7 +20,7 @@ type Props = {
   notice?: ReactNode;
 };
 
-/** 今編集している記事を、読む形で出すプレビューの中身。 */
+/** 今編集している記事を、読者が読むときの体裁で出すプレビューの中身。 */
 export const ArticlePreview = ({
   content: { slug, summary, datetime, coverImageId, body },
   tags,

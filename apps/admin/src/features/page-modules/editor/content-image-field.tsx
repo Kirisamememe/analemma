@@ -11,11 +11,11 @@ type Props = Omit<
   ComponentProps<typeof ImageField>,
   "changedLabel" | "error" | "isDisabled"
 > & {
-  /** 誤りを購読する項目の場所。 */
+  /** エラーを購読する項目の場所。 */
   name: string;
 };
 
-/** ページモジュールで画像を1枚選ぶ項目に、server が返した誤りを添える。 */
+/** ページモジュールで画像を1枚選ぶ項目に、server が返したエラーを添える。 */
 export const ContentImageField = ({
   name,
   label,

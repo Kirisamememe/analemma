@@ -20,13 +20,13 @@ type Props = {
   isCovered?: boolean;
   /** 欄の開け閉めを知らせる関数。 */
   onOpenChange: (isOpen: boolean) => void;
-  /** 項目を並べる要素の ref。 */
+  /** 入力欄を並べる要素の ref。 */
   contentRef?: Ref<HTMLDivElement>;
-  /** 記事情報の項目。 */
+  /** 記事情報の入力欄。 */
   children?: ReactNode;
 };
 
-/** 広い幅では本文の右に並べ、狭い幅では画面の終わりの端からシートで出す、記事情報の欄。 */
+/** 広い幅では本文の右に並べ、狭い幅では画面の右端からシートで出す、記事情報の欄。 */
 export const ArticleInfoPanel = ({
   label,
   closeLabel,

@@ -9,7 +9,7 @@ import { useApiMutation } from "@/api/server-state/server-state";
 import { deleteImage } from "@/features/images/queries/delete-image";
 import { useTranslate } from "@/i18n/use-translate";
 
-/** 削除する画像と、確かめに見せる名前。 */
+/** 削除する画像と、確認の Dialog に見せる名前。 */
 type DeleteTarget = {
   /** 削除する画像の ID。 */
   readonly id: string;
@@ -81,15 +81,15 @@ export const useDeleteImage = ({
   });
 
   return {
-    /** 確かめを開いているか。 */
+    /** 確認の Dialog を開いているか。 */
     isConfirming: dialog.isOpen,
-    /** ほかの画面で送ったものを含め、この画像の削除を送っているか。 */
+    /** ほかの画面で送ったものを含め、この画像の削除のリクエストを送信中か。 */
     isDeleting,
-    /** この確かめから送った削除を待っているか。 */
+    /** この確認の Dialog から送った削除を待っているか。 */
     isPending: deleting.isPending,
     /** 送った画像がもう無かったか。 */
     isGone: deleting.data?._tag === "Failed",
-    /** 確かめを開く。 */
+    /** 確認の Dialog を開く。 */
     confirm: (): void => {
       if (isDisabled || isDeleting) return;
 
@@ -103,7 +103,7 @@ export const useDeleteImage = ({
       toast.close(failureToastId);
       deleting.mutate({ id, name });
     },
-    /** 確かめを閉じる。 */
+    /** 確認の Dialog を閉じる。 */
     cancel: (): void => {
       toast.close(failureToastId);
       dialog.close();

@@ -2,15 +2,15 @@ import type { ReactNode } from "react";
 
 import { merge } from "@analemma/ui/merge";
 
-/** 操作の段に渡す値。 */
+/** 書式のツールバーに渡す値。 */
 type Props = {
-  /** 段の名前。 */
+  /** ツールバーの名前。 */
   label: string;
   /** 本文の書式の操作。 */
   children: ReactNode;
 };
 
-/** 書式の操作を、本文と同じ幅で本文の中央にそろえて置く段。 */
+/** 書式の操作を、本文と同じ幅で本文の中央にそろえて置くツールバー。 */
 export const ArticleEditorToolbar = ({ label, children }: Props): ReactNode => (
   <fieldset
     aria-label={label}

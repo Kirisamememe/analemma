@@ -30,9 +30,9 @@ const DELETE: Readonly<Record<DeleteFailure, MessageKey>> = {
   NotFound: "passkeys.notFound",
 };
 
-/** パスキーの追加の失敗を、失敗の Toast の文言の訳のキーにする。 */
+/** パスキーの追加に失敗した理由を、Toast に出す文言の翻訳キーにする。 */
 export const toAddFailure = (outcome: AddFailure): MessageKey => ADD[outcome];
 
-/** パスキーの削除の失敗を、失敗の Toast の文言の訳のキーにする。 */
+/** パスキーの削除に失敗した理由を、Toast に出す文言の翻訳キーにする。 */
 export const toDeleteFailure = (outcome: DeleteFailure): MessageKey =>
   DELETE[outcome];

@@ -9,7 +9,7 @@ type Props = {
   label: string;
   /** 先頭に出す知らせ。 */
   notice?: ReactNode;
-  /** slug と概要の帯。 */
+  /** slug と概要を確かめる欄。 */
   details: ReactNode;
   /** 日時とタグの行。 */
   meta: ReactNode;
@@ -19,7 +19,7 @@ type Props = {
   children: ReactNode;
 };
 
-/** 記事を読む幅で、帯・日時とタグ・カバー・本文の順に縦に並べる。 */
+/** 記事を読む幅で、slug と概要の欄・日時とタグ・カバー・本文の順に縦に並べる。 */
 export const ArticlePreviewLayout = ({
   label,
   notice,

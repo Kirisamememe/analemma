@@ -74,7 +74,7 @@ describe("collectRepeatChanges", () => {
     ]);
   });
 
-  test("文字を入力していない要素の見分けは、空にする", () => {
+  test("文字を入力していない要素では、見分けるための文字列を空にする", () => {
     expect(changesTo({ a: "A", b: "B", c: "C", d: "" }).items).toEqual([
       ["Added", 4, undefined, ""],
     ]);

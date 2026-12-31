@@ -70,7 +70,7 @@ test.each<[Parameters<typeof refusedSaveErrors>[0], RefusedSave]>([
     },
   ],
 ])(
-  "断られた保存の %o を、欄の知らせと失敗の Toast の文にする",
+  "server が断った保存の結果 %o を、入力欄のエラーメッセージと失敗の Toast の文にする",
   (result, errors) => {
     expect(refusedSaveErrors(result, t)).toEqual(errors);
   },

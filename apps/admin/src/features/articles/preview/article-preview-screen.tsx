@@ -36,11 +36,11 @@ type Props = {
   status: ReactNode;
   /** 今編集している内容を読む関数。 */
   read: () => ArticleContent;
-  /** 記事に付いているタグの入れ物。 */
+  /** 記事に付いているタグの store。 */
   tags: ValueStore<AttachedTag[]>;
-  /** 書きかけを持つ、編集の作業。 */
+  /** 書きかけを持つ `ArticleSession`。 */
   session: ArticleSession;
-  /** 記事情報の欄に出す誤り。 */
+  /** 記事情報の欄に出すエラー。 */
   problems: ServerErrorStore;
   /** 記事情報の日時の入力の途中かどうか。 */
   uncommittedInputs: UncommittedInputStore;
@@ -48,7 +48,7 @@ type Props = {
   onFix: () => void;
 };
 
-/** 開いたときの書きかけを、編集の画面と同じ枠の中で読む形で出し、公開か更新をする画面。 */
+/** 開いたときの書きかけを、編集の画面と同じ枠の中に、読者が読むときの体裁で出し、公開か更新をする画面。 */
 export const ArticlePreviewScreen = ({
   article,
   preview,
@@ -76,7 +76,7 @@ export const ArticlePreviewScreen = ({
 
       problems.replace(
         datetime === undefined || uncommittedInputs.has("datetime")
-          ? others // 入力の途中の日時は、欄が自分で誤りを出す
+          ? others // 入力の途中の日時は、欄が自分でエラーを出す
           : { ...others, datetime },
       );
     }

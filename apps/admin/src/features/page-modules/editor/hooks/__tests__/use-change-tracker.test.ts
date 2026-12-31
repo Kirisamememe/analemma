@@ -130,7 +130,7 @@ test("作成の画面では、入力しても、repeat の要素を足しても�
   expect(canSave()).toBe(true);
 });
 
-test("数になる前の入力だけでも、保存を押せる", async () => {
+test("数値として確定していない入力(「-」だけなど)しか無くても、保存を押せる", async () => {
   await edit();
 
   const since = screen.getByRole("textbox", { name: "年" });

@@ -68,9 +68,9 @@ export const usePublication = (
   };
 
   return {
-    /** 非公開にする確かめを開いているか。 */
+    /** 非公開にする前の確認の Dialog を開いているか。 */
     isConfirming: dialog.isOpen,
-    /** 切り替えを送っているか。 */
+    /** 切り替えのリクエストを送信中か。 */
     isPending: publication.isPending,
     /** 公開と非公開を切り替える。 */
     toggle: (): void => {
@@ -83,7 +83,7 @@ export const usePublication = (
     unpublish: (): void => {
       if (dialog.isOpen) send(false);
     },
-    /** 確かめを閉じる。 */
+    /** 確認の Dialog を閉じる。 */
     cancel: (): void => {
       toast.close(failureToastId);
       dialog.close();

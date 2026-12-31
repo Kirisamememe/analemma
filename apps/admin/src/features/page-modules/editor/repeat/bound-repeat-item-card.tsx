@@ -7,13 +7,13 @@ import {
 
 import { useServerError } from "@/components/forms";
 
-/** 誤りを購読する repeat の要素の枠に渡す値。 */
+/** エラーを購読する repeat の要素の枠に渡す値。 */
 type Props = Omit<RepeatItemCardProps, "error"> & {
-  /** 誤りを購読する要素の場所。 */
+  /** エラーを購読する要素の場所。 */
   name: string;
 };
 
-/** 自分の場所の誤りだけを購読して、repeat の要素の枠を描く。 */
+/** 自分の場所のエラーだけを購読して、repeat の要素の枠をレンダリングする。 */
 export const BoundRepeatItemCard = ({
   name,
   label,

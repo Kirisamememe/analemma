@@ -28,6 +28,6 @@ export const saveDraft = async (
       ? { _tag: "Saved", updatedAt: result.data.updatedAt }
       : { _tag: FAILED_CODES[result.code] };
   } catch {
-    return { _tag: "Failed" }; // セッション切れでもログインの画面に移さず、書きかけを画面に残す
+    return { _tag: "Failed" }; // セッション切れでもログイン画面に移さず、書きかけを画面に残す
   }
 };

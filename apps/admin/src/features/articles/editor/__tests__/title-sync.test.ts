@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { type HeadingSource, createTitleSync } from "../title-sync";
 
-/** 本文のエディタと同じく、H1 を書くと前後の空白を落とし、変更をその場で知らせる作り物。 */
+/** 本文のエディタと同じく、H1 を書くと前後の空白を落とし、変更をその場で知らせる、fake のエディタ。 */
 const createEditor = (initial: string | null) => {
   const state = { heading: initial, onChange: () => {} };
 

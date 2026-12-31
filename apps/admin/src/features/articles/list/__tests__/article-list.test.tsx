@@ -221,7 +221,7 @@ describe("ArticleList", () => {
     ).toBe("/articles/書きかけの案");
   });
 
-  test("行には、固定タグと普通のタグを分けて出し、固定タグが無ければそう出す", async () => {
+  test("行には、固定タグと普通のタグを分けて出し、固定タグが無ければ「固定タグなし」と出す", async () => {
     render(<StaticList />, await setUp(createServer().routes));
 
     expect(hasText("冬至の夜", "手記")).toBe(true);
@@ -230,7 +230,7 @@ describe("ArticleList", () => {
     expect(hasText("書きかけの案", "固定タグなし")).toBe(true);
   });
 
-  test("記事がまだ1件も無いときは、そう出し、すべての記事を出す操作は出さない", async () => {
+  test("記事がまだ1件も無いときは、「記事はまだありません」と出し、すべての記事を出す操作は出さない", async () => {
     render(<StaticList articles={[]} />, await setUp(createServer().routes));
 
     expect(screen.getByText("記事はまだありません")).toBeDefined();

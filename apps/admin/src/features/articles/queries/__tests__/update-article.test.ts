@@ -56,7 +56,7 @@ describe("公開中・非公開の記事の書き換え", () => {
     expect(result).toEqual({ _tag: "Saved", updatedAt: saved.updatedAt });
   });
 
-  test("slug・タイトル・日時が足りないか書式に合わなければ、server に送らずに、その項目を返す", async () => {
+  test("slug・タイトル・日時が足りないか書式に合わなければ、server に送らずに、その欄の名前を返す", async () => {
     const { api, base, updates } = await setUp();
 
     expect(
@@ -71,7 +71,7 @@ describe("公開中・非公開の記事の書き換え", () => {
     expect(updates()).toEqual([]);
   });
 
-  test("server が足りない項目を返したら、その項目を返す", async () => {
+  test("server が足りない欄の名前を返したら、その名前を返す", async () => {
     const routes = createRoutes();
 
     const { api, base } = await setUp({
@@ -88,7 +88,7 @@ describe("公開中・非公開の記事の書き換え", () => {
     });
   });
 
-  test("slug がほかの公開中・非公開の記事と重なっていたら書き換えず、SlugTaken を返す", async () => {
+  test("slug がほかの公開中・非公開の記事と重複していたら書き換えず、SlugTaken を返す", async () => {
     const { api, base, other } = await setUp();
 
     expect(
@@ -118,7 +118,7 @@ describe("公開中・非公開の記事の書き換え", () => {
     expect(await api.admin.articles.get({ id: base.id })).toEqual(written);
   });
 
-  test("server の誤りは、そのまま投げる", async () => {
+  test("server のエラーは、そのまま throw する", async () => {
     const routes = createRoutes();
 
     const { api, base } = await setUp({

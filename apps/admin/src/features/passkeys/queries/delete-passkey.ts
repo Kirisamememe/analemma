@@ -6,7 +6,7 @@ import {
 
 /** パスキーを削除した結果。 */
 export type DeletePasskeyResult = {
-  /** 結果の種類。 */
+  /** どの結果か。 */
   readonly _tag:
     | "Deleted"
     | "Cancelled"

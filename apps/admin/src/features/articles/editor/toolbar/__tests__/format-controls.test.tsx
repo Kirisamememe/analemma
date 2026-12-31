@@ -14,7 +14,7 @@ import { SAMPLE_IMAGES } from "@/testing/sample-images";
 
 afterEach(cleanup);
 
-/** 値を書き換えて知らせる、作り物の入れ物。 */
+/** 値を書き換えて知らせる、fake の store。 */
 const createFlag = () => {
   let value = false;
   const listeners = new Set<() => void>();
@@ -40,7 +40,7 @@ const createFlag = () => {
   };
 };
 
-/** 頼まれた操作を書き留める、作り物の付け外しの操作。 */
+/** 頼まれた操作を記録する、fake の `BodyMount`。 */
 const setUp = (initialSelection = "") => {
   let selection = initialSelection;
   const calls: unknown[][] = [];

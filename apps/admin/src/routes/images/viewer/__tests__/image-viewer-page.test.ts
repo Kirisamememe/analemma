@@ -37,7 +37,7 @@ const heading = async (name: string) =>
   screen.findByRole("heading", { level: 1, name });
 
 describe("ImageViewerPage", () => {
-  test("画像の URL を直接開くと、セッション確認の応答を待たずに画像を見る画面を描く", async () => {
+  test("画像の URL を直接開くと、セッション確認の応答を待たずに画像のビューアを表示する", async () => {
     const server = createImageRoutes(IMAGES);
     const session = Promise.withResolvers<FakeReply<"admin/session/get">>();
 

@@ -16,12 +16,12 @@ import {
   updateImagePage,
 } from "@/queries/images-query";
 
-/** 画像を変えた応答を、画像を見る画面と一覧のキャッシュに当てる関数を返す。 */
+/** 画像の変更の応答を、画像ビューアと一覧のキャッシュに反映する関数を返す。 */
 export const useImageCache = () => {
   const { refresh, update, updatePages } = useApiCache();
 
   return {
-    /** 書き換えか公開状態の変更の応答のうち、その操作が変えた欄を、詳細と一覧に当てる。 */
+    /** 書き換えか公開状態の変更の応答のうち、その操作が変えた欄を、詳細と一覧に反映する。 */
     applyChange: async (
       result: AdminImage,
       kind: "text" | "publication",

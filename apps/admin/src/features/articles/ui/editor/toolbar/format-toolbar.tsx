@@ -11,13 +11,13 @@ export type FormatToolGroup = {
   readonly tools: ReactNode;
 };
 
-/** 書式のボタンを並べる段に渡す値。 */
+/** 書式のツールバーに渡す値。 */
 type Props = {
   /** 並べるまとまり。 */
   groups: readonly FormatToolGroup[];
 };
 
-/** 書式のボタンを、まとまりごとに縦の線で区切り、段の幅いっぱいに1行で並べる。 */
+/** 書式のボタンを、まとまりごとに縦の線で区切り、ツールバーの幅いっぱいに1行で並べる。 */
 export const FormatToolbar = ({ groups }: Props): ReactNode => (
   <HStack className="w-max min-w-full" gap={0} justify="between" wrap={false}>
     {groups.map(({ key, tools }, index) => (

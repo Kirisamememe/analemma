@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/page-header/ui/page-header";
 import { PageContainer } from "@/components/shell/ui/page-container";
 import { TagManager } from "@/features/tags/tag-manager";
 
-/** タグの名前を整える画面。 */
+/** タグの追加・名前の変更・固定・並べ替え・削除をする画面。 */
 export const TagsPage = (): ReactNode => {
   const { t } = useTranslation();
 

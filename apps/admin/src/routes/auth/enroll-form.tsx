@@ -15,11 +15,11 @@ import { useLocale, useTranslate } from "@/i18n/use-translate";
 import { RouteLink } from "@/routes/navigation/route-link";
 
 type Props = {
-  /** 登録を送っている最中か。 */
+  /** 登録のリクエストを送信中か。 */
   isPending: boolean;
   /** 今の token で送った登録の結果(まだ送っていなければ無し)。 */
   outcome: Awaited<ReturnType<typeof enroll>>["_tag"] | undefined;
-  /** パスキーの名前を受け取って、登録を送る関数。 */
+  /** パスキーの名前を受け取って、登録のリクエストを送る関数。 */
   onSubmit: (name: string) => void;
 };
 

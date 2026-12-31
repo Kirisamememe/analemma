@@ -11,7 +11,7 @@ import {
   toArticleFields,
 } from "@/features/articles/logic/article-content";
 
-/** 開いた記事の、記事情報のフォームと、付け外しの操作に渡す欄と、欄に出す誤りと、入力の途中かどうかを作る。 */
+/** 開いた記事の、記事情報のフォームと、`BodyMount` に渡す欄と、欄に出すエラーと、入力の途中かどうかを作る。 */
 export const useInfoForm = (article: ArticleContent) => {
   const [defaultValues] = useState(() => toArticleFields(article));
   const form = useAppForm({ defaultValues });
@@ -27,7 +27,7 @@ export const useInfoForm = (article: ArticleContent) => {
         : values;
     },
     writeTitle: (next) => {
-      problems.clearFor("title"); // 欄を閉じている間に本文で直しても、誤りを消す
+      problems.clearFor("title"); // 欄を閉じている間に本文で直しても、エラーを消す
       form.setFieldValue("title", next);
     },
   }));

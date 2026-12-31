@@ -20,7 +20,7 @@ import {
 } from "@/queries/article-list-keys";
 import { trackLeavingSave } from "@/queries/leaving-saves";
 
-/** 編集の作業を作るときに渡す値。 */
+/** `ArticleSession` を作るときに渡す値。 */
 type SessionOptions = {
   /** 再開した書きかけを、ブラウザに残した日時。 */
   readonly restoredAt: string | null;
@@ -30,7 +30,7 @@ type SessionOptions = {
   readonly onStale: () => void;
 };
 
-/** 開いた記事の書きかけを保存する、編集の作業を1つ作る。 */
+/** 開いた記事の書きかけを保存する `ArticleSession` を1つ作る。 */
 export const useArticleSession = (
   article: ArticleDetail,
   { restoredAt, backupSavedAt, onStale }: SessionOptions,
@@ -79,7 +79,7 @@ export const useArticleSession = (
         void refresh(ALL_ARTICLES_KEY, "active"); // 保存を待つ間に一覧へ戻ったときも、書き換える前の下書きを出さない
       },
       onDraftSaved: () => {
-        void refresh(ALL_ARTICLES_KEY); // 一覧へ戻った後に保存し終えても、下書きの棚を合わせる
+        void refresh(ALL_ARTICLES_KEY); // 一覧へ戻った後に保存し終えても、下書きの一覧を合わせる
       },
       onRelease: (saving) => {
         void trackLeavingSave(api, saving);

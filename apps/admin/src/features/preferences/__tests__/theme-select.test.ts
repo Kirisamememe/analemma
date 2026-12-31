@@ -52,7 +52,7 @@ describe("配色の選択", () => {
     ).toBeDefined();
   });
 
-  test("最初の描画の前に当てた配色を、今の配色として出す", async () => {
+  test("最初の描画の前に適用した配色を、今の配色として出す", async () => {
     document.documentElement.dataset["theme"] = "light";
 
     const sidebar = await renderSecurityPage();
@@ -87,7 +87,7 @@ describe("配色の選択", () => {
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("light");
   });
 
-  test("引き出したナビで選んだ配色を、広い画面のナビにも出す", async () => {
+  test("drawer のナビで選んだ配色を、広い画面のナビにも出す", async () => {
     const sidebar = await renderSecurityPage();
 
     const banner = within(screen.getByRole("banner"));

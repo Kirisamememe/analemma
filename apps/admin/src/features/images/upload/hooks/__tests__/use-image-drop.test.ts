@@ -5,7 +5,7 @@ import { useImageDrop } from "@/features/images/upload/hooks/use-image-drop";
 
 afterEach(cleanup);
 
-test("子要素に重ね直しても画像を落とせることを示し、画面を出ると消す", () => {
+test("ドラッグしたまま子要素の上に移っても、画像をドロップできることを示し、画面を出ると消す", () => {
   const receive = mock<(files: readonly File[]) => void>();
 
   const { result } = renderHook(() =>
@@ -27,7 +27,7 @@ test("子要素に重ね直しても画像を落とせることを示し、画�
   child.remove();
 });
 
-test("落とした画像をまとめて渡し、続けて落とした画像もそのときの受け取り先に渡す", () => {
+test("ドロップした画像をまとめて渡し、続けてドロップした画像もそのときの受け取り先に渡す", () => {
   const first = mock<(files: readonly File[]) => void>();
   const next = mock<(files: readonly File[]) => void>();
 
@@ -63,7 +63,7 @@ test("落とした画像をまとめて渡し、続けて落とした画像も�
   expect(next).toHaveBeenCalledTimes(1);
 });
 
-test("テキストを移す操作はブラウザに任せる", () => {
+test("テキストのドラッグはブラウザに任せる", () => {
   const receive = mock<(files: readonly File[]) => void>();
 
   const { result } = renderHook(() =>
@@ -82,7 +82,7 @@ test("テキストを移す操作はブラウザに任せる", () => {
   expect(receive).not.toHaveBeenCalled();
 });
 
-test("画像をナビや Dialog の背景に落としても公開せず、ファイルへの移動も防ぐ", () => {
+test("画像をナビや Dialog の背景にドロップしても受け取らず、ファイルへの移動も防ぐ", () => {
   const main = document.createElement("main");
   const panel = document.createElement("section");
   const nav = document.createElement("nav");
@@ -122,7 +122,7 @@ test("画像をナビや Dialog の背景に落としても公開せず、ファ
   nav.remove();
 });
 
-test("重ねている間に受け取り先が Dialog から画面に替わっても、画面を出ると消す", () => {
+test("ドラッグ中に受け取り先が Dialog から画面に替わっても、画面を出ると消す", () => {
   const main = document.createElement("main");
   const panel = document.createElement("section");
   document.body.append(main, panel);
@@ -151,7 +151,7 @@ test("重ねている間に受け取り先が Dialog から画面に替わって
   main.remove();
 });
 
-test("重ねたまま受け取り先が画面から Dialog に替わったら、示す範囲も Dialog に替える", () => {
+test("ドラッグ中に受け取り先が画面から Dialog に替わったら、示す範囲も Dialog に替える", () => {
   const main = document.createElement("main");
   const panel = document.createElement("section");
   document.body.append(main, panel);

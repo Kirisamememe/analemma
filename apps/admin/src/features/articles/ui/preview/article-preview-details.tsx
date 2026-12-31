@@ -6,7 +6,7 @@ import { ArticlePreviewDetail } from "./article-preview-detail";
 
 import { useTranslate } from "@/i18n/use-translate";
 
-/** 記事のページに出ない情報の帯に渡す値。 */
+/** 記事のページに出ない情報の欄に渡す値。 */
 type Props = {
   /** slug(無ければ null)。 */
   slug: string | null;
@@ -14,7 +14,7 @@ type Props = {
   summary: string | null;
 };
 
-/** 記事のページには出ない、slug と概要を確かめる帯。 */
+/** 記事のページには出ない、slug と概要を確かめる欄。 */
 export const ArticlePreviewDetails = ({ slug, summary }: Props): ReactNode => {
   const t = useTranslate();
 

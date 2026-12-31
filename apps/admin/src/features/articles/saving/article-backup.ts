@@ -8,7 +8,7 @@ export const articleBackup = articleContent.extend(
 /** ブラウザに残した、記事の書きかけ。 */
 export type ArticleBackup = ReturnType<typeof articleBackup.parse>;
 
-/** 書きかけを残す、ブラウザの中の DB の表。 */
+/** 書きかけを残す、IndexedDB のテーブル。 */
 export const ARTICLE_BACKUPS = {
   name: "articleBackups",
   schema: articleBackup,

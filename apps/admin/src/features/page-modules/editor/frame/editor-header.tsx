@@ -26,11 +26,11 @@ type Props = {
   formId: string;
   /** 編集するページモジュールと種類。 */
   pageProps: PageModuleEditorProps;
-  /** 帯の保存の左に置く操作。 */
+  /** 上部のバーの保存ボタンの左に置く操作。 */
   actions?: ReactNode;
 };
 
-/** 入力中のタイトルを出す見出しと種類、帯に出す情報と保存の操作。 */
+/** 入力中のタイトルを出す見出しと種類、上部のバーに出す情報と保存の操作。 */
 export const EditorHeader = ({
   changes,
   review,

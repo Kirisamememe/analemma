@@ -17,7 +17,7 @@ const UNPUBLISH = {
   confirm: "pageModules.unpublish",
 } as const;
 
-/** 公開と非公開の確かめに渡す値。 */
+/** 公開と非公開の確認の Dialog に渡す値。 */
 type Props = {
   /** ページモジュールのタイトル。 */
   title: string;

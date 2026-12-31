@@ -10,7 +10,7 @@ type Props = {
   children: ReactNode;
 };
 
-/** 画像を送る間、見た目を保って画像の変更を止める操作。 */
+/** 前後の画像へ切り替えている間、見た目を保ったまま操作できなくする領域。 */
 export const ViewerActions = ({ disabled, children }: Props): ReactNode => (
   <Fieldset className="contents" inert={disabled}>
     {children}

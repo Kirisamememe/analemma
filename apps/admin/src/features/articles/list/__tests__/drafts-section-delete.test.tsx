@@ -96,8 +96,8 @@ const articleTitles = () =>
 const articleCalls = (calls: readonly string[]) =>
   calls.filter((path) => path.startsWith("admin/articles")).toSorted();
 
-describe("下書きの棚での削除", () => {
-  test("メニューから削除を選ぶと確かめ、削除で下書きを棚から外して知らせる", async () => {
+describe("下書きの一覧での削除", () => {
+  test("メニューから削除を選ぶと確かめ、削除で下書きを一覧から外して知らせる", async () => {
     const { calls, wrapper } = await setUp(createServer().routes);
 
     render(<Shelf />, { wrapper });
@@ -125,7 +125,7 @@ describe("下書きの棚での削除", () => {
     ]);
   });
 
-  test("1枚の削除を送っている間も、棚から外した後も、前と後ろに残るカードを再レンダリングしない", async () => {
+  test("1枚の削除を送っている間も、一覧から外した後も、前と後ろに残るカードを再レンダリングしない", async () => {
     using card = spyOn(items.DraftItem, "type");
     const { routes } = createServer();
     const sent = Promise.withResolvers<undefined>();
@@ -162,7 +162,7 @@ describe("下書きの棚での削除", () => {
     expect(rendered()).toBe(others);
   });
 
-  test("最後の下書きを削除すると、棚も確かめも閉じる", async () => {
+  test("最後の下書きを削除すると、下書きの一覧が消え、確認の Dialog も閉じる", async () => {
     const { routes } = createArticleRoutes({
       articles: [{ title: null, datetime: "2026-12-02T01:24:00Z" }],
     });

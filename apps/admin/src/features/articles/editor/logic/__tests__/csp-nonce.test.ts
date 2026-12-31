@@ -21,7 +21,7 @@ describe("CSP の nonce", () => {
     expect(cspNonceOf(document)).toBe("TCb+Ev0J2gx/Lu27MmDFOg==");
   });
 
-  test("meta が無ければ(開発のサーバーなど)、空の文字を返す", () => {
+  test("meta が無ければ(開発サーバーなど)、空文字列を返す", () => {
     expect(cspNonceOf(document)).toBe("");
   });
 });

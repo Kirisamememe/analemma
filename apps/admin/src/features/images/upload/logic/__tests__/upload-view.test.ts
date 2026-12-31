@@ -23,7 +23,7 @@ describe("送る画像の一覧の見せ方", () => {
     expect(retryAction({ status: "sending" })).toBe("none");
   });
 
-  test("変換中は進んでいる見せ方に、変換できなかった画像は失敗の見せ方にし、server の都合の失敗だけ送り直せること", () => {
+  test("変換中は進んでいる見せ方に、変換できなかった画像は失敗の見せ方にし、server 側の問題による失敗だけ送り直せること", () => {
     expect(
       (["converting", "unreadable", "interrupted"] as const).map((status) =>
         toProgressTone(status),
@@ -44,7 +44,7 @@ describe("送る画像の一覧の見せ方", () => {
 
 describe("ファイルの大きさ", () => {
   test("1 MB に満たなければ KB に切り上げ、ほかは MB を小数1桁までにすること", () => {
-    expect(formatFileSize("ja", 10)).toMatch(/^1 kB$/iv); // KB か kB かは ICU の版で変わる
+    expect(formatFileSize("ja", 10)).toMatch(/^1 kB$/iv); // KB か kB かは ICU のバージョンで変わる
     expect(formatFileSize("ja", 1536)).toMatch(/^2 kB$/iv);
     expect(formatFileSize("ja", 64 * 1024 * 1024)).toBe("64 MB");
     expect(formatFileSize("en", 4.25 * 1024 * 1024)).toBe("4.3 MB");

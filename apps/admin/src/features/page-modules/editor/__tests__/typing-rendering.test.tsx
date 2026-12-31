@@ -121,7 +121,7 @@ test("repeat の要素に文字を入力しても、ほかの入力欄とほか�
   expect(counts.get("一覧")).toBe(listed);
 });
 
-test("保存の始めと終わりには入力欄だけを1回ずつ、server の誤りが付いて消えるときはその場所だけを再レンダリングする", async () => {
+test("保存の始めと終わりには入力欄だけを1回ずつ、server のエラーが付いて消えるときはその場所だけを再レンダリングする", async () => {
   const counts = new Map<string, number>();
   const groupCounts = new Map<string, number>();
 

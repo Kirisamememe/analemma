@@ -10,7 +10,7 @@ type Props = {
   panel: ReactNode;
   /** フォームの欄。 */
   children: ReactNode;
-  /** 情報の欄の場所(狭い画面では描かれない)。 */
+  /** 情報の欄の場所(狭い画面では表示されない)。 */
   panelRef?: Ref<HTMLDivElement> | undefined;
   /** 箱の要素。 */
   ref?: Ref<HTMLDivElement> | undefined;

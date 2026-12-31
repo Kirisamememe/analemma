@@ -8,7 +8,7 @@ import { withAppProviders } from "@/testing/hook-wrappers";
 
 afterEach(cleanup);
 
-test("読み込み中の絵を、絵のファイルと同じ大きさで返す", async () => {
+test("読み込み中のプレースホルダー画像を、画像のファイルと同じ大きさで返す", async () => {
   const { result } = renderHook(() => useBodyImageStates(), {
     wrapper: withAppProviders(createTestApp({ path: "/", routes: {} })),
   });

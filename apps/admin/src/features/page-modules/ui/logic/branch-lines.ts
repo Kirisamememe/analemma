@@ -9,7 +9,7 @@ export type NestShape =
   | "elbowToItem"
   | "elbowToAdd";
 
-/** 線を引く一区間の、親と、枝をつなぐ先。 */
+/** 線を引く区間(子要素1つ分の範囲)の、親と、枝をつなぐ先。 */
 type BranchPlace = {
   /** 線を引く親のまとまり。 */
   readonly parent: "group" | "repeat";
@@ -21,7 +21,7 @@ type BranchPlace = {
   readonly isLast: boolean;
 };
 
-/** 一区間に引く線の形。 */
+/** 1つの区間に引く線の形。 */
 type BranchLines = {
   /** 上の区間との隙間を通す線。 */
   readonly gap: NestShape;
@@ -29,7 +29,7 @@ type BranchLines = {
   readonly beside: readonly NestShape[];
 };
 
-/** 一区間に引く線の形を、親と、枝をつなぐ先と、子の並びの中の位置から決める。 */
+/** 1つの区間に引く線の形を、親と、枝をつなぐ先と、子の並びの中の位置から決める。 */
 export const branchLines = ({
   parent,
   target,

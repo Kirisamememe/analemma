@@ -7,7 +7,7 @@ type ProgressTone = "neutral" | "info" | "success" | "danger";
 const KILOBYTE = 1024;
 const MEGABYTE = KILOBYTE * KILOBYTE;
 
-/** ファイルの大きさを、言語の書き方で KB か MB にする。 */
+/** ファイルの大きさを、表示言語の書式で KB か MB にする。 */
 export const formatFileSize = (locale: string, bytes: number): string =>
   bytes < MEGABYTE
     ? new Intl.NumberFormat(locale, {

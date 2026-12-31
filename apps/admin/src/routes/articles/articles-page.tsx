@@ -15,7 +15,7 @@ import { DraftsSection } from "@/features/articles/list/drafts-section";
 import type { ChangeArticleList } from "@/features/articles/list/logic/article-filter";
 import { WriteArticleButton } from "@/features/articles/write-article-button";
 
-/** 下書きの棚と、記事の一覧の画面。 */
+/** 下書きの一覧と、記事の一覧を並べる画面。 */
 export const ArticlesPage = (): ReactNode => {
   const { t } = useTranslation();
   const search = useSearch({ from: "/signed-in/articles" });

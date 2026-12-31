@@ -14,7 +14,7 @@ const MESSAGES = {
   Removed: "pageModuleEditor.review.itemRemoved",
 } as const;
 
-/** repeat の並びの違いに渡す値。 */
+/** repeat の並びの違いを見せる部品に渡す値。 */
 type Props = {
   /** repeat のラベル。 */
   label: string;
@@ -37,7 +37,7 @@ export const RepeatDiff = ({ label, items }: Props): ReactNode => {
 
     if (change._tag !== "Moved") return t(MESSAGES[change._tag], { item });
 
-    return position === change.to // ほかを消した分で、番号だけが元と同じになる
+    return position === change.to // ほかの要素を削除したため、番号だけが元と同じになる
       ? t("pageModuleEditor.review.itemReordered", { item })
       : t("pageModuleEditor.review.itemMoved", { item, to: change.to });
   };

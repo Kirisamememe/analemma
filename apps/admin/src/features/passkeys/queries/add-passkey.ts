@@ -6,7 +6,7 @@ import {
 
 /** パスキーを追加した結果。 */
 export type AddPasskeyResult = {
-  /** 結果の種類。 */
+  /** どの結果か。 */
   readonly _tag:
     | "Added"
     | "Cancelled"

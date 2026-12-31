@@ -155,7 +155,7 @@ describe("createSaveScheduler", () => {
     expect(saved).toEqual([]);
   });
 
-  test("保存の間に保存の時機が何度来ても、終わった後に1回だけ、最新の内容を保存する", async () => {
+  test("保存中に次の保存のタイミングが何度来ても、終わった後に1回だけ、最新の内容を保存する", async () => {
     const { content, started, scheduler, advance, finishSave } = setUpSlow();
 
     content.body = "a";
@@ -179,7 +179,7 @@ describe("createSaveScheduler", () => {
     expect(started).toEqual(["a", "abc"]);
   });
 
-  test("cancel は、保存の間に来た時機の保存も取りやめる", async () => {
+  test("cancel は、保存中に予定された次の保存も取りやめる", async () => {
     const { started, scheduler, advance, finishSave } = setUpSlow();
 
     scheduler.touch();

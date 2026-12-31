@@ -20,7 +20,7 @@ const setUp = async () => {
 };
 
 describe("useImageNeighbors", () => {
-  test("新しく足した順で、前と次の画像の ID を返し、端では無いことを返す", async () => {
+  test("新しく追加した順で、前と次の画像の ID を返し、端では無いことを返す", async () => {
     const { app, ids } = await setUp();
     const [first, second, third] = ids;
 

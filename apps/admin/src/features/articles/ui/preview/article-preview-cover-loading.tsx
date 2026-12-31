@@ -5,7 +5,7 @@ import { Skeleton } from "@analemma/ui/primitives/graphics";
 import { LoadingState } from "@/components/states/ui/loading-state";
 import { useTranslate } from "@/i18n/use-translate";
 
-/** カバーの画像を読んでいる間、カバーの場所をなぞる骨組み。 */
+/** カバーの画像を読んでいる間、カバーの場所に出す skeleton。 */
 export const ArticlePreviewCoverLoading = (): ReactNode => {
   const t = useTranslate();
 

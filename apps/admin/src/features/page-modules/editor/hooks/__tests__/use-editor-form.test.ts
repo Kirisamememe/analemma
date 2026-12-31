@@ -51,7 +51,7 @@ describe("useEditorForm", () => {
     });
   });
 
-  test("slug の形に合わない値には、訳した誤りの文を返す", async () => {
+  test("slug の形に合わない値には、翻訳したエラーの文を返す", async () => {
     const result = await renderEditorForm(page);
     const checkSlug = result.current.check("slug");
 

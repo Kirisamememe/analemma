@@ -319,7 +319,7 @@ describe("PageModulesSection", () => {
     ).toBeDefined();
   });
 
-  test("切り替えを送っている間は、操作のボタンを送信中にして focus を残し、メニューを開かせない", async () => {
+  test("切り替えのリクエストを送信している間は、操作のボタンを送信中にして focus を残し、メニューを開かせない", async () => {
     const { server, calls } = setUp();
 
     const held =

@@ -35,7 +35,7 @@ type Props = {
   allRef: RefObject<HTMLButtonElement | null>;
 };
 
-/** 記事の一覧の、タグ・状態・一致条件・並び順を選ぶ帯。 */
+/** 記事の一覧の、タグ・状態・一致条件・並び順を選ぶ絞り込みバー。 */
 export const ArticleFilters = ({
   options,
   onChange,

@@ -2,9 +2,9 @@ import type { ReactNode, Ref } from "react";
 
 import { EditorSlot } from "./editor-slot";
 
-/** ソースエディタの面に渡す値。 */
+/** ソースエディタのペインに渡す値。 */
 type Props = {
-  /** 面の名前。 */
+  /** ペインの名前。 */
   label: string;
   /** ソースエディタを開いているか。 */
   isOpen: boolean;
@@ -12,7 +12,7 @@ type Props = {
   editorRef: Ref<HTMLDivElement>;
 };
 
-/** ソースエディタを置く面。 */
+/** ソースエディタを置くペイン。 */
 export const SourcePane = ({ label, isOpen, editorRef }: Props): ReactNode => (
   <section
     aria-label={label}

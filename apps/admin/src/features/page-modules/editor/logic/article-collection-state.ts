@@ -25,7 +25,7 @@ type Named = {
   readonly name: string;
 };
 
-/** 記事コレクションの欄が描く状態。 */
+/** 記事コレクションの欄が表示する状態。 */
 export type ArticleCollectionState =
   | {
       /** 読み込み中。 */

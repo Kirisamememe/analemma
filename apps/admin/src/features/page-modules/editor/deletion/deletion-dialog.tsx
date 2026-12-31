@@ -5,7 +5,7 @@ import type { usePageDeletion } from "./hooks/use-page-deletion";
 import { ConfirmDialog } from "@/components/confirm-dialog/ui/confirm-dialog";
 import { useTranslate } from "@/i18n/use-translate";
 
-/** 削除の確かめに渡す値。 */
+/** 削除の確認の Dialog に渡す値。 */
 type Props = {
   /** ページモジュールのタイトル。 */
   title: string;

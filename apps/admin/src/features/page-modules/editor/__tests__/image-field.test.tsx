@@ -108,7 +108,7 @@ const pickRidge = async (
 // --------------------
 
 test.each(["group の未入力", "必須の誤り", "repeat の画像"])(
-  "%sで画像を選んでも、ほかの入力欄と要素は描き直さない",
+  "%sで画像を選んでも、ほかの入力欄と要素を再レンダリングしない",
   async (scenario) => {
     const counts = new Map<string, number>();
 
@@ -247,7 +247,7 @@ test("非公開と削除済みの画像を保って保存でき、取り替え�
   });
 });
 
-test("必須画像の誤りが出た後、任意の group を空に戻して保存できる", async () => {
+test("必須画像のエラーが出た後、任意の group を空に戻して保存できる", async () => {
   const server = edit();
   const note = await screen.findByRole("textbox", { name: "補足" });
   await changeTitle();

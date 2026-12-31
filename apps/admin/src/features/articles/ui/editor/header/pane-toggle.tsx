@@ -4,15 +4,15 @@ import { Button } from "@analemma/ui/primitives/button";
 import { Icon, type IconName } from "@analemma/ui/primitives/graphics";
 import { Tooltip } from "@analemma/ui/primitives/overlays";
 
-/** 面を出し入れするボタンに渡す値。 */
+/** ペインを出し入れするボタンに渡す値。 */
 type Props = {
   /** ボタンのアイコン。 */
   icon: IconName;
-  /** 面を出しているか。 */
+  /** ペインを出しているか。 */
   isOpen: boolean;
-  /** 面を出すか隠すかを切り替える。 */
+  /** ペインを出すか隠すかを切り替える。 */
   onToggle: () => void;
-  /** 面の名前と、押すと起きることの説明。 */
+  /** ペインの名前と、押すと起きることの説明。 */
   labels: Readonly<Record<"name" | "show" | "hide", string>>;
 };
 

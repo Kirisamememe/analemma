@@ -162,7 +162,7 @@ describe("useCarouselSelection", () => {
     });
   });
 
-  test("寄せている途中で利用者がスクロールを引き取ったら、止まった場所の画像を選ぶ", () => {
+  test("寄せている途中で利用者が自分でスクロールを始めたら、止まった場所の画像を選ぶ", () => {
     const { select, rail, scrollTo } = mount(9);
 
     scrollTo(7);
@@ -207,7 +207,7 @@ describe("useCarouselSelection", () => {
     expect(select.mock.calls).toEqual([[7]]);
   });
 
-  test("操作で選んだ画像へは滑らせて寄せ、スクロールで選んだ画像は寄せ直さない", () => {
+  test("操作で選んだ画像へはスムーズスクロールで寄せ、スクロールで選んだ画像は寄せ直さない", () => {
     const { rerender, rail, scrollBy, attach, scrollTo } = mount(4);
 
     rerender({ id: 7 });

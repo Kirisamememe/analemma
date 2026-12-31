@@ -35,7 +35,7 @@ export type BodyEditorOptions = Required<
 > & {
   /** 開いたときに描ける、本文の画像の一覧。 */
   readonly images: BodyImageMap;
-  /** 一覧に無い画像の所に、読み終わるまで描く絵。 */
+  /** 一覧に無い画像の所に、読み終わるまで描くプレースホルダー画像。 */
   readonly loadingImage: BodyImage;
   /** 本文に書いてあるのに、一覧に無かった画像の ID を受け取る関数(同じ ID で何度も呼ばれる)。 */
   readonly onMissingImage: (id: string) => void;

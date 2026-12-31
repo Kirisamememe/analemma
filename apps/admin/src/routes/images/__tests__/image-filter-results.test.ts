@@ -59,7 +59,7 @@ test("条件に合う画像は応答を待つ間も開けて、ページをま�
   expect(screen.getByRole("link", { name: /港$/v })).toBe(image);
 });
 
-test("読み込んだ範囲に該当する画像が無くても、応答が届くまで空の結果を出さず、選んだタグの帯を残す", async () => {
+test("読み込んだ範囲に該当する画像が無くても、応答が届くまで空の結果を出さず、絞り込みバーに選んだタグを残す", async () => {
   const gate = showGallery(100);
   const user = userEvent.setup();
   await screen.findByRole("button", { name: "さらに読み込む" });

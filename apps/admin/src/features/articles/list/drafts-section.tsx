@@ -20,11 +20,11 @@ type Props = {
   hrefOf: (id: string) => string;
 };
 
-/** 下書きを読み込み、あれば棚に並べる欄。 */
+/** 下書きを読み込み、あれば一覧に並べる欄。 */
 export const DraftsSection = ({ hrefOf }: Props): ReactNode => {
   const t = useTranslate();
   const { api } = useAppContext();
-  const [deletion, setDeletion] = useState<ArticleDeletion>(); // 閉じても持ち、閉じる animation の間も出す
+  const [deletion, setDeletion] = useState<ArticleDeletion>(); // Dialog を閉じても値を残し、閉じる animation の間も表示する
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [openCount, setOpenCount] = useState(0); // Dialog の key。前の記事の送信の状態を持ち越さない
 

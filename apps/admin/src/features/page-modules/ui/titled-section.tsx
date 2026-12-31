@@ -14,7 +14,7 @@ type Props = {
   children: ReactNode;
 };
 
-/** 帯のある画面の見出しと、その下の中身。 */
+/** 上部のバーのある画面の見出しと、その下の中身。 */
 export const TitledSection = ({
   title,
   description,

@@ -60,7 +60,7 @@ const LABELS = {
 
 /** 書式の操作に渡す値。 */
 type Props = {
-  /** 本文のエディタを付け外しする操作。 */
+  /** 本文のエディタをマウント・アンマウントする操作。 */
   mount: Pick<
     BodyMount,
     "canUndo" | "canRedo" | "focus" | "format" | "insertImage" | "selectedText"

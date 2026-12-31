@@ -109,7 +109,7 @@ describe("DraftsSection", () => {
     ).toBeDefined();
   });
 
-  test("メニューから非公開として保存すると、下書きを棚から外して記事の一覧に移し、知らせる", async () => {
+  test("メニューから非公開として保存すると、下書きの一覧から外して記事の一覧に移し、知らせる", async () => {
     const { routes } = createServer();
     const { calls, wrapper } = await setUp(routes);
 
@@ -260,7 +260,7 @@ describe("DraftsSection", () => {
     expect(card.mock.calls.length).toBe(calls);
   });
 
-  test("1枚の保存を送っている間も、送り終えて棚を更新した後も、外した下書きの前と後ろに残るカードを再レンダリングしない", async () => {
+  test("1枚の保存を送っている間も、送り終えて一覧を更新した後も、外した下書きの前と後ろに残るカードを再レンダリングしない", async () => {
     using card = spyOn(items.DraftItem, "type");
     const { routes } = createServer();
     const sent = Promise.withResolvers<undefined>();

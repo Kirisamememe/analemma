@@ -23,17 +23,17 @@ const observeBar = (header: HTMLElement | null) => {
   };
 };
 
-/** 画像を見る画面の骨組みに渡す値。 */
+/** 画像ビューアのレイアウトに渡す値。 */
 type Props = {
-  /** 帯の左に置く、一覧へ戻るリンク。 */
+  /** 上部のバーの左に置く、一覧へ戻るリンク。 */
   back: ReactNode;
-  /** 帯の右に置く操作。 */
+  /** 上部のバーの右に置く操作。 */
   actions?: ReactNode;
-  /** 帯の下の中身。 */
+  /** 上部のバーの下の中身。 */
   children: ReactNode;
 };
 
-/** 画像を見る画面の、暗い地と上の帯。 */
+/** 画像ビューアの、暗い背景と上部のバー。 */
 export const ViewerFrame = ({ back, actions, children }: Props): ReactNode => (
   <VStack className="min-h-dvh bg-canvas scheme-dark sm:h-dvh" gap={0}>
     <header
