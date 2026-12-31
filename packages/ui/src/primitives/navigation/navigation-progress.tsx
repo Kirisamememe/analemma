@@ -15,7 +15,7 @@ const progress = tv({
   },
 });
 
-/** 遷移の進み具合の帯に渡す値。 */
+/** 画面遷移のプログレスバーに渡す値。 */
 type Props = {
   /** 読み込んでいるか。 */
   isActive: boolean;
@@ -25,7 +25,7 @@ type Props = {
   className?: ClassName | undefined;
 };
 
-/** 読み込んでいる間、画面の上端に流す帯。 */
+/** 読み込んでいる間、画面の上端に出すプログレスバー。 */
 export const NavigationProgress = ({
   isActive,
   label,

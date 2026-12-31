@@ -55,7 +55,7 @@ export const dropbox = {
     .route({
       method: "POST",
       path: "/admin/dropbox/disconnect",
-      summary: "Dropbox との接続を切り、Dropbox に預けた認可を取り消す",
+      summary: "Dropbox との接続を切り、Dropbox の認可を取り消す",
     })
     .output(z.void()),
   photos: adminAccess
@@ -63,7 +63,7 @@ export const dropbox = {
     .route({
       method: "GET",
       path: "/admin/dropbox/photos",
-      summary: "App folder にある写真の一覧(Dropbox で新しく変わった順)",
+      summary: "App folder にある写真の一覧(Dropbox での更新日時の新しい順)",
     })
     .output(z.object({ photos: z.array(dropboxPhoto) })),
   startImport: adminAccess
@@ -94,7 +94,7 @@ export const dropbox = {
     .route({
       method: "GET",
       path: "/admin/dropbox/import",
-      summary: "最後に始めた取り込みの進み具合",
+      summary: "最後に始めた取り込みの進捗",
     })
     .output(
       dropboxImport

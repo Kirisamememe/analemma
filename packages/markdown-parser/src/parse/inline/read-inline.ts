@@ -50,7 +50,7 @@ const linked = (
     : [{ type: "linkReference", ...reference, children }];
 };
 
-/** 画像を直接書いた記法から、行き先と alt を読む。 */
+/** 画像を直接書いた記法から、URL と alt を読む。 */
 export const directImage = (
   node: SyntaxNode,
   context: ReferenceContext,
@@ -90,7 +90,7 @@ const readChild = (
   return [readPhrase(node, context)];
 };
 
-/** 指定されたブロックかインライン要素の中から、行の中の記法と文字を読む。 */
+/** 指定されたブロックかインライン要素の中から、インライン記法と文字を読む。 */
 export const readInline = (
   parent: SyntaxNode,
   context: InlineContext,

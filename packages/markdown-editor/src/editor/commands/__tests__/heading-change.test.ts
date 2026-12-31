@@ -30,9 +30,9 @@ describe("段落を見出しにする", () => {
 
 describe("見出しを変える", () => {
   test.each([
-    { name: "深さを変える", scene: "### x‸", level: 1, expected: "# x‸" },
+    { name: "レベルを変える", scene: "### x‸", level: 1, expected: "# x‸" },
     {
-      name: "閉じの # を残す",
+      name: "末尾の # を残す",
       scene: "## x‸ ##",
       level: 1,
       expected: "# x‸ ##",
@@ -40,7 +40,7 @@ describe("見出しを変える", () => {
     { name: "段落にする", scene: "## x‸", level: null, expected: "x‸" },
     { name: "余分な空白を取る", scene: "##   x‸", level: null, expected: "x‸" },
     {
-      name: "段落にするとき、閉じの # も取る",
+      name: "段落にするとき、末尾の # も取る",
       scene: "## x‸ ##",
       level: null,
       expected: "x‸",
@@ -67,7 +67,7 @@ describe("見出しを変える", () => {
     expect(changed(scene, level)).toBe(expected);
   });
 
-  test("同じ深さと、段落を段落にするときは、何もしない", () => {
+  test("同じレベルにするときと、段落を段落にするときは、何もしない", () => {
     expect(changed("## x‸", 2)).toBeNull();
     expect(changed("x‸", null)).toBeNull();
   });

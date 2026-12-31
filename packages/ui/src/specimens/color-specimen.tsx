@@ -49,11 +49,11 @@ const panel = tv({
 /** theme.css の色の名前。 */
 type SwatchColor = keyof typeof swatch.variants.color;
 
-/** 色の種類と、その種類の色。 */
+/** 色の分類と、その分類の色。 */
 type ColorGroup = {
-  /** 種類の名前。 */
+  /** 分類の名前。 */
   readonly name: string;
-  /** その種類の色。 */
+  /** その分類の色。 */
   readonly colors: readonly SwatchColor[];
 };
 

@@ -5,7 +5,7 @@ import { Announcement } from "../announcement";
 
 afterEach(cleanup);
 
-test("同じ文言でも、回が替われば、伝える要素を作り直す", () => {
+test("同じ文言でも、`revision` が変われば、通知の要素を作り直す", () => {
   const { rerender } = render(
     <Announcement revision={1}>「無題」の変換が終わりました</Announcement>,
   );

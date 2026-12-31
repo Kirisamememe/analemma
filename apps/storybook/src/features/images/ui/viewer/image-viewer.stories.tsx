@@ -80,7 +80,7 @@ export const NoDeliveryImage: Story = {
 };
 
 export const Loading: Story = {
-  /** 画像の代わりに、読み込んでいることを出す骨組み。 */
+  /** 画像の代わりに、読み込んでいることを出す skeleton。 */
   render: () => <ViewerLoading label="読み込んでいます" />,
 };
 

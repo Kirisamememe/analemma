@@ -28,7 +28,7 @@ const timeOf = (run: () => unknown): number => {
   return performance.now() - start;
 };
 
-process.stdout.write(`中央値(ms)。${String(RUNS)}回。\n`);
+process.stdout.write(`中央値(ms、${String(RUNS)}回)\n`);
 
 for (const [label, kind, length] of BODIES) {
   const source = makeBody(kind, length);

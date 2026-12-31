@@ -90,7 +90,7 @@ export const tags = {
       method: "POST",
       path: "/admin/tags/delete",
       summary:
-        "画像や記事に付いていず、記事コレクションの条件にも使っていないタグを消す",
+        "画像にも記事にも付いておらず、記事コレクションの条件にも使っていないタグを削除する",
     })
     .input(selected)
     .output(z.void()),

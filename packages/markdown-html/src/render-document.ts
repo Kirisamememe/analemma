@@ -7,11 +7,11 @@ import { placeholderIndexOf } from "./directives/directive-placeholders";
 import { type DocumentInput, toDocumentHast } from "./document-hast";
 import { collectAnchors, linkToAnchor } from "./local-links";
 
-/** 許可の一覧を通した、directive の `[ ]` の中。 */
+/** 許可リストを通した、directive の `[ ]` の中。 */
 type CleanedPlaceholder = {
   /** directive の場所に置く要素を作る関数。 */
   readonly render: DirectiveRender;
-  /** 許可の一覧を通した、`[ ]` の中。 */
+  /** 許可リストを通した、`[ ]` の中。 */
   readonly content: Root;
 };
 
@@ -21,7 +21,7 @@ type FillContext = {
   readonly tag: string;
   /** placeholder の要素に置き換えた directive。 */
   readonly placeholders: readonly CleanedPlaceholder[];
-  /** 本文の中の、リンクの行き先になれる id と name。 */
+  /** 本文の中の、リンク先になれる id と name。 */
   readonly anchors: ReadonlySet<string>;
 };
 

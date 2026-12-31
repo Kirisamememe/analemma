@@ -16,7 +16,7 @@ const TOKENS: readonly FakeDeployTokenSeed[] = [
   { name: "手元の確認", lastUsedAt: null },
 ];
 
-/** 再認証の OS の画面を開いたまま、答えない認証器。 */
+/** 再認証の OS の画面を開いたまま、応答しない認証器。 */
 const WAITING_AUTHENTICATOR: Authenticator = {
   /** 再認証を待ったままにする。 */
   authenticate: () => pendingReply(),
@@ -117,7 +117,7 @@ export const ReauthenticationFailed: Story = {
 
 export const WaitingForRevoke: Story = {
   args: {
-    /** 取り消しに答えない server。 */
+    /** 取り消しのリクエストに応答しない server。 */
     createRoutes: () => ({
       ...createDeployTokenRoutes(TOKENS).routes,
       "admin/deployTokens/revoke": async () =>
@@ -128,7 +128,7 @@ export const WaitingForRevoke: Story = {
 
 export const RevokedElsewhere: Story = {
   args: {
-    /** 取り消そうとすると、もう無いと答える server。 */
+    /** 取り消そうとすると、`NOT_FOUND` を返す server。 */
     createRoutes: () => ({
       ...createDeployTokenRoutes(TOKENS).routes,
       "admin/deployTokens/revoke": () => ({ error: "NOT_FOUND" }),

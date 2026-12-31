@@ -19,7 +19,7 @@ type Props = {
   className?: ClassName | undefined;
 };
 
-/** モーダルの下端の帯で、操作の背後にぼかしを掛けるまとまり。 */
+/** モーダルのフッターで、操作の背後にぼかしを掛けるまとまり。 */
 export const ModalActions = ({
   children,
   ref,

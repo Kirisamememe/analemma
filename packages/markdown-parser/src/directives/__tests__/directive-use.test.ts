@@ -41,7 +41,7 @@ test("引用・箇条書き・container の中の directive も、返すこと",
   ]);
 });
 
-test("定義に無い名前の directive と、書き方を誤った directive を、返さないこと", () => {
+test("定義に無い名前の directive と、構文に誤りのある directive を、返さないこと", () => {
   expect(usesOf("::audio{#x}\n\n::video\n\n::image{#a}")).toEqual([
     { name: "image", attributes: { id: "a" } },
   ]);

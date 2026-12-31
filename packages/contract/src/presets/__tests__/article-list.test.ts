@@ -22,7 +22,7 @@ test("種類の定義として正しく、管理画面で保存する中身を�
   expect(saved.safeParse({ description: "旅の記録" }).success).toBe(false);
 });
 
-test("公開 API が返した中身を、説明と記事の概要の並びとして型付きで読めること", () => {
+test("公開 API が返した中身を、説明と記事の要約の配列として型付きで読めること", () => {
   const content = {
     description: "旅の記録",
     articles: [
@@ -41,7 +41,7 @@ test("公開 API が返した中身を、説明と記事の概要の並びとし
   expectTypeOf<KindContent<typeof articleList>>().toEqualTypeOf<{
     /** 説明。 */
     description?: string | undefined;
-    /** 固定タグで集めた記事の概要。 */
+    /** 固定タグで集めた記事の要約。 */
     articles: PublishedArticleSummary[];
   }>();
 });

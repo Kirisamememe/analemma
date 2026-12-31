@@ -10,9 +10,9 @@ const MAX_LABEL_LENGTH = 999;
 const TAIL_WINDOW = 256;
 const EMPTY: ReadonlySet<string> = new Set();
 
-/** 行の中で参照先を調べる角括弧。 */
+/** インラインの解析で、参照先を調べる角括弧。 */
 type Bracket = {
-  /** 行の中を読んでいる解析器の文脈。 */
+  /** インラインの解析の文脈。 */
   readonly cx: InlineContext;
   /** 角括弧内の文字の始まり。 */
   readonly start: number;

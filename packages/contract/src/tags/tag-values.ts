@@ -17,7 +17,7 @@ export const tagSummary = z.object({
   name: tagName,
 });
 
-/** 管理画面に返す、素材によらないタグの項目。 */
+/** 管理画面に返す、素材によらないタグのプロパティ。 */
 export const adminTag = tagSummary.extend({
   pinned: z.boolean().describe("固定タグか。"),
 });

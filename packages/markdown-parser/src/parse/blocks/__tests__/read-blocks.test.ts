@@ -36,7 +36,7 @@ describe("箇条書きの段落", () => {
     });
   });
 
-  test("項目の間だけに空行があるとき、箇条書きを広げること", () => {
+  test("項目の間だけに空行があるとき、リストの `spread` だけを true にすること", () => {
     const [list] = readSyntax("- 一\n\n- 二").children;
     expect(list).toMatchObject({
       type: "list",

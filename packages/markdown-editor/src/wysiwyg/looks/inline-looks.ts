@@ -6,7 +6,7 @@ import type { Span } from "../../span";
 import type { Look } from "./look";
 import { hidden, type Planning } from "./planning";
 
-/** 記号で囲む、行の中の記法の描き方。 */
+/** 記号で囲むインライン記法の描き方。 */
 type Wrapped = {
   /** 囲まれた範囲に付ける class。 */
   readonly name: string;
@@ -95,7 +95,7 @@ const footnoteLooks = (node: SyntaxNode, planning: Planning): Look[] =>
     ? []
     : [{ kind: "style", from: node.from, to: node.to, name: "mde-footnote" }];
 
-/** 行の中の記法のノードから、見た目を作る。 */
+/** インライン記法のノードから、見た目を作る。 */
 export const inlineLooks = (
   node: SyntaxNode,
   planning: Planning,

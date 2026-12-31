@@ -293,7 +293,7 @@
     );
 }
 
-/* 前後の違いを見せる行。赤と緑の面・文字・違う文字の面を、light と dark で別々に合わせる */
+/* 差分を見せる行。赤と緑の面・文字・違う文字の面を、light と dark で別々に合わせる */
 @utility diff-removed {
   background-color: light-dark(oklch(0.948 0.026 18), oklch(0.282 0.042 18));
   color: light-dark(oklch(0.42 0.125 21), oklch(0.86 0.05 18));

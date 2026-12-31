@@ -157,7 +157,7 @@ describe("種類の定義", () => {
       },
     },
     {
-      title: "無い日付",
+      title: "存在しない日付",
       value: {
         headline: "a",
         open: true,

@@ -6,9 +6,9 @@ import { collectReferences } from "./references";
 
 /** 文書の範囲と、ブロックの解析を始める手段。 */
 type Parse = {
-  /** Lezer が読み進める原稿。 */
+  /** Lezer が読み進める本文。 */
   readonly input: Input;
-  /** 構文木の先頭に対応する原稿内の位置。 */
+  /** 構文木の先頭に対応する本文内の位置。 */
   readonly from: number;
   /** 変更されず、再利用できる構文木の範囲。 */
   readonly fragments: readonly TreeFragment[];

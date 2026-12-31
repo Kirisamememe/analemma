@@ -5,7 +5,7 @@ import { revertInvalidDirectives } from "./parse/revert-invalid-directives";
 
 /** `createMarkdownParser` に渡す設定。 */
 export type MarkdownParserOptions = {
-  /** 本文で使える、leaf の directive の書き方。 */
+  /** 本文で使える、leaf の directive の構文の定義。 */
   readonly directives?: readonly DirectiveSyntax[];
 };
 
@@ -13,7 +13,7 @@ export type MarkdownParserOptions = {
 export type MarkdownParser = {
   /** 本文の文字列を解析する。 */
   readonly parse: (source: string) => MarkdownDocument;
-  /** 解析した本文を、この解析器の directive の書き方で、もう一度確かめる。 */
+  /** 解析した本文を、この解析器の directive の構文の定義で、もう一度確かめる。 */
   readonly recheck: (document: MarkdownDocument) => MarkdownDocument;
 };
 

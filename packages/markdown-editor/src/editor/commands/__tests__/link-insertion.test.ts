@@ -23,7 +23,7 @@ describe("リンクの挿入", () => {
     );
   });
 
-  test("文字の角括弧と逆スラッシュを逃がす", () => {
+  test("リンクの文字にある角括弧と backslash を escape する", () => {
     expect(inserted("‸", { text: "a]b\\c", url: "u" })).toBe(
       `${String.raw`[a\]b\\c](u)`}‸`,
     );

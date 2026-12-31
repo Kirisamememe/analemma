@@ -15,7 +15,7 @@ import { StepButton } from "./step-button";
 type Props = {
   /** フォームが持つ確定済みの数値。 */
   committed: number | undefined;
-  /** 確定前の入力があるかを尋ねるための ref。 */
+  /** 確定前の入力があるかを調べるための ref。 */
   uncommittedRef?: Ref<UncommittedInputHandle> | undefined;
 };
 

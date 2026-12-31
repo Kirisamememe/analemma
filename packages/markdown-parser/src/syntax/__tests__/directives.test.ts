@@ -67,7 +67,7 @@ const namesIn = (source: string): string[] => {
   return names;
 };
 
-describe("公開サイトと同じ解析器との、directive の書き方の見比べ", () => {
+describe("公開サイトと同じ解析器との、directive の構文の比較", () => {
   for (const source of [
     "::image",
     "::image{#a}",

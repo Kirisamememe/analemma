@@ -69,19 +69,19 @@
 | `--markdown-gap-after-heading`                               | 見出しと直後のブロックの間隔     | 12px                          |
 | `--markdown-h2-space-before`・`--markdown-h3-space-before`   | レベル2と3の見出しの上に足す余白 | 24px・16px                    |
 
-見出しと、表と画像のキャプションの中の、行内のコードの大きさは、周りの文字の大きさから決まる(見出しでは 2px、表とキャプションでは 1px 小さい)。表の行の高さと上下の余白、画像の上の余白は、変数にしていない。エディタが、描く前の高さの見積もりに使うため。
+見出しと、表と画像のキャプションの中の、インラインコードの大きさは、周りの文字の大きさから決まる(見出しでは 2px、表とキャプションでは 1px 小さい)。表の行の高さと上下の余白、画像の上の余白は、変数にしていない。エディタが、描く前の高さの見積もりに使うため。
 
 ### ソースエディタの色
 
 基本の6色を替えても、Markdown のシンタックスハイライトの色は変わらない。背景に合わせてその色も替えるときは、次の変数を指定する。
 
-| 変数                         | 中身                                           |
-| ---------------------------- | ---------------------------------------------- |
-| `--markdown-syntax-mark`     | Markdown の記号、箇条書きの番号                |
-| `--markdown-syntax-heading`  | 見出しとリンクの文字                           |
-| `--markdown-syntax-emphasis` | 強調、取り消し線、directive の名前             |
-| `--markdown-syntax-url`      | URL、参照リンクの名前、引用、directive の属性  |
-| `--markdown-syntax-code`     | 行内のコード、コードフェンスに書いた言語の名前 |
+| 変数                         | 中身                                               |
+| ---------------------------- | -------------------------------------------------- |
+| `--markdown-syntax-mark`     | Markdown の記号、箇条書きの番号                    |
+| `--markdown-syntax-heading`  | 見出しとリンクの文字                               |
+| `--markdown-syntax-emphasis` | 強調、取り消し線、directive の名前                 |
+| `--markdown-syntax-url`      | URL、参照リンクの名前、引用、directive の属性      |
+| `--markdown-syntax-code`     | インラインコード、コードフェンスに書いた言語の名前 |
 
 ### 部分ごとの色
 
@@ -113,6 +113,6 @@ const color = cssValue(markdownVariables.link);
 
 - `cssValue` は、変数が指定されていなければ、既定の値か、fallback の変数を使う CSS の値を返す。`theme.css` を読み込まなくても、同じ値になる。
 - `rem` は、1rem が 16px のときの px の値を、rem の長さにする。`spaces` は、余白の単位の整数倍を作る(`spaces(4)` は `calc(var(--markdown-space, 0.25rem) * 4)`)。
-- エディタと HTML の見た目の両方が当てる、部分ごとの大きさ(箇条書きの字下げ・角の丸み・行内のコードの余白など)は `markdownSizes`、文字の太さは `markdownFontWeights` で出す。変数ではないので、CSS では上書きできない。
+- エディタと HTML の見た目の両方が当てる、部分ごとの大きさ(箇条書きの字下げ・角の丸み・インラインコードの余白など)は `markdownSizes`、文字の太さは `markdownFontWeights` で出す。変数ではないので、CSS では上書きできない。
 - 表の行の高さと上下の余白、画像の上の余白と高さの上限は、数値の定数(`TABLE_ROW_HEIGHT`・`TABLE_PADDING_BLOCK`・`FIGURE_PADDING_TOP`・`FIGURE_MAX_HEIGHT`。1rem が 16px のときの px)として export する。
 - テストでは、`@analemma/markdown-theme/testing` の `findFractionalLengths` で、文字の大きさ・行の高さ・縦の余白が、1rem が 16px のときに整数の px になるかを確かめられる。

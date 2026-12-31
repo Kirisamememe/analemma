@@ -56,7 +56,7 @@ type Props = {
   contentClassName?: ClassName | undefined;
 };
 
-/** 見出しと下端の帯の間で本文をスクロールする、ひとまとまりの作業のためのモーダル。 */
+/** 見出しとフッターの間で本文をスクロールする、ひとまとまりの作業のためのモーダル。 */
 export const Modal = ({
   isOpen,
   onOpenChange,

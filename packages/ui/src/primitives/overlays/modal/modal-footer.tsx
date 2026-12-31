@@ -35,7 +35,7 @@ const isRendered = (node: ReactNode): boolean =>
     ? node.some((child: ReactNode) => isRendered(child))
     : node !== null && node !== undefined && typeof node !== "boolean";
 
-/** 左右を独立して使える、モーダルの下端の帯。 */
+/** 左右を独立して使える、モーダルのフッター。 */
 export const ModalFooter = ({ start, end, ref }: Props): ReactNode => {
   const hasStart = isRendered(start);
   const hasEnd = isRendered(end);

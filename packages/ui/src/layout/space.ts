@@ -41,7 +41,7 @@ const gapStyles = tv({
   },
 });
 
-/** 部品の間の空きの目盛り(gap の値)。 */
+/** 部品の間の gap のスケール。 */
 export type Space = keyof typeof gapStyles.variants.gap;
 
 /** 縦横共通の gap の variant 定義。 */

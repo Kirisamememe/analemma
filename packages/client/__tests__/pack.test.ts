@@ -23,11 +23,11 @@ const manifestSchema = z.object({
   dependencies: z.record(z.string(), z.string()),
 });
 
-/** `bun pm pack` で固めたものの中身。 */
+/** `bun pm pack` で作った tarball の中身。 */
 type Packed = {
-  /** 固めたものに入るファイルのパス(`package/` を除く)。 */
+  /** tarball に入るファイルのパス(`package/` を除く)。 */
   readonly files: readonly string[];
-  /** 固めたものの package.json。 */
+  /** tarball の package.json。 */
   readonly manifest: z.infer<typeof manifestSchema>;
 };
 
@@ -88,7 +88,7 @@ const pack = async (): Promise<Packed> => {
   const manifest = entries.get("package/package.json");
 
   if (manifest === undefined) {
-    throw new Error("固めたものに package.json が無い。");
+    throw new Error("tarball に package.json が無い。");
   }
 
   return {
@@ -130,7 +130,7 @@ afterAll(() => {
   rmSync(workspace, { recursive: true, force: true });
 });
 
-describe("client を固めたもの", () => {
+describe("client の tarball", () => {
   test("build した SDK と CLI と、SDK のソースごとの型の宣言と、README と package.json だけが入ること", () => {
     expect(packed.files).toEqual(
       [
@@ -186,7 +186,7 @@ describe("client を固めたもの", () => {
     ).not.toBe(STALE_DECLARATION);
   });
 
-  test("client を build しても、contract の dist に固めた .tgz を消さないこと", () => {
+  test("client を build しても、contract の dist に置いた .tgz を削除しないこと", () => {
     expect(existsSync(contractTarball)).toBe(true);
   });
 });

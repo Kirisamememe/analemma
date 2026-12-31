@@ -78,7 +78,7 @@ describe("定義にある directive", () => {
     expect(source.slice(3, 17)).toBe("::image{.wide}");
   });
 
-  test("書き方を誤った directive を、書いた文字に戻すこと", () => {
+  test("構文に誤りのある directive を、書いた文字に戻すこと", () => {
     expect(outlineOf("前\n\n::image[**説明**]\n\n後")).toEqual([
       "前",
       "::image[**説明**]",

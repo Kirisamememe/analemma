@@ -47,7 +47,7 @@ const dropIndicator = tv({
 export type ReorderableItem = {
   /** 行の ID。 */
   readonly id: string;
-  /** 行を読み上げるときの名前(取っ手の名前にも使う)。 */
+  /** 行を読み上げるときの名前(ドラッグハンドルの名前にも使う)。 */
   readonly textValue: string;
   /** 移動の前後で要素を結び付ける名前。 */
   readonly transitionName?: string;
@@ -69,7 +69,7 @@ type Props = {
   className?: ClassName | undefined;
 };
 
-/** 取っ手のドラッグかキーボードで、行を並べ直せる一覧。 */
+/** ドラッグハンドルのドラッグかキーボードで、行を並べ直せる一覧。 */
 export const ReorderableList = ({
   label,
   items,

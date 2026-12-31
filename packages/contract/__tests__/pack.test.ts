@@ -11,11 +11,11 @@ const manifestSchema = z.object({
   ),
 });
 
-/** `bun pm pack` で固めたものの中身。 */
+/** `bun pm pack` で作った tarball の中身。 */
 type Packed = {
-  /** 固めたものに入るファイルのパス(`package/` を除く)。 */
+  /** tarball に入るファイルのパス(`package/` を除く)。 */
   readonly files: readonly string[];
-  /** 固めたものの package.json。 */
+  /** tarball の package.json。 */
   readonly manifest: z.infer<typeof manifestSchema>;
 };
 
@@ -71,7 +71,7 @@ const pack = async (): Promise<Packed> => {
   const manifest = entries.get("package/package.json");
 
   if (manifest === undefined) {
-    throw new Error("固めたものに package.json が無い。");
+    throw new Error("tarball に package.json が無い。");
   }
 
   return {
@@ -106,7 +106,7 @@ afterAll(() => {
   rmSync(workspace, { recursive: true, force: true });
 });
 
-describe("contract を固めたもの", () => {
+describe("contract の tarball", () => {
   test("テストを除いたソースと、ソースごとの型の宣言と、README と package.json だけが入ること", () => {
     expect(packed.files).toEqual(
       [

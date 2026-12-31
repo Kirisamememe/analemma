@@ -40,13 +40,13 @@ export const kindDefinition = z.object({
   ),
 });
 
-/** 一度に送る、種類の定義の並び。 */
+/** 一度に送る、種類の定義の配列。 */
 export const kindDefinitionList = z
   .array(kindDefinition)
   .max(MAX_KINDS)
   .refine(
     (kinds) => new Set(kinds.map(({ name }) => name)).size === kinds.length,
-    { error: "種類の名前が重なっている" },
+    { error: "種類の名前が重複している" },
   );
 
 /** 検査した、種類の定義。 */

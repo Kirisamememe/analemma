@@ -76,7 +76,7 @@ const selectField = z.object({
     .min(1)
     .max(MAX_FIELDS)
     .refine((options) => isUnique(options.map(({ value }) => value)), {
-      error: "選択肢の値が重なっている",
+      error: "選択肢の値が重複している",
     }),
 });
 
@@ -166,7 +166,7 @@ const nestedFields: z.ZodType<
   .min(1)
   .max(MAX_FIELDS)
   .refine((fields) => isUnique(fields.map(({ key }) => key)), {
-    error: "項目のキーが重なっている",
+    error: "項目のキーが重複している",
   });
 
 /** 種類の直下に並べる項目の定義。 */
@@ -174,6 +174,6 @@ export const fieldDefinitions = z
   .array(fieldDefinition)
   .max(MAX_FIELDS)
   .refine((fields) => isUnique(fields.map(({ key }) => key)), {
-    error: "項目のキーが重なっている",
+    error: "項目のキーが重複している",
   })
   .describe("フォームに並べる順の、項目の定義。");

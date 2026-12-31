@@ -19,7 +19,7 @@ export type Definitions = {
 
 /** 記法が参照できる本文と定義。 */
 export type ReferenceContext = Source & {
-  /** 原稿にあるリンクと脚注の定義。 */
+  /** 本文にあるリンクと脚注の定義。 */
   readonly definitions: Definitions;
 };
 
@@ -27,11 +27,11 @@ export type ReferenceContext = Source & {
 type Label = {
   /** 大文字と小文字や空白の違いを除いた名前。 */
   readonly identifier: string;
-  /** 文字参照と escape を解いた名前。 */
+  /** 文字参照と escape をデコードした名前。 */
   readonly label: string;
 };
 
-/** 行き先があるリンクの文字、または画像の alt の範囲。 */
+/** リンク先があるリンクの文字、または画像の alt の範囲。 */
 type Target = {
   /** 角括弧の中の始まり。 */
   readonly from: number;
@@ -86,7 +86,7 @@ export const footnoteLabel = (node: SyntaxNode, text: ReadText): Label =>
     ),
   );
 
-/** 文書のブロックから、参照リンクと脚注が引ける定義を集める。 */
+/** 文書のブロックから、参照リンクと脚注の参照先になる定義を集める。 */
 export const collectReferences = (tree: Tree, source: Source): Definitions => {
   const links = new Set<string>();
   const footnotes = new Set<string>();
@@ -128,7 +128,7 @@ export const footnoteTarget = (
     : undefined;
 };
 
-/** 直接書いた行き先か定義があるときに、リンクの文字の範囲を返す。 */
+/** 直接書いたリンク先か定義があるときに、リンクの文字の範囲を返す。 */
 export const linkTarget = (
   node: SyntaxNode,
   { text, lineStart, definitions }: ReferenceContext,

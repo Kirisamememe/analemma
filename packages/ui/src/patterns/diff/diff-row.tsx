@@ -19,7 +19,7 @@ const diffRow = tv({
 
 const ICONS = { removed: "minus", added: "plus", none: undefined } as const;
 
-/** 前後の違いの1行に渡す値。 */
+/** 差分の1行に渡す値。 */
 type Props = {
   /** 消した行か、足した行か、どちらでもない行か。 */
   kind: "removed" | "added" | "none";
