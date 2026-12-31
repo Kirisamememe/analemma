@@ -14,7 +14,7 @@ export const SINGLE_LINE: TextRule = {
   error: "改行と制御文字は使えない",
 };
 
-/** 複数行の文字列の決まり(改行とタブのほかの制御文字を使えない)。 */
+/** 複数行の文字列の決まり(改行とタブ以外の制御文字を使えない)。 */
 export const MULTI_LINE: TextRule = {
   pattern: /^[\P{Cc}\t\n\r]*$/v,
   error: "改行とタブを除く制御文字は使えない",

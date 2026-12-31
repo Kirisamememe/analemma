@@ -130,7 +130,7 @@ export const articles = {
     .route({
       method: "POST",
       path: "/admin/articles/delete",
-      summary: "記事を消す",
+      summary: "記事を削除する",
     })
     .input(byId)
     .output(z.void()),

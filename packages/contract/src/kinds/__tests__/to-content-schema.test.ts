@@ -70,7 +70,7 @@ const issuesOf = (value: unknown): string[] =>
   keep.safeParse(value).error?.issues.map(({ path }) => path.join(".")) ?? [];
 
 describe("中身の検査", () => {
-  test("どの型のプロパティも、定義に合う値を受け付けること", () => {
+  test("どの型の項目も、定義に合う値を受け付けること", () => {
     expect(keep.parse(fullContent)).toEqual(fullContent);
   });
 
@@ -141,14 +141,18 @@ describe("中身の検査", () => {
       value: { headline: "\uD800" },
       path: "headline",
     },
-    { title: "数でない数値", value: { headline: "a", age: "30" }, path: "age" },
+    {
+      title: "文字列で書いた数値",
+      value: { headline: "a", age: "30" },
+      path: "age",
+    },
     {
       title: "無限大の数値",
       value: { headline: "a", age: Infinity },
       path: "age",
     },
     {
-      title: "無い日付",
+      title: "存在しない日付",
       value: { headline: "a", born: "2026-02-29" },
       path: "born",
     },

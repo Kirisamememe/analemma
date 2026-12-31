@@ -209,7 +209,7 @@ export const images = {
     .route({
       method: "POST",
       path: "/admin/images/delete",
-      summary: "画像を消す",
+      summary: "画像を削除する",
     })
     .input(byId)
     .output(z.void()),

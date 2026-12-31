@@ -145,7 +145,7 @@ describe("種類の定義を送る CLI", () => {
 
     expect(result).toEqual({
       code: 0,
-      stdout: ["種類の定義を送った(1 件)。", "- about: 作った"],
+      stdout: ["種類の定義を送信しました(1 件)。", "- about: 作成"],
       stderr: [],
       received: [`Bearer ${TOKEN}`],
       kinds: [about.definition],
@@ -157,7 +157,7 @@ describe("種類の定義を送る CLI", () => {
 
     expect(result.code).toBe(1);
     expect(result.stderr).toEqual([
-      "種類の定義を断られた。次のページモジュールの中身が、新しい定義に合わない。",
+      "種類の定義は受け付けられませんでした。次のページモジュールの中身が、新しい定義に合いません。",
       "- about / about(自己紹介)",
       "  - headline: Invalid input",
     ]);
@@ -277,7 +277,9 @@ describe("種類の定義を送る CLI", () => {
 
       expect(result.code).toBe(1);
       expect(result.received).toEqual([]);
-      expect(result.stderr[0]).toStartWith("種類の定義を読めない。");
+      expect(result.stderr[0]).toStartWith(
+        "種類の定義を読めないため、送信しませんでした。",
+      );
     },
   );
 
@@ -296,7 +298,7 @@ describe("種類の定義を送る CLI", () => {
     expect(result.code).toBe(1);
     expect(result.received).toEqual([]);
     expect(result.stderr.join("\n").split("\n")).toEqual([
-      "種類の定義を読めない。",
+      "種類の定義を読めないため、送信しませんでした。",
       "0.fields.0.optional: 真偽値の項目には optional を指定できない。3つ目の状態が要るなら select を使う",
     ]);
   });

@@ -140,7 +140,7 @@ describe("公開しているページモジュールを引く", () => {
     }
   });
 
-  test("画像の項目を消した定義を送った後も、古い定義では画像を取得できないページとして読めること", async () => {
+  test("画像の項目を削除した定義を送った後も、古い定義では画像を取得できないページとして読めること", async () => {
     const kind = defineKind({
       name: "about",
       label: "自己紹介",
@@ -154,7 +154,7 @@ describe("公開しているページモジュールを引く", () => {
     expect(page?.content.photo).toEqual({ available: false });
   });
 
-  test("記事コレクションを記事の概要の並びとして返し、項目を消した定義を送った後の古い定義では空の並びとして読めること", async () => {
+  test("記事コレクションを記事の要約の配列として返し、項目を削除した定義を送った後も、古い定義では空の配列として読めること", async () => {
     const kind = defineKind({
       name: "about",
       label: "自己紹介",

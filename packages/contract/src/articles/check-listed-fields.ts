@@ -2,12 +2,12 @@ import type { z } from "zod";
 
 import { listedArticleFields } from "./article-values";
 
-/** 公開中・非公開の記事に足りないか、書式の合わない項目。 */
+/** 公開中・非公開の記事に足りないか、書式の合わないプロパティ。 */
 export const incompleteArticleField = listedArticleFields
   .keyof()
-  .describe("公開中・非公開の記事に足りないか、書式の合わない項目。");
+  .describe("公開中・非公開の記事に足りないか、書式の合わないプロパティ。");
 
-/** 公開中・非公開の記事に足りないか、書式の合わない項目の型。 */
+/** 公開中・非公開の記事に足りないか、書式の合わないプロパティの型。 */
 export type IncompleteArticleField = z.output<typeof incompleteArticleField>;
 
 /** 公開中か非公開の記事の形で確かめる前の、slug・タイトル・日時。 */
@@ -23,7 +23,7 @@ type CompleteFields = {
 type IncompleteFields = {
   /** どの結果か。 */
   readonly _tag: "Incomplete";
-  /** 足りないか、書式の合わない項目。 */
+  /** 足りないか、書式の合わないプロパティ。 */
   readonly fields: IncompleteArticleField[];
 };
 
