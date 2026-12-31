@@ -70,16 +70,28 @@ type Played = {
   readonly canvasElement: HTMLElement;
 };
 
-/** 記事情報の欄が閉じていれば(狭い幅で開いた直後)、上段のボタンで開く。 */
-const openInfo = async ({ canvasElement }: Played): Promise<void> => {
+/** 上段の「記事情報」のボタンを探す。 */
+const findInfoToggle = ({ canvasElement }: Played): Promise<HTMLElement> => {
   const { translation } =
     RESOURCES[toLocale(canvasElement.ownerDocument.documentElement.lang)];
 
-  const toggle = await within(canvasElement).findByRole("button", {
+  return within(canvasElement).findByRole("button", {
     name: translation["articles.editor.info"],
   });
+};
+
+/** 記事情報の欄が閉じていれば(狭い幅で開いた直後)、上段のボタンで開く。 */
+const openInfo = async (played: Played): Promise<void> => {
+  const toggle = await findInfoToggle(played);
 
   if (toggle.getAttribute("aria-pressed") === "false") toggle.click();
+};
+
+/** 記事情報の欄が開いていれば(広い幅で開いた直後)、上段のボタンで閉じる。 */
+const closeInfo = async (played: Played): Promise<void> => {
+  const toggle = await findInfoToggle(played);
+
+  if (toggle.getAttribute("aria-pressed") === "true") toggle.click();
 };
 
 /** 記事情報の欄で、概要を書き足す。 */
@@ -154,8 +166,11 @@ export const SourceOpen: Story = {
   },
 };
 
-/** 記事情報の欄を開いた下書き。 */
+/** 記事情報の欄を開いた下書き(狭い幅では、シートを出す)。 */
 export const InfoOpen: Story = { play: openInfo };
+
+/** 記事情報の欄を閉じた下書き。 */
+export const InfoClosed: Story = { play: closeInfo };
 
 /** 「＋」からタグを付けると、候補の取り直しに失敗する画面。 */
 export const TagsRefreshFailed: Story = {

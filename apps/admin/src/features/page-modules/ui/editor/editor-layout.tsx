@@ -6,7 +6,7 @@ import { VStack } from "@analemma/ui/layout";
 type Props = {
   /** 画面の見出し。 */
   heading: ReactNode;
-  /** 情報の欄。 */
+  /** 情報の欄(画面の枠の上下の余白を打ち消して置くので、中身の側で 32px の余白を付ける)。 */
   panel: ReactNode;
   /** フォームの欄。 */
   children: ReactNode;

@@ -15,7 +15,7 @@ type Props = {
   children: ReactNode;
 };
 
-/** 情報の欄を右に置けない狭い画面でだけ出す、欄を Popover で開くボタン。 */
+/** 情報の欄を右に置けない狭い画面で使う、欄を Popover で開くボタン。 */
 export const NarrowPanel = ({
   label,
   isOpen,
@@ -29,9 +29,7 @@ export const NarrowPanel = ({
     onOpenChange={onOpenChange}
     panelClassName="w-auto"
     placement="bottom end"
-    trigger={
-      <Button aria-label={label} className="@md:hidden" icon="info" size="sm" />
-    }
+    trigger={<Button aria-label={label} icon="info" size="sm" />}
   >
     {children}
   </Popover>

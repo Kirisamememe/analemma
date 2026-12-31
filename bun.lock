@@ -31,6 +31,7 @@
         "@analemma/directives": "workspace:*",
         "@analemma/markdown-editor": "workspace:*",
         "@analemma/markdown-html": "workspace:*",
+        "@analemma/markdown-theme": "workspace:*",
         "@analemma/ui": "workspace:*",
         "@orpc/client": "1.16.4",
         "@orpc/contract": "1.16.4",

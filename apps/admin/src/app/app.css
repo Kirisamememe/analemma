@@ -1,4 +1,5 @@
 @import "@analemma/ui/app.css";
+@import "@analemma/markdown-theme/theme.css";
 @import "@analemma/markdown-html/style.css";
 @import "./animation.css";
 
@@ -100,7 +101,7 @@
 
 /* 本文の一番広い幅に、両端のボタンの中の余白(8px ずつ)と段の余白(4px ずつ)を足し、アイコンの端を本文の端にそろえる */
 @utility max-w-article-toolbar {
-  max-width: calc(var(--markdown-measure, 40rem) + --spacing(6));
+  max-width: calc(var(--markdown-measure) + --spacing(6));
 }
 
 @layer base {
