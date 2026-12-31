@@ -5,7 +5,7 @@ import { CHALLENGE_LIFETIME_MS } from "@/features/auth/challenge/create-challeng
 /** パスキーでのログインの options の出力。 */
 export type LoginOptions = ContractOutputs["auth"]["login"]["options"];
 
-/** 出した challenge と RP ID から、パスキーでのログインの options を作る。 */
+/** 発行した challenge と RP ID から、パスキーでのログインの options を作る。 */
 export const createLoginOptions = (
   challenge: string,
   rpId: string,

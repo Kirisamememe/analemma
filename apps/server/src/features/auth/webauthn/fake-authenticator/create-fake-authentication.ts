@@ -14,7 +14,7 @@ import type { AuthenticationResponse } from "@/features/auth/webauthn/verify-aut
 export type FakeAuthenticationInput = {
   /** 応答を作る認証器。 */
   readonly authenticator: FakeAuthenticator;
-  /** server が出した challenge。 */
+  /** server が発行した challenge。 */
   readonly challenge: Uint8Array;
   /** ページの origin。 */
   readonly origin: string;

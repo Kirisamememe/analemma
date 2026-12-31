@@ -13,7 +13,7 @@ type ImageContext = Pick<
   "clock" | "conversions" | "db" | "storage"
 >;
 
-/** 写真1枚から撮影の情報を読み、変換を待ってから、配信用の画像を持つ公開の画像を登録する。 */
+/** 写真1枚から撮影の情報を読み、変換を待ってから、配信用の画像を持つ、公開中の画像を登録する。 */
 export const createImage = async (
   { clock, conversions, db, storage }: ImageContext,
   bytes: Uint8Array,
@@ -44,7 +44,7 @@ export const createImage = async (
     },
   );
 
-  if (image === undefined) throw new Error("登録した画像がありません");
+  if (image === undefined) throw new Error("登録した画像が無い");
 
   return { _tag: "Created", image } as const;
 };

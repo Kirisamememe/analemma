@@ -5,7 +5,7 @@ import type {
   RegistrationCredential,
 } from "@/features/auth/webauthn";
 
-/** 作り物の認証器が返す答え。 */
+/** fake の認証器が返す答え。 */
 export type FakeAnswers = {
   /** 今のパスキーで確かめたときの答え。 */
   readonly authenticate?: AuthenticatorAnswer<AuthenticationCredential>;
@@ -13,7 +13,7 @@ export type FakeAnswers = {
   readonly register?: AuthenticatorAnswer<RegistrationCredential>;
 };
 
-/** 作り物の認証器が返す、ログインと再認証の資格情報。 */
+/** fake の認証器が返す、ログインと再認証の資格情報。 */
 export const FAKE_ASSERTION: AuthenticationCredential = {
   id: "current-passkey",
   type: "public-key",
@@ -25,7 +25,7 @@ export const FAKE_ASSERTION: AuthenticationCredential = {
   },
 };
 
-/** 作り物の認証器が返す、登録の資格情報。 */
+/** fake の認証器が返す、登録の資格情報。 */
 export const FAKE_ATTESTATION: RegistrationCredential = {
   id: "new-passkey",
   type: "public-key",
@@ -36,7 +36,7 @@ export const FAKE_ATTESTATION: RegistrationCredential = {
   },
 };
 
-/** 決めた答えを返す、作り物の認証器を作る(既定は、どちらも答える)。 */
+/** 決めた答えを返す、fake の認証器を作る(既定は、どちらも答える)。 */
 export const createFakeAuthenticator = ({
   authenticate = { _tag: "Answered", credential: FAKE_ASSERTION },
   register = { _tag: "Answered", credential: FAKE_ATTESTATION },

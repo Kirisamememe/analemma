@@ -44,7 +44,7 @@ export type VerifiedPasskey = {
 /** 登録の資格情報を受け付けなかったこと。 */
 export type RegistrationFailure =
   | {
-      /** 知らない・期限切れ・用途の違う challenge。 */
+      /** 存在しない・期限切れ・用途の違う challenge。 */
       readonly _tag: "ChallengeExpired";
     }
   | {
@@ -56,15 +56,15 @@ export type RegistrationFailure =
 
 /** パスキーの登録の検証に要る値。 */
 export type PasskeyRegistration = {
-  /** 出した challenge の表。 */
+  /** 発行した challenge を保持する store。 */
   readonly challenges: ChallengeStore;
   /** 管理画面の origin と RP ID。 */
   readonly relyingParty: RelyingParty;
   /** 届いた資格情報。 */
   readonly credential: RegistrationCredentialInput;
-  /** challenge を出した用途。 */
+  /** challenge を発行した用途。 */
   readonly purpose: ChallengePurpose;
-  /** 届いた日時。 */
+  /** リクエストを受けた日時。 */
   readonly now: Date;
 };
 

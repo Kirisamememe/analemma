@@ -12,7 +12,7 @@ import {
   TEST_NOW,
 } from "@/test-client";
 
-test("公開画像の撮影の情報と、配信用の絶対 URL を幅の昇順で返し、非公開にするか消すと NOT_FOUND になること", async () => {
+test("公開中の画像の撮影の情報と、配信用の絶対 URL を幅の昇順で返し、非公開にするか削除すると NOT_FOUND になること", async () => {
   await using server = await createTestClient();
 
   const fields = {

@@ -89,7 +89,7 @@ test("続きを読んでも、先に選んだ画像を保つ", async () => {
   ]);
 });
 
-test("現在の表紙を選んだ状態で開き、選び直しても取り消せば確定しない", async () => {
+test("現在の画像を選んだ状態で開き、選び直しても取り消せば確定しない", async () => {
   const close = mock((): void => undefined);
   const confirm = mock((_value: unknown): void => undefined);
   render(
@@ -120,7 +120,7 @@ test.each([
   { selectedFirst: false, expectedTitle: "海" },
   { selectedFirst: true, expectedTitle: "山" },
 ])(
-  "現在の表紙を読み込む間に選び直したかに応じて「$expectedTitle」を確定する",
+  "現在の画像を読み込む間に選び直したかに応じて「$expectedTitle」を確定する",
   async ({ selectedFirst, expectedTitle }) => {
     const confirm = mock((_value: unknown): void => undefined);
     const close = mock((): void => undefined);

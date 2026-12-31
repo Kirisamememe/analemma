@@ -43,7 +43,7 @@ export const matchesImageFilter = (
 
 type ImagesPage = ApiOutputs["admin"]["images"]["list"];
 
-/** ページをまたいで重複した画像を、後のページの位置と内容で返す。 */
+/** ページをまたいで重複した画像を、後のページにだけ残したページの一覧を返す。 */
 export const uniqueImagePages = (
   pages: readonly ImagesPage[],
 ): readonly ImagesPage[] => {

@@ -55,7 +55,7 @@ test("「すべて」はタグで絞り込んでいないとき、タグ無し�
   ]);
 });
 
-test("ID が「All」や「Untagged」のタグでも、固定の条件と key が重ならない", () => {
+test("ID が「All」や「Untagged」のタグでも、固定の条件と key が重複しない", () => {
   const keys = [
     { _tag: "All" },
     UNTAGGED,

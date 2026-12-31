@@ -34,7 +34,7 @@ const articleInput = (
   ...patch,
 });
 
-test("下書きのタイトル・時差付きの日時・カバー・概要を保存し、日時を UTC で返すこと", async () => {
+test("下書きのタイトル・UTC オフセット付きの日時・カバー・概要を保存し、日時を UTC で返すこと", async () => {
   await using server = await createTestClient();
   const { articles } = server.client.admin;
 
@@ -66,7 +66,7 @@ test("下書きのタイトル・時差付きの日時・カバー・概要を�
   expect(await articles.get({ id: created.id })).toEqual(saved);
 });
 
-test("下書きを欠けた項目のまま保存し、タグを保ち、内容が変わったときだけ updatedAt を進めること", async () => {
+test("下書きを、未入力の値があっても保存し、タグを保ち、内容が変わったときだけ updatedAt を進めること", async () => {
   const { clock, set } = makeClock(new Date("2026-12-01T00:00:00.000Z"));
   await using server = await createTestClient({ clock });
   const { articles, tags } = server.client.admin;

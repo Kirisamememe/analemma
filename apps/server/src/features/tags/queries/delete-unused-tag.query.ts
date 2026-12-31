@@ -5,7 +5,7 @@ import { listTagUsageRows } from "@/features/tags/queries/tag-usage.query";
 import { lockTags } from "@/features/tags/queries/tags.query";
 import type { Database } from "@/platform/database";
 
-/** どこにも使っていないタグを消す。 */
+/** どこにも使っていないタグを削除する。 */
 export const deleteUnusedTag = (db: Database, id: string) =>
   db.transaction(async (tx) => {
     await lockTags(tx);

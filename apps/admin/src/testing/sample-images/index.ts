@@ -17,7 +17,7 @@ const image = (
   return { ...seed, tags, deliveryImages };
 };
 
-/** 一覧とビューアの story に置く、12枚の画像(新しく足した順)。 */
+/** 一覧とビューアの story に置く、12枚の画像(新しく追加した順)。 */
 export const SAMPLE_IMAGES: readonly FakeImageSeed[] = [
   image("dusk-ridge", {
     title: "夕暮れの稜線",

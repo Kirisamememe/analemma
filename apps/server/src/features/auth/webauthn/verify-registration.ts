@@ -25,7 +25,7 @@ export type RegistrationResponse = {
 
 /** 登録の検証で照らし合わせる値。 */
 export type RegistrationExpectation = AuthenticatorExpectation & {
-  /** server が出した challenge。 */
+  /** server が発行した challenge。 */
   readonly challenge: Uint8Array;
   /** 管理画面の origin。 */
   readonly origin: string;

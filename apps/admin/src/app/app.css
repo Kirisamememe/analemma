@@ -27,7 +27,7 @@
   height: min(100%, calc(100dvh - var(--viewport-top-inset, 0px)));
 }
 
-/* 上の帯から画面の下の端までに貼り付ける */
+/* 上部のバーから画面の下の端までに貼り付ける */
 @utility below-page-bar {
   position: sticky;
   top: var(--page-bar-bottom, 0px);

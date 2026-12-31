@@ -109,7 +109,7 @@ const renderSection = async (
 };
 
 describe("ImagesSection", () => {
-  test("新しく足した順に並べ、非公開・タイトルの無い画像・配信用の画像の無い画像を見分けて出す", async () => {
+  test("新しく追加した順に並べ、非公開・タイトルの無い画像・配信用の画像の無い画像を見分けて出す", async () => {
     await renderSection(createImageRoutes(IMAGES).routes);
 
     expect(await linkNames()).toEqual([
@@ -123,7 +123,7 @@ describe("ImagesSection", () => {
     ).toBeDefined();
   });
 
-  test("変換中と変換できなかった画像を見分けて出し、変換を終えたら、その画像のタイルだけを描き直す", async () => {
+  test("変換中と変換できなかった画像を見分けて出し、変換を終えたら、その画像のタイルだけを再レンダリングする", async () => {
     const server = createImageRoutes([
       { title: "新しい画像", status: "processing" },
       { title: "壊れた画像", status: "unreadable" },
@@ -164,7 +164,7 @@ describe("ImagesSection", () => {
     expect(new Set(tiles.commits)).toEqual(new Set(["新しい画像"]));
   }, 15_000);
 
-  test("変換を終えたことと、変換できなかったことを、読み上げに知らせる", async () => {
+  test("変換を終えたことと、変換できなかったことを、スクリーンリーダーに通知する", async () => {
     const server = createImageRoutes([
       { title: "新しい画像", status: "processing" },
       { status: "processing" },
@@ -212,7 +212,7 @@ describe("ImagesSection", () => {
     );
   }, 15_000);
 
-  test("画像が無ければ、中身の無い欄を出す", async () => {
+  test("画像が無ければ、EmptyState を出す", async () => {
     await renderSection(createImageRoutes([]).routes);
 
     expect(
@@ -220,7 +220,7 @@ describe("ImagesSection", () => {
     ).toBeDefined();
   });
 
-  test("一覧を読めなければ読めなかった欄を出し、もう一度試すと取り直す", async () => {
+  test("一覧を読み込めなければ ErrorState を出し、「もう一度試す」を押すと取り直す", async () => {
     const server = createImageRoutes(IMAGES);
     let broken = true;
 

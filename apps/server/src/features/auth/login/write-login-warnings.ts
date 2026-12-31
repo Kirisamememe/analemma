@@ -1,7 +1,7 @@
 import type { VerifiedLogin } from "@/features/auth/login/verify-login";
 import type { Logger } from "@/platform/logger";
 
-/** 確かめたログインか再認証の、拒まずに知らせることを logger に書く。 */
+/** 検証に通ったログインか再認証の、断るほどではないが注意すべきことを、警告としてログに書く。 */
 export const writeLoginWarnings = (
   logger: Logger,
   verified: VerifiedLogin,
@@ -11,7 +11,7 @@ export const writeLoginWarnings = (
   if (verified.counterWentBack) {
     logger.write({
       level: "warn",
-      message: "パスキーの signCount が戻った",
+      message: "パスキーの signCount が、保存した値から増えていない",
       details,
     });
   }

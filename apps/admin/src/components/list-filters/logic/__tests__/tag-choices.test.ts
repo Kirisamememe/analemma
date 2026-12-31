@@ -18,7 +18,7 @@ const shownConditions = (selected: TagSelection) =>
     selected,
   }).map(({ condition }) => condition);
 
-test("タグ無しに続けて渡した順にタグを並べ、選んでいるタグに選択を付ける", () => {
+test("タグ無しに続けて渡した順にタグを並べ、選んでいるタグを選択済みにする", () => {
   expect(
     tagChoices({
       tags: tagConditions([sea, { ...sky, count: 1 }]),

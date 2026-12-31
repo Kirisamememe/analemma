@@ -11,7 +11,7 @@ const dismissButtons = (label: string): HTMLElement[] =>
   screen.queryAllByLabelText(label, { selector: "button" });
 
 describe("App", () => {
-  test("言語を切り替えると、開いている画面の文言を、その言語で描き直す", async () => {
+  test("言語を切り替えると、開いている画面を、その言語の文言で再レンダリングする", async () => {
     const { i18n } = renderApp({
       path: "/missing",
       routes: {

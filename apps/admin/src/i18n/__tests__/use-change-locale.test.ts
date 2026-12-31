@@ -9,7 +9,7 @@ import { withI18n } from "@/testing/render-with-i18n";
 afterEach(cleanup);
 
 describe("useChangeLocale", () => {
-  test("選んだ言語に切り替え、訳を引く部品を、その言語で描き直す", () => {
+  test("選んだ言語に切り替え、訳を引く部品を、その言語で再レンダリングする", () => {
     const i18n = createI18n("ja");
 
     const { result } = renderHook(

@@ -14,7 +14,7 @@ import type {
   FakeRoutes,
 } from "@/testing/create-fake-api";
 
-/** 作り物の server に最初に置く、1つのページモジュール。 */
+/** fake の server に最初に置く、1つのページモジュール。 */
 export type FakePageModuleSeed = {
   /** 種類の名前。 */
   readonly kind: string;
@@ -30,7 +30,7 @@ export type FakePageModuleSeed = {
   readonly content?: PageModuleContent;
 };
 
-/** 作り物の server に置くページモジュールと種類。 */
+/** fake の server に置くページモジュールと種類。 */
 export type FakePageModuleState = {
   /** 種類の定義。 */
   readonly kinds?: readonly KindDefinitionInput[];
@@ -38,7 +38,7 @@ export type FakePageModuleState = {
   readonly pageModules?: readonly FakePageModuleSeed[];
 };
 
-/** 作り物の server が持つ、1つのページモジュール。 */
+/** fake の server が持つ、1つのページモジュール。 */
 export type FakePageModule = FakeOutput<"admin/pageModules/get">;
 
 type PageModulePath =
@@ -129,7 +129,7 @@ const checkContent = (
       };
 };
 
-/** ページモジュールと種類の procedure を、状態ごと真似る作り物の server の応答を作る。 */
+/** ページモジュールと種類のデータを持ち、変更も反映する fake の server の応答を作る。 */
 export const createPageModuleRoutes = ({
   kinds: kindSeeds = [],
   pageModules: pageModuleSeeds = [],

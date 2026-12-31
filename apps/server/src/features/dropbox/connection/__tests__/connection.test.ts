@@ -110,7 +110,7 @@ describe("つなぐ", () => {
     );
   });
 
-  test("知らない state と、別のセッションの state は断ること", async () => {
+  test("存在しない state と、別のセッションの state は断ること", async () => {
     await using server = await createTestClient();
     const { passkey } = await signInAsAdmin(server);
     const other = server.openBrowser();
@@ -196,7 +196,7 @@ describe("つなぐ", () => {
 });
 
 describe("切る", () => {
-  test("Dropbox に預けた認可を取り消してから、接続を切ること", async () => {
+  test("Dropbox の認可を取り消してから、接続を切ること", async () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);
     await connectTestDropbox(server);

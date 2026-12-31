@@ -6,10 +6,10 @@ import { build, defineConfig, type Plugin } from "vite";
 /** 開発のときに管理画面を配る origin で、server の `AUTH_ORIGIN` と同じ値。 */
 export const DEV_ORIGIN = "http://localhost:5173";
 
-/** 開発のときに `/api` と `/media` を流す先で、server の外部用のポート。 */
+/** 開発のときに `/api` と `/media` をプロキシする先で、server の外部用のポート。 */
 export const DEV_SERVER_TARGET = "http://localhost:8787";
 
-/** 開発のときに server へ流すパスの形。 */
+/** 開発のときに server へプロキシするパスの正規表現。 */
 export const DEV_PROXY_PATH = "^/(?:api|media)/";
 
 /** 出力の JS と CSS が対応するブラウザ。 */

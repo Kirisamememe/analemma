@@ -119,7 +119,7 @@ describe("authenticatorData の読み取り", () => {
     ).not.toHaveProperty("attestedCredential");
   });
 
-  test("ED が立っていない拡張を、末尾の余りとして拒むこと", () => {
+  test("ED が立っていない拡張を、末尾の余りとして断ること", () => {
     expect(
       problemOf(
         buildAuthenticatorData({
@@ -143,7 +143,7 @@ describe("authenticatorData の読み取り", () => {
     ).toContain("余り");
   });
 
-  test("短すぎるもの・途中で切れているもの・形の違う拡張を拒むこと", () => {
+  test("短すぎるもの・途中で切れているもの・形式の正しくない拡張を断ること", () => {
     const full = buildAuthenticatorData({
       rpIdHash,
       flags: F.UP | F.AT,

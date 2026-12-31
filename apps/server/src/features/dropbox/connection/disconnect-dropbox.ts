@@ -4,7 +4,7 @@ import {
 } from "@/features/dropbox/connection/queries/dropbox-connection.query";
 import { adminProcedures } from "@/procedures";
 
-/** Dropbox に預けた認可を取り消し、接続の行を消す procedure。 */
+/** Dropbox の認可を取り消し、接続の行を削除する procedure。 */
 export const disconnectDropbox = adminProcedures.dropbox.disconnect.handler(
   async ({ context, errors, signal }) => {
     const { imports } = context.dropbox;

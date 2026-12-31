@@ -2,7 +2,7 @@ import { createContext } from "react";
 
 import type { UncommittedInputHandle } from "@analemma/ui/primitives/form-fields";
 
-/** フォームの中の入力に、確定前の入力があるかを尋ねる store。 */
+/** フォームの中の欄に、確定前の入力があるかを調べる store。 */
 export type UncommittedInputStore = {
   /** 確定前の入力がある欄が1つでもあるかを返す。 */
   readonly hasAny: () => boolean;

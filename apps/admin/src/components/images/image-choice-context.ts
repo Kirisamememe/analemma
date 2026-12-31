@@ -4,7 +4,7 @@ import type { useImageSelection } from "./hooks/use-image-selection";
 
 type Selection = ReturnType<typeof useImageSelection>;
 
-/** Dialog が保持する選択元と入力欄のグループ。 */
+/** Dialog が保持する、選択状態の store と入力欄のグループ名。 */
 export const SelectionSourceContext = createContext<Selection["source"] | null>(
   null,
 );

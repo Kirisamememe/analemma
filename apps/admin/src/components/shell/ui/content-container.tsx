@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 
 import { type ClassName, merge } from "@analemma/ui/merge";
 
-/** サイドバーを除いた本文幅の container query 基準を作る箱に渡す値。 */
+/** サイドバーを除いた本文の幅を、container query の基準にする要素に渡す値。 */
 type Props = {
-  /** 箱にする要素。 */
+  /** 使う HTML の要素。 */
   as?: "div" | "main";
   /** 呼び出し元が足す class。 */
   className?: ClassName | undefined;

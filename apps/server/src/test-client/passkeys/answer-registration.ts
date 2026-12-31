@@ -17,7 +17,7 @@ export type RegistrationCredentialJson = InferContractRouterInputs<
   typeof contract
 >["auth"]["enrollment"]["register"]["credential"];
 
-/** テスト用の認証器で答える、登録の options と、壊すときの値。 */
+/** テスト用の認証器で答える、登録の options と、正しい応答から変える値。 */
 export type RegistrationAnswer = {
   /** 応答を作る認証器。 */
   readonly authenticator: FakeAuthenticator;

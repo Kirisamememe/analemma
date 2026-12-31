@@ -20,7 +20,7 @@ const converted = async (server: TestClient, id: string) => {
 };
 
 describe("写真を受け取る", () => {
-  test("JPEG を受け取ると、撮影の情報を持つ変換中の画像を返し、変換を終えると公開にして一覧の先頭に出すこと", async () => {
+  test("JPEG を受け取ると、撮影の情報を持つ変換中の画像を返し、変換を終えると公開中にして一覧の先頭に出すこと", async () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);
 
@@ -48,7 +48,7 @@ describe("写真を受け取る", () => {
     expect((await server.client.admin.images.list({})).images).toEqual([image]);
   });
 
-  test("幅の段ごとの AVIF を作り、配信すること", async () => {
+  test("幅ごとの AVIF を作り、配信すること", async () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);
 
@@ -91,7 +91,7 @@ describe("写真を受け取る", () => {
     });
   });
 
-  test("受けない形式の写真は UNSUPPORTED_FORMAT で断り、画像を作らないこと", async () => {
+  test("対応していない形式の写真は UNSUPPORTED_FORMAT で断り、画像を作らないこと", async () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);
 
@@ -143,7 +143,7 @@ describe("写真を受け取る", () => {
 });
 
 describe("受け取った写真の変換", () => {
-  test("変換を待たずに次の写真を受け取り、変換中の画像は公開も非公開もできず、1枚ずつ変換して公開にすること", async () => {
+  test("変換を待たずに次の写真を受け取り、変換中の画像は公開も非公開もできず、1枚ずつ変換して公開中にすること", async () => {
     const held = holdFirstConversion();
     await using server = await createTestClient({
       conversions: held.conversions,
@@ -180,7 +180,7 @@ describe("受け取った写真の変換", () => {
     expect(server.logs.filter(({ level }) => level === "error")).toEqual([]);
   });
 
-  test("読めずに変換できなかった写真は、読めない写真の状態にし、原本を消して、ログに書くこと", async () => {
+  test("読めずに変換できなかった写真は、写真を読めなかった状態にし、原本を削除して、ログに書くこと", async () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);
 
@@ -201,7 +201,7 @@ describe("受け取った写真の変換", () => {
     ]);
   });
 
-  test("原本を置き場所から読めなかった写真は、変換を終えられなかった状態にし、原本を消すこと", async () => {
+  test("原本を置き場所から読めなかった写真は、変換を終えられなかった状態にし、原本を削除すること", async () => {
     const held = holdFirstConversion();
     await using server = await createTestClient({
       conversions: held.conversions,
@@ -245,7 +245,7 @@ describe("受け取った写真の変換", () => {
     });
   });
 
-  test("変換を待つ間に消した画像は、変換の順番が来ても戻さず、原本を残さないこと", async () => {
+  test("変換を待つ間に削除した画像は、変換の順番が来ても戻さず、原本を残さないこと", async () => {
     const held = holdFirstConversion();
     await using server = await createTestClient({
       conversions: held.conversions,
@@ -264,7 +264,7 @@ describe("受け取った写真の変換", () => {
     expect(server.logs.filter(({ level }) => level === "error")).toEqual([]);
   });
 
-  test("止めるときは待っている画像を変換中のまま残し、起動のときに変換し直して、原本の無い画像は変換を終えられなかった状態にし、画像の無い原本を消すこと", async () => {
+  test("止めるときは待っている画像を変換中のまま残し、起動のときに変換し直して、原本の無い画像は変換を終えられなかった状態にし、画像の無い原本を削除すること", async () => {
     const held = holdFirstConversion();
     await using server = await createTestClient({
       conversions: held.conversions,

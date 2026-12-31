@@ -94,7 +94,7 @@ describe("callApi", () => {
     expect(result.error.data.issues).toEqual(issues);
   });
 
-  test("procedure の contract に無い code は型の誤りにする", async () => {
+  test("procedure の contract に無い code は型エラーにする", async () => {
     const { api } = createFakeApi({
       "admin/passkeys/list": () => ({ output: { passkeys: [] } }),
     });

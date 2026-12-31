@@ -22,11 +22,11 @@ export type LoginRecord = {
 
 /** ログインを記録してセッションを始めた結果。 */
 export type RecordedLogin = {
-  /** 始めたか、確かめている間にパスキーが消されたか。 */
+  /** 始めたか、確かめている間にパスキーが削除されたか。 */
   readonly _tag: "Recorded" | "PasskeyGone";
 };
 
-/** パスキーの使用を書き、前のセッションを消して新しく始める。 */
+/** パスキーの使用を書き、前のセッションを削除して新しく始める。 */
 export const recordLogin = async (
   db: DatabaseExecutor,
   { previous, session: next, use }: LoginRecord,

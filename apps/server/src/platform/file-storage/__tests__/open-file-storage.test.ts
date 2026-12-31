@@ -32,7 +32,7 @@ describe("ファイルの置き場所", () => {
     expect(await bytesOf(await storage.read("b/c_1.avif"))).toEqual([6]);
   });
 
-  test("無いファイルは undefined を返し、消すときは無いファイルを飛ばすこと", async () => {
+  test("無いファイルは undefined を返し、削除するときは無いファイルを飛ばすこと", async () => {
     const { directory, storage } = await openEmpty();
 
     await storage.write("a-640.avif", new Uint8Array([1]));
@@ -56,7 +56,7 @@ describe("ファイルの置き場所", () => {
     "a",
     "",
   ])(
-    "%p は、読む・書く・消すのどれでも、置き場所の内にも外にも触れずに失敗すること",
+    "%p は、読み・書き・削除のどれでも、置き場所の内にも外にも触れずに失敗すること",
     async (key) => {
       const { directory, storage } = await openEmpty();
 

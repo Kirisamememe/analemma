@@ -1,9 +1,9 @@
 import type { ApiQueryResult } from "@/api/server-state/server-state";
 
-/** 帯で絞り込む一覧の状態。 */
+/** 絞り込みバーで絞り込む一覧の状態。 */
 export type FilteredList = "waiting" | "failed" | "ready";
 
-/** 帯の表示を決める、取得と条件の状態。 */
+/** 絞り込みバーの表示を決める、取得と条件の状態。 */
 type BandState = {
   /** 絞り込む一覧が、最初の結果を待っているか、読み込めなかったか、出ているか。 */
   readonly list: FilteredList;
@@ -19,10 +19,10 @@ type BandState = {
   readonly hasMultipleTags: boolean;
 };
 
-/** 帯の表示。 */
+/** 絞り込みバーの表示。 */
 export type FilterBandView =
   | {
-      /** 骨組みを出す。 */
+      /** skeleton を出す。 */
       readonly _tag: "Skeleton";
     }
   | {
@@ -30,7 +30,7 @@ export type FilterBandView =
       readonly _tag: "Hidden";
     }
   | {
-      /** 帯を出す。 */
+      /** 絞り込みバーを出す。 */
       readonly _tag: "Band";
       /** タグの列を出すか。 */
       readonly showsRail: boolean;
@@ -40,7 +40,7 @@ export type FilterBandView =
       readonly showsFailure: boolean;
     };
 
-/** 取得と条件の状態から、画像の一覧の帯に何を出すかを決める。 */
+/** 取得と条件の状態から、画像の一覧の絞り込みバーに何を出すかを決める。 */
 export const filterBandView = ({
   list,
   tags,

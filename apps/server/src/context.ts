@@ -20,11 +20,11 @@ export type AppContext = {
   readonly relyingParty: RelyingParty;
   /** 配信用の画像のファイルの置き場所。 */
   readonly storage: FileStorage;
-  /** 出した challenge を1回きりで覚えておく表。 */
+  /** 発行した challenge を、1回だけ取り出せる形で保持する store。 */
   readonly challenges: ChallengeStore;
   /** 写真の変換を、プロセスの中で1つずつ順に流すキュー。 */
   readonly conversions: ConversionQueue;
-  /** 変換を待つ原本の置き場所と、リクエストの外で進める変換の見張り。 */
+  /** 変換を待つ原本の置き場所と、バックグラウンドで進める変換の管理。 */
   readonly pending: PendingPhotos;
   /** Dropbox につなぎ、写真を取り込むための依存。 */
   readonly dropbox: DropboxContext;

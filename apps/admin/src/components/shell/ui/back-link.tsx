@@ -8,7 +8,7 @@ import { Text } from "@analemma/ui/typography";
 
 /** `BackLink` に渡す値。 */
 type Props = {
-  /** 戻り先の行き先。 */
+  /** 戻り先の URL。 */
   href?: string | undefined;
   /** 通常のクリックで、行き先を開く代わりにする移動。 */
   navigation?: LinkProps["navigation"];

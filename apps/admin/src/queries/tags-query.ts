@@ -12,7 +12,7 @@ export type AttachedTag = Pick<Tag, "id" | "name">;
 /** 並べる順のタグの一覧。 */
 export type TagList = Readonly<Record<"tags", readonly Tag[]>>;
 
-/** タグの一覧を読むすべての query に共通の、キーの頭。 */
+/** タグの一覧を読むすべての query に共通の、キーの prefix。 */
 export const TAG_LISTS_KEY = ["admin", "tags", "list"] as const;
 
 /** 使用件数の内訳を添えたタグの一覧の query のキー。 */

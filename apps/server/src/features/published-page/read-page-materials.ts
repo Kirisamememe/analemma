@@ -11,9 +11,9 @@ import type { ImageWithDelivery } from "@/features/images/to-image";
 export type PageMaterials = {
   /** 記事コレクションの条件のタグと、集めた記事の組。 */
   readonly collected: readonly CollectedArticle[];
-  /** 集めた記事の、載っている一覧。 */
+  /** 集めた記事ごとの、その記事が載っている一覧。 */
   readonly listedIn: ListedInByArticle;
-  /** 配信用の画像と結合した、公開している画像の行(記事のカバーを含む)。 */
+  /** 配信用の画像と結合した、公開中の画像の行(記事のカバーを含む)。 */
   readonly images: readonly ImageWithDelivery[];
   /** 配信用の画像の URL に使う origin。 */
   readonly origin: string;
@@ -25,7 +25,7 @@ type Sources = Pick<PageMaterials, "collected"> & {
   readonly imageIds: readonly string[];
 };
 
-/** 集めた記事の載っている一覧と、記事のカバーを含む画像を、まとめて読む。 */
+/** 集めた記事が載っている一覧と、記事のカバーを含む画像を、まとめて読む。 */
 export const readPageMaterials = async (
   { db, relyingParty }: Pick<RequestContext, "db" | "relyingParty">,
   { imageIds, collected }: Sources,

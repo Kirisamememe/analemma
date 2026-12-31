@@ -157,7 +157,7 @@ describe("デプロイ用 API の入口", () => {
   });
 
   test.each(deployPaths)(
-    "%s は、トークンが無いか、違うか、形が崩れていると、401 と UNAUTHORIZED を返し、キャッシュさせないこと",
+    "%s は、トークンが無いか、違うか、形式が正しくないと、401 と UNAUTHORIZED を返し、キャッシュさせないこと",
     async (path) => {
       await using server = await createTestClient();
 

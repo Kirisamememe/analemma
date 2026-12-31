@@ -39,7 +39,7 @@ const titlesOf = (page: ImagePage): (string | null)[] =>
   page.images.map(({ title }) => title);
 
 describe("画像の一覧", () => {
-  test("公開していない画像も含めて、新しく足した順に、cursor で続きを返し、途中で足した画像で続きがずれないこと", async () => {
+  test("公開していない画像も含めて、新しく追加した順に、cursor で続きを返し、途中で追加した画像で続きがずれないこと", async () => {
     await using server = await createTestClient();
 
     await signInAsAdmin(server);
@@ -173,7 +173,7 @@ describe("前後の画像", () => {
     expect(statement).toHaveBeenCalledTimes(1);
   });
 
-  test("公開していない画像も含めて、新しく足した順で一つ新しい画像と一つ古い画像の ID を返し、端では null を返すこと", async () => {
+  test("公開していない画像も含めて、新しく追加した順で一つ新しい画像と一つ古い画像の ID を返し、端では null を返すこと", async () => {
     await using server = await createTestClient();
 
     await signInAsAdmin(server);
@@ -389,7 +389,7 @@ describe("公開と非公開", () => {
 });
 
 describe("画像の削除", () => {
-  test("配信用の画像がある画像も消せ、消した画像は配信用の画像ごと一覧からも取得からも無くなり、cursor の画像を消しても続きを読めること", async () => {
+  test("配信用の画像がある画像も削除でき、削除した画像は配信用の画像ごと一覧からも取得からも無くなり、cursor の画像を削除しても続きを読めること", async () => {
     await using server = await createTestClient();
 
     await signInAsAdmin(server);
@@ -423,7 +423,7 @@ describe("画像の削除", () => {
     expect((await images.get({ id })).deliveryImages).toEqual([]);
   });
 
-  test("画像を消すと、その画像の配信用の画像のファイルだけを置き場所から消すこと", async () => {
+  test("画像を削除すると、その画像の配信用の画像のファイルだけを置き場所から削除すること", async () => {
     await using server = await createTestClient();
 
     await signInAsAdmin(server);

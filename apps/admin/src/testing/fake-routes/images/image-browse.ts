@@ -57,7 +57,7 @@ const ordered = (images: readonly FakeImage[], options: ImageInputs["list"]) =>
     .filter((image) => matchesImageFilter(image, options))
     .toSorted((a, b) => compare(options.order)(a, b));
 
-/** タグ・状態・並び順と cursor に対応する作り物の一覧。 */
+/** タグ・状態・並び順と cursor に対応する fake の一覧。 */
 export const imagePage = (
   images: readonly FakeImage[],
   input: ImageInputs["list"],
@@ -81,7 +81,7 @@ export const imagePage = (
   };
 };
 
-/** 作り物の一覧の並びで前後の画像を探す。 */
+/** fake の一覧の並びで前後の画像を探す。 */
 export const browseNeighbors = (
   images: readonly FakeImage[],
   input: ImageInputs["browseNeighbors"],
@@ -103,7 +103,7 @@ export const browseNeighbors = (
   };
 };
 
-/** 作り物の画像全体からタグの一致条件と状態ごとの件数を返す。 */
+/** fake の画像全体からタグの一致条件と状態ごとの件数を返す。 */
 export const imageCounts = (
   library: readonly FakeImage[],
   options: Options,

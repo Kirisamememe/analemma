@@ -20,7 +20,7 @@ const FIXTURE = new URL(
 const readPhoto = async (): Promise<Uint8Array> =>
   new Uint8Array(await (await fetch(FIXTURE)).arrayBuffer());
 
-/** 開くまで変換を始めない、変換のキュー。 */
+/** `open` を呼ぶまで変換を始めない、変換のキュー。 */
 const gatedConversions = () => {
   const gate = Promise.withResolvers<undefined>();
   const reached = Promise.withResolvers<undefined>();
@@ -112,7 +112,7 @@ describe("App folder の写真の一覧", () => {
     );
   });
 
-  test("利用者が Dropbox の側で切ったら、接続が切れたと返し、接続を消すこと", async () => {
+  test("利用者が Dropbox の側で切ったら、接続が切れたと返し、接続を削除すること", async () => {
     await using server = await prepare();
 
     server.dropbox.unlink();
@@ -186,7 +186,7 @@ describe("取り込み", () => {
     expect((await server.client.admin.images.list({})).images).toHaveLength(1);
   });
 
-  test("画像を消しても記録は残し、同じ写真を取り込み直さないこと", async () => {
+  test("画像を削除しても記録は残し、同じ写真を取り込み直さないこと", async () => {
     await using server = await prepare();
     const id = await server.dropbox.put("/a.jpg", await readPhoto());
 
@@ -207,7 +207,7 @@ describe("取り込み", () => {
     });
   });
 
-  test("無い写真と対応しない形式の写真は、それぞれの状態で終え、残りを取り込むこと", async () => {
+  test("無い写真と対応していない形式の写真は、それぞれの状態で終え、残りを取り込むこと", async () => {
     await using server = await prepare();
     const broken = await server.dropbox.put("/broken.jpg", new Uint8Array([1]));
     const gone = await server.dropbox.put("/gone.jpg", await readPhoto());
@@ -356,7 +356,7 @@ describe("取り込み", () => {
     );
   });
 
-  test("server を起動してから取り込んでいなければ、進み具合は無いこと", async () => {
+  test("server を起動してから取り込んでいなければ、進捗が無いこと", async () => {
     await using server = await prepare();
 
     expect(await server.client.admin.dropbox.getImport()).toBeNull();

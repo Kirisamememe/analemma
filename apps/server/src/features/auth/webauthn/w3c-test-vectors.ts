@@ -10,7 +10,7 @@ export type W3cTestVector = {
   readonly source: string;
   /** 登録。 */
   readonly registration: {
-    /** RP が出した challenge の16進。 */
+    /** RP が発行した challenge の16進。 */
     readonly challenge: string;
     /** 資格情報の ID。 */
     readonly credentialId: string;
@@ -21,7 +21,7 @@ export type W3cTestVector = {
   };
   /** ログイン。 */
   readonly authentication: {
-    /** RP が出した challenge の16進。 */
+    /** RP が発行した challenge の16進。 */
     readonly challenge: string;
     /** ブラウザが作った clientDataJSON。 */
     readonly clientDataJSON: string;

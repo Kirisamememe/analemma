@@ -66,7 +66,7 @@ const createStore = (): ServerErrorStore => {
   };
 };
 
-/** フォームの欄ごとに、server が断った誤りを購読・更新する store を作る。 */
+/** フォームの欄ごとに、server が返したエラーを購読・更新する store を作る。 */
 export const useServerErrorStore = (): ServerErrorStore => {
   const [store] = useState(createStore);
 

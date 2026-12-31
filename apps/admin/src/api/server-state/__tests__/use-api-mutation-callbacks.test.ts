@@ -67,7 +67,7 @@ describe("useApiMutation の mutate に渡した関数", () => {
     expect(signedOut.events).toEqual([]);
   });
 
-  test("送った後に key が変わるか画面を離れたら、呼ばず、待っていないことにする", async () => {
+  test("送った後に key が変わるか画面を離れたら、渡した関数を呼ばず、送信中の状態も解除する", async () => {
     const moved = setUp();
     const left = setUp();
 

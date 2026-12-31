@@ -12,7 +12,7 @@ const CHIPS = [
   { key: "d", width: "xs" },
 ] as const;
 
-/** 帯の中身が揃うまで、タグの列と条件の行の形をなぞる骨組み。 */
+/** 絞り込みバーの中身が揃うまで、タグの列と条件の行の形に合わせて出す skeleton。 */
 export const FilterBandSkeleton = (): ReactNode => (
   <VStack className="loading-state-animation" gap={2}>
     <HStack className="h-10 overflow-hidden py-1 @sm:gap-2" gap={1}>

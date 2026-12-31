@@ -34,7 +34,7 @@ const run: ImportRun = {
 };
 
 describe("createDropboxImports", () => {
-  test("権利を持つ間と、取り込みを終えるまでは、次の権利を渡さないこと", () => {
+  test("ロックを持つ間と、取り込みを終えるまでは、次のロックを渡さないこと", () => {
     const imports = createDropboxImports();
     const claim = imports.claim();
 
@@ -49,7 +49,7 @@ describe("createDropboxImports", () => {
     expect(imports.claim()).toBeDefined();
   });
 
-  test("始めずに手放した権利は、すぐに次へ渡すこと", () => {
+  test("始めずに手放したロックは、すぐに次へ渡すこと", () => {
     const imports = createDropboxImports();
 
     {
@@ -64,7 +64,7 @@ describe("createDropboxImports", () => {
 });
 
 describe("pause", () => {
-  test("手放すまでは、取り込みを始める権利を渡さないこと", () => {
+  test("手放すまでは、取り込みを始めるためのロックを渡さないこと", () => {
     const imports = createDropboxImports();
 
     {
@@ -104,7 +104,7 @@ describe("stop", () => {
 });
 
 describe("withPhotoStatus", () => {
-  test("指した写真だけの状態と画像の ID を変えること", () => {
+  test("指定した写真だけの状態と画像の ID を変えること", () => {
     expect(
       withPhotoStatus(1, { status: "added", imageId: IMAGE_ID })(
         run,
@@ -128,7 +128,7 @@ const photoOf = (
 });
 
 describe("failRemaining", () => {
-  test("指した写真と、その後で待っている写真だけを、取り込めなかったことにすること", () => {
+  test("指定した写真と、その後ろで待っている写真だけを、取り込みに失敗した状態にすること", () => {
     const longer: ImportRun = {
       ...run,
       photos: [

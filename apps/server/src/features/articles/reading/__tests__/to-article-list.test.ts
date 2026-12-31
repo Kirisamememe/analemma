@@ -28,7 +28,7 @@ const sampleTags = [
   { id: "019b0000-0000-7000-8000-000000000021", name: "旅行" },
 ];
 
-test("toArticleListItem はカバーを幅の昇順で付け、画像が無いとき null にし、下書きを拒むこと", () => {
+test("toArticleListItem はカバーを幅の昇順で付け、画像が無いとき null にし、下書きを断ること", () => {
   const coverId = baseRow.coverImageId ?? "";
 
   const covers = new Map([

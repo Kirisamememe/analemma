@@ -32,7 +32,7 @@ export const insertImage = async (
       transactionId: sql<string>`pg_current_xact_id()::text`,
     });
 
-  if (row === undefined) throw new Error("作成した画像の行がありません");
+  if (row === undefined) throw new Error("作成した画像の行が無い");
 
   return row;
 };

@@ -35,7 +35,7 @@ import { loadTags, tagsKey } from "@/queries/tags-query";
 
 const NO_COUNTS: CountedImages["counts"]["byTag"] = [];
 
-/** 絞り込みの帯から、一覧の条件を選び直す操作。 */
+/** 絞り込みバーから、一覧の条件を選び直す操作。 */
 export type ImageFilterActions = {
   /** 一覧の条件を変える操作。 */
   onChange: ChangeImageFilter;

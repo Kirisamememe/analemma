@@ -143,7 +143,7 @@ test("migration の SQL を適用したテンプレートから、テストの D
   expect(applied).toEqual([{ name: CREATE_NOTES }]);
 });
 
-test("migration が失敗したら、作りかけを消して失敗し、直した後に作り直せること", async () => {
+test("migration が失敗したら、作りかけを削除して失敗し、直した後に作り直せること", async () => {
   const template = uniqueTemplate();
   await using cleanup = new AsyncDisposableStack();
 

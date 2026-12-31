@@ -46,11 +46,11 @@ describe("toRegionalLocale", () => {
     ["en", "en-US"],
     ["ja", "ja-JP"],
     ["zh-Hans", "zh-CN"],
-  ])("対応する言語 %s を、地域を付けた %s にする", (lang, regional) => {
+  ])("対応する言語 %s を、地域付きの %s にする", (lang, regional) => {
     expect(toRegionalLocale(lang)).toBe(regional);
   });
 
-  test("対応していない言語は、地域を付けた英語にする", () => {
+  test("対応していない言語は、地域付きの英語にする", () => {
     expect(toRegionalLocale("fr")).toBe("en-US");
   });
 });

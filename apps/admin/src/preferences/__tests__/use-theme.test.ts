@@ -21,7 +21,7 @@ describe("useTheme", () => {
     expect(result.current.theme).toBe("system");
   });
 
-  test("最初の描画の前に当てた配色を、今の配色として返す", () => {
+  test("最初の描画の前に設定した配色を、今の配色として返す", () => {
     document.documentElement.dataset["theme"] = "dark";
 
     const { result } = renderHook(useTheme);
@@ -29,7 +29,7 @@ describe("useTheme", () => {
     expect(result.current.theme).toBe("dark");
   });
 
-  test("選んだ配色を html に当て、localStorage に置き、今の配色を描き直す", async () => {
+  test("選んだ配色を html に設定し、localStorage に保存し、再レンダリングして今の配色として返す", async () => {
     const { result } = renderHook(useTheme);
 
     act(() => {

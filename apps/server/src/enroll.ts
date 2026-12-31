@@ -26,13 +26,13 @@ const issued = await issueEnrollment({
 
 stderrLogger.write({
   level: "info",
-  message: "登録用 URL を出した",
+  message: "登録用 URL を発行した",
   details: {
     enrollmentId: issued.enrollmentId,
     expiresAt: issued.expiresAt.toISOString(),
   },
 });
 process.stderr.write(
-  `パスキーの登録用 URL を出した。${issued.expiresAt.toISOString()} まで、1回だけ使える。前に出した登録用 URL があれば、それは使えなくなった。\n`,
+  `パスキーの登録用 URL を発行した。${issued.expiresAt.toISOString()} まで、1回だけ使える。前に発行した登録用 URL があれば、それは使えなくなった。\n`,
 );
 process.stdout.write(`${issued.url}\n`);

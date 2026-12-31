@@ -4,15 +4,15 @@ import { answerReauthentication } from "@/test-client/passkeys/answer-authentica
 import { answerRegistration } from "@/test-client/passkeys/answer-registration";
 import type { TestPasskey } from "@/test-client/passkeys/sign-in-as-admin";
 
-/** 足すパスキーの名前と、確かめ直すのに使う、今のパスキー。 */
+/** 追加するパスキーの名前と、確かめ直すのに使う、今のパスキー。 */
 export type TestPasskeyAddition = {
-  /** 足すパスキーの名前。 */
+  /** 追加するパスキーの名前。 */
   readonly name: string;
   /** 確かめ直すのに使う、登録済みのパスキー。 */
   readonly current: TestPasskey;
 };
 
-/** テストのために、ログインしたブラウザで、テスト用の認証器のパスキーを足す。 */
+/** テストのために、ログインしたブラウザで、テスト用の認証器のパスキーを追加する。 */
 export const addTestPasskey = async (
   browser: TestBrowser,
   { current, name }: TestPasskeyAddition,

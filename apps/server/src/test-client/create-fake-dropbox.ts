@@ -45,7 +45,7 @@ export type FakeHold = {
   readonly release: () => void;
 };
 
-/** HTTP の API を真似る、作り物の Dropbox。 */
+/** HTTP の API を真似る、fake の Dropbox。 */
 export type FakeDropbox = {
   /** Dropbox へのリクエストを受ける。 */
   readonly fetch: (request: Request) => Promise<Response>;
@@ -53,7 +53,7 @@ export type FakeDropbox = {
   readonly put: (path: string, bytes: Uint8Array) => Promise<string>;
   /** App folder のファイルの中身を、ID を変えずに書き換える。 */
   readonly overwrite: (id: string, bytes: Uint8Array) => Promise<void>;
-  /** App folder からファイルを消す。 */
+  /** App folder からファイルを削除する。 */
   readonly remove: (path: string) => void;
   /** 利用者が認可の画面で許したことにして、戻る URL の code と state を返す。 */
   readonly approve: (authorizeUrl: string) => FakeApproval;
@@ -135,7 +135,7 @@ const toMetadata = ({
   is_downloadable: true,
 });
 
-/** HTTP の API を真似る、作り物の Dropbox を作る。 */
+/** HTTP の API を真似る、fake の Dropbox を作る。 */
 export const createFakeDropbox = (): FakeDropbox => {
   const files = new Map<string, FakeFile>();
   const codes = new Map<string, string>(); // code と、認可の画面に渡した redirect URI
@@ -292,7 +292,7 @@ export const createFakeDropbox = (): FakeDropbox => {
     overwrite: async (id, bytes) => {
       const file = files.get(id);
 
-      if (file === undefined) throw new Error(`作り物の Dropbox に無い: ${id}`);
+      if (file === undefined) throw new Error(`fake の Dropbox に無い: ${id}`);
 
       files.set(id, {
         ...file,

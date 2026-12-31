@@ -37,7 +37,7 @@ describe("token", () => {
     `${"A".repeat(22)}.${"B".repeat(42)}=`,
     `${"A".repeat(22)}.${"B".repeat(42)}+`,
     ` ${"A".repeat(22)}.${"B".repeat(43)}`,
-  ])("形の違う token %p を読まないこと", async (token) => {
+  ])("形式の正しくない token %p を読まないこと", async (token) => {
     expect(await readSecretToken(token)).toEqual({ _tag: "Malformed" });
   });
 

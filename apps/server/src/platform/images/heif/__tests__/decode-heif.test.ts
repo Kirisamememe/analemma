@@ -16,7 +16,7 @@ const heicFixture = async (): Promise<Uint8Array> => {
 };
 
 describe("HEIC を PNG にする", () => {
-  test("回転を当てた PNG の一時ファイルを書き、破棄すると消すこと", async () => {
+  test("回転を反映した PNG の一時ファイルを書き、破棄すると削除すること", async () => {
     const decoded = await decodeHeif(await heicFixture(), "heic");
     const { format, width, height } = await sharp(decoded.path).metadata();
 
@@ -28,7 +28,7 @@ describe("HEIC を PNG にする", () => {
   });
 
   test.each(["入力を読めない", "出力を書けない"])(
-    "%sときは、失敗を返して一時ファイルを消すこと",
+    "%sときは、失敗を返して一時ファイルを削除すること",
     async (failure) => {
       await using root = await mkdtempDisposable(
         join(tmpdir(), "analemma-test-"),

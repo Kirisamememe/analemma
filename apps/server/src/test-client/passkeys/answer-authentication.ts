@@ -20,7 +20,7 @@ export type AuthenticationCredentialJson = InferContractRouterInputs<
   typeof contract
 >["auth"]["login"]["verify"];
 
-/** テスト用の認証器で答える、ログインの options と、壊すときの値。 */
+/** テスト用の認証器で答える、ログインの options と、正しい応答から変える値。 */
 export type AuthenticationAnswer = {
   /** 登録したパスキー。 */
   readonly passkey: TestPasskey;

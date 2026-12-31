@@ -53,7 +53,7 @@ describe("createPageModuleRoutes", () => {
     });
   });
 
-  test("作ったページは非公開で最後に付き、取得で中身を返す", async () => {
+  test("作ったページは非公開で一覧の末尾に加わり、取得すると中身も返る", async () => {
     const { api } = setUp();
 
     const created = await api.admin.pageModules.create({

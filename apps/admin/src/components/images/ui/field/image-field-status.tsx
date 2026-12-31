@@ -15,7 +15,7 @@ type Props = {
   children: ReactNode;
 };
 
-/** 画像の代わりに、項目の状態と、差し替える・外す操作を、点線の枠の中に並べる。 */
+/** 画像の代わりに、項目の状態と、差し替える・外す操作を、破線の枠の中に並べる。 */
 export const ImageFieldStatus = ({
   actions: {
     chooseLabel,

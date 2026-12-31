@@ -248,7 +248,7 @@ describe("createPasskeyRoutes", () => {
     expect(failure).toMatchObject({ code: "BAD_REQUEST", status: 400 });
   });
 
-  test("処理中の一覧は、次の一覧に指定した応答を使わないこと", async () => {
+  test("処理中の一覧の取得は、次の取得に指定した応答を使わないこと", async () => {
     const { api, server } = setUp(["MacBook"]);
     const list = server.routes["admin/passkeys/list"];
     const started = Promise.withResolvers<undefined>();

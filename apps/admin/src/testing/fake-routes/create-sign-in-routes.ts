@@ -14,7 +14,7 @@ const LOGIN_OPTIONS = {
   },
 } satisfies FakeReply<"auth/login/options">;
 
-/** ログインする前の、作り物の server の応答を作る。 */
+/** ログインする前の、fake の server の応答を作る。 */
 export const createSignInRoutes = (verify: FakeReply<"auth/login/verify">) => {
   let signedIn = false;
 

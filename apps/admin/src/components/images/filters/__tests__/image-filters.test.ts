@@ -177,7 +177,7 @@ test("画像が付いていないタグは絞り込みに出さず、選んで�
   expect(screen.queryByRole("button", { name: print.name })).toBeNull();
 });
 
-test("選んでいる画像の付いていないタグをキーボードで外してチップが消えるときは「すべて」に、残るタグのチップは自分に focus を保つ", async () => {
+test("画像が1枚も付いていない選択中のタグをキーボードで外し、チップが消えたときは「すべて」へ focus を移し、チップが残るときはそのチップに focus を保つ", async () => {
   const server = createImageRoutes({
     tags: [shore, dusk, print],
     images: [{ title: "港", tags: [shore, dusk] }],
