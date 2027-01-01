@@ -121,6 +121,7 @@ describe("本番のビルド", () => {
 
   test("スクロールで進む animation を、ブラウザが読めない animation の1行にまとめないこと", () => {
     expect(built.css).toContain("condense-modal-title");
+    expect(built.css).toMatch(/animation-timeline:[^;\}]*scroll\(/v);
     expect(built.css).not.toMatch(/animation:[^;\}]*(?:scroll|view)\(/v);
   });
 
