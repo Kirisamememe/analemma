@@ -157,7 +157,7 @@ const lists = {
     background: "none",
     boxShadow: `inset 0 0 0 ${rem(2)} ${MUTED}`,
     font: "inherit",
-    verticalAlign: sizes.taskVerticalAlign,
+    verticalAlign: rem(-2),
   },
   'input[type="checkbox"]:checked': {
     background: cssValue(theme.accent),

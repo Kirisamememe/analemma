@@ -170,7 +170,7 @@ export const wysiwygStyles = {
   ".mde-task": {
     width: TASK,
     height: TASK,
-    margin: `calc(calc(${LEADING} - ${TASK}) / 2) 0`,
+    margin: `calc((${LEADING} - ${TASK}) / 2) 0`,
     verticalAlign: "top",
     accentColor: ACCENT,
   },

@@ -67,9 +67,10 @@ const pxAt16 = (value: string): number | undefined => {
     return pxAt16(fallback);
   }
 
-  const product = /^calc\((?<unit>.+) (?<sign>[*\/]) (?<count>-?\d+)\)$/v.exec(
-    value,
-  )?.groups;
+  const product =
+    /^(?:calc)?\((?<unit>.+) (?<sign>[*\/]) (?<count>-?\d+)\)$/v.exec(
+      value,
+    )?.groups;
 
   if (product !== undefined) {
     const unit = pxAt16(product["unit"] ?? "");
@@ -82,7 +83,7 @@ const pxAt16 = (value: string): number | undefined => {
     return product["sign"] === "/" ? unit / count : unit * count;
   }
 
-  const sum = /^calc\((?<left>.+) (?<sign>[+\-]) (?<right>.+)\)$/v.exec(
+  const sum = /^(?:calc)?\((?<left>.+) (?<sign>[+\-]) (?<right>.+)\)$/v.exec(
     value,
   )?.groups;
 
