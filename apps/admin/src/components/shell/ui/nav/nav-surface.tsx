@@ -21,7 +21,7 @@ export const NavSurface = ({
 }: Props): ReactNode => (
   <div className={merge("bg-surface-strong", className)}>
     <VStack
-      className={merge("scheme-dark edge-outer", contentClassName)}
+      className={merge("h-full scheme-dark edge-outer", contentClassName)}
       gap={0}
     >
       {children}
