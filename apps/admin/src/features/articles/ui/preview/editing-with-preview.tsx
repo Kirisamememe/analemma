@@ -21,17 +21,13 @@ export const EditingWithPreview = ({
 }: Props): ReactNode => (
   <ZStack className="h-full grid-cols-1 grid-rows-1">
     <div
-      className={merge("h-full min-h-0", preview !== undefined && "opacity-0")}
+      className={merge("h-full", preview !== undefined && "opacity-0")}
       inert={preview !== undefined}
     >
       {editing}
     </div>
     {preview !== undefined && (
-      <div
-        className="h-full min-h-0 outline-hidden"
-        ref={previewRef}
-        tabIndex={-1}
-      >
+      <div className="h-full outline-hidden" ref={previewRef} tabIndex={-1}>
         {preview}
       </div>
     )}

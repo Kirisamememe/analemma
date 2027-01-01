@@ -47,7 +47,7 @@ export const ArticleInfoPanel = ({
     {isWide ? (
       <aside
         aria-label={label}
-        className="relative min-h-0 w-90 flex-none edge-l"
+        className="relative w-90 flex-none edge-l"
         hidden={!isOpen}
       >
         <ScrollView label={label} orientation="vertical" scrollbar="overlay">

@@ -23,7 +23,7 @@ export const WysiwygPane = ({
   <section
     aria-label={label}
     className={merge(
-      "relative min-h-0 overflow-clip article-wysiwyg-editor",
+      "relative overflow-clip article-wysiwyg-editor",
       isSourceOpen && "invisible @sm:visible @sm:edge-l",
     )}
   >

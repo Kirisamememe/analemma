@@ -16,7 +16,7 @@ type Props = {
 export const SourcePane = ({ label, isOpen, editorRef }: Props): ReactNode => (
   <section
     aria-label={label}
-    className="absolute inset-0 min-h-0 overflow-clip bg-surface-inset article-source-editor @sm:relative"
+    className="absolute inset-0 overflow-clip bg-surface-inset article-source-editor @sm:relative"
     hidden={!isOpen}
   >
     <EditorSlot ref={editorRef} />
