@@ -33,30 +33,43 @@ const countStaticChildren = (children) => {
   return count;
 };
 
-const stringsIn = (node) => {
-  if (Array.isArray(node)) {
-    return node.flatMap((item) => stringsIn(item));
+const classStringsIn = (node) => {
+  switch (node?.type) {
+    case "Literal":
+      return typeof node.value === "string" ? [node.value] : [];
+    case "TemplateLiteral":
+      return [
+        ...node.quasis.map(({ value }) => value.cooked ?? ""),
+        ...node.expressions.flatMap((part) => classStringsIn(part)),
+      ];
+    case "JSXExpressionContainer":
+      return classStringsIn(node.expression);
+    case "ArrayExpression":
+      return node.elements.flatMap((element) => classStringsIn(element));
+    case "ConditionalExpression":
+      return [node.consequent, node.alternate].flatMap((branch) =>
+        classStringsIn(branch),
+      );
+    case "LogicalExpression":
+      return [
+        ...(node.operator === "&&" ? [] : classStringsIn(node.left)),
+        ...classStringsIn(node.right),
+      ];
+    case "CallExpression":
+      return node.callee.name === "merge"
+        ? node.arguments.flatMap((argument) => classStringsIn(argument))
+        : [];
+    default:
+      return [];
   }
-
-  if (node === null || typeof node !== "object") {
-    return [];
-  }
-
-  if (node.type === "Literal") {
-    return typeof node.value === "string" ? [node.value] : [];
-  }
-
-  return Object.entries(node)
-    .filter(([key]) => key !== "parent")
-    .flatMap(([, value]) => stringsIn(value));
-};
+}; // 条件で比べる文字列や、tv に渡す値は class ではないので集めない
 
 const hasGridClass = (attributes) =>
   attributes
     .filter(
       ({ type, name }) => type === "JSXAttribute" && name.name === "className",
     )
-    .flatMap(({ value }) => stringsIn(value))
+    .flatMap(({ value }) => classStringsIn(value))
     .some((value) => GRID_CLASS.test(value));
 
 /** 子が1つだけの要素に、並べるための部品や grid を使うのを止めるルール。 */

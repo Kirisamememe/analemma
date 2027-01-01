@@ -13,7 +13,9 @@ type Props = {
 export const SingleChildGrid = ({ ref, fill }: Props): ReactNode => (
   <div className={merge("bg-canvas", fill && "grid h-dvh")}>
     <section className="@sm:inline-grid">
-      <div className="grid h-full" ref={ref} />
+      <div className={fill ? "grid h-full" : "h-full"}>
+        <div className={`${fill ? "h-full" : ""} grid`} ref={ref} />
+      </div>
     </section>
   </div>
 );

@@ -335,7 +335,7 @@ describe("単一子の VStack・HStack・Grid・ZStack と grid の class の禁
       singleChildStackIn(
         "invalid/apps/admin/src/features/pages/ui/single-child-grid.tsx",
       ),
-    ).toBe(3);
+    ).toBe(4);
   });
 
   test("複数の子や動的な式を持つ部品と grid の class には診断を出さないこと", () => {
