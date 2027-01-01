@@ -24,5 +24,5 @@ export const Closed: Story = {};
 export const Open: Story = { args: { defaultOpen: true } };
 
 export const Pending: Story = {
-  args: { isPending: true, pendingLabel: "送信中" },
+  args: { isPending: true, pendingLabel: "アップロード中" },
 };

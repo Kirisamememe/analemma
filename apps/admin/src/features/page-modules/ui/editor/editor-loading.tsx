@@ -28,7 +28,7 @@ export const EditorLoading = ({ title, label }: Props): ReactNode => (
     <EditorLayout
       heading={<Skeleton shape="control-sm" width="lg" />}
       panel={
-        <VStack as="span" gap={4}>
+        <VStack as="span" className="py-8" gap={4}>
           {LINES.map((index) => (
             <Skeleton key={index} shape="text" width="full" />
           ))}

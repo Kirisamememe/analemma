@@ -45,7 +45,7 @@ describe("loadImagesPage", () => {
 });
 
 describe("prependImage", () => {
-  test("最初のページに、新しく足した順を保って足し、読んである画像は動かさない", async () => {
+  test("最初のページに、新しく追加した順を保って足し、読んである画像は動かさない", async () => {
     const server = createImageRoutes([{ title: "前から" }]);
     const { api } = createFakeApi(server.routes);
 

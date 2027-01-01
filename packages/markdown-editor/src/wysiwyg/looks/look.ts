@@ -32,7 +32,7 @@ export type LineLook = {
   readonly style?: string | undefined;
 };
 
-/** 本文の範囲の代わりに置く部品。 */
+/** 本文の範囲の代わりに置く widget。 */
 export type Widget =
   | {
       /** 水平線。 */
@@ -45,7 +45,7 @@ export type Widget =
       readonly left: string;
     }
   | {
-      /** 番号つきの箇条書きの記号。 */
+      /** 番号付きリストの記号。 */
       readonly type: "number";
       /** 公開時の番号。 */
       readonly number: number;
@@ -53,13 +53,13 @@ export type Widget =
       readonly left: string;
     }
   | {
-      /** どの部品か(タスクリストのチェックボックス)。 */
+      /** どの widget か(タスクリストのチェックボックス)。 */
       readonly type: "task";
       /** チェックが入っているか。 */
       readonly checked: boolean;
     };
 
-/** 本文の範囲を、部品に置き換える見た目。 */
+/** 本文の範囲を、widget に置き換える見た目。 */
 export type WidgetLook = {
   /** どの見た目か。 */
   readonly kind: "widget";
@@ -67,7 +67,7 @@ export type WidgetLook = {
   readonly from: number;
   /** 範囲の終わり。 */
   readonly to: number;
-  /** 置く部品。 */
+  /** 置く widget。 */
   readonly widget: Widget;
 };
 

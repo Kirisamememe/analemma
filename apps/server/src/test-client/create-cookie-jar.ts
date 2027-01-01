@@ -14,7 +14,7 @@ const splitPair = (pair: string): readonly [string, string] => {
   return [pair.slice(0, index).trim(), pair.slice(index + 1).trim()];
 };
 
-/** テストのために、Set-Cookie を覚えて送り返す cookie jar を作る。 */
+/** テストのために、Set-Cookie を保存して送り返す cookie jar を作る。 */
 export const createCookieJar = (seed = ""): CookieJar => {
   const cookies = new Map(
     seed

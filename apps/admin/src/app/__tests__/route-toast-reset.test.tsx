@@ -32,8 +32,8 @@ const failLogOut = async (): Promise<void> => {
   ).toBeDefined();
 };
 
-describe("画面遷移時の失敗 Toast クローズ", () => {
-  test("別のパスへ画面を移ると、失敗の Toast だけを閉じ、成功の Toast は残す", async () => {
+describe("画面を移ったときの失敗の Toast", () => {
+  test("別のパスの画面へ移ると、失敗の Toast だけを閉じ、成功の Toast は残す", async () => {
     const server = createPasskeyRoutes([{ name: "MacBook", backedUp: true }]);
 
     server.replyNext("admin/session/logOut", () => ({
@@ -56,7 +56,7 @@ describe("画面遷移時の失敗 Toast クローズ", () => {
     await userEvent.type(field, "Mac mini");
     await userEvent.click(screen.getByRole("button", { name: "保存" }));
     expect(
-      await screen.findByText("パスキーの名前を変更しました。"),
+      await screen.findByText("パスキーの名前を変更しました"),
     ).toBeDefined();
 
     await failLogOut();
@@ -77,7 +77,7 @@ describe("画面遷移時の失敗 Toast クローズ", () => {
         ),
       ).toBeNull();
     });
-    expect(screen.getByText("パスキーの名前を変更しました。")).toBeDefined();
+    expect(screen.getByText("パスキーの名前を変更しました")).toBeDefined();
   });
 
   test("大文字や末尾スラッシュを含む同一パス上で検索パラメータを変えても失敗の Toast は残し、別パスへ移ると閉じる", async () => {

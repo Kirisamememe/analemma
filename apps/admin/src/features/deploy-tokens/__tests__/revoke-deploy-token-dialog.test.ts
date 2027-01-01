@@ -26,7 +26,7 @@ const openRevoke = async (): Promise<HTMLElement> => {
   );
 
   return screen.findByRole("dialog", {
-    name: "「本番のデプロイ」を取り消しますか?",
+    name: "「本番のデプロイ」を取り消しますか？",
   });
 };
 
@@ -41,7 +41,7 @@ describe("RevokeDeployTokenDialog", () => {
     );
 
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "「本番のデプロイ」を取り消しました。",
+      "「本番のデプロイ」を取り消しました",
     );
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
@@ -85,7 +85,7 @@ describe("RevokeDeployTokenDialog", () => {
     );
 
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "このトークンはもうありません。",
+      "このトークンはもうありません",
     );
     expect(screen.getByRole("dialog")).toBe(dialog);
     expect(listCalls()).toBe(before + 1);

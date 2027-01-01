@@ -20,21 +20,21 @@ afterEach(() => {
 });
 
 describe("syncLocale", () => {
-  test("切り替えた言語を、html の lang に入れ、利用者が選んだ言語として localStorage に置く", async () => {
+  test("切り替えた言語を、html の lang に入れ、利用者が選んだ言語として localStorage に保存する", async () => {
     await setUp("en").changeLanguage("zh-Hans");
 
     expect(document.documentElement.lang).toBe("zh-Hans");
     expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBe("zh-Hans");
   });
 
-  test("対応していない言語に切り替えたら、html の lang に英語を入れ、localStorage にも英語を置く", async () => {
+  test("対応していない言語に切り替えたら、html の lang に英語を入れ、localStorage にも英語を保存する", async () => {
     await setUp("ja").changeLanguage("fr");
 
     expect(document.documentElement.lang).toBe("en");
     expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBe("en");
   });
 
-  test("切り替えていなければ、ブラウザの言語から選んだ言語を置かない", () => {
+  test("切り替えていなければ、ブラウザの言語から選んだ言語を保存しない", () => {
     setUp("ja");
 
     expect(document.documentElement.lang).toBe("ja");

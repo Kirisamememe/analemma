@@ -1,4 +1,4 @@
-/** 管理画面の ui/ で、素の flex を書く(inline-flex とレスポンシブ復帰の sm:flex は止めない)。 */
+/** 管理画面の ui/ で、素の flex を書く(inline-flex と sm:flex は止めない)。 */
 export const FlexRow = () => (
   <div className="flex items-center gap-2">
     <span className="inline-flex items-center">行</span>

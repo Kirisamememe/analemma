@@ -5,7 +5,7 @@ import type { ImageEditor } from "./hooks/use-edit-image";
 import { ConfirmDialog } from "@/components/confirm-dialog/ui/confirm-dialog";
 import { useTranslate } from "@/i18n/use-translate";
 
-/** 閉じる前と離れる前の確かめに渡す値。 */
+/** 閉じる前と離れる前の確認の Dialog に渡す値。 */
 type Props = Pick<ImageEditor, "confirmation" | "stay" | "discard">;
 
 /** 保存していない変更を残して閉じる前と、保存の途中で離れる前に確かめる Dialog。 */

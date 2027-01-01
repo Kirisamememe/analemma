@@ -3,10 +3,10 @@ import { parseSync } from "oxc-parser";
 import { RULE_EXEMPTIONS } from "../lint/config/rule-exemptions";
 import { isDisableDirective } from "./disable-directives";
 
-/** ルールを外すファイルの一覧に無ければ越えられない、コードの行数。 */
+/** ルールを外すファイルの一覧に無ければ超えられない、コードの行数。 */
 export const SOFT_LIMIT = 400;
 
-/** 理由があっても越えられない、コードの行数。 */
+/** 理由があっても超えられない、コードの行数。 */
 export const HARD_LIMIT = 800;
 
 /** 400行を超えるファイルを、ルールを外すファイルの一覧で外すルール。 */
@@ -26,7 +26,7 @@ export const LONG_FILES: ReadonlySet<string> = new Set(
   ),
 );
 
-/** 検査するソースのファイル。 */
+/** 検査するソースファイル。 */
 export type SourceFile = {
   /** リポジトリの直下から数えたパス。 */
   readonly path: string;
@@ -34,7 +34,7 @@ export type SourceFile = {
   readonly text: string;
 };
 
-/** ソースのファイルの中のコメント。 */
+/** ソースファイルの中のコメント。 */
 type Comment = {
   /** コメントの形。 */
   readonly type: "Block" | "Line";
@@ -114,7 +114,7 @@ const directiveProblems = (comments: readonly Comment[]): string[] =>
     ? ["lint を抑制するコメントがある"]
     : [];
 
-/** ソースのファイル1つについて、抑制のコメントに左右されない約束の違反を集める。 */
+/** ソースファイル1つについて、抑制コメントでは外せない規約への違反を集める。 */
 export const checkSourceFile = (
   { path, text: source }: SourceFile,
   longFiles: ReadonlySet<string> = LONG_FILES,

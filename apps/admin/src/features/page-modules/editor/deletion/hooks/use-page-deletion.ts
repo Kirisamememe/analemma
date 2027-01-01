@@ -7,8 +7,8 @@ import { deletePageModule } from "../../queries/delete-page-module";
 import { useAppContext } from "@/api/app-context";
 import { useApiCache, useApiMutation } from "@/api/server-state/server-state";
 import {
-  PAGE_MODULES_QUERY_KEY,
   type PageModuleSummary,
+  refreshPageModules,
 } from "@/features/page-modules/queries/page-modules-query";
 import { useTranslate } from "@/i18n/use-translate";
 
@@ -31,14 +31,14 @@ export const usePageDeletion = ({
   const t = useTranslate();
   const toast = useToast();
   const failureToastId = `delete-page-module:${page.id}`;
-  const { refresh } = useApiCache();
+  const cache = useApiCache();
   const { api } = useAppContext();
   const [isOpen, setIsOpen] = useState(false);
 
   const deleting = useApiMutation({
     send: () => deletePageModule(api, page.id),
     onSuccess: async ({ _tag }) => {
-      await refresh(PAGE_MODULES_QUERY_KEY); // 一覧に戻ったとき、消したページを出さない
+      await refreshPageModules(cache); // 一覧に戻ったとき、消したページを出さない
 
       if (_tag === "Deleted") {
         toast.show({
@@ -61,16 +61,16 @@ export const usePageDeletion = ({
         tone: "danger",
         message: t("pageModules.deleteFailed"),
       });
-      void refresh(PAGE_MODULES_QUERY_KEY); // 削除できてから応答だけが失敗したときも、一覧を合わせる
+      void refreshPageModules(cache); // 削除できてから応答だけが失敗したときも、一覧を合わせる
     },
   });
 
   return {
-    /** 確かめの Dialog を開いているか。 */
+    /** 確認の Dialog を開いているか。 */
     isOpen,
-    /** 削除を送っているか。 */
+    /** 削除のリクエストを送信中か。 */
     isPending: deleting.isPending,
-    /** もう消えていて、削除を送れないか。 */
+    /** もう消えていて、削除のリクエストを送れないか。 */
     isGone: deleting.data?._tag === "NotFound",
     /** 削除してよいかを尋ねる。 */
     ask: (): void => {
@@ -82,7 +82,7 @@ export const usePageDeletion = ({
       toast.close(failureToastId);
       setIsOpen(false);
     },
-    /** 削除を送る。 */
+    /** 削除のリクエストを送る。 */
     confirm: (): void => {
       if (!isOpen) return; // 閉じ始めた後に遅れて届いた押下では送らない
 

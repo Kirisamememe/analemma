@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test } from "bun:test";
 
 import { IMAGE_COUNTS_KEY } from "@/queries/image-counts-query";
-import { tagsQueryKey } from "@/queries/tags-query";
+import { tagsKey } from "@/queries/tags-query";
 import type { FakeReply } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { renderApp } from "@/testing/render-app";
@@ -13,7 +13,8 @@ afterEach(cleanup);
 const conditionsName = "絞り込みの条件";
 const countsFailed = "枚数を読み込めませんでした";
 const tagsFailed = "タグを読み込めませんでした";
-const tags = [{ id: "019b0000-0000-7000-8000-00000000000a", name: "海" }];
+const sea = { id: "019b0000-0000-7000-8000-00000000000a", name: "海" };
+const tags = [sea];
 
 const conditions = (): HTMLElement =>
   screen.getByRole("button", { name: /^絞り込みの条件/v });
@@ -21,12 +22,12 @@ const conditions = (): HTMLElement =>
 /** タグのチップも、絞り込みの条件のボタンも、並び順も出ていないことを確かめる。 */
 const expectNoBand = (): void => {
   expect(screen.queryByRole("button", { name: "すべて" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "タグ無し" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "タグなし" })).toBeNull();
   expect(screen.queryByRole("button", { name: /^絞り込みの条件/v })).toBeNull();
   expect(screen.queryByRole("group", { name: "並べ替え" })).toBeNull();
 };
 
-test("初回の集計を待つ間は帯の操作を出さず、届いたらタグと枚数のそろった帯を出す", async () => {
+test("初回の集計を待つ間は絞り込みバーの操作を出さず、届いたらタグと枚数のそろったバーを出す", async () => {
   const server = createImageRoutes({ tags, images: [{ tags }, {}] });
   const pending = Promise.withResolvers<FakeReply<"admin/images/counts">>();
   server.replyNext("admin/images/counts", () => pending.promise);
@@ -41,6 +42,7 @@ test("初回の集計を待つ間は帯の操作を出さず、届いたらタ�
         any: 0,
         all: 0,
         byStatus: [{ status: "published", count: 2 }],
+        byTag: [{ tagId: sea.id, count: 1 }],
       },
     });
   });
@@ -49,7 +51,7 @@ test("初回の集計を待つ間は帯の操作を出さず、届いたらタ�
   expect(screen.getByRole("group", { name: "並べ替え" })).toBeDefined();
 });
 
-test("集計が先に届いても、最初の画像が届くまで帯の操作を出さない", async () => {
+test("集計が先に届いても、最初の画像が届くまで絞り込みバーの操作を出さない", async () => {
   const { routes } = createImageRoutes({ tags, images: [{ tags }, {}] });
   const gate = Promise.withResolvers<undefined>();
 
@@ -65,9 +67,9 @@ test("集計が先に届いても、最初の画像が届くまで帯の操作�
     },
   });
 
-  await screen.findByText("画像を読み込んでいます。");
+  await screen.findByText("画像を読み込んでいます");
   await waitFor(() => {
-    expect(queryClient.getQueryData(tagsQueryKey())).toBeDefined();
+    expect(queryClient.getQueryData(tagsKey("images"))).toBeDefined();
     expect(
       queryClient
         .getQueriesData({ queryKey: IMAGE_COUNTS_KEY })
@@ -90,7 +92,14 @@ test("画像が0件と確定したら、タグ欄も絞り込み・並び順の�
   expectNoBand();
   act(() => {
     pending.resolve({
-      output: { total: 0, untagged: 0, any: 0, all: 0, byStatus: [] },
+      output: {
+        total: 0,
+        untagged: 0,
+        any: 0,
+        all: 0,
+        byStatus: [],
+        byTag: [],
+      },
     });
   });
   await waitFor(() => {
@@ -99,12 +108,12 @@ test("画像が0件と確定したら、タグ欄も絞り込み・並び順の�
   expectNoBand();
 });
 
-test("画像が0件でも URL で絞り込んでいるときは帯を残し、解除すると帯を隠す", async () => {
+test("画像が0件でも URL で絞り込んでいるときは絞り込みバーを残し、解除するとバーを隠す", async () => {
   const server = createImageRoutes();
   const user = userEvent.setup();
   renderApp({ path: "/images?tags=untagged", routes: server.routes });
   await screen.findByRole("heading", { name: "条件に合う画像がありません" });
-  expect(await screen.findByRole("button", { name: "タグ無し" })).toBeDefined();
+  expect(await screen.findByRole("button", { name: "タグなし" })).toBeDefined();
   expect(conditions()).toBeDefined();
   await user.click(screen.getByRole("button", { name: "すべての画像を表示" }));
   await screen.findByRole("heading", { name: "画像はまだありません" });
@@ -137,6 +146,7 @@ test("タグの集計を待つ間は直前の内訳を保ち、応答後は残�
         any: 1,
         all: 1,
         byStatus: [{ status: "published", count: 1 }],
+        byTag: [{ tagId: sea.id, count: 1 }],
       },
     });
   });
@@ -170,7 +180,7 @@ test("画像だけの読み込みでは状態別の枚数を保ち、集計に�
   expect(conditions().textContent).toBe(conditionsName);
 });
 
-test("初回の集計を再試行する間も帯の操作を出さずに同じボタンに focus を保ち、再び失敗したらやり直せる", async () => {
+test("初回の集計を再試行する間も絞り込みバーの操作を出さずに同じボタンに focus を保ち、再び失敗したらやり直せる", async () => {
   const server = createImageRoutes();
   const failure = { error: "SERVICE_UNAVAILABLE", defined: false } as const;
   server.replyNext("admin/images/counts", () => failure);
@@ -219,6 +229,7 @@ test("複数タグのURLを直接開いたらタグ列が揃ってから解除�
         any: 1,
         all: 1,
         byStatus: [{ status: "published", count: 1 }],
+        byTag: [sea, sky].map(({ id }) => ({ tagId: id, count: 1 })),
       },
     });
   });
@@ -286,6 +297,10 @@ test("一致条件の集計を待つ間はボタンの要約を保ち、Popover 
         any: 2,
         all: 1,
         byStatus: [{ status: "published", count: 1 }],
+        byTag: [
+          { tagId: sea.id, count: 2 },
+          { tagId: sky.id, count: 1 },
+        ],
       },
     });
   });
@@ -354,8 +369,8 @@ test("タグも枚数も読み込めなかったら、タグの列の場所で�
     path: "/images",
     routes: {
       ...server.routes,
-      "admin/tags/list": () => {
-        if (!failTags) return server.routes["admin/tags/list"]({});
+      "admin/tags/list": (input) => {
+        if (!failTags) return server.routes["admin/tags/list"](input);
 
         failTags = false;
 
@@ -382,8 +397,8 @@ test("タグだけを読み込めなくても、状態の絞り込みと並び�
     path: "/images",
     routes: {
       ...server.routes,
-      "admin/tags/list": () => {
-        if (!failTags) return server.routes["admin/tags/list"]({});
+      "admin/tags/list": (input) => {
+        if (!failTags) return server.routes["admin/tags/list"](input);
 
         failTags = false;
 

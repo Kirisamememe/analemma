@@ -11,17 +11,17 @@ import { createTestApp, type TestAppOptions } from "@/testing/create-test-app";
 type AppPreviewProps = {
   /** 最初に開くパス。 */
   path: string;
-  /** 作り物の server の応答を作る関数(story を開いたときに1回だけ呼ぶ)。 */
+  /** fake の server の応答を作る関数(story を開いたときに1回だけ呼ぶ)。 */
   createRoutes: () => FakeRoutes;
-  /** 画像の送信中に作り物の進み具合を通知する。 */
+  /** 画像の送信中に fake の進捗を通知する。 */
   uploadProgress?: TestAppOptions["uploadProgress"];
-  /** 作り物の認証器。 */
+  /** fake の認証器。 */
   authenticator?: Authenticator;
-  /** 開く前に、ブラウザの中の DB に値を置く関数。 */
+  /** 開く前に、IndexedDB に値を保存する関数。 */
   seedLocalDatabase?: (localDatabase: LocalDatabase) => void;
 };
 
-/** 作り物の server と認証器につないだ管理画面を、story の i18next の instance で描く。 */
+/** fake の server と認証器につないだ管理画面を、story の i18next の instance で描く。 */
 export const AppPreview = ({
   path,
   createRoutes,

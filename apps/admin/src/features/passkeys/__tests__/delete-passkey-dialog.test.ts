@@ -14,7 +14,7 @@ const confirmDelete = async (): Promise<void> => {
   );
 
   const dialog = await screen.findByRole("dialog", {
-    name: "「MacBook」を削除しますか?",
+    name: "「MacBook」を削除しますか？",
   });
 
   await userEvent.click(within(dialog).getByRole("button", { name: "削除" }));
@@ -54,7 +54,7 @@ describe("DeletePasskeyDialog", () => {
     await confirmDelete();
 
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "最後のパスキーは削除できません。",
+      "最後のパスキーは削除できません",
     );
     expect(screen.getByRole("dialog")).toBeDefined();
   });

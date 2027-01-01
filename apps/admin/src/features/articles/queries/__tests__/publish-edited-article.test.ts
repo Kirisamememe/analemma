@@ -17,7 +17,7 @@ const setUp = async (seed: FakeArticleSeed) => {
   return { api, id: drafts[0]?.id ?? "" };
 };
 
-test("下書きを公開し、足りない項目があれば、公開せずにその項目を返す", async () => {
+test("下書きを公開し、足りない欄があれば、公開せずにその欄の名前を返す", async () => {
   const ready = await setUp({
     title: "冬の朝",
     datetime: "2026-12-01T00:00:00Z",

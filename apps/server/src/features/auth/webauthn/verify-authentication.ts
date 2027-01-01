@@ -22,7 +22,7 @@ export type AuthenticationResponse = {
 
 /** ログインの検証で照らし合わせる値。 */
 export type AuthenticationExpectation = AuthenticatorExpectation & {
-  /** server が出した challenge。 */
+  /** server が発行した challenge。 */
   readonly challenge: Uint8Array;
   /** 管理画面の origin。 */
   readonly origin: string;
@@ -44,7 +44,7 @@ export type VerifiedAuthentication = {
   readonly signCount: number;
   /** BS:今、同期されているか。 */
   readonly backedUp: boolean;
-  /** `signCount` が、保存した値から戻ったか。 */
+  /** `signCount` が、保存した値から増えていないか(どちらも 0 のときを除く)。 */
   readonly counterWentBack: boolean;
   /** BE が、登録したときと変わったか。 */
   readonly backupEligibilityChanged: boolean;

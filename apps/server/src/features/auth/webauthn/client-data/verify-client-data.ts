@@ -10,7 +10,7 @@ import {
 export type ClientDataExpectation = {
   /** 登録は `webauthn.create`、ログインは `webauthn.get`。 */
   readonly type: "webauthn.create" | "webauthn.get";
-  /** server が出した challenge。 */
+  /** server が発行した challenge。 */
   readonly challenge: Uint8Array;
   /** 管理画面の origin。 */
   readonly origin: string;
@@ -19,7 +19,7 @@ export type ClientDataExpectation = {
 const invalid = (problem: string): WebAuthnRejection =>
   reject(`clientDataJSON: ${problem}`);
 
-/** clientDataJSON を、出した challenge と管理画面の origin に照らす。 */
+/** clientDataJSON を、発行した challenge や管理画面の origin と照合する。 */
 export const verifyClientData = (
   clientDataJson: Uint8Array,
   expected: ClientDataExpectation,
@@ -40,7 +40,7 @@ export const verifyClientData = (
   });
 
   if (clientData.challenge !== challenge) {
-    return invalid("challenge が出したものと違う");
+    return invalid("challenge が発行したものと違う");
   }
 
   if (clientData.origin !== expected.origin) {

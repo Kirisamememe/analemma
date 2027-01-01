@@ -17,11 +17,11 @@ import { createFieldGuide } from "@/components/forms/logic/field-guide";
 import { ImageField } from "@/components/images/image-field";
 import { useLocale, useTranslate } from "@/i18n/use-translate";
 
-/** 記事情報の項目に渡す値。 */
+/** 記事情報の入力欄に渡す値。 */
 type Props = {
   /** 記事情報のフォーム。 */
   form: ReturnType<typeof useInfoForm>["form"];
-  /** 「更新」で止まった欄の誤り。 */
+  /** 「更新」で止まった欄のエラー。 */
   problems: ServerErrorStore;
   /** 日時の入力の途中かどうか。 */
   uncommittedInputs: UncommittedInputStore;
@@ -44,7 +44,7 @@ export const ArticleInfoFields = ({
 
   const changed = (name: string) => ({
     onChange: () => {
-      problems.clearFor(name); // 直し始めた欄の誤りは消す
+      problems.clearFor(name); // 直し始めた欄のエラーは消す
       onChange();
     },
   });

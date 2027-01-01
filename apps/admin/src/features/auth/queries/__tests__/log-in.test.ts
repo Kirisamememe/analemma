@@ -92,7 +92,7 @@ describe("logIn", () => {
     },
   );
 
-  test("origin を断られたら(設定の誤り)、想定外の失敗として throw する", () => {
+  test("server が origin を断ったら(設定の誤り)、想定外の失敗として throw する", () => {
     const server = serverReplying({ error: "FORBIDDEN" });
 
     expect(

@@ -17,7 +17,7 @@ export const propertyKey = (property) => {
   return property.key.type === "Identifier" ? property.key.name : undefined;
 };
 
-/** scope を外へたどって、名前の変数と、それを宣言した scope を探す。 */
+/** scope を外側へたどり、指定した名前の変数と、それを宣言した scope を探す。 */
 export const findVariable = (scope, name) => {
   for (let current = scope; current !== null; current = current.upper) {
     const variable = current.set.get(name);

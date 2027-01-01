@@ -2,10 +2,7 @@ import { eq, ne, and, notExists, sql } from "drizzle-orm";
 
 import type { ContractInputs } from "@analemma/contract";
 
-import { articleTagAssignment } from "@/db/schema/article";
-import { imageTagAssignment } from "@/db/schema/image-tags";
 import { tag } from "@/db/schema/tag";
-import { isCollectionTag } from "@/features/page-modules/queries/collection-pages.query";
 import type { Database, DatabaseExecutor } from "@/platform/database";
 
 /** タグの行。 */
@@ -72,40 +69,4 @@ export const changeTagName = (
     }
 
     return { _tag: "Renamed", row } as const;
-  });
-
-/** 画像や記事に付いていず、記事コレクションの条件にも使っていないタグを消す。 */
-export const deleteUnusedTag = (db: Database, id: string) =>
-  db.transaction(async (tx) => {
-    await lockTags(tx);
-
-    const [row] = await tx
-      .select({ id: tag.id })
-      .from(tag)
-      .where(eq(tag.id, id))
-      .for("update");
-
-    if (!row) return { _tag: "Missing" } as const;
-
-    const [imageAssignment] = await tx
-      .select({ id: imageTagAssignment.imageId })
-      .from(imageTagAssignment)
-      .where(eq(imageTagAssignment.tagId, id))
-      .limit(1);
-
-    if (imageAssignment) return { _tag: "InUse" } as const;
-
-    const [articleAssignment] = await tx
-      .select({ id: articleTagAssignment.articleId })
-      .from(articleTagAssignment)
-      .where(eq(articleTagAssignment.tagId, id))
-      .limit(1);
-
-    if (articleAssignment || (await isCollectionTag(tx, id))) {
-      return { _tag: "InUse" } as const;
-    }
-
-    await tx.delete(tag).where(eq(tag.id, id));
-
-    return { _tag: "Deleted" } as const;
   });

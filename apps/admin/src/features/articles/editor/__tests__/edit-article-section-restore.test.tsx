@@ -75,7 +75,7 @@ describe("EditArticleSection の、ブラウザの書きかけからの再開", 
     const { editor } = await setUp(UPDATED_AT);
 
     expect(editor.value()).toBe(BACKED_UP_BODY);
-    expect(screen.getByText(/にこのブラウザに保存$/v)).toBeDefined();
+    expect(screen.getByText(/にこのブラウザへ保存$/v)).toBeDefined();
 
     await user.click(screen.getByRole("button", { name: "記事情報" }));
 
@@ -89,7 +89,7 @@ describe("EditArticleSection の、ブラウザの書きかけからの再開", 
     const { editor, load } = await setUp("2026-12-04T01:00:00.000Z");
 
     expect(editor.value()).toBe("# 冬の朝\n\n公開した本文");
-    expect(screen.queryByText(/このブラウザに保存$/v)).toBeNull();
+    expect(screen.queryByText(/このブラウザへ保存$/v)).toBeNull();
 
     editor.write("# 冬の朝\n\n最新に書き足した");
     cleanup(); // 画面を離れると、待っている保存を済ませる

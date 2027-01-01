@@ -42,7 +42,9 @@ export const dropboxPhoto = z.object({
   path: z
     .string()
     .startsWith("/")
-    .describe("App folder の中のパス(Dropbox に見える大文字と小文字)。"),
+    .describe(
+      "App folder の中のパス(大文字と小文字は、Dropbox での表示のとおり)。",
+    ),
   size: z.int().nonnegative().describe("ファイルの大きさ(bytes)。"),
   modifiedAt: z.iso
     .datetime({ offset: true })
@@ -57,7 +59,7 @@ export const dropboxPhoto = z.object({
     .object({
       imageId: imageId
         .nullable()
-        .describe("取り込んで作った画像の ID。画像を消していれば null。"),
+        .describe("取り込んで作った画像の ID。画像を削除していれば null。"),
       importedAt: z.iso.datetime({ offset: true }).describe("取り込んだ日時。"),
     })
     .nullable()
@@ -78,10 +80,10 @@ export const dropboxImportStatus = z
     "failed",
   ])
   .describe(
-    "waiting は順番を待っている、importing は読んで変換している、added は画像を作った、already-added は同じ中身の写真を取り込み済み、not-found は始めたときの取り込める写真の一覧に無い(写真の拡張子でないファイルを含む)か、読もうとしたときに Dropbox に無い、changed は選んだ後に中身が変わった、too-large は大きすぎる、unsupported は形式に対応していない、failed は想定外の失敗。",
+    "waiting: 順番待ち。importing: 読み込みと変換の途中。added: 画像を作った。already-added: 同じ中身の写真を取り込み済み。not-found: 取り込みを始めた時点で、取り込める写真の一覧に無い(写真の拡張子でないファイルを含む)か、読み込むときに Dropbox に無かった。changed: 選んだ後に中身が変わった。too-large: 大きすぎる。unsupported: 形式に対応していない。failed: 想定外の失敗。",
   );
 
-/** 1回の取り込みの進み具合。 */
+/** 1回の取り込みの進捗。 */
 export const dropboxImport = z.object({
   startedAt: z.iso.datetime({ offset: true }).describe("始めた日時。"),
   finishedAt: z.iso
@@ -108,5 +110,5 @@ export const dropboxImport = z.object({
     .describe("選んだ順の写真。"),
 });
 
-/** 1回の取り込みの進み具合の値。 */
+/** 1回の取り込みの進捗の値。 */
 export type DropboxImport = z.output<typeof dropboxImport>;

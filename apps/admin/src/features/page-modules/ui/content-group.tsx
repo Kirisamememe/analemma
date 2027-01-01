@@ -13,11 +13,11 @@ import { nestGeometry } from "./nest-geometry";
 export type ContentGroupProps = {
   /** 見出しの名前。 */
   label: string;
-  /** まとまりに結び付いた誤り。 */
+  /** まとまりに結び付いたエラー。 */
   error: string | undefined;
   /** 値を変えたことを示す文言。 */
   changedLabel?: string | undefined;
-  /** 項目の型。 */
+  /** フィールドの型。 */
   kind: "group" | "repeat";
   /** 親の group から見出しに枝をつなぐか。 */
   inGroup?: boolean;
@@ -25,7 +25,7 @@ export type ContentGroupProps = {
   children: ReactNode;
 };
 
-/** group と repeat に、見出しの名前と誤りの説明を結び付ける。 */
+/** group と repeat に、見出しの名前とエラーの説明を結び付ける。 */
 export const ContentGroup = ({
   label,
   error,

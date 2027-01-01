@@ -23,7 +23,7 @@ export const Vertical: Story = {
       <Button aria-label="編集する" icon="pencil" size="sm" tone="quiet" />
       <Button aria-label="固定する" icon="pin" size="sm" tone="quiet" />
       <Separator orientation="vertical" />
-      <Button aria-label="削除する" icon="trash-2" size="sm" tone="quiet" />
+      <Button aria-label="削除" icon="trash-2" size="sm" tone="quiet" />
     </HStack>
   ),
 };

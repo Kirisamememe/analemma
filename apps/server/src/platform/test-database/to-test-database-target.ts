@@ -10,7 +10,7 @@ export const TEST_POSTGRES = {
   },
 } as const;
 
-/** テスト用の PostgreSQL で使うロールの種類。 */
+/** テスト用の PostgreSQL で使うロール(`app` か `admin`)。 */
 export type TestRole = keyof typeof TEST_POSTGRES.roles;
 
 /** テスト用の PostgreSQL の DB への、指定したロールの接続先を作る。 */

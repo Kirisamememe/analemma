@@ -80,7 +80,7 @@ const isChecked = (checkout: string): boolean =>
 type HookInput = {
   /** セッションが今いるフォルダ。 */
   readonly cwd: string;
-  /** hook が止めた後の、2回目の終わりか。 */
+  /** hook に一度止められた後の、2回目の Stop か。 */
   readonly stop_hook_active?: boolean;
 };
 
@@ -148,7 +148,7 @@ describe("作業の終わりの check", () => {
       makeFolder: () => makeCheckouts("other").main,
     },
     {
-      name: "消した worktree",
+      name: "削除した worktree",
       makeFolder: () => join(temporaryRoot, "removed"),
     },
   ])(

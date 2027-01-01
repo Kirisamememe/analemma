@@ -13,7 +13,7 @@ export type ImageDrawingOptions = {
   readonly images: ReadonlyMap<string, MarkdownImage>;
   /** 一覧に無い画像の所に描く画像。 */
   readonly loading: MarkdownImage;
-  /** 描ける書き方なのに、一覧に無かった画像の ID を受け取る関数。 */
+  /** 構文は正しいのに、一覧に無かった画像の ID を受け取る関数。 */
   readonly onMissing?: (id: string) => void;
 };
 

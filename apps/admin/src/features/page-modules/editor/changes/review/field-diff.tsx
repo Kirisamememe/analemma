@@ -11,7 +11,7 @@ import { ImageValue } from "./image-value";
 
 import { useTranslate } from "@/i18n/use-translate";
 
-/** 1つのフィールドの違いに渡す値。 */
+/** 1つのフィールドの違いを見せる部品に渡す値。 */
 type Props = {
   /** 種類の定義のフィールド(slug とタイトルでは無し)。 */
   definition: ChangedField["definition"] | undefined;

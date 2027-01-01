@@ -60,7 +60,7 @@ test("記事の一覧は、下書きを除いて日時の新しい順に返し�
   ]);
 });
 
-test("下書きの一覧は、更新日時の新しい順に書き出しと一緒に返す", async () => {
+test("下書きの一覧は、更新日時の新しい順に、本文の冒頭と一緒に返す", async () => {
   const { drafts } = await setUp().admin.articles.list({});
 
   expect(drafts.map(({ title, opening }) => [title, opening])).toEqual([
@@ -107,7 +107,7 @@ test("タグの一覧と記事ごとのタグを、固定タグの順・件数�
   const api = setUp();
 
   const [{ tags }, { articles, drafts }] = await Promise.all([
-    api.admin.tags.list(),
+    api.admin.tags.list({ scope: "articles" }),
     api.admin.articles.list({}),
   ]);
 
@@ -130,7 +130,7 @@ test("タグの一覧と記事ごとのタグを、固定タグの順・件数�
   ]);
 });
 
-test("下書きは slug が重なっても作れ、公開中・非公開にするときに、足りない項目と slug の重なりで断る", async () => {
+test("下書きは slug が重複していても作れ、公開中・非公開にするときに、slug・タイトル・日時の不備か slug の重複があれば断る", async () => {
   const api = createFakeApi(
     createArticleRoutes({
       articles: [

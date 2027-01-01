@@ -47,7 +47,7 @@ export type ConversionResult = {
     | undefined;
 };
 
-/** 同じ server の画像の変換の結果を今も待っているアップロードにだけ、取り直した結果を当てる。 */
+/** 同じ server の画像の変換の結果を今も待っているアップロードにだけ、取り直した結果を反映する。 */
 export const withConverted =
   ({ id, imageId, image }: ConversionResult) =>
   (uploads: readonly ImageUpload[]): readonly ImageUpload[] =>

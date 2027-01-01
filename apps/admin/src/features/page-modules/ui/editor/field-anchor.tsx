@@ -8,7 +8,7 @@ type Props = {
   children: ReactNode;
 };
 
-/** 情報の欄から見せに行くときの目当てになる、フィールドを包む要素。 */
+/** 情報の欄からスクロールするときの移動先になる、フィールドを包む要素。 */
 export const FieldAnchor = ({ id, children }: Props): ReactNode => (
   <div id={id}>{children}</div>
 );

@@ -31,7 +31,7 @@ export const classVariableInit = (identifier, context) => {
     : undefined;
 };
 
-/** class の検査が中身を読む、同じファイルの const の変数か、その引き当てか。 */
+/** class の検査が中身を読める、同じファイルの const の変数か、文字列の一覧をキーで参照する式か。 */
 export const isClassVariable = (expression, context) => {
   if (expression.type === "Identifier") {
     const init = classVariableInit(expression, context);

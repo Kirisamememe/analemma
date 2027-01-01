@@ -13,7 +13,7 @@ import type { DatabaseExecutor } from "@/platform/database";
 /** 公開中・非公開にする記事の ID と、slug・タイトル・日時。 */
 export type ListingContent = Pick<ArticleRow, "id"> & ListedFieldsInput;
 
-/** 公開中・非公開の記事に、足りないか書式の合わない項目があること。 */
+/** 公開中・非公開の記事に、未入力か書式の正しくない値(slug・タイトル・日時)があること。 */
 export type IncompleteArticle = Extract<
   ListedFieldsCheck,
   Record<"_tag", "Incomplete">

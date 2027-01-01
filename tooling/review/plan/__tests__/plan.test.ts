@@ -46,7 +46,7 @@ const withTempRepo = (fn: (cwd: string, base: string) => void): void => {
 };
 
 describe("実 git リポジトリに対する planArchitectureReview と resolveDiffRange", () => {
-  test("既存1ファイルの小規模修正は skip、リネーム移動によるワークスペース跨ぎは full になること", () => {
+  test("既存1ファイルの小規模修正は skip、リネームでワークスペースをまたぐ変更は full になること", () => {
     withTempRepo((cwd, base) => {
       writeAt(
         join(cwd, "apps/admin/src/features/tags/a.ts"),

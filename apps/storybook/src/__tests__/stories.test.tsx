@@ -4,7 +4,7 @@ import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import { readdir } from "node:fs/promises";
 import type { ComponentType } from "react";
 
-import { findFieldGuidesWithPeriods } from "@analemma/admin/test-setup/field-guide";
+import { findMispunctuatedFieldGuides } from "@analemma/admin/test-setup/field-guide";
 
 import preview from "../../.storybook/preview";
 import * as collectionsActionList from "../components/action-list/ui/action-list.stories";
@@ -27,7 +27,6 @@ import * as filterBandSkeleton from "../components/list-filters/ui/filter-band-s
 import * as tagRailError from "../components/list-filters/ui/tag-rail/tag-rail-error.stories";
 import * as tagControls from "../components/list-filters/ui/tag-rail/tag-rail.stories";
 import * as patternsPageHeader from "../components/page-header/ui/page-header.stories";
-import * as componentsPasskeyNameField from "../components/passkey-name-field.stories";
 import * as componentsQueryContent from "../components/query-content.stories";
 import * as primitivesAppLogo from "../components/shell/ui/app-logo.stories";
 import * as layoutAppShell from "../components/shell/ui/app-shell.stories";
@@ -46,9 +45,9 @@ import * as tagSearchField from "../components/tags/tag-search-field.stories";
 import * as assignedTag from "../components/tags/ui/assigned-tag.stories";
 import * as imageTagPopoverBody from "../components/tags/ui/tag-popover-body.stories";
 import * as tagSuggestions from "../components/tags/ui/tag-suggestion.stories";
+import * as articleList from "../features/articles/list/article-list.stories";
+import * as draftsSection from "../features/articles/list/drafts-section.stories";
 import * as articlePreview from "../features/articles/preview/article-preview.stories";
-import * as articleList from "../features/articles/ui/article-list.stories";
-import * as draftShelf from "../features/articles/ui/drafts/draft-shelf.stories";
 import * as featuresDeployTokensCopyButton from "../features/deploy-tokens/ui/copy-button.stories";
 import * as featuresDeployTokensTokenValue from "../features/deploy-tokens/ui/token-value.stories";
 import * as featuresImagesImageDetail from "../features/images/detail/image-detail.stories";
@@ -133,8 +132,8 @@ import * as typographyText from "../ui/typography/text.stories";
 const MODULES = {
   "components/list-filters/filter-popover.stories.tsx": filterPopover,
   "features/articles/preview/article-preview.stories.tsx": articlePreview,
-  "features/articles/ui/article-list.stories.tsx": articleList,
-  "features/articles/ui/drafts/draft-shelf.stories.tsx": draftShelf,
+  "features/articles/list/article-list.stories.tsx": articleList,
+  "features/articles/list/drafts-section.stories.tsx": draftsSection,
   "ui/primitives/form-fields/choices/checkbox-list.stories.tsx": checkboxList,
   "ui/primitives/overlays/popover/action-menu.stories.ts": actionMenu,
   "ui/primitives/overlays/popover/menu-button.stories.ts": menuButton,
@@ -156,7 +155,6 @@ const MODULES = {
   "components/forms/form-fields.stories.tsx": componentsFormFields,
   "components/forms/submitting.stories.tsx": componentsSubmitting,
   "components/query-content.stories.tsx": componentsQueryContent,
-  "components/passkey-name-field.stories.ts": componentsPasskeyNameField,
   "features/deploy-tokens/ui/copy-button.stories.ts":
     featuresDeployTokensCopyButton,
   "features/deploy-tokens/ui/token-value.stories.ts":
@@ -313,15 +311,15 @@ describe("story", () => {
   });
 
   test("ツールバーの配色と言語を、html の属性と部品の訳に渡す(見本の文の言語は lang に残す)", () => {
-    const { WithDescription } = composeStories(componentsPasskeyNameField, {
+    const { Failed } = composeStories(componentsQueryContent, {
       initialGlobals: { theme: "dark", locale: "zh-Hans" },
     });
 
-    render(<WithDescription />);
+    render(<Failed />);
 
     expect(document.documentElement.dataset["theme"]).toBe("dark");
     expect(document.documentElement.lang).toBe("ja");
-    expect(screen.getByRole("textbox", { name: "通行密钥名称" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "重试" })).toBeDefined();
   });
 
   test("Toast の Stacked は、開いた時点で3つの知らせが見える", async () => {
@@ -348,7 +346,7 @@ describe("story", () => {
         });
 
         expect(
-          findFieldGuidesWithPeriods(
+          findMispunctuatedFieldGuides(
             document.body,
             document.documentElement.lang,
           ),

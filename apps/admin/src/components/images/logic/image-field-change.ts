@@ -1,6 +1,6 @@
 import type { ImageSummary } from "@/queries/images-query";
 
-/** 画像の項目の操作、または確定する画像。 */
+/** 画像のフィールドの操作、または確定する画像。 */
 export type ImageFieldAction =
   | "choose"
   | "cancel"

@@ -11,7 +11,7 @@ import { useTranslate } from "@/i18n/use-translate";
 type Props = {
   /** 開いているか。 */
   isOpen: boolean;
-  /** 何を確かめるかを伝える見出し。 */
+  /** 確認する内容を伝える見出し。 */
   title: string;
   /** 確定すると何が起きるかの説明。 */
   description?: string | undefined;
@@ -21,7 +21,7 @@ type Props = {
   confirmTone?: "danger" | "primary" | "secondary" | undefined;
   /** やめるボタンの文言(既定はキャンセル)。 */
   cancelLabel?: string | undefined;
-  /** 確定を送っているか。 */
+  /** 確定した操作を送信中か。 */
   isPending?: boolean | undefined;
   /** 確定のボタンを押せないか。 */
   isConfirmDisabled?: boolean | undefined;
@@ -31,7 +31,7 @@ type Props = {
   onCancel: () => void;
 };
 
-/** 取り消せない操作や、画面を離れる前に、説明を見せて確かめる Dialog。 */
+/** 取り消せない操作の前や、画面を離れる前に、説明を見せて確認する Dialog。 */
 export const ConfirmDialog = ({
   isOpen,
   title,

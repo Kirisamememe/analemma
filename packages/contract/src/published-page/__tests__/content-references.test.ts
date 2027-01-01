@@ -44,7 +44,7 @@ test("入れ子を含む画像とタグの ID を、型ごとに小文字・重�
   });
 });
 
-test("定義から消えた項目に残る ID と、定義と食い違う形の値は集めないこと", () => {
+test("定義から消えたフィールドに残る ID と、定義と食い違う形の値は集めないこと", () => {
   expect(
     collectContentReferences(fields, {
       retired: OTHER,

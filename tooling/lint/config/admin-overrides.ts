@@ -44,7 +44,7 @@ const REACT_ARIA = [
 
 const LAYOUT_LAYERS = {
   layers: ["primitives", "patterns"],
-  note: "ui/layout/ は primitives と patterns を import しません(並べ方と文字だけを持つ層)。",
+  note: "ui/layout/ と ui/typography/ は primitives と patterns を import しません(並べ方・枠・文字だけを持つ層)。",
 };
 
 const PRIMITIVE_LAYERS = {
@@ -71,7 +71,7 @@ const uiImports = (
         `@analemma/ui/${layer}/**`,
       ]),
     ],
-    message: `ui/ で import できるのは、React と、\`@analemma/ui/\` か \`./\` で書く ui/ の中のモジュールと、場所ごとに決めたライブラリだけです(ui/primitives/ は react-aria-components・react-aria・@internationalized/date、Icon の部品は lucide-react、ui/tv.ts は tailwind-variants/config、ui/patterns/diff/logic/ は diff。サブパスは通しません)。業務と配線の値は props で受けます。${note}`,
+    message: `ui/ で import できるのは、React と、\`@analemma/ui/\` か \`./\` で書く ui/ の中のモジュールと、場所ごとに決めたライブラリだけです(ui/primitives/ は react-aria-components・react-aria・@internationalized/date、Icon の部品は lucide-react、ui/tv.ts は tailwind-variants/config、ui/patterns/diff/logic/ は diff。サブパスは通しません)。業務のデータや、router・query・フォームなどのライブラリから得る値は、props で受けます。${note}`,
   },
 ];
 

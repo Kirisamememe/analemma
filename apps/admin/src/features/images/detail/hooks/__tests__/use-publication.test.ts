@@ -45,7 +45,7 @@ test("非公開の画像は、確かめずにその場で公開し、詳細の�
   });
 });
 
-test("公開している画像は、確かめを開き、確かめてから非公開を送る", async () => {
+test("公開している画像は、確認の Dialog を開き、確かめてから非公開を送る", async () => {
   const { app, server, result } = await setUp(true);
 
   act(() => {

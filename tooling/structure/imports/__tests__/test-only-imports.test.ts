@@ -8,7 +8,7 @@ const IMPORTS = [
 ].join("\n");
 
 describe("テストだけのフォルダからの import", () => {
-  test("本番のコードからの import と re-export を見つけること", () => {
+  test("製品コードからの import と re-export を見つけること", () => {
     expect(
       findTestOnlyImports({ path: "apps/server/src/app.ts", text: IMPORTS }),
     ).toEqual([
@@ -60,7 +60,7 @@ describe("テストだけのフォルダからの import", () => {
     ).toEqual([]);
   });
 
-  test("本番のコードは、色と文字の見本と Storybook のアプリを import できないこと", () => {
+  test("製品コードは、色と文字の見本と Storybook のアプリを import できないこと", () => {
     const text = [
       'import { ColorSpecimen } from "@analemma/ui/specimens/color-specimen";',
       'import * as stories from "../../../storybook/src/ui/primitives/button.stories";',
@@ -80,7 +80,7 @@ describe("テストだけのフォルダからの import", () => {
     ).toEqual([]);
   });
 
-  test("デザインシステムの package の本番のコードが、見本を相対パスと `@analemma/ui/` で import すると見つけること", () => {
+  test("デザインシステムの package の製品コードが、見本を相対パスと `@analemma/ui/` で import すると見つけること", () => {
     const text = [
       'import { ColorSpecimen } from "../specimens/color-specimen";',
       'import { TypeSpecimen } from "@analemma/ui/specimens/type-specimen";',
@@ -107,7 +107,7 @@ describe("テストだけのフォルダからの import", () => {
     'import { Button } from "@analemma/ui/primitives/button";',
   ].join("\n");
 
-  test("管理画面の本番のコードからの、`@/` と `@analemma/ui/` での import と re-export を見つけること", () => {
+  test("管理画面の製品コードからの、`@/` と `@analemma/ui/` での import と re-export を見つけること", () => {
     expect(
       findTestOnlyImports({
         path: "apps/admin/src/routes/page.tsx",
@@ -119,7 +119,7 @@ describe("テストだけのフォルダからの import", () => {
     ]);
   });
 
-  test("server の本番のコードからの、`@/` でのテスト専用の import と re-export を見つけること", () => {
+  test("server の製品コードからの、`@/` でのテスト専用の import と re-export を見つけること", () => {
     expect(
       findTestOnlyImports({
         path: "apps/server/src/app.ts",

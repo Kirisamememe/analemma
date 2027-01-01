@@ -37,7 +37,7 @@ describe("受け取られた画像の変換", () => {
     maxBytes: 10,
   });
 
-  test("受け取られた画像は、server の画像が変換中なら変換中に、変換を終えていれば足せた画像にすること", () => {
+  test("受け取られた画像は、server の画像が変換中なら変換中に、変換を終えていれば追加済みにすること", () => {
     const uploads = received(2, "published")(received(1, "processing")(queued));
 
     expect(statuses(uploads)).toEqual(["converting", "added", "waiting"]);
@@ -77,7 +77,7 @@ describe("受け取られた画像の変換", () => {
     expect(hasUnsentImages(failed.slice(1, 2))).toBe(false);
   });
 
-  test("取り直した結果は、同じ server の画像を今も待っている画像にだけ当て、server から無くなった画像は送り直せる状態にすること", () => {
+  test("取り直した結果は、同じ server の画像を今も待っている画像にだけ反映し、server から無くなった画像は送り直せる状態にすること", () => {
     const waiting = received(1, "processing")(queued);
     const imageId = waiting[0]?.imageId ?? "";
 

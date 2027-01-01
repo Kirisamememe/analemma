@@ -1,6 +1,6 @@
-import { type AnyColumn, type SQL, and, eq, ne, sql } from "drizzle-orm";
+import { type SQL, and, eq, ne } from "drizzle-orm";
 
-import { article, articleTagAssignment } from "@/db/schema/article";
+import { article } from "@/db/schema/article";
 import {
   type TagOrderColumns,
   orderTags,
@@ -16,19 +16,10 @@ export type ArticleSummaryRow = Omit<ArticleRow, "body">;
 /** 公開状態を決める、記事の列。 */
 export type PublishState = Pick<ArticleRow, "status">;
 
-const articleCountOf = (id: AnyColumn) =>
-  sql<number>`(select count(*) from ${articleTagAssignment} where ${articleTagAssignment.tagId} = ${id})`.mapWith(
-    Number,
-  );
-
-/** 記事に付いたタグを並べる順。 */
-const articleTagOrder = (columns: TagOrderColumns): SQL[] =>
-  orderTags(columns, articleCountOf(columns.id));
-
 /** 記事に付けたタグを記事での並び順で読む relation の設定。 */
 export const articleTagsRelation = {
   columns: { id: true, name: true },
-  orderBy: articleTagOrder,
+  orderBy: (columns: TagOrderColumns) => orderTags(columns, "articles"),
 } as const;
 
 /** 記事を、公開サイトに見せてよいかを決める。 */

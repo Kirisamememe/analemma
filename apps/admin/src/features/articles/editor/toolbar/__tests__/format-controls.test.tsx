@@ -14,7 +14,7 @@ import { SAMPLE_IMAGES } from "@/testing/sample-images";
 
 afterEach(cleanup);
 
-/** 値を書き換えて知らせる、作り物の入れ物。 */
+/** 値を書き換えて知らせる、fake の store。 */
 const createFlag = () => {
   let value = false;
   const listeners = new Set<() => void>();
@@ -40,7 +40,7 @@ const createFlag = () => {
   };
 };
 
-/** 頼まれた操作を書き留める、作り物の付け外しの操作。 */
+/** 頼まれた操作を記録する、fake の `BodyMount`。 */
 const setUp = (initialSelection = "") => {
   let selection = initialSelection;
   const calls: unknown[][] = [];
@@ -280,7 +280,7 @@ describe("FormatControls", () => {
     await user.click(screen.getByRole("button", { name: "リンク" }));
     await user.click(await screen.findByRole("button", { name: "挿入" }));
 
-    expect(await screen.findByText("URL を入力してください。")).toBeDefined();
+    expect(await screen.findByText("URL を入力してください")).toBeDefined();
     expect(calls).toEqual([]);
     expect(screen.getByRole("dialog", { name: "リンク" })).toBeDefined();
   });

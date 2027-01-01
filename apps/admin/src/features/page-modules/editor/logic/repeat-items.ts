@@ -2,7 +2,7 @@ import { REPEAT_MAX_ITEMS } from "@analemma/contract";
 
 import type { FlatContent } from "./flat-content";
 
-/** repeat の要素の帯に置くボタン。 */
+/** repeat の要素のヘッダーに置くボタン。 */
 type ItemButton = "up" | "down" | "remove";
 
 /** 動かした後に focus を移すボタン(要素のボタンか、追加のボタン)。 */
@@ -10,7 +10,7 @@ export type RepeatFocus =
   | {
       /** 要素の ID。 */
       readonly id: string;
-      /** 要素の帯のボタン。 */
+      /** 要素のヘッダーのボタン。 */
       readonly button: ItemButton;
     }
   | "add";

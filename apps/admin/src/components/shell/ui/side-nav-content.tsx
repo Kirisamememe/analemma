@@ -8,7 +8,7 @@ import { SideNavGroup, type SideNavGroupProps } from "./side-nav-group";
 export type SideNavContentProps = {
   /** ナビの名前。 */
   label: string;
-  /** ナビのリンクのまとまり。 */
+  /** ナビのリンクのグループ。 */
   groups: readonly Omit<SideNavGroupProps, "onPress">[];
   /** 下の段に、縦に並べる操作。 */
   footer: ReactNode;
@@ -16,7 +16,7 @@ export type SideNavContentProps = {
   onPress?: (() => void) | undefined;
 };
 
-/** ナビのリンクのまとまりと、下の段の操作。 */
+/** ナビのリンクのグループと、下の段の操作。 */
 export const SideNavContent = ({
   label,
   groups,

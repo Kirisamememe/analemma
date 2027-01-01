@@ -1,28 +1,26 @@
-type UsageEntry = {
-  /** 素材の型と件数を表す文言。 */
-  readonly label: string;
-  /** この素材の型での使用件数。 */
-  readonly count: number;
-};
+import { type TagUsage, tagUsage } from "@analemma/contract";
 
-type UsageOptions = {
-  /** 素材の型ごとの件数。 */
-  readonly entries: readonly UsageEntry[];
-  /** 複数の素材の型をつなぐ区切り文字。 */
-  readonly separator: string;
-  /** どの素材の型でも使われていないときの文言。 */
-  readonly unusedLabel: string;
-};
+import type { useTranslate } from "@/i18n/use-translate";
 
-/** 素材の型ごとの使用件数を表示用にまとめる。 */
-export const formatTagUsage = ({
-  entries,
-  separator,
-  unusedLabel,
-}: UsageOptions): string => {
-  const used = entries
-    .filter(({ count }) => count > 0)
-    .map(({ label }) => label);
+const KINDS = tagUsage.keyof().options;
 
-  return used.length === 0 ? unusedLabel : used.join(separator);
-};
+const LABELS = {
+  images: "tagManager.usageImages",
+  articles: "tagManager.usageArticles",
+  pageModules: "tagManager.usagePageModules",
+} as const satisfies Record<keyof TagUsage, string>;
+
+/** タグの使用件数の合計。 */
+export const totalUsage = (usage: TagUsage): number =>
+  KINDS.reduce((total, kind) => total + usage[kind], 0);
+
+/** 使用件数の内訳を、0件のものを省いて1行にまとめる。 */
+export const formatTagUsage = (
+  t: ReturnType<typeof useTranslate>,
+  usage: TagUsage,
+): string =>
+  totalUsage(usage) === 0
+    ? t("tagManager.unusedLabel")
+    : KINDS.filter((kind) => usage[kind] > 0)
+        .map((kind) => t(LABELS[kind], { count: usage[kind] }))
+        .join(t("tagManager.usageSeparator"));

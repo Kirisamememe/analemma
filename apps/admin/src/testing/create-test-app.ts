@@ -25,15 +25,15 @@ import {
 export type TestAppOptions = {
   /** 最初に開くパス。 */
   readonly path: string;
-  /** 作り物の server の応答。 */
+  /** fake の server の応答。 */
   readonly routes: FakeRoutes;
-  /** 画像の送信中に作り物の進み具合を通知する。 */
+  /** 画像の送信中に fake の進捗を通知する。 */
   readonly uploadProgress?: FakeUploadProgress | undefined;
-  /** 作り物の認証器。 */
+  /** fake の認証器。 */
   readonly authenticator?: Authenticator;
   /** 画面の履歴(省くと、最初に開くパスから始まる memory の履歴)。 */
   readonly history?: RouterHistory;
-  /** ブラウザの中の DB(省くと、作り物の IndexedDB を app ごとに新しく作る)。 */
+  /** IndexedDB の DB(省くと、fake の IndexedDB を app ごとに新しく作る)。 */
   readonly localDatabase?: LocalDatabase;
 };
 
@@ -50,7 +50,7 @@ const NO_AUTHENTICATOR: Authenticator = {
   register: () => Promise.resolve({ _tag: "Cancelled" }),
 };
 
-/** 作り物の server と認証器につないだ、管理画面の router と query client を作る。 */
+/** fake の server と認証器につないだ、管理画面の router と query client を作る。 */
 export const createTestApp = ({
   path,
   routes,

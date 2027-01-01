@@ -11,7 +11,7 @@ import {
 const REM = /(?<amount>[\d.]+)rem/gv;
 
 describe("本文の見た目の変数", () => {
-  test("変数の名前は、どれも --markdown- で始まり、重ならないこと", () => {
+  test("変数の名前は、どれも --markdown- で始まり、重複しないこと", () => {
     const names = Object.values(markdownVariables).map(({ name }) => name);
 
     expect(names.every((name) => name.startsWith("--markdown-"))).toBe(true);
@@ -45,19 +45,19 @@ describe("本文の見た目の変数", () => {
 });
 
 describe("cssValue", () => {
-  test("既定の値を持つ変数は、置かれていなければ、既定の値を使うこと", () => {
+  test("既定の値を持つ変数は、定義されていなければ、既定の値を使うこと", () => {
     expect(cssValue(markdownVariables.accent)).toBe(
       "var(--markdown-accent, light-dark(#2f6feb, #7fabff))",
     );
   });
 
-  test("代わりの変数を持つ変数は、置かれていなければ、代わりの変数を読むこと", () => {
+  test("fallback の変数を持つ変数は、定義されていなければ、fallback の変数を読むこと", () => {
     expect(cssValue(markdownVariables.link)).toBe(
       "var(--markdown-link, var(--markdown-accent, light-dark(#2f6feb, #7fabff)))",
     );
   });
 
-  test("親の値を使う変数は、置かれていなければ、親の値を使うこと", () => {
+  test("親の値を使う変数は、定義されていなければ、親の値を使うこと", () => {
     expect(cssValue(markdownVariables.heading)).toBe(
       "var(--markdown-heading, inherit)",
     );

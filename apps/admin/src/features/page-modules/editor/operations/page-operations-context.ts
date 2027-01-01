@@ -4,7 +4,7 @@ import type { ChangedField } from "../changes/logic/changes";
 
 /** 情報の欄から始める、ページモジュールの操作。 */
 export type PageOperations = {
-  /** 公開と非公開の切り替えを送っているか。 */
+  /** 公開と非公開の切り替えのリクエストを送信中か。 */
   readonly isPublishing: boolean;
   /** 公開と非公開を切り替えてよいかを尋ねる。 */
   readonly askPublication: () => void;

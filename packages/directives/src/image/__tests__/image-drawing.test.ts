@@ -50,7 +50,7 @@ test("ID が無い directive と、ほかの属性を書いた directive では�
   ).toBeUndefined();
 });
 
-test("描ける書き方で一覧に無い ID だけを、知らせること", () => {
+test("構文の正しい directive のうち、一覧に無い ID だけを、知らせること", () => {
   const missing: string[] = [];
 
   const reporting = imageDrawing({

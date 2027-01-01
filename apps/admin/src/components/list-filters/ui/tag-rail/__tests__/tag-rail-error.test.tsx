@@ -13,7 +13,7 @@ const view = (isRetrying: boolean, onRetry: () => void = () => undefined) => (
   <TagRailError isRetrying={isRetrying} title={TITLE} onRetry={onRetry} />
 );
 
-test("読み込めなかったことをすぐに読み上げる知らせで出し、名前の付いたボタンで取り直せる", async () => {
+test("読み込めなかったことを alert で伝え、「もう一度試す」ボタンで取り直せる", async () => {
   let retries = 0;
 
   renderWithI18n(
@@ -51,7 +51,7 @@ test("取り直している間は、ボタンを送信中にして押させな�
   expect(retries).toBe(0);
 });
 
-test("取り直しも失敗したら、まだ読み込めないことを、知らせを出し直して伝える", () => {
+test("取り直しも失敗したら、まだ読み込めないことを、alert を出し直して伝える", () => {
   const { rerender } = renderWithI18n(view(false), "ja");
   const first = screen.getByRole("alert");
 

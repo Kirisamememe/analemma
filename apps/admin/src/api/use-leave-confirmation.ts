@@ -1,7 +1,7 @@
 import { useBlocker } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 
-/** 画面を離れる前の確かめの状態。 */
+/** 画面を離れる前の確認の状態。 */
 export type LeaveConfirmation = {
   /** 移動の判断を待っているか。 */
   readonly _tag: "Asking" | "Idle";
@@ -11,7 +11,7 @@ export type LeaveConfirmation = {
   readonly stay: () => void;
 };
 
-/** 確かめが要るなら画面を離れるのを止め、確かめの状態を返す。 */
+/** 確認が要るなら画面を離れるのを止め、確認の状態を返す。 */
 export const useLeaveConfirmation = (
   needsConfirmation: (destination?: string) => boolean,
 ): LeaveConfirmation => {

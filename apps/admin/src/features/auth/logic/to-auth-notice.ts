@@ -6,7 +6,7 @@ import type { MessageKey } from "@/i18n/use-translate";
 export type AuthNotice = {
   /** 失敗の Toast か、画面の状態として残す `Notice` か。 */
   readonly place: "Toast" | "Notice";
-  /** 知らせの文言の訳のキー。 */
+  /** 知らせの文言の翻訳キー。 */
   readonly message: MessageKey;
 };
 

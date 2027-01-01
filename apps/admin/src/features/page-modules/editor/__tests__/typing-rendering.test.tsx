@@ -121,7 +121,7 @@ test("repeat の要素に文字を入力しても、ほかの入力欄とほか�
   expect(counts.get("一覧")).toBe(listed);
 });
 
-test("保存の始めと終わりには入力欄だけを1回ずつ、server の誤りが付いて消えるときはその場所だけを再レンダリングする", async () => {
+test("保存の始めと終わりには入力欄だけを1回ずつ、server のエラーが付いて消えるときはその場所だけを再レンダリングする", async () => {
   const counts = new Map<string, number>();
   const groupCounts = new Map<string, number>();
 
@@ -224,8 +224,8 @@ test("保存の始めと終わりには入力欄だけを1回ずつ、server の
   const bodyBeforeError = counts.get("本文") ?? 0;
 
   reply.resolve(undefined);
-  await first.findByText("長すぎます。");
-  await first.findByText("短すぎます。");
+  await first.findByText("長すぎます");
+  await first.findByText("短すぎます");
 
   expect(counts.get("本文") ?? 0).toBeGreaterThan(bodyBeforeError);
   expect(groupCounts.get("行 1") ?? 0).toBeGreaterThan(row1BeforeError);
@@ -242,8 +242,8 @@ test("保存の始めと終わりには入力欄だけを1回ずつ、server の
   const bodyBeforeClear = counts.get("本文") ?? 0;
 
   await userEvent.type(body, "A");
-  expect(first.queryByText("長すぎます。")).toBeNull();
-  expect(first.queryByText("短すぎます。")).toBeNull();
+  expect(first.queryByText("長すぎます")).toBeNull();
+  expect(first.queryByText("短すぎます")).toBeNull();
   expect(counts.get("本文") ?? 0).toBeGreaterThan(bodyBeforeClear);
   expect(groupCounts.get("行 1") ?? 0).toBeGreaterThan(row1BeforeClear);
   expect(unrelated()).toEqual(afterError);

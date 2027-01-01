@@ -4,11 +4,11 @@ export type DropboxUnauthorized = {
   readonly _tag: "Unauthorized";
 };
 
-/** 認可の画面を開く URL と、戻ってきたときに照らす state。 */
+/** 認可の画面を開く URL と、戻ってきたときに照合する state。 */
 export type DropboxAuthorization = {
   /** 認可の画面の URL。 */
   readonly url: string;
-  /** 戻ってきたときに照らす state。 */
+  /** 戻ってきたときに照合する state。 */
   readonly state: string;
 };
 
@@ -60,7 +60,7 @@ export type DropboxAccount = {
 export type DropboxFile = {
   /** ファイルの ID(id: で始まる)。 */
   readonly id: string;
-  /** App folder の中のパス(Dropbox に見える大文字と小文字)。 */
+  /** App folder の中のパス(大文字と小文字は、Dropbox での表示のとおり)。 */
   readonly path: string;
   /** 大きさ(bytes)。 */
   readonly size: number;

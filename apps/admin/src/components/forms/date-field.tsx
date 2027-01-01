@@ -18,7 +18,7 @@ type Props = Pick<
   DateFieldProps,
   "description" | "isDisabled" | "isReadOnly" | "label"
 > & {
-  /** 入力が要るか。 */
+  /** 入力が必須か。 */
   isRequired?: boolean | undefined;
 };
 

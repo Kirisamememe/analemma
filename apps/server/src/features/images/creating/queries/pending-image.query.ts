@@ -42,12 +42,12 @@ export const insertPendingImage = async (
     })
     .returning();
 
-  if (row === undefined) throw new Error("作成した画像の行がありません");
+  if (row === undefined) throw new Error("作成した画像の行が無い");
 
   return row;
 };
 
-/** 変換を待つ画像を公開にし、書き換えた行とトランザクションの ID を返す。 */
+/** 変換を待つ画像を公開中にし、書き換えた行とトランザクションの ID を返す。 */
 export const markConverted = async (
   db: DatabaseExecutor,
   { id, now }: Conversion,

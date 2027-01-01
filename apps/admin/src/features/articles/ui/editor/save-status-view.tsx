@@ -14,7 +14,7 @@ const ICONS = {
 
 /** 書きかけの保存の状態の表示に渡す値。 */
 type Props = {
-  /** 保存の進み具合と保存先。 */
+  /** 保存の進捗と保存先。 */
   state: keyof typeof ICONS;
   /** 保存の状態を言葉で表す文(読み上げにだけ渡す)。 */
   label: string;

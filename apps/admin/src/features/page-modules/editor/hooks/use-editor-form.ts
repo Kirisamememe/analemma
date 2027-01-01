@@ -27,13 +27,13 @@ import {
   useServerErrorStore,
   useUncommittedInputStore,
 } from "@/components/forms";
-import { PAGE_MODULES_QUERY_KEY } from "@/features/page-modules/queries/page-modules-query";
+import { refreshPageModules } from "@/features/page-modules/queries/page-modules-query";
 import { PUBLISHED_VALUES_QUERY_KEY } from "@/features/page-modules/queries/published-values-query";
 import { useTranslate } from "@/i18n/use-translate";
 
 const SCHEMAS = { slug: pageModuleSlug, title: pageModuleTitle };
 
-/** ページモジュールの入力と保存の状態と、保存していない変更を残して離れるときの確かめを持つ。 */
+/** ページモジュールの入力・保存の状態と、保存していない変更があるまま離れるときの確認を扱う。 */
 export const useEditorForm = ({
   kind,
   page,
@@ -42,7 +42,7 @@ export const useEditorForm = ({
   const t = useTranslate();
   const { api } = useAppContext();
 
-  const { refresh, replace } = useApiCache();
+  const cache = useApiCache();
   const root = useRef<HTMLDivElement>(null);
 
   const [{ initial, base }] = useState(() => {
@@ -90,20 +90,20 @@ export const useEditorForm = ({
           onSaved(result.data);
 
           if (page !== undefined) {
-            await replace(pageModuleQueryKey(page.id), {
+            await cache.replace(pageModuleQueryKey(page.id), {
               _tag: "Succeeded",
               data: result.data,
             } satisfies LoadedPageModule);
           }
         }
 
-        await refresh(PAGE_MODULES_QUERY_KEY);
-        await refresh(PUBLISHED_VALUES_QUERY_KEY); // slug を変えると、記事の載っている一覧も変わる
+        await refreshPageModules(cache);
+        await cache.refresh(PUBLISHED_VALUES_QUERY_KEY); // slug を変えると、記事の載っている一覧も変わる
 
         return;
       }
 
-      void refresh(PAGE_MODULES_QUERY_KEY); // ほかの端末で消されていたときも、一覧を合わせる
+      void refreshPageModules(cache); // ほかの端末で消されていたときも、一覧を合わせる
 
       const refused = refusedSaveErrors(result, t);
 
@@ -115,7 +115,7 @@ export const useEditorForm = ({
       });
     },
     onError: () => {
-      void refresh(PAGE_MODULES_QUERY_KEY); // 保存できてから応答だけが失敗したときも、一覧を合わせる
+      void refreshPageModules(cache); // 保存できてから応答だけが失敗したときも、一覧を合わせる
       toast.show({
         id: failureToastId,
         tone: "danger",
@@ -140,7 +140,7 @@ export const useEditorForm = ({
       toast.close(failureToastId);
       serverErrors.clearAll();
       await saving.mutateAndWait(value); // 待つ間は `isSubmitting` が立ち、欄とボタンの操作を止める
-      await review.close(); // focus が戻った後に、誤りの欄へ移せるようにする
+      await review.close(); // focus が戻った後に、エラーのある欄へ移せるようにする
     },
   });
 
@@ -200,20 +200,20 @@ export const useEditorForm = ({
   };
 };
 
-/** ページモジュールの各項目が使うフォーム。 */
+/** ページモジュールの各フィールドが使うフォーム。 */
 export type EditorForm = ReturnType<typeof useEditorForm>["form"];
 
 type AnyEditorField = Parameters<
   Parameters<EditorForm["AppField"]>[0]["children"]
 >[0];
 
-/** 中身の項目の入力欄を描くのに使う、フォームの項目の部品と値。 */
+/** 中身のフィールドの入力欄のレンダリングに使う、フォームのフィールドの部品と値。 */
 export type EditorField = Pick<
   AnyEditorField,
   "TextField" | "TextArea" | "NumberField" | "Checkbox" | "DateField" | "Select"
 > & {
-  /** 項目の今の値。 */
+  /** フィールドの今の値。 */
   readonly state: Record<"value", unknown>;
-  /** 項目の値を替える関数。 */
+  /** フィールドの値を替える関数。 */
   readonly handleChange: (value: string | null) => void;
 };

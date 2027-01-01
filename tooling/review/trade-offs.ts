@@ -5,7 +5,7 @@ const SECTION_END = /^#{1,2} /v;
 
 /** 読み進めている場所。 */
 type ScanState = {
-  /** コードのブロックの中か。 */
+  /** コードブロックの中か。 */
   readonly inFence: boolean;
   /** 「割り切ったこと」の節の中か。 */
   readonly inSection: boolean;

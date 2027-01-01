@@ -4,7 +4,7 @@ import { merge } from "@analemma/ui/merge";
 
 /** 画像のタイルの枠に渡す値。 */
 type Props = {
-  /** 枠の中身(画像や骨組み)。 */
+  /** 枠の中身(画像や skeleton)。 */
   children: ReactNode;
 };
 

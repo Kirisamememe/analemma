@@ -16,6 +16,7 @@ const last: CountedImages = {
     any: 3,
     all: 1,
     byStatus: [{ status: "processing", count: 3 }],
+    byTag: [],
   },
 };
 

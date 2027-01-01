@@ -57,7 +57,7 @@ describe("branchLines", () => {
     ]);
   });
 
-  test("見出しへの枝は、まとまりの印が引くので、区間には重ねない", () => {
+  test("見出しへの枝は `GroupMarker` が描くので、区間の線には重ねない", () => {
     const place = {
       parent: "group",
       target: "heading",

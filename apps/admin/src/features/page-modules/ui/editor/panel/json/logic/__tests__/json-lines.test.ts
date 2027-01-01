@@ -28,7 +28,7 @@ describe("toJsonLines", () => {
     expect(written(value)).toBe(JSON.stringify(value, null, 2));
   });
 
-  test("キー・文字列・ほかの値を、別の種類に分ける", () => {
+  test("キー・文字列・ほかの値を、別の kind の token に分ける", () => {
     const [, title, count] = toJsonLines({ title: "紹介", count: 3 });
 
     expect(title?.tokens.slice(0, 3)).toEqual([
@@ -39,7 +39,7 @@ describe("toJsonLines", () => {
     expect(count?.tokens[2]).toEqual({ kind: "literal", text: "3" });
   });
 
-  test("値の代わりの文言は、JSON の記号と違う種類にする", () => {
+  test("値の代わりの文言は、JSON の記号とは別の kind にする", () => {
     const [line] = toJsonLines(new JsonNote("読み込み中"));
 
     expect(line?.tokens[0]).toEqual({ kind: "note", text: "読み込み中" });

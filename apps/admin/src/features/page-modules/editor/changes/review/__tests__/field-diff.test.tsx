@@ -67,14 +67,14 @@ test("画像は、前、後の順に並べて見せる", async () => {
   ).toEqual(["前の画像", "後の画像"]);
 });
 
-test("選んでいなかった側は「未入力」、消えた画像はそのことを出す", async () => {
+test("選んでいなかった側は「未入力」、削除された画像は「削除された画像です」と出す", async () => {
   show({ before: MISSING, after: null });
-  expect(await screen.findByText("画像がありません")).toBeDefined();
+  expect(await screen.findByText("削除された画像です")).toBeDefined();
   expect(screen.getByText("未入力")).toBeDefined();
   expect(screen.queryByText(MISSING)).toBeNull();
 });
 
-test("画像を取得できなければ、そのことを出す", async () => {
+test("画像を取得できなければ、読み込めなかったことを出す", async () => {
   show(
     { before: MISSING, after: null },
     {

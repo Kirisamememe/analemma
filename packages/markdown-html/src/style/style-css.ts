@@ -48,5 +48,5 @@ export const toStyleCss = (styles: Styles): string =>
     "",
   ].join("\n");
 
-/** 配る CSS(`style.css` の中身)を作る。 */
+/** 配布する CSS(`style.css` の中身)を作る。 */
 export const styleCss = (): string => toStyleCss(markdownStyles);

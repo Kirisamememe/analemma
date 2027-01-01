@@ -4,7 +4,7 @@ import { Skeleton } from "@analemma/ui/primitives/graphics";
 
 import { LoadingState } from "@/components/states/ui/loading-state";
 
-/** 編集の画面の読み込み中の骨組みに渡す値。 */
+/** 編集画面の読み込み中の skeleton に渡す値。 */
 type Props = {
   /** 読み込んでいることを伝える文言。 */
   label: string;
@@ -18,7 +18,7 @@ const LINES = [
   { key: "last", width: "sm" },
 ] as const;
 
-/** 記事を読み込んでいる間、本文の見出しと段落の形をなぞる骨組み。 */
+/** 記事を読み込んでいる間、本文の見出しと段落の形で出す skeleton。 */
 export const ArticleEditorLoading = ({ label }: Props): ReactNode => (
   <LoadingState label={label} layout="custom">
     {LINES.map(({ key, width }) => (

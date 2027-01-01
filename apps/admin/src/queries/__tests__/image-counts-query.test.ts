@@ -15,6 +15,7 @@ test("タグ無しを選んだときは、その条件を server に渡して状
         byStatus: [
           { status: "failed", count: filter.tags === "untagged" ? 1 : 5 },
         ],
+        byTag: [],
       },
     }),
   });

@@ -22,7 +22,7 @@ const stored = (
 
 const DRAWN = { src: "/media/a/1280.avif", width: 1280, height: 853, alt: "" };
 
-/** 読んだ ID の並びと、知らせた一覧を残す、作り物の読み取り。 */
+/** 読んだ ID の並びと、知らせた一覧を残す、fake の読み取り。 */
 const setUp = (library: readonly StoredImage[]) => {
   const loads: (readonly string[])[] = [];
   const changes: BodyImageMap[] = [];
@@ -82,7 +82,7 @@ describe("createBodyImages", () => {
     expect([images.current()]).toEqual(changes);
   });
 
-  test("無い画像も配信用の画像が無い画像も、同じ絵にし、どちらも読み直さない", async () => {
+  test("無い画像も配信用の画像が無い画像も、同じプレースホルダー画像にし、どちらも読み直さない", async () => {
     const { images, loads, changes, settle } = setUp([stored(id("a"), [])]);
 
     images.request(id("a"));
@@ -101,7 +101,7 @@ describe("createBodyImages", () => {
     ]);
   });
 
-  test("画像の ID の形でない ID は、読まずに専用の画像にし、知らせを受けた処理が終わってから渡す", async () => {
+  test("画像の ID の形式に合わない ID は、読まずに専用の画像にし、知らせを受けた処理が終わってから渡す", async () => {
     const { images, loads, changes, settle } = setUp([]);
 
     images.request("harbor");

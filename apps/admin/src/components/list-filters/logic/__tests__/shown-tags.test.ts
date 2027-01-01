@@ -16,7 +16,7 @@ const picked = (name: string, count: number) => ({
   selected: true,
 });
 
-test("何にも付いていない条件は、選んでいる間だけ並びの順のまま残す", () => {
+test("該当が0件の条件は、選んでいる間だけ、元の並び順のまま残す", () => {
   const sea = choice("海", 2);
   const moon = choice("月", 1);
 
@@ -26,7 +26,7 @@ test("何にも付いていない条件は、選んでいる間だけ並びの�
   expect(shownTags([sea, sky, moon])).toEqual([sea, sky, moon]);
 });
 
-test("選んでいる、何にも付いていない条件だけが、選択を外すと絞り込みから消える", () => {
+test("該当が0件の選択中の条件だけが、選択を外すと絞り込みから消える", () => {
   expect(isVanishing(picked("海", 2))).toBe(false);
   expect(isVanishing(picked("空", 0))).toBe(true);
   expect(isVanishing(choice("月", 0))).toBe(false);

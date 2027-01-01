@@ -22,7 +22,7 @@ import {
 type Target = {
   /** 操作を呼ぶブラウザ。 */
   readonly browser: TestBrowser;
-  /** 消す対象のパスキー。 */
+  /** 削除する対象のパスキー。 */
   readonly passkey: TestPasskey;
 };
 
@@ -182,7 +182,7 @@ describe.each(ACTIONS)("$title の前の再認証", ({ run }) => {
     ).toBe("REAUTHENTICATION_FAILED");
   });
 
-  test("形の誤った資格情報を、入力の誤りとして断ること", async () => {
+  test("形式の正しくない資格情報を、入力の誤りとして断ること", async () => {
     await using server = await createTestClient();
     const { passkey } = await signInAsAdmin(server);
     const assertion = await answerReauthentication(server, passkey);

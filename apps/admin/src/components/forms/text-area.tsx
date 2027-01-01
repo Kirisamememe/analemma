@@ -22,7 +22,7 @@ type Props = Pick<
   | "maxLength"
   | "placeholder"
 > & {
-  /** 入力が要るか。 */
+  /** 入力が必須か。 */
   isRequired?: boolean | undefined;
 };
 

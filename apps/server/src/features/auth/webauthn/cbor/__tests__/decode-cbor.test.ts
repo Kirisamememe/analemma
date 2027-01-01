@@ -68,7 +68,7 @@ describe("CBOR の読み取り", () => {
     });
   });
 
-  test("2^53 以上の整数を拒むこと", () => {
+  test("2^53 以上の整数を断ること", () => {
     expect(decode(encodeCbor(Number.MAX_SAFE_INTEGER))).toBe(
       Number.MAX_SAFE_INTEGER,
     );
@@ -89,7 +89,7 @@ describe("CBOR の読み取り", () => {
     [bytes(0xfb, 0x3f, 0xf0, 0, 0, 0, 0, 0, 0), "浮動小数"],
     [bytes(0xf7), "浮動小数"],
     [bytes(0x1c), "予約"],
-  ])("要らない形 %p を拒むこと", (input, problem) => {
+  ])("対応していない形式 %p を断ること", (input, problem) => {
     expect(problemOf(input)).toContain(problem);
   });
 
@@ -100,19 +100,19 @@ describe("CBOR の読み取り", () => {
     bytes(0x82, 0x01),
     bytes(0xa1, 0x01),
     bytes(0x9a, 0xff, 0xff, 0xff, 0xff),
-  ])("途中で切れた入力 %p を拒むこと", (input) => {
+  ])("途中で切れた入力 %p を断ること", (input) => {
     expect(problemOf(input)).toContain("途中で切れている");
   });
 
-  test("深すぎる入れ子を拒むこと", () => {
+  test("深すぎる入れ子を断ること", () => {
     expect(decodeCbor(nested(16))._tag).toBe("Decoded");
     expect(problemOf(nested(17))).toContain("深すぎる");
   });
 
-  test("map のキーが整数でも文字列でもないものと、重なったキーを拒むこと", () => {
+  test("map のキーが整数でも文字列でもないものと、重複したキーを断ること", () => {
     expect(problemOf(bytes(0xa1, 0x40, 0x01))).toContain("キー");
     expect(problemOf(bytes(0xa2, 0x01, 0x02, 0x01, 0x03))).toContain(
-      "重なっている",
+      "重複している",
     );
   });
 

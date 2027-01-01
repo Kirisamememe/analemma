@@ -13,7 +13,7 @@ type Props = {
   value: string;
 };
 
-/** 発行したトークンの値を、等幅の字体で、focus したら全体を選ぶ読み取り専用の欄に出す。 */
+/** 発行したトークンの値を、等幅フォントで、focus したら全体を選ぶ読み取り専用の欄に出す。 */
 export const TokenValue = ({ label, value }: Props): ReactNode => {
   const id = useId();
 

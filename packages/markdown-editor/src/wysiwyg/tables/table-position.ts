@@ -5,7 +5,7 @@ import { tableCells } from "@analemma/markdown-parser/syntax";
 
 import { wholeSyntaxTree } from "../../editor/markdown-language";
 
-/** 描いた表の中の、押したセル。 */
+/** 描いた表の中の、クリックしたセル。 */
 export type CellPick = {
   /** 表の記法の中の、行の番号(見出しの行が 0)。 */
   readonly line: number;
@@ -13,11 +13,11 @@ export type CellPick = {
   readonly column: number;
 };
 
-/** 描いた表の場所と、押したセル。 */
+/** 描いた表の場所と、クリックしたセル。 */
 export type TablePress = {
   /** 描いた表が置き換えている範囲の始まり。 */
   readonly from: number;
-  /** 押したセル。 */
+  /** クリックしたセル。 */
   readonly cell?: CellPick;
 };
 
@@ -26,7 +26,7 @@ const BODY_OFFSET = 2;
 const tableAround = (node: SyntaxNode | null): SyntaxNode | null =>
   node === null || node.name === "Table" ? node : tableAround(node.parent);
 
-/** 描いた表の、押したセルの中身の初めの、本文の中の位置を返す。 */
+/** クリックしたセルの中身の先頭の、本文の中の位置を返す。 */
 export const cellPosition = (
   state: EditorState,
   { cell, from }: TablePress,

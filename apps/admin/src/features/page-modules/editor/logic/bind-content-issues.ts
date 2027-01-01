@@ -5,14 +5,14 @@ import type { FlatContent } from "./flat-content";
 type ContentIssue = ReturnType<typeof contentIssues.parse>[number];
 
 type Submission = {
-  /** 送ったときの種類の定義の項目。 */
+  /** 送ったときの種類の定義のフィールド。 */
   readonly fields: readonly FieldDefinition[];
   /** 送ったときの repeat ごとの要素の ID の並び。 */
   readonly items: FlatContent["items"];
 };
 
 type BoundIssue = {
-  /** フォームの項目のキーと repeat の要素の ID の並び。 */
+  /** フォームのフィールドのキーと repeat の要素の ID の並び。 */
   readonly location: string[];
   /** この場所に結びつけた中身の issue。 */
   readonly issue: ContentIssue;

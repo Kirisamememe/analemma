@@ -35,18 +35,18 @@ export const kindDefinition = z.object({
   fields: fieldDefinitions.refine(
     (fields) => measureDepth(fields) <= MAX_DEPTH,
     {
-      error: `項目の入れ子は、種類の直下の項目を含めて ${String(MAX_DEPTH)} 段まで`,
+      error: `フィールドの入れ子は、種類の直下のフィールドを含めて ${String(MAX_DEPTH)} 段まで`,
     },
   ),
 });
 
-/** 一度に送る、種類の定義の並び。 */
+/** 一度に送る、種類の定義の配列。 */
 export const kindDefinitionList = z
   .array(kindDefinition)
   .max(MAX_KINDS)
   .refine(
     (kinds) => new Set(kinds.map(({ name }) => name)).size === kinds.length,
-    { error: "種類の名前が重なっている" },
+    { error: "種類の名前が重複している" },
   );
 
 /** 検査した、種類の定義。 */

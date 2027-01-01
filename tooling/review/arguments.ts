@@ -8,17 +8,17 @@ export type ReviewArguments = {
   readonly _tag: "Parsed";
   /** レビューの観点。 */
   readonly perspective: Perspective;
-  /** レビューを流すものとモデル。 */
+  /** レビューに使う CLI とモデル。 */
   readonly reviewer: Reviewer;
-  /** 比べる元のブランチ。 */
+  /** 比較元のブランチ。 */
   readonly base: string;
   /** レビューするブランチの名前かコミットの指定。 */
   readonly head: string | undefined;
-  /** 2回目から、ブランチの変更の全体をレビューするか。 */
+  /** 2回目から、ブランチの変更全体をレビューするか。 */
   readonly full: boolean;
   /** レビュー回数の上限を上書きする値。 */
   readonly maxRounds: number | undefined;
-  /** Stacked PR 全体のまとめレビューとして扱うか。 */
+  /** Stacked PR 全体の一括レビューとして扱うか。 */
   readonly stack: boolean;
 };
 
@@ -149,7 +149,7 @@ export const parseReviewArguments = (
   if (options.base === undefined || options.base === "") {
     return {
       _tag: "Invalid",
-      problem: "--base に、比べる元のブランチを渡してください。",
+      problem: "--base に、比較元のブランチを渡してください。",
     };
   }
 

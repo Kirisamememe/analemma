@@ -21,6 +21,7 @@ import { ImageUploads } from "@/features/images/upload/image-uploads";
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
+import { sampleTag } from "@/testing/fake-routes/tags/sample-tag";
 import { withAppProviders } from "@/testing/hook-wrappers";
 
 afterEach(cleanup);
@@ -73,7 +74,7 @@ const dropImages = async (...names: readonly string[]): Promise<void> => {
   fireEvent.drop(target, { dataTransfer: data });
 };
 
-test("選択していない画像が送信に失敗しても入力欄を保ち、画像の一覧を描き直さない", async () => {
+test("選択していない画像が送信に失敗しても入力欄を保ち、画像の一覧を再レンダリングしない", async () => {
   const held = holdUploads();
   const app = createTestApp({ path: "/images", routes: held.routes });
 
@@ -119,7 +120,7 @@ test("選択していない画像が送信に失敗しても入力欄を保ち�
   expect(listCommits).toHaveLength(committed);
 });
 
-test("原稿に1文字入力してもDialog全体を描き直さず、次に選んだ画像とは別々の値を保つ", async () => {
+test("入力欄に1文字入力しても Dialog 全体を再レンダリングせず、次に選んだ画像とは別々の値を保つ", async () => {
   const held = holdUploads();
   const app = createTestApp({ path: "/images", routes: held.routes });
   await app.router.load();
@@ -156,7 +157,7 @@ test("原稿に1文字入力してもDialog全体を描き直さず、次に選�
   expect(screen.getByDisplayValue("山")).toBe(field);
 });
 
-test("転送率の通知が届いても、Dialog とカルーセルを再レンダリングしない", async () => {
+test("送信済みの割合の通知が届いても、Dialog とカルーセルを再レンダリングしない", async () => {
   const held = holdUploads();
   const reports: ((fraction: number) => void)[] = [];
 
@@ -200,7 +201,7 @@ test("転送率の通知が届いても、Dialog とカルーセルを再レン�
   expect(rail).not.toHaveBeenCalled();
 });
 
-test("変換の結果を取り直している間は、Dialog もカルーセルも描き直さない", async () => {
+test("変換の結果を取り直している間は、Dialog もカルーセルも再レンダリングしない", async () => {
   const server = createImageRoutes([], { status: "processing" });
   const app = createTestApp({ path: "/images", routes: server.routes });
 
@@ -231,8 +232,8 @@ test("変換の結果を取り直している間は、Dialog もカルーセル�
   expect([dialog.mock.calls.length, rail.mock.calls.length]).toEqual(rendered);
 }, 10_000);
 
-test("画像追加でタグを付け外ししても他のカプセルと入力欄、カルーセルを保つ", async () => {
-  const tags = ["森", "海"].map((name) => ({ id: crypto.randomUUID(), name }));
+test("画像追加でタグを付け外ししても、ほかのタグのチップ・入力欄・カルーセルを再レンダリングしない", async () => {
+  const tags = ["森", "海"].map((name) => sampleTag(name));
   const server = createImageRoutes({ tags, images: [] });
   const app = createTestApp({ path: "/images", routes: server.routes });
   await app.router.load();
@@ -242,7 +243,7 @@ test("画像追加でタグを付け外ししても他のカプセルと入力�
 
   const forest = () =>
     capsule.mock.calls.filter(
-      ([props]) => props.removeLabel === "森をこの画像から外す",
+      ([props]) => props.removeLabel === "「森」をこの画像から外す",
     ).length;
 
   const user = userEvent.setup();
@@ -272,10 +273,10 @@ test("画像追加でタグを付け外ししても他のカプセルと入力�
   await user.click(picker.getByRole("button", { name: "海" }));
   await user.keyboard("{Escape}");
   await user.click(
-    screen.getByRole("button", { name: "海をこの画像から外す" }),
+    screen.getByRole("button", { name: "「海」をこの画像から外す" }),
   );
   expect(
-    screen.queryByRole("button", { name: "海をこの画像から外す" }),
+    screen.queryByRole("button", { name: "「海」をこの画像から外す" }),
   ).toBeNull();
   await user.type(screen.getByRole("textbox", { name: "タイトル" }), "森の道");
   expect([

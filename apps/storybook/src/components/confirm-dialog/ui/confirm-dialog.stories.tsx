@@ -55,7 +55,7 @@ const meta = {
   title: "components/confirm-dialog/ConfirmDialog",
   component: OpenConfirmDialog,
   args: {
-    title: "「本番のデプロイ」を取り消しますか?",
+    title: "「本番のデプロイ」を取り消しますか？",
     description:
       "このトークンを使うデプロイは、種類の定義を送れなくなります。取り消したトークンは元に戻せません。",
     confirmLabel: "取り消す",
@@ -84,7 +84,7 @@ export const WithoutDescription: Story = {
 export const Leave: Story = {
   args: {
     title: "保存していない変更があります",
-    description: "この画面を離れると、保存していない変更は失われます。",
+    description: "この画面を離れると、保存していない変更は失われます",
     confirmLabel: "変更を破棄",
     cancelLabel: "編集を続ける",
   },

@@ -7,7 +7,7 @@ afterEach(cleanup);
 
 describe("LoadingState", () => {
   test.each(["list", "form"] as const)(
-    "%s の形でも、骨組みは読ませず、読み込んでいることだけを伝える",
+    "%s の形でも、skeleton は読ませず、読み込んでいることだけを伝える",
     async (layout) => {
       render(<LoadingState label="読み込んでいます" layout={layout} />);
 

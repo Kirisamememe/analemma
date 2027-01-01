@@ -5,7 +5,7 @@ import { RouteProgress } from "./route-progress";
 
 import { ConnectedUiProvider } from "@/app/connected-ui-provider";
 
-/** すべての画面に UI の Provider を渡し、読み込みの間は上端に帯を流す。 */
+/** すべての画面に UI の Provider を渡し、読み込みの間は画面の上端にプログレスバーを表示する。 */
 export const RootLayout = (): ReactNode => {
   const { toastStore } = useRouter().options.context;
 

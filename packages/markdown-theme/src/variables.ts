@@ -8,11 +8,11 @@ export type DeclaredVariable = {
   readonly value: string;
 };
 
-/** 既定の値を持たず、代わりの値を使う変数。 */
+/** 既定の値を持たず、fallback を使う変数。 */
 export type OptionalVariable = {
   /** 変数の名前。 */
   readonly name: string;
-  /** 置かれていないときに使う変数か、親の値(`inherit`)。 */
+  /** 定義されていないときに使う変数か、親の値(`inherit`)。 */
   readonly fallback: DeclaredVariable | "inherit";
 };
 

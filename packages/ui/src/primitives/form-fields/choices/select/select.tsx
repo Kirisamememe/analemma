@@ -23,7 +23,7 @@ export type SelectProps = Omit<
     name: string;
     /** ラベル。 */
     label: string;
-    /** 入力が要ることを示す文言。 */
+    /** 必須であることを示す文言。 */
     requiredLabel?: string | undefined;
     /** 入力が任意であることを示す文言。 */
     optionalLabel?: string | undefined;
@@ -31,11 +31,11 @@ export type SelectProps = Omit<
     changedLabel?: string | undefined;
     /** 補足。 */
     description?: string | undefined;
-    /** 呼び出し元から渡す誤りの知らせ。 */
+    /** 呼び出し元から渡すエラーメッセージ。 */
     errorMessage?: string | undefined;
   };
 
-/** ラベルと補足と誤りの知らせを持つ Select。 */
+/** ラベルと補足とエラーメッセージを持つ Select。 */
 export const Select = ({
   name,
   label,

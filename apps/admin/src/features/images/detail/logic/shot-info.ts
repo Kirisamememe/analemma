@@ -25,9 +25,9 @@ export type ShotInfoContext = {
 
 /** 撮影の情報の1行。 */
 export type ShotInfoRow = {
-  /** 表示名の訳のキー。 */
+  /** 表示名の翻訳キー。 */
   readonly label: MessageKey;
-  /** 言語の書き方で書いた値。 */
+  /** 表示言語の書式で書いた値。 */
   readonly value: string;
 };
 
@@ -50,7 +50,7 @@ const formatExposure = (locale: Locale, seconds: number): string => {
   return format
     .formatToParts(1)
     .map(({ type, value }) => (type === "integer" ? fraction : value))
-    .join(""); // 単位と間の空きは、言語の書き方のまま
+    .join(""); // 単位と、間の空白は、表示言語の書式のまま
 };
 
 const formatTakenAt = (
@@ -64,7 +64,7 @@ const formatTakenAt = (
     : t("imageDetail.takenAtWithOffset", { dateTime, offset: takenAtOffset });
 };
 
-/** 画像の撮影の情報を、言語の書き方で並べる。 */
+/** 画像の撮影の情報を、表示言語の書式で並べる。 */
 export const toShotInfo = (
   shot: Shot,
   context: ShotInfoContext,

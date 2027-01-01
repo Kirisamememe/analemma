@@ -57,7 +57,7 @@ export const uploadRequest = (
     ...(body !== undefined && { duplex: "half" }),
   });
 
-/** テストが開けるまで、最初の変換を始めさせないキューを作る。 */
+/** テストが `release` を呼ぶまで、最初の変換を始めないキューを作る。 */
 export const holdFirstConversion = () => {
   const queue = createConversionQueue();
   const gate = Promise.withResolvers<undefined>();

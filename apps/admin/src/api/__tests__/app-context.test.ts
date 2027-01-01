@@ -8,7 +8,7 @@ import { withRouter } from "@/testing/hook-wrappers";
 afterEach(cleanup);
 
 describe("useAppContext", () => {
-  test("root route と同じ API・認証器・gate・ブラウザの中の DB を返す", async () => {
+  test("root route と同じ API・認証器・gate・IndexedDB の DB を返す", async () => {
     const { router } = createTestApp({ path: "/enroll", routes: {} });
     await router.load();
 

@@ -37,7 +37,7 @@ type Reverted<Node> = {
 type Context = {
   /** 本文の文字列。 */
   readonly source: string;
-  /** 名前から引ける、directive の書き方。 */
+  /** 名前から引ける、directive の構文の定義。 */
   readonly definitions: ReadonlyMap<string, DirectiveSyntax>;
 };
 
@@ -166,7 +166,7 @@ const revertInFlow = (
   };
 };
 
-/** 定義に無い directive と、書き方を誤った directive を、書いた文字に戻す。 */
+/** 定義に無い directive と、構文に誤りのある directive を、書いた文字に戻す。 */
 export const revertInvalidDirectives = ({
   tree,
   ...context

@@ -63,7 +63,7 @@ describe("テストの DB", () => {
     expect(rows).toEqual([{ role: "analemma", superuser: "off" }]);
   });
 
-  test("await using を抜けると、DB を消すこと", async () => {
+  test("await using を抜けると、DB を削除すること", async () => {
     const createAndClose = async (): Promise<string> => {
       await using database = await createTestDatabase({ logger });
 

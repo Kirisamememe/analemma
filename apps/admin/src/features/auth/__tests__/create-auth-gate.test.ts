@@ -41,7 +41,7 @@ describe("createAuthGate", () => {
     ]);
   });
 
-  test("送っている管理用 API が終わってから、ログインを始める", async () => {
+  test("送信中の管理用 API のリクエストが終わってから、ログインを始める", async () => {
     const gate = createAuthGate();
     const events: string[] = [];
     const response = Promise.withResolvers<undefined>();

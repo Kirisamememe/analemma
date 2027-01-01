@@ -1,4 +1,4 @@
-/** プラグインの、制限のほかのルールに合わない class を書く。 */
+/** プラグインの、no-restricted-classes 以外のルールに合わない class を書く。 */
 export const PluginRules = () => (
   <>
     <span className="flex block" />

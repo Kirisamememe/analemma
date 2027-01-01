@@ -12,18 +12,19 @@ import * as collections from "@analemma/ui/primitives/collections";
 import { useAppContext } from "@/api/app-context";
 import { useApiQuery } from "@/api/server-state/server-state";
 import { useTagPin } from "@/features/tags/hooks/use-tag-pin";
-import { loadTags, tagsQueryKey } from "@/queries/tags-query";
+import { loadTags, TAG_LISTS_KEY, tagsKey } from "@/queries/tags-query";
 import type { FakeReply } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply } from "@/testing/fake-routes/fake-replies";
+import { sampleTag } from "@/testing/fake-routes/tags/sample-tag";
 import { withAppProviders } from "@/testing/hook-wrappers";
 
 afterEach(cleanup);
 
 test("送信中は pending と isUpdating を持ち、二重送信を止めて完了後にキャッシュを取り直す", async () => {
-  const mountain = { id: crypto.randomUUID(), name: "山" };
-  const sea = { id: crypto.randomUUID(), name: "海" };
+  const mountain = sampleTag("山");
+  const sea = sampleTag("海");
   const server = createImageRoutes({ tags: [mountain, sea] });
   const held = Promise.withResolvers<FakeReply<"admin/tags/pin">>();
   let pinCalls = 0;
@@ -81,13 +82,13 @@ test("送信中は pending と isUpdating を持ち、二重送信を止めて�
   expect(
     invalidate.mock.calls.some(
       ([filter]) =>
-        JSON.stringify(filter?.queryKey) === JSON.stringify(tagsQueryKey()),
+        JSON.stringify(filter?.queryKey) === JSON.stringify(TAG_LISTS_KEY),
     ),
   ).toBe(true);
 });
 
 test("startViewTransition の update が送信完了より遅れて走っても pending を残さない", async () => {
-  const mountain = { id: crypto.randomUUID(), name: "山" };
+  const mountain = sampleTag("山");
   const server = createImageRoutes({ tags: [mountain] });
   const deferred: (() => void)[] = [];
 
@@ -122,8 +123,8 @@ test("startViewTransition の update が送信完了より遅れて走っても 
 });
 
 test("固定と並べ替えの失敗では pending を戻して Toast で知らせ、再送すると前の失敗 Toast を閉じる", async () => {
-  const mountain = { id: crypto.randomUUID(), name: "山" };
-  const sea = { id: crypto.randomUUID(), name: "海" };
+  const mountain = sampleTag("山");
+  const sea = sampleTag("海");
 
   const server = createImageRoutes({
     tags: [mountain, sea],
@@ -153,7 +154,7 @@ test("固定と並べ替えの失敗では pending を戻して Toast で知ら�
   act(() => {
     result.current.pin(mountain.id);
   });
-  expect(await screen.findByText("このタグはもうありません。")).toBeDefined();
+  expect(await screen.findByText("このタグはもうありません")).toBeDefined();
   expect(result.current.pending).toBeUndefined();
 
   pinReply = failedReply();
@@ -162,22 +163,22 @@ test("固定と並べ替えの失敗では pending を戻して Toast で知ら�
   });
   expect(
     await screen.findByText(
-      "タグの固定状態を変えられませんでした。もう一度試してください。",
+      "タグの固定状態を変更できませんでした。もう一度試してください。",
     ),
   ).toBeDefined();
-  expect(screen.queryByText("このタグはもうありません。")).toBeNull();
+  expect(screen.queryByText("このタグはもうありません")).toBeNull();
 
   act(() => {
     result.current.reorder([sea.id, mountain.id]);
   });
   expect(
     await screen.findByText(
-      "固定タグがほかで変わったため、最新の一覧を読み込み直しました。",
+      "固定タグが別の画面で変更されたため、最新の一覧を再読み込みしました",
     ),
   ).toBeDefined();
   expect(
     screen.queryByText(
-      "タグの固定状態を変えられませんでした。もう一度試してください。",
+      "タグの固定状態を変更できませんでした。もう一度試してください。",
     ),
   ).toBeNull();
 
@@ -194,7 +195,7 @@ test("固定と並べ替えの失敗では pending を戻して Toast で知ら�
 });
 
 test("固定に成功したときだけ、一覧の取り直しが終わった後に渡した関数を呼ぶ", async () => {
-  const mountain = { id: crypto.randomUUID(), name: "山" };
+  const mountain = sampleTag("山");
   const server = createImageRoutes({ tags: [mountain] });
   const refreshed = Promise.withResolvers<undefined>();
   let fail = true;
@@ -220,7 +221,10 @@ test("固定に成功したときだけ、一覧の取り直しが終わった�
   const { result } = renderHook(
     () => {
       const { api } = useAppContext();
-      useApiQuery({ key: tagsQueryKey(), load: () => loadTags(api) });
+      useApiQuery({
+        key: tagsKey("images"),
+        load: () => loadTags(api, "images"),
+      });
 
       return useTagPin();
     },
@@ -236,7 +240,7 @@ test("固定に成功したときだけ、一覧の取り直しが終わった�
     result.current.pin(mountain.id, succeed);
   });
   await screen.findByText(
-    "タグの固定状態を変えられませんでした。もう一度試してください。",
+    "タグの固定状態を変更できませんでした。もう一度試してください。",
   );
   await waitFor(() => {
     expect(result.current.isUpdating).toBe(false);

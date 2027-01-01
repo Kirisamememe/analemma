@@ -20,13 +20,13 @@ const isBeforeLabel = (cx: InlineContext, pos: number): boolean =>
   cx.char(pos + 2) === CARET &&
   labelIn(cx.slice(pos + 1, cx.end)) !== undefined;
 
-/** 行の中を読んでいる所と、その中の記号の番号の範囲。 */
+/** インラインの解析の文脈と、調べる delimiter の index の範囲。 */
 type DelimiterSpan = {
-  /** 行の中を読んでいる所の文脈。 */
+  /** インラインの解析の文脈。 */
   readonly cx: InlineContext;
-  /** 調べ始める番号。 */
+  /** 調べ始める index。 */
   readonly from: number;
-  /** 調べ終える番号の、次の番号。 */
+  /** 調べる範囲の終わりの index(この index は含まない)。 */
   readonly to: number;
 };
 

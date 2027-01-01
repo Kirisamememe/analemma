@@ -114,5 +114,5 @@ const EditorFormBodyContent = ({
   );
 };
 
-/** 保存中の切り替えでフォーム全体と入力欄を描き直さないように切り出したフォーム本体。 */
+/** 保存中の切り替えでフォーム全体と入力欄を再レンダリングしないように切り出したフォーム本体。 */
 export const EditorFormBody = memo(EditorFormBodyContent);

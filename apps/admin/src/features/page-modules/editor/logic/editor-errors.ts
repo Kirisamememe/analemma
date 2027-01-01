@@ -3,6 +3,7 @@ import type { ContentIssue } from "@analemma/contract";
 import type { savePageModule } from "../queries/save-page-module";
 import type { bindContentIssues } from "./bind-content-issues";
 
+import { joinSentences } from "@/i18n/join-sentences";
 import type { MessageKey, useTranslate } from "@/i18n/use-translate";
 
 const issueMessage = (code: string): MessageKey => {
@@ -22,34 +23,38 @@ const issueMessage = (code: string): MessageKey => {
   }
 };
 
-/** 入力欄ごとの、訳した誤りの知らせ。 */
+/** 入力欄ごとの、翻訳したエラーメッセージ。 */
 export type FieldErrors = Record<string, string>;
 
-/** server が断った保存から作る、入力欄の知らせと、失敗の Toast の文。 */
+/** server が断った保存から作る、入力欄のエラーメッセージと、失敗の Toast の文。 */
 export type RefusedSave = {
-  /** slug・タイトルと、中身の場所ごとの知らせ。 */
+  /** slug・タイトルと、中身の場所ごとのエラーメッセージ。 */
   fields: FieldErrors;
   /** 失敗の Toast に出す文。 */
   message: string;
 };
 
-/** 中身の issue を項目ごとにまとめ、結べないものは server の返した場所を添えて Toast の文にする。 */
+/** 中身の issue をフィールドごとにまとめ、結べないものは場所を添えて Toast の文にする。 */
 export const contentErrors = (
   issues: ReturnType<typeof bindContentIssues>,
   t: ReturnType<typeof useTranslate>,
 ): RefusedSave => {
-  const fields: FieldErrors = {};
+  const messagesByField = new Map<string, Set<string>>();
   const translate = (issue: ContentIssue) => t(issueMessage(issue.code));
 
   for (const { location, issue } of issues.bound) {
     const name = "content." + location.join("/");
-    const message = translate(issue);
-    const previous = fields[name];
+    const messages = messagesByField.get(name) ?? new Set();
 
-    if (previous?.includes(message) === true) continue;
-
-    fields[name] = previous === undefined ? message : previous + " " + message;
+    messagesByField.set(name, messages.add(translate(issue)));
   }
+
+  const fields: FieldErrors = Object.fromEntries(
+    [...messagesByField].map(([name, messages]) => [
+      name,
+      joinSentences([...messages]),
+    ]),
+  );
 
   if (issues.unbound.length === 0 && issues.bound.length > 0) {
     return { fields, message: t("pageModuleEditor.invalidContent") };
@@ -77,7 +82,7 @@ type Refused = Exclude<
   }
 >;
 
-/** server が断った保存の結果を、入力欄の知らせと失敗の Toast の文にする。 */
+/** server が断った保存の結果を、入力欄のエラーメッセージと失敗の Toast の文にする。 */
 export const refusedSaveErrors = (
   result: Refused,
   t: ReturnType<typeof useTranslate>,

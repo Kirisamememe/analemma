@@ -10,7 +10,7 @@ type Post = {
 
 const titleOf = (post: Post): string => post.title;
 
-test("項目の一部だけを持つ作り物を、as で作れること", () => {
+test("プロパティの一部だけを持つテストデータを、as で作れること", () => {
   expect(titleOf({ title: "題" } as Post)).toBe("題");
 });
 
@@ -38,7 +38,7 @@ const sumOf = (first: number, second: number, third: number): number =>
 const labelOf = ({ title, count }: { title: string; count: number }): string =>
   `${title}(${String(count)})`;
 
-test("テストの中だけの型の項目に、説明を書かなくてよいこと", () => {
+test("テストの中だけの型のプロパティに、説明を書かなくてよいこと", () => {
   expect(lengthOf({ start: 1, end: 3 })).toBe(2);
 });
 

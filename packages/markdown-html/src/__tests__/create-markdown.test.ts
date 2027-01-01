@@ -32,7 +32,7 @@ test("同じ名前の directive を2つ渡すと、throw すること", () => {
   expect(() => createMarkdown({ directives: [image, image] })).toThrow("image");
 });
 
-test("別の設定で解析した本文の、定義に無い directive を、解析のときと同じに、書いた文字に戻して誤りにすること", () => {
+test("別の設定で解析した本文の、定義に無い directive を、解析のときと同じように、書いた文字に戻して誤りにすること", () => {
   const source = "前\n\n::image{#a}";
   const document = createMarkdownParser({ directives: [image] }).parse(source);
   const markdown = createMarkdown();
@@ -55,7 +55,7 @@ test("別の設定で解析した本文の、定義に無い directive を、解
   expect(markdown.findIssues(own)).toEqual(markdown.findIssues(document));
 });
 
-test("別の設定で解析した本文の、どこからも引かれていない脚注の中の、定義に無い directive も、誤りにすること", () => {
+test("別の設定で解析した本文の、どこからも参照されていない脚注の中の、定義に無い directive も、誤りにすること", () => {
   const document = createMarkdownParser({ directives: [image] }).parse(
     "本文\n\n[^a]: 脚注\n\n    ::image{#a}",
   );
@@ -75,7 +75,7 @@ test("同じ設定で解析した本文の誤りを、2回数えないこと", (
   ).toEqual([UNKNOWN_DIRECTIVE]);
 });
 
-test("別の設定で解析した本文の、自分の定義では書き方を誤っている directive も、書いた文字に戻して誤りにすること", () => {
+test("別の設定で解析した本文の、自分の定義では構文に誤りのある directive も、書いた文字に戻して誤りにすること", () => {
   const source = "::image[説明]";
 
   const strict: DirectiveDefinition = {

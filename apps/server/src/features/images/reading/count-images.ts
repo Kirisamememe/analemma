@@ -5,9 +5,10 @@ import {
 } from "@analemma/contract";
 
 import { countImagesByStatus } from "@/features/images/reading/queries/count-images-by-status.query";
+import { countImagesByTag } from "@/features/images/reading/queries/count-images-by-tag.query";
 import { adminProcedures } from "@/procedures";
 
-type Counts = ContractOutputs["admin"]["images"]["counts"];
+type Counts = Omit<ContractOutputs["admin"]["images"]["counts"], "byTag">;
 
 /** DB の状態別の集計から画像一覧の枚数を求める。 */
 export const toCounts = (
@@ -45,5 +46,11 @@ export const toCounts = (
 /** 画像一覧で選べる条件ごとの枚数を返す procedure。 */
 export const countImages = adminProcedures.images.counts.handler(
   async ({ context, input }) =>
-    toCounts(await countImagesByStatus(context.db, input), input),
+    context.db.transaction(
+      async (tx) => ({
+        ...toCounts(await countImagesByStatus(tx, input), input),
+        byTag: await countImagesByTag(tx, input),
+      }),
+      { isolationLevel: "repeatable read", accessMode: "read only" },
+    ),
 );

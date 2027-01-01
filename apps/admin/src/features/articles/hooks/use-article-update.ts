@@ -13,13 +13,13 @@ import type { ArticleSession } from "@/features/articles/saving/create-article-s
 import { useTranslate } from "@/i18n/use-translate";
 
 type Options = {
-  /** 書きかけを持つ、編集の作業。 */
+  /** 書きかけを持つ `ArticleSession`。 */
   readonly session: Pick<ArticleSession, "update">;
-  /** 記事情報の欄に出す誤り。 */
+  /** 記事情報の欄に出すエラー。 */
   readonly problems: Pick<ServerErrorStore, "replace" | "clearAll">;
   /** 記事情報の日時の入力の途中かどうか。 */
   readonly uncommittedInputs: Pick<UncommittedInputStore, "hasAny">;
-  /** 記事情報の欄の誤りで止まったときに呼ぶ関数。 */
+  /** 記事情報の欄のエラーで止まったときに呼ぶ関数。 */
   readonly onRefused?: (() => void) | undefined;
 };
 
@@ -44,7 +44,7 @@ export const useArticleUpdate = ({
         return;
       }
 
-      const refused = toUpdateProblems(outcome); // 古い内容で断られたときは、編集の作業が最新で開き直す
+      const refused = toUpdateProblems(outcome); // 古い内容で断られたときは、`ArticleSession` が最新で開き直す
 
       if (refused === undefined) return;
 
@@ -64,10 +64,10 @@ export const useArticleUpdate = ({
     isPending: sending.isPending,
     update: () => {
       toast.close(FAILURE_TOAST_ID);
-      problems.clearAll(); // 前に止まったときの誤りを残さない
+      problems.clearAll(); // 前に止まったときのエラーを残さない
 
       if (uncommittedInputs.hasAny()) {
-        onRefused?.(); // 日時の欄が自分で誤りを出しているので、確定している前の日時では送らない
+        onRefused?.(); // 日時の欄が自分でエラーを出しているので、確定している前の日時では送らない
 
         return;
       }

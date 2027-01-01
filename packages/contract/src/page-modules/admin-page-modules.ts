@@ -94,7 +94,7 @@ export const pageModules = {
     .route({
       method: "POST",
       path: "/admin/page-modules/delete",
-      summary: "ページモジュールを消す",
+      summary: "ページモジュールを削除する",
     })
     .input(byId)
     .output(z.void()),

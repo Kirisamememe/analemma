@@ -37,7 +37,7 @@ export const useUploadStop = () => {
   const [control] = useState(createUploadStop);
 
   useEffect(() => {
-    control.start(); // 開発のときの StrictMode は、外してすぐ付け直す
+    control.start(); // 開発時の StrictMode は、アンマウントしてすぐに再マウントする
 
     return control.stop;
   }, [control]);

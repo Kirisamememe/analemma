@@ -18,7 +18,7 @@ describe("negotiateLocale", () => {
   );
 
   test.each(["zh-TW", "zh-HK", "zh-Hant"])(
-    "繁体字の %s は、簡体字に寄せない",
+    "繁体字の %s を、簡体字として扱わない",
     (tag) => {
       expect(negotiateLocale([tag])).toBe("en");
     },

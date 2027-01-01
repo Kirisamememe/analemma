@@ -175,7 +175,7 @@ describe("表示中の画像への操作", () => {
       expect(screen.queryByRole("button", { name: "編集" })).toBeNull();
     });
     expect(
-      await screen.findAllByText("この画像はもうありません。"),
+      await screen.findAllByText("この画像はもうありません"),
     ).not.toBeEmpty();
   });
 

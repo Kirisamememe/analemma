@@ -34,7 +34,7 @@ describe("TextArea", () => {
     expect(values).toEqual(["最初の行\n次の行"]);
   });
 
-  test("server が断った入力の知らせを、入力欄の説明として読み上げる", () => {
+  test("server が断った入力のエラーメッセージを、入力欄の説明として読み上げる", () => {
     render(
       <Form
         onSubmit={() => undefined}

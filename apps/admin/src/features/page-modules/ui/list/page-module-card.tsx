@@ -27,7 +27,7 @@ type Props = {
   updatedAt: string;
   /** 最終更新日時を短く書くときに、今日とみなす日時。 */
   now: Date;
-  /** 公開状態の変更を送っているか。 */
+  /** 公開状態の変更のリクエストを送信中か。 */
   isPending: boolean;
   /** 公開と非公開を切り替える関数。 */
   onTogglePublication: () => void;

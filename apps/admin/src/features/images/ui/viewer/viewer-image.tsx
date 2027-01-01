@@ -26,13 +26,13 @@ type Props = {
   alt: string;
   /** 読み込みを待っている次の画像か。 */
   pending?: boolean;
-  /** 画像を送った向き。 */
+  /** 前後どちらの画像に移ったか。 */
   direction?: "previous" | "next" | undefined;
   /** 画像の読み込みが成功または失敗したときに呼ぶ関数。 */
   onSettled?: (() => void) | undefined;
 };
 
-/** 画像と配信中・配信失敗のお知らせ。 */
+/** 画像と、読み込み中・読み込み失敗の表示。 */
 export const ViewerImage = ({
   images,
   smallest,

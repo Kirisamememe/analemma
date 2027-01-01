@@ -26,7 +26,7 @@ test("画像が無ければ何も出さず、変換中や追加できなかっ�
   rerender(<UploadNotice uploads={uploads("added", "converting")} />);
 
   expect(screen.getByRole("status").textContent).toBe(
-    "2枚中1枚完了1枚を変換中。閉じても変換は続きます",
+    "2枚中1枚完了1枚を変換しています。閉じても変換は続きます。",
   );
 
   rerender(<UploadNotice uploads={uploads("added", "added")} />);
@@ -36,6 +36,6 @@ test("画像が無ければ何も出さず、変換中や追加できなかっ�
   rerender(<UploadNotice uploads={uploads("added", "interrupted")} />);
 
   expect(screen.getByRole("status").textContent).toBe(
-    "2枚中1枚完了・1枚失敗1枚は送り直せます",
+    "2枚中1枚完了・1枚失敗1枚は再アップロードできます",
   );
 });

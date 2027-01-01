@@ -37,7 +37,7 @@ const heading = async (name: string) =>
   screen.findByRole("heading", { level: 1, name });
 
 describe("ImageViewerPage", () => {
-  test("画像の URL を直接開くと、セッション確認の応答を待たずに画像を見る画面を描く", async () => {
+  test("画像の URL を直接開くと、セッション確認の応答を待たずに画像のビューアを表示する", async () => {
     const server = createImageRoutes(IMAGES);
     const session = Promise.withResolvers<FakeReply<"admin/session/get">>();
 
@@ -59,7 +59,7 @@ describe("ImageViewerPage", () => {
     });
     const user = userEvent.setup();
     const add = await screen.findByRole("button", { name: "タグを付ける" });
-    const shot = screen.getByRole("heading", { name: "撮影の情報" });
+    const shot = screen.getByRole("heading", { name: "撮影情報" });
     expect(
       shot.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
@@ -69,16 +69,16 @@ describe("ImageViewerPage", () => {
     await user.click(
       screen.getByRole("button", { name: "「冬」を作成して付ける" }),
     );
-    await screen.findByRole("button", { name: "冬を選択から外す" });
+    await screen.findByRole("button", { name: "「冬」を選択から外す" });
     await user.keyboard("{Escape}");
     await user.click(screen.getByText("冬"));
     expect(server.images()[0]?.tags.map(({ name }) => name)).toEqual(["冬"]);
     await user.click(
-      screen.getByRole("button", { name: "冬をこの画像から外す" }),
+      screen.getByRole("button", { name: "「冬」をこの画像から外す" }),
     );
     await waitFor(() => {
       expect(
-        screen.queryByRole("button", { name: "冬をこの画像から外す" }),
+        screen.queryByRole("button", { name: "「冬」をこの画像から外す" }),
       ).toBeNull();
     });
     expect(server.images()[0]?.tags).toEqual([]);
@@ -174,7 +174,7 @@ describe("ImageViewerPage", () => {
       if (state === "gone") {
         await page.findByRole("heading", {
           level: 1,
-          name: "この画像はもうありません。",
+          name: "この画像はもうありません",
         });
       }
 
@@ -190,7 +190,7 @@ describe("ImageViewerPage", () => {
         expect(page.queryByRole("img")).toBeNull();
         const status = await page.findByRole("status");
         expect(
-          status.contains(await page.findByText("画像を読み込んでいます。")),
+          status.contains(await page.findByText("画像を読み込んでいます")),
         ).toBe(true);
       }
 
@@ -300,7 +300,7 @@ describe("ImageViewerPage", () => {
         name: "非公開にする",
       }),
     );
-    expect(await screen.findByText("画像を非公開にしました。")).toBeDefined();
+    expect(await screen.findByText("画像を非公開にしました")).toBeDefined();
     expect(
       within(screen.getByRole("complementary")).getByText("非公開"),
     ).toBeDefined();
@@ -328,13 +328,13 @@ describe("ImageViewerPage", () => {
     await userEvent.click(screen.getByRole("button", { name: "画像を削除" }));
 
     const dialog = await screen.findByRole("dialog", {
-      name: "「夕暮れの稜線」を削除しますか?",
+      name: "「夕暮れの稜線」を削除しますか？",
       description: /削除した画像は元に戻せません/v,
     });
 
     await userEvent.click(within(dialog).getByRole("button", { name: "削除" }));
     expect(
-      await screen.findByText("「夕暮れの稜線」を削除しました。"),
+      await screen.findByText("「夕暮れの稜線」を削除しました"),
     ).toBeDefined();
     await waitFor(() => {
       expect(history.location.pathname).toBe("/images");
@@ -372,7 +372,7 @@ describe("ImageViewerPage", () => {
   test("無い画像を開くと、もう無いことを知らせる", async () => {
     setUp("/images/019b0000-0000-7000-8000-0000000000ff");
 
-    expect(await screen.findByText("この画像はもうありません。")).toBeDefined();
+    expect(await screen.findByText("この画像はもうありません")).toBeDefined();
     expect(screen.getByRole("link", { name: "一覧へ" })).toBeDefined();
   });
 });

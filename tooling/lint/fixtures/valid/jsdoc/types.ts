@@ -16,5 +16,5 @@ export type Third = {
   readonly ok: boolean;
 };
 
-/** 閉じたモードの集合。 */
+/** モードの取りうる値。 */
 export type Mode = "off" | "on";

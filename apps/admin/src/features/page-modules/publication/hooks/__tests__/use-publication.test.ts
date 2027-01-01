@@ -30,7 +30,7 @@ const setup = async () => {
   });
 
   const info = within(
-    screen.getByRole("region", { name: "ページモジュールの情報" }),
+    screen.getByRole("region", { name: "ページモジュール情報" }),
   );
 
   return { server, title, info };
@@ -56,7 +56,7 @@ test("編集の画面で公開と非公開を切り替えると、状態と日�
   expect(info.queryByText("—")).toBeNull();
   expect(server.pageModules()[0]?.published).toBe(true);
   expect(title.value).toBe("紹介の続き");
-  await screen.findByText("「紹介」を公開しました。");
+  await screen.findByText("「紹介」を公開しました");
 
   await change("非公開にする");
   expect(await info.findByText("非公開")).toBeDefined();
@@ -71,14 +71,14 @@ test("公開に失敗したら、状態を変えずに知らせ、もう一度�
     defined: false,
   }));
   await change("公開する");
-  await screen.findByText(/「紹介」の公開状態を変えられませんでした/v);
+  await screen.findByText(/「紹介」の公開状態を変更できませんでした/v);
   expect(info.getByText("非公開")).toBeDefined();
 
   await change("公開する");
   expect(await info.findByText("公開中")).toBeDefined();
 });
 
-test("公開を送っている間に保存しても、公開の応答を待ってから送り、公開中のままにする", async () => {
+test("公開のリクエストを送信している間に保存しても、公開の応答を待ってから送り、公開中のままにする", async () => {
   const { server, title, info } = await setup();
   const publish = server.routes["admin/pageModules/publish"];
   const held = Promise.withResolvers<undefined>();
@@ -96,7 +96,7 @@ test("公開を送っている間に保存しても、公開の応答を待っ�
   expect(server.pageModules()[0]?.title).toBe("紹介");
 
   held.resolve(undefined);
-  await screen.findByText("ページモジュールを更新しました。");
+  await screen.findByText("ページモジュールを更新しました");
   expect(server.pageModules()[0]).toMatchObject({
     title: "紹介の続き",
     published: true,
@@ -115,7 +115,7 @@ test("公開と非公開は、何が起きるかを見せて確かめ、キャ�
 
   expect(
     within(dialog).getByText(
-      "保存してある内容を、公開サイトから取得できるようになります。",
+      "保存してある内容を、公開サイトから取得できるようになります",
     ),
   ).toBeDefined();
   await userEvent.click(

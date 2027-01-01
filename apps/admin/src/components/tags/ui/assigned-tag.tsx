@@ -18,7 +18,7 @@ type Props = {
   onRemove: () => void;
 };
 
-/** タグ名の右側に、そのタグを外す操作を置くカプセル。 */
+/** タグ名の右側に、そのタグを外す操作を置くチップ。 */
 export const AssignedTag = ({
   name,
   pinned = false,

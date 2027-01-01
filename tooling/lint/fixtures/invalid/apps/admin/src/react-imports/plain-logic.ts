@@ -1,6 +1,6 @@
 import { startTransition } from "react";
 
-/** 状態の更新を、急がない更新として送る。 */
+/** state の更新を、transition として実行する。 */
 export const deferUpdate = (update: () => void): void => {
   startTransition(update);
 };

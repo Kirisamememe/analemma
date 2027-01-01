@@ -24,11 +24,11 @@ const changeTheme = (theme: Theme): void => {
   localStorage.setItem(THEME_STORAGE_KEY, theme);
 };
 
-/** 今の配色と、選んだ配色を当てて次に開いたときのために置く関数。 */
+/** 今の配色と、選んだ配色を html に設定し、次に開いたときのために localStorage に保存する関数。 */
 type ThemeState = {
   /** html の `data-theme` が示す、今の配色。 */
   readonly theme: Theme;
-  /** 配色を html に当て、localStorage に置く。 */
+  /** 配色を html に設定し、localStorage に保存する。 */
   readonly changeTheme: (theme: Theme) => void;
 };
 

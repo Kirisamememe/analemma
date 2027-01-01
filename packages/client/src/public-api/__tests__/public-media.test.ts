@@ -77,7 +77,7 @@ test("ID の形に合わなければ公開 API を呼ばず、CMS の想定外�
   expect(client.images.get(image.id)).rejects.toThrow("CMS に届かない");
 });
 
-test("公開サイトの画像の項目で、公開画像と配信用の絶対 URL を検査すること", () => {
+test("公開サイトの画像のフィールドで、公開画像と配信用の絶対 URL を検査すること", () => {
   const field = imageField({ label: "写真" });
   const value = { available: true, image } as const;
   expect(field.parse(value)).toEqual(value);

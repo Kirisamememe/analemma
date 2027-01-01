@@ -8,7 +8,7 @@ type Props = {
   id: string;
   /** 見出しの文言。 */
   title: string;
-  /** 年を出す見出しか(数字の字体で大きく出す)。 */
+  /** 年を出す見出しか(数字用のフォントで大きく出す)。 */
   year: boolean;
   /** 見出しに添える件数。 */
   count: string;

@@ -16,7 +16,7 @@ type Story = StoryObj<typeof meta>;
 export const Info: Story = {};
 
 export const Success: Story = {
-  args: { tone: "success", children: "パスキーを追加しました。" },
+  args: { tone: "success", children: "パスキーを追加しました" },
 };
 
 export const Warning: Story = {
@@ -24,7 +24,7 @@ export const Warning: Story = {
 };
 
 export const Danger: Story = {
-  args: { tone: "danger", children: "最後のパスキーは削除できません。" },
+  args: { tone: "danger", children: "最後のパスキーは削除できません" },
 };
 
 export const LongText: Story = {

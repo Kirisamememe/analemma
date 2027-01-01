@@ -9,7 +9,7 @@ const inWorker = async (fixture: string): Promise<unknown> => {
   const [output] = outputs;
 
   if (output === undefined) {
-    throw new Error("Worker で読む bundle を作れなかった");
+    throw new Error("Worker で読み込む bundle を作れなかった");
   }
 
   const url = URL.createObjectURL(output);
@@ -30,13 +30,13 @@ const inWorker = async (fixture: string): Promise<unknown> => {
   }
 };
 
-test("ブラウザ向けの HTML への変換を DOM の無い Worker で読み、文字参照と escape を解くこと", async () => {
+test("ブラウザ向けの HTML への変換を DOM の無い Worker で実行し、文字参照と escape をデコードすること", async () => {
   expect(await inWorker("html.ts")).toBe(
     "<p>&#x26; � 😀 &#x26;copy &#x26;#00000065; * &#x26;copy;</p>",
   );
 });
 
-test("ブラウザ向けの誤りを探す処理を DOM の無い Worker で読み、本文の中の位置を返すこと", async () => {
+test("ブラウザ向けの誤りを探す処理を DOM の無い Worker で実行し、本文の中の位置を返すこと", async () => {
   expect(await inWorker("issues.ts")).toEqual([
     {
       code: "disallowed-html-attribute",

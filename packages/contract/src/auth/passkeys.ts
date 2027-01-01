@@ -69,7 +69,7 @@ export const passkeys = {
     .route({
       method: "POST",
       path: "/admin/passkeys/delete",
-      summary: "パスキーを消す(最後の1つは消せない)",
+      summary: "パスキーを削除する(最後の1つは削除できない)",
     })
     .input(z.object({ id: credentialId, assertion: reauthenticationAssertion }))
     .output(z.void()),

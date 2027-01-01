@@ -11,7 +11,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-/** 画像の状態(変換中・読めない写真・変換の中断・非公開・公開)。 */
+/** 画像の状態(変換中・写真を読めなかった・変換を終えられなかった・非公開・公開中)。 */
 export const imageStatus = pgEnum("image_status", [
   "processing",
   "unreadable",
@@ -30,7 +30,7 @@ export const image = pgTable(
     title: text("title"),
     description: text("description"),
     alt: text("alt"),
-    takenAt: timestamp("taken_at", { mode: "string" }), // 時差を含まない現地の日時
+    takenAt: timestamp("taken_at", { mode: "string" }), // UTC オフセットを含まない現地の日時
     takenAtOffsetMinutes: smallint("taken_at_offset_minutes"),
     camera: text("camera"),
     lens: text("lens"),

@@ -41,7 +41,7 @@ describe("Checkbox", () => {
     expect(values).toEqual(["true", null]);
   });
 
-  test("server が断った入力の知らせを説明として読み上げること", () => {
+  test("server が断った入力のエラーメッセージを説明として読み上げること", () => {
     render(
       <Form
         onSubmit={() => undefined}

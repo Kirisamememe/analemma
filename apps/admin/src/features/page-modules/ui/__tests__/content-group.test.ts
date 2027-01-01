@@ -10,7 +10,7 @@ import { kind, page } from "@/testing/page-module-samples";
 import { renderApp } from "@/testing/render-app";
 
 afterEach(cleanup);
-test("要素の誤りをまとまりの説明にしてまとまりに focus を移し、修正すると消して見出しを押してもまとまりに focus を移さず、最後の要素を削除すると追加のボタンへ focus を移す", async () => {
+test("要素のエラーを fieldset の説明にして、その fieldset に focus を移す。修正するとエラーを消し、見出しを押しても fieldset に focus を移さない。最後の要素を削除すると、追加のボタンに focus を移す", async () => {
   const fields = fieldDefinitions.parse([
     {
       type: "repeat",
@@ -47,7 +47,7 @@ test("要素の誤りをまとまりの説明にしてまとまりに focus を�
 
   const row = await screen.findByRole("group", {
     name: "行 1",
-    description: "入力してください。",
+    description: "入力してください",
   });
 
   await waitFor(() => {
@@ -63,7 +63,7 @@ test("要素の誤りをまとまりの説明にしてまとまりに focus を�
     within(row).getByRole("textbox", { name: "名前" }),
     "記入",
   );
-  expect(screen.queryByText("入力してください。")).toBeNull();
+  expect(screen.queryByText("入力してください")).toBeNull();
   await userEvent.click(title);
   expect(document.activeElement).not.toBe(row);
   await userEvent.click(

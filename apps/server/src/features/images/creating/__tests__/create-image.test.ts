@@ -42,7 +42,7 @@ describe("写真から画像を作るときの後始末", () => {
         keys.push(key);
         await server.storage.write(key, bytes);
 
-        if (keys.length === 2) throw new Error("書き込めません");
+        if (keys.length === 2) throw new Error("書き込めない");
       },
     };
 
@@ -55,7 +55,7 @@ describe("写真から画像を作るときの後始末", () => {
 
     expect(failure).toMatchObject({
       status: "rejected",
-      reason: new Error("書き込めません"),
+      reason: new Error("書き込めない"),
     });
     expect((await server.client.admin.images.list({})).images).toEqual([]);
     expect(keys).toHaveLength(2);
@@ -66,11 +66,11 @@ describe("写真から画像を作るときの後始末", () => {
   test.each([
     {
       aborted: true,
-      name: "DB の登録が取り消されたときは配信用のファイルを消すこと",
+      name: "DB の登録がロールバックされたときは配信用のファイルを削除すること",
     },
     {
       aborted: false,
-      name: "DB の登録が確定していれば、応答を失っても配信用のファイルが残ること",
+      name: "DB の登録がコミットされていれば、応答を受け取れなくても配信用のファイルが残ること",
     },
   ])("$name", async ({ aborted }) => {
     await using server = await createTestClient();
@@ -83,7 +83,7 @@ describe("写真から画像を作るときの後始末", () => {
 
         if (aborted) tx.rollback();
       }, options);
-      throw new Error("確定の応答を受け取れません");
+      throw new Error("コミットの応答を受け取れない");
     });
     const written: string[] = [];
 
@@ -106,7 +106,7 @@ describe("写真から画像を作るときの後始末", () => {
     expect(written).toHaveLength(1);
     const [key] = written;
 
-    if (key === undefined) throw new Error("配信用の画像がありません");
+    if (key === undefined) throw new Error("配信用の画像が無い");
 
     expect((await server.storage.read(key)) !== undefined).toBe(!aborted);
     await signInAsAdmin(server);

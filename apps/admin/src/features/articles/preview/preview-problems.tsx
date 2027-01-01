@@ -5,9 +5,9 @@ import type { UpdateProblems } from "@/features/articles/logic/update-problems";
 import { ArticlePreviewProblems } from "@/features/articles/ui/preview/article-preview-problems";
 import { useTranslate } from "@/i18n/use-translate";
 
-/** プレビューの、記事情報の誤りの知らせに渡す値。 */
+/** プレビューに出す、記事情報のエラーメッセージに渡す値。 */
 type Props = {
-  /** 出している内容の、足りないか書式の合わない所。 */
+  /** 出している内容の、足りないか書式に合わない所。 */
   missing: UpdateProblems | undefined;
   /** 記事情報の欄を開いて、編集の画面に戻る関数。 */
   onFix: () => void;

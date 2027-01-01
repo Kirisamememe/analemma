@@ -41,7 +41,7 @@ describe("ES256 の署名の DER から r‖s への変換", () => {
       "33 バイトを超える値",
       new Uint8Array([0x30, 38, 0x02, 34, 1, ...new Uint8Array(33), 0x02, 0]),
     ],
-  ])("%s の署名を拒むこと", (_, der) => {
+  ])("%s の署名を断ること", (_, der) => {
     const read = readDerSignature(der);
 
     expect(read._tag === "Rejected" ? read.problem : "").toContain(

@@ -20,6 +20,7 @@ const NAMES: readonly IconName[] = [
   "circle-check",
   "cloud-alert",
   "cloud-upload",
+  "eye",
   "eye-off",
   "file-text",
   "funnel",

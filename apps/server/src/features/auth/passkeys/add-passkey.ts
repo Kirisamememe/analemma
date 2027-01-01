@@ -8,7 +8,7 @@ import { REGISTRATION_ERRORS } from "@/features/auth/registration/registration-e
 import { verifyPasskeyRegistration } from "@/features/auth/registration/verify-passkey-registration";
 import { adminProcedures } from "@/procedures";
 
-/** 今のパスキーで確かめ直してから、管理者のパスキーを足す procedure。 */
+/** 今のパスキーで確かめ直してから、管理者のパスキーを追加する procedure。 */
 export const addPasskey = adminProcedures.passkeys.register.handler(
   async ({ context, errors, input }) => {
     const now = context.clock.now();
@@ -65,7 +65,7 @@ export const addPasskey = adminProcedures.passkeys.register.handler(
           case "Inserted":
             context.logger.write({
               level: "info",
-              message: "パスキーを足した",
+              message: "パスキーを追加した",
               details: { passkeyId: added.value.row.id, sessionId },
             });
 

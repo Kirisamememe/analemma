@@ -85,7 +85,7 @@ test("チップには全画像の枚数、複数選んだ一致条件には各�
     await screen.findByRole("button", { name: "さらに読み込む" }),
   ).toBeDefined();
   await user.click(
-    screen.getByRole("button", { name: "タグ無し", description: "1枚" }),
+    screen.getByRole("button", { name: "タグなし", description: "1枚" }),
   );
   await screen.findByRole("link", { name: /未整理/v });
   expect(screen.queryByRole("link", { name: /港$/v })).toBeNull();
@@ -138,7 +138,7 @@ test("タグを個別に外す間は一致条件を保ち、解除またはタ�
       );
     },
     async () => {
-      await user.click(screen.getByRole("button", { name: "タグ無し" }));
+      await user.click(screen.getByRole("button", { name: "タグなし" }));
     },
     async () => {
       await user.click(screen.getByRole("button", { name: "すべて" }));
@@ -177,7 +177,7 @@ test("画像が付いていないタグは絞り込みに出さず、選んで�
   expect(screen.queryByRole("button", { name: print.name })).toBeNull();
 });
 
-test("選んでいる画像の付いていないタグをキーボードで外してチップが消えるときは「すべて」に、残るタグのチップは自分に focus を保つ", async () => {
+test("画像が1枚も付いていない選択中のタグをキーボードで外し、チップが消えたときは「すべて」へ focus を移し、チップが残るときはそのチップに focus を保つ", async () => {
   const server = createImageRoutes({
     tags: [shore, dusk, print],
     images: [{ title: "港", tags: [shore, dusk] }],

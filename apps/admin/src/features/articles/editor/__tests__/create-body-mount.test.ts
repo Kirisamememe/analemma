@@ -259,7 +259,7 @@ describe("createBodyMount", () => {
     expect(counts.disconnected).toBe(0);
   });
 
-  test("両方の場所から外すと、作業から外して片付け、後の保存では最後の本文を読む", () => {
+  test("両方の場所から外すと、`ArticleSession` との接続を解除してエディタを片付け、後の保存では最後の本文を読む", () => {
     const { opened, connected, counts, attach } = setUp();
 
     const cleanups = attach();

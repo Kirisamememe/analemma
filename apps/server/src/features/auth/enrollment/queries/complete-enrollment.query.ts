@@ -41,7 +41,7 @@ export type IncompleteEnrollment =
       readonly _tag: "Duplicate";
     };
 
-/** 登録用の token を1回だけ使ってパスキーを保存し、ほかのセッションを消して、セッションを始める。 */
+/** 登録用の token を1回だけ使ってパスキーを保存し、ほかのセッションを削除して、セッションを始める。 */
 export const completeEnrollment = async (
   db: DatabaseExecutor,
   { enrollmentId, passkey, session }: EnrollmentCompletion,

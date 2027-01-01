@@ -61,7 +61,7 @@ describe("画面を離れた後も残す取得", () => {
     expect(state()?.data).toBe("前の一覧");
   });
 
-  test("変更した後にまだ取り直せていないデータは、使う画面が無くなったら捨て、届いた結果から残す", async () => {
+  test("変更した後の取り直しが終わっていないデータは、使う画面が無くなったら捨て、その後に届いた結果は残す", async () => {
     const { queryClient, replies, close, state } = await openKept();
     const reply = Promise.withResolvers<string>();
     replies.push(() => reply.promise);

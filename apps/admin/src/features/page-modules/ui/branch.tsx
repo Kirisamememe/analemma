@@ -19,7 +19,7 @@ type Props = {
   children: ReactNode;
 };
 
-/** 中身の一区間を通る線と、見出しや追加ボタンへの枝。 */
+/** 子要素1つ分の範囲に引く縦線と、見出しや追加ボタンにつなぐ枝。 */
 export const Branch = ({
   parent,
   target,

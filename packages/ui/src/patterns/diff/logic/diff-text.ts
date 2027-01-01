@@ -14,7 +14,7 @@ type Line =
       readonly _tag: "RemovedEmpty" | "AddedEmpty" | "Skipped";
     };
 
-/** 前後の違いを示す1行。 */
+/** 差分を示す1行。 */
 export type DiffLine = Line & {
   /** 並べた中での位置。 */
   readonly position: number;

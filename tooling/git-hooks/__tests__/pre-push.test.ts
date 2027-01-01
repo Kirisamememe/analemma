@@ -52,7 +52,7 @@ const makeRepository = (name: string): string => {
   return root;
 };
 
-/** 一時リポジトリに作る、製品のコードを足したブランチ。 */
+/** 一時リポジトリに作る、製品コードを足したブランチ。 */
 type Branch = {
   /** 一時リポジトリの直下。 */
   readonly root: string;
@@ -165,7 +165,7 @@ describe("初めての push のときの追加行数", () => {
     expect(result.status).toBe(0);
   });
 
-  test("ブランチを消す push は、確かめないこと", () => {
+  test("ブランチを削除する push は、確かめないこと", () => {
     const root = makeRepository("delete");
 
     addBranch({ root, name: "child", from: "main", lines: 10 });

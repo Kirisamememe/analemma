@@ -83,7 +83,7 @@ test("下書きの要約は、slug・タイトル・日時が無ければ null �
   ).toMatchObject({ status: "draft", slug: null, title: null, datetime: null });
 });
 
-test("公開中・非公開の要約は、下書きの行と、slug・タイトル・日時の無い行を拒むこと", () => {
+test("公開中・非公開の要約は、下書きの行と、slug・タイトル・日時の無い行を断ること", () => {
   const listed = {
     ...baseRow,
     status: "unpublished" as const,
@@ -111,7 +111,7 @@ test("toArticleDetail は本文とタグを含む記事の形を返すこと", (
   });
 });
 
-test("toDraftArticleDetail は下書きを本文とタグを含む形で返し、下書きでない行を拒むこと", () => {
+test("toDraftArticleDetail は下書きを本文とタグを含む形で返し、下書きでない行を断ること", () => {
   const incomplete = { ...baseRow, slug: null, title: null, datetime: null };
 
   expect(toDraftArticleDetail(incomplete, sampleTags)).toMatchObject({

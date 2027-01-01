@@ -1,6 +1,6 @@
 import { tv } from "@analemma/ui/tv";
 
-/** 文字の役割ごとの、目盛りの組と太さ。 */
+/** 文字の役割ごとの、スケールの値の組と太さ。 */
 export const typography = tv({
   variants: {
     role: {

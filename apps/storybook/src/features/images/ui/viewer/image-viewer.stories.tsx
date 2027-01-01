@@ -80,12 +80,12 @@ export const NoDeliveryImage: Story = {
 };
 
 export const Loading: Story = {
-  /** 画像の代わりに、読み込んでいることを出す骨組み。 */
+  /** 画像の代わりに、読み込んでいることを出す skeleton。 */
   render: () => <ViewerLoading label="読み込んでいます" />,
 };
 
 export const WaitingForNext: Story = {
-  args: { waiting: "画像を読み込んでいます。" },
+  args: { waiting: "画像を読み込んでいます" },
   parameters: { waitingForNext: true },
 };
 
@@ -93,7 +93,7 @@ export const Converting: Story = {
   args: {
     images: [],
     isPending: true,
-    missing: "表示用の画像を作っています",
+    missing: "表示用の画像を作成しています",
   },
 };
 

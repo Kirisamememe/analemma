@@ -40,7 +40,7 @@ type Props = OverlayElement & {
   align?: "center" | undefined;
   /** 要素の ID。 */
   id?: string | undefined;
-  /** 読み上げから隠すか。 */
+  /** スクリーンリーダーから隠すか。 */
   "aria-hidden"?: boolean | undefined;
   /** 呼び出し元が足す class。 */
   className?: ClassName | undefined;

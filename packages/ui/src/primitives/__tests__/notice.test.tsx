@@ -6,7 +6,7 @@ import { Notice } from "@analemma/ui/primitives/notice";
 afterEach(cleanup);
 
 describe("Notice", () => {
-  test("誤りの知らせは、すぐに読み上げる alert にする", () => {
+  test("エラーメッセージは、すぐに読み上げる alert にする", () => {
     render(<Notice tone="danger">ログインできませんでした</Notice>);
 
     expect(screen.getByRole("alert").textContent).toBe(

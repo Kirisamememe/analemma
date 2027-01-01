@@ -36,9 +36,9 @@ import {
 type Props = GalleryOptions & {
   /** 一覧を絞り込む条件と並び順。 */
   options?: ImageListOptions;
-  /** 一覧の上に置く絞り込みの帯の操作。 */
+  /** 一覧の上に置く絞り込みバーの操作。 */
   filter?: ImageFilterActions | undefined;
-  /** 帯と一覧を囲む要素の参照。 */
+  /** 絞り込みバーと一覧を囲む要素の参照。 */
   rootRef?: Ref<HTMLDivElement> | undefined;
 };
 
@@ -46,7 +46,7 @@ const NO_OPTIONS: ImageListOptions = {};
 
 const PICKER_KEYS = [IMAGE_PICKER_KEY];
 
-/** 絞り込みの帯と、画像の一覧と、続きを読む操作。 */
+/** 絞り込みバーと、画像の一覧と、続きを読む操作。 */
 export const ImagesSection = ({
   options,
   filter,

@@ -23,7 +23,7 @@ const FAILING =
   'import { test } from "bun:test";\n\ntest("流れたら落ちる", () => {\n  throw new Error("流れた");\n});\n';
 
 describe("buildCommands", () => {
-  test("server を除くときは、bunfig.toml で外したテストも、apps/server のテストも流さず、ほかのテストと、本文のエディタ・管理画面・ui の package・Storybook のテストを流す", () => {
+  test("server を除くときは、リポジトリ直下の bun test を、apps/server のテストと、bunfig.toml で外したテストを除いて流し、本文のエディタ・管理画面・ui の package・Storybook のテストは、それぞれのコマンドで流す", () => {
     write("bunfig.toml", '[test]\npathIgnorePatterns = ["fixtures/**"]\n');
     write("fixtures/fixture.test.ts", FAILING);
     write("apps/server/src/server.test.ts", FAILING);

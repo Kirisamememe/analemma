@@ -10,9 +10,9 @@ import type { ImageFieldActions } from "./image-field-actions";
 
 import { MediaLabel } from "@/components/images/ui/media-label";
 
-/** 画像を出す項目に渡す値。 */
+/** 画像を出すフィールドに渡す値。 */
 type Props = {
-  /** 項目の操作。 */
+  /** フィールドの操作。 */
   actions: ImageFieldActions;
   /** 画像の名前。 */
   name: string;

@@ -6,7 +6,7 @@ type CountedChoice = {
   readonly selected: boolean;
 };
 
-/** 1件以上あるか、選んでいる条件だけを、並びの順のまま残す。 */
+/** 件数が1件以上の条件と、選んでいる条件だけを、元の順のまま残す。 */
 export const shownTags = <Choice extends CountedChoice>(
   choices: readonly Choice[],
 ): readonly Choice[] =>

@@ -135,7 +135,7 @@ describe("登録の検証", () => {
         ["末尾に余りのある", { trailing: new Uint8Array([0]) }, "余り"],
       ] satisfies [string, Partial<FakeRegistrationInput>, string][]
     ).map(([title, broken, problem]) => ({ title, broken, problem })),
-  )("$title 応答を拒むこと", async ({ broken, problem }) => {
+  )("$title 応答を断ること", async ({ broken, problem }) => {
     const authenticator = await createFakeAuthenticator();
 
     expect(
@@ -148,7 +148,7 @@ describe("登録の検証", () => {
     ).toContain(problem);
   });
 
-  test("資格情報の無い authenticatorData を拒むこと", async () => {
+  test("資格情報の無い authenticatorData を断ること", async () => {
     const response = await respond(await createFakeAuthenticator());
 
     const attestationObject = encodeCbor(
@@ -210,7 +210,7 @@ describe("登録の検証", () => {
     { length: 15, problem: "16 バイトより短い" },
     { length: 1024, problem: "1023 バイトより長い" },
   ])(
-    "$length バイトの資格情報の ID を拒むこと",
+    "$length バイトの資格情報の ID を断ること",
     async ({ length, problem }) => {
       const authenticator = await createFakeAuthenticator({
         credentialIdLength: length,
@@ -224,7 +224,7 @@ describe("登録の検証", () => {
     },
   );
 
-  test("options に並べていないアルゴリズムを拒むこと", async () => {
+  test("options に並べていないアルゴリズムを断ること", async () => {
     const authenticator = await createFakeAuthenticator({
       algorithm: COSE_ALGORITHM.EdDSA,
     });
@@ -249,7 +249,7 @@ describe("登録の検証", () => {
     }
   });
 
-  test("UTF-8 として読めないバイトは置換文字になり、origin の照合で拒むこと", async () => {
+  test("UTF-8 として読めないバイトは置換文字になり、origin の照合で断ること", async () => {
     const response = await respond(await createFakeAuthenticator());
 
     const challenge = CHALLENGE.toBase64({
@@ -272,7 +272,7 @@ describe("登録の検証", () => {
     ).toContain("origin");
   });
 
-  test("壊れた clientDataJSON と attestationObject を拒むこと", async () => {
+  test("壊れた clientDataJSON と attestationObject を断ること", async () => {
     const response = await respond(await createFakeAuthenticator());
 
     for (const clientDataJSON of [
@@ -321,7 +321,7 @@ describe("登録の検証", () => {
     ).toContain("authData が無い");
   });
 
-  test("attestationObject の fmt と attStmt の形が違えば拒むこと", async () => {
+  test("attestationObject の fmt と attStmt の形式が正しくなければ断ること", async () => {
     const authenticator = await createFakeAuthenticator();
     const response = await respond(authenticator);
     const decoded = decodeCbor(response.attestationObject);
@@ -401,13 +401,13 @@ describe("登録の検証", () => {
       });
     });
 
-    test("16.2 は UV が立っていないので、UV を求めると拒むこと", async () => {
+    test("16.2 は UV が立っていないので、UV を求めると断ること", async () => {
       expect(problemOf(await verifyVector(vectors.noneEs256, true))).toContain(
         "UV",
       );
     });
 
-    test("16.4・16.5(crossOrigin が true)を拒むこと", async () => {
+    test("16.4・16.5(crossOrigin が true)を断ること", async () => {
       expect(
         problemOf(await verifyVector(vectors.crossOrigin, false)),
       ).toContain("crossOrigin");
@@ -440,7 +440,7 @@ describe("登録の検証", () => {
       });
     });
 
-    test("16.8(ES384)は扱わないアルゴリズムなので拒むこと", async () => {
+    test("16.8(ES384)は扱わないアルゴリズムなので断ること", async () => {
       expect(
         problemOf(await verifyVector(vectors.packedEs384, false)),
       ).toContain("扱わないアルゴリズム");

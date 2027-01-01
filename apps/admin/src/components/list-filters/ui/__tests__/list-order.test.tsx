@@ -8,7 +8,7 @@ import { renderWithI18n } from "@/testing/render-with-i18n";
 
 afterEach(cleanup);
 
-test("並び順は、radio のまとまりとしてキーボードで切り替えられる", async () => {
+test("並び順は、radio group としてキーボードで切り替えられる", async () => {
   const user = userEvent.setup();
   const changeOrder = mock(() => undefined);
   renderWithI18n(

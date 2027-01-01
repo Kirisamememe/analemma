@@ -90,13 +90,13 @@ describe("lint の抑制", () => {
   test.each([
     "// oxlint-disable-next-line typescript/no-explicit-any -- 理由",
     "/* eslint-disable no-console */",
-  ])("理由があっても、抑制のコメント(%s)に診断を出すこと", (line) => {
+  ])("理由があっても、抑制コメント(%s)に診断を出すこと", (line) => {
     expect(check([line, "export const value = 1;"])).toEqual([
       "lint を抑制するコメントがある",
     ]);
   });
 
-  test("ルールを外すファイルの一覧にあるファイルでも、抑制のコメントに診断を出すこと", () => {
+  test("ルールを外すファイルの一覧にあるファイルでも、抑制コメントに診断を出すこと", () => {
     expect(
       check(
         ["// oxlint-disable project/max-code-lines -- 理由", codeLines(1)],

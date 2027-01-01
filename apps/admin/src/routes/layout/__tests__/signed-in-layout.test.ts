@@ -34,7 +34,7 @@ describe("ログインした後のナビ", () => {
     },
   );
 
-  test("上の帯からナビを開き、リンクを押すと画面が移り、ナビが閉じる", async () => {
+  test("上部のバーからナビを開き、リンクを押すと画面が移り、ナビが閉じる", async () => {
     const { history } = renderApp({
       path: "/",
       routes: createPasskeyRoutes([]).routes,

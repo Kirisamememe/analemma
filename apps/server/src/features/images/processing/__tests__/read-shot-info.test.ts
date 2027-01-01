@@ -54,14 +54,14 @@ describe("写真から読む", () => {
   });
 });
 
-describe("撮影日時と時差", () => {
-  test("時差が無ければ、撮影日時だけを返すこと", () => {
+describe("撮影日時と UTC オフセット", () => {
+  test("UTC オフセットが無ければ、撮影日時だけを返すこと", () => {
     expect(shotInfoOf({ DateTimeOriginal: DATE_TIME })).toStrictEqual({
       takenAt: TAKEN_AT,
     });
   });
 
-  test("撮影日時が無ければ、時差も返さないこと", () => {
+  test("撮影日時が無ければ、UTC オフセットも返さないこと", () => {
     expect(shotInfoOf({ OffsetTimeOriginal: "+09:00" })).toStrictEqual({});
   });
 
@@ -72,7 +72,7 @@ describe("撮影日時と時差", () => {
     "2025:13:01 12:00:00",
     "2025-05-01 14:03:27",
     "    :  :     :  :  ",
-  ])("暦に無いか、形の違う撮影日時 %p は返さないこと", (taken) => {
+  ])("実在しないか、形式の正しくない撮影日時 %p は返さないこと", (taken) => {
     expect(
       shotInfoOf({ DateTimeOriginal: taken, OffsetTimeOriginal: "+09:00" }),
     ).toStrictEqual({});
@@ -83,14 +83,14 @@ describe("撮影日時と時差", () => {
     ["+14:00", 840],
     ["-00:00", 0],
     ["+18:00", 1080],
-  ])("時差 %p を、%p 分として返すこと", (offset, minutes) => {
+  ])("UTC オフセット %p を、%p 分として返すこと", (offset, minutes) => {
     expect(
       shotInfoOf({ DateTimeOriginal: DATE_TIME, OffsetTimeOriginal: offset }),
     ).toStrictEqual({ takenAt: TAKEN_AT, takenAtOffsetMinutes: minutes });
   });
 
   test.each(["+18:01", "+09:60", "09:00", "+9:00"])(
-    "±18時間を超えるか、形の違う時差 %p は返さないこと",
+    "±18時間を超えるか、形式の正しくない UTC オフセット %p は返さないこと",
     (offset) => {
       expect(
         shotInfoOf({ DateTimeOriginal: DATE_TIME, OffsetTimeOriginal: offset }),
@@ -108,7 +108,7 @@ describe("カメラとレンズ", () => {
     [{ Make: "Canon" }, "Canon"],
     [{ Model: "X-T5" }, "X-T5"],
     [{ Make: " ", Model: "X-T5" }, "X-T5"],
-  ])("メーカーと機種 %p を、重ねずに1つの文字列にすること", (tags, camera) => {
+  ])("メーカーと機種 %p を、重複なく1つの文字列にすること", (tags, camera) => {
     expect(shotInfoOf(tags)).toStrictEqual({ camera });
   });
 

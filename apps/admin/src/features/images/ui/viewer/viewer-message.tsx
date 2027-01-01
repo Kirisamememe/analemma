@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { Center } from "@analemma/ui/layout";
 
-/** 画像を見る画面の真ん中に置く知らせに渡す値。 */
+/** 画像ビューアの真ん中に置く知らせに渡す値。 */
 type Props = {
   /** 知らせ(読み込み中・読み込めなかった欄など)。 */
   children: ReactNode;

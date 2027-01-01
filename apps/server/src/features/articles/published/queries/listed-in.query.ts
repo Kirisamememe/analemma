@@ -7,13 +7,13 @@ import { tag } from "@/db/schema/tag";
 import { listPublishedCollectionPages } from "@/features/page-modules/queries/collection-pages.query";
 import type { DatabaseExecutor } from "@/platform/database";
 
-/** 記事の ID から引ける、載っている一覧。 */
+/** 記事の ID から引ける、その記事が載っている一覧。 */
 export type ListedInByArticle = ReadonlyMap<
   string,
   PublishedArticleSummary["listedIn"]
 >;
 
-/** 記事ごとに、記事コレクションの条件でその記事を拾う公開しているページモジュールを、作った順に集める。 */
+/** 記事ごとに、記事コレクションの条件にその記事が当てはまる、公開しているページモジュールを、作った順に集める。 */
 export const readListedIn = async (
   db: DatabaseExecutor,
   articleIds: readonly string[],

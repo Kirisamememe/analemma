@@ -23,7 +23,7 @@ const lockfileWith = (...entries: readonly string[]): string =>
   ].join("\n");
 
 describe("パッチを当てた依存のバージョン", () => {
-  test("このリポジトリの、パッチを当てた依存が、lockfile で、パッチを当てたバージョンだけに決まっていること", () => {
+  test("このリポジトリの lockfile で、パッチを当てた依存が、パッチと同じバージョンだけに解決されていること", () => {
     const manifest: unknown = JSON.parse(
       readFileSync(join(repoRoot, "package.json"), "utf8"),
     );
@@ -36,7 +36,7 @@ describe("パッチを当てた依存のバージョン", () => {
     ).toEqual([]);
   });
 
-  test("lockfile が、パッチを当てたバージョンだけに決めていれば、何も返さないこと", () => {
+  test("lockfile でパッチと同じバージョンだけに解決されていれば、何も返さないこと", () => {
     expect(
       unpatchedDependencies({
         manifest: MANIFEST,
@@ -45,7 +45,7 @@ describe("パッチを当てた依存のバージョン", () => {
     ).toEqual([]);
   });
 
-  test("依存を上げて、lockfile が、パッチを当てたバージョンと違うバージョンに決めていれば、その依存を返すこと", () => {
+  test("依存を上げて、lockfile でパッチと違うバージョンに解決されていれば、その依存を返すこと", () => {
     expect(
       unpatchedDependencies({
         manifest: MANIFEST,
@@ -54,7 +54,7 @@ describe("パッチを当てた依存のバージョン", () => {
     ).toEqual(["@scope/name@1.2.3"]);
   });
 
-  test("依存を外して、lockfile が、パッチを当てた依存をどのバージョンにも決めていなければ、その依存を返すこと", () => {
+  test("依存を外して、lockfile でどのバージョンにも解決されていなければ、その依存を返すこと", () => {
     expect(
       unpatchedDependencies({
         manifest: MANIFEST,
@@ -63,7 +63,7 @@ describe("パッチを当てた依存のバージョン", () => {
     ).toEqual(["@scope/name@1.2.3"]);
   });
 
-  test("lockfile が、別の依存の下に、違うバージョンも決めていれば、その依存を返すこと", () => {
+  test("lockfile で、別の依存の下に違うバージョンも解決されていれば、その依存を返すこと", () => {
     expect(
       unpatchedDependencies({
         manifest: MANIFEST,

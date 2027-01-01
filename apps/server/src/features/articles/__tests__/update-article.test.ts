@@ -75,7 +75,7 @@ test("元にした後に書き換わった公開中・非公開の記事の書�
   });
 });
 
-test("古い内容の書き換えは、足りない項目や slug の重なりがあっても STALE で断ること", async () => {
+test("古い内容の書き換えは、未入力の値や slug の重複があっても STALE で断ること", async () => {
   await using server = await createTestClient(); // 時計は止まったまま
   await signInAsAdmin(server);
   const { articles } = server.client.admin;

@@ -1,4 +1,4 @@
-/** 欄の場所ごとの、server が断った誤りの知らせ。 */
+/** 欄の場所ごとの、server が返したエラーのメッセージ。 */
 export type ServerErrors = Readonly<Record<string, string>>;
 
 /** 前の誤りと新しい誤りとで、内容が変わった場所の一覧を返す。 */

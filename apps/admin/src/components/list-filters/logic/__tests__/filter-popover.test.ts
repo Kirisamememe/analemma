@@ -73,7 +73,7 @@ describe("filterSummary", () => {
     ]);
   });
 
-  test("件数は、画面の言語の書き方で区切る", () => {
+  test("件数は、表示言語の書式で区切る", () => {
     expect(
       filterSummary({
         statuses: [{ status: "published", label: "Published", count: 12_345 }],

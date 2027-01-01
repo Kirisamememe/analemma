@@ -12,9 +12,10 @@ import {
 } from "@/testing/fake-routes/create-article-routes";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
+import { sampleTag } from "@/testing/fake-routes/tags/sample-tag";
 import { SAMPLE_IMAGES } from "@/testing/sample-images";
 
-const OPENED_ID = "019c0000-0000-7000-8000-000000000001"; // 作り物の server が、1件目の記事に付ける ID
+const OPENED_ID = "019c0000-0000-7000-8000-000000000001"; // fake の server が、1件目の記事に付ける ID
 
 const OPENED = `/articles/${OPENED_ID}`;
 
@@ -63,18 +64,44 @@ const routesWith =
     ...overrides,
   });
 
-/** 記事情報の欄を開き、概要を書き足す。 */
+/** 描き終えた story。 */
+type Played = {
+  /** story を描いた要素。 */
+  readonly canvasElement: HTMLElement;
+};
+
+/** 上段の「記事情報」のボタンを探す。 */
+const findInfoToggle = ({ canvasElement }: Played): Promise<HTMLElement> => {
+  const { translation } =
+    RESOURCES[toLocale(canvasElement.ownerDocument.documentElement.lang)];
+
+  return within(canvasElement).findByRole("button", {
+    name: translation["articles.editor.info"],
+  });
+};
+
+/** 記事情報の欄が閉じていれば(狭い幅で開いた直後)、上段のボタンで開く。 */
+const openInfo = async (played: Played): Promise<void> => {
+  const toggle = await findInfoToggle(played);
+
+  if (toggle.getAttribute("aria-pressed") === "false") toggle.click();
+};
+
+/** 記事情報の欄が開いていれば(広い幅で開いた直後)、上段のボタンで閉じる。 */
+const closeInfo = async (played: Played): Promise<void> => {
+  const toggle = await findInfoToggle(played);
+
+  if (toggle.getAttribute("aria-pressed") === "true") toggle.click();
+};
+
+/** 記事情報の欄で、概要を書き足す。 */
 const writeSummary = async (canvasElement: HTMLElement) => {
   const { translation } =
     RESOURCES[toLocale(canvasElement.ownerDocument.documentElement.lang)];
 
   const screen = within(canvasElement.ownerDocument.body);
 
-  (
-    await screen.findByRole("button", {
-      name: translation["articles.editor.info"],
-    })
-  ).click();
+  await openInfo({ canvasElement });
 
   await userEvent.type(
     await screen.findByRole("textbox", {
@@ -124,20 +151,26 @@ type Story = StoryObj<typeof meta>;
 /** 書きかけを server に保存する下書き。 */
 export const Draft: Story = {};
 
-/** 操作の段の右の端のボタンで、記事情報の欄を開く。 */
-const openInfo: NonNullable<Story["play"]> = async ({ canvasElement }) => {
-  const { translation } =
-    RESOURCES[toLocale(canvasElement.ownerDocument.documentElement.lang)];
+/** 上段の「ソース」で、ソースエディタを並べた(狭い幅では被せた)下書き。 */
+export const SourceOpen: Story = {
+  /** 「ソース」を押す。 */
+  play: async ({ canvasElement }) => {
+    const { translation } =
+      RESOURCES[toLocale(canvasElement.ownerDocument.documentElement.lang)];
 
-  (
-    await within(canvasElement).findByRole("button", {
-      name: translation["articles.editor.info"],
-    })
-  ).click();
+    (
+      await within(canvasElement).findByRole("button", {
+        name: translation["articles.editor.source"],
+      })
+    ).click();
+  },
 };
 
-/** 記事情報の欄を開いた下書き。 */
+/** 記事情報の欄を開いた下書き(狭い幅では、シートを出す)。 */
 export const InfoOpen: Story = { play: openInfo };
+
+/** 記事情報の欄を閉じた下書き。 */
+export const InfoClosed: Story = { play: closeInfo };
 
 /** 「＋」からタグを付けると、候補の取り直しに失敗する画面。 */
 export const TagsRefreshFailed: Story = {
@@ -146,10 +179,7 @@ export const TagsRefreshFailed: Story = {
     createRoutes: () => {
       const { routes } = createArticleRoutes({
         articles: [DRAFT],
-        tags: ["手記", "写真", "冬"].map((name) => ({
-          id: crypto.randomUUID(),
-          name,
-        })),
+        tags: ["手記", "写真", "冬"].map((name) => sampleTag(name)),
       });
 
       let loads = 0;
@@ -157,10 +187,10 @@ export const TagsRefreshFailed: Story = {
       return {
         ...createImageRoutes(SAMPLE_IMAGES).routes,
         ...routes,
-        "admin/tags/list": () => {
+        "admin/tags/list": (input) => {
           loads += 1;
 
-          return loads > 1 ? failedReply() : routes["admin/tags/list"]();
+          return loads > 1 ? failedReply() : routes["admin/tags/list"](input);
         },
       };
     },
@@ -171,7 +201,7 @@ export const TagsRefreshFailed: Story = {
 /** カバーの画像を選んである下書きの、記事情報の欄。 */
 export const InfoWithCover: Story = {
   args: {
-    /** 画像の一覧と、その1枚をカバーにした下書きを、作り物の server に置く。 */
+    /** 画像の一覧と、その1枚をカバーにした下書きを、fake の server に置く。 */
     createRoutes: () => {
       const images = createImageRoutes(SAMPLE_IMAGES);
       const [image] = images.images();
@@ -204,7 +234,7 @@ const DIARY = tagOf(1, "手記");
 /** 固定タグと普通のタグを付けてある下書きの、記事情報の欄。 */
 export const InfoWithTags: Story = {
   args: {
-    /** 固定タグ「手記」と、付いていないタグのある作り物の server を作る。 */
+    /** 固定タグ「手記」と、付いていないタグのある fake の server を作る。 */
     createRoutes: () => ({
       ...createImageRoutes(SAMPLE_IMAGES).routes,
       ...createArticleRoutes({
@@ -221,10 +251,10 @@ export const InfoWithTags: Story = {
 
 const MISSING_IMAGE_ID = "019b0000-0000-7000-8000-0000000000ff";
 
-/** 本文に、公開の画像・非公開の画像・消えた画像・ID を打ち間違えた画像を書いた下書き。 */
+/** 本文に、公開の画像・非公開の画像・削除された画像・ID を打ち間違えた画像を書いた下書き。 */
 export const WithImages: Story = {
   args: {
-    /** 作り物の server に置いた画像の ID で、本文を作る。 */
+    /** fake の server に置いた画像の ID で、本文を作る。 */
     createRoutes: () => {
       const library = createImageRoutes(SAMPLE_IMAGES);
       const [ridge, , harbor] = library.images();
@@ -251,10 +281,10 @@ export const WithImages: Story = {
   },
 };
 
-/** 出せない画像(変換できなかった・消えた・ID の形でない)と、ID の無い画像を書いた下書き。 */
+/** 出せない画像(変換できなかった・削除された・ID の形でない)と、ID の無い画像を書いた下書き。 */
 export const MissingImages: Story = {
   args: {
-    /** 作り物の server に、変換できなかった画像だけを置く。 */
+    /** fake の server に、変換できなかった画像だけを置く。 */
     createRoutes: () => {
       const library = createImageRoutes([
         { title: "変換できなかった画像", status: "unreadable" },
@@ -326,7 +356,7 @@ export const Restored: Story = {
   },
 };
 
-/** 書きかけの slug がほかの記事と重なっていて、「更新」を断られた公開中の記事。 */
+/** 書きかけの slug がほかの記事と重複していて、「更新」を断られた公開中の記事。 */
 export const UpdateRefused: Story = {
   args: {
     createRoutes: routesWith(PUBLISHED, {
@@ -432,7 +462,7 @@ export const LoadFailed: Story = {
   },
 };
 
-/** ほかのタブで消した記事の画面。 */
+/** ほかのタブで削除した記事の画面。 */
 export const Gone: Story = {
   args: { path: "/articles/019c0000-0000-7000-8000-0000000000ff" },
 };

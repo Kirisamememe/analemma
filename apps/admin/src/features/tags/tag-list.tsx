@@ -3,14 +3,16 @@ import type { ReactNode } from "react";
 import { VStack } from "@analemma/ui/layout";
 
 import { useSharedApiData } from "@/api/server-state/use-shared-api-data";
-import type { TagEdit } from "@/features/tags/queries/manage-tags";
+import type {
+  TagEdit,
+  TagWithUsage,
+} from "@/features/tags/queries/manage-tags";
 import { PinnedTagSection } from "@/features/tags/sections/pinned-tag-section";
 import { RegularTagSection } from "@/features/tags/sections/regular-tag-section";
-import type { Tag } from "@/queries/tags-query";
 
 type Props = {
   /** 表示用の順に並べたタグ(送信中の固定・解除・並べ替えを含む)。 */
-  tags: readonly Tag[];
+  tags: readonly TagWithUsage[];
   /** 固定タグの並べ替えを止めているか。 */
   isPinDisabled: boolean;
   /** タグの編集・確認を始める関数。 */

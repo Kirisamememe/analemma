@@ -128,7 +128,7 @@ test("編集するページモジュールが無いときは種類を取得し�
   });
 
   expect(
-    await screen.findByText("このページモジュールはもうありません。"),
+    await screen.findByText("このページモジュールはもうありません"),
   ).toBeDefined();
   expect(calls).not.toContain("admin/kinds/get");
 });
@@ -157,7 +157,7 @@ test("種類の読み込みに失敗しても、取得したページモジュ�
   ).toBeDefined();
   expect(
     within(alert).getByText(
-      "中身のフィールドは、種類の定義から作ります。接続を確かめてから、もう一度試してください。",
+      "内容のフィールドは、種類の定義をもとに表示します。接続を確かめてから、もう一度試してください。",
     ),
   ).toBeDefined();
   await userEvent.click(
@@ -165,7 +165,7 @@ test("種類の読み込みに失敗しても、取得したページモジュ�
   );
 
   const dialog = await screen.findByRole("dialog", {
-    name: "「紹介」を削除しますか?",
+    name: "「紹介」を削除しますか？",
   });
 
   await userEvent.click(within(dialog).getByRole("button", { name: "削除" }));
@@ -280,7 +280,7 @@ test("保存した直後にほかの画面へ移って戻っても、保存し�
   await user.type(title, "New title");
   await clickSave(user);
   await confirmSave();
-  await screen.findByText("ページモジュールを更新しました。");
+  await screen.findByText("ページモジュールを更新しました");
   history.push("/");
   await screen.findByRole("heading", { name: "ホーム" });
   history.push("/page-modules/" + String(stored?.id));

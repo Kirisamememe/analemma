@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { fieldDefinitions } from "../../kinds/field-definition";
 import { resolveContent } from "../resolve-content";
 
-test("元のオブジェクトや配列を書き換えずに、画像と記事コレクションの項目だけを置き換えること", () => {
+test("元のオブジェクトや配列を書き換えずに、画像と記事コレクションのフィールドだけを置き換えること", () => {
   const id = "0195a000-0000-7000-8000-000000000001";
 
   const pageItem = {

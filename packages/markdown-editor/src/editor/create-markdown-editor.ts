@@ -69,7 +69,7 @@ export type MarkdownEditor = {
   readonly wysiwyg: HTMLElement;
   /** 今の本文を返す。 */
   readonly value: () => string;
-  /** 本文の長さ(UTF-16 の単位の数)を、本文を文字列にせずに返す。 */
+  /** 本文の長さ(UTF-16 コード単位の数)を、本文を文字列にせずに返す。 */
   readonly length: () => number;
   /** 選んだ範囲を行内の書式で囲むか、囲まれていれば記号を外す。 */
   readonly toggleFormat: (format: InlineFormat) => void;
@@ -81,9 +81,9 @@ export type MarkdownEditor = {
   readonly selectedText: () => string;
   /** 最後に操作したエディタの、カーソルのある行か、その行を含むブロックの隣に、ブロックを差し込む。 */
   readonly insertBlock: (block: string) => void;
-  /** 本文の最初の H1 の文字を、平文で返す。 */
+  /** 本文の最初の H1 を、プレーンテキストで返す。 */
   readonly firstHeading: () => string | null;
-  /** 本文の最初の H1 を、平文のタイトルに書き換える。 */
+  /** 本文の最初の H1 を、プレーンテキストのタイトルに書き換える。 */
   readonly setFirstHeading: (title: string) => void;
   /** 本文の中の位置へ、カーソルを移す。 */
   readonly moveTo: (position: number) => void;
@@ -91,11 +91,11 @@ export type MarkdownEditor = {
   readonly toggleQuote: () => void;
   /** ソースエディタの行を折り返すかを切り替える。 */
   readonly setSourceWrapping: (isWrapping: boolean) => void;
-  /** 選んだ行を、指定した種類の項目にするか、すべてがその項目なら記号を外す。 */
+  /** 選んだ行を、指定した形式のリスト項目にするか、すべてがその形式なら記号を外す。 */
   readonly toggleList: (kind: ListKind) => void;
   /** directive の描き方を差し替える。 */
   readonly setDirectives: (directives: readonly DirectiveDrawing[]) => void;
-  /** 選んだ行を、指定した深さの見出しか、段落(null)に変える。 */
+  /** 選んだ行を、指定したレベルの見出しか、段落(null)に変える。 */
   readonly setHeading: (level: HeadingLevel | null) => void;
   /** 取り消す。 */
   readonly undo: () => void;
@@ -105,7 +105,7 @@ export type MarkdownEditor = {
   readonly canUndo: () => boolean;
   /** やり直せるかを返す。 */
   readonly canRedo: () => boolean;
-  /** エディタを片付ける。 */
+  /** エディタを破棄する。 */
   readonly destroy: () => void;
 };
 
@@ -199,7 +199,7 @@ const focusKeepingSelection = (view: EditorView): void => {
     ?.setBaseAndExtent(from.node, from.offset, to.node, to.offset);
 };
 
-/** ソースエディタと WYSIWYG エディタを作り、本文の変更を送り合わせる。 */
+/** ソースエディタと WYSIWYG エディタを作り、本文の変更を同期する。 */
 export const createMarkdownEditor = ({
   coveredBottom,
   cspNonce = "",

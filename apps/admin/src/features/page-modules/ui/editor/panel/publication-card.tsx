@@ -14,7 +14,7 @@ type Props = {
   published: boolean;
   /** 切り替えられないか。 */
   isDisabled: boolean;
-  /** 切り替えを送っているか。 */
+  /** 切り替えのリクエストを送信中か。 */
   isPending?: boolean;
   /** 公開と非公開を切り替える関数。 */
   onToggle?: () => void;

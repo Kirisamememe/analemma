@@ -19,7 +19,7 @@ import { writtenRangeOf, writtenRangesOf } from "./written-ranges";
 export type SearchContext = {
   /** 本文の文字列。 */
   readonly source: string;
-  /** 許可の一覧。 */
+  /** 許可リスト。 */
   readonly schema: Schema;
 };
 
@@ -96,7 +96,7 @@ const locateHtml = (written: RootContent[]): Root =>
     rootOf(raw({ type: "root", children: written }, { file: new VFile() })),
   );
 
-/** 許可の一覧を通すと消える要素・属性・属性の値を、誤りにする。 */
+/** 許可リストを通すと消える要素・属性・属性の値を、誤りにする。 */
 export const findDisallowedHtml = (
   children: readonly RootContent[],
   { schema, source }: SearchContext,

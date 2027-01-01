@@ -10,11 +10,11 @@ import {
 } from "./gaps";
 import { blockExtent, type Extent, isDrawn, isShown, rowCenter } from "./rows";
 
-/** 押した場所。 */
+/** クリックした場所。 */
 export type Press = {
-  /** 押した所の、本文の中の位置。 */
+  /** クリックした所の、本文の中の位置。 */
   readonly position: number;
-  /** 押したときの、その行の、画面での縦の中心。 */
+  /** クリックしたときの、その行の、画面での縦の中心。 */
   readonly center: number;
 };
 

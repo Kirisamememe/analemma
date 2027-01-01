@@ -15,12 +15,12 @@ const MIN_ARTICLE_DATETIME_MS = Date.parse("0001-01-01T00:00:00.000Z");
 /** 記事の ID。 */
 export const articleId = z.uuid().describe("記事の ID。");
 
-/** 下書きの記事の slug(書式と重なりは、公開中・非公開にするときに確かめる)。 */
+/** 下書きの記事の slug(書式と重複は、公開中・非公開にするときに確かめる)。 */
 export const articleDraftSlug = checkText(
   z.string().min(1).max(100),
   SINGLE_LINE,
 ).describe(
-  "下書きの記事の slug。書式と重なりは、公開中・非公開にするときに確かめる。",
+  "下書きの記事の slug。書式と重複は、公開中・非公開にするときに確かめる。",
 );
 
 /** 記事の slug。 */
@@ -34,7 +34,7 @@ export const articleTitle = checkText(
   SINGLE_LINE,
 ).describe("記事のタイトル。");
 
-/** 記事の日時(ISO 8601、時差付き)。 */
+/** 記事の日時(ISO 8601、UTC オフセット付き)。 */
 export const articleDatetime = z.iso
   .datetime({ offset: true })
   .refine(
@@ -45,7 +45,7 @@ export const articleDatetime = z.iso
       error: "0001 年より前は使えない",
     },
   )
-  .describe("記事の日時(ISO 8601、時差付き)。");
+  .describe("記事の日時(ISO 8601、UTC オフセット付き)。");
 
 /** 記事の概要。 */
 export const articleSummaryText = checkText(
@@ -59,7 +59,7 @@ export const articleBody = checkText(
   MULTI_LINE,
 ).describe("記事の本文(Markdown)。");
 
-/** 記事の、公開状態にかかわらず同じ形の項目。 */
+/** 記事の、公開状態にかかわらず同じ形のフィールド。 */
 const articleCommon = z.object({
   id: articleId,
   coverImageId: imageId
@@ -99,7 +99,7 @@ export const articleListStatus = z
 /** 記事の一覧に返す記事の公開状態の型。 */
 export type ArticleListStatus = z.output<typeof articleListStatus>;
 
-/** 公開中か非公開の記事に欠かせない項目(下書きでは null にできる)。 */
+/** 公開中か非公開の記事に必須のフィールド(下書きでは null にできる)。 */
 export const listedArticleFields = z.object({
   slug: articleSlug,
   title: articleTitle,
@@ -156,7 +156,7 @@ export const draftArticleDetail = draftArticleSummary.extend({
   body: articleBody,
 });
 
-/** 記事の内容(作成と書き換えで送る項目)。 */
+/** 記事の内容(作成と書き換えで送るフィールド)。 */
 export const articleContent = draftArticleDetail.pick({
   slug: true,
   title: true,

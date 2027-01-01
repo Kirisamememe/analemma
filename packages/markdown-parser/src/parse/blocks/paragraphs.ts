@@ -22,7 +22,7 @@ const DEPTH: Readonly<Record<string, Heading["depth"]>> = {
   SetextHeading2: 2,
 };
 
-/** 見出し記号に囲まれた本文と深さを読む。 */
+/** 見出し記号に囲まれた本文と、見出しのレベルを読む。 */
 export const readHeading = (
   node: SyntaxNode,
   context: ParseContext,

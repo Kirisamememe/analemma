@@ -6,7 +6,7 @@ import { merge } from "@analemma/ui/merge";
 import { ContentContainer } from "./content-container";
 import { PageTransition } from "./page-transition";
 
-/** 画面の骨組みに渡す値。 */
+/** 画面のレイアウトに渡す値。 */
 type Props = {
   /** 画面のナビ。 */
   nav?: ReactNode;
@@ -14,13 +14,13 @@ type Props = {
   pageKey?: string | undefined;
   /** 中身を画面の高さに収め、余白を持たせないか(中身が自分でスクロールする編集の画面)。 */
   fill?: boolean;
-  /** 余白を持たせず、中身を端まで置くか(上に帯のある画面)。 */
+  /** 余白を持たせず、中身を端まで置くか(上部のバーのある画面)。 */
   flush?: boolean;
   /** 画面の中身。 */
   children: ReactNode;
 };
 
-/** 画面の地と、ナビと本文の並べ方と、中身の上下の余白と、中身が出る動きを持つ骨組み。 */
+/** 画面の背景と、ナビと本文の並べ方と、中身の上下の余白と、中身が出る動きを持つレイアウト。 */
 export const AppShell = ({
   nav,
   pageKey,
@@ -29,7 +29,7 @@ export const AppShell = ({
   children,
 }: Props): ReactNode => {
   const content = flush ? (
-    <Fragment key={pageKey}>{children}</Fragment> // 帯のある画面は、読み込みを終えてから、帯の下の中身を自分で動かす
+    <Fragment key={pageKey}>{children}</Fragment> // 上部のバーのある画面は、読み込みを終えてから、バーの下の中身を自分で動かす
   ) : (
     <PageTransition pageKey={pageKey} fill={fill}>
       {children}
@@ -70,7 +70,7 @@ export const AppShell = ({
         className={merge(
           "relative grow",
           fill && "min-h-0 overflow-clip",
-          flush && "isolate", // 中の帯を、ナビの縁より下に重ねる
+          flush && "isolate", // 中にある上部のバーを、ナビの縁より下に重ねる
           !fill && !flush && "px-2 py-8 sm:px-4",
         )}
       >

@@ -82,7 +82,7 @@ export const toPublishedImage = (
   };
 };
 
-/** 複数の画像の結合した行から、公開している画像を ID で引ける Map を作る。 */
+/** 複数の画像の結合した行から、公開中の画像を ID で引ける Map を作る。 */
 export const toPublishedImagesById = (
   rows: readonly ImageWithDelivery[],
   origin: string,
@@ -100,7 +100,7 @@ export const toPublishedImagesById = (
   return imageById;
 };
 
-/** 引いた公開画像を、取得できたかを判別できる画像の項目の値にする。 */
+/** 引いた公開中の画像を、取得できたかを判別できる画像のフィールドの値にする。 */
 export const toPublishedImageValue = (
   image: PublishedImage | undefined,
 ): PublishedImageValue =>

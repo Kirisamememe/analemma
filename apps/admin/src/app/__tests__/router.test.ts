@@ -22,7 +22,7 @@ describe("router", () => {
       expect(
         await screen.findByRole("heading", { name: "ページが見つかりません" }),
       ).toBeDefined();
-      expect(screen.getByText(`${path} にページはありません。`)).toBeDefined();
+      expect(screen.getByText(`${path} にページはありません`)).toBeDefined();
       expect(screen.queryByRole("navigation")).toBeNull();
 
       await userEvent.click(screen.getByRole("link", { name: "ホームに戻る" }));

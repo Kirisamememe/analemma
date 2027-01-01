@@ -24,7 +24,7 @@ export const FilterAction = ({
   children,
 }: Props): ReactNode => (
   <Button
-    className="h-auto w-full justify-items-stretch px-2 text-start"
+    className="h-auto min-h-9 w-full justify-items-stretch px-2 text-start"
     isDisabled={isDisabled}
     onPress={onPress}
     rounded="xs"

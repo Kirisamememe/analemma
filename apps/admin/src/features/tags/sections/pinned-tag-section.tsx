@@ -6,14 +6,20 @@ import { Heading } from "@analemma/ui/typography";
 
 import { TransitionItem } from "@/components/action-list/ui/transition-item";
 import { tagTransitionName } from "@/features/tags/logic/apply-tag-change";
-import type { TagEdit } from "@/features/tags/queries/manage-tags";
+import {
+  formatTagUsage,
+  totalUsage,
+} from "@/features/tags/logic/format-tag-usage";
+import type {
+  TagEdit,
+  TagWithUsage,
+} from "@/features/tags/queries/manage-tags";
 import { TagRow } from "@/features/tags/tag-row";
 import { useTranslate } from "@/i18n/use-translate";
-import type { Tag } from "@/queries/tags-query";
 
 type Props = {
   /** 指定順に並べた固定タグ。 */
-  tags: readonly Tag[];
+  tags: readonly TagWithUsage[];
   /** 並べ替えを止めているか。 */
   isPinDisabled: boolean;
   /** タグの編集・確認を始める関数。 */
@@ -54,7 +60,8 @@ export const PinnedTagSection = ({
               id={tag.id}
               name={tag.name}
               pinned={tag.pinned}
-              imageCount={tag.imageCount}
+              usage={formatTagUsage(t, tag.usage)}
+              isUnused={totalUsage(tag.usage) === 0}
               onEdit={onEdit}
               onPin={onPin}
               onUnpin={onUnpin}

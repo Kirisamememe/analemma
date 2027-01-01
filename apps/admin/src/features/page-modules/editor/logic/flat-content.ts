@@ -1,11 +1,11 @@
 import type { FieldDefinition, PageModuleContent } from "@analemma/contract";
 
-/** フラットなフォームの各項目が持つ値。 */
+/** フラットなフォームの各フィールドが持つ値。 */
 export type FlatFieldValue = string | number | boolean | null;
 
-/** フォームで編集する項目の値と repeat の並び。 */
+/** フォームで編集するフィールドの値と repeat の並び。 */
 export type FlatContent = {
-  /** 項目の場所ごとの値。 */
+  /** フィールドの場所ごとの値。 */
   content: Record<string, FlatFieldValue>;
   /** repeat の場所ごとの要素の ID。 */
   items: Record<string, string[]>;
@@ -14,7 +14,7 @@ export type FlatContent = {
 /** 段ごとの、定義に無いキーと値。 */
 export type UnknownKeys = ReadonlyMap<string, PageModuleContent>;
 
-/** フォームの値(slug・タイトルと、項目の値と repeat の並び)。 */
+/** フォームの値(slug・タイトルと、フィールドの値と repeat の並び)。 */
 export type EditorValues = FlatContent & {
   /** slug。 */
   slug: string;
@@ -24,14 +24,14 @@ export type EditorValues = FlatContent & {
 
 /** フォームを作ったときに決まり、保存のたびに使う値。 */
 export type EditorBase = {
-  /** 種類の定義の項目。 */
+  /** 種類の定義のフィールド。 */
   readonly fields: readonly FieldDefinition[];
   /** 段ごとの、定義に無いキーと値。 */
   readonly unknownKeys: UnknownKeys;
 };
 
 type ContentSource = {
-  /** 種類の定義の項目。 */
+  /** 種類の定義のフィールド。 */
   readonly fields: readonly FieldDefinition[];
   /** 段ごとの、定義に無いキーと値。 */
   readonly unknownKeys?: UnknownKeys;

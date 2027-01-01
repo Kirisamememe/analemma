@@ -37,7 +37,7 @@ type Opened = {
   readonly articles?: readonly FakeArticleSeed[];
   /** 保存してある中身。 */
   readonly content?: PageModuleContent;
-  /** 記事コレクションの項目が任意か。 */
+  /** 記事コレクションのフィールドが任意か。 */
   readonly optional?: boolean;
   /** 差し替える応答。 */
   readonly routes?: FakeRoutes;
@@ -87,7 +87,7 @@ const press = async (name: string | RegExp) => {
 
 const save = async () => {
   await pressSave();
-  await screen.findByText("ページモジュールを更新しました。");
+  await screen.findByText("ページモジュールを更新しました");
 };
 
 test("固定タグを並び順のまま、件数を添えて見せ、選んだタグの ID を保存する", async () => {
@@ -142,7 +142,7 @@ test("固定を外したタグが残っていれば知らせ、選び直すま�
   });
 });
 
-test("無くなったタグが残っていれば知らせ、任意の項目なら固定タグが無くても外せる", async () => {
+test("無くなったタグが残っていれば知らせ、任意のフィールドなら固定タグが無くても外せる", async () => {
   const server = edit({
     pinned: [],
     content: { notes: page.id },
@@ -158,7 +158,7 @@ test("無くなったタグが残っていれば知らせ、任意の項目な�
   expect(server.pageModules()[0]?.content).toEqual({});
 });
 
-test("必須の項目には、外すボタンを出さない", async () => {
+test("必須のフィールドには、外すボタンを出さない", async () => {
   edit({ pinned: [NOTE.id], content: { notes: NOTE.id } });
 
   await screen.findByRole("button", { name: "差し替える（記事）" });
@@ -169,7 +169,7 @@ test("必須の項目には、外すボタンを出さない", async () => {
 test("固定タグが無ければ、タグ管理へのリンクを出す", async () => {
   edit({ pinned: [] });
 
-  await screen.findByText("固定タグがまだありません");
+  await screen.findByText("固定タグはまだありません");
 
   expect(
     screen
@@ -191,8 +191,8 @@ test("タグを読み込めなければ、選んである値を保ったまま�
     articles: notes(1),
     content: { notes: NOTE.id },
     routes: {
-      "admin/tags/list": () =>
-        isDown ? failedReply() : routes["admin/tags/list"](),
+      "admin/tags/list": (input) =>
+        isDown ? failedReply() : routes["admin/tags/list"](input),
     },
   });
 
@@ -221,7 +221,7 @@ test("記事だけを読み込めなければ、選んだタグの名前を残�
   ).toBeDefined();
 });
 
-test("必須の項目を選ばずに保存すると誤りを出し、一覧を選ぶと消す", async () => {
+test("必須のフィールドを選ばずに保存するとエラーを出し、一覧を選ぶと消す", async () => {
   edit({ pinned: [NOTE.id] });
 
   await screen.findByRole("button", { name: "記事の一覧を選ぶ（記事）" });
@@ -230,11 +230,11 @@ test("必須の項目を選ばずに保存すると誤りを出し、一覧を�
 
   const field = within(screen.getByRole("group", { name: /記事/v }));
 
-  await field.findByText("入力してください。");
+  await field.findByText("入力してください");
   await press("記事の一覧を選ぶ（記事）");
   await press(/^手記/v);
   await waitFor(() => {
-    expect(field.queryByText("入力してください。")).toBeNull();
+    expect(field.queryByText("入力してください")).toBeNull();
   });
 });
 

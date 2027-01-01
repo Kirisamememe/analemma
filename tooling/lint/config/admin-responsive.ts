@@ -1,6 +1,6 @@
 /** `no-restricted-classes` で止める class の形。 */
 export type ClassRestriction = {
-  /** class に当てる正規表現。 */
+  /** class と照合する正規表現。 */
   readonly pattern: string;
   /** 診断の文言。 */
   readonly message: string;
@@ -29,8 +29,8 @@ export const ADMIN_ONLY_CLASSES = [
   "json-mark",
   "article-editor-colors",
   "article-source-editor",
-  "article-wysiwyg-beside-source",
-  "article-source-wrap-toggle",
+  "article-wysiwyg-editor",
+  "max-w-article-toolbar",
 ] as const;
 
 /** モバイルファースト違反の `max-*`・`@max-*` を止める制限。 */

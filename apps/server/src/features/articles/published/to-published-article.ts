@@ -21,13 +21,13 @@ import {
 /** 公開サイトに返す、公開している記事。 */
 export type PublishedArticle = ContractOutputs["public"]["articles"]["get"];
 
-/** 記事が参照する公開画像の行と配信用の origin。 */
+/** 記事が参照する、公開中の画像の行と配信用の origin。 */
 type ArticleMaterials = {
   /** 本文から取り出した、UUID の形の画像の ID。 */
   readonly bodyImageIds: readonly string[];
-  /** 配信用の画像と結合した、公開している画像の行。 */
+  /** 配信用の画像と結合した、公開中の画像の行。 */
   readonly images: readonly ImageWithDelivery[];
-  /** 記事の ID から引ける、載っている一覧。 */
+  /** 記事の ID から引ける、その記事が載っている一覧。 */
   readonly listedIn: ListedInByArticle;
   /** 配信用の画像の URL に使う origin。 */
   readonly origin: string;
@@ -41,15 +41,15 @@ const toCover = (
     ? null
     : toPublishedImageValue(imageById.get(coverImageId.toLowerCase()));
 
-/** 記事の概要に使う、ID から引ける公開画像と載っている一覧。 */
+/** 記事の要約に使う、ID から引ける公開中の画像と、記事が載っている一覧。 */
 type SummaryMaterials = {
-  /** 画像の ID(小文字)から引ける公開画像。 */
+  /** 画像の ID(小文字)から引ける、公開中の画像。 */
   readonly imageById: ReadonlyMap<string, PublishedImage>;
-  /** 記事の ID から引ける、載っている一覧。 */
+  /** 記事の ID から引ける、その記事が載っている一覧。 */
   readonly listedIn: ListedInByArticle;
 };
 
-/** 記事の行と公開画像を、公開サイトの一覧に出す概要の形にする。 */
+/** 記事の行と公開中の画像を、公開サイトの一覧に出す要約の形にする。 */
 export const toPublishedArticleSummary = (
   row: ArticleSummaryRow,
   { imageById, listedIn }: SummaryMaterials,

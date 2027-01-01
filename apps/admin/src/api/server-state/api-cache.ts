@@ -8,7 +8,7 @@ export type PageUpdate<Page> = (page: Page, index: number) => Page;
 
 /** server の取得済みデータに変更を反映する操作。 */
 export type ApiCache = {
-  /** 変更の前のデータを取り直し、表示していないものは `"active"` なら捨てるだけにする関数。 */
+  /** 変更で古くなったデータを、取り直すか捨てる関数。 */
   readonly refresh: (
     key: readonly unknown[],
     refetchType?: "all" | "active",

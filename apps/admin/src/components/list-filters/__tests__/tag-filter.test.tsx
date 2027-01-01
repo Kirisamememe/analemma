@@ -40,7 +40,7 @@ test("タグ無しは0件でも出し、0件のタグは選んでいなければ
   renderFilter(undefined, 0);
 
   expect(
-    screen.getByRole("button", { name: "タグ無し", description: "0件" }),
+    screen.getByRole("button", { name: "タグなし", description: "0件" }),
   ).toBeDefined();
   expect(screen.getByRole("button", { name: "海" })).toBeDefined();
   expect(screen.queryByRole("button", { name: "空" })).toBeNull();
@@ -50,7 +50,7 @@ test("タグの付いていない件数があれば、タグ無しを件数と�
   renderFilter(undefined, 3);
 
   expect(
-    screen.getByRole("button", { name: "タグ無し", description: "3件" }),
+    screen.getByRole("button", { name: "タグなし", description: "3件" }),
   ).toBeDefined();
 });
 
@@ -59,7 +59,7 @@ test("タグとタグ無しを押すとその条件を選び直し、「すべ�
   const { pick, clear } = renderFilter(["sea"], 3);
 
   await user.click(screen.getByRole("button", { name: "海", pressed: true }));
-  await user.click(screen.getByRole("button", { name: "タグ無し" }));
+  await user.click(screen.getByRole("button", { name: "タグなし" }));
 
   expect(pick.mock.calls).toEqual([
     [{ _tag: "Tag", id: "sea" }],

@@ -10,7 +10,7 @@ import { VisuallyHidden } from "@analemma/ui/primitives/visually-hidden";
 import { OrderRadio, type OrderOption } from "./order-radio";
 
 type Props<Value extends string> = {
-  /** 選択肢のまとまりの名前。 */
+  /** 選択肢のグループの名前。 */
   label: string;
   /** 直接選べる並び順と表示名。 */
   options: readonly OrderOption<Value>[];

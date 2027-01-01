@@ -13,7 +13,7 @@ import { useTranslate } from "@/i18n/use-translate";
 
 type Image = ApiOutputs["admin"]["images"]["get"];
 
-/** 画像を見る画面に渡す値。 */
+/** 画像ビューアに渡す値。 */
 type Props = {
   /** 取得に失敗したことの知らせ(画像の名前のすぐ下に出す)。 */
   notices?: ReactNode;
@@ -27,15 +27,15 @@ type Props = {
   pending?: Image | undefined;
   /** 画像や情報の取得を待つ間の案内。 */
   waiting?: string | undefined;
-  /** 画像を送った向き。 */
+  /** 前後どちらの画像に移ったか。 */
   direction?: "previous" | "next" | undefined;
   /** 次の画像を表示する準備が整ったときに呼ぶ関数。 */
   onSettled?: ((id: string) => void) | undefined;
-  /** 前の画像を見る画面(無ければ undefined)。 */
+  /** 前の画像へのリンク(無ければ undefined)。 */
   previous: Neighbor | undefined;
-  /** 次の画像を見る画面(無ければ undefined)。 */
+  /** 次の画像へのリンク(無ければ undefined)。 */
   next: Neighbor | undefined;
-  /** 前後の画像を見る画面に移る関数(スワイプで移るとき)。 */
+  /** 前後の画像へ移る関数(スワイプで移るとき)。 */
   onMove: (href: string) => void;
 };
 

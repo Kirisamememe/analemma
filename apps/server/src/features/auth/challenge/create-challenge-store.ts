@@ -1,4 +1,4 @@
-/** challenge を出した用途。 */
+/** challenge を発行した用途。 */
 export type ChallengePurpose =
   | {
       /** ログイン。 */
@@ -11,7 +11,7 @@ export type ChallengePurpose =
       readonly enrollmentId: string;
     }
   | {
-      /** ログイン中の管理者がパスキーを足すこと。 */
+      /** ログイン中の管理者がパスキーを追加すること。 */
       readonly kind: "addition";
       /** challenge を求めたセッションの ID。 */
       readonly sessionId: string;
@@ -27,46 +27,46 @@ export type ChallengePurpose =
 export type TakenChallenge = {
   /** どの結果か。 */
   readonly _tag: "Taken";
-  /** 出した challenge のバイト列。 */
+  /** 発行した challenge のバイト列。 */
   readonly challenge: Uint8Array<ArrayBuffer>;
 };
 
-/** 知らない・期限切れ・用途の違う challenge だったこと。 */
+/** 存在しない・期限切れ・用途の違う challenge だったこと。 */
 export type MissingChallenge = {
   /** どの結果か。 */
   readonly _tag: "Missing";
 };
 
-/** challenge を取り出すときに照らす値。 */
+/** challenge を取り出すときに照合する値。 */
 export type ChallengeRedemption = {
   /** 期待する用途。 */
   readonly purpose: ChallengePurpose;
-  /** 届いた日時。 */
+  /** リクエストを受けた日時。 */
   readonly now: Date;
 };
 
-/** 出した challenge を1回きりで覚えておく表。 */
+/** 発行した challenge を、1回だけ取り出せる形で保持する store。 */
 export type ChallengeStore = {
-  /** challenge を出して覚え、その base64url を返す。 */
+  /** challenge を発行して保存し、その base64url を返す。 */
   readonly issue: (purpose: ChallengePurpose, now: Date) => string;
-  /** 届いた challenge を取り出して忘れる。 */
+  /** 届いた challenge を取り出し、store から削除する。 */
   readonly take: (
     challenge: string,
     redemption: ChallengeRedemption,
   ) => TakenChallenge | MissingChallenge;
 };
 
-/** challenge の表の大きさと寿命。 */
+/** challenge の store の大きさと、challenge の寿命。 */
 export type ChallengeStoreOptions = {
-  /** 覚えておく数の上限。 */
+  /** 保持する数の上限。 */
   readonly capacity: number;
   /** challenge の寿命のミリ秒。 */
   readonly lifetimeMs: number;
 };
 
-/** 覚えている challenge。 */
+/** 保持している challenge。 */
 type Entry = {
-  /** 出した challenge のバイト列。 */
+  /** 発行した challenge のバイト列。 */
   readonly challenge: Uint8Array<ArrayBuffer>;
   /** 用途を1つの文字列にしたもの。 */
   readonly purpose: string;
@@ -77,7 +77,7 @@ type Entry = {
 /** challenge の寿命(5分)。 */
 export const CHALLENGE_LIFETIME_MS = 5 * 60 * 1000;
 
-/** 覚えておく challenge の数の上限。 */
+/** 保持する challenge の数の上限。 */
 export const CHALLENGE_CAPACITY = 10_000;
 
 const CHALLENGE_BYTES = 32;
@@ -97,7 +97,7 @@ const toPurposeKey = (purpose: ChallengePurpose): string => {
   }
 };
 
-/** 出した challenge を、プロセスのメモリに1回きりで覚えておく表を作る。 */
+/** 発行した challenge を、プロセスのメモリに、1回だけ取り出せる形で保持する store を作る。 */
 export const createChallengeStore = ({
   capacity,
   lifetimeMs,

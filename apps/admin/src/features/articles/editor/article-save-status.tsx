@@ -11,11 +11,11 @@ import { useLocale, useTranslate } from "@/i18n/use-translate";
 
 /** 保存の状態を出す部品に渡す値。 */
 type Props = {
-  /** 編集の作業が持つ、保存の状態。 */
+  /** `ArticleSession` が持つ、保存の状態。 */
   store: ValueStore<SaveStatus>;
 };
 
-/** 編集の作業の保存の状態を読み、最後に保存できた日時か失敗を出す。 */
+/** `ArticleSession` の保存の状態を読み、最後に保存できた日時か失敗を出す。 */
 export const ArticleSaveStatus = ({ store }: Props): ReactNode => {
   const t = useTranslate();
   const locale = useLocale();

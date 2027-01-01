@@ -125,7 +125,7 @@ test("公開している記事だけを返し、非公開や無い slug は NOT_
   );
 });
 
-test("カバーは未設定なら null、非公開や無ければ available: false、公開なら配信用の絶対 URL 付きで返し、本文に無ければ images に入れないこと", async () => {
+test("カバーは、未設定なら null、非公開か存在しなければ available: false、公開中なら配信用の絶対 URL 付きで返し、本文に無ければ images に入れないこと", async () => {
   await using server = await createTestClient();
   await signInAsAdmin(server);
 
@@ -214,7 +214,7 @@ test("カバーは未設定なら null、非公開や無ければ available: fal
   expect((await api.articles.get({ slug: "cover-test" })).cover).toBeNull();
 });
 
-test("本文の画像は公開しているものだけを返し、UUID の形でない ID や非公開・無い画像は 500 にせず無い画像と同じに扱うこと", async () => {
+test("本文の画像は公開しているものだけを返し、UUID の形でない ID や非公開・無い画像は 500 にせず無い画像と同じように扱うこと", async () => {
   await using server = await createTestClient();
   await signInAsAdmin(server);
 
@@ -288,7 +288,7 @@ test("本文の画像は公開しているものだけを返し、UUID の形で
   });
 });
 
-test("本文の画像が非公開のときと消えたときで、公開 API の応答が同じになること", async () => {
+test("本文の画像が非公開のときと削除されたときで、公開 API の応答が同じになること", async () => {
   await using server = await createTestClient();
   await signInAsAdmin(server);
 

@@ -16,7 +16,7 @@ import { renderApp } from "@/testing/render-app";
 
 afterEach(cleanup);
 
-const INFO = "ページモジュールの情報";
+const INFO = "ページモジュール情報";
 
 const openPopover = async () => {
   await userEvent.click(await screen.findByRole("button", { name: INFO }));
@@ -24,7 +24,7 @@ const openPopover = async () => {
   return within(await screen.findByRole("dialog", { name: INFO }));
 };
 
-test("公開を送っている間に Popover を開き直しても、送信中のまま見せる", async () => {
+test("公開のリクエストを送信している間に Popover を開き直しても、送信中のまま見せる", async () => {
   const server = createPageModuleRoutes({ kinds: [kind], pageModules: [page] });
   const id = String(server.pageModules()[0]?.id);
   const publishing = Promise.withResolvers<undefined>();

@@ -20,7 +20,7 @@ import { ArticleEditorLayout } from "@/features/articles/ui/editor/article-edito
 import { ArticleEditorLoading } from "@/features/articles/ui/editor/article-editor-loading";
 import { useTranslate } from "@/i18n/use-translate";
 
-/** 記事を読んで編集の画面を出す欄に渡す値。 */
+/** 記事を読んで編集画面を出す欄に渡す値。 */
 type Props = {
   /** 編集する記事の ID。 */
   id: string;
@@ -30,7 +30,7 @@ type Props = {
   preview: PreviewAccess;
 };
 
-/** 記事とブラウザの書きかけを読み、読めたら編集の画面を、読めるまでは同じ骨組みに読み込み中か失敗を出す。 */
+/** 記事とブラウザの書きかけを読み、読めたら編集画面を、読めるまでは同じレイアウトの中に読み込み中か失敗を出す。 */
 export const EditArticleSection = ({ id, back, preview }: Props): ReactNode => {
   const { api } = useAppContext();
   const t = useTranslate();

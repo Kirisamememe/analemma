@@ -108,7 +108,7 @@ beforeEach(() => {
   renders.length = 0;
 });
 
-test("要素を足しても、前からある要素は、最後だったもののほかは描き直さない", async () => {
+test("要素を足しても、前からある要素は、最後だったもののほかは再レンダリングしない", async () => {
   const { items, count } = await setUp();
   const [first, second, third] = items;
 
@@ -120,7 +120,7 @@ test("要素を足しても、前からある要素は、最後だったもの�
   expect(new Set(renders).size).toBe(2);
 });
 
-test("要素を下へ動かすと、入れ替わった2つだけを描き直す", async () => {
+test("要素を下へ動かすと、入れ替わった2つだけを再レンダリングする", async () => {
   const { items, count } = await setUp();
   const [first, second, third] = items;
 

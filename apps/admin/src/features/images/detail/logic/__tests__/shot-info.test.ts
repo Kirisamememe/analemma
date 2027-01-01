@@ -43,7 +43,7 @@ describe("toShotInfo", () => {
     ]);
   });
 
-  test("撮影の情報をすべて、言語の書き方で、決まった順に並べる", () => {
+  test("撮影の情報をすべて、表示言語の書式で、決まった順に並べる", () => {
     const shot = {
       takenAt: "2025-05-01T18:42:07",
       takenAtOffset: "+09:00",
@@ -58,7 +58,7 @@ describe("toShotInfo", () => {
     expect(rows(shot)).toEqual([
       [
         "imageDetail.takenAt",
-        `${formatLocalDateTime("ja", shot.takenAt)}(UTC+09:00)`,
+        `${formatLocalDateTime("ja", shot.takenAt)}（UTC+09:00）`,
       ],
       ["imageDetail.camera", "FUJIFILM X-T5"],
       ["imageDetail.lens", "XF16-55mmF2.8 R LM WR"],

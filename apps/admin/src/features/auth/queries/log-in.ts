@@ -12,7 +12,7 @@ export type LogInDependencies = {
 
 /** ログインの結果。 */
 export type LogInResult = {
-  /** 結果の種類。 */
+  /** どの結果か。 */
   readonly _tag:
     | "LoggedIn"
     | "Cancelled"
@@ -21,7 +21,7 @@ export type LogInResult = {
     | "Rejected";
 };
 
-/** パスキーでログインする(options を取り、認証器に尋ね、server に確かめさせる)。 */
+/** パスキーでログインする(options を取得し、認証器を呼び出し、server に検証させる)。 */
 export const logIn = async ({
   api,
   authenticator,

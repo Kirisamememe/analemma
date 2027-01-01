@@ -22,7 +22,7 @@ const jumpTo = (name: string): void => {
 type Props = {
   /** 保存した値との違いを答える store。 */
   changes: ChangeTracker;
-  /** 欄を片付けてから、渡した処理を呼ぶ関数(無ければすぐに呼ぶ)。 */
+  /** 欄を閉じてから、渡した処理を呼ぶ関数(無ければすぐに呼ぶ)。 */
   onLeave?: ((next: () => void) => void) | undefined;
 };
 

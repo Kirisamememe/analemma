@@ -9,7 +9,7 @@ import { summaryParts } from "@/components/list-filters/logic/summary-parts";
 
 /** 条件の要約に並べる1つ。 */
 export type FilterSummaryItem = {
-  /** 並べる中で重ならない値。 */
+  /** 並べる中で重複しない値。 */
   readonly id: string;
   /** 条件の名前。 */
   readonly label: string;

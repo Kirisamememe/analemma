@@ -8,7 +8,7 @@ export type TestAdminConnection = AsyncDisposable & {
   readonly sql: postgres.Sql;
 };
 
-/** テスト用の PostgreSQL に、DB を作ったり消したりする superuser でつなぐ。 */
+/** テスト用の PostgreSQL に、DB を作ったり削除したりする superuser でつなぐ。 */
 export const connectTestAdmin = (): TestAdminConnection => {
   const target = toTestDatabaseTarget("postgres", "admin");
 

@@ -7,9 +7,9 @@ const meta = {
   title: "primitives/Tooltip",
   component: Tooltip,
   args: {
-    label: "送り直す",
+    label: "再アップロード",
     children: (
-      <Button aria-label="morning-lake.jpg を送り直す" icon="rotate-cw" />
+      <Button aria-label="morning-lake.jpg を再アップロード" icon="rotate-cw" />
     ),
   },
 } satisfies Meta<typeof Tooltip>;

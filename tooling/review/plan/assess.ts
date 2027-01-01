@@ -1,12 +1,12 @@
 import type { ChangedFile } from "./parse-diff";
 import { findProtectedPolicyPaths } from "./protected-policy-paths";
 
-/** アーキテクチャ設計レビューの判定ティア。 */
+/** アーキテクチャ設計レビューの判定結果(skip・light・full)。 */
 export type ArchitectureReviewTier = "skip" | "light" | "full";
 
 /** アーキテクチャ設計レビューの要否と推奨回数。 */
 export type ArchitectureReviewPlan = {
-  /** 判定ティア。 */
+  /** 判定結果。 */
   readonly tier: ArchitectureReviewTier;
   /** 推奨する最大レビュー回数。 */
   readonly maxRounds: 0 | 1 | 2;
@@ -24,7 +24,7 @@ export type ArchitectureReviewPlan = {
 type AssessmentInput = {
   /** 差分で変わったファイル一覧。 */
   readonly files: readonly ChangedFile[];
-  /** Stacked PR 全体のまとめレビューか。 */
+  /** Stacked PR 全体の一括レビューか。 */
   readonly isStack?: boolean | undefined;
 };
 
@@ -91,7 +91,7 @@ const summarizePaths = (paths: readonly string[]): string => {
 };
 
 const collectFullReasons = (stats: DiffStats, isStack: boolean): string[] => {
-  const reasons: string[] = isStack ? ["Stack 全体のまとめレビュー"] : [];
+  const reasons: string[] = isStack ? ["Stack 全体の一括レビュー"] : [];
   const protectedPaths = findProtectedPolicyPaths(stats.allPaths);
 
   if (protectedPaths.length > 0) {
@@ -109,7 +109,7 @@ const collectFullReasons = (stats: DiffStats, isStack: boolean): string[] => {
 
   if (skeletonPaths.length > 0) {
     reasons.push(
-      `設計境界・骨格ファイルの変更がある(${summarizePaths(skeletonPaths)})`,
+      `設計の境界や土台になるファイルの変更がある(${summarizePaths(skeletonPaths)})`,
     );
   }
 
@@ -228,7 +228,7 @@ export const assessArchitectureReview = ({
   const skipReason =
     productFileCount === 0
       ? "保護対象の変更が無く、文書・テスト・story のみの変更"
-      : `保護対象・境界変更が無く、既存製品コードの小規模変更(${String(productFileCount)} ファイル / +${String(productAddedLines)} 行)`;
+      : `保護対象の変更も、設計の境界や土台になるファイルの変更も無く、既存製品コードの小規模変更(${String(productFileCount)} ファイル / +${String(productAddedLines)} 行)`;
 
   return { tier: "skip", maxRounds: 0, ...summary, reasons: [skipReason] };
 };

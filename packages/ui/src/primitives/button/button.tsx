@@ -86,7 +86,7 @@ type Shape = {
 
 /** 送信中の見せ方を、ボタンの形から選ぶ。 */
 const pendingLookOf = ({ tone, iconOnly, leadingIcon }: Shape): PendingLook => {
-  if (tone !== "quiet" || iconOnly) return "cover"; // 面が無いと、文言を消したとき spinner だけが浮く
+  if (tone !== "quiet" || iconOnly) return "cover"; // 背景が無いと、文言を消したとき spinner だけが浮く
 
   return leadingIcon ? "leading" : "pulse";
 };

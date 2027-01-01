@@ -32,7 +32,7 @@ const open = (seed: FakeImageSeed) => {
 };
 
 describe("ImageDetail", () => {
-  test("公開中の画像では、公開中であることと、足した日時を言語の書き方で出し、説明・alt・撮影の情報は、あるものだけを並べる", async () => {
+  test("公開中の画像では、公開中であることと、追加した日時を表示言語の書式で出し、説明・alt・撮影の情報は、あるものだけを並べる", async () => {
     const image = open({
       description: "峠から見た。",
       camera: "FUJIFILM X-T5",
@@ -50,7 +50,7 @@ describe("ImageDetail", () => {
     expect(within(panel).queryByText("alt")).toBeNull();
     expect(within(panel).getByText("FUJIFILM X-T5")).toBeDefined();
     expect(within(panel).queryByText("レンズ")).toBeNull();
-    expect(within(panel).queryByText("撮影の情報はありません。")).toBeNull();
+    expect(within(panel).queryByText("撮影情報はありません")).toBeNull();
   });
 
   test.each([
@@ -71,7 +71,7 @@ describe("ImageDetail", () => {
     ).toBeDefined();
     expect(within(panel).getByText("非公開")).toBeDefined();
     expect(within(panel).queryByText("説明")).toBeNull();
-    expect(within(panel).getByText("撮影の情報はありません。")).toBeDefined();
+    expect(within(panel).getByText("撮影情報はありません")).toBeDefined();
     expect(screen.getByText("表示用の画像がまだありません")).toBeDefined();
   });
 });

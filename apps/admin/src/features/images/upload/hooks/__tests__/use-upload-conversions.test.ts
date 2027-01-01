@@ -98,7 +98,7 @@ test("取り直した画像が無くなっていたら、画像の無い結果�
   ]);
 });
 
-test("取り直しの最初の応答が届いても、取り直しが失敗し続けても、呼ぶ側を描き直さない", async () => {
+test("取り直しの最初の応答が届いても、取り直しが失敗し続けても、呼ぶ側を再レンダリングしない", async () => {
   const { server, uploads, onSettled } = await setUp();
   const first = Promise.withResolvers<undefined>();
   let replies: "waiting" | "failing" = "waiting";

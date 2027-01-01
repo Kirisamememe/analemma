@@ -224,7 +224,7 @@ export const SlowServer: Story = {
       return {
         ...routes,
         "admin/articles/list": () => later(routes["admin/articles/list"]()),
-        "admin/tags/list": () => later(routes["admin/tags/list"]()),
+        "admin/tags/list": (input) => later(routes["admin/tags/list"](input)),
       };
     },
   },

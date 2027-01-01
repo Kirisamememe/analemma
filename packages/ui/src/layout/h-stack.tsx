@@ -35,55 +35,55 @@ const hStack = tv({
 
 type HStackElement =
   | {
-      /** 箱にする要素。 */
+      /** コンテナとして描画する要素。 */
       as?: "div" | undefined;
-      /** 箱の要素の参照。 */
+      /** コンテナの要素の参照。 */
       ref?: Ref<HTMLDivElement> | undefined;
     }
   | {
-      /** 箱にする要素。 */
+      /** コンテナとして描画する要素。 */
       as: "span";
-      /** 箱の要素の参照。 */
+      /** コンテナの要素の参照。 */
       ref?: Ref<HTMLSpanElement> | undefined;
     }
   | {
-      /** 箱にする要素。 */
+      /** コンテナとして描画する要素。 */
       as: "ul";
-      /** 箱の要素の参照。 */
+      /** コンテナの要素の参照。 */
       ref?: Ref<HTMLUListElement> | undefined;
     }
   | {
-      /** 箱にする要素。 */
+      /** コンテナとして描画する要素。 */
       as: "ol";
-      /** 箱の要素の参照。 */
+      /** コンテナの要素の参照。 */
       ref?: Ref<HTMLOListElement> | undefined;
     }
   | {
-      /** 箱にする要素。 */
+      /** コンテナとして描画する要素。 */
       as: "li";
-      /** 箱の要素の参照。 */
+      /** コンテナの要素の参照。 */
       ref?: Ref<HTMLLIElement> | undefined;
     }
   | {
-      /** 箱にする要素。 */
+      /** コンテナとして描画する要素。 */
       as: "fieldset";
-      /** 箱の要素の参照。 */
+      /** コンテナの要素の参照。 */
       ref?: Ref<HTMLFieldSetElement> | undefined;
     }
   | {
-      /** 箱にする要素。 */
+      /** コンテナとして描画する要素。 */
       as: "article" | "figcaption" | "header" | "section";
-      /** 箱の要素の参照。 */
+      /** コンテナの要素の参照。 */
       ref?: Ref<HTMLElement> | undefined;
     };
 
-/** 横に並べる箱に渡す値。 */
+/** 子を横に並べるコンテナに渡す値。 */
 type Props = HStackElement & {
-  /** 子の間の空き。 */
+  /** 子の間の gap。 */
   gap?: Space;
-  /** 子の横の空き。 */
+  /** 子の横方向の gap。 */
   gapX?: Space | undefined;
-  /** 子の縦の空き。 */
+  /** 子の縦方向の gap。 */
   gapY?: Space | undefined;
   /** 子の横の寄せ方。 */
   justify?: "start" | "center" | "end" | "between";
@@ -91,15 +91,15 @@ type Props = HStackElement & {
   align?: "center" | "start" | "end" | "baseline" | "stretch";
   /** 入りきらない子を折り返すか。 */
   wrap?: boolean;
-  /** インラインの箱にするか。 */
+  /** インラインのコンテナにするか。 */
   inline?: boolean;
   /** 要素の ID。 */
   id?: string | undefined;
   /** 更新中か。 */
   "aria-busy"?: boolean | undefined;
-  /** 読み上げから隠すか。 */
+  /** スクリーンリーダーから隠すか。 */
   "aria-hidden"?: boolean | undefined;
-  /** 箱のアクセシブルな名前。 */
+  /** コンテナのアクセシブルな名前。 */
   "aria-label"?: string | undefined;
   /** 呼び出し元が足す class。 */
   className?: ClassName | undefined;
@@ -107,7 +107,7 @@ type Props = HStackElement & {
   children: ReactNode;
 };
 
-/** 子を横に並べる箱。 */
+/** 子を横に並べるコンテナ。 */
 export const HStack = ({
   as,
   ref,

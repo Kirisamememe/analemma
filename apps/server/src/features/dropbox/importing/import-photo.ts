@@ -15,7 +15,7 @@ export type ImportOutcome =
   | {
       /** どの結果か。 */
       readonly _tag: "Finished";
-      /** 写真の、変える状態と画像の ID。 */
+      /** 写真の、更新後の状態と画像の ID。 */
       readonly change: PhotoChange;
     }
   | {

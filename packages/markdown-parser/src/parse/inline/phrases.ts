@@ -6,7 +6,7 @@ import { decodeText } from "../../syntax/inline/decode-text";
 import { footnoteTarget } from "../../syntax/inline/references";
 import type { ParseContext } from "../context";
 
-/** 行の中の記法を読む本文と、その範囲。 */
+/** インライン記法を読む本文と、その範囲。 */
 export type InlineContext = Pick<
   ParseContext,
   "text" | "lineStart" | "definitions"
@@ -93,7 +93,7 @@ const autoLink = (node: SyntaxNode, context: InlineContext): Link | Text => {
   };
 };
 
-/** 子の記法を持たない、行の中のノードを読む。 */
+/** 子の記法を持たない、インラインのノードを読む。 */
 export const readPhrase = (
   node: SyntaxNode,
   context: InlineContext,

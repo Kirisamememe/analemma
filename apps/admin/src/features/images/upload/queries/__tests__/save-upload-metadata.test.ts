@@ -27,7 +27,7 @@ test("現在の説明と alt を保ち、入力したタイトルの前後の空
   });
 });
 
-test("画像が消えていたら書き換えずに NotFound を返す", async () => {
+test("画像が削除されていたら書き換えずに NotFound を返す", async () => {
   const { api, calls } = createFakeApi(createImageRoutes().routes);
 
   expect(

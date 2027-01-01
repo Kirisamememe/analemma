@@ -29,7 +29,7 @@ const withPrefix = (parse: PartialParse, length: number): PartialParse => ({
   },
 });
 
-/** 原稿の先頭の BOM を解析範囲から除き、構文木を原稿内の位置で返す。 */
+/** 本文の先頭の BOM を解析範囲から除き、構文木を本文内の位置で返す。 */
 export class ManuscriptParser extends Parser {
   readonly #grammar: MarkdownParser;
 

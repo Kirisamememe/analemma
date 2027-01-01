@@ -32,7 +32,7 @@ const entered = run(continueMark);
 const deleted = run(deleteMark);
 
 describe("箇条書きの Enter", () => {
-  test("番号つきの項目の末尾では、次の番号で、同じ字下げの項目を始めること", () => {
+  test("番号付きの項目の末尾では、次の番号で、同じ字下げの項目を始めること", () => {
     expect(entered("1. a\n2. b|")).toBe("1. a\n2. b\n3. |");
     expect(entered("- a\n  1. b\n  2. c|")).toBe("- a\n  1. b\n  2. c\n  3. |");
     expect(entered("9) a|")).toBe("9) a\n10) |");
@@ -44,7 +44,7 @@ describe("箇条書きの Enter", () => {
     expect(entered("- a\n\t-  b|")).toBe("- a\n\t-  b\n\t-  |");
   });
 
-  test("番号は、原稿の番号ではなく、表示する番号の次にすること", () => {
+  test("番号は、ソースに書いた番号ではなく、表示している番号の次にすること", () => {
     expect(entered("1. a\n1. b|")).toBe("1. a\n1. b\n3. |");
   });
 

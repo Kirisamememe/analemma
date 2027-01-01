@@ -56,13 +56,13 @@ export const deliveryImage = z.object({
     .describe("配信する URL。管理画面と同じ origin の、/ で始まる path。"),
 });
 
-/** 撮影した現地の日時(時差を含まない ISO 8601)。 */
+/** 撮影した現地の日時(UTC オフセットを含まない ISO 8601)。 */
 export const imageTakenAt = z.iso
   .datetime({ local: true })
   .refine((value) => !value.endsWith("Z") && !value.startsWith("0000-"), {
-    error: "時差を含まない 0001 年以降の日時で書く",
+    error: "UTC オフセットを含まない 0001 年以降の日時で書く",
   })
-  .describe("撮影した現地の日時(時差を含まない)。");
+  .describe("撮影した現地の日時(UTC オフセットを含まない)。");
 
 const imageDetails = z.object({
   id: imageId,
@@ -71,7 +71,9 @@ const imageDetails = z.object({
   alt: imageAlt.nullable().describe("alt。無ければ null。"),
   takenAt: imageTakenAt
     .nullable()
-    .describe("撮影した現地の日時(時差を含まない)。分からなければ null。"),
+    .describe(
+      "撮影した現地の日時(UTC オフセットを含まない)。分からなければ null。",
+    ),
   takenAtOffset: z
     .string()
     .regex(/^[+\-]\d{2}:\d{2}$/v)
@@ -104,20 +106,20 @@ export const publishedImage = imageDetails.extend({
     .describe("配信用の画像。幅の昇順。まだ作っていなければ空。"),
 });
 
-/** ページモジュールの画像の項目を公開サイトに返す形。 */
+/** ページモジュールの画像のフィールドを公開サイトに返す形。 */
 export const publishedImageValue = z.discriminatedUnion("available", [
   z.object({ available: z.literal(true), image: publishedImage }),
   z.object({ available: z.literal(false) }),
 ]);
 
-/** 公開サイトが取得できたかを判別できる、画像の項目の値。 */
+/** 公開サイトが取得できたかを判別できる、画像のフィールドの値。 */
 export type PublishedImageValue = z.output<typeof publishedImageValue>;
 
 /** 画像の状態。 */
 const imageStatus = z
   .enum(["processing", "unreadable", "interrupted", "unpublished", "published"])
   .describe(
-    "画像の状態。processing は変換中、unreadable は写真を読めずに変換できなかった、interrupted は server の都合で変換を終えられなかった、unpublished は非公開、published は公開。",
+    "画像の状態。processing は変換中、unreadable は写真を読めずに変換できなかった、interrupted は server 側の問題で変換を終えられなかった、unpublished は非公開、published は公開。",
   );
 
 /** 管理画面に返す画像。 */

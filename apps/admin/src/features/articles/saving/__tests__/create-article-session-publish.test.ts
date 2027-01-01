@@ -17,7 +17,7 @@ type SetUpOptions = {
   readonly updated?: ArticleUpdate;
 };
 
-/** 保存・更新・公開の順を記録する、編集の作業。 */
+/** 保存・更新・公開の順を記録する `ArticleSession`。 */
 const setUp = ({
   place,
   drafts = [],

@@ -10,7 +10,7 @@ import { type MessageKey, useTranslate } from "@/i18n/use-translate";
 type Problem = {
   /** 画像のファイル名。 */
   readonly name: string;
-  /** 保存できなかった理由の訳のキー。 */
+  /** 保存できなかった理由の翻訳キー。 */
   readonly message: MessageKey;
   /** その画像を開く操作。 */
   readonly show: (() => void) | undefined;

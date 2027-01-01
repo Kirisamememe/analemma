@@ -34,7 +34,7 @@ describe("パスキーの一覧", () => {
 });
 
 describe("パスキーの追加", () => {
-  test("今のパスキーで確かめ直し、登録済みのパスキーを除いた options で、パスキーを足せること", async () => {
+  test("今のパスキーで確かめ直し、登録済みのパスキーを除いた options で、パスキーを追加できること", async () => {
     let now = TEST_NOW;
     await using server = await createTestClient({ clock: { now: () => now } });
     const { passkey: first } = await signInAsAdmin(server);
@@ -73,7 +73,7 @@ describe("パスキーの追加", () => {
     );
   });
 
-  test("ほかのセッションが求めた登録の challenge では、パスキーを足せないこと", async () => {
+  test("ほかのセッションが求めた登録の challenge では、パスキーを追加できないこと", async () => {
     await using server = await createTestClient();
     const { passkey } = await signInAsAdmin(server);
     const other = server.openBrowser();
@@ -94,7 +94,7 @@ describe("パスキーの追加", () => {
     ).toBe("CHALLENGE_EXPIRED");
   });
 
-  test("同じ資格情報をもう一度足そうとすると、DUPLICATE_CREDENTIAL で断ること", async () => {
+  test("同じ資格情報をもう一度追加しようとすると、DUPLICATE_CREDENTIAL で断ること", async () => {
     await using server = await createTestClient();
     const { passkey } = await signInAsAdmin(server);
     const assertion = await answerReauthentication(server, passkey);
@@ -165,7 +165,7 @@ test("資格情報の ID の上限(1366文字)を超える ID は、名前の変
 });
 
 describe("パスキーの削除", () => {
-  test("今のパスキーで確かめ直しても、最後の1つは消せないこと", async () => {
+  test("今のパスキーで確かめ直しても、最後の1つは削除できないこと", async () => {
     await using server = await createTestClient();
     const { passkey } = await signInAsAdmin(server);
 
@@ -182,7 +182,7 @@ describe("パスキーの削除", () => {
     );
   });
 
-  test("2つあれば、確かめ直したパスキー自身も消せ、消したパスキーではログインできないこと", async () => {
+  test("2つあれば、確かめ直したパスキー自身も削除でき、削除したパスキーではログインできないこと", async () => {
     await using server = await createTestClient();
     const { passkey: first } = await signInAsAdmin(server);
 
@@ -218,11 +218,11 @@ describe("パスキーの削除", () => {
       ),
     ).toBe("LAST_PASSKEY");
     expect(server.logs.map((entry) => entry.message)).toContain(
-      "パスキーを消した",
+      "パスキーを削除した",
     );
   });
 
-  test("パスキーを消すと、今のセッションのほかは、すべてログアウトさせること", async () => {
+  test("パスキーを削除すると、今のセッションのほかは、すべてログアウトさせること", async () => {
     await using server = await createTestClient();
     const { passkey: first } = await signInAsAdmin(server);
 
@@ -252,7 +252,7 @@ describe("パスキーの削除", () => {
     );
   });
 
-  test("消せなかったときは、ほかのセッションを残すこと", async () => {
+  test("削除できなかったときは、ほかのセッションを残すこと", async () => {
     await using server = await createTestClient();
     const { passkey } = await signInAsAdmin(server);
     const other = server.openBrowser();
@@ -286,7 +286,7 @@ describe("パスキーの削除", () => {
     ).toBe("NOT_FOUND");
   });
 
-  test("2つを同時に消そうとしても、ちょうど1つだけ消えること", async () => {
+  test("2つを同時に削除しようとしても、ちょうど1つだけ削除されること", async () => {
     await using server = await createTestClient();
     const { passkey: first } = await signInAsAdmin(server);
 
@@ -318,7 +318,7 @@ describe("パスキーの削除", () => {
   });
 });
 
-test("パスキーを消すのと同時のログインは、500 にならず、ログインか UNKNOWN_CREDENTIAL になること", async () => {
+test("パスキーを削除するのと同時のログインは、500 にならず、ログインか UNKNOWN_CREDENTIAL になること", async () => {
   for (let round = 0; round < 3; round += 1) {
     await using server = await createTestClient();
     const { passkey: first } = await signInAsAdmin(server);

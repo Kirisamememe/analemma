@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { article } from "@/db/schema/article";
 import type { DatabaseExecutor } from "@/platform/database";
 
-/** 記事の行を消し、消せたかを返す。 */
+/** 記事の行を削除し、削除できたかを返す。 */
 export const deleteArticle = async (
   db: DatabaseExecutor,
   id: string,

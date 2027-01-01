@@ -70,14 +70,14 @@ const insertion = (state: EditorState, text: string): ChangeSpec =>
     ? { from: 0, to: state.doc.length, insert: `# ${text}\n` }
     : { from: 0, insert: `# ${text}\n\n` };
 
-/** 本文の最上位にある最初の H1 の文字を、平文で返す。 */
+/** 本文の最上位にある最初の H1 を、プレーンテキストで返す。 */
 export const firstHeadingText = (state: EditorState): string | null => {
   const node = headingOf(state);
 
   return node === null ? null : plainOf(state, node);
 };
 
-/** 本文の最初の H1 を、平文のタイトルに書き換える変更を作る。 */
+/** 本文の最初の H1 を、プレーンテキストのタイトルに書き換える変更を作る。 */
 export const firstHeadingChange = (
   state: EditorState,
   title: string,

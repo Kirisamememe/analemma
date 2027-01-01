@@ -29,7 +29,7 @@ test("一覧・タグ・枚数がそろったら、タグの列と条件の行�
   );
 });
 
-test("一覧を待つ間は、タグや枚数を読み込めなくても、骨組みのままにする", () => {
+test("一覧を待つ間は、タグや枚数を読み込めなくても、skeleton のままにする", () => {
   const waiting = { ...READY, list: "waiting" } as const;
 
   expect(filterBandView(waiting)._tag).toBe("Skeleton");
@@ -38,7 +38,7 @@ test("一覧を待つ間は、タグや枚数を読み込めなくても、骨�
   ).toBe("Skeleton");
 });
 
-test("一覧が出た後も、タグか最初の枚数を待つ間は骨組みにする", () => {
+test("一覧が出た後も、タグか最初の枚数を待つ間は skeleton にする", () => {
   expect(filterBandView({ ...READY, tags: "Loading" })._tag).toBe("Skeleton");
   expect(filterBandView({ ...READY, isCounted: false })._tag).toBe("Skeleton");
 });
@@ -55,7 +55,7 @@ test("最初の枚数を読み込めなければ、知らせだけを出す", ()
   ).toEqual(band({ showsFailure: true }));
 });
 
-test("画像が1枚も無ければ帯を出さず、読み込めなかったときは知らせだけを出す", () => {
+test("画像が1枚も無ければ絞り込みバーを出さず、読み込めなかったときは知らせだけを出す", () => {
   const empty = { ...READY, isEmpty: true };
 
   expect(filterBandView(empty)._tag).toBe("Hidden");
@@ -64,7 +64,7 @@ test("画像が1枚も無ければ帯を出さず、読み込めなかったと�
   );
 });
 
-test("2つ以上のタグで絞り込んでいてタグを読み込めなければ、解除の相手が無いので条件の行も出さない", () => {
+test("2つ以上のタグで絞り込んでいてタグを読み込めなければ、解除するタグを表示できないので、条件の行も出さない", () => {
   expect(
     filterBandView({
       ...READY,

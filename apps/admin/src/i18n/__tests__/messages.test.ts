@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { endsWithGuidePeriod } from "../../../test-setup/field-guide";
+import { followsPeriodRule } from "../../../test-setup/period-rule";
 
 import { LOCALES } from "@/i18n/locales";
 import { en } from "@/i18n/messages/en";
@@ -13,6 +13,9 @@ const placeholdersOf = (message: string): string[] =>
   [...message.matchAll(PLACEHOLDER)]
     .map(({ groups }) => groups?.["name"] ?? "")
     .toSorted();
+
+/** 管理者が書く文章の例なので、1文でも句点を付ける訳のキー。 */
+const SAMPLE_SENTENCES = new Set(["imageDetail.descriptionPlaceholder"]);
 
 const english = Object.entries(en);
 
@@ -39,18 +42,21 @@ describe.each(LOCALES)("%s の訳", (locale) => {
     ).toEqual([]);
   });
 
-  test("CJK の入力ガイドの末尾に句点を付けない", () => {
-    expect(
-      [...translation].filter(
-        ([key, message]) =>
-          key.includes(".guide.") && endsWithGuidePeriod(locale, message),
-      ),
-    ).toEqual([]);
-  });
-
   test("空の訳を持たない", () => {
     expect([...translation].filter(([, message]) => message === "")).toEqual(
       [],
     );
   });
 });
+
+test.each(["ja", "zh-Hans"] as const)(
+  "%s の訳が、句点を2文以上のときにだけ使い、最後の文にも付ける",
+  (locale) => {
+    expect(
+      Object.entries(RESOURCES[locale].translation).filter(
+        ([key, message]) =>
+          !SAMPLE_SENTENCES.has(key) && !followsPeriodRule(message),
+      ),
+    ).toEqual([]);
+  },
+);

@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { openLocalDatabase } from "../local-database";
 
-describe("ブラウザの中の DB", () => {
+describe("IndexedDB の DB", () => {
   test("閉じて開き直しても、前に書いた値を読める", async () => {
     const options = { indexedDB: new IDBFactory(), IDBKeyRange };
     const table = { name: "articleBackups", schema: z.string() } as const;

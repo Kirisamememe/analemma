@@ -19,7 +19,7 @@ describe("書式で囲む", () => {
     { format: "strikethrough", expected: "~~«ab»~~" },
     { format: "code", expected: "`«ab»`" },
   ] as const)(
-    "$format で、選んだ文字を囲んだまま選ぶ",
+    "$format で囲んだ後も、元の文字を選んだままにする",
     ({ format, expected }) => {
       expect(toggled("«ab»", format)).toBe(expected);
     },

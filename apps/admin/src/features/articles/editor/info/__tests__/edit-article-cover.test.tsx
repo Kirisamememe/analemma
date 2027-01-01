@@ -63,7 +63,7 @@ const setUp = async ({ hasHiddenCover = false } = {}) => {
   };
 };
 
-/** 画面が作った編集の作業で、5秒を待たずに保存する関数を作る。 */
+/** 画面が作った `ArticleSession` で、5秒を待たずに保存する関数を作る。 */
 const watchSession = () => {
   const hook = spyOn(sessions, "useArticleSession");
 
@@ -74,7 +74,7 @@ const watchSession = () => {
     flush: async (): Promise<void> => {
       const made = hook.mock.results.at(-1);
 
-      if (made?.type !== "return") throw new Error("編集の作業がありません");
+      if (made?.type !== "return") throw new Error("ArticleSession が無い");
 
       await made.value.flush();
     },

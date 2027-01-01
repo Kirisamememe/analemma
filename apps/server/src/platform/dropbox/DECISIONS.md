@@ -4,7 +4,7 @@ Dropbox のアプリとして API を呼ぶ処理を置く。どの写真を取�
 
 ## 呼び方
 
-- 公式の SDK(`dropbox`)を使わず、使う endpoint(認可・token の交換と更新・取り消し・アカウント・一覧・ダウンロード)を `fetch` で呼ぶ。SDK は 2022 年から 2026 年 7 月まで手入れが止まっていた。今も、OAuth の URL を encode せずに組み立て、app secret を query に置く。数本の endpoint のために、その依存を持たない。
+- 公式の SDK(`dropbox`)を使わず、使う endpoint(認可・token の交換と更新・取り消し・アカウント・一覧・ダウンロード)を `fetch` で呼ぶ。SDK は 2022 年から 2026 年 7 月まで更新が止まっていた。今も、OAuth の URL を encode せずに組み立て、app secret を query に置く。数本の endpoint のために、その依存を持たない。
 - 応答は zod で確かめる。使うプロパティだけを見て、知らないプロパティは捨てる(Dropbox はプロパティを足していく)。
 - app secret は HTTP Basic で送り、URL にも本文にも書かない。途中のログに残さないため。
 - 失敗は、次の3つに分ける。token が使えない(API の 401)は `Unauthorized`、code か refresh token を Dropbox が断ったものは `Rejected`・`Revoked`、ほかは想定外の失敗として throw する。
@@ -17,8 +17,8 @@ Dropbox のアプリとして API を呼ぶ処理を置く。どの写真を取�
 
 ## テスト
 
-- HTTP の API を真似る作り物の Dropbox(`src/test-client/create-fake-dropbox.ts`)に、client の `fetch` を差し替えてつなぐ。本物のアプリの登録は利用者がするので、テストは Dropbox に届かない。
-- 作り物の Dropbox は、content_hash を Dropbox と同じ求め方(4 MiB ごとの SHA-256 をつないだものの SHA-256)で作り、一覧を2件ずつのページに分ける。
+- client の `fetch` を差し替えて、HTTP の API を模した fake の Dropbox(`src/test-client/create-fake-dropbox.ts`)につなぐ。本物のアプリの登録は利用者がするので、テストは Dropbox に届かない。
+- fake の Dropbox は、content_hash を Dropbox と同じ求め方(4 MiB ごとの SHA-256 をつないだものの SHA-256)で作り、一覧を2件ずつのページに分ける。
 
 ## 割り切ったこと
 

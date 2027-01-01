@@ -50,7 +50,7 @@ const useHarness = (article: ArticleDetail, onStale: () => void) => {
   const drafts = useApiQuery({
     key: ALL_ARTICLES_KEY,
     load: () => loadAllArticles(api),
-  }); // 一覧へ戻った後の下書きの棚
+  }); // 一覧へ戻った後の、下書きの一覧
 
   return {
     loaded,
@@ -126,7 +126,7 @@ describe("useArticleSession", () => {
     expect(await backups.load(article.id)).toEqual({ _tag: "Missing" });
   });
 
-  test("下書きを保存できたら、下書きの棚を取り直して、保存した書きかけを出す", async () => {
+  test("下書きを保存できたら、下書きの一覧を取り直して、保存した書きかけを出す", async () => {
     const { result, save } = await setUp({
       title: "下書き",
       datetime: "2026-12-01T00:00:00Z",
@@ -147,7 +147,7 @@ describe("useArticleSession", () => {
     });
   });
 
-  test("下書きの書きかけも保存も、残してある、下書きを含まない一覧を捨てず、取り直さない", async () => {
+  test("下書きを編集しても保存しても、下書きを含まない一覧のキャッシュは破棄も再取得もしない", async () => {
     const { app, result, save } = await setUp({
       title: "下書き",
       datetime: "2026-12-01T00:00:00Z",
@@ -204,7 +204,7 @@ describe("useArticleSession", () => {
     });
   });
 
-  test("保存を待つ間も打ち続けたら、まだ保存していない分の無い下書きの一覧を残さない", async () => {
+  test("保存を待つ間も入力を続けたら、未保存の変更が入っていない下書きの一覧をキャッシュに残さない", async () => {
     const { app, result } = await setUp({
       title: "下書き",
       datetime: "2026-12-01T00:00:00Z",

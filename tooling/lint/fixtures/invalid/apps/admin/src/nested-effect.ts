@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-/** html の設定を当てる hook。 */
+/** html 要素に設定を反映する hook。 */
 export function useHtmlPreferences() {
   useEffect(() => undefined, []);
 

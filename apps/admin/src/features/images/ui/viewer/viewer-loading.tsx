@@ -13,7 +13,7 @@ type Props = {
   label: string;
 };
 
-/** 画像ビューアの 2 ペインの形をなぞる読み込み中の骨組み。 */
+/** 画像ビューアの 2 ペインの形で出す、読み込み中の skeleton。 */
 export const ViewerLoading = ({ label }: Props): ReactNode => (
   <>
     <LoadingStatus label={label} />

@@ -53,7 +53,7 @@ const colophon: KindDefinitionInput = {
 };
 
 describe("種類の定義を送る", () => {
-  test("まだ無い種類を作り、項目を送った順のまま、管理画面に返すこと", async () => {
+  test("まだ無い種類を作り、フィールドを送った順のまま、管理画面に返すこと", async () => {
     await using server = await createTestClient();
 
     const { passkey } = await signInAsAdmin(server);
@@ -198,9 +198,9 @@ describe("種類の定義を送る", () => {
       title: "名前が kebab-case でない",
       kinds: [{ ...colophon, name: "Colophon" }],
     },
-    { title: "種類の名前が重なる", kinds: [colophon, colophon] },
+    { title: "種類の名前が重複する", kinds: [colophon, colophon] },
     {
-      title: "項目のキーが重なる",
+      title: "フィールドのキーが重複する",
       kinds: [
         {
           ...colophon,
@@ -212,7 +212,7 @@ describe("種類の定義を送る", () => {
       ],
     },
     {
-      title: "項目のキーが英字で始まらない",
+      title: "フィールドのキーが英字で始まらない",
       kinds: [
         {
           ...colophon,
@@ -221,7 +221,7 @@ describe("種類の定義を送る", () => {
       ],
     },
     {
-      title: "グループに項目が無い",
+      title: "グループにフィールドが無い",
       kinds: [
         {
           ...colophon,
@@ -230,7 +230,7 @@ describe("種類の定義を送る", () => {
       ],
     },
     {
-      title: "選択肢の値が重なる",
+      title: "選択肢の値が重複する",
       kinds: [
         {
           ...colophon,
@@ -249,7 +249,7 @@ describe("種類の定義を送る", () => {
       ],
     },
     {
-      title: "項目が4段に入れ子になる",
+      title: "フィールドが4段に入れ子になる",
       kinds: [
         {
           ...colophon,

@@ -41,17 +41,17 @@ type Named = Pick<
 >;
 
 type Props = {
-  /** 項目のラベル。 */
+  /** フィールドのラベル。 */
   label: string;
-  /** 必須の項目か。 */
+  /** 必須のフィールドか。 */
   required: boolean;
-  /** 操作の対象を表す項目の名前。 */
+  /** 操作の対象を表すフィールドの名前。 */
   target: string;
   /** 値を変えたことを示す文言。 */
   changedLabel?: string | undefined;
   /** 入力エラーの文言。 */
   error: string | undefined;
-  /** 項目の操作を止めるか。 */
+  /** フィールドの操作を止めるか。 */
   isDisabled: boolean;
   /** 固定タグを管理する画面の行き先。 */
   manageTagsHref: string;

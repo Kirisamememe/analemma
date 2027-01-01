@@ -26,7 +26,7 @@ count=0
 count=$((count + 1))
 echo "$count" > "$FAKE_DOCKER_COUNT"
 if [ "$count" -le "$FAKE_DOCKER_FAILURES" ]; then
-  echo "偽の docker の失敗 $count" >&2
+  echo "fake の docker の失敗 $count" >&2
   exit 1
 fi
 `;
@@ -100,8 +100,8 @@ test(
 
     expect(result.exitCode).toBe(1);
     expect(await docker.attempts()).toBe(3);
-    expect(result.stderr).toContain("偽の docker の失敗 3");
-    expect(result.stderr).not.toContain("偽の docker の失敗 2");
+    expect(result.stderr).toContain("fake の docker の失敗 3");
+    expect(result.stderr).not.toContain("fake の docker の失敗 2");
     expect(result.stderr).toContain("Docker Compose で起動できなかった");
   },
   { timeout: 15_000 },

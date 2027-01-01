@@ -5,7 +5,7 @@ import { AppNavigation } from "./app-navigation";
 
 import { AppShell } from "@/components/shell/ui/app-shell";
 
-/** ログインした後の画面をナビと一緒に置く骨組み。 */
+/** ログインした後の画面をナビと一緒に置くレイアウト。 */
 export const SignedInLayout = (): ReactNode => {
   const pathname = useRouterState({
     select: (state) => state.matches.at(-1)?.pathname, // 移り終えた画面のパス(URL は、移り始めたときに替わる)

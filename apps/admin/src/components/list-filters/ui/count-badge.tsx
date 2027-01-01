@@ -11,7 +11,7 @@ type Props = {
   count: number;
   /** 単位を含む読み上げ用の件数。 */
   description: string;
-  /** 選んでいる項目の件数か。 */
+  /** 選んでいる選択肢の件数か。 */
   selected?: boolean;
 };
 

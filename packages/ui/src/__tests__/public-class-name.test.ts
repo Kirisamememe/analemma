@@ -128,8 +128,8 @@ const acceptsClassName = (filePath: string): boolean => {
   return false;
 };
 
-describe("公開コンポーネントの className 対応", () => {
-  test("見た目を持つ公開コンポーネントはすべて ClassName 型の className を受け取れること", () => {
+describe("export している部品の className 対応", () => {
+  test("export している部品のうち、見た目を持つものはすべて ClassName 型の className を受け取れること", () => {
     const components = collectPublicComponents();
 
     expect(components.length).toBeGreaterThan(30);

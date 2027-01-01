@@ -13,15 +13,15 @@ type PinnedHead = {
   readonly resultsBranch: string;
 };
 
-/** 比べる元とレビュー対象のコミットの SHA で固定した範囲。 */
+/** 比較元とレビュー対象のコミットの SHA で固定した範囲。 */
 export type PinnedRange = PinnedHead & {
-  /** 比べる元のコミットの SHA。 */
+  /** 比較元のコミットの SHA。 */
   readonly base: string;
 };
 
 /** 読み取り専用で解決した差分の範囲。 */
 export type ResolvedDiffRange = {
-  /** 比べる元のコミットの SHA。 */
+  /** 比較元のコミットの SHA。 */
   readonly base: string;
   /** 対象のコミットの SHA。 */
   readonly head: string;
@@ -89,7 +89,7 @@ const pinHead = (
   const branch = head ?? currentBranch(cwd);
 
   if (branch === undefined) {
-    return "今のブランチが無い(detached HEAD)。--head に手元のブランチを渡してください。";
+    return "今のブランチがありません(detached HEAD)。--head に手元のブランチを渡してください。";
   }
 
   const headCommit = branchCommit(cwd, `refs/heads/${branch}`);
@@ -99,19 +99,19 @@ const pinHead = (
   }
 
   if (head === undefined) {
-    return `今のブランチ ${branch} にコミットが無い。`;
+    return `今のブランチ ${branch} にコミットがありません。`;
   }
 
   const commit = resolveCommit(cwd, head);
 
   if (commit === undefined) {
-    return `手元にブランチ ${head} が無く、${head} をコミットに解決できなかった。`;
+    return `手元にブランチ ${head} が無く、${head} をコミットに解決できませんでした。`;
   }
 
   const resultsBranch = currentBranch(cwd);
 
   return resultsBranch === undefined
-    ? "今のブランチが無い(detached HEAD)。コミットを指定したときは、結果を書く先に今のブランチが要る。ブランチを checkout するか、--head に手元のブランチを渡してください。"
+    ? "今のブランチがありません(detached HEAD)。コミットを指定したときは、結果のフォルダの名前に今のブランチの名前を使うので、ブランチを checkout するか、--head に手元のブランチを渡してください。"
     : { head: commit, headBranch: undefined, resultsBranch };
 };
 
@@ -123,24 +123,24 @@ export const resolveDiffRange = (
   const target = head ?? currentBranch(cwd);
 
   if (target === undefined) {
-    return "今のブランチが無い(detached HEAD)。--head にブランチかコミットを渡してください。";
+    return "今のブランチがありません(detached HEAD)。--head にブランチかコミットを渡してください。";
   }
 
   const headCommit =
     branchCommit(cwd, `refs/heads/${target}`) ?? resolveCommit(cwd, target);
 
   if (headCommit === undefined) {
-    return `${target} をコミットに解決できなかった。`;
+    return `${target} をコミットに解決できませんでした。`;
   }
 
   const baseCommit = resolveCommit(cwd, base);
 
   if (baseCommit === undefined) {
-    return `${base} が無い。`;
+    return `${base} がありません。`;
   }
 
   if (isBehindOrigin(cwd, base)) {
-    return `手元の ${base} は、origin/${base} より古い。git fetch してから、--base に origin/${base} を渡してください。`;
+    return `手元の ${base} は、origin/${base} より古いので、git fetch してから、--base に origin/${base} を渡してください。`;
   }
 
   const hasDiff =
@@ -163,38 +163,38 @@ export const pinRange = (
   const baseCommit = resolveCommit(cwd, base);
 
   if (baseCommit === undefined) {
-    return `${base} が無い。`;
+    return `${base} がありません。`;
   }
 
   if (isBehindOrigin(cwd, base)) {
-    return `手元の ${base} は、origin/${base} より古い。git fetch してから、--base に origin/${base} を渡してください。`;
+    return `手元の ${base} は、origin/${base} より古いので、git fetch してから、--base に origin/${base} を渡してください。`;
   }
 
   return git(cwd, "diff", "--quiet", `${baseCommit}...${pinnedHead.head}`)
     .status === 0
-    ? `${base} と ${pinnedHead.headBranch ?? pinnedHead.head} のあいだに差分が無い。`
+    ? `${base} と ${pinnedHead.headBranch ?? pinnedHead.head} のあいだに差分がありません。`
     : { base: baseCommit, ...pinnedHead };
 };
 
 /** 直したコミットの範囲。 */
 type FixRange = {
-  /** 前の回のコミットと判定。 */
+  /** 前回のコミットと判定。 */
   readonly previous: Pick<PreviousRound, "head" | "hasVerdict">;
-  /** 今の回にレビューするコミットの SHA。 */
+  /** 今回レビューするコミットの SHA。 */
   readonly head: string;
 };
 
-/** 前の回のコミットから今のコミットまでを、直したコミットとして読めるかを確かめる。 */
+/** 前回のコミットから今のコミットまでを、直したコミットとして読めるかを確かめる。 */
 export const checkFixRange = (
   cwd: string,
   { head, previous }: FixRange,
 ): string | undefined => {
   if (!previous.hasVerdict) {
-    return "前の回の判定を読めなかったので、--full を付けて、ブランチの変更の全体をレビューしてください。";
+    return "前回の判定を読めなかったので、--full を付けて、ブランチの変更全体をレビューしてください。";
   }
 
   return git(cwd, "merge-base", "--is-ancestor", previous.head, head).status ===
     0
     ? undefined
-    : `前の回にレビューしたコミット ${previous.head} が、今の head の祖先に無い(rebase したときなど)。直したコミットを決められないので、--full を付けて、ブランチの変更の全体をレビューしてください。`;
+    : `前回レビューしたコミット ${previous.head} が、今の head の祖先にありません(rebase したときなど)。直したコミットを決められないので、--full を付けて、ブランチの変更全体をレビューしてください。`;
 };

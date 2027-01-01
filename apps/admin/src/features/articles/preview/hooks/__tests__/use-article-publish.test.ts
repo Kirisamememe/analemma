@@ -48,7 +48,7 @@ describe("プレビューからの公開", () => {
       const { history, publishButton } = await setUp({ ...DRAFT, status });
 
       await userEvent.click(publishButton());
-      await screen.findByText("「冬の朝」を公開しました。");
+      await screen.findByText("「冬の朝」を公開しました");
 
       await waitFor(() => {
         expect(history.location.pathname).toBe("/articles");
@@ -56,44 +56,42 @@ describe("プレビューからの公開", () => {
     },
   );
 
-  test("足りない記事情報があれば、公開できず、直すところを知らせ、戻ると、その欄に誤りと focus がある", async () => {
+  test("記事情報が足りなければ、公開できないようにして直す欄を知らせ、編集画面に戻るとその欄にエラーを出して focus を移す", async () => {
     const { publishButton, publishCount } = await setUp({
       ...DRAFT,
       title: null,
     });
 
     expect(publishButton().hasAttribute("disabled")).toBe(true);
-    expect(screen.getByText("タイトルを入力してください。")).toBeDefined();
+    expect(screen.getByText("タイトルを入力してください")).toBeDefined();
 
     await userEvent.click(
-      screen.getByRole("button", { name: "記事情報を直す" }),
+      screen.getByRole("button", { name: "記事情報を修正" }),
     );
 
     const info = await screen.findByRole("dialog", { name: "記事情報" });
 
     const title = within(info).getByRole("textbox", { name: /タイトル/v });
 
-    expect(
-      within(info).getByText("タイトルを入力してください。"),
-    ).toBeDefined();
+    expect(within(info).getByText("タイトルを入力してください")).toBeDefined();
     await waitFor(() => {
       expect(document.activeElement === title).toBe(true);
     });
     expect(publishCount()).toBe(0);
   });
 
-  test("slug がほかの記事と重なっていたら、公開せずに、直すところを知らせる", async () => {
+  test("slug がほかの記事と重複していたら、公開せずに、直すところを知らせる", async () => {
     const { history, publishButton } = await setUp(DRAFT, () => ({
       [PUBLISH]: () => ({ error: "SLUG_TAKEN" }),
     }));
 
     await userEvent.click(publishButton());
 
-    await screen.findByText("この slug は、ほかの記事が使っています。");
+    await screen.findByText("この slug は、ほかの記事ですでに使われています");
     expect(history.location.search).toBe("?preview=true");
   });
 
-  test("公開できなかったら、プレビューに留まって知らせ、残してある一覧も捨てる", async () => {
+  test("公開できなかったら、プレビューに留まって知らせ、一覧のキャッシュも破棄する", async () => {
     const { history, queryClient, publishButton } = await setUp(DRAFT, () => ({
       [PUBLISH]: () => ({ error: "INTERNAL_SERVER_ERROR", defined: false }),
     }));
@@ -101,7 +99,7 @@ describe("プレビューからの公開", () => {
     queryClient.setQueryData(ALL_ARTICLES_KEY, { drafts: [] });
     await userEvent.click(publishButton());
 
-    await screen.findByText(/「冬の朝」の公開状態を変えられませんでした/v);
+    await screen.findByText(/「冬の朝」の公開状態を変更できませんでした/v);
     expect(history.location.search).toBe("?preview=true");
     await waitFor(() => {
       expect(queryClient.getQueryData(ALL_ARTICLES_KEY)).toBeUndefined();

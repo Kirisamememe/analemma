@@ -26,7 +26,7 @@ import {
   createValueStore,
 } from "@/features/articles/value-store";
 
-/** 記事情報の欄を読み書きする相手。 */
+/** 記事情報の欄を読み書きする操作。 */
 export type FieldsSource = {
   /** 今の欄の値を読む。 */
   readonly read: () => ArticleFields;
@@ -34,26 +34,26 @@ export type FieldsSource = {
   readonly writeTitle: (title: string) => void;
 };
 
-/** 本文のエディタを付け外しする操作を作るときに渡すもの。 */
+/** `BodyMount` を作るときに渡すもの。 */
 export type BodyMountOptions = {
   /** 最初の本文。 */
   readonly doc: string;
   /** 本文のエディタを開く関数。 */
   readonly open: (options: BodyEditorOptions) => BodyEditor;
-  /** 書きかけを保存する、編集の作業。 */
+  /** 書きかけを保存する `ArticleSession`。 */
   readonly session: Pick<ArticleSession, "touch" | "connect">;
   /** 記事情報の欄。 */
   readonly fields: FieldsSource;
   /** 本文が使う画像を、ID で読む関数。 */
   readonly loadImages: BodyImagesOptions["load"];
-  /** 画像を出せない間に、代わりに描く絵。 */
+  /** 画像を出せない間に描くプレースホルダー画像。 */
   readonly imageStates: BodyImageStates;
 };
 
 /** エディタの要素を置く場所に付ける ref の関数。 */
 type Slot = (element: HTMLElement | null) => (() => void) | undefined;
 
-/** 本文のエディタを画面に付け外しする操作。 */
+/** 本文のエディタをマウント・アンマウントする操作。 */
 export type BodyMount = {
   /** ソースエディタを置く場所に付ける。 */
   readonly source: Slot;
@@ -85,13 +85,13 @@ export type BodyMount = {
   readonly bottomCover: (element: HTMLElement | null) => void;
 };
 
-/** 開いている間のエディタと、つないだ作業を外す関数。 */
+/** 開いている間のエディタと、`ArticleSession` との接続を解除する関数。 */
 type Opened = {
   /** 本文のエディタ。 */
   readonly editor: BodyEditor;
   /** タイトルと最初の H1 の同期。 */
   readonly sync: TitleSync;
-  /** 編集の作業から外す関数。 */
+  /** `ArticleSession` との接続を解除する関数。 */
   readonly disconnect: () => void;
 };
 

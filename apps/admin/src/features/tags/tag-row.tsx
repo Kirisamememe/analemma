@@ -4,15 +4,17 @@ import { HStack, VStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Text } from "@analemma/ui/typography";
 
-import { formatTagUsage } from "./logic/format-tag-usage";
-import type { TagEdit } from "./queries/manage-tags";
+import type { TagEdit, TagWithUsage } from "./queries/manage-tags";
 import { TagPinButton } from "./tag-pin-button";
 
 import { ActionListRow } from "@/components/action-list/ui/action-list-row";
 import { useTranslate } from "@/i18n/use-translate";
-import type { Tag } from "@/queries/tags-query";
 
-type Props = Pick<Tag, "id" | "name" | "imageCount" | "pinned"> & {
+type Props = Pick<TagWithUsage, "id" | "name" | "pinned"> & {
+  /** 使用件数の内訳を表す文言。 */
+  usage: string;
+  /** どこにも使っていないか。 */
+  isUnused: boolean;
   /** この行の編集・確認を始める操作。 */
   onEdit: (edit: TagEdit) => void;
   /** 普通のタグを固定する操作。 */
@@ -24,24 +26,14 @@ type Props = Pick<Tag, "id" | "name" | "imageCount" | "pinned"> & {
 const TagRowContent = ({
   id,
   name,
-  imageCount,
+  usage,
+  isUnused,
   pinned,
   onEdit,
   onPin,
   onUnpin,
 }: Props): ReactNode => {
   const t = useTranslate();
-
-  const usage = formatTagUsage({
-    entries: [
-      {
-        label: t("tagManager.usageImages", { count: imageCount }),
-        count: imageCount,
-      },
-    ],
-    separator: t("tagManager.usageSeparator"),
-    unusedLabel: t("tagManager.unusedLabel"),
-  });
 
   return (
     <ActionListRow framed={!pinned}>
@@ -69,7 +61,7 @@ const TagRowContent = ({
             onEdit({ kind: "rename", name, id });
           }}
         />
-        {imageCount === 0 && (
+        {isUnused && (
           <Button
             size="sm"
             tone="danger"

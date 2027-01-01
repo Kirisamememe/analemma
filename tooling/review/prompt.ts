@@ -18,7 +18,7 @@ export type PromptPaths = {
   readonly commits: string;
 };
 
-/** 前の回の後に足したコミットの差分とメッセージのファイルの場所。 */
+/** 前回の後に足したコミットの差分とメッセージのファイルの場所。 */
 export type FixPaths = {
   /** 差分のファイル。 */
   readonly diff: string;
@@ -28,15 +28,15 @@ export type FixPaths = {
 
 /** 2回目からのレビューの材料。 */
 export type Rereview = {
-  /** 前の回の番号。 */
+  /** 前回が何回目か。 */
   readonly round: number;
-  /** 前の回がレビューしたコミットの SHA。 */
+  /** 前回レビューしたコミットの SHA。 */
   readonly previousHead: string;
-  /** 前の回の結果のファイル。 */
+  /** 前回の結果のファイル。 */
   readonly result: string;
-  /** 前の回の採否の記録のファイル。 */
+  /** 前回の採否の記録のファイル。 */
   readonly decisions: string | undefined;
-  /** 前の回の後に足したコミットのファイル。 */
+  /** 前回の後に足したコミットのファイル。 */
   readonly fixes: FixPaths | undefined;
   /** 2回目からのレビューの prompt。 */
   readonly rules: string;
@@ -46,11 +46,11 @@ export type Rereview = {
 export type PromptMaterial = {
   /** レビューの観点。 */
   readonly perspective: Perspective;
-  /** 比べる元のブランチ。 */
+  /** 比較元のブランチ。 */
   readonly base: string;
   /** レビューするブランチの名前。 */
   readonly headBranch: string | undefined;
-  /** 比べる元のブランチの、今のコミットの SHA。 */
+  /** 比較元のブランチの、今のコミットの SHA。 */
   readonly baseCommit: string;
   /** レビューするコミットの SHA。 */
   readonly headCommit: string;
@@ -86,17 +86,17 @@ const rereviewSection = (
   headCommit: string,
 ): string =>
   [
-    "## 前の回",
+    "## 前回",
     "",
-    `これは ${String(round + 1)} 回目のレビュー。前の回(${String(round)} 回目)は、コミット ${code(previousHead)} をレビューした。`,
+    `これは ${String(round + 1)} 回目のレビュー。前回(${String(round)} 回目)は、コミット ${code(previousHead)} をレビューした。`,
     "",
-    `- 前の回の結果:${code(result)}`,
-    `- 前の回の指摘の採否:${decisions === undefined ? "記録が無い" : code(decisions)}`,
+    `- 前回の結果:${code(result)}`,
+    `- 前回の指摘の採否:${decisions === undefined ? "記録が無い" : code(decisions)}`,
     ...(fixes === undefined
       ? []
       : [
-          `- 前の回の後に足したコミットの差分:${code(fixes.diff)}(${code(`git diff ${previousHead} ${headCommit}`)})`,
-          `- 前の回の後に足したコミットのメッセージ:${code(fixes.commits)}`,
+          `- 前回の後に足したコミットの差分:${code(fixes.diff)}(${code(`git diff ${previousHead} ${headCommit}`)})`,
+          `- 前回の後に足したコミットのメッセージ:${code(fixes.commits)}`,
         ]),
     "",
     rules.trim(),
@@ -138,7 +138,7 @@ export const buildPrompt = ({
     `- ${target.tree}(変えていないものも含む)で、git の履歴は無い。以下の「直下」は、このフォルダの直下を指す。`,
     `- 差分:${code(paths.diff)}(${code(target.diff)})`,
     `- コミットのメッセージ:${code(paths.commits)}`,
-    "- リポジトリの約束:このフォルダの直下の `AGENTS.md`・`DECISIONS.md`・`GLOSSARY.md` と、変更したファイルに近いフォルダの `AGENTS.md`・`DECISIONS.md`",
+    "- リポジトリの規約:このフォルダの直下の `AGENTS.md`・`DECISIONS.md`・`GLOSSARY.md` と、変更したファイルに近いフォルダの `AGENTS.md`・`DECISIONS.md`",
     "",
     scope.trim(),
     "",

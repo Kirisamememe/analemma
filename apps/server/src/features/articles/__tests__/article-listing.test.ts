@@ -25,7 +25,7 @@ const empty: ArticleInput = {
 const settle = (call: Promise<unknown>): Promise<unknown> =>
   call.catch((error: unknown) => error);
 
-test("下書きは、slug・タイトル・日時が無くても、slug の書式が合わず重なっていても保存できること", async () => {
+test("下書きは、slug・タイトル・日時が無くても、slug の書式が合わず重複していても保存できること", async () => {
   await using server = await createTestClient();
   await signInAsAdmin(server);
   const api = server.client.admin.articles;
@@ -100,7 +100,7 @@ test("下書きの slug・タイトル・日時を null に戻せ、変えずに
   ).toEqual(cleared);
 });
 
-test("下書きを公開中・非公開にするときは、足りない項目と、slug の書式と重なりを確かめること", async () => {
+test("下書きを公開中・非公開にするときは、未入力の値と、slug の書式と重複を確かめること", async () => {
   await using server = await createTestClient();
   await signInAsAdmin(server);
   const api = server.client.admin.articles;
@@ -142,7 +142,7 @@ test("下書きを公開中・非公開にするときは、足りない項目�
   });
 });
 
-test("公開中・非公開の記事の書き換えは、足りない項目と、slug の書式と重なりを確かめること", async () => {
+test("公開中・非公開の記事の書き換えは、未入力の値と、slug の書式と重複を確かめること", async () => {
   await using server = await createTestClient();
   await signInAsAdmin(server);
   const api = server.client.admin.articles;

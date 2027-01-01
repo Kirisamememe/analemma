@@ -61,7 +61,7 @@ const setUp = async (routes: FakeRoutes) => {
 };
 
 describe("useCreateNewArticle", () => {
-  test("表示言語のデフォルトタイトルと日付つきの slug で下書きを作り、編集の画面を開いて、棚を取り直す", async () => {
+  test("表示言語のデフォルトタイトルと日付つきの slug で下書きを作り、編集の画面を開いて、下書きの一覧を取り直す", async () => {
     const server = createArticleRoutes({ articles: [] });
     const { app, opened, harness } = await setUp(server.routes);
 
@@ -113,7 +113,7 @@ describe("useCreateNewArticle", () => {
       },
     });
 
-    const failure = "記事を作れませんでした。もう一度試してください。";
+    const failure = "記事を作成できませんでした。もう一度試してください。";
 
     await screen.findByText(failure);
     expect(harness.result.current.creating.isPending).toBe(false);

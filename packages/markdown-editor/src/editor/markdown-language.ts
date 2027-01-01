@@ -34,6 +34,6 @@ export const markdownLanguage = new Language(
   "markdown",
 );
 
-/** 構文木を、本文の終わりまで読ませて返す。 */
+/** 本文の末尾まで解析を進めて、構文木を返す。 */
 export const wholeSyntaxTree = (state: EditorState): Tree =>
   ensureSyntaxTree(state, state.doc.length, PARSE_BUDGET) ?? syntaxTree(state);

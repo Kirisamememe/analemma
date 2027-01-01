@@ -104,7 +104,7 @@ const itemOn = (tree: Tree, line: Line): SyntaxNode | undefined => {
   );
 };
 
-/** 選択にある箇条書きの項目を、ほかの選んだ項目の中にあるものを除いて、集める。 */
+/** 選択範囲にある箇条書きの項目を、ほかの選んだ項目の中にあるものを除いて集める。 */
 export const selectedItems = (state: EditorState): SyntaxNode[] => {
   const tree = wholeSyntaxTree(state);
 

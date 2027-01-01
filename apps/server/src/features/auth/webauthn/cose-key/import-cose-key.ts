@@ -14,7 +14,7 @@ import {
   reject,
 } from "@/features/auth/webauthn/rejection";
 
-/** 認証器の署名を、署名の対象に照らして確かめる。 */
+/** 認証器の署名が、署名の対象に合うかを確かめる。 */
 export type VerifySignature = (
   signature: Uint8Array<ArrayBuffer>,
   data: Uint8Array<ArrayBuffer>,

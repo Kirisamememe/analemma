@@ -23,7 +23,7 @@ describe("ほかのリポジトリの名前の一覧の読み方", () => {
 });
 
 describe("ほかのリポジトリの名前の探し方", () => {
-  test("大文字と小文字を区別せずに探し、行の番号を返すこと", () => {
+  test("大文字と小文字を区別せずに探し、行番号を返すこと", () => {
     expect(find("一行目\nHIDDEN-repo の設計\nhidden-repo")).toEqual([
       "2:Hidden-Repo",
       "3:Hidden-Repo",

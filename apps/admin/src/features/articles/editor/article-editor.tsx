@@ -1,7 +1,6 @@
 import { type ReactNode, useState } from "react";
 
 import { Badge } from "@analemma/ui/primitives/badge";
-import { Button } from "@analemma/ui/primitives/button";
 
 import { ArticleCharacterCount } from "./article-character-count";
 import { ArticleSaveStatus } from "./article-save-status";
@@ -15,6 +14,7 @@ import { ArticleUpdateButton } from "@/features/articles/article-update-button";
 import { useBodyImageStates } from "@/features/articles/body-images/hooks/use-body-image-states";
 import { useBodyMount } from "@/features/articles/editor/hooks/use-body-mount";
 import { useInfoForm } from "@/features/articles/editor/hooks/use-info-form";
+import { useInfoPanel } from "@/features/articles/editor/hooks/use-info-panel";
 import { usePreviewFocus } from "@/features/articles/editor/hooks/use-preview-focus";
 import type { ArticleOpening } from "@/features/articles/editor/logic/article-opening";
 import { openMarkdownEditor } from "@/features/articles/editor/open-markdown-editor";
@@ -24,18 +24,19 @@ import type { PreviewAccess } from "@/features/articles/preview/logic/preview-ac
 import type { ArticleDetail } from "@/features/articles/queries/article-query";
 import { ArticleEditorLayout } from "@/features/articles/ui/editor/article-editor-layout";
 import { ArticleInfoPanel } from "@/features/articles/ui/editor/article-info-panel";
+import { PaneToggle } from "@/features/articles/ui/editor/header/pane-toggle";
+import { PreviewButton } from "@/features/articles/ui/editor/header/preview-button";
 import { ArticleEditorPanes } from "@/features/articles/ui/editor/panes/article-editor-panes";
 import { ArticleEditorStats } from "@/features/articles/ui/editor/panes/article-editor-stats";
 import { SourcePane } from "@/features/articles/ui/editor/panes/source-pane";
 import { WysiwygPane } from "@/features/articles/ui/editor/panes/wysiwyg-pane";
 import { ArticleEditorToolbar } from "@/features/articles/ui/editor/toolbar/article-editor-toolbar";
-import { PaneToggle } from "@/features/articles/ui/editor/toolbar/pane-toggle";
 import { EditingWithPreview } from "@/features/articles/ui/preview/editing-with-preview";
 import { createValueStore } from "@/features/articles/value-store";
 import { useTranslate } from "@/i18n/use-translate";
 import { loadImagesById } from "@/queries/image-query";
 
-/** 編集の画面に渡す値。 */
+/** 編集画面に渡す値。 */
 type Props = {
   /** 開いた記事。 */
   article: ArticleDetail;
@@ -88,11 +89,11 @@ export const ArticleEditor = ({
 
   const { previewRef, infoRef, fixNext } = usePreviewFocus(mount.focus);
   const [tags] = useState(() => createValueStore(article.tags));
-  const [isSourceOpen, setIsSourceOpen] = useState(true);
-  const [isInfoOpen, setIsInfoOpen] = useState(false);
+  const [isSourceOpen, setIsSourceOpen] = useState(false);
+  const info = useInfoPanel();
 
   const openInfo = (): void => {
-    setIsInfoOpen(true); // 直す欄が見えるように、閉じていれば開く
+    info.setIsOpen(true); // 直す欄が見えるように、閉じていれば開く
   };
 
   const status = (
@@ -104,48 +105,47 @@ export const ArticleEditor = ({
     </Badge>
   );
 
-  const toolbar = (
-    <ArticleEditorToolbar
-      label={t("articles.editor.toolbar")}
-      sourceToggle={
-        <PaneToggle
-          icon="file-code-corner"
-          iconOnly={isInfoOpen}
-          isOpen={isSourceOpen}
-          labels={{
-            name: t("articles.editor.source"),
-            show: t("articles.editor.showSource"),
-            hide: t("articles.editor.hideSource"),
-          }}
-          onToggle={() => {
-            setIsSourceOpen(!isSourceOpen);
-          }}
+  const views = (
+    <>
+      {isSourceOpen && (
+        <SourceWrapControl
+          store={mount.sourceWrapping}
+          onChange={mount.setSourceWrapping}
         />
-      }
-      tools={<FormatControls mount={mount} />}
-      info={
-        <PaneToggle
-          icon="file-pen-line"
-          iconOnly={isInfoOpen}
-          isOpen={isInfoOpen}
-          labels={{
-            name: t("articles.editor.info"),
-            show: t("articles.editor.showInfo"),
-            hide: t("articles.editor.hideInfo"),
-          }}
-          onToggle={() => {
-            setIsInfoOpen(!isInfoOpen);
-          }}
-        />
-      }
-    />
+      )}
+      <PaneToggle
+        icon="file-code-corner"
+        isOpen={isSourceOpen}
+        labels={{
+          name: t("articles.editor.source"),
+          show: t("articles.editor.showSource"),
+          hide: t("articles.editor.hideSource"),
+        }}
+        onToggle={() => {
+          setIsSourceOpen(!isSourceOpen);
+        }}
+      />
+      <PaneToggle
+        icon="file-pen-line"
+        isOpen={info.isOpen}
+        labels={{
+          name: t("articles.editor.info"),
+          show: t("articles.editor.showInfo"),
+          hide: t("articles.editor.hideInfo"),
+        }}
+        onToggle={() => {
+          info.setIsOpen(!info.isOpen);
+        }}
+      />
+    </>
   );
 
   const actions = (
     <>
-      <Button size="sm" onPress={preview.open}>
-        {t("articles.preview.label")}
-      </Button>
+      <PreviewButton
+        label={t("articles.preview.label")}
+        onPress={preview.open}
+      />
       {article.status !== "draft" && (
         <ArticleUpdateButton
           problems={problems}
@@ -166,9 +166,11 @@ export const ArticleEditor = ({
           closeLabel={t("articles.editor.closeInfo")}
           contentRef={infoRef}
           isCovered={preview.isOpen}
-          isOpen={isInfoOpen}
+          isOpen={info.isOpen}
+          isWide={info.isWide}
           label={t("articles.editor.info")}
-          onOpenChange={setIsInfoOpen}
+          onOpenChange={info.setIsOpen}
+          widthRef={info.widthRef}
         >
           <ArticleInfoFields
             form={form}
@@ -184,19 +186,18 @@ export const ArticleEditor = ({
         </ArticleInfoPanel>
       }
       status={status}
-      toolbar={toolbar}
+      toolbar={
+        <ArticleEditorToolbar label={t("articles.editor.toolbar")}>
+          <FormatControls mount={mount} />
+        </ArticleEditorToolbar>
+      }
+      views={views}
     >
       <ArticleEditorPanes>
         <SourcePane
           editorRef={mount.source}
           isOpen={isSourceOpen}
           label={t("articles.editor.sourceEditor")}
-          wrapToggle={
-            <SourceWrapControl
-              store={mount.sourceWrapping}
-              onChange={mount.setSourceWrapping}
-            />
-          }
         />
         <WysiwygPane
           editorRef={mount.wysiwyg}

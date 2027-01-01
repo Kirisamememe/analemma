@@ -23,13 +23,13 @@ describe("最初の H1 を読む", () => {
   test.each([
     { name: "ATX の見出し", doc: "# Title\n\nbody", expected: "Title" },
     {
-      name: "閉じの # のある見出し",
+      name: "末尾に # のある見出し",
       doc: "# Title ##\n\nbody",
       expected: "Title",
     },
     { name: "Setext の見出し", doc: "Title\n===\n\nbody", expected: "Title" },
     {
-      name: "記号を除いた平文にする",
+      name: "記号を除いたプレーンテキストにする",
       doc: "# **Bold** and `code`",
       expected: "Bold and code",
     },
@@ -59,7 +59,7 @@ describe("最初の H1 を読む", () => {
 });
 
 describe("最初の H1 を書く", () => {
-  test("見出しの文字だけを置き換え、閉じの # を残す", () => {
+  test("見出しの文字だけを置き換え、末尾の # を残す", () => {
     expect(written("# Old ##\n\nbody", "New")).toBe("# New ##\n\nbody");
   });
 
@@ -94,7 +94,7 @@ describe("最初の H1 を書く", () => {
     expect(written("# Old", "  New  ")).toBe("# New");
   });
 
-  test("記号に読まれる文字は逃がして書き、読むと同じ平文に戻る", () => {
+  test("記号として解釈される文字は escape して書き、読むと同じプレーンテキストに戻る", () => {
     const title = "Hello, **world** <3";
     const state = stateOf("# Old\n\nbody");
     const spec = firstHeadingChange(state, title);
@@ -106,7 +106,7 @@ describe("最初の H1 を書く", () => {
     expect(firstHeadingText(next)).toBe(title);
   });
 
-  test("平文が違えば、見出しの書式は外れる", () => {
+  test("プレーンテキストが違えば、見出しの書式は外れる", () => {
     expect(written("# *Hello* `x`", "Hello x!")).toBe("# Hello x!");
   });
 
@@ -137,7 +137,7 @@ describe("最初の H1 を書く", () => {
   });
 });
 
-describe("平文が同じなら書かない", () => {
+describe("プレーンテキストが同じなら書かない", () => {
   test.each([
     { name: "書式の付いた見出し", doc: "# *Hello* `x`", title: "Hello x" },
     { name: "改行の違い", doc: "# A B", title: "A\nB" },

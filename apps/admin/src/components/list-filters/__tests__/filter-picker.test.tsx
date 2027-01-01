@@ -33,7 +33,7 @@ test("タグ名で候補を絞って選び、一致する候補が無ければ�
   const choices: FilterChoice[] = [
     {
       condition: { _tag: "Untagged" },
-      name: "タグ無し",
+      name: "タグなし",
       count: 1,
       selected: false,
       pinned: false,
@@ -54,13 +54,13 @@ test("タグ名で候補を絞って選び、一致する候補が無ければ�
   const search = screen.getByRole("textbox", { name: "タグを検索" });
   expect(screen.getByPlaceholderText("タグ名を入力")).toBe(search);
   await user.type(search, "海");
-  expect(screen.queryByRole("button", { name: "タグ無し" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "タグなし" })).toBeNull();
   await user.click(screen.getByRole("button", { name: "海岸" }));
   expect(picked).toEqual([{ _tag: "Tag", id: "海岸" }]);
   await user.type(search, "山");
   expect(screen.getByText("該当するタグがありません")).toBeDefined();
   await user.clear(search);
-  await user.click(screen.getByRole("button", { name: "タグ無し" }));
+  await user.click(screen.getByRole("button", { name: "タグなし" }));
   expect(picked.at(-1)).toEqual({ _tag: "Untagged" });
 });
 

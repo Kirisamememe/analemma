@@ -56,7 +56,7 @@ export type KindUpdate = {
   readonly now: Date;
 };
 
-/** ラベルか項目が変わった種類の行だけを1文で書き換え、書き換えた種類の名前を返す。 */
+/** ラベルかフィールドが変わった種類の行だけを1文で書き換え、書き換えた種類の名前を返す。 */
 export const updateKinds = async (
   db: DatabaseExecutor,
   { kinds, now }: KindUpdate,

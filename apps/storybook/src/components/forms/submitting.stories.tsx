@@ -45,7 +45,7 @@ const wait = (milliseconds: number): Promise<undefined> =>
   });
 
 type SubmittingFormProps = {
-  /** 送信の検証が答えるまでの時間(ミリ秒)。 */
+  /** 送信の検証が終わるまでの時間(ミリ秒)。 */
   validationMilliseconds: number;
 };
 

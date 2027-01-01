@@ -11,7 +11,7 @@ const dismissButtons = (label: string): HTMLElement[] =>
   screen.queryAllByLabelText(label, { selector: "button" });
 
 describe("App", () => {
-  test("言語を切り替えると、開いている画面の文言を、その言語で描き直す", async () => {
+  test("言語を切り替えると、開いている画面を、その言語の文言で再レンダリングする", async () => {
     const { i18n } = renderApp({
       path: "/missing",
       routes: {
@@ -28,7 +28,7 @@ describe("App", () => {
     await act(async () => i18n.changeLanguage("zh-Hans"));
 
     expect(screen.getByRole("heading", { name: "找不到页面" })).toBeDefined();
-    expect(screen.getByText("/missing 处没有页面。")).toBeDefined();
+    expect(screen.getByText("/missing 对应的页面不存在")).toBeDefined();
   });
 
   test("言語を切り替えると、React Aria Components が出す文言も、その言語にする", async () => {

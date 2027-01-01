@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 
 import { useModalScrollInsets } from "../use-modal-scroll-insets";
 
-test("パネルごとに上下の帯の高さを確保し、フッターを外すと下の余白を解放する", () => {
+test("パネルごとにヘッダーとフッターの高さを確保し、フッターを外すと下の余白を解放する", () => {
   const dialog = document.createElement("div");
   const header = document.createElement("header");
   const footer = document.createElement("footer");

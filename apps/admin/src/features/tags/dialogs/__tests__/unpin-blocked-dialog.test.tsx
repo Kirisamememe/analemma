@@ -17,13 +17,13 @@ test("固定を外せない理由を伝え、了解ボタン1つで閉じる", a
   );
 
   const dialog = screen.getByRole("dialog", {
-    name: "「山」の固定は外せません",
+    name: "「山」の固定は解除できません",
   });
 
   expect(dialog.getAttribute("aria-describedby")).toBeTruthy();
   expect(
     within(dialog).getByText(
-      "このタグはページモジュールのコレクションの条件に使われています。先にページモジュール側の条件から外してください。",
+      "このタグは、ページモジュールの記事の一覧に使われています。先にそのページモジュールで、別の一覧に差し替えるか、外してください。",
     ),
   ).toBeDefined();
   expect(

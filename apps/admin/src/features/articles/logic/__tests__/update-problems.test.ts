@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test";
 
 import { toUpdateProblems } from "../update-problems";
 
-describe("「更新」で止まった欄の誤り", () => {
-  test("足りないか書式の合わない項目ごとに、その欄の誤りを返す", () => {
+describe("「更新」で止まった欄のエラー", () => {
+  test("足りないか書式に合わない欄ごとに、その欄のエラーを返す", () => {
     expect(
       toUpdateProblems({ _tag: "Incomplete", fields: ["slug", "datetime"] }),
     ).toEqual({
@@ -15,13 +15,13 @@ describe("「更新」で止まった欄の誤り", () => {
     );
   });
 
-  test("slug がほかの記事と重なっていたら、slug の欄の誤りを返す", () => {
+  test("slug がほかの記事と重複していたら、slug の欄のエラーを返す", () => {
     expect(toUpdateProblems({ _tag: "SlugTaken" })).toEqual({
       slug: "articles.editor.problem.slugTaken",
     });
   });
 
-  test("欄の誤りで止まったのでなければ、何も返さない", () => {
+  test("欄のエラーで止まったのでなければ、何も返さない", () => {
     expect(
       toUpdateProblems({ _tag: "Saved", updatedAt: "2026-12-08T00:00:00Z" }),
     ).toBeUndefined();

@@ -10,7 +10,7 @@ import { wholeSyntaxTree } from "../markdown-language";
 import { contentStart, selectedLines } from "../selected-lines";
 import { commandSpec, mappedSelection, WHOLE_BLOCKS } from "./command-spec";
 
-/** 見出しの深さ。 */
+/** 見出しのレベル。 */
 export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 const ATX = /^ATXHeading(?<level>[1-6])$/v;
@@ -25,7 +25,7 @@ const linesOf = (state: EditorState): Span => {
 type Context = {
   /** 変える前の状態。 */
   readonly state: EditorState;
-  /** 変えたい見出しの深さ。 */
+  /** 変えたい見出しのレベル。 */
   readonly level: HeadingLevel | null;
   /** 見出しの先頭に付ける記号。 */
   readonly prefix: string;
@@ -98,7 +98,7 @@ const paragraphChanges = (
   });
 };
 
-/** 選んだ行の段落と見出しを、指定した深さの見出しか、段落に変える変更を作る。 */
+/** 選んだ行の段落と見出しを、指定したレベルの見出しか、段落に変える変更を作る。 */
 export const headingChange = (
   state: EditorState,
   level: HeadingLevel | null,

@@ -1,4 +1,4 @@
-/** 画像の項目の操作に渡す値。 */
+/** 画像のフィールドの操作に渡す値。 */
 export type ImageFieldActions = {
   /** 選ぶボタンの文言(選ぶか差し替えるか)。 */
   readonly chooseLabel: string;
@@ -16,6 +16,6 @@ export type ImageFieldActions = {
   readonly describedBy: string | undefined;
   /** 画像一覧を開く操作。 */
   readonly onChoose: () => void;
-  /** 項目の画像を外す操作。 */
+  /** フィールドの画像を外す操作。 */
   readonly onRemove: () => void;
 };

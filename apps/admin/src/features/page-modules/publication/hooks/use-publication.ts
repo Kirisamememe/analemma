@@ -88,9 +88,9 @@ export const usePublication = ({
   };
 
   return {
-    /** 切り替えを送っているか。 */
+    /** 切り替えのリクエストを送信中か。 */
     isPending: publication.isPending,
-    /** 確かめの Dialog に出す内容。 */
+    /** 確認の Dialog に出す内容。 */
     question,
     /** 切り替えてよいかを尋ねる。 */
     ask: (): void => {

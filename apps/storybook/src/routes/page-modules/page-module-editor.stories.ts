@@ -15,7 +15,7 @@ import { createPublishedValuesRoute } from "@/testing/fake-routes/published-valu
 import { SAMPLE_IMAGES } from "@/testing/sample-images";
 
 // --------------------
-// 編集画面の見本のデータと作り物の server
+// 編集画面の見本のデータと fake の server
 // --------------------
 
 const library = createImageRoutes(SAMPLE_IMAGES);
@@ -197,7 +197,7 @@ type Story = StoryObj<typeof meta>;
 export const Edit: Story = {};
 
 // --------------------
-// 画像の項目
+// 画像のフィールド
 // --------------------
 
 const imageArgs = (coverId?: string, optional = false) => ({
@@ -405,7 +405,7 @@ export const NewKindLoadFailed: Story = {
 
 export const DeletedElsewhere: Story = {
   args: {
-    /** 削除するとページが無いと答える server(ほかで消えていたときの Dialog)。 */
+    /** 削除すると `NOT_FOUND` を返す server(ほかで削除されていたときの Dialog)。 */
     createRoutes: () => ({
       ...signedIn,
       "admin/pageModules/delete": () => ({ error: "NOT_FOUND" }),
