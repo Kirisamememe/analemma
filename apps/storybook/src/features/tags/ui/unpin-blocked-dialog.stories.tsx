@@ -3,7 +3,7 @@ import { type ReactNode, useState } from "react";
 
 import { Button } from "@analemma/ui/primitives/button";
 
-import { UnpinBlockedDialog } from "@/features/tags/dialogs/unpin-blocked-dialog";
+import { UnpinBlockedDialog } from "@/features/tags/ui/unpin-blocked-dialog";
 import { useTranslate } from "@/i18n/use-translate";
 
 type UnpinBlockedPreviewProps = {

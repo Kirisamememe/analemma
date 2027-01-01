@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { HStack, ZStack } from "@analemma/ui/layout";
+import { HStack } from "@analemma/ui/layout";
 import type { ClassName } from "@analemma/ui/merge";
 import { Icon } from "@analemma/ui/primitives/graphics";
 import { tv } from "@analemma/ui/tv";
@@ -38,9 +38,7 @@ export const DiffCell = ({ kind, children, className }: Props): ReactNode => {
           weight="bold"
         />
       </span>
-      <ZStack align="start" className="grow">
-        {children}
-      </ZStack>
+      <div className="min-w-0 grow">{children}</div>
     </HStack>
   );
 };

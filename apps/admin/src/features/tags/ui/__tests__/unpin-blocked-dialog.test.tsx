@@ -2,7 +2,7 @@ import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, mock, test } from "bun:test";
 
-import { UnpinBlockedDialog } from "@/features/tags/dialogs/unpin-blocked-dialog";
+import { UnpinBlockedDialog } from "@/features/tags/ui/unpin-blocked-dialog";
 import { renderWithI18n } from "@/testing/render-with-i18n";
 
 afterEach(cleanup);
