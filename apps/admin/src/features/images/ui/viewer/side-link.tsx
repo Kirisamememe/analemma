@@ -33,7 +33,7 @@ export const SideLink = ({
   <span
     className={merge(
       "absolute inset-y-0",
-      "opacity-0 transition focus-within:opacity-100 pointer-fine:group-hover:opacity-100",
+      "opacity-0 transition focus-within:opacity-100 pointer-fine:group-hover/viewer:opacity-100",
       controlsVisible ? "opacity-100" : "pointer-coarse:pointer-events-none",
       place === "previous" ? "left-0" : "right-0",
     )}

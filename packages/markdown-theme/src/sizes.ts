@@ -10,7 +10,6 @@ export const markdownSizes = {
   listIndent: spaces(5),
   bulletInset: spaces(1),
   taskSize: rem(16),
-  taskVerticalAlign: rem(-2),
   quoteIndent: spaces(4),
   lineWidth: "1px",
   quoteLineWidth: "3px",

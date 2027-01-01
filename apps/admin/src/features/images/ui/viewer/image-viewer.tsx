@@ -110,7 +110,7 @@ export const ImageViewer = ({
   return (
     <ViewerLayout>
       <ViewerStage
-        className="group touch-pan-y touch-pinch-zoom"
+        className="group/viewer touch-pan-y touch-pinch-zoom"
         onPointerCancel={handlers.onPointerCancel}
         onPointerDown={handlers.onPointerDown}
         onPointerUp={handlers.onPointerUp}

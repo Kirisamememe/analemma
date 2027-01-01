@@ -157,11 +157,12 @@ const lists = {
     background: "none",
     boxShadow: `inset 0 0 0 ${rem(2)} ${MUTED}`,
     font: "inherit",
-    verticalAlign: sizes.taskVerticalAlign,
+    verticalAlign: rem(-2),
   },
   'input[type="checkbox"]:checked': {
     background: cssValue(theme.accent),
     boxShadow: "none",
+    printColorAdjust: "exact",
   },
   'input[type="checkbox"]:checked::before': {
     content: '""',
@@ -196,7 +197,8 @@ const blocks = {
     borderCollapse: "separate",
     borderSpacing: "0",
     borderRadius: ROUND,
-    boxShadow: `inset 0 0 0 ${HAIRLINE} ${TABLE_LINE}`,
+    outline: `${HAIRLINE} solid ${TABLE_LINE}`,
+    outlineOffset: `-${HAIRLINE}`,
     fontSize: SMALL_SIZE,
     overflowWrap: "normal",
   },
@@ -232,10 +234,13 @@ const blocks = {
     fontSize: SMALL_SIZE,
     lineHeight: SMALL_LEADING,
   },
-  hr: {
-    blockSize: LEADING,
-    border: "0",
-    background: `linear-gradient(${LINE}, ${LINE}) 0 calc(${LEADING} / 2) / 100% ${HAIRLINE} no-repeat`,
+  hr: { position: "relative", blockSize: LEADING, border: "0" },
+  "hr::before": {
+    content: '""',
+    position: "absolute",
+    insetBlockStart: `calc(${LEADING} / 2)`,
+    insetInline: "0",
+    borderBlockStart: `${HAIRLINE} solid ${LINE}`,
   },
 };
 

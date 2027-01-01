@@ -170,8 +170,8 @@ export const wysiwygStyles = {
   ".mde-task": {
     width: TASK,
     height: TASK,
-    margin: "0",
-    verticalAlign: sizes.taskVerticalAlign,
+    margin: `calc((${LEADING} - ${TASK}) / 2) 0`,
+    verticalAlign: "top",
     accentColor: ACCENT,
   },
   ".mde-codeblock, .mde-table-source": {
@@ -217,7 +217,8 @@ export const wysiwygStyles = {
   ".mde-table": {
     borderSpacing: "0",
     borderRadius: ROUND,
-    boxShadow: `inset 0 0 0 ${HAIRLINE} ${TABLE_BORDER}`,
+    outline: `${HAIRLINE} solid ${TABLE_BORDER}`,
+    outlineOffset: `-${HAIRLINE}`,
     fontSize: SMALL_SIZE,
   },
   ".mde-table th, .mde-table td": {
@@ -237,10 +238,16 @@ export const wysiwygStyles = {
     boxShadow: `inset -${HAIRLINE} 0 0 ${TABLE_BORDER}`,
   },
   ".mde-table tbody tr:last-child td:last-child": { boxShadow: "none" },
-  ".mde-table thead:last-child th": {
+  ".mde-table thead:has(+ tbody:empty) th": {
     boxShadow: `inset -${HAIRLINE} 0 0 ${TABLE_BORDER}`,
   },
-  ".mde-table thead:last-child th:last-child": { boxShadow: "none" },
+  ".mde-table thead:has(+ tbody:empty) th:first-child": {
+    borderBottomLeftRadius: ROUND,
+  },
+  ".mde-table thead:has(+ tbody:empty) th:last-child": {
+    borderBottomRightRadius: ROUND,
+    boxShadow: "none",
+  },
   ".mde-table-source": {
     paddingInlineStart: `calc(${INSET} + ${sizes.cellPadding})`,
     paddingInlineEnd: sizes.cellPadding,
