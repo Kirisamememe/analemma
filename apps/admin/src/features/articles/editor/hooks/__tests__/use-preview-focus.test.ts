@@ -32,7 +32,7 @@ test("プレビューを付けると枠に focus を移し、外すと編集の�
   preview.remove();
 });
 
-/** 誤りの付いた入力欄のある、記事情報の項目。 */
+/** エラーの付いた入力欄のある、記事情報の欄。 */
 const createInfo = () => {
   const panel = document.createElement("div");
   const field = document.createElement("div");
@@ -47,7 +47,7 @@ const createInfo = () => {
 };
 
 test.each(["広い幅", "狭い幅"])(
-  "直しに戻るときは、本文ではなく、誤りの欄に focus を移す(%s)",
+  "直しに戻るときは、本文ではなく、エラーのある欄に focus を移す(%s)",
   async (width) => {
     const focusEditing = mock(() => undefined);
     const preview = document.createElement("div");

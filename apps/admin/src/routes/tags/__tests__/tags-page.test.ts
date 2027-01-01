@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test } from "bun:test";
 
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
+import { sampleTag } from "@/testing/fake-routes/tags/sample-tag";
 import { renderApp } from "@/testing/render-app";
 
 afterEach(cleanup);
@@ -20,8 +21,8 @@ const findRow = (name: string) =>
 
 test("画像一覧からタグ管理を開き、使用件数を確かめてナビから画像一覧に戻る", async () => {
   const user = userEvent.setup();
-  const mountain = { id: crypto.randomUUID(), name: "山" };
-  const unused = { id: crypto.randomUUID(), name: "プリント候補" };
+  const mountain = sampleTag("山");
+  const unused = sampleTag("プリント候補");
 
   const server = createImageRoutes({
     tags: [mountain, unused],
@@ -48,7 +49,7 @@ test("画像一覧からタグ管理を開き、使用件数を確かめてナ�
   ).toBeDefined();
   expect(screen.queryByRole("link", { name: "一覧へ" })).toBeNull();
   expect(within(row).getByText("画像 1")).toBeDefined();
-  expect(screen.queryByRole("button", { name: "山を削除" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "「山」を削除" })).toBeNull();
   expect(within(await findRow(unused.name)).getByText("未使用")).toBeDefined();
 
   const nav = within(

@@ -15,7 +15,7 @@ export type ValidEnrollment = {
   readonly adminUserId: number;
 };
 
-/** 知らない・使った・期限切れの登録用の token。 */
+/** 存在しない・使用済み・期限切れの登録用の token。 */
 export type InvalidEnrollment = {
   /** どの結果か。 */
   readonly _tag: "Invalid";
@@ -27,7 +27,7 @@ export type EnrollmentCheck = {
   readonly db: DatabaseExecutor;
   /** 登録用 URL の token。 */
   readonly token: string;
-  /** 届いた日時。 */
+  /** リクエストを受けた日時。 */
   readonly now: Date;
 };
 

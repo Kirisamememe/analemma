@@ -4,13 +4,13 @@ import { ContentGroup, type ContentGroupProps } from "../ui/content-group";
 
 import { useChangedLabel, useServerError } from "@/components/forms";
 
-/** 誤りを購読する group・repeat に渡す値。 */
+/** エラーを購読する group・repeat に渡す値。 */
 type Props = Omit<ContentGroupProps, "changedLabel" | "error"> & {
-  /** 誤りを購読する項目の場所。 */
+  /** エラーを購読するフィールドの場所。 */
   name: string;
 };
 
-/** 自分の場所の誤りだけを購読して、group と repeat を描く。 */
+/** 自分の場所のエラーだけを購読して、group と repeat をレンダリングする。 */
 export const BoundContentGroup = ({
   name,
   kind,

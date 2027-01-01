@@ -6,7 +6,7 @@ import { callApi } from "@/api/call-api";
 /** 管理用 API が返す、1つの画像。 */
 export type AdminImage = ApiOutputs["admin"]["images"]["get"];
 
-/** 画像の query のキーの頭。 */
+/** 画像の query のキーの prefix。 */
 export const IMAGE_QUERY_KEY = ["admin", "images", "get"] as const;
 
 /** 画像の、query のキー。 */

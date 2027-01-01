@@ -81,7 +81,7 @@ export const recordDeployTokenUse = async (
   return rows.length > 0;
 };
 
-/** デプロイ用のトークンの行を消し、消せたかを返す。 */
+/** デプロイ用のトークンの行を削除し、削除できたかを返す。 */
 export const deleteDeployToken = async (
   db: DatabaseExecutor,
   id: string,

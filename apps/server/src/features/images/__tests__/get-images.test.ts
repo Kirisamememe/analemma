@@ -14,7 +14,7 @@ import {
 const MISSING_ID = "019b0000-0000-7000-8000-000000000000";
 
 describe("ID での画像の取得", () => {
-  test("公開していない画像も含めて、渡した ID の順に返し、無い画像と重なった ID を除くこと", async () => {
+  test("公開していない画像も含めて、渡した ID の順に返し、無い画像と重複した ID を除くこと", async () => {
     await using server = await createTestClient();
 
     await signInAsAdmin(server);

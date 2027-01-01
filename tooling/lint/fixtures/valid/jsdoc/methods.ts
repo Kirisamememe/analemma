@@ -16,7 +16,7 @@ export class Box {
 
 /** オブジェクトのメソッド構文は許可する。 */
 export const bag = {
-  /** 公開するオブジェクトのメソッドにも JSDoc が要る（eslint-plugin-jsdoc 65 から）。 */
+  /** export するオブジェクトのメソッドにも JSDoc が要る(eslint-plugin-jsdoc 65 から)。 */
   method(): number {
     return 1;
   },

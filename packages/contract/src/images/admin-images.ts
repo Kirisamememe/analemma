@@ -74,6 +74,11 @@ export const images = {
           .describe(
             "タグの条件だけで絞った状態別の枚数。変換失敗はまとめ、0枚の状態は省く。",
           ),
+        byTag: z
+          .array(z.object({ tagId, count: z.int().positive() }))
+          .describe(
+            "タグごとの枚数。総枚数と同じ範囲で数え、0枚のタグは省く。タグの ID の順。",
+          ),
       }),
     ),
   browseNeighbors: adminAccess
@@ -204,7 +209,7 @@ export const images = {
     .route({
       method: "POST",
       path: "/admin/images/delete",
-      summary: "画像を消す",
+      summary: "画像を削除する",
     })
     .input(byId)
     .output(z.void()),

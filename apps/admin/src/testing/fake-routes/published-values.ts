@@ -8,7 +8,7 @@ import type { FakeImage } from "@/testing/fake-routes/create-image-routes";
 
 const ORIGIN = "https://cms.example.com";
 
-/** 作り物の server が、公開サイトに渡す値の元にするもの。 */
+/** fake の server が、公開サイトに渡す値の元にするもの。 */
 type Sources = {
   /** 画像ライブラリの画像。 */
   readonly images: readonly FakeImage[];
@@ -18,7 +18,7 @@ type Sources = {
   >;
 };
 
-/** 管理用の画像を、公開サイトが受け取る画像の項目の値にする。 */
+/** 管理用の画像を、公開サイトが受け取る画像のフィールドの値にする。 */
 export const toFakePublishedImage = (image: FakeImage | undefined) =>
   publishedImageValue.parse(
     image?.status === "published"

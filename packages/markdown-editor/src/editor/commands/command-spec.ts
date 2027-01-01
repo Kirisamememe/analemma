@@ -14,7 +14,7 @@ export const WHOLE_BLOCKS: ReadonlySet<string> = new Set([
   "Table",
 ]);
 
-/** 命令の変更を、前後の入力とは別の、1件の取り消しにする。 */
+/** コマンドによる変更を、前後の入力とは別の、1回の取り消しで戻る単位にする。 */
 export const commandSpec = (
   edit: Pick<TransactionSpec, "changes" | "selection">,
 ): TransactionSpec => ({
@@ -24,7 +24,7 @@ export const commandSpec = (
   userEvent: "input",
 });
 
-/** 選択を、変更の後ろの、同じ文字の前へ写す。 */
+/** 選択の両端を、変更後の本文で同じ文字の直前にあたる位置へ移す。 */
 export const mappedSelection = (
   state: EditorState,
   changes: ChangeSet,

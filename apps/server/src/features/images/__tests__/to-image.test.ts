@@ -30,7 +30,7 @@ const row = (change: Partial<ImageRow> = {}): ImageRow => ({
 });
 
 describe("toAdminImage", () => {
-  test("撮影した日時を、時差を含まない ISO 8601 の形で返すこと", () => {
+  test("撮影した日時を、UTC オフセットを含まない ISO 8601 の形で返すこと", () => {
     expect(
       toAdminImage(row({ takenAt: "2025-05-01 14:03:27" }), undefined).takenAt,
     ).toBe("2025-05-01T14:03:27");
@@ -46,7 +46,7 @@ describe("toAdminImage", () => {
     [-210, "-03:30"],
     [345, "+05:45"],
     [-1080, "-18:00"],
-  ])("時差の %i 分を %s の形で返すこと", (minutes, offset) => {
+  ])("UTC オフセットの %i 分を %s の形で返すこと", (minutes, offset) => {
     expect(
       toAdminImage(
         row({ takenAt: "2025-05-01 14:03:27", takenAtOffsetMinutes: minutes }),
@@ -98,7 +98,7 @@ describe("toAdminImage", () => {
   });
 });
 
-test("配信用の画像が無い公開画像も返し、幅が複数あれば絶対 URL を幅の昇順で返すこと", () => {
+test("配信用の画像が無い公開中の画像も返し、幅が複数あれば絶対 URL を幅の昇順で返すこと", () => {
   const image = row({ status: "published", publishedAt: CREATED_AT });
   const origin = "https://cms.example.test:8443";
   expect(

@@ -5,9 +5,9 @@ import { session } from "@/db/schema/auth/session";
 import { lockAdminUser } from "@/features/auth/admin-user/queries/admin-user.query";
 import type { DatabaseExecutor } from "@/platform/database";
 
-/** 消すパスキーと、その持ち主と今のセッション。 */
+/** 削除するパスキーと、その持ち主と今のセッション。 */
 export type PasskeyDeletion = {
-  /** 消す資格情報の ID。 */
+  /** 削除する資格情報の ID。 */
   readonly id: string;
   /** 管理者の ID。 */
   readonly adminUserId: number;
@@ -15,10 +15,10 @@ export type PasskeyDeletion = {
   readonly currentSessionId: string;
 };
 
-/** パスキーを消した結果。 */
+/** パスキーを削除した結果。 */
 export type PasskeyDeletionResult =
   | {
-      /** 消した。 */
+      /** 削除した。 */
       readonly _tag: "Deleted";
       /** ログアウトさせた、ほかのセッションの数。 */
       readonly loggedOut: number;
@@ -28,11 +28,11 @@ export type PasskeyDeletionResult =
       readonly _tag: "NotFound";
     }
   | {
-      /** 最後の1つなので、消さなかった。 */
+      /** 最後の1つなので、削除しなかった。 */
       readonly _tag: "LastPasskey";
     };
 
-/** 最後の1つでないパスキーを消し、ほかのセッションからログアウトさせる。 */
+/** 最後の1つでないパスキーを削除し、ほかのセッションからログアウトさせる。 */
 export const deletePasskey = async (
   tx: DatabaseExecutor,
   { adminUserId, currentSessionId, id }: PasskeyDeletion,

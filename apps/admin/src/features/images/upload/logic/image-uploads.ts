@@ -23,7 +23,7 @@ export type ImageUpload = {
   readonly status: UploadStatus;
   /** このファイルの送信済みの割合（%）。 */
   readonly progress?: UploadValue<number> | undefined;
-  /** 足せたときの、画像の ID。 */
+  /** 追加できたときの、画像の ID。 */
   readonly imageId?: string | undefined;
   /** 元の画像を表示できないときに使う配信用の URL。 */
   readonly previewUrl?: string | undefined;
@@ -33,7 +33,7 @@ export type ImageUpload = {
   readonly deferrals?: number | undefined;
 };
 
-/** 送る画像の一覧に足すファイルと、1枚の大きさの上限。 */
+/** 送る画像の一覧に追加するファイルと、1枚の大きさの上限。 */
 export type QueuedFiles = {
   /** 選んだファイル。 */
   readonly files: readonly File[];
@@ -41,7 +41,7 @@ export type QueuedFiles = {
   readonly maxBytes: number;
 };
 
-/** 選んだファイルを、送る画像の一覧の後ろに足す。 */
+/** 選んだファイルを、送る画像の一覧の後ろに追加する。 */
 export const queueImages = (
   uploads: readonly ImageUpload[],
   { files, maxBytes }: QueuedFiles,

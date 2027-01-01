@@ -17,7 +17,7 @@ const STATES: BodyImageStates = {
   loading: picture("loading"),
 };
 
-test("画像の ID の形のものだけをまとめて読み、書いた ID で引ける一覧にする", async () => {
+test("画像の ID の形式に合うものだけをまとめて読み、書いた ID で引ける一覧にする", async () => {
   const library = createImageRoutes([
     {
       alt: "雪道",

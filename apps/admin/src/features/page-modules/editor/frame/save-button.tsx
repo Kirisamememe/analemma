@@ -14,7 +14,7 @@ type Props = {
   changes: ChangeTracker;
   /** 保存の前に変更を見せる store。 */
   review: SaveReview;
-  /** 送るフォームの ID(ボタンはフォームの外の帯に出る)。 */
+  /** 送るフォームの ID(ボタンはフォームの外の、上部のバーに出る)。 */
   form: string;
 };
 

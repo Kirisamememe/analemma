@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test";
 
 import { createValueStore } from "../value-store";
 
-describe("値の入れ物", () => {
-  test("書き換えた値を返し、足した関数に知らせ、外した関数には知らせない", () => {
+describe("値の store", () => {
+  test("書き換えた値を返し、登録した関数に知らせ、解除した関数には知らせない", () => {
     const { set, store } = createValueStore("Idle");
     const heard: string[] = [];
 

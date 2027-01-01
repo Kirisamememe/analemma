@@ -42,7 +42,7 @@ test("major brand が mif1 でも compatible brand が avif なら AVIF とし�
   expect(await detectImageFormat(bytes)).toBe("avif");
 });
 
-test("アニメーション AVIF を受けないこと", async () => {
+test("アニメーション AVIF を受け付けないこと", async () => {
   const animation = await fetch(new URL("animated.avif", import.meta.url));
 
   expect(
@@ -50,7 +50,7 @@ test("アニメーション AVIF を受けないこと", async () => {
   ).toBeUndefined();
 });
 
-test("SVG を受けないこと", async () => {
+test("SVG を受け付けないこと", async () => {
   const svg = new TextEncoder().encode(
     '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>',
   );
@@ -58,6 +58,6 @@ test("SVG を受けないこと", async () => {
   expect(await detectImageFormat(svg)).toBeUndefined();
 });
 
-test.each(["gif", "tiff"] as const)("%s を受けないこと", async (format) => {
+test.each(["gif", "tiff"] as const)("%s を受け付けないこと", async (format) => {
   expect(await detectImageFormat(await encode(format))).toBeUndefined();
 });

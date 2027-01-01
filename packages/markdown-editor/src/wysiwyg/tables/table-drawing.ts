@@ -23,7 +23,7 @@ export type Align = "center" | "left" | "none" | "right";
 /** 表の1行の、列の数にそろえたセルの中身。 */
 export type RowCells = readonly (readonly Run[])[];
 
-/** 表を描く材料。 */
+/** 表の描画に使うデータ。 */
 export type Drawing = {
   /** 表の記法。 */
   readonly source: string;
@@ -35,7 +35,7 @@ export type Drawing = {
 
 /** 描く行。 */
 export type RowDrawing = {
-  /** 表を描く材料。 */
+  /** 表の描画に使うデータ。 */
   readonly drawing: Drawing;
   /** 描く行のセルの中身。 */
   readonly row: RowCells;
@@ -43,13 +43,13 @@ export type RowDrawing = {
   readonly line: string;
 };
 
-/** 描いた表の、中身の行の、前と後の記法。 */
+/** 描いた表の中身の行の、変更前と変更後の記法。 */
 export type BodyChange = {
   /** 見出しの行と、区切りの行の記法。 */
   readonly head: string;
-  /** 今、描いてある、中身の行の記法。 */
+  /** 描画済みの中身の行の記法。 */
   readonly previous: readonly string[];
-  /** 新しい、中身の行の記法。 */
+  /** 新しい中身の行の記法。 */
   readonly next: readonly string[];
   /** 本文に書いてある、定義の名前。 */
   readonly names: Definitions;
@@ -75,7 +75,7 @@ export type TableLines = {
 
 const HEAD_LINES = 2;
 
-/** 表の記法から、表を描く材料を作る。 */
+/** 表の記法から、表の描画に使うデータを作る。 */
 export const drawingOf = ({
   names,
   source,
@@ -133,7 +133,7 @@ const rowOf = (
     : { drawing, row, line };
 };
 
-/** 中身の行の、前と後の記法から、入れ替える範囲と、描く行を決める。 */
+/** 中身の行の変更前と変更後の記法から、入れ替える範囲と描く行を決める。 */
 export const bodyPatch = (change: BodyChange): BodyPatch | undefined => {
   const { next, previous } = change;
   const start = sameFromStart(previous, next);

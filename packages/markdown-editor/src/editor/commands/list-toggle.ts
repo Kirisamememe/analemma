@@ -13,7 +13,7 @@ import { wholeSyntaxTree } from "../markdown-language";
 import { contentStart, selectedLines } from "../selected-lines";
 import { commandSpec, mappedSelection, WHOLE_BLOCKS } from "./command-spec";
 
-/** 切り替える項目の種類。 */
+/** 切り替えるリストの形式。 */
 export type ListKind = "bullet" | "ordered" | "task";
 
 type ItemRow = {
@@ -21,9 +21,9 @@ type ItemRow = {
   readonly _tag: "Item";
   /** 項目のノード。 */
   readonly item: SyntaxNode;
-  /** 項目の種類。 */
+  /** リストの形式。 */
   readonly kind: ListKind;
-  /** 記号(と、タスクの印と後ろの空白)の範囲。 */
+  /** 記号(と、チェックボックスと後ろの空白)の範囲。 */
   readonly span: Span;
   /** 項目の入れ子の深さ。 */
   readonly depth: number;
@@ -50,7 +50,7 @@ type Context = {
 type Toggle = {
   /** 切り替える前の状態。 */
   readonly state: EditorState;
-  /** 切り替える先の種類。 */
+  /** 切り替える先の形式。 */
   readonly kind: ListKind;
 };
 
@@ -192,7 +192,7 @@ const changesOf = (toggle: Toggle, rows: readonly Row[]): ChangeSpec[] => {
   });
 };
 
-/** 選んだ行を、指定した種類の項目にするか、すべてがその項目なら記号を外す変更を作る。 */
+/** 選んだ行を、指定した形式のリスト項目にするか、すべてがその形式なら記号を外す変更を作る。 */
 export const listToggle = (
   state: EditorState,
   kind: ListKind,

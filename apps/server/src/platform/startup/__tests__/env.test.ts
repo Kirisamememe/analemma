@@ -83,7 +83,7 @@ describe("DATABASE_URL", () => {
     (_, url) => {
       const message = readError({ ...AUTH, DATABASE_URL: url });
 
-      expect(message).toMatch(/^環境変数が正しくない。\nDATABASE_URL: .+$/v);
+      expect(message).toMatch(/^環境変数が正しくない\nDATABASE_URL: .+$/v);
       expect(message).not.toContain("s3c");
     },
   );

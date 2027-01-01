@@ -10,7 +10,7 @@ export type ReviewedChanges = ValuePair & {
 
 /** 保存の確認の状態。 */
 export type SaveReviewState = {
-  /** 閉じているか、答えを待っているか、保存を送っているか。 */
+  /** 閉じているか、答えを待っているか、保存のリクエストを送信中か。 */
   readonly _tag: "Closed" | "Asking" | "Sending";
   /** 最後に見せた内容。 */
   readonly reviewed: ReviewedChanges | undefined;

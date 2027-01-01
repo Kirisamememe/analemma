@@ -27,7 +27,7 @@ const skeleton = tv({
   },
 });
 
-/** 骨組みの1つに渡す値。 */
+/** skeleton の1つに渡す値。 */
 type Props = {
   /** なぞる中身(文字の1行、入力欄、ボタン、チップ、画像)。 */
   shape: "text" | "caption" | "control" | "control-sm" | "chip" | "media";
@@ -35,11 +35,11 @@ type Props = {
   width: "xs" | "sm" | "md" | "lg" | "full";
   /** 呼び出し元が足す class。 */
   className?: ClassName | undefined;
-  /** 骨組みの要素の参照。 */
+  /** skeleton の要素の参照。 */
   ref?: Ref<HTMLSpanElement> | undefined;
 };
 
-/** 読み込む中身の形をなぞる骨組み(スクリーンリーダーには出さない)。 */
+/** 読み込む中身の形をなぞる skeleton(スクリーンリーダーには出さない)。 */
 export const Skeleton = ({
   shape,
   width,

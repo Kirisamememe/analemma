@@ -6,7 +6,7 @@ import { useImage } from "@/components/images/hooks/use-image";
 import { resolveImageFieldState } from "@/components/images/logic/resolve-image-field-state";
 import { useTranslate } from "@/i18n/use-translate";
 
-/** 確認に出す画像の値に渡す値。 */
+/** 確認に出す画像の部品に渡す値。 */
 type Props = {
   /** 画像の ID(未選択なら null)。 */
   id: string | null;

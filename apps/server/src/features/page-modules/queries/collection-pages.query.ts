@@ -11,7 +11,7 @@ import { readKindFields } from "@/features/kinds/read-kind-fields";
 import { matchPublished } from "@/features/page-modules/queries/page-modules.query";
 import type { DatabaseExecutor } from "@/platform/database";
 
-/** 種類に記事コレクションの項目があるページモジュール。 */
+/** 種類に記事コレクションのフィールドがあるページモジュール。 */
 export type CollectionPage = {
   /** 種類の名前。 */
   readonly kind: string;
@@ -49,18 +49,20 @@ const listCollectionPages = async (
   }));
 };
 
-/** 公開しているページモジュールのうち、種類に記事コレクションの項目があるものを、作った順に並べる。 */
+/** 公開しているページモジュールのうち、種類に記事コレクションのフィールドがあるものを、作った順に並べる。 */
 export const listPublishedCollectionPages = async (
   db: DatabaseExecutor,
 ): Promise<CollectionPage[]> => listCollectionPages(db, matchPublished());
 
-/** 非公開を含むどれかのページモジュールが、タグを記事コレクションの条件に使っているかを返す。 */
-export const isCollectionTag = async (
+/** 記事コレクションの条件に使っているタグごとに、非公開を含むページモジュールを数える。 */
+export const countCollectionPages = async (
   db: DatabaseExecutor,
-  tagId: string,
-): Promise<boolean> => {
-  const id = tagId.toLowerCase();
-  const pages = await listCollectionPages(db);
+): Promise<ReadonlyMap<string, number>> => {
+  const counts = new Map<string, number>();
 
-  return pages.some(({ tagIds }) => tagIds.includes(id));
+  for (const { tagIds } of await listCollectionPages(db)) {
+    for (const id of tagIds) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+
+  return counts;
 };

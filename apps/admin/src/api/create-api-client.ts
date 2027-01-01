@@ -16,7 +16,7 @@ type LinkContext = ApiClientContext & {
 type SendInit = {
   /** リダイレクトの扱い。 */
   readonly redirect?: RequestRedirect;
-  /** 進み具合を計測する画像の本文と通知先。 */
+  /** 進捗を計測する画像の本文と通知先。 */
   readonly upload?: {
     /** oRPC が組み立てた本文。 */
     readonly body: FormData;

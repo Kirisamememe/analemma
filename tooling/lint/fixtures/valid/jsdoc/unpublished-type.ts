@@ -3,5 +3,5 @@ type Hidden = {
   readonly id: string;
 };
 
-/** 非公開の型を参照したままにする。 */
+/** export しない型を参照したままにする。 */
 export const marker: Hidden = { id: "hidden" };

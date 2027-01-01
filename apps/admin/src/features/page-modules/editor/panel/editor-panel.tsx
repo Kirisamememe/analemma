@@ -26,7 +26,7 @@ type Props = {
   form: EditorForm;
   /** 編集するページモジュールと種類。 */
   pageProps: PageModuleEditorProps;
-  /** 欄を片付けてから、渡した処理を呼ぶ関数(無ければすぐに呼ぶ)。 */
+  /** 欄を閉じてから、渡した処理を呼ぶ関数(無ければすぐに呼ぶ)。 */
   onLeave?: ((next: () => void) => void) | undefined;
 };
 

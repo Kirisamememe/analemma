@@ -15,5 +15,5 @@ const ViewerScreenContent = (): ReactNode => (
   </PageTransition>
 );
 
-/** 帯と一覧へのリンクを保ったまま、画像だけを切り替える画面。 */
+/** 上部のバーと一覧へのリンクを保ったまま、画像だけを切り替える画面。 */
 export const ViewerScreen = memo(ViewerScreenContent);

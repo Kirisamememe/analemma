@@ -5,13 +5,13 @@ import { Icon } from "@analemma/ui/primitives/graphics";
 
 import type { ImageFieldActions } from "./image-field-actions";
 
-/** 画像を選んでいない項目に渡す値。 */
+/** 画像を選んでいないフィールドに渡す値。 */
 type Props = {
-  /** 項目の操作。 */
+  /** フィールドの操作。 */
   actions: ImageFieldActions;
 };
 
-/** 画像を選んでいない項目に、画像を選ぶボタンを置く。 */
+/** 画像を選んでいないフィールドに、画像を選ぶボタンを置く。 */
 export const EmptyImageField = ({
   actions: { chooseLabel, chooseName, isDisabled, describedBy, onChoose },
 }: Props): ReactNode => (

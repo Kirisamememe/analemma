@@ -22,7 +22,7 @@ const findInMessage = (text: string): string[] =>
   });
 
 describe("git が消すコメントを除くこと", () => {
-  test("コメントの行を空にし、行の番号を変えないこと", () => {
+  test("コメントの行を空にし、行番号を変えないこと", () => {
     expect(
       stripComments({
         commentChar: "#",
@@ -51,7 +51,7 @@ describe("git が消すコメントを除くこと", () => {
 });
 
 describe("コミットのメッセージから書かないものを探すこと", () => {
-  test("ほかのリポジトリの名前を、行の番号と一緒に返すこと", () => {
+  test("ほかのリポジトリの名前を、行番号と一緒に返すこと", () => {
     expect(findInMessage("feat: 件名\n\nHidden-Repo から写す")).toEqual([
       ".git/COMMIT_EDITMSG:3: 「hidden-repo」",
     ]);

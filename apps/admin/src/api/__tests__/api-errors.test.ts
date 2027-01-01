@@ -16,11 +16,11 @@ describe("isUnauthorized", () => {
 });
 
 describe("isUnavailable", () => {
-  test("SERVICE_UNAVAILABLE の失敗を、server が今は受けられないことと見分ける", () => {
+  test("SERVICE_UNAVAILABLE の失敗を、server が一時的にリクエストを受け付けられないことによるものと見なす", () => {
     expect(isUnavailable(new ORPCError("SERVICE_UNAVAILABLE"))).toBe(true);
   });
 
-  test("ほかの失敗は、server が今は受けられないことと見なさない", () => {
+  test("ほかの失敗は、server が一時的にリクエストを受け付けられないことによるものと見なさない", () => {
     expect(isUnavailable(new ORPCError("INTERNAL_SERVER_ERROR"))).toBe(false);
     expect(isUnavailable(new Error("SERVICE_UNAVAILABLE"))).toBe(false);
   });

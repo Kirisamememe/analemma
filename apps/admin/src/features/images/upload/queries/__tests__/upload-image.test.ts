@@ -55,7 +55,7 @@ describe("uploadImage", () => {
     });
   });
 
-  test("server の受付が埋まっていたら Busy を返し、ほかの失敗は投げる", async () => {
+  test("server の受付が埋まっていたら Busy を返し、ほかの失敗は throw する", async () => {
     const file = new File(["x"], "a.jpg", { type: "image/jpeg" });
 
     expect(await uploadImage(reply("SERVICE_UNAVAILABLE"), { file })).toEqual({

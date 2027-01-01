@@ -17,17 +17,17 @@ type SideNavItem = {
   readonly isCurrent: boolean;
 };
 
-/** ナビのリンクのまとまりに渡す値。 */
+/** ナビのリンクのグループに渡す値。 */
 export type SideNavGroupProps = {
-  /** まとまりの見出し。 */
+  /** グループの見出し。 */
   readonly heading?: string | undefined;
-  /** まとまりのリンク。 */
+  /** グループのリンク。 */
   readonly items: readonly SideNavItem[];
   /** リンクを押したときに呼ぶ関数。 */
   readonly onPress?: (() => void) | undefined;
 };
 
-/** ナビのリンクのまとまり。 */
+/** ナビのリンクのグループ。 */
 export const SideNavGroup = ({
   heading,
   items,

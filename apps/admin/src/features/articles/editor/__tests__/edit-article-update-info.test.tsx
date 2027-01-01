@@ -19,7 +19,7 @@ afterEach(() => {
 
 const DIARY = { id: "019c0000-0000-7000-8000-0000000000a1", name: "手記" };
 
-/** 公開中の記事を広い幅の編集の画面で開き、記事情報の欄を出す。 */
+/** 公開中の記事を、記事情報の欄が開いた広い幅の編集の画面で開く。 */
 const setUp = async () => {
   spyOn(displays, "useIsDisplayed").mockReturnValue({
     attach: () => undefined,
@@ -57,8 +57,6 @@ const setUp = async () => {
 
   const editor = await findBodyEditor();
 
-  await userEvent.click(screen.getByRole("button", { name: "記事情報" }));
-
   return {
     editor,
     imageId: images.images()[0]?.id,
@@ -67,7 +65,7 @@ const setUp = async () => {
       !screen.getByRole("button", { name: "更新" }).hasAttribute("disabled"),
     update: async () => {
       await userEvent.click(screen.getByRole("button", { name: "更新" }));
-      await screen.findByText("記事を更新しました。");
+      await screen.findByText("記事を更新しました");
     },
   };
 };
@@ -96,7 +94,7 @@ test("タグの付け外しだけでは「更新」を押せるようにせず�
   const { editor, load, canUpdate, update } = await setUp();
 
   await userEvent.click(
-    await screen.findByRole("button", { name: "手記を記事から外す" }),
+    await screen.findByRole("button", { name: "「手記」を記事から外す" }),
   );
   await waitFor(async () => {
     expect((await load()).tags).toEqual([]);

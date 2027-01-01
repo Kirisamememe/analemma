@@ -17,7 +17,7 @@ export type OrderOption<Value extends string> = {
 const activeClassName = "underline decoration-2 underline-offset-4";
 
 type Props<Value extends string> = {
-  /** 同じまとまりの radio の名前。 */
+  /** 同じグループの radio で共有する `name`。 */
   name: string;
   /** 選択肢の表示。 */
   option: OrderOption<Value>;

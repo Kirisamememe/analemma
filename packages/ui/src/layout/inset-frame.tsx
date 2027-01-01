@@ -2,15 +2,15 @@ import type { ReactNode } from "react";
 
 import { type ClassName, merge } from "@analemma/ui/merge";
 
-/** 枠の線を中身に重ねる箱に渡す値。 */
+/** 枠の線を中身に重ねるコンテナに渡す値。 */
 type Props = {
-  /** 箱の中身。 */
+  /** コンテナの中身。 */
   children: ReactNode;
   /** 外から足すクラス名。 */
   className?: ClassName | undefined;
 };
 
-/** 端まで色を敷いた中身を囲み、枠の線をその上に重ねる箱。 */
+/** 端まで色を敷いた中身を囲み、枠の線をその上に重ねるコンテナ。 */
 export const InsetFrame = ({ children, className }: Props): ReactNode => (
   <div
     className={merge(

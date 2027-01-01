@@ -4,7 +4,7 @@ import { formatAaguid } from "@/features/auth/registration/format-aaguid";
 import { keepKnownTransports } from "@/features/auth/registration/keep-known-transports";
 
 describe("transports", () => {
-  test("仕様にある値だけを、重ねずに順のまま残すこと", () => {
+  test("仕様にある値だけを、重複を除き、順のまま残すこと", () => {
     expect(
       keepKnownTransports([
         "internal",

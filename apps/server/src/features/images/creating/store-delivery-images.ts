@@ -23,7 +23,7 @@ export type Registered<T> = {
 
 /** 置き場所に書く配信用の画像と、そのファイルを DB に登録する関数。 */
 export type DeliveryRegistration<T> = {
-  /** 幅の段ごとの配信用の画像。 */
+  /** 幅ごとの配信用の画像。 */
   readonly images: readonly AvifImage[];
   /** 書いたファイルを、渡されたトランザクションの中で DB に登録する関数。 */
   readonly register: (

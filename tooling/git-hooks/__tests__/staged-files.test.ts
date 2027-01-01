@@ -70,7 +70,7 @@ describe("ステージしたファイルを読むこと", () => {
     expect(summary(root)).toEqual(["a.md: ステージした中身\n"]);
   });
 
-  test("消したファイルを除き、名前を変えたファイルは新しいパスで読むこと", () => {
+  test("削除したファイルを除き、名前を変えたファイルは新しいパスで読むこと", () => {
     const root = makeRepository("removed-and-renamed");
 
     writeFileSync(join(root, "removed.md"), "消す\n");

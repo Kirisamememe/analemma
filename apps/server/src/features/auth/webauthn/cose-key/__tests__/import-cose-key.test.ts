@@ -116,7 +116,7 @@ describe("COSE の鍵の読み込み", () => {
     20_000,
   );
 
-  test("アルゴリズムと鍵の型・曲線が合わなければ拒むこと", async () => {
+  test("アルゴリズムと鍵の型・曲線が合わなければ断ること", async () => {
     const map = await es256Map();
 
     expect(await problemOf(replaced(map, [3, COSE_ALGORITHM.EdDSA]))).toContain(
@@ -128,7 +128,7 @@ describe("COSE の鍵の読み込み", () => {
     expect(await problemOf(replaced(map, [-1, 2]))).toContain("曲線");
   });
 
-  test("扱わないアルゴリズムと、アルゴリズムの無い鍵を拒むこと", async () => {
+  test("扱わないアルゴリズムと、アルゴリズムの無い鍵を断ること", async () => {
     const map = await es256Map();
 
     expect(await problemOf(replaced(map, [3, -35]))).toContain(
@@ -139,7 +139,7 @@ describe("COSE の鍵の読み込み", () => {
     );
   });
 
-  test("座標の長さが違う鍵を拒むこと", async () => {
+  test("座標の長さが違う鍵を断ること", async () => {
     const map = await es256Map();
 
     expect(await problemOf(replaced(map, [-2, new Uint8Array(31)]))).toContain(
@@ -163,7 +163,7 @@ describe("COSE の鍵の読み込み", () => {
     ).rejects.toThrow();
   });
 
-  test("秘密鍵の項目が混ざった鍵を、公開鍵として受け取らないこと", async () => {
+  test("秘密鍵のパラメーターが混ざった鍵を、公開鍵として受け付けないこと", async () => {
     const map = await es256Map();
 
     expect(
@@ -184,7 +184,7 @@ describe("COSE の鍵の読み込み", () => {
     ).toContain("秘密鍵");
   });
 
-  test("map でないものと、末尾に余りがあるものを拒むこと", async () => {
+  test("map でないものと、末尾に余りがあるものを断ること", async () => {
     const cose = encodeCbor(await es256Map());
 
     expect(await problemOf(encodeCbor([1, 2]))).toContain("map でない");
@@ -203,7 +203,7 @@ describe("COSE の鍵の読み込み", () => {
       }
     });
 
-    test("法の長さを、バイト数でなくビット数で数えて、2048 ビットより短い鍵を拒むこと", async () => {
+    test("法の長さを、バイト数でなくビット数で数えて、2048 ビットより短い鍵を断ること", async () => {
       for (const modulus of [
         bits(1024),
         bits(2047),
@@ -215,7 +215,7 @@ describe("COSE の鍵の読み込み", () => {
       }
     });
 
-    test("4096 ビットより長い法を拒むこと", async () => {
+    test("4096 ビットより長い法を断ること", async () => {
       expect(await problemOf(rsaKey(bits(4097), EXPONENT_65537))).toContain(
         "4096 ビットより長い",
       );
@@ -235,7 +235,7 @@ describe("COSE の鍵の読み込み", () => {
         exponent: bits(2048),
         problem: "33 ビットより大きい",
       },
-    ])("公開指数が $title の鍵を拒むこと", async ({ exponent, problem }) => {
+    ])("公開指数が $title の鍵を断ること", async ({ exponent, problem }) => {
       expect(await problemOf(rsaKey(bits(2048), exponent))).toContain(problem);
     });
 

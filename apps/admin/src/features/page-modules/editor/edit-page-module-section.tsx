@@ -10,7 +10,6 @@ import {
 } from "../queries/page-module-query";
 import { EditorLoading } from "../ui/editor/editor-loading";
 import { DeletePageModule } from "./deletion/delete-page-module";
-import { TitledSection } from "./frame/titled-section";
 import { PageModuleEditor } from "./page-module-editor";
 
 import { useAppContext } from "@/api/app-context";
@@ -18,6 +17,7 @@ import { useApiQuery } from "@/api/server-state/server-state";
 import { BarActions } from "@/components/shell/ui/page-bar/bar-actions";
 import { PageTransition } from "@/components/shell/ui/page-transition";
 import { ErrorState } from "@/components/states/ui/error-state";
+import { TitledSection } from "@/features/page-modules/ui/titled-section";
 import { useTranslate } from "@/i18n/use-translate";
 
 /** 編集の画面に渡す値。 */

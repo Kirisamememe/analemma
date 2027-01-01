@@ -17,7 +17,7 @@ import {
   articleTitle,
 } from "./article-values";
 
-/** 公開サイトの一覧に出す、公開している記事の概要。 */
+/** 公開サイトの一覧に出す、公開している記事の要約。 */
 export const publishedArticleSummary = z.object({
   slug: articleSlug,
   title: articleTitle,
@@ -33,11 +33,11 @@ export const publishedArticleSummary = z.object({
   listedIn: z
     .array(z.object({ kind: kindName, slug: pageModuleSlug }))
     .describe(
-      "載っている一覧。この記事を記事コレクションの条件で拾う、公開しているページモジュールを、作った順に並べる。",
+      "この記事を載せているページモジュール。記事コレクションの条件がこの記事に合う、公開中のものを、作った順に並べる。",
     ),
 });
 
-/** 公開している記事の概要の型。 */
+/** 公開している記事の要約の型。 */
 export type PublishedArticleSummary = z.output<typeof publishedArticleSummary>;
 
 const publishedArticle = publishedArticleSummary.extend({

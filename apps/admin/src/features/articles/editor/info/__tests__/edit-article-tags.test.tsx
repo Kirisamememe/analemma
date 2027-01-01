@@ -20,6 +20,7 @@ import { CLOSED_PREVIEW } from "@/testing/closed-preview";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createTestApp } from "@/testing/create-test-app";
 import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
+import { createTagRoutes } from "@/testing/fake-routes/create-tag-routes";
 import { failedReply } from "@/testing/fake-routes/fake-replies";
 import { withAppProviders } from "@/testing/hook-wrappers";
 
@@ -57,7 +58,7 @@ const setUp = async (overrides: FakeRoutes = {}) => {
   await findBodyEditor();
 
   await userEvent.click(screen.getByRole("button", { name: "記事情報" }));
-  await screen.findByRole("button", { name: "手記を記事から外す" });
+  await screen.findByRole("button", { name: "「手記」を記事から外す" });
 
   return {
     queryClient: app.queryClient,
@@ -80,23 +81,23 @@ test("タグを付け外しするとすぐ server へ送り、記事は保存し
 
   await openPicker();
   await userEvent.click(screen.getByRole("button", { name: "冬" }));
-  await screen.findByRole("button", { name: "冬を記事から外す" });
+  await screen.findByRole("button", { name: "「冬」を記事から外す" });
   expect(await tagNames()).toEqual(["手記", "海辺", "冬"]);
 
   await userEvent.keyboard("{Escape}");
   await userEvent.click(
-    screen.getByRole("button", { name: "手記を記事から外す" }),
+    screen.getByRole("button", { name: "「手記」を記事から外す" }),
   );
   await waitFor(() => {
     expect(
-      screen.queryByRole("button", { name: "手記を記事から外す" }),
+      screen.queryByRole("button", { name: "「手記」を記事から外す" }),
     ).toBeNull();
   });
   expect(await tagNames()).toEqual(["海辺", "冬"]);
 
   const made = hook.mock.results.at(-1);
 
-  if (made?.type !== "return") throw new Error("編集の作業がありません");
+  if (made?.type !== "return") throw new Error("ArticleSession が無い");
 
   await made.value.flush();
   expect(calls("admin/articles/saveDraft")).toBe(0);
@@ -106,11 +107,11 @@ test("記事情報のシートを閉じて開き直しても、付け外しし�
   await setUp();
 
   await userEvent.click(
-    screen.getByRole("button", { name: "手記を記事から外す" }),
+    screen.getByRole("button", { name: "「手記」を記事から外す" }),
   );
   await waitFor(() => {
     expect(
-      screen.queryByRole("button", { name: "手記を記事から外す" }),
+      screen.queryByRole("button", { name: "「手記」を記事から外す" }),
     ).toBeNull();
   });
 
@@ -123,9 +124,9 @@ test("記事情報のシートを閉じて開き直しても、付け外しし�
   await waitForElementToBeRemoved(sheet);
   await userEvent.click(screen.getByRole("button", { name: "記事情報" }));
 
-  await screen.findByRole("button", { name: "海辺を記事から外す" });
+  await screen.findByRole("button", { name: "「海辺」を記事から外す" });
   expect(
-    screen.queryByRole("button", { name: "手記を記事から外す" }),
+    screen.queryByRole("button", { name: "「手記」を記事から外す" }),
   ).toBeNull();
 });
 
@@ -137,7 +138,7 @@ test("新しい名前のタグを作って、記事に付ける", async () => {
     screen.getByRole("button", { name: "「朝の散歩」を作成して付ける" }),
   );
 
-  await screen.findByRole("button", { name: "朝の散歩を記事から外す" });
+  await screen.findByRole("button", { name: "「朝の散歩」を記事から外す" });
   expect(await tagNames()).toContain("朝の散歩");
 });
 
@@ -147,8 +148,10 @@ test("記事かタグがもう無ければ、付けたことにせず、無い�
   await openPicker();
   await userEvent.click(screen.getByRole("button", { name: "冬" }));
 
-  await screen.findByText("記事またはタグが見つかりません。");
-  expect(screen.queryByRole("button", { name: "冬を記事から外す" })).toBeNull();
+  await screen.findByText("記事またはタグが見つかりません");
+  expect(
+    screen.queryByRole("button", { name: "「冬」を記事から外す" }),
+  ).toBeNull();
 });
 
 test("タグを外しても、編集の画面と記事情報の欄の全体を再レンダリングしない", async () => {
@@ -165,11 +168,11 @@ test("タグを外しても、編集の画面と記事情報の欄の全体を�
 
   expect(Math.min(...before)).toBeGreaterThan(0);
   await userEvent.click(
-    screen.getByRole("button", { name: "海辺を記事から外す" }),
+    screen.getByRole("button", { name: "「海辺」を記事から外す" }),
   );
   await waitFor(() => {
     expect(
-      screen.queryByRole("button", { name: "海辺を記事から外す" }),
+      screen.queryByRole("button", { name: "「海辺」を記事から外す" }),
     ).toBeNull();
   });
 
@@ -185,8 +188,8 @@ test("タグの一覧を取り直せなかったら、候補を出したまま P
   const server = { isDown: false };
 
   const { queryClient } = await setUp({
-    "admin/tags/list": () =>
-      server.isDown ? failedReply() : routes["admin/tags/list"](),
+    "admin/tags/list": (input) =>
+      server.isDown ? failedReply() : routes["admin/tags/list"](input),
   });
 
   queryClient.setDefaultOptions({ queries: { retry: false } });
@@ -208,4 +211,27 @@ test("タグの一覧を取り直せなかったら、候補を出したまま P
   expect(document.activeElement).toBe(
     screen.getByRole("textbox", { name: "タグを検索" }),
   );
+});
+
+test("付けるタグの候補を、記事で多く使う順に出す", async () => {
+  const travel = { id: "019c0000-0000-7000-8000-0000000000a4", name: "旅" };
+
+  const { routes } = createTagRoutes({
+    tags: [DIARY, SEA, WINTER, travel],
+    pinned: [DIARY.id],
+    uses: {
+      images: () => [[WINTER.id], [WINTER.id]],
+      articles: () => [[DIARY.id, SEA.id], [travel.id]],
+    },
+  });
+
+  await setUp({ "admin/tags/list": routes["admin/tags/list"] });
+  await openPicker();
+  await screen.findByRole("button", { name: "旅" });
+
+  expect(
+    screen
+      .getAllByRole("button", { name: /^(?:冬|旅)$/v })
+      .map((choice) => choice.getAttribute("aria-label")),
+  ).toEqual(["旅", "冬"]);
 });

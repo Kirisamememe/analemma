@@ -55,15 +55,15 @@ const buildAdmin = async (): Promise<Built> => {
   return { html: sourceOf(/^index\.html$/v), css: sourceOf(/\.css$/v), js };
 };
 
-/** head の script を流す、作り物のブラウザ。 */
+/** head の script を実行する、fake のブラウザ。 */
 type FakeBrowser = {
-  /** localStorage に置いてある値。 */
+  /** localStorage に保存してある値。 */
   readonly stored: Readonly<Record<string, string>>;
   /** `navigator.languages`。 */
   readonly languages: readonly string[];
 };
 
-/** head の script が html に当てたもの。 */
+/** head の script が html に設定した値。 */
 type Applied = {
   /** html の `lang`。 */
   readonly lang: string;
@@ -129,7 +129,7 @@ describe("本番のビルド", () => {
     expect(embedded ?? []).toEqual([]);
   });
 
-  test("言語と配色を当てる script を、head の中で、アプリの script より前に置く", () => {
+  test("言語と配色を html に設定する script を、head の中で、アプリの script より前に置く", () => {
     const head = built.html.slice(0, built.html.indexOf("</head>"));
     const inline = head.indexOf("<script>");
 
@@ -137,7 +137,7 @@ describe("本番のビルド", () => {
     expect(inline).toBeLessThan(head.indexOf('<script type="module"'));
   });
 
-  test("head の script は、置いてある言語と配色を html に当てる", () => {
+  test("head の script は、localStorage に保存した言語と配色を html に設定する", () => {
     expect(
       runBootScript(built.html, {
         stored: { "analemma:locale": "ja", "analemma:theme": "dark" },
@@ -146,7 +146,7 @@ describe("本番のビルド", () => {
     ).toEqual({ lang: "ja", theme: "dark" });
   });
 
-  test("head の script は、何も置いていなければブラウザの言語に従い、配色を当てない", () => {
+  test("head の script は、何も保存していなければブラウザの言語に従い、配色を設定しない", () => {
     expect(
       runBootScript(built.html, { stored: {}, languages: ["zh-CN", "en"] }),
     ).toEqual({ lang: "zh-Hans", theme: undefined });
@@ -207,7 +207,7 @@ describe("開発のときの import", () => {
   );
 });
 
-/** 作り物の server が受け取ったリクエスト。 */
+/** fake の server が受け取ったリクエスト。 */
 type Received = {
   /** パス。 */
   readonly path: string;
@@ -218,7 +218,7 @@ type Received = {
 };
 
 describe("開発のときのプロキシ", () => {
-  test("/api/ と /media/ で始まるパスを server へ流し、Origin・Sec-Fetch-Site・Set-Cookie をそのまま渡す", async () => {
+  test("/api/ と /media/ で始まるパスを server へプロキシし、Origin・Sec-Fetch-Site・Set-Cookie をそのまま渡す", async () => {
     using upstream = Bun.serve({
       port: 0,
       fetch: (request) =>

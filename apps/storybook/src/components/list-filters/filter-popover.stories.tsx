@@ -49,7 +49,7 @@ const LISTS = {
   },
 } as const;
 
-/** 一覧の条件の帯を、選んだ値を持って描く。 */
+/** 一覧の絞り込みバーを、選んだ値を持って描く。 */
 const Conditions = ({
   kind,
   initialSelected,

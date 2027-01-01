@@ -238,8 +238,8 @@ describe("ページモジュールを書き換える", () => {
   });
 });
 
-describe("ページモジュールを消す", () => {
-  test("消したページは一覧から消え、もう一度消すと NOT_FOUND になること", async () => {
+describe("ページモジュールを削除する", () => {
+  test("削除したページは一覧から消え、もう一度削除すると NOT_FOUND になること", async () => {
     await using server = await createTestClient();
 
     await prepareTestKinds(server, [profile]);

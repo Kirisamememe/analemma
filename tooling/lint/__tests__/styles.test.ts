@@ -56,7 +56,7 @@ describe("デザインシステムの部品の class", () => {
       [32, "focus は class にせず"],
       [33, "状態は theme.css の is-*:"],
       [34, "上下の正の margin は使わず"],
-      [35, "文字の大きさは、theme.css の目盛りで"],
+      [35, "文字の大きさは、theme.css のスケールで"],
       [36, "文字の太さは"],
       [37, "danger-strong は bg"],
       [38, "on-danger-strong は text"],
@@ -229,8 +229,8 @@ describe("デザインシステムの部品の class", () => {
   });
 });
 
-describe("プラグインの、制限のほかのルール", () => {
-  test("効き目のぶつかり・重なり・古い class・余分な空白・canonical でない class・並びに診断を出すこと", () => {
+describe("プラグインの、no-restricted-classes 以外のルール", () => {
+  test("競合する class・重複した class・非推奨の class・余分な空白・正規形でない class・順序の違う class に診断を出すこと", () => {
     const rules = new Set(
       ruleIdsOf(lintFixture("invalid/packages/ui/src/plugin-rules.tsx")),
     );
@@ -303,7 +303,7 @@ describe("検査の設定と theme.css", () => {
     );
   });
 
-  test("文字の役割の組は、theme.css の目盛りの名前で書く", () => {
+  test("文字の役割の組は、theme.css のスケールの名前で書く", () => {
     const scale = new Set(namesOf("text"));
 
     expect(
@@ -313,7 +313,7 @@ describe("検査の設定と theme.css", () => {
     ).toEqual([]);
   });
 
-  test("gap の目盛りは、packages/ui/src/layout/space.ts と一致する", () => {
+  test("gap のスケールは、packages/ui/src/layout/space.ts と一致する", () => {
     const space = readFileSync(
       join(import.meta.dirname, "../../../packages/ui/src/layout/space.ts"),
       "utf8",

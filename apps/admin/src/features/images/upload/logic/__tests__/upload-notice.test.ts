@@ -18,7 +18,7 @@ describe("画像の転送と登録の全体の知らせ", () => {
     expect(uploadNotice([])).toBeUndefined();
   });
 
-  test("送っている間は進み具合を、すべて足せたら完了を、見出しにすること", () => {
+  test("送っている間は進捗を、すべて追加できたら完了を、見出しにすること", () => {
     expect(uploadNotice(uploads("added", "sending", "waiting"))).toMatchObject({
       tone: "info",
       key: "imageUpload.notice.sending",

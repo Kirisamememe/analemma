@@ -20,13 +20,13 @@ const PLACEHOLDERS = [
   { key: "j", aspect: 1.5 },
 ] as const;
 
-/** 画像の骨組みに渡す値。 */
+/** 画像の skeleton に渡す値。 */
 type Props = {
   /** 読み込んでいることを伝える文言。 */
   label: string;
 };
 
-/** 一覧を読み込む間に、画像の形の灰色の枠を並べる骨組み。 */
+/** 一覧を読み込む間に、画像の形の灰色の枠を並べる skeleton。 */
 export const ImageRowsPlaceholder = ({ label }: Props): ReactNode => (
   <LoadingState layout="custom" label={label}>
     <HStack

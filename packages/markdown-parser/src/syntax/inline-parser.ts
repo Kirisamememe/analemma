@@ -1,8 +1,8 @@
 import type { InlineContext, InlineParser } from "@lezer/markdown";
 
-/** 行の中の記法を読む関数が受け取るもの。 */
+/** インライン記法を読む関数が受け取るもの。 */
 export type InlineInput = {
-  /** 行の中を読んでいる所の文脈。 */
+  /** インラインの解析の文脈。 */
   readonly cx: InlineContext;
   /** 今の位置の文字のコード。 */
   readonly next: number;
@@ -10,19 +10,19 @@ export type InlineInput = {
   readonly pos: number;
 };
 
-/** 行の中の記法の読み方。 */
+/** インライン記法のパーサーの定義。 */
 export type InlineReader = {
-  /** 読み方の名前。 */
+  /** パーサーの名前。 */
   readonly name: string;
-  /** この名前の読み方の前に置く。 */
+  /** この名前のパーサーの前に置く。 */
   readonly before?: string;
   /** 記法が始まる文字のコード。 */
   readonly starts: readonly number[];
-  /** 行の中の記法を読む関数。 */
+  /** インライン記法を読む関数。 */
   readonly read: (input: InlineInput) => number;
 };
 
-/** 行の中の記法の読み方を、解析器に渡す形にする。 */
+/** インライン記法のパーサーの定義を、解析器に渡す形にする。 */
 export const inlineParser = ({
   before,
   name,

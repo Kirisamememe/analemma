@@ -9,7 +9,7 @@ import { withI18n } from "@/testing/render-with-i18n";
 afterEach(cleanup);
 
 describe("useTranslate", () => {
-  test("今の言語で訳と引数を表示し、言語が変わったら描き直す", async () => {
+  test("今の言語で訳と引数を表示し、言語が変わったら再レンダリングする", async () => {
     const i18n = createI18n("en");
 
     const { result } = renderHook(
@@ -30,11 +30,11 @@ describe("useTranslate", () => {
 
     expect(result.current).toEqual([
       "ページが見つかりません",
-      "「MacBook」を削除しますか?",
+      "「MacBook」を削除しますか？",
     ]);
   });
 
-  test("訳に無いキーと、引数の誤りを型の誤りにする", () => {
+  test("訳に無いキーと、引数の間違いを、型エラーにする", () => {
     const { result } = renderHook(useTranslate, {
       wrapper: withI18n(createI18n("en")),
     });

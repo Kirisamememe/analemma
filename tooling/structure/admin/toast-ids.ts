@@ -6,7 +6,7 @@ const ADMIN_PRODUCT_PATH = /^apps\/admin\/src\/.+\.tsx?$/v;
 const EXCLUDED_PATH = /\/(?:__tests__|testing)\//v;
 
 type AstNode = {
-  /** AST ノードの種類。 */
+  /** AST ノードの種別。 */
   readonly type: string;
   /** ノードのそのほかの属性。 */
   readonly [key: string]: unknown;
@@ -20,7 +20,7 @@ type ToastIdPattern =
       readonly value: string;
     }
   | {
-      /** 動的な値を含むテンプレート文字列の ID。 */
+      /** 動的な値を含むテンプレートリテラルの ID。 */
       readonly kind: "template";
       /** 先頭の固定プレフィックス。 */
       readonly prefix: string;
@@ -307,7 +307,7 @@ const extractFromFile = (source: SourceFile) => {
   return { entries, violations };
 };
 
-/** 管理画面の製品ソースから `useToast` の ID を集め、解決不能とファイル間の衝突を返す。 */
+/** 管理画面の製品コードから `useToast` の ID を集め、解決不能とファイル間の衝突を返す。 */
 export const checkAdminToastIds = (
   sources: readonly SourceFile[],
 ): ToastIdCheckResult => {

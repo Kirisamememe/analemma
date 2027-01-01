@@ -1,4 +1,7 @@
-import type { Tag } from "@/queries/tags-query";
+import { tagMaterial } from "@analemma/contract";
+
+import { sortTags } from "@/components/tags/logic/sort-tags";
+import type { TagWithUsage } from "@/features/tags/queries/manage-tags";
 
 /** 送信中の固定・解除・並べ替えの変更。 */
 export type PendingTagChange =
@@ -23,11 +26,14 @@ export type PendingTagChange =
       readonly tagIds: readonly string[];
     };
 
+const countAssigned = ({ usage }: TagWithUsage): number =>
+  tagMaterial.options.reduce((total, material) => total + usage[material], 0);
+
 /** 送信中の固定・解除・並べ替えを、一覧の表示に先に反映する。 */
 export const applyTagChange = (
-  tags: readonly Tag[],
+  tags: readonly TagWithUsage[],
   pending: PendingTagChange | undefined,
-): readonly Tag[] => {
+): readonly TagWithUsage[] => {
   if (pending === undefined) return tags;
 
   const pinned = tags.filter((tag) => tag.pinned);
@@ -49,15 +55,14 @@ export const applyTagChange = (
     case "unpin": {
       if (!pending.isAccepted) return tags;
 
-      const target = pinned.find((tag) => tag.id === pending.id);
+      if (!pinned.some((tag) => tag.id === pending.id)) return tags;
 
-      if (target === undefined) return tags;
-
-      const nextRegular = [...regular, { ...target, pinned: false }].toSorted(
-        (a, b) => b.imageCount - a.imageCount,
+      return sortTags(
+        tags.map((tag) =>
+          tag.id === pending.id ? { ...tag, pinned: false } : tag,
+        ),
+        countAssigned,
       );
-
-      return [...pinned.filter((tag) => tag.id !== pending.id), ...nextRegular];
     }
 
     case "reorder": {

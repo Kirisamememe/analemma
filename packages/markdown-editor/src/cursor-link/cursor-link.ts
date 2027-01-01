@@ -35,13 +35,13 @@ export type CursorLink = {
   readonly drive: (view: EditorView) => void;
 };
 
-/** 追うために覚えておくもの。 */
+/** カーソルのある行を、もう片方のエディタに反映するために持つ状態。 */
 type LinkState = {
   /** 最後に操作したエディタ。 */
   driver: EditorView | undefined;
-  /** 押した場所。 */
+  /** クリックした場所。 */
   press: Press | undefined;
-  /** 追う処理を予約したか。 */
+  /** 反映の処理を予約したか。 */
   isQueued: boolean;
 };
 

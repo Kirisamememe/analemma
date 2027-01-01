@@ -154,7 +154,7 @@ describe("登録用 URL", () => {
     ).toBe("INVALID_ENROLLMENT");
   });
 
-  test("新しい登録用 URL を出すと、前の token は使えなくなること", async () => {
+  test("新しい登録用 URL を発行すると、前の token は使えなくなること", async () => {
     await using server = await createTestClient();
     const first = await issueToken(server);
     const second = await issueToken(server);
@@ -167,7 +167,7 @@ describe("登録用 URL", () => {
     expect(await register(server, { token: second })).toBe(SUCCEEDED);
   });
 
-  test("登録用 URL を同時に出しても、使えるのは1つだけであること", async () => {
+  test("登録用 URL を同時に発行しても、使えるのは1つだけであること", async () => {
     await using server = await createTestClient();
 
     await signInAsAdmin(server);
@@ -191,7 +191,7 @@ describe("登録用 URL", () => {
       change: (token: string) =>
         `${token.slice(0, -1)}${token.endsWith("A") ? "B" : "A"}`,
     },
-    { title: "形の違う", change: () => "not-a-token" },
+    { title: "形式の正しくない", change: () => "not-a-token" },
   ])("$title token を断ること", async ({ change }) => {
     await using server = await createTestClient();
     const token = await issueToken(server);

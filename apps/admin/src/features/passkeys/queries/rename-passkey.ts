@@ -11,7 +11,7 @@ export type RenamePasskeyInput = {
 
 /** パスキーの名前を変更した結果。 */
 export type RenamePasskeyResult = {
-  /** 結果の種類。 */
+  /** どの結果か。 */
   readonly _tag: "Renamed" | "NotFound";
 };
 

@@ -10,15 +10,15 @@ import { nestGeometry } from "../nest-geometry";
 export type RepeatItemCardProps = {
   /** 要素の見出しの名前。 */
   label: string;
-  /** 要素に結び付いた誤り。 */
+  /** 要素に結び付いたエラー。 */
   error: string | undefined;
-  /** 要素の帯に置く操作。 */
+  /** 要素のヘッダーに置く操作。 */
   actions: ReactNode;
   /** 要素の中身。 */
   children: ReactNode;
 };
 
-/** repeat の1つの要素を帯と操作付きの枠で包む。 */
+/** repeat の1つの要素を、ヘッダーと操作の付いた枠で包む。 */
 export const RepeatItemCard = ({
   label,
   error,

@@ -17,13 +17,42 @@ export const tagSummary = z.object({
   name: tagName,
 });
 
-/** 管理画面に返す、素材によらないタグの項目。 */
+/** 管理画面に返す、素材によらないタグのプロパティ。 */
 export const adminTag = tagSummary.extend({
   pinned: z.boolean().describe("固定タグか。"),
 });
 
 /** 管理画面に返すタグの型。 */
 export type AdminTag = z.output<typeof adminTag>;
+
+const useCount = z.int().nonnegative();
+
+const assignedCounts = z.object({
+  images: useCount.describe("タグを付けた画像の数。公開状態を問わない。"),
+  articles: useCount.describe("タグを付けた記事の数。下書きも数える。"),
+});
+
+/** タグを付ける素材。 */
+export const tagMaterial = assignedCounts.keyof();
+
+/** タグを付ける素材の型。 */
+export type TagMaterial = z.output<typeof tagMaterial>;
+
+/** タグを使っているものごとの件数。 */
+export const tagUsage = assignedCounts.extend({
+  pageModules: useCount.describe(
+    "記事コレクションの条件にタグを使うページモジュールの数。",
+  ),
+});
+
+/** タグを使っているものごとの件数の型。 */
+export type TagUsage = z.output<typeof tagUsage>;
+
+/** タグの使用件数を数える範囲。 */
+export const tagScope = z.enum([...tagMaterial.options, "all"]);
+
+/** タグの使用件数を数える範囲の型。 */
+export type TagScope = z.output<typeof tagScope>;
 
 /** タグによる絞り込みの条件。 */
 export const tagFilter = z.object({

@@ -81,6 +81,7 @@ export const ImageTagEditor = ({
         dark={imageId !== undefined}
         isPending={edit.isPending}
         isReadOnly={isReadOnly}
+        material="images"
         removeLabel={(name) => t("imageTagEditor.remove", { name })}
         selected={selected}
         title={t("imageTagEditor.title")}

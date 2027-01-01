@@ -18,7 +18,7 @@ import { inlineParser } from "../inline-parser";
 
 /** 記号の並びの、本文の中の範囲。 */
 type Run = {
-  /** 行の中を読んでいる所の文脈。 */
+  /** インラインの解析の文脈。 */
   readonly cx: InlineContext;
   /** 並びの始まり。 */
   readonly from: number;
@@ -171,7 +171,7 @@ const strikethroughSides = ({
   };
 };
 
-/** 強調と打ち消し線の記号を、和文の約物の隣でも効く決まりで読む拡張。 */
+/** 和文の約物に隣り合う強調と取り消し線の記号も、開始・終了の記号として認識する拡張。 */
 export const cjkFriendlyEmphasis: MarkdownConfig = {
   parseInline: [
     inlineParser({

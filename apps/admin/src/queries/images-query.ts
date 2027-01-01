@@ -6,13 +6,13 @@ import type { LoadedImage } from "@/queries/image-query";
 /** 画像の一覧の、query のキー。 */
 export const IMAGES_QUERY_KEY = ["admin", "images", "list"] as const;
 
-/** 画像を選ぶ Dialog の、query のキーの頭。 */
+/** 画像を選ぶ Dialog の、query のキーの prefix。 */
 export const IMAGE_PICKER_KEY = ["admin", "images", "picker"] as const;
 
 /** 画像を選ぶ Dialog の、タグの一覧の query のキー。 */
 export const IMAGE_PICKER_TAGS_KEY = [...IMAGE_PICKER_KEY, "tags"] as const;
 
-/** 画像を選ぶ Dialog の、画像の枚数の query のキーの頭。 */
+/** 画像を選ぶ Dialog の、画像の枚数の query のキーの prefix。 */
 export const IMAGE_PICKER_COUNTS_KEY = [...IMAGE_PICKER_KEY, "counts"] as const;
 
 const isDefaultList = ({ tags, statuses, order }: ImageListOptions) =>
@@ -28,7 +28,7 @@ export type ImageListOptions = Pick<
   "tags" | "match" | "statuses" | "order"
 >;
 
-/** 絞り込みや並び替えを指定した一覧の query のキーの頭。 */
+/** 絞り込みや並び替えを指定した一覧の query のキーの prefix。 */
 export const FILTERED_IMAGES_KEY = [...IMAGES_QUERY_KEY, "filtered"] as const;
 
 /** 絞り込みと並び順に対応する一覧の query のキー。 */
@@ -71,7 +71,7 @@ export const updateImagePage =
     return { ...page, images };
   };
 
-/** 送ったファイルから作った画像を、一覧の最初のページに、新しく足した順を保って足す。 */
+/** 送ったファイルから作った画像を、一覧の最初のページに、新しく追加した順を保って足す。 */
 export const prependImage =
   (image: ImageSummary) =>
   (page: ApiOutputs["admin"]["images"]["list"], index: number): typeof page => {
@@ -128,11 +128,11 @@ const refreshImageQueries = (
   refresh: ReturnType<typeof useApiCache>["refresh"],
 ): Promise<unknown[]> =>
   Promise.all([
-    refresh(IMAGE_COUNTS_KEY, "active"),
+    refresh(IMAGE_COUNTS_KEY),
     refresh(FILTERED_IMAGES_KEY, "active"),
   ]);
 
-/** 変換を終えた画像の結果を、読み込んだ一覧に当てる。 */
+/** 変換を終えた画像の結果を、読み込んだ一覧に反映する。 */
 export const settleImageLists = async (
   {
     updatePages,
@@ -148,7 +148,7 @@ export const settleImageLists = async (
   await refreshImageQueries(refresh);
 };
 
-/** 読んだ画像で変換の終了や削除が分かったときだけ、読み込んだ一覧と集計に当てる。 */
+/** 読んだ画像で変換の終了や削除が分かったときだけ、読み込んだ一覧と集計に反映する。 */
 export const syncImageLists = async (
   {
     updatePages,

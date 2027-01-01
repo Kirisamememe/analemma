@@ -141,6 +141,11 @@ describe("画像一覧の枚数", () => {
     const { coast, winter } = await seedLibrary(server);
     const tags = [coast, winter];
 
+    const byTag = [
+      { tagId: coast, count: 3 },
+      { tagId: winter, count: 2 },
+    ];
+
     expect(await images.counts({ tags, statuses: ["failed"] })).toEqual({
       total: 5,
       untagged: 1,
@@ -151,6 +156,7 @@ describe("画像一覧の枚数", () => {
         { status: "processing", count: 1 },
         { status: "failed", count: 2 },
       ],
+      byTag,
     });
     expect(
       await images.counts({
@@ -164,14 +170,15 @@ describe("画像一覧の枚数", () => {
       any: 3,
       all: 1,
       byStatus: [{ status: "published", count: 1 }],
+      byTag,
     });
   });
 
-  test("公開中に限ると、非公開・変換中・変換失敗の画像が、一覧・前後移動・総枚数・タグ無し・状態ごとの枚数のすべてから外れること", async () => {
+  test("公開中に限ると、非公開・変換中・変換失敗の画像が、一覧・前後移動・総枚数・タグ無し・状態ごとの枚数・タグごとの枚数のすべてから外れること", async () => {
     await using server = await createTestClient();
     await signInAsAdmin(server);
     const { images } = server.client.admin;
-    const { oldest } = await seedLibrary(server);
+    const { oldest, coast, winter } = await seedLibrary(server);
     const scope = { publishedOnly: true };
 
     const listed = (await images.list(scope)).images.map(({ id }) => id);
@@ -189,6 +196,10 @@ describe("画像一覧の枚数", () => {
       any: 1,
       all: 1,
       byStatus: [{ status: "published", count: 1 }],
+      byTag: [
+        { tagId: coast, count: 1 },
+        { tagId: winter, count: 1 },
+      ],
     });
   });
 
@@ -202,8 +213,15 @@ describe("画像一覧の枚数", () => {
       any: 0,
       all: 0,
       byStatus: [],
+      byTag: [],
     });
     const { coast, winter } = await seedLibrary(server);
+
+    const byTag = [
+      { tagId: coast, count: 3 },
+      { tagId: winter, count: 2 },
+    ];
+
     expect(
       (await images.list({ tags: [coast, winter], limit: 1 })).images,
     ).toHaveLength(1);
@@ -217,6 +235,7 @@ describe("画像一覧の枚数", () => {
         { status: "processing", count: 1 },
         { status: "failed", count: 2 },
       ],
+      byTag,
     });
     expect(
       await images.counts({ tags: [coast, winter], match: "all" }),
@@ -226,6 +245,7 @@ describe("画像一覧の枚数", () => {
       any: 4,
       all: 1,
       byStatus: [{ status: "published", count: 1 }],
+      byTag,
     });
     expect(await images.counts({ tags: "untagged" })).toEqual({
       total: 5,
@@ -233,6 +253,7 @@ describe("画像一覧の枚数", () => {
       any: 1,
       all: 1,
       byStatus: [{ status: "unpublished", count: 1 }],
+      byTag,
     });
   });
 });

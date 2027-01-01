@@ -206,7 +206,7 @@ describe("PR の追加行数", () => {
     { head: "hotfix/20261129", base: "main", status: 0 },
     { head: "claude/child", base: "develop", status: 1 },
   ])(
-    "$head を $base に入れる上限を超える PR は、終了コード $status を返すこと",
+    "$head から $base への PR で、追加行数が上限を超えると、終了コード $status を返すこと",
     ({ head, base, status }) => {
       const { root, base: branchPoint } = makePullRequest(
         `size-${head.replace("/", "-")}-into-${base}`,
@@ -261,7 +261,7 @@ describe("PR の追加行数", () => {
       status: 1,
     },
   ])(
-    "CI では、$repository の $head を $base に入れる上限を超える PR に、終了コード $status を返すこと",
+    "CI では、$repository の $head から $base への PR で、追加行数が上限を超えると、終了コード $status を返すこと",
     ({ repository, head, base, status }) => {
       const { root, base: branchPoint } = makePullRequest(
         `size-ci-${repository}-${head}-into-${base}`.replaceAll("/", "-"),
@@ -294,7 +294,7 @@ describe("PR の追加行数", () => {
 
   test.each([
     {
-      label: "製品のコードでないもの",
+      label: "製品コードでないもの",
       paths: [
         "apps/server/src/images/__tests__/upload.test.ts",
         "apps/storybook/src/ui/primitives/button.stories.tsx",
@@ -314,7 +314,7 @@ describe("PR の追加行数", () => {
       added: 610,
     },
   ])(
-    "$label に300行ずつ、製品のコードに10行を足した PR の追加を、$added 行と数えること",
+    "$label に300行ずつ、製品コードに10行を足した PR の追加を、$added 行と数えること",
     ({ label, paths, added }) => {
       const { root, base } = makePullRequest(`size-path-${label}`, {
         base: [],

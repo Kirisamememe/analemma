@@ -11,11 +11,11 @@ export type DropboxSession = {
   readonly api: DropboxApi;
   /** 切れる前に作り直した access token(接続が切れたら undefined)。 */
   readonly accessToken: () => Promise<string | undefined>;
-  /** API が token を断ったときに、認可が取り消されていれば接続の行を消す。 */
+  /** API が token を断ったときに、認可が取り消されていれば接続の行を削除する。 */
   readonly confirmLost: (signal?: AbortSignal) => Promise<void>;
 };
 
-/** 接続を開けた結果。 */
+/** 接続を開こうとした結果。 */
 export type OpenedDropboxSession =
   | {
       /** どの結果か。 */
@@ -32,7 +32,7 @@ export type OpenedDropboxSession =
       readonly _tag: "NotConnected";
     }
   | {
-      /** refresh token が使えなくなったので、接続の行を消した。 */
+      /** refresh token が使えなくなったので、接続の行を削除した。 */
       readonly _tag: "ConnectionLost";
     };
 

@@ -39,7 +39,7 @@ const setUp = () => {
   return { indexedDB, notes };
 };
 
-describe("ブラウザの中の表", () => {
+describe("IndexedDB のテーブル", () => {
   test("書いた値と日時を、そのまま読める", async () => {
     const { notes } = setUp();
 
@@ -137,7 +137,7 @@ describe("ブラウザの中の表", () => {
   test("読めない値が入っていたら、無いものとして書き換える", async () => {
     const { indexedDB, notes } = setUp();
 
-    expect(await notes.load("a")).toEqual({ _tag: "Missing" }); // 先に DB を開き、表を作る
+    expect(await notes.load("a")).toEqual({ _tag: "Missing" }); // 先に DB を開き、テーブルを作る
     await putRaw(indexedDB, { key: "a", savedAt: "x", value: { text: 1 } });
 
     expect(

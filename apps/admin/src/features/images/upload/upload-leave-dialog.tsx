@@ -5,7 +5,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog/ui/confirm-dialog";
 import { useTranslate } from "@/i18n/use-translate";
 
 type Props = {
-  /** 確かめの状態と、残る・続ける操作。 */
+  /** 確認の状態と、残る・続ける操作。 */
   leaving: LeaveConfirmation;
   /** 「完了」で破棄する、追加できなかった画像の枚数。 */
   discarded?: number | undefined;

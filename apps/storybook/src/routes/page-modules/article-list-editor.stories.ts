@@ -75,7 +75,7 @@ type Opened = {
   readonly articles?: readonly FakeArticleSeed[];
   /** 固定しておくタグの ID。 */
   readonly pinned?: readonly string[];
-  /** 記事の項目を任意にするか。 */
+  /** 記事のフィールドを任意にするか。 */
   readonly optional?: boolean;
   /** 差し替える応答。 */
   readonly routes?: FakeRoutes;
@@ -86,7 +86,7 @@ const isPublishedWith =
   ({ status, tags = [] }: FakeArticleSeed): boolean =>
     status === "published" && tags.some(({ id }) => id === tagId);
 
-/** 記事の見本を、公開サイトが受け取る記事の概要にする。 */
+/** 記事の見本を、公開サイトが受け取る記事の要約にする。 */
 const toPublishedSummary = (
   { title, datetime, cover: photo }: FakeArticleSeed,
   index: number,

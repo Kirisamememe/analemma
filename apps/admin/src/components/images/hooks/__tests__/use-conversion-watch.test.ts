@@ -93,7 +93,7 @@ test("いちばん先に受け取った変換中の画像だけを取り直し�
   expect(gets()).toHaveLength(settled);
 });
 
-test("最初の取得に失敗しても取り直し続け、通信が戻ったら変換の結果を一覧に当てる", async () => {
+test("最初の取得に失敗しても取り直し続け、通信が戻ったら変換の結果を一覧に反映する", async () => {
   const { server, app, pages, gets, listed } = await setUp([
     { title: "新", status: "processing" },
   ]);

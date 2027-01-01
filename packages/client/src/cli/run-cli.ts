@@ -88,7 +88,9 @@ export const runCli = async (io: CliIo): Promise<number> => {
   const read = readKindDefinitions(await io.loadModule(args.file));
 
   if (read._tag === "Unreadable") {
-    io.writeError(`種類の定義を読めない。\n${read.problem}`);
+    io.writeError(
+      `種類の定義を読めないため、送信しませんでした。\n${read.problem}`,
+    );
 
     return EXIT_REJECTED;
   }

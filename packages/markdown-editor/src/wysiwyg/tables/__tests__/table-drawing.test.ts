@@ -10,7 +10,7 @@ import {
   splitTable,
 } from "../table-drawing";
 
-/** 公開サイトと同じ解析器の構文木のうち、表の見比べに使うもの。 */
+/** 公開サイトと同じ解析器の構文木のうち、表の比較に使うもの。 */
 type Published = {
   /** ノードの名前。 */
   readonly type: string;
@@ -77,7 +77,7 @@ const outlineOf = (
 
 const ROWS = ["| a | 1 |", "| b | 2 |", "| c | 3 |"];
 
-describe("表を描く材料", () => {
+describe("表の描画に使うデータ", () => {
   test("見出しの行と、中身の行の、セルの中身を、記号を除いて読むこと", () => {
     expect(
       drawnTable(
@@ -93,7 +93,7 @@ describe("表を描く材料", () => {
     });
   });
 
-  test("両端の `|` を書いていない表も、同じに読むこと", () => {
+  test("両端の `|` を書いていない表も、同じように読むこと", () => {
     expect(drawnTable("a | b\n--- | ---\n1 | 2")).toEqual({
       aligns: ["none", "none"],
       rows: [
@@ -145,9 +145,12 @@ describe("表を描く材料", () => {
     "| a | b |\n| - | - |\n| \u3000内訳\u3000 | 100 |\n\u3000 | x",
     "| a | b |\n| - | - |\n|  | x |\n| y |   |",
     "|a|b|\n|-|-|\n|\t1 \t|2|",
-  ])("公開サイトと同じ解析器と、同じセルと寄せ方に読むこと(%j)", (source) => {
-    expect(drawnTable(source)).toEqual(publishedTable(source));
-  });
+  ])(
+    "読み取ったセルの中身と列の寄せ方が、公開サイトと同じ解析器の結果と一致すること(%j)",
+    (source) => {
+      expect(drawnTable(source)).toEqual(publishedTable(source));
+    },
+  );
 
   test("中身の行が無い表は、見出しの行だけを読むこと", () => {
     expect(drawnTable("| a |\n| - |")).toEqual({
@@ -193,7 +196,7 @@ describe("描いた表の、中身の行の入れ替え", () => {
     ).toEqual({ start: 1, removed: 0, lines: ["| x | 0 |"] });
   });
 
-  test("途中の行を消したら、その行だけを除くこと", () => {
+  test("途中の行を削除したら、その行だけを除くこと", () => {
     expect(outlineOf(ROWS, ["| a | 1 |", "| c | 3 |"])).toEqual({
       start: 1,
       removed: 1,
@@ -201,7 +204,7 @@ describe("描いた表の、中身の行の入れ替え", () => {
     });
   });
 
-  test("同じ行が続く所で行を消しても、残す行を、前と後ろで二重に数えないこと", () => {
+  test("同じ行が続く所で行を削除しても、残す行を、前と後ろで二重に数えないこと", () => {
     expect(outlineOf(["| a | 1 |", "| a | 1 |"], ["| a | 1 |"])).toEqual({
       start: 1,
       removed: 1,
@@ -218,7 +221,7 @@ describe("描いた表の、中身の行の入れ替え", () => {
     expect(patchOf(rows, ["| 新 | y |", ...rows])?.rows.length).toBe(1);
   });
 
-  test("入れる行に、描く材料として、その行のセルの中身を持たせること", () => {
+  test("入れる行に、描画に使うデータとして、その行のセルの中身を持たせること", () => {
     const [row] =
       patchOf(ROWS, ["| a | **太字** |", ...ROWS.slice(1)])?.rows ?? [];
 

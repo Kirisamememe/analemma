@@ -8,7 +8,7 @@ type TagChange = {
   readonly assigned: boolean;
 };
 
-/** 記事に付いているタグに、1件の付け外しを当てる。 */
+/** 記事に付いているタグに、1件の付け外しを反映する。 */
 export const changeAttachedTags = (
   tags: readonly AttachedTag[],
   { tag, assigned }: TagChange,

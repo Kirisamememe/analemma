@@ -1,5 +1,6 @@
 import { type ReactNode, useRef } from "react";
 
+import type { TagMaterial } from "@analemma/contract";
 import { HStack } from "@analemma/ui/layout";
 import { Button } from "@analemma/ui/primitives/button";
 import { Icon } from "@analemma/ui/primitives/graphics";
@@ -9,17 +10,16 @@ import { RemovableTag } from "./removable-tag";
 import { TagPicker } from "./tag-picker";
 import { TagPopoverBody } from "./ui/tag-popover-body";
 
-import { useAppContext } from "@/api/app-context";
-import { useApiQuery } from "@/api/server-state/server-state";
 import { QueryContent } from "@/components/query-content";
 import { RefreshFailureNotice } from "@/components/states/refresh-failure-notice";
+import { useTags } from "@/components/tags/hooks/use-tags";
 import { useTranslate } from "@/i18n/use-translate";
-import { type AttachedTag, loadTags, tagsQueryKey } from "@/queries/tags-query";
-
-const QUERY_KEYS = [tagsQueryKey()];
+import { type AttachedTag, tagsKey } from "@/queries/tags-query";
 
 /** タグを付け外しする欄に渡す値。 */
 type Props = {
+  /** タグを付ける素材(候補を、この素材でよく使う順に出す)。 */
+  material: TagMaterial;
   /** 付いているタグ。 */
   selected: readonly AttachedTag[];
   /** 付け外しを止めるか。 */
@@ -42,6 +42,7 @@ type Props = {
 
 /** タグを付ける入口と、付けたタグを server が返す順に並べる。 */
 export const TagEditor = ({
+  material,
   selected,
   isReadOnly,
   isPending,
@@ -54,12 +55,9 @@ export const TagEditor = ({
 }: Props): ReactNode => {
   const t = useTranslate();
   const add = useRef<HTMLButtonElement>(null);
-  const { api } = useAppContext();
 
-  const query = useApiQuery({
-    key: tagsQueryKey(),
-    load: () => loadTags(api),
-  });
+  const key = tagsKey(material);
+  const query = useTags(material);
 
   const catalog = query._tag === "Loaded" ? query.data.tags : [];
   const ids = new Set(selected.map((tag) => tag.id));
@@ -99,7 +97,7 @@ export const TagEditor = ({
         width="md"
       >
         <TagPopoverBody label={title}>
-          <RefreshFailureNotice keys={QUERY_KEYS} />
+          <RefreshFailureNotice keys={[key]} />
           <QueryContent
             query={query}
             loading="list"

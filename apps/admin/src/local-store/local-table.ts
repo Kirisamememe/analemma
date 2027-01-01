@@ -1,7 +1,7 @@
 import type { Table } from "dexie";
 import { z } from "zod";
 
-/** 表に書いた結果。 */
+/** テーブルに書いた結果。 */
 export type LocalWrite =
   | {
       /** 書けた結果。 */
@@ -18,7 +18,7 @@ export type LocalWrite =
       readonly _tag: "Failed";
     };
 
-/** 表から読んだ結果。 */
+/** テーブルから読んだ結果。 */
 export type LocalRead<Value> =
   | {
       /** 見つかった結果。 */
@@ -37,13 +37,13 @@ export type LocalRead<Value> =
       readonly _tag: "Failed";
     };
 
-/** 表から消した結果。 */
+/** テーブルから消した結果。 */
 export type LocalRemoval = {
   /** 消せたか(はじめから無いキーも消せたとする)、消せなかったか。 */
   readonly _tag: "Removed" | "Failed";
 };
 
-/** 表に書く値と、書き手が最後に見た値。 */
+/** テーブルに書く値と、書き手が最後に見た値。 */
 export type LocalSave<Value> = {
   /** 書く値。 */
   readonly value: Value;
@@ -51,15 +51,15 @@ export type LocalSave<Value> = {
   readonly seen: string | null;
 };
 
-/** キーごとに1つの値を読み書きする表。 */
+/** キーごとに1つの値を読み書きするテーブル。 */
 export type LocalTable<Value> = {
-  /** 表の値が、書き手が最後に見た値のままなら置き換えて書く。 */
+  /** テーブルの値が、書き手が最後に見た値のままなら置き換えて書く。 */
   readonly save: (key: string, save: LocalSave<Value>) => Promise<LocalWrite>;
   /** キーの値を読む。 */
   readonly load: (key: string) => Promise<LocalRead<Value>>;
   /** キーの値を消す。 */
   readonly remove: (key: string) => Promise<LocalRemoval>;
-  /** 表の値が、書き手が最後に見た値のままなら消す。 */
+  /** テーブルの値が、書き手が最後に見た値のままなら消す。 */
   readonly removeSeen: (
     key: string,
     seen: string | null,
@@ -85,7 +85,7 @@ const savedAfter = (current: LocalRead<unknown>): string => {
   return new Date(previous >= now ? previous + 1 : now).toISOString(); // 同じ日時では、前の値を見たタブを断れない
 };
 
-/** Dexie の表を、形を確かめて値を読み書きする表で包む。 */
+/** Dexie のテーブルを、形を確かめて値を読み書きする `LocalTable` にする。 */
 export const localTable = <Schema extends z.ZodType>(
   table: Table<unknown, string>,
   schema: Schema,

@@ -28,7 +28,7 @@ export type SessionLock = {
   readonly adminUserId: number;
 };
 
-/** トランザクションの終わりまでセッションの行を消させず、まだあるかを返す。 */
+/** トランザクションの終わりまでセッションの行を削除させず、まだあるかを返す。 */
 export const lockSession = async (
   db: DatabaseExecutor,
   { adminUserId, id }: SessionLock,
@@ -42,11 +42,11 @@ export const lockSession = async (
   return rows.length > 0;
 };
 
-/** 消す切れたセッションと、届いた日時。 */
+/** 削除する期限切れのセッションと、リクエストを受けた日時。 */
 export type ExpiredSession = {
   /** セッションの ID。 */
   readonly id: string;
-  /** 届いた日時。 */
+  /** リクエストを受けた日時。 */
   readonly now: Date;
 };
 
@@ -57,7 +57,7 @@ export const matchExpiredSessions = (now: Date): SQL | undefined =>
     lte(session.createdAt, new Date(now.getTime() - SESSION_ABSOLUTE_LIMIT_MS)),
   );
 
-/** セッションの行を、その日時にまだ切れているときだけ消す。 */
+/** セッションの行を、その日時にまだ切れているときだけ削除する。 */
 export const deleteExpiredSession = async (
   db: DatabaseExecutor,
   { id, now }: ExpiredSession,
@@ -82,7 +82,7 @@ export type NewSession = {
   readonly now: Date;
 };
 
-/** 切れたセッションと古いセッションを消してから、新しいセッションの行を作る。 */
+/** 切れたセッションと古いセッションを削除してから、新しいセッションの行を作る。 */
 export const insertSession = async (
   db: DatabaseExecutor,
   { adminUserId, id, now, secretHash }: NewSession,
@@ -132,7 +132,7 @@ export const refreshSession = async (
     .where(and(eq(session.id, id), lt(session.lastUsedAt, now)));
 };
 
-/** セッションの行を消す。 */
+/** セッションの行を削除する。 */
 export const deleteSession = async (
   db: DatabaseExecutor,
   id: string,

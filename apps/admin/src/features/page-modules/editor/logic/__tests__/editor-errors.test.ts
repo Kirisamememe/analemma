@@ -9,7 +9,7 @@ import {
 const t = (key: string, values?: object) =>
   values === undefined ? key : `${key}(${Object.values(values).join(",")})`;
 
-test("同じ項目の issue をまとめ、結べない issue を Toast の文にする", () => {
+test("同じフィールドの issue をまとめ、結べない issue を Toast の文にする", () => {
   const issue = {
     code: "invalid_format",
     path: ["hero", "name"],
@@ -30,7 +30,7 @@ test("同じ項目の issue をまとめ、結べない issue を Toast の文�
   );
 
   expect(errors.fields["content.hero/name"]).toBe(
-    "pageModuleEditor.issue.format pageModuleEditor.issue.large",
+    "pageModuleEditor.issue.format。pageModuleEditor.issue.large。",
   );
   expect(errors.fields["content.hero"]).toBe("pageModuleEditor.issue.format");
   expect(errors.message).toBe(
@@ -70,7 +70,7 @@ test.each<[Parameters<typeof refusedSaveErrors>[0], RefusedSave]>([
     },
   ],
 ])(
-  "断られた保存の %o を、欄の知らせと失敗の Toast の文にする",
+  "server が断った保存の結果 %o を、入力欄のエラーメッセージと失敗の Toast の文にする",
   (result, errors) => {
     expect(refusedSaveErrors(result, t)).toEqual(errors);
   },

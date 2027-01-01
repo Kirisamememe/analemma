@@ -269,10 +269,10 @@ const enteredQuote = (
 };
 
 // ----------------------------------------------------------------------------
-// 命令とキー
+// コマンドとキー
 // ----------------------------------------------------------------------------
 
-/** Enter で、箇条書きの次の項目を始めるか、引用を続け、中身が無ければ終える命令。 */
+/** Enter で、箇条書きの次の項目を始めるか、引用を続け、中身が無ければ終えるコマンド。 */
 export const continueMark: StateCommand = ({ dispatch, state }) => {
   const marked = markedAt(state, state.selection.main.from);
 
@@ -295,7 +295,7 @@ export const continueMark: StateCommand = ({ dispatch, state }) => {
   return entered !== undefined;
 };
 
-/** Backspace で、カーソルが中身の始まりにあるときに、箇条書きか引用の記号をまとめて消す命令。 */
+/** Backspace で、カーソルが中身の始まりにあるときに、箇条書きか引用の記号をまとめて消すコマンド。 */
 export const deleteMark: StateCommand = ({ dispatch, state }) => {
   const { empty, from } = state.selection.main;
   const marked = markedAt(state, from);

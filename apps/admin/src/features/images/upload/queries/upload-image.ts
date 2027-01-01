@@ -7,7 +7,7 @@ import { callApi } from "@/api/call-api";
 type UploadRequest = {
   /** 送るファイル。 */
   file: File;
-  /** このファイルの転送率を受け取る関数。 */
+  /** このファイルの送信済みの割合を受け取る関数。 */
   onUploadProgress?: UploadProgressCallback;
 };
 

@@ -94,7 +94,7 @@ test("変えたフィールドだけの前後を見せ、保存を選ぶまで�
   expect(updates()).toBe(0);
 
   await confirmSave();
-  await screen.findByText("ページモジュールを更新しました。");
+  await screen.findByText("ページモジュールを更新しました");
   await waitFor(() => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
@@ -157,7 +157,7 @@ test.each([
   },
 );
 
-test("server が断ったら、Dialog を閉じて、誤りの欄に focus を移す", async () => {
+test("server が断ったら、Dialog を閉じて、エラーのある欄に focus を移す", async () => {
   const { server } = await setup();
 
   server.replyNext("admin/pageModules/update", () => ({ error: "SLUG_TAKEN" }));
@@ -175,7 +175,7 @@ test("server が断ったら、Dialog を閉じて、誤りの欄に focus を�
   expect(screen.getByDisplayValue("about-2")).toBeDefined();
 });
 
-test("数になる前の入力だけなら、確かめも保存もしない", async () => {
+test("数値として確定していない入力(「-」だけなど)しか無ければ、確認も保存もしない", async () => {
   const { updates } = await setup();
 
   await userEvent.type(input("年"), "-");
@@ -200,6 +200,6 @@ test("新しいページモジュールは、確かめずに作る", async () =>
   );
   await userEvent.type(input("タイトル"), "紹介");
   await press("保存");
-  await screen.findByText("ページモジュールを作成しました。");
+  await screen.findByText("ページモジュールを作成しました");
   expect(server.pageModules()).toHaveLength(1);
 });

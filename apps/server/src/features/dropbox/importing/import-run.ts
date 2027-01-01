@@ -19,7 +19,7 @@ export type ImportRun = {
   readonly photos: readonly ImportPhoto[];
 };
 
-/** 取り込みを始める権利。 */
+/** 取り込みを同時に1つだけ始めるためのロック。 */
 export type ImportClaim = Disposable & {
   /** 取り込みを始め、写真を1枚ずつ読む処理を流す。 */
   readonly begin: (run: ImportRun, process: () => Promise<void>) => void;
@@ -31,7 +31,7 @@ export type DropboxImports = {
   readonly current: () => ImportRun | undefined;
   /** 取り込みを始める準備をしているか、取り込んでいる途中か。 */
   readonly isBusy: () => boolean;
-  /** 取り込みを始める権利を取る。 */
+  /** 取り込みを始めるためのロックを取る。 */
   readonly claim: () => ImportClaim | undefined;
   /** 手放すまで、取り込みを始めさせない。 */
   readonly pause: () => Disposable;
@@ -92,7 +92,7 @@ export const createDropboxImports = (): DropboxImports => {
   };
 };
 
-/** 写真1枚の、変える状態と画像の ID。 */
+/** 写真1枚の、更新後の状態と画像の ID。 */
 export type PhotoChange = Pick<ImportPhoto, "status" | "imageId">;
 
 /** 写真1枚の状態を変える。 */
@@ -105,7 +105,7 @@ export const withPhotoStatus =
     ),
   });
 
-/** 指した写真と、その後で待っている写真を、取り込めなかったことにする。 */
+/** 指定した写真と、その後ろで待っている写真を、取り込みに失敗した状態にする。 */
 export const failRemaining =
   (from: number) =>
   (run: ImportRun): ImportRun => ({
@@ -117,7 +117,7 @@ export const failRemaining =
     ),
   });
 
-/** 取り込みを終えたことにする。 */
+/** 取り込みを完了の状態にする。 */
 export const finishRun =
   (now: Date) =>
   (run: ImportRun): ImportRun => ({ ...run, finishedAt: now });

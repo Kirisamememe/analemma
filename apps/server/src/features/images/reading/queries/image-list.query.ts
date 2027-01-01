@@ -4,7 +4,6 @@ import {
   and,
   asc,
   desc,
-  eq,
   gt,
   inArray,
   lt,
@@ -15,7 +14,10 @@ import { type ContractInputs, readImageCursor } from "@analemma/contract";
 
 import { image } from "@/db/schema/image";
 import { imageTagAssignment } from "@/db/schema/image-tags";
-import type { ImageRow } from "@/features/images/queries/images.query";
+import {
+  type ImageRow,
+  matchPublished,
+} from "@/features/images/queries/images.query";
 import { matchTagFilter } from "@/features/tags/queries/match-tag-filter.query";
 import type { DatabaseExecutor } from "@/platform/database";
 
@@ -38,7 +40,7 @@ type PageRange = ListInput & {
 type Anchor = {
   /** 並びの基準になる画像の ID。 */
   readonly id: string | SQLWrapper;
-  /** 並びの基準になる画像の撮影日時(時差を含まない現地の日時)。 */
+  /** 並びの基準になる画像の撮影日時(UTC オフセットを含まない現地の日時)。 */
   readonly takenAt: string | null | SQLWrapper;
 };
 
@@ -55,11 +57,11 @@ export const matchImageTags = (
     ownerId: image.id,
   });
 
-/** 読むか数える範囲に入る画像を選ぶ SQL の条件。 */
+/** 一覧で読むか、枚数を数える対象になる画像を選ぶ SQL の条件。 */
 export const matchImageScope = ({
   publishedOnly = false,
 }: Pick<ListInput, "publishedOnly">): SQL | undefined =>
-  publishedOnly ? eq(image.status, "published") : undefined;
+  publishedOnly ? matchPublished() : undefined;
 
 /** 一覧の範囲と状態の条件に合う画像を選ぶ SQL の条件。 */
 export const matchImageStatuses = ({

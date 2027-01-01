@@ -18,7 +18,7 @@ const setUp = (count = 3) => {
 };
 
 describe("createImageRoutes", () => {
-  test("一覧は渡した順(新しく足した順)に返し、省いた alt・撮影日時・ISO 感度は null にする", async () => {
+  test("一覧は渡した順(新しく追加した順)に返し、省いた alt・撮影日時・ISO 感度は null にする", async () => {
     const { api } = setUp();
     const { images, nextCursor } = await api.admin.images.list({});
 
@@ -82,7 +82,7 @@ describe("createImageRoutes", () => {
     expect(last.nextCursor).toBeNull();
   });
 
-  test("前後は、新しく足した順で一つ新しい画像と一つ古い画像を返す", async () => {
+  test("前後は、新しく追加した順で一つ新しい画像と一つ古い画像を返す", async () => {
     const { api, server } = setUp();
     const [first, second, third] = server.images();
 

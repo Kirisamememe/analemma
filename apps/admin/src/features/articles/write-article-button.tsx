@@ -7,11 +7,11 @@ import { useTranslate } from "@/i18n/use-translate";
 
 /** 記事を書くボタンに渡す値。 */
 type Props = {
-  /** 作った下書きの編集の画面を開く。 */
+  /** 作った下書きの編集画面を開く。 */
   onCreated: (id: string) => void;
 };
 
-/** 新規の下書きを作り、作れたら編集の画面を開くボタン。 */
+/** 新規の下書きを作り、作れたら編集画面を開くボタン。 */
 export const WriteArticleButton = ({ onCreated }: Props): ReactNode => {
   const t = useTranslate();
   const button = useRef<HTMLButtonElement>(null); // 画面を離れると null になる

@@ -22,7 +22,7 @@ export type CheckboxProps = {
   defaultSelected?: boolean | undefined;
   /** 呼び出し元で管理するチェックの状態。 */
   isSelected?: boolean | undefined;
-  /** 入力が要ることを示す文言。 */
+  /** 必須であることを示す文言。 */
   requiredLabel?: string | undefined;
   /** 値を変えたことを示す文言。 */
   changedLabel?: string | undefined;
@@ -36,13 +36,13 @@ export type CheckboxProps = {
   onChange?: ((value: boolean) => void) | undefined;
   /** focus が外れたときに呼ぶ関数。 */
   onBlur?: (() => void) | undefined;
-  /** 呼び出し元から渡す誤りの知らせ。 */
+  /** 呼び出し元から渡すエラーメッセージ。 */
   errorMessage?: string | undefined;
   /** 外から足すクラス名。 */
   className?: ClassName | undefined;
 };
 
-/** 補足と誤りの知らせを持つ Checkbox。 */
+/** 補足とエラーメッセージを持つ Checkbox。 */
 export const Checkbox = ({
   name,
   label,

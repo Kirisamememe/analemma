@@ -3,7 +3,7 @@ export const en = {
   // ---------------------------------------------
   // 画像の画面と、ページモジュールの編集
   // ---------------------------------------------
-  "imageViewer.info": "Image information",
+  "imageViewer.info": "Image details",
   "imageViewer.loading": "Loading image…",
   "imageViewer.loadFailed": "Could not load the image",
   "pageModuleEditor.new": "New page module",
@@ -50,21 +50,21 @@ export const en = {
   "pageModuleEditor.collection.remove": "Remove",
   "pageModuleEditor.collection.chooseAgain": "Choose again",
   "pageModuleEditor.collection.description":
-    "Sends published articles with a pinned tag to the public site, newest first",
+    "Sends published articles with a pinned tag to the public site, newest first.",
   "pageModuleEditor.collection.sends":
     "Articles sent to the public site, newest first: {{count}}",
   "pageModuleEditor.collection.rest": "{{count}} more",
   "pageModuleEditor.collection.empty": "No published articles yet",
   "pageModuleEditor.collection.emptyNote":
-    "Articles tagged “{{name}}” appear here once published",
+    "Articles tagged “{{name}}” appear here once published.",
   "pageModuleEditor.collection.tagsFailed": "Could not load pinned tags",
   "pageModuleEditor.collection.tagsFailedNote":
-    "Saving now keeps the list you chose",
+    "Saving now keeps the list you chose.",
   "pageModuleEditor.collection.articlesFailedNote":
-    "Your chosen list is unchanged. The public site still receives it",
+    "Your chosen list is unchanged. The public site still receives it.",
   "pageModuleEditor.collection.noPinnedTags": "No pinned tags yet",
   "pageModuleEditor.collection.noPinnedTagsNote":
-    "Pin a tag to choose its article list here",
+    "Pin a tag to choose its article list here.",
   "pageModuleEditor.collection.unpinned":
     "“{{name}}” is no longer pinned. No articles are sent until you choose again.",
   "pageModuleEditor.collection.missingName": "Deleted tag",
@@ -78,8 +78,8 @@ export const en = {
     "Enter a title of 1–200 characters without line breaks.",
   "pageModuleEditor.slugTaken": "Another page module already uses this slug.",
   "pageModuleEditor.save": "Save",
-  "pageModuleEditor.saved": "Page module updated.",
-  "pageModuleEditor.created": "Page module created.",
+  "pageModuleEditor.saved": "The page module was updated.",
+  "pageModuleEditor.created": "The page module was created.",
   "pageModuleEditor.saveFailed":
     "Could not save the page module. Please try again.",
   "pageModuleEditor.invalidContent":
@@ -111,7 +111,7 @@ export const en = {
   "pageModuleEditor.unboundIssue": "{{path}}: {{message}}",
   "pageModuleEditor.newDescription":
     "Choose a kind, then enter the slug, title, and content.",
-  "pageModuleEditor.info": "Page module information",
+  "pageModuleEditor.info": "Page module details",
   "pageModuleEditor.kind": "Kind:",
   "pageModuleEditor.kindUpdatedAt": "Definition updated",
   "pageModuleEditor.publishedAt": "Published",
@@ -135,9 +135,9 @@ export const en = {
   "pageModuleEditor.resetTitle": "Reset “{{field}}”?",
   "pageModuleEditor.resetDescription":
     "This restores the saved content. Your changes to this field will be lost.",
-  "pageModuleEditor.review.title": "Save {{count}} changes?",
+  "pageModuleEditor.review.title": "Save your changes ({{count}})?",
   "pageModuleEditor.review.published":
-    "This page module is published. Saving also changes the content sent to your site.",
+    "This page module is published. Saving also changes the content sent to the public site.",
   "pageModuleEditor.review.empty": "Empty",
   "pageModuleEditor.review.on": "On",
   "pageModuleEditor.review.off": "Off",
@@ -201,7 +201,7 @@ export const en = {
   "login.title": "Sign in to Stilus",
   "login.description": "Use a passkey you registered for this admin panel.",
   "login.submit": "Sign in with a passkey",
-  "login.expired": "It took too long. Please sign in again.",
+  "login.expired": "The request timed out. Please sign in again.",
   "login.unknownPasskey":
     "This passkey is not registered. It may have been deleted.",
   "login.rejected": "The passkey could not be verified.",
@@ -210,13 +210,13 @@ export const en = {
   "enroll.description": "Create a passkey to sign in to this admin panel.",
   "enroll.name": "Passkey name",
   "enroll.guide.name":
-    "A name to tell your passkeys apart, such as the device.",
+    "A name to tell your passkeys apart, such as the device name.",
   "enroll.submit": "Register the passkey",
   "enroll.missingToken":
     "This registration URL is incomplete. Issue a new one with the server command.",
   "enroll.invalid":
     "This registration URL can no longer be used. It may have expired or been used. Issue a new one with the server command.",
-  "enroll.expired": "It took too long. Please register again.",
+  "enroll.expired": "The request timed out. Please register again.",
   "enroll.alreadyRegistered":
     "This authenticator already has a passkey for this admin panel. Sign in with it.",
   "enroll.rejected": "The passkey could not be registered.",
@@ -239,30 +239,32 @@ export const en = {
   "tagManager.regularTitle": "Tags",
   "tagManager.pin": "Pin",
   "tagManager.unpin": "Unpin",
-  "tagManager.pinTag": "Pin {{name}}",
-  "tagManager.unpinTag": "Unpin {{name}}",
+  "tagManager.pinTag": "Pin “{{name}}”",
+  "tagManager.unpinTag": "Unpin “{{name}}”",
   "tagManager.pinning": "Pinning",
   "tagManager.unpinning": "Unpinning",
-  "tagManager.pinned": "Pinned “{{name}}”.",
-  "tagManager.unpinned": "Unpinned “{{name}}”.",
+  "tagManager.pinned": "“{{name}}” was pinned.",
+  "tagManager.unpinned": "“{{name}}” was unpinned.",
   "tagManager.unpinBlockedTitle": "Cannot unpin “{{name}}”",
   "tagManager.unpinBlockedDescription":
-    "This tag is used as a collection filter in a page module. Remove it from the page module first.",
+    "This tag is used for an article list in a page module. Replace or remove that list in the page module first.",
   "tagManager.unpinBlockedClose": "Got it",
   "tagManager.usageImages": "Images {{count}}",
+  "tagManager.usageArticles": "Articles {{count}}",
+  "tagManager.usagePageModules": "Page modules {{count}}",
   "tagManager.unusedLabel": "Unused",
   "tagManager.usageSeparator": " · ",
   "tagManager.add": "Add tag",
-  "tagManager.added": "Added “{{name}}”.",
+  "tagManager.added": "“{{name}}” was added.",
   "tagManager.name": "Tag name",
   "tagManager.namePlaceholder": "Example: Travel",
   "tagManager.rename": "Rename tag",
   "tagManager.renamed": "Renamed to “{{name}}”.",
-  "tagManager.renameTag": "Rename {{name}}",
-  "tagManager.deleteTag": "Delete {{name}}",
+  "tagManager.renameTag": "Rename “{{name}}”",
+  "tagManager.deleteTag": "Delete “{{name}}”",
   "tagManager.deleteTitle": "Delete “{{name}}”?",
-  "tagManager.deleted": "Deleted “{{name}}”.",
-  "tagManager.unused": "No images use this tag.",
+  "tagManager.deleted": "“{{name}}” was deleted.",
+  "tagManager.unused": "This tag is not used anywhere.",
   "tagManager.confirmDelete": "Delete",
   "tagManager.duplicate": "A tag with this name already exists.",
   "tagManager.invalidName":
@@ -272,7 +274,7 @@ export const en = {
     "This tag is used by an image, an article, or a page module and cannot be deleted.",
   "tagManager.editFailed": "Could not save the tag change. Please try again.",
   "tagManager.pinFailed":
-    "Could not update the tag's pinned state. Please try again.",
+    "Could not update the tag’s pinned state. Please try again.",
   "tagManager.orderMismatch":
     "Pinned tags changed elsewhere. Loaded the latest list.",
   "tagManager.reorderFailed":
@@ -283,7 +285,7 @@ export const en = {
   "passkeys.title": "Passkeys",
   "passkeys.add": "Add a passkey",
   "passkeys.addDescription":
-    "You will first confirm with a current passkey, then create the new one.",
+    "You will first verify your identity with an existing passkey, then create the new one.",
   "passkeys.dates": "Registered {{created}} · Last used {{lastUsed}}",
   "passkeys.synced": "Synced",
   "passkeys.rename": "Rename",
@@ -293,16 +295,15 @@ export const en = {
   "passkeys.deletePasskey": "Delete “{{name}}”",
   "passkeys.deleteTitle": "Delete “{{name}}”?",
   "passkeys.deleteDescription":
-    "You will confirm with a current passkey. Other browsers will be signed out.",
+    "You will verify your identity with an existing passkey. Other browsers will be signed out.",
   "passkeys.cancel": "Cancel",
   "passkeys.save": "Save",
   "passkeys.loadFailed": "Could not load passkeys",
   "passkeys.added": "The passkey was added.",
   "passkeys.deleted":
     "The passkey was deleted. Other browsers were signed out.",
-  "passkeys.reauthenticationFailed":
-    "Could not confirm with a current passkey.",
-  "passkeys.expired": "It took too long. Please try again.",
+  "passkeys.reauthenticationFailed": "Could not verify your identity.",
+  "passkeys.expired": "The request timed out. Please try again.",
   "passkeys.alreadyRegistered":
     "This authenticator already has a passkey for this admin panel.",
   "passkeys.rejected": "The passkey could not be registered.",
@@ -320,11 +321,11 @@ export const en = {
   // ---------------------------------------------
   "deployTokens.title": "Deploy tokens",
   "deployTokens.description":
-    "Your site's deploy uses these tokens to send kind definitions. A token is shown only once, right after it is issued.",
+    "These tokens are used to send kind definitions when the public site is deployed. A token is shown only once, right after it is issued.",
   "deployTokens.listTitle": "Issued tokens",
   "deployTokens.issue": "Issue a token",
   "deployTokens.issueDescription":
-    "You will confirm with a current passkey before the token is issued.",
+    "You will verify your identity with an existing passkey before the token is issued.",
   "deployTokens.name": "Token name",
   "deployTokens.guide.name":
     "A name that tells where it is used (such as Production deploy).",
@@ -340,21 +341,21 @@ export const en = {
   "deployTokens.copyFailedLabel": "Could not copy",
   "deployTokens.copied": "The token was copied to the clipboard.",
   "deployTokens.copyFailed":
-    "Could not copy. Select the token and copy it yourself.",
+    "Could not copy. Select the token and copy it manually.",
   "deployTokens.close": "Close",
   "deployTokens.dates": "Issued {{created}} · Last used {{lastUsed}}",
   "deployTokens.datesUnused": "Issued {{created}} · Never used",
   "deployTokens.loadFailed": "Could not load tokens",
   "deployTokens.emptyTitle": "No tokens yet",
-  "deployTokens.emptyDescription": "Issue a token for your site's deploy.",
+  "deployTokens.emptyDescription":
+    "Issue a token to use when deploying the public site.",
   "deployTokens.revoke": "Revoke",
   "deployTokens.revokeToken": "Revoke “{{name}}”",
   "deployTokens.revokeTitle": "Revoke “{{name}}”?",
   "deployTokens.revokeDescription":
     "Deploys that use this token will no longer be able to send kind definitions. This cannot be undone.",
   "deployTokens.revoked": "“{{name}}” was revoked.",
-  "deployTokens.reauthenticationFailed":
-    "Could not confirm with a current passkey.",
+  "deployTokens.reauthenticationFailed": "Could not verify your identity.",
   "deployTokens.notFound": "This token no longer exists.",
   "deployTokens.failed": "Something went wrong. Please try again later.",
   // ---------------------------------------------
@@ -374,15 +375,15 @@ export const en = {
   "pageModules.unpublish": "Unpublish",
   "pageModules.publishTitle": "Publish “{{title}}”?",
   "pageModules.publishDescription":
-    "Your site will be able to get the saved content.",
+    "The saved content will become available to the public site.",
   "pageModules.unpublishTitle": "Unpublish “{{title}}”?",
   "pageModules.unpublishDescription":
-    "Your site will no longer be able to get it.",
+    "The public site will no longer have access to this content.",
   "pageModules.publishDone": "“{{title}}” was published.",
   "pageModules.unpublishDone": "“{{title}}” was unpublished.",
   "pageModules.gone": "“{{title}}” no longer exists. The list was reloaded.",
   "pageModules.publicationFailed":
-    "Could not change whether “{{title}}” is published. Please try again.",
+    "Could not change the publication status of “{{title}}”. Please try again.",
   "pageModules.actions": "Actions for “{{title}}”",
   "pageModules.add": "Add",
   "pageModules.addToKind": "Add {{kind}}",
@@ -414,8 +415,8 @@ export const en = {
   "imageTagEditor.title": "Tags for this image",
   "tagEditor.noChoices": "No tags available",
   "tagEditor.create": "Create and add “{{name}}”",
-  "tagEditor.unselect": "Deselect {{name}}",
-  "imageTagEditor.remove": "Remove {{name}} from this image",
+  "tagEditor.unselect": "Deselect “{{name}}”",
+  "imageTagEditor.remove": "Remove “{{name}}” from this image",
   "tagEditor.loadFailed": "Could not load tags",
   "tagEditor.nameTaken":
     "A tag with this name already exists. Select it from the list.",
@@ -436,7 +437,7 @@ export const en = {
     "Converting: {{count}}. Conversion continues after you close this.",
   "imageUpload.notice.unreadable":
     "Unreadable: {{count}}. Add different files.",
-  "imageUpload.notice.retryable": "Can be sent again: {{count}}.",
+  "imageUpload.notice.retryable": "Can be retried: {{count}}.",
   "imageUpload.notice.rejected": "Unsupported format or size: {{count}}.",
   "imageUpload.notice.allFailed": "All {{total}} failed",
   "imageUpload.notice.sending": "{{added}} of {{total}} uploaded",
@@ -446,7 +447,7 @@ export const en = {
   "imageUpload.uploadingFile": "Uploading {{name}}",
   "imageUpload.dropHere": "Drop images to upload and publish",
   "imageFilter.count": "Images: {{count}}",
-  "imageFilter.order": "Sort images",
+  "imageFilter.order": "Sort by",
   "imageFilter.uploaded": "Date uploaded",
   "imageFilter.taken": "Date taken",
   "imageFilter.countsFailed": "Could not load image counts",
@@ -473,7 +474,7 @@ export const en = {
   "images.title": "Images",
   "images.description":
     "Your image library. Drag and drop images here to upload them.",
-  "images.loading": "Loading images.",
+  "images.loading": "Loading images…",
   "images.loadFailed": "Could not load images",
   "images.moreFailed": "Could not load more images",
   "images.emptyTitle": "No images yet",
@@ -492,7 +493,7 @@ export const en = {
     "This image could not be read. The file is damaged or in an unsupported format. Delete it and add another file.",
   "images.interrupted": "Conversion interrupted",
   "images.interruptedDetail":
-    "A server problem stopped the conversion. Delete it and add the image again.",
+    "A server problem stopped the conversion. Delete the image and add it again.",
   "images.loadMore": "Load more",
   "imageUpload.choose": "Choose images",
   "imageUpload.showImage": "View image",
@@ -503,10 +504,10 @@ export const en = {
   "imageUpload.status.added": "Added",
   "imageUpload.status.converting": "Converting",
   "imageUpload.retryFailed":
-    "Could not delete the failed image, so it was not sent again.",
+    "Could not delete the failed image, so it was not uploaded again.",
   "imageUpload.status.too-large": "Too large",
   "imageUpload.status.unsupported": "Unsupported",
-  "imageUpload.status.failed": "Not sent",
+  "imageUpload.status.failed": "Upload failed",
   "imageUpload.status.interrupted": "Not converted",
   "imageUpload.status.unreadable": "Unreadable",
   "imageUpload.problem": "{{name}}: {{message}}",
@@ -524,7 +525,7 @@ export const en = {
   "imageUpload.discard": "Discard and finish",
   "imageDetail.backToList": "Back to list",
   "imageDetail.untitled": "Untitled image",
-  "imageDetail.loading": "Loading the image.",
+  "imageDetail.loading": "Loading image…",
   "imageDetail.loadingInfo": "Loading image details…",
   "imageDetail.loadingNeighbors": "Checking the previous and next images…",
   "imageDetail.neighborsFailed": "Could not load the previous and next images",
@@ -569,7 +570,7 @@ export const en = {
   "imageDetail.unpublishTitle": "Unpublish “{{title}}”?",
   "imageDetail.unpublishDone": "The image was unpublished.",
   "imageDetail.publicationFailed":
-    "Could not change whether the image is published. Please try again.",
+    "Could not change the publication status of the image. Please try again.",
   "imageDetail.delete": "Delete image",
   "imageDetail.deleteTitle": "Delete “{{title}}”?",
   "imageDetail.deleteDescription":
@@ -598,8 +599,8 @@ export const en = {
   "articles.createFailed": "Could not create the article. Please try again.",
   "articles.published": "Published",
   "articles.order": "Sort by",
-  "articles.writtenOrder": "Written date",
-  "articles.publishedOrder": "Published date",
+  "articles.writtenOrder": "Date written",
+  "articles.publishedOrder": "Date published",
   "articles.loadFailed": "Could not load articles",
   "articles.count": "{{count}}",
   "articles.drafts": "Drafts",
@@ -620,7 +621,7 @@ export const en = {
   "articles.publishDone": "“{{title}}” was published.",
   "articles.unpublishDone": "“{{title}}” was unpublished.",
   "articles.publicationFailed":
-    "Could not change whether “{{title}}” is published. Please try again.",
+    "Could not change the publication status of “{{title}}”. Please try again.",
   "articles.delete": "Delete",
   "articles.deleteTitle": "Delete “{{title}}”?",
   "articles.deleteDescription": "A deleted article cannot be restored.",
@@ -641,14 +642,14 @@ export const en = {
   "articles.preview.fix": "Fix details",
   "articles.preview.publishing": "Publishing",
   "articles.preview.notSaved":
-    "The draft couldn't be saved, so it wasn't published. Please try again.",
+    "The draft could not be saved, so it was not published. Please try again.",
   "articles.preview.label": "Preview",
   "articles.preview.unset": "Not set",
   "articles.preview.noDatetime": "No date set",
-  "articles.preview.coverFailed": "Couldn't load the cover",
+  "articles.preview.coverFailed": "Could not load the cover",
   "articles.preview.footnotes": "Footnotes",
   "articles.preview.footnoteBack": "Back to reference {{footnote}}",
-  "articles.preview.imagesFailed": "Couldn't load the images in the body",
+  "articles.preview.imagesFailed": "Could not load the images in the body",
   "articles.editor.draft": "Draft",
   "articles.editor.source": "Source",
   "articles.editor.showSource": "Show source",
@@ -663,29 +664,29 @@ export const en = {
   "articles.editor.fields.datetime": "Date and time",
   "articles.editor.fields.summary": "Summary",
   "articles.editor.tags.title": "Tags for this article",
-  "articles.editor.tags.remove": "Remove {{name}} from this article",
+  "articles.editor.tags.remove": "Remove “{{name}}” from this article",
   "articles.editor.tags.gone": "The article or tag was not found.",
   "articles.editor.tags.hint": "Tag changes are saved immediately.",
   "articles.editor.guide.slug":
     "Use lowercase letters and digits, with single hyphens between words.",
   "articles.editor.sourceEditor": "Source editor",
   "articles.editor.wysiwygEditor": "WYSIWYG editor",
-  "articles.editor.loadFailed": "Couldn't load the article",
+  "articles.editor.loadFailed": "Could not load the article",
   "articles.editor.gone": "This article no longer exists.",
   "articles.editor.saving": "Saving",
   "articles.editor.savedAt": "Saved {{datetime}}",
   "articles.editor.backedUpAt": "Saved in this browser {{datetime}}",
   "articles.editor.saveFailed":
-    "Couldn't save. It will try again on your next change.",
+    "Could not save. It will try again on your next change.",
   "articles.editor.backupFailed":
-    "Couldn't save in this browser. It will try again on your next change.",
-  "articles.editor.notSaved": "Couldn't save",
-  "articles.editor.notBackedUp": "Couldn't save in this browser",
+    "Could not save in this browser. It will try again on your next change.",
+  "articles.editor.notSaved": "Could not save",
+  "articles.editor.notBackedUp": "Could not save in this browser",
   "articles.editor.update": "Update",
   "articles.editor.updating": "Updating",
-  "articles.editor.updated": "Article updated.",
+  "articles.editor.updated": "The article was updated.",
   "articles.editor.updateFailed":
-    "Couldn't update the article. Please try again.",
+    "Could not update the article. Please try again.",
   "articles.editor.problem.title": "Enter a title.",
   "articles.editor.problem.slug":
     "Enter a slug using lowercase letters, numbers, and hyphens.",
@@ -721,7 +722,7 @@ export const en = {
   "articles.editor.link.cancel": "Cancel",
   "articles.editor.link.urlRequired": "Enter a URL.",
   "articles.bodyImage.missing": "Image not found",
-  "articles.bodyImage.loading": "Loading the image",
+  "articles.bodyImage.loading": "Loading image…",
   "articles.editor.image.title": "Insert image",
   "articles.editor.image.caption": "Caption",
   "articles.editor.image.captionHint":

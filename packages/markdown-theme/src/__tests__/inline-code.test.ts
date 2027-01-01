@@ -9,7 +9,7 @@ test.each([
   ["h4", "calc(var(--markdown-h4-font-size, 1rem) - 0.125rem)"],
   ["small", "calc(var(--markdown-small-font-size, 0.875rem) - 0.0625rem)"],
 ] as const)(
-  "%s の中の行内のコードは、周りの文字の大きさの変数から、見出しでは 2px、表とキャプションでは 1px 小さくすること",
+  "%s の中のインラインコードは、周りの文字の大きさの変数から、見出しでは 2px、表とキャプションでは 1px 小さくすること",
   (place, size) => {
     expect(inlineCodeFontSizes[place]).toBe(size);
   },

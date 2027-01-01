@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Grid } from "@analemma/ui/layout";
 
 type Props = {
-  /** カードの一覧か、読み込み中の骨組みを並べる箱か。 */
+  /** カードの一覧か、読み込み中の skeleton を並べる要素か。 */
   as?: "div" | "ul";
   /** 並べるカード。 */
   children: ReactNode;

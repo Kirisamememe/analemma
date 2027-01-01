@@ -12,7 +12,7 @@ export type StatusCount<Status extends string> = {
   readonly count?: number | undefined;
 };
 
-/** 1件以上あるか、件数が未取得か、チェックしている状態。 */
+/** 件数が1件以上か未取得の状態と、チェックしている状態。 */
 const shownStatuses = <Status extends string>(
   statuses: readonly StatusCount<Status>[],
   selected: readonly Status[],
@@ -34,7 +34,7 @@ export const statusOptions = <Status extends string>(
     isDisabled: count === 0 && !selected.includes(status),
   }));
 
-/** ボタンに並べる条件の出どころ。 */
+/** ボタンに並べる条件を作るための値。 */
 type SummarySource<Status extends string> = {
   /** 状態ごとの件数(画面に出す順)。 */
   statuses: readonly StatusCount<Status>[];

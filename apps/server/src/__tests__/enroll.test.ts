@@ -40,7 +40,7 @@ test("登録用 URL だけを標準出力に1行で書き、その token で登�
     /^https:\/\/analemma\.test\/enroll#[A-Za-z0-9_\-]{22}\.[A-Za-z0-9_\-]{43}\n$/v,
   );
   expect(first.stderr).toContain("1回だけ使える");
-  expect(first.stderr).toContain("登録用 URL を出した");
+  expect(first.stderr).toContain("登録用 URL を発行した");
   expect(first.stderr).not.toContain(tokenOf(first.stdout).split(".")[1]);
   expect(
     await catchErrorCode(

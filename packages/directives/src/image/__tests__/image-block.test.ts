@@ -19,13 +19,13 @@ describe("imageBlock", () => {
     );
   });
 
-  test("釣り合った角括弧(リンクなど)と、すでに escape した角括弧は、そのまま残す", () => {
+  test("対応の取れた角括弧(リンクなど)と、すでに escape した角括弧は、そのまま残す", () => {
     expect(imageBlock(ID, "[港](https://example.com) の朝 \\] と \\[")).toBe(
       `::image[[港](https://example.com) の朝 \\] と \\[]{#${ID}}`,
     );
   });
 
-  test("釣り合わない角括弧は escape し、[ ] を途中で閉じさせない", () => {
+  test("対応する相手の無い角括弧は escape し、[ ] を途中で閉じさせない", () => {
     expect(imageBlock(ID, "a ] b [ c")).toBe(`::image[a \\] b \\[ c]{#${ID}}`);
   });
 
@@ -56,7 +56,7 @@ describe("作った directive の解析", () => {
       expected: '<a href="/harbor">港</a> の朝',
     },
     {
-      label: "釣り合わない角括弧",
+      label: "対応する相手の無い角括弧",
       caption: "a ] b [ c",
       expected: "a ] b [ c",
     },

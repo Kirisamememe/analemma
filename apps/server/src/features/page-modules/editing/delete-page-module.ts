@@ -1,7 +1,7 @@
 import { deletePageModule as deletePageModuleRow } from "@/features/page-modules/editing/queries/delete-page-module.query";
 import { adminProcedures } from "@/procedures";
 
-/** ページモジュールを消す procedure。 */
+/** ページモジュールを削除する procedure。 */
 export const deletePageModule = adminProcedures.pageModules.delete.handler(
   async ({ context, errors, input }) => {
     if (!(await deletePageModuleRow(context.db, input.id))) {
@@ -10,7 +10,7 @@ export const deletePageModule = adminProcedures.pageModules.delete.handler(
 
     context.logger.write({
       level: "info",
-      message: "ページモジュールを消した",
+      message: "ページモジュールを削除した",
       details: { pageModuleId: input.id },
     });
   },

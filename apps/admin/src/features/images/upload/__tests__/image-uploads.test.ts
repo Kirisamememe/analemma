@@ -11,6 +11,7 @@ import { afterEach, expect, test } from "bun:test";
 
 import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
+import { sampleTag } from "@/testing/fake-routes/tags/sample-tag";
 import { renderApp } from "@/testing/render-app";
 
 afterEach(cleanup);
@@ -37,7 +38,7 @@ const dropImages = async (...names: readonly string[]): Promise<void> => {
 
 const uploadsRegion = () => screen.findByRole("dialog", { name: "画像を追加" });
 
-/** 画像を送る procedure の応答を、テストから返させる作り物。 */
+/** 画像を送る procedure の応答を、テストから返させる fake。 */
 const holdUploads = (seeds: Parameters<typeof createImageRoutes>[0] = []) => {
   const server = createImageRoutes(seeds);
   const upload = server.routes["admin/images/upload"];
@@ -68,7 +69,7 @@ const holdUploads = (seeds: Parameters<typeof createImageRoutes>[0] = []) => {
   };
 };
 
-test("待機中の画像を選んでも、送信率は転送中の画像にだけ表示し、終わると取り除く", async () => {
+test("待機中の画像を選んでも、送信済みの割合は転送中の画像にだけ表示し、終わると取り除く", async () => {
   const held = holdUploads();
   const fractions = [0.64, 0.28, 0.13];
   renderApp({
@@ -108,7 +109,7 @@ test("待機中の画像を選んでも、送信率は転送中の画像にだ�
 });
 
 test("送信中に付けたタグを画像ごとに保ち、失敗した画像も送り直して完了すると保存する", async () => {
-  const tag = { id: crypto.randomUUID(), name: "森" };
+  const tag = sampleTag("森");
   const held = holdUploads({ tags: [tag] });
   renderApp({ path: "/images", routes: held.routes });
   await dropImages("woods.jpg", "lake.jpg");
@@ -122,7 +123,7 @@ test("送信中に付けたタグを画像ごとに保ち、失敗した画像�
 
   await user.click(await within(picker).findByRole("button", { name: "森" }));
   await user.keyboard("{Escape}");
-  const capsule = { name: "森をこの画像から外す" };
+  const capsule = { name: "「森」をこの画像から外す" };
   expect(outer.getByRole("button", capsule)).toBeDefined();
   await user.click(outer.getByRole("button", { name: "lake.jpg" }));
   expect(outer.queryByRole("button", capsule)).toBeNull();
@@ -130,7 +131,7 @@ test("送信中に付けたタグを画像ごとに保ち、失敗した画像�
   await held.answer();
   await user.click(outer.getByRole("button", { name: "woods.jpg" }));
   await user.click(
-    await outer.findByRole("button", { name: "woods.jpg を送り直す" }),
+    await outer.findByRole("button", { name: "woods.jpg を再アップロード" }),
   );
   expect(outer.getByRole("button", capsule)).toBeDefined();
   await held.answer();
@@ -142,7 +143,7 @@ test("送信中に付けたタグを画像ごとに保ち、失敗した画像�
   expect(held.server.images().map(({ tags }) => tags)).toEqual([[tag], []]);
 });
 
-test("画像一覧に落とした画像の形式と結果を確かめ、完了すると追加した画像が一覧に残る", async () => {
+test("画像一覧にドロップした画像の形式と結果を確かめ、完了すると追加した画像が一覧に残る", async () => {
   const server = createImageRoutes([{ title: "前からある画像" }]);
   renderApp({ path: "/images", routes: server.routes });
   await dropImages("dusk.jpg", "scan.bmp");
@@ -175,7 +176,7 @@ test("画像一覧に落とした画像の形式と結果を確かめ、完了�
   ).toHaveLength(2);
 });
 
-test("失敗した送信や完了した送信の通知は、送り直した画像や次に追加した画像の転送率に混ざらない", async () => {
+test("失敗した送信や完了した送信の通知は、送り直した画像や次に追加した画像の送信済みの割合に混ざらない", async () => {
   const held = holdUploads();
   const reports: ((fraction: number) => void)[] = [];
   renderApp({
@@ -188,7 +189,7 @@ test("失敗した送信や完了した送信の通知は、送り直した画�
   await dropImages("dusk.jpg");
   await held.answer({ error: "INTERNAL_SERVER_ERROR", defined: false });
   await userEvent.click(
-    await screen.findByRole("button", { name: "dusk.jpg を送り直す" }),
+    await screen.findByRole("button", { name: "dusk.jpg を再アップロード" }),
   );
 
   const retried = await screen.findByRole("progressbar", { name: /dusk.jpg/v });
@@ -221,7 +222,7 @@ test("失敗した送信や完了した送信の通知は、送り直した画�
   await screen.findByRole("link", { name: /画像を見る/v });
 });
 
-test("画像を追加で落としても入力中の画像と説明を保ち、完了するとタイトルと説明を保存する", async () => {
+test("画像を追加でドロップしても入力中の画像と説明を保ち、完了するとタイトルと説明を保存する", async () => {
   const server = createImageRoutes([]);
   renderApp({ path: "/images", routes: server.routes });
   await dropImages("dusk.jpg", "lake.jpg");
@@ -330,7 +331,7 @@ test("受け取られた画像は変換中と出して完了を押せ、変換�
 
   expect(await uploads.findByText("変換中")).toBeDefined();
   expect(
-    uploads.getByText("1枚を変換中。閉じても変換は続きます"),
+    uploads.getByText("1枚を変換しています。閉じても変換は続きます。"),
   ).toBeDefined();
   expect(uploads.getByText("1枚中0枚完了")).toBeDefined();
   expect(uploads.getByRole("button", { name: "完了" })).toHaveProperty(
@@ -346,7 +347,7 @@ test("受け取られた画像は変換中と出して完了を押せ、変換�
   expect(uploads.getByText("1枚アップロード完了")).toBeDefined();
 }, 10_000);
 
-test("server の都合で変換を終えられなかった画像は送り直せ、変換できなかった画像を server に残さない", async () => {
+test("server 側の問題で変換を終えられなかった画像は送り直せ、変換できなかった画像を server に残さない", async () => {
   const server = createImageRoutes([], { status: "processing" });
   renderApp({ path: "/images", routes: server.routes });
   await dropImages("lake.jpg");
@@ -364,7 +365,7 @@ test("server の都合で変換を終えられなかった画像は送り直せ�
   ).toBeDefined();
 
   await userEvent.click(
-    uploads.getByRole("button", { name: "lake.jpg を送り直す" }),
+    uploads.getByRole("button", { name: "lake.jpg を再アップロード" }),
   );
   expect(await uploads.findByText("変換中")).toBeDefined();
   await waitFor(() => {
@@ -377,7 +378,7 @@ test("画像を送っている間に Dialog を閉じて画面を離れようと
   const held = holdUploads();
   renderApp({ path: "/images", routes: held.routes });
   await dropImages("dusk.jpg");
-  expect(await screen.findByText("送信中")).toBeDefined();
+  expect(await screen.findByText("アップロード中")).toBeDefined();
   const upload = await uploadsRegion();
 
   await userEvent.click(within(upload).getByRole("button", { name: "閉じる" }));

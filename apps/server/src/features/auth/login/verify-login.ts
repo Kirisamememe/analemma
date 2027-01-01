@@ -25,7 +25,7 @@ export type VerifiedLogin = {
   readonly signCount: number;
   /** BS:今、同期されているか。 */
   readonly backedUp: boolean;
-  /** `signCount` が、保存した値から戻ったか。 */
+  /** `signCount` が、保存した値から増えていないか(どちらも 0 のときを除く)。 */
   readonly counterWentBack: boolean;
   /** BE が、登録したときと変わったか。 */
   readonly backupEligibilityChanged: boolean;
@@ -34,7 +34,7 @@ export type VerifiedLogin = {
 /** ログインの資格情報を受け付けなかったこと。 */
 export type LoginFailure =
   | {
-      /** 知らない・期限切れ・用途の違う challenge。 */
+      /** 存在しない・期限切れ・用途の違う challenge。 */
       readonly _tag: "ChallengeExpired";
     }
   | {
@@ -54,15 +54,15 @@ export type LoginFailure =
 export type LoginVerification = {
   /** Drizzle で問い合わせる DB。 */
   readonly db: DatabaseExecutor;
-  /** 出した challenge の表。 */
+  /** 発行した challenge を保持する store。 */
   readonly challenges: ChallengeStore;
   /** 管理画面の origin と RP ID。 */
   readonly relyingParty: RelyingParty;
   /** 届いた資格情報。 */
   readonly credential: AuthenticationCredentialInput;
-  /** challenge を出した用途。 */
+  /** challenge を発行した用途。 */
   readonly purpose: ChallengePurpose;
-  /** 届いた日時。 */
+  /** リクエストを受けた日時。 */
   readonly now: Date;
 };
 

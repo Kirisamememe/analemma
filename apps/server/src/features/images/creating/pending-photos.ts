@@ -1,22 +1,22 @@
 import type { FileStorage } from "@/platform/file-storage/open-file-storage";
 
-/** 変換を待つ原本の置き場所と、リクエストの外で進める変換の見張り。 */
+/** 変換を待つ原本の置き場所と、バックグラウンドで進める変換の管理。 */
 export type PendingPhotos = {
   /** 置いてある原本の合計が上限に達しているか。 */
   readonly isFull: () => boolean;
   /** 画像の原本を置く。 */
   readonly put: (imageId: string, bytes: Uint8Array) => Promise<void>;
-  /** 起動の前に置いた原本があるかを確かめ、あれば置いてある量に数える。 */
+  /** 起動前に置いた原本があるかを確かめ、あればその大きさを原本の合計に加える。 */
   readonly restore: (imageId: string) => Promise<boolean>;
   /** 画像の原本を読む。 */
   readonly read: (imageId: string) => Promise<Uint8Array | undefined>;
-  /** 画像の原本を消す。 */
+  /** 画像の原本を削除する。 */
   readonly discard: (imageId: string) => Promise<void>;
-  /** 渡した画像のほかの原本を、置き場所から消す。 */
+  /** 渡した画像のほかの原本を、置き場所から削除する。 */
   readonly sweep: (keep: ReadonlySet<string>) => Promise<void>;
-  /** リクエストの外で進める変換を覚える。 */
+  /** バックグラウンドで進める変換を登録する。 */
   readonly track: (work: Promise<void>) => void;
-  /** 覚えている変換がすべて終わるのを待つ。 */
+  /** 登録した変換がすべて終わるのを待つ。 */
   readonly settle: () => Promise<void>;
   /** 止め始めたか。 */
   readonly isStopping: () => boolean;

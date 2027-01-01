@@ -96,7 +96,7 @@ const readContent = async (server: TestClient) =>
       .public.pageModules.get({ kind: page.kind, slug: page.slug })
   ).content;
 
-test("固定タグが付いた公開している記事の概要だけを、日時の新しい順に返すこと", async () => {
+test("固定タグが付いた公開している記事の要約だけを、日時の新しい順に返すこと", async () => {
   await using server = await createTestClient();
   await prepareTestKinds(server, [home]);
 

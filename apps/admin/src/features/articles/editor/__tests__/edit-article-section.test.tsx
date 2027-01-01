@@ -21,8 +21,8 @@ import * as histories from "../toolbar/history-tool-control";
 import * as sessions from "@/features/articles/hooks/use-article-session";
 import * as layouts from "@/features/articles/ui/editor/article-editor-layout";
 import * as infoPanels from "@/features/articles/ui/editor/article-info-panel";
+import * as toggles from "@/features/articles/ui/editor/header/pane-toggle";
 import * as panes from "@/features/articles/ui/editor/panes/article-editor-panes";
-import * as toggles from "@/features/articles/ui/editor/toolbar/pane-toggle";
 import { findBodyEditor } from "@/testing/body-editor/find-body-editor";
 import { CLOSED_PREVIEW } from "@/testing/closed-preview";
 import type { FakeRoutes } from "@/testing/create-fake-api";
@@ -33,7 +33,7 @@ import { withAppProviders } from "@/testing/hook-wrappers";
 
 afterEach(cleanup);
 
-/** happy-dom が出さない、シートを動かす scroll の終わりを知らせる。 */
+/** happy-dom が発火しない、シートを動かすスクロールの `scrollend` を代わりに発火する。 */
 const endSheetSlide = (sheet: HTMLElement) => {
   fireEvent(sheet, new Event("scrollend", { bubbles: true }));
 };
@@ -47,7 +47,7 @@ const createRoutes = () =>
 
 /** 編集の画面を描く条件。 */
 type SetUpOptions = {
-  /** 作り物の server の route。 */
+  /** fake の server の route。 */
   readonly routes?: FakeRoutes;
   /** 開く記事の ID。 */
   readonly id?: string;
@@ -120,11 +120,19 @@ const setUp = async ({ routes = createRoutes(), id }: SetUpOptions = {}) => {
   return { app };
 };
 
-/** 本文のエディタを置く面(開いていなければ null)。 */
+/** 本文のエディタを置くペイン(開いていなければ null)。 */
 const queryBodyEditor = () =>
+  screen.queryByRole("region", { name: "WYSIWYG エディタ" });
+
+/** 見えているソースエディタのペイン(閉じていれば null)。 */
+const querySourcePane = () =>
   screen.queryByRole("region", { name: "ソースエディタ" });
 
-/** 画面が作った編集の作業で、5秒を待たずに保存する関数を作る。 */
+/** ソースの折り返しの切り替え(出していなければ null)。 */
+const queryWrap = () =>
+  screen.queryByRole("button", { name: "ソースを折り返す" });
+
+/** 画面が作った `ArticleSession` で、5秒を待たずに保存する関数を作る。 */
 const watchSession = () => {
   const hook = spyOn(sessions, "useArticleSession");
 
@@ -133,9 +141,9 @@ const watchSession = () => {
       hook.mockRestore();
     },
     flush: async (): Promise<void> => {
-      const made = hook.mock.results.at(-1); // 開き直したら、新しい編集の作業で保存する
+      const made = hook.mock.results.at(-1); // 開き直したら、新しい `ArticleSession` で保存する
 
-      if (made?.type !== "return") throw new Error("編集の作業がありません");
+      if (made?.type !== "return") throw new Error("ArticleSession が無い");
 
       await made.value.flush();
     },
@@ -198,7 +206,7 @@ describe("EditArticleSection", () => {
     editor.write("# 冬の朝\n\n別のタブで公開した後の書きかけ");
     await session.flush();
 
-    await screen.findByText(/にこのブラウザに保存$/v);
+    await screen.findByText(/にこのブラウザへ保存$/v);
     await waitFor(() => {
       expect(attempts.count).toBe(2);
     });
@@ -209,7 +217,7 @@ describe("EditArticleSection", () => {
     expect((await findBodyEditor()).field).toBe(editor.field);
   });
 
-  test("ほかのタブが先に下書きを保存していたら、このタブで打った分は保存せずに、知らせずに最新の記事で開き直す", async () => {
+  test("ほかのタブが先に下書きを保存していたら、このタブで打った分は保存せず、通知もせず、最新の記事で開き直す", async () => {
     using session = watchSession();
 
     const { app } = await setUp();
@@ -258,7 +266,7 @@ describe("EditArticleSection", () => {
     expect(queryBodyEditor()).toBeNull();
   });
 
-  test("ソースエディタを出し入れしても、エディタを開き直さない", async () => {
+  test("ソースエディタは閉じて始め、出し入れしても、エディタを開き直さない", async () => {
     const user = userEvent.setup();
     await setUp();
 
@@ -266,14 +274,34 @@ describe("EditArticleSection", () => {
 
     const toggle = screen.getByRole("button", { name: "ソース" });
 
-    await user.click(toggle);
-    await waitFor(() => {
-      expect(toggle.getAttribute("aria-pressed")).toBe("false");
-    });
-    await user.click(toggle);
+    expect(querySourcePane()).toBeNull();
 
+    await user.click(toggle);
     expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    expect(querySourcePane()).not.toBeNull();
+
+    await user.click(toggle);
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    expect(querySourcePane()).toBeNull();
     expect((await findBodyEditor()).field).toBe(editor.field);
+  });
+
+  test("ソースの折り返しの切り替えは、ソースエディタを開いている間だけ出し、開き直しても選んだ状態を保つ", async () => {
+    const user = userEvent.setup();
+    await setUp();
+    await findBodyEditor();
+
+    const source = screen.getByRole("button", { name: "ソース" });
+
+    expect(queryWrap()).toBeNull();
+
+    await user.click(source);
+    await user.click(screen.getByRole("button", { name: "ソースを折り返す" }));
+    await user.click(source);
+    expect(queryWrap()).toBeNull();
+
+    await user.click(source);
+    expect(queryWrap()?.getAttribute("aria-pressed")).toBe("false");
   });
 
   test("記事情報のシートを開け閉めしても、エディタを開き直さず、取り消せるままにする", async () => {
@@ -365,7 +393,7 @@ describe("EditArticleSection", () => {
     expect(editor.value()).toBe("# 冬の終わり\n\n書き換えた本文");
   });
 
-  test("日時の欄で分を変えると、ブラウザの時間帯で入れた日時を保存する", async () => {
+  test("日時の欄で分を変えると、ブラウザのタイムゾーンで入れた日時を保存する", async () => {
     using session = watchSession();
     const user = userEvent.setup();
     const { app } = await setUp();
@@ -418,6 +446,7 @@ describe("EditArticleSection", () => {
 
     const editor = await findBodyEditor();
 
+    await userEvent.click(screen.getByRole("button", { name: "ソース" })); // 折り返しの切り替えも数える
     await userEvent.click(screen.getByRole("button", { name: "記事情報" }));
 
     const others = () => views.counts(["status", "length", "history"]);
@@ -442,6 +471,7 @@ describe("EditArticleSection", () => {
 
     const editor = await findBodyEditor();
 
+    await userEvent.click(screen.getByRole("button", { name: "ソース" })); // 折り返しの切り替えも数える
     await userEvent.click(screen.getByRole("button", { name: "記事情報" }));
 
     const others = () => views.counts(["length", "history"]);

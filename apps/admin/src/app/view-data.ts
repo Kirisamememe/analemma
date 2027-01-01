@@ -7,11 +7,12 @@ import { ARTICLE_LISTS_KEY } from "@/queries/article-list-keys";
 import { IMAGE_LIST_KEYS } from "@/queries/image-list-keys";
 import { IMAGE_QUERY_KEY } from "@/queries/image-query";
 import { IMAGES_QUERY_KEY } from "@/queries/images-query";
+import { TAG_LISTS_KEY } from "@/queries/tags-query";
 
 const KEPT = { gcTime: 15 * 60_000 } as const;
 const LIST = { ...KEPT, meta: { [LIST_META]: true } } as const;
 
-/** 見る画面のデータを離れてから15分残す設定をし、画像のタブの出入りを受け取る関数を返す。 */
+/** 閲覧用の画面のデータを、画面を離れてから15分残すように設定し、画像のタブの出入りを受け取る関数を返す。 */
 export const keepViewData = (queryClient: QueryClient) => {
   let enteredImagesAt: number | undefined;
 
@@ -24,6 +25,7 @@ export const keepViewData = (queryClient: QueryClient) => {
     ARTICLE_LISTS_KEY,
     PAGE_MODULES_QUERY_KEY,
     KINDS_QUERY_KEY,
+    TAG_LISTS_KEY,
   ]) {
     queryClient.setQueryDefaults(key, LIST);
   }

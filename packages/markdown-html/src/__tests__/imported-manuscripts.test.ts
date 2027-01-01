@@ -61,7 +61,7 @@ describe("よく使われる書き方", () => {
     );
   });
 
-  test("外の URL の画像を、そのまま img にすること", () => {
+  test("外部 URL の画像を、そのまま img にすること", () => {
     expect(htmlOf("![海辺](https://example.com/sea.jpg)")).toBe(
       '<p><img src="https://example.com/sea.jpg" alt="海辺"></p>',
     );
@@ -81,7 +81,7 @@ describe("よく使われる書き方", () => {
   });
 });
 
-test("Markdown と HTML が混ざった原稿を、誤り無しで HTML にすること", () => {
+test("Markdown と HTML が混ざった本文を、誤り無しで HTML にすること", () => {
   const source = [
     "# 夏の記録",
     "",

@@ -1,0 +1,298 @@
+import { act, cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, spyOn, test } from "bun:test";
+import type { ReactNode } from "react";
+
+import * as items from "../draft-item";
+import { DraftsSection } from "../drafts-section";
+
+import { useAppContext } from "@/api/app-context";
+import { useApiQuery } from "@/api/server-state/server-state";
+import { ALL_ARTICLES_KEY } from "@/queries/article-list-keys";
+import { loadAllArticles } from "@/queries/articles-query";
+import type { FakeReply, FakeRoutes } from "@/testing/create-fake-api";
+import { createTestApp } from "@/testing/create-test-app";
+import { createArticleRoutes } from "@/testing/fake-routes/create-article-routes";
+import { failedReply } from "@/testing/fake-routes/fake-replies";
+import { withAppProviders } from "@/testing/hook-wrappers";
+
+afterEach(cleanup);
+
+const NOTES = { id: "019c0000-0000-7000-8000-0000000000a1", name: "手記" };
+const FILM = { id: "019c0000-0000-7000-8000-0000000000a2", name: "フィルム" };
+
+const createServer = () =>
+  createArticleRoutes({
+    articles: [
+      {
+        title: "二台のカメラ",
+        datetime: "2026-12-03T01:24:00Z",
+        opening: "結局、1台に戻した。",
+        tags: [NOTES, FILM],
+      },
+      { title: "冬至の夜", datetime: "2026-12-02T01:24:00Z" },
+      { title: "朝の散歩", datetime: "2026-12-01T01:24:00Z" },
+      {
+        title: "初雪",
+        datetime: "2026-11-28T07:30:00Z",
+        status: "published",
+      },
+    ],
+    pinned: [NOTES.id],
+  });
+
+const hrefOf = (id: string) => `/articles/${id}`;
+
+const Shelf = (): ReactNode => {
+  const { api } = useAppContext();
+
+  const lists = useApiQuery({
+    key: ALL_ARTICLES_KEY,
+    load: () => loadAllArticles(api),
+  });
+
+  return (
+    <>
+      <DraftsSection hrefOf={hrefOf} />
+      <ul aria-label="記事">
+        {lists._tag === "Loaded" &&
+          lists.data.articles.map(({ id, title }) => <li key={id}>{title}</li>)}
+      </ul>
+    </>
+  );
+};
+
+const setUp = async (routes: FakeRoutes) => {
+  const app = createTestApp({ path: "/", routes });
+  await app.router.load();
+
+  return { calls: app.calls, wrapper: withAppProviders(app) };
+};
+
+const save = async (title: string) => {
+  await userEvent.click(
+    await screen.findByRole("button", { name: `「${title}」の操作` }),
+  );
+  await userEvent.click(
+    screen.getByRole("menuitem", { name: "非公開として保存" }),
+  );
+};
+
+const articleTitles = () =>
+  within(screen.getByRole("list", { name: "記事" }))
+    .queryAllByRole("listitem")
+    .map((item) => item.textContent);
+
+const articleCalls = (calls: readonly string[]) =>
+  calls.filter((path) => path.startsWith("admin/articles")).toSorted();
+
+describe("DraftsSection", () => {
+  test("カードには固定タグだけを出し、普通のタグは出さない", async () => {
+    render(<Shelf />, await setUp(createServer().routes));
+
+    await screen.findByRole("link", { name: "二台のカメラ" });
+
+    expect(screen.getByText("手記")).toBeDefined();
+    expect(screen.queryByText("フィルム")).toBeNull();
+  });
+
+  test("タイトルの無い下書きは、無題として出す", async () => {
+    const { routes } = createArticleRoutes({
+      articles: [{ title: null, datetime: "2026-12-03T01:24:00Z" }],
+    });
+
+    render(<Shelf />, await setUp(routes));
+
+    expect(await screen.findByRole("link", { name: "無題" })).toBeDefined();
+    expect(
+      screen.getByRole("button", { name: "「無題」の操作" }),
+    ).toBeDefined();
+  });
+
+  test("メニューから非公開として保存すると、下書きの一覧から外して記事の一覧に移し、知らせる", async () => {
+    const { routes } = createServer();
+    const { calls, wrapper } = await setUp(routes);
+
+    render(<Shelf />, { wrapper });
+    await save("二台のカメラ");
+
+    await screen.findByText("「二台のカメラ」を非公開として保存しました");
+
+    expect(screen.queryByRole("link", { name: "二台のカメラ" })).toBeNull();
+    expect(articleTitles()).toEqual(["二台のカメラ", "初雪"]);
+    expect(articleCalls(calls)).toEqual([
+      "admin/articles/list",
+      "admin/articles/unpublish",
+    ]);
+  });
+
+  test("もう無い下書きを保存しようとしたら知らせ、一覧を読み込み直す", async () => {
+    const server = createServer();
+    let gone = false;
+
+    const routes = {
+      ...server.routes,
+      "admin/articles/unpublish": (): FakeReply<"admin/articles/unpublish"> => {
+        gone = true;
+
+        return { error: "NOT_FOUND" };
+      },
+      "admin/articles/list": () => {
+        const { output } = server.routes["admin/articles/list"]();
+
+        return {
+          output: {
+            ...output,
+            drafts: output.drafts.filter(
+              ({ title }) => !gone || title !== "二台のカメラ",
+            ),
+          },
+        };
+      },
+    } satisfies FakeRoutes;
+
+    const { calls, wrapper } = await setUp(routes);
+
+    render(<Shelf />, { wrapper });
+    await save("二台のカメラ");
+
+    await screen.findByText(
+      "「二台のカメラ」はもうありません。一覧を再読み込みしました。",
+    );
+
+    expect(screen.queryByRole("link", { name: "二台のカメラ" })).toBeNull();
+    expect(articleCalls(calls)).toEqual([
+      "admin/articles/list",
+      "admin/articles/list",
+      "admin/articles/unpublish",
+    ]);
+  });
+
+  test("保存に失敗したあと送り直して成功したら、前の失敗の知らせを閉じて成功だけを知らせる", async () => {
+    const { routes } = createServer();
+    let fail = true;
+
+    render(
+      <Shelf />,
+      await setUp({
+        ...routes,
+        "admin/articles/unpublish": (input) => {
+          if (fail) {
+            fail = false;
+
+            return failedReply();
+          }
+
+          return routes["admin/articles/unpublish"](input);
+        },
+      }),
+    );
+    await save("二台のカメラ");
+
+    await screen.findByText(
+      "「二台のカメラ」を非公開として保存できませんでした。もう一度試してください。",
+    );
+
+    expect(screen.getByRole("link", { name: "二台のカメラ" })).toBeDefined();
+    expect(articleTitles()).toEqual(["初雪"]);
+
+    await save("二台のカメラ");
+
+    await screen.findByText("「二台のカメラ」を非公開として保存しました");
+
+    expect(
+      screen.queryByText(
+        "「二台のカメラ」を非公開として保存できませんでした。もう一度試してください。",
+      ),
+    ).toBeNull();
+    expect(screen.queryByRole("link", { name: "二台のカメラ" })).toBeNull();
+  });
+
+  test("並び順の補足は下書きが2つ以上のときだけ、続きを書く案内は1つだけのときに出す", async () => {
+    const { routes } = createArticleRoutes({
+      articles: [{ title: "冬至の夜", datetime: "2026-12-02T01:24:00Z" }],
+    });
+
+    render(<Shelf />, await setUp(routes));
+    await screen.findByRole("link", { name: "冬至の夜" });
+
+    expect(screen.queryByText("最後に編集した順")).toBeNull();
+    expect(screen.getByText("続きを書く")).toBeDefined();
+    cleanup();
+
+    render(<Shelf />, await setUp(createServer().routes));
+    await screen.findByRole("link", { name: "冬至の夜" });
+
+    expect(screen.getByText("最後に編集した順")).toBeDefined();
+    expect(screen.queryByText("続きを書く")).toBeNull();
+  });
+
+  test("Tab で、タイトルのリンクの次にカードのメニューへ移る", async () => {
+    render(<Shelf />, await setUp(createServer().routes));
+
+    const link = await screen.findByRole("link", { name: "二台のカメラ" });
+
+    act(() => {
+      link.focus();
+    });
+    await userEvent.tab();
+
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "「二台のカメラ」の操作" }),
+    );
+  });
+
+  test("カードのメニューを開いても、親が再レンダリングしても、カードを再レンダリングしない", async () => {
+    using card = spyOn(items.DraftItem, "type");
+    const { wrapper } = await setUp(createServer().routes);
+
+    const { rerender } = render(<Shelf />, { wrapper });
+    await screen.findByRole("link", { name: "二台のカメラ" });
+    const calls = card.mock.calls.length;
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "「冬至の夜」の操作" }),
+    );
+    await screen.findByRole("menu");
+    await userEvent.keyboard("{Escape}");
+    rerender(<Shelf />);
+
+    expect(card.mock.calls.length).toBe(calls);
+  });
+
+  test("1枚の保存を送っている間も、送り終えて一覧を更新した後も、外した下書きの前と後ろに残るカードを再レンダリングしない", async () => {
+    using card = spyOn(items.DraftItem, "type");
+    const { routes } = createServer();
+    const sent = Promise.withResolvers<undefined>();
+
+    const { wrapper } = await setUp({
+      ...routes,
+      "admin/articles/unpublish": async (input) => {
+        await sent.promise;
+
+        return routes["admin/articles/unpublish"](input);
+      },
+    });
+
+    render(<Shelf />, { wrapper });
+    await screen.findByRole("link", { name: "冬至の夜" });
+
+    const rendered = (titles: readonly string[]) =>
+      card.mock.calls.filter(([props]) =>
+        titles.includes(props.draft.title ?? ""),
+      ).length;
+
+    const others = rendered(["二台のカメラ", "朝の散歩"]);
+
+    await save("冬至の夜");
+    await screen.findByRole("progressbar", { name: "処理中" });
+
+    expect(rendered(["二台のカメラ", "朝の散歩"])).toBe(others);
+
+    sent.resolve(undefined);
+    await screen.findByText("「冬至の夜」を非公開として保存しました");
+
+    expect(screen.queryByRole("link", { name: "冬至の夜" })).toBeNull();
+    expect(rendered(["二台のカメラ", "朝の散歩"])).toBe(others);
+  });
+});

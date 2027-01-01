@@ -19,7 +19,7 @@ export type TextFieldProps = {
   description?: string | undefined;
   /** 入力欄の検証の伝え方。 */
   validationBehavior?: "aria" | "native";
-  /** 入力が要ることを示す文言。 */
+  /** 必須であることを示す文言。 */
   requiredLabel?: string | undefined;
   /** 入力が任意であることを示す文言。 */
   optionalLabel?: string | undefined;
@@ -31,9 +31,9 @@ export type TextFieldProps = {
   placeholder?: string | undefined;
   /** 文字の数の上限。 */
   maxLength?: number | undefined;
-  /** ブラウザの自動入力の種類。 */
+  /** ブラウザの自動入力に渡す `autocomplete` の値。 */
   autoComplete?: string | undefined;
-  /** 描いたときに focus を受け取るか(Dialog の中の最初の欄だけに使う)。 */
+  /** マウントしたときに focus を受け取るか(Dialog の中の最初の欄だけに使う)。 */
   autoFocus?: boolean | undefined;
   /** 入力欄の要素(focus を移すときに使う)。 */
   inputRef?: Ref<HTMLInputElement> | undefined;
@@ -45,15 +45,15 @@ export type TextFieldProps = {
   onChange?: (value: string) => void;
   /** 入力欄から focus が外れたときに呼ぶ関数。 */
   onBlur?: () => void;
-  /** 呼び出し元から渡す誤りの知らせ。 */
+  /** 呼び出し元から渡すエラーメッセージ。 */
   errorMessage?: string | undefined;
-  /** 送る前に値を確かめ、誤りの知らせを返す関数(合っていれば undefined)。 */
+  /** 送る前に値を確かめ、エラーメッセージを返す関数(合っていれば undefined)。 */
   validate?: (value: string) => string | undefined;
   /** 外から足すクラス名。 */
   className?: ClassName | undefined;
 };
 
-/** ラベルと補足と誤りの知らせを持つ、1行の入力欄。 */
+/** ラベルと補足とエラーメッセージを持つ、1行の入力欄。 */
 export const TextField = ({
   name,
   label,

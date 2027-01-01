@@ -34,49 +34,49 @@ const grid = tv({
 
 type GridElement =
   | {
-      /** 格子にする要素。 */
+      /** grid にする要素。 */
       as?: "div" | undefined;
-      /** 格子の要素の参照。 */
+      /** grid の要素の参照。 */
       ref?: Ref<HTMLDivElement> | undefined;
     }
   | {
-      /** 格子にする要素。 */
+      /** grid にする要素。 */
       as: "span";
-      /** 格子の要素の参照。 */
+      /** grid の要素の参照。 */
       ref?: Ref<HTMLSpanElement> | undefined;
     }
   | {
-      /** 格子にする要素。 */
+      /** grid にする要素。 */
       as: "ul";
-      /** 格子の要素の参照。 */
+      /** grid の要素の参照。 */
       ref?: Ref<HTMLUListElement> | undefined;
     }
   | {
-      /** 格子にする要素。 */
+      /** grid にする要素。 */
       as: "ol";
-      /** 格子の要素の参照。 */
+      /** grid の要素の参照。 */
       ref?: Ref<HTMLOListElement> | undefined;
     }
   | {
-      /** 格子にする要素。 */
+      /** grid にする要素。 */
       as: "section";
-      /** 格子の要素の参照。 */
+      /** grid の要素の参照。 */
       ref?: Ref<HTMLElement> | undefined;
     };
 
-/** 格子状に並べる箱に渡す値。 */
+/** 子を grid で並べるコンテナに渡す値。 */
 type Props = GridElement & {
-  /** 子の間の空き。 */
+  /** 子の間の gap。 */
   gap?: Space | undefined;
-  /** 子の横の空き。 */
+  /** 子の横方向の gap。 */
   gapX?: Space | undefined;
-  /** 子の縦の空き。 */
+  /** 子の縦方向の gap。 */
   gapY?: Space | undefined;
   /** 子の縦の揃え方。 */
   align?: "start" | "center" | "end" | "stretch" | "baseline" | undefined;
   /** 子の横の揃え方。 */
   justifyItems?: "start" | "center" | "end" | "stretch" | undefined;
-  /** インラインの格子にするか。 */
+  /** inline-grid にするか。 */
   inline?: boolean;
   /** 呼び出し元が足す class。 */
   className?: ClassName | undefined;
@@ -84,7 +84,7 @@ type Props = GridElement & {
   children: ReactNode;
 };
 
-/** 子を格子状に並べる箱。 */
+/** 子を grid で並べるコンテナ。 */
 export const Grid = ({
   as,
   ref,

@@ -36,7 +36,7 @@ test("先頭の状態が増えて末尾の状態が消えても、動きの前�
   ).toEqual([published, undefined, unpublished]);
 });
 
-test("件数だけが変わっても条件を入れ替えず、新たな状態の分だけ間を開ける", () => {
+test("件数だけが変わっても条件を入れ替えず、新たな状態の分だけ間を空ける", () => {
   const next = { ...published, detail: "10" };
   const before = summaryParts([], [published, match]);
   const after = summaryParts([published, match], [next, failed, match]);

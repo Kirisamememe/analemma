@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { escapedHeading, plainHeading } from "../heading-text";
 
-describe("見出しの平文", () => {
+describe("見出しのプレーンテキスト", () => {
   test.each([
     {
       name: "書式の記号を除く",
@@ -20,24 +20,24 @@ describe("見出しの平文", () => {
       expected: "Analemma について",
     },
     {
-      name: "画像は代わりの文字を残す",
+      name: "画像は alt を残す",
       source: "# ![図](a.png) の説明",
       expected: "図 の説明",
     },
     { name: "HTML のタグを除く", source: "# a <b>b</b>", expected: "a b" },
     {
-      name: "逃がした記号と文字参照を戻す",
+      name: "escape した記号と文字参照を戻す",
       source: String.raw`# \*a\* &amp; b`,
       expected: "*a* & b",
     },
-    { name: "閉じの # を除く", source: "# a ##", expected: "a" },
+    { name: "末尾の # を除く", source: "# a ##", expected: "a" },
     { name: "Setext の見出し", source: "a\n===", expected: "a" },
   ])("$name", ({ source, expected }) => {
     expect(plainHeading(source)).toBe(expected);
   });
 });
 
-describe("平文を見出しに書く", () => {
+describe("プレーンテキストを見出しに書く", () => {
   test.each([
     "a*b*",
     "_x_ と __y__",
@@ -61,11 +61,11 @@ describe("平文を見出しに書く", () => {
     "> 引用",
     "| a | b |",
     "日本語の **強調**",
-  ])("%p を書いて読むと、同じ平文に戻る", (plain) => {
+  ])("%p を書いて読むと、同じプレーンテキストに戻る", (plain) => {
     expect(plainHeading(`# ${escapedHeading(plain)}`)).toBe(plain);
   });
 
-  test("記法に読まれない文字は、逃がさない", () => {
+  test("記法として読まれない文字は、escape しない", () => {
     expect(escapedHeading("Hello, world! 1 + 1 = 2 (a) {b} C# & more")).toBe(
       "Hello, world! 1 + 1 = 2 (a) {b} C# & more",
     );

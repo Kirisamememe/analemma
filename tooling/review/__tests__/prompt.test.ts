@@ -70,10 +70,10 @@ describe("2回目からの prompt を組み立てること", () => {
       diff: "/tmp/review/context/fixes.patch",
       commits: "/tmp/review/context/fix-commits.txt",
     },
-    rules: "## 前の回の指摘\n\n- 前の回の約束。\n",
+    rules: "## 前回の指摘\n\n- 前回の約束。\n",
   };
 
-  test("前の回の結果・採否・直したコミットの場所を、「割り切ったこと」より前に書くこと", () => {
+  test("前回の結果・採否・直したコミットの場所を、「割り切ったこと」より前に書くこと", () => {
     const prompt = buildPrompt({ ...MATERIAL, rereview: REREVIEW });
 
     const beforeTradeOffs = prompt.slice(
@@ -90,15 +90,13 @@ describe("2回目からの prompt を組み立てること", () => {
     );
   });
 
-  test("ブランチの全体を見るときは前の回の後に足したコミットを書かず、採否の記録が無ければそう書くこと", () => {
+  test("ブランチの全体を見るときは前回の後に足したコミットを書かず、採否の記録が無ければそう書くこと", () => {
     const prompt = buildPrompt({
       ...MATERIAL,
       rereview: { ...REREVIEW, decisions: undefined, fixes: undefined },
     });
 
-    expect(prompt).toContain(
-      "- 前の回の指摘の採否:記録が無い\n\n## 前の回の指摘",
-    );
-    expect(prompt).not.toContain("前の回の後に足したコミット");
+    expect(prompt).toContain("- 前回の指摘の採否:記録が無い\n\n## 前回の指摘");
+    expect(prompt).not.toContain("前回の後に足したコミット");
   });
 });

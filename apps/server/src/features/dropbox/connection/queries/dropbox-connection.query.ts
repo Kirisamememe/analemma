@@ -32,7 +32,7 @@ export const insertDropboxConnection = async (
   return inserted.length > 0;
 };
 
-/** 読んだときと同じ認可の、接続の行を消す。 */
+/** 読んだときと同じ認可の、接続の行を削除する。 */
 export const deleteDropboxConnection = async (
   db: DatabaseExecutor,
   row: Pick<DropboxConnectionRow, "refreshToken">,

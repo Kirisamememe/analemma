@@ -16,14 +16,14 @@ type Props = {
       layout: "list" | "form";
     }
   | {
-      /** 画面の形に合わせた骨組み。 */
+      /** 画面の形に合わせた skeleton。 */
       layout: "custom";
-      /** 読み込み中に表示する骨組み。 */
+      /** 読み込み中に表示する skeleton。 */
       children: ReactNode;
     }
 );
 
-/** 中身の形をなぞる骨組みで、読み込んでいることを伝える欄。 */
+/** 中身の形に合わせた skeleton で、読み込んでいることを伝える欄。 */
 export const LoadingState = (props: Props): ReactNode => {
   if (props.layout === "custom") {
     return (

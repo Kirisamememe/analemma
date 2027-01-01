@@ -40,15 +40,15 @@ const PARSED_CREATION = {
   pubKeyCredParams: [],
 };
 
-/** 作り物のブラウザと、それが受け取ったもの。 */
+/** fake のブラウザと、それが受け取ったもの。 */
 type FakeBrowser = {
   /** パースした JSON の options。 */
   readonly parsed: unknown[];
-  /** `navigator.credentials` の作り物に渡した options。 */
+  /** fake の `navigator.credentials` に渡した options。 */
   readonly called: unknown[];
-  /** 作り物の `navigator.credentials`。 */
+  /** fake の `navigator.credentials`。 */
   readonly credentials: CredentialsApi;
-  /** 作り物の JSON のパース。 */
+  /** JSON の options をパースする関数の fake。 */
   readonly parser: OptionsParser;
 };
 

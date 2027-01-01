@@ -22,9 +22,12 @@ describe("toLoginSearch", () => {
     "/LOGIN",
     "/enroll#abc.def",
     "/Enroll",
-  ])("外やログインの画面への行き先 %p は捨てる", (redirect) => {
-    expect(toLoginSearch({ redirect })).toEqual({});
-  });
+  ])(
+    "管理画面の外や、ログインの前に開く画面を指す行き先 %p は捨てる",
+    (redirect) => {
+      expect(toLoginSearch({ redirect })).toEqual({});
+    },
+  );
 
   test("文字列でない行き先は捨てる", () => {
     expect(toLoginSearch({ redirect: 42 })).toEqual({});

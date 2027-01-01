@@ -3,31 +3,48 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AppPreview } from "@/testing/app-preview";
 import type { FakeRoutes } from "@/testing/create-fake-api";
 import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
+import { createTagRoutes } from "@/testing/fake-routes/create-tag-routes";
 import { failedReply, pendingReply } from "@/testing/fake-routes/fake-replies";
 import { taggedLibrary } from "@/testing/fake-routes/images/tagged-images";
+import { sampleTag } from "@/testing/fake-routes/tags/sample-tag";
 import { sampleImageLibrary, sampleImage } from "@/testing/sample-images";
 
 const withSampleTags = (): FakeRoutes => {
-  const mountain = { id: crypto.randomUUID(), name: "山" };
-  const water = { id: crypto.randomUUID(), name: "水辺" };
-  const street = { id: crypto.randomUUID(), name: "街角" };
-  const unused = { id: crypto.randomUUID(), name: "プリント候補" };
+  const mountain = sampleTag("山");
+  const water = sampleTag("水辺");
+  const street = sampleTag("街角");
+  const diary = sampleTag("手記");
+  const unused = sampleTag("プリント候補");
+  const tags = [mountain, water, street, diary, unused];
 
-  return createImageRoutes({
-    tags: [mountain, water, street, unused],
-    pinned: [mountain.id, water.id],
+  const library = createImageRoutes({
+    tags,
     images: [
       { tags: [mountain], deliveryImages: sampleImage("dusk-ridge") },
       { tags: [mountain, water], deliveryImages: sampleImage("morning-lake") },
       { tags: [street], deliveryImages: sampleImage("forest-station") },
     ],
-  }).routes;
+  });
+
+  return {
+    ...library.routes,
+    ...createTagRoutes({
+      tags,
+      pinned: [mountain.id, water.id],
+      uses: {
+        images: () =>
+          library.images().map((image) => image.tags.map(({ id }) => id)),
+        articles: () => [[mountain.id, diary.id], [diary.id], [diary.id]],
+        pageModules: () => [[mountain.id]],
+      },
+    }).routes,
+  };
 };
 
 const withSinglePinned = (): FakeRoutes => {
-  const mountain = { id: crypto.randomUUID(), name: "山" };
-  const water = { id: crypto.randomUUID(), name: "水辺" };
-  const unused = { id: crypto.randomUUID(), name: "プリント候補" };
+  const mountain = sampleTag("山");
+  const water = sampleTag("水辺");
+  const unused = sampleTag("プリント候補");
 
   return createImageRoutes({
     tags: [mountain, water, unused],
@@ -40,9 +57,9 @@ const withSinglePinned = (): FakeRoutes => {
 };
 
 const withOnlyRegular = (): FakeRoutes => {
-  const mountain = { id: crypto.randomUUID(), name: "山" };
-  const water = { id: crypto.randomUUID(), name: "水辺" };
-  const unused = { id: crypto.randomUUID(), name: "プリント候補" };
+  const mountain = sampleTag("山");
+  const water = sampleTag("水辺");
+  const unused = sampleTag("プリント候補");
 
   return createImageRoutes({
     tags: [mountain, water, unused],
@@ -54,8 +71,8 @@ const withOnlyRegular = (): FakeRoutes => {
 };
 
 const withOnlyPinned = (): FakeRoutes => {
-  const mountain = { id: crypto.randomUUID(), name: "山" };
-  const water = { id: crypto.randomUUID(), name: "水辺" };
+  const mountain = sampleTag("山");
+  const water = sampleTag("水辺");
 
   return createImageRoutes({
     tags: [mountain, water],
@@ -99,7 +116,7 @@ export const OnlyRegular = withServer(withOnlyRegular);
 
 export const OnlyPinned = withServer(withOnlyPinned);
 
-/** 固定タグの「外す」を押すと、外せないことを Dialog で知らせる。 */
+/** 固定タグの「解除」を押すと、固定を解除できないことを Dialog で知らせる。 */
 export const UnpinBlocked = withServer(() => ({
   ...withOnlyPinned(),
   "admin/tags/unpin": () => ({ error: "TAG_IN_USE" }),

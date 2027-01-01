@@ -39,7 +39,7 @@ export const publicPageModules = {
     .output(
       publishedSummary.extend({
         content: pageModuleContent.describe(
-          "画像と記事コレクションの項目を公開サイト向けの値にした中身。定義に無いキーも含む。",
+          "画像と記事コレクションのフィールドを公開サイト向けの値にした中身。定義に無いキーも含む。",
         ),
       }),
     ),

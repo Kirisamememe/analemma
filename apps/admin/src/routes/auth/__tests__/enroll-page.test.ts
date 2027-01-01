@@ -30,7 +30,10 @@ const EXPIRY = { output: { expiresAt: "2026-01-08T00:00:00.000Z" } };
 
 const submitName = async (name: string): Promise<void> => {
   await userEvent.type(
-    await screen.findByRole("textbox", { name: "パスキーの名前" }),
+    await screen.findByRole("textbox", {
+      name: "パスキーの名前",
+      description: "端末の名前など、パスキーを見分けるための名前（64文字まで）",
+    }),
     name,
   );
   await userEvent.click(screen.getByRole("button", { name: "パスキーを登録" }));
@@ -101,7 +104,7 @@ describe("EnrollPage", () => {
       await screen.findByRole("region", { name: /通知/v }),
     ).findByRole("alert");
 
-    expect(toast.textContent).toBe("パスキーを登録できませんでした。");
+    expect(toast.textContent).toBe("パスキーを登録できませんでした");
     expect(screen.getAllByRole("alert")).toEqual([toast]);
   });
 
@@ -118,7 +121,7 @@ describe("EnrollPage", () => {
       await screen.findByRole("link", { name: "ログイン画面へ" }),
     ).toBeDefined();
     expect(screen.getByRole("alert").textContent).toContain(
-      "この認証器には、この管理画面のパスキーがもうあります。",
+      "この認証器には、この管理画面のパスキーがすでに登録されています",
     );
   });
 
@@ -142,6 +145,21 @@ describe("EnrollPage", () => {
     expect(server.registered()).toMatchObject({ token: "abc.def" });
   });
 
+  test("名前は、contract の上限の64文字までしか入力できない", async () => {
+    const server = createEnrollmentRoutes(EXPIRY);
+
+    renderApp({
+      path: "/enroll#abc.def",
+      routes: server.routes,
+      authenticator: registering({ _tag: "Answered", credential: CREDENTIAL }),
+    });
+
+    await submitName("a".repeat(65));
+
+    await screen.findByRole("heading", { name: "ホーム" });
+    expect(server.registered()?.name).toBe("a".repeat(64));
+  });
+
   test("空白だけの名前は、パスキーを作る前に、入力欄で知らせる", async () => {
     const server = createEnrollmentRoutes(EXPIRY);
 
@@ -156,7 +174,8 @@ describe("EnrollPage", () => {
     expect(
       await screen.findByRole("textbox", {
         name: "パスキーの名前",
-        description: /1〜64文字で、改行などを使わずに付けてください。/v,
+        description:
+          /名前は1〜64文字で、改行や制御文字を使わずに入力してください/v,
       }),
     ).toBeDefined();
     expect(calls).not.toContain("auth/enrollment/options");

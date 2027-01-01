@@ -32,7 +32,7 @@ describe("useImageGestures", () => {
     expect(result.current.controlsVisible).toBe(false);
   });
 
-  test("待っている間に始めたスワイプと画像をまたいだスワイプは次の画像に送らない", () => {
+  test("待っている間に始めたスワイプと画像をまたいだスワイプでは、次の画像に移らない", () => {
     const onSwipe = mock((_: "next" | "previous"): void => undefined);
 
     const { result, rerender } = renderHook(

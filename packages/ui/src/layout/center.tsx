@@ -12,29 +12,29 @@ const center = tv({
 
 type CenterElement =
   | {
-      /** 箱にする要素。 */
+      /** コンテナとして描画する要素。 */
       as?: "div" | undefined;
-      /** 箱の要素の参照。 */
+      /** コンテナの要素の参照。 */
       ref?: Ref<HTMLDivElement> | undefined;
     }
   | {
-      /** 箱にする要素。 */
+      /** コンテナとして描画する要素。 */
       as: "span";
-      /** 箱の要素の参照。 */
+      /** コンテナの要素の参照。 */
       ref?: Ref<HTMLSpanElement> | undefined;
     }
   | {
-      /** 箱にする要素。 */
+      /** コンテナとして描画する要素。 */
       as: "output";
-      /** 箱の要素の参照。 */
+      /** コンテナの要素の参照。 */
       ref?: Ref<HTMLOutputElement> | undefined;
     };
 
-/** 単一の中身を縦横中央に置く箱に渡す値。 */
+/** 単一の中身を縦横中央に置くコンテナに渡す値。 */
 type Props = CenterElement & {
-  /** インラインの箱にするか。 */
+  /** インラインのコンテナにするか。 */
   inline?: boolean;
-  /** 読み上げから隠すか。 */
+  /** スクリーンリーダーから隠すか。 */
   "aria-hidden"?: boolean | undefined;
   /** 呼び出し元が足す class。 */
   className?: ClassName | undefined;
@@ -42,7 +42,7 @@ type Props = CenterElement & {
   children: ReactNode;
 };
 
-/** 単一の中身を縦横中央に置く箱。 */
+/** 単一の中身を縦横中央に置くコンテナ。 */
 export const Center = ({
   as,
   ref,

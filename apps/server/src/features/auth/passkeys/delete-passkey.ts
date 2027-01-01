@@ -5,7 +5,7 @@ import {
 import { deletePasskey as deletePasskeyRow } from "@/features/auth/passkeys/queries/delete-passkey.query";
 import { adminProcedures } from "@/procedures";
 
-/** 再認証の後で、最後の1つでないパスキーを消し、ほかのセッションからログアウトさせる procedure。 */
+/** 再認証の後で、最後の1つでないパスキーを削除し、ほかのセッションからログアウトさせる procedure。 */
 export const deletePasskey = adminProcedures.passkeys.delete.handler(
   async ({ context, errors, input }) => {
     const now = context.clock.now();
@@ -45,7 +45,7 @@ export const deletePasskey = adminProcedures.passkeys.delete.handler(
           case "Deleted":
             context.logger.write({
               level: "info",
-              message: "パスキーを消した",
+              message: "パスキーを削除した",
               details: {
                 passkeyId: input.id,
                 sessionId,

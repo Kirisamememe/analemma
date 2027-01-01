@@ -69,7 +69,10 @@ const SIDES = `inset ${HAIRLINE} 0 0 ${TABLE_BORDER}, inset -${HAIRLINE} 0 0 ${T
 export const wysiwygStyles = {
   "&": { background: BACKGROUND, color: INK },
   "&.cm-focused": { outline: "none" },
-  ".cm-scroller": { fontFamily: SANS },
+  ".cm-scroller": {
+    fontFamily: SANS,
+    scrollbarGutter: "stable both-edges", // 幅を取るスクロールバーが出ても、本文の中心をずらさない
+  },
   ".cm-content": {
     minWidth: "0",
     maxWidth: `calc(${MEASURE} + ${spaces(16)})`,

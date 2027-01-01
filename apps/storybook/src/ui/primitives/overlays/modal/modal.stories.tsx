@@ -15,7 +15,7 @@ import { Text } from "@analemma/ui/typography";
 type EditModalProps = {
   /** 本文の最大幅。 */
   size: "xl" | "2xl";
-  /** 下端の帯に、補足と操作を置くか。 */
+  /** フッターに、補足と操作を置くか。 */
   hasActions: boolean;
 };
 

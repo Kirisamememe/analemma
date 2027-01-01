@@ -31,7 +31,7 @@ const decide = (request: DecisionArguments): number => {
 
   if (branch === undefined) {
     report(
-      "今のブランチが無い(detached HEAD)。--branch に、結果を書いたブランチを渡してください。",
+      "今のブランチがありません(detached HEAD)。--branch に、結果を書いたブランチを渡してください。",
     );
 
     return 2;
@@ -48,7 +48,7 @@ const decide = (request: DecisionArguments): number => {
   const result = join(results, `${name}.md`);
 
   if (!existsSync(result)) {
-    report(`${result} が無い。観点・回・ブランチを確かめてください。`);
+    report(`${result} がありません。観点・回・ブランチを確かめてください。`);
 
     return 1;
   }
@@ -57,7 +57,7 @@ const decide = (request: DecisionArguments): number => {
   const unknown = request.findings.filter((number) => !known.includes(number));
 
   if (unknown.length > 0) {
-    report(`${name} の結果に、指摘 ${unknown.join("・")} が無い。`);
+    report(`${name} の結果に、指摘 ${unknown.join("・")} がありません。`);
 
     return 1;
   }
@@ -68,7 +68,7 @@ const decide = (request: DecisionArguments): number => {
       : resolveCommit(repoRoot, request.commit);
 
   if (request.commit !== undefined && commit === undefined) {
-    report(`${request.commit} を、コミットに解決できなかった。`);
+    report(`${request.commit} を、コミットに解決できませんでした。`);
 
     return 1;
   }
@@ -86,7 +86,7 @@ const decide = (request: DecisionArguments): number => {
     `${JSON.stringify(record)}\n`,
   );
   process.stdout.write(
-    `${name} の指摘 ${request.findings.join("・")} を ${request.outcome} と記録した。\n`,
+    `${name} の指摘 ${request.findings.join("・")} を ${request.outcome} と記録しました。\n`,
   );
 
   return 0;

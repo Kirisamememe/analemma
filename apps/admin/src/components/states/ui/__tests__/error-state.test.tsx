@@ -29,7 +29,7 @@ describe("ErrorState", () => {
       alert.getByText("中身のフィールドは、種類の定義から作ります。"),
     ).toBeDefined();
     expect(
-      alert.queryByText("接続を確かめてから、もう一度試してください。"),
+      alert.queryByText("接続を確かめてから、もう一度試してください"),
     ).toBeNull();
 
     rerender(describedView(true));
@@ -37,7 +37,7 @@ describe("ErrorState", () => {
 
     const again = within(screen.getByRole("alert"));
 
-    expect(again.getByText("まだ読み込めません。")).toBeDefined();
+    expect(again.getByText("まだ読み込めません")).toBeDefined();
     expect(
       again.queryByText("中身のフィールドは、種類の定義から作ります。"),
     ).toBeNull();
@@ -90,7 +90,7 @@ describe("ErrorState", () => {
     expect(retries).toBe(0);
   });
 
-  test("次にすることを渡さなければ既定の補足を出し、取り直しも失敗したら、まだ読み込めないことを、知らせを出し直して伝える", () => {
+  test("次にすることを渡さなければ既定の補足を出し、取り直しも失敗したら、まだ読み込めないことを、alert を出し直して伝える", () => {
     const view = (isRetrying: boolean) => (
       <ErrorState
         isRetrying={isRetrying}
@@ -105,7 +105,7 @@ describe("ErrorState", () => {
     const first = screen.getByRole("alert");
 
     expect(
-      within(first).getByText("接続を確かめてから、もう一度試してください。"),
+      within(first).getByText("接続を確かめてから、もう一度試してください"),
     ).toBeDefined();
 
     rerender(view(true));
@@ -117,14 +117,12 @@ describe("ErrorState", () => {
     const second = screen.getByRole("alert");
 
     expect(second).not.toBe(first);
-    expect(within(second).getByText("まだ読み込めません。")).toBeDefined();
+    expect(within(second).getByText("まだ読み込めません")).toBeDefined();
     expect(
-      within(second).getByText("時間をおいて試してください。"),
+      within(second).getByText("時間をおいて試してください"),
     ).toBeDefined();
     expect(
-      within(second).queryByText(
-        "接続を確かめてから、もう一度試してください。",
-      ),
+      within(second).queryByText("接続を確かめてから、もう一度試してください"),
     ).toBeNull();
     expect(within(second).getByRole("heading", { name: TITLE })).toBeDefined();
 

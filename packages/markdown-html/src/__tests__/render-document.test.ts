@@ -78,7 +78,7 @@ describe("Markdown の記法", () => {
     );
   });
 
-  test("言語を書かないコードブロックと、行内のコードには、data-language を付けないこと", () => {
+  test("言語を書かないコードブロックと、インラインコードには、data-language を付けないこと", () => {
     expect(render("```\nx\n```\n\n`ts`").html).toBe(
       "<pre><code>x\n</code></pre>\n<p><code>ts</code></p>",
     );
@@ -113,7 +113,7 @@ describe("Markdown の記法", () => {
     );
   });
 
-  test("表のそろえ方を、セルの属性に残すこと", () => {
+  test("表の列の寄せ方を、セルの align 属性に残すこと", () => {
     expect(render("| 名前 | 値 |\n| :--- | ---: |\n| a | 1 |").html).toContain(
       '<td align="right">1</td>',
     );
@@ -217,7 +217,7 @@ describe("directive", () => {
     });
   });
 
-  test("描けない directive の `[ ]` の中だけで引いた脚注を、残さないこと", () => {
+  test("描けない directive の `[ ]` の中だけで参照した脚注を、残さないこと", () => {
     expect(
       render("本文。\n\n::figure[出典[^1]]{#missing}\n\n[^1]: 中身。").html,
     ).toBe("<p>本文。</p>");
@@ -234,7 +234,7 @@ describe("directive", () => {
 });
 
 describe("本文の中の id か name を指すリンク", () => {
-  test("本文に書いた id を指すリンクの行き先を、id に付いた文字列に合わせること", () => {
+  test("本文に書いた id を指すリンク先を、id に付いた文字列に合わせること", () => {
     expect(
       render('[前の節](#section-a)\n\n<h2 id="section-a">見出し</h2>').html,
     ).toBe(
@@ -254,7 +254,7 @@ describe("本文の中の id か name を指すリンク", () => {
     );
   });
 
-  test("percent-encoding で書いた行き先も、解いた名前が本文にあれば、合わせること", () => {
+  test("percent-encoding で書いたリンク先も、デコードした名前が本文にあれば、合わせること", () => {
     expect(
       render('[節へ](#sec%3Aintro)\n\n<h2 id="sec:intro">はじめに</h2>').html,
     ).toContain('<a href="#user-content-sec%3Aintro">節へ</a>');
@@ -267,13 +267,13 @@ describe("本文の中の id か name を指すリンク", () => {
     ).toContain('<a href="#user-content-fn-注">脚注へ</a>');
   });
 
-  test("percent-encoding を解けず、書かれたままの名前も本文に無いときは、行き先を変えないこと", () => {
+  test("percent-encoding をデコードできず、書かれたままの名前も本文に無いときは、リンク先を変えないこと", () => {
     expect(
       render('<a href="#%E3%81">x</a>\n\n<h2 id="a">a</h2>').html,
     ).toContain('<a href="#%E3%81">x</a>');
   });
 
-  test("描けない directive の `[ ]` の中の id は、リンクの行き先に数えないこと", () => {
+  test("描けない directive の `[ ]` の中の id は、リンク先に数えないこと", () => {
     expect(
       render('[上へ](#top)\n\n::figure[<b id="top">上</b>]{#missing}').html,
     ).toBe('<p><a href="#top">上へ</a></p>');

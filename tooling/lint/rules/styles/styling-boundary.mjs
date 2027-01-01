@@ -193,7 +193,7 @@ const stylingBoundary = {
     type: "problem",
     docs: {
       description:
-        "画面のコードでは、class の検査が中身を読めない className と style を、features と components の ui/ の外では className と style のすべてを止め、ui/ では className を検査できる形に、style を CSS 変数だけに限る。packages/ui では style を止めない。どこでも、中身を検査できない JSX の props の spread を止める。",
+        "画面のコードでは、style と、class の検査が中身を読めない className を止める。features と components の ui/ の外では、className と style をすべて止める。ui/ では、className を検査できる形に、style を CSS 変数だけに限る。packages/ui では、style を止めない。どこでも、中身を検査できない JSX の props の spread を止める。",
     },
     schema: [
       {
@@ -211,9 +211,9 @@ const stylingBoundary = {
       classOutsideUi:
         "features と components の ui/ の外では、class を書きません。見た目は packages/ui の部品の props で選び、class が要るなら ui/ に部品を置きます。",
       uncheckedClassName:
-        "部品の className には、文字列のリテラル・文字列の配列・受け取った className の転送・同じファイルの、使う所より前の const で名前が …ClassName(s) の変数(文字列・文字列の配列・ここに挙げた呼び出しの結果と、文字列の一覧の引き当て)・@analemma/ui の merge と、その tv で作った関数と slots の呼び出し(render props なら、呼び出しを返す関数)と、それらをその場の条件(? :・&&・||・??)やテンプレートリテラル(補間の前後は空白で区切る)で選ぶ式を渡します。merge の引数と、tv で作った関数に渡す className の option も、同じ形にし、option はその場に書きます。ほかの変数・ほかの関数・補間につなげて作る class は、class の検査が中身を読めません。",
+        "部品の className には、次の4つと、それらをその場の条件(? :・&&・||・??)やテンプレートリテラル(補間の前後は空白で区切る)で選ぶ式を渡します。(1) 文字列のリテラルと、文字列の配列。(2) 受け取った className の転送。(3) @analemma/ui の merge と、その tv で作った関数と slots の呼び出し(render props なら、呼び出しを返す関数)。(4) 同じファイルの、使う所より前の const で、名前が …ClassName(s) の変数。中身は、文字列・文字列の配列・(3) の呼び出しの結果か、xClassNames[key] のようにキーで参照する文字列の一覧にします。merge の引数と、tv で作った関数に渡す className の option も、同じ形にし、option はその場に書きます。ほかの変数・ほかの関数・補間につなげて作る class は、class の検査が中身を読めません。",
       spread:
-        "JSX の props に spread できるのは、その場か、同じファイルの、使う所より前の const に書いて書き換えない、className・style・…ClassName を含まないオブジェクトと、見た目の props を返さないと確かめた React Aria の hook の値だけです。中身を検査できない値を渡すと、className や style が検査をすり抜けます。",
+        "JSX の props に spread できるのは、次の2つだけです。(1) className・style・…ClassName を含まないオブジェクト(その場に書くか、同じファイルの、使う所より前の const に書き、後から書き換えないもの)。(2) 見た目の props を返さないと確かめた、React Aria の hook の値。中身を検査できない値を渡すと、className や style が検査をすり抜けます。",
       styleOutsideUi:
         "style は ui/ の部品の中でだけ使います。画面のコードは、部品の props を使います。",
       styleNotObject:

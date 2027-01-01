@@ -20,7 +20,7 @@ import { selectionTouches } from "../looks/planning";
 import { measuredRootFontSize, rootFontSize } from "../root-font-size";
 import { tableWidget } from "./table-widget";
 
-/** 部品に置き換えて描く表。 */
+/** widget に置き換えて描く表。 */
 export type TableBlock = Span & {
   /** 表の記法。 */
   readonly source: string;

@@ -37,7 +37,7 @@ bun install
 
 `bun install` は、コミットのときに検査を流す git の hook も入れる(git の `core.hooksPath` を `tooling/git-hooks` にする)。
 
-server は、HEIC の写真を `heif-dec` で PNG にしてから変換する。ICC の無い AVIF と、cICP で色を指定した PNG は、FFmpeg で写真が指定した色域から Display P3 に変換する。server のテストも両方のコマンドを使うので、入っていないと `bun run check` は失敗する。Mac では Homebrew で入れる(CI では workflow が入れる)。
+server は、HEIC の写真を `heif-dec` で PNG にしてから変換する。ICC の無い AVIF と、cICP で色を指定した PNG は、画像に指定された色域から Display P3 へ、FFmpeg で変換する。server のテストも両方のコマンドを使うので、入っていないと `bun run check` は失敗する。Mac では Homebrew で入れる(CI では workflow が入れる)。
 
 ```bash
 brew install libheif ffmpeg
@@ -102,10 +102,10 @@ Dropbox につなぐときは、Dropbox の App Console(https://www.dropbox.com/
 
 - access type は App folder にする。後から変えられない。
 - Permissions で `account_info.read`・`files.metadata.read`・`files.content.read` を有効にする。
-- Settings の OAuth 2 の Redirect URIs に、`AUTH_ORIGIN` に、Dropbox から戻る管理画面の path(`/images/dropbox/callback`)を付けた URL(開発では `http://localhost:5173/images/dropbox/callback`)を足す。
+- Settings の OAuth 2 の Redirect URIs に、Dropbox から戻る管理画面の URL(`AUTH_ORIGIN` に `/images/dropbox/callback` を付けたもの。開発では `http://localhost:5173/images/dropbox/callback`)を足す。
 - 「Allow public clients」は有効にしない(server は app secret で認可する)。
 
-管理画面(Stilus)は、Vite の開発のサーバーで動かす。`/api` と `/media`(配信用の画像)は server へ流すので、server も起動しておく。ブラウザでは `http://localhost:5173` を開く(`127.0.0.1` ではパスキーが使えない)。
+管理画面(Stilus)は、Vite の開発サーバーで動かす。`/api` と `/media`(配信用の画像)は server へ流すので、server も起動しておく。ブラウザでは `http://localhost:5173` を開く(`127.0.0.1` ではパスキーが使えない)。
 
 ```bash
 bun --cwd=apps/admin run dev
@@ -113,13 +113,13 @@ bun --cwd=apps/admin run dev
 
 | コマンド(`apps/admin` で流す) | 中身                                                 |
 | ----------------------------- | ---------------------------------------------------- |
-| `bun run dev`                 | 開発のサーバーを `http://localhost:5173` で起動する  |
+| `bun run dev`                 | 開発サーバーを `http://localhost:5173` で起動する    |
 | `bun run build`               | 本番の静的ファイルを `dist/` に書き出す              |
 | `bun run test`                | 管理画面のテストを、DOM(happy-dom)を用意してから流す |
 
 ## 本番の形で試す
 
-本番の置き場所はまだ決めていない。ここにあるのは、手元の Mac で、本番と同じ形(ビルドした管理画面を server が外部用のポートで配り、公開サイト Amayadori のサーバーが内部用のポートの公開 API を呼ぶ)を試す手順。開発用の PostgreSQL(`postgres`)とは別のコンテナの PostgreSQL を使い、データはコンテナを消すと消える。Amayadori は、このリポジトリの隣(`../amayadori`)に checkout しておく。
+本番の置き場所はまだ決めていない。ここにあるのは、手元の Mac で、本番と同じ形(ビルドした管理画面を server が外部用のポートで配信し、公開サイト Amayadori のサーバーが内部用のポートの公開 API を呼ぶ)を試す手順。開発用の PostgreSQL(`postgres`)とは別のコンテナの PostgreSQL を使い、データはコンテナを消すと消える。Amayadori は、このリポジトリの隣(`../amayadori`)に checkout しておく。
 
 | ポート | 中身                                                                 |
 | ------ | -------------------------------------------------------------------- |
@@ -186,7 +186,7 @@ bun --cwd=apps/admin run dev
    bun --cwd=apps/server --env-file="$HOME/analemma-trial/analemma.env" run passkey:enroll
    ```
 
-6. 管理画面の「デプロイ用のトークン」で、デプロイ用のトークンを発行し、token を写す。
+6. 管理画面の「デプロイ用のトークン」で、デプロイ用のトークンを発行し、token をコピーする。
 7. Amayadori の環境変数を `~/analemma-trial/amayadori.env` に書く。
 
    ```text
@@ -217,7 +217,7 @@ bun --cwd=apps/admin run dev
    bun --env-file="$HOME/analemma-trial/amayadori.env" run start
    ```
 
-9. 管理画面の「ページモジュール」で、送った種類のページモジュールを作って公開する。`http://127.0.0.1:13000` の一覧に出て、開くとページが描かれる。
+9. 管理画面の「ページモジュール」で、送った種類のページモジュールを作って公開する。`http://127.0.0.1:13000` の一覧に出て、開くとページが表示される。
 10. 試し終えたら、server と Amayadori を止め(Ctrl-C)、PostgreSQL のコンテナを消す。
 
     ```bash

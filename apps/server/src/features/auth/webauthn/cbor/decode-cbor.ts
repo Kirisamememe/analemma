@@ -212,7 +212,7 @@ export const decodeCbor = (
       }
 
       if (map.has(key.value)) {
-        return invalid("map のキーが重なっている");
+        return invalid("map のキーが重複している");
       }
 
       const value = readItem(depth + 1);

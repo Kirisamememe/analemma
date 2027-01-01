@@ -26,7 +26,7 @@ const rangesOf = (source: string): string[] => {
   return ranges;
 };
 
-describe("原稿の先頭の BOM", () => {
+describe("本文の先頭の BOM", () => {
   for (const [name, source] of [
     ["空の本文", ""],
     ["空行だけの本文", "\n"],

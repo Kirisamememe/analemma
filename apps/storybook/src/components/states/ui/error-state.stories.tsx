@@ -15,7 +15,7 @@ type FailingRetryProps = {
   layout: "inline" | "screen" | "embedded";
 };
 
-/** もう一度試すと、しばらく取り直してから、また失敗する欄。 */
+/** もう一度試すと、しばらくかけて取り直した後に、また失敗する欄。 */
 const FailingRetry = ({
   title,
   level,
@@ -78,7 +78,7 @@ export const Embedded: Story = {
 export const Retrying: Story = { args: { isRetrying: true } };
 
 export const FailedAgain: Story = {
-  /** もう一度試すと、1.5秒取り直してから、まだ読み込めないことを伝える。 */
+  /** もう一度試すと、1.5秒かけて取り直した後に、まだ読み込めないことを伝える。 */
   render: ({ title, level, layout }) => (
     <FailingRetry layout={layout} level={level} title={title} />
   ),

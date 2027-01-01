@@ -5,7 +5,7 @@ import { Text } from "@analemma/ui/typography";
 const meta = {
   title: "typography/Text",
   component: Text,
-  args: { children: "この管理画面に登録したパスキーを使います。" },
+  args: { children: "この管理画面に登録したパスキーを使います" },
   parameters: { stage: "fill" },
 } satisfies Meta<typeof Text>;
 

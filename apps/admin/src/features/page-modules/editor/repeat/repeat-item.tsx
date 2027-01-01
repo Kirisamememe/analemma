@@ -13,7 +13,7 @@ import { useTranslate } from "@/i18n/use-translate";
 type Props = RepeatItemActionsProps & {
   /** repeat の場所。 */
   path: string;
-  /** 要素の項目を描く関数。 */
+  /** 要素のフィールドをレンダリングする関数。 */
   children: (path: string, label: string) => ReactNode;
 };
 
@@ -55,5 +55,5 @@ const RepeatItemContent = ({
   );
 };
 
-/** repeat の1つの要素の帯と、その中の項目。 */
+/** repeat の1つの要素のヘッダーと、その中のフィールド。 */
 export const RepeatItem = memo(RepeatItemContent);

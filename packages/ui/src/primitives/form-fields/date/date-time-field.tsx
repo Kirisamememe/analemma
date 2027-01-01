@@ -25,15 +25,15 @@ export type DateTimeFieldProps = {
   label: string;
   /** 補足。 */
   description?: string | undefined;
-  /** 呼び出し元で管理する日時(時差付きの ISO 8601)。 */
+  /** 呼び出し元で管理する日時(UTC オフセット付きの ISO 8601)。 */
   value?: string | null | undefined;
-  /** 入力が要ることを示す文言。 */
+  /** 必須であることを示す文言。 */
   requiredLabel?: string | undefined;
   /** 入力が任意であることを示す文言。 */
   optionalLabel?: string | undefined;
   /** 値を変えたことを示す文言。 */
   changedLabel?: string | undefined;
-  /** 年・月・日・時・分が埋まっていないときに出す、誤りの知らせ。 */
+  /** 年・月・日・時・分が埋まっていないときに出す、エラーメッセージ。 */
   incompleteMessage: string;
   /** 無効か。 */
   isDisabled?: boolean | undefined;
@@ -45,15 +45,15 @@ export type DateTimeFieldProps = {
   onChange?: ((value: string | null) => void) | undefined;
   /** focus が外れたときに呼ぶ関数。 */
   onBlur?: (() => void) | undefined;
-  /** 確定前の入力があるかを尋ねるための ref。 */
+  /** 確定前の入力があるかを調べるための ref。 */
   uncommittedRef?: Ref<UncommittedInputHandle> | undefined;
-  /** 呼び出し元から渡す誤りの知らせ。 */
+  /** 呼び出し元から渡すエラーメッセージ。 */
   errorMessage?: string | undefined;
   /** 外から足すクラス名。 */
   className?: ClassName | undefined;
 };
 
-/** ラベルと補足と誤りの知らせを持ち、ブラウザの時間帯で分まで選ぶ日時の入力欄。 */
+/** ラベルと補足とエラーメッセージを持ち、ブラウザのタイムゾーンで分まで選ぶ日時の入力欄。 */
 export const DateTimeField = ({
   name,
   label,
@@ -89,7 +89,7 @@ export const DateTimeField = ({
       second: 0,
       millisecond: 0,
     }),
-  ); // 空の欄に打ち始めても、時間帯の付いた日時にする
+  ); // 空の欄に打ち始めても、タイムゾーン付きの日時にする
 
   const message = draft.incomplete ? incompleteMessage : errorMessage;
   const behavior = draft.incomplete ? "native" : validationBehavior;

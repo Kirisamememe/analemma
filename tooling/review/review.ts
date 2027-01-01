@@ -33,7 +33,7 @@ const PROMPTS = join(import.meta.dirname, "prompts");
 const MAX_BUFFER = 256 * 1024 * 1024;
 
 const USAGE =
-  "使い方:bun run review -- --perspective <観点> [--reviewer <モデル>] --base <比べる元のブランチ> [--head <レビューするブランチの名前かコミット>] [--full] [--max-rounds <1|2>] [--stack]";
+  "使い方:bun run review -- --perspective <観点> [--reviewer <モデル>] --base <比較元のブランチ> [--head <レビューするブランチの名前かコミット>] [--full] [--max-rounds <1|2>] [--stack]";
 
 const RUNNER_NAMES = {
   codex: "Codex",
@@ -123,15 +123,15 @@ const prepareWorkspace = ({
   return workspace;
 };
 
-/** 2回目からのレビューの材料を書き出す場所と、前の回。 */
+/** 2回目からのレビューの材料を書き出す場所と、前回のレビュー。 */
 type RereviewRequest = {
   /** 差分とコミットのメッセージを書き出したフォルダ。 */
   readonly context: string;
-  /** 前の回。 */
+  /** 前回のレビュー。 */
   readonly previous: PreviousRound;
-  /** 今の回にレビューするコミットの SHA。 */
+  /** 今回レビューするコミットの SHA。 */
   readonly head: string;
-  /** ブランチの変更の全体をレビューするか。 */
+  /** ブランチの変更全体をレビューするか。 */
   readonly full: boolean;
 };
 
@@ -242,7 +242,7 @@ const review = (request: ReviewArguments): number => {
 
     if (forced._tag === "Exhausted") {
       report(
-        `${pinned.resultsBranch} は、「${perspective.label}」の観点で ${String(forced.rounds)} 回レビューした。残った指摘は「割り切ったこと」に書くか、ユーザーに聞いてください(結果は ${results})。`,
+        `${pinned.resultsBranch} は、「${perspective.label}」の観点で ${String(forced.rounds)} 回レビューしました。残った指摘は「割り切ったこと」に書くか、ユーザーに聞いてください(結果は ${results})。`,
       );
 
       return 1;
@@ -266,7 +266,7 @@ const review = (request: ReviewArguments): number => {
 
   if (next._tag === "Exhausted") {
     report(
-      `${pinned.resultsBranch} は、「${perspective.label}」の観点で ${String(next.rounds)} 回レビューした。残った指摘は「割り切ったこと」に書くか、ユーザーに聞いてください(結果は ${results})。`,
+      `${pinned.resultsBranch} は、「${perspective.label}」の観点で ${String(next.rounds)} 回レビューしました。残った指摘は「割り切ったこと」に書くか、ユーザーに聞いてください(結果は ${results})。`,
     );
 
     return 1;
@@ -282,7 +282,7 @@ const review = (request: ReviewArguments): number => {
   if (next.round > 1 && !request.full) {
     const problem =
       previous === undefined
-        ? "前の回の試行の記録か結果が無いので、直したコミットを決められない。--full を付けて、ブランチの変更の全体をレビューしてください。"
+        ? "前回の試行の記録か結果が無いので、直したコミットを決められません。--full を付けて、ブランチの変更全体をレビューしてください。"
         : checkFixRange(repoRoot, {
             previous,
             head: pinned.head,
@@ -352,7 +352,7 @@ const review = (request: ReviewArguments): number => {
 
   writeRecord(record);
   say(
-    `「${perspective.label}」の観点の ${String(next.round)} 回目のレビューを、${RUNNER_NAMES[reviewer.runner]} の ${reviewer.model} で流す。数分から数十分かかる。`,
+    `「${perspective.label}」の観点の ${String(next.round)} 回目のレビューを、${RUNNER_NAMES[reviewer.runner]} の ${reviewer.model} で流します。数分から数十分かかります。`,
   );
 
   try {

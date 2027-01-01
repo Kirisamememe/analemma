@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { InsetFrame } from "@analemma/ui/layout";
 import { DiffRow } from "@analemma/ui/patterns/diff";
 
-/** 前後の値の違いに渡す値。 */
+/** 前後の値の違いを見せる部品に渡す値。 */
 type Props = {
   /** 前の値。 */
   before: string;

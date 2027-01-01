@@ -16,10 +16,13 @@ import { UnpinBlockedDialog } from "@/features/tags/dialogs/unpin-blocked-dialog
 import { TagPinContext } from "@/features/tags/hooks/tag-pin-context";
 import { useTagPin } from "@/features/tags/hooks/use-tag-pin";
 import { applyTagChange } from "@/features/tags/logic/apply-tag-change";
-import type { TagEdit } from "@/features/tags/queries/manage-tags";
+import {
+  loadTagUsage,
+  type TagEdit,
+} from "@/features/tags/queries/manage-tags";
 import { TagList } from "@/features/tags/tag-list";
 import { useTranslate } from "@/i18n/use-translate";
-import { tagsQueryKey, loadTags } from "@/queries/tags-query";
+import { TAG_USAGE_KEY } from "@/queries/tags-query";
 
 type ToggleKind = "pin" | "unpin";
 
@@ -39,7 +42,7 @@ type BlockedUnpin = {
   readonly isOpen: boolean;
 };
 
-const QUERY_KEYS = [tagsQueryKey()];
+const QUERY_KEYS = [TAG_USAGE_KEY];
 
 /** タグの一覧と、編集の Dialog。 */
 export const TagManager = (): ReactNode => {
@@ -47,8 +50,8 @@ export const TagManager = (): ReactNode => {
   const { api } = useAppContext();
 
   const query = useApiQuery({
-    key: tagsQueryKey(),
-    load: () => loadTags(api),
+    key: TAG_USAGE_KEY,
+    load: () => loadTagUsage(api),
   });
 
   const [edit, setEdit] = useState<TagEdit>();
@@ -92,7 +95,7 @@ export const TagManager = (): ReactNode => {
     });
   };
 
-  const tags = query._tag === "Loaded" ? query.data.tags : [];
+  const tags = query._tag === "Loaded" ? query.data : [];
   const displayed = applyTagChange(tags, pending);
 
   const pinState = { isUpdating, pending };

@@ -12,7 +12,7 @@ import type { AttachedTag } from "@/queries/tags-query";
 type Props = {
   /** 入力中の画像。 */
   upload: ImageUpload;
-  /** 原稿を読み書きする先。 */
+  /** 入力内容を読み書きする先。 */
   metadata: ReturnType<typeof useUploadDialog>["metadata"];
 };
 

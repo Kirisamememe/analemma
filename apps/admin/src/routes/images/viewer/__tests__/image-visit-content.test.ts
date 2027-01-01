@@ -30,7 +30,7 @@ const open = () => {
   return { server, first, second, ...app };
 };
 
-describe("画像を送るときの表示", () => {
+describe("前後の画像に切り替えるときの表示", () => {
   test("次の画像を読み込むまで元の画像と情報を保ち、読み終えた img をそのまま表示する", async () => {
     const { first, second, history } = open();
     const panel = await screen.findByRole("complementary");
@@ -87,7 +87,7 @@ describe("画像を送るときの表示", () => {
       ).toBe("fetching");
     });
     expect(
-      screen.getByText("画像の情報を読み込んでいます。", {
+      screen.getByText("画像情報を読み込んでいます", {
         selector: "span:not(.sr-only)",
       }),
     ).toBeDefined();
@@ -122,7 +122,7 @@ describe("画像を送るときの表示", () => {
     });
     await screen.findByAltText(first.alt ?? "");
     expect(
-      screen.queryByText("画像の情報を読み込んでいます。", {
+      screen.queryByText("画像情報を読み込んでいます", {
         selector: "span:not(.sr-only)",
       }),
     ).toBeNull();

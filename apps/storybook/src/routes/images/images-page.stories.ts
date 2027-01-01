@@ -232,7 +232,7 @@ const uploadStory = ({
       };
     },
   },
-  /** 画像一覧に見本の画像をまとめて落とし、指定した枚数がアップロードされるまで待つ。 */
+  /** 画像一覧に見本の画像をまとめてドロップし、指定した枚数がアップロードされるまで待つ。 */
   play: async ({ canvas }) => {
     const main = await canvas.findByRole("main");
     const list = await within(main).findByRole("list", { name: /.+/v });
@@ -281,7 +281,7 @@ const uploadStory = ({
 });
 
 export const DraggingImages: Story = {
-  /** 画像一覧に画像を重ね、落とす前の案内を表示する。 */
+  /** 画像一覧に画像を重ね、ドロップする前の案内を表示する。 */
   play: async ({ canvas }) => {
     const main = await canvas.findByRole("main");
     const list = await within(main).findByRole("list", { name: /.+/v });
@@ -467,7 +467,7 @@ export const LoadingMatchMode: Story = {
     path: pathWithTags("山", "夕景"),
     createRoutes: holdResponses(({ match }) => match === "all"),
   },
-  /** 絞り込みの条件ですべて含むに切り替え、画像の応答を待つ間も両方の枚数を表示する。 */
+  /** 絞り込みの条件を「すべて含む」に切り替え、画像の応答を待つ間も両方の枚数を表示する。 */
   play: async ({ canvas, canvasElement }) => {
     const text = labels(canvasElement);
     await canvas.findByRole("list", {

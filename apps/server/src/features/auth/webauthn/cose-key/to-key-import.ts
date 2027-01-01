@@ -115,7 +115,7 @@ const checkShape = (
   }
 
   if ((PRIVATE_LABELS[keyType] ?? []).some((label) => map.has(label))) {
-    return invalid("秘密鍵の項目がある");
+    return invalid("秘密鍵のパラメーターがある");
   }
 
   return curve === undefined || map.get(KEY.crv) === curve

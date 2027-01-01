@@ -27,7 +27,8 @@ const rule = {
   meta: {
     type: "problem",
     docs: {
-      description: "Allow at most one oRPC procedure handler per file",
+      description:
+        "1つのファイルに、oRPC の procedure を複数置くことを禁止する。",
     },
     schema: [],
   },

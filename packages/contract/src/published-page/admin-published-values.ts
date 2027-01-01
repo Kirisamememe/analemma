@@ -20,7 +20,7 @@ export const publishedValues = adminAccess
       imageIds: z
         .array(imageId.toLowerCase())
         .max(REFERENCES_MAX)
-        .describe("画像の項目が指す画像の ID。"),
+        .describe("画像のフィールドが指す画像の ID。"),
       tagIds: z
         .array(tagId.toLowerCase())
         .max(REFERENCES_MAX)
@@ -31,9 +31,11 @@ export const publishedValues = adminAccess
     z.object({
       images: z
         .record(imageId, publishedImageValue)
-        .describe("画像の ID ごとの、画像の項目の値。"),
+        .describe("画像の ID ごとの、画像のフィールドの値。"),
       collections: z
         .record(tagId, z.array(publishedArticleSummary))
-        .describe("タグの ID ごとの、記事コレクションの項目の値(新しい順)。"),
+        .describe(
+          "タグの ID ごとの、記事コレクションのフィールドの値(新しい順)。",
+        ),
     }),
   );

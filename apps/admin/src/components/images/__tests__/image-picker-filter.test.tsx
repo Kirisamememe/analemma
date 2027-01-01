@@ -118,7 +118,7 @@ test("タグの絞り込み・一致条件・並べ替え・空結果からの�
   ).toBeDefined();
 
   await user.click(
-    screen.getByRole("button", { name: "タグ無し", description: "1枚" }),
+    screen.getByRole("button", { name: "タグなし", description: "1枚" }),
   );
   await waitFor(() => {
     expect(within(list).getAllByRole("radio")).toHaveLength(1);
@@ -166,7 +166,7 @@ test("絞り込みを切り替えても選択中の画像を保ち、1枚・複�
     expect(screen.queryByRole("checkbox", { name: /月夜/v })).toBeNull();
   });
   await user.click(screen.getByRole("checkbox", { name: /波/v }));
-  expect(screen.getByRole("status").textContent).toBe("選択中の画像 2 枚");
+  expect(screen.getByRole("status").textContent).toBe("選択中の画像 2枚");
   await user.click(screen.getByRole("button", { name: "選択を確定" }));
   expect(confirmMultiple).toHaveBeenCalledWith([
     server.images()[2],
@@ -311,10 +311,10 @@ test("前に開いたときのタグの枚数は、次に開いたときに出�
 
   const { app, wrapper } = await setup({
     ...server.routes,
-    "admin/tags/list": async (input) => {
+    "admin/images/counts": async (input) => {
       if (isReopened) await gate.promise;
 
-      return server.routes["admin/tags/list"](input);
+      return server.routes["admin/images/counts"](input);
     },
   });
 

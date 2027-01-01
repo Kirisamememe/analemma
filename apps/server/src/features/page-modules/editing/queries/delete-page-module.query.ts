@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { pageModule } from "@/db/schema/page-module";
 import type { DatabaseExecutor } from "@/platform/database";
 
-/** ページモジュールの行を消し、消せたかを返す。 */
+/** ページモジュールの行を削除し、削除できたかを返す。 */
 export const deletePageModule = async (
   db: DatabaseExecutor,
   id: string,

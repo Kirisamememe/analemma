@@ -65,7 +65,7 @@ describe("記号を外す", () => {
   });
 });
 
-describe("種類を変える", () => {
+describe("形式を変える", () => {
   test.each([
     {
       name: "箇条書きを番号付きに",
@@ -92,7 +92,7 @@ describe("種類を変える", () => {
       expected: "- a\n  1. b‸",
     },
     {
-      name: "すでにその種類の項目は、そのまま残す",
+      name: "すでにその形式の項目は、そのまま残す",
       scene: "«- a\n\n1. b»",
       kind: "bullet",
       expected: "«- a\n\n- b»",
@@ -103,11 +103,11 @@ describe("種類を変える", () => {
 });
 
 describe("タスク", () => {
-  test("タスクの印も、記号と一緒に外す", () => {
+  test("チェックボックスも、記号と一緒に外す", () => {
     expect(toggled("- [x] a‸", "task")).toBe("a‸");
   });
 
-  test("タスクを、箇条書きと番号付きに変えると、印を取る", () => {
+  test("タスクを箇条書きか番号付きに変えると、チェックボックスを外す", () => {
     expect(toggled("- [ ] a‸", "bullet")).toBe("- a‸");
     expect(toggled("- [x] a‸", "ordered")).toBe("1. a‸");
   });

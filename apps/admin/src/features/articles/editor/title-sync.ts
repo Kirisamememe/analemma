@@ -1,6 +1,6 @@
-/** 本文の最初の H1 を読み書きする相手。 */
+/** 本文の最初の H1 を読み書きする操作。 */
 export type HeadingSource = {
-  /** 本文の最初の H1 を平文で返す(無ければ null)。 */
+  /** 本文の最初の H1 をプレーンテキストで返す(無ければ null)。 */
   readonly firstHeading: () => string | null;
   /** 本文の最初の H1 を書き換える(無ければ先頭に足す)。 */
   readonly setFirstHeading: (title: string) => void;

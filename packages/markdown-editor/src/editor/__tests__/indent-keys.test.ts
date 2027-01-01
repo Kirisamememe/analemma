@@ -60,7 +60,7 @@ describe("箇条書きの外の Tab", () => {
 });
 
 describe("箇条書きの外の Shift+Tab", () => {
-  test("選択にある行の初めの空白を、4つまで減らすこと", () => {
+  test("選択範囲にある行の行頭の空白を、4つまで減らすこと", () => {
     expect(untabbed({ doc: "    a\n      b\nc", anchor: 0, head: 12 })).toBe(
       "a\n  b\nc",
     );
@@ -82,11 +82,14 @@ describe("箇条書きを動かした後のコード", () => {
   test.each([
     "- p\n- target\n- a\n  - b\n2. Makefile\n\n       all:\n       \t@echo ok",
     " > - p\n > - target\n > - Makefile\n >\n >   ~~~make\n>   all:\n>   \t@echo ok\n >   ~~~",
-  ])("別の項目を動かしても、掲載するコードを保つこと(%j)", (doc) => {
-    expect(tabbed({ doc, anchor: doc.indexOf("target") })).toBe(
-      doc.replace("- target", "  - target"),
-    );
-  });
+  ])(
+    "項目を動かしても、ほかの項目のコードブロックを変えないこと(%j)",
+    (doc) => {
+      expect(tabbed({ doc, anchor: doc.indexOf("target") })).toBe(
+        doc.replace("- target", "  - target"),
+      );
+    },
+  );
 
   test("引用の記号の位置が行ごとに違っても、項目を動かすときにコードの中身を保つこと", () => {
     const doc =

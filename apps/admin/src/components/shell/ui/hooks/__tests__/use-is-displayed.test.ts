@@ -21,7 +21,7 @@ class FakeResizeObserver {
   }
 }
 
-/** 見ている要素の幅が変わったことを知らせる。 */
+/** 監視している要素の幅が変わったことを通知する。 */
 const resizeTo = (target: Element, width: number) => {
   const entry: ResizeObserverEntry = {
     target,
@@ -42,7 +42,7 @@ afterEach(() => {
 });
 
 describe("useIsDisplayed", () => {
-  test("付けた要素が大きさを持つ間だけ、描かれていると読む", () => {
+  test("ref を付けた要素に大きさがある間だけ、表示されていると判定する", () => {
     Object.assign(globalThis, { ResizeObserver: FakeResizeObserver });
 
     const { result } = renderHook(() => useIsDisplayed());
@@ -60,7 +60,21 @@ describe("useIsDisplayed", () => {
     expect(result.current.isDisplayed).toBe(false);
   });
 
-  test("要素から外すと、見るのをやめる", () => {
+  test("ref を付けた時点で要素に大きさがあれば、ResizeObserver の通知を待たずに、表示されていると判定する", () => {
+    Object.assign(globalThis, { ResizeObserver: FakeResizeObserver });
+
+    const { result } = renderHook(() => useIsDisplayed());
+    const probe = document.createElement("span");
+
+    probe.getBoundingClientRect = () => new DOMRect(0, 0, 1, 1);
+    act(() => {
+      result.current.attach(probe);
+    });
+
+    expect(result.current.isDisplayed).toBe(true);
+  });
+
+  test("要素から外すと、監視をやめる", () => {
     Object.assign(globalThis, { ResizeObserver: FakeResizeObserver });
 
     const { result } = renderHook(() => useIsDisplayed());

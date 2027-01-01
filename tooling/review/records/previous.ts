@@ -3,27 +3,27 @@ import { join } from "node:path";
 
 import type { Perspective } from "../perspectives";
 
-/** 前の回で結果を出した試行。 */
+/** 前回のレビューで結果を出した試行。 */
 export type PreviousRound = {
-  /** 前の回の番号。 */
+  /** 前回が何回目か。 */
   readonly round: number;
-  /** 前の回がレビューしたコミットの SHA。 */
+  /** 前回レビューしたコミットの SHA。 */
   readonly head: string;
-  /** 前の回の判定を読めたか。 */
+  /** 前回の判定を読めたか。 */
   readonly hasVerdict: boolean;
-  /** 前の回の結果のファイル。 */
+  /** 前回の結果のファイル。 */
   readonly result: string;
-  /** 前の回の採否の記録のファイル。 */
+  /** 前回の採否の記録のファイル。 */
   readonly decisions: string | undefined;
 };
 
-/** 前の回を探す材料。 */
+/** 前回のレビューを探す材料。 */
 type PreviousRoundQuery = {
   /** 結果のフォルダ。 */
   readonly results: string;
   /** レビューの観点。 */
   readonly perspective: Perspective;
-  /** 今の回の番号。 */
+  /** 今回が何回目か。 */
   readonly round: number;
 };
 
@@ -56,7 +56,7 @@ const readCompletedTrial = (text: string): CompletedTrial | undefined => {
     : undefined;
 };
 
-/** 前の回の試行の記録から、結果を出した試行を探す。 */
+/** 前回の試行の記録から、結果を出した試行を探す。 */
 export const findPreviousRound = ({
   perspective,
   results,

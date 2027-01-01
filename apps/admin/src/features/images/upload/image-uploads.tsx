@@ -15,13 +15,13 @@ import { UploadFileInput } from "./upload-file-input";
 import { UploadLeaveDialog } from "./upload-leave-dialog";
 
 import { PageHeader } from "@/components/page-header/ui/page-header";
+import { ManageTagsLink } from "@/components/tags/ui/manage-tags-link";
 import { ImageDropHint } from "@/features/images/ui/upload/image-drop-hint";
 import { UploadNotice } from "@/features/images/ui/upload/upload-notice";
-import { ManageTagsLink } from "@/features/tags/ui/manage-tags-link";
 import { useTranslate } from "@/i18n/use-translate";
 
 type Props = {
-  /** 画像を見る画面への行き先を返す関数。 */
+  /** 画像ビューアの行き先を返す関数。 */
   imageHref: (id: string) => string;
   /** タグ管理画面の行き先。 */
   manageHref: string;

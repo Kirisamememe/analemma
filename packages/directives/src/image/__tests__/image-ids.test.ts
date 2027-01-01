@@ -24,12 +24,12 @@ test("引用・箇条書き・定義に無い container の中の画像も、数
   ).toEqual(["a", "b", "c"]);
 });
 
-test("書き方を誤った画像と、ほかの directive を、数えないこと", () => {
+test("構文に誤りのある画像と、ほかの directive を、数えないこと", () => {
   expect(
     imageIds('::image\n\n::image{id=""}\n\n::image{#a .wide}\n\n::video{#v}'),
   ).toEqual([]);
 });
 
-test("外の URL の画像を、数えないこと", () => {
+test("外部 URL の画像を、数えないこと", () => {
   expect(imageIds("![海](https://example.com/sea.jpg)")).toEqual([]);
 });

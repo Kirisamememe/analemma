@@ -75,7 +75,7 @@ describe("git の hook", () => {
     ).toEqual([]);
   });
 
-  test("形が合い、ほかのリポジトリの名前が無ければ、コミットできること", () => {
+  test("メッセージが形式に合い、ほかのリポジトリの名前が無ければ、コミットできること", () => {
     const root = makeRepository("passing");
 
     writeFileSync(join(root, "a.md"), "中身\n");
@@ -103,7 +103,7 @@ describe("git の hook", () => {
     expect(result.stderr).toContain(":1: 「hidden-repo」");
   });
 
-  test("形の合わないメッセージなら、コミットを止めること", () => {
+  test("形式に合わないメッセージなら、コミットを止めること", () => {
     const root = makeRepository("format");
     writeFileSync(join(root, "a.md"), "中身\n");
 

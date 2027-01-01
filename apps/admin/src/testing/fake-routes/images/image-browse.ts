@@ -26,6 +26,15 @@ export const imagesInScope = (
     ? images.filter(({ status }) => status === "published")
     : images;
 
+const countByTag = (images: readonly FakeImage[]) => {
+  const ids = images.flatMap(({ tags }) => tags.map(({ id }) => id));
+
+  return [...new Set(ids)].toSorted().map((tagId) => ({
+    tagId,
+    count: ids.filter((id) => id === tagId).length,
+  }));
+};
+
 const compareTakenAt = (a: string | null, b: string | null): number => {
   if (a === b) return 0;
 
@@ -48,7 +57,7 @@ const ordered = (images: readonly FakeImage[], options: ImageInputs["list"]) =>
     .filter((image) => matchesImageFilter(image, options))
     .toSorted((a, b) => compare(options.order)(a, b));
 
-/** タグ・状態・並び順と cursor に対応する作り物の一覧。 */
+/** タグ・状態・並び順と cursor に対応する fake の一覧。 */
 export const imagePage = (
   images: readonly FakeImage[],
   input: ImageInputs["list"],
@@ -72,7 +81,7 @@ export const imagePage = (
   };
 };
 
-/** 作り物の一覧の並びで前後の画像を探す。 */
+/** fake の一覧の並びで前後の画像を探す。 */
 export const browseNeighbors = (
   images: readonly FakeImage[],
   input: ImageInputs["browseNeighbors"],
@@ -94,7 +103,7 @@ export const browseNeighbors = (
   };
 };
 
-/** 作り物の画像全体からタグの一致条件と状態ごとの件数を返す。 */
+/** fake の画像全体からタグの一致条件と状態ごとの件数を返す。 */
 export const imageCounts = (
   library: readonly FakeImage[],
   options: Options,
@@ -111,6 +120,7 @@ export const imageCounts = (
 
   return {
     total: images.length,
+    byTag: countByTag(images),
     untagged: images.filter((image) => image.tags.length === 0).length,
     any: images.filter((image) =>
       matchesImageFilter(image, { ...options, match: "any" }),

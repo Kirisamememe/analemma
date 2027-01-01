@@ -7,11 +7,11 @@ import { resolveImageFieldState } from "./logic/resolve-image-field-state";
 import { ImageFieldPanel } from "./ui/field/image-field-panel";
 
 type Props = ImageFieldInput & {
-  /** 項目のラベル。 */
+  /** フィールドのラベル。 */
   label: string;
-  /** 必須の項目か。 */
+  /** 必須のフィールドか。 */
   required: boolean;
-  /** 操作する項目と、そこまでの group や repeat の要素名。 */
+  /** 操作するフィールドと、そこまでの group や repeat の要素名。 */
   target: string;
   /** 入力エラーの文言。 */
   error?: string | undefined;
@@ -21,7 +21,7 @@ type Props = ImageFieldInput & {
   isDisabled?: boolean | undefined;
 };
 
-/** 画像を1枚選ぶ・差し替える・外す項目。 */
+/** 画像を1枚選ぶ・差し替える・外すフィールド。 */
 export const ImageField = (props: Props): ReactNode => {
   const { label, required, target, error, isDisabled = false, value } = props;
 

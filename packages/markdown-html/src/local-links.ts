@@ -28,11 +28,11 @@ const decoded = (fragment: string): string => {
   }
 };
 
-/** 本文の中の、リンクの行き先になれる id と name を集める。 */
+/** 本文の中の、リンク先になれる id と name を集める。 */
 export const collectAnchors = (roots: readonly Nodes[]): ReadonlySet<string> =>
   new Set(roots.flatMap((root) => anchorsIn(root)));
 
-/** 本文の中の id か name を指すリンクの行き先を、前に文字列が付いた後の名前に合わせる。 */
+/** 本文の中の id か name を指すリンク先を、前に文字列が付いた後の名前に合わせる。 */
 export const linkToAnchor = (
   { properties, tagName }: Element,
   anchors: ReadonlySet<string>,

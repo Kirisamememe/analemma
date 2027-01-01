@@ -7,8 +7,8 @@ const LOGIN = { kind: "login" } as const;
 
 const later = (ms: number): Date => new Date(NOW.getTime() + ms);
 
-describe("challenge の表", () => {
-  test("出した challenge を、同じ用途で1回だけ取り出せること", () => {
+describe("challenge の store", () => {
+  test("発行した challenge を、同じ用途で1回だけ取り出せること", () => {
     const store = createChallengeStore({ capacity: 10, lifetimeMs: 1000 });
     const challenge = store.issue(LOGIN, NOW);
     const taken = store.take(challenge, { purpose: LOGIN, now: NOW });
@@ -33,7 +33,7 @@ describe("challenge の表", () => {
     expect(new Set(challenges).size).toBe(5);
   });
 
-  test("寿命を過ぎた challenge は取り出せず、表からも消えること", () => {
+  test("寿命を過ぎた challenge は取り出せず、store からも消えること", () => {
     const store = createChallengeStore({ capacity: 10, lifetimeMs: 1000 });
     const challenge = store.issue(LOGIN, NOW);
 
@@ -79,7 +79,7 @@ describe("challenge の表", () => {
     }
   });
 
-  test("満杯なら、古いものから捨てて新しい challenge を出すこと", () => {
+  test("満杯なら、古いものから捨てて新しい challenge を発行すること", () => {
     const store = createChallengeStore({ capacity: 2, lifetimeMs: 1000 });
     const first = store.issue(LOGIN, NOW);
     const second = store.issue(LOGIN, NOW);

@@ -16,13 +16,13 @@ describe("checkListedFields", () => {
     });
   });
 
-  test("足りない項目を、slug・タイトル・日時の順に返すこと", () => {
+  test("足りないフィールドを、slug・タイトル・日時の順に返すこと", () => {
     expect(
       checkListedFields({ datetime: null, title: null, slug: null }),
     ).toEqual({ _tag: "Incomplete", fields: ["slug", "title", "datetime"] });
   });
 
-  test("公開中・非公開の記事の形に合わない値も、足りない項目に数えること", () => {
+  test("公開中・非公開の記事の形に合わない値も、足りないフィールドに数えること", () => {
     for (const slug of ["Bad_Slug", "my-", "改行\nあり"]) {
       expect(checkListedFields({ ...complete, slug })).toEqual({
         _tag: "Incomplete",

@@ -5,7 +5,7 @@ import { ServerErrorContext } from "./server-error-context";
 const noop = (): void => undefined;
 const emptySnapshot = (): string | undefined => undefined;
 
-/** 指定した場所の、server が断った誤りの知らせを購読する。 */
+/** 指定した場所の、server が返したエラーのメッセージを購読する。 */
 export const useServerError = (name: string): string | undefined => {
   const store = useContext(ServerErrorContext);
 

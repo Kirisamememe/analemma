@@ -18,8 +18,8 @@ const nest = (...types: ("group" | "repeat")[]): FieldDefinitionInput[] =>
 const parse = (fields: FieldDefinitionInput[]) =>
   kindDefinition.safeParse({ name: "about", label: "自己紹介", fields });
 
-describe("項目の入れ子", () => {
-  test("種類の直下の項目を1段と数え、グループと繰り返しを2段まで重ねた3段は受け付けること", () => {
+describe("フィールドの入れ子", () => {
+  test("種類の直下のフィールドを1段と数え、グループと繰り返しを2段まで重ねた3段は受け付けること", () => {
     expect(parse(nest("group", "repeat")).success).toBe(true);
     expect(parse(nest("repeat", "group")).success).toBe(true);
   });
@@ -30,13 +30,14 @@ describe("項目の入れ子", () => {
     ).toMatchObject([
       {
         path: ["fields"],
-        message: "項目の入れ子は、種類の直下の項目を含めて 3 段まで",
+        message:
+          "フィールドの入れ子は、種類の直下のフィールドを含めて 3 段まで",
       },
     ]);
   });
 });
 
-describe("真偽値の項目", () => {
+describe("真偽値のフィールド", () => {
   test("既定値を省くと false にし、書けばその値にすること", () => {
     expect(
       parse([
@@ -63,7 +64,7 @@ describe("真偽値の項目", () => {
         {
           path: ["fields", 0, "optional"],
           message:
-            "真偽値の項目には optional を指定できない。3つ目の状態が要るなら select を使う",
+            "真偽値のフィールドには optional を指定できない。3つ目の状態が要るなら select を使う",
         },
       ]);
     },

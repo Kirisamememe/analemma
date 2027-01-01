@@ -45,7 +45,7 @@ test.each(["true", "false", "null"])(
         },
       },
     });
-    expect(await screen.findByText("この種類はもうありません。")).toBeDefined();
+    expect(await screen.findByText("この種類はもうありません")).toBeDefined();
     expect(received).toEqual({ name });
   },
 );
@@ -83,7 +83,7 @@ test("一覧から種類を選んで作り、編集の画面から一覧に戻�
   );
   await clickSave(user);
 
-  await screen.findByText("ページモジュールを作成しました。");
+  await screen.findByText("ページモジュールを作成しました");
   const [created] = server.pageModules();
   expect(created?.content).toEqual({ lead: "こんにちは" });
   await screen.findByRole("button", { name: "ページモジュールを削除" });
@@ -162,6 +162,6 @@ test("種類を選んだ後、読み込む間にほかへ移した focus は、�
   await screen.findByRole("textbox", { name: "slug" });
 
   expect(ready.isConnected).toBe(true);
-  expect(ready.textContent).toBe("作成フォームを表示しました。");
+  expect(ready.textContent).toBe("作成フォームを表示しました");
   expect(document.activeElement).toBe(back);
 });

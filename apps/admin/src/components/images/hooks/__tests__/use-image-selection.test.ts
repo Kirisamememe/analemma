@@ -10,7 +10,7 @@ import { createImageRoutes } from "@/testing/fake-routes/create-image-routes";
 
 afterEach(cleanup);
 
-test("選んだ画像が追加済みになったとき、選択元を保って確定できる枚数を更新する", () => {
+test("選んだ画像が追加済みになったとき、選択状態の store は変えずに、確定できる枚数を更新する", () => {
   const [image] = createImageRoutes([{ title: "湖" }]).images();
 
   if (image === undefined) throw new Error("テスト用の画像がありません");

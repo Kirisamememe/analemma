@@ -24,13 +24,13 @@ export type DateFieldProps = {
   defaultValue?: string | undefined;
   /** 呼び出し元で管理する日付。 */
   value?: string | null | undefined;
-  /** 入力が要ることを示す文言。 */
+  /** 必須であることを示す文言。 */
   requiredLabel?: string | undefined;
   /** 入力が任意であることを示す文言。 */
   optionalLabel?: string | undefined;
   /** 値を変えたことを示す文言。 */
   changedLabel?: string | undefined;
-  /** 年・月・日が埋まっていないときに出す、誤りの知らせ。 */
+  /** 年・月・日が埋まっていないときに出す、エラーメッセージ。 */
   incompleteMessage: string;
   /** 無効か。 */
   isDisabled?: boolean | undefined;
@@ -42,9 +42,9 @@ export type DateFieldProps = {
   onChange?: ((value: string | null) => void) | undefined;
   /** focus が外れたときに呼ぶ関数。 */
   onBlur?: (() => void) | undefined;
-  /** 確定前の入力があるかを尋ねるための ref。 */
+  /** 確定前の入力があるかを調べるための ref。 */
   uncommittedRef?: Ref<UncommittedInputHandle> | undefined;
-  /** 呼び出し元から渡す誤りの知らせ。 */
+  /** 呼び出し元から渡すエラーメッセージ。 */
   errorMessage?: string | undefined;
   /** 送る前に日付を確かめる関数。 */
   validate?: ((value: string) => string | undefined) | undefined;
@@ -52,7 +52,7 @@ export type DateFieldProps = {
   className?: ClassName | undefined;
 };
 
-/** ラベルと補足と誤りの知らせを持つ、日付の入力欄。 */
+/** ラベルと補足とエラーメッセージを持つ、日付の入力欄。 */
 export const DateField = ({
   name,
   label,

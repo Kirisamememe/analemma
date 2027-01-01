@@ -48,7 +48,7 @@ const PasskeyRows = (): ReactNode => {
         <Dialog
           isOpen={isOpen}
           onOpenChange={setIsOpen}
-          title={`「${deleting}」を削除しますか?`}
+          title={`「${deleting}」を削除しますか？`}
         >
           <Text>
             削除すると、Dialog

@@ -22,10 +22,10 @@ const REVOKE: Readonly<Record<RevokeFailure, MessageKey>> = {
   Unexpected: "deployTokens.failed",
 };
 
-/** 発行の失敗を、失敗の Toast の文言の訳のキーにする。 */
+/** 発行に失敗した理由を、Toast に出す文言の翻訳キーにする。 */
 export const toIssueFailure = (outcome: IssueFailure): MessageKey =>
   ISSUE[outcome];
 
-/** 取り消しの失敗を、失敗の Toast の文言の訳のキーにする。 */
+/** 取り消しに失敗した理由を、Toast に出す文言の翻訳キーにする。 */
 export const toRevokeFailure = (outcome: RevokeFailure): MessageKey =>
   REVOKE[outcome];

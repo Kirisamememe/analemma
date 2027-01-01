@@ -2,7 +2,7 @@
 export type ChangedFile = {
   /** 変更後のパス。 */
   readonly path: string;
-  /** 変更の種類。 */
+  /** git の変更ステータス。 */
   readonly status: "A" | "M" | "D" | "R" | "Other";
   /** 移動前のパス。 */
   readonly previousPath?: string | undefined;

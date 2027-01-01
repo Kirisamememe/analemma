@@ -1,4 +1,4 @@
-import "@/app/zod-config"; // contract のスキーマを作る前に当てる
+import "@/app/zod-config"; // contract のスキーマを作る前に、Zod を設定する
 import { createBrowserHistory } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

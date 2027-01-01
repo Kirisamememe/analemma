@@ -113,7 +113,7 @@ test("画像を取得できないときは案内と差し替え・外すボタ�
     "ja",
   );
 
-  expect(screen.getByText("画像がありません")).toBeDefined();
+  expect(screen.getByText("削除された画像です")).toBeDefined();
   await userEvent.click(
     screen.getByRole("button", { name: "差し替える（表紙）" }),
   );
@@ -132,7 +132,7 @@ test("画像を取得できないときは案内と差し替え・外すボタ�
       state={{ _tag: "Missing" }}
     />,
   );
-  expect(screen.getByText("画像がありません")).toBeDefined();
+  expect(screen.getByText("削除された画像です")).toBeDefined();
   expect(
     screen.getByRole("button", { name: "差し替える（表紙）" }),
   ).toBeDefined();
@@ -156,7 +156,7 @@ test("読み込み中と取得失敗をそれぞれの状態表示で描き、�
   );
 
   expect(screen.getByRole("status")).toBeDefined();
-  expect(screen.queryByText("画像がありません")).toBeNull();
+  expect(screen.queryByText("削除された画像です")).toBeNull();
 
   rerender(
     <ImageFieldPanel

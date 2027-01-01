@@ -9,13 +9,13 @@ export type ClientData = {
   readonly _tag: "Parsed";
   /** `webauthn.create` か `webauthn.get`。 */
   readonly type: string;
-  /** server が出した challenge の base64url。 */
+  /** server が発行した challenge の base64url。 */
   readonly challenge: string;
   /** リクエストを作ったページの origin。 */
   readonly origin: string;
   /** ほかの origin の iframe の中で作られたか。 */
   readonly crossOrigin: boolean;
-  /** `topOrigin` の項目があるか。 */
+  /** `topOrigin` プロパティがあるか。 */
   readonly hasTopOrigin: boolean;
 };
 

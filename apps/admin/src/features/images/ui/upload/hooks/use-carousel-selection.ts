@@ -1,6 +1,6 @@
 import { type KeyboardEvent, useCallback, useRef } from "react";
 
-const TAKEOVERS = ["pointerdown", "wheel", "touchstart", "keydown"] as const; // 利用者がスクロールを引き取った
+const TAKEOVERS = ["pointerdown", "wheel", "touchstart", "keydown"] as const; // 利用者が自分でスクロールを始めたとみなすイベント
 const ALIGNED_WITHIN = 2; // 左端からのずれ(px)が、これより小さければ寄せ終えたとする
 
 type FrameRef = (frame: HTMLElement | null) => (() => void) | undefined; // React が、返した関数で片付ける
@@ -69,7 +69,7 @@ export const useCarouselSelection = <T extends Record<"id", number>>(
       return;
     }
 
-    if (viewport.contains(document.activeElement)) focusId.current = nearest[1]; // 画像にあった focus は、選び直した画像へ連れていく
+    if (viewport.contains(document.activeElement)) focusId.current = nearest[1]; // 画像に focus があったら、選び直した画像へ focus を移す
 
     [, scrolledTo.current] = nearest;
     current.current.onSelect(nearest[1]);
@@ -100,7 +100,7 @@ export const useCarouselSelection = <T extends Record<"id", number>>(
 
       for (const frame of frames.current.keys()) resized.observe(frame);
 
-      const region = element.parentElement ?? element; // スクロールバーの操作も、引き取りに数える
+      const region = element.parentElement ?? element; // スクロールバーの操作も、利用者によるスクロールとみなす
 
       for (const type of TAKEOVERS) {
         region.addEventListener(type, takeOver, { passive: true });

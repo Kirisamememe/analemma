@@ -7,15 +7,15 @@ import { Icon } from "@analemma/ui/primitives/graphics";
 
 import type { ImageFieldActions } from "./image-field-actions";
 
-/** 画像を出せない項目に渡す値。 */
+/** 画像を出せないフィールドに渡す値。 */
 type Props = {
-  /** 項目の操作。 */
+  /** フィールドの操作。 */
   actions: ImageFieldActions;
   /** 読み込み中・読み込めなかった・見つからない・配信用の画像が無い、の知らせ。 */
   children: ReactNode;
 };
 
-/** 画像の代わりに、項目の状態と、差し替える・外す操作を、点線の枠の中に並べる。 */
+/** 画像の代わりに、フィールドの状態と、差し替える・外す操作を、破線の枠の中に並べる。 */
 export const ImageFieldStatus = ({
   actions: {
     chooseLabel,

@@ -57,7 +57,7 @@ describe("parseVisualDiffArguments", () => {
     expect(parsed.noCache).toBe(true);
   });
 
-  test("--base が無い場合や不正な値を拒否すること", () => {
+  test("--base が無い場合や不正な値を断ること", () => {
     expect(parseVisualDiffArguments([])._tag).toBe("Invalid");
     expect(
       parseVisualDiffArguments(["--base", "main", "--viewports", "300"])._tag,

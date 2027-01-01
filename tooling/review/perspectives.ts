@@ -1,6 +1,6 @@
 /** Codex で流すレビュー。 */
 export type CodexReviewer = {
-  /** レビューを流すもの。 */
+  /** レビューに使う CLI。 */
   readonly runner: "codex";
   /** モデルの ID。 */
   readonly model: string;
@@ -10,7 +10,7 @@ export type CodexReviewer = {
 
 /** Antigravity の CLI(`agy`)で流すレビュー。 */
 export type AgyReviewer = {
-  /** レビューを流すもの。 */
+  /** レビューに使う CLI。 */
   readonly runner: "agy";
   /** モデルの ID(reasoning effort を含む)。 */
   readonly model: string;
@@ -18,7 +18,7 @@ export type AgyReviewer = {
 
 /** Claude Code の CLI(`claude`)で流すレビュー。 */
 export type ClaudeReviewer = {
-  /** レビューを流すもの。 */
+  /** レビューに使う CLI。 */
   readonly runner: "claude";
   /** モデルの ID。 */
   readonly model: string;
@@ -26,10 +26,10 @@ export type ClaudeReviewer = {
   readonly effort: string;
 };
 
-/** レビューを流すものとモデル。 */
+/** レビューに使う CLI とモデル。 */
 export type Reviewer = CodexReviewer | AgyReviewer | ClaudeReviewer;
 
-/** 観点に共通の項目。 */
+/** どの観点にも共通のプロパティ。 */
 type PerspectiveBase = {
   /** `--perspective` に渡す名前で、prompt のファイルの名前。 */
   readonly id: string;

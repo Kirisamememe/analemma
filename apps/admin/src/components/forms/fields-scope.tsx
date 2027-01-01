@@ -11,7 +11,7 @@ import {
 
 /** 入力欄の集まりを包む範囲に渡す値。 */
 type Props = {
-  /** server が断った誤りを欄ごとに購読する store。 */
+  /** server が返したエラーを、欄ごとに購読できる store。 */
   serverErrors: ServerErrorStore;
   /** 日付・数値の確定前入力の有無を追跡する store。 */
   uncommittedInputs: UncommittedInputStore;

@@ -25,7 +25,7 @@ export type NumberFieldProps = {
   description?: string | undefined;
   /** 最初に入れておく値。 */
   defaultValue?: number;
-  /** 入力が要ることを示す文言。 */
+  /** 必須であることを示す文言。 */
   requiredLabel?: string | undefined;
   /** 入力が任意であることを示す文言。 */
   optionalLabel?: string | undefined;
@@ -47,11 +47,11 @@ export type NumberFieldProps = {
   onChange?: (value: number) => void;
   /** 入力欄から focus が外れたときに呼ぶ関数。 */
   onBlur?: () => void;
-  /** 確定前の入力があるかを尋ねるための ref。 */
+  /** 確定前の入力があるかを調べるための ref。 */
   uncommittedRef?: Ref<UncommittedInputHandle> | undefined;
-  /** 呼び出し元から渡す誤りの知らせ。 */
+  /** 呼び出し元から渡すエラーメッセージ。 */
   errorMessage?: string | undefined;
-  /** 送る前に値を確かめ、誤りの知らせを返す関数(合っていれば undefined)。 */
+  /** 送る前に値を確かめ、エラーメッセージを返す関数(合っていれば undefined)。 */
   validate?: (value: number) => string | undefined;
   /** 外から足すクラス名。 */
   className?: ClassName | undefined;

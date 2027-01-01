@@ -50,7 +50,7 @@ describe("DateField", () => {
     expect(values).toEqual(["", "2024-02-29", null]);
   });
 
-  test("server が断った日付の知らせを、segment の説明として読み上げること", () => {
+  test("server が断った日付のエラーメッセージを、segment の説明として読み上げること", () => {
     render(
       <Form
         onSubmit={() => undefined}
@@ -145,7 +145,7 @@ describe("日付の未完の検証", () => {
     expect(values).toEqual(["2024-03-02"]);
   });
 
-  test("年だけを入力している間は確定前と答え、月と日もそろえると確定と答え、欄が外れたら ref を空にすること", async () => {
+  test("年だけを入力している間は確定前と判定し、月と日もそろえると確定済みと判定し、欄がアンマウントされたら ref を空にすること", async () => {
     const user = userEvent.setup();
     const input = createRef<UncommittedInputHandle>();
 

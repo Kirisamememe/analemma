@@ -55,14 +55,14 @@ test.each([
     issue: ["disallowed-html-attribute", '<span class="x">'],
   },
   {
-    label: "`[ ]` の中の参照リンクの行き先",
+    label: "`[ ]` の中の参照リンクのリンク先",
     source:
       "::figure[[問い合わせ先][tel]]{#missing}\n\n[tel]: tel:+81312345678",
     directive: "::figure[[問い合わせ先][tel]]{#missing}",
     issue: ["disallowed-html-attribute", "[問い合わせ先][tel]"],
   },
   {
-    label: "`[ ]` の中だけで引いた脚注の中身",
+    label: "`[ ]` の中だけで参照した脚注の中身",
     source: "::figure[出典[^1]]{#missing}\n\n[^1]: <blink>中身</blink>",
     directive: "::figure[出典[^1]]{#missing}",
     issue: ["disallowed-html-element", "<blink>"],
@@ -90,14 +90,14 @@ test.each([
     issue: ["disallowed-html-attribute", '<div class="x">'],
   },
   {
-    label: "定義とは逆の順に引いた脚注の、閉じていない要素",
+    label: "定義とは逆の順に参照した脚注の、閉じていない要素",
     source:
       '本文[^b]と[^a]\n\n::figure[出典[^b]]{#missing}\n\n[^a]: <span>注釈A</span>\n\n[^b]: <div class="x">注釈B',
     directive: "::figure[出典[^b]]{#missing}",
     issue: ["disallowed-html-attribute", '<div class="x">'],
   },
 ] as const)(
-  "本文と、描けない directive の両方から引いた脚注の誤りを、1つだけ返すこと($label)",
+  "本文と、描けない directive の両方から参照した脚注の誤りを、1つだけ返すこと($label)",
   ({ directive, issue, source }) => {
     expect(foundIn(source)).toEqual([[NOT_FOUND, directive], [...issue]]);
   },

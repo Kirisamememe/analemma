@@ -91,5 +91,5 @@ class LookWidget extends WidgetType {
   }
 }
 
-/** `Look` の部品を、CodeMirror の `WidgetType` にする。 */
+/** `Look` の widget を、CodeMirror の `WidgetType` にする。 */
 export const widgetOf = (widget: Widget): WidgetType => new LookWidget(widget);

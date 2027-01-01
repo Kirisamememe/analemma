@@ -40,7 +40,7 @@ import {
 } from "@/queries/images-query";
 
 type Transfer = ImageUpload & {
-  /** この送信試行で受け取った転送率を記録する。 */
+  /** この送信試行で受け取った、送信済みの割合を記録する。 */
   readonly progress: ReturnType<typeof createUploadValue<number>>;
 };
 

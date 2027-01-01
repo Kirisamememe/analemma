@@ -10,9 +10,9 @@ const FAILURE_MESSAGES: Record<
   string
 > = {
   DockerNotFound:
-    "テストには Docker が要る。docker コマンドが見つからない。Docker を入れてから、もう一度流す。",
+    "テストには Docker が要る。docker コマンドが見つからない。Docker をインストールしてから、テストをもう一度実行する。",
   ComposeFailed:
-    "テスト用の PostgreSQL を Docker Compose で起動できなかった。Docker が動いているか、ここから Docker に接続できるかを確かめてから、もう一度流す。",
+    "テスト用の PostgreSQL を Docker Compose で起動できなかった。Docker が動いているか、ここから Docker に接続できるかを確かめてから、テストをもう一度実行する。",
 };
 
 process.stdout.write(

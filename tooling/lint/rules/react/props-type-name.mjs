@@ -6,7 +6,7 @@ const rule = {
     type: "suggestion",
     docs: {
       description:
-        "Require non-exported component props types to be named Props and exported ones to include a component prefix",
+        "export しないコンポーネントの props 型の名前を Props にさせ、export する props 型の名前にはコンポーネント名の prefix を付けさせる。",
     },
     schema: [],
   },

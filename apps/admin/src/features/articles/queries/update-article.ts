@@ -15,9 +15,9 @@ export type ArticleUpdate =
       readonly updatedAt: string;
     }
   | {
-      /** slug・タイトル・日時に、足りないか書式の合わない項目があった。 */
+      /** slug・タイトル・日時のどれかが、足りないか書式に合わなかった。 */
       readonly _tag: "Incomplete";
-      /** 足りないか、書式の合わない項目。 */
+      /** 足りないか、書式に合わない欄の名前。 */
       readonly fields: readonly IncompleteArticleField[];
     }
   | Readonly<Record<"_tag", "Stale" | "SlugTaken">>;

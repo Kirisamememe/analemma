@@ -9,7 +9,7 @@ import { withQueryClient } from "@/testing/hook-wrappers";
 
 afterEach(cleanup);
 
-test("消えた画像を絞り込んだ一覧からも外し、枚数・タグ・記事の一覧を変更の前のまま使わせない", async () => {
+test("削除された画像を絞り込んだ一覧からも外し、枚数・タグ・記事の一覧を変更の前のまま使わせない", async () => {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });

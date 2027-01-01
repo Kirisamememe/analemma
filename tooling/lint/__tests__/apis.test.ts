@@ -17,7 +17,7 @@ describe("使える API と書き方", () => {
       rule: "eslint(no-restricted-imports)",
     },
     {
-      label: "管理画面の本番のコードでの、Node の API のサブパスの import",
+      label: "管理画面の製品コードでの、Node の API のサブパスの import",
       file: "apps/admin/src/uses-node-subpath.ts",
       rule: "eslint(no-restricted-imports)",
     },

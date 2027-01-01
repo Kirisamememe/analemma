@@ -10,7 +10,7 @@ import { ATTRIBUTE, attributesOf } from "./directive-attributes";
 
 /** directive の行の中の、部分ごとの終わりの位置。 */
 type DirectiveParts = {
-  /** 行の初めの `:` の並びの終わり。 */
+  /** 行頭の `:` の並びの終わり。 */
   readonly colons: number;
   /** 名前の終わり。 */
   readonly name: number;

@@ -7,7 +7,7 @@ import { renderWithI18n } from "@/testing/render-with-i18n";
 
 afterEach(cleanup);
 
-test("ほかを消した分で番号が元と同じになった要素は、同じ番号への移動と書かずに、順番の変更とする", () => {
+test("ほかの要素の削除で番号が元と同じになった要素は、同じ番号への移動ではなく、順番の変更として見せる", () => {
   renderWithI18n(
     <RepeatDiff
       items={[

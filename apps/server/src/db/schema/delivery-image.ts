@@ -10,7 +10,7 @@ import {
 
 import { image } from "@/db/schema/image";
 
-/** 画像を幅の段ごとに変換した、配信用の画像(AVIF)のテーブル。 */
+/** 画像を幅ごとに変換した、配信用の画像(AVIF)のテーブル。 */
 export const deliveryImage = pgTable(
   "delivery_image",
   {

@@ -5,15 +5,15 @@ import { Fieldset } from "@analemma/ui/primitives/form-fields";
 type Props = {
   /** 見出しの ID。 */
   titleId: string;
-  /** 誤りの文の ID。 */
+  /** エラーの文の ID。 */
   errorId: string;
-  /** まとまりに結び付いた誤りがあるか。 */
+  /** まとまりに結び付いたエラーがあるか。 */
   invalid: boolean;
   /** まとまりの見出しと中身。 */
   children: ReactNode;
 };
 
-/** まとまりに見出しと誤りの説明を結び付ける fieldset。 */
+/** まとまりに見出しとエラーの説明を結び付ける fieldset。 */
 export const ContentFieldset = ({
   titleId,
   errorId,

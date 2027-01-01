@@ -21,7 +21,7 @@ describe("createI18n", () => {
   test("{{name}} に引数を入れ、HTML の escape はしない(React が escape する)", () => {
     expect<string>(
       createI18n("ja").t("notFound.description", { path: "/a?b=1&c=<d>" }),
-    ).toBe("/a?b=1&c=<d> にページはありません。");
+    ).toBe("/a?b=1&c=<d> にページはありません");
   });
 
   test("訳が空のキーは、英語にする", () => {
@@ -86,7 +86,7 @@ describe("createI18n", () => {
     expect<string>(createI18n("ja").t("notFound.title")).toBe(TITLE.ja);
   });
 
-  test("訳に無いキーと、引数の渡し忘れを、型の誤りにする", () => {
+  test("訳に無いキーと、引数の渡し忘れを、型エラーにする", () => {
     const i18n = createI18n("en");
     // @ts-expect-error -- 訳に無いキー
     const missingKey: string = i18n.t("notFound.missing");

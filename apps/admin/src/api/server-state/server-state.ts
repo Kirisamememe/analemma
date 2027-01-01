@@ -57,7 +57,7 @@ type MutationOptions<Input, Data> = {
   readonly send: (input: Input) => Promise<Data>;
   /** `send` の Promise が resolve した後に呼ぶ関数。 */
   readonly onSuccess?: (data: Data, input: Input) => void | Promise<void>;
-  /** 送信か送信後の処理が、セッション切れのほかの失敗で終わったときに呼ぶ関数。 */
+  /** 送信か送信後の処理が、セッション切れ以外の理由で失敗したときに呼ぶ関数。 */
   readonly onError?: (input: Input) => void;
 };
 
@@ -65,7 +65,7 @@ type MutationOptions<Input, Data> = {
 type SendCallbacks<Input, Data> = {
   /** 送信が成功した後に呼ぶ関数。 */
   readonly onSuccess?: (data: Data, input: Input) => void;
-  /** 送信が、セッション切れのほかの失敗で終わったときに呼ぶ関数。 */
+  /** 送信が、セッション切れ以外の理由で失敗したときに呼ぶ関数。 */
   readonly onError?: (input: Input) => void;
 };
 
@@ -172,7 +172,7 @@ const loadingMore = (query: Pick<Query, "state">): boolean =>
   query.state.fetchStatus !== "idle" &&
   query.state.fetchMeta?.fetchMore?.direction === "forward";
 
-/** server のデータを取り直し、状態を消すための関数を返す。 */
+/** 取得済みのデータの取り直しと書き換え、キャッシュの破棄に使う関数を返す。 */
 export const useApiCache = (): ApiCache => {
   const client = useQueryClient();
 

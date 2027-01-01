@@ -41,7 +41,7 @@ describe("GFM", () => {
     ).toEqual([true, false]);
   });
 
-  test("`~~` で囲んだ文字を、打ち消し線として読むこと", () => {
+  test("`~~` で囲んだ文字を、取り消し線として読むこと", () => {
     expect(phrasesOf("これは~~消す~~文")).toEqual([
       "text:これは",
       "delete",
@@ -49,7 +49,7 @@ describe("GFM", () => {
     ]);
   });
 
-  test("`~` 1つで挟まれた文字を、打ち消し線にしないこと", () => {
+  test("`~` 1つで挟まれた文字を、取り消し線にしないこと", () => {
     const source = "10~20人、30~40人";
 
     expect(phrasesOf(source)).toEqual([`text:${source}`]);
@@ -97,7 +97,7 @@ describe("和文の約物やリンクに隣り合う記号", () => {
     "~~「消す」~~する",
     "~~[リンク](https://example.com)~~も",
     "~~`code`~~と書く",
-  ])("「%s」の `~~` を、打ち消し線として読むこと", (source) => {
+  ])("「%s」の `~~` を、取り消し線として読むこと", (source) => {
     const phrases = phrasesOf(source);
 
     expect(phrases).toContain("delete");
@@ -138,14 +138,14 @@ describe("和文の約物やリンクに隣り合う記号", () => {
     },
   );
 
-  test("絵文字のすぐ外が半角の英数字のとき、`~~` を、打ち消し線にしないこと", () => {
+  test("絵文字のすぐ外が半角の英数字のとき、`~~` を、取り消し線にしないこと", () => {
     const source = "~~受付中📢~~12月1日から";
 
     expect(phrasesOf(source)).toEqual([`text:${source}`]);
   });
 
   test.each(["~~受付中📢~~です", "~~受付中📢~~ 12月1日から"])(
-    "絵文字のすぐ外が和文の文字か空白の「%s」を、打ち消し線として読むこと",
+    "絵文字のすぐ外が和文の文字か空白の「%s」を、取り消し線として読むこと",
     (source) => {
       expect(phrasesOf(source)).toContain("delete");
     },
@@ -172,7 +172,7 @@ describe("文の途中の directive", () => {
 });
 
 describe("ブロックの directive", () => {
-  test("行の初めの `::名前` を、leaf の directive として読むこと", () => {
+  test("行頭の `::名前` を、leaf の directive として読むこと", () => {
     const [directive] = readSyntax("::image{#a}").children;
 
     expect(directive).toMatchObject({
@@ -228,7 +228,7 @@ describe("読まない記法", () => {
 });
 
 describe("先頭の BOM", () => {
-  test("BOM の後ろの行を、行の初めから書いたものとして読むこと", () => {
+  test("BOM の後ろの行を、行頭から書いたものとして読むこと", () => {
     expect(blocksOf("\uFEFF# 見出し\n\n本文")).toEqual([
       "heading",
       "paragraph",

@@ -51,7 +51,7 @@ type PreviewArgs = {
   hasCover: boolean;
   /** 見本の内容から変える所。 */
   change: Partial<ArticleContent>;
-  /** 作り物の server の応答を差し替える所。 */
+  /** fake の server の応答を差し替える所。 */
   overrides: FakeRoutes;
 };
 

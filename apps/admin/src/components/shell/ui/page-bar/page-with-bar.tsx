@@ -6,17 +6,17 @@ import { merge } from "@analemma/ui/merge";
 import { PageContainer } from "../page-container";
 import { PageBarContext } from "./page-bar-context";
 
-/** 上に帯を持つ画面の枠に渡す値。 */
+/** 上部のバーを持つ画面の枠に渡す値。 */
 type Props = {
-  /** 帯と中身の幅。 */
+  /** 上部のバーと中身の幅。 */
   width: ComponentProps<typeof PageContainer>["width"];
-  /** 帯の左に置く、前の画面へ戻るリンク。 */
+  /** 上部のバーの左に置く、前の画面へ戻るリンク。 */
   back: ReactNode;
-  /** 帯の下の中身。 */
+  /** 上部のバーの下の中身。 */
   children: ReactNode;
 };
 
-/** スクロールしても残る帯を上に置き、帯の中身の左右を下の中身とそろえる画面の枠。 */
+/** スクロールしても残るバーを上部に置き、バーの中身の左右を下の中身とそろえる画面の枠。 */
 export const PageWithBar = ({ width, back, children }: Props): ReactNode => {
   const bar = useRef<HTMLDivElement>(null);
   const [titleSlot, setTitleSlot] = useState<HTMLElement | null>(null);

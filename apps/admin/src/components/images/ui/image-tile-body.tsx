@@ -36,7 +36,7 @@ export type ImageTileTags = {
 export type ImageTileBodyProps = {
   /** 画像の左上に出すタグ。 */
   tags?: ImageTileTags | undefined;
-  /** 1枚の選択用に画像全体を見せるか。 */
+  /** 1枚だけを選ぶ一覧のタイルとして、画像を切り取らずに全体を表示するか。 */
   singleChoice: boolean;
   /** 配信用の画像(幅の昇順)。 */
   images: DeliveryImages;

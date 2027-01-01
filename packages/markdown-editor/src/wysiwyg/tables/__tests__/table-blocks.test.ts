@@ -20,7 +20,7 @@ const blocksIn = (doc: string, cursor?: number): string[] =>
     cursor !== undefined,
   ).map(({ from, source, to }) => `${String(from)}-${String(to)} ${source}`);
 
-describe("部品に置き換えて描く表", () => {
+describe("widget に置き換えて描く表", () => {
   test("本文の一番外の表を、行の初めから行の終わりまで、置き換えること", () => {
     expect(blocksIn(`前\n\n${TABLE}\n\n後`)).toEqual([`3-20 ${TABLE}`]);
     expect(blocksIn(`  ${TABLE}`)).toEqual([`0-19 ${TABLE}`]);
@@ -45,7 +45,7 @@ describe("部品に置き換えて描く表", () => {
     ]);
   });
 
-  test("引用の中の番号つきの箇条書きでは、公開時と同じ階層に表を描き、開始番号から数えること", () => {
+  test("引用の中の番号付きリストでは、公開時と同じ階層に表を描き、開始番号から数えること", () => {
     const doc = "> 9. 前\n> 1. | a |\n>    | - |\n>    | 1 |";
 
     const state = EditorState.create({
@@ -89,7 +89,7 @@ describe("部品に置き換えて描く表", () => {
     expect(blocksIn(doc, doc.indexOf(">"))).toEqual([]);
   });
 
-  test("引用の中の表でも、セル内の `>` やエスケープした縦線を残すこと", () => {
+  test("引用の中の表でも、セル内の `>` や escape した縦線を残すこと", () => {
     const doc = "> > A | B\n> > :--- | ---:\n> > a\\|b | > c";
     expect(
       planTableBlocks(
@@ -168,7 +168,7 @@ describe("表の外にある参照の定義", () => {
   });
 
   test.each(["[a]: /a", "[^n]: 注"])(
-    "定義 %s を足した時と消した時に、表を描き直すこと",
+    "定義 %s を追加した時と削除した時に、表を再描画すること",
     (definition) => {
       const added = state.update({
         changes: { from: source.length, insert: `\n\n${definition}` },
@@ -183,7 +183,7 @@ describe("表の外にある参照の定義", () => {
     },
   );
 
-  test("表の外の段落を編集しても、同じ定義を使う表は描き直さないこと", () => {
+  test("表の外の段落を編集しても、同じ定義を使う表は再描画しないこと", () => {
     const next = state.update({
       changes: { from: source.length, insert: "\n\n本文" },
     }).state;

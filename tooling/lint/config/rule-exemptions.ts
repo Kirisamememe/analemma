@@ -10,7 +10,7 @@ type RuleExemption = {
 
 const SEQUENTIAL = "eslint/no-await-in-loop";
 
-/** 抑制のコメントの代わりにここに集める、ルールを外すファイルの一覧。 */
+/** 抑制コメントの代わりにここに集める、ルールを外すファイルの一覧。 */
 export const RULE_EXEMPTIONS: readonly RuleExemption[] = [
   {
     rule: "project/max-code-lines",
@@ -41,7 +41,7 @@ export const RULE_EXEMPTIONS: readonly RuleExemption[] = [
   {
     rule: "typescript/dot-notation",
     reason:
-      ".storybook/ では、型付きの lint が noPropertyAccessFromIndexSignature を読まず、tsc が求める dataset の添字の書き方を止める。",
+      ".storybook/ では、型付きの lint が noPropertyAccessFromIndexSignature を読まず、tsc が求める dataset のブラケット記法を止める。",
     files: ["apps/storybook/.storybook/use-html-preferences.ts"],
   },
   {
@@ -52,7 +52,7 @@ export const RULE_EXEMPTIONS: readonly RuleExemption[] = [
   {
     rule: "react/no-danger",
     reason:
-      "記事のプレビューの本文は、公開サイトと同じ HTML で描く。本文を受け取り、許可した要素だけを残して HTML にするところまで、このファイルの中で行う。",
+      "記事のプレビューの本文は、公開サイトと同じ HTML で表示する。本文を受け取り、許可した要素だけを残して HTML にするところまで、このファイルの中で行う。",
     files: [
       "apps/admin/src/features/articles/ui/preview/article-preview-body.tsx",
     ],
@@ -76,7 +76,7 @@ export const RULE_EXEMPTIONS: readonly RuleExemption[] = [
   {
     rule: SEQUENTIAL,
     reason:
-      "配信用の画像は1段ずつ順に作り、メモリの山を1段の分に抑える。書き込みは、失敗した書き込みの後始末より後に別のファイルを作らない。",
+      "配信用の画像は幅ごとに1枚ずつ作り、メモリ使用量のピークを1枚分に抑える。書き込みも1枚ずつ行い、途中で失敗して書いたファイルを削除した後に、ほかの書き込みがファイルを残さないようにする。",
     files: [
       "apps/server/src/features/images/processing/create-delivery-images.ts",
       "apps/server/src/features/images/creating/store-delivery-images.ts",

@@ -60,7 +60,7 @@ export const useImageSelection = (picker: PickerSelection) => {
   const [fallback, setFallback] = useState<ImageSelection>(() => new Map());
 
   if (opened !== undefined && !fallback.has(opened.id)) {
-    setFallback(new Map([[opened.id, opened]])); // 同じ画像の内容が変わっただけなら、控えた値を保つ
+    setFallback(new Map([[opened.id, opened]])); // 同じ画像の内容が変わっただけなら、最初に保持した値のままにする
   }
 
   const read = useCallback(() => store.read() ?? fallback, [fallback, store]);

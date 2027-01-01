@@ -42,7 +42,7 @@ const segment = (part: string): HTMLElement =>
   });
 
 describe("DateTimeField", () => {
-  test("時差付きの日時を、ブラウザの時間帯の年・月・日・時・分で出す", () => {
+  test("UTC オフセット付きの日時を、ブラウザのタイムゾーンの年・月・日・時・分で出す", () => {
     const value = "2026-12-01T00:05:00+09:00";
     const local = new Date(value);
 
@@ -97,7 +97,7 @@ describe("DateTimeField", () => {
     expect(changes.at(-1)).toBeNull();
   });
 
-  test("空の欄に年から分まで入れると、ブラウザの時間帯の日時として知らせる", async () => {
+  test("空の欄に年から分まで入れると、ブラウザのタイムゾーンの日時として知らせる", async () => {
     const changes: (string | null)[] = [];
     const user = userEvent.setup();
 
@@ -117,7 +117,7 @@ describe("DateTimeField", () => {
     expect(changes.at(-1)).toBe(new Date(2026, 11, 1, 9, 30).toISOString());
   });
 
-  test("一部だけ入れて欄を出ると、未完の知らせを出す", async () => {
+  test("一部だけ入れて欄を出ると、未完であることを伝えるエラーメッセージを出す", async () => {
     const user = userEvent.setup();
 
     render(

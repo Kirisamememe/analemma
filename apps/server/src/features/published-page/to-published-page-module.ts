@@ -39,11 +39,11 @@ export const toPublishedSummary = (
   };
 };
 
-/** 公開 API の変換に渡す、検査済みのページモジュールと項目の定義。 */
+/** 公開 API の変換に渡す、検査済みのページモジュールとフィールドの定義。 */
 export type ParsedPublishedPageModule = {
   /** 公開しているページモジュールの行。 */
   readonly page: PageModuleSummaryRow;
-  /** 検査済みの項目の定義。 */
+  /** 検査済みのフィールドの定義。 */
   readonly fields: readonly FieldDefinition[];
   /** 検査済みの中身。 */
   readonly content: PageModuleContent;

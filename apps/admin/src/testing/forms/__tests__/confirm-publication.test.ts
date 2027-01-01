@@ -29,5 +29,5 @@ test("公開の確認で公開を選び、Dialog が閉じるまで待つ", asyn
   await confirmPublication("公開する");
 
   expect(screen.queryByRole("dialog")).toBeNull();
-  await screen.findByText("「紹介」を公開しました。");
+  await screen.findByText("「紹介」を公開しました");
 });

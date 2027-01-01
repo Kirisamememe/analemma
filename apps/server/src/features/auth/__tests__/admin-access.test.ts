@@ -81,7 +81,7 @@ describe("Origin の確認", () => {
     },
   );
 
-  test("Origin が違うリクエストは、challenge を出す前に断ること", async () => {
+  test("Origin が違うリクエストは、challenge を発行する前に断ること", async () => {
     await using server = await createTestClient();
 
     const response = await server.app.fetch(
@@ -186,7 +186,7 @@ describe("procedure に届く前に断る応答", () => {
 });
 
 describe("セッションの Cookie", () => {
-  test("知らない token の Cookie では UNAUTHORIZED を返し、その Cookie を消させること", async () => {
+  test("存在しない token の Cookie では UNAUTHORIZED を返し、その Cookie を消させること", async () => {
     await using server = await createTestClient();
 
     for (const token of ["unknown", VALID_LOOKING_TOKEN]) {

@@ -71,7 +71,7 @@ test("変化した場所の購読者にだけ通知し、誤りが残ってい�
   }
 });
 
-test("ある場所の周りを消すと、その中と親の誤りも消し、隣の誤りは残す", () => {
+test("ある場所の誤りを消すと、その中と親の誤りも消え、同じ階層の別の欄の誤りは残る", () => {
   const { result } = renderHook(() => useServerErrorStore());
   const store = result.current;
 

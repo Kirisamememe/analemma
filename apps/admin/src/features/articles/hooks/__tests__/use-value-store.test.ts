@@ -16,7 +16,7 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-test("付け外しの操作が持つ値が変わったら、新しい値を返す", () => {
+test("`BodyMount` が持つ値が変わったら、新しい値を返す", () => {
   const changes: BodyEditorOptions[] = [];
   const text = { value: "# 冬" };
 

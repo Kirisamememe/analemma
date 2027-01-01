@@ -17,7 +17,7 @@ type Props = {
   level: 1 | 2 | 3;
   /** 文字の役割(既定は見出しのレベルから決める)。 */
   variant?: "page" | "page-header" | "section" | "display";
-  /** 数字の字体で組むか。 */
+  /** 数字のフォントで組むか。 */
   numeric?: boolean | undefined;
   /** 呼び出し元が足す class。 */
   className?: ClassName | undefined;

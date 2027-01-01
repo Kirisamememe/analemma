@@ -392,21 +392,23 @@ const evaluatePair = (
 
   if (!leftUsed || !rightUsed) return undefined;
 
-  if (explicitNegation) return "JSX で互いに否定関係で渡されています";
+  if (explicitNegation) {
+    return "JSX で、一方の値がもう一方の否定(x と !x)になっています";
+  }
 
   if (isDefaultPair(left, right) || isDefaultPair(right, left)) {
-    return "制御・非制御の boolean props が併用できない形で並んでいます";
+    return "制御用と非制御用の boolean props が並んでいて、同時には使えません";
   }
 
   if (hasExclusiveBranch(def.program, pair)) {
-    return "コンポーネント内で排他分岐しており、JSX でも同時に渡されていません";
+    return "コンポーネントの中でどちらか一方だけを使う分岐になっていて、JSX でも同時に渡されていません";
   }
 
   const rightPrefixes = collectConditionPrefixes(def.program, right);
 
   for (const prefix of collectConditionPrefixes(def.program, left)) {
     if (rightPrefixes.has(prefix)) {
-      return `同じスタイル軸(${prefix}-*)を切り替えながら、JSX で同時に渡されていません`;
+      return `どちらも ${prefix}-* の class を切り替えていて、JSX で同時に渡されていません`;
     }
   }
 

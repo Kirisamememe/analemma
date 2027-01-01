@@ -65,7 +65,7 @@ export const readCode = (node: SyntaxNode, context: ParseContext): Code => {
   };
 };
 
-/** HTML ブロックの中の字下げを、原稿に書かれた桁で残す。 */
+/** HTML ブロックの中の字下げを、本文に書かれた桁で残す。 */
 export const readHtml = (node: SyntaxNode, context: ParseContext): Html => {
   const line = contentLineStart(node.from, context);
   const prefix = context.text(line, node.from);

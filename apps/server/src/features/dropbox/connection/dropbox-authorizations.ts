@@ -1,4 +1,4 @@
-/** Dropbox の認可の画面へ送り出し、戻るのを待っている認可。 */
+/** Dropbox の認可の画面の URL を渡し、管理者が戻るのを待っている認可。 */
 export type PendingAuthorization = {
   /** 認可の画面に渡した state。 */
   readonly state: string;
@@ -8,13 +8,13 @@ export type PendingAuthorization = {
   readonly sessionId: string;
 };
 
-/** 覚えた認可と、切れる日時。 */
+/** 保存した認可と、切れる日時。 */
 type Entry = PendingAuthorization & {
   /** 切れる日時のミリ秒。 */
   readonly expiresAt: number;
 };
 
-/** 戻ってきた認可を照らす値。 */
+/** 待っている認可と照合する、戻ってきたリクエストの値。 */
 export type AuthorizationReturn = {
   /** 戻ってきた state。 */
   readonly state: string;
@@ -24,11 +24,11 @@ export type AuthorizationReturn = {
   readonly now: Date;
 };
 
-/** 戻るのを待っている認可を、state ごとに1回きりで覚えておく表。 */
+/** 戻るのを待っている認可を、state ごとに1回だけ取り出せる形で保持する store。 */
 export type DropboxAuthorizations = {
-  /** 認可を、state で覚える。 */
+  /** 認可を、state をキーにして保存する。 */
   readonly remember: (pending: PendingAuthorization, now: Date) => void;
-  /** 戻ってきた state の、待っている認可を取り出して忘れる。 */
+  /** 戻ってきた state の、待っている認可を取り出し、store から削除する。 */
   readonly take: (
     returned: AuthorizationReturn,
   ) => PendingAuthorization | undefined;
@@ -37,9 +37,9 @@ export type DropboxAuthorizations = {
 /** 認可の画面を開いてから戻るまでを待つ時間。 */
 export const AUTHORIZATION_LIFETIME_MS = 10 * 60 * 1000;
 
-const CAPACITY = 20; // 開きかけの認可の画面は少ない
+const CAPACITY = 20; // 同時に戻りを待つ認可は少ないので、これで足りる
 
-/** 戻るのを待っている認可を、プロセスのメモリに覚えておく表を作る。 */
+/** 戻るのを待っている認可を、プロセスのメモリに保持する store を作る。 */
 export const createDropboxAuthorizations = (): DropboxAuthorizations => {
   const entries = new Map<string, Entry>();
 

@@ -14,7 +14,7 @@ import type { PageMaterials } from "@/features/published-page/read-page-material
 export type PublishedValues = {
   /** 画像の ID から、取得できたかを判別できる値を引く。 */
   readonly image: (id: string) => PublishedImageValue;
-  /** タグの ID から、そのタグで集めた記事の概要の並びを引く。 */
+  /** タグの ID から、そのタグで集めた記事の要約の並びを引く。 */
   readonly articleCollection: (tagId: string) => PublishedArticleSummary[];
 };
 

@@ -68,13 +68,13 @@ const edit = async (reply: NonNullable<FakeRoutes[typeof PATH]>) => {
 
   return {
     info: within(
-      await screen.findByRole("region", { name: "ページモジュールの情報" }),
+      await screen.findByRole("region", { name: "ページモジュール情報" }),
     ),
     readCount: () => calls.filter((path) => path === PATH).length,
   };
 };
 
-test("記事を読み込む間はそう書き、届いたら、初めの3件と残りの件数に替える", async () => {
+test("記事を読み込む間は「読み込んでいます」と書き、届いたら、最初の3件と残りの件数に替える", async () => {
   const reply = Promise.withResolvers<undefined>();
 
   const { info } = await edit(async () => {
@@ -110,11 +110,11 @@ test("コピーでは、画面で省いた記事も含めて、入力中の内�
     content: { notes: values(5).collections[NOTE.id] },
   });
   expect(
-    await info.findByText("レスポンスをクリップボードにコピーしました。"),
+    await info.findByText("レスポンスをクリップボードにコピーしました"),
   ).toBeDefined();
 });
 
-test("読み込めなければ、値の代わりにそう書き、コピーさせない", async () => {
+test("読み込めなければ、値の代わりに「読み込めませんでした」と書き、コピーさせない", async () => {
   const { info } = await edit(failedReply);
 
   await info.findByText("読み込めませんでした");

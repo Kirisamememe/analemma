@@ -127,7 +127,7 @@ test("記事の固定タグを条件に使う公開しているページモジ�
     { kind: "list", slug: "notes" },
   ]);
 
-  const { tags } = await admin.tags.list({});
+  const { tags } = await admin.tags.list({ scope: "articles" });
   await admin.tags.reorderPinned({
     tagIds: tags.map(({ id }) => id).toReversed(),
   });
@@ -142,7 +142,7 @@ test("記事の固定タグを条件に使う公開しているページモジ�
   ]);
 });
 
-test("固定していないタグだけで選ばれている記事と、定義から消えた項目の条件は、数えないこと", async () => {
+test("固定していないタグだけで選ばれている記事と、定義から消えたフィールドの条件は、数えないこと", async () => {
   await using server = await createTestClient();
   const token = await prepareTestKinds(server, [list, home]);
   const { admin } = server.client;

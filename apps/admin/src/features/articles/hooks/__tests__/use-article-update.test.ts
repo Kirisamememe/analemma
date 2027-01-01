@@ -68,12 +68,12 @@ describe("useArticleUpdate", () => {
 
     sending.resolve({ _tag: "Saved", updatedAt: "2026-12-08T00:00:00.000Z" });
 
-    await screen.findByText("記事を更新しました。");
+    await screen.findByText("記事を更新しました");
     expect(result.current.isPending).toBe(false);
     expect(refused).toEqual([]);
   });
 
-  test("欄の誤りで止まったら、欄ごとの誤りの知らせを出して知らせ、送り直すときに前の誤りを消す", async () => {
+  test("欄のエラーで止まったら、欄ごとにエラーを出して `onRefused` を呼び、送り直すときに前のエラーを消す", async () => {
     const outcomes: UpdateOutcome[] = [
       { _tag: "Incomplete", fields: ["title", "datetime"] },
       { _tag: "SlugTaken" },
@@ -88,8 +88,8 @@ describe("useArticleUpdate", () => {
     await waitFor(() => {
       expect(refused).toEqual([
         {
-          title: "タイトルを入力してください。",
-          datetime: "日時を入力してください。",
+          title: "タイトルを入力してください",
+          datetime: "日時を入力してください",
         },
         { opened: "記事情報" },
       ]);
@@ -99,7 +99,7 @@ describe("useArticleUpdate", () => {
 
     await waitFor(() => {
       expect(refused[2]).toEqual({
-        slug: "この slug は、ほかの記事が使っています。",
+        slug: "この slug は、ほかの記事ですでに使われています",
       });
     });
     expect(cleared.count).toBe(2);
@@ -132,7 +132,7 @@ describe("useArticleUpdate", () => {
       expect(result.current.isPending).toBe(false);
     });
     expect(refused).toEqual([]);
-    expect(screen.queryByText("記事を更新しました。")).toBeNull();
+    expect(screen.queryByText("記事を更新しました")).toBeNull();
   });
 
   test("送れなかったら Toast で知らせ、送り直すと消す", async () => {

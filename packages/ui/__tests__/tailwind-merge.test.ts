@@ -103,7 +103,6 @@ const UTILITY_PARTNERS: Readonly<Record<string, string | null>> = {
   "edge-b": "edge-t",
   "edge-l": "edge-t",
   "edge-r": "edge-l",
-  "edge-none": "edge-t",
   "dialog-backdrop-animation": null,
   "overlay-panel-animation": null,
   "modal-title-animation": null,
@@ -166,7 +165,7 @@ describe("デザインシステムの class の merge", () => {
     expect(merge("text-xs/lg text-canvas")).toBe("text-xs/lg text-canvas");
   });
 
-  test("--font-* の字体は、同じ組の2つを渡すと後だけが残り、太さとは両方残る", () => {
+  test("--font-* のフォントは、同じ組の2つを渡すと後だけが残り、太さとは両方残る", () => {
     const fonts = namesOf("font").filter((name) => !name.startsWith("weight-"));
 
     expect(fonts.length).toBeGreaterThan(1);

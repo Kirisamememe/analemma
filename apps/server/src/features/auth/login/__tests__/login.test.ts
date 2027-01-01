@@ -17,7 +17,7 @@ import {
   signInAsAdmin,
 } from "@/test-client";
 
-/** テスト用の認証器で答えるパスキーと、壊すときの値。 */
+/** テスト用の認証器で答えるパスキーと、正しい応答から変える値。 */
 type Answer = {
   /** 登録したパスキー。 */
   readonly passkey: TestPasskey;
@@ -213,7 +213,7 @@ describe("パスキーでのログイン", () => {
     },
   );
 
-  test("signCount が戻っても、ログインさせて警告を残すこと", async () => {
+  test("signCount が増えていなくても、ログインさせて警告を残すこと", async () => {
     await using server = await createTestClient();
     const { passkey } = await signInAsAdmin(server);
 
@@ -228,7 +228,9 @@ describe("パスキーでのログイン", () => {
         ),
       ),
     ).toBe(SUCCEEDED);
-    expect(warningsOf(server)).toEqual(["パスキーの signCount が戻った"]);
+    expect(warningsOf(server)).toEqual([
+      "パスキーの signCount が、保存した値から増えていない",
+    ]);
   });
 
   test("BE が登録したときと違っても、ログインさせて警告を残すこと", async () => {
@@ -250,7 +252,7 @@ describe("パスキーでのログイン", () => {
     ]);
   });
 
-  test("戻った signCount で、保存した signCount を下げないこと", async () => {
+  test("保存した値より小さい signCount で、保存した値を下げないこと", async () => {
     await using server = await createTestClient();
     const { passkey } = await signInAsAdmin(server);
 
@@ -261,9 +263,9 @@ describe("パスキーでのログイン", () => {
     }
 
     expect(warningsOf(server)).toEqual([
-      "パスキーの signCount が戻った",
-      "パスキーの signCount が戻った",
-      "パスキーの signCount が戻った",
+      "パスキーの signCount が、保存した値から増えていない",
+      "パスキーの signCount が、保存した値から増えていない",
+      "パスキーの signCount が、保存した値から増えていない",
     ]);
   });
 

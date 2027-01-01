@@ -14,7 +14,7 @@ import { useIsSubmitting } from "./hooks/use-is-submitting";
 import { useTranslate } from "@/i18n/use-translate";
 
 type Props = Pick<CheckboxProps, "description" | "isDisabled" | "label"> & {
-  /** 入力が要るか。 */
+  /** 入力が必須か。 */
   isRequired?: boolean | undefined;
 };
 

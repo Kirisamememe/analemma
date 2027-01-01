@@ -14,14 +14,14 @@ const fixture = async (file: string): Promise<Uint8Array> => {
   return new Uint8Array(await response.arrayBuffer());
 };
 
-describe("段の幅", () => {
+describe("配信用の画像の幅", () => {
   test.each([
     [2560, [2560, 1920, 1280, 640]],
     [1707, [1707, 1280, 640]],
     [1000, [1000, 640]],
     [640, [640]],
     [96, [96]],
-  ])("一番大きい段が %p なら、%p の幅の段を作ること", (largest, widths) => {
+  ])("最大の幅が %p なら、%p の幅の画像を作ること", (largest, widths) => {
     expect(chooseWidths(largest)).toEqual(widths);
   });
 });
@@ -52,7 +52,7 @@ describe("配信用の画像", () => {
     expect(tags.size).toBe(0);
   });
 
-  test("横長の JPEG から、幅が大きい順に4段の AVIF を作ること", async () => {
+  test("横長の JPEG から、幅が大きい順に4つの AVIF を作ること", async () => {
     const result = await createDeliveryImages(await fixture("wide-red.jpg"));
 
     if (result._tag !== "Created") throw new Error(result._tag);
@@ -96,7 +96,7 @@ describe("配信用の画像", () => {
     expect(failure).toBeInstanceOf(Error);
   });
 
-  test("受けない形式(SVG)では、UnsupportedFormat を返すこと", async () => {
+  test("対応していない形式(SVG)では、UnsupportedFormat を返すこと", async () => {
     const svg = new TextEncoder().encode(
       '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>',
     );
@@ -106,7 +106,7 @@ describe("配信用の画像", () => {
     });
   });
 
-  test("形式を識別できない bytes では UnsupportedFormat を返すこと", async () => {
+  test("形式を識別できないバイト列では UnsupportedFormat を返すこと", async () => {
     expect(
       await createDeliveryImages(new TextEncoder().encode("not an image")),
     ).toEqual({ _tag: "UnsupportedFormat" });

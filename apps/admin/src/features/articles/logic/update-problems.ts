@@ -3,14 +3,14 @@ import type {
   UpdateOutcome,
 } from "@/features/articles/saving/create-article-session";
 
-/** 記事情報の欄に出す誤りの訳のキー。 */
+/** 記事情報の欄に出すエラーの翻訳キー。 */
 type ProblemKey =
   | "articles.editor.problem.slug"
   | "articles.editor.problem.title"
   | "articles.editor.problem.datetime"
   | "articles.editor.problem.slugTaken";
 
-/** 記事情報の欄の名前ごとの、誤りの訳のキー。 */
+/** 記事情報の欄の名前ごとの、エラーの翻訳キー。 */
 export type UpdateProblems = Readonly<Record<string, ProblemKey>>;
 
 const INCOMPLETE = {
@@ -19,7 +19,7 @@ const INCOMPLETE = {
   datetime: "articles.editor.problem.datetime",
 } as const;
 
-/** 「更新」か公開の結果から、記事情報の欄に出す誤りを取り出す(欄の誤りで止まったのでなければ undefined)。 */
+/** 「更新」か公開の結果から、記事情報の欄に出すエラーを取り出す(欄のエラーで止まったのでなければ undefined)。 */
 export const toUpdateProblems = (
   outcome: UpdateOutcome | PublishOutcome,
 ): UpdateProblems | undefined => {
@@ -34,7 +34,7 @@ export const toUpdateProblems = (
   );
 };
 
-/** 記事情報の欄の名前ごとの誤りの訳のキーを、欄に出す文にする。 */
+/** 記事情報の欄の名前ごとのエラーの翻訳キーを、欄に出す文にする。 */
 export const toProblemMessages = (
   problems: UpdateProblems,
   translate: (key: ProblemKey) => string,

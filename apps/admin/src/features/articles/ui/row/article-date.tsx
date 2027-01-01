@@ -16,7 +16,7 @@ type Props = {
   datetime: string;
 };
 
-/** 行の頭に、月を小さく、日を大きく積んで出す日付。 */
+/** 行の先頭に、小さい月と大きい日を縦に並べて出す日付。 */
 export const ArticleDate = ({ datetime }: Props): ReactNode => {
   const locale = useLocale();
 

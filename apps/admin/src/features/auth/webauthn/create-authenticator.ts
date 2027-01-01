@@ -20,7 +20,7 @@ export type RegistrationCredential =
 
 /** 認証器が資格情報を返したこと。 */
 type Answered<Credential> = {
-  /** 結果の種類。 */
+  /** どの結果か。 */
   readonly _tag: "Answered";
   /** server に送る形にした資格情報。 */
   readonly credential: Credential;
@@ -32,12 +32,12 @@ type NotAnswered = {
   readonly _tag: "Cancelled" | "AlreadyRegistered";
 };
 
-/** 認証器に尋ねた結果。 */
+/** 認証器を呼び出した結果。 */
 export type AuthenticatorAnswer<Credential> =
   | Answered<Credential>
   | NotAnswered;
 
-/** パスキーで確かめ、パスキーを作る、認証器の窓口。 */
+/** パスキーでの認証と、パスキーの作成を行う認証器の interface。 */
 export type Authenticator = {
   /** 今のパスキーで確かめる(ログインと再認証)。 */
   readonly authenticate: (
@@ -113,7 +113,7 @@ const ask = async <Credential>(
   }
 };
 
-/** ブラウザの認証器に尋ねる窓口を作る。 */
+/** ブラウザの WebAuthn を呼び出す `Authenticator` を作る。 */
 export const createAuthenticator = (webAuthn: WebAuthn): Authenticator => ({
   authenticate: async (options) =>
     ask(

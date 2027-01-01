@@ -278,7 +278,7 @@ describe("PageModulesSection", () => {
     ).toBeDefined();
 
     kindsReply.resolve({ error: "INTERNAL_SERVER_ERROR", defined: false });
-    await screen.findByText("まだ読み込めません。", {}, { timeout: 5000 });
+    await screen.findByText("まだ読み込めません", {}, { timeout: 5000 });
     arePagesBroken = false;
     kindsReply = Promise.withResolvers<FakeReply<"admin/kinds/list">>();
     await userEvent.click(screen.getByRole("button", { name: "もう一度試す" }));
@@ -300,7 +300,7 @@ describe("PageModulesSection", () => {
     await changePublication("Colophon", "公開する");
 
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "「Colophon」を公開しました。",
+      "「Colophon」を公開しました",
     );
     expect(within(await findCard("Colophon")).queryByText("非公開")).toBeNull();
     expect(server.pageModules().map(({ published }) => published)).toEqual([
@@ -312,14 +312,14 @@ describe("PageModulesSection", () => {
     await changePublication("Colophon", "非公開にする");
 
     expect(
-      await screen.findByText("「Colophon」を非公開にしました。"),
+      await screen.findByText("「Colophon」を非公開にしました"),
     ).toBeDefined();
     expect(
       within(await findCard("Colophon")).getByText("非公開"),
     ).toBeDefined();
   });
 
-  test("切り替えを送っている間は、操作のボタンを送信中にして focus を残し、メニューを開かせない", async () => {
+  test("切り替えのリクエストを送信している間は、操作のボタンを送信中にして focus を残し、メニューを開かせない", async () => {
     const { server, calls } = setUp();
 
     const held =
@@ -356,7 +356,7 @@ describe("PageModulesSection", () => {
     await changePublication("About", "非公開にする");
 
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "「About」はもうありません。一覧を読み込み直しました。",
+      "「About」はもうありません。一覧を再読み込みしました。",
     );
     expect(cardTitles()).toEqual(["Colophon", "連絡先"]);
     expect(main().queryByRole("heading", { level: 2 })).toBeNull();
@@ -370,11 +370,11 @@ describe("PageModulesSection", () => {
     await changePublication("About", "非公開にする");
 
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "「About」の公開状態を変えられませんでした。もう一度試してください。",
+      "「About」の公開状態を変更できませんでした。もう一度試してください。",
     );
 
     await changePublication("About", "非公開にする");
-    await screen.findByText("「About」を非公開にしました。");
+    await screen.findByText("「About」を非公開にしました");
 
     expect(screen.getAllByRole("alert")).toHaveLength(1);
   });
@@ -392,7 +392,7 @@ describe("PageModulesSection", () => {
     await changePublication("About", "非公開にする");
 
     expect((await screen.findByRole("alert")).textContent).toBe(
-      "「About」の公開状態を変えられませんでした。もう一度試してください。",
+      "「About」の公開状態を変更できませんでした。もう一度試してください。",
     );
     expect(
       await within(await findCard("About")).findByText("非公開"),
@@ -426,7 +426,7 @@ test("メニューを開いても、公開状態の変更を送って一覧に�
   expect(rendersOf(["About", "連絡先"])).toBe(before);
 
   held.resolve(undefined);
-  await screen.findByText("「Colophon」を公開しました。");
+  await screen.findByText("「Colophon」を公開しました");
   expect(within(await findCard("Colophon")).queryByText("非公開")).toBeNull();
   expect(rendersOf(["About", "連絡先"])).toBe(before);
 });

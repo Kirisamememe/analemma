@@ -82,17 +82,17 @@ export type TestClient = AsyncDisposable &
     readonly databaseName: string;
     /** アプリが使う、テストだけの配信用の画像の置き場所。 */
     readonly storage: FileStorage;
-    /** アプリがつなぐ、作り物の Dropbox。 */
+    /** アプリがつなぐ、fake の Dropbox。 */
     readonly dropbox: FakeDropbox;
-    /** 変換を待つ原本の置き場所と、リクエストの外で進める変換の見張り。 */
+    /** 変換を待つ原本の置き場所と、バックグラウンドで進める変換の管理。 */
     readonly pending: PendingPhotos;
-    /** server を止めるときと同じに、新しい変換を始めさせず、進めている変換を待つ。 */
+    /** server を止めるときと同じように、新しい変換を始めさせず、進めている変換を待つ。 */
     readonly stop: () => Promise<void>;
-    /** 起動し直したときと同じに、プリセットの種類を保存し、変換を待つ画像を拾い直す。 */
+    /** 起動し直したときと同じように、プリセットの種類を保存し、変換を待つ画像の変換を再開する。 */
     readonly resume: () => Promise<void>;
     /** 同じアプリにつないだ、別のブラウザを開く。 */
     readonly openBrowser: (cookie?: string) => TestBrowser;
-    /** コマンドと同じやり方で、1回きりの登録用 URL を出す。 */
+    /** コマンドと同じやり方で、1回きりの登録用 URL を発行する。 */
     readonly issueEnrollmentUrl: () => Promise<string>;
   };
 

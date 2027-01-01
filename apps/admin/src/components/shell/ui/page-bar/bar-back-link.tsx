@@ -8,9 +8,9 @@ import { Text } from "@analemma/ui/typography";
 
 import { PageBarContext } from "./page-bar-context";
 
-/** 帯の戻るリンクに渡す値。 */
+/** 上部のバーの戻るリンクに渡す値。 */
 type Props = {
-  /** 戻り先の行き先。 */
+  /** 戻り先の URL。 */
   href?: string | undefined;
   /** リンクの文言。 */
   children: string;
@@ -18,7 +18,7 @@ type Props = {
   ref?: Ref<HTMLAnchorElement> | undefined;
 };
 
-/** 帯に置き、画面の見出しが隠れると文言が画面の名前に替わる、前の画面へ戻るリンク。 */
+/** 上部のバーに置き、画面の見出しが隠れると文言が画面の名前に替わる、前の画面へ戻るリンク。 */
 export const BarBackLink = ({ href = "", children, ref }: Props): ReactNode => {
   const { isHeadingPast, setTitleSlot } = use(PageBarContext);
 

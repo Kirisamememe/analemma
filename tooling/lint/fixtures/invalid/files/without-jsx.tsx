@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** 見出しを描く関数の形。 */
+/** 見出しをレンダリングする関数の型。 */
 export type RenderTitle = (title: string) => ReactNode;
 
 /** 記事の題の最大の長さ。 */

@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { GAP_VARIANTS, GAP_X_VARIANTS, GAP_Y_VARIANTS } from "../space";
 
 describe("space の gap variant 定義", () => {
-  test("gap・gapX・gapY が同じ目盛りを持ち、対応する class を返すこと", () => {
+  test("gap・gapX・gapY が同じスケールを持ち、対応する class を返すこと", () => {
     const scales = Object.keys(GAP_VARIANTS);
 
     expect(Object.keys(GAP_X_VARIANTS)).toEqual(scales);

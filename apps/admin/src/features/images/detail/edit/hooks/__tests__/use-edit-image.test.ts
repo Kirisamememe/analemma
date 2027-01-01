@@ -38,7 +38,7 @@ test("変更が無ければ、確かめずに閉じる", async () => {
   expect(onClose).toHaveBeenCalledTimes(1);
 });
 
-test("変更があれば、閉じる前に確かめを開き、編集を続けると閉じず、破棄すると閉じる", async () => {
+test("変更があれば、閉じる前に確認の Dialog を開き、編集を続けると閉じず、破棄すると閉じる", async () => {
   const { result, onClose } = await setUp();
 
   act(() => {

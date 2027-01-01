@@ -97,7 +97,7 @@ const reusePrefix = (anchor: SyntaxNode | null, tree: Tree): void => {
   }
 };
 
-/** 番号つきの箇条書きの開始番号から、各項目の表示番号を求める。 */
+/** 番号付きリストの開始番号から、各項目の表示番号を求める。 */
 export const listNumbering = (list: SyntaxNode, state: EditorState) => {
   const mark = list.firstChild?.firstChild;
   const start = mark ? Number(state.sliceDoc(mark.from, mark.to - 1)) : 1;

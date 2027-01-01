@@ -19,7 +19,7 @@ import type { AttachedTag } from "@/queries/tags-query";
 type Props = {
   /** タグを付け外しする記事の ID。 */
   articleId: string;
-  /** 記事に付いているタグの入れ物。 */
+  /** 記事に付いているタグの store。 */
   tags: WritableValue<AttachedTag[]>;
 };
 
@@ -64,6 +64,7 @@ export const ArticleTagField = ({ articleId, tags }: Props): ReactNode => {
         isPending={edit.isPending}
         isReadOnly={false}
         marksPinned
+        material="articles"
         removeLabel={(name) => t("articles.editor.tags.remove", { name })}
         selected={attached}
         title={t("articles.editor.tags.title")}

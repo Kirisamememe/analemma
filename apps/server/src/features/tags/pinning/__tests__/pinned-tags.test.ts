@@ -12,8 +12,8 @@ import {
 const missing = "019b0000-0000-7000-8000-000000000000";
 
 const pinnedIds = async (server: TestClient) =>
-  (await server.client.admin.tags.list()).tags.flatMap(({ id, pinned }) =>
-    pinned ? [id] : [],
+  (await server.client.admin.tags.list({ scope: "images" })).tags.flatMap(
+    ({ id, pinned }) => (pinned ? [id] : []),
   );
 
 test("固定タグは固定した順に普通のタグより前に出て、画像に付いたタグも同じ順に並ぶこと", async () => {
@@ -31,10 +31,12 @@ test("固定タグは固定した順に普通のタグより前に出て、画�
   await images.addTag({ id: y, tagId: moon.id });
 
   const tagsOf = async () => ({
-    list: (await tags.list()).tags.map(({ name, pinned }) => ({
-      name,
-      pinned,
-    })),
+    list: (await tags.list({ scope: "images" })).tags.map(
+      ({ name, pinned }) => ({
+        name,
+        pinned,
+      }),
+    ),
     image: (await images.get({ id: x })).tags.map(({ name }) => name),
   });
 
@@ -123,11 +125,9 @@ test("すべての固定タグを1回ずつ含む並びだけを保存し、何�
 
   for (let round = 0; round < 2; round += 1) {
     await tags.reorderPinned({ tagIds: [second.id, first.id] });
-    expect((await tags.list()).tags.map(({ id }) => id)).toEqual([
-      second.id,
-      first.id,
-      normal.id,
-    ]);
+    expect(
+      (await tags.list({ scope: "images" })).tags.map(({ id }) => id),
+    ).toEqual([second.id, first.id, normal.id]);
   }
 });
 

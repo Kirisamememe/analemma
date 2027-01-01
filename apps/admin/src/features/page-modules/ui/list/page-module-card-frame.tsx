@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { HStack } from "@analemma/ui/layout";
 
 type Props = {
-  /** 一覧の項目か、読み込み中の骨組みの箱か。 */
+  /** 一覧の項目か、読み込み中の skeleton を囲む要素か。 */
   as?: "div" | "li";
   /** カードの中身。 */
   children: ReactNode;

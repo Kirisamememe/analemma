@@ -3,7 +3,7 @@ import { listPasskeys } from "@/features/auth/passkeys/queries/list-passkeys.que
 import { createRegistrationOptions } from "@/features/auth/registration/create-registration-options";
 import { adminProcedures } from "@/procedures";
 
-/** パスキーを足すための、登録の options を返す procedure。 */
+/** パスキーを追加するための、登録の options を返す procedure。 */
 export const getPasskeyOptions =
   adminProcedures.passkeys.registrationOptions.handler(async ({ context }) => {
     const admin = await findAdminUser(context.db);

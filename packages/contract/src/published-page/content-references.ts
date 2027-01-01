@@ -3,14 +3,14 @@ import type { PageModuleContent } from "../page-modules/page-module-values";
 
 type ContentValue = PageModuleContent[string];
 
-/** 中身の値が、項目のキーと値の組かを返す。 */
+/** 中身の値が、フィールドのキーと値の組かを返す。 */
 export const isContentRecord = (
   value: ContentValue,
 ): value is PageModuleContent =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 type Reference = {
-  /** 参照を持つ項目の型。 */
+  /** 参照を持つフィールドの型。 */
   readonly type: "image" | "articleCollection";
   /** 参照先の ID(小文字)。 */
   readonly id: string;
@@ -59,13 +59,13 @@ const listReferences = (
 
 /** ページモジュールの中身が参照しているもの(ID は小文字・重複無し)。 */
 export type ContentReferences = {
-  /** 画像の項目が指す画像の ID。 */
+  /** 画像のフィールドが指す画像の ID。 */
   readonly imageIds: string[];
   /** 記事コレクションの条件のタグの ID。 */
   readonly collectionTagIds: string[];
 };
 
-/** 今の定義にある項目だけをたどり、中身が参照している画像とタグの ID を集める。 */
+/** 今の定義にあるフィールドだけをたどり、中身が参照している画像とタグの ID を集める。 */
 export const collectContentReferences = (
   fields: readonly FieldDefinition[],
   content: PageModuleContent,

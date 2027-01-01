@@ -4,7 +4,7 @@ import { toFieldErrorMessage } from "../logic/to-field-error-message";
 import { useFieldContext } from "./use-field-context";
 import { useServerError } from "./use-server-error";
 
-/** 入力欄に表示する、現在の誤りの知らせ。 */
+/** 入力欄に表示する、現在のエラーメッセージ。 */
 export const useFieldError = (): string | undefined => {
   const field = useFieldContext<unknown>();
 

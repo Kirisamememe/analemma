@@ -10,7 +10,7 @@ import { answerRegistration } from "@/test-client/passkeys/answer-registration";
 export type TestPasskey = {
   /** 鍵を持つテスト用の認証器。 */
   readonly authenticator: FakeAuthenticator;
-  /** 認証器が覚えた、管理者の user handle の base64url。 */
+  /** 認証器が保存した、管理者の user handle の base64url。 */
   readonly userHandle: string;
 };
 

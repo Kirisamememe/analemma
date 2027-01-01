@@ -3,15 +3,17 @@ import type { ReactNode } from "react";
 import { HStack, VStack } from "@analemma/ui/layout";
 import { Separator } from "@analemma/ui/primitives/separator";
 
-/** 編集の画面の骨組みに渡す値。 */
+/** 編集画面のレイアウトに渡す値。 */
 type Props = {
   /** 一覧へ戻るリンク。 */
   back: ReactNode;
   /** 記事の公開状態。 */
   status: ReactNode;
-  /** 上段の終わりの端に並べる、記事を server に書く操作。 */
+  /** 上段に置く、ソースエディタと記事情報の欄を出し入れする操作。 */
+  views?: ReactNode;
+  /** 上段の右端に並べる、プレビューと、記事を server に書く操作。 */
   actions?: ReactNode;
-  /** 本文の表示を切り替える操作。 */
+  /** 本文の書式のツールバー。 */
   toolbar?: ReactNode;
   /** 記事情報の欄(広い幅では本文の右に並べる)。 */
   info?: ReactNode;
@@ -19,10 +21,11 @@ type Props = {
   children: ReactNode;
 };
 
-/** 上段に戻るリンクと公開状態と記事を書く操作、その下に操作の段・本文・記事情報の欄を、画面の高さに収めて並べる。 */
+/** 上段・書式のツールバー・本文・記事情報の欄を、画面の高さに収めて並べる。 */
 export const ArticleEditorLayout = ({
   back,
   status,
+  views,
   actions,
   toolbar,
   info,
@@ -37,9 +40,20 @@ export const ArticleEditorLayout = ({
       wrap={false}
     >
       {back}
-      <Separator className="mx-2 h-4" orientation="vertical" />
+      <Separator className="mx-2 hidden h-4 @sm:block" orientation="vertical" />
       {status}
       <HStack className="ms-auto" gap={2} wrap={false}>
+        {views !== undefined && (
+          <>
+            <HStack gap={1} wrap={false}>
+              {views}
+            </HStack>
+            <Separator
+              className="mx-1 hidden h-4 @sm:block"
+              orientation="vertical"
+            />
+          </>
+        )}
         {actions}
       </HStack>
     </HStack>

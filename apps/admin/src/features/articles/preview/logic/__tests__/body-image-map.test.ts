@@ -15,7 +15,7 @@ const ID = "019b0000-0000-7000-8000-00000000000a";
 const GONE = "019b0000-0000-7000-8000-0000000000ff";
 
 describe("toBodyImageMap", () => {
-  test("本文に書いた ID のまま、読めた画像・無い画像・画像の ID の形でない ID を引ける", () => {
+  test("本文に書いた ID のまま、読めた画像・無い画像・画像の ID の形式に合わない ID を引ける", () => {
     const written = ID.toUpperCase();
 
     const images = toBodyImageMap({
@@ -37,7 +37,7 @@ describe("toBodyImageMap", () => {
     ]);
   });
 
-  test("読み終えるまでと読めなかったときは、画像の ID の形の ID を、無いことにせず読み込み中の絵にする", () => {
+  test("読み終えるまでと読めなかったときは、画像の ID の形式に合う ID を、無いことにせず読み込み中のプレースホルダー画像にする", () => {
     expect([
       ...toBodyImageMap({
         ids: [ID, "foo"],

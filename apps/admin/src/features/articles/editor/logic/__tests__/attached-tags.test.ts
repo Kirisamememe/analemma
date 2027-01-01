@@ -15,7 +15,7 @@ test("付けたタグを足し、外したタグを除く", () => {
   ).toEqual([WINTER]);
 });
 
-test("付いているタグをもう一度付けても、重ねない", () => {
+test("付いているタグをもう一度付けても、重複させない", () => {
   expect(changeAttachedTags([SEA], { tag: SEA, assigned: true })).toEqual([
     SEA,
   ]);

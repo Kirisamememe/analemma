@@ -14,7 +14,7 @@ const placeBottom = (element: HTMLElement, bottom: number) =>
     new DOMRect(0, 0, 0, bottom),
   );
 
-test("見出しの下の端が帯の下の端より上へ出たら隠れたと知らせ、戻ると見えていると知らせ、見出しが消えたら、見えている状態に戻して知らせるのをやめる", () => {
+test("見出しが上部のバーの下に完全に隠れると「隠れた」、戻ると「見えている」と通知し、見出しが unmount されると「見えている」に戻して監視を終える", () => {
   const bar = document.createElement("div");
   const setIsHeadingPast = mock<(isPast: boolean) => void>();
   placeBottom(bar, 48);

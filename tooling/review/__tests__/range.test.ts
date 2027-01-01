@@ -97,13 +97,13 @@ describe("レビューする範囲を決めること", () => {
     });
   });
 
-  test("detached HEAD でコミットを渡すと、結果を書く先が無いと伝えること", () => {
+  test("detached HEAD でコミットを渡すと、結果のフォルダに使うブランチが無いと伝えること", () => {
     const { cwd, head } = makeRepository("detached-commit");
 
     git(cwd, "switch", "--quiet", "--detach", head);
 
     expect(pinRange(cwd, { base: "main", head })).toBe(
-      "今のブランチが無い(detached HEAD)。コミットを指定したときは、結果を書く先に今のブランチが要る。ブランチを checkout するか、--head に手元のブランチを渡してください。",
+      "今のブランチがありません(detached HEAD)。コミットを指定したときは、結果のフォルダの名前に今のブランチの名前を使うので、ブランチを checkout するか、--head に手元のブランチを渡してください。",
     );
   });
 
@@ -113,7 +113,7 @@ describe("レビューする範囲を決めること", () => {
     git(cwd, "switch", "--quiet", "--detach", head);
 
     expect(pinRange(cwd, { base: "main", head: undefined })).toBe(
-      "今のブランチが無い(detached HEAD)。--head に手元のブランチを渡してください。",
+      "今のブランチがありません(detached HEAD)。--head に手元のブランチを渡してください。",
     );
   });
 
@@ -134,7 +134,7 @@ describe("レビューする範囲を決めること", () => {
     const { cwd } = makeRepository("unknown-head");
 
     expect(pinRange(cwd, { base: "main", head: "missing" })).toBe(
-      "手元にブランチ missing が無く、missing をコミットに解決できなかった。",
+      "手元にブランチ missing が無く、missing をコミットに解決できませんでした。",
     );
   });
 
@@ -143,7 +143,7 @@ describe("レビューする範囲を決めること", () => {
     const head = git(cwd, "rev-parse", "HEAD");
 
     expect(pinRange(cwd, { base: "main", head })).toBe(
-      `main と ${head} のあいだに差分が無い。`,
+      `main と ${head} のあいだに差分がありません。`,
     );
   });
 
@@ -156,7 +156,7 @@ describe("レビューする範囲を決めること", () => {
     git(cwd, "update-ref", "refs/remotes/origin/main", merged);
 
     expect(pinRange(cwd, { base: "main", head: "claude/pages" })).toBe(
-      "手元の main は、origin/main より古い。git fetch してから、--base に origin/main を渡してください。",
+      "手元の main は、origin/main より古いので、git fetch してから、--base に origin/main を渡してください。",
     );
     expect(
       pinRange(cwd, { base: "origin/main", head: "claude/pages" }),
@@ -177,7 +177,7 @@ describe("レビューする範囲を決めること", () => {
 });
 
 describe("直したコミットの範囲を確かめること", () => {
-  test("前の回のコミットが今のコミットの祖先なら、直したコミットとして読むこと", () => {
+  test("前回のコミットが今のコミットの祖先なら、直したコミットとして読むこと", () => {
     const { cwd, head } = makeRepository("fixes");
 
     git(cwd, "switch", "--quiet", "claude/pages");
@@ -188,7 +188,7 @@ describe("直したコミットの範囲を確かめること", () => {
     ).toBeUndefined();
   });
 
-  test("前の回からコミットが足されていなくても、空の範囲として読めること", () => {
+  test("前回からコミットが足されていなくても、空の範囲として読めること", () => {
     const { cwd, head } = makeRepository("no-fixes");
 
     expect(
@@ -196,7 +196,7 @@ describe("直したコミットの範囲を確かめること", () => {
     ).toBeUndefined();
   });
 
-  test("同じコミットで前の回の判定を読めなければ、--full を求めること", () => {
+  test("同じコミットで前回の判定を読めなければ、--full を求めること", () => {
     const { cwd, head } = makeRepository("unreadable-verdict");
 
     expect(
@@ -204,7 +204,7 @@ describe("直したコミットの範囲を確かめること", () => {
     ).toContain("--full");
   });
 
-  test("rebase して前の回のコミットが祖先に無ければ、--full を求めること", () => {
+  test("rebase して前回のコミットが祖先に無ければ、--full を求めること", () => {
     const { cwd, head } = makeRepository("rebased");
 
     git(cwd, "switch", "--quiet", "main");

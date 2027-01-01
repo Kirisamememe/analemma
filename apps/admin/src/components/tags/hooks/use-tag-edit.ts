@@ -5,13 +5,13 @@ import { useApiMutation } from "@/api/server-state/server-state";
 import { type MessageKey, useTranslate } from "@/i18n/use-translate";
 import { type AttachedTag, createTag } from "@/queries/tags-query";
 
-/** タグの付け外しを送る相手。 */
+/** タグを付け外しする対象(画像か記事)。 */
 type Options = {
-  /** 同じ相手への送信を、ほかの画面と共有するキー。 */
+  /** 同じ対象への送信を、ほかの画面と共有するキー。 */
   readonly key: readonly unknown[];
-  /** 同じ相手の送信を順に実行する識別子。 */
+  /** 同じ対象への送信を順に実行する識別子。 */
   readonly scope?: string;
-  /** 失敗の知らせを相手ごとに分ける名前。 */
+  /** 失敗の知らせを対象ごとに分ける名前。 */
   readonly target: string;
   /** タグを付け外しし、断られたら知らせる文言のキーを返す関数。 */
   readonly apply: (

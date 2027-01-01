@@ -12,11 +12,11 @@ export type BodyImage = {
   readonly alt: string;
 };
 
-/** 画像を出せない間に、代わりに描く絵。 */
+/** 画像を出せない間に描くプレースホルダー画像。 */
 export type BodyImageStates = {
-  /** 無い画像と、配信用の画像が無い画像の絵。 */
+  /** 画像が無いときと、配信用の画像が無いときのプレースホルダー画像。 */
   readonly missing: BodyImage;
-  /** 読み込み中の絵。 */
+  /** 読み込み中のプレースホルダー画像。 */
   readonly loading: BodyImage;
 };
 
@@ -25,7 +25,7 @@ export type StoredImage = Pick<AdminImage, "id" | "alt" | "deliveryImages">;
 
 const SHARP_WIDTH = 1280; // 本文の幅(約 640px)を、画素の密度が2倍の画面でも粗く見せない幅
 
-/** 管理用 API から読んだ画像(無ければ undefined)から、本文に描く画像か、代わりの絵を選ぶ。 */
+/** 管理用 API から読んだ画像(無ければ undefined)から、本文に描く画像か、プレースホルダー画像を選ぶ。 */
 export const toBodyImage = (
   image: Omit<StoredImage, "id"> | undefined,
   states: BodyImageStates,

@@ -26,13 +26,16 @@ test("送り直した画像の名前・状態・リンクを切り替える", as
     "ja",
   );
 
-  const button = screen.getByRole("button", { name: "lake.jpg を送り直す" });
+  const button = screen.getByRole("button", {
+    name: "lake.jpg を再アップロード",
+  });
+
   await userEvent.click(button);
   expect(retry).toHaveBeenCalledWith(image.id);
   view.rerender(
     <Status upload={{ ...image, status: "sending", retried: true }} />,
   );
-  expect(screen.getByText("送信中")).toBeDefined();
+  expect(screen.getByText("アップロード中")).toBeDefined();
   expect(screen.queryByRole("link")).toBeNull();
   view.rerender(
     <Status upload={{ ...image, status: "added", imageId: "lake" }} />,
