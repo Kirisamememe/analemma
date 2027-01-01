@@ -44,7 +44,7 @@ const REACT_ARIA = [
 
 const LAYOUT_LAYERS = {
   layers: ["primitives", "patterns"],
-  note: "ui/layout/ は primitives と patterns を import しません(並べ方と枠だけを持つ層)。",
+  note: "ui/layout/ と ui/typography/ は primitives と patterns を import しません(並べ方・枠・文字だけを持つ層)。",
 };
 
 const PRIMITIVE_LAYERS = {
