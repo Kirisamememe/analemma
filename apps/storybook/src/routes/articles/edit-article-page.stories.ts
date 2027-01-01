@@ -286,6 +286,23 @@ export const InfoWithTags: Story = {
   play: openInfo,
 };
 
+/** 見出しの行だけの表・中身のある表・タスクリストを書いた下書き。 */
+export const TablesAndTasks: Story = {
+  args: {
+    createRoutes: routesWith({
+      ...DRAFT,
+      body: [
+        "# 持ち物の表",
+        "| 品名 | 数 |\n| --- | ---: |",
+        "中身を書く前の表も、角の丸い枠で囲む。",
+        "| 品名 | 数 |\n| --- | ---: |\n| フィルム | 3本 |\n| 電池 | 2個 |",
+        "- [x] カメラを充電する\n- [ ] 手袋を乾かす",
+        "",
+      ].join("\n\n"),
+    }),
+  },
+};
+
 const MISSING_IMAGE_ID = "019b0000-0000-7000-8000-0000000000ff";
 
 /** 本文に、公開の画像・非公開の画像・削除された画像・ID を打ち間違えた画像を書いた下書き。 */
