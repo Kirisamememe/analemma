@@ -45,7 +45,10 @@
 }
 
 @utility modal-title-animation {
-  animation: condense-modal-title auto linear both;
+  animation-name: condense-modal-title;
+  animation-duration: auto;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
   animation-timeline: scroll(nearest block);
   animation-range: 0px 32px;
 

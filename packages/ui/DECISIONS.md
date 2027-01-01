@@ -136,7 +136,7 @@
 - focus の ring は、focus がそこへ移ったと分かるよう、要素の内側から決まった位置まで 200ms で広げる(ユーザーが決めた)。どの ring も同じ動きにする。外側から縮めると、scroll する領域の端で、動いている間の ring が欠ける。
 - 状態の variant(`is-hovered`・`is-selected`・`is-disabled` など)は、部品のライブラリが付ける属性に名前を付けたもの。`theme.css` に、勝たせたい順に並べ、無効を最後に置く。生の `data-*:` の variant は名前の順に並ぶので、`data-disabled:` が一番弱くなる。値を持つ属性(並べ替えの向き・placement・orientation など)は variant にせず、部品の render props から渡す。公開サイトでは、そちらの部品のライブラリの属性に合わせて、同じ名前で定義し直す。
 - `is-current` は `aria-current` も見るので、`:where()` で包んで、ほかの variant と詳細度をそろえる。包まないと `is-disabled` に勝つ。
-- reduced motion では、base で transition を一律に止める。animation は見せ方が部品ごとに違うので、部品が使う class で決める。spinner は `motion-reduce:` で `animate-pulse` に替える。`animation.css` で Dialog の scale を `1` に固定し、引き出したナビと画面が浮かび上がる動きは opacity だけを変え、focus の ring は動かさずに出し、遷移の帯は流さずに、画面の左端に止めて出す(全幅にすると、light では同じ色のナビの上で見えない)。
+- reduced motion では、base で transition を一律に止める。animation は見せ方が部品ごとに違うので、部品が使う class で決める。spinner は `motion-reduce:` で `animate-pulse` に替える。スクロールで進む animation(`animation-timeline`)は、`animation` の1行にまとめず、プロパティを分けて書く。1行にまとめると、CSS の圧縮が `scroll()` も同じ行に入れ、ブラウザがその行をまるごと捨てる。`animation.css` で Dialog の scale を `1` に固定し、引き出したナビと画面が浮かび上がる動きは opacity だけを変え、focus の ring は動かさずに出し、遷移の帯は流さずに、画面の左端に止めて出す(全幅にすると、light では同じ色のナビの上で見えない)。
 - forced-colors では、役割の変数をシステムの色(`Highlight` など)に差し替える。塗りの `danger-strong` と、その上の文字は、`primary` と `on-primary` と同じく `Highlight` と `HighlightText` にする。`accent` も、選んでいるものを見分けられるよう `Highlight` にする。
 
 ## 部品の層

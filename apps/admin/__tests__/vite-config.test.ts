@@ -119,6 +119,11 @@ describe("本番のビルド", () => {
     expect(built.css).toContain("container-type:inline-size");
   });
 
+  test("スクロールで進む animation を、ブラウザが読めない animation の1行にまとめないこと", () => {
+    expect(built.css).toContain("condense-modal-title");
+    expect(built.css).not.toMatch(/animation:[^;\}]*(?:scroll|view)\(/v);
+  });
+
   test("最小幅 360px の指定を CSS に出力すること", () => {
     expect(built.css).toMatch(/body\{[^\}]*min-width:360px/v);
   });
