@@ -8,5 +8,5 @@ type Props = {
 
 /** エディタを付ける場所。 */
 export const EditorSlot = ({ ref }: Props): ReactNode => (
-  <div className="isolate grid h-full min-h-0 *:min-h-0" ref={ref} />
+  <div className="isolate h-full *:h-full" ref={ref} />
 );

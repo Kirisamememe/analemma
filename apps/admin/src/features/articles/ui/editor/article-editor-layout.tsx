@@ -60,22 +60,11 @@ export const ArticleEditorLayout = ({
     <HStack align="stretch" className="min-h-0 grow" gap={0} wrap={false}>
       <VStack className="grow" gap={0}>
         {toolbar !== undefined && (
-          <HStack
-            className="relative z-sticky order-last shrink-0 edge-t @sm:order-0 @sm:edge-b"
-            gap={0}
-            wrap={false}
-          >
+          <div className="relative z-sticky order-last shrink-0 edge-t @sm:order-0 @sm:edge-b">
             {toolbar}
-          </HStack>
+          </div>
         )}
-        <HStack
-          align="stretch"
-          className="relative isolate min-h-0 grow"
-          gap={0}
-          wrap={false}
-        >
-          {children}
-        </HStack>
+        {children}
       </VStack>
       {info}
     </HStack>
