@@ -1,4 +1,4 @@
-import type { PointerEventHandler, ReactNode, Ref } from "react";
+import type { ReactNode, Ref } from "react";
 
 import type { ClassName } from "@analemma/ui/merge";
 import { tv } from "@analemma/ui/tv";
@@ -36,12 +36,6 @@ type Props = CenterElement & {
   inline?: boolean;
   /** スクリーンリーダーから隠すか。 */
   "aria-hidden"?: boolean | undefined;
-  /** ポインターを押したときに呼ぶ関数。 */
-  onPointerDown?: PointerEventHandler | undefined;
-  /** ポインターを離したときに呼ぶ関数。 */
-  onPointerUp?: PointerEventHandler | undefined;
-  /** ポインターの操作が取り消されたときに呼ぶ関数。 */
-  onPointerCancel?: PointerEventHandler | undefined;
   /** 呼び出し元が足す class。 */
   className?: ClassName | undefined;
   /** 中央に置く中身。 */
@@ -54,18 +48,10 @@ export const Center = ({
   ref,
   inline = false,
   "aria-hidden": ariaHidden,
-  onPointerDown,
-  onPointerUp,
-  onPointerCancel,
   className,
   children,
 }: Props): ReactNode => {
-  const attributes = {
-    "aria-hidden": ariaHidden,
-    onPointerDown,
-    onPointerUp,
-    onPointerCancel,
-  };
+  const attributes = { "aria-hidden": ariaHidden };
 
   const boxClassName = center({ inline, className });
 

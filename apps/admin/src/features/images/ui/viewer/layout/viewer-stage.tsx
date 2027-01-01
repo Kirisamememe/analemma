@@ -25,12 +25,12 @@ export const ViewerStage = ({
   onPointerCancel,
   children,
 }: Props): ReactNode => (
-  <Center
+  <div
     className={merge("relative sm:min-h-0 sm:grow sm:p-6", className)}
     onPointerDown={onPointerDown}
     onPointerUp={onPointerUp}
     onPointerCancel={onPointerCancel}
   >
-    {children}
-  </Center>
+    <Center className="size-full min-h-0">{children}</Center>
+  </div>
 );
