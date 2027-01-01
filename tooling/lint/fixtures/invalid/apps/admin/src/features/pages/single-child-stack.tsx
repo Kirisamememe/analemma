@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { HStack, VStack } from "@analemma/ui/layout";
+import { Grid, HStack, VStack, ZStack } from "@analemma/ui/layout";
 import { Text } from "@analemma/ui/typography";
 
 type Props = {
@@ -8,11 +8,15 @@ type Props = {
   first: string;
 };
 
-/** 単一の静的な子を持つ VStack・HStack。 */
+/** 単一の静的な子を持つ VStack・HStack・Grid・ZStack。 */
 export const SingleChildStack = ({ first }: Props): ReactNode => (
   <VStack>
     <HStack>
-      <Text>{first}</Text>
+      <Grid>
+        <ZStack>
+          <Text>{first}</Text>
+        </ZStack>
+      </Grid>
     </HStack>
   </VStack>
 );

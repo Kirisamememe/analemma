@@ -324,18 +324,28 @@ const singleChildStackIn = (file: string): number =>
     ({ code }) => code === "project(require-multiple-children)",
   ).length;
 
-describe("単一子の VStack・HStack 禁止", () => {
-  test("静的な子が1つだけの VStack と HStack に診断を出すこと", () => {
+describe("単一子の VStack・HStack・Grid・ZStack と grid の class の禁止", () => {
+  test("静的な子が1つだけの部品と、子が無いか1つだけの grid の class に診断を出すこと", () => {
     expect(
       singleChildStackIn(
         "invalid/apps/admin/src/features/pages/single-child-stack.tsx",
       ),
-    ).toBe(2);
+    ).toBe(4);
+    expect(
+      singleChildStackIn(
+        "invalid/apps/admin/src/features/pages/ui/single-child-grid.tsx",
+      ),
+    ).toBe(3);
   });
 
-  test("複数の子や動的な式を持つ VStack と HStack には診断を出さないこと", () => {
+  test("複数の子や動的な式を持つ部品と grid の class には診断を出さないこと", () => {
     expect(
       singleChildStackIn("valid/apps/admin/src/routes/multi-child-stack.tsx"),
+    ).toBe(0);
+    expect(
+      singleChildStackIn(
+        "valid/apps/admin/src/features/pages/ui/multi-child-grid.tsx",
+      ),
     ).toBe(0);
   });
 });
