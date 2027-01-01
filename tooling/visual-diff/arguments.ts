@@ -8,11 +8,11 @@ export type BrowserName = "chromium" | "webkit";
 
 /** 解釈した画面差分の引数。 */
 export type VisualDiffArguments = {
-  /** 結果の種別。 */
+  /** どの結果か。 */
   readonly _tag: "Valid";
-  /** 比べる元の ref またはコミット。 */
+  /** 比較元の ref またはコミット。 */
   readonly base: string;
-  /** 比べる先の ref またはコミット。 */
+  /** 比較先の ref またはコミット。 */
   readonly head: string | undefined;
   /** story の ID や title を絞る正規表現。 */
   readonly filter: RegExp | undefined;
@@ -34,7 +34,7 @@ export type VisualDiffArguments = {
 export type ParsedVisualDiffArguments =
   | VisualDiffArguments
   | {
-      /** 結果の種別。 */
+      /** どの結果か。 */
       readonly _tag: "Invalid";
       /** 引数の誤りの説明。 */
       readonly problem: string;

@@ -20,7 +20,7 @@ const rule = {
     type: "suggestion",
     docs: {
       description:
-        "Disallow calling typography() directly in admin components except on native textarea/input controls",
+        "管理画面で、ネイティブの textarea と input 以外から typography() を直接呼ぶことを禁止する。",
     },
     schema: [],
   },

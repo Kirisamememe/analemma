@@ -21,7 +21,7 @@ const rule = {
   meta: {
     type: "problem",
     docs: {
-      description: "Disallow Separator as a direct child of Overlay",
+      description: "Overlay の直下に Separator を置くことを禁止する。",
     },
     schema: [],
   },

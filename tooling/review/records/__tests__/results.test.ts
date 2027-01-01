@@ -41,7 +41,7 @@ describe("次の回を決めること", () => {
     });
   });
 
-  test("試行の記録・prompt・外の CLI の出力(`.log`)・採否のファイルと、ほかの観点の結果は数えないこと", () => {
+  test("試行の記録・prompt・外部の CLI の出力(`.log`)・採否のファイルと、ほかの観点の結果は数えないこと", () => {
     expect(
       decideNextRound({
         perspective: UI,
@@ -104,7 +104,7 @@ describe("結果の最後の行を読むこと", () => {
     expect(readVerdict("## 指摘\n\n無し。\n\nVERDICT: LGTM\n")).toBe("lgtm");
   });
 
-  test("VERDICT: CHANGES_REQUESTED を、直してほしいことがあると読むこと", () => {
+  test("VERDICT: CHANGES_REQUESTED を、要修正と読むこと", () => {
     expect(
       readVerdict("## 指摘\n\n### 1. [中] 要約\n\nVERDICT: CHANGES_REQUESTED"),
     ).toBe("changes-requested");

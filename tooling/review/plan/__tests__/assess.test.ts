@@ -191,7 +191,7 @@ describe("アーキテクチャ設計レビューの要否と回数を判定す�
     expect(plan).toMatchObject({ tier: "light", maxRounds: 1 });
   });
 
-  test("リネーム移動元(previousPath)のワークスペース跨ぎ・骨格・製品コードを漏れなく判定すること", () => {
+  test("リネームの移動元(previousPath)についても、ワークスペースをまたぐ変更・設計の境界や土台になるファイル・製品コードを漏れなく判定すること", () => {
     const crossWorkspaceMove = assessArchitectureReview({
       files: [
         {
@@ -268,7 +268,7 @@ describe("アーキテクチャ設計レビューの要否と回数を判定す�
     expect(movedFromUi).toMatchObject({ tier: "full", maxRounds: 2 });
   });
 
-  test("設計境界・骨格ファイルの変更は小規模でも full(最大2回)にすること", () => {
+  test("設計の境界や土台になるファイルの変更は小規模でも full(最大2回)にすること", () => {
     expect(
       assessArchitectureReview({
         files: [modified("packages/contract/src/articles.ts", 3)],
@@ -339,7 +339,7 @@ describe("アーキテクチャ設計レビューの要否と回数を判定す�
     });
   });
 
-  test("7 ファイル以上または追加 201 行以上、あるいは Stack まとめレビューは full(最大2回)にすること", () => {
+  test("7 ファイル以上または追加 201 行以上、あるいは Stack 全体の一括レビューは full(最大2回)にすること", () => {
     const manyFiles = assessArchitectureReview({
       files: [1, 2, 3, 4, 5, 6, 7].map((index) =>
         modified(`apps/admin/src/features/tags/f${String(index)}.ts`, 1),
@@ -360,7 +360,7 @@ describe("アーキテクチャ設計レビューの要否と回数を判定す�
     expect(stackBatch).toMatchObject({ tier: "full", maxRounds: 2 });
   });
 
-  test("製品のコードとして数えるファイルが、check-pull-request-size.sh と同じであること", () => {
+  test("製品コードとして数えるファイルが、check-pull-request-size.sh と同じであること", () => {
     const script = readFileSync(
       join(repoRoot, "tooling/ci/check-pull-request-size.sh"),
       "utf8",

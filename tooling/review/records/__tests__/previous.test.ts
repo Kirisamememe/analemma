@@ -57,7 +57,7 @@ const writeTrial = (
   );
 };
 
-describe("前の回を探すこと", () => {
+describe("前回のレビューを探すこと", () => {
   test("結果を出した試行がレビューしたコミットと、結果と採否の記録のファイルを返すこと", () => {
     const folder = resultsFolder("completed");
 

@@ -145,7 +145,7 @@ const rules: Readonly<Record<string, unknown>> = config.rules;
 const { overrides } = config;
 const exemptionOverrides: readonly unknown[] = RULE_EXEMPTION_OVERRIDES;
 
-test("どのソースのファイルも、抑制のコメントに左右されない約束を守っていること", () => {
+test("どのソースファイルも、抑制コメントでは外せない規約を守っていること", () => {
   const problems = sourcePaths.flatMap((path) =>
     checkSourceFile({
       path,
@@ -233,7 +233,7 @@ test("管理画面の Toast ID とプレフィックスがファイルをまた�
   expect(result.violations).toEqual([]);
 });
 
-test("Oxlint が飛ばす名前のソースのファイルが無いこと", () => {
+test("Oxlint が飛ばす名前のソースファイルが無いこと", () => {
   expect(sourcePaths.filter((path) => SKIPPED_BY_OXLINT.test(path))).toEqual(
     [],
   );

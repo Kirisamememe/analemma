@@ -1,4 +1,4 @@
-/** function 宣言はアロー関数のルールで指摘される。 */
+/** アロー関数のルールが診断を出す function 宣言。 */
 export function plain(): number {
   return 1;
 }

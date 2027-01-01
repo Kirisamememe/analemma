@@ -31,19 +31,19 @@ describe("bun run review:decide の引数を読むこと", () => {
     });
   });
 
-  test("いくつもの指摘の番号を、重ねずに小さい順にして1つの記録にまとめること", () => {
+  test("複数の指摘の番号を、重複を除いて昇順に並べ、1つの記録にまとめること", () => {
     expect(
       parse({ ...FINDING, findings: "3, 1,3", outcome: "fixed", commit: "a" }),
     ).toMatchObject({ _tag: "Parsed", findings: [1, 3] });
   });
 
-  test("直したコミットが無い fixed は、読まないこと", () => {
+  test("--commit の無い fixed は断ること", () => {
     expect(
       problemOf({ ...FINDING, outcome: "fixed", reason: "直した" }),
     ).toContain("--commit");
   });
 
-  test("fixed のほかは、根拠が無ければ読まないこと", () => {
+  test("fixed 以外は、根拠が無ければ断ること", () => {
     for (const outcome of ["rejected", "trade-off", "kept-low"]) {
       expect(problemOf({ ...FINDING, outcome, reason: "  " })).toContain(
         "--reason",
@@ -68,13 +68,13 @@ describe("bun run review:decide の引数を読むこと", () => {
     });
   });
 
-  test("決めた採否のほかは、読まないこと", () => {
+  test("決めた採否以外は断ること", () => {
     expect(
       problemOf({ ...FINDING, outcome: "ignored", reason: "根拠" }),
     ).toContain("--outcome");
   });
 
-  test("回と指摘の番号は、1からの整数だけを読むこと", () => {
+  test("回と指摘の番号は、1以上の整数だけを受け付けること", () => {
     const decided = { outcome: "kept-low", reason: "根拠" };
 
     for (const round of ["0", "1.5", "", "x"]) {
@@ -88,7 +88,7 @@ describe("bun run review:decide の引数を読むこと", () => {
     }
   });
 
-  test("一覧に無い観点の名前と、知らない option は、読まないこと", () => {
+  test("一覧に無い観点の名前と、知らない option は断ること", () => {
     const decided = { outcome: "kept-low", reason: "根拠" };
 
     expect(

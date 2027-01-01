@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { findExclusiveBooleanProps } from "../exclusive-boolean-props";
 
 describe("排他的な boolean props の検出", () => {
-  test("JSX で否定関係(x と !x)で渡される boolean props を検出すること", () => {
+  test("JSX で、一方の値がもう一方の否定(x と !x)になっている boolean props を検出すること", () => {
     const findings = findExclusiveBooleanProps([
       {
         path: "apps/admin/src/components/action-list/ui/row.tsx",
@@ -27,7 +27,7 @@ describe("排他的な boolean props の検出", () => {
     expect(findings[0]?.pair).toEqual(["card", "framed"]);
   });
 
-  test("コンポーネント内で同じスタイル軸を切り替え、JSX で交わらない組を検出すること", () => {
+  test("コンポーネントの中で同じプレフィックスの class を切り替え、JSX で同時に true にならない組を検出すること", () => {
     const findings = findExclusiveBooleanProps([
       {
         path: "apps/admin/src/components/box/ui/box.tsx",
@@ -55,7 +55,7 @@ describe("排他的な boolean props の検出", () => {
     expect(findings[0]?.pair).toEqual(["compact", "spacious"]);
   });
 
-  test("制御・非制御の boolean props(defaultOpen / isOpen)が交わらず使われている組を検出すること", () => {
+  test("制御用と非制御用の boolean props(defaultOpen / isOpen)で、JSX で同時に true にならない組を検出すること", () => {
     const findings = findExclusiveBooleanProps([
       {
         path: "packages/ui/src/primitives/overlays/pop.tsx",

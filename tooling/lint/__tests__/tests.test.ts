@@ -47,7 +47,7 @@ describe("テストの置き場所", () => {
 });
 
 describe("テストの書き方", () => {
-  test("マークアップの作りに依存する5つの書き方に、1つずつ診断を出すこと", () => {
+  test("マークアップの構造に依存する5つの書き方に、1つずつ診断を出すこと", () => {
     expect(
       countRule(
         "tests/__tests__/markup-test.test.tsx",

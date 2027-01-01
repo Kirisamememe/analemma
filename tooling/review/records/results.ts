@@ -66,7 +66,7 @@ export const decideNextRound = ({
     : { _tag: "Next", round };
 };
 
-/** 結果の最後の行から、LGTM か、直してほしいことがあるかを読む。 */
+/** 結果の最後の行から、LGTM か要修正かを読む。 */
 export const readVerdict = (
   result: string,
 ): "lgtm" | "changes-requested" | undefined => {

@@ -17,7 +17,7 @@ const NEXT_HEADING = /^## /mv;
 
 /** 再レンダリングの期待を調べるための入力。 */
 export type RerenderCheckInput = {
-  /** 管理画面の製品のコードのファイル。 */
+  /** 管理画面の製品コードのファイル。 */
   readonly sources: readonly SourceFile[];
   /** 管理画面の `DECISIONS.md`。 */
   readonly documents: readonly SourceFile[];

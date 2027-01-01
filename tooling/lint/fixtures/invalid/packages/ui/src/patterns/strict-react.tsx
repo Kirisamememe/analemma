@@ -21,7 +21,7 @@ export class Old extends Component {
   }
 }
 
-/** 厳しくした React のルールに当たる書き方を並べた部品。 */
+/** 厳しくした React のルールに違反する書き方を並べた部品。 */
 export function Loose({ children, icon }: LooseProps): ReactNode {
   return (
     <Fragment>

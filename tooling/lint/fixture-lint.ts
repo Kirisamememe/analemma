@@ -24,7 +24,7 @@ export type FixtureLintResult = {
 type FixtureDiagnostic = {
   /** 診断が出たファイルの、リポジトリの直下から数えたパス。 */
   readonly filename: string;
-  /** 診断(ルールの ID の無い、使っていない抑制のコメントなどの診断では undefined)。 */
+  /** 診断(ルールの ID の無い、使っていない抑制コメントなどの診断では undefined)。 */
   readonly diagnostic: Diagnostic | undefined;
 };
 
@@ -157,7 +157,7 @@ type Query = {
   readonly rule: string;
 };
 
-/** fixture の1つのルールの診断を、行と、期待する文言で始まればその文言の組にして、行の順に返す。 */
+/** fixture の1つのルールの診断を、行と文言(期待する文言で始まればその文言)の組にして、行の順に返す。 */
 export const diagnosticsOf = (
   { file, rule }: Query,
   expected: readonly Expected[],

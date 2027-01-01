@@ -7,7 +7,7 @@ const SCRIPT = join(import.meta.dirname, "check-pull-request-messages.ts");
 const temporaryRoot = mkdtempSync(join(tmpdir(), "analemma-ci-"));
 const PULL_REQUEST_NUMBER = "7";
 
-/** 作った一時リポジトリを、まとめて消す。 */
+/** 作った一時リポジトリを、まとめて削除する。 */
 export const removeTemporaryRepositories = (): void => {
   rmSync(temporaryRoot, { recursive: true, force: true });
 };

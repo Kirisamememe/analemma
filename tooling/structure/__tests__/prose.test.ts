@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { extractProse, hasProse } from "../prose";
 
 describe("Markdown", () => {
-  test("コードのブロックの中だけを空白にし、行の数を変えないこと", () => {
+  test("コードブロックの中だけを空白にし、行の数を変えないこと", () => {
     const text = [
       "本文",
       "```ts",

@@ -124,7 +124,7 @@ beforeAll(async () => {
   }
 });
 
-describe("コミットのメッセージの形", () => {
+describe("コミットのメッセージの形式", () => {
   test.each(passing)("$label を通すこと", ({ message }) => {
     expect(results.get(message)).toEqual({ status: 0, rules: [] });
   });

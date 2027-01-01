@@ -6,7 +6,7 @@ const rule = {
     type: "problem",
     docs: {
       description:
-        "Disallow native HTML elements outside ui/ directories in apps/admin",
+        "管理画面の ui/ の外に、ネイティブの HTML 要素を書くことを禁止する。",
     },
     schema: [],
   },
