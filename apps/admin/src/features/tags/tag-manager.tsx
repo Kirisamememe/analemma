@@ -12,7 +12,6 @@ import { QueryContent } from "@/components/query-content";
 import { RefreshFailureNotice } from "@/components/states/refresh-failure-notice";
 import { EmptyState } from "@/components/states/ui/empty-state";
 import { EditTagDialog } from "@/features/tags/dialogs/edit-tag-dialog";
-import { UnpinBlockedDialog } from "@/features/tags/dialogs/unpin-blocked-dialog";
 import { TagPinContext } from "@/features/tags/hooks/tag-pin-context";
 import { useTagPin } from "@/features/tags/hooks/use-tag-pin";
 import { applyTagChange } from "@/features/tags/logic/apply-tag-change";
@@ -21,6 +20,7 @@ import {
   type TagEdit,
 } from "@/features/tags/queries/manage-tags";
 import { TagList } from "@/features/tags/tag-list";
+import { UnpinBlockedDialog } from "@/features/tags/ui/unpin-blocked-dialog";
 import { useTranslate } from "@/i18n/use-translate";
 import { TAG_USAGE_KEY } from "@/queries/tags-query";
 

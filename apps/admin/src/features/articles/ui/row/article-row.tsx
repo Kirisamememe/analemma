@@ -91,7 +91,7 @@ export const ArticleRow = ({
         <ArticleDate datetime={datetime} />
       )}
       <ArticleCover
-        className="hidden h-12 w-16 @sm:flex"
+        className="hidden h-12 w-16 @sm:block"
         cover={article.cover}
         title={title}
       />

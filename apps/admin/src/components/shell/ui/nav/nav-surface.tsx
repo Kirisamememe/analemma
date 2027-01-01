@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Grid, VStack } from "@analemma/ui/layout";
+import { VStack } from "@analemma/ui/layout";
 import { type ClassName, merge } from "@analemma/ui/merge";
 
 /** ナビの面に渡す値。 */
@@ -19,12 +19,12 @@ export const NavSurface = ({
   contentClassName,
   children,
 }: Props): ReactNode => (
-  <Grid className={merge("bg-surface-strong", className)}>
+  <div className={merge("bg-surface-strong", className)}>
     <VStack
       className={merge("scheme-dark edge-outer", contentClassName)}
       gap={0}
     >
       {children}
     </VStack>
-  </Grid>
+  </div>
 );

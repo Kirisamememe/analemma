@@ -12,7 +12,7 @@ type Props = {
   nav?: ReactNode;
   /** 画面を見分ける値。 */
   pageKey?: string | undefined;
-  /** 中身を画面の高さに収め、余白を持たせないか(中身が自分でスクロールする編集の画面)。 */
+  /** ナビのある画面で、中身を画面の高さに収め、余白を持たせないか(中身が自分でスクロールする編集の画面)。 */
   fill?: boolean;
   /** 余白を持たせず、中身を端まで置くか(上部のバーのある画面)。 */
   flush?: boolean;
@@ -38,20 +38,10 @@ export const AppShell = ({
 
   if (nav === undefined || nav === null || nav === false) {
     return (
-      <div
-        className={merge("min-h-dvh bg-canvas text-fg", fill && "grid h-dvh")}
-      >
-        <div className="contents">
-          <ContentContainer
-            as="main"
-            className={merge(
-              "relative",
-              fill ? "min-h-0 overflow-clip" : "py-8",
-            )}
-          >
-            {content}
-          </ContentContainer>
-        </div>
+      <div className="min-h-dvh bg-canvas text-fg">
+        <ContentContainer as="main" className="relative py-8">
+          {content}
+        </ContentContainer>
       </div>
     );
   }

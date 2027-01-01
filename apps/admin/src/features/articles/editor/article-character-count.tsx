@@ -21,7 +21,7 @@ export const ArticleCharacterCount = ({ store }: Props): ReactNode => {
 
   return (
     <ArticleEditorStat>
-      <Text as="span" numeric tone="muted" variant="caption">
+      <Text numeric tone="muted" variant="caption">
         {t("articles.editor.characters", {
           length: length.toLocaleString(locale),
         })}

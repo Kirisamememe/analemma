@@ -63,7 +63,7 @@ import * as UploadFileInputStories from "../features/images/upload/upload-file-i
 import * as uploadLeaveDialog from "../features/images/upload/upload-leave-dialog.stories";
 import * as featuresPageModulesContentGroup from "../features/page-modules/ui/content-group.stories";
 import * as pageModuleKindGuide from "../features/page-modules/ui/kind-guide.stories";
-import * as unpinBlockedDialog from "../features/tags/dialogs/unpin-blocked-dialog.stories";
+import * as unpinBlockedDialog from "../features/tags/ui/unpin-blocked-dialog.stories";
 import * as routesArticlesPage from "../routes/articles/articles-page.stories";
 import * as routesEditArticlePage from "../routes/articles/edit-article-page.stories";
 import * as routesEnrollPage from "../routes/auth/enroll-page.stories";
@@ -140,7 +140,7 @@ const MODULES = {
   "ui/primitives/overlays/popover/popover.stories.tsx": popover,
   "ui/primitives/form-fields/choices/radio-list.stories.tsx": radioList,
   "components/tags/tag-search-field.stories.tsx": tagSearchField,
-  "features/tags/dialogs/unpin-blocked-dialog.stories.tsx": unpinBlockedDialog,
+  "features/tags/ui/unpin-blocked-dialog.stories.tsx": unpinBlockedDialog,
   "routes/tags/tags-page.stories.ts": routesTagsPage,
   "components/tags/ui/assigned-tag.stories.ts": assignedTag,
   "components/tags/ui/tag-popover-body.stories.tsx": imageTagPopoverBody,

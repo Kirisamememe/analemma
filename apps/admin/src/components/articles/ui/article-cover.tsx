@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-import { HStack } from "@analemma/ui/layout";
 import { type ClassName, merge } from "@analemma/ui/merge";
 
 import { coverSourceOf } from "../logic/cover-source";
@@ -23,21 +22,17 @@ export const ArticleCover = ({ cover, title, className }: Props): ReactNode => {
   const source = coverSourceOf(cover);
 
   return (
-    <HStack
-      align="stretch"
-      as="span"
+    <span
       className={merge(
-        "shrink-0 overflow-hidden rounded-xs bg-surface-muted",
+        "block shrink-0 overflow-hidden rounded-xs bg-surface-muted",
         className,
       )}
-      gap={0}
-      wrap={false}
     >
       {source === undefined ? (
         <ArticleInitial title={title} />
       ) : (
         <CoverImage place="row" source={source} />
       )}
-    </HStack>
+    </span>
   );
 };
