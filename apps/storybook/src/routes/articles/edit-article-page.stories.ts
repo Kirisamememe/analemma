@@ -166,6 +166,43 @@ export const SourceOpen: Story = {
   },
 };
 
+const WIDE_ROW = `|${" 長めの見出しか値 |".repeat(10)}`;
+
+/** 幅の広い表と長い行のある本文を、ソースを折り返さずに開いた下書き。 */
+export const WideContent: Story = {
+  args: {
+    createRoutes: routesWith({
+      ...DRAFT,
+      body: [
+        "# 幅の広い表と、長い行",
+        "本文はエディタの幅で折り返し、表は表の中で、折り返さないソースはソースエディタの中で、横にスクロールする。どちらの幅も、エディタを置く場所より広くならない。",
+        [WIDE_ROW, `|${" --- |".repeat(10)}`, WIDE_ROW, WIDE_ROW].join("\n"),
+        "表の後ろの段落も、エディタの幅で折り返す。表の幅に引きずられて、端が切れることはない。",
+        "",
+      ].join("\n\n"),
+    }),
+  },
+  /** ソースエディタを開き、折り返しを解除する。 */
+  play: async ({ canvasElement }) => {
+    const { translation } =
+      RESOURCES[toLocale(canvasElement.ownerDocument.documentElement.lang)];
+
+    const screen = within(canvasElement);
+
+    (
+      await screen.findByRole("button", {
+        name: translation["articles.editor.source"],
+      })
+    ).click();
+
+    (
+      await screen.findByRole("button", {
+        name: translation["articles.editor.wrap"],
+      })
+    ).click();
+  },
+};
+
 /** 記事情報の欄を開いた下書き(狭い幅では、シートを出す)。 */
 export const InfoOpen: Story = { play: openInfo };
 
